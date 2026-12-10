@@ -10,7 +10,7 @@ public static class WindowTests
     [GpuTest]
     public static void AClearedScreenReadsBackAsThatColour(Renderer2D renderer)
     {
-        var colour = Rgba.Hex("#1a1320");
+        var colour = Rgba.Hex("#1a1320"); // the ink colour
         renderer.Begin(renderer.Screen);
         renderer.Present(renderer.Screen, colour);
         PixelCanvas screen = renderer.ReadBackBuffer();

@@ -1,0 +1,51 @@
+// The camera (engine guide §5.1). It belongs to the client: the simulation never asks about the window, the
+// camera or the zoom. It eases after its target, and each frame it is placed on whole window pixels.
+//
+//   S = clamp(round(min(h / 250, w / 330)), 2, 12), then moved by zoom steps within 1 to 14
+//
+// which shows roughly 250 art pixels of height at any window size.
+
+using Engine;
+
+namespace Game.Rendering;
+
+public sealed class Camera
+{
+    /// <summary>The middle of the view on the ground, in art pixels.</summary>
+    public double X { get; private set; }
+    public double Y { get; private set; }
+
+    /// <summary>Steps of zoom the player has asked for, on top of the scale that fits the window.</summary>
+    public int ZoomSteps { get; set; }
+
+    /// <summary>A shake, in whole art pixels, added to where the view is placed this frame.</summary>
+    public int ShakeX { get; set; }
+    public int ShakeY { get; set; }
+
+    /// <summary>Window pixels to one art pixel for a window of this size.</summary>
+    public static int ScaleFor(int width, int height, int zoomSteps = 0)
+    {
+        int fit = Num.Clamp(Num.RoundToInt(Math.Min(height / 250.0, width / 330.0)), 2, 12);
+        return Num.Clamp(fit + zoomSteps, 1, 14);
+    }
+
+    /// <summary>Puts the camera on a place at once.</summary>
+    public void SnapTo(double x, double y) => (X, Y) = (x, y);
+
+    /// <summary>Eases towards a target over `seconds` of real time: x += (target − x) · (1 − exp(−9·dt)).</summary>
+    public void Follow(double targetX, double targetY, double seconds)
+    {
+        double ease = 1 - Math.Exp(-9 * seconds);
+        X += (targetX - X) * ease;
+        Y += (targetY - Y) * ease;
+    }
+
+    /// <summary>This frame's view for a screen of this size.</summary>
+    public View Frame(int width, int height)
+    {
+        int s = ScaleFor(width, height, ZoomSteps);
+        return new View(width, height, s,
+            Num.RoundToInt(X * s - width / 2.0) + ShakeX * s,
+            Num.RoundToInt(Y * s - height / 2.0) + ShakeY * s);
+    }
+}

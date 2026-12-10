@@ -24,6 +24,22 @@ The only asset files are fonts, in `assets/fonts/`, each with its licence beside
 (`TextTests.EveryFontFileHasItsLicenceBesideIt` checks). A project that sets `UsesAssets` gets them copied
 beside its executable, into `fonts/`.
 
+## The layers
+
+Inside `Game.Sim` and `Game.Client` the layers are folders, and a lower one never names a higher one
+(`tests/Game/LayersTests.cs` reads the source to check the simulation's):
+
+```
+Game.Sim/Content     what things are: tables of records. Data only            Tiles.cs, TileKind.cs
+Game.Sim/Worlds      tiles in chunks, the one door for change                 World.cs, Chunk.cs
+Game.Sim/Gen         worlds from a seed; maps written as text                 TextMap.cs
+Game.Sim/Sim         the session and its systems (from milestone 5)
+------------------   the compiler holds this line
+Game.Client/Art      every picture, painted in code                           ArtLibrary.cs is the one door
+Game.Client/Rendering  the world drawn                                        WorldRenderer.cs is the frame
+Game.Client/Program  the window, the command line, the demo world
+```
+
 ## Every new thing answers four questions
 
 | Question | Place |
@@ -103,6 +119,50 @@ Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`.
 `Mulberry32` for one number after another, `Hash.Hash2` for a number at a place, `Noise` for smooth fields; and
 `StableMath` for `Sin`, `Cos` and `Pow`. Nothing a seed decides uses `System.Random` or `Math.Sin`.
 Shown by: `src/Engine.Core/Core/`, `tests/Engine/RandomTests.cs`.
+
+### A kind of thing is a line in a table
+
+`Tiles.All` is the table of tile kinds: an id that is a constant, a name that never changes, and numbers. It is
+data only. What a tile does is in the system all of its kind go through; what it looks like is in the client's
+art. A test checks that every kind has its picture.
+Shown by: `src/Game.Sim/Content/Tiles.cs`, `ArtTests.EveryKindOfTileHasItsPicture`.
+
+### One door for change
+
+A tile changes through `World.SetTile` and nowhere else. It raises `TileChanging`, writes, and raises
+`TileChanged`. Whatever is worked out from the tiles listens, and lets go of the events in `Dispose`.
+Shown by: `src/Game.Sim/Worlds/World.cs`, `src/Game.Client/Rendering/WorldRenderer.cs` (`OnTileChanged`).
+
+### One door for art
+
+Everything that draws asks `ArtLibrary` for its pictures, by what the thing is. The painters are plain
+functions, one file to a subject, that return a `PixelCanvas`. What comes in many combinations is painted when
+first wanted and kept by a key of the facts it was painted for.
+Shown by: `src/Game.Client/Art/ArtLibrary.cs`, `GroundArt.cs`, `WallArt.cs`.
+
+### A small picture is rows of letters and a palette
+
+`Sprites.Sprite(rows, palette)`: a letter is a pixel and `.` is empty. Colours come from the shared ramps in
+`Palette.cs`, named by ramp and step. A figure is parts laid on a fixed frame, in three facings.
+Shown by: `src/Game.Client/Art/Sprites.cs`, `ObjectArt.cs`, `FigureArt.cs`.
+
+### Baked, and equal to made fresh
+
+The still world is painted once into baked chunks and drawn from them every frame. A change marks what it
+touches dirty; nothing is repaired in place. The test of every such cache is the same: after any run of changes,
+the one that followed them draws the same pixels as one made fresh.
+Shown by: `src/Game.Client/Rendering/ChunkBaker.cs`, `WorldRendererTests.ARendererKeptUpToDateDrawsWhatOneMadeFreshDraws`.
+
+### What stands has a base line, and nothing is sorted
+
+Everything that stands is one picture with the `y` where it meets the ground. It is drawn with one depth from
+that line, in the cut-out depth mode, in any order. So its pixels are each wholly there or wholly not.
+Shown by: `src/Game.Client/Rendering/WorldRenderer.cs`, `ArtTests.WhatStandsHasHardEdges`.
+
+### A test world is a map written as text
+
+`new TextMap("#####", "#.@.#", "#####").ToWorld()` is a world, and `Mark('@')` is a place in it.
+Shown by: `src/Game.Sim/Gen/TextMap.cs`, `tests/Game/WorldTests.cs`.
 
 ### Everything built goes under `build/`
 

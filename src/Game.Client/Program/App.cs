@@ -1,7 +1,12 @@
-// The window and its frame. For now the frame is an empty screen in the ink colour; the world, the light and
-// the interface are drawn here as their milestones arrive. Program.cs starts it.
+// The window and its frame. Program.cs starts it.
+//
+// For now the frame is a small hand-made cave (DemoWorld.cs) with a figure standing in it, seen by a camera
+// that does not move. The session, input, light and the interface are added here as their milestones arrive.
 
 using Engine.Graphics;
+using Game.Art;
+using Game.Rendering;
+using Game.Worlds;
 using Microsoft.Xna.Framework;
 
 namespace Game.Client;
@@ -11,11 +16,14 @@ public sealed class App : Microsoft.Xna.Framework.Game
     /// <summary>Until the game has a name, its window and its data folder are called this.</summary>
     public const string Name = "sandbox";
 
-    /// <summary>The darkest colour of the palette: the colour of a place no light reaches.</summary>
-    public static readonly Rgba Ink = Rgba.Hex("#1a1320");
-
     readonly Options options;
+    readonly ArtLibrary art = new();
+    readonly Camera camera = new();
+    readonly World world;
+    readonly double startX, startY;
     Renderer2D? renderer;
+    WorldRenderer? worldRenderer;
+    double clock;
     int framesDrawn;
 
     /// <summary>True once a frame has been drawn: the graphics driver has started.</summary>
@@ -37,14 +45,34 @@ public sealed class App : Microsoft.Xna.Framework.Game
         IsMouseVisible = true;
         Window.AllowUserResizing = true;
         Window.Title = Name;
+
+        (world, startX, startY) = DemoWorld.Make();
+        camera.SnapTo(startX, startY);
+    }
+
+    protected override void Update(GameTime gameTime)
+    {
+        clock += gameTime.ElapsedGameTime.TotalSeconds;
+        base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
         renderer ??= new Renderer2D(GraphicsDevice);
+        worldRenderer ??= new WorldRenderer(world, renderer, art);
+
+        // The window's size is read every frame: the screen's canvas and the scale follow it.
         GpuCanvas screen = renderer.Screen;
+        View view = camera.Frame(screen.Width, screen.Height);
+        Mover figure = new()
+        {
+            Picture = art.Figure(FigureLook.Player, Facing.Front), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
+            X = startX, Y = startY, Order = 4, ShadowWidth = 10,
+        };
+
         renderer.Begin(screen);
-        renderer.Present(screen, Ink);
+        worldRenderer.Draw(view, options.Calm ? 0 : clock, [figure]);
+        renderer.Present(screen, Palette.Ink);
         framesDrawn++;
 
         if (options.Shot != null && framesDrawn >= options.Frames)
@@ -60,5 +88,15 @@ public sealed class App : Microsoft.Xna.Framework.Game
             }
             Exit();
         }
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            worldRenderer?.Dispose();
+            renderer?.Dispose();
+        }
+        base.Dispose(disposing);
     }
 }

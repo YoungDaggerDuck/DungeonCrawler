@@ -20,6 +20,13 @@ public sealed partial class PixelCanvas
     State state = new() { M = Affine.Identity, Alpha = 255 };
     readonly Stack<State> saved = new();
 
+    /// <summary>Puts the painter state back to how a new canvas has it: no transform, no clip, opaque, SourceOver.</summary>
+    public void ResetState()
+    {
+        saved.Clear();
+        state = new State { M = Affine.Identity, Alpha = 255, ClipX1 = Width, ClipY1 = Height };
+    }
+
     public void Save() => saved.Push(state);
 
     public void Restore()

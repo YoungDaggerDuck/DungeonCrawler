@@ -4,6 +4,20 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 3: the world on screen
+
+- The table of tile kinds (earth and stone ground, earth and stone walls, a torch, a fence), chunks of 16 x 16
+  with four layers, and `World.SetTile`, the one door for change, with its events.
+- Worlds written as text (`TextMap`), for tests and for hand-made rooms.
+- The first art, all painted in code: the shared colour ramps, ground in 16 designs with shadows, pit lips and
+  ragged joins, walls with a top and a front face that follow their neighbours, a torch with a flame that
+  flickers from the clock, a fence, and a figure in three facings.
+- The camera and the pixel grid: a whole-number scale that shows about 250 art pixels of height.
+- Baked chunks for the ground, and a standing pass in which the depth buffer hides what is behind a wall.
+- `--overview out.png` paints the world to a picture with no window.
+- The window shows a small hand-made cave until the world is generated.
+- A wall is drawn 10 art pixels high, settled with a mock-up.
+
 ### Milestone 2: the renderer
 
 - `PixelCanvas` is a painter: rectangles, discs, pictures whole or in part, scaled, flipped or turned, a clip,
