@@ -1,5 +1,6 @@
 // A small hand-made cave for the window to show until the world is generated from a seed (milestone 7).
 // It is a map written as text (Game.Sim's TextMap), so it is also what --overview paints for now.
+// '@' is where the player starts, and each 'm' a mossback.
 
 using Game.Gen;
 using Game.Worlds;
@@ -25,7 +26,7 @@ public static class DemoWorld
         "######eeee.......ee###ee...eee######",
         "#####eee..........eeeee.....eee#####",
         "####eee....t.......eee...t...eee####",
-        "####ee............................##",
+        "####ee...................m........##",
         "####ee.....    ..............ee...##",
         "####eee....    ............eeee..###",
         "#####eeee..................eeeeee###",

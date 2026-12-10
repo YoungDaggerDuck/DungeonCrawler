@@ -22,6 +22,9 @@ public sealed class ArtLibrary
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(string Look, Facing Facing, bool Mirrored), PixelCanvas> figures = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
+    readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored), Picture> creatures = [];
+    readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
+    readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<int, PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
@@ -59,6 +62,47 @@ public sealed class ArtLibrary
         if (!items.TryGetValue(item, out PixelCanvas? picture))
         {
             items[item] = picture = ItemArt.Paint(item);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A creature, in one of its three facings. A sideways one faces east unless it is mirrored.</summary>
+    public Picture Creature(ushort kind, Facing facing, bool mirrored = false)
+    {
+        if (!creatures.TryGetValue((kind, facing, mirrored), out Picture? picture))
+        {
+            if (!mirrored) picture = CreatureArt.Paint(kind, facing);
+            else
+            {
+                Picture unmirrored = Creature(kind, facing);
+                picture = new Picture(Sprites.Mirrored(unmirrored.Colour), unmirrored.Width - 1 - unmirrored.OriginX, unmirrored.OriginY,
+                    unmirrored.Glow == null ? null : Sprites.Mirrored(unmirrored.Glow)) { ShadowWidth = unmirrored.ShadowWidth };
+            }
+            creatures[(kind, facing, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A picture's shape in white: what a thing that has just been hit is drawn as for a moment (engine guide §5.10).</summary>
+    public PixelCanvas Flash(PixelCanvas of)
+    {
+        if (!flashes.TryGetValue(of, out PixelCanvas? picture))
+        {
+            flashes[of] = picture = Sprites.Silhouette(of, Palette.Bone[4]);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>An arrow in flight, for one of eight ways: 0 is east, 2 south, 4 west, 6 north.</summary>
+    public PixelCanvas Arrow(int octant)
+    {
+        octant &= 7;
+        if (arrows[octant] is not { } picture)
+        {
+            arrows[octant] = picture = ItemArt.Arrow(octant);
             Painted++;
         }
         return picture;

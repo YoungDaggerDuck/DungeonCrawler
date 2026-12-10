@@ -16,7 +16,12 @@ public sealed class Building(GameSession s)
         if (world.GetTile(TileLayer.Ground, x, y) == Tiles.None) return false; // not over a pit
         if (world.GetTile(TileLayer.Wall, x, y) != Tiles.None || world.GetTile(TileLayer.Object, x, y) != Tiles.None) return false;
         // Nothing that blocks may be put where a body stands.
-        if ((kind.Layer == TileLayer.Wall || kind.Blocks) && s.Player.Body.Covers(x, y)) return false;
+        if (kind.Layer == TileLayer.Wall || kind.Blocks)
+        {
+            if (s.Player.Body.Covers(x, y)) return false;
+            foreach (Mob mob in s.Mobs.All)
+                if (mob.Body.Covers(x, y)) return false;
+        }
         return kind.Layer is TileLayer.Wall or TileLayer.Object;
     }
 

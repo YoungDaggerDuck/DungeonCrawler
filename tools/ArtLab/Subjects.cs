@@ -142,6 +142,9 @@ public static class Subjects
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });
+        foreach (CreatureKind creature in Creatures.All.Where(c => c.Id != Creatures.None))
+            foreach (Facing facing in Enum.GetValues<Facing>())
+                subjects.Add(new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true });
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
         return subjects;

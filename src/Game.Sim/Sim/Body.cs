@@ -10,7 +10,6 @@
 // A move longer than half a tile is split, so nothing passes through a wall however fast it goes.
 
 using Engine;
-using Game.Content;
 using Game.Worlds;
 
 namespace Game.Sim;
@@ -29,18 +28,19 @@ public struct Body
     /// <summary>Half the box's width and half its depth.</summary>
     public double HalfW, HalfH;
 
+    /// <summary>
+    /// The layers of what stops feet that do not stop this body: none for most. (A thing that flies would
+    /// cross edges.) Kept this way round so that a body made with nothing said is stopped by everything.
+    /// </summary>
+    public Layers Crosses;
+
+    /// <summary>The layers that stop it: walls, low things and edges, less what it crosses.</summary>
+    public readonly Layers Stops => Layers.Feet & ~Crosses;
+
     const double Skin = 0.001; // how far from an edge a stopped body is put, so that it is clearly on its own side
 
-    /// <summary>True where a body cannot be: a wall, an object that blocks, a pit, or outside the world.</summary>
-    public static bool Blocked(World world, int tx, int ty)
-    {
-        Chunk? chunk = world.ChunkAt(tx, ty);
-        if (chunk == null) return true;
-        int at = Chunk.Index(tx & (Chunk.Size - 1), ty & (Chunk.Size - 1));
-        if (chunk.Tiles(TileLayer.Wall)[at] != Tiles.None || chunk.Tiles(TileLayer.Ground)[at] == Tiles.None) return true;
-        ushort obj = chunk.Tiles(TileLayer.Object)[at];
-        return obj != Tiles.None && Tiles.Of(obj).Blocks;
-    }
+    /// <summary>True where feet cannot be: a wall, an object that blocks, a pit, or outside the world.</summary>
+    public static bool Blocked(World world, int tx, int ty) => (Collision.At(world, tx, ty) & Layers.Feet) != 0;
 
     /// <summary>True if the box, with its middle at (x, y), lies over any tile that blocks.</summary>
     public readonly bool Overlaps(World world, double x, double y)
@@ -49,7 +49,7 @@ public struct Body
         int ty0 = Num.FloorToInt((y - HalfH) / World.TS), ty1 = Num.FloorToInt((y + HalfH - Skin) / World.TS);
         for (int ty = ty0; ty <= ty1; ty++)
             for (int tx = tx0; tx <= tx1; tx++)
-                if (Blocked(world, tx, ty)) return true;
+                if ((Collision.At(world, tx, ty) & Stops) != 0) return true;
         return false;
     }
 

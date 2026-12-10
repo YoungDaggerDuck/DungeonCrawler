@@ -1,0 +1,122 @@
+// Fighting (engine guide §8.5): what can be hit, what near a place can be hit, placing a blow's reach, and the
+// one function that lands a hit, for blows, shots and bursts alike.
+//
+// Each tick the circles that can be hit are put into a grid of buckets, four tiles a side, and every reach
+// asks only the buckets it touches.
+
+using Engine;
+using Game.Content;
+using Game.Worlds;
+
+namespace Game.Sim;
+
+public sealed class Fighting(GameSession s)
+{
+    /// <summary>Seconds after a hit in which the player cannot be hit again, and a creature.</summary>
+    public const double PlayerSafeFor = 0.6, CreatureSafeFor = 0.12;
+
+    /// <summary>Seconds a being that was hit is drawn white.</summary>
+    public const double FlashFor = 0.12;
+
+    const int Bucket = 4 * World.TS;
+
+    readonly Dictionary<(int, int), List<Being>> buckets = [];
+    readonly List<List<Being>> spare = [];
+    readonly List<Being> found = [];
+
+    /// <summary>Raised once for every hit that lands.</summary>
+    public event Action<HitLanded>? Landed;
+
+    /// <summary>Fills the buckets with every being that is alive. Done once at the start of each tick.</summary>
+    public void Gather()
+    {
+        foreach (List<Being> list in buckets.Values)
+        {
+            list.Clear();
+            spare.Add(list);
+        }
+        buckets.Clear();
+        Put(s.Player);
+        foreach (Mob mob in s.Mobs.All) Put(mob);
+
+        void Put(Being being)
+        {
+            if (!being.Alive) return;
+            var key = (Num.FloorToInt(being.Body.X / Bucket), Num.FloorToInt(being.Body.Y / Bucket));
+            if (!buckets.TryGetValue(key, out List<Being>? list))
+            {
+                list = spare.Count > 0 ? spare[^1] : [];
+                if (spare.Count > 0) spare.RemoveAt(spare.Count - 1);
+                buckets[key] = list;
+            }
+            list.Add(being);
+        }
+    }
+
+    /// <summary>
+    /// The beings whose middles are in the buckets a box touches, in the order of their numbers: everything
+    /// that could be met there. The list is reused: read it before asking again.
+    /// </summary>
+    public List<Being> Near(double x0, double y0, double x1, double y1)
+    {
+        found.Clear();
+        // A bucket more all round, for circles whose middle is in the next bucket.
+        int bx0 = Num.FloorToInt(Math.Min(x0, x1) / Bucket) - 1, bx1 = Num.FloorToInt(Math.Max(x0, x1) / Bucket) + 1;
+        int by0 = Num.FloorToInt(Math.Min(y0, y1) / Bucket) - 1, by1 = Num.FloorToInt(Math.Max(y0, y1) / Bucket) + 1;
+        for (int by = by0; by <= by1; by++)
+            for (int bx = bx0; bx <= bx1; bx++)
+                if (buckets.TryGetValue((bx, by), out List<Being>? list)) found.AddRange(list);
+        found.Sort(static (a, b) => a.Id.CompareTo(b.Id));
+        return found;
+    }
+
+    /// <summary>
+    /// Places a blow's reach in front of the one who strikes, towards (dirX, dirY), and hits everything hostile
+    /// whose circle it touches, once. Nothing behind the striker is hit. It gives back how many were hit.
+    /// </summary>
+    public int Blow(Being striker, BlowKind blow, double dirX, double dirY)
+    {
+        double length = Math.Sqrt(dirX * dirX + dirY * dirY);
+        if (length < 1e-9) (dirX, dirY, length) = (0, 1, 1);
+        (dirX, dirY) = (dirX / length, dirY / length);
+        double cx = striker.Body.X + dirX * blow.Ahead * World.TS, cy = striker.Body.Y + dirY * blow.Ahead * World.TS, radius = blow.Radius * World.TS;
+
+        int hits = 0;
+        foreach (Being target in Near(cx - radius, cy - radius, cx + radius, cy + radius).ToArray())
+        {
+            if (target == striker || !Sides.Hostile(striker.Side, target.Side)) continue;
+            double tx = target.Body.X - cx, ty = target.Body.Y - cy, reach = radius + target.HurtRadius;
+            if (tx * tx + ty * ty > reach * reach) continue;
+            // In front of the striker: what is behind them is not hit, however wide the reach.
+            if ((target.Body.X - striker.Body.X) * dirX + (target.Body.Y - striker.Body.Y) * dirY <= 0) continue;
+            if (Land(target, new Hit(blow.Harm, dirX * blow.Push, dirY * blow.Push, striker))) hits++;
+        }
+        return hits;
+    }
+
+    /// <summary>
+    /// What a hit does (engine guide §8.5), for blows, shots and bursts alike. It gives back whether the hit landed.
+    ///   1. Refuse if the target cannot be hit: dead, not hostile, in the air, or inside its moment of safety.
+    ///   2. Work out the harm: base − 0.75 × armour, never under a quarter of the base, times a random 0.9 to 1.1.
+    ///   3. Take it from health. Push the target back. Flash it. Let it do what it does of its own. Remember who did it.
+    ///   4. Raise one event.
+    /// </summary>
+    public bool Land(Being target, in Hit hit)
+    {
+        if (!target.Alive || target.Airborne || target.SafeFor > 0) return false;
+        if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
+
+        double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1);
+        target.Health = Math.Max(0, target.Health - harm);
+        target.Body.VX += hit.PushX;
+        target.Body.VY += hit.PushY;
+        target.FlashFor = FlashFor;
+        target.SafeFor = target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor;
+        target.LastHitBy = hit.By;
+        target.WasHit(hit);
+
+        s.Sound(target.Alive ? "hit" : "death", target.Body.X, target.Body.Y);
+        Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive));
+        return true;
+    }
+}

@@ -4,6 +4,18 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 6: fighting
+
+- Layers of collision: a fence stops feet and not shots; a pit stops feet and nothing else.
+- Beings, sides, and a grid of buckets for finding what is near.
+- Blows as three times and a shape, in a table. A blow hits what is in front of the one who strikes, once.
+- Shots that are swept along their step, pierce or bounce as their table says, and end at a wall.
+- `Fighting.Land`: the one function for every hit: harm less armour, a push, a flash, an event.
+- The mossback, a first creature: idle, chase, attack with a wind-up, stagger, die. It leaves moss.
+- A wooden sword and a wooden bow. One use of a pick fights or digs.
+- The player's health and its bar; dying, and waking where they started.
+- The scene shows creatures, shots in flight and the flash of a hit.
+
 ### Milestone 5: play
 
 - The session (`Game.Sim/Sim`): fixed ticks of a sixtieth of a second, the order of a tick written out in one

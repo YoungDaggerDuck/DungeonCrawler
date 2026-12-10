@@ -238,7 +238,9 @@ public static class PlayTests
             "#...e....e.....#",
             "################");
         var play = new Play(map, seed);
-        play.Give(Items.WoodPick).Give(Items.Torch, 20).Give(Items.Fence, 10);
+        play.Give(Items.WoodPick).Give(Items.Torch, 20).Give(Items.Fence, 10).Give(Items.WoodSword).Give(Items.WoodBow);
+        play.Spawn(Creatures.Mossback, 12.5, 2.5);
+        play.Spawn(Creatures.Mossback, 6.5, 5.5);
         var intents = new Mulberry32(seed * 7919);
         for (int tick = 0; tick < ticks; tick++)
         {

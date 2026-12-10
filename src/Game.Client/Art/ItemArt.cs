@@ -31,6 +31,71 @@ public static class ItemArt
         ], pal);
     }
 
+    /// <summary>A wooden sword: a pale blade, a guard and a grip.</summary>
+    public static PixelCanvas WoodSword()
+    {
+        Rgba[] w = Palette.Wood, l = Palette.Leather;
+        var pal = new Pal { { 'w', w[2] }, { 'L', w[4] }, { 'G', w[5] }, { 'h', l[2] }, { 'H', l[3] }, { 'b', l[1] }, { 'B', l[2] } };
+        return Sprites.Sprite(
+        [
+            ".........wL.",
+            "........wLGw",
+            ".......wLGw.",
+            "......wLGw..",
+            ".....wLGw...",
+            "....wLGw....",
+            ".h.wLGw.....",
+            ".hHLGw......",
+            "..hHw.......",
+            ".bBhH.......",
+            "bBb.hh......",
+            "bb..........",
+        ], pal);
+    }
+
+    /// <summary>A wooden bow: a curved limb and its string.</summary>
+    public static PixelCanvas WoodBow()
+    {
+        Rgba[] w = Palette.Wood;
+        var pal = new Pal { { 'h', w[2] }, { 'H', w[3] }, { 'L', w[4] }, { 's', Palette.Bone[2] }, { 'b', Palette.Leather[2] } };
+        return Sprites.Sprite(
+        [
+            "....hLs.",
+            "...hH.s.",
+            "..hH..s.",
+            ".hH...s.",
+            ".hH...s.",
+            "bb....s.",
+            "bb....s.",
+            ".hH...s.",
+            ".hH...s.",
+            "..hH..s.",
+            "...hH.s.",
+            "....hLs.",
+        ], pal);
+    }
+
+    /// <summary>
+    /// An arrow in flight, for one of eight ways: 0 is east, 2 south, 4 west, 6 north, and the odd ones
+    /// between. A pale head, a wooden shaft, a feather.
+    /// </summary>
+    public static PixelCanvas Arrow(int octant)
+    {
+        (int dx, int dy) = (octant & 7) switch
+        {
+            0 => (1, 0), 1 => (1, 1), 2 => (0, 1), 3 => (-1, 1), 4 => (-1, 0), 5 => (-1, -1), 6 => (0, -1), _ => (1, -1),
+        };
+        var picture = new PixelCanvas(9, 9);
+        for (int i = -4; i <= 4; i++)
+        {
+            Rgba colour = i >= 3 ? Palette.Metal[4] : i <= -3 ? Palette.Bone[2] : Palette.Wood[3];
+            // A slanted arrow is as long to the eye as a level one: its ends are a step shorter.
+            if (dx != 0 && dy != 0 && Math.Abs(i) == 4) continue;
+            picture.SetPixel(4 + dx * i, 4 + dy * i, colour);
+        }
+        return picture;
+    }
+
     /// <summary>A lump of a material, in four tones from its edge to its light.</summary>
     public static PixelCanvas Lump(Rgba edge, Rgba shade, Rgba body, Rgba light)
     {
@@ -56,6 +121,9 @@ public static class ItemArt
         Items.Stone => Lump(Rgba.Hex("#3a3552"), Palette.Stone[2], Palette.Stone[3], Palette.Stone[4]),
         Items.Torch => ObjectArt.Torch(0).Colour,
         Items.Fence => ObjectArt.Fence().Colour,
+        Items.WoodSword => WoodSword(),
+        Items.WoodBow => WoodBow(),
+        Items.Moss => Lump(Palette.Leaf[1], Palette.Leaf[2], Palette.Leaf[3], Palette.Leaf[4]),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

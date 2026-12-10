@@ -205,6 +205,20 @@ Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRend
 Chance comes from the one `Mulberry32` the session is given.
 Shown by: `src/Game.Sim/Sim/GameSession.cs`, `Digging.cs`, `Drops.cs`.
 
+### A creature is its states, each a file
+
+A kind of creature is a line in `Creatures`. `Mobs` spawns, steps, moves and removes them all. A state is a
+file with one function, `Chase.Step(mob, kind, session, dt)`, which gives back the state to be in next. What
+only one state needs is in that state's own record on the creature.
+Shown by: `src/Game.Sim/Sim/Mobs.cs`, `Mob.cs`, `States/Chase.cs`, `States/Attack.cs`.
+
+### Every hit goes through one function
+
+Blows and shots both end in `Fighting.Land(target, hit)`: it refuses what cannot be hit, works out the harm,
+takes it, pushes, flashes and raises one event. A blow is a line in `Blows` and a shot a line in `Shots`;
+shots are swept along their step and never stepped and tested. Tiles are struck through the world's door.
+Shown by: `src/Game.Sim/Sim/Fighting.cs`, `Flight.cs`, `Collision.cs`, `tests/Game/FightTests.cs`.
+
 ### Input is three steps, and the simulation reads only intents
 
 `InputState` (engine) says what the hardware did, from frames of plain data. `Controls` (client) decides what

@@ -3,6 +3,25 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 2: a creature and the first items (2026-12-10, pinned)
+
+Added with milestones 5 and 6: the mossback in three facings, and pictures for the pick, the sword, the bow,
+earth, stone and moss. All are held to the rules; the mossback is also measured against the creature sheets.
+
+| Group | Round 1 | Round 2 |
+| --- | --- | --- |
+| terrain | 0.94 | 0.94 |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+
+- The mossback is green because the floor is clay: the same reasoning as the player's blue. Its eyes are its
+  glow picture, so they are the first thing seen of it in the dark.
+- Nothing new broke a rule on its first run: the edges were drawn in a darker step of their own colour from
+  the start, which is what round 1 taught.
+- **Not yet art:** a walk has no frames, a swing is not drawn, and a creature rears by being lifted three
+  pixels, not by a pose of its own. Each is a round to come, and each has a film test to look at it with
+  (`tests/Game/PlayFilmTests.cs`, `FightFilmTests.cs`).
+
 ## Round 1: the look (2026-12-10, pinned)
 
 The first art after the owner's references. Scores are the groups' against the references, 0 to 1.

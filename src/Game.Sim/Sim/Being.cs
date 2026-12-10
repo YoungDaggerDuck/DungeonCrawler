@@ -1,0 +1,64 @@
+// A being: something of the simulation that has a body, a side and health, and can be hit: the player, a
+// creature. What every being has is here; what hitting one does is in Fighting.Land.
+
+namespace Game.Sim;
+
+/// <summary>Whose side a being is on. Hostile says who fights whom.</summary>
+public enum Side
+{
+    Player,
+    Wild,
+}
+
+public static class Sides
+{
+    /// <summary>The one small table every hit asks (engine guide §8.5): a being fights only those that are not its friends.</summary>
+    public static bool Hostile(Side a, Side b) => a != b;
+}
+
+public abstract class Being
+{
+    /// <summary>Its own number among beings, so that a tie between two goes the same way every time.</summary>
+    public int Id { get; init; }
+
+    public Body Body;
+
+    /// <summary>Where the body was a tick ago, for the client to draw it between ticks.</summary>
+    public double PreviousX { get; protected set; }
+    public double PreviousY { get; protected set; }
+
+    public Side Side { get; init; }
+
+    public double Health { get; set; }
+    public double MaxHealth { get; init; }
+    public double Armour { get; init; }
+
+    /// <summary>The radius of the circle round its middle that it can be hit in, in art pixels.</summary>
+    public double HurtRadius { get; init; }
+
+    public Heading Heading { get; protected set; } = Heading.South;
+
+    /// <summary>Seconds of safety left after the last hit: until it is over, nothing can hit it.</summary>
+    public double SafeFor { get; set; }
+
+    /// <summary>Seconds of flash left after the last hit: the client draws it white for as long.</summary>
+    public double FlashFor { get; set; }
+
+    /// <summary>True while it is off the ground: it blocks nothing and cannot be hit until it lands.</summary>
+    public bool Airborne { get; protected set; }
+
+    public bool Alive => Health > 0;
+
+    /// <summary>The being that last hit it.</summary>
+    public Being? LastHitBy { get; set; }
+
+    /// <summary>What it does of its own on being hit. What every being does is in Fighting.Land.</summary>
+    public virtual void WasHit(in Hit hit) { }
+
+    /// <summary>Counts down what follows a hit. Every being's step begins with it.</summary>
+    protected void StepHits(double dt)
+    {
+        SafeFor = Math.Max(0, SafeFor - dt);
+        FlashFor = Math.Max(0, FlashFor - dt);
+    }
+}

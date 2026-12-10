@@ -1,0 +1,77 @@
+// A creature in the world (engine guide §8.6): a being of a kind, in one of its states. Its numbers are its
+// kind's (Game.Content.Creatures). What every creature does is in Mobs; what a state does is in that state's
+// file (States/); what only one state needs is kept in that state's own record here, and nowhere else.
+
+using Game.Content;
+
+namespace Game.Sim;
+
+public enum MobState
+{
+    /// <summary>Nothing to chase: it stands or wanders.</summary>
+    Idle,
+
+    /// <summary>It has noticed something hostile and goes for it.</summary>
+    Chase,
+
+    /// <summary>It winds up, strikes and recovers, and cannot turn until it is done.</summary>
+    Attack,
+
+    /// <summary>It has just been hit and can do nothing for a moment.</summary>
+    Stagger,
+
+    /// <summary>It is dead and about to be gone.</summary>
+    Dying,
+}
+
+public sealed class Mob : Being
+{
+    public required CreatureKind Kind { get; init; }
+
+    public MobState State { get; private set; } = MobState.Idle;
+
+    /// <summary>Seconds in the state it is in.</summary>
+    public double StateTime { get; internal set; }
+
+    /// <summary>Seconds until it may strike again.</summary>
+    public double Rest { get; internal set; }
+
+    /// <summary>The push its state asks for this tick. Mobs moves the body with it.</summary>
+    internal double PushX, PushY;
+
+    /// <summary>Idle's own: which way it wanders, and for how much longer.</summary>
+    internal (double X, double Y, double For) Wander;
+
+    /// <summary>Chase's own: seconds since it last saw what it chases.</summary>
+    internal double Unseen;
+
+    /// <summary>Attack's own: the way the blow was aimed as it began, and what of it has happened.</summary>
+    internal (double X, double Y, bool Lunged, bool Landed) Strike;
+
+    /// <summary>True while it winds up for a blow: the warning. The client shows it rearing.</summary>
+    public bool WindingUp => State == MobState.Attack && Blows.Named(Kind.Blow) is { } blow && StateTime < blow.Windup;
+
+    internal void Enter(MobState state)
+    {
+        State = state;
+        StateTime = 0;
+    }
+
+    /// <summary>Turns it to face a direction.</summary>
+    internal void Face(double x, double y)
+    {
+        if (Math.Abs(x) < 1e-9 && Math.Abs(y) < 1e-9) return;
+        Heading = Math.Abs(x) >= Math.Abs(y) ? (x > 0 ? Heading.East : Heading.West) : (y > 0 ? Heading.South : Heading.North);
+    }
+
+    internal void BeginTick(double dt)
+    {
+        (PreviousX, PreviousY) = (Body.X, Body.Y);
+        (PushX, PushY) = (0, 0);
+        Rest = Math.Max(0, Rest - dt);
+        StepHits(dt);
+    }
+
+    // A creature that is hit can do nothing for a moment; one that is killed is dying.
+    public override void WasHit(in Hit hit) => Enter(Alive ? MobState.Stagger : MobState.Dying);
+}
