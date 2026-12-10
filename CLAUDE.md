@@ -61,6 +61,7 @@ lib/                FNA and StbTrueTypeSharp: submodules at release tags, never 
 assets/fonts/       the only asset files: fonts under an open licence, each with its licence beside it
 tools/              build, test and packaging scripts; tools/mockups/ holds design mock-ups (Python, Pillow)
 docs/               the engine guide, decisions/, structure.md, roadmap.md
+docs/art/references the owner's reference pictures (other people's work: for study only, never shipped)
 build/              everything that is built (not in git): bin, obj, natives, shots, package
 ```
 
@@ -75,6 +76,9 @@ files that show them. A new pattern is written into it in the same pull request.
 - The simulation project (`Game.Sim`) never references the client or FNA.
 - Everything is original. Every picture is painted in code. No art, text, name or code is taken from any
   other game. The only asset files are fonts under an open licence, with the licence beside them.
+- The pictures in `docs/art/references/` are other people's work, kept at the owner's wish (they state that
+  each is from a public source or licensed to them). They are for study and measurement only: nothing is
+  copied or traced from them, and no build or package includes them.
 - One first commit on `main` with a README. After that nothing is pushed to `main`: one branch and one pull
   request for each milestone.
 

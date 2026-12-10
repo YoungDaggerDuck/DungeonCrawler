@@ -1,0 +1,252 @@
+{
+  "about": "The owner's reference pictures: other people's work, kept for study and measurement only. See README.md beside this file.",
+  "added": "2026-12-10",
+  "groups": {
+    "cohesive": "Whole scenes: how terrain, things, figures, light and dark sit together on one screen.",
+    "terrain": "Ground, walls and what grows: taken alone, and as named parts of the cohesive scenes.",
+    "creatures": "Figures and creatures: proportions, shading, facings and movement."
+  },
+  "pictures": [
+    {
+      "id": 1,
+      "file": "cohesive/01-cave-room.webp",
+      "group": "cohesive",
+      "also": [
+        "terrain",
+        "creatures"
+      ],
+      "what": "A torch-lit clay cave room with its walls, a boulder, a figure and the interface.",
+      "source": "game screenshot; the owner names Core Keeper as the model",
+      "width": 1920,
+      "height": 1080,
+      "screenPixelsToArtPixel": 4.0,
+      "bytes": 160130,
+      "sha256": "5c3e39483ef93448928e466dd122ba5ef8661e8b4028e7b71ac11aa9b9ed20ed"
+    },
+    {
+      "id": 2,
+      "file": "cohesive/02-forest-ruins.png",
+      "group": "cohesive",
+      "also": [
+        "terrain"
+      ],
+      "what": "A forest in summer and autumn colours with paths, water and stone ruins.",
+      "source": "screenshot; source not recorded",
+      "width": 2532,
+      "height": 1170,
+      "bytes": 3744978,
+      "sha256": "b84982bcad835f86b0617d9d680a68eae56c6ba94343c618e91efa33a34fe0ba"
+    },
+    {
+      "id": 3,
+      "file": "cohesive/03-shore-house.png",
+      "group": "cohesive",
+      "also": [
+        "terrain",
+        "creatures"
+      ],
+      "what": "A built house and a pier on a shore, lit by lamps, with figures and water.",
+      "source": "game screenshot; the owner names Core Keeper as the model",
+      "width": 1920,
+      "height": 1080,
+      "screenPixelsToArtPixel": 4.0,
+      "bytes": 395105,
+      "sha256": "3fe2cc07960daef7a4a972fbd36597d25ea1732402b5c2aa946e0bb0352c00b5"
+    },
+    {
+      "id": 4,
+      "file": "cohesive/04-dark-forest.webp",
+      "group": "cohesive",
+      "also": [
+        "terrain"
+      ],
+      "what": "A dark green wilderness with glowing plants and little light.",
+      "source": "game screenshot; the owner names Core Keeper as the model",
+      "width": 800,
+      "height": 450,
+      "bytes": 50770,
+      "sha256": "216b7a0c0e56611ffa208cdf75375805d3ee5767502395ca2567c46d1dfef62b"
+    },
+    {
+      "id": 5,
+      "file": "cohesive/05-lit-meadow.jpg",
+      "group": "cohesive",
+      "also": [
+        "terrain",
+        "creatures"
+      ],
+      "what": "A bright yellow-lit clearing with autumn trees, falling off into dark grass.",
+      "source": "game screenshot; the owner names Core Keeper as the model",
+      "width": 1200,
+      "height": 675,
+      "bytes": 99550,
+      "sha256": "7e6606bfb96c8843393a52169e7ffee9159e0d9ee655d97461075a6150a06902"
+    },
+    {
+      "id": 6,
+      "file": "cohesive/06-cave-dim.webp",
+      "group": "cohesive",
+      "also": [
+        "terrain",
+        "creatures"
+      ],
+      "what": "A dim clay cave with several figures and creatures and a few small lights.",
+      "source": "game screenshot; the owner names Core Keeper as the model",
+      "width": 1600,
+      "height": 900,
+      "bytes": 43832,
+      "sha256": "fb242761136eec338ca3b8bc24ef675b2f980d1a3debf1e1ce52e8d3d1f4cca5"
+    },
+    {
+      "id": 7,
+      "file": "cohesive/07-statue-dark.jpg",
+      "group": "cohesive",
+      "also": [
+        "terrain"
+      ],
+      "what": "A large stone figure in overgrown ground, almost all of the screen dark.",
+      "source": "game screenshot; the owner names Core Keeper as the model",
+      "width": 900,
+      "height": 506,
+      "bytes": 29274,
+      "sha256": "9423924c206bf3835fab845eb4b42771fa9ce4d666db1d3368049efe31a4034b"
+    },
+    {
+      "id": 8,
+      "file": "cohesive/08-base-farm.webp",
+      "group": "cohesive",
+      "also": [
+        "terrain"
+      ],
+      "what": "A built base: plots of crops, floors of several kinds, machines and the interface.",
+      "source": "game screenshot; the owner names Core Keeper as the model",
+      "width": 1024,
+      "height": 576,
+      "bytes": 60724,
+      "sha256": "7ef0ea1b6263c674f55f35a1680718773e5c7df1e7be187180d52c6b67b5adca"
+    },
+    {
+      "id": 9,
+      "file": "terrain/09-trees-sheet.jpg",
+      "group": "terrain",
+      "what": "A preview sheet of twelve top-down trees and a stump. Printed title: 'Top-Down Trees Pixel Art'.",
+      "source": "art-pack preview; source not recorded",
+      "width": 1800,
+      "height": 1200,
+      "bytes": 192530,
+      "sha256": "ec468948a7b69bf09c701d8d73fb192fc5fd708a4aee47bee7f8adcac23c58b7"
+    },
+    {
+      "id": 10,
+      "file": "terrain/10-blossom-trees.png",
+      "group": "terrain",
+      "what": "A sheet of blossom trees, stumps and petals in many shapes. Printed title: '6. Cherry Blossom Trees'.",
+      "source": "art-pack preview; source not recorded",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2509099,
+      "sha256": "de3179286fd74d3a2d5b3b5db4f4b58ce43274f269c6074d56cfe5d2388099d9"
+    },
+    {
+      "id": 11,
+      "file": "terrain/11-blossom-tree.webp",
+      "group": "terrain",
+      "what": "One large blossom tree with a dark trunk.",
+      "source": "source not recorded",
+      "width": 250,
+      "height": 250,
+      "bytes": 27792,
+      "sha256": "2bd4be18ce3d25d1af853c47fe41fa990519feced711b4473c6ae2058bcc5e7d"
+    },
+    {
+      "id": 12,
+      "file": "creatures/12-horned-mage.jpg",
+      "group": "creatures",
+      "what": "A horned, hooded figure with burning blue fists, seen from the front.",
+      "source": "source not recorded",
+      "width": 250,
+      "height": 250,
+      "bytes": 28430,
+      "sha256": "ceabd5387a96913b9d1bdcee5a884d7a3fa4fc2df0d29fb28e3e57afd110db15"
+    },
+    {
+      "id": 13,
+      "file": "creatures/13-ice-golem.png",
+      "group": "creatures",
+      "what": "A blue-grey armoured golem with glowing blue stones, seen from the front.",
+      "source": "source not recorded",
+      "width": 128,
+      "height": 212,
+      "bytes": 1077,
+      "sha256": "aca1031098c3d4767880ab2b8d7e530e1d67bca840101807d162346437312f6c"
+    },
+    {
+      "id": 14,
+      "file": "creatures/14-animals.webp",
+      "group": "creatures",
+      "what": "A preview of five animals: rabbit, fox, grouse, boar and deer. Printed title: 'Animals for Hunting'.",
+      "source": "art-pack preview; source not recorded",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 49702,
+      "sha256": "46571d15c630b2de4c4f25f4d970e4be90064277b76168e951293963236b8eab"
+    },
+    {
+      "id": 15,
+      "file": "creatures/15-grouse-sheet.webp",
+      "group": "creatures",
+      "what": "A grouse's frames in four directions: idle, walk, hurt, flight and death. Printed title: 'Black Grouse'.",
+      "source": "art-pack preview; source not recorded",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 93754,
+      "sha256": "9728a89b0e60041f58ad2cc3024a6a063504f2d79841f66fe763ab158f5e3796"
+    },
+    {
+      "id": 16,
+      "file": "creatures/16-fox-directions.gif",
+      "group": "creatures",
+      "what": "A fox moving in four directions (47 frames).",
+      "source": "art-pack preview; 'CraftPix.net' is printed on the picture",
+      "width": 600,
+      "height": 370,
+      "frames": 47,
+      "bytes": 193562,
+      "sha256": "52fd611d2af7e77dbb5b40d92934dd2c3d17b7319856d280c77a18e590ddb99d"
+    },
+    {
+      "id": 17,
+      "file": "creatures/17-spiders-directions.gif",
+      "group": "creatures",
+      "what": "A spider moving in four directions (32 frames).",
+      "source": "source not recorded",
+      "width": 768,
+      "height": 768,
+      "frames": 32,
+      "bytes": 186909,
+      "sha256": "905b3961fb5f8d48c1050ebfc8701ff331709dae957e175027a9ae2c946d8e23"
+    },
+    {
+      "id": 18,
+      "file": "creatures/18-wizards.jpg",
+      "group": "creatures",
+      "what": "Three wizards with staffs. Printed title: 'Topdown Character Wizard'.",
+      "source": "art-pack preview; source not recorded",
+      "width": 1950,
+      "height": 1300,
+      "bytes": 98440,
+      "sha256": "d60c84ac0ef3d159dafd0fdc14c0678d69ee7b67a9d0eee1c50d257ce86186ad"
+    },
+    {
+      "id": 19,
+      "file": "creatures/19-golems.png",
+      "group": "creatures",
+      "what": "Two stone golems. Printed title: 'Topdown Character Golem'.",
+      "source": "art-pack preview; source not recorded",
+      "width": 508,
+      "height": 254,
+      "bytes": 38985,
+      "sha256": "9ef1a96d38955676ca0e32a31f09331d57a39a0c9d7f7b0e9b91ccf704103ca2"
+    }
+  ]
+}
