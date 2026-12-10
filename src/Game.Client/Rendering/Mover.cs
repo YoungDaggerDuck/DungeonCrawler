@@ -10,6 +10,9 @@ public struct Mover
 {
     public PixelCanvas Picture;
 
+    /// <summary>The picture of its lit pixels, if it has any: drawn after the light, so that the dark never dims it.</summary>
+    public PixelCanvas? Glow;
+
     /// <summary>The pixel of the picture that sits on the mover's place: the middle of its feet.</summary>
     public int OriginX, OriginY;
 

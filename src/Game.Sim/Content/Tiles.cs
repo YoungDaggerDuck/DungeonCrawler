@@ -4,6 +4,8 @@
 // A new kind of tile is a line here, a picture in the client's art (Game.Client/Art), and whatever its system
 // needs. A test checks that every kind has its picture.
 
+using Engine.Graphics;
+
 namespace Game.Content;
 
 public static class Tiles
@@ -29,7 +31,7 @@ public static class Tiles
         new() { Id = StoneGround, Name = "stone-ground", Title = "Stone", Layer = TileLayer.Ground, Family = "stone", Rank = 2 },
         new() { Id = EarthWall, Name = "earth-wall", Title = "Earth wall", Layer = TileLayer.Wall, Family = "earth" },
         new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone" },
-        new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood" },
+        new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood", Light = new LightKind(7.5, new Rgba(255, 214, 160), Flicker: 0.06) },
         new() { Id = Fence, Name = "fence", Title = "Fence", Layer = TileLayer.Object, Family = "wood" },
     ];
 

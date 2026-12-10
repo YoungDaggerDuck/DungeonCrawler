@@ -1,4 +1,4 @@
-// Bakes a chunk: paints its ground once and lists what stands in it (engine guide §5.7). Everything it makes
+// Bakes a chunk: paints its ground once and lists what stands in it and what gives light (engine guide §5.7). Everything it makes
 // comes from the tiles alone, so it can be thrown away and made again exactly: the world is the only truth.
 //
 // A tile's picture depends on its neighbours (a wall's shadow, a pit's lip, a ground reaching in), so baking
@@ -29,6 +29,7 @@ public static class ChunkBaker
         ground.Blend = BlendMode.Copy;
         baked.Walls.Clear();
         baked.Objects.Clear();
+        baked.Lights.Clear();
 
         int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
         for (int ly = 0; ly < Chunk.Size; ly++)
@@ -57,7 +58,11 @@ public static class ChunkBaker
                     PixelCanvas picture = art.Wall(wall, WallArt.DesignAt(x, y), open);
                     baked.Walls.Add(new StandingTile(x, y, wall, picture, open.HasFlag(WallArt.Open.South)));
                 }
-                if (obj != Tiles.None) baked.Objects.Add(new StandingTile(x, y, obj, null, false));
+                if (obj != Tiles.None)
+                {
+                    baked.Objects.Add(new StandingTile(x, y, obj, null, false));
+                    if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj, null, false));
+                }
             }
         }
         baked.Dirty = false;

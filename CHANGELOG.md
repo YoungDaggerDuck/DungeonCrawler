@@ -4,6 +4,15 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 4: light
+
+- Light as content: what a tile gives, how far and in what colour. The torch gives a warm light that flickers.
+- A light stamp for each source, with shadows along lines of sight and soft edges; still sources keep theirs.
+- The frame's light: stamps added up, capped, and bounced three steps into shadow.
+- The ground's light multiplied over it in whole art pixels; walls, objects and figures lit a quad at a time.
+- Glow that the dark never dims, and a halo round each flame.
+- The player carries a small light. Unlit is black.
+
 ### Milestone 3: the world on screen
 
 - The table of tile kinds (earth and stone ground, earth and stone walls, a torch, a fence), chunks of 16 x 16
