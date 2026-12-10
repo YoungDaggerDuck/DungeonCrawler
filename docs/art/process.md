@@ -37,7 +37,8 @@ tools/artlab.sh                         # paint, stress, measure, score: about t
   reference parts it was made from. A target from one or two parts is narrow and should be read with care.
 - **"shown only"** means the measure is taken but not scored: it is a material's own (hue), or a weak sign
   (light from the upper left), or this subject is meant to differ (slate is grey, and the references' floors
-  are not).
+  are not; the owner wants a block alone's top, and the band above a face, seen whole, where the references
+  show some dark in them).
 - **A fault is judged one-sidedly.** For noise or a black edge, less than the references show is as good.
 - **A rule is kept or broken.** Rules are the owner's own (`style.md`) and no reference is needed for them.
 
@@ -54,8 +55,8 @@ What is looked at is the sheet, and what decides is the owner's eye.
 | `repeat` | floors, faces | How much more a surface looks like itself one tile along than at other distances. A rule holds it down. |
 | `lit-brightness`, `lit-colour`, `lit-hue` | floors, faces | The brightest quarter of a surface, under a torch. |
 | `face-to-floor` | a wall with its floor | How bright the face is against the floor at its foot. |
-| `lip-rows` | a wall with its floor | How many rows of its top show lit above its face. |
-| `block-height`, `top-share`, `top-dark` | a block alone | How tall it stands, how much of that is top, and how much of the top is dark. |
+| `lip-rows` | a wall with its floor | How many rows of its top show lit above its face. Shown, not scored: the owner wants the whole band seen. |
+| `block-height`, `top-share`, `top-dark` | a block alone | How tall it stands, how much of that is top, and how much of the top is dark. The last is shown, not scored: the owner wants it seen whole, and a rule holds it at none. |
 | `edge-run`, `edge-bumps`, `edge-alone` | the rim of a wall's top | The line where the dark ends: how long its level stretches are, how big its bumps, and how many of its pixels stand alone. Stones give long stretches and few pixels alone; grit gives the reverse. |
 | `colours`, `colour`, `contrast` | figures | How many colours, how strongly coloured, how far from dark to light. |
 | `edge-black`, `edge-to-inside` | figures | Whether the edge is ink, and how much darker it is than the inside. |

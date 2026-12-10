@@ -1,7 +1,7 @@
 // A wall's picture: its top, and its front face if it has one. Walls are what stands of the terrain.
 // The hub is TerrainPainter.cs; this file is the walls' own hub.
 //   TerrainPainter.Shape.cs   the shape of the rock: rounded corners, the sway of its outline, its stones
-//   TerrainPainter.Tops.cs    a wall's top: a lit rim of stones round the dark
+//   TerrainPainter.Tops.cs    a wall's top: half a tile of stones from every edge, then the black
 //   TerrainPainter.Faces.cs   a wall's front face: a few large lumps of rock
 //
 // A wall's picture is a tile wide and BlockHeight high, and is drawn with its first row Look.TopRise above the

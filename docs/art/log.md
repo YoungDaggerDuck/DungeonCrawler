@@ -3,6 +3,40 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 5: a top is seen half a tile in from every edge (2026-12-11, pinned)
+
+Round 4 went to the owner in pictures as it was made, and the owner steered it step by step. Decision 0023 is
+where it ended.
+
+| Group | Round 4 | Round 5 |
+| --- | --- | --- |
+| terrain | 0.98 | 0.98 |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+
+| Step | What changed | What the owner said |
+| --- | --- | --- |
+| a | Thin walls' crevices tried as separate hollows, then as a long line with a stepping edge, beside a plain top | Did not like the holes; liked plain more, for single blocks too; larger chunks keep the dark |
+| b | The black kept black, with a line of the wall's darkest tone and three pixels of very dark grey before it | "keep black, but gradient it just a tiny bit with dark gray" |
+| c | A top seen a tile in from open ground; stones in three rows; a wall's top lit all over by the room it borders | Loved the stones and wanted them on thin walls too; the black should begin further in on thick walls, as far in as a thin wall shows |
+| d | Pebbles all over, as cells round scattered points | (Overtaken by e before it was shown.) |
+| e | Half a tile seen from every edge, open ground or the top of a face, in two rows of stones, the inner row breaking off stone by stone | The band above a face "looks PERFECT"; every side should look like it |
+| f | The black taken out of a block two by two, and the seam out of a thin wall, by asking whether a top deepens further on | "Noo- this was so goood!" Put back as in e, which is what is pinned |
+
+**What the lab said.** Two of its measures disagree with the owner on purpose now, and are shown and not
+scored: a block alone's top has no dark in it (`top-dark`, the references 3 to 24 per cent), and the whole band
+above a face shows (`lip-rows` 8, the references 4 to 5). The strips it measures a top's edge in were moved to
+where the black now begins; there the edge runs as the references' do (`edge-run` 2.8 to 2.9 against 2.6 to
+4.4, `edge-alone` 6 to 8 per cent against 3 to 13).
+
+**What the eye said.** A whole tile of top seen from the sides looked deeper than the band above a face,
+because a face hides half of the top above it and nothing hides the sides: the owner saw it first, and the
+rule now measures from the edge a top shows. In a lit frame the far half of a wide top went dark, because a
+wall took light only from the open ground on each side of it; a wall's top is lit all over now.
+
+**Left as it is, knowingly.** The seam down the middle of a wall a tile wide, and the little black in a block
+two by two, are what the one rule gives, and the owner liked them. `face-slate/grain` 10.2 against 8.5 to 9.5.
+
 ## Round 4: rock is rounded and made of stones (2026-12-10, pinned)
 
 The owner saw round 3 and said a block alone looked "more rectangular" than the references' blocks, which

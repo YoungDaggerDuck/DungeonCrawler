@@ -42,7 +42,8 @@ drawn in each case; in short:
 - It is level for three pixels or so and has a bump every six or seven. In our first edges one pixel in four
   stood alone, out of line with both the pixels beside it; in the references' one in ten or fewer does.
 - Outer corners are round: by 4 to 5 pixels on a mass of rock, 2 to 3 at the shoulders of a block alone. The
-  dark inside a top is rounder still, and on a block alone it is a small soft dimple.
+  dark inside a top is rounder still, and on a block alone it is a small soft dimple. (Ours has none: see
+  our own choices.)
 - A rim turns a corner in one piece. At the corner of a room the side wall's rim runs up beside the end of
   the north wall's face and into the lit edge above it.
 - A block's top is a different surface from its face, with a line of light where they meet. Its sides are
@@ -80,6 +81,9 @@ The owner's, which no reference is needed for. The art lab checks each one (`pro
    (the cut-out depth mode keeps a pixel or drops it).
 3. **No pure black in a thing.** The darkest tone of a thing is a dark colour. Pure black (`Palette.Void`) is
    only for what is not seen: a wall's top away from its rim, the depth of a pit.
+7. **A top is seen half a tile in from every edge.** Open ground or the top line of a face: from every side
+   as much of a top shows as the band above a face, in stones, and then it fades into black. So a thin wall
+   is stones all over, and a mass keeps its black.
 4. **Nothing repeats from tile to tile.** Terrain is painted from its place in the world; two tiles side by
    side never carry the same small detail.
 5. **A figure is 18 to 22 pixels high and 11 to 15 wide.**
@@ -104,6 +108,15 @@ light can only take away.
   floor of slate.
 - **Every kind of wall is laid on the same stones**, and a stone is of the kind of wall its middle is in. So
   where two kinds meet, the stones of the one lie among the stones of the other.
+- **One depth of top from every side** (decision 0023): half a tile, the band above a face, where the
+  references show their small blocks with some dark in the top and a lit edge of four or five rows above a
+  face. It is one rule for every wall, and the owner chose it: a thin wall is all stones, with a seam where
+  its two sides' stones meet, and a block two by two keeps a little black.
+- **The black of a top fades in.** After the line of the wall's darkest tone come three pixels of very dark
+  grey, each darker than the last (`Palette.Gloom`), and then black: the owner's wish, easier on the eye
+  than black cut straight out of the rock.
+- **A top is stones in two rows along each edge**, flat tones with dark joints, the inner row breaking off
+  stone by stone into the black: the owner's favourite of everything tried for a top.
 - **Light steps in whole art pixels** (guide §5.9). The references' light is smooth to the screen pixel. This
   is one place where ours differs on purpose, and it is the owner's to change.
 

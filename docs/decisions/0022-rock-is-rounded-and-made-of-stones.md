@@ -1,7 +1,9 @@
 # 0022: Rock is rounded and made of stones, and stands off the ground it is on
 
 - **Status:** accepted; it changes parts of 0021 (how a top's outline and rim are drawn), 0013 (the edge field
-  has no grit; a wall's edge is not the ground's) and 0012 (the ragged outline)
+  has no grit; a wall's edge is not the ground's) and 0012 (the ragged outline). Changed in part by 0023: a
+  top is seen half a tile in from every edge, in two rows of stones, so a thin wall and a block alone are
+  stones all over, and the black of a top fades in
 - **Date:** 2026-12-10
 
 ## Context

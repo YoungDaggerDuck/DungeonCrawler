@@ -10,10 +10,11 @@
 //   - the same pixel always comes out the same, whichever rectangle it is repainted as part of, which is what
 //     lets a change repaint a few tiles and not a whole chunk.
 //
-// A wall is a block, drawn as the owner's references draw one (docs/decisions/0021-walls-are-blocks.md and
-// 0022-rock-is-rounded-and-made-of-stones.md, and docs/art/walls.md for the measurements):
-//   - every wall's top is drawn Look.TopRise up the screen from where the wall stands. It is dark, with a lit
-//     rim of stones along each edge that meets open ground;
+// A wall is a block, drawn as the owner's references draw one (docs/decisions/0021-walls-are-blocks.md,
+// 0022-rock-is-rounded-and-made-of-stones.md and 0023-a-top-is-seen-half-a-tile-in.md, and docs/art/walls.md
+// for the measurements):
+//   - every wall's top is drawn Look.TopRise up the screen from where the wall stands. It is seen half a tile
+//     in from every edge it shows, in rows of stones, and beyond that it is black;
 //   - a wall with open ground south of it shows a front face, a tile high, on its own tile, with a band of
 //     its top above the face;
 //   - a mass of rock is rounded at its outer corners, a block alone at its shoulders and its foot.

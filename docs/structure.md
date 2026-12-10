@@ -174,9 +174,11 @@ row of stones along the edge (`StoneOfRow`), at whose ends the outline draws in.
 under a wall all ask them at the same places, so their edges agree. Nothing is roughened pixel by pixel, and
 `Tidy` takes away a pixel left standing alone. Every kind of wall is laid on the same lumps and stones, and a
 stone is of the kind of wall its middle is in: a `WallLook` is tones only. A wall is darker than the ground of
-its own rock, in every tone.
+its own rock, in every tone. What of a top is seen is one rule: half a tile in from the edge the tops show,
+open ground or the top line of a face (`Far`, `Seen`), measured within two tiles; beyond it the black fades in
+through `Palette.Gloom` (`Darkening`).
 Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Shape.cs`, `.Tops.cs`, `.Faces.cs`,
-`tests/Game/TerrainTests.cs`, `tests/Game/WallCasesTests.cs`, decision 0022.
+`tests/Game/TerrainTests.cs`, `tests/Game/WallCasesTests.cs`, decisions 0022 and 0023.
 
 ### Nothing has an outline
 

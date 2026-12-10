@@ -8,8 +8,9 @@
 //   Opens           which of the eight tiles round a wall are not walls, as bits
 //   Depth           how far inside the mass a pixel is, from an outline whose outer corners are rounded by a radius
 //   FootDepth       the same for a face, whose sides are straight: from its foot and its two lower corners
-//   ShoulderDepth   and for a small top: from its far edge and its two far corners
+//   ShoulderDepth   and for the band of top above a face: from its far edge and its two far corners
 //   Sideways        whether the edge nearest a pixel runs north to south
+//   NearOpen, Far   how far a place on a top is from the edge it shows, up to two tiles away: what of a top is seen
 //   StoneOfRow      the stone a place belongs to, of the row of stones along an edge
 //   NotchOutside, NotchInside   how far a stone's edge draws in at its ends
 //
@@ -24,8 +25,8 @@ public static partial class TerrainPainter
     const int West = 1, East = 2, North = 4, South = 8, NorthWest = 16, NorthEast = 32, SouthWest = 64, SouthEast = 128;
 
     // For a top: the wall west or east of it has a face. A face covers the near half of its own wall's top,
-    // so to the top beside it that wall is rock in its far half and open in its near half: the lit rim of
-    // the one runs up beside the face of the other and turns into the lip above it (docs/art/walls.md).
+    // so to the top beside it that wall is rock in its far half and open in its near half: the stones of the
+    // one run up beside the face of the other, as far as the band above it (docs/art/walls.md).
     const int HalfWest = 256, HalfEast = 512;
 
     /// <summary>What Depth gives where no open tile is near enough to matter.</summary>
@@ -38,10 +39,18 @@ public static partial class TerrainPainter
     public const int CornerReach = CornerRadius + 1;
 
     /// <summary>
-    /// The radius the dark inside a top is rounded with at the mass's outer corners. It is larger than the
-    /// outline's own, so the dark is a soft rounded shape and the rim is widest at a corner.
+    /// How far in from the edge it shows a wall's top is seen, in eighths of a pixel: half a tile, from open
+    /// ground or from the top line of a face alike. Above a face the face hides the near half of the top, and
+    /// what is left is the band half a tile deep; every other edge of a top shows as much (decision 0023).
+    /// Beyond it the top fades into black.
     /// </summary>
-    const int BlobRadius = 8;
+    const int Seen = TS / 2 * 8;
+
+    /// <summary>The radius the rows of stones of a top are rounded with at an outer corner, in pixels.</summary>
+    const int RowCorner = TS / 2;
+
+    /// <summary>What Far gives where no edge of a top is within two tiles.</summary>
+    const int FarAway = 1 << 12;
 
     /// <summary>A stone of a wall's top is about this many pixels long: the references' bumps come one to 6 or 7.</summary>
     const int StoneSize = 7;
@@ -80,7 +89,7 @@ public static partial class TerrainPainter
         if ((opens & (East | North)) == (East | North)) depth = Math.Min(depth, Arc(e, n, r));
         if ((opens & (West | South)) == (West | South)) depth = Math.Min(depth, Arc(w, s, r));
         if ((opens & (East | South)) == (East | South)) depth = Math.Min(depth, Arc(e, s, r));
-        // Beside a wall with a face: open from half way down the tile, and round the corner where its lip begins.
+        // Beside a wall with a face: open from half way down the tile, and round the corner where its band begins.
         if ((opens & HalfWest) != 0) depth = Math.Min(depth, ly >= TS / 2 ? w * 4 : Root[w * w + (TS - 1 - 2 * ly) * (TS - 1 - 2 * ly)]);
         if ((opens & HalfEast) != 0) depth = Math.Min(depth, ly >= TS / 2 ? e * 4 : Root[e * e + (TS - 1 - 2 * ly) * (TS - 1 - 2 * ly)]);
         // An inner corner, where only the tile across the corner is open: the rock turns round that corner.
@@ -120,8 +129,9 @@ public static partial class TerrainPainter
     }
 
     /// <summary>
-    /// How far in from the far edge of a small top the pixel (lx, ly) is, in eighths: from the north side of
-    /// the tile, with the two far corners rounded where the top has a free end. These are a block's shoulders.
+    /// How far in from the far edge of the band of top above a face the pixel (lx, ly) is, in eighths: from
+    /// the north side of the tile, with the two far corners rounded where the top has a free end. These are a
+    /// block's shoulders.
     /// </summary>
     static int ShoulderDepth(int lx, int ly, int opens)
     {
@@ -134,6 +144,71 @@ public static partial class TerrainPainter
     // A place a and b half pixels in from two open sides that meet, in a corner rounded with a radius of r
     // half pixels: how far in from the arc it is, in eighths. Away from the corner the sides themselves say.
     static int Arc(int a, int b, int r) => a < r && b < r ? r * 4 - Root[(r - a) * (r - a) + (r - b) * (r - b)] : Deep;
+
+    // What is round a wall, up to two tiles away, as bits: bit (j + 2) · 5 + (i + 2) of `open` for the tile i
+    // east and j south of it if it is open, and of `faced` if it is a wall with a face. (What is not known
+    // counts as rock without a face. The faces of the walls two tiles south are too far below to matter, and
+    // are not asked for: what is south of them is further away than a painter reads.)
+    static void NearOpen(in Around a, int tx, int ty, out int open, out int faced)
+    {
+        (open, faced) = (0, 0);
+        for (int j = -2; j <= 2; j++)
+        {
+            for (int i = -2; i <= 2; i++)
+            {
+                int bit = 1 << ((j + 2) * 5 + i + 2);
+                if (!a.IsWall(tx + i, ty + j)) open |= bit;
+                else if (j < 2 && a.IsFaced(tx + i, ty + j)) faced |= bit;
+            }
+        }
+    }
+
+    static bool Has(int bits, int i, int j) => ((bits >> ((j + 2) * 5 + i + 2)) & 1) != 0;
+
+    /// <summary>
+    /// How far a place on a wall's top is from the edge of the tops as they show, in eighths of a pixel: from
+    /// open ground, or from the top line of a face, below which the near half of that wall's top is hidden.
+    /// It is measured in a straight line to the nearest such edge within two tiles of the wall, so round the
+    /// corner of a room it is measured round the corner. The place is (px, py) half pixels from the wall's own
+    /// corner and may lie in a tile beside it: a place no more than half a tile from an edge is measured alike
+    /// from either tile. FarAway if no edge is within two tiles. (towardX, towardY) is the way to the nearest
+    /// point of that edge, in half pixels.
+    /// </summary>
+    static int Far(int px, int py, int open, int faced, out int towardX, out int towardY)
+    {
+        int best = int.MaxValue;
+        (towardX, towardY) = (0, 0);
+        for (int j = -2; j <= 2; j++)
+        {
+            for (int i = -2; i <= 2; i++)
+            {
+                // An open tile is open all over; a wall with a face is open, to the tops round it, in its near half.
+                int top;
+                if (Has(open, i, j)) top = 32 * j;
+                else if (Has(faced, i, j)) top = 32 * j + 16;
+                else continue;
+                int x0 = 32 * i, x1 = x0 + 32, y1 = 32 * j + 32;
+                int dx = px < x0 ? x0 - px : px > x1 ? x1 - px : 0;
+                int dy = py < top ? top - py : py > y1 ? y1 - py : 0;
+                if (dx * dx + dy * dy < best)
+                {
+                    best = dx * dx + dy * dy;
+                    (towardX, towardY) = (dx, dy);
+                }
+            }
+        }
+        return best < FarRoot.Length ? FarRoot[best] : FarAway;
+    }
+
+    // Square roots for Far: of a distance squared in half pixels, the distance in eighths.
+    static readonly short[] FarRoot = MakeFarRoots();
+
+    static short[] MakeFarRoots()
+    {
+        var roots = new short[64 * 64 * 2 + 1];
+        for (int i = 0; i < roots.Length; i++) roots[i] = (short)Math.Round(Math.Sqrt(i) * 4);
+        return roots;
+    }
 
     /// <summary>
     /// The stone a place belongs to, of the stones that lie in a row along an edge of the rock. `t` is how far

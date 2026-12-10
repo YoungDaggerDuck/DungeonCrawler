@@ -153,7 +153,7 @@ public static class LightTests
         Check.Equal(Rgba.Black, field.FloorAt(6.1, 2.5), "The floor right behind the wall is dark: no light comes through.");
         Check.Equal(Rgba.Black, field.FloorAt(6.5, 1.5), "And it stays dark further in.");
         Check.That(field.FloorAt(2.2, 0.8).R > 100, "The wall north of the lit room takes its light along its south side, where its face is.");
-        Check.Equal(Rgba.Black, field.FloorAt(2.2, 0.2), "And none on the side away from the room.");
+        Check.That(field.FloorAt(2.2, 0.2).R > 100, "And on its far side too, with nothing open there: the whole of its top is seen, and lit by the room it borders.");
         Check.Equal(Rgba.Black, field.FloorAt(40, 2), "Outside the field it is dark.");
     }
 
@@ -217,7 +217,7 @@ public static class LightTests
         field.Add(stamp, Rgba.White, 1);
         field.Finish();
         Rgba atFoot = field.FloorAt(2.25, 2.25), lip = field.ShownAt(2.25, 0.75), beyond = field.ShownAt(2.25, 0.25);
-        Check.That(lip.R > atFoot.R * LightField.LipShare - 3 && lip.R < atFoot.R, $"The band of top above a face takes a share of the light at the face's foot ({lip.R} of {atFoot.R}).");
+        Check.That(lip.R > atFoot.R * LightField.LipShare - 3, $"The band of top above a face is lit by the room in front of the face ({lip.R} of {atFoot.R}).");
         Check.Equal(Rgba.Black, beyond, "Beyond the band, deeper into the rock, no light shows.");
     }
 

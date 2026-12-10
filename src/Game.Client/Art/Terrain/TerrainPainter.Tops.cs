@@ -1,25 +1,25 @@
 // A wall's top. The walls' hub is TerrainPainter.Walls.cs.
 //
-// A top is dark, for what is inside rock is not seen, with a lit rim of the wall's own stone along each edge
-// that meets open ground. The rim is a row of stones seen from above (TerrainPainter.Shape.cs): where two
-// meet the edge draws in, so the edge of a top is a line of low rounded bumps turning easily round its
-// corners, and never a straight line roughened pixel by pixel. Towards the dark the rim breaks off stone by
-// stone, and the dark itself is rounded where the mass has an outer corner: a soft shape, not a black
-// rectangle.
+// A top is seen half a tile in from the edge it shows, and beyond that it fades into black, which is what is
+// inside rock and not seen (decision 0023). The edge it shows is open ground, or the top line of a face: above
+// a face the face hides the near half of the top, and the band left above it is half a tile deep, so every
+// other edge shows as much. A thin wall shows all of its top, as half a tile from each side reaches all of it.
+// How far in a place is, is measured round corners (TerrainPainter.Shape.cs, Far), so round the corner of a
+// room the black begins in a curve.
 //
-// A rim is flat tones in bands, with nothing mixed pixel by pixel. From the open ground inwards: a line of the
-// wall's shade, so that the top ends in a darker tone of its own colour and stands off whatever ground is
-// beside it, its own kind of rock included; the rock's brightest tone, where its edge catches the light;
-// its light tone; its darker tone on the side of the dark; and a line of its darkest tone, where the dark
-// begins.
+// What is seen is stones, in two rows along each edge. Where two stones of the outer row meet, the outline
+// draws in, so the edge of a top is a line of low rounded bumps and never a straight line roughened pixel by
+// pixel. The inner row breaks off stone by stone where the black begins; then come a line of the wall's
+// darkest tone, a pixel each of three very dark greys (Palette.Gloom), and black.
 //
-// Above a face the band of top has a rim along the face too, the lip: the block's front edge, brightest along
-// the face itself. So a wall of a room shows its face with a row of lit stones above it and dark beyond. And
-// where that wall meets the wall at the side of the room, the side wall's rim runs up beside the face and
-// turns into the lip in one curve: a wall with a face is open in its near half to the top beside it.
+// Stones are flat tones, with nothing mixed pixel by pixel: the rock's light tone, one stone in four its darker
+// tone, a line of the darker tone between two stones, between the two rows, and on the side of the black.
+// Along open ground the top ends in a line of the wall's shade, so that it stands off whatever ground is beside
+// it, its own kind of rock included, and just inside that is the rock's brightest tone, where its edge catches
+// the light. Above a face the front edge is that brightest tone.
 //
-// A small top, one with a face under it and open ground beyond it too (a block alone, a thin wall), is not a
-// rim round the dark but a lit surface with a small hollow in it (SmallTop).
+// Where a wall of a room meets the wall at the side of the room, the side wall's stones run up beside the
+// face: a wall with a face is open, in its near half, to the top beside it.
 
 using Engine;
 using Engine.Graphics;
@@ -28,174 +28,134 @@ namespace Game.Art.Terrain;
 
 public static partial class TerrainPainter
 {
-    // Widths of a top's lit rim, in eighths of a pixel.
-    const int RimNarrow = 32, RimSpread = 16; // along open ground it is from 4 to 6 pixels wide; a third less where the ground is north of the wall
-    const int LipNarrow = 32, LipSpread = 8;  // above the wall's own face it is 4 or 5: the lip
-    const int Halo = 9;                       // the dark begins with a line of the wall's darkest tone
+    const int Halo = 9;     // the black begins with a line of the wall's darkest tone, in eighths of a pixel
+    const int FadeStep = 8; // and then a pixel of each step of Palette.Gloom
+
+    // The rows of stones along an edge: two, each half as deep as what is seen of a top, in eighths of a pixel.
+    const int Rows = 2, RowDepth = Seen / Rows;
 
     // The rows of a wall's top that show: the whole square, or the far half above a face.
     static void Top(in Around a, int tx, int ty, ushort own, bool faced, Span<uint> cell, int stride)
     {
         int rows = faced ? Look.TopRise : TS;
         uint dark = Pack(Palette.Void);
-        int opens = Opens(a, tx, ty);
-        if (faced) opens &= ~(South | SouthWest | SouthEast); // its near edge is the face's, and has the lip
-        else
-        {
-            if (a.IsFaced(tx - 1, ty)) opens |= HalfWest;
-            if (a.IsFaced(tx + 1, ty)) opens |= HalfEast;
-        }
-        if (opens == 0 && !faced)
+        NearOpen(a, tx, ty, out int open, out int faces);
+        if (open == 0)
         {
             for (int v = 0; v < rows; v++) cell.Slice(v * stride, BlockWidth).Fill(dark); // deep in the rock: all dark
             return;
         }
-        if (faced && (opens & North) != 0)
+        int opens = Opens(a, tx, ty);
+        if (faced) opens &= ~(South | SouthWest | SouthEast); // its near edge is the face's
+        else
         {
-            SmallTop(a, tx, ty, own, opens, cell, stride);
-            return;
+            // Beside the face of a wall, the ground across the corner below is behind that face: the top
+            // does not turn round that corner.
+            if (a.IsFaced(tx - 1, ty)) opens = (opens | HalfWest) & ~SouthWest;
+            if (a.IsFaced(tx + 1, ty)) opens = (opens | HalfEast) & ~SouthEast;
         }
+        // Stones lie in rows along the top line of this wall's face, or of the face of the wall south of it.
+        bool faceBelow = !faced && a.IsFaced(tx, ty + 1);
 
-        WallLook ownLook = TerrainLooks.Wall(own);
         int x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         for (int v = 0; v < rows; v++)
         {
             Span<uint> row = cell.Slice(v * stride, BlockWidth);
-            int up = faced ? (2 * (rows - 1 - v) + 1) * 4 : Deep; // up from the top line of the face
+            // Up from the top line of the face, in eighths.
+            int up = faced ? (2 * (Look.TopRise - 1 - v) + 1) * 4 : faceBelow ? (2 * (TS + Look.TopRise - 1 - v) + 1) * 4 : Deep;
             for (int lx = 0; lx < BlockWidth; lx++)
             {
-                int outline = Depth(lx, v, opens, CornerRadius);
-                int inner = outline == Deep ? Deep : Depth(lx, v, opens, BlobRadius);
-                if (inner > RimNarrow + RimSpread + Halo && up > LipNarrow + LipSpread + Halo)
+                int far = Far(2 * lx + 1, 2 * v + 1, open, faces, out int towardX, out int towardY);
+                if (far >= Seen + Halo + Palette.Gloom.Length * FadeStep)
                 {
-                    row[lx] = dark; // far from every edge
+                    row[lx] = dark; // past the fade, whatever stone is there
+                    continue;
+                }
+                // Where the pixel lands on the screen is where its stones and its sway are asked for.
+                int sx = x0 + lx, sy = y0 + v;
+
+                // The edge the pixel's rows of stones lie along: the open ground nearest it, or the top line of
+                // a face. In a tile with nothing open beside it only the black's edge is drawn, and that is of
+                // the rows along the edge the black is measured from.
+                int side = opens == 0 ? Deep : Depth(lx, v, opens, RowCorner);
+                bool ofFace = up != Deep && up <= side;
+                bool sideways = !ofFace && (side == Deep ? Math.Abs(towardX) > Math.Abs(towardY) : Sideways(lx, v, opens));
+                int depth = ofFace ? up : side == Deep ? far : side;
+                int t = sideways ? sy : sx, salt = ofFace ? 0x11F5 : sideways ? 0x51DE : 0xA10F;
+
+                // Where the black begins: the inner row's stones break off one by one.
+                Stone(t, salt, Rows - 1, out int lastFromEnd, out _, out _, out uint lastBits);
+                int lit = Seen - NotchInside(lastFromEnd, lastBits) - far;
+
+                // The row the pixel is in, and its stone.
+                int k = 0;
+                Stone(t, salt, 0, out int fromEnd, out bool joint, out int middle, out uint bits);
+                int outer = fromEnd, end = RowDepth + Jitter(bits);
+                while (k < Rows - 1 && depth >= end)
+                {
+                    k++;
+                    Stone(t, salt, k, out fromEnd, out joint, out middle, out bits);
+                    end = (k + 1) * RowDepth + Jitter(bits);
+                }
+                WallLook look = ofFace ? LookAlongFace(a, tx, faced ? ty : ty + 1, own, middle)
+                    : sideways ? LookAt(a, tx, Num.FloorDiv(middle + Look.TopRise, TS), own) : LookAt(a, Num.FloorDiv(middle, TS), ty, own);
+                if (lit <= 0)
+                {
+                    row[lx] = Darkening(-lit, look, dark);
                     continue;
                 }
 
-                // Where the pixel lands on the screen is where its stone and its sway are asked for.
-                int sx = x0 + lx, sy = y0 + v, slow = Wobble.Slow(sx, sy);
-                int rim = -Deep, lip = -Deep, into = Deep;
-                WallLook rimLook = ownLook, lipLook = ownLook;
-                bool rimLine = false, lipLine = false;
-                uint rimBits = 1, lipBits = 1;
-
-                // The rim along open ground: a row of stones along the edge the pixel is nearest.
-                if (outline != Deep)
+                // In from the outline as it is drawn. It stands back from open ground, by its sway and where two
+                // stones of the outer row along it meet. It does not stand back from the face of a wall beside
+                // it, which it meets; the band above a face keeps the face's own straight sides, and stands back
+                // only at its far edge, whose ends are its shoulders.
+                int into = Depth(lx, v, opens, CornerRadius);
+                if (into != Deep && ofFace)
                 {
-                    bool sideways = Sideways(lx, v, opens);
-                    StoneOfRow(sideways ? sy : sx, sideways ? 0x51DE : 0xA10F, out int fromEnd, out rimLine, out int middle, out rimBits);
-                    rimLook = sideways ? LookAt(a, tx, Num.FloorDiv(middle + Look.TopRise, TS), own) : LookAt(a, Num.FloorDiv(middle, TS), ty, own);
-                    // In from the outline as it is drawn. It stands back from open ground, by its sway and
-                    // between two stones. It does not stand back from the face of a wall beside it, which it
-                    // meets; and the band above a face keeps the face's own straight sides.
-                    into = outline;
-                    if (!faced)
+                    bool along = Sideways(lx, v, opens);
+                    Stone(along ? sy : sx, along ? 0x51DE : 0xA10F, 0, out outer, out _, out _, out _);
+                }
+                if (!faced)
+                {
+                    int clear = Depth(lx, v, opens & ~(HalfWest | HalfEast), CornerRadius);
+                    if (clear != Deep)
                     {
-                        int open = Depth(lx, v, opens & ~(HalfWest | HalfEast), CornerRadius);
-                        if (open != Deep)
-                        {
-                            open -= Wobble.Sway(sx, sy) + NotchOutside(fromEnd);
-                            if (open <= 0) continue; // clear: what is behind shows
-                            into = Math.Min(into, open);
-                        }
+                        clear -= Wobble.Sway(sx, sy) + NotchOutside(outer);
+                        if (clear <= 0) continue; // clear: what is behind shows
+                        into = Math.Min(into, clear);
                     }
-                    rim = RimWidth(lx, v, opens, slow) - NotchInside(fromEnd, rimBits) - inner;
                 }
-
-                // The lip along the wall's own face: a row of stones along the face's top line.
-                if (faced)
+                else if ((opens & North) != 0)
                 {
-                    StoneOfRow(sx, 0x11F5, out int fromEnd, out lipLine, out int middle, out lipBits);
-                    lipLook = LookAlongFace(a, tx, ty, own, middle);
-                    lip = LipNarrow + slow * LipSpread / 256 - NotchInside(fromEnd, lipBits) - up;
+                    int edge = ShoulderDepth(lx, v, opens) - Wobble.Sway(sx, sy) - NotchOutside(outer);
+                    if (edge <= 0) continue; // clear: what is behind shows
+                    into = Math.Min(into, edge);
                 }
 
-                // Whichever of the two the pixel is deeper inside is the one it belongs to.
-                bool ofLip = lip > rim;
-                int lit = ofLip ? lip : rim;
-                WallLook look = ofLip ? lipLook : rimLook;
-                if (lit <= 0) row[lx] = -lit < Halo ? Pack(look.Crack) : dark;
-                else if (ofLip) row[lx] = Pack(RimTone(look, lit, lipLine, lipBits, up < 8 ? 1 : 2));
-                else row[lx] = Pack(RimTone(look, lit, rimLine, rimBits, into < 9 ? 0 : into < 17 ? 1 : 2));
-            }
-        }
-    }
-
-    // The colour of a pixel of the rim. `lit` is how far it is from where the dark begins, in eighths; `line`
-    // says it is on the line between two stones; `from` how many pixels it is in from the open ground (0, 1,
-    // or more), or from the face for a pixel of the lip (1, or more).
-    static Rgba RimTone(WallLook look, int lit, bool line, uint bits, int from)
-    {
-        if (from == 0) return look.Shade;                       // the top ends in a darker tone of its own colour
-        if (lit < 11 || line) return look.RimDark;              // the side of the dark, and between two stones
-        if (from == 1) return look.Glint;                       // the edge of the rock catches the light
-        return (bits & 3) == 0 ? look.RimDark : look.RimLight;  // one stone in four is the darker tone all over
-    }
-
-    // The band of a small top: a lit surface with rounded shoulders and straight sides, ending in a line of
-    // the wall's shade all round and brightest along its front edge, with a dark hollow in the middle of it.
-    // On a block alone the hollow is a small round dimple with a soft edge. Along a thin wall it is a crevice
-    // down the middle of the top, the wall's length, which widens and narrows as it goes, for nothing in rock
-    // is ruled straight; and it is rounded off where the wall ends. The top is drawn plainly, with no stones
-    // marked in it: at this size they would only be noise.
-    static void SmallTop(in Around a, int tx, int ty, ushort own, int opens, Span<uint> cell, int stride)
-    {
-        int x0 = tx * TS, y0 = ty * TS - Look.TopRise;
-        bool west = (opens & West) != 0, east = (opens & East) != 0, alone = west && east;
-        // A block alone has a dimple of its own: a little off the middle of its top, by its own chance, so
-        // that no two are the same and none is a ruled shape.
-        uint chance = Hash.Bits(tx, ty, 0xD1A);
-        int offX = alone ? (int)(chance & 7) - 3 : 0, offY = alone ? (int)((chance >> 3) % 3) - 1 : 0;
-        for (int lx = 0; lx < BlockWidth; lx++)
-        {
-            // The rock of the top is the rock of the face under it, column by column.
-            WallLook look = LookAlongFace(a, tx, ty, own, x0 + lx);
-            // How far along the hollow's middle line this column is past the line's end, in quarter pixels.
-            // The line runs along the wall, and ends in the middle of a tile whose side is free.
-            int past = 4 * lx + 2 - 2 * TS - offX;
-            int along = alone ? Math.Abs(past) : west ? Math.Max(0, -past) : east ? Math.Max(0, past) : 0;
-            // The hollow is a little wider here and a little narrower there: this turns slowly along the wall.
-            // A block alone has a dimple a little deeper than a crevice is wide, so that it is round.
-            int wider = (Wobble.Slow(x0 + lx, y0 * 3) - 128) * 3 / 128 + (alone ? 1 : 0);
-            bool side = (lx == 0 && west) || (lx == BlockWidth - 1 && east);
-            for (int v = 0; v < Look.TopRise; v++)
-            {
-                int into = ShoulderDepth(lx, v, opens) - Wobble.Sway(x0 + lx, y0 + v);
-                if (into <= 0) continue; // clear: what is behind shows
                 Rgba tone;
-                if (side || into < 9) tone = look.Shade;           // its outline, against the ground
-                else if (v == Look.TopRise - 1) tone = look.Glint; // its front edge, along the top of the face
-                else
-                {
-                    // From the hollow's middle line, in quarter pixels, a pixel up or down counting as one
-                    // and a half across: so the hollow is wider than it is deep, as the top is.
-                    int across = Math.Abs(4 * v + 2 - 2 * Look.TopRise - offY) * 3 / 2;
-                    int away = along * along + across * across;
-                    tone = away < Square(HollowDark + wider) ? Palette.Void
-                        : away < Square(HollowEdge + wider) ? look.Crack
-                        : alone && away < Square(HollowSoft + wider) ? look.RimDark
-                        : look.RimLight;
-                }
-                cell[v * stride + lx] = Pack(tone);
+                if (into < 9) tone = look.Shade;                                  // the top ends in a darker tone of its own colour
+                else if (ofFace ? up < 8 : into < 17) tone = look.Glint;          // the edge catches the light
+                else if (lit < 11 || joint || (k < Rows - 1 && depth >= end - 8)) tone = look.RimDark; // the side of the black, and between stones
+                else tone = (bits & 3) == 0 ? look.RimDark : look.RimLight;       // one stone in four is the darker tone all over
+                row[lx] = Pack(tone);
             }
         }
     }
 
-    // How far out from its middle line a small top's hollow is dark, how far it is the wall's darkest tone,
-    // and how far, round the dimple of a block alone, the wall's darker rim tone: in quarter pixels.
-    const int HollowDark = 9, HollowEdge = 13, HollowSoft = 17;
+    // The stone at a place along an edge, of row k of the rows along it. The inner row is set three pixels
+    // along from the outer, so the joints of the one do not meet the joints of the other.
+    static void Stone(int t, int salt, int k, out int fromEnd, out bool joint, out int middle, out uint bits) =>
+        StoneOfRow(t + 3 * k, salt + 0x3B1 * k, out fromEnd, out joint, out middle, out bits);
 
-    static int Square(int n) => n * n;
+    // How much deeper or shallower than the rest of its row a stone is, in eighths: about half a pixel either way.
+    static int Jitter(uint bits) => (int)((bits >> 6) & 3) * 3 - 4;
 
-    // How wide the lit rim is at a pixel of a top, in eighths. Along open ground north of the wall, which is
-    // the south side of a room, it is a third narrower; between such an edge and one beside it, it turns
-    // from the one width to the other by how near each edge is.
-    static int RimWidth(int lx, int ly, int opens, int slow)
+    // A pixel `beyond` eighths past where the black begins: a line of the wall's darkest tone, then a pixel of
+    // each step of Palette.Gloom, then black.
+    static uint Darkening(int beyond, WallLook look, uint dark)
     {
-        int wide = RimNarrow + slow * RimSpread / 256;
-        if ((opens & North) == 0) return wide;
-        int narrow = wide * 2 / 3, north = 2 * ly + 1;
-        int side = Math.Min((opens & (West | HalfWest)) != 0 ? 2 * lx + 1 : int.MaxValue, (opens & (East | HalfEast)) != 0 ? 31 - 2 * lx : int.MaxValue);
-        return side == int.MaxValue ? narrow : (narrow * side + wide * north) / (side + north);
+        if (beyond < Halo) return Pack(look.Crack);
+        int step = (beyond - Halo) / FadeStep;
+        return step < Palette.Gloom.Length ? Pack(Palette.Gloom[step]) : dark;
     }
 }

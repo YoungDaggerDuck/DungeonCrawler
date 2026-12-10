@@ -30,6 +30,11 @@ public static class TerrainTests
         return new TextMap(rows).ToWorld(-16, -16);
     }
 
+    // The dark of a wall's top, and the steps of dark grey it fades in through.
+    static readonly HashSet<uint> Gloom = [.. Palette.Gloom.Select(tone => tone.Packed)];
+
+    static bool InTheDark(uint pixel) => pixel == Palette.Void.Packed || Gloom.Contains(pixel);
+
     static HashSet<uint> ColoursOf(GroundLook look)
     {
         var colours = new HashSet<uint> { look.Edge.Packed };
@@ -227,8 +232,9 @@ public static class TerrainTests
                     Check.Equal(shade, pixel, "A top ends, beside open ground, in a line of its own shade.");
                     Check.That(Lit(west.GetPacked(x + 1, y)), "And inside that line it is lit rim.");
                 }
-                Check.That(pixel == dark || Rim(pixel), "A wall's top is made of the dark and its rim's tones.");
-                if (pixel != dark)
+                Check.That(InTheDark(pixel) || Rim(pixel), "A wall's top is made of the dark, the greys it fades in through, and its rim's tones.");
+                if (Gloom.Contains(pixel)) Check.That(x < 12, $"The dark fades in over a few pixels and is black beyond: no grey is as far in as {x} pixels.");
+                if (!InTheDark(pixel))
                 {
                     rim++;
                     Check.That(x < 9, $"The rim is a few pixels wide: no rim pixel is as far in as {x} pixels.");
@@ -242,25 +248,27 @@ public static class TerrainTests
 
         // A wall of a room, seen from inside it: (4, 6) has rock north of it and open ground south. Above
         // its face the band of its top is dark beyond and lit along the face: the lip.
-        PixelCanvas ofRoom = TerrainPainter.BlockAlone(world, 4, 6);
+        PixelCanvas ofRoom = TerrainPainter.BlockAlone(world, 4, 6), above = TerrainPainter.BlockAlone(world, 4, 5);
         for (int x = 0; x < TS; x++)
         {
-            Check.Equal(dark, ofRoom.GetPacked(x, 0), "Beyond the lip the band is dark, where it runs on into the rock.");
-            Check.That(Lit(ofRoom.GetPacked(x, Look.TopRise - 1)), "The band's last row, along the face, is lit rim.");
+            for (int y = 2; y < Look.TopRise; y++)
+                Check.That(Rim(ofRoom.GetPacked(x, y)) && ofRoom.GetPacked(x, y) != crack, $"Above the face the band of top is seen whole, half a tile deep: stones ({x}, {y}).");
+            Check.That(Lit(ofRoom.GetPacked(x, Look.TopRise - 1)), "The band's last row, along the face, is lit.");
+            Check.That(InTheDark(above.GetPacked(x, TS - 1)) || above.GetPacked(x, TS - 1) == crack, "Past the band, where the top runs on into the rock, the black begins.");
         }
 
-        // A block alone: a lit top with a small dark hollow in it, over its face.
+        // A block alone: its top seen whole over its face, stones with nothing dark in it (decision 0023).
         PixelCanvas alone = TerrainPainter.BlockAlone(Alone.ToWorld(), 2, 2);
-        int surface = 0, hollow = 0;
+        int surface = 0;
         for (int y = 0; y < Look.TopRise; y++)
             for (int x = 0; x < TS; x++)
             {
                 uint pixel = alone.GetPacked(x, y);
-                if (Rim(pixel)) surface++;
-                else if (pixel == dark) hollow++;
+                if (pixel == 0) continue;
+                Check.That(pixel == shade || pixel == glint || pixel == rimLight || pixel == rimDark, $"The top of a block alone is seen whole: stones, with a line of its shade round them and its brightest tone along its front, and nothing dark ({x}, {y}).");
+                surface++;
             }
-        Check.That(surface > TS * Look.TopRise / 2, $"Most of the top of a block alone is lit ({surface} pixels).");
-        Check.That(hollow is >= 4 and <= 20, $"With a small dark hollow ({hollow} pixels).");
+        Check.That(surface > TS * Look.TopRise * 3 / 4, $"Most of the band of its top is there: only its shoulders are rounded off ({surface} pixels).");
         Check.Equal(glint, alone.GetPacked(TS / 2, Look.TopRise - 1), "Its front edge, along the top of its face, is its brightest tone.");
         Check.That(alone.GetPacked(TS / 2, Look.TopRise + 4) != 0, "And its face is under it.");
 
@@ -309,6 +317,107 @@ public static class TerrainTests
     }
 
     [Test]
+    public static void ATopIsSeenHalfATileInFromEveryEdgeSoAThinWallIsSeenWhole()
+    {
+        // A mass of rock with thin walls against it and on their own: a wall running east from its side, a
+        // wall hanging south from it, a wall standing free, a corner of two thin walls, and a block alone.
+        string[] rows =
+        [
+            "...............",
+            ".######........",
+            ".##########.#..",
+            ".######.....#..",
+            "...#........#..",
+            "...#...........",
+            "...............",
+            "..###.....#....",
+            "..#............",
+            "..#............",
+            "...............",
+        ];
+        World world = new TextMap(rows).ToWorld();
+        bool Wall(int x, int y) => y >= 0 && y < rows.Length && x >= 0 && x < rows[y].Length && rows[y][x] == '#';
+        // Thin: part of no square of four walls.
+        bool Thin(int x, int y) => Wall(x, y)
+            && !(Wall(x - 1, y) && Wall(x, y - 1) && Wall(x - 1, y - 1)) && !(Wall(x + 1, y) && Wall(x, y - 1) && Wall(x + 1, y - 1))
+            && !(Wall(x - 1, y) && Wall(x, y + 1) && Wall(x - 1, y + 1)) && !(Wall(x + 1, y) && Wall(x, y + 1) && Wall(x + 1, y + 1));
+        WallLook look = TerrainLooks.Wall(Tiles.StoneWall);
+        var stones = new HashSet<uint> { look.Shade.Packed, look.Glint.Packed, look.RimLight.Packed, look.RimDark.Packed };
+        int thin = 0, seam = 0;
+        for (int ty = 0; ty < rows.Length; ty++)
+        {
+            for (int tx = 0; tx < rows[ty].Length; tx++)
+            {
+                if (!Thin(tx, ty)) continue;
+                thin++;
+                PixelCanvas block = TerrainPainter.BlockAlone(world, tx, ty);
+                int top = Wall(tx, ty + 1) ? TS : Look.TopRise;
+                for (int y = 0; y < top; y++)
+                {
+                    for (int x = 0; x < TS; x++)
+                    {
+                        uint pixel = block.GetPacked(x, y);
+                        if (pixel == 0 || stones.Contains(pixel)) continue;
+                        // A wall a tile wide is seen half a tile in from each side, so all of it is seen: where the
+                        // stones of its two sides meet there may be a seam of the darkest tones, and no black.
+                        Check.That(pixel == look.Crack.Packed || Gloom.Contains(pixel), $"The top of the thin wall ({tx}, {ty}) is seen whole: stones, and at most a seam where the two sides meet, never black ({x}, {y}).");
+                        Check.That(x is >= 5 and <= 10, $"A seam is down the middle of a thin wall ({tx}, {ty}): ({x}, {y}).");
+                        seam++;
+                    }
+                }
+            }
+        }
+        Check.Equal(15, thin, "The map has the thin walls it is meant to have.");
+        Check.That(seam > 0, "The stones of the two sides of a thin wall meet in a seam here and there.");
+
+        // The mass is seen half a tile in from each of its edges, the thin walls' faces included, and beyond
+        // that it is black.
+        PixelCanvas beside = TerrainPainter.BlockAlone(world, 6, 2), above = TerrainPainter.BlockAlone(world, 3, 3);
+        for (int i = TS / 2; i < TS; i++)
+        {
+            Check.That(!InTheDark(beside.GetPacked(TS - 1, i)), $"The top of the mass is seen beside the face of the wall running east from it (row {i}).");
+            Check.That(!InTheDark(above.GetPacked(i - TS / 2, TS - 1)) || i - TS / 2 is > 4 and < 11, $"The top of the mass over the wall hanging from it is seen beside the faces at the foot of the mass (column {i - TS / 2}).");
+        }
+        Check.That(Enumerable.Range(0, TS).Any(i => beside.GetPacked(TS / 4, i) == Palette.Void.Packed), "Away from its edges the mass is black.");
+        Check.Equal(Palette.Void.Packed, TerrainPainter.BlockAlone(world, 3, 2).GetPacked(TS / 2, TS / 2), "Deep in it, it is black.");
+
+        PixelCanvas sheet = Overview.Paint(world, new ArtLibrary(), 0, 0, rows[0].Length, rows.Length);
+        Repo.SaveShot("walls/thin-walls.png", Pixels.Enlarged(sheet, 4));
+    }
+
+    [Test]
+    public static void TheBlackOfATopFadesInThroughAFewDarkGreys()
+    {
+        // A room in rock: its north wall has a face, a lip above the face, and the rock's dark beyond.
+        World world = new TextMap(
+            "##########", "##########", "##########",
+            "###....###", "###....###", "###....###",
+            "##########", "##########", "##########").ToWorld();
+        WallLook look = TerrainLooks.Wall(Tiles.StoneWall);
+        // Where a tone comes in the order a top darkens in: the rim, the line of the wall's darkest tone,
+        // each step of grey, black.
+        int Rank(uint pixel) => pixel == Palette.Void.Packed ? 2 + Palette.Gloom.Length
+            : Array.FindIndex(Palette.Gloom, tone => tone.Packed == pixel) is int step and >= 0 ? 2 + step
+            : pixel == look.Crack.Packed ? 1 : 0;
+        var walls = new PixelCanvas(10 * TerrainPainter.BlockWidth, 10 * TerrainPainter.BlockHeight);
+        TerrainPainter.PaintWalls(world, walls, 0, 0, 0, 0, 9, 9);
+        for (int x = 3 * TS; x < 7 * TS; x++)
+        {
+            // Up the screen from the face's top line: the band of the wall with the face, then the top of
+            // the wall north of it, which the dark beyond the lip runs on into.
+            var ranks = new List<int>();
+            for (int v = Look.TopRise - 1; v >= 0; v--) ranks.Add(Rank(walls.GetPacked(x, 2 * TerrainPainter.BlockHeight + v)));
+            for (int v = TS - 1; v >= 0; v--) ranks.Add(Rank(walls.GetPacked(x, 1 * TerrainPainter.BlockHeight + v)));
+            string seen = string.Join("", ranks);
+            for (int i = 1; i < ranks.Count; i++)
+                Check.That(ranks[i] >= ranks[i - 1], $"Column {x}: going up from the face the top only darkens, from the band into the wall beyond it too ({seen}).");
+            for (int step = 0; step < Palette.Gloom.Length; step++)
+                Check.Equal(1, ranks.Count(r => r == 2 + step), $"Column {x}: it passes through each step of grey, a pixel of each ({seen}).");
+            Check.Equal(2 + Palette.Gloom.Length, ranks[^1], $"Column {x}: and is black beyond ({seen}).");
+        }
+    }
+
+    [Test]
     public static void TheRimOfASideWallTurnsIntoTheLipAtTheCornerOfARoom()
     {
         // The north-west corner of a room. (1, 1) is the rock across the corner from the floor: the wall
@@ -322,7 +431,6 @@ public static class TerrainTests
             "######",
             "######").ToWorld();
         WallLook look = TerrainLooks.Wall(Tiles.StoneWall);
-        uint dark = Palette.Void.Packed;
         bool Lit(uint pixel) => pixel == look.Glint.Packed || pixel == look.RimLight.Packed || pixel == look.RimDark.Packed;
         PixelCanvas corner = TerrainPainter.BlockAlone(room, 1, 1);
 
@@ -339,9 +447,10 @@ public static class TerrainTests
         // Above that, the rim turns round the corner where the north wall's lip begins, and ends.
         uint turning = corner.GetPacked(TS - 1, TS / 2 - 1);
         Check.That(turning == look.Shade.Packed || Lit(turning), "Just above where the face begins, the rim is still there: it is turning the corner into the lip.");
-        Check.Equal(dark, corner.GetPacked(TS - 1, 0), "It does not run on up the far half of the tile: there the wall east of it is rock too.");
-        Check.Equal(dark, corner.GetPacked(TS - 7, TS / 2 - 7), "The corner is round: as far out along the diagonal as the rim is wide, it is dark.");
-        Check.Equal(dark, corner.GetPacked(2, TS - 2), "And away from the room it is dark.");
+        PixelCanvas north = TerrainPainter.BlockAlone(room, 1, 0);
+        Check.That(InTheDark(north.GetPacked(TS - 1, TS - 1)) || north.GetPacked(TS - 1, TS - 1) == look.Crack.Packed, "It runs up beside the band above the face as far as the band goes, and no further: past it the wall east of it is rock too.");
+        Check.That(InTheDark(corner.GetPacked(TS - 7, TS / 2 - 7)) || corner.GetPacked(TS - 7, TS / 2 - 7) == look.Crack.Packed, "The corner is round: half a tile and more out along the diagonal, it is dark.");
+        Check.Equal(Palette.Void.Packed, corner.GetPacked(2, TS - 2), "And away from the room it is black.");
 
         // With no face east of it, the same top is dark there: a room whose north wall is a tile further north.
         World deeper = new TextMap(
@@ -351,8 +460,8 @@ public static class TerrainTests
             "##....",
             "######").ToWorld();
         PixelCanvas rock = TerrainPainter.BlockAlone(deeper, 1, 1);
-        for (int y = 0; y < TS; y++)
-            Check.Equal(dark, rock.GetPacked(TS - 1, y), "Rock with rock on every side, and no face beside it, is dark to its edge.");
+        for (int y = 0; y < TS / 2; y++)
+            Check.Equal(Palette.Void.Packed, rock.GetPacked(TS - 1, y), "Rock with rock on every side, and no face beside it, is black to its edge, more than half a tile from any.");
     }
 
     [Test]
@@ -432,7 +541,7 @@ public static class TerrainTests
                 for (int x = 0; x < walls.Width; x++)
                 {
                     uint pixel = walls.GetPacked(x, y);
-                    if (pixel == 0 || pixel == Palette.Void.Packed) continue;
+                    if (pixel == 0 || InTheDark(pixel)) continue;
                     Check.That(ofStone.Contains(pixel) || ofEarth.Contains(pixel), "A wall is painted in the tones of the kinds of wall that meet in it, and no others.");
                     if (x < 8 * TS && ofEarth.Contains(pixel)) earthWest++;
                     if (x >= 8 * TS && ofStone.Contains(pixel)) stoneEast++;

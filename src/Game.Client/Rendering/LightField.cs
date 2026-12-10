@@ -9,8 +9,10 @@
 // The fine grid has four values to a tile, at its quarter points, and is what everything is lit from:
 //   an open tile's four are its own light blended a quarter of the way towards the open tiles on that side,
 //   so that between tiles light runs smoothly;
-//   a wall's four are each the mean of the open tiles on that side of it, so that the rim of its top takes
-//   the light of the room it borders, and light never passes through a wall from one room into the next.
+//   a wall's four are each the mean of the open tiles on that side of it, so that its top takes the light
+//   of the room it borders, and light never passes through a wall from one room into the next. A quarter
+//   with nothing open on its side takes the mean of all the open tiles round the wall: what is seen of a
+//   wall's top, half a tile in from every edge (decision 0023), is lit by the room it borders.
 //
 // What stands takes the fine grid as a colour for each quad, blended at a point (FloorAt): a thing is lit
 // as the ground it stands on is. The ground and the walls take one picture, drawn smoothed over them
@@ -134,9 +136,10 @@ public sealed class LightField
     // its own tile. So at each place of the fine grid the light that shows is one of:
     //   a face     the light on the floor at its foot, the same down the whole face
     //   a top      the light of the wall half a tile further down: its own fine value, which is the light of
-    //              the open ground on that side of it. The band of top above a face also takes LipShare of
-    //              the light at the face's foot, if that is the brighter: its lit lip is the block's front
-    //              edge. Not all of it, or a lit room would glow over the top of its wall onto the floor behind.
+    //              the open ground on that side of it, or round it. The band of top above a face also takes
+    //              LipShare of the light at the face's foot, if that is the brighter: it is the block's front
+    //              edge. Not all of it, or a lit room would glow over the top of a thin wall onto the floor
+    //              behind.
     //   the floor  its own
     void Compose()
     {
@@ -178,13 +181,30 @@ public sealed class LightField
                 fine[to + k] = (9 * floor[at * 3 + k] + 3 * floor[h * 3 + k] + 3 * floor[v * 3 + k] + floor[d * 3 + k]) / 16;
             return;
         }
-        // A wall: the mean of the open tiles on this side of it, or dark if there are none.
+        // A wall: the mean of the open tiles on this side of it. With none on this side, the mean of all
+        // the open tiles round it; with none round it at all, it is dark.
         int count = (beside ? 1 : 0) + (above ? 1 : 0) + (corner ? 1 : 0);
-        for (int k = 0; k < 3; k++)
+        if (count > 0)
         {
-            float sum = (beside ? floor[b * 3 + k] : 0) + (above ? floor[a * 3 + k] : 0) + (corner ? floor[c * 3 + k] : 0);
-            fine[to + k] = count == 0 ? 0 : sum / count;
+            for (int k = 0; k < 3; k++)
+            {
+                float sum = (beside ? floor[b * 3 + k] : 0) + (above ? floor[a * 3 + k] : 0) + (corner ? floor[c * 3 + k] : 0);
+                fine[to + k] = sum / count;
+            }
+            return;
         }
+        for (int k = 0; k < 3; k++) fine[to + k] = 0;
+        for (int dj = -1; dj <= 1; dj++)
+        {
+            for (int di = -1; di <= 1; di++)
+            {
+                if ((di == 0 && dj == 0) || !Open(i + di, j + dj)) continue;
+                count++;
+                for (int k = 0; k < 3; k++) fine[to + k] += floor[((j + dj) * Width + i + di) * 3 + k];
+            }
+        }
+        if (count > 0)
+            for (int k = 0; k < 3; k++) fine[to + k] /= count;
     }
 
     bool Open(int i, int j) => i >= 0 && j >= 0 && i < Width && j < Height && !wall[j * Width + i];

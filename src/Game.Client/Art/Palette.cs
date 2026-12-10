@@ -24,6 +24,13 @@ public static class Palette
     /// </summary>
     public static readonly Rgba Void = new(0, 0, 0);
 
+    /// <summary>
+    /// The steps into Void where the dark of a wall's top begins, darkest last: very dark greys, leaning a
+    /// hair to indigo as the other darks do. So the black is not cut out of the rock but fades in over a few
+    /// pixels, which is easier on the eye (docs/decisions/0023-a-top-is-seen-half-a-tile-in.md).
+    /// </summary>
+    public static readonly Rgba[] Gloom = Ramp("#19181e", "#111015", "#09090c");
+
     // Clay is the cave's floor: a dusty terracotta, pinker than it is orange, because a torch's light adds the orange.
     // Ochre is the rock of its walls: browner and deeper than the floor at its foot.
     public static readonly Rgba[] Clay = Ramp("#2c1424", "#582830", "#84463e", "#aa6759", "#c47e68", "#dc9e80", "#f2c8a4");

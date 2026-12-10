@@ -115,7 +115,9 @@ public static class Subjects
         PixelCanvas picture = Overview.Paint(world, art, 1, 1, 12, 4);
         return new Subject(name, "terrain", "wall-and-floor", picture)
         {
-            Ours = true, Lit = Under(picture, TorchLight),
+            // The owner wants the whole band above a face seen, half a tile deep, where the references show
+            // four or five rows of it (decision 0023): how many rows show is shown and not scored.
+            Ours = true, Lit = Under(picture, TorchLight), Unscored = ["lip-rows"],
             Marks = new Dictionary<string, int[]>
             {
                 ["top"] = [0, Look.TopRise - 1], ["face"] = [Look.TopRise + 2, Look.TopRise + 14], ["floor"] = [Look.BlockHigh + 4, Look.BlockHigh + 22],
@@ -124,21 +126,24 @@ public static class Subjects
     }
 
     // One wall of a kind alone on open ground: its own picture, its top over its face. Where its rounded
-    // outline is clear nothing is measured, as nothing of a reference block's surroundings is.
+    // outline is clear nothing is measured, as nothing of a reference block's surroundings is. The owner
+    // wants the top of a block alone seen whole, where the references' have some dark in it (decision 0023):
+    // so how dark its top is, is shown and not scored, and a rule holds it at none.
     static Subject Block(string name, char wall)
     {
         World world = Map(".....", ".....", ".." + wall + "..", ".....", ".....");
         PixelCanvas picture = TerrainPainter.BlockAlone(world, 2, 2);
         return new Subject(name, "terrain", "block", picture)
         {
-            Ours = true, Lit = Under(picture, TorchLight),
+            Ours = true, Lit = Under(picture, TorchLight), Unscored = ["top-dark"],
             Marks = new Dictionary<string, int[]> { ["face"] = [Look.TopRise, Look.BlockHigh - 1] },
         };
     }
 
     // Strips across the edges of the tops of a room's walls, as the game shows them, each with the dark along
-    // one long side as the references' are: the west wall's rim, the top of the south wall, and the lip above
-    // the north wall's face.
+    // one long side as the references' are: the west wall's top, the top of the south wall, and the band above
+    // the north wall's face. A top is seen half a tile in, and a little more where a stone reaches further, so
+    // each strip runs from the room's edge to past that.
     static IEnumerable<Subject> Rims(ArtLibrary art)
     {
         string[] rows = [.. Rows(3, 'e'), .. Enumerable.Repeat("eee..........eee", 8), .. Rows(3, 'e')];
@@ -150,8 +155,8 @@ public static class Subjects
             return new Subject(name, "terrain", "rim", picture) { Ours = true, Lit = Under(picture, TorchLight) };
         }
         yield return Rim("rim-clay-west", 2 * TS + 2, 4 * TS, TS, 5 * TS);
-        yield return Rim("rim-clay-south", 4 * TS + 4, 11 * TS - Look.TopRise - 5, 120, 14);
-        yield return Rim("rim-clay-north", 4 * TS + 4, 2 * TS - 12, 120, 16);
+        yield return Rim("rim-clay-south", 4 * TS + 4, 11 * TS - Look.TopRise, 120, 16);
+        yield return Rim("rim-clay-north", 4 * TS + 4, 2 * TS - 16, 120, 16);
     }
 
     /// <summary>

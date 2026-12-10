@@ -1,4 +1,4 @@
-// What a kind of wall looks like, as data: the tones of its front face, the tones of the lit rim its top
+// What a kind of wall looks like, as data: the tones of its front face, the tones of the stones its top
 // shows, and the rubble it leaves on the floor at its foot. The shapes are the same for every kind (the lumps
 // of a face, the stones of a top), so that where two kinds meet their stones can lie among each other.
 // TerrainLooks.cs is the table; TerrainPainter.Walls.cs paints from it.
@@ -16,7 +16,7 @@ public sealed record WallLook
     public required Rgba Light { get; init; }
     public required Rgba Glint { get; init; }
 
-    /// <summary>The lit rim that a wall's top shows along each edge that meets open ground, and above its own face.</summary>
+    /// <summary>The stones a wall's top shows, half a tile in from each edge it shows: the darker tone, and the light one.</summary>
     public required Rgba RimDark { get; init; }
     public required Rgba RimLight { get; init; }
 
