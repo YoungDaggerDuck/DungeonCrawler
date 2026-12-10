@@ -42,14 +42,16 @@ public sealed class App : Microsoft.Xna.Framework.Game
     protected override void Draw(GameTime gameTime)
     {
         renderer ??= new Renderer2D(GraphicsDevice);
-        renderer.Clear(Ink);
+        GpuCanvas screen = renderer.Screen;
+        renderer.Begin(screen);
+        renderer.Present(screen, Ink);
         framesDrawn++;
 
         if (options.Shot != null && framesDrawn >= options.Frames)
         {
             try
             {
-                Png.Write(options.Shot, renderer.ReadScreen());
+                Png.Write(options.Shot, renderer.ReadBackBuffer());
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

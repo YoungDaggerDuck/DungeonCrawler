@@ -58,6 +58,7 @@ src/Game.Sim/       Content · Worlds · Gen · Sim · Saves                    
 src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program                       (all of the above)
 tests/              one executable: plain tests, then GPU tests in one small real window
 lib/                FNA and StbTrueTypeSharp: submodules at release tags, never edited
+assets/fonts/       the only asset files: fonts under an open licence, each with its licence beside it
 tools/              build, test and packaging scripts; art scripts
 docs/               the engine guide, decisions/, structure.md, roadmap.md
 build/              everything that is built (not in git): bin, obj, natives, shots, package
@@ -104,5 +105,11 @@ files that show them. A new pattern is written into it in the same pull request.
   (`DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1`); it has nothing to do with our build.
 - **A self-contained package cannot be made offline**: the SDK downloads the .NET runtime for it. Use
   `tools/package.sh --local` to try the script with no network (decision 0005).
+- **Inside `Renderer2D`, `Blend` is the painter's property**, so FNA's enum of that name is used through the
+  alias `Factor`.
+- **All GPU tests share one renderer and one window.** A test draws into a `GpuCanvas` of its own between
+  `Begin` and `End`, and must not count on the atlas being empty.
+- **A test that reads pixels back exactly** uses colours in steps of 25 and alphas in fifths, so that nothing
+  depends on how a GPU rounds (`docs/structure.md`).
 - Changing `tools/build-natives.sh` rebuilds the native libraries (about three minutes), because its stamp
   includes the script itself.

@@ -4,6 +4,20 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 2: the renderer
+
+- `PixelCanvas` is a painter: rectangles, discs, pictures whole or in part, scaled, flipped or turned, a clip,
+  opacity, eight blend modes, `Save` and `Restore`. Its colour arithmetic is in whole numbers.
+- `Renderer2D` is the same painter on the GPU: quads in batches of 2,048, two effects that come with FNA, the
+  eight blend modes as blend states, and three depth modes (`Off`, `Cut`, `Read`) with a depth for each quad.
+- `GpuCanvas`: render targets with their own painter state; the screen is one, with a depth buffer.
+- `GpuImages`: pictures are uploaded when first drawn and when changed, packed onto four atlas pages with a
+  border each, and the pages start over when full.
+- Text: `Font` reads TrueType through StbTrueTypeSharp; `FillText` and `StrokeText` draw crisp glyphs from an
+  atlas of their own. The first font is Tiny5, under the SIL Open Font License.
+- Seeded randomness (`Mulberry32`, `Hash2`, value noise), `Num`, `Rect`, `Affine`, `StableMath`.
+- Counters open to tests: batches, quads, uploads, atlas restarts.
+
 ### Milestone 1: foundations
 
 - The four projects (`Engine.Core`, `Engine.Fna`, `Game.Sim`, `Game.Client`) and one test executable, with
