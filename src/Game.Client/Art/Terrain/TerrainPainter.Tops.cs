@@ -56,6 +56,8 @@ public static partial class TerrainPainter
         }
         // Stones lie in rows along the top line of this wall's face, or of the face of the wall south of it.
         bool faceBelow = !faced && a.IsFaced(tx, ty + 1);
+        Span<int> edgeSpace = stackalloc int[4 * 25];
+        ReadOnlySpan<int> edges = edgeSpace[..Edges(open, faces, edgeSpace)];
 
         int x0 = tx * TS, y0 = ty * TS - Look.TopRise;
         for (int v = 0; v < rows; v++)
@@ -65,7 +67,7 @@ public static partial class TerrainPainter
             int up = faced ? (2 * (Look.TopRise - 1 - v) + 1) * 4 : faceBelow ? (2 * (TS + Look.TopRise - 1 - v) + 1) * 4 : Deep;
             for (int lx = 0; lx < BlockWidth; lx++)
             {
-                int far = Far(2 * lx + 1, 2 * v + 1, open, faces, out int towardX, out int towardY);
+                int far = Far(2 * lx + 1, 2 * v + 1, edges, out int towardX, out int towardY);
                 if (far >= Seen + Halo + Palette.Gloom.Length * FadeStep)
                 {
                     row[lx] = dark; // past the fade, whatever stone is there

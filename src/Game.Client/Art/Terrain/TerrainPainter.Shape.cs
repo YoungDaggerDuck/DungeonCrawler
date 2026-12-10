@@ -10,7 +10,7 @@
 //   FootDepth       the same for a face, whose sides are straight: from its foot and its two lower corners
 //   ShoulderDepth   and for the band of top above a face: from its far edge and its two far corners
 //   Sideways        whether the edge nearest a pixel runs north to south
-//   NearOpen, Far   how far a place on a top is from the edge it shows, up to two tiles away: what of a top is seen
+//   NearOpen, Edges, Far   how far a place on a top is from the edge it shows, up to two tiles away: what of a top is seen
 //   StoneOfRow      the stone a place belongs to, of the row of stones along an edge
 //   NotchOutside, NotchInside   how far a stone's edge draws in at its ends
 //
@@ -165,36 +165,50 @@ public static partial class TerrainPainter
 
     static bool Has(int bits, int i, int j) => ((bits >> ((j + 2) * 5 + i + 2)) & 1) != 0;
 
+    // The edges Far measures to, from the bits NearOpen gives: each a rectangle, west, north, east and south,
+    // in half pixels from the wall's corner, four numbers to an edge. How many numbers it wrote is given back.
+    // An open tile is open all over; a wall with a face is open, to the tops round it, in its near half.
+    static int Edges(int open, int faced, Span<int> edges)
+    {
+        int n = 0;
+        for (int j = -2; j <= 2; j++)
+        {
+            for (int i = -2; i <= 2; i++)
+            {
+                int top;
+                if (Has(open, i, j)) top = 32 * j;
+                else if (Has(faced, i, j)) top = 32 * j + 16;
+                else continue;
+                edges[n++] = 32 * i;
+                edges[n++] = top;
+                edges[n++] = 32 * i + 32;
+                edges[n++] = 32 * j + 32;
+            }
+        }
+        return n;
+    }
+
     /// <summary>
     /// How far a place on a wall's top is from the edge of the tops as they show, in eighths of a pixel: from
     /// open ground, or from the top line of a face, below which the near half of that wall's top is hidden.
     /// It is measured in a straight line to the nearest such edge within two tiles of the wall, so round the
     /// corner of a room it is measured round the corner. The place is (px, py) half pixels from the wall's own
     /// corner and may lie in a tile beside it: a place no more than half a tile from an edge is measured alike
-    /// from either tile. FarAway if no edge is within two tiles. (towardX, towardY) is the way to the nearest
-    /// point of that edge, in half pixels.
+    /// from either tile. The edges are laid out once a wall by Edges. FarAway if no edge is within two tiles.
+    /// (towardX, towardY) is the way to the nearest point of that edge, in half pixels.
     /// </summary>
-    static int Far(int px, int py, int open, int faced, out int towardX, out int towardY)
+    static int Far(int px, int py, ReadOnlySpan<int> edges, out int towardX, out int towardY)
     {
         int best = int.MaxValue;
         (towardX, towardY) = (0, 0);
-        for (int j = -2; j <= 2; j++)
+        for (int k = 0; k < edges.Length; k += 4)
         {
-            for (int i = -2; i <= 2; i++)
+            int dx = px < edges[k] ? edges[k] - px : px > edges[k + 2] ? edges[k + 2] - px : 0;
+            int dy = py < edges[k + 1] ? edges[k + 1] - py : py > edges[k + 3] ? edges[k + 3] - py : 0;
+            if (dx * dx + dy * dy < best)
             {
-                // An open tile is open all over; a wall with a face is open, to the tops round it, in its near half.
-                int top;
-                if (Has(open, i, j)) top = 32 * j;
-                else if (Has(faced, i, j)) top = 32 * j + 16;
-                else continue;
-                int x0 = 32 * i, x1 = x0 + 32, y1 = 32 * j + 32;
-                int dx = px < x0 ? x0 - px : px > x1 ? x1 - px : 0;
-                int dy = py < top ? top - py : py > y1 ? y1 - py : 0;
-                if (dx * dx + dy * dy < best)
-                {
-                    best = dx * dx + dy * dy;
-                    (towardX, towardY) = (dx, dy);
-                }
+                best = dx * dx + dy * dy;
+                (towardX, towardY) = (dx, dy);
             }
         }
         return best < FarRoot.Length ? FarRoot[best] : FarAway;
