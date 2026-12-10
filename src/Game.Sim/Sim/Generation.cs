@@ -1,0 +1,103 @@
+// Making the world as it is needed (engine guide §8.8). The world is made in chunks, each when the player
+// first comes near it, from the plan. When a chunk is made, what the plan says lives there is put in it.
+// A session in a world made by hand has no plan, and this does nothing.
+//
+// A chunk the player could see or stand on now is made at once. The rest are made a few to a tick, nearest
+// first, so that walking into new ground never makes one tick long. Being a pure function of the plan and
+// its place, a chunk could as well be made on another thread and handed over here at the start of a tick:
+// this queue is where it would arrive.
+
+using Engine;
+using Game.Gen;
+using Game.Worlds;
+
+namespace Game.Sim;
+
+public sealed class Generation
+{
+    /// <summary>Chunks are made out to this many chunks from the one the player is in: past what can be seen and lit.</summary>
+    public const int Around = 3;
+
+    /// <summary>Chunks this near the player's are made at once, whatever it costs: they may be on the screen now.</summary>
+    public const int AtOnce = 1;
+
+    /// <summary>How many of the others are made in a tick.</summary>
+    public const int PerTick = 2;
+
+    readonly GameSession s;
+    readonly Dictionary<(int, int), List<Spawn>> spawns = [];
+    readonly Queue<(int X, int Y)> waiting = new();
+    (int X, int Y)? lastChunk;
+
+    public Plan? Plan { get; }
+
+    /// <summary>How many chunks have been made.</summary>
+    public int Made { get; private set; }
+
+    /// <summary>How many chunks wait to be made.</summary>
+    public int Waiting => waiting.Count;
+
+    public Generation(GameSession session, Plan? plan)
+    {
+        s = session;
+        Plan = plan;
+        if (plan == null) return;
+        foreach (Spawn spawn in plan.Spawns)
+        {
+            var key = (Num.FloorDiv(spawn.X, Chunk.Size), Num.FloorDiv(spawn.Y, Chunk.Size));
+            if (!spawns.TryGetValue(key, out List<Spawn>? list)) spawns[key] = list = [];
+            list.Add(spawn);
+        }
+    }
+
+    static (int X, int Y) ChunkOf(double x, double y) =>
+        (Num.FloorDiv(Num.FloorToInt(x / World.TS), Chunk.Size), Num.FloorDiv(Num.FloorToInt(y / World.TS), Chunk.Size));
+
+    /// <summary>Makes every chunk near a place at once, however many: for the start of a game. The place is in art pixels.</summary>
+    public void EnsureAround(double x, double y)
+    {
+        if (Plan == null) return;
+        (int cx, int cy) = ChunkOf(x, y);
+        lastChunk = (cx, cy);
+        waiting.Clear();
+        for (int j = cy - Around; j <= cy + Around; j++)
+            for (int i = cx - Around; i <= cx + Around; i++)
+                if (s.World.GetChunk(i, j) == null) Make(i, j);
+    }
+
+    /// <summary>One tick: the world is there round the player before anything else happens in it.</summary>
+    public void Step()
+    {
+        if (Plan == null) return;
+        (int cx, int cy) = ChunkOf(s.Player.Body.X, s.Player.Body.Y);
+        if (lastChunk != (cx, cy))
+        {
+            // The player is in another chunk: what is missing round it is listed afresh, ring by ring
+            // outwards and in reading order within a ring, so that the order is the same every time.
+            lastChunk = (cx, cy);
+            waiting.Clear();
+            for (int ring = 0; ring <= Around; ring++)
+                for (int j = cy - ring; j <= cy + ring; j++)
+                    for (int i = cx - ring; i <= cx + ring; i++)
+                    {
+                        if (Math.Max(Math.Abs(i - cx), Math.Abs(j - cy)) != ring || s.World.GetChunk(i, j) != null) continue;
+                        if (ring <= AtOnce) Make(i, j);
+                        else waiting.Enqueue((i, j));
+                    }
+        }
+        for (int made = 0; made < PerTick && waiting.Count > 0; made++)
+        {
+            (int i, int j) = waiting.Dequeue();
+            Make(i, j);
+        }
+    }
+
+    void Make(int cx, int cy)
+    {
+        s.World.AddChunk(ChunkGen.Make(Plan!, cx, cy));
+        Made++;
+        if (!spawns.Remove((cx, cy), out List<Spawn>? here)) return;
+        foreach (Spawn spawn in here)
+            s.Mobs.Spawn(spawn.Creature, (spawn.X + 0.5) * World.TS, (spawn.Y + 0.5) * World.TS);
+    }
+}

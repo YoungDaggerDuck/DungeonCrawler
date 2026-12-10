@@ -1,0 +1,286 @@
+// Generation (engine guide §8.8; §11): the plan and its chunks are pure functions of the seed, chunks come
+// out the same in any order, the golden worlds have the hashes they were pinned at, and every world keeps
+// the rules a world must keep.
+
+using Engine;
+using Engine.Testing;
+using Game.Content;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class GenTests
+{
+    /// <summary>The first area reaches this many chunks each way from the centre: its disc and the rock round it.</summary>
+    public const int Chunks = 7;
+
+    static IEnumerable<(int X, int Y)> Places()
+    {
+        for (int cy = -Chunks; cy < Chunks; cy++)
+            for (int cx = -Chunks; cx < Chunks; cx++)
+                yield return (cx, cy);
+    }
+
+    /// <summary>The whole first area of a seed's world.</summary>
+    public static World Whole(int seed)
+    {
+        var plan = new Plan(seed);
+        var world = new World(seed);
+        foreach ((int cx, int cy) in Places()) world.AddChunk(ChunkGen.Make(plan, cx, cy));
+        return world;
+    }
+
+    // The golden worlds: every layer of the first area of each of these seeds, as one hash. They are made
+    // again only on purpose, together with a rise in Plan.GenVersion: a hash that moves without one means
+    // generation changed by accident. CI checks them on Linux and on Windows.
+    static readonly (int Seed, ulong Hash)[] Golden =
+    [
+        (0, 0xB36BFC76135F3C02UL), (-1, 0x7D448BD400B81802UL), (1, 0xAF7CBCBBC8E69002UL), (2, 0xA41E6BD16C46C702UL),
+        (3, 0x1A55BBA19F9A4C02UL), (7, 0x00B59BB7C2992102UL), (42, 0xDCCACC88DCFAF202UL), (123, 0x5F6BB93A3B9FD002UL),
+        (2026, 0xA7B0B261EB010402UL), (31337, 0x17291A52CF448002UL), (65536, 0xF1C9CE3A0E5BB502UL), (int.MaxValue, 0x869EC6880BFEF702UL),
+    ];
+
+    // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
+    // tile by tile and read in a diff.
+    static readonly int[] KeptInFull = [1, 42];
+
+    [Test]
+    public static void TheGoldenWorldsHaveTheHashesTheyWerePinnedAt()
+    {
+        Check.Equal(1, Plan.GenVersion, "These hashes are for generation version 1. If generation was changed on purpose, raise the version and pin them again.");
+        var now = new List<string>();
+        bool same = true;
+        foreach ((int seed, ulong pinned) in Golden)
+        {
+            ulong hash = Whole(seed).Hash();
+            now.Add($"({seed}, 0x{hash:X16}UL)");
+            same &= hash == pinned;
+        }
+        Check.That(same, "Every golden world has its pinned hash. They are now: " + string.Join(", ", now));
+    }
+
+    /// <summary>A tile as one letter: what stands there if anything does, else what the ground is.</summary>
+    public static char Letter(ushort ground, ushort wall, ushort obj) => (ground, wall, obj) switch
+    {
+        (Tiles.EarthGround, Tiles.EarthWall, Tiles.None) => 'e',
+        (Tiles.StoneGround, Tiles.StoneWall, Tiles.None) => '#',
+        (Tiles.StoneGround, Tiles.EarthWall, Tiles.None) => 'E',
+        (Tiles.EarthGround, Tiles.StoneWall, Tiles.None) => 'H',
+        (Tiles.EarthGround, Tiles.None, Tiles.None) => '.',
+        (Tiles.StoneGround, Tiles.None, Tiles.None) => ':',
+        (Tiles.None, Tiles.None, Tiles.None) => ' ',
+        (Tiles.EarthGround, Tiles.None, Tiles.Torch) => 't',
+        (Tiles.StoneGround, Tiles.None, Tiles.Torch) => 'T',
+        (Tiles.EarthGround, Tiles.None, Tiles.Fence) => 'f',
+        (Tiles.StoneGround, Tiles.None, Tiles.Fence) => 'F',
+        _ => '?',
+    };
+
+    /// <summary>The whole first area of a seed's world as text, a row of tiles to a line.</summary>
+    public static string[] AsText(World world)
+    {
+        int tiles = Chunks * Chunk.Size;
+        var rows = new string[tiles * 2];
+        var row = new char[tiles * 2];
+        for (int y = -tiles; y < tiles; y++)
+        {
+            for (int x = -tiles; x < tiles; x++)
+                row[x + tiles] = Letter(world.GetTile(TileLayer.Ground, x, y), world.GetTile(TileLayer.Wall, x, y), world.GetTile(TileLayer.Object, x, y));
+            rows[y + tiles] = new string(row);
+        }
+        return rows;
+    }
+
+    [Test]
+    public static void TwoGoldenWorldsAreTheSameTileForTile()
+    {
+        // What generation makes now is always written out first, so that it can be looked at, and copied
+        // over the kept ones when generation was changed on purpose.
+        var texts = new Dictionary<int, string[]>();
+        foreach (int seed in KeptInFull)
+        {
+            texts[seed] = AsText(Whole(seed));
+            string made = Repo.PathOf("build", "golden", $"world-{seed}.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(made)!);
+            File.WriteAllText(made, string.Join("\n", texts[seed]) + "\n");
+        }
+        foreach (int seed in KeptInFull)
+        {
+            string[] now = texts[seed];
+            Check.That(!now.Any(row => row.Contains('?')), $"Seed {seed}: every tile of the world is one the golden text has a letter for.");
+            string kept = Repo.PathOf("tests", "Golden", $"world-{seed}.txt");
+            const string how = "If generation was changed on purpose, raise Plan.GenVersion, pin the hashes again and copy build/golden over tests/Golden.";
+            Check.That(File.Exists(kept), $"Seed {seed}: the golden world is kept at tests/Golden/world-{seed}.txt. {how}");
+            string[] was = File.ReadAllLines(kept);
+            Check.Equal(now.Length, was.Length, $"Seed {seed}: the golden world has as many rows as it had.");
+            int tiles = Chunks * Chunk.Size, different = 0;
+            var first = new List<string>();
+            for (int j = 0; j < now.Length; j++)
+                for (int i = 0; i < now[j].Length; i++)
+                {
+                    char before = i < was[j].Length ? was[j][i] : '?';
+                    if (before == now[j][i]) continue;
+                    if (different++ < 6) first.Add($"({i - tiles}, {j - tiles}) was '{before}' and is '{now[j][i]}'");
+                }
+            Check.That(different == 0, $"Seed {seed}: {different} tiles differ from the golden world; the first are {string.Join(", ", first)}. {how}");
+        }
+    }
+
+    [Test]
+    public static void ChunksComeOutTheSameInAnyOrder()
+    {
+        foreach (int seed in new[] { 1, 42 })
+        {
+            ulong inOrder = Whole(seed).Hash();
+            var plan = new Plan(seed);
+            var shuffled = new World(seed);
+            List<(int X, int Y)> places = [.. Places()];
+            var random = new Mulberry32(99);
+            for (int i = places.Count - 1; i > 0; i--)
+            {
+                int j = random.Below(i + 1);
+                (places[i], places[j]) = (places[j], places[i]);
+            }
+            foreach ((int cx, int cy) in places) shuffled.AddChunk(ChunkGen.Make(plan, cx, cy));
+            Check.Equal(inOrder, shuffled.Hash(), $"Seed {seed}: the same chunks made in another order are the same world.");
+
+            // And a chunk made by a second plan of the same seed is the same chunk: nothing is carried over.
+            Chunk again = ChunkGen.Make(new Plan(seed), 2, -3);
+            Chunk first = shuffled.GetChunk(2, -3)!;
+            for (int layer = 0; layer < Chunk.Layers; layer++)
+                Check.That(first.Tiles((TileLayer)layer).AsSpan().SequenceEqual(again.Tiles((TileLayer)layer)), $"Seed {seed}: a chunk made again from the seed alone is the same chunk.");
+        }
+        Check.That(Whole(1).Hash() != Whole(2).Hash(), "Another seed is another world.");
+    }
+
+    [Test]
+    public static void EveryGoldenWorldKeepsTheRulesAWorldMustKeep()
+    {
+        foreach ((int seed, _) in Golden)
+        {
+            var plan = new Plan(seed);
+            World world = Whole(seed);
+
+            // The start room is as it is written.
+            for (int y = StartRoom.OriginY; y < StartRoom.OriginY + StartRoom.Map.Height; y++)
+                for (int x = StartRoom.OriginX; x < StartRoom.OriginX + StartRoom.Map.Width; x++)
+                {
+                    if (StartRoom.At(x, y) is not { } written) continue;
+                    Check.That(world.GetTile(TileLayer.Ground, x, y) == written.Ground && world.GetTile(TileLayer.Wall, x, y) == written.Wall && world.GetTile(TileLayer.Object, x, y) == written.Object,
+                        $"Seed {seed}: the start room's tile ({x}, {y}) is as it is written.");
+                }
+            Check.That(world.IsOpen(plan.Start.X, plan.Start.Y), $"Seed {seed}: the player starts on open ground.");
+
+            // Everything that can be walked to from the start, and what could be if the low things that
+            // bar the way (the fence across the den's doorway) were taken down.
+            HashSet<(int, int)> reached = Walkable(world, plan.Start, lowThingsStop: true), opened = Walkable(world, plan.Start, lowThingsStop: false);
+            Check.Equal(10, plan.Chambers.Count, $"Seed {seed}: the plan has its ten chambers.");
+            foreach (Chamber chamber in plan.Chambers)
+                Check.That(reached.Contains((chamber.X, chamber.Y)), $"Seed {seed}: the chamber at ({chamber.X}, {chamber.Y}) has a way in that can be walked from the start.");
+            foreach (Spawn spawn in plan.Spawns)
+            {
+                if (!StartRoom.Covers(spawn.X, spawn.Y))
+                    Check.That(reached.Contains((spawn.X, spawn.Y)), $"Seed {seed}: the creature at ({spawn.X}, {spawn.Y}) stands on ground that can be walked to.");
+                else
+                    Check.That(!reached.Contains((spawn.X, spawn.Y)) && opened.Contains((spawn.X, spawn.Y)),
+                        $"Seed {seed}: the start room's creature at ({spawn.X}, {spawn.Y}) is penned in its den until the fence is taken down.");
+            }
+            Check.That(plan.Spawns.Count >= 11, $"Seed {seed}: something lives in the start room and in every chamber ({plan.Spawns.Count}).");
+            Check.That(reached.Count > 2500, $"Seed {seed}: there is a good deal of cave to walk ({reached.Count} tiles).");
+
+            // Nothing open touches what is beyond the first area, and both kinds of rock are there to dig.
+            int earth = 0, stone = 0;
+            foreach (Chunk chunk in world.Chunks)
+            {
+                ushort[] walls = chunk.Tiles(TileLayer.Wall);
+                for (int i = 0; i < Chunk.Area; i++)
+                {
+                    int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
+                    long far2 = (long)x * x + (long)y * y;
+                    if (far2 >= (long)(Plan.Radius - 3) * (Plan.Radius - 3)) Check.That(walls[i] != Tiles.None, $"Seed {seed}: the tile ({x}, {y}), at the rim of the area, is rock.");
+                    else if (walls[i] == Tiles.EarthWall) earth++;
+                    else if (walls[i] == Tiles.StoneWall) stone++;
+                }
+            }
+            Check.That(earth > 5000 && stone > 2000, $"Seed {seed}: there is earth to dig and stone that a first pick cannot ({earth} and {stone} tiles).");
+        }
+    }
+
+    // Every tile that can be walked to from a tile, a step at a time. Walls and pits stop feet always; low
+    // things (a fence) do when `lowThingsStop` says so.
+    static HashSet<(int, int)> Walkable(World world, (int X, int Y) from, bool lowThingsStop)
+    {
+        Layers stops = lowThingsStop ? Layers.Feet : Layers.Feet & ~Layers.Low;
+        var reached = new HashSet<(int, int)> { from };
+        var edge = new Queue<(int X, int Y)>();
+        edge.Enqueue(from);
+        while (edge.Count > 0)
+        {
+            (int x, int y) = edge.Dequeue();
+            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                if ((Collision.At(world, x + dx, y + dy) & stops) == 0 && reached.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
+        }
+        return reached;
+    }
+
+    [Test]
+    public static void TheWorldIsMadeAsThePlayerComesNear()
+    {
+        GameSession session = NewGame.Start(1);
+        int side = Generation.Around * 2 + 1;
+        Check.Equal(side * side, session.World.ChunkCount, "A new game has made the chunks round the start and no more.");
+        Check.Equal(1, session.Mobs.All.Count(m => StartRoom.Covers(Num.FloorToInt(m.Body.X / World.TS), Num.FloorToInt(m.Body.Y / World.TS))), "The start room's creature is in it.");
+        int mobs = session.Mobs.All.Count;
+        session.Step();
+        Check.Equal(side * side, session.World.ChunkCount, "Standing still makes nothing more.");
+
+        // Far to the east, a chunk at a time. The chunks that could be on the screen are there at once; the
+        // rest come a few to a tick.
+        int most = 0;
+        for (int chunk = 1; chunk <= 4; chunk++)
+        {
+            session.Player.StandAt(chunk * Chunk.Size * World.TS + 8, 8);
+            int before = session.Generation.Made;
+            session.Step();
+            for (int j = -Generation.AtOnce; j <= Generation.AtOnce; j++)
+                for (int i = -Generation.AtOnce; i <= Generation.AtOnce; i++)
+                    Check.That(session.World.GetChunk(chunk + i, j) != null, "The chunks next to the player's are there before anything happens in them.");
+            most = Math.Max(most, session.Generation.Made - before);
+            while (session.Generation.Waiting > 0)
+            {
+                before = session.Generation.Made;
+                session.Step();
+                most = Math.Max(most, session.Generation.Made - before);
+            }
+        }
+        Check.Equal(side * (side + 4), session.World.ChunkCount, "Four chunks east, four more columns of chunks have been made.");
+        Check.That(most <= Generation.PerTick, $"No tick made more than {Generation.PerTick} chunks, but one made {most}.");
+        Check.That(session.Mobs.All.Count >= mobs, "What lives in them was put there as they were made.");
+        int after = session.Mobs.All.Count, made = session.World.ChunkCount;
+        session.Player.StandAt(8, 8);
+        session.Step();
+        session.Player.StandAt(4 * Chunk.Size * World.TS + 8, 8);
+        session.Step();
+        Check.Equal(made, session.World.ChunkCount, "Coming back makes no chunk a second time.");
+        Check.Equal(after, session.Mobs.All.Count, "And does not put its creatures there a second time.");
+        Check.Equal(session.Generation.Made, session.World.ChunkCount, "Every chunk in the world was made once.");
+
+        // Made as the player came near, each chunk is the chunk the whole world has: the order is free.
+        var plan = new Plan(1);
+        foreach (Chunk chunk in session.World.Chunks)
+        {
+            Chunk alone = ChunkGen.Make(plan, chunk.Cx, chunk.Cy);
+            for (int layer = 0; layer < Chunk.Layers; layer++)
+                Check.That(chunk.Tiles((TileLayer)layer).AsSpan().SequenceEqual(alone.Tiles((TileLayer)layer)),
+                    $"The chunk ({chunk.Cx}, {chunk.Cy}), made as the player came near, is the chunk made alone.");
+        }
+
+        // A jump to somewhere far off makes what is next to the player at once, and the rest in its turn.
+        session.Player.StandAt(-5 * Chunk.Size * World.TS + 8, 5 * Chunk.Size * World.TS + 8);
+        session.Step();
+        Check.That(session.World.GetChunk(-6, 6) != null && session.World.GetChunk(-4, 4) != null, "After a jump, the chunks round the player are there on the next tick.");
+        Check.That(session.Generation.Waiting > 0, "And the ones further off are waiting their turn.");
+    }
+}

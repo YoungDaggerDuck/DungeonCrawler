@@ -9,7 +9,7 @@ public sealed class OptionsException(string message) : Exception(message);
 
 public sealed record Options
 {
-    /// <summary>--seed n: a fresh world from that seed, not saved.</summary>
+    /// <summary>--seed n: the world of that seed, not saved. 1 if not given.</summary>
     public int? Seed { get; init; }
 
     /// <summary>--data folder: keeps saves there instead of the player's data folder.</summary>
@@ -24,19 +24,19 @@ public sealed record Options
     /// <summary>--frames n: how many frames --shot draws before it saves.</summary>
     public int Frames { get; init; } = 3;
 
-    /// <summary>--overview out.png: paints a stretch of world to a picture, with no window.</summary>
+    /// <summary>--overview out.png: paints the whole first area of the seed's world to a picture, with no window.</summary>
     public string? Overview { get; init; }
 
     public bool Help { get; init; }
 
     public const string Usage = """
         sandbox [options]
-          --seed n               a fresh world from that seed, not saved
+          --seed n               the world of that seed, not saved (1 if not given)
           --data folder          keeps saves there instead of the player's data folder
           --calm                 no shake, no flicker: for reduced motion and for steady screenshots
           --shot out.png         opens the window, draws some frames, saves the screen, exits
           --frames n             how many frames --shot draws (3 if not given)
-          --overview out.png     paints a stretch of world to a picture, with no window
+          --overview out.png     paints the seed's whole first area to a picture, with no window
           --help                 shows this
         """;
 

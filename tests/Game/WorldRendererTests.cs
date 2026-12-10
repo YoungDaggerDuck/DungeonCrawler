@@ -238,9 +238,26 @@ public static class WorldRendererTests
 
         var view = new View(320, 180, 1, 100 * TS, 100 * TS);
         Render(renderer, worldRenderer, view);
+        Render(renderer, worldRenderer, view);
+        Check.Equal(0, worldRenderer.TilesPainted, "A second frame of the same view paints no tile.");
         int before = worldRenderer.ChunksKept;
-        Check.That(worldRenderer.PaintAhead(view, 1, 0), "With time to spare, a chunk just outside the view is painted.");
+        Check.That(worldRenderer.PaintAhead(view, 1, 0), "With time to spare, a chunk just outside the view is begun.");
         Check.Equal(before + 1, worldRenderer.ChunksKept, "Never more than one a call.");
+        Check.Equal(WorldRenderer.AheadRows * Chunk.Size, worldRenderer.TilesPainted, "And of that one, a strip.");
+        for (int call = 1; call < Chunk.Size / WorldRenderer.AheadRows; call++) worldRenderer.PaintAhead(view, 1, 0);
+        Check.Equal(before + 1, worldRenderer.ChunksKept, "A chunk that is begun is finished before another is started.");
+        Check.Equal(Chunk.Area, worldRenderer.TilesPainted, "Four calls paint the whole of it.");
+        worldRenderer.PaintAhead(view, 1, 0);
+        Check.Equal(before + 2, worldRenderer.ChunksKept, "The call after that begins the next.");
+
+        // A chunk painted a strip at a time is the chunk painted at once.
+        var strips = new BakedChunk(3, 2);
+        var whole = new BakedChunk(3, 2);
+        World cave = GenTests.Whole(1);
+        while (!ChunkBaker.Bake(cave, strips, 3)) { }
+        ChunkBaker.Bake(cave, whole);
+        Check.That(strips.Ground.SamePixels(whole.Ground) && strips.Faces.SamePixels(whole.Faces), "Painted in strips, a chunk's pictures are the same as painted at once.");
+        Check.That(strips.Faced.SequenceEqual(whole.Faced) && strips.Lights.SequenceEqual(whole.Lights), "And so are its lists.");
     }
 
     [Test]

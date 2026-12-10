@@ -111,4 +111,7 @@ public sealed class LightStamp
 
     /// <summary>True if a tile is inside the stamp's square: a change there makes the stamp out of date.</summary>
     public bool Covers(int x, int y) => x >= X0 && x < X0 + Size && y >= Y0 && y < Y0 + Size;
+
+    /// <summary>True if any tile of a square of tiles is inside the stamp's square: a chunk that comes or goes, say.</summary>
+    public bool Touches(int x, int y, int side) => x < X0 + Size && x + side > X0 && y < Y0 + Size && y + side > Y0;
 }

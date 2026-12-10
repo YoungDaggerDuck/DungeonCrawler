@@ -1,6 +1,7 @@
-// A small hand-made cave for the window to show until the world is generated from a seed (milestone 7).
-// It is a map written as text (Game.Sim's TextMap), so it is also what --overview paints for now.
-// '@' is where the player starts, and each 'm' a mossback.
+// A small hand-made cave: the fixed scene whose lit frames the art lab scores against the reference screens
+// (tests/Game/ArtLabTests.cs). It stays as it is so that a pinned score means the same thing from round to
+// round, whatever generation does. The window does not show it: it plays the world of a seed (NewGame).
+// It is a map written as text (Game.Sim's TextMap). '@' is where the view is centred, and each 'm' a mossback.
 
 using Game.Gen;
 using Game.Worlds;
