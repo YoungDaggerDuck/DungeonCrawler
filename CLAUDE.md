@@ -14,6 +14,10 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   guide's rules (§2) and record why.
 - The game it should look and play like most is a top-down cave sandbox (the guide's "model"); the owner also
   names side-view and farming sandboxes as inspiration. Inspiration only: nothing is copied from any game.
+- **Where a decision record changes what the guide says, the record is what the code follows.** So far:
+  walls (§5.1, §5.5: decision 0012), terrain art (§6: 0013), light on walls (§5.9: 0014), outlines (§6: 0015).
+- **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
+  **`docs/art/process.md` is how its art is made**: in rounds, in the art lab.
 - The game has no name yet. Until the owner names it, the window, the executable and the data folder are
   called `sandbox`. (The repository is called DungeonCrawler; that is not yet the game's name.)
 
@@ -34,6 +38,8 @@ tools/check.sh Png Options                  # only the tests whose names contain
 tools/check.sh --plain                      # no GPU tests and no window
 tools/check.sh --list                       # names the tests
 tools/package.sh                            # the build players download; starts it once
+tools/artlab.sh                             # the art lab: measures the art against the references (no window)
+tools/artlab.sh --pin "what changed"        # pins a round's scores, once the art is judged better
 ```
 
 - Warnings are errors. There are no NuGet packages, and the build works with no network: `nuget.config` names
@@ -42,6 +48,8 @@ tools/package.sh                            # the build players download; starts
   under `xvfb-run` with OpenGL, so no screen is needed. CI runs the same script.
 - Tests save screenshots to `build/shots/`. **Open them and look**: a test that passes can still look wrong.
   For anything that moves, save frames and look at them in order.
+- The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
+  one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - The game: `build/bin/Game.Client/release/sandbox`, with `--seed n`, `--data folder`, `--calm`,
   `--shot out.png --frames n`, `--overview out.png`, `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --shot out.png`.
@@ -60,7 +68,9 @@ tests/              one executable: plain tests, then GPU tests in one small rea
 lib/                FNA and StbTrueTypeSharp: submodules at release tags, never edited
 assets/fonts/       the only asset files: fonts under an open licence, each with its licence beside it
 tools/              build, test and packaging scripts; tools/mockups/ holds design mock-ups (Python, Pillow)
+tools/ArtLab/       the art lab (C#, in the solution); tools/artlab/ holds the script that prepares the references
 docs/               the engine guide, decisions/, structure.md, roadmap.md
+docs/art/           style.md (how it is to look), process.md (how art is made), log.md (the rounds), scores.json
 docs/art/references the owner's reference pictures (other people's work: for study only, never shipped)
 build/              everything that is built (not in git): bin, obj, natives, shots, package
 ```
@@ -90,8 +100,9 @@ files that show them. A new pattern is written into it in the same pull request.
   what it is called, and anything that publishes or costs money.
 - **A pull request has**: what was built, how to try it, screenshots (committed under `docs/shots/`), the
   decisions made, and what is unsure. CI must be green and must publish a Windows and a Linux build.
-- **Art** goes to the owner as a review sheet in the pull request, at the game's size and enlarged. Work
-  carries on while they look.
+- **Art** is made in rounds in the art lab (`docs/art/process.md`): run it, look at the sheets, read what is
+  furthest from the references, change the art, run it again; pin and log a round that is better. It goes to
+  the owner as the lab's sheets in the pull request, ours beside the references. Work carries on while they look.
 - **Do not wait between milestones.** If the last pull request is still open, branch from it.
 - Keep this file, `docs/roadmap.md`, `docs/structure.md` and `CHANGELOG.md` up to date with each change.
 - **Files**: one type to a file. A big type is split by subject into partial files, `Type.Subject.cs`, and the
@@ -111,9 +122,17 @@ files that show them. A new pattern is written into it in the same pull request.
   `tools/package.sh --local` to try the script with no network (decision 0005).
 - **Inside `Game.Sim`, name other layers with `using` lines only** (`using Game.Worlds;`), never as
   `Worlds.World`: a test reads the source to check that no layer names one above it.
-- **What stands must have hard edges.** Each pixel of a wall, an object or a figure is wholly there or wholly
-  not, because the cut-out depth mode keeps a pixel or drops it. Soft things go on the ground or, later, in the
-  see-through pass.
+- **What stands must have hard edges.** Each pixel of a wall's face, an object or a figure is wholly there or
+  wholly not, because the cut-out depth mode keeps a pixel or drops it. Soft things go on the ground or, later,
+  in the see-through pass.
+- **Nothing has an outline**, and pure black (`Palette.Void`) is only for what is not seen. The art lab fails a
+  thing whose edge is near black.
+- **A wall is not raised.** Its face is on its own tile with a cap `Look.CapH` higher; its top is part of the
+  ground's picture. Ask `TerrainPainter.IsFaced` which walls have a face; do not work it out again.
+- **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
+  reads further breaks repainting after a change; `TerrainTests` will say so.
+- **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
+  and Pillow, and only when `parts.json` or a reference picture changes.
 - **Until milestone 7 the window shows `DemoWorld`**, a cave written by hand as text.
 - **Inside `Renderer2D`, `Blend` is the painter's property**, so FNA's enum of that name is used through the
   alias `Factor`.

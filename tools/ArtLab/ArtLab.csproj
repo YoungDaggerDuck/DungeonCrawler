@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The art lab: paints the game's art in stress scenes, measures it with the same code that measures the
+    owner's reference pictures, scores the one against the other, and writes a report and sheets to look at
+    (docs/art/process.md). It needs no window. The tests run it too, and hold the art to its pinned scores.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ArtLab</RootNamespace>
+    <UsesAssets>true</UsesAssets>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Engine.Core/Engine.Core.csproj" />
+    <ProjectReference Include="../../src/Game.Sim/Game.Sim.csproj" />
+    <ProjectReference Include="../../src/Game.Client/Game.Client.csproj" />
+  </ItemGroup>
+</Project>

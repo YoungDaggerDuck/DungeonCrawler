@@ -4,6 +4,24 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### The look
+
+- A wall with open ground south of it shows a front face on its own tile and a cap six pixels higher. Every
+  other wall shows a black top with a thin lit rim. Nothing is raised up the screen; `WallH` is gone.
+- Terrain is painted from the world, pixel by pixel (`Art/Terrain`): no tile pictures. Texture runs across tile
+  borders, every edge bulges by one shared field, the higher-ranking ground reaches into the lower, and two
+  tiles side by side never carry the same crack or stone.
+- A change repaints only the tiles within two tiles of it.
+- Light has a fine grid of four values to a tile. A wall takes the light of the floor beside it, so no light
+  passes through a wall. A face is lit in four strips from the floor at its foot.
+- No ink outlines. The player is a delver in a blue hood with a yellow scarf, 20 pixels high. The torch and the
+  fence are redrawn, and things cast a small shadow.
+- A brighter palette: clay for the floor, ochre for the rock of its walls, and `Palette.Void` for what is not seen.
+- The owner's nineteen reference pictures, in three groups, with a manifest (`docs/art/references`).
+- The art lab (`tools/ArtLab`, `tools/artlab.sh`): stress scenes, measures shared by our art and the
+  references, targets, scores, rules, a report and sheets. The tests hold the art to its pinned scores.
+- `docs/art/`: the style, the process, and the log of rounds.
+
 ### Milestone 4: light
 
 - Light as content: what a tile gives, how far and in what colour. The torch gives a warm light that flickers.

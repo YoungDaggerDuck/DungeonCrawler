@@ -13,7 +13,10 @@ How they are used:
   game is painted in code (`CLAUDE.md`, "Rules that are not to be bent").
 - They are not part of the game. No build, package or asset folder includes them.
 - `references.json` names every picture, its group, what it shows, what is known of where it came from, and
-  its SHA-256, so the art lab can tell that it is measuring the same pictures as before.
+  its SHA-256, so the art lab can tell that it is measuring the same pictures as before. A test checks it.
+- `parts.json` names the parts of them that the art lab measures. `parts/` holds those parts cut out and
+  reduced to one pixel for each art pixel, made by `tools/artlab/prepare_references.py`. They are what the
+  lab reads; `docs/art/process.md` says how.
 
 ## The groups
 
@@ -32,4 +35,5 @@ it has not been written down yet. Add it there when it is known.
 
 ## Taking one out
 
-Delete the file and its entry in `references.json`. The art lab then measures without it.
+Delete the file, its entry in `references.json`, and the parts cut from it in `parts.json` and `parts/`. The art
+lab then measures without it. Its targets will move, so run it and pin again if the art still stands.

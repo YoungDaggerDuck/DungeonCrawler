@@ -43,6 +43,17 @@ public static class Overview
             }
         }
 
+        foreach (BakedChunk chunk in chunks)
+        {
+            foreach (StandingTile obj in chunk.Objects)
+            {
+                if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
+                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                if (p.ShadowWidth <= 0) continue;
+                PixelCanvas shadow = art.Shadow(p.ShadowWidth);
+                picture.DrawImage(shadow, obj.X * TS + TS / 2 - shadow.Width / 2 - originX, (obj.Y + 1) * TS - (p.OriginY - p.Height + shadow.Height / 2) - originY);
+            }
+        }
         foreach (Mover mover in movers)
         {
             if (mover.ShadowWidth <= 0) continue;

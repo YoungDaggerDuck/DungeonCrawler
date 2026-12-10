@@ -29,7 +29,8 @@ public static class TerrainTests
 
     static HashSet<uint> ColoursOf(GroundLook look)
     {
-        var colours = new HashSet<uint> { look.Base.Packed, look.Speck.Packed, look.Patch.Packed, look.PatchSpeck.Packed, look.Edge.Packed };
+        var colours = new HashSet<uint> { look.Edge.Packed };
+        foreach (Rgba tone in look.Tones) colours.Add(tone.Packed);
         foreach (Decal decal in look.Decals)
             foreach (uint pixel in decal.Pixels)
                 if (pixel != 0) colours.Add(pixel);

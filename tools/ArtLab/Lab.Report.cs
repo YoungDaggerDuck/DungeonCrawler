@@ -1,0 +1,146 @@
+// The lab's report and its sheets, written to a folder (build/artlab). The hub is Lab.cs.
+//
+//   report.md       every score, every rule, and every reading with the target it was scored against
+//   round.md        a few lines to paste into docs/art/log.md when a round is pinned
+//   terrain.png     our terrain, plain and under a torch, beside the references' terrain; and the stress scenes
+//   creatures.png   our figures and things beside the references' creatures
+//   cohesive.png    our screens beside the references' screens
+
+using System.Globalization;
+using System.Text;
+using Engine.Graphics;
+
+namespace ArtLab;
+
+public static class Report
+{
+    static string N(double value) => Math.Abs(value) >= 100 ? value.ToString("0", CultureInfo.InvariantCulture)
+        : Math.Abs(value) >= 10 ? value.ToString("0.0", CultureInfo.InvariantCulture) : value.ToString("0.00", CultureInfo.InvariantCulture);
+
+    public static void Write(LabResult result, string folder, Pinned? pinned)
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "report.md"), Text(result, pinned));
+        File.WriteAllText(Path.Combine(folder, "round.md"), Round(result, pinned));
+        Png.Write(Path.Combine(folder, "terrain.png"), Terrain(result));
+        Png.Write(Path.Combine(folder, "creatures.png"), Creatures(result));
+        if (result.Ours.Any(s => s.Kind == "scene")) Png.Write(Path.Combine(folder, "cohesive.png"), Cohesive(result));
+    }
+
+    /// <summary>A few lines saying where the art stands: for the console, and for the log of rounds.</summary>
+    public static string Round(LabResult result, Pinned? pinned)
+    {
+        var text = new StringBuilder();
+        foreach (string group in Lab.Groups)
+        {
+            if (!result.Groups.TryGetValue(group, out double score)) { text.AppendLine($"- {group}: not measured in this run"); continue; }
+            string was = pinned != null && pinned.Groups.TryGetValue(group, out double before) ? $" (pinned {before:0.00})" : "";
+            text.AppendLine(string.Create(CultureInfo.InvariantCulture, $"- {group}: {score:0.00}{was}"));
+        }
+        foreach (RuleResult rule in result.Rules)
+            text.AppendLine($"- rule {rule.Name}: {(rule.Passed ? "kept" : "BROKEN")} ({rule.Detail})");
+        Reading[] weakest = [.. result.Scored.Where(r => r.Score < 0.999).OrderBy(r => r.Score).Take(8)];
+        if (weakest.Length > 0)
+        {
+            text.AppendLine("- furthest from the references:");
+            foreach (Reading r in weakest)
+                text.AppendLine($"  - {r.Key}: {N(r.Value)} against {N(r.Target!.Low)} to {N(r.Target.High)} (score {r.Score!.Value.ToString("0.00", CultureInfo.InvariantCulture)})");
+        }
+        return text.ToString();
+    }
+
+    static string Text(LabResult result, Pinned? pinned)
+    {
+        var text = new StringBuilder();
+        text.AppendLine("# Art lab report");
+        text.AppendLine();
+        text.AppendLine("Made by `tools/artlab.sh` and by the tests. `docs/art/process.md` says how to read it.");
+        text.AppendLine(pinned == null ? "No scores are pinned yet." : $"Pinned scores are from round {pinned.Round}: {pinned.Note}");
+        text.AppendLine();
+        text.AppendLine("## Where the art stands");
+        text.AppendLine();
+        text.Append(Round(result, pinned));
+        text.AppendLine();
+
+        foreach (string group in Lab.Groups)
+        {
+            Reading[] ours = [.. result.Readings.Where(r => r.Subject.Ours && r.Subject.Group == group)];
+            if (ours.Length == 0) continue;
+            text.AppendLine($"## {char.ToUpperInvariant(group[0])}{group[1..]}: ours");
+            text.AppendLine();
+            text.AppendLine("| subject | measure | ours | the references show | from | score |");
+            text.AppendLine("|---|---|---:|---|---:|---:|");
+            foreach (Reading r in ours)
+            {
+                string target = r.Target == null ? "nothing of this kind" : $"{N(r.Target.Low)} to {N(r.Target.High)} {r.Measure.Unit}";
+                string score = r.Score == null ? "shown only" : r.Score.Value.ToString("0.00", CultureInfo.InvariantCulture);
+                text.AppendLine($"| {r.Subject.Name} | {r.Measure.Name} | {N(r.Value)} | {target} | {r.Target?.From.ToString() ?? ""} | {score} |");
+            }
+            text.AppendLine();
+        }
+
+        text.AppendLine("## What each reference part shows");
+        text.AppendLine();
+        text.AppendLine("| group | part | measure | value |");
+        text.AppendLine("|---|---|---|---:|");
+        foreach (Reading r in result.Readings.Where(r => !r.Subject.Ours))
+            text.AppendLine($"| {r.Subject.Group} | {r.Subject.Name}{(r.Subject.Exact ? "" : " (averaged)")} | {r.Measure.Name} | {N(r.Value)} {r.Measure.Unit} |");
+        text.AppendLine();
+
+        text.AppendLine("## The measures");
+        text.AppendLine();
+        foreach (Measure m in Measures.All.DistinctBy(m => (m.Name, m.What)))
+            text.AppendLine($"- **{m.Name}** ({string.Join(", ", m.Kinds)}; {m.Unit}): {m.What}");
+        return text.ToString();
+    }
+
+    static readonly Rgba Paper = Rgba.Hex("#2a2438");
+
+    static PixelCanvas Terrain(LabResult result)
+    {
+        var sheet = new Sheet(1560, Paper);
+        sheet.Heading("OURS, AS PAINTED (FULL WHITE LIGHT)");
+        foreach (Subject s in result.Ours.Where(s => s.Group == "terrain")) sheet.Add(s.Name, s.Picture, 3);
+        sheet.Heading("OURS, UNDER A TORCH");
+        foreach (Subject s in result.Ours.Where(s => s.Group == "terrain")) sheet.Add(s.Name, s.Lit, 3);
+        sheet.Heading("THE REFERENCES (LIT SCREENS)");
+        foreach (Subject s in result.References.Where(s => s.Group == "terrain")) sheet.Add(s.Name + (s.Exact ? "" : " (averaged)"), s.Picture, 3);
+        sheet.Heading("OURS: STRESS SCENES");
+        foreach ((string name, PixelCanvas picture) in Subjects.Stress()) sheet.Add(name, picture, 2);
+        return sheet.Paint();
+    }
+
+    static PixelCanvas Creatures(LabResult result)
+    {
+        var sheet = new Sheet(1200, Paper);
+        PixelCanvas? floor = result.Ours.FirstOrDefault(s => s.Name == "floor-clay")?.Picture;
+        sheet.Heading("OURS, AT THE GAME'S SIZE AND ENLARGED");
+        foreach (Subject s in result.Ours.Where(s => s.Group == "creatures"))
+        {
+            sheet.Add(s.Name, OnFloor(s.Picture, floor), 1);
+            sheet.Add(s.Name, OnFloor(s.Picture, floor), 6);
+        }
+        sheet.Heading("THE REFERENCES");
+        foreach (Subject s in result.References.Where(s => s.Group == "creatures")) sheet.Add(s.Name, OnFloor(s.Picture, floor), 6);
+        return sheet.Paint();
+    }
+
+    // A thing as it will be seen: standing on our own floor, not on a flat colour.
+    static PixelCanvas OnFloor(PixelCanvas thing, PixelCanvas? floor)
+    {
+        var picture = new PixelCanvas(thing.Width + 8, thing.Height + 8);
+        if (floor != null) picture.DrawImage(floor, 0, 0, picture.Width, picture.Height, 0, 0, picture.Width, picture.Height);
+        picture.DrawImage(thing, 4, 4);
+        return picture;
+    }
+
+    static PixelCanvas Cohesive(LabResult result)
+    {
+        var sheet = new Sheet(1500, Paper);
+        sheet.Heading("OURS");
+        foreach (Subject s in result.Ours.Where(s => s.Kind == "scene")) sheet.Add(s.Name, s.Picture, 1);
+        sheet.Heading("THE REFERENCES");
+        foreach (Subject s in result.References.Where(s => s.Kind == "scene")) sheet.Add(s.Name, s.Picture, 1);
+        return sheet.Paint();
+    }
+}

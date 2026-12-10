@@ -3,6 +3,7 @@
 //
 // The first two materials are clay (the warm earth the cave is made of) and slate (its violet-grey stone).
 
+using Engine.Graphics;
 using Game.Content;
 
 namespace Game.Art.Terrain;
@@ -13,22 +14,16 @@ public static class TerrainLooks
     {
         [Tiles.EarthGround] = new GroundLook
         {
-            Base = Palette.Clay[4],
-            Speck = Palette.Between(Palette.Clay[4], Palette.Clay[5], 0.50),
-            Patch = Palette.Between(Palette.Clay[3], Palette.Clay[4], 0.62),
-            PatchSpeck = Palette.Clay[4],
-            Edge = Palette.Between(Palette.Clay[3], Palette.Clay[4], 0.15),
-            Specks = 80, Patches = 108, PatchShift = 4, DecalTiles = 150,
+            Tones = [Palette.Clay[3], Rgba.Hex("#b77260"), Palette.Clay[4], Rgba.Hex("#d08a70")],
+            Edge = Rgba.Hex("#96564e"),
+            Grain = 138, Patches = 104, PatchShift = 4, DecalTiles = 300,
             Decals = ClayDecals(),
         },
         [Tiles.StoneGround] = new GroundLook
         {
-            Base = Palette.Stone[3],
-            Speck = Palette.Between(Palette.Stone[3], Palette.Stone[4], 0.55),
-            Patch = Palette.Between(Palette.Stone[2], Palette.Stone[3], 0.55),
-            PatchSpeck = Palette.Stone[3],
-            Edge = Palette.Stone[2],
-            Specks = 55, Patches = 112, PatchShift = 4, DecalTiles = 170,
+            Tones = [Rgba.Hex("#5b5a75"), Rgba.Hex("#636280"), Palette.Stone[3], Rgba.Hex("#737294")],
+            Edge = Rgba.Hex("#504f69"),
+            Grain = 138, Patches = 112, PatchShift = 4, DecalTiles = 260,
             Decals = SlateDecals(),
         },
     };
@@ -37,19 +32,17 @@ public static class TerrainLooks
     {
         [Tiles.EarthWall] = new WallLook
         {
-            Crack = Palette.Clay[0], Shade = Palette.Clay[1], Mid = Palette.Clay[2], Light = Palette.Clay[3],
-            Glint = Palette.Between(Palette.Clay[3], Palette.Clay[4], 0.65),
-            RimDark = Palette.Clay[1], RimLight = Palette.Between(Palette.Clay[2], Palette.Clay[3], 0.6),
-            Rubble = Palette.Between(Palette.Clay[2], Palette.Clay[3], 0.5),
-            LumpWidth = 11, LumpHeight = 9,
+            Crack = Rgba.Hex("#4a2c22"), Shade = Rgba.Hex("#653f28"), Mid = Palette.Ochre[3], Light = Rgba.Hex("#83552e"), Glint = Rgba.Hex("#966636"),
+            RimDark = Palette.Ochre[2], RimLight = Rgba.Hex("#83552e"),
+            Rubble = Palette.Ochre[4],
+            LumpWidth = 15, LumpHeight = 15,
         },
         [Tiles.StoneWall] = new WallLook
         {
-            Crack = Palette.Stone[0], Shade = Palette.Stone[1], Mid = Palette.Stone[2], Light = Palette.Stone[3],
-            Glint = Palette.Between(Palette.Stone[3], Palette.Stone[4], 0.7),
-            RimDark = Palette.Stone[1], RimLight = Palette.Between(Palette.Stone[2], Palette.Stone[3], 0.7),
-            Rubble = Palette.Between(Palette.Stone[1], Palette.Stone[2], 0.7),
-            LumpWidth = 13, LumpHeight = 8, Blocky = true,
+            Crack = Rgba.Hex("#2c2840"), Shade = Rgba.Hex("#423d5a"), Mid = Palette.Stone[2], Light = Rgba.Hex("#57527a"), Glint = Palette.Stone[3],
+            RimDark = Rgba.Hex("#3a3552"), RimLight = Rgba.Hex("#57527a"),
+            Rubble = Palette.Stone[3],
+            LumpWidth = 18, LumpHeight = 14,
         },
     };
 
@@ -73,42 +66,35 @@ public static class TerrainLooks
 
     public static bool HasWall(ushort kind) => kind < wallById.Length && wallById[kind] != null;
 
-    // Hairline cracks and small stones, in the clay's own tones: d and D are darker, l is lighter.
+    // Hairline cracks and small stones, in the clay's own tones: d is a tone darker than the ground, D is its
+    // edge tone, l is lighter.
     static Decal[] ClayDecals()
     {
-        var pal = new Pal
-        {
-            { 'd', Palette.Between(Palette.Clay[3], Palette.Clay[4], 0.25) }, { 'D', Palette.Between(Palette.Clay[2], Palette.Clay[3], 0.55) },
-            { 'l', Palette.Clay[5] }, { 'm', Palette.Between(Palette.Clay[3], Palette.Clay[4], 0.4) },
-        };
+        var pal = new Pal { { 'd', Palette.Clay[3] }, { 'D', Rgba.Hex("#96564e") }, { 'l', Palette.Clay[5] }, { 'm', Rgba.Hex("#b77260") } };
         return
         [
-            new Decal("crack-fork", ["d......", ".D.....", "..Dd...", "....D..", "...d.D.", "..d...d"], pal),
-            new Decal("crack-down", ["..d..", "..D..", ".D...", ".D...", "d.D..", "...d."], pal),
-            new Decal("crack-across", ["dD......", "..DD..d.", "....DD..", "......d."], pal),
-            new Decal("crack-short", ["d...", ".Dd.", "...d"], pal),
+            new Decal("crack-fork", ["d.......", ".D......", "..DD....", "....D...", "...d.D..", "..d...Dd", ".d......"], pal),
+            new Decal("crack-down", ["..d..", "..D..", ".D...", ".D...", "d.D..", "...D.", "...d."], pal),
+            new Decal("crack-across", ["dD.......", "..DD..d..", "....DD...", "......Dd."], pal),
+            new Decal("crack-short", ["d...", ".DD.", "...d"], pal),
+            new Decal("crack-wye", ["D....d", ".D..D.", "..DD..", "..D...", ".d...."], pal),
+            new Decal("crack-hook", ["..dD.", ".D...", ".D...", "..DDd"], pal),
             new Decal("stone-round", [".ll.", "lmmD", ".DD."], pal),
-            new Decal("stone-small", ["ll.", "lmD", ".DD"], pal),
             new Decal("stones-two", ["l....", "mD.l.", "...mD"], pal),
-            new Decal("pock", ["dd.", ".Dd"], pal),
         ];
     }
 
     static Decal[] SlateDecals()
     {
-        var pal = new Pal
-        {
-            { 'd', Palette.Between(Palette.Stone[2], Palette.Stone[3], 0.45) }, { 'D', Palette.Stone[2] },
-            { 'l', Palette.Stone[5] }, { 'm', Palette.Stone[4] },
-        };
+        var pal = new Pal { { 'd', Rgba.Hex("#5b5a75") }, { 'D', Rgba.Hex("#504f69") }, { 'l', Palette.Stone[4] }, { 'm', Rgba.Hex("#737294") } };
         return
         [
             new Decal("crack-fork", ["D......", ".D.....", "..Dd...", "....D..", "...d.D.", "..d...d"], pal),
             new Decal("crack-step", ["DD....", "..D...", "..DDd.", ".....d"], pal),
             new Decal("crack-down", [".D.", ".D.", "D..", "D..", ".d."], pal),
+            new Decal("seam", ["dDDDDd", "......"], pal),
             new Decal("chip", ["lm", "mD"], pal),
             new Decal("chips", ["l...", "mD.l", "...m"], pal),
-            new Decal("seam", ["dDDDd", "....."], pal),
         ];
     }
 }

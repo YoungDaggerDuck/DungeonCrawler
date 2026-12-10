@@ -11,5 +11,6 @@
     <ProjectReference Include="../src/Engine.Fna/Engine.Fna.csproj" />
     <ProjectReference Include="../src/Game.Sim/Game.Sim.csproj" />
     <ProjectReference Include="../src/Game.Client/Game.Client.csproj" />
+    <ProjectReference Include="../tools/ArtLab/ArtLab.csproj" />
   </ItemGroup>
 </Project>

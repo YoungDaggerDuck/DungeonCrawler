@@ -218,6 +218,19 @@ public sealed class WorldRenderer : IDisposable
             renderer.DrawImage(chunk.Ground, view.TileX(chunk.Cx * Chunk.Size), view.TileY(chunk.Cy * Chunk.Size), BakedChunk.Pixels * s, BakedChunk.Pixels * s);
 
         // Pass 2, on the ground: the shadow of what stands, at its place on the ground however high it is.
+        foreach (BakedChunk chunk in seen)
+        {
+            foreach (StandingTile obj in chunk.Objects)
+            {
+                if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                if (picture.ShadowWidth <= 0) continue;
+                PixelCanvas shadow = art.Shadow(picture.ShadowWidth);
+                // Under its foot: the middle of the tile across, and where its picture ends down the screen.
+                renderer.DrawImage(shadow, view.TileX(obj.X) + (TS / 2 - shadow.Width / 2) * s,
+                    view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shadow.Height / 2) * s, shadow.Width * s, shadow.Height * s);
+            }
+        }
         foreach (Mover mover in movers)
         {
             if (mover.ShadowWidth <= 0) continue;

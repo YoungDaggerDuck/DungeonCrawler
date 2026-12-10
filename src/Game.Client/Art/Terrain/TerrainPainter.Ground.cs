@@ -29,7 +29,7 @@ public static partial class TerrainPainter
     // Widths, in eighths of a pixel.
     const int EdgeWidth = 10;    // the darker rim of a ground lying over a lower one, and of ground at a pit
     const int BesideTop = 12;    // how far from a wall top's rim the ground is in its shade
-    const int RimNarrow = 26, RimSpread = 14; // a wall top's lit rim is from 3¼ to 5 pixels wide
+    const int RimNarrow = 32, RimSpread = 16; // a wall top's lit rim is from 4 to 6 pixels wide; a third less along the south of a room
     const int LipHeight = 48;    // how far down a pit's north side the cut ground shows
 
     readonly record struct Near(int Ox, int Oy, ushort Kind, int Rank);
@@ -98,19 +98,28 @@ public static partial class TerrainPainter
             for (int lx = 0; lx < TS; lx++)
             {
                 int nearest = 255;
-                for (int k = 0; k < opens; k++) nearest = Math.Min(nearest, Distance(lx, ly, open[k].Ox, open[k].Oy));
+                bool north = false;
+                for (int k = 0; k < opens; k++)
+                {
+                    int d = Distance(lx, ly, open[k].Ox, open[k].Oy);
+                    if (d < nearest) (nearest, north) = (d, open[k].Oy < 0 && open[k].Ox == 0);
+                }
                 if (nearest >= RimNarrow + RimSpread) continue;
                 int wx = tx * TS + lx, wy = ty * TS + ly;
-                pixels[ly * stride + lx] = TopColour(look, Wobble.Bulge(wx, wy) + nearest, wx, wy);
+                pixels[ly * stride + lx] = TopColour(look, Wobble.Bulge(wx, wy) + nearest, wx, wy, north);
             }
         }
     }
 
     // The colour of a wall top at a depth in from its edge, in eighths of a pixel: a lit edge, a band of the
     // wall's rim tones, then breaking up into the dark.
-    static uint TopColour(WallLook look, int depth, int wx, int wy)
+    //
+    // The rim along the south side of a room, where the open ground is north of the wall, is narrower: there
+    // the light comes over the far edge of the top and reaches less of it.
+    static uint TopColour(WallLook look, int depth, int wx, int wy, bool openToNorth)
     {
         int width = RimNarrow + Wobble.Drift(wx, wy) * RimSpread / 256;
+        if (openToNorth) width = width * 2 / 3;
         if (depth >= width) return Pack(Palette.Void);
         int chance = Hash.Below(wx, wy >> 1, 0x71A, 100); // the same for two pixels one above the other: short streaks
         if (depth < 9) return Pack(chance < 72 ? look.RimLight : look.RimDark);
@@ -186,7 +195,7 @@ public static partial class TerrainPainter
                     for (int k = 0; k < faceCount; k++) face = Math.Min(face, Distance(lx, ly, faces[k].Ox, faces[k].Oy));
                     if (top < face)
                     {
-                        pixels[at] = TopColour(TerrainLooks.Wall(tops[topAt].Kind), bulge - top, wx, wy);
+                        pixels[at] = TopColour(TerrainLooks.Wall(tops[topAt].Kind), bulge - top, wx, wy, tops[topAt].Oy > 0 && tops[topAt].Ox == 0);
                         what[ly * whatStride + lx] = NotGround;
                         continue;
                     }
@@ -227,13 +236,14 @@ public static partial class TerrainPainter
         }
     }
 
-    // Plain ground: a main tone with darker patches drifting across it, and single lighter pixels strewn over both.
+    // Plain ground: a body tone, a tone darker in the patches that drift across it, and a grain of single
+    // pixels a tone lighter and a tone darker strewn over both.
     static uint GroundColour(GroundLook look, ushort kind, int wx, int wy)
     {
         int drift = Noise.Lattice(wx, wy, look.PatchShift, 0x6A0 + kind) * 2 + Noise.Lattice(wx, wy, look.PatchShift - 2, 0x6B0 + kind);
-        bool patch = drift < look.Patches * 3;
-        bool speck = Hash.Below(wx, wy, 0x5BEC, 1000) < look.Specks;
-        return Pack(patch ? (speck ? look.PatchSpeck : look.Patch) : (speck ? look.Speck : look.Base));
+        int body = drift < look.Patches * 3 ? 1 : 2;
+        int grain = Hash.Below(wx, wy, 0x5BEC, 1000);
+        return Pack(look.Tones[grain < look.Grain ? body + 1 : grain < look.Grain * 2 ? body - 1 : body]);
     }
 
     // A pit: dark, with the cut edge of the ground north of it showing down its north side.

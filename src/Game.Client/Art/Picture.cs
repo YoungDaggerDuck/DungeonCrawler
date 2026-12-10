@@ -11,6 +11,9 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     public int Width => Colour.Width;
     public int Height => Colour.Height;
 
+    /// <summary>How wide the thing's shadow on the ground is, in art pixels. 0 for none: a fence's rails run on, so it has none.</summary>
+    public int ShadowWidth { get; init; }
+
     /// <summary>The middle of the lit pixels, within the picture: where a halo is centred. Nothing if it has no glow.</summary>
     public (int X, int Y)? GlowCentre { get; } = MiddleOf(Glow);
 

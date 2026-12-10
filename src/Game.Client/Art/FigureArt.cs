@@ -2,8 +2,12 @@
 // of colour keys placed on a fixed frame, 16 wide and 24 tall, with the middle of the feet at (8, 22). A part
 // laid over another darkens the pixels under its edge into a seam. Every look is built in three facings.
 //
+// A figure is about 20 pixels high and 12 wide, half of it head, as the owner's reference figure is
+// (docs/art/style.md). It has no outline: where it ends, its own colours end, in a shade darker than the
+// body of the part. So its edge is always a dark tone of the colour beside it and never ink.
+//
 // The colours come from a palette for each person (FigureLook), so one set of drawings serves them all.
-// The finished figure gets a tinted outline. ArtLibrary keeps each one once made.
+// ArtLibrary keeps each figure once made.
 
 using Engine.Graphics;
 
@@ -12,15 +16,25 @@ namespace Game.Art;
 /// <summary>Who a figure is: the palette its parts are painted with.</summary>
 public sealed record FigureLook(string Name, Pal Palette)
 {
-    /// <summary>The player as they start out: brown hair, a blue tunic.</summary>
+    /// <summary>
+    /// The player as they start out: a delver in a blue hood and tunic with a yellow scarf. Blue is the
+    /// colour furthest from the cave's clay, so the figure is never lost against the floor, and the scarf is
+    /// a warm mark that shows which way they face.
+    /// </summary>
     public static readonly FigureLook Player = new("player", new Pal
     {
-        { 'h', Art.Palette.Copper[1] }, { 'H', Art.Palette.Copper[2] }, { 'L', Art.Palette.Copper[3] },
-        { 's', Art.Palette.Skin[3] }, { 'S', Art.Palette.Skin[2] }, { 'e', Art.Palette.Copper[0] },
-        { 'c', Art.Palette.Cloth[2] }, { 'C', Art.Palette.Cloth[3] }, { 'd', Art.Palette.Cloth[1] },
-        { 'b', Art.Palette.Leather[2] }, { 'B', Art.Palette.Leather[3] }, { 'y', Art.Palette.Flame[3] },
-        { 'p', Art.Palette.Wood[2] }, { 'P', Art.Palette.Wood[3] }, { 'q', Art.Palette.Wood[1] },
-        { 'k', Art.Palette.Leather[0] }, { 'K', Art.Palette.Leather[1] },
+        // Hood: its edge, its body, its lit side, its glint.
+        { 'h', Art.Palette.Cloth[1] }, { 'H', Art.Palette.Cloth[2] }, { 'L', Art.Palette.Cloth[3] }, { 'W', Art.Palette.Cloth[4] },
+        // Skin: lit, shaded, and in the hood's shadow. Eyes.
+        { 's', Art.Palette.Skin[3] }, { 'S', Art.Palette.Skin[2] }, { 'k', Art.Palette.Skin[1] }, { 'e', Art.Palette.Leather[0] },
+        // Scarf.
+        { 'y', Art.Palette.Flame[3] }, { 'Y', Art.Palette.Flame[4] }, { 'o', Art.Palette.Flame[2] },
+        // Tunic: its body, its lit side, its edge.
+        { 'c', Art.Palette.Cloth[1] }, { 'C', Art.Palette.Cloth[2] }, { 'd', "#1f2a5e" },
+        // Belt, trousers, boots.
+        { 'b', Art.Palette.Leather[2] }, { 'B', Art.Palette.Leather[3] },
+        { 'p', Art.Palette.Leather[2] }, { 'P', Art.Palette.Leather[3] }, { 'q', Art.Palette.Leather[1] },
+        { 'K', Art.Palette.Leather[1] }, { 'j', "#3e2028" },
     });
 }
 
@@ -35,103 +49,101 @@ public static class FigureArt
 
     // ---- Towards the camera ----
 
-    static readonly Part HeadFront = new(3, 1,
+    static readonly Part HeadFront = new(2, 2,
     [
-        "..hhhhhh..",
-        ".hHHLLHHh.",
-        "hHHLHHHHHh",
-        "hHHHHHHHHh",
-        "hHhsssshHh",
-        "hhssssssSh",
-        ".sesssseS.",
-        ".sesssseS.",
-        ".ssssssSS.",
-        "..ssssSS..",
+        "...HHHHHH...",
+        "..HLLLLLHH..",
+        ".HLWWLLLHHh.",
+        ".HLWLLHHHHh.",
+        "HLLHkkkkkHhh",
+        "HLHksssssshh",
+        "HHksessesshh",
+        "hHksessesSh.",
+        "hhhssssssSh.",
+        "..hhsssSSh..",
     ]);
 
-    static readonly Part BodyFront = new(4, 11,
+    static readonly Part BodyFront = new(4, 12,
     [
+        "oyYYYYyo",
+        "cCCyYCCd",
         "cCCCCCcd",
+        "bbBYBbbb",
         "cCCCCccd",
-        "cCCCcccd",
-        "bbbyBbbb",
-        "cCcccccd",
-        ".ccccdd.",
+        ".cccccd.",
     ]);
 
-    static readonly Part ArmFrontLeft = new(2, 11, ["cC", "cC", "cC", "cc", "sS", "sS"]);
-    static readonly Part ArmFrontRight = new(12, 11, ["cd", "cd", "cd", "dd", "sS", "sS"]);
+    static readonly Part ArmFrontLeft = new(2, 12, ["HL", "cC", "cC", "cc", "sS"]);
+    static readonly Part ArmFrontRight = new(12, 12, ["Hh", "cd", "cd", "dd", "sS"]);
 
-    static readonly Part LegsFront = new(4, 17,
+    static readonly Part LegsFront = new(4, 18,
     [
         "pPp..ppq",
         "pPp..ppq",
-        "pPp..ppq",
-        "KKK..KKk",
-        "KKK..KKk",
+        "KKK..KKj",
+        "KKj..KKj",
     ]);
 
     // ---- Sideways, facing east ----
 
-    static readonly Part HeadSide = new(3, 1,
+    static readonly Part HeadSide = new(2, 2,
     [
-        "..hhhhhh..",
-        ".hHHLLHHh.",
-        "hHHLHHHHHh",
-        "hHHHHHHHHh",
-        "hHHHhsssh.",
-        "hHHhsssss.",
-        "hHHhssesS.",
-        "hhHhssesS.",
-        ".hhsssssS.",
-        "..hssssS..",
+        "...HHHHHH...",
+        "..HLLLLLHH..",
+        ".HLWWLLLHHh.",
+        ".HLWLLLHHHh.",
+        "HLLLHHHHkkh.",
+        "HLLHHHHksss.",
+        "HHLHHHkssess",
+        "hHHHHHksessS",
+        "hhHHHHkssssS",
+        ".hhhhhhsSSS.",
     ]);
 
-    static readonly Part BodySide = new(5, 11,
+    static readonly Part BodySide = new(5, 12,
     [
+        "oyYYyo",
         "cCCCcd",
         "cCCCcd",
+        "bbBbbb",
         "cCCccd",
-        "bbbBbb",
-        "cCcccd",
         ".cccd.",
     ]);
 
-    static readonly Part ArmSide = new(7, 11, ["cC", "cC", "cC", "cd", "sS", "sS"]);
+    static readonly Part ArmSide = new(7, 13, ["cC", "cC", "cd", "sS"]);
 
-    static readonly Part LegsSide = new(6, 17,
+    static readonly Part LegsSide = new(6, 18,
     [
         "pPpq.",
         "pPpq.",
-        "pPpq.",
-        "KKKk.",
-        "KKKKk",
+        "KKKj.",
+        "KKKKj",
     ]);
 
     // ---- Away from the camera ----
 
-    static readonly Part HeadBack = new(3, 1,
+    static readonly Part HeadBack = new(2, 2,
     [
-        "..hhhhhh..",
-        ".hHHLLHHh.",
-        "hHHLHHHHHh",
-        "hHHHHHHHHh",
-        "hHHHHHHHHh",
-        "hHHHHHHHHh",
-        "hHHHHHHHHh",
-        ".hHHHHHHh.",
-        ".shhhhhhS.",
-        "..ssssSS..",
+        "...HHHHHH...",
+        "..HLLLLLHH..",
+        ".HLWWLLLHHh.",
+        ".HLWLLLHHHh.",
+        "HLLLLHHHHHhh",
+        "HLLLHHHHHHhh",
+        "HHLHHHHHHhhh",
+        "hHHHHHHHHhh.",
+        "hhHHHHHhhhh.",
+        "..hhhhhhhh..",
     ]);
 
-    static readonly Part BodyBack = new(4, 11,
+    static readonly Part BodyBack = new(4, 12,
     [
-        "cCCCCCcd",
-        "cCCCCccd",
-        "cCCCcccd",
+        "oyYYYYyo",
+        "cCCyoCCd",
+        "cCCyCCcd",
         "bbbbbbbb",
-        "cCcccccd",
-        ".ccccdd.",
+        "cCCCCccd",
+        ".cccccd.",
     ]);
 
     /// <summary>A figure standing still, in one of its three facings.</summary>

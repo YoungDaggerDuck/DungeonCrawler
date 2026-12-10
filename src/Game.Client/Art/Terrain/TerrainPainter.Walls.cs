@@ -1,9 +1,9 @@
 // A wall's front face and cap: the one part of the terrain that stands. The hub is TerrainPainter.cs.
 //
-// A face is a tile wide and a tile and the cap high. It is rock: lumps with dark cracks between them, each
-// lump lighter along the edges that face up and left and darker along the others, lighter still near the top
-// where the light catches it, and darker at the foot. The lumps come from the wall's place in the world, so
-// they run on from one face into the next with no seam, and a row of walls never repeats.
+// A face is a tile wide and a tile and the cap high. It is rock: a few large lumps with dark gaps between
+// them, each lump flat, lighter over its upper left and darker over its lower part, and the whole face darker
+// towards its top, where it falls away into the dark of the wall's top. The lumps come from the wall's place
+// in the world, so they run on from one face into the next with no seam, and a row of walls never repeats.
 //
 // Its outline is ragged: the top rises and falls, a free end is rounded and uneven, and here and there the
 // foot lets the dark under it show. Every pixel is wholly there or wholly not, as the standing pass needs.
@@ -89,15 +89,15 @@ public static partial class TerrainPainter
                         || (v == FaceHeight - 2 && crack && Hash.Below(wx, ty, 0xF00E, 100) < 45);
                     if (!gap)
                     {
-                        if (crack) tone = v < Look.CapH ? 1 : 0;
+                        if (crack) tone = 0;
                         else
                         {
-                            if (v < clear + 1) tone += 1;                 // the very top edge catches the light
-                            if (v < Look.CapH) tone += 1;                 // and so does the cap
-                            else if (v >= FaceHeight - 4) tone -= 1;      // the foot is in its own shade
+                            // The top of a face falls away into the dark of the wall's top; nothing up there catches light.
+                            if (v < clear + 2) tone -= 1;
+                            if (v < Look.CapH - 1) tone -= 1;
                             int speck = Hash.Below(wx, ty * 64 + v, 0x5EC, 100);
-                            if (speck < 4) tone += 1;
-                            else if (speck < 8) tone -= 1;
+                            if (speck < 2) tone += 1;
+                            else if (speck < 4) tone -= 1;
                             tone = Math.Clamp(tone, 1, 4);
                         }
                         colour = tones[tone];
@@ -109,18 +109,22 @@ public static partial class TerrainPainter
     }
 
     // The rock at a place on a face: which tone, from 1 (shade) to 3 (light) before the face's own zones are
-    // added, and whether the place is in a crack between two lumps.
+    // added, and whether the place is in the dark gap between two lumps.
     //
     // Lumps are the cells round points scattered one to a square of a grid, each row of squares set half a
-    // square along from the last, as stones are laid. A place belongs to the nearest point. The line between
-    // two lumps is where their points are equally far.
+    // square along from the last, as stones are laid. A place belongs to the nearest point. The gap between
+    // two lumps is the pixels within a pixel of the line where their points are equally far, so it is two
+    // pixels wide and widens where three lumps meet.
+    //
+    // A lump is flat: one tone of its own, a tone lighter over its upper left where the light catches it, and
+    // a tone darker over its lower part. It has no bevel, so a face is a few large shapes and not a net of lines.
     static int Rock(WallLook look, int x, int y, int salt, out bool crack)
     {
         int lw = look.LumpWidth, lh = look.LumpHeight;
-        int jitterX = look.Blocky ? 1 : lw / 2 - 2, jitterY = look.Blocky ? 1 : lh / 2 - 2;
+        int jitterX = lw / 2 - 2, jitterY = lh / 2 - 2;
         int row = Num.FloorDiv(y, lh);
         int d1 = int.MaxValue, d2 = int.MaxValue, x1 = 0, y1 = 0, x2 = 0, y2 = 0;
-        uint h1 = 0, h2 = 0;
+        uint h1 = 0;
         for (int j = row - 1; j <= row + 1; j++)
         {
             int along = (j & 1) != 0 ? lw / 2 : 0;
@@ -133,23 +137,21 @@ public static partial class TerrainPainter
                 int dx = x - px, dy = y - py, d = dx * dx + dy * dy;
                 if (d < d1)
                 {
-                    (d2, x2, y2, h2) = (d1, x1, y1, h1);
+                    (d2, x2, y2) = (d1, x1, y1);
                     (d1, x1, y1, h1) = (d, px, py, h);
                 }
-                else if (d < d2) (d2, x2, y2, h2) = (d, px, py, h);
+                else if (d < d2) (d2, x2, y2) = (d, px, py);
             }
         }
 
-        // How far the place is from the line between its lump and the next, in pixels, is t = (d2 − d1) / 2D,
-        // where D is how far apart the two points are. The crack is the pixels within one pixel of the line on
-        // the side of the lump whose number is the greater, so it is one pixel wide wherever it runs.
+        // How far the place is from the line between its lump and the next, in pixels, is (d2 − d1) / 2D,
+        // where D is how far apart the two points are.
         long gap = d2 - d1, ex = x2 - x1, ey = y2 - y1, apart = ex * ex + ey * ey;
-        bool owns = h1 > h2;
-        bool nearLine = gap * gap < 4 * apart, nextToLine = gap * gap < 16 * apart;
-        crack = owns && nearLine;
-        int tone = 2 + (int)((h1 >> 16) % 5) switch { 0 => -1, 4 => 1, _ => 0 };
-        bool edge = owns ? nextToLine && !nearLine : nearLine;
-        if (edge) tone += ex + 2 * ey < 0 ? 1 : -1; // the next lump is up or left: this edge faces the light
+        crack = gap * gap < 4 * apart;
+        int tone = 2 + (int)((h1 >> 16) % 7) switch { 0 => -1, 5 or 6 => 1, _ => 0 };
+        int across = x - x1, down = y - y1;
+        if (2 * (across + 2 * down) < -(lw + lh) / 2) tone += 1;   // its upper left catches the light
+        else if (down * 3 > lh) tone -= 1;                        // its lower part is in its own shade
         return tone;
     }
 }

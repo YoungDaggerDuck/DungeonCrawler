@@ -13,14 +13,14 @@ public static class ObjectArt
 {
     public const int TorchFrames = 4;
 
-    /// <summary>A standing torch. Its flame is its glow picture.</summary>
+    /// <summary>A standing torch: a stake with an iron cup. Its flame is its glow picture.</summary>
     public static Picture Torch(int frame)
     {
-        Rgba[] f = Palette.Flame, w = Palette.Wood;
+        Rgba[] f = Palette.Flame, w = Palette.Wood, m = Palette.Metal;
         var pal = new Pal
         {
             { 'W', f[5] }, { 'Y', f[4] }, { 'y', f[3] }, { 'o', f[2] }, { 'r', f[1] },
-            { 'k', w[0] }, { 'b', w[1] }, { 'B', w[2] }, { 'l', w[3] }, { 'm', Palette.Metal[1] }, { 'M', Palette.Metal[2] },
+            { 'b', w[1] }, { 'B', w[2] }, { 'l', w[3] }, { 'n', m[1] }, { 'm', m[2] }, { 'M', m[3] }, { 'G', m[4] },
         };
         string[][] flames =
         [
@@ -31,43 +31,44 @@ public static class ObjectArt
         ];
         string[] stand =
         [
-            ".mMMMm.",
-            "..kBk..",
+            "mGMMMmn",
+            ".mMMmn.",
+            "..mMn..",
             "..bBl..",
             "..bBl..",
             "..bBl..",
             "..bBl..",
             "..bBl..",
-            ".kbBlk.",
-            ".kkkkk.",
+            "..bBl..",
+            ".bbBll.",
         ];
         string[] flame = flames[frame % TorchFrames];
-        var colour = new PixelCanvas(9, flame.Length + stand.Length + 1);
-        Sprites.Stamp(colour, stand, pal, 1, flame.Length);
+        var colour = new PixelCanvas(7, flame.Length - 1 + stand.Length);
+        Sprites.Stamp(colour, stand, pal, 0, flame.Length - 1);
         var glow = new PixelCanvas(colour.Width, colour.Height);
-        Sprites.Stamp(colour, flame, pal, 1, 0);
-        Sprites.Stamp(glow, flame, pal, 1, 0);
-        return new Picture(colour, 4, colour.Height + 2, glow);
+        Sprites.Stamp(colour, flame, pal, 0, 0);
+        Sprites.Stamp(glow, flame, pal, 0, 0);
+        return new Picture(colour, 3, colour.Height + 3, glow) { ShadowWidth = 9 };
     }
 
     /// <summary>A length of fence: a post and two rails that run on into the tiles either side. It is low.</summary>
     public static Picture Fence()
     {
         Rgba[] w = Palette.Wood;
-        var pal = new Pal { { 'k', w[0] }, { 'b', w[1] }, { 'B', w[2] }, { 'l', w[3] }, { 'L', w[4] } };
+        var pal = new Pal { { 'b', w[1] }, { 'B', w[2] }, { 'l', w[3] }, { 'L', w[4] }, { 'G', w[5] } };
         string[] rows =
         [
-            "......kLlk......",
-            "......kBlk......",
-            "LLLLLLkBlkLLLLLL",
-            "BBBBBBkBlkBBBBBB",
-            "bbbbbbkBlkbbbbbb",
-            "......kBlk......",
-            "LLLLLLkBlkLLLLLL",
-            "BBBBBBkBlkBBBBBB",
-            "bbbbbbkBlkbbbbbb",
-            "......kBlk......",
-            "......kbbk......",
+            "......bGLb......",
+            "......bLlb......",
+            "LLLLLLbLlbLLLLLL",
+            "llllllbLlbllllll",
+            "BBBBBBbBlbBBBBBB",
+            "......bBlb......",
+            "LLLLLLbLlbLLLLLL",
+            "llllllbLlbllllll",
+            "BBBBBBbBlbBBBBBB",
+            "......bBlb......",
+            "......bBBb......",
         ];
         PixelCanvas colour = Sprites.Sprite(rows, pal);
         return new Picture(colour, 8, colour.Height + 3);

@@ -1,4 +1,4 @@
-// What a kind of ground looks like, as data: its tones, how speckled and patchy it is, and the small drawn
+// What a kind of ground looks like, as data: its tones, how grainy and patchy it is, and the small drawn
 // details scattered over it. TerrainLooks.cs is the table; TerrainPainter.Ground.cs paints from it.
 //
 // A ground is not painted tile by tile. Every pixel takes its tone from its place in the world, so texture
@@ -10,19 +10,18 @@ namespace Game.Art.Terrain;
 
 public sealed record GroundLook
 {
-    /// <summary>The ground's main tone, and the tone of the single lighter pixels strewn over it.</summary>
-    public required Rgba Base { get; init; }
-    public required Rgba Speck { get; init; }
+    /// <summary>
+    /// Its four tones from dark to light, each about a twelfth brighter than the last. The ground's body is
+    /// the third, and the body of the darker patches that drift across it the second; the grain is single
+    /// pixels a tone either side of the body.
+    /// </summary>
+    public required Rgba[] Tones { get; init; }
 
-    /// <summary>The tone of the darker patches that drift across it, and of the specks within those.</summary>
-    public required Rgba Patch { get; init; }
-    public required Rgba PatchSpeck { get; init; }
-
-    /// <summary>The tone of its rim where it lies over a lower-ranking ground.</summary>
+    /// <summary>The tone of its rim where it lies over a lower-ranking ground, and of ground in the shade of a wall.</summary>
     public required Rgba Edge { get; init; }
 
-    /// <summary>Pixels in a thousand that are specks.</summary>
-    public int Specks { get; init; } = 70;
+    /// <summary>Pixels in a thousand that are a tone lighter than the body, and as many again that are a tone darker.</summary>
+    public int Grain { get; init; } = 165;
 
     /// <summary>How much of the ground is patch, from 0 (none) to 255 (all), and how large patches are (2^shift pixels).</summary>
     public int Patches { get; init; } = 96;

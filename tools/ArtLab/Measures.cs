@@ -1,0 +1,43 @@
+// The table of measures (docs/art/process.md says what each is for). Every measure is a number taken from a
+// picture alone, so the same code measures our art and the owner's references, and the two can be compared.
+//
+// This file is the hub: the table. The measuring is in
+//   Measures.Texture.cs   grain, specks, details, repeating: how a surface is made
+//   Measures.Colour.cs    how bright, how strongly coloured and what hue the lit part of a surface is
+//   Measures.Sprite.cs    a thing with a silhouette: its edge, its tones, its light
+//   Measures.Scene.cs     a whole screen: how much is dark, how bright and how coloured the rest is
+
+namespace ArtLab;
+
+public static partial class Measures
+{
+    static readonly string[] Surfaces = ["floor", "face"], Floors = ["floor"], Faces = ["face"], Sprites = ["sprite"], Scenes = ["scene"];
+
+    public static readonly Measure[] All =
+    [
+        new("grain", "%", "How much a pixel differs in brightness from the four beside it, as a share of their brightness. Low is flat, high is noisy.", Surfaces, true, Grain),
+        new("specks", "%", "The share of pixels that stand out from the eight round them by more than a twenty-fifth.", Floors, true, Specks),
+        new("details", "%", "The share of pixels clearly darker than the ground round them: cracks, stones, the lines between lumps.", Surfaces, true, Details),
+        new("repeat", "%", "How much more a surface looks like itself moved one tile along than moved by other distances. 0 is no repeat. Shown, never scored: a rule holds it down instead.", Surfaces, true, Repeat) { Sense = Sense.Shown },
+        new("lit-brightness", "of 255", "How bright the brightest quarter of the surface is, under a torch.", Surfaces, false, LitBrightness),
+        new("lit-colour", "%", "How strongly coloured that brightest quarter is.", Surfaces, false, LitColour),
+        new("lit-hue", "degrees", "Its hue: 0 is red, 30 orange, 60 yellow, 240 blue. Shown, never scored: each material has its own.", Surfaces, false, LitHue) { Sense = Sense.Shown },
+        new("face-to-floor", "ratio", "How bright a wall's face is against the floor at its foot. Under 1 the wall is the darker.", ["wall-and-floor"], false, FaceToFloor),
+
+        new("colours", "count", "How many colours the thing is painted with.", Sprites, true, Colours),
+        new("edge-black", "%", "The share of the silhouette's edge that is near black: an ink outline.", Sprites, true, EdgeBlack) { Sense = Sense.AtMost },
+        new("edge-to-inside", "ratio", "How bright the silhouette's edge is against its inside. 1 is no darker edge at all.", Sprites, true, EdgeToInside),
+        new("colour", "%", "How strongly coloured the thing is, on average.", Sprites, true, SpriteColour),
+        new("contrast", "of 255", "From its dark tones to its light ones: the brightness 95 in 100 pixels are under, less the one 5 are under.", Sprites, true, Contrast),
+        new("orphans", "%", "The share of pixels that match none of the four beside them: noise, in a small picture.", Sprites, true, Orphans) { Sense = Sense.AtMost },
+        new("light-from-upper-left", "ratio", "How bright the upper-left half is against the lower-right half. Shown, never scored: a thing's own colours move it as much as its light does.", Sprites, true, LightFromUpperLeft) { Sense = Sense.Shown },
+
+        new("dark", "%", "The share of the screen that is black or nearly so.", Scenes, false, Dark),
+        new("lit-brightness", "of 255", "The middle brightness of the part of the screen that is not dark.", Scenes, false, SceneBrightness),
+        new("lit-colour", "%", "How strongly coloured that part is, on average.", Scenes, false, SceneColour),
+        new("bright", "%", "The share of the screen that is bright: flames, glints, lit floor close to a light.", Scenes, false, Bright),
+    ];
+
+    /// <summary>The measures taken from a subject.</summary>
+    public static IEnumerable<Measure> For(Subject subject) => All.Where(m => m.AppliesTo(subject));
+}

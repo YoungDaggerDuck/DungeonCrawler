@@ -1,0 +1,161 @@
+// The art lab as tests (tools/ArtLab; docs/art/process.md): the art keeps the owner's rules, and no group of it
+// scores worse against the reference pictures than it was pinned at (docs/art/scores.json). The lab's report
+// and sheets are written to build/artlab on every run: open them.
+//
+// The plain test measures terrain and things, which need no window. The GPU test adds whole screens of the
+// running game, which only a window can make, and measures them against the references' screens.
+
+using ArtLab;
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Client;
+using Game.Content;
+using Game.Rendering;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class ArtLabTests
+{
+    static void Hold(LabResult result)
+    {
+        Pinned? pinned = Pinned.Load();
+        Report.Write(result, Repo.PathOf("build", "artlab"), pinned);
+        foreach (RuleResult rule in result.Rules)
+            Check.That(rule.Passed, $"{rule.What} ({rule.Detail})");
+        Check.That(pinned != null, "Scores have been pinned (tools/artlab.sh --pin).");
+        foreach ((string group, double now, double was) in pinned!.Worse(result))
+            Check.Fail($"The {group} art scores {now:0.00} against the references, worse than the {was:0.00} it was pinned at. " +
+                       "Open build/artlab/report.md to see which measure moved; pin again only if the art is truly better.");
+    }
+
+    [Test]
+    public static void TheArtKeepsItsRulesAndItsPinnedScores()
+    {
+        LabResult result = Lab.Run(Subjects.Ours(), Subjects.References());
+        Check.That(result.Groups.ContainsKey("terrain") && result.Groups.ContainsKey("creatures"), "Terrain and creatures are both measured.");
+        Hold(result);
+    }
+
+    [Test]
+    public static void TheReferencePartsAreThereInEveryGroup()
+    {
+        List<Subject> references = Subjects.References();
+        Check.That(references.Count >= 20, $"The parts of the reference pictures are there ({references.Count}).");
+        foreach (string group in Lab.Groups)
+            Check.That(references.Any(r => r.Group == group), $"There are reference parts in the group '{group}'.");
+        Check.That(references.Where(r => r.Kind == "sprite").All(r => r.Picture.Pixels.ToArray().Any(p => p == 0)), "A reference sprite is cut out of its background.");
+    }
+
+    [Test]
+    public static void EveryReferencePictureIsTheOneItsManifestNames()
+    {
+        // The lab's targets come from these pictures. If one is swapped or lost, that must be seen here and
+        // not show up as a score that moved for no reason.
+        string folder = Repo.PathOf("docs", "art", "references");
+        using var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "references.json")));
+        int count = 0;
+        foreach (System.Text.Json.JsonElement picture in manifest.RootElement.GetProperty("pictures").EnumerateArray())
+        {
+            string file = picture.GetProperty("file").GetString()!;
+            string path = Path.Combine(folder, file);
+            Check.That(File.Exists(path), $"The reference picture '{file}' is in docs/art/references.");
+            byte[] bytes = File.ReadAllBytes(path);
+            Check.Equal(picture.GetProperty("bytes").GetInt32(), bytes.Length, $"'{file}' is as long as its manifest says.");
+            Check.Equal(picture.GetProperty("sha256").GetString()!, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes)), $"'{file}' has the SHA-256 its manifest gives.");
+            Check.That(Lab.Groups.Contains(picture.GetProperty("group").GetString()), $"'{file}' is in one of the three groups.");
+            count++;
+        }
+        Check.Equal(19, count, "All nineteen reference pictures are named.");
+
+        // Every part the lab measures is cut from a picture the manifest names.
+        using var parts = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "parts.json")));
+        foreach (System.Text.Json.JsonElement part in parts.RootElement.GetProperty("parts").EnumerateArray())
+        {
+            string from = part.GetProperty("picture").GetString()!, name = part.GetProperty("name").GetString()!;
+            Check.That(File.Exists(Path.Combine(folder, from)), $"The part '{name}' is cut from a picture that is there ('{from}').");
+            Check.That(File.Exists(Path.Combine(folder, "parts", name + ".png")), $"The part '{name}' has been cut out (tools/artlab/prepare_references.py).");
+        }
+    }
+
+    [Test]
+    public static void AScoreIsOneInsideWhatTheReferencesShowAndFallsAwayOutside()
+    {
+        var target = new Target(10, 20, 3);
+        Check.Equal(1.0, Lab.Score(10, target), "At the low end of the target the score is 1.");
+        Check.Equal(1.0, Lab.Score(15, target), "Inside the target the score is 1.");
+        Check.Near(0.5, Lab.Score(25, target), 1e-9, "Half the target's width outside it the score is a half.");
+        Check.Equal(0.0, Lab.Score(40, target), "A whole width outside and more, it is 0.");
+        Check.Equal(1.0, Lab.Score(2, target, Sense.AtMost), "A fault that is less than the references show is as good as theirs.");
+        Check.Near(0.5, Lab.Score(25, target, Sense.AtMost), 1e-9, "A fault that is more is scored as any other reading is.");
+    }
+
+    [Test]
+    public static void TheMeasuresSeeWhatTheyAreMeantToSee()
+    {
+        // A thing with an ink outline, and the same thing ending in a darker shade of its own colour.
+        var inked = new PixelCanvas(12, 12);
+        var shaded = new PixelCanvas(12, 12);
+        for (int y = 2; y < 10; y++)
+            for (int x = 2; x < 10; x++)
+            {
+                bool edge = x == 2 || x == 9 || y == 2 || y == 9;
+                inked.SetPixel(x, y, edge ? new Rgba(20, 15, 25) : new Rgba(200, 120, 60));
+                shaded.SetPixel(x, y, edge ? new Rgba(130, 70, 40) : new Rgba(200, 120, 60));
+            }
+        Measure edgeBlack = Measures.All.First(m => m.Name == "edge-black");
+        Check.Equal(100.0, edgeBlack.Of(new Subject("inked", "creatures", "sprite", inked))!.Value, "An ink outline is all near black.");
+        Check.Equal(0.0, edgeBlack.Of(new Subject("shaded", "creatures", "sprite", shaded))!.Value, "A darker shade of the thing's own colour is not.");
+
+        // A surface made of one tile repeated, and one that is not.
+        var tiled = new PixelCanvas(96, 96);
+        var free = new PixelCanvas(96, 96);
+        for (int y = 0; y < 96; y++)
+            for (int x = 0; x < 96; x++)
+            {
+                tiled.SetPixel(x, y, new Rgba((byte)(120 + Hash.Below(x % 16, y % 16, 1, 60)), 100, 80));
+                free.SetPixel(x, y, new Rgba((byte)(120 + Hash.Below(x, y, 1, 60)), 100, 80));
+            }
+        Measure repeat = Measures.All.First(m => m.Name == "repeat");
+        Check.That(repeat.Of(new Subject("tiled", "terrain", "floor", tiled))!.Value > 90, "A surface that is one tile over and over repeats.");
+        Check.That(repeat.Of(new Subject("free", "terrain", "floor", free))!.Value < Lab.MostRepeat, "A surface with no two tiles alike does not.");
+    }
+
+    // A whole screen of the demo world, as the window shows it, an art pixel to a pixel: 480 by 270, which is
+    // what the references' screens come to.
+    static PixelCanvas Frame(Renderer2D renderer, WorldRenderer worldRenderer, ArtLibrary art, double x, double y)
+    {
+        var view = new View(480, 270, 1, Num.RoundToInt(x - 240), Num.RoundToInt(y - 135));
+        Mover figure = new()
+        {
+            Picture = art.Figure(FigureLook.Player, Facing.Front), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
+            X = x, Y = y, Order = 4, ShadowWidth = 10,
+        };
+        MovingLight carried = new() { X = x, Y = y, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 };
+        using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
+        renderer.Begin(canvas);
+        worldRenderer.Draw(view, 0, [figure], [carried]);
+        renderer.End();
+        return canvas.Read();
+    }
+
+    [GpuTest]
+    public static void TheLitScreenKeepsItsPinnedScoreAgainstTheReferenceScreens(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        (World world, double startX, double startY) = DemoWorld.Make();
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        var frames = new List<(string, PixelCanvas)>
+        {
+            ("frame-start", Frame(renderer, worldRenderer, art, startX, startY)),
+            ("frame-south", Frame(renderer, worldRenderer, art, startX - 3 * World.TS, startY + 7 * World.TS)),
+        };
+        foreach ((string name, PixelCanvas frame) in frames) Repo.SaveShot($"look/{name}.png", frame);
+
+        LabResult result = Lab.Run(Subjects.Ours(frames), Subjects.References());
+        Check.That(result.Groups.ContainsKey("cohesive"), "Whole screens are measured.");
+        Hold(result);
+    }
+}

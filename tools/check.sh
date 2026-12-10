@@ -43,4 +43,5 @@ if $everything; then
     windowed "build/bin/Game.Client/release/sandbox$exe" --shot build/shots/window.png --frames 3 --calm
     "build/bin/Game.Client/release/sandbox$exe" --overview build/shots/overview.png
     echo "check: saved build/shots/window.png and build/shots/overview.png"
+    echo "check: the art lab's report and sheets are in build/artlab (docs/art/process.md)"
 fi

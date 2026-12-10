@@ -24,7 +24,10 @@ public static class Palette
     /// </summary>
     public static readonly Rgba Void = new(0, 0, 0);
 
-    public static readonly Rgba[] Clay = Ramp("#2a1422", "#4f2230", "#7c3a32", "#a85a3a", "#cf8148", "#e9aa64", "#f7d08c");
+    // Clay is the cave's floor: a dusty terracotta, pinker than it is orange, because a torch's light adds the orange.
+    // Ochre is the rock of its walls: browner and deeper than the floor at its foot.
+    public static readonly Rgba[] Clay = Ramp("#2c1424", "#582830", "#84463e", "#aa6759", "#c47e68", "#dc9e80", "#f2c8a4");
+    public static readonly Rgba[] Ochre = Ramp("#24121c", "#432620", "#5c3a26", "#74492a", "#8c5e32", "#a87a44", "#c9a064");
     public static readonly Rgba[] Stone = Ramp("#1e1a2e", "#332d49", "#4c4767", "#6b6a8a", "#8f92ad", "#b6bccc", "#dde3ea");
     public static readonly Rgba[] Wood = Ramp("#2e1a26", "#54302a", "#80492c", "#aa6a34", "#cf9548", "#ecc474");
     public static readonly Rgba[] Skin = Ramp("#6a2f3e", "#a5544a", "#d5885f", "#f0b684", "#fbdcb0");
@@ -39,7 +42,7 @@ public static class Palette
     /// <summary>Every ramp, by name: for the art lab, which checks that pictures keep to them.</summary>
     public static readonly (string Name, Rgba[] Steps)[] Ramps =
     [
-        ("clay", Clay), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
+        ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
         ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal),
     ];
 

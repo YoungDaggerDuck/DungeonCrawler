@@ -1,0 +1,98 @@
+# How the art is made
+
+The art is painted in code. Code has no eye, so the art is made in **rounds**, in an **art lab** that looks at
+it where it can go wrong, measures it against the owner's reference pictures, and holds it to what was approved.
+Decision 0016 says why it is built this way.
+
+## A round
+
+```
+tools/check.sh                          # once, so that whole screens of the game are there to be measured
+tools/artlab.sh                         # paint, stress, measure, score: about two seconds
+```
+
+1. **Stress.** The lab paints our art with the game's own painters, in scenes made to show faults: plain
+   stretches of each ground, rows of each wall, a world with every kind of meeting (`Subjects.Meetings`), a
+   scattering of everything, each figure and thing on our own floor.
+2. **Analyse.** It measures our art and the reference parts with the same measures (below).
+3. **Evaluate.** It makes a target for each measure from what the references show, scores ours against it,
+   and checks the rules. It writes `build/artlab/`:
+   - `report.md`: where the art stands, every reading with its target, and what each reference part shows;
+   - `terrain.png`, `creatures.png`, `cohesive.png`: ours beside the references, at the same size.
+4. **Improve.** Open the sheets first. Then read "furthest from the references" in the report. Change the
+   look (`TerrainLooks.cs`, `Palette.cs`), the painting (`TerrainPainter.*.cs`), or the drawing (`FigureArt.cs`,
+   `ObjectArt.cs`), and run the lab again.
+5. **Pin.** When a round is judged good:
+   ```
+   tools/artlab.sh --pin "what this round changed"
+   ```
+   writes `docs/art/scores.json`. Write the round up in `log.md`, and commit both with the art.
+
+## Reading the report
+
+- **A score runs from 0 to 1.** It is 1 when our reading is inside what the references show for that measure
+  of that kind of subject, and falls away with distance outside it, reaching 0 a whole target's width away.
+  A group's score is the mean of its readings' scores.
+- **A target** is from the least the references show to the most, with a margin. `from` says how many
+  reference parts it was made from. A target from one or two parts is narrow and should be read with care.
+- **"shown only"** means the measure is taken but not scored: it is a material's own (hue), or a weak sign
+  (light from the upper left), or this subject is meant to differ (slate is grey, and the references' floors
+  are not).
+- **A fault is judged one-sidedly.** For noise or a black edge, less than the references show is as good.
+- **A rule is kept or broken.** Rules are the owner's own (`style.md`) and no reference is needed for them.
+
+A score is a guide and not a judge. The targets come from a few pictures, and each measure sees one thing.
+What is looked at is the sheet, and what decides is the owner's eye.
+
+## The measures
+
+| Measure | Taken from | What it says |
+| --- | --- | --- |
+| `grain` | floors, faces | How much a pixel differs in brightness from the four beside it. |
+| `specks` | floors | The share of pixels that stand out from the eight round them. |
+| `details` | floors, faces | The share of pixels clearly darker than the ground round them: cracks, gaps. |
+| `repeat` | floors, faces | How much more a surface looks like itself one tile along than at other distances. A rule holds it down. |
+| `lit-brightness`, `lit-colour`, `lit-hue` | floors, faces | The brightest quarter of a surface, under a torch. |
+| `face-to-floor` | a wall with its floor | How bright the face is against the floor at its foot. |
+| `colours`, `colour`, `contrast` | figures | How many colours, how strongly coloured, how far from dark to light. |
+| `edge-black`, `edge-to-inside` | figures | Whether the edge is ink, and how much darker it is than the inside. |
+| `orphans` | figures | The share of pixels that match none beside them. |
+| `dark`, `lit-brightness`, `lit-colour`, `bright` | whole screens | How much of a screen is dark, and how the rest looks. |
+
+The first four compare a pixel with those near it as a share of their brightness, so they come out the same in
+bright light and in dim, and can be taken from a lit screenshot and from unlit art alike. Colour cannot, so it
+is compared under a torch: our art is multiplied by the torch's colour first, as the game's light does it.
+
+## Where things are
+
+```
+docs/art/references/            the owner's pictures, their manifest, and parts.json
+docs/art/references/parts/      the measured parts, an art pixel to a pixel (made by the script below)
+tools/artlab/prepare_references.py   cuts the parts out; the only step that needs Python and Pillow
+tools/ArtLab/                   the lab: Subjects (what is looked at), Measures, Lab (targets, scores, rules),
+                                Report and Sheet (what it writes), Pinned (the scores held to)
+tools/artlab.sh                 builds and runs it
+docs/art/scores.json            the pinned scores
+docs/art/log.md                 the rounds
+tests/Game/ArtLabTests.cs       the lab as tests: rules kept, no group worse than pinned
+```
+
+## Adding to it
+
+- **A subject of ours**: add it in `Subjects.Ours`, with its group and kind. A kind with no reference parts is
+  measured and shown, and scored only by the rules.
+- **A measure**: a function from a subject to a number in `Measures.*.cs`, and a line in `Measures.All`. Say in
+  its sentence which way is which. Add a small test that it sees what it is meant to see
+  (`ArtLabTests.TheMeasuresSeeWhatTheyAreMeantToSee`).
+- **A reference**: put the file in its group's folder, add it to `references.json` with its SHA-256, name the
+  parts to measure in `parts.json`, and run `python3 -I tools/artlab/prepare_references.py`. Commit the parts.
+  A part is *exact* only if one art pixel is a whole number of the file's pixels and the file is not blurred.
+- **A stress scene**: a `TextMap` in `Subjects.Stress`. It appears on the terrain sheet.
+
+## What the tests hold
+
+`ArtLabTests` runs the lab on every `tools/check.sh` and in CI. It fails if a rule is broken, or if a group
+scores more than 0.03 under its pinned score. So art that was approved cannot quietly get worse, and a change
+to a painter that moves the art shows up as a number before anyone has to notice it by eye.
+
+CI uploads `build/artlab` with the screenshots.
