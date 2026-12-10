@@ -13,7 +13,7 @@ was added by the owner after the third and comes before play.
 | + | **The look.** Asked for by the owner after milestone 3, with reference pictures: walls on their own tiles with dark tops, as the references have them; terrain painted from the world so that neighbours match; no ink outlines; a figure of the references' proportions; and an art lab that stress-tests, measures and scores the art against the references. | In review: pull request 5 | `tools/check.sh`, then `tools/artlab.sh`, and open `build/artlab/terrain.png`, `creatures.png` and `cohesive.png`: ours beside the references. Start the game to see the cave. `docs/art/log.md` has the rounds. |
 | 5 | **Play.** The fixed tick, the session, intents from keyboard, mouse and gamepad, bodies, digging and placing with wall health, drops, a hotbar. | In review: pull request 6 | Start the game. W A S D walks; hold the left button on earth to dig it (four strikes of the wooden pick), and see it ring off stone; walk over what falls; press 3 and click to put the earth back; press 2 and click to set a torch. `build/shots/play/tunnel-film.png` is a scripted run, frame by frame. |
 | 6 | **Fighting.** Shapes and layers, blows, shots, the one function that lands a hit, a first creature with its states, the player's health, dying and waking again. | In review: pull request 7 | Start the game and go south-east: a mossback waits there. It rears up before it bites. Press 3 for the sword and click to strike it; press 4 for the bow and shoot over the fences. Let it kill you, and wake where you began. `build/shots/fight/fight-film.png` is a scripted fight, frame by frame. |
-| 7 | **A first area.** A small cave made from a seed, about 200 × 200 tiles, made chunk by chunk, with golden hashes. | | |
+| 7 | **A first area.** A cave made from a seed, about 200 × 200 tiles, made chunk by chunk as the player walks, with a start room that holds one of everything, and golden worlds. With it the first playable is done. | In review: pull request 8 | `build/bin/Game.Client/release/sandbox --seed 1`, and do what the list below says: dig the earth in the hall, try the stone, shoot over the fences, set a torch by the dark closet, take down a fence of the pen and fight what comes out, then leave by a door and walk until the cave kills you. `build/shots/first-playable/` is a scripted run of all of it, a frame for each. `sandbox --overview out.png --seed n` paints a seed's whole area. |
 
 ## The first playable is done when
 
@@ -27,6 +27,9 @@ Started with `--seed 1`, a new player can do all of this, and a scripted play te
   what it leaves;
 - die, and wake where they started.
 
+`tests/Game/FirstPlayableTests.cs` is that test. It plays with keys, a pointer and a gamepad through the game's
+own frame, and takes about 65 seconds of play.
+
 ## Not now
 
 The endless world, saving, sound, the full interface and crafting, liquids that spread, farming, machines,
@@ -35,5 +38,7 @@ nothing listening yet), and none of them is built.
 
 ## After the first playable
 
-The guide's remaining steps, in its order: the plan and saves (7), the art tools and review sheets as their own
-subject (8), sound (9), the interface and crafting (10), then content, a milestone each (11).
+- **Walls as blocks** comes first: asked for by the owner on seeing the first area, with six more reference
+  pictures. Walls are to stand about a tile and a half tall on the screen, with a top that can be seen.
+- Then the guide's remaining steps, in its order: saves (7), sound (9), the interface and crafting (10), then
+  content, a milestone each (11): things to find in the cave, more creatures, a second kind of rock to reach.

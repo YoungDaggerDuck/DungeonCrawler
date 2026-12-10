@@ -1,0 +1,316 @@
+// The second play helper (engine guide §11): the interface and the controls over a session. A test with
+// Hands plays as a player does, with keys, a pointer and a gamepad, a frame at a time, through the very code
+// the window runs (Game.Client's Playing): the hardware's state goes in as plain data, and the interface,
+// the controls, the ticks and the camera do the rest. Nothing here writes an intent.
+//
+// A frame is a sixtieth of a second, so each is one tick. The pointer is kept over a place in the world:
+// as the camera moves, so does the pointer on the screen, as a hand would move it.
+
+using Engine;
+using Engine.Input;
+using Game.Art;
+using Game.Client;
+using Game.Content;
+using Game.Rendering;
+using Game.Sim;
+using Game.Worlds;
+using Microsoft.Xna.Framework.Input;
+
+namespace Tests;
+
+public sealed class Hands
+{
+    /// <summary>The window that is played in.</summary>
+    public const int Width = 1280, Height = 720;
+
+    const int TS = World.TS;
+    static readonly Keys[] Walking = [Keys.W, Keys.A, Keys.S, Keys.D];
+
+    /// <summary>The number key that holds each slot of the hotbar.</summary>
+    public static readonly Keys[] SlotKeys = [Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5, Keys.D6, Keys.D7, Keys.D8, Keys.D9, Keys.D0];
+
+    public Playing Playing { get; }
+    public GameSession Session => Playing.Session;
+    public World World => Session.World;
+    public Player Player => Session.Player;
+    public View View => Playing.View;
+
+    /// <summary>The name of every sound the simulation has raised, in order.</summary>
+    public List<string> Sounds { get; } = [];
+
+    /// <summary>How many frames have been played.</summary>
+    public int Frames { get; private set; }
+
+    /// <summary>Called after every frame: a film draws here.</summary>
+    public Action<Hands>? AfterFrame { get; set; }
+
+    readonly InputState input = new();
+    readonly HashSet<Keys> keys = [];
+    (double X, double Y)? pointsAt;
+    int mouseX = Width / 2, mouseY = Height / 2;
+    bool left;
+    double leftX, leftY, rightX, rightY, trigger;
+    Buttons buttons;
+
+    public Hands(GameSession session, ArtLibrary? art = null)
+    {
+        Playing = new Playing(session, art ?? new ArtLibrary(), Width, Height);
+        session.Sounded += sound => Sounds.Add(sound.Name);
+    }
+
+    // ---- The keyboard and the mouse ----
+
+    /// <summary>Holds keys down until they are let go.</summary>
+    public Hands Down(params Keys[] held)
+    {
+        foreach (Keys key in held) keys.Add(key);
+        return this;
+    }
+
+    public Hands Up(params Keys[] let)
+    {
+        foreach (Keys key in let) keys.Remove(key);
+        return this;
+    }
+
+    /// <summary>Presses a key for one frame.</summary>
+    public Hands Tap(Keys key)
+    {
+        keys.Add(key);
+        Frame();
+        keys.Remove(key);
+        return this;
+    }
+
+    /// <summary>Holds the slot an item is in, by its number key. The player must carry it.</summary>
+    public Hands Hold(ushort item)
+    {
+        int slot = Player.Hotbar.SlotOf(item);
+        if (slot < 0) throw new InvalidOperationException($"The player carries no '{Items.Of(item).Name}' to hold.");
+        return Tap(SlotKeys[slot]);
+    }
+
+    /// <summary>Keeps the pointer over a place in the world, given in tiles: the middle of the tile (3, 2) is (3.5, 2.5).</summary>
+    public Hands PointAt(double tileX, double tileY)
+    {
+        pointsAt = (tileX, tileY);
+        return this;
+    }
+
+    public Hands PointAtTile(int tx, int ty) => PointAt(tx + 0.5, ty + 0.5);
+
+    /// <summary>Leaves the pointer where it is on the screen: a hand off the mouse.</summary>
+    public Hands RestPointer()
+    {
+        pointsAt = null;
+        return this;
+    }
+
+    /// <summary>Holds the left button down, or lets it go.</summary>
+    public Hands Button(bool down = true)
+    {
+        left = down;
+        return this;
+    }
+
+    /// <summary>Presses the left button for one frame.</summary>
+    public Hands Click()
+    {
+        left = true;
+        Frame();
+        left = false;
+        Frame();
+        return this;
+    }
+
+    // ---- The gamepad ----
+
+    public Hands LeftStick(double x, double y)
+    {
+        (leftX, leftY) = (x, y);
+        return this;
+    }
+
+    public Hands RightStick(double x, double y)
+    {
+        (rightX, rightY) = (x, y);
+        return this;
+    }
+
+    public Hands Trigger(double pulled)
+    {
+        trigger = pulled;
+        return this;
+    }
+
+    /// <summary>Presses a button of the gamepad for one frame.</summary>
+    public Hands Press(Buttons button)
+    {
+        buttons |= button;
+        Frame();
+        buttons &= ~button;
+        return this;
+    }
+
+    /// <summary>Lets go of everything.</summary>
+    public Hands LetGo()
+    {
+        keys.Clear();
+        left = false;
+        (leftX, leftY, rightX, rightY, trigger, buttons) = (0, 0, 0, 0, 0, 0);
+        return this;
+    }
+
+    // ---- Time ----
+
+    /// <summary>One frame: the hardware as it is held now, through the interface and the controls, a tick, and the camera.</summary>
+    public void Frame()
+    {
+        if (pointsAt is { } place) (mouseX, mouseY) = (View.MoverX(place.X * TS), View.MoverY(place.Y * TS));
+        input.Feed(new InputFrame
+        {
+            Keys = new HashSet<Keys>(keys), MouseX = mouseX, MouseY = mouseY, LeftButton = left,
+            PadConnected = true, LeftX = leftX, LeftY = leftY, RightX = rightX, RightY = rightY, RightTrigger = trigger, PadButtons = buttons,
+        });
+        Playing.Update(input, GameSession.Tick);
+        Playing.Compose(Width, Height, GameSession.Tick);
+        Frames++;
+        AfterFrame?.Invoke(this);
+    }
+
+    /// <summary>Plays for some seconds with everything held as it is.</summary>
+    public Hands For(double seconds)
+    {
+        int frames = (int)Math.Round(seconds / GameSession.Tick);
+        for (int i = 0; i < frames; i++) Frame();
+        return this;
+    }
+
+    /// <summary>Plays until something comes true, or for `atMost` seconds. `done` is asked before each frame. It gives back whether it came true.</summary>
+    public bool Until(Func<bool> done, double atMost = 10)
+    {
+        int frames = (int)Math.Round(atMost / GameSession.Tick);
+        for (int i = 0; i < frames; i++)
+        {
+            if (done()) return true;
+            Frame();
+        }
+        return done();
+    }
+
+    // ---- Walking, with the keys ----
+
+    // Holds the walking keys that take the player towards a place in art pixels. A body glides on a little
+    // after its key is let go (by its speed over the drag), so a key is let go that much early: `stopping`
+    // is true when the player means to come to rest there, and false when they are only passing.
+    void Steer(double x, double y, bool stopping)
+    {
+        Body body = Player.Body;
+        double dx = x - body.X, dy = y - body.Y;
+        if (stopping) (dx, dy) = (dx - body.VX / Body.Drag, dy - body.VY / Body.Drag);
+        const double near = 0.75;
+        Set(Keys.D, dx > near);
+        Set(Keys.A, dx < -near);
+        Set(Keys.S, dy > near);
+        Set(Keys.W, dy < -near);
+
+        void Set(Keys key, bool down)
+        {
+            if (down) keys.Add(key);
+            else keys.Remove(key);
+        }
+    }
+
+    /// <summary>
+    /// Walks to a place given in tiles and comes to rest there, as a player does: round whatever stands
+    /// between, holding the keys, and letting go in time to stop. It gives back whether the player arrived.
+    /// </summary>
+    public bool WalkTo(double tileX, double tileY, double atMost = 12)
+    {
+        double x = tileX * TS, y = tileY * TS;
+        (int X, int Y) from = (Num.FloorToInt(Player.Body.X / TS), Num.FloorToInt(Player.Body.Y / TS)), to = (Num.FloorToInt(tileX), Num.FloorToInt(tileY));
+        if (from != to)
+        {
+            List<(int X, int Y)>? way = WayTo(World, from, (wx, wy) => (wx, wy) == to);
+            if (way == null) return false;
+            // Tile by tile to the last but one, and from there straight to the place itself.
+            if (way.Count > 1 && !Follow(way.GetRange(0, way.Count - 1))) return false;
+        }
+        bool arrived = Until(() =>
+        {
+            Body body = Player.Body;
+            if (Math.Abs(x - body.X) < 1.5 && Math.Abs(y - body.Y) < 1.5 && Math.Abs(body.VX) < 6 && Math.Abs(body.VY) < 6) return true;
+            Steer(x, y, stopping: true);
+            return false;
+        }, atMost);
+        Up(Walking);
+        return arrived;
+    }
+
+    /// <summary>
+    /// Walks towards a place given in tiles for one frame, without slowing: for following something that
+    /// moves, or a way through the cave from tile to tile.
+    /// </summary>
+    public void WalkTowards(double tileX, double tileY)
+    {
+        Steer(tileX * TS, tileY * TS, stopping: false);
+        Frame();
+    }
+
+    /// <summary>
+    /// Follows a way given as tiles, from the middle of one to the middle of the next, until it ends or
+    /// `stop` comes true. It gives back whether the end was reached.
+    /// </summary>
+    public bool Follow(IReadOnlyList<(int X, int Y)> way, Func<bool>? stop = null, double secondsATile = 1.5)
+    {
+        foreach ((int tx, int ty) in way)
+        {
+            double x = (tx + 0.5) * TS, y = (ty + 0.5) * TS;
+            bool there = Until(() =>
+            {
+                if (stop?.Invoke() == true) return true;
+                if (Math.Abs(x - Player.Body.X) < 4 && Math.Abs(y - Player.Body.Y) < 4) return true;
+                Steer(x, y, stopping: false);
+                return false;
+            }, secondsATile);
+            if (stop?.Invoke() == true || !there)
+            {
+                Up(Walking);
+                return false;
+            }
+        }
+        Up(Walking);
+        return true;
+    }
+
+    /// <summary>
+    /// The shortest way on foot through a world from one tile to the nearest that `goal` accepts, as the
+    /// tiles to step on after the first. Nothing if there is none within `furthest` steps.
+    /// </summary>
+    public static List<(int X, int Y)>? WayTo(World world, (int X, int Y) from, Func<int, int, bool> goal, int furthest = 400)
+    {
+        var cameFrom = new Dictionary<(int, int), (int, int)> { [from] = from };
+        var edge = new Queue<((int X, int Y) At, int Steps)>();
+        edge.Enqueue((from, 0));
+        while (edge.Count > 0)
+        {
+            ((int x, int y) at, int steps) = edge.Dequeue();
+            if (goal(at.x, at.y))
+            {
+                var way = new List<(int, int)>();
+                for ((int, int) back = at; back != from; back = cameFrom[back]) way.Add(back);
+                way.Reverse();
+                return way;
+            }
+            if (steps >= furthest) continue;
+            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                (int, int) next = (at.x + dx, at.y + dy);
+                if (cameFrom.ContainsKey(next) || Body.Blocked(world, next.Item1, next.Item2)) continue;
+                cameFrom[next] = at;
+                edge.Enqueue((next, steps + 1));
+            }
+        }
+        return null;
+    }
+}

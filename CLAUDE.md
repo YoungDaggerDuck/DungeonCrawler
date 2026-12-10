@@ -47,14 +47,15 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - `tools/check.sh` is the one script that builds and tests. On Linux it runs everything that opens a window
   under `xvfb-run` with OpenGL, so no screen is needed. CI runs the same script.
 - Tests save screenshots to `build/shots/`. **Open them and look**: a test that passes can still look wrong.
-  For anything that moves, save frames and look at them in order.
+  For anything that moves, save frames and look at them in order. `build/shots/first-playable/` is the whole
+  first playable, played by a script: a frame of the window for each thing a new player does.
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
   are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot, Escape leaves. A gamepad
   works too.
-- The game: `build/bin/Game.Client/release/sandbox`, with `--seed n`, `--data folder`, `--calm`,
-  `--shot out.png --frames n`, `--overview out.png`, `--help`. With no screen on Linux, start it as
+- The game: `build/bin/Game.Client/release/sandbox`, with `--seed n` (the world; 1 if not given), `--data folder`,
+  `--calm`, `--shot out.png --frames n`, `--overview out.png` (the seed's whole first area), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --shot out.png`.
 - A test is a public static method marked `[Test]`, or `[GpuTest]` for one that takes the `Renderer2D`.
   Checks are `Check.That(ok, "…")` and `Check.Equal(expected, actual, "…")`, the message a sentence saying
@@ -67,7 +68,8 @@ src/Engine.Core/    numbers, noise, colour, the CPU canvas, PNG, fonts, the test
 src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input               (Engine.Core, FNA)
 src/Game.Sim/       Content · Worlds · Gen · Sim · Saves                                 (Engine.Core only)
 src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program                       (all of the above)
-tests/              one executable: plain tests, then GPU tests in one small real window
+tests/              one executable: plain tests, then GPU tests in one small real window; Golden/ holds two
+                    generated worlds kept in full as text
 lib/                FNA and StbTrueTypeSharp: submodules at release tags, never edited
 assets/fonts/       the only asset files: fonts under an open licence, each with its licence beside it
 tools/              build, test and packaging scripts; tools/mockups/ holds design mock-ups (Python, Pillow)
@@ -136,10 +138,18 @@ files that show them. A new pattern is written into it in the same pull request.
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes.
-- **Until milestone 7 the window shows `DemoWorld`**, a cave written by hand as text. `App.NewSession` makes the
-  session it is played in, with what the player starts out carrying.
-- **The simulation reads intents, never a key.** A play test is `new Play(map)` and steps by intents
-  (`tests/Support/Play.cs`). To drive `Controls` in a test, feed `InputState` frames of plain data.
+- **The window plays `NewGame.Start(seed)`**: the seed's world, made chunk by chunk as the player walks, with
+  what a new player carries. `DemoWorld` is only the art lab's fixed scene now.
+- **Generation must give the same bits on every machine.** Nothing in `Game.Gen` takes a sine, a cosine or a
+  power, and each part of the plan draws from a generator of its own. The golden worlds (`GenTests`) fail if
+  a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
+  prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
+- **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
+  rules test says so if a chamber cannot be walked to.
+- **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
+  that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.
+- **The simulation reads intents, never a key.** A test of the simulation is `new Play(map)` and steps by
+  intents (`tests/Support/Play.cs`). To drive `Controls` alone in a test, feed `InputState` frames of plain data.
 - **A wait in the simulation is over when less than half a tick of it is left**, so that 0.35 s is 21 ticks
   and never 22 by the last bit of a sum (`Player.Step`). `Ticker` does the like for frames.
 - **`Game.Sim.Strike` is an enum and `Digging.Strike` a method.** Inside `Digging`, the enum is `Sim.Strike`.

@@ -1,8 +1,8 @@
 // The window and its frame. Program.cs starts it.
 //
-// A frame is the engine guide's (§7): read the hardware; let the interface act first, then turn what is left
-// into the player's intents; step the session in fixed ticks; draw everything that moves between its last two
-// ticks. The world is still the small hand-made cave (DemoWorld.cs) until a seed makes one (milestone 7).
+// What is played is a Playing (Playing.cs): the session, the controls, the ticks and the camera, with no
+// window. This adds the window: it reads the hardware, and it draws. The world is the one its seed makes
+// (Game.Sim's NewGame), made chunk by chunk as the player comes near.
 
 using Engine.Graphics;
 using Engine.Input;
@@ -26,18 +26,13 @@ public sealed class App : Microsoft.Xna.Framework.Game
 
     readonly Options options;
     readonly ArtLibrary art = new();
-    readonly Camera camera = new();
     readonly InputState input = new();
-    readonly Controls controls = new();
-    readonly Ticker ticker = new();
-    readonly GameSession session;
-    readonly Scene scene;
+    readonly Playing playing;
     Renderer2D? renderer;
     WorldRenderer? worldRenderer;
     HotbarView? hotbar;
     readonly HealthView health = new();
     Font? font;
-    View view;
     int framesDrawn;
 
     /// <summary>True once a frame has been drawn: the graphics driver has started.</summary>
@@ -60,57 +55,29 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
         Window.Title = Name;
 
-        session = NewSession(options.Seed ?? 1);
-        scene = new Scene(art);
-        camera.SnapTo(session.Player.Body.X, session.Player.Body.Y);
-        view = camera.Frame(1280, 720);
-    }
-
-    /// <summary>A session in the demo world, with what the player starts out carrying.</summary>
-    public static GameSession NewSession(int seed)
-    {
-        (World world, double startX, double startY) = DemoWorld.Make();
-        var session = new GameSession(world, new Engine.Mulberry32(seed), startX, startY);
-        session.Player.Hotbar.Add(Items.WoodPick, 1);
-        session.Player.Hotbar.Add(Items.Torch, 8);
-        session.Player.Hotbar.Add(Items.WoodSword, 1);
-        session.Player.Hotbar.Add(Items.WoodBow, 1);
-        foreach ((int x, int y) in DemoWorld.Map.Marks('m'))
-            session.Mobs.Spawn(Creatures.Mossback, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
-        return session;
+        playing = new Playing(NewGame.Start(options.Seed ?? 1), art, 1280, 720);
     }
 
     protected override void Update(GameTime gameTime)
     {
-        double frameTime = gameTime.ElapsedGameTime.TotalSeconds;
         input.Read(IsActive);
         if (input.Pressed(Keys.Escape)) Exit();
-
-        // The interface acts first: a click on the hotbar holds that slot and does not reach the world.
-        HotbarLayout layout = HotbarLayout.For(view.Width, view.Height, view.S);
-        bool overInterface = layout.Covers(input.MouseX, input.MouseY);
-        if (overInterface && input.Pressed(MouseButton.Left) && layout.SlotAt(input.MouseX, input.MouseY) is >= 0 and var slot)
-            session.Input.Slot = slot;
-        controls.Frame(input, view, session, overInterface);
-
-        for (int due = ticker.Advance(frameTime); due > 0; due--) session.Step();
+        playing.Update(input, gameTime.ElapsedGameTime.TotalSeconds);
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
+        GameSession session = playing.Session;
         renderer ??= new Renderer2D(GraphicsDevice);
         worldRenderer ??= new WorldRenderer(session.World, renderer, art);
         font ??= Font.Load(Path.Combine(AppContext.BaseDirectory, "fonts", "Tiny5.ttf"));
         hotbar ??= new HotbarView(art, font);
 
-        scene.Build(session, ticker.Between);
-
-        // The window's size is read every frame: the screen's canvas and the scale follow it. The camera
-        // eases after the player as they are drawn, between ticks, so it never steps when they do not.
         GpuCanvas screen = renderer.Screen;
-        camera.Follow(scene.PlayerX, scene.PlayerY, gameTime.ElapsedGameTime.TotalSeconds);
-        view = camera.Frame(screen.Width, screen.Height);
+        playing.Compose(screen.Width, screen.Height, gameTime.ElapsedGameTime.TotalSeconds);
+        View view = playing.View;
+        Scene scene = playing.Scene;
 
         renderer.Begin(screen);
         worldRenderer.Draw(view, options.Calm ? 0 : session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
@@ -119,7 +86,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         renderer.Present(screen, Palette.Ink);
         framesDrawn++;
 
-        // With time to spare, paint one chunk that is about to come into view (§7).
+        // With time to spare, paint a strip of a chunk that is about to come into view (§7).
         if (gameTime.ElapsedGameTime.TotalMilliseconds < 30)
             worldRenderer.PaintAhead(view, session.Player.Body.VX, session.Player.Body.VY);
 

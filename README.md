@@ -6,6 +6,19 @@ called `sandbox`.
 
 It is written in C# on .NET 10 and FNA, with a small engine of its own. Every picture is painted in code.
 
+## To play
+
+Download a build from the latest run of CI (`sandbox-win-x64` or `sandbox-linux-x64`), or build it
+(`CLAUDE.md` says how) and start `build/bin/Game.Client/release/sandbox --seed 1`.
+
+- W A S D walks. The pointer aims. The left button uses what is held. 1 to 0 and the wheel choose the slot.
+- You start in a torch-lit hall with a pick, eight torches, a sword and a bow.
+- Hold the left button on earth to dig it, and walk over what falls. Stone is too hard for this pick.
+- Something lives behind the fence to the east. It cannot get out until you take a fence down.
+- Three doors lead out into the dark. Set torches as you go.
+
+## To read
+
 - `docs/engine-guide.md` is the specification for the engine and the code structure.
 - `docs/roadmap.md` lists the milestones and how to try each one.
 - `docs/art/style.md` says how the game is to look, and `docs/art/process.md` how its art is made and measured.
