@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    FNA's own hook: lib/FNA/FNA.Core.csproj imports $(SolutionDir)FNA.Settings.props after it has set its
+    own properties. FNA targets .NET 8; this builds it for the same .NET as everything else, so that no
+    .NET 8 targeting pack has to be downloaded. See docs/decisions/0003-fna-on-net10.md.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+</Project>

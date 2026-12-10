@@ -1,0 +1,96 @@
+// Where the game starts: it reads the command line and opens the window (App.cs).
+//
+// FNA picks the graphics driver. If none starts, the process starts itself again once with
+// FNA3D_FORCE_DRIVER=OpenGL (engine guide §3).
+
+using System.Diagnostics;
+using Microsoft.Xna.Framework;
+
+namespace Game.Client;
+
+public static class Program
+{
+    const string ForceDriver = "FNA3D_FORCE_DRIVER";
+
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        Options options;
+        try
+        {
+            options = Options.Parse(args);
+        }
+        catch (OptionsException e)
+        {
+            Console.Error.WriteLine(e.Message);
+            Console.Error.WriteLine(Options.Usage);
+            return 2;
+        }
+
+        if (options.Help)
+        {
+            Console.WriteLine(Options.Usage);
+            return 0;
+        }
+        if (options.Overview != null)
+        {
+            Console.Error.WriteLine("--overview has no world to paint yet.");
+            return 2;
+        }
+
+        Environment.SetEnvironmentVariable("FNA_GRAPHICS_ENABLE_HIGHDPI", "1");
+
+        // FNA reports a missing driver only as a logged error, and then fails in native code where nothing
+        // can be caught. So the log is watched, and the window is not run if no driver was found.
+        string? driverError = null;
+        Action<string> logError = FNALoggerEXT.LogError;
+        FNALoggerEXT.LogError = message =>
+        {
+            if (message.Contains("No supported FNA3D driver", StringComparison.Ordinal)) driverError = message;
+            logError(message);
+        };
+
+        App? app = null;
+        try
+        {
+            using (app = new App(options))
+            {
+                if (driverError != null) throw new InvalidOperationException(driverError);
+                app.Run();
+            }
+            return app.ExitCode;
+        }
+        catch (Exception e) when (app is not { Started: true })
+        {
+            // Nothing has been drawn yet, so this is the window or the driver failing to start.
+            Exception cause = e;
+            while (cause.InnerException != null) cause = cause.InnerException;
+
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(ForceDriver)))
+            {
+                Console.Error.WriteLine($"The graphics driver did not start ({cause.Message}). Trying once more with OpenGL.");
+                return RestartWithOpenGl(args);
+            }
+            Console.Error.WriteLine($"The window could not be opened: {cause.Message}");
+            return 1;
+        }
+    }
+
+    static int RestartWithOpenGl(string[] args)
+    {
+        string? self = Environment.ProcessPath;
+        if (self == null) return 1;
+
+        var start = new ProcessStartInfo(self) { UseShellExecute = false };
+        // Started as "dotnet sandbox.dll", the process is dotnet and the game is its first argument.
+        if (Path.GetFileNameWithoutExtension(self).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+            start.ArgumentList.Add(Environment.GetCommandLineArgs()[0]);
+        foreach (string a in args) start.ArgumentList.Add(a);
+        start.Environment[ForceDriver] = "OpenGL";
+
+        using Process? child = Process.Start(start);
+        if (child == null) return 1;
+        child.WaitForExit();
+        return child.ExitCode;
+    }
+}

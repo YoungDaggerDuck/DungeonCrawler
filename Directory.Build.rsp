@@ -1,0 +1,2 @@
+-p:SolutionDir=%MSBuildThisFileDirectory%
+-restoreProperty:SolutionDir=%MSBuildThisFileDirectory%

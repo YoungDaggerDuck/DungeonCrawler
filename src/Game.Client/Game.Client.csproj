@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Art, Rendering, Ui, Audio, Input and Program: the window and its frame. Uses all of the above. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Game</RootNamespace>
+    <!-- Until the game has a name, its executable, its window and its data folder are called "sandbox". -->
+    <AssemblyName>sandbox</AssemblyName>
+    <UsesNatives>true</UsesNatives>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Engine.Core/Engine.Core.csproj" />
+    <ProjectReference Include="../Engine.Fna/Engine.Fna.csproj" />
+    <ProjectReference Include="../Game.Sim/Game.Sim.csproj" />
+  </ItemGroup>
+</Project>

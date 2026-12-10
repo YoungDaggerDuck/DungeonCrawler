@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Numbers, noise, colour, the CPU canvas, PNG, fonts, the test runner. Uses .NET and StbTrueTypeSharp only. -->
+  <PropertyGroup>
+    <RootNamespace>Engine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- StbTrueTypeSharp's own project needs a NuGet download, so its source files are compiled in here. -->
+    <Compile Include="$(RepoRoot)lib/StbTrueTypeSharp/src/**/*.cs"
+             Exclude="$(RepoRoot)lib/StbTrueTypeSharp/src/bin/**;$(RepoRoot)lib/StbTrueTypeSharp/src/obj/**"
+             LinkBase="lib/StbTrueTypeSharp" Visible="false" />
+  </ItemGroup>
+</Project>
