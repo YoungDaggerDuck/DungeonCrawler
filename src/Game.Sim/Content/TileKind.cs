@@ -24,4 +24,18 @@ public sealed record TileKind
 
     /// <summary>The light it gives, if it gives any.</summary>
     public LightKind? Light { get; init; }
+
+    /// <summary>True if nothing can walk through it: every wall, and an object such as a fence.</summary>
+    public bool Blocks { get; init; }
+
+    /// <summary>
+    /// For what can be dug or picked up (engine guide §8.3): its health, and the threshold a strike must
+    /// beat. A strike takes its harm less the threshold; at or under the threshold it takes nothing.
+    /// 0 health means it cannot be dug at all.
+    /// </summary>
+    public int Health { get; init; }
+    public int Threshold { get; init; }
+
+    /// <summary>The item it leaves when it is dug out, by name. "" for none.</summary>
+    public string Drops { get; init; } = "";
 }
