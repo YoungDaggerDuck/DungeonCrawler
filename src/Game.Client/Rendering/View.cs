@@ -8,6 +8,7 @@
 
 using Engine;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Worlds;
 
 namespace Game.Rendering;
@@ -38,15 +39,15 @@ public readonly record struct View(int Width, int Height, int S, int CamX, int C
     public (double X, double Y) GroundAt(double screenX, double screenY) => ((screenX + CamX) / S, (screenY + CamY) / S);
 
     /// <summary>
-    /// The tile a pointer is on (engine guide §5.5). A wall's top is drawn WallH higher than the ground it
-    /// stands on, so the row a wall's top would be in is tried first; if that tile holds no wall, the
-    /// pointer is on the ground, or on the front face of the wall in that row.
+    /// The tile a pointer is on (engine guide §5.5). A wall with open ground south of it is drawn on its own
+    /// tile with a cap that reaches CapH higher, over the foot of the tile north of it. So a pointer in the
+    /// lowest CapH pixels of a tile is on the wall south of that tile, if one stands there with a face.
     /// </summary>
     public (int X, int Y) TileAt(World world, double screenX, double screenY)
     {
         (double gx, double gy) = GroundAt(screenX, screenY);
-        int tx = Num.FloorToInt(gx / TS);
-        int raised = Num.FloorToInt((gy + Look.WallH) / TS);
-        return world.IsWall(tx, raised) ? (tx, raised) : (tx, Num.FloorToInt(gy / TS));
+        int tx = Num.FloorToInt(gx / TS), ty = Num.FloorToInt(gy / TS);
+        bool inCap = gy - ty * TS >= TS - Look.CapH;
+        return inCap && TerrainPainter.IsFaced(world, tx, ty + 1) ? (tx, ty + 1) : (tx, ty);
     }
 }

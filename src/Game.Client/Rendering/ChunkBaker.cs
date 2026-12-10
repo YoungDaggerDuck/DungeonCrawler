@@ -1,14 +1,15 @@
-// Bakes a chunk: paints its ground once and lists what stands in it and what gives light (engine guide §5.7). Everything it makes
-// comes from the tiles alone, so it can be thrown away and made again exactly: the world is the only truth.
+// Bakes a chunk: paints its ground and its walls' faces, and lists what stands in it and what gives light
+// (engine guide §5.7). Everything it makes comes from the tiles alone, so it can be thrown away and made again
+// exactly: the world is the only truth.
 //
-// A tile's picture depends on its neighbours (a wall's shadow, a pit's lip, a ground reaching in), so baking
-// reads up to two tiles past the chunk's edge, and a change that near makes the chunk dirty.
+// The painting is TerrainPainter's (Game.Client/Art/Terrain). A pixel depends on the tiles up to two tiles
+// from it, so baking reads that far past the chunk's edge, and a change makes the tiles within that reach of
+// it out of date, in whichever chunks they lie. Only those tiles are painted again.
 //
 // The baking is done on the CPU and knows nothing of the GPU, so the overview (Overview.cs) can use it with
 // no window.
 
-using Engine.Graphics;
-using Game.Art;
+using Game.Art.Terrain;
 using Game.Content;
 using Game.Worlds;
 
@@ -16,95 +17,38 @@ namespace Game.Rendering;
 
 public static class ChunkBaker
 {
-    const int TS = World.TS;
+    /// <summary>How far a change reaches: the tiles within this many tiles of it are painted again.</summary>
+    public const int Reach = TerrainPainter.Reads;
 
-    /// <summary>How far a change reaches: a chunk is baked again when a tile within this many tiles of it changes.</summary>
-    public const int Reach = 2;
-
-    public static void Bake(World world, ArtLibrary art, BakedChunk baked)
+    /// <summary>Paints whatever of a baked chunk is out of date, and makes its lists afresh.</summary>
+    public static void Bake(World world, BakedChunk baked)
     {
-        PixelCanvas ground = baked.Ground;
-        ground.ResetState();
-        ground.ClearRect(0, 0, ground.Width, ground.Height);
-        ground.Blend = BlendMode.Copy;
-        baked.Walls.Clear();
+        if (!baked.Dirty) return;
+        int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
+        (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
+        TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + dy1);
+        TerrainPainter.PaintFaces(world, baked.Faces, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + dy1);
+
+        baked.Faced.Clear();
         baked.Objects.Clear();
         baked.Lights.Clear();
-
-        int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
-        for (int ly = 0; ly < Chunk.Size; ly++)
+        Chunk? chunk = world.GetChunk(baked.Cx, baked.Cy);
+        if (chunk != null)
         {
-            for (int lx = 0; lx < Chunk.Size; lx++)
+            ushort[] walls = chunk.Tiles(TileLayer.Wall), objects = chunk.Tiles(TileLayer.Object);
+            for (int ly = 0; ly < Chunk.Size; ly++)
             {
-                int x = x0 + lx, y = y0 + ly;
-                ushort g = world.GetTile(TileLayer.Ground, x, y);
-                ushort wall = world.GetTile(TileLayer.Wall, x, y);
-                ushort obj = world.GetTile(TileLayer.Object, x, y);
-
-                if (g != Tiles.None)
+                for (int lx = 0; lx < Chunk.Size; lx++)
                 {
-                    ground.DrawImage(art.GroundAt(g, x, y), lx * TS, ly * TS);
-                    // Under a wall the ground is never seen, so its edges are not worth painting.
-                    if (wall == Tiles.None)
-                    {
-                        GroundArt.Around around = AroundGround(world, x, y, g);
-                        GroundArt.PaintEdges(ground, lx * TS, ly * TS, x, y, around, art.GroundAt);
-                    }
-                }
-
-                if (wall != Tiles.None)
-                {
-                    WallArt.Open open = OpenRound(world, x, y);
-                    PixelCanvas picture = art.Wall(wall, WallArt.DesignAt(x, y), open);
-                    baked.Walls.Add(new StandingTile(x, y, wall, picture, open.HasFlag(WallArt.Open.South)));
-                }
-                if (obj != Tiles.None)
-                {
-                    baked.Objects.Add(new StandingTile(x, y, obj, null, false));
-                    if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj, null, false));
+                    int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
+                    if (walls[at] != Tiles.None && TerrainPainter.IsFaced(world, x, y)) baked.Faced.Add(new StandingTile(x, y, walls[at]));
+                    ushort obj = objects[at];
+                    if (obj == Tiles.None) continue;
+                    baked.Objects.Add(new StandingTile(x, y, obj));
+                    if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
                 }
             }
         }
-        baked.Dirty = false;
-    }
-
-    static GroundArt.Around AroundGround(World world, int x, int y, ushort kind)
-    {
-        int rank = Tiles.Of(kind).Rank;
-        return new GroundArt.Around
-        {
-            WallNorth = world.IsWall(x, y - 1),
-            WallWest = world.IsWall(x - 1, y),
-            WallNorthWest = world.IsWall(x - 1, y - 1),
-            PitNorth = world.GetTile(TileLayer.Ground, x, y - 1) == Tiles.None,
-            PitEast = world.GetTile(TileLayer.Ground, x + 1, y) == Tiles.None,
-            PitSouth = world.GetTile(TileLayer.Ground, x, y + 1) == Tiles.None,
-            PitWest = world.GetTile(TileLayer.Ground, x - 1, y) == Tiles.None,
-            HigherNorth = Higher(x, y - 1),
-            HigherEast = Higher(x + 1, y),
-            HigherSouth = Higher(x, y + 1),
-            HigherWest = Higher(x - 1, y),
-        };
-
-        ushort Higher(int nx, int ny)
-        {
-            ushort other = world.GetTile(TileLayer.Ground, nx, ny);
-            return other != Tiles.None && Tiles.Of(other).Rank > rank ? other : Tiles.None;
-        }
-    }
-
-    /// <summary>Which of a wall's eight neighbours are not walls.</summary>
-    public static WallArt.Open OpenRound(World world, int x, int y)
-    {
-        WallArt.Open open = WallArt.Open.None;
-        if (!world.IsWall(x, y - 1)) open |= WallArt.Open.North;
-        if (!world.IsWall(x + 1, y)) open |= WallArt.Open.East;
-        if (!world.IsWall(x, y + 1)) open |= WallArt.Open.South;
-        if (!world.IsWall(x - 1, y)) open |= WallArt.Open.West;
-        if (!world.IsWall(x + 1, y - 1)) open |= WallArt.Open.NorthEast;
-        if (!world.IsWall(x + 1, y + 1)) open |= WallArt.Open.SouthEast;
-        if (!world.IsWall(x - 1, y + 1)) open |= WallArt.Open.SouthWest;
-        if (!world.IsWall(x - 1, y - 1)) open |= WallArt.Open.NorthWest;
-        return WallArt.Normalise(open);
+        baked.MarkClean();
     }
 }

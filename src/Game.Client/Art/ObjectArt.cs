@@ -44,7 +44,6 @@ public static class ObjectArt
         string[] flame = flames[frame % TorchFrames];
         var colour = new PixelCanvas(9, flame.Length + stand.Length + 1);
         Sprites.Stamp(colour, stand, pal, 1, flame.Length);
-        Sprites.AddOutline(colour, Palette.Ink);
         var glow = new PixelCanvas(colour.Width, colour.Height);
         Sprites.Stamp(colour, flame, pal, 1, 0);
         Sprites.Stamp(glow, flame, pal, 1, 0);

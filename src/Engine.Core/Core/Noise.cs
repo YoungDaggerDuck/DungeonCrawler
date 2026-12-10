@@ -32,4 +32,27 @@ public static class Noise
         }
         return sum / total;
     }
+
+    /// <summary>
+    /// Value noise in whole numbers, from 0 to 255, on a lattice of 2^shift units. It is for painting, where a
+    /// value is wanted for every pixel: it costs four hashes and no floating point, and it is the same on
+    /// every machine. One lattice square is 2^shift pixels across.
+    /// </summary>
+    public static int Lattice(int x, int y, int shift, int salt)
+    {
+        int mask = (1 << shift) - 1;
+        int ix = x >> shift, iy = y >> shift;
+        int tx = Ease(x & mask, shift), ty = Ease(y & mask, shift);
+        int a = (int)(Hash.Bits(ix, iy, salt) >> 24), b = (int)(Hash.Bits(ix + 1, iy, salt) >> 24);
+        int c = (int)(Hash.Bits(ix, iy + 1, salt) >> 24), d = (int)(Hash.Bits(ix + 1, iy + 1, salt) >> 24);
+        int top = a * (256 - tx) + b * tx, bottom = c * (256 - tx) + d * tx;
+        return (top * (256 - ty) + bottom * ty) >> 16;
+    }
+
+    // The smoothstep of f / 2^shift, as a number from 0 to 256.
+    static int Ease(int f, int shift)
+    {
+        long size = 1L << shift;
+        return (int)(256 * f * f * (3 * size - 2 * f) / (size * size * size));
+    }
 }

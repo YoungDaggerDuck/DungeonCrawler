@@ -7,6 +7,7 @@
 using Engine;
 using Engine.Graphics;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Worlds;
 
 namespace Game.Rendering;
@@ -17,13 +18,13 @@ public static class Overview
 
     /// <summary>
     /// A picture of the tiles from (tileX, tileY), `tilesWide` by `tilesHigh`, one art pixel to a pixel.
-    /// It is WallH taller than the tiles, so that the tops of the northmost walls fit.
+    /// It is CapH taller than the tiles, so that the caps of the northmost walls fit.
     /// </summary>
     public static PixelCanvas Paint(World world, ArtLibrary art, int tileX, int tileY, int tilesWide, int tilesHigh, double clock = 0, ReadOnlySpan<Mover> movers = default)
     {
-        var picture = new PixelCanvas(tilesWide * TS, tilesHigh * TS + Look.WallH);
+        var picture = new PixelCanvas(tilesWide * TS, tilesHigh * TS + Look.CapH);
         picture.Fill(Palette.Ink);
-        int originX = tileX * TS, originY = tileY * TS - Look.WallH;
+        int originX = tileX * TS, originY = tileY * TS - Look.CapH;
 
         int tx0 = tileX - 1, tx1 = tileX + tilesWide, ty0 = tileY - WorldRenderer.NorthMargin, ty1 = tileY + tilesHigh + WorldRenderer.SouthMargin;
         int cx0 = Num.FloorDiv(tx0, Chunk.Size), cx1 = Num.FloorDiv(tx1, Chunk.Size);
@@ -36,7 +37,7 @@ public static class Overview
             {
                 if (world.GetChunk(cx, cy) == null) continue;
                 var baked = new BakedChunk(cx, cy);
-                ChunkBaker.Bake(world, art, baked);
+                ChunkBaker.Bake(world, baked);
                 chunks.Add(baked);
                 picture.DrawImage(baked.Ground, cx * BakedChunk.Pixels - originX, cy * BakedChunk.Pixels - originY);
             }
@@ -51,15 +52,15 @@ public static class Overview
 
         // What stands, gathered in the renderer's set order of kinds and then sorted by base line. The sort
         // keeps the gathered order within a base line, so a tie goes to the later kind, as it does on the GPU.
-        var standing = new List<(double BaseY, int Order, PixelCanvas Picture, int Sy, int Sh, int X, int Y)>();
+        var standing = new List<(double BaseY, int Order, PixelCanvas Picture, int Sx, int Sy, int Sw, int Sh, int X, int Y)>();
         foreach (BakedChunk chunk in chunks)
         {
-            foreach (StandingTile wall in chunk.Walls)
+            foreach (StandingTile wall in chunk.Faced)
             {
                 if (wall.X < tx0 || wall.X > tx1 || wall.Y < ty0 || wall.Y > ty1) continue;
-                int x = wall.X * TS - originX, top = wall.Y * TS - Look.WallH - originY;
-                standing.Add(((wall.Y + 1) * TS, standing.Count, wall.Wall!, 0, TS, x, top));
-                if (wall.HasFace) standing.Add(((wall.Y + 1) * TS, standing.Count, wall.Wall!, TS, Look.WallH, x, top + TS));
+                int sx = (wall.X - chunk.Cx * Chunk.Size) * TerrainPainter.FaceWidth, sy = (wall.Y - chunk.Cy * Chunk.Size) * TerrainPainter.FaceHeight;
+                standing.Add(((wall.Y + 1) * TS, standing.Count, chunk.Faces, sx, sy, TerrainPainter.FaceWidth, TerrainPainter.FaceHeight,
+                    wall.X * TS - originX, wall.Y * TS - Look.CapH - originY));
             }
         }
         foreach (BakedChunk chunk in chunks)
@@ -68,18 +69,18 @@ public static class Overview
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
                 Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
-                standing.Add(((obj.Y + 1) * TS, standing.Count, p.Colour, 0, p.Height, obj.X * TS + TS / 2 - p.OriginX - originX, (obj.Y + 1) * TS - p.OriginY - originY));
+                standing.Add(((obj.Y + 1) * TS, standing.Count, p.Colour, 0, 0, p.Width, p.Height, obj.X * TS + TS / 2 - p.OriginX - originX, (obj.Y + 1) * TS - p.OriginY - originY));
             }
         }
         var ordered = new List<Mover>(movers.ToArray());
         ordered.Sort(static (a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Id.CompareTo(b.Id));
         foreach (Mover mover in ordered)
-            standing.Add((mover.Y, standing.Count, mover.Picture, 0, mover.Picture.Height,
+            standing.Add((mover.Y, standing.Count, mover.Picture, 0, 0, mover.Picture.Width, mover.Picture.Height,
                 Num.RoundToInt(mover.X) - mover.OriginX - originX, Num.RoundToInt(mover.Y - mover.H) - mover.OriginY - originY));
 
         standing.Sort(static (a, b) => a.BaseY != b.BaseY ? a.BaseY.CompareTo(b.BaseY) : a.Order.CompareTo(b.Order));
         foreach (var item in standing)
-            picture.DrawImage(item.Picture, 0, item.Sy, item.Picture.Width, item.Sh, item.X, item.Y, item.Picture.Width, item.Sh);
+            picture.DrawImage(item.Picture, item.Sx, item.Sy, item.Sw, item.Sh, item.X, item.Y, item.Sw, item.Sh);
         return picture;
     }
 }

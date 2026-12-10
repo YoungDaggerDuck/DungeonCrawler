@@ -15,8 +15,8 @@ public sealed record FigureLook(string Name, Pal Palette)
     /// <summary>The player as they start out: brown hair, a blue tunic.</summary>
     public static readonly FigureLook Player = new("player", new Pal
     {
-        { 'h', Art.Palette.Hair[1] }, { 'H', Art.Palette.Hair[2] }, { 'L', Art.Palette.Hair[3] },
-        { 's', Art.Palette.Skin[3] }, { 'S', Art.Palette.Skin[2] }, { 'e', Art.Palette.Hair[0] },
+        { 'h', Art.Palette.Copper[1] }, { 'H', Art.Palette.Copper[2] }, { 'L', Art.Palette.Copper[3] },
+        { 's', Art.Palette.Skin[3] }, { 'S', Art.Palette.Skin[2] }, { 'e', Art.Palette.Copper[0] },
         { 'c', Art.Palette.Cloth[2] }, { 'C', Art.Palette.Cloth[3] }, { 'd', Art.Palette.Cloth[1] },
         { 'b', Art.Palette.Leather[2] }, { 'B', Art.Palette.Leather[3] }, { 'y', Art.Palette.Flame[3] },
         { 'p', Art.Palette.Wood[2] }, { 'P', Art.Palette.Wood[3] }, { 'q', Art.Palette.Wood[1] },
@@ -161,7 +161,6 @@ public static class FigureArt
                 Lay(frame, HeadBack, look);
                 break;
         }
-        Sprites.AddTintedOutline(frame);
         return frame;
     }
 
