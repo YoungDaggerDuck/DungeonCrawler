@@ -1,10 +1,10 @@
 {
-  "round": 2,
-  "note": "A creature (the mossback) and the first items",
+  "round": 3,
+  "note": "Walls as blocks: a top half a tile up over a face a tile high",
   "groups": {
     "cohesive": 1,
     "creatures": 0.978,
-    "terrain": 0.936
+    "terrain": 0.962
   },
   "readings": {
     "cohesive/frame-south/bright": 1,
@@ -51,11 +51,17 @@
     "creatures/mossback-side/edge-black": 1,
     "creatures/mossback-side/edge-to-inside": 0.877,
     "creatures/mossback-side/orphans": 1,
-    "terrain/face-clay/details": 0.859,
-    "terrain/face-clay/grain": 0.726,
+    "terrain/block-clay/block-height": 1,
+    "terrain/block-clay/top-dark": 1,
+    "terrain/block-clay/top-share": 1,
+    "terrain/block-slate/block-height": 1,
+    "terrain/block-slate/top-dark": 1,
+    "terrain/block-slate/top-share": 1,
+    "terrain/face-clay/details": 0.852,
+    "terrain/face-clay/grain": 0.879,
     "terrain/face-clay/lit-brightness": 1,
     "terrain/face-clay/lit-colour": 1,
-    "terrain/face-slate/details": 0.649,
+    "terrain/face-slate/details": 0.688,
     "terrain/face-slate/grain": 1,
     "terrain/face-slate/lit-brightness": 1,
     "terrain/floor-clay/details": 1,
@@ -67,6 +73,7 @@
     "terrain/floor-slate/grain": 0.914,
     "terrain/floor-slate/lit-brightness": 1,
     "terrain/floor-slate/specks": 0.896,
-    "terrain/wall-and-floor-clay/face-to-floor": 1
+    "terrain/wall-and-floor-clay/face-to-floor": 1,
+    "terrain/wall-and-floor-clay/lip-rows": 1
   }
 }

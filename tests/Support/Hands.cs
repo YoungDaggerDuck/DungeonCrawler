@@ -97,7 +97,17 @@ public sealed class Hands
         return this;
     }
 
-    public Hands PointAtTile(int tx, int ty) => PointAt(tx + 0.5, ty + 0.5);
+    /// <summary>
+    /// Keeps the pointer on a tile, where what is on it shows (View.TileAt): the middle of a wall's face; the
+    /// middle of the top of a wall that has no face, which is drawn half a tile up the screen; the middle of
+    /// a tile of floor, or of its far half where the top of a wall south of it covers the near half.
+    /// </summary>
+    public Hands PointAtTile(int tx, int ty)
+    {
+        bool wallSouth = World.IsWall(tx, ty + 1);
+        if (World.IsWall(tx, ty)) return PointAt(tx + 0.5, wallSouth ? ty : ty + 0.5);
+        return PointAt(tx + 0.5, wallSouth ? ty + 0.25 : ty + 0.5);
+    }
 
     /// <summary>Leaves the pointer where it is on the screen: a hand off the mouse.</summary>
     public Hands RestPointer()

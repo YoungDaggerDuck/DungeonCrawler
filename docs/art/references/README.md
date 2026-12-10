@@ -1,7 +1,7 @@
 # Reference pictures
 
-The nineteen pictures here are what the game's art is studied and measured against. The owner supplied them
-on 10 December 2026 and asked for them to be kept in the repository.
+The twenty-five pictures here are what the game's art is studied and measured against. The owner supplied them
+on 10 December 2026, nineteen first and then six of walls, and asked for them to be kept in the repository.
 
 **They are other people's work**: screenshots of games, and preview sheets and sprites from art packs. The
 owner states that each is from a public source or that they hold the licence for it. Their rights stay with
@@ -23,7 +23,7 @@ How they are used:
 | Group | What it is for | Pictures |
 |---|---|---|
 | `cohesive/` | Whole scenes: how terrain, things, figures, light and dark sit together on one screen. | 01 to 08 |
-| `terrain/` | Ground, walls and what grows. The cohesive scenes are also measured for terrain, by named parts. | 09 to 11 |
+| `terrain/` | Ground, walls and what grows. The cohesive scenes are also measured for terrain, by named parts. | 09 to 11, and 20 to 25: walls as blocks (`docs/art/walls.md`) |
 | `creatures/` | Figures and creatures: proportions, shading, facings and movement. | 12 to 19 |
 
 A picture is filed under one group and may serve others: `references.json` says which (`also`).

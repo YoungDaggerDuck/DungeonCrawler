@@ -1,12 +1,26 @@
-// A wall's front face and cap: the one part of the terrain that stands. The hub is TerrainPainter.cs.
+// A wall's picture: its top, and its front face if it has one. Walls are what stands of the terrain.
+// The hub is TerrainPainter.cs.
 //
-// A face is a tile wide and a tile and the cap high. It is rock: a few large lumps with dark gaps between
-// them, each lump flat, lighter over its upper left and darker over its lower part, and the whole face darker
-// towards its top, where it falls away into the dark of the wall's top. The lumps come from the wall's place
-// in the world, so they run on from one face into the next with no seam, and a row of walls never repeats.
+// A wall's picture is a tile wide and BlockHeight high, and is drawn with its first row Look.TopRise above the
+// wall's own tile (docs/decisions/0021-walls-are-blocks.md):
 //
-// Its outline is ragged: the top rises and falls, a free end is rounded and uneven, and here and there the
-// foot lets the dark under it show. Every pixel is wholly there or wholly not, as the standing pass needs.
+//   a wall with a wall south of it     rows 0 to 15 are its top, the whole square; the rest is clear, and the
+//                                      top of the wall south of it shows there
+//   a wall with open ground south      rows 0 to 7 are the far half of its top: the band that shows above its
+//                                      face. Rows 8 to 23 are the face, which stands on the wall's own tile
+//                                      and covers the near half of the top.
+//
+// A top is dark, for what is inside rock is not seen, with a lit rim of the wall's own stone along each edge
+// that meets open ground. Above a face the band has a rim along the face too, the block's front edge. So a
+// block alone shows a ring of rim round a dark middle, and a wall of a room shows its face with a lit edge
+// above it and dark beyond. Where a top meets open ground its outline is ragged: it draws back a pixel or two.
+//
+// A face is rock: a few large lumps with dark gaps between them, each lump flat, lighter over its upper left
+// and darker over its lower part. The lumps come from the wall's place in the world, so they run on from one
+// face into the next with no seam, and a row of walls never repeats. A free end of a face is uneven, and here
+// and there the foot lets the dark under it show.
+//
+// Every pixel is wholly there or wholly not, as the standing pass needs.
 
 using Engine;
 using Engine.Graphics;
@@ -17,15 +31,21 @@ namespace Game.Art.Terrain;
 
 public static partial class TerrainPainter
 {
-    /// <summary>The size of one face's picture: a tile wide, and a tile and the cap high.</summary>
-    public const int FaceWidth = TS, FaceHeight = Look.WallRise;
+    /// <summary>The size of one wall's picture: a tile wide; the band of top that shows above a face, and the face, high.</summary>
+    public const int BlockWidth = TS, BlockHeight = Look.BlockHigh;
+
+    // Widths of a top's lit rim, in eighths of a pixel.
+    const int RimNarrow = 32, RimSpread = 16; // along open ground it is from 4 to 6 pixels wide; a third less where the ground is north of the wall
+    const int LipNarrow = 32, LipSpread = 8;  // above the wall's own face it is 4 or 5: the lip
+    const int ThinLip = 20;                   // but 3 where open ground is north of the wall too,
+    const int BandNorthRim = 24;              // and 3 along that far edge, so that a block alone keeps a dark middle and no more
 
     /// <summary>
-    /// Paints the faces of the walls among the tiles from (tx0, ty0) to (tx1, ty1) into a picture in which
-    /// the tile (originTx, originTy) has its cell at (0, 0). A cell is FaceWidth by FaceHeight; the cell of a
-    /// tile with no face is cleared.
+    /// Paints the walls among the tiles from (tx0, ty0) to (tx1, ty1) into a picture in which the tile
+    /// (originTx, originTy) has its cell at (0, 0). A cell is BlockWidth by BlockHeight; the cell of a tile
+    /// with no wall is cleared.
     /// </summary>
-    public static void PaintFaces(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
+    public static void PaintWalls(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
     {
         int cells = Around.Cells(tx0, ty0, tx1, ty1);
         ushort[] tiles = System.Buffers.ArrayPool<ushort>.Shared.Rent(cells * 2);
@@ -37,14 +57,14 @@ public static partial class TerrainPainter
             {
                 for (int tx = tx0; tx <= tx1; tx++)
                 {
-                    Span<uint> cell = pixels[(((ty - originTy) * FaceHeight) * into.Width + (tx - originTx) * FaceWidth)..];
+                    Span<uint> cell = pixels[(((ty - originTy) * BlockHeight) * into.Width + (tx - originTx) * BlockWidth)..];
                     ushort wall = around.Wall(tx, ty);
-                    if (wall == Tiles.None || around.IsWall(tx, ty + 1))
-                    {
-                        for (int v = 0; v < FaceHeight; v++) cell.Slice(v * into.Width, FaceWidth).Clear();
-                        continue;
-                    }
-                    Face(TerrainLooks.Wall(wall), tx, ty, !around.IsWall(tx - 1, ty), !around.IsWall(tx + 1, ty), cell, into.Width);
+                    for (int v = 0; v < BlockHeight; v++) cell.Slice(v * into.Width, BlockWidth).Clear();
+                    if (wall is Tiles.None or Unknown) continue;
+                    WallLook look = TerrainLooks.Wall(wall);
+                    bool faced = !around.IsWall(tx, ty + 1);
+                    Top(around, tx, ty, look, faced, cell, into.Width);
+                    if (faced) Face(look, tx, ty, !around.IsWall(tx - 1, ty), !around.IsWall(tx + 1, ty), cell[(Look.TopRise * into.Width)..], into.Width);
                 }
             }
         }
@@ -54,47 +74,115 @@ public static partial class TerrainPainter
         }
     }
 
-    /// <summary>One face alone, as a picture of its own: for review sheets and the art lab.</summary>
-    public static PixelCanvas FaceAlone(World world, int tx, int ty)
+    /// <summary>One wall alone, as a picture of its own: for review sheets and the art lab.</summary>
+    public static PixelCanvas BlockAlone(World world, int tx, int ty)
     {
-        var picture = new PixelCanvas(FaceWidth, FaceHeight);
-        PaintFaces(world, picture, tx, ty, tx, ty, tx, ty);
+        var picture = new PixelCanvas(BlockWidth, BlockHeight);
+        PaintWalls(world, picture, tx, ty, tx, ty, tx, ty);
         return picture;
     }
 
+    // ---- The top ----
+
+    // The rows of a wall's top that show: the whole square, or the far half above a face.
+    static void Top(in Around a, int tx, int ty, WallLook look, bool faced, Span<uint> cell, int stride)
+    {
+        int rows = faced ? Look.TopRise : TS;
+        uint dark = Pack(Palette.Void);
+
+        // The open ground the top meets. Above a face only what is beside and beyond the band counts: its
+        // near edge is the face's, and has the lip.
+        Span<Near> open = stackalloc Near[8];
+        int opens = 0;
+        for (int oy = -1; oy <= (faced ? 0 : 1); oy++)
+            for (int ox = -1; ox <= 1; ox++)
+                if ((ox != 0 || oy != 0) && !a.IsWall(tx + ox, ty + oy)) open[opens++] = new Near(ox, oy, 0, 0);
+
+        int lip = faced && !a.IsWall(tx, ty - 1) ? ThinLip : LipNarrow;
+        for (int v = 0; v < rows; v++)
+        {
+            Span<uint> row = cell.Slice(v * stride, BlockWidth);
+            if (opens == 0 && !faced)
+            {
+                row.Fill(dark); // deep in the rock: all dark
+                continue;
+            }
+            for (int lx = 0; lx < BlockWidth; lx++)
+            {
+                int wx = tx * TS + lx, wy = ty * TS + v;
+                int nearest = 255;
+                bool north = false;
+                for (int k = 0; k < opens; k++)
+                {
+                    int d = Distance(lx, v, open[k].Ox, open[k].Oy);
+                    if (d < nearest) (nearest, north) = (d, open[k].Oy < 0 && open[k].Ox == 0);
+                }
+
+                uint colour = dark;
+                if (nearest < 255)
+                {
+                    // The outline is ragged: the top draws back from open ground by up to two pixels.
+                    int back = Wobble.Bulge(wx, wy) * 2 / 3;
+                    if (nearest < back) continue; // clear: what is behind shows
+                    int width = RimNarrow + Wobble.Drift(wx, wy) * RimSpread / 256;
+                    if (north) width = faced ? BandNorthRim : width * 2 / 3;
+                    colour = Rim(look, nearest - back, width, wx, wy);
+                }
+                if (faced && colour == dark)
+                {
+                    // The lip: the rim along the wall's own face, measured up from the band's last row.
+                    int up = (2 * (rows - 1 - v) + 1) * 4;
+                    colour = Rim(look, up, lip + Wobble.Drift(wx, wy) * LipSpread / 256, wx, wy);
+                }
+                row[lx] = colour;
+            }
+        }
+    }
+
+    // The colour of a wall's top at a depth in from an edge, in eighths of a pixel: a lit edge, a band of the
+    // wall's rim tones as wide as is asked, then a last pixel of the wall's darkest tone breaking up into
+    // the dark, so that the rim fades and does not end in a saw's edge.
+    static uint Rim(WallLook look, int depth, int width, int wx, int wy)
+    {
+        if (depth >= width) return Pack(Palette.Void);
+        int chance = Hash.Below(wx, wy >> 1, 0x71A, 100); // the same for two pixels one above the other: short streaks
+        if (depth < 9) return Pack(chance < 72 ? look.RimLight : look.RimDark);
+        if (depth >= width - 9) return Pack(Hash.Below(wx, wy, 0x71B, 100) < 40 ? Palette.Void : look.Crack);
+        if (depth >= width - 17) return Pack(chance < 12 ? look.RimLight : chance < 78 ? look.RimDark : look.Crack);
+        return Pack(chance < 26 ? look.RimLight : look.RimDark);
+    }
+
+    // ---- The face ----
+
+    // A face is a tile square. `cell` starts at its first row.
     static void Face(WallLook look, int tx, int ty, bool freeWest, bool freeEast, Span<uint> cell, int stride)
     {
         Span<uint> tones = [Pack(look.Crack), Pack(look.Shade), Pack(look.Mid), Pack(look.Light), Pack(look.Glint)];
         int salt = Hash.Mix(ty, 0xFACE);
         int phase = Hash.Below(ty, 0, 0xFA5E, look.LumpHeight);
-        for (int i = 0; i < FaceWidth; i++)
+        for (int i = 0; i < BlockWidth; i++)
         {
             int wx = tx * TS + i;
-            // How many rows are clear at the top of this column: the top rises and falls, and a free end is rounded.
-            int clear = (Noise.Lattice(wx, ty * 57, 2, 0xCA9) * 4) >> 8;
-            if (freeWest) clear += i == 0 ? 2 : i == 1 ? 1 : 0;
-            if (freeEast) clear += i == FaceWidth - 1 ? 2 : i == FaceWidth - 2 ? 1 : 0;
-
-            for (int v = 0; v < FaceHeight; v++)
+            for (int v = 0; v < TS; v++)
             {
                 uint colour = 0;
-                bool inside = v >= clear
-                    && !(freeWest && i < Hash.Below(tx * 2, ty * 64 + (v >> 1), 0x51DE, 3))
-                    && !(freeEast && FaceWidth - 1 - i < Hash.Below(tx * 2 + 1, ty * 64 + (v >> 1), 0x51DE, 3));
+                // A free end is uneven, a pixel or two, and rounded where it meets the top.
+                int inWest = i, inEast = BlockWidth - 1 - i;
+                bool inside = !(freeWest && (inWest < Hash.Below(tx * 2, ty * 64 + (v >> 1), 0x51DE, 3) || (v == 0 && inWest == 0)))
+                    && !(freeEast && (inEast < Hash.Below(tx * 2 + 1, ty * 64 + (v >> 1), 0x51DE, 3) || (v == 0 && inEast == 0)));
                 if (inside)
                 {
                     int tone = Rock(look, wx, v + phase, salt, out bool crack);
                     // The foot is uneven: cracks open onto the floor, and here and there a pixel is missing.
-                    bool gap = (v == FaceHeight - 1 && (crack || Hash.Below(wx, ty, 0xF00D, 100) < 16))
-                        || (v == FaceHeight - 2 && crack && Hash.Below(wx, ty, 0xF00E, 100) < 45);
+                    bool gap = (v == TS - 1 && (crack || Hash.Below(wx, ty, 0xF00D, 100) < 16))
+                        || (v == TS - 2 && crack && Hash.Below(wx, ty, 0xF00E, 100) < 45);
                     if (!gap)
                     {
                         if (crack) tone = 0;
                         else
                         {
-                            // The top of a face falls away into the dark of the wall's top; nothing up there catches light.
-                            if (v < clear + 2) tone -= 1;
-                            if (v < Look.CapH - 1) tone -= 1;
+                            // Under the lip the face is in the lip's shade, a row deep.
+                            if (v == 0) tone -= 1;
                             int speck = Hash.Below(wx, ty * 64 + v, 0x5EC, 100);
                             if (speck < 2) tone += 1;
                             else if (speck < 4) tone -= 1;

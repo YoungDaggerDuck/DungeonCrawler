@@ -160,7 +160,8 @@ public static class LightTests
     [Test]
     public static void AThingIsLitAsTheGroundUnderItIs()
     {
-        // The ground's light picture and the colour a thing is tinted with come from the same fine grid.
+        // The light picture and the colour a thing is tinted with come from the same fine grid: where floor
+        // shows, they are the same.
         World world = Halves.ToWorld();
         var field = new LightField();
         field.Begin(world, 0, 0, Halves.Width, Halves.Height);
@@ -170,11 +171,54 @@ public static class LightTests
         field.Finish();
         var picture = new PixelCanvas(field.FineWidth, field.FineHeight);
         field.PaintPicture(picture);
+        int floors = 0;
         for (int j = 0; j < field.FineHeight; j++)
             for (int i = 0; i < field.FineWidth; i++)
-                Check.Equal(picture.GetPixel(i, j), field.FloorAt((i + 0.5) / 2, (j + 0.5) / 2), $"At the fine value ({i}, {j}) the picture and the tint agree.");
+            {
+                Check.Equal(picture.GetPixel(i, j), field.ShownAt((i + 0.5) / 2, (j + 0.5) / 2), $"At the fine value ({i}, {j}) the picture is the light that shows there.");
+                // Floor shows where the tile is open and no wall's top is drawn over it from half a tile south.
+                if (world.IsWall(i / 2, j / 2) || world.IsWall(i / 2, (j + 1) / 2)) continue;
+                floors++;
+                Check.Equal(picture.GetPixel(i, j), field.FloorAt((i + 0.5) / 2, (j + 0.5) / 2), $"At the fine value ({i}, {j}), where floor shows, the picture and the tint agree.");
+            }
+        Check.That(floors > 100, "Most of the room is floor that shows.");
         Rgba between = field.FloorAt(4.5, 3.25), west = field.FloorAt(4.25, 3.25), east = field.FloorAt(4.75, 3.25);
         Check.That(Math.Abs(between.R - (west.R + east.R) / 2) <= 1, "Between two fine values the tint is their blend.");
+    }
+
+    [Test]
+    public static void TheLightThatShowsOnAWallIsItsOwn()
+    {
+        // The west room of Halves, lit. The wall north of it, (3, 0), has a face; the wall between the
+        // halves, (7, 2), shows only its top, and the floor east of it is dark.
+        World world = Halves.ToWorld();
+        var field = new LightField();
+        field.Begin(world, 0, 0, Halves.Width, Halves.Height);
+        var stamp = new LightStamp();
+        stamp.Make(world, 3.5, 3.5, 7.5);
+        field.Add(stamp, Rgba.White, 1);
+        field.Finish();
+
+        Rgba foot = field.FloorAt(3.5, 1.25);
+        Check.That(foot.R > 150, "The floor at the foot of the north wall is lit.");
+        Check.Equal(foot, field.ShownAt(3.25, 0.25), "A face shows the light on the floor at its foot, at its top");
+        Check.Equal(foot, field.ShownAt(3.25, 0.75), "and at its bottom alike.");
+        // The top of (7, 2) is drawn half a tile up the screen: over the near half of (7, 1)'s square and the
+        // far half of its own. Its west side takes the lit room's light and its east side the dark room's.
+        Check.That(field.ShownAt(7.25, 1.75).R > 100, "The west side of a top between two rooms shows the light of the lit room.");
+        Check.That(field.ShownAt(7.75, 1.75).R < 12, "Its east side shows the dark of the other.");
+        // The south wall of the room, (3, 6): its top is drawn over the near half of the floor north of it.
+        Check.That(field.ShownAt(3.25, 5.75).R > 60, "The far edge of a top south of a lit room, drawn over the floor's near half, shows that floor's light.");
+        // The band of top above the north wall's face lies over the tile north of the wall: outside the
+        // field here, so a wall with rock north of it is tried in a taller field.
+        World deep = new TextMap("#####", "#####", "#...#", "#...#", "#####").ToWorld();
+        field.Begin(deep, 0, 0, 5, 5);
+        stamp.Make(deep, 2.5, 2.5, 6);
+        field.Add(stamp, Rgba.White, 1);
+        field.Finish();
+        Rgba atFoot = field.FloorAt(2.25, 2.25), lip = field.ShownAt(2.25, 0.75), beyond = field.ShownAt(2.25, 0.25);
+        Check.That(lip.R > atFoot.R * LightField.LipShare - 3 && lip.R < atFoot.R, $"The band of top above a face takes a share of the light at the face's foot ({lip.R} of {atFoot.R}).");
+        Check.Equal(Rgba.Black, beyond, "Beyond the band, deeper into the rock, no light shows.");
     }
 
     [GpuTest]
@@ -185,7 +229,7 @@ public static class LightTests
         using var lit = new WorldRenderer(world, renderer, art);
         using var bright = new WorldRenderer(world, renderer, art) { Lit = false };
         const int s = 3;
-        var view = new View(Halves.Width * TS * s, (Halves.Height * TS + Look.CapH) * s, s, 0, -Look.CapH * s);
+        var view = new View(Halves.Width * TS * s, (Halves.Height * TS + Look.TopRise) * s, s, 0, -Look.TopRise * s);
 
         PixelCanvas shown = Render(renderer, lit, view);
         PixelCanvas full = Render(renderer, bright, view);
@@ -213,8 +257,12 @@ public static class LightTests
         Check.That(faceFull > 0, "The north wall shows a face.");
         Check.That(face > faceFull * 0.4, $"The face of the wall north of the torch is lit ({face} of {faceFull}).");
 
-        // The top of the wall between the halves is dark in the middle whatever the light.
-        Check.Equal(Rgba.Black, shown.GetPixel(view.TileX(7) + 8 * s, view.TileY(2) + 8 * s), "The middle of a wall's top is dark.");
+        // A wall's top is dark away from open ground whatever the light: the corner of the room's own wall,
+        // whose top is drawn half a tile up from its tile.
+        Check.Equal(Rgba.Black, shown.GetPixel(view.TileX(0) + 4 * s, view.TileY(0) - 4 * s), "Away from open ground a wall's top is dark.");
+        // And lit along the edge that meets the lit room: the top of the wall between the halves, on its west side.
+        Rgba rim = shown.GetPixel(view.TileX(7) + 2 * s, view.TileY(2) + 2 * s);
+        Check.That(rim.R + rim.G + rim.B > 60, $"A top's rim beside a lit room is lit ({rim}).");
 
         Check.That(lit.Light.FloorOf(10, 2).R < 0.1f, "The light field agrees: the floor behind the wall takes almost nothing.");
         Check.That(lit.Light.FloorOf(4, 3).R > 0.8f, "The light field agrees: the floor beside the torch is bright.");
@@ -230,17 +278,17 @@ public static class LightTests
         Mover figure = ArtTests.Figure(art, Facing.Side, false, 10 * TS + 3, 4 * TS + 5, 1);
         MovingLight carried = new() { X = figure.X, Y = figure.Y, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 };
 
-        int wide = Halves.Width * TS, high = Halves.Height * TS + Look.CapH;
-        PixelCanvas one = Render(renderer, worldRenderer, new View(wide, high, 1, 0, -Look.CapH), [figure], [carried]);
+        int wide = Halves.Width * TS, high = Halves.Height * TS + Look.TopRise;
+        PixelCanvas one = Render(renderer, worldRenderer, new View(wide, high, 1, 0, -Look.TopRise), [figure], [carried]);
         for (int s = 2; s <= 6; s++)
         {
-            PixelCanvas scaled = Render(renderer, worldRenderer, new View(wide * s, high * s, s, 0, -Look.CapH * s), [figure], [carried]);
+            PixelCanvas scaled = Render(renderer, worldRenderer, new View(wide * s, high * s, s, 0, -Look.TopRise * s), [figure], [carried]);
             Pixels.Same(Pixels.Enlarged(one, s), scaled, $"At scale {s} every art pixel is one flat square of {s} x {s}: light and shade step in whole art pixels.");
         }
 
         // And with the camera part of the way between two art pixels, the grid of art pixels still holds.
         const int k = 4;
-        PixelCanvas shifted = Render(renderer, worldRenderer, new View(wide * k, high * k, k, 3, -Look.CapH * k + 1), [figure], [carried]);
+        PixelCanvas shifted = Render(renderer, worldRenderer, new View(wide * k, high * k, k, 3, -Look.TopRise * k + 1), [figure], [carried]);
         for (int y = 0; y + k <= shifted.Height - k; y += k)
         {
             for (int x = 0; x + k <= shifted.Width - k; x += k)
@@ -285,11 +333,11 @@ public static class LightTests
         using var worldRenderer = new WorldRenderer(world, renderer, art);
         var glow = new PixelCanvas(4, 4);
         glow.Fill(new Rgba(250, 250, 50));
-        // Just north of the wall at (2, 1), low enough that the wall's cap covers it.
+        // Just north of the wall at (2, 1), low enough that the wall's top covers it.
         Mover spark = new() { Picture = glow, Glow = glow, OriginX = 2, OriginY = 4, X = 2 * TS + 8, Y = TS - 1, Order = 3 };
-        var view = new View(6 * TS, 3 * TS + Look.CapH, 1, 0, -Look.CapH);
+        var view = new View(6 * TS, 3 * TS + Look.TopRise, 1, 0, -Look.TopRise);
         PixelCanvas shown = Render(renderer, worldRenderer, view, [spark]);
-        Check.Equal(Rgba.Black, shown.GetPixel(2 * TS + 8, TS - 2 + Look.CapH), "Glow behind an unlit wall is hidden by the wall's cap, which is black.");
+        Check.Equal(Rgba.Black, shown.GetPixel(2 * TS + 8, TS - 2 + Look.TopRise), "Glow behind an unlit wall is hidden by the wall's top, which is black.");
     }
 
     [GpuTest]

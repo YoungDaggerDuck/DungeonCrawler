@@ -1,12 +1,11 @@
 // The ground's picture: everything that lies flat. The hub is TerrainPainter.cs.
 //
 // A pixel is one of these, decided in this order:
-//   under a wall's face   the wall's darkest tone, which shows only through the gaps in the face's outline
-//   a wall's top          dark, with a thin lit rim where the top is near open ground; the rim bulges out over
-//                         the ground beside it
-//   ground                its own tile's ground, unless a higher-ranking ground beside it bulges in; darker at
-//                         the rim of a ground that lies over a lower one, and in the shade beside a wall
-//   a pit                 dark, with the cut edge of the ground showing along its north side
+//   under a wall     the wall's darkest tone: walls stand over the ground's picture, and this shows only
+//                    through the gaps of their ragged outlines
+//   ground           its own tile's ground, unless a higher-ranking ground beside it bulges in; darker at
+//                    the rim of a ground that lies over a lower one, and in the shade at the foot of a wall
+//   a pit            dark, with the cut edge of the ground showing along its north side
 //
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
 // side), and rubble at the foot of a wall's face.
@@ -28,8 +27,6 @@ public static partial class TerrainPainter
 
     // Widths, in eighths of a pixel.
     const int EdgeWidth = 10;    // the darker rim of a ground lying over a lower one, and of ground at a pit
-    const int BesideTop = 12;    // how far from a wall top's rim the ground is in its shade
-    const int RimNarrow = 32, RimSpread = 16; // a wall top's lit rim is from 4 to 6 pixels wide; a third less along the south of a room
     const int LipHeight = 48;    // how far down a pit's north side the cut ground shows
 
     readonly record struct Near(int Ox, int Oy, ushort Kind, int Rank);
@@ -66,8 +63,7 @@ public static partial class TerrainPainter
     {
         ushort wall = a.Wall(tx, ty);
         if (wall == Tiles.None) OpenTile(a, tx, ty, pixels, stride, what, whatStride);
-        else if (a.IsWall(tx, ty + 1)) TopTile(a, tx, ty, TerrainLooks.Wall(wall), pixels, stride, what, whatStride);
-        else Fill(pixels, stride, what, whatStride, Pack(TerrainLooks.Wall(wall).Crack), NotGround);
+        else Fill(pixels, stride, what, whatStride, Pack(wall == Unknown ? Palette.Void : TerrainLooks.Wall(wall).Crack), NotGround);
     }
 
     static void Fill(Span<uint> pixels, int stride, Span<ushort> what, int whatStride, uint colour, ushort kind)
@@ -79,54 +75,6 @@ public static partial class TerrainPainter
         }
     }
 
-    // ---- A wall's top ----
-
-    static void TopTile(in Around a, int tx, int ty, WallLook look, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
-    {
-        uint dark = Pack(Palette.Void);
-        Fill(pixels, stride, what, whatStride, dark, NotGround);
-
-        Span<Near> open = stackalloc Near[8];
-        int opens = 0;
-        for (int oy = -1; oy <= 1; oy++)
-            for (int ox = -1; ox <= 1; ox++)
-                if ((ox != 0 || oy != 0) && !a.IsWall(tx + ox, ty + oy)) open[opens++] = new Near(ox, oy, 0, 0);
-        if (opens == 0) return; // deep in the rock: all dark
-
-        for (int ly = 0; ly < TS; ly++)
-        {
-            for (int lx = 0; lx < TS; lx++)
-            {
-                int nearest = 255;
-                bool north = false;
-                for (int k = 0; k < opens; k++)
-                {
-                    int d = Distance(lx, ly, open[k].Ox, open[k].Oy);
-                    if (d < nearest) (nearest, north) = (d, open[k].Oy < 0 && open[k].Ox == 0);
-                }
-                if (nearest >= RimNarrow + RimSpread) continue;
-                int wx = tx * TS + lx, wy = ty * TS + ly;
-                pixels[ly * stride + lx] = TopColour(look, Wobble.Bulge(wx, wy) + nearest, wx, wy, north);
-            }
-        }
-    }
-
-    // The colour of a wall top at a depth in from its edge, in eighths of a pixel: a lit edge, a band of the
-    // wall's rim tones, then breaking up into the dark.
-    //
-    // The rim along the south side of a room, where the open ground is north of the wall, is narrower: there
-    // the light comes over the far edge of the top and reaches less of it.
-    static uint TopColour(WallLook look, int depth, int wx, int wy, bool openToNorth)
-    {
-        int width = RimNarrow + Wobble.Drift(wx, wy) * RimSpread / 256;
-        if (openToNorth) width = width * 2 / 3;
-        if (depth >= width) return Pack(Palette.Void);
-        int chance = Hash.Below(wx, wy >> 1, 0x71A, 100); // the same for two pixels one above the other: short streaks
-        if (depth < 9) return Pack(chance < 72 ? look.RimLight : look.RimDark);
-        if (depth >= width - 9) return Pack(Hash.Below(wx, wy, 0x71B, 100) < 45 ? Palette.Void : look.RimDark);
-        return Pack(chance < 26 ? look.RimLight : look.RimDark);
-    }
-
     // ---- Open ground, and pits ----
 
     static void OpenTile(in Around a, int tx, int ty, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
@@ -134,33 +82,29 @@ public static partial class TerrainPainter
         ushort own = a.Ground(tx, ty);
         int rank = Tiles.Of(own).Rank;
 
-        // The neighbours, by what they do to this tile.
-        Span<Near> tops = stackalloc Near[8], faces = stackalloc Near[8], higher = stackalloc Near[8], lower = stackalloc Near[8];
-        int topCount = 0, faceCount = 0, higherCount = 0, lowerCount = 0;
+        // The neighbours, by what they do to this tile: grounds that rank higher bulge in, and those that
+        // rank lower are bulged over. What is under a wall does neither.
+        Span<Near> higher = stackalloc Near[8], lower = stackalloc Near[8];
+        int higherCount = 0, lowerCount = 0;
         for (int oy = -1; oy <= 1; oy++)
         {
             for (int ox = -1; ox <= 1; ox++)
             {
                 if (ox == 0 && oy == 0) continue;
                 int nx = tx + ox, ny = ty + oy;
-                ushort wall = a.Wall(nx, ny);
-                if (wall == Unknown) continue; // the edge of the world: nothing bulges in from there
-                if (wall != Tiles.None)
-                {
-                    if (a.IsWall(nx, ny + 1)) tops[topCount++] = new Near(ox, oy, wall, 0);
-                    else faces[faceCount++] = new Near(ox, oy, wall, 0);
-                    continue;
-                }
+                if (a.Wall(nx, ny) != Tiles.None) continue;
                 ushort ground = a.Ground(nx, ny);
                 int other = Tiles.Of(ground).Rank;
                 if (other > rank) higher[higherCount++] = new Near(ox, oy, ground, other);
                 else if (other < rank) lower[lowerCount++] = new Near(ox, oy, ground, other);
             }
         }
-        bool facedNorth = a.IsFaced(tx, ty - 1), facedWest = a.IsFaced(tx - 1, ty);
+        // A wall beside this tile shades the ground at its foot: a wall north of it by its face, and walls
+        // west and east of it by their sides. (South of it the ground is behind the wall's top, and not seen.)
+        bool wallNorth = Stands(a, tx, ty - 1), wallWest = Stands(a, tx - 1, ty), wallEast = Stands(a, tx + 1, ty);
         ushort north = a.Ground(tx, ty - 1);
 
-        if (topCount == 0 && higherCount == 0 && lowerCount == 0 && !facedNorth && !facedWest && own != Tiles.None)
+        if (higherCount == 0 && lowerCount == 0 && !wallNorth && !wallWest && !wallEast && own != Tiles.None)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
@@ -181,25 +125,6 @@ public static partial class TerrainPainter
             {
                 int wx = tx * TS + lx, wy = ty * TS + ly, at = ly * stride + lx;
                 int bulge = Wobble.Bulge(wx, wy);
-
-                // A wall's top bulges out over the ground beside it, unless a wall's face is nearer.
-                int top = 255, topAt = -1;
-                for (int k = 0; k < topCount; k++)
-                {
-                    int d = Distance(lx, ly, tops[k].Ox, tops[k].Oy);
-                    if (d < top) (top, topAt) = (d, k);
-                }
-                if (topAt >= 0 && top < bulge)
-                {
-                    int face = 255;
-                    for (int k = 0; k < faceCount; k++) face = Math.Min(face, Distance(lx, ly, faces[k].Ox, faces[k].Oy));
-                    if (top < face)
-                    {
-                        pixels[at] = TopColour(TerrainLooks.Wall(tops[topAt].Kind), bulge - top, wx, wy, tops[topAt].Oy > 0 && tops[topAt].Ox == 0);
-                        what[ly * whatStride + lx] = NotGround;
-                        continue;
-                    }
-                }
 
                 // The ground here is this tile's own, unless a higher-ranking one beside it bulges in.
                 ushort material = own;
@@ -227,14 +152,17 @@ public static partial class TerrainPainter
 
                 GroundLook look = TerrainLooks.Ground(material);
                 bool dark = depth < EdgeWidth
-                    || (topAt >= 0 && top - bulge < BesideTop)
-                    || (facedNorth && ly < 2 && Hash.Below(wx, wy, 0xF007, 100) < (ly == 0 ? 82 : 30))
-                    || (facedWest && lx == 0 && Hash.Below(wx, wy, 0xF008, 100) < 60);
+                    || (wallNorth && ly < 2 && Hash.Below(wx, wy, 0xF007, 100) < (ly == 0 ? 82 : 30))
+                    || (wallWest && lx < 2 && Hash.Below(wx, wy, 0xF008, 100) < (lx == 0 ? 70 : 18))
+                    || (wallEast && lx >= TS - 2 && Hash.Below(wx, wy, 0xF009, 100) < (lx == TS - 1 ? 70 : 18));
                 pixels[at] = dark ? Pack(look.Edge) : GroundColour(look, material, wx, wy);
                 what[ly * whatStride + lx] = dark ? (ushort)(material | Shaded) : material;
             }
         }
     }
+
+    // True if a wall of a known kind stands at a place. (What is beyond the edge of the world shades nothing.)
+    static bool Stands(in Around a, int tx, int ty) => a.Wall(tx, ty) is not (Tiles.None or Unknown);
 
     // Plain ground: a body tone, a tone darker in the patches that drift across it, and a grain of single
     // pixels a tone lighter and a tone darker strewn over both.

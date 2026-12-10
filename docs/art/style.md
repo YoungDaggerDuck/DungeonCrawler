@@ -8,11 +8,12 @@ picture is painted in code and every design is our own.
 
 ## What the references are
 
-Nineteen pictures the owner gave, in three groups (`references/README.md`):
+Twenty-five pictures the owner gave, in three groups (`references/README.md`):
 
 - **cohesive**: eight whole screens. The owner names the cave sandbox they come from as the game ours should
   look and play most like.
-- **terrain**: trees and what grows, as sheets. The cohesive screens are also measured for terrain, by parts.
+- **terrain**: trees and what grows, as sheets, and six screens of walls: a dug tunnel, blocks standing alone,
+  a lit room. The cohesive screens are also measured for terrain, by parts.
 - **creatures**: figures and creatures, as sheets and as moving pictures.
 
 ## What they show
@@ -25,14 +26,18 @@ Measured from the parts `references/parts.json` names, at one pixel to an art pi
 **A figure** is about 20 pixels high and 13 wide. About half of it is head. Its colours are bright and
 saturated, and its edge is a darker shade of the colour beside it. It has no black outline.
 
-**A wall** is not raised up the screen.
-- A wall with open ground south of it shows a front face on its own tile and a cap 4 to 6 pixels higher: 20 to
-  22 pixels in all.
-- Any other wall shows only its top, which is black, with a thin lit rim where it meets open ground: 3 to 6
-  pixels along the west and east of a room, 2 to 4 along its south side.
-- Where floor meets wall the line is ragged.
+**A wall** is a block about a tile and a half tall. `walls.md` has every picture's measurements and what is
+drawn in each case; in short:
+- Its top is drawn half a tile up the screen (7.5 to 9 pixels), so a wall hides half a tile of what is north
+  of it. A block standing alone is 1.56 to 1.63 tiles tall: a top of 8 over a face of 17.
+- A wall with open ground south of it shows a front face a tile high (15.5 to 18) on its own tile, and above
+  the face a lit edge of its top, 4 to 5 pixels deep.
+- A top is black, with a lit rim where it meets open ground: 3 to 6 pixels along the west and east of a room,
+  2 to 4 along its south side. However bright the room, the top beyond the rim stays black.
+- Only the south side of a wall is ever seen as a face. Its other sides are edges of its top.
+- Where floor meets wall, and where a top ends, the line is ragged.
 - The rock of a face is a few large lumps, 12 to 18 pixels across, with dark gaps between them, each lump
-  nearly flat. A face is darker towards its top, where it falls away into the black.
+  nearly flat.
 
 **A cave floor** is one warm tone with a fine grain all over it, a few thin dark cracks, and no grid to be seen.
 
@@ -61,8 +66,8 @@ The owner's, which no reference is needed for. The art lab checks each one (`pro
 
 1. **No ink outlines.** A thing ends in a darker shade of its own colour. At most a tenth of a thing's edge is
    near black.
-2. **Hard edges on what stands.** Every pixel of a wall's face, an object or a figure is wholly there or wholly
-   not (the standing pass keeps a pixel or drops it).
+2. **Hard edges on what stands.** Every pixel of a wall, an object or a figure is wholly there or wholly not
+   (the cut-out depth mode keeps a pixel or drops it).
 3. **No pure black in a thing.** The darkest tone of a thing is a dark colour. Pure black (`Palette.Void`) is
    only for what is not seen: a wall's top away from its rim, the depth of a pit.
 4. **Nothing repeats from tile to tile.** Terrain is painted from its place in the world; two tiles side by

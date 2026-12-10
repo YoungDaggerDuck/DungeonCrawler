@@ -4,6 +4,22 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Walls as blocks
+
+- A wall is a block a tile and a half tall on the screen: its top is drawn half a tile up, over a face a tile
+  high on its own tile. A wall hides half a tile of what is north of it. `Look.TopRise`; `CapH` is gone.
+- A top is dark with a lit rim where it meets open ground, and a lit lip above its face. A block alone shows a
+  ring of rim round a dark middle; a tunnel one tile wide shows half its floor east to west and all of it
+  north to south.
+- The ground's picture is floor alone, shaded at the foot of walls. Walls are a pass of their own, a quad to a
+  row of a chunk, drawn before the light.
+- One picture of light for ground and walls, made as the screen shows the world: a wall's top shows the light
+  of the room it borders, and a lit room does not glow over its wall onto the floor behind.
+- The pointer finds a wall by its top or its face, where they are drawn. Marks and cracks follow.
+- `docs/art/walls.md`: what all twenty-five references show of walls, picture by picture, and what is drawn in
+  each case. Six more references, of walls. The art lab measures a block alone and the lip above a face, and
+  its sheet has a scene of every case.
+
 ### Milestone 7: a first area, and the first playable
 
 - A world from a seed: a plan (chambers chosen by cost, passages that join every one, what lives where), and

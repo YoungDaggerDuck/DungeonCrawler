@@ -4,6 +4,7 @@
 // This file is the hub: the table. The measuring is in
 //   Measures.Texture.cs   grain, specks, details, repeating: how a surface is made
 //   Measures.Colour.cs    how bright, how strongly coloured and what hue the lit part of a surface is
+//   Measures.Block.cs     a wall as a block: its height, its top, the lit edge above its face
 //   Measures.Sprite.cs    a thing with a silhouette: its edge, its tones, its light
 //   Measures.Scene.cs     a whole screen: how much is dark, how bright and how coloured the rest is
 
@@ -23,6 +24,10 @@ public static partial class Measures
         new("lit-colour", "%", "How strongly coloured that brightest quarter is.", Surfaces, false, LitColour),
         new("lit-hue", "degrees", "Its hue: 0 is red, 30 orange, 60 yellow, 240 blue. Shown, never scored: each material has its own.", Surfaces, false, LitHue) { Sense = Sense.Shown },
         new("face-to-floor", "ratio", "How bright a wall's face is against the floor at its foot. Under 1 the wall is the darker.", ["wall-and-floor"], false, FaceToFloor),
+        new("lip-rows", "pixels", "How many rows of a wall's top show lit above its face: the block's front edge. With none, a wall is a flat face with nothing behind it.", ["wall-and-floor"], false, LipRows),
+        new("block-height", "tiles", "How tall a block alone stands on the screen, its top and its face together, against its width.", ["block"], false, BlockHeight),
+        new("top-share", "%", "How much of a block's height is its top, the rest being its face.", ["block"], false, TopShare),
+        new("top-dark", "%", "The share of a block's top that is dark: its middle, inside the lit rim.", ["block"], false, TopDark),
 
         new("colours", "count", "How many colours the thing is painted with.", Sprites, true, Colours),
         new("edge-black", "%", "The share of the silhouette's edge that is near black: an ink outline.", Sprites, true, EdgeBlack) { Sense = Sense.AtMost },

@@ -40,7 +40,7 @@ public static class TerrainLooks
         [Tiles.StoneWall] = new WallLook
         {
             Crack = Rgba.Hex("#2c2840"), Shade = Rgba.Hex("#423d5a"), Mid = Palette.Stone[2], Light = Rgba.Hex("#57527a"), Glint = Palette.Stone[3],
-            RimDark = Rgba.Hex("#3a3552"), RimLight = Rgba.Hex("#57527a"),
+            RimDark = Rgba.Hex("#4a4566"), RimLight = Rgba.Hex("#64608a"),
             Rubble = Palette.Stone[3],
             LumpWidth = 18, LumpHeight = 14,
         },

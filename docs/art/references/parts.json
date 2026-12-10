@@ -1,5 +1,5 @@
 {
-  "about": "The parts of the reference pictures that the art lab measures. tools/artlab/prepare_references.py cuts each one out and reduces it to art pixels, as parts/<name>.png. A box is [x, y, width, height] in the picture's own pixels; scale is how many of those make one art pixel. 'exact' parts keep every art pixel as the picture has it and feed the measures that look at single pixels; the others are averaged and feed only the measures of colour and layout. 'keys' are the flat colours to cut a sprite out of: its background, and the shadow drawn under it.",
+  "about": "The parts of the reference pictures that the art lab measures. tools/artlab/prepare_references.py cuts each one out and reduces it to art pixels, as parts/<name>.png. A box is [x, y, width, height] in the picture's own pixels; scale is how many of those make one art pixel. 'exact' parts keep every art pixel as the picture has it and feed the measures that look at single pixels; the others are averaged and feed only the measures of colour and layout. 'keys' are the flat colours to cut a sprite out of: its background, and the shadow drawn under it. 'marks' name rows of a part, in art pixels from its top: 'top', 'face' and 'floor' for a wall with the floor at its foot, and 'face' for a block alone.",
   "parts": [
     { "name": "scene-cave-room",    "picture": "cohesive/01-cave-room.webp",    "group": "cohesive", "kind": "scene", "width": 480 },
     { "name": "scene-forest-ruins", "picture": "cohesive/02-forest-ruins.png",  "group": "cohesive", "kind": "scene", "width": 480 },
@@ -21,10 +21,16 @@
     { "name": "face-house-a",    "picture": "cohesive/03-shore-house.png", "group": "terrain", "kind": "face", "scale": 4, "box": [1000, 640, 240, 64] },
     { "name": "face-house-b",    "picture": "cohesive/03-shore-house.png", "group": "terrain", "kind": "face", "scale": 4, "box": [1440, 640, 260, 64] },
 
-    { "name": "wall-and-floor-cave", "picture": "cohesive/01-cave-room.webp", "group": "terrain", "kind": "wall-and-floor", "scale": 4, "exact": true, "box": [920, 232, 400, 248], "marks": { "face": [4, 18], "floor": [24, 40] } },
+    { "name": "wall-and-floor-cave", "picture": "cohesive/01-cave-room.webp", "group": "terrain", "kind": "wall-and-floor", "scale": 4, "exact": true, "box": [920, 212, 400, 268], "marks": {"top": [0, 9], "face": [11, 25], "floor": [29, 46]} },
     { "name": "rim-cave-west",   "picture": "cohesive/01-cave-room.webp", "group": "terrain", "kind": "rim", "scale": 4, "exact": true, "box": [584, 420, 64, 320] },
     { "name": "rim-cave-south",  "picture": "cohesive/01-cave-room.webp", "group": "terrain", "kind": "rim", "scale": 4, "exact": true, "box": [720, 764, 480, 56] },
 
+    { "name": "wall-and-floor-tunnel", "picture": "terrain/20-dug-tunnel.jpg", "group": "terrain", "kind": "wall-and-floor", "scale": 4.33, "box": [1034, 440, 220, 142], "marks": {"top": [0, 8], "face": [10, 23], "floor": [25, 30]} },
+    { "name": "block-stone", "picture": "terrain/25-four-blocks.jpg", "group": "terrain", "kind": "block", "scale": 13.03, "box": [1149, 370, 208, 330], "marks": {"face": [8, 24]} },
+    { "name": "block-earth", "picture": "terrain/25-four-blocks.jpg", "group": "terrain", "kind": "block", "scale": 13.03, "box": [1358, 370, 208, 330], "marks": {"face": [8, 24]} },
+    { "name": "block-blue", "picture": "terrain/25-four-blocks.jpg", "group": "terrain", "kind": "block", "scale": 13.03, "box": [1566, 370, 208, 330], "marks": {"face": [8, 24]} },
+    { "name": "block-moss", "picture": "terrain/25-four-blocks.jpg", "group": "terrain", "kind": "block", "scale": 13.03, "box": [1775, 370, 208, 330], "marks": {"face": [8, 24]} },
+    { "name": "block-placed", "picture": "terrain/21-placed-block.jpg", "group": "terrain", "kind": "block", "scale": 8.66, "box": [1097, 374, 138, 225] },
     { "name": "golem-ice",  "picture": "creatures/13-ice-golem.png",      "group": "creatures", "kind": "sprite", "scale": 4, "exact": true, "keys": [[255, 255, 255]] },
     { "name": "fox-back",   "picture": "creatures/16-fox-directions.gif", "group": "creatures", "kind": "sprite", "scale": 4, "exact": true, "keys": [[157, 157, 157], [116, 117, 124]], "box": [264, 24, 72, 100] },
     { "name": "fox-side",   "picture": "creatures/16-fox-directions.gif", "group": "creatures", "kind": "sprite", "scale": 4, "exact": true, "keys": [[157, 157, 157], [116, 117, 124]], "box": [116, 84, 132, 100] },

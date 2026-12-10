@@ -168,10 +168,10 @@ public static class ControlsTests
         input.Feed(new InputFrame { PadConnected = true });
         controls.Frame(input, Window, play.Session);
         Check.That(controls.StickAims, "A stick at rest still aims where it last pointed.");
-        input.Feed(new InputFrame { MouseX = 30, MouseY = 30 });
+        input.Feed(new InputFrame { MouseX = (2 * TS + 5) * 3, MouseY = (3 * TS + 4) * 3 }); // open floor
         controls.Frame(input, Window, play.Session);
         Check.That(!controls.StickAims, "Moving the pointer takes the aim back.");
-        Check.Near(10, play.Session.Input.AimX, 1e-9, "And the aim is under the pointer again.");
+        Check.Near(2 * TS + 5, play.Session.Input.AimX, 1e-9, "And the aim is under the pointer again.");
 
         input.Feed(new InputFrame { PadConnected = true, RightTrigger = 0.9, PadButtons = Buttons.RightShoulder });
         controls.Frame(input, Window, play.Session);
@@ -232,7 +232,8 @@ public static class ControlsTests
         Check.That(ReferenceEquals(scene.Movers[0].Picture, scene.Figure(Heading.East)), "Walking east, the figure is its side.");
         Check.Near(play.Player.Body.Y + play.Player.Body.HalfH, scene.Movers[0].Y, 1e-9, "The figure stands on the south edge of its feet.");
         Check.Equal(1, scene.Lights.Count, "The player carries a light.");
-        Check.That(scene.Marks.Any(m => ReferenceEquals(m.Picture, art.TargetMark())), "The tile aimed at, within reach, is marked.");
+        Check.That(scene.Marks.Any(m => ReferenceEquals(m.Picture, art.TargetMark(global::Game.Art.Look.BlockHigh)) && m.Y == 3 * TS - global::Game.Art.Look.TopRise),
+            "The wall aimed at, within reach, is marked: round its top and its face, from where its top is drawn.");
         Check.That(!ReferenceEquals(scene.Figure(Heading.East), scene.Figure(Heading.West)), "Facing west is the side mirrored.");
 
         play.Walk(0, 0).Use().Step(0.1);

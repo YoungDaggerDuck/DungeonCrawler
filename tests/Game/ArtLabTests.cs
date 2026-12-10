@@ -68,7 +68,7 @@ public static class ArtLabTests
             Check.That(Lab.Groups.Contains(picture.GetProperty("group").GetString()), $"'{file}' is in one of the three groups.");
             count++;
         }
-        Check.Equal(19, count, "All nineteen reference pictures are named.");
+        Check.Equal(25, count, "All twenty-five reference pictures are named.");
 
         // Every part the lab measures is cut from a picture the manifest names.
         using var parts = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "parts.json")));

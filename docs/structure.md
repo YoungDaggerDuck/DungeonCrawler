@@ -155,6 +155,16 @@ it are that a place comes out the same whatever is painted with it, and that a c
 `TerrainPainter.Reads`.
 Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, decision 0013.
 
+### A wall is a block
+
+The ground's picture (`PaintGround`) is floor alone and runs on under the walls. A wall's picture
+(`PaintWalls`) is a tile wide and `Look.BlockHigh` high: its top, drawn `Look.TopRise` up the screen from
+where the wall stands, and under that its face if open ground is south of it (`TerrainPainter.IsFaced`). A top
+is dark with a lit rim where it meets open ground. Whatever must know where a wall is drawn asks `Look` for
+the rise and `View.TileAt` for the tile under a pointer; nothing works either out again.
+Shown by: `src/Game.Client/Art/Look.cs`, `Art/Terrain/TerrainPainter.Walls.cs`, `Rendering/View.cs`,
+`docs/art/walls.md`, decision 0021.
+
 ### Nothing has an outline
 
 A thing ends in a darker shade of its own colour, drawn as part of it. Pure black (`Palette.Void`) is only for
@@ -185,18 +195,22 @@ Shown by: `src/Game.Client/Rendering/ChunkBaker.cs`, `WorldRendererTests.ARender
 ### What stands has a base line, and nothing is sorted
 
 Everything that stands is one picture with the `y` where it meets the ground. It is drawn with one depth from
-that line, in the cut-out depth mode, in any order. So its pixels are each wholly there or wholly not. Of a
-wall only the front face stands, on its own tile; its top is flat and is part of the ground (decision 0012).
-Shown by: `src/Game.Client/Rendering/WorldRenderer.cs`, `ArtTests.WhatStandsHasHardEdges`.
+that line, in the cut-out depth mode, in any order. So its pixels are each wholly there or wholly not. Walls
+stand too, top and face as one picture, and are drawn in a pass of their own before the light: a row of walls
+in a baked chunk is one quad, with the row's south edge as its base line (decision 0021). Objects and movers
+come after the light, each tinted with the light where it stands, and are hidden where a wall is nearer.
+Shown by: `src/Game.Client/Rendering/WorldRenderer.cs`, `BakedChunk.cs`, `ArtTests.WhatStandsHasHardEdges`.
 
 ### Light is worked out from the tiles each frame
 
 A source's light is a stamp; the frame's light is the stamps added up and bounced, then made into a fine grid of
 four values to a tile from which the ground and everything standing on it are lit alike. A wall takes the light
-of the floor beside it, so none passes through (decision 0014). Nothing about light is stored except a still
-source's stamp, which is dropped when a tile changes inside its square. What glows has a second
-picture of its lit pixels. A flame's flicker and its frame come from the clock and its place.
-Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLightOnGround`), `tests/Game/LightTests.cs`.
+of the floor beside it, so none passes through (decision 0014). Ground and walls take one picture of light,
+composed as the screen shows the world: where a wall's top or face is drawn, the picture has that wall's
+light and not the light of the floor behind it (`LightField.Compose`, decision 0021). Nothing about light is
+stored except a still source's stamp, which is dropped when a tile changes inside its square. What glows has
+a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place.
+Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`.
 
 ### The session, and the order of a tick
 

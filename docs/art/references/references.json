@@ -247,6 +247,93 @@
       "height": 254,
       "bytes": 38985,
       "sha256": "9ef1a96d38955676ca0e32a31f09331d57a39a0c9d7f7b0e9b91ccf704103ca2"
+    },
+    {
+      "id": 20,
+      "file": "terrain/20-dug-tunnel.jpg",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "A tunnel dug through earth in the dark: a passage east to west one tile wide, and one north to south, lit only by what the player carries.",
+      "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",
+      "width": 2080,
+      "height": 1170,
+      "bytes": 97374,
+      "sha256": "5f2ba525d3bf97d86c4f8f4166e04194b3de2eb6684139b416de91c08103de7a",
+      "screenPixelsToArtPixel": 4.33
+    },
+    {
+      "id": 21,
+      "file": "terrain/21-placed-block.jpg",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "One block of blue stone set on a tiled floor beside a figure, in a built base.",
+      "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",
+      "width": 2080,
+      "height": 1170,
+      "bytes": 305392,
+      "sha256": "531154b32b5cca450ff6051f31cb11b6f0bed7fd1058e78a4893df50946937e2",
+      "screenPixelsToArtPixel": 8.66
+    },
+    {
+      "id": 22,
+      "file": "terrain/22-pink-room.jpg",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "A lit cave of pink ground: the wall north of it with its face, the walls east and south of it seen from above, and a pale block dug into.",
+      "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",
+      "width": 2080,
+      "height": 1170,
+      "bytes": 259860,
+      "sha256": "1f9f0473595a33e46e334cdf04f70e2ef92085576c98fc6fe52db3e31ed232ee"
+    },
+    {
+      "id": 23,
+      "file": "terrain/23-sand-blocks.jpg",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "Groups of sand-coloured wall blocks on open ground in dim light, each with its dark top and its face.",
+      "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",
+      "width": 2080,
+      "height": 1170,
+      "bytes": 257854,
+      "sha256": "0f2e64a952677057cda68baec233a398a1fdfd8f32276e91de1fcb8087964a24"
+    },
+    {
+      "id": 24,
+      "file": "terrain/24-torch-and-south-edge.jpg",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "A figure with a torch at the south edge of a lit floor: the top of the wall south of it shows as a band, then dark.",
+      "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",
+      "width": 2080,
+      "height": 1170,
+      "bytes": 190100,
+      "sha256": "4303d9c71feebfe0c99c5136b0f847c107e05e56d82f9ab379c65119a83fc2b9"
+    },
+    {
+      "id": 25,
+      "file": "terrain/25-four-blocks.jpg",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "Four blocks of different stone and earth in a row on a tiled floor, each alone: a top with a dark middle over a face a tile high.",
+      "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",
+      "width": 2080,
+      "height": 1170,
+      "bytes": 258365,
+      "sha256": "c3fbd372b2c858b1a3b0dadd9485cb7b2f712a83b0fe2fd7f08218fb71e69916",
+      "screenPixelsToArtPixel": 13.03
     }
   ]
 }

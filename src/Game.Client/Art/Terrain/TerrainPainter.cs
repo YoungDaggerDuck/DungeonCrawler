@@ -1,23 +1,27 @@
-// Paints terrain: the ground of a stretch of tiles, and the faces of the walls that stand on it. It is the
-// one place where what the terrain looks like is decided; ChunkBaker (in Rendering) calls it to fill a
-// chunk's two pictures, and the art lab calls it to look at the terrain alone.
+// Paints terrain: the ground of a stretch of tiles, and the walls that stand on it. It is the one place where
+// what the terrain looks like is decided; ChunkBaker (in Rendering) calls it to fill a chunk's two pictures,
+// and the art lab calls it to look at the terrain alone.
 //
 // Nothing here is painted from a set of tile pictures. Every pixel takes its colour from its place in the
 // world and from the tiles round it (docs/decisions/0013-terrain-from-the-world.md). So:
 //   - texture runs across tile borders with no seam and never repeats;
-//   - where two materials meet, the join is ragged: the higher-ranking one bulges over the lower (Wobble.cs);
+//   - where two materials meet, the join is ragged (Wobble.cs);
 //   - the same pixel always comes out the same, whichever rectangle it is repainted as part of, which is what
 //     lets a change repaint a few tiles and not a whole chunk.
 //
-// A wall is drawn as the owner's references draw one (docs/decisions/0012-walls-on-their-own-tiles.md):
-//   - a wall with open ground south of it shows a front face, on its own tile, and a cap a few pixels higher;
-//   - every other wall shows only its top, which is dark, with a thin lit rim where it meets open ground.
-// The tops are flat, so they are part of the ground's picture. Only faces stand.
+// A wall is a block, drawn as the owner's references draw one (docs/decisions/0021-walls-are-blocks.md, and
+// docs/art/walls.md for the measurements):
+//   - every wall's top is drawn Look.TopRise up the screen from where the wall stands. It is dark, with a lit
+//     rim along each edge that meets open ground;
+//   - a wall with open ground south of it shows a front face, a tile high, on its own tile, with a band of
+//     its top above the face.
+// So walls are no part of the ground's picture: each has a picture of its own, a tile wide and BlockHeight
+// high, which stands. The ground's picture is the floor alone, and runs on under the walls.
 //
 // This file is the hub: reading the tiles round a rectangle once, so that the painting never asks the world,
 // and the distances the edges are measured with.
-//   TerrainPainter.Ground.cs   the ground, its rims, wall tops, pits, the foot of a wall, small details
-//   TerrainPainter.Walls.cs    a wall's front face and cap
+//   TerrainPainter.Ground.cs   the ground, pits, the shade and the rubble at the foot of a wall, small details
+//   TerrainPainter.Walls.cs    a wall's top and its front face
 
 using Engine.Graphics;
 using Game.Content;

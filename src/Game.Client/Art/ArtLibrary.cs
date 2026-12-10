@@ -108,15 +108,19 @@ public sealed class ArtLibrary
         return picture;
     }
 
-    /// <summary>The mark round the tile the player aims at: four corners, a tile square.</summary>
-    public PixelCanvas TargetMark()
+    /// <summary>
+    /// The mark round what the player aims at: four corners, a tile wide. It is a tile high for a tile of
+    /// floor, and as high as is asked for a wall, whose picture stands taller than its tile.
+    /// </summary>
+    public PixelCanvas TargetMark(int high = Look.TS)
     {
-        if (!marks.TryGetValue("target", out PixelCanvas? picture))
+        string key = "target" + high;
+        if (!marks.TryGetValue(key, out PixelCanvas? picture))
         {
-            const int size = Look.TS;
-            picture = new PixelCanvas(size, size);
+            const int wide = Look.TS;
+            picture = new PixelCanvas(wide, high);
             Rgba light = Palette.Bone[3].WithAlpha(230), shade = Palette.Bone[1].WithAlpha(230);
-            foreach ((int cx, int cy, int dx, int dy) in new[] { (0, 0, 1, 1), (size - 1, 0, -1, 1), (0, size - 1, 1, -1), (size - 1, size - 1, -1, -1) })
+            foreach ((int cx, int cy, int dx, int dy) in new[] { (0, 0, 1, 1), (wide - 1, 0, -1, 1), (0, high - 1, 1, -1), (wide - 1, high - 1, -1, -1) })
             {
                 for (int i = 0; i < 4; i++)
                 {
@@ -124,7 +128,7 @@ public sealed class ArtLibrary
                     picture.SetPixel(cx, cy + dy * i, i == 3 ? shade : light);
                 }
             }
-            marks["target"] = picture;
+            marks[key] = picture;
             Painted++;
         }
         return picture;

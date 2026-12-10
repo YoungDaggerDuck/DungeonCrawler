@@ -1,6 +1,8 @@
 # 0012: A wall's face is drawn on its own tile, and its top is dark
 
-- **Status:** accepted; it replaces 0008, and it changes what the guide says in §5.1 and §5.5
+- **Status:** accepted; it replaces 0008, and it changes what the guide says in §5.1 and §5.5. Changed in part
+  by 0021: a wall's top is now drawn half a tile up the screen, in the walls' own pass, and `CapH` and
+  `WallRise` are gone. Which walls have a face, the dark top with its rim and the edge of the world stand.
 - **Date:** 2026-12-10
 
 ## Context

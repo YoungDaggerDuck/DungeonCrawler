@@ -98,13 +98,14 @@ public static class Subjects
         return Part(ground, 3 * TS, 5 * TS, 10 * TS, 6 * TS);
     }
 
-    // A row of fourteen walls of one kind, each showing its face, side by side.
+    // A row of fourteen walls of one kind, each showing its face, side by side: the faces alone, without
+    // the band of top above them.
     static PixelCanvas Faces(char letter)
     {
         World world = Map([.. Rows(2, letter), .. Rows(6, '.')]);
-        var faces = new PixelCanvas(16 * TerrainPainter.FaceWidth, 16 * TerrainPainter.FaceHeight);
-        TerrainPainter.PaintFaces(world, faces, 0, 0, 0, 0, 15, 15);
-        return Part(faces, TerrainPainter.FaceWidth, TerrainPainter.FaceHeight, 14 * TerrainPainter.FaceWidth, TerrainPainter.FaceHeight);
+        var walls = new PixelCanvas(16 * TerrainPainter.BlockWidth, 16 * TerrainPainter.BlockHeight);
+        TerrainPainter.PaintWalls(world, walls, 0, 0, 0, 0, 15, 15);
+        return Part(walls, TerrainPainter.BlockWidth, TerrainPainter.BlockHeight + Look.TopRise, 14 * TerrainPainter.BlockWidth, TS);
     }
 
     // A wall of one kind with the floor at its foot, as the game shows it.
@@ -115,7 +116,23 @@ public static class Subjects
         return new Subject(name, "terrain", "wall-and-floor", picture)
         {
             Ours = true, Lit = Under(picture, TorchLight),
-            Marks = new Dictionary<string, int[]> { ["face"] = [Look.CapH + 2, Look.CapH + 14], ["floor"] = [Look.WallRise + 4, Look.WallRise + 22] },
+            Marks = new Dictionary<string, int[]>
+            {
+                ["top"] = [0, Look.TopRise - 1], ["face"] = [Look.TopRise + 2, Look.TopRise + 14], ["floor"] = [Look.BlockHigh + 4, Look.BlockHigh + 22],
+            },
+        };
+    }
+
+    // One wall of a kind alone on open ground: its own picture, its top over its face. Where its ragged
+    // outline is clear nothing is measured, as nothing of a reference block's surroundings is.
+    static Subject Block(string name, char wall)
+    {
+        World world = Map(".....", ".....", ".." + wall + "..", ".....", ".....");
+        PixelCanvas picture = TerrainPainter.BlockAlone(world, 2, 2);
+        return new Subject(name, "terrain", "block", picture)
+        {
+            Ours = true, Lit = Under(picture, TorchLight),
+            Marks = new Dictionary<string, int[]> { ["face"] = [Look.TopRise, Look.BlockHigh - 1] },
         };
     }
 
@@ -134,6 +151,8 @@ public static class Subjects
             Surface("face-clay", "face", Faces('e')),
             Surface("face-slate", "face", Faces('#'), "lit-colour"),
             WallAndFloor("wall-and-floor-clay", 'e', art),
+            Block("block-clay", 'e'),
+            Block("block-slate", '#'),
         };
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
@@ -167,6 +186,26 @@ public static class Subjects
         "#eeeee...#.,,,........e#",
         "########################");
 
+    /// <summary>
+    /// Every case a wall is seen in (docs/art/walls.md), in one small world: blocks alone and in twos, thin
+    /// walls both ways, a thick block, tunnels one tile wide east to west and north to south, and rooms
+    /// with their walls seen from inside.
+    /// </summary>
+    public static readonly TextMap Walls = new(
+        "eeeeeeeeeeeeeeeeeeeeeeee",
+        "e........eeeeeeeeeeeeeee",
+        "e..#.....e............ee",
+        "e........eeeeee.eeeeeeee",
+        "e....ee..eeeeee.eeeeeeee",
+        "e....ee..eeeeee.eeeeeeee",
+        "e.e......eeeeee.eeeeeeee",
+        "e.e......e............ee",
+        "e.e..e.e.eeeeeeeeeeeeeee",
+        "e........e,,,,,,,,,,,,ee",
+        "e..eee...e,,,,#,,,,,,,ee",
+        "e........e,,,,,,,,,,,,ee",
+        "eeeeeeeeeeeeeeeeeeeeeeee");
+
     /// <summary>The stress scenes, painted as the overview paints them, with their names.</summary>
     public static List<(string Name, PixelCanvas Picture)> Stress()
     {
@@ -174,6 +213,7 @@ public static class Subjects
         var scenes = new List<(string, PixelCanvas)>
         {
             ("meetings", Overview.Paint(Meetings.ToWorld(), art, 0, 0, Meetings.Width, Meetings.Height)),
+            ("walls", Overview.Paint(Walls.ToWorld(), art, 0, 0, Walls.Width, Walls.Height)),
         };
         // A scattering of everything: nothing here is designed, so whatever can go wrong with a neighbour does.
         var random = new Engine.Mulberry32(2026);

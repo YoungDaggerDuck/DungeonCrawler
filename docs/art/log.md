@@ -3,6 +3,40 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 3: walls as blocks (2026-12-10, pinned)
+
+The owner saw the first area and said the walls "look too much like thin wallpaper rather than blocks", sent
+six more pictures of walls, and asked for every reference to be gone through. `walls.md` is that reading and
+decision 0021 what it led to: a wall's top is drawn half a tile up the screen, over a face a tile high.
+
+| Group | Round 2 | Round 3 |
+| --- | --- | --- |
+| terrain | 0.94 | 0.96 |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+
+New measures, each of ours inside what the references show: `block-height` 1.50 tiles (1.56 to 1.63),
+`top-share` 33 % (32 %), `top-dark` 20 % (6 to 21 %), `lip-rows` 4 (4 to 5).
+
+**What the lab said that the eye had missed.**
+- The first block's top was 37 to 40 % dark against the references' 6 to 21 %. The measure was taking floor
+  seen through the top's ragged outline for dark; measured as a block alone, and with thicker rims on a small
+  top, it came to 20 %.
+- Only three rows showed lit above a face where the references show four or five. The lip was widened.
+
+**What the eye said that the lab had missed.**
+- A lit room glowed over the top of its own north wall onto the floor behind. The band above a face now takes
+  half the light at the face's foot.
+- A rim ended in a comb of single black pixels. Its last pixel now breaks up through the wall's crack tone.
+- Two models were painted and dropped before this one: a top with its whole surface lit, and a short face
+  under a full top. Neither is what the pictures show (`walls.md`).
+
+**Seen at the end of the round, and the next round's work** (the owner said the same on seeing it):
+- A block alone is boxy: square corners with random nicks, and its top is the same tone as its face with a
+  hard black slit across it, so the whole reads as one tall rectangle and not as a top over a square face.
+- Edges are gritty, not flowing: every outline is a straight line roughened pixel by pixel.
+- Two kinds of wall side by side meet at a straight seam.
+
 ## Round 2: a creature and the first items (2026-12-10, pinned)
 
 Added with milestones 5 and 6: the mossback in three facings, and pictures for the pick, the sword, the bow,

@@ -1,5 +1,5 @@
 // What a kind of wall looks like, as data: the tones of its front face, the size of the lumps the face is
-// made of, the tones of the thin rim its top shows, and the rubble it leaves on the floor at its foot.
+// made of, the tones of the lit rim its top shows, and the rubble it leaves on the floor at its foot.
 // TerrainLooks.cs is the table; TerrainPainter.Walls.cs paints from it.
 
 using Engine.Graphics;
@@ -15,7 +15,7 @@ public sealed record WallLook
     public required Rgba Light { get; init; }
     public required Rgba Glint { get; init; }
 
-    /// <summary>The thin lit rim that a wall's top shows where it meets open ground.</summary>
+    /// <summary>The lit rim that a wall's top shows along each edge that meets open ground, and above its own face.</summary>
     public required Rgba RimDark { get; init; }
     public required Rgba RimLight { get; init; }
 
