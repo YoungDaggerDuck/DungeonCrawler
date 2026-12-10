@@ -173,8 +173,11 @@ public static class PlayTests
         Check.That(!seen.UsePressed && !seen.InteractPressed && seen.Slot == null, "What was pressed is spent.");
     }
 
-    // The script of the tunnel: walk to the earth, dig three tiles east, walk in, set a torch.
-    static ulong Tunnel(out Play play, List<PixelFrame>? frames = null)
+    /// <summary>
+    /// The script of the tunnel: walk to the earth, dig three tiles east, walk in, set a torch. `eachTick` is
+    /// called after every tick, for a test that wants to look at the run as it goes.
+    /// </summary>
+    public static ulong Tunnel(out Play play, Action<Play>? eachTick = null)
     {
         play = Digger();
         Play p = play;
@@ -183,7 +186,7 @@ public static class PlayTests
             for (int tick = 0; tick < 600 && !done(); tick++)
             {
                 p.Session.Step();
-                if (frames != null && p.Session.TickNo % 12 == 0) frames.Add(new PixelFrame(p.Session.TickNo));
+                eachTick?.Invoke(p);
             }
             Check.That(done(), what);
         }
@@ -200,12 +203,14 @@ public static class PlayTests
         }
         p.Walk(0, 0).Hold(Items.Torch).PointAt(5, 2).Use();
         Until(() => p.World.GetTile(TileLayer.Object, 5, 2) == Tiles.Torch, "The player sets a torch in the tunnel.");
-        p.Use(false).Step(0.5);
+        p.Use(false);
+        for (int tick = 0; tick < 30; tick++)
+        {
+            p.Session.Step();
+            eachTick?.Invoke(p);
+        }
         return p.Session.Hash();
     }
-
-    /// <summary>A moment of a scripted run, for a test that wants to look at it.</summary>
-    public readonly record struct PixelFrame(long Tick);
 
     [Test]
     public static void AScriptedPlayerDigsATunnelAndSetsATorch()

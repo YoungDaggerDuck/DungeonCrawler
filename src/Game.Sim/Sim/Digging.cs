@@ -49,6 +49,19 @@ public sealed class Digging
     /// <summary>How many struck tiles are being kept track of.</summary>
     public int Count => struck.Count;
 
+    /// <summary>Every tile that has been struck and has not healed, with how much of its health is left, from 0 to 1: for the client to show.</summary>
+    public IEnumerable<(int X, int Y, double Left)> Hurt
+    {
+        get
+        {
+            foreach (var (place, state) in struck)
+            {
+                ushort tile = s.World.GetTile(place.Layer, place.X, place.Y);
+                if (tile != Tiles.None) yield return (place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health);
+            }
+        }
+    }
+
     /// <summary>What a strike would land on at a tile: its wall if it has one, else its object. Nothing if neither can be dug.</summary>
     public (TileLayer Layer, TileKind Kind)? TargetAt(int x, int y)
     {

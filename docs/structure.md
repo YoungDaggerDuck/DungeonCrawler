@@ -34,12 +34,14 @@ Inside `Game.Sim` and `Game.Client` the layers are folders, and a lower one neve
 Game.Sim/Content     what things are: tables of records. Data only            Tiles.cs, TileKind.cs
 Game.Sim/Worlds      tiles in chunks, the one door for change                 World.cs, Chunk.cs
 Game.Sim/Gen         worlds from a seed; maps written as text                 TextMap.cs
-Game.Sim/Sim         the session and its systems (from milestone 5)
+Game.Sim/Sim         the session and its systems: everything that happens       GameSession.cs, Player.cs, Body.cs
 ------------------   the compiler holds this line
 Game.Client/Art      every picture of a thing, painted in code                ArtLibrary.cs is the one door
 Game.Client/Art/Terrain  ground and walls, painted from the world             TerrainPainter.cs, TerrainLooks.cs
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
-Game.Client/Program  the window, the command line, the demo world
+Game.Client/Input    keys, mouse and gamepad turned into the player's intents   Controls.cs
+Game.Client/Ui       the interface, drawn from a layout                         HotbarLayout.cs, HotbarView.cs
+Game.Client/Program  the window, the frame, the command line, the demo world    App.cs, Ticker.cs
 ```
 
 ## Every new thing answers four questions
@@ -195,6 +197,46 @@ of the floor beside it, so none passes through (decision 0014). Nothing about li
 source's stamp, which is dropped when a tile changes inside its square. What glows has a second
 picture of its lit pixels. A flame's flicker and its frame come from the clock and its place.
 Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLightOnGround`), `tests/Game/LightTests.cs`.
+
+### The session, and the order of a tick
+
+`GameSession` makes every system, each a class given the session, and they reach each other through it.
+`Step` is one tick, and the order of everything is written out in it, top to bottom. Nothing registers itself.
+Chance comes from the one `Mulberry32` the session is given.
+Shown by: `src/Game.Sim/Sim/GameSession.cs`, `Digging.cs`, `Drops.cs`.
+
+### Input is three steps, and the simulation reads only intents
+
+`InputState` (engine) says what the hardware did, from frames of plain data. `Controls` (client) decides what
+that means now. `PlayerInput` (simulation) holds the intents. The simulation never reads a key, and tests
+write intents directly. A press is kept until a step has seen it.
+Shown by: `src/Engine.Fna/Input/InputState.cs`, `src/Game.Client/Input/Controls.cs`, `src/Game.Sim/Sim/PlayerInput.cs`, `tests/Game/ControlsTests.cs`.
+
+### A play test steps a session by intents
+
+`new Play(map)` is a session in a world written as text. A test stands the player somewhere, points at a
+tile, holds something, and steps for some seconds or until something comes true. The same script played twice
+gives the same hash.
+Shown by: `tests/Support/Play.cs`, `tests/Game/PlayTests.cs`.
+
+### What moves is drawn between ticks, by looking
+
+The simulation steps in fixed ticks (`Ticker`); `Scene` makes the frame's movers, lights and marks from the
+session, each between where it was a tick ago and where it is now. A thing of the simulation has no picture
+and knows nothing of being drawn.
+Shown by: `src/Game.Client/Program/Ticker.cs`, `src/Game.Client/Rendering/Scene.cs`, `tests/Game/PlayFilmTests.cs`.
+
+### The interface is drawn from a layout
+
+A layout is a record of every position, worked out from the window's size and the interface's scale. Drawing
+and clicking read the same record. The interface acts on input first, and a click it takes never reaches the world.
+Shown by: `src/Game.Client/Ui/HotbarLayout.cs`, `HotbarView.cs`, `src/Game.Client/Program/App.cs` (`Update`).
+
+### Content names things by string
+
+An item names the tile it places, and a tile the item it drops, by name. The layer above looks the name up; a
+test checks that every name is answered and every item has its picture.
+Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInTheTablesIsAnswered`.
 
 ### A test world is a map written as text
 
