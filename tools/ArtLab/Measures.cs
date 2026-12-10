@@ -5,6 +5,7 @@
 //   Measures.Texture.cs   grain, specks, details, repeating: how a surface is made
 //   Measures.Colour.cs    how bright, how strongly coloured and what hue the lit part of a surface is
 //   Measures.Block.cs     a wall as a block: its height, its top, the lit edge above its face
+//   Measures.Edge.cs      the edge of a wall's top: whether it runs in stones or in grit
 //   Measures.Sprite.cs    a thing with a silhouette: its edge, its tones, its light
 //   Measures.Scene.cs     a whole screen: how much is dark, how bright and how coloured the rest is
 
@@ -28,6 +29,9 @@ public static partial class Measures
         new("block-height", "tiles", "How tall a block alone stands on the screen, its top and its face together, against its width.", ["block"], false, BlockHeight),
         new("top-share", "%", "How much of a block's height is its top, the rest being its face.", ["block"], false, TopShare),
         new("top-dark", "%", "The share of a block's top that is dark: its middle, inside the lit rim.", ["block"], false, TopDark),
+        new("edge-run", "pixels", "How long a level stretch is of the line where the dark ends along a wall's top, before the line steps. Short is a line roughened pixel by pixel; long is one ruled straight.", ["rim"], false, EdgeRun),
+        new("edge-bumps", "pixels", "How far that line wanders from its own slow drift: the size of its bumps.", ["rim"], false, EdgeBumps),
+        new("edge-alone", "%", "The share of that line's pixels that stand alone, out of line with both the pixels beside them: grit.", ["rim"], false, EdgeAlone) { Sense = Sense.AtMost },
 
         new("colours", "count", "How many colours the thing is painted with.", Sprites, true, Colours),
         new("edge-black", "%", "The share of the silhouette's edge that is near black: an ink outline.", Sprites, true, EdgeBlack) { Sense = Sense.AtMost },

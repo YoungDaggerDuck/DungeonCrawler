@@ -1,10 +1,12 @@
 // The ground's picture: everything that lies flat. The hub is TerrainPainter.cs.
 //
 // A pixel is one of these, decided in this order:
-//   under a wall     the wall's darkest tone: walls stand over the ground's picture, and this shows only
-//                    through the gaps of their ragged outlines
+//   under a wall     along the wall's open sides, the floor beside it run on a few pixels under it and
+//                    shaded: rock does not reach the edges of its tiles (TerrainPainter.Shape.cs), and this
+//                    is what shows past its rounded corners and between its stones. Further in, the wall's
+//                    darkest tone, which is never seen
 //   ground           its own tile's ground, unless a higher-ranking ground beside it bulges in; darker at
-//                    the rim of a ground that lies over a lower one, and in the shade at the foot of a wall
+//                    the rim of a ground that lies over a lower one, and in the shadow of a wall (Shadow)
 //   a pit            dark, with the cut edge of the ground showing along its north side
 //
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
@@ -63,7 +65,55 @@ public static partial class TerrainPainter
     {
         ushort wall = a.Wall(tx, ty);
         if (wall == Tiles.None) OpenTile(a, tx, ty, pixels, stride, what, whatStride);
-        else Fill(pixels, stride, what, whatStride, Pack(wall == Unknown ? Palette.Void : TerrainLooks.Wall(wall).Crack), NotGround);
+        else if (wall == Unknown) Fill(pixels, stride, what, whatStride, Pack(Palette.Void), NotGround);
+        else UnderWall(a, tx, ty, wall, pixels, stride, what, whatStride);
+    }
+
+    // As far in from a tile's edge as the outline of rock ever stands back, and a pixel and a half more.
+    const int FootReach = Wobble.SwayReach + GapNotch + 12;
+
+    // Under a wall: the floor of the nearest open tile, run on under the wall's edge and shaded where the
+    // rock stands, and the wall's darkest tone further in.
+    static void UnderWall(in Around a, int tx, int ty, ushort wall, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
+    {
+        uint under = Pack(TerrainLooks.Wall(wall).Crack);
+        int opens = Opens(a, tx, ty);
+        for (int ly = 0; ly < TS; ly++)
+        {
+            what.Slice(ly * whatStride, TS).Fill(NotGround);
+            for (int lx = 0; lx < TS; lx++)
+            {
+                int depth = Depth(lx, ly, opens, CornerRadius), at = ly * stride + lx;
+                if (depth > FootReach)
+                {
+                    pixels[at] = under;
+                    continue;
+                }
+
+                ushort ground = Tiles.None;
+                int nearest = int.MaxValue;
+                for (int oy = -1; oy <= 1; oy++)
+                {
+                    for (int ox = -1; ox <= 1; ox++)
+                    {
+                        if ((ox == 0 && oy == 0) || a.IsWall(tx + ox, ty + oy)) continue;
+                        int d = Distance(lx, ly, ox, oy);
+                        if (d < nearest) (nearest, ground) = (d, a.Ground(tx + ox, ty + oy));
+                    }
+                }
+                if (ground == Tiles.None)
+                {
+                    pixels[at] = Pack(Palette.Void); // beside a pit
+                    continue;
+                }
+
+                // Under the rock's own edge the floor is as dark as at a wall's foot, and for a pixel or two
+                // out from it, where a rounded corner lets it show, it is in the wall's shadow.
+                GroundLook look = TerrainLooks.Ground(ground);
+                int wx = tx * TS + lx, wy = ty * TS + ly, outside = Wobble.Sway(wx, wy) - depth;
+                pixels[at] = Pack(outside < 4 ? look.DeepShadow : outside < 14 ? look.Shadow : look.Edge);
+            }
+        }
     }
 
     static void Fill(Span<uint> pixels, int stride, Span<ushort> what, int whatStride, uint colour, ushort kind)
@@ -99,12 +149,13 @@ public static partial class TerrainPainter
                 else if (other < rank) lower[lowerCount++] = new Near(ox, oy, ground, other);
             }
         }
-        // A wall beside this tile shades the ground at its foot: a wall north of it by its face, and walls
-        // west and east of it by their sides. (South of it the ground is behind the wall's top, and not seen.)
-        bool wallNorth = Stands(a, tx, ty - 1), wallWest = Stands(a, tx - 1, ty), wallEast = Stands(a, tx + 1, ty);
+        // A wall beside this tile throws a shadow on it (Shadow). South of this tile a wall throws none that
+        // is seen: the ground there is behind the wall's top.
+        int walls = (Stands(a, tx, ty - 1) ? North : 0) | (Stands(a, tx - 1, ty) ? West : 0) | (Stands(a, tx + 1, ty) ? East : 0)
+            | (Stands(a, tx - 1, ty - 1) ? NorthWest : 0) | (Stands(a, tx + 1, ty - 1) ? NorthEast : 0);
         ushort north = a.Ground(tx, ty - 1);
 
-        if (higherCount == 0 && lowerCount == 0 && !wallNorth && !wallWest && !wallEast && own != Tiles.None)
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
@@ -151,15 +202,44 @@ public static partial class TerrainPainter
                 }
 
                 GroundLook look = TerrainLooks.Ground(material);
-                bool dark = depth < EdgeWidth
-                    || (wallNorth && ly < 2 && Hash.Below(wx, wy, 0xF007, 100) < (ly == 0 ? 82 : 30))
-                    || (wallWest && lx < 2 && Hash.Below(wx, wy, 0xF008, 100) < (lx == 0 ? 70 : 18))
-                    || (wallEast && lx >= TS - 2 && Hash.Below(wx, wy, 0xF009, 100) < (lx == TS - 1 ? 70 : 18));
-                pixels[at] = dark ? Pack(look.Edge) : GroundColour(look, material, wx, wy);
-                what[ly * whatStride + lx] = dark ? (ushort)(material | Shaded) : material;
+                int dark = Math.Max(depth < EdgeWidth ? 1 : 0, walls == 0 ? 0 : Shadow(lx, ly, walls, wx, wy));
+                pixels[at] = dark == 0 ? GroundColour(look, material, wx, wy) : Pack(dark == 1 ? look.Edge : dark == 2 ? look.Shadow : look.DeepShadow);
+                what[ly * whatStride + lx] = dark != 0 ? (ushort)(material | Shaded) : material;
             }
         }
     }
+
+    /// <summary>
+    /// How deep in a wall's shadow the pixel (lx, ly) of an open tile is, from 0 (none) to 2, given which of
+    /// the tiles north, west and east of it and across its two far corners hold walls. The light comes from
+    /// the upper left (engine guide §6). So the ground at the foot of a face is in shadow for a pixel and
+    /// shaded for two or three more; the ground east of a wall, on its far side from the light, the same;
+    /// and the ground west of a wall has only a thin line where the two meet. A shadow thins out by single
+    /// pixels at its edge, which is the one place where tones are mixed: the edge of a shadow is soft. (The
+    /// third and darkest tone is for the floor under the rock's own edge: UnderWall.)
+    /// </summary>
+    static int Shadow(int lx, int ly, int walls, int wx, int wy)
+    {
+        int shadow = 0;
+        if ((walls & North) != 0) shadow = Fall(ly, Hash.Below(wx, wy, 0xF007, 100));
+        if ((walls & West) != 0) shadow = Math.Max(shadow, Fall(lx, Hash.Below(wx, wy, 0xF008, 100)));
+        if ((walls & East) != 0)
+            shadow = Math.Max(shadow, lx == TS - 1 ? (Hash.Below(wx, wy, 0xF009, 100) < 75 ? 1 : 0) : lx == TS - 2 && Hash.Below(wx, wy, 0xF009, 100) < 18 ? 1 : 0);
+        // A wall across the north-west corner alone: its shadow falls into this tile's corner.
+        if ((walls & (NorthWest | North | West)) == NorthWest)
+        {
+            int away = Root[(2 * lx + 1) * (2 * lx + 1) + (2 * ly + 1) * (2 * ly + 1)];
+            shadow = Math.Max(shadow, away < 10 ? 2 : away < 26 && Hash.Below(wx, wy, 0xF00B, 100) < 70 ? 1 : 0);
+        }
+        // And across the north-east corner alone: only where the two meet.
+        if ((walls & (NorthEast | North | East)) == NorthEast && Root[(31 - 2 * lx) * (31 - 2 * lx) + (2 * ly + 1) * (2 * ly + 1)] < 10)
+            shadow = Math.Max(shadow, 1);
+        return shadow;
+    }
+
+    // A shadow by how many pixels out from the wall that throws it: dark for one, shaded for the next, and
+    // thinning out over two more.
+    static int Fall(int away, int chance) => away == 0 ? 2 : away == 1 ? 1 : away == 2 ? (chance < 60 ? 1 : 0) : away == 3 && chance < 22 ? 1 : 0;
 
     // True if a wall of a known kind stands at a place. (What is beyond the edge of the world shades nothing.)
     static bool Stands(in Around a, int tx, int ty) => a.Wall(tx, ty) is not (Tiles.None or Unknown);
@@ -179,7 +259,7 @@ public static partial class TerrainPainter
     {
         if (north == Tiles.None) return Pack(Palette.Void);
         GroundLook look = TerrainLooks.Ground(north);
-        // How far below the ground's ragged edge this pixel is. Under a wall's face the edge is the tile's own.
+        // How far below the ground's curving edge this pixel is. Under a wall's face the edge is the tile's own.
         int below = (2 * ly + 1) * 4 - (wallNorth ? 0 : bulge);
         if (below >= LipHeight) return Pack(Palette.Void);
         if (below < 14) return Pack(Palette.Between(look.Edge, Palette.Void, 0.30));

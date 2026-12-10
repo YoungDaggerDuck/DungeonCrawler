@@ -15,8 +15,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
 - The game it should look and play like most is a top-down cave sandbox (the guide's "model"); the owner also
   names side-view and farming sandboxes as inspiration. Inspiration only: nothing is copied from any game.
 - **Where a decision record changes what the guide says, the record is what the code follows.** So far:
-  walls (§5.1, §5.5: decisions 0012 and 0021), terrain art (§6: 0013), light on walls (§5.9: 0014 and 0021),
-  outlines (§6: 0015).
+  walls (§5.1, §5.5: decisions 0012, 0021 and 0022), terrain art (§6: 0013 and 0022), light on walls (§5.9:
+  0014 and 0021), outlines (§6: 0015).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -137,6 +137,14 @@ files that show them. A new pattern is written into it in the same pull request.
 - **A wall is a block** (decision 0021). Its top is drawn `Look.TopRise` (8) up the screen from its tile, so
   a wall hides half a tile of what is north of it; its face, a tile high, is on its own tile. The ground's
   picture is floor alone. Ask `TerrainPainter.IsFaced` which walls have a face; do not work it out again.
+- **Rock has one shape** (decision 0022, `TerrainPainter.Shape.cs`): `Depth` rounds outer corners, `Sway`
+  moves the outline in long curves, and the stones along an edge give it its bumps. An edge is never
+  roughened pixel by pixel: no `Hash` on an outline. Anything that draws an edge of rock asks these, at the
+  place where the pixel lands on the screen, or its edge will not meet the others.
+- **A stone is of the kind of wall its middle is in**, on faces and tops alike, so `WallLook` holds tones
+  only. A kind of wall that wants its own lumps is a change to the shape, not a new look.
+- **No tone of a wall is a tone of the ground of its own rock**, and its top and face are darker than that
+  ground. `TerrainTests.AWallStandsOffTheGroundOfItsOwnRock` says so when a new kind breaks it.
 - **A tile is not always under the pointer where its square is.** A wall is aimed at where it is drawn: ask
   `View.TileAt`. In a test, `Hands.PointAtTile` points at a part of the tile that shows.
 - **Walls are drawn before the light and things after it.** The light picture is made as the screen shows the

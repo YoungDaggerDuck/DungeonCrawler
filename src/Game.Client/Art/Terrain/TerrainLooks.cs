@@ -15,14 +15,14 @@ public static class TerrainLooks
         [Tiles.EarthGround] = new GroundLook
         {
             Tones = [Palette.Clay[3], Rgba.Hex("#b77260"), Palette.Clay[4], Rgba.Hex("#d08a70")],
-            Edge = Rgba.Hex("#96564e"),
+            Edge = Rgba.Hex("#96564e"), Shadow = Rgba.Hex("#74403f"), DeepShadow = Rgba.Hex("#552c34"),
             Grain = 138, Patches = 104, PatchShift = 4, DecalTiles = 300,
             Decals = ClayDecals(),
         },
         [Tiles.StoneGround] = new GroundLook
         {
             Tones = [Rgba.Hex("#5b5a75"), Rgba.Hex("#636280"), Palette.Stone[3], Rgba.Hex("#737294")],
-            Edge = Rgba.Hex("#504f69"),
+            Edge = Rgba.Hex("#504f69"), Shadow = Rgba.Hex("#3f3c58"), DeepShadow = Rgba.Hex("#2e2b44"),
             Grain = 138, Patches = 112, PatchShift = 4, DecalTiles = 260,
             Decals = SlateDecals(),
         },
@@ -35,14 +35,14 @@ public static class TerrainLooks
             Crack = Rgba.Hex("#4a2c22"), Shade = Rgba.Hex("#653f28"), Mid = Palette.Ochre[3], Light = Rgba.Hex("#83552e"), Glint = Rgba.Hex("#966636"),
             RimDark = Palette.Ochre[2], RimLight = Rgba.Hex("#83552e"),
             Rubble = Palette.Ochre[4],
-            LumpWidth = 15, LumpHeight = 15,
         },
         [Tiles.StoneWall] = new WallLook
         {
-            Crack = Rgba.Hex("#2c2840"), Shade = Rgba.Hex("#423d5a"), Mid = Palette.Stone[2], Light = Rgba.Hex("#57527a"), Glint = Palette.Stone[3],
-            RimDark = Rgba.Hex("#4a4566"), RimLight = Rgba.Hex("#64608a"),
+            // Darker throughout than the slate it stands on, whose darkest tone is #5b5a75: a wall of slate
+            // on a floor of slate must not be the floor's colour anywhere.
+            Crack = Rgba.Hex("#282439"), Shade = Rgba.Hex("#3d3854"), Mid = Rgba.Hex("#46415f"), Light = Rgba.Hex("#504b6c"), Glint = Rgba.Hex("#5d587e"),
+            RimDark = Rgba.Hex("#423d5b"), RimLight = Rgba.Hex("#565177"),
             Rubble = Palette.Stone[3],
-            LumpWidth = 18, LumpHeight = 14,
         },
     };
 

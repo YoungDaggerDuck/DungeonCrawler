@@ -1,7 +1,10 @@
 # 0021: Walls are blocks: a top half a tile up the screen, over a face a tile high
 
 - **Status:** accepted; it changes 0012 (what a wall's picture is and where its top is drawn) and 0014 (how a
-  wall is lit), and with them what the guide says in §5.1, §5.5 and §5.9
+  wall is lit), and with them what the guide says in §5.1, §5.5 and §5.9. Changed in part by 0022: how a
+  top's outline and rim are painted (stones and rounded corners, not a ragged line), and that the ground has
+  shadows and runs on under a wall's edge. The block itself stands: the rise, the face, the passes, the light,
+  the pointer.
 - **Date:** 2026-12-10
 
 ## Context

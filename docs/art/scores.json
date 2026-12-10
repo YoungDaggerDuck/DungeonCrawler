@@ -1,10 +1,10 @@
 {
-  "round": 3,
-  "note": "Walls as blocks: a top half a tile up over a face a tile high",
+  "round": 4,
+  "note": "Rock is rounded and made of stones; blocks with tops; kinds joined; shadows",
   "groups": {
     "cohesive": 1,
     "creatures": 0.978,
-    "terrain": 0.962
+    "terrain": 0.981
   },
   "readings": {
     "cohesive/frame-south/bright": 1,
@@ -57,12 +57,12 @@
     "terrain/block-slate/block-height": 1,
     "terrain/block-slate/top-dark": 1,
     "terrain/block-slate/top-share": 1,
-    "terrain/face-clay/details": 0.852,
-    "terrain/face-clay/grain": 0.879,
+    "terrain/face-clay/details": 1,
+    "terrain/face-clay/grain": 1,
     "terrain/face-clay/lit-brightness": 1,
     "terrain/face-clay/lit-colour": 1,
-    "terrain/face-slate/details": 0.688,
-    "terrain/face-slate/grain": 1,
+    "terrain/face-slate/details": 1,
+    "terrain/face-slate/grain": 0.688,
     "terrain/face-slate/lit-brightness": 1,
     "terrain/floor-clay/details": 1,
     "terrain/floor-clay/grain": 1,
@@ -73,6 +73,15 @@
     "terrain/floor-slate/grain": 0.914,
     "terrain/floor-slate/lit-brightness": 1,
     "terrain/floor-slate/specks": 0.896,
+    "terrain/rim-clay-north/edge-alone": 1,
+    "terrain/rim-clay-north/edge-bumps": 1,
+    "terrain/rim-clay-north/edge-run": 1,
+    "terrain/rim-clay-south/edge-alone": 1,
+    "terrain/rim-clay-south/edge-bumps": 1,
+    "terrain/rim-clay-south/edge-run": 1,
+    "terrain/rim-clay-west/edge-alone": 1,
+    "terrain/rim-clay-west/edge-bumps": 1,
+    "terrain/rim-clay-west/edge-run": 1,
     "terrain/wall-and-floor-clay/face-to-floor": 1,
     "terrain/wall-and-floor-clay/lip-rows": 1
   }

@@ -5,23 +5,29 @@
 // Nothing here is painted from a set of tile pictures. Every pixel takes its colour from its place in the
 // world and from the tiles round it (docs/decisions/0013-terrain-from-the-world.md). So:
 //   - texture runs across tile borders with no seam and never repeats;
-//   - where two materials meet, the join is ragged (Wobble.cs);
+//   - where two materials meet, the line between them is a curve and never the straight edge of a tile
+//     (Wobble.cs), and where two kinds of wall meet, the stones of the one lie among the stones of the other;
 //   - the same pixel always comes out the same, whichever rectangle it is repainted as part of, which is what
 //     lets a change repaint a few tiles and not a whole chunk.
 //
-// A wall is a block, drawn as the owner's references draw one (docs/decisions/0021-walls-are-blocks.md, and
-// docs/art/walls.md for the measurements):
+// A wall is a block, drawn as the owner's references draw one (docs/decisions/0021-walls-are-blocks.md and
+// 0022-rock-is-rounded-and-made-of-stones.md, and docs/art/walls.md for the measurements):
 //   - every wall's top is drawn Look.TopRise up the screen from where the wall stands. It is dark, with a lit
-//     rim along each edge that meets open ground;
+//     rim of stones along each edge that meets open ground;
 //   - a wall with open ground south of it shows a front face, a tile high, on its own tile, with a band of
-//     its top above the face.
+//     its top above the face;
+//   - a mass of rock is rounded at its outer corners, a block alone at its shoulders and its foot.
 // So walls are no part of the ground's picture: each has a picture of its own, a tile wide and BlockHeight
-// high, which stands. The ground's picture is the floor alone, and runs on under the walls.
+// high, which stands. The ground's picture is the floor alone, with the walls' shadows on it, and runs on
+// under the walls.
 //
 // This file is the hub: reading the tiles round a rectangle once, so that the painting never asks the world,
 // and the distances the edges are measured with.
-//   TerrainPainter.Ground.cs   the ground, pits, the shade and the rubble at the foot of a wall, small details
-//   TerrainPainter.Walls.cs    a wall's top and its front face
+//   TerrainPainter.Ground.cs   the ground, pits, the shadows of walls, the rubble at a wall's foot, small details
+//   TerrainPainter.Walls.cs    a wall's picture: the walls' own hub
+//   TerrainPainter.Shape.cs    the shape of rock: rounded corners, the sway of an outline, rows of stones
+//   TerrainPainter.Tops.cs     a wall's top
+//   TerrainPainter.Faces.cs    a wall's front face
 
 using Engine.Graphics;
 using Game.Content;

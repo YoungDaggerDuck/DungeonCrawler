@@ -54,6 +54,9 @@ What is looked at is the sheet, and what decides is the owner's eye.
 | `repeat` | floors, faces | How much more a surface looks like itself one tile along than at other distances. A rule holds it down. |
 | `lit-brightness`, `lit-colour`, `lit-hue` | floors, faces | The brightest quarter of a surface, under a torch. |
 | `face-to-floor` | a wall with its floor | How bright the face is against the floor at its foot. |
+| `lip-rows` | a wall with its floor | How many rows of its top show lit above its face. |
+| `block-height`, `top-share`, `top-dark` | a block alone | How tall it stands, how much of that is top, and how much of the top is dark. |
+| `edge-run`, `edge-bumps`, `edge-alone` | the rim of a wall's top | The line where the dark ends: how long its level stretches are, how big its bumps, and how many of its pixels stand alone. Stones give long stretches and few pixels alone; grit gives the reverse. |
 | `colours`, `colour`, `contrast` | figures | How many colours, how strongly coloured, how far from dark to light. |
 | `edge-black`, `edge-to-inside` | figures | Whether the edge is ink, and how much darker it is than the inside. |
 | `orphans` | figures | The share of pixels that match none beside them. |

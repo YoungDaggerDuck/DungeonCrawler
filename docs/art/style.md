@@ -35,9 +35,19 @@ drawn in each case; in short:
 - A top is black, with a lit rim where it meets open ground: 3 to 6 pixels along the west and east of a room,
   2 to 4 along its south side. However bright the room, the top beyond the rim stays black.
 - Only the south side of a wall is ever seen as a face. Its other sides are edges of its top.
-- Where floor meets wall, and where a top ends, the line is ragged.
 - The rock of a face is a few large lumps, 12 to 18 pixels across, with dark gaps between them, each lump
   nearly flat.
+
+**An edge of rock** runs in stones, not in grit:
+- It is level for three pixels or so and has a bump every six or seven. In our first edges one pixel in four
+  stood alone, out of line with both the pixels beside it; in the references' one in ten or fewer does.
+- Outer corners are round: by 4 to 5 pixels on a mass of rock, 2 to 3 at the shoulders of a block alone. The
+  dark inside a top is rounder still, and on a block alone it is a small soft dimple.
+- A rim turns a corner in one piece. At the corner of a room the side wall's rim runs up beside the end of
+  the north wall's face and into the lit edge above it.
+- A block's top is a different surface from its face, with a line of light where they meet. Its sides are
+  straight; only its shoulders and its foot are rounded.
+- Rock is darker than the floor it stands on, and two kinds of rock meet with no straight seam.
 
 **A cave floor** is one warm tone with a fine grain all over it, a few thin dark cracks, and no grid to be seen.
 
@@ -87,7 +97,13 @@ light can only take away.
   deeper brown.
 - **Slate** is the hard rock: violet-grey ground and walls, made the same way as clay and ochre in other tones.
 - **The player is a delver** in a blue hood and tunic with a yellow scarf. Blue is furthest from the clay.
-- **Things cast a small shadow** on the ground, which seats them on the floor.
+- **Things cast a small shadow** on the ground, which seats them on the floor. **Walls cast one too**: at the
+  foot of a face, and on the far side of a wall from the light, which comes from the upper left.
+- **A wall ends in a line of its own shade**, round its top and along the foot and the free ends of its face,
+  and no tone of a wall is a tone of the ground of its own rock. That is what shows a block of slate on a
+  floor of slate.
+- **Every kind of wall is laid on the same stones**, and a stone is of the kind of wall its middle is in. So
+  where two kinds meet, the stones of the one lie among the stones of the other.
 - **Light steps in whole art pixels** (guide §5.9). The references' light is smooth to the screen pixel. This
   is one place where ours differs on purpose, and it is the owner's to change.
 

@@ -121,6 +121,26 @@ public static class ArtLabTests
         Measure repeat = Measures.All.First(m => m.Name == "repeat");
         Check.That(repeat.Of(new Subject("tiled", "terrain", "floor", tiled))!.Value > 90, "A surface that is one tile over and over repeats.");
         Check.That(repeat.Of(new Subject("free", "terrain", "floor", free))!.Value < Lab.MostRepeat, "A surface with no two tiles alike does not.");
+
+        // The edge of a rim, the dark above it: one that runs in stones, level for six pixels and drawn in
+        // for two, and one roughened pixel by pixel.
+        var stones = new PixelCanvas(96, 12);
+        var grit = new PixelCanvas(96, 12);
+        for (int x = 0; x < 96; x++)
+        {
+            int ofStones = x % 8 < 6 ? 4 : 5, ofGrit = 4 + x % 2;
+            for (int y = 0; y < 12; y++)
+            {
+                stones.SetPixel(x, y, y < ofStones ? Rgba.Black : new Rgba(200, 120, 60));
+                grit.SetPixel(x, y, y < ofGrit ? Rgba.Black : new Rgba(200, 120, 60));
+            }
+        }
+        Measure run = Measures.All.First(m => m.Name == "edge-run"), alone = Measures.All.First(m => m.Name == "edge-alone");
+        Subject inStones = new("stones", "terrain", "rim", stones), inGrit = new("grit", "terrain", "rim", grit);
+        Check.Equal(4.0, Math.Round(run.Of(inStones)!.Value), "An edge that is level for six pixels and drawn in for two steps every four pixels.");
+        Check.Equal(1.0, Math.Round(run.Of(inGrit)!.Value), "One roughened pixel by pixel steps at every pixel.");
+        Check.Equal(0.0, alone.Of(inStones)!.Value, "No pixel of an edge in stones stands alone.");
+        Check.Equal(100.0, alone.Of(inGrit)!.Value, "Every pixel of an edge in grit does.");
     }
 
     // A whole screen of the demo world, as the window shows it, an art pixel to a pixel: 480 by 270, which is

@@ -2,8 +2,10 @@
 
 The owner asked for walls that read as blocks and not as flat faces, about a tile and a half tall with a top
 that can be seen, and for every reference picture that shows a wall to be gone through case by case. This is
-that reading. `docs/decisions/0021-walls-are-blocks.md` is the decision it led to, and `style.md` has the short
-form.
+that reading. On seeing the first blocks the owner asked for two things more: a block alone to look less like a
+tall box, and edges that are "more dynamic, round/fluid, and connecting", also where two kinds of block meet.
+So the pictures were gone through a second time, for how edges run. Decisions 0021 (walls are blocks) and
+0022 (rock is rounded and made of stones) are what the two readings led to, and `style.md` has the short form.
 
 All numbers are in art pixels: a tile is 16. A reference is measured at its own scale (screen pixels to an art
 pixel) and divided down. A scale marked "about" is the picture's width over a screen of 480 art pixels, and
@@ -32,7 +34,7 @@ Every picture in `references/` was looked at. These are the ones that show a wal
 The other pictures have no walls. `02-forest-ruins` has ground at two heights, water and stone pillars, which
 are tall things standing on the ground and not walls. `09` to `11` are trees and `12` to `19` creatures.
 
-## What follows from them
+## What follows from them: the block
 
 1. **A face is a tile high and stands on the wall's own tile.** 15.5 to 18 in every picture that shows one.
 2. **A top is drawn half a tile up the screen.** A block alone shows 8.4 of top above its face; a built wall
@@ -51,29 +53,90 @@ The first reading of the references (decision 0012) had the face on its own tile
 that stands. What it missed is that tops are raised, so it drew nothing above a face but a ragged edge, and a
 block alone had no top at all. That is what made a wall look like wallpaper.
 
+## How edges run
+
+The second reading. The lab measures the first three of these on every run (`edge-run`, `edge-bumps`,
+`edge-alone`): the line where the dark ends along a rim is traced, a value to each pixel along it.
+
+| | `01` west | `01` south | `01` north | `22` north | Ours before | Ours now |
+|---|---:|---:|---:|---:|---:|---:|
+| A level stretch of the line, in pixels | 4.4 | 2.6 | 3.4 | 3.4 | 1.7 to 2.3 | 2.7 to 2.8 |
+| The size of its bumps, in pixels | 0.61 | 0.56 | 0.78 | 1.12 | 0.61 to 0.73 | 0.63 to 0.75 |
+| Pixels that stand alone, out of line with both beside them | 8 % | 13 % | 6 % | 3 % | 18 to 29 % | 5 to 8 % |
+
+1. **An edge runs in level stretches of three pixels or so, with a bump every six or seven.** It is a row of
+   stones. `22` shows them plainly: the top edge of its north wall is a row of rounded cobbles against the
+   black, and its rims are bands of stone with a scalloped side. Our first edges had bumps of the right size
+   and were still wrong: they were a straight line roughened one pixel at a time, and one pixel in four or
+   five stood alone. That is grit, and the eye reads it as noise.
+2. **Outer corners of rock are round.** The corner of a group of blocks is cut by 4 to 5 pixels (`23`,
+   brightened); the shoulders of a block alone by 2 to 3 (`21`, `25`). Only built walls, of brick and plank,
+   have square corners (`03`, `07`).
+3. **The dark inside a top is a soft round shape**, not a rectangle: its corners are rounder than the
+   outline's own (`23`), and on a block alone it is a blot a few pixels across with a soft edge (`25`:
+   6 to 21 parts in 100 of the top).
+4. **A rim turns a corner in one piece.** At the corner of a room the side wall's lit rim runs up beside the
+   end of the north wall's face and turns into the lit edge above it (`01`, north-west corner): the lit
+   outline of a room has no notch in it anywhere.
+5. **A block's top is a different surface from its face.** Row by row, the top of each block in `25` is 0.6
+   to 0.9 as bright as its face, and where top meets face there is a line of light: the block's front edge
+   (`21`: rows 7 to 10 are its brightest). So the lit front of a block alone is square, 16 by 17, with the
+   top over it; a block whose top is the tone of its face reads as one tall rectangle.
+6. **A block's sides are straight.** Only its shoulders and its foot are rounded (`21`, `25`).
+7. **Rock is darker than the floor it stands on**, top and face both: a face is 0.58 to 0.65 as bright as the
+   floor at its foot, and a rim less. A wall is a dark mass on a lighter ground, and that is what shows where
+   it is even when rock and floor are the same stone.
+8. **Two kinds of block side by side keep their own texture, and meet with no gap and no straight seam**
+   (`25`: four kinds in a row; `22`: a pale block in a pink wall). The line between them wanders by a pixel
+   or two.
+
 ## Case by case: what we draw
 
 `Look.TopRise` is 8. A wall's picture is 16 wide and 24 high, drawn 8 above its tile. The lab's sheet has a
-scene with every one of these cases in it (`build/artlab/terrain.png`, "walls").
+scene with every one of these cases in it (`build/artlab/terrain.png`, "walls"), and a test draws the same
+scene under torches and checks each case (`tests/Game/WallCasesTests.cs`, `build/shots/walls/cases-lit.png`).
 
 | Case | What shows |
 |---|---|
-| **A room's north wall**, seen from inside | Its face, on its own tile. Above the face the band of its top: a lit lip 4 to 5 deep along the face, then dark where it runs on into the rock |
-| **A room's south wall** | Only its top, drawn over the near half of the floor's last row: a rim about 3 deep, then dark. No face: that side faces away |
-| **A room's east or west wall** | Only its top: a rim 4 to 6 wide down the edge, then dark. The whole edge sits half a tile up, so it overlaps the face of the north wall at the corner |
-| **A corner that juts into a room** | The wall at the corner has open ground south of it, so it has a face, with its top's rim round two sides |
-| **A tunnel east to west, one tile high** | The north wall's face and lip; half a tile of floor; then the rim of the south wall's top. A figure in it is hidden to the shins when it walks along the south side |
+| **A room's north wall**, seen from inside | Its face, on its own tile. Above the face the lip: a row of lit stones 4 to 5 deep, each a different height, brightest along the face; then dark, where the top runs on into the rock |
+| **A room's south wall** | Only its top, drawn over the near half of the floor's last row: a rim of stones about 3 deep, then dark. No face: that side faces away |
+| **A room's east or west wall** | Only its top: a rim of stones 4 to 6 wide down the edge, then dark. The whole edge sits half a tile up |
+| **The corner of a room** | The side wall's rim runs up beside the end of the north wall's face and curves into the lip above it |
+| **A corner that juts into a room** | Rounded, by 4 pixels. The wall at the corner has open ground south of it, so it has a face, with its top's rim round two sides |
+| **A tunnel east to west, one tile high** | The north wall's face and lip; half a tile of floor, the far part of it in the wall's shadow; then the rim of the south wall's top. A figure in it is hidden to the shins when it walks along the south side |
 | **A tunnel north to south, one tile wide** | The whole floor, with a rim down each side. A face only at its north end |
-| **A block alone** | A top with rim all round and a dark middle, over its face: 24 high. It hides half a tile of the floor behind it |
-| **Two blocks side by side** | One top and one face, twice as wide, with no join between them |
-| **A thin wall running north to south** | A top a tile wide: a rim down each side and a dark line between, and a face at its south end |
-| **A thin wall running east to west** | Each wall has a face; above the faces the band is rim on both edges with a dark line between |
-| **A thick block** | Rim round the outside, dark within, faces along the south side |
+| **A block alone** | A lit top with round shoulders and a small dark dimple, a bright front edge, and a square face with straight sides and rounded lower corners: 24 high. It hides half a tile of the floor behind it |
+| **Two blocks side by side** | One top and one face, twice as wide, with no join between them; a crevice down the middle of the top, rounded off at each end |
+| **A thin wall running north to south** | A top a tile wide: a rim down each side and a dark line between, a round end, and a face at its south end |
+| **A thin wall running east to west** | Each wall has a face; above the faces the top is lit along both edges with a crevice between that widens and narrows |
+| **A thick block** | Rim round the outside, a dark middle with round corners, faces along the south side |
+| **Two kinds of wall side by side** | No seam. A lump of a face, and a stone of a rim, is of the kind of wall its middle is in: the stones of the one lie among the stones of the other |
 | **A wall beside a pit** | As beside open ground: the pit's side counts as open |
 | **A wall at the edge of the world** | All dark, no rim and no face: what is beyond is not known to be open |
 | **Something north of a wall** (a figure, a torch, a drop) | Hidden as far up as the top is drawn: 8 pixels. South of a wall it is drawn over the face |
+| **The ground beside a wall** | In its shadow: at the foot of a face, and east of a wall, on its far side from the light. West of a wall only a thin line. Under the rock's own rounded corners the floor runs on |
 | **The pointer** | Finds a wall by its top or its face, wherever those are drawn (`View.TileAt`) |
 | **A wall being dug** | Cracks go on its face, or on its top if it has no face. The mark of what is aimed at goes round all of it that shows |
+
+## How the shapes are made
+
+`src/Game.Client/Art/Terrain/TerrainPainter.Shape.cs` holds the three things every edge of rock is made from.
+Tops, faces and the ground under a wall all ask it, so their edges agree.
+
+- **Depth**: how far inside the mass a pixel is, from an outline that follows the tiles' open sides with its
+  outer corners rounded by a radius. The outline uses a radius of 4, and the dark inside a top one of 8, so
+  the dark is rounder than the outline and the rim is widest at a corner.
+- **Sway**: how far the outline stands back from the tile's edge, up to a pixel and an eighth. It turns over
+  a tile or so and has no grit in it.
+- **Stones**: along an edge the rock is a row of stones 5 to 9 pixels long. At each stone's end the outline
+  draws in a pixel or two, and each stone reaches a little more or less far into the dark. That is all the
+  roughness an edge has.
+
+A wall with a face is open, to the top beside it, in its near half: its own top stops at its face. That one
+rule is what carries a side wall's rim up beside a face and round into the lip.
+
+A pixel of a wall's outline that stands alone is taken away, and a single pixel missing from inside is filled
+(`Tidy`): no pixel of rock is noise.
 
 ## How a wall is lit
 
@@ -89,24 +152,39 @@ drawn, and laid over ground and walls together.
 
 ## What the lab checks
 
-`tools/artlab.sh` measures ours and the references with the same code (`tools/ArtLab/Measures.Block.cs`):
+`tools/artlab.sh` measures ours and the references with the same code (`tools/ArtLab/Measures.Block.cs`,
+`Measures.Edge.cs`):
 
 | Measure | Ours | The references |
 |---|---:|---|
 | `block-height`: a block alone, in tiles | 1.50 | 1.56 to 1.63 |
 | `top-share`: how much of its height is top | 33% | 32% |
-| `top-dark`: how much of its top is dark | 20% | 6 to 21% |
-| `lip-rows`: lit rows of top above a face | 4 | 4 to 5 |
+| `top-dark`: how much of its top is dark | 12% | 6 to 21% |
+| `lip-rows`: lit rows of top above a face | 5 | 4 to 5 |
 | `face-to-floor`: a face's brightness against the floor at its foot | 0.57 | 0.58 to 0.65 |
+| `edge-run`: a level stretch of a rim's edge, in pixels | 2.7 to 2.8 | 2.6 to 4.4 |
+| `edge-bumps`: the size of the edge's bumps, in pixels | 0.63 to 0.75 | 0.56 to 1.12 |
+| `edge-alone`: pixels of the edge that stand alone | 5 to 8% | 3 to 13% |
+
+Tests hold what no measure does (`tests/Game/TerrainTests.cs`): a block alone is rounded and its sides are
+straight; no pixel of an outline stands alone; two kinds of wall meet among each other's stones; the rim of a
+side wall turns into the lip at the corner of a room; and no tone of a wall is a tone of the ground of its
+own rock.
 
 ## What is not matched yet
 
-- **The dark middle of a top is a hard black shape.** In the references it is a soft blot. Ours could be
-  dithered at its edge.
-- **A top's rim is two tones in streaks.** Where the light is strong the references show the stones of the
-  top, seen from above (`22`). Ours has no such texture.
+- **Our level stretches are at the short end** of what the references show (2.7 against 2.6 to 4.4).
+  Longer stones would lengthen them and make a wall of a room look built.
+- **Our top is a little brighter than its face** (about 1.1 times); the references' is a little darker (0.6
+  to 0.9). Ours reads as a top more plainly that way, and the line of shade round it does the work their
+  darker top does. It is the owner's to turn.
+- **A top's rim is flat tones.** Where the light is strong the references show the grain of the stones of a
+  top, seen from above (`22`). Ours has the stones' outlines and no grain.
 - **Every wall of ours is rock in lumps.** The references have strata (`23`, `25`), planks and brick (`03`,
-  `06`). Those are new kinds of wall: content.
+  `06`). Those are new kinds of wall: content. They will want their own lumps, which the shape allows: only
+  the tones are per kind today.
 - **Our block is 1.5 tiles tall and theirs 1.58.** A rise of 9 would match, at the cost of a top that no
   longer sits on the half-tile grid the light is worked out on. The owner asked for about 1.5.
+- **The outline of a wide mass still steps by whole tiles** where the cave is made in steps: each step is
+  rounded, but a diagonal run is a staircase. That is the cave's shape, which generation makes, not the art.
 - **A fence has one picture**, drawn the same whichever way it runs.

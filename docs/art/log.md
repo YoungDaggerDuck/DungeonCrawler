@@ -3,6 +3,54 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 4: rock is rounded and made of stones (2026-12-10, pinned)
+
+The owner saw round 3 and said a block alone looked "more rectangular" than the references' blocks, which
+are "more square", and asked for edges that are "more dynamic, round/fluid, and connecting", also "between
+different block types". The references were gone through again for how edges run (`walls.md`), and the lab
+was given measures of an edge. Decision 0022 is what it led to.
+
+| Group | Round 3 | Round 3, measured as now | Round 4 |
+| --- | --- | --- | --- |
+| terrain | 0.96 | 0.91 | 0.98 |
+| creatures | 0.98 | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 | 1.00 |
+
+| The edge of a rim | The references | Round 3 | Round 4 |
+| --- | --- | --- | --- |
+| `edge-run`: a level stretch, in pixels | 2.6 to 4.4 | 1.7 to 2.3 | 2.7 to 2.8 |
+| `edge-bumps`: the size of its bumps | 0.56 to 1.12 | 0.61 to 0.73 | 0.63 to 0.75 |
+| `edge-alone`: pixels that stand alone | 3 to 13 % | 18 to 29 % | 5 to 8 % |
+
+| Step | What changed |
+| --- | --- |
+| a | One shape for rock (`TerrainPainter.Shape.cs`): outer corners rounded, the outline swaying in long curves, the floor run on under a wall's edge. Stones scattered over a top gave its edge bumps. |
+| b | The rim as flat tones in bands, nothing mixed pixel by pixel. Stones in rows along an edge, not scattered. A pixel left alone is taken away. |
+| c | A small top (a block alone, a thin wall) as a lit surface with a hollow, not a rim round the dark. Lumps of a face that belong to their wall, so a wall's end is whole lumps. |
+| d | Every kind of wall on the same lumps and stones; a stone is of the kind its middle is in. The ground's own edges lose their grit. |
+| e | After the owner's notes on steps a to d: the side wall's rim turns into the lip at the corner of a room; a block's sides are straight; a wall ends in its own shade, slate is darker than its floor, and the ground has shadows. A round dimple on a block alone, different on each. |
+
+**What the lab said that the eye had missed.**
+- The bumps of round 3's edges were the right size (0.61 to 0.73 against 0.56 to 1.12). What was wrong was
+  their make: one pixel in four or five stood alone. No amount of looking at the size of the roughness would
+  have found it; counting the pixels out of line with both neighbours did.
+- After step d the slate faces read busier than the references' (`details` 27 against 24 to 27, `grain` 10.5
+  against 8.5 to 9.5): the darker tones had been set too far apart. Brought closer; `grain` is still a
+  little high at 10.2 and is left.
+
+**What the eye said that the lab had missed.**
+- Scattered stones made teeth: a stone five pixels long, drawn in at both ends, is a spike. Stones went into
+  rows, with a level middle.
+- A hollow on a small top, drawn by the same rule as the dark of a big one, was a slot: it made a block look
+  like a box with a lid. It is a small round dimple now, off the middle.
+- The owner saw three things on the sheet that no measure did: a notch at the corner of a room, where the
+  face ended in a hard cut; floor showing through nicks high on a pillar's side; and a block of slate lost
+  on a floor of slate, because its top was painted in the floor's own tones. Each has a test now.
+
+**Left as it is, knowingly.** Listed in `walls.md`, "What is not matched yet": our level stretches are at the
+short end of the references'; our top is a little brighter than its face where theirs is a little darker;
+`face-slate/grain` 10.2 against 8.5 to 9.5.
+
 ## Round 3: walls as blocks (2026-12-10, pinned)
 
 The owner saw the first area and said the walls "look too much like thin wallpaper rather than blocks", sent

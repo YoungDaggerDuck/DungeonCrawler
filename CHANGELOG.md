@@ -8,17 +8,25 @@ What each change added, newest first. Kept up to date with each change.
 
 - A wall is a block a tile and a half tall on the screen: its top is drawn half a tile up, over a face a tile
   high on its own tile. A wall hides half a tile of what is north of it. `Look.TopRise`; `CapH` is gone.
-- A top is dark with a lit rim where it meets open ground, and a lit lip above its face. A block alone shows a
-  ring of rim round a dark middle; a tunnel one tile wide shows half its floor east to west and all of it
-  north to south.
-- The ground's picture is floor alone, shaded at the foot of walls. Walls are a pass of their own, a quad to a
-  row of a chunk, drawn before the light.
+- A top is dark with a lit rim where it meets open ground, and a lit lip above its face. A tunnel one tile
+  wide shows half its floor east to west and all of it north to south.
+- Rock is rounded and made of stones (decision 0022). Its outer corners are round and the dark inside a top
+  rounder still; its edges run in rows of stones and long curves, and nothing is roughened pixel by pixel.
+- A block alone is a lit top with round shoulders, a small dimple and a bright front edge, over a square face
+  with straight sides. A thin wall has a crevice down the middle of its top.
+- At the corner of a room the side wall's rim runs up beside the face and turns into the lip above it.
+- Two kinds of wall meet with no seam: a stone is of the kind of wall its middle is in.
+- A wall ends in a line of its own shade and is darker than the ground of its own rock, and the ground has
+  shadows: at the foot of a face, and on a wall's far side from the light.
+- The ground's picture is floor alone, with those shadows, and runs on under a wall's edge. Walls are a pass
+  of their own, a quad to a row of a chunk, drawn before the light.
 - One picture of light for ground and walls, made as the screen shows the world: a wall's top shows the light
   of the room it borders, and a lit room does not glow over its wall onto the floor behind.
 - The pointer finds a wall by its top or its face, where they are drawn. Marks and cracks follow.
-- `docs/art/walls.md`: what all twenty-five references show of walls, picture by picture, and what is drawn in
-  each case. Six more references, of walls. The art lab measures a block alone and the lip above a face, and
-  its sheet has a scene of every case.
+- `docs/art/walls.md`: what all twenty-five references show of walls, picture by picture, how their edges
+  run, and what is drawn in each case. Six more references, of walls. The art lab measures a block alone, the
+  lip above a face, and whether the edge of a rim runs in stones or in grit; its sheet has a scene of every
+  case, and a test draws that scene under torches and checks each case.
 
 ### Milestone 7: a first area, and the first playable
 

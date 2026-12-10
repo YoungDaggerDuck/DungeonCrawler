@@ -3,6 +3,7 @@
 - **Status:** accepted; it replaces 0008, and it changes what the guide says in §5.1 and §5.5. Changed in part
   by 0021: a wall's top is now drawn half a tile up the screen, in the walls' own pass, and `CapH` and
   `WallRise` are gone. Which walls have a face, the dark top with its rim and the edge of the world stand.
+  The ragged line where floor meets wall was changed by 0022: an edge runs in stones.
 - **Date:** 2026-12-10
 
 ## Context

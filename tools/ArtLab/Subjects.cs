@@ -123,7 +123,7 @@ public static class Subjects
         };
     }
 
-    // One wall of a kind alone on open ground: its own picture, its top over its face. Where its ragged
+    // One wall of a kind alone on open ground: its own picture, its top over its face. Where its rounded
     // outline is clear nothing is measured, as nothing of a reference block's surroundings is.
     static Subject Block(string name, char wall)
     {
@@ -134,6 +134,24 @@ public static class Subjects
             Ours = true, Lit = Under(picture, TorchLight),
             Marks = new Dictionary<string, int[]> { ["face"] = [Look.TopRise, Look.BlockHigh - 1] },
         };
+    }
+
+    // Strips across the edges of the tops of a room's walls, as the game shows them, each with the dark along
+    // one long side as the references' are: the west wall's rim, the top of the south wall, and the lip above
+    // the north wall's face.
+    static IEnumerable<Subject> Rims(ArtLibrary art)
+    {
+        string[] rows = [.. Rows(3, 'e'), .. Enumerable.Repeat("eee..........eee", 8), .. Rows(3, 'e')];
+        PixelCanvas room = Overview.Paint(Map(rows), art, 0, 0, 16, rows.Length);
+        // The picture has Look.TopRise rows above the first tile, for the tops of its first row of walls.
+        Subject Rim(string name, int x, int y, int width, int height)
+        {
+            PixelCanvas picture = Part(room, x, y + Look.TopRise, width, height);
+            return new Subject(name, "terrain", "rim", picture) { Ours = true, Lit = Under(picture, TorchLight) };
+        }
+        yield return Rim("rim-clay-west", 2 * TS + 2, 4 * TS, TS, 5 * TS);
+        yield return Rim("rim-clay-south", 4 * TS + 4, 11 * TS - Look.TopRise - 5, 120, 14);
+        yield return Rim("rim-clay-north", 4 * TS + 4, 2 * TS - 12, 120, 16);
     }
 
     /// <summary>
@@ -154,6 +172,7 @@ public static class Subjects
             Block("block-clay", 'e'),
             Block("block-slate", '#'),
         };
+        subjects.AddRange(Rims(art));
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
         subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });
