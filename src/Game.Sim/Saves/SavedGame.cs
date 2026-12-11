@@ -45,7 +45,7 @@ public static class SavedGame
         for (int n = 1; ; n++)
         {
             string name = $"world-{n}";
-            if (!Directory.Exists(FolderOf(storage, name)) && !File.Exists(FolderOf(storage, name))) return name;
+            if (!Taken(storage, name)) return name;
         }
     }
 
@@ -59,7 +59,7 @@ public static class SavedGame
         string worlds = storage.PathOf(WorldsFolder);
         if (!Directory.Exists(worlds)) return null;
         return Trying(() => Latest(worlds), e => new WorldUnavailableException("",
-            "The worlds in the data folder could not be looked at, so this window plays a new world that will not be saved.", e.Message));
+            "The worlds in the data folder could not be looked at just now.", e.Message));
     }
 
     // The world under a folder of worlds whose world.json, or the copy before it, was written last.
@@ -88,6 +88,8 @@ public static class SavedGame
     {
         name ??= FreeName(storage);
         string folder = FolderOf(storage, name);
+        // A world is only ever begun in a folder of its own: never into one that is there, whatever it holds.
+        if (Taken(storage, name)) throw new WorldUnavailableException(name, $"There is already a world named '{name}'.");
         FileStream hold = Hold(name, folder, beginning: true);
         try
         {
@@ -148,8 +150,8 @@ public static class SavedGame
     {
         string path = Path.Combine(folder, LockFile);
         return Trying(() => Storage.Hold(path) ?? throw new WorldInUseException(name), e => new WorldUnavailableException(name, beginning
-            ? "A new world could not be begun, since the data folder cannot be written, so this window plays one that will not be saved."
-            : $"The world '{name}' could not be opened, since its folder cannot be written, so this window plays a new world that will not be saved.", e.Message));
+            ? "A new world could not be begun, since the data folder cannot be written."
+            : $"The world '{name}' could not be opened, since its folder cannot be written.", e.Message));
     }
 
     // Does something the file system may refuse for a moment, a few times a tenth of a second apart; gives back
@@ -177,7 +179,7 @@ public static class SavedGame
     // handed to the world's Saving. A file that cannot be read just now is no reason to begin another world.
     static OpenedWorld Opening(string name, string folder, FileStream hold, Func<string, string?, OpenedWorld> Instead)
     {
-        string notNow = $"The world '{name}' could not be read just now, so this window plays a new world that will not be saved. Its files were left as they are.";
+        string notNow = $"The world '{name}' could not be read just now. Its files were left as they are.";
         Loaded<SavedWorld> loaded;
         try
         {
@@ -309,7 +311,27 @@ public static class SavedGame
         return name != null ? Open(storage, name, newSeed) : Begin(storage, newSeed);
     }
 
-    /// <summary>True if a name can be a world's folder: no path in it, nothing hidden.</summary>
+    /// <summary>
+    /// True if a name will do for a new world: letters of the English alphabet, digits and dashes, 64 at most, and
+    /// not a name Windows keeps for a device (CON, NUL, COM1…), so that the folder is the same on every system.
+    /// </summary>
+    public static bool IsNewName(string name) =>
+        name.Length is > 0 and <= 64 && name.All(c => c is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '-')
+        && !DeviceNames.Contains(name.ToUpperInvariant());
+
+    /// <summary>True if Windows keeps a name for a device (CON, NUL, COM1…), so that no folder may have it.</summary>
+    public static bool IsDeviceName(string name) => DeviceNames.Contains(name.ToUpperInvariant());
+
+    // Names Windows keeps for devices, a folder of which cannot be made there.
+    static readonly HashSet<string> DeviceNames =
+        ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+         "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"];
+
+    /// <summary>True if something already has a name under the folder of worlds: a world's folder, whole or not, or a file.</summary>
+    public static bool Taken(Storage storage, string name) =>
+        Directory.Exists(FolderOf(storage, name)) || File.Exists(FolderOf(storage, name));
+
+    /// <summary>True if a name can be a world's folder that is there: no path in it, nothing hidden.</summary>
     public static bool IsName(string name) =>
         name.Length > 0 && name.Length <= 64 && name[0] != '.' && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 &&
         name.IndexOfAny(['/', '\\', ':']) < 0;

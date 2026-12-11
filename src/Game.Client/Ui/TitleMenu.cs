@@ -92,9 +92,10 @@ public sealed class TitleMenu
         if (Typing)
         {
             // Typing: what is typed goes into the line; Tab moves on, as Down does.
-            string typed = new([.. input.Typed.Where(c => c != LineEditor.Tab && c != LineEditor.Enter)]);
-            if (Focus.Index == 1) typed = new([.. typed.Where(c => char.IsAsciiDigit(c) || c == '-' || c < ' ' || c == LineEditor.Delete)]);
-            Field!.Type(typed, clipboard ?? (() => ""), _ => []);
+            // The name takes what a new world's name may hold, the seed digits and a sign: typed or pasted alike.
+            Func<char, bool> fits = Focus.Index == 1 ? c => char.IsAsciiDigit(c) || c == '-' : c => char.IsAsciiLetterOrDigit(c) || c == '-';
+            string typed = new([.. input.Typed.Where(c => c != LineEditor.Tab && c != LineEditor.Enter && (fits(c) || c < ' ' || c == LineEditor.Delete))]);
+            Field!.Type(typed, () => new string([.. (clipboard?.Invoke() ?? "").Where(fits)]), _ => []);
             if (input.Repeated(Keys.Left)) Field.Move(-1);
             if (input.Repeated(Keys.Right)) Field.Move(1);
         }

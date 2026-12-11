@@ -27,11 +27,23 @@ public static class TitleTests
 
         public Running Running => running;
 
+        /// <summary>What a paste finds on the clipboard.</summary>
+        public string Clipboard { get; set; } = "";
+
         public Driver Frame(HashSet<Keys>? keys = null, bool left = false, Buttons pad = 0, string typed = "")
         {
             input.Feed(new InputFrame { Keys = keys ?? [], MouseX = mouse.X, MouseY = mouse.Y, LeftButton = left, PadConnected = true, PadButtons = pad, Typed = typed }, 1.0 / 60);
-            running.Update(input, 1.0 / 60, W, H);
+            running.Update(input, 1.0 / 60, W, H, () => Clipboard);
             return this;
+        }
+
+        /// <summary>The left button pressed over a place and held there for some frames, then let go.</summary>
+        public Driver HoldOn(Rect at, int frames)
+        {
+            mouse = ((int)at.CenterX, (int)at.CenterY);
+            Frame();
+            for (int i = 0; i < frames; i++) Frame(left: true);
+            return Frame();
         }
 
         public Driver Click(Rect at)
@@ -117,8 +129,13 @@ public static class TitleTests
         d.Click(l.NewWorldButtons[0]);
         Check.That(d.Running.OnTitle && menu.Problem == "The seed is a whole number.", $"With no seed, nothing is begun, and that is said: {menu.Problem}");
         d.Click(l.TitleFields[1]).Type("12").Click(l.TitleFields[0]).Type(new string(LineEditor.Backspace, 7) + "../up");
+        Check.Equal("up", menu.Name.Text, "Only letters, digits and dashes go into a name: nothing that makes a path.");
+        d.Type(new string(LineEditor.Backspace, 2));
         d.Click(l.NewWorldButtons[0]);
-        Check.That(d.Running.OnTitle && menu.Problem == "A name is letters, numbers and dashes.", $"A name that is no folder's name will not do: {menu.Problem}");
+        Check.That(d.Running.OnTitle && menu.Problem == "A world needs a name.", $"With no name, nothing is begun, and that is said: {menu.Problem}");
+        d.Click(l.TitleFields[0]).Type("con");
+        d.Click(l.NewWorldButtons[0]);
+        Check.That(d.Running.OnTitle && menu.Problem == "Windows keeps that name for a device.", $"Nor a name Windows keeps: {menu.Problem}");
 
         using (OpenedWorld kept = SavedGame.Begin(new Storage(temp.Folder), 3, "kept")) { }
         d.Click(l.TitleFields[0]).Type(new string(LineEditor.Backspace, 5) + "kept");
@@ -206,6 +223,130 @@ public static class TitleTests
         Check.That(!d.Running.OnTitle, "Continue plays.");
         Check.That(d.Running.Playing!.Notices.All.Any(n => n.Contains("could not be read")), $"And the player is told the world could not be read: {string.Join(" ", d.Running.Playing.Notices.All)}");
         d.Running.Close();
+    }
+
+    [Test]
+    public static void AButtonHeldFromTheTitleNeverReachesTheWorld()
+    {
+        using var temp = new TempFolder("title");
+        var storage = new Storage(temp.Folder);
+        // A world kept with earth in the hand: the press that continues it must not set any down.
+        using (OpenedWorld kept = SavedGame.Begin(storage, 1, "kept"))
+        {
+            kept.Session.Player.Bag.Put(kept.Session.Player.Slot, new global::Game.Sim.ItemStack(global::Game.Content.Items.Earth, 10));
+            Check.That(kept.Saving!.SaveNow().Done, "The world is saved with earth in the hand.");
+        }
+        new Settings { LastWorld = "kept" }.Save(storage, new List<string>());
+        Driver d = Start(temp);
+        d.HoldOn(d.Running.TitleLayout.TitleButtons[0], 6);
+        Playing playing = d.Running.Playing!;
+        Check.That(!d.Running.OnTitle, "The press on Continue goes on with the world.");
+        d.For(0.5);
+        Check.Equal(10, playing.Session.Player.Bag.CountOf(global::Game.Content.Items.Earth), "The button held from Continue sets no earth down in the world, though earth is in the hand.");
+        d.Running.Close();
+    }
+
+    [Test]
+    public static void ASeedLeftForTheTitleIsNotPlayedAgain()
+    {
+        using var temp = new TempFolder("title");
+        var storage = new Storage(temp.Folder);
+        using (OpenedWorld kept = SavedGame.Begin(storage, 3, "kept")) { }
+        new Settings { LastWorld = "kept" }.Save(storage, new List<string>());
+        Driver d = Start(temp, seed: 5);
+        Check.That(!d.Running.OnTitle && d.Running.Playing!.Saving == null && d.Running.Playing.Session.World.Seed == 5, "--seed 5 plays that seed at once, never saved.");
+        d.Tap(Keys.Escape);
+        int leave = Array.FindIndex(PauseMenu.Choices, c => c.Choice == PauseChoice.LeaveToTitle);
+        d.Click(d.Running.Playing!.Interface.Layout.PauseButtons[leave]);
+        Check.That(d.Running.OnTitle && d.Running.Options.Seed == null, "Left for the title, the seed on the command line is done with.");
+        d.Click(d.Running.TitleLayout.TitleButtons[0]);
+        Check.That(!d.Running.OnTitle && d.Running.Playing!.Saving != null && d.Running.Playing.Session.World.Seed == 3,
+            "Continue then goes on with the world played last, saved, and not the seed's again.");
+        d.Running.Close();
+    }
+
+    [Test]
+    public static void AWorldOpenElsewhereKeepsTheTitleAndIsSaidSo()
+    {
+        using var temp = new TempFolder("title");
+        var storage = new Storage(temp.Folder);
+        using (OpenedWorld kept = SavedGame.Begin(storage, 3, "kept")) { }
+        new Settings { LastWorld = "kept" }.Save(storage, new List<string>());
+        string[] before;
+        using (OpenedWorld elsewhere = SavedGame.Open(storage, "kept", 9))
+        {
+            before = Directory.GetFiles(temp.Folder, "*", SearchOption.AllDirectories).Order().ToArray();
+            Driver d = Start(temp, newSeed: 6);
+            d.Click(d.Running.TitleLayout.TitleButtons[0]);
+            Check.That(d.Running.OnTitle, "Continue on a world another window has open stays on the title.");
+            Check.That(d.Running.Notices.All.Any(n => n.Contains("open in another window", StringComparison.Ordinal)), $"And says why: {string.Join(" | ", d.Running.Notices.All)}");
+            Check.That(d.Running.Details.Any(n => n.Contains("open in another window", StringComparison.Ordinal)), "The console is told too.");
+
+            // Started with --continue, the title is shown instead, and says the same.
+            Driver started = Start(temp, newSeed: 6, cont: true);
+            Check.That(started.Running.OnTitle && started.Running.Front != null, "--continue on a world open elsewhere shows the title.");
+            Check.That(started.Running.Notices.All.Any(n => n.Contains("open in another window", StringComparison.Ordinal)), "And says why there.");
+        }
+        Check.That(before.SequenceEqual(Directory.GetFiles(temp.Folder, "*", SearchOption.AllDirectories).Order()), "Nothing was written: no world begun, the settings as they were.");
+    }
+
+    [Test]
+    public static void ANewWorldsNameIsLettersDigitsAndDashesInAFolderOfItsOwn()
+    {
+        foreach (string name in new[] { "deep-cave", "W-2", "a", new string('x', 64) })
+            Check.That(SavedGame.IsNewName(name), $"'{name}' will do for a new world.");
+        foreach (string name in new[] { "", "my world", "w\u00f6rld", "x*y", "CON", "nul", "LPT1", "com9", "a.", ".hidden", "a/b", new string('x', 65) })
+            Check.That(!SavedGame.IsNewName(name), $"'{name}' will not do for a new world.");
+
+        using var temp = new TempFolder("title");
+        var storage = new Storage(temp.Folder);
+        // A folder whose world.json was set aside is still taken: no new world is begun into it.
+        string orphan = SavedGame.FolderOf(storage, "orphan");
+        Directory.CreateDirectory(Path.Combine(orphan, "regions"));
+        File.WriteAllText(Path.Combine(orphan, "regions", "r.0.0.bin"), "kept");
+        Driver d = Start(temp);
+        d.Click(d.Running.TitleLayout.TitleButtons[1]);
+        Check.That(d.Running.Title.NewWorldPage, "New world opens its page.");
+        d.Click(d.Running.TitleLayout.TitleFields[0]).Type(new string(LineEditor.Backspace, 20) + "orphan");
+        Check.Equal("orphan", d.Running.Title.Name.Text, "The name typed is the name.");
+        d.Click(d.Running.TitleLayout.NewWorldButtons[0]);
+        Check.That(d.Running.OnTitle && d.Running.Title.Problem == "There is a world of that name.", $"A folder that is there is taken, whatever it holds: {d.Running.Title.Problem}");
+        Check.Equal("kept", File.ReadAllText(Path.Combine(orphan, "regions", "r.0.0.bin")), "And nothing in it was touched.");
+        bool refused = false;
+        try
+        {
+            SavedGame.Begin(storage, 1, "orphan").Dispose();
+        }
+        catch (WorldUnavailableException)
+        {
+            refused = true;
+        }
+        Check.That(refused, "SavedGame itself never begins a world in a folder that is there.");
+    }
+
+    [Test]
+    public static void ADataFolderThatCannotBeWrittenIsSaidOnTheTitle()
+    {
+        using var temp = new TempFolder("title");
+        File.WriteAllText(Path.Combine(temp.Folder, SavedGame.WorldsFolder), "in the way");
+        Driver d = Start(temp);
+        d.Click(d.Running.TitleLayout.TitleButtons[1]).Click(d.Running.TitleLayout.NewWorldButtons[0]);
+        Check.That(d.Running.OnTitle && d.Running.Title.Problem == "The world could not be made.", $"Begin with nowhere to keep a world says so, and the game goes on: {d.Running.Title.Problem}");
+        Check.That(d.Running.Details.Any(n => n.Contains("could not be begun", StringComparison.Ordinal)), "The console is told why in full.");
+        d.Click(d.Running.TitleLayout.NewWorldButtons[1]);
+        Check.That(d.Running.OnTitle && !d.Running.Title.NewWorldPage, "Back goes back to the title, and the game is still there.");
+    }
+
+    [Test]
+    public static void APasteIntoTheSeedKeepsOnlyWhatASeedHolds()
+    {
+        using var temp = new TempFolder("title");
+        Driver d = Start(temp);
+        d.Click(d.Running.TitleLayout.TitleButtons[1]);
+        d.Click(d.Running.TitleLayout.TitleFields[1]).Type(new string(LineEditor.Backspace, 20));
+        d.Clipboard = "12ab-3 4";
+        d.Type(LineEditor.Paste.ToString());
+        Check.Equal("12-34", d.Running.Title.Seed.Text, "A paste into the seed keeps its digits and its sign only.");
     }
 
     [Test]

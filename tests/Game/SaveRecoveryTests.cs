@@ -251,9 +251,16 @@ public static class SaveRecoveryTests
         var told = new List<string>();
         new Settings { LastWorld = "w" }.Save(storage, told);
         string[] before = Directory.GetFiles(temp.Folder, "*", SearchOption.AllDirectories).Order().ToArray();
-        (GameSession other, Saving? none, _) = App.Open(Options.Parse(["--data", temp.Folder]), told, () => 5);
-        Check.That(none == null && other.World.Seed == 5, "A second window plays a world of its own that is never saved.");
-        Check.That(told.Count == 1 && told[0].Contains("open in another window", StringComparison.Ordinal), $"And says why: {string.Join(" | ", told)}");
+        string? said = null;
+        try
+        {
+            App.Open(Options.Parse(["--data", temp.Folder]), told, () => 5);
+        }
+        catch (WorldInUseException e)
+        {
+            said = e.Message;
+        }
+        Check.That(said != null && said.Contains("open in another window", StringComparison.Ordinal), $"A second window does not open it, and says why: {said}");
         Check.That(before.SequenceEqual(Directory.GetFiles(temp.Folder, "*", SearchOption.AllDirectories).Order()), "It wrote nothing: no world, no settings.");
 
         held.Dispose();

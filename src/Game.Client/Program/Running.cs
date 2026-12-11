@@ -7,7 +7,10 @@
 // start room of a world of seed 1 (Front.cs). Continue opens the world played last (App.Open); New world offers a
 // name and a seed of its own, and Begin makes that world and saves it at once (Game.Saves' SavedGame). Leaving a
 // world for the title saves it and lets go of it (Playing.Close), so that it can be opened again; quitting from
-// either does the same as the window closes.
+// either does the same as the window closes. A world that cannot be opened now (another window has it, the data
+// folder cannot be used just now) is left as it is: the title stays, or is shown, and says why. Once the first
+// world is left, --seed and --continue are done with: Continue then goes on with the world played last. Every
+// sentence for the player goes to the console too (Details), with the reasons the files gave.
 using Engine.Input;
 using Engine.Platform;
 using Game.Art;
@@ -19,7 +22,7 @@ namespace Game.Client;
 
 public sealed class Running
 {
-    readonly Options options;
+    Options options;
     readonly ArtLibrary art;
     readonly Func<int> newSeed;
     readonly Storage storage;
@@ -69,8 +72,14 @@ public sealed class Running
         else ShowTitle();
     }
 
-    /// <summary>The title's layout for the window as it is.</summary>
-    public Layout TitleLayout => Layout.For(width, height, SizeSetting);
+    /// <summary>The command line as it now stands: --seed and --continue are done with once the first world is left.</summary>
+    public Options Options => options;
+
+    /// <summary>The title's layout for the window as it is, made again only when the window or the setting changes.</summary>
+    public Layout TitleLayout =>
+        titleLayout is { } kept && kept.IsFor(width, height, SizeSetting, false) ? kept : titleLayout = Layout.For(width, height, SizeSetting);
+
+    Layout? titleLayout;
 
     /// <summary>
     /// A frame's input, `frameSeconds` long, for a window of this size: the title takes it, or the world played.
@@ -112,11 +121,25 @@ public sealed class Running
     /// </summary>
     public SaveResult? Close() => Playing?.Close();
 
-    // The world played last, or with --seed that seed's fresh one (App.Open), and its notices.
+    // The world played last, or with --seed that seed's fresh one (App.Open), and its notices. A world that cannot
+    // be opened now is left as it is: the title is shown, if it is not already, and says why.
     void Continue()
     {
         var told = new List<string>();
-        (GameSession session, Saving? saving, bool calm) = App.Open(options, told, newSeed, Details);
+        GameSession session;
+        Saving? saving;
+        bool calm;
+        try
+        {
+            (session, saving, calm) = App.Open(options, told, newSeed, Details);
+        }
+        catch (WorldUnavailableException e)
+        {
+            if (Front == null) ShowTitle();
+            foreach (string notice in told) Say(notice);
+            Say(e.Message, e.Reason);
+            return;
+        }
         Play(session, saving, calm, told);
     }
 
@@ -129,12 +152,13 @@ public sealed class Running
             Title.Problem = "The seed is a whole number.";
             return;
         }
-        if (!SavedGame.IsName(name))
+        if (!SavedGame.IsNewName(name))
         {
-            Title.Problem = "A name is letters, numbers and dashes.";
+            Title.Problem = name.Length == 0 ? "A world needs a name."
+                : SavedGame.IsDeviceName(name) ? "Windows keeps that name for a device." : "A name is letters, numbers and dashes, 64 at most.";
             return;
         }
-        if (SavedGame.Exists(storage, name))
+        if (SavedGame.Taken(storage, name))
         {
             Title.Problem = "There is a world of that name.";
             return;
@@ -145,10 +169,10 @@ public sealed class Running
         {
             opened = SavedGame.Begin(storage, seed, name);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or WorldInUseException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or WorldUnavailableException)
         {
             Title.Problem = "The world could not be made.";
-            Details.Add($"The world '{name}' could not be begun: {e.Message}");
+            Details.Add($"The world '{name}' could not be begun: {e.Message}{(e is WorldUnavailableException { Reason: { } why } ? $" ({why})" : "")}");
             return;
         }
         told.AddRange(opened.Notices);
@@ -160,25 +184,44 @@ public sealed class Running
 
     void Play(GameSession session, Saving? saving, bool calm, IEnumerable<string> told)
     {
+        try
+        {
+            Playing = new Playing(session, art, width, height, saving);
+        }
+        catch
+        {
+            saving?.Dispose();
+            throw;
+        }
         Calm = calm;
         Front = null;
-        Playing = new Playing(session, art, width, height, saving);
         Playing.Interface.SizeSetting = SizeSetting;
-        foreach (string notice in told) Playing.Notices.Add(notice);
+        foreach (string notice in told)
+        {
+            Playing.Notices.Add(notice);
+            if (!Details.Any(d => d.StartsWith(notice, StringComparison.Ordinal))) Details.Add(notice);
+        }
+    }
+
+    // A sentence for the player on the title, and for the console, with the reason the files gave if there is one.
+    void Say(string sentence, string? reason = null)
+    {
+        Notices.Add(sentence);
+        Details.Add(reason == null ? sentence : $"{sentence} ({reason})");
     }
 
     // Saves the world played and lets go of it, and shows the title; a save that failed is said there.
     void LeaveToTitle()
     {
         Playing playing = Playing!;
-        if (playing.Close() is { Done: false } failed)
-        {
-            Notices.Add("The world could not be saved as it was left. It may have lost what was done since it was last saved.");
-            Details.Add($"The world could not be saved as it was left: {failed.Problem}");
-        }
+        SaveResult? closed = playing.Close();
         Details.AddRange(playing.Details);
         Playing = null;
+        // The world asked for on the command line is done with: Continue now goes on with the world played last.
+        options = options with { Seed = null, Continue = false };
         ShowTitle();
+        if (closed is { Done: false } failed)
+            Say("The world could not be saved as it was left. It may have lost what was done since it was last saved.", failed.Problem);
     }
 
     void ShowTitle()
@@ -186,7 +229,17 @@ public sealed class Running
         Front = new Front(art, width, height);
         Settings settings = Settings.Peek(storage);
         Calm = options.Calm || settings.Calm;
-        Title.CanContinue = (settings.LastWorld.Length > 0 && SavedGame.Exists(storage, settings.LastWorld)) || SavedGame.MostRecent(storage) != null;
+        try
+        {
+            Title.CanContinue = (settings.LastWorld.Length > 0 && SavedGame.IsName(settings.LastWorld) && SavedGame.Exists(storage, settings.LastWorld))
+                || SavedGame.MostRecent(storage) != null;
+        }
+        catch (Exception e) when (e is WorldUnavailableException or IOException or UnauthorizedAccessException)
+        {
+            // The worlds cannot be looked at just now: Continue is offered all the same, and says why if it fails.
+            Title.CanContinue = true;
+            Details.Add($"The worlds in the data folder could not be looked at: {e.Message}");
+        }
         Title.Main();
     }
 }

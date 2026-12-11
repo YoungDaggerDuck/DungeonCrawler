@@ -27,6 +27,9 @@ public sealed partial class Interface
     bool leftOurs, rightOurs;
     int pressedSlot = -1;
 
+    // False until the first frame of a world is seen: a button already down then was pressed for something else.
+    bool begun;
+
     /// <summary>
     /// Acts on a frame's input, `seconds` long. `clipboard` reads the system's clipboard for a paste. It gives
     /// back what it took of the input.
@@ -36,6 +39,14 @@ public sealed partial class Interface
         (PauseBegan, SizeChanged) = (false, false);
         Age(seconds);
         if (session == null) return Taken.None;
+        if (!begun)
+        {
+            // A button already down as the world begins was pressed for something else (the title's Continue, say):
+            // it is the interface's until it is let go, so that it never reaches the world.
+            begun = true;
+            leftOurs = input.Down(MouseButton.Left);
+            rightOurs = input.Down(MouseButton.Right);
+        }
         NoteDevice(input);
         Player player = session.Player;
         Taken taken = Taken.None;
