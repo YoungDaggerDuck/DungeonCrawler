@@ -10,4 +10,7 @@ public enum Open
     Bag = 1,
     Chat = 2,
     Paused = 4,
+
+    /// <summary>With the bag open, the page above it shows the skills, not the gear.</summary>
+    Skills = 8,
 }

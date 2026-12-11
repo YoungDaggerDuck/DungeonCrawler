@@ -177,7 +177,10 @@ public static class LayoutTests
         IReadOnlyList<Spot> slots = layout.Focusable(Open.Bag);
         Check.Equal(Spot.Slot(33), Navigation.Next(Spot.Slot(3), 0, -1, layout, slots), "Up from the hotbar is the bag's bottom row, in the same column.");
         Check.Equal(Spot.Slot(13), Navigation.Next(Spot.Slot(23), 0, -1, layout, slots), "Up again goes up a row.");
-        Check.Equal(Spot.Slot(13), Navigation.Next(Spot.Slot(13), 0, -1, layout, slots), "From the top row up is nowhere: it stays.");
+        Check.Equal(Spot.Slot(43), Navigation.Next(Spot.Slot(13), 0, -1, layout, slots), "From the bag's top row, up is the gear's row above it.");
+        Check.Equal(Spot.Slot(43), Navigation.Next(Spot.Slot(43), 0, -1, layout, slots), "From the gear, up is nowhere: it stays.");
+        IReadOnlyList<Spot> withSkills = layout.Focusable(Open.Bag | Open.Skills);
+        Check.Equal(Spot.Slot(13), Navigation.Next(Spot.Slot(13), 0, -1, layout, withSkills), "With the skills shown, the bag's top row is the top.");
         Check.Equal(Spot.Slot(4), Navigation.Next(Spot.Slot(3), 1, 0, layout, slots), "Right is the next slot in the row.");
         Check.Equal(Spot.Slot(9), Navigation.Next(Spot.Slot(9), 1, 0, layout, slots), "And from the end of the row, nothing wraps round.");
         Check.Equal(Spot.Slot(3), Navigation.Next(Spot.Slot(33), 0, 1, layout, slots), "Down from the bag's bottom row is the hotbar.");

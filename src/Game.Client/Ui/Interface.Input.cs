@@ -6,6 +6,7 @@
 //   B          the same, but never pauses;  Start pauses from anywhere, or ends the pause
 //   Tab, I     open or shut the bag;  Back on the gamepad the same
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
+//   a tab      shows the gear or the skills above the bag;  the gamepad's shoulders swap them
 //
 // A press belongs to where it began: one that began over the interface, or while a window is open, never
 // reaches the world, even dragged out over it; one that began in the world keeps using until it is let go,
@@ -151,7 +152,8 @@ public sealed partial class Interface
     void LeftPress(Bag bag, bool shift)
     {
         bool bagOpen = Open.HasFlag(Open.Bag);
-        if (Hover.Kind == SpotKind.Slot)
+        if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
+        else if (Hover.Kind == SpotKind.Slot)
         {
             if (!bagOpen) session!.Input.Slot = Hover.Index; // a slot of the hotbar is held
             else session!.Orders.Add(shift ? Order.QuickMove(Hover.Index) : Order.Click(Hover.Index));
@@ -168,6 +170,7 @@ public sealed partial class Interface
     // The gamepad in the open bag: the d-pad moves the focus, A clicks, X clicks with the right button, Y moves a stack across.
     Taken PadInput(InputState input)
     {
+        if (input.Pressed(Buttons.LeftShoulder) || input.Pressed(Buttons.RightShoulder)) SkillsPage = !SkillsPage;
         MoveFocus(input);
         if (Focus.Kind != SpotKind.Slot) return Taken.Pad;
         if (input.Pressed(Buttons.A)) session!.Orders.Add(Order.Click(Focus.Index));
@@ -245,35 +248,35 @@ public sealed partial class Interface
 
     void OpenBag()
     {
-        Open |= Open.Bag;
+        open |= Open.Bag;
         Focus = Spot.Slot(session?.Player.Slot ?? 0);
     }
 
-    void ShutBag() => Open &= ~Open.Bag;
+    void ShutBag() => open &= ~Open.Bag;
 
     void OpenChat(string begun)
     {
         ShutBag();
         Chat.Open(begun);
-        Open |= Open.Chat;
+        open |= Open.Chat;
     }
 
     void ShutChat()
     {
         Chat.Shut();
-        Open &= ~Open.Chat;
+        open &= ~Open.Chat;
     }
 
     void BeginPause()
     {
-        Open |= Open.Paused;
+        open |= Open.Paused;
         PauseBegan = true;
         Focus = Spot.PauseButton(0);
     }
 
     void EndPause()
     {
-        Open &= ~Open.Paused;
+        open &= ~Open.Paused;
         Focus = Spot.Slot(session?.Player.Slot ?? 0);
     }
 }

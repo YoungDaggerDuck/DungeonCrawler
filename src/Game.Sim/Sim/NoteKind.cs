@@ -22,4 +22,7 @@ public enum NoteKind
 
     /// <summary>A command found what was asked for, at a tile.</summary>
     Found,
+
+    /// <summary>A skill went up a level.</summary>
+    LevelUp,
 }

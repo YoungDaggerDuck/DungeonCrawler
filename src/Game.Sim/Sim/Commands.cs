@@ -8,6 +8,7 @@
 // Commands.Names.cs.
 
 using System.Globalization;
+using Game.Content;
 
 namespace Game.Sim;
 
@@ -20,6 +21,7 @@ public sealed partial class Commands(GameSession s)
         ("spawn", "/spawn <creature> [count]", "Brings 1 to 20 creatures onto open ground near where you aim, never under you."),
         ("time", "/time, or /time pass <count>[s or m]", "Says how long the world has been played, or lets up to ten minutes pass at once while you stand still."),
         ("find", "/find <tile, creature, item, chamber or start>", "Says where the nearest one in the cave about you is, and marks it for a while."),
+        (GlowStore.Name.ToLowerInvariant(), $"/{GlowStore.Name.ToLowerInvariant()} [amount]", $"Says how much {GlowStore.Name} you have, or sets it, from 0 to {GlowStore.Most:0}."),
         ("help", "/help [command]", "Lists the commands, or says more of one."),
     ];
 
@@ -50,6 +52,7 @@ public sealed partial class Commands(GameSession s)
             case "time": Time(rest); break;
             case "find": Find(rest); break;
             case "help": Help(rest); break;
+            case var glow when glow == GlowStore.Name.ToLowerInvariant(): SetGlow(rest); break;
             default: Unknown(words[0]); break;
         }
     }
@@ -58,6 +61,24 @@ public sealed partial class Commands(GameSession s)
     public static string[] Words(string line) => line.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     void Reply(string text) => s.Note(new Note(NoteKind.Reply, text));
+
+    // /glow: says the store, or sets it (Content's GlowStore names it).
+    void SetGlow(string[] rest)
+    {
+        string name = GlowStore.Name;
+        if (rest.Length == 0)
+        {
+            Reply(string.Create(CultureInfo.InvariantCulture, $"{name} is {s.Player.Glow:0.#} of {GlowStore.Most:0}."));
+            return;
+        }
+        if (rest.Length > 1 || !double.TryParse(rest[0], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double amount) || amount > GlowStore.Most)
+        {
+            Refuse(string.Create(CultureInfo.InvariantCulture, $"Set {name} to an amount from 0 to {GlowStore.Most:0}: /{name.ToLowerInvariant()} 20, for one."));
+            return;
+        }
+        s.Player.Glow = amount;
+        Reply(string.Create(CultureInfo.InvariantCulture, $"{name} set to {amount:0.#}."));
+    }
     void Refuse(string text) => s.Note(new Note(NoteKind.Refused, text));
 
     void Help(string[] rest)

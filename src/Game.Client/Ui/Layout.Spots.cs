@@ -21,18 +21,26 @@ public sealed partial class Layout
             return new Spot(SpotKind.Panel);
         }
         if (open.HasFlag(Open.Chat) && ChatField.Contains(x, y)) return new Spot(SpotKind.ChatField);
-        int slots = open.HasFlag(Open.Bag) ? Bag.Slots : Bag.Hotbar;
+        bool bag = open.HasFlag(Open.Bag);
+        int slots = !bag ? Bag.Hotbar : open.HasFlag(Open.Skills) ? Bag.Slots : Bag.AllSlots;
         for (int i = 0; i < slots; i++)
             if (Slots[i].Contains(x, y)) return Spot.Slot(i);
-        if (open.HasFlag(Open.Bag) ? BagPanel.Contains(x, y) : Hotbar.Contains(x, y)) return new Spot(SpotKind.Panel);
+        if (bag)
+            for (int t = 0; t < Tabs.Length; t++)
+                if (Tabs[t].Contains(x, y)) return new Spot(SpotKind.Tab, t);
+        if (bag ? BagPanel.Contains(x, y) || PagePanel.Contains(x, y) : Hotbar.Contains(x, y)) return new Spot(SpotKind.Panel);
         return Spot.World;
     }
+
+    /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
+    public bool NotesWait(Open open) =>
+        (open.HasFlag(Open.Chat) && Notes.Intersects(ChatLog)) || (open.HasFlag(Open.Bag) && (Notes.Intersects(PagePanel) || Notes.Intersects(BagPanel)));
 
     /// <summary>What the gamepad's focus can be on with these open, in the order of the layout.</summary>
     public IReadOnlyList<Spot> Focusable(Open open)
     {
         if (open.HasFlag(Open.Paused)) return [.. Enumerable.Range(0, PauseButtons.Length).Select(Spot.PauseButton)];
-        if (open.HasFlag(Open.Bag)) return [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
+        if (open.HasFlag(Open.Bag)) return [.. Enumerable.Range(0, open.HasFlag(Open.Skills) ? Bag.Slots : Bag.AllSlots).Select(Spot.Slot)];
         return [];
     }
 
@@ -42,6 +50,7 @@ public sealed partial class Layout
         SpotKind.Slot => Slots[spot.Index],
         SpotKind.PauseButton => PauseButtons[spot.Index],
         SpotKind.ChatField => ChatField,
+        SpotKind.Tab => Tabs[spot.Index],
         _ => default,
     };
 
@@ -58,13 +67,19 @@ public sealed partial class Layout
             for (int i = 0; i < PauseButtons.Length; i++) yield return ($"pause button {i}", PauseButtons[i], "pause panel");
             yield break;
         }
-        yield return ("health", Health, null);
-        yield return ("notes", Notes, null);
+        yield return ("hearts", Hearts, null);
+        yield return ("droplets", Droplets, null);
+        if (!NotesWait(open)) yield return ("notes", Notes, null);
         if (open.HasFlag(Open.Bag))
         {
             yield return ("bag panel", BagPanel, null);
-            yield return ("bag title", BagTitle, "bag panel");
             for (int i = 0; i < Bag.Slots; i++) yield return ($"slot {i}", Slots[i], "bag panel");
+            yield return ("page panel", PagePanel, null);
+            for (int t = 0; t < Tabs.Length; t++) yield return ($"tab {t}", Tabs[t], "page panel");
+            if (open.HasFlag(Open.Skills))
+                for (int k = 0; k < SkillRows.Length; k++) yield return ($"skill {k}", SkillRows[k], "page panel");
+            else
+                for (int i = Bag.FirstGear; i < Bag.AllSlots; i++) yield return ($"slot {i}", Slots[i], "page panel");
         }
         else
         {

@@ -18,4 +18,7 @@ public enum SpotKind
 
     /// <summary>The line of the chat being typed into.</summary>
     ChatField,
+
+    /// <summary>A tab of the page above the bag: 0 the gear, 1 the skills. A click shows that page.</summary>
+    Tab,
 }

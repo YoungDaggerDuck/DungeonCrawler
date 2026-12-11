@@ -32,8 +32,8 @@ public sealed partial class Interface
         bool bagOpen = Open.HasFlag(Open.Bag);
 
         if (Marked is { } place && (Clock % 0.75) < 0.5) MarkTile(painter, view, place.X, place.Y);
-        HealthView.Draw(painter, layout, player);
-        if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player.Slot, PadLast ? Spot.World : Hover, PadLast ? Focus : Hover);
+        VitalsView.Draw(painter, art, layout, player);
+        if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
         NoticeView.Draw(painter, lettering, layout, notices, layout.NoticeBottom(Open));
@@ -50,6 +50,16 @@ public sealed partial class Interface
             SlotView.Icon(painter, art, layout, bag.Lifted.Item, at);
             SlotView.Count(painter, lettering, layout, bag.Lifted, at);
         }
+        // The name of what is in the slot pointed at, or focused, beside it: the inventory has no title to say it in.
+        Spot named = PadLast ? Focus : Hover;
+        if (bagOpen && bag.Lifted.IsEmpty && named.Kind == SpotKind.Slot && !bag[named.Index].IsEmpty)
+        {
+            string name = Game.Content.Items.Of(bag[named.Index].Item).Title;
+            Rect slot = layout.Slots[named.Index];
+            double x = PadLast ? slot.X : mouse.X + 10 * s, baseline = PadLast ? slot.Y - 3 * s : mouse.Y + 18 * s;
+            x = Math.Min(x, layout.Width - lettering.Measure(name, s) - 2 * s);
+            lettering.Write(painter, name, x, baseline, s, InterfaceArt.Letters);
+        }
         if (bagOpen && PadLast && Focus.Kind == SpotKind.Slot)
         {
             Rect slot = layout.Slots[Focus.Index];
@@ -63,8 +73,8 @@ public sealed partial class Interface
         }
     }
 
-    /// <summary>True while the notes column would lie under the open chat: then it waits.</summary>
-    public bool NotesHidden => Open.HasFlag(Open.Chat) && Layout.Notes.Intersects(Layout.ChatLog);
+    /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
+    public bool NotesHidden => Layout.NotesWait(Open);
 
     // A tile found, marked by four warm corners where it is drawn in the world, at the world's scale.
     static void MarkTile(IPainter painter, View view, int tx, int ty)

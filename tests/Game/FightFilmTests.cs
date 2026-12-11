@@ -43,7 +43,7 @@ public static class FightFilmTests
             using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
             renderer.Begin(canvas);
             worldRenderer.Draw(view, play.Session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
-            HealthView.Draw(renderer, Layout.For(wide, high), play.Player);
+            VitalsView.Draw(renderer, art, Layout.For(wide, high), play.Player);
             renderer.End();
             frames.Add(canvas.Read());
         });

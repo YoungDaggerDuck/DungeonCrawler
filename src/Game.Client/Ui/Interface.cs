@@ -27,7 +27,14 @@ public sealed partial class Interface
     /// <summary>The interface-size setting: −2 to 2 steps from the world's scale. The pause menu changes it.</summary>
     public int SizeSetting { get; set; }
 
-    public Open Open { get; private set; }
+    // Which windows are open; the page above the bag is kept apart, so that it is remembered while the bag is shut.
+    Open open;
+
+    /// <summary>Which windows are open, and with the bag, whether its page shows the skills.</summary>
+    public Open Open => open | (open.HasFlag(Open.Bag) && SkillsPage ? Open.Skills : Open.None);
+
+    /// <summary>True when the page above the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
+    public bool SkillsPage { get; private set; }
     public bool Paused => Open.HasFlag(Open.Paused);
 
     public Chat Chat { get; } = new();

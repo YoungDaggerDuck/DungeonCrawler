@@ -38,7 +38,7 @@ public static partial class Subjects
             Ui("chat-open", "hud", Screen(art, lettering, clay, Keys.Enter)),
             Ui("paused", "hud", Screen(art, lettering, clay, Keys.Escape)),
             Ui("hotbar", "hotbar", Part(onBlack, (int)layout.Hotbar.X, (int)layout.Hotbar.Y, (int)layout.Hotbar.W, (int)layout.Hotbar.H)),
-            Ui("bars", "bars", Part(onBlack, (int)layout.Health.X, (int)layout.Health.Y, (int)layout.Health.W, (int)layout.Health.H)),
+            Ui("bars", "bars", Part(onBlack, (int)layout.Hearts.X, (int)layout.Hearts.Y, (int)layout.Hearts.W, (int)(layout.Droplets.Bottom - layout.Hearts.Y))),
         };
         foreach (InterfacePicture picture in Enum.GetValues<InterfacePicture>())
             subjects.Add(Ui(picture.ToString().ToLowerInvariant(), "part", art.Interface(picture)));

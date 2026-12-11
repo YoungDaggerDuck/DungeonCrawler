@@ -1,6 +1,8 @@
 // The bag: everything the player carries, in forty slots of one kind of item each. The first row of ten is the
 // hotbar, whose slots the player holds from (Player.Slot); the three rows above it are the rest of the bag,
-// which the interface shows when it is opened. A stack lifted out of a slot by the pointer or the gamepad is
+// which the interface shows when it is opened. After the forty come the gear slots (decision 0034): head,
+// body, legs, two trinkets and four enchantments, each taking only what is worn there (ItemKind.Wear), one
+// at a time. What is worn there is the player's armour. A stack lifted out of a slot by the pointer or the gamepad is
 // the bag's too, and so the session's: it is saved and hashed, and it is put back when the bag is closed.
 //
 // Taking things in, giving them out and asking what is carried are here. The moves the interface asks for,
@@ -14,13 +16,19 @@ namespace Game.Sim;
 
 public sealed partial class Bag
 {
-    /// <summary>How many slots there are, how many of them are the hotbar (the first), and how many to a row.</summary>
+    /// <summary>How many slots there are to carry in, how many of them are the hotbar (the first), and how many to a row.</summary>
     public const int Slots = 40, Hotbar = 10, Columns = 10;
+
+    /// <summary>The gear slots, after the carrying ones: what each takes, in order.</summary>
+    public static readonly Wear[] GearWear = [Wear.Head, Wear.Body, Wear.Legs, Wear.Trinket, Wear.Trinket, Wear.Enchantment, Wear.Enchantment, Wear.Enchantment, Wear.Enchantment];
+
+    /// <summary>The first gear slot, how many there are, and every slot there is, carrying and gear.</summary>
+    public const int FirstGear = Slots, GearSlots = 9, AllSlots = Slots + GearSlots;
 
     /// <summary>Rows of slots, the hotbar's among them.</summary>
     public const int Rows = Slots / Columns;
 
-    readonly ItemStack[] slots = new ItemStack[Slots];
+    readonly ItemStack[] slots = new ItemStack[AllSlots];
 
     public ItemStack this[int slot] => slots[slot];
 
@@ -33,8 +41,29 @@ public sealed partial class Bag
     /// <summary>True for a slot of the hotbar: the first row.</summary>
     public static bool IsHotbar(int slot) => slot is >= 0 and < Hotbar;
 
-    /// <summary>True for any slot there is.</summary>
-    public static bool IsSlot(int slot) => slot is >= 0 and < Slots;
+    /// <summary>True for any slot there is, carrying or gear.</summary>
+    public static bool IsSlot(int slot) => slot is >= 0 and < AllSlots;
+
+    /// <summary>True for a gear slot.</summary>
+    public static bool IsGear(int slot) => slot is >= FirstGear and < AllSlots;
+
+    /// <summary>What a slot takes: None for a carrying slot, which takes anything.</summary>
+    public static Wear WearOf(int slot) => IsGear(slot) ? GearWear[slot - FirstGear] : Wear.None;
+
+    /// <summary>True if a stack may lie in a slot: anything in a carrying slot, only what is worn there in a gear slot.</summary>
+    public static bool Fits(int slot, ItemStack stack) => stack.IsEmpty || !IsGear(slot) || Items.Of(stack.Item).Wear == WearOf(slot);
+
+    /// <summary>The armour of everything worn.</summary>
+    public int Armour
+    {
+        get
+        {
+            int armour = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) armour += Items.Of(slots[i].Item).Armour;
+            return armour;
+        }
+    }
 
     /// <summary>
     /// Takes in some of an item, as it is picked up: onto stacks of the same kind first, then into the first
@@ -67,13 +96,13 @@ public sealed partial class Bag
     {
         if (item == Items.None) return false;
         int most = Items.Of(item).Stack;
-        foreach (ItemStack stack in slots)
-            if (stack.IsEmpty || (stack.Item == item && stack.Count < most)) return true;
+        for (int i = 0; i < Slots; i++)
+            if (slots[i].IsEmpty || (slots[i].Item == item && slots[i].Count < most)) return true;
         return false;
     }
 
-    /// <summary>Puts a stack into a slot, whatever was there: for setting up and for loading. An empty stack empties it.</summary>
-    public void Put(int slot, ItemStack stack) => slots[slot] = Within(stack);
+    /// <summary>Puts a stack into a slot, whatever was there: for setting up and for loading. An empty stack empties it; one a gear slot does not take is not put.</summary>
+    public void Put(int slot, ItemStack stack) => slots[slot] = Fits(slot, stack) ? Within(slot, stack) : slots[slot];
 
     /// <summary>Takes some out of a slot. It gives back how many were taken.</summary>
     public int Take(int slot, int count)
@@ -83,22 +112,22 @@ public sealed partial class Bag
         return taken;
     }
 
-    /// <summary>How many of an item are carried in all, in the slots and lifted.</summary>
+    /// <summary>How many of an item are carried in all, in the carrying slots and lifted; what is worn is not counted.</summary>
     public int CountOf(ushort item)
     {
         int count = Lifted.IsEmpty || Lifted.Item != item ? 0 : Lifted.Count;
-        foreach (ItemStack stack in slots)
-            if (!stack.IsEmpty && stack.Item == item) count += stack.Count;
+        for (int i = 0; i < Slots; i++)
+            if (!slots[i].IsEmpty && slots[i].Item == item) count += slots[i].Count;
         return count;
     }
 
-    /// <summary>The first slot that holds an item, or −1.</summary>
-    public int SlotOf(ushort item) => Array.FindIndex(slots, s => !s.IsEmpty && s.Item == item);
+    /// <summary>The first carrying slot that holds an item, or −1.</summary>
+    public int SlotOf(ushort item) => Array.FindIndex(slots, 0, Slots, s => !s.IsEmpty && s.Item == item);
 
     /// <summary>Puts back a lifted stack as it was kept: for loading. An empty stack, or a slot there is not, lifts nothing.</summary>
     public void Resume(ItemStack lifted, int from)
     {
-        Lifted = Within(lifted);
+        Lifted = Within(-1, lifted);
         LiftedFrom = Lifted.IsEmpty ? -1 : IsSlot(from) ? from : 0;
     }
 
@@ -106,7 +135,7 @@ public sealed partial class Bag
     public Bag Copy()
     {
         var copy = new Bag();
-        Array.Copy(slots, copy.slots, Slots);
+        Array.Copy(slots, copy.slots, AllSlots);
         (copy.Lifted, copy.LiftedFrom) = (Lifted, LiftedFrom);
         return copy;
     }
@@ -114,6 +143,6 @@ public sealed partial class Bag
     /// <summary>True if two bags hold the same in every slot and lift the same.</summary>
     public bool SameAs(Bag other) => slots.AsSpan().SequenceEqual(other.slots) && Lifted == other.Lifted && LiftedFrom == other.LiftedFrom;
 
-    // A stack as a slot may hold it: nothing of nothing, never more than its kind allows.
-    static ItemStack Within(ItemStack stack) => stack.IsEmpty ? ItemStack.Empty : stack.With(Math.Min(stack.Count, stack.Most));
+    // A stack as a slot may hold it: nothing of nothing, never more than its kind allows, and one alone in a gear slot.
+    static ItemStack Within(int slot, ItemStack stack) => stack.IsEmpty ? ItemStack.Empty : stack.With(Math.Min(stack.Count, IsGear(slot) ? 1 : stack.Most));
 }
