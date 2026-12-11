@@ -163,7 +163,8 @@ public static class OrderTests
             Check.Equal(hashes[at].Hash, first.Session.Hash(), $"Up to tick {at} the saved world plays as the one never saved.");
             SaveResult saved = first.Saving.SaveNow();
             Check.That(saved.Done, $"The save at tick {at} was written: {saved.Problem}");
-            OpenedWorld again = SavedGame.Open(storage, "w", newSeed: 2);
+            first.Dispose(); // the window closes, and lets go of the world
+            using OpenedWorld again = SavedGame.Open(storage, "w", newSeed: 2);
             Check.Equal(hashes[at].Hash, again.Session.Hash(), $"Opened again at tick {at} (lifted: {hashes[at].Lifted}, passing: {hashes[at].Passing}), it is the world played straight through: the bag, what is lifted and time still to pass came back.");
             for (int tick = at; tick < Ticks; tick++)
             {

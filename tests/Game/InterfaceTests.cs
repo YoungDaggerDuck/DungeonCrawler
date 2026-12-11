@@ -170,7 +170,7 @@ public static class InterfaceTests
     {
         using var temp = new TempFolder("pause");
         var storage = new Storage(temp.Folder);
-        OpenedWorld opened = SavedGame.Begin(storage, 1, "w");
+        using OpenedWorld opened = SavedGame.Begin(storage, 1, "w");
         var h = new Hands(opened.Session, saving: opened.Saving);
         h.For(0.5);
         Settle(opened.Saving);
