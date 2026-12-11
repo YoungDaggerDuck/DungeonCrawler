@@ -21,7 +21,7 @@ area), §8.7–8.8 (generation), §8.9 (saving: what a change to generation mean
 decisions 0024–0026 (saving, the world put away), 0036–0037 (the first loop, rimstone, generation versions), and
 the code under `src/Game.Sim/Gen/` and `tests/Game/GenTests.cs`.
 
-**Plan first.** A planner (Fable, effort high) writes `plan.md`. Because it sets the layers of a new system and
+**Plan first.** A planner (Opus, effort xhigh, as Fable's limit was reached) has written `plan.md`. Because it sets the layers of a new system and
 what is kept in saves, it gets one review (Opus, xhigh) before building. The plan must give:
 - the pipeline: passes, their order, what each reads and writes, and how a pass may look past its chunk (two
   tiles? a structure's footprint?) without breaking "the same in any order";
@@ -52,7 +52,11 @@ what is kept in saves, it gets one review (Opus, xhigh) before building. The pla
    rock has one shape, hard edges, no outlines. Sheets for the owner.
 8. `--overview` shows the biomes and structures of a seed.
 
-**Decision records:** 0045 to 0054.
+**Split, by the plan (§10).** This milestone is the pipeline and the biomes: the plan's m12 steps 1–10,
+decisions 0045 to 0051, and the "done when" items the plan's §10 gives it. Structures are milestone
+`m13-structures` (`docs/work/m13-structures/brief.md`), built after it on its branch.
+
+**Decision records:** 0045 to 0051.
 
 **Branch** `m12-world`, from `work-process`. **Worktree** `/home/claude/dc-m12-world`.
 
