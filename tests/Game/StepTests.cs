@@ -70,6 +70,17 @@ public static class StepTests
         play.Step(3);
         Check.Equal(before, play.Sounds.Count(s => s.StartsWith("step.", StringComparison.Ordinal)), "Walking into a wall, going nowhere, no step is heard.");
         Check.That(play.Player.Walking, "Though the player is trying to walk.");
+
+        // And the figure stands on the ground, from wherever the walk began (a stride may end in either half).
+        foreach (double x in new[] { 3.0, 3.3, 3.6, 3.9 })
+        {
+            var into = new Play(Hall);
+            var h = new Hands(into.Session);
+            into.Stand(x, 2.5);
+            h.Down(Keys.A).For(2);
+            Check.That(into.Player.Walking && !into.Player.Striding, $"Pressed into the wall from {x}, the player walks and does not stride.");
+            Check.Equal(0, (int)h.Playing.Scene.Movers[0].H, $"Pressed into the wall from {x} (a stride {into.Player.Stride:F2} through), the figure stands on the ground.");
+        }
     }
 
     [Test]

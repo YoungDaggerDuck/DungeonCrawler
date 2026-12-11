@@ -59,6 +59,22 @@ public sealed class Running
     public int MusicLevel { get; private set; }
     public int SoundLevel { get; private set; }
 
+    // Whether the player has been told that the sound stopped.
+    bool soundStoppedTold;
+
+    /// <summary>
+    /// Tells the player once, on the title or in the world, that the sound stopped while it played (the device's
+    /// sentence, Engine.Audio's AudioOut.Stopped); the console hears it too. The window asks every frame; null is
+    /// sound playing on.
+    /// </summary>
+    public void TellSoundStopped(string? why)
+    {
+        if (why == null || soundStoppedTold) return;
+        soundStoppedTold = true;
+        (Playing?.Notices ?? Notices).Add(why);
+        Details.Add(why);
+    }
+
     /// <summary>True while the title is shown.</summary>
     public bool OnTitle => Playing == null;
 

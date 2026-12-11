@@ -134,6 +134,27 @@ public static class VolumeTests
     }
 
     [Test]
+    public static void TheSoundStoppingIsToldOnce()
+    {
+        // The window asks every frame (App: Running.TellSoundStopped(AudioOut.Stopped)); it is told once.
+        using var temp = new TempFolder("sound-stopped");
+        var running = new Running(new Options { DataFolder = temp.Folder }, new ArtLibrary(), W, H, () => 3);
+        var d = new Driver(running);
+        const string Why = "No sound: the sound stopped (a test).";
+        for (int i = 0; i < 5; i++)
+        {
+            running.TellSoundStopped(i < 2 ? null : Why);
+            d.Frame();
+        }
+        Check.Equal(1, running.Notices.All.Count(n => n == Why), "On the title, a sound that stopped is told once, however often it is asked.");
+        Check.Equal(1, running.Details.Count(n => n == Why), "And once to the console.");
+
+        var playing = new Running(new Options { DataFolder = temp.Folder, Seed = 4 }, new ArtLibrary(), W, H, () => 3);
+        for (int i = 0; i < 5; i++) playing.TellSoundStopped(Why);
+        Check.Equal(1, playing.Playing!.Notices.All.Count(n => n == Why), "In a world it is told once, in the world's notices.");
+    }
+
+    [Test]
     public static void AWorldOfSeedKeepsNoVolumeNowOrLater()
     {
         using var temp = new TempFolder("volume-seed");

@@ -59,9 +59,10 @@ public sealed class Scene(ArtLibrary art)
                 Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
                 OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
                 // The body is the feet; the picture stands on their south edge. A walker rises a pixel through the
-                // second half of each stride and comes down as the next begins, as its step is heard (Player.Stride).
+                // second half of each stride and comes down as the next begins, as its step is heard (Player.Stride);
+                // pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
                 X = PlayerX, Y = PlayerY + player.Body.HalfH,
-                H = player.Walking && player.Stride >= 0.5 ? 1 : 0,
+                H = player.Striding && player.Stride >= 0.5 ? 1 : 0,
                 Order = 4, ShadowWidth = 10,
             });
         }

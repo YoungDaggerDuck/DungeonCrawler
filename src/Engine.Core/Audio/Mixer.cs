@@ -8,7 +8,7 @@
 // most, or every voice taken) fades over GiveWay before the sound waiting for its place starts in it; a stop
 // fades over Stop; a volume moves over Glide. Once made, the mixer makes nothing as it runs.
 //
-// What is a setting rather than an event (a bus's volume, the song wanted) is never queued, so a full queue
+// What is a setting rather than an event (a bus's volume, the song wanted, the music stopped) is never queued, so a full queue
 // can never lose it: Post writes it where the mixer reads it at the start of each block, the latest winning,
 // and the mixer carries it out (and logs it) as an order when it differs from what it has.
 // The voices are in Mixer.Voices.cs.
@@ -100,8 +100,10 @@ public sealed partial class Mixer
                 Volatile.Write(ref wanted[(int)order.Bus], order.Gain);
                 return;
             case MixKind.Song:
-                long asks = (Volatile.Read(ref songWanted) >> 32) + 1;
-                Volatile.Write(ref songWanted, (asks << 32) | (uint)order.Sound);
+                AskSong(order.Sound);
+                return;
+            case MixKind.StopAll when order.Bus == Bus.Music:
+                AskSong(QuickSilence); // a setting too, so that it and a song asked for come in the order asked
                 return;
         }
         if (!queue.TryPost(order)) Interlocked.Increment(ref dropped);
@@ -117,6 +119,15 @@ public sealed partial class Mixer
         for (int at = 0; at < stereo.Length; at += Block * 2) RenderBlock(stereo.Slice(at, Block * 2));
     }
 
+    // The music's quick stop, as the song wanted: silence over Stop rather than SongFade.
+    const int QuickSilence = -2;
+
+    void AskSong(int song)
+    {
+        long asks = (Volatile.Read(ref songWanted) >> 32) + 1;
+        Volatile.Write(ref songWanted, (asks << 32) | (uint)song);
+    }
+
     void RenderBlock(Span<float> output)
     {
         while (queue.TryTake(out MixOrder order)) Carry(order);
@@ -129,7 +140,8 @@ public sealed partial class Mixer
         if ((int)(song >> 32) != songAsksCarried)
         {
             songAsksCarried = (int)(song >> 32);
-            Carry(MixOrder.Song((int)(uint)song));
+            int asked = (int)(uint)song;
+            Carry(asked == QuickSilence ? MixOrder.StopAll(Bus.Music) : MixOrder.Song(asked));
         }
 
         Array.Clear(sounds);

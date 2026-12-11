@@ -28,6 +28,7 @@ public sealed class SongBook
         foreach (Score score in songs)
         {
             string name = score.Name;
+            Check(score);
             numbers.Add([.. score.Instruments.Select(n =>
             {
                 int i = Array.FindIndex(this.instruments, k => k.Name == n);
@@ -37,6 +38,16 @@ public sealed class SongBook
         }
         scores = [.. made];
         instrumentOf = [.. numbers];
+    }
+
+    // A score made otherwise than from text is held to what the text is: a tempo the mixer can step, its notes
+    // in order, inside the song, on its instruments.
+    static void Check(Score s)
+    {
+        bool fits = double.IsFinite(s.Tempo) && s.Tempo is >= 20 and <= 400 && s.StepsPerBeat is >= 1 and <= 16 && s.StepsPerBar is >= 1 and <= 64 && s.Bars >= 1
+            && s.Notes.All(n => n.Start >= 0 && n.Start < s.Steps && n.Length >= 1 && (uint)n.Instrument < (uint)s.Instruments.Count && float.IsFinite(n.Gain) && n.Gain >= 0)
+            && s.Notes.Zip(s.Notes.Skip(1)).All(p => p.First.Start <= p.Second.Start);
+        if (!fits) throw new SongException($"The song \"{s.Name}\" cannot be loaded: its tempo, its bars or its notes are not as a song's text would make them.");
     }
 
     // A copy of an instrument that nothing else holds, refused if it is not whole.

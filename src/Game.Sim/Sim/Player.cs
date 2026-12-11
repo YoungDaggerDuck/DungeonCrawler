@@ -166,11 +166,17 @@ public sealed class Player : Being
     /// </summary>
     public double Stride => walked / World.TS;
 
+    /// <summary>
+    /// True on a tick the player walked and their body moved: what strides. Walking into a wall strides not,
+    /// so the figure stands on the ground there. It is for the picture alone and decides nothing.
+    /// </summary>
+    public bool Striding { get; private set; }
+
     public override void WasHit(in Hit hit)
     {
         if (Alive) return;
         // Killed: whatever it was doing stops.
-        (DeadFor, Walking, Target, swing) = (0, false, null, null);
+        (DeadFor, Walking, Striding, Target, swing) = (0, false, false, null, null);
         Deaths++;
     }
 
@@ -201,11 +207,13 @@ public sealed class Player : Being
         if (Walking) Heading = Towards(mx, my, Heading);
         double speed = Speed * Times(Skill.Walking);
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
+        Striding = false;
         if (Walking)
         {
             // Walking is learnt by walking: experience for each tile gone.
-            double gx = Body.X - PreviousX, gy = Body.Y - PreviousY;
-            walked += Math.Sqrt(gx * gx + gy * gy);
+            double gx = Body.X - PreviousX, gy = Body.Y - PreviousY, gone = Math.Sqrt(gx * gx + gy * gy);
+            walked += gone;
+            Striding = gone > 1e-9;
             while (walked >= World.TS)
             {
                 // A foot comes down as each stride (a tile gone) begins, heard on the ground underfoot.

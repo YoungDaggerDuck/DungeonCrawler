@@ -46,7 +46,6 @@ public sealed class App : Microsoft.Xna.Framework.Game
     readonly Pointer pointer = new();
     readonly Mixer mixer;
     readonly AudioOut sound;
-    bool stoppedTold;
     Renderer2D? renderer;
     WorldRenderer? worldRenderer;
     // The world the world renderer draws: the one played, or the title's; another world gets a new renderer.
@@ -177,13 +176,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
             pointer.Set(art.Interface(InterfacePicture.Pointer), pointerScale, 0, 0);
         }
         IsMouseVisible = !(ui?.PadLast ?? false);
-        if (!stoppedTold && sound.Stopped is { } stopped)
-        {
-            // The sound stopped while playing: said once, as when there was none.
-            stoppedTold = true;
-            (running.Playing?.Notices ?? running.Notices).Add(stopped);
-            Console.Error.WriteLine(stopped);
-        }
+        running.TellSoundStopped(sound.Stopped); // once, if the sound stopped while playing
         if (running.QuitAsked) Exit();
 
         TellDetails();

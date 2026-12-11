@@ -61,6 +61,38 @@ public static class SongTests
     }
 
     [Test]
+    public static void TheBookKeepsItsOwnInstrumentsAndRefusesWhatCannotBePlayed()
+    {
+        // The book copies its instruments: one changed after the book is made changes nothing it plays.
+        var bright = new Instrument { Name = "sine", Partials = [(1, 1, 0)], Level = 0.3 };
+        var book = new SongBook([bright], [("one", Text("C - - -", "notes sine: A4 - - -"))]);
+        float[] Played(SongBook b)
+        {
+            var mixer = new Mixer(new SoundBank([]), b);
+            mixer.Post(MixOrder.Song(0));
+            return Render(mixer, 0.3);
+        }
+        float[] before = Played(book);
+        bright.Partials[0] = (3, 1, 0);
+        Check.That(Played(book).SequenceEqual(before), "An instrument changed after the book was made changes nothing the book plays.");
+
+        string Refused(Func<SongBook> make)
+        {
+            try { make(); return ""; }
+            catch (SongException e) { return e.Message; }
+        }
+        Check.That(Refused(() => new SongBook([Sine with { Partials = [] }], [("x", Text("C - - -", "notes sine: A4 - - -"))])).Contains("cannot be played"), "An instrument with no partials is refused.");
+        Check.That(Refused(() => new SongBook([Sine with { Level = double.NaN }], [("x", Text("C - - -", "notes sine: A4 - - -"))])).Contains("cannot be played"), "An instrument with a number not finite is refused.");
+
+        // A score made by hand is held to what a song's text would make.
+        Score good = Song.Parse("good", Text("C - - -", "notes sine: A4 - B4 -"));
+        Check.Equal("", Refused(() => new SongBook([Sine], [good])), "A score as its text made it is taken.");
+        Check.That(Refused(() => new SongBook([Sine], [new Score { Name = "fast", Tempo = 1e300, StepsPerBeat = 2, StepsPerBar = 4, Bars = 1, Instruments = good.Instruments, Notes = good.Notes }])).Contains("cannot be loaded"), "A score with a tempo no text could have is refused.");
+        Check.That(Refused(() => new SongBook([Sine], [new Score { Name = "jumbled", Tempo = 120, StepsPerBeat = 2, StepsPerBar = 4, Bars = 1, Instruments = good.Instruments, Notes = [.. good.Notes.Reverse()] }])).Contains("cannot be loaded"), "A score whose notes are out of order is refused.");
+        Check.That(Refused(() => new SongBook([Sine], [new Score { Name = "past", Tempo = 120, StepsPerBeat = 2, StepsPerBar = 4, Bars = 1, Instruments = good.Instruments, Notes = [good.Notes[0] with { Start = 4 }] }])).Contains("cannot be loaded"), "A score with a note past its end is refused.");
+    }
+
+    [Test]
     public static void NotesAndChordsAreWrittenByName()
     {
         Check.Equal(69, Song.Note("A4"), "A4 is note 69.");

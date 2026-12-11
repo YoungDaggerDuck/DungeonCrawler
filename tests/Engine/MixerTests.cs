@@ -324,6 +324,18 @@ public static class MixerTests
         mixer.Post(MixOrder.Song(0));
         mixer.Render(new float[Mixer.Block * 2 * 10]);
         Check.Equal(0, mixer.SongNow, "A song asked for while the queue is full plays.");
+        // The music's stop is a setting too: a song and a stop come in the order asked, in one block.
+        mixer.Post(MixOrder.StopAll(Bus.Music));
+        mixer.Render(new float[Mixer.Block * 2]);
+        Check.Equal(-1, mixer.SongNow, "A stop of the music, asked for, stops it.");
+        mixer.Post(MixOrder.Song(0));
+        mixer.Post(MixOrder.StopAll(Bus.Music));
+        mixer.Render(new float[Mixer.Block * 2]);
+        Check.Equal(-1, mixer.SongNow, "A song asked for and then a stop, before one block: the stop, asked last, wins.");
+        mixer.Post(MixOrder.StopAll(Bus.Music));
+        mixer.Post(MixOrder.Song(0));
+        mixer.Render(new float[Mixer.Block * 2]);
+        Check.Equal(0, mixer.SongNow, "A stop and then a song: the song, asked last, plays.");
         var log = new Mixer(Bank(), songs, logRoom: 2000);
         for (int i = 0; i < 1100; i++) log.Post(MixOrder.Play(3, 0, gain: 0));
         log.Post(MixOrder.Volume(Bus.Sounds, 0.2));
