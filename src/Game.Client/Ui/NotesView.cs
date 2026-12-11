@@ -5,7 +5,6 @@
 using Engine;
 using Engine.Graphics;
 using Game.Art;
-using Game.Content;
 using Game.Sim;
 
 namespace Game.Ui;
@@ -17,24 +16,22 @@ public static class NotesView
         int s = layout.Scale;
         Rect column = layout.Notes;
         double y = column.Y;
-        foreach (NoteLine line in notes.Lines)
+        for (int n = 0; n < notes.Lines.Count; n++)
         {
+            NoteLine line = notes.Lines[n];
             (string text, Rgba colour) = Said(line);
             double fade = Notes.Fade(line);
-            foreach (string part in lettering.Wrap(text, column.W, s))
+            IReadOnlyList<(string Text, double Width)> parts = lettering.Wrap(text, column.W, s);
+            for (int p = 0; p < parts.Count; p++)
             {
                 if (y + Layout.NoteLine * s > column.Bottom) return;
-                lettering.Write(painter, part, column.Right - lettering.Measure(part, s), y + Layout.NoteLine * s - 3 * s, s, colour, fade);
+                lettering.Write(painter, parts[p].Text, column.Right - parts[p].Width, y + Layout.NoteLine * s - 3 * s, s, colour, fade);
                 y += Layout.NoteLine * s;
             }
         }
     }
 
     /// <summary>What a line says, and in what colour.</summary>
-    public static (string Text, Rgba Colour) Said(NoteLine line) => line.Kind switch
-    {
-        NoteKind.Took => ($"+{line.Count} {Items.Of(line.Item).TitleFor(line.Count)}", InterfaceArt.Letters),
-        NoteKind.NoRoom => ($"No room for {Items.Of(line.Item).TitleFor(line.Count).ToLowerInvariant()}", InterfaceArt.Warning),
-        _ => (line.Text, InterfaceArt.Warning),
-    };
+    public static (string Text, Rgba Colour) Said(NoteLine line) =>
+        (line.Said(), line.Kind == NoteKind.Took ? InterfaceArt.Letters : InterfaceArt.Warning);
 }

@@ -11,7 +11,7 @@ namespace Game.Art;
 
 public static class InterfaceArt
 {
-    /// <summary>A slot's side, and the focus marks' (a pixel outside the slot all round), in art pixels.</summary>
+    /// <summary>A slot's side, and the focus marks' (two pixels outside the slot all round), in art pixels.</summary>
     public const int Slot = 20, FocusSide = Slot + 4;
 
     // ---- The tones of panels and buttons ----
@@ -76,7 +76,7 @@ public static class InterfaceArt
         return picture;
     }
 
-    // Four corners, each two arms three pixels long, a pixel outside the slot: the world's target mark in a warm tone.
+    // Four corners, each two arms four pixels long, two pixels outside the slot: the world's target mark in a warm tone.
     static PixelCanvas Focus()
     {
         var picture = new PixelCanvas(FocusSide, FocusSide);

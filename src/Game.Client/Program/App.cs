@@ -219,7 +219,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         }
     }
 
-    // Closing the window, by its button or by Escape: the world is saved once more, and waited for.
+    // Closing the window, by its button or by the pause menu's "Save and quit": the world is saved once more, and waited for.
     protected override void OnExiting(object sender, EventArgs args)
     {
         if (playing.Close() is { Done: false } failed)

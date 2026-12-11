@@ -19,7 +19,7 @@ public static class SkillsView
             Rect at = layout.SkillRows[(int)skill];
             int level = player.LevelIn(skill);
             double progress = Skills.Progress(player.ExperienceIn(skill));
-            string said = $"{level}";
+            string said = Figures.Of(level);
             double baseline = at.Y + 9 * s;
             lettering.Write(painter, title, at.X + s, baseline, s, InterfaceArt.Letters);
             lettering.Write(painter, said, at.Right - 2 * s - lettering.Measure(said, s), baseline, s, InterfaceArt.Answer);

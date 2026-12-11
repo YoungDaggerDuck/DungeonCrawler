@@ -43,7 +43,7 @@ public static class SlotView
     {
         if (Items.Of(stack.Item).Stack <= 1) return;
         int s = layout.Scale;
-        string count = stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string count = Figures.Of(stack.Count);
         lettering.Write(painter, count, at.Right - 2 * s - lettering.Measure(count, s), at.Bottom - 2 * s, s, InterfaceArt.Letters);
     }
 }

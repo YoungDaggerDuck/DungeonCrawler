@@ -2,7 +2,7 @@
 // it opens and shuts windows, turns clicks and the gamepad's buttons over itself into orders, edits the line
 // being typed, and pauses. It gives back what it took (Taken), which the controls then leave alone.
 //
-//   Escape     shuts the chat, else the bag (what is lifted goes back), else ends the pause, else pauses
+//   Escape     ends the pause, else shuts the chat, else the bag (what is lifted goes back), else pauses
 //   B          the same, but never pauses;  Start pauses from anywhere, or ends the pause
 //   Tab, I     open or shut the bag;  Back on the gamepad the same
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
@@ -10,8 +10,11 @@
 //
 // A press belongs to where it began: one that began over the interface, or while a window is open, never
 // reaches the world, even dragged out over it; one that began in the world keeps using until it is let go,
-// even over the hotbar. Clicks on slots, shift and a click, a number key over a slot, a click outside the bag
-// with a stack lifted, and the gamepad's A, X and Y are orders (Game.Sim's Order.cs).
+// even over the hotbar. One held as a window opens is the interface's from then until it is let go, so that it
+// does not come back to the world as the window shuts; the right trigger the same. While the chat is typed
+// into, the gamepad is the chat's too, and the player stands still. Clicks on slots, shift and a click, a
+// number key over a slot, a click outside the bag with a stack lifted, and the gamepad's A, X and Y are orders
+// (Game.Sim's Order.cs). A stack lifted while the bag is shut is put back at once, whatever else is open.
 
 using Engine.Input;
 using Game.Sim;
@@ -23,8 +26,9 @@ public sealed partial class Interface
 {
     static readonly Keys[] NumberKeys = [Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5, Keys.D6, Keys.D7, Keys.D8, Keys.D9, Keys.D0];
 
-    // Whether the left and the right buttons' presses began over the interface, and the slot the left one began on.
-    bool leftOurs, rightOurs;
+    // Whether the presses of the left and the right buttons, and of the right trigger, are the interface's; and
+    // the slot the left one began on.
+    bool leftOurs, rightOurs, triggerOurs;
     int pressedSlot = -1;
 
     /// <summary>
@@ -37,10 +41,24 @@ public sealed partial class Interface
         Age(seconds);
         if (session == null) return Taken.None;
         NoteDevice(input);
-        Player player = session.Player;
+        Taken taken = Act(input, clipboard);
+
+        // A mouse button or the trigger held while a window is open is the interface's until it is let go.
+        bool open = Open != Open.None;
+        leftOurs = input.Down(MouseButton.Left) && (leftOurs || open);
+        rightOurs = input.Down(MouseButton.Right) && (rightOurs || open);
+        triggerOurs = input.TriggerHeld && (triggerOurs || open);
+        if (leftOurs || rightOurs) taken |= Taken.Pointer;
+        if (triggerOurs) taken |= Taken.Trigger;
+        return taken;
+    }
+
+    Taken Act(InputState input, Func<string>? clipboard)
+    {
+        Player player = session!.Player;
         Taken taken = Taken.None;
 
-        if (!player.Alive && Open.HasFlag(Open.Bag)) ShutBag(); // dying shuts the bag, and what was lifted goes back
+        if (!player.Alive && (Open & Open.Bag) != 0) ShutBag(); // dying shuts the bag, and what was lifted goes back
 
         // Escape, B and Start: what is on top first.
         if (input.Pressed(Buttons.Start))
@@ -53,50 +71,58 @@ public sealed partial class Interface
             taken |= Taken.Keyboard;
             if (Paused) EndPause();
             else if (Chat.IsOpen) ShutChat();
-            else if (Open.HasFlag(Open.Bag)) ShutBag();
+            else if ((Open & Open.Bag) != 0) ShutBag();
             else BeginPause();
         }
         else if (input.Pressed(Buttons.B))
         {
             if (Paused) EndPause();
-            else if (Open.HasFlag(Open.Bag)) ShutBag();
+            else if (Chat.IsOpen) ShutChat();
+            else if ((Open & Open.Bag) != 0) ShutBag();
         }
+        PutBackIfShut();
 
         if (Paused)
         {
             PauseInput(input);
-            ReleaseWorldPresses(input);
-            return Taken.Pointer | Taken.Keyboard | Taken.Numbers | Taken.Wheel | Taken.Pad;
+            return Taken.Pointer | Taken.Keyboard | Taken.Numbers | Taken.Wheel | Taken.Pad | Taken.Sticks;
         }
 
-        // The chat: while it is open, every key is the line's.
+        // The chat: while it is open, every key is the line's, and the gamepad's too.
         if (Chat.IsOpen)
         {
             ChatInput(input, clipboard);
-            ReleaseWorldPresses(input);
-            return taken | Taken.Keyboard | Taken.Pointer | Taken.Numbers | Taken.Wheel;
+            Hover = Layout.At(input.MouseX, input.MouseY, Open) is { Kind: SpotKind.ChatField } field ? field : Spot.World;
+            return taken | Taken.Keyboard | Taken.Pointer | Taken.Numbers | Taken.Wheel | Taken.Pad | Taken.Sticks;
         }
         if (input.Pressed(Keys.Enter) || input.Pressed(Keys.OemQuestion) || input.Pressed(Keys.Divide))
         {
             OpenChat(input.Pressed(Keys.Enter) ? "" : "/");
-            return taken | Taken.Keyboard | Taken.Pointer;
+            Hover = Spot.World;
+            return taken | Taken.Keyboard | Taken.Pointer | Taken.Pad | Taken.Sticks;
         }
 
         // The bag.
         if (input.Pressed(Keys.Tab) || input.Pressed(Keys.I) || input.Pressed(Buttons.Back))
         {
-            if (Open.HasFlag(Open.Bag)) ShutBag();
+            if ((Open & Open.Bag) != 0) ShutBag();
             else if (player.Alive) OpenBag();
         }
+        PutBackIfShut();
         Bag bag = ShownBag();
-        // A stack lifted while the bag is shut goes back: on shutting it, once a world is opened, after dying.
-        if (!Open.HasFlag(Open.Bag) && !bag.Lifted.IsEmpty && !session.Orders.Waiting.Any(o => o.Kind == OrderKind.PutBack))
-            session.Orders.Add(Order.PutBack());
 
         Hover = Layout.At(input.MouseX, input.MouseY, Open);
         taken |= PointerInput(input, bag);
-        if (Open.HasFlag(Open.Bag)) taken |= PadInput(input) | Taken.Pointer | Taken.Pad;
+        if ((Open & Open.Bag) != 0) taken |= PadInput(input) | Taken.Pointer | Taken.Pad;
         return taken;
+    }
+
+    // A stack lifted while the bag is shut goes back at the next tick: on shutting it, once a world is opened,
+    // after dying, whatever else is open.
+    void PutBackIfShut()
+    {
+        if ((Open & Open.Bag) == 0 && !session!.Player.Bag.Lifted.IsEmpty && !session.Orders.Waits(OrderKind.PutBack))
+            session.Orders.Add(Order.PutBack());
     }
 
     // The last way the player reached for: the gamepad's buttons, or the mouse and the keys.
@@ -114,7 +140,7 @@ public sealed partial class Interface
 
     Taken PointerInput(InputState input, Bag bag)
     {
-        bool bagOpen = Open.HasFlag(Open.Bag), shift = input.Down(Keys.LeftShift) || input.Down(Keys.RightShift);
+        bool bagOpen = (Open & Open.Bag) != 0, shift = input.Down(Keys.LeftShift) || input.Down(Keys.RightShift);
         if (input.Pressed(MouseButton.Left))
         {
             leftOurs = bagOpen || Hover.IsInterface;
@@ -131,12 +157,8 @@ public sealed partial class Interface
             && Hover.Index != pressedSlot && !bag.Lifted.IsEmpty)
             session!.Orders.Add(Order.Click(Hover.Index));
 
-        Taken taken = Taken.None;
-        if (bagOpen || (leftOurs && (input.Down(MouseButton.Left) || input.Released(MouseButton.Left)))
-            || (rightOurs && (input.Down(MouseButton.Right) || input.Released(MouseButton.Right))))
-            taken |= Taken.Pointer;
-        if (!input.Down(MouseButton.Left)) leftOurs = false;
-        if (!input.Down(MouseButton.Right)) rightOurs = false;
+        // Whose a press is from here on is kept by Update.
+        Taken taken = bagOpen ? Taken.Pointer : Taken.None;
 
         // A number key over a slot of the open bag swaps it with that slot of the hotbar.
         if (bagOpen && Hover.Kind == SpotKind.Slot)
@@ -151,7 +173,7 @@ public sealed partial class Interface
 
     void LeftPress(Bag bag, bool shift)
     {
-        bool bagOpen = Open.HasFlag(Open.Bag);
+        bool bagOpen = (Open & Open.Bag) != 0;
         if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
         else if (Hover.Kind == SpotKind.Slot)
         {
@@ -207,7 +229,8 @@ public sealed partial class Interface
                 EndPause();
                 break;
             case PauseChoice.Larger or PauseChoice.Smaller:
-                int setting = Math.Clamp(SizeSetting + (PauseMenu.Choices[button].Choice == PauseChoice.Larger ? 1 : -1), -Layout.MostSize, Layout.MostSize);
+                // The next setting that changes the scale: a choice that would change nothing does nothing, and is drawn so.
+                int setting = Layout.NextSetting(PauseMenu.Choices[button].Choice == PauseChoice.Larger ? 1 : -1);
                 if (setting != SizeSetting) (SizeSetting, SizeChanged) = (setting, true);
                 Layout = Layout.For(Layout.Width, Layout.Height, SizeSetting);
                 break;
@@ -235,15 +258,6 @@ public sealed partial class Interface
             session!.Orders.Add(Order.Command(said));
         }
         else Chat.Add("You: " + said, null, Clock);
-    }
-
-    // While a window is open, no press reaches the world, and any it held is let go.
-    void ReleaseWorldPresses(InputState input)
-    {
-        if (input.Pressed(MouseButton.Left)) leftOurs = true;
-        if (input.Pressed(MouseButton.Right)) rightOurs = true;
-        if (!input.Down(MouseButton.Left)) leftOurs = false;
-        if (!input.Down(MouseButton.Right)) rightOurs = false;
     }
 
     void OpenBag()

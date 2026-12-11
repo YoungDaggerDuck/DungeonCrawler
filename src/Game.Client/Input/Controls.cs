@@ -15,8 +15,9 @@
 //
 // The interface acts on input first (Game.Ui's Interface), and says what it took (Taken): the mouse's buttons
 // while a press of them is its own or a window is open, every key while the chat is typed into, the number
-// keys over a slot of the open bag, the wheel over a window, and the gamepad's buttons while the bag is open.
-// What it took is left alone here; the aim still follows the pointer, and the sticks still walk.
+// keys over a slot of the open bag, the wheel over a window, the gamepad's buttons while the bag or the chat is
+// open, the sticks while the chat is, and the right trigger while a pull of it is its own. What it took is left
+// alone here; the aim still follows the pointer, and with the bag open the sticks still walk and aim.
 
 using Engine.Input;
 using Game.Rendering;
@@ -41,7 +42,7 @@ public sealed class Controls
     public void Frame(InputState input, in View view, GameSession session, Taken taken = Taken.None)
     {
         ref PlayerInput intents = ref session.Input;
-        bool keys = !taken.HasFlag(Taken.Keyboard), mouse = !taken.HasFlag(Taken.Pointer), pad = !taken.HasFlag(Taken.Pad);
+        bool keys = (taken & Taken.Keyboard) == 0, mouse = (taken & Taken.Pointer) == 0, pad = (taken & Taken.Pad) == 0;
 
         // Walking: keys give a whole step each way; the stick gives as much as it is pushed.
         double x = 0, y = 0;
@@ -49,12 +50,12 @@ public sealed class Controls
         if (keys && (input.Down(Keys.D) || input.Down(Keys.Right))) x += 1;
         if (keys && (input.Down(Keys.W) || input.Down(Keys.Up))) y -= 1;
         if (keys && (input.Down(Keys.S) || input.Down(Keys.Down))) y += 1;
-        (double sx, double sy) = input.LeftStick;
+        (double sx, double sy) = (taken & Taken.Sticks) != 0 ? (0, 0) : input.LeftStick;
         if (x == 0 && y == 0) (x, y) = (sx, sy);
         (intents.MoveX, intents.MoveY) = (x, y);
 
         // Aiming.
-        (double rx, double ry) = input.RightStick;
+        (double rx, double ry) = (taken & Taken.Sticks) != 0 ? (0, 0) : input.RightStick;
         if (rx != 0 || ry != 0)
         {
             stickAims = true;
@@ -78,17 +79,17 @@ public sealed class Controls
             (intents.AimX, intents.AimY) = onThatTile ? (gx, gy) : ((tx + 0.5) * World.TS, (ty + 0.5) * World.TS);
         }
 
-        bool use = (mouse && input.Down(MouseButton.Left)) || (pad && input.RightTrigger > 0.5);
+        bool use = (mouse && input.Down(MouseButton.Left)) || (pad && (taken & Taken.Trigger) == 0 && input.TriggerHeld);
         if (use && !intents.UseHeld) intents.UsePressed = true;
         intents.UseHeld = use;
         intents.SecondHeld = mouse && input.Down(MouseButton.Right);
         if ((keys && input.Pressed(Keys.E)) || (pad && input.Pressed(Buttons.A))) intents.InteractPressed = true;
 
         // The hotbar: a number key holds that slot; the wheel and the shoulders step from the one held.
-        if (keys && !taken.HasFlag(Taken.Numbers))
+        if (keys && (taken & Taken.Numbers) == 0)
             for (int i = 0; i < SlotKeys.Length; i++)
                 if (input.Pressed(SlotKeys[i])) intents.Slot = i;
-        int step = taken.HasFlag(Taken.Wheel) ? 0 : -input.WheelNotches;
+        int step = (taken & Taken.Wheel) != 0 ? 0 : -input.WheelNotches;
         if (pad && input.Pressed(Buttons.RightShoulder)) step++;
         if (pad && input.Pressed(Buttons.LeftShoulder)) step--;
         if (step != 0) intents.Slot = (((intents.Slot ?? player.Slot) + step) % Bag.Hotbar + Bag.Hotbar) % Bag.Hotbar;

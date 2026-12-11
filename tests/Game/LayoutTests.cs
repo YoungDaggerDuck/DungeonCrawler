@@ -1,8 +1,9 @@
 // Tests of the interface's layout (Game.Client's Ui/Layout.cs and its parts): at every window size and every
 // interface size it fits inside the window with nothing over anything else; its scale is the world's unless
 // that would not fit; every place is on the interface's own grid, the bag's columns over the hotbar's; what is
-// under a point is what is drawn there; and the layout is kept until the window or the setting changes. Also
-// that the client's layers never call up, as the simulation's do not.
+// under a point is what is drawn there; the layout is kept until the window or the setting changes; the chat
+// stops short of the middle and the bag leaves the world a part of its own; and a choice of size changes the
+// scale or says it cannot. Also that the client's layers never call up, as the simulation's do not.
 
 using Engine;
 using Engine.Graphics;
@@ -65,6 +66,12 @@ public static class LayoutTests
                     }
                 }
                 Check.That(layout.ChatField.W >= 8 * layout.Scale && layout.ChatField.H >= 8 * layout.Scale, "So is the chat's line.");
+                Check.That(layout.ChatLog.Right <= w / 2.0 - Layout.ChatClear * layout.Scale + layout.Scale && layout.ChatField.Right == layout.ChatLog.Right,
+                    $"At {w} by {h}, interface size {setting}, the chat stops short of the middle, where the player is ({layout.ChatLog.Right} of {w}).");
+                Rect free = layout.Free(Open.Bag);
+                Check.That(free.W >= 24 * layout.Scale && free.H >= 40 * layout.Scale && !free.Intersects(layout.BagPanel) && !free.Intersects(layout.PagePanel)
+                    && !free.Intersects(layout.Droplets) && !free.Intersects(layout.Beside),
+                    $"At {w} by {h}, interface size {setting}, the bag leaves the world a part beside it, clear of it, of the vitals and of the room kept for crafting ({free}).");
                 Check.That(layout.Notices.W >= 60 * layout.Scale, $"At {w} by {h}, the notices have room for a few words a line ({layout.Notices.W / layout.Scale} pixels).");
             }
         }
@@ -88,6 +95,38 @@ public static class LayoutTests
         }
         Check.Equal(2, Layout.Fits(Layout.LeastWidth, Layout.LeastHeight), "The least window holds the interface at a scale of 2.");
         Check.That(Layout.For(1280, 720, 2).Scale == 4 && Layout.For(1280, 720, -2).Scale == 1, "At 1280 by 720, the setting makes it as large as fits, or small.");
+    }
+
+    [Test]
+    public static void AChoiceOfSizeChangesTheScaleOrSaysItCannot()
+    {
+        int moved = 0, still = 0;
+        foreach ((int w, int h) in Windows)
+        {
+            for (int setting = -Layout.MostSize; setting <= Layout.MostSize; setting++)
+            {
+                Layout layout = Layout.For(w, h, setting);
+                foreach (int way in new[] { 1, -1 })
+                {
+                    int next = layout.NextSetting(way);
+                    if (next == layout.SizeSetting)
+                    {
+                        still++;
+                        Check.That(!layout.CanResize(way), "A choice that changes no setting says so.");
+                        for (int k = setting + way; k >= -Layout.MostSize && k <= Layout.MostSize; k += way)
+                            Check.Equal(layout.Scale, Layout.For(w, h, k).Scale, $"At {w} by {h}, from size {setting}, no setting {(way > 0 ? "above" : "below")} changes the scale: {k}.");
+                        continue;
+                    }
+                    moved++;
+                    int scale = Layout.For(w, h, next).Scale;
+                    Check.That(layout.CanResize(way) && (way > 0 ? scale > layout.Scale : scale < layout.Scale),
+                        $"At {w} by {h}, from size {setting}, the next setting {(way > 0 ? "up" : "down")} ({next}) makes the interface {(way > 0 ? "larger" : "smaller")} ({layout.Scale} to {scale}).");
+                    for (int k = setting + way; k != next; k += way)
+                        Check.Equal(layout.Scale, Layout.For(w, h, k).Scale, "No setting it passes over would have changed anything.");
+                }
+            }
+        }
+        Check.That(moved > 0 && still > 0, $"Both were seen: {moved} choices that change the scale, {still} that cannot.");
     }
 
     [Test]

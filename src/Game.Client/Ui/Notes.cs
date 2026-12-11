@@ -22,9 +22,13 @@ public sealed class Notes
     public void Take(in Note note)
     {
         if (note.Kind is not (NoteKind.Took or NoteKind.NoRoom or NoteKind.TooHard)) return;
-        Note n = note;
-        NoteLine? same = lines.FirstOrDefault(l => l.Kind == n.Kind && l.Item == n.Item && l.Text == n.Text
-            && (n.Kind != NoteKind.Took || l.Age <= AddsWithin));
+        NoteLine? same = null;
+        foreach (NoteLine l in lines)
+            if (l.Kind == note.Kind && l.Item == note.Item && l.Text == note.Text && (note.Kind != NoteKind.Took || l.Age <= AddsWithin))
+            {
+                same = l;
+                break;
+            }
         if (same != null)
         {
             if (note.Kind == NoteKind.Took) same.Count += note.Count;

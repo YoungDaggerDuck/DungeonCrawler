@@ -65,8 +65,8 @@ public sealed partial class Layout
     public double NoticeBottom(Open open)
     {
         double bottom = Notices.Bottom;
-        if (open.HasFlag(Open.Bag)) bottom = Math.Min(bottom, PagePanel.Y - Gap * Scale);
-        if (open.HasFlag(Open.Chat) && ChatLog.X < Notices.Right && Notices.X < ChatLog.Right) bottom = Math.Min(bottom, ChatLog.Y - Gap * Scale);
+        if ((open & Open.Bag) != 0) bottom = Math.Min(bottom, PagePanel.Y - Gap * Scale);
+        if ((open & Open.Chat) != 0 && ChatLog.X < Notices.Right && Notices.X < ChatLog.Right) bottom = Math.Min(bottom, ChatLog.Y - Gap * Scale);
         return bottom;
     }
 }

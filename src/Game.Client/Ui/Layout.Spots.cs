@@ -13,16 +13,16 @@ public sealed partial class Layout
     /// <summary>The thing of the interface under a point of the window, with these open; Spot.World if none.</summary>
     public Spot At(double x, double y, Open open)
     {
-        if (open.HasFlag(Open.Paused))
+        if ((open & Open.Paused) != 0)
         {
             for (int i = 0; i < PauseButtons.Length; i++)
                 if (PauseButtons[i].Contains(x, y)) return Spot.PauseButton(i);
             // The veil covers the whole window: nothing under it can be reached.
             return new Spot(SpotKind.Panel);
         }
-        if (open.HasFlag(Open.Chat) && ChatField.Contains(x, y)) return new Spot(SpotKind.ChatField);
-        bool bag = open.HasFlag(Open.Bag);
-        int slots = !bag ? Bag.Hotbar : open.HasFlag(Open.Skills) ? Bag.Slots : Bag.AllSlots;
+        if ((open & Open.Chat) != 0 && ChatField.Contains(x, y)) return new Spot(SpotKind.ChatField);
+        bool bag = (open & Open.Bag) != 0;
+        int slots = !bag ? Bag.Hotbar : (open & Open.Skills) != 0 ? Bag.Slots : Bag.AllSlots;
         for (int i = 0; i < slots; i++)
             if (Slots[i].Contains(x, y)) return Spot.Slot(i);
         if (bag)
@@ -34,13 +34,17 @@ public sealed partial class Layout
 
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesWait(Open open) =>
-        (open.HasFlag(Open.Chat) && Notes.Intersects(ChatLog)) || (open.HasFlag(Open.Bag) && (Notes.Intersects(PagePanel) || Notes.Intersects(BagPanel)));
+        ((open & Open.Chat) != 0 && Notes.Intersects(ChatLog)) || ((open & Open.Bag) != 0 && (Notes.Intersects(PagePanel) || Notes.Intersects(BagPanel)));
+
+    // What the focus can be on, made once for the layout: it is asked for every frame.
+    Spot[]? pauseFocus, bagFocus, gearFocus;
 
     /// <summary>What the gamepad's focus can be on with these open, in the order of the layout.</summary>
     public IReadOnlyList<Spot> Focusable(Open open)
     {
-        if (open.HasFlag(Open.Paused)) return [.. Enumerable.Range(0, PauseButtons.Length).Select(Spot.PauseButton)];
-        if (open.HasFlag(Open.Bag)) return [.. Enumerable.Range(0, open.HasFlag(Open.Skills) ? Bag.Slots : Bag.AllSlots).Select(Spot.Slot)];
+        if ((open & Open.Paused) != 0) return pauseFocus ??= [.. Enumerable.Range(0, PauseButtons.Length).Select(Spot.PauseButton)];
+        if ((open & Open.Skills) != 0) return bagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
+        if ((open & Open.Bag) != 0) return gearFocus ??= [.. Enumerable.Range(0, Bag.AllSlots).Select(Spot.Slot)];
         return [];
     }
 
@@ -60,7 +64,7 @@ public sealed partial class Layout
     /// </summary>
     public IEnumerable<(string Name, Rect Rect, string? Inside)> Parts(Open open)
     {
-        if (open.HasFlag(Open.Paused))
+        if ((open & Open.Paused) != 0)
         {
             yield return ("pause panel", PausePanel, null);
             yield return ("pause title", PauseTitle, "pause panel");
@@ -70,13 +74,13 @@ public sealed partial class Layout
         yield return ("hearts", Hearts, null);
         yield return ("droplets", Droplets, null);
         if (!NotesWait(open)) yield return ("notes", Notes, null);
-        if (open.HasFlag(Open.Bag))
+        if ((open & Open.Bag) != 0)
         {
             yield return ("bag panel", BagPanel, null);
             for (int i = 0; i < Bag.Slots; i++) yield return ($"slot {i}", Slots[i], "bag panel");
             yield return ("page panel", PagePanel, null);
             for (int t = 0; t < Tabs.Length; t++) yield return ($"tab {t}", Tabs[t], "page panel");
-            if (open.HasFlag(Open.Skills))
+            if ((open & Open.Skills) != 0)
                 for (int k = 0; k < SkillRows.Length; k++) yield return ($"skill {k}", SkillRows[k], "page panel");
             else
                 for (int i = Bag.FirstGear; i < Bag.AllSlots; i++) yield return ($"slot {i}", Slots[i], "page panel");
@@ -86,7 +90,7 @@ public sealed partial class Layout
             yield return ("held line", HeldLine, null);
             for (int i = 0; i < Bag.Hotbar; i++) yield return ($"slot {i}", Slots[i], null);
         }
-        if (open.HasFlag(Open.Chat))
+        if ((open & Open.Chat) != 0)
         {
             yield return ("chat log", ChatLog, null);
             yield return ("chat field", ChatField, null);

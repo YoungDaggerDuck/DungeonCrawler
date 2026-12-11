@@ -3,7 +3,8 @@
 // the window runs (Game.Client's Playing): the hardware's state goes in as plain data, and the interface,
 // the controls, the ticks and the camera do the rest. Nothing here writes an intent.
 //
-// A frame is a sixtieth of a second, so each is one tick. The pointer is kept over a place in the world:
+// A frame is a sixtieth of a second, so each is one tick, unless a test sets FrameSeconds: at 144 frames a
+// second, most frames run no tick, as on a fast screen. The pointer is kept over a place in the world:
 // as the camera moves, so does the pointer on the screen, as a hand would move it; or it is put on a place of
 // the screen, over the interface (PointAtScreen, ClickAt). Text is typed as the system gives it (Type), and a
 // line of the chat is opened, typed and sent with Enter as a player does (Say).
@@ -59,6 +60,12 @@ public sealed class Hands
 
     /// <summary>Called after every frame: a film draws here.</summary>
     public Action<Hands>? AfterFrame { get; set; }
+
+    /// <summary>How long a frame is, in seconds: a tick's, unless a test plays a faster screen.</summary>
+    public double FrameSeconds { get; set; } = GameSession.Tick;
+
+    /// <summary>The input as the interface and the controls read it.</summary>
+    public InputState Input => input;
 
     readonly InputState input = new();
     readonly HashSet<Keys> keys = [];
@@ -260,11 +267,11 @@ public sealed class Hands
             Keys = new HashSet<Keys>(keys), MouseX = mouseX, MouseY = mouseY, LeftButton = left, RightButton = right,
             PadConnected = true, LeftX = leftX, LeftY = leftY, RightX = rightX, RightY = rightY, RightTrigger = trigger, PadButtons = buttons,
             Typed = typing,
-        }, GameSession.Tick);
+        }, FrameSeconds);
         typing = "";
         (lastKeys, lastButtons) = (new HashSet<Keys>(keys), buttons);
-        Playing.Update(input, GameSession.Tick, () => Clipboard);
-        Playing.Compose(Wide, High, GameSession.Tick);
+        Playing.Update(input, FrameSeconds, () => Clipboard);
+        Playing.Compose(Wide, High, FrameSeconds);
         Frames++;
         AfterFrame?.Invoke(this);
         return this;
@@ -273,7 +280,7 @@ public sealed class Hands
     /// <summary>Plays for some seconds with everything held as it is.</summary>
     public Hands For(double seconds)
     {
-        int frames = (int)Math.Round(seconds / GameSession.Tick);
+        int frames = (int)Math.Round(seconds / FrameSeconds);
         for (int i = 0; i < frames; i++) Frame();
         return this;
     }
@@ -281,7 +288,7 @@ public sealed class Hands
     /// <summary>Plays until something comes true, or for `atMost` seconds. `done` is asked before each frame. It gives back whether it came true.</summary>
     public bool Until(Func<bool> done, double atMost = 10)
     {
-        int frames = (int)Math.Round(atMost / GameSession.Tick);
+        int frames = (int)Math.Round(atMost / FrameSeconds);
         for (int i = 0; i < frames; i++)
         {
             if (done()) return true;

@@ -6,12 +6,15 @@
 // A frame is the engine guide's (§7): the interface acts first (Game.Ui's Interface), and what it did not take
 // of the input becomes the player's intents; the session steps in fixed ticks, unless the game is paused;
 // then everything that moves is placed between its last two ticks, and the camera eases after the player as
-// they are drawn, so it never steps when they do not. While paused no tick runs, and none is caught up after.
+// they are drawn, so it never steps when they do not; while a window is open, it eases them into the part of the
+// window the window leaves free. While paused no tick runs, and none is caught up after.
 // Time let pass at once (/time pass) runs extra ticks a frame until it is over.
 //
 // A world that is saved (Game.Saves) is saved as it is played: every 45 s of play, on Close, and once as the
-// game pauses. What the player should be told goes into Notices.
+// game pauses, as soon as a save being written has finished if one is. What the player should be told goes into
+// Notices.
 
+using Engine;
 using Engine.Input;
 using Game.Art;
 using Game.Input;
@@ -73,8 +76,9 @@ public sealed class Playing
         {
             // The game is saved once as it pauses; one that is never kept says so.
             if (Saving == null) Notices.Add(NotKept);
-            else Save();
+            else saveWanted = true;
         }
+        SaveIfWanted();
         Notices.Tick(frameSeconds);
         if (Interface.Paused)
         {
@@ -102,6 +106,21 @@ public sealed class Playing
         bool begun = Saving?.Begin() ?? false;
         Tell();
         return begun;
+    }
+
+    // A save wanted on pausing: begun as soon as no other is being written, on that frame or a later one, paused
+    // or not. One that cannot be begun for another reason (a region file that cannot be read just now, the
+    // world let go of) is not waited for: saving tries again by itself, and says why.
+    bool saveWanted;
+
+    /// <summary>True while a save asked for on pausing waits for the one being written to finish.</summary>
+    public bool SaveWaits => saveWanted;
+
+    void SaveIfWanted()
+    {
+        if (!saveWanted || Saving == null) return;
+        bool busy = Saving.Busy;
+        if (Save() || !busy) saveWanted = false;
     }
 
     /// <summary>
@@ -135,6 +154,9 @@ public sealed class Playing
         // While a window is open, nothing is aimed at in the world, so the target is not marked.
         Scene.Build(Session, Ticker.Between, showTarget: Interface.Open == Open.None);
         Camera.Follow(Scene.PlayerX, Scene.PlayerY, frameSeconds);
+        // The player is drawn in the middle of what the open windows leave of the world (Layout.Free).
+        Rect free = Interface.LayoutFor(width, height).Free(Interface.Open);
+        Camera.Lead(free.CenterX - width / 2.0, free.CenterY - height / 2.0, frameSeconds);
         View = Camera.Frame(width, height);
     }
 }

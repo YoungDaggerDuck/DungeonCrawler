@@ -3,9 +3,12 @@
 // lab. Everything is placed from the layout and drawn by its view, at the interface's scale. No part of it is
 // lit by the world's light.
 //
-// A place /find found is marked in the world first, blinking, where its tile is drawn. Then the health bar;
-// the hotbar and the name of what is held, or, open, the bag; the notes; the notices; the chat; a stack lifted,
-// at the pointer or at the gamepad's focus; the focus's corners; and over everything, paused, the menu.
+// First the hearts and the droplets; the notes; the notices; the chat's last lines while it is shut. Then a
+// place /find found, blinking, where its tile is drawn (a wall's top TopRise up the screen): over the lines of
+// the heads-up display, so that none hides it, but under any window; while paused it is not drawn, and its
+// time does not run. Then the hotbar and the name of what is held, or, open, the bag; the chat open; a stack
+// lifted, at the pointer or at the gamepad's focus; the name of what is pointed at; the focus's corners; and
+// over everything, paused, the menu.
 
 using Engine;
 using Engine.Graphics;
@@ -29,16 +32,18 @@ public sealed partial class Interface
         int s = layout.Scale;
         Bag bag = ShownBag();
         Player player = session.Player;
-        bool bagOpen = Open.HasFlag(Open.Bag);
+        bool bagOpen = (Open & Open.Bag) != 0;
 
-        if (Marked is { } place && (Clock % 0.75) < 0.5) MarkTile(painter, view, place.X, place.Y);
         VitalsView.Draw(painter, art, layout, player);
-        if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
-        else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
         NoticeView.Draw(painter, lettering, layout, notices, layout.NoticeBottom(Open));
         // The chat's last lines show while it is shut only when no window is open over where they would be.
-        if (Chat.IsOpen || !bagOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
+        if (!Chat.IsOpen && !bagOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
+        if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
+            MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
+        if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
+        else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
+        if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 
         if (bagOpen && !bag.Lifted.IsEmpty)
         {
@@ -76,11 +81,24 @@ public sealed partial class Interface
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesHidden => Layout.NotesWait(Open);
 
-    // A tile found, marked by four warm corners where it is drawn in the world, at the world's scale.
-    static void MarkTile(IPainter painter, View view, int tx, int ty)
+    /// <summary>Seconds a blink of a place found takes: shown for two thirds of it.</summary>
+    public const double MarkBlinks = 0.75;
+
+    // A tile found, marked by four warm corners where it is drawn in the world, at the world's scale: a wall's
+    // top, TopRise up the screen from its square, is where a wall is seen and aimed at.
+    static void MarkTile(IPainter painter, View view, bool wall, int tx, int ty)
     {
         int S = view.S;
-        var at = new Rect(view.TileX(tx), view.TileY(ty), World.TS * S, World.TS * S);
+        var at = new Rect(view.TileX(tx), view.TileY(ty) - (wall ? Look.TopRise * S : 0), World.TS * S, World.TS * S);
         PauseView.Corners(painter, at, S);
+    }
+
+    /// <summary>Where the mark of a place found is drawn in the window, with its corners: nothing if none is shown.</summary>
+    public Rect? MarkAt(View view)
+    {
+        if (session == null || Marked is not { } place || Paused) return null;
+        int S = view.S;
+        int rise = session.World.IsWall(place.X, place.Y) ? Look.TopRise * S : 0;
+        return new Rect(view.TileX(place.X), view.TileY(place.Y) - rise, World.TS * S, World.TS * S).Inflate(2 * S);
     }
 }
