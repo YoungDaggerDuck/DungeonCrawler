@@ -15,6 +15,6 @@ public readonly record struct MixOrder(MixKind Kind, int Sound, int Take, float 
 
     public static MixOrder StopAll(Bus bus) => new(MixKind.StopAll, 0, 0, 1, 0, 0, bus);
 
-    /// <summary>A song of the mixer's by number, or silence for a number below 0.</summary>
-    public static MixOrder Song(int song) => new(MixKind.Song, song, 0, 1, 1, 0, Bus.Music);
+    /// <summary>A song of the mixer's by number, or silence (a fade of 2 s) for any number below 0.</summary>
+    public static MixOrder Song(int song) => new(MixKind.Song, Math.Max(song, -1), 0, 1, 1, 0, Bus.Music);
 }

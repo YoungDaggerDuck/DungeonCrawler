@@ -336,6 +336,7 @@ public static class MixerTests
         mixer.Post(MixOrder.Song(0));
         mixer.Render(new float[Mixer.Block * 2]);
         Check.Equal(0, mixer.SongNow, "A stop and then a song: the song, asked last, plays.");
+        Check.Equal(-1, MixOrder.Song(-2).Sound, "Any song number below 0 is the one silence, never the mixer's own quick stop.");
         var log = new Mixer(Bank(), songs, logRoom: 2000);
         for (int i = 0; i < 1100; i++) log.Post(MixOrder.Play(3, 0, gain: 0));
         log.Post(MixOrder.Volume(Bus.Sounds, 0.2));

@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-Review 2's fixes are done and pushed; CI is green on `eda1d21` and `099ff74`. Waiting for the third look.
+The milestone is done: review 3 found no must or should. The pull request is the lead's to finish.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
@@ -67,8 +67,10 @@ Review 2's fixes are done and pushed; CI is green on `eda1d21` and `099ff74`. Wa
   sound is told once by `Running` (tested); the music's stop is a setting; a book's scores are checked and its
   instruments' copying tested. Answers in `answers-2.md`.
 
+- Review 3: no must, no should, two nits, answered in `answers-3.md` (`Song(-2)` fixed).
+
 ## Next
-CI on the fixes, and the third look. For the owner: how each sound and the two pieces sound, and the default volumes (music 60%, sounds 80%).
+The owner's judgement (`owner.md`). For the owner: how each sound and the two pieces sound, and the default volumes (music 60%, sounds 80%).
 
 ## Open questions for the lead
 - The renders are not committed (about 30 MB of WAV); CI uploads them as the artifact `sounds`, which the
