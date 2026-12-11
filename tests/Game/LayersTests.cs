@@ -1,6 +1,9 @@
 // The line the compiler holds: the simulation never references the client, the GPU half of the engine or FNA
-// (engine guide §2 rule 8, §3). The project file is what holds it, so the project file is what is checked.
+// (engine guide §2 rule 8, §3). The project file is what holds it, so the project file is what is checked. And
+// what the compiler does not hold, read from the source: no layer of the simulation names one above it, and
+// nothing static changes after start-up (§2).
 
+using System.Text.RegularExpressions;
 using Engine.Testing;
 
 namespace Tests.Game;
@@ -22,6 +25,61 @@ public static class LayersTests
         string project = File.ReadAllText(Repo.PathOf("src", "Engine.Core", "Engine.Core.csproj"));
         Check.That(!project.Contains("ProjectReference", StringComparison.Ordinal), "Engine.Core uses .NET and StbTrueTypeSharp's source files only.");
         Check.That(!project.Contains("PackageReference", StringComparison.Ordinal), "No project uses a NuGet package.");
+    }
+
+    [Test]
+    public static void NothingStaticChangesAfterStartUp()
+    {
+        // Guide §2: a static holds tables and nothing that changes. So in the game and the engine every static
+        // field is readonly or a constant, no static property can be set, and no static table is filled in bit by
+        // bit as it is first asked for, by an index or by a method of its own.
+        var field = new Regex(
+            @"^\s*(?:(?:public|private|internal|protected|new|volatile)\s+)*static\s+(?!readonly\b|class\b|partial\b|void\b|extern\b|async\b|implicit\b|explicit\b|operator\b)[\w<>\[\]?,.\s()]+?\s+\w+\s*(?:=(?!>)|;)");
+        var setter = new Regex(@"\bstatic\b[^(=;]*\{[^}]*\bset\b");
+        var staticTable = new Regex(@"static\s+readonly\s+[\w<>\[\]?,.]+\s+(\w+)\s*=");
+        const string Changes = "Add|AddRange|Clear|Remove|RemoveAt|RemoveAll|TryAdd|TryRemove|GetOrAdd|AddOrUpdate|Insert|Sort|Reverse|Push|Pop|Enqueue|Dequeue|Append|UnionWith|ExceptWith|IntersectWith";
+        var problems = new List<string>();
+        foreach (string folder in new[] { "Engine.Core", "Engine.Fna", "Game.Sim", "Game.Client" })
+            foreach (string file in Directory.EnumerateFiles(Repo.PathOf("src", folder), "*.cs", SearchOption.AllDirectories))
+            {
+                string[] lines = [.. File.ReadAllLines(file).Select(l => l.Split("//")[0])];
+                string code = string.Join('\n', lines);
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    if (field.IsMatch(lines[i]) && !lines[i].Contains("=>") && !lines[i].Contains('('))
+                        problems.Add($"{Path.GetFileName(file)}:{i + 1} has a static field that can change: {lines[i].Trim()}");
+                    if (setter.IsMatch(lines[i]))
+                        problems.Add($"{Path.GetFileName(file)}:{i + 1} has a static property that can be set: {lines[i].Trim()}");
+                }
+                // A static constructor is start-up: what it fills in, it fills once.
+                string afterStart = WithoutStaticConstructors(code);
+                foreach (Match table in staticTable.Matches(code))
+                {
+                    string name = table.Groups[1].Value;
+                    if (Regex.IsMatch(afterStart, $@"\b{name}\s*\[[^\]]+\]\s*(?:\?\?=|[-+*/|&^]?=(?!=)|\+\+|--)") ||
+                        Regex.IsMatch(afterStart, $@"\b{name}\s*\.\s*(?:{Changes})\s*\(") ||
+                        Regex.IsMatch(afterStart, $@"\bArray\.(?:Fill|Clear|Sort|Reverse|Copy)\(\s*{name}\b"))
+                        problems.Add($"{Path.GetFileName(file)} changes its static table {name} after start-up.");
+                }
+            }
+        Check.That(problems.Count == 0, "Nothing static changes after start-up: " + string.Join("; ", problems));
+    }
+
+    // The code with the body of every static constructor taken out.
+    static string WithoutStaticConstructors(string code)
+    {
+        var start = new Regex(@"\bstatic\s+\w+\s*\(\s*\)\s*\{");
+        for (Match m = start.Match(code); m.Success; m = start.Match(code))
+        {
+            int depth = 1, i = m.Index + m.Length;
+            for (; i < code.Length && depth > 0; i++)
+            {
+                if (code[i] == '{') depth++;
+                else if (code[i] == '}') depth--;
+            }
+            code = code[..m.Index] + code[i..];
+        }
+        return code;
     }
 
     [Test]

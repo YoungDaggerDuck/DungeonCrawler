@@ -234,23 +234,24 @@ public static class InterfaceTests
     {
         var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         var editor = new LineEditor();
+        var fit = new LineFit();
         string words = string.Concat(Enumerable.Repeat("/give stone 5 and more words ", 8));
         editor.Type(words, () => "", _ => []);
         const int s = 2;
         double room = 120 * s;
         string typed = editor.Text;
         Check.Equal(LineEditor.Longest, typed.Length, "A line typed is kept to the longest a line may be.");
-        (string part, double caret) = ChatView.Fitted(lettering, editor, room, s);
+        (string part, double caret) = fit.Fit(lettering, editor, room, s);
         Check.That(lettering.Measure(part, s) <= room + 0.5 && part.Length > 0 && typed.EndsWith(part, StringComparison.Ordinal),
             $"With the caret at the end of a long line, its end shows, and no wider than the field ({lettering.Measure(part, s)} of {room}).");
         Check.Near(lettering.Measure(part, s), caret, 1, "The caret is at the end of what shows.");
         editor.Type(LineEditor.Home.ToString(), () => "", _ => []);
-        (part, caret) = ChatView.Fitted(lettering, editor, room, s);
+        (part, caret) = fit.Fit(lettering, editor, room, s);
         Check.That(typed.StartsWith(part, StringComparison.Ordinal) && part.Length > 0 && part.Length < typed.Length && lettering.Measure(part, s) <= room + 0.5,
             "With the caret at the start, the start shows, and what is after it stops at the field's edge: none spills past it.");
         Check.Equal(0.0, caret, "And the caret is at the field's left.");
         for (int i = 0; i < 40; i++) editor.Move(1);
-        (part, caret) = ChatView.Fitted(lettering, editor, room, s);
+        (part, caret) = fit.Fit(lettering, editor, room, s);
         Check.That(lettering.Measure(part, s) <= room + 0.5 && caret <= room && caret > 0, "In the middle, the caret shows inside the field.");
     }
 
