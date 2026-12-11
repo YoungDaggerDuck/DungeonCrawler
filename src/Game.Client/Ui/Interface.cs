@@ -92,7 +92,7 @@ public sealed partial class Interface
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
-        if (!Layout.IsFor(width, height, SizeSetting, Crafting)) Layout = Layout.For(width, height, SizeSetting, Crafting);
+        if (!Layout.IsFor(width, height, SizeSetting, Crafting)) Layout = Made(width, height);
         return Layout;
     }
 

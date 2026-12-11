@@ -22,6 +22,7 @@ using Game.Rendering;
 using Game.Saves;
 using Game.Sim;
 using Game.Ui;
+using Game.Worlds;
 
 namespace Game.Client;
 
@@ -168,7 +169,17 @@ public sealed class Playing
         Camera.Follow(Scene.PlayerX, Scene.PlayerY, frameSeconds);
         // The player is drawn in the middle of what the open windows leave of the world (Layout.Free).
         Rect free = Interface.LayoutFor(width, height).Free(Interface.Open);
-        Camera.Lead(free.CenterX - width / 2.0, free.CenterY - height / 2.0, frameSeconds);
+        (double x, double y) = (free.CenterX - width / 2.0, free.CenterY - height / 2.0);
+        // At a station, the middle of that part goes half the way from the player to it, so that it is drawn there
+        // beside them, not under the crafting window or the bag (decision 0039): when both fit in it, the player's
+        // figure and the station's tile whole across, and a figure's height to spare up and down.
+        if (Interface.Crafting && Session.Crafting.NearestStation() is { } station)
+        {
+            int s = Camera.ScaleFor(width, height, Camera.ZoomSteps);
+            double dx = ((station.X + 0.5) * World.TS - Scene.PlayerX) * s / 2, dy = ((station.Y + 0.5) * World.TS - Scene.PlayerY) * s / 2;
+            if (Math.Abs(dx) + World.TS * s / 2.0 <= free.W / 2 && Math.Abs(dy) + FigureArt.FrameHeight * s <= free.H / 2) (x, y) = (x - dx, y - dy);
+        }
+        Camera.Lead(x, y, frameSeconds);
         View = Camera.Frame(width, height);
     }
 }

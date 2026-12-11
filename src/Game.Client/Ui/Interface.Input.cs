@@ -181,6 +181,9 @@ public sealed partial class Interface
             taken |= Taken.Numbers;
         }
         if (bagOpen && Hover.IsInterface) taken |= Taken.Wheel;
+        // The wheel over the crafting window scrolls its recipes, a row a notch.
+        if (Crafting && Layout.CraftingPanel.Contains(input.MouseX, input.MouseY) && input.WheelNotches != 0)
+            Layout.RecipeTop -= input.WheelNotches;
         return taken;
     }
 
@@ -206,8 +209,11 @@ public sealed partial class Interface
     // The gamepad in the open bag: the d-pad moves the focus, A clicks, X clicks with the right button, Y moves a stack across.
     Taken PadInput(InputState input)
     {
+        Spot was = Focus;
         ShoulderFocus(input);
         MoveFocus(input);
+        // A recipe the focus moves to is scrolled into the rows shown; the wheel may scroll it out of them again.
+        if (Focus != was && Focus.Kind == SpotKind.Recipe) Layout.ShowRecipe(Focus.Index);
         if (Focus.Kind is SpotKind.Recipe or SpotKind.MakeButton)
         {
             CraftingPad(input);
@@ -251,7 +257,7 @@ public sealed partial class Interface
                 // The next setting that changes the scale: a choice that would change nothing does nothing, and is drawn so.
                 int setting = Layout.NextSetting(PauseMenu.Choices[button].Choice == PauseChoice.Larger ? 1 : -1);
                 if (setting != SizeSetting) (SizeSetting, SizeChanged) = (setting, true);
-                Layout = Layout.For(Layout.Width, Layout.Height, SizeSetting, Crafting);
+                Layout = Made(Layout.Width, Layout.Height);
                 break;
             case PauseChoice.LeaveToTitle:
                 LeaveAsked = true;

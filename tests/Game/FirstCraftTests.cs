@@ -33,7 +33,7 @@ public static class FirstCraftTests
         Gather(h, Tiles.LooseStones, Items.Stone, 5, moment);
 
         // The crafting window by hand: C, the workbench's well, and Make.
-        h.Tap(Keys.C);
+        h.Tap(Keys.C).For(0.8); // the camera eases the player into the part of the window left free
         Check.That(h.Interface.Crafting && h.Interface.Open.HasFlag(Open.Bag), "C opens the crafting window, with the bag beside it.");
         h.ClickAt(h.Layout.RecipeWells[Id("workbench")]);
         Check.Equal(Id("workbench"), h.Interface.ChosenRecipe, "A click on the workbench's well chooses it.");
@@ -60,7 +60,7 @@ public static class FirstCraftTests
 
         // At the workbench: E while aiming at it opens the window there, and the stone pick is made.
         h.PointAtTile(bx, by).Frame();
-        h.Tap(Keys.E);
+        h.Tap(Keys.E).For(0.8); // and the workbench beside them
         Check.That(h.Interface.Crafting, "E, aimed at the workbench, opens the crafting window.");
         h.ClickAt(h.Layout.RecipeWells[Id("stone-pick")]);
         moment?.Invoke("04-the-crafting-window-at-the-workbench");
@@ -87,14 +87,15 @@ public static class FirstCraftTests
         int fences = bag.CountOf(Items.Fence);
         h.Press(Buttons.Back);
         Check.That(h.Interface.Open.HasFlag(Open.Bag), "Back opens the bag.");
-        h.Press(Buttons.RightShoulder);
+        h.Press(Buttons.RightShoulder).For(0.8);
         Check.That(h.Interface.Crafting && h.Interface.Focus == Spot.Recipe(Id("stone-pick")), "The right shoulder opens the crafting window, its focus on the recipe chosen last.");
         h.Press(Buttons.DPadDown).Press(Buttons.DPadLeft);
         Check.Equal(Spot.Recipe(Id("fences")), h.Interface.Focus, "The d-pad moves the focus to the fences.");
         h.Press(Buttons.A);
         Check.Equal(Id("fences"), h.Interface.ChosenRecipe, "A chooses them.");
-        h.Press(Buttons.DPadDown);
-        Check.Equal(Spot.MakeButton(0), h.Interface.Focus, "Down again is the Make button.");
+        for (int i = 0; i < Layout.RecipeRowCount && h.Interface.Focus.Kind == SpotKind.Recipe; i++) h.Press(Buttons.DPadDown);
+        Check.Equal(Spot.MakeButton(0), h.Interface.Focus, "Down past the recipes is the Make button.");
+        Check.Equal(Id("fences"), h.Interface.ChosenRecipe, "Moving the focus chose nothing else.");
         moment?.Invoke("06-the-gamepad-at-the-workbench");
         h.Press(Buttons.A);
         Check.Equal(fences + 2, bag.CountOf(Items.Fence), "And A makes two fences.");

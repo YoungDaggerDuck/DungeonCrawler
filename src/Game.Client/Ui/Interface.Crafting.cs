@@ -2,10 +2,12 @@
 // bag, beside it: by C anywhere, by E (or the gamepad's A) at a workbench the player aims at, or on the gamepad
 // by the right shoulder in the open bag; it shuts as the bag does. A click on a recipe chooses it; "Make" and
 // "Make 5" give an order to make it (Game.Sim's Order.Craft), carried out at the next tick. On the gamepad the
-// shoulders move the focus between the bag and the crafting window, and A chooses or presses.
+// shoulders move the focus between the bag and the crafting window, and A chooses or presses. When there are
+// more recipes than rows shown, the wheel over the window scrolls them, and the focus scrolls to what it is on
+// (Layout.RecipeTop).
 //
 // What can be made, and whether a station is near, is asked of the session each frame (Game.Sim's Crafting):
-// nothing about it is kept here but which recipe is chosen.
+// nothing about it is kept here but which recipe is chosen, and the layout keeps how far the rows are scrolled.
 using Engine.Input;
 using Game.Content;
 using Game.Sim;
@@ -58,6 +60,7 @@ public sealed partial class Interface
         open |= Open.Bag | Open.Crafting;
         Relayout();
         Focus = Spot.Recipe(ChosenRecipe);
+        Layout.ShowRecipe(ChosenRecipe);
     }
 
     // A press of the left button over the crafting window: a recipe is chosen, or a button gives its order.
@@ -96,6 +99,14 @@ public sealed partial class Interface
     // The layout as it now should be: one made for the crafting window while it is open.
     void Relayout()
     {
-        if (!Layout.IsFor(Layout.Width, Layout.Height, SizeSetting, Crafting)) Layout = Layout.For(Layout.Width, Layout.Height, SizeSetting, Crafting);
+        if (!Layout.IsFor(Layout.Width, Layout.Height, SizeSetting, Crafting)) Layout = Made(Layout.Width, Layout.Height);
+    }
+
+    // A layout for a window of this size as things are open, its recipes scrolled as the last one's were.
+    Layout Made(int width, int height)
+    {
+        Layout made = Layout.For(width, height, SizeSetting, Crafting);
+        made.RecipeTop = Layout.RecipeTop;
+        return made;
     }
 }

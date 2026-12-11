@@ -203,6 +203,16 @@ public sealed class Hands
         return this;
     }
 
+    /// <summary>Turns the wheel some notches in one frame: up, away from the hand, is more than nothing.</summary>
+    public Hands Turn(int notches)
+    {
+        wheel += notches * 120;
+        return Frame();
+    }
+
+    // Where the wheel has been turned to, all told.
+    int wheel;
+
     /// <summary>Presses the left button for one frame.</summary>
     public Hands Click()
     {
@@ -265,7 +275,7 @@ public sealed class Hands
         input.Feed(new InputFrame
         {
             Keys = new HashSet<Keys>(keys), MouseX = mouseX, MouseY = mouseY, LeftButton = left, RightButton = right,
-            PadConnected = true, LeftX = leftX, LeftY = leftY, RightX = rightX, RightY = rightY, RightTrigger = trigger, PadButtons = buttons,
+            Wheel = wheel, PadConnected = true, LeftX = leftX, LeftY = leftY, RightX = rightX, RightY = rightY, RightTrigger = trigger, PadButtons = buttons,
             Typed = typing,
         }, FrameSeconds);
         typing = "";

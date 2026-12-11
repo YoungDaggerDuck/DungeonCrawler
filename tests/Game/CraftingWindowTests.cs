@@ -1,7 +1,8 @@
 // The crafting window (Game.Ui's Layout.Crafting.cs, Interface.Crafting.cs, CraftingView.cs; decision 0039):
-// beside the bag at every window size and setting, inside the window, overlapping nothing, never over the
-// player in the middle; clicks land on what is drawn and never reach the world; the keys and the gamepad open
-// and shut it; it speaks of one recipe at a time; and what can be made follows where the player stands.
+// in the strip beside the bag at every window size and setting, inside the window, overlapping nothing, never
+// over the player in the middle; its recipes scroll when there are more rows than room, by the wheel and by the
+// gamepad's focus; clicks land on what is drawn and never reach the world; the keys and the gamepad open and
+// shut it; it speaks of one recipe at a time; and what can be made follows where the player stands.
 using Engine;
 using Engine.Input;
 using Engine.Testing;
@@ -53,6 +54,11 @@ public static class CraftingWindowTests
                 Check.That(layout.CraftingFits, $"At {w} by {h}, the crafting window fits.");
                 Check.That(layout.CraftingPanel.X >= layout.BagPanel.Right && layout.CraftingPanel.Bottom == layout.BagPanel.Bottom,
                     $"At {w} by {h}, it stands to the right of the bag, its foot level with the bag's.");
+                Rect beside = layout.Beside, panel = layout.CraftingPanel;
+                Check.That(panel.X >= beside.X && panel.Y >= beside.Y && panel.Right <= beside.Right && panel.Bottom <= beside.Bottom,
+                    $"At {w} by {h}, size {setting}, it stands in the strip kept for it beside the bag ({panel} in {beside}).");
+                Check.That(layout.RecipeRows == Layout.RecipeRowCount || panel.Y == layout.PagePanel.Y,
+                    $"At {w} by {h}, with more recipes than room, it is as tall as the page and the bag together.");
                 Check.That(layout.CraftingPanel.X > w / 2 + 16 * Camera.ScaleFor(w, h), $"At {w} by {h}, it is clear of the player in the middle of the window.");
                 foreach (Spot spot in layout.Focusable(Crafting))
                 {
@@ -80,17 +86,81 @@ public static class CraftingWindowTests
     public static void ClicksOnTheCraftingWindowLandOnWhatIsDrawn()
     {
         Layout layout = Layout.For(1280, 720, forCrafting: true);
-        for (int i = 0; i < layout.RecipeWells.Length; i++)
+        for (int top = Layout.RecipeRowCount - layout.RecipeRows; top >= 0; top--)
         {
-            Rect r = layout.RecipeWells[i];
-            Check.Equal(Spot.Recipe(i), layout.At(r.CenterX, r.CenterY, Crafting), $"The middle of recipe {i}'s well is that recipe.");
-            Check.Equal(Spot.Recipe(i), layout.At(r.X, r.Y, Crafting), "And its corner.");
+            layout.RecipeTop = top;
+            for (int i = 0; i < layout.RecipeWells.Length; i++)
+            {
+                Rect r = layout.RecipeWells[i];
+                if (!layout.RecipeShown(i))
+                {
+                    Check.That(layout.At(r.CenterX, r.CenterY, Crafting) != Spot.Recipe(i), $"Recipe {i}, in a row not shown, is not pointed at where it would be.");
+                    continue;
+                }
+                Check.Equal(Spot.Recipe(i), layout.At(r.CenterX, r.CenterY, Crafting), $"The middle of recipe {i}'s well is that recipe, the rows scrolled by {top}.");
+                Check.Equal(Spot.Recipe(i), layout.At(r.X, r.Y, Crafting), "And its corner.");
+            }
         }
         for (int i = 0; i < layout.MakeButtons.Length; i++)
             Check.Equal(Spot.MakeButton(i), layout.At(layout.MakeButtons[i].CenterX, layout.MakeButtons[i].CenterY, Crafting), $"The middle of button {i} is that button.");
         Rect name = layout.RecipeName;
         Check.Equal(SpotKind.Panel, layout.At(name.CenterX, name.CenterY, Crafting).Kind, "The rest of the panel is the interface's, and does nothing.");
         Check.Equal(SpotKind.World, layout.At(layout.RecipeWells[0].CenterX, layout.RecipeWells[0].CenterY, Open.Bag).Kind, "With the crafting window shut, where it would be is the world.");
+    }
+
+    [Test]
+    public static void TheRecipesScrollWhenThereAreMoreRowsThanRoom()
+    {
+        foreach ((int w, int h) in Windows)
+        {
+            Layout layout = Layout.For(w, h, forCrafting: true);
+            Check.That(layout.RecipeRows >= 3, $"At {w} by {h}, the window shows three rows of recipes or more ({layout.RecipeRows}).");
+            layout.RecipeTop = -3;
+            Check.Equal(0, layout.RecipeTop, $"At {w} by {h}, the rows are never scrolled above the first.");
+            layout.RecipeTop = 99;
+            Check.Equal(Layout.RecipeRowCount - layout.RecipeRows, layout.RecipeTop, $"At {w} by {h}, nor past the last that fills the rows shown.");
+            Check.That(layout.RecipeShown(Recipes.Count - 1), "Then the last recipe is shown.");
+            Check.Equal(Math.Min(Recipes.Count - layout.RecipeTop * Layout.CraftColumns, layout.RecipeRows * Layout.CraftColumns),
+                Enumerable.Range(0, Recipes.Count).Count(layout.RecipeShown), "As many recipes are shown as the rows hold.");
+            Rect bar = layout.RecipeBar, lit = layout.RecipeBarShown;
+            Check.That(lit.Y >= bar.Y && Math.Abs(lit.Bottom - bar.Bottom) < 1e-9, $"At {w} by {h}, the lit part of the bar is at its foot when the last rows are shown.");
+            layout.ShowRecipe(0);
+            Check.That(layout.RecipeTop == 0 && layout.RecipeShown(0), "Showing the first recipe scrolls back to the first row.");
+            Check.That(Math.Abs(layout.RecipeBarShown.Y - bar.Y) < 1e-9, "And the lit part of the bar is at its head.");
+        }
+    }
+
+    [Test]
+    public static void TheWheelAndTheGamepadsFocusScrollTheRecipes()
+    {
+        var h = new Hands(NewGame.Start(1));
+        h.Tap(Keys.C);
+        Layout l = h.Layout;
+        Check.That(l.RecipeRows < Layout.RecipeRowCount, "There are more rows of recipes than the window shows, so they scroll.");
+        int slot = h.Player.Slot, last = Layout.RecipeRowCount - l.RecipeRows;
+        h.PointAtScreen(l.CraftingPanel.CenterX, l.CraftingPanel.CenterY).Turn(-1);
+        Check.Equal(1, h.Layout.RecipeTop, "A notch of the wheel towards the hand, over the window, scrolls the recipes a row down.");
+        Check.Equal(slot, h.Player.Slot, "And chooses no other slot of the hotbar.");
+        for (int i = 0; i < Layout.RecipeRowCount + 2; i++) h.Turn(-1);
+        Check.Equal(last, h.Layout.RecipeTop, "No further than the last row.");
+        h.ClickAt(h.Layout.RecipeWells[Recipes.Count - 1]).Frame();
+        Check.Equal(Recipes.Count - 1, h.Interface.ChosenRecipe, "The last recipe, scrolled into sight, is chosen with a click.");
+        for (int i = 0; i < Layout.RecipeRowCount + 2; i++) h.Turn(1);
+        Check.Equal(0, h.Layout.RecipeTop, "Away from the hand, the wheel scrolls them back up.");
+        h.PointAtScreen(10, 10).Turn(-1);
+        Check.Equal(0, h.Layout.RecipeTop, "The wheel away from the window scrolls nothing.");
+        h.Tap(Keys.C).Tap(Keys.C);
+        Check.That(h.Layout.RecipeShown(Recipes.Count - 1) && h.Interface.Focus == Spot.Recipe(Recipes.Count - 1),
+            "Opened again, the window shows the recipe chosen, and the focus is on it.");
+
+        // The gamepad: the focus moved up through the rows scrolls them, and down again.
+        for (int i = 0; i < Layout.RecipeRowCount - 1; i++) h.Press(Buttons.DPadUp);
+        Check.Equal(Spot.Recipe((Recipes.Count - 1) % Layout.CraftColumns), h.Interface.Focus,
+            "The d-pad goes up the recipes' column, row by row.");
+        Check.That(h.Layout.RecipeTop == 0 && h.Layout.RecipeShown(h.Interface.Focus.Index), "And the rows scroll to show what the focus is on.");
+        for (int i = 0; i < Layout.RecipeRowCount - 1; i++) h.Press(Buttons.DPadDown);
+        Check.Equal(Spot.Recipe(Recipes.Count - 1), h.Interface.Focus, "Down again, to the last recipe.");
+        Check.That(h.Layout.RecipeShown(Recipes.Count - 1), "Which is scrolled into sight.");
     }
 
     [Test]

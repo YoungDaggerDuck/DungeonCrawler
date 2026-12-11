@@ -1,4 +1,4 @@
-// The skills page above the bag (decision 0035, Layout.Bag.cs): each skill, two to a row, with its level and a
+// The skills page above the bag (decision 0035, Layout.Bag.cs): each skill, three to a row, with its level and a
 // thin bar of how far it is to the next. The words come from Content's Skills.
 
 using Engine;

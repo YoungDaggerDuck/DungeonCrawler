@@ -3,7 +3,7 @@
 // hotbar's, wherever they are drawn; 10 to 39 are the rows above, the top row first.
 //
 // Above the inventory is the page (decision 0034): two tabs, gear and skills, and under them either the gear
-// slots (40 to 48: head, body, legs, two trinkets, then a gap and four enchantments) or the skills, two to a
+// slots (40 to 48: head, body, legs, two trinkets, then a gap and four enchantments) or the skills, three to a
 // row. Beside the inventory, to its right, is room left for the crafting window (Beside).
 
 using Engine;
@@ -28,7 +28,10 @@ public sealed partial class Layout
     public Rect[] Tabs { get; } = new Rect[2];
     public Rect Page { get; private set; }
 
-    /// <summary>Each skill's place on the skills page, by the order of Content's Skills: two to a row.</summary>
+    /// <summary>Skills to a row on the skills page: two rows hold the five there are, and a sixth.</summary>
+    public const int SkillColumns = 3;
+
+    /// <summary>Each skill's place on the skills page, by the order of Content's Skills: three to a row.</summary>
     public Rect[] SkillRows { get; } = new Rect[Skills.All.Length];
 
     /// <summary>Room to the right of the inventory and the page, for the crafting window (milestone 10): it may be narrow.</summary>
@@ -62,9 +65,9 @@ public sealed partial class Layout
             int x = rowLeft + g * (SlotSize + Gap) + (Bag.GearWear[g] == Wear.Enchantment ? EnchantGap : 0);
             Slots[Bag.FirstGear + g] = At(x, slotTop, SlotSize, SlotSize);
         }
-        int cellWide = (RowWide - Gap) / 2, cellHigh = PageHigh / 2;
+        int cellWide = (RowWide - (SkillColumns - 1) * Gap) / SkillColumns, cellHigh = PageHigh / 2;
         for (int k = 0; k < SkillRows.Length; k++)
-            SkillRows[k] = At(rowLeft + k % 2 * (cellWide + Gap), contentTop + k / 2 * cellHigh, cellWide, cellHigh);
+            SkillRows[k] = At(rowLeft + k % SkillColumns * (cellWide + Gap), contentTop + k / SkillColumns * cellHigh, cellWide, cellHigh);
 
         int besideLeft = left + wide + Gap;
         Beside = At(besideLeft, pageTop, Math.Max(0, gridW - Edge - besideLeft), top + (rowTop + SlotSize + Pad - top) - pageTop);

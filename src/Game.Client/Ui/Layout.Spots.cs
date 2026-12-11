@@ -24,7 +24,7 @@ public sealed partial class Layout
         if ((open & Open.Crafting) != 0)
         {
             for (int i = 0; i < RecipeWells.Length; i++)
-                if (RecipeWells[i].Contains(x, y)) return Spot.Recipe(i);
+                if (RecipeShown(i) && RecipeWells[i].Contains(x, y)) return Spot.Recipe(i);
             for (int i = 0; i < MakeButtons.Length; i++)
                 if (MakeButtons[i].Contains(x, y)) return Spot.MakeButton(i);
             // The crafting window, and the gap between it and the bag: the interface's, so a click there throws nothing.
@@ -37,7 +37,9 @@ public sealed partial class Layout
         if (bag)
             for (int t = 0; t < Tabs.Length; t++)
                 if (Tabs[t].Contains(x, y)) return new Spot(SpotKind.Tab, t);
-        if (bag ? BagPanel.Contains(x, y) || PagePanel.Contains(x, y) : Hotbar.Contains(x, y)) return new Spot(SpotKind.Panel);
+        // The page, the inventory and the gap between them are the interface's, so a click there throws nothing.
+        if (bag ? BagPanel.Contains(x, y) || PagePanel.Contains(x, y) || (x >= BagPanel.X && x < BagPanel.Right && y >= PagePanel.Bottom && y < BagPanel.Y)
+            : Hotbar.Contains(x, y)) return new Spot(SpotKind.Panel);
         return Spot.World;
     }
 
@@ -113,7 +115,9 @@ public sealed partial class Layout
         if ((open & Open.Crafting) != 0)
         {
             yield return ("crafting panel", CraftingPanel, null);
-            for (int i = 0; i < RecipeWells.Length; i++) yield return ($"recipe {i}", RecipeWells[i], "crafting panel");
+            for (int i = 0; i < RecipeWells.Length; i++)
+                if (RecipeShown(i)) yield return ($"recipe {i}", RecipeWells[i], "crafting panel");
+            yield return ("recipe bar", RecipeBar, "crafting panel");
             yield return ("recipe name", RecipeName, "crafting panel");
             for (int i = 0; i < Ingredients.Length; i++) yield return ($"ingredient {i}", Ingredients[i], "crafting panel");
             yield return ("station line", StationLine, "crafting panel");

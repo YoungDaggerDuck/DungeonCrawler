@@ -1,6 +1,7 @@
 // The first loop of gathering and making (FirstCraftTests), played through the window's own frame and drawn
 // by the real renderer: a frame at each moment worth a look, saved to build/shots/crafting/. Also the crafting
 // window at two other window sizes, and in few batches; and the edge of the first area, where rimstone stands.
+using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
@@ -84,6 +85,33 @@ public static class FirstCraftFilmTests
         });
         Check.Equal(6, window.Saved.Count, "A frame was saved for each moment of the loop.");
         Check.That(mostBatches is > 0 and <= 24, $"The bag and the crafting window beside it are drawn in few batches ({mostBatches}).");
+    }
+
+    [GpuTest]
+    public static void TheThingsToWearAreMadeAtTheWorkbench(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        var h = new Hands(NewGame.Start(1), art);
+        using var window = new WindowShots(renderer, art, h, Folder);
+        h.For(0.3).Say("/give moss 14").Say("/give wood 6").Say("/give stone 4").For(0.3);
+        int tx = (int)Math.Floor(h.Player.Body.X / World.TS) + 2, ty = (int)Math.Floor(h.Player.Body.Y / World.TS);
+        h.World.SetTile(TileLayer.Object, tx, ty, Tiles.Workbench);
+        h.Tap(Keys.C).For(0.8);
+        h.PointAtScreen(h.Layout.CraftingPanel.CenterX, h.Layout.CraftingPanel.CenterY).Turn(-1);
+        foreach (string name in new[] { "moss-hood", "moss-tunic", "moss-leggings", "pebble-charm" })
+        {
+            int id = Recipes.Named(name)!.Id;
+            Check.That(h.Layout.RecipeShown(id), $"Scrolled a row down, the {name} is shown.");
+            h.ClickAt(h.Layout.RecipeWells[id]).ClickAt(h.Layout.MakeButtons[0]).Frame();
+            Check.Equal(1, h.Player.Bag.CountOf(Items.Named(name)!.Id), $"The {name} is made at the workbench.");
+        }
+        Rect tunic = h.Layout.RecipeWells[Recipes.Named("moss-tunic")!.Id];
+        h.PointAtScreen(tunic.CenterX, tunic.CenterY).For(0.2);
+        window.Save("11-the-things-to-wear");
+        Check.Equal(2, h.Player.LevelIn(Skill.Crafting), "Four makings brought crafting's second level.");
+        h.ClickAt(h.Layout.Tabs[1]).PointAtScreen(tunic.CenterX, tunic.CenterY).For(0.2);
+        Check.That(h.Interface.SkillsPage && h.Interface.Crafting, "The skills page shows above the inventory, the crafting window beside them.");
+        window.Save("12-the-skills-with-crafting");
     }
 
     [GpuTest]

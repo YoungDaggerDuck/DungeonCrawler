@@ -1,9 +1,10 @@
 // The crafting window (Layout.Crafting.cs, Interface.Crafting.cs): a panel beside the bag, with no title, as the
-// bag has none. A well for each recipe with what it makes, how many if more than one, and a veil over those that cannot be made now; the
-// chosen one in the held slot's pale rim, the one pointed at lighter. Below them it speaks of one recipe (Shown):
+// bag has none. A well for each recipe in the rows shown, with what it makes, how many if more than one, and a
+// veil over those that cannot be made now; the chosen one in the held slot's pale rim, the one pointed at
+// lighter; and, when there are more rows than are shown, a bar beside them with the part shown lit. Below them it speaks of one recipe (Shown):
 // the one pointed at, or under the gamepad's focus, else the one chosen; its name, what it needs, each with how
 // many it takes, green if enough is carried and in the warning's colour if not, and where it is made, warned if
-// no station is near. Then the two buttons, which make the chosen recipe, veiled when it cannot be made. What can
+// no station is near. Then the two buttons side by side, which make the chosen recipe, veiled when it cannot be made. What can
 // be made is asked of the session's crafting against the bag as the orders waiting will leave it, so the window
 // is never a tick behind a click.
 using Engine;
@@ -28,16 +29,25 @@ public static class CraftingView
         PixelCanvas well = art.Interface(InterfacePicture.Well), chosenWell = art.Interface(InterfacePicture.HeldWell), hoverWell = art.Interface(InterfacePicture.HoverWell);
         for (int i = 0; i < layout.RecipeWells.Length; i++)
         {
+            if (!layout.RecipeShown(i)) continue;
             Rect at = layout.RecipeWells[i];
             PixelCanvas picture = i == chosen ? chosenWell : hover == Spot.Recipe(i) ? hoverWell : well;
             painter.DrawImage(picture, at.X, at.Y, at.W, at.H);
         }
         for (int i = 0; i < layout.RecipeWells.Length; i++)
-            SlotView.Icon(painter, art, layout, Made(Recipes.Of(i)), layout.RecipeWells[i]);
+            if (layout.RecipeShown(i)) SlotView.Icon(painter, art, layout, Made(Recipes.Of(i)), layout.RecipeWells[i]);
         for (int i = 0; i < layout.RecipeWells.Length; i++)
-            if (Recipes.Of(i).Count > 1) SlotView.Count(painter, lettering, layout, new ItemStack(Made(Recipes.Of(i)), Recipes.Of(i).Count), layout.RecipeWells[i]);
+            if (layout.RecipeShown(i) && Recipes.Of(i).Count > 1) SlotView.Count(painter, lettering, layout, new ItemStack(Made(Recipes.Of(i)), Recipes.Of(i).Count), layout.RecipeWells[i]);
         for (int i = 0; i < layout.RecipeWells.Length; i++)
-            if (crafting.CanMake(Recipes.Of(i), bag, 1) == 0) Veil(painter, layout.RecipeWells[i], s);
+            if (layout.RecipeShown(i) && crafting.CanMake(Recipes.Of(i), bag, 1) == 0) Veil(painter, layout.RecipeWells[i], s);
+
+        // The bar beside the rows, when some are not shown: its trough, and the part shown.
+        if (layout.RecipeRows < Layout.RecipeRowCount)
+        {
+            Rect bar = layout.RecipeBar, lit = layout.RecipeBarShown;
+            painter.FillRect(bar.X, bar.Y, bar.W, bar.H, Palette.Stone[1]);
+            painter.FillRect(lit.X, Math.Round(lit.Y / s) * s, lit.W, Math.Round(lit.H / s) * s, InterfaceArt.Answer);
+        }
 
         // The recipe the window speaks of: its name, what it needs and where it is made, all of the one recipe.
         RecipeKind recipe = Recipes.Of(Shown(chosen, hover, focus, padLast));
@@ -79,7 +89,8 @@ public static class CraftingView
             lettering.Write(painter, words, at.CenterX - lettering.Measure(words, s) / 2, at.Bottom - 3 * s, s, InterfaceArt.Letters);
             if (!can) Veil(painter, at, s);
         }
-        if (padLast && focus.Kind is SpotKind.Recipe or SpotKind.MakeButton) PauseView.Corners(painter, layout.RectOf(focus), s);
+        if (padLast && (focus.Kind == SpotKind.MakeButton || (focus.Kind == SpotKind.Recipe && layout.RecipeShown(focus.Index))))
+            PauseView.Corners(painter, layout.RectOf(focus), s);
     }
 
     /// <summary>
