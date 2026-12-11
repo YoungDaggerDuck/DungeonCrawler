@@ -109,6 +109,8 @@ public static class FirstCraftFilmTests
         h.PointAtScreen(tunic.CenterX, tunic.CenterY).For(0.2);
         window.Save("11-the-things-to-wear");
         Check.Equal(2, h.Player.LevelIn(Skill.Crafting), "Four makings brought crafting's second level.");
+        Check.That(h.Interface.Notes.Lines.Any(l => l.Kind == NoteKind.LevelUp && NotesView.Said(l).Colour == InterfaceArt.Gain),
+            "And it is told among the notes, in the golden tone of a level gained.");
         h.ClickAt(h.Layout.Tabs[1]).PointAtScreen(tunic.CenterX, tunic.CenterY).For(0.2);
         Check.That(h.Interface.SkillsPage && h.Interface.Crafting, "The skills page shows above the inventory, the crafting window beside them.");
         window.Save("12-the-skills-with-crafting");

@@ -164,6 +164,25 @@ public static class CraftingWindowTests
     }
 
     [Test]
+    public static void AHeldClickOnMakeNeverReachesTheWorld()
+    {
+        var h = new Hands(NewGame.Start(1));
+        h.For(0.3).Say("/give wood 12").Say("/give stone 4").For(0.2);
+        h.Tap(Keys.C).For(0.3);
+        Check.Equal(Recipes.Named("workbench")!.Id, h.Interface.ChosenRecipe, "The workbench, made by hand, is the recipe chosen.");
+        Rect make = h.Layout.MakeButtons[0];
+        h.PointAtScreen(make.CenterX, make.CenterY).Button().For(0.5);
+        Check.Equal(1, h.Player.Bag.CountOf(Items.Workbench), "A press on Make held down makes one workbench, not one a frame.");
+        Check.That(!h.Session.Input.UseHeld, "Held on Make, the press is not the world's.");
+        h.Tap(Keys.C).For(0.5);
+        Check.That(!h.Interface.Crafting, "C shuts the window while the button is held.");
+        Check.That(!h.Session.Input.UseHeld, "Held through the window shutting, the press is still not the world's.");
+        h.Button(false).Frame().Button().Frame();
+        Check.That(h.Session.Input.UseHeld, "Let go and pressed again over the world, it is the world's.");
+        h.Button(false).Frame();
+    }
+
+    [Test]
     public static void TheKeysOpenAndShutIt()
     {
         var h = new Hands(NewGame.Start(1));
