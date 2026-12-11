@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 9: the walk and the cost.
+Step 10: the overview is a map.
 
 ## Done
 
@@ -77,6 +77,16 @@ Step 9: the walk and the cost.
   for `/go`. Decision 0048 (written whole, with the 418 reach; its test comes in step 9). README. 401 green.
   - All chunks inside the great wall lie in the four region files round the centre, which opening reads for the
     start's 3 × 3; so in play `WaitsFor` only matters past the wall. Hence the stub keeper in the command test.
+
+- Step 9: the walk and the cost, **generation version 6**. `Generation.Farthest`; `WorldWalkTests` (the reach
+  arithmetic from the code's constants: 417.1 ≤ 418; the walk: straight through the band, then a breadth-first
+  way over open ring ground from mossdeep over the first border into cinderways to a tile beside deeprock, and
+  home; saves every 240 ticks; closed and reopened at the far end; every chunk a fresh plan's; counted and timed
+  bounds; 10,873 ticks, farthest chunk 394 tiles); `GenCostTests` (medians: hollows 0.65 ms, ring 0.2 ms).
+  The walk found no way on foot: mossdeep's caverns (0.47) were islands, and borders were rock from side to side.
+  Added `Zone.Ways` (a ridged field across a zone, opened by the Ways pass as planned, no pits): the ring's
+  (26, under 0.08) joins its caves and crosses its borders. Cinderways' own ways narrowed to 0.12. Decision 0051;
+  0047 records the zone's ways. 403 tests green.
 
 ## Next
 
