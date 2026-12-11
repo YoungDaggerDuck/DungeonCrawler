@@ -95,9 +95,19 @@ Step 11: the art round.
   `build/shots/overview.png` and `build/shots/world/map-1.png`: disc, band, four sectors and names read well.
   404 tests green.
 
+- Step 11: the art round (commits 0e9e392, 3c2fa07, 1144bc7: the three were meant to be squashed into one
+  before the push and were pushed as they were; no force-push to tidy them). `Subjects.Biomes.cs`: the sheet
+  `biomes.png`, screens of seed 1 painted by `Overview.Paint` under a torch: each biome that can be stood in at
+  its middle (`ChunkGen.OpenNear`, shared with `/go`), each band at its inner border where the cave beside it
+  is most open, rimstone into the ring, mossdeep into cinderways (the most open of four sector borders). The
+  first try, at fixed places, was mostly black rock; the places are now chosen by what a screen shows of both
+  sides. Stress scene `borders`. Deeprock's umber read as clay's earth walls in shadow: now a dark oxblood.
+  `ArtLabTests.TheBiomeSheetShowsEveryBiomeAndTheRingsBorders`. Round F logged; no score moved, nothing pinned.
+  405 tests green.
+
 ## Next
 
-Steps 3 to 12 of the plan's m12 list.
+Step 12 of the plan's m12 list.
 
 ## Open questions for the lead
 
