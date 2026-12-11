@@ -15,7 +15,7 @@ public static class Structures
         new()
         {
             Name = "shrine", Title = "Shrine", Form = StructureForm.Stamp,
-            Sites = [new() { Biome = "hollows", Count = 2 }],
+            Sites = [new() { Biome = "hollows", Count = 2 }, new() { Biome = "mossdeep", OneIn = 6 }],
             Rows =
             [
                 "??WWWWW??",

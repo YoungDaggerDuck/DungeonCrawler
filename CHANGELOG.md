@@ -32,6 +32,11 @@ What each change added, newest first. Kept up to date with each change.
   three of radius 4 to 7, cinderways two of 3 to 5, some floored with slate), and passages joining them, so the
   ring's caves are joined plot to plot. Plots are a cache the plan keeps and never saves; they are planned a few a
   tick ahead of the chunks that need them, and a game that forgets them every tick plays the same.
+- Generation version 22: structures stand in plots too, a kind a candidate one plot in so many of a biome it stands
+  in, laid by a generator of its own and placed where it first fits, its doors joined to the plot's passages. A
+  shrine stands in one plot of mossdeep in six: in the open caverns its mossrock ring reads like a ruin, lit by
+  glowcaps. A structure added to test tables from its definition alone stands where its rules say and its chunks
+  hold it (`GenTests`).
 
 ### Milestone 12: world generation and biomes (being built)
 

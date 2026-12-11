@@ -64,13 +64,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xBACF0F6BEE4EAEF7UL), (-1, 0x171708CA1067ADE5UL), (1, 0xBB62FA5593DC4902UL), (2, 0x0AAD0952A8D264D3UL),
-        (3, 0x9647368050EE9EE8UL), (7, 0xC8F1FE2A83B1D71BUL), (42, 0x62911B52DBDC0655UL), (123, 0x321F94C886BC1508UL),
-        (2026, 0x4A7D9E26A7642CB0UL), (31337, 0x2605F8089089F315UL), (65536, 0xEC828F545ABBF255UL), (int.MaxValue, 0x53894756703F8023UL),
+        (0, 0xCAB18D472BA1A6C0UL), (-1, 0x171708CA1067ADE5UL), (1, 0x47A0309848CFC9C3UL), (2, 0x5868420C9E11815FUL),
+        (3, 0xAEAAC4ADFBDC3495UL), (7, 0xC8F1FE2A83B1D71BUL), (42, 0x30992EFA4807684BUL), (123, 0x6CA3F1576452BEE1UL),
+        (2026, 0x4A7D9E26A7642CB0UL), (31337, 0xBB0C8D5F35B7A415UL), (65536, 0x9865156964590F55UL), (int.MaxValue, 0x53894756703F8023UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 21;
+    const int PinnedAt = 22;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -319,7 +319,8 @@ public static class GenTests
     }
 
     /// <summary>True where a structure the plan placed lays a tile (not its '?').</summary>
-    public static bool LaidAt(Plan plan, int x, int y) => plan.Placed.Any(laid => laid.At(x, y) != null);
+    public static bool LaidAt(Plan plan, int x, int y) =>
+        plan.Placed.Any(laid => laid.At(x, y) != null) || plan.Plots.At(Plots.Of(x), Plots.Of(y)).Placed.Any(laid => laid.At(x, y) != null);
 
     // Checks that every tile of a world, outside the start room, has its biome's rock or floor, and that what lies
     // loose on it is what a loose rule of its biome lays there. Gives back how many tiles of each biome are open.
@@ -575,7 +576,7 @@ public static class GenTests
         // A noise of n octaves draws with salt + i·1013 for each octave i: every one is the part's own.
         var salts = new Dictionary<int, string>();
         var rules = new BiomeRules(WorldTables.Game);
-        foreach ((string name, int salt, int octaves) in Parts.Salts.Concat(rules.Salts))
+        foreach ((string name, int salt, int octaves) in Parts.Salts.Concat(rules.Salts).Concat(new StructureRules(WorldTables.Game, rules).Salts))
             for (int i = 0; i < octaves; i++)
                 Check.That(salts.TryAdd(salt + i * 1013, name), $"The salt of '{name}' (octave {i}) is its own; '{(salts.TryGetValue(salt + i * 1013, out string? other) ? other : "")}' has it too.");
         Check.That(salts.Count >= 10, $"Every rule of the first biome draws with a salt of its own ({salts.Count} salts).");
@@ -623,6 +624,50 @@ public static class GenTests
             }
             Check.That(said != null && said.StartsWith("The world's tables will not do: ", StringComparison.Ordinal) && said.EndsWith('.'), $"Tables with {what} are refused with a sentence: {said}");
         }
+    }
+
+    [Test]
+    public static void ATestStructureFromTheTableAloneIsPlacedAndLaid()
+    {
+        // A hut of rimstone, written as text, standing in every plot of a test biome: no code changed outside the table.
+        StructureKind hut = new()
+        {
+            Name = "test-hut", Title = "Test hut", Form = StructureForm.Stamp,
+            Sites = [new() { Biome = "slate-test", OneIn = 1 }],
+            Rows = ["%%%%%", "%GGG%", "%G@G%", "%GLG%", "%%+%%"],
+        };
+        WorldTables tables = TestTables.Ringed(1, TestTables.Earthy with { Share = 2 }, TestTables.Slate) with { Structures = [hut] };
+        foreach (int seed in new[] { 1, 42 })
+        {
+            var plan = new Plan(seed, tables);
+            int slate = plan.Rules.IndexOf("slate-test"), kind = plan.Structures.IndexOf("test-hut");
+            List<Laid> huts = plan.PlacedIn(-TestTables.RingOuter - 16, -TestTables.RingOuter - 16, TestTables.RingOuter + 16, TestTables.RingOuter + 16);
+            Check.That(huts.Count >= 5 && huts.All(h => h.Kind == kind), $"Seed {seed}: the test hut stands in the ring, and nothing else does ({huts.Count}).");
+            foreach (Laid laid in huts)
+            {
+                for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                    for (int x = laid.X; x < laid.X + laid.Width; x++)
+                        if (plan.Map.At(x, y).Biome != slate)
+                            Check.That(false, $"Seed {seed}: the hut at ({laid.X}, {laid.Y}) stands wholly in the test biome, ({x}, {y}) too.");
+                // Its chunks hold it as it was laid: rimstone walls on rimstone ground, the test biome's floor of rimstone ground, a torch.
+                var world = new World(seed);
+                for (int cy = Num.FloorDiv(laid.Y, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height - 1, Chunk.Size); cy++)
+                    for (int cx = Num.FloorDiv(laid.X, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width - 1, Chunk.Size); cx++)
+                        world.AddChunk(ChunkGen.Make(plan, cx, cy));
+                int torches = 0;
+                for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                    for (int x = laid.X; x < laid.X + laid.Width; x++)
+                    {
+                        Check.Equal(laid.At(x, y), (world.GetTile(TileLayer.Ground, x, y), world.GetTile(TileLayer.Wall, x, y), world.GetTile(TileLayer.Object, x, y)), $"Seed {seed}: the hut's tile ({x}, {y}) is in its chunk as it was laid.");
+                        if (world.GetTile(TileLayer.Object, x, y) == Tiles.Torch) torches++;
+                    }
+                Check.Equal(Tiles.RimstoneWall, world.GetTile(TileLayer.Wall, laid.X, laid.Y), "Its corner is a rimstone wall.");
+                Check.Equal(1, torches, $"Seed {seed}: the hut holds its light, a torch: the test biome lays nothing that glows.");
+                Check.Equal((Tiles.RimstoneGround, Tiles.None, Tiles.None), (world.GetTile(TileLayer.Ground, laid.Go.X, laid.Go.Y), world.GetTile(TileLayer.Wall, laid.Go.X, laid.Go.Y), world.GetTile(TileLayer.Object, laid.Go.X, laid.Go.Y)),
+                    $"Seed {seed}: where it stands the player is the test biome's ground.");
+            }
+        }
+        Check.Equal(-1, new Plan(1).Structures.IndexOf("test-hut"), "With the game's own tables it is nowhere.");
     }
 
     // Every tile that can be walked to from a tile, a step at a time. Walls and pits stop feet always; low

@@ -1,18 +1,25 @@
 // A plot's plan (decision 0053; Plots.cs is the cache): what a square of Plots.Size tiles past the first area holds,
-// from the seed and its place alone, by a generator of its own, Mulberry32(Hash.Bits(px, py, Hash.Mix(seed, "plots"))).
+// from the seed and its place alone, by a generator of its own, Mulberry32(Hash.Bits(px, py, Hash.Mix(seed, "plots"))),
+// in this order:
 //
 //   Doors. Each edge it shares with a neighbour has one door, at a place hashed from the edge alone, so both plots
 //     agree on it: from there along the edge, the first place where the tiles on both sides are ground plots plan
 //     (Ground: a biome that opens, past the first area, not in a closing edge), kept DoorMargin tiles off the
 //     corners. An edge with no such place has none.
-//   Hollows. The hollows of the biome at its middle (or, if that is not ground a plot plans, at the first of its
-//     quarters' middles that is): so many, so large, a few floored with the biome's patch, each wholly inside it.
-//     One whose middle is not ground a plot plans is left out.
-//   Passages. Its doors and hollows are joined, nearest first, by the plan's joining (Joining.cs), with every bend
-//     kept inside it.
-// So nothing it opens reaches more than a passage's half width and wander past its edge, within Plots.Reach, and
-// plots agree on nothing but their shared doors. The Ways pass opens what a plot plans as it opens the first
-// area's chambers and passages, but never in a band of solid rock.
+//   Its biome: the biome at its middle, or, if that is not ground a plot plans, at the first of its quarters'
+//     middles that is.
+//   Structures. Each kind that stands in its biome by plots is a candidate one plot in so many, by a hash of the plot
+//     and the kind's own salt; the candidates are sorted by a cost hashed the same way, stably, and each is laid by
+//     a generator of its own (the seed, the kind's name, the plot) and given up to PlaceTries places inside the plot
+//     by Plots.Reach, the first that fits taken: every tile of its edge in a biome it stands in, ground a plot plans a
+//     few steps out of each door, StructuresApart from every structure taken.
+//   Hollows. The biome's hollows: so many, so large, a few floored with its patch, each wholly inside the plot. One
+//     whose middle is not ground a plot plans, or that would come near a structure, is left out.
+//   Passages. A stub out of each structure's door, then its doors, its structures' doors and its hollows joined,
+//     nearest first, by the plan's joining (Joining.cs), every bend kept inside it and off its structures.
+// So nothing it opens or lays reaches more than a passage's half width and wander past its edge, within Plots.Reach,
+// and plots agree on nothing but their shared doors. The Ways pass opens what a plot plans as it opens the first
+// area's chambers and passages, but never in a band of solid rock; the Lay pass lays its structures.
 
 using Engine;
 using Game.Content;
@@ -23,6 +30,12 @@ public sealed class Plot
 {
     /// <summary>How many tiles a door keeps off the corners of its edge.</summary>
     public const int DoorMargin = 8;
+
+    /// <summary>How many places inside the plot a structure is given, the first that fits taken.</summary>
+    public const int PlaceTries = 4;
+
+    /// <summary>How many tiles apart two structures of a plot stand, across or down.</summary>
+    public const int StructuresApart = 4;
 
     /// <summary>How far the edge of a hollow can reach past its radius, and of a passage past half its width, as the Ways pass wanders them.</summary>
     public const double HollowWanders = 1.1, PassageWanders = 0.35 + 0.33;
@@ -45,8 +58,14 @@ public sealed class Plot
     /// <summary>Its hollows: an open room round a tile, of a radius; one floored with the biome's patch is marked Slate.</summary>
     public IReadOnlyList<Chamber> Hollows { get; }
 
-    /// <summary>The passages that join its doors and hollows.</summary>
+    /// <summary>The passages that join its doors, its structures' doors and its hollows.</summary>
     public IReadOnlyList<Passage> Passages { get; }
+
+    /// <summary>The structures it places, as they are laid, in the order they were taken.</summary>
+    public IReadOnlyList<Laid> Placed { get; }
+
+    /// <summary>The biome it plans for, by its place in the tables; -1 if it holds no ground a plot plans.</summary>
+    public int Biome { get; } = -1;
 
     /// <summary>A plot's plan, from the seed and its place alone.</summary>
     public Plot(Plan plan, int px, int py)
@@ -55,7 +74,8 @@ public sealed class Plot
         var doors = new List<(int X, int Y)>();
         var hollows = new List<Chamber>();
         var passages = new List<Passage>();
-        (Doors, Hollows, Passages) = (doors, hollows, passages);
+        var placed = new List<Laid>();
+        (Doors, Hollows, Passages, Placed) = (doors, hollows, passages, placed);
         if (!MayHold(plan, X, Y)) return;
         var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, Parts.Plots)));
 
@@ -65,21 +85,37 @@ public sealed class Plot
         if (DoorDown(plan, px, py + 1) is { } south) doors.Add((south, Y + last));
         if (DoorAcross(plan, px, py) is { } west) doors.Add((X, west));
 
-        if (HollowsOf(plan) is { } rule)
+        Biome = BiomeOf(plan);
+        if (Biome >= 0) PlaceStructures(plan, placed);
+
+        if (Biome >= 0 && plan.Rules.Biomes[Biome].Hollows is { } rule)
             for (int i = 0; i < rule.Count; i++)
             {
                 // Drawn whole before anything is decided, so a hollow left out moves none after it.
                 int radius = random.Between(rule.Smallest, rule.Largest);
                 int hx = X + random.Between(radius + 2, last - radius - 2), hy = Y + random.Between(radius + 2, last - radius - 2);
                 bool patch = rule.PatchOneIn > 0 && random.Below(rule.PatchOneIn) == 0;
-                if (Ground(plan, hx, hy)) hollows.Add(new Chamber(hx, hy, radius, patch));
+                if (!Ground(plan, hx, hy) || placed.Any(l => Plan.FromRect(hx, hy, l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1) <= radius + HollowWanders + 2)) continue;
+                hollows.Add(new Chamber(hx, hy, radius, patch));
             }
 
-        List<(int X, int Y)> places = [.. doors, .. hollows.Select(h => (h.X, h.Y))];
+        // A stub out of each door of a structure, as the start room's doors have, so that a door is never a dead end.
+        var outs = new List<(int X, int Y)>();
+        foreach (Laid laid in placed)
+            foreach (Door door in laid.Doors)
+            {
+                (int ox, int oy) = door.Out(Plan.DoorStep);
+                passages.Add(new Passage(door.X, door.Y, door.X, door.Y, ox, oy, 2));
+                outs.Add((ox, oy));
+            }
+
+        List<(int X, int Y)> places = [.. doors, .. outs, .. hollows.Select(h => (h.X, h.Y))];
         if (places.Count > 1)
         {
-            // Every bend kept inside the plot: a line between two of its tiles is inside it, a plot being square.
-            bool Leaves(int x0, int y0, int x1, int y1) => !Inside(x0, y0) || !Inside(x1, y1);
+            // Every bend kept inside the plot (a line between two of its tiles is inside it, a plot being square), and
+            // every passage a tile off its structures.
+            bool Leaves(int x0, int y0, int x1, int y1) =>
+                !Inside(x0, y0) || !Inside(x1, y1) || Joining.Crosses(x0, y0, x1, y1, (x, y) => placed.Any(l => l.Near(x, y, 1)));
             Joining.Join(random, [places[0]], places.Skip(1), Leaves, passages);
             for (int i = 0; i < passages.Count; i++)
             {
@@ -92,10 +128,11 @@ public sealed class Plot
         // The box round all it opens, as far as their edges can wander.
         (int x0, int y0, int x1, int y1) box = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
         foreach (Chamber h in hollows) box = Grown(box, h.X, h.Y, h.X, h.Y, h.Radius + HollowWanders);
+        foreach (Laid l in placed) box = Grown(box, l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1, 0);
         foreach (Passage p in passages)
             box = Grown(box, Math.Min(p.X0, Math.Min(p.BendX, p.X1)), Math.Min(p.Y0, Math.Min(p.BendY, p.Y1)), Math.Max(p.X0, Math.Max(p.BendX, p.X1)), Math.Max(p.Y0, Math.Max(p.BendY, p.Y1)), p.Width / 2.0 + PassageWanders);
         (boxX0, boxY0, boxX1, boxY1) = box;
-        opens = hollows.Count > 0 || passages.Count > 0;
+        opens = hollows.Count > 0 || passages.Count > 0 || placed.Count > 0;
     }
 
     // A box grown to hold a rectangle of tiles and so far round it.
@@ -108,7 +145,7 @@ public sealed class Plot
     /// <summary>True if a tile is inside the plot.</summary>
     public bool Inside(int x, int y) => x >= X && x < X + Plots.Size && y >= Y && y < Y + Plots.Size;
 
-    /// <summary>The farthest any tile it opens lies past its edge, in tiles, across or down (0 if it opens nothing outside).</summary>
+    /// <summary>The farthest any tile it opens or lays lies past its edge, in tiles, across or down (0 if it opens nothing outside).</summary>
     public int Overreach => !opens ? 0 : Math.Max(Math.Max(X - boxX0, boxX1 - (X + Plots.Size - 1)), Math.Max(Y - boxY0, boxY1 - (Y + Plots.Size - 1)));
 
     /// <summary>
@@ -161,13 +198,62 @@ public sealed class Plot
         return null;
     }
 
-    // The hollows of the biome at the plot's middle, or of the first of its quarters' middles that is ground a plot plans.
-    HollowRule? HollowsOf(Plan plan)
+    // The biome at the plot's middle, or at the first of its quarters' middles that is ground a plot plans; -1 if none is.
+    int BiomeOf(Plan plan)
     {
         int half = Plots.Size / 2, quarter = Plots.Size / 4;
         foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(half, half), (quarter, quarter), (half + quarter, quarter), (quarter, half + quarter), (half + quarter, half + quarter)])
-            if (Ground(plan, X + dx, Y + dy)) return plan.Rules.Biomes[plan.Map.At(X + dx, Y + dy).Biome].Hollows;
-        return null;
+            if (Ground(plan, X + dx, Y + dy)) return plan.Map.At(X + dx, Y + dy).Biome;
+        return -1;
+    }
+
+    // Places the structures of the plot's biome that its rolls give it, cheapest first, each where it first fits.
+    void PlaceStructures(Plan plan, List<Laid> placed)
+    {
+        var candidates = new List<(int Cost, int Order, StructureRule Rule)>();
+        foreach (StructureRule rule in plan.Structures.All)
+        {
+            int oneIn = rule.OneInPlotsOf(Biome);
+            if (oneIn == 0 || Hash.Below(Px, Py, plan.Seed ^ rule.Roll, oneIn) != 0) continue;
+            candidates.Add((Hash.Below(Px, Py, plan.Seed ^ rule.Cost, 1 << 20), candidates.Count, rule));
+        }
+        candidates.Sort(static (a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.Order.CompareTo(b.Order));
+        int room = Plots.Size - 2 * Plots.Reach;
+        foreach ((_, _, StructureRule rule) in candidates)
+        {
+            var random = new Mulberry32(Hash.Bits(Px, Py, Hash.Mix(plan.Seed, rule.Generator)));
+            string[] letters = Laid.LettersOf(rule, random);
+            int width = letters[0].Length, height = letters.Length;
+            if (width > room || height > room) continue; // larger than a plot holds: a key place's, not a plot's
+            for (int t = 0; t < PlaceTries; t++)
+            {
+                int x = X + Plots.Reach + random.Below(room - width + 1), y = Y + Plots.Reach + random.Below(room - height + 1);
+                var laid = new Laid(rule, letters, x, y, Biome, plan.Rules.Biomes[Biome]);
+                if (!Fits(plan, rule, laid, placed)) continue;
+                placed.Add(laid);
+                break;
+            }
+        }
+    }
+
+    // True if a structure laid in the plot may stand where it is: every tile of its edge in a biome it stands in,
+    // ground a plot plans where the passage to each door ends, and clear of every structure taken.
+    static bool Fits(Plan plan, StructureRule rule, Laid laid, List<Laid> placed)
+    {
+        int x1 = laid.X + laid.Width - 1, y1 = laid.Y + laid.Height - 1;
+        for (int i = laid.X; i <= x1; i++)
+            if (!rule.StandsIn(plan.Map.At(i, laid.Y).Biome) || !rule.StandsIn(plan.Map.At(i, y1).Biome)) return false;
+        for (int j = laid.Y; j <= y1; j++)
+            if (!rule.StandsIn(plan.Map.At(laid.X, j).Biome) || !rule.StandsIn(plan.Map.At(x1, j).Biome)) return false;
+        foreach (Door door in laid.Doors)
+        {
+            (int ox, int oy) = door.Out(Plan.DoorStep);
+            if (!Ground(plan, ox, oy)) return false;
+        }
+        foreach (Laid other in placed)
+            if (x1 >= other.X - StructuresApart && laid.X < other.X + other.Width + StructuresApart &&
+                y1 >= other.Y - StructuresApart && laid.Y < other.Y + other.Height + StructuresApart) return false;
+        return true;
     }
 
     // True if a plot whose first tile is (x, y) may hold ground plots plan: if any of it lies within the reach of a

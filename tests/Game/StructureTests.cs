@@ -118,7 +118,11 @@ public static class StructureTests
         {
             var plan = new Plan(seed);
             var random = new Mulberry32((uint)seed);
-            foreach (Laid laid in plan.Placed)
+            // Every placement in the golden area and in the border window.
+            int tiles = GenTests.Chunks * Chunk.Size, window = GenTests.WindowChunks * Chunk.Size;
+            (int wx, int wy) = GenTests.WindowCorner(plan);
+            List<Laid> placements = [.. plan.PlacedIn(-tiles, -tiles, tiles - 1, tiles - 1), .. plan.PlacedIn(wx * Chunk.Size, wy * Chunk.Size, wx * Chunk.Size + window - 1, wy * Chunk.Size + window - 1)];
+            foreach (Laid laid in placements.Distinct())
             {
                 count++;
                 // The chunks it touches, made alone, in five orders, by fresh plans: each holds its part as it was laid.
@@ -194,6 +198,49 @@ public static class StructureTests
                 }
             }
         }
+    }
+
+    [Test]
+    public static void EveryStructureOfAPlotStandsWhereItsRulesSay()
+    {
+        int shrines = 0, mossdeepPlots = 0;
+        for (int seed = 1; seed <= 30; seed++)
+        {
+            var plan = new Plan(seed);
+            for (int py = -6; py < 6; py++)
+                for (int px = -6; px < 6; px++)
+                {
+                    Plot plot = plan.Plots.At(px, py);
+                    if (plot.Biome == plan.Rules.IndexOf("mossdeep")) mossdeepPlots++;
+                    foreach (Laid laid in plot.Placed)
+                    {
+                        StructureRule rule = plan.Structures.All[laid.Kind];
+                        string name = $"Seed {seed}: the {rule.Kind.Name} at ({laid.X}, {laid.Y}) in the plot ({px}, {py})";
+                        if (rule.Kind.Name == "shrine") shrines++;
+                        Check.That(rule.OneInPlotsOf(plot.Biome) > 0 && laid.Biome == plot.Biome, $"{name} stands by plots in the plot's biome.");
+                        Check.That(plot.Inside(laid.X - Plots.Reach, laid.Y - Plots.Reach) && plot.Inside(laid.X + laid.Width - 1 + Plots.Reach, laid.Y + laid.Height - 1 + Plots.Reach),
+                            $"{name} lies inside its plot by {Plots.Reach} tiles.");
+                        for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                            for (int x = laid.X; x < laid.X + laid.Width; x++)
+                            {
+                                bool edge = x == laid.X || y == laid.Y || x == laid.X + laid.Width - 1 || y == laid.Y + laid.Height - 1;
+                                if (edge && !rule.StandsIn(plan.Map.At(x, y).Biome)) Check.That(false, $"{name}: its edge ({x}, {y}) is in a biome it may stand in.");
+                            }
+                        foreach (Door door in laid.Doors)
+                            Check.That(Plot.Ground(plan, door.Out(Plan.DoorStep).X, door.Out(Plan.DoorStep).Y), $"{name}: the passage to its door ends on ground a plot plans.");
+                        foreach (Laid other in plot.Placed)
+                            if (other != laid)
+                                Check.That(other.X > laid.X + laid.Width - 1 + Plot.StructuresApart || laid.X > other.X + other.Width - 1 + Plot.StructuresApart ||
+                                    other.Y > laid.Y + laid.Height - 1 + Plot.StructuresApart || laid.Y > other.Y + other.Height - 1 + Plot.StructuresApart, $"{name} stands clear of the one at ({other.X}, {other.Y}).");
+                        foreach (Chamber hollow in plot.Hollows)
+                            Check.That(Plan.FromRect(hollow.X, hollow.Y, laid.X, laid.Y, laid.X + laid.Width - 1, laid.Y + laid.Height - 1) > hollow.Radius + Plot.HollowWanders + 2,
+                                $"{name}: the hollow at ({hollow.X}, {hollow.Y}) keeps off it.");
+                    }
+                }
+        }
+        // One plot in six of mossdeep is given a shrine; a few find no place that fits.
+        double share = shrines / (double)mossdeepPlots;
+        Check.That(share > 1 / 12.0 && share <= 1 / 5.0, $"About one plot of mossdeep in six has a shrine ({shrines} in {mossdeepPlots}).");
     }
 
     [Test]

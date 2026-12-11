@@ -34,9 +34,9 @@ public sealed partial class Plan
     /// stones, and what lives there (decision 0049). 6: the ring's own ways, which join its caves and cross its
     /// borders (decision 0047). 20: two shrines in the first area, laid into letters, their doors joined to its
     /// passages (decisions 0052 and 0053). 21: plots past the first area, with hollows, doors on their edges and
-    /// passages joining them (decision 0053).
+    /// passages joining them (decision 0053). 22: structures in plots: a shrine in one plot of mossdeep in six.
     /// </summary>
-    public const int GenVersion = 21;
+    public const int GenVersion = 22;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -72,6 +72,23 @@ public sealed partial class Plan
     /// plan's own, never saved, never deciding anything by what it holds.
     /// </summary>
     public Plots Plots { get; }
+
+    /// <summary>
+    /// What generation placed that lies in a rectangle of tiles, from (x0, y0) to (x1, y1) inclusive: the plan's own
+    /// first, in its order, then each plot's the rectangle touches, plot by plot in reading order. It plans those
+    /// plots. What was placed, not what is there now.
+    /// </summary>
+    public List<Laid> PlacedIn(int x0, int y0, int x1, int y1)
+    {
+        var found = new List<Laid>();
+        foreach (Laid laid in Placed)
+            if (laid.X <= x1 && laid.X + laid.Width - 1 >= x0 && laid.Y <= y1 && laid.Y + laid.Height - 1 >= y0) found.Add(laid);
+        for (int py = Plots.Of(y0); py <= Plots.Of(y1); py++)
+            for (int px = Plots.Of(x0); px <= Plots.Of(x1); px++)
+                foreach (Laid laid in Plots.At(px, py).Placed)
+                    if (laid.X <= x1 && laid.X + laid.Width - 1 >= x0 && laid.Y <= y1 && laid.Y + laid.Height - 1 >= y0) found.Add(laid);
+        return found;
+    }
 
     /// <summary>Forgets every plot planned: a seam for tests that planning ahead never changes what happens.</summary>
     public void ForgetPlots() => Plots.Forget();

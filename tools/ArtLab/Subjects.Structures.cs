@@ -18,7 +18,8 @@ public static partial class Subjects
         var plan = new Plan(1);
         var screens = new List<(string, PixelCanvas)>();
         var shown = new HashSet<(int Kind, int Biome)>();
-        foreach (Laid laid in plan.Placed)
+        int far = plan.Rules.Zones[^1].Inner + 16;
+        foreach (Laid laid in plan.PlacedIn(-far, -far, far, far))
         {
             if (!shown.Add((laid.Kind, laid.Biome))) continue;
             string name = $"{plan.Structures.All[laid.Kind].Kind.Title} in {plan.Rules.Biomes[laid.Biome].Kind.Title}, at ({laid.X}, {laid.Y})";

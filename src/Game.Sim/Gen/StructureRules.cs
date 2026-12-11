@@ -12,6 +12,10 @@ public sealed class StructureRules
 {
     public IReadOnlyList<StructureRule> All { get; }
 
+    /// <summary>Every salt and generator a structure draws with in a plot, by its role name, for the test that none is shared.</summary>
+    public IEnumerable<(string Role, int Salt, int Octaves)> Salts =>
+        All.SelectMany(r => new[] { ($"structures.{r.Kind.Name}", r.Generator, 1), ($"structures.{r.Kind.Name}.plots", r.Roll, 1), ($"structures.{r.Kind.Name}.cost", r.Cost, 1) });
+
     public StructureRules(WorldTables tables, BiomeRules biomes)
     {
         var all = new List<StructureRule>();

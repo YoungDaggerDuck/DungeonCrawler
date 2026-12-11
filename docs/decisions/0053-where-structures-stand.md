@@ -43,7 +43,18 @@ tiles, and key places (the gates) at bearings.
     wholly inside the plot, and one whose middle is not ground a plot plans is left out. Mossdeep has three of radius
     4 to 7 on its loam (a disc of its earth patch read as made, not grown); cinderways two of 3 to 5, one in three on
     its slate;
-  - **passages**: its doors and hollows are joined, nearest first, by the plan's joining, every bend kept inside it.
+  - **structures**: each kind that stands in the plot's biome by plots (`StructureSite.OneIn`) is a candidate one plot
+    in so many, by `Hash.Below` of the plot with the kind's own salt (`structures.<name>.plots`); the candidates are
+    sorted by a cost hashed the same way (`structures.<name>.cost`), stably; each is laid by a generator of its own,
+    `Mulberry32(Hash.Bits(px, py, Hash.Mix(seed, Hash.Text("structures." + name))))`, which gives its size, and given
+    up to four places inside the plot by `Plots.Reach`, the first that fits taken: every tile of its edge in a biome
+    it stands in, ground a plot plans where the passage to each door ends, and 4 tiles clear of every structure taken.
+    One larger than a plot holds (56 tiles) is a key place's, not a plot's. The plot's biome is the one at its middle
+    (or at the first of its quarters' middles that is ground a plot plans), and its structures are laid in it;
+  - **hollows** keep 2 tiles off its structures, as far as they wander;
+  - **passages**: a stub out of each structure's door, then its doors, its structures' doors and its hollows are
+    joined, nearest first, by the plan's joining, every bend kept inside it and every passage a tile off its
+    structures.
   The Ways pass opens what the plots within `Plots.Reach` (4) of a tile plan, as it opens the first area's chambers
   and passages, and never in a band of solid rock; so nothing a plot plans reaches more than 4 tiles past its edge,
   a tile asks at most four plots and a chunk with its apron at most four, and plots agree on nothing but their
@@ -56,10 +67,14 @@ tiles, and key places (the gates) at bearings.
   (`Plan.ForgetPlots`, a seam for tests) is the same game, tick for tick (`PlotTests`). While walking no tick plans
   more than four (`WorldWalkTests`; two, measured); a plot takes 0.007 ms on the mean and no more than 5 ms (0.05,
   measured over 2,000).
-- **The lists are the plan's** (decision 0019): `Plan.Placed` holds what the plan places, as laid. A list says what
-  generation placed, never what is there now, which is read from the tiles.
+- **The lists are the plan's** (decision 0019): `Plan.Placed` holds what the plan places, as laid, and each plot what
+  it places (`Plot.Placed`); `Plan.PlacedIn(x0, y0, x1, y1)` gives those in a rectangle, the plan's first, then the
+  plots' in reading order, planning the plots it touches. A list says what generation placed, never what is there now,
+  which is read from the tiles. The `Lay` pass lays the plan's structures and those of a tile's own plot (a plot's
+  structures lie inside it), never asking a plot of a band's tile.
 - Two shrines stand in the first area of every world (checked over 600 seeds, with every rule above).
-- Generation version 21: plots, without structures yet.
+- Generation version 21: plots, without structures yet. Version 22: a shrine in one plot of mossdeep in six (about
+  one in seven is placed: a few find no place that fits).
 
 ## Consequences
 

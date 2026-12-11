@@ -27,7 +27,8 @@ public static class PlotTests
 
     // A plot as text, to compare two plans of it.
     static string Said(Plot plot) =>
-        $"{string.Join(";", plot.Doors)}|{string.Join(";", plot.Hollows)}|{string.Join(";", plot.Passages)}";
+        $"{string.Join(";", plot.Doors)}|{string.Join(";", plot.Hollows)}|{string.Join(";", plot.Passages)}" +
+        string.Concat(plot.Placed.Select(l => $"|{l.Kind} {l.X} {l.Y} {string.Join("/", l.Rows)}"));
 
     [Test]
     public static void PlotsAreTheSeedAlone()
@@ -81,6 +82,9 @@ public static class PlotTests
                         $"{name}: its hollow at ({hollow.X}, {hollow.Y}) lies wholly inside it, round ground a plot plans.");
                 foreach (Passage p in plot.Passages)
                     Check.That(plot.Inside(p.X0, p.Y0) && plot.Inside(p.BendX, p.BendY) && plot.Inside(p.X1, p.Y1), $"{name}: its passage from ({p.X0}, {p.Y0}) bends and ends inside it.");
+                foreach (Laid laid in plot.Placed)
+                    Check.That(plot.Inside(laid.X - Plots.Reach, laid.Y - Plots.Reach) && plot.Inside(laid.X + laid.Width - 1 + Plots.Reach, laid.Y + laid.Height - 1 + Plots.Reach),
+                        $"{name}: its structure at ({laid.X}, {laid.Y}) lies inside it by {Plots.Reach} tiles.");
                 foreach ((int x, int y) in plot.Doors)
                 {
                     bool edge = x == plot.X || y == plot.Y || x == plot.X + Plots.Size - 1 || y == plot.Y + Plots.Size - 1;
