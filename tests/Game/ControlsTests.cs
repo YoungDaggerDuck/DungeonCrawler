@@ -138,7 +138,7 @@ public static class ControlsTests
         foreach ((int w, int h, int s) in new[] { (1280, 720, 3), (1920, 1080, 4), (641, 363, 2) })
         {
             HotbarLayout layout = HotbarLayout.For(w, h, s);
-            Check.Equal(Hotbar.Slots, layout.Slots.Length, "There is a place for each slot.");
+            Check.Equal(Bag.Hotbar, layout.Slots.Length, "There is a place for each slot.");
             double left = layout.Slots[0].X, right = w - layout.Slots[^1].Right;
             Check.That(Math.Abs(left - right) <= s, $"At {w} by {h} the row is centred, to within a pixel of its art ({left} and {right}).");
             Check.Near(h - HotbarLayout.Foot * s, layout.Slots[0].Bottom, 1e-9, "It sits a little above the foot of the window.");

@@ -10,6 +10,13 @@ public sealed record CreatureKind
     public required string Name { get; init; }
     public required string Title { get; init; }
 
+    /// <summary>What the player is shown of more than one; "" for the title and an s.</summary>
+    public string Plural { get; init; } = "";
+
+    /// <summary>A count of this kind in words, for a sentence: "1 mossback", "2 mossbacks".</summary>
+    public string Counted(int count) =>
+        $"{count} {(count == 1 ? Title : Plural.Length > 0 ? Plural : Title + "s").ToLowerInvariant()}";
+
     public double Health { get; init; } = 30;
 
     /// <summary>Taken from the harm of what hits it, at three quarters each, never below a quarter of the harm.</summary>

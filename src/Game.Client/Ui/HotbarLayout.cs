@@ -17,10 +17,10 @@ public sealed record HotbarLayout(int Width, int Height, int Scale, Rect[] Slots
 
     public static HotbarLayout For(int width, int height, int scale)
     {
-        int row = Hotbar.Slots * SlotSize + (Hotbar.Slots - 1) * Gap;
+        int row = Bag.Hotbar * SlotSize + (Bag.Hotbar - 1) * Gap;
         // Centred on a whole pixel of the interface's art, so that every slot sits on its grid.
         int left = (width / scale - row) / 2 * scale, top = height - (SlotSize + Foot) * scale;
-        var slots = new Rect[Hotbar.Slots];
+        var slots = new Rect[Bag.Hotbar];
         for (int i = 0; i < slots.Length; i++)
             slots[i] = new Rect(left + i * (SlotSize + Gap) * scale, top, SlotSize * scale, SlotSize * scale);
         return new HotbarLayout(width, height, scale, slots);

@@ -14,6 +14,13 @@ public sealed record ItemKind
     /// <summary>What the player is shown.</summary>
     public required string Title { get; init; }
 
+    /// <summary>What the player is shown of more than one; "" for the title and an s.</summary>
+    public string Plural { get; init; } = "";
+
+    /// <summary>A count of this kind in words, for a sentence: "1 torch", "5 torches", "3 stone".</summary>
+    public string Counted(int count) =>
+        $"{count} {(count == 1 ? Title : Plural.Length > 0 ? Plural : Title + "s").ToLowerInvariant()}";
+
     /// <summary>How many one slot holds.</summary>
     public int Stack { get; init; } = 99;
 

@@ -25,13 +25,13 @@ public static class Items
         new() { Id = None, Name = "none", Title = "Nothing", Stack = 0, Harm = 2, Swing = 0.4, Blow = "fist" },
         // Earth takes four strikes of it. Stone's threshold is 81, so it does nothing to stone.
         new() { Id = WoodPick, Name = "wood-pick", Title = "Wooden pick", Stack = 1, Harm = 50, Swing = 0.35, Blow = "pick" },
-        new() { Id = Earth, Name = "earth", Title = "Earth", Places = "earth-wall" },
-        new() { Id = Stone, Name = "stone", Title = "Stone", Places = "stone-wall" },
-        new() { Id = Torch, Name = "torch", Title = "Torch", Places = "torch" },
+        new() { Id = Earth, Name = "earth", Title = "Earth", Plural = "Earth", Places = "earth-wall" },
+        new() { Id = Stone, Name = "stone", Title = "Stone", Plural = "Stone", Places = "stone-wall" },
+        new() { Id = Torch, Name = "torch", Title = "Torch", Plural = "Torches", Places = "torch" },
         new() { Id = Fence, Name = "fence", Title = "Fence", Places = "fence" },
         new() { Id = WoodSword, Name = "wood-sword", Title = "Wooden sword", Stack = 1, Swing = 0.6, Blow = "sword" },
         new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.3, Shoots = "arrow" },
-        new() { Id = Moss, Name = "moss", Title = "Moss" },
+        new() { Id = Moss, Name = "moss", Title = "Moss", Plural = "Moss" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

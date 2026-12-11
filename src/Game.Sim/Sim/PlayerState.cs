@@ -15,7 +15,7 @@ public readonly record struct PlayerState
     public double SafeFor { get; init; }
     public double FlashFor { get; init; }
 
-    /// <summary>The hotbar slot held.</summary>
+    /// <summary>The slot of the hotbar held.</summary>
     public int Slot { get; init; }
 
     /// <summary>Seconds until the next use, and since the last.</summary>
@@ -26,8 +26,12 @@ public readonly record struct PlayerState
     public double DeadFor { get; init; }
     public int Deaths { get; init; }
 
-    /// <summary>What is in each slot of the hotbar, by slot.</summary>
+    /// <summary>What is in each slot of the bag, by slot; the first ten are the hotbar.</summary>
     public ItemStack[] Slots { get; init; }
+
+    /// <summary>A stack lifted out of the bag and not yet put down, and the slot it came from (−1 for none).</summary>
+    public ItemStack Lifted { get; init; }
+    public int LiftedFrom { get; init; }
 
     /// <summary>A blow begun and not yet landed.</summary>
     public Swing? Swing { get; init; }

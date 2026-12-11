@@ -276,7 +276,7 @@ public static class FightTests
             return play.Session.Drops.All.Count == 0;
         }, "The player walks over what it left and takes it.");
         play.Walk(0, 0);
-        Check.That(play.Player.Hotbar.CountOf(Items.Moss) >= 1, "And now carries it.");
+        Check.That(play.Player.Bag.CountOf(Items.Moss) >= 1, "And now carries it.");
         return play;
     }
 
@@ -307,6 +307,6 @@ public static class FightTests
         Check.Near(startY, play.Player.Body.Y, 2, "Down the screen too.");
         Check.Equal(play.Player.MaxHealth, play.Player.Health, "With all their health.");
         Check.That(play.Player.SafeFor > 1, "And a moment of safety.");
-        Check.That(play.Player.Hotbar.CountOf(Items.WoodSword) == 1, "Still carrying what they carried.");
+        Check.That(play.Player.Bag.CountOf(Items.WoodSword) == 1, "Still carrying what they carried.");
     }
 }

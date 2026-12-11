@@ -116,13 +116,14 @@ public static class ThingsJson
         Number(w, "h", drop.H);
         Number(w, "vh", drop.VH);
         Number(w, "age", drop.Age);
+        Number(w, "takenAfter", drop.TakenAfter);
         w.WriteEndObject();
     }
 
     /// <summary>A drop as a save holds it, not yet in the world. Nothing if its item is not known any more, or none are left of it.</summary>
     public static Drop? ReadDrop(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("id", "item", "count", "x", "y", "vx", "vy", "h", "vh", "age");
+        f.OnlyKnown("id", "item", "count", "x", "y", "vx", "vy", "h", "vh", "age", "takenAfter");
         string itemName = f.Text("item", "");
         if (Items.Named(itemName) is not { } item || item.Id == Items.None)
         {
@@ -145,6 +146,7 @@ public static class ThingsJson
         drop.H = Math.Max(0, f.Number("h", 0));
         drop.VH = f.Number("vh", 0);
         drop.Age = Math.Max(0, f.Number("age", 0));
+        drop.TakenAfter = Math.Max(0, f.Number("takenAfter", Drops.TakenAfter));
         return drop;
     }
 
@@ -179,6 +181,14 @@ public static class ThingsJson
             w.WriteEndObject();
         }
         w.WriteEndArray();
+        if (!p.Lifted.IsEmpty)
+        {
+            w.WriteStartObject("lifted");
+            w.WriteString("item", Items.Of(p.Lifted.Item).Name);
+            w.WriteNumber("count", p.Lifted.Count);
+            w.WriteNumber("from", p.LiftedFrom);
+            w.WriteEndObject();
+        }
         if (p.Swing is { } swing)
         {
             w.WriteStartObject("swing");
@@ -203,9 +213,9 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "swing");
+        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
-        var slots = new ItemStack[Hotbar.Slots];
+        var slots = new ItemStack[Bag.Slots];
         Array.Fill(slots, ItemStack.Empty);
         foreach (JsonFields s in f.List("slots"))
         {
@@ -220,6 +230,24 @@ public static class ThingsJson
             {
                 if (count > item.Stack) s.Notes.Lost($"{s.Where} held {count} of '{itemName}', more than a stack of {item.Stack}: the rest were let go");
                 slots[slot] = new ItemStack(item.Id, Math.Min(count, item.Stack));
+            }
+        }
+        // A stack lifted out of the bag when it was saved: the interface puts it back once the world is open.
+        ItemStack lifted = ItemStack.Empty;
+        int liftedFrom = -1;
+        if (f.Has("lifted"))
+        {
+            JsonFields l = f.Object("lifted");
+            l.OnlyKnown("item", "count", "from");
+            string itemName = l.Text("item", "");
+            int count = l.Whole("count", 1);
+            if (Items.Named(itemName) is not { } item || item.Id == Items.None) l.Notes.Lost($"{l.Where} held '{itemName}', which is not known any more, and was let go");
+            else if (count <= 0) l.Notes.Lost($"{l.Where} held {count} of '{itemName}', and was let go");
+            else
+            {
+                if (count > item.Stack) l.Notes.Lost($"{l.Where} held {count} of '{itemName}', more than a stack of {item.Stack}: the rest were let go");
+                lifted = new ItemStack(item.Id, Math.Min(count, item.Stack));
+                liftedFrom = l.Whole("from", 0);
             }
         }
         Swing? swing = null;
@@ -239,7 +267,8 @@ public static class ThingsJson
             Heading = EnumOf(f, "heading", Heading.South), Health = f.Number("health", Player.MostHealth),
             SafeFor = Math.Max(0, f.Number("safeFor", 0)), FlashFor = Math.Max(0, f.Number("flashFor", 0)),
             Slot = f.Whole("slot", 0), Wait = Math.Max(0, f.Number("wait", 0)), SinceUse = f.Number("sinceUse", 10),
-            DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots, Swing = swing,
+            DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots,
+            Lifted = lifted, LiftedFrom = liftedFrom, Swing = swing,
         };
         return (state, wake);
     }

@@ -142,7 +142,7 @@ public static class SavedWindowTests
         Check.That(told.Count == 1 && told[0].Contains("'world-1' could not be read", StringComparison.Ordinal), $"And the player is told why: {string.Join(" | ", told)}");
         Settings settings = Settings.Load(new Storage(temp.Folder), told);
         Check.Equal("world-2", settings.LastWorld, "The new world is the one gone on with next time.");
-        Check.That(first.World.Seed != 0 && session.Player.Hotbar.CountOf(Items.WoodPick) == 1, "The new world is a new player's.");
+        Check.That(first.World.Seed != 0 && session.Player.Bag.CountOf(Items.WoodPick) == 1, "The new world is a new player's.");
         again!.Dispose();
     }
 

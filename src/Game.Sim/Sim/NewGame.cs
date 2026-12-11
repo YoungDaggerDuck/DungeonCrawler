@@ -21,10 +21,10 @@ public static class NewGame
             (plan.Start.X + 0.5) * World.TS, (plan.Start.Y + 0.5) * World.TS, plan, keeper);
         // The world round the start is there before the first tick, however many chunks that is.
         session.Generation.EnsureAround(session.Player.Body.X, session.Player.Body.Y);
-        session.Player.Hotbar.Add(Items.WoodPick, 1);
-        session.Player.Hotbar.Add(Items.Torch, 8);
-        session.Player.Hotbar.Add(Items.WoodSword, 1);
-        session.Player.Hotbar.Add(Items.WoodBow, 1);
+        session.Player.Bag.Add(Items.WoodPick, 1);
+        session.Player.Bag.Add(Items.Torch, 8);
+        session.Player.Bag.Add(Items.WoodSword, 1);
+        session.Player.Bag.Add(Items.WoodBow, 1);
         return session;
     }
 }

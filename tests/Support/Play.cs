@@ -19,12 +19,35 @@ public sealed class Play
     /// <summary>The name of every sound the simulation has raised, in order.</summary>
     public List<string> Sounds { get; } = [];
 
+    /// <summary>Every note the session has given the player, in order.</summary>
+    public List<Note> Notes { get; } = [];
+
     /// <summary>A session in the map's world. The player starts on the tile marked '@', or at the map's first tile.</summary>
     public Play(TextMap map, int seed = 1)
     {
         (int x, int y) = map.Marks('@').FirstOrDefault();
         Session = new GameSession(map.ToWorld(), new Mulberry32(seed), (x + 0.5) * World.TS, (y + 0.5) * World.TS);
         Session.Sounded += sound => Sounds.Add(sound.Name);
+        Session.Noted += note => Notes.Add(note);
+    }
+
+    /// <summary>Queues an order, as the interface does: it is carried out at the start of the next step.</summary>
+    public Play Ask(Order order)
+    {
+        Session.Orders.Add(order);
+        return this;
+    }
+
+    /// <summary>
+    /// Types a line into the console and steps once, so that it is carried out. It gives back the console's
+    /// answer: the note it replied, refused or found with.
+    /// </summary>
+    public Note Command(string line)
+    {
+        int before = Notes.Count;
+        Session.Orders.Add(Order.Command(line));
+        Session.Step();
+        return Notes.Skip(before).Last(n => n.Kind is NoteKind.Reply or NoteKind.Refused or NoteKind.Found);
     }
 
     /// <summary>Stands the player at a place given in tiles: the middle of the tile (3, 2) is (3.5, 2.5).</summary>
@@ -60,14 +83,14 @@ public sealed class Play
     /// <summary>Gives the player some of an item.</summary>
     public Play Give(ushort item, int count = 1)
     {
-        Player.Hotbar.Add(item, count);
+        Player.Bag.Add(item, count);
         return this;
     }
 
     /// <summary>Holds the slot an item is in. The player must carry it.</summary>
     public Play Hold(ushort item)
     {
-        int slot = Player.Hotbar.SlotOf(item);
+        int slot = Player.Bag.SlotOf(item);
         if (slot < 0) throw new InvalidOperationException($"The player carries no '{Items.Of(item).Name}' to hold.");
         Session.Input.Slot = slot;
         return this;
@@ -76,8 +99,8 @@ public sealed class Play
     /// <summary>Holds an empty slot: bare hands.</summary>
     public Play HoldNothing()
     {
-        for (int i = 0; i < Hotbar.Slots; i++)
-            if (Player.Hotbar[i].IsEmpty) { Session.Input.Slot = i; return this; }
+        for (int i = 0; i < Bag.Hotbar; i++)
+            if (Player.Bag[i].IsEmpty) { Session.Input.Slot = i; return this; }
         throw new InvalidOperationException("Every slot is full.");
     }
 

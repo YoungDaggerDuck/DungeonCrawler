@@ -1,0 +1,119 @@
+// The bag: everything the player carries, in forty slots of one kind of item each. The first row of ten is the
+// hotbar, whose slots the player holds from (Player.Slot); the three rows above it are the rest of the bag,
+// which the interface shows when it is opened. A stack lifted out of a slot by the pointer or the gamepad is
+// the bag's too, and so the session's: it is saved and hashed, and it is put back when the bag is closed.
+//
+// Taking things in, giving them out and asking what is carried are here. The moves the interface asks for,
+// one table of rules for lifting, putting, merging, swapping and splitting, are in Bag.Moves.cs; they reach
+// the bag as orders (Orders.cs), carried out at the start of a tick. Nothing here makes or loses an item:
+// every move only moves stacks (BagTests says so over many runs of random moves).
+
+using Game.Content;
+
+namespace Game.Sim;
+
+public sealed partial class Bag
+{
+    /// <summary>How many slots there are, how many of them are the hotbar (the first), and how many to a row.</summary>
+    public const int Slots = 40, Hotbar = 10, Columns = 10;
+
+    /// <summary>Rows of slots, the hotbar's among them.</summary>
+    public const int Rows = Slots / Columns;
+
+    readonly ItemStack[] slots = new ItemStack[Slots];
+
+    public ItemStack this[int slot] => slots[slot];
+
+    /// <summary>The stack lifted out of a slot, held over the bag until it is put down; empty if none.</summary>
+    public ItemStack Lifted { get; private set; } = ItemStack.Empty;
+
+    /// <summary>The slot the lifted stack was lifted from, where it goes back to; −1 if nothing is lifted.</summary>
+    public int LiftedFrom { get; private set; } = -1;
+
+    /// <summary>True for a slot of the hotbar: the first row.</summary>
+    public static bool IsHotbar(int slot) => slot is >= 0 and < Hotbar;
+
+    /// <summary>True for any slot there is.</summary>
+    public static bool IsSlot(int slot) => slot is >= 0 and < Slots;
+
+    /// <summary>
+    /// Takes in some of an item, as it is picked up: onto stacks of the same kind first, then into the first
+    /// empty slots, the hotbar's before the rest. It gives back how many did not fit.
+    /// </summary>
+    public int Add(ushort item, int count)
+    {
+        if (item == Items.None) return 0;
+        int most = Items.Of(item).Stack;
+        for (int i = 0; i < Slots && count > 0; i++)
+        {
+            if (slots[i].IsEmpty || slots[i].Item != item) continue;
+            int fits = Math.Min(count, most - slots[i].Count);
+            if (fits <= 0) continue;
+            slots[i] = new ItemStack(item, slots[i].Count + fits);
+            count -= fits;
+        }
+        for (int i = 0; i < Slots && count > 0; i++)
+        {
+            if (!slots[i].IsEmpty) continue;
+            int fits = Math.Min(count, most);
+            slots[i] = new ItemStack(item, fits);
+            count -= fits;
+        }
+        return count;
+    }
+
+    /// <summary>True if at least one of an item could be taken in.</summary>
+    public bool Fits(ushort item)
+    {
+        if (item == Items.None) return false;
+        int most = Items.Of(item).Stack;
+        foreach (ItemStack stack in slots)
+            if (stack.IsEmpty || (stack.Item == item && stack.Count < most)) return true;
+        return false;
+    }
+
+    /// <summary>Puts a stack into a slot, whatever was there: for setting up and for loading. An empty stack empties it.</summary>
+    public void Put(int slot, ItemStack stack) => slots[slot] = Within(stack);
+
+    /// <summary>Takes some out of a slot. It gives back how many were taken.</summary>
+    public int Take(int slot, int count)
+    {
+        int taken = Math.Min(Math.Max(0, count), slots[slot].IsEmpty ? 0 : slots[slot].Count);
+        slots[slot] = slots[slot].With(slots[slot].Count - taken);
+        return taken;
+    }
+
+    /// <summary>How many of an item are carried in all, in the slots and lifted.</summary>
+    public int CountOf(ushort item)
+    {
+        int count = Lifted.IsEmpty || Lifted.Item != item ? 0 : Lifted.Count;
+        foreach (ItemStack stack in slots)
+            if (!stack.IsEmpty && stack.Item == item) count += stack.Count;
+        return count;
+    }
+
+    /// <summary>The first slot that holds an item, or −1.</summary>
+    public int SlotOf(ushort item) => Array.FindIndex(slots, s => !s.IsEmpty && s.Item == item);
+
+    /// <summary>Puts back a lifted stack as it was kept: for loading. An empty stack, or a slot there is not, lifts nothing.</summary>
+    public void Resume(ItemStack lifted, int from)
+    {
+        Lifted = Within(lifted);
+        LiftedFrom = Lifted.IsEmpty ? -1 : IsSlot(from) ? from : 0;
+    }
+
+    /// <summary>A copy of the bag, lifted stack and all: what the interface shows while its moves wait for a tick.</summary>
+    public Bag Copy()
+    {
+        var copy = new Bag();
+        Array.Copy(slots, copy.slots, Slots);
+        (copy.Lifted, copy.LiftedFrom) = (Lifted, LiftedFrom);
+        return copy;
+    }
+
+    /// <summary>True if two bags hold the same in every slot and lift the same.</summary>
+    public bool SameAs(Bag other) => slots.AsSpan().SequenceEqual(other.slots) && Lifted == other.Lifted && LiftedFrom == other.LiftedFrom;
+
+    // A stack as a slot may hold it: nothing of nothing, never more than its kind allows.
+    static ItemStack Within(ItemStack stack) => stack.IsEmpty ? ItemStack.Empty : stack.With(Math.Min(stack.Count, stack.Most));
+}

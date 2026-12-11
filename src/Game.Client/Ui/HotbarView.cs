@@ -44,7 +44,7 @@ public sealed class HotbarView(ArtLibrary art, Font font)
         {
             Rect at = layout.Slots[i];
             renderer.DrawImage(i == player.Slot ? held : slot, at.X, at.Y, at.W, at.H);
-            ItemStack stack = player.Hotbar[i];
+            ItemStack stack = player.Bag[i];
             if (stack.IsEmpty) continue;
 
             PixelCanvas icon = art.Item(stack.Item);

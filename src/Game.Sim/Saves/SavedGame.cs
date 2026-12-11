@@ -191,6 +191,7 @@ public static class SavedGame
         session.Drops.NextId = saved.NextDrop;
         session.Flight.NextId = saved.NextShot;
         session.Resume(saved.Clock, saved.Tick);
+        session.Passing = saved.Passing;
 
         // A save always has the chunks next to the player's. One that does not (an older save, or one whose
         // chunks could not be read) has the world round the player made now, before the first tick; a chunk

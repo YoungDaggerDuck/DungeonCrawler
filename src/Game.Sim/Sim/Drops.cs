@@ -1,5 +1,7 @@
-// Drops: items lying on the ground. One is thrown out a little way when something is dug, comes to rest, and
-// after a moment is drawn to the player when they are near, and taken up if they have room for it.
+// Drops: items lying on the ground (Drop.cs is one). One is thrown out a little way when something is dug, or
+// thrown ahead by the player out of their bag, comes to rest, and after a moment is drawn to the player when
+// they are near, and taken up if they have room for it. What is taken up, and a drop that finds no room, are
+// told as notes (Note.cs), which the interface shows.
 //
 // Only drops near the player are stepped (Keeping.IsActive). Those in a chunk put away go with it (TakeIn),
 // and come back into the list when it is brought back or loaded (Resume).
@@ -10,31 +12,16 @@ using Game.Worlds;
 
 namespace Game.Sim;
 
-public sealed class Drop
-{
-    /// <summary>Its own number, so that the client can tell one from another from frame to frame.</summary>
-    public int Id { get; init; }
-
-    public ushort Item { get; init; }
-    public int Count { get; set; }
-
-    /// <summary>A small body, so that a drop does not come to rest inside a wall.</summary>
-    public Body Body;
-
-    /// <summary>Where it was a tick ago, for the client to draw it between ticks.</summary>
-    public double PreviousX, PreviousY;
-
-    /// <summary>Its height above the ground, in art pixels, and its speed upwards: it hops once as it is thrown out.</summary>
-    public double H, VH;
-
-    /// <summary>Seconds since it was dropped.</summary>
-    public double Age;
-}
-
 public sealed class Drops(GameSession s)
 {
     /// <summary>A drop cannot be taken up until it is this old, in seconds, so that it is seen to fall first.</summary>
     public const double TakenAfter = 0.45;
+
+    /// <summary>One thrown out of the bag waits longer, so that it is not taken straight back.</summary>
+    public const double ThrownTakenAfter = 2;
+
+    /// <summary>How far a throw sends a drop, in art pixels, a little less if it lands against something.</summary>
+    public const double ThrowReach = 1.5 * World.TS;
 
     /// <summary>Within this distance of the player, in art pixels, a drop is drawn to them; within the second it is taken up.</summary>
     public const double DrawnWithin = 26, TakenWithin = 7;
@@ -89,6 +76,33 @@ public sealed class Drops(GameSession s)
         return drop;
     }
 
+    /// <summary>
+    /// Throws a stack out of the bag a tile and a half ahead of the player, towards where they aim, with a hop.
+    /// It cannot be taken up again for a while. Nothing is left to chance: a throw goes where it is aimed.
+    /// </summary>
+    public Drop? Throw(ItemStack stack)
+    {
+        if (stack.IsEmpty) return null;
+        Player player = s.Player;
+        double dx = s.Input.AimX - player.Body.X, dy = s.Input.AimY - player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+        (dx, dy) = far < 1e-9 ? HeadingWay(player.Heading) : (dx / far, dy / far);
+        // A body glides its speed over the drag before it stops: this speed carries it the reach.
+        double speed = ThrowReach * Body.Drag;
+        Drop drop = Spawn(stack.Item, stack.Count, player.Body.X, player.Body.Y, dx * speed, dy * speed);
+        drop.TakenAfter = ThrownTakenAfter;
+        drop.VH = 70;
+        return drop;
+    }
+
+    // The way a heading faces, as a length of 1.
+    static (double X, double Y) HeadingWay(Heading heading) => heading switch
+    {
+        Heading.North => (0, -1),
+        Heading.East => (1, 0),
+        Heading.West => (-1, 0),
+        _ => (0, 1),
+    };
+
     /// <summary>One tick: drops come to rest, and those near the player are drawn in and taken up.</summary>
     public void Step(double dt)
     {
@@ -101,13 +115,19 @@ public sealed class Drops(GameSession s)
             drop.Age += dt;
 
             double pushX = 0, pushY = 0;
-            if (drop.Age >= TakenAfter && Fits(drop))
+            if (drop.Age >= drop.TakenAfter && player.Alive)
             {
                 double dx = player.Body.X - drop.Body.X, dy = player.Body.Y - drop.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
-                if (far <= TakenWithin)
+                if (!player.Bag.Fits(drop.Item))
                 {
-                    drop.Count = player.Hotbar.Add(drop.Item, drop.Count);
+                    if (far <= TakenWithin) s.Note(new Note(NoteKind.NoRoom, Item: drop.Item, Count: drop.Count));
+                }
+                else if (far <= TakenWithin)
+                {
+                    int had = drop.Count;
+                    drop.Count = player.Bag.Add(drop.Item, drop.Count);
                     s.Sound("take", drop.Body.X, drop.Body.Y);
+                    s.Note(new Note(NoteKind.Took, Item: drop.Item, Count: had - drop.Count));
                     if (drop.Count <= 0)
                     {
                         all.RemoveAt(i);
@@ -125,15 +145,5 @@ public sealed class Drops(GameSession s)
                 if (drop.H == 0) drop.VH = 0;
             }
         }
-    }
-
-    // True if the player could take at least one of a drop.
-    bool Fits(Drop drop)
-    {
-        Hotbar hotbar = s.Player.Hotbar;
-        int most = Items.Of(drop.Item).Stack;
-        for (int i = 0; i < Hotbar.Slots; i++)
-            if (hotbar[i].IsEmpty || (hotbar[i].Item == drop.Item && hotbar[i].Count < most)) return true;
-        return false;
     }
 }

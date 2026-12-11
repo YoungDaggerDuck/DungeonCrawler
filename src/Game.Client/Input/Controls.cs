@@ -86,6 +86,6 @@ public sealed class Controls
         int step = -input.WheelNotches;
         if (input.Pressed(Buttons.RightShoulder)) step++;
         if (input.Pressed(Buttons.LeftShoulder)) step--;
-        if (step != 0) intents.Slot = (((intents.Slot ?? player.Slot) + step) % Hotbar.Slots + Hotbar.Slots) % Hotbar.Slots;
+        if (step != 0) intents.Slot = (((intents.Slot ?? player.Slot) + step) % Bag.Hotbar + Bag.Hotbar) % Bag.Hotbar;
     }
 }

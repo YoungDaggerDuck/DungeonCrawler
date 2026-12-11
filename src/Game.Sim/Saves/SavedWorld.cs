@@ -26,6 +26,9 @@ public sealed record SavedWorld
     public double Clock { get; init; }
     public long Tick { get; init; }
 
+    /// <summary>Seconds still to pass at once (/time pass): 0 in a save from before the console.</summary>
+    public double Passing { get; init; }
+
     /// <summary>The session's random source as it stood.</summary>
     public uint Random { get; init; }
 

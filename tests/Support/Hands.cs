@@ -86,7 +86,7 @@ public sealed class Hands
     /// <summary>Holds the slot an item is in, by its number key. The player must carry it.</summary>
     public Hands Hold(ushort item)
     {
-        int slot = Player.Hotbar.SlotOf(item);
+        int slot = Player.Bag.SlotOf(item);
         if (slot < 0) throw new InvalidOperationException($"The player carries no '{Items.Of(item).Name}' to hold.");
         return Tap(SlotKeys[slot]);
     }

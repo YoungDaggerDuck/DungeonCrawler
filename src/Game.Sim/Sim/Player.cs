@@ -5,6 +5,8 @@
 //   A tool or a weapon strikes a blow towards the aim point (Fighting). If the blow hits no creature and the
 //   tool can dig, it strikes the tile aimed at, within reach (Digging).
 // When its health is gone it lies where it fell for a moment, and then wakes where it started.
+// What it carries is in its bag (Bag.cs), whose first row is the hotbar it holds from. A tile too hard for
+// the tool held is told to the player as a note.
 
 using Engine;
 using Game.Content;
@@ -38,9 +40,10 @@ public sealed class Player : Being
     // A blow that has begun and not yet landed.
     Swing? swing;
 
-    public Hotbar Hotbar { get; } = new();
+    /// <summary>Everything the player carries; the first row of its slots is the hotbar.</summary>
+    public Bag Bag { get; } = new();
 
-    /// <summary>The hotbar slot held, counted from 0.</summary>
+    /// <summary>The slot of the hotbar held, counted from 0.</summary>
     public int Slot { get; private set; }
 
     /// <summary>The tile aimed at, if it is within reach: what a use would work on. The client marks it.</summary>
@@ -73,7 +76,7 @@ public sealed class Player : Being
         (PreviousX, PreviousY) = (x, y);
     }
 
-    public ItemStack Held => Hotbar[Slot];
+    public ItemStack Held => Bag[Slot];
 
     /// <summary>Where the player wakes after dying: where the session started them.</summary>
     public (double X, double Y) Wake => (startX, startY);
@@ -81,19 +84,19 @@ public sealed class Player : Being
     /// <summary>The player's whole state that decides what happens next: what a save holds of them.</summary>
     public PlayerState Keep()
     {
-        var slots = new ItemStack[Hotbar.Slots];
-        for (int i = 0; i < slots.Length; i++) slots[i] = Hotbar[i];
+        var slots = new ItemStack[Bag.Slots];
+        for (int i = 0; i < slots.Length; i++) slots[i] = Bag[i];
         return new PlayerState
         {
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
-            DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Swing = swing,
+            DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
         };
     }
 
     /// <summary>
     /// Puts the player back as they were kept: where they stand, how they are, what they carry, what they were
-    /// doing. What a save could not say (a slot past the hotbar's end) is let go.
+    /// doing. What a save could not say (a slot past the bag's end) is let go.
     /// </summary>
     public void Resume(PlayerState state)
     {
@@ -103,10 +106,11 @@ public sealed class Player : Being
         Body.VY = state.VY;
         Resume(state.Heading, state.SafeFor, state.FlashFor);
         Health = Math.Min(state.Health, MaxHealth);
-        Slot = state.Slot >= 0 && state.Slot < Hotbar.Slots ? state.Slot : 0;
+        Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
         (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
-        for (int i = 0; i < Hotbar.Slots; i++)
-            Hotbar.Put(i, state.Slots != null && i < state.Slots.Length ? state.Slots[i] : ItemStack.Empty);
+        for (int i = 0; i < Bag.Slots; i++)
+            Bag.Put(i, state.Slots != null && i < state.Slots.Length ? state.Slots[i] : ItemStack.Empty);
+        Bag.Resume(state.Lifted, state.LiftedFrom);
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -140,7 +144,7 @@ public sealed class Player : Being
             return;
         }
 
-        if (input.Slot is { } slot && slot >= 0 && slot < Hotbar.Slots) Slot = slot;
+        if (input.Slot is { } slot && Bag.IsHotbar(slot)) Slot = slot;
 
         // Walking is a push towards where the intents point, never more than full speed whichever way.
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
@@ -178,7 +182,7 @@ public sealed class Player : Being
         {
             if (Target != null && Tiles.Named(held.Places) is { } kind && s.Building.Place(kind, tx, ty))
             {
-                Hotbar.Take(Slot, 1);
+                Bag.Take(Slot, 1);
                 Used(PlaceTime, dirX, dirY);
             }
             return;
@@ -203,8 +207,11 @@ public sealed class Player : Being
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         // The blow also strikes the tile aimed at, if it is within reach and no creature was hit.
         if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile) return;
+        string? struck = s.Digging.TargetAt(tile.X, tile.Y)?.Kind.Title;
         if (s.Digging.Strike(tile.X, tile.Y, begun.Harm) != Strike.TooWeak) return;
-        // The tool rings off it and the body is thrown back a little.
+        // The tool rings off it and the body is thrown back a little; the player is told why.
+        string tool = Held.IsEmpty ? "bare hands" : Items.Of(Held.Item).Title.ToLowerInvariant();
+        s.Note(new Note(NoteKind.TooHard, $"The {struck?.ToLowerInvariant()} is too hard for the {tool}.", Held.Item, X: tile.X, Y: tile.Y));
         double ax = (tile.X + 0.5) * World.TS - Body.X, ay = (tile.Y + 0.5) * World.TS - Body.Y, far = Math.Max(1, Math.Sqrt(ax * ax + ay * ay));
         Body.VX -= ax / far * Recoil;
         Body.VY -= ay / far * Recoil;
