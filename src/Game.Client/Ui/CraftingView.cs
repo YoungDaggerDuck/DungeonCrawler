@@ -1,5 +1,5 @@
-// The crafting window (Layout.Crafting.cs, Interface.Crafting.cs): a panel beside the bag. Its title; a well for
-// each recipe with what it makes, how many if more than one, and a veil over those that cannot be made now; the
+// The crafting window (Layout.Crafting.cs, Interface.Crafting.cs): a panel beside the bag, with no title, as the
+// bag has none. A well for each recipe with what it makes, how many if more than one, and a veil over those that cannot be made now; the
 // chosen one in the held slot's pale rim, the one pointed at lighter. Below them it speaks of one recipe (Shown):
 // the one pointed at, or under the gamepad's focus, else the one chosen; its name, what it needs, each with how
 // many it takes, green if enough is carried and in the warning's colour if not, and where it is made, warned if
@@ -16,8 +16,6 @@ namespace Game.Ui;
 
 public static class CraftingView
 {
-    public const string Title = "Crafting";
-
     /// <summary>The words on each button, in the order of the layout's buttons.</summary>
     public static readonly string[] ButtonWords = ["Make", "Make 5"];
 
@@ -25,8 +23,6 @@ public static class CraftingView
     {
         int s = layout.Scale;
         BagView.Panel(painter, layout.CraftingPanel, s);
-        Rect title = layout.CraftingTitle;
-        lettering.Write(painter, Title, title.X, title.Bottom - 3 * s, s, InterfaceArt.Letters);
 
         // The recipes: wells, then what they make, then counts, then the veil over what cannot be made now.
         PixelCanvas well = art.Interface(InterfacePicture.Well), chosenWell = art.Interface(InterfacePicture.HeldWell), hoverWell = art.Interface(InterfacePicture.HoverWell);
@@ -95,7 +91,7 @@ public static class CraftingView
 
     /// <summary>Where a recipe is made, as the window says it: by hand, at a station, or that none is near.</summary>
     public static string Where(RecipeKind recipe, bool stationNear) =>
-        recipe.ByHand ? "By hand" : stationNear ? $"At a {StationTitle(recipe)}" : $"No {StationTitle(recipe)} near";
+        recipe.ByHand ? "By hand" : stationNear ? $"At {Crafting.Article(StationTitle(recipe))}" : $"No {StationTitle(recipe)} near";
 
     /// <summary>The colour of a count of what is needed when enough of it is carried.</summary>
     public static Rgba Enough => Palette.Leaf[4];

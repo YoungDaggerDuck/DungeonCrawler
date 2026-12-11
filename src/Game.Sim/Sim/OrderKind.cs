@@ -23,6 +23,6 @@ public enum OrderKind
     /// <summary>A line typed into the developer's console (Commands.Run).</summary>
     Command,
 
-    /// <summary>A recipe made, so many times over (Crafting.Make).</summary>
+    /// <summary>A recipe made, so many times over (Crafting.MakeInto).</summary>
     Craft,
 }

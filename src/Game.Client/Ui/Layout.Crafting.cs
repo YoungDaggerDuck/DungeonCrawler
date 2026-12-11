@@ -1,9 +1,9 @@
 // The crafting window (Layout.cs is the hub): a panel beside the open bag, to its right, its foot level with
-// the bag's, so that it never covers the middle of the window where the player stands (decision 0039). From
-// the top: its title; the recipes, a well each, three to a row, in the order of the table (Game.Content's
-// Recipes); the name of the recipe pointed at or chosen; what that recipe needs, a well each, with how many
-// are carried against how many it takes; where it can be made (by hand, at a workbench, or that none is near),
-// on up to two lines; and the two buttons, "Make" and "Make 5", one over the other.
+// the bag's, so that it never covers the middle of the window where the player stands (decision 0039). It has
+// no title, as the bag has none: it is what it is. From the top: the recipes, a well each, three to a row, in
+// the order of the table (Game.Content's Recipes); the name of the recipe the window speaks of; what that
+// recipe needs, a well each, with how many it takes; where it can be made (by hand, at a workbench, or that
+// none is near), on up to two lines; and the two buttons, "Make" and "Make 5", one over the other.
 //
 // It is placed in every layout, but a layout made for the crafting window (ForCrafting) is one whose scale
 // leaves room for it beside the bag (Layout.Scale.cs). At most sizes that is the scale the interface has
@@ -29,18 +29,16 @@ public sealed partial class Layout
 
     public Rect CraftingPanel { get; private set; }
 
-    public Rect CraftingTitle { get; private set; }
-
     /// <summary>Each recipe's well, by its place in the table.</summary>
     public Rect[] RecipeWells { get; } = new Rect[Recipes.Count];
 
-    /// <summary>The line naming the recipe pointed at or chosen.</summary>
+    /// <summary>The line naming the recipe the window speaks of (CraftingView.Shown).</summary>
     public Rect RecipeName { get; private set; }
 
-    /// <summary>A well for each thing the chosen recipe needs, at most MostNeeds.</summary>
+    /// <summary>A well for each thing that recipe needs, at most MostNeeds (RecipeTests holds every recipe to it).</summary>
     public Rect[] Ingredients { get; } = new Rect[MostNeeds];
 
-    /// <summary>Where it is said where the chosen recipe is made: up to two lines.</summary>
+    /// <summary>Where it is said where that recipe is made: up to two lines.</summary>
     public Rect StationLine { get; private set; }
 
     /// <summary>The buttons: 0 makes the chosen recipe once, 1 five times.</summary>
@@ -52,14 +50,12 @@ public sealed partial class Layout
     void PlaceCrafting()
     {
         int rows = (Recipes.Count + CraftColumns - 1) / CraftColumns;
-        int high = Pad + TitleHigh + rows * SlotSize + (rows - 1) * Gap + 3 + Line + SlotSize + 2 + StationLines * Line + 2
+        int high = Pad + rows * SlotSize + (rows - 1) * Gap + 3 + Line + SlotSize + 2 + StationLines * Line + 2
             + 2 * ButtonHigh + Gap + Pad;
         int left = rowLeft + RowWide + Pad + CraftGap, bottom = rowTop + SlotSize + Pad, top = bottom - high;
         int inner = CraftWide - 2 * Pad, x = left + Pad;
         CraftingPanel = At(left, top, CraftWide, high);
         int y = top + Pad;
-        CraftingTitle = At(x, y, inner, TitleHigh);
-        y += TitleHigh;
         for (int i = 0; i < RecipeWells.Length; i++)
             RecipeWells[i] = At(x + i % CraftColumns * (SlotSize + Gap), y + i / CraftColumns * (SlotSize + Gap), SlotSize, SlotSize);
         y += rows * SlotSize + (rows - 1) * Gap + 3;

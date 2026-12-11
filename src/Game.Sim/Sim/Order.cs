@@ -37,7 +37,4 @@ public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -
 
     /// <summary>True for an order that only moves stacks within the bag: what the interface's preview shows.</summary>
     public bool MovesInTheBag => Kind is OrderKind.Click or OrderKind.QuickMove or OrderKind.Swap or OrderKind.PutBack or OrderKind.Throw;
-
-    /// <summary>True for an order whose change to the bag the interface's preview shows: a move, or a making.</summary>
-    public bool ChangesTheBag => MovesInTheBag || Kind == OrderKind.Craft;
 }

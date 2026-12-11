@@ -29,7 +29,7 @@ public sealed class Plan
     /// </summary>
     public const int GenVersion = 2;
 
-    /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is solid stone.</summary>
+    /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = 96;
 
     public int Seed { get; }

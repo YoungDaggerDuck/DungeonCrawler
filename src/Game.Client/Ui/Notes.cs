@@ -1,7 +1,7 @@
 // What the session told the player, as the heads-up display shows it (engine guide §9): the notes column in
 // the top-right corner. The session raises notes as they happen (Game.Sim's Note.cs); this keeps the lines on
 // real time, so they fade while paused too. What was taken up (or made) of one item a moment apart is one line
-// that counts up ("+5 Earth"); a note said again while it shows is not shown twice. The console's answers go to
+// that counts up ("+5 earth"); a note said again while it shows is not shown twice. The console's answers go to
 // the chat instead (Chat.cs).
 
 using Game.Sim;

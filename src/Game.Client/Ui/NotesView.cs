@@ -1,7 +1,8 @@
 // The notes column (Notes.cs, Layout.Hud.cs): a line for each note in the top-right corner, the newest at the
-// top, right-aligned, each fading out in its last second. What was taken up is "+5 Earth", what was made
+// top, right-aligned, each fading out in its last second. What was taken up is "+5 earth", what was made
 // "Made 2 torches"; no room for a drop, a tile too hard and what could not be made are said in a warning's
-// colour.
+// colour. Every line is written as a sentence is: a capital to begin it, and an item's name in small letters
+// after a count or a word (CraftingView names a recipe the same way).
 
 using Engine;
 using Engine.Graphics;
@@ -34,7 +35,7 @@ public static class NotesView
     /// <summary>What a line says, and in what colour.</summary>
     public static (string Text, Rgba Colour) Said(NoteLine line) => line.Kind switch
     {
-        NoteKind.Took => ($"+{line.Count} {Items.Of(line.Item).TitleFor(line.Count)}", InterfaceArt.Letters),
+        NoteKind.Took => ($"+{line.Count} {Items.Of(line.Item).TitleFor(line.Count).ToLowerInvariant()}", InterfaceArt.Letters),
         NoteKind.NoRoom => ($"No room for {Items.Of(line.Item).TitleFor(line.Count).ToLowerInvariant()}", InterfaceArt.Warning),
         NoteKind.Made => ($"Made {Items.Of(line.Item).Counted(line.Count)}", InterfaceArt.Letters),
         _ => (line.Text, InterfaceArt.Warning),

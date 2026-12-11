@@ -10,6 +10,14 @@ namespace Tests.Game;
 public static class RecipeTests
 {
     [Test]
+    public static void NoRecipeNeedsMoreThanTheWindowShows()
+    {
+        foreach (RecipeKind recipe in Recipes.All)
+            Check.That(recipe.Needs.Length <= Layout.MostNeeds,
+                $"The recipe '{recipe.Name}' needs {recipe.Needs.Length} things; the crafting window shows {Layout.MostNeeds} at most.");
+    }
+
+    [Test]
     public static void EveryNameInTheRecipesIsAnswered()
     {
         Check.That(Recipes.Count > 0, "There are recipes.");

@@ -87,7 +87,6 @@ public sealed partial class Layout
         if (open.HasFlag(Open.Crafting))
         {
             yield return ("crafting panel", CraftingPanel, null);
-            yield return ("crafting title", CraftingTitle, "crafting panel");
             for (int i = 0; i < RecipeWells.Length; i++) yield return ($"recipe {i}", RecipeWells[i], "crafting panel");
             yield return ("recipe name", RecipeName, "crafting panel");
             for (int i = 0; i < Ingredients.Length; i++) yield return ($"ingredient {i}", Ingredients[i], "crafting panel");

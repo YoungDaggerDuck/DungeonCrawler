@@ -3,7 +3,7 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
-## Round B: the first loop, the crafting window and the title (2026-12-11, shown to the owner)
+## Round B: the first loop, the crafting window and the title (2026-12-11, for the owner)
 
 New subjects for milestone 10 (decisions 0037 to 0039). No group's score moved (terrain 0.98, creatures 0.98,
 cohesive 1.00), so nothing was pinned again; the interface's measures stay shown and not scored.

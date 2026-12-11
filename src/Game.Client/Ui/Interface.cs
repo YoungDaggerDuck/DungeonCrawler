@@ -58,7 +58,7 @@ public sealed partial class Interface
     /// <summary>True once "Save and quit" was chosen: the window closes, saving.</summary>
     public bool QuitAsked { get; private set; }
 
-    /// <summary>True once "Save and leave to the title" was chosen: the world is saved and let go, and the title shown (Running).</summary>
+    /// <summary>True once "Save, go to title" was chosen: the world is saved and let go, and the title shown (Running).</summary>
     public bool LeaveAsked { get; private set; }
 
     /// <summary>True on a frame the interface's size was changed: the window keeps the setting.</summary>

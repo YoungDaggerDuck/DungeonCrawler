@@ -96,8 +96,8 @@ public sealed class Crafting(GameSession s)
         }
     }
 
-    // "a workbench", "an anvil": the title of a station in a sentence.
-    static string Article(string title)
+    /// <summary>"a workbench", "an anvil": the title of a station in a sentence, in small letters.</summary>
+    public static string Article(string title)
     {
         string lower = title.ToLowerInvariant();
         return (lower.Length > 0 && "aeiou".Contains(lower[0]) ? "an " : "a ") + lower;
