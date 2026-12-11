@@ -251,7 +251,7 @@ files that show them. A new pattern is written into it in the same pull request.
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground.
-- **Generation is version 2** (decision 0037): rimstone past the first area, and roots and loose stones from
+- **Generation is version 3** (decision 0037): rimstone past the first area, and roots and loose stones from
   the rock beside them (`ChunkGen.Rock`, then `Litter`). `ChunkGen.Make` and `ChunkGen.Tile` must agree. Every
   start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no new
   player is ever stuck: `GenTests` checks it against the recipes over 600 seeds.

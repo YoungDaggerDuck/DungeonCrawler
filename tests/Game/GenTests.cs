@@ -49,7 +49,7 @@ public static class GenTests
     [Test]
     public static void TheGoldenWorldsHaveTheHashesTheyWerePinnedAt()
     {
-        Check.Equal(2, Plan.GenVersion, "These hashes are for generation version 2. If generation was changed on purpose, raise the version and pin them again.");
+        Check.Equal(3, Plan.GenVersion, "These hashes are for generation version 3. If generation was changed on purpose, raise the version and pin them again.");
         var now = new List<string>();
         bool same = true;
         foreach ((int seed, ulong pinned) in Golden)

@@ -25,9 +25,10 @@ public sealed class Plan
 {
     /// <summary>
     /// Goes up whenever generation is changed on purpose. The golden worlds are made again with it. 2: rimstone
-    /// past the first area, roots and loose stones, and the start room's own (decision 0037).
+    /// past the first area, roots and loose stones, and the start room's own (decision 0037). 3: the start room's
+    /// four roots and five loose stones, changed after a build of 2 with two roots was published (0037).
     /// </summary>
-    public const int GenVersion = 2;
+    public const int GenVersion = 3;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = 96;

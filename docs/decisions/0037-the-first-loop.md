@@ -1,4 +1,4 @@
-# 0037: The first loop: roots, loose stones, a workbench and a stone pick; rimstone; generation version 2
+# 0037: The first loop: roots, loose stones, a workbench and a stone pick; rimstone; generation versions 2 and 3
 
 - **Status:** accepted
 - **Date:** 2026-12-11
@@ -40,10 +40,13 @@ rings a wooden pick off.
   recipes and over 600 seeds. The cave holds more, for torches, fences and a sword. (A first draft gave the
   room half of a workbench, to send the player into the cave; one seed in 600 then had nothing more within 60
   steps, and a new player must never be stuck.)
-- **`Plan.GenVersion` is 2.** The golden worlds are pinned again, and a rule holds every golden world to the
-  start room's own roots and stones and more within 60 steps (6 roots and 8 loose stones at least), and to
-  nothing loose but at the foot of its own rock or on open floor. Version 2 was never released, so the start
-  room's change within it pinned the golden worlds again without raising it.
+- **`Plan.GenVersion` was 2, and is 3.** The golden worlds are pinned with it, and a rule holds every golden
+  world to the start room's own roots and stones and more within 60 steps (6 roots and 8 loose stones at
+  least), and to nothing loose but at the foot of its own rock or on open floor. A build of version 2 was
+  published by CI (at 83a378f) with a start room of two roots; the start room was changed after it (four roots
+  and five loose stones), and the guide (§8.8) remakes golden worlds only with a rise in the version, so a
+  chunk's `MadeBy` names one generator. So it was raised to 3 with that change, and the golden worlds pinned
+  at 3. (Their hashes are those of the start room as it is now: the version is not in them.)
 
 ## Consequences
 
