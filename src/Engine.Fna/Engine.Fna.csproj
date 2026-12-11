@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The GPU renderer, GPU pictures, text on the GPU, input. Uses Engine.Core, FNA and SDL3 (through FNA). -->
+  <PropertyGroup>
+    <RootNamespace>Engine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Engine.Core/Engine.Core.csproj" />
+    <ProjectReference Include="$(RepoRoot)lib/FNA/FNA.Core.csproj" />
+  </ItemGroup>
+</Project>

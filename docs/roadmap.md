@@ -1,0 +1,37 @@
+# Roadmap
+
+Each milestone ends in something to try, with a line saying how. One branch and one pull request a milestone.
+The order is the engine guide's build order (§13), steps 1 to 6, and then a first area.
+
+| # | Milestone | Status | How to try it |
+| --- | --- | --- | --- |
+| 1 | **Foundations.** The four projects, FNA and StbTrueTypeSharp as submodules, the native build script, a window, the test runner, one build-and-test script, CI on Linux and Windows, `--shot`. | In review | `tools/check.sh`, then open `build/shots/window.png`: an empty window in the ink colour. |
+| 2 | **The renderer.** The CPU canvas, the GPU renderer with its blend modes and three depth modes, the atlas, text. | Next | |
+| 3 | **The world on screen.** Tile tables, chunks, the one door for change, the camera, the ground pass and the standing pass. | | |
+| 4 | **Light.** Stamps along lines of sight, the bounce, glow and halos. | | |
+| 5 | **Play.** The fixed tick, the session, intents from keyboard, mouse and gamepad, bodies, digging and placing with wall health, drops, a hotbar. | | |
+| 6 | **Fighting.** Shapes and layers, blows, shots, the one function that lands a hit, a first creature with its states, the player's health, dying and waking again. | | |
+| 7 | **A first area.** A small cave made from a seed, about 200 × 200 tiles, made chunk by chunk, with golden hashes. | | |
+
+## The first playable is done when
+
+Started with `--seed 1`, a new player can do all of this, and a scripted play test does each of them too:
+
+- walk a figure with three facings round a torch-lit starting room, by keyboard and mouse or by gamepad;
+- dig through earth, fail to dig stone with a weak tool, pick up what falls, and place it again;
+- set a torch, and see the floor behind a wall stay dark;
+- loose an arrow that flies over a fence and stops at a wall;
+- be noticed, chased and struck by a creature; strike it back, see it flash and be pushed; kill it and take
+  what it leaves;
+- die, and wake where they started.
+
+## Not now
+
+The endless world, saving, sound, the full interface and crafting, liquids that spread, farming, machines,
+bosses, co-op. The seams the guide describes for them are left (the simulation raises its sound events, with
+nothing listening yet), and none of them is built.
+
+## After the first playable
+
+The guide's remaining steps, in its order: the plan and saves (7), the art tools and review sheets as their own
+subject (8), sound (9), the interface and crafting (10), then content, a milestone each (11).

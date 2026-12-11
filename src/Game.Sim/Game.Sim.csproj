@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Content, Worlds, Gen, Sim, Saves: everything that happens, with no window.
+    Uses Engine.Core only. It must never reference Game.Client, Engine.Fna or FNA: the compiler holds that line.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Game</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Engine.Core/Engine.Core.csproj" />
+  </ItemGroup>
+</Project>

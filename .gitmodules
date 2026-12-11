@@ -1,0 +1,6 @@
+[submodule "lib/FNA"]
+	path = lib/FNA
+	url = https://github.com/FNA-XNA/FNA
+[submodule "lib/StbTrueTypeSharp"]
+	path = lib/StbTrueTypeSharp
+	url = https://github.com/StbSharp/StbTrueTypeSharp

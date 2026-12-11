@@ -1,0 +1,9 @@
+# Everything that is built: binaries, native libraries, screenshots, packages.
+build/
+
+# Editors
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo

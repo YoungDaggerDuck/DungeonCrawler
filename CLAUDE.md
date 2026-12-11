@@ -1,0 +1,108 @@
+# CLAUDE.md
+
+What a fresh session needs to carry on with this repository. Keep it true: when a change makes a line here
+wrong, fix the line in the same pull request.
+
+## What this is
+
+A top-down, tile-based pixel-art sandbox for one player: dig, build, fight and explore a dark, generated cave
+world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small engine of its own.
+
+- **`docs/engine-guide.md` is the specification.** Read all of it before writing code. Unmarked text is proven:
+  build it as written. **[model]** is behaviour to match. **[new]** is a starting design: it may be improved,
+  with a decision record first. If something cannot work as written, do the nearest thing that keeps the
+  guide's rules (§2) and record why.
+- The game it should look and play like most is a top-down cave sandbox (the guide's "model"); the owner also
+  names side-view and farming sandboxes as inspiration. Inspiration only: nothing is copied from any game.
+- The game has no name yet. Until the owner names it, the window, the executable and the data folder are
+  called `sandbox`. (The repository is called DungeonCrawler; that is not yet the game's name.)
+
+## Where the work stands
+
+`docs/roadmap.md` says which milestone is done, which is in review and which is next. `CHANGELOG.md` says what
+each one added. `docs/decisions/` holds every choice that shaped the code.
+
+## Build and test
+
+Needs: the .NET 10 SDK, git, bash (Git Bash on Windows), CMake and a C compiler. On Linux also xvfb, Mesa and
+the packages SDL3 builds against (the list is in `.github/workflows/ci.yml`).
+
+```
+git submodule update --init --recursive     # once: FNA and StbTrueTypeSharp, at their release tags
+tools/check.sh                              # builds the native libraries (once), builds, runs every test
+tools/check.sh Png Options                  # only the tests whose names contain one of these words
+tools/check.sh --plain                      # no GPU tests and no window
+tools/check.sh --list                       # names the tests
+tools/package.sh                            # the build players download; starts it once
+```
+
+- Warnings are errors. There are no NuGet packages, and the build works with no network: `nuget.config` names
+  no package source at all, so a package reference added by mistake fails at once.
+- `tools/check.sh` is the one script that builds and tests. On Linux it runs everything that opens a window
+  under `xvfb-run` with OpenGL, so no screen is needed. CI runs the same script.
+- Tests save screenshots to `build/shots/`. **Open them and look**: a test that passes can still look wrong.
+  For anything that moves, save frames and look at them in order.
+- The game: `build/bin/Game.Client/release/sandbox`, with `--seed n`, `--data folder`, `--calm`,
+  `--shot out.png --frames n`, `--overview out.png`, `--help`. With no screen on Linux, start it as
+  `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --shot out.png`.
+- A test is a public static method marked `[Test]`, or `[GpuTest]` for one that takes the `Renderer2D`.
+  Checks are `Check.That(ok, "…")` and `Check.Equal(expected, actual, "…")`, the message a sentence saying
+  what should be true.
+
+## Where things go
+
+```
+src/Engine.Core/    numbers, noise, colour, the CPU canvas, PNG, fonts, the test runner   (.NET only)
+src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input               (Engine.Core, FNA)
+src/Game.Sim/       Content · Worlds · Gen · Sim · Saves                                 (Engine.Core only)
+src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program                       (all of the above)
+tests/              one executable: plain tests, then GPU tests in one small real window
+lib/                FNA and StbTrueTypeSharp: submodules at release tags, never edited
+tools/              build, test and packaging scripts; art scripts
+docs/               the engine guide, decisions/, structure.md, roadmap.md
+build/              everything that is built (not in git): bin, obj, natives, shots, package
+```
+
+`docs/structure.md` is the structure guide: where each kind of thing goes and the shared patterns, with the
+files that show them. A new pattern is written into it in the same pull request.
+
+## Rules that are not to be bent
+
+- C# on .NET 10 and FNA. No NuGet packages. No shaders of our own. Warnings are errors.
+- FNA and StbTrueTypeSharp are submodules at release tags. Never edit them. Never send FNA an issue or a
+  change (FNA does not accept AI-written contributions).
+- The simulation project (`Game.Sim`) never references the client or FNA.
+- Everything is original. Every picture is painted in code. No art, text, name or code is taken from any
+  other game. The only asset files are fonts under an open licence, with the licence beside them.
+- One first commit on `main` with a README. After that nothing is pushed to `main`: one branch and one pull
+  request for each milestone.
+
+## How the work is done
+
+- **Decide, and write it down.** Details are ours to decide, with a decision record
+  (`docs/decisions/NNNN-title.md`: status, date, context, decision, consequences) for each choice that shapes
+  the code. Change a decision with a new one. Ask the owner only about what is theirs: how the game looks,
+  what it is called, and anything that publishes or costs money.
+- **A pull request has**: what was built, how to try it, screenshots (committed under `docs/shots/`), the
+  decisions made, and what is unsure. CI must be green and must publish a Windows and a Linux build.
+- **Art** goes to the owner as a review sheet in the pull request, at the game's size and enlarged. Work
+  carries on while they look.
+- **Do not wait between milestones.** If the last pull request is still open, branch from it.
+- Keep this file, `docs/roadmap.md`, `docs/structure.md` and `CHANGELOG.md` up to date with each change.
+- **Files**: one type to a file. A big type is split by subject into partial files, `Type.Subject.cs`, and the
+  file with the bare name is the hub. Every file opens with a comment in prose: what it holds and where the
+  rest of the thing is. Generated files (`*.g.cs`) are never edited by hand.
+
+## Things that bite
+
+- **Build through `sandbox.slnx`** (as `tools/check.sh` does), or from inside the repository so that
+  `Directory.Build.rsp` is picked up. FNA's project targets .NET 8; `FNA.Settings.props` moves it to .NET 10,
+  and that file is only found when `SolutionDir` is defined. Without it the build tries to download a .NET 8
+  pack (decision 0003).
+- **The namespace `Game` hides FNA's class `Game`.** Write `Microsoft.Xna.Framework.Game` in full.
+- **The .NET SDK looks for updates on nuget.org when first run.** The scripts switch that off
+  (`DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1`); it has nothing to do with our build.
+- **A self-contained package cannot be made offline**: the SDK downloads the .NET runtime for it. Use
+  `tools/package.sh --local` to try the script with no network (decision 0005).
+- Changing `tools/build-natives.sh` rebuilds the native libraries (about three minutes), because its stamp
+  includes the script itself.
