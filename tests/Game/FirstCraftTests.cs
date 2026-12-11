@@ -1,7 +1,7 @@
 // The guide's "done when" for its step 10: a scripted test crafts a pickaxe by clicking. From a new game of
 // seed 1, through the window's own frame (tests/Support/Hands.cs) with the keys, the mouse and the gamepad:
 // roots are cut and loose stones taken up, found by walking the cave; a workbench is made by clicking in the
-// crafting window and set down; a stone pick is made at it, the window opened with E; the stone pillar a
+// crafting window and set down by a torch; a stone pick is made at it, the window opened with E; the stone pillar a
 // wooden pick rang off is dug with it; and fences are made at the bench with the gamepad alone.
 using Engine.Testing;
 using Game.Content;
@@ -44,7 +44,14 @@ public static class FirstCraftTests
         h.Tap(Keys.C);
         Check.That(!h.Interface.Crafting && !h.Interface.Open.HasFlag(Open.Bag), "C again shuts the crafting window and the bag.");
 
-        // Set the workbench down on open floor beside the player.
+        // Light the place with a torch set down on open floor near the player, and set the workbench beside it.
+        int torches = bag.CountOf(Items.Torch);
+        h.Hold(Items.Torch);
+        (int lx, int ly) = FreeFloorNear(h);
+        h.PointAtTile(lx, ly).Click();
+        Check.Equal(Tiles.Torch, h.World.GetTile(TileLayer.Object, lx, ly), "A torch is set down to light the place.");
+        Check.Equal(torches - 1, bag.CountOf(Items.Torch), "One torch is used for it.");
+        h.For(0.5); // the use that set the torch down ends before the next begins
         h.Hold(Items.Workbench);
         (int bx, int by) = FreeFloorNear(h);
         h.PointAtTile(bx, by).Click();
