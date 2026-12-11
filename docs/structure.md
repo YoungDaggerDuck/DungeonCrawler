@@ -119,6 +119,13 @@ A test whose point is how something looks saves a picture with `Repo.SaveShot` a
 assert. `Pixels.Enlarged`, `Pixels.Row` and `Pixels.Column` put pictures together. Review sheets for the owner
 show the game's size first and an enlargement second, and are copied to `docs/shots/` for the pull request.
 Sheets of the art come from the art lab, with ours beside the references.
+
+`docs/shots/` keeps two kinds of picture. A milestone's folder (`docs/shots/crafting/`, `interface/`, …) is
+the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
+work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
+the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
+world (`window.png`) and the newest thing to see (`crafting.png`), and the README and any doc that shows the
+game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
 ### Anything a seed decides goes through three doors

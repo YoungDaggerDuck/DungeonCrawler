@@ -6,6 +6,9 @@ called `sandbox`.
 
 It is written in C# on .NET 10 and FNA, with a small engine of its own. Every picture is painted in code.
 
+How it looks now: the title (`docs/shots/now/title.png`), the start of a world (`docs/shots/now/window.png`)
+and the crafting window at a workbench (`docs/shots/now/crafting.png`).
+
 ## To play
 
 Download a build from the latest run of CI (`sandbox-win-x64` or `sandbox-linux-x64`), or build it
