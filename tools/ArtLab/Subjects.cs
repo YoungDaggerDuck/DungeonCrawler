@@ -87,6 +87,9 @@ public static partial class Subjects
         return lit;
     }
 
+    // A subject measured and held to the rules, none of whose measures is scored against the references.
+    static Subject Shown(Subject subject) => subject with { Unscored = [.. Measures.All.Select(m => m.Name)] };
+
     static Subject Surface(string name, string kind, PixelCanvas picture, params string[] unscored) =>
         new(name, "terrain", kind, picture) { Ours = true, Lit = Under(picture, TorchLight), Unscored = unscored };
 
@@ -176,6 +179,11 @@ public static partial class Subjects
             WallAndFloor("wall-and-floor-clay", 'e', art),
             Block("block-clay", 'e'),
             Block("block-slate", '#'),
+            // Rimstone has no likeness among the references: it is held to every rule, and shown, but no measure
+            // of it is scored, so that it neither lifts nor lowers what the references are matched by.
+            Shown(Surface("floor-rimstone", "floor", Floor(';'))),
+            Shown(Surface("face-rimstone", "face", Faces('%'))),
+            Shown(Block("block-rimstone", '%')),
         };
         subjects.AddRange(Rims(art));
         foreach (Facing facing in Enum.GetValues<Facing>())

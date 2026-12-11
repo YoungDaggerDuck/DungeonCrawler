@@ -1,12 +1,15 @@
 // The first loop of gathering and making (FirstCraftTests), played through the window's own frame and drawn
 // by the real renderer: a frame at each moment worth a look, saved to build/shots/crafting/. Also the crafting
-// window at two other window sizes, and in few batches.
+// window at two other window sizes, and in few batches; and the edge of the first area, where rimstone stands.
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
 using Game.Content;
+using Game.Gen;
+using Game.Rendering;
 using Game.Sim;
 using Game.Ui;
+using Game.Worlds;
 using Microsoft.Xna.Framework.Input;
 
 namespace Tests.Game;
@@ -14,6 +17,58 @@ namespace Tests.Game;
 public static class FirstCraftFilmTests
 {
     static readonly string Folder = Repo.PathOf("build", "shots", "crafting");
+
+    [GpuTest]
+    public static void RimstoneStandsDarkerAndBluerThanTheStoneBesideIt(Renderer2D renderer)
+    {
+        // The edge of the first area as a player meets it: clay and slate with what lies loose on them, stone and
+        // earth a stone pick digs, and rimstone beyond, which it rings off; under torches.
+        World world = new TextMap(
+            "%%%%%%%%%%%%%%%%%%%%%%",
+            "%%%%%%%%%%%%%%%%%%%%%%",
+            "%%%%;;;;;;;;%%%%%#####",
+            "%%%;;;;;;;;;;;%%%,,,##",
+            "%%;;;;;;;;;;;;;;,,,O,#",
+            "%%;;;;;;;;;;;;,,,,,,,#",
+            "%%%;;;;;;;;;;,,,,,,,##",
+            "###,,,,,,,,,,,.....t.e",
+            "#O,,,,,....t.....r..ee",
+            "#,,,,...........r..eee",
+            "##,,....t...o.....eeee",
+            "eeeeeeeeeeeeeeeeeeeeee").ToWorld();
+        // Torches on the rimstone's floor and on the slate's, standing on the ground that is there.
+        world.SetTile(TileLayer.Object, 7, 4, Tiles.Torch);
+        world.SetTile(TileLayer.Object, 4, 9, Tiles.Torch);
+        const int S = 3, TS = World.TS;
+        var view = new View(22 * TS * S, (12 * TS + Look.TopRise) * S, S, 0, -Look.TopRise * S);
+        var art = new ArtLibrary();
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
+        renderer.Begin(canvas);
+        worldRenderer.Draw(view, 0, default);
+        renderer.End();
+        PixelCanvas shown = canvas.Read();
+        Repo.SaveShot("crafting/10-rimstone.png", shown);
+
+        // The faces of a rimstone wall and of a stone wall, both lit by the room in front of them.
+        (double Light, double Blue) Face(int tx, int ty)
+        {
+            double r = 0, g = 0, b = 0;
+            int n = 0;
+            for (int v = TS / 4; v < TS - TS / 4; v++)
+                for (int u = 2; u < TS - 2; u++, n++)
+                {
+                    Rgba c = shown.GetPixel((tx * TS + u) * S - view.CamX, (ty * TS + v) * S - view.CamY);
+                    (r, g, b) = (r + c.R, g + c.G, b + c.B);
+                }
+            return ((r + g + b) / (3.0 * n), b / Math.Max(1, r + g + b));
+        }
+        (double rimLight, double rimBlue) = Face(5, 1);
+        (double stoneLight, double stoneBlue) = Face(1, 7);
+        Check.That(rimLight > 8, $"The rimstone's face is seen, lit by the room in front of it ({rimLight:F1}).");
+        Check.That(rimLight < stoneLight * 1.15, $"Rimstone reads no lighter than stone ({rimLight:F1} against {stoneLight:F1}).");
+        Check.That(rimBlue > stoneBlue, $"And bluer ({rimBlue:F3} against {stoneBlue:F3}).");
+    }
 
     [GpuTest]
     public static void TheFirstLoopIsPlayedInAFilmOfFrames(Renderer2D renderer)
