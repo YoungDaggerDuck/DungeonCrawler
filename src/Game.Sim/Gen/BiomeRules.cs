@@ -56,7 +56,7 @@ public sealed class BiomeRules
                 if (rule.Scale <= 0 || rule.Octaves < 1) throw Refused($"The {role} of the biome '{kind.Name}' has a scale over 0 and at least one octave.");
                 int salt = SaltOf(rule.Salt, kind.Name, role, roles);
                 salts.Add(($"{kind.Name}.{role}", salt, rule.Octaves));
-                return new Field(rule.Scale, rule.Octaves, rule.Threshold, salt);
+                return new Field(rule.Scale, rule.Octaves, rule.Threshold, salt, rule.Ridged);
             }
 
             ushort wall = Tile(kind.Wall, TileLayer.Wall, kind.Name, "wall");

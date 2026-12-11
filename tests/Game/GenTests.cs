@@ -13,8 +13,14 @@ namespace Tests.Game;
 
 public static class GenTests
 {
-    /// <summary>The first area reaches this many chunks each way from the centre: its disc and the rock round it.</summary>
-    public const int Chunks = 7;
+    /// <summary>
+    /// The golden area reaches this many chunks each way from the centre (128 tiles): the first area, the whole
+    /// band of rimstone round it, and the ring's inner edge.
+    /// </summary>
+    public const int Chunks = 8;
+
+    /// <summary>The border window: so many chunks square, where the ring's first border crosses its middle.</summary>
+    public const int WindowChunks = 6;
 
     static IEnumerable<(int X, int Y)> Places()
     {
@@ -23,7 +29,7 @@ public static class GenTests
                 yield return (cx, cy);
     }
 
-    /// <summary>The whole first area of a seed's world.</summary>
+    /// <summary>The golden area of a seed's world: the first area and what is round it.</summary>
     public static World Whole(int seed)
     {
         var plan = new Plan(seed);
@@ -32,33 +38,64 @@ public static class GenTests
         return world;
     }
 
-    // The golden worlds: every layer of the first area of each of these seeds, as one hash. They are made
-    // again only on purpose, together with a rise in Plan.GenVersion: a hash that moves without one means
-    // generation changed by accident. CI checks them on Linux and on Windows.
+    /// <summary>The chunk at the corner of a seed's border window: the window is centred where the ring's first border, before the warp and the wobble move it, crosses the ring's middle.</summary>
+    public static (int Cx, int Cy) WindowCorner(Plan plan)
+    {
+        int ring = plan.Rules.Zones.Count - 2;
+        ZoneRule zone = plan.Rules.Zones[ring];
+        (int x, int y) = Bearing.Point(plan.Map.TurnOf(ring), (zone.Inner + zone.Outer) / 2.0);
+        return (Num.FloorDiv(x, Chunk.Size) - WindowChunks / 2, Num.FloorDiv(y, Chunk.Size) - WindowChunks / 2);
+    }
+
+    /// <summary>A seed's border window: where two biomes of the ring meet.</summary>
+    public static World Window(int seed)
+    {
+        var plan = new Plan(seed);
+        var world = new World(seed);
+        (int cx0, int cy0) = WindowCorner(plan);
+        for (int cy = cy0; cy < cy0 + WindowChunks; cy++)
+            for (int cx = cx0; cx < cx0 + WindowChunks; cx++)
+                world.AddChunk(ChunkGen.Make(plan, cx, cy));
+        return world;
+    }
+
+    // The golden worlds: every layer of the golden area and of the border window of each of these seeds, as one
+    // hash. They are made again only on purpose, together with a rise in Plan.GenVersion: a hash that moves
+    // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x20C4235189537102UL), (-1, 0xE0DAE8FA0D3DE302UL), (1, 0x32DA800E7F570702UL), (2, 0x2CA4B7586C173E02UL),
-        (3, 0x6D62F9A398190402UL), (7, 0x31B88B6E15B95502UL), (42, 0x175FF09A20516A02UL), (123, 0x766552985F5B4802UL),
-        (2026, 0xC889D337116D1C02UL), (31337, 0x276747A412B7C102UL), (65536, 0x133518AB851CF902UL), (int.MaxValue, 0x8C93C16DC2051002UL),
+        (0, 0x0831529485DBCF10UL), (-1, 0xB8F90C29A8DE4163UL), (1, 0x9164BAB7BC91AABCUL), (2, 0x7A03519E500A45E4UL),
+        (3, 0x6DD9B5D00B6583EFUL), (7, 0x28183A9122FB65B3UL), (42, 0x4B265BC80B0BA202UL), (123, 0xE04ABBCC536D00E3UL),
+        (2026, 0xA0994D5CB3E3D1A2UL), (31337, 0x0618C0ED3B976ACDUL), (65536, 0x54FD78D9500F041DUL), (int.MaxValue, 0xCFDA11E280F5B456UL),
     ];
+
+    /// <summary>The version of generation the golden worlds were pinned at.</summary>
+    const int PinnedAt = 4;
+
+    // How to pin them again: said by every test that holds generation to the golden worlds.
+    const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
+        "(milestone 12: 4 to 19; milestone 13: from 20; decision 0050), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
     static readonly int[] KeptInFull = [1, 42];
 
+    /// <summary>A seed's golden hash: its golden area and its border window.</summary>
+    static ulong GoldenHash(int seed) => Hashing.Mix(Whole(seed).Hash(), Window(seed).Hash());
+
     [Test]
     public static void TheGoldenWorldsHaveTheHashesTheyWerePinnedAt()
     {
-        Check.Equal(3, Plan.GenVersion, "These hashes are for generation version 3. If generation was changed on purpose, raise the version and pin them again.");
+        Check.Equal(PinnedAt, Plan.GenVersion, $"These hashes are for generation version {PinnedAt}. {HowToPin}");
         var now = new List<string>();
         bool same = true;
         foreach ((int seed, ulong pinned) in Golden)
         {
-            ulong hash = Whole(seed).Hash();
+            ulong hash = GoldenHash(seed);
             now.Add($"({seed}, 0x{hash:X16}UL)");
             same &= hash == pinned;
         }
-        Check.That(same, "Every golden world has its pinned hash. They are now: " + string.Join(", ", now));
+        Check.That(same, $"Every golden world has its pinned hash. {HowToPin} They are now: " + string.Join(", ", now));
     }
 
     /// <summary>A tile as one letter: what stands there if anything does, else what the ground is.</summary>
@@ -89,17 +126,16 @@ public static class GenTests
         _ => '?',
     };
 
-    /// <summary>The whole first area of a seed's world as text, a row of tiles to a line.</summary>
-    public static string[] AsText(World world)
+    /// <summary>A rectangle of a world as text, a row of tiles to a line, its first tile at (x0, y0).</summary>
+    public static string[] AsText(World world, int x0, int y0, int width, int height)
     {
-        int tiles = Chunks * Chunk.Size;
-        var rows = new string[tiles * 2];
-        var row = new char[tiles * 2];
-        for (int y = -tiles; y < tiles; y++)
+        var rows = new string[height];
+        var row = new char[width];
+        for (int j = 0; j < height; j++)
         {
-            for (int x = -tiles; x < tiles; x++)
-                row[x + tiles] = Letter(world.GetTile(TileLayer.Ground, x, y), world.GetTile(TileLayer.Wall, x, y), world.GetTile(TileLayer.Object, x, y));
-            rows[y + tiles] = new string(row);
+            for (int i = 0; i < width; i++)
+                row[i] = Letter(world.GetTile(TileLayer.Ground, x0 + i, y0 + j), world.GetTile(TileLayer.Wall, x0 + i, y0 + j), world.GetTile(TileLayer.Object, x0 + i, y0 + j));
+            rows[j] = new string(row);
         }
         return rows;
     }
@@ -108,34 +144,38 @@ public static class GenTests
     public static void TwoGoldenWorldsAreTheSameTileForTile()
     {
         // What generation makes now is always written out first, so that it can be looked at, and copied
-        // over the kept ones when generation was changed on purpose.
-        var texts = new Dictionary<int, string[]>();
+        // over the kept ones when generation was changed on purpose: the golden area, and the border window.
+        var texts = new List<(string Name, string[] Rows, int X0, int Y0)>();
+        int tiles = Chunks * Chunk.Size, window = WindowChunks * Chunk.Size;
         foreach (int seed in KeptInFull)
         {
-            texts[seed] = AsText(Whole(seed));
-            string made = Repo.PathOf("build", "golden", $"world-{seed}.txt");
-            Directory.CreateDirectory(Path.GetDirectoryName(made)!);
-            File.WriteAllText(made, string.Join("\n", texts[seed]) + "\n");
+            texts.Add(($"world-{seed}", AsText(Whole(seed), -tiles, -tiles, 2 * tiles, 2 * tiles), -tiles, -tiles));
+            (int cx, int cy) = WindowCorner(new Plan(seed));
+            texts.Add(($"border-{seed}", AsText(Window(seed), cx * Chunk.Size, cy * Chunk.Size, window, window), cx * Chunk.Size, cy * Chunk.Size));
         }
-        foreach (int seed in KeptInFull)
+        foreach ((string name, string[] rows, _, _) in texts)
         {
-            string[] now = texts[seed];
-            Check.That(!now.Any(row => row.Contains('?')), $"Seed {seed}: every tile of the world is one the golden text has a letter for.");
-            string kept = Repo.PathOf("tests", "Golden", $"world-{seed}.txt");
-            const string how = "If generation was changed on purpose, raise Plan.GenVersion, pin the hashes again and copy build/golden over tests/Golden.";
-            Check.That(File.Exists(kept), $"Seed {seed}: the golden world is kept at tests/Golden/world-{seed}.txt. {how}");
+            string made = Repo.PathOf("build", "golden", $"{name}.txt");
+            Directory.CreateDirectory(Path.GetDirectoryName(made)!);
+            File.WriteAllText(made, string.Join("\n", rows) + "\n");
+        }
+        foreach ((string name, string[] now, int x0, int y0) in texts)
+        {
+            Check.That(!now.Any(row => row.Contains('?')), $"{name}: every tile is one the golden text has a letter for.");
+            string kept = Repo.PathOf("tests", "Golden", $"{name}.txt");
+            Check.That(File.Exists(kept), $"{name}: the golden world is kept at tests/Golden/{name}.txt. {HowToPin}");
             string[] was = File.ReadAllLines(kept);
-            Check.Equal(now.Length, was.Length, $"Seed {seed}: the golden world has as many rows as it had.");
-            int tiles = Chunks * Chunk.Size, different = 0;
+            Check.Equal(now.Length, was.Length, $"{name}: the golden world has as many rows as it had.");
+            int different = 0;
             var first = new List<string>();
             for (int j = 0; j < now.Length; j++)
                 for (int i = 0; i < now[j].Length; i++)
                 {
                     char before = i < was[j].Length ? was[j][i] : '?';
                     if (before == now[j][i]) continue;
-                    if (different++ < 6) first.Add($"({i - tiles}, {j - tiles}) was '{before}' and is '{now[j][i]}'");
+                    if (different++ < 6) first.Add($"({x0 + i}, {y0 + j}) was '{before}' and is '{now[j][i]}'");
                 }
-            Check.That(different == 0, $"Seed {seed}: {different} tiles differ from the golden world; the first are {string.Join(", ", first)}. {how}");
+            Check.That(different == 0, $"{name}: {different} tiles differ from the golden world; the first are {string.Join(", ", first)}. {HowToPin}");
         }
     }
 
@@ -162,6 +202,28 @@ public static class GenTests
             Chunk first = shuffled.GetChunk(2, -3)!;
             for (int layer = 0; layer < Chunk.Layers; layer++)
                 Check.That(first.Tiles((TileLayer)layer).AsSpan().SequenceEqual(again.Tiles((TileLayer)layer)), $"Seed {seed}: a chunk made again from the seed alone is the same chunk.");
+
+            // And a window of 10 by 10 chunks across a border between the ring's biomes, out to the great wall's face.
+            int ring = plan.Rules.Zones.Count - 2;
+            (int bx, int by) = Bearing.Point(plan.Map.TurnOf(ring), plan.Rules.Zones[ring].Outer - 3 * Chunk.Size);
+            List<(int X, int Y)> across = [];
+            for (int cy = Num.FloorDiv(by, Chunk.Size) - 5; cy < Num.FloorDiv(by, Chunk.Size) + 5; cy++)
+                for (int cx = Num.FloorDiv(bx, Chunk.Size) - 5; cx < Num.FloorDiv(bx, Chunk.Size) + 5; cx++)
+                    across.Add((cx, cy));
+            var inTurn = new World(seed);
+            foreach ((int cx, int cy) in across) inTurn.AddChunk(ChunkGen.Make(plan, cx, cy));
+            for (int i = across.Count - 1; i > 0; i--)
+            {
+                int j = random.Below(i + 1);
+                (across[i], across[j]) = (across[j], across[i]);
+            }
+            var otherPlan = new Plan(seed);
+            var mixed = new World(seed);
+            foreach ((int cx, int cy) in across) mixed.AddChunk(ChunkGen.Make(otherPlan, cx, cy));
+            Check.Equal(inTurn.Hash(), mixed.Hash(), $"Seed {seed}: chunks across a border of the ring and up to the great wall, made in another order by another plan of the seed, are the same.");
+            var biomes = new HashSet<int>();
+            foreach ((int cx, int cy) in across) biomes.Add(plan.Map.At(cx * Chunk.Size, cy * Chunk.Size).Biome);
+            Check.That(biomes.Count >= 3, $"Seed {seed}: the window holds both biomes of the ring and the great wall ({biomes.Count} biomes).");
         }
         Check.That(Whole(1).Hash() != Whole(2).Hash(), "Another seed is another world.");
     }
@@ -201,8 +263,9 @@ public static class GenTests
             Check.That(plan.Spawns.Count >= 11, $"Seed {seed}: something lives in the start room and in every chamber ({plan.Spawns.Count}).");
             Check.That(reached.Count > 2500, $"Seed {seed}: there is a good deal of cave to walk ({reached.Count} tiles).");
 
-            // Nothing open touches what is beyond the first area, and both kinds of rock are there to dig.
-            int earth = 0, stone = 0;
+            // Nothing open touches what is beyond the first area, the band of rimstone round it is whole, and
+            // both kinds of rock are there to dig.
+            int earth = 0, stone = 0, ring = 0;
             foreach (Chunk chunk in world.Chunks)
             {
                 ushort[] walls = chunk.Tiles(TileLayer.Wall);
@@ -210,14 +273,71 @@ public static class GenTests
                 {
                     int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
                     long far2 = (long)x * x + (long)y * y;
-                    if (far2 >= (long)Plan.Radius * Plan.Radius) Check.Equal(Tiles.RimstoneWall, walls[i], $"Seed {seed}: the tile ({x}, {y}), beyond the first area, is rimstone.");
+                    BiomeAt at = plan.Map.At(x, y);
+                    if (at.Zone == 1) Check.Equal(Tiles.RimstoneWall, walls[i], $"Seed {seed}: the tile ({x}, {y}), in the band beyond the first area, is rimstone.");
+                    else if (at.Zone > 1) ring++;
                     else if (far2 >= (long)(Plan.Radius - 3) * (Plan.Radius - 3)) Check.That(walls[i] is Tiles.EarthWall or Tiles.StoneWall, $"Seed {seed}: the tile ({x}, {y}), at the rim of the area, is rock a stone pick can dig.");
                     else if (walls[i] == Tiles.EarthWall) earth++;
                     else if (walls[i] == Tiles.StoneWall) stone++;
                 }
             }
             Check.That(earth > 5000 && stone > 2000, $"Seed {seed}: there is earth to dig and stone that a first pick cannot ({earth} and {stone} tiles).");
+            Check.That(ring > 1000, $"Seed {seed}: the golden area reaches past the band into the ring ({ring} tiles).");
+
+            // Every tile's rock and ground are its biome's, and what lies loose follows its biome's rules; in the
+            // border window, too, where each biome of the ring has open ground of its own.
+            World window = Window(seed);
+            TheTilesAreTheirBiomes(seed, plan, world);
+            Dictionary<int, int> open = TheTilesAreTheirBiomes(seed, plan, window);
+            int ringZone = plan.Rules.Zones.Count - 2;
+            foreach (int biome in plan.Rules.Zones[ringZone].Biomes)
+                Check.That(open.GetValueOrDefault(biome) > 200, $"Seed {seed}: {plan.Rules.Biomes[biome].Kind.Name} has open ground in the border window ({open.GetValueOrDefault(biome)} tiles).");
+
+            // And the great wall has none: round it, past the warp, every tile is deeprock.
+            ZoneRule wall = plan.Rules.Zones[^1];
+            for (int b = 0; b < Bearing.Turn; b += 64)
+            {
+                (int x, int y) = Bearing.Point(b, wall.Inner + WorldShape.Warp + 1 + (b & 63));
+                var tile = ChunkGen.Tile(plan, x, y);
+                if (tile.Wall != Tiles.DeeprockWall) Check.That(false, $"Seed {seed}: ({x}, {y}), past the ring, is the great wall's deeprock.");
+            }
         }
+    }
+
+    // Checks that every tile of a world, outside the start room, has its biome's rock or floor, and that what lies
+    // loose on it is what a loose rule of its biome lays there. Gives back how many tiles of each biome are open.
+    static Dictionary<int, int> TheTilesAreTheirBiomes(int seed, Plan plan, World world)
+    {
+        var open = new Dictionary<int, int>();
+        foreach (Chunk chunk in world.Chunks)
+        {
+            for (int i = 0; i < Chunk.Area; i++)
+            {
+                int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
+                if (StartRoom.Covers(x, y)) continue;
+                BiomeRule biome = plan.Rules.Biomes[plan.Map.At(x, y).Biome];
+                ushort ground = chunk.Tiles(TileLayer.Ground)[i], wall = chunk.Tiles(TileLayer.Wall)[i], obj = chunk.Tiles(TileLayer.Object)[i];
+                if (wall != Tiles.None)
+                {
+                    if ((wall != biome.Wall && wall != biome.SeamWall) || ground != Tiles.Named(Tiles.Of(wall).Under)!.Id)
+                        Check.That(false, $"Seed {seed}: the wall at ({x}, {y}) is {biome.Kind.Name}'s rock on its own ground ({Tiles.Of(wall).Name} on {Tiles.Of(ground).Name}).");
+                    continue;
+                }
+                if (ground != Tiles.None && ground != biome.Ground && ground != biome.PatchGround)
+                    Check.That(false, $"Seed {seed}: the floor at ({x}, {y}) is {biome.Kind.Name}'s ground or its patch ({Tiles.Of(ground).Name}).");
+                if (ground != Tiles.None) open[plan.Map.At(x, y).Biome] = open.GetValueOrDefault(plan.Map.At(x, y).Biome) + 1;
+                if (obj is Tiles.None or Tiles.Torch) continue;
+                ushort[] beside = [world.GetTile(TileLayer.Wall, x - 1, y), world.GetTile(TileLayer.Wall, x + 1, y), world.GetTile(TileLayer.Wall, x, y - 1), world.GetTile(TileLayer.Wall, x, y + 1)];
+                bool allowed = biome.Loose.Any(rule => rule.Object == obj && (rule.Ground == Tiles.None || rule.Ground == ground) && rule.Where switch
+                {
+                    LooseWhere.Beside => beside.Contains(rule.Beside),
+                    LooseWhere.AwayFromWalls => beside.All(w => w == Tiles.None),
+                    _ => true,
+                });
+                if (!allowed) Check.That(false, $"Seed {seed}: what lies at ({x}, {y}) ({Tiles.Of(obj).Name}) is laid there by a loose rule of {biome.Kind.Name}.");
+            }
+        }
+        return open;
     }
 
     [Test]
@@ -306,7 +426,19 @@ public static class GenTests
         foreach (int seed in new[] { 1, 42, -7 })
         {
             var plan = new Plan(seed);
-            foreach ((int cx, int cy) in new[] { (0, 0), (-1, 0), (2, -3), (-6, 1), (5, 5) })
+            // Chunks of the first area and its rim, of the band, of each biome of the ring, on a border between
+            // them, and on the great wall's face.
+            int ring = plan.Rules.Zones.Count - 2;
+            ZoneRule zone = plan.Rules.Zones[ring];
+            List<(int X, int Y)> tiles =
+            [
+                (0, 0), (-16, 0), (32, -48), (-96, 16), (80, 80), (112, 0), (-60, -100),
+                Bearing.Point(plan.Map.TurnOf(ring), (zone.Inner + zone.Outer) / 2.0),
+                Bearing.Point(plan.Map.TurnOf(ring) + Bearing.Quarter, zone.Inner),
+                Bearing.Point(plan.Map.TurnOf(ring), zone.Outer),
+                .. zone.Biomes.Select(plan.Map.MiddleOf),
+            ];
+            foreach ((int cx, int cy) in tiles.Select(t => (Num.FloorDiv(t.X, Chunk.Size), Num.FloorDiv(t.Y, Chunk.Size))))
             {
                 Chunk chunk = ChunkGen.Make(plan, cx, cy);
                 for (int i = 0; i < Chunk.Area; i++)

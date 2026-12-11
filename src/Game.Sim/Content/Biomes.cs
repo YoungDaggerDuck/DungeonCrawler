@@ -3,7 +3,9 @@
 // answered.
 //
 // The first biome, the clay hollows of the first area, holds version 3's numbers as they were (decision 0037),
-// with the salts version 3 drew with. Past it, rimstone, which no pick yet made breaks (0037).
+// with the salts version 3 drew with. Past it, a band of rimstone, which no pick yet made breaks (0037); then
+// the ring's two biomes, and the great wall. The names, numbers and looks are the owner's to judge by feel; the
+// rules a biome gives no salt draw with the hash of their role names.
 
 namespace Game.Content;
 
@@ -28,6 +30,28 @@ public static class Biomes
             ],
         },
         new() { Name = "rimstone", Title = "Rimstone", Zone = "rimstone", Wall = "rimstone-wall", Ground = "rimstone-ground" },
+        // The ring, in four sectors, two of each. Mossdeep: wide caverns of mossrock over loam, with seams of
+        // stone and patches of earth.
+        new()
+        {
+            Name = "mossdeep", Title = "Mossdeep", Zone = "ring",
+            Wall = "mossrock-wall", SeamWall = "stone-wall", Seam = new NoiseRule(19, 2, 0.64),
+            Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.66),
+            Open = new NoiseRule(16, 2, 0.47),
+            Pits = new NoiseRule(7, 2, 0.8),
+        },
+        // Cinderways: narrow winding ways through basalt over ash, with seams of stone, patches of slate, and
+        // more pits.
+        new()
+        {
+            Name = "cinderways", Title = "Cinderways", Zone = "ring",
+            Wall = "basalt-wall", SeamWall = "stone-wall", Seam = new NoiseRule(15, 2, 0.66),
+            Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.66),
+            Open = new NoiseRule(20, 2, 0.16) { Ridged = true },
+            Pits = new NoiseRule(5, 2, 0.72),
+        },
+        // The great wall: deeprock without end, which nothing digs. The world's content ends at it, for now.
+        new() { Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground" },
     ];
 
     static readonly Dictionary<string, BiomeKind> byName = All.ToDictionary(k => k.Name);

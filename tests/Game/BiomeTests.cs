@@ -109,29 +109,29 @@ public static class BiomeTests
     [Test]
     public static void TheZonesAreWhole()
     {
-        // The first area is exact; every other edge moves by the warp, at most WorldShape.Warp tiles.
+        // The first area is exact; every other edge moves by the warp, at most WorldShape.Warp tiles. The bounds
+        // come from the tables: the game's own, and the test's.
         double warp = WorldShape.Warp;
-        int rimInner = WorldShape.Centre, rimOuter = TestTables.RingInner, ringOuter = TestTables.RingOuter;
-        foreach (int seed in new[] { 1, 42 })
-        {
-            var plan = new Plan(seed, TestTables.FourSectors);
-            int hollows = plan.Rules.IndexOf("hollows"), rimstone = plan.Rules.IndexOf("rimstone"), wall = plan.Rules.IndexOf("test-wall");
-            int seen = 0;
-            for (int y = -340; y <= 340; y += 2)
-                for (int x = -340; x <= 340; x += 2)
-                {
-                    double far = Math.Sqrt((double)x * x + (double)y * y);
-                    int biome = plan.Map.At(x, y).Biome;
-                    seen++;
-                    if (far < rimInner && biome != hollows) Check.That(false, $"Seed {seed}: ({x}, {y}), inside {rimInner}, is in the first area.");
-                    if (far >= rimInner && biome == hollows) Check.That(false, $"Seed {seed}: ({x}, {y}), at or past {rimInner}, is never in the first area.");
-                    if (far >= rimInner && far < rimOuter - warp && biome != rimstone) Check.That(false, $"Seed {seed}: ({x}, {y}) is in the rimstone band, at least {rimOuter - warp - rimInner} tiles thick.");
-                    bool ring = biome != hollows && biome != rimstone && biome != wall;
-                    if (ring && (far < rimOuter - warp || far >= ringOuter + warp)) Check.That(false, $"Seed {seed}: ({x}, {y}), {far:0.0} tiles out, is in the ring only between {rimOuter - warp} and {ringOuter + warp}.");
-                    if (far >= ringOuter + warp && biome != wall) Check.That(false, $"Seed {seed}: ({x}, {y}), past {ringOuter + warp}, is the great wall.");
-                }
-            Check.That(seen > 100_000, "Enough of the world was looked at.");
-        }
+        foreach (WorldTables tables in new[] { WorldTables.Game, TestTables.FourSectors })
+            foreach (int seed in new[] { 1, 42 })
+            {
+                var plan = new Plan(seed, tables);
+                int rimInner = tables.Zones[0].Outer, rimOuter = tables.Zones[1].Outer, ringOuter = tables.Zones[2].Outer;
+                int seen = 0;
+                for (int y = -340; y <= 340; y += 2)
+                    for (int x = -340; x <= 340; x += 2)
+                    {
+                        double far = Math.Sqrt((double)x * x + (double)y * y);
+                        int zone = plan.Rules.Biomes[plan.Map.At(x, y).Biome].Zone;
+                        seen++;
+                        if (far < rimInner && zone != 0) Check.That(false, $"Seed {seed}: ({x}, {y}), inside {rimInner}, is in the first area.");
+                        if (far >= rimInner && zone == 0) Check.That(false, $"Seed {seed}: ({x}, {y}), at or past {rimInner}, is never in the first area.");
+                        if (far >= rimInner && far < rimOuter - warp && zone != 1) Check.That(false, $"Seed {seed}: ({x}, {y}) is in the rimstone band, at least {rimOuter - warp - rimInner} tiles thick.");
+                        if (zone == 2 && (far < rimOuter - warp || far >= ringOuter + warp)) Check.That(false, $"Seed {seed}: ({x}, {y}), {far:0.0} tiles out, is in the ring only between {rimOuter - warp} and {ringOuter + warp}.");
+                        if (far >= ringOuter + warp && zone != 3) Check.That(false, $"Seed {seed}: ({x}, {y}), past {ringOuter + warp}, is the great wall.");
+                    }
+                Check.That(seen > 100_000, "Enough of the world was looked at.");
+            }
     }
 
     // The biomes round a circle, a bearing unit at a time over a tile or less, as tile after tile.
@@ -151,9 +151,10 @@ public static class BiomeTests
     public static void BordersWanderButNeverJump()
     {
         double radius = (TestTables.RingInner + TestTables.RingOuter) / 2.0, reach = WorldShape.Warp + WorldShape.Wobble + 1;
-        foreach (int seed in new[] { 1, 42, 7, 2026 })
+        Check.Equal((double)(WorldShape.Zones[1].Outer + WorldShape.Zones[2].Outer) / 2, radius, "The test's ring is the game's.");
+        foreach ((int seed, WorldTables tables) in new[] { 1, 42, 7, 2026 }.SelectMany(s => new[] { (s, TestTables.FourSectors), (s, WorldTables.Game) }))
         {
-            var plan = new Plan(seed, TestTables.FourSectors);
+            var plan = new Plan(seed, tables);
             List<(int X, int Y, int Biome)> round = Round(plan.Map, radius);
             int changes = 0;
             for (int i = 0; i < round.Count; i++)
@@ -171,6 +172,7 @@ public static class BiomeTests
                 Check.That(near <= reach, $"Seed {seed}: the biome changes at ({x}, {y}), within {reach} tiles of a border before it was moved ({near:0.0}).");
             }
             Check.Equal(4, changes, $"Seed {seed}: round the middle of the ring, the biome changes four times, at its four borders, and never back and forth.");
+            if (tables != TestTables.FourSectors) continue;
 
             // With shares 2 to 1, no border lies where the two sectors of the larger meet.
             var uneven = new Plan(seed, TestTables.Ringed(1, TestTables.Earthy with { Share = 2 }, TestTables.Stony));

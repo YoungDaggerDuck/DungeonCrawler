@@ -1,6 +1,8 @@
 // The world's shape (engine guide §8.8 [model], decision 0047): zones from the centre out, one line each, each
 // filled by the biomes of the table that name it. The first zone is the first area, a disc of 96 tiles whose
-// chambers and passages the plan lays out, its edge exact; past it is rimstone, without end. Every other edge
+// chambers and passages the plan lays out, its edge exact; then a band of rimstone to 116; a ring to 320, shared
+// by two biomes in four sectors; and the great wall, without end (decision 0048). The model's radii (140, 450,
+// 520) are scaled by about 0.7 from the first area's 96. Every other edge
 // is moved by a warp of noise, at most Warp tiles; within a zone of several biomes they share it in sectors that
 // the seed turns, whose borders wander by Wobble tiles more, and across a border the cave's openness blends over
 // Blend tiles. Data only; Game.Gen's BiomeMap reads it.
@@ -30,6 +32,8 @@ public static class WorldShape
     public static readonly Zone[] Zones =
     [
         new() { Name = "centre", Outer = Centre, Closing = 3 },
-        new() { Name = "rimstone" },
+        new() { Name = "rimstone", Outer = 116 },
+        new() { Name = "ring", Outer = 320, Rounds = 2 },
+        new() { Name = "great-wall" },
     ];
 }

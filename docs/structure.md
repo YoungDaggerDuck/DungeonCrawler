@@ -528,10 +528,13 @@ Shown by: `src/Game.Client/Ui/Notices.cs`, `NoticeView.cs`, `src/Game.Sim/Saves/
 
 ### Golden worlds are pinned on purpose
 
-A fixed set of seeds is pinned by a hash of every layer, and two are kept in full as text in `tests/Golden/`.
-A test that fails says what the hashes are now and which tiles differ. To change generation on purpose: raise
-`Plan.GenVersion`, paste the new hashes into `GenTests.Golden`, and copy `build/golden/*.txt` over
-`tests/Golden/`. The rules every world must keep are checked for every golden seed.
+A fixed set of seeds is pinned by a hash of every layer of the golden area (16 by 16 chunks round the centre)
+and of a border window (6 by 6 chunks where two biomes of the ring meet), and two seeds are kept in full as text
+in `tests/Golden/` (`world-n.txt`, `border-n.txt`). A test that fails says what the hashes are now and which
+tiles differ. To change generation on purpose: raise `Plan.GenVersion` to the next number of the milestone's
+range (decision 0050), paste the new hashes into `GenTests.Golden`, and copy `build/golden/*.txt` over
+`tests/Golden/`. The rules every world must keep are checked for every golden seed: every tile its biome's rock
+or floor, what lies loose by its biome's rules, each biome of the ring open in the window, the great wall whole.
 Shown by: `tests/Game/GenTests.cs`, `tests/Golden/`.
 
 ### A test world is a map written as text

@@ -33,6 +33,10 @@ What each change added, newest first. Kept up to date with each change.
   which the cave's openness blends.
 - Five new kinds of terrain, first looks for the owner to judge: loam and ash (grounds), mossrock and basalt
   walls (a stone pick breaks mossrock; basalt is harder than it can strike), and deeprock, which nothing digs.
+- Generation version 4: past the first area, a band of rimstone to 116 tiles; then a ring to 320 shared by
+  mossdeep (wide caverns of mossrock over loam, seams of stone, patches of earth) and cinderways (narrow winding
+  ways through basalt over ash, seams of stone, patches of slate, more pits) in four sectors the seed turns; then
+  the great wall of deeprock, without end. The golden worlds grow to 16 by 16 chunks and a border window each.
 
 ### Milestone 10: crafting, and the title menu
 

@@ -24,11 +24,14 @@ public sealed record Spawn(ushort Creature, int X, int Y);
 public sealed class Plan
 {
     /// <summary>
-    /// Goes up whenever generation is changed on purpose. The golden worlds are made again with it. 2: rimstone
-    /// past the first area, roots and loose stones, and the start room's own (decision 0037). 3: the start room's
-    /// four roots and five loose stones, changed after a build of 2 with two roots was published (0037).
+    /// Goes up whenever generation is changed on purpose, from the range of the milestone that changes it
+    /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 from 20). The golden worlds are made again with
+    /// it, and a world opens only in the version that began it. 2: rimstone past the first area, roots and loose
+    /// stones, and the start room's own (decision 0037). 3: the start room's four roots and five loose stones,
+    /// changed after a build of 2 with two roots was published (0037). 4: the band of rimstone, the ring of
+    /// mossdeep and cinderways, and the great wall (decisions 0046 and 0047).
     /// </summary>
-    public const int GenVersion = 3;
+    public const int GenVersion = 4;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

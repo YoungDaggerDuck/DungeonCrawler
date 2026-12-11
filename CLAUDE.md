@@ -95,7 +95,7 @@ src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input      
 src/Game.Sim/       Content · Worlds · Gen · Sim · Saves                                 (Engine.Core only)
 src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program                       (all of the above)
 tests/              one executable: plain tests, then GPU tests in one small real window; Golden/ holds two
-                    generated worlds kept in full as text
+                    seeds' golden areas and border windows kept in full as text
 lib/                FNA and StbTrueTypeSharp: submodules at release tags, never edited
 assets/fonts/       the only asset files: fonts under an open licence, each with its licence beside it
 tools/              build, test and packaging scripts; tools/mockups/ holds design mock-ups (Python, Pillow)
@@ -270,8 +270,10 @@ files that show them. A new pattern is written into it in the same pull request.
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
   and `h` ash, `d` deeprock (on rimstone ground).
-- **Generation is version 3** (decision 0037): rimstone past the first area, and roots and loose stones from
-  the rock beside them. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
+- **Generation is version 4** (decisions 0037, 0046, 0047): the first area with its roots and loose stones from
+  the rock beside them; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock caverns over loam)
+  and cinderways (narrow ways in basalt over ash, by a ridged field) in four sectors; the great wall of
+  deeprock without end. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
   `Pits`, `Lay`, then `Loose`, each a file, each writing a `Cell`. A pass never reads the world; one that reads past its
   tile reads its neighbours' earlier passes worked out again, within `ChunkGen.Apron`. Their precedence is kept
   by rules a test holds: a planned torch stands on any tile open once the ways are done, on its floor (a torch
