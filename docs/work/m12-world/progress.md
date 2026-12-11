@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 8: /go and /find.
+Step 9: the walk and the cost.
 
 ## Done
 
@@ -67,6 +67,16 @@ Step 8: /go and /find.
   glowcap and cinderback unscored (a creature wearing another's figure is scored through that figure).
   `LifeTests` (2). Golden test of loose things skips tiles whose neighbours are outside what was made. Decision
   0049. 398 tests green. Looked at `build/artlab/creatures.png`: glowcap and cinderback read well.
+
+- Step 8: `/go` and `/find` (`Commands.Go.cs`, `Commands.Find.cs`), `IChunkKeeper.WaitsFor` (KeptAside: never;
+  Regions: not in world/memory, region not read, refused before or held now by a probe open that reads
+  nothing), `BiomeMap.NearestOf`. Tests: `CommandTests.GoTakesThePlayerToABiomeAndBack` (lands in mossdeep with
+  the 3 × 3; start; bands refused; walled in refused and stays; nearest opened tile; no chance; held → refused,
+  hash unchanged, via a stub keeper), `FindNamesTheNearestPlaceOfABiome`,
+  `SaveRecoveryTests.AChunkWhoseFileIsHeldWaitsAndAskingChangesNothing` (a real held region file). Completions
+  for `/go`. Decision 0048 (written whole, with the 418 reach; its test comes in step 9). README. 401 green.
+  - All chunks inside the great wall lie in the four region files round the centre, which opening reads for the
+    start's 3 × 3; so in play `WaitsFor` only matters past the wall. Hence the stub keeper in the command test.
 
 ## Next
 
