@@ -10,7 +10,8 @@ stops work").
 | --- | --- | --- | --- | --- | --- |
 | work-process | `docs/work/process.md` | written by the lead | lead | `/home/claude/dungeoncrawler` | 13 |
 | m11-sound | `docs/work/m11-sound/brief.md` | building, steps 1–7 | builder (Opus, high) | `/home/claude/dc-m11-sound` | draft, at its first push |
-| m12-world | `docs/work/m12-world/brief.md` | planning, then a review of the plan | planner (Opus, xhigh: Fable's limit was reached until 17 December) | none (reads `main`) | when building starts |
+| m12-world | `docs/work/m12-world/brief.md`, `plan.md` | the plan is written; its review (Opus, xhigh) runs | reviewer | none (reads the plan) | when building starts |
+| m13-structures | `docs/work/m13-structures/brief.md` | waits for m12-world | — | — | — |
 
 ## Next
 
