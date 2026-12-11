@@ -13,8 +13,18 @@ namespace Game.Ui;
 
 public static class VitalsView
 {
-    /// <summary>How much health one heart shows.</summary>
+    /// <summary>How much health one heart shows at the least: a tenth of a new player's most.</summary>
     public const double HealthPerHeart = Player.MostHealth / Layout.VitalsCount;
+
+    /// <summary>
+    /// How much health one heart shows for a most health (decision 0033): HealthPerHeart, until the row's ten
+    /// hearts are not enough; past that, a heart's share grows, so the ten always show it all.
+    /// </summary>
+    public static double PerHeart(double mostHealth) => Math.Max(HealthPerHeart, mostHealth / Layout.VitalsCount);
+
+    /// <summary>How many hearts a most health is shown in: one for each share, up to the row's ten.</summary>
+    public static int HeartsFor(double mostHealth) =>
+        Math.Clamp((int)Math.Ceiling(mostHealth / PerHeart(mostHealth) - 1e-9), 1, Layout.VitalsCount);
 
     /// <summary>How full a heart or a droplet is, from 0 to 1: the `index`th of a row in which each shows `per`.</summary>
     public static double Fill(double amount, double per, int index) => Math.Clamp((amount - index * per) / per, 0, 1);
@@ -23,9 +33,10 @@ public static class VitalsView
     {
         int s = layout.Scale;
         double health = player.Alive ? player.Health : 0;
-        int hearts = Math.Min(Layout.VitalsCount, (int)Math.Ceiling(player.MaxHealth / HealthPerHeart));
+        double per = PerHeart(player.MaxHealth);
+        int hearts = HeartsFor(player.MaxHealth);
         for (int i = 0; i < hearts; i++)
-            Cell(painter, art, layout.Cell(layout.Hearts, i), s, Fill(health, HealthPerHeart, i), InterfacePicture.Heart, InterfacePicture.HeartEmpty, across: true);
+            Cell(painter, art, layout.Cell(layout.Hearts, i), s, Fill(health, per, i), InterfacePicture.Heart, InterfacePicture.HeartEmpty, across: true);
         int droplets = Math.Min(Layout.VitalsCount, (int)Math.Ceiling(GlowStore.Most / GlowStore.PerDroplet));
         for (int i = 0; i < droplets; i++)
             Cell(painter, art, layout.Cell(layout.Droplets, i), s, Fill(player.Glow, GlowStore.PerDroplet, i), InterfacePicture.Droplet, InterfacePicture.DropletEmpty, across: false);
