@@ -56,6 +56,9 @@ record whenever it helps the work fit.
 9. Digging, placing, a strike, a hit, a pickup, a step, the interface's click and a level gained make sounds in
    the game.
 10. The renders are in `build/sounds/` and their list is in the pull request.
+11. Footsteps keep time with movement (the owner's word, 11 December 2026: "footsteps should be tied to move
+    speed"). A step falls each stride walked, at the figure's footfalls, so a faster walk steps faster and a
+    slower one slower. Standing still makes none. A test walks at several speeds and counts.
 
 **Steps** (each about an hour, each ending green, committed and pushed, and logged in `progress.md`)
 1. The offline core in `Engine.Core` (it knows nothing of the game): tape, gestures, seeded takes, the
