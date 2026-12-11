@@ -413,8 +413,11 @@ tables (`WorldTables`). A plan resolves them once (`BiomeRules`): names to ids, 
 and anything not answered refused with a sentence. The passes read only what is resolved. A test makes a world
 from tables of its own by handing them to the plan (`TestTables`). A tile's biome is the first pass: the plan's
 `BiomeMap`, from the seed and the place alone, by zones, a warp and sectors round a whole-number bearing.
+The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone) and its names
+(`Ui/WorldMapView`) are what `--overview` saves.
 Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,
-`BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, decisions 0046 and 0047.
+`BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `src/Game.Client/Rendering/WorldMap.cs`, `src/Game.Client/Ui/WorldMapView.cs`,
+`tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, `tests/Game/OverviewTests.cs`, decisions 0046 and 0047.
 
 ### A world is a plan, and chunks made from it alone
 

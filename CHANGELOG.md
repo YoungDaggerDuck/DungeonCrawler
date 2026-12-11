@@ -51,6 +51,8 @@ What each change added, newest first. Kept up to date with each change.
   (decision 0051): a chunk's median is under 2 ms in every biome; a walk from the start through every biome to
   the great wall's face and home, saving and reopened at the far end, keeps every tick within its bounds and
   makes no chunk past the reach of 418 tiles.
+- `--overview out.png` paints a map of the seed's world, a pixel to a tile out to 344 tiles, each in its kind's
+  colour, with the biomes' names written at their middles (`Rendering/WorldMap`, `Ui/WorldMapView`).
 
 ### Milestone 10: crafting, and the title menu
 

@@ -66,18 +66,33 @@ public sealed class BiomeMap
     /// middle bearing of its first run of sectors. For finding a biome (the console's /go, the art lab), not for
     /// deciding a tile: what is there is read from the tiles.
     /// </summary>
-    public (int X, int Y) MiddleOf(int biome)
+    public (int X, int Y) MiddleOf(int biome) => MiddlesOf(biome)[0];
+
+    /// <summary>
+    /// The middles of every stretch of a biome round its zone, the first first: one for each run of its sectors
+    /// side by side (two for a biome of a ring of four sectors, A B A B). For a map's names.
+    /// </summary>
+    public List<(int X, int Y)> MiddlesOf(int biome)
     {
         int zone = rules.Biomes[biome].Zone;
-        if (zone == 0) return (0, 0);
+        if (zone == 0) return [(0, 0)];
         ZoneRule z = rules.Zones[zone];
-        double radius = z.Endless ? z.Inner + 4 * WorldShape.Warp : (z.Inner + z.Outer) / 2.0;
-        int slots = z.Rounds * z.TotalShare, first = 0;
-        while (BiomeOf(z, first) != biome) first++;
-        int last = first;
-        while (last + 1 < slots && BiomeOf(z, last + 1) == biome) last++;
-        long middle = (Begins(first, slots) + (last + 1 == slots ? Bearing.Turn : Begins(last + 1, slots))) / 2;
-        return Bearing.Point((int)((middle + turns[zone]) & (Bearing.Turn - 1)), radius);
+        double radius = z.Endless ? z.Inner + 2 * WorldShape.Warp : (z.Inner + z.Outer) / 2.0;
+        int slots = z.Rounds * z.TotalShare;
+        var runs = new List<(long Begins, long Ends)>();
+        if (Enumerable.Range(0, slots).All(slot => BiomeOf(z, slot) == biome)) runs.Add((0, Bearing.Turn));
+        else
+            for (int first = 0; first < slots; first++)
+            {
+                // A run begins where the sector before it is another biome's; it may run on past the last sector.
+                if (BiomeOf(z, first) != biome || BiomeOf(z, first - 1) == biome) continue;
+                int last = first;
+                while (BiomeOf(z, last + 1) == biome) last++;
+                long begins = Begins(first, slots), ends = Begins(last + 1, slots);
+                if (ends <= begins) ends += Bearing.Turn;
+                runs.Add((begins, ends));
+            }
+        return [.. runs.Select(run => Bearing.Point((int)(((run.Begins + run.Ends) / 2 + turns[zone]) & (Bearing.Turn - 1)), radius))];
     }
 
     /// <summary>
