@@ -223,6 +223,9 @@ public static class ThingsJson
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
+        // Something worn where it is not worn now (its kind's Wear changed since) is kept, not let go: put among
+        // what is carried once every slot is read, or at the player's feet if there is no room.
+        var misplaced = new List<(ItemStack Stack, string Said)>();
         foreach (JsonFields s in f.List("slots"))
         {
             s.OnlyKnown("slot", "item", "count");
@@ -232,11 +235,26 @@ public static class ThingsJson
             if (slot < 0 || slot >= slots.Length) s.Notes.Lost($"{s.Where} was for the slot {slot}, which there is not, and its {count} of '{itemName}' were let go");
             else if (Items.Named(itemName) is not { } item || item.Id == Items.None) s.Notes.Lost($"{s.Where} held '{itemName}', which is not known any more, and was let go");
             else if (count <= 0) s.Notes.Lost($"{s.Where} held {count} of '{itemName}', and was let go");
-            else if (!Bag.Fits(slot, new ItemStack(item.Id, count))) s.Notes.Lost($"{s.Where} held '{itemName}' in the gear slot {slot}, which it is not worn in, and it was let go");
+            else if (!Bag.Fits(slot, new ItemStack(item.Id, count)))
+            {
+                if (count > item.Stack) s.Notes.Lost($"{s.Where} held {count} of '{itemName}', more than a stack of {item.Stack}: the rest were let go");
+                misplaced.Add((new ItemStack(item.Id, Math.Min(count, item.Stack)), $"{s.Where} held '{itemName}' in the gear slot {slot}, which it is not worn in"));
+            }
             else
             {
                 if (count > item.Stack) s.Notes.Lost($"{s.Where} held {count} of '{itemName}', more than a stack of {item.Stack}: the rest were let go");
                 slots[slot] = new ItemStack(item.Id, Math.Min(count, item.Stack));
+            }
+        }
+        var loose = new List<ItemStack>();
+        foreach ((ItemStack stack, string said) in misplaced)
+        {
+            ItemStack left = Carried(slots, stack);
+            if (left.IsEmpty) f.Notes.Put($"{said}: it was put among what is carried");
+            else
+            {
+                loose.Add(left);
+                f.Notes.Put($"{said}: with no room among what is carried, {(left.Count == stack.Count ? "it was" : $"{left.Count} of it were")} laid at the player's feet");
             }
         }
         // A stack lifted out of the bag when it was saved: the interface puts it back once the world is open.
@@ -282,7 +300,7 @@ public static class ThingsJson
             Heading = EnumOf(f, "heading", Heading.South), Health = f.Number("health", Player.MostHealth),
             SafeFor = Math.Max(0, f.Number("safeFor", 0)), FlashFor = Math.Max(0, f.Number("flashFor", 0)),
             Slot = f.Whole("slot", 0), Wait = Math.Max(0, f.Number("wait", 0)), SinceUse = f.Number("sinceUse", 10),
-            DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots,
+            DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots, Loose = [.. loose],
             Lifted = lifted, LiftedFrom = liftedFrom, Swing = swing,
             Glow = Math.Clamp(f.Number("glow", GlowStore.Most), 0, GlowStore.Most), Experience = experience,
             Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS),
@@ -327,5 +345,27 @@ public static class ThingsJson
         foreach (JsonFields d in f.List("drops"))
             if (ReadDrop(d, nextDrop) is { } drop) drops.Add(drop);
         return (mobs, drops);
+    }
+
+    // Puts a stack among what is carried (the bag's forty slots), onto stacks of its kind first, then into the
+    // first empty slot, as the bag takes things up; gives back what found no room.
+    static ItemStack Carried(ItemStack[] slots, ItemStack stack)
+    {
+        int left = stack.Count, most = Items.Of(stack.Item).Stack;
+        for (int i = 0; i < Bag.Slots && left > 0; i++)
+            if (!slots[i].IsEmpty && slots[i].Item == stack.Item && slots[i].Count < most)
+            {
+                int moved = Math.Min(left, most - slots[i].Count);
+                slots[i] = slots[i].With(slots[i].Count + moved);
+                left -= moved;
+            }
+        for (int i = 0; i < Bag.Slots && left > 0; i++)
+            if (slots[i].IsEmpty)
+            {
+                int moved = Math.Min(left, most);
+                slots[i] = new ItemStack(stack.Item, moved);
+                left -= moved;
+            }
+        return left == 0 ? ItemStack.Empty : stack.With(left);
     }
 }
