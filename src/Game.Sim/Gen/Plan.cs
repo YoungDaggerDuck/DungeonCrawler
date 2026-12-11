@@ -59,7 +59,7 @@ public sealed class Plan
         Seed = seed;
         Tables = tables ?? WorldTables.Game;
         Rules = new BiomeRules(Tables);
-        Map = new BiomeMap(Rules);
+        Map = new BiomeMap(Rules, seed);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each

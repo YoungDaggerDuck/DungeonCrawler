@@ -20,13 +20,15 @@ after the torch would keep every golden hash and still lose those torches.
 
 - **A tile is built by passes**, each a file with one function, `Pass.Apply(plan, x, y, ref cell)`, run in an
   order written out once, in `ChunkGen.Cell`, top to bottom:
-  1. **Cave** (`Gen/Cave.cs`): the cave's own rock (a wall and the ground under it) and floor, and whether its
-     noise leaves the tile open; whether the tile is in the closing edge.
-  2. **Ways** (`Gen/Ways.cs`): the plan's chambers and passages open what they cover; a slate chamber lays its
-     floor.
-  3. **Pits** (`Gen/Pits.cs`): a few pits.
-  4. **Lay** (`Gen/Lay.cs`): the plan's torches, then the start room as it is written.
-  5. **Loose** (`Gen/Loose.cs`): what lies loose.
+  1. **Biome** (`Gen/BiomeMap.cs`, the plan's): the tile's zone and biome, whether it is in its zone's closing
+     edge, and near a border the other biome and a weight toward it (decision 0047).
+  2. **Cave** (`Gen/Cave.cs`): the biome's rock (a wall and the ground under it) and floor, and whether its
+     noise leaves the tile open.
+  3. **Ways** (`Gen/Ways.cs`): the plan's chambers and passages open what they cover; a slate chamber lays its
+     floor. Only tiles of the first area consult them: a tile beyond skips them by its zone.
+  4. **Pits** (`Gen/Pits.cs`): a few pits.
+  5. **Lay** (`Gen/Lay.cs`): the plan's torches, then the start room as it is written.
+  6. **Loose** (`Gen/Loose.cs`): what lies loose.
   A pass writes into a `Cell` (`Gen/Cell.cs`): the tile's three layers, its floor, and the few facts a later
   pass reads (open, opened by a planned way, in the closing edge, laid as written).
 - **A pass never reads the world.** One that reads past its tile reads its neighbours' earlier passes, worked
@@ -56,5 +58,5 @@ after the torch would keep every golden hash and still lose those torches.
 - A new pass is a file and a line in `ChunkGen.Cell`; one that reads farther than its neighbours raises
   `Apron`.
 - The order of the passes is read in one place. A rule of precedence a pass depends on is a test of its own.
-- Biomes (decisions 0046 and 0047) come in as a pass before the cave, and the cave's numbers move into their
-  table; structures (milestone 13) are laid in the `Lay` pass.
+- Biomes (decisions 0046 and 0047) came in as the first pass, and the cave's numbers moved into their table;
+  structures (milestone 13) are laid in the `Lay` pass.

@@ -1,12 +1,15 @@
 // Every part of generation that draws from chance, in one table (engine guide §8.8; decisions 0019 and 0046).
 // Each part draws from a generator of its own, or a salt of its own, so that a part added later leaves the
 // numbers drawn by the others as they were. Version 3's parts keep their numbers; a part added since is named,
-// not numbered, and takes the hash of its name (Hash.Text), so one added before it moves nothing. The rules of
+// not numbered, and takes the hash of its name (Hash.Text), so one added before it moves nothing: the warp, the
+// wobble, and each zone's turn, drawn by the hash of the zone's name. The rules of
 // the tables take their salts from the tables (BiomeRules). A test collects all of them and checks that no two
 // share one.
 //
 // A generator is Mulberry32(Hash.Mix(seed, part)); a salt is xored with the seed and handed to Hash or Noise
 // (a noise of n octaves draws with salt + i·1013 for each octave i).
+
+using Engine;
 
 namespace Game.Gen;
 
@@ -21,11 +24,17 @@ public static class Parts
     /// <summary>The salt of how far the edge of a chamber or a passage wanders.</summary>
     public const int Wander = 0x3A9D;
 
+    /// <summary>The salts of the warp that moves the edges of zones, across and down, and of the wobble of borders between biomes (BiomeMap).</summary>
+    public static readonly int WarpX = Hash.Text("warp.x"), WarpY = Hash.Text("warp.y"), Wobble = Hash.Text("wobble");
+
+    /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>
+    public static int TurnOf(string zone) => Hash.Text(zone);
+
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
         [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life)];
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
-        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1)];
+        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2)];
 }

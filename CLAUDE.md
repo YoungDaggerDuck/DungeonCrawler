@@ -270,8 +270,8 @@ files that show them. A new pattern is written into it in the same pull request.
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground.
 - **Generation is version 3** (decision 0037): rimstone past the first area, and roots and loose stones from
-  the rock beside them. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `Cave`, `Ways`, `Pits`,
-  `Lay`, then `Loose`, each a file, each writing a `Cell`. A pass never reads the world; one that reads past its
+  the rock beside them. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
+  `Pits`, `Lay`, then `Loose`, each a file, each writing a `Cell`. A pass never reads the world; one that reads past its
   tile reads its neighbours' earlier passes worked out again, within `ChunkGen.Apron`. Their precedence is kept
   by rules a test holds: a planned torch stands on any tile open once the ways are done, on its floor (a torch
   beats a pit: 2,000 seeds); a pit only in the cave's own pockets; the start room overrules all in its
@@ -280,7 +280,11 @@ files that show them. A new pattern is written into it in the same pull request.
   chunk is `Life.In`, put there when it is first made. **A biome is a line in a table** (decision 0046,
   `Content/Biomes.cs`) naming its zone, rock, grounds, rules and life by string; a wall's own ground is its
   tile's `Under`. `new Plan(seed, tables)` resolves the tables once (`BiomeRules`), refusing a name not answered
-  with a sentence; the passes read only the resolved rules. Every start room holds four roots and five loose stones,
+  with a sentence; the passes read only the resolved rules. **The biome map** (decision 0047, `BiomeMap`): zones
+  from the centre out (`WorldShape`), the first area an exact disc, every other edge moved by a warp clamped to
+  8 tiles; sectors by a whole-number bearing (`Bearing`: never `Math.Atan2`, which differs by machine), turned
+  by the seed, wobbling, and blending the cave's openness within 10 tiles of a border. Tests of the map use
+  `tests/Support/TestTables.cs`, tables of kinds the game already has. Every start room holds four roots and five loose stones,
   just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
   recipes over 600 seeds.
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
