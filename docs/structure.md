@@ -201,8 +201,10 @@ Shown by: `src/Game.Client/Art/FigureArt.cs`, `docs/art/style.md`, decision 0015
 `tools/artlab.sh` paints the art in stress scenes, measures it and the owner's reference pictures with the
 same measures, scores the one against the other, checks the owner's rules, and writes a report and sheets to
 `build/artlab`. A round that is judged good is pinned (`docs/art/scores.json`) and written up
-(`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned.
-Shown by: `tools/ArtLab/`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
+(`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned. What has no reference
+is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`, and
+`biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`).
+Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
 
 ### A small picture is rows of letters and a palette
 

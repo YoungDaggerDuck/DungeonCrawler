@@ -3,6 +3,28 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round F: the ring's biomes and the great wall (2026-12-11, for the owner)
+
+Milestone 12's new ground, walls, glowcap and cinderback (decisions 0046, 0047 and 0049). No group's score moved
+(terrain 0.98, creatures 0.98, cohesive 1.00); the new kinds are held to every rule and shown, not scored, since
+no reference has their like, so nothing was pinned again.
+
+- **What was made**: loam, a dark olive mould, under mossrock, an olive rock darker throughout; ash, a pale warm
+  grey, under basalt, a warm charcoal; deeprock, the great wall's, on rimstone's ground. The glowcap, three pale-stemmed
+  mushrooms whose caps shine a cold sea-green; the cinderback, the mossback's figure with a shell of charcoal
+  and embers, a dark red body and eyes of flame. A stress
+  scene, `borders`, sets every kind of wall and ground beside each other; a new sheet, `biomes.png`, shows each
+  biome of seed 1 as the game makes it, and the ring's borders.
+- **What the lab said**: every rule kept; every wall stands off the ground of its own rock
+  (`AWallStandsOffTheGroundOfItsOwnRock`).
+- **What was seen**: deeprock, first a warm umber, read on the `borders` scene as clay's earth walls in shadow;
+  it is now a dark oxblood, red toward violet, which no other rock is, at the same brightness. Mossdeep's
+  patches of earth are clay's own orange on the loam, and stand out hard on the sheet (`biomes.png`, three of its
+  screens). Cinderways is dim and close, as meant: nothing in it glows. A band seen from inside is black but
+  for its edge, as any rock is.
+- **For the owner**: the five looks (loam and mossrock, ash and basalt, deeprock), the glowcap's light, the
+  cinderback's palette; whether mossdeep should keep its patches of clay.
+
 ## Round E: rimstone in a teal of its own; the moss pieces read in their wells (2026-12-11, for the owner)
 
 From the second review. No group's score moved (terrain 0.98, creatures 0.98, cohesive 1.00); rimstone and the

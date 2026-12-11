@@ -53,6 +53,9 @@ What each change added, newest first. Kept up to date with each change.
   makes no chunk past the reach of 418 tiles.
 - `--overview out.png` paints a map of the seed's world, a pixel to a tile out to 344 tiles, each in its kind's
   colour, with the biomes' names written at their middles (`Rendering/WorldMap`, `Ui/WorldMapView`).
+- Art round F (`docs/art/log.md`): deeprock is a dark oxblood, no longer clay's umber in shadow. The art lab's
+  new sheet `biomes.png` shows each biome of seed 1 as the game makes it and the ring's borders, and its stress
+  scene `borders` sets every kind of wall and ground beside each other. Nothing new is scored; nothing moved.
 
 ### Milestone 10: crafting, and the title menu
 
