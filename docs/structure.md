@@ -8,7 +8,7 @@ this says where.
 
 | Project | Holds | May use |
 | --- | --- | --- |
-| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, files kept for the player and JSON read field by field, the test runner | .NET, StbTrueTypeSharp's source files |
+| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, sound made and mixed offline (`Engine.Audio`), files kept for the player and JSON read field by field, the test runner | .NET, StbTrueTypeSharp's source files |
 | `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, the window GPU tests run in | Engine.Core, FNA |
 | `src/Game.Sim` | Content, Worlds, Gen, Sim, Saves: everything that happens | Engine.Core |
 | `src/Game.Client` | Art, Rendering, Ui, Audio, Input, Program: everything that is seen and heard | all of the above |
@@ -18,7 +18,7 @@ this says where.
 The compiler holds the lines between projects: `Game.Sim` cannot see a window, a texture or a key
 (`tests/Game/LayersTests.cs` checks the project files).
 
-Namespaces follow the folders: `Engine`, `Engine.Graphics`, `Engine.Text`, `Engine.Testing`; `Game.Client` and so on. Both
+Namespaces follow the folders: `Engine`, `Engine.Graphics`, `Engine.Text`, `Engine.Audio`, `Engine.Testing`; `Game.Client` and so on. Both
 engine projects share the `Engine` namespaces, so a caller does not care which half a type is in.
 
 The only asset files are fonts, in `assets/fonts/`, each with its licence beside it as `Name-OFL.txt`
