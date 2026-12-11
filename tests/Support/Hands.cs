@@ -12,6 +12,7 @@
 using Engine;
 using Engine.Input;
 using Game.Art;
+using Game.Audio;
 using Game.Client;
 using Game.Content;
 using Game.Rendering;
@@ -78,11 +79,11 @@ public sealed class Hands
     double leftX, leftY, rightX, rightY, trigger;
     Buttons buttons;
 
-    public Hands(GameSession session, ArtLibrary? art = null, Saving? saving = null, int wide = Width, int high = Height)
+    public Hands(GameSession session, ArtLibrary? art = null, Saving? saving = null, int wide = Width, int high = Height, Soundscape? sound = null)
     {
         (Wide, High, mouseX, mouseY) = (wide, high, wide / 2, high / 2);
-        Playing = new Playing(session, art ?? new ArtLibrary(), wide, high, saving);
-        session.Sounded += sound => Sounds.Add(sound.Name);
+        Playing = new Playing(session, art ?? new ArtLibrary(), wide, high, saving, sound);
+        session.Sounds.Heard += sound => Sounds.Add(sound.Name);
     }
 
     // ---- The keyboard and the mouse ----

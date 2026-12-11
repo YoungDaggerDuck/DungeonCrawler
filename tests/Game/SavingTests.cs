@@ -86,7 +86,7 @@ public static class SavingTests
         int shotsLoosed = 0, wallsDug = 0, placed = 0, hits = 0, taken = 0;
         straight.World.TileChanged += c => { if (c.Before != Tiles.None && c.After == Tiles.None) wallsDug++; else if (c.After != Tiles.None) placed++; };
         straight.Fighting.Landed += _ => hits++;
-        straight.Sounded += sound => { if (sound.Name == "take") taken++; };
+        straight.Sounds.Heard += sound => { if (sound.Name == "pickup") taken++; };
         for (int tick = 0; tick < RunTicks; tick++)
         {
             Script(straight, tick);

@@ -196,6 +196,8 @@ public sealed partial class Interface
     void LeftPress(Bag bag, bool shift)
     {
         bool bagOpen = (Open & Open.Bag) != 0;
+        if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.MakeButton || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
+            Sound(UiSounds.Click);
         if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
         else if (Hover.Kind == SpotKind.Slot)
         {
@@ -208,6 +210,7 @@ public sealed partial class Interface
 
     void RightPress(Bag bag)
     {
+        if (Hover.Kind == SpotKind.Slot || (Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty)) Sound(UiSounds.Click);
         if (Hover.Kind == SpotKind.Slot) session!.Orders.Add(Order.Click(Hover.Index, right: true));
         else if (Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty) session!.Orders.Add(Order.Throw(one: true));
     }
@@ -226,6 +229,7 @@ public sealed partial class Interface
             return Taken.Pad;
         }
         if (Focus.Kind != SpotKind.Slot) return Taken.Pad;
+        if (input.Pressed(Buttons.A) || input.Pressed(Buttons.X) || input.Pressed(Buttons.Y)) Sound(UiSounds.Click);
         if (input.Pressed(Buttons.A)) session!.Orders.Add(Order.Click(Focus.Index));
         if (input.Pressed(Buttons.X)) session!.Orders.Add(Order.Click(Focus.Index, right: true));
         if (input.Pressed(Buttons.Y)) session!.Orders.Add(Order.QuickMove(Focus.Index));
@@ -254,6 +258,7 @@ public sealed partial class Interface
 
     void Choose(int button)
     {
+        Sound(UiSounds.Click);
         switch (PauseMenu.Choices[button].Choice)
         {
             case PauseChoice.GoOn:
@@ -295,12 +300,14 @@ public sealed partial class Interface
 
     void OpenBag()
     {
+        Sound(UiSounds.Open);
         open |= Open.Bag;
         Focus = Spot.Slot(session?.Player.Slot ?? 0);
     }
 
     void ShutBag()
     {
+        if ((open & Open.Bag) != 0) Sound(UiSounds.Shut);
         open &= ~(Open.Bag | Open.Crafting);
         Relayout();
     }
@@ -320,6 +327,7 @@ public sealed partial class Interface
 
     void BeginPause()
     {
+        Sound(UiSounds.Open);
         open |= Open.Paused;
         PauseBegan = true;
         Focus = Spot.PauseButton(0);
@@ -327,6 +335,7 @@ public sealed partial class Interface
 
     void EndPause()
     {
+        Sound(UiSounds.Shut);
         open &= ~Open.Paused;
         Focus = Spot.Slot(session?.Player.Slot ?? 0);
     }

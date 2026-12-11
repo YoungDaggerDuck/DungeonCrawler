@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-Step 4: the library, the content families, `Soundscape`.
+Step 5: songs as text, instruments, the two pieces, music by place.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
@@ -23,6 +23,16 @@ Step 4: the library, the content families, `Soundscape`.
   what an offline mixer makes of the same orders; nothing made by SDL's thread; no driver says why),
   `tests/Game/SoundDeviceTests.cs` (1: the game itself with the dummy driver and with none). `SavedWindowTests`'
   `RunGame` is shared (`RunGameWithSound`).
+
+- Step 4: the three layers. Sim: `Sounds.At(name, x, y, loudness)` (raises `Heard`, draws nothing) replaces
+  `GameSession.Sound`; names come only from tables: `TileSounds` (step, dig, break, place, too hard by family),
+  `BodySounds` (hurt, dies by family; `Being.Voice`), `BlowKind.Sound`, `ShotKind.Sound`/`Lands`, `Cues`
+  (pickup, craft, wake, level.up), all listed by `SoundNames.All`. New: a step each tile walked (no new state),
+  the swing of a blow, a level gained. Names are dotted (`dig.earth`); old tests renamed. Client: `Game.Audio`
+  (a layer between Ui and Input): `SoundLibrary` (32 recipes in three parts), `Soundscape` (side, distance,
+  edge of hearing at 22 tiles, own `Mulberry32`, counts played/too far/unknown); `UiSounds` and
+  `Interface.Cue` (click, open, shut); `Running`/`Playing`/`Hands` take a soundscape; `App` makes the library.
+  Tests: `tests/Game/SoundTests.cs` (7).
 
 ## Next
 Steps 3 to 7 of the brief.

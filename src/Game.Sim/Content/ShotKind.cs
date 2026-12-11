@@ -7,6 +7,10 @@ public sealed record ShotKind
 {
     public required string Name { get; init; }
 
+    /// <summary>The sound of loosing it, and of its landing on a wall (names in the client's sound library).</summary>
+    public string Sound { get; init; } = "";
+    public string Lands { get; init; } = "";
+
     /// <summary>Tiles a second.</summary>
     public double Speed { get; init; } = 15;
 

@@ -62,6 +62,14 @@ public sealed partial class Interface
     /// <summary>True on the frame the game was paused: the window saves then.</summary>
     public bool PauseBegan { get; private set; }
 
+    /// <summary>
+    /// Raised with the name of a sound the interface makes (UiSounds): a click on what it takes, a window opening
+    /// or shutting. The window's soundscape plays it; nothing here knows how.
+    /// </summary>
+    public event Action<string>? Cue;
+
+    void Sound(string name) => Cue?.Invoke(name);
+
     /// <summary>True once "Save and quit" was chosen: the window closes, saving.</summary>
     public bool QuitAsked { get; private set; }
 

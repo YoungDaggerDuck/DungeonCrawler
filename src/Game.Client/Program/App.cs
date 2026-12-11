@@ -21,6 +21,7 @@ using Engine.Input;
 using Engine.Platform;
 using Engine.Text;
 using Game.Art;
+using Game.Audio;
 using Game.Content;
 using Game.Input;
 using Game.Rendering;
@@ -74,11 +75,13 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
         Window.Title = Name;
 
-        running = new Running(options, art, 1280, 720);
-
-        // Sound plays on SDL's thread from here on; with no device the game is silent, and says why once.
-        mixer = new Mixer(new SoundBank([]));
+        // Sound plays on SDL's thread from here on; with no device the game is silent, and says why once. The
+        // soundscape chooses takes and strays with a source of its own, seeded anew each time.
+        mixer = new Mixer(SoundLibrary.Make());
         sound = AudioOut.Open(mixer);
+        var soundscape = new Soundscape(mixer.Bank, sound.Playing ? mixer : null, unchecked((uint)Environment.TickCount64));
+        running = new Running(options, art, 1280, 720, sound: soundscape);
+
         if (sound.WhyNot is { } why)
         {
             (running.Playing?.Notices ?? running.Notices).Add(why);

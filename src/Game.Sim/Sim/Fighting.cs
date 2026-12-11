@@ -117,7 +117,7 @@ public sealed class Fighting(GameSession s)
         target.LastHitBy = hit.By;
         target.WasHit(hit);
 
-        s.Sound(target.Alive ? "hit" : "death", target.Body.X, target.Body.Y);
+        s.Sounds.At(target.Alive ? target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
         Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive));
         return true;
     }

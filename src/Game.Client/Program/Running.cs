@@ -14,6 +14,7 @@
 using Engine.Input;
 using Engine.Platform;
 using Game.Art;
+using Game.Audio;
 using Game.Saves;
 using Game.Sim;
 using Game.Ui;
@@ -27,6 +28,7 @@ public sealed class Running
     readonly Func<int> newSeed;
     readonly Func<Storage, string?> latestWorld;
     readonly Storage storage;
+    readonly Soundscape? sound;
     int width, height;
 
     /// <summary>The world being played; nothing while the title is shown.</summary>
@@ -65,9 +67,9 @@ public sealed class Running
     /// (SavedGame.MostRecent); tests give their own, so that they play the same world every time, or so that
     /// the look for the latest world fails.
     /// </summary>
-    public Running(Options options, ArtLibrary art, int width, int height, Func<int>? newSeed = null, Func<Storage, string?>? latestWorld = null)
+    public Running(Options options, ArtLibrary art, int width, int height, Func<int>? newSeed = null, Func<Storage, string?>? latestWorld = null, Soundscape? sound = null)
     {
-        (this.options, this.art, this.width, this.height) = (options, art, width, height);
+        (this.options, this.art, this.width, this.height, this.sound) = (options, art, width, height, sound);
         this.newSeed = newSeed ?? App.NewSeed;
         this.latestWorld = latestWorld ?? SavedGame.MostRecent;
         storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(App.Name));
@@ -101,7 +103,9 @@ public sealed class Running
             return ticks;
         }
         Notices.Tick(frameSeconds);
-        switch (Title.Update(input, TitleLayout, clipboard))
+        TitleChoice choice = Title.Update(input, TitleLayout, clipboard);
+        if (choice != TitleChoice.None) sound?.Ui(UiSounds.Click);
+        switch (choice)
         {
             case TitleChoice.Continue:
                 Continue();
@@ -190,7 +194,7 @@ public sealed class Running
     {
         try
         {
-            Playing = new Playing(session, art, width, height, saving);
+            Playing = new Playing(session, art, width, height, saving, sound);
         }
         catch
         {

@@ -59,7 +59,7 @@ public sealed class Flight(GameSession s)
             DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces,
         };
         all.Add(shot);
-        s.Sound("loose-" + kind.Name, x, y);
+        s.Sounds.At(kind.Sound, x, y);
         return shot;
     }
 
@@ -125,7 +125,7 @@ public sealed class Flight(GameSession s)
             }
             else
             {
-                s.Sound("shot-lands", shot.X, shot.Y);
+                s.Sounds.At(shot.Kind.Lands, shot.X, shot.Y, 0.7);
                 if (shot.BouncesLeft <= 0) return true;
             }
 

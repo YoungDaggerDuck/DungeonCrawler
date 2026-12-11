@@ -84,13 +84,15 @@ public sealed class Player : Being
     /// <summary>What a skill's level gives now, as a multiplier.</summary>
     public double Times(Skill skill) => Skills.Times(skill, LevelIn(skill));
 
-    /// <summary>Gives experience in a skill; a level gained is told as a note.</summary>
+    /// <summary>Gives experience in a skill; a level gained is told as a note, and heard.</summary>
     public void Train(Skill skill, int amount)
     {
         int before = LevelIn(skill);
         experience[(int)skill] = (int)Math.Min(int.MaxValue / 2, (long)experience[(int)skill] + Math.Max(0, amount));
         int after = LevelIn(skill);
-        if (after > before) s.Note(new Note(NoteKind.LevelUp, $"{Skills.All[(int)skill].Title} is now level {after}."));
+        if (after <= before) return;
+        s.Note(new Note(NoteKind.LevelUp, $"{Skills.All[(int)skill].Title} is now level {after}."));
+        s.Sounds.At(Cues.LevelUp, Body.X, Body.Y);
     }
 
     public Player(GameSession session, double x, double y)
@@ -155,6 +157,8 @@ public sealed class Player : Being
         (PreviousX, PreviousY) = (x, y);
     }
 
+    public override BodySounds Voice => BodySounds.Player;
+
     public override void WasHit(in Hit hit)
     {
         if (Alive) return;
@@ -177,7 +181,7 @@ public sealed class Player : Being
             if (DeadFor < WakesAfter) return;
             StandAt(startX, startY);
             (Health, DeadFor, SafeFor, Heading) = (MaxHealth, 0, SafeOnWaking, Heading.South);
-            s.Sound("wake", Body.X, Body.Y);
+            s.Sounds.At(Cues.Wake, Body.X, Body.Y);
             return;
         }
 
@@ -197,7 +201,10 @@ public sealed class Player : Being
             walked += Math.Sqrt(gx * gx + gy * gy);
             while (walked >= World.TS)
             {
+                // A step is heard for each tile gone, of the ground underfoot.
                 walked -= World.TS;
+                ushort under = s.World.GetTile(TileLayer.Ground, Num.FloorToInt(Body.X / World.TS), Num.FloorToInt(Body.Y / World.TS));
+                s.Sounds.At(TileSounds.Of(Tiles.Of(under)).Step, Body.X, Body.Y, 0.5);
                 Train(Skill.Walking, Skills.WalkExperience);
             }
         }
@@ -247,6 +254,7 @@ public sealed class Player : Being
         // With nothing to dig within reach and nothing to strike with, there is nothing to do.
         if (blow == null && (Target == null || s.Digging.TargetAt(tx, ty) == null)) return;
         swing = new Swing(blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
+        s.Sounds.At(blow?.Sound ?? "", Body.X, Body.Y, 0.8);
         Used(held.Swing, dirX, dirY);
     }
 
