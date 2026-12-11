@@ -1,7 +1,8 @@
 // The world's tables resolved for generation (decision 0046): every name a biome or a zone gives is looked up once,
 // when a plan is made, and a name that is not answered is refused with a sentence. Each rule's salt is worked out
 // here: the table's own if it gives one, else the hash of its role name ("mossdeep.open", "hollows.loose.roots"),
-// so that no two rules share one. The passes read only what this holds.
+// so that no two rules share one. The passes read only what this holds. A biome's light and its native creature, what
+// a structure's 'L' and 'C' are laid as, are resolved here and nowhere else.
 //
 // The zones are taken in the order of the table: the first begins at the centre and is the first area, whose
 // chambers and passages the plan lays out, out to Plan.Radius; each other begins where the one before ends, and
@@ -106,6 +107,9 @@ public sealed class BiomeRules
                 Open = Resolve(kind.Open, "open"), Pits = Resolve(kind.Pits, "pits"),
                 Loose = [.. loose], Life = [.. life],
                 Light = loose.FirstOrDefault(l => Tiles.Of(l.Object).Light != null)?.Object ?? Tiles.Torch,
+                // A biome's native creature is the one its first life rule puts there (interim, decision 0049): the one
+                // place a structure's 'C' is resolved to a creature, which milestone 14 changes here.
+                Native = life.Count > 0 ? life[0].Creature : (ushort)0,
             });
         }
         Zones = zones;

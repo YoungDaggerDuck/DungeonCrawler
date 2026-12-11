@@ -35,4 +35,10 @@ public sealed record BiomeRule
     public ushort Light { get; init; } = Tiles.Torch;
 
     public Living[] Life { get; init; } = [];
+
+    /// <summary>
+    /// Its native creature, by id (0 for none): what a structure's places for a creature ('C') hold when laid in it.
+    /// Resolved in one place, BiomeRules, so that milestone 14's spawn director can change it in one line.
+    /// </summary>
+    public ushort Native { get; init; }
 }

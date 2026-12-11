@@ -53,7 +53,9 @@ biome's own letters.
 - **`C` marks a place, not a creature.** At the owner's direction (11 December 2026), milestone 14 brings a spawn
   director, and a biome felt from the tiles; generation's life rules are interim (decision 0049). So `C` is a place
   where what a structure is built to hold stands, and where a guardian or a spawner may stand later; the plan's
-  lists keep every `C` of every structure placed.
+  lists keep every `C` of every structure placed. The creature a `C` holds is the biome's native creature,
+  `BiomeRule.Native`, resolved in one place, `BiomeRules` (today its first life rule's), so that milestone 14 changes
+  it in one line (the lead's word from m14's plan).
 - **The first structure: the shrine**, a stamp of 9 × 9: a room cut into the biome's rock, a floor of its patch
   round a pillar of its seam with loose stones at its foot, two lights, one door. Two stand in the first area
   (decision 0053).

@@ -14,8 +14,9 @@
 //     W  its wall (on the wall's own ground)    S  its seam's wall, or its wall if it has no seam
 //     G  its ground                             P  its patch's ground, or its ground if it has none
 //     L  its light: what it lays loose that glows, else a torch, on its ground
-//     C  its ground, and a place for a creature: where what a structure is built to hold stands, and a place a
-//        spawner or a guardian may use later (milestone 14)
+//     C  its ground, and a place for a creature: where what a structure is built to hold stands, the biome's native
+//        creature (BiomeRule.Native, resolved in BiomeRules alone), and a place a spawner or a guardian may use
+//        later (milestone 14)
 //     +  its ground, and a door: a way in that a passage joins, where it is on the structure's edge
 //     @  its ground, and where the console's /go stands the player
 //   ?  whatever the cave has there: nothing of the structure is laid on it.
