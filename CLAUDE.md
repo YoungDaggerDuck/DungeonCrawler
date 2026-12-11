@@ -24,7 +24,10 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   asking with 0033 (hearts and Glow), 0034 (gear, armour, enchantments) and 0035 (skills). Crafting follows
   decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
-  0039 (the crafting window beside the inventory).
+  0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
+  (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
+  biome) and 0051 (what it may cost). Worlds of another version are refused (0050, which changes 0024's newer
+  worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -68,7 +71,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   with the hotbar, a click outside throws. Above it, the Gear and Skills tabs. C opens the crafting window
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
-  opens the chat; `/help` lists the console's commands. Escape shuts what is open, else pauses (and saves);
+  opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
+  `/go -83 112` near a place in tiles, `/go start` back). Escape shuts what is open, else pauses (and saves);
   leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
@@ -79,8 +83,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   the one saved most lately if the settings do not say; New world begins one of a name and a seed. A world is
   saved every 45 s of play, on pausing, on leaving for the title and on closing. `--continue` goes past the
   title as Continue does; `--seed n` plays a fresh world of that seed at once, never saved.
-  Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (the seed's whole first area; seed 1 if
-  none), `--help`. With no screen on Linux, start it as
+  Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (a map of the seed's world, a pixel to a
+  tile, its biomes named; seed 1 if none), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
 - A test is a public static method marked `[Test]`, or `[GpuTest]` for one that takes the `Renderer2D`.
   Checks are `Check.That(ok, "…")` and `Check.Equal(expected, actual, "…")`, the message a sentence saying
@@ -94,7 +98,7 @@ src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input      
 src/Game.Sim/       Content · Worlds · Gen · Sim · Saves                                 (Engine.Core only)
 src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program                       (all of the above)
 tests/              one executable: plain tests, then GPU tests in one small real window; Golden/ holds two
-                    generated worlds kept in full as text
+                    seeds' golden areas and border windows kept in full as text
 lib/                FNA and StbTrueTypeSharp: submodules at release tags, never edited
 assets/fonts/       the only asset files: fonts under an open licence, each with its licence beside it
 tools/              build, test and packaging scripts; tools/mockups/ holds design mock-ups (Python, Pillow)
@@ -194,7 +198,7 @@ files that show them. A new pattern is written into it in the same pull request.
   in `Game.Sim/Saves`), made chunk by chunk as the player walks; New world begins one (`SavedGame.Begin`).
   With `--seed` it plays `NewGame.Start(seed)` at once, never saved; `--continue` skips the title. Leaving a
   world goes through `Playing.Close()`, which saves and lets go of its lock. A test of the title drives
-  `Running` with frames of plain input (`TitleTests`). `DemoWorld` is only the art lab's fixed scene now.
+  `Running` with frames of plain input (`TitleDriver`, `TitleTests`). `DemoWorld` is only the art lab's fixed scene now.
 - **Tests never touch the player's own data folder.** A test that saves uses a `TempFolder` (under
   `build/tmp`) and `--data`; `App.Open` takes the seed a new world gets, so a test plays the same world every
   time. Tests play far faster than real time: a test of a save on the worker waits for it (`Saving.Busy`),
@@ -227,6 +231,13 @@ files that show them. A new pattern is written into it in the same pull request.
   there and cannot be read for what it holds is set aside and taken for lost. A new world is never begun into
   a folder that holds a world, whole or not (`SavedGame.Begin`), and the title takes any folder of a name as
   taken (`SavedGame.Taken`); a new name is letters, digits and dashes (`SavedGame.IsNewName`).
+- **A world opens only in the version of the game that began it** (decision 0050, the owner's word, until the
+  first release). `world.json` is format 2 and says `begunWith`, which must be `Plan.GenVersion`; a world of
+  another format or generation, or with a region file of a later format, throws `AnotherVersionException` (a
+  `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
+  `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
+  written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13 from 20), a new
+  number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -234,7 +245,10 @@ files that show them. A new pattern is written into it in the same pull request.
   and never played. Tests run the game itself, and a copy of it without its font (`SavedWindowTests`). Every
   notice goes to the console as well.
 - **Generation must give the same bits on every machine.** Nothing in `Game.Gen` takes a sine, a cosine or a
-  power, and each part of the plan draws from a generator of its own. The golden worlds (`GenTests`) fail if
+  power: a test allows of `Math` only `Sqrt`, `Abs`, `Min`, `Max`, `Floor`, `Clamp` and `Sign` there and in the
+  world's tables. Each part draws from a generator or a salt of its own (`Gen/Parts.cs`; a rule of the tables
+  from its own salt or the hash of its role name, `mossdeep.open`), and a test checks none is shared. A name is
+  hashed with `Hash.Text`, never `GetHashCode`, which changes from run to run. The golden worlds (`GenTests`) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
   prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
 - **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
@@ -257,11 +271,35 @@ files that show them. A new pattern is written into it in the same pull request.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
-  (`O` on slate), `%` a rimstone wall and `;` its ground.
-- **Generation is version 3** (decision 0037): rimstone past the first area, and roots and loose stones from
-  the rock beside them (`ChunkGen.Rock`, then `Litter`). `ChunkGen.Make` and `ChunkGen.Tile` must agree. Every
-  start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no new
-  player is ever stuck: `GenTests` checks it against the recipes over 600 seeds.
+  (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
+  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam.
+- **Generation is version 6** (decisions 0037, 0046, 0047, 0049): the first area with its roots and loose
+  stones from the rock beside them; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
+  caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
+  field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
+  borders; the great wall of deeprock without end. Generation runs on the main thread (decision 0051): a chunk's
+  median is under 2 ms in every biome (`GenCostTests`), a walk through every biome keeps every tick's work and
+  time in bounds (`WorldWalkTests`), and `Generation.Farthest` stays within the reach of decision 0048. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
+  `Pits`, `Lay`, then `Loose`, each a file, each writing a `Cell`. A pass never reads the world; one that reads past its
+  tile reads its neighbours' earlier passes worked out again, within `ChunkGen.Apron`. Their precedence is kept
+  by rules a test holds: a planned torch stands on any tile open once the ways are done, on its floor (a torch
+  beats a pit: 2,000 seeds); a pit only in the cave's own pockets; the start room overrules all in its
+  rectangle but `?`, and nothing lies loose anywhere in it (600 seeds); a loose rule applies when its condition
+  and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What lives in a
+  chunk is `Life.In(plan, chunk)`, put there when it is first made: the plan's creatures, then its biomes'
+  life rules on its open tiles (interim, decision 0049: milestone 14's spawn director takes over ordinary
+  creatures, so do not extend the life rules); a biome's light is what it lays loose that glows. A creature may wear another's
+  figure (`CreatureKind.Figure`) in a palette of its own name (`CreatureArt`). **A biome is a line in a table** (decision 0046,
+  `Content/Biomes.cs`) naming its zone, rock, grounds, rules and life by string; a wall's own ground is its
+  tile's `Under`. `new Plan(seed, tables)` resolves the tables once (`BiomeRules`), refusing a name not answered
+  with a sentence; the passes read only the resolved rules. **The biome map** (decision 0047, `BiomeMap`): zones
+  from the centre out (`WorldShape`), the first area an exact disc, every other edge moved by a warp clamped to
+  8 tiles; sectors by a whole-number bearing (`Bearing`: never `Math.Atan2`, which differs by machine), turned
+  by the seed, wobbling, and blending the cave's openness within 10 tiles of a border. The map is where things
+  *begin* (what generation makes); the biome *felt* from the tiles round a place comes with milestone 14. Tests of the map use
+  `tests/Support/TestTables.cs`, tables of kinds the game already has. Every start room holds four roots and five loose stones,
+  just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
+  recipes over 600 seeds.
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name
@@ -277,7 +315,11 @@ files that show them. A new pattern is written into it in the same pull request.
   kept frames in turn (`InputState.Read`). `InterfaceCostTests` fails 240 frames, or readings, that allocate a
   byte in all.
 - **The console draws no chance, and notes are never read back.** A command that needed chance would make two
-  runs differ; a note is for the interface alone.
+  runs differ; a note is for the interface alone. `/go` (decision 0048) refuses bands, asks the keeper whether
+  the world there can be read before it makes anything (`IChunkKeeper.WaitsFor`, a question that changes
+  nothing), makes the world round the place with `Generation.EnsureAround`, and lands on the nearest tile the
+  world has open now; the camera is put on the player at once after any jump past 16 tiles (`Camera.JumpsPast`).
+  `/find` of a biome reads only the map.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.
 - **The simulation reads intents, never a key.** A test of the simulation is `new Play(map)` and steps by

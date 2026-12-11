@@ -15,6 +15,56 @@ What each change added, newest first. Kept up to date with each change.
 - The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
   and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
+### Milestone 12: world generation and biomes (being built)
+
+- A world opens only in the version of the game that began it (decision 0050, at the owner's word, until the
+  first release): `world.json` is format 2 and must say the generation it was begun with. A world of an earlier
+  or a later version (another format, another generation, a later region file) stays on the title, which says
+  so in a sentence; nothing of it is written, set aside or begun over, and the settings are untouched. This
+  changes decision 0024, which began a new world beside a newer one. Generation's versions come from ranges (4
+  to 19 for this milestone).
+- Generation is passes over a tile (decision 0045): the biome, the cave, the plan's ways, pits, what is laid
+  (torches, then the start room), what lies loose, each a file, in an order written out in one place. A planned
+  torch beats a pit, and nothing lies loose in the start room's rectangle, each held by a test over many seeds.
+- Biomes are lines in a table (decision 0046), resolved once when a plan is made; every rule has a salt of its
+  own, by its role name (`Hash.Text`). The first area is the biome "Clay Hollows", with version 3's numbers.
+- The biome map (decision 0047): zones from the centre out, the first area an exact disc, every other edge moved
+  by a warp; sectors that the seed turns, round a bearing of whole numbers, whose borders wander and across
+  which the cave's openness blends.
+- Five new kinds of terrain, first looks for the owner to judge: loam and ash (grounds), mossrock and basalt
+  walls (a stone pick breaks mossrock; basalt is harder than it can strike), and deeprock, which nothing digs.
+- Generation version 4: past the first area, a band of rimstone to 116 tiles; then a ring to 320 shared by
+  mossdeep (wide caverns of mossrock over loam, seams of stone, patches of earth) and cinderways (narrow winding
+  ways through basalt over ash, seams of stone, patches of slate, more pits) in four sectors the seed turns; then
+  the great wall of deeprock, without end. The golden worlds grow to 16 by 16 chunks and a border window each.
+- Life and light by biome (decision 0049), generation version 5: what lives in a chunk is put there from its
+  biomes' life rules as it is first made; a biome's light is what it lays loose that glows. Mossdeep has
+  glowcaps (a new object, sea-green, a still light) at the foot of its walls and mossbacks; cinderways is dark,
+  with cinderbacks (a mossback's shape in cinders, tougher, leaving stone). Roots on loam and stones at the foot
+  of the ring's walls.
+- `/go` (decision 0048) takes you to open ground in the middle of a biome, or back to the start: refused for a
+  band of solid rock, before anything is made if that part of the world cannot be read just now, and if there
+  is nowhere to stand there now. `/find` names the nearest ground of a biome by its name or title. The world's
+  content ends at the great wall, which nothing digs; its machinery has no edge.
+- Generation version 6: the ring has ways of its own, narrow and winding, one field across both its biomes, so
+  mossdeep's caverns are joined and a way runs on over a border into cinderways. What generation may cost
+  (decision 0051): a chunk's median is under 2 ms in every biome; a walk from the start through every biome to
+  the great wall's face and home, saving and reopened at the far end, keeps every tick within its bounds and
+  makes no chunk past the reach of 418 tiles.
+- `--overview out.png` paints a map of the seed's world, a pixel to a tile out to 344 tiles, each in its kind's
+  colour, with the biomes' names written at their middles (`Rendering/WorldMap`, `Ui/WorldMapView`).
+- Art round F (`docs/art/log.md`): deeprock is a dark oxblood, no longer clay's umber in shadow. The art lab's
+  new sheet `biomes.png` shows each biome of seed 1 as the game makes it and the ring's borders, and its stress
+  scene `borders` sets every kind of wall and ground beside each other. Nothing new is scored; nothing moved.
+- `/go` takes a place too, two whole numbers of tiles (`/go -83 112`), to open ground of the biome there; a
+  place in a band, however far, is refused. The camera is put on the player at once after a jump of more than
+  16 tiles (`/go`, waking at the start), where it had eased over all the world between, painting a screen of it
+  a frame. A border of the ring is crossed on foot by a script, every frame drawn: none paints more than a strip
+  of a chunk or works out more than 12 light stamps (`BiomeFilmTests`, `build/shots/world/`).
+- At the owner's word (11 December 2026), the biomes' life rules are interim: milestone 14 (m14-living) brings a
+  spawn director that takes over ordinary creatures, and the biome felt from the tiles round a place; the biome
+  map is where things begin (decisions 0047 and 0049).
+
 ### Milestone 10: crafting, and the title menu
 
 - Recipes are a table (decision 0036): what is made, of what, and at which station, by name. A making is an

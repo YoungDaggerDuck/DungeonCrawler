@@ -3,7 +3,10 @@
 //
 // The first two materials are clay (the warm earth the cave is made of) and slate (its violet-grey stone).
 // The third, rimstone, is the rock beyond the first area (decision 0037): darker and bluer than slate, its
-// tones only, as every kind of rock is (decision 0022).
+// tones only, as every kind of rock is (decision 0022). Then the ring's (decisions 0046 and 0047): mossrock on
+// loam, an olive moss-grown rock on a dark mould; basalt on ash, a warm charcoal on a pale grey; and deeprock,
+// the great wall's, a dark oxblood at rimstone's own brightness. Their first looks, held to the rules; the owner
+// judges them.
 
 using Engine.Graphics;
 using Game.Content;
@@ -36,6 +39,22 @@ public static class TerrainLooks
             Grain = 138, Patches = 112, PatchShift = 4, DecalTiles = 260,
             Decals = RimstoneDecals(),
         },
+        [Tiles.Loam] = new GroundLook
+        {
+            // A dark mould of olive green: the moss of the walls above it, rotted down.
+            Tones = [Rgba.Hex("#50553a"), Rgba.Hex("#575d3f"), Rgba.Hex("#5e6544"), Rgba.Hex("#666e4a")],
+            Edge = Rgba.Hex("#474b33"), Shadow = Rgba.Hex("#3a3c32"), DeepShadow = Rgba.Hex("#2d2a2c"),
+            Grain = 150, Patches = 110, PatchShift = 4, DecalTiles = 240,
+            Decals = LoamDecals(),
+        },
+        [Tiles.Ash] = new GroundLook
+        {
+            // A pale warm grey, fine and dry: what the basalt's fires left.
+            Tones = [Rgba.Hex("#6e6866"), Rgba.Hex("#77716e"), Rgba.Hex("#807976"), Rgba.Hex("#89827e")],
+            Edge = Rgba.Hex("#615b59"), Shadow = Rgba.Hex("#4b4550"), DeepShadow = Rgba.Hex("#36303d"),
+            Grain = 120, Patches = 96, PatchShift = 5, DecalTiles = 200,
+            Decals = AshDecals(),
+        },
     };
 
     static readonly Dictionary<ushort, WallLook> walls = new()
@@ -60,6 +79,29 @@ public static class TerrainLooks
             Crack = Rgba.Hex("#132225"), Shade = Rgba.Hex("#1b2e31"), Mid = Rgba.Hex("#21373a"), Light = Rgba.Hex("#283f42"), Glint = Rgba.Hex("#30494c"),
             RimDark = Rgba.Hex("#25393c"), RimLight = Rgba.Hex("#2d4447"),
             Rubble = Rgba.Hex("#5a7a7c"),
+        },
+        [Tiles.MossrockWall] = new WallLook
+        {
+            // Darker throughout than the loam it stands on, whose darkest tone is #50553a, and olive as it is.
+            Crack = Rgba.Hex("#1c2219"), Shade = Rgba.Hex("#29311f"), Mid = Rgba.Hex("#313a25"), Light = Rgba.Hex("#3a442b"), Glint = Rgba.Hex("#465233"),
+            RimDark = Rgba.Hex("#2f3824"), RimLight = Rgba.Hex("#3b452d"),
+            Rubble = Rgba.Hex("#6a7350"),
+        },
+        [Tiles.BasaltWall] = new WallLook
+        {
+            // A warm charcoal, darker throughout than the ash it stands on (darkest #6e6866).
+            Crack = Rgba.Hex("#231e20"), Shade = Rgba.Hex("#2f2a2b"), Mid = Rgba.Hex("#3a3435"), Light = Rgba.Hex("#463f3f"), Glint = Rgba.Hex("#544b4a"),
+            RimDark = Rgba.Hex("#363031"), RimLight = Rgba.Hex("#423b3b"),
+            Rubble = Rgba.Hex("#7d7570"),
+        },
+        [Tiles.DeeprockWall] = new WallLook
+        {
+            // The great wall: a dark oxblood of its own, at rimstone's own brightness, and darker throughout than
+            // the rimstone ground under it (darkest #3d5759). Round one's umber read as clay's earth walls in
+            // shadow (docs/art/log.md, round F); red toward violet is no other rock's. Not pushed toward black.
+            Crack = Rgba.Hex("#29141d"), Shade = Rgba.Hex("#361b27"), Mid = Rgba.Hex("#3f202e"), Light = Rgba.Hex("#492637"), Glint = Rgba.Hex("#562d41"),
+            RimDark = Rgba.Hex("#3b1e2b"), RimLight = Rgba.Hex("#452433"),
+            Rubble = Rgba.Hex("#7a5462"),
         },
     };
 
@@ -111,6 +153,32 @@ public static class TerrainLooks
             new Decal("crack-down", [".D.", ".D.", "D..", "D..", ".d."], pal),
             new Decal("seam", ["dDDDDd", "......"], pal),
             new Decal("chips", ["l...", "mD.l", "...m"], pal),
+        ];
+    }
+
+    // Tufts of moss and the odd pale stone on the loam.
+    static Decal[] LoamDecals()
+    {
+        var pal = new Pal { { 'd', Rgba.Hex("#50553a") }, { 'D', Rgba.Hex("#474b33") }, { 'g', Rgba.Hex("#6f7b46") }, { 'G', Rgba.Hex("#7d8a4e") } };
+        return
+        [
+            new Decal("tuft", [".g.", "gGg", ".D."], pal),
+            new Decal("tufts", ["g...", "Gg.g", ".D.G"], pal),
+            new Decal("crack", ["D....", ".DD..", "...Dd"], pal),
+            new Decal("rot", ["dD.", ".Dd"], pal),
+        ];
+    }
+
+    // Cinders and drifts on the ash.
+    static Decal[] AshDecals()
+    {
+        var pal = new Pal { { 'd', Rgba.Hex("#6e6866") }, { 'D', Rgba.Hex("#615b59") }, { 'c', Rgba.Hex("#4a4242") }, { 'l', Rgba.Hex("#9a938d") } };
+        return
+        [
+            new Decal("cinder", [".c.", "cDc"], pal),
+            new Decal("cinders", ["c...", "D.c.", "...c"], pal),
+            new Decal("drift", ["llll.", ".dddd"], pal),
+            new Decal("crack", ["D.....", ".DD...", "...Dd."], pal),
         ];
     }
 

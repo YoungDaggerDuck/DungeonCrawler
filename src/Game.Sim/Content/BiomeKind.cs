@@ -1,0 +1,47 @@
+// A kind of biome: one line of the table in Biomes.cs (decision 0046). It is data only, naming other content by
+// string: the zone of the world it is in and its share of it, its rock and grounds, what of it is open, its
+// pits, what lies loose on it and what lives in it. Generation reads it (Game.Gen's BiomeRules, the passes);
+// what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band.
+
+namespace Game.Content;
+
+public sealed record BiomeKind
+{
+    /// <summary>The name tables and the console use: lower case, with dashes. It never changes.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>What the player is shown: the owner names it.</summary>
+    public required string Title { get; init; }
+
+    /// <summary>The zone of the world's shape it is in, by name (WorldShape.cs).</summary>
+    public required string Zone { get; init; }
+
+    /// <summary>Its share of its zone, against the other biomes there: the sectors go round in table order.</summary>
+    public int Share { get; init; } = 1;
+
+    /// <summary>Its rock: a wall, by name, standing on that wall's own ground (TileKind.Under).</summary>
+    public required string Wall { get; init; }
+
+    /// <summary>A second rock that runs through the first in seams where its rule holds, by name; "" for none.</summary>
+    public string SeamWall { get; init; } = "";
+    public NoiseRule? Seam { get; init; }
+
+    /// <summary>The ground of its open floor, by name.</summary>
+    public required string Ground { get; init; }
+
+    /// <summary>A second ground in patches where its rule holds, by name; "" for none.</summary>
+    public string PatchGround { get; init; } = "";
+    public NoiseRule? Patch { get; init; }
+
+    /// <summary>Where it is open: under the rule's threshold. None: never open, a band of solid rock.</summary>
+    public NoiseRule? Open { get; init; }
+
+    /// <summary>Where its own open pockets have pits: over the rule's threshold. None: no pits.</summary>
+    public NoiseRule? Pits { get; init; }
+
+    /// <summary>What lies loose on its open ground, the first rule that applies winning.</summary>
+    public LooseRule[] Loose { get; init; } = [];
+
+    /// <summary>What lives in it, put there when a chunk is first made.</summary>
+    public LifeRule[] Life { get; init; } = [];
+}

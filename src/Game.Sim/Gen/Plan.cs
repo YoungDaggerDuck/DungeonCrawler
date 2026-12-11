@@ -24,16 +24,26 @@ public sealed record Spawn(ushort Creature, int X, int Y);
 public sealed class Plan
 {
     /// <summary>
-    /// Goes up whenever generation is changed on purpose. The golden worlds are made again with it. 2: rimstone
-    /// past the first area, roots and loose stones, and the start room's own (decision 0037). 3: the start room's
-    /// four roots and five loose stones, changed after a build of 2 with two roots was published (0037).
+    /// Goes up whenever generation is changed on purpose, from the range of the milestone that changes it
+    /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 from 20). The golden worlds are made again with
+    /// it, and a world opens only in the version that began it. 2: rimstone past the first area, roots and loose
+    /// stones, and the start room's own (decision 0037). 3: the start room's four roots and five loose stones,
+    /// changed after a build of 2 with two roots was published (0037). 4: the band of rimstone, the ring of
+    /// mossdeep and cinderways, and the great wall (decisions 0046 and 0047). 5: the ring's glowcaps, roots and
+    /// stones, and what lives there (decision 0049). 6: the ring's own ways, which join its caves and cross its
+    /// borders (decision 0047).
     /// </summary>
-    public const int GenVersion = 3;
+    public const int GenVersion = 6;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
-    public const int Radius = 96;
+    public const int Radius = WorldShape.Centre;
 
     public int Seed { get; }
+
+    /// <summary>The tables the world is generated from, resolved (decision 0046), and the map of its biomes they make (decision 0047).</summary>
+    public WorldTables Tables { get; }
+    public BiomeRules Rules { get; }
+    public BiomeMap Map { get; }
 
     /// <summary>The tile the player starts on: the world's centre.</summary>
     public (int X, int Y) Start => (0, 0);
@@ -46,14 +56,16 @@ public sealed class Plan
     public IReadOnlySet<(int X, int Y)> Torches { get; }
 
     // Each part of the plan draws from a generator of its own, seeded from the world's seed and the part's
-    // number, so that a part added later leaves the numbers drawn by the earlier ones as they were. A number
-    // is used once and never again. (2 is the chance of play: NewGame.cs.)
-    const int ChamberPart = 1, PassagePart = 3, LifePart = 4;
+    // number (Parts.cs), so that a part added later leaves the numbers drawn by the earlier ones as they were.
 
-    public Plan(int seed)
+    /// <summary>The plan of a seed's world, from the game's own tables or, for a test, from tables of its own.</summary>
+    public Plan(int seed, WorldTables? tables = null)
     {
         Seed = seed;
-        var random = new Mulberry32(Hash.Mix(seed, ChamberPart));
+        Tables = tables ?? WorldTables.Game;
+        Rules = new BiomeRules(Tables);
+        Map = new BiomeMap(Rules, seed);
+        var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each
         // gets a cost: how far it is from a ring half way out, with a little noise to break ties. The
@@ -68,7 +80,7 @@ public sealed class Plan
                 long far2 = (long)x * x + (long)y * y;
                 if (far2 > (Radius - 14) * (Radius - 14) || NearStart(x, y, 12)) continue;
                 int far = (int)Math.Sqrt(far2);
-                candidates.Add((Math.Abs(far - 50) * 10 + Hash.Below(x, y, seed, 60), candidates.Count, x, y));
+                candidates.Add((Math.Abs(far - 50) * 10 + Hash.Below(x, y, seed ^ Parts.ChamberCost, 60), candidates.Count, x, y));
             }
         }
         candidates.Sort(static (a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.Order.CompareTo(b.Order));
@@ -79,7 +91,7 @@ public sealed class Plan
 
         // Passages. Each chamber in turn is joined to the nearest thing already joined: a door of the start
         // room, or a chamber joined before it. So every chamber has a way in that can be walked.
-        random = new Mulberry32(Hash.Mix(seed, PassagePart));
+        random = new Mulberry32(Hash.Mix(seed, Parts.Passages));
         var joined = new List<(int X, int Y)>(StartRoom.Doors.Select(Outside));
         var passages = new List<Passage>();
         foreach ((int x, int y) door in StartRoom.Doors)
@@ -131,7 +143,7 @@ public sealed class Plan
         Passages = passages;
 
         // What lives where: the start room's own creature first, then one or two to a chamber.
-        random = new Mulberry32(Hash.Mix(seed, LifePart));
+        random = new Mulberry32(Hash.Mix(seed, Parts.Life));
         var spawns = new List<Spawn>();
         foreach ((int x, int y) in StartRoom.Marks('m')) spawns.Add(new Spawn(Creatures.Mossback, x, y));
         var torches = new HashSet<(int, int)>();

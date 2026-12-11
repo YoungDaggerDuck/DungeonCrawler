@@ -2,7 +2,7 @@
 # One script builds and tests (engine guide §11).
 #
 #   tools/check.sh                build everything, run every test, save a screenshot of the game's window
-#                                 and an overview of its world
+#                                 and a map of its world
 #   tools/check.sh Png Options    run only the tests whose names contain one of these words
 #   tools/check.sh --plain        leave out the GPU tests and the window (what CI does on Windows)
 #   tools/check.sh --list         name the tests without running them

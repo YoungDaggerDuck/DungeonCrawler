@@ -1,11 +1,13 @@
 // The camera (engine guide §5.1). It belongs to the client: the simulation never asks about the window, the
-// camera or the zoom. It eases after its target, and each frame it is placed on whole window pixels.
+// camera or the zoom. It eases after its target, unless the target has jumped far, and each frame it is placed
+// on whole window pixels.
 //
 //   S = clamp(round(min(h / 250, w / 330)), 2, 12), then moved by zoom steps within 1 to 14
 //
 // which shows roughly 250 art pixels of height at any window size.
 
 using Engine;
+using Game.Worlds;
 
 namespace Game.Rendering;
 
@@ -32,9 +34,21 @@ public sealed class Camera
     /// <summary>Puts the camera on a place at once.</summary>
     public void SnapTo(double x, double y) => (X, Y) = (x, y);
 
-    /// <summary>Eases towards a target over `seconds` of real time: x += (target − x) · (1 − exp(−9·dt)).</summary>
+    /// <summary>
+    /// Further than this from its target, in art pixels, the camera is put on it at once: the target has jumped
+    /// (/go, waking at the start), and easing there would sweep the view over all the world between, painting
+    /// it a screen a frame (decision 0048). Walking, the camera lags its target by a few pixels.
+    /// </summary>
+    public const double JumpsPast = 16 * World.TS;
+
+    /// <summary>Eases towards a target over `seconds` of real time: x += (target − x) · (1 − exp(−9·dt)); from past JumpsPast, at once.</summary>
     public void Follow(double targetX, double targetY, double seconds)
     {
+        if (Math.Abs(targetX - X) > JumpsPast || Math.Abs(targetY - Y) > JumpsPast)
+        {
+            SnapTo(targetX, targetY);
+            return;
+        }
         double ease = 1 - Math.Exp(-9 * seconds);
         X += (targetX - X) * ease;
         Y += (targetY - Y) * ease;

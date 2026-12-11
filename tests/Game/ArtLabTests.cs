@@ -40,6 +40,28 @@ public static class ArtLabTests
     }
 
     [Test]
+    public static void TheBiomeSheetShowsEveryBiomeAndTheRingsBorders()
+    {
+        List<(string Name, PixelCanvas Picture)> screens = Subjects.Biomes();
+        Check.Equal(Biomes.All.Length + 2, screens.Count, "The biome sheet has a screen of each biome, and one across each of two borders.");
+        foreach (BiomeKind kind in Biomes.All)
+            Check.That(screens.Any(s => s.Name.StartsWith(kind.Title + ":", StringComparison.Ordinal)), $"The biome sheet shows {kind.Title}.");
+        foreach ((string name, PixelCanvas picture) in screens)
+        {
+            // Unseen rock is black: a screen chosen well shows the cave, not only the inside of the rock.
+            int seen = 0;
+            for (int y = 0; y < picture.Height; y++)
+                for (int x = 0; x < picture.Width; x++)
+                {
+                    Rgba c = picture.GetPixel(x, y);
+                    if (Math.Max(c.R, Math.Max(c.G, c.B)) > 24) seen++;
+                }
+            double share = seen / (double)(picture.Width * picture.Height);
+            Check.That(share >= 0.3, $"The screen '{name}' shows the cave, not only rock ({share:P0} of it is more than black).");
+        }
+    }
+
+    [Test]
     public static void TheReferencePartsAreThereInEveryGroup()
     {
         List<Subject> references = Subjects.References();

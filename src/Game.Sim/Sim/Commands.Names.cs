@@ -51,7 +51,8 @@ public sealed partial class Commands
     /// <summary>
     /// The lines a line typed so far could be completed to, by its last word: a command's name after the /;
     /// after a command, what that command takes there (an item for /give, a creature for /spawn, what /find
-    /// knows, "pass" for /time, a command for /help), and nothing where it takes a number or nothing more. In
+    /// knows, a biome to stand in or the start for /go, "pass" for /time, a command for /help), and nothing where
+    /// it takes a number or nothing more. In
     /// the table's order, each once.
     /// </summary>
     public static IReadOnlyList<string> Complete(string line)
@@ -73,7 +74,8 @@ public sealed partial class Commands
             {
                 "give" => ItemNames.Select(k => k.Name),
                 "spawn" => CreatureNames.Select(k => k.Name),
-                "find" => TileNames.Concat(CreatureNames).Concat(ItemNames).Select(k => k.Name).Append("chamber").Append("start"),
+                "find" => TileNames.Concat(CreatureNames).Concat(ItemNames).Select(k => k.Name).Concat(Biomes.All.Select(b => b.Name)).Append("chamber").Append("start"),
+                "go" => Biomes.All.Where(b => b.Open != null).Select(b => b.Name).Append("start"),
                 "time" => ["pass"],
                 "help" => All.Select(c => c.Name),
                 _ => [],

@@ -22,6 +22,9 @@ public sealed record TileKind
     /// <summary>For ground: where two grounds meet, the one that ranks higher reaches into the lower.</summary>
     public int Rank { get; init; }
 
+    /// <summary>For a wall: the ground of its own rock, which lies under it, by name. Generation puts it there.</summary>
+    public string Under { get; init; } = "";
+
     /// <summary>The light it gives, if it gives any.</summary>
     public LightKind? Light { get; init; }
 

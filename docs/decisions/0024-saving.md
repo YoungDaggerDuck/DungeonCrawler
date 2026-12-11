@@ -1,6 +1,6 @@
 # 0024: Saving: a folder to a world, files written whole, region files that name their tiles
 
-- **Status:** accepted; changed in part by 0038 (a world that cannot be opened now keeps the title, which says why, where this window played a new world never saved)
+- **Status:** accepted; changed in part by 0038 (a world that cannot be opened now keeps the title, which says why, where this window played a new world never saved) and by 0050 (a world of another version, earlier or later, is refused on the title and left as it is, where a newer one had a new world begun beside it)
 - **Date:** 2026-12-11
 
 ## Context

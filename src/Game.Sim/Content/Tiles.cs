@@ -31,13 +31,22 @@ public static class Tiles
     public const ushort RimstoneGround = 10;
     public const ushort RimstoneWall = 11;
 
+    // The ring's biomes and the great wall (decisions 0046 and 0047): a mossy rock on loam, basalt on ash, and
+    // deeprock, which nothing digs; and the glowcaps that light mossdeep.
+    public const ushort Loam = 12;
+    public const ushort Ash = 13;
+    public const ushort MossrockWall = 14;
+    public const ushort BasaltWall = 15;
+    public const ushort DeeprockWall = 16;
+    public const ushort Glowcap = 17;
+
     public static readonly TileKind[] All =
     [
         new() { Id = None, Name = "none", Title = "Nothing", Layer = TileLayer.Ground },
         new() { Id = EarthGround, Name = "earth-ground", Title = "Earth", Layer = TileLayer.Ground, Family = "earth", Rank = 1 },
         new() { Id = StoneGround, Name = "stone-ground", Title = "Stone", Layer = TileLayer.Ground, Family = "stone", Rank = 2 },
-        new() { Id = EarthWall, Name = "earth-wall", Title = "Earth wall", Layer = TileLayer.Wall, Family = "earth", Blocks = true, Health = 150, Threshold = 1, Drops = "earth" },
-        new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone", Blocks = true, Health = 445, Threshold = 81, Drops = "stone" },
+        new() { Id = EarthWall, Name = "earth-wall", Title = "Earth wall", Layer = TileLayer.Wall, Family = "earth", Under = "earth-ground", Blocks = true, Health = 150, Threshold = 1, Drops = "earth" },
+        new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone", Under = "stone-ground", Blocks = true, Health = 445, Threshold = 81, Drops = "stone" },
         new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch", Light = new LightKind(7.5, new Rgba(255, 214, 160), Flicker: 0.06) },
         new() { Id = Fence, Name = "fence", Title = "Fence", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 40, Drops = "fence" },
         // Roots grow out of earth walls onto the floor beside them. A wooden pick cuts them at a stroke; bare
@@ -49,7 +58,17 @@ public static class Tiles
         new() { Id = Workbench, Name = "workbench", Title = "Workbench", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 60, Drops = "workbench" },
         new() { Id = RimstoneGround, Name = "rimstone-ground", Title = "Rimstone", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
         // Harder than a stone pick can strike: past the first area there is nothing to dig yet.
-        new() { Id = RimstoneWall, Name = "rimstone-wall", Title = "Rimstone wall", Layer = TileLayer.Wall, Family = "stone", Blocks = true, Health = 2000, Threshold = 400 },
+        new() { Id = RimstoneWall, Name = "rimstone-wall", Title = "Rimstone wall", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true, Health = 2000, Threshold = 400 },
+        new() { Id = Loam, Name = "loam", Title = "Loam", Layer = TileLayer.Ground, Family = "earth", Rank = 4 },
+        new() { Id = Ash, Name = "ash", Title = "Ash", Layer = TileLayer.Ground, Family = "earth", Rank = 5 },
+        // A soft rock furred with moss: a stone pick breaks it in a few strikes.
+        new() { Id = MossrockWall, Name = "mossrock-wall", Title = "Mossrock wall", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
+        // Hard black rock: more than a stone pick can strike.
+        new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone" },
+        // The great wall's rock. Nothing digs it (no health): the world's content ends at it, for now.
+        new() { Id = DeeprockWall, Name = "deeprock-wall", Title = "Deeprock", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true },
+        // Mushrooms that glow, at the foot of mossrock: mossdeep's light (decision 0049). Taken up at a stroke for moss.
+        new() { Id = Glowcap, Name = "glowcap", Title = "Glowcap", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss", Light = new LightKind(4.5, new Rgba(130, 225, 190)) },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

@@ -168,7 +168,7 @@ public static class SkillTests
         untrained.Walk(1, 0).Step(0.3).Walk(0, 0).Step(GameSession.Tick);
         Check.That(trained.Session.Hash() != untrained.Session.Hash(), "Experience is in the session's hash.");
 
-        SavedWorld saved = WorldJson.Read(WorldJson.Write(trained.Session, 1, 1, "a test"));
+        SavedWorld saved = WorldJson.Read(WorldJson.Write(trained.Session, 1, Plan.GenVersion, "a test"));
         PlayerState kept = trained.Player.Keep();
         Check.Equal(37, saved.Player.Experience[(int)Skill.Ranged], "Experience in ranged is saved.");
         Check.Equal(kept.Experience[(int)Skill.Walking], saved.Player.Experience[(int)Skill.Walking], "And in walking.");

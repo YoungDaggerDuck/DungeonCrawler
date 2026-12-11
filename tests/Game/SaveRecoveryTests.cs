@@ -6,7 +6,7 @@
 // never waited for, and one that stays so is said to be out of reach; names not known are said, once; a
 // damaged region whose copy is older puts nothing in the world twice, and no number is given twice; a world
 // file that does not say its seed or save opens the copy before it; a recovery is said once, not at every
-// start; a save begun while its chunks come and go writes their latest; a region file of a newer game leaves
+// start; a save begun while its chunks come and go writes their latest; a region file of a later game leaves
 // the world alone; and a chunk put away as its file holds it is let go at once.
 
 using System.Text;
@@ -479,7 +479,7 @@ public static class SaveRecoveryTests
     }
 
     [Test]
-    public static void ARegionFileOfANewerGameLeavesTheWorldAlone()
+    public static void ARegionFileOfALaterGameLeavesTheWorldAlone()
     {
         using var temp = new TempFolder("recovery");
         var storage = new Storage(temp.Folder);
@@ -491,12 +491,20 @@ public static class SaveRecoveryTests
         string[] before = Directory.GetFiles(SavedGame.FolderOf(storage, "w"), "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(SavedGame.LockFile, StringComparison.Ordinal)).Order().ToArray();
         var contents = before.Select(File.ReadAllBytes).ToArray();
 
-        using OpenedWorld opened = SavedGame.Open(storage, "w", 3);
-        Check.Equal("world-1", opened.Name, "A world with a region file of a later format is a newer game's: a new world is begun beside it.");
-        Check.That(opened.Notices.Count == 1 && opened.Notices[0].Contains("newer version", StringComparison.Ordinal), $"The player is told why: {string.Join(" | ", opened.Notices)}");
+        string? said = null;
+        try
+        {
+            SavedGame.Open(storage, "w", 3).Dispose();
+        }
+        catch (WorldUnavailableException e)
+        {
+            said = e.Message;
+        }
+        Check.Equal(SavedGame.AnotherVersion("w", later: true), said, "A world with a region file of a later format is a later game's: it is not opened, and the player is told why.");
+        Check.That(!Directory.Exists(SavedGame.FolderOf(storage, "world-1")), "No new world is begun beside it.");
         string[] after = Directory.GetFiles(SavedGame.FolderOf(storage, "w"), "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(SavedGame.LockFile, StringComparison.Ordinal)).Order().ToArray();
         Check.That(before.SequenceEqual(after) && after.Select(File.ReadAllBytes).Zip(contents).All(p => p.First.AsSpan().SequenceEqual(p.Second)),
-            "Every file of the newer world is as it was: nothing set aside, nothing written.");
+            "Every file of the later world is as it was: nothing set aside, nothing written.");
 
         bool refused = false;
         try
@@ -507,7 +515,37 @@ public static class SaveRecoveryTests
         {
             refused = true;
         }
-        Check.That(refused, "Read alone, a region file of a later format is a newer game's, not a damaged file.");
+        Check.That(refused, "Read alone, a region file of a later format is a later game's, not a damaged file.");
+    }
+
+    [Test]
+    public static void AChunkWhoseFileIsHeldWaitsAndAskingChangesNothing()
+    {
+        using var temp = new TempFolder("recovery");
+        var storage = new Storage(temp.Folder);
+        // A world saved with chunks far from the start: its regions hold them.
+        using (OpenedWorld w = SavedGame.Begin(storage, 1, "w"))
+        {
+            w.Session.Commands.Run("/go mossdeep");
+            for (int i = 0; i < 30; i++) w.Session.Step();
+            Check.That(w.Saving.SaveNow().Done, "The world is saved with mossdeep in it.");
+        }
+        Plan plan = new(1);
+        (int x, int y) = plan.Map.MiddleOf(plan.Rules.IndexOf("mossdeep"));
+        int cx = Num.FloorDiv(x, Chunk.Size), cy = Num.FloorDiv(y, Chunk.Size);
+
+        // A keeper that has read nothing yet, of a session that has not opened the world.
+        var regions = new Regions(Path.Combine(SavedGame.FolderOf(storage, "w"), SavedGame.RegionsFolder), latestSave: 1);
+        _ = new GameSession(new World(1), new Mulberry32(1), 8, 8, null, regions);
+        (int rx, int ry, _) = RegionFile.Place(cx, cy);
+        string file = regions.PathOf(rx, ry);
+        Check.That(File.Exists(file), "The chunk's region file is there.");
+        Check.That(!regions.WaitsFor(cx, cy), "While nothing holds it, the chunk does not wait.");
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Check.That(regions.WaitsFor(cx, cy), "While another program holds its file, the chunk waits on it.");
+        Check.That(!regions.WaitsFor(cx, cy), "Let go of, it waits no more.");
+        Check.That(regions.Reads == 0 && regions.RegionsKept == 0 && regions.Problems.Count == 0, "Asking read nothing, kept nothing and told nobody anything.");
+        Check.That(!regions.WaitsFor(cx + 1000, cy), "A chunk of no region file does not wait.");
     }
 
     [Test]

@@ -124,14 +124,15 @@ Sheets of the art come from the art lab, with ours beside the references.
 the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
 work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
 the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
-world (`window.png`) and the newest thing to see (`crafting.png`), and the README and any doc that shows the
+world (`window.png`) and the newest thing to see (now `border.png`, a border of the ring's biomes), and the README and any doc that shows the
 game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
 ### Anything a seed decides goes through three doors
 
 `Mulberry32` for one number after another, `Hash.Hash2` for a number at a place, `Noise` for smooth fields; and
-`StableMath` for `Sin`, `Cos` and `Pow`. Nothing a seed decides uses `System.Random` or `Math.Sin`.
+`StableMath` for `Sin`, `Cos` and `Pow` (never in generation). A name becomes a number by `Hash.Text`, never
+`GetHashCode`. Nothing a seed decides uses `System.Random` or `Math.Sin`.
 Shown by: `src/Engine.Core/Core/`, `tests/Engine/RandomTests.cs`.
 
 ### A kind of thing is a line in a table
@@ -200,8 +201,10 @@ Shown by: `src/Game.Client/Art/FigureArt.cs`, `docs/art/style.md`, decision 0015
 `tools/artlab.sh` paints the art in stress scenes, measures it and the owner's reference pictures with the
 same measures, scores the one against the other, checks the owner's rules, and writes a report and sheets to
 `build/artlab`. A round that is judged good is pinned (`docs/art/scores.json`) and written up
-(`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned.
-Shown by: `tools/ArtLab/`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
+(`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned. What has no reference
+is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`, and
+`biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`).
+Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
 
 ### A small picture is rows of letters and a palette
 
@@ -245,7 +248,8 @@ Shown by: `src/Game.Sim/Sim/GameSession.cs`, `Digging.cs`, `Drops.cs`.
 
 ### A creature is its states, each a file
 
-A kind of creature is a line in `Creatures`. `Mobs` spawns, steps, moves and removes them all. A state is a
+A kind of creature is a line in `Creatures`; one may wear another's figure (`Figure`) in a palette of its own
+name. `Mobs` spawns, steps, moves and removes them all. A state is a
 file with one function, `Chase.Step(mob, kind, session, dt)`, which gives back the state to be in next. What
 only one state needs is in that state's own record on the creature.
 Shown by: `src/Game.Sim/Sim/Mobs.cs`, `Mob.cs`, `States/Chase.cs`, `States/Attack.cs`.
@@ -285,10 +289,10 @@ Shown by: `src/Game.Client/Program/Playing.cs`, `App.cs`, `tests/Support/Hands.c
 `Running` is the game from its first screen: the title menu (`TitleMenu`, over `Front`, the start room of a
 world never saved), or a `Playing`, and the moves between them. Leaving a world goes through
 `Playing.Close()`. A world that cannot be opened now leaves the title as it is, and the title says why
-(`WorldUnavailableException`). The window owns a `Running`; a test of the title drives one with frames of plain input,
-and a test of play uses `Hands` over a `Playing` as before. `WindowShots` saves a window's frames for tests
-that want pictures.
-Shown by: `src/Game.Client/Program/Running.cs`, `Front.cs`, `src/Game.Client/Ui/TitleMenu.cs`, `tests/Game/TitleTests.cs`, `tests/Support/WindowShots.cs`.
+(`WorldUnavailableException`). The window owns a `Running`; a test of the title drives one with frames of plain input
+(`TitleDriver`), and a test of play uses `Hands` over a `Playing` as before. `WindowShots` saves a window's frames
+for tests that want pictures.
+Shown by: `src/Game.Client/Program/Running.cs`, `Front.cs`, `src/Game.Client/Ui/TitleMenu.cs`, `tests/Support/TitleDriver.cs`, `tests/Game/TitleTests.cs`, `tests/Game/VersionTests.cs`, `tests/Support/WindowShots.cs`.
 
 ### What moves is drawn between ticks, by looking
 
@@ -392,14 +396,33 @@ Shown by: `src/Game.Sim/Sim/Note.cs`, `src/Game.Client/Ui/Notes.cs`, `Chat.cs`.
 A command is a line of the chat that begins with a /, sent as an order; the session carries it out and answers
 with a note. Each command is a file of its own, chosen by a switch on its first word; kinds are found by name,
 title or beginning, and a beginning of several is answered with them to choose from.
-No command draws from the random source.
-Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts, `tests/Game/CommandTests.cs`.
+No command draws from the random source. A command that moves the player (`/go`) asks the keeper first whether
+the world there can be read (`IChunkKeeper.WaitsFor`), makes it as a jump does (`Generation.EnsureAround`), and
+stands the player on what the world has open now, not on what generation made.
+Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts (`Commands.Go.cs`), `tests/Game/CommandTests.cs`.
 
 ### Content names things by string
 
 An item names the tile it places, and a tile the item it drops, by name. The layer above looks the name up; a
 test checks that every name is answered and every item has its picture.
 Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInTheTablesIsAnswered`.
+
+### A biome is a line in a table, resolved once
+
+A biome (`BiomeKind`) names its zone, its rock and grounds, its rules of noise, what lies loose and what lives
+there, all by string; the world's shape is a table of zones (`WorldShape`), and the two together are the world's
+tables (`WorldTables`). A plan resolves them once (`BiomeRules`): names to ids, rules to fields with their salts,
+and anything not answered refused with a sentence. The passes read only what is resolved. A test makes a world
+from tables of its own by handing them to the plan (`TestTables`). A tile's biome is the first pass: the plan's
+`BiomeMap`, from the seed and the place alone, by zones, a warp and sectors round a whole-number bearing.
+The map is where things *begin*: what generation makes at a place. The biome a place is *felt* to be once the
+world is played, counted from the tiles round it, comes with milestone 14 (m14-living), and is what spawning,
+growth and spread will read; until then a biome's creatures are generation's, and interim (decision 0049).
+The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone) and its names
+(`Ui/WorldMapView`) are what `--overview` saves.
+Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,
+`BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `src/Game.Client/Rendering/WorldMap.cs`, `src/Game.Client/Ui/WorldMapView.cs`,
+`tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, `tests/Game/OverviewTests.cs`, decisions 0046 and 0047.
 
 ### A world is a plan, and chunks made from it alone
 
@@ -408,15 +431,28 @@ Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInThe
 to chunk, so chunks come out the same in any order. Each part of the plan has a generator of its own, seeded
 from the seed and the part's number. Nothing in `Game.Gen` takes a sine, a cosine or a power. `Generation`
 (a system of the session) makes chunks as the player comes near, a few to a tick, and puts what lives in a
-chunk there when it is made; a chunk made before and put away is brought back instead, and nothing is put in
-it again.
-Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
+chunk there when it is made (`Life.In`); a chunk made before and put away is brought back instead, and nothing
+is put in it again.
+Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `Life.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
+
+### Generation is passes over a tile
+
+A tile is built by passes, each a file with one function, `Cave.Apply(plan, x, y, ref cell)`, run in the order
+`ChunkGen.Cell` writes out, top to bottom, as `GameSession.Step` writes out a tick. A pass writes into a `Cell`
+(the tile's layers and the few facts a later pass reads) and reads only what earlier passes wrote. A pass never
+reads the world: one that reads past its tile (`Loose`, the four beside it) reads its neighbours' earlier
+passes worked out again, so `Make` works them out over the chunk and an apron round it (`ChunkGen.Apron`), and
+`Tile` for one tile; the two agree. Which pass beats which (a torch beats a pit; the start room beats all; a
+loose rule applies when its condition and roll both pass) is a rule a test holds over many seeds, not only the
+golden ones.
+Shown by: `src/Game.Sim/Gen/ChunkGen.cs`, `Cell.cs`, `Cave.cs`, `Ways.cs`, `Pits.cs`, `Lay.cs`, `Loose.cs`,
+`tests/Game/GenTests.cs` (`EveryPlannedTorchStands`, `TheStartRoomIsAsItIsWrittenAndNothingElseLiesInIt`), decision 0045.
 
 ### A set piece is a map written as text, stamped in by each chunk it touches
 
-`StartRoom.Map` is rows of letters; `?` leaves whatever the cave has. `ChunkGen.Tile` asks it last, so it
-overrules the cave. The plan keeps passages from crossing it.
-Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `ChunkGen.cs`.
+`StartRoom.Map` is rows of letters; `?` leaves whatever the cave has. The `Lay` pass stamps it last, so it
+overrules the cave, and nothing lies loose in its rectangle. The plan keeps passages from crossing it.
+Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `Lay.cs`.
 
 ### A kept file is written whole, and read with the copy before it
 
@@ -463,12 +499,14 @@ Shown by: `src/Game.Sim/Saves/Saving.cs`, `SaveJob.cs`, `SaveResult.cs`, `Region
 
 `SavedGame.Open` holds the world's `.lock` (`Storage.Hold`), reads `world.json`, and looks over every region
 file before anything else is read: one from a save later than `world.json`'s did not finish, and is set aside
-with the copy before it put back; one of a newer format leaves the world alone. Then the chunks `world.json`
+with the copy before it put back. A world opens only in the version of the game that began it: a `world.json` of
+another format or begun with another generation, or a region file of a later format, is another version's
+(`AnotherVersionException`), and the world is not opened and not touched (decision 0050). Then the chunks `world.json`
 lists come back without what their records hold besides, and the rest come back as the player walks, from
 files of that save or before. An `OpenedWorld` is let go of (`Dispose`) before the world is opened again: the
 window does it on closing (`Playing.Close`), a test does it itself. What the file system refuses at opening is
 tried a few times (`SavedGame.Tries`); a world that still cannot be opened is not opened at all
-(`WorldUnavailableException`), and the window plays a new world unsaved, leaving the settings alone. A region
+(`WorldUnavailableException`): the title stays and says why, leaving the settings alone. A region
 file that cannot be read during play is tried again every 30 ticks, never by waiting. Each way a save went
 wrong that review found has a test of its own.
 Shown by: `src/Game.Sim/Saves/SavedGame.cs`, `Regions.cs`, `OpenedWorld.cs`, `WorldUnavailableException.cs`,
@@ -501,10 +539,13 @@ Shown by: `src/Game.Client/Ui/Notices.cs`, `NoticeView.cs`, `src/Game.Sim/Saves/
 
 ### Golden worlds are pinned on purpose
 
-A fixed set of seeds is pinned by a hash of every layer, and two are kept in full as text in `tests/Golden/`.
-A test that fails says what the hashes are now and which tiles differ. To change generation on purpose: raise
-`Plan.GenVersion`, paste the new hashes into `GenTests.Golden`, and copy `build/golden/*.txt` over
-`tests/Golden/`. The rules every world must keep are checked for every golden seed.
+A fixed set of seeds is pinned by a hash of every layer of the golden area (16 by 16 chunks round the centre)
+and of a border window (6 by 6 chunks where two biomes of the ring meet), and two seeds are kept in full as text
+in `tests/Golden/` (`world-n.txt`, `border-n.txt`). A test that fails says what the hashes are now and which
+tiles differ. To change generation on purpose: raise `Plan.GenVersion` to the next number of the milestone's
+range (decision 0050), paste the new hashes into `GenTests.Golden`, and copy `build/golden/*.txt` over
+`tests/Golden/`. The rules every world must keep are checked for every golden seed: every tile its biome's rock
+or floor, what lies loose by its biome's rules, each biome of the ring open in the window, the great wall whole.
 Shown by: `tests/Game/GenTests.cs`, `tests/Golden/`.
 
 ### A test world is a map written as text
