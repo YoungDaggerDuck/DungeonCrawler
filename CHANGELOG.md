@@ -4,6 +4,17 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### The way of working
+
+- `docs/work/process.md`: every milestone is made by a lead (the main session), a fresh builder (Opus, effort
+  high) a step at a time in a worktree of its own, and a fresh reviewer (Opus, effort xhigh) that probes and
+  mutates and writes its findings to a file, round after round until no must-fix is left (three at most). One
+  builder and one reviewer at a time, pipelined; no agent a fork of the lead. Briefs, plans, progress logs and
+  reviews are files in `docs/work/<id>/`, and `docs/work/board.md` says what runs, so that work stopped by a
+  usage limit is taken up again from the files.
+- The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
+  and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
+
 ### Milestone 10: crafting, and the title menu
 
 - Recipes are a table (decision 0036): what is made, of what, and at which station, by name. A making is an
