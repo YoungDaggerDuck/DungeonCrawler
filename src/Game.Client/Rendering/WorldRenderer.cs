@@ -102,6 +102,15 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>Chunks painted in the last frame. A still view paints none.</summary>
     public int ChunksPainted { get; private set; }
 
+    /// <summary>
+    /// Tiles painted since the last frame began, in it and ahead of it: what a frame's painting cost. A
+    /// whole chunk is 256. Walking, it stays near one strip of a chunk painted ahead (AheadRows).
+    /// </summary>
+    public int TilesPainted { get; private set; }
+
+    /// <summary>How many rows of a chunk's tiles are painted ahead in one call: a quarter of a chunk.</summary>
+    public const int AheadRows = 4;
+
     /// <summary>Quads drawn in the standing pass of the last frame.</summary>
     public int StandingDrawn { get; private set; }
 
@@ -157,7 +166,13 @@ public sealed class WorldRenderer : IDisposable
         for (int dy = -1; dy <= 1; dy++)
             for (int dx = -1; dx <= 1; dx++)
                 if (baked.TryGetValue(Key(chunk.Cx + dx, chunk.Cy + dy), out BakedChunk? near)) near.MarkAllDirty();
-        stamps.Clear(); // walls came or went somewhere: every stamp is worked out again when next wanted
+        // Walls came or went there: the stamps that reach into the chunk are worked out again when next
+        // wanted. The rest stand, so that a world growing far from the view costs the view nothing.
+        List<(int, int)>? stale = null;
+        foreach (var (place, stamp) in stamps)
+            if (stamp.Touches(chunk.TileX, chunk.TileY, Chunk.Size)) (stale ??= []).Add(place);
+        if (stale != null)
+            foreach (var place in stale) stamps.Remove(place);
     }
 
     // The baked chunk at a place, painted now if it is new or out of date. Nothing where the world has no chunk.
@@ -177,6 +192,7 @@ public sealed class WorldRenderer : IDisposable
         }
         if (chunk.Dirty)
         {
+            TilesPainted += chunk.DirtyCount;
             ChunkBaker.Bake(world, chunk);
             ChunksPainted++;
         }
@@ -193,6 +209,7 @@ public sealed class WorldRenderer : IDisposable
     {
         frame++;
         ChunksPainted = 0;
+        TilesPainted = 0;
         StampsMade = 0;
         int s = view.S;
 
@@ -469,8 +486,9 @@ public sealed class WorldRenderer : IDisposable
     }
 
     /// <summary>
-    /// With time to spare, paints one chunk that is about to come into view: just outside it, on the side
-    /// the camera is moving towards first. Never more than one a call. Gives back whether one was painted.
+    /// With time to spare, paints a strip of one chunk that is about to come into view: just outside it, on
+    /// the side the camera is moving towards first. A chunk takes a few calls, and is finished at once if
+    /// the view reaches it before then. Never more than one strip a call. Gives back whether anything was painted.
     /// </summary>
     public bool PaintAhead(in View view, double movingX, double movingY)
     {
@@ -485,15 +503,25 @@ public sealed class WorldRenderer : IDisposable
             {
                 bool ring = cx == cx0 || cx == cx1 || cy == cy0 || cy == cy1;
                 if (!ring || world.GetChunk(cx, cy) == null) continue;
-                if (baked.TryGetValue(Key(cx, cy), out BakedChunk? have) && !have.Dirty) continue;
-                double score = (cx - midX) * movingX + (cy - midY) * movingY;
+                bool begun = baked.TryGetValue(Key(cx, cy), out BakedChunk? have);
+                if (begun && !have!.Dirty) continue;
+                // One that is begun is finished before another is started.
+                double score = (cx - midX) * movingX + (cy - midY) * movingY + (begun && have!.DirtyCount < Chunk.Area ? 1e6 : 0);
                 if (score > bestScore) (best, bestScore) = ((cx, cy), score);
             }
         }
         if (best is not { } next) return false;
-        int painted = ChunksPainted;
-        Baked(next.X, next.Y);
-        ChunksPainted = painted;
+        long key = Key(next.X, next.Y);
+        if (!baked.TryGetValue(key, out BakedChunk? chunk))
+        {
+            chunk = spare.Count > 0 ? spare.Pop() : new BakedChunk();
+            chunk.MoveTo(next.X, next.Y);
+            baked[key] = chunk;
+        }
+        int before = chunk.DirtyCount;
+        ChunkBaker.Bake(world, chunk, AheadRows);
+        TilesPainted += before - chunk.DirtyCount;
+        chunk.LastSeen = frame;
         return true;
     }
 

@@ -33,7 +33,7 @@ Inside `Game.Sim` and `Game.Client` the layers are folders, and a lower one neve
 ```
 Game.Sim/Content     what things are: tables of records. Data only            Tiles.cs, TileKind.cs
 Game.Sim/Worlds      tiles in chunks, the one door for change                 World.cs, Chunk.cs
-Game.Sim/Gen         worlds from a seed; maps written as text                 TextMap.cs
+Game.Sim/Gen         worlds from a seed; maps written as text                 Plan.cs, ChunkGen.cs, StartRoom.cs, TextMap.cs
 Game.Sim/Sim         the session and its systems: everything that happens       GameSession.cs, Player.cs, Body.cs
 ------------------   the compiler holds this line
 Game.Client/Art      every picture of a thing, painted in code                ArtLibrary.cs is the one door
@@ -41,7 +41,7 @@ Game.Client/Art/Terrain  ground and walls, painted from the world             Te
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
 Game.Client/Input    keys, mouse and gamepad turned into the player's intents   Controls.cs
 Game.Client/Ui       the interface, drawn from a layout                         HotbarLayout.cs, HotbarView.cs
-Game.Client/Program  the window, the frame, the command line, the demo world    App.cs, Ticker.cs
+Game.Client/Program  the game without its window, the window, the command line  Playing.cs, App.cs, Ticker.cs
 ```
 
 ## Every new thing answers four questions
@@ -233,6 +233,15 @@ tile, holds something, and steps for some seconds or until something comes true.
 gives the same hash.
 Shown by: `tests/Support/Play.cs`, `tests/Game/PlayTests.cs`.
 
+### The game is played without its window, and a test plays it with keys
+
+`Playing` is the session, the controls, the ticker, the camera and the scene: a frame's input in, its ticks
+and its view out, with no window. `App` owns one and adds the window and the drawing. `Hands` owns one too and
+feeds it the hardware's state as plain data (keys, a pointer kept over a place in the world, a gamepad), so a
+test plays through the code the window plays through. It walks as a player does and finds its way by
+searching the tiles. `Play` is for tests of the simulation alone; `Hands` is for tests of the game.
+Shown by: `src/Game.Client/Program/Playing.cs`, `App.cs`, `tests/Support/Hands.cs`, `tests/Game/FirstPlayableTests.cs`, `FirstPlayableFilmTests.cs`.
+
 ### What moves is drawn between ticks, by looking
 
 The simulation steps in fixed ticks (`Ticker`); `Scene` makes the frame's movers, lights and marks from the
@@ -244,13 +253,37 @@ Shown by: `src/Game.Client/Program/Ticker.cs`, `src/Game.Client/Rendering/Scene.
 
 A layout is a record of every position, worked out from the window's size and the interface's scale. Drawing
 and clicking read the same record. The interface acts on input first, and a click it takes never reaches the world.
-Shown by: `src/Game.Client/Ui/HotbarLayout.cs`, `HotbarView.cs`, `src/Game.Client/Program/App.cs` (`Update`).
+Shown by: `src/Game.Client/Ui/HotbarLayout.cs`, `HotbarView.cs`, `src/Game.Client/Program/Playing.cs` (`Update`).
 
 ### Content names things by string
 
 An item names the tile it places, and a tile the item it drops, by name. The layer above looks the name up; a
 test checks that every name is answered and every item has its picture.
 Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInTheTablesIsAnswered`.
+
+### A world is a plan, and chunks made from it alone
+
+`new Plan(seed)` decides once what is where: chambers, passages, creatures, as lists that the simulation asks.
+`ChunkGen.Make(plan, cx, cy)` is a pure function: noise by position and the plan, nothing carried from chunk
+to chunk, so chunks come out the same in any order. Each part of the plan has a generator of its own, seeded
+from the seed and the part's number. Nothing in `Game.Gen` takes a sine, a cosine or a power. `Generation`
+(a system of the session) makes chunks as the player comes near, a few to a tick, and puts what lives in a
+chunk there when it is made.
+Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
+
+### A set piece is a map written as text, stamped in by each chunk it touches
+
+`StartRoom.Map` is rows of letters; `?` leaves whatever the cave has. `ChunkGen.Tile` asks it last, so it
+overrules the cave. The plan keeps passages from crossing it.
+Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `ChunkGen.cs`.
+
+### Golden worlds are pinned on purpose
+
+A fixed set of seeds is pinned by a hash of every layer, and two are kept in full as text in `tests/Golden/`.
+A test that fails says what the hashes are now and which tiles differ. To change generation on purpose: raise
+`Plan.GenVersion`, paste the new hashes into `GenTests.Golden`, and copy `build/golden/*.txt` over
+`tests/Golden/`. The rules every world must keep are checked for every golden seed.
+Shown by: `tests/Game/GenTests.cs`, `tests/Golden/`.
 
 ### A test world is a map written as text
 

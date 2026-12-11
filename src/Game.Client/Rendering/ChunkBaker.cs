@@ -20,14 +20,25 @@ public static class ChunkBaker
     /// <summary>How far a change reaches: the tiles within this many tiles of it are painted again.</summary>
     public const int Reach = TerrainPainter.Reads;
 
-    /// <summary>Paints whatever of a baked chunk is out of date, and makes its lists afresh.</summary>
-    public static void Bake(World world, BakedChunk baked)
+    /// <summary>
+    /// Paints whatever of a baked chunk is out of date, and makes its lists afresh. With `rows`, it paints
+    /// that many rows of tiles at most and leaves the rest out of date, so that a chunk not yet wanted can
+    /// be painted a strip at a time. It gives back whether the chunk is now wholly up to date; until it is,
+    /// its lists are not made and it is not to be drawn.
+    /// </summary>
+    public static bool Bake(World world, BakedChunk baked, int rows = int.MaxValue)
     {
-        if (!baked.Dirty) return;
+        if (!baked.Dirty) return true;
         int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
         (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
-        TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + dy1);
-        TerrainPainter.PaintFaces(world, baked.Faces, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + dy1);
+        int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
+        TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+        TerrainPainter.PaintFaces(world, baked.Faces, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+        if (last < dy1)
+        {
+            baked.MarkPaintedDownTo(last);
+            return false;
+        }
 
         baked.Faced.Clear();
         baked.Objects.Clear();
@@ -50,5 +61,6 @@ public static class ChunkBaker
             }
         }
         baked.MarkClean();
+        return true;
     }
 }

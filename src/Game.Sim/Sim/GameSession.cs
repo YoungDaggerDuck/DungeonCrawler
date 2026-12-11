@@ -7,6 +7,7 @@
 // session is given, so the same world, the same seed and the same intents play out the same every time.
 
 using Engine;
+using Game.Gen;
 using Game.Worlds;
 
 namespace Game.Sim;
@@ -27,6 +28,7 @@ public sealed class GameSession
     /// <summary>How many ticks there have been.</summary>
     public long TickNo { get; private set; }
 
+    public Generation Generation { get; }
     public Player Player { get; }
     public Fighting Fighting { get; }
     public Mobs Mobs { get; }
@@ -41,8 +43,11 @@ public sealed class GameSession
     /// <summary>Raised for everything that could be heard. Nothing listens yet.</summary>
     public event Action<SoundEvent>? Sounded;
 
-    /// <summary>A session in a world, with the player standing at a place given in art pixels.</summary>
-    public GameSession(World world, Mulberry32 random, double startX, double startY)
+    /// <summary>
+    /// A session in a world, with the player standing at a place given in art pixels. With a plan, the world
+    /// is made from it as the player comes near; without one, the world is as it was handed in.
+    /// </summary>
+    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null)
     {
         World = world;
         Random = random;
@@ -53,6 +58,8 @@ public sealed class GameSession
         Digging = new Digging(this);
         Building = new Building(this);
         Drops = new Drops(this);
+        Generation = new Generation(this, plan);
+        Generation.EnsureAround(startX, startY);
     }
 
     public void Sound(string name, double x, double y) => Sounded?.Invoke(new SoundEvent(name, x, y));
@@ -63,6 +70,7 @@ public sealed class GameSession
         Clock += dt;
         TickNo++;
 
+        Generation.Step();   // the world is there before anything happens in it
         Fighting.Gather();   // what can be hit this tick, and where
         Player.Step(Input, dt);
         Mobs.Step(dt);

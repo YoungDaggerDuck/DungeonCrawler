@@ -32,7 +32,7 @@ public static class Program
             Console.WriteLine(Options.Usage);
             return 0;
         }
-        if (options.Overview != null) return PaintOverview(options.Overview);
+        if (options.Overview != null) return PaintOverview(options.Overview, options.Seed ?? 1);
 
         Environment.SetEnvironmentVariable("FNA_GRAPHICS_ENABLE_HIGHDPI", "1");
         // Keys go by their place on the keyboard, not by what a layout prints on them (engine guide §9).
@@ -74,13 +74,20 @@ public static class Program
         }
     }
 
-    // --overview: paints a stretch of world to a picture, with no window.
-    static int PaintOverview(string path)
+    // --overview: paints the whole first area of a seed to a picture, with no window.
+    static int PaintOverview(string path, int seed)
     {
         try
         {
-            (Worlds.World world, _, _) = DemoWorld.Make();
-            Engine.Graphics.PixelCanvas picture = Rendering.Overview.Paint(world, new Art.ArtLibrary(), 0, 0, DemoWorld.Map.Width, DemoWorld.Map.Height);
+            // The whole first area of the seed's world: every chunk the plan's disc touches, in full light.
+            var plan = new Gen.Plan(seed);
+            var world = new Worlds.World(seed);
+            int chunks = (Gen.Plan.Radius + Worlds.Chunk.Size - 1) / Worlds.Chunk.Size + 1;
+            for (int cy = -chunks; cy < chunks; cy++)
+                for (int cx = -chunks; cx < chunks; cx++)
+                    world.AddChunk(Gen.ChunkGen.Make(plan, cx, cy));
+            int tiles = chunks * Worlds.Chunk.Size;
+            Engine.Graphics.PixelCanvas picture = Rendering.Overview.Paint(world, new Art.ArtLibrary(), -tiles, -tiles, tiles * 2, tiles * 2);
             Engine.Graphics.Png.Write(path, picture);
             return 0;
         }

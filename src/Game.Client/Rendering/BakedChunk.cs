@@ -72,5 +72,11 @@ public sealed class BakedChunk
         else (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (Math.Min(dirtyX0, x0), Math.Min(dirtyY0, y0), Math.Max(dirtyX1, x1), Math.Max(dirtyY1, y1));
     }
 
+    /// <summary>How many tiles are out of date.</summary>
+    public int DirtyCount => Dirty ? (dirtyX1 - dirtyX0 + 1) * (dirtyY1 - dirtyY0 + 1) : 0;
+
+    /// <summary>The rows of what was out of date, down to this one, have been painted: the rest still wait.</summary>
+    public void MarkPaintedDownTo(int row) => dirtyY0 = row + 1;
+
     public void MarkClean() => (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (0, 0, -1, -1);
 }

@@ -4,6 +4,20 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 7: a first area, and the first playable
+
+- A world from a seed: a plan (chambers chosen by cost, passages that join every one, what lives where), and
+  chunks made from the plan and their place alone, in any order.
+- The world is made as the player walks: the chunks next to theirs at once, the rest two to a tick.
+- A start room written by hand and stamped into every world: a torch-lit hall with earth to dig, a pillar of
+  stone, fences to shoot over, a dark closet, and a mossback penned behind a fence.
+- Golden worlds: twelve seeds pinned by hash, two kept in full as text, and the rules every world must keep.
+- `sandbox --seed n` plays a generated world; `--overview` paints a seed's whole first area.
+- `Playing`: the game without its window, which the window and the tests both run.
+- A scripted test plays the whole first playable with keys, a pointer and a gamepad, and a film of it is
+  taken through the real renderer.
+- Chunks about to come into view are painted a strip a frame, so walking far never makes a frame long.
+
 ### Milestone 6: fighting
 
 - Layers of collision: a fence stops feet and not shots; a pit stops feet and nothing else.

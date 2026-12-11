@@ -51,6 +51,9 @@ public sealed class TextMap
         _ => (Tiles.EarthGround, Tiles.None, Tiles.None),
     };
 
+    /// <summary>The letter at a place of the map. Outside it, a space.</summary>
+    public char Letter(int x, int y) => y >= 0 && y < rows.Length && x >= 0 && x < rows[y].Length ? rows[y][x] : ' ';
+
     /// <summary>What the map has at a place of its own, or nothing outside it.</summary>
     public (ushort Ground, ushort Wall, ushort Object) At(int x, int y) =>
         y >= 0 && y < rows.Length && x >= 0 && x < rows[y].Length ? Meaning(rows[y][x]) : (Tiles.None, Tiles.None, Tiles.None);
