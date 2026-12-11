@@ -260,6 +260,24 @@ public static partial class Subjects
         "e........e,,,,,,,,,,,,ee",
         "eeeeeeeeeeeeeeeeeeeeeeee");
 
+    /// <summary>
+    /// Every new kind of wall and ground meeting each other and clay, slate and rimstone (decisions 0046 and 0047):
+    /// mossrock (k) on loam (j), basalt (b) on ash (h), deeprock (d) on rimstone ground (;), and a glowcap (g).
+    /// Where a wall of one biome stands on another biome's ground, the owner sees it here.
+    /// </summary>
+    public static readonly TextMap Borders = new(
+        "kkkkkkkkbbbbbbbbdddddddd",
+        "kjjjjgjkhhhhhhhbd;;;;;;d",
+        "kjjkkjjbbhhhhhbb;;;dd;;d",
+        "kjjjjjjjjhhhhhhh;;;dd;;d",
+        "k...kk...,,bb,,,;;%%;;;d",
+        "k.......j,,,,,,h;;%%;;;d",
+        "keeee...jjjj,,,hhh;;;;;d",
+        "k#e.e##.jjjgjjhhhhh;;;dd",
+        "k.......kkkk..bbbb.....d",
+        "k.,,,,.........;;;;....d",
+        "kkkkkkkkbbbbbbbbdddddddd");
+
     /// <summary>The stress scenes, painted as the overview paints them, with their names.</summary>
     public static List<(string Name, PixelCanvas Picture)> Stress()
     {
@@ -268,6 +286,7 @@ public static partial class Subjects
         {
             ("meetings", Overview.Paint(Meetings.ToWorld(), art, 0, 0, Meetings.Width, Meetings.Height)),
             ("walls", Overview.Paint(Walls.ToWorld(), art, 0, 0, Walls.Width, Walls.Height)),
+            ("borders", Overview.Paint(Borders.ToWorld(), art, 0, 0, Borders.Width, Borders.Height)),
         };
         // A scattering of everything: nothing here is designed, so whatever can go wrong with a neighbour does.
         var random = new Engine.Mulberry32(2026);

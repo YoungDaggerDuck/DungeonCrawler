@@ -5,6 +5,8 @@
 //   terrain.png     our terrain, plain and under a torch, beside the references' terrain; and the stress scenes
 //   creatures.png   our figures and things beside the references' creatures
 //   cohesive.png    our screens beside the references' screens
+//   interface.png   our interface beside the reference's hotbar and bars
+//   biomes.png      our biomes as the game shows them, and across each border between them (Subjects.Biomes.cs)
 
 using System.Globalization;
 using System.Text;
@@ -26,6 +28,16 @@ public static class Report
         Png.Write(Path.Combine(folder, "creatures.png"), Creatures(result));
         if (result.Ours.Any(s => s.Kind == "scene")) Png.Write(Path.Combine(folder, "cohesive.png"), Cohesive(result));
         if (result.Ours.Any(s => s.Group == "interface")) Png.Write(Path.Combine(folder, "interface.png"), Interface(result));
+        Png.Write(Path.Combine(folder, "biomes.png"), Biomes());
+    }
+
+    // The biomes as the game shows them, for the owner: no reference shows them, so nothing here is scored.
+    static PixelCanvas Biomes()
+    {
+        var sheet = new Sheet(1560, Paper);
+        sheet.Heading("OUR BIOMES, SEED 1, UNDER A TORCH: EACH AT ITS MIDDLE, EACH BAND AT ITS INNER BORDER, AND ACROSS EACH BORDER");
+        foreach ((string name, PixelCanvas picture) in Subjects.Biomes()) sheet.Add(name, picture, 3);
+        return sheet.Paint();
     }
 
     /// <summary>A few lines saying where the art stands: for the console, and for the log of rounds.</summary>

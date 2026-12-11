@@ -6,7 +6,6 @@
 // be read just now (IChunkKeeper.WaitsFor); and, after, if there is nowhere to stand. It draws no chance.
 
 using Engine;
-using Game.Content;
 using Game.Gen;
 using Game.Worlds;
 
@@ -56,7 +55,7 @@ public sealed partial class Commands
                 return;
             }
             (int mx, int my) = plan.Map.MiddleOf(id);
-            if (OpenNear(plan, id, mx, my) is not { } open)
+            if (ChunkGen.OpenNear(plan, id, mx, my, GoSeeks) is not { } open)
             {
                 Refuse($"There is no open ground near the middle of {title}.");
                 return;
@@ -88,28 +87,8 @@ public sealed partial class Commands
     static (ushort Id, string Name, string Title)[] BiomeNames(Plan plan) =>
         [.. plan.Rules.Biomes.Select((b, i) => ((ushort)i, b.Kind.Name, b.Kind.Title))];
 
-    // The nearest tile to a place, within GoSeeks, that generation makes open ground of a biome with nothing on
-    // it that stops feet: by squares growing outwards, ties to the lower row, then the column further west.
-    static (int X, int Y)? OpenNear(Plan plan, int biome, int x, int y)
-    {
-        for (int r = 0; r <= GoSeeks; r++)
-        {
-            (int X, int Y, long Far)? best = null;
-            for (int j = -r; j <= r; j++)
-                for (int i = -r; i <= r; i++)
-                {
-                    if (Math.Max(Math.Abs(i), Math.Abs(j)) != r || plan.Map.At(x + i, y + j).Biome != biome) continue;
-                    (ushort ground, ushort wall, ushort obj) = ChunkGen.Tile(plan, x + i, y + j);
-                    if (ground == Tiles.None || wall != Tiles.None || Tiles.Of(obj).Blocks) continue;
-                    long far = (long)i * i + (long)j * j;
-                    if (best is not { } b || far < b.Far || (far == b.Far && (y + j < b.Y || (y + j == b.Y && x + i < b.X)))) best = (x + i, y + j, far);
-                }
-            if (best is { } found) return (found.X, found.Y);
-        }
-        return null;
-    }
-
-    // The nearest tile to a place, within GoLands, that the world has open to feet now, ties as above.
+    // The nearest tile to a place, within GoLands, that the world has open to feet now: by squares growing
+    // outwards, ties to the lower row, then the column further west.
     (int X, int Y)? Landing((int X, int Y) at)
     {
         (int X, int Y, long Far)? best = null;

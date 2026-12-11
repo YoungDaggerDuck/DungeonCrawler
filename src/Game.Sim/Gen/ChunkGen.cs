@@ -57,6 +57,30 @@ public static class ChunkGen
         return cell.Layers;
     }
 
+    /// <summary>
+    /// The nearest tile to a place, within so many tiles across or down, that generation makes open ground of a
+    /// biome with nothing on it that stops feet: by squares growing outwards, ties to the lower row, then the
+    /// column further west. For finding a biome's ground (the console's /go, the art lab), never for deciding a tile.
+    /// </summary>
+    public static (int X, int Y)? OpenNear(Plan plan, int biome, int x, int y, int within)
+    {
+        for (int r = 0; r <= within; r++)
+        {
+            (int X, int Y, long Far)? best = null;
+            for (int j = -r; j <= r; j++)
+                for (int i = -r; i <= r; i++)
+                {
+                    if (Math.Max(Math.Abs(i), Math.Abs(j)) != r || plan.Map.At(x + i, y + j).Biome != biome) continue;
+                    (ushort ground, ushort wall, ushort obj) = Tile(plan, x + i, y + j);
+                    if (ground == Tiles.None || wall != Tiles.None || Tiles.Of(obj).Blocks) continue;
+                    long far = (long)i * i + (long)j * j;
+                    if (best is not { } b || far < b.Far || (far == b.Far && (y + j < b.Y || (y + j == b.Y && x + i < b.X)))) best = (x + i, y + j, far);
+                }
+            if (best is { } found) return (found.X, found.Y);
+        }
+        return null;
+    }
+
     /// <summary>A tile as the passes that read nothing past it leave it: everything but what lies loose.</summary>
     public static Cell Cell(Plan plan, int x, int y)
     {
