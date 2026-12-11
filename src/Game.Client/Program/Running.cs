@@ -25,6 +25,7 @@ public sealed class Running
     Options options;
     readonly ArtLibrary art;
     readonly Func<int> newSeed;
+    readonly Func<Storage, string?> latestWorld;
     readonly Storage storage;
     int width, height;
 
@@ -62,10 +63,15 @@ public sealed class Running
     /// Starts the game for a window of a size: at the title, or, with --seed or --continue, in a world. `newSeed`
     /// gives the seed a new world is offered (tests give one, so that they play the same world every time).
     /// </summary>
-    public Running(Options options, ArtLibrary art, int width, int height, Func<int>? newSeed = null)
+    /// <summary>
+    /// The title over the world played last, or a world played at once. `newSeed` gives a new world's seed, and
+    /// `latestWorld` finds the world saved last in the data folder (SavedGame.MostRecent): tests give their own.
+    /// </summary>
+    public Running(Options options, ArtLibrary art, int width, int height, Func<int>? newSeed = null, Func<Storage, string?>? latestWorld = null)
     {
         (this.options, this.art, this.width, this.height) = (options, art, width, height);
         this.newSeed = newSeed ?? App.NewSeed;
+        this.latestWorld = latestWorld ?? SavedGame.MostRecent;
         storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(App.Name));
         SizeSetting = App.InterfaceSizeIn(options);
         if (options.Seed != null || options.Continue) Continue();
@@ -195,6 +201,8 @@ public sealed class Running
         }
         Calm = calm;
         Front = null;
+        // A saved world is played at the size the data folder's settings keep, whatever a world of --seed was played at.
+        if (saving != null) SizeSetting = App.InterfaceSizeIn(options);
         Playing.Interface.SizeSetting = SizeSetting;
         foreach (string notice in told)
         {
@@ -217,8 +225,11 @@ public sealed class Running
         SaveResult? closed = playing.Close();
         Details.AddRange(playing.Details);
         Playing = null;
-        // The world asked for on the command line is done with: Continue now goes on with the world played last.
+        // The world asked for on the command line is done with: Continue now goes on with the world played last,
+        // and the title is drawn at the size the settings keep, not the size a world of --seed was played at.
+        bool seeded = options.Seed != null;
         options = options with { Seed = null, Continue = false };
+        if (seeded) SizeSetting = App.InterfaceSizeIn(options);
         ShowTitle();
         if (closed is { Done: false } failed)
             Say("The world could not be saved as it was left. It may have lost what was done since it was last saved.", failed.Problem);
@@ -232,7 +243,7 @@ public sealed class Running
         try
         {
             Title.CanContinue = (settings.LastWorld.Length > 0 && SavedGame.IsName(settings.LastWorld) && SavedGame.Exists(storage, settings.LastWorld))
-                || SavedGame.MostRecent(storage) != null;
+                || latestWorld(storage) != null;
         }
         catch (Exception e) when (e is WorldUnavailableException or IOException or UnauthorizedAccessException)
         {

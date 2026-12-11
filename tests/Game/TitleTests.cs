@@ -338,6 +338,54 @@ public static class TitleTests
     }
 
     [Test]
+    public static void WorldsThatCannotBeLookedAtLeaveTheTitleShown()
+    {
+        // The worlds cannot be listed: the title shows all the same, offers Continue, and the console says why.
+        using var temp = new TempFolder("title");
+        var d = new Driver(new Running(new Options { DataFolder = temp.Folder }, new global::Game.Art.ArtLibrary(), W, H, () => 7,
+            _ => throw new WorldUnavailableException("", "The worlds in the data folder could not be looked at just now.", "refused")));
+        Check.That(d.Running.OnTitle && d.Running.Front != null, "The title shows though the worlds cannot be looked at.");
+        Check.That(d.Running.Title.CanContinue, "Continue is offered all the same: it says why if it fails.");
+        Check.That(d.Running.Details.Any(n => n.Contains("could not be looked at", StringComparison.Ordinal)), "The console is told why.");
+
+        // And where the system refuses to list the folder of worlds for real (not for an administrator, who is never
+        // refused, nor on Windows, whose permissions are not set this way), the same.
+        if (OperatingSystem.IsWindows() || Environment.IsPrivilegedProcess) return;
+        using var refusing = new TempFolder("title");
+        string worlds = Path.Combine(refusing.Folder, SavedGame.WorldsFolder);
+        Directory.CreateDirectory(Path.Combine(worlds, "w"));
+        File.SetUnixFileMode(worlds, UnixFileMode.None);
+        try
+        {
+            Driver refused = Start(refusing);
+            Check.That(refused.Running.OnTitle && refused.Running.Title.CanContinue, "With the folder of worlds unlistable, the title shows and offers Continue.");
+        }
+        finally
+        {
+            File.SetUnixFileMode(worlds, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+    }
+
+    [Test]
+    public static void ASavedWorldIsPlayedAtTheSizeTheSettingsKeep()
+    {
+        using var temp = new TempFolder("title");
+        var storage = new Storage(temp.Folder);
+        var told = new List<string>();
+        (Settings.Load(storage, told) with { InterfaceSize = -1 }).Save(storage, told);
+        Driver d = Start(temp, seed: 5);
+        Check.Equal(0, d.Running.Playing!.Interface.SizeSetting, "A world of --seed is played at the plain size, its own settings kept nowhere.");
+        d.Tap(Keys.Escape);
+        int leave = Array.FindIndex(PauseMenu.Choices, c => c.Choice == PauseChoice.LeaveToTitle);
+        d.Click(d.Running.Playing!.Interface.Layout.PauseButtons[leave]);
+        Check.That(d.Running.OnTitle && d.Running.SizeSetting == -1, $"Left for the title, the title is drawn at the size the settings keep ({d.Running.SizeSetting}).");
+        d.Click(d.Running.TitleLayout.TitleButtons[1]).Click(d.Running.TitleLayout.NewWorldButtons[0]);
+        Check.That(d.Running.Playing != null && d.Running.Playing.Interface.SizeSetting == -1,
+            $"A new world, saved, is played at the size the settings keep ({d.Running.Playing?.Interface.SizeSetting}).");
+        d.Running.Close();
+    }
+
+    [Test]
     public static void APasteIntoTheSeedKeepsOnlyWhatASeedHolds()
     {
         using var temp = new TempFolder("title");
