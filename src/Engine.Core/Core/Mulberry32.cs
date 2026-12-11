@@ -7,6 +7,16 @@ public sealed class Mulberry32(uint seed)
 {
     uint state = seed;
 
+    /// <summary>
+    /// The generator's whole state. A save carries it, so that a session loaded again draws the very numbers
+    /// it would have drawn had it never stopped.
+    /// </summary>
+    public uint State
+    {
+        get => state;
+        set => state = value;
+    }
+
     public Mulberry32(int seed) : this(unchecked((uint)seed)) { }
 
     /// <summary>The next 32 bits.</summary>
