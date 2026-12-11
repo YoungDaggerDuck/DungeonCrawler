@@ -1,7 +1,9 @@
 // What a frame of the interface costs (decision 0028): with the bag open, stacks in it, a stack lifted, a name
 // shown under the pointer, notes, a notice and the chat's lines about, a frame of the interface's input and
-// drawing makes next to nothing new for the collector, once the lines are broken and the glyphs made. A frame
-// of the window should not make garbage that pauses the game now and then.
+// drawing makes nothing new for the collector, once the lines are broken and the glyphs made; nor does the
+// window's reading of the hardware. What is counted is the whole of what the frames made, so that a few bytes
+// now and then are not lost in a share a frame. A frame of the window should not make garbage that pauses the
+// game now and then.
 
 using Engine;
 using Engine.Graphics;
@@ -16,11 +18,8 @@ namespace Tests.Game;
 
 public static class InterfaceCostTests
 {
-    /// <summary>The most a frame of the interface may make, in bytes, on average: nothing.</summary>
-    const long MostPerFrame = 0;
-
     [GpuTest]
-    public static void AFrameWithTheBagOpenMakesNextToNothingNew(Renderer2D renderer)
+    public static void AFrameWithTheBagOpenMakesNothingNew(Renderer2D renderer)
     {
         var art = new ArtLibrary();
         var h = new Hands(NewGame.Start(1), art);
@@ -49,8 +48,9 @@ public static class InterfaceCostTests
         long before = GC.GetAllocatedBytesForCurrentThread();
         const int Frames = 240;
         for (int i = 0; i < Frames; i++) Frame();
-        long perFrame = (GC.GetAllocatedBytesForCurrentThread() - before) / Frames;
-        Check.That(perFrame <= MostPerFrame, $"A frame of the interface with the bag open makes next to nothing new ({perFrame} bytes, at most {MostPerFrame}).");
+        // The whole of what the frames made, not a share of it a frame: a few bytes now and then are not nothing.
+        long made = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check.Equal(0L, made, $"{Frames} frames of the interface with the bag open make nothing new, in bytes all told.");
     }
 
     [GpuTest]
@@ -64,7 +64,7 @@ public static class InterfaceCostTests
         long before = GC.GetAllocatedBytesForCurrentThread();
         const int Frames = 240;
         for (int i = 0; i < Frames; i++) input.Read(active: i % 8 != 0, GameSession.Tick);
-        long perFrame = (GC.GetAllocatedBytesForCurrentThread() - before) / Frames;
-        Check.Equal(0L, perFrame, "Reading the hardware a frame makes nothing new, whether the window is active or not.");
+        long made = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check.Equal(0L, made, $"Reading the hardware {Frames} times makes nothing new, in bytes all told, whether the window is active or not.");
     }
 }

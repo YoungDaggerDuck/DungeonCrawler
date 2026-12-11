@@ -279,6 +279,9 @@ public static class InterfaceTests
     {
         using var temp = new TempFolder("pause-busy");
         var storage = new Storage(temp.Folder);
+        // The hold is made before the world, so that it is put away after it: the world, let go, waits for the
+        // save the hold has let go of, and only then is the hold put away, failing checks or not.
+        using var hold = new ManualResetEventSlim(false);
         using OpenedWorld opened = SavedGame.Begin(storage, 1, "w");
         var h = new Hands(opened.Session, saving: opened.Saving);
         h.For(0.5);
@@ -287,7 +290,6 @@ public static class InterfaceTests
 
         // A save held on the worker, so that it is surely still being written as the game pauses. Whatever the
         // checks find, the hold is let go before the world is, or letting the world go would wait for it for ever.
-        using var hold = new ManualResetEventSlim(false);
         opened.Saving.HoldWrites = hold;
         try
         {
