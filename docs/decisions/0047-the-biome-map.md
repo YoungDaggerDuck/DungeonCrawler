@@ -68,3 +68,9 @@ rule 10), so no arctangent may decide it: `Math.Atan2` comes from each system's 
   biome added from its definition alone holds its share and its chunks hold its tiles.
 - `BiomeMap.MiddleOf` finds a biome for the console and the art lab. What is there is always read from the
   tiles (decision 0048).
+- **The map is where things begin.** It decides what generation makes at a place, from the seed and the place
+  alone. It is not the biome a place *is* once the world is played: milestone 14 (m14-living, the owner's wish of
+  11 December 2026) adds the biome *felt* at a place, counted from the tiles round it, which is what spawning,
+  growth and spread will read. A place dug, built or grown over is felt as what it holds now; the map is never
+  asked again for it but by generation and by tools that find a biome's ground (`/go`, `/find`, the art lab, the
+  overview map).

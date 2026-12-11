@@ -1,5 +1,7 @@
 // Generation's first pass (ChunkGen.cs, decisions 0045 and 0047): the zone and the biome of a tile, from the seed
-// and the tables alone. It belongs to the plan, and reads nothing but the place.
+// and the tables alone. It belongs to the plan, and reads nothing but the place. It is where things begin: what
+// generation makes at a place. The biome a place is felt to be once played, from the tiles round it, is milestone
+// 14's (decision 0047); nothing at run time decides by this map but tools that find a biome's ground.
 //
 //   1  A tile within the first zone's radius is in it, exactly: the first area is a disc, with no warp and no
 //      noise.

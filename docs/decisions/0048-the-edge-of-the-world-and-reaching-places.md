@@ -25,11 +25,14 @@ digging through bands no pick yet breaks.
   each axis, about 89 diagonally, so to about 418 tiles from the centre. Outer biomes that one day begin past 440
   would never have been made from the ring. A test keeps this arithmetic from the code's own constants
   (decision 0051).
-- **`/go` takes a biome or `start`** (`Sim/Commands.Go.cs`):
-  1. A biome with no open rule, a band, is refused: "The Great Wall is solid rock: there is nowhere to stand."
+- **`/go` takes a biome, a place, or `start`** (`Sim/Commands.Go.cs`):
+  1. A place is two whole numbers of tiles, west to east and north to south (`/go -83 112`): for seeing a border,
+     and for the border's film. It goes to the biome the map has there. A biome with no open rule, a band, is
+     refused, by name or by place: "The Great Wall is solid rock: there is nowhere to stand." So no place past
+     the ring, however far, is ever reached: the great wall has no end.
   2. The target is the biome's middle (`BiomeMap.MiddleOf`: halfway across its zone, at the middle bearing of its
-     first run of sectors), moved to the nearest tile generation makes open within 32 tiles (`ChunkGen.Tile`);
-     or the player's waking place.
+     first run of sectors), or the place, moved to the nearest tile generation makes open of that biome within 32
+     tiles (`ChunkGen.OpenNear`, which the art lab shares); or the player's waking place.
   3. Before anything is made, if any of the 3 × 3 chunks round the target waits on a region file that cannot be
      read just now, it is refused, and nothing changes. `IChunkKeeper.WaitsFor` asks that and changes nothing:
      `KeptAside` always says no; `Regions` says yes for a chunk not in the world nor in memory whose region file
@@ -40,6 +43,9 @@ digging through bands no pick yet breaks.
      then column: what is there now, not what generation made, for the player may have built or dug there. If
      there is none, it is refused and the player stays; the chunks made stay, as any made chunk does.
   It draws no chance.
+- **The camera goes with a jump.** Further than 16 tiles from the player it is put on them at once
+  (`Camera.JumpsPast`), where it had eased: after `/go`, or waking at the start, easing swept the view over all
+  the world between, painting a screen of it a frame (the border's film found 960 tiles in a frame).
 - **`/find` names the nearest ground of a biome** by its name or title in full (never by a beginning, so `moss`
   stays the item), from the plan's map, in squares growing outwards to 480 tiles: it reads the map, never the
   tiles, and makes nothing. Of the listed places structures will add (milestone 13), it is to say when the tiles

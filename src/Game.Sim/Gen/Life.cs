@@ -3,6 +3,10 @@
 // reading order, the first rule of a tile's biome whose roll passes winning. A roll is an integer hash of the
 // place with the rule's salt, so the same chunk made twice gets the same creatures. Generation puts them in as
 // it makes the chunk; a chunk brought back is never made, so nothing is put in it twice.
+//
+// The biomes' life rules are interim (decision 0049): milestone 14's spawn director takes over ordinary creatures,
+// at random by biome and by what is round a place, and this keeps only what a place is built to hold. They are
+// not to be extended before then.
 
 using Engine;
 using Game.Content;

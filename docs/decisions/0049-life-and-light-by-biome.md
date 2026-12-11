@@ -1,6 +1,9 @@
 # 0049: Life and light by biome: creatures from a chunk's tiles as it is made; light is what a biome lays that glows
 
-- **Status:** accepted; how many glowcaps and creatures, and the cinderback's numbers, are the owner's to judge by feel
+- **Status:** accepted; how many glowcaps and creatures, and the cinderback's numbers, are the owner's to judge by
+  feel. **The life rules are interim** (the owner, 11 December 2026): milestone 14 (m14-living) brings a spawn
+  director that puts ordinary creatures at random by biome and by what is round them, as the game is played;
+  generation then keeps only what a place is built to hold. Nothing more is added to these rules before then.
 - **Date:** 2026-12-11
 
 ## Context
@@ -37,6 +40,15 @@ let go (decision 0026).
 - Generation version 5.
 
 ## Consequences
+
+- **Interim.** The owner wants creatures to come at random by biome and by criteria, not from set points, and the
+  world to live: things grow and spread, even far away, and a biome is felt from the tiles round a place, not only
+  from where it is. That is milestone 14 (m14-living): a spawn director at run time, a biome felt from counted
+  tiles, growth and spread with catch-up. When it comes, ordinary creatures (the mossback and the cinderback of
+  `BiomeKind.Life`) move to the director, and generation's `Life.In` keeps only what a place is built to hold: the
+  plan's creatures in its chambers, and those of the structures of milestone 13. The glowcaps, the light, and a
+  creature wearing another's figure are not touched by it. Until then the life rules stay as they are here and
+  are not extended.
 
 - A new biome's creatures are a line in its table, and a new creature that wears an existing figure is a line in
   `Creatures` and a palette.

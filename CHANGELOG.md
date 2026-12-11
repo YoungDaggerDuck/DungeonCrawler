@@ -56,6 +56,14 @@ What each change added, newest first. Kept up to date with each change.
 - Art round F (`docs/art/log.md`): deeprock is a dark oxblood, no longer clay's umber in shadow. The art lab's
   new sheet `biomes.png` shows each biome of seed 1 as the game makes it and the ring's borders, and its stress
   scene `borders` sets every kind of wall and ground beside each other. Nothing new is scored; nothing moved.
+- `/go` takes a place too, two whole numbers of tiles (`/go -83 112`), to open ground of the biome there; a
+  place in a band, however far, is refused. The camera is put on the player at once after a jump of more than
+  16 tiles (`/go`, waking at the start), where it had eased over all the world between, painting a screen of it
+  a frame. A border of the ring is crossed on foot by a script, every frame drawn: none paints more than a strip
+  of a chunk or works out more than 12 light stamps (`BiomeFilmTests`, `build/shots/world/`).
+- At the owner's word (11 December 2026), the biomes' life rules are interim: milestone 14 (m14-living) brings a
+  spawn director that takes over ordinary creatures, and the biome felt from the tiles round a place; the biome
+  map is where things begin (decisions 0047 and 0049).
 
 ### Milestone 10: crafting, and the title menu
 

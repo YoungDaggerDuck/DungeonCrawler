@@ -124,7 +124,7 @@ Sheets of the art come from the art lab, with ours beside the references.
 the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
 work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
 the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
-world (`window.png`) and the newest thing to see (`crafting.png`), and the README and any doc that shows the
+world (`window.png`) and the newest thing to see (now `border.png`, a border of the ring's biomes), and the README and any doc that shows the
 game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
@@ -415,6 +415,9 @@ tables (`WorldTables`). A plan resolves them once (`BiomeRules`): names to ids, 
 and anything not answered refused with a sentence. The passes read only what is resolved. A test makes a world
 from tables of its own by handing them to the plan (`TestTables`). A tile's biome is the first pass: the plan's
 `BiomeMap`, from the seed and the place alone, by zones, a warp and sectors round a whole-number bearing.
+The map is where things *begin*: what generation makes at a place. The biome a place is *felt* to be once the
+world is played, counted from the tiles round it, comes with milestone 14 (m14-living), and is what spawning,
+growth and spread will read; until then a biome's creatures are generation's, and interim (decision 0049).
 The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone) and its names
 (`Ui/WorldMapView`) are what `--overview` saves.
 Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,

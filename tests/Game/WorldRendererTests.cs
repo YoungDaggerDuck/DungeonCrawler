@@ -291,8 +291,9 @@ public static class WorldRendererTests
         Check.That(camera.X - after < after - 100, "Each step is shorter than the last: it eases.");
         for (int i = 0; i < 600; i++) camera.Follow(200, 50, 1.0 / 60);
         Check.Near(200, camera.X, 0.01, "In time it arrives.");
-        camera.Follow(200 + Camera.JumpsPast, 50, 1.0 / 60);
-        Check.That(camera.X > 200 && camera.X < 200 + Camera.JumpsPast, "A target as far as a jump is eased after still.");
+        double near = camera.X + Camera.JumpsPast;
+        camera.Follow(near, 50, 1.0 / 60);
+        Check.That(camera.X > near - Camera.JumpsPast && camera.X < near, "A target as far as a jump is eased after still.");
         double jumpX = camera.X + Camera.JumpsPast + 1, jumpY = 50 - Camera.JumpsPast - 1;
         camera.Follow(jumpX, jumpY, 1.0 / 60);
         Check.That(camera.X == jumpX && camera.Y == jumpY, "One further, the target has jumped (/go, waking): the camera is put on it at once, not swept over the world between.");

@@ -72,7 +72,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
   opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
-  `/go start` back). Escape shuts what is open, else pauses (and saves);
+  `/go -83 112` near a place in tiles, `/go start` back). Escape shuts what is open, else pauses (and saves);
   leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
@@ -287,14 +287,16 @@ files that show them. A new pattern is written into it in the same pull request.
   rectangle but `?`, and nothing lies loose anywhere in it (600 seeds); a loose rule applies when its condition
   and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What lives in a
   chunk is `Life.In(plan, chunk)`, put there when it is first made: the plan's creatures, then its biomes'
-  life rules on its open tiles; a biome's light is what it lays loose that glows. A creature may wear another's
+  life rules on its open tiles (interim, decision 0049: milestone 14's spawn director takes over ordinary
+  creatures, so do not extend the life rules); a biome's light is what it lays loose that glows. A creature may wear another's
   figure (`CreatureKind.Figure`) in a palette of its own name (`CreatureArt`). **A biome is a line in a table** (decision 0046,
   `Content/Biomes.cs`) naming its zone, rock, grounds, rules and life by string; a wall's own ground is its
   tile's `Under`. `new Plan(seed, tables)` resolves the tables once (`BiomeRules`), refusing a name not answered
   with a sentence; the passes read only the resolved rules. **The biome map** (decision 0047, `BiomeMap`): zones
   from the centre out (`WorldShape`), the first area an exact disc, every other edge moved by a warp clamped to
   8 tiles; sectors by a whole-number bearing (`Bearing`: never `Math.Atan2`, which differs by machine), turned
-  by the seed, wobbling, and blending the cave's openness within 10 tiles of a border. Tests of the map use
+  by the seed, wobbling, and blending the cave's openness within 10 tiles of a border. The map is where things
+  *begin* (what generation makes); the biome *felt* from the tiles round a place comes with milestone 14. Tests of the map use
   `tests/Support/TestTables.cs`, tables of kinds the game already has. Every start room holds four roots and five loose stones,
   just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
   recipes over 600 seeds.
@@ -316,7 +318,8 @@ files that show them. A new pattern is written into it in the same pull request.
   runs differ; a note is for the interface alone. `/go` (decision 0048) refuses bands, asks the keeper whether
   the world there can be read before it makes anything (`IChunkKeeper.WaitsFor`, a question that changes
   nothing), makes the world round the place with `Generation.EnsureAround`, and lands on the nearest tile the
-  world has open now; `/find` of a biome reads only the map.
+  world has open now; the camera is put on the player at once after any jump past 16 tiles (`Camera.JumpsPast`).
+  `/find` of a biome reads only the map.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.
 - **The simulation reads intents, never a key.** A test of the simulation is `new Play(map)` and steps by
