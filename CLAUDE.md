@@ -59,7 +59,7 @@ src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program         
 tests/              one executable: plain tests, then GPU tests in one small real window
 lib/                FNA and StbTrueTypeSharp: submodules at release tags, never edited
 assets/fonts/       the only asset files: fonts under an open licence, each with its licence beside it
-tools/              build, test and packaging scripts; art scripts
+tools/              build, test and packaging scripts; tools/mockups/ holds design mock-ups (Python, Pillow)
 docs/               the engine guide, decisions/, structure.md, roadmap.md
 build/              everything that is built (not in git): bin, obj, natives, shots, package
 ```
@@ -105,6 +105,12 @@ files that show them. A new pattern is written into it in the same pull request.
   (`DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE=1`); it has nothing to do with our build.
 - **A self-contained package cannot be made offline**: the SDK downloads the .NET runtime for it. Use
   `tools/package.sh --local` to try the script with no network (decision 0005).
+- **Inside `Game.Sim`, name other layers with `using` lines only** (`using Game.Worlds;`), never as
+  `Worlds.World`: a test reads the source to check that no layer names one above it.
+- **What stands must have hard edges.** Each pixel of a wall, an object or a figure is wholly there or wholly
+  not, because the cut-out depth mode keeps a pixel or drops it. Soft things go on the ground or, later, in the
+  see-through pass.
+- **Until milestone 7 the window shows `DemoWorld`**, a cave written by hand as text.
 - **Inside `Renderer2D`, `Blend` is the painter's property**, so FNA's enum of that name is used through the
   alias `Factor`.
 - **All GPU tests share one renderer and one window.** A test draws into a `GpuCanvas` of its own between

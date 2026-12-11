@@ -38,4 +38,44 @@ public static class LayersTests
         foreach (string file in Directory.EnumerateFiles(Repo.PathOf("src"), "*.csproj", SearchOption.AllDirectories).Append(Repo.PathOf("tests", "Tests.csproj")))
             Check.That(!File.ReadAllText(file).Contains("PackageReference", StringComparison.Ordinal), $"{Path.GetFileName(file)} uses no NuGet package.");
     }
+
+    // Inside Game.Sim the layers are folders, and a lower one never names a higher one (engine guide §8.1):
+    // Content knows nothing of the world, the world nothing of generation or of the simulation.
+    static readonly string[] SimLayers = ["Content", "Worlds", "Gen", "Sim", "Saves"];
+
+    [Test]
+    public static void LowerLayersOfTheSimulationNeverCallUp()
+    {
+        for (int lower = 0; lower < SimLayers.Length; lower++)
+        {
+            string folder = Repo.PathOf("src", "Game.Sim", SimLayers[lower]);
+            if (!Directory.Exists(folder)) continue;
+            foreach (string file in Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories))
+            {
+                string code = CodeOf(file);
+                for (int higher = lower + 1; higher < SimLayers.Length; higher++)
+                    Check.That(!code.Contains($"Game.{SimLayers[higher]}", StringComparison.Ordinal),
+                        $"{Path.GetFileName(file)} is in {SimLayers[lower]} and must not name Game.{SimLayers[higher]}, which is above it.");
+            }
+        }
+    }
+
+    [Test]
+    public static void TheSimulationNamesNothingOfTheClient()
+    {
+        string[] above = ["Game.Art", "Game.Rendering", "Game.Ui", "Game.Audio", "Game.Input", "Game.Client", "Microsoft.Xna"];
+        foreach (string file in Directory.EnumerateFiles(Repo.PathOf("src", "Game.Sim"), "*.cs", SearchOption.AllDirectories))
+        {
+            string code = CodeOf(file);
+            foreach (string name in above)
+                Check.That(!code.Contains(name, StringComparison.Ordinal), $"{Path.GetFileName(file)} is in the simulation and must not name {name}.");
+        }
+    }
+
+    // A file's code without its comments: a comment may say where the rest of a thing is, in any layer.
+    static string CodeOf(string file) => string.Join('\n', File.ReadLines(file).Select(line =>
+    {
+        int comment = line.IndexOf("//", StringComparison.Ordinal);
+        return comment < 0 ? line : line[..comment];
+    }));
 }

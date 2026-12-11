@@ -32,11 +32,7 @@ public static class Program
             Console.WriteLine(Options.Usage);
             return 0;
         }
-        if (options.Overview != null)
-        {
-            Console.Error.WriteLine("--overview has no world to paint yet.");
-            return 2;
-        }
+        if (options.Overview != null) return PaintOverview(options.Overview);
 
         Environment.SetEnvironmentVariable("FNA_GRAPHICS_ENABLE_HIGHDPI", "1");
 
@@ -72,6 +68,23 @@ public static class Program
                 return RestartWithOpenGl(args);
             }
             Console.Error.WriteLine($"The window could not be opened: {cause.Message}");
+            return 1;
+        }
+    }
+
+    // --overview: paints a stretch of world to a picture, with no window.
+    static int PaintOverview(string path)
+    {
+        try
+        {
+            (Worlds.World world, _, _) = DemoWorld.Make();
+            Engine.Graphics.PixelCanvas picture = Rendering.Overview.Paint(world, new Art.ArtLibrary(), 0, 0, DemoWorld.Map.Width, DemoWorld.Map.Height);
+            Engine.Graphics.Png.Write(path, picture);
+            return 0;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"The overview could not be saved to '{path}': {e.Message}");
             return 1;
         }
     }

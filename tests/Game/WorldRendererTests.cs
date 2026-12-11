@@ -1,0 +1,302 @@
+// The world on screen (engine guide §13, step 3; §11): a figure hidden behind one wall and in front of
+// another, the standing pass in any order, a renderer kept up to date against one made fresh, the GPU's
+// depth buffer against sorting on the CPU, the camera and the pointer.
+
+using Engine;
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Content;
+using Game.Gen;
+using Game.Rendering;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class WorldRendererTests
+{
+    const int TS = World.TS;
+
+    static PixelCanvas Render(Renderer2D renderer, WorldRenderer worldRenderer, in View view, ReadOnlySpan<Mover> movers = default, double clock = 0)
+    {
+        using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
+        renderer.Begin(canvas);
+        worldRenderer.Draw(view, clock, movers);
+        renderer.End();
+        return canvas.Read();
+    }
+
+    // One wall block alone on open ground, with room all round it.
+    static readonly TextMap Block = new(
+        "..........",
+        "..........",
+        "..........",
+        "..........",
+        ".....#....",
+        "..........",
+        "..........",
+        "..........");
+
+    [GpuTest]
+    public static void AFigureIsHiddenBehindOneWallAndStandsInFrontOfAnother(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        const int s = 3;
+        var view = new View(Block.Width * TS * s, Block.Height * TS * s, s, 0, 0);
+
+        // The wall is the tile (5, 4): its top is drawn from y = 54 to 70 and its face from 70 to 80.
+        // A stands just north of it, with its feet at y = 62. B stands just south of it, feet at y = 86.
+        Mover a = ArtTests.Figure(art, Facing.Front, false, 5.5 * TS, 62, 1);
+        Mover b = ArtTests.Figure(art, Facing.Back, false, 5.5 * TS, 86, 2);
+
+        World world = Block.ToWorld();
+        using var withWall = new WorldRenderer(world, renderer, art);
+        PixelCanvas both = Render(renderer, withWall, view, [a, b]);
+        PixelCanvas onlyWorld = Render(renderer, withWall, view);
+        Repo.SaveShot("m3/hidden-and-in-front.png", both);
+
+        World open = Block.ToWorld();
+        open.SetTile(TileLayer.Wall, 5, 4, Tiles.None);
+        using var noWall = new WorldRenderer(open, renderer, art);
+        PixelCanvas onlyA = Render(renderer, noWall, view, [a]);
+        PixelCanvas onlyB = Render(renderer, noWall, view, [b]);
+        PixelCanvas bare = Render(renderer, noWall, view);
+
+        int wallTop = (4 * TS - Look.WallH) * s, faceTop = (5 * TS - Look.WallH) * s, wallBase = 5 * TS * s;
+        int hidden = 0, shown = 0, inFront = 0;
+        for (int y = 0; y < view.Height; y++)
+        {
+            for (int x = 5 * TS * s; x < 6 * TS * s; x++)
+            {
+                bool pixelOfA = onlyA.GetPacked(x, y) != bare.GetPacked(x, y), pixelOfB = onlyB.GetPacked(x, y) != bare.GetPacked(x, y);
+                // (Where the southern figure's head reaches up over the wall's top, it covers that too.)
+                if (pixelOfA && !pixelOfB && y >= wallTop)
+                {
+                    Check.Equal(onlyWorld.GetPacked(x, y), both.GetPacked(x, y), $"At ({x}, {y}) the figure north of the wall is hidden by the wall's top.");
+                    hidden++;
+                }
+                if (pixelOfA && y < wallTop)
+                {
+                    Check.Equal(onlyA.GetPacked(x, y), both.GetPacked(x, y), $"At ({x}, {y}), above the wall's top, the figure north of the wall shows.");
+                    shown++;
+                }
+                if (pixelOfB && y < wallBase)
+                {
+                    Check.Equal(onlyB.GetPacked(x, y), both.GetPacked(x, y), $"At ({x}, {y}) the figure south of the wall is drawn over the wall.");
+                    if (y >= faceTop) inFront++;
+                }
+            }
+        }
+        Check.That(hidden > 30 * s * s, $"A good part of the northern figure is behind the wall ({hidden} pixels).");
+        Check.That(shown > 60 * s * s, $"Its head and shoulders show above the wall ({shown} pixels).");
+        Check.That(inFront > 30 * s * s, $"The southern figure covers a good part of the wall's face ({inFront} pixels).");
+    }
+
+    [GpuTest]
+    public static void TheStandingPassInAnyOrderGivesTheSamePixels(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        World world = ArtTests.Room.ToWorld();
+        var view = new View(ArtTests.Room.Width * TS * 2, (ArtTests.Room.Height * TS + Look.WallH) * 2, 2, 0, -Look.WallH * 2);
+        // No two of these share a base line with each other or with a tile.
+        Mover[] movers =
+        [
+            ArtTests.Figure(art, Facing.Front, false, 2.5 * TS, 4 * TS - 4.25, 1),
+            ArtTests.Figure(art, Facing.Side, false, 7.5 * TS, 3.5 * TS + 0.5, 2),
+            ArtTests.Figure(art, Facing.Back, false, 8 * TS, 6 * TS + 2.75, 3),
+            ArtTests.Figure(art, Facing.Side, true, 3 * TS, 8 * TS + 4.5, 4),
+            ArtTests.Figure(art, Facing.Front, false, 3.3 * TS, 8 * TS + 7.25, 5), // overlaps the one before, nearer
+        ];
+
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        PixelCanvas inOrder = Render(renderer, worldRenderer, view, movers);
+        Repo.SaveShot("m3/room.png", inOrder);
+        for (int seed = 1; seed <= 5; seed++)
+        {
+            worldRenderer.Shuffle = new Mulberry32(seed);
+            Pixels.Same(inOrder, Render(renderer, worldRenderer, view, movers), $"Shuffled by seed {seed}, the standing pass gives the same pixels as in its set order.");
+        }
+    }
+
+    [GpuTest]
+    public static void TheDepthBufferGivesWhatSortingWouldGive(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        World world = ArtTests.Room.ToWorld();
+        Mover[] movers =
+        [
+            ArtTests.Figure(art, Facing.Front, false, 2.5 * TS, 4 * TS - 4, 1),
+            ArtTests.Figure(art, Facing.Side, false, 7.5 * TS, 3.5 * TS, 2),
+            ArtTests.Figure(art, Facing.Back, false, 8 * TS, 6 * TS + 2, 3),
+            ArtTests.Figure(art, Facing.Side, true, 3 * TS, 8 * TS + 4, 4),
+        ];
+        PixelCanvas sorted = Overview.Paint(world, art, 0, 0, ArtTests.Room.Width, ArtTests.Room.Height, 0, movers);
+
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        var view = new View(sorted.Width, sorted.Height, 1, 0, -Look.WallH);
+        using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
+        renderer.Begin(canvas);
+        renderer.FillRect(0, 0, view.Width, view.Height, Palette.Ink); // the overview's ground colour
+        worldRenderer.Draw(view, 0, movers);
+        renderer.End();
+
+        Pixels.Same(sorted, canvas.Read(), "The GPU's depth buffer and the CPU's sorting from north to south draw the same picture.");
+    }
+
+    [GpuTest]
+    public static void ARendererKeptUpToDateDrawsWhatOneMadeFreshDraws(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        // Three chunks by three of earth, with a scattering of everything.
+        var random = new Mulberry32(2026);
+        var rows = new string[48];
+        for (int y = 0; y < 48; y++)
+            rows[y] = new string([.. Enumerable.Range(0, 48).Select(_ => ".....,,ee##tf "[random.Below(14)])]);
+        World world = new TextMap(rows).ToWorld(-16, -16);
+
+        View[] views =
+        [
+            new View(480, 270, 1, -16 * TS, -16 * TS),
+            new View(480, 270, 2, -3 * TS * 2, -2 * TS * 2),
+            new View(480, 270, 3, 9 * TS * 3 + 5, 11 * TS * 3 + 7),
+        ];
+        ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround];
+        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall];
+        ushort[] objects = [Tiles.None, Tiles.None, Tiles.Torch, Tiles.Fence];
+
+        using var kept = new WorldRenderer(world, renderer, art);
+        foreach (View view in views) Render(renderer, kept, view); // it has seen everything before any change
+
+        for (int round = 0; round < 6; round++)
+        {
+            for (int i = 0; i < 40; i++)
+            {
+                int x = -16 + random.Below(48), y = -16 + random.Below(48);
+                switch (random.Below(3))
+                {
+                    case 0: world.SetTile(TileLayer.Ground, x, y, grounds[random.Below(grounds.Length)]); break;
+                    case 1: world.SetTile(TileLayer.Wall, x, y, walls[random.Below(walls.Length)]); break;
+                    default: world.SetTile(TileLayer.Object, x, y, objects[random.Below(objects.Length)]); break;
+                }
+            }
+            if (round == 3)
+            {
+                // A chunk going and coming back changes what its neighbours' edges have beside them.
+                Chunk gone = world.GetChunk(0, 0)!;
+                world.RemoveChunk(0, 0);
+                Render(renderer, kept, views[1]);
+                world.AddChunk(gone);
+            }
+
+            using var fresh = new WorldRenderer(world, renderer, art);
+            for (int v = 0; v < views.Length; v++)
+            {
+                PixelCanvas keptPicture = Render(renderer, kept, views[v], clock: round * 0.37);
+                PixelCanvas freshPicture = Render(renderer, fresh, views[v], clock: round * 0.37);
+                Pixels.Same(freshPicture, keptPicture, $"After round {round} of changes, view {v} of the renderer that followed them is the same as one made fresh.");
+                if (round == 5 && v == 1) Repo.SaveShot("m3/after-random-edits.png", keptPicture);
+            }
+        }
+    }
+
+    [GpuTest]
+    public static void AStillViewPaintsNothingAndTakesFewBatches(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        World world = ArtTests.Room.ToWorld();
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        var view = new View(640, 360, 2, -40, -40);
+
+        Render(renderer, worldRenderer, view);
+        Check.That(worldRenderer.ChunksPainted > 0, "The first frame paints the chunks it shows.");
+        Render(renderer, worldRenderer, view);
+        Check.Equal(0, worldRenderer.ChunksPainted, "The next frame of a still view paints no chunk.");
+        Check.Equal(0, renderer.Uploads, "And it uploads nothing.");
+        Check.That(renderer.Batches <= 4, $"A frame of the world takes a handful of batches, but it took {renderer.Batches}.");
+        Check.That(worldRenderer.StandingDrawn > 50, "The standing pass drew the walls.");
+
+        world.SetTile(TileLayer.Wall, 3, 3, Tiles.EarthWall);
+        Render(renderer, worldRenderer, view);
+        Check.Equal(1, worldRenderer.ChunksPainted, "One changed tile makes its one chunk paint again.");
+    }
+
+    [GpuTest]
+    public static void ChunksOutOfSightAreLetGoAndPaintedAheadWhenThereIsTime(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        World world = new TextMap(Enumerable.Repeat(new string('.', 16 * 14), 16 * 14).ToArray()).ToWorld();
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+
+        // Walking a small view across a wide world must not keep every chunk it ever saw.
+        for (int step = 0; step < 14 * 4; step++)
+            Render(renderer, worldRenderer, new View(320, 180, 1, step * 4 * TS, step * 4 * TS));
+        Check.That(worldRenderer.ChunksKept <= 70, $"Only the chunks near the view are kept, but {worldRenderer.ChunksKept} were.");
+
+        var view = new View(320, 180, 1, 100 * TS, 100 * TS);
+        Render(renderer, worldRenderer, view);
+        int before = worldRenderer.ChunksKept;
+        Check.That(worldRenderer.PaintAhead(view, 1, 0), "With time to spare, a chunk just outside the view is painted.");
+        Check.Equal(before + 1, worldRenderer.ChunksKept, "Never more than one a call.");
+    }
+
+    [Test]
+    public static void TheScaleShowsAbout250ArtPixelsOfHeight()
+    {
+        Check.Equal(3, Camera.ScaleFor(1280, 720), "At 1280 x 720 the scale is 3.");
+        Check.Equal(4, Camera.ScaleFor(1920, 1080), "At 1920 x 1080 the scale is 4.");
+        Check.Equal(2, Camera.ScaleFor(640, 360), "The scale is never under 2 by itself.");
+        Check.Equal(12, Camera.ScaleFor(7680, 4320), "The scale is never over 12 by itself.");
+        Check.Equal(2, Camera.ScaleFor(600, 1080), "A narrow window is fitted by its width.");
+        Check.Equal(1, Camera.ScaleFor(640, 360, -5), "Zoom steps take it down to 1 and no further.");
+        Check.Equal(14, Camera.ScaleFor(1920, 1080, 30), "Zoom steps take it up to 14 and no further.");
+    }
+
+    [Test]
+    public static void TheCameraEasesAndLandsOnWholePixels()
+    {
+        var camera = new Camera();
+        camera.SnapTo(100, 50);
+        View view = camera.Frame(1280, 720);
+        Check.Equal(3, view.S, "The view takes its scale from the window.");
+        Check.Equal(100 * 3 - 640, view.CamX, "The camera's corner is its middle times S less half the window.");
+        Check.Equal(50 * 3 - 360, view.CamY, "And the same down the screen.");
+
+        camera.Follow(200, 50, 1.0 / 60);
+        Check.That(camera.X is > 100 and < 200, "A sixtieth of a second moves the camera part of the way.");
+        double after = camera.X;
+        camera.Follow(200, 50, 1.0 / 60);
+        Check.That(camera.X - after < after - 100, "Each step is shorter than the last: it eases.");
+        for (int i = 0; i < 600; i++) camera.Follow(200, 50, 1.0 / 60);
+        Check.Near(200, camera.X, 0.01, "In time it arrives.");
+
+        camera.ShakeX = 2;
+        Check.Equal(view.CamX + 100 * 3 + 2 * 3, camera.Frame(1280, 720).CamX, "A shake moves the view by whole art pixels.");
+    }
+
+    [Test]
+    public static void ThingsLandWhereTheGuideSays()
+    {
+        var view = new View(1280, 720, 3, 100, 40);
+        Check.Equal(5 * 16 * 3 - 100, view.TileX(5), "A tile's left edge is tx · TS · S − camX.");
+        Check.Equal(Num.RoundToInt(81.4 * 3) - 100, view.MoverX(81.4), "Something that moves lands on round(x · S) − camX: a whole window pixel.");
+        Check.Equal(81 * 3 - 100, view.SpeckX(81.4), "A speck lands on round(x) · S − camX: a whole art pixel.");
+        (double gx, double gy) = view.GroundAt(view.TileX(5), view.TileY(7));
+        Check.Near(5 * 16, gx, 1e-9, "The ground under a tile's corner is that tile's corner.");
+        Check.Near(7 * 16, gy, 1e-9, "And the same down the screen.");
+    }
+
+    [Test]
+    public static void ThePointerFindsAWallByItsTopOrItsFace()
+    {
+        World world = Block.ToWorld(); // a wall at (5, 4)
+        var view = new View(480, 384, 3, 0, 0);
+        double x = (5 * TS + 8) * 3;
+
+        Check.Equal((5, 4), view.TileAt(world, x, (4 * TS - Look.WallH + 2) * 3), "Pointing at the top of a wall's top face finds the wall, though that is drawn over the tile north of it.");
+        Check.Equal((5, 4), view.TileAt(world, x, (4 * TS + 2) * 3), "Pointing at the middle of the top face finds the wall.");
+        Check.Equal((5, 4), view.TileAt(world, x, (5 * TS - 3) * 3), "Pointing at the wall's front face finds the wall.");
+        Check.Equal((5, 3), view.TileAt(world, x, (4 * TS - Look.WallH - 2) * 3), "Pointing just above the wall's top finds the ground north of it.");
+        Check.Equal((5, 5), view.TileAt(world, x, (5 * TS + 2) * 3), "Pointing just below the wall's foot finds the ground south of it.");
+        Check.Equal((2, 2), view.TileAt(world, (2 * TS + 3) * 3, (2 * TS + 9) * 3), "Pointing at open ground finds that tile.");
+    }
+}
