@@ -25,8 +25,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
   0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
-  (biomes in a table), 0047 (the biome map) and 0049 (life and light by biome). Worlds of another version are
-  refused (0050, which changes 0024's newer worlds).
+  (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`) and 0049 (life and light by
+  biome). Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -70,7 +70,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   with the hotbar, a click outside throws. Above it, the Gear and Skills tabs. C opens the crafting window
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
-  opens the chat; `/help` lists the console's commands. Escape shuts what is open, else pauses (and saves);
+  opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
+  `/go start` back). Escape shuts what is open, else pauses (and saves);
   leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
@@ -308,7 +309,10 @@ files that show them. A new pattern is written into it in the same pull request.
   kept frames in turn (`InputState.Read`). `InterfaceCostTests` fails 240 frames, or readings, that allocate a
   byte in all.
 - **The console draws no chance, and notes are never read back.** A command that needed chance would make two
-  runs differ; a note is for the interface alone.
+  runs differ; a note is for the interface alone. `/go` (decision 0048) refuses bands, asks the keeper whether
+  the world there can be read before it makes anything (`IChunkKeeper.WaitsFor`, a question that changes
+  nothing), makes the world round the place with `Generation.EnsureAround`, and lands on the nearest tile the
+  world has open now; `/find` of a biome reads only the map.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.
 - **The simulation reads intents, never a key.** A test of the simulation is `new Play(map)` and steps by

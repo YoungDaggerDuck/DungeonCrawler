@@ -519,6 +519,36 @@ public static class SaveRecoveryTests
     }
 
     [Test]
+    public static void AChunkWhoseFileIsHeldWaitsAndAskingChangesNothing()
+    {
+        using var temp = new TempFolder("recovery");
+        var storage = new Storage(temp.Folder);
+        // A world saved with chunks far from the start: its regions hold them.
+        using (OpenedWorld w = SavedGame.Begin(storage, 1, "w"))
+        {
+            w.Session.Commands.Run("/go mossdeep");
+            for (int i = 0; i < 30; i++) w.Session.Step();
+            Check.That(w.Saving.SaveNow().Done, "The world is saved with mossdeep in it.");
+        }
+        Plan plan = new(1);
+        (int x, int y) = plan.Map.MiddleOf(plan.Rules.IndexOf("mossdeep"));
+        int cx = Num.FloorDiv(x, Chunk.Size), cy = Num.FloorDiv(y, Chunk.Size);
+
+        // A keeper that has read nothing yet, of a session that has not opened the world.
+        var regions = new Regions(Path.Combine(SavedGame.FolderOf(storage, "w"), SavedGame.RegionsFolder), latestSave: 1);
+        _ = new GameSession(new World(1), new Mulberry32(1), 8, 8, null, regions);
+        (int rx, int ry, _) = RegionFile.Place(cx, cy);
+        string file = regions.PathOf(rx, ry);
+        Check.That(File.Exists(file), "The chunk's region file is there.");
+        Check.That(!regions.WaitsFor(cx, cy), "While nothing holds it, the chunk does not wait.");
+        using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            Check.That(regions.WaitsFor(cx, cy), "While another program holds its file, the chunk waits on it.");
+        Check.That(!regions.WaitsFor(cx, cy), "Let go of, it waits no more.");
+        Check.That(regions.Reads == 0 && regions.RegionsKept == 0 && regions.Problems.Count == 0, "Asking read nothing, kept nothing and told nobody anything.");
+        Check.That(!regions.WaitsFor(cx + 1000, cy), "A chunk of no region file does not wait.");
+    }
+
+    [Test]
     public static void AChunkPutAwayAsItsFileHoldsItIsLetGoAtOnce()
     {
         using var temp = new TempFolder("recovery");

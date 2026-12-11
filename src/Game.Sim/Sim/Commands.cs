@@ -4,7 +4,7 @@
 // reply, a refusal saying why, or where something was found.
 //
 // This file holds the table of commands, reading a line into words, and /help. Each command is a file of its
-// own (Commands.Give.cs, .Spawn.cs, .Time.cs, .Find.cs, .Glow.cs), chosen by a switch on its first word; the
+// own (Commands.Give.cs, .Spawn.cs, .Time.cs, .Find.cs, .Go.cs, .Glow.cs), chosen by a switch on its first word; the
 // table is what /help lists and what completes a command's name. Finding a kind from what was typed, and
 // completing a line, are Commands.Names.cs.
 
@@ -21,7 +21,8 @@ public sealed partial class Commands(GameSession s)
         ("give", "/give <item> [count]", "Puts 1 to 999 of an item into your bag. What does not fit lies at your feet."),
         ("spawn", "/spawn <creature> [count]", "Brings 1 to 20 creatures onto open ground near where you aim, never under you."),
         ("time", "/time, or /time pass <count>[s or m]", "Says how long the world has been played, or lets up to ten minutes pass at once while you stand still."),
-        ("find", "/find <tile, creature, item, chamber or start>", "Says where the nearest one in the cave about you is, and marks it for a while."),
+        ("find", "/find <tile, creature, item, chamber, biome or start>", "Says where the nearest one in the cave about you is, or the nearest ground of a biome, and marks it for a while."),
+        ("go", "/go <biome or start>", "Takes you to open ground in the middle of a biome, or back to the start."),
         (GlowStore.Name.ToLowerInvariant(), $"/{GlowStore.Name.ToLowerInvariant()} [amount]", $"Says how much {GlowStore.Name} you have, or sets it, from 0 to {GlowStore.Most:0}."),
         ("help", "/help [command]", "Lists the commands, or says more of one."),
     ];
@@ -52,6 +53,7 @@ public sealed partial class Commands(GameSession s)
             case "spawn": Spawn(rest); break;
             case "time": Time(rest); break;
             case "find": Find(rest); break;
+            case "go": Go(rest); break;
             case "help": Help(rest); break;
             case var glow when glow == GlowStore.Name.ToLowerInvariant(): SetGlow(rest); break;
             default: Unknown(words[0]); break;

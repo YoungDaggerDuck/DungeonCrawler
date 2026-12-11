@@ -30,7 +30,8 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
   levels up crafting, shown on the Skills tab.
 - Your health is the hearts at the top left; the droplets beneath are your Glow.
 - Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`,
-  `/glow`).
+  `/go`, `/glow`). `/go mossdeep` or `/go cinderways` takes you to a biome of the ring past the rimstone, and
+  `/go start` brings you back.
 - Escape pauses, and from there you can make the interface larger or smaller, save and go to the title, or
   save and quit.
 - A gamepad works too: Back opens the inventory, the d-pad and A, X, Y and B work it, the left shoulder swaps

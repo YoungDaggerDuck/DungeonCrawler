@@ -20,6 +20,13 @@ public interface IChunkKeeper
     KeptChunk? BringBack(int cx, int cy, out bool later);
 
     /// <summary>
+    /// True if a chunk is kept but cannot be read just now (its region file is held by another program): what
+    /// BringBack would answer with later. A question that changes nothing, for what must not begin unless the
+    /// chunk can come back, such as the console's /go. False for a chunk in the world or never kept.
+    /// </summary>
+    bool WaitsFor(int cx, int cy);
+
+    /// <summary>
     /// A number for everything kept, the same for two keepers exactly when they keep the same chunks with the
     /// same things in them (Hashing.Kept). The session's hash takes it in. It is for comparing runs in tests:
     /// it may read, but changes nothing and tells nobody anything.

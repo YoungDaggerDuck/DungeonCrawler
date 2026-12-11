@@ -394,8 +394,10 @@ Shown by: `src/Game.Sim/Sim/Note.cs`, `src/Game.Client/Ui/Notes.cs`, `Chat.cs`.
 A command is a line of the chat that begins with a /, sent as an order; the session carries it out and answers
 with a note. Each command is a file of its own, chosen by a switch on its first word; kinds are found by name,
 title or beginning, and a beginning of several is answered with them to choose from.
-No command draws from the random source.
-Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts, `tests/Game/CommandTests.cs`.
+No command draws from the random source. A command that moves the player (`/go`) asks the keeper first whether
+the world there can be read (`IChunkKeeper.WaitsFor`), makes it as a jump does (`Generation.EnsureAround`), and
+stands the player on what the world has open now, not on what generation made.
+Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts (`Commands.Go.cs`), `tests/Game/CommandTests.cs`.
 
 ### Content names things by string
 

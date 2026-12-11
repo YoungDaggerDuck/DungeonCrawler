@@ -208,6 +208,30 @@ public sealed class Regions : IChunkKeeper
         }
     }
 
+    /// <summary>
+    /// True if a chunk is not in the world nor kept in memory, and its region file has not been read and cannot be
+    /// read just now: refused before and not read since, or held by another program now. It only looks: the file
+    /// is opened as reading opens it and let go at once, nothing is read, kept, set aside or told.
+    /// </summary>
+    public bool WaitsFor(int cx, int cy)
+    {
+        if (World.GetChunk(cx, cy) != null || away.ContainsKey((cx, cy))) return false;
+        (int rx, int ry, _) = RegionFile.Place(cx, cy);
+        if (known.ContainsKey((rx, ry))) return false;
+        if (retryAt.ContainsKey((rx, ry))) return true;
+        string path = PathOf(rx, ry);
+        if (!File.Exists(path)) return false;
+        try
+        {
+            using var look = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return false;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
+
     // A creature or drop read back is never given a number one in the world already has, and the numbers
     // given out next are past every number read.
     void Refuse(int cx, int cy, List<Mob> mobs, List<Drop> drops)

@@ -1,11 +1,13 @@
 // /find (Commands.cs is the hub): says where the nearest one of something is, in the cave about the player,
 // which is what is not put away (Keeping). A kind of tile, a creature, an item lying on the ground, a chamber of
-// the plan, or the start. The answer is a note with the tile it found (NoteKind.Found), which the interface
+// the plan, or the start; or, by its name or title in full, the nearest ground of a biome, as the plan's map has
+// it (decision 0048), which makes nothing. The answer is a note with the tile it found (NoteKind.Found), which the interface
 // marks for a while. It changes nothing. Ties go to the lower row, then the column further west, so the answer
 // does not depend on the order chunks happen to be kept in.
 
 using Engine;
 using Game.Content;
+using Game.Gen;
 using Game.Worlds;
 
 namespace Game.Sim;
@@ -37,6 +39,14 @@ public sealed partial class Commands
             }
             var near = plan.Chambers.OrderBy(c => Far(c.X, c.Y, px, py)).ThenBy(c => c.Y).ThenBy(c => c.X).First();
             Found("The nearest chamber", near.X, near.Y, px, py);
+            return;
+        }
+
+        if (s.Generation.Plan is { } map && Exactly(name, BiomeNames(map)) is { } biome)
+        {
+            string title = map.Rules.Biomes[biome].Kind.Title;
+            if (map.Map.NearestOf(biome, px, py, FindsBiomesWithin) is { } at) Found(title, at.X, at.Y, px, py);
+            else Reply($"There is no {title} within {FindsBiomesWithin} tiles of you.");
             return;
         }
 
@@ -75,6 +85,19 @@ public sealed partial class Commands
             string title = tile is { } tt ? Tiles.Of(tt).Title : creature is { } cc ? Creatures.Of(cc).Title : Items.Of(item!.Value).Title;
             Reply($"There is no {title.ToLowerInvariant()} in the cave about you.");
         }
+    }
+
+    /// <summary>How far, in tiles across or down, /find looks for the ground of a biome: past the great wall's edge.</summary>
+    public const int FindsBiomesWithin = 480;
+
+    // The kind a name means by its name or its title in full, in any case, or with spaces for its dashes: never
+    // by its beginning alone, so that a biome's name does not take what began an item's ("moss").
+    static ushort? Exactly(string typed, IReadOnlyList<(ushort Id, string Name, string Title)> kinds)
+    {
+        string t = typed.Trim().ToLowerInvariant(), dashed = t.Replace(' ', '-');
+        foreach (var k in kinds)
+            if (k.Name == t || k.Name == dashed || k.Title.ToLowerInvariant() == t) return k.Id;
+        return null;
     }
 
     static long Far(int x, int y, int px, int py) => (long)(x - px) * (x - px) + (long)(y - py) * (y - py);

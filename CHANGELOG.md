@@ -42,6 +42,10 @@ What each change added, newest first. Kept up to date with each change.
   glowcaps (a new object, sea-green, a still light) at the foot of its walls and mossbacks; cinderways is dark,
   with cinderbacks (a mossback's shape in cinders, tougher, leaving stone). Roots on loam and stones at the foot
   of the ring's walls.
+- `/go` (decision 0048) takes you to open ground in the middle of a biome, or back to the start: refused for a
+  band of solid rock, before anything is made if that part of the world cannot be read just now, and if there
+  is nowhere to stand there now. `/find` names the nearest ground of a biome by its name or title. The world's
+  content ends at the great wall, which nothing digs; its machinery has no edge.
 
 ### Milestone 10: crafting, and the title menu
 

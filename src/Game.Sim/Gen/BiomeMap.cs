@@ -80,6 +80,43 @@ public sealed class BiomeMap
         return Bearing.Point((int)((middle + turns[zone]) & (Bearing.Turn - 1)), radius);
     }
 
+    /// <summary>
+    /// The nearest tile of a biome to a tile, as the map has it, within so many tiles (across or down): looked
+    /// for in squares growing outwards, a tile at a time near, then two, then four apart, and the best of the
+    /// first square that holds one looked over tile by tile round it. Ties go to the lower row, then the column
+    /// further west. For the console's /find: it reads the map, never the tiles, and makes nothing.
+    /// </summary>
+    public (int X, int Y)? NearestOf(int biome, int x, int y, int within)
+    {
+        if (At(x, y).Biome == biome) return (x, y);
+        for (int r = 1; r <= within; r++)
+        {
+            int stride = r <= 16 ? 1 : r <= 64 ? 2 : 4;
+            if (r % stride != 0) continue;
+            (int X, int Y, long Far)? best = null;
+            for (int j = -r; j <= r; j += stride)
+                for (int i = -r; i <= r; i += stride)
+                {
+                    if (Math.Max(Math.Abs(i), Math.Abs(j)) != r || At(x + i, y + j).Biome != biome) continue;
+                    Better(ref best, x + i, y + j, x, y);
+                }
+            if (best is not { } found) continue;
+            // Looked for a few tiles apart: the tiles round what was found may be nearer still.
+            for (int j = -stride; j <= stride; j++)
+                for (int i = -stride; i <= stride; i++)
+                    if (At(found.X + i, found.Y + j).Biome == biome) Better(ref best, found.X + i, found.Y + j, x, y);
+            return best is { } nearest ? (nearest.X, nearest.Y) : null;
+        }
+        return null;
+    }
+
+    // Keeps the nearer of two tiles to (x, y), ties to the lower row, then the column further west.
+    static void Better(ref (int X, int Y, long Far)? best, int tx, int ty, int x, int y)
+    {
+        long far = (long)(tx - x) * (tx - x) + (long)(ty - y) * (ty - y);
+        if (best is not { } b || far < b.Far || (far == b.Far && (ty < b.Y || (ty == b.Y && tx < b.X)))) best = (tx, ty, far);
+    }
+
     /// <summary>A tile's place moved by the warp: at most WorldShape.Warp tiles, in any direction.</summary>
     public (double X, double Y) Moved(int x, int y)
     {
