@@ -28,8 +28,8 @@ public sealed partial class Interface
     public int SizeSetting { get; set; }
 
     /// <summary>The volumes, from 0 to 10 tenths (PauseMenu.Loudest). The pause menu changes them; the window keeps them.</summary>
-    public int MusicLevel { get; set; } = 6;
-    public int SoundLevel { get; set; } = 8;
+    public int MusicLevel { get; set; } = PauseMenu.DefaultMusic;
+    public int SoundLevel { get; set; } = PauseMenu.DefaultSounds;
 
     // Which windows are open; the page above the bag is kept apart, so that it is remembered while the bag is shut.
     Open open;

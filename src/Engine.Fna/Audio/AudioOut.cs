@@ -2,7 +2,8 @@
 // SDL's own thread. The game only posts orders to the mixer (Mixer.Post), and neither thread waits for the
 // other: the pull renders whole blocks (Mixer.Render, the very function tests run offline) and hands them to
 // SDL, making nothing as it goes. With no device, or no driver, or no SDL, nothing plays and WhyNot says why,
-// in a sentence, for the game to tell the player once; the game runs on silent.
+// in a sentence, for the game to tell the player once; the game runs on silent. If the pull ever fails, it
+// pulls no more (SDL plays silence) and Stopped says why, for the game to tell once too (decision 0041).
 
 using System.Runtime.InteropServices;
 using SDL3;
@@ -11,16 +12,20 @@ namespace Engine.Audio;
 
 public sealed unsafe class AudioOut : IDisposable
 {
+    /// <summary>What the device pulls: whole blocks of stereo samples (Mixer.Render).</summary>
+    public delegate void BlockSource(Span<float> stereo);
+
     // SDL's number for "the default playback device".
     const uint DefaultPlayback = 0xFFFFFFFF;
 
-    readonly Mixer mixer;
+    readonly BlockSource source;
     readonly float[] block = new float[Mixer.Block * 2];
     readonly float[]? tap;
     readonly SDL.SDL_AudioStreamCallback pull; // kept, so that SDL's thread always has it to call
     IntPtr stream;
     bool initialised;
     int tapped, pulls, failed;
+    string? stopped;
     long madeFrom = -1, made;
 
     /// <summary>True while a device plays the mixer.</summary>
@@ -28,6 +33,9 @@ public sealed unsafe class AudioOut : IDisposable
 
     /// <summary>Why nothing is heard, in a sentence for the player; null while a device plays.</summary>
     public string? WhyNot { get; private set; }
+
+    /// <summary>Why the sound stopped after it had begun (the pull failed), in a sentence for the player; null while it plays.</summary>
+    public string? Stopped => Volatile.Read(ref stopped);
 
     /// <summary>The driver SDL plays through ("pulseaudio", "wasapi", "dummy"...), or "" with none.</summary>
     public string Driver { get; private set; } = "";
@@ -41,9 +49,9 @@ public sealed unsafe class AudioOut : IDisposable
     /// <summary>For tests: how many times SDL's thread has pulled.</summary>
     public int Pulls => Volatile.Read(ref pulls);
 
-    AudioOut(Mixer mixer, float[]? tap)
+    AudioOut(BlockSource source, float[]? tap)
     {
-        this.mixer = mixer;
+        this.source = source;
         this.tap = tap;
         pull = Pull;
     }
@@ -53,9 +61,12 @@ public sealed unsafe class AudioOut : IDisposable
     /// SDL chooses (SDL_AUDIO_DRIVER, if set, chooses). It always gives back an AudioOut: one that plays, or one
     /// that says why it cannot. A tap, if given, keeps the first samples pulled, for a test to compare.
     /// </summary>
-    public static AudioOut Open(Mixer mixer, string? driver = null, float[]? tap = null)
+    public static AudioOut Open(Mixer mixer, string? driver = null, float[]? tap = null) => Open(mixer.Render, driver, tap);
+
+    /// <summary>The same, pulling from any source of blocks (tests give one that fails).</summary>
+    public static AudioOut Open(BlockSource source, string? driver = null, float[]? tap = null)
     {
-        var o = new AudioOut(mixer, tap);
+        var o = new AudioOut(source, tap);
         try
         {
             o.Start(driver);
@@ -108,6 +119,7 @@ public sealed unsafe class AudioOut : IDisposable
     // SDL's thread asks for more: whole blocks from the mixer until it has what it asked for.
     void Pull(IntPtr userdata, IntPtr into, int additional, int total)
     {
+        if (Volatile.Read(ref failed) != 0) return; // stopped: SDL plays silence
         try
         {
             int n = Volatile.Read(ref pulls) + 1;
@@ -115,7 +127,7 @@ public sealed unsafe class AudioOut : IDisposable
             if (n == 8) madeFrom = GC.GetAllocatedBytesForCurrentThread();
             for (int wanted = additional; wanted > 0; wanted -= block.Length * sizeof(float))
             {
-                mixer.Render(block);
+                source(block);
                 if (tap != null && tapped < tap.Length)
                 {
                     int count = Math.Min(block.Length, tap.Length - tapped);
@@ -126,9 +138,11 @@ public sealed unsafe class AudioOut : IDisposable
             }
             if (madeFrom >= 0) Volatile.Write(ref made, GC.GetAllocatedBytesForCurrentThread() - madeFrom);
         }
-        catch
+        catch (Exception e)
         {
-            // Nothing may be thrown back into SDL's thread; the sound stops, and the game plays on.
+            // Nothing may be thrown back into SDL's thread: the sound stops for good, the game plays on, and
+            // the player is told (the sentence is made once, here).
+            Volatile.Write(ref stopped, $"No sound: the sound stopped ({e.Message.Trim().TrimEnd('.')}).");
             Volatile.Write(ref failed, 1);
         }
     }

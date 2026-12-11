@@ -29,6 +29,14 @@ What each change added, newest first. Kept up to date with each change.
   CI uploads them as the artifact `sounds`.
 - Sound names are dotted now (`dig.earth`, `pickup`); `GameSession.Sound` and `Sounded` gave way to
   `GameSession.Sounds`.
+- Footsteps are tied to speed (the owner's word): a step at each stride walked, a tile, and the figure's bob
+  goes by the same stride, coming down as the step is heard. A faster walk steps faster; standing still, none.
+- From review 1: every note of a song that gives way fades on its own, so changing songs twice within 2 s no
+  longer cuts the first; volumes and the song wanted are settings the mixer reads each block, never lost to a
+  full queue; a fault on SDL's thread stops the sound for good and is told; the mixer begins at the player's
+  volumes, and closing fades the sound; a song with an impossible tempo, beat, bar or gain, or two parts of
+  chords, fails to load; the song book keeps its own copies of the instruments; a world of `--seed` keeps no
+  volume later either; the renders end in silence.
 
 ### The way of working
 

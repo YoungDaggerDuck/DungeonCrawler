@@ -18,7 +18,10 @@ pause menu, and a test that they change what is heard.
   d-pad) on the focused button move it to its ends and no further. `Interface.VolumeChanged` says so;
   `Running` gives the soundscape the new volumes and keeps them in the settings, as it now does the interface's
   size (this moved from `App`, so a test can drive it). A world of `--seed` uses the player's volumes and writes
-  nothing.
+  nothing, then or later: on leaving it the levels are read back from the settings, so a saved world played
+  after cannot keep what was chosen in it.
+- The default levels are the pause menu's (`PauseMenu.DefaultMusic`, `DefaultSounds`), and the settings' defaults
+  are worked out from them, so they are written once.
 - A volume is heard as its square (half is -12 dB), so a step sounds like a step at both ends. The soundscape
   posts each as an order for its bus; the bus glides there.
 

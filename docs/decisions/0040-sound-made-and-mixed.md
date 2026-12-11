@@ -25,6 +25,12 @@ measure. It leaves the numbers and the shapes to us. Milestone 11 builds it (`do
   only its own end and reading the other's with a volatile read; a full queue refuses an order and counts it.
   All waiting orders are carried out at the start of a block, so the same orders before the same blocks give
   the same samples, to the bit (`Mixer.Logged` lets a test give a live mixer's orders to another offline).
+- **A setting is not an order** (review 1). A bus's volume and the song wanted are never queued, since a full
+  queue would lose them for good: `Post` writes them where the mixer reads them at the start of each block (a
+  volatile field each; the song with a count of asks beside it, in one 64-bit word), the latest winning, and
+  the mixer carries out and logs an order when one differs from what it has. Only events (a sound played, a
+  stop) go through the queue, and only they can be dropped. A mixer begins at the volumes it is given, so the
+  music never starts loud and glides down.
 - **Voices.** 48 for sound effects. A voice fades in over 96 samples and over the last 96 of its tape as played,
   however the tape was made. A sound at its most makes its oldest voice give way; with every voice taken the
   oldest of all gives way. Giving way is a fade of 240 samples (5 ms) **in the same voice**, and the new sound
@@ -38,8 +44,10 @@ measure. It leaves the numbers and the shapes to us. Milestone 11 builds it (`do
   it asks for, so nothing leaves above the ceiling, and it turns down in a straight line, never a click. What
   is still beyond ±1 after it is held there and counted (`Clamped`), which a test expects never to happen.
 - **Counters** (`MixCounters`): voices now and at the most, notes of music, the limiter's work now and at the
-  most in decibels, samples clamped, orders dropped, blocks. Each is a field the mixer's thread writes with a
-  volatile write after a block; a reader reads each on its own. Nothing waits for them.
+  most in decibels, samples clamped, orders dropped, blocks. Each is a field read on its own with a volatile
+  read. The mixer's thread writes them with volatile writes, after a block, but for `Clamped`, written as it
+  happens; `Dropped` is counted by whichever thread drops (the game's when the queue is full, the mixer's when a
+  sound finds no place), with `Interlocked`, which waits for nothing. Nothing waits for them.
 - **Nothing on the mixer's thread is made per block, and no code of sound waits**: no lock, no sleep, no wait
   (a test reads the source of `Engine.Audio` in both projects for them; another counts the bytes a thousand
   busy blocks make: none).
@@ -47,6 +55,10 @@ measure. It leaves the numbers and the shapes to us. Milestone 11 builds it (`do
   at the first lag nearly as good as the best (so an octave down is not taken), refined over as many periods as
   fit in half the stretch and between samples: within a cent on a tone. Peak, RMS, and the largest step
   between samples of a channel, which is what a click is.
+
+- **Not built**: the guide's §4 names reverb and echo among the engine's audio parts. Nothing is built for them
+  yet: every sound is dry. Whether the cave wants a room's tail is the owner's to judge (`owner.md`); it would be
+  a bus effect after the voices, before the limiter.
 
 ## Consequences
 

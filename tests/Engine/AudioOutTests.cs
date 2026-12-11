@@ -56,6 +56,29 @@ public static class AudioOutTests
     }
 
     [Test]
+    public static void APullThatFailsStopsTheSoundForGoodAndSaysWhy()
+    {
+        // A source that fails on its tenth block, as a fault in the mixer would.
+        var mixer = new Mixer(Bank());
+        int blocks = 0;
+        void Source(Span<float> stereo)
+        {
+            if (++blocks == 10) throw new InvalidOperationException("a fault for the test.");
+            mixer.Render(stereo);
+        }
+        using AudioOut out_ = AudioOut.Open(Source, driver: "dummy");
+        Check.That(out_.Playing && out_.Stopped == null, $"It plays until the fault ({out_.WhyNot}).");
+        var deadline = DateTime.UtcNow.AddSeconds(60);
+        while (out_.Stopped == null && DateTime.UtcNow < deadline) Thread.Sleep(5);
+        Check.Equal("No sound: the sound stopped (a fault for the test).", out_.Stopped, "Once the pull fails, the sound stops and says why, in a sentence.");
+        Check.That(!out_.Playing, "It no longer plays.");
+        int atFault = blocks, pulls = out_.Pulls;
+        Thread.Sleep(300);
+        Check.Equal(atFault, blocks, "After the fault no block is asked for again: SDL plays silence.");
+        Check.That(out_.Pulls == pulls, "Nor is anything pulled.");
+    }
+
+    [Test]
     public static void WithNoDeviceNothingPlaysAndItSaysWhy()
     {
         var mixer = new Mixer(Bank());

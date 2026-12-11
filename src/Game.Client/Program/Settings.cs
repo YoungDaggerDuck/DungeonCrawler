@@ -30,7 +30,8 @@ public sealed record Settings
     public double MusicVolume { get; init; } = DefaultMusic;
     public double SoundVolume { get; init; } = DefaultSounds;
 
-    public const double DefaultMusic = 0.6, DefaultSounds = 0.8;
+    public const double DefaultMusic = Ui.PauseMenu.DefaultMusic / (double)Ui.PauseMenu.Loudest;
+    public const double DefaultSounds = Ui.PauseMenu.DefaultSounds / (double)Ui.PauseMenu.Loudest;
 
     /// <summary>A volume as the pause menu's level, 0 to 10 (Ui's PauseMenu.Loudest), and back.</summary>
     public static int Level(double volume) => (int)Math.Round(Math.Clamp(volume, 0, 1) * Ui.PauseMenu.Loudest);

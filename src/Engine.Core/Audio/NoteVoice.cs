@@ -6,10 +6,11 @@ namespace Engine.Audio;
 struct NoteVoice
 {
     public bool On;
-    public int Owner;          // the song playing it (SongPlay.Id): a song faded out takes its notes with it
     public Instrument Kind;
     public double Hz;
     public double Gain;
+    public double Fade;        // 1, falling by FadeStep a sample once its song has given way
+    public double FadeStep;
     public long StartsAt;      // the sample it begins at, which may be inside the block it was started in
     public long Age;           // samples it has sounded
     public long Holds;         // samples until it is let go

@@ -60,12 +60,12 @@ public static class SoundTests
         foreach (string file in Directory.EnumerateFiles(Repo.PathOf("src", "Game.Sim"), "*.cs", SearchOption.AllDirectories))
         {
             string code = string.Join('\n', File.ReadAllLines(file).Select(line => line.Split("//")[0]));
-            Check.That(!System.Text.RegularExpressions.Regex.IsMatch(code, @"Sounds\.At\(\s*\$?"""), $"{Path.GetFileName(file)} names no sound in quotes: it asks a table.");
+            Check.That(!System.Text.RegularExpressions.Regex.IsMatch(code, @"Sounds\.At\([^;]*"""), $"{Path.GetFileName(file)} names no sound in quotes: it asks a table.");
         }
         foreach (string file in Directory.EnumerateFiles(Repo.PathOf("src", "Game.Client"), "*.cs", SearchOption.AllDirectories))
         {
             string code = string.Join('\n', File.ReadAllLines(file).Select(line => line.Split("//")[0]));
-            Check.That(!System.Text.RegularExpressions.Regex.IsMatch(code, @"\b(Sound|Ui|Cue\?\.Invoke)\(\s*\$?"""), $"{Path.GetFileName(file)} names no sound in quotes: it asks UiSounds.");
+            Check.That(!System.Text.RegularExpressions.Regex.IsMatch(code, @"\b(Sound|Ui|PlaySong|Cue\?\.Invoke)\([^;]*"""), $"{Path.GetFileName(file)} names no sound in quotes: it asks UiSounds.");
         }
     }
 
@@ -125,8 +125,14 @@ public static class SoundTests
         for (double tiles = 0; tiles < Soundscape.Hearing; tiles += 0.5)
         {
             double gain = Soundscape.Placed(0, tiles * TS)!.Value.Gain;
-            Check.That(gain <= last && gain > 0, $"A sound {tiles} tiles away is heard, no louder than one nearer ({gain:F3}).");
+            bool near = tiles <= Soundscape.Near;
+            Check.That(gain > 0 && (near ? gain == 1 : gain < last), $"A sound {tiles} tiles away is heard, {(near ? "at full strength" : "fainter than one nearer")} ({gain:F3}).");
             last = gain;
+        }
+        foreach (double tiles in new[] { 3.0, 6, 10, 15, 20, 21.5 })
+        {
+            double want = Math.Pow((Soundscape.Hearing - tiles) / (Soundscape.Hearing - Soundscape.Near), 2);
+            Check.That(Math.Abs(Soundscape.Placed(0, tiles * TS)!.Value.Gain - want) < 1e-9, $"At {tiles} tiles a sound is heard at the square of the way left to the edge of hearing ({want:F3}).");
         }
         Check.That(Soundscape.Placed(0, Soundscape.Hearing * TS) == null && Soundscape.Placed(30 * TS, 30 * TS) == null, "Past the edge of hearing a sound is not heard at all.");
 
@@ -144,6 +150,23 @@ public static class SoundTests
         session.Sounds.At("break.stone", ex, ey + (Soundscape.Hearing + 1) * TS);
         Check.Equal(1, scape.TooFar, "One past the edge of hearing is let go.");
         Check.Equal(1, scape.Played, "Only the near one was played.");
+        scape.Listen(null);
+        // Through the mixer: a stone breaking 4 tiles away is louder than one 15 tiles away.
+        double At(double tiles)
+        {
+            var m = new Mixer(Library.Value);
+            var near = new Soundscape(Library.Value, m, 5);
+            near.Listen(session);
+            session.Sounds.At("break.stone", ex, ey + tiles * TS);
+            near.Listen(null);
+            var o = new float[Mixer.Block * 2 * 100];
+            m.Render(o);
+            return Measure.Rms(o);
+        }
+        double four = At(4), fifteen = At(15);
+        Check.That(fifteen < four * 0.4 && fifteen > 0, $"A stone breaking 15 tiles away is heard fainter than one 4 tiles away ({fifteen:F4} against {four:F4}).");
+
+        scape.Listen(session);
         session.Sounds.At("no.such.sound", ex, ey);
         Check.Equal(1, scape.Unknown, "A name the library does not have is counted, for tests to catch.");
     }

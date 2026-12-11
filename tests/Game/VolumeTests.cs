@@ -48,9 +48,9 @@ public static class VolumeTests
         readonly InputState input = new();
         (int X, int Y) mouse = (W / 2, H / 2);
 
-        public Driver Frame(HashSet<Keys>? keys = null, bool left = false, bool right = false)
+        public Driver Frame(HashSet<Keys>? keys = null, bool left = false, bool right = false, Buttons pad = 0)
         {
-            input.Feed(new InputFrame { Keys = keys ?? [], MouseX = mouse.X, MouseY = mouse.Y, LeftButton = left, RightButton = right }, 1.0 / 60);
+            input.Feed(new InputFrame { Keys = keys ?? [], MouseX = mouse.X, MouseY = mouse.Y, LeftButton = left, RightButton = right, PadConnected = true, PadButtons = pad }, 1.0 / 60);
             running.Update(input, 1.0 / 60, W, H);
             return this;
         }
@@ -62,6 +62,8 @@ public static class VolumeTests
         }
 
         public Driver Tap(Keys key) => Frame().Frame(keys: [key]).Frame();
+
+        public Driver Press(Buttons button) => Frame().Frame(pad: button).Frame();
     }
 
     static int Button(PauseChoice choice) => Array.FindIndex(PauseMenu.Choices, c => c.Choice == choice);
@@ -96,10 +98,60 @@ public static class VolumeTests
         MixOrder last = Enumerable.Range(0, mixer.Logged).Select(i => mixer.LoggedAt(i).Order).Last(o => o.Kind == MixKind.Volume && o.Bus == Bus.Sounds);
         Check.That(Math.Abs(last.Gain - Soundscape.GainOf(0.6)) < 1e-6, "The mixer's sounds bus follows the menu.");
 
+        // The keys and the gamepad: down to the music's button, then right and left, held past its ends, and X.
+        // The focus is where the pointer last chose: the music's button. Down and up move it off and back.
+        d.Tap(Keys.Down);
+        Check.Equal(Spot.PauseButton(Button(PauseChoice.Sounds)), playing.Interface.Focus, "The down arrow takes the focus to the next button.");
+        d.Tap(Keys.Up);
+        Check.Equal(Spot.PauseButton(Button(PauseChoice.Music)), playing.Interface.Focus, "And the up arrow back to the music's.");
+        for (int i = 0; i < 4; i++) d.Tap(Keys.Right);
+        Check.Equal(4, running.MusicLevel, "The right arrow turns it up a step a press.");
+        for (int i = 0; i < 10; i++) d.Tap(Keys.Right);
+        Check.Equal(PauseMenu.Loudest, running.MusicLevel, "And stops at the loudest.");
+        d.Tap(Keys.Left);
+        Check.Equal(PauseMenu.Loudest - 1, running.MusicLevel, "The left arrow turns it down.");
+        for (int i = 0; i < 12; i++) d.Tap(Keys.Left);
+        Check.Equal(0, running.MusicLevel, "And stops at silence, going round no further.");
+        d.Press(Buttons.X);
+        Check.Equal(PauseMenu.Loudest, running.MusicLevel, "X turns it down a step, round from silence to the loudest.");
+        d.Press(Buttons.X);
+        Check.Equal(PauseMenu.Loudest - 1, running.MusicLevel, "And down again.");
+        d.Press(Buttons.A);
+        Check.Equal(PauseMenu.Loudest, running.MusicLevel, "A turns it up.");
+        kept = Settings.Load(new Storage(temp.Folder), new List<string>());
+        Check.That(kept.MusicVolume == 1, "Each change is kept.");
+
+        // The interface's size is kept in the settings by the same way.
+        int sizeBefore = running.SizeSetting;
+        d.Click(l.PauseButtons[Button(PauseChoice.Smaller)]);
+        Check.That(running.SizeSetting == sizeBefore - 1, "Interface smaller makes it a step smaller.");
+        Check.Equal(sizeBefore - 1, Settings.Load(new Storage(temp.Folder), new List<string>()).InterfaceSize, "And the setting is kept.");
+
         playing.Close();
         var again = new Running(new Options { DataFolder = temp.Folder, Continue = true }, new ArtLibrary(), W, H, () => 3);
-        Check.That(again.MusicLevel == 0 && again.SoundLevel == 6 && again.Playing!.Interface.SoundLevel == 6, "The game started again plays at the volumes kept.");
+        Check.That(again.MusicLevel == PauseMenu.Loudest && again.SoundLevel == 6 && again.Playing!.Interface.SoundLevel == 6, "The game started again plays at the volumes kept.");
         again.Playing!.Close();
+    }
+
+    [Test]
+    public static void AWorldOfSeedKeepsNoVolumeNowOrLater()
+    {
+        using var temp = new TempFolder("volume-seed");
+        var storage = new Storage(temp.Folder);
+        new Settings { MusicVolume = 0.3, SoundVolume = 0.9 }.Save(storage, new List<string>());
+        byte[] before = File.ReadAllBytes(storage.PathOf(Settings.FileName));
+        var running = new Running(new Options { DataFolder = temp.Folder, Seed = 5 }, new ArtLibrary(), W, H, () => 3);
+        var d = new Driver(running);
+        d.Frame();
+        Check.That(running.MusicLevel == 3 && running.SoundLevel == 9, "A world of --seed plays at the player's volumes.");
+        d.Tap(Keys.Escape);
+        Layout l = running.Playing!.Interface.Layout;
+        d.Click(l.PauseButtons[Button(PauseChoice.Music)], right: true).Click(l.PauseButtons[Button(PauseChoice.Smaller)]);
+        Check.Equal(2, running.MusicLevel, "Its volume can be changed for as long as it is played.");
+        Check.That(File.ReadAllBytes(storage.PathOf(Settings.FileName)).SequenceEqual(before), "But nothing is written.");
+        d.Click(running.Playing!.Interface.Layout.PauseButtons[Button(PauseChoice.LeaveToTitle)]);
+        Check.That(running.OnTitle && running.MusicLevel == 3 && running.SoundLevel == 9, "Left for the title, the volumes are the player's kept ones again, so a later world cannot keep the seed world's.");
+        Check.That(File.ReadAllBytes(storage.PathOf(Settings.FileName)).SequenceEqual(before), "And still nothing is written.");
     }
 
     [Test]

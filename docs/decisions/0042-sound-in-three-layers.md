@@ -23,8 +23,15 @@ code (`"dig-" + family`), and nothing listened.
   test reads the source). Names are dotted, the family last: `dig.earth`.
 - **The library** (`Game.Client/Audio/SoundLibrary`, in parts by subject) holds 29 recipes. Tests read both
   ways: every name the tables and the interface give is in it, and everything in it is named.
-- **New sounds said**: a step for every tile walked, of the ground underfoot, at half loudness (from the count
-  of walking already kept, so no new state); the swing of a blow as it begins; a level gained.
+- **New sounds said**: a step, of the ground underfoot, at half loudness; the swing of a blow as it begins; a
+  level gained.
+- **Steps are tied to speed** (the owner, 11 December 2026: "footsteps should be tied to move speed - ensure
+  that!"). A stride is a tile walked (`Player.Stride`, from the count of walking the skill already keeps and a
+  save already holds, so no new state): a foot comes down, heard, as each stride begins. A faster walk (a
+  fuller push of the stick, or the walking skill's bonus) strides faster; standing still, or walking into a
+  wall, strides not at all. The figure's bob, which went by the clock, now goes by the stride: it rises through
+  the second half and comes down as the step is heard (`Scene`). At the starting speed that is 4.5 steps a
+  second; the owner judges the cadence (`owner.md`).
 - **`Soundscape`** (`Game.Client/Audio`, a layer of its own between `Ui` and `Input`): a sound of the world is
   heard at full strength within 2.5 tiles, falling as the square of the way to the edge of hearing at 22 tiles,
   and not at all past it; it leans to its side by its distance across over 12 tiles, never more than 0.8 of the
@@ -39,4 +46,4 @@ code (`"dig-" + family`), and nothing listened.
 - A new block, creature, blow or shot usually needs no sound of its own; a new family is a line in a table and
   its recipes in the library.
 - The listener is the player; a camera that wanders from them would want the listener moved to it.
-- Steps follow walking's count, so they come a tile apart whatever the speed.
+- Steps come a tile apart whatever the speed; a longer or shorter stride would be a count of its own, saved.

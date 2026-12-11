@@ -26,6 +26,9 @@ public static class PauseMenu
     /// <summary>The highest level of a volume: ten tenths.</summary>
     public const int Loudest = 10;
 
+    /// <summary>The volumes' levels until the player changes them: the music under the sounds (decision 0043).</summary>
+    public const int DefaultMusic = 6, DefaultSounds = 8;
+
     static readonly string[] MusicWords = [.. Enumerable.Range(0, Loudest + 1).Select(l => $"Music {l * 10}%")];
     static readonly string[] SoundWords = [.. Enumerable.Range(0, Loudest + 1).Select(l => $"Sounds {l * 10}%")];
 

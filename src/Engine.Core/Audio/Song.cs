@@ -1,22 +1,23 @@
 // A song as text (engine guide §10), read into a score. Each line is a setting, a part, or more bars of the
 // part above it:
 //
-//   tempo: 72                          beats a minute
-//   beat: 2                            steps a beat (2: a step is an eighth)
-//   bar: 8                             steps a bar
+//   tempo: 72                          beats a minute, from 20 to 400
+//   beat: 2                            steps a beat (2: a step is an eighth), a whole number
+//   bar: 8                             steps a bar, a whole number
 //   chords: Dm - - - - - - - | Bbmaj7 - - - - - - - | ...
 //   notes bell 0.8: . . A4 - D5 - - - | ...         a melody on an instrument, at a gain
 //   arp pluck 3: 1 3 4 3 5 3 4 3                     one bar, played over every bar, from the chords
 //   bass bass 2: 1 - - - - - 5 -                     the same, low
 //   pad pad 4:                                       the chords held, as long as each lasts
-//   | ...                                            more bars of the part above
+//   | ...                                            more bars of the part above (a | ending the line
+//                                                    before and one beginning this are one bar line)
 //   # a note to the reader            (a # that begins a word; F#5 is a note)
 //
 // In bars, `-` holds what sounds (over a bar line too) and `.` is a rest; `|` ends a bar. Every bar is counted,
 // so a slip is caught as the song loads, naming the part and the bar. A note is a name and an octave: C4, F#5,
 // Bb3. A chord is a root and a kind (Song.Names.cs). In an arp or a bass, a number is a tone of the chord
 // under it, counted up from its root: 1 the root, 2 the next tone, and on into the octave above. Every melody
-// has as many bars as the chords.
+// has as many bars as the chords, and a song has one part of chords. A gain is from 0 to 4.
 
 using System.Globalization;
 
@@ -40,7 +41,8 @@ public static partial class Song
             if (line.StartsWith('|'))
             {
                 if (last == null) throw Fail(name, $"line {lineNo} goes on with no part above it");
-                last.Body += " " + line;
+                // A bar line that ends one line and begins the next is one bar line.
+                last.Body = last.Body.TrimEnd().EndsWith('|') ? last.Body + " " + line[1..] : last.Body + " " + line;
                 continue;
             }
             int colon = line.IndexOf(':');
@@ -49,9 +51,11 @@ public static partial class Song
             string[] words = head.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             switch (words[0])
             {
-                case "tempo": tempo = Number(name, head, body); last = null; break;
-                case "beat": beat = (int)Number(name, head, body); last = null; break;
-                case "bar": bar = (int)Number(name, head, body); last = null; break;
+                case "tempo": tempo = Number(name, head, body, 20, 400); last = null; break;
+                case "beat": beat = Whole(name, head, body, 1, 16); last = null; break;
+                case "bar": bar = Whole(name, head, body, 1, 64); last = null; break;
+                case "chords" when parts.Exists(p => p.Kind == "chords"):
+                    throw Fail(name, $"line {lineNo} is a second part of chords: a song has one");
                 case "chords" or "notes" or "arp" or "bass" or "pad":
                     last = new Part(words[0], words.Length > 1 ? words[1] : "", words, body, lineNo);
                     parts.Add(last);
@@ -59,7 +63,7 @@ public static partial class Song
                 default: throw Fail(name, $"line {lineNo} begins with \"{words[0]}\", which is no setting or part");
             }
         }
-        if (tempo <= 0 || beat <= 0 || bar <= 0) throw Fail(name, "it needs a tempo, a beat and a bar, each above 0");
+        if (tempo == 0 || beat == 0 || bar == 0) throw Fail(name, "it needs a tempo, a beat and a bar");
         return Build(name, tempo, beat, bar, parts);
     }
 
@@ -153,7 +157,13 @@ public static partial class Song
                 }
             }
         }
-        notes.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Pitch.CompareTo(b.Pitch));
+        // In order of start, and of everything else after, so that two notes never come out in either order.
+        notes.Sort((a, b) =>
+            a.Start != b.Start ? a.Start.CompareTo(b.Start)
+            : a.Pitch != b.Pitch ? a.Pitch.CompareTo(b.Pitch)
+            : a.Instrument != b.Instrument ? a.Instrument.CompareTo(b.Instrument)
+            : a.Gain != b.Gain ? a.Gain.CompareTo(b.Gain)
+            : a.Length.CompareTo(b.Length));
         return new Score { Name = name, Tempo = tempo, StepsPerBeat = beat, StepsPerBar = barSteps, Bars = bars, Instruments = instruments, Notes = notes };
     }
 
@@ -193,8 +203,14 @@ public static partial class Song
         }
     }
 
-    static double Number(string name, string head, string body) =>
-        double.TryParse(body, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) ? n : throw Fail(name, $"its {head} is \"{body}\", which is no number");
+    // A number within bounds: anything else (no number, infinity, not a number, out of bounds) is a slip.
+    static double Number(string name, string head, string body, double least, double most) =>
+        double.TryParse(body, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && n >= least && n <= most
+            ? n : throw Fail(name, $"its {head} is \"{body}\", which is no number from {least} to {most}");
+
+    static int Whole(string name, string head, string body, int least, int most) =>
+        int.TryParse(body, NumberStyles.None, CultureInfo.InvariantCulture, out int n) && n >= least && n <= most
+            ? n : throw Fail(name, $"its {head} is \"{body}\", which is no whole number from {least} to {most}");
 
     static int Octave(string name, Part part) =>
         part.Words.Length > 2 && int.TryParse(part.Words[2], NumberStyles.None, CultureInfo.InvariantCulture, out int o) && o <= 8
@@ -202,8 +218,8 @@ public static partial class Song
 
     static float Gain(string name, Part part, int at) =>
         part.Words.Length <= at ? 1f
-        : float.TryParse(part.Words[at], NumberStyles.Float, CultureInfo.InvariantCulture, out float g) && g >= 0 ? g
-        : throw Fail(name, $"{part.Title} has the gain \"{part.Words[at]}\", which is no number");
+        : float.TryParse(part.Words[at], NumberStyles.Float, CultureInfo.InvariantCulture, out float g) && g >= 0 && g <= 4 ? g
+        : throw Fail(name, $"{part.Title} has the gain \"{part.Words[at]}\", which is no number from 0 to 4");
 
     static SongException Fail(string name, string why) => new($"The song \"{name}\" cannot be loaded: {why}.");
 }

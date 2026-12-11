@@ -159,6 +159,13 @@ public sealed class Player : Being
 
     public override BodySounds Voice => BodySounds.Player;
 
+    /// <summary>
+    /// How far through a stride the player is, from 0 to 1: a stride is a tile walked, and a foot comes down,
+    /// heard, as each begins. It moves only as they walk, so a faster walk strides faster and standing still
+    /// strides not at all. The client's figure bobs by it (Scene), so its footfalls and its steps agree.
+    /// </summary>
+    public double Stride => walked / World.TS;
+
     public override void WasHit(in Hit hit)
     {
         if (Alive) return;
@@ -201,7 +208,7 @@ public sealed class Player : Being
             walked += Math.Sqrt(gx * gx + gy * gy);
             while (walked >= World.TS)
             {
-                // A step is heard for each tile gone, of the ground underfoot.
+                // A foot comes down as each stride (a tile gone) begins, heard on the ground underfoot.
                 walked -= World.TS;
                 ushort under = s.World.GetTile(TileLayer.Ground, Num.FloorToInt(Body.X / World.TS), Num.FloorToInt(Body.Y / World.TS));
                 s.Sounds.At(TileSounds.Of(Tiles.Of(under)).Step, Body.X, Body.Y, 0.5);
@@ -254,7 +261,7 @@ public sealed class Player : Being
         // With nothing to dig within reach and nothing to strike with, there is nothing to do.
         if (blow == null && (Target == null || s.Digging.TargetAt(tx, ty) == null)) return;
         swing = new Swing(blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
-        s.Sounds.At(blow?.Sound ?? "", Body.X, Body.Y, 0.8);
+        if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
         Used(held.Swing, dirX, dirY);
     }
 

@@ -259,6 +259,16 @@ public static class MixerTests
         Check.That(Step(down, 0, down.Length / 2) < SlopeOf(200, 0.8) + 0.01, "A volume turned all the way down moves without a click.");
         Check.That(Measure.Peak(down.AsSpan(down.Length / 2)) == 0, "A bus at no volume is silent.");
 
+        // A mixer begun at a volume plays at it from its first sample, with no glide down from full.
+        var begun = new Mixer(bank, soundVolume: 0.5);
+        begun.Post(MixOrder.Play(0, 0));
+        float[] early = Blocks(begun, 2);
+        var fullEarly = new Mixer(bank);
+        fullEarly.Post(MixOrder.Play(0, 0));
+        float[] fe = Blocks(fullEarly, 2);
+        double earlyRatio = Measure.Rms(early) / Measure.Rms(fe);
+        Check.That(Math.Abs(earlyRatio - 0.5) < 1e-3, $"A mixer begun at half volume is at half volume from the start ({earlyRatio:F4}).");
+
         var music = new Mixer(bank);
         music.Post(MixOrder.Volume(Bus.Music, 0));
         music.Post(MixOrder.Play(0, 0));
@@ -304,9 +314,23 @@ public static class MixerTests
         Check.That(queue.TryTake(out MixOrder first) && first.Sound == 0, "Orders come out in the order they went in.");
         Check.That(queue.TryPost(MixOrder.Play(5, 0)), "A place taken out is room again.");
 
-        var mixer = new Mixer(Bank());
+        var songs = new SongBook([new Instrument { Name = "sine", Partials = [(1, 1, 0)] }], [("s", "tempo: 60\nbeat: 1\nbar: 1\nchords: C\nnotes sine: A4")]);
+        var mixer = new Mixer(Bank(), songs);
         for (int i = 0; i < 1100; i++) mixer.Post(MixOrder.Play(3, 0, gain: 0));
         Check.Equal(1100 - 1024, mixer.Counters.Dropped, "Posting to a full mixer drops the orders past its room, counts them, and does not wait.");
+        // What is a setting, not an event, is never lost to a full queue: the latest asked for is had.
+        mixer.Post(MixOrder.Volume(Bus.Sounds, 0.2));
+        mixer.Post(MixOrder.Volume(Bus.Sounds, 0.3));
+        mixer.Post(MixOrder.Song(0));
+        mixer.Render(new float[Mixer.Block * 2 * 10]);
+        Check.Equal(0, mixer.SongNow, "A song asked for while the queue is full plays.");
+        var log = new Mixer(Bank(), songs, logRoom: 2000);
+        for (int i = 0; i < 1100; i++) log.Post(MixOrder.Play(3, 0, gain: 0));
+        log.Post(MixOrder.Volume(Bus.Sounds, 0.2));
+        log.Post(MixOrder.Volume(Bus.Sounds, 0.3));
+        log.Render(new float[Mixer.Block * 2]);
+        MixOrder[] volumes = [.. Enumerable.Range(0, log.Logged).Select(i => log.LoggedAt(i).Order).Where(o => o.Kind == MixKind.Volume)];
+        Check.That(volumes.Length == 1 && Math.Abs(volumes[0].Gain - 0.3) < 1e-6, "Of two volumes asked for before a block, the latest is carried out, and written down for the offline mixer.");
 
         // Orders posted from one thread while another takes them: none lost, none twice, in order.
         var shared = new OrderQueue(64);

@@ -257,7 +257,14 @@ public sealed class Running
         // and the title is drawn at the size the settings keep, not the size a world of --seed was played at.
         bool seeded = options.Seed != null;
         options = options with { Seed = null, Continue = false };
-        if (seeded) SizeSetting = App.InterfaceSizeIn(options);
+        if (seeded)
+        {
+            // The volumes too: what was chosen in a world of --seed was never kept, and is not kept later.
+            SizeSetting = App.InterfaceSizeIn(options);
+            Settings kept = Settings.Peek(storage);
+            (MusicLevel, SoundLevel) = (Settings.Level(kept.MusicVolume), Settings.Level(kept.SoundVolume));
+            sound?.SetVolumes(kept.MusicVolume, kept.SoundVolume);
+        }
         ShowTitle();
         if (closed is { Done: false } failed)
             Say("The world could not be saved as it was left. It may have lost what was done since it was last saved.", failed.Problem);

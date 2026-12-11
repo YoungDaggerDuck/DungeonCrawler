@@ -1,8 +1,10 @@
 // The mixer's music (Mixer.cs is the hub): a song from the book played as it goes, on the game's synthesized
 // instruments (Instrument.cs), into the music bus. A song loops for ever: the step after its last is its
 // first, and what rings over the end rings on into the start, so the seam is as smooth as any other bar line.
-// A new song starts at once; the one before fades out over SongFade and takes its notes with it. Notes are
-// structs in an array made once (MostNotes); when every one is sounding a new note is not played, and counted.
+// A new song starts at once, and every note of the one before fades out on its own over SongFade, however
+// many songs come and go meanwhile, so a note of music never stops dead; a stop of the bus (StopAll) fades
+// them over Stop instead. Notes are structs in an array made once (MostNotes); when every one is sounding a
+// new note is not played, and counted.
 
 namespace Engine.Audio;
 
@@ -11,23 +13,22 @@ public sealed partial class Mixer
     /// <summary>The most notes of music that sound at once.</summary>
     public const int MostNotes = 64;
 
-    /// <summary>How long a song that gives way to another (or to silence) takes to fade, in samples (2 s).</summary>
+    /// <summary>How long the notes of a song that gives way to another (or to silence) take to fade, in samples (2 s).</summary>
     public const int SongFade = 96000;
 
-    // A song being played: which, where in it, and how loud (falling to nothing once it gives way).
+    // The song being played: which, and where in it.
     struct SongPlay
     {
         public int Id, Song, Step, NoteAt;
         public double NextStep; // the sample its next step begins at
-        public double Gain;
-        public bool Fading, On;
+        public bool On;
     }
 
     readonly SongBook songs;
     readonly NoteVoice[] notes = new NoteVoice[MostNotes];
     readonly double[] phases = new double[MostNotes * Instrument.MostPartials * 2];
     readonly double[] sizes = new double[MostNotes * Instrument.MostPartials];
-    SongPlay playing, fading;
+    SongPlay playing;
     int songIds, notesDropped;
 
     /// <summary>Notes not played because every one was sounding.</summary>
@@ -39,17 +40,21 @@ public sealed partial class Mixer
     void StartSong(int song)
     {
         if (playing.On && playing.Song == song) return;
-        StopMusic();
+        StopMusic(SongFade);
         if ((uint)song >= (uint)songs.Scores.Count) return;
-        playing = new SongPlay { Id = ++songIds, Song = song, NextStep = sample, Gain = 1, On = true };
+        playing = new SongPlay { Id = ++songIds, Song = song, NextStep = sample, On = true };
     }
 
-    void StopMusic()
+    // The song stops: it starts no more notes, and every note sounding fades out over a length of its own,
+    // never slower than it was already fading.
+    void StopMusic(int over)
     {
-        if (!playing.On) return;
-        fading = playing;
-        fading.Fading = true;
         playing = default;
+        for (int k = 0; k < notes.Length; k++)
+        {
+            ref NoteVoice n = ref notes[k];
+            if (n.On) n.FadeStep = Math.Max(n.FadeStep, 1.0 / over);
+        }
     }
 
     // Mixes the music into its bus for a block, and gives back how many notes sound at its end.
@@ -64,19 +69,8 @@ public sealed partial class Mixer
         {
             ref NoteVoice n = ref notes[k];
             if (!n.On) continue;
-            if (n.Owner != playing.Id && n.Owner != fading.Id)
-            {
-                n.On = false;
-                continue;
-            }
             PlayNote(k, ref n);
             if (n.On) sounding++;
-        }
-
-        if (fading.On)
-        {
-            fading.Gain -= (double)Block / SongFade;
-            if (fading.Gain <= 0) fading = default;
         }
         return sounding;
     }
@@ -110,8 +104,8 @@ public sealed partial class Mixer
         Instrument kind = songs.InstrumentOf(play.Song, note);
         notes[k] = new NoteVoice
         {
-            On = true, Owner = play.Id, Kind = kind, Hz = Levels.NoteHz(note.Pitch), Gain = note.Gain * kind.Level,
-            Holds = Math.Max(1, holds), Released = -1, StartsAt = now, Noise = (uint)(now * 2654435761L) | 1u,
+            On = true, Kind = kind, Hz = Levels.NoteHz(note.Pitch), Gain = note.Gain * kind.Level,
+            Holds = Math.Max(1, holds), Released = -1, StartsAt = now, Fade = 1, Noise = (uint)(now * 2654435761L) | 1u,
         };
         for (int p = 0; p < Instrument.MostPartials; p++)
         {
@@ -133,16 +127,10 @@ public sealed partial class Mixer
         double breathStep = 1 - Math.Exp(-2 * Math.PI * kind.BreathHz / Tape.Rate);
         int copies = kind.Detune > 0 ? 2 : 1;
         int at = k * Instrument.MostPartials;
-        double songGain = n.Owner == playing.Id ? playing.Gain : fading.Gain;
-        double fadeStep = n.Owner == fading.Id ? 1.0 / SongFade : 0;
 
         for (int i = 0; i < Block; i++)
         {
-            if (sample + i < n.StartsAt)
-            {
-                songGain = Math.Max(0, songGain - fadeStep);
-                continue;
-            }
+            if (sample + i < n.StartsAt) continue;
 
             // The envelope: up, down to the sustain, held; then, let go, down to nothing.
             if (n.Released < 0 && n.Age >= n.Holds) (n.Released, n.LetGoFrom) = (0, n.Level);
@@ -193,8 +181,12 @@ public sealed partial class Mixer
             }
             n.Low += (s - n.Low) * lowStep;
 
-            double v = n.Low * n.Level * n.Gain * songGain;
-            songGain = Math.Max(0, songGain - fadeStep);
+            double v = n.Low * n.Level * n.Gain * n.Fade;
+            if (n.FadeStep > 0 && (n.Fade -= n.FadeStep) <= 0)
+            {
+                n.On = false;
+                return;
+            }
             music[i * 2] += (float)v;
             music[i * 2 + 1] += (float)v;
             n.Age++;

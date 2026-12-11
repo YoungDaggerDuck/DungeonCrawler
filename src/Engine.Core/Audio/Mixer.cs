@@ -7,6 +7,10 @@
 // Nothing starts or stops dead. A voice fades in over FadeIn samples; one that gives way (a sound past its
 // most, or every voice taken) fades over GiveWay before the sound waiting for its place starts in it; a stop
 // fades over Stop; a volume moves over Glide. Once made, the mixer makes nothing as it runs.
+//
+// What is a setting rather than an event (a bus's volume, the song wanted) is never queued, so a full queue
+// can never lose it: Post writes it where the mixer reads it at the start of each block, the latest winning,
+// and the mixer carries it out (and logs it) as an order when it differs from what it has.
 // The voices are in Mixer.Voices.cs.
 
 namespace Engine.Audio;
@@ -36,7 +40,9 @@ public sealed partial class Mixer
     readonly Voice[] voices = new Voice[MostVoices];
     readonly float[] sounds = new float[Block * 2], music = new float[Block * 2];
     readonly Limiter limiter = new();
-    readonly double[] volume = [1, 1], target = [1, 1];
+    readonly double[] volume = [1, 1], target = [1, 1], wanted = [1, 1];
+    long songWanted = -1L & 0xFFFFFFFFL; // the number of asks so far, above the song asked for last
+    int songAsksCarried;
     readonly MixOrder[]? log;
     readonly long[]? logBlocks;
     long sample;
@@ -53,10 +59,13 @@ public sealed partial class Mixer
     /// out and the block it carried it out in, up to that many (Logged), so a test can give the same orders to
     /// another mixer offline.
     /// </summary>
-    public Mixer(SoundBank bank, SongBook? songs = null, int logRoom = 0)
+    public Mixer(SoundBank bank, SongBook? songs = null, int logRoom = 0, double musicVolume = 1, double soundVolume = 1)
     {
         this.bank = bank;
         this.songs = songs ?? SongBook.Empty;
+        // The buses begin at the volumes given, so nothing starts loud and glides down.
+        volume[(int)Bus.Music] = target[(int)Bus.Music] = wanted[(int)Bus.Music] = Math.Clamp(musicVolume, 0, 1);
+        volume[(int)Bus.Sounds] = target[(int)Bus.Sounds] = wanted[(int)Bus.Sounds] = Math.Clamp(soundVolume, 0, 1);
         if (logRoom > 0)
         {
             log = new MixOrder[logRoom];
@@ -85,6 +94,16 @@ public sealed partial class Mixer
     /// </summary>
     public void Post(in MixOrder order)
     {
+        switch (order.Kind)
+        {
+            case MixKind.Volume:
+                Volatile.Write(ref wanted[(int)order.Bus], order.Gain);
+                return;
+            case MixKind.Song:
+                long asks = (Volatile.Read(ref songWanted) >> 32) + 1;
+                Volatile.Write(ref songWanted, (asks << 32) | (uint)order.Sound);
+                return;
+        }
         if (!queue.TryPost(order)) Interlocked.Increment(ref dropped);
     }
 
@@ -101,6 +120,17 @@ public sealed partial class Mixer
     void RenderBlock(Span<float> output)
     {
         while (queue.TryTake(out MixOrder order)) Carry(order);
+        for (int bus = 0; bus < 2; bus++)
+        {
+            double want = Volatile.Read(ref wanted[bus]);
+            if (want != target[bus]) Carry(MixOrder.Volume((Bus)bus, want));
+        }
+        long song = Volatile.Read(ref songWanted);
+        if ((int)(song >> 32) != songAsksCarried)
+        {
+            songAsksCarried = (int)(song >> 32);
+            Carry(MixOrder.Song((int)(uint)song));
+        }
 
         Array.Clear(sounds);
         Array.Clear(music);
@@ -159,7 +189,7 @@ public sealed partial class Mixer
                 break;
             case MixKind.StopAll:
                 if (order.Bus == Bus.Sounds) StopVoices();
-                else StopMusic();
+                else StopMusic(Stop);
                 break;
             case MixKind.Song:
                 StartSong(order.Sound);

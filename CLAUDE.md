@@ -298,16 +298,21 @@ files that show them. A new pattern is written into it in the same pull request.
   `SoundLibrary`; `SoundTests` reads both ways and fails on either side alone. `Soundscape` (client, its own
   `Mulberry32`) hears it; a test of the game's sound gives `Hands` a soundscape over an offline `Mixer`.
 - **The mixer's thread never waits and makes nothing** (decision 0040). Orders are plain structs through a ring
-  of one writer and one reader; counters are volatile fields; no lock, sleep or wait anywhere in `Engine.Audio`
+  of one writer and one reader, and only events go through it: a bus's volume and the song wanted are settings
+  the mixer reads at each block, the latest winning, so a full queue never loses them; counters are volatile fields; no lock, sleep or wait anywhere in `Engine.Audio`
   (`MixerTests` reads the source). Anything the mixer reads (the bank, the song book) is made before it plays
   and never changes. The same orders before the same blocks give the same samples: test offline, with
   `Mixer.Render`, and compare a live mixer's `Logged` orders.
 - **Nothing in sound starts or stops dead.** A take is finished by `Tape.Peak`; a voice fades in, out at its
-  tape's end, and over 5 ms when it gives way; buses glide; a song fades over 2 s. A click test measures the
+  tape's end, and over 5 ms when it gives way; buses glide; every note of a song that gives way fades on its
+  own over 2 s, however many songs come after; closing the window fades the sound first. A click test measures the
   largest step between samples (`Measure.LargestStep`) against a steady tone's own.
 - **A song is checked as it loads** (decision 0044): every bar counted, a slip thrown naming the part and the
   bar, and the game makes its song book as it starts, so a broken song stops the game and every test of music.
   `#` begins a comment only at the start of a word (`F#5` is a note).
+- **A step falls at each stride walked** (the owner's word; decision 0042): `Player.Stride`, a tile, from the
+  walking skill's own count. The figure's bob goes by the same stride, so it comes down as the step is heard.
+  Never time a step or the bob by the clock: a faster walk must step faster (`StepTests`).
 - **Plain tests that open sound name the driver** (`AudioOut.Open(mixer, "dummy")`), which wins over the
   environment; the window uses SDL's own choice, `SDL_AUDIO_DRIVER=dummy` under `tools/check.sh`.
 - **`Game.Sim.Strike` is an enum and `Digging.Strike` a method.** Inside `Digging`, the enum is `Sim.Strike`.

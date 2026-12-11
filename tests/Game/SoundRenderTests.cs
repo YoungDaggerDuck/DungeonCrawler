@@ -28,6 +28,13 @@ public static class SoundRenderTests
 
     static void Write(string file, ReadOnlySpan<float> samples, int channels, string what, List<string> list)
     {
+        // A file cut off mid-note would click for whoever listens: its last 20 ms fade out.
+        float[] faded = samples.ToArray();
+        int fade = Math.Min(faded.Length / channels, Tape.At(0.02));
+        for (int i = 0; i < fade; i++)
+            for (int c = 0; c < channels; c++)
+                faded[faded.Length - (i + 1) * channels + c] *= (float)Fades.Rise(i / (double)fade);
+        samples = faded;
         Wav.Write(Path.Combine(Folder, file), samples, channels);
         list.Add(Line(file, what, samples, channels));
     }
@@ -80,6 +87,11 @@ public static class SoundRenderTests
         Check.That(File.Exists(Path.Combine(Folder, "music", "title.wav")) && File.Exists(Path.Combine(Folder, "music", "cave.wav")), "Both songs are rendered.");
         Check.That(Measure.Peak(heard) is > 0.05 and <= Limiter.Ceiling, $"The stretch of play is heard, inside full scale ({Measure.Peak(heard):F2}).");
         Check.That(counted.MostVoices > 1 && counted.Clamped == 0 && counted.Dropped == 0, $"The counters count the stretch of play ({counted.MostVoices} voices at the most).");
+        foreach (string file in Directory.GetFiles(Folder, "*.wav", SearchOption.AllDirectories))
+        {
+            byte[] bytes = File.ReadAllBytes(file);
+            Check.That(BitConverter.ToInt16(bytes, bytes.Length - 2) == 0, $"{Path.GetFileName(file)} ends in silence, so it does not click as it ends.");
+        }
         Check.Equal(takes + 3, File.ReadAllLines(Path.Combine(Folder, "list.md")).Count(l => l.StartsWith("| `", StringComparison.Ordinal)), "The list names every file.");
     }
 

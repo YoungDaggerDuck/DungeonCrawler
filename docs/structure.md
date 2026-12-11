@@ -519,8 +519,9 @@ A sound is a recipe of gestures laid on a `Tape` (`Gestures`), finished clean at
 into a few takes from seeds once (`SoundBank`). The `Mixer` mixes blocks of 256 samples: 48 voices, a most per
 sound kept by the oldest giving way in its own voice, a bus for sounds and one for music, a look-ahead
 `Limiter`; every start, stop and change fades. The game posts plain `MixOrder`s through an `OrderQueue` (one
-writer, one reader, a fixed ring) that the mixer drains at the start of each block, so the same orders before
-the same blocks give the same samples, live (`AudioOut`, SDL3's stream pulling on its thread) or offline
+writer, one reader, a fixed ring) that the mixer drains at the start of each block; a setting (a bus's volume,
+the song wanted) is not queued but read by the mixer at each block, the latest winning. So the same orders
+before the same blocks give the same samples, live (`AudioOut`, SDL3's stream pulling on its thread) or offline
 (tests). Nothing on the mixer's thread is made, waited for or locked; counters are volatile fields. Tests
 measure pitch, loudness and clicks (`Measure`).
 Shown by: `src/Engine.Core/Audio/`, `src/Engine.Fna/Audio/AudioOut.cs`, `tests/Engine/TapeTests.cs`,

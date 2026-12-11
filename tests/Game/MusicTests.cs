@@ -53,26 +53,23 @@ public static class MusicTests
             float[] s = Render(mixer, score.Seconds + 8);
             int seam = (int)Math.Round(score.Seconds * Tape.Rate);
 
-            // No click at the seam: no step there larger than the music makes anywhere in the seconds before it.
-            double atSeam = Measure.LargestStep(s, 1, seam - Tape.At(0.05), seam + Tape.At(0.05));
-            double before = Measure.LargestStep(s, 1, seam - Tape.At(8), seam - Tape.At(0.05));
-            Check.That(atSeam <= before * 1.1, $"The {name}'s song steps no more where it loops ({atSeam:F4}) than in the eight seconds before ({before:F4}).");
+            // The seam is like any bar line: the song looped is, to the sample, the song written out twice over.
+            var twice = new Score
+            {
+                Name = name + "-twice", Tempo = score.Tempo, StepsPerBeat = score.StepsPerBeat, StepsPerBar = score.StepsPerBar,
+                Bars = score.Bars * 2, Instruments = score.Instruments,
+                Notes = [.. score.Notes, .. score.Notes.Select(n => n with { Start = n.Start + score.Steps })],
+            };
+            var written = new Mixer(new SoundBank([]), new SongBook(Music.Instruments, [twice]));
+            written.Post(MixOrder.Song(0));
+            float[] w = Render(written, score.Seconds + 8);
+            double most = 0;
+            for (int i = 0; i < s.Length; i++) most = Math.Max(most, Math.Abs(s[i] - w[i]));
+            Check.That(most < 1e-6, $"The {name}'s song looped is the same as written out twice, across the seam ({most:E1} apart at the most).");
 
             // No gap: the half second after the seam is as full as the half second before.
             double rmsBefore = Measure.Rms(s.AsSpan(seam - Tape.At(0.5), Tape.At(0.5))), rmsAfter = Measure.Rms(s.AsSpan(seam, Tape.At(0.5)));
             Check.That(rmsAfter > rmsBefore * 0.4 && rmsAfter > 0.005, $"The {name}'s song goes on through the seam (RMS {rmsBefore:F4} before, {rmsAfter:F4} after).");
-
-            // The second time through is the first again, once what rang over the seam has died away.
-            ReadOnlySpan<float> first = s.AsSpan(Tape.At(4), Tape.At(3)), second = s.AsSpan(seam + Tape.At(4), Tape.At(3));
-            double both = 0, a = 0, b = 0;
-            for (int i = 0; i < first.Length; i++)
-            {
-                both += first[i] * second[i];
-                a += first[i] * first[i];
-                b += second[i] * second[i];
-            }
-            double alike = both / Math.Sqrt(a * b);
-            Check.That(alike > 0.98, $"The {name}'s song is the same the second time through (alike {alike:F4}).");
             Check.Equal(0, mixer.NotesDropped, $"The {name}'s song never wants more notes at once than there are.");
             Check.That(Measure.Peak(s) < 0.9, $"The {name}'s song is never near full scale on its own ({Measure.Peak(s):F2}).");
         }

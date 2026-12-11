@@ -1,6 +1,6 @@
 # The renders
 
-A copy of `build/sounds/list.md` as step 7 left it, for the pull request. The WAV files themselves are not
+A copy of `build/sounds/list.md` as review 1's fixes left it, for the pull request. The WAV files themselves are not
 committed: `tools/check.sh` writes them to `build/sounds/`, and CI uploads them as the artifact `sounds`.
 
 Every take of every sound, both songs, and a stretch of play, as WAV files (48 kHz, 16-bit). Made by

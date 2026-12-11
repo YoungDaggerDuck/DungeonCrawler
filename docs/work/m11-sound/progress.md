@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-All seven steps are done and pushed. Waiting for review.
+Review 1's fixes are done and pushed. Waiting for the second look.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
@@ -29,7 +29,7 @@ All seven steps are done and pushed. Waiting for review.
   `BodySounds` (hurt, dies by family; `Being.Voice`), `BlowKind.Sound`, `ShotKind.Sound`/`Lands`, `Cues`
   (pickup, craft, wake, level.up), all listed by `SoundNames.All`. New: a step each tile walked (no new state),
   the swing of a blow, a level gained. Names are dotted (`dig.earth`); old tests renamed. Client: `Game.Audio`
-  (a layer between Ui and Input): `SoundLibrary` (32 recipes in three parts), `Soundscape` (side, distance,
+  (a layer between Ui and Input): `SoundLibrary` (29 recipes in three parts), `Soundscape` (side, distance,
   edge of hearing at 22 tiles, own `Mulberry32`, counts played/too far/unknown); `UiSounds` and
   `Interface.Cue` (click, open, shut); `Running`/`Playing`/`Hands` take a soundscape; `App` makes the library.
   Tests: `tests/Game/SoundTests.cs` (7).
@@ -57,8 +57,13 @@ All seven steps are done and pushed. Waiting for review.
   renders, five things that bite), roadmap (milestone 11 in review), structure.md (four patterns, the Audio
   layer), README. `docs/shots/sound/pause-volumes.png`; `renders.md` (the list of renders). 421 tests pass.
 
+- Review 1 (4 must, 5 should, 13 nits): every must and should fixed, and every nit fixed or answered, each fix
+  with a test that fails without it (checked by putting each fault back). Answers in `answers-1.md`, the review
+  beside it. With it the owner's word on footsteps (done-when 11): a step at each stride walked, the figure's
+  bob by the same stride (`StepTests`, 3). `owner.md` lists what the owner judges. 428 tests pass.
+
 ## Next
-Review. For the owner: how each sound and the two pieces sound, and the default volumes (music 60%, sounds 80%).
+The second look. For the owner: how each sound and the two pieces sound, and the default volumes (music 60%, sounds 80%).
 
 ## Open questions for the lead
 - The renders are not committed (about 30 MB of WAV); CI uploads them as the artifact `sounds`, which the

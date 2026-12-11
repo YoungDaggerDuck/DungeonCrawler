@@ -44,6 +44,14 @@ public static class SongTests
         Check.That(Fails("tempo: 100\nbar: 4\nchords: C - - -").Contains("needs a tempo, a beat and a bar"), "A song without its beat is refused.");
         Check.That(Fails(Text("C - - -", "notes sine: - - C4 -")).Contains("begins with a hold"), "A hold with nothing sounding is a slip.");
         Check.Equal("", Fails(Text("C - - - | Am - - -", "notes sine: C4 - - - | E4 - - -")), "A song whose bars are all counted right loads.");
+        foreach (string tempo in new[] { "Infinity", "1e300", "NaN", "-5", "0", "10", "500" })
+            Check.That(Fails($"tempo: {tempo}\nbeat: 2\nbar: 4\nchords: C - - -").Contains("no number from 20 to 400"), $"A tempo of {tempo} fails to load.");
+        Check.That(Fails("tempo: 100\nbeat: 2.7\nbar: 4\nchords: C - - -").Contains("no whole number"), "A beat that is not whole fails to load.");
+        Check.That(Fails("tempo: 100\nbeat: 2\nbar: 0\nchords: C - - -").Contains("no whole number"), "A bar of no steps fails to load.");
+        foreach (string gain in new[] { "Infinity", "NaN", "5", "-1" })
+            Check.That(Fails(Text("C - - -", $"notes sine {gain}: C4 - - -")).Contains("no number from 0 to 4"), $"A gain of {gain} fails to load.");
+        Check.That(Fails(Text("C - - -", "chords: F - - -")).Contains("a second part of chords"), "A second part of chords fails to load.");
+        Check.Equal("", Fails(Text("C - - - |\n| Am - - - |", "notes sine: C4 - - - |\n| E4 - - -")), "A bar line ending one line and beginning the next is one bar line.");
         Check.Equal("", Fails(Text("C# - - - | F#m - - -  # a comment", "# a line of its own\nnotes sine: C#4 - - - | F#4 - - -  # sharps are notes")), "A sharp is part of a name; a comment begins a word with #.");
 
         string unknown = "";
@@ -119,6 +127,60 @@ public static class SongTests
         double found = Measure.Pitch(s.AsSpan(Tape.At(0.05), Tape.At(0.15)), 100, 2000);
         Check.That(Math.Abs(Levels.Cents(found, 440)) < 2, $"A4 sounds at 440 Hz, within two cents ({found:F2}).");
         Check.That(mixer.Counters.Notes == 0 && mixer.SongNow == 0, "Between notes none sounds, and the song plays on.");
+    }
+
+    [Test]
+    public static void ANoteStartsOnItsOwnSample()
+    {
+        // At 120 beats a minute and two steps a beat a step is 12,000 samples: a note on the second step begins
+        // at sample 12,000 (a sine, so its first sample is 0), heard after the limiter's look ahead.
+        var book = new SongBook([Sine], [("one", "tempo: 120\nbeat: 2\nbar: 4\nchords: C - - -\nnotes sine: . A4 . .")]);
+        var mixer = new Mixer(new SoundBank([]), book);
+        mixer.Post(MixOrder.Song(0));
+        float[] s = Measure.Channel(Render(mixer, 0.5), 0);
+        int first = Array.FindIndex(s, v => v != 0);
+        Check.Equal(12000 + Limiter.Ahead + 1, first, "The note's first sound is the sample after its own, to the sample.");
+    }
+
+    [Test]
+    public static void ASongAskedForWhileAnotherFadesLetsEveryNoteFadeOut()
+    {
+        Instrument held = Sine with { Name = "held", Release = 0.05 };
+        var book = new SongBook([held], [
+            ("a", "tempo: 30\nbeat: 1\nbar: 4\nchords: C - - -\nnotes held: A3 - - -"),
+            ("b", "tempo: 30\nbeat: 1\nbar: 4\nchords: C - - -\nnotes held: A5 - - -"),
+            ("c", "tempo: 30\nbeat: 1\nbar: 4\nchords: C - - -\nnotes held: E5 - - -"),
+        ]);
+        var mixer = new Mixer(new SoundBank([]), book);
+        mixer.Post(MixOrder.Song(0));
+        float[] before = Measure.Channel(Render(mixer, 1), 0);
+        mixer.Post(MixOrder.Song(1));
+        float[] first = Measure.Channel(Render(mixer, 0.3), 0);
+        mixer.Post(MixOrder.Song(2)); // while the first is still fading
+        float[] second = Measure.Channel(Render(mixer, 0.6), 0);
+
+        double was = Strength(before.AsSpan(before.Length - Tape.At(0.5)), 220);
+        double after = Strength(second.AsSpan(second.Length - Tape.At(0.1)), 220);
+        double want = 1 - (0.3 + 0.55) / 2; // 0.85 s into a fade of 2 s, give or take a block
+        Check.That(Math.Abs(after / was - want) < 0.05, $"The first song's note fades on through a second change of song, over its 2 s ({after / was:F3} of what it was, not {want:F3}).");
+        double step = Math.Max(Measure.LargestStep(first), Measure.LargestStep(second));
+        double bound = 2 * Math.PI * (220 + 880 + 659) / Tape.Rate * 0.3 + 0.005;
+        Check.That(step < bound, $"Nothing clicks as the songs change twice within 2 s (largest step {step:F4}, bound {bound:F4}).");
+        float[] gone = Measure.Channel(Render(mixer, 2), 0);
+        Check.That(Strength(gone.AsSpan(gone.Length - Tape.At(0.2)), 220) < was * 0.01 && Strength(gone.AsSpan(gone.Length - Tape.At(0.2)), 880) < was * 0.01, "Once their fades are done, the first two songs are silent.");
+    }
+
+    // How strong a pitch is in a stretch: the size of a sine of it that the stretch holds.
+    static double Strength(ReadOnlySpan<float> s, double hz)
+    {
+        double re = 0, im = 0, w = 2 * Math.PI * hz / Tape.Rate;
+        int n = s.Length / (int)(Tape.Rate / 20) * (Tape.Rate / 20); // whole twentieths of a second: whole cycles of these pitches
+        for (int i = 0; i < n; i++)
+        {
+            re += s[i] * Math.Cos(w * i);
+            im += s[i] * Math.Sin(w * i);
+        }
+        return 2 * Math.Sqrt(re * re + im * im) / n;
     }
 
     [Test]
