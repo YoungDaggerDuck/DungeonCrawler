@@ -1,0 +1,78 @@
+// What a session looks like this frame: the things that move, the lights that move and the marks, made from
+// the session for the renderer. The simulation knows nothing of this (engine guide §8.1): a thing is one
+// object of logic, which the session owns, and what is drawn of it is made here, by looking.
+//
+// Everything that moves is drawn between where it was a tick ago and where it is now, by how far the frame is
+// from the last tick to the next (§7).
+
+using Engine;
+using Engine.Graphics;
+using Game.Art;
+using Game.Content;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Game.Rendering;
+
+public sealed class Scene(ArtLibrary art)
+{
+    public List<Mover> Movers { get; } = [];
+    public List<MovingLight> Lights { get; } = [];
+    public List<Mark> Marks { get; } = [];
+
+    /// <summary>Where the player is drawn this frame, on the ground: what the camera follows.</summary>
+    public double PlayerX { get; private set; }
+    public double PlayerY { get; private set; }
+
+    /// <summary>The player's picture for a heading: its front, its back, its side, or its side mirrored.</summary>
+    public PixelCanvas Figure(Heading heading) => heading switch
+    {
+        Heading.South => art.Figure(FigureLook.Player, Facing.Front),
+        Heading.North => art.Figure(FigureLook.Player, Facing.Back),
+        Heading.East => art.Figure(FigureLook.Player, Facing.Side),
+        _ => art.Figure(FigureLook.Player, Facing.Side, mirrored: true),
+    };
+
+    /// <summary>
+    /// Makes the frame's movers, lights and marks. `between` is how far the frame is from the last tick to
+    /// the next, from 0 to 1; `showTarget` is false when nothing is aiming (no pointer in the window).
+    /// </summary>
+    public void Build(GameSession session, double between, bool showTarget = true)
+    {
+        Movers.Clear();
+        Lights.Clear();
+        Marks.Clear();
+
+        Player player = session.Player;
+        PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);
+        PlayerY = Num.Lerp(player.PreviousY, player.Body.Y, between);
+        Movers.Add(new Mover
+        {
+            Picture = Figure(player.Heading), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
+            // The body is the feet; the picture stands on their south edge. A walker bobs a pixel on every other beat.
+            X = PlayerX, Y = PlayerY + player.Body.HalfH,
+            H = player.Walking && (int)(session.Clock * 7) % 2 == 1 ? 1 : 0,
+            Order = 4, ShadowWidth = 10,
+        });
+        // The player always carries a small light, so the dark is never total where they stand.
+        Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 });
+
+        foreach (Drop drop in session.Drops.All)
+        {
+            PixelCanvas picture = art.Item(drop.Item);
+            // A drop at rest rises and falls a little, each out of step with the next.
+            double bob = drop.H > 0 ? 0 : 1 + Math.Sin(session.Clock * 4 + drop.Id * 1.7);
+            Movers.Add(new Mover
+            {
+                Picture = picture, OriginX = picture.Width / 2, OriginY = picture.Height,
+                X = Num.Lerp(drop.PreviousX, drop.Body.X, between), Y = Num.Lerp(drop.PreviousY, drop.Body.Y, between) + 2,
+                H = drop.H + bob, Order = 2, Id = drop.Id, ShadowWidth = 6,
+            });
+        }
+
+        foreach ((int x, int y, double left) in session.Digging.Hurt)
+            Marks.Add(new Mark { Picture = art.Cracks(left > 0.66 ? 1 : left > 0.33 ? 2 : 3), X = x * World.TS, Y = y * World.TS, Strength = 1 });
+        if (showTarget && player.Target is { } target)
+            Marks.Add(new Mark { Picture = art.TargetMark(), X = target.X * World.TS, Y = target.Y * World.TS, Strength = 0.85 });
+    }
+}

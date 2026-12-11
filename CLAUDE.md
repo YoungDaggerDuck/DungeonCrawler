@@ -50,6 +50,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   For anything that moves, save frames and look at them in order.
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
+- To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
+  are placed), 1 to 0 and the wheel choose the slot, Escape leaves. A gamepad works too.
 - The game: `build/bin/Game.Client/release/sandbox`, with `--seed n`, `--data folder`, `--calm`,
   `--shot out.png --frames n`, `--overview out.png`, `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --shot out.png`.
@@ -133,7 +135,13 @@ files that show them. A new pattern is written into it in the same pull request.
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes.
-- **Until milestone 7 the window shows `DemoWorld`**, a cave written by hand as text.
+- **Until milestone 7 the window shows `DemoWorld`**, a cave written by hand as text. `App.NewSession` makes the
+  session it is played in, with what the player starts out carrying.
+- **The simulation reads intents, never a key.** A play test is `new Play(map)` and steps by intents
+  (`tests/Support/Play.cs`). To drive `Controls` in a test, feed `InputState` frames of plain data.
+- **A wait in the simulation is over when less than half a tick of it is left**, so that 0.35 s is 21 ticks
+  and never 22 by the last bit of a sum (`Player.Step`). `Ticker` does the like for frames.
+- **`Game.Sim.Strike` is an enum and `Digging.Strike` a method.** Inside `Digging`, the enum is `Sim.Strike`.
 - **Inside `Renderer2D`, `Blend` is the painter's property**, so FNA's enum of that name is used through the
   alias `Factor`.
 - **All GPU tests share one renderer and one window.** A test draws into a `GpuCanvas` of its own between

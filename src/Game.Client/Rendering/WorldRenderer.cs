@@ -8,6 +8,7 @@
 //  4  standing        Cut     walls' faces, objects, movers; each lit by its vertex colour
 //  6  glow            Read    each thing's glow picture, at its owner's depth, unlit
 //  7  halos           Off     a soft disc round each light, added with Lighter
+//  8  marks           Off     what is drawn over the world, unlit: the aimed tile, cracks over what is dug
 //
 // (The see-through pass, marks and the interface arrive with their milestones.)
 //
@@ -188,7 +189,7 @@ public sealed class WorldRenderer : IDisposable
     /// `clock` is the time that flames and the like are drawn from; `movers` are the things that move and
     /// `lights` the lights that move.
     /// </summary>
-    public void Draw(in View view, double clock, ReadOnlySpan<Mover> movers, ReadOnlySpan<MovingLight> lights = default)
+    public void Draw(in View view, double clock, ReadOnlySpan<Mover> movers, ReadOnlySpan<MovingLight> lights = default, ReadOnlySpan<Mark> marks = default)
     {
         frame++;
         ChunksPainted = 0;
@@ -343,6 +344,14 @@ public sealed class WorldRenderer : IDisposable
         }
         renderer.Depth = DepthMode.Off;
         renderer.Z = 0;
+
+        // Pass 8, marks: over everything, unlit, each on a whole art pixel.
+        foreach (Mark mark in marks)
+        {
+            renderer.Alpha = mark.Strength;
+            renderer.DrawImage(mark.Picture, view.SpeckX(mark.X), view.SpeckY(mark.Y), mark.Picture.Width * s, mark.Picture.Height * s);
+        }
+        renderer.Alpha = 1;
 
         LetGo((cx1 - cx0 + 1) * (cy1 - cy0 + 1), 2 * (cx1 - cx0 + 1 + cy1 - cy0 + 1) + 4);
     }

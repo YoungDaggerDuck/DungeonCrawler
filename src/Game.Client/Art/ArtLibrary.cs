@@ -21,6 +21,8 @@ public sealed class ArtLibrary
 {
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(string Look, Facing Facing, bool Mirrored), PixelCanvas> figures = [];
+    readonly Dictionary<ushort, PixelCanvas> items = [];
+    readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<int, PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
 
@@ -46,6 +48,58 @@ public sealed class ArtLibrary
         {
             picture = mirrored ? Sprites.Mirrored(Figure(look, facing)) : FigureArt.Standing(look, facing);
             figures[(look.Name, facing, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>An item: in a slot of the hotbar, or lying on the ground.</summary>
+    public PixelCanvas Item(ushort item)
+    {
+        if (!items.TryGetValue(item, out PixelCanvas? picture))
+        {
+            items[item] = picture = ItemArt.Paint(item);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>The mark round the tile the player aims at: four corners, a tile square.</summary>
+    public PixelCanvas TargetMark()
+    {
+        if (!marks.TryGetValue("target", out PixelCanvas? picture))
+        {
+            const int size = Look.TS;
+            picture = new PixelCanvas(size, size);
+            Rgba light = Palette.Bone[3].WithAlpha(230), shade = Palette.Bone[1].WithAlpha(230);
+            foreach ((int cx, int cy, int dx, int dy) in new[] { (0, 0, 1, 1), (size - 1, 0, -1, 1), (0, size - 1, 1, -1), (size - 1, size - 1, -1, -1) })
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    picture.SetPixel(cx + dx * i, cy, i == 3 ? shade : light);
+                    picture.SetPixel(cx, cy + dy * i, i == 3 ? shade : light);
+                }
+            }
+            marks["target"] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>The cracks over something being dug: three stages, 1 for a little hurt to 3 for nearly broken.</summary>
+    public PixelCanvas Cracks(int stage)
+    {
+        stage = Math.Clamp(stage, 1, 3);
+        if (!marks.TryGetValue("cracks" + stage, out PixelCanvas? picture))
+        {
+            string[][] stages =
+            [
+                ["................", "................", "................", "......d.........", "......dd........", ".......d........", ".......dd.......", "........d.......", "................", "................", "................", "................", "................", "................", "................", "................"],
+                ["................", "................", "....d...........", ".....d..........", ".....dd.....d...", "......d....d....", "......ddd.dd....", "........ddd.....", "........d.......", ".......dd.......", ".......d........", "......d.........", "................", "................", "................", "................"],
+                ["................", "..d.........d...", "...d.......d....", "...dd.....dd....", "....d....dd.....", "....ddd..d......", "......dddd..dd..", ".....dd..dddd...", "....dd....d.....", "...dd.....dd....", "...d.......d....", "..dd.......dd...", "..d.........d...", "................", "................", "................"],
+            ];
+            picture = Sprites.Sprite(stages[stage - 1], new Pal { { 'd', Palette.Ink.WithAlpha(200) } });
+            marks["cracks" + stage] = picture;
             Painted++;
         }
         return picture;

@@ -35,6 +35,8 @@ public static class Program
         if (options.Overview != null) return PaintOverview(options.Overview);
 
         Environment.SetEnvironmentVariable("FNA_GRAPHICS_ENABLE_HIGHDPI", "1");
+        // Keys go by their place on the keyboard, not by what a layout prints on them (engine guide §9).
+        Environment.SetEnvironmentVariable("FNA_KEYBOARD_USE_SCANCODES", "1");
 
         // FNA reports a missing driver only as a logged error, and then fails in native code where nothing
         // can be caught. So the log is watched, and the window is not run if no driver was found.

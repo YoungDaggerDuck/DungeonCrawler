@@ -4,6 +4,21 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 5: play
+
+- The session (`Game.Sim/Sim`): fixed ticks of a sixtieth of a second, the order of a tick written out in one
+  method, one seeded source of chance, and a hash of world, player and drops.
+- Bodies: the feet as a box, moved by push and drag, one axis at a time, stopped by walls, fences and pits.
+- Digging with wall health and a threshold: earth breaks in four strikes of a wooden pick; stone rings and
+  throws the player back; a struck wall heals after five seconds. A bare hand takes up a torch.
+- Placing: walls and objects on open ground within reach, never on the player.
+- Drops are thrown out, drawn to the player and taken up into a hotbar of ten slots. Items are a table.
+- Input in three steps: what the hardware did, what it means, and the intents the simulation reads. Keyboard
+  and mouse, and a gamepad. A press is kept until a step has seen it.
+- The window is played in: the camera follows the player, drawn between ticks; the aimed tile is marked;
+  cracks show on what is being dug; the hotbar is drawn from a layout that clicks read too.
+- The simulation raises sound events with nothing listening yet.
+
 ### The look
 
 - A wall with open ground south of it shows a front face on its own tile and a cap six pixels higher. Every
