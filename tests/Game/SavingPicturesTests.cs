@@ -28,9 +28,7 @@ public static class SavingPicturesTests
     // player, everything where it is now, and the interface over the world.
     sealed class Window(Renderer2D renderer, ArtLibrary art) : IDisposable
     {
-        readonly HotbarView hotbar = new(art, Tests.Engine.TextTests.Tiny);
-        readonly HealthView health = new();
-        readonly NoticeView notices = new(Tests.Engine.TextTests.Tiny);
+        readonly Lettering lettering = new(Tests.Engine.TextTests.Tiny);
         WorldRenderer? worldRenderer;
         World? drawn;
 
@@ -48,9 +46,7 @@ public static class SavingPicturesTests
             using var canvas = new GpuCanvas(renderer, Width, Height, depth: true);
             renderer.Begin(canvas);
             worldRenderer!.Draw(view, session.Clock, playing.Scene.Movers.ToArray(), playing.Scene.Lights.ToArray(), playing.Scene.Marks.ToArray());
-            hotbar.Draw(renderer, HotbarLayout.For(view.Width, view.Height, view.S), session.Player);
-            health.Draw(renderer, HealthLayout.For(view.S), session.Player);
-            if (said != null) notices.Draw(renderer, NoticeLayout.For(view.Width, view.Height, view.S), said);
+            playing.Interface.Draw(renderer, lettering, art, said ?? playing.Notices, view, (0, 0));
             renderer.End();
             return canvas.Read();
         }

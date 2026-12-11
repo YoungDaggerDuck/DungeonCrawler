@@ -12,10 +12,16 @@
 //
 // A press is kept until a step has seen it: Frame only ever adds presses to the intents, and the session
 // spends them when it steps. Whichever of the pointer and the right stick moved last is the one that aims.
+//
+// The interface acts on input first (Game.Ui's Interface), and says what it took (Taken): the mouse's buttons
+// while a press of them is its own or a window is open, every key while the chat is typed into, the number
+// keys over a slot of the open bag, the wheel over a window, and the gamepad's buttons while the bag is open.
+// What it took is left alone here; the aim still follows the pointer, and the sticks still walk.
 
 using Engine.Input;
 using Game.Rendering;
 using Game.Sim;
+using Game.Ui;
 using Game.Worlds;
 using Microsoft.Xna.Framework.Input;
 
@@ -31,20 +37,18 @@ public sealed class Controls
     /// <summary>True while the right stick is what aims: the client then has no pointer to show a mark under.</summary>
     public bool StickAims => stickAims;
 
-    /// <summary>
-    /// Writes this frame's input into the session's intents. `overInterface` is true when the pointer is
-    /// over something of the interface that took the click: then use does not reach the world.
-    /// </summary>
-    public void Frame(InputState input, in View view, GameSession session, bool overInterface = false)
+    /// <summary>Writes this frame's input into the session's intents, leaving alone what the interface took.</summary>
+    public void Frame(InputState input, in View view, GameSession session, Taken taken = Taken.None)
     {
         ref PlayerInput intents = ref session.Input;
+        bool keys = !taken.HasFlag(Taken.Keyboard), mouse = !taken.HasFlag(Taken.Pointer), pad = !taken.HasFlag(Taken.Pad);
 
         // Walking: keys give a whole step each way; the stick gives as much as it is pushed.
         double x = 0, y = 0;
-        if (input.Down(Keys.A) || input.Down(Keys.Left)) x -= 1;
-        if (input.Down(Keys.D) || input.Down(Keys.Right)) x += 1;
-        if (input.Down(Keys.W) || input.Down(Keys.Up)) y -= 1;
-        if (input.Down(Keys.S) || input.Down(Keys.Down)) y += 1;
+        if (keys && (input.Down(Keys.A) || input.Down(Keys.Left))) x -= 1;
+        if (keys && (input.Down(Keys.D) || input.Down(Keys.Right))) x += 1;
+        if (keys && (input.Down(Keys.W) || input.Down(Keys.Up))) y -= 1;
+        if (keys && (input.Down(Keys.S) || input.Down(Keys.Down))) y += 1;
         (double sx, double sy) = input.LeftStick;
         if (x == 0 && y == 0) (x, y) = (sx, sy);
         (intents.MoveX, intents.MoveY) = (x, y);
@@ -74,18 +78,19 @@ public sealed class Controls
             (intents.AimX, intents.AimY) = onThatTile ? (gx, gy) : ((tx + 0.5) * World.TS, (ty + 0.5) * World.TS);
         }
 
-        bool use = (!overInterface && input.Down(MouseButton.Left)) || input.RightTrigger > 0.5;
+        bool use = (mouse && input.Down(MouseButton.Left)) || (pad && input.RightTrigger > 0.5);
         if (use && !intents.UseHeld) intents.UsePressed = true;
         intents.UseHeld = use;
-        intents.SecondHeld = !overInterface && input.Down(MouseButton.Right);
-        if (input.Pressed(Keys.E) || input.Pressed(Buttons.A)) intents.InteractPressed = true;
+        intents.SecondHeld = mouse && input.Down(MouseButton.Right);
+        if ((keys && input.Pressed(Keys.E)) || (pad && input.Pressed(Buttons.A))) intents.InteractPressed = true;
 
         // The hotbar: a number key holds that slot; the wheel and the shoulders step from the one held.
-        for (int i = 0; i < SlotKeys.Length; i++)
-            if (input.Pressed(SlotKeys[i])) intents.Slot = i;
-        int step = -input.WheelNotches;
-        if (input.Pressed(Buttons.RightShoulder)) step++;
-        if (input.Pressed(Buttons.LeftShoulder)) step--;
+        if (keys && !taken.HasFlag(Taken.Numbers))
+            for (int i = 0; i < SlotKeys.Length; i++)
+                if (input.Pressed(SlotKeys[i])) intents.Slot = i;
+        int step = taken.HasFlag(Taken.Wheel) ? 0 : -input.WheelNotches;
+        if (pad && input.Pressed(Buttons.RightShoulder)) step++;
+        if (pad && input.Pressed(Buttons.LeftShoulder)) step--;
         if (step != 0) intents.Slot = (((intents.Slot ?? player.Slot) + step) % Bag.Hotbar + Bag.Hotbar) % Bag.Hotbar;
     }
 }

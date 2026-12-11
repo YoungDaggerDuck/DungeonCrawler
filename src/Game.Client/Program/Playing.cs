@@ -3,12 +3,14 @@
 // one too and feed it frames of input as plain data (tests/Support/Hands.cs), so that a test plays through
 // the very code the window plays through.
 //
-// A frame is the engine guide's (§7): the interface acts first, and what is left of the input becomes the
-// player's intents; the session steps in fixed ticks; then everything that moves is placed between its last
-// two ticks, and the camera eases after the player as they are drawn, so it never steps when they do not.
+// A frame is the engine guide's (§7): the interface acts first (Game.Ui's Interface), and what it did not take
+// of the input becomes the player's intents; the session steps in fixed ticks, unless the game is paused;
+// then everything that moves is placed between its last two ticks, and the camera eases after the player as
+// they are drawn, so it never steps when they do not. While paused no tick runs, and none is caught up after.
+// Time let pass at once (/time pass) runs extra ticks a frame until it is over.
 //
-// A world that is saved (Game.Saves) is saved as it is played: every 45 s of play, on Close, and whenever
-// Save is asked for (pausing will). What the player should be told goes into Notices.
+// A world that is saved (Game.Saves) is saved as it is played: every 45 s of play, on Close, and once as the
+// game pauses. What the player should be told goes into Notices.
 
 using Engine.Input;
 using Game.Art;
@@ -34,6 +36,12 @@ public sealed class Playing
     /// <summary>Sentences for the player, shown at the top of the window.</summary>
     public Notices Notices { get; } = new();
 
+    /// <summary>The interface: the heads-up display, the bag, the chat and the pause menu. It acts on input first.</summary>
+    public Interface Interface { get; } = new();
+
+    /// <summary>The most ticks a frame runs while time passes at once: ten seconds of the game.</summary>
+    public const int MostPassingTicks = 600;
+
     /// <summary>The same in full, with the reasons the files gave: the window writes them to the console.</summary>
     public List<string> Details { get; } = [];
 
@@ -48,27 +56,45 @@ public sealed class Playing
         Camera.SnapTo(session.Player.Body.X, session.Player.Body.Y);
         View = Camera.Frame(width, height);
         Scene.Build(session, 0);
+        Interface.Attach(session);
+        Interface.LayoutFor(width, height);
     }
 
-    /// <summary>The first half of a frame: the input, then as many ticks as are due. It gives back how many that was.</summary>
-    public int Update(InputState input, double frameSeconds)
+    /// <summary>
+    /// The first half of a frame: the input, then as many ticks as are due. `clipboard` reads the system's
+    /// clipboard for a paste into the chat. It gives back how many ticks ran.
+    /// </summary>
+    public int Update(InputState input, double frameSeconds, Func<string>? clipboard = null)
     {
-        // The interface acts first: a click on the hotbar holds that slot and does not reach the world.
-        HotbarLayout layout = HotbarLayout.For(View.Width, View.Height, View.S);
-        bool overInterface = layout.Covers(input.MouseX, input.MouseY);
-        if (overInterface && input.Pressed(MouseButton.Left) && layout.SlotAt(input.MouseX, input.MouseY) is >= 0 and var slot)
-            Session.Input.Slot = slot;
-        Controls.Frame(input, View, Session, overInterface);
+        // The interface acts first, and says what it took of the input.
+        Interface.LayoutFor(View.Width, View.Height);
+        Taken taken = Interface.Update(input, frameSeconds, clipboard);
+        if (Interface.PauseBegan)
+        {
+            // The game is saved once as it pauses; one that is never kept says so.
+            if (Saving == null) Notices.Add(NotKept);
+            else Save();
+        }
+        Notices.Tick(frameSeconds);
+        if (Interface.Paused)
+        {
+            Tell();
+            return 0;
+        }
+        Controls.Frame(input, View, Session, taken);
 
         int due = Ticker.Advance(frameSeconds);
-        for (int tick = 0; tick < due; tick++) Session.Step();
+        int passing = Session.Passing > 0 ? Math.Min(MostPassingTicks, (int)Math.Ceiling(Session.Passing / GameSession.Tick)) : 0;
+        for (int tick = 0; tick < due + passing; tick++) Session.Step();
 
         // The seconds played count towards the next save; a save that finished is put into effect.
-        Saving?.Played(due * GameSession.Tick);
+        Saving?.Played((due + passing) * GameSession.Tick);
         Tell();
-        Notices.Tick(frameSeconds);
-        return due;
+        return due + passing;
     }
+
+    /// <summary>What the player is told on pausing a world that is never saved (one of --seed).</summary>
+    public const string NotKept = "This world is not kept: it was begun with --seed.";
 
     /// <summary>Begins a save now, if the world is saved and none is being written: for pausing. False if none was begun.</summary>
     public bool Save()
@@ -106,7 +132,8 @@ public sealed class Playing
     /// </summary>
     public void Compose(int width, int height, double frameSeconds)
     {
-        Scene.Build(Session, Ticker.Between);
+        // While a window is open, nothing is aimed at in the world, so the target is not marked.
+        Scene.Build(Session, Ticker.Between, showTarget: Interface.Open == Open.None);
         Camera.Follow(Scene.PlayerX, Scene.PlayerY, frameSeconds);
         View = Camera.Frame(width, height);
     }

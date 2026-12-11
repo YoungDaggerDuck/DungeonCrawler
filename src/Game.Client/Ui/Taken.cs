@@ -1,0 +1,25 @@
+// What the interface took of a frame's input (engine guide §9: the interface acts on input first, and what it
+// does not take goes to the world). The controls (Game.Client's Input/Controls.cs) leave alone what is taken.
+
+namespace Game.Ui;
+
+[Flags]
+public enum Taken
+{
+    None = 0,
+
+    /// <summary>The mouse's buttons: a press that began over the interface, or any while a window is open. The aim still follows the pointer.</summary>
+    Pointer = 1,
+
+    /// <summary>Every key: the chat is being typed into. The player stands still.</summary>
+    Keyboard = 2,
+
+    /// <summary>The number keys: one pressed over a slot of the bag swaps it with the hotbar.</summary>
+    Numbers = 4,
+
+    /// <summary>The wheel: turned over a window.</summary>
+    Wheel = 8,
+
+    /// <summary>The gamepad's buttons for use and the hotbar: a window is open, and the pad works it. The sticks still walk and aim.</summary>
+    Pad = 16,
+}

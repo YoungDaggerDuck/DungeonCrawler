@@ -207,11 +207,10 @@ public sealed class Player : Being
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         // The blow also strikes the tile aimed at, if it is within reach and no creature was hit.
         if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile) return;
-        string? struck = s.Digging.TargetAt(tile.X, tile.Y)?.Kind.Title;
         if (s.Digging.Strike(tile.X, tile.Y, begun.Harm) != Strike.TooWeak) return;
         // The tool rings off it and the body is thrown back a little; the player is told why.
-        string tool = Held.IsEmpty ? "bare hands" : Items.Of(Held.Item).Title.ToLowerInvariant();
-        s.Note(new Note(NoteKind.TooHard, $"The {struck?.ToLowerInvariant()} is too hard for the {tool}.", Held.Item, X: tile.X, Y: tile.Y));
+        string tool = Held.IsEmpty ? "bare hands" : "the " + Items.Of(Held.Item).Title.ToLowerInvariant();
+        s.Note(new Note(NoteKind.TooHard, $"Too hard for {tool}.", Held.Item, X: tile.X, Y: tile.Y));
         double ax = (tile.X + 0.5) * World.TS - Body.X, ay = (tile.Y + 0.5) * World.TS - Body.Y, far = Math.Max(1, Math.Sqrt(ax * ax + ay * ay));
         Body.VX -= ax / far * Recoil;
         Body.VY -= ay / far * Recoil;

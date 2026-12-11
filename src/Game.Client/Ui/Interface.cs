@@ -1,0 +1,127 @@
+// The interface (engine guide §9): the heads-up display, the bag, the chat and the pause menu. It belongs to
+// the window; a session is attached to it, whose notes it shows and to which it gives orders. Each frame it
+// acts on input first (Interface.Input.cs), says what it took (Taken), and the controls turn the rest into the
+// player's intents; then it is drawn (Interface.Draw.cs). Everything is placed from one layout (Layout.cs).
+//
+// What it holds is only what is shown: which windows are open, the line being typed, where the pointer and the
+// gamepad's focus are, the notes on screen. What it asks of the world is an order (Game.Sim's Orders), carried
+// out at the next tick, and it shows the bag as those orders will leave it (Orders.Preview). It runs on real
+// time, so it still answers while the game is paused, and its lines fade as the seconds go.
+
+using Engine;
+using Game.Content;
+using Game.Sim;
+
+namespace Game.Ui;
+
+public sealed partial class Interface
+{
+    /// <summary>Seconds the name of what is held is shown after it changes, and that a place found is marked.</summary>
+    public const double HeldShown = 2, MarkShown = 10;
+
+    GameSession? session;
+
+    /// <summary>The layout of the window as it was last asked for.</summary>
+    public Layout Layout { get; private set; } = Layout.For(Layout.LeastWidth, Layout.LeastHeight);
+
+    /// <summary>The interface-size setting: −2 to 2 steps from the world's scale. The pause menu changes it.</summary>
+    public int SizeSetting { get; set; }
+
+    public Open Open { get; private set; }
+    public bool Paused => Open.HasFlag(Open.Paused);
+
+    public Chat Chat { get; } = new();
+    public Notes Notes { get; } = new();
+
+    /// <summary>What is under the pointer this frame.</summary>
+    public Spot Hover { get; private set; } = Spot.World;
+
+    /// <summary>Where the gamepad's focus is, in the bag or the pause menu.</summary>
+    public Spot Focus { get; private set; } = Spot.Slot(0);
+
+    /// <summary>True when the gamepad was used last: the focus is shown and the pointer hidden.</summary>
+    public bool PadLast { get; private set; }
+
+    /// <summary>Real seconds the interface has run: what fades go by.</summary>
+    public double Clock { get; private set; }
+
+    /// <summary>The place a /find found, in tiles, while it is marked.</summary>
+    public (int X, int Y)? Marked { get; private set; }
+
+    /// <summary>The name of what is held, and how long it has still to show; empty when nothing is shown.</summary>
+    public string HeldName { get; private set; } = "";
+    public double HeldFor { get; private set; }
+
+    /// <summary>True on the frame the game was paused: the window saves then.</summary>
+    public bool PauseBegan { get; private set; }
+
+    /// <summary>True once "Save and quit" was chosen: the window closes, saving.</summary>
+    public bool QuitAsked { get; private set; }
+
+    /// <summary>True on a frame the interface's size was changed: the window keeps the setting.</summary>
+    public bool SizeChanged { get; private set; }
+
+    /// <summary>True while text is typed into the chat: the window turns the system's text input on.</summary>
+    public bool Typing => Chat.IsOpen && !Paused;
+
+    double markedFor;
+    int heldSlot = -1;
+    ushort heldItem;
+
+    /// <summary>
+    /// Attaches a session: its notes are shown from now on, and its orders given. Lets go of the one before.
+    /// </summary>
+    public void Attach(GameSession attached)
+    {
+        if (session != null) session.Noted -= Noted;
+        session = attached;
+        session.Noted += Noted;
+    }
+
+    /// <summary>The layout for a window of this size: the one kept, unless the size or the setting changed.</summary>
+    public Layout LayoutFor(int width, int height)
+    {
+        if (!Layout.IsFor(width, height, SizeSetting)) Layout = Layout.For(width, height, SizeSetting);
+        return Layout;
+    }
+
+    // A note from the session: the column's, or the chat's.
+    void Noted(Note note)
+    {
+        switch (note.Kind)
+        {
+            case NoteKind.Reply or NoteKind.Refused:
+                Chat.Add(note.Text, note.Kind, Clock);
+                break;
+            case NoteKind.Found:
+                Chat.Add(note.Text, note.Kind, Clock);
+                (Marked, markedFor) = ((note.X, note.Y), MarkShown);
+                break;
+            default:
+                Notes.Take(note);
+                break;
+        }
+    }
+
+    // The seconds go by for what fades, and the name of what is held is shown when it changes.
+    void Age(double seconds)
+    {
+        Clock += seconds;
+        Notes.Tick(seconds);
+        markedFor -= seconds;
+        if (markedFor <= 0) Marked = null;
+        HeldFor = HeldFor - seconds < 1e-9 ? 0 : HeldFor - seconds;
+        if (session == null) return;
+        Player player = session.Player;
+        ItemStack held = player.Held;
+        if (player.Slot != heldSlot || held.Item != heldItem)
+        {
+            (heldSlot, heldItem) = (player.Slot, held.Item);
+            HeldName = held.IsEmpty ? "" : Items.Of(held.Item).Title;
+            HeldFor = HeldName.Length > 0 ? HeldShown : 0;
+        }
+    }
+
+    /// <summary>The bag as the orders waiting will leave it: what the interface shows and decides by.</summary>
+    public Bag ShownBag() => session == null ? new Bag() : session.Orders.Preview(session.Player.Bag);
+}

@@ -4,7 +4,9 @@
 // the controls, the ticks and the camera do the rest. Nothing here writes an intent.
 //
 // A frame is a sixtieth of a second, so each is one tick. The pointer is kept over a place in the world:
-// as the camera moves, so does the pointer on the screen, as a hand would move it.
+// as the camera moves, so does the pointer on the screen, as a hand would move it; or it is put on a place of
+// the screen, over the interface (PointAtScreen, ClickAt). Text is typed as the system gives it (Type), and a
+// line of the chat is opened, typed and sent with Enter as a player does (Say).
 
 using Engine;
 using Engine.Input;
@@ -14,6 +16,7 @@ using Game.Content;
 using Game.Rendering;
 using Game.Saves;
 using Game.Sim;
+using Game.Ui;
 using Game.Worlds;
 using Microsoft.Xna.Framework.Input;
 
@@ -35,6 +38,14 @@ public sealed class Hands
     public World World => Session.World;
     public Player Player => Session.Player;
     public View View => Playing.View;
+    public Interface Interface => Playing.Interface;
+    public Layout Layout => Playing.Interface.Layout;
+
+    /// <summary>Where the pointer is on the screen, in window pixels.</summary>
+    public (int X, int Y) Mouse => (mouseX, mouseY);
+
+    /// <summary>What the system's clipboard holds, for a paste.</summary>
+    public string Clipboard { get; set; } = "";
 
     /// <summary>The name of every sound the simulation has raised, in order.</summary>
     public List<string> Sounds { get; } = [];
@@ -49,7 +60,10 @@ public sealed class Hands
     readonly HashSet<Keys> keys = [];
     (double X, double Y)? pointsAt;
     int mouseX = Width / 2, mouseY = Height / 2;
-    bool left;
+    bool left, right;
+    string typing = "";
+    HashSet<Keys> lastKeys = [];
+    Buttons lastButtons;
     double leftX, leftY, rightX, rightY, trigger;
     Buttons buttons;
 
@@ -74,9 +88,14 @@ public sealed class Hands
         return this;
     }
 
-    /// <summary>Presses a key for one frame.</summary>
+    /// <summary>Presses a key for one frame. A key down in the frame before is let go for a frame first, so that it is pressed anew.</summary>
     public Hands Tap(Keys key)
     {
+        if (lastKeys.Contains(key))
+        {
+            keys.Remove(key);
+            Frame();
+        }
         keys.Add(key);
         Frame();
         keys.Remove(key);
@@ -117,6 +136,54 @@ public sealed class Hands
         return this;
     }
 
+    /// <summary>Puts the pointer on a place of the screen and leaves it there, as the camera moves or not.</summary>
+    public Hands PointAtScreen(double x, double y)
+    {
+        pointsAt = null;
+        (mouseX, mouseY) = ((int)Math.Floor(x), (int)Math.Floor(y));
+        return this;
+    }
+
+    /// <summary>
+    /// Clicks the middle of a place of the screen: points at it, presses the left button (or the right) for a
+    /// frame and lets it go for a frame, with a shift key held if asked.
+    /// </summary>
+    public Hands ClickAt(Rect at, bool right = false, bool shift = false)
+    {
+        PointAtScreen(at.CenterX, at.CenterY);
+        if (shift) keys.Add(Keys.LeftShift);
+        if (right) this.right = true;
+        else left = true;
+        Frame();
+        (left, this.right) = (false, false);
+        Frame();
+        keys.Remove(Keys.LeftShift);
+        return this;
+    }
+
+    /// <summary>Holds the right button down, or lets it go.</summary>
+    public Hands RightButton(bool down = true)
+    {
+        right = down;
+        return this;
+    }
+
+    /// <summary>Types text in one frame, as the system gives it: printing characters and the keys that edit text as FNA's characters.</summary>
+    public Hands Type(string text)
+    {
+        typing = text;
+        Frame();
+        return this;
+    }
+
+    /// <summary>Opens the chat with Enter, types a line, and sends it with Enter: a command, or words.</summary>
+    public Hands Say(string line)
+    {
+        Tap(Keys.Enter);
+        Type(line);
+        return Tap(Keys.Enter);
+    }
+
     /// <summary>Holds the left button down, or lets it go.</summary>
     public Hands Button(bool down = true)
     {
@@ -154,9 +221,14 @@ public sealed class Hands
         return this;
     }
 
-    /// <summary>Presses a button of the gamepad for one frame.</summary>
+    /// <summary>Presses a button of the gamepad for one frame, let go for a frame first if it was down in the frame before.</summary>
     public Hands Press(Buttons button)
     {
+        if ((lastButtons & button) != 0)
+        {
+            buttons &= ~button;
+            Frame();
+        }
         buttons |= button;
         Frame();
         buttons &= ~button;
@@ -167,7 +239,7 @@ public sealed class Hands
     public Hands LetGo()
     {
         keys.Clear();
-        left = false;
+        (left, right) = (false, false);
         (leftX, leftY, rightX, rightY, trigger, buttons) = (0, 0, 0, 0, 0, 0);
         return this;
     }
@@ -175,18 +247,22 @@ public sealed class Hands
     // ---- Time ----
 
     /// <summary>One frame: the hardware as it is held now, through the interface and the controls, a tick, and the camera.</summary>
-    public void Frame()
+    public Hands Frame()
     {
         if (pointsAt is { } place) (mouseX, mouseY) = (View.MoverX(place.X * TS), View.MoverY(place.Y * TS));
         input.Feed(new InputFrame
         {
-            Keys = new HashSet<Keys>(keys), MouseX = mouseX, MouseY = mouseY, LeftButton = left,
+            Keys = new HashSet<Keys>(keys), MouseX = mouseX, MouseY = mouseY, LeftButton = left, RightButton = right,
             PadConnected = true, LeftX = leftX, LeftY = leftY, RightX = rightX, RightY = rightY, RightTrigger = trigger, PadButtons = buttons,
-        });
-        Playing.Update(input, GameSession.Tick);
+            Typed = typing,
+        }, GameSession.Tick);
+        typing = "";
+        (lastKeys, lastButtons) = (new HashSet<Keys>(keys), buttons);
+        Playing.Update(input, GameSession.Tick, () => Clipboard);
         Playing.Compose(Width, Height, GameSession.Tick);
         Frames++;
         AfterFrame?.Invoke(this);
+        return this;
     }
 
     /// <summary>Plays for some seconds with everything held as it is.</summary>

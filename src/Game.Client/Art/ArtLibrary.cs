@@ -28,6 +28,7 @@ public sealed class ArtLibrary
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<int, PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
+    readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
     public int Painted { get; private set; }
@@ -62,6 +63,17 @@ public sealed class ArtLibrary
         if (!items.TryGetValue(item, out PixelCanvas? picture))
         {
             items[item] = picture = ItemArt.Paint(item);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>One of the interface's own pictures: a slot's well, the held slot, the gamepad's focus, the pointer.</summary>
+    public PixelCanvas Interface(InterfacePicture which)
+    {
+        if (!interfacePictures.TryGetValue(which, out PixelCanvas? picture))
+        {
+            interfacePictures[which] = picture = InterfaceArt.Paint(which);
             Painted++;
         }
         return picture;

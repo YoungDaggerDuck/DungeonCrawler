@@ -17,9 +17,11 @@ public sealed record ItemKind
     /// <summary>What the player is shown of more than one; "" for the title and an s.</summary>
     public string Plural { get; init; } = "";
 
+    /// <summary>What the player is shown of so many: the title for one, the plural for more.</summary>
+    public string TitleFor(int count) => count == 1 ? Title : Plural.Length > 0 ? Plural : Title + "s";
+
     /// <summary>A count of this kind in words, for a sentence: "1 torch", "5 torches", "3 stone".</summary>
-    public string Counted(int count) =>
-        $"{count} {(count == 1 ? Title : Plural.Length > 0 ? Plural : Title + "s").ToLowerInvariant()}";
+    public string Counted(int count) => $"{count} {TitleFor(count).ToLowerInvariant()}";
 
     /// <summary>How many one slot holds.</summary>
     public int Stack { get; init; } = 99;

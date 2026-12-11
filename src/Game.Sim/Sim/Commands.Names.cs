@@ -47,6 +47,24 @@ public sealed partial class Commands
             .Select(n => n.name);
     }
 
+    /// <summary>
+    /// The lines a line typed so far could be completed to, by its last word: a command's name after the /,
+    /// else the name of an item, a creature or a tile, or a word /find knows. In the table's order, each once.
+    /// </summary>
+    public static IReadOnlyList<string> Complete(string line)
+    {
+        int cut = line.LastIndexOf(' ') + 1;
+        string before = line[..cut], word = line[cut..].ToLowerInvariant();
+        IEnumerable<string> names;
+        if (cut == 0)
+        {
+            if (!word.StartsWith('/')) return [];
+            names = All.Select(c => "/" + c.Name);
+        }
+        else names = ItemNames.Concat(CreatureNames).Concat(TileNames).Select(k => k.Name).Append("chamber").Append("start");
+        return [.. names.Where(n => n.StartsWith(word, StringComparison.Ordinal) && n != word).Distinct().Select(n => before + n)];
+    }
+
     // A refusal for a name that means nothing: "There is no item 'stne'. Did you mean stone?"
     static string NotFound(string what, string typed, IEnumerable<string> names)
     {

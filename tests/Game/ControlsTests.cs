@@ -121,34 +121,12 @@ public static class ControlsTests
         play.Session.Step();
         Check.Equal(8, play.Player.Slot, "Turned two notches away, it steps back two.");
 
-        // A click on the hotbar holds that slot and does not reach the world.
-        HotbarLayout layout = HotbarLayout.For(Window.Width, Window.Height, Window.S);
-        Rect sixth = layout.Slots[5];
-        int cx = (int)sixth.CenterX, cy = (int)sixth.CenterY;
-        Check.Equal(5, layout.SlotAt(cx, cy), "The layout finds the slot under a point.");
-        Check.That(layout.Covers(cx, cy), "And says the point is the interface's.");
-        input.Feed(Frame(wheel: 120, x: cx, y: cy, left: true));
-        controls.Frame(input, Window, play.Session, overInterface: true);
-        Check.That(!play.Session.Input.UseHeld && !play.Session.Input.UsePressed, "A click over the interface is not a use in the world.");
-    }
-
-    [Test]
-    public static void TheHotbarIsCentredAlongTheFootOfTheWindowOnItsOwnGrid()
-    {
-        foreach ((int w, int h, int s) in new[] { (1280, 720, 3), (1920, 1080, 4), (641, 363, 2) })
-        {
-            HotbarLayout layout = HotbarLayout.For(w, h, s);
-            Check.Equal(Bag.Hotbar, layout.Slots.Length, "There is a place for each slot.");
-            double left = layout.Slots[0].X, right = w - layout.Slots[^1].Right;
-            Check.That(Math.Abs(left - right) <= s, $"At {w} by {h} the row is centred, to within a pixel of its art ({left} and {right}).");
-            Check.Near(h - HotbarLayout.Foot * s, layout.Slots[0].Bottom, 1e-9, "It sits a little above the foot of the window.");
-            foreach (Rect slot in layout.Slots)
-            {
-                Check.Equal(0.0, slot.X % s, "Every slot starts on a whole pixel of the interface's art.");
-                Check.Equal((double)HotbarLayout.SlotSize * s, slot.W, "Every slot is as wide as its picture, scaled.");
-            }
-            Check.Equal(-1, layout.SlotAt(2, 2), "A point far from the row is over no slot.");
-        }
+        // What the interface took is not the world's: a press of the mouse's button that was its own is no use.
+        input.Feed(Frame(wheel: 120, x: 100, y: 100, left: true));
+        controls.Frame(input, Window, play.Session, Taken.Pointer | Taken.Wheel);
+        Check.That(!play.Session.Input.UseHeld && !play.Session.Input.UsePressed, "A press the interface took is not a use in the world.");
+        play.Session.Step();
+        Check.Equal(8, play.Player.Slot, "Nor is the wheel it took a step along the hotbar.");
     }
 
     [Test]
@@ -245,7 +223,7 @@ public static class ControlsTests
         Check.That(ReferenceEquals(scene.Movers[1].Picture, art.Item(Items.Earth)), "As its item's picture.");
 
         foreach (ItemKind item in Items.All.Skip(1))
-            Check.That(art.Item(item.Id).Width is > 0 and <= HotbarLayout.SlotSize - 2, $"The item '{item.Name}' has a picture that fits a slot.");
+            Check.That(art.Item(item.Id).Width is > 0 and <= Layout.SlotSize - 2, $"The item '{item.Name}' has a picture that fits a slot.");
         foreach (CreatureKind creature in Creatures.All.Skip(1))
             foreach (global::Game.Art.Facing facing in Enum.GetValues<global::Game.Art.Facing>())
                 Check.That(art.Creature(creature.Id, facing).Width > 0, $"The creature '{creature.Name}' has a picture facing {facing}.");

@@ -20,7 +20,7 @@ public static class PlayFilmTests
     {
         var art = new ArtLibrary();
         var scene = new Scene(art);
-        var hotbar = new HotbarView(art, Tests.Engine.TextTests.Tiny);
+        var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         var frames = new List<PixelCanvas>();
         WorldRenderer? worldRenderer = null;
         const int s = 2, wide = 9 * World.TS * s, high = (5 * World.TS + 28) * s;
@@ -35,7 +35,7 @@ public static class PlayFilmTests
             using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
             renderer.Begin(canvas);
             worldRenderer.Draw(view, p.Session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
-            hotbar.Draw(renderer, HotbarLayout.For(wide, high, s), p.Player);
+            HotbarView.Draw(renderer, lettering, art, Layout.For(wide, high), p.Player.Bag, p.Player.Slot, Spot.World, "", 0);
             renderer.End();
             frames.Add(canvas.Read());
             if (worldRenderer.Light.FloorOf(6, 2).R > 0.5f) torchLit++;
