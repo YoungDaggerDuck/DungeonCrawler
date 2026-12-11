@@ -38,6 +38,9 @@
     { "name": "fox-side",   "picture": "creatures/16-fox-directions.gif", "group": "creatures", "kind": "sprite", "scale": 4, "exact": true, "keys": [[157, 157, 157], [116, 117, 124]], "box": [116, 84, 132, 100] },
     { "name": "fox-front",  "picture": "creatures/16-fox-directions.gif", "group": "creatures", "kind": "sprite", "scale": 4, "exact": true, "keys": [[157, 157, 157], [116, 117, 124]], "box": [264, 184, 72, 88] },
 
-    { "name": "figure-in-cave", "picture": "cohesive/01-cave-room.webp", "group": "creatures", "kind": "figure-in-scene", "scale": 4, "exact": true, "box": [912, 440, 88, 112] }
+    { "name": "figure-in-cave", "picture": "cohesive/01-cave-room.webp", "group": "creatures", "kind": "figure-in-scene", "scale": 4, "exact": true, "box": [912, 440, 88, 112] },
+
+    { "name": "hotbar-cave-room", "picture": "cohesive/01-cave-room.webp", "group": "interface", "kind": "hotbar", "scale": 4, "exact": true, "box": [524, 964, 872, 80] },
+    { "name": "bars-cave-room",   "picture": "cohesive/01-cave-room.webp", "group": "interface", "kind": "bars",   "scale": 4, "exact": true, "box": [56, 88, 408, 52] }
   ]
 }

@@ -24,8 +24,12 @@ namespace Tests;
 
 public sealed class Hands
 {
-    /// <summary>The window that is played in.</summary>
+    /// <summary>The window that is played in, unless another size is given.</summary>
     public const int Width = 1280, Height = 720;
+
+    /// <summary>The size of this window.</summary>
+    public int Wide { get; }
+    public int High { get; }
 
     const int TS = World.TS;
     static readonly Keys[] Walking = [Keys.W, Keys.A, Keys.S, Keys.D];
@@ -59,7 +63,7 @@ public sealed class Hands
     readonly InputState input = new();
     readonly HashSet<Keys> keys = [];
     (double X, double Y)? pointsAt;
-    int mouseX = Width / 2, mouseY = Height / 2;
+    int mouseX, mouseY;
     bool left, right;
     string typing = "";
     HashSet<Keys> lastKeys = [];
@@ -67,9 +71,10 @@ public sealed class Hands
     double leftX, leftY, rightX, rightY, trigger;
     Buttons buttons;
 
-    public Hands(GameSession session, ArtLibrary? art = null, Saving? saving = null)
+    public Hands(GameSession session, ArtLibrary? art = null, Saving? saving = null, int wide = Width, int high = Height)
     {
-        Playing = new Playing(session, art ?? new ArtLibrary(), Width, Height, saving);
+        (Wide, High, mouseX, mouseY) = (wide, high, wide / 2, high / 2);
+        Playing = new Playing(session, art ?? new ArtLibrary(), wide, high, saving);
         session.Sounded += sound => Sounds.Add(sound.Name);
     }
 
@@ -259,7 +264,7 @@ public sealed class Hands
         typing = "";
         (lastKeys, lastButtons) = (new HashSet<Keys>(keys), buttons);
         Playing.Update(input, GameSession.Tick, () => Clipboard);
-        Playing.Compose(Width, Height, GameSession.Tick);
+        Playing.Compose(Wide, High, GameSession.Tick);
         Frames++;
         AfterFrame?.Invoke(this);
         return this;

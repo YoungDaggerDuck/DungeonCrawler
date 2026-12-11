@@ -113,6 +113,46 @@ public static class Lab
     /// <summary>A figure's size in art pixels: the owner's reference figure is about 20 high and 13 wide.</summary>
     public const int FigureLow = 18, FigureHigh = 22, FigureNarrow = 11, FigureWide = 15;
 
+    /// <summary>A label's letters and their ring, the letters and the black of the cave: the least apart in brightness, of 255; and the ring and a lit floor.</summary>
+    public const double LeastLetterApart = 160, LeastRingFromFloor = 60;
+
+    /// <summary>The least an item's picture may differ from the inside of the slot it sits in, on average: of 441.</summary>
+    public const double LeastIconFromWell = 60;
+
+    // The owner's style, held to the interface (docs/art/style.md): its labels read over anything, what is in
+    // a slot reads against the slot, and it holds none of the black that is only for what is not seen.
+    static IEnumerable<RuleResult> InterfaceRules(IReadOnlyList<Subject> ours)
+    {
+        static double Bright(Rgba c) => (c.R + c.G + c.B) / 3.0;
+        Rgba letters = Game.Art.InterfaceArt.Letters, ring = Game.Art.Palette.Ink;
+        Subject? floor = ours.FirstOrDefault(s => s.Name == "floor-clay");
+        double floorBright = floor == null ? 0 : Sight.Of(floor.Lit).Colour.Average(c => Bright(c));
+        double apart = Bright(letters) - Bright(ring), fromBlack = Bright(letters), ringFromFloor = floorBright - Bright(ring);
+        yield return new RuleResult("labels-read", $"A label reads over anything: its letters and their Ink ring differ in brightness by at least {LeastLetterApart:0} of 255, the letters from the cave's black as much, and the ring from a lit floor by {LeastRingFromFloor:0}.",
+            apart >= LeastLetterApart && fromBlack >= LeastLetterApart && ringFromFloor >= LeastRingFromFloor,
+            $"letters to ring {apart:0}, letters to black {fromBlack:0}, ring to lit clay {ringFromFloor:0}");
+
+        // A slot's inside, as it is drawn over the black of the cave.
+        Rgba well = Game.Art.InterfaceArt.Paint(Game.Art.InterfacePicture.Well).GetPixel(Game.Art.InterfaceArt.Slot / 2, Game.Art.InterfaceArt.Slot / 2);
+        double wr = well.R * well.A / 255.0, wg = well.G * well.A / 255.0, wb = well.B * well.A / 255.0;
+        var icons = ours.Where(s => s.Name.StartsWith("item-") || s.Name is "torch" or "fence").Select(s =>
+        {
+            Sight sight = Sight.Of(s.Picture);
+            double sum = 0;
+            for (int i = 0; i < sight.Colour.Length; i++)
+                if (sight.There[i]) sum += Math.Sqrt(Math.Pow(sight.Colour[i].R - wr, 2) + Math.Pow(sight.Colour[i].G - wg, 2) + Math.Pow(sight.Colour[i].B - wb, 2));
+            return (s.Name, Apart: sum / Math.Max(1, sight.Count));
+        }).ToList();
+        yield return new RuleResult("icons-read-in-wells", $"What is in a slot reads against it: every item's picture is at least {LeastIconFromWell:0} of 441 from the slot's inside, on average.",
+            icons.All(i => i.Apart >= LeastIconFromWell), string.Join(", ", icons.Select(i => $"{i.Name} {i.Apart:0}")));
+
+        uint[] unseen = [.. new[] { Game.Art.Palette.Void }.Concat(Game.Art.Palette.Gloom).Select(c => c.Packed)];
+        var holding = ours.Where(s => s.Group == "interface" && s.Name != "hud-on-black" && s.Kind != "hotbar" && s.Kind != "bars")
+            .Where(s => s.Picture.Pixels.ToArray().Any(p => unseen.Contains(p))).Select(s => s.Name).ToList();
+        yield return new RuleResult("no-void-in-the-interface", "The interface holds none of the black and the gloom that are only for what is not seen.",
+            holding.Count == 0, holding.Count == 0 ? $"{ours.Count(s => s.Group == "interface")} pictures" : "in: " + string.Join(", ", holding));
+    }
+
     static List<RuleResult> Rules(IReadOnlyList<Subject> ours, List<Reading> readings)
     {
         var rules = new List<RuleResult>();
@@ -155,6 +195,8 @@ public static class Lab
             rules.Add(new RuleResult("figure-stands-out", $"Under a torch a figure's colours are far from the floor's: at least {LeastApart:0} of 441 on average.",
                 apart.All(a => a.Apart >= LeastApart), string.Join(", ", apart.Select(a => $"{a.Name} {a.Apart:0}"))));
         }
+
+        rules.AddRange(InterfaceRules(ours));
 
         var figures = ours.Where(s => s.Name.StartsWith("figure-")).Select(s => (s.Name, Box: Measures.BoxOf(s.Picture))).ToList();
         rules.Add(new RuleResult("figure-size", $"A figure is {FigureLow} to {FigureHigh} pixels high and {FigureNarrow} to {FigureWide} wide, as the owner's reference figure is.",

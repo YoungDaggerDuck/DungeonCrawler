@@ -37,14 +37,16 @@ public sealed partial class Interface
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
         NoticeView.Draw(painter, lettering, layout, notices, layout.NoticeBottom(Open));
-        ChatView.Draw(painter, lettering, layout, Chat, Clock);
+        // The chat's last lines show while it is shut only when no window is open over where they would be.
+        if (Chat.IsOpen || !bagOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 
         if (bagOpen && !bag.Lifted.IsEmpty)
         {
-            // The lifted stack hangs at the pointer, or at the top right of the slot the gamepad's focus is on.
+            // The lifted stack hangs just below and right of the pointer's point, where the arrow does not hide
+            // its count; or at the top right of the slot the gamepad's focus is on.
             Rect at = PadLast && Focus.Kind == SpotKind.Slot
                 ? layout.Slots[Focus.Index].Offset(Layout.SlotSize / 2 * s, -Layout.SlotSize / 2 * s)
-                : new Rect(mouse.X - Layout.SlotSize / 2 * s, mouse.Y - Layout.SlotSize / 2 * s, Layout.SlotSize * s, Layout.SlotSize * s);
+                : new Rect(mouse.X + 3 * s, mouse.Y + 3 * s, Layout.SlotSize * s, Layout.SlotSize * s);
             SlotView.Icon(painter, art, layout, bag.Lifted.Item, at);
             SlotView.Count(painter, lettering, layout, bag.Lifted, at);
         }

@@ -16,7 +16,7 @@ using Game.Worlds;
 
 namespace ArtLab;
 
-public static class Subjects
+public static partial class Subjects
 {
     const int TS = World.TS;
 
@@ -190,6 +190,7 @@ public static class Subjects
                 subjects.Add(new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true });
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
+        subjects.AddRange(Interface(art));
         return subjects;
     }
 
