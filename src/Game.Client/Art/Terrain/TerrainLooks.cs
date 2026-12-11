@@ -30,8 +30,9 @@ public static class TerrainLooks
         },
         [Tiles.RimstoneGround] = new GroundLook
         {
-            Tones = [Rgba.Hex("#47506c"), Rgba.Hex("#4d5674"), Rgba.Hex("#535c7b"), Rgba.Hex("#5a6383")],
-            Edge = Rgba.Hex("#404862"), Shadow = Rgba.Hex("#353c55"), DeepShadow = Rgba.Hex("#2a3047"),
+            // A deep teal of its own, where slate is a violet grey: the two are told apart where they meet.
+            Tones = [Rgba.Hex("#3d5759"), Rgba.Hex("#435e60"), Rgba.Hex("#496568"), Rgba.Hex("#506d70")],
+            Edge = Rgba.Hex("#374f52"), Shadow = Rgba.Hex("#2c4144"), DeepShadow = Rgba.Hex("#213336"),
             Grain = 138, Patches = 112, PatchShift = 4, DecalTiles = 260,
             Decals = RimstoneDecals(),
         },
@@ -55,10 +56,10 @@ public static class TerrainLooks
         },
         [Tiles.RimstoneWall] = new WallLook
         {
-            // Darker throughout than the rimstone ground, whose darkest tone is #47506c.
-            Crack = Rgba.Hex("#1c2033"), Shade = Rgba.Hex("#262b40"), Mid = Rgba.Hex("#2e3450"), Light = Rgba.Hex("#353c5a"), Glint = Rgba.Hex("#3f4768"),
-            RimDark = Rgba.Hex("#323853"), RimLight = Rgba.Hex("#3b4262"),
-            Rubble = Rgba.Hex("#5f6888"),
+            // Darker throughout than the rimstone ground, whose darkest tone is #3d5759, and teal as it is.
+            Crack = Rgba.Hex("#132225"), Shade = Rgba.Hex("#1b2e31"), Mid = Rgba.Hex("#21373a"), Light = Rgba.Hex("#283f42"), Glint = Rgba.Hex("#30494c"),
+            RimDark = Rgba.Hex("#25393c"), RimLight = Rgba.Hex("#2d4447"),
+            Rubble = Rgba.Hex("#5a7a7c"),
         },
     };
 

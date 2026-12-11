@@ -20,7 +20,7 @@ public static class FirstCraftFilmTests
     static readonly string Folder = Repo.PathOf("build", "shots", "crafting");
 
     [GpuTest]
-    public static void RimstoneStandsDarkerAndBluerThanTheStoneBesideIt(Renderer2D renderer)
+    public static void RimstoneStandsDarkerThanTheStoneBesideItInATealOfItsOwn(Renderer2D renderer)
     {
         // The edge of the first area as a player meets it: clay and slate with what lies loose on them, stone and
         // earth a stone pick digs, and rimstone beyond, which it rings off; under torches.
@@ -52,7 +52,7 @@ public static class FirstCraftFilmTests
         Repo.SaveShot("crafting/10-rimstone.png", shown);
 
         // The faces of a rimstone wall and of a stone wall, both lit by the room in front of them.
-        (double Light, double Blue) Face(int tx, int ty)
+        (double Light, double Green, double Red) Face(int tx, int ty)
         {
             double r = 0, g = 0, b = 0;
             int n = 0;
@@ -62,13 +62,15 @@ public static class FirstCraftFilmTests
                     Rgba c = shown.GetPixel((tx * TS + u) * S - view.CamX, (ty * TS + v) * S - view.CamY);
                     (r, g, b) = (r + c.R, g + c.G, b + c.B);
                 }
-            return ((r + g + b) / (3.0 * n), b / Math.Max(1, r + g + b));
+            return ((r + g + b) / (3.0 * n), g / Math.Max(1, r + g + b), r / Math.Max(1, r + g + b));
         }
-        (double rimLight, double rimBlue) = Face(5, 1);
-        (double stoneLight, double stoneBlue) = Face(1, 7);
+        (double rimLight, double rimGreen, double rimRed) = Face(5, 1);
+        (double stoneLight, double stoneGreen, double stoneRed) = Face(1, 7);
         Check.That(rimLight > 8, $"The rimstone's face is seen, lit by the room in front of it ({rimLight:F1}).");
         Check.That(rimLight < stoneLight * 1.15, $"Rimstone reads no lighter than stone ({rimLight:F1} against {stoneLight:F1}).");
-        Check.That(rimBlue > stoneBlue, $"And bluer ({rimBlue:F3} against {stoneBlue:F3}).");
+        // Slate is a violet grey, red and blue over green; rimstone a teal, green and blue over red.
+        Check.That(rimGreen > stoneGreen + 0.05 && rimRed < stoneRed - 0.05,
+            $"And of a hue of its own, so that the two are told apart where they meet: greener and less red ({rimGreen:F3} and {rimRed:F3} against {stoneGreen:F3} and {stoneRed:F3}).");
     }
 
     [GpuTest]

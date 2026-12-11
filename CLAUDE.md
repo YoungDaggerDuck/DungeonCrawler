@@ -23,7 +23,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   and the console), 0031 (pausing) and 0032 (how it looks: proposed, the owner's to judge); the owner's
   asking with 0033 (hearts and Glow), 0034 (gear, armour, enchantments) and 0035 (skills). Crafting follows
   decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
-  stones, a workbench, a stone pick; rimstone; generation version 2), 0038 (the title menu, `Running`) and
+  stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
   0039 (the crafting window beside the inventory).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what

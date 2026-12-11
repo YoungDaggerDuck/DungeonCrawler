@@ -10,8 +10,9 @@ namespace Game.Art;
 public static class ItemArt
 {
     /// <summary>Something felted of moss (decision 0034): its body, its light, and its edge a darker green.</summary>
+    // A thing woven of moss, in the moss's own lit greens, lighter along its top so that it reads in a dark well.
     static PixelCanvas Moss(string[] rows) =>
-        Sprites.Sprite(rows, new Pal { { 'a', Palette.Leaf[1] }, { 'B', Palette.Leaf[2] }, { 'L', Palette.Leaf[3] } });
+        Sprites.Sprite(rows, new Pal { { 'a', Palette.Leaf[2] }, { 'B', Palette.Leaf[3] }, { 'L', Palette.Leaf[4] } });
 
     /// <summary>A pebble charm: a stone hung on a cord of wood fibre.</summary>
     static PixelCanvas PebbleCharm() => Sprites.Sprite(

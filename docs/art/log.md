@@ -3,6 +3,22 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round E: rimstone in a teal of its own; the moss pieces read in their wells (2026-12-11, for the owner)
+
+From the second review. No group's score moved (terrain 0.98, creatures 0.98, cohesive 1.00); rimstone and the
+items are held to every rule and shown, not scored, so nothing was pinned again.
+
+- **What was made**: rimstone's floor and wall drawn in a deep teal, where slate is a violet grey: the floor
+  #3d5759 to #506d70, the wall darker throughout. The moss hood, tunic and leggings a step lighter, in the
+  moss's own lit greens, lightest along their tops; no outline.
+- **What the lab said**: every rule kept. What is in a slot reads against it: the moss pieces from 109 to 111
+  up to 157 to 160 (the least the rule asks is far below; they had been the lowest of all icons, and are now
+  about the moss's own 144 and above it).
+- **What was seen** (`build/shots/crafting/10-rimstone.png`): rimstone and slate meet in the middle of the
+  picture and are told apart at a glance; the test holds rimstone darker than slate and greener and less red
+  (`FirstCraftFilmTests`).
+- **For the owner**: rimstone's teal; the moss pieces' greens.
+
 ## Round D of the interface: the crafting window beside the page (2026-12-11, for the owner)
 
 After the interface's page of gear and skills came in. No art changed and no score moved; the lab's
