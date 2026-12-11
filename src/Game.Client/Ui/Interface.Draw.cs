@@ -62,6 +62,8 @@ public sealed partial class Interface
             string name = Game.Content.Items.Of(bag[named.Index].Item).Title;
             Rect slot = layout.Slots[named.Index];
             double x = PadLast ? slot.X : mouse.X + 10 * s, baseline = PadLast ? slot.Y - 3 * s : mouse.Y + 18 * s;
+            // Under the pointer, unless that would run off the bottom of the window: then above it.
+            if (!PadLast && baseline > layout.Height - 2 * s) baseline = mouse.Y - 4 * s;
             x = Math.Min(x, layout.Width - lettering.Measure(name, s) - 2 * s);
             lettering.Write(painter, name, x, baseline, s, InterfaceArt.Letters);
         }

@@ -17,7 +17,8 @@ public sealed partial class Commands
             Reply(string.Create(CultureInfo.InvariantCulture, $"{name} is {s.Player.Glow:0.#} of {GlowStore.Most:0}."));
             return;
         }
-        if (rest.Length > 1 || !double.TryParse(rest[0], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double amount) || amount > GlowStore.Most)
+        if (rest.Length > 1 || !double.TryParse(rest[0], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double amount)
+            || !double.IsFinite(amount) || amount < 0 || amount > GlowStore.Most)
         {
             Refuse(string.Create(CultureInfo.InvariantCulture, $"Set {name} to an amount from 0 to {GlowStore.Most:0}: /{name.ToLowerInvariant()} 20, for one."));
             return;

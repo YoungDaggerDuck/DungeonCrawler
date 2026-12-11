@@ -7,6 +7,7 @@ using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
+using Game.Client;
 using Game.Content;
 using Game.Rendering;
 using Game.Sim;
@@ -65,15 +66,32 @@ public static class InterfaceFilmTests
         Layout l = h.Layout;
 
         // The heads-up display in the hall, after taking up what the console gave and digging some earth.
-        h.For(0.5).Say("/give stone 30").Say("/give moss 12").Say("/give fence 6").For(0.3);
+        // A hit taken and some Glow spent, so that a heart and a droplet show part full.
+        h.For(0.5).Say("/give stone 30").Say("/give moss 12").Say("/give fence 6").Say("/glow 13").For(0.3);
+        h.Session.Fighting.Land(h.Player, new Hit(27, 0, 0, null));
         h.Tap(Hands.SlotKeys[1]).For(0.2);
+        Check.That(h.Player.Health < Player.MostHealth && h.Player.Glow < GlowStore.Most, "Hurt, and some Glow spent.");
         window.Save("01-the-hud-in-the-hall");
         Check.That(h.Interface.HeldName == "Torch", "Holding the torches names them over the hotbar.");
 
-        // The bag open, with stacks in it; the pointer over one names it.
-        h.Tap(Keys.Tab).PointAtScreen(l.Slots[5].CenterX, l.Slots[5].CenterY).For(0.2);
+        // The bag open, with stacks in it and a hood and a tunic put on; the pointer over a stack names it, above
+        // the pointer since the hotbar's row is at the bottom of the window, and leaves its count to be seen.
+        h.Say("/give moss-hood").Say("/give moss-tunic").Say("/give pebble-charm").For(0.3);
+        h.Tap(Keys.Tab).Frame();
+        foreach (ushort piece in new[] { Items.MossHood, Items.MossTunic })
+            h.ClickAt(l.Slots[h.Player.Bag.SlotOf(piece)], shift: true);
+        h.PointAtScreen(l.Slots[5].X + l.Slots[5].W * 0.3, l.Slots[5].Y + l.Slots[5].H * 0.3).For(0.2);
+        Check.That(h.Player.Armour == 6, "The hood and the tunic are worn: 6 armour.");
         window.Save("02-the-bag-open");
         Check.That(window.InterfaceBatches <= 16, $"The open bag is drawn in few batches ({window.InterfaceBatches}).");
+
+        // The other page: the skills, after a little digging and walking.
+        h.Player.Train(Skill.Digging, 34);
+        h.Player.Train(Skill.Walking, 12);
+        h.ClickAt(l.Tabs[1]).For(0.1);
+        window.Save("02b-the-skills");
+        Check.That(h.Interface.SkillsPage, "The skills are shown.");
+        h.ClickAt(l.Tabs[0]).For(0.1);
 
         // A stack lifted, hanging at the pointer over another slot; then half of one split off.
         h.ClickAt(l.Slots[4]).PointAtScreen(l.Slots[24].CenterX + 4, l.Slots[24].CenterY + 4).For(0.1);
@@ -95,9 +113,9 @@ public static class InterfaceFilmTests
         h.Tap(Keys.Escape).Say("/find stone wall").For(0.4);
         window.Save("07-a-place-found");
 
-        // Paused, with a notice.
-        h.Playing.Notices.Add("Part of the world could not be read, so the copy saved before it was used.");
+        // Paused: a world begun with --seed is never kept, and pausing says so, as it does in the game.
         h.Tap(Keys.Escape).PointAtScreen(l.PauseButtons[1].CenterX, l.PauseButtons[1].CenterY).For(0.2);
+        Check.That(h.Playing.Notices.Showing.Contains(Playing.NotKept), "Pausing a world that is never kept says so.");
         window.Save("08-paused");
         h.Tap(Keys.Escape).For(0.3);
         Check.That(!h.Interface.Paused, "And it goes on.");

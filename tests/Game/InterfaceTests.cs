@@ -309,6 +309,30 @@ public static class InterfaceTests
     }
 
     [Test]
+    public static void TheGearPageSwapsToTheSkillsByATabOrAShoulder()
+    {
+        Hands h = NewHands();
+        h.Tap(Keys.Tab).Frame();
+        Layout l = h.Layout;
+        Check.That(h.Interface.Open.HasFlag(Open.Bag) && !h.Interface.SkillsPage, "The bag opens on the gear.");
+        Rect headSlot = l.Slots[Bag.FirstGear];
+        Check.Equal(Spot.Slot(Bag.FirstGear), l.At(headSlot.CenterX, headSlot.CenterY, h.Interface.Open), "The gear's slots can be pointed at.");
+
+        h.ClickAt(l.Tabs[1]);
+        Check.That(h.Interface.SkillsPage && h.Interface.Open.HasFlag(Open.Skills), "A click on the second tab shows the skills.");
+        Check.That(l.At(headSlot.CenterX, headSlot.CenterY, h.Interface.Open).Kind != SpotKind.Slot, "Where the gear was, no slot can be clicked while the skills show.");
+        h.ClickAt(l.Tabs[0]);
+        Check.That(!h.Interface.SkillsPage, "A click on the first shows the gear again.");
+
+        h.Press(Buttons.RightShoulder);
+        Check.That(h.Interface.SkillsPage, "A shoulder of the gamepad swaps to the skills.");
+        h.Press(Buttons.LeftShoulder);
+        Check.That(!h.Interface.SkillsPage, "And either shoulder swaps back.");
+        h.Tap(Keys.Tab).Frame();
+        Check.That(!h.Interface.Open.HasFlag(Open.Bag) && !h.Interface.Open.HasFlag(Open.Skills), "Shut, neither page is open.");
+    }
+
+    [Test]
     public static void TheGamepadWorksTheBag()
     {
         Hands h = NewHands();
