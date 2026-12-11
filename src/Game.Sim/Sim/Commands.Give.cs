@@ -22,7 +22,7 @@ public sealed partial class Commands
         }
         if (Match(name, ItemNames) is not { } id)
         {
-            Refuse(NotFound("item", name, ItemNames.Select(k => k.Name)));
+            Refuse(NotFound("item", name, ItemNames));
             return;
         }
         ItemKind kind = Items.Of(id);

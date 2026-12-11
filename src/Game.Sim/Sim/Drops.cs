@@ -118,9 +118,14 @@ public sealed class Drops(GameSession s)
             if (drop.Age >= drop.TakenAfter && player.Alive)
             {
                 double dx = player.Body.X - drop.Body.X, dy = player.Body.Y - drop.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+                if (far > TakenWithin) drop.ToldNoRoom = false;
                 if (!player.Bag.Fits(drop.Item))
                 {
-                    if (far <= TakenWithin) s.Note(new Note(NoteKind.NoRoom, Item: drop.Item, Count: drop.Count));
+                    if (far <= TakenWithin && !drop.ToldNoRoom)
+                    {
+                        s.Note(new Note(NoteKind.NoRoom, Item: drop.Item, Count: drop.Count));
+                        drop.ToldNoRoom = true;
+                    }
                 }
                 else if (far <= TakenWithin)
                 {

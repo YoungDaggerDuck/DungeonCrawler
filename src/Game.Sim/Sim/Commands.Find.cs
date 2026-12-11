@@ -43,7 +43,7 @@ public sealed partial class Commands
         ushort? tile = Match(name, TileNames), creature = Match(name, CreatureNames), item = Match(name, ItemNames);
         if (tile == null && creature == null && item == null)
         {
-            Refuse(NotFound("tile, creature or item", name, TileNames.Select(k => k.Name).Concat(CreatureNames.Select(k => k.Name)).Concat(ItemNames.Select(k => k.Name))));
+            Refuse(NotFound("tile, creature or item", name, TileNames.Concat(CreatureNames).Concat(ItemNames)));
             return;
         }
         (int X, int Y, long Far, string Title)? best = null;

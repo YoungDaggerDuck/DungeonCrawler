@@ -36,8 +36,13 @@ public static class CommandTests
         Check.Equal("Gave 1 wooden bow.", play.Command("/give wooden b").Text, "By the beginning of one title alone.");
         Check.Equal("Gave 4 earth.", play.Command("   /give   earth   4  ").Text, "Spaces about the words do not matter.");
 
+        int carried = Carried(play.Player.Bag);
         Note wood = play.Command("/give wood");
-        Check.That(wood.Kind == NoteKind.Refused && wood.Text.Contains("'wood'"), $"A beginning that fits more than one kind is refused: {wood.Text}");
+        Check.Equal(NoteKind.Refused, wood.Kind, "A beginning that fits more than one kind is refused.");
+        Check.Equal("'wood' could be wood-pick, wood-sword or wood-bow.", wood.Text, "And it names each it could be, to choose from.");
+        Check.Equal("'moss-' could be moss-hood, moss-tunic or moss-leggings.", play.Command("/give moss-").Text,
+            "The kinds a beginning fits are named by what can be typed, in the table's order.");
+        Check.Equal(carried, Carried(play.Player.Bag), "Nothing was given by a name that fit several.");
         Check.Equal("There is no item 'stne'. Did you mean stone?", play.Command("/give stne").Text, "A near miss is answered with the name nearest.");
         Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 1000").Text, "A count past the most is refused.");
         Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 0").Text, "So is none.");
@@ -185,5 +190,30 @@ public static class CommandTests
         Check.Equal(0, play.Notes.Count, "Nor said.");
         play.Session.Step();
         Check.Equal(9, play.Player.Bag.CountOf(Items.Earth), "At the next tick it is.");
+    }
+
+    [Test]
+    public static void ALineIsCompletedWithWhatItsCommandTakes()
+    {
+        static string Completed(string line) => string.Join(", ", Commands.Complete(line));
+        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
+            "After /give, only items: not the mossback, which is a creature.");
+        Check.Equal("/spawn mossback", Completed("/spawn mo"), "After /spawn, only creatures.");
+        Check.Equal("/find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings", Completed("/find mo"),
+            "After /find, tiles, creatures and items.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
+        Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
+        Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");
+        Check.Equal("", Completed("/glow 2") + Completed("/dance m"), "Nor what a command takes no name for, or an unknown command's.");
+        Check.Equal("/give, /glow", Completed("/g"), "A command's own name, after the /.");
+    }
+
+    // How many things a bag holds, in all its slots.
+    static int Carried(Bag bag)
+    {
+        int count = 0;
+        for (int i = 0; i < Bag.AllSlots; i++) count += bag[i].Count;
+        return count;
     }
 }

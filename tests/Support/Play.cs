@@ -92,6 +92,7 @@ public sealed class Play
     {
         int slot = Player.Bag.SlotOf(item);
         if (slot < 0) throw new InvalidOperationException($"The player carries no '{Items.Of(item).Name}' to hold.");
+        if (slot >= Bag.Hotbar) throw new InvalidOperationException($"The '{Items.Of(item).Name}' is in slot {slot}, not in the hotbar: only the hotbar's ten are held.");
         Session.Input.Slot = slot;
         return this;
     }

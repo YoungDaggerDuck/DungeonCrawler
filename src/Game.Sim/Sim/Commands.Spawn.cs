@@ -28,7 +28,7 @@ public sealed partial class Commands
         }
         if (Match(name, CreatureNames) is not { } id)
         {
-            Refuse(NotFound("creature", name, CreatureNames.Select(k => k.Name)));
+            Refuse(NotFound("creature", name, CreatureNames));
             return;
         }
         List<(int X, int Y)> places = SpawnPlaces();

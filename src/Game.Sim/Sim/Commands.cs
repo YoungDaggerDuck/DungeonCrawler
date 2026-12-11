@@ -4,8 +4,9 @@
 // reply, a refusal saying why, or where something was found.
 //
 // This file holds the table of commands, reading a line into words, and /help. Each command is a file of its
-// own (Commands.Give.cs, .Spawn.cs, .Time.cs, .Find.cs); finding a kind from what was typed is
-// Commands.Names.cs.
+// own (Commands.Give.cs, .Spawn.cs, .Time.cs, .Find.cs, .Glow.cs), chosen by a switch on its first word; the
+// table is what /help lists and what completes a command's name. Finding a kind from what was typed, and
+// completing a line, are Commands.Names.cs.
 
 using System.Globalization;
 using Game.Content;
@@ -62,23 +63,6 @@ public sealed partial class Commands(GameSession s)
 
     void Reply(string text) => s.Note(new Note(NoteKind.Reply, text));
 
-    // /glow: says the store, or sets it (Content's GlowStore names it).
-    void SetGlow(string[] rest)
-    {
-        string name = GlowStore.Name;
-        if (rest.Length == 0)
-        {
-            Reply(string.Create(CultureInfo.InvariantCulture, $"{name} is {s.Player.Glow:0.#} of {GlowStore.Most:0}."));
-            return;
-        }
-        if (rest.Length > 1 || !double.TryParse(rest[0], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double amount) || amount > GlowStore.Most)
-        {
-            Refuse(string.Create(CultureInfo.InvariantCulture, $"Set {name} to an amount from 0 to {GlowStore.Most:0}: /{name.ToLowerInvariant()} 20, for one."));
-            return;
-        }
-        s.Player.Glow = amount;
-        Reply(string.Create(CultureInfo.InvariantCulture, $"{name} set to {amount:0.#}."));
-    }
     void Refuse(string text) => s.Note(new Note(NoteKind.Refused, text));
 
     void Help(string[] rest)

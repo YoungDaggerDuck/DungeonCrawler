@@ -19,6 +19,14 @@ public sealed class Orders(GameSession s)
     /// <summary>Queues an order for the start of the next tick.</summary>
     public void Add(Order order) => waiting.Add(order);
 
+    /// <summary>True if an order of this kind is waiting.</summary>
+    public bool Waits(OrderKind kind)
+    {
+        foreach (Order order in waiting)
+            if (order.Kind == kind) return true;
+        return false;
+    }
+
     /// <summary>Carries out every order waiting, in the order given, and forgets them.</summary>
     public void Step()
     {
@@ -29,13 +37,17 @@ public sealed class Orders(GameSession s)
         foreach (Order order in now) CarryOut(order);
     }
 
-    /// <summary>The bag as the orders waiting will leave it: a copy, the bag itself untouched.</summary>
+    /// <summary>
+    /// The bag as the orders waiting will leave it: the bag itself if none of them moves anything in it, else a
+    /// copy, the bag itself untouched. Either is only to be read. A command is not foreseen: what it gives or
+    /// takes shows from the tick that carries it out, since it may do anything to the session.
+    /// </summary>
     public Bag Preview(Bag bag)
     {
-        Bag copy = bag.Copy();
+        Bag? copy = null;
         foreach (Order order in waiting)
-            if (order.MovesInTheBag) Move(copy, order);
-        return copy;
+            if (order.MovesInTheBag) Move(copy ??= bag.Copy(), order);
+        return copy ?? bag;
     }
 
     void CarryOut(Order order)
