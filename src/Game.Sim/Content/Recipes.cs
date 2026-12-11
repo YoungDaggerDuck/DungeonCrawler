@@ -1,6 +1,6 @@
-// The table of recipes (decision 0033): what can be made, of what, and where. A recipe is a line here; making
+// The table of recipes (decision 0036): what can be made, of what, and where. A recipe is a line here; making
 // it is the simulation's (Crafting), and the interface's crafting window shows the table in this order. The
-// first loop of the game runs through it (decision 0034): roots cut for wood and loose stones taken up make a
+// first loop of the game runs through it (decision 0037): roots cut for wood and loose stones taken up make a
 // workbench by hand, and at a workbench a stone pick that breaks the stone a wooden pick rings off.
 //
 // Nothing here makes more of anything than it takes, whatever is made from whatever (RecipeTests): no run of

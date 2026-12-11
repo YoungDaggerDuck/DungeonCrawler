@@ -2,7 +2,7 @@
 // Tiles and a look here; a test checks that every kind has one. The painting is TerrainPainter's.
 //
 // The first two materials are clay (the warm earth the cave is made of) and slate (its violet-grey stone).
-// The third, rimstone, is the rock beyond the first area (decision 0034): darker and bluer than slate, its
+// The third, rimstone, is the rock beyond the first area (decision 0037): darker and bluer than slate, its
 // tones only, as every kind of rock is (decision 0022).
 
 using Engine.Graphics;

@@ -39,7 +39,7 @@ public static class Items
         // Cut from roots: what a workbench, torches, fences and the handles of tools are made of (Recipes.cs).
         new() { Id = Wood, Name = "wood", Title = "Wood", Plural = "Wood" },
         // Each strike takes 140 less stone's threshold of 81 from its health of 445: stone in eight strikes, earth
-        // in two. Rimstone's threshold is above it, so the first area stays closed (decision 0034).
+        // in two. Rimstone's threshold is above it, so the first area stays closed (decision 0037).
         new() { Id = StonePick, Name = "stone-pick", Title = "Stone pick", Stack = 1, Harm = 140, Swing = 0.35, Blow = "pick" },
         new() { Id = StoneSword, Name = "stone-sword", Title = "Stone sword", Stack = 1, Swing = 0.6, Blow = "stone-sword" },
         new() { Id = Workbench, Name = "workbench", Title = "Workbench", Places = "workbench" },

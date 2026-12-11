@@ -27,7 +27,7 @@ public static class Tiles
     public const ushort LooseStones = 8;
     public const ushort Workbench = 9;
 
-    // The rock beyond the first area (decision 0034)
+    // The rock beyond the first area (decision 0037)
     public const ushort RimstoneGround = 10;
     public const ushort RimstoneWall = 11;
 

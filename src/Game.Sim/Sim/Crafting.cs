@@ -1,4 +1,4 @@
-// Crafting (decision 0033): making things from what the bag holds, by the table of recipes (Game.Content's
+// Crafting (decision 0036): making things from what the bag holds, by the table of recipes (Game.Content's
 // Recipes). A recipe made by hand is made anywhere; one made at a station needs a tile of that kind standing
 // within reach of the player (Within). Which stations are near is worked out when it is asked, from the
 // tiles: nothing about it is kept, saved or hashed.
