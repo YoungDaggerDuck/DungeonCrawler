@@ -3,6 +3,7 @@
 // FNA picks the graphics driver. If none starts, the process starts itself again once with
 // FNA3D_FORCE_DRIVER=OpenGL (engine guide §3), unless OpenGL was the one asked for, and ends as that run ends.
 // It does so before the world is opened, or after letting go of it, so that the run started again can open it.
+// Anything else that stops the game before its first frame is not the driver's doing: it is said as it is.
 
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
@@ -60,11 +61,20 @@ public static class Program
         }
         catch (Exception e) when (app is not { Started: true })
         {
-            // Nothing has been drawn yet, so this is the window or the driver failing to start. App has let go of
-            // its world as it was disposed.
+            // Nothing has been drawn yet. A window or graphics device that could not be made is the driver's
+            // doing (FNA says so with NoSuitableGraphicsDeviceException), and worth a start with OpenGL; anything
+            // else (a missing font, say) is not, and is said as it is. App has let go of its world as it was
+            // disposed.
             Exception cause = e;
-            while (cause.InnerException != null) cause = cause.InnerException;
-            return NoDriver(args, cause.Message);
+            bool driver = e is Microsoft.Xna.Framework.Graphics.NoSuitableGraphicsDeviceException;
+            while (cause.InnerException != null)
+            {
+                cause = cause.InnerException;
+                driver |= cause is Microsoft.Xna.Framework.Graphics.NoSuitableGraphicsDeviceException;
+            }
+            if (driver) return NoDriver(args, cause.Message);
+            Console.Error.WriteLine($"The game could not start: {cause.Message}");
+            return 1;
         }
     }
 

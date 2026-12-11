@@ -30,7 +30,10 @@ when the game stops however it stops; the file itself stays, and means nothing. 
 fallback (guide §3) starts the game again before the world is opened: FNA logs a missing driver while the
 window is made, in `App`'s base constructor, and throws from native code right after, which ends the process
 on Linux and macOS before anything can catch it, so `Program` starts the game again with OpenGL from its log
-hook and ends with that run's exit code. It does so unless OpenGL was the driver asked for.
+hook and ends with that run's exit code. It does so unless OpenGL was the driver asked for. Any other failure
+before the first frame is the driver's doing only if FNA could not make the window or the graphics device
+(`NoSuitableGraphicsDeviceException`); anything else (a missing font, say) is said as it is, the world is let
+go of unsaved, and the game ends without starting again.
 
 **A world that cannot be opened now is left as it is.** If another copy holds it, if its folder cannot be
 written (no lock can be made: a file where a folder should be, a read-only disk, no permission), or if the
@@ -39,7 +42,9 @@ tries a tenth of a second apart (`SavedGame.Tries`), the world is not opened, an
 `WorldUnavailableException`.
 The window then plays a new world that is never saved, says why in a sentence, and leaves the settings alone,
 so that the world is gone on with next time. Only a file that is there and cannot be read for what it holds
-is taken for lost.
+is taken for lost. Each step the file system refuses (the lock, `world.json`, the region check, the folder of
+worlds) is tried for up to 0.4 s, so a world that cannot be opened can take about 1.6 s to give up on at
+worst.
 
 **Files are written whole** (`Storage.Write`): to `name.tmp`, flushed to the disk, then moved into place with
 `File.Replace`, the old one kept as `name.bak` (an old `.bak` is let go first, since Windows may refuse to
@@ -131,7 +136,7 @@ and saves it at once. A world that cannot be read, nor its save before, has what
 aside, and a new world is begun in a folder of its own; one saved by a newer version of the game (`format`
 later than this game reads, in `world.json` or any region file) is left exactly as it is, and a new world is
 begun beside it. The player is told in a short sentence at the top of the window (`Ui/Notices.cs`, which
-keeps the last hundred); the reasons go to the console.
+keeps the last hundred); every notice goes to the console as well, with the reasons where there are some.
 
 **Settings** are `settings.json`: the world played last, and whether the screen is calm (`--calm` asks for it
 too). The interface's menus will add to it.
@@ -149,7 +154,10 @@ too). The interface's menus will add to it.
 - While a region file is held by another program, its chunks are missing from the world, and the player
   cannot walk into them (a place with no chunk stops a body). If the player's own chunk is among them, the
   player stands in the dark until the file can be read; the screen says why.
-- Opening a world can take up to half a second longer when the file system refuses something, for the tries.
+- Opening a world can take up to 0.4 s longer for each step the file system refuses, about 1.6 s at worst.
+- A file set aside, and a copy read from a `.bak` put back in its place, flush their folder to the disk. Both
+  can happen on the main thread during play, when a region file read as the player comes near turns out
+  damaged. That is rare, and costs a frame then; it is accepted.
 - Anything new that decides what happens next must be saved (a field with a default) and hashed
   (`Hashing.cs`), or `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails.
 - A test that opens a world again must let go of it first (`OpenedWorld.Dispose`), as the window does.

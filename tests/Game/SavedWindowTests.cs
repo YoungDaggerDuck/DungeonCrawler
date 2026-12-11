@@ -1,9 +1,10 @@
 // The window's side of saving (engine guide §3 flags, §8.9): without --seed the game goes on with the world
 // played last in the data folder, or begins one there; it saves every 45 s of play and once more on closing;
 // --seed plays a fresh world and writes nothing; the settings are a file of their own; a world that cannot be
-// opened now is left as it is, with the settings, and a new one played unsaved; and the game started again
-// with OpenGL finds its world free. Played through the code the window plays through (App.Open, Playing,
-// Hands), in a data folder of the test's own, and once through the game itself.
+// opened now is left as it is, with the settings, and a new one played unsaved; the game started again with
+// OpenGL finds its world free, a window that never ran lets go of its world, and a game that cannot start for
+// another reason says so without blaming the driver. Played through the code the window plays through
+// (App.Open, Playing, Hands), in a data folder of the test's own, and through the game itself.
 
 using System.Diagnostics;
 using Engine.Graphics;
@@ -15,6 +16,7 @@ using Game.Saves;
 using Game.Sim;
 using Game.Ui;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Framework.Input.Touch;
 
 namespace Tests.Game;
 
@@ -251,6 +253,26 @@ public static class SavedWindowTests
         reopened!.Dispose();
     }
 
+    // The game itself, run as a player runs it from the folder it was built in (or a copy of it), with a data
+    // folder and a driver asked for; what it wrote to the console, and how it ended. Two minutes at most.
+    static (bool Ended, int ExitCode, string Said) RunGame(string folder, string data, string driver, params string[] more)
+    {
+        string game = Path.Combine(folder, OperatingSystem.IsWindows() ? "sandbox.exe" : "sandbox");
+        Check.That(File.Exists(game), $"The game is built: {game}");
+        var start = new ProcessStartInfo(game) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (string arg in (string[])["--data", data, .. more]) start.ArgumentList.Add(arg);
+        start.Environment["FNA3D_FORCE_DRIVER"] = driver;
+        start.Environment["SDL_AUDIO_DRIVER"] = "dummy";
+        using Process run = Process.Start(start)!;
+        Task<string> output = run.StandardOutput.ReadToEndAsync(), errors = run.StandardError.ReadToEndAsync();
+        bool ended = run.WaitForExit(120_000);
+        if (!ended) run.Kill(entireProcessTree: true);
+        run.WaitForExit();
+        return (ended, run.ExitCode, output.Result + errors.Result);
+    }
+
+    static readonly string Built = Repo.PathOf("build", "bin", "Game.Client", "release");
+
     [GpuTest]
     public static void AGameStartedAgainWithOpenGlOpensItsWorldAndSavesIt(Renderer2D renderer)
     {
@@ -258,31 +280,85 @@ public static class SavedWindowTests
         // driver of a name no build has is asked for. It starts again with OpenGL (engine guide §3), and that run
         // must find the world free: it opens it, draws it and saves it as it closes.
         _ = renderer;
-        string game = Repo.PathOf("build", "bin", "Game.Client", "release", OperatingSystem.IsWindows() ? "sandbox.exe" : "sandbox");
-        Check.That(File.Exists(game), $"The game is built: {game}");
         using var temp = new TempFolder("window");
         (_, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
         saving!.Dispose();
         string world = Path.Combine(saving.Folder, SavedGame.WorldFile);
         int savedAs = WorldJson.Read(File.ReadAllBytes(world)).Save;
 
-        var start = new ProcessStartInfo(game) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (string arg in new[] { "--data", temp.Folder, "--shot", temp.PathOf("shot.png"), "--frames", "3", "--calm" }) start.ArgumentList.Add(arg);
-        start.Environment["FNA3D_FORCE_DRIVER"] = "NoSuchDriver";
-        start.Environment["SDL_AUDIO_DRIVER"] = "dummy";
-        using Process run = Process.Start(start)!;
-        Task<string> output = run.StandardOutput.ReadToEndAsync(), errors = run.StandardError.ReadToEndAsync();
-        bool ended = run.WaitForExit(120_000);
-        if (!ended) run.Kill(entireProcessTree: true);
-        run.WaitForExit();
-        string said = output.Result + errors.Result;
-
-        Check.That(ended && run.ExitCode == 0, $"It ended well (exit code {run.ExitCode}): {said}");
+        (bool ended, int exit, string said) = RunGame(Built, temp.Folder, "NoSuchDriver", "--shot", temp.PathOf("shot.png"), "--frames", "3", "--calm");
+        Check.That(ended && exit == 0, $"It ended well (exit code {exit}): {said}");
         Check.That(said.Contains("Trying once more with OpenGL", StringComparison.Ordinal), $"It started again with OpenGL: {said}");
-        Check.That(!said.Contains("open in another window", StringComparison.Ordinal), "The run started again did not find the world held by the first.");
+        // Every notice reaches the console, so this would be seen if the run started again found the world held.
+        Check.That(!said.Contains("open in another window", StringComparison.Ordinal), $"The run started again did not find the world held by the first: {said}");
         Check.Equal(savedAs + 1, WorldJson.Read(File.ReadAllBytes(world)).Save, "It opened the world, not a new one, and saved it as it closed.");
         Check.That(File.Exists(temp.PathOf("shot.png")) && Directory.GetDirectories(Path.Combine(temp.Folder, SavedGame.WorldsFolder)).Length == 1,
             "It drew the world, and began no other.");
+
+        // And a window that finds its world held says so on the console as well as on the screen.
+        using (var held = new FileStream(Path.Combine(saving.Folder, SavedGame.LockFile), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            (bool heldEnded, int heldExit, string heldSaid) = RunGame(Built, temp.Folder, "OpenGL", "--shot", temp.PathOf("held.png"), "--frames", "1", "--calm");
+            Check.That(heldEnded && heldExit == 0 && heldSaid.Contains("open in another window", StringComparison.Ordinal),
+                $"With the world held, the game plays one unsaved and says so on the console: {heldSaid}");
+        }
+    }
+
+    [GpuTest]
+    public static void AGameThatCannotStartForAnotherReasonSaysSoAndBlamesNoDriver(Renderer2D renderer)
+    {
+        // A copy of the game without its font: its first frame fails after the world is opened. That is not the
+        // graphics driver's doing, so the game says what failed, does not start again with OpenGL, and leaves the
+        // world as it was saved.
+        _ = renderer;
+        using var temp = new TempFolder("window");
+        string copy = temp.PathOf("game"), data = temp.PathOf("data");
+        foreach (string file in Directory.GetFiles(Built, "*", SearchOption.AllDirectories))
+        {
+            string to = Path.Combine(copy, Path.GetRelativePath(Built, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+            File.Copy(file, to);
+        }
+        File.Delete(Path.Combine(copy, "fonts", "Tiny5.ttf"));
+        (_, Saving? saving, _) = App.Open(Options.Parse(["--data", data]), new List<string>(), () => 1);
+        saving!.Dispose();
+        string world = Path.Combine(saving.Folder, SavedGame.WorldFile), saved = File.ReadAllText(world);
+
+        (bool ended, int exit, string said) = RunGame(copy, data, "OpenGL", "--shot", temp.PathOf("shot.png"), "--frames", "3");
+        Check.That(ended && exit == 1, $"It ends at once, and says it failed (exit code {exit}): {said}");
+        Check.That(said.Contains("The game could not start", StringComparison.Ordinal) && said.Contains("Tiny5.ttf", StringComparison.Ordinal),
+            $"It says what failed: the font it could not find. {said}");
+        Check.That(!said.Contains("graphics driver", StringComparison.Ordinal) && !said.Contains("Trying once more", StringComparison.Ordinal),
+            $"And does not blame the graphics driver, nor start again: {said}");
+        Check.That(File.ReadAllText(world) == saved && !File.Exists(temp.PathOf("shot.png")), "The world is as it was saved: a game that never drew a frame saves nothing.");
+    }
+
+    [GpuTest]
+    public static void AWindowClosedWithoutHavingRunLetsGoOfItsWorld(Renderer2D renderer)
+    {
+        // A window whose first frame never comes (its driver fails once the world is opened) is disposed without
+        // having run: it lets go of its world, unsaved, so that the game started again can open it.
+        _ = renderer;
+        using var temp = new TempFolder("window");
+        (_, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        saving!.Dispose();
+        string world = Path.Combine(saving.Folder, SavedGame.WorldFile), saved = File.ReadAllText(world);
+
+        // A second window, made beside the tests' own and never run. FNA points its input at the newest window;
+        // the tests' is put back afterwards.
+        IntPtr mouse = Mouse.WindowHandle, touch = TouchPanel.WindowHandle, text = TextInputEXT.WindowHandle;
+        try
+        {
+            var app = new App(With(temp));
+            app.Dispose();
+        }
+        finally
+        {
+            (Mouse.WindowHandle, TouchPanel.WindowHandle, TextInputEXT.WindowHandle) = (mouse, touch, text);
+        }
+        using OpenedWorld again = SavedGame.Open(new Storage(temp.Folder), "world-1", 2);
+        Check.Equal("world-1", again.Name, "The world the window had opened can be opened again at once: it was let go of.");
+        Check.Equal(saved, File.ReadAllText(world), "And it was not saved: a window that never ran has nothing to save.");
     }
 
     [Test]

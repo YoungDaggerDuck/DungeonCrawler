@@ -151,20 +151,15 @@ public static class SaveRecoveryTests
         using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
         GameSession s = opened.Session;
         Regions regions = opened.Saving.Regions;
+        Check.Equal(1, regions.Refused, "As the world opens, the file is tried once: no try is made again on the spot, which would mean waiting.");
 
-        // Played at about the pace of real time, so that a wait counted by the clock would come round as well.
-        double worst = 0;
-        var watch = new System.Diagnostics.Stopwatch();
-        for (int i = 0; i < (Regions.TriesBeforeUnreachable + 1) * Regions.RetryAfter; i++)
-        {
-            watch.Restart();
-            s.Step();
-            if (i >= 10) worst = Math.Max(worst, watch.Elapsed.TotalMilliseconds);
-            Thread.Sleep(4);
-        }
+        // Its chunks are asked for every tick; the file is tried once each half second of play, and no more.
+        int ticks = (Regions.TriesBeforeUnreachable + 1) * Regions.RetryAfter;
+        for (int i = 0; i < ticks; i++) s.Step();
+        Check.Equal(1 + ticks / Regions.RetryAfter, regions.Refused,
+            $"In {ticks} ticks it was tried once every {Regions.RetryAfter}, however often its chunks were asked for.");
         Check.That(regions.Problems.Any(p => p.Contains("cannot be reached", StringComparison.Ordinal)),
             $"After {Regions.TriesBeforeUnreachable} tries the player is told plainly that part of the world cannot be reached: {string.Join(" | ", regions.Problems)}");
-        Check.That(worst < 25, $"And no tick waited for the file: the longest took {worst:0.0} ms.");
         Check.That(s.World.GetChunk(0, 0) == null && s.Generation.Made == 0, "Nothing of it was made over meanwhile.");
 
         holding.Dispose();

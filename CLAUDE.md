@@ -197,8 +197,10 @@ files that show them. A new pattern is written into it in the same pull request.
   Only a file that is there and cannot be read for what it holds is set aside and taken for lost.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
-  opened the world; `App.Dispose` lets go of a world it opened and never played. A test runs the game itself
-  that way (`SavedWindowTests.AGameStartedAgainWithOpenGlOpensItsWorldAndSavesIt`).
+  opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
+  failure before the first frame is said as it is, with no restart. `App.Dispose` lets go of a world it opened
+  and never played. Tests run the game itself, and a copy of it without its font (`SavedWindowTests`). Every
+  notice goes to the console as well.
 - **Generation must give the same bits on every machine.** Nothing in `Game.Gen` takes a sine, a cosine or a
   power, and each part of the plan draws from a generator of its own. The golden worlds (`GenTests`) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
