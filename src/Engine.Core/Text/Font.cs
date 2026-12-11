@@ -6,7 +6,8 @@
 // there or wholly not, like the art.
 //
 // Each glyph is kept once for its size, quarter-pixel offset and outline width. Renderer2D draws them on the
-// GPU from an atlas of their own (Renderer2D.Text.cs); Paint here draws them into a picture.
+// GPU from an atlas of their own (Renderer2D.Text.cs); Paint here draws them into a picture. Both lay a line
+// out through Layout into a struct (IGlyphSink), so that writing a line makes nothing new.
 
 using Engine.Graphics;
 using StbTrueTypeSharp;
@@ -83,12 +84,48 @@ public sealed unsafe class Font : IDisposable
     }
 
     /// <summary>
-    /// Walks a line of text from a pen position, calling back with each glyph that has ink, the whole pixel
-    /// it starts on and its quarter-pixel offset. Gives back where the pen ends.
+    /// Where the pen is before each character of a line, and after its last, in pixels from where it began,
+    /// into `pens` (one more than the line has characters): pens[i] is how wide text[..i] is, and text[a..b]
+    /// drawn alone is pens[b] - pens[a] wide but for the kerning between text[a - 1] and text[a]. A running
+    /// width, so that the parts of a long line are measured in one walk. The two halves of a character outside
+    /// the basic plane share a pen.
     /// </summary>
-    public double Layout(string text, double size, double outline, double penX, Action<Glyph, int, int> place)
+    public void Pens(string text, double size, List<double> pens)
     {
-        Layout(text, size, (glyph, x, quarter) => place(GetGlyph(glyph, size, quarter, outline), x, quarter), ref penX);
+        pens.Clear();
+        double penX = 0;
+        int previous = -1;
+        for (int i = 0; i < text.Length;)
+        {
+            System.Text.Rune.DecodeFromUtf16(text.AsSpan(i), out System.Text.Rune rune, out int used);
+            int glyph = GlyphIndex(rune.Value);
+            for (int k = 0; k < Math.Max(1, used); k++) pens.Add(penX);
+            if (previous >= 0) penX += Kerning(previous, glyph, size);
+            penX += Advance(glyph, size);
+            previous = glyph;
+            i += Math.Max(1, used);
+        }
+        pens.Add(penX);
+    }
+
+    /// <summary>
+    /// Walks a line of text from a pen position, telling the sink each glyph, the whole pixel the pen is on
+    /// and its quarter-pixel offset; a glyph with no ink has no picture. Gives back where the pen ends. Makes
+    /// nothing new once the line's glyphs are made.
+    /// </summary>
+    public double Layout<TSink>(string text, double size, double outline, double penX, ref TSink sink) where TSink : struct, IGlyphSink
+    {
+        int previous = -1;
+        foreach (System.Text.Rune rune in text.EnumerateRunes())
+        {
+            int glyph = GlyphIndex(rune.Value);
+            if (previous >= 0) penX += Kerning(previous, glyph, size);
+            double whole = Math.Floor(penX);
+            int quarter = Math.Min(Over - 1, (int)((penX - whole) * Over));
+            sink.Place(GetGlyph(glyph, size, quarter, outline), (int)whole, quarter);
+            penX += Advance(glyph, size);
+            previous = glyph;
+        }
         return penX;
     }
 
@@ -200,12 +237,17 @@ public sealed unsafe class Font : IDisposable
     /// </summary>
     public double Paint(PixelCanvas target, string text, double x, double y, double size, Rgba colour, double outline = 0)
     {
-        int baseline = Num.RoundToInt(y);
-        uint packed = colour.Packed;
-        int tw = target.Width, th = target.Height;
-        return Layout(text, size, outline, x, (glyph, penX, _) =>
+        var into = new IntoPicture(target, Num.RoundToInt(y), colour.Packed);
+        return Layout(text, size, outline, x, ref into);
+    }
+
+    // The glyphs of a line painted into a picture, over what is there, at the colour given (Paint).
+    readonly struct IntoPicture(PixelCanvas target, int baseline, uint packed) : IGlyphSink
+    {
+        public void Place(Glyph glyph, int x, int quarter)
         {
             if (glyph.Picture is not { } picture) return;
+            int tw = target.Width, th = target.Height;
             ReadOnlySpan<uint> source = picture.Pixels;
             Span<uint> into = target.Edit();
             for (int j = 0; j < picture.Height; j++)
@@ -214,7 +256,7 @@ public sealed unsafe class Font : IDisposable
                 if ((uint)ty >= (uint)th) continue;
                 for (int i = 0; i < picture.Width; i++)
                 {
-                    int tx = penX + glyph.Left + i;
+                    int tx = x + glyph.Left + i;
                     if ((uint)tx >= (uint)tw) continue;
                     uint cover = source[j * picture.Width + i] >> 24;
                     if (cover == 0) continue;
@@ -222,6 +264,6 @@ public sealed unsafe class Font : IDisposable
                     d = Blending.Blend(BlendMode.SourceOver, Blending.Scale(packed, cover), d);
                 }
             }
-        });
+        }
     }
 }

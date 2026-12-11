@@ -1,7 +1,8 @@
 // Tests of the engine's input (Engine.Fna's InputState and InputFrame): what was typed comes through as it was
 // typed; a key or a pad's button held repeats after 0.45 s, then thirty times a second, whatever the frame
-// rate; and a key let go stops repeating at once.
+// rate; a key let go stops repeating at once; and a click shorter than a frame still counts.
 
+using Engine.Graphics;
 using Engine.Input;
 using Engine.Testing;
 using Microsoft.Xna.Framework.Input;
@@ -66,5 +67,28 @@ public static class InputTests
         Check.That(input.Down(Buttons.A) && !input.Pressed(Buttons.A), "Another button held at the same time is down, and was pressed only once.");
         input.Feed(new InputFrame { PadConnected = true }, 1.0 / 60);
         Check.That(input.Released(Buttons.DPadDown) && !input.Repeated(Buttons.DPadDown), "Let go, it is released and repeats no more.");
+    }
+
+    [GpuTest]
+    public static void AClickShorterThanAFrameStillCounts(Renderer2D renderer)
+    {
+        // The hardware is read with a real window, as the game reads it; FNA raises each button going down.
+        var input = new InputState();
+        input.Read(active: true);
+        Check.That(!input.Down(MouseButton.Left) && !input.Down(MouseButton.Right), "With nothing pressed, no button is down.");
+        Mouse.ClickedEXT(0); // the left button went down, and was let go again before the frame was read
+        input.Read(active: true);
+        Check.That(input.Pressed(MouseButton.Left), "A click of the left button let go within a frame counts as pressed in that frame.");
+        input.Read(active: true);
+        Check.That(input.Released(MouseButton.Left) && !input.Down(MouseButton.Left), "And let go in the next.");
+        Mouse.ClickedEXT(2);
+        input.Read(active: true);
+        Check.That(input.Pressed(MouseButton.Right) && !input.Down(MouseButton.Left), "The right button the same: FNA counts it 2.");
+        input.Read(active: true);
+        Mouse.ClickedEXT(1);
+        input.Read(active: false);
+        Check.That(!input.Down(MouseButton.Middle), "A click while the window is not in front is not kept.");
+        input.Read(active: true);
+        Check.That(!input.Down(MouseButton.Middle), "Not even for the frame after.");
     }
 }
