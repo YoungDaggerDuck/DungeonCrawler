@@ -46,8 +46,8 @@ public static class Ways
         cell.OpenOnto(floor);
     }
 
-    // How far a point is from the nearest point of a line from (x0, y0) to (x1, y1).
-    static double FromSegment(double px, double py, double x0, double y0, double x1, double y1)
+    /// <summary>How far a point is from the nearest point of a line from (x0, y0) to (x1, y1).</summary>
+    public static double FromSegment(double px, double py, double x0, double y0, double x1, double y1)
     {
         double dx = x1 - x0, dy = y1 - y0, length2 = dx * dx + dy * dy;
         double t = length2 == 0 ? 0 : Num.Clamp(((px - x0) * dx + (py - y0) * dy) / length2, 0, 1);

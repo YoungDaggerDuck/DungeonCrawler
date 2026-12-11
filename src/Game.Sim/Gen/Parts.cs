@@ -27,14 +27,23 @@ public static class Parts
     /// <summary>The salts of the warp that moves the edges of zones, across and down, and of the wobble of borders between biomes (BiomeMap).</summary>
     public static readonly int WarpX = Hash.Text("warp.x"), WarpY = Hash.Text("warp.y"), Wobble = Hash.Text("wobble");
 
+    /// <summary>
+    /// Generators by name (decision 0053): where the first area's structures stand (one for each structure, mixed with
+    /// its name's hash and its count), and the passages that join their doors.
+    /// </summary>
+    public static readonly int CentreSites = Hash.Text("centre-sites"), CentreWays = Hash.Text("centre-ways");
+
+    /// <summary>The salt of a site's cost to break ties.</summary>
+    public static readonly int SiteCost = Hash.Text("centre-sites.cost");
+
     /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>
     public static int TurnOf(string zone) => Hash.Text(zone);
 
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
-        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life)];
+        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays)];
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
-        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2)];
+        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1)];
 }

@@ -1,6 +1,7 @@
 // The plan of a world (engine guide §8.8): made once, from the seed. It says where the chambers of the first
-// area are, which passages join them, and what lives where. Chunks are then made from the seed, the plan and
-// their position alone (ChunkGen.cs), so they come out the same in any order.
+// area are, which passages join them, what lives where, and where the first area's structures stand (Plan.Sites.cs).
+// Chunks are then made from the seed, the plan and their position alone (ChunkGen.cs), so they come out the same in
+// any order.
 //
 // What generation places is kept here as lists, so that the simulation can ask without searching.
 //
@@ -21,7 +22,7 @@ public sealed record Passage(int X0, int Y0, int BendX, int BendY, int X1, int Y
 /// <summary>A creature to be put in the world when its chunk is first made.</summary>
 public sealed record Spawn(ushort Creature, int X, int Y);
 
-public sealed class Plan
+public sealed partial class Plan
 {
     /// <summary>
     /// Goes up whenever generation is changed on purpose, from the range of the milestone that changes it
@@ -31,9 +32,10 @@ public sealed class Plan
     /// changed after a build of 2 with two roots was published (0037). 4: the band of rimstone, the ring of
     /// mossdeep and cinderways, and the great wall (decisions 0046 and 0047). 5: the ring's glowcaps, roots and
     /// stones, and what lives there (decision 0049). 6: the ring's own ways, which join its caves and cross its
-    /// borders (decision 0047).
+    /// borders (decision 0047). 20: two shrines in the first area, laid into letters, their doors joined to its
+    /// passages (decisions 0052 and 0053).
     /// </summary>
-    public const int GenVersion = 6;
+    public const int GenVersion = 20;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -45,6 +47,9 @@ public sealed class Plan
     public BiomeRules Rules { get; }
     public BiomeMap Map { get; }
 
+    /// <summary>The structures of the tables, resolved (decision 0052).</summary>
+    public StructureRules Structures { get; }
+
     /// <summary>The tile the player starts on: the world's centre.</summary>
     public (int X, int Y) Start => (0, 0);
 
@@ -54,6 +59,12 @@ public sealed class Plan
 
     /// <summary>Torches generation stands in the chambers, by tile. (The start room has its own.)</summary>
     public IReadOnlySet<(int X, int Y)> Torches { get; }
+
+    /// <summary>
+    /// The structures the plan places, as they are laid (Plan.Sites.cs): those of the first area, in the order of the
+    /// table. What was placed, not what is there now: that is read from the tiles.
+    /// </summary>
+    public IReadOnlyList<Laid> Placed { get; }
 
     // Each part of the plan draws from a generator of its own, seeded from the world's seed and the part's
     // number (Parts.cs), so that a part added later leaves the numbers drawn by the earlier ones as they were.
@@ -65,6 +76,7 @@ public sealed class Plan
         Tables = tables ?? WorldTables.Game;
         Rules = new BiomeRules(Tables);
         Map = new BiomeMap(Rules, seed);
+        Structures = new StructureRules(Tables, Rules);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each
@@ -100,47 +112,9 @@ public sealed class Plan
             (int ox, int oy) = Outside(door);
             passages.Add(new Passage(door.x, door.y, door.x, door.y, ox, oy, 2));
         }
-        var waiting = new List<Chamber>(chambers);
-        while (waiting.Count > 0)
-        {
-            // The chamber nearest anything joined. Ties go to the earlier.
-            (long Far, int Chamber) best = (long.MaxValue, 0);
-            for (int i = 0; i < waiting.Count; i++)
-                for (int j = 0; j < joined.Count; j++)
-                {
-                    long dx = waiting[i].X - joined[j].X, dy = waiting[i].Y - joined[j].Y, far = dx * dx + dy * dy;
-                    if (far < best.Far) best = (far, i);
-                }
-            Chamber next = waiting[best.Chamber];
-
-            // By way of a bend: across first or down first, as chance has it, and moved about a little.
-            bool acrossFirst = random.Below(2) == 0;
-            int moveX = random.Between(-3, 3), moveY = random.Between(-3, 3), width = random.Between(2, 3);
-
-            // A passage that ran through the start room would be cut by its walls. So: from the nearest
-            // thing joined, by the bend chance chose; if that crosses the room, by the other bend; if
-            // that does too, from the next nearest thing; and so on. The first that goes clear is taken.
-            List<(int X, int Y)> from = [.. joined.OrderBy(j => Far2(j, next))]; // a stable sort: ties go to the earlier joined
-            Passage? made = null;
-            foreach ((int fx, int fy) in from)
-            {
-                foreach (bool across in new[] { acrossFirst, !acrossFirst })
-                {
-                    int bx = (across ? next.X : fx) + moveX, by = (across ? fy : next.Y) + moveY;
-                    if (CrossesStart(fx, fy, bx, by) || CrossesStart(bx, by, next.X, next.Y)) continue;
-                    made = new Passage(fx, fy, bx, by, next.X, next.Y, width);
-                    break;
-                }
-                if (made != null) break;
-            }
-            // (Every chamber is far enough from the room for one of these to go clear; the rules every
-            // world must keep say so for each golden seed.)
-            (int nx, int ny) = from[0];
-            passages.Add(made ?? new Passage(nx, ny, next.X + moveX, ny + moveY, next.X, next.Y, width));
-            joined.Add((next.X, next.Y));
-            waiting.RemoveAt(best.Chamber);
-        }
-        Passages = passages;
+        Joining.Join(random, joined, chambers.Select(c => (c.X, c.Y)), CrossesStart, passages);
+        // (Every chamber is far enough from the room for a way to go clear; the rules every world must keep say so for
+        // each golden seed.)
 
         // What lives where: the start room's own creature first, then one or two to a chamber.
         random = new Mulberry32(Hash.Mix(seed, Parts.Life));
@@ -157,23 +131,17 @@ public sealed class Plan
         }
         Spawns = spawns;
         Torches = torches;
-    }
 
-    static long Far2((int X, int Y) from, Chamber to) => (long)(to.X - from.X) * (to.X - from.X) + (long)(to.Y - from.Y) * (to.Y - from.Y);
+        // The structures of the first area, clear of the chambers and passages, and the passages to their doors.
+        var placed = new List<Laid>();
+        PlaceSites(placed, chambers, passages);
+        JoinSites(placed, joined, passages);
+        Placed = placed;
+        Passages = passages;
+    }
 
     // True if a straight line between two tiles comes within a tile of the start room.
-    static bool CrossesStart(int x0, int y0, int x1, int y1)
-    {
-        int steps = Math.Max(Math.Abs(x1 - x0), Math.Abs(y1 - y0)) * 2;
-        for (int i = 0; i <= steps; i++)
-        {
-            // Whole numbers only: the point i / steps of the way along, rounded to the nearest tile.
-            int x = steps == 0 ? x0 : x0 + Num.FloorDiv((x1 - x0) * 2 * i + steps, steps * 2);
-            int y = steps == 0 ? y0 : y0 + Num.FloorDiv((y1 - y0) * 2 * i + steps, steps * 2);
-            if (NearStart(x, y, 1)) return true;
-        }
-        return false;
-    }
+    static bool CrossesStart(int x0, int y0, int x1, int y1) => Joining.Crosses(x0, y0, x1, y1, static (x, y) => NearStart(x, y, 1));
 
     // A step out of a door, away from the room: where passages to it end.
     static (int X, int Y) Outside((int X, int Y) door)

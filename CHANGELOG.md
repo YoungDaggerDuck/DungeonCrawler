@@ -15,6 +15,19 @@ What each change added, newest first. Kept up to date with each change.
 - The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
   and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
+### Milestone 13: structures (being built)
+
+- A structure is a line in a table (decision 0052): its form, its letters and where it stands, by string, resolved
+  once and refused with a sentence when it will not do. Maps and structures are written in one table of letters:
+  the text maps' fixed letters, letters relative to the biome a structure is laid in (its wall, seam, ground,
+  patch, light, and a place for a creature), a door, a place to stand, and the cave left as it is. A stamp is laid
+  in any of eight turnings; every chunk a structure touches stamps its own part, after the plan's torches and
+  before the start room, which is laid last.
+- Generation version 20: two shrines in the first area of every world (decision 0053), placed by cost clear of the
+  start room, the chambers and the passages, their doors joined to the cave by the plan's joining, which moves into
+  a file of its own unchanged. A shrine is a room in the rock lit by two lights, a slate floor round a stone pillar
+  with loose stones at its foot. The art lab's new sheet `structures.png` shows them.
+
 ### Milestone 12: world generation and biomes (being built)
 
 - A world opens only in the version of the game that began it (decision 0050, at the owner's word, until the

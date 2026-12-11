@@ -1,0 +1,67 @@
+# 0052: Structures are definitions, laid into letters when placed, and stamped by every chunk they touch
+
+- **Status:** accepted; how each structure looks and what it is called are the owner's to judge
+- **Date:** 2026-12-11
+
+## Context
+
+The owner asked for structural and scalable setups for structures and world generation (11 December 2026). The
+guide (§8.8) has set-piece rooms stamped in as pieces are made, a structure that spans chunks coming from the plan
+with each chunk stamping its own part, and what generation places recorded as lists in the world. Until now the
+only set piece was the start room, written as text and stamped by the `Lay` pass (decision 0045). The plan for
+milestones 12 and 13 (`docs/work/m12-world/plan.md`, §3) asks for structures in three forms, all laid into the
+biome's own letters.
+
+## Decision
+
+- **A structure is a line in a table** (`Content/Structures.cs`, `StructureKind`, data only): its name and title,
+  its form (`StructureForm`), what defines that form, letters of its own (`Legend`), and where it stands
+  (`StructureSite`: a biome by name, and how many in the first area or one plot in how many elsewhere, decision
+  0053). `WorldTables` gains `Structures`; a test can hand the plan tables of its own. A new structure is a line
+  there, with no code round it changed.
+- **One table of letters** (`Gen/Letters.cs`); `TextMap` reads its fixed letters from it:
+  - fixed letters mean the same everywhere: `#` `e` `.` `,` `t` `f` `r` `o` `O` `%` `;` `k` `j` `b` `h` `d` `g` and a
+    space for a pit;
+  - letters relative to the biome a structure is laid in are upper case: `W` its wall, `S` its seam's wall (its
+    wall if none), `G` its ground, `P` its patch's ground (its ground if none), `L` its light (the first thing it
+    lays loose that glows, else a torch: `BiomeRule.Light`), and `C`, a place for a creature on its ground;
+  - `+` its ground and a door: one on the structure's edge is a way in that a passage joins (`Door`), one inside
+    only ground; `@` its ground and where `/go` stands the player; `?` whatever the cave has there;
+  - a kind may add letters (`StructureLetter`): each layer a tile by name, or a relative letter's meaning for that
+    layer, or nothing; a wall always stands on its own ground (decision 0046).
+  A relative letter laid in no biome, and a letter of neither table, are refused with a sentence. In a text map,
+  which is laid in no biome, any letter not fixed is still earth ground and a mark.
+- **The forms produce letters; laying is one path.** A form, drawing from the structure's own generator, gives a
+  rectangle of letters: a **stamp** (`Gen/Forms/Stamp.cs`) is its rows, in one of eight turnings (a quarter turn
+  clockwise so many times, then mirrored) if it may turn, so its doors, its `@` and its `C` turn with it. Once a
+  place is chosen, the letters are resolved in the biome there into `Laid` (`Gen/Laid.cs`): the three layers of
+  every tile it writes, a mask for `?`, its doors with the way out of each, its `@` and its `C` places. Grown rooms
+  and joined pieces (milestone 13's warren and barrow) are forms that give letters the same way.
+- **Every chunk stamps its own part.** The `Lay` pass (pass 5) lays, in this order: a planned torch; the placed
+  structures, each tile but `?` (`Cell.Laid` is set there, so nothing lies loose inside a structure but on its
+  `?`); and **the start room last**, which overrules everything in its rectangle and lets nothing lie loose in it,
+  `?` included. A placement is decided from the seed alone before any chunk asks for it, so a structure across
+  chunks is the same whichever chunk is made first (`StructureTests`).
+- **The tables are resolved once** (`Gen/StructureRules.cs`), when a plan is made, after the biomes: a name given
+  twice, a biome that is not there or is solid rock, a site counted the wrong way for its zone, a letter that means
+  nothing, a stamp that is not a rectangle or has not one `@`, no door, or a door at a corner or inside, and a
+  legend letter that is a letter already or names a tile of the wrong layer, are refused with a sentence.
+- **Joining moves into `Gen/Joining.cs` unchanged** (decision 0019's: the place nearest anything joined, by a bend,
+  the other bend if the first crosses what it may not, then the next nearest), taking what it must keep off as a
+  function. The plan's passages draw as they always did; the golden worlds showed nothing moved but the new
+  shrines and their passages.
+- **`C` marks a place, not a creature.** At the owner's direction (11 December 2026), milestone 14 brings a spawn
+  director, and a biome felt from the tiles; generation's life rules are interim (decision 0049). So `C` is a place
+  where what a structure is built to hold stands, and where a guardian or a spawner may stand later; the plan's
+  lists keep every `C` of every structure placed.
+- **The first structure: the shrine**, a stamp of 9 × 9: a room cut into the biome's rock, a floor of its patch
+  round a pillar of its seam with loose stones at its foot, two lights, one door. Two stand in the first area
+  (decision 0053).
+- Generation version 20, the first of milestone 13's range (decision 0050).
+
+## Consequences
+
+- A structure that will not do fails when the plan is made, with a sentence, never in a chunk.
+- What a structure lays is checked against its letters, not against its biome's rules: the golden rules skip laid
+  tiles and check instead that every structure placed is there as laid and can be walked into from the start.
+- The art lab's sheet `structures.png` shows each kind in each biome it stands in, for seed 1.

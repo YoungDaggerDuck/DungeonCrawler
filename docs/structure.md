@@ -202,8 +202,9 @@ Shown by: `src/Game.Client/Art/FigureArt.cs`, `docs/art/style.md`, decision 0015
 same measures, scores the one against the other, checks the owner's rules, and writes a report and sheets to
 `build/artlab`. A round that is judged good is pinned (`docs/art/scores.json`) and written up
 (`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned. What has no reference
-is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`, and
-`biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`).
+is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`,
+`biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`, and
+`structures.png`, a screen round each kind of structure as seed 1's plan places it).
 Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
 
 ### A small picture is rows of letters and a palette
@@ -451,8 +452,24 @@ Shown by: `src/Game.Sim/Gen/ChunkGen.cs`, `Cell.cs`, `Cave.cs`, `Ways.cs`, `Pits
 ### A set piece is a map written as text, stamped in by each chunk it touches
 
 `StartRoom.Map` is rows of letters; `?` leaves whatever the cave has. The `Lay` pass stamps it last, so it
-overrules the cave, and nothing lies loose in its rectangle. The plan keeps passages from crossing it.
+overrules the cave and every structure, and nothing lies loose in its rectangle. The plan keeps passages from crossing it.
 Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `Lay.cs`.
+
+### A structure is a line in a table, laid into letters when it is placed
+
+A kind of structure (`StructureKind`) names its form, its letters and where it stands, by string; the plan resolves
+the table once (`StructureRules`), refusing what will not do with a sentence. Everything is written in one table of
+letters (`Letters`): the fixed letters of a text map, which mean the same everywhere, letters relative to the biome
+it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, and a kind's own. When placed, its
+form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings), and the
+letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
+places. Laying is one path for every form. Where it stands is decided from the seed alone before any chunk asks,
+by cost (the first area's, `Plan.Sites.cs`), and its doors are joined to the ways by `Joining`; the `Lay` pass then
+stamps it into every chunk it touches, so it is the same whichever chunk is made first. A plan's list of what was
+placed (`Plan.Placed`) says what generation put there; what is there now is read from the tiles.
+Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Sim/Gen/Letters.cs`, `Laid.cs`,
+`StructureRules.cs`, `Forms/Stamp.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
+and 0053.
 
 ### A kept file is written whole, and read with the copy before it
 

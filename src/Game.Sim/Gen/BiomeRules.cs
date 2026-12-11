@@ -105,6 +105,7 @@ public sealed class BiomeRules
                 Ground = Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground"), PatchGround = patch, Patch = Resolve(kind.Patch, "patch"),
                 Open = Resolve(kind.Open, "open"), Pits = Resolve(kind.Pits, "pits"),
                 Loose = [.. loose], Life = [.. life],
+                Light = loose.FirstOrDefault(l => Tiles.Of(l.Object).Light != null)?.Object ?? Tiles.Torch,
             });
         }
         Zones = zones;

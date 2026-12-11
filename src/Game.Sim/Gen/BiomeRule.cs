@@ -31,5 +31,8 @@ public sealed record BiomeRule
 
     public Litter[] Loose { get; init; } = [];
 
+    /// <summary>Its light, as a structure lays it (Letters' L): the first thing it lays loose that glows, else a torch.</summary>
+    public ushort Light { get; init; } = Tiles.Torch;
+
     public Living[] Life { get; init; } = [];
 }

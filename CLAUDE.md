@@ -26,8 +26,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
   0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
   (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
-  biome) and 0051 (what it may cost). Worlds of another version are refused (0050, which changes 0024's newer
-  worlds).
+  biome) and 0051 (what it may cost); structures with 0052 (laid into letters) and 0053 (where they stand).
+  Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -272,9 +272,12 @@ files that show them. A new pattern is written into it in the same pull request.
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
-  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam.
-- **Generation is version 6** (decisions 0037, 0046, 0047, 0049): the first area with its roots and loose
-  stones from the rock beside them; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
+  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam. These fixed letters are one table
+  (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
+  laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
+  there, after a grep shows no test map uses it as a mark.
+- **Generation is version 20** (decisions 0037, 0046, 0047, 0049, 0052, 0053): the first area with its roots and
+  loose stones from the rock beside them, and two shrines, placed by cost and joined to its passages; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
   field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
   borders; the great wall of deeprock without end. Generation runs on the main thread (decision 0051): a chunk's
@@ -300,6 +303,15 @@ files that show them. A new pattern is written into it in the same pull request.
   `tests/Support/TestTables.cs`, tables of kinds the game already has. Every start room holds four roots and five loose stones,
   just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
   recipes over 600 seeds.
+- **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp now), its letters
+  and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
+  gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the
+  `Lay` pass stamps every placed structure into each chunk it touches, after the plan's torches and before the start
+  room, which is laid last. Nothing lies loose inside a structure but on its `?`. Where structures stand is decided
+  from the seed alone before any chunk asks (decision 0053: the first area's by the plan, by cost, `Plan.Sites.cs`,
+  their doors joined by `Joining`), and the plan's lists (`Plan.Placed`) say what was placed, never what is there
+  now. A `C` is a place for a creature, kept for milestone 14's spawner and guardians. The golden rules check
+  laid tiles against their letters, and that every structure can be walked into from the start.
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name

@@ -64,13 +64,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xEA7B47385B09EBF1UL), (-1, 0x92ED0B18B271D0E0UL), (1, 0xE34BB13049CFE6D9UL), (2, 0x3A8404D0EBC7ED87UL),
-        (3, 0x8415197693E71C8FUL), (7, 0xB3A0385C7B705AB2UL), (42, 0x1F9621BB866F822CUL), (123, 0x2CAE593E5686D458UL),
-        (2026, 0xDAC8504BC8CC3EEFUL), (31337, 0x3CC74988896EC5EFUL), (65536, 0xF4DAEACBBE24E741UL), (int.MaxValue, 0x1F52536E49F13B19UL),
+        (0, 0xEBAC86EDB8290AD8UL), (-1, 0x08B86167D6EBF300UL), (1, 0x6471585F9582038FUL), (2, 0x27B263217B43751FUL),
+        (3, 0x3808EE8946C1E715UL), (7, 0x177B76D4A7C2B7F4UL), (42, 0x9275B66ABBFE81A2UL), (123, 0x2E523E00B17841DEUL),
+        (2026, 0x3627E2A86EC37F78UL), (31337, 0x66F65B996AA1F803UL), (65536, 0x7D83C380385B66F0UL), (int.MaxValue, 0x4B45B30547142764UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 6;
+    const int PinnedAt = 20;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -265,6 +265,16 @@ public static class GenTests
                         $"Seed {seed}: the start room's creature at ({spawn.X}, {spawn.Y}) is penned in its den until the fence is taken down.");
             }
             Check.That(plan.Spawns.Count >= 11, $"Seed {seed}: something lives in the start room and in every chamber ({plan.Spawns.Count}).");
+            // Every structure of the first area is there, as it was laid, with a way in that can be walked from the start.
+            Check.That(plan.Placed.Count >= 2, $"Seed {seed}: the first area has its structures ({plan.Placed.Count}).");
+            foreach (Laid laid in plan.Placed)
+            {
+                for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                    for (int x = laid.X; x < laid.X + laid.Width; x++)
+                        if (laid.At(x, y) is { } written && written != (world.GetTile(TileLayer.Ground, x, y), world.GetTile(TileLayer.Wall, x, y), world.GetTile(TileLayer.Object, x, y)))
+                            Check.That(false, $"Seed {seed}: the structure at ({laid.X}, {laid.Y}) is laid at ({x}, {y}) as its letters say.");
+                Check.That(reached.Contains(laid.Go), $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y}) has a way in that can be walked from the start, to ({laid.Go.X}, {laid.Go.Y}).");
+            }
             Check.That(reached.Count > 2500, $"Seed {seed}: there is a good deal of cave to walk ({reached.Count} tiles).");
 
             // Nothing open touches what is beyond the first area, the band of rimstone round it is whole, and
@@ -308,6 +318,9 @@ public static class GenTests
         }
     }
 
+    /// <summary>True where a structure the plan placed lays a tile (not its '?').</summary>
+    public static bool LaidAt(Plan plan, int x, int y) => plan.Placed.Any(laid => laid.At(x, y) != null);
+
     // Checks that every tile of a world, outside the start room, has its biome's rock or floor, and that what lies
     // loose on it is what a loose rule of its biome lays there. Gives back how many tiles of each biome are open.
     static Dictionary<int, int> TheTilesAreTheirBiomes(int seed, Plan plan, World world)
@@ -318,7 +331,8 @@ public static class GenTests
             for (int i = 0; i < Chunk.Area; i++)
             {
                 int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
-                if (StartRoom.Covers(x, y)) continue;
+                // What is laid as it is written keeps its own letters (StructureTests): the start room and the structures.
+                if (StartRoom.Covers(x, y) || LaidAt(plan, x, y)) continue;
                 BiomeRule biome = plan.Rules.Biomes[plan.Map.At(x, y).Biome];
                 ushort ground = chunk.Tiles(TileLayer.Ground)[i], wall = chunk.Tiles(TileLayer.Wall)[i], obj = chunk.Tiles(TileLayer.Object)[i];
                 if (wall != Tiles.None)
@@ -380,7 +394,7 @@ public static class GenTests
                     int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
                     ushort obj = chunk.Tiles(TileLayer.Object)[i];
                     // In the first area; the ring's own rules are held by TheTilesAreTheirBiomes.
-                    if (obj is not (Tiles.Roots or Tiles.LooseStones) || StartRoom.Covers(x, y) || (long)x * x + (long)y * y >= (long)Plan.Radius * Plan.Radius) continue;
+                    if (obj is not (Tiles.Roots or Tiles.LooseStones) || StartRoom.Covers(x, y) || LaidAt(plan, x, y) || (long)x * x + (long)y * y >= (long)Plan.Radius * Plan.Radius) continue;
                     lying++;
                     Check.That(world.IsOpen(x, y), $"Seed {seed}: what lies loose at ({x}, {y}) lies on open ground.");
                     ushort wanted = obj == Tiles.Roots ? Tiles.EarthWall : Tiles.StoneWall;
@@ -518,7 +532,11 @@ public static class GenTests
         ["Sqrt", "Abs", "Min", "Max", "Floor", "Clamp", "Sign", "MaxValue", "MinValue", "Epsilon", "PositiveInfinity", "NegativeInfinity", "NaN", "IsNaN", "IsFinite"];
 
     // Content's files of the world's tables, which generation reads.
-    static readonly string[] TableFiles = ["BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "LifeRule.cs"];
+    static readonly string[] TableFiles =
+    [
+        "BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "LifeRule.cs",
+        "StructureKind.cs", "Structures.cs", "StructureForm.cs", "StructureSite.cs", "StructureLetter.cs",
+    ];
 
     [Test]
     public static void NothingInGenerationUsesMathsThatDiffersByMachine()

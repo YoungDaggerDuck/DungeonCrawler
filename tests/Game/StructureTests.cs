@@ -1,0 +1,246 @@
+// Structures (decisions 0052 to 0054): a structure is a definition, laid into letters when it is placed, and every
+// chunk it touches stamps its own part. A stamp is laid as it is written in any of its eight turnings; a letter
+// means one thing wherever it is read; a structure across chunks is the same whichever chunk is made first; and
+// every structure stands where its rules say.
+
+using Engine;
+using Engine.Testing;
+using Game.Content;
+using Game.Gen;
+using Game.Gen.Forms;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class StructureTests
+{
+    [Test]
+    public static void AStampIsLaidAsItIsWritten()
+    {
+        // Each turning of rows that look different every way round, written out by hand.
+        string[] rows = ["abc", "def"];
+        string[][] turned =
+        [
+            ["abc", "def"], ["da", "eb", "fc"], ["fed", "cba"], ["cf", "be", "ad"],
+            ["cba", "fed"], ["ad", "be", "cf"], ["def", "abc"], ["fc", "eb", "da"],
+        ];
+        for (int t = 0; t < Stamp.Turnings; t++)
+            Check.That(Stamp.Turned(rows, t).SequenceEqual(turned[t]), $"Turning {t} is the rows turned a quarter clockwise {t % 4} times{(t >= 4 ? ", then mirrored" : "")}: {string.Join("/", Stamp.Turned(rows, t))}.");
+
+        // The shrine laid each way: its letters are its rows turned, every tile it writes is what its letter means
+        // in the biome, and its door turns with it, a way out across the edge it is on.
+        var plan = new Plan(1);
+        StructureRule shrine = plan.Structures.All[plan.Structures.IndexOf("shrine")];
+        int hollows = plan.Rules.IndexOf("hollows");
+        (int Dx, int Dy)[] outward = [(0, 1), (-1, 0), (0, -1), (1, 0), (0, 1), (1, 0), (0, -1), (-1, 0)];
+        for (int t = 0; t < Stamp.Turnings; t++)
+        {
+            string[] letters = Stamp.Turned(shrine.Kind.Rows, t);
+            var laid = new Laid(shrine, letters, 100, -40, hollows, plan.Rules.Biomes[hollows]);
+            Check.Equal((letters[0].Length, letters.Length), (laid.Width, laid.Height), $"Turning {t}: the shrine is as wide and high as its turned rows.");
+            for (int j = 0; j < laid.Height; j++)
+                for (int i = 0; i < laid.Width; i++)
+                    Check.Equal(Letters.Lay(letters[j][i], plan.Rules.Biomes[hollows], shrine.Kind.Legend), laid.At(100 + i, -40 + j), $"Turning {t}: the tile ({i}, {j}) is what its letter '{letters[j][i]}' means.");
+            Check.Equal(1, laid.Doors.Count, $"Turning {t}: the shrine has its one door.");
+            Door door = laid.Doors[0];
+            Check.Equal(Letters.Door, letters[door.Y + 40][door.X - 100], $"Turning {t}: its door is where the turned rows have their '+'.");
+            Check.Equal(outward[t], (door.Dx, door.Dy), $"Turning {t}: it opens out across the edge it is on.");
+            Check.That(!laid.Covers(door.Out(1).X, door.Out(1).Y), $"Turning {t}: a step out of the door is outside the shrine.");
+            Check.Equal(Letters.Go, letters[laid.Go.Y + 40][laid.Go.X - 100], $"Turning {t}: the place /go stands the player is its '@'.");
+        }
+    }
+
+    [Test]
+    public static void ALetterMeansOneThingWhereverItIsRead()
+    {
+        var plan = new Plan(1);
+        BiomeRule hollows = plan.Rules.Biomes[plan.Rules.IndexOf("hollows")], mossdeep = plan.Rules.Biomes[plan.Rules.IndexOf("mossdeep")];
+        int fixedLetters = 0;
+        for (char c = ' '; c <= '~'; c++)
+        {
+            if (Letters.Fixed(c) is not { } meant) continue;
+            fixedLetters++;
+            Check.That(!Letters.IsRelative(c) && c != Letters.Keep, $"'{c}' is a fixed letter and nothing else.");
+            Check.Equal(meant, TextMap.Meaning(c), $"The fixed letter '{c}' means in a text map what it means in the table.");
+            Check.Equal(meant, Letters.Lay(c, null), $"And laid in no biome.");
+            Check.Equal(meant, Letters.Lay(c, hollows), $"And laid in the first area.");
+            Check.Equal(meant, Letters.Lay(c, mossdeep), $"And laid in mossdeep.");
+        }
+        Check.Equal(18, fixedLetters, "Every fixed letter of the text maps is in the table.");
+
+        // Letters relative to a biome mean that biome's own, and in a text map are only marks on earth ground.
+        Check.Equal((Tiles.EarthGround, Tiles.EarthWall, Tiles.None), Letters.Lay('W', hollows), "W is the first area's wall, earth on its own ground.");
+        Check.Equal((Tiles.StoneGround, Tiles.StoneWall, Tiles.None), Letters.Lay('S', hollows), "S its seam, stone.");
+        Check.Equal((Tiles.StoneGround, Tiles.None, Tiles.None), Letters.Lay('P', hollows), "P its patch, slate.");
+        Check.Equal((Tiles.EarthGround, Tiles.None, Tiles.Torch), Letters.Lay('L', hollows), "L its light: it lays nothing that glows, so a torch.");
+        Check.Equal((Tiles.Loam, Tiles.MossrockWall, Tiles.None), Letters.Lay('W', mossdeep), "In mossdeep, W is mossrock on loam.");
+        Check.Equal((Tiles.Loam, Tiles.None, Tiles.Glowcap), Letters.Lay('L', mossdeep), "And L the glowcap it lays loose.");
+        foreach (char c in Letters.Relative)
+        {
+            Check.Equal((Tiles.EarthGround, Tiles.None, Tiles.None), TextMap.Meaning(c), $"In a text map, '{c}' is a mark on earth ground.");
+            string? said = null;
+            try
+            {
+                Letters.Lay(c, null);
+            }
+            catch (InvalidOperationException e)
+            {
+                said = e.Message;
+            }
+            Check.That(said != null && said.Contains($"'{c}'", StringComparison.Ordinal) && said.EndsWith('.'), $"'{c}' laid in no biome is refused with a sentence: {said}");
+        }
+        foreach (char c in "CG+@")
+            Check.Equal((hollows.Ground, Tiles.None, Tiles.None), Letters.Lay(c, hollows), $"'{c}' is the biome's ground.");
+        Check.Equal(null, Letters.Lay(Letters.Keep, hollows), "'?' lays nothing: the cave stays.");
+        string? unknown = null;
+        try
+        {
+            Letters.Lay('q', hollows);
+        }
+        catch (InvalidOperationException e)
+        {
+            unknown = e.Message;
+        }
+        Check.That(unknown != null && unknown.EndsWith('.'), $"A letter of neither the table nor the structure is refused with a sentence: {unknown}");
+
+        // A structure's own letter means what its legend says, in the biome it is laid in.
+        StructureKind shrine = Structures.Named("shrine")!;
+        Check.Equal((Tiles.StoneGround, Tiles.None, Tiles.LooseStones), Letters.Lay('s', hollows, shrine.Legend), "The shrine's 's' is loose stones on the first area's slate.");
+        Check.Equal((Tiles.EarthGround, Tiles.None, Tiles.LooseStones), Letters.Lay('s', mossdeep, shrine.Legend), "And on mossdeep's earth patches in mossdeep.");
+    }
+
+    [Test]
+    public static void AStructureAcrossChunksIsTheSameWhicheverChunkIsMadeFirst()
+    {
+        int across = 0, count = 0;
+        foreach (int seed in new[] { 1, 42 })
+        {
+            var plan = new Plan(seed);
+            var random = new Mulberry32((uint)seed);
+            foreach (Laid laid in plan.Placed)
+            {
+                count++;
+                // The chunks it touches, made alone, in five orders, by fresh plans: each holds its part as it was laid.
+                List<(int Cx, int Cy)> chunks = [];
+                for (int cy = Num.FloorDiv(laid.Y, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height - 1, Chunk.Size); cy++)
+                    for (int cx = Num.FloorDiv(laid.X, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width - 1, Chunk.Size); cx++)
+                        chunks.Add((cx, cy));
+                if (chunks.Count > 1) across++;
+                for (int order = 0; order < 5; order++)
+                {
+                    for (int i = chunks.Count - 1; i > 0; i--)
+                    {
+                        int j = random.Below(i + 1);
+                        (chunks[i], chunks[j]) = (chunks[j], chunks[i]);
+                    }
+                    var fresh = new Plan(seed);
+                    var world = new World(seed);
+                    foreach ((int cx, int cy) in chunks) world.AddChunk(ChunkGen.Make(fresh, cx, cy));
+                    for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                        for (int x = laid.X; x < laid.X + laid.Width; x++)
+                        {
+                            if (laid.At(x, y) is not { } written) continue;
+                            if (written != (world.GetTile(TileLayer.Ground, x, y), world.GetTile(TileLayer.Wall, x, y), world.GetTile(TileLayer.Object, x, y)))
+                                Check.That(false, $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y}) is laid at ({x}, {y}) as its letters say, its chunks made in order {order}.");
+                        }
+                }
+            }
+        }
+        Check.That(count >= 4, $"Seeds 1 and 42 have structures placed ({count}).");
+        Check.That(across > 0, $"Some of them lie across chunks ({across}).");
+    }
+
+    [Test]
+    public static void EveryStructureStandsWhereItsRulesSay()
+    {
+        for (int seed = 1; seed <= 600; seed++)
+        {
+            var plan = new Plan(seed);
+            foreach (StructureRule rule in plan.Structures.All)
+                foreach ((int biome, int count, _) in rule.Sites)
+                    if (plan.Rules.Biomes[biome].Zone == 0)
+                        Check.Equal(count, plan.Placed.Count(l => l.Kind == rule.Index && l.Biome == biome), $"Seed {seed}: the plan places its {count} {rule.Kind.Name}s in {plan.Rules.Biomes[biome].Kind.Name}.");
+
+            var doors = new HashSet<(int, int)>(plan.Placed.SelectMany(l => l.Doors).Select(d => d.Out(Plan.DoorStep)));
+            foreach (Laid laid in plan.Placed)
+            {
+                string name = $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y})";
+                StructureRule rule = plan.Structures.All[laid.Kind];
+                for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                    for (int x = laid.X; x < laid.X + laid.Width; x++)
+                    {
+                        bool edge = x == laid.X || y == laid.Y || x == laid.X + laid.Width - 1 || y == laid.Y + laid.Height - 1;
+                        if (edge && !rule.StandsIn(plan.Map.At(x, y).Biome)) Check.That(false, $"{name}: its edge ({x}, {y}) is in a biome it may stand in.");
+                        if ((long)x * x + (long)y * y > (long)Plan.SitesWithin * Plan.SitesWithin) Check.That(false, $"{name}: its tile ({x}, {y}) is within {Plan.SitesWithin} tiles of the centre.");
+                        if (Plan.NearStart(x, y, Plan.SitesFromStart)) Check.That(false, $"{name}: its tile ({x}, {y}) keeps {Plan.SitesFromStart} tiles from the start room.");
+                        // No chamber nor passage of the cave, however far its edge wanders, reaches within 3 tiles of it.
+                        foreach (Chamber chamber in plan.Chambers)
+                            if (Math.Sqrt((x - chamber.X) * (x - chamber.X) + (y - chamber.Y) * (y - chamber.Y)) <= chamber.Radius + 1.1 + Plan.SitesFromWays)
+                                Check.That(false, $"{name}: its tile ({x}, {y}) keeps {Plan.SitesFromWays} tiles from the chamber at ({chamber.X}, {chamber.Y}).");
+                        foreach (Passage passage in plan.Passages)
+                        {
+                            if (doors.Contains((passage.X1, passage.Y1))) continue; // a passage to a structure's door
+                            double reach = passage.Width / 2.0 + 0.35 + 0.33 + Plan.SitesFromWays;
+                            if (Ways.FromSegment(x, y, passage.X0, passage.Y0, passage.BendX, passage.BendY) <= reach || Ways.FromSegment(x, y, passage.BendX, passage.BendY, passage.X1, passage.Y1) <= reach)
+                                Check.That(false, $"{name}: its tile ({x}, {y}) keeps {Plan.SitesFromWays} tiles from the passage from ({passage.X0}, {passage.Y0}).");
+                        }
+                    }
+                foreach (Laid other in plan.Placed)
+                {
+                    if (other == laid) continue;
+                    int apart = Math.Max(Math.Max(other.X - (laid.X + laid.Width - 1), laid.X - (other.X + other.Width - 1)), Math.Max(other.Y - (laid.Y + laid.Height - 1), laid.Y - (other.Y + other.Height - 1)));
+                    Check.That(apart > Plan.SitesApart, $"{name}: it stands {Plan.SitesApart} tiles clear of the one at ({other.X}, {other.Y}) ({apart}).");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public static void StructuresThatWillNotDoAreRefusedWithASentence()
+    {
+        StructureKind shrine = Structures.Named("shrine")!;
+        (string What, StructureKind Kind)[] wrong =
+        [
+            ("a biome that is not", shrine with { Sites = [new() { Biome = "nowhere", Count = 1 }] }),
+            ("a band of solid rock", shrine with { Sites = [new() { Biome = "rimstone", OneIn = 3 }] }),
+            ("a count in the ring", shrine with { Sites = [new() { Biome = "mossdeep", Count = 2 }] }),
+            ("plots in the first area", shrine with { Sites = [new() { Biome = "hollows", OneIn = 2 }] }),
+            ("a letter that means nothing", shrine with { Rows = ["WWW", "W@q", "W+W"] }),
+            ("rows of two lengths", shrine with { Rows = ["WWW", "W@", "W+W"] }),
+            ("no place to stand", shrine with { Rows = ["WWW", "WGW", "W+W"] }),
+            ("two places to stand", shrine with { Rows = ["W@W", "W@W", "W+W"] }),
+            ("no door", shrine with { Rows = ["WWW", "W@W", "WWW"] }),
+            ("a door at a corner", shrine with { Rows = ["WWW", "W@W", "WW+"] }),
+            ("a door inside", shrine with { Rows = ["WWWW", "W@+W", "WWWW"] }),
+            ("a letter of its own that is a letter already", shrine with { Legend = [new() { Letter = 'W', Object = "torch" }] }),
+            ("a letter of its own with a wall and a ground", shrine with { Legend = [new() { Letter = 's', Wall = "stone-wall", Ground = "loam" }] }),
+            ("a letter of its own naming no tile", shrine with { Legend = [new() { Letter = 's', Object = "cheese" }] }),
+            ("a letter of its own with a ground for a wall", shrine with { Legend = [new() { Letter = 's', Wall = "loam" }] }),
+        ];
+        foreach ((string what, StructureKind kind) in wrong)
+        {
+            string? said = null;
+            try
+            {
+                _ = new Plan(1, WorldTables.Game with { Structures = [kind] });
+            }
+            catch (InvalidOperationException e)
+            {
+                said = e.Message;
+            }
+            Check.That(said != null && said.StartsWith("The world's tables will not do: ", StringComparison.Ordinal) && said.EndsWith('.'), $"A structure with {what} is refused with a sentence: {said}");
+        }
+        string? twice = null;
+        try
+        {
+            _ = new Plan(1, WorldTables.Game with { Structures = [shrine, shrine] });
+        }
+        catch (InvalidOperationException e)
+        {
+            twice = e.Message;
+        }
+        Check.That(twice != null && twice.Contains("Two structures", StringComparison.Ordinal), $"Two structures of one name are refused: {twice}");
+        Check.That(new Plan(1, WorldTables.Game with { Structures = [] }).Placed.Count == 0, "A world of caves alone has no structures.");
+    }
+}

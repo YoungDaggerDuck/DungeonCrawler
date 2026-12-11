@@ -24,7 +24,10 @@ public struct Cell
     /// <summary>True in a zone's closing edge, where nothing opens and no planned way applies (Cave).</summary>
     public bool Closing;
 
-    /// <summary>True inside a footprint laid as it is written, the start room's (Lay): nothing lies loose there, '?' included.</summary>
+    /// <summary>
+    /// True where something is laid as it is written (Lay): a structure's letters but its '?', and the start room's
+    /// whole rectangle, '?' included. Nothing lies loose there.
+    /// </summary>
     public bool Laid;
 
     /// <summary>The tile's three layers.</summary>

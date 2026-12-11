@@ -1,0 +1,21 @@
+// A letter a kind of structure adds to the letters every structure is written in (decision 0052; Game.Gen's Letters):
+// one line of its Legend. Each layer is a tile by name, or what a letter relative to the biome it is laid in means
+// for that layer ("G" its ground and "P" its patch, "W" its wall and "S" its seam, "L" its light), or nothing. A wall
+// stands on its own ground (TileKind.Under), so a letter with a wall names no ground. Data only.
+
+namespace Game.Content;
+
+public sealed record StructureLetter
+{
+    /// <summary>The letter, which no other letter of the table may be.</summary>
+    public required char Letter { get; init; }
+
+    /// <summary>The ground: a tile's name, "G" or "P"; "" for the biome's ground, or, under a wall, the wall's own.</summary>
+    public string Ground { get; init; } = "";
+
+    /// <summary>The wall: a tile's name, "W" or "S"; "" for none.</summary>
+    public string Wall { get; init; } = "";
+
+    /// <summary>The object: a tile's name or "L"; "" for none.</summary>
+    public string Object { get; init; } = "";
+}

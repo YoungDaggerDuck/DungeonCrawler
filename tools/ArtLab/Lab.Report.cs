@@ -7,6 +7,7 @@
 //   cohesive.png    our screens beside the references' screens
 //   interface.png   our interface beside the reference's hotbar and bars
 //   biomes.png      our biomes as the game shows them, and across each border between them (Subjects.Biomes.cs)
+//   structures.png  our structures as the game shows them, each kind in each biome it stands in (Subjects.Structures.cs)
 
 using System.Globalization;
 using System.Text;
@@ -29,6 +30,16 @@ public static class Report
         if (result.Ours.Any(s => s.Kind == "scene")) Png.Write(Path.Combine(folder, "cohesive.png"), Cohesive(result));
         if (result.Ours.Any(s => s.Group == "interface")) Png.Write(Path.Combine(folder, "interface.png"), Interface(result));
         Png.Write(Path.Combine(folder, "biomes.png"), Biomes());
+        Png.Write(Path.Combine(folder, "structures.png"), Structures());
+    }
+
+    // The structures as the game shows them, for the owner: no reference shows them, so nothing here is scored.
+    static PixelCanvas Structures()
+    {
+        var sheet = new Sheet(1560, Paper);
+        sheet.Heading("OUR STRUCTURES, SEED 1, UNDER A TORCH: EACH KIND IN EACH BIOME IT STANDS IN, AS THE PLAN PLACES IT");
+        foreach ((string name, PixelCanvas picture) in Subjects.Structures()) sheet.Add(name, picture, 3);
+        return sheet.Paint();
     }
 
     // The biomes as the game shows them, for the owner: no reference shows them, so nothing here is scored.

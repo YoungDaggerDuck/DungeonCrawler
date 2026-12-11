@@ -62,6 +62,20 @@ public static class ArtLabTests
     }
 
     [Test]
+    public static void TheStructureSheetShowsEveryStructureInEveryBiomeItStandsIn()
+    {
+        List<(string Name, PixelCanvas Picture)> screens = Subjects.Structures();
+        foreach (StructureKind kind in Structures.All)
+            foreach (StructureSite site in kind.Sites)
+            {
+                string title = $"{kind.Title} in {Biomes.Named(site.Biome)!.Title}, at";
+                Check.That(screens.Any(s => s.Name.StartsWith(title, StringComparison.Ordinal)), $"The structure sheet shows a {kind.Title.ToLowerInvariant()} in {Biomes.Named(site.Biome)!.Title}.");
+            }
+        foreach ((string name, PixelCanvas picture) in screens)
+            Check.Equal((Subjects.ScreenWide * 16, Subjects.ScreenHigh * 16 + 8), (picture.Width, picture.Height), $"The screen '{name}' is a screen of the game.");
+    }
+
+    [Test]
     public static void TheReferencePartsAreThereInEveryGroup()
     {
         List<Subject> references = Subjects.References();

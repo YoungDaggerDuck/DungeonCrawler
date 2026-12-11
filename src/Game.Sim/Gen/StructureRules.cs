@@ -1,0 +1,97 @@
+// The world's structures resolved for generation (decision 0052): every kind of structure in the tables is looked over
+// once, when a plan is made, after its biomes (BiomeRules.cs), and anything that will not do is refused with a
+// sentence: a name given twice, a biome that is not there or is solid rock, a site counted in the wrong way for its
+// zone, a letter that means nothing, a stamp that is not a rectangle, or one with no door or no place to stand, or a
+// door that is not on its edge. So a structure that will not do fails when the plan is made, never in a chunk.
+
+using Game.Content;
+
+namespace Game.Gen;
+
+public sealed class StructureRules
+{
+    public IReadOnlyList<StructureRule> All { get; }
+
+    public StructureRules(WorldTables tables, BiomeRules biomes)
+    {
+        var all = new List<StructureRule>();
+        var names = new HashSet<string>();
+        foreach (StructureKind kind in tables.Structures)
+        {
+            if (!names.Add(kind.Name)) throw Refused($"Two structures are named '{kind.Name}'.");
+            var sites = new List<(int, int, int)>();
+            foreach (StructureSite site in kind.Sites)
+            {
+                int biome = biomes.IndexOf(site.Biome);
+                if (biome < 0) throw Refused($"The structure '{kind.Name}' stands in the biome '{site.Biome}', which there is none of.");
+                if (biomes.Biomes[biome].Open == null) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', which is solid rock.");
+                bool first = biomes.Biomes[biome].Zone == 0;
+                if (first ? site.Count < 1 || site.OneIn != 0 : site.OneIn < 1 || site.Count != 0)
+                    throw Refused(first
+                        ? $"The structure '{kind.Name}' stands in '{site.Biome}', of the first area, so many times (Count at least 1), not one plot in so many."
+                        : $"The structure '{kind.Name}' stands in '{site.Biome}' one plot in so many (OneIn at least 1), not so many times.");
+                sites.Add((biome, site.Count, site.OneIn));
+            }
+            Legend(kind);
+            if (kind.Form == StructureForm.Stamp) Stamp(kind);
+            all.Add(new StructureRule { Kind = kind, Index = all.Count, Sites = [.. sites] });
+        }
+        All = all;
+    }
+
+    /// <summary>The place in the table of the structure of this name, or -1 if there is none.</summary>
+    public int IndexOf(string name)
+    {
+        for (int i = 0; i < All.Count; i++)
+            if (All[i].Kind.Name == name) return i;
+        return -1;
+    }
+
+    // A structure's own letters: each a letter no other is, each layer a tile of that layer or a relative letter of it.
+    static void Legend(StructureKind kind)
+    {
+        var seen = new HashSet<char>();
+        foreach (StructureLetter own in kind.Legend)
+        {
+            if (Letters.Known(own.Letter) || !seen.Add(own.Letter))
+                throw Refused($"The structure '{kind.Name}' adds the letter '{own.Letter}', which is a letter already.");
+            if (own.Wall.Length > 0 && own.Ground.Length > 0)
+                throw Refused($"The structure '{kind.Name}' gives its letter '{own.Letter}' a wall and a ground: a wall stands on its own.");
+            Layer(kind, own.Letter, own.Ground, TileLayer.Ground, "GP");
+            Layer(kind, own.Letter, own.Wall, TileLayer.Wall, "WS");
+            Layer(kind, own.Letter, own.Object, TileLayer.Object, "L");
+        }
+    }
+
+    static void Layer(StructureKind kind, char letter, string part, TileLayer layer, string relative)
+    {
+        if (part.Length == 0 || (part.Length == 1 && relative.Contains(part[0]))) return;
+        if (Tiles.Named(part) is not { } tile) throw Refused($"The structure '{kind.Name}' gives its letter '{letter}' '{part}', which is no tile.");
+        if (tile.Layer != layer) throw Refused($"The structure '{kind.Name}' gives its letter '{letter}' '{part}' as its {layer.ToString().ToLowerInvariant()}, which it is not.");
+    }
+
+    // A stamp: rows of one length, every letter meaning something, one place to stand, and doors on its edge.
+    static void Stamp(StructureKind kind)
+    {
+        string[] rows = kind.Rows;
+        if (rows.Length == 0 || rows[0].Length == 0 || rows.Any(r => r.Length != rows[0].Length))
+            throw Refused($"The stamp '{kind.Name}' is rows of one length.");
+        int width = rows[0].Length, height = rows.Length, stand = 0, doors = 0;
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                char letter = rows[y][x];
+                if (!Letters.Known(letter) && !kind.Legend.Any(l => l.Letter == letter))
+                    throw Refused($"The stamp '{kind.Name}' has the letter '{letter}', which means nothing.");
+                if (letter == Letters.Go) stand++;
+                if (letter != Letters.Door) continue;
+                bool across = x == 0 || x == width - 1, down = y == 0 || y == height - 1;
+                if (across == down) throw Refused($"The stamp '{kind.Name}' has a door at ({x}, {y}), which is not on its edge, or is at a corner.");
+                doors++;
+            }
+        if (stand != 1) throw Refused($"The stamp '{kind.Name}' has one place to stand ('{Letters.Go}'), not {stand}.");
+        if (doors == 0) throw Refused($"The stamp '{kind.Name}' has a door on its edge ('{Letters.Door}').");
+    }
+
+    static InvalidOperationException Refused(string sentence) => new($"The world's tables will not do: {sentence}");
+}
