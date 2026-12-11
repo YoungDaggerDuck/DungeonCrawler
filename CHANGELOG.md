@@ -4,6 +4,32 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 11: sound
+
+- Sound made offline in `Engine.Audio` (decision 0040): tapes of 48 kHz on which recipes lay knocks, tings,
+  bursts, swishes and grains, finished clean at a level; a few takes of each sound seeded by its name. A mixer
+  of 48 voices in blocks of 256: a most per sound kept by the oldest voice giving way with a fade, the new
+  sound starting in its place; a music bus and a sounds bus; a look-ahead limiter that turns down in a straight
+  line and keeps everything under its ceiling; fades on every start, stop and change. Orders cross from the
+  game through a ring neither thread waits on. Counters for voices and the limiter's work.
+- Sound out through SDL3's audio stream, pulled on SDL's thread (decision 0041); with no device the game is
+  silent and says why, once. The same orders give the same samples live and offline.
+- The game's sound in three layers (decision 0042): the simulation says what happened and where
+  (`Sounds.At`, drawing nothing); content tables name every sound by family (tiles, bodies, blows, shots,
+  cues); a library of 29 synthesized recipes. The soundscape hears each from its side and fainter with
+  distance, not past 22 tiles, with a random source of its own. Steps, digging, breaking, placing, a tool too
+  weak, swings and bites, a bow and its shot landing, hurts and deaths, taking up, making, waking, a level
+  gained, and the interface's clicks and windows are heard.
+- Songs as text (decision 0044): chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
+  chords, every bar counted; five synthesized instruments (bell, pluck, pad, bass, flute); two pieces of our
+  own, the title's and the cave's, played by place, looping without a seam.
+- Volumes for the music and the sounds in the settings, changed from two new buttons of the pause menu
+  (decision 0043). The pause menu's settings are kept by `Running` now.
+- Renders for the owner: every take, both songs and a stretch of play, in `build/sounds/` with `list.md`;
+  CI uploads them as the artifact `sounds`.
+- Sound names are dotted now (`dig.earth`, `pickup`); `GameSession.Sound` and `Sounded` gave way to
+  `GameSession.Sounds`.
+
 ### The way of working
 
 - `docs/work/process.md`: every milestone is made by a lead (the main session), a fresh builder (Opus, effort

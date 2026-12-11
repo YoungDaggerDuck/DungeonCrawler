@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-Step 7: docs.
+All seven steps are done and pushed. Waiting for review.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
@@ -52,7 +52,16 @@ Step 7: docs.
   the counters); CI uploads it as the artifact `sounds`. Tests: `VolumeTests` (3), `SoundRenderTests` (1),
   `SoundTests.HearingMakesNothingNew`.
 
+- Step 7: docs. Decisions 0040 (made and mixed), 0041 (sound out), 0042 (three layers, the soundscape),
+  0043 (volumes, proposed), 0044 (songs as text). CHANGELOG, CLAUDE.md (decisions, layout of the tree, playing,
+  renders, five things that bite), roadmap (milestone 11 in review), structure.md (four patterns, the Audio
+  layer), README. `docs/shots/sound/pause-volumes.png`; `renders.md` (the list of renders). 421 tests pass.
+
 ## Next
-Steps 3 to 7 of the brief.
+Review. For the owner: how each sound and the two pieces sound, and the default volumes (music 60%, sounds 80%).
 
 ## Open questions for the lead
+- The renders are not committed (about 30 MB of WAV); CI uploads them as the artifact `sounds`, which the
+  owner can download from the run. If the owner would rather have them in the pull request, a few could be
+  committed under `docs/sounds/`.
+- Music plays on while paused (only the world stops). Say if the owner wants it hushed on pausing.

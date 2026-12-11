@@ -9,7 +9,7 @@ this says where.
 | Project | Holds | May use |
 | --- | --- | --- |
 | `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, sound made and mixed offline (`Engine.Audio`), files kept for the player and JSON read field by field, the test runner | .NET, StbTrueTypeSharp's source files |
-| `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, the window GPU tests run in | Engine.Core, FNA |
+| `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, sound out (`AudioOut`), the window GPU tests run in | Engine.Core, FNA |
 | `src/Game.Sim` | Content, Worlds, Gen, Sim, Saves: everything that happens | Engine.Core |
 | `src/Game.Client` | Art, Rendering, Ui, Audio, Input, Program: everything that is seen and heard | all of the above |
 | `tests` | One executable holding every test | all of the above |
@@ -42,6 +42,7 @@ Game.Client/Art      every picture of a thing, painted in code                Ar
 Game.Client/Art/Terrain  ground and walls, painted from the world             TerrainPainter.cs, TerrainLooks.cs
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
 Game.Client/Ui       the interface, drawn from one layout; it acts on input first  Layout.cs, Interface.cs, BagView.cs
+Game.Client/Audio    what is heard: the library, the music, the soundscape       SoundLibrary.cs, Music.cs, Soundscape.cs
 Game.Client/Input    what the interface did not take, turned into intents       Controls.cs (reads Ui's Taken)
 Game.Client/Program  the game without its window, the window, the command line  Playing.cs, App.cs, Ticker.cs
 ```
@@ -50,7 +51,7 @@ Game.Client/Program  the game without its window, the window, the command line  
 
 | Question | Place |
 | --- | --- |
-| What is it? | `Game.Sim/Content`: a line in a table |
+| What is it? | `Game.Sim/Content`: a line in a table (and its sounds: a family in a sound table) |
 | What does it do? | `Game.Sim/Sim`: the system that all of its kind go through |
 | What does it look like? | `Game.Client/Art`, in a file for its subject |
 | How is it shown? | `Game.Client/Rendering` or `Game.Client/Ui` |
@@ -511,6 +512,45 @@ Shown by: `tests/Game/GenTests.cs`, `tests/Golden/`.
 
 `new TextMap("#####", "#.@.#", "#####").ToWorld()` is a world, and `Mark('@')` is a place in it.
 Shown by: `src/Game.Sim/Gen/TextMap.cs`, `tests/Game/WorldTests.cs`.
+
+### Sound is made offline, and mixed in blocks that wait for nothing
+
+A sound is a recipe of gestures laid on a `Tape` (`Gestures`), finished clean at a level by `Tape.Peak`, made
+into a few takes from seeds once (`SoundBank`). The `Mixer` mixes blocks of 256 samples: 48 voices, a most per
+sound kept by the oldest giving way in its own voice, a bus for sounds and one for music, a look-ahead
+`Limiter`; every start, stop and change fades. The game posts plain `MixOrder`s through an `OrderQueue` (one
+writer, one reader, a fixed ring) that the mixer drains at the start of each block, so the same orders before
+the same blocks give the same samples, live (`AudioOut`, SDL3's stream pulling on its thread) or offline
+(tests). Nothing on the mixer's thread is made, waited for or locked; counters are volatile fields. Tests
+measure pitch, loudness and clicks (`Measure`).
+Shown by: `src/Engine.Core/Audio/`, `src/Engine.Fna/Audio/AudioOut.cs`, `tests/Engine/TapeTests.cs`,
+`MixerTests.cs`, `AudioOutTests.cs`, decisions 0040 and 0041.
+
+### The simulation says a sound, a table names it, the library sounds it
+
+The simulation says what happened and where (`Sounds.At`), with a name from a content table, by family
+(`TileSounds`, `BodySounds`, a blow's or a shot's, `Cues`), and draws nothing; the interface raises its own
+(`UiSounds`, `Interface.Cue`). The client's `Soundscape` hears both, from the side and distance of the player,
+with a random source of its own, and posts to the mixer. The library (`SoundLibrary`, a file a subject) says how
+each name sounds. A test reads the names both ways; another plays with and without a listener and compares the
+world's hash.
+Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`,
+`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, decision 0042.
+
+### A song is text, checked as it loads, played as it goes
+
+A song is lines of text: settings, chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
+chords (`Song.Parse`), every bar counted and a slip named. A `SongBook` holds the songs and the `Instrument`s
+(numbers, not code), and the mixer plays a song note by note on its music bus, looping it with no seam. Which
+song plays is the soundscape's, by place.
+Shown by: `src/Engine.Core/Audio/Song.cs`, `Mixer.Music.cs`, `src/Game.Client/Audio/Music.cs`,
+`tests/Engine/SongTests.cs`, `tests/Game/MusicTests.cs`, decision 0044.
+
+### Sound is listened to, as pictures are looked at
+
+`SoundRenderTests` writes every take, both songs past their seams and a stretch of play at the default volumes
+to `build/sounds/` as WAV files (`Wav`), with `list.md`: what each is, how long, how loud. CI uploads them.
+Shown by: `tests/Game/SoundRenderTests.cs`, `src/Engine.Core/Audio/Wav.cs`.
 
 ### Everything built goes under `build/`
 
