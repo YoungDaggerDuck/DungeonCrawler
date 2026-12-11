@@ -3,6 +3,44 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round B of the interface: hearts, Glow, gear and skills (2026-12-11, shown to the owner)
+
+The owner looked at round A and asked for hearts, a second store beneath them as droplets, no title on the
+inventory, a place above it for gear and enchantments, and a click to swap it to skills (decisions 0033 to
+0035). Measures shown and never scored: no score was pinned; the other groups are as round 5 left them.
+
+- **What was made**: ten hearts in the flame ramp, part full cut from the right; ten droplets of Glow in the
+  cloth ramp, part full filled from the bottom; both empty in stone. The page above the inventory with two tabs
+  raised like buttons, the one shown lit; gear slots as wells with faint shapes of a hood, a tunic, legs, a
+  charm and an enchantment's diamond; skills as a name, a level and a thin bar to the next. The name of what is
+  pointed at moved beside the pointer, above it where there is no room below.
+- **What the lab said**: the rules are now measured on what is drawn. A label written over lit clay and over
+  black has no letter pixel touching what is under it, letters and ring 209 apart, the ring 94 from lit clay;
+  no picture of the interface's own holds a tone within 8 steps of the unseen's black or gloom (Ink, its one
+  dark, is named and let be), and no screen of it one of those tones.
+- **What was seen** (`build/shots/interface/`): the hearts and droplets read over the dark and over the lit
+  hall; the gear and the skills sit above the inventory, and the camera eases the player into the strip left
+  of it so the player is never covered; the chat stops short of the middle.
+- **For the owner**: the name Glow; the hearts' and droplets' colours; the gear's shapes; whether the skills
+  page should say what each level gives; how dark the wells are (still Ink).
+
+## Round A of the interface: wells, panels, labels (2026-12-11, shown to the owner)
+
+The interface's first round (decision 0032), in the lab's new interface group. Its measures are shown and
+never scored, so no score was pinned: the other groups' scores are as round 5 left them.
+
+- **What was made**: slots as wells sunk into the screen (they were raised), the held slot's pale rim, a lighter
+  inside under the pointer, indigo panels and raised buttons, labels ringed in Ink, warm corners for the
+  gamepad's focus, a pale painted pointer.
+- **What the lab said**: the hotbar's slots are 22 pixels apart, as the reference's are; ours are darker inside
+  (20 of 255 against 66). The three rules are kept: letters and their ring 209 apart, letters and black 235,
+  the ring and a lit clay floor 94; every item at least 124 of 441 from its slot's inside (earth, the nearest).
+- **What was seen** (`build/shots/interface/`, `docs/shots/interface/`): the bag reads over the lit hall and
+  over the dark; a count hid under the pointer's arrow, so a lifted stack now hangs below and right of the
+  point; the chat's fading lines showed over the open bag, so they wait while it is open.
+- **For the owner**: wells sunk or raised; how dark inside; the Ink ring on letters or none; where the notes
+  and the chat sit.
+
 ## Round 5: a top is seen half a tile in from every edge (2026-12-11, pinned)
 
 Round 4 went to the owner in pictures as it was made, and the owner steered it step by step. Decision 0023 is

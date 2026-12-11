@@ -14,6 +14,15 @@ public sealed record ItemKind
     /// <summary>What the player is shown.</summary>
     public required string Title { get; init; }
 
+    /// <summary>What the player is shown of more than one; "" for the title and an s.</summary>
+    public string Plural { get; init; } = "";
+
+    /// <summary>What the player is shown of so many: the title for one, the plural for more.</summary>
+    public string TitleFor(int count) => count == 1 ? Title : Plural.Length > 0 ? Plural : Title + "s";
+
+    /// <summary>A count of this kind in words, for a sentence: "1 torch", "5 torches", "3 stone".</summary>
+    public string Counted(int count) => $"{count} {TitleFor(count).ToLowerInvariant()}";
+
     /// <summary>How many one slot holds.</summary>
     public int Stack { get; init; } = 99;
 
@@ -31,4 +40,10 @@ public sealed record ItemKind
 
     /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
     public string Shoots { get; init; } = "";
+
+    /// <summary>Where it is worn: the one kind of gear slot it fits. None for what is only carried.</summary>
+    public Wear Wear { get; init; }
+
+    /// <summary>Worn, how much it takes off what hits the player (engine guide §8.5: base − 0.75 × armour, never under a quarter).</summary>
+    public int Armour { get; init; }
 }

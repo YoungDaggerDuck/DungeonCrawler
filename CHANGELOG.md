@@ -4,6 +4,53 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 9: the interface
+
+- One layout for the whole interface (decision 0027), from the window's size and an interface-size setting, at
+  the world's scale unless it would not fit; the window is kept no smaller than 640 by 360. Drawing, clicking
+  and the gamepad's focus read it; text is drawn on either painter, ringed in Ink.
+- The interface acts on input first and says what it took; a press belongs to where it began, each button and
+  the trigger on its own, and a press on a window that shuts or a pause that ends with it stays the
+  interface's until it is let go; Escape shuts what is on top, then pauses (decision 0028).
+- What the interface asks of the world is an order, carried out at the start of the next tick in the order
+  given; it shows the bag as the orders will leave it.
+- The bag (decision 0029): forty slots, the hotbar its first row; one table of rules for clicks of either
+  button; shift moves a stack across; a number key over a slot swaps it with the hotbar; drag and drop; a
+  click outside the bag throws what is lifted, which waits 2 s before it can be taken up. A lifted stack is
+  saved. The gamepad works it: Back opens it, the d-pad moves a focus, A, X and Y act, B shuts it.
+- The heads-up display: health as hearts of 10 (up to ten; past 100 each heart is a tenth of the most), each
+  part full as it is, and under them the droplets of Glow, the player's second store, which fills back by
+  itself (decision 0033; `/glow` says or sets it); the hotbar as sunken wells with a pale rim on the slot held,
+  the name of what is held for a moment, notes of what was taken up, no room (said once), a tile too hard for
+  the tool, and a level gained, in gold.
+- The inventory has no title; above it a page with two tabs (a click or a shoulder of the gamepad swaps them):
+  **gear** — head, body, legs, two trinkets and four enchantments, each slot taking only what is worn there,
+  worn armour counting where a hit lands (decision 0034), and a first moss hood, tunic and leggings and a
+  pebble charm to wear — or **skills** — digging, melee, ranged and walking, learnt by doing them, each level
+  giving a little more (decision 0035). All of it saved and hashed. A piece found on loading in a gear slot
+  it is no longer worn in is put with what is carried, or at the player's feet, and the player is told.
+- No window but the pause menu covers the player, on any frame: the chat stops short of the middle, and while
+  the inventory is open the camera eases the player into the part of the window it leaves free, set there at
+  once where easing would leave the player under a window.
+- Chat and the developer's console (decision 0030): `/give`, `/spawn`, `/time`, `/time pass`, `/find`, `/glow`,
+  `/help`; history, Tab completion, paste; a place found is marked in the world.
+- Pausing (decision 0031): Escape or Start; a menu to go on, make the interface larger or smaller, or save and
+  quit; no ticks while paused and none caught up; saved once on pausing.
+- A painted pointer as the system's cursor; typed text, key repeat (counted, so a slow frame loses none) and
+  the clipboard in the engine's input; a click shorter than a frame still counts.
+- A frame of the interface makes nothing new for the collector: kept figures and lines, text laid out into a
+  struct, flags tested without boxing, no lambda in a method run each frame; nor does the window's reading of
+  the hardware, which fills two kept frames in turn; a test counts all that 240 frames make, and fails them on
+  a byte. Nothing static changes after start-up (the chat line's fit is the chat's own): a test finds by
+  reflection any static field that is not readonly or a constant and any static property with a setter, and
+  reads every file for a static table written into, changed by its own methods or `Array`'s, or, if it can
+  grow, handed to another method.
+- The art lab's interface group: the interface painted on the CPU beside the first reference's hotbar and bars,
+  measures shown and never scored, three rules measured on what is drawn, and a sheet (`interface.png`).
+  Rounds A and B in `docs/art/log.md`.
+- Item and creature kinds have plurals for sentences; `Drop`, `ItemStack`, `InputFrame` and `MouseButton` are
+  files of their own.
+
 ### Milestone 8: saving
 
 - The world is kept in the data folder: `%APPDATA%\sandbox` on Windows, `~/.local/share/sandbox` on Linux,

@@ -5,6 +5,12 @@
 // player comes near. With --seed it is that seed's world, fresh and never saved (Game.Sim's NewGame);
 // without, it is the world played last, from the data folder, or a new one there (Game.Saves' SavedGame),
 // saved as it is played and once more as the window closes.
+//
+// The interface (Game.Ui's Interface, in Playing) is drawn over the world. The window does for it what only a
+// window can: turns the system's text input on while the chat is typed into, makes a painted pointer the
+// system's cursor at the interface's scale, keeps the window no smaller than the interface fits, keeps the
+// interface's size in the settings, and closes when "Save and quit" is chosen. Escape no longer closes the
+// window: it pauses (the interface's).
 
 using System.Security.Cryptography;
 using Engine.Graphics;
@@ -33,14 +39,14 @@ public sealed class App : Microsoft.Xna.Framework.Game
     readonly ArtLibrary art = new();
     readonly InputState input = new();
     readonly Playing playing;
+    readonly Pointer pointer = new();
     Renderer2D? renderer;
     WorldRenderer? worldRenderer;
-    HotbarView? hotbar;
-    readonly HealthView health = new();
     readonly bool calm;
     Font? font;
-    NoticeView? notices;
-    int framesDrawn;
+    Lettering? lettering;
+    int framesDrawn, pointerScale;
+    bool typing, limited;
 
     /// <summary>True once a frame has been drawn: the graphics driver has started.</summary>
     public bool Started => framesDrawn > 0;
@@ -74,6 +80,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
             saving?.Dispose();
             throw;
         }
+        playing.Interface.SizeSetting = InterfaceSizeIn(options);
         foreach (string notice in told) playing.Notices.Add(notice);
         // Every notice goes to the console too: alone, or with the reasons the files gave where there are some.
         foreach (string notice in told)
@@ -124,11 +131,53 @@ public sealed class App : Microsoft.Xna.Framework.Game
     /// <summary>A seed for a new world: any, so that each new world is another.</summary>
     public static int NewSeed() => RandomNumberGenerator.GetInt32(1, int.MaxValue);
 
+    /// <summary>The interface's size kept in the settings; 0 for a world of --seed, which leaves the data folder alone.</summary>
+    public static int InterfaceSizeIn(Options options) =>
+        options.Seed != null ? 0 : Settings.Load(SettingsStorage(options), new List<string>()).InterfaceSize;
+
+    static Storage SettingsStorage(Options options) => new(options.DataFolder ?? Storage.DataFolderFor(Name));
+
     protected override void Update(GameTime gameTime)
     {
-        input.Read(IsActive);
-        if (input.Pressed(Keys.Escape)) Exit();
-        playing.Update(input, gameTime.ElapsedGameTime.TotalSeconds);
+        double seconds = gameTime.ElapsedGameTime.TotalSeconds;
+        if (!limited)
+        {
+            // Once the window is there: never smaller than the interface fits at a scale of 2.
+            WindowLimits.SetLeast(Window.Handle, Layout.LeastWidth, Layout.LeastHeight);
+            limited = true;
+        }
+        input.Read(IsActive, seconds);
+        playing.Update(input, seconds, Clipboard.Text);
+        Interface ui = playing.Interface;
+
+        // The system's text input is on only while the chat is typed into, so that keys pressed in play
+        // never open a window for typing in another script.
+        if (ui.Typing != typing)
+        {
+            typing = ui.Typing;
+            if (typing) TextInputEXT.StartTextInput();
+            else TextInputEXT.StopTextInput();
+        }
+        if (typing)
+        {
+            Engine.Rect field = ui.Layout.ChatField;
+            TextInputEXT.SetInputRectangle(new Rectangle((int)field.X, (int)field.Y, (int)field.W, (int)field.H));
+        }
+        if (ui.SizeChanged && options.Seed == null)
+        {
+            var storage = SettingsStorage(options);
+            var told = new List<string>();
+            (Settings.Load(storage, told) with { InterfaceSize = ui.SizeSetting }).Save(storage, told);
+            foreach (string notice in told) playing.Notices.Add(notice);
+        }
+        if (ui.Layout.Scale != pointerScale)
+        {
+            pointerScale = ui.Layout.Scale;
+            pointer.Set(art.Interface(InterfacePicture.Pointer), pointerScale, 0, 0);
+        }
+        IsMouseVisible = !ui.PadLast;
+        if (ui.QuitAsked) Exit();
+
         foreach (string detail in playing.Details) Console.Error.WriteLine(detail);
         playing.Details.Clear();
         base.Update(gameTime);
@@ -140,8 +189,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         renderer ??= new Renderer2D(GraphicsDevice);
         worldRenderer ??= new WorldRenderer(session.World, renderer, art);
         font ??= Font.Load(Path.Combine(AppContext.BaseDirectory, "fonts", "Tiny5.ttf"));
-        hotbar ??= new HotbarView(art, font);
-        notices ??= new NoticeView(font);
+        lettering ??= new Lettering(font);
 
         GpuCanvas screen = renderer.Screen;
         playing.Compose(screen.Width, screen.Height, gameTime.ElapsedGameTime.TotalSeconds);
@@ -150,9 +198,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
 
         renderer.Begin(screen);
         worldRenderer.Draw(view, calm ? 0 : session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
-        hotbar.Draw(renderer, HotbarLayout.For(view.Width, view.Height, view.S), session.Player);
-        health.Draw(renderer, HealthLayout.For(view.S), session.Player);
-        notices.Draw(renderer, NoticeLayout.For(view.Width, view.Height, view.S), playing.Notices);
+        playing.Interface.LayoutFor(screen.Width, screen.Height);
+        playing.Interface.Draw(renderer, lettering, art, playing.Notices, view, (input.MouseX, input.MouseY));
         renderer.Present(screen, Palette.Ink);
         framesDrawn++;
 
@@ -175,7 +222,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         }
     }
 
-    // Closing the window, by its button or by Escape: the world is saved once more, and waited for.
+    // Closing the window, by its button or by the pause menu's "Save and quit": the world is saved once more, and waited for.
     protected override void OnExiting(object sender, EventArgs args)
     {
         if (playing.Close() is { Done: false } failed)
@@ -191,6 +238,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
     {
         if (disposing)
         {
+            pointer.Dispose();
             // A window that closes without having run (its driver did not start) lets go of its world unsaved,
             // so that the game started again can open it. One that ran has saved on closing and let go already.
             playing.Saving?.Dispose();

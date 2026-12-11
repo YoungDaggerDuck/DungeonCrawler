@@ -1,6 +1,7 @@
 // The player's settings (engine guide §8.9: a file of their own, settings.json in the data folder, and every
-// field with a default): the world played last, so that the game goes on with it, and whether the screen is
-// kept calm (no shake, no flicker), which --calm also asks for. The interface's menus will add to it.
+// field with a default): the world played last, so that the game goes on with it, whether the screen is kept
+// calm (no shake, no flicker), which --calm also asks for, and the interface's size, which the pause menu
+// changes (steps from the world's own scale, Ui's Layout.ScaleFor).
 //
 // It is written whole beside its old self (Storage.Write). One that cannot be read is set aside and the
 // defaults are used, and the player is told.
@@ -20,6 +21,9 @@ public sealed record Settings
 
     /// <summary>No shake, no flicker: for reduced motion.</summary>
     public bool Calm { get; init; }
+
+    /// <summary>The interface's size, in steps from the world's own scale: −2 to 2.</summary>
+    public int InterfaceSize { get; init; }
 
     /// <summary>
     /// The settings kept in a data folder, or the defaults. What was wrong with the file is said in notices for
@@ -71,7 +75,11 @@ public sealed record Settings
     public static Settings Read(byte[] bytes)
     {
         JsonFields f = JsonFields.Parse(bytes, new JsonNotes(), "settings");
-        return new Settings { LastWorld = f.Text("lastWorld", ""), Calm = f.Flag("calm", false) };
+        return new Settings
+        {
+            LastWorld = f.Text("lastWorld", ""), Calm = f.Flag("calm", false),
+            InterfaceSize = Math.Clamp(f.Whole("interfaceSize", 0), -Ui.Layout.MostSize, Ui.Layout.MostSize),
+        };
     }
 
     /// <summary>settings.json's bytes.</summary>
@@ -83,6 +91,7 @@ public sealed record Settings
             w.WriteStartObject();
             w.WriteString("lastWorld", LastWorld);
             w.WriteBoolean("calm", Calm);
+            w.WriteNumber("interfaceSize", InterfaceSize);
             w.WriteEndObject();
         }
         return stream.ToArray();

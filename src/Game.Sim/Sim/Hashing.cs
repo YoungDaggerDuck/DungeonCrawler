@@ -62,6 +62,10 @@ public static class Hashing
         h = Mix(h, wake.X);
         h = Mix(h, wake.Y);
         foreach (ItemStack stack in p.Slots) h = Mix(h, ((ulong)stack.Item << 32) | (uint)stack.Count);
+        h = Mix(h, ((ulong)p.Lifted.Item << 48) | ((ulong)(ushort)(short)p.LiftedFrom << 32) | (uint)p.Lifted.Count);
+        h = Mix(h, p.Glow);
+        foreach (int xp in p.Experience) h = Mix(h, (ulong)(uint)xp);
+        h = Mix(h, p.Walked);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
         h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);
         h = Mix(h, (ulong)(uint)swing.Harm);
@@ -97,6 +101,7 @@ public static class Hashing
         h = Mix(h, drop.Body.VY);
         h = Mix(h, drop.H);
         h = Mix(h, drop.VH);
+        h = Mix(h, drop.TakenAfter);
         return Mix(h, drop.Age);
     }
 

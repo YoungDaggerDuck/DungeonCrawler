@@ -25,6 +25,7 @@ public static class Report
         Png.Write(Path.Combine(folder, "terrain.png"), Terrain(result));
         Png.Write(Path.Combine(folder, "creatures.png"), Creatures(result));
         if (result.Ours.Any(s => s.Kind == "scene")) Png.Write(Path.Combine(folder, "cohesive.png"), Cohesive(result));
+        if (result.Ours.Any(s => s.Group == "interface")) Png.Write(Path.Combine(folder, "interface.png"), Interface(result));
     }
 
     /// <summary>A few lines saying where the art stands: for the console, and for the log of rounds.</summary>
@@ -62,7 +63,8 @@ public static class Report
         text.Append(Round(result, pinned));
         text.AppendLine();
 
-        foreach (string group in Lab.Groups)
+        // The interface's measures are shown, never scored, so it is not one of the groups scored; its readings are listed all the same.
+        foreach (string group in Lab.Groups.Append("interface"))
         {
             Reading[] ours = [.. result.Readings.Where(r => r.Subject.Ours && r.Subject.Group == group)];
             if (ours.Length == 0) continue;
@@ -132,6 +134,19 @@ public static class Report
         if (floor != null) picture.DrawImage(floor, 0, 0, picture.Width, picture.Height, 0, 0, picture.Width, picture.Height);
         picture.DrawImage(thing, 4, 4);
         return picture;
+    }
+
+    static PixelCanvas Interface(LabResult result)
+    {
+        var sheet = new Sheet(1500, Paper);
+        sheet.Heading("OURS, AT THE GAME'S SIZE: A WINDOW OF 320 BY 180, THE INTERFACE'S SCALE 1, SHOWN AT 2");
+        foreach (Subject s in result.Ours.Where(s => s.Group == "interface" && s.Kind == "hud")) sheet.Add(s.Name, s.Picture, 2);
+        sheet.Heading("OURS, CLOSE UP");
+        foreach (Subject s in result.Ours.Where(s => s.Group == "interface" && s.Kind is "hotbar" or "bars")) sheet.Add(s.Name, s.Picture, 3);
+        foreach (Subject s in result.Ours.Where(s => s.Group == "interface" && s.Kind == "part")) sheet.Add(s.Name, s.Picture, 6);
+        sheet.Heading("THE REFERENCE'S, CLOSE UP (THE PROPORTIONS ONLY ARE OURS TO KEEP)");
+        foreach (Subject s in result.References.Where(s => s.Group == "interface")) sheet.Add(s.Name, s.Picture, 3);
+        return sheet.Paint();
     }
 
     static PixelCanvas Cohesive(LabResult result)

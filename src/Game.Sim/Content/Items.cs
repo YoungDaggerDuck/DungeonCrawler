@@ -18,6 +18,10 @@ public static class Items
     public const ushort WoodSword = 6;
     public const ushort WoodBow = 7;
     public const ushort Moss = 8;
+    public const ushort MossHood = 9;
+    public const ushort MossTunic = 10;
+    public const ushort MossLeggings = 11;
+    public const ushort PebbleCharm = 12;
 
     public static readonly ItemKind[] All =
     [
@@ -25,13 +29,18 @@ public static class Items
         new() { Id = None, Name = "none", Title = "Nothing", Stack = 0, Harm = 2, Swing = 0.4, Blow = "fist" },
         // Earth takes four strikes of it. Stone's threshold is 81, so it does nothing to stone.
         new() { Id = WoodPick, Name = "wood-pick", Title = "Wooden pick", Stack = 1, Harm = 50, Swing = 0.35, Blow = "pick" },
-        new() { Id = Earth, Name = "earth", Title = "Earth", Places = "earth-wall" },
-        new() { Id = Stone, Name = "stone", Title = "Stone", Places = "stone-wall" },
-        new() { Id = Torch, Name = "torch", Title = "Torch", Places = "torch" },
+        new() { Id = Earth, Name = "earth", Title = "Earth", Plural = "Earth", Places = "earth-wall" },
+        new() { Id = Stone, Name = "stone", Title = "Stone", Plural = "Stone", Places = "stone-wall" },
+        new() { Id = Torch, Name = "torch", Title = "Torch", Plural = "Torches", Places = "torch" },
         new() { Id = Fence, Name = "fence", Title = "Fence", Places = "fence" },
         new() { Id = WoodSword, Name = "wood-sword", Title = "Wooden sword", Stack = 1, Swing = 0.6, Blow = "sword" },
         new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.3, Shoots = "arrow" },
-        new() { Id = Moss, Name = "moss", Title = "Moss" },
+        new() { Id = Moss, Name = "moss", Title = "Moss", Plural = "Moss" },
+        // The first things to wear (decision 0034): moss felted thick, and a charm. Armour by feel.
+        new() { Id = MossHood, Name = "moss-hood", Title = "Moss hood", Stack = 1, Wear = Wear.Head, Armour = 2 },
+        new() { Id = MossTunic, Name = "moss-tunic", Title = "Moss tunic", Stack = 1, Wear = Wear.Body, Armour = 4 },
+        new() { Id = MossLeggings, Name = "moss-leggings", Title = "Moss leggings", Plural = "Moss leggings", Stack = 1, Wear = Wear.Legs, Armour = 3 },
+        new() { Id = PebbleCharm, Name = "pebble-charm", Title = "Pebble charm", Stack = 1, Wear = Wear.Trinket, Armour = 1 },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

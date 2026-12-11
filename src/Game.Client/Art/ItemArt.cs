@@ -9,6 +9,24 @@ namespace Game.Art;
 
 public static class ItemArt
 {
+    /// <summary>Something felted of moss (decision 0034): its body, its light, and its edge a darker green.</summary>
+    static PixelCanvas Moss(string[] rows) =>
+        Sprites.Sprite(rows, new Pal { { 'a', Palette.Leaf[1] }, { 'B', Palette.Leaf[2] }, { 'L', Palette.Leaf[3] } });
+
+    /// <summary>A pebble charm: a stone hung on a cord of wood fibre.</summary>
+    static PixelCanvas PebbleCharm() => Sprites.Sprite(
+    [
+        "..wW.Ww..",
+        ".w.....w.",
+        ".w.....w.",
+        "..w...w..",
+        "...wWw...",
+        "...sSs...",
+        "..sSLSs..",
+        "..sSSSs..",
+        "...sss...",
+    ], new Pal { { 'w', Palette.Wood[2] }, { 'W', Palette.Wood[3] }, { 's', Palette.Stone[2] }, { 'S', Palette.Stone[3] }, { 'L', Palette.Stone[4] } });
+
     /// <summary>A wooden pick: a pale head on a darker handle.</summary>
     public static PixelCanvas WoodPick()
     {
@@ -124,6 +142,10 @@ public static class ItemArt
         Items.WoodSword => WoodSword(),
         Items.WoodBow => WoodBow(),
         Items.Moss => Lump(Palette.Leaf[1], Palette.Leaf[2], Palette.Leaf[3], Palette.Leaf[4]),
+        Items.MossHood => Moss(["....aBBBa...", "..aBLLBBBa..", ".aBLBBBBBBa.", ".aBB....BBa.", ".aB......Ba.", ".aB......Ba.", ".aa......aa.", "..a......a.."]),
+        Items.MossTunic => Moss(["..aBa..aBa..", ".aBBBaaBBBa.", "aBBLBBBBBBBa", "aBLB.BBB.BBa", "aa..aBBBa.aa", "....aBLBa...", "....aBBBa...", "....aBBBa...", "....aaaaa..."]),
+        Items.MossLeggings => Moss(["aBBBBBBBBa", "aBLLBBBBBa", "aBLBaaBBBa", "aBLBa.aBBa", "aBBBa.aBBa", "aBBBa.aBBa", "aBBBa.aBBa", "aaaaa.aaaa"]),
+        Items.PebbleCharm => PebbleCharm(),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

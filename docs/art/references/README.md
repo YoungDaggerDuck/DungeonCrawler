@@ -25,6 +25,7 @@ How they are used:
 | `cohesive/` | Whole scenes: how terrain, things, figures, light and dark sit together on one screen. | 01 to 08 |
 | `terrain/` | Ground, walls and what grows. The cohesive scenes are also measured for terrain, by named parts. | 09 to 11, and 20 to 25: walls as blocks (`docs/art/walls.md`) |
 | `creatures/` | Figures and creatures: proportions, shading, facings and movement. | 12 to 19 |
+| (interface) | No folder of its own: the interface's proportions, from the pictures that show one. Only proportions are kept; the interface is our own design (decision 0032). Its parts are cut from 01. | 01, 08, 20, 22 and 23 |
 
 A picture is filed under one group and may serve others: `references.json` says which (`also`).
 

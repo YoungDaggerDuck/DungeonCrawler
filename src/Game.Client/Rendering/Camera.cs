@@ -40,12 +40,31 @@ public sealed class Camera
         Y += (targetY - Y) * ease;
     }
 
+    /// <summary>
+    /// Where the target is drawn, from the middle of the screen, in window pixels: 0 but while a window of the
+    /// interface covers the middle, when the target is drawn in the part of the screen left free (decision 0027).
+    /// It eases there as the camera does.
+    /// </summary>
+    public double LeadX { get; private set; }
+    public double LeadY { get; private set; }
+
+    /// <summary>Puts where the target is drawn at a place at once: a window has just opened over where it was.</summary>
+    public void SnapLead(double x, double y) => (LeadX, LeadY) = (x, y);
+
+    /// <summary>Eases where the target is drawn towards a place, from the middle of the screen, in window pixels.</summary>
+    public void Lead(double x, double y, double seconds)
+    {
+        double ease = 1 - Math.Exp(-9 * seconds);
+        LeadX += (x - LeadX) * ease;
+        LeadY += (y - LeadY) * ease;
+    }
+
     /// <summary>This frame's view for a screen of this size.</summary>
     public View Frame(int width, int height)
     {
         int s = ScaleFor(width, height, ZoomSteps);
         return new View(width, height, s,
-            Num.RoundToInt(X * s - width / 2.0) + ShakeX * s,
-            Num.RoundToInt(Y * s - height / 2.0) + ShakeY * s);
+            Num.RoundToInt(X * s - width / 2.0 - LeadX) + ShakeX * s,
+            Num.RoundToInt(Y * s - height / 2.0 - LeadY) + ShakeY * s);
     }
 }

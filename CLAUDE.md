@@ -18,7 +18,10 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   walls (§5.1, §5.5: decisions 0012, 0021, 0022 and 0023), terrain art (§6: 0013, 0022 and 0023), light on
   walls (§5.9: 0014 and 0021), outlines (§6: 0015). Saving follows §8.9 with decisions 0024 (the files, what
   is and is not saved, a save that did not finish), 0025 (JSON read field by field) and 0026 (the world put
-  away: §8.6's active area, and a keeper of chunks).
+  away: §8.6's active area, and a keeper of chunks). The interface follows §9 with decisions 0027 (one layout,
+  its scale, the player never covered), 0028 (orders, what the interface takes), 0029 (the bag), 0030 (chat
+  and the console), 0031 (pausing) and 0032 (how it looks: proposed, the owner's to judge); the owner's
+  asking with 0033 (hearts and Glow), 0034 (gear, armour, enchantments) and 0035 (skills).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -56,12 +59,17 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
-  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot, Escape saves and leaves. A
-  gamepad works too.
+  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the
+  inventory: a click lifts a stack and puts it down, the right button takes half or puts one, shift and a click
+  moves it between the hotbar and the rest (or puts on what is worn), a number key over a slot swaps it with the
+  hotbar, a click outside throws. Above it, the Gear and Skills tabs. Enter (or /) opens the chat; `/help`
+  lists the console's commands. Escape shuts what is open, else pauses (and saves); quit from the pause menu
+  or the window's close button. A gamepad works too: the sticks walk and aim, the right trigger uses, Back
+  opens the inventory, the d-pad, A, X, Y and B work it, a shoulder swaps the page, Start pauses.
 - The game: `build/bin/Game.Client/release/sandbox`. With no `--seed` it goes on with the world played last
   in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or the one saved
-  most lately if the settings do not say, or begins one there, and saves it every 45 s of play and on
-  closing. `--seed n` plays a fresh world of that seed, never saved.
+  most lately if the settings do not say, or begins one there, and saves it every 45 s of play, on pausing
+  and on closing. `--seed n` plays a fresh world of that seed, never saved.
   Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (the seed's whole first area; seed 1 if
   none), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
@@ -171,8 +179,10 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Tests never touch the player's own data folder.** A test that saves uses a `TempFolder` (under
   `build/tmp`) and `--data`; `App.Open` takes the seed a new world gets, so a test plays the same world every
   time. Tests play far faster than real time: a test of a save on the worker waits for it (`Saving.Busy`),
-  and ends with `SaveNow`. An open world is locked (`.lock`): a test lets go of it (`OpenedWorld.Dispose`)
-  before opening it again, as the window does on closing.
+  and ends with `SaveNow`; a test of what happens while a save is being written holds the worker
+  (`Saving.HoldWrites`) and lets it go in a `finally`, never counting on it being slow. An open world is
+  locked (`.lock`): a test lets go of it (`OpenedWorld.Dispose`) before opening it again, as the window does
+  on closing.
 - **Everything that decides what happens next is saved and hashed.** A new field of the player, a creature,
   a drop or the session goes into `ThingsJson`/`WorldJson` with a default and into `Hashing`, or
   `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails. Shots in flight and struck tiles are not
@@ -207,6 +217,28 @@ files that show them. A new pattern is written into it in the same pull request.
   prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
 - **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
   rules test says so if a chamber cannot be walked to.
+- **The interface acts first, and its changes to the world are orders** (decisions 0027, 0028). Positions come
+  only from `Layout`; the interface shows the bag through `Orders.Preview`; an order runs at the start of the
+  next tick, so a test that clicks steps a frame before it looks. Bag slots 0 to 9 are the hotbar. A press
+  belongs to where it began. In a test, `Hands.ClickAt(layout.Slots[i])`, `Hands.Say("/give stone 5")` and
+  `Hands.Type` play the interface; `Play.Ask(order)` and `Play.Command(line)` give orders straight. Tapping the
+  same key twice running lets it go for a frame between (`Hands.Tap`).
+- **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
+  is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
+  next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name
+  and numbers are in `GlowStore` alone (the owner may rename it).
+- **No window but the pause menu covers the player** (decision 0027): a window that cannot keep off the middle
+  says what it leaves free (`Layout.Free`), and the camera eases the player there, or puts them there at once
+  on any frame its easing would leave them under a part of the interface (`Layout.Covers`, `Camera.SnapLead`).
+  A new window is named in `Layout.Covers`, or the jump never happens for it. `CoverTests` checks every frame.
+- **A frame of the interface makes nothing new.** Test a flag with `&`, never `Enum.HasFlag` (it boxes until the
+  JIT optimises the method); keep what is drawn each frame (`Figures`, `Lettering.Wrap`); a line of text is laid
+  out into a struct (`IGlyphSink`); a lambda that captures a parameter is made as its method begins, even on a
+  path that never runs it, so a method run each frame has none. The window's reading of the hardware fills two
+  kept frames in turn (`InputState.Read`). `InterfaceCostTests` fails 240 frames, or readings, that allocate a
+  byte in all.
+- **The console draws no chance, and notes are never read back.** A command that needed chance would make two
+  runs differ; a note is for the interface alone.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.
 - **The simulation reads intents, never a key.** A test of the simulation is `new Play(map)` and steps by

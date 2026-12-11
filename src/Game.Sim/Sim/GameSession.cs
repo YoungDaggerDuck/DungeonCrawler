@@ -3,7 +3,9 @@
 // written out in Step, top to bottom: reading that method tells the order of everything.
 //
 // The simulation never asks about the window, the camera or the zoom, and never reads a key: the client
-// writes the player's intents into Input, and tests do the same. Chance comes from the one random source the
+// writes the player's intents into Input and queues what its interface asks for as orders (Orders), carried
+// out at the start of the next tick; tests do the same. What the player should be told is raised as notes
+// (Noted), which the interface shows and nothing here reads back. Chance comes from the one random source the
 // session is given, so the same world, the same seed and the same intents play out the same every time.
 
 using Engine;
@@ -37,12 +39,23 @@ public sealed class GameSession
     public Digging Digging { get; }
     public Building Building { get; }
     public Drops Drops { get; }
+    public Orders Orders { get; }
+    public Commands Commands { get; }
 
     /// <summary>The player's intents for the next step. The client's controls write them; so do tests.</summary>
     public PlayerInput Input;
 
+    /// <summary>
+    /// Seconds of play still to pass at once, asked for by the console (/time pass): the client runs extra
+    /// ticks a frame until none are left, and the player stands still meanwhile. A save holds it.
+    /// </summary>
+    public double Passing { get; set; }
+
     /// <summary>Raised for everything that could be heard. Nothing listens yet.</summary>
     public event Action<SoundEvent>? Sounded;
+
+    /// <summary>Raised for what the player should be told: what they took up, a wall too hard, the console's answers.</summary>
+    public event Action<Note>? Noted;
 
     /// <summary>
     /// A session in a world, with the player standing at a place given in art pixels, where they wake after
@@ -62,11 +75,16 @@ public sealed class GameSession
         Digging = new Digging(this);
         Building = new Building(this);
         Drops = new Drops(this);
+        Orders = new Orders(this);
+        Commands = new Commands(this);
         Keeping = new Keeping(this, keeper ?? new KeptAside());
         Generation = new Generation(this, plan);
     }
 
     public void Sound(string name, double x, double y) => Sounded?.Invoke(new SoundEvent(name, x, y));
+
+    /// <summary>Tells the player something (Noted). Nothing in the simulation hears it.</summary>
+    public void Note(in Note note) => Noted?.Invoke(note);
 
     /// <summary>One tick.</summary>
     public void Step(double dt = Tick)
@@ -76,14 +94,24 @@ public sealed class GameSession
 
         Generation.Step();   // the world is there before anything happens in it
         Keeping.Step();      // and what is far from the player is put away
+        Orders.Step();       // what the interface asked for, before the player acts on what they hold
         Fighting.Gather();   // what can be hit this tick, and where
-        Player.Step(Input, dt);
+        Player.Step(StillWhilePassing(dt), dt);
         Mobs.Step(dt);
         Flight.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
 
         Input = Input.Seen(); // a press is acted on once
+    }
+
+    // The intents, unless time is passing at once (/time pass): then the player stands still, aiming as they were.
+    PlayerInput StillWhilePassing(double dt)
+    {
+        if (Passing <= 0) return Input;
+        // Over once less than half a tick of it is left, as every wait in the simulation is.
+        Passing = Passing - dt < dt / 2 ? 0 : Passing - dt;
+        return new PlayerInput { AimX = Input.AimX, AimY = Input.AimY };
     }
 
     /// <summary>
@@ -94,8 +122,9 @@ public sealed class GameSession
 
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is
-    /// the same: the world and what is put away, the player and what they carry, the creatures, the shots and
-    /// the drops, the struck tiles, the numbers given out, the random source and the clock. Tests compare
+    /// the same: the world and what is put away, the player and what they carry (a lifted stack too), the
+    /// creatures, the shots and the drops, the struck tiles, the numbers given out, the random source, time
+    /// still to pass, and the clock. Orders and intents are input and are not in it. Tests compare
     /// runs by it: played twice, or played straight through against saved, loaded and played on.
     /// </summary>
     public ulong Hash()
@@ -110,6 +139,7 @@ public sealed class GameSession
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);
         h = Hashing.Mix(h, (ulong)(uint)Flight.NextId);
         h = Hashing.Mix(h, Random.State);
+        h = Hashing.Mix(h, Passing);
         h = Hashing.Mix(h, Clock);
         return Hashing.Mix(h, (ulong)TickNo);
     }

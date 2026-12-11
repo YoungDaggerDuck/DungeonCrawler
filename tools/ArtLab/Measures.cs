@@ -8,6 +8,7 @@
 //   Measures.Edge.cs      the edge of a wall's top: whether it runs in stones or in grit
 //   Measures.Sprite.cs    a thing with a silhouette: its edge, its tones, its light
 //   Measures.Scene.cs     a whole screen: how much is dark, how bright and how coloured the rest is
+//   Measures.Interface.cs the hotbar: how far apart its slots are, and how dark they are inside (shown only)
 
 namespace ArtLab;
 
@@ -41,6 +42,8 @@ public static partial class Measures
         new("orphans", "%", "The share of pixels that match none of the four beside them: noise, in a small picture.", Sprites, true, Orphans) { Sense = Sense.AtMost },
         new("light-from-upper-left", "ratio", "How bright the upper-left half is against the lower-right half. Shown, never scored: a thing's own colours move it as much as its light does.", Sprites, true, LightFromUpperLeft) { Sense = Sense.Shown },
 
+        new("slot-pitch", "pixels", "From one slot of the hotbar to the next. Shown, never scored: the interface is our own design.", ["hotbar"], true, SlotPitch) { Sense = Sense.Shown },
+        new("well-dark", "of 255", "How bright the hotbar's slots are inside, by its middle brightness. Shown, never scored.", ["hotbar"], true, WellDarkness) { Sense = Sense.Shown },
         new("dark", "%", "The share of the screen that is black or nearly so.", Scenes, false, Dark),
         new("lit-brightness", "of 255", "The middle brightness of the part of the screen that is not dark.", Scenes, false, SceneBrightness),
         new("lit-colour", "%", "How strongly coloured that part is, on average.", Scenes, false, SceneColour),

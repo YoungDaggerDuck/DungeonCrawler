@@ -5,6 +5,11 @@
 //   A tool or a weapon strikes a blow towards the aim point (Fighting). If the blow hits no creature and the
 //   tool can dig, it strikes the tile aimed at, within reach (Digging).
 // When its health is gone it lies where it fell for a moment, and then wakes where it started.
+// What it carries is in its bag (Bag.cs), whose first row is the hotbar it holds from, and what it wears is in
+// the bag's gear slots: its armour. A tile too hard for the tool held is told to the player as a note.
+// It has a second store, Glow (Content's GlowStore), which fills back by itself (decision 0033); and it gets
+// better at what it does (decision 0035): experience in each skill, by use, gives levels, and each level a
+// little more. A level gained is told as a note.
 
 using Engine;
 using Game.Content;
@@ -38,9 +43,10 @@ public sealed class Player : Being
     // A blow that has begun and not yet landed.
     Swing? swing;
 
-    public Hotbar Hotbar { get; } = new();
+    /// <summary>Everything the player carries; the first row of its slots is the hotbar.</summary>
+    public Bag Bag { get; } = new();
 
-    /// <summary>The hotbar slot held, counted from 0.</summary>
+    /// <summary>The slot of the hotbar held, counted from 0.</summary>
     public int Slot { get; private set; }
 
     /// <summary>The tile aimed at, if it is within reach: what a use would work on. The client marks it.</summary>
@@ -61,6 +67,32 @@ public sealed class Player : Being
     /// <summary>How many times it has died.</summary>
     public int Deaths { get; private set; }
 
+    /// <summary>Its Glow (GlowStore): from 0 to GlowStore.Most, filling back by itself.</summary>
+    public double Glow { get; set; } = GlowStore.Most;
+
+    // Experience in each skill, by the table's order (Content's Skills), and how far it has walked since the
+    // last experience walking gave, in art pixels.
+    readonly int[] experience = new int[Skills.All.Length];
+    double walked;
+
+    /// <summary>Experience in a skill.</summary>
+    public int ExperienceIn(Skill skill) => experience[(int)skill];
+
+    /// <summary>The level of a skill, from its experience.</summary>
+    public int LevelIn(Skill skill) => Skills.LevelOf(experience[(int)skill]);
+
+    /// <summary>What a skill's level gives now, as a multiplier.</summary>
+    public double Times(Skill skill) => Skills.Times(skill, LevelIn(skill));
+
+    /// <summary>Gives experience in a skill; a level gained is told as a note.</summary>
+    public void Train(Skill skill, int amount)
+    {
+        int before = LevelIn(skill);
+        experience[(int)skill] = (int)Math.Min(int.MaxValue / 2, (long)experience[(int)skill] + Math.Max(0, amount));
+        int after = LevelIn(skill);
+        if (after > before) s.Note(new Note(NoteKind.LevelUp, $"{Skills.All[(int)skill].Title} is now level {after}."));
+    }
+
     public Player(GameSession session, double x, double y)
     {
         s = session;
@@ -73,7 +105,7 @@ public sealed class Player : Being
         (PreviousX, PreviousY) = (x, y);
     }
 
-    public ItemStack Held => Hotbar[Slot];
+    public ItemStack Held => Bag[Slot];
 
     /// <summary>Where the player wakes after dying: where the session started them.</summary>
     public (double X, double Y) Wake => (startX, startY);
@@ -81,19 +113,20 @@ public sealed class Player : Being
     /// <summary>The player's whole state that decides what happens next: what a save holds of them.</summary>
     public PlayerState Keep()
     {
-        var slots = new ItemStack[Hotbar.Slots];
-        for (int i = 0; i < slots.Length; i++) slots[i] = Hotbar[i];
+        var slots = new ItemStack[Bag.AllSlots];
+        for (int i = 0; i < slots.Length; i++) slots[i] = Bag[i];
         return new PlayerState
         {
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
-            DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Swing = swing,
+            DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
+            Glow = Glow, Experience = [.. experience], Walked = walked,
         };
     }
 
     /// <summary>
     /// Puts the player back as they were kept: where they stand, how they are, what they carry, what they were
-    /// doing. What a save could not say (a slot past the hotbar's end) is let go.
+    /// doing. What a save could not say (a slot past the bag's end) is let go.
     /// </summary>
     public void Resume(PlayerState state)
     {
@@ -103,10 +136,16 @@ public sealed class Player : Being
         Body.VY = state.VY;
         Resume(state.Heading, state.SafeFor, state.FlashFor);
         Health = Math.Min(state.Health, MaxHealth);
-        Slot = state.Slot >= 0 && state.Slot < Hotbar.Slots ? state.Slot : 0;
+        Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
         (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
-        for (int i = 0; i < Hotbar.Slots; i++)
-            Hotbar.Put(i, state.Slots != null && i < state.Slots.Length ? state.Slots[i] : ItemStack.Empty);
+        for (int i = 0; i < Bag.AllSlots; i++)
+            Bag.Put(i, state.Slots != null && i < state.Slots.Length ? state.Slots[i] : ItemStack.Empty);
+        Bag.Resume(state.Lifted, state.LiftedFrom);
+        Armour = Bag.Armour;
+        Glow = Math.Clamp(state.Glow, 0, GlowStore.Most);
+        for (int i = 0; i < experience.Length; i++)
+            experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
+        walked = Math.Clamp(state.Walked, 0, World.TS);
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -127,6 +166,8 @@ public sealed class Player : Being
     public void Step(in PlayerInput input, double dt)
     {
         (PreviousX, PreviousY) = (Body.X, Body.Y);
+        Armour = Bag.Armour; // what is worn now, the orders of this tick carried out
+        Glow = Math.Min(GlowStore.Most, Glow + GlowStore.RefillPerSecond * dt);
         StepHits(dt);
         if (!Alive)
         {
@@ -140,14 +181,26 @@ public sealed class Player : Being
             return;
         }
 
-        if (input.Slot is { } slot && slot >= 0 && slot < Hotbar.Slots) Slot = slot;
+        if (input.Slot is { } slot && Bag.IsHotbar(slot)) Slot = slot;
 
         // Walking is a push towards where the intents point, never more than full speed whichever way.
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
         if (length > 1) (mx, my) = (mx / length, my / length);
         Walking = length > 0.1;
         if (Walking) Heading = Towards(mx, my, Heading);
-        Body.Step(s.World, mx * Speed * Body.Drag, my * Speed * Body.Drag, Body.Drag, dt);
+        double speed = Speed * Times(Skill.Walking);
+        Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
+        if (Walking)
+        {
+            // Walking is learnt by walking: experience for each tile gone.
+            double gx = Body.X - PreviousX, gy = Body.Y - PreviousY;
+            walked += Math.Sqrt(gx * gx + gy * gy);
+            while (walked >= World.TS)
+            {
+                walked -= World.TS;
+                Train(Skill.Walking, Skills.WalkExperience);
+            }
+        }
 
         // What is aimed at, if it is within reach.
         int tx = Num.FloorToInt(input.AimX / World.TS), ty = Num.FloorToInt(input.AimY / World.TS);
@@ -178,7 +231,7 @@ public sealed class Player : Being
         {
             if (Target != null && Tiles.Named(held.Places) is { } kind && s.Building.Place(kind, tx, ty))
             {
-                Hotbar.Take(Slot, 1);
+                Bag.Take(Slot, 1);
                 Used(PlaceTime, dirX, dirY);
             }
             return;
@@ -201,10 +254,15 @@ public sealed class Player : Being
     {
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
+        if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
         // The blow also strikes the tile aimed at, if it is within reach and no creature was hit.
         if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile) return;
-        if (s.Digging.Strike(tile.X, tile.Y, begun.Harm) != Strike.TooWeak) return;
-        // The tool rings off it and the body is thrown back a little.
+        Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging));
+        if (struck is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
+        if (struck != Strike.TooWeak) return;
+        // The tool rings off it and the body is thrown back a little; the player is told why.
+        string tool = Held.IsEmpty ? "bare hands" : "the " + Items.Of(Held.Item).Title.ToLowerInvariant();
+        s.Note(new Note(NoteKind.TooHard, $"Too hard for {tool}.", Held.Item, X: tile.X, Y: tile.Y));
         double ax = (tile.X + 0.5) * World.TS - Body.X, ay = (tile.Y + 0.5) * World.TS - Body.Y, far = Math.Max(1, Math.Sqrt(ax * ax + ay * ay));
         Body.VX -= ax / far * Recoil;
         Body.VY -= ay / far * Recoil;

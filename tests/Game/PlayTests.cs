@@ -90,11 +90,11 @@ public static class PlayTests
         Play play = Digger().Stand(3.5, 2.5).PointAt(4, 2).Use();
         Check.That(play.StepUntil(() => !play.World.IsWall(4, 2), 3), "The earth is dug out.");
         play.Use(false);
-        Check.Equal(0, play.Player.Hotbar.CountOf(Items.Earth), "The drop is not taken up at once: it is seen to fall first.");
+        Check.Equal(0, play.Player.Bag.CountOf(Items.Earth), "The drop is not taken up at once: it is seen to fall first.");
 
         // Walk onto where it fell.
         play.Walk(1, 0);
-        Check.That(play.StepUntil(() => play.Player.Hotbar.CountOf(Items.Earth) == 1, 3), "Walking to the drop takes it up.");
+        Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Earth) == 1, 3), "Walking to the drop takes it up.");
         Check.Equal(0, play.Session.Drops.All.Count, "The drop is gone from the ground.");
         Check.That(play.Sounds.Contains("take"), "Taking it up can be heard.");
 
@@ -102,7 +102,7 @@ public static class PlayTests
         play.Walk(0, 0).Stand(2.5, 2.5).Hold(Items.Earth).PointAt(4, 2).Use().Step(0.1);
         Check.That(play.World.IsWall(4, 2), "The earth is placed again.");
         Check.Equal(Tiles.EarthWall, play.World.GetTile(TileLayer.Wall, 4, 2), "It is an earth wall.");
-        Check.Equal(0, play.Player.Hotbar.CountOf(Items.Earth), "It is no longer carried.");
+        Check.Equal(0, play.Player.Bag.CountOf(Items.Earth), "It is no longer carried.");
         Check.That(play.Sounds.Contains("place-earth"), "Placing it can be heard.");
     }
 
@@ -130,9 +130,9 @@ public static class PlayTests
         Check.That(play.Session.Building.CanPlace(earth, 3, 1), "Open ground beside the player takes one.");
 
         play.PointAt(2, 1).Use().Step(0.5);
-        Check.Equal(5, play.Player.Hotbar.CountOf(Items.Earth), "Trying to wall oneself in spends nothing.");
+        Check.Equal(5, play.Player.Bag.CountOf(Items.Earth), "Trying to wall oneself in spends nothing.");
         play.PointAt(3, 1).Step(0.1);
-        Check.Equal(4, play.Player.Hotbar.CountOf(Items.Earth), "Placing one spends one.");
+        Check.Equal(4, play.Player.Bag.CountOf(Items.Earth), "Placing one spends one.");
     }
 
     [Test]
@@ -141,19 +141,19 @@ public static class PlayTests
         Play play = Digger().Hold(Items.Torch).Stand(1.5, 2.5).PointAt(2, 1).Use();
         play.Step(GameSession.Tick);
         Check.Equal(Tiles.Torch, play.World.GetTile(TileLayer.Object, 2, 1), "A torch is set on the tile aimed at.");
-        Check.Equal(2, play.Player.Hotbar.CountOf(Items.Torch), "One of three is spent.");
+        Check.Equal(2, play.Player.Bag.CountOf(Items.Torch), "One of three is spent.");
         play.Use(false).Step(0.3);
 
         play.HoldNothing().Use();
         Check.That(play.StepUntil(() => play.World.GetTile(TileLayer.Object, 2, 1) == Tiles.None, 1), "A bare hand takes it up again.");
         play.Use(false);
-        Check.That(play.StepUntil(() => play.Player.Hotbar.CountOf(Items.Torch) == 3, 3), "And it comes back to the hotbar.");
+        Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Torch) == 3, 3), "And it comes back to the hotbar.");
     }
 
     [Test]
-    public static void TheHotbarStacksAndAPressIsSeenOnce()
+    public static void TheBagStacksAndAPressIsSeenOnce()
     {
-        var hotbar = new Hotbar();
+        var hotbar = new Bag();
         Check.Equal(0, hotbar.Add(Items.Earth, 150), "150 of earth fit.");
         Check.Equal(new ItemStack(Items.Earth, 99), hotbar[0], "The first slot fills to 99.");
         Check.Equal(new ItemStack(Items.Earth, 51), hotbar[1], "The rest go to the next.");
@@ -164,8 +164,9 @@ public static class PlayTests
         Check.Equal(40, hotbar.Take(1, 40), "Forty are taken from a slot.");
         Check.Equal(21, hotbar.Take(1, 40), "Then only what is left.");
         Check.That(hotbar[1].IsEmpty, "And the slot is empty.");
-        for (int i = 0; i < 20; i++) hotbar.Add(Items.WoodPick, 1);
-        Check.Equal(3, hotbar.Add(Items.WoodPick, 3), "When every slot is full, what does not fit is given back.");
+        for (int i = 0; i < Bag.Slots; i++) hotbar.Add(Items.WoodPick, 1);
+        Check.Equal(3, hotbar.Add(Items.WoodPick, 3), "When every slot of the bag is full, what does not fit is given back.");
+        Check.That(!hotbar.Fits(Items.WoodPick) && !hotbar.Fits(Items.Earth), "And nothing more fits.");
 
         var input = new PlayerInput { UseHeld = true, UsePressed = true, InteractPressed = true, Slot = 3, MoveX = 1 };
         PlayerInput seen = input.Seen();
@@ -219,8 +220,8 @@ public static class PlayTests
         for (int x = 4; x <= 6; x++) Check.That(play.World.IsOpen(x, 2), $"The tile ({x}, 2) is open: the tunnel is dug.");
         Check.That(play.World.IsWall(4, 1) && play.World.IsWall(4, 3), "The earth either side of it stands.");
         Check.Equal(Tiles.Torch, play.World.GetTile(TileLayer.Object, 5, 2), "A torch stands in it.");
-        Check.That(play.Player.Hotbar.CountOf(Items.Earth) >= 2, "The player took up the earth they walked over.");
-        Check.Equal(2, play.Player.Hotbar.CountOf(Items.Torch), "And has two torches left.");
+        Check.That(play.Player.Bag.CountOf(Items.Earth) >= 2, "The player took up the earth they walked over.");
+        Check.Equal(2, play.Player.Bag.CountOf(Items.Torch), "And has two torches left.");
 
         ulong second = Tunnel(out _);
         Check.Equal(first, second, "The same script, played again, gives the same world, player and drops.");
@@ -250,7 +251,7 @@ public static class PlayTests
                 play.Session.Input.AimX = play.Player.Body.X + intents.Between(-40.0, 40.0);
                 play.Session.Input.AimY = play.Player.Body.Y + intents.Between(-40.0, 40.0);
                 play.Session.Input.UseHeld = intents.Chance(0.7);
-                play.Session.Input.Slot = intents.Below(Hotbar.Slots);
+                play.Session.Input.Slot = intents.Below(Bag.Hotbar);
             }
             play.Session.Step();
         }

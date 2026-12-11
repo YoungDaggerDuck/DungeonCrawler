@@ -73,7 +73,7 @@ public static class FirstPlayableTests
 
         // ---- A new game ----
         Check.That(StartRoom.Covers(0, 0) && world.IsOpen(0, 0), "A new player stands in the start room, on open ground.");
-        Check.That(player.Hotbar.CountOf(Items.WoodPick) == 1 && player.Hotbar.CountOf(Items.Torch) == 8 && player.Hotbar.CountOf(Items.WoodSword) == 1 && player.Hotbar.CountOf(Items.WoodBow) == 1,
+        Check.That(player.Bag.CountOf(Items.WoodPick) == 1 && player.Bag.CountOf(Items.Torch) == 8 && player.Bag.CountOf(Items.WoodSword) == 1 && player.Bag.CountOf(Items.WoodBow) == 1,
             "They carry a pick, eight torches, a sword and a bow.");
         double dimmest = double.MaxValue;
         for (int y = -4; y <= 4; y++)
@@ -151,7 +151,7 @@ public static class FirstPlayableTests
             return false;
         }, 6), "And over what fell.");
         h.LetGo();
-        Check.Equal(2, player.Hotbar.CountOf(Items.Earth), "Each tile of earth that was dug is now carried.");
+        Check.Equal(2, player.Bag.CountOf(Items.Earth), "Each tile of earth that was dug is now carried.");
         Check.That(h.Sounds.Contains("take"), "Taking it can be heard.");
         Moment("through the earth");
 
@@ -175,7 +175,7 @@ public static class FirstPlayableTests
         Check.That(h.WalkTo(EarthNear.X - 0.5, EarthNear.Y - 0.5), "The player steps back.");
         h.Hold(Items.Earth).PointAtTile(EarthFar.X, EarthFar.Y).Click();
         Check.Equal(Tiles.EarthWall, world.GetTile(TileLayer.Wall, EarthFar.X, EarthFar.Y), "Earth that was dug is placed again where it stood.");
-        Check.Equal(1, player.Hotbar.CountOf(Items.Earth), "One is left.");
+        Check.Equal(1, player.Bag.CountOf(Items.Earth), "One is left.");
         Check.That(h.Sounds.Contains("place-earth"), "Placing can be heard.");
         Moment("earth placed again");
 
@@ -190,7 +190,7 @@ public static class FirstPlayableTests
         double nearBefore = TorchLight(world, NewTorch.X - 1, NewTorch.Y);
         h.Hold(Items.Torch).PointAtTile(NewTorch.X, NewTorch.Y).Click();
         Check.Equal(Tiles.Torch, world.GetTile(TileLayer.Object, NewTorch.X, NewTorch.Y), "The player sets a torch by the wall.");
-        Check.Equal(7, player.Hotbar.CountOf(Items.Torch), "It came out of what they carry.");
+        Check.Equal(7, player.Bag.CountOf(Items.Torch), "It came out of what they carry.");
         Check.That(TorchLight(world, NewTorch.X - 1, NewTorch.Y) > nearBefore + 0.8, "The floor beside it is bright.");
         var alone = new LightStamp();
         alone.Make(world, NewTorch.X + 0.5, NewTorch.Y + 0.5, Tiles.Of(Tiles.Torch).Light!.Reach);
@@ -286,8 +286,8 @@ public static class FirstPlayableTests
             return false;
         }, 12), "The player walks over everything that lies about.");
         h.LetGo();
-        Check.That(player.Hotbar.CountOf(Items.Moss) >= 1, "And carries what the creature left.");
-        Check.Equal(1, player.Hotbar.CountOf(Items.Fence), "And the fence that was the gate.");
+        Check.That(player.Bag.CountOf(Items.Moss) >= 1, "And carries what the creature left.");
+        Check.Equal(1, player.Bag.CountOf(Items.Fence), "And the fence that was the gate.");
         Moment("what it left");
 
         // ---- Out into the cave, to die, and to wake where they started ----
@@ -338,7 +338,7 @@ public static class FirstPlayableTests
         Check.That(Math.Abs(player.Body.X - startX) < 2 && Math.Abs(player.Body.Y - startY) < 2, "Where they started.");
         Check.Equal(player.MaxHealth, player.Health, "With all their health.");
         Check.That(player.SafeFor > 1, "And a moment of safety.");
-        Check.That(player.Hotbar.CountOf(Items.WoodPick) == 1 && player.Hotbar.CountOf(Items.WoodSword) == 1 && player.Hotbar.CountOf(Items.WoodBow) == 1 && player.Hotbar.CountOf(Items.Moss) >= 1,
+        Check.That(player.Bag.CountOf(Items.WoodPick) == 1 && player.Bag.CountOf(Items.WoodSword) == 1 && player.Bag.CountOf(Items.WoodBow) == 1 && player.Bag.CountOf(Items.Moss) >= 1,
             "Still carrying what they carried.");
         Check.That(h.Sounds.Contains("wake"), "Waking can be heard.");
         h.For(0.5);

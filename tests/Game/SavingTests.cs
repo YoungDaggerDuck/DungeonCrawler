@@ -57,7 +57,7 @@ public static class SavingTests
         }
         double aimX = choice.Between(-36.0, 36.0), aimY = choice.Between(-36.0, 36.0);
         bool use = choice.Chance(0.7);
-        int slot = choice.Chance(0.85) ? choice.Below(4) : choice.Below(Hotbar.Slots);
+        int slot = choice.Chance(0.85) ? choice.Below(4) : choice.Below(Bag.Hotbar);
         s.Input = new PlayerInput
         {
             MoveX = moveX, MoveY = moveY, AimX = player.Body.X + aimX, AimY = player.Body.Y + aimY,
@@ -183,7 +183,7 @@ public static class SavingTests
         OpenedWorld opened = SavedGame.Open(storage, "world-1", 3);
         Check.Equal(asBegun, opened.Session.Hash(), "Opened again before a tick is played, it is the world as begun.");
         Check.Equal(7, opened.Session.World.Seed, "Of its own seed, not the one a new world would have had.");
-        Check.That(opened.Session.Player.Hotbar.CountOf(Items.Torch) == 8, "The player carries what a new player carries.");
+        Check.That(opened.Session.Player.Bag.CountOf(Items.Torch) == 8, "The player carries what a new player carries.");
 
         opened.Dispose();
         using (OpenedWorld second = SavedGame.Begin(storage, 8))
@@ -509,7 +509,7 @@ public static class SavingTests
         GameSession s = opened.Session;
         Check.Equal("old", opened.Name, "A save of an older game, with only some of today's fields, opens.");
         Check.That(opened.Notices.Count == 0, $"With nothing to tell: what it lacked has its defaults. {string.Join(" | ", opened.Notices)}");
-        Check.Equal(new ItemStack(Items.Torch, 5), s.Player.Hotbar[0], "What it had is there.");
+        Check.Equal(new ItemStack(Items.Torch, 5), s.Player.Bag[0], "What it had is there.");
         Check.That(s.World.GetChunk(0, 0) != null && s.World.ChunkCount == 49, $"The world round the player is made before the first tick ({s.World.ChunkCount} chunks).");
         s.Step();
         Check.That(opened.Saving.SaveNow().Done && File.ReadAllText(file).Contains("\"nextShot\"", StringComparison.Ordinal), "Saved again, it is written with every field of today.");

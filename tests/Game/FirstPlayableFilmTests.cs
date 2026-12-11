@@ -20,8 +20,7 @@ public static class FirstPlayableFilmTests
     public static void TheFirstPlayableIsPlayedInAFilmOfFrames(Renderer2D renderer)
     {
         var art = new ArtLibrary();
-        var hotbar = new HotbarView(art, Tests.Engine.TextTests.Tiny);
-        var health = new HealthView();
+        var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         var frames = new List<(string Name, PixelCanvas Picture)>();
         WorldRenderer? worldRenderer = null;
         using var canvas = new GpuCanvas(renderer, Hands.Width, Hands.Height, depth: true);
@@ -34,8 +33,7 @@ public static class FirstPlayableFilmTests
             Scene scene = h.Playing.Scene;
             renderer.Begin(canvas);
             worldRenderer.Draw(view, h.Session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
-            hotbar.Draw(renderer, HotbarLayout.For(view.Width, view.Height, view.S), h.Player);
-            health.Draw(renderer, HealthLayout.For(view.S), h.Player);
+            h.Playing.Interface.Draw(renderer, lettering, art, h.Playing.Notices, view, h.Mouse);
             renderer.End();
             worldRenderer.PaintAhead(view, h.Player.Body.VX, h.Player.Body.VY);
         }

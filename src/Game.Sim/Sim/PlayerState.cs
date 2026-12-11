@@ -15,7 +15,7 @@ public readonly record struct PlayerState
     public double SafeFor { get; init; }
     public double FlashFor { get; init; }
 
-    /// <summary>The hotbar slot held.</summary>
+    /// <summary>The slot of the hotbar held.</summary>
     public int Slot { get; init; }
 
     /// <summary>Seconds until the next use, and since the last.</summary>
@@ -26,9 +26,27 @@ public readonly record struct PlayerState
     public double DeadFor { get; init; }
     public int Deaths { get; init; }
 
-    /// <summary>What is in each slot of the hotbar, by slot.</summary>
+    /// <summary>What is in each slot of the bag, by slot; the first ten are the hotbar.</summary>
     public ItemStack[] Slots { get; init; }
+
+    /// <summary>
+    /// What a save had the player hold and no slot could take as it is read now (something worn where it is not
+    /// worn any more, with the bag full): laid at the player's feet as the world opens (<c>SavedGame.Open</c>,
+    /// once the drops kept are back). Never saved: a save holds every stack in its slot.
+    /// </summary>
+    public ItemStack[]? Loose { get; init; }
+
+    /// <summary>A stack lifted out of the bag and not yet put down, and the slot it came from (−1 for none).</summary>
+    public ItemStack Lifted { get; init; }
+    public int LiftedFrom { get; init; }
 
     /// <summary>A blow begun and not yet landed.</summary>
     public Swing? Swing { get; init; }
+
+    /// <summary>Glow, from 0 to its most (Content's GlowStore).</summary>
+    public double Glow { get; init; }
+
+    /// <summary>Experience in each skill, by the order of Content's Skills; and art pixels walked since walking last gave some.</summary>
+    public int[] Experience { get; init; }
+    public double Walked { get; init; }
 }

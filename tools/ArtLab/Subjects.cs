@@ -1,6 +1,7 @@
 // What the lab looks at: our own art, painted fresh in the scenes it is to be judged in, and the measured
 // parts of the owner's reference pictures (docs/art/references/parts, cut out by
-// tools/artlab/prepare_references.py).
+// tools/artlab/prepare_references.py). This file holds the world's subjects; the interface's, shown but not
+// scored, are in Subjects.Interface.cs.
 //
 // Our terrain is painted by the game's own painter from small worlds written as text, so what is measured is
 // what the game shows. Colour is compared under a torch (Subject.Lit).
@@ -16,7 +17,7 @@ using Game.Worlds;
 
 namespace ArtLab;
 
-public static class Subjects
+public static partial class Subjects
 {
     const int TS = World.TS;
 
@@ -190,6 +191,7 @@ public static class Subjects
                 subjects.Add(new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true });
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
+        subjects.AddRange(Interface(art));
         return subjects;
     }
 

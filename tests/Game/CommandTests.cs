@@ -1,0 +1,219 @@
+// Tests of the developer's console (Game.Sim's Commands.cs and its parts): reading a line, finding a kind by
+// its name, its title or its beginning, and answering a near miss; /give, /spawn, /time and /time pass,
+// /find and /help, each carried out at the start of the next tick and answered with a note.
+
+using Engine.Testing;
+using Game.Content;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class CommandTests
+{
+    const int TS = World.TS;
+
+    static Play Room() => new Play(new TextMap(
+        "################",
+        "#..............#",
+        "#..............#",
+        "#......@.......#",
+        "#..............#",
+        "#..............#",
+        "################")).AimAt(12.5, 3.5);
+
+    [Test]
+    public static void ALineIsReadIntoACommandANameAndACount()
+    {
+        Play play = Room();
+        Note given = play.Command("/give wooden pick 2");
+        Check.That(given.Kind == NoteKind.Reply && play.Player.Bag.CountOf(Items.WoodPick) == 2, $"A name of two words and a count: {given.Text}");
+        Check.Equal("Gave 2 wooden picks.", given.Text, "And it says what it gave, in words.");
+        Check.Equal("Gave 1 torch.", play.Command("/give Torch").Text, "By its title, in any case, and one if no count is given.");
+        Check.Equal("Gave 3 moss.", play.Command("/GIVE moss 3").Text, "The command in any case, and a word that has no plural.");
+        Check.Equal("Gave 5 wooden swords.", play.Command("/give wood-sword 5").Text, "By its name with its dash.");
+        Check.Equal("Gave 1 wooden bow.", play.Command("/give wooden b").Text, "By the beginning of one title alone.");
+        Check.Equal("Gave 4 earth.", play.Command("   /give   earth   4  ").Text, "Spaces about the words do not matter.");
+
+        int carried = Carried(play.Player.Bag);
+        Note wood = play.Command("/give wood");
+        Check.Equal(NoteKind.Refused, wood.Kind, "A beginning that fits more than one kind is refused.");
+        Check.Equal("'wood' could be wood-pick, wood-sword or wood-bow.", wood.Text, "And it names each it could be, to choose from.");
+        Check.Equal("'moss-' could be moss-hood, moss-tunic or moss-leggings.", play.Command("/give moss-").Text,
+            "The kinds a beginning fits are named by what can be typed, in the table's order.");
+        Check.Equal(carried, Carried(play.Player.Bag), "Nothing was given by a name that fit several.");
+        Check.Equal("There is no item 'stne'. Did you mean stone?", play.Command("/give stne").Text, "A near miss is answered with the name nearest.");
+        Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 1000").Text, "A count past the most is refused.");
+        Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 0").Text, "So is none.");
+        Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 99999999999").Text, "And a count too long to read.");
+        Check.Equal(NoteKind.Refused, play.Command("/give").Kind, "Nothing to give is refused.");
+        Check.Equal("A command begins with a /. /help lists them.", play.Command("give earth").Text, "A line without its / is no command.");
+        Check.Equal("Type a command after the /. /help lists them.", play.Command("/").Text, "Nor is a / alone.");
+        Check.Equal("There is no command /gve. Did you mean /give? /help lists them.", play.Command("/gve stone").Text, "An unknown command is refused with the nearest.");
+        Check.Equal("There is no command /dance. /help lists them.", play.Command("/dance").Text, "One near none is refused without a guess.");
+    }
+
+    [Test]
+    public static void GiveFillsTheBagAndLeavesTheRestAtTheFeet()
+    {
+        Play play = Room();
+        for (int i = 0; i < Bag.Slots - 1; i++) play.Player.Bag.Put(i, new ItemStack(Items.Moss, 99));
+        Note note = play.Command("/give stone 150");
+        Check.Equal("Gave 150 stone: 51 lie at your feet.", note.Text, "What fits goes into the bag, and the answer says what did not.");
+        Check.Equal(99, play.Player.Bag.CountOf(Items.Stone), "The last slot is full of it.");
+        Drop drop = play.Session.Drops.All.Single();
+        Check.That(drop.Item == Items.Stone && drop.Count == 51, "The rest is one drop.");
+        Check.That(Math.Abs(drop.Body.X - play.Player.Body.X) < 1e-9 && Math.Abs(drop.Body.Y - play.Player.Body.Y) < 1e-9, "Lying where the player stands, with nothing left to chance.");
+        Check.Equal("Gave 1 stone: 1 lies at your feet.", play.Command("/give stone").Text, "One that does not fit lies there too.");
+    }
+
+    [Test]
+    public static void SpawnBringsCreaturesNearTheAimAndNeverUnderThePlayer()
+    {
+        Play play = Room();
+        Note note = play.Command("/spawn mossback 3");
+        Check.Equal("Spawned 3 mossbacks.", note.Text, "It says how many it brought.");
+        List<Mob> mobs = [.. play.Session.Mobs.All];
+        Check.Equal(3, mobs.Count, "Three are in the world.");
+        int px = (int)(play.Player.Body.X / TS), py = (int)(play.Player.Body.Y / TS);
+        foreach (Mob mob in mobs)
+        {
+            int mx = (int)(mob.Body.X / TS), my = (int)(mob.Body.Y / TS);
+            int d2 = (mx - px) * (mx - px) + (my - py) * (my - py);
+            Check.That(d2 >= Commands.SpawnNearest * Commands.SpawnNearest && d2 <= Commands.SpawnFarthest * Commands.SpawnFarthest, $"Each is two to eight tiles from the player: ({mx}, {my}).");
+            Check.That(play.World.IsOpen(mx, my), "On open ground.");
+        }
+        Check.That(mobs[0].Body.X == 12.5 * TS && mobs[0].Body.Y == 3.5 * TS, "The first is on the tile aimed at.");
+        Check.That(mobs.Select(m => (m.Body.X, m.Body.Y)).Distinct().Count() == 3, "Each on a tile of its own.");
+
+        Play again = Room();
+        again.Command("/spawn mossback 3");
+        Check.That(again.Session.Mobs.All.Select(m => (m.Body.X, m.Body.Y)).SequenceEqual(mobs.Select(m => (m.Body.X, m.Body.Y))), "The same line in the same place spawns the same, with no chance drawn.");
+
+        Check.Equal("Ask for 1 to 20 creatures at a time.", play.Command("/spawn mossback 21").Text, "More than twenty at once is refused.");
+        Check.Equal(NoteKind.Refused, play.Command("/spawn dragon").Kind, "A creature there is not is refused.");
+
+        var tight = new Play(new TextMap("#######", "#..@..#", "#######")).AimAt(5.5, 1.5);
+        Check.Equal("Spawned 2 mossbacks: there was no room for more.", tight.Command("/spawn mossback 5").Text, "In a tunnel, only where there is open ground two tiles off.");
+        var none = new Play(new TextMap("#####", "#.@.#", "#####"));
+        Check.Equal("There is no open ground near you to spawn on.", none.Command("/spawn mossback").Text, "And with none, it is refused.");
+    }
+
+    [Test]
+    public static void TimeSaysTheClockAndLetsTimePass()
+    {
+        Play play = Room();
+        play.Step(83.5);
+        Check.Equal("Played 1:23 (5,011 ticks).", play.Command("/time").Text, "It says how long the world has been played, and the ticks, counting the tick that carried it out.");
+
+        play.Walk(1, 0);
+        Check.Equal("2 seconds pass.", play.Command("/time pass 2s").Text, "Time asked to pass says so.");
+        double x = play.Player.Body.X;
+        play.Step(1.9);
+        Check.That(Math.Abs(play.Player.Body.X - x) < 0.5, "While it passes, the player stands still though they walk.");
+        play.Step(0.2);
+        Check.That(play.Session.Passing == 0, "Then it is over.");
+        double after = play.Player.Body.X;
+        play.Step(0.3);
+        Check.That(play.Player.Body.X > after + 4, "And the player walks again.");
+
+        Check.Equal("1 minute passes.", play.Command("/time pass 1m").Text, "In minutes.");
+        Check.Near(60 - GameSession.Tick, play.Session.Passing, 1e-9, "As seconds still to pass: the tick that carried it out was the first of them.");
+        Check.Equal("90 seconds pass.", play.Command("/time pass 90").Text, "Seconds with no unit; a new span replaces what was left.");
+        Check.Equal(NoteKind.Refused, play.Command("/time pass 11m").Kind, "More than ten minutes is refused.");
+        Check.Equal(NoteKind.Refused, play.Command("/time pass soon").Kind, "So is what is not a span.");
+        Check.Equal(NoteKind.Refused, play.Command("/time fly").Kind, "And anything else after /time.");
+    }
+
+    [Test]
+    public static void FindSaysWhereTheNearestIs()
+    {
+        var play = new Play(new TextMap(
+            "##########",
+            "#........#",
+            "#..@.....#",
+            "#........#",
+            "##########"));
+        play.World.SetTile(TileLayer.Object, 7, 1, Tiles.Torch);
+        play.World.SetTile(TileLayer.Object, 1, 3, Tiles.Torch);
+        Note torch = play.Command("/find torch");
+        Check.That(torch.Kind == NoteKind.Found && (torch.X, torch.Y) == (1, 3), $"The nearest of a kind of tile: {torch.Text}");
+        Check.Equal("The nearest torch is 2 tiles west and 1 south, at (1, 3).", torch.Text, "The way is said in tiles and where it is.");
+
+        Mob mob = play.Spawn(Creatures.Mossback, 8.5, 3.5);
+        Note found = play.Command("/find mossback");
+        Check.That(found.Kind == NoteKind.Found && (found.X, found.Y) == ((int)(mob.Body.X / TS), (int)(mob.Body.Y / TS)), $"A creature: {found.Text}");
+        play.Session.Drops.Spawn(Items.Moss, 2, 5.5 * TS, 1.5 * TS);
+        Note moss = play.Command("/find moss");
+        Check.Equal((5, 1), (moss.X, moss.Y), "An item lying on the ground.");
+        Check.Equal("The nearest stone wall is 2 tiles north, at (3, 0).", play.Command("/find stone wall").Text, "A tile by its title of two words; of two as near, the one further north.");
+        Check.Equal("The start is where you stand, at (3, 2).", play.Command("/find start").Text, "The start, where the player wakes.");
+        Check.Equal("This cave has no chambers: it was not made from a plan.", play.Command("/find chamber").Text, "A world written by hand has no chambers.");
+        Check.Equal("There is no earth wall in the cave about you.", play.Command("/find earth wall").Text, "What is not there is said plainly.");
+        Check.Equal(NoteKind.Refused, play.Command("/find nothing-at-all").Kind, "A name of nothing is refused.");
+
+        GameSession game = NewGame.Start(1);
+        var notes = new List<Note>();
+        game.Noted += notes.Add;
+        game.Orders.Add(Order.Command("/find chamber"));
+        game.Step();
+        Check.That(notes.Count == 1 && notes[0].Kind == NoteKind.Found, $"A world of a plan finds its nearest chamber: {notes.FirstOrDefault().Text}");
+        Chamber nearest = game.Generation.Plan!.Chambers.OrderBy(c => c.X * c.X + c.Y * c.Y).First();
+        Check.Equal((nearest.X, nearest.Y), (notes[0].X, notes[0].Y), "The one nearest the player.");
+
+    }
+
+    [Test]
+    public static void HelpListsEveryCommandAndSaysMoreOfOne()
+    {
+        Play play = Room();
+        Note list = play.Command("/help");
+        foreach ((string name, _, _) in Commands.All)
+            Check.That(list.Text.Contains("/" + name), $"/help names /{name}.");
+        foreach ((string name, string usage, string says) in Commands.All)
+        {
+            Note more = play.Command("/help " + name);
+            Check.Equal($"{usage}: {says}", more.Text, $"/help {name} says how it is typed and what it does.");
+            Check.That(says.EndsWith('.') && usage.StartsWith("/" + name), $"Each command in the table has a usage and a sentence: {name}.");
+        }
+        Check.Equal(play.Command("/help give").Text, play.Command("/help /give").Text, "A command asked of with its / is the same.");
+        Check.Equal(NoteKind.Refused, play.Command("/help gvie").Kind, "Help of a command there is not is refused.");
+    }
+
+    [Test]
+    public static void ACommandIsCarriedOutAtTheNextTickAndChangesNothingBefore()
+    {
+        Play play = Room();
+        play.Ask(Order.Command("/give earth 9"));
+        Check.Equal(0, play.Player.Bag.CountOf(Items.Earth), "Asked for, nothing is given yet.");
+        Check.Equal(0, play.Notes.Count, "Nor said.");
+        play.Session.Step();
+        Check.Equal(9, play.Player.Bag.CountOf(Items.Earth), "At the next tick it is.");
+    }
+
+    [Test]
+    public static void ALineIsCompletedWithWhatItsCommandTakes()
+    {
+        static string Completed(string line) => string.Join(", ", Commands.Complete(line));
+        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
+            "After /give, only items: not the mossback, which is a creature.");
+        Check.Equal("/spawn mossback", Completed("/spawn mo"), "After /spawn, only creatures.");
+        Check.Equal("/find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings", Completed("/find mo"),
+            "After /find, tiles, creatures and items.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
+        Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
+        Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");
+        Check.Equal("", Completed("/glow 2") + Completed("/dance m"), "Nor what a command takes no name for, or an unknown command's.");
+        Check.Equal("/give, /glow", Completed("/g"), "A command's own name, after the /.");
+    }
+
+    // How many things a bag holds, in all its slots.
+    static int Carried(Bag bag)
+    {
+        int count = 0;
+        for (int i = 0; i < Bag.AllSlots; i++) count += bag[i].Count;
+        return count;
+    }
+}

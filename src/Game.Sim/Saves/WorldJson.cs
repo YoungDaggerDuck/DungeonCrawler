@@ -35,6 +35,7 @@ public static class WorldJson
             w.WriteString("begun", begun);
             ThingsJson.Number(w, "clock", s.Clock);
             w.WriteNumber("tick", s.TickNo);
+            ThingsJson.Number(w, "passing", s.Passing);
             w.WriteNumber("random", s.Random.State);
             w.WriteNumber("nextMob", s.Mobs.NextId);
             w.WriteNumber("nextDrop", s.Drops.NextId);
@@ -74,7 +75,7 @@ public static class WorldJson
         JsonFields f = JsonFields.Parse(bytes, notes, "world");
         int format = f.Whole("format", Format);
         if (format > Format) throw new NotSupportedException($"it was saved by a newer version of the game (format {format}; this one reads {Format})");
-        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops");
+        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -108,6 +109,7 @@ public static class WorldJson
         {
             Plan = plan, Save = save, Seed = seed, BegunWith = f.Whole("begunWith", 0),
             Begun = f.Text("begun", ""), Clock = Math.Max(0, f.Number("clock", 0)), Tick = Math.Max(0, f.Long("tick", 0)),
+            Passing = Math.Clamp(f.Number("passing", 0), 0, Commands.MostPassing),
             Random = f.Bits("random", 0), NextMob = nextMob, NextDrop = nextDrop, NextShot = Math.Max(1, f.Whole("nextShot", 1)),
             Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Notes = notes,
         };

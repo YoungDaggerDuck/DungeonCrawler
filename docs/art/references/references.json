@@ -4,7 +4,8 @@
   "groups": {
     "cohesive": "Whole scenes: how terrain, things, figures, light and dark sit together on one screen.",
     "terrain": "Ground, walls and what grows: taken alone, and as named parts of the cohesive scenes.",
-    "creatures": "Figures and creatures: proportions, shading, facings and movement."
+    "creatures": "Figures and creatures: proportions, shading, facings and movement.",
+    "interface": "The interface: the hotbar's slots, the bars, the labels; their proportions only, for our own design."
   },
   "pictures": [
     {
@@ -13,7 +14,8 @@
       "group": "cohesive",
       "also": [
         "terrain",
-        "creatures"
+        "creatures",
+        "interface"
       ],
       "what": "A torch-lit clay cave room with its walls, a boulder, a figure and the interface.",
       "source": "game screenshot; the owner names Core Keeper as the model",
@@ -116,7 +118,8 @@
       "file": "cohesive/08-base-farm.webp",
       "group": "cohesive",
       "also": [
-        "terrain"
+        "terrain",
+        "interface"
       ],
       "what": "A built base: plots of crops, floors of several kinds, machines and the interface.",
       "source": "game screenshot; the owner names Core Keeper as the model",
@@ -253,7 +256,8 @@
       "file": "terrain/20-dug-tunnel.jpg",
       "group": "terrain",
       "also": [
-        "cohesive"
+        "cohesive",
+        "interface"
       ],
       "what": "A tunnel dug through earth in the dark: a passage east to west one tile wide, and one north to south, lit only by what the player carries.",
       "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",
@@ -283,7 +287,8 @@
       "file": "terrain/22-pink-room.jpg",
       "group": "terrain",
       "also": [
-        "cohesive"
+        "cohesive",
+        "interface"
       ],
       "what": "A lit cave of pink ground: the wall north of it with its face, the walls east and south of it seen from above, and a pale block dug into.",
       "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",
@@ -297,7 +302,8 @@
       "file": "terrain/23-sand-blocks.jpg",
       "group": "terrain",
       "also": [
-        "cohesive"
+        "cohesive",
+        "interface"
       ],
       "what": "Groups of sand-coloured wall blocks on open ground in dim light, each with its dark top and its face.",
       "source": "game screenshot taken on a phone, cropped to the game's picture; the owner names Core Keeper as the model",

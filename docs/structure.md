@@ -28,7 +28,8 @@ beside its executable, into `fonts/`.
 ## The layers
 
 Inside `Game.Sim` and `Game.Client` the layers are folders, and a lower one never names a higher one
-(`tests/Game/LayersTests.cs` reads the source to check the simulation's):
+(`tests/Game/LayersTests.cs` reads the source to check the simulation's, and
+`LayoutTests.TheClientsLayersNeverCallUp` the client's):
 
 ```
 Game.Sim/Content     what things are: tables of records. Data only            Tiles.cs, TileKind.cs
@@ -40,8 +41,8 @@ Game.Sim/Saves       worlds kept in files: opening, saving, region files        
 Game.Client/Art      every picture of a thing, painted in code                ArtLibrary.cs is the one door
 Game.Client/Art/Terrain  ground and walls, painted from the world             TerrainPainter.cs, TerrainLooks.cs
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
-Game.Client/Input    keys, mouse and gamepad turned into the player's intents   Controls.cs
-Game.Client/Ui       the interface, drawn from a layout                         HotbarLayout.cs, HotbarView.cs
+Game.Client/Ui       the interface, drawn from one layout; it acts on input first  Layout.cs, Interface.cs, BagView.cs
+Game.Client/Input    what the interface did not take, turned into intents       Controls.cs (reads Ui's Taken)
 Game.Client/Program  the game without its window, the window, the command line  Playing.cs, App.cs, Ticker.cs
 ```
 
@@ -279,11 +280,82 @@ session, each between where it was a tick ago and where it is now. A thing of th
 and knows nothing of being drawn.
 Shown by: `src/Game.Client/Program/Ticker.cs`, `src/Game.Client/Rendering/Scene.cs`, `tests/Game/PlayFilmTests.cs`.
 
-### The interface is drawn from a layout
+### The interface is drawn from one layout
 
-A layout is a record of every position, worked out from the window's size and the interface's scale. Drawing
-and clicking read the same record. The interface acts on input first, and a click it takes never reaches the world.
-Shown by: `src/Game.Client/Ui/HotbarLayout.cs`, `HotbarView.cs`, `src/Game.Client/Program/Playing.cs` (`Update`).
+One record of every position (`Layout`, in parts by subject), worked out from the window's size and the
+interface-size setting, kept until either changes. Drawing, clicking (`Layout.At`) and the gamepad's focus
+(`Layout.Focusable`, `Navigation`) read the same rectangles. Every view draws through `IPainter` and
+`Lettering`, so the interface paints alike on the screen and on a picture of the CPU (tests, the art lab).
+Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Lettering.cs`, `tests/Game/LayoutTests.cs`.
+
+### No window but the pause menu covers the player
+
+The chat stops short of the middle of the window; while the inventory and the page above it are open, the
+camera eases the player into the part of the window they leave free (`Layout.Free`, `Camera.Lead`). On any
+frame where the eased view would leave the player under a window (`Layout.Covers`), the lead is set at once
+(`Camera.SnapLead`, in `Playing.Compose`). A new window says what it leaves free, or keeps off the middle, and
+is named in `Layout.Covers`; `CoverTests` checks every size and every frame from the opening on.
+Shown by: `src/Game.Client/Ui/Layout.World.cs`, `Layout.Chat.cs`, `src/Game.Client/Rendering/Camera.cs`, `src/Game.Client/Program/Playing.cs`, `tests/Game/CoverTests.cs`.
+
+### A frame makes nothing new
+
+What is drawn every frame is made once and kept: counts and levels as words (`Figures`, a table filled in its
+type's start-up), lines broken and their widths (`Lettering.Wrap`), the chat line's fit (`LineFit`, the chat's
+own), the gamepad's focus lists; a line of text is laid out into a struct (`IGlyphSink`) rather than a closure;
+flags are tested with `&`, since `Enum.HasFlag` boxes until the JIT optimises a method; a method run each frame
+has no lambda that captures, since it is made as the method begins. The window's reading of the hardware fills
+two kept frames in turn (`InputState.Read`). `InterfaceCostTests` counts all that 240 frames with the bag
+open, or 240 readings, allocate, and fails them on a byte.
+
+What is kept is an instance's, never a static that changes (guide §2). `LayersTests.NothingStaticChangesAfterStartUp`
+holds it two ways. By reflection over Engine.Core, Engine.Fna, Game.Sim and Game.Client (the compiler's own
+types and the StbTrueTypeSharp sources passed over): every static field is readonly or a constant, and no
+static property has a setter. And from the source, every file of it, with static constructors and the statics'
+first values taken out as start-up: no readonly static table is written into by an index or a member, changed
+by a method of its own or by `Array`'s, handed on by `ref` or taken as a span; and a table that can grow (a
+collection that is not an array, a builder) is not handed on at all, so one passed to be read has a type that
+cannot grow (`CreatureArt.MossbackPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
+read: the test cannot follow it in.
+Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/LayersTests.cs`.
+
+### What is worn and what is learnt are the bag's and the player's
+
+Gear slots are slots of the bag after its forty (`Bag.FirstGear`), each taking only what is worn there
+(`ItemKind.Wear`); the bag's rules cover them. Skills are the player's experience by use (`Player.Train`), a
+level worked out from it by the table (`Skills.LevelOf`). Glow is the player's, its name and numbers in one
+file (`GlowStore`). All are saved with defaults and hashed.
+Shown by: `src/Game.Sim/Sim/Bag.cs`, `Content/Wear.cs`, `Content/Skills.cs`, `Content/GlowStore.cs`, `tests/Game/GearTests.cs`, `SkillTests.cs`, `GlowTests.cs`.
+
+### The interface acts first, and says what it took
+
+Each frame the interface reads the input before anything else (`Interface.Update`), opens and shuts windows,
+and gives back what it took (`Taken`); the controls leave that alone. A press belongs to where it began, each
+button and the trigger on its own (`Taken.LeftButton`, `RightButton`, `Trigger`); one begun while a window was
+open at the start of the frame stays the interface's until it is let go, even if that window shut with it. A
+window's state is the interface's; what changes the world is an order.
+Shown by: `src/Game.Client/Ui/Interface.Input.cs`, `Taken.cs`, `src/Game.Client/Input/Controls.cs`, `src/Game.Client/Program/Playing.cs` (`Update`).
+
+### What the interface asks of the world is an order
+
+An order (a click on a slot, a throw, a line of the console) is queued in the session and carried out at the
+start of the next tick, in the order given (`Orders`). Orders are input: never saved, never hashed. The
+interface shows the bag as the waiting orders will leave it (`Orders.Preview`). Tests write orders directly.
+Shown by: `src/Game.Sim/Sim/Order.cs`, `Orders.cs`, `Bag.Moves.cs`, `tests/Game/OrderTests.cs`, `tests/Support/Play.cs` (`Ask`).
+
+### The session tells, the interface shows
+
+What the player should be told (what was taken up, no room, too hard, the console's answers) is a note the
+session raises as an event (`GameSession.Noted`); nothing in the simulation reads it back. The interface keeps
+what it shows on real time, so it fades while paused too.
+Shown by: `src/Game.Sim/Sim/Note.cs`, `src/Game.Client/Ui/Notes.cs`, `Chat.cs`.
+
+### The developer's console is the simulation's
+
+A command is a line of the chat that begins with a /, sent as an order; the session carries it out and answers
+with a note. Each command is a file of its own, chosen by a switch on its first word; kinds are found by name,
+title or beginning, and a beginning of several is answered with them to choose from.
+No command draws from the random source.
+Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts, `tests/Game/CommandTests.cs`.
 
 ### Content names things by string
 
@@ -376,8 +448,11 @@ Shown by: `src/Game.Sim/Sim/Hashing.cs`, `tests/Game/SavingTests.cs`.
 `new TempFolder(name)` is an empty folder under `build/tmp`, taken away when the test is done. A test of the
 window's saving gives `App.Open` that folder with `--data`, and the seed new worlds get. A test that saves on
 the worker ends with `SaveNow` and lets go of its world before its folder is taken away, or the worker writes
-the folder again.
-Shown by: `tests/Support/TempFolder.cs`, `tests/Game/SavedWindowTests.cs`.
+the folder again. A test of what happens while a save is being written holds the worker at its start
+(`Saving.HoldWrites`, a seam for tests alone) rather than count on it being slow, and lets go of it in a
+`finally`.
+Shown by: `tests/Support/TempFolder.cs`, `tests/Game/SavedWindowTests.cs`, `tests/Game/InterfaceTests.cs`
+(`APauseWhileASaveIsBeingWrittenSavesWhenItHasFinished`).
 
 ### The player is told in a sentence, and the console in full
 

@@ -9,21 +9,6 @@ using Game.Worlds;
 
 namespace Game.Sim;
 
-public enum Strike
-{
-    /// <summary>There was nothing there to strike.</summary>
-    Nothing,
-
-    /// <summary>The tool is too weak for it: nothing was taken.</summary>
-    TooWeak,
-
-    /// <summary>It was hurt and still stands.</summary>
-    Hurt,
-
-    /// <summary>It broke, and left what it leaves.</summary>
-    Broke,
-}
-
 public sealed class Digging
 {
     /// <summary>Seconds without a strike after which a struck tile is whole again.</summary>
@@ -91,8 +76,8 @@ public sealed class Digging
         return struck.TryGetValue((target.Layer, x, y), out Struck? state) ? state.Left / (double)target.Kind.Health : 1;
     }
 
-    /// <summary>One strike at a tile with some harm.</summary>
-    public Strike Strike(int x, int y, int harm)
+    /// <summary>One strike at a tile with some harm. Too weak or not is by the harm alone; what it takes is times as much (the digging skill).</summary>
+    public Strike Strike(int x, int y, int harm, double times = 1)
     {
         if (TargetAt(x, y) is not { } target) return Sim.Strike.Nothing;
         (TileLayer layer, TileKind kind) = target;
@@ -104,7 +89,7 @@ public sealed class Digging
         }
 
         if (!struck.TryGetValue((layer, x, y), out Struck? state)) struck[(layer, x, y)] = state = new Struck { Left = kind.Health };
-        state.Left -= harm - kind.Threshold;
+        state.Left -= (int)Math.Round((harm - kind.Threshold) * times);
         state.Since = 0;
         if (state.Left > 0)
         {

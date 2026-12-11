@@ -1,0 +1,35 @@
+// An order: what the interface asks of the session, beside the player's intents (PlayerInput.cs). Orders are
+// queued (Orders.cs) and carried out at the start of the next tick, in the order given, so that what a click
+// does is decided by the simulation's own steps and the same orders at the same ticks play out the same.
+// Like intents they are input: never saved and never hashed. Tests write them directly.
+
+namespace Game.Sim;
+
+/// <param name="Kind">What is asked.</param>
+/// <param name="Slot">The slot of the bag it is about, or the hotbar's slot for a swap's other side (Other).</param>
+/// <param name="Other">For a swap, the slot of the hotbar.</param>
+/// <param name="Right">For a click, the right button; for a throw, one alone.</param>
+/// <param name="Text">For a command, the line typed.</param>
+public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -1, bool Right = false, string Text = "")
+{
+    /// <summary>A click on a slot of the bag.</summary>
+    public static Order Click(int slot, bool right = false) => new(OrderKind.Click, slot, Right: right);
+
+    /// <summary>Shift and a click: a stack moved between the hotbar and the rest of the bag.</summary>
+    public static Order QuickMove(int slot) => new(OrderKind.QuickMove, slot);
+
+    /// <summary>A number key over a slot: that slot swapped with a slot of the hotbar.</summary>
+    public static Order Swap(int slot, int hotbarSlot) => new(OrderKind.Swap, slot, hotbarSlot);
+
+    /// <summary>A click outside the bag with a stack lifted: all of it thrown, or one.</summary>
+    public static Order Throw(bool one = false) => new(OrderKind.Throw, Right: one);
+
+    /// <summary>The lifted stack put back, as the bag closes.</summary>
+    public static Order PutBack() => new(OrderKind.PutBack);
+
+    /// <summary>A line of the developer's console.</summary>
+    public static Order Command(string line) => new(OrderKind.Command, Text: line);
+
+    /// <summary>True for an order that only moves stacks within the bag: what the interface's preview shows.</summary>
+    public bool MovesInTheBag => Kind is OrderKind.Click or OrderKind.QuickMove or OrderKind.Swap or OrderKind.PutBack or OrderKind.Throw;
+}

@@ -1,50 +1,30 @@
-// Draws the notices (Notices.cs) where their layout says (NoticeLayout.cs): each a few lines of text with a
-// dark outline, so it reads over anything (engine guide §9), centred, the newest first. A notice fades out in
-// its last second. Lines are broken between words to fit the layout's width.
+// Draws the notices (Notices.cs) in the band the layout gives them (Layout.Hud.cs): each a few lines of text
+// ringed dark, so it reads over anything (engine guide §9), centred, the newest first. A notice fades out in
+// its last second. Lines are broken between words to fit the band, as evenly as they fit (Lettering.Wrap), and
+// only whole lines that fit above any open window are drawn.
 
 using Engine.Graphics;
-using Engine.Text;
 using Game.Art;
 
 namespace Game.Ui;
 
-public sealed class NoticeView(Font font)
+public static class NoticeView
 {
-    public void Draw(Renderer2D renderer, NoticeLayout layout, Notices notices)
+    public static void Draw(IPainter painter, Lettering lettering, Layout layout, Notices notices, double bottom)
     {
-        int s = layout.Scale, i = 0;
-        double size = NoticeLayout.TextSize * s, y = layout.Area.Y + NoticeLayout.Line * s;
-        foreach (string text in notices.Showing)
+        int s = layout.Scale;
+        double y = layout.Notices.Y;
+        for (int i = 0; i < notices.Count; i++)
         {
-            byte alpha = (byte)Math.Round(255 * notices.Fade(i++));
-            foreach (string line in Lines(text, size, layout.Area.W))
+            double fade = notices.Fade(i);
+            IReadOnlyList<(string Text, double Width)> lines = lettering.Wrap(notices.TextOf(i), layout.Notices.W, s);
+            for (int l = 0; l < lines.Count; l++)
             {
-                double x = layout.Area.X + (layout.Area.W - font.Measure(line, size)) / 2;
-                x = Math.Round(x / s) * s;
-                renderer.StrokeText(font, line, x, y, size, Palette.Ink.WithAlpha(alpha), s);
-                renderer.FillText(font, line, x, y, size, Palette.Bone[3].WithAlpha(alpha));
-                y += NoticeLayout.Line * s;
+                if (y + Layout.Line * s > bottom) return;
+                lettering.Write(painter, lines[l].Text, layout.Notices.CenterX - lines[l].Width / 2, y + Layout.Line * s - 2 * s, s, InterfaceArt.Letters, fade);
+                y += Layout.Line * s;
             }
-            y += NoticeLayout.Between * s;
+            y += 4 * s;
         }
-    }
-
-    /// <summary>A notice broken between words into lines no wider than a width, at a size.</summary>
-    public List<string> Lines(string text, double size, double width)
-    {
-        var lines = new List<string>();
-        string line = "";
-        foreach (string word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            string longer = line.Length == 0 ? word : line + " " + word;
-            if (line.Length > 0 && font.Measure(longer, size) > width)
-            {
-                lines.Add(line);
-                line = word;
-            }
-            else line = longer;
-        }
-        if (line.Length > 0) lines.Add(line);
-        return lines;
     }
 }

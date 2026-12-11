@@ -20,7 +20,6 @@ public static class FightFilmTests
     {
         var art = new ArtLibrary();
         var scene = new Scene(art);
-        var health = new HealthView();
         var frames = new List<PixelCanvas>();
         WorldRenderer? worldRenderer = null;
         const int s = 3, wide = 9 * World.TS * s, high = 4 * World.TS * s;
@@ -44,7 +43,11 @@ public static class FightFilmTests
             using var canvas = new GpuCanvas(renderer, wide, high, depth: true);
             renderer.Begin(canvas);
             worldRenderer.Draw(view, play.Session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
-            health.Draw(renderer, HealthLayout.For(s), play.Player);
+            // The hearts at the film's scale: laid out for the film in art pixels, then drawn s times as large.
+            renderer.Save();
+            renderer.Scale(s, s);
+            VitalsView.Draw(renderer, art, Layout.For(wide / s, high / s), play.Player);
+            renderer.Restore();
             renderer.End();
             frames.Add(canvas.Read());
         });

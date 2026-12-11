@@ -1,0 +1,25 @@
+// What an order (Order.cs) asks of the session: a move in the bag, a throw, putting a lifted stack back, or a
+// line of the developer's console.
+
+namespace Game.Sim;
+
+public enum OrderKind
+{
+    /// <summary>A click on a slot, by the left button or the right (Bag.Click).</summary>
+    Click,
+
+    /// <summary>A stack moved between the hotbar and the rest of the bag (Bag.QuickMove).</summary>
+    QuickMove,
+
+    /// <summary>A slot swapped with a slot of the hotbar (Bag.SwapWithHotbar).</summary>
+    Swap,
+
+    /// <summary>The lifted stack, or one of it, thrown ahead of the player (Drops.Throw).</summary>
+    Throw,
+
+    /// <summary>The lifted stack put back into the bag, what finds no room laid at the player's feet (Bag.PutBack).</summary>
+    PutBack,
+
+    /// <summary>A line typed into the developer's console (Commands.Run).</summary>
+    Command,
+}

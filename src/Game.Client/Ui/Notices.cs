@@ -19,6 +19,9 @@ public sealed class Notices
     /// <summary>The notices showing now, the newest first.</summary>
     public IEnumerable<string> Showing => showing.Select(n => n.Text);
 
+    /// <summary>The notice showing at a place, the newest at 0: for drawing, which goes through them every frame.</summary>
+    public string TextOf(int index) => showing[index].Text;
+
     /// <summary>How much of a notice is still shown, from 1 down to 0, for it to fade in its last second.</summary>
     public double Fade(int index) => Math.Clamp(showing[index].Left, 0, 1);
 

@@ -113,6 +113,113 @@ public static class Lab
     /// <summary>A figure's size in art pixels: the owner's reference figure is about 20 high and 13 wide.</summary>
     public const int FigureLow = 18, FigureHigh = 22, FigureNarrow = 11, FigureWide = 15;
 
+    /// <summary>A label's letters and their ring, the letters and the black of the cave: the least apart in brightness, of 255; and the ring and a lit floor.</summary>
+    public const double LeastLetterApart = 160, LeastRingFromFloor = 60;
+
+    /// <summary>How near, in each of red, green and blue, a tone of the interface may come to the black or the gloom of the unseen.</summary>
+    public const int NearUnseen = 8;
+
+    /// <summary>The least an item's picture may differ from the inside of the slot it sits in, on average: of 441.</summary>
+    public const double LeastIconFromWell = 60;
+
+    // The owner's style, held to the interface (docs/art/style.md): its labels read over anything, what is in
+    // a slot reads against the slot, and it holds none of the black that is only for what is not seen.
+    static IEnumerable<RuleResult> InterfaceRules(IReadOnlyList<Subject> ours)
+    {
+        static double Bright(Rgba c) => (c.R + c.G + c.B) / 3.0;
+        // A label as the interface writes it (Lettering, the CPU's painter, the same glyphs as the GPU's), on a lit
+        // clay floor and on the cave's black: every pixel of its letters is ringed, none touching what is under
+        // it, and the letters, the ring and what is under them are far enough apart in brightness.
+        Subject? floor = ours.FirstOrDefault(s => s.Name == "floor-clay");
+        Rgba floorTone = floor == null ? new Rgba(0, 0, 0) : Average(Sight.Of(floor.Lit));
+        var measured = new List<string>();
+        bool ringed = true, apartEnough = true;
+        foreach ((string under, Rgba tone) in new[] { ("lit clay", floorTone), ("black", Game.Art.Palette.Void) })
+        {
+            var label = new PixelCanvas(120, 24);
+            label.Fill(tone);
+            Subjects.InterfaceLettering.Write(label, "Moss hood 12", 4, 16, 1, Game.Art.InterfaceArt.Letters);
+            (int letterCount, int ringCount, int touching, double letterBright, double ringBright) = LabelPixels(label, tone);
+            ringed &= letterCount > 0 && ringCount > 0 && touching == 0;
+            double apart = letterBright - ringBright, ringFromUnder = Math.Abs(ringBright - Bright(tone)), lettersFromUnder = Math.Abs(letterBright - Bright(tone));
+            apartEnough &= apart >= LeastLetterApart && (ringFromUnder >= LeastRingFromFloor || lettersFromUnder >= LeastLetterApart);
+            measured.Add($"on {under}: letters to ring {apart:0}, ring to it {ringFromUnder:0}, letters to it {lettersFromUnder:0}, {touching} letter pixels touching it");
+        }
+        yield return new RuleResult("labels-read", $"A label reads over anything, as it is written: every pixel of its letters is ringed, the letters and their ring differ in brightness by at least {LeastLetterApart:0} of 255, and on a lit floor the ring stands {LeastRingFromFloor:0} from it (on black, the letters stand off it).",
+            ringed && apartEnough, string.Join("; ", measured));
+
+        // A slot's inside, as it is drawn over the black of the cave.
+        Rgba well = Game.Art.InterfaceArt.Paint(Game.Art.InterfacePicture.Well).GetPixel(Game.Art.InterfaceArt.Slot / 2, Game.Art.InterfaceArt.Slot / 2);
+        double wr = well.R * well.A / 255.0, wg = well.G * well.A / 255.0, wb = well.B * well.A / 255.0;
+        var icons = ours.Where(s => s.Name.StartsWith("item-") || s.Name is "torch" or "fence").Select(s =>
+        {
+            Sight sight = Sight.Of(s.Picture);
+            double sum = 0;
+            for (int i = 0; i < sight.Colour.Length; i++)
+                if (sight.There[i]) sum += Math.Sqrt(Math.Pow(sight.Colour[i].R - wr, 2) + Math.Pow(sight.Colour[i].G - wg, 2) + Math.Pow(sight.Colour[i].B - wb, 2));
+            return (s.Name, Apart: sum / Math.Max(1, sight.Count));
+        }).ToList();
+        yield return new RuleResult("icons-read-in-wells", $"What is in a slot reads against it: every item's picture is at least {LeastIconFromWell:0} of 441 from the slot's inside, on average.",
+            icons.All(i => i.Apart >= LeastIconFromWell), string.Join(", ", icons.Select(i => $"{i.Name} {i.Apart:0}")));
+
+        // The black and the gloom are what is not seen. The interface's own pictures (its wells, marks, hearts,
+        // droplets, shapes and pointer, as painted) hold none of them nor any tone within a few steps of one; its
+        // one dark is Ink, the ring of its labels and the inside of its wells (decision 0032), which the rule names
+        // and lets be. Its screens, drawn over the world, hold none of the unseen's tones at all: a view that
+        // painted one would put it there exactly. The screen over the cave's black, and the reference's parts,
+        // are left out.
+        Rgba[] unseenTones = [Game.Art.Palette.Void, .. Game.Art.Palette.Gloom];
+        Rgba ink = Game.Art.Palette.Ink;
+        bool NearUnseenTone(uint p)
+        {
+            Rgba c = Rgba.Unpack(p);
+            if (c.A == 0 || (c.R == ink.R && c.G == ink.G && c.B == ink.B)) return false;
+            foreach (Rgba u in unseenTones)
+                if (Math.Abs(c.R - u.R) <= NearUnseen && Math.Abs(c.G - u.G) <= NearUnseen && Math.Abs(c.B - u.B) <= NearUnseen) return true;
+            return false;
+        }
+        uint[] unseenPacked = [.. unseenTones.Select(c => c.Packed)];
+        var own = ours.Where(s => s.Group == "interface" && s.Kind != "hotbar" && s.Kind != "bars").ToList();
+        var pictures = own.Where(s => s.Kind == "part").ToList();
+        var screens = own.Where(s => s.Kind == "hud" && s.Name != "hud-on-black").ToList();
+        var holding = pictures.Where(s => s.Picture.Pixels.ToArray().Any(NearUnseenTone))
+            .Concat(screens.Where(s => s.Picture.Pixels.ToArray().Any(p => unseenPacked.Contains(p)))).Select(s => s.Name).ToList();
+        yield return new RuleResult("no-void-in-the-interface", $"The interface's pictures hold none of the black and the gloom that are only for what is not seen, nor any tone within {NearUnseen} steps of one (its Ink is its own), and its screens none of those tones.",
+            holding.Count == 0, holding.Count == 0 ? $"{pictures.Count} pictures and {screens.Count} screens" : "in: " + string.Join(", ", holding));
+    }
+
+    // The pixels of a label written on a tone: how many are letters and how many ring, how many letter pixels
+    // touch the tone under it (a side or a corner), and the letters' and the ring's brightness.
+    static (int Letters, int Ring, int Touching, double LetterBright, double RingBright) LabelPixels(PixelCanvas label, Rgba under)
+    {
+        uint letters = Game.Art.InterfaceArt.Letters.Packed, ring = Game.Art.Palette.Ink.Packed, tone = under.Packed;
+        int w = label.Width, h = label.Height, letterCount = 0, ringCount = 0, touching = 0;
+        ReadOnlySpan<uint> px = label.Pixels;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                uint p = px[y * w + x];
+                if (p == ring) ringCount++;
+                if (p != letters) continue;
+                letterCount++;
+                for (int dy = -1; dy <= 1; dy++)
+                    for (int dx = -1; dx <= 1; dx++)
+                        if ((dx != 0 || dy != 0) && x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && px[(y + dy) * w + x + dx] == tone) touching++;
+            }
+        static double Bright(Rgba c) => (c.R + c.G + c.B) / 3.0;
+        return (letterCount, ringCount, touching, Bright(Game.Art.InterfaceArt.Letters), Bright(Game.Art.Palette.Ink));
+    }
+
+    // The mean colour of what is there in a picture.
+    static Rgba Average(Sight sight)
+    {
+        double r = 0, g = 0, b = 0;
+        for (int i = 0; i < sight.Colour.Length; i++)
+            if (sight.There[i]) { r += sight.Colour[i].R; g += sight.Colour[i].G; b += sight.Colour[i].B; }
+        int n = Math.Max(1, sight.Count);
+        return new Rgba((byte)Math.Round(r / n), (byte)Math.Round(g / n), (byte)Math.Round(b / n));
+    }
+
     static List<RuleResult> Rules(IReadOnlyList<Subject> ours, List<Reading> readings)
     {
         var rules = new List<RuleResult>();
@@ -155,6 +262,8 @@ public static class Lab
             rules.Add(new RuleResult("figure-stands-out", $"Under a torch a figure's colours are far from the floor's: at least {LeastApart:0} of 441 on average.",
                 apart.All(a => a.Apart >= LeastApart), string.Join(", ", apart.Select(a => $"{a.Name} {a.Apart:0}"))));
         }
+
+        rules.AddRange(InterfaceRules(ours));
 
         var figures = ours.Where(s => s.Name.StartsWith("figure-")).Select(s => (s.Name, Box: Measures.BoxOf(s.Picture))).ToList();
         rules.Add(new RuleResult("figure-size", $"A figure is {FigureLow} to {FigureHigh} pixels high and {FigureNarrow} to {FigureWide} wide, as the owner's reference figure is.",
