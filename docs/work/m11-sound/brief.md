@@ -34,7 +34,9 @@ every future thing.
 
 **Read.** CLAUDE.md, `docs/structure.md`, `docs/work/process.md`, and guide §2, §4 (layers), §7 (the frame),
 §8.1–8.2, §10, §11 and §13 step 9. Then the code that raises sound events today (search for where the simulation
-says a sound). Nothing else in the guide is needed.
+says a sound), and how the nearest systems are built (saving's settings, the interface's notes and orders, the
+art lab's renders and measurements), so that sound follows their patterns. Read more of the guide or any decision
+record whenever it helps the work fit.
 
 **Done when**
 1. The same orders give the same samples, live or offline; tests render offline. The tests measure pitch (within

@@ -97,15 +97,30 @@ needed.
 - On waking, the lead speaks to the stopped agent again. If it cannot be reached, the lead starts a new one with
   "resume": the brief, `progress.md`, `git status` of the worktree, and the last review.
 
-## Spending tokens well
+## The product first, then no waste
 
-- Briefs, plans and reviews are files, and an agent is given their paths, not their text.
-- An agent reads CLAUDE.md, its brief, `docs/structure.md`, and the guide's sections the brief names: not the
-  whole guide unless the brief says so. It reads code in ranges and sends long logs to files.
-- Reports are capped (builder 400 words, reviewer 150, with the findings in the file). The lead reads reports,
-  the board and pictures, never whole diffs.
-- A second or third look reads only the round's diff and the findings it is closing.
-- Effort is set by role (the table above), not at the highest everywhere.
+The owner's rule: the product comes first, and saving tokens never outranks it. Every agent is given all the
+context it needs to build a coherent, professional game that grows out of what is already here. Savings come
+only from cutting waste, never from reading less of what matters.
+
+**What every agent reads.**
+- CLAUDE.md, `docs/structure.md`, its brief and plan, and the guide's sections the brief names.
+- Then whatever else it needs to fit in: the whole guide, the decision records the work touches, earlier
+  milestones' folders in `docs/work/`, the art and sound docs.
+- The code of the systems it builds on, to reuse their patterns and helpers rather than make a second kind.
+  A builder of a new system reads how the nearest existing one is built first. Saving, orders, the art lab and
+  the layout are the models to follow.
+
+**What is waste, and avoided.**
+- A fork: it carries the lead's whole conversation into every turn.
+- Pasting the text of a brief, a review or a log into a message, where a path would do.
+- Long build or test output read in full.
+- A second look that re-reads what has not changed.
+- The highest effort everywhere: effort is set by role, as in the table above.
+
+**Reports.** Builders report in under 400 words and reviewers answer the lead in under 150, with the findings in
+the file. These caps are for the lead's context, not the agents' thinking. The lead reads reports, the board
+and pictures; it opens code when a report leaves a doubt.
 
 ## What a reviewer checks
 
@@ -120,8 +135,11 @@ Against the brief's "done when" first, then:
    still passes is a finding. Nothing should flake on a slow two-core machine.
 5. **Docs.** CLAUDE.md, the roadmap, the structure guide, the changelog, the README and the decision records
    true to the code.
-6. **The look or the sound.** Open the pictures, listen to the renders, and say what is wrong.
-7. **Cost.** Per frame and per tick.
+6. **Coherence.** It fits the game as built: the patterns in `docs/structure.md`, the names already in use,
+   helpers reused rather than duplicated, layers kept, and the structure guide updated with any new pattern. A
+   second way of doing what the code already does somewhere is a finding.
+7. **The look or the sound.** Open the pictures, listen to the renders, and say what is wrong.
+8. **Cost.** Per frame and per tick.
 
 Rubric: **must fix** (a bug, a broken rule or guide requirement, a false doc, a test that cannot fail on what it
 claims), **should fix** (a risk, a missing test, a cost, a muddle), **nit**. Each finding has its file and
