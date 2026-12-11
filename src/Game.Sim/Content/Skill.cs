@@ -8,4 +8,7 @@ public enum Skill
     Melee,
     Ranged,
     Walking,
+
+    /// <summary>Making things (decision 0036): a level lets a station stand farther off. It locks nothing.</summary>
+    Crafting,
 }

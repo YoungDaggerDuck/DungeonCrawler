@@ -21,4 +21,19 @@ public enum SpotKind
 
     /// <summary>A tab of the page above the bag: 0 the gear, 1 the skills. A click shows that page.</summary>
     Tab,
+
+    /// <summary>A recipe's well in the crafting window, by its place in the table (Game.Content's Recipes).</summary>
+    Recipe,
+
+    /// <summary>A button of the crafting window: 0 makes the chosen recipe once, 1 five times.</summary>
+    MakeButton,
+
+    /// <summary>A button of the title menu: Continue, New world, Quit (TitleMenu.Buttons).</summary>
+    TitleButton,
+
+    /// <summary>A line typed into on the title's new-world page: 0 the world's name, 1 its seed.</summary>
+    TitleField,
+
+    /// <summary>A button of the title's new-world page: 0 begins the world, 1 goes back.</summary>
+    NewWorldButton,
 }

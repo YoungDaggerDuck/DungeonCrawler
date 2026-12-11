@@ -23,6 +23,7 @@ using Game.Rendering;
 using Game.Saves;
 using Game.Sim;
 using Game.Ui;
+using Game.Worlds;
 
 namespace Game.Client;
 
@@ -36,6 +37,9 @@ public sealed class Playing
 
     /// <summary>What saves the world as it is played; nothing for a world that is never saved.</summary>
     public Saving? Saving { get; }
+
+    /// <summary>What the interface took of the last frame's input: the controls left that alone.</summary>
+    public Taken Taken { get; private set; }
 
     /// <summary>Sentences for the player, shown at the top of the window.</summary>
     public Notices Notices { get; } = new();
@@ -72,7 +76,7 @@ public sealed class Playing
     {
         // The interface acts first, and says what it took of the input.
         Interface.LayoutFor(View.Width, View.Height);
-        Taken taken = Interface.Update(input, frameSeconds, clipboard);
+        Taken taken = Taken = Interface.Update(input, frameSeconds, clipboard);
         if (Interface.PauseBegan)
         {
             // The game is saved once as it pauses; one that is never kept says so, on the console too.
@@ -170,6 +174,15 @@ public sealed class Playing
         Layout layout = Interface.LayoutFor(width, height);
         Rect free = layout.Free(Interface.Open);
         (double leadX, double leadY) = (free.CenterX - width / 2.0, free.CenterY - height / 2.0);
+        // At a station, the middle of that part goes half the way from the player to it, so that it is drawn there
+        // beside them, not under the crafting window or the bag (decision 0039): when both fit in it, the player's
+        // figure and the station's tile whole across, and a figure's height to spare up and down.
+        if (Interface.Crafting && Session.Crafting.NearestStation() is { } station)
+        {
+            int s = Camera.ScaleFor(width, height, Camera.ZoomSteps);
+            double dx = ((station.X + 0.5) * World.TS - Scene.PlayerX) * s / 2, dy = ((station.Y + 0.5) * World.TS - Scene.PlayerY) * s / 2;
+            if (Math.Abs(dx) + World.TS * s / 2.0 <= free.W / 2 && Math.Abs(dy) + FigureArt.FrameHeight * s <= free.H / 2) (leadX, leadY) = (leadX - dx, leadY - dy);
+        }
         Camera.Lead(leadX, leadY, frameSeconds);
         View = Camera.Frame(width, height);
         if (layout.Covers(PlayerOnScreen(View), Interface.Open))

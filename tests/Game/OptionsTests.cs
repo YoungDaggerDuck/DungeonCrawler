@@ -10,20 +10,21 @@ public static class OptionsTests
     [Test]
     public static void EveryFlagIsRead()
     {
-        Options o = Options.Parse(["--seed", "-7", "--data", "saves", "--calm", "--shot", "out.png", "--frames", "12", "--overview", "map.png"]);
+        Options o = Options.Parse(["--seed", "-7", "--data", "saves", "--calm", "--shot", "out.png", "--frames", "12", "--overview", "map.png", "--continue"]);
         Check.Equal<int?>(-7, o.Seed, "--seed takes a whole number, which may be negative.");
         Check.Equal("saves", o.DataFolder, "--data takes a folder.");
         Check.That(o.Calm, "--calm is a switch.");
         Check.Equal("out.png", o.Shot, "--shot takes a file.");
         Check.Equal(12, o.Frames, "--frames takes a count.");
         Check.Equal("map.png", o.Overview, "--overview takes a file.");
+        Check.That(o.Continue, "--continue is a switch.");
     }
 
     [Test]
     public static void NothingGivenMeansTheDefaults()
     {
         Options o = Options.Parse([]);
-        Check.That(o.Seed == null && o.DataFolder == null && !o.Calm && o.Shot == null && o.Overview == null, "With no arguments nothing is set.");
+        Check.That(o.Seed == null && o.DataFolder == null && !o.Calm && o.Shot == null && o.Overview == null && !o.Continue, "With no arguments nothing is set.");
         Check.Equal(3, o.Frames, "--shot draws three frames unless told otherwise.");
     }
 

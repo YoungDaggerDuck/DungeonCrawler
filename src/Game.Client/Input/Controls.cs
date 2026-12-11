@@ -84,7 +84,7 @@ public sealed class Controls
         if (use && !intents.UseHeld) intents.UsePressed = true;
         intents.UseHeld = use;
         intents.SecondHeld = right && input.Down(MouseButton.Right);
-        if ((keys && input.Pressed(Keys.E)) || (pad && input.Pressed(Buttons.A))) intents.InteractPressed = true;
+        if ((taken & Taken.Interact) == 0 && ((keys && input.Pressed(Keys.E)) || (pad && input.Pressed(Buttons.A)))) intents.InteractPressed = true;
 
         // The hotbar: a number key holds that slot; the wheel and the shoulders step from the one held.
         if (keys && (taken & Taken.Numbers) == 0)

@@ -1,5 +1,5 @@
 // What a note (Note.cs) tells the player about: something taken up, no room for it, a tile too hard for the
-// tool, and the developer's console answering (Commands.cs).
+// tool, something made or why it could not be (Crafting.cs), and the developer's console answering (Commands.cs).
 
 namespace Game.Sim;
 
@@ -13,6 +13,12 @@ public enum NoteKind
 
     /// <summary>A tile is too hard for the tool that struck it: it rang off.</summary>
     TooHard,
+
+    /// <summary>Some of an item was made (Crafting).</summary>
+    Made,
+
+    /// <summary>A recipe could not be made, and says why: no station near, or too little of something.</summary>
+    CannotMake,
 
     /// <summary>A command was carried out, and says what it did.</summary>
     Reply,

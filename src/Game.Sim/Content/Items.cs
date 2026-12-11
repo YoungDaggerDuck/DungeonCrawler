@@ -22,6 +22,10 @@ public static class Items
     public const ushort MossTunic = 10;
     public const ushort MossLeggings = 11;
     public const ushort PebbleCharm = 12;
+    public const ushort Wood = 13;
+    public const ushort StonePick = 14;
+    public const ushort StoneSword = 15;
+    public const ushort Workbench = 16;
 
     public static readonly ItemKind[] All =
     [
@@ -41,6 +45,13 @@ public static class Items
         new() { Id = MossTunic, Name = "moss-tunic", Title = "Moss tunic", Stack = 1, Wear = Wear.Body, Armour = 4 },
         new() { Id = MossLeggings, Name = "moss-leggings", Title = "Moss leggings", Plural = "Moss leggings", Stack = 1, Wear = Wear.Legs, Armour = 3 },
         new() { Id = PebbleCharm, Name = "pebble-charm", Title = "Pebble charm", Stack = 1, Wear = Wear.Trinket, Armour = 1 },
+        // Cut from roots: what a workbench, torches, fences and the handles of tools are made of (Recipes.cs).
+        new() { Id = Wood, Name = "wood", Title = "Wood", Plural = "Wood" },
+        // Each strike takes 140 less stone's threshold of 81 from its health of 445: stone in eight strikes, earth
+        // in two. Rimstone's threshold is above it, so the first area stays closed (decision 0037).
+        new() { Id = StonePick, Name = "stone-pick", Title = "Stone pick", Stack = 1, Harm = 140, Swing = 0.35, Blow = "pick" },
+        new() { Id = StoneSword, Name = "stone-sword", Title = "Stone sword", Stack = 1, Swing = 0.6, Blow = "stone-sword" },
+        new() { Id = Workbench, Name = "workbench", Title = "Workbench", Places = "workbench" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

@@ -468,7 +468,7 @@ public static class TerrainTests
     public static void AWallStandsOffTheGroundOfItsOwnRock()
     {
         static double Bright(Rgba c) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
-        foreach ((ushort wall, ushort ground) in new[] { (Tiles.StoneWall, Tiles.StoneGround), (Tiles.EarthWall, Tiles.EarthGround) })
+        foreach ((ushort wall, ushort ground) in new[] { (Tiles.StoneWall, Tiles.StoneGround), (Tiles.EarthWall, Tiles.EarthGround), (Tiles.RimstoneWall, Tiles.RimstoneGround) })
         {
             WallLook rock = TerrainLooks.Wall(wall);
             GroundLook floor = TerrainLooks.Ground(ground);

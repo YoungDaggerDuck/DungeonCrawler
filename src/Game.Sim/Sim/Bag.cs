@@ -121,6 +121,35 @@ public sealed partial class Bag
         return count;
     }
 
+    /// <summary>
+    /// How many of an item the carrying slots hold (0 to Slots − 1), the lifted stack and what is worn aside: what
+    /// can be made from. Worn gear is never made into anything.
+    /// </summary>
+    public int CountInSlots(ushort item)
+    {
+        int count = 0;
+        for (int i = 0; i < Slots; i++)
+            if (!slots[i].IsEmpty && slots[i].Item == item) count += slots[i].Count;
+        return count;
+    }
+
+    /// <summary>
+    /// Takes so many of an item out of the slots, to be made into something: the rows of the bag before the
+    /// hotbar, the last slots first, and the slot held (`held`) last of all, so that what is in the hand is
+    /// touched only when nothing else will do. It gives back how many were taken.
+    /// </summary>
+    public int TakeOut(ushort item, int count, int held)
+    {
+        int taken = 0;
+        for (int i = Slots - 1; i >= 0 && taken < count; i--)
+        {
+            if (i == held || slots[i].IsEmpty || slots[i].Item != item) continue;
+            taken += Take(i, count - taken);
+        }
+        if (taken < count && IsSlot(held) && !slots[held].IsEmpty && slots[held].Item == item) taken += Take(held, count - taken);
+        return taken;
+    }
+
     /// <summary>The first carrying slot that holds an item, or −1.</summary>
     public int SlotOf(ushort item) => Array.FindIndex(slots, 0, Slots, s => !s.IsEmpty && s.Item == item);
 

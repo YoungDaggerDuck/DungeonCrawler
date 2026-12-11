@@ -54,7 +54,8 @@ public static class ChunkBaker
                     int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
                     if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
                     ushort obj = objects[at];
-                    if (obj == Tiles.None) continue;
+                    // One that lies flat was painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
+                    if (obj == Tiles.None || Tiles.Of(obj).Flat) continue;
                     baked.Objects.Add(new StandingTile(x, y, obj));
                     if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
                 }

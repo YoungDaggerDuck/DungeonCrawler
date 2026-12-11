@@ -179,23 +179,22 @@ public static class SavedWindowTests
     }
 
     [Test]
-    public static void AWorldWhoseFolderCannotBeWrittenIsLeftAsItIsAndANewOnePlayedUnsaved()
+    public static void AWorldWhoseFolderCannotBeWrittenIsLeftAsItIsAndSaidSo()
     {
-        // worlds/ is a file: no world can be begun in the data folder. The game starts all the same.
+        // worlds/ is a file: no world can be begun in the data folder. Nothing is opened, and the title says why.
         using (var blocked = new TempFolder("window"))
         {
             File.WriteAllText(Path.Combine(blocked.Folder, SavedGame.WorldsFolder), "in the way");
             var told = new List<string>();
             var details = new List<string>();
-            (GameSession session, Saving? saving, _) = App.Open(With(blocked), told, () => 4, details);
-            Check.That(saving == null && session.World.Seed == 4, "With nowhere to keep a world, a new one is played, never saved.");
-            Check.That(told.Count == 1 && told[0].Contains("cannot be written", StringComparison.Ordinal) && details.Count == 1,
-                $"The player is told why in a sentence, and the console in full: {string.Join(" | ", told.Concat(details))}");
+            WorldUnavailableException? refused = Refused(() => App.Open(With(blocked), told, () => 4, details));
+            Check.That(refused != null && refused.Message.Contains("cannot be written", StringComparison.Ordinal) && refused.Reason != null,
+                $"With nowhere to keep a world, none is opened: a sentence says why, and the file system's words are kept for the console: {refused?.Message}");
             Check.That(!File.Exists(Path.Combine(blocked.Folder, Settings.FileName)), "The settings are left as they were: not there.");
         }
 
         // A world whose lock cannot be opened (a folder where it should be): the world and the settings are left as
-        // they are, and a new world is played, never saved.
+        // they are, and that is said.
         using var temp = new TempFolder("window");
         var storage = new Storage(temp.Folder);
         (_, Saving? saving1, _) = App.Open(With(temp), new List<string>(), () => 1);
@@ -205,9 +204,9 @@ public static class SavedWindowTests
         File.Delete(lockPath);
         Directory.CreateDirectory(lockPath);
         var toldLocked = new List<string>();
-        (GameSession other, Saving? none, _) = App.Open(With(temp), toldLocked, () => 5);
-        Check.That(none == null && other.World.Seed == 5, "A world that cannot be held is not opened: a new one is played, never saved.");
-        Check.That(toldLocked.Count == 1 && toldLocked[0].Contains("'world-1' could not be opened", StringComparison.Ordinal), $"And the player is told: {string.Join(" | ", toldLocked)}");
+        WorldUnavailableException? unheld = Refused(() => App.Open(With(temp), toldLocked, () => 5));
+        Check.That(unheld != null && unheld.Message.Contains("'world-1' could not be opened", StringComparison.Ordinal),
+            $"A world that cannot be held is not opened, and that is said: {unheld?.Message}");
         Check.That(File.ReadAllText(world) == saved && Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length == 1, "The world is as it was, and no other was begun.");
         Check.Equal("world-1", Settings.Load(storage, new List<string>()).LastWorld, "The settings still go on with it next time.");
 
@@ -235,13 +234,11 @@ public static class SavedWindowTests
         // Another program holds world.json as the game starts (a scanner, a backup), longer than the game tries.
         var told = new List<string>();
         var details = new List<string>();
+        WorldUnavailableException? refused;
         using (new FileStream(world, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-        {
-            (GameSession other, Saving? none, _) = App.Open(With(temp), told, () => 7, details);
-            Check.That(none == null && other.World.Seed == 7, "The world is not opened, and none is begun in its place: a new one is played, never saved.");
-        }
-        Check.That(told.Count == 1 && told[0].Contains("could not be read just now", StringComparison.Ordinal) && details.Count == 1,
-            $"The player is told, and the console why: {string.Join(" | ", told.Concat(details))}");
+            refused = Refused(() => App.Open(With(temp), told, () => 7, details));
+        Check.That(refused != null && refused.Message.Contains("could not be read just now", StringComparison.Ordinal) && refused.Reason != null,
+            $"The world is not opened, and none is begun in its place: a sentence says why, and the console has the file system's words: {refused?.Message}");
         Check.That(File.ReadAllText(world) == saved && Directory.GetFiles(saving.Folder, "*" + Storage.SetAsideMark + "*").Length == 0,
             "Its files are as they were: nothing was set aside, nothing written.");
         Check.That(Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length == 1 && Settings.Load(storage, new List<string>()).LastWorld == "world-1",
@@ -251,6 +248,21 @@ public static class SavedWindowTests
         (GameSession again, Saving? reopened, _) = App.Open(With(temp), toldAgain, () => 8);
         Check.That(reopened != null && again.Hash() == first.Hash() && toldAgain.Count == 0, $"Once it can be read, the world is gone on with as it was: {string.Join(" | ", toldAgain)}");
         reopened!.Dispose();
+    }
+
+    // What App.Open threw when it could not open a world now; nothing if it opened one (which is let go at once).
+    static WorldUnavailableException? Refused(Func<(GameSession, Saving?, bool)> open)
+    {
+        try
+        {
+            (_, Saving? saving, _) = open();
+            saving?.Dispose();
+            return null;
+        }
+        catch (WorldUnavailableException e)
+        {
+            return e;
+        }
     }
 
     // The game itself, run as a player runs it from the folder it was built in (or a copy of it), with a data
@@ -286,7 +298,7 @@ public static class SavedWindowTests
         string world = Path.Combine(saving.Folder, SavedGame.WorldFile);
         int savedAs = WorldJson.Read(File.ReadAllBytes(world)).Save;
 
-        (bool ended, int exit, string said) = RunGame(Built, temp.Folder, "NoSuchDriver", "--shot", temp.PathOf("shot.png"), "--frames", "3", "--calm");
+        (bool ended, int exit, string said) = RunGame(Built, temp.Folder, "NoSuchDriver", "--continue", "--shot", temp.PathOf("shot.png"), "--frames", "3", "--calm");
         Check.That(ended && exit == 0, $"It ended well (exit code {exit}): {said}");
         Check.That(said.Contains("Trying once more with OpenGL", StringComparison.Ordinal), $"It started again with OpenGL: {said}");
         // Every notice reaches the console, so this would be seen if the run started again found the world held.
@@ -298,7 +310,7 @@ public static class SavedWindowTests
         // And a window that finds its world held says so on the console as well as on the screen.
         using (var held = new FileStream(Path.Combine(saving.Folder, SavedGame.LockFile), FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            (bool heldEnded, int heldExit, string heldSaid) = RunGame(Built, temp.Folder, "OpenGL", "--shot", temp.PathOf("held.png"), "--frames", "1", "--calm");
+            (bool heldEnded, int heldExit, string heldSaid) = RunGame(Built, temp.Folder, "OpenGL", "--continue", "--shot", temp.PathOf("held.png"), "--frames", "1", "--calm");
             Check.That(heldEnded && heldExit == 0 && heldSaid.Contains("open in another window", StringComparison.Ordinal),
                 $"With the world held, the game plays one unsaved and says so on the console: {heldSaid}");
         }

@@ -4,6 +4,46 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 10: crafting, and the title menu
+
+- Recipes are a table (decision 0036): what is made, of what, and at which station, by name. A making is an
+  order carried out at the next tick: it needs its station within four tiles, takes from the bag's rows before
+  the hotbar, lays what finds no room at the feet, and says what was made or why not. The preview shows it.
+- The first loop (decision 0037): roots beside earth walls (two wood a cutting), loose stones beside stone and
+  on open floor (one stone, by hand), a workbench made by hand, and at it a stone pick that breaks stone in
+  eight strikes, a stone sword, fences and a wooden pick; torches by hand from wood and moss. Roots and loose
+  stones lie flat, painted with the ground under all that stands, and shaded in a wall's shadow. A making
+  takes from the slot held last of all.
+- Every start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no
+  new player is ever stuck (tested over 600 seeds against the recipes); the cave round it holds more.
+- Rimstone past the first area, which no pick yet made can break, in a deep teal of its own beside slate's
+  violet grey. Generation version 3: CI published version 2 with two start rooms (two roots at 83a378f, the
+  new room at cf4b004 and c0d06e8), so `MadeBy` names one generator only from 3 on; the golden worlds pinned at it.
+  A world begun with the 83a378f build keeps its two-root start room.
+- The crafting window (decision 0039), in the strip beside the inventory and its page, as tall as the two and
+  clear of the player: recipes three to a row, three rows shown, the rest scrolled to by the wheel or the
+  gamepad's focus, with a bar that shows which; of the one pointed at, else the one chosen, its name, what it
+  needs and where it is made; Make and Make 5 side by side, which make the chosen one. It has no title. C opens
+  it; E at a workbench opens it there; on the gamepad, the right shoulder in the open inventory (the left one
+  swaps the page). A layout made while it is open leaves it room: the same scale at the wide windows, a step
+  smaller at squarer ones and at 640×360. With a station within reach, the camera shows it beside the player.
+  The d-pad keeps to the window it is in; a click between the page and the inventory throws nothing. Notes are
+  written as sentences: "+5 earth", "Made 1 workbench".
+- Crafting is a skill (decisions 0035, 0036): each making trains it, and a level lets a station stand 4%
+  farther off; it locks no recipe. The skills page shows five skills, three to a row.
+- The first things to wear are made at the workbench: a moss hood, a moss tunic, moss leggings and a pebble
+  charm, of moss, wood and stone, the moss pieces drawn in lit greens that read in a well. A making never takes
+  what is worn.
+- The title makes nothing new a frame, typed into or not; after a world of `--seed`, the title and a saved world
+  use the interface size the settings keep. `docs/shots/now/` shows the game as it is (structure guide).
+- The title menu (decision 0038): Continue, New world (a name of letters, digits and dashes, and a seed) and
+  Quit, over the lit hall of seed 1's start room with the camera drifting. The pause menu's "Save, go to title".
+  `--continue` goes past it. A world that cannot be opened now keeps the title, which says why; once the first
+  world is left, `--seed` is done with; a press begun on the title never reaches the world.
+- `FirstCraftTests`: from a new game, roots and stones found by walking, a workbench made by clicking and set
+  down, a stone pick made at it, the pillar dug, fences made by gamepad: the guide's step 10 "done when".
+- Merged the interface's final (milestone 9, `m9-interface` at b7e7871) twice over, by merging.
+
 ### Milestone 9: the interface
 
 - One layout for the whole interface (decision 0027), from the window's size and an interface-size setting, at

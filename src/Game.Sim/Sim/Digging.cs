@@ -99,7 +99,7 @@ public sealed class Digging
 
         s.World.SetTile(layer, x, y, Tiles.None); // the table's entry goes with the tile
         s.Sound("break-" + kind.Family, cx, cy);
-        if (Items.Named(kind.Drops) is { } item) s.Drops.Burst(item.Id, 1, cx, cy);
+        if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0) s.Drops.Burst(item.Id, kind.DropCount, cx, cy);
         return Sim.Strike.Broke;
     }
 

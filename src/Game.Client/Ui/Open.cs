@@ -1,5 +1,6 @@
-// Which of the interface's windows are open (Interface.cs): the bag, the chat, the pause menu. The layout
-// (Layout.cs) places what is shown for each, and what is under the pointer depends on what is open.
+// Which of the interface's windows are open (Interface.cs): the bag, the crafting window beside it, the chat,
+// the pause menu. The layout (Layout.cs) places what is shown for each, and what is under the pointer depends
+// on what is open. The crafting window is never open without the bag.
 
 namespace Game.Ui;
 
@@ -13,4 +14,7 @@ public enum Open
 
     /// <summary>With the bag open, the page above it shows the skills, not the gear.</summary>
     Skills = 8,
+
+    /// <summary>The crafting window beside the bag (decision 0039); it is open only with the bag.</summary>
+    Crafting = 16,
 }

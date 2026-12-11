@@ -119,6 +119,13 @@ A test whose point is how something looks saves a picture with `Repo.SaveShot` a
 assert. `Pixels.Enlarged`, `Pixels.Row` and `Pixels.Column` put pictures together. Review sheets for the owner
 show the game's size first and an enlargement second, and are copied to `docs/shots/` for the pull request.
 Sheets of the art come from the art lab, with ours beside the references.
+
+`docs/shots/` keeps two kinds of picture. A milestone's folder (`docs/shots/crafting/`, `interface/`, …) is
+the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
+work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
+the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
+world (`window.png`) and the newest thing to see (`crafting.png`), and the README and any doc that shows the
+game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
 ### Anything a seed decides goes through three doors
@@ -273,6 +280,16 @@ test plays through the code the window plays through. It walks as a player does 
 searching the tiles. `Play` is for tests of the simulation alone; `Hands` is for tests of the game.
 Shown by: `src/Game.Client/Program/Playing.cs`, `App.cs`, `tests/Support/Hands.cs`, `tests/Game/FirstPlayableTests.cs`, `FirstPlayableFilmTests.cs`.
 
+### The game starts at the title, and a test drives it there too
+
+`Running` is the game from its first screen: the title menu (`TitleMenu`, over `Front`, the start room of a
+world never saved), or a `Playing`, and the moves between them. Leaving a world goes through
+`Playing.Close()`. A world that cannot be opened now leaves the title as it is, and the title says why
+(`WorldUnavailableException`). The window owns a `Running`; a test of the title drives one with frames of plain input,
+and a test of play uses `Hands` over a `Playing` as before. `WindowShots` saves a window's frames for tests
+that want pictures.
+Shown by: `src/Game.Client/Program/Running.cs`, `Front.cs`, `src/Game.Client/Ui/TitleMenu.cs`, `tests/Game/TitleTests.cs`, `tests/Support/WindowShots.cs`.
+
 ### What moves is drawn between ticks, by looking
 
 The simulation steps in fixed ticks (`Ticker`); `Scene` makes the frame's movers, lights and marks from the
@@ -286,7 +303,11 @@ One record of every position (`Layout`, in parts by subject), worked out from th
 interface-size setting, kept until either changes. Drawing, clicking (`Layout.At`) and the gamepad's focus
 (`Layout.Focusable`, `Navigation`) read the same rectangles. Every view draws through `IPainter` and
 `Lettering`, so the interface paints alike on the screen and on a picture of the CPU (tests, the art lab).
-Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Lettering.cs`, `tests/Game/LayoutTests.cs`.
+A list longer than its room scrolls in the layout itself: the layout keeps the first row shown
+(`Layout.RecipeTop`), clamps it, places by it, and is asked whether a part is shown (`RecipeShown`); a part not
+shown keeps a place above or below the room, for the focus to move to and scroll into sight, but is neither
+drawn nor pointed at. A new layout for another size takes the scroll of the last.
+Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Lettering.cs`, `tests/Game/LayoutTests.cs`, `tests/Game/CraftingWindowTests.cs`.
 
 ### No window but the pause menu covers the player
 
@@ -341,6 +362,23 @@ An order (a click on a slot, a throw, a line of the console) is queued in the se
 start of the next tick, in the order given (`Orders`). Orders are input: never saved, never hashed. The
 interface shows the bag as the waiting orders will leave it (`Orders.Preview`). Tests write orders directly.
 Shown by: `src/Game.Sim/Sim/Order.cs`, `Orders.cs`, `Bag.Moves.cs`, `tests/Game/OrderTests.cs`, `tests/Support/Play.cs` (`Ask`).
+
+### A making is an order, and a station is found by looking
+
+A recipe is a line in a table (`Recipes`), naming what it makes, what it needs and where, by string. Making
+it is an order like a move in the bag (`Order.Craft`), carried out by the session's `Crafting` at the next
+tick and shown by the preview. Whether a station is near is worked out from the tiles when asked; nothing of
+it is kept. A test plays the whole loop through the window's frame, from a new game to a pickaxe made by
+clicking.
+Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `src/Game.Client/Ui/Interface.Crafting.cs`, `tests/Game/CraftingTests.cs`, `FirstCraftTests.cs`.
+
+### What lies flat is painted with the ground
+
+An object that lies on the floor and blocks nothing (`TileKind.Flat`) is painted into the ground's picture,
+inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
+is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
+its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way.
+Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`), `src/Game.Client/Rendering/ChunkBaker.cs`.
 
 ### The session tells, the interface shows
 

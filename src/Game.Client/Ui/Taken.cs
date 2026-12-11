@@ -34,4 +34,7 @@ public enum Taken
 
     /// <summary>The right mouse button alone, the same.</summary>
     RightButton = 256,
+
+    /// <summary>The press of E (or the pad's A) that opened a station's window: it is not the player's to interact with.</summary>
+    Interact = 512,
 }

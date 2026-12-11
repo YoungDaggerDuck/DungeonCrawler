@@ -200,7 +200,7 @@ public static class InterfaceTests
         h.ClickAt(h.Layout.PauseButtons[0]);
         Check.That(!h.Interface.Paused, "Go on ends the pause.");
         Check.Equal(atPause + 2, h.Session.TickNo, "And the ticks go on, one a frame from the click on, with none caught up for the time paused.");
-        h.Tap(Keys.Escape).ClickAt(h.Layout.PauseButtons[3]);
+        h.Tap(Keys.Escape).ClickAt(h.Layout.PauseButtons[Array.FindIndex(PauseMenu.Choices, c => c.Choice == PauseChoice.SaveAndQuit)]);
         Check.That(h.Interface.QuitAsked, "Save and quit asks the window to close, saving.");
 
         Hands unsaved = NewHands();
@@ -340,10 +340,10 @@ public static class InterfaceTests
         h.ClickAt(l.Tabs[0]);
         Check.That(!h.Interface.SkillsPage, "A click on the first shows the gear again.");
 
-        h.Press(Buttons.RightShoulder);
-        Check.That(h.Interface.SkillsPage, "A shoulder of the gamepad swaps to the skills.");
         h.Press(Buttons.LeftShoulder);
-        Check.That(!h.Interface.SkillsPage, "And either shoulder swaps back.");
+        Check.That(h.Interface.SkillsPage, "The gamepad's left shoulder swaps to the skills.");
+        h.Press(Buttons.LeftShoulder);
+        Check.That(!h.Interface.SkillsPage, "And swaps back (the right one goes to and from the crafting window).");
         h.Tap(Keys.Tab).Frame();
         Check.That(!h.Interface.Open.HasFlag(Open.Bag) && !h.Interface.Open.HasFlag(Open.Skills), "Shut, neither page is open.");
     }
@@ -368,8 +368,9 @@ public static class InterfaceTests
         h.Press(Buttons.Y);
         Check.That(h.Player.Bag[1].IsEmpty && h.Player.Bag[31].Count == 8, "Y moves the stack into the bag, onto its kind.");
         int held = h.Player.Slot;
-        h.Press(Buttons.RightShoulder).Press(Buttons.LeftShoulder).Press(Buttons.LeftShoulder);
+        h.Press(Buttons.RightShoulder).Press(Buttons.RightShoulder).Press(Buttons.LeftShoulder).Press(Buttons.LeftShoulder);
         Check.Equal(held, h.Player.Slot, "While the bag is open, the shoulders leave the slot held alone.");
+        Check.That(h.Interface.Crafting && h.Interface.Focus.Kind == SpotKind.Slot, "The right shoulder went to the crafting window and back to the slot it left.");
         h.Press(Buttons.DPadUp).Press(Buttons.A);
         Check.Equal(8, h.Player.Bag.Lifted.Count, "Lifted again from the bag.");
         h.Press(Buttons.Start);

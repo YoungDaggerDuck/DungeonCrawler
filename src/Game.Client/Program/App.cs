@@ -1,10 +1,11 @@
 // The window and its frame. Program.cs starts it.
 //
-// What is played is a Playing (Playing.cs): the session, the controls, the ticks and the camera, with no
-// window. This adds the window: it reads the hardware, and it draws. The world is made chunk by chunk as the
-// player comes near. With --seed it is that seed's world, fresh and never saved (Game.Sim's NewGame);
-// without, it is the world played last, from the data folder, or a new one there (Game.Saves' SavedGame),
-// saved as it is played and once more as the window closes.
+// What is shown is a Running (Running.cs): the title menu, or a world being played (Playing.cs: the session,
+// the controls, the ticks and the camera), with no window. This adds the window: it reads the hardware, and it
+// draws. The world is made chunk by chunk as the player comes near. With --seed it is that seed's world, fresh
+// and never saved (Game.Sim's NewGame), played at once; without, the title comes first, and Continue plays the
+// world played last, from the data folder, or a new one there (Open: Game.Saves' SavedGame), saved as it is
+// played and once more as it is left or the window closes.
 //
 // The interface (Game.Ui's Interface, in Playing) is drawn over the world. The window does for it what only a
 // window can: turns the system's text input on while the chat is typed into, makes a painted pointer the
@@ -12,6 +13,7 @@
 // interface's size in the settings, and closes when "Save and quit" is chosen. Escape no longer closes the
 // window: it pauses (the interface's).
 
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Engine.Graphics;
 using Engine.Input;
@@ -38,11 +40,12 @@ public sealed class App : Microsoft.Xna.Framework.Game
     readonly Options options;
     readonly ArtLibrary art = new();
     readonly InputState input = new();
-    readonly Playing playing;
+    readonly Running running;
     readonly Pointer pointer = new();
     Renderer2D? renderer;
     WorldRenderer? worldRenderer;
-    readonly bool calm;
+    // The world the world renderer draws: the one played, or the title's; another world gets a new renderer.
+    Game.Worlds.World? rendered;
     Font? font;
     Lettering? lettering;
     int framesDrawn, pointerScale;
@@ -68,32 +71,26 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
         Window.Title = Name;
 
-        var told = new List<string>();
-        var details = new List<string>();
-        (GameSession session, Saving? saving, calm) = Open(options, told, details: details);
-        try
-        {
-            playing = new Playing(session, art, 1280, 720, saving);
-        }
-        catch
-        {
-            saving?.Dispose();
-            throw;
-        }
-        playing.Interface.SizeSetting = InterfaceSizeIn(options);
-        foreach (string notice in told) playing.Notices.Add(notice);
-        // Every notice goes to the console too: alone, or with the reasons the files gave where there are some.
-        foreach (string notice in told)
-            if (!details.Any(d => d.StartsWith(notice, StringComparison.Ordinal))) Console.Error.WriteLine(notice);
-        foreach (string detail in details) Console.Error.WriteLine(detail);
+        running = new Running(options, art, 1280, 720);
+        TellDetails();
+    }
+
+    // What the files said in full, for whoever reads the console.
+    void TellDetails()
+    {
+        foreach (string detail in running.Details) Console.Error.WriteLine(detail);
+        running.Details.Clear();
+        if (running.Playing is not { } playing) return;
+        foreach (string detail in playing.Details) Console.Error.WriteLine(detail);
+        playing.Details.Clear();
     }
 
     /// <summary>
     /// The world to play: with --seed, that seed's, never saved; without, the one played last in the data
     /// folder (--data, or the player's own), or a new one there, of a seed of its own (newSeed, if given:
     /// tests give one, so that they play the same world every time). And whether the screen is to be calm.
-    /// A world that cannot be opened now (another window has it, the data folder cannot be written or read
-    /// just now) is left as it is, with the settings: this window plays a new world, never saved, and says so.
+    /// A world that cannot be opened now (another window has it, the data folder cannot be used or read just
+    /// now) is left as it is, with the settings, and WorldUnavailableException says why: the title stays.
     /// </summary>
     public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, ICollection<string> told, Func<int>? newSeed = null, ICollection<string>? details = null)
     {
@@ -106,21 +103,11 @@ public sealed class App : Microsoft.Xna.Framework.Game
         {
             opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)());
         }
-        catch (WorldUnavailableException e)
-        {
-            // Another window has the world open, or its folder cannot be written or read just now: this window
-            // touches none of it, leaves the settings as they are, and plays a world never saved.
-            told.Add(e.Message);
-            if (e.Reason != null) details?.Add($"{e.Message} ({e.Reason})");
-            return (NewGame.Start((newSeed ?? NewSeed)()), null, options.Calm || settings.Calm);
-        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            // The data folder itself cannot be used (a file where a folder should be, no permission): the same.
-            const string sentence = "The data folder cannot be used, so this window plays a new world that will not be saved.";
-            told.Add(sentence);
-            details?.Add($"{sentence} ({e.Message})");
-            return (NewGame.Start((newSeed ?? NewSeed)()), null, options.Calm || settings.Calm);
+            // The data folder itself cannot be used (a file where a folder should be, no permission): like a world
+            // that cannot be opened now, nothing is touched, and the settings are left as they are.
+            throw new WorldUnavailableException("", "The data folder cannot be used.", e.Message);
         }
         foreach (string notice in opened.Notices) told.Add(notice);
         foreach (string detail in opened.Details) details?.Add(detail);
@@ -147,65 +134,83 @@ public sealed class App : Microsoft.Xna.Framework.Game
             limited = true;
         }
         input.Read(IsActive, seconds);
-        playing.Update(input, seconds, Clipboard.Text);
-        Interface ui = playing.Interface;
+        Microsoft.Xna.Framework.Graphics.PresentationParameters screen = GraphicsDevice.PresentationParameters;
+        running.Update(input, seconds, screen.BackBufferWidth, screen.BackBufferHeight, Clipboard.Text);
+        Interface? ui = running.Playing?.Interface;
+        Layout layout = ui?.Layout ?? running.TitleLayout;
 
-        // The system's text input is on only while the chat is typed into, so that keys pressed in play
-        // never open a window for typing in another script.
-        if (ui.Typing != typing)
+        // The system's text input is on only while the chat or a line of the title is typed into, so that keys
+        // pressed in play never open a window for typing in another script.
+        if (running.Typing != typing)
         {
-            typing = ui.Typing;
+            typing = running.Typing;
             if (typing) TextInputEXT.StartTextInput();
             else TextInputEXT.StopTextInput();
         }
         if (typing)
         {
-            Engine.Rect field = ui.Layout.ChatField;
+            Engine.Rect field = ui != null ? layout.ChatField : layout.TitleRectOf(running.Title.Focus);
             TextInputEXT.SetInputRectangle(new Rectangle((int)field.X, (int)field.Y, (int)field.W, (int)field.H));
         }
-        if (ui.SizeChanged && options.Seed == null)
+        if (ui != null && ui.SizeChanged && running.Options.Seed == null)
         {
             var storage = SettingsStorage(options);
             var told = new List<string>();
             (Settings.Load(storage, told) with { InterfaceSize = ui.SizeSetting }).Save(storage, told);
-            foreach (string notice in told) playing.Notices.Add(notice);
+            foreach (string notice in told) running.Playing!.Notices.Add(notice);
         }
-        if (ui.Layout.Scale != pointerScale)
+        if (layout.Scale != pointerScale)
         {
-            pointerScale = ui.Layout.Scale;
+            pointerScale = layout.Scale;
             pointer.Set(art.Interface(InterfacePicture.Pointer), pointerScale, 0, 0);
         }
-        IsMouseVisible = !ui.PadLast;
-        if (ui.QuitAsked) Exit();
+        IsMouseVisible = !(ui?.PadLast ?? false);
+        if (running.QuitAsked) Exit();
 
-        foreach (string detail in playing.Details) Console.Error.WriteLine(detail);
-        playing.Details.Clear();
+        TellDetails();
         base.Update(gameTime);
     }
 
     protected override void Draw(GameTime gameTime)
     {
-        GameSession session = playing.Session;
         renderer ??= new Renderer2D(GraphicsDevice);
-        worldRenderer ??= new WorldRenderer(session.World, renderer, art);
         font ??= Font.Load(Path.Combine(AppContext.BaseDirectory, "fonts", "Tiny5.ttf"));
         lettering ??= new Lettering(font);
 
         GpuCanvas screen = renderer.Screen;
-        playing.Compose(screen.Width, screen.Height, gameTime.ElapsedGameTime.TotalSeconds);
-        View view = playing.View;
-        Scene scene = playing.Scene;
+        double seconds = gameTime.ElapsedGameTime.TotalSeconds;
+        bool calm = running.Calm;
+        if (running.Playing is { } playing)
+        {
+            GameSession session = playing.Session;
+            WorldRenderer world = RendererFor(session.World);
+            playing.Compose(screen.Width, screen.Height, seconds);
+            View view = playing.View;
+            Scene scene = playing.Scene;
+            renderer.Begin(screen);
+            // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
+            world.Draw(view, calm ? 0 : session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights), CollectionsMarshal.AsSpan(scene.Marks));
+            playing.Interface.LayoutFor(screen.Width, screen.Height);
+            playing.Interface.Draw(renderer, lettering, art, playing.Notices, view, (input.MouseX, input.MouseY));
+            renderer.Present(screen, Palette.Ink);
 
-        renderer.Begin(screen);
-        worldRenderer.Draw(view, calm ? 0 : session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
-        playing.Interface.LayoutFor(screen.Width, screen.Height);
-        playing.Interface.Draw(renderer, lettering, art, playing.Notices, view, (input.MouseX, input.MouseY));
-        renderer.Present(screen, Palette.Ink);
+            // With time to spare, paint a strip of a chunk that is about to come into view (§7).
+            if (gameTime.ElapsedGameTime.TotalMilliseconds < 30)
+                world.PaintAhead(view, session.Player.Body.VX, session.Player.Body.VY);
+        }
+        else
+        {
+            // The title, over the start room of its own world.
+            Front front = running.Front!;
+            WorldRenderer world = RendererFor(front.Session.World);
+            front.Compose(screen.Width, screen.Height, calm ? 0 : seconds);
+            Scene scene = front.Scene;
+            renderer.Begin(screen);
+            world.Draw(front.View, calm ? 0 : front.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights), CollectionsMarshal.AsSpan(scene.Marks));
+            TitleView.Draw(renderer, lettering, running.TitleLayout, running.Title, running.Notices, front.Clock);
+            renderer.Present(screen, Palette.Ink);
+        }
         framesDrawn++;
-
-        // With time to spare, paint a strip of a chunk that is about to come into view (§7).
-        if (gameTime.ElapsedGameTime.TotalMilliseconds < 30)
-            worldRenderer.PaintAhead(view, session.Player.Body.VX, session.Player.Body.VY);
 
         if (options.Shot != null && framesDrawn >= options.Frames)
         {
@@ -222,15 +227,28 @@ public sealed class App : Microsoft.Xna.Framework.Game
         }
     }
 
-    // Closing the window, by its button or by the pause menu's "Save and quit": the world is saved once more, and waited for.
+    // The world renderer for the world drawn this frame: a new one when the world is another than last frame's.
+    WorldRenderer RendererFor(Game.Worlds.World world)
+    {
+        if (worldRenderer == null || rendered != world)
+        {
+            worldRenderer?.Dispose();
+            worldRenderer = new WorldRenderer(world, renderer!, art);
+            rendered = world;
+        }
+        return worldRenderer;
+    }
+
+    // Closing the window, by its button or from a menu: a world being played is saved once more, waited for and
+    // let go.
     protected override void OnExiting(object sender, EventArgs args)
     {
-        if (playing.Close() is { Done: false } failed)
+        if (running.Close() is { Done: false } failed)
         {
             Console.Error.WriteLine($"The world could not be saved as the game closed: {failed.Problem}");
             ExitCode = ExitCode == 0 ? 1 : ExitCode;
         }
-        foreach (string detail in playing.Details) Console.Error.WriteLine(detail);
+        TellDetails();
         base.OnExiting(sender, args);
     }
 
@@ -241,7 +259,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
             pointer.Dispose();
             // A window that closes without having run (its driver did not start) lets go of its world unsaved,
             // so that the game started again can open it. One that ran has saved on closing and let go already.
-            playing.Saving?.Dispose();
+            running?.Playing?.Saving?.Dispose();
             worldRenderer?.Dispose();
             renderer?.Dispose();
             font?.Dispose();

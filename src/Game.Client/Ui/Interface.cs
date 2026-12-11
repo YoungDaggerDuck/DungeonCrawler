@@ -65,6 +65,9 @@ public sealed partial class Interface
     /// <summary>True once "Save and quit" was chosen: the window closes, saving.</summary>
     public bool QuitAsked { get; private set; }
 
+    /// <summary>True once "Save, go to title" was chosen: the world is saved and let go, and the title shown (Running).</summary>
+    public bool LeaveAsked { get; private set; }
+
     /// <summary>True on a frame the interface's size was changed: the window keeps the setting.</summary>
     public bool SizeChanged { get; private set; }
 
@@ -86,10 +89,10 @@ public sealed partial class Interface
         session.Noted += Noted;
     }
 
-    /// <summary>The layout for a window of this size: the one kept, unless the size or the setting changed.</summary>
+    /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
-        if (!Layout.IsFor(width, height, SizeSetting)) Layout = Layout.For(width, height, SizeSetting);
+        if (!Layout.IsFor(width, height, SizeSetting, Crafting)) Layout = Made(width, height);
         return Layout;
     }
 

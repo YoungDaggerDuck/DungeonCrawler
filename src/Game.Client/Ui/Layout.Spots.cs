@@ -21,6 +21,15 @@ public sealed partial class Layout
             return new Spot(SpotKind.Panel);
         }
         if ((open & Open.Chat) != 0 && ChatField.Contains(x, y)) return new Spot(SpotKind.ChatField);
+        if ((open & Open.Crafting) != 0)
+        {
+            for (int i = 0; i < RecipeWells.Length; i++)
+                if (RecipeShown(i) && RecipeWells[i].Contains(x, y)) return Spot.Recipe(i);
+            for (int i = 0; i < MakeButtons.Length; i++)
+                if (MakeButtons[i].Contains(x, y)) return Spot.MakeButton(i);
+            // The crafting window, and the gap between it and the bag: the interface's, so a click there throws nothing.
+            if (CraftingPanel.Contains(x, y) || CraftingGap.Contains(x, y)) return new Spot(SpotKind.Panel);
+        }
         bool bag = (open & Open.Bag) != 0;
         int slots = !bag ? Bag.Hotbar : (open & Open.Skills) != 0 ? Bag.Slots : Bag.AllSlots;
         for (int i = 0; i < slots; i++)
@@ -28,21 +37,32 @@ public sealed partial class Layout
         if (bag)
             for (int t = 0; t < Tabs.Length; t++)
                 if (Tabs[t].Contains(x, y)) return new Spot(SpotKind.Tab, t);
-        if (bag ? BagPanel.Contains(x, y) || PagePanel.Contains(x, y) : Hotbar.Contains(x, y)) return new Spot(SpotKind.Panel);
+        // The page, the inventory and the gap between them are the interface's, so a click there throws nothing.
+        if (bag ? BagPanel.Contains(x, y) || PagePanel.Contains(x, y) || (x >= BagPanel.X && x < BagPanel.Right && y >= PagePanel.Bottom && y < BagPanel.Y)
+            : Hotbar.Contains(x, y)) return new Spot(SpotKind.Panel);
         return Spot.World;
     }
 
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesWait(Open open) =>
-        ((open & Open.Chat) != 0 && Notes.Intersects(ChatLog)) || ((open & Open.Bag) != 0 && (Notes.Intersects(PagePanel) || Notes.Intersects(BagPanel)));
+        ((open & Open.Chat) != 0 && Notes.Intersects(ChatLog)) || ((open & Open.Bag) != 0 && (Notes.Intersects(PagePanel) || Notes.Intersects(BagPanel)))
+        || ((open & Open.Crafting) != 0 && Notes.Intersects(CraftingPanel));
 
     // What the focus can be on, made once for the layout: it is asked for every frame.
-    Spot[]? pauseFocus, bagFocus, gearFocus;
+    Spot[]? pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
+
+    // The crafting window's recipes and buttons, after the bag's slots in its focus list.
+    IEnumerable<Spot> CraftingFocus() =>
+        [.. Enumerable.Range(0, RecipeWells.Length).Select(Spot.Recipe), .. Enumerable.Range(0, MakeButtons.Length).Select(Spot.MakeButton)];
 
     /// <summary>What the gamepad's focus can be on with these open, in the order of the layout.</summary>
     public IReadOnlyList<Spot> Focusable(Open open)
     {
         if ((open & Open.Paused) != 0) return pauseFocus ??= [.. Enumerable.Range(0, PauseButtons.Length).Select(Spot.PauseButton)];
+        if ((open & Open.Crafting) != 0)
+            return (open & Open.Skills) != 0
+                ? craftingBagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot), .. CraftingFocus()]
+                : craftingGearFocus ??= [.. Enumerable.Range(0, Bag.AllSlots).Select(Spot.Slot), .. CraftingFocus()];
         if ((open & Open.Skills) != 0) return bagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
         if ((open & Open.Bag) != 0) return gearFocus ??= [.. Enumerable.Range(0, Bag.AllSlots).Select(Spot.Slot)];
         return [];
@@ -54,6 +74,8 @@ public sealed partial class Layout
         SpotKind.Slot => Slots[spot.Index],
         SpotKind.PauseButton => PauseButtons[spot.Index],
         SpotKind.ChatField => ChatField,
+        SpotKind.Recipe => RecipeWells[spot.Index],
+        SpotKind.MakeButton => MakeButtons[spot.Index],
         SpotKind.Tab => Tabs[spot.Index],
         _ => default,
     };
@@ -89,6 +111,17 @@ public sealed partial class Layout
         {
             yield return ("held line", HeldLine, null);
             for (int i = 0; i < Bag.Hotbar; i++) yield return ($"slot {i}", Slots[i], null);
+        }
+        if ((open & Open.Crafting) != 0)
+        {
+            yield return ("crafting panel", CraftingPanel, null);
+            for (int i = 0; i < RecipeWells.Length; i++)
+                if (RecipeShown(i)) yield return ($"recipe {i}", RecipeWells[i], "crafting panel");
+            yield return ("recipe bar", RecipeBar, "crafting panel");
+            yield return ("recipe name", RecipeName, "crafting panel");
+            for (int i = 0; i < Ingredients.Length; i++) yield return ($"ingredient {i}", Ingredients[i], "crafting panel");
+            yield return ("station line", StationLine, "crafting panel");
+            for (int i = 0; i < MakeButtons.Length; i++) yield return ($"make button {i}", MakeButtons[i], "crafting panel");
         }
         if ((open & Open.Chat) != 0)
         {

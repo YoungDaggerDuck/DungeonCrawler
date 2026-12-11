@@ -4,6 +4,8 @@
 //   #  stone wall (on stone ground)      e  earth wall (on earth ground)
 //   .  earth ground                      ,  stone ground
 //   t  a torch on earth ground           f  a fence on earth ground
+//   r  roots on earth ground             o  loose stones on earth ground (O on stone ground)
+//   %  rimstone wall (on its ground)     ;  rimstone ground
 //   (a space)  nothing at all: a pit
 //   any other letter or sign is earth ground, and its place is kept as a mark under that letter
 //
@@ -47,6 +49,11 @@ public sealed class TextMap
         ',' => (Tiles.StoneGround, Tiles.None, Tiles.None),
         't' => (Tiles.EarthGround, Tiles.None, Tiles.Torch),
         'f' => (Tiles.EarthGround, Tiles.None, Tiles.Fence),
+        'r' => (Tiles.EarthGround, Tiles.None, Tiles.Roots),
+        'o' => (Tiles.EarthGround, Tiles.None, Tiles.LooseStones),
+        'O' => (Tiles.StoneGround, Tiles.None, Tiles.LooseStones),
+        '%' => (Tiles.RimstoneGround, Tiles.RimstoneWall, Tiles.None),
+        ';' => (Tiles.RimstoneGround, Tiles.None, Tiles.None),
         ' ' => (Tiles.None, Tiles.None, Tiles.None),
         _ => (Tiles.EarthGround, Tiles.None, Tiles.None),
     };

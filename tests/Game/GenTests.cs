@@ -37,9 +37,9 @@ public static class GenTests
     // generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xB36BFC76135F3C02UL), (-1, 0x7D448BD400B81802UL), (1, 0xAF7CBCBBC8E69002UL), (2, 0xA41E6BD16C46C702UL),
-        (3, 0x1A55BBA19F9A4C02UL), (7, 0x00B59BB7C2992102UL), (42, 0xDCCACC88DCFAF202UL), (123, 0x5F6BB93A3B9FD002UL),
-        (2026, 0xA7B0B261EB010402UL), (31337, 0x17291A52CF448002UL), (65536, 0xF1C9CE3A0E5BB502UL), (int.MaxValue, 0x869EC6880BFEF702UL),
+        (0, 0x20C4235189537102UL), (-1, 0xE0DAE8FA0D3DE302UL), (1, 0x32DA800E7F570702UL), (2, 0x2CA4B7586C173E02UL),
+        (3, 0x6D62F9A398190402UL), (7, 0x31B88B6E15B95502UL), (42, 0x175FF09A20516A02UL), (123, 0x766552985F5B4802UL),
+        (2026, 0xC889D337116D1C02UL), (31337, 0x276747A412B7C102UL), (65536, 0x133518AB851CF902UL), (int.MaxValue, 0x8C93C16DC2051002UL),
     ];
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
@@ -49,7 +49,7 @@ public static class GenTests
     [Test]
     public static void TheGoldenWorldsHaveTheHashesTheyWerePinnedAt()
     {
-        Check.Equal(1, Plan.GenVersion, "These hashes are for generation version 1. If generation was changed on purpose, raise the version and pin them again.");
+        Check.Equal(3, Plan.GenVersion, "These hashes are for generation version 3. If generation was changed on purpose, raise the version and pin them again.");
         var now = new List<string>();
         bool same = true;
         foreach ((int seed, ulong pinned) in Golden)
@@ -75,6 +75,12 @@ public static class GenTests
         (Tiles.StoneGround, Tiles.None, Tiles.Torch) => 'T',
         (Tiles.EarthGround, Tiles.None, Tiles.Fence) => 'f',
         (Tiles.StoneGround, Tiles.None, Tiles.Fence) => 'F',
+        (Tiles.EarthGround, Tiles.None, Tiles.Roots) => 'r',
+        (Tiles.StoneGround, Tiles.None, Tiles.Roots) => 'R',
+        (Tiles.EarthGround, Tiles.None, Tiles.LooseStones) => 'o',
+        (Tiles.StoneGround, Tiles.None, Tiles.LooseStones) => 'O',
+        (Tiles.RimstoneGround, Tiles.RimstoneWall, Tiles.None) => '%',
+        (Tiles.RimstoneGround, Tiles.None, Tiles.None) => ';',
         _ => '?',
     };
 
@@ -199,12 +205,113 @@ public static class GenTests
                 {
                     int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
                     long far2 = (long)x * x + (long)y * y;
-                    if (far2 >= (long)(Plan.Radius - 3) * (Plan.Radius - 3)) Check.That(walls[i] != Tiles.None, $"Seed {seed}: the tile ({x}, {y}), at the rim of the area, is rock.");
+                    if (far2 >= (long)Plan.Radius * Plan.Radius) Check.Equal(Tiles.RimstoneWall, walls[i], $"Seed {seed}: the tile ({x}, {y}), beyond the first area, is rimstone.");
+                    else if (far2 >= (long)(Plan.Radius - 3) * (Plan.Radius - 3)) Check.That(walls[i] is Tiles.EarthWall or Tiles.StoneWall, $"Seed {seed}: the tile ({x}, {y}), at the rim of the area, is rock a stone pick can dig.");
                     else if (walls[i] == Tiles.EarthWall) earth++;
                     else if (walls[i] == Tiles.StoneWall) stone++;
                 }
             }
             Check.That(earth > 5000 && stone > 2000, $"Seed {seed}: there is earth to dig and stone that a first pick cannot ({earth} and {stone} tiles).");
+        }
+    }
+
+    [Test]
+    public static void EveryGoldenWorldHasAFirstLoopNearTheStart()
+    {
+        foreach ((int seed, _) in Golden)
+        {
+            var plan = new Plan(seed);
+            World world = Whole(seed);
+            // How many steps each tile is from the start, walking.
+            var steps = new Dictionary<(int, int), int> { [plan.Start] = 0 };
+            var edge = new Queue<(int X, int Y)>();
+            edge.Enqueue(plan.Start);
+            while (edge.Count > 0)
+            {
+                (int x, int y) = edge.Dequeue();
+                int here = steps[(x, y)];
+                if (here == FirstLoopSteps) continue;
+                foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    if ((Collision.At(world, x + dx, y + dy) & Layers.Feet) == 0 && steps.TryAdd((x + dx, y + dy), here + 1)) edge.Enqueue((x + dx, y + dy));
+            }
+            int roots = steps.Keys.Count(t => world.GetTile(TileLayer.Object, t.Item1, t.Item2) == Tiles.Roots);
+            int stones = steps.Keys.Count(t => world.GetTile(TileLayer.Object, t.Item1, t.Item2) == Tiles.LooseStones);
+            // The start room alone holds a workbench and a stone pick (EveryWorldsStartRoomHoldsAWorkbenchAndAStonePick);
+            // more lies within a short walk of it, for torches, fences and a sword.
+            Check.That(roots >= 6 && stones >= 8, $"Seed {seed}: within {FirstLoopSteps} steps of the start lie roots ({roots}, 6 wanted: the start room's four and more) and loose stones ({stones}, 8: its five and more).");
+            Check.Equal(4, StartRoom.Marks('r').Count(t => world.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Roots), $"Seed {seed}: the start room has its four roots.");
+            Check.Equal(5, StartRoom.Marks('o').Count(t => world.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.LooseStones), $"Seed {seed}: and its five loose stones.");
+
+            int lying = 0, besideRock = 0;
+            foreach (Chunk chunk in world.Chunks)
+            {
+                for (int i = 0; i < Chunk.Area; i++)
+                {
+                    int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
+                    ushort obj = chunk.Tiles(TileLayer.Object)[i];
+                    if (obj is not (Tiles.Roots or Tiles.LooseStones) || StartRoom.Covers(x, y)) continue;
+                    lying++;
+                    Check.That(world.IsOpen(x, y), $"Seed {seed}: what lies loose at ({x}, {y}) lies on open ground.");
+                    ushort wanted = obj == Tiles.Roots ? Tiles.EarthWall : Tiles.StoneWall;
+                    bool beside = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2) == wanted);
+                    if (beside) besideRock++;
+                    else Check.That(obj == Tiles.LooseStones && new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.All(d => !world.IsWall(x + d.Item1, y + d.Item2)),
+                        $"Seed {seed}: roots lie beside earth and loose stones beside stone, or else loose stones on open floor away from walls ({x}, {y}).");
+                }
+            }
+            Check.That(lying > 100 && besideRock > lying / 2, $"Seed {seed}: much lies loose in the cave ({lying}), most of it at the foot of its own rock ({besideRock}).");
+        }
+    }
+
+    [Test]
+    public static void EveryWorldsStartRoomHoldsAWorkbenchAndAStonePick()
+    {
+        // What a workbench and a stone pick need, from the tables, against what the start room's roots and loose
+        // stones leave when struck: so a new player is never stuck, whatever the cave round the room holds.
+        RecipeKind[] first = [Recipes.Named("workbench")!, Recipes.Named("stone-pick")!];
+        int Needed(string item) => first.Sum(r => r.Needs.Where(n => n.Item == item).Sum(n => n.Count));
+        int Left(ushort tile, string item) => Tiles.Of(tile).Drops == item ? Tiles.Of(tile).DropCount : 0;
+        (int X, int Y)[] roots = [.. StartRoom.Marks('r')], stones = [.. StartRoom.Marks('o')];
+        Check.That(roots.Length * Left(Tiles.Roots, "wood") >= Needed("wood"), $"The start room's roots leave the wood a workbench and a stone pick need ({Needed("wood")}).");
+        Check.That(stones.Length * Left(Tiles.LooseStones, "stone") >= Needed("stone"), $"Its loose stones leave the stone they need ({Needed("stone")}).");
+
+        // And every world has them: 600 seeds, each made only where the room stands.
+        for (int seed = 1; seed <= 600; seed++)
+        {
+            var plan = new Plan(seed);
+            var world = new World(seed);
+            for (int cy = Floor(StartRoom.OriginY); cy <= Floor(StartRoom.OriginY + StartRoom.Map.Height - 1); cy++)
+                for (int cx = Floor(StartRoom.OriginX); cx <= Floor(StartRoom.OriginX + StartRoom.Map.Width - 1); cx++)
+                    world.AddChunk(ChunkGen.Make(plan, cx, cy));
+            if (!roots.All(t => world.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.Roots && world.IsOpen(t.X, t.Y))
+                || !stones.All(t => world.GetTile(TileLayer.Object, t.X, t.Y) == Tiles.LooseStones && world.IsOpen(t.X, t.Y)))
+                Check.That(false, $"Seed {seed}: the start room has all its roots and loose stones, on open floor.");
+        }
+    }
+
+    // The chunk a tile is in, along one axis.
+    static int Floor(int tile) => (int)Math.Floor(tile / (double)Chunk.Size);
+
+    /// <summary>How far from the start, in steps, the first loop must be found.</summary>
+    const int FirstLoopSteps = 60;
+
+    [Test]
+    public static void AChunkMadeWholeIsItsTilesMadeOneByOne()
+    {
+        foreach (int seed in new[] { 1, 42, -7 })
+        {
+            var plan = new Plan(seed);
+            foreach ((int cx, int cy) in new[] { (0, 0), (-1, 0), (2, -3), (-6, 1), (5, 5) })
+            {
+                Chunk chunk = ChunkGen.Make(plan, cx, cy);
+                for (int i = 0; i < Chunk.Area; i++)
+                {
+                    int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
+                    var tile = ChunkGen.Tile(plan, x, y);
+                    Check.That(tile == (chunk.Tiles(TileLayer.Ground)[i], chunk.Tiles(TileLayer.Wall)[i], chunk.Tiles(TileLayer.Object)[i]),
+                        $"Seed {seed}: the tile ({x}, {y}) of a chunk made whole is the tile made alone.");
+                }
+            }
         }
     }
 

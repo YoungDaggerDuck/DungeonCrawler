@@ -1,7 +1,9 @@
 // The gamepad's focus moving between the things of the interface by where they are on the screen (engine guide
 // §9: the gamepad works every window). From the thing focused, a press of the d-pad goes to the nearest thing
 // whose middle lies that way: the distance along the way counts once and the distance across it twice, so the
-// focus keeps to its row or column. Ties go to the first in the layout's order, and nothing wraps round.
+// focus keeps to its row or column; and a thing of the same window (the crafting window, or the bag and its
+// page) before any of another, so that the focus leaves a window only where nothing of it lies that way. Ties
+// go to the first in the layout's order, and nothing wraps round.
 
 using Engine;
 
@@ -24,7 +26,7 @@ public static class Navigation
             double ax = there.CenterX - here.CenterX, ay = there.CenterY - here.CenterY;
             double along = ax * dx + ay * dy, across = Math.Abs(ax * dy - ay * dx);
             if (along <= 0.5) continue;
-            double cost = along + 2 * across;
+            double cost = along + 2 * across + (InCrafting(spot) != InCrafting(from) ? OtherWindow : 0);
             if (cost < bestCost - 1e-9)
             {
                 (best, bestCost) = (spot, cost);
@@ -32,4 +34,9 @@ public static class Navigation
         }
         return best;
     }
+
+    // What going to another window costs more than any way within one.
+    const double OtherWindow = 1e6;
+
+    static bool InCrafting(Spot spot) => spot.Kind is SpotKind.Recipe or SpotKind.MakeButton;
 }

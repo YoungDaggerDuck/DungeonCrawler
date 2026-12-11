@@ -10,7 +10,8 @@
 //   a pit            dark, with the cut edge of the ground showing along its north side
 //
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
-// side), and rubble at the foot of a wall's face.
+// side), and rubble at the foot of a wall's face. Last, an object that lies flat (roots, loose stones) is laid
+// over its own tile's ground (FlatObjects): it reads its own tile alone, so a change repaints it whole.
 
 using System.Buffers;
 using Engine;
@@ -52,12 +53,65 @@ public static partial class TerrainPainter
                     GroundTile(around, tx, ty, pixels[(((ty - originTy) * TS) * into.Width + (tx - originTx) * TS)..], into.Width,
                         what.AsSpan(((ty - ty0) * TS) * wide + (tx - tx0) * TS), wide);
             Details(around, tx0, ty0, tx1, ty1, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, what, wide);
+            FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
         }
         finally
         {
             ArrayPool<ushort>.Shared.Return(tiles);
             ArrayPool<ushort>.Shared.Return(what);
         }
+    }
+
+    // The pictures of the objects that lie flat, by kind, painted once: a table like the looks.
+    static readonly Picture?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat ? ObjectArt.Paint(k.Id, 0) : null)];
+
+    // Every object that lies flat on a tile of the range, laid over that tile's ground where its picture is. Where
+    // the ground under a pixel of it lies in a wall's shadow, that pixel is taken down its own ramp as far as the
+    // shadow is deep (StepDown), so roots at the foot of a face lie in its shadow as the floor does.
+    static void FlatObjects(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
+    {
+        Span<uint> pixels = into.Edit();
+        for (int ty = ty0; ty <= ty1; ty++)
+        {
+            for (int tx = tx0; tx <= tx1; tx++)
+            {
+                ushort obj = world.GetTile(TileLayer.Object, tx, ty);
+                if (obj == Tiles.None || flat[obj] is not { } picture || world.IsWall(tx, ty)) continue;
+                // A tile with no ground under it (the unseen) has no shadow to lie in.
+                ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
+                GroundLook? look = ground == Tiles.None ? null : TerrainLooks.Ground(ground);
+                uint edge = look == null ? 0 : Pack(look.Edge), shadow = look == null ? 0 : Pack(look.Shadow), deep = look == null ? 0 : Pack(look.DeepShadow);
+                (int sx, int sy) = ObjectArt.FlatSpot(picture);
+                PixelCanvas sprite = picture.Colour;
+                int x0 = (tx - originTx) * TS + sx, y0 = (ty - originTy) * TS + sy;
+                for (int v = 0; v < sprite.Height; v++)
+                {
+                    for (int u = 0; u < sprite.Width; u++)
+                    {
+                        Rgba c = sprite.GetPixel(u, v);
+                        int x = x0 + u, y = y0 + v;
+                        if (c.A == 0 || x < 0 || y < 0 || x >= into.Width || y >= into.Height) continue;
+                        uint under = pixels[y * into.Width + x];
+                        int steps = look == null ? 0 : under == deep ? 2 : under == shadow || under == edge ? 1 : 0;
+                        pixels[y * into.Width + x] = Pack(steps == 0 ? c : StepDown(c, steps));
+                    }
+                }
+            }
+        }
+    }
+
+    // The ramps the pictures of what lies flat are painted from.
+    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone];
+
+    // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
+    static Rgba StepDown(Rgba c, int steps)
+    {
+        foreach (Rgba[] ramp in FlatRamps)
+        {
+            int i = Array.IndexOf(ramp, c);
+            if (i >= 0) return ramp[Math.Max(0, i - steps)];
+        }
+        return c;
     }
 
     // One tile. `pixels` and `what` start at the tile's first pixel; a row down is `stride` or `whatStride` on.

@@ -4,7 +4,10 @@
 // (Preview), and what the player sees is what the next tick makes true.
 //
 // A move in the bag is the bag's (Bag.Moves.cs). A throw takes the lifted stack out of the bag and throws it
-// (Drops.Throw). Putting back lays what finds no room at the player's feet. A command is the console's
+// (Drops.Throw). Putting back lays what finds no room at the player's feet. A making is crafting's
+// (Crafting.cs): the preview shows it too, since whether it can be made is decided by the bag, by where the
+// player stands and by crafting's level (how far off a station may be), none of which a tick changes before the
+// orders are carried out: a making's experience is given once all of them are done (Crafting.Settle). A command is the console's
 // (Commands.cs). Orders are input, like intents: never saved and never hashed.
 
 namespace Game.Sim;
@@ -35,18 +38,23 @@ public sealed class Orders(GameSession s)
         Order[] now = [.. waiting];
         waiting.Clear();
         foreach (Order order in now) CarryOut(order);
+        s.Crafting.Settle();
     }
 
     /// <summary>
-    /// The bag as the orders waiting will leave it: the bag itself if none of them moves anything in it, else a
-    /// copy, the bag itself untouched. Either is only to be read. A command is not foreseen: what it gives or
-    /// takes shows from the tick that carries it out, since it may do anything to the session.
+    /// The bag as the orders waiting will leave it: the bag itself if none of them moves or makes anything in it,
+    /// else a copy, the bag itself untouched. Either is only to be read. A making is foreseen exactly (Crafting
+    /// .MakeInto on the copy). A command is not foreseen: what it gives or takes shows from the tick that carries
+    /// it out, since it may do anything to the session.
     /// </summary>
     public Bag Preview(Bag bag)
     {
         Bag? copy = null;
         foreach (Order order in waiting)
+        {
             if (order.MovesInTheBag) Move(copy ??= bag.Copy(), order);
+            else if (order.Kind == OrderKind.Craft) s.Crafting.MakeInto(copy ??= bag.Copy(), order.Recipe, order.Times, real: false);
+        }
         return copy ?? bag;
     }
 
@@ -64,6 +72,9 @@ public sealed class Orders(GameSession s)
                 break;
             case OrderKind.Command:
                 s.Commands.Run(order.Text);
+                break;
+            case OrderKind.Craft:
+                s.Crafting.MakeInto(bag, order.Recipe, order.Times, real: true);
                 break;
             default:
                 Move(bag, order);

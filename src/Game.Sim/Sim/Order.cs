@@ -10,7 +10,9 @@ namespace Game.Sim;
 /// <param name="Other">For a swap, the slot of the hotbar.</param>
 /// <param name="Right">For a click, the right button; for a throw, one alone.</param>
 /// <param name="Text">For a command, the line typed.</param>
-public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -1, bool Right = false, string Text = "")
+/// <param name="Recipe">For a making, the recipe's place in the table (Game.Content's Recipes).</param>
+/// <param name="Times">For a making, how many times over.</param>
+public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -1, bool Right = false, string Text = "", int Recipe = -1, int Times = 0)
 {
     /// <summary>A click on a slot of the bag.</summary>
     public static Order Click(int slot, bool right = false) => new(OrderKind.Click, slot, Right: right);
@@ -29,6 +31,9 @@ public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -
 
     /// <summary>A line of the developer's console.</summary>
     public static Order Command(string line) => new(OrderKind.Command, Text: line);
+
+    /// <summary>A recipe made so many times over, as many of them as can be.</summary>
+    public static Order Craft(int recipe, int times = 1) => new(OrderKind.Craft, Recipe: recipe, Times: times);
 
     /// <summary>True for an order that only moves stacks within the bag: what the interface's preview shows.</summary>
     public bool MovesInTheBag => Kind is OrderKind.Click or OrderKind.QuickMove or OrderKind.Swap or OrderKind.PutBack or OrderKind.Throw;

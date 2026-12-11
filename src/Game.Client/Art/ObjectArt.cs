@@ -1,6 +1,10 @@
 // Objects: what is placed on the ground and stands there. Each is a small picture with hard edges, anchored
 // at the middle of the south edge of its tile, which is its base line (engine guide §5.5).
 //
+// Some objects lie flat (TileKind.Flat): roots, loose stones. They are painted with the ground, inside their
+// own tile (FlatSpot), so that whatever stands on them is drawn over them and they never reach past the tile
+// a change repaints.
+//
 // A torch's flame is drawn from the clock (engine guide §5.10): it has a few frames, and which one shows
 // comes from the time and the torch's place, so a thousand torches flicker out of step and nothing is stored.
 
@@ -74,13 +78,99 @@ public static class ObjectArt
         return new Picture(colour, 8, colour.Height + 3);
     }
 
+    /// <summary>
+    /// Roots growing out of the earth onto the floor: two thick arches of root and a small loop, each lit along its
+    /// top from the upper left and dark on its underside, so that they read as roots and not as scratches. They lie
+    /// flat.
+    /// </summary>
+    public static Picture Roots()
+    {
+        Rgba[] w = Palette.Wood;
+        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 'H', w[5] } };
+        string[] rows =
+        [
+            "......hHh.......",
+            "....hHllmmd.....",
+            "...hlmd..dmd....",
+            "..hlmd....dmd.hh",
+            "..lmd......mdhlm",
+            ".hlmd......dmlmd",
+            ".lmd..hHh..dmmd.",
+            "hlmd.hlmmd..dd..",
+            "lmd..lmd.md.....",
+            "md...md...d.....",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 8, colour.Height + 3);
+    }
+
+    /// <summary>
+    /// Three stones lying loose, a large, a middling and a small, in the stone's lighter tones: lit on their tops
+    /// from the upper left, dark only along their feet, so that on lit clay they read as stones and not as holes.
+    /// They lie flat.
+    /// </summary>
+    public static Picture LooseStones()
+    {
+        Rgba[] s = Palette.Stone;
+        var pal = new Pal { { 'd', s[1] }, { 'm', s[2] }, { 'l', s[3] }, { 'h', s[4] }, { 'H', s[5] } };
+        string[] rows =
+        [
+            ".hHh.........",
+            "hHhll....hHl.",
+            "hhllll..hhllm",
+            "llllllm.lllmm",
+            "mlllmmm.mllmd",
+            ".mmmmmd..mmd.",
+            "..dddd.hHl...",
+            "......hllmm..",
+            "......dmmmd..",
+            ".......ddd...",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 6, colour.Height + 3);
+    }
+
+    /// <summary>A workbench: a top of planks with a stone on it, an apron and four legs. It stops feet, like a fence.</summary>
+    public static Picture Workbench()
+    {
+        Rgba[] w = Palette.Wood, s = Palette.Stone;
+        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 's', s[1] }, { 't', s[2] }, { 'T', s[3] } };
+        string[] rows =
+        [
+            "...tTt..........",
+            "..tTTTs.........",
+            "hhsTTsshhhhhhhhd",
+            "lllssslllllmlllm",
+            "hhhhhmhhhhhhmhhm",
+            "lllllmllllllmllm",
+            "mmmmmmmmmmmmmmmd",
+            "dmmmmmmmmmmmmmdd",
+            "dmd.........dmd.",
+            "dmd.........dmd.",
+            "dmd.........dmd.",
+            "dd..........dd..",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 8, colour.Height + 2) { ShadowWidth = 14 };
+    }
+
     /// <summary>The picture of an object by its kind. A torch is given its frame.</summary>
     public static Picture Paint(ushort kind, int frame) => kind switch
     {
         Tiles.Torch => Torch(frame),
         Tiles.Fence => Fence(),
+        Tiles.Roots => Roots(),
+        Tiles.LooseStones => LooseStones(),
+        Tiles.Workbench => Workbench(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
+
+    /// <summary>
+    /// Where a flat object's picture lies in its own tile: the top-left pixel, from the tile's corner. It is
+    /// placed as a standing picture would be on the same tile, and never reaches past the tile's edges.
+    /// </summary>
+    public static (int X, int Y) FlatSpot(Picture picture) =>
+        (Math.Clamp(Look.TS / 2 - picture.OriginX, 0, Look.TS - picture.Width), Math.Clamp(Look.TS - picture.OriginY, 0, Look.TS - picture.Height));
 
     /// <summary>How many frames an object's picture has: one unless it moves by the clock.</summary>
     public static int Frames(ushort kind) => kind == Tiles.Torch ? TorchFrames : 1;

@@ -23,6 +23,13 @@ public static class Tiles
     // Objects
     public const ushort Torch = 5;
     public const ushort Fence = 6;
+    public const ushort Roots = 7;
+    public const ushort LooseStones = 8;
+    public const ushort Workbench = 9;
+
+    // The rock beyond the first area (decision 0037)
+    public const ushort RimstoneGround = 10;
+    public const ushort RimstoneWall = 11;
 
     public static readonly TileKind[] All =
     [
@@ -33,6 +40,16 @@ public static class Tiles
         new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone", Blocks = true, Health = 445, Threshold = 81, Drops = "stone" },
         new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch", Light = new LightKind(7.5, new Rgba(255, 214, 160), Flicker: 0.06) },
         new() { Id = Fence, Name = "fence", Title = "Fence", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 40, Drops = "fence" },
+        // Roots grow out of earth walls onto the floor beside them. A wooden pick cuts them at a stroke; bare
+        // hands take twenty. They block nothing.
+        new() { Id = Roots, Name = "roots", Title = "Roots", Layer = TileLayer.Object, Family = "wood", Health = 40, Drops = "wood", DropCount = 2, Flat = true },
+        // Stones lying loose at the foot of stone walls and on slate: taken up by hand at a stroke.
+        new() { Id = LooseStones, Name = "loose-stones", Title = "Loose stones", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone", Flat = true },
+        // A workbench: what is made at one needs one within reach (Recipes.cs, Crafting). It stops feet and not shots, like a fence.
+        new() { Id = Workbench, Name = "workbench", Title = "Workbench", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 60, Drops = "workbench" },
+        new() { Id = RimstoneGround, Name = "rimstone-ground", Title = "Rimstone", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
+        // Harder than a stone pick can strike: past the first area there is nothing to dig yet.
+        new() { Id = RimstoneWall, Name = "rimstone-wall", Title = "Rimstone wall", Layer = TileLayer.Wall, Family = "stone", Blocks = true, Health = 2000, Threshold = 400 },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

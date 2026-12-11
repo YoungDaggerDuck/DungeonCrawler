@@ -88,6 +88,9 @@ public static partial class Subjects
         return lit;
     }
 
+    // A subject measured and held to the rules, none of whose measures is scored against the references.
+    static Subject Shown(Subject subject) => subject with { Unscored = [.. Measures.All.Select(m => m.Name)] };
+
     static Subject Surface(string name, string kind, PixelCanvas picture, params string[] unscored) =>
         new(name, "terrain", kind, picture) { Ours = true, Lit = Under(picture, TorchLight), Unscored = unscored };
 
@@ -177,12 +180,20 @@ public static partial class Subjects
             WallAndFloor("wall-and-floor-clay", 'e', art),
             Block("block-clay", 'e'),
             Block("block-slate", '#'),
+            // Rimstone has no likeness among the references: it is held to every rule, and shown, but no measure
+            // of it is scored, so that it neither lifts nor lowers what the references are matched by.
+            Shown(Surface("floor-rimstone", "floor", Floor(';'))),
+            Shown(Surface("face-rimstone", "face", Faces('%'))),
+            Shown(Block("block-rimstone", '%')),
         };
         subjects.AddRange(Rims(art));
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
         subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });
         subjects.Add(new Subject("fence", "creatures", "object", art.Object(Tiles.Fence).Colour) { Ours = true });
+        // What lies flat is held to the rules of what stands, though it is painted with the ground.
+        subjects.Add(new Subject("roots", "creatures", "object", art.Object(Tiles.Roots).Colour) { Ours = true });
+        subjects.Add(new Subject("loose-stones", "creatures", "object", art.Object(Tiles.LooseStones).Colour) { Ours = true });
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });

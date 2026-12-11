@@ -9,8 +9,11 @@ public sealed class OptionsException(string message) : Exception(message);
 
 public sealed record Options
 {
-    /// <summary>--seed n: a fresh world from that seed, never saved. Without it, the world played last is gone on with.</summary>
+    /// <summary>--seed n: a fresh world from that seed, never saved, played at once. Without it, the title menu is shown first.</summary>
     public int? Seed { get; init; }
+
+    /// <summary>--continue: no title menu; the world played last is gone on with, or a new one begun, as Continue does.</summary>
+    public bool Continue { get; init; }
 
     /// <summary>--data folder: keeps saves there instead of the player's data folder.</summary>
     public string? DataFolder { get; init; }
@@ -31,8 +34,9 @@ public sealed record Options
 
     public const string Usage = """
         sandbox [options]
-          --seed n               a fresh world from that seed, never saved (without it, the world
-                                 played last goes on, or a new one is begun and saved)
+          --seed n               a fresh world from that seed, never saved, played at once
+                                 (without it, the title menu is shown first)
+          --continue             no title menu: goes on with the world played last, or begins one
           --data folder          keeps saves there instead of the player's data folder
           --calm                 no shake, no flicker: for reduced motion and for steady screenshots
           --shot out.png         opens the window, draws some frames, saves the screen, exits
@@ -52,6 +56,7 @@ public sealed record Options
             {
                 case "--seed": options = options with { Seed = Whole(Value(), flag) }; break;
                 case "--data": options = options with { DataFolder = Value() }; break;
+                case "--continue": options = options with { Continue = true }; break;
                 case "--calm": options = options with { Calm = true }; break;
                 case "--shot": options = options with { Shot = Value() }; break;
                 case "--frames":

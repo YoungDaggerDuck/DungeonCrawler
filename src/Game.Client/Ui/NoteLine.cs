@@ -25,15 +25,19 @@ public sealed class NoteLine(NoteKind kind, ushort item, int count, string text)
     string? said;
     int saidFor;
 
-    /// <summary>What it says: "+5 Earth", "No room for stone", or its own sentence.</summary>
+    /// <summary>
+    /// What it says, as a sentence is written (decision 0039): "+5 earth", "No room for stone", "Made 2 torches",
+    /// or its own sentence. Made again only when its count changes.
+    /// </summary>
     public string Said()
     {
         if (said != null && saidFor == Count) return said;
         saidFor = Count;
         return said = Kind switch
         {
-            NoteKind.Took => $"+{Count} {Items.Of(Item).TitleFor(Count)}",
+            NoteKind.Took => $"+{Count} {Items.Of(Item).TitleFor(Count).ToLowerInvariant()}",
             NoteKind.NoRoom => $"No room for {Items.Of(Item).TitleFor(Count).ToLowerInvariant()}",
+            NoteKind.Made => $"Made {Items.Of(Item).Counted(Count)}",
             _ => Text,
         };
     }

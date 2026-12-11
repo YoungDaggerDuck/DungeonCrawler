@@ -5,8 +5,10 @@
 //   Escape     ends the pause, else shuts the chat, else the bag (what is lifted goes back), else pauses
 //   B          the same, but never pauses;  Start pauses from anywhere, or ends the pause
 //   Tab, I     open or shut the bag;  Back on the gamepad the same
+//   C          opens or shuts the crafting window, with the bag;  E at a workbench opens it (Interface.Crafting.cs)
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
-//   a tab      shows the gear or the skills above the bag;  the gamepad's shoulders swap them
+//   a tab      shows the gear or the skills above the bag;  the gamepad's left shoulder swaps them (the right
+//              one goes to and from the crafting window)
 //
 // A press belongs to where it began: one that began over the interface, or while a window is open, never
 // reaches the world, even dragged out over it; one that began in the world keeps using until it is let go,
@@ -31,6 +33,9 @@ public sealed partial class Interface
     bool leftOurs, rightOurs, triggerOurs;
     int pressedSlot = -1;
 
+    // False until the first frame of a world is seen: a button already down then was pressed for something else.
+    bool begun;
+
     /// <summary>
     /// Acts on a frame's input, `seconds` long. `clipboard` reads the system's clipboard for a paste. It gives
     /// back what it took of the input.
@@ -40,6 +45,14 @@ public sealed partial class Interface
         (PauseBegan, SizeChanged) = (false, false);
         Age(seconds);
         if (session == null) return Taken.None;
+        if (!begun)
+        {
+            // A button already down as the world begins was pressed for something else (the title's Continue, say):
+            // it is the interface's until it is let go, so that it never reaches the world.
+            begun = true;
+            leftOurs = input.Down(MouseButton.Left);
+            rightOurs = input.Down(MouseButton.Right);
+        }
         NoteDevice(input);
         // A window open as the frame began counts as open for it, even if this frame's press shut it: the press
         // that clicked "Go on" is the interface's, and never reaches the world as the pause ends.
@@ -107,7 +120,8 @@ public sealed partial class Interface
             return taken | Taken.Keyboard | Taken.Pointer | Taken.Pad | Taken.Sticks;
         }
 
-        // The bag.
+        // The crafting window, and the bag.
+        taken |= CraftingKeys(input, player);
         if (input.Pressed(Keys.Tab) || input.Pressed(Keys.I) || input.Pressed(Buttons.Back))
         {
             if ((Open & Open.Bag) != 0) ShutBag();
@@ -173,6 +187,9 @@ public sealed partial class Interface
             taken |= Taken.Numbers;
         }
         if (bagOpen && Hover.IsInterface) taken |= Taken.Wheel;
+        // The wheel over the crafting window scrolls its recipes, a row a notch.
+        if (Crafting && Layout.CraftingPanel.Contains(input.MouseX, input.MouseY) && input.WheelNotches != 0)
+            Layout.RecipeTop -= input.WheelNotches;
         return taken;
     }
 
@@ -186,6 +203,7 @@ public sealed partial class Interface
             else session!.Orders.Add(shift ? Order.QuickMove(Hover.Index) : Order.Click(Hover.Index));
         }
         else if (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty) session!.Orders.Add(Order.Throw());
+        else if (Hover.Kind is SpotKind.Recipe or SpotKind.MakeButton) CraftingClick(Hover);
     }
 
     void RightPress(Bag bag)
@@ -197,8 +215,16 @@ public sealed partial class Interface
     // The gamepad in the open bag: the d-pad moves the focus, A clicks, X clicks with the right button, Y moves a stack across.
     Taken PadInput(InputState input)
     {
-        if (input.Pressed(Buttons.LeftShoulder) || input.Pressed(Buttons.RightShoulder)) SkillsPage = !SkillsPage;
+        Spot was = Focus;
+        ShoulderFocus(input);
         MoveFocus(input);
+        // A recipe the focus moves to is scrolled into the rows shown; the wheel may scroll it out of them again.
+        if (Focus != was && Focus.Kind == SpotKind.Recipe) Layout.ShowRecipe(Focus.Index);
+        if (Focus.Kind is SpotKind.Recipe or SpotKind.MakeButton)
+        {
+            CraftingPad(input);
+            return Taken.Pad;
+        }
         if (Focus.Kind != SpotKind.Slot) return Taken.Pad;
         if (input.Pressed(Buttons.A)) session!.Orders.Add(Order.Click(Focus.Index));
         if (input.Pressed(Buttons.X)) session!.Orders.Add(Order.Click(Focus.Index, right: true));
@@ -237,7 +263,10 @@ public sealed partial class Interface
                 // The next setting that changes the scale: a choice that would change nothing does nothing, and is drawn so.
                 int setting = Layout.NextSetting(PauseMenu.Choices[button].Choice == PauseChoice.Larger ? 1 : -1);
                 if (setting != SizeSetting) (SizeSetting, SizeChanged) = (setting, true);
-                Layout = Layout.For(Layout.Width, Layout.Height, SizeSetting);
+                Layout = Made(Layout.Width, Layout.Height);
+                break;
+            case PauseChoice.LeaveToTitle:
+                LeaveAsked = true;
                 break;
             case PauseChoice.SaveAndQuit:
                 QuitAsked = true;
@@ -270,7 +299,11 @@ public sealed partial class Interface
         Focus = Spot.Slot(session?.Player.Slot ?? 0);
     }
 
-    void ShutBag() => open &= ~Open.Bag;
+    void ShutBag()
+    {
+        open &= ~(Open.Bag | Open.Crafting);
+        Relayout();
+    }
 
     void OpenChat(string begun)
     {

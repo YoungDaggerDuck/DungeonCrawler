@@ -3,6 +3,75 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round E: rimstone in a teal of its own; the moss pieces read in their wells (2026-12-11, for the owner)
+
+From the second review. No group's score moved (terrain 0.98, creatures 0.98, cohesive 1.00); rimstone and the
+items are held to every rule and shown, not scored, so nothing was pinned again.
+
+- **What was made**: rimstone's floor and wall drawn in a deep teal, where slate is a violet grey: the floor
+  #3d5759 to #506d70, the wall darker throughout. The moss hood, tunic and leggings a step lighter, in the
+  moss's own lit greens, lightest along their tops; no outline.
+- **What the lab said**: every rule kept. What is in a slot reads against it: the moss pieces from 109 to 111
+  up to 157 to 160 (the least the rule asks is far below; they had been the lowest of all icons, and are now
+  about the moss's own 144 and above it).
+- **What was seen** (`build/shots/crafting/10-rimstone.png`): rimstone and slate meet in the middle of the
+  picture and are told apart at a glance; the test holds rimstone darker than slate and greener and less red
+  (`FirstCraftFilmTests`).
+- **For the owner**: rimstone's teal; the moss pieces' greens.
+
+## Round D of the interface: the crafting window beside the page (2026-12-11, for the owner)
+
+After the interface's page of gear and skills came in. No art changed and no score moved; the lab's
+interface sheet (`crafting-open`) shows the new placement.
+
+- **What was made**: the crafting window stands in the strip beside the inventory and its page, as tall as
+  the two, its top level with the page's; three rows of recipes with a thin bar beside them, lit for the rows
+  shown; Make and Make 5 side by side at its foot. The skills page lays five skills out three to a row.
+- **What the lab said**: every rule kept on the interface subjects; their measures are shown, not scored.
+- **What was seen** (`build/shots/crafting/04-the-crafting-window-at-the-workbench.png`,
+  `11-the-things-to-wear.png`, `12-the-skills-with-crafting.png`): taken at once, the first frames showed the
+  room with the player still under the inventory while the camera eased; the film now waits for it, and the
+  interface puts the player clear at once where easing would cover them. The workbench shows beside the player.
+- **For the owner**: the window's place and its scroll bar; the interface a step smaller while it is open at
+  640×360.
+
+## Round C: roots and loose stones with body, what lies flat in shadow, rimstone shown (2026-12-11, for the owner)
+
+From the review of round B. No group's score moved (terrain 0.98, creatures 0.98, cohesive 1.00), so nothing was
+pinned again.
+
+- **What was made**: roots drawn again as thick arches, lit along their tops from the upper left and dark on
+  their undersides; loose stones in the stone's lighter tones, dark only along their feet, three of them, a
+  large, a middling and a small. What lies flat steps down its own ramp where it lies in a wall's shadow, as
+  the floor does. Rimstone's floor, face and block are in the lab, held to every rule and shown, but scored
+  against nothing, since no reference has its like. The title is framed on the middle of the lit hall.
+- **What the lab said**: every rule kept; rimstone reads no lighter than the stone beside it, and bluer
+  (`FirstCraftFilmTests`).
+- **What was seen** (`build/shots/crafting/01-roots-cut.png`, `10-rimstone.png`, the title): the roots read
+  as roots now and the stones as stones on lit clay; a stone set north of the pillar seemed to sit on its top,
+  so it was moved to the floor south-west of it. The crafting window has no title now.
+- **For the owner**: the roots and stones again; rimstone; the title's framing.
+
+## Round B: the first loop, the crafting window and the title (2026-12-11, for the owner)
+
+New subjects for milestone 10 (decisions 0037 to 0039). No group's score moved (terrain 0.98, creatures 0.98,
+cohesive 1.00), so nothing was pinned again; the interface's measures stay shown and not scored.
+
+- **What was made**: roots (two arches of root and a small loop, in the wood's tones), loose stones (three
+  stones lit from the upper left), a workbench (a top of planks with a stone on it, an apron, four legs); icons
+  for wood (two split logs), the stone pick and the stone sword (the wooden ones' shapes in stone's tones);
+  rimstone's tones, darker and bluer than slate; the crafting window beside the bag, and the title menu with
+  its new-world page, in the interface's own wells, panels and buttons.
+- **What the lab said**: every new thing keeps every rule: no ink outline, hard edges, no pure black, every
+  icon at least 124 of 441 from its well's inside (the stone pick 129, wood 140). Rimstone keeps the rule that
+  a wall stands off its own ground (`TerrainTests`).
+- **What was seen** (`build/shots/crafting/`, `build/shots/title/`, `docs/shots/crafting/`): the first roots
+  were a single pixel thick and read as scribbles, so they were drawn again two and three pixels thick; roots
+  and loose stones drawn as things that stand covered the feet of whoever stood on them, so they lie flat now,
+  painted with the ground; the crafting window, drawn above the bag at first, went beside it, clear of the
+  player.
+- **For the owner**: the look of the roots, the stones and the bench; the icons; the crafting window's place
+  and size; the title's name, buttons and background.
 ## Round B of the interface: hearts, Glow, gear and skills (2026-12-11, shown to the owner)
 
 The owner looked at round A and asked for hearts, a second store beneath them as droplets, no title on the

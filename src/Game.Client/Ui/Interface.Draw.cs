@@ -8,7 +8,7 @@
 // the heads-up display, so that none hides it, but under any window; while paused it is not drawn, and its
 // time does not run. Then the hotbar and the name of what is held, or, open, the bag; the chat open; a stack
 // lifted, at the pointer or at the gamepad's focus; the name of what is pointed at; the focus's corners; and
-// over everything, paused, the menu.
+// over everything, paused, the menu. The crafting window (CraftingView.cs) is drawn with the bag, beside it.
 
 using Engine;
 using Engine.Graphics;
@@ -43,6 +43,7 @@ public sealed partial class Interface
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
+        if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 
         if (bagOpen && !bag.Lifted.IsEmpty)

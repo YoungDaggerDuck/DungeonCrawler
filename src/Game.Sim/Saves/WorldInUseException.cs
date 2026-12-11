@@ -5,4 +5,4 @@
 namespace Game.Saves;
 
 public sealed class WorldInUseException(string name) : WorldUnavailableException(name,
-    $"The world '{name}' is open in another window of the game, so this window plays a new world that will not be saved.");
+    $"The world '{name}' is open in another window of the game.");

@@ -1,4 +1,5 @@
-// What of a line typed into the chat shows in its field (ChatView draws it, Chat keeps one): the part about the
+// What of a line typed into shows in its field (ChatView and TitleView draw it; Chat keeps one, and TitleMenu
+// one for each of its lines): the part about the
 // caret, from the first character that lets the caret show to the last that fits after it, and where the caret
 // is in it. It is kept while the line, its caret, the room and the scale are the same, and worked out from the
 // line's running width (Lettering.Pens) in one walk when one of them changes, not each frame. An instance, not

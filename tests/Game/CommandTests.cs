@@ -37,12 +37,13 @@ public static class CommandTests
         Check.Equal("Gave 4 earth.", play.Command("   /give   earth   4  ").Text, "Spaces about the words do not matter.");
 
         int carried = Carried(play.Player.Bag);
-        Note wood = play.Command("/give wood");
-        Check.Equal(NoteKind.Refused, wood.Kind, "A beginning that fits more than one kind is refused.");
-        Check.Equal("'wood' could be wood-pick, wood-sword or wood-bow.", wood.Text, "And it names each it could be, to choose from.");
+        Note wooden = play.Command("/give wood-");
+        Check.Equal(NoteKind.Refused, wooden.Kind, "A beginning that fits more than one kind is refused.");
+        Check.Equal("'wood-' could be wood-pick, wood-sword or wood-bow.", wooden.Text, "And it names each it could be, to choose from.");
         Check.Equal("'moss-' could be moss-hood, moss-tunic or moss-leggings.", play.Command("/give moss-").Text,
             "The kinds a beginning fits are named by what can be typed, in the table's order.");
         Check.Equal(carried, Carried(play.Player.Bag), "Nothing was given by a name that fit several.");
+        Check.Equal("Gave 1 wood.", play.Command("/give wood").Text, "A name that is a kind's own is that kind, though it begins others too.");
         Check.Equal("There is no item 'stne'. Did you mean stone?", play.Command("/give stne").Text, "A near miss is answered with the name nearest.");
         Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 1000").Text, "A count past the most is refused.");
         Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 0").Text, "So is none.");
@@ -201,7 +202,7 @@ public static class CommandTests
         Check.Equal("/spawn mossback", Completed("/spawn mo"), "After /spawn, only creatures.");
         Check.Equal("/find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings", Completed("/find mo"),
             "After /find, tiles, creatures and items.");
-        Check.Equal("/find stone-ground, /find stone-wall, /find stone, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone, /find stone-pick, /find stone-sword, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
         Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");
