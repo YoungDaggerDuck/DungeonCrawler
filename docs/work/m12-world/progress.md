@@ -105,10 +105,26 @@ Step 11: the art round.
   `ArtLabTests.TheBiomeSheetShowsEveryBiomeAndTheRingsBorders`. Round F logged; no score moved, nothing pinned.
   405 tests green.
 
+- Step 12: the film and the docs (commits 58d55ad, 222b7a5, 173196e, 897aa23). `BiomeFilmTests.ABorderIsPaintedAStripAFrameAtMost`: the first border of mossdeep and cinderways with a way on foot (seed 1: `/go -83 112`),
+  walked east into cinderways past the blend, every frame drawn as the window draws it; at most a strip (64
+  tiles) and 12 light stamps a frame. To get there, `/go` takes a place in tiles (two whole numbers) as well as a
+  biome: to open ground of the biome the map has there; a band refused by place too (decision 0048). The film's
+  first run painted 960 tiles in a frame: after the jump the camera eased from the start over all the world
+  between. `Camera.Follow` now puts the camera on its target at once past 16 tiles (`Camera.JumpsPast`), which
+  also mends waking at the start after death. The lead's message of 11 December: decision 0049 marks the life
+  rules interim (m14's spawn director), and 0047, structure.md, CLAUDE.md, `BiomeMap.cs` and `Life.cs` say the
+  map is where things begin and m14 adds the biome felt from the tiles. Roadmap row 12, CHANGELOG, README
+  (`docs/shots/now/border.png` is the newest thing to see; `crafting.png` taken out of `now/`), the owner's list
+  (`owner.md`), pictures under `docs/shots/world/`. 406 tests green.
+
 ## Next
 
-Step 12 of the plan's m12 list.
+All m12 steps are done and pushed.
 
 ## Open questions for the lead
 
-None yet.
+- `/go x y` and the camera's jump are beyond the plan's words; both are recorded in decision 0048. Say if the
+  film should rather have walked from a biome's middle (about 150 tiles to a border).
+- Step 11's three commits and step 12's first three are "wip" commits, pushed as they were (no force-push).
+- `docs/shots/now/crafting.png` was replaced by `border.png` as "the newest thing to see"; the README and
+  structure.md say so.
