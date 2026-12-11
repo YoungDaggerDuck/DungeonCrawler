@@ -20,7 +20,8 @@ folder` keeps it elsewhere). `--seed n` plays a fresh world of that seed that is
   half or puts one; shift and a click moves a stack between the hotbar and the rest, or puts on what is worn;
   click outside to throw it. Above it, the Gear and Skills tabs: what you wear, and what you have got better at.
 - Your health is the hearts at the top left; the droplets beneath are your Glow.
-- Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`).
+- Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`,
+  `/glow`).
 - Escape pauses, and from there you can make the interface larger or smaller, or save and quit.
 - A gamepad works too: Back opens the inventory, the d-pad and A, X, Y and B work it, a shoulder swaps the
   gear and the skills, Start pauses.

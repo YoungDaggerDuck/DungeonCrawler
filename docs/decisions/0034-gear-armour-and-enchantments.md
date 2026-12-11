@@ -28,6 +28,11 @@ quarter of the base), and the model's players wear a few pieces and carry a few 
 - **Enchantments** have their slots and their kind (`Wear.Enchantment`), and nothing to put in them yet: an
   empty one shows a faint shape, as every empty gear slot shows what it takes.
 - What is worn is saved and hashed with the bag (`PlayerState.Slots` holds every slot, the gear's too).
+- **Nothing worn is lost to a change of the tables.** A save that has something in a gear slot it is not worn
+  in (its kind's `Wear` changed since) is read with it put among what is carried, onto stacks of its kind and
+  then into the first empty slot, or laid at the player's feet if there is no room (`PlayerState.Loose`, laid
+  down by `SavedGame.Open` once the drops kept are back, so that it takes a number no drop has); the player is
+  told (`JsonNotes.Moved`). Nothing is let go.
 
 ## Consequences
 

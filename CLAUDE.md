@@ -68,8 +68,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   opens the inventory, the d-pad, A, X, Y and B work it, a shoulder swaps the page, Start pauses.
 - The game: `build/bin/Game.Client/release/sandbox`. With no `--seed` it goes on with the world played last
   in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or the one saved
-  most lately if the settings do not say, or begins one there, and saves it every 45 s of play and on
-  closing. `--seed n` plays a fresh world of that seed, never saved.
+  most lately if the settings do not say, or begins one there, and saves it every 45 s of play, on pausing
+  and on closing. `--seed n` plays a fresh world of that seed, never saved.
   Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (the seed's whole first area; seed 1 if
   none), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
@@ -179,8 +179,10 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Tests never touch the player's own data folder.** A test that saves uses a `TempFolder` (under
   `build/tmp`) and `--data`; `App.Open` takes the seed a new world gets, so a test plays the same world every
   time. Tests play far faster than real time: a test of a save on the worker waits for it (`Saving.Busy`),
-  and ends with `SaveNow`. An open world is locked (`.lock`): a test lets go of it (`OpenedWorld.Dispose`)
-  before opening it again, as the window does on closing.
+  and ends with `SaveNow`; a test of what happens while a save is being written holds the worker
+  (`Saving.HoldWrites`) and lets it go in a `finally`, never counting on it being slow. An open world is
+  locked (`.lock`): a test lets go of it (`OpenedWorld.Dispose`) before opening it again, as the window does
+  on closing.
 - **Everything that decides what happens next is saved and hashed.** A new field of the player, a creature,
   a drop or the session goes into `ThingsJson`/`WorldJson` with a default and into `Hashing`, or
   `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails. Shots in flight and struck tiles are not
@@ -229,7 +231,9 @@ files that show them. A new pattern is written into it in the same pull request.
   says what it leaves free (`Layout.Free`), and the camera eases the player there; `CoverTests` checks it.
 - **A frame of the interface makes nothing new.** Test a flag with `&`, never `Enum.HasFlag` (it boxes until the
   JIT optimises the method); keep what is drawn each frame (`Figures`, `Lettering.Wrap`); a line of text is laid
-  out into a struct (`IGlyphSink`). `InterfaceCostTests` fails a frame that allocates.
+  out into a struct (`IGlyphSink`); a lambda that captures a parameter is made as its method begins, even on a
+  path that never runs it, so a method run each frame has none. The window's reading of the hardware fills two
+  kept frames in turn (`InputState.Read`). `InterfaceCostTests` fails a frame, or a reading, that allocates.
 - **The console draws no chance, and notes are never read back.** A command that needed chance would make two
   runs differ; a note is for the interface alone.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test

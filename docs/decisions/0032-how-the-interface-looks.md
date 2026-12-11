@@ -2,6 +2,7 @@
 
 - **Status:** proposed: the owner's to judge
 - **Date:** 2026-12-11
+- **Amended:** 2026-12-11, after the owner's asking and the interface's reviews; listed under Amendments, and the lines in Decision are as amended.
 
 ## Context
 
@@ -38,3 +39,11 @@ Our own design, in the shared ramps, made in the art lab's interface group (roun
   excepted, by name), nor any screen of it one of those tones. It shows, never scores, how far apart the slots
   are and how dark.
 - The references' slots are lighter inside (66 of 255 against our 20): the owner may want ours lighter.
+
+## Amendments (2026-12-11)
+
+- **Hearts and droplets, and the page above the inventory** (the owner's asking): added to Decision.
+- **A level gained** (second review, finding 2) is a note in a golden tone of its own (`InterfaceArt.Gain`);
+  before, it was never shown.
+- **The rules measured on what is drawn** (first review, a nit): added to Consequences.
+- **The name of what is pointed at** goes above the pointer where below it would run off the window.

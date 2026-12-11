@@ -32,5 +32,7 @@ side-view inspiration shows health as a row of hearts; nothing of its art or nam
 - `GlowTests` checks the refill, the console and the save; `GlowTests.HeartsAndDropletsArePaintedFullAsFarAsTheyAre`
   paints them on the CPU and reads where they are full.
 - The art lab's `bars` subject is the hearts and droplets, shown beside the reference's bars, not scored.
-- A larger most health (later, from gear or levels) shows more hearts, up to the ten the row has room for;
-  past that the share of a heart grows. The owner may want a second row instead: a change to `Layout.Hud.cs`.
+- A most health under 100 shows fewer hearts of 10; above 100 the row's ten hearts each show a tenth of it
+  (`VitalsView.PerHeart`, `HeartsFor`), so nothing of it goes unshown. The owner may want a second row
+  instead: a change to `Layout.Hud.cs`.
+- A level gained (decision 0035) is shown among the notes in a golden tone of its own (`InterfaceArt.Gain`).
