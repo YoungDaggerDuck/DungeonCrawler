@@ -304,10 +304,19 @@ type's start-up), lines broken and their widths (`Lettering.Wrap`), the chat lin
 own), the gamepad's focus lists; a line of text is laid out into a struct (`IGlyphSink`) rather than a closure;
 flags are tested with `&`, since `Enum.HasFlag` boxes until the JIT optimises a method; a method run each frame
 has no lambda that captures, since it is made as the method begins. The window's reading of the hardware fills
-two kept frames in turn (`InputState.Read`). `InterfaceCostTests` fails a frame with the bag open, or a
-reading, that allocates anything. What is kept is an instance's, never a static that changes (guide §2):
-`LayersTests.NothingStaticChangesAfterStartUp` reads the source for one.
-Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `tests/Game/InterfaceCostTests.cs`.
+two kept frames in turn (`InputState.Read`). `InterfaceCostTests` counts all that 240 frames with the bag
+open, or 240 readings, allocate, and fails them on a byte.
+
+What is kept is an instance's, never a static that changes (guide §2). `LayersTests.NothingStaticChangesAfterStartUp`
+holds it two ways. By reflection over Engine.Core, Engine.Fna, Game.Sim and Game.Client (the compiler's own
+types and the StbTrueTypeSharp sources passed over): every static field is readonly or a constant, and no
+static property has a setter. And from the source, every file of it, with static constructors and the statics'
+first values taken out as start-up: no readonly static table is written into by an index or a member, changed
+by a method of its own or by `Array`'s, handed on by `ref` or taken as a span; and a table that can grow (a
+collection that is not an array, a builder) is not handed on at all, so one passed to be read has a type that
+cannot grow (`CreatureArt.MossbackPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
+read: the test cannot follow it in.
+Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/LayersTests.cs`.
 
 ### What is worn and what is learnt are the bag's and the player's
 

@@ -228,12 +228,15 @@ files that show them. A new pattern is written into it in the same pull request.
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name
   and numbers are in `GlowStore` alone (the owner may rename it).
 - **No window but the pause menu covers the player** (decision 0027): a window that cannot keep off the middle
-  says what it leaves free (`Layout.Free`), and the camera eases the player there; `CoverTests` checks it.
+  says what it leaves free (`Layout.Free`), and the camera eases the player there, or puts them there at once
+  on any frame its easing would leave them under a part of the interface (`Layout.Covers`, `Camera.SnapLead`).
+  A new window is named in `Layout.Covers`, or the jump never happens for it. `CoverTests` checks every frame.
 - **A frame of the interface makes nothing new.** Test a flag with `&`, never `Enum.HasFlag` (it boxes until the
   JIT optimises the method); keep what is drawn each frame (`Figures`, `Lettering.Wrap`); a line of text is laid
   out into a struct (`IGlyphSink`); a lambda that captures a parameter is made as its method begins, even on a
   path that never runs it, so a method run each frame has none. The window's reading of the hardware fills two
-  kept frames in turn (`InputState.Read`). `InterfaceCostTests` fails a frame, or a reading, that allocates.
+  kept frames in turn (`InputState.Read`). `InterfaceCostTests` fails 240 frames, or readings, that allocate a
+  byte in all.
 - **The console draws no chance, and notes are never read back.** A command that needed chance would make two
   runs differ; a note is for the interface alone.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
