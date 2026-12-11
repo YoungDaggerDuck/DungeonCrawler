@@ -18,13 +18,13 @@ public static class Overview
 
     /// <summary>
     /// A picture of the tiles from (tileX, tileY), `tilesWide` by `tilesHigh`, one art pixel to a pixel.
-    /// It is CapH taller than the tiles, so that the caps of the northmost walls fit.
+    /// It is TopRise taller than the tiles, so that the tops of the northmost walls fit.
     /// </summary>
     public static PixelCanvas Paint(World world, ArtLibrary art, int tileX, int tileY, int tilesWide, int tilesHigh, double clock = 0, ReadOnlySpan<Mover> movers = default)
     {
-        var picture = new PixelCanvas(tilesWide * TS, tilesHigh * TS + Look.CapH);
+        var picture = new PixelCanvas(tilesWide * TS, tilesHigh * TS + Look.TopRise);
         picture.Fill(Palette.Ink);
-        int originX = tileX * TS, originY = tileY * TS - Look.CapH;
+        int originX = tileX * TS, originY = tileY * TS - Look.TopRise;
 
         int tx0 = tileX - 1, tx1 = tileX + tilesWide, ty0 = tileY - WorldRenderer.NorthMargin, ty1 = tileY + tilesHigh + WorldRenderer.SouthMargin;
         int cx0 = Num.FloorDiv(tx0, Chunk.Size), cx1 = Num.FloorDiv(tx1, Chunk.Size);
@@ -66,12 +66,13 @@ public static class Overview
         var standing = new List<(double BaseY, int Order, PixelCanvas Picture, int Sx, int Sy, int Sw, int Sh, int X, int Y)>();
         foreach (BakedChunk chunk in chunks)
         {
-            foreach (StandingTile wall in chunk.Faced)
+            // Each row of a chunk's walls is one piece on the row's base line, drawn TopRise up from its tiles.
+            for (int row = 0; row < Chunk.Size; row++)
             {
-                if (wall.X < tx0 || wall.X > tx1 || wall.Y < ty0 || wall.Y > ty1) continue;
-                int sx = (wall.X - chunk.Cx * Chunk.Size) * TerrainPainter.FaceWidth, sy = (wall.Y - chunk.Cy * Chunk.Size) * TerrainPainter.FaceHeight;
-                standing.Add(((wall.Y + 1) * TS, standing.Count, chunk.Faces, sx, sy, TerrainPainter.FaceWidth, TerrainPainter.FaceHeight,
-                    wall.X * TS - originX, wall.Y * TS - Look.CapH - originY));
+                int ty = chunk.Cy * Chunk.Size + row;
+                if ((chunk.WallRows & (1 << row)) == 0 || ty < ty0 || ty > ty1) continue;
+                standing.Add(((ty + 1) * TS, standing.Count, chunk.Walls, 0, row * TerrainPainter.BlockHeight, BakedChunk.Pixels, TerrainPainter.BlockHeight,
+                    chunk.Cx * BakedChunk.Pixels - originX, ty * TS - Look.TopRise - originY));
             }
         }
         foreach (BakedChunk chunk in chunks)

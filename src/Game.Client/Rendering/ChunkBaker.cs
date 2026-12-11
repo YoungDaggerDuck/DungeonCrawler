@@ -1,4 +1,4 @@
-// Bakes a chunk: paints its ground and its walls' faces, and lists what stands in it and what gives light
+// Bakes a chunk: paints its ground and its walls, and lists what stands in it and what gives light
 // (engine guide §5.7). Everything it makes comes from the tiles alone, so it can be thrown away and made again
 // exactly: the world is the only truth.
 //
@@ -33,14 +33,14 @@ public static class ChunkBaker
         (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
         int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
         TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
-        TerrainPainter.PaintFaces(world, baked.Faces, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+        TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
         if (last < dy1)
         {
             baked.MarkPaintedDownTo(last);
             return false;
         }
 
-        baked.Faced.Clear();
+        baked.WallRows = 0;
         baked.Objects.Clear();
         baked.Lights.Clear();
         Chunk? chunk = world.GetChunk(baked.Cx, baked.Cy);
@@ -52,7 +52,7 @@ public static class ChunkBaker
                 for (int lx = 0; lx < Chunk.Size; lx++)
                 {
                     int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
-                    if (walls[at] != Tiles.None && TerrainPainter.IsFaced(world, x, y)) baked.Faced.Add(new StandingTile(x, y, walls[at]));
+                    if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
                     ushort obj = objects[at];
                     if (obj == Tiles.None) continue;
                     baked.Objects.Add(new StandingTile(x, y, obj));

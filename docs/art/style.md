@@ -8,11 +8,12 @@ picture is painted in code and every design is our own.
 
 ## What the references are
 
-Nineteen pictures the owner gave, in three groups (`references/README.md`):
+Twenty-five pictures the owner gave, in three groups (`references/README.md`):
 
 - **cohesive**: eight whole screens. The owner names the cave sandbox they come from as the game ours should
   look and play most like.
-- **terrain**: trees and what grows, as sheets. The cohesive screens are also measured for terrain, by parts.
+- **terrain**: trees and what grows, as sheets, and six screens of walls: a dug tunnel, blocks standing alone,
+  a lit room. The cohesive screens are also measured for terrain, by parts.
 - **creatures**: figures and creatures, as sheets and as moving pictures.
 
 ## What they show
@@ -25,14 +26,29 @@ Measured from the parts `references/parts.json` names, at one pixel to an art pi
 **A figure** is about 20 pixels high and 13 wide. About half of it is head. Its colours are bright and
 saturated, and its edge is a darker shade of the colour beside it. It has no black outline.
 
-**A wall** is not raised up the screen.
-- A wall with open ground south of it shows a front face on its own tile and a cap 4 to 6 pixels higher: 20 to
-  22 pixels in all.
-- Any other wall shows only its top, which is black, with a thin lit rim where it meets open ground: 3 to 6
-  pixels along the west and east of a room, 2 to 4 along its south side.
-- Where floor meets wall the line is ragged.
+**A wall** is a block about a tile and a half tall. `walls.md` has every picture's measurements and what is
+drawn in each case; in short:
+- Its top is drawn half a tile up the screen (7.5 to 9 pixels), so a wall hides half a tile of what is north
+  of it. A block standing alone is 1.56 to 1.63 tiles tall: a top of 8 over a face of 17.
+- A wall with open ground south of it shows a front face a tile high (15.5 to 18) on its own tile, and above
+  the face a lit edge of its top, 4 to 5 pixels deep.
+- A top is black, with a lit rim where it meets open ground: 3 to 6 pixels along the west and east of a room,
+  2 to 4 along its south side. However bright the room, the top beyond the rim stays black.
+- Only the south side of a wall is ever seen as a face. Its other sides are edges of its top.
 - The rock of a face is a few large lumps, 12 to 18 pixels across, with dark gaps between them, each lump
-  nearly flat. A face is darker towards its top, where it falls away into the black.
+  nearly flat.
+
+**An edge of rock** runs in stones, not in grit:
+- It is level for three pixels or so and has a bump every six or seven. In our first edges one pixel in four
+  stood alone, out of line with both the pixels beside it; in the references' one in ten or fewer does.
+- Outer corners are round: by 4 to 5 pixels on a mass of rock, 2 to 3 at the shoulders of a block alone. The
+  dark inside a top is rounder still, and on a block alone it is a small soft dimple. (Ours has none: see
+  our own choices.)
+- A rim turns a corner in one piece. At the corner of a room the side wall's rim runs up beside the end of
+  the north wall's face and into the lit edge above it.
+- A block's top is a different surface from its face, with a line of light where they meet. Its sides are
+  straight; only its shoulders and its foot are rounded.
+- Rock is darker than the floor it stands on, and two kinds of rock meet with no straight seam.
 
 **A cave floor** is one warm tone with a fine grain all over it, a few thin dark cracks, and no grid to be seen.
 
@@ -61,10 +77,13 @@ The owner's, which no reference is needed for. The art lab checks each one (`pro
 
 1. **No ink outlines.** A thing ends in a darker shade of its own colour. At most a tenth of a thing's edge is
    near black.
-2. **Hard edges on what stands.** Every pixel of a wall's face, an object or a figure is wholly there or wholly
-   not (the standing pass keeps a pixel or drops it).
+2. **Hard edges on what stands.** Every pixel of a wall, an object or a figure is wholly there or wholly not
+   (the cut-out depth mode keeps a pixel or drops it).
 3. **No pure black in a thing.** The darkest tone of a thing is a dark colour. Pure black (`Palette.Void`) is
    only for what is not seen: a wall's top away from its rim, the depth of a pit.
+7. **A top is seen half a tile in from every edge.** Open ground or the top line of a face: from every side
+   as much of a top shows as the band above a face, in stones, and then it fades into black. So a thin wall
+   is stones all over, and a mass keeps its black.
 4. **Nothing repeats from tile to tile.** Terrain is painted from its place in the world; two tiles side by
    side never carry the same small detail.
 5. **A figure is 18 to 22 pixels high and 11 to 15 wide.**
@@ -82,7 +101,22 @@ light can only take away.
   deeper brown.
 - **Slate** is the hard rock: violet-grey ground and walls, made the same way as clay and ochre in other tones.
 - **The player is a delver** in a blue hood and tunic with a yellow scarf. Blue is furthest from the clay.
-- **Things cast a small shadow** on the ground, which seats them on the floor.
+- **Things cast a small shadow** on the ground, which seats them on the floor. **Walls cast one too**: at the
+  foot of a face, and on the far side of a wall from the light, which comes from the upper left.
+- **A wall ends in a line of its own shade**, round its top and along the foot and the free ends of its face,
+  and no tone of a wall is a tone of the ground of its own rock. That is what shows a block of slate on a
+  floor of slate.
+- **Every kind of wall is laid on the same stones**, and a stone is of the kind of wall its middle is in. So
+  where two kinds meet, the stones of the one lie among the stones of the other.
+- **One depth of top from every side** (decision 0023): half a tile, the band above a face, where the
+  references show their small blocks with some dark in the top and a lit edge of four or five rows above a
+  face. It is one rule for every wall, and the owner chose it: a thin wall is all stones, with a seam where
+  its two sides' stones meet, and a block two by two keeps a little black.
+- **The black of a top fades in.** After the line of the wall's darkest tone come three pixels of very dark
+  grey, each darker than the last (`Palette.Gloom`), and then black: the owner's wish, easier on the eye
+  than black cut straight out of the rock.
+- **A top is stones in two rows along each edge**, flat tones with dark joints, the inner row breaking off
+  stone by stone into the black: the owner's favourite of everything tried for a top.
 - **Light steps in whole art pixels** (guide §5.9). The references' light is smooth to the screen pixel. This
   is one place where ours differs on purpose, and it is the owner's to change.
 

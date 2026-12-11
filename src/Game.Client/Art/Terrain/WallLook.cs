@@ -1,5 +1,6 @@
-// What a kind of wall looks like, as data: the tones of its front face, the size of the lumps the face is
-// made of, the tones of the thin rim its top shows, and the rubble it leaves on the floor at its foot.
+// What a kind of wall looks like, as data: the tones of its front face, the tones of the stones its top
+// shows, and the rubble it leaves on the floor at its foot. The shapes are the same for every kind (the lumps
+// of a face, the stones of a top), so that where two kinds meet their stones can lie among each other.
 // TerrainLooks.cs is the table; TerrainPainter.Walls.cs paints from it.
 
 using Engine.Graphics;
@@ -15,14 +16,10 @@ public sealed record WallLook
     public required Rgba Light { get; init; }
     public required Rgba Glint { get; init; }
 
-    /// <summary>The thin lit rim that a wall's top shows where it meets open ground.</summary>
+    /// <summary>The stones a wall's top shows, half a tile in from each edge it shows: the darker tone, and the light one.</summary>
     public required Rgba RimDark { get; init; }
     public required Rgba RimLight { get; init; }
 
     /// <summary>The rubble at a wall's foot, painted onto the ground beside it.</summary>
     public required Rgba Rubble { get; init; }
-
-    /// <summary>The size of a lump of the face, in art pixels.</summary>
-    public int LumpWidth { get; init; } = 14;
-    public int LumpHeight { get; init; } = 11;
 }

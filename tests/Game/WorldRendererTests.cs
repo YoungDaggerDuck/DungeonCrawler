@@ -44,9 +44,9 @@ public static class WorldRendererTests
         const int s = 3;
         var view = new View(Block.Width * TS * s, Block.Height * TS * s, s, 0, 0);
 
-        // The wall is the tile (5, 4): its face is drawn on its own tile, from y = 64 to 80, and its cap
-        // reaches up to y = 58. A stands just north of it, with its feet at y = 63: the cap hides its feet.
-        // B stands just south of it, feet at y = 86, and covers the face.
+        // The wall is the tile (5, 4): its face is drawn on its own tile, from y = 64 to 80, and the band of
+        // its top above that, from y = 56. A stands just north of it, with its feet at y = 63: the top hides
+        // it as far up as the wall's top is drawn. B stands just south of it, feet at y = 86, and covers the face.
         Mover a = ArtTests.Figure(art, Facing.Front, false, 5.5 * TS, 63, 1);
         Mover b = ArtTests.Figure(art, Facing.Back, false, 5.5 * TS, 86, 2);
 
@@ -63,24 +63,24 @@ public static class WorldRendererTests
         PixelCanvas onlyB = Render(renderer, noWall, view, [b]);
         PixelCanvas bare = Render(renderer, noWall, view);
 
-        // The cap's top rises and falls by up to three pixels and a free end is rounded by two more, so the
-        // rows from five below its highest are solid across the middle of the wall.
-        int capTop = (4 * TS - Look.CapH) * s, solid = (4 * TS - Look.CapH + 5) * s, wallBase = 5 * TS * s;
+        // The top draws back from open ground by up to two pixels, so the rows from two below its highest
+        // are solid across the middle of the wall.
+        int capTop = (4 * TS - Look.TopRise) * s, solid = (4 * TS - Look.TopRise + 2) * s, wallBase = 5 * TS * s;
         int hidden = 0, shown = 0, inFront = 0;
         for (int y = 0; y < view.Height; y++)
         {
             for (int x = (5 * TS + 3) * s; x < (6 * TS - 3) * s; x++)
             {
                 bool pixelOfA = onlyA.GetPacked(x, y) != bare.GetPacked(x, y), pixelOfB = onlyB.GetPacked(x, y) != bare.GetPacked(x, y);
-                // (Where the southern figure's head reaches up over the cap, it covers that too.)
+                // (Where the southern figure's head reaches up over the top, it covers that too.)
                 if (pixelOfA && !pixelOfB && y >= solid)
                 {
-                    Check.Equal(onlyWorld.GetPacked(x, y), both.GetPacked(x, y), $"At ({x}, {y}) the figure north of the wall is hidden by the wall's cap.");
+                    Check.Equal(onlyWorld.GetPacked(x, y), both.GetPacked(x, y), $"At ({x}, {y}) the figure north of the wall is hidden by the wall's top.");
                     hidden++;
                 }
                 if (pixelOfA && y < capTop)
                 {
-                    Check.Equal(onlyA.GetPacked(x, y), both.GetPacked(x, y), $"At ({x}, {y}), above the wall's cap, the figure north of the wall shows.");
+                    Check.Equal(onlyA.GetPacked(x, y), both.GetPacked(x, y), $"At ({x}, {y}), above the wall's top, the figure north of the wall shows.");
                     shown++;
                 }
                 if (pixelOfB && y < wallBase)
@@ -90,7 +90,7 @@ public static class WorldRendererTests
                 }
             }
         }
-        Check.That(hidden > 2 * s * s, $"The northern figure's feet are behind the wall's cap ({hidden} pixels).");
+        Check.That(hidden > 12 * s * s, $"The northern figure's feet and shins are behind the wall's top ({hidden} pixels).");
         Check.That(shown > 60 * s * s, $"The rest of it shows above the wall ({shown} pixels).");
         Check.That(inFront > 30 * s * s, $"The southern figure covers a good part of the wall's face ({inFront} pixels).");
     }
@@ -100,7 +100,7 @@ public static class WorldRendererTests
     {
         var art = new ArtLibrary();
         World world = ArtTests.Room.ToWorld();
-        var view = new View(ArtTests.Room.Width * TS * 2, (ArtTests.Room.Height * TS + Look.CapH) * 2, 2, 0, -Look.CapH * 2);
+        var view = new View(ArtTests.Room.Width * TS * 2, (ArtTests.Room.Height * TS + Look.TopRise) * 2, 2, 0, -Look.TopRise * 2);
         // No two of these share a base line with each other or with a tile.
         Mover[] movers =
         [
@@ -136,7 +136,7 @@ public static class WorldRendererTests
         PixelCanvas sorted = Overview.Paint(world, art, 0, 0, ArtTests.Room.Width, ArtTests.Room.Height, 0, movers);
 
         using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false }; // the overview is painted at full brightness
-        var view = new View(sorted.Width, sorted.Height, 1, 0, -Look.CapH);
+        var view = new View(sorted.Width, sorted.Height, 1, 0, -Look.TopRise);
         using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
         renderer.Begin(canvas);
         renderer.FillRect(0, 0, view.Width, view.Height, Palette.Ink); // the overview's ground colour
@@ -217,7 +217,8 @@ public static class WorldRendererTests
         Check.That(renderer.Uploads <= 1, "And it uploads nothing but the frame's light picture.");
         Check.Equal(0, worldRenderer.StampsMade, "And it works out no light stamp again.");
         Check.That(renderer.Batches <= 12, $"A frame of the world takes a handful of batches, but it took {renderer.Batches}.");
-        Check.That(worldRenderer.StandingDrawn > 50, "The standing pass drew the walls' faces.");
+        Check.That(worldRenderer.WallRowsDrawn > 4 && worldRenderer.WallRowsDrawn <= ArtTests.Room.Height, $"The walls were drawn a row of tiles at a time ({worldRenderer.WallRowsDrawn} rows), not a wall at a time.");
+        Check.That(worldRenderer.StandingDrawn is > 0 and < 20, "The standing pass drew what stands in the room, and no wall.");
 
         world.SetTile(TileLayer.Wall, 3, 3, Tiles.EarthWall);
         Render(renderer, worldRenderer, view);
@@ -256,8 +257,8 @@ public static class WorldRendererTests
         World cave = GenTests.Whole(1);
         while (!ChunkBaker.Bake(cave, strips, 3)) { }
         ChunkBaker.Bake(cave, whole);
-        Check.That(strips.Ground.SamePixels(whole.Ground) && strips.Faces.SamePixels(whole.Faces), "Painted in strips, a chunk's pictures are the same as painted at once.");
-        Check.That(strips.Faced.SequenceEqual(whole.Faced) && strips.Lights.SequenceEqual(whole.Lights), "And so are its lists.");
+        Check.That(strips.Ground.SamePixels(whole.Ground) && strips.Walls.SamePixels(whole.Walls), "Painted in strips, a chunk's pictures are the same as painted at once.");
+        Check.That(strips.WallRows == whole.WallRows && strips.Lights.SequenceEqual(whole.Lights), "And so are its lists.");
     }
 
     [Test]
@@ -307,7 +308,7 @@ public static class WorldRendererTests
     }
 
     [Test]
-    public static void ThePointerFindsAWallByItsFaceOrItsCap()
+    public static void ThePointerFindsAWallByItsFaceOrItsTop()
     {
         World world = Block.ToWorld(); // a wall at (5, 4), with open ground south of it
         var view = new View(480, 384, 3, 0, 0);
@@ -315,15 +316,19 @@ public static class WorldRendererTests
 
         Check.Equal((5, 4), view.TileAt(world, x, (4 * TS + 2) * 3), "Pointing at the top of a wall's face finds the wall.");
         Check.Equal((5, 4), view.TileAt(world, x, (5 * TS - 3) * 3), "Pointing at the foot of the face finds the wall.");
-        Check.Equal((5, 4), view.TileAt(world, x, (4 * TS - Look.CapH + 1) * 3), "Pointing at the wall's cap finds the wall, though the cap is drawn over the tile north of it.");
-        Check.Equal((5, 3), view.TileAt(world, x, (4 * TS - Look.CapH - 2) * 3), "Pointing just above the cap finds the ground north of the wall.");
+        Check.Equal((5, 4), view.TileAt(world, x, (4 * TS - Look.TopRise + 1) * 3), "Pointing at the wall's top finds the wall, though the top is drawn over the tile north of it.");
+        Check.Equal((5, 3), view.TileAt(world, x, (4 * TS - Look.TopRise - 2) * 3), "Pointing just above the top finds the ground north of the wall.");
         Check.Equal((5, 5), view.TileAt(world, x, (5 * TS + 2) * 3), "Pointing just below the wall's foot finds the ground south of it.");
         Check.Equal((2, 2), view.TileAt(world, (2 * TS + 3) * 3, (2 * TS + 9) * 3), "Pointing at open ground finds that tile.");
         Check.Equal((2, 2), view.TileAt(world, (2 * TS + 3) * 3, (3 * TS - 1) * 3), "The foot of a tile with no wall south of it is that tile.");
 
-        // A wall with a wall south of it has no cap: pointing at the foot of the tile north of it finds that tile.
+        // Two walls, one north of the other: (1, 1) shows only its top, and (1, 2) its top and its face.
         World thick = new TextMap("....", ".#..", ".#..", "....").ToWorld();
-        Check.Equal((1, 0), view.TileAt(thick, (TS + 8) * 3, (TS - 2) * 3), "A wall with no face has no cap to point at.");
-        Check.Equal((1, 2), view.TileAt(thick, (TS + 8) * 3, (2 * TS - 2) * 3), "The wall south of it has: its cap lies over the foot of the wall above.");
+        double tx = (TS + 8) * 3;
+        Check.Equal((1, 1), view.TileAt(thick, tx, (TS - 2) * 3), "A wall with no face is found by its top, which is drawn over the foot of the tile north of it.");
+        Check.Equal((1, 1), view.TileAt(thick, tx, (TS + 3) * 3), "And over the far half of its own tile.");
+        Check.Equal((1, 2), view.TileAt(thick, tx, (2 * TS - 2) * 3), "Over the near half of its own tile it is the top of the wall south of it that shows.");
+        Check.Equal((1, 2), view.TileAt(thick, tx, (3 * TS - 3) * 3), "And that wall's face is on its own tile.");
+        Check.Equal((1, 0), view.TileAt(thick, tx, (TS - Look.TopRise - 2) * 3), "Above the northern wall's top is the ground north of it.");
     }
 }

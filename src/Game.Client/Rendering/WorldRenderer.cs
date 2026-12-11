@@ -2,15 +2,16 @@
 // world: it listens to the world's events and lets go of them in Dispose.
 //
 //     pass            depth   what
-//  1  ground          Off     baked chunks: ground, its edges, and the tops of walls, which are flat
+//  1  ground          Off     baked chunks: the floor, which runs on under the walls
 //  2  on the ground   Off     the shadow of what stands
-//  3  ground light    Off     the light picture, multiplied over passes 1 and 2
-//  4  standing        Cut     walls' faces, objects, movers; each lit by its vertex colour
+//  3  walls           Cut     baked chunks: each row of walls as one piece, tops and faces, on the row's base line
+//  4  light           Off     the light picture, multiplied over passes 1 to 3
+//  5  standing        Cut     objects and movers, each lit by its vertex colour, hidden where a wall is nearer
 //  6  glow            Read    each thing's glow picture, at its owner's depth, unlit
 //  7  halos           Off     a soft disc round each light, added with Lighter
 //  8  marks           Off     what is drawn over the world, unlit: the aimed tile, cracks over what is dug
 //
-// (The see-through pass, marks and the interface arrive with their milestones.)
+// (The see-through pass and the interface arrive with their milestones.)
 //
 // Nothing that stands is sorted. Each thing is one picture with a base line, the y where it meets the ground,
 // and it is drawn with one depth from that line: further south is nearer, and the depth buffer keeps the
@@ -22,8 +23,10 @@
 // to a tile (LightField.cs), from stamps (LightStamp.cs): a still source's stamp is kept until a tile changes
 // inside its square. Kept up to date, all of it draws the same pixels as one made fresh.
 //
-// A wall's face is lit by the floor at its foot. It is drawn as four upright strips, each with the light at
-// its own place, so that light runs along a row of walls as smoothly as it does along the floor in front.
+// Walls are blocks (docs/decisions/0021-walls-are-blocks.md): a wall's top is drawn Look.TopRise up the screen
+// from where it stands, over whatever is north of it, and its face stands on its own tile. They are drawn
+// before the light, so the one light picture falls on floor, face and top alike: LightField.cs makes the
+// picture as the screen shows the world, with the light of a top where a top shows.
 //
 // Shown is colour x light + glow. Unlit is black: nothing is shown of a place no light reaches, except what glows.
 
@@ -43,18 +46,15 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>What stands is drawn this many tiles past the view: tall things south of it reach up into it.</summary>
     public const int NorthMargin = 2, SouthMargin = 6;
 
-    /// <summary>How many upright strips a wall's face is lit in, and how wide each is in art pixels.</summary>
-    public const int FaceStrips = 4, StripWidth = TerrainPainter.FaceWidth / FaceStrips;
-
     /// <summary>How fast a torch's flame goes through its frames, in frames a second.</summary>
     public const double FlameRate = 9;
 
-    // One quad of the standing pass: a part of a picture, where it goes on screen, and its base line.
+    // One quad of the standing pass: a picture, its size, where it goes on screen, and its base line.
     struct Standing
     {
         public PixelCanvas Picture;
         public PixelCanvas? Glow;
-        public int Sx, Sy, Sw, Sh;
+        public int Sw, Sh;
         public int Dx, Dy;
         public double BaseY;
         public Rgba Light;
@@ -111,8 +111,11 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>How many rows of a chunk's tiles are painted ahead in one call: a quarter of a chunk.</summary>
     public const int AheadRows = 4;
 
-    /// <summary>Quads drawn in the standing pass of the last frame.</summary>
+    /// <summary>Quads drawn in the standing pass of the last frame: objects and movers.</summary>
     public int StandingDrawn { get; private set; }
+
+    /// <summary>Rows of walls drawn in the last frame: one piece for each row of a chunk's tiles that holds a wall.</summary>
+    public int WallRowsDrawn { get; private set; }
 
     /// <summary>How many baked chunks are kept.</summary>
     public int ChunksKept => baked.Count;
@@ -257,38 +260,33 @@ public sealed class WorldRenderer : IDisposable
             renderer.DrawImage(shadow, view.MoverX(mover.X) - shadow.Width / 2 * s, view.MoverY(mover.Y) - shadow.Height / 2 * s, shadow.Width * s, shadow.Height * s);
         }
 
-        // Pass 3, the ground's light: one picture fits it exactly, because all of the ground lies at one height.
-        if (Lit) LayLightOnGround(view);
-
-        // Pass 4, standing: gathered kind by kind (walls' faces, objects, then what moves), drawn in any order.
-        standing.Clear();
+        // Pass 3, walls: each row of a chunk's walls is one piece on the row's base line, its tops drawn
+        // TopRise up the screen. They write depth, so that whatever stands north of a wall is hidden behind it.
+        double span = south - north;
+        renderer.Depth = DepthMode.Cut;
+        WallRowsDrawn = 0;
         foreach (BakedChunk chunk in seen)
         {
-            foreach (StandingTile wall in chunk.Faced)
+            if (chunk.WallRows == 0) continue;
+            int x = view.TileX(chunk.Cx * Chunk.Size);
+            for (int row = 0; row < Chunk.Size; row++)
             {
-                if (wall.X < tx0 || wall.X > tx1 || wall.Y < ty0 || wall.Y > ty1) continue;
-                double baseY = (wall.Y + 1) * TS;
-                int sx = (wall.X - chunk.Cx * Chunk.Size) * TerrainPainter.FaceWidth, sy = (wall.Y - chunk.Cy * Chunk.Size) * TerrainPainter.FaceHeight;
-                int dx = view.TileX(wall.X), dy = view.TileY(wall.Y) - Look.CapH * s;
-                if (!Lit)
-                {
-                    standing.Add(new Standing
-                    {
-                        Picture = chunk.Faces, Sx = sx, Sy = sy, Sw = TerrainPainter.FaceWidth, Sh = TerrainPainter.FaceHeight,
-                        Dx = dx, Dy = dy, BaseY = baseY, Light = Rgba.White,
-                    });
-                    continue;
-                }
-                // A face takes the light on the floor at its foot, strip by strip along it.
-                for (int strip = 0; strip < FaceStrips; strip++)
-                    standing.Add(new Standing
-                    {
-                        Picture = chunk.Faces, Sx = sx + strip * StripWidth, Sy = sy, Sw = StripWidth, Sh = TerrainPainter.FaceHeight,
-                        Dx = dx + strip * StripWidth * s, Dy = dy, BaseY = baseY,
-                        Light = light.FloorAt(wall.X + (strip + 0.5) / FaceStrips, wall.Y + 1.25),
-                    });
+                int ty = chunk.Cy * Chunk.Size + row;
+                if ((chunk.WallRows & (1 << row)) == 0 || ty < ty0 || ty > ty1) continue;
+                renderer.Z = (south - (ty + 1) * TS) / span;
+                renderer.DrawImage(chunk.Walls, 0, row * TerrainPainter.BlockHeight, BakedChunk.Pixels, TerrainPainter.BlockHeight,
+                    x, view.TileY(ty) - Look.TopRise * s, BakedChunk.Pixels * s, TerrainPainter.BlockHeight * s);
+                WallRowsDrawn++;
             }
         }
+        renderer.Depth = DepthMode.Off;
+        renderer.Z = 0;
+
+        // Pass 4, the light: one picture, made as the screen shows the world, multiplied over all of the above.
+        if (Lit) LayLight(view);
+
+        // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
+        standing.Clear();
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)
@@ -326,12 +324,11 @@ public sealed class WorldRenderer : IDisposable
         }
 
         renderer.Depth = DepthMode.Cut;
-        double span = south - north;
         foreach (Standing item in standing)
         {
             renderer.Z = (south - item.BaseY) / span;
             renderer.Tint = item.Light;
-            renderer.DrawImage(item.Picture, item.Sx, item.Sy, item.Sw, item.Sh, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+            renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
         }
         renderer.Tint = Rgba.White;
         StandingDrawn = standing.Count;
@@ -345,7 +342,7 @@ public sealed class WorldRenderer : IDisposable
             {
                 if (item.Glow == null) continue;
                 renderer.Z = (south - item.BaseY) / span;
-                renderer.DrawImage(item.Glow, item.Sx, item.Sy, item.Sw, item.Sh, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+                renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
             }
 
             // Pass 7, halos: the glow in the air round each light.
@@ -448,7 +445,7 @@ public sealed class WorldRenderer : IDisposable
     // Keeps the grain: the light picture, four pixels to a tile, is drawn smoothed into a canvas of one dot to
     // an art pixel, the size of the view. That canvas is then drawn over the ground at x S with point sampling
     // and Multiply, so light and shade step in whole art pixels, like everything they fall on.
-    void LayLightOnGround(in View view)
+    void LayLight(in View view)
     {
         int s = view.S;
         if (lightPicture == null || lightPicture.Width != light.FineWidth || lightPicture.Height != light.FineHeight)

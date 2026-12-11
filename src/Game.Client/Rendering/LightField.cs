@@ -9,12 +9,15 @@
 // The fine grid has four values to a tile, at its quarter points, and is what everything is lit from:
 //   an open tile's four are its own light blended a quarter of the way towards the open tiles on that side,
 //   so that between tiles light runs smoothly;
-//   a wall's four are each the mean of the open tiles on that side of it, so that the rim of its top takes
-//   the light of the room it borders, and light never passes through a wall from one room into the next.
+//   a wall's four are each the mean of the open tiles on that side of it, so that its top takes the light
+//   of the room it borders, and light never passes through a wall from one room into the next. A quarter
+//   with nothing open on its side takes the mean of all the open tiles round the wall: what is seen of a
+//   wall's top, half a tile in from every edge (decision 0023), is lit by the room it borders.
 //
-// The ground takes the fine grid as a picture (PaintPicture), drawn smoothed over it. What stands takes it
-// as a colour for each quad, blended at a point (FloorAt): a wall's face at the floor at its foot, anything
-// else at its base point. So a thing is lit as the ground it stands on is. Unlit is black.
+// What stands takes the fine grid as a colour for each quad, blended at a point (FloorAt): a thing is lit
+// as the ground it stands on is. The ground and the walls take one picture, drawn smoothed over them
+// (PaintPicture): the fine grid as the screen shows the world, with a wall's light where its top or its face
+// shows (Compose). Unlit is black.
 
 using Engine;
 using Engine.Graphics;
@@ -25,10 +28,13 @@ namespace Game.Rendering;
 
 public sealed class LightField
 {
+    /// <summary>How much of the light at the foot of a wall's face the band of top above the face takes.</summary>
+    public const float LipShare = 0.5f;
+
     const int Bounces = 3;
     const float BounceShare = 0.5f;
 
-    float[] floor = [], scratch = [], fine = [];
+    float[] floor = [], scratch = [], fine = [], shown = [];
     bool[] wall = [];
 
     /// <summary>The rectangle of tiles the field covers.</summary>
@@ -51,6 +57,7 @@ public sealed class LightField
             floor = new float[n * 3];
             scratch = new float[n * 3];
             fine = new float[n * 12];
+            shown = new float[n * 12];
             wall = new bool[n];
         }
         Array.Clear(floor, 0, n * 3);
@@ -121,7 +128,42 @@ public sealed class LightField
             for (int i = 0; i < Width; i++)
                 for (int q = 0; q < 4; q++)
                     Quarter(i, j, (q & 1) * 2 - 1, (q >> 1) * 2 - 1);
+        Compose();
     }
+
+    // The light as the screen shows it (docs/decisions/0021-walls-are-blocks.md). Walls stand over the ground:
+    // a wall's top is drawn half a tile up the screen, which is one row of the fine grid, and its face covers
+    // its own tile. So at each place of the fine grid the light that shows is one of:
+    //   a face     the light on the floor at its foot, the same down the whole face
+    //   a top      the light of the wall half a tile further down: its own fine value, which is the light of
+    //              the open ground on that side of it, or round it. The band of top above a face also takes
+    //              LipShare of the light at the face's foot, if that is the brighter: it is the block's front
+    //              edge. Not all of it, or a lit room would glow over the top of a thin wall onto the floor
+    //              behind.
+    //   the floor  its own
+    void Compose()
+    {
+        for (int fy = 0; fy < FineHeight; fy++)
+        {
+            int j = fy >> 1, below = (fy + 1) >> 1;
+            for (int fx = 0; fx < FineWidth; fx++)
+            {
+                int i = fx >> 1, to = (fy * FineWidth + fx) * 3;
+                int from = to, also = -1;
+                if (Faced(i, j)) from = ((j + 1) * 2 * FineWidth + fx) * 3;
+                else if (below < Height && wall[below * Width + i])
+                {
+                    from = ((fy + 1) * FineWidth + fx) * 3;
+                    if (Faced(i, below)) also = ((below + 1) * 2 * FineWidth + fx) * 3;
+                }
+                for (int k = 0; k < 3; k++)
+                    shown[to + k] = also < 0 ? fine[from + k] : Math.Max(fine[from + k], fine[also + k] * LipShare);
+            }
+        }
+    }
+
+    // True for a wall with open ground south of it, inside the field.
+    bool Faced(int i, int j) => wall[j * Width + i] && j + 1 < Height && !wall[(j + 1) * Width + i];
 
     // One of a tile's four fine values: the one towards (sx, sy), each −1 or 1.
     void Quarter(int i, int j, int sx, int sy)
@@ -139,13 +181,30 @@ public sealed class LightField
                 fine[to + k] = (9 * floor[at * 3 + k] + 3 * floor[h * 3 + k] + 3 * floor[v * 3 + k] + floor[d * 3 + k]) / 16;
             return;
         }
-        // A wall: the mean of the open tiles on this side of it, or dark if there are none.
+        // A wall: the mean of the open tiles on this side of it. With none on this side, the mean of all
+        // the open tiles round it; with none round it at all, it is dark.
         int count = (beside ? 1 : 0) + (above ? 1 : 0) + (corner ? 1 : 0);
-        for (int k = 0; k < 3; k++)
+        if (count > 0)
         {
-            float sum = (beside ? floor[b * 3 + k] : 0) + (above ? floor[a * 3 + k] : 0) + (corner ? floor[c * 3 + k] : 0);
-            fine[to + k] = count == 0 ? 0 : sum / count;
+            for (int k = 0; k < 3; k++)
+            {
+                float sum = (beside ? floor[b * 3 + k] : 0) + (above ? floor[a * 3 + k] : 0) + (corner ? floor[c * 3 + k] : 0);
+                fine[to + k] = sum / count;
+            }
+            return;
         }
+        for (int k = 0; k < 3; k++) fine[to + k] = 0;
+        for (int dj = -1; dj <= 1; dj++)
+        {
+            for (int di = -1; di <= 1; di++)
+            {
+                if ((di == 0 && dj == 0) || !Open(i + di, j + dj)) continue;
+                count++;
+                for (int k = 0; k < 3; k++) fine[to + k] += floor[((j + dj) * Width + i + di) * 3 + k];
+            }
+        }
+        if (count > 0)
+            for (int k = 0; k < 3; k++) fine[to + k] /= count;
     }
 
     bool Open(int i, int j) => i >= 0 && j >= 0 && i < Width && j < Height && !wall[j * Width + i];
@@ -172,7 +231,9 @@ public sealed class LightField
     /// that stands there is tinted with. It is the same blend the ground's picture is drawn with, so a thing
     /// is lit as the ground under it is. Outside the field it is dark.
     /// </summary>
-    public Rgba FloorAt(double tileX, double tileY)
+    public Rgba FloorAt(double tileX, double tileY) => Blend(fine, tileX, tileY);
+
+    Rgba Blend(float[] values, double tileX, double tileY)
     {
         double fx = (tileX - X0) * 2 - 0.5, fy = (tileY - Y0) * 2 - 0.5;
         if (fx < -0.5 || fy < -0.5 || fx > FineWidth - 0.5 || fy > FineHeight - 0.5) return Rgba.Black;
@@ -181,18 +242,28 @@ public sealed class LightField
         double tx = Num.Clamp(fx - x, 0, 1), ty = Num.Clamp(fy - y, 0, 1);
         double w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
         int a = (y * FineWidth + x) * 3, b = (y * FineWidth + x1) * 3, c = (y1 * FineWidth + x) * 3, d = (y1 * FineWidth + x1) * 3;
-        return Colour((float)(fine[a] * w00 + fine[b] * w10 + fine[c] * w01 + fine[d] * w11),
-            (float)(fine[a + 1] * w00 + fine[b + 1] * w10 + fine[c + 1] * w01 + fine[d + 1] * w11),
-            (float)(fine[a + 2] * w00 + fine[b + 2] * w10 + fine[c + 2] * w01 + fine[d + 2] * w11));
+        return Colour((float)(values[a] * w00 + values[b] * w10 + values[c] * w01 + values[d] * w11),
+            (float)(values[a + 1] * w00 + values[b + 1] * w10 + values[c + 1] * w01 + values[d + 1] * w11),
+            (float)(values[a + 2] * w00 + values[b + 2] * w10 + values[c + 2] * w01 + values[d + 2] * w11));
     }
 
-    /// <summary>Paints the fine grid into a picture, a pixel to a value. The picture must be FineWidth by FineHeight.</summary>
+    /// <summary>
+    /// Paints the light as the screen shows it into a picture, a pixel to a value of the fine grid: the
+    /// floor's light where floor shows, and a wall's where its top or its face does. The picture must be
+    /// FineWidth by FineHeight.
+    /// </summary>
     public void PaintPicture(PixelCanvas picture)
     {
         Span<uint> pixels = picture.Edit();
         int n = FineWidth * FineHeight;
-        for (int i = 0; i < n; i++) pixels[i] = Colour(fine[i * 3], fine[i * 3 + 1], fine[i * 3 + 2]).Packed;
+        for (int i = 0; i < n; i++) pixels[i] = Colour(shown[i * 3], shown[i * 3 + 1], shown[i * 3 + 2]).Packed;
     }
+
+    /// <summary>
+    /// The light the screen shows at a point given in tiles, blended as the picture is drawn: the light of
+    /// whatever shows there, floor, face or top. For tests, and for what is drawn flat over the world.
+    /// </summary>
+    public Rgba ShownAt(double tileX, double tileY) => Blend(shown, tileX, tileY);
 
     static Rgba Colour(float r, float g, float b) =>
         new((byte)(Math.Min(1f, r) * 255f + 0.5f), (byte)(Math.Min(1f, g) * 255f + 0.5f), (byte)(Math.Min(1f, b) * 255f + 0.5f));

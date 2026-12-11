@@ -130,6 +130,10 @@ public static class Lab
         rules.Add(new RuleResult("no-pure-black", "No thing holds pure black: the darkest tone is a dark colour.", black.Count == 0,
             black.Count == 0 ? $"{things.Length} things" : "pure black in: " + string.Join(", ", black)));
 
+        var tops = readings.Where(r => r.Subject.Ours && r.Measure.Name == "top-dark").ToList();
+        rules.Add(new RuleResult("whole-small-top", "A block alone's top is seen whole: none of it is dark, as the owner wants it.",
+            tops.All(r => r.Value == 0), string.Join(", ", tops.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
+
         var repeats = readings.Where(r => r.Subject.Ours && r.Measure.Name == "repeat").ToList();
         rules.Add(new RuleResult("no-repeat", $"No surface repeats from tile to tile: at most {MostRepeat:0} per cent more like itself one tile along.",
             repeats.All(r => r.Value <= MostRepeat), string.Join(", ", repeats.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));

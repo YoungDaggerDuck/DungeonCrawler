@@ -8,6 +8,7 @@
 using Engine;
 using Engine.Graphics;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Content;
 using Game.Sim;
 using Game.Worlds;
@@ -111,9 +112,20 @@ public sealed class Scene(ArtLibrary art)
             });
         }
 
+        // Marks go where the thing they mark is drawn. A wall's top is TopRise up the screen from its tile,
+        // and its face, if it has one, is on its tile: cracks go on the face, or on the top of a wall that
+        // has none, and the mark of what is aimed at goes round all of the wall that shows.
+        World world = session.World;
         foreach ((int x, int y, double left) in session.Digging.Hurt)
-            Marks.Add(new Mark { Picture = art.Cracks(left > 0.66 ? 1 : left > 0.33 ? 2 : 3), X = x * World.TS, Y = y * World.TS, Strength = 1 });
+        {
+            bool onTop = world.IsWall(x, y) && !TerrainPainter.IsFaced(world, x, y);
+            Marks.Add(new Mark { Picture = art.Cracks(left > 0.66 ? 1 : left > 0.33 ? 2 : 3), X = x * World.TS, Y = y * World.TS - (onTop ? Look.TopRise : 0), Strength = 1 });
+        }
         if (showTarget && player.Target is { } target)
-            Marks.Add(new Mark { Picture = art.TargetMark(), X = target.X * World.TS, Y = target.Y * World.TS, Strength = 0.85 });
+        {
+            bool wall = world.IsWall(target.X, target.Y);
+            int high = !wall ? Look.TS : TerrainPainter.IsFaced(world, target.X, target.Y) ? Look.BlockHigh : Look.TS;
+            Marks.Add(new Mark { Picture = art.TargetMark(high), X = target.X * World.TS, Y = target.Y * World.TS - (wall ? Look.TopRise : 0), Strength = 0.85 });
+        }
     }
 }

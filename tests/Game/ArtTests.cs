@@ -44,7 +44,7 @@ public static class ArtTests
         var pictures = new List<(string Name, PixelCanvas Picture)>();
         var baked = new BakedChunk(0, 0);
         ChunkBaker.Bake(Room.ToWorld(), baked);
-        pictures.Add(("faces of the room's walls", baked.Faces));
+        pictures.Add(("room's walls", baked.Walls));
         for (int f = 0; f < ObjectArt.TorchFrames; f++) pictures.Add(("torch", art.Object(Tiles.Torch, f).Colour));
         pictures.Add(("fence", art.Object(Tiles.Fence).Colour));
         foreach (Facing facing in Enum.GetValues<Facing>()) pictures.Add(($"figure {facing}", art.Figure(FigureLook.Player, facing)));

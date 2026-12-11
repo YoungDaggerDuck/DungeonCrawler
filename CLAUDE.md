@@ -15,9 +15,11 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
 - The game it should look and play like most is a top-down cave sandbox (the guide's "model"); the owner also
   names side-view and farming sandboxes as inspiration. Inspiration only: nothing is copied from any game.
 - **Where a decision record changes what the guide says, the record is what the code follows.** So far:
-  walls (§5.1, §5.5: decision 0012), terrain art (§6: 0013), light on walls (§5.9: 0014), outlines (§6: 0015).
+  walls (§5.1, §5.5: decisions 0012, 0021, 0022 and 0023), terrain art (§6: 0013, 0022 and 0023), light on
+  walls (§5.9: 0014 and 0021), outlines (§6: 0015).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
-  **`docs/art/process.md` is how its art is made**: in rounds, in the art lab.
+  **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
+  the references show of walls, picture by picture, and what is drawn in each case.
 - The game has no name yet. Until the owner names it, the window, the executable and the data folder are
   called `sandbox`. (The repository is called DungeonCrawler; that is not yet the game's name.)
 
@@ -127,13 +129,32 @@ files that show them. A new pattern is written into it in the same pull request.
   `tools/package.sh --local` to try the script with no network (decision 0005).
 - **Inside `Game.Sim`, name other layers with `using` lines only** (`using Game.Worlds;`), never as
   `Worlds.World`: a test reads the source to check that no layer names one above it.
-- **What stands must have hard edges.** Each pixel of a wall's face, an object or a figure is wholly there or
-  wholly not, because the cut-out depth mode keeps a pixel or drops it. Soft things go on the ground or, later,
-  in the see-through pass.
+- **What stands must have hard edges.** Each pixel of a wall, an object or a figure is wholly there or wholly
+  not, because the cut-out depth mode keeps a pixel or drops it. Soft things go on the ground or, later, in
+  the see-through pass.
 - **Nothing has an outline**, and pure black (`Palette.Void`) is only for what is not seen. The art lab fails a
   thing whose edge is near black.
-- **A wall is not raised.** Its face is on its own tile with a cap `Look.CapH` higher; its top is part of the
-  ground's picture. Ask `TerrainPainter.IsFaced` which walls have a face; do not work it out again.
+- **A wall is a block** (decision 0021). Its top is drawn `Look.TopRise` (8) up the screen from its tile, so
+  a wall hides half a tile of what is north of it; its face, a tile high, is on its own tile. The ground's
+  picture is floor alone. Ask `TerrainPainter.IsFaced` which walls have a face; do not work it out again.
+- **Rock has one shape** (decision 0022, `TerrainPainter.Shape.cs`): `Depth` rounds outer corners, `Sway`
+  moves the outline in long curves, and the stones along an edge give it its bumps. An edge is never
+  roughened pixel by pixel: no `Hash` on an outline. Anything that draws an edge of rock asks these, at the
+  place where the pixel lands on the screen, or its edge will not meet the others.
+- **A stone is of the kind of wall its middle is in**, on faces and tops alike, so `WallLook` holds tones
+  only. A kind of wall that wants its own lumps is a change to the shape, not a new look.
+- **No tone of a wall is a tone of the ground of its own rock**, and its top and face are darker than that
+  ground. `TerrainTests.AWallStandsOffTheGroundOfItsOwnRock` says so when a new kind breaks it.
+- **A top is seen half a tile in from the edge it shows** (decision 0023, the owner's choice): open ground or
+  the top line of a face, whose wall counts as open in its near half. Ask `TerrainPainter.Far`; do not work
+  out a rim's width again. A thin wall is seen whole from that rule alone, with a seam the owner likes. The
+  black fades in through `Palette.Gloom`, a pixel a step: anything that paints the black of a top goes
+  through `Darkening`. A wall's top is lit all over by the room it borders (`LightField.Quarter`).
+- **A tile is not always under the pointer where its square is.** A wall is aimed at where it is drawn: ask
+  `View.TileAt`. In a test, `Hands.PointAtTile` points at a part of the tile that shows.
+- **Walls are drawn before the light and things after it.** The light picture is made as the screen shows the
+  world (`LightField.Compose`); a thing is tinted by `LightField.FloorAt`. A test of light on screen reads
+  `ShownAt`.
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python

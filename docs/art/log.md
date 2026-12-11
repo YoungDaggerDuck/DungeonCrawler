@@ -3,6 +3,122 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 5: a top is seen half a tile in from every edge (2026-12-11, pinned)
+
+Round 4 went to the owner in pictures as it was made, and the owner steered it step by step. Decision 0023 is
+where it ended.
+
+| Group | Round 4 | Round 5 |
+| --- | --- | --- |
+| terrain | 0.98 | 0.98 |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+
+| Step | What changed | What the owner said |
+| --- | --- | --- |
+| a | Thin walls' crevices tried as separate hollows, then as a long line with a stepping edge, beside a plain top | Did not like the holes; liked plain more, for single blocks too; larger chunks keep the dark |
+| b | The black kept black, with a line of the wall's darkest tone and three pixels of very dark grey before it | "keep black, but gradient it just a tiny bit with dark gray" |
+| c | A top seen a tile in from open ground; stones in three rows; a wall's top lit all over by the room it borders | Loved the stones and wanted them on thin walls too; the black should begin further in on thick walls, as far in as a thin wall shows |
+| d | Pebbles all over, as cells round scattered points | (Overtaken by e before it was shown.) |
+| e | Half a tile seen from every edge, open ground or the top of a face, in two rows of stones, the inner row breaking off stone by stone | The band above a face "looks PERFECT"; every side should look like it |
+| f | The black taken out of a block two by two, and the seam out of a thin wall, by asking whether a top deepens further on | "Noo- this was so goood!" Put back as in e, which is what is pinned |
+
+**What the lab said.** Two of its measures disagree with the owner on purpose now, and are shown and not
+scored: a block alone's top has no dark in it (`top-dark`, the references 3 to 24 per cent), and the whole band
+above a face shows (`lip-rows` 8, the references 4 to 5). The strips it measures a top's edge in were moved to
+where the black now begins; there the edge runs as the references' do (`edge-run` 2.8 to 2.9 against 2.6 to
+4.4, `edge-alone` 6 to 8 per cent against 3 to 13).
+
+**What the eye said.** A whole tile of top seen from the sides looked deeper than the band above a face,
+because a face hides half of the top above it and nothing hides the sides: the owner saw it first, and the
+rule now measures from the edge a top shows. In a lit frame the far half of a wide top went dark, because a
+wall took light only from the open ground on each side of it; a wall's top is lit all over now.
+
+**Left as it is, knowingly.** The seam down the middle of a wall a tile wide, and the little black in a block
+two by two, are what the one rule gives, and the owner liked them. `face-slate/grain` 10.2 against 8.5 to 9.5.
+
+## Round 4: rock is rounded and made of stones (2026-12-10, pinned)
+
+The owner saw round 3 and said a block alone looked "more rectangular" than the references' blocks, which
+are "more square", and asked for edges that are "more dynamic, round/fluid, and connecting", also "between
+different block types". The references were gone through again for how edges run (`walls.md`), and the lab
+was given measures of an edge. Decision 0022 is what it led to.
+
+| Group | Round 3 | Round 3, measured as now | Round 4 |
+| --- | --- | --- | --- |
+| terrain | 0.96 | 0.91 | 0.98 |
+| creatures | 0.98 | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 | 1.00 |
+
+| The edge of a rim | The references | Round 3 | Round 4 |
+| --- | --- | --- | --- |
+| `edge-run`: a level stretch, in pixels | 2.6 to 4.4 | 1.7 to 2.3 | 2.7 to 2.8 |
+| `edge-bumps`: the size of its bumps | 0.56 to 1.12 | 0.61 to 0.73 | 0.63 to 0.75 |
+| `edge-alone`: pixels that stand alone | 3 to 13 % | 18 to 29 % | 5 to 8 % |
+
+| Step | What changed |
+| --- | --- |
+| a | One shape for rock (`TerrainPainter.Shape.cs`): outer corners rounded, the outline swaying in long curves, the floor run on under a wall's edge. Stones scattered over a top gave its edge bumps. |
+| b | The rim as flat tones in bands, nothing mixed pixel by pixel. Stones in rows along an edge, not scattered. A pixel left alone is taken away. |
+| c | A small top (a block alone, a thin wall) as a lit surface with a hollow, not a rim round the dark. Lumps of a face that belong to their wall, so a wall's end is whole lumps. |
+| d | Every kind of wall on the same lumps and stones; a stone is of the kind its middle is in. The ground's own edges lose their grit. |
+| e | After the owner's notes on steps a to d: the side wall's rim turns into the lip at the corner of a room; a block's sides are straight; a wall ends in its own shade, slate is darker than its floor, and the ground has shadows. A round dimple on a block alone, different on each. |
+
+**What the lab said that the eye had missed.**
+- The bumps of round 3's edges were the right size (0.61 to 0.73 against 0.56 to 1.12). What was wrong was
+  their make: one pixel in four or five stood alone. No amount of looking at the size of the roughness would
+  have found it; counting the pixels out of line with both neighbours did.
+- After step d the slate faces read busier than the references' (`details` 27 against 24 to 27, `grain` 10.5
+  against 8.5 to 9.5): the darker tones had been set too far apart. Brought closer; `grain` is still a
+  little high at 10.2 and is left.
+
+**What the eye said that the lab had missed.**
+- Scattered stones made teeth: a stone five pixels long, drawn in at both ends, is a spike. Stones went into
+  rows, with a level middle.
+- A hollow on a small top, drawn by the same rule as the dark of a big one, was a slot: it made a block look
+  like a box with a lid. It is a small round dimple now, off the middle.
+- The owner saw three things on the sheet that no measure did: a notch at the corner of a room, where the
+  face ended in a hard cut; floor showing through nicks high on a pillar's side; and a block of slate lost
+  on a floor of slate, because its top was painted in the floor's own tones. Each has a test now.
+
+**Left as it is, knowingly.** Listed in `walls.md`, "What is not matched yet": our level stretches are at the
+short end of the references'; our top is a little brighter than its face where theirs is a little darker;
+`face-slate/grain` 10.2 against 8.5 to 9.5.
+
+## Round 3: walls as blocks (2026-12-10, pinned)
+
+The owner saw the first area and said the walls "look too much like thin wallpaper rather than blocks", sent
+six more pictures of walls, and asked for every reference to be gone through. `walls.md` is that reading and
+decision 0021 what it led to: a wall's top is drawn half a tile up the screen, over a face a tile high.
+
+| Group | Round 2 | Round 3 |
+| --- | --- | --- |
+| terrain | 0.94 | 0.96 |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+
+New measures, each of ours inside what the references show: `block-height` 1.50 tiles (1.56 to 1.63),
+`top-share` 33 % (32 %), `top-dark` 20 % (6 to 21 %), `lip-rows` 4 (4 to 5).
+
+**What the lab said that the eye had missed.**
+- The first block's top was 37 to 40 % dark against the references' 6 to 21 %. The measure was taking floor
+  seen through the top's ragged outline for dark; measured as a block alone, and with thicker rims on a small
+  top, it came to 20 %.
+- Only three rows showed lit above a face where the references show four or five. The lip was widened.
+
+**What the eye said that the lab had missed.**
+- A lit room glowed over the top of its own north wall onto the floor behind. The band above a face now takes
+  half the light at the face's foot.
+- A rim ended in a comb of single black pixels. Its last pixel now breaks up through the wall's crack tone.
+- Two models were painted and dropped before this one: a top with its whole surface lit, and a short face
+  under a full top. Neither is what the pictures show (`walls.md`).
+
+**Seen at the end of the round, and the next round's work** (the owner said the same on seeing it):
+- A block alone is boxy: square corners with random nicks, and its top is the same tone as its face with a
+  hard black slit across it, so the whole reads as one tall rectangle and not as a top over a square face.
+- Edges are gritty, not flowing: every outline is a straight line roughened pixel by pixel.
+- Two kinds of wall side by side meet at a straight seam.
+
 ## Round 2: a creature and the first items (2026-12-10, pinned)
 
 Added with milestones 5 and 6: the mossback in three facings, and pictures for the pick, the sword, the bow,

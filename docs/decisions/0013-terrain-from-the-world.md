@@ -1,6 +1,9 @@
 # 0013: Terrain is painted from the world, pixel by pixel
 
-- **Status:** accepted; it changes how the guide's §6 is met for ground and walls
+- **Status:** accepted; it changes how the guide's §6 is met for ground and walls. Changed in part by 0021 (a
+  wall's top is its own picture, not the ground's) and 0022 (the edge field has no grit, and the edge of rock
+  is made of its own shape and stones, not of the ground's field). That terrain is painted from the world,
+  pixel by pixel, stands.
 - **Date:** 2026-12-10
 
 ## Context

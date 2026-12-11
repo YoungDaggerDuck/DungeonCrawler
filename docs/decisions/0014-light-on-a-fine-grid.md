@@ -1,6 +1,8 @@
 # 0014: Light has a fine grid, and a wall is lit from the floor beside it
 
-- **Status:** accepted; it changes parts of 0011
+- **Status:** accepted; it changes parts of 0011. Changed in part by 0021: walls take the same light picture
+  as the ground, composed as the screen shows the world, and no longer four strips to a face. The fine grid
+  and what a wall's values are stand.
 - **Date:** 2026-12-10
 
 ## Context

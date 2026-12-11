@@ -1,23 +1,34 @@
-// Paints terrain: the ground of a stretch of tiles, and the faces of the walls that stand on it. It is the
-// one place where what the terrain looks like is decided; ChunkBaker (in Rendering) calls it to fill a
-// chunk's two pictures, and the art lab calls it to look at the terrain alone.
+// Paints terrain: the ground of a stretch of tiles, and the walls that stand on it. It is the one place where
+// what the terrain looks like is decided; ChunkBaker (in Rendering) calls it to fill a chunk's two pictures,
+// and the art lab calls it to look at the terrain alone.
 //
 // Nothing here is painted from a set of tile pictures. Every pixel takes its colour from its place in the
 // world and from the tiles round it (docs/decisions/0013-terrain-from-the-world.md). So:
 //   - texture runs across tile borders with no seam and never repeats;
-//   - where two materials meet, the join is ragged: the higher-ranking one bulges over the lower (Wobble.cs);
+//   - where two materials meet, the line between them is a curve and never the straight edge of a tile
+//     (Wobble.cs), and where two kinds of wall meet, the stones of the one lie among the stones of the other;
 //   - the same pixel always comes out the same, whichever rectangle it is repainted as part of, which is what
 //     lets a change repaint a few tiles and not a whole chunk.
 //
-// A wall is drawn as the owner's references draw one (docs/decisions/0012-walls-on-their-own-tiles.md):
-//   - a wall with open ground south of it shows a front face, on its own tile, and a cap a few pixels higher;
-//   - every other wall shows only its top, which is dark, with a thin lit rim where it meets open ground.
-// The tops are flat, so they are part of the ground's picture. Only faces stand.
+// A wall is a block, drawn as the owner's references draw one (docs/decisions/0021-walls-are-blocks.md,
+// 0022-rock-is-rounded-and-made-of-stones.md and 0023-a-top-is-seen-half-a-tile-in.md, and docs/art/walls.md
+// for the measurements):
+//   - every wall's top is drawn Look.TopRise up the screen from where the wall stands. It is seen half a tile
+//     in from every edge it shows, in rows of stones, and beyond that it is black;
+//   - a wall with open ground south of it shows a front face, a tile high, on its own tile, with a band of
+//     its top above the face;
+//   - a mass of rock is rounded at its outer corners, a block alone at its shoulders and its foot.
+// So walls are no part of the ground's picture: each has a picture of its own, a tile wide and BlockHeight
+// high, which stands. The ground's picture is the floor alone, with the walls' shadows on it, and runs on
+// under the walls.
 //
 // This file is the hub: reading the tiles round a rectangle once, so that the painting never asks the world,
 // and the distances the edges are measured with.
-//   TerrainPainter.Ground.cs   the ground, its rims, wall tops, pits, the foot of a wall, small details
-//   TerrainPainter.Walls.cs    a wall's front face and cap
+//   TerrainPainter.Ground.cs   the ground, pits, the shadows of walls, the rubble at a wall's foot, small details
+//   TerrainPainter.Walls.cs    a wall's picture: the walls' own hub
+//   TerrainPainter.Shape.cs    the shape of rock: rounded corners, the sway of an outline, rows of stones
+//   TerrainPainter.Tops.cs     a wall's top
+//   TerrainPainter.Faces.cs    a wall's front face
 
 using Engine.Graphics;
 using Game.Content;

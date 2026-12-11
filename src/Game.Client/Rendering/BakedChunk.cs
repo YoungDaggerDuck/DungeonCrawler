@@ -1,5 +1,5 @@
 // What a chunk of the world is drawn from, made once and used every frame (engine guide §5.7): the picture of
-// its ground, the picture of its walls' faces, and the lists of what stands in it. ChunkBaker.cs makes it;
+// its ground, the picture of its walls, and the lists of what stands in it. ChunkBaker.cs makes it;
 // WorldRenderer.cs keeps and draws it.
 //
 // When a tile changes, only the tiles near it are painted again: the chunk keeps the rectangle of its tiles
@@ -11,7 +11,7 @@ using Game.Worlds;
 
 namespace Game.Rendering;
 
-/// <summary>A wall's face or an object in a chunk's list: its tile and its kind.</summary>
+/// <summary>An object in a chunk's list: its tile and its kind.</summary>
 public readonly record struct StandingTile(int X, int Y, ushort Kind);
 
 public sealed class BakedChunk
@@ -33,14 +33,17 @@ public sealed class BakedChunk
         MarkAllDirty();
     }
 
-    /// <summary>The ground pass for this chunk, wall tops and all: 256 x 256 art pixels.</summary>
+    /// <summary>The ground pass for this chunk: the floor alone, 256 x 256 art pixels. It runs on under the walls.</summary>
     public PixelCanvas Ground { get; } = new(Pixels, Pixels);
 
-    /// <summary>The faces of the chunk's walls: a cell for each tile, FaceWidth by FaceHeight, empty where no face is.</summary>
-    public PixelCanvas Faces { get; } = new(Chunk.Size * TerrainPainter.FaceWidth, Chunk.Size * TerrainPainter.FaceHeight);
+    /// <summary>
+    /// The chunk's walls: a cell for each tile, BlockWidth by BlockHeight, empty where no wall is. A row of
+    /// cells is a row of tiles, and is drawn as one piece on that row's base line.
+    /// </summary>
+    public PixelCanvas Walls { get; } = new(Chunk.Size * TerrainPainter.BlockWidth, Chunk.Size * TerrainPainter.BlockHeight);
 
-    /// <summary>Every wall in the chunk that shows a face, in reading order.</summary>
-    public List<StandingTile> Faced { get; } = [];
+    /// <summary>Which of the chunk's rows of tiles hold a wall: bit y is set for row y.</summary>
+    public int WallRows { get; set; }
 
     /// <summary>Every object in the chunk, in reading order. Its picture comes from the clock when it is drawn.</summary>
     public List<StandingTile> Objects { get; } = [];

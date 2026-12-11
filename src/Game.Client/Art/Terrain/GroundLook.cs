@@ -17,8 +17,15 @@ public sealed record GroundLook
     /// </summary>
     public required Rgba[] Tones { get; init; }
 
-    /// <summary>The tone of its rim where it lies over a lower-ranking ground, and of ground in the shade of a wall.</summary>
+    /// <summary>The tone of its rim where it lies over a lower-ranking ground, and of ground at the edge of a wall's shadow.</summary>
     public required Rgba Edge { get; init; }
+
+    /// <summary>
+    /// Ground in the shadow of a wall, and ground at a wall's very foot, which is darker still. Each turns
+    /// towards plum as it darkens, as shade does (engine guide §6), and neither is near black.
+    /// </summary>
+    public required Rgba Shadow { get; init; }
+    public required Rgba DeepShadow { get; init; }
 
     /// <summary>Pixels in a thousand that are a tone lighter than the body, and as many again that are a tone darker.</summary>
     public int Grain { get; init; } = 165;

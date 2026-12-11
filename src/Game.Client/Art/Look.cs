@@ -1,9 +1,13 @@
 // The few numbers that set how the world is laid out on screen. They are for the client alone: the simulation
 // knows nothing of how a wall is drawn.
 //
-// A wall is drawn as the owner's references draw it (docs/decisions/0012-walls-on-their-own-tiles.md): its
-// front face stands on the wall's own tile, and only a lumpy cap reaches a few pixels up over whatever is north
-// of it. Nothing is shifted up the screen, so a wall hides almost nothing behind it.
+// A wall is a block, drawn as the owner's references draw one (docs/decisions/0021-walls-are-blocks.md):
+//   - Its top is its own tile's square, drawn TopRise art pixels up the screen from where the wall stands. So
+//     the tops of all walls are one plane, half a tile up, and a wall hides TopRise pixels of whatever is
+//     north of it.
+//   - A wall with open ground south of it shows a front face, a tile high, on its own tile. The face covers
+//     the near half of the wall's own top, so above a face a band of top TopRise high shows.
+// A block alone is therefore a tile and a half tall on the screen (docs/art/walls.md has the measurements).
 
 using Game.Worlds;
 
@@ -14,9 +18,9 @@ public static class Look
     /// <summary>Art pixels to a tile. The same number as the world's own.</summary>
     public const int TS = World.TS;
 
-    /// <summary>How many art pixels a wall's cap reaches above its own tile, at its highest.</summary>
-    public const int CapH = 6;
+    /// <summary>How far up the screen a wall's top is drawn from where the wall stands, and so how much a wall hides of what is north of it.</summary>
+    public const int TopRise = 8;
 
-    /// <summary>The height of a wall's front face and cap together: what a wall stands up from its foot.</summary>
-    public const int WallRise = TS + CapH;
+    /// <summary>The height of a block's picture: the band of top that shows above a face, over the face.</summary>
+    public const int BlockHigh = TS + TopRise;
 }
