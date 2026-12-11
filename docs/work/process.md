@@ -87,6 +87,7 @@ needed.
 
 - **One builder and one reviewer at a time, pipelined.** While the reviewer checks step or milestone A, the
   builder goes on with B in its own worktree. A planner, which only reads, may run beside them.
+- A short fix round for one milestone may overlap another milestone's build; a second full build may not.
 - Not more. Agents running side by side do not save tokens: they use the same 5-hour allowance faster, so the
   limit comes sooner and stops more at once. The machine has two cores, so two builds at once already make each
   slower.
