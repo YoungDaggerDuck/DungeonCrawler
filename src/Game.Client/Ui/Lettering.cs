@@ -89,7 +89,10 @@ public sealed class Lettering(Font font)
             }
             if (high < width) greedy = Fill(words, high, scale);
         }
-        return wrapped[(text, width, scale)] = [.. greedy.Select(line => (line, Measure(line, scale)))];
+        // A loop, not a lambda: a lambda that took the scale would be made each time this is asked, kept or not.
+        var made = new (string Text, double Width)[greedy.Count];
+        for (int i = 0; i < made.Length; i++) made[i] = (greedy[i], Measure(greedy[i], scale));
+        return wrapped[(text, width, scale)] = made;
     }
 
     // Lines filled word by word, each as full as the width lets it be.
