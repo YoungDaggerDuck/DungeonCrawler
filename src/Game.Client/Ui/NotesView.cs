@@ -32,6 +32,10 @@ public static class NotesView
     }
 
     /// <summary>What a line says, and in what colour.</summary>
-    public static (string Text, Rgba Colour) Said(NoteLine line) =>
-        (line.Said(), line.Kind == NoteKind.Took ? InterfaceArt.Letters : InterfaceArt.Warning);
+    public static (string Text, Rgba Colour) Said(NoteLine line) => (line.Said(), line.Kind switch
+    {
+        NoteKind.Took => InterfaceArt.Letters,
+        NoteKind.LevelUp => InterfaceArt.Gain,
+        _ => InterfaceArt.Warning,
+    });
 }

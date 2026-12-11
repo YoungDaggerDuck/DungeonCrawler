@@ -4,6 +4,7 @@
 // button and throwing; the chat and the console; pausing; the gamepad; and the notes.
 
 using Engine;
+using Engine.Graphics;
 using Engine.Platform;
 using Game.Art;
 using Engine.Testing;
@@ -363,6 +364,23 @@ public static class InterfaceTests
         Check.That(!h.Interface.Open.HasFlag(Open.Bag) && h.Player.Bag[31] == new ItemStack(Items.Torch, 8) && h.Player.Bag.Lifted.IsEmpty, "B shuts the bag and puts back what was lifted, where it came from.");
         h.PointAtScreen(10, 10).Frame().PointAtScreen(30, 30).Frame();
         Check.That(!h.Interface.PadLast, "Once the mouse moves, the pointer is shown again.");
+    }
+
+    [Test]
+    public static void ALevelGainedIsShownAmongTheNotes()
+    {
+        Hands h = NewHands();
+        h.For(0.2);
+        h.Player.Train(Skill.Digging, Skills.ExperienceFor(2));
+        h.Frame();
+        NoteLine? line = h.Interface.Notes.Lines.FirstOrDefault(n => n.Kind == NoteKind.LevelUp);
+        Check.That(line != null, "A level gained is among the notes the heads-up display shows.");
+        (string text, Rgba colour) = NotesView.Said(line!);
+        Check.Equal("Digging is now level 2.", text, "It says the skill and the level.");
+        Check.Equal(InterfaceArt.Gain, colour, "In the tone of a gain, neither the letters' nor a warning's.");
+        Check.That(InterfaceArt.Gain != InterfaceArt.Letters && InterfaceArt.Gain != InterfaceArt.Warning, "That tone is its own.");
+        h.For(Notes.Shown + 0.5);
+        Check.That(h.Interface.Notes.Lines.All(n => n.Kind != NoteKind.LevelUp), "And it fades as the other notes do.");
     }
 
     [Test]
