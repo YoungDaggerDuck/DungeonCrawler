@@ -120,6 +120,24 @@ light can only take away.
 - **Light steps in whole art pixels** (guide §5.9). The references' light is smooth to the screen pixel. This
   is one place where ours differs on purpose, and it is the owner's to change.
 
+## The interface: our own choices
+
+Proposed, for the owner to judge (decision 0032; the art lab's interface sheet, `build/artlab/interface.png`).
+Only the references' proportions are kept: a slot of 20 by 20 art pixels every 22, along the foot of the
+screen, the health bar top left, labels ringed dark, the rest of the screen left to the dark.
+
+- **Slots are wells** sunk into the screen: dark inside, their top and left rim in shade, their bottom and right
+  rim catching the light from the upper left. The slot held has a pale rim all round; the one under the pointer
+  is lighter inside. The references' slots are lighter inside than ours.
+- **Panels are indigo**, nearly opaque, lit along the top and left; buttons are raised the same way. They read
+  against the cave's black without being black themselves.
+- **Labels are pale letters ringed in Ink**, a pixel of the interface wide: the one dark outline in the game,
+  and only round letters (guide §9). Replies of the console are a cooler pale; warnings are copper.
+- **The gamepad's focus** is four warm corners just outside a slot, the world's target mark in a warm tone; the
+  pointer is a pale arrow.
+- **The interface holds none of the black and the gloom** that are only for what is not seen, and none of it is
+  lit by the world's light.
+
 ## Painting a new thing
 
 1. Say what it is in a sentence, and which reference is nearest to it.

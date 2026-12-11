@@ -279,11 +279,41 @@ session, each between where it was a tick ago and where it is now. A thing of th
 and knows nothing of being drawn.
 Shown by: `src/Game.Client/Program/Ticker.cs`, `src/Game.Client/Rendering/Scene.cs`, `tests/Game/PlayFilmTests.cs`.
 
-### The interface is drawn from a layout
+### The interface is drawn from one layout
 
-A layout is a record of every position, worked out from the window's size and the interface's scale. Drawing
-and clicking read the same record. The interface acts on input first, and a click it takes never reaches the world.
-Shown by: `src/Game.Client/Ui/HotbarLayout.cs`, `HotbarView.cs`, `src/Game.Client/Program/Playing.cs` (`Update`).
+One record of every position (`Layout`, in parts by subject), worked out from the window's size and the
+interface-size setting, kept until either changes. Drawing, clicking (`Layout.At`) and the gamepad's focus
+(`Layout.Focusable`, `Navigation`) read the same rectangles. Every view draws through `IPainter` and
+`Lettering`, so the interface paints alike on the screen and on a picture of the CPU (tests, the art lab).
+Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Lettering.cs`, `tests/Game/LayoutTests.cs`.
+
+### The interface acts first, and says what it took
+
+Each frame the interface reads the input before anything else (`Interface.Update`), opens and shuts windows,
+and gives back what it took (`Taken`); the controls leave that alone. A press belongs to where it began. A
+window's state is the interface's; what changes the world is an order.
+Shown by: `src/Game.Client/Ui/Interface.Input.cs`, `Taken.cs`, `src/Game.Client/Input/Controls.cs`, `src/Game.Client/Program/Playing.cs` (`Update`).
+
+### What the interface asks of the world is an order
+
+An order (a click on a slot, a throw, a line of the console) is queued in the session and carried out at the
+start of the next tick, in the order given (`Orders`). Orders are input: never saved, never hashed. The
+interface shows the bag as the waiting orders will leave it (`Orders.Preview`). Tests write orders directly.
+Shown by: `src/Game.Sim/Sim/Order.cs`, `Orders.cs`, `Bag.Moves.cs`, `tests/Game/OrderTests.cs`, `tests/Support/Play.cs` (`Ask`).
+
+### The session tells, the interface shows
+
+What the player should be told (what was taken up, no room, too hard, the console's answers) is a note the
+session raises as an event (`GameSession.Noted`); nothing in the simulation reads it back. The interface keeps
+what it shows on real time, so it fades while paused too.
+Shown by: `src/Game.Sim/Sim/Note.cs`, `src/Game.Client/Ui/Notes.cs`, `Chat.cs`.
+
+### The developer's console is the simulation's
+
+A command is a line of the chat that begins with a /, sent as an order; the session carries it out and answers
+with a note. Each command is a file of its own, found from a table; kinds are found by name, title or beginning.
+No command draws from the random source.
+Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts, `tests/Game/CommandTests.cs`.
 
 ### Content names things by string
 

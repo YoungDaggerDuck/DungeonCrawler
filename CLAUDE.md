@@ -18,7 +18,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   walls (§5.1, §5.5: decisions 0012, 0021, 0022 and 0023), terrain art (§6: 0013, 0022 and 0023), light on
   walls (§5.9: 0014 and 0021), outlines (§6: 0015). Saving follows §8.9 with decisions 0024 (the files, what
   is and is not saved, a save that did not finish), 0025 (JSON read field by field) and 0026 (the world put
-  away: §8.6's active area, and a keeper of chunks).
+  away: §8.6's active area, and a keeper of chunks). The interface follows §9 with decisions 0027 (one layout,
+  its scale), 0028 (orders, what the interface takes), 0029 (the bag), 0030 (chat and the console), 0031
+  (pausing) and 0032 (how it looks: proposed, the owner's to judge).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -56,8 +58,12 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
-  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot, Escape saves and leaves. A
-  gamepad works too.
+  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the bag:
+  a click lifts a stack and puts it down, the right button takes half or puts one, shift and a click moves it
+  between the hotbar and the bag, a number key over a slot swaps it with the hotbar, a click outside throws.
+  Enter (or /) opens the chat; `/help` lists the console's commands. Escape shuts what is open, else pauses
+  (and saves); quit from the pause menu or the window's close button. A gamepad works too: the sticks walk and
+  aim, the right trigger uses, Back opens the bag, the d-pad, A, X, Y and B work it, Start pauses.
 - The game: `build/bin/Game.Client/release/sandbox`. With no `--seed` it goes on with the world played last
   in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or the one saved
   most lately if the settings do not say, or begins one there, and saves it every 45 s of play and on
@@ -196,6 +202,14 @@ files that show them. A new pattern is written into it in the same pull request.
   prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
 - **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
   rules test says so if a chamber cannot be walked to.
+- **The interface acts first, and its changes to the world are orders** (decisions 0027, 0028). Positions come
+  only from `Layout`; the interface shows the bag through `Orders.Preview`; an order runs at the start of the
+  next tick, so a test that clicks steps a frame before it looks. Bag slots 0 to 9 are the hotbar. A press
+  belongs to where it began. In a test, `Hands.ClickAt(layout.Slots[i])`, `Hands.Say("/give stone 5")` and
+  `Hands.Type` play the interface; `Play.Ask(order)` and `Play.Command(line)` give orders straight. Tapping the
+  same key twice running lets it go for a frame between (`Hands.Tap`).
+- **The console draws no chance, and notes are never read back.** A command that needed chance would make two
+  runs differ; a note is for the interface alone.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.
 - **The simulation reads intents, never a key.** A test of the simulation is `new Play(map)` and steps by

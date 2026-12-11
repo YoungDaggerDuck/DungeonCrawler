@@ -4,6 +4,31 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 9: the interface
+
+- One layout for the whole interface (decision 0027), from the window's size and an interface-size setting, at
+  the world's scale unless it would not fit; the window is kept no smaller than 640 by 360. Drawing, clicking
+  and the gamepad's focus read it; text is drawn on either painter, ringed in Ink.
+- The interface acts on input first and says what it took; a press belongs to where it began; Escape shuts
+  what is on top, then pauses (decision 0028).
+- What the interface asks of the world is an order, carried out at the start of the next tick in the order
+  given; it shows the bag as the orders will leave it.
+- The bag (decision 0029): forty slots, the hotbar its first row; one table of rules for clicks of either
+  button; shift moves a stack across; a number key over a slot swaps it with the hotbar; drag and drop; a
+  click outside the bag throws what is lifted, which waits 2 s before it can be taken up. A lifted stack is
+  saved. The gamepad works it: Back opens it, the d-pad moves a focus, A, X and Y act, B shuts it.
+- The heads-up display: health, the hotbar as sunken wells with a pale rim on the slot held, the name of what
+  is held for a moment, notes of what was taken up, no room, and a tile too hard for the tool.
+- Chat and the developer's console (decision 0030): `/give`, `/spawn`, `/time`, `/time pass`, `/find`, `/help`;
+  history, Tab completion, paste; a place found is marked in the world.
+- Pausing (decision 0031): Escape or Start; a menu to go on, make the interface larger or smaller, or save and
+  quit; no ticks while paused and none caught up; saved once on pausing.
+- A painted pointer as the system's cursor; typed text, key repeat and the clipboard in the engine's input.
+- The art lab's interface group: the interface painted on the CPU beside the first reference's hotbar and bars,
+  measures shown and never scored, three rules, and a sheet (`interface.png`). Round A in `docs/art/log.md`.
+- Item and creature kinds have plurals for sentences; `Drop`, `ItemStack`, `InputFrame` and `MouseButton` are
+  files of their own.
+
 ### Milestone 8: saving
 
 - The world is kept in the data folder: `%APPDATA%\sandbox` on Windows, `~/.local/share/sandbox` on Linux,

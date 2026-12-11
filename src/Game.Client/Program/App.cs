@@ -117,7 +117,12 @@ public sealed class App : Microsoft.Xna.Framework.Game
     protected override void Update(GameTime gameTime)
     {
         double seconds = gameTime.ElapsedGameTime.TotalSeconds;
-        if (!limited) limited = WindowLimits.SetLeast(Window.Handle, Layout.LeastWidth, Layout.LeastHeight) || true;
+        if (!limited)
+        {
+            // Once the window is there: never smaller than the interface fits at a scale of 2.
+            WindowLimits.SetLeast(Window.Handle, Layout.LeastWidth, Layout.LeastHeight);
+            limited = true;
+        }
         input.Read(IsActive, seconds);
         playing.Update(input, seconds, Clipboard.Text);
         Interface ui = playing.Interface;

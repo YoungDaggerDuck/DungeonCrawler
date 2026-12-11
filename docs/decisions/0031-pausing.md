@@ -1,0 +1,24 @@
+# 0031: Pausing
+
+- **Status:** accepted
+- **Date:** 2026-12-11
+
+## Context
+
+The guide's §7: "While paused, the simulation is not stepped and the interface still is." §8.9: save on
+pausing. Escape used to close the window.
+
+## Decision
+
+- **Escape with nothing open, or a gamepad's Start from anywhere, pauses.** A veil of Ink covers the window and
+  a menu stands in the middle: go on; the interface larger or smaller (kept in the settings file); save and quit.
+  Windows open under it stay as they were.
+- **No tick runs while paused, and none is caught up after**: the tick's clock is not fed while paused.
+- **The game saves once as it pauses** (`Playing.Save`). A world of `--seed`, which is never kept, says so.
+- **Save and quit** closes the window, which saves and lets go of the world as it closes (`Playing.Close`);
+  so does the window's own close button.
+
+## Consequences
+
+- Escape no longer closes the window; CLAUDE.md's keys say so.
+- The menu reacts to the pointer, the arrow keys and Enter, and the gamepad's d-pad and A.
