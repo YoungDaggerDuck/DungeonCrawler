@@ -65,19 +65,53 @@ public static partial class TerrainPainter
     // The pictures of the objects that lie flat, by kind, painted once: a table like the looks.
     static readonly Picture?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat ? ObjectArt.Paint(k.Id, 0) : null)];
 
-    // Every object that lies flat on a tile of the range, laid over that tile's ground where its picture is.
+    // Every object that lies flat on a tile of the range, laid over that tile's ground where its picture is. Where
+    // the ground under a pixel of it lies in a wall's shadow, that pixel is taken down its own ramp as far as the
+    // shadow is deep (StepDown), so roots at the foot of a face lie in its shadow as the floor does.
     static void FlatObjects(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
     {
+        Span<uint> pixels = into.Edit();
         for (int ty = ty0; ty <= ty1; ty++)
         {
             for (int tx = tx0; tx <= tx1; tx++)
             {
                 ushort obj = world.GetTile(TileLayer.Object, tx, ty);
                 if (obj == Tiles.None || flat[obj] is not { } picture || world.IsWall(tx, ty)) continue;
+                // A tile with no ground under it (the unseen) has no shadow to lie in.
+                ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
+                GroundLook? look = ground == Tiles.None ? null : TerrainLooks.Ground(ground);
+                uint edge = look == null ? 0 : Pack(look.Edge), shadow = look == null ? 0 : Pack(look.Shadow), deep = look == null ? 0 : Pack(look.DeepShadow);
                 (int sx, int sy) = ObjectArt.FlatSpot(picture);
-                into.DrawImage(picture.Colour, (tx - originTx) * TS + sx, (ty - originTy) * TS + sy);
+                PixelCanvas sprite = picture.Colour;
+                int x0 = (tx - originTx) * TS + sx, y0 = (ty - originTy) * TS + sy;
+                for (int v = 0; v < sprite.Height; v++)
+                {
+                    for (int u = 0; u < sprite.Width; u++)
+                    {
+                        Rgba c = sprite.GetPixel(u, v);
+                        int x = x0 + u, y = y0 + v;
+                        if (c.A == 0 || x < 0 || y < 0 || x >= into.Width || y >= into.Height) continue;
+                        uint under = pixels[y * into.Width + x];
+                        int steps = look == null ? 0 : under == deep ? 2 : under == shadow || under == edge ? 1 : 0;
+                        pixels[y * into.Width + x] = Pack(steps == 0 ? c : StepDown(c, steps));
+                    }
+                }
             }
         }
+    }
+
+    // The ramps the pictures of what lies flat are painted from.
+    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone];
+
+    // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
+    static Rgba StepDown(Rgba c, int steps)
+    {
+        foreach (Rgba[] ramp in FlatRamps)
+        {
+            int i = Array.IndexOf(ramp, c);
+            if (i >= 0) return ramp[Math.Max(0, i - steps)];
+        }
+        return c;
     }
 
     // One tile. `pixels` and `what` start at the tile's first pixel; a row down is `stride` or `whatStride` on.

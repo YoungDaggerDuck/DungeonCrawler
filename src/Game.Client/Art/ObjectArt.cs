@@ -78,45 +78,56 @@ public static class ObjectArt
         return new Picture(colour, 8, colour.Height + 3);
     }
 
-    /// <summary>Roots growing out of the earth onto the floor: two arches of root and a small loop. They lie flat.</summary>
+    /// <summary>
+    /// Roots growing out of the earth onto the floor: two thick arches of root and a small loop, each lit along its
+    /// top from the upper left and dark on its underside, so that they read as roots and not as scratches. They lie
+    /// flat.
+    /// </summary>
     public static Picture Roots()
     {
         Rgba[] w = Palette.Wood;
-        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] } };
+        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 'H', w[5] } };
         string[] rows =
         [
-            "......llh.......",
-            "....llmmhh......",
-            "...lmm..mmd.....",
-            "..lmd....mmd..lh",
-            "..mm......mmllmm",
-            ".lmd.......mmmdm",
-            ".mm...llh..dmd.d",
-            "lmd..lmmmd..md..",
-            "mm...mm.dd..dd..",
-            "dd...dd.........",
+            "......hHh.......",
+            "....hHllmmd.....",
+            "...hlmd..dmd....",
+            "..hlmd....dmd.hh",
+            "..lmd......mdhlm",
+            ".hlmd......dmlmd",
+            ".lmd..hHh..dmmd.",
+            "hlmd.hlmmd..dd..",
+            "lmd..lmd.md.....",
+            "md...md...d.....",
         ];
         PixelCanvas colour = Sprites.Sprite(rows, pal);
         return new Picture(colour, 8, colour.Height + 3);
     }
 
-    /// <summary>Three stones lying loose, lit from the upper left. They lie flat.</summary>
+    /// <summary>
+    /// Three stones lying loose, a large, a middling and a small, in the stone's lighter tones: lit on their tops
+    /// from the upper left, dark only along their feet, so that on lit clay they read as stones and not as holes.
+    /// They lie flat.
+    /// </summary>
     public static Picture LooseStones()
     {
         Rgba[] s = Palette.Stone;
-        var pal = new Pal { { 'd', s[1] }, { 'm', s[2] }, { 'l', s[3] }, { 'h', s[4] } };
+        var pal = new Pal { { 'd', s[1] }, { 'm', s[2] }, { 'l', s[3] }, { 'h', s[4] }, { 'H', s[5] } };
         string[] rows =
         [
-            "..hll.......",
-            ".lmmmd...hl.",
-            "lmmmmmd.lmmd",
-            "dmmmmdd.dmmd",
-            ".dddd.hl.dd.",
-            ".....lmmd...",
-            "......dd....",
+            ".hHh.........",
+            "hHhll....hHl.",
+            "hhllll..hhllm",
+            "llllllm.lllmm",
+            "mlllmmm.mllmd",
+            ".mmmmmd..mmd.",
+            "..dddd.hHl...",
+            "......hllmm..",
+            "......dmmmd..",
+            ".......ddd...",
         ];
         PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 6, colour.Height + 4);
+        return new Picture(colour, 6, colour.Height + 3);
     }
 
     /// <summary>A workbench: a top of planks with a stone on it, an apron and four legs. It stops feet, like a fence.</summary>

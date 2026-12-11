@@ -3,6 +3,23 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round C: roots and loose stones with body, what lies flat in shadow, rimstone shown (2026-12-11, for the owner)
+
+From the review of round B. No group's score moved (terrain 0.98, creatures 0.98, cohesive 1.00), so nothing was
+pinned again.
+
+- **What was made**: roots drawn again as thick arches, lit along their tops from the upper left and dark on
+  their undersides; loose stones in the stone's lighter tones, dark only along their feet, three of them, a
+  large, a middling and a small. What lies flat steps down its own ramp where it lies in a wall's shadow, as
+  the floor does. Rimstone's floor, face and block are in the lab, held to every rule and shown, but scored
+  against nothing, since no reference has its like. The title is framed on the middle of the lit hall.
+- **What the lab said**: every rule kept; rimstone reads no lighter than the stone beside it, and bluer
+  (`FirstCraftFilmTests`).
+- **What was seen** (`build/shots/crafting/01-roots-cut.png`, `10-rimstone.png`, the title): the roots read
+  as roots now and the stones as stones on lit clay; a stone set north of the pillar seemed to sit on its top,
+  so it was moved to the floor south-west of it. The crafting window has no title now.
+- **For the owner**: the roots and stones again; rimstone; the title's framing.
+
 ## Round B: the first loop, the crafting window and the title (2026-12-11, for the owner)
 
 New subjects for milestone 10 (decisions 0037 to 0039). No group's score moved (terrain 0.98, creatures 0.98,

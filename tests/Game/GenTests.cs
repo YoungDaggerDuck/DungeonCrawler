@@ -37,9 +37,9 @@ public static class GenTests
     // generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xF27017AAD1532102UL), (-1, 0x3E5F593E08543302UL), (1, 0x21336C2E57F8F702UL), (2, 0x9CC7098E4DDD0E02UL),
-        (3, 0x1D73281D02EB2402UL), (7, 0x1BCF8A06587D6502UL), (42, 0x870791881380FA02UL), (123, 0xE89F346F94C15802UL),
-        (2026, 0xE24331609A74BC02UL), (31337, 0x815633B0185CF102UL), (65536, 0xDAC1D92A9E7E6902UL), (int.MaxValue, 0xB9A89EBE4F3F7002UL),
+        (0, 0x20C4235189537102UL), (-1, 0xE0DAE8FA0D3DE302UL), (1, 0x32DA800E7F570702UL), (2, 0x2CA4B7586C173E02UL),
+        (3, 0x6D62F9A398190402UL), (7, 0x31B88B6E15B95502UL), (42, 0x175FF09A20516A02UL), (123, 0x766552985F5B4802UL),
+        (2026, 0xC889D337116D1C02UL), (31337, 0x276747A412B7C102UL), (65536, 0x133518AB851CF902UL), (int.MaxValue, 0x8C93C16DC2051002UL),
     ];
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
