@@ -124,6 +124,15 @@ public static class CraftingWindowTests
     [Test]
     public static void APressThatOpensItIsNotTheWorlds()
     {
+        // E aimed at a workbench in reach: the interface opens its window, and says it took the press.
+        var h = new Hands(NewGame.Start(1));
+        h.World.SetTile(TileLayer.Object, 2, 1, Tiles.Workbench);
+        h.PointAtTile(2, 1).Frame().Down(Keys.E).Frame();
+        Check.That(h.Interface.Crafting, "E aimed at the workbench opens the crafting window.");
+        Check.That((h.Playing.Taken & Taken.Interact) != 0, "And the interface took the press: it is the window's, not the world's.");
+        Check.That(!h.Session.Input.InteractPressed, "The world was asked nothing.");
+        h.Up(Keys.E).Frame();
+
         // The controls leave alone the interact press the interface took to open a station's window.
         var play = new Play(new TextMap("@...."));
         var input = new InputState();
@@ -140,12 +149,16 @@ public static class CraftingWindowTests
     public static void AClickOnTheCraftingWindowNeverReachesTheWorld()
     {
         var h = new Hands(NewGame.Start(1));
+        h.Hold(Items.WoodPick);
+        // Earth beside the player, toward the window: a press that reached the world would strike it.
+        h.World.SetTile(TileLayer.Wall, 1, 0, Tiles.EarthWall);
         h.Tap(Keys.C);
         int strikes = h.Sounds.Count;
         foreach (Rect at in h.Layout.RecipeWells.Concat(h.Layout.MakeButtons).Append(h.Layout.CraftingPanel))
         {
-            h.ClickAt(at);
-            Check.That(!h.Session.Input.UseHeld, "A click on the crafting window is no use of what is held.");
+            h.PointAtScreen(at.CenterX, at.CenterY).Button().Frame().Frame();
+            Check.That(!h.Session.Input.UseHeld, "Held down over the crafting window, the button is no use of what is held.");
+            h.Button(false).Frame();
         }
         Check.Equal(strikes, h.Sounds.Count, "And nothing in the world was struck or placed.");
         Check.That(h.Session.Orders.Waiting.Count == 0, "The makings asked for have been carried out.");

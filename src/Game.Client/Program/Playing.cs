@@ -33,6 +33,9 @@ public sealed class Playing
     /// <summary>What saves the world as it is played; nothing for a world that is never saved.</summary>
     public Saving? Saving { get; }
 
+    /// <summary>What the interface took of the last frame's input: the controls left that alone.</summary>
+    public Taken Taken { get; private set; }
+
     /// <summary>Sentences for the player, shown at the top of the window.</summary>
     public Notices Notices { get; } = new();
 
@@ -68,7 +71,7 @@ public sealed class Playing
     {
         // The interface acts first, and says what it took of the input.
         Interface.LayoutFor(View.Width, View.Height);
-        Taken taken = Interface.Update(input, frameSeconds, clipboard);
+        Taken taken = Taken = Interface.Update(input, frameSeconds, clipboard);
         if (Interface.PauseBegan)
         {
             // The game is saved once as it pauses; one that is never kept says so.
