@@ -16,8 +16,8 @@ What each change added, newest first. Kept up to date with each change.
   takes from the slot held last of all.
 - Every start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no
   new player is ever stuck (tested over 600 seeds against the recipes); the cave round it holds more.
-- Rimstone past the first area, which no pick yet made can break. Generation version 2: the golden worlds pinned
-  again.
+- Rimstone past the first area, which no pick yet made can break, in a deep teal of its own beside slate's
+  violet grey. Generation version 3 (2 was published with an earlier start room): the golden worlds pinned at it.
 - The crafting window (decision 0039), in the strip beside the inventory and its page, as tall as the two and
   clear of the player: recipes three to a row, three rows shown, the rest scrolled to by the wheel or the
   gamepad's focus, with a bar that shows which; of the one pointed at, else the one chosen, its name, what it
@@ -30,7 +30,10 @@ What each change added, newest first. Kept up to date with each change.
 - Crafting is a skill (decisions 0035, 0036): each making trains it, and a level lets a station stand 4%
   farther off; it locks no recipe. The skills page shows five skills, three to a row.
 - The first things to wear are made at the workbench: a moss hood, a moss tunic, moss leggings and a pebble
-  charm, of moss, wood and stone. A making never takes what is worn.
+  charm, of moss, wood and stone, the moss pieces drawn in lit greens that read in a well. A making never takes
+  what is worn.
+- The title makes nothing new a frame, typed into or not; after a world of `--seed`, the title and a saved world
+  use the interface size the settings keep. `docs/shots/now/` shows the game as it is (structure guide).
 - The title menu (decision 0038): Continue, New world (a name of letters, digits and dashes, and a seed) and
   Quit, over the lit hall of seed 1's start room with the camera drifting. The pause menu's "Save, go to title".
   `--continue` goes past it. A world that cannot be opened now keeps the title, which says why; once the first
