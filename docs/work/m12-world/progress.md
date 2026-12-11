@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 5: five new kinds.
+Step 6: the ring and the great wall.
 
 ## Done
 
@@ -42,6 +42,13 @@ Step 5: five new kinds.
   seed alone, shares, zones whole, borders never jump, a biome from its definition alone). Decision 0047; 0045
   gains the Biome pass. 396 tests green. A probe picture of the map (`/tmp/work/m12-world/probe/`) showed the
   disc, the band, four sectors and the blend as meant.
+
+- Step 5: five new kinds (ids 12–16): `loam`, `ash`, `mossrock-wall`, `basalt-wall`, `deeprock-wall`
+  (health 0, never dug), with `Under` grounds; first looks in `TerrainLooks` (deeprock a warm umber at
+  rimstone's brightness); TextMap letters `k j b h d` (grepped: no map uses them), golden letters; the art rule
+  test reads every wall's own ground from the tiles; the art lab shows the eight new subjects unscored; the
+  renderer's kept-equals-fresh test changes the new kinds too. `/find mo` now completes `mossrock-wall` first.
+  Version 3. Commit a0044d6. 396 tests green. The glowcap waits for step 7, as the plan has it.
 
 ## Next
 
