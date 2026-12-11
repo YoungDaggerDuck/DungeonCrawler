@@ -1,0 +1,21 @@
+// The table of blows (engine guide §8.5). Items and creatures name a blow by string; a test checks every name.
+
+namespace Game.Content;
+
+public static class Blows
+{
+    public static readonly BlowKind[] All =
+    [
+        new() { Name = "fist", Lasts = 0.2, Radius = 0.45, Ahead = 0.5, Harm = 3, Push = 60 },
+        new() { Name = "pick", Lasts = 0.25, Radius = 0.5, Ahead = 0.6, Harm = 6, Push = 80 },
+        // A sword: a hit area a tile and a half across, landing a moment into the swing.
+        new() { Name = "sword", LandsAt = 0.08, Lasts = 0.3, Radius = 0.75, Ahead = 0.7, Harm = 14, Push = 150 },
+        // The model's example creature: it winds up for 0.35 s, the blow lasts 0.35 s and lands 0.05 s in,
+        // its reach is a circle of radius 0.6 tile, 0.3 tile in front, and it lunges.
+        new() { Name = "bite", Windup = 0.35, LandsAt = 0.05, Lasts = 0.35, Radius = 0.6, Ahead = 0.3, Harm = 12, Push = 150, Lunge = 110 },
+    ];
+
+    static readonly Dictionary<string, BlowKind> byName = All.ToDictionary(k => k.Name);
+
+    public static BlowKind? Named(string name) => byName.GetValueOrDefault(name);
+}

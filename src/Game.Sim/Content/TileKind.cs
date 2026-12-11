@@ -28,6 +28,9 @@ public sealed record TileKind
     /// <summary>True if nothing can walk through it: every wall, and an object such as a fence.</summary>
     public bool Blocks { get; init; }
 
+    /// <summary>True for an object that stops feet and not shots: a fence, a table (engine guide §8.5). A wall is never low.</summary>
+    public bool Low { get; init; }
+
     /// <summary>
     /// For what can be dug or picked up (engine guide §8.3): its health, and the threshold a strike must
     /// beat. A strike takes its harm less the threshold; at or under the threshold it takes nothing.

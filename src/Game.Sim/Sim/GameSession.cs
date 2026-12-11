@@ -28,6 +28,9 @@ public sealed class GameSession
     public long TickNo { get; private set; }
 
     public Player Player { get; }
+    public Fighting Fighting { get; }
+    public Mobs Mobs { get; }
+    public Flight Flight { get; }
     public Digging Digging { get; }
     public Building Building { get; }
     public Drops Drops { get; }
@@ -44,6 +47,9 @@ public sealed class GameSession
         World = world;
         Random = random;
         Player = new Player(this, startX, startY);
+        Fighting = new Fighting(this);
+        Mobs = new Mobs(this);
+        Flight = new Flight(this);
         Digging = new Digging(this);
         Building = new Building(this);
         Drops = new Drops(this);
@@ -57,7 +63,10 @@ public sealed class GameSession
         Clock += dt;
         TickNo++;
 
+        Fighting.Gather();   // what can be hit this tick, and where
         Player.Step(Input, dt);
+        Mobs.Step(dt);
+        Flight.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
 
@@ -65,8 +74,8 @@ public sealed class GameSession
     }
 
     /// <summary>
-    /// A number that is the same for two sessions exactly when their worlds, their players and their drops
-    /// are the same. Tests compare runs by it.
+    /// A number that is the same for two sessions exactly when their worlds, their players, their creatures,
+    /// their shots and their drops are the same. Tests compare runs by it.
     /// </summary>
     public ulong Hash()
     {
@@ -74,6 +83,19 @@ public sealed class GameSession
         h = Mix(h, BitConverter.DoubleToUInt64Bits(Player.Body.X));
         h = Mix(h, BitConverter.DoubleToUInt64Bits(Player.Body.Y));
         h = Mix(h, (ulong)Player.Heading);
+        h = Mix(h, BitConverter.DoubleToUInt64Bits(Player.Health));
+        foreach (Mob mob in Mobs.All)
+        {
+            h = Mix(h, ((ulong)mob.Kind.Id << 8) | (uint)mob.State);
+            h = Mix(h, BitConverter.DoubleToUInt64Bits(mob.Body.X));
+            h = Mix(h, BitConverter.DoubleToUInt64Bits(mob.Body.Y));
+            h = Mix(h, BitConverter.DoubleToUInt64Bits(mob.Health));
+        }
+        foreach (Shot shot in Flight.All)
+        {
+            h = Mix(h, BitConverter.DoubleToUInt64Bits(shot.X));
+            h = Mix(h, BitConverter.DoubleToUInt64Bits(shot.Y));
+        }
         for (int i = 0; i < Hotbar.Slots; i++) h = Mix(h, ((ulong)Player.Hotbar[i].Item << 32) | (uint)Player.Hotbar[i].Count);
         foreach (Drop drop in Drops.All)
         {

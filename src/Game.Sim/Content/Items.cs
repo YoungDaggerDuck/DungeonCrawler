@@ -15,20 +15,23 @@ public static class Items
     public const ushort Stone = 3;
     public const ushort Torch = 4;
     public const ushort Fence = 5;
-
-    /// <summary>What an empty hand does to what it strikes: enough to pick up a torch, and nothing to a wall worth the name.</summary>
-    public const int BareHandHarm = 2;
-    public const double BareHandSwing = 0.4;
+    public const ushort WoodSword = 6;
+    public const ushort WoodBow = 7;
+    public const ushort Moss = 8;
 
     public static readonly ItemKind[] All =
     [
-        new() { Id = None, Name = "none", Title = "Nothing", Stack = 0 },
+        // An empty hand: enough to take up a torch, nothing to a wall worth the name, and a weak blow.
+        new() { Id = None, Name = "none", Title = "Nothing", Stack = 0, Harm = 2, Swing = 0.4, Blow = "fist" },
         // Earth takes four strikes of it. Stone's threshold is 81, so it does nothing to stone.
-        new() { Id = WoodPick, Name = "wood-pick", Title = "Wooden pick", Stack = 1, Harm = 50, Swing = 0.35 },
+        new() { Id = WoodPick, Name = "wood-pick", Title = "Wooden pick", Stack = 1, Harm = 50, Swing = 0.35, Blow = "pick" },
         new() { Id = Earth, Name = "earth", Title = "Earth", Places = "earth-wall" },
         new() { Id = Stone, Name = "stone", Title = "Stone", Places = "stone-wall" },
         new() { Id = Torch, Name = "torch", Title = "Torch", Places = "torch" },
         new() { Id = Fence, Name = "fence", Title = "Fence", Places = "fence" },
+        new() { Id = WoodSword, Name = "wood-sword", Title = "Wooden sword", Stack = 1, Swing = 0.6, Blow = "sword" },
+        new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.3, Shoots = "arrow" },
+        new() { Id = Moss, Name = "moss", Title = "Moss" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

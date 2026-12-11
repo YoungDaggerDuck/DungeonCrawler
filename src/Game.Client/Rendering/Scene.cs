@@ -46,16 +46,57 @@ public sealed class Scene(ArtLibrary art)
         Player player = session.Player;
         PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);
         PlayerY = Num.Lerp(player.PreviousY, player.Body.Y, between);
-        Movers.Add(new Mover
-        {
-            Picture = Figure(player.Heading), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
-            // The body is the feet; the picture stands on their south edge. A walker bobs a pixel on every other beat.
-            X = PlayerX, Y = PlayerY + player.Body.HalfH,
-            H = player.Walking && (int)(session.Clock * 7) % 2 == 1 ? 1 : 0,
-            Order = 4, ShadowWidth = 10,
-        });
         // The player always carries a small light, so the dark is never total where they stand.
         Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 });
+        if (player.Alive)
+        {
+            PixelCanvas figure = Figure(player.Heading);
+            bool flash = player.FlashFor > 0;
+            Movers.Add(new Mover
+            {
+                Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
+                OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
+                // The body is the feet; the picture stands on their south edge. A walker bobs a pixel on every other beat.
+                X = PlayerX, Y = PlayerY + player.Body.HalfH,
+                H = player.Walking && (int)(session.Clock * 7) % 2 == 1 ? 1 : 0,
+                Order = 4, ShadowWidth = 10,
+            });
+        }
+
+        foreach (Mob mob in session.Mobs.All)
+        {
+            // A dying creature flickers out.
+            if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) continue;
+            Picture picture = mob.Heading switch
+            {
+                Heading.South => art.Creature(mob.Kind.Id, Facing.Front),
+                Heading.North => art.Creature(mob.Kind.Id, Facing.Back),
+                Heading.East => art.Creature(mob.Kind.Id, Facing.Side),
+                _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true),
+            };
+            bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
+            Movers.Add(new Mover
+            {
+                Picture = flash ? art.Flash(picture.Colour) : picture.Colour, Glow = flash ? art.Flash(picture.Colour) : picture.Glow,
+                OriginX = picture.OriginX, OriginY = picture.OriginY,
+                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH,
+                // It rears up as it winds up for a blow: the warning.
+                H = mob.WindingUp ? 3 : 0,
+                Order = 3, Id = mob.Id, ShadowWidth = picture.ShadowWidth,
+            });
+        }
+
+        foreach (Shot shot in session.Flight.All)
+        {
+            int octant = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) / (Math.PI / 4));
+            PixelCanvas arrow = art.Arrow(octant);
+            Movers.Add(new Mover
+            {
+                Picture = arrow, OriginX = arrow.Width / 2, OriginY = arrow.Height / 2,
+                X = Num.Lerp(shot.PreviousX, shot.X, between), Y = Num.Lerp(shot.PreviousY, shot.Y, between),
+                H = 7, Order = 5, Id = shot.Id, ShadowWidth = 4,
+            });
+        }
 
         foreach (Drop drop in session.Drops.All)
         {

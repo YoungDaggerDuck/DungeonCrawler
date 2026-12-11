@@ -51,7 +51,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
-  are placed), 1 to 0 and the wheel choose the slot, Escape leaves. A gamepad works too.
+  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot, Escape leaves. A gamepad
+  works too.
 - The game: `build/bin/Game.Client/release/sandbox`, with `--seed n`, `--data folder`, `--calm`,
   `--shot out.png --frames n`, `--overview out.png`, `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --shot out.png`.
@@ -142,6 +143,12 @@ files that show them. A new pattern is written into it in the same pull request.
 - **A wait in the simulation is over when less than half a tick of it is left**, so that 0.35 s is 21 ticks
   and never 22 by the last bit of a sum (`Player.Step`). `Ticker` does the like for frames.
 - **`Game.Sim.Strike` is an enum and `Digging.Strike` a method.** Inside `Digging`, the enum is `Sim.Strike`.
+- **`Body` is a struct.** A copy moved is not the body moved: step `being.Body` in place. Made with nothing
+  said, a body is stopped by walls, low things and edges (`Body.Crosses` is what it is let through).
+- **A creature hit inside its own step may already have changed state.** `Mobs.Step` checks before it enters
+  the state its step gave back.
+- **Tables in `Game.Content` and systems in `Game.Sim` share a few names in spirit** (`Shots` the table,
+  `Flight` the system; `Creatures` the table, `Mobs` the system). The table is data; the system does.
 - **Inside `Renderer2D`, `Blend` is the painter's property**, so FNA's enum of that name is used through the
   alias `Factor`.
 - **All GPU tests share one renderer and one window.** A test draws into a `GpuCanvas` of its own between

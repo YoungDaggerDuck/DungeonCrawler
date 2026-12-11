@@ -25,4 +25,10 @@ public sealed record ItemKind
 
     /// <summary>The tile it places, by name. "" if it places none.</summary>
     public string Places { get; init; } = "";
+
+    /// <summary>The blow it strikes with, by name (Blows.cs). "" if it strikes none.</summary>
+    public string Blow { get; init; } = "";
+
+    /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
+    public string Shoots { get; init; } = "";
 }

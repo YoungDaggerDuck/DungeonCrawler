@@ -1,0 +1,148 @@
+// Shots in the air (engine guide §8.5). A shot is a thing of its own: it has an owner, flies straight at a
+// speed for a time, and what it does on meeting something is in its kind's numbers.
+//
+// Each tick a shot's circle is swept along its step, never stepped and tested: at fifty tiles a second a
+// tick's step is most of a tile, and a shot that only tested where it landed would pass through a small
+// creature or the corner of a wall. The first thing met on the way wins: a tile that stops shots, or a hostile
+// being's circle that the shot has not hit already. A piercing shot goes on through a creature; one with
+// bounces left turns in the surface it met and flies the rest of its step; any other ends.
+
+using Game.Content;
+using Game.Worlds;
+
+namespace Game.Sim;
+
+public sealed class Shot
+{
+    public int Id { get; init; }
+    public required ShotKind Kind { get; init; }
+    public required Being Owner { get; init; }
+
+    /// <summary>Its place on the ground, in art pixels, and where it was a tick ago.</summary>
+    public double X, Y, PreviousX, PreviousY;
+
+    /// <summary>The way it flies: a length of 1.</summary>
+    public double DirX, DirY;
+
+    /// <summary>Seconds of flight left.</summary>
+    public double Life;
+
+    public int BouncesLeft;
+
+    /// <summary>How many times it has turned.</summary>
+    public int Bounced;
+
+    /// <summary>Everything it has hit already: a shot hits a thing once.</summary>
+    public List<Being> Struck { get; } = [];
+}
+
+public sealed class Flight(GameSession s)
+{
+    readonly List<Shot> all = [];
+    int nextId = 1;
+
+    public IReadOnlyList<Shot> All => all;
+
+    /// <summary>Looses a shot from a place towards a direction. It takes its owner's side and never hits its owner.</summary>
+    public Shot Loose(ShotKind kind, Being owner, double x, double y, double dirX, double dirY)
+    {
+        double length = Math.Sqrt(dirX * dirX + dirY * dirY);
+        if (length < 1e-9) (dirX, dirY, length) = (0, 1, 1);
+        var shot = new Shot
+        {
+            Id = nextId++, Kind = kind, Owner = owner, X = x, Y = y, PreviousX = x, PreviousY = y,
+            DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces,
+        };
+        all.Add(shot);
+        s.Sound("loose-" + kind.Name, x, y);
+        return shot;
+    }
+
+    /// <summary>One tick: every shot flies its step.</summary>
+    public void Step(double dt)
+    {
+        for (int i = all.Count - 1; i >= 0; i--)
+        {
+            Shot shot = all[i];
+            (shot.PreviousX, shot.PreviousY) = (shot.X, shot.Y);
+            bool ended = Fly(shot, shot.Kind.Speed * World.TS * dt);
+            shot.Life -= dt;
+            if (ended || shot.Life <= 0) all.RemoveAt(i);
+        }
+    }
+
+    // Flies a shot a distance, meeting what is on the way. It gives back whether the shot ended.
+    bool Fly(Shot shot, double distance)
+    {
+        // A shot turns a few times at most in one step, however it is hemmed in.
+        for (int turn = 0; turn < 8 && distance > 1e-9; turn++)
+        {
+            double x1 = shot.X + shot.DirX * distance, y1 = shot.Y + shot.DirY * distance;
+
+            // The first tile that stops shots: walls, and not low things or edges.
+            double first = double.PositiveInfinity;
+            (double nx, double ny) = (0.0, 0.0);
+            if (Collision.FirstTile(s.World, shot.X, shot.Y, x1, y1, Layers.Terrain) is { } wall)
+                (first, nx, ny) = (wall.T, wall.NormalX, wall.NormalY);
+
+            // The first hostile circle not yet struck. Equal ones go by number: Near gives them in that order.
+            Being? met = null;
+            foreach (Being being in s.Fighting.Near(shot.X, shot.Y, x1, y1))
+            {
+                if (being == shot.Owner || !Sides.Hostile(shot.Owner.Side, being.Side) || being.Airborne || shot.Struck.Contains(being)) continue;
+                if (Meets(shot.X, shot.Y, x1, y1, being.Body.X, being.Body.Y, being.HurtRadius + shot.Kind.Radius) is not { } t || t >= first) continue;
+                (first, met) = (t, being);
+            }
+
+            if (double.IsPositiveInfinity(first))
+            {
+                (shot.X, shot.Y) = (x1, y1);
+                return false;
+            }
+
+            // Up to what it met.
+            (shot.X, shot.Y) = (shot.X + shot.DirX * distance * first, shot.Y + shot.DirY * distance * first);
+            distance *= 1 - first;
+
+            if (met != null)
+            {
+                shot.Struck.Add(met);
+                s.Fighting.Land(met, new Hit(shot.Kind.Harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner));
+                if (shot.Kind.Pierces) continue;
+                if (shot.BouncesLeft <= 0) return true;
+                // Off the round edge of its circle.
+                double rx = shot.X - met.Body.X, ry = shot.Y - met.Body.Y, r = Math.Sqrt(rx * rx + ry * ry);
+                (nx, ny) = r < 1e-9 ? (-shot.DirX, -shot.DirY) : (rx / r, ry / r);
+            }
+            else
+            {
+                s.Sound("shot-lands", shot.X, shot.Y);
+                if (shot.BouncesLeft <= 0) return true;
+            }
+
+            // A bounce mirrors the direction in the surface met, and the shot flies the rest of its step.
+            double along = shot.DirX * nx + shot.DirY * ny;
+            (shot.DirX, shot.DirY) = (shot.DirX - 2 * along * nx, shot.DirY - 2 * along * ny);
+            shot.BouncesLeft--;
+            shot.Bounced++;
+            // A hair off the surface, so that the rest of the step does not meet the same thing at once.
+            (shot.X, shot.Y) = (shot.X + nx * 0.01, shot.Y + ny * 0.01);
+        }
+        return false;
+    }
+
+    // Where along the line from (x0, y0) to (x1, y1) a point first comes within `radius` of (cx, cy): from 0 to
+    // 1, or nothing. A line that starts inside meets it at 0.
+    static double? Meets(double x0, double y0, double x1, double y1, double cx, double cy, double radius)
+    {
+        double dx = x1 - x0, dy = y1 - y0, fx = x0 - cx, fy = y0 - cy;
+        double c = fx * fx + fy * fy - radius * radius;
+        if (c <= 0) return 0;
+        double a = dx * dx + dy * dy, b = 2 * (fx * dx + fy * dy);
+        if (a < 1e-12 || b >= 0) return null; // not moving, or moving away
+        double under = b * b - 4 * a * c;
+        if (under < 0) return null;
+        double t = (-b - Math.Sqrt(under)) / (2 * a);
+        return t is >= 0 and <= 1 ? t : null;
+    }
+}

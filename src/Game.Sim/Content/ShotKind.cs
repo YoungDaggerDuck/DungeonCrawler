@@ -1,0 +1,29 @@
+// A kind of shot: one line of the table in Shots.cs (engine guide §8.5). A shot is a thing of its own: it
+// flies straight at a speed for a time, and what it does on meeting something is in its numbers.
+
+namespace Game.Content;
+
+public sealed record ShotKind
+{
+    public required string Name { get; init; }
+
+    /// <summary>Tiles a second.</summary>
+    public double Speed { get; init; } = 15;
+
+    /// <summary>Seconds it flies. Its range is its speed times this.</summary>
+    public double Life { get; init; } = 0.8;
+
+    /// <summary>The radius of the circle that is swept along its path, in art pixels.</summary>
+    public double Radius { get; init; } = 2;
+
+    public double Harm { get; init; }
+
+    /// <summary>The speed it throws what it hits back with, in art pixels a second.</summary>
+    public double Push { get; init; } = 80;
+
+    /// <summary>True if it goes on through a creature it has hit.</summary>
+    public bool Pierces { get; init; }
+
+    /// <summary>How many times it may turn off a wall or a creature before the next meeting ends it.</summary>
+    public int Bounces { get; init; }
+}

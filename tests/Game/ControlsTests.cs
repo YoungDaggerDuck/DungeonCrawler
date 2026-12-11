@@ -245,5 +245,14 @@ public static class ControlsTests
 
         foreach (ItemKind item in Items.All.Skip(1))
             Check.That(art.Item(item.Id).Width is > 0 and <= HotbarLayout.SlotSize - 2, $"The item '{item.Name}' has a picture that fits a slot.");
+        foreach (CreatureKind creature in Creatures.All.Skip(1))
+            foreach (global::Game.Art.Facing facing in Enum.GetValues<global::Game.Art.Facing>())
+                Check.That(art.Creature(creature.Id, facing).Width > 0, $"The creature '{creature.Name}' has a picture facing {facing}.");
+
+        Mob mob = play.Spawn(Creatures.Mossback, 5.5, 4.5);
+        play.Session.Flight.Loose(Shots.Named("arrow")!, play.Player, 2 * TS, 4 * TS, 1, 0);
+        scene.Build(play.Session, 0);
+        Check.That(scene.Movers.Any(m => m.Order == 3 && m.Id == mob.Id), "A creature is drawn.");
+        Check.That(scene.Movers.Any(m => m.Order == 5 && ReferenceEquals(m.Picture, art.Arrow(0))), "A shot flying east is drawn as an arrow pointing east.");
     }
 }

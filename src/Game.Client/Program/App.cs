@@ -35,6 +35,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
     Renderer2D? renderer;
     WorldRenderer? worldRenderer;
     HotbarView? hotbar;
+    readonly HealthView health = new();
     Font? font;
     View view;
     int framesDrawn;
@@ -72,6 +73,10 @@ public sealed class App : Microsoft.Xna.Framework.Game
         var session = new GameSession(world, new Engine.Mulberry32(seed), startX, startY);
         session.Player.Hotbar.Add(Items.WoodPick, 1);
         session.Player.Hotbar.Add(Items.Torch, 8);
+        session.Player.Hotbar.Add(Items.WoodSword, 1);
+        session.Player.Hotbar.Add(Items.WoodBow, 1);
+        foreach ((int x, int y) in DemoWorld.Map.Marks('m'))
+            session.Mobs.Spawn(Creatures.Mossback, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
         return session;
     }
 
@@ -110,6 +115,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         renderer.Begin(screen);
         worldRenderer.Draw(view, options.Calm ? 0 : session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
         hotbar.Draw(renderer, HotbarLayout.For(view.Width, view.Height, view.S), session.Player);
+        health.Draw(renderer, HealthLayout.For(view.S), session.Player);
         renderer.Present(screen, Palette.Ink);
         framesDrawn++;
 

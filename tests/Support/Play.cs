@@ -81,6 +81,16 @@ public sealed class Play
         throw new InvalidOperationException("Every slot is full.");
     }
 
+    /// <summary>Puts a creature at a place given in tiles.</summary>
+    public Mob Spawn(ushort creature, double tileX, double tileY) => Session.Mobs.Spawn(creature, tileX * World.TS, tileY * World.TS);
+
+    /// <summary>Aims at a point given in tiles.</summary>
+    public Play AimAt(double tileX, double tileY)
+    {
+        (Session.Input.AimX, Session.Input.AimY) = (tileX * World.TS, tileY * World.TS);
+        return this;
+    }
+
     /// <summary>Steps the simulation for some seconds, in whole ticks.</summary>
     public Play Step(double seconds)
     {

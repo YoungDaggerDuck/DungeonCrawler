@@ -1,0 +1,38 @@
+// A kind of creature: one line of the table in Creatures.cs (engine guide §8.6). It is data only. What every
+// creature does is in the simulation's Mobs; what one state does is in that state's file; its picture is in
+// the client's art.
+
+namespace Game.Content;
+
+public sealed record CreatureKind
+{
+    public required ushort Id { get; init; }
+    public required string Name { get; init; }
+    public required string Title { get; init; }
+
+    public double Health { get; init; } = 30;
+
+    /// <summary>Taken from the harm of what hits it, at three quarters each, never below a quarter of the harm.</summary>
+    public double Armour { get; init; }
+
+    /// <summary>The radius of the circle it can be hit in, and half the side of the box its feet are: in tiles.</summary>
+    public double Radius { get; init; } = 0.375;
+
+    /// <summary>Art pixels a second when it chases.</summary>
+    public double Speed { get; init; } = 44;
+
+    /// <summary>How far it notices what it is hostile to, with a clear line: in tiles.</summary>
+    public double Notices { get; init; } = 8;
+
+    /// <summary>The blow it strikes with, by name, and how near its target must be for it to try: in tiles.</summary>
+    public string Blow { get; init; } = "";
+    public double StrikesWithin { get; init; } = 1.5;
+
+    /// <summary>The seconds it waits after a blow before the next: somewhere from the first to the second.</summary>
+    public double RestsFrom { get; init; } = 1;
+    public double RestsTo { get; init; } = 3;
+
+    /// <summary>The item it leaves when it dies, by name, and how many at most. "" for nothing.</summary>
+    public string Drops { get; init; } = "";
+    public int DropsUpTo { get; init; } = 1;
+}
