@@ -31,6 +31,28 @@ public static class CraftingTests
     static int Id(string name) => Recipe(name).Id;
 
     [Test]
+    public static void WhatIsHeldIsSpentLast()
+    {
+        var play = new Play(Room);
+        Bag bag = play.Player.Bag;
+        for (int i = 0; i < Bag.Slots; i++) bag.Put(i, ItemStack.Empty);
+        // Wood in two slots of the hotbar, and the later one held: the one not held is spent first.
+        bag.Put(2, new ItemStack(Items.Wood, 4));
+        bag.Put(7, new ItemStack(Items.Wood, 4));
+        bag.Put(20, new ItemStack(Items.Moss, 10));
+        play.Hold(Items.Wood);
+        play.Session.Input.Slot = 7;
+        play.Step(0.05);
+        Check.Equal(7, play.Player.Slot, "Slot 7, with wood in it, is held.");
+        play.Ask(Order.Craft(Id("torches"), 3)).Step(0.05);
+        Check.Equal(6, bag.CountOf(Items.Torch), "Three makings of torches were made.");
+        Check.That(bag[2] == new ItemStack(Items.Wood, 1) && bag[7] == new ItemStack(Items.Wood, 4),
+            $"The wood not held went first, and what is in the hand was not touched ({bag[2].Count} and {bag[7].Count} left).");
+        play.Ask(Order.Craft(Id("torches"), 3)).Step(0.05);
+        Check.That(bag[2].IsEmpty && bag[7] == new ItemStack(Items.Wood, 2), "Only when nothing else will do is the slot held spent.");
+    }
+
+    [Test]
     public static void ARecipeTakesWhatItNeedsAndGivesWhatItMakes()
     {
         var play = new Play(Room);

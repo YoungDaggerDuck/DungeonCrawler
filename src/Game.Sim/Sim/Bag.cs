@@ -103,16 +103,18 @@ public sealed partial class Bag
 
     /// <summary>
     /// Takes so many of an item out of the slots, to be made into something: the rows of the bag before the
-    /// hotbar, and the last slots first, so that what is held is touched last. It gives back how many were taken.
+    /// hotbar, the last slots first, and the slot held (`held`) last of all, so that what is in the hand is
+    /// touched only when nothing else will do. It gives back how many were taken.
     /// </summary>
-    public int TakeOut(ushort item, int count)
+    public int TakeOut(ushort item, int count, int held)
     {
         int taken = 0;
         for (int i = Slots - 1; i >= 0 && taken < count; i--)
         {
-            if (slots[i].IsEmpty || slots[i].Item != item) continue;
+            if (i == held || slots[i].IsEmpty || slots[i].Item != item) continue;
             taken += Take(i, count - taken);
         }
+        if (taken < count && IsSlot(held) && !slots[held].IsEmpty && slots[held].Item == item) taken += Take(held, count - taken);
         return taken;
     }
 

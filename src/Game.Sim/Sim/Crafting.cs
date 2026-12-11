@@ -83,7 +83,7 @@ public sealed class Crafting(GameSession s)
             if (real) s.Note(new Note(NoteKind.CannotMake, Refusal(recipe, bag) ?? "That cannot be made now.", makes.Id));
             return;
         }
-        foreach ((string name, int count) in recipe.Needs) bag.TakeOut(Items.Named(name)!.Id, count * made);
+        foreach ((string name, int count) in recipe.Needs) bag.TakeOut(Items.Named(name)!.Id, count * made, s.Player.Slot);
         int left = bag.Add(makes.Id, recipe.Count * made);
         if (!real) return;
         double x = s.Player.Body.X, y = s.Player.Body.Y;

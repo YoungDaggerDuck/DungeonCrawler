@@ -71,12 +71,14 @@ public static class FirstCraftTests
 
         // Dig the pillar that a wooden pick rang off.
         Check.That(h.WalkTo(Pillar.X - 0.5, Pillar.Y + 0.5, 20), "The player walks to the stone pillar.");
+        int stone = bag.CountOf(Items.Stone);
         h.Hold(Items.StonePick).PointAtTile(Pillar.X, Pillar.Y).Button();
         Check.That(h.Until(() => !h.World.IsWall(Pillar.X, Pillar.Y), 5), "The stone pick breaks the stone pillar.");
         h.Button(false);
         moment?.Invoke("05-the-pillar-dug");
-        Check.That(h.Until(() => h.Interface.Notes.Lines.Any(l => l.Kind == NoteKind.Took && l.Item == Items.Stone), 4), "Its stone is taken up, and a note says so.");
-        Check.That(h.Interface.Notes.Lines.Any(l => NotesView.Said(l).Text == "+1 Stone"), "\"+1 Stone\".");
+        Check.That(h.Until(() => bag.CountOf(Items.Stone) == stone + 1, 4), "Its stone is taken up.");
+        Check.That(h.Interface.Notes.Lines.Any(l => l.Kind == NoteKind.Took && l.Item == Items.Stone && NotesView.Said(l).Text.StartsWith('+')),
+            $"And a note says so (added to the stone taken just before, while that note shows): {string.Join(" | ", h.Interface.Notes.Lines.Select(l => NotesView.Said(l).Text))}");
 
         // Fences at the workbench, with the gamepad alone: Back, the right shoulder, the d-pad and A.
         List<(int X, int Y)>? back = Hands.WayTo(h.World, (TileOf(h.Player.Body.X), TileOf(h.Player.Body.Y)),

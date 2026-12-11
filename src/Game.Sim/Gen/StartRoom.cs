@@ -1,8 +1,9 @@
 // The room every game starts in: a set piece, written by hand as text, that generation stamps into the cave
 // round the world's centre (engine guide §8.8). It is a torch-lit hall that holds one of everything a new
 // player first does:
-//   earth to dig, with roots beside it to cut for wood, and a pillar of stone too hard for a first pick,
-//   with loose stones at its foot to take up by hand: half of what a workbench needs (decision 0037);
+//   earth to dig, with roots round it to cut for wood, and a pillar of stone too hard for a first pick,
+//   with loose stones round its foot to take up by hand: just enough for a workbench and a stone pick, so
+//   that no new player is ever stuck, whatever the cave round the room holds (decision 0037);
 //   fences to shoot over, with that pillar beyond them;
 //   an unlit closet off its north-east corner: light falls in through the doorway, and the floor behind the
 //   wall on either side of it stays dark, whatever is lit in the hall;
@@ -24,11 +25,11 @@ public static class StartRoom
         "eeeeeeeeeeee??eeeeeeeeeeeee",
         "e...................e.....e",
         "e..t......t......t..e.....e",
-        "e.........................e",
-        "e......ff...o#o.....eeeeeee",
-        "?.....@.............f.....e",
+        "e............o............e",
+        "e......ff..oo#o.....eeeeeee",
+        "?.....@......o......f.....e",
         "e...........reer....f..m..e",
-        "e...................eeeeeee",
+        "e............rr.....eeeeeee",
         "e..t......t......t..e??????",
         "e...................e??????",
         "eeeeeeeeeeee??eeeeeee??????");
