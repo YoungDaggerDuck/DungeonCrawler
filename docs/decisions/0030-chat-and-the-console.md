@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-11
+- **Amended:** 2026-12-11, after the interface's first review and the owner's asking; listed under Amendments, and the lines in Decision are as amended.
 
 ## Context
 
@@ -35,3 +36,14 @@ People and tests both use them." The game has no players to chat with; it has a 
 
 - Tests give things with `/give` as a player would, or with `Play.Command`.
 - The console is always on. Whether it ships to players is the owner's to say.
+
+## Amendments (2026-12-11)
+
+- **The player stands still** with the gamepad too, and B shuts the chat (first review, findings 2 and 10).
+- **The line typed** is cut at both ends of its field, from one running width kept by the chat (first review,
+  finding 3; second review, finding 3: the cache was static, and is now the chat's own, `LineFit`).
+- **Repeats** (a nit): the caret's arrows repeat at the engine's rate, counted so that a slow frame loses
+  none; text, Backspace and Delete at the system's.
+- **Names** (first review, finding 11): a beginning of several is answered with them; Tab completes only what
+  the command takes.
+- **`/glow`** (the owner's asking, decision 0033); it refuses NaN, infinity, a sign and an exponent.

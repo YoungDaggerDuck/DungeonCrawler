@@ -48,6 +48,9 @@ public sealed class Camera
     public double LeadX { get; private set; }
     public double LeadY { get; private set; }
 
+    /// <summary>Puts where the target is drawn at a place at once: a window has just opened over where it was.</summary>
+    public void SnapLead(double x, double y) => (LeadX, LeadY) = (x, y);
+
     /// <summary>Eases where the target is drawn towards a place, from the middle of the screen, in window pixels.</summary>
     public void Lead(double x, double y, double seconds)
     {

@@ -29,6 +29,12 @@ public enum Taken
     /// <summary>The right trigger: it was held as a window opened or the game paused, and is not the world's until let go.</summary>
     Trigger = 64,
 
+    /// <summary>The left mouse button alone: its press began over the interface, or it was held as a window opened or shut.</summary>
+    LeftButton = 128,
+
+    /// <summary>The right mouse button alone, the same.</summary>
+    RightButton = 256,
+
     /// <summary>The press of E (or the pad's A) that opened a station's window: it is not the player's to interact with.</summary>
-    Interact = 128,
+    Interact = 512,
 }

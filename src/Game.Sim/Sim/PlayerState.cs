@@ -29,6 +29,13 @@ public readonly record struct PlayerState
     /// <summary>What is in each slot of the bag, by slot; the first ten are the hotbar.</summary>
     public ItemStack[] Slots { get; init; }
 
+    /// <summary>
+    /// What a save had the player hold and no slot could take as it is read now (something worn where it is not
+    /// worn any more, with the bag full): laid at the player's feet as the world opens (<c>SavedGame.Open</c>,
+    /// once the drops kept are back). Never saved: a save holds every stack in its slot.
+    /// </summary>
+    public ItemStack[]? Loose { get; init; }
+
     /// <summary>A stack lifted out of the bag and not yet put down, and the slot it came from (−1 for none).</summary>
     public ItemStack Lifted { get; init; }
     public int LiftedFrom { get; init; }

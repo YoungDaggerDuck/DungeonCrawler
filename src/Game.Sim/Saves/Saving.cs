@@ -52,6 +52,13 @@ public sealed class Saving : IDisposable
     /// <summary>True while a save is being written.</summary>
     public bool Busy => running is { IsCompleted: false };
 
+    /// <summary>
+    /// For tests alone: while this is given and not set, a save begun on the worker waits before it writes, so
+    /// that a test finds a save being written whenever it needs one, whatever the machine's speed. Nothing in the
+    /// game gives it; a test sets it before it lets the world go.
+    /// </summary>
+    public ManualResetEventSlim? HoldWrites { get; set; }
+
     /// <summary>Seconds of play since the last save began.</summary>
     public double SinceSave => played;
 
@@ -102,7 +109,12 @@ public sealed class Saving : IDisposable
         Poll();
         if (Copy(out _) is not { } job) return false;
         string folder = Folder;
-        running = Task.Run(() => Write(job, folder));
+        ManualResetEventSlim? hold = HoldWrites;
+        running = Task.Run(() =>
+        {
+            hold?.Wait();
+            return Write(job, folder);
+        });
         return true;
     }
 

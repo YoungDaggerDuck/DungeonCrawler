@@ -4,6 +4,7 @@
 // button and throwing; the chat and the console; pausing; the gamepad; and the notes.
 
 using Engine;
+using Engine.Graphics;
 using Engine.Platform;
 using Game.Art;
 using Engine.Testing;
@@ -233,23 +234,24 @@ public static class InterfaceTests
     {
         var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         var editor = new LineEditor();
+        var fit = new LineFit();
         string words = string.Concat(Enumerable.Repeat("/give stone 5 and more words ", 8));
         editor.Type(words, () => "", _ => []);
         const int s = 2;
         double room = 120 * s;
         string typed = editor.Text;
         Check.Equal(LineEditor.Longest, typed.Length, "A line typed is kept to the longest a line may be.");
-        (string part, double caret) = ChatView.Fitted(lettering, editor, room, s);
+        (string part, double caret) = fit.Fit(lettering, editor, room, s);
         Check.That(lettering.Measure(part, s) <= room + 0.5 && part.Length > 0 && typed.EndsWith(part, StringComparison.Ordinal),
             $"With the caret at the end of a long line, its end shows, and no wider than the field ({lettering.Measure(part, s)} of {room}).");
         Check.Near(lettering.Measure(part, s), caret, 1, "The caret is at the end of what shows.");
         editor.Type(LineEditor.Home.ToString(), () => "", _ => []);
-        (part, caret) = ChatView.Fitted(lettering, editor, room, s);
+        (part, caret) = fit.Fit(lettering, editor, room, s);
         Check.That(typed.StartsWith(part, StringComparison.Ordinal) && part.Length > 0 && part.Length < typed.Length && lettering.Measure(part, s) <= room + 0.5,
             "With the caret at the start, the start shows, and what is after it stops at the field's edge: none spills past it.");
         Check.Equal(0.0, caret, "And the caret is at the field's left.");
         for (int i = 0; i < 40; i++) editor.Move(1);
-        (part, caret) = ChatView.Fitted(lettering, editor, room, s);
+        (part, caret) = fit.Fit(lettering, editor, room, s);
         Check.That(lettering.Measure(part, s) <= room + 0.5 && caret <= room && caret > 0, "In the middle, the caret shows inside the field.");
     }
 
@@ -280,26 +282,37 @@ public static class InterfaceTests
         using OpenedWorld opened = SavedGame.Begin(storage, 1, "w");
         var h = new Hands(opened.Session, saving: opened.Saving);
         h.For(0.5);
-        bool waited = false;
-        for (int tries = 0; tries < 20 && !waited; tries++)
+        Settle(opened.Saving);
+        int finished = opened.Saving.Finished;
+
+        // A save held on the worker, so that it is surely still being written as the game pauses. Whatever the
+        // checks find, the hold is let go before the world is, or letting the world go would wait for it for ever.
+        using var hold = new ManualResetEventSlim(false);
+        opened.Saving.HoldWrites = hold;
+        try
         {
-            Settle(opened.Saving);
-            int finished = opened.Saving.Finished;
             Check.That(h.Playing.Save(), "A save is begun, as every 45 s of play begins one.");
-            h.Down(Keys.Escape).Frame();
-            Check.That(h.Interface.Paused, $"The game pauses while it is written (try {tries}: {h.Interface.Open}).");
-            // Seen waiting at least once: the save was still being written as the game paused.
-            waited = h.Playing.SaveWaits;
-            Settle(opened.Saving);
-            h.Up(Keys.Escape).Frame();
-            Settle(opened.Saving);
-            Check.That(!h.Playing.SaveWaits, "Once the save being written has finished, the one wanted on pausing is begun, paused as the game is.");
-            Check.Equal(finished + 2, opened.Saving.Finished, "Two saves were written: the one being written, and the pause's after it; none was skipped.");
-            h.Tap(Keys.Escape);
-            Check.That(!h.Interface.Paused, "And the game goes on.");
-            h.Frame(); // Escape is let go, so that the next try's is pressed anew
+            Check.That(opened.Saving.Busy, "Held, it is still being written.");
+            h.Down(Keys.Escape).Frame().Up(Keys.Escape).Frame();
+            Check.That(h.Interface.Paused, "The game pauses while it is written.");
+            Check.That(h.Playing.SaveWaits, "The save wanted on pausing waits for the one being written: it is not skipped.");
+            h.For(0.5);
+            Check.That(h.Playing.SaveWaits && opened.Saving.Finished == finished, "It waits as long as that one is written, paused as the game is.");
         }
-        Check.That(waited, "In twenty tries, a save was being written as the game paused at least once, and the pause's waited for it.");
+        finally
+        {
+            opened.Saving.HoldWrites = null;
+            hold.Set();
+        }
+
+        // Let go, the save written finishes, and the pause's is begun after it.
+        Settle(opened.Saving);
+        h.Frame();
+        Settle(opened.Saving);
+        Check.That(!h.Playing.SaveWaits, "Once the save being written has finished, the one wanted on pausing is begun.");
+        Check.Equal(finished + 2, opened.Saving.Finished, "Two saves were written: the one being written, and the pause's after it; none was skipped.");
+        h.Tap(Keys.Escape);
+        Check.That(!h.Interface.Paused, "And the game goes on.");
     }
 
     // Waits for a save being written, and puts it into effect.
@@ -365,6 +378,23 @@ public static class InterfaceTests
         Check.That(!h.Interface.Open.HasFlag(Open.Bag) && h.Player.Bag[31] == new ItemStack(Items.Torch, 8) && h.Player.Bag.Lifted.IsEmpty, "B shuts the bag and puts back what was lifted, where it came from.");
         h.PointAtScreen(10, 10).Frame().PointAtScreen(30, 30).Frame();
         Check.That(!h.Interface.PadLast, "Once the mouse moves, the pointer is shown again.");
+    }
+
+    [Test]
+    public static void ALevelGainedIsShownAmongTheNotes()
+    {
+        Hands h = NewHands();
+        h.For(0.2);
+        h.Player.Train(Skill.Digging, Skills.ExperienceFor(2));
+        h.Frame();
+        NoteLine? line = h.Interface.Notes.Lines.FirstOrDefault(n => n.Kind == NoteKind.LevelUp);
+        Check.That(line != null, "A level gained is among the notes the heads-up display shows.");
+        (string text, Rgba colour) = NotesView.Said(line!);
+        Check.Equal("Digging is now level 2.", text, "It says the skill and the level.");
+        Check.Equal(InterfaceArt.Gain, colour, "In the tone of a gain, neither the letters' nor a warning's.");
+        Check.That(InterfaceArt.Gain != InterfaceArt.Letters && InterfaceArt.Gain != InterfaceArt.Warning, "That tone is its own.");
+        h.For(Notes.Shown + 0.5);
+        Check.That(h.Interface.Notes.Lines.All(n => n.Kind != NoteKind.LevelUp), "And it fades as the other notes do.");
     }
 
     [Test]

@@ -18,6 +18,9 @@ public sealed class Chat
     public bool IsOpen { get; private set; }
     public LineEditor Line { get; } = new();
 
+    /// <summary>What of the line shows in its field, kept between frames (ChatView).</summary>
+    public LineFit Fitting { get; } = new();
+
     /// <summary>Every line kept, the oldest first.</summary>
     public IReadOnlyList<ChatLine> Log => log;
 

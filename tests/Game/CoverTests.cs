@@ -1,9 +1,9 @@
 // Tests that no window of the interface but the pause menu ever covers the player (decision 0027): at every
 // window size and interface size the layout's tests know, with the bag open on either page, the chat open, or
-// the crafting window open (at a workbench too), the player is drawn clear of every part of the interface, the
-// camera having eased them into the part of the window left free (Layout.Free, Camera.Lead); and a workbench
-// near is drawn beside them, clear of it too, where there is room (decision 0039). Played with the test hands
-// through the window's own frame.
+// the crafting window open (at a workbench too), the player is drawn clear of every part of the interface on
+// every frame from the one the window opened on, the camera's lead put at once into the part of the window left
+// free (Layout.Free, Camera.SnapLead); and a workbench near is drawn beside them, clear of it too, where there
+// is room (decision 0039). Played with the test hands through the window's own frame.
 
 using Engine;
 using Engine.Testing;
@@ -25,13 +25,7 @@ public static class CoverTests
     ];
 
     // Where the player's figure is drawn this frame, its whole frame: the feet on their place, as the scene puts them.
-    static Rect Figure(Hands h)
-    {
-        var view = h.View;
-        int s = view.S;
-        double x = view.MoverX(h.Playing.Scene.PlayerX), y = view.MoverY(h.Playing.Scene.PlayerY + h.Player.Body.HalfH);
-        return new Rect(x - FigureArt.FeetX * s, y - FigureArt.FeetY * s - s, FigureArt.FrameWidth * s, FigureArt.FrameHeight * s + s);
-    }
+    static Rect Figure(Hands h) => h.Playing.PlayerOnScreen(h.View);
 
     [Test]
     public static void NoWindowButThePauseMenuCoversThePlayer()
@@ -51,14 +45,18 @@ public static class CoverTests
                     if (shown == "the chat") h.Tap(Keys.Enter);
                     if (shown == "crafting at a workbench") SetBench(h, 3, 0);
                     if (shown is "crafting" or "crafting at a workbench") h.Tap(Keys.C);
-                    h.For(0.8); // the camera eases the player into the free part
-                    Rect figure = Figure(h);
-                    Check.That(figure.X >= 0 && figure.Y >= 0 && figure.Right <= w && figure.Bottom <= hi,
-                        $"At {w} by {hi}, interface size {setting}, with {shown} open, the player is drawn inside the window ({figure}).");
-                    foreach ((string name, Rect at, _) in h.Layout.Parts(h.Interface.Open))
+                    // Every frame from the one it opened on: the player is never under it, not even as the camera moves.
+                    for (int frame = 0; frame < 48; frame++)
                     {
-                        looked++;
-                        Check.That(!at.Intersects(figure), $"At {w} by {hi}, interface size {setting}, with {shown} open, the {name} does not cover the player ({at} over {figure}).");
+                        if (frame > 0) h.Frame();
+                        Rect figure = Figure(h);
+                        Check.That(figure.X >= 0 && figure.Y >= 0 && figure.Right <= w && figure.Bottom <= hi,
+                            $"At {w} by {hi}, interface size {setting}, with {shown} open, frame {frame}, the player is drawn inside the window ({figure}).");
+                        foreach ((string name, Rect at, _) in h.Layout.Parts(h.Interface.Open))
+                        {
+                            looked++;
+                            Check.That(!at.Intersects(figure), $"At {w} by {hi}, interface size {setting}, with {shown} open, frame {frame}, the {name} does not cover the player ({at} over {figure}).");
+                        }
                     }
                     if (shown == "the skills") h.Press(Buttons.LeftShoulder).Tap(Keys.Tab);
                     if (shown == "the chat") h.Tap(Keys.Escape);
@@ -127,13 +125,15 @@ public static class CoverTests
         var h = new Hands(NewGame.Start(1), wide: 640, high: 360);
         h.For(0.5);
         Rect before = Figure(h);
+        h.Tap(Keys.Tab);
+        Rect opened = Figure(h);
+        Check.That(opened.CenterX < before.CenterX - 40, $"On the frame the bag opens, the player is put at once to the left of the panels ({opened.CenterX} from {before.CenterX}).");
+        h.For(1);
+        Check.Near(opened.CenterX, Figure(h).CenterX, 1, "And stays there while it is open.");
         h.Tap(Keys.Tab).For(0.05);
         Rect easing = Figure(h);
+        Check.That(easing.CenterX > opened.CenterX && easing.CenterX < before.CenterX, "Shut, the camera eases the player back, and does not jump.");
         h.For(1);
-        Rect open = Figure(h);
-        Check.That(open.CenterX < before.CenterX - 40, $"With the bag open, the player is drawn to the left of the panels ({open.CenterX} from {before.CenterX}).");
-        Check.That(easing.CenterX < before.CenterX && easing.CenterX > open.CenterX, "The camera eases there, and does not jump.");
-        h.Tap(Keys.Tab).For(1);
-        Check.Near(before.CenterX, Figure(h).CenterX, 1, "Shut, the player is back in the middle.");
+        Check.Near(before.CenterX, Figure(h).CenterX, 1, "Back in the middle.");
     }
 }

@@ -24,7 +24,8 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
 - C opens the crafting window beside the inventory: click a recipe, then Make. Some things are made by hand,
   others at a workbench: aim at one and press E.
 - Your health is the hearts at the top left; the droplets beneath are your Glow.
-- Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`).
+- Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`,
+  `/glow`).
 - Escape pauses, and from there you can make the interface larger or smaller, save and go to the title, or
   save and quit.
 - A gamepad works too: Back opens the inventory, the d-pad and A, X, Y and B work it, the left shoulder swaps

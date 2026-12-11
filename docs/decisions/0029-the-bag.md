@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-11
+- **Amended:** 2026-12-11, after the owner's asking and the interface's first review; listed under Amendments below.
 
 ## Context
 
@@ -50,3 +51,10 @@ with a gamepad.
 - "No room" for a drop the player stands by is said once, and again only after they have gone out of its reach.
 - The run of random moves that checks nothing is made or lost now fills the bag nearly full, wears gear, gives
   one to three orders a tick and mixes in console commands.
+
+## Amendments (2026-12-11)
+
+The section above, "Amended (the owner's asking and the review)", is this record's amendment of 2026-12-11:
+the gear slots after the forty (decision 0034), no title, "no room" said once, and the stronger run of
+random moves. Why: the owner asked for a place for gear and for no title; the review found the note said
+sixty times a second and the run of moves too weak to reach a full bag.

@@ -42,7 +42,8 @@ public sealed class Controls
     public void Frame(InputState input, in View view, GameSession session, Taken taken = Taken.None)
     {
         ref PlayerInput intents = ref session.Input;
-        bool keys = (taken & Taken.Keyboard) == 0, mouse = (taken & Taken.Pointer) == 0, pad = (taken & Taken.Pad) == 0;
+        bool keys = (taken & Taken.Keyboard) == 0, pad = (taken & Taken.Pad) == 0;
+        bool left = (taken & (Taken.Pointer | Taken.LeftButton)) == 0, right = (taken & (Taken.Pointer | Taken.RightButton)) == 0;
 
         // Walking: keys give a whole step each way; the stick gives as much as it is pushed.
         double x = 0, y = 0;
@@ -79,11 +80,11 @@ public sealed class Controls
             (intents.AimX, intents.AimY) = onThatTile ? (gx, gy) : ((tx + 0.5) * World.TS, (ty + 0.5) * World.TS);
         }
 
-        bool use = (mouse && input.Down(MouseButton.Left)) || (pad && (taken & Taken.Trigger) == 0 && input.TriggerHeld);
+        bool use = (left && input.Down(MouseButton.Left)) || (pad && (taken & Taken.Trigger) == 0 && input.TriggerHeld);
         if (use && !intents.UseHeld) intents.UsePressed = true;
         intents.UseHeld = use;
-        intents.SecondHeld = mouse && input.Down(MouseButton.Right);
-        if (!taken.HasFlag(Taken.Interact) && ((keys && input.Pressed(Keys.E)) || (pad && input.Pressed(Buttons.A)))) intents.InteractPressed = true;
+        intents.SecondHeld = right && input.Down(MouseButton.Right);
+        if ((taken & Taken.Interact) == 0 && ((keys && input.Pressed(Keys.E)) || (pad && input.Pressed(Buttons.A)))) intents.InteractPressed = true;
 
         // The hotbar: a number key holds that slot; the wheel and the shoulders step from the one held.
         if (keys && (taken & Taken.Numbers) == 0)

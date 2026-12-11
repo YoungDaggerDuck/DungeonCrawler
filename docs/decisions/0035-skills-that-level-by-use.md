@@ -25,7 +25,7 @@ up." The model's players get better at what they do by doing it.
   experience is kept: the simulation's (`Player.Train`, `Player.ExperienceIn`, `Player.Times`), saved with a
   default (none) and hashed, with how far the player has walked towards the next tile's experience.
 - **A level gained is told** as a note (`NoteKind.LevelUp`: "Digging is now level 2."), once, at the level
-  reached however much came at once.
+  reached however much came at once, and shown among the heads-up display's notes in a golden tone of its own.
 - A strike too weak for a tile teaches nothing; whether it is too weak is by the harm alone, not the skill.
 - **The skills page** is the other side of the page above the inventory (decision 0034): a tab, or either
   shoulder of the gamepad, swaps it. Each skill shows its level and how far it is to the next.

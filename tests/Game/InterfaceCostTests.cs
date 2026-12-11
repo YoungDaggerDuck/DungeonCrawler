@@ -19,8 +19,8 @@ namespace Tests.Game;
 
 public static class InterfaceCostTests
 {
-    /// <summary>The most a frame of the interface may make, in bytes, on average.</summary>
-    const long MostPerFrame = 64;
+    /// <summary>The most a frame of the interface may make, in bytes, on average: nothing.</summary>
+    const long MostPerFrame = 0;
 
     [GpuTest]
     public static void AFrameWithTheBagOpenMakesNextToNothingNew(Renderer2D renderer)
@@ -80,5 +80,20 @@ public static class InterfaceCostTests
         const int Frames = 240;
         for (int i = 0; i < Frames; i++) Frame();
         return (GC.GetAllocatedBytesForCurrentThread() - before) / Frames;
+    }
+
+    [GpuTest]
+    public static void ReadingTheHardwareMakesNothingNew(Renderer2D renderer)
+    {
+        // The window's own reading of the keyboard, the mouse and the gamepad, as each frame does it (InputState.Read).
+        Check.That(renderer != null, "There is a window, so the hardware can be read.");
+        var input = new InputState();
+        for (int i = 0; i < 60; i++) input.Read(active: true, GameSession.Tick);   // its events are listened to once
+        for (int i = 0; i < 10; i++) input.Read(active: false, GameSession.Tick);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        const int Frames = 240;
+        for (int i = 0; i < Frames; i++) input.Read(active: i % 8 != 0, GameSession.Tick);
+        long perFrame = (GC.GetAllocatedBytesForCurrentThread() - before) / Frames;
+        Check.Equal(0L, perFrame, "Reading the hardware a frame makes nothing new, whether the window is active or not.");
     }
 }

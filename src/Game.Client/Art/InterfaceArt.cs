@@ -30,10 +30,11 @@ public static class InterfaceArt
     /// <summary>What covers the world while the game is paused.</summary>
     public static readonly Rgba Veil = Palette.Ink.WithAlpha(150);
 
-    /// <summary>Letters, as most are; an answer of the console; a refusal or a warning.</summary>
+    /// <summary>Letters, as most are; an answer of the console; a refusal or a warning; a level gained (decision 0035).</summary>
     public static Rgba Letters => Palette.Bone[3];
     public static Rgba Answer => Palette.Stone[5];
     public static Rgba Warning => Palette.Copper[4];
+    public static Rgba Gain => Palette.Flame[4];
 
     /// <summary>Letters of what is there but not shown now: a tab not chosen.</summary>
     public static Rgba Dim => Palette.Stone[4];

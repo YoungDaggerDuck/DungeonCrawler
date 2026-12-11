@@ -66,10 +66,11 @@ What is looked at is the sheet, and what decides is the owner's eye.
 
 **The interface** is a group of its own, shown and never scored (decision 0032): our interface painted on the
 CPU by the game's own views in a window of 320 by 180, where its scale is 1 (the heads-up display over the
-cave's black and over a lit clay floor, the bag open, the chat, the pause menu, the hotbar and the health bar
-cut out, and its own pictures), beside the first reference's hotbar and bars. Three rules hold it: its labels
-read over black and over a lit floor (`labels-read`), every item reads in its slot (`icons-read-in-wells`), and
-it holds none of the black of the unseen (`no-void-in-the-interface`). Its sheet is `interface.png`.
+cave's black and over a lit clay floor, the inventory open with its gear page, the chat, the pause menu, the
+hotbar and the hearts and droplets cut out, and its own pictures), beside the first reference's hotbar and
+bars. Three rules hold it: its labels read over black and over a lit floor (`labels-read`), every item reads in
+its slot (`icons-read-in-wells`), and it holds none of the black of the unseen (`no-void-in-the-interface`). Its
+sheet is `interface.png`.
 
 The first four compare a pixel with those near it as a share of their brightness, so they come out the same in
 bright light and in dim, and can be taken from a lit screenshot and from unlit art alike. Colour cannot, so it

@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-11
+- **Amended:** 2026-12-11, after the interface's first and second reviews; what changed is listed under Amendments, and the lines in Decision are as amended.
 
 ## Context
 
@@ -52,3 +53,20 @@ in it, and a test could not replay it.
   done. A console command is not foreseen: what it gives shows from the tick that carries it out.
 - A test of the interface plays through the window's own frame (`Hands`); a test of the bag's rules writes
   orders.
+
+## Amendments (2026-12-11)
+
+- **What the interface took** (first review, findings 2 and 8; second review, finding 1 and a nit): the pad's
+  buttons and the sticks while the chat is open; a mouse button or the right trigger held as a window opens,
+  shuts or the pause ends is the interface's until let go, each button on its own (`Taken.LeftButton`,
+  `Taken.RightButton`), counting a window open as the frame began, so the press that clicks "Go on" never
+  reaches the world. Before, a held click on "Go on" placed a torch or dug, and the right button held through
+  a window kept the left from the world.
+- **Escape's order** (first review, finding 10): it ends a pause first; B shuts the chat too.
+- **A click shorter than a frame counts** (first review, finding 1): the mouse's presses are latched; FNA has
+  no event for a key, so a key pressed and let go within one frame is still lost.
+- **A frame makes nothing new** (first review, finding 13; second review, a nit): the line breaking that made a
+  closure even when kept, `Enum.HasFlag`'s boxing, and the window's reading of the hardware (now two kept
+  frames filled in turn) are gone; `InterfaceCostTests` holds a frame, and a reading, to nothing.
+- **The preview** (a nit): a console command is not foreseen; and the put-back of a lifted stack happens
+  whatever else is open.

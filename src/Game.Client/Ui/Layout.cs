@@ -5,9 +5,10 @@
 // It is pixel art at a whole-number scale of its own (Layout.Scale.cs): by default the world's, smaller when
 // the fullest set of things shown at once would not fit. Every place is on the interface's own grid of art
 // pixels, counted from the window's top-left corner. The parts are in files by subject: the heads-up display
-// (Layout.Hud.cs), the bag (Layout.Bag.cs), the crafting window beside it (Layout.Crafting.cs), the chat
-// (Layout.Chat.cs), the pause menu (Layout.Pause.cs), and what is under a point and what the focus moves
-// between (Layout.Spots.cs). All places are in window pixels.
+// (Layout.Hud.cs), the bag and the page above it (Layout.Bag.cs), the crafting window beside them
+// (Layout.Crafting.cs), the chat (Layout.Chat.cs), the pause menu (Layout.Pause.cs), what is under a point and
+// what the focus moves between (Layout.Spots.cs), and the part of the window left to the world, where the
+// player is drawn (Layout.World.cs). All places are in window pixels.
 
 using Engine;
 

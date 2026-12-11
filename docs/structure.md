@@ -301,17 +301,23 @@ Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Le
 ### No window but the pause menu covers the player
 
 The chat stops short of the middle of the window; while the inventory and the page above it are open, the
-camera eases the player into the part of the window they leave free (`Layout.Free`, `Camera.Lead`). A new
-window says what it leaves free, or keeps off the middle; `CoverTests` checks every size.
-Shown by: `src/Game.Client/Ui/Layout.World.cs`, `Layout.Chat.cs`, `src/Game.Client/Rendering/Camera.cs`, `tests/Game/CoverTests.cs`.
+camera eases the player into the part of the window they leave free (`Layout.Free`, `Camera.Lead`). On any
+frame where the eased view would leave the player under a window (`Layout.Covers`), the lead is set at once
+(`Camera.SnapLead`, in `Playing.Compose`). A new window says what it leaves free, or keeps off the middle, and
+is named in `Layout.Covers`; `CoverTests` checks every size and every frame from the opening on.
+Shown by: `src/Game.Client/Ui/Layout.World.cs`, `Layout.Chat.cs`, `src/Game.Client/Rendering/Camera.cs`, `src/Game.Client/Program/Playing.cs`, `tests/Game/CoverTests.cs`.
 
 ### A frame makes nothing new
 
-What is drawn every frame is made once and kept: counts and levels as words (`Figures`), lines broken and their
-widths (`Lettering.Wrap`), the gamepad's focus lists; a line of text is laid out into a struct (`IGlyphSink`)
-rather than a closure; flags are tested with `&`, since `Enum.HasFlag` boxes until the JIT optimises a method.
-`InterfaceCostTests` counts what a frame with the bag open allocates.
-Shown by: `src/Game.Client/Ui/Figures.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `tests/Game/InterfaceCostTests.cs`.
+What is drawn every frame is made once and kept: counts and levels as words (`Figures`, a table filled in its
+type's start-up), lines broken and their widths (`Lettering.Wrap`), the chat line's fit (`LineFit`, the chat's
+own), the gamepad's focus lists; a line of text is laid out into a struct (`IGlyphSink`) rather than a closure;
+flags are tested with `&`, since `Enum.HasFlag` boxes until the JIT optimises a method; a method run each frame
+has no lambda that captures, since it is made as the method begins. The window's reading of the hardware fills
+two kept frames in turn (`InputState.Read`). `InterfaceCostTests` fails a frame with the bag open, or a
+reading, that allocates anything. What is kept is an instance's, never a static that changes (guide §2):
+`LayersTests.NothingStaticChangesAfterStartUp` reads the source for one.
+Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `tests/Game/InterfaceCostTests.cs`.
 
 ### What is worn and what is learnt are the bag's and the player's
 
@@ -324,7 +330,9 @@ Shown by: `src/Game.Sim/Sim/Bag.cs`, `Content/Wear.cs`, `Content/Skills.cs`, `Co
 ### The interface acts first, and says what it took
 
 Each frame the interface reads the input before anything else (`Interface.Update`), opens and shuts windows,
-and gives back what it took (`Taken`); the controls leave that alone. A press belongs to where it began. A
+and gives back what it took (`Taken`); the controls leave that alone. A press belongs to where it began, each
+button and the trigger on its own (`Taken.LeftButton`, `RightButton`, `Trigger`); one begun while a window was
+open at the start of the frame stays the interface's until it is let go, even if that window shut with it. A
 window's state is the interface's; what changes the world is an order.
 Shown by: `src/Game.Client/Ui/Interface.Input.cs`, `Taken.cs`, `src/Game.Client/Input/Controls.cs`, `src/Game.Client/Program/Playing.cs` (`Update`).
 
@@ -458,8 +466,11 @@ Shown by: `src/Game.Sim/Sim/Hashing.cs`, `tests/Game/SavingTests.cs`.
 `new TempFolder(name)` is an empty folder under `build/tmp`, taken away when the test is done. A test of the
 window's saving gives `App.Open` that folder with `--data`, and the seed new worlds get. A test that saves on
 the worker ends with `SaveNow` and lets go of its world before its folder is taken away, or the worker writes
-the folder again.
-Shown by: `tests/Support/TempFolder.cs`, `tests/Game/SavedWindowTests.cs`.
+the folder again. A test of what happens while a save is being written holds the worker at its start
+(`Saving.HoldWrites`, a seam for tests alone) rather than count on it being slow, and lets go of it in a
+`finally`.
+Shown by: `tests/Support/TempFolder.cs`, `tests/Game/SavedWindowTests.cs`, `tests/Game/InterfaceTests.cs`
+(`APauseWhileASaveIsBeingWrittenSavesWhenItHasFinished`).
 
 ### The player is told in a sentence, and the console in full
 

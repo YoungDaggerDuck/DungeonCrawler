@@ -210,6 +210,10 @@ public static class SavedGame
         }
         if (loaded.FromBackup) Tell($"The last save of '{name}' could not be read, so the save before it was opened.", loaded.Problem);
         if (saved.Notes.Damaged) Tell($"Some of the save of '{name}' could not be read, and was set as it would be new.", string.Join("; ", saved.Notes.Wrong));
+        if (saved.Notes.Moved.Count > 0)
+            Tell(saved.Player.Loose is { Length: > 0 }
+                ? "Something worn is not worn there any more, and with no room among what is carried it was laid on the ground."
+                : "Something worn is not worn there any more, so it was put with what is carried.", string.Join("; ", saved.Notes.Moved));
 
         var world = new World(saved.Seed);
         var regions = new Regions(regionsFolder, saved.Save);
@@ -229,6 +233,9 @@ public static class SavedGame
         session.Mobs.NextId = saved.NextMob;
         session.Drops.NextId = saved.NextDrop;
         session.Flight.NextId = saved.NextShot;
+        // What the player held and no slot could take as it was read (decision 0034) is laid at their feet, once
+        // the drops kept are back and the number the next one gets is known, so that no two drops share one.
+        foreach (ItemStack stack in saved.Player.Loose ?? []) session.Drops.Spawn(stack.Item, stack.Count, saved.Player.X, saved.Player.Y);
         session.Resume(saved.Clock, saved.Tick);
         session.Passing = saved.Passing;
 

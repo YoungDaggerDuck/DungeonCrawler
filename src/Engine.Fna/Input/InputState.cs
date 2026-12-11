@@ -49,10 +49,11 @@ public sealed class InputState
     {
         before = now;
         now = frame;
-        // Nothing here is made anew a frame (decision 0028): a set read as it is, a dictionary kept in place.
+        // Nothing here is made anew a frame (decision 0028): a set read as it is, a dictionary kept in place, and no
+        // set gone through when no key is down (going through one by its interface would make its enumerator).
         if (now.Keys is HashSet<Keys> set)
             foreach (Keys key in set) Hold(keysHeld, key, seconds);
-        else
+        else if (now.Keys.Count > 0)
             foreach (Keys key in now.Keys) Hold(keysHeld, key, seconds);
         // Removing while going through a dictionary is allowed in .NET.
         foreach (Keys key in keysHeld.Keys)
@@ -78,33 +79,35 @@ public sealed class InputState
             Mouse.ClickedEXT += button => wentDown |= 1 << button;
             listening = true;
         }
+        // The two frames this fills in turn, with a set of keys each: never the one being compared against.
+        InputFrame frame = ReferenceEquals(now, readFrames[0]) ? readFrames[1] : readFrames[0];
+        HashSet<Keys> keysDown = ReferenceEquals(frame, readFrames[0]) ? readKeys[0] : readKeys[1];
+        keysDown.Clear();
         if (!active)
         {
             typing.Clear();
             wentDown = 0;
-            Feed(new InputFrame { MouseX = now.MouseX, MouseY = now.MouseY, Wheel = now.Wheel }, seconds);
+            frame.Set(keysDown, now.MouseX, now.MouseY, false, false, false, now.Wheel, false, 0, 0, 0, 0, 0, 0, "");
+            Feed(frame, seconds);
             return;
         }
         KeyboardState keys = Keyboard.GetState();
         MouseState mouse = Mouse.GetState();
         GamePadState pad = GamePad.GetState(PlayerIndex.One, GamePadDeadZone.None);
+        foreach (Keys key in KeysKnown)
+            if (keys.IsKeyDown(key)) keysDown.Add(key);
         Buttons buttons = 0;
         if (pad.IsConnected)
             foreach (Buttons button in PadButtonsKnown)
                 if (pad.IsButtonDown(button)) buttons |= button;
-        Feed(new InputFrame
-        {
-            Keys = new HashSet<Keys>(keys.GetPressedKeys()),
-            MouseX = mouse.X, MouseY = mouse.Y,
+        frame.Set(keysDown, mouse.X, mouse.Y,
             // FNA counts SDL's buttons from 0: the left, the middle, the right.
-            LeftButton = mouse.LeftButton == ButtonState.Pressed || (wentDown & 1) != 0,
-            RightButton = mouse.RightButton == ButtonState.Pressed || (wentDown & 4) != 0,
-            MiddleButton = mouse.MiddleButton == ButtonState.Pressed || (wentDown & 2) != 0, Wheel = mouse.ScrollWheelValue,
-            PadConnected = pad.IsConnected,
-            LeftX = pad.ThumbSticks.Left.X, LeftY = -pad.ThumbSticks.Left.Y,
-            RightX = pad.ThumbSticks.Right.X, RightY = -pad.ThumbSticks.Right.Y,
-            RightTrigger = pad.Triggers.Right, PadButtons = buttons, Typed = typing.Length == 0 ? "" : typing.ToString(),
-        }, seconds);
+            mouse.LeftButton == ButtonState.Pressed || (wentDown & 1) != 0,
+            mouse.RightButton == ButtonState.Pressed || (wentDown & 4) != 0,
+            mouse.MiddleButton == ButtonState.Pressed || (wentDown & 2) != 0, mouse.ScrollWheelValue,
+            pad.IsConnected, pad.ThumbSticks.Left.X, -pad.ThumbSticks.Left.Y, pad.ThumbSticks.Right.X, -pad.ThumbSticks.Right.Y,
+            pad.Triggers.Right, buttons, typing.Length == 0 ? "" : typing.ToString());
+        Feed(frame, seconds);
         typing.Clear();
         wentDown = 0;
     }
@@ -184,6 +187,13 @@ public sealed class InputState
 
     // How many repeats there have been by a time held: none before RepeatAfter, then one each 1/30 s from it.
     static long RepeatsBy(double held) => held < RepeatAfter - 1e-9 ? 0 : (long)Math.Floor((held - RepeatAfter + 1e-9) * RepeatsPerSecond) + 1;
+
+    // The keys there are, gone through each frame to read which are down without the array FNA would make.
+    static readonly Keys[] KeysKnown = [.. Enum.GetValues<Keys>().Where(k => k != Keys.None).Distinct()];
+
+    // The window's own two frames and their sets of keys, filled in turn (Read).
+    readonly InputFrame[] readFrames = [new(), new()];
+    readonly HashSet<Keys>[] readKeys = [[], []];
 
     // The buttons whose repeats are kept: a pad's own buttons, each a flag of its own.
     static readonly Buttons[] PadButtonsKnown = [.. Enum.GetValues<Buttons>().Where(b => b != 0 && ((int)b & ((int)b - 1)) == 0)];

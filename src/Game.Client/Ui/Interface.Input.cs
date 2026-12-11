@@ -53,14 +53,19 @@ public sealed partial class Interface
             rightOurs = input.Down(MouseButton.Right);
         }
         NoteDevice(input);
+        // A window open as the frame began counts as open for it, even if this frame's press shut it: the press
+        // that clicked "Go on" is the interface's, and never reaches the world as the pause ends.
+        bool wasOpen = Open != Open.None;
         Taken taken = Act(input, clipboard);
 
-        // A mouse button or the trigger held while a window is open is the interface's until it is let go.
-        bool open = Open != Open.None;
+        // A mouse button or the trigger held while a window is open is the interface's until it is let go, each
+        // on its own: the right held through a window keeps the right from the world, not the left.
+        bool open = wasOpen || Open != Open.None;
         leftOurs = input.Down(MouseButton.Left) && (leftOurs || open);
         rightOurs = input.Down(MouseButton.Right) && (rightOurs || open);
         triggerOurs = input.TriggerHeld && (triggerOurs || open);
-        if (leftOurs || rightOurs) taken |= Taken.Pointer;
+        if (leftOurs) taken |= Taken.LeftButton;
+        if (rightOurs) taken |= Taken.RightButton;
         if (triggerOurs) taken |= Taken.Trigger;
         return taken;
     }

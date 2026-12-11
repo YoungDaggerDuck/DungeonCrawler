@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-11
+- **Amended:** 2026-12-11, after the interface's first and second reviews; listed under Amended below.
 
 ## Context
 
@@ -28,3 +29,10 @@ pausing. Escape used to close the window.
 - A save asked for on pausing while another is still being written is begun as soon as that one has finished,
   on a later frame, paused or not (`Playing.SaveWaits`); before, it was skipped.
 - A place `/find` marked does not blink or run out while the game is paused, and is not drawn under the menu.
+
+## Amendments (2026-12-11)
+
+The section above, "Amended (the review)", is this record's amendment of 2026-12-11, after the first review's
+finding 9 (a pause during a save skipped its save) and finding 6 (the mark blinking under the pause). After the
+second review, finding 7, the test of a pause during a save holds the worker (`Saving.HoldWrites`) so that the
+case is met every time, not by chance; and finding 1: a held click on "Go on" is the interface's to the end.

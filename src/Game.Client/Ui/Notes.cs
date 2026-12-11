@@ -1,8 +1,8 @@
 // What the session told the player, as the heads-up display shows it (engine guide §9): the notes column in
 // the top-right corner. The session raises notes as they happen (Game.Sim's Note.cs); this keeps the lines on
 // real time, so they fade while paused too. What was taken up (or made) of one item a moment apart is one line
-// that counts up ("+5 earth"); a note said again while it shows is not shown twice. The console's answers go to
-// the chat instead (Chat.cs).
+// that counts up ("+5 earth"); a note said again while it shows is not shown twice. A level gained is a note
+// here too, in a tone of its own (NotesView). The console's answers go to the chat instead (Chat.cs).
 
 using Game.Sim;
 
@@ -21,7 +21,7 @@ public sealed class Notes
     /// <summary>Takes in a note the session raised. Notes for the chat are not taken here.</summary>
     public void Take(in Note note)
     {
-        if (note.Kind is not (NoteKind.Took or NoteKind.NoRoom or NoteKind.TooHard or NoteKind.Made or NoteKind.CannotMake)) return;
+        if (note.Kind is not (NoteKind.Took or NoteKind.NoRoom or NoteKind.TooHard or NoteKind.Made or NoteKind.CannotMake or NoteKind.LevelUp)) return;
         bool adds = note.Kind is NoteKind.Took or NoteKind.Made;
         NoteLine? same = null;
         foreach (NoteLine l in lines)

@@ -1,7 +1,11 @@
 // The gear slots above the inventory (decision 0034): each takes only what is worn there, by the bag's own
 // moves; shift and a click puts a thing on and takes it off; worn armour counts where a hit lands, as the
-// guide's §8.5 has it; and what is worn is saved and hashed. The bag's moves in general are BagTests'.
+// guide's §8.5 has it; what is worn is saved and hashed; and what a save has worn where it is not worn any more
+// is kept, among what is carried or, with no room, at the player's feet as the world opens. The bag's moves in
+// general are BagTests'.
 
+using System.Text.Json.Nodes;
+using Engine.Platform;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
@@ -143,5 +147,74 @@ public static class GearTests
         int head = GearSlot(Wear.Head);
         Check.Equal(new ItemStack(Items.MossHood, 1), saved.Player.Slots[head], "The hood is saved on the head.");
         Check.Equal(Bag.AllSlots, saved.Player.Slots.Length, "Every slot is saved, the gear's too.");
+    }
+
+    // A save of this session, with a stack put into a gear slot it is not worn in, as a save of a game whose
+    // tables said otherwise would have it.
+    static SavedWorld WithStoneOnTheHead(Play play, int count)
+    {
+        var json = JsonNode.Parse(WorldJson.Write(play.Session, 1, 1, "a test"))!;
+        json["player"]!["slots"]!.AsArray().Add(new JsonObject
+        {
+            ["slot"] = GearSlot(Wear.Head), ["item"] = "stone", ["count"] = count,
+        });
+        return WorldJson.Read(System.Text.Encoding.UTF8.GetBytes(json.ToJsonString()));
+    }
+
+    [Test]
+    public static void WhatIsFoundWornWhereItIsNotWornIsKeptNotLost()
+    {
+        var play = new Play(Room).Give(Items.Stone, 5);
+        SavedWorld saved = WithStoneOnTheHead(play, 3);
+        int head = GearSlot(Wear.Head);
+        Check.That(saved.Player.Slots[head].IsEmpty, "Stone is not left on the head.");
+        int stones = Enumerable.Range(0, Bag.Slots).Sum(i => saved.Player.Slots[i].Item == Items.Stone ? saved.Player.Slots[i].Count : 0);
+        Check.Equal(8, stones, "The three are put among what is carried, onto the five already there.");
+        Check.That(saved.Player.Loose is not { Length: > 0 }, "With room for them, none is laid down.");
+        Check.That(!saved.Notes.Damaged && saved.Notes.Moved.Count == 1, "Nothing was lost, and the move is noted for the player to be told.");
+
+        // With no room among what is carried, it is loose.
+        var full = new Play(Room);
+        full.Player.Bag.Add(Items.Stone, Bag.Slots * Items.Of(Items.Stone).Stack);
+        Check.That(Enumerable.Range(0, Bag.Slots).All(i => full.Player.Bag[i].Count == Items.Of(Items.Stone).Stack), "Every slot carried is a full stack of stone.");
+        saved = WithStoneOnTheHead(full, 3);
+        Check.That(saved.Player.Loose is { Length: 1 } loose && loose[0] == new ItemStack(Items.Stone, 3), "The three are loose.");
+        Check.That(!saved.Notes.Damaged && saved.Notes.Moved.Count == 1, "Still nothing was lost.");
+
+        // More than a stack where it is not worn: a stack is kept, and what is past it is said to be let go.
+        int most = Items.Of(Items.Stone).Stack;
+        saved = WithStoneOnTheHead(new Play(Room), most + 4);
+        Check.Equal(most, Enumerable.Range(0, Bag.Slots).Sum(i => saved.Player.Slots[i].Item == Items.Stone ? saved.Player.Slots[i].Count : 0), "A stack is carried.");
+        Check.That(saved.Notes.Wrong.Count == 1 && saved.Notes.Wrong[0].Contains("more than a stack", StringComparison.Ordinal), "And the four past it are said to be let go.");
+    }
+
+    [Test]
+    public static void WhatFindsNoRoomAsTheWorldOpensIsLaidAtThePlayersFeetUnderANumberOfItsOwn()
+    {
+        // A saved world with a full bag and a drop lying near, its world file then saying that three stones are
+        // worn on the head, as a file of a game whose stone was worn there might.
+        using var temp = new TempFolder("gear");
+        var storage = new Storage(temp.Folder);
+        using (OpenedWorld begun = SavedGame.Begin(storage, 1, "w"))
+        {
+            GameSession s = begun.Session;
+            s.Player.Bag.Add(Items.Stone, Bag.AllSlots * Items.Of(Items.Stone).Stack);
+            s.Drops.Spawn(Items.Stone, 1, s.Player.Body.X + 2 * World.TS, s.Player.Body.Y);
+            Check.That(begun.Saving.SaveNow().Done, "The world is saved with a full bag and a drop lying near.");
+        }
+        string file = Path.Combine(SavedGame.FolderOf(storage, "w"), SavedGame.WorldFile);
+        var json = JsonNode.Parse(File.ReadAllText(file))!;
+        json["player"]!["slots"]!.AsArray().Add(new JsonObject { ["slot"] = GearSlot(Wear.Head), ["item"] = "stone", ["count"] = 3 });
+        File.WriteAllText(file, json.ToJsonString());
+
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
+        GameSession o = opened.Session;
+        Check.That(opened.Notices.Any(n => n.Contains("laid on the ground", StringComparison.Ordinal)), $"The player is told: {string.Join(" | ", opened.Notices)}");
+        Drop? laid = o.Drops.All.FirstOrDefault(d => d.Item == Items.Stone && d.Count == 3);
+        Check.That(laid != null && Math.Abs(laid.Body.X - o.Player.Body.X) < 1e-9 && Math.Abs(laid.Body.Y - o.Player.Body.Y) < 1e-9,
+            "The three are laid at the player's feet as the world opens.");
+        Check.That(o.Drops.All.Any(d => d.Count == 1), "The drop that lay near is still there.");
+        Check.Equal(o.Drops.All.Count, o.Drops.All.Select(d => d.Id).Distinct().Count(), "No two drops have one number.");
+        Check.That(o.Drops.All.All(d => d.Id < o.Drops.NextId), "And the number given next is no drop's.");
     }
 }

@@ -74,13 +74,14 @@ public static class InterfaceFilmTests
         window.Save("01-the-hud-in-the-hall");
         Check.That(h.Interface.HeldName == "Torch", "Holding the torches names them over the hotbar.");
 
-        // The bag open, with stacks in it and a hood and a tunic put on; the pointer over a stack names it, above
-        // the pointer since the hotbar's row is at the bottom of the window, and leaves its count to be seen.
+        // The bag open, with stacks in it and a hood and a tunic put on; the pointer over the sword names it, above
+        // the pointer since the hotbar's row is at the bottom of the window, and hides no stack's count.
         h.Say("/give moss-hood").Say("/give moss-tunic").Say("/give pebble-charm").For(0.3);
         h.Tap(Keys.Tab).Frame();
         foreach (ushort piece in new[] { Items.MossHood, Items.MossTunic })
             h.ClickAt(l.Slots[h.Player.Bag.SlotOf(piece)], shift: true);
-        h.PointAtScreen(l.Slots[5].X + l.Slots[5].W * 0.3, l.Slots[5].Y + l.Slots[5].H * 0.3).For(0.2);
+        int sword = h.Player.Bag.SlotOf(Items.WoodSword);
+        h.PointAtScreen(l.Slots[sword].X + l.Slots[sword].W * 0.3, l.Slots[sword].Y + l.Slots[sword].H * 0.3).For(0.2);
         Check.That(h.Player.Armour == 6, "The hood and the tunic are worn: 6 armour.");
         window.Save("02-the-bag-open");
         Check.That(window.InterfaceBatches <= 16, $"The open bag is drawn in few batches ({window.InterfaceBatches}).");

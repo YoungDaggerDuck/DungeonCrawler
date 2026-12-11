@@ -2,6 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-12-11
+- **Amended:** 2026-12-11, after the interface's first and second reviews and the owner's asking; what changed is listed under Amendments, and the lines in Decision are as amended.
 
 ## Context
 
@@ -25,8 +26,10 @@ menu need room together, and a window can be as small as a laptop's or as large 
 - **No window but the pause menu covers the player.** The chat stops short of the middle of the window, where
   the player stands (`Layout.ChatWidth`). The inventory and the page above it do not fit beside the middle, so
   while they are open the camera eases the player into the part of the window they leave free, left of the
-  inventory and under the hearts (`Layout.Free`, `Camera.Lead`), and back as they shut; the strip right of the
-  inventory is kept for crafting (`Layout.Beside`). `CoverTests` holds it at every size.
+  inventory and under the hearts (`Layout.Free`, `Camera.Lead`), and back as they shut; on any frame the easing
+  would leave the player under a part of the interface (a window just opened), they are put there at once
+  (`Layout.Covers`, `Camera.SnapLead`). The strip right of the inventory is kept for crafting
+  (`Layout.Beside`). `CoverTests` holds it at every size, on every frame from the one a window opens on.
 - **What is under a point** (`Layout.At`) and **what the gamepad's focus moves between** (`Layout.Focusable`,
   `Navigation`: the nearest thing that way, along counting once and across twice, no wrapping) read the same
   rectangles drawing does. With the pause menu open its veil covers everything; with the chat open the pointer
@@ -46,7 +49,14 @@ menu need room together, and a window can be as small as a laptop's or as large 
   bag's columns over the hotbar's; and that what is under a point is what is painted there.
 - The notes column waits while the chat is open, if the two would meet (they do not at any size the window may be).
 
-## Amended (the owner's asking and the review)
+## Amendments (2026-12-11)
 
-- The heads-up display's health bar is hearts with Glow's droplets beneath (decision 0033); the inventory has
-  no title, and above it a page of gear or skills (decisions 0034, 0035).
+- **The scale steps** (first review, finding 7): "larger" and "smaller" step only as far as the scale changes;
+  a choice that would change nothing is drawn dim. Before, the setting could change while nothing seen did.
+- **The player never covered** (first review, finding 5; second review, finding 5): the chat stops short of the
+  middle; while the inventory is open the camera eases the player into the part of the window it leaves free
+  (`Layout.Free`), and puts them there at once on any frame the easing would leave them under a part of the
+  interface (`Layout.Covers`, `Camera.SnapLead`). Before, the chat and the bag covered the player, and then
+  the panels covered them for the frames the camera took to ease.
+- **The heads-up display** (the owner's asking): hearts with Glow's droplets beneath (decision 0033); the
+  inventory has no title, and above it a page of gear or skills (decisions 0034, 0035).
