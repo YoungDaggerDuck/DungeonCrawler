@@ -29,11 +29,14 @@ public sealed class Player : Being
     /// <summary>Seconds the player lies dead before waking, and seconds of safety once awake.</summary>
     public const double WakesAfter = 2.5, SafeOnWaking = 1.5;
 
+    /// <summary>The player's health when whole.</summary>
+    public const double MostHealth = 100;
+
     readonly GameSession s;
     readonly double startX, startY;
 
     // A blow that has begun and not yet landed.
-    (BlowKind? Blow, int Harm, double DirX, double DirY, (int X, int Y)? Tile, double In)? swing;
+    Swing? swing;
 
     public Hotbar Hotbar { get; } = new();
 
@@ -64,13 +67,47 @@ public sealed class Player : Being
         (startX, startY) = (x, y);
         Id = 0;
         Side = Side.Player;
-        MaxHealth = Health = 100;
+        MaxHealth = Health = MostHealth;
         HurtRadius = 5;
         Body = new Body { X = x, Y = y, HalfW = 4, HalfH = 3 }; // the feet: 8 wide and 6 deep
         (PreviousX, PreviousY) = (x, y);
     }
 
     public ItemStack Held => Hotbar[Slot];
+
+    /// <summary>Where the player wakes after dying: where the session started them.</summary>
+    public (double X, double Y) Wake => (startX, startY);
+
+    /// <summary>The player's whole state that decides what happens next: what a save holds of them.</summary>
+    public PlayerState Keep()
+    {
+        var slots = new ItemStack[Hotbar.Slots];
+        for (int i = 0; i < slots.Length; i++) slots[i] = Hotbar[i];
+        return new PlayerState
+        {
+            X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
+            SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
+            DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Swing = swing,
+        };
+    }
+
+    /// <summary>
+    /// Puts the player back as they were kept: where they stand, how they are, what they carry, what they were
+    /// doing. What a save could not say (a slot past the hotbar's end) is let go.
+    /// </summary>
+    public void Resume(PlayerState state)
+    {
+        Body.X = state.X;
+        Body.Y = state.Y;
+        Body.VX = state.VX;
+        Body.VY = state.VY;
+        Resume(state.Heading, state.SafeFor, state.FlashFor);
+        Health = Math.Min(state.Health, MaxHealth);
+        Slot = state.Slot >= 0 && state.Slot < Hotbar.Slots ? state.Slot : 0;
+        (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
+        for (int i = 0; i < Hotbar.Slots; i++)
+            Hotbar.Put(i, state.Slots != null && i < state.Slots.Length ? state.Slots[i] : ItemStack.Empty);
+    }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
     public void StandAt(double x, double y)
@@ -156,11 +193,11 @@ public sealed class Player : Being
         if (blow == null && held.Harm <= 0) return;
         // With nothing to dig within reach and nothing to strike with, there is nothing to do.
         if (blow == null && (Target == null || s.Digging.TargetAt(tx, ty) == null)) return;
-        swing = (blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
+        swing = new Swing(blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         Used(held.Swing, dirX, dirY);
     }
 
-    void Land((BlowKind? Blow, int Harm, double DirX, double DirY, (int X, int Y)? Tile, double In) begun)
+    void Land(Swing begun)
     {
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);

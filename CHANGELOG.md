@@ -4,6 +4,53 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 8: saving
+
+- The world is kept in the data folder: `%APPDATA%\sandbox` on Windows, `~/.local/share/sandbox` on Linux,
+  `~/Library/Application Support/sandbox` on macOS, or `--data folder`. One folder to a world under `worlds/`.
+- Without `--seed` the game goes on with the world played last; if the settings do not say which, with the
+  world saved most lately; and if there is none, it begins one with a seed of its own and saves it at once.
+  `--seed n` plays a fresh world of that seed, never saved, calm if the settings say so.
+- One copy of the game to a world: an open world's `.lock` is held, and a second window plays a new world that
+  is not saved, and says so. So does a window whose data folder cannot be written, or whose world's files the
+  file system refuses for longer than a few tries: the world and the settings are left as they are.
+- The graphics driver's fallback works: when no driver starts, the game starts again with OpenGL from FNA's
+  log, before the world is opened (it used to end at FNA's error on Linux). Any other failure before the first
+  frame (a missing font, say) is said as it is, with no restart, and the world is let go of unsaved.
+- Every notice goes to the console as well as the screen.
+- Saved every 45 s of play and when the window closes (Escape, or its button). What changed is copied in a
+  moment on the main thread and written by a worker; one save at a time.
+- `Engine.Platform.Storage`: a file is written beside its old self, flushed, moved into place, and the old one
+  kept as `.bak`; on Linux and macOS the folder is flushed after the move. Reading falls back to the `.bak`
+  and puts that copy back in place, so a recovery is said once; what cannot be read is set aside and never
+  written over.
+- A world's small state is `world.json`: the seed, the clocks, the random state, the numbers given out, which
+  chunks were in the world, the player, the creatures and the drops. Written with `Utf8JsonWriter`, read field
+  by field with a default for every field but the seed and the save's number, without which it cannot be read
+  (`Engine.Platform.JsonFields`); what is missing, wrong or not known is noted.
+- Chunks are kept once made, with the version of generation that made them, packed in runs, in region files of
+  32 × 32 chunks that name their tiles and layers and end in a checksum. Ids that moved between versions are
+  read by name; a name no longer known is said, once. A region file from a save that did not finish is set
+  aside before anything is read, and the copy before it put back; a save that fails is written over in place
+  by the next, so the copy before stays the one `world.json` belongs with, and the worker says what it wrote
+  whatever stops it. A region file that cannot be read just now is never taken for lost: its chunks wait, a save
+  waits rather than write over it, and it is tried again every half second of play without the game waiting;
+  after a few tries the player is told that part of the world cannot be reached. A damaged region whose copy
+  is older puts nothing in the world twice.
+- The world is put away: chunks more than five from the player's leave the world with what stands in them and
+  come back as they were left; creatures and drops more than four away are not stepped, and none is let go
+  (`Keeping`, `IChunkKeeper`). A chunk put away as its file holds it is let go of at once.
+- A save that cannot be read opens the save before it; a world that cannot be read is set aside and a new one
+  begun in a folder of its own; a newer game's world, or one with a newer game's region file, is left alone; a
+  part of the world that cannot be read is made again from the seed. The player is told in a short sentence at
+  the top of the window (the last hundred are kept); the reasons go to the console.
+- `settings.json`: the world played last, and whether the screen is calm.
+- The session's hash covers everything that decides what happens next. Saved, loaded and played on at five
+  moments of a scripted run, the world ends as the one played straight through.
+- Each way a save went wrong that review found is a test (`SaveRecoveryTests`).
+- `tools/check.sh` takes its window shot with `--seed 1`; `tools/package.sh` starts the package with a data
+  folder of its own and checks that it saved its world.
+
 ### Walls as blocks
 
 - A wall is a block a tile and a half tall on the screen: its top is drawn half a tile up, over a face a tile

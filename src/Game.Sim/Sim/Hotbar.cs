@@ -46,6 +46,9 @@ public sealed class Hotbar
         return count;
     }
 
+    /// <summary>Puts a stack into a slot, whatever was there. An empty stack empties it.</summary>
+    public void Put(int slot, ItemStack stack) => slots[slot] = stack.IsEmpty ? ItemStack.Empty : stack;
+
     /// <summary>Takes some out of a slot. It gives back how many were taken.</summary>
     public int Take(int slot, int count)
     {

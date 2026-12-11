@@ -1,5 +1,8 @@
 // Drops: items lying on the ground. One is thrown out a little way when something is dug, comes to rest, and
 // after a moment is drawn to the player when they are near, and taken up if they have room for it.
+//
+// Only drops near the player are stepped (Keeping.IsActive). Those in a chunk put away go with it (TakeIn),
+// and come back into the list when it is brought back or loaded (Resume).
 
 using Engine;
 using Game.Content;
@@ -39,21 +42,42 @@ public sealed class Drops(GameSession s)
     const double Pull = 900, Gravity = 420;
 
     readonly List<Drop> all = [];
-    int nextId = 1;
 
     public IReadOnlyList<Drop> All => all;
+
+    /// <summary>The number the next drop will have. A save carries it.</summary>
+    public int NextId { get; internal set; } = 1;
 
     /// <summary>Puts a drop on the ground, with a speed.</summary>
     public Drop Spawn(ushort item, int count, double x, double y, double vx = 0, double vy = 0)
     {
-        var drop = new Drop
-        {
-            Id = nextId++, Item = item, Count = count,
-            Body = new Body { X = x, Y = y, VX = vx, VY = vy, HalfW = 2, HalfH = 2 },
-            PreviousX = x, PreviousY = y,
-        };
+        Drop drop = Make(NextId++, item, count, x, y, vx, vy);
         all.Add(drop);
         return drop;
+    }
+
+    /// <summary>A drop lying at a place with a speed, not yet in the world.</summary>
+    internal static Drop Make(int id, ushort item, int count, double x, double y, double vx, double vy) => new()
+    {
+        Id = id, Item = item, Count = count,
+        Body = new Body { X = x, Y = y, VX = vx, VY = vy, HalfW = 2, HalfH = 2 },
+        PreviousX = x, PreviousY = y,
+    };
+
+    /// <summary>Puts a drop that was kept back into the world, last in the order they are stepped in.</summary>
+    internal void Resume(Drop drop) => all.Add(drop);
+
+    /// <summary>Takes out every drop lying in a chunk, in the order they are stepped in, and gives them back.</summary>
+    internal List<Drop> TakeIn(int cx, int cy)
+    {
+        var taken = new List<Drop>();
+        all.RemoveAll(drop =>
+        {
+            if (Keeping.ChunkOf(drop.Body.X, drop.Body.Y) != (cx, cy)) return false;
+            taken.Add(drop);
+            return true;
+        });
+        return taken;
     }
 
     /// <summary>Throws a drop out from a place a little way, in a direction the session's random numbers choose, with a hop.</summary>
@@ -72,6 +96,7 @@ public sealed class Drops(GameSession s)
         for (int i = all.Count - 1; i >= 0; i--)
         {
             Drop drop = all[i];
+            if (!s.Keeping.IsActive(drop.Body.X, drop.Body.Y)) continue;
             (drop.PreviousX, drop.PreviousY) = (drop.Body.X, drop.Body.Y);
             drop.Age += dt;
 

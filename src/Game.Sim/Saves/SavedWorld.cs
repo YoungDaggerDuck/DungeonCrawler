@@ -1,0 +1,51 @@
+// What a world's small state file says (WorldJson.cs), read: the world's seed and story, the session's
+// clocks, numbers and random state, which chunks were in the world, and the player, creatures and drops
+// that were in it, made but not yet put into a session (SavedGame.cs does that).
+
+using Engine.Platform;
+using Game.Gen;
+using Game.Sim;
+
+namespace Game.Saves;
+
+public sealed record SavedWorld
+{
+    /// <summary>The number of the save that wrote it. Region files from a later save are not trusted with it.</summary>
+    public int Save { get; init; }
+
+    public int Seed { get; init; }
+
+    /// <summary>The world's plan, made again from its seed.</summary>
+    public required Plan Plan { get; init; }
+
+    /// <summary>The version of generation the world was begun with, and when (UTC, ISO 8601). For the player to read.</summary>
+    public int BegunWith { get; init; }
+    public string Begun { get; init; } = "";
+
+    /// <summary>Seconds played, and ticks stepped.</summary>
+    public double Clock { get; init; }
+    public long Tick { get; init; }
+
+    /// <summary>The session's random source as it stood.</summary>
+    public uint Random { get; init; }
+
+    /// <summary>The numbers the next creature, drop and shot will have.</summary>
+    public int NextMob { get; init; } = 1;
+    public int NextDrop { get; init; } = 1;
+    public int NextShot { get; init; } = 1;
+
+    /// <summary>The chunks that were in the world, by place. They come back from the region files.</summary>
+    public IReadOnlyList<(int X, int Y)> Loaded { get; init; } = [];
+
+    public PlayerState Player { get; init; }
+
+    /// <summary>Where the player wakes after dying.</summary>
+    public (double X, double Y) Wake { get; init; }
+
+    /// <summary>The creatures and drops that were in the world, in the order they were stepped.</summary>
+    public List<Mob> Mobs { get; init; } = [];
+    public List<Drop> Drops { get; init; } = [];
+
+    /// <summary>What reading found that was not as it should be.</summary>
+    public JsonNotes Notes { get; init; } = new();
+}

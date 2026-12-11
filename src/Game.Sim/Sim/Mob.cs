@@ -51,6 +51,9 @@ public sealed class Mob : Being
     /// <summary>True while it winds up for a blow: the warning. The client shows it rearing.</summary>
     public bool WindingUp => State == MobState.Attack && Blows.Named(Kind.Blow) is { } blow && StateTime < blow.Windup;
 
+    /// <summary>Puts back the state it was in, how long it had been in it, and how long it had still to rest.</summary>
+    internal void Resume(MobState state, double stateTime, double rest) => (State, StateTime, Rest) = (state, stateTime, rest);
+
     internal void Enter(MobState state)
     {
         State = state;

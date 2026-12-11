@@ -55,6 +55,16 @@ public abstract class Being
     /// <summary>What it does of its own on being hit. What every being does is in Fighting.Land.</summary>
     public virtual void WasHit(in Hit hit) { }
 
+    /// <summary>
+    /// Puts back what a save holds of every being beside its body: which way it faces and what follows a hit.
+    /// It stands where its body is, as if it had not moved since the last tick.
+    /// </summary>
+    internal void Resume(Heading heading, double safeFor, double flashFor)
+    {
+        (Heading, SafeFor, FlashFor) = (heading, safeFor, flashFor);
+        (PreviousX, PreviousY) = (Body.X, Body.Y);
+    }
+
     /// <summary>Counts down what follows a hit. Every being's step begins with it.</summary>
     protected void StepHits(double dt)
     {

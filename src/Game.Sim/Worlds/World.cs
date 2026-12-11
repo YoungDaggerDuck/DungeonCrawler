@@ -115,23 +115,9 @@ public sealed class World(int seed)
     /// </summary>
     public ulong Hash()
     {
+        // Each chunk's hash holds its own place, so adding them up is safe and needs no order.
         ulong total = 0;
-        foreach (Chunk chunk in chunks.Values)
-        {
-            ulong h = 14695981039346656037UL;
-            h = Mix(h, (uint)chunk.Cx);
-            h = Mix(h, (uint)chunk.Cy);
-            for (int layer = 0; layer < Chunk.Layers; layer++)
-            {
-                ushort[] tiles = chunk.Tiles((TileLayer)layer);
-                byte[] states = chunk.States((TileLayer)layer);
-                for (int i = 0; i < Chunk.Area; i++) h = Mix(h, ((uint)tiles[i] << 8) | states[i]);
-            }
-            // Each chunk's hash holds its own place, so adding them up is safe and needs no order.
-            total += h * 0x9E3779B97F4A7C15UL;
-        }
+        foreach (Chunk chunk in chunks.Values) total += chunk.Hash() * 0x9E3779B97F4A7C15UL;
         return total;
-
-        static ulong Mix(ulong h, uint v) => (h ^ v) * 1099511628211UL;
     }
 }

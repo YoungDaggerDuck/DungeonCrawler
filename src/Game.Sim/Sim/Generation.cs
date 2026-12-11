@@ -1,6 +1,7 @@
 // Making the world as it is needed (engine guide §8.8). The world is made in chunks, each when the player
 // first comes near it, from the plan. When a chunk is made, what the plan says lives there is put in it.
-// A session in a world made by hand has no plan, and this does nothing.
+// A chunk that was made before and put away (Keeping.cs) is brought back as it was left instead, and what
+// lived in it is not put there again. A session in a world made by hand has no plan: it only brings back.
 //
 // A chunk the player could see or stand on now is made at once. The rest are made a few to a tick, nearest
 // first, so that walking into new ground never makes one tick long. Being a pure function of the plan and
@@ -31,7 +32,7 @@ public sealed class Generation
 
     public Plan? Plan { get; }
 
-    /// <summary>How many chunks have been made.</summary>
+    /// <summary>How many chunks have been made from the plan. One brought back is not made again.</summary>
     public int Made { get; private set; }
 
     /// <summary>How many chunks wait to be made.</summary>
@@ -50,14 +51,10 @@ public sealed class Generation
         }
     }
 
-    static (int X, int Y) ChunkOf(double x, double y) =>
-        (Num.FloorDiv(Num.FloorToInt(x / World.TS), Chunk.Size), Num.FloorDiv(Num.FloorToInt(y / World.TS), Chunk.Size));
-
     /// <summary>Makes every chunk near a place at once, however many: for the start of a game. The place is in art pixels.</summary>
     public void EnsureAround(double x, double y)
     {
-        if (Plan == null) return;
-        (int cx, int cy) = ChunkOf(x, y);
+        (int cx, int cy) = Keeping.ChunkOf(x, y);
         lastChunk = (cx, cy);
         waiting.Clear();
         for (int j = cy - Around; j <= cy + Around; j++)
@@ -68,8 +65,7 @@ public sealed class Generation
     /// <summary>One tick: the world is there round the player before anything else happens in it.</summary>
     public void Step()
     {
-        if (Plan == null) return;
-        (int cx, int cy) = ChunkOf(s.Player.Body.X, s.Player.Body.Y);
+        (int cx, int cy) = Keeping.ChunkOf(s.Player.Body.X, s.Player.Body.Y);
         if (lastChunk != (cx, cy))
         {
             // The player is in another chunk: what is missing round it is listed afresh, ring by ring
@@ -94,7 +90,20 @@ public sealed class Generation
 
     void Make(int cx, int cy)
     {
-        s.World.AddChunk(ChunkGen.Make(Plan!, cx, cy));
+        // A chunk put away comes back as it was left, with what lived in it then; its plan's creatures were
+        // put in it when it was first made, and are not put there again. One kept but not to be read just now
+        // is never made over: it is asked for again in its turn.
+        switch (s.Keeping.BringBack(cx, cy))
+        {
+            case Brought.Back:
+                spawns.Remove((cx, cy));
+                return;
+            case Brought.Later:
+                waiting.Enqueue((cx, cy));
+                return;
+        }
+        if (Plan == null) return;
+        s.World.AddChunk(ChunkGen.Make(Plan, cx, cy));
         Made++;
         if (!spawns.Remove((cx, cy), out List<Spawn>? here)) return;
         foreach (Spawn spawn in here)
