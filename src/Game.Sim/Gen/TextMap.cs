@@ -8,7 +8,7 @@
 //   %  rimstone wall (on its ground)     ;  rimstone ground
 //   k  mossrock wall (on loam)           j  loam
 //   b  basalt wall (on ash)              h  ash
-//   d  deeprock wall (on rimstone ground)
+//   d  deeprock wall (on rimstone ground) g  a glowcap on loam
 //   (a space)  nothing at all: a pit
 //   any other letter or sign is earth ground, and its place is kept as a mark under that letter
 //
@@ -62,6 +62,7 @@ public sealed class TextMap
         'b' => (Tiles.Ash, Tiles.BasaltWall, Tiles.None),
         'h' => (Tiles.Ash, Tiles.None, Tiles.None),
         'd' => (Tiles.RimstoneGround, Tiles.DeeprockWall, Tiles.None),
+        'g' => (Tiles.Loam, Tiles.None, Tiles.Glowcap),
         ' ' => (Tiles.None, Tiles.None, Tiles.None),
         _ => (Tiles.EarthGround, Tiles.None, Tiles.None),
     };

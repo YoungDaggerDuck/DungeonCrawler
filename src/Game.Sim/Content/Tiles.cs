@@ -32,12 +32,13 @@ public static class Tiles
     public const ushort RimstoneWall = 11;
 
     // The ring's biomes and the great wall (decisions 0046 and 0047): a mossy rock on loam, basalt on ash, and
-    // deeprock, which nothing digs.
+    // deeprock, which nothing digs; and the glowcaps that light mossdeep.
     public const ushort Loam = 12;
     public const ushort Ash = 13;
     public const ushort MossrockWall = 14;
     public const ushort BasaltWall = 15;
     public const ushort DeeprockWall = 16;
+    public const ushort Glowcap = 17;
 
     public static readonly TileKind[] All =
     [
@@ -66,6 +67,8 @@ public static class Tiles
         new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone" },
         // The great wall's rock. Nothing digs it (no health): the world's content ends at it, for now.
         new() { Id = DeeprockWall, Name = "deeprock-wall", Title = "Deeprock", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true },
+        // Mushrooms that glow, at the foot of mossrock: mossdeep's light (decision 0049). Taken up at a stroke for moss.
+        new() { Id = Glowcap, Name = "glowcap", Title = "Glowcap", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss", Light = new LightKind(4.5, new Rgba(130, 225, 190)) },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

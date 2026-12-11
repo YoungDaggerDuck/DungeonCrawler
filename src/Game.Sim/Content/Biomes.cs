@@ -39,6 +39,16 @@ public static class Biomes
             Ground = "loam", PatchGround = "earth-ground", Patch = new NoiseRule(14, 2, 0.66),
             Open = new NoiseRule(16, 2, 0.47),
             Pits = new NoiseRule(7, 2, 0.8),
+            Loose =
+            [
+                // Its light: glowcaps at the foot of mossrock, and now and then out on the loam. Then roots, and
+                // stones at the foot of its seams.
+                new() { Object = "glowcap", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 8 },
+                new() { Object = "glowcap", Ground = "loam", Where = LooseWhere.AwayFromWalls, OneIn = 90 },
+                new() { Object = "roots", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 25 },
+                new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
+            ],
+            Life = [new() { Creature = "mossback", OneIn = 500 }],
         },
         // Cinderways: narrow winding ways through basalt over ash, with seams of stone, patches of slate, and
         // more pits.
@@ -49,6 +59,13 @@ public static class Biomes
             Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.66),
             Open = new NoiseRule(20, 2, 0.16) { Ridged = true },
             Pits = new NoiseRule(5, 2, 0.72),
+            // The dark biome: nothing it lays glows. Stones at the foot of its walls and seams.
+            Loose =
+            [
+                new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "basalt-wall", OneIn = 6 },
+                new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
+            ],
+            Life = [new() { Creature = "cinderback", OneIn = 350 }],
         },
         // The great wall: deeprock without end, which nothing digs. The world's content ends at it, for now.
         new() { Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground" },

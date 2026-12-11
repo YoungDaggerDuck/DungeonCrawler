@@ -24,8 +24,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   asking with 0033 (hearts and Glow), 0034 (gear, armour, enchantments) and 0035 (skills). Crafting follows
   decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
-  0039 (the crafting window beside the inventory). Worlds of another version are refused (0050, which changes
-  0024's newer worlds).
+  0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
+  (biomes in a table), 0047 (the biome map) and 0049 (life and light by biome). Worlds of another version are
+  refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -269,18 +270,20 @@ files that show them. A new pattern is written into it in the same pull request.
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
-  and `h` ash, `d` deeprock (on rimstone ground).
-- **Generation is version 4** (decisions 0037, 0046, 0047): the first area with its roots and loose stones from
-  the rock beside them; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock caverns over loam)
-  and cinderways (narrow ways in basalt over ash, by a ridged field) in four sectors; the great wall of
-  deeprock without end. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
+  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam.
+- **Generation is version 5** (decisions 0037, 0046, 0047, 0049): the first area with its roots and loose
+  stones from the rock beside them; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
+  caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
+  field: dark, with cinderbacks) in four sectors; the great wall of deeprock without end. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
   `Pits`, `Lay`, then `Loose`, each a file, each writing a `Cell`. A pass never reads the world; one that reads past its
   tile reads its neighbours' earlier passes worked out again, within `ChunkGen.Apron`. Their precedence is kept
   by rules a test holds: a planned torch stands on any tile open once the ways are done, on its floor (a torch
   beats a pit: 2,000 seeds); a pit only in the cave's own pockets; the start room overrules all in its
   rectangle but `?`, and nothing lies loose anywhere in it (600 seeds); a loose rule applies when its condition
   and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What lives in a
-  chunk is `Life.In`, put there when it is first made. **A biome is a line in a table** (decision 0046,
+  chunk is `Life.In(plan, chunk)`, put there when it is first made: the plan's creatures, then its biomes'
+  life rules on its open tiles; a biome's light is what it lays loose that glows. A creature may wear another's
+  figure (`CreatureKind.Figure`) in a palette of its own name (`CreatureArt`). **A biome is a line in a table** (decision 0046,
   `Content/Biomes.cs`) naming its zone, rock, grounds, rules and life by string; a wall's own ground is its
   tile's `Under`. `new Plan(seed, tables)` resolves the tables once (`BiomeRules`), refusing a name not answered
   with a sentence; the passes read only the resolved rules. **The biome map** (decision 0047, `BiomeMap`): zones

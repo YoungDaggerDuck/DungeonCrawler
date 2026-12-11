@@ -204,12 +204,19 @@ public static partial class Subjects
         // What lies flat is held to the rules of what stands, though it is painted with the ground.
         subjects.Add(new Subject("roots", "creatures", "object", art.Object(Tiles.Roots).Colour) { Ours = true });
         subjects.Add(new Subject("loose-stones", "creatures", "object", art.Object(Tiles.LooseStones).Colour) { Ours = true });
+        // The glowcap is new (decision 0049): held to the rules and shown, unscored until the owner has judged it.
+        subjects.Add(Shown(new Subject("glowcap", "creatures", "object", art.Object(Tiles.Glowcap).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });
+        // A creature that wears another's figure in tints of its own (the cinderback) is held to the rules and shown:
+        // its shape is scored through the figure it wears.
         foreach (CreatureKind creature in Creatures.All.Where(c => c.Id != Creatures.None))
             foreach (Facing facing in Enum.GetValues<Facing>())
-                subjects.Add(new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true });
+            {
+                var subject = new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true };
+                subjects.Add(creature.Figure.Length > 0 ? Shown(subject) : subject);
+            }
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
         subjects.AddRange(Interface(art));

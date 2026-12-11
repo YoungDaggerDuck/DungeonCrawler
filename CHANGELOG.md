@@ -37,6 +37,11 @@ What each change added, newest first. Kept up to date with each change.
   mossdeep (wide caverns of mossrock over loam, seams of stone, patches of earth) and cinderways (narrow winding
   ways through basalt over ash, seams of stone, patches of slate, more pits) in four sectors the seed turns; then
   the great wall of deeprock, without end. The golden worlds grow to 16 by 16 chunks and a border window each.
+- Life and light by biome (decision 0049), generation version 5: what lives in a chunk is put there from its
+  biomes' life rules as it is first made; a biome's light is what it lays loose that glows. Mossdeep has
+  glowcaps (a new object, sea-green, a still light) at the foot of its walls and mossbacks; cinderways is dark,
+  with cinderbacks (a mossback's shape in cinders, tougher, leaving stone). Roots on loam and stones at the foot
+  of the ring's walls.
 
 ### Milestone 10: crafting, and the title menu
 

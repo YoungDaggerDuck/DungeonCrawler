@@ -246,7 +246,8 @@ Shown by: `src/Game.Sim/Sim/GameSession.cs`, `Digging.cs`, `Drops.cs`.
 
 ### A creature is its states, each a file
 
-A kind of creature is a line in `Creatures`. `Mobs` spawns, steps, moves and removes them all. A state is a
+A kind of creature is a line in `Creatures`; one may wear another's figure (`Figure`) in a palette of its own
+name. `Mobs` spawns, steps, moves and removes them all. A state is a
 file with one function, `Chase.Step(mob, kind, session, dt)`, which gives back the state to be in next. What
 only one state needs is in that state's own record on the creature.
 Shown by: `src/Game.Sim/Sim/Mobs.cs`, `Mob.cs`, `States/Chase.cs`, `States/Attack.cs`.

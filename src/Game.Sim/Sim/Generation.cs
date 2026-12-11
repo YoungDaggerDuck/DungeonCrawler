@@ -93,9 +93,10 @@ public sealed class Generation
                 return;
         }
         if (Plan == null) return;
-        s.World.AddChunk(ChunkGen.Make(Plan, cx, cy));
+        Chunk chunk = ChunkGen.Make(Plan, cx, cy);
+        s.World.AddChunk(chunk);
         Made++;
-        foreach (Spawn spawn in Life.In(Plan, cx, cy))
+        foreach (Spawn spawn in Life.In(Plan, chunk))
             s.Mobs.Spawn(spawn.Creature, (spawn.X + 0.5) * World.TS, (spawn.Y + 0.5) * World.TS);
     }
 }
