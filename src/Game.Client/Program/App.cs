@@ -71,7 +71,15 @@ public sealed class App : Microsoft.Xna.Framework.Game
         var told = new List<string>();
         var details = new List<string>();
         (GameSession session, Saving? saving, calm) = Open(options, told, details: details);
-        playing = new Playing(session, art, 1280, 720, saving);
+        try
+        {
+            playing = new Playing(session, art, 1280, 720, saving);
+        }
+        catch
+        {
+            saving?.Dispose();
+            throw;
+        }
         playing.Interface.SizeSetting = InterfaceSizeIn(options);
         foreach (string notice in told) playing.Notices.Add(notice);
         foreach (string detail in details) Console.Error.WriteLine(detail);
@@ -81,6 +89,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
     /// The world to play: with --seed, that seed's, never saved; without, the one played last in the data
     /// folder (--data, or the player's own), or a new one there, of a seed of its own (newSeed, if given:
     /// tests give one, so that they play the same world every time). And whether the screen is to be calm.
+    /// A world that cannot be opened now (another window has it, the data folder cannot be written or read
+    /// just now) is left as it is, with the settings: this window plays a new world, never saved, and says so.
     /// </summary>
     public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, ICollection<string> told, Func<int>? newSeed = null, ICollection<string>? details = null)
     {
@@ -93,10 +103,20 @@ public sealed class App : Microsoft.Xna.Framework.Game
         {
             opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)());
         }
-        catch (WorldInUseException e)
+        catch (WorldUnavailableException e)
         {
-            // Another window has the world open: this one touches none of it, and plays a world never saved.
-            told.Add($"The world '{e.Name}' is open in another window of the game, so this window plays a new world that will not be saved.");
+            // Another window has the world open, or its folder cannot be written or read just now: this window
+            // touches none of it, leaves the settings as they are, and plays a world never saved.
+            told.Add(e.Message);
+            if (e.Reason != null) details?.Add($"{e.Message} ({e.Reason})");
+            return (NewGame.Start((newSeed ?? NewSeed)()), null, options.Calm || settings.Calm);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // The data folder itself cannot be used (a file where a folder should be, no permission): the same.
+            const string sentence = "The data folder cannot be used, so this window plays a new world that will not be saved.";
+            told.Add(sentence);
+            details?.Add($"{sentence} ({e.Message})");
             return (NewGame.Start((newSeed ?? NewSeed)()), null, options.Calm || settings.Calm);
         }
         foreach (string notice in opened.Notices) told.Add(notice);
@@ -216,6 +236,9 @@ public sealed class App : Microsoft.Xna.Framework.Game
         if (disposing)
         {
             pointer.Dispose();
+            // A window that closes without having run (its driver did not start) lets go of its world unsaved,
+            // so that the game started again can open it. One that ran has saved on closing and let go already.
+            playing.Saving?.Dispose();
             worldRenderer?.Dispose();
             renderer?.Dispose();
             font?.Dispose();

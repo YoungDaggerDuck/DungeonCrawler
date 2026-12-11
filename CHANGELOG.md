@@ -37,7 +37,10 @@ What each change added, newest first. Kept up to date with each change.
   world saved most lately; and if there is none, it begins one with a seed of its own and saves it at once.
   `--seed n` plays a fresh world of that seed, never saved, calm if the settings say so.
 - One copy of the game to a world: an open world's `.lock` is held, and a second window plays a new world that
-  is not saved, and says so.
+  is not saved, and says so. So does a window whose data folder cannot be written, or whose world's files the
+  file system refuses for longer than a few tries: the world and the settings are left as they are.
+- The graphics driver's fallback works: when no driver starts, the game starts again with OpenGL from FNA's
+  log, before the world is opened (it used to end at FNA's error on Linux).
 - Saved every 45 s of play and when the window closes (Escape, or its button). What changed is copied in a
   moment on the main thread and written by a worker; one save at a time.
 - `Engine.Platform.Storage`: a file is written beside its old self, flushed, moved into place, and the old one
@@ -52,9 +55,11 @@ What each change added, newest first. Kept up to date with each change.
   32 × 32 chunks that name their tiles and layers and end in a checksum. Ids that moved between versions are
   read by name; a name no longer known is said, once. A region file from a save that did not finish is set
   aside before anything is read, and the copy before it put back; a save that fails is written over in place
-  by the next, so the copy before stays the one `world.json` belongs with. A region file that cannot be read
-  just now is never taken for lost: its chunks wait, and a save waits rather than write over it. A damaged
-  region whose copy is older puts nothing in the world twice.
+  by the next, so the copy before stays the one `world.json` belongs with, and the worker says what it wrote
+  whatever stops it. A region file that cannot be read just now is never taken for lost: its chunks wait, a save
+  waits rather than write over it, and it is tried again every half second of play without the game waiting;
+  after a few tries the player is told that part of the world cannot be reached. A damaged region whose copy
+  is older puts nothing in the world twice.
 - The world is put away: chunks more than five from the player's leave the world with what stands in them and
   come back as they were left; creatures and drops more than four away are not stepped, and none is let go
   (`Keeping`, `IChunkKeeper`). A chunk put away as its file holds it is let go of at once.

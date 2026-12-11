@@ -1,8 +1,12 @@
 // The window's side of saving (engine guide §3 flags, §8.9): without --seed the game goes on with the world
 // played last in the data folder, or begins one there; it saves every 45 s of play and once more on closing;
-// --seed plays a fresh world and writes nothing; the settings are a file of their own. Played through the
-// code the window plays through (App.Open, Playing, Hands), in a data folder of the test's own.
+// --seed plays a fresh world and writes nothing; the settings are a file of their own; a world that cannot be
+// opened now is left as it is, with the settings, and a new one played unsaved; and the game started again
+// with OpenGL finds its world free. Played through the code the window plays through (App.Open, Playing,
+// Hands), in a data folder of the test's own, and once through the game itself.
 
+using System.Diagnostics;
+using Engine.Graphics;
 using Engine.Platform;
 using Engine.Testing;
 using Game.Client;
@@ -170,6 +174,115 @@ public static class SavedWindowTests
         (GameSession third, Saving? opened, _) = App.Open(With(temp), toldTorn, () => 3);
         Check.That(third.World.Seed == 1 && toldTorn.Count == 1, $"With the settings unreadable, the same: the world saved last, and the player told of the settings: {string.Join(" | ", toldTorn)}");
         opened!.Dispose();
+    }
+
+    [Test]
+    public static void AWorldWhoseFolderCannotBeWrittenIsLeftAsItIsAndANewOnePlayedUnsaved()
+    {
+        // worlds/ is a file: no world can be begun in the data folder. The game starts all the same.
+        using (var blocked = new TempFolder("window"))
+        {
+            File.WriteAllText(Path.Combine(blocked.Folder, SavedGame.WorldsFolder), "in the way");
+            var told = new List<string>();
+            var details = new List<string>();
+            (GameSession session, Saving? saving, _) = App.Open(With(blocked), told, () => 4, details);
+            Check.That(saving == null && session.World.Seed == 4, "With nowhere to keep a world, a new one is played, never saved.");
+            Check.That(told.Count == 1 && told[0].Contains("cannot be written", StringComparison.Ordinal) && details.Count == 1,
+                $"The player is told why in a sentence, and the console in full: {string.Join(" | ", told.Concat(details))}");
+            Check.That(!File.Exists(Path.Combine(blocked.Folder, Settings.FileName)), "The settings are left as they were: not there.");
+        }
+
+        // A world whose lock cannot be opened (a folder where it should be): the world and the settings are left as
+        // they are, and a new world is played, never saved.
+        using var temp = new TempFolder("window");
+        var storage = new Storage(temp.Folder);
+        (_, Saving? saving1, _) = App.Open(With(temp), new List<string>(), () => 1);
+        saving1!.Dispose();
+        string world = Path.Combine(saving1.Folder, SavedGame.WorldFile), lockPath = Path.Combine(saving1.Folder, SavedGame.LockFile);
+        string saved = File.ReadAllText(world);
+        File.Delete(lockPath);
+        Directory.CreateDirectory(lockPath);
+        var toldLocked = new List<string>();
+        (GameSession other, Saving? none, _) = App.Open(With(temp), toldLocked, () => 5);
+        Check.That(none == null && other.World.Seed == 5, "A world that cannot be held is not opened: a new one is played, never saved.");
+        Check.That(toldLocked.Count == 1 && toldLocked[0].Contains("'world-1' could not be opened", StringComparison.Ordinal), $"And the player is told: {string.Join(" | ", toldLocked)}");
+        Check.That(File.ReadAllText(world) == saved && Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length == 1, "The world is as it was, and no other was begun.");
+        Check.Equal("world-1", Settings.Load(storage, new List<string>()).LastWorld, "The settings still go on with it next time.");
+
+        // A lock another user left, which this one may only read, is held all the same: holding needs no more.
+        Directory.Delete(lockPath);
+        File.WriteAllText(lockPath, "");
+        File.SetAttributes(lockPath, FileAttributes.ReadOnly);
+        var toldAgain = new List<string>();
+        (GameSession again, Saving? opened, _) = App.Open(With(temp), toldAgain, () => 6);
+        Check.That(opened != null && again.World.Seed == 1 && toldAgain.Count == 0, $"A lock that may only be read is held, and the world opens: {string.Join(" | ", toldAgain)}");
+        opened!.Dispose();
+        File.SetAttributes(lockPath, FileAttributes.Normal);
+    }
+
+    [Test]
+    public static void AWorldFileThatCannotBeReadJustNowBeginsNoOtherWorld()
+    {
+        using var temp = new TempFolder("window");
+        var storage = new Storage(temp.Folder);
+        (GameSession first, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        saving!.Dispose();
+        string world = Path.Combine(saving.Folder, SavedGame.WorldFile);
+        string saved = File.ReadAllText(world);
+
+        // Another program holds world.json as the game starts (a scanner, a backup), longer than the game tries.
+        var told = new List<string>();
+        var details = new List<string>();
+        using (new FileStream(world, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            (GameSession other, Saving? none, _) = App.Open(With(temp), told, () => 7, details);
+            Check.That(none == null && other.World.Seed == 7, "The world is not opened, and none is begun in its place: a new one is played, never saved.");
+        }
+        Check.That(told.Count == 1 && told[0].Contains("could not be read just now", StringComparison.Ordinal) && details.Count == 1,
+            $"The player is told, and the console why: {string.Join(" | ", told.Concat(details))}");
+        Check.That(File.ReadAllText(world) == saved && Directory.GetFiles(saving.Folder, "*" + Storage.SetAsideMark + "*").Length == 0,
+            "Its files are as they were: nothing was set aside, nothing written.");
+        Check.That(Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length == 1 && Settings.Load(storage, new List<string>()).LastWorld == "world-1",
+            "No other world was begun, and the settings still go on with this one.");
+
+        var toldAgain = new List<string>();
+        (GameSession again, Saving? reopened, _) = App.Open(With(temp), toldAgain, () => 8);
+        Check.That(reopened != null && again.Hash() == first.Hash() && toldAgain.Count == 0, $"Once it can be read, the world is gone on with as it was: {string.Join(" | ", toldAgain)}");
+        reopened!.Dispose();
+    }
+
+    [GpuTest]
+    public static void AGameStartedAgainWithOpenGlOpensItsWorldAndSavesIt(Renderer2D renderer)
+    {
+        // The game itself, started as a player starts it, on a machine where no graphics driver starts: here a
+        // driver of a name no build has is asked for. It starts again with OpenGL (engine guide §3), and that run
+        // must find the world free: it opens it, draws it and saves it as it closes.
+        _ = renderer;
+        string game = Repo.PathOf("build", "bin", "Game.Client", "release", OperatingSystem.IsWindows() ? "sandbox.exe" : "sandbox");
+        Check.That(File.Exists(game), $"The game is built: {game}");
+        using var temp = new TempFolder("window");
+        (_, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        saving!.Dispose();
+        string world = Path.Combine(saving.Folder, SavedGame.WorldFile);
+        int savedAs = WorldJson.Read(File.ReadAllBytes(world)).Save;
+
+        var start = new ProcessStartInfo(game) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (string arg in new[] { "--data", temp.Folder, "--shot", temp.PathOf("shot.png"), "--frames", "3", "--calm" }) start.ArgumentList.Add(arg);
+        start.Environment["FNA3D_FORCE_DRIVER"] = "NoSuchDriver";
+        start.Environment["SDL_AUDIO_DRIVER"] = "dummy";
+        using Process run = Process.Start(start)!;
+        Task<string> output = run.StandardOutput.ReadToEndAsync(), errors = run.StandardError.ReadToEndAsync();
+        bool ended = run.WaitForExit(120_000);
+        if (!ended) run.Kill(entireProcessTree: true);
+        run.WaitForExit();
+        string said = output.Result + errors.Result;
+
+        Check.That(ended && run.ExitCode == 0, $"It ended well (exit code {run.ExitCode}): {said}");
+        Check.That(said.Contains("Trying once more with OpenGL", StringComparison.Ordinal), $"It started again with OpenGL: {said}");
+        Check.That(!said.Contains("open in another window", StringComparison.Ordinal), "The run started again did not find the world held by the first.");
+        Check.Equal(savedAs + 1, WorldJson.Read(File.ReadAllBytes(world)).Save, "It opened the world, not a new one, and saved it as it closed.");
+        Check.That(File.Exists(temp.PathOf("shot.png")) && Directory.GetDirectories(Path.Combine(temp.Folder, SavedGame.WorldsFolder)).Length == 1,
+            "It drew the world, and began no other.");
     }
 
     [Test]

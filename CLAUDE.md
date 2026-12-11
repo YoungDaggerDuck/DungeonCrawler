@@ -195,7 +195,16 @@ files that show them. A new pattern is written into it in the same pull request.
   the disk only region files it has not written, of its `world.json`'s save or before; and a save that failed
   has its region files written over in place by the next (`Storage.WriteOver`). So the files on the disk are
   one whole save, whenever the game stops (decision 0024). A file that could not be read is never written
-  over: a region file that cannot be read just now makes its chunks and the next save wait.
+  over: a region file that cannot be read just now makes its chunks and the next save wait, and is tried
+  again every 30 ticks of play. Nothing in a tick ever sleeps or reads the clock to wait for a file.
+- **A world that cannot be opened now is not lost.** Another window has it, its folder cannot be written, or
+  the file system refuses a file of it for longer than a few tries: `SavedGame` throws
+  `WorldUnavailableException`, and `App.Open` plays a new world, never saved, and leaves the settings alone.
+  Only a file that is there and cannot be read for what it holds is set aside and taken for lost.
+- **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
+  macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
+  opened the world; `App.Dispose` lets go of a world it opened and never played. A test runs the game itself
+  that way (`SavedWindowTests.AGameStartedAgainWithOpenGlOpensItsWorldAndSavesIt`).
 - **Generation must give the same bits on every machine.** Nothing in `Game.Gen` takes a sine, a cosine or a
   power, and each part of the plan draws from a generator of its own. The golden worlds (`GenTests`) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test

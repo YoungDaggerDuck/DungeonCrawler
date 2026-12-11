@@ -82,7 +82,12 @@ public sealed class Saving : IDisposable
     {
         SaveResult? finished = Poll();
         played += seconds;
-        if (played >= Every && Begin()) played = 0;
+        if (played >= Every)
+        {
+            if (Begin()) played = 0;
+            // One that must wait for a region file is asked for again half a second of play later, not every frame.
+            else if (waiting) played = Every - Regions.RetryAfter * GameSession.Tick;
+        }
         return finished;
     }
 
@@ -106,8 +111,8 @@ public sealed class Saving : IDisposable
     {
         if (running is not { IsCompleted: true } done) return null;
         running = null;
-        // What the worker did not expect is a fault of the game's own, not of the disk: it is said, and the
-        // game goes on with what it has, which the next save tries again.
+        // Write gives back what it wrote whatever happens; a task that failed all the same is said, and the game
+        // goes on with what it has, which the next save tries again.
         SaveResult result = done.IsCompletedSuccessfully
             ? done.Result
             : new SaveResult { Save = save, Done = false, Problem = done.Exception?.GetBaseException().Message ?? "it stopped" };
@@ -178,10 +183,13 @@ public sealed class Saving : IDisposable
     }
 
     /// <summary>
-    /// Writes a save: each region file whole, with the records it held before and the chunks copied, and then
-    /// world.json. On a worker, or on the main thread when closing. Nothing it reads is changed meanwhile.
+    /// Writes a save into a world's folder: each region file whole, with the records it held before and the
+    /// chunks copied, and then world.json. On a worker, or on the main thread when closing. Nothing it reads is
+    /// changed meanwhile. Whatever stops it, it gives back the region files it wrote, so that the next save
+    /// knows them for what they are (files of a save that did not finish), and why it stopped. Public so that a
+    /// test can hand it a job of its own.
     /// </summary>
-    static SaveResult Write(SaveJob job, string folder)
+    public static SaveResult Write(SaveJob job, string folder)
     {
         var watch = Stopwatch.StartNew();
         var written = new List<RegionData>();
@@ -232,9 +240,11 @@ public sealed class Saving : IDisposable
             Storage.Write(Path.Combine(folder, SavedGame.WorldFile), job.World);
             return new SaveResult { Save = job.Save, Done = true, Written = written, Chunks = chunks, Lost = lost, Seconds = watch.Elapsed.TotalSeconds };
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e)
         {
-            return new SaveResult { Save = job.Save, Done = false, Problem = e.Message, Written = written, Lost = lost, Seconds = watch.Elapsed.TotalSeconds };
+            // The file system refusing is said in its own words; anything else is a fault of the game's own.
+            string problem = e is IOException or UnauthorizedAccessException ? e.Message : $"{e.GetType().Name}: {e.Message}";
+            return new SaveResult { Save = job.Save, Done = false, Problem = problem, Written = written, Lost = lost, Seconds = watch.Elapsed.TotalSeconds };
         }
     }
 }

@@ -1,7 +1,8 @@
 // Where the game starts: it reads the command line and opens the window (App.cs).
 //
 // FNA picks the graphics driver. If none starts, the process starts itself again once with
-// FNA3D_FORCE_DRIVER=OpenGL (engine guide §3).
+// FNA3D_FORCE_DRIVER=OpenGL (engine guide §3), unless OpenGL was the one asked for, and ends as that run ends.
+// It does so before the world is opened, or after letting go of it, so that the run started again can open it.
 
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
@@ -38,40 +39,46 @@ public static class Program
         // Keys go by their place on the keyboard, not by what a layout prints on them (engine guide §9).
         Environment.SetEnvironmentVariable("FNA_KEYBOARD_USE_SCANCODES", "1");
 
-        // FNA reports a missing driver only as a logged error, and then fails in native code where nothing
-        // can be caught. So the log is watched, and the window is not run if no driver was found.
-        string? driverError = null;
-        Action<string> logError = FNALoggerEXT.LogError;
+        // FNA reports a missing driver as a logged error while the window is made, in App's base constructor,
+        // and then throws from inside native code, which ends the process on Linux and macOS before anything
+        // can catch it. So the log is watched, and on that error the game starts again from there, at once:
+        // App has not yet opened the world, so the run started again can. FNA logs before anyone has set its
+        // hook, so the hook it had may be none.
+        Action<string>? logError = FNALoggerEXT.LogError;
         FNALoggerEXT.LogError = message =>
         {
-            if (message.Contains("No supported FNA3D driver", StringComparison.Ordinal)) driverError = message;
-            logError(message);
+            if (logError != null) logError(message);
+            else Console.Error.WriteLine(message);
+            if (message.Contains("No supported FNA3D driver", StringComparison.Ordinal)) Environment.Exit(NoDriver(args, message));
         };
 
         App? app = null;
         try
         {
-            using (app = new App(options))
-            {
-                if (driverError != null) throw new InvalidOperationException(driverError);
-                app.Run();
-            }
+            using (app = new App(options)) app.Run();
             return app.ExitCode;
         }
         catch (Exception e) when (app is not { Started: true })
         {
-            // Nothing has been drawn yet, so this is the window or the driver failing to start.
+            // Nothing has been drawn yet, so this is the window or the driver failing to start. App has let go of
+            // its world as it was disposed.
             Exception cause = e;
             while (cause.InnerException != null) cause = cause.InnerException;
-
-            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(ForceDriver)))
-            {
-                Console.Error.WriteLine($"The graphics driver did not start ({cause.Message}). Trying once more with OpenGL.");
-                return RestartWithOpenGl(args);
-            }
-            Console.Error.WriteLine($"The window could not be opened: {cause.Message}");
-            return 1;
+            return NoDriver(args, cause.Message);
         }
+    }
+
+    // No graphics driver started: the game starts again once with OpenGL, unless that is what was asked for,
+    // and gives back what that run gives back.
+    static int NoDriver(string[] args, string why)
+    {
+        if (!string.Equals(Environment.GetEnvironmentVariable(ForceDriver), "OpenGL", StringComparison.OrdinalIgnoreCase))
+        {
+            Console.Error.WriteLine($"The graphics driver did not start ({why}). Trying once more with OpenGL.");
+            return RestartWithOpenGl(args);
+        }
+        Console.Error.WriteLine($"The window could not be opened: {why}");
+        return 1;
     }
 
     // --overview: paints the whole first area of a seed to a picture, with no window.
