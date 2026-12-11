@@ -14,7 +14,7 @@ namespace Game.Art;
 public static class Sprites
 {
     /// <summary>A picture from rows of letters. Rows may differ in length; the picture is as wide as the longest.</summary>
-    public static PixelCanvas Sprite(string[] rows, Pal palette)
+    public static PixelCanvas Sprite(string[] rows, IReadOnlyDictionary<char, Rgba> palette)
     {
         var picture = new PixelCanvas(Math.Max(1, rows.Max(r => r.Length)), Math.Max(1, rows.Length));
         Stamp(picture, rows, palette, 0, 0);
@@ -22,7 +22,7 @@ public static class Sprites
     }
 
     /// <summary>Sets the pixels of rows of letters into a picture, the first letter at (x, y). Empty letters leave what is there.</summary>
-    public static void Stamp(PixelCanvas into, string[] rows, Pal palette, int x, int y)
+    public static void Stamp(PixelCanvas into, string[] rows, IReadOnlyDictionary<char, Rgba> palette, int x, int y)
     {
         for (int j = 0; j < rows.Length; j++)
         {
