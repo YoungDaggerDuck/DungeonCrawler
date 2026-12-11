@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 6: the ring and the great wall.
+Step 7: life and light.
 
 ## Done
 
@@ -49,6 +49,15 @@ Step 6: the ring and the great wall.
   test reads every wall's own ground from the tiles; the art lab shows the eight new subjects unscored; the
   renderer's kept-equals-fresh test changes the new kinds too. `/find mo` now completes `mossrock-wall` first.
   Version 3. Commit a0044d6. 396 tests green. The glowcap waits for step 7, as the plan has it.
+
+- Step 6: the ring and the great wall, **generation version 4**. Zones centre/rimstone(116)/ring(320, 2 rounds)/
+  great-wall; biomes mossdeep (open 0.47 at 16, so its caverns join; the plan's 0.42 made islands),
+  cinderways (a ridged field, `NoiseRule.Ridged`, |f − 0.5|·2 under 0.16 at 20: narrow winding ways along the
+  field's middle, which join up; plain "below 0.33" gave scattered pockets), great-wall (deeprock). Golden area
+  16 × 16 chunks plus a 6 × 6 border window per seed (`border-1.txt`, `border-42.txt` kept). Rules test: every
+  tile its biome's rock or floor, loose by biome rules, each ring biome open in the window, the great wall whole
+  round its inner edge. Any-order across a border to the wall's face, by a second plan. Chunk-alone test in
+  every biome and on every edge. 397 tests green.
 
 ## Next
 
