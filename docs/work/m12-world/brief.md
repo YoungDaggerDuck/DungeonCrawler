@@ -45,7 +45,9 @@ what is kept in saves, it gets one review (Opus, xhigh) before building. The pla
 3. A test adds a biome and a structure from definitions alone (test content), and they appear where their rules
    say, with no code changed outside the table.
 4. Every start room still holds its first loop (the guarantee of decision 0037), over 600 seeds.
-5. A world begun before this milestone opens and plays on; what it keeps stays as it was.
+5. A world begun before this milestone is refused on the title with a clear sentence, and is never written to
+   or crashed on. The owner's word (11 December 2026): "I'm fine with older worlds no longer working! I will
+   create new world!"
 6. Walking from the start through every biome made, and back, keeps "the same in any order", saving and putting
    away. Each frame stays within the plan's bound.
 7. The art lab paints each new biome's walls and ground under its rules: no wall tone is a tone of its own ground,
