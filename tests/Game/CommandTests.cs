@@ -36,8 +36,9 @@ public static class CommandTests
         Check.Equal("Gave 1 wooden bow.", play.Command("/give wooden b").Text, "By the beginning of one title alone.");
         Check.Equal("Gave 4 earth.", play.Command("   /give   earth   4  ").Text, "Spaces about the words do not matter.");
 
-        Note wood = play.Command("/give wood");
-        Check.That(wood.Kind == NoteKind.Refused && wood.Text.Contains("'wood'"), $"A beginning that fits more than one kind is refused: {wood.Text}");
+        Note wooden = play.Command("/give wooden");
+        Check.That(wooden.Kind == NoteKind.Refused && wooden.Text.Contains("'wooden'"), $"A beginning that fits more than one kind is refused: {wooden.Text}");
+        Check.Equal("Gave 1 wood.", play.Command("/give wood").Text, "A name that is a kind's own is that kind, though it begins others too.");
         Check.Equal("There is no item 'stne'. Did you mean stone?", play.Command("/give stne").Text, "A near miss is answered with the name nearest.");
         Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 1000").Text, "A count past the most is refused.");
         Check.Equal("Ask for 1 to 999 items at a time.", play.Command("/give earth 0").Text, "So is none.");

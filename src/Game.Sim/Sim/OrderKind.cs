@@ -1,5 +1,5 @@
-// What an order (Order.cs) asks of the session: a move in the bag, a throw, putting a lifted stack back, or a
-// line of the developer's console.
+// What an order (Order.cs) asks of the session: a move in the bag, a throw, putting a lifted stack back, a
+// making by a recipe, or a line of the developer's console.
 
 namespace Game.Sim;
 
@@ -22,4 +22,7 @@ public enum OrderKind
 
     /// <summary>A line typed into the developer's console (Commands.Run).</summary>
     Command,
+
+    /// <summary>A recipe made, so many times over (Crafting.Make).</summary>
+    Craft,
 }

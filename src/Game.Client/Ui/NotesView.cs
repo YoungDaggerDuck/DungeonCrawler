@@ -1,6 +1,7 @@
 // The notes column (Notes.cs, Layout.Hud.cs): a line for each note in the top-right corner, the newest at the
-// top, right-aligned, each fading out in its last second. What was taken up is "+5 Earth"; no room for a drop
-// and a tile too hard are said in a warning's colour.
+// top, right-aligned, each fading out in its last second. What was taken up is "+5 Earth", what was made
+// "Made 2 torches"; no room for a drop, a tile too hard and what could not be made are said in a warning's
+// colour.
 
 using Engine;
 using Engine.Graphics;
@@ -35,6 +36,7 @@ public static class NotesView
     {
         NoteKind.Took => ($"+{line.Count} {Items.Of(line.Item).TitleFor(line.Count)}", InterfaceArt.Letters),
         NoteKind.NoRoom => ($"No room for {Items.Of(line.Item).TitleFor(line.Count).ToLowerInvariant()}", InterfaceArt.Warning),
+        NoteKind.Made => ($"Made {Items.Of(line.Item).Counted(line.Count)}", InterfaceArt.Letters),
         _ => (line.Text, InterfaceArt.Warning),
     };
 }

@@ -6,8 +6,8 @@
 namespace Game.Sim;
 
 /// <param name="Kind">What it tells of.</param>
-/// <param name="Text">A sentence, for those that are one (TooHard, and the console's answers); empty for the rest.</param>
-/// <param name="Item">The item it is about, for Took and NoRoom.</param>
-/// <param name="Count">How many: taken up, or lying with no room.</param>
+/// <param name="Text">A sentence, for those that are one (TooHard, CannotMake, and the console's answers); empty for the rest.</param>
+/// <param name="Item">The item it is about, for Took, NoRoom and Made.</param>
+/// <param name="Count">How many: taken up, lying with no room, or made.</param>
 /// <param name="X">The tile it is about, for TooHard and Found.</param>
 public readonly record struct Note(NoteKind Kind, string Text = "", ushort Item = 0, int Count = 0, int X = 0, int Y = 0);

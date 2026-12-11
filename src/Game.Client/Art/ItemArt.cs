@@ -113,6 +113,68 @@ public static class ItemArt
         ], pal);
     }
 
+    /// <summary>Two split logs, their cut ends towards the light.</summary>
+    public static PixelCanvas Wood()
+    {
+        Rgba[] w = Palette.Wood;
+        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 'L', w[5] } };
+        return Sprites.Sprite(
+        [
+            "..dmmmmmmlhl",
+            ".dmlllllmhLh",
+            ".dmmmmmmmlhl",
+            "..dddddddll.",
+            "dmmmmmmmlhl.",
+            "dmlllllmhLh.",
+            "dmmmmmmmlhl.",
+            ".ddddddd.l..",
+        ], pal);
+    }
+
+    /// <summary>A stone pick: a grey head of stone on a wooden handle, the wooden pick's shape.</summary>
+    public static PixelCanvas StonePick()
+    {
+        Rgba[] s = Palette.Stone, w = Palette.Wood;
+        var pal = new Pal { { 'h', s[2] }, { 'H', s[3] }, { 'L', s[4] }, { 'G', s[5] }, { 'b', w[1] }, { 'B', w[2] } };
+        return Sprites.Sprite(
+        [
+            "...hHHHHh...",
+            ".hHLGGLLHHh.",
+            "hHLh.bB.hLHh",
+            "hh...bB...Hh",
+            "....bBb...hh",
+            "....bBb.....",
+            "...bBb......",
+            "...bBb......",
+            "..bBb.......",
+            "..bBb.......",
+            ".bBb........",
+            ".bb.........",
+        ], pal);
+    }
+
+    /// <summary>A stone sword: a grey blade, a leather guard and grip, the wooden sword's shape.</summary>
+    public static PixelCanvas StoneSword()
+    {
+        Rgba[] s = Palette.Stone, l = Palette.Leather;
+        var pal = new Pal { { 'w', s[2] }, { 'L', s[4] }, { 'G', s[5] }, { 'h', l[2] }, { 'H', l[3] }, { 'b', l[1] }, { 'B', l[2] } };
+        return Sprites.Sprite(
+        [
+            ".........wL.",
+            "........wLGw",
+            ".......wLGw.",
+            "......wLGw..",
+            ".....wLGw...",
+            "....wLGw....",
+            ".h.wLGw.....",
+            ".hHLGw......",
+            "..hHw.......",
+            ".bBhH.......",
+            "bBb.hh......",
+            "bb..........",
+        ], pal);
+    }
+
     /// <summary>The picture of an item by its kind.</summary>
     public static PixelCanvas Paint(ushort item) => item switch
     {
@@ -124,6 +186,10 @@ public static class ItemArt
         Items.WoodSword => WoodSword(),
         Items.WoodBow => WoodBow(),
         Items.Moss => Lump(Palette.Leaf[1], Palette.Leaf[2], Palette.Leaf[3], Palette.Leaf[4]),
+        Items.Wood => Wood(),
+        Items.StonePick => StonePick(),
+        Items.StoneSword => StoneSword(),
+        Items.Workbench => ObjectArt.Workbench().Colour,
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

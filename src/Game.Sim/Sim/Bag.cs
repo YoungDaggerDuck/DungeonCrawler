@@ -92,6 +92,30 @@ public sealed partial class Bag
         return count;
     }
 
+    /// <summary>How many of an item the slots hold, the lifted stack aside: what can be made from.</summary>
+    public int CountInSlots(ushort item)
+    {
+        int count = 0;
+        foreach (ItemStack stack in slots)
+            if (!stack.IsEmpty && stack.Item == item) count += stack.Count;
+        return count;
+    }
+
+    /// <summary>
+    /// Takes so many of an item out of the slots, to be made into something: the rows of the bag before the
+    /// hotbar, and the last slots first, so that what is held is touched last. It gives back how many were taken.
+    /// </summary>
+    public int TakeOut(ushort item, int count)
+    {
+        int taken = 0;
+        for (int i = Slots - 1; i >= 0 && taken < count; i--)
+        {
+            if (slots[i].IsEmpty || slots[i].Item != item) continue;
+            taken += Take(i, count - taken);
+        }
+        return taken;
+    }
+
     /// <summary>The first slot that holds an item, or −1.</summary>
     public int SlotOf(ushort item) => Array.FindIndex(slots, s => !s.IsEmpty && s.Item == item);
 

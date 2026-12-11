@@ -40,6 +40,7 @@ public sealed class GameSession
     public Building Building { get; }
     public Drops Drops { get; }
     public Orders Orders { get; }
+    public Crafting Crafting { get; }
     public Commands Commands { get; }
 
     /// <summary>The player's intents for the next step. The client's controls write them; so do tests.</summary>
@@ -76,6 +77,7 @@ public sealed class GameSession
         Building = new Building(this);
         Drops = new Drops(this);
         Orders = new Orders(this);
+        Crafting = new Crafting(this);
         Commands = new Commands(this);
         Keeping = new Keeping(this, keeper ?? new KeptAside());
         Generation = new Generation(this, plan);

@@ -32,6 +32,12 @@ public sealed record TileKind
     public bool Low { get; init; }
 
     /// <summary>
+    /// True for an object that lies flat on the ground, such as roots or loose stones: it is painted with the
+    /// ground, under everything that stands, and blocks nothing.
+    /// </summary>
+    public bool Flat { get; init; }
+
+    /// <summary>
     /// For what can be dug or picked up (engine guide §8.3): its health, and the threshold a strike must
     /// beat. A strike takes its harm less the threshold; at or under the threshold it takes nothing.
     /// 0 health means it cannot be dug at all.
@@ -41,4 +47,7 @@ public sealed record TileKind
 
     /// <summary>The item it leaves when it is dug out, by name. "" for none.</summary>
     public string Drops { get; init; } = "";
+
+    /// <summary>How many of that item it leaves.</summary>
+    public int DropCount { get; init; } = 1;
 }

@@ -4,7 +4,9 @@
 // (Preview), and what the player sees is what the next tick makes true.
 //
 // A move in the bag is the bag's (Bag.Moves.cs). A throw takes the lifted stack out of the bag and throws it
-// (Drops.Throw). Putting back lays what finds no room at the player's feet. A command is the console's
+// (Drops.Throw). Putting back lays what finds no room at the player's feet. A making is crafting's
+// (Crafting.cs): the preview shows it too, since whether it can be made is decided by the bag and by where the
+// player stands, which no tick moves before the orders are carried out. A command is the console's
 // (Commands.cs). Orders are input, like intents: never saved and never hashed.
 
 namespace Game.Sim;
@@ -34,7 +36,10 @@ public sealed class Orders(GameSession s)
     {
         Bag copy = bag.Copy();
         foreach (Order order in waiting)
+        {
             if (order.MovesInTheBag) Move(copy, order);
+            else if (order.Kind == OrderKind.Craft) s.Crafting.MakeInto(copy, order.Recipe, order.Times, real: false);
+        }
         return copy;
     }
 
@@ -52,6 +57,9 @@ public sealed class Orders(GameSession s)
                 break;
             case OrderKind.Command:
                 s.Commands.Run(order.Text);
+                break;
+            case OrderKind.Craft:
+                s.Crafting.MakeInto(bag, order.Recipe, order.Times, real: true);
                 break;
             default:
                 Move(bag, order);

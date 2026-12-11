@@ -23,8 +23,11 @@ public sealed record Spawn(ushort Creature, int X, int Y);
 
 public sealed class Plan
 {
-    /// <summary>Goes up whenever generation is changed on purpose. The golden worlds are made again with it.</summary>
-    public const int GenVersion = 1;
+    /// <summary>
+    /// Goes up whenever generation is changed on purpose. The golden worlds are made again with it. 2: rimstone
+    /// past the first area, roots and loose stones, and the start room's own (decision 0037).
+    /// </summary>
+    public const int GenVersion = 2;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is solid stone.</summary>
     public const int Radius = 96;

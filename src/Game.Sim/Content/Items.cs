@@ -18,6 +18,10 @@ public static class Items
     public const ushort WoodSword = 6;
     public const ushort WoodBow = 7;
     public const ushort Moss = 8;
+    public const ushort Wood = 9;
+    public const ushort StonePick = 10;
+    public const ushort StoneSword = 11;
+    public const ushort Workbench = 12;
 
     public static readonly ItemKind[] All =
     [
@@ -32,6 +36,13 @@ public static class Items
         new() { Id = WoodSword, Name = "wood-sword", Title = "Wooden sword", Stack = 1, Swing = 0.6, Blow = "sword" },
         new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.3, Shoots = "arrow" },
         new() { Id = Moss, Name = "moss", Title = "Moss", Plural = "Moss" },
+        // Cut from roots: what a workbench, torches, fences and the handles of tools are made of (Recipes.cs).
+        new() { Id = Wood, Name = "wood", Title = "Wood", Plural = "Wood" },
+        // Each strike takes 140 less stone's threshold of 81 from its health of 445: stone in eight strikes, earth
+        // in two. Rimstone's threshold is above it, so the first area stays closed (decision 0034).
+        new() { Id = StonePick, Name = "stone-pick", Title = "Stone pick", Stack = 1, Harm = 140, Swing = 0.35, Blow = "pick" },
+        new() { Id = StoneSword, Name = "stone-sword", Title = "Stone sword", Stack = 1, Swing = 0.6, Blow = "stone-sword" },
+        new() { Id = Workbench, Name = "workbench", Title = "Workbench", Places = "workbench" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

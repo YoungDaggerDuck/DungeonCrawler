@@ -10,7 +10,8 @@
 //   a pit            dark, with the cut edge of the ground showing along its north side
 //
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
-// side), and rubble at the foot of a wall's face.
+// side), and rubble at the foot of a wall's face. Last, an object that lies flat (roots, loose stones) is laid
+// over its own tile's ground (FlatObjects): it reads its own tile alone, so a change repaints it whole.
 
 using System.Buffers;
 using Engine;
@@ -52,11 +53,30 @@ public static partial class TerrainPainter
                     GroundTile(around, tx, ty, pixels[(((ty - originTy) * TS) * into.Width + (tx - originTx) * TS)..], into.Width,
                         what.AsSpan(((ty - ty0) * TS) * wide + (tx - tx0) * TS), wide);
             Details(around, tx0, ty0, tx1, ty1, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, what, wide);
+            FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
         }
         finally
         {
             ArrayPool<ushort>.Shared.Return(tiles);
             ArrayPool<ushort>.Shared.Return(what);
+        }
+    }
+
+    // The pictures of the objects that lie flat, by kind, painted once: a table like the looks.
+    static readonly Picture?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat ? ObjectArt.Paint(k.Id, 0) : null)];
+
+    // Every object that lies flat on a tile of the range, laid over that tile's ground where its picture is.
+    static void FlatObjects(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
+    {
+        for (int ty = ty0; ty <= ty1; ty++)
+        {
+            for (int tx = tx0; tx <= tx1; tx++)
+            {
+                ushort obj = world.GetTile(TileLayer.Object, tx, ty);
+                if (obj == Tiles.None || flat[obj] is not { } picture || world.IsWall(tx, ty)) continue;
+                (int sx, int sy) = ObjectArt.FlatSpot(picture);
+                into.DrawImage(picture.Colour, (tx - originTx) * TS + sx, (ty - originTy) * TS + sy);
+            }
         }
     }
 
