@@ -6,8 +6,9 @@
 // A frame is the engine guide's (§7): the interface acts first (Game.Ui's Interface), and what it did not take
 // of the input becomes the player's intents; the session steps in fixed ticks, unless the game is paused;
 // then everything that moves is placed between its last two ticks, and the camera eases after the player as
-// they are drawn, so it never steps when they do not; while a window is open, it eases them into the part of the
-// window the window leaves free. While paused no tick runs, and none is caught up after.
+// they are drawn, so it never steps when they do not; while a window is open they are eased into the part of
+// the window it leaves free, and put there at once on any frame the easing would leave them under it. While
+// paused no tick runs, and none is caught up after.
 // Time let pass at once (/time pass) runs extra ticks a frame until it is over.
 //
 // A world that is saved (Game.Saves) is saved as it is played: every 45 s of play, on Close, and once as the
@@ -163,9 +164,26 @@ public sealed class Playing
         // While a window is open, nothing is aimed at in the world, so the target is not marked.
         Scene.Build(Session, Ticker.Between, showTarget: Interface.Open == Open.None);
         Camera.Follow(Scene.PlayerX, Scene.PlayerY, frameSeconds);
-        // The player is drawn in the middle of what the open windows leave of the world (Layout.Free).
-        Rect free = Interface.LayoutFor(width, height).Free(Interface.Open);
-        Camera.Lead(free.CenterX - width / 2.0, free.CenterY - height / 2.0, frameSeconds);
+        // The player is drawn in the middle of what the open windows leave of the world (Layout.Free), eased there
+        // and back; but on any frame the easing would leave them under a part of the interface (a window just
+        // opened over them), they are put there at once, so that no frame shows them covered (decision 0027).
+        Layout layout = Interface.LayoutFor(width, height);
+        Rect free = layout.Free(Interface.Open);
+        (double leadX, double leadY) = (free.CenterX - width / 2.0, free.CenterY - height / 2.0);
+        Camera.Lead(leadX, leadY, frameSeconds);
         View = Camera.Frame(width, height);
+        if (layout.Covers(PlayerOnScreen(View), Interface.Open))
+        {
+            Camera.SnapLead(leadX, leadY);
+            View = Camera.Frame(width, height);
+        }
+    }
+
+    /// <summary>Where the player's figure is drawn in a view: the whole frame of its picture, its feet on their place.</summary>
+    public Rect PlayerOnScreen(View view)
+    {
+        int s = view.S;
+        double x = view.MoverX(Scene.PlayerX), y = view.MoverY(Scene.PlayerY + Session.Player.Body.HalfH);
+        return new Rect(x - FigureArt.FeetX * s, y - FigureArt.FeetY * s - s, FigureArt.FrameWidth * s, FigureArt.FrameHeight * s + s);
     }
 }
