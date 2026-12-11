@@ -64,6 +64,53 @@ public static class PressTests
     }
 
     [Test]
+    public static void AHeldClickOnGoOnNeverReachesTheWorld()
+    {
+        // The torches held, and "Go on" pressed and held for a while: the press ends the pause and places nothing.
+        Hands h = NewHands();
+        h.For(0.3).Tap(Hands.SlotKeys[1]).For(0.1);
+        Check.Equal(Items.Torch, h.Player.Held.Item, "The torches are held.");
+        int torches = h.Player.Held.Count, placed = h.Sounds.Count(s => s.StartsWith("place-", StringComparison.Ordinal));
+        h.Tap(Keys.Escape);
+        Check.That(h.Interface.Paused, "Escape pauses.");
+        Rect go = h.Layout.PauseButtons[0];
+        h.PointAtScreen(go.CenterX, go.CenterY).Button().For(0.15).Button(false).For(0.2);
+        Check.That(!h.Interface.Paused, "The click on Go on ends the pause.");
+        Check.Equal(torches, h.Player.Held.Count, "Held after the pause ended, the press that clicked Go on placed no torch.");
+        Check.Equal(placed, h.Sounds.Count(s => s.StartsWith("place-", StringComparison.Ordinal)), "Nothing was placed at all.");
+
+        // The pick held, and the same: it digs nothing.
+        (int ex, int ey) = EarthNearStart(h);
+        Check.That(h.WalkTo(ex + 0.5, ey + 1.6), "The player walks up to some earth.");
+        h.Tap(Hands.SlotKeys[0]).For(0.1).PointAtTile(ex, ey).For(0.1);
+        int struck = Strikes(h);
+        h.Tap(Keys.Escape);
+        go = h.Layout.PauseButtons[0];
+        h.PointAtScreen(go.CenterX, go.CenterY).Button().Frame().PointAtTile(ex, ey).For(0.5).Button(false).For(0.1);
+        Check.That(!h.Interface.Paused, "Go on, pressed and dragged out over the earth, ends the pause.");
+        Check.Equal(struck, Strikes(h), "And the press that clicked it does not dig, even dragged over the earth.");
+        h.Button().For(0.5).Button(false).Frame();
+        Check.That(Strikes(h) > struck, "A press of its own digs.");
+    }
+
+    [Test]
+    public static void EachMouseButtonIsTheWorldsOrTheInterfacesOnItsOwn()
+    {
+        // The right button held as the bag opens and shuts is the interface's until let go; the left is not held
+        // through it, and pressed in the world after, it is the world's.
+        Hands h = NewHands();
+        (int ex, int ey) = EarthNearStart(h);
+        Check.That(h.WalkTo(ex + 0.5, ey + 1.6), "The player walks up to some earth.");
+        h.Tap(Hands.SlotKeys[0]).For(0.1).PointAtTile(ex, ey).RightButton().Frame();
+        h.Tap(Keys.Tab).For(0.1).Tap(Keys.Tab).Frame();
+        Check.That(!h.Session.Input.SecondHeld, "The right button, held through the bag, is not the world's.");
+        int struck = Strikes(h);
+        h.Button().For(0.5).Button(false).Frame();
+        Check.That(Strikes(h) > struck, "The left button, pressed in the world after, digs, though the right is still held.");
+        h.RightButton(false).Frame();
+    }
+
+    [Test]
     public static void TheTriggerHeldAsAWindowOpensDoesNotDigWhenItShuts()
     {
         Hands h = NewHands();
