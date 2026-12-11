@@ -73,7 +73,7 @@ public sealed partial class Interface
             Rect slot = layout.Slots[Focus.Index];
             painter.DrawImage(art.Interface(InterfacePicture.Focus), slot.X - 2 * s, slot.Y - 2 * s, InterfaceArt.FocusSide * s, InterfaceArt.FocusSide * s);
         }
-        if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast);
+        if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
         if (drawPointer && !PadLast)
         {
             PixelCanvas arrow = art.Interface(InterfacePicture.Pointer);

@@ -28,6 +28,12 @@ public sealed class Soundscape
     /// <summary>How far to one side a sound ever leans: never wholly into one ear.</summary>
     public const double Leaning = 0.8;
 
+    /// <summary>
+    /// What every sound effect is lifted by as it is played (+6 dB): the recipes keep their headroom on the
+    /// tape, and the limiter catches a crowd. One number to move all of them against the music.
+    /// </summary>
+    public const double Lift = 2;
+
     readonly SoundBank bank;
     readonly Mixer? mixer;
     readonly Mulberry32 random;
@@ -72,6 +78,19 @@ public sealed class Soundscape
         Song = name;
         mixer?.Post(MixOrder.Song(mixer.Songs.Named(name)));
     }
+
+    /// <summary>
+    /// The volumes of the music and of the sounds, from 0 to 1, as the player sets them: each heard as its
+    /// square, so that a step down sounds like a step down at either end (decision 0043).
+    /// </summary>
+    public void SetVolumes(double music, double sounds)
+    {
+        mixer?.Post(MixOrder.Volume(Bus.Music, GainOf(music)));
+        mixer?.Post(MixOrder.Volume(Bus.Sounds, GainOf(sounds)));
+    }
+
+    /// <summary>The gain a volume is heard at.</summary>
+    public static double GainOf(double volume) => Math.Clamp(volume, 0, 1) * Math.Clamp(volume, 0, 1);
 
     /// <summary>A sound of the interface: in the middle, at full strength.</summary>
     public void Ui(string name) => Play(name, 1, 0);
@@ -123,7 +142,7 @@ public sealed class Soundscape
         int take = random.Below(sound.Takes.Count);
         double rate = sound.Stray > 0 ? Levels.FromSemitones(random.Between(-sound.Stray, sound.Stray)) : 1;
         if (mixer == null) return;
-        mixer.Post(MixOrder.Play(sound.Id, take, rate, gain, pan));
+        mixer.Post(MixOrder.Play(sound.Id, take, rate, gain * Lift, pan));
         Played++;
     }
 }

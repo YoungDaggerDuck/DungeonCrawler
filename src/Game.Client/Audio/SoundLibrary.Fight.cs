@@ -11,15 +11,15 @@ public static partial class SoundLibrary
 {
     static IEnumerable<SoundDef> Fight() =>
     [
-        new("swing.light", 3, SwingLight, Stray: 1.5, Most: 3),
-        new("swing.blade", 3, SwingBlade, Stray: 1, Most: 3),
-        new("bite", 3, Bite, Stray: 1, Most: 3),
-        new("loose.bow", 3, LooseBow, Stray: 0.8, Most: 3),
-        new("shot.lands", 3, ShotLands, Stray: 1, Most: 4),
-        new("hurt.beast", 3, HurtBeast, Stray: 1, Most: 3),
-        new("die.beast", 2, DieBeast, Stray: 0.8, Most: 2),
-        new("hurt.player", 3, HurtPlayer, Stray: 0.6, Most: 2),
-        new("die.player", 1, DiePlayer, Most: 1),
+        new("swing.light", 3, SwingLight, Stray: 1.5, Most: 3, What: "a fist or a pick through the air: a short swish"),
+        new("swing.blade", 3, SwingBlade, Stray: 1, Most: 3, What: "a sword through the air: a longer, higher swish"),
+        new("bite", 3, Bite, Stray: 1, Most: 3, What: "a creature's bite: a low rush and a snap"),
+        new("loose.bow", 3, LooseBow, Stray: 0.8, Most: 3, What: "a bow loosed: a twang and a whoosh"),
+        new("shot.lands", 3, ShotLands, Stray: 1, Most: 4, What: "a shot landing on a wall: a thunk"),
+        new("hurt.beast", 3, HurtBeast, Stray: 1, Most: 3, What: "a creature hurt: a thump and a falling cry of air"),
+        new("die.beast", 2, DieBeast, Stray: 0.8, Most: 2, What: "a creature dying: a heavy thump, a long falling breath, grit"),
+        new("hurt.player", 3, HurtPlayer, Stray: 0.6, Most: 2, What: "the player hurt: a thump with a little ring"),
+        new("die.player", 1, DiePlayer, Most: 1, What: "the player dying: a deep thump, falling air, three falling bells"),
     ];
 
     static Tape SwingLight(Mulberry32 h)

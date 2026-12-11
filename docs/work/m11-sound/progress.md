@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-Step 6: volumes in the settings and the pause menu, the counters, the renders.
+Step 7: docs.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
@@ -42,6 +42,15 @@ Step 6: volumes in the settings and the pause menu, the counters, the renders.
   Game: `Music` (five instruments; `Music.Cave.cs`, `Music.Title.cs`: 16 bars each, our own), the soundscape's
   `PlaySong` (title on the title, cave in a world). Tests: `tests/Engine/SongTests.cs` (5),
   `tests/Game/MusicTests.cs` (3), the mixer's no-allocation test now changes songs.
+
+- Step 6: volumes: `Settings.MusicVolume`/`SoundVolume` (0 to 1 in tenths; defaults 0.6 and 0.8),
+  `Interface.MusicLevel`/`SoundLevel` and two pause buttons ("Music 60%", left up round to silence, right down,
+  arrows to the ends), `Running` sets the soundscape's volumes, and now keeps the size and the volumes in the
+  settings (was `App`); heard as the square of the volume; sound effects lifted +6 dB (`Soundscape.Lift`).
+  `SoundDef.What` says what each sound is. Renders: `SoundRenderTests` writes `build/sounds/` (every take,
+  both songs past the seam, a stretch of play at the default volumes, `list.md` with lengths, peaks, RMS and
+  the counters); CI uploads it as the artifact `sounds`. Tests: `VolumeTests` (3), `SoundRenderTests` (1),
+  `SoundTests.HearingMakesNothingNew`.
 
 ## Next
 Steps 3 to 7 of the brief.

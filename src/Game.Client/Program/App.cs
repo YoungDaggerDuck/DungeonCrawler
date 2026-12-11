@@ -9,8 +9,8 @@
 //
 // The interface (Game.Ui's Interface, in Playing) is drawn over the world. The window does for it what only a
 // window can: turns the system's text input on while the chat is typed into, makes a painted pointer the
-// system's cursor at the interface's scale, keeps the window no smaller than the interface fits, keeps the
-// interface's size in the settings, and closes when "Save and quit" is chosen. Escape no longer closes the
+// system's cursor at the interface's scale, keeps the window no smaller than the interface fits, and
+// closes when "Save and quit" is chosen (Running keeps the interface's size and the volumes in the settings). Escape no longer closes the
 // window: it pauses (the interface's).
 
 using System.Runtime.InteropServices;
@@ -166,13 +166,6 @@ public sealed class App : Microsoft.Xna.Framework.Game
         {
             Engine.Rect field = ui != null ? layout.ChatField : layout.TitleRectOf(running.Title.Focus);
             TextInputEXT.SetInputRectangle(new Rectangle((int)field.X, (int)field.Y, (int)field.W, (int)field.H));
-        }
-        if (ui != null && ui.SizeChanged && running.Options.Seed == null)
-        {
-            var storage = SettingsStorage(options);
-            var told = new List<string>();
-            (Settings.Load(storage, told) with { InterfaceSize = ui.SizeSetting }).Save(storage, told);
-            foreach (string notice in told) running.Playing!.Notices.Add(notice);
         }
         if (layout.Scale != pointerScale)
         {

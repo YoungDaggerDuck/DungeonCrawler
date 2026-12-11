@@ -12,7 +12,7 @@ namespace Game.Ui;
 
 public static class PauseView
 {
-    public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Spot hover, Spot focus, bool padLast)
+    public static void Draw(IPainter painter, Lettering lettering, ArtLibrary art, Layout layout, Spot hover, Spot focus, bool padLast, int music, int sounds)
     {
         int s = layout.Scale;
         painter.FillRect(0, 0, layout.Width, layout.Height, InterfaceArt.Veil);
@@ -30,7 +30,7 @@ public static class PauseView
         for (int i = 0; i < layout.PauseButtons.Length; i++)
         {
             Rect at = layout.PauseButtons[i];
-            string words = PauseMenu.Choices[i].Words;
+            string words = PauseMenu.Words(i, music, sounds);
             lettering.Write(painter, words, at.CenterX - lettering.Measure(words, s) / 2, at.Bottom - 3 * s, s, Does(layout, i) ? InterfaceArt.Letters : InterfaceArt.Dim);
         }
     }

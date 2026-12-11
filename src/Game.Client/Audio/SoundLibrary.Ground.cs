@@ -15,19 +15,19 @@ public static partial class SoundLibrary
 
     static IEnumerable<SoundDef> Ground() =>
     [
-        new("step.earth", 4, StepEarth, Stray: 1, Most: 3),
-        new("step.stone", 4, StepStone, Stray: 1, Most: 3),
-        new("step.wood", 4, StepWood, Stray: 1, Most: 3),
-        new("dig.earth", 4, DigEarth, Stray: 1.5, Most: 4),
-        new("dig.stone", 4, DigStone, Stray: 1, Most: 4),
-        new("dig.wood", 4, DigWood, Stray: 1.2, Most: 4),
-        new("break.earth", 3, BreakEarth, Stray: 1, Most: 3),
-        new("break.stone", 3, BreakStone, Stray: 1, Most: 3),
-        new("break.wood", 3, BreakWood, Stray: 1, Most: 3),
-        new("place.earth", 3, PlaceEarth, Stray: 1, Most: 3),
-        new("place.stone", 3, PlaceStone, Stray: 1, Most: 3),
-        new("place.wood", 3, PlaceWood, Stray: 1, Most: 3),
-        new("clank", 3, Clank, Stray: 0.7, Most: 3),
+        new("step.earth", 4, StepEarth, Stray: 1, Most: 3, What: "a step on earth: a soft thud with a little grit"),
+        new("step.stone", 4, StepStone, Stray: 1, Most: 3, What: "a step on stone: a harder, drier tap"),
+        new("step.wood", 4, StepWood, Stray: 1, Most: 3, What: "a step on wood: a hollow knock (no wooden floor yet)"),
+        new("dig.earth", 4, DigEarth, Stray: 1.5, Most: 4, What: "a strike into earth: a dull thump and crumbs"),
+        new("dig.stone", 4, DigStone, Stray: 1, Most: 4, What: "a strike into stone: a ringing tink, chips and grit"),
+        new("dig.wood", 4, DigWood, Stray: 1.2, Most: 4, What: "a strike into wood: a chop"),
+        new("break.earth", 3, BreakEarth, Stray: 1, Most: 3, What: "earth breaking: a deep thump and a fall of crumbs"),
+        new("break.stone", 3, BreakStone, Stray: 1, Most: 3, What: "stone breaking: a crack and a rattle of rubble"),
+        new("break.wood", 3, BreakWood, Stray: 1, Most: 3, What: "wood breaking: a splintering crack and two knocks"),
+        new("place.earth", 3, PlaceEarth, Stray: 1, Most: 3, What: "earth placed: a soft pat"),
+        new("place.stone", 3, PlaceStone, Stray: 1, Most: 3, What: "stone placed: a clack"),
+        new("place.wood", 3, PlaceWood, Stray: 1, Most: 3, What: "wood placed: a hollow knock"),
+        new("clank", 3, Clank, Stray: 0.7, Most: 3, What: "a tool too weak for what it strikes: a ringing clank"),
     ];
 
     static Tape StepEarth(Mulberry32 h)

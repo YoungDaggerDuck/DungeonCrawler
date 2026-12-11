@@ -27,6 +27,10 @@ public sealed partial class Interface
     /// <summary>The interface-size setting: −2 to 2 steps from the world's scale. The pause menu changes it.</summary>
     public int SizeSetting { get; set; }
 
+    /// <summary>The volumes, from 0 to 10 tenths (PauseMenu.Loudest). The pause menu changes them; the window keeps them.</summary>
+    public int MusicLevel { get; set; } = 6;
+    public int SoundLevel { get; set; } = 8;
+
     // Which windows are open; the page above the bag is kept apart, so that it is remembered while the bag is shut.
     Open open;
 
@@ -78,6 +82,9 @@ public sealed partial class Interface
 
     /// <summary>True on a frame the interface's size was changed: the window keeps the setting.</summary>
     public bool SizeChanged { get; private set; }
+
+    /// <summary>True on a frame a volume was changed: the window keeps it, and the soundscape follows it.</summary>
+    public bool VolumeChanged { get; private set; }
 
     /// <summary>True while text is typed into the chat: the window turns the system's text input on.</summary>
     public bool Typing => Chat.IsOpen && !Paused;

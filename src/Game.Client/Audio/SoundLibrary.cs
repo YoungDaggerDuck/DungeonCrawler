@@ -26,13 +26,13 @@ public static partial class SoundLibrary
 
     static IEnumerable<SoundDef> Interface() =>
     [
-        new("ui.click", 3, Click, Stray: 0.25, Most: 3, Ui: true),
-        new("ui.open", 2, Open, Stray: 0.2, Most: 2, Ui: true),
-        new("ui.shut", 2, Shut, Stray: 0.2, Most: 2, Ui: true),
-        new("level.up", 1, LevelUp, Most: 1, Ui: true),
-        new("pickup", 3, Pickup, Stray: 0.6, Most: 4),
-        new("craft", 2, Craft, Stray: 0.3, Most: 2),
-        new("wake", 1, Wake, Most: 1),
+        new("ui.click", 3, Click, Stray: 0.25, Most: 3, Ui: true, What: "a button of the interface: a small dry tick"),
+        new("ui.open", 2, Open, Stray: 0.2, Most: 2, Ui: true, What: "a window opens: two soft wooden taps going up, and a breath of air"),
+        new("ui.shut", 2, Shut, Stray: 0.2, Most: 2, Ui: true, What: "a window shuts: the same going down"),
+        new("level.up", 1, LevelUp, Most: 1, Ui: true, What: "a level gained: bells rising up a major chord"),
+        new("pickup", 3, Pickup, Stray: 0.6, Most: 4, What: "something taken up: two quick bright drops"),
+        new("craft", 2, Craft, Stray: 0.3, Most: 2, What: "something made: tap, tap on wood, and a bell"),
+        new("wake", 1, Wake, Most: 1, What: "waking where the player began: a swell of air and two soft bells"),
     ];
 
     // A small, dry tick of a button.

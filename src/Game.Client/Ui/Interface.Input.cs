@@ -42,7 +42,7 @@ public sealed partial class Interface
     /// </summary>
     public Taken Update(InputState input, double seconds, Func<string>? clipboard = null)
     {
-        (PauseBegan, SizeChanged) = (false, false);
+        (PauseBegan, SizeChanged, VolumeChanged) = (false, false, false);
         Age(seconds);
         if (session == null) return Taken.None;
         if (!begun)
@@ -254,13 +254,33 @@ public sealed partial class Interface
         MoveFocus(input);
         if (input.Pressed(MouseButton.Left) && Hover.Kind == SpotKind.PauseButton) Choose(Hover.Index);
         else if ((input.Pressed(Buttons.A) || input.Pressed(Keys.Enter)) && Focus.Kind == SpotKind.PauseButton) Choose(Focus.Index);
+        // A volume goes down with the right button, or X; left and right over it move it either way, to its ends.
+        else if (input.Pressed(MouseButton.Right) && Hover.Kind == SpotKind.PauseButton) Choose(Hover.Index, -1);
+        else if (input.Pressed(Buttons.X) && Focus.Kind == SpotKind.PauseButton) Choose(Focus.Index, -1);
+        else if (Focus.Kind == SpotKind.PauseButton && IsVolume(Focus.Index))
+        {
+            int way = input.Repeated(Keys.Right) || input.Repeated(Buttons.DPadRight) ? 1 : input.Repeated(Keys.Left) || input.Repeated(Buttons.DPadLeft) ? -1 : 0;
+            if (way != 0) Choose(Focus.Index, way, wrap: false);
+        }
     }
 
-    void Choose(int button)
+    static bool IsVolume(int button) => PauseMenu.Choices[button].Choice is PauseChoice.Music or PauseChoice.Sounds;
+
+    // A button chosen; a volume's moved a step either way, round from its loudest to silence and back, or not past its ends.
+    void Choose(int button, int way = 1, bool wrap = true)
     {
+        if (way < 0 && !IsVolume(button)) return;
         Sound(UiSounds.Click);
         switch (PauseMenu.Choices[button].Choice)
         {
+            case PauseChoice.Music:
+                MusicLevel = Stepped(MusicLevel, way, wrap);
+                VolumeChanged = true;
+                break;
+            case PauseChoice.Sounds:
+                SoundLevel = Stepped(SoundLevel, way, wrap);
+                VolumeChanged = true;
+                break;
             case PauseChoice.GoOn:
                 EndPause();
                 break;
@@ -278,6 +298,9 @@ public sealed partial class Interface
                 break;
         }
     }
+
+    static int Stepped(int level, int way, bool wrap) =>
+        wrap ? (level + way + PauseMenu.Loudest + 1) % (PauseMenu.Loudest + 1) : Math.Clamp(level + way, 0, PauseMenu.Loudest);
 
     void ChatInput(InputState input, Func<string>? clipboard)
     {

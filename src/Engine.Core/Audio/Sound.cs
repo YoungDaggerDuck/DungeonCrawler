@@ -21,10 +21,13 @@ public sealed class Sound
     /// <summary>True for a sound of the interface: heard in the middle, wherever the player is.</summary>
     public bool Ui { get; }
 
+    /// <summary>What it is, in words.</summary>
+    public string What { get; }
+
     readonly Tape[] takes;
 
     internal Sound(int id, SoundDef def, Tape[] takes) =>
-        (Id, Name, this.takes, Stray, Most, Ui) = (id, def.Name, takes, def.Stray, def.Most, def.Ui);
+        (Id, Name, this.takes, Stray, Most, Ui, What) = (id, def.Name, takes, def.Stray, def.Most, def.Ui, def.What);
 
     /// <summary>A take by number; the mixer's own read, with no list in between.</summary>
     internal Tape Take(int i) => takes[(uint)i < (uint)takes.Length ? i : 0];

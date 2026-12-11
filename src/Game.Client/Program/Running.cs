@@ -55,6 +55,10 @@ public sealed class Running
     /// <summary>The interface-size setting, kept in the settings: the title's layout and every world's interface follow it.</summary>
     public int SizeSetting { get; private set; }
 
+    /// <summary>The volumes, as the pause menu's levels (0 to 10), kept in the settings: every world's interface follows them.</summary>
+    public int MusicLevel { get; private set; }
+    public int SoundLevel { get; private set; }
+
     /// <summary>True while the title is shown.</summary>
     public bool OnTitle => Playing == null;
 
@@ -74,8 +78,23 @@ public sealed class Running
         this.latestWorld = latestWorld ?? SavedGame.MostRecent;
         storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(App.Name));
         SizeSetting = App.InterfaceSizeIn(options);
+        // The volumes are only looked at: a world of --seed writes nothing, and plays at the player's volumes.
+        Settings kept = Settings.Peek(storage);
+        (MusicLevel, SoundLevel) = (Settings.Level(kept.MusicVolume), Settings.Level(kept.SoundVolume));
+        sound?.SetVolumes(kept.MusicVolume, kept.SoundVolume);
         if (options.Seed != null || options.Continue) Continue();
         else ShowTitle();
+    }
+
+    // The interface's size and the volumes, kept in the settings; a world of --seed writes nothing.
+    void KeepSettings(Playing playing)
+    {
+        var told = new List<string>();
+        (Settings.Load(storage, told, Details) with
+        {
+            InterfaceSize = SizeSetting, MusicVolume = Settings.Volume(MusicLevel), SoundVolume = Settings.Volume(SoundLevel),
+        }).Save(storage, told, Details);
+        foreach (string notice in told) playing.Notices.Add(notice);
     }
 
     /// <summary>The command line as it now stands: --seed and --continue are done with once the first world is left.</summary>
@@ -98,6 +117,12 @@ public sealed class Running
         {
             int ticks = playing.Update(input, frameSeconds, clipboard);
             if (playing.Interface.SizeChanged) SizeSetting = playing.Interface.SizeSetting;
+            if (playing.Interface.VolumeChanged)
+            {
+                (MusicLevel, SoundLevel) = (playing.Interface.MusicLevel, playing.Interface.SoundLevel);
+                sound?.SetVolumes(Settings.Volume(MusicLevel), Settings.Volume(SoundLevel));
+            }
+            if ((playing.Interface.SizeChanged || playing.Interface.VolumeChanged) && options.Seed == null) KeepSettings(playing);
             if (playing.Interface.QuitAsked) QuitAsked = true;
             else if (playing.Interface.LeaveAsked) LeaveToTitle();
             return ticks;
@@ -206,6 +231,7 @@ public sealed class Running
         // A saved world is played at the size the data folder's settings keep, whatever a world of --seed was played at.
         if (saving != null) SizeSetting = App.InterfaceSizeIn(options);
         Playing.Interface.SizeSetting = SizeSetting;
+        (Playing.Interface.MusicLevel, Playing.Interface.SoundLevel) = (MusicLevel, SoundLevel);
         foreach (string notice in told)
         {
             Playing.Notices.Add(notice);

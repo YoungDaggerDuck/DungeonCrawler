@@ -46,6 +46,8 @@ public static class SoundTests
             Check.That(TileSounds.ByFamily.ContainsKey(tile.Family), $"The tile '{tile.Name}' is of a family with sounds ('{tile.Family}').");
         foreach (CreatureKind creature in Creatures.All.Where(c => c.Id != Creatures.None))
             Check.That(BodySounds.ByFamily.ContainsKey(creature.Family), $"The creature '{creature.Name}' is of a family with sounds ('{creature.Family}').");
+        foreach (Sound sound in bank.All)
+            Check.That(sound.What.Length > 0, $"The library says what \"{sound.Name}\" is, for the list of renders.");
         foreach (string ui in UiSounds.Names)
             Check.That(bank.Named(ui)!.Ui, $"The interface's \"{ui}\" is heard in the middle, as the interface's.");
     }
@@ -144,6 +146,31 @@ public static class SoundTests
         Check.Equal(1, scape.Played, "Only the near one was played.");
         session.Sounds.At("no.such.sound", ex, ey);
         Check.Equal(1, scape.Unknown, "A name the library does not have is counted, for tests to catch.");
+    }
+
+    [Test]
+    public static void HearingMakesNothingNew()
+    {
+        // The game's thread, hearing the world and the interface and posting to the mixer: nothing made a sound.
+        var mixer = new Mixer(Library.Value);
+        var scape = new Soundscape(Library.Value, mixer, 8);
+        // A session of its own: Play's keeps a list of what it heard, which grows.
+        var session = new GameSession(Room.ToWorld(), new Mulberry32(1), 2.5 * TS, 2.5 * TS);
+        scape.Listen(session);
+        var block = new float[Mixer.Block * 2];
+        void Hear(int times)
+        {
+            for (int i = 0; i < times; i++)
+            {
+                session.Sounds.At(TileSounds.ByFamily["stone"].Break, session.Player.Body.X + i % 40 * 4, session.Player.Body.Y);
+                scape.Ui(UiSounds.Click);
+                if (i % 8 == 0) mixer.Render(block);
+            }
+        }
+        Hear(200);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Hear(1000);
+        Check.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before, "Hearing a thousand sounds of the world and the interface makes nothing.");
     }
 
     [Test]
