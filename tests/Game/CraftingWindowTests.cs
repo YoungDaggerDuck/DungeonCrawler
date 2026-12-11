@@ -213,6 +213,40 @@ public static class CraftingWindowTests
     }
 
     [Test]
+    public static void EveryPartOfTheCraftingWindowIsNamedAmongWhatCovers()
+    {
+        // Layout.Covers is what the camera asks to keep the player clear on every frame: it names every part shown.
+        foreach ((int w, int h) in Windows)
+        {
+            Layout layout = Layout.For(w, h, forCrafting: true);
+            foreach ((string name, Rect at, _) in layout.Parts(Crafting))
+                Check.That(layout.Covers(at, Crafting), $"At {w} by {h}, the {name} is among what covers the world.");
+            Check.That(layout.Covers(layout.CraftingGap, Crafting), $"At {w} by {h}, and so is the gap between the inventory and it.");
+            Check.That(!layout.Covers(layout.CraftingPanel, Open.Bag), $"At {w} by {h}, with it shut, where it would be covers nothing.");
+        }
+    }
+
+    [Test]
+    public static void AClickInAGapBetweenThePanelsThrowsNothing()
+    {
+        var h = new Hands(NewGame.Start(1));
+        h.For(0.2).Say("/give stone 5").For(0.1);
+        h.Tap(Keys.C).For(0.3);
+        Layout l = h.Layout;
+        Rect pageGap = new(l.BagPanel.X, l.PagePanel.Bottom, l.BagPanel.W, l.BagPanel.Y - l.PagePanel.Bottom);
+        foreach ((string name, Rect gap) in new[] { ("the gap between the inventory and the crafting window", l.CraftingGap), ("the gap between the page and the inventory", pageGap) })
+        {
+            h.ClickAt(l.Slots[h.Player.Bag.SlotOf(Items.Stone)]);
+            Check.That(!h.Player.Bag.Lifted.IsEmpty, "A stack of stone is lifted.");
+            Check.That(gap.W >= l.Scale && gap.H >= l.Scale, $"There is {name} ({gap}).");
+            h.ClickAt(gap).Frame();
+            Check.That(!h.Player.Bag.Lifted.IsEmpty && h.Player.Bag.CountOf(Items.Stone) == 5, $"A click in {name}, with a stack lifted, throws nothing.");
+            h.ClickAt(l.Slots[20]).Frame();
+            Check.That(h.Player.Bag.Lifted.IsEmpty, "The stack is put down again.");
+        }
+    }
+
+    [Test]
     public static void AHeldClickOnMakeNeverReachesTheWorld()
     {
         var h = new Hands(NewGame.Start(1));
