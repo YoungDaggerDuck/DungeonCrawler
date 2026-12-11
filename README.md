@@ -9,9 +9,14 @@ It is written in C# on .NET 10 and FNA, with a small engine of its own. Every pi
 ## To play
 
 Download a build from the latest run of CI (`sandbox-win-x64` or `sandbox-linux-x64`), or build it
-(`CLAUDE.md` says how) and start `build/bin/Game.Client/release/sandbox --seed 1`.
+(`CLAUDE.md` says how) and start `build/bin/Game.Client/release/sandbox`.
+
+Your world is saved as you play, every 45 seconds and when you close the window, and the game goes on with it
+the next time. It is kept in `%APPDATA%\sandbox` on Windows and `~/.local/share/sandbox` on Linux (`--data
+folder` keeps it elsewhere). `--seed n` plays a fresh world of that seed that is never saved.
 
 - W A S D walks. The pointer aims. The left button uses what is held. 1 to 0 and the wheel choose the slot.
+  Escape saves and leaves.
 - You start in a torch-lit hall with a pick, eight torches, a sword and a bow.
 - Hold the left button on earth to dig it, and walk over what falls. Stone is too hard for this pick.
 - Something lives behind the fence to the east. It cannot get out until you take a fence down.

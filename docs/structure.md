@@ -8,7 +8,7 @@ this says where.
 
 | Project | Holds | May use |
 | --- | --- | --- |
-| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, the test runner | .NET, StbTrueTypeSharp's source files |
+| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, files kept for the player and JSON read field by field, the test runner | .NET, StbTrueTypeSharp's source files |
 | `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, the window GPU tests run in | Engine.Core, FNA |
 | `src/Game.Sim` | Content, Worlds, Gen, Sim, Saves: everything that happens | Engine.Core |
 | `src/Game.Client` | Art, Rendering, Ui, Audio, Input, Program: everything that is seen and heard | all of the above |
@@ -35,6 +35,7 @@ Game.Sim/Content     what things are: tables of records. Data only            Ti
 Game.Sim/Worlds      tiles in chunks, the one door for change                 World.cs, Chunk.cs
 Game.Sim/Gen         worlds from a seed; maps written as text                 Plan.cs, ChunkGen.cs, StartRoom.cs, TextMap.cs
 Game.Sim/Sim         the session and its systems: everything that happens       GameSession.cs, Player.cs, Body.cs
+Game.Sim/Saves       worlds kept in files: opening, saving, region files        SavedGame.cs, Saving.cs, Regions.cs
 ------------------   the compiler holds this line
 Game.Client/Art      every picture of a thing, painted in code                ArtLibrary.cs is the one door
 Game.Client/Art/Terrain  ground and walls, painted from the world             TerrainPainter.cs, TerrainLooks.cs
@@ -297,7 +298,8 @@ Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInThe
 to chunk, so chunks come out the same in any order. Each part of the plan has a generator of its own, seeded
 from the seed and the part's number. Nothing in `Game.Gen` takes a sine, a cosine or a power. `Generation`
 (a system of the session) makes chunks as the player comes near, a few to a tick, and puts what lives in a
-chunk there when it is made.
+chunk there when it is made; a chunk made before and put away is brought back instead, and nothing is put in
+it again.
 Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
 
 ### A set piece is a map written as text, stamped in by each chunk it touches
@@ -305,6 +307,61 @@ Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `src/Game.Sim/Sim/Generatio
 `StartRoom.Map` is rows of letters; `?` leaves whatever the cave has. `ChunkGen.Tile` asks it last, so it
 overrules the cave. The plan keeps passages from crossing it.
 Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `ChunkGen.cs`.
+
+### A kept file is written whole, and read with the copy before it
+
+`Storage.Write` writes a file beside its old self, flushes it to the disk and moves it into place, keeping the
+old one as `.bak`. `Storage.Read` takes a function that throws `InvalidDataException` for bytes it cannot
+read; it tries the file, then the `.bak`, and sets aside what it could not read under a name nothing writes
+to. Errors of the file system are thrown, not taken for unreadable files. The engine knows nothing of what
+is in the files.
+Shown by: `src/Engine.Core/Platform/Storage.cs`, `tests/Engine/StorageTests.cs`, decision 0024.
+
+### Small state is JSON, read field by field with a default for each
+
+Written by hand with `Utf8JsonWriter`, one line to a field; read by hand with `JsonFields`, each field with
+its default beside its name. A field missing is noted quietly, one of the wrong kind is noted as lost, one not
+known is left alone and noted; the notes are how a loader says what it could not read. Things go by name,
+never by id. Doubles come back to the bit.
+Shown by: `src/Engine.Core/Platform/JsonFields.cs`, `src/Game.Sim/Saves/ThingsJson.cs`, `WorldJson.cs`,
+`src/Game.Client/Program/Settings.cs`, `tests/Engine/JsonFieldsTests.cs`, decision 0025.
+
+### The world is put away, and brought back as it was left
+
+`Keeping` puts away every chunk more than five chunks from the player, with the creatures and drops in it, into
+the session's `IChunkKeeper`, and steps creatures and drops only within four. `Generation` asks it to bring
+a chunk back before it would make one. The simulation knows only the seam; `KeptAside` keeps chunks in
+memory, `Game.Saves.Regions` in region files.
+Shown by: `src/Game.Sim/Sim/Keeping.cs`, `IChunkKeeper.cs`, `KeptAside.cs`, `Generation.cs`,
+`src/Game.Sim/Saves/Regions.cs`, `tests/Game/SavingTests.cs`, decision 0026.
+
+### A save is copied on the main thread and written by a worker
+
+`Saving` asks `Regions.Snapshot` for copies of the chunks changed since they were written, and `WorldJson` for
+`world.json`'s bytes, in a moment; a worker packs the chunks into region files (`RegionFile`, `ChunkRecord`)
+and writes them, `world.json` last. One save at a time. When it is done, `Regions.Saved` marks what it wrote
+and lets go of what was kept in memory only until then. The worker never touches the session.
+Shown by: `src/Game.Sim/Saves/Saving.cs`, `SaveJob.cs`, `SaveResult.cs`, `Regions.cs`, decision 0024.
+
+### Saved, loaded and played on is played straight through
+
+The session's `Hash` covers everything that decides what happens next (`Hashing.cs`). A scripted run is played
+straight through, and saved, loaded and played on from several moments; the hashes agree at the moment of
+loading and at the end. A field of state not saved, or not hashed, breaks it.
+Shown by: `src/Game.Sim/Sim/Hashing.cs`, `tests/Game/SavingTests.cs`.
+
+### A test that writes files has a folder of its own
+
+`new TempFolder(name)` is an empty folder under `build/tmp`, taken away when the test is done. A test of the
+window's saving gives `App.Open` that folder with `--data`, and the seed new worlds get.
+Shown by: `tests/Support/TempFolder.cs`, `tests/Game/SavedWindowTests.cs`.
+
+### The player is told in a sentence, and the console in full
+
+What went wrong is a short sentence for the player, shown at the top of the window a while (`Notices`,
+`NoticeView`); the reasons the files gave go apart, to the console (`OpenedWorld.Details`,
+`Regions.Details`, `Playing.Details`).
+Shown by: `src/Game.Client/Ui/Notices.cs`, `NoticeView.cs`, `src/Game.Sim/Saves/SavedGame.cs`.
 
 ### Golden worlds are pinned on purpose
 

@@ -40,7 +40,9 @@ if $everything; then rm -rf build/shots; fi
 windowed "build/bin/Tests/release/Tests$exe" "$@"
 
 if $everything; then
-    windowed "build/bin/Game.Client/release/sandbox$exe" --shot build/shots/window.png --frames 3 --calm
+    # A fresh world of seed 1, never saved: the shot is the same every time, and the player's own data
+    # folder is not touched.
+    windowed "build/bin/Game.Client/release/sandbox$exe" --seed 1 --shot build/shots/window.png --frames 3 --calm
     "build/bin/Game.Client/release/sandbox$exe" --overview build/shots/overview.png
     echo "check: saved build/shots/window.png and build/shots/overview.png"
     echo "check: the art lab's report and sheets are in build/artlab (docs/art/process.md)"

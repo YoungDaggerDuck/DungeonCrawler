@@ -16,7 +16,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   names side-view and farming sandboxes as inspiration. Inspiration only: nothing is copied from any game.
 - **Where a decision record changes what the guide says, the record is what the code follows.** So far:
   walls (§5.1, §5.5: decisions 0012, 0021, 0022 and 0023), terrain art (§6: 0013, 0022 and 0023), light on
-  walls (§5.9: 0014 and 0021), outlines (§6: 0015).
+  walls (§5.9: 0014 and 0021), outlines (§6: 0015). Saving follows §8.9 with decisions 0024 (the files, what
+  is and is not saved, a save that did not finish), 0025 (JSON read field by field) and 0026 (the world put
+  away: §8.6's active area, and a keeper of chunks).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -54,11 +56,14 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
-  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot, Escape leaves. A gamepad
-  works too.
-- The game: `build/bin/Game.Client/release/sandbox`, with `--seed n` (the world; 1 if not given), `--data folder`,
-  `--calm`, `--shot out.png --frames n`, `--overview out.png` (the seed's whole first area), `--help`. With no screen on Linux, start it as
-  `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --shot out.png`.
+  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot, Escape saves and leaves. A
+  gamepad works too.
+- The game: `build/bin/Game.Client/release/sandbox`. With no `--seed` it goes on with the world played last
+  in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or begins one there,
+  and saves it every 45 s of play and on closing. `--seed n` plays a fresh world of that seed, never saved.
+  Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (the seed's whole first area; seed 1 if
+  none), `--help`. With no screen on Linux, start it as
+  `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
 - A test is a public static method marked `[Test]`, or `[GpuTest]` for one that takes the `Renderer2D`.
   Checks are `Check.That(ok, "…")` and `Check.Equal(expected, actual, "…")`, the message a sentence saying
   what should be true.
@@ -66,7 +71,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 ## Where things go
 
 ```
-src/Engine.Core/    numbers, noise, colour, the CPU canvas, PNG, fonts, the test runner   (.NET only)
+src/Engine.Core/    numbers, noise, colour, the CPU canvas, PNG, fonts, storage, JSON fields, the test runner   (.NET only)
 src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input               (Engine.Core, FNA)
 src/Game.Sim/       Content · Worlds · Gen · Sim · Saves                                 (Engine.Core only)
 src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program                       (all of the above)
@@ -159,8 +164,23 @@ files that show them. A new pattern is written into it in the same pull request.
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes.
-- **The window plays `NewGame.Start(seed)`**: the seed's world, made chunk by chunk as the player walks, with
-  what a new player carries. `DemoWorld` is only the art lab's fixed scene now.
+- **The window plays a saved world** (`App.Open`): the one played last, or a new one (`SavedGame` in
+  `Game.Sim/Saves`), made chunk by chunk as the player walks. With `--seed` it plays `NewGame.Start(seed)`,
+  never saved. `DemoWorld` is only the art lab's fixed scene now.
+- **Tests never touch the player's own data folder.** A test that saves uses a `TempFolder` (under
+  `build/tmp`) and `--data`; `App.Open` takes the seed a new world gets, so a test plays the same world every
+  time. Tests play far faster than real time: a test of a save on the worker waits for it (`Saving.Busy`).
+- **Everything that decides what happens next is saved and hashed.** A new field of the player, a creature,
+  a drop or the session goes into `ThingsJson`/`WorldJson` with a default and into `Hashing`, or
+  `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails. Shots in flight and struck tiles are not
+  saved (decision 0024): that test saves only at moments with none.
+- **The world is put away** (decision 0026). Chunks more than `Keeping.Loaded` (5) chunks from the player's
+  leave the world, with their creatures and drops, and come back as they were; creatures and drops beyond
+  `Keeping.Active` (4) are not stepped. Count chunks made with `Generation.Made`, not `World.ChunkCount`.
+  `Game.Sim` knows only `IChunkKeeper`; `Game.Saves.Regions` is the keeper of a saved world.
+- **A save copies on the main thread and writes on a worker** (`Saving`). The worker sees only copies and
+  region files as read, which never change; `Regions` is touched on the main thread alone. Region files are
+  written first, `world.json` last, and a region file from a later save than `world.json` is not trusted.
 - **Generation must give the same bits on every machine.** Nothing in `Game.Gen` takes a sine, a cosine or a
   power, and each part of the plan draws from a generator of its own. The golden worlds (`GenTests`) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
