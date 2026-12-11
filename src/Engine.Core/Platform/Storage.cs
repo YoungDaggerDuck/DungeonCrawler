@@ -10,7 +10,8 @@
 // .bak stays the copy kept before. Loaded.cs is what a read gives back. WriteOver writes a file whole in place
 // of one not worth keeping as that copy, and leaves the .bak as it is.
 //
-// Hold keeps a file open so that no other copy of the game can hold it: a world being played.
+// Hold keeps a file open so that no other copy of the game can hold it: a world being played. It tells a file
+// another holds (null) from one the file system will not let be made or opened (it throws).
 //
 // The engine knows nothing of what is in the files: a caller hands in the bytes to write, and a function that
 // reads bytes and throws InvalidDataException for what it cannot read.
@@ -170,7 +171,9 @@ public sealed class Storage
     /// <summary>
     /// Holds a file open so that no other copy of the game can hold it while this one does: the world being
     /// played. Nothing if another holds it already. Letting go of what comes back lets go of the file; so does
-    /// the process ending, however it ends. The file is made if it is not there, and its folder too.
+    /// the process ending, however it ends. The file is made if it is not there, and its folder too. It is
+    /// opened for reading only, which is all holding needs, so a file left by another user can still be held.
+    /// A file system that will not let it be made or opened throws (IOException, UnauthorizedAccessException).
     /// </summary>
     public static FileStream? Hold(string path)
     {
@@ -178,13 +181,22 @@ public sealed class Storage
         if (folder != null) Directory.CreateDirectory(folder);
         try
         {
-            return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            return new FileStream(path, FileMode.OpenOrCreate, FileAccess.Read, FileShare.None);
         }
-        catch (IOException) when (File.Exists(path))
+        catch (IOException e) when (IsHeldElsewhere(e))
         {
             return null;
         }
     }
+
+    /// <summary>
+    /// True if an IOException says that another holds the file: a sharing or lock violation on Windows (32,
+    /// 33), and on Linux and macOS the lock that opening with no sharing takes, refused (EWOULDBLOCK: 11, 35).
+    /// </summary>
+    public static bool IsHeldElsewhere(IOException e) =>
+        e.GetType() == typeof(IOException) && (OperatingSystem.IsWindows()
+            ? (e.HResult & 0xFFFF) is 32 or 33
+            : e.HResult == (OperatingSystem.IsMacOS() ? 35 : 11));
 
     /// <summary>True for what a reading function throws for bytes it cannot read, as against a failing file system.</summary>
     public static bool IsUnreadable(Exception e) =>
@@ -201,6 +213,7 @@ public sealed class Storage
         for (int n = 2; File.Exists(aside) || Directory.Exists(aside); n++)
             aside = path + SetAsideMark + stamp + "-" + n.ToString(CultureInfo.InvariantCulture);
         File.Move(path, aside);
+        if (Path.GetDirectoryName(Path.GetFullPath(path)) is { } folder) FolderSync.Flush(folder);
         return aside;
     }
 }

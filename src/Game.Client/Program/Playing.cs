@@ -42,7 +42,7 @@ public sealed class Playing
     /// <summary>The most ticks a frame runs while time passes at once: ten seconds of the game.</summary>
     public const int MostPassingTicks = 600;
 
-    /// <summary>The same in full, with the reasons the files gave: the window writes them to the console.</summary>
+    /// <summary>Every notice again, with the reasons the files gave where there are some: the window writes them to the console.</summary>
     public List<string> Details { get; } = [];
 
     /// <summary>Where the world lands on the screen: made by the last Compose, read by the next Update for the pointer.</summary>
@@ -116,11 +116,16 @@ public sealed class Playing
         return result;
     }
 
-    // What saving has to tell the player, and its details.
+    // What saving has to tell the player, and its details. Every notice is in Details too, which the window
+    // writes to the console: alone, or with the reasons saving gave where it gave some.
     void Tell()
     {
         if (Saving == null) return;
-        foreach (string problem in Saving.Regions.Problems) Notices.Add(problem);
+        foreach (string problem in Saving.Regions.Problems)
+        {
+            Notices.Add(problem);
+            if (!Saving.Regions.Details.Any(d => d.StartsWith(problem, StringComparison.Ordinal))) Details.Add(problem);
+        }
         Details.AddRange(Saving.Regions.Details);
         Saving.Regions.Problems.Clear();
         Saving.Regions.Details.Clear();

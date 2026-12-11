@@ -11,11 +11,14 @@
 //
 // A region file that cannot be read just now (another program holds it) is never taken for lost: its chunks
 // are not made over and it is not written over; they come back once it can be read, and a save waits until
-// then. One that cannot be read at all has been set aside by Storage, and its chunks are made again from the
-// seed. A region file is read from the disk only if this session has not written it (what it writes, it
-// keeps as written), so one from a save later than the world's at opening did not finish, and is refused:
-// SavedGame sets every such file aside before the session begins, and this refuses any it could not look at
-// then (decision 0024).
+// then. It is tried again every half second of play, never by waiting on the main thread, and if it still
+// cannot be read after a few tries the player is told plainly that part of the world cannot be reached. One
+// that cannot be read at all has been set aside by Storage, and its chunks are made again from the seed.
+//
+// A region file is read from the disk only if this session has not written it (what it writes, it keeps as
+// written), so one from a save later than the world's at opening did not finish, and is refused: SavedGame
+// sets every such file aside before the session begins, and this refuses any it could not look at then
+// (decision 0024).
 //
 // Everything here runs on the main thread. What a save's worker is given (SaveJob) are copies, and region
 // files as read, which never change.
@@ -30,8 +33,11 @@ namespace Game.Saves;
 
 public sealed class Regions : IChunkKeeper
 {
-    /// <summary>Milliseconds before a region file that could not be read just now is tried again.</summary>
-    public const int RetryAfter = 500;
+    /// <summary>Ticks of play before a region file that could not be read just now is tried again: half a second.</summary>
+    public const int RetryAfter = 30;
+
+    /// <summary>Tries in a row after which the player is told plainly that a region file cannot be reached.</summary>
+    public const int TriesBeforeUnreachable = 6;
 
     // When a chunk last changed, and which change was last written. Changed is a count of changes in this
     // session, so a later change always has a larger number. A chunk with no stamp is as its file holds it.
@@ -47,7 +53,8 @@ public sealed class Regions : IChunkKeeper
     readonly Dictionary<(int X, int Y), Stamp> stamps = [];
     readonly HashSet<(int X, int Y)> handedOut = [];
     readonly Dictionary<(int X, int Y), RegionData?> known = [];
-    readonly Dictionary<(int X, int Y), long> notNowUntil = [];
+    readonly Dictionary<(int X, int Y), long> retryAt = [];
+    readonly Dictionary<(int X, int Y), int> failedTries = [];
     readonly HashSet<(int X, int Y)> heldBySave = [];
     readonly HashSet<string> told = [];
     readonly List<(int X, int Y)> stale = [];
@@ -85,6 +92,9 @@ public sealed class Regions : IChunkKeeper
 
     /// <summary>How many times a region file that was there has been read from the disk.</summary>
     public int Reads { get; private set; }
+
+    /// <summary>How many times the file system has refused to let a region file be read: each try of one held.</summary>
+    public int Refused { get; private set; }
 
     /// <summary>How many chunks are marked as changed since they were last written.</summary>
     public int Unwritten => stamps.Count(s => s.Value.Changed > s.Value.Saved);
@@ -219,56 +229,57 @@ public sealed class Regions : IChunkKeeper
     /// <summary>
     /// A region's file as read, or nothing if there is none or it could not be read at all: then what was in
     /// it is made again from the seed, and the player is told. Read once, and kept. If it cannot be read just
-    /// now (another program holds it), or a newer game wrote it, nothing is kept and notNow says so: it is
-    /// tried again in a moment, and nothing of it is made or written meanwhile.
+    /// now (another program holds it), or a newer game wrote it, nothing is kept and notNow says so, and
+    /// nothing of it is made or written meanwhile. A file that cannot be read just now is tried once, never by
+    /// waiting, and not again for RetryAfter ticks of play unless now (a save asks): the wait is counted in
+    /// ticks, not by the clock, so that what a tick does never hangs on the time of day.
     /// </summary>
-    RegionData? Region(int rx, int ry, out bool notNow)
+    RegionData? Region(int rx, int ry, out bool notNow, bool now = false)
     {
         notNow = false;
         var place = (rx, ry);
         if (known.TryGetValue(place, out RegionData? data)) return data;
-        if (notNowUntil.TryGetValue(place, out long until) && Environment.TickCount64 < until)
+        long tick = session?.TickNo ?? 0;
+        if (retryAt.TryGetValue(place, out long at) && (at == long.MaxValue || !now && tick < at))
         {
             notNow = true;
             return null;
         }
         string path = PathOf(rx, ry);
-        for (int attempt = 1; ; attempt++)
+        try
         {
-            try
-            {
-                if (Storage.Exists(path)) Reads++;
-                Loaded<RegionData> loaded = Storage.Read(path, bytes => RegionFile.Read(bytes, opened));
-                if (loaded.Problem != null)
-                    Tell(loaded.Read
-                        ? "Part of the world could not be read, so the copy saved before it was used."
-                        : "Part of the world could not be read, and will be made again from the seed.", loaded.Problem);
-                data = loaded.Read ? loaded.Value : null;
-                if (data != null) TellUnknown(data.Names);
-                known[place] = data;
-                notNowUntil.Remove(place);
-                return data;
-            }
-            catch (NotSupportedException e)
-            {
-                // A newer game's: never taken for lost, never written over.
-                notNowUntil[place] = long.MaxValue;
-                TellOnce("Part of the world was saved by a newer version of the game, and cannot be played here.", $"{RegionFile.NameOf(rx, ry)}: {e.Message}");
-                notNow = true;
-                return null;
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                if (attempt < 3)
-                {
-                    Thread.Sleep(15);
-                    continue;
-                }
-                notNowUntil[place] = Environment.TickCount64 + RetryAfter;
-                TellOnce("Part of the world cannot be read just now. It will be tried again.", $"{RegionFile.NameOf(rx, ry)}: {e.Message}");
-                notNow = true;
-                return null;
-            }
+            if (Storage.Exists(path)) Reads++;
+            Loaded<RegionData> loaded = Storage.Read(path, bytes => RegionFile.Read(bytes, opened));
+            if (loaded.Problem != null)
+                Tell(loaded.Read
+                    ? "Part of the world could not be read, so the copy saved before it was used."
+                    : "Part of the world could not be read, and will be made again from the seed.", loaded.Problem);
+            data = loaded.Read ? loaded.Value : null;
+            if (data != null) TellUnknown(data.Names);
+            known[place] = data;
+            retryAt.Remove(place);
+            failedTries.Remove(place);
+            return data;
+        }
+        catch (NotSupportedException e)
+        {
+            // A newer game's: never taken for lost, never written over, never tried again.
+            retryAt[place] = long.MaxValue;
+            TellOnce("Part of the world was saved by a newer version of the game, and cannot be played here.", $"{RegionFile.NameOf(rx, ry)}: {e.Message}");
+            notNow = true;
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Refused++;
+            int tries = failedTries[place] = failedTries.GetValueOrDefault(place) + 1;
+            retryAt[place] = tick + RetryAfter;
+            string detail = $"{RegionFile.NameOf(rx, ry)}: {e.Message}";
+            if (tries == 1) TellOnce("Part of the world cannot be read just now. It will be tried again.", detail);
+            if (tries == TriesBeforeUnreachable)
+                TellOnce("Part of the world cannot be reached, since its file cannot be read. It stays out of reach until the file can be read.", detail);
+            notNow = true;
+            return null;
         }
     }
 
@@ -300,7 +311,7 @@ public sealed class Regions : IChunkKeeper
         {
             (int rx, int ry, _) = RegionFile.Place(place.X, place.Y);
             if (regions.ContainsKey((rx, ry))) continue;
-            RegionData? before = Region(rx, ry, out bool unreadable);
+            RegionData? before = Region(rx, ry, out bool unreadable, now: true);
             if (unreadable)
             {
                 notNow = $"{RegionFile.NameOf(rx, ry)} could not be read just now, and is not written over unread";
