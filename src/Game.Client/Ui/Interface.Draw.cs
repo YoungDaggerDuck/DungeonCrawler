@@ -42,8 +42,8 @@ public sealed partial class Interface
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
-        if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
+        if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 
         if (bagOpen && !bag.Lifted.IsEmpty)

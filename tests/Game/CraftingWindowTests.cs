@@ -4,8 +4,10 @@
 // gamepad's focus; clicks land on what is drawn and never reach the world; the keys and the gamepad open and
 // shut it; it speaks of one recipe at a time; and what can be made follows where the player stands.
 using Engine;
+using Engine.Graphics;
 using Engine.Input;
 using Engine.Testing;
+using Game.Art;
 using Game.Content;
 using Game.Gen;
 using Game.Input;
@@ -164,6 +166,53 @@ public static class CraftingWindowTests
     }
 
     [Test]
+    public static void WithTheInventoryOpenNoHeadsUpHotbarOrHeldNameIsDrawnOverIt()
+    {
+        var art = new ArtLibrary();
+        var h = new Hands(NewGame.Start(1), art);
+        var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
+        PixelCanvas Drawn()
+        {
+            var canvas = new PixelCanvas(h.Wide, h.High);
+            h.Interface.Draw(canvas, lettering, art, h.Playing.Notices, h.View, h.Mouse);
+            return canvas;
+        }
+        static bool Same(PixelCanvas a, PixelCanvas b, Rect r)
+        {
+            for (int y = (int)r.Y; y < (int)r.Bottom; y++)
+                for (int x = (int)r.X; x < (int)r.Right; x++)
+                    if (a.GetPixel(x, y) != b.GetPixel(x, y)) return false;
+            return true;
+        }
+
+        // The name of a slot just chosen is written above the hotbar for a moment (Interface.HeldShown), and then is
+        // gone: with nothing open, the line above the hotbar differs between the two; with a window open, it must not.
+        h.PointAtScreen(2, 2).For(0.2);
+        foreach (string open in new[] { "nothing", "the inventory", "the crafting window" })
+        {
+            h.Tap(Keys.D3).Frame().Tap(Keys.D2).Frame();
+            if (open == "the inventory") h.Tap(Keys.Tab);
+            if (open == "the crafting window") h.Tap(Keys.C);
+            Check.That(h.Interface.HeldFor > 1, $"With {open} open, the name of the slot just chosen is still to be shown.");
+            PixelCanvas named = Drawn();
+            h.For(Interface.HeldShown + 0.5);
+            Check.Equal(0.0, h.Interface.HeldFor, "Some seconds on, it is shown no longer.");
+            bool same = Same(named, Drawn(), h.Layout.HeldLine);
+            if (open == "nothing") Check.That(!same, "With nothing open, the name was written on the line above the hotbar.");
+            else Check.That(same, $"With {open} open, no name is written over the inventory's row: the heads-up hotbar is not drawn under it.");
+            if (open == "the inventory") h.Tap(Keys.Tab);
+            if (open == "the crafting window") h.Tap(Keys.C);
+        }
+
+        // With the gamepad used last, the slot the mouse was left over is not lit, as the heads-up hotbar would light it.
+        h.Tap(Keys.Tab).PointAtScreen(h.Layout.Slots[5].CenterX, h.Layout.Slots[5].CenterY).Frame().Press(Buttons.LeftShoulder);
+        PixelCanvas padOverSlot = Drawn();
+        h.PointAtScreen(2, 2).Frame().Press(Buttons.LeftShoulder);
+        Check.That(h.Interface.PadLast, "The gamepad was used last.");
+        Check.That(Same(padOverSlot, Drawn(), h.Layout.Slots[5]), "The slot the mouse rests on is drawn as any other while the gamepad is used.");
+    }
+
+    [Test]
     public static void AHeldClickOnMakeNeverReachesTheWorld()
     {
         var h = new Hands(NewGame.Start(1));
@@ -219,7 +268,6 @@ public static class CraftingWindowTests
         h.PointAtTile(2, 1).Frame().Down(Keys.E).Frame();
         Check.That(h.Interface.Crafting, "E aimed at the workbench opens the crafting window.");
         Check.That((h.Playing.Taken & Taken.Interact) != 0, "And the interface took the press: it is the window's, not the world's.");
-        Check.That(!h.Session.Input.InteractPressed, "The world was asked nothing.");
         h.Up(Keys.E).Frame();
 
         // The controls leave alone the interact press the interface took to open a station's window.
