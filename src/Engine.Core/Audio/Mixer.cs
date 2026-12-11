@@ -53,9 +53,10 @@ public sealed partial class Mixer
     /// out and the block it carried it out in, up to that many (Logged), so a test can give the same orders to
     /// another mixer offline.
     /// </summary>
-    public Mixer(SoundBank bank, int logRoom = 0)
+    public Mixer(SoundBank bank, SongBook? songs = null, int logRoom = 0)
     {
         this.bank = bank;
+        this.songs = songs ?? SongBook.Empty;
         if (logRoom > 0)
         {
             log = new MixOrder[logRoom];
@@ -64,6 +65,8 @@ public sealed partial class Mixer
     }
 
     public SoundBank Bank => bank;
+
+    public SongBook Songs => songs;
 
     /// <summary>What it counts, as of the end of the last block (each number read on its own, never waited for).</summary>
     public MixCounters Counters => new(

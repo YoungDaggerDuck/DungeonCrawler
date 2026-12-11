@@ -77,7 +77,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
 
         // Sound plays on SDL's thread from here on; with no device the game is silent, and says why once. The
         // soundscape chooses takes and strays with a source of its own, seeded anew each time.
-        mixer = new Mixer(SoundLibrary.Make());
+        mixer = new Mixer(SoundLibrary.Make(), Music.Make());
         sound = AudioOut.Open(mixer);
         var soundscape = new Soundscape(mixer.Bank, sound.Playing ? mixer : null, unchecked((uint)Environment.TickCount64));
         running = new Running(options, art, 1280, 720, sound: soundscape);

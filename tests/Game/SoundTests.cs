@@ -211,7 +211,7 @@ public static class SoundTests
         play.Player.Train(Skill.Walking, 1_000_000);
         h.For(0.2);
 
-        var heard = new HashSet<string>(Enumerable.Range(0, mixer.Logged).Select(i => bank[mixer.LoggedAt(i).Order.Sound].Name));
+        var heard = new HashSet<string>(Enumerable.Range(0, mixer.Logged).Select(i => mixer.LoggedAt(i).Order).Where(o => o.Kind == MixKind.Play).Select(o => bank[o.Sound].Name));
         foreach (string name in new[] { "dig.earth", "break.earth", "swing.light", "pickup", "step.earth", "place.earth", "swing.blade", "hurt.beast", "ui.open", "ui.click", "ui.shut", "level.up" })
             Check.That(heard.Contains(name), $"\"{name}\" was heard in the game (heard: {string.Join(", ", heard.Order())}).");
         Check.Equal(0, scape.Unknown, "Every sound the game made is in the library.");

@@ -269,7 +269,12 @@ public static class MixerTests
     public static void TheMixersThreadMakesNothingAsItRuns()
     {
         SoundBank bank = Bank();
-        var mixer = new Mixer(bank);
+        var flute = new Instrument { Name = "flute", Partials = [(1, 1, 0), (2, 0.2, 0.5)], Detune = 8, VibratoCents = 10, Breath = 0.1, Corner = 3000 };
+        var songs = new SongBook([flute], [
+            ("a", "tempo: 240\nbeat: 2\nbar: 4\nchords: C - Am - | F - G7 -\nnotes flute: C5 E5 - G5 | A5 - . F5\narp flute 4: 1 2 3 4\npad flute 3:"),
+            ("b", "tempo: 200\nbeat: 2\nbar: 4\nchords: Dm - - -\nnotes flute: D5 - F5 A5"),
+        ]);
+        var mixer = new Mixer(bank, songs);
         var block = new float[Mixer.Block * 2];
         void Run(int blocks)
         {
@@ -278,6 +283,7 @@ public static class MixerTests
                 mixer.Post(MixOrder.Play(b % 4, b & 1, 1 + b % 3 * 0.1, 0.5, (b % 7 - 3) / 3.0));
                 if (b % 50 == 0) mixer.Post(MixOrder.Volume(Bus.Sounds, b % 100 == 0 ? 0.5 : 1));
                 if (b % 90 == 0) mixer.Post(MixOrder.StopAll(Bus.Sounds));
+                if (b % 120 == 0) mixer.Post(MixOrder.Song(b / 120 % 3 - 1)); // a song, another, silence, in turn
                 mixer.Render(block);
                 _ = mixer.Counters;
             }
@@ -286,7 +292,7 @@ public static class MixerTests
         long before = GC.GetAllocatedBytesForCurrentThread();
         Run(1000);
         long made = GC.GetAllocatedBytesForCurrentThread() - before;
-        Check.Equal(0L, made, "A thousand blocks with orders, voices giving way, stops and volumes make nothing.");
+        Check.Equal(0L, made, "A thousand blocks with orders, voices giving way, stops, volumes and songs that change make nothing.");
     }
 
     [Test]

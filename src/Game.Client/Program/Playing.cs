@@ -74,6 +74,7 @@ public sealed class Playing
         if (sound != null)
         {
             sound.Listen(session);
+            sound.PlaySong(Music.Cave);
             Interface.Cue += sound.Ui;
         }
     }

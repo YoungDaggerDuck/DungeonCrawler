@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-Step 5: songs as text, instruments, the two pieces, music by place.
+Step 6: volumes in the settings and the pause menu, the counters, the renders.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
@@ -33,6 +33,15 @@ Step 5: songs as text, instruments, the two pieces, music by place.
   edge of hearing at 22 tiles, own `Mulberry32`, counts played/too far/unknown); `UiSounds` and
   `Interface.Cue` (click, open, shut); `Running`/`Playing`/`Hands` take a soundscape; `App` makes the library.
   Tests: `tests/Game/SoundTests.cs` (7).
+
+- Step 5: songs as text. Engine: `Song.Parse` (settings, `chords`, `notes`, `arp`, `bass`, `pad`, `|` lines
+  going on, `#` comments at the start of a word; every bar counted, a slip named with its part and bar),
+  `Song.Names` (notes, ten kinds of chord), `Score`, `SongNote`, `SongBook` (instruments by name), `Instrument`
+  (partials, envelope, detune, vibrato, breath, low-pass), `SineTable`, `NoteVoice`, `Mixer.Music` (a song
+  played as it goes, sample-exact note starts, loops; a new song fades the old over 2 s; 64 notes).
+  Game: `Music` (five instruments; `Music.Cave.cs`, `Music.Title.cs`: 16 bars each, our own), the soundscape's
+  `PlaySong` (title on the title, cave in a world). Tests: `tests/Engine/SongTests.cs` (5),
+  `tests/Game/MusicTests.cs` (3), the mixer's no-allocation test now changes songs.
 
 ## Next
 Steps 3 to 7 of the brief.

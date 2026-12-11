@@ -4,6 +4,7 @@
 // is chosen and the pitch strays, with a random source of its own, never the session's, so that listening
 // changes nothing of what happens. What it decides it posts to the mixer as an order (Engine.Audio's Mixer),
 // which plays it on its own thread; with no mixer (no device), it decides and posts nothing.
+// It also chooses the music, by place: the title's song on the title, the cave's in a world (Music.cs).
 // It makes nothing as it hears: the handler is made once, the names are looked up, the orders are structs.
 
 using Engine;
@@ -56,6 +57,20 @@ public sealed class Soundscape
         if (session != null) session.Sounds.Heard -= heard;
         session = next;
         if (session != null) session.Sounds.Heard += heard;
+    }
+
+    /// <summary>The song playing, by name, or "" for none.</summary>
+    public string Song { get; private set; } = "";
+
+    /// <summary>
+    /// Plays the song of a place (Music: the title, the cave), fading out the one before; the song already
+    /// playing goes on as it is. A name the book does not have is silence.
+    /// </summary>
+    public void PlaySong(string name)
+    {
+        if (name == Song) return;
+        Song = name;
+        mixer?.Post(MixOrder.Song(mixer.Songs.Named(name)));
     }
 
     /// <summary>A sound of the interface: in the middle, at full strength.</summary>

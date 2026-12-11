@@ -240,6 +240,7 @@ public sealed class Running
     void ShowTitle()
     {
         Front = new Front(art, width, height);
+        sound?.PlaySong(Music.Title);
         Settings settings = Settings.Peek(storage);
         Calm = options.Calm || settings.Calm;
         try
