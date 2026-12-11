@@ -3,6 +3,27 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round B: the first loop, the crafting window and the title (2026-12-11, shown to the owner)
+
+New subjects for milestone 10 (decisions 0037 to 0039). No group's score moved (terrain 0.98, creatures 0.98,
+cohesive 1.00), so nothing was pinned again; the interface's measures stay shown and not scored.
+
+- **What was made**: roots (two arches of root and a small loop, in the wood's tones), loose stones (three
+  stones lit from the upper left), a workbench (a top of planks with a stone on it, an apron, four legs); icons
+  for wood (two split logs), the stone pick and the stone sword (the wooden ones' shapes in stone's tones);
+  rimstone's tones, darker and bluer than slate; the crafting window beside the bag, and the title menu with
+  its new-world page, in the interface's own wells, panels and buttons.
+- **What the lab said**: every new thing keeps every rule: no ink outline, hard edges, no pure black, every
+  icon at least 124 of 441 from its well's inside (the stone pick 129, wood 140). Rimstone keeps the rule that
+  a wall stands off its own ground (`TerrainTests`).
+- **What was seen** (`build/shots/crafting/`, `build/shots/title/`, `docs/shots/crafting/`): the first roots
+  were a single pixel thick and read as scribbles, so they were drawn again two and three pixels thick; roots
+  and loose stones drawn as things that stand covered the feet of whoever stood on them, so they lie flat now,
+  painted with the ground; the crafting window, drawn above the bag at first, went beside it, clear of the
+  player.
+- **For the owner**: the look of the roots, the stones and the bench; the icons; the crafting window's place
+  and size; the title's name, buttons and background.
+
 ## Round A of the interface: wells, panels, labels (2026-12-11, shown to the owner)
 
 The interface's first round (decision 0032), in the lab's new interface group. Its measures are shown and
