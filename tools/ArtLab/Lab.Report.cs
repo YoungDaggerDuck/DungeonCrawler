@@ -35,7 +35,7 @@ public static class Report
     static PixelCanvas Biomes()
     {
         var sheet = new Sheet(1560, Paper);
-        sheet.Heading("OUR BIOMES, SEED 1, UNDER A TORCH: EACH AT ITS MIDDLE, EACH BAND AT ITS INNER BORDER, AND ACROSS EACH BORDER");
+        sheet.Heading("OUR BIOMES, SEED 1, UNDER A TORCH: EACH AT ITS MIDDLE, EACH BAND AT ITS INNER BORDER, AND ACROSS THE RING'S BORDERS");
         foreach ((string name, PixelCanvas picture) in Subjects.Biomes()) sheet.Add(name, picture, 3);
         return sheet.Paint();
     }

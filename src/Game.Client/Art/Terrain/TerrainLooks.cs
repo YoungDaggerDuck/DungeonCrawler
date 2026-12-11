@@ -5,7 +5,7 @@
 // The third, rimstone, is the rock beyond the first area (decision 0037): darker and bluer than slate, its
 // tones only, as every kind of rock is (decision 0022). Then the ring's (decisions 0046 and 0047): mossrock on
 // loam, an olive moss-grown rock on a dark mould; basalt on ash, a warm charcoal on a pale grey; and deeprock,
-// the great wall's, a warm umber at rimstone's own brightness. Their first looks, held to the rules; the owner
+// the great wall's, a dark oxblood at rimstone's own brightness. Their first looks, held to the rules; the owner
 // judges them.
 
 using Engine.Graphics;
@@ -96,11 +96,12 @@ public static class TerrainLooks
         },
         [Tiles.DeeprockWall] = new WallLook
         {
-            // The great wall: a warm umber of its own where rimstone is teal, at rimstone's own brightness, and
-            // darker throughout than the rimstone ground under it (darkest #3d5759). Not pushed toward black.
-            Crack = Rgba.Hex("#2a1a14"), Shade = Rgba.Hex("#36231b"), Mid = Rgba.Hex("#3e2a20"), Light = Rgba.Hex("#473126"), Glint = Rgba.Hex("#533a2d"),
-            RimDark = Rgba.Hex("#3b281f"), RimLight = Rgba.Hex("#443025"),
-            Rubble = Rgba.Hex("#7a5a48"),
+            // The great wall: a dark oxblood of its own, at rimstone's own brightness, and darker throughout than
+            // the rimstone ground under it (darkest #3d5759). Round one's umber read as clay's earth walls in
+            // shadow (docs/art/log.md, round F); red toward violet is no other rock's. Not pushed toward black.
+            Crack = Rgba.Hex("#29141d"), Shade = Rgba.Hex("#361b27"), Mid = Rgba.Hex("#3f202e"), Light = Rgba.Hex("#492637"), Glint = Rgba.Hex("#562d41"),
+            RimDark = Rgba.Hex("#3b1e2b"), RimLight = Rgba.Hex("#452433"),
+            Rubble = Rgba.Hex("#7a5462"),
         },
     };
 
