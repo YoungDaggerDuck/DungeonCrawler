@@ -296,7 +296,11 @@ One record of every position (`Layout`, in parts by subject), worked out from th
 interface-size setting, kept until either changes. Drawing, clicking (`Layout.At`) and the gamepad's focus
 (`Layout.Focusable`, `Navigation`) read the same rectangles. Every view draws through `IPainter` and
 `Lettering`, so the interface paints alike on the screen and on a picture of the CPU (tests, the art lab).
-Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Lettering.cs`, `tests/Game/LayoutTests.cs`.
+A list longer than its room scrolls in the layout itself: the layout keeps the first row shown
+(`Layout.RecipeTop`), clamps it, places by it, and is asked whether a part is shown (`RecipeShown`); a part not
+shown keeps a place above or below the room, for the focus to move to and scroll into sight, but is neither
+drawn nor pointed at. A new layout for another size takes the scroll of the last.
+Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Lettering.cs`, `tests/Game/LayoutTests.cs`, `tests/Game/CraftingWindowTests.cs`.
 
 ### No window but the pause menu covers the player
 

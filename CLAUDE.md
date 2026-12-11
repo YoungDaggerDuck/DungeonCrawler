@@ -63,17 +63,17 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
   are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the
-  inventory: a click lifts a stack and puts it down, the right button takes half or puts one, shift and a click
-  moves it between the hotbar and the rest (or puts on what is worn), a number key over a slot swaps it with the
-  hotbar, a click outside throws. Above it, the Gear and Skills tabs. C opens the crafting window beside the
-  inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a workbench opens
-  it there. Roots give wood to a pick, loose
-  stones give stone to bare hands. Enter (or /) opens the chat; `/help` lists the console's commands. Escape
-  shuts what is open, else pauses (and saves); leave for the title or quit from the pause menu, or close the
-  window. A press begun on the title is the new world's interface's until it is let go, so it never reaches
-  the world. A gamepad works too: the sticks walk and aim, the right trigger uses, Back opens the inventory,
-  the d-pad, A, X, Y and B work it, the left shoulder swaps the page, the right shoulder goes to and from the
-  crafting window (with the inventory shut it steps the hotbar), Start pauses.
+  inventory: a click lifts a stack and puts it down, the right button takes half or puts one, shift and a
+  click moves it between the hotbar and the rest (or puts on what is worn), a number key over a slot swaps it
+  with the hotbar, a click outside throws. Above it, the Gear and Skills tabs. C opens the crafting window
+  beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
+  workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
+  opens the chat; `/help` lists the console's commands. Escape shuts what is open, else pauses (and saves);
+  leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
+  world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
+  and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
+  shoulder swaps the page, the right shoulder goes to and from the crafting window (with the inventory shut it
+  steps the hotbar), Start pauses.
 - The game: `build/bin/Game.Client/release/sandbox`. It starts at the title menu: Continue goes on with the
   world played last in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or
   the one saved most lately if the settings do not say; New world begins one of a name and a seed. A world is
@@ -240,8 +240,13 @@ files that show them. A new pattern is written into it in the same pull request.
   same key twice running lets it go for a frame between (`Hands.Tap`).
 - **A making is an order too** (`Order.Craft`, decision 0036), shown by the preview. Whether a station is
   near is worked out from the tiles whenever it is asked (`Crafting.StationNear`); nothing about it is kept.
-  The crafting window has a layout of its own (`Layout.For(…, forCrafting: true)`) whose scale may be a step
-  smaller: always take positions from the interface's `Layout`, which follows what is open.
+  A making trains crafting only once the tick's orders are done (`Crafting.Settle`), so the preview, which
+  trains nothing, sees the reach the tick does; crafting's level opens no recipe. A making never takes what is
+  worn (`Bag.CountInSlots`, `TakeOut`). The crafting window has a layout of its own (`Layout.For(…,
+  forCrafting: true)`) whose scale may be a step smaller: always take positions from the interface's `Layout`,
+  which follows what is open. Its recipes scroll (`Layout.RecipeTop`, kept by the layout and carried to the
+  next): a recipe's well is pointed at and drawn only when `RecipeShown`, and in a test the wheel is
+  `Hands.Turn`. The gamepad's focus keeps to the window it is in while it can (`Navigation`).
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones

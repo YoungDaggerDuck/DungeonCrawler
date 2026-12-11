@@ -21,8 +21,10 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
 - Tab opens your inventory. Click a stack to lift it and click a slot to put it down; the right button takes
   half or puts one; shift and a click moves a stack between the hotbar and the rest, or puts on what is worn;
   click outside to throw it. Above it, the Gear and Skills tabs: what you wear, and what you have got better at.
-- C opens the crafting window beside the inventory: click a recipe, then Make. Some things are made by hand,
-  others at a workbench: aim at one and press E.
+- C opens the crafting window beside the inventory: click a recipe, then Make; the wheel over it scrolls the
+  recipes. Some things are made by hand, others at a workbench: aim at one and press E. The first things to
+  wear (a moss hood, tunic and leggings, and a pebble charm) are made at the workbench, and making things
+  levels up crafting, shown on the Skills tab.
 - Your health is the hearts at the top left; the droplets beneath are your Glow.
 - Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`,
   `/glow`).

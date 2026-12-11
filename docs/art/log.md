@@ -3,6 +3,22 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round D of the interface: the crafting window beside the page (2026-12-11, for the owner)
+
+After the interface's page of gear and skills came in. No art changed and no score moved; the lab's
+interface sheet (`crafting-open`) shows the new placement.
+
+- **What was made**: the crafting window stands in the strip beside the inventory and its page, as tall as
+  the two, its top level with the page's; three rows of recipes with a thin bar beside them, lit for the rows
+  shown; Make and Make 5 side by side at its foot. The skills page lays five skills out three to a row.
+- **What the lab said**: every rule kept on the interface subjects; their measures are shown, not scored.
+- **What was seen** (`build/shots/crafting/04-the-crafting-window-at-the-workbench.png`,
+  `11-the-things-to-wear.png`, `12-the-skills-with-crafting.png`): taken at once, the first frames showed the
+  room with the player still under the inventory while the camera eased; the film now waits for it, and the
+  interface puts the player clear at once where easing would cover them. The workbench shows beside the player.
+- **For the owner**: the window's place and its scroll bar; the interface a step smaller while it is open at
+  640×360.
+
 ## Round C: roots and loose stones with body, what lies flat in shadow, rimstone shown (2026-12-11, for the owner)
 
 From the review of round B. No group's score moved (terrain 0.98, creatures 0.98, cohesive 1.00), so nothing was
