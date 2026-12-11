@@ -1,12 +1,13 @@
 // Saves that go wrong (engine guide §8.9; decision 0024), each found by review and each kept from coming
 // back by a test here: a region file from a save that did not finish is never trusted, whatever number a
-// later save takes, and saves that stop before their world file keep the copy that belongs with it; a world
-// open in one window is not opened in another; a region file that cannot be read just now loses nothing and
-// is not written over; names not known are said, once; a damaged region whose copy is older puts nothing in
-// the world twice, and no number is given twice; a world file that does not say its seed or save opens the
-// copy before it; a recovery is said once, not at every start; a save begun while its chunks come and go
-// writes their latest; a region file of a newer game leaves the world alone; and a chunk put away as its file
-// holds it is let go at once.
+// later save takes, even one held as the world opens, and saves that stop before their world file keep the
+// copy that belongs with it; a worker that stops still says what it wrote; a world open in one window is not
+// opened in another; a region file that cannot be read just now loses nothing, is not written over and is
+// never waited for, and one that stays so is said to be out of reach; names not known are said, once; a
+// damaged region whose copy is older puts nothing in the world twice, and no number is given twice; a world
+// file that does not say its seed or save opens the copy before it; a recovery is said once, not at every
+// start; a save begun while its chunks come and go writes their latest; a region file of a newer game leaves
+// the world alone; and a chunk put away as its file holds it is let go at once.
 
 using System.Text;
 using Engine;
@@ -138,6 +139,102 @@ public static class SaveRecoveryTests
     }
 
     [Test]
+    public static void ARegionFileThatStaysUnreadableIsSaidToBeOutOfReachAndNeverWaitedFor()
+    {
+        using var temp = new TempFolder("recovery");
+        var storage = new Storage(temp.Folder);
+        SavedGame.Begin(storage, 1, "w").Dispose();
+        string region = RegionPath(storage, "w", 0, 0);
+
+        // Another program holds the start room's region file as the world opens, and goes on holding it.
+        var holding = new FileStream(region, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
+        GameSession s = opened.Session;
+        Regions regions = opened.Saving.Regions;
+
+        // Played at about the pace of real time, so that a wait counted by the clock would come round as well.
+        double worst = 0;
+        var watch = new System.Diagnostics.Stopwatch();
+        for (int i = 0; i < (Regions.TriesBeforeUnreachable + 1) * Regions.RetryAfter; i++)
+        {
+            watch.Restart();
+            s.Step();
+            if (i >= 10) worst = Math.Max(worst, watch.Elapsed.TotalMilliseconds);
+            Thread.Sleep(4);
+        }
+        Check.That(regions.Problems.Any(p => p.Contains("cannot be reached", StringComparison.Ordinal)),
+            $"After {Regions.TriesBeforeUnreachable} tries the player is told plainly that part of the world cannot be reached: {string.Join(" | ", regions.Problems)}");
+        Check.That(worst < 25, $"And no tick waited for the file: the longest took {worst:0.0} ms.");
+        Check.That(s.World.GetChunk(0, 0) == null && s.Generation.Made == 0, "Nothing of it was made over meanwhile.");
+
+        holding.Dispose();
+        for (int i = 0; i < Regions.RetryAfter + 20; i++) s.Step();
+        Check.That(s.World.GetChunk(0, 0) != null && s.Generation.Made == 0, "Once the file can be read, the start room comes back as it was saved.");
+    }
+
+    [Test]
+    public static void AWorkerThatStopsOnAFaultOfItsOwnStillSaysWhatItWrote()
+    {
+        using var temp = new TempFolder("recovery");
+        string folder = temp.PathOf("w");
+        static SaveJob.ChunkCopy Whole(int cx, int cy) => new(cx, cy, 1,
+            [.. Enumerable.Range(0, Chunk.Layers).Select(_ => new ushort[Chunk.Area])], [.. Enumerable.Range(0, Chunk.Layers).Select(_ => new byte[Chunk.Area])], [], 1);
+
+        // Two regions to write; the second's chunk the worker cannot pack: a fault of the game's own, not the disk's.
+        var job = new SaveJob(7, "{}"u8.ToArray());
+        var first = new SaveJob.Region(0, 0, null);
+        first.Chunks.Add(Whole(0, 0));
+        var second = new SaveJob.Region(1, 0, null);
+        second.Chunks.Add(new SaveJob.ChunkCopy(Chunk.Size, 0, 1, new ushort[Chunk.Layers][], new byte[Chunk.Layers][], [], 2));
+        job.Regions.AddRange([first, second]);
+
+        SaveResult result = Saving.Write(job, folder);
+        Check.That(!result.Done && result.Problem != null && result.Problem.Contains(nameof(NullReferenceException), StringComparison.Ordinal),
+            $"The save stops, and says why: {result.Problem}");
+        Check.That(result.Written.Count == 1 && result.Written[0] is { Rx: 0, Ry: 0, Save: 7 },
+            "And it says which region file it wrote before it stopped, so that the next save writes over it in place.");
+        Check.That(File.Exists(Path.Combine(folder, SavedGame.RegionsFolder, RegionFile.NameOf(0, 0))) && !File.Exists(Path.Combine(folder, SavedGame.WorldFile)),
+            "That file is on the disk, and world.json was not written.");
+    }
+
+    [Test]
+    public static void ARegionFileHeldAsTheWorldOpensIsStillNotTrustedWhenItIsRead()
+    {
+        using var temp = new TempFolder("recovery");
+        var storage = new Storage(temp.Folder);
+
+        // The first session saves (1), goes forty chunks east and sets a torch there; its next save (2) writes the
+        // region there, and the game stops before world.json is moved in.
+        OpenedWorld one = SavedGame.Begin(storage, 1, "w");
+        GameSession s1 = one.Session;
+        Walk(s1, 40 * Chunk.Size * TS + 8, 8);
+        (int tx, int ty) = (40 * Chunk.Size + 2, 1);
+        s1.World.SetTile(TileLayer.Object, tx, ty, Tiles.Torch);
+        Check.That(one.Saving.SaveNow().Done, "The second save wrote the region far to the east.");
+        string file = WorldFile(storage, "w");
+        File.Copy(file + Storage.Backup, file, overwrite: true);
+        File.Delete(file + Storage.Backup);
+        one.Dispose();
+
+        // Another program holds that region file as the world opens, so the opening check cannot look at it.
+        string far = RegionPath(storage, "w", 1, 0);
+        var holding = new FileStream(far, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        using OpenedWorld two = SavedGame.Open(storage, "w", 9);
+        holding.Dispose();
+        Check.That(File.Exists(far), "It was left where it was: the opening check could not look at it.");
+
+        // This session finishes a save of its own, numbered 2 as the far file is, and then walks there.
+        GameSession s2 = two.Session;
+        for (int i = 0; i < 60; i++) s2.Step();
+        Check.That(two.Saving.SaveNow() is { Done: true, Save: 2 }, "This session's first save is numbered 2, as the far file says it is.");
+        Walk(s2, 40 * Chunk.Size * TS + 8, 8, two.Saving);
+        Check.That(s2.World.GetTile(TileLayer.Object, tx, ty) != Tiles.Torch,
+            "Read from the disk as the player comes, the far file is not trusted: it is of a save later than the one the world was opened at.");
+        Check.Equal(1, Directory.GetFiles(Path.GetDirectoryName(far)!, RegionFile.NameOf(1, 0) + Storage.SetAsideMark + "*").Length, "It was set aside.");
+        Check.That(NoNumberTwice(s2), "And no creature or drop has another's number.");
+    }
+
+    [Test]
     public static void AWorldOpenInOneWindowIsNotOpenedInAnother()
     {
         using var temp = new TempFolder("recovery");
@@ -194,8 +291,7 @@ public static class SaveRecoveryTests
         holding.Dispose();
 
         Check.That(bytes.AsSpan().SequenceEqual(File.ReadAllBytes(region)), "And not the start room's region file, which it could not read.");
-        Thread.Sleep(Regions.RetryAfter + 50);
-        for (int i = 0; i < 30; i++) s.Step();
+        for (int i = 0; i < Regions.RetryAfter + 20; i++) s.Step();
         Check.That(s.World.GetChunk(0, 0) != null, "Once it can be read, the start room comes back.");
         Check.That(!s.World.IsWall(x, y), "With the earth still dug.");
         Check.Equal(0, s.Generation.Made, "Still nothing was made again.");

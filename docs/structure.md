@@ -356,10 +356,13 @@ file before anything else is read: one from a save later than `world.json`'s did
 with the copy before it put back; one of a newer format leaves the world alone. Then the chunks `world.json`
 lists come back without what their records hold besides, and the rest come back as the player walks, from
 files of that save or before. An `OpenedWorld` is let go of (`Dispose`) before the world is opened again: the
-window does it on closing (`Playing.Close`), a test does it itself. Each way a save went wrong that review
-found has a test of its own.
-Shown by: `src/Game.Sim/Saves/SavedGame.cs`, `Regions.cs`, `OpenedWorld.cs`, `tests/Game/SaveRecoveryTests.cs`,
-decision 0024.
+window does it on closing (`Playing.Close`), a test does it itself. What the file system refuses at opening is
+tried a few times (`SavedGame.Tries`); a world that still cannot be opened is not opened at all
+(`WorldUnavailableException`), and the window plays a new world unsaved, leaving the settings alone. A region
+file that cannot be read during play is tried again every 30 ticks, never by waiting. Each way a save went
+wrong that review found has a test of its own.
+Shown by: `src/Game.Sim/Saves/SavedGame.cs`, `Regions.cs`, `OpenedWorld.cs`, `WorldUnavailableException.cs`,
+`tests/Game/SaveRecoveryTests.cs`, `tests/Game/SavedWindowTests.cs`, decision 0024.
 
 ### Saved, loaded and played on is played straight through
 

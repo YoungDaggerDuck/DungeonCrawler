@@ -21,12 +21,25 @@ save so that ids can change and names never do (§8.3). The owner asked for savi
 elsewhere (`Engine.Platform.Storage`). It holds `settings.json` and `worlds/<name>/`, one folder to a world:
 `world.json`, `regions/r.x.y.bin`, and `.lock`. A new world's folder is the first free `world-1`, `world-2`, …
 
-**One copy of the game to a world.** While a world is open its `.lock` is held (`Storage.Hold`: opened with
-no sharing, which on Linux and macOS is an advisory lock), and a second copy of the game cannot open it
-(`WorldInUseException`): the window says so and plays a new world that is never saved, and nothing of the
-held world is read or written. The lock is let go of when the world is (`Saving.Dispose`, which
-`Playing.Close` calls after its last save), and by the system when the game stops however it stops; the file
-itself stays, and means nothing.
+**One copy of the game to a world.** While a world is open its `.lock` is held (`Storage.Hold`: opened for
+reading, which is all a lock needs, so a lock file left by another user still serves, and with no sharing,
+which on Linux and macOS is an advisory lock), and a second copy of the game cannot open it
+(`WorldInUseException`). The lock is let go of when the world is (`Saving.Dispose`, which `Playing.Close`
+calls after its last save, and `App.Dispose` for a window that closes without having run), and by the system
+when the game stops however it stops; the file itself stays, and means nothing. The graphics driver's
+fallback (guide §3) starts the game again before the world is opened: FNA logs a missing driver while the
+window is made, in `App`'s base constructor, and throws from native code right after, which ends the process
+on Linux and macOS before anything can catch it, so `Program` starts the game again with OpenGL from its log
+hook and ends with that run's exit code. It does so unless OpenGL was the driver asked for.
+
+**A world that cannot be opened now is left as it is.** If another copy holds it, if its folder cannot be
+written (no lock can be made: a file where a folder should be, a read-only disk, no permission), or if the
+file system will not let `world.json` be read, or the opening check move a region file, even after a few
+tries a tenth of a second apart (`SavedGame.Tries`), the world is not opened, and nothing of it is changed:
+`WorldUnavailableException`.
+The window then plays a new world that is never saved, says why in a sentence, and leaves the settings alone,
+so that the world is gone on with next time. Only a file that is there and cannot be read for what it holds
+is taken for lost.
 
 **Files are written whole** (`Storage.Write`): to `name.tmp`, flushed to the disk, then moved into place with
 `File.Replace`, the old one kept as `name.bak` (an old `.bak` is let go first, since Windows may refuse to
@@ -80,7 +93,9 @@ each whole, and each carries the save's number; a session numbers its saves on f
   damaged one.
 - *Within a session*, a save that fails after writing some region files leaves files of a save that did not
   finish. The next save writes over each of them in place (`Storage.WriteOver`), so its `.bak` stays the copy
-  that belongs with `world.json` until a save finishes.
+  that belongs with `world.json` until a save finishes. The worker says which files it wrote whatever stops
+  it, the file system or a fault of the game's own, so that none is mistaken for a file of a finished save.
+- The opening check's moves, and every file set aside, are flushed to the disk with their folder.
 
 So whatever moment the game stops at, the files on the disk hold one whole save: `world.json`'s, in its
 region files or their `.bak`s. A region file that is *damaged*, not unfinished, is another matter: its `.bak`
@@ -97,11 +112,15 @@ packs and writes them. One save at a time; closing waits for a running one and w
 fails leaves what it did not write marked as changed, says so, and the next save tries again.
 
 **A file that cannot be read just now is never taken for lost.** A region file the file system will not let
-be read (another program holds it, a permission) is tried three times, then again after half a second
-(`Regions.RetryAfter`), and meanwhile nothing of it is made, kept or written: its chunks are not made from
-the seed but wait in the world's queue (decision 0026), and a save that would write the region waits too,
-since a file is never written over unread. The player is told once. A file that cannot be read *at all* has
-been set aside, and its chunks are made again from the seed.
+be read (another program holds it, a permission) is tried once, and then once every half second of play
+(`Regions.RetryAfter`, 30 ticks); nothing ever waits for it on the main thread. Meanwhile nothing of it is
+made, kept or written: its chunks are not made from the seed but wait in the world's queue (decision 0026),
+and a save that would write the region waits too, since a file is never written over unread; a waiting save
+is asked for again half a second of play later, and tries the file itself. The player is told once that part
+of the world cannot be read just now, and after six tries in a row (`Regions.TriesBeforeUnreachable`) that
+it cannot be reached. The wait is counted in ticks, not by the clock, so that what a tick does never hangs on
+the time of day. A file that cannot be read *at all* has been set aside, and its chunks are made again from
+the seed.
 
 **Which world.** `--seed n` plays a fresh world of that seed and never saves it (tests, screenshots, the art
 lab); it reads whether the screen is calm from `settings.json` and writes nothing. Without it, the window goes
@@ -128,8 +147,9 @@ too). The interface's menus will add to it.
 - Region files once read are kept in memory for the session. For an endless world that will want trimming by
   distance; the first area touches four regions.
 - While a region file is held by another program, its chunks are missing from the world, and the player
-  cannot walk into them (a place with no chunk stops a body); each try after the first half second costs the
-  main thread up to 30 ms.
+  cannot walk into them (a place with no chunk stops a body). If the player's own chunk is among them, the
+  player stands in the dark until the file can be read; the screen says why.
+- Opening a world can take up to half a second longer when the file system refuses something, for the tries.
 - Anything new that decides what happens next must be saved (a field with a default) and hashed
   (`Hashing.cs`), or `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails.
 - A test that opens a world again must let go of it first (`OpenedWorld.Dispose`), as the window does.

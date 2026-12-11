@@ -127,6 +127,29 @@ public static class StorageTests
         }
         using FileStream? again = Storage.Hold(path);
         Check.That(again != null, "Once let go of, it can be held again.");
+
+        // Holding needs only reading: a file this user may only read (left by another user) is held all the same.
+        string readOnly = temp.PathOf("other", ".lock");
+        Directory.CreateDirectory(Path.GetDirectoryName(readOnly)!);
+        File.WriteAllText(readOnly, "");
+        File.SetAttributes(readOnly, FileAttributes.ReadOnly);
+        using (FileStream? held = Storage.Hold(readOnly))
+            Check.That(held != null, "A file that may only be read is held.");
+        File.SetAttributes(readOnly, FileAttributes.Normal);
+
+        // One the file system will not open at all is not taken for one another holds: that is said by throwing.
+        string folder = temp.PathOf("in-the-way", ".lock");
+        Directory.CreateDirectory(folder);
+        bool threw = false;
+        try
+        {
+            Storage.Hold(folder)?.Dispose();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            threw = true;
+        }
+        Check.That(threw, "A lock that cannot be opened (a folder where it should be) throws, and is not taken for one held elsewhere.");
     }
 
     [Test]
