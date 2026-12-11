@@ -93,6 +93,9 @@ public sealed class Regions : IChunkKeeper
     /// <summary>How many times a region file that was there has been read from the disk.</summary>
     public int Reads { get; private set; }
 
+    /// <summary>How many times the file system has refused to let a region file be read: each try of one held.</summary>
+    public int Refused { get; private set; }
+
     /// <summary>How many chunks are marked as changed since they were last written.</summary>
     public int Unwritten => stamps.Count(s => s.Value.Changed > s.Value.Saved);
 
@@ -268,6 +271,7 @@ public sealed class Regions : IChunkKeeper
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
+            Refused++;
             int tries = failedTries[place] = failedTries.GetValueOrDefault(place) + 1;
             retryAt[place] = tick + RetryAfter;
             string detail = $"{RegionFile.NameOf(rx, ry)}: {e.Message}";

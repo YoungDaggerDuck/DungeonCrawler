@@ -82,6 +82,9 @@ public sealed class App : Microsoft.Xna.Framework.Game
         }
         playing.Interface.SizeSetting = InterfaceSizeIn(options);
         foreach (string notice in told) playing.Notices.Add(notice);
+        // Every notice goes to the console too: alone, or with the reasons the files gave where there are some.
+        foreach (string notice in told)
+            if (!details.Any(d => d.StartsWith(notice, StringComparison.Ordinal))) Console.Error.WriteLine(notice);
         foreach (string detail in details) Console.Error.WriteLine(detail);
     }
 

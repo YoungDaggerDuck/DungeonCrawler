@@ -186,8 +186,9 @@ public sealed class Saving : IDisposable
     /// Writes a save into a world's folder: each region file whole, with the records it held before and the
     /// chunks copied, and then world.json. On a worker, or on the main thread when closing. Nothing it reads is
     /// changed meanwhile. Whatever stops it, it gives back the region files it wrote, so that the next save
-    /// knows them for what they are (files of a save that did not finish), and why it stopped. Public so that a
-    /// test can hand it a job of its own.
+    /// knows them for what they are (files of a save that did not finish), and why it stopped. Nothing outside
+    /// this class calls it: it is public only so that a test can hand it a job of its own, since the tests
+    /// cannot see what is internal (no project shows them its internals).
     /// </summary>
     public static SaveResult Write(SaveJob job, string folder)
     {

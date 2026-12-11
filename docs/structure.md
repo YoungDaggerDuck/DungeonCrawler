@@ -413,7 +413,7 @@ Shown by: `tests/Support/TempFolder.cs`, `tests/Game/SavedWindowTests.cs`.
 
 What went wrong is a short sentence for the player, shown at the top of the window a while (`Notices`,
 `NoticeView`); the reasons the files gave go apart, to the console (`OpenedWorld.Details`,
-`Regions.Details`, `Playing.Details`).
+`Regions.Details`, `Playing.Details`), where every notice goes as well.
 Shown by: `src/Game.Client/Ui/Notices.cs`, `NoticeView.cs`, `src/Game.Sim/Saves/SavedGame.cs`.
 
 ### Golden worlds are pinned on purpose

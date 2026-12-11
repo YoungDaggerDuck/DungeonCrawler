@@ -40,7 +40,9 @@ What each change added, newest first. Kept up to date with each change.
   is not saved, and says so. So does a window whose data folder cannot be written, or whose world's files the
   file system refuses for longer than a few tries: the world and the settings are left as they are.
 - The graphics driver's fallback works: when no driver starts, the game starts again with OpenGL from FNA's
-  log, before the world is opened (it used to end at FNA's error on Linux).
+  log, before the world is opened (it used to end at FNA's error on Linux). Any other failure before the first
+  frame (a missing font, say) is said as it is, with no restart, and the world is let go of unsaved.
+- Every notice goes to the console as well as the screen.
 - Saved every 45 s of play and when the window closes (Escape, or its button). What changed is copied in a
   moment on the main thread and written by a worker; one save at a time.
 - `Engine.Platform.Storage`: a file is written beside its old self, flushed, moved into place, and the old one
