@@ -124,6 +124,13 @@ files that show them. A new pattern is written into it in the same pull request.
 
 ## How the work is done
 
+- **By a lead, builders and reviewers** (`docs/work/process.md`): the main session cuts the work into briefs and
+  steps and keeps `docs/work/board.md`; a fresh builder (Opus, effort high) builds a step at a time in a worktree
+  of its own, commits and pushes each green step and keeps `docs/work/<id>/progress.md`; a fresh reviewer (Opus,
+  effort xhigh, never the builder) reviews against the brief, probes and mutates, and writes its findings to a
+  file; fixes and second looks until a round finds no must-fix, three rounds at most. One builder and one
+  reviewer at a time, pipelined. No agent is a fork of the lead. A session that finds work in hand reads the
+  board first.
 - **Decide, and write it down.** Details are ours to decide, with a decision record
   (`docs/decisions/NNNN-title.md`: status, date, context, decision, consequences) for each choice that shapes
   the code. Change a decision with a new one. Ask the owner only about what is theirs: how the game looks,
