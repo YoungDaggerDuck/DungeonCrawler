@@ -57,7 +57,7 @@ Review 1's fixes are done and pushed. Waiting for the second look.
   renders, five things that bite), roadmap (milestone 11 in review), structure.md (four patterns, the Audio
   layer), README. `docs/shots/sound/pause-volumes.png`; `renders.md` (the list of renders). 421 tests pass.
 
-- Review 1 (4 must, 5 should, 13 nits): every must and should fixed, and every nit fixed or answered, each fix
+- Review 1 (4 must, 5 should, 13 nits), commit `073f801`: every must and should fixed, and every nit fixed or answered, each fix
   with a test that fails without it (checked by putting each fault back). Answers in `answers-1.md`, the review
   beside it. With it the owner's word on footsteps (done-when 11): a step at each stride walked, the figure's
   bob by the same stride (`StepTests`, 3). `owner.md` lists what the owner judges. 428 tests pass.

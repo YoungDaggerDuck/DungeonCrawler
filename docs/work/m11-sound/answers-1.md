@@ -1,7 +1,6 @@
 # m11-sound: answers to review 1
 
-Each finding of `review-1.md`, and what was done. The fixes are in one commit, "Review 1 of m11-sound: …" (its
-id is in `progress.md`). Every fix has a test that fails without it: each was checked by putting the fault back.
+Each finding of `review-1.md`, and what was done. The fixes are in one commit, `073f801`. Every fix has a test that fails without it: each was checked by putting the fault back.
 
 ## Must fix
 
