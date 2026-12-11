@@ -1,6 +1,10 @@
-// The shared ramps every picture takes its colours from (engine guide §6): 5 or 6 steps from dark to light.
-// Along a ramp the hue turns warmer towards the light and bluer towards the shade, and the darks lean to
-// indigo. No pure black, no pure grey, and white only for glints. Light comes from the upper left.
+// The shared ramps every picture takes its colours from (engine guide §6): steps from dark to light.
+// Along a ramp the hue turns warmer towards the light and bluer or redder towards the shade, and the darks
+// lean to plum and indigo. No pure black, no pure grey, and white only for glints. Light comes from the
+// upper left.
+//
+// Art is painted as a thing looks in full light: light can only take away (engine guide §5.9). So the ramps
+// are bright and saturated, as the owner's references are where the light falls (docs/art/style.md).
 //
 // A ramp is indexed from 0 (darkest). Pictures name colours by ramp and step, so changing a ramp here changes
 // every picture that uses it.
@@ -11,20 +15,36 @@ namespace Game.Art;
 
 public static class Palette
 {
-    /// <summary>The darkest colour there is: outlines, and a place no light reaches.</summary>
+    /// <summary>The darkest colour a picture may hold: a shadow on the ground, the window round the game. Not for outlines.</summary>
     public static readonly Rgba Ink = Rgba.Hex("#1a1320");
 
-    public static readonly Rgba[] Stone = Ramp("#211b30", "#36304a", "#504a64", "#6f6c80", "#908d9e", "#b5b3bf");
-    public static readonly Rgba[] Earth = Ramp("#2b1b2c", "#452934", "#613a37", "#81523d", "#a57048", "#c8945a");
-    public static readonly Rgba[] Wood = Ramp("#35202a", "#5e3a22", "#8a5a32", "#b07a42", "#cf9c56", "#e8c283");
-    public static readonly Rgba[] Skin = Ramp("#6a3640", "#a45a4c", "#d28a66", "#eab58a", "#f8dab4");
-    public static readonly Rgba[] Cloth = Ramp("#1f2548", "#2c447c", "#3d6fae", "#62a0d6", "#a4d0ee");
-    public static readonly Rgba[] Leather = Ramp("#2c1a2a", "#4a2a2c", "#70422e", "#96603a", "#bb8650");
-    public static readonly Rgba[] Hair = Ramp("#2a1a2e", "#4b2a2e", "#7a4530", "#a86a3c", "#d09a58");
-    public static readonly Rgba[] Leaf = Ramp("#1d2b3a", "#285046", "#3d7a4a", "#6aa84f", "#a9cf62");
-    public static readonly Rgba[] Flame = Ramp("#7a1f2b", "#c2412a", "#ee7b2c", "#f9b83a", "#fde98a", "#fffbe0");
+    /// <summary>
+    /// What is not seen at all: the top of a wall away from its rim, the depth of a pit. It is black in any
+    /// light, as a place no light reaches is. It is the one pure black, and it is never part of a thing.
+    /// </summary>
+    public static readonly Rgba Void = new(0, 0, 0);
+
+    // Clay is the cave's floor: a dusty terracotta, pinker than it is orange, because a torch's light adds the orange.
+    // Ochre is the rock of its walls: browner and deeper than the floor at its foot.
+    public static readonly Rgba[] Clay = Ramp("#2c1424", "#582830", "#84463e", "#aa6759", "#c47e68", "#dc9e80", "#f2c8a4");
+    public static readonly Rgba[] Ochre = Ramp("#24121c", "#432620", "#5c3a26", "#74492a", "#8c5e32", "#a87a44", "#c9a064");
+    public static readonly Rgba[] Stone = Ramp("#1e1a2e", "#332d49", "#4c4767", "#6b6a8a", "#8f92ad", "#b6bccc", "#dde3ea");
+    public static readonly Rgba[] Wood = Ramp("#2e1a26", "#54302a", "#80492c", "#aa6a34", "#cf9548", "#ecc474");
+    public static readonly Rgba[] Skin = Ramp("#6a2f3e", "#a5544a", "#d5885f", "#f0b684", "#fbdcb0");
+    public static readonly Rgba[] Copper = Ramp("#4a1c2c", "#8a2f2a", "#c8502a", "#ee8236", "#fbb85a");
+    public static readonly Rgba[] Cloth = Ramp("#1b2350", "#25448a", "#2f72b8", "#4aa6d8", "#8ed8ec");
+    public static readonly Rgba[] Leather = Ramp("#2c1626", "#532a2c", "#82482e", "#ac6c3a", "#d39a54");
+    public static readonly Rgba[] Leaf = Ramp("#153040", "#1f5548", "#33803f", "#62ab3c", "#a5d14a", "#dcec7c");
+    public static readonly Rgba[] Flame = Ramp("#7a1f2b", "#c8381f", "#f26a1c", "#fca62a", "#ffd95a", "#fff6c8");
     public static readonly Rgba[] Bone = Ramp("#5a4a60", "#9a8c90", "#d3c6b4", "#f6eedc", "#ffffff");
-    public static readonly Rgba[] Metal = Ramp("#252338", "#434763", "#6c7892", "#a3b3c4", "#dfe9ee");
+    public static readonly Rgba[] Metal = Ramp("#222038", "#3e4263", "#68758f", "#9db0c0", "#d6e4ea");
+
+    /// <summary>Every ramp, by name: for the art lab, which checks that pictures keep to them.</summary>
+    public static readonly (string Name, Rgba[] Steps)[] Ramps =
+    [
+        ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
+        ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal),
+    ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];
 

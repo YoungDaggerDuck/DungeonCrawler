@@ -1,0 +1,180 @@
+// What the lab looks at: our own art, painted fresh in the scenes it is to be judged in, and the measured
+// parts of the owner's reference pictures (docs/art/references/parts, cut out by
+// tools/artlab/prepare_references.py).
+//
+// Our terrain is painted by the game's own painter from small worlds written as text, so what is measured is
+// what the game shows. Colour is compared under a torch (Subject.Lit).
+
+using System.Text.Json;
+using Engine.Graphics;
+using Game.Art;
+using Game.Art.Terrain;
+using Game.Content;
+using Game.Gen;
+using Game.Rendering;
+using Game.Worlds;
+
+namespace ArtLab;
+
+public static class Subjects
+{
+    const int TS = World.TS;
+
+    /// <summary>The colour of a torch's light, which our art is put under to be compared with lit screens.</summary>
+    public static readonly Rgba TorchLight = Tiles.Of(Tiles.Torch).Light!.Colour;
+
+    static readonly Lazy<string> root = new(() =>
+    {
+        for (DirectoryInfo? at = new(AppContext.BaseDirectory); at != null; at = at.Parent)
+            if (File.Exists(Path.Combine(at.FullName, "sandbox.slnx"))) return at.FullName;
+        throw new InvalidOperationException("The art lab must run from inside the repository, below sandbox.slnx.");
+    });
+
+    /// <summary>The repository's root.</summary>
+    public static string Root => root.Value;
+
+    public static string PathOf(params string[] parts) => Path.Combine([Root, .. parts]);
+
+    // ---- The references ----
+
+    /// <summary>The measured parts of the reference pictures, as parts.json lists them.</summary>
+    public static List<Subject> References()
+    {
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(PathOf("docs", "art", "references", "parts.json")));
+        var subjects = new List<Subject>();
+        foreach (JsonElement part in document.RootElement.GetProperty("parts").EnumerateArray())
+        {
+            string name = part.GetProperty("name").GetString()!;
+            var marks = new Dictionary<string, int[]>();
+            if (part.TryGetProperty("marks", out JsonElement given))
+                foreach (JsonProperty mark in given.EnumerateObject())
+                    marks[mark.Name] = [.. mark.Value.EnumerateArray().Select(v => v.GetInt32())];
+            subjects.Add(new Subject(name, part.GetProperty("group").GetString()!, part.GetProperty("kind").GetString()!,
+                Png.Read(PathOf("docs", "art", "references", "parts", name + ".png")))
+            {
+                Exact = part.TryGetProperty("exact", out JsonElement exact) && exact.GetBoolean(),
+                Marks = marks,
+            });
+        }
+        return subjects;
+    }
+
+    // ---- Our own art ----
+
+    static World Map(params string[] rows) => new TextMap(rows).ToWorld();
+
+    static string[] Rows(int count, char letter) => [.. Enumerable.Repeat(new string(letter, 16), count)];
+
+    static PixelCanvas Part(PixelCanvas of, int x, int y, int width, int height)
+    {
+        var part = new PixelCanvas(width, height);
+        part.Blend = BlendMode.Copy;
+        part.DrawImage(of, x, y, width, height, 0, 0, width, height);
+        return part;
+    }
+
+    /// <summary>A picture as it looks under a light of one colour: each channel multiplied, as the game's light does it.</summary>
+    public static PixelCanvas Under(PixelCanvas picture, Rgba light)
+    {
+        var lit = new PixelCanvas(picture.Width, picture.Height);
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = 0; x < picture.Width; x++)
+            {
+                Rgba c = picture.GetPixel(x, y);
+                if (c.A == 0) continue;
+                lit.SetPixel(x, y, new Rgba((byte)Rgba.Mul255(c.R, light.R), (byte)Rgba.Mul255(c.G, light.G), (byte)Rgba.Mul255(c.B, light.B), c.A));
+            }
+        return lit;
+    }
+
+    static Subject Surface(string name, string kind, PixelCanvas picture, params string[] unscored) =>
+        new(name, "terrain", kind, picture) { Ours = true, Lit = Under(picture, TorchLight), Unscored = unscored };
+
+    // A stretch of plain ground of one kind, ten tiles by six.
+    static PixelCanvas Floor(char letter)
+    {
+        var ground = new PixelCanvas(16 * TS, 16 * TS);
+        TerrainPainter.PaintGround(Map(Rows(16, letter)), ground, 0, 0, 0, 0, 15, 15);
+        return Part(ground, 3 * TS, 5 * TS, 10 * TS, 6 * TS);
+    }
+
+    // A row of fourteen walls of one kind, each showing its face, side by side.
+    static PixelCanvas Faces(char letter)
+    {
+        World world = Map([.. Rows(2, letter), .. Rows(6, '.')]);
+        var faces = new PixelCanvas(16 * TerrainPainter.FaceWidth, 16 * TerrainPainter.FaceHeight);
+        TerrainPainter.PaintFaces(world, faces, 0, 0, 0, 0, 15, 15);
+        return Part(faces, TerrainPainter.FaceWidth, TerrainPainter.FaceHeight, 14 * TerrainPainter.FaceWidth, TerrainPainter.FaceHeight);
+    }
+
+    // A wall of one kind with the floor at its foot, as the game shows it.
+    static Subject WallAndFloor(string name, char wall, ArtLibrary art)
+    {
+        World world = Map([.. Rows(2, wall), .. Rows(6, '.')]);
+        PixelCanvas picture = Overview.Paint(world, art, 1, 1, 12, 4);
+        return new Subject(name, "terrain", "wall-and-floor", picture)
+        {
+            Ours = true, Lit = Under(picture, TorchLight),
+            Marks = new Dictionary<string, int[]> { ["face"] = [Look.CapH + 2, Look.CapH + 14], ["floor"] = [Look.WallRise + 4, Look.WallRise + 22] },
+        };
+    }
+
+    /// <summary>
+    /// Our art as subjects. `frames` are whole screens of the running game, an art pixel to a pixel, which
+    /// only something with a window can make: the tests pass them in, and without them the cohesive group
+    /// is not measured.
+    /// </summary>
+    public static List<Subject> Ours(IEnumerable<(string Name, PixelCanvas Frame)>? frames = null)
+    {
+        var art = new ArtLibrary();
+        var subjects = new List<Subject>
+        {
+            Surface("floor-clay", "floor", Floor('.')),
+            Surface("floor-slate", "floor", Floor(','), "lit-colour"),
+            Surface("face-clay", "face", Faces('e')),
+            Surface("face-slate", "face", Faces('#'), "lit-colour"),
+            WallAndFloor("wall-and-floor-clay", 'e', art),
+        };
+        foreach (Facing facing in Enum.GetValues<Facing>())
+            subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
+        subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });
+        subjects.Add(new Subject("fence", "creatures", "object", art.Object(Tiles.Fence).Colour) { Ours = true });
+        foreach ((string name, PixelCanvas frame) in frames ?? [])
+            subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
+        return subjects;
+    }
+
+    // ---- Stress scenes: for looking at, and for the tests of the terrain's rules ----
+
+    /// <summary>Every kind of meeting the terrain has, in one small world: for the sheet, where a wrong join shows at once.</summary>
+    public static readonly TextMap Meetings = new(
+        "##########eeeeeeeeee####",
+        "#......,,,,,....e.....e#",
+        "#..e...,,,,,..........e#",
+        "#......,,  ,...ee.....e#",
+        "#.##...,,  ,...ee..#..e#",
+        "#.##..........     ...e#",
+        "#......e#e....     ...e#",
+        "#.,,,..............#.#e#",
+        "#.,,,....#.........###e#",
+        "#.....t..#.,,,.t......e#",
+        "#eeeee...#.,,,........e#",
+        "########################");
+
+    /// <summary>The stress scenes, painted as the overview paints them, with their names.</summary>
+    public static List<(string Name, PixelCanvas Picture)> Stress()
+    {
+        var art = new ArtLibrary();
+        var scenes = new List<(string, PixelCanvas)>
+        {
+            ("meetings", Overview.Paint(Meetings.ToWorld(), art, 0, 0, Meetings.Width, Meetings.Height)),
+        };
+        // A scattering of everything: nothing here is designed, so whatever can go wrong with a neighbour does.
+        var random = new Engine.Mulberry32(2026);
+        var rows = new string[14];
+        for (int y = 0; y < rows.Length; y++)
+            rows[y] = new string([.. Enumerable.Range(0, 24).Select(_ => "......,,,ee## "[random.Below(14)])]);
+        scenes.Add(("scattered", Overview.Paint(new TextMap(rows).ToWorld(), art, 0, 0, 24, 14)));
+        return scenes;
+    }
+}

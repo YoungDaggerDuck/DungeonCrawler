@@ -43,7 +43,7 @@ public static class LightTests
     }
 
     [Test]
-    public static void AStampShadowsTheFloorBehindAWallAndLightsEveryWallTop()
+    public static void AStampShadowsTheFloorBehindAWallAndWallsTakeNone()
     {
         World world = Halves.ToWorld();
         var stamp = new LightStamp();
@@ -54,9 +54,8 @@ public static class LightTests
         Check.That(At(5, 2) > 0.7f, "Open floor near the source with a clear line to it is lit.");
         Check.Equal(0f, At(10, 2), "Floor on the far side of the wall, with no clear line to the source, takes nothing.");
         Check.Equal(0f, At(9, 3), "Nor does the floor straight behind the wall.");
-        Check.That(At(7, 3) > 0.4f, "The wall's own top is lit: light passes over walls.");
-        Check.That(At(7, 1) > 0.3f, "So is the top of the wall further along.");
-        Check.That(At(0, 3) > 0.45f, "And the top of the room's outer wall.");
+        Check.Equal(0f, At(7, 3), "The wall itself takes nothing: a wall is lit from the floor beside it.");
+        Check.Equal(0f, At(0, 3), "Nor does the room's outer wall.");
         Check.That(At(7, 5) > 0.2f, "The floor in the gap at the wall's end is lit.");
         Check.That(At(8, 5) > 0f, "Floor seen through the gap is partly lit.");
         Check.Equal(0f, At(3, 12), "Past its reach a stamp holds nothing.");
@@ -94,7 +93,7 @@ public static class LightTests
         Check.Near(first * 0.25, field.FloorOf(3, 1).R, 1e-6, "Two steps in it is a quarter.");
         Check.Near(first * 0.125, field.FloorOf(4, 1).R, 1e-6, "Three steps in it is an eighth.");
         Check.Equal(0f, field.FloorOf(5, 1).R, "It bounces three steps and no further.");
-        Check.Equal(Rgba.Black, field.TopOf(2, 0), "Bounced light does not climb onto wall tops.");
+        Check.Equal(Rgba.Black, field.FloorColour(2, 0), "A wall holds no light of its own.");
     }
 
     [Test]
@@ -131,19 +130,66 @@ public static class LightTests
         return c.R + c.G + c.B;
     }
 
+    [Test]
+    public static void LightDoesNotPassThroughAWallIntoTheNextRoom()
+    {
+        // Two rooms side by side with a wall one tile thick between them, and a strong light in the west one.
+        World world = new TextMap(
+            "###########",
+            "#....#....#",
+            "#....#....#",
+            "#....#....#",
+            "###########").ToWorld();
+        var field = new LightField();
+        field.Begin(world, 0, 0, 11, 5);
+        var stamp = new LightStamp();
+        stamp.Make(world, 3.5, 2.5, 8);
+        field.Add(stamp, Rgba.White, 1);
+        field.Finish();
+
+        Check.That(field.FloorAt(4.9, 2.5).R > 150, "The floor right up against the wall, on the light's side, is lit.");
+        Check.That(field.FloorAt(5.2, 2.5).R > 150, "The west side of the wall takes the light of the room it borders: its rim is lit.");
+        Check.Equal(Rgba.Black, field.FloorAt(5.8, 2.5), "The east side of the wall takes the light of the east room, which has none.");
+        Check.Equal(Rgba.Black, field.FloorAt(6.1, 2.5), "The floor right behind the wall is dark: no light comes through.");
+        Check.Equal(Rgba.Black, field.FloorAt(6.5, 1.5), "And it stays dark further in.");
+        Check.That(field.FloorAt(2.2, 0.8).R > 100, "The wall north of the lit room takes its light along its south side, where its face is.");
+        Check.Equal(Rgba.Black, field.FloorAt(2.2, 0.2), "And none on the side away from the room.");
+        Check.Equal(Rgba.Black, field.FloorAt(40, 2), "Outside the field it is dark.");
+    }
+
+    [Test]
+    public static void AThingIsLitAsTheGroundUnderItIs()
+    {
+        // The ground's light picture and the colour a thing is tinted with come from the same fine grid.
+        World world = Halves.ToWorld();
+        var field = new LightField();
+        field.Begin(world, 0, 0, Halves.Width, Halves.Height);
+        var stamp = new LightStamp();
+        stamp.Make(world, 3.5, 3.5, 7.5);
+        field.Add(stamp, new Rgba(255, 200, 150), 1);
+        field.Finish();
+        var picture = new PixelCanvas(field.FineWidth, field.FineHeight);
+        field.PaintPicture(picture);
+        for (int j = 0; j < field.FineHeight; j++)
+            for (int i = 0; i < field.FineWidth; i++)
+                Check.Equal(picture.GetPixel(i, j), field.FloorAt((i + 0.5) / 2, (j + 0.5) / 2), $"At the fine value ({i}, {j}) the picture and the tint agree.");
+        Rgba between = field.FloorAt(4.5, 3.25), west = field.FloorAt(4.25, 3.25), east = field.FloorAt(4.75, 3.25);
+        Check.That(Math.Abs(between.R - (west.R + east.R) / 2) <= 1, "Between two fine values the tint is their blend.");
+    }
+
     [GpuTest]
-    public static void ATorchLightsARoomTheFloorBehindAWallStaysDimAndTheWallTopsRoundItAreLit(Renderer2D renderer)
+    public static void ATorchLightsARoomAndTheFloorBehindAWallStaysDark(Renderer2D renderer)
     {
         var art = new ArtLibrary();
         World world = Halves.ToWorld();
         using var lit = new WorldRenderer(world, renderer, art);
         using var bright = new WorldRenderer(world, renderer, art) { Lit = false };
         const int s = 3;
-        var view = new View(Halves.Width * TS * s, (Halves.Height * TS + Look.WallH) * s, s, 0, -Look.WallH * s);
+        var view = new View(Halves.Width * TS * s, (Halves.Height * TS + Look.CapH) * s, s, 0, -Look.CapH * s);
 
         PixelCanvas shown = Render(renderer, lit, view);
         PixelCanvas full = Render(renderer, bright, view);
-        Repo.SaveShot("m4/torch-room.png", shown);
+        Repo.SaveShot("look/torch-room.png", shown);
 
         int nearTorch = Brightness(shown, 4, 3, view), nearTorchFull = Brightness(full, 4, 3, view);
         Check.That(nearTorch > nearTorchFull * 0.6, $"The floor beside the torch is well lit ({nearTorch} of {nearTorchFull}).");
@@ -152,11 +198,23 @@ public static class LightTests
         Check.That(behind < behindFull * 0.25, $"The floor behind the wall stays dim ({behind} of {behindFull}).");
         Check.That(behind < nearTorch / 3, "It is much dimmer than the floor the torch can see.");
 
-        // A wall's top is drawn WallH above its tile: look at the middle of the top face.
-        int top = Brightness(shown, 7, 2, view, 8 - Look.WallH), topFull = Brightness(full, 7, 2, view, 8 - Look.WallH);
-        Check.That(top > topFull * 0.3, $"The top of the wall between the halves is lit ({top} of {topFull}).");
-        int outer = Brightness(shown, 3, 0, view, 8 - Look.WallH), outerFull = Brightness(full, 3, 0, view, 8 - Look.WallH);
-        Check.That(outer > outerFull * 0.3, $"The top of the outer wall near the torch is lit ({outer} of {outerFull}).");
+        // Right up against the back of the wall, where light would show first if it came through.
+        int against = 0, againstFull = 0;
+        for (int row = 2; row < 14; row++)
+        {
+            Rgba a = shown.GetPixel(view.TileX(8) + 1 * s + 1, view.TileY(2) + row * s + 1), f = full.GetPixel(view.TileX(8) + 1 * s + 1, view.TileY(2) + row * s + 1);
+            against += a.R + a.G + a.B;
+            againstFull += f.R + f.G + f.B;
+        }
+        Check.That(against < againstFull * 0.2, $"No light comes through the wall onto the floor right behind it ({against} of {againstFull}).");
+
+        // The face of the north wall above the torch is lit by the floor at its foot.
+        int face = Brightness(shown, 3, 0, view), faceFull = Brightness(full, 3, 0, view);
+        Check.That(faceFull > 0, "The north wall shows a face.");
+        Check.That(face > faceFull * 0.4, $"The face of the wall north of the torch is lit ({face} of {faceFull}).");
+
+        // The top of the wall between the halves is dark in the middle whatever the light.
+        Check.Equal(Rgba.Black, shown.GetPixel(view.TileX(7) + 8 * s, view.TileY(2) + 8 * s), "The middle of a wall's top is dark.");
 
         Check.That(lit.Light.FloorOf(10, 2).R < 0.1f, "The light field agrees: the floor behind the wall takes almost nothing.");
         Check.That(lit.Light.FloorOf(4, 3).R > 0.8f, "The light field agrees: the floor beside the torch is bright.");
@@ -172,17 +230,17 @@ public static class LightTests
         Mover figure = ArtTests.Figure(art, Facing.Side, false, 10 * TS + 3, 4 * TS + 5, 1);
         MovingLight carried = new() { X = figure.X, Y = figure.Y, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 };
 
-        int wide = Halves.Width * TS, high = Halves.Height * TS + Look.WallH;
-        PixelCanvas one = Render(renderer, worldRenderer, new View(wide, high, 1, 0, -Look.WallH), [figure], [carried]);
+        int wide = Halves.Width * TS, high = Halves.Height * TS + Look.CapH;
+        PixelCanvas one = Render(renderer, worldRenderer, new View(wide, high, 1, 0, -Look.CapH), [figure], [carried]);
         for (int s = 2; s <= 6; s++)
         {
-            PixelCanvas scaled = Render(renderer, worldRenderer, new View(wide * s, high * s, s, 0, -Look.WallH * s), [figure], [carried]);
+            PixelCanvas scaled = Render(renderer, worldRenderer, new View(wide * s, high * s, s, 0, -Look.CapH * s), [figure], [carried]);
             Pixels.Same(Pixels.Enlarged(one, s), scaled, $"At scale {s} every art pixel is one flat square of {s} x {s}: light and shade step in whole art pixels.");
         }
 
         // And with the camera part of the way between two art pixels, the grid of art pixels still holds.
         const int k = 4;
-        PixelCanvas shifted = Render(renderer, worldRenderer, new View(wide * k, high * k, k, 3, -Look.WallH * k + 1), [figure], [carried]);
+        PixelCanvas shifted = Render(renderer, worldRenderer, new View(wide * k, high * k, k, 3, -Look.CapH * k + 1), [figure], [carried]);
         for (int y = 0; y + k <= shifted.Height - k; y += k)
         {
             for (int x = 0; x + k <= shifted.Width - k; x += k)
@@ -196,7 +254,7 @@ public static class LightTests
                             Check.Fail($"With the camera between art pixels, the art pixel at ({px}, {py}) is not one flat square.");
             }
         }
-        Repo.SaveShot("m4/grain.png", shifted);
+        Repo.SaveShot("look/grain.png", shifted);
     }
 
     [GpuTest]
@@ -227,11 +285,11 @@ public static class LightTests
         using var worldRenderer = new WorldRenderer(world, renderer, art);
         var glow = new PixelCanvas(4, 4);
         glow.Fill(new Rgba(250, 250, 50));
-        // Just north of the wall at (2, 1), low enough that the wall's top covers it.
+        // Just north of the wall at (2, 1), low enough that the wall's cap covers it.
         Mover spark = new() { Picture = glow, Glow = glow, OriginX = 2, OriginY = 4, X = 2 * TS + 8, Y = TS - 1, Order = 3 };
-        var view = new View(6 * TS, 3 * TS + Look.WallH, 1, 0, -Look.WallH);
+        var view = new View(6 * TS, 3 * TS + Look.CapH, 1, 0, -Look.CapH);
         PixelCanvas shown = Render(renderer, worldRenderer, view, [spark]);
-        Check.Equal(Rgba.Black, shown.GetPixel(2 * TS + 8, TS - 3 + Look.WallH), "Glow behind an unlit wall is hidden by the wall, which is black.");
+        Check.Equal(Rgba.Black, shown.GetPixel(2 * TS + 8, TS - 2 + Look.CapH), "Glow behind an unlit wall is hidden by the wall's cap, which is black.");
     }
 
     [GpuTest]

@@ -1,0 +1,33 @@
+// One thing the lab looks at: a picture, which group and kind it is, and whether it is ours or a part of one
+// of the owner's reference pictures. Ours and theirs are the same type, so they are measured by the same code.
+
+using Engine.Graphics;
+
+namespace ArtLab;
+
+public sealed record Subject(string Name, string Group, string Kind, PixelCanvas Picture)
+{
+    /// <summary>True for our own art; false for a part of a reference picture.</summary>
+    public bool Ours { get; init; }
+
+    /// <summary>
+    /// True when every pixel of the picture is one art pixel as it was drawn. A reference part reduced by
+    /// averaging is not exact, and only the measures of colour and layout are taken from it.
+    /// </summary>
+    public bool Exact { get; init; } = true;
+
+    /// <summary>
+    /// The picture as it looks under a torch. Our art is painted as it looks in full white light, and the
+    /// references are screenshots of lit scenes, so colour is compared on this: ours multiplied by the
+    /// torch's colour, as the game's light does it, and a reference part as it is.
+    /// </summary>
+    public PixelCanvas Lit { get; init; } = Picture;
+
+    /// <summary>Measures that are taken and shown for this subject but not scored: where it is meant to differ from the references.</summary>
+    public string[] Unscored { get; init; } = [];
+
+    /// <summary>Rows or columns some measures need pointed out: "face" and "floor" rows, each as first and last.</summary>
+    public IReadOnlyDictionary<string, int[]> Marks { get; init; } = new Dictionary<string, int[]>();
+
+    public override string ToString() => $"{Group}/{Name}";
+}

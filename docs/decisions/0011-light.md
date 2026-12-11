@@ -1,6 +1,6 @@
 # 0011: How light is worked out and laid on
 
-- **Status:** accepted; what a wall's top takes is to be revisited in the next milestone (see the end)
+- **Status:** accepted; changed in part by 0014: walls take no light of their own, and light has a fine grid
 - **Date:** 2026-12-10
 
 ## Context

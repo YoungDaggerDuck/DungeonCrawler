@@ -13,6 +13,7 @@ this says where.
 | `src/Game.Sim` | Content, Worlds, Gen, Sim, Saves: everything that happens | Engine.Core |
 | `src/Game.Client` | Art, Rendering, Ui, Audio, Input, Program: everything that is seen and heard | all of the above |
 | `tests` | One executable holding every test | all of the above |
+| `tools/ArtLab` | The art lab: paints the art in stress scenes, measures it and the reference pictures, scores, reports. No window | Engine.Core, Game.Sim, Game.Client |
 
 The compiler holds the lines between projects: `Game.Sim` cannot see a window, a texture or a key
 (`tests/Game/LayersTests.cs` checks the project files).
@@ -35,7 +36,8 @@ Game.Sim/Worlds      tiles in chunks, the one door for change                 Wo
 Game.Sim/Gen         worlds from a seed; maps written as text                 TextMap.cs
 Game.Sim/Sim         the session and its systems (from milestone 5)
 ------------------   the compiler holds this line
-Game.Client/Art      every picture, painted in code                           ArtLibrary.cs is the one door
+Game.Client/Art      every picture of a thing, painted in code                ArtLibrary.cs is the one door
+Game.Client/Art/Terrain  ground and walls, painted from the world             TerrainPainter.cs, TerrainLooks.cs
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
 Game.Client/Program  the window, the command line, the demo world
 ```
@@ -112,7 +114,8 @@ Shown by: `tests/Engine/RendererTests.cs`.
 A test whose point is how something looks saves a picture with `Repo.SaveShot` and has little or nothing to
 assert. `Pixels.Enlarged`, `Pixels.Row` and `Pixels.Column` put pictures together. Review sheets for the owner
 show the game's size first and an enlargement second, and are copied to `docs/shots/` for the pull request.
-Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`.
+Sheets of the art come from the art lab, with ours beside the references.
+Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
 ### Anything a seed decides goes through three doors
 
@@ -124,8 +127,8 @@ Shown by: `src/Engine.Core/Core/`, `tests/Engine/RandomTests.cs`.
 
 `Tiles.All` is the table of tile kinds: an id that is a constant, a name that never changes, and numbers. It is
 data only. What a tile does is in the system all of its kind go through; what it looks like is in the client's
-art. A test checks that every kind has its picture.
-Shown by: `src/Game.Sim/Content/Tiles.cs`, `ArtTests.EveryKindOfTileHasItsPicture`.
+art. A test checks that every kind has its look.
+Shown by: `src/Game.Sim/Content/Tiles.cs`, `ArtTests.EveryKindOfTileHasItsLook`.
 
 ### One door for change
 
@@ -133,12 +136,36 @@ A tile changes through `World.SetTile` and nowhere else. It raises `TileChanging
 `TileChanged`. Whatever is worked out from the tiles listens, and lets go of the events in `Dispose`.
 Shown by: `src/Game.Sim/Worlds/World.cs`, `src/Game.Client/Rendering/WorldRenderer.cs` (`OnTileChanged`).
 
-### One door for art
+### One door for the pictures of things
 
-Everything that draws asks `ArtLibrary` for its pictures, by what the thing is. The painters are plain
-functions, one file to a subject, that return a `PixelCanvas`. What comes in many combinations is painted when
-first wanted and kept by a key of the facts it was painted for.
-Shown by: `src/Game.Client/Art/ArtLibrary.cs`, `GroundArt.cs`, `WallArt.cs`.
+Everything that draws asks `ArtLibrary` for the pictures of things, by what the thing is. The painters are
+plain functions, one file to a subject, that return a `PixelCanvas`. What comes in many combinations is painted
+when first wanted and kept by a key of the facts it was painted for.
+Shown by: `src/Game.Client/Art/ArtLibrary.cs`, `ObjectArt.cs`, `FigureArt.cs`.
+
+### Terrain is painted from the world
+
+Ground and walls are not pictures of tiles. `TerrainPainter` paints a rectangle of tiles a pixel at a time,
+each pixel from its place in the world and the tiles up to two away. Texture is noise of the place; every
+edge bulges by one shared field (`Wobble`); the higher-ranking material reaches into the lower and never the
+other way. What a kind looks like is data: a `GroundLook` or a `WallLook` in `TerrainLooks`. The two tests of
+it are that a place comes out the same whatever is painted with it, and that a change reaches no further than
+`TerrainPainter.Reads`.
+Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, decision 0013.
+
+### Nothing has an outline
+
+A thing ends in a darker shade of its own colour, drawn as part of it. Pure black (`Palette.Void`) is only for
+what is not seen. The art lab checks both.
+Shown by: `src/Game.Client/Art/FigureArt.cs`, `docs/art/style.md`, decision 0015.
+
+### The art is made in rounds, in the art lab
+
+`tools/artlab.sh` paints the art in stress scenes, measures it and the owner's reference pictures with the
+same measures, scores the one against the other, checks the owner's rules, and writes a report and sheets to
+`build/artlab`. A round that is judged good is pinned (`docs/art/scores.json`) and written up
+(`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned.
+Shown by: `tools/ArtLab/`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
 
 ### A small picture is rows of letters and a palette
 
@@ -148,21 +175,24 @@ Shown by: `src/Game.Client/Art/Sprites.cs`, `ObjectArt.cs`, `FigureArt.cs`.
 
 ### Baked, and equal to made fresh
 
-The still world is painted once into baked chunks and drawn from them every frame. A change marks what it
-touches dirty; nothing is repaired in place. The test of every such cache is the same: after any run of changes,
+The still world is painted once into baked chunks and drawn from them every frame. A change marks the tiles
+within its reach dirty, and only those are painted again, from the tiles alone; nothing is patched by hand. The test of every such cache is the same: after any run of changes,
 the one that followed them draws the same pixels as one made fresh.
 Shown by: `src/Game.Client/Rendering/ChunkBaker.cs`, `WorldRendererTests.ARendererKeptUpToDateDrawsWhatOneMadeFreshDraws`.
 
 ### What stands has a base line, and nothing is sorted
 
 Everything that stands is one picture with the `y` where it meets the ground. It is drawn with one depth from
-that line, in the cut-out depth mode, in any order. So its pixels are each wholly there or wholly not.
+that line, in the cut-out depth mode, in any order. So its pixels are each wholly there or wholly not. Of a
+wall only the front face stands, on its own tile; its top is flat and is part of the ground (decision 0012).
 Shown by: `src/Game.Client/Rendering/WorldRenderer.cs`, `ArtTests.WhatStandsHasHardEdges`.
 
 ### Light is worked out from the tiles each frame
 
-A source's light is a stamp; the frame's light is the stamps added up and bounced. Nothing about light is stored
-except a still source's stamp, which is dropped when a tile changes inside its square. What glows has a second
+A source's light is a stamp; the frame's light is the stamps added up and bounced, then made into a fine grid of
+four values to a tile from which the ground and everything standing on it are lit alike. A wall takes the light
+of the floor beside it, so none passes through (decision 0014). Nothing about light is stored except a still
+source's stamp, which is dropped when a tile changes inside its square. What glows has a second
 picture of its lit pixels. A flame's flicker and its frame come from the clock and its place.
 Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLightOnGround`), `tests/Game/LightTests.cs`.
 

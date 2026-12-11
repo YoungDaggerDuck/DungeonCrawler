@@ -69,6 +69,14 @@ jobs:
           path: build/shots
           if-no-files-found: warn
 
+      - name: Upload the art lab's report and sheets
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: artlab
+          path: build/artlab
+          if-no-files-found: warn
+
       - name: Publish the Linux build
         uses: actions/upload-artifact@v7
         with:

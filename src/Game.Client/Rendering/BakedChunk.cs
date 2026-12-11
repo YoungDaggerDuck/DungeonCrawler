@@ -1,13 +1,18 @@
 // What a chunk of the world is drawn from, made once and used every frame (engine guide §5.7): the picture of
-// its ground, and the lists of what stands in it. ChunkBaker.cs makes it; WorldRenderer.cs keeps and draws it.
+// its ground, the picture of its walls' faces, and the lists of what stands in it. ChunkBaker.cs makes it;
+// WorldRenderer.cs keeps and draws it.
+//
+// When a tile changes, only the tiles near it are painted again: the chunk keeps the rectangle of its tiles
+// that is out of date.
 
 using Engine.Graphics;
+using Game.Art.Terrain;
 using Game.Worlds;
 
 namespace Game.Rendering;
 
-/// <summary>A wall or an object in a chunk's list: its tile and its kind. A wall also has its picture, which is fixed.</summary>
-public readonly record struct StandingTile(int X, int Y, ushort Kind, PixelCanvas? Wall, bool HasFace);
+/// <summary>A wall's face or an object in a chunk's list: its tile and its kind.</summary>
+public readonly record struct StandingTile(int X, int Y, ushort Kind);
 
 public sealed class BakedChunk
 {
@@ -17,22 +22,25 @@ public sealed class BakedChunk
     public int Cx { get; private set; }
     public int Cy { get; private set; }
 
-    public BakedChunk() { }
+    public BakedChunk() => MarkAllDirty();
 
-    public BakedChunk(int cx, int cy) => (Cx, Cy) = (cx, cy);
+    public BakedChunk(int cx, int cy) : this() => (Cx, Cy) = (cx, cy);
 
     /// <summary>Makes this the baked chunk of another place, to be painted afresh: how one that went unseen is reused.</summary>
     public void MoveTo(int cx, int cy)
     {
         (Cx, Cy) = (cx, cy);
-        Dirty = true;
+        MarkAllDirty();
     }
 
-    /// <summary>The ground pass for this chunk: 256 x 256 art pixels.</summary>
+    /// <summary>The ground pass for this chunk, wall tops and all: 256 x 256 art pixels.</summary>
     public PixelCanvas Ground { get; } = new(Pixels, Pixels);
 
-    /// <summary>Every wall in the chunk, each with its picture, in reading order.</summary>
-    public List<StandingTile> Walls { get; } = [];
+    /// <summary>The faces of the chunk's walls: a cell for each tile, FaceWidth by FaceHeight, empty where no face is.</summary>
+    public PixelCanvas Faces { get; } = new(Chunk.Size * TerrainPainter.FaceWidth, Chunk.Size * TerrainPainter.FaceHeight);
+
+    /// <summary>Every wall in the chunk that shows a face, in reading order.</summary>
+    public List<StandingTile> Faced { get; } = [];
 
     /// <summary>Every object in the chunk, in reading order. Its picture comes from the clock when it is drawn.</summary>
     public List<StandingTile> Objects { get; } = [];
@@ -40,9 +48,29 @@ public sealed class BakedChunk
     /// <summary>Every tile in the chunk that gives light, in reading order.</summary>
     public List<StandingTile> Lights { get; } = [];
 
-    /// <summary>True when a tile in or near the chunk has changed since it was baked.</summary>
-    public bool Dirty { get; set; } = true;
-
     /// <summary>The last frame the chunk was drawn in: the one unseen the longest is let go first.</summary>
     public int LastSeen { get; set; }
+
+    // The rectangle of tiles that is out of date, counted within the chunk. Empty when x1 < x0.
+    int dirtyX0, dirtyY0, dirtyX1 = -1, dirtyY1 = -1;
+
+    /// <summary>True when a tile in or near the chunk has changed since it was baked.</summary>
+    public bool Dirty => dirtyX1 >= dirtyX0;
+
+    /// <summary>The tiles to paint again, counted within the chunk.</summary>
+    public (int X0, int Y0, int X1, int Y1) DirtyTiles => (dirtyX0, dirtyY0, dirtyX1, dirtyY1);
+
+    public void MarkAllDirty() => (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (0, 0, Chunk.Size - 1, Chunk.Size - 1);
+
+    /// <summary>Makes a rectangle of the world's tiles out of date, so far as it falls inside this chunk.</summary>
+    public void MarkDirty(int tx0, int ty0, int tx1, int ty1)
+    {
+        int x0 = Math.Max(0, tx0 - Cx * Chunk.Size), y0 = Math.Max(0, ty0 - Cy * Chunk.Size);
+        int x1 = Math.Min(Chunk.Size - 1, tx1 - Cx * Chunk.Size), y1 = Math.Min(Chunk.Size - 1, ty1 - Cy * Chunk.Size);
+        if (x1 < x0 || y1 < y0) return;
+        if (!Dirty) (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (x0, y0, x1, y1);
+        else (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (Math.Min(dirtyX0, x0), Math.Min(dirtyY0, y0), Math.Max(dirtyX1, x1), Math.Max(dirtyY1, y1));
+    }
+
+    public void MarkClean() => (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (0, 0, -1, -1);
 }

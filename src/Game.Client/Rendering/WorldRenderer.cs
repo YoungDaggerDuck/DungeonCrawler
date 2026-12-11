@@ -2,10 +2,10 @@
 // world: it listens to the world's events and lets go of them in Dispose.
 //
 //     pass            depth   what
-//  1  ground          Off     baked chunks: ground, its edges
+//  1  ground          Off     baked chunks: ground, its edges, and the tops of walls, which are flat
 //  2  on the ground   Off     the shadow of what stands
 //  3  ground light    Off     the light picture, multiplied over passes 1 and 2
-//  4  standing        Cut     walls, objects, movers; each lit by its vertex colour
+//  4  standing        Cut     walls' faces, objects, movers; each lit by its vertex colour
 //  6  glow            Read    each thing's glow picture, at its owner's depth, unlit
 //  7  halos           Off     a soft disc round each light, added with Lighter
 //
@@ -16,16 +16,20 @@
 // nearer pixel. So the order of drawing is free; a tie between two things on one base line goes to the later
 // drawn, and kinds are drawn in a set order so that a tie comes out the same every frame.
 //
-// The still world is drawn from baked chunks (BakedChunk.cs, ChunkBaker.cs), each painted once and again only
-// when a tile in or near it changes. Light is worked out on the CPU each frame, a value to a tile
-// (LightField.cs), from stamps (LightStamp.cs): a still source's stamp is kept until a tile changes inside its
-// square. Kept up to date, all of it draws the same pixels as one made fresh.
+// The still world is drawn from baked chunks (BakedChunk.cs, ChunkBaker.cs), each painted once; when a tile
+// changes, the tiles near it are painted again and no more. Light is worked out on the CPU each frame, a value
+// to a tile (LightField.cs), from stamps (LightStamp.cs): a still source's stamp is kept until a tile changes
+// inside its square. Kept up to date, all of it draws the same pixels as one made fresh.
+//
+// A wall's face is lit by the floor at its foot. It is drawn as four upright strips, each with the light at
+// its own place, so that light runs along a row of walls as smoothly as it does along the floor in front.
 //
 // Shown is colour x light + glow. Unlit is black: nothing is shown of a place no light reaches, except what glows.
 
 using Engine;
 using Engine.Graphics;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Content;
 using Game.Worlds;
 
@@ -37,6 +41,9 @@ public sealed class WorldRenderer : IDisposable
 
     /// <summary>What stands is drawn this many tiles past the view: tall things south of it reach up into it.</summary>
     public const int NorthMargin = 2, SouthMargin = 6;
+
+    /// <summary>How many upright strips a wall's face is lit in, and how wide each is in art pixels.</summary>
+    public const int FaceStrips = 4, StripWidth = TerrainPainter.FaceWidth / FaceStrips;
 
     /// <summary>How fast a torch's flame goes through its frames, in frames a second.</summary>
     public const double FlameRate = 9;
@@ -123,14 +130,14 @@ public sealed class WorldRenderer : IDisposable
 
     static long Key(int cx, int cy) => ((long)cx << 32) | (uint)cy;
 
-    // A change makes every baked chunk within reach of it out of date.
+    // A change makes the tiles within reach of it out of date, in whichever baked chunks they lie.
     void OnTileChanged(TileChange change)
     {
-        int cx0 = Num.FloorDiv(change.X - ChunkBaker.Reach, Chunk.Size), cx1 = Num.FloorDiv(change.X + ChunkBaker.Reach, Chunk.Size);
-        int cy0 = Num.FloorDiv(change.Y - ChunkBaker.Reach, Chunk.Size), cy1 = Num.FloorDiv(change.Y + ChunkBaker.Reach, Chunk.Size);
-        for (int cy = cy0; cy <= cy1; cy++)
-            for (int cx = cx0; cx <= cx1; cx++)
-                if (baked.TryGetValue(Key(cx, cy), out BakedChunk? chunk)) chunk.Dirty = true;
+        int tx0 = change.X - ChunkBaker.Reach, tx1 = change.X + ChunkBaker.Reach;
+        int ty0 = change.Y - ChunkBaker.Reach, ty1 = change.Y + ChunkBaker.Reach;
+        for (int cy = Num.FloorDiv(ty0, Chunk.Size); cy <= Num.FloorDiv(ty1, Chunk.Size); cy++)
+            for (int cx = Num.FloorDiv(tx0, Chunk.Size); cx <= Num.FloorDiv(tx1, Chunk.Size); cx++)
+                if (baked.TryGetValue(Key(cx, cy), out BakedChunk? chunk)) chunk.MarkDirty(tx0, ty0, tx1, ty1);
 
         // A still source's stamp is dropped when a tile changes inside its square.
         if (stamps.Count > 0)
@@ -148,7 +155,7 @@ public sealed class WorldRenderer : IDisposable
     {
         for (int dy = -1; dy <= 1; dy++)
             for (int dx = -1; dx <= 1; dx++)
-                if (baked.TryGetValue(Key(chunk.Cx + dx, chunk.Cy + dy), out BakedChunk? near)) near.Dirty = true;
+                if (baked.TryGetValue(Key(chunk.Cx + dx, chunk.Cy + dy), out BakedChunk? near)) near.MarkAllDirty();
         stamps.Clear(); // walls came or went somewhere: every stamp is worked out again when next wanted
     }
 
@@ -169,7 +176,7 @@ public sealed class WorldRenderer : IDisposable
         }
         if (chunk.Dirty)
         {
-            ChunkBaker.Bake(world, art, chunk);
+            ChunkBaker.Bake(world, chunk);
             ChunksPainted++;
         }
         chunk.LastSeen = frame;
@@ -211,6 +218,19 @@ public sealed class WorldRenderer : IDisposable
             renderer.DrawImage(chunk.Ground, view.TileX(chunk.Cx * Chunk.Size), view.TileY(chunk.Cy * Chunk.Size), BakedChunk.Pixels * s, BakedChunk.Pixels * s);
 
         // Pass 2, on the ground: the shadow of what stands, at its place on the ground however high it is.
+        foreach (BakedChunk chunk in seen)
+        {
+            foreach (StandingTile obj in chunk.Objects)
+            {
+                if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                if (picture.ShadowWidth <= 0) continue;
+                PixelCanvas shadow = art.Shadow(picture.ShadowWidth);
+                // Under its foot: the middle of the tile across, and where its picture ends down the screen.
+                renderer.DrawImage(shadow, view.TileX(obj.X) + (TS / 2 - shadow.Width / 2) * s,
+                    view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shadow.Height / 2) * s, shadow.Width * s, shadow.Height * s);
+            }
+        }
         foreach (Mover mover in movers)
         {
             if (mover.ShadowWidth <= 0) continue;
@@ -222,26 +242,32 @@ public sealed class WorldRenderer : IDisposable
         // Pass 3, the ground's light: one picture fits it exactly, because all of the ground lies at one height.
         if (Lit) LayLightOnGround(view);
 
-        // Pass 4, standing: gathered kind by kind (walls, objects, then what moves), drawn in any order.
+        // Pass 4, standing: gathered kind by kind (walls' faces, objects, then what moves), drawn in any order.
         standing.Clear();
         foreach (BakedChunk chunk in seen)
         {
-            foreach (StandingTile wall in chunk.Walls)
+            foreach (StandingTile wall in chunk.Faced)
             {
                 if (wall.X < tx0 || wall.X > tx1 || wall.Y < ty0 || wall.Y > ty1) continue;
                 double baseY = (wall.Y + 1) * TS;
-                int dx = view.TileX(wall.X), top = view.TileY(wall.Y) - Look.WallH * s;
-                // A wall's top takes its own light; its face takes the light on the floor south of it.
-                standing.Add(new Standing
+                int sx = (wall.X - chunk.Cx * Chunk.Size) * TerrainPainter.FaceWidth, sy = (wall.Y - chunk.Cy * Chunk.Size) * TerrainPainter.FaceHeight;
+                int dx = view.TileX(wall.X), dy = view.TileY(wall.Y) - Look.CapH * s;
+                if (!Lit)
                 {
-                    Picture = wall.Wall!, Sx = 0, Sy = 0, Sw = TS, Sh = TS, Dx = dx, Dy = top, BaseY = baseY,
-                    Light = Lit ? light.TopOf(wall.X, wall.Y) : Rgba.White,
-                });
-                if (wall.HasFace)
                     standing.Add(new Standing
                     {
-                        Picture = wall.Wall!, Sx = 0, Sy = TS, Sw = TS, Sh = Look.WallH, Dx = dx, Dy = top + TS * s, BaseY = baseY,
-                        Light = Lit ? light.FloorColour(wall.X, wall.Y + 1) : Rgba.White,
+                        Picture = chunk.Faces, Sx = sx, Sy = sy, Sw = TerrainPainter.FaceWidth, Sh = TerrainPainter.FaceHeight,
+                        Dx = dx, Dy = dy, BaseY = baseY, Light = Rgba.White,
+                    });
+                    continue;
+                }
+                // A face takes the light on the floor at its foot, strip by strip along it.
+                for (int strip = 0; strip < FaceStrips; strip++)
+                    standing.Add(new Standing
+                    {
+                        Picture = chunk.Faces, Sx = sx + strip * StripWidth, Sy = sy, Sw = StripWidth, Sh = TerrainPainter.FaceHeight,
+                        Dx = dx + strip * StripWidth * s, Dy = dy, BaseY = baseY,
+                        Light = light.FloorAt(wall.X + (strip + 0.5) / FaceStrips, wall.Y + 1.25),
                     });
             }
         }
@@ -393,14 +419,14 @@ public sealed class WorldRenderer : IDisposable
     public const int HaloRadius = 15;
     public static readonly Rgba HaloColour = new(255, 150, 60);
 
-    // Keeps the grain: the light picture, a pixel to a tile, is drawn smoothed into a canvas of one dot to an
-    // art pixel, the size of the view. That canvas is then drawn over the ground at x S with point sampling and
-    // Multiply, so light and shade step in whole art pixels, like everything they fall on.
+    // Keeps the grain: the light picture, four pixels to a tile, is drawn smoothed into a canvas of one dot to
+    // an art pixel, the size of the view. That canvas is then drawn over the ground at x S with point sampling
+    // and Multiply, so light and shade step in whole art pixels, like everything they fall on.
     void LayLightOnGround(in View view)
     {
         int s = view.S;
-        if (lightPicture == null || lightPicture.Width != light.Width || lightPicture.Height != light.Height)
-            lightPicture = new PixelCanvas(light.Width, light.Height);
+        if (lightPicture == null || lightPicture.Width != light.FineWidth || lightPicture.Height != light.FineHeight)
+            lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
         light.PaintPicture(lightPicture);
 
         int artLeft = Num.FloorDiv(view.CamX, s), artTop = Num.FloorDiv(view.CamY, s);
@@ -415,8 +441,8 @@ public sealed class WorldRenderer : IDisposable
         lightCanvas.ResetState();
         renderer.Blend = BlendMode.Copy;
         renderer.Smooth = true;
-        // A pixel of the picture is a tile, so its middle falls on the tile's middle, and the blend runs from
-        // one tile's middle to the next.
+        // A pixel of the picture is a quarter of a tile, so its middle falls on the tile's quarter point, and
+        // the blend runs from one quarter point to the next.
         renderer.DrawImage(lightPicture, light.X0 * TS - artLeft, light.Y0 * TS - artTop, light.Width * TS, light.Height * TS);
         renderer.PopTarget();
 

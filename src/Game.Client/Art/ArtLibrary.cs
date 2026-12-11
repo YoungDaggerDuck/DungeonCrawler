@@ -1,11 +1,15 @@
-// The one door for art. Everything that draws asks here for its pictures, by what the thing is, and never
-// paints for itself. What comes in many combinations is painted when first wanted and kept by a key of the
-// facts it was painted for (engine guide §6); the painting itself is in the file for its subject (GroundArt,
-// WallArt, ObjectArt, FigureArt).
+// The one door for the pictures of things. Everything that draws asks here for its pictures, by what the
+// thing is, and never paints for itself. What comes in many combinations is painted when first wanted and
+// kept by a key of the facts it was painted for (engine guide §6); the painting itself is in the file for its
+// subject (ObjectArt, FigureArt).
 //
-// Because pictures are only ever reached through here, where one comes from is this file's business alone.
-// Every picture is painted in code today. If the owner ever allows a drawn file to stand in for one, this is
-// the only place that would change (docs/decisions/0009-one-door-for-art.md).
+// Terrain is not kept here: ground and walls are painted straight from the world, pixel by pixel, by
+// TerrainPainter (Art/Terrain), into the pictures ChunkBaker keeps for each chunk
+// (docs/decisions/0013-terrain-from-the-world.md).
+//
+// Because pictures are only ever reached through here and through TerrainPainter, where one comes from is
+// the art layer's business alone. Every picture is painted in code today. If the owner ever allows a drawn
+// file to stand in for one, this is where that would change (docs/decisions/0009-one-door-for-art.md).
 //
 // The library belongs to the window and holds only what can be painted again, so it can be thrown away whole.
 
@@ -15,8 +19,6 @@ namespace Game.Art;
 
 public sealed class ArtLibrary
 {
-    readonly Dictionary<(ushort Kind, int Design), PixelCanvas> ground = [];
-    readonly Dictionary<(ushort Kind, int Design, WallArt.Open Open), PixelCanvas> walls = [];
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(string Look, Facing Facing, bool Mirrored), PixelCanvas> figures = [];
     readonly Dictionary<int, PixelCanvas> shadows = [];
@@ -24,31 +26,6 @@ public sealed class ArtLibrary
 
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
     public int Painted { get; private set; }
-
-    /// <summary>One tile of ground at a place in the world.</summary>
-    public PixelCanvas GroundAt(ushort kind, int x, int y) => Ground(kind, GroundArt.DesignAt(x, y));
-
-    public PixelCanvas Ground(ushort kind, int design)
-    {
-        if (!ground.TryGetValue((kind, design), out PixelCanvas? picture))
-        {
-            ground[(kind, design)] = picture = GroundArt.Paint(kind, design);
-            Painted++;
-        }
-        return picture;
-    }
-
-    /// <summary>A wall: a tile wide, a tile and WallH tall, its top over its front face.</summary>
-    public PixelCanvas Wall(ushort kind, int design, WallArt.Open open)
-    {
-        open = WallArt.Normalise(open);
-        if (!walls.TryGetValue((kind, design, open), out PixelCanvas? picture))
-        {
-            walls[(kind, design, open)] = picture = WallArt.Paint(kind, design, open);
-            Painted++;
-        }
-        return picture;
-    }
 
     /// <summary>An object, in the frame its clock is at.</summary>
     public Picture Object(ushort kind, int frame = 0)

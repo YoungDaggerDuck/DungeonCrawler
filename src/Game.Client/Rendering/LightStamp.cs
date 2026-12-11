@@ -1,10 +1,11 @@
-// One source's light (engine guide §5.9): one number for each tile within its reach R,
+// One source's light (engine guide §5.9): one number for each open tile within its reach R,
 // f = curve(distance / R), with the model's stepped curve.
 //
-//   A wall takes f on its top, with no shadow: light passes over walls, which are all one height.
 //   An open tile takes f only so far as straight lines from the source to it cross no wall. The lines go to
 //   the tile's four corners (a little inside them), and the tile takes the share that are clear, which
 //   softens the edge of a shadow.
+//   A wall takes nothing. Its top is dark, and the rim of its top and its front face are lit from the floor
+//   beside them (LightField.cs), so a wall never shows light from a room it does not border.
 //
 // A still source's stamp is kept and dropped when a tile changes inside its square. A moving source's stamp
 // is made afresh each frame from its exact place, so its light glides and does not jump from tile to tile.
@@ -23,7 +24,7 @@ public sealed class LightStamp
     public int Y0 { get; private set; }
     public int Size { get; private set; }
 
-    /// <summary>The share of the light each tile takes, row by row: on its top if it is a wall, else on its floor.</summary>
+    /// <summary>The share of the light each tile takes on its floor, row by row. A wall takes none.</summary>
     public float[] Share { get; private set; } = [];
 
     bool[] walls = [];
@@ -61,22 +62,18 @@ public sealed class LightStamp
             {
                 double dx = i + 0.5 - lx, dy = j + 0.5 - ly;
                 double f = LightKind.Curve(Math.Sqrt(dx * dx + dy * dy) / reach);
-                if (f <= 0)
+                if (f <= 0 || walls[j * Size + i])
                 {
                     Share[j * Size + i] = 0;
                     continue;
                 }
-                if (!walls[j * Size + i])
-                {
-                    const double inset = 0.12;
-                    int clear = 0;
-                    if (Clear(lx, ly, i + inset, j + inset, i, j)) clear++;
-                    if (Clear(lx, ly, i + 1 - inset, j + inset, i, j)) clear++;
-                    if (Clear(lx, ly, i + inset, j + 1 - inset, i, j)) clear++;
-                    if (Clear(lx, ly, i + 1 - inset, j + 1 - inset, i, j)) clear++;
-                    f *= clear / 4.0;
-                }
-                Share[j * Size + i] = (float)f;
+                const double inset = 0.12;
+                int clear = 0;
+                if (Clear(lx, ly, i + inset, j + inset, i, j)) clear++;
+                if (Clear(lx, ly, i + 1 - inset, j + inset, i, j)) clear++;
+                if (Clear(lx, ly, i + inset, j + 1 - inset, i, j)) clear++;
+                if (Clear(lx, ly, i + 1 - inset, j + 1 - inset, i, j)) clear++;
+                Share[j * Size + i] = (float)(f * clear / 4.0);
             }
         }
     }

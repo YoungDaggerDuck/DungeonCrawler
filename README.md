@@ -8,4 +8,5 @@ It is written in C# on .NET 10 and FNA, with a small engine of its own. Every pi
 
 - `docs/engine-guide.md` is the specification for the engine and the code structure.
 - `docs/roadmap.md` lists the milestones and how to try each one.
+- `docs/art/style.md` says how the game is to look, and `docs/art/process.md` how its art is made and measured.
 - `CLAUDE.md` says how to build, test and find your way around.

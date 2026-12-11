@@ -1,6 +1,6 @@
 # 0008: A wall is drawn 10 art pixels high
 
-- **Status:** accepted as the starting value; how the game looks is the owner's to change
+- **Status:** replaced by 0012, after the owner's references: a wall is no longer raised, so there is no `WallH`
 - **Date:** 2026-12-10
 
 ## Context

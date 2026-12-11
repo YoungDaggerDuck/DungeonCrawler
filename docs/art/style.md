@@ -1,0 +1,98 @@
+# The style
+
+What the game's art is aiming at, where that comes from, and the rules it keeps. The owner sets the direction;
+the reference pictures (`references/`) show it; the art lab (`process.md`) measures how near the art is.
+
+Everything here is about **how things are made to look**. Nothing is copied or traced from a reference: every
+picture is painted in code and every design is our own.
+
+## What the references are
+
+Nineteen pictures the owner gave, in three groups (`references/README.md`):
+
+- **cohesive**: eight whole screens. The owner names the cave sandbox they come from as the game ours should
+  look and play most like.
+- **terrain**: trees and what grows, as sheets. The cohesive screens are also measured for terrain, by parts.
+- **creatures**: figures and creatures, as sheets and as moving pictures.
+
+## What they show
+
+Measured from the parts `references/parts.json` names, at one pixel to an art pixel. The lab's report
+(`build/artlab/report.md`) has every number; these are the ones the art is built on.
+
+**The screen.** A screen is 480 by 270 art pixels, and a tile is 16. Ours is the same.
+
+**A figure** is about 20 pixels high and 13 wide. About half of it is head. Its colours are bright and
+saturated, and its edge is a darker shade of the colour beside it. It has no black outline.
+
+**A wall** is not raised up the screen.
+- A wall with open ground south of it shows a front face on its own tile and a cap 4 to 6 pixels higher: 20 to
+  22 pixels in all.
+- Any other wall shows only its top, which is black, with a thin lit rim where it meets open ground: 3 to 6
+  pixels along the west and east of a room, 2 to 4 along its south side.
+- Where floor meets wall the line is ragged.
+- The rock of a face is a few large lumps, 12 to 18 pixels across, with dark gaps between them, each lump
+  nearly flat. A face is darker towards its top, where it falls away into the black.
+
+**A cave floor** is one warm tone with a fine grain all over it, a few thin dark cracks, and no grid to be seen.
+
+| Measured on the lit screens | Cave floor | Cave wall face |
+| --- | --- | --- |
+| Grain: a pixel against the four beside it | 3.8 to 4.0 % | about 9 % |
+| Pixels that stand out from those round them | 32 to 33 % | |
+| Pixels clearly darker than the ground round them | 0.8 to 1.6 % | about 25 % |
+| Brightness of the brightest quarter, of 255 | 121 to 134 | 81 to 85 |
+| How strongly coloured that quarter is | 62 to 65 % | 77 to 78 % |
+| Its hue (0 red, 30 orange) | 17 to 19 degrees | about 26 degrees |
+| Face against the floor at its foot | | 0.57 as bright |
+
+**A whole screen** is mostly dark in six of the eight: 39 to 73 per cent of it is black or nearly so. (The
+forest by day has none, and the shore a quarter.) What is lit has a middle brightness of 36 to 90 of 255 and
+is strongly coloured (51 to 73 per cent). Very little of a screen is bright: under 7 per cent, and that is
+flames, glints and floor close to a light.
+
+**The creature sheets** are painted in 11 to 37 colours, with contrast of 96 to 168 of 255 between their dark
+and light tones. Their edges are 0.42 to 0.76 as bright as their insides. Some have dark outlines: up to 13 per
+cent of their edge is near black. The owner's rule for ours is stricter than that.
+
+## The rules
+
+The owner's, which no reference is needed for. The art lab checks each one (`process.md`).
+
+1. **No ink outlines.** A thing ends in a darker shade of its own colour. At most a tenth of a thing's edge is
+   near black.
+2. **Hard edges on what stands.** Every pixel of a wall's face, an object or a figure is wholly there or wholly
+   not (the standing pass keeps a pixel or drops it).
+3. **No pure black in a thing.** The darkest tone of a thing is a dark colour. Pure black (`Palette.Void`) is
+   only for what is not seen: a wall's top away from its rim, the depth of a pit.
+4. **Nothing repeats from tile to tile.** Terrain is painted from its place in the world; two tiles side by
+   side never carry the same small detail.
+5. **A figure is 18 to 22 pixels high and 11 to 15 wide.**
+6. **A figure stands out from the floor it stands on**, under a torch.
+
+From the engine guide's §6, kept: colours come from the shared ramps in `Palette.cs`, named by ramp and step;
+along a ramp the hue turns warmer towards the light and towards plum in the shade; light comes from the upper
+left; pictures are drawn at true size and never shrunk; art is painted as it looks in full light, because
+light can only take away.
+
+## Our own choices
+
+- **Clay and ochre.** The cave's floor is a dusty terracotta, pinker than it is orange. A torch's light adds
+  the orange, and under a torch the floor lands where the references' lit floor is. The rock of its walls is a
+  deeper brown.
+- **Slate** is the hard rock: violet-grey ground and walls, made the same way as clay and ochre in other tones.
+- **The player is a delver** in a blue hood and tunic with a yellow scarf. Blue is furthest from the clay.
+- **Things cast a small shadow** on the ground, which seats them on the floor.
+- **Light steps in whole art pixels** (guide §5.9). The references' light is smooth to the screen pixel. This
+  is one place where ours differs on purpose, and it is the owner's to change.
+
+## Painting a new thing
+
+1. Say what it is in a sentence, and which reference is nearest to it.
+2. Choose its ramps from `Palette.cs`. Add a ramp only if no ramp is its material.
+3. Draw it as rows of letters (`Sprites.Sprite`), at true size, with its edge in a darker step of the colour
+   beside it. For terrain, add a look to `TerrainLooks`.
+4. Add it to the lab's subjects (`tools/ArtLab/Subjects.cs`) and run `tools/artlab.sh`.
+5. Look at it on the sheet, on our floor, at the game's size first. Then read what the report says is furthest
+   from the references, and decide whether that is a fault or a choice.
+6. When it is good, pin the round and write it up in `log.md`.
