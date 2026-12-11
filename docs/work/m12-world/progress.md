@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 2: passes.
+Step 3: the tables.
 
 ## Done
 
@@ -15,6 +15,15 @@ Step 2: passes.
   `begunWith` 1. Tests added: `VersionTests` (3), `SaveFormatTests.ASaveOfAnotherVersionOrOfNoWorldIsNotRead`;
   changed: `SavingTests.AWorldOfALaterGameIsRefusedAndLeftAsItIs`, `ASaveWithOnlySomeFieldsOpensWithWhatItHas`,
   `SaveRecoveryTests.ARegionFileOfALaterGameLeavesTheWorldAlone`. 383 tests green.
+
+- Step 2: generation is passes over a tile. `Cell`, `Cave`, `Ways`, `Pits`, `Lay`, `Loose` (each a file,
+  `Apply(plan, x, y, ref cell)`), `ChunkGen.Cell` writes the order out, `ChunkGen.Apron` = 1; `Life.In` replaces
+  `Generation`'s dictionary of spawns. Version 3 bit for bit (goldens unchanged). Tests added:
+  `GenTests.EveryPlannedTorchStands` (2,000 seeds; a mutation that let the pit win fails it on seed 92),
+  `TheStartRoomIsAsItIsWrittenAndNothingElseLiesInIt` (600), `WhatLivesInAChunkIsThePlansInItsOrder`. Decision
+  0045. Commit ec8b888. 386 tests green.
+  - Note: a planned torch on a tile its chamber leaves closed (about 6% of torches) is not there, as in version
+    3; the torch test says "stands wherever the ways leave it open", not "every torch stands".
 
 ## Next
 
