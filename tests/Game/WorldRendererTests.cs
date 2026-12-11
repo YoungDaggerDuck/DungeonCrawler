@@ -50,14 +50,14 @@ public static class WorldRendererTests
         Mover b = ArtTests.Figure(art, Facing.Back, false, 5.5 * TS, 86, 2);
 
         World world = Block.ToWorld();
-        using var withWall = new WorldRenderer(world, renderer, art);
+        using var withWall = new WorldRenderer(world, renderer, art) { Lit = false };
         PixelCanvas both = Render(renderer, withWall, view, [a, b]);
         PixelCanvas onlyWorld = Render(renderer, withWall, view);
         Repo.SaveShot("m3/hidden-and-in-front.png", both);
 
         World open = Block.ToWorld();
         open.SetTile(TileLayer.Wall, 5, 4, Tiles.None);
-        using var noWall = new WorldRenderer(open, renderer, art);
+        using var noWall = new WorldRenderer(open, renderer, art) { Lit = false };
         PixelCanvas onlyA = Render(renderer, noWall, view, [a]);
         PixelCanvas onlyB = Render(renderer, noWall, view, [b]);
         PixelCanvas bare = Render(renderer, noWall, view);
@@ -108,7 +108,7 @@ public static class WorldRendererTests
             ArtTests.Figure(art, Facing.Front, false, 3.3 * TS, 8 * TS + 7.25, 5), // overlaps the one before, nearer
         ];
 
-        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        using var worldRenderer = new WorldRenderer(world, renderer, art); // lit: the light must not depend on the order either
         PixelCanvas inOrder = Render(renderer, worldRenderer, view, movers);
         Repo.SaveShot("m3/room.png", inOrder);
         for (int seed = 1; seed <= 5; seed++)
@@ -132,7 +132,7 @@ public static class WorldRendererTests
         ];
         PixelCanvas sorted = Overview.Paint(world, art, 0, 0, ArtTests.Room.Width, ArtTests.Room.Height, 0, movers);
 
-        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false }; // the overview is painted at full brightness
         var view = new View(sorted.Width, sorted.Height, 1, 0, -Look.WallH);
         using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
         renderer.Begin(canvas);
@@ -211,8 +211,9 @@ public static class WorldRendererTests
         Check.That(worldRenderer.ChunksPainted > 0, "The first frame paints the chunks it shows.");
         Render(renderer, worldRenderer, view);
         Check.Equal(0, worldRenderer.ChunksPainted, "The next frame of a still view paints no chunk.");
-        Check.Equal(0, renderer.Uploads, "And it uploads nothing.");
-        Check.That(renderer.Batches <= 4, $"A frame of the world takes a handful of batches, but it took {renderer.Batches}.");
+        Check.That(renderer.Uploads <= 1, "And it uploads nothing but the frame's light picture.");
+        Check.Equal(0, worldRenderer.StampsMade, "And it works out no light stamp again.");
+        Check.That(renderer.Batches <= 12, $"A frame of the world takes a handful of batches, but it took {renderer.Batches}.");
         Check.That(worldRenderer.StandingDrawn > 50, "The standing pass drew the walls.");
 
         world.SetTile(TileLayer.Wall, 3, 3, Tiles.EarthWall);

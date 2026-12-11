@@ -10,4 +10,22 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
 {
     public int Width => Colour.Width;
     public int Height => Colour.Height;
+
+    /// <summary>The middle of the lit pixels, within the picture: where a halo is centred. Nothing if it has no glow.</summary>
+    public (int X, int Y)? GlowCentre { get; } = MiddleOf(Glow);
+
+    static (int X, int Y)? MiddleOf(PixelCanvas? glow)
+    {
+        if (glow == null) return null;
+        int x0 = int.MaxValue, y0 = int.MaxValue, x1 = -1, y1 = -1;
+        for (int y = 0; y < glow.Height; y++)
+        {
+            for (int x = 0; x < glow.Width; x++)
+            {
+                if (glow.GetPacked(x, y) == 0) continue;
+                (x0, y0, x1, y1) = (Math.Min(x0, x), Math.Min(y0, y), Math.Max(x1, x), Math.Max(y1, y));
+            }
+        }
+        return x1 < 0 ? null : ((x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2);
+    }
 }

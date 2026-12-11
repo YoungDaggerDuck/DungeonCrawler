@@ -37,6 +37,9 @@ public sealed class BakedChunk
     /// <summary>Every object in the chunk, in reading order. Its picture comes from the clock when it is drawn.</summary>
     public List<StandingTile> Objects { get; } = [];
 
+    /// <summary>Every tile in the chunk that gives light, in reading order.</summary>
+    public List<StandingTile> Lights { get; } = [];
+
     /// <summary>True when a tile in or near the chunk has changed since it was baked.</summary>
     public bool Dirty { get; set; } = true;
 

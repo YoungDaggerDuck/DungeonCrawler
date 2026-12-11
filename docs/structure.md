@@ -36,7 +36,7 @@ Game.Sim/Gen         worlds from a seed; maps written as text                 Te
 Game.Sim/Sim         the session and its systems (from milestone 5)
 ------------------   the compiler holds this line
 Game.Client/Art      every picture, painted in code                           ArtLibrary.cs is the one door
-Game.Client/Rendering  the world drawn                                        WorldRenderer.cs is the frame
+Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
 Game.Client/Program  the window, the command line, the demo world
 ```
 
@@ -158,6 +158,13 @@ Shown by: `src/Game.Client/Rendering/ChunkBaker.cs`, `WorldRendererTests.ARender
 Everything that stands is one picture with the `y` where it meets the ground. It is drawn with one depth from
 that line, in the cut-out depth mode, in any order. So its pixels are each wholly there or wholly not.
 Shown by: `src/Game.Client/Rendering/WorldRenderer.cs`, `ArtTests.WhatStandsHasHardEdges`.
+
+### Light is worked out from the tiles each frame
+
+A source's light is a stamp; the frame's light is the stamps added up and bounced. Nothing about light is stored
+except a still source's stamp, which is dropped when a tile changes inside its square. What glows has a second
+picture of its lit pixels. A flame's flicker and its frame come from the clock and its place.
+Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLightOnGround`), `tests/Game/LightTests.cs`.
 
 ### A test world is a map written as text
 

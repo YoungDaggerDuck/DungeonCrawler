@@ -1,10 +1,12 @@
 // The window and its frame. Program.cs starts it.
 //
-// For now the frame is a small hand-made cave (DemoWorld.cs) with a figure standing in it, seen by a camera
-// that does not move. The session, input, light and the interface are added here as their milestones arrive.
+// For now the frame is a small hand-made cave (DemoWorld.cs), lit by its torches, with a figure standing in
+// it, seen by a camera that does not move. The session, input and the interface are added here as their
+// milestones arrive.
 
 using Engine.Graphics;
 using Game.Art;
+using Game.Content;
 using Game.Rendering;
 using Game.Worlds;
 using Microsoft.Xna.Framework;
@@ -70,8 +72,14 @@ public sealed class App : Microsoft.Xna.Framework.Game
             X = startX, Y = startY, Order = 4, ShadowWidth = 10,
         };
 
+        // The player always carries a small light, so the dark is never total where they stand.
+        MovingLight carried = new()
+        {
+            X = startX, Y = startY, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1,
+        };
+
         renderer.Begin(screen);
-        worldRenderer.Draw(view, options.Calm ? 0 : clock, [figure]);
+        worldRenderer.Draw(view, options.Calm ? 0 : clock, [figure], [carried]);
         renderer.Present(screen, Palette.Ink);
         framesDrawn++;
 

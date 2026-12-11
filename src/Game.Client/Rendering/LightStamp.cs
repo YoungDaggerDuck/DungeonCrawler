@@ -1,0 +1,117 @@
+// One source's light (engine guide §5.9): one number for each tile within its reach R,
+// f = curve(distance / R), with the model's stepped curve.
+//
+//   A wall takes f on its top, with no shadow: light passes over walls, which are all one height.
+//   An open tile takes f only so far as straight lines from the source to it cross no wall. The lines go to
+//   the tile's four corners (a little inside them), and the tile takes the share that are clear, which
+//   softens the edge of a shadow.
+//
+// A still source's stamp is kept and dropped when a tile changes inside its square. A moving source's stamp
+// is made afresh each frame from its exact place, so its light glides and does not jump from tile to tile.
+// LightField.cs adds stamps up into the frame's light.
+
+using Engine;
+using Game.Content;
+using Game.Worlds;
+
+namespace Game.Rendering;
+
+public sealed class LightStamp
+{
+    /// <summary>The stamp's square, in tiles: its corner and its side.</summary>
+    public int X0 { get; private set; }
+    public int Y0 { get; private set; }
+    public int Size { get; private set; }
+
+    /// <summary>The share of the light each tile takes, row by row: on its top if it is a wall, else on its floor.</summary>
+    public float[] Share { get; private set; } = [];
+
+    bool[] walls = [];
+
+    /// <summary>Works the stamp out for a source at a place, in tiles (a tile's middle is at .5), with a reach in tiles.</summary>
+    public void Make(World world, double sourceX, double sourceY, double reach)
+    {
+        int r = (int)Math.Ceiling(reach);
+        int sx = Num.FloorToInt(sourceX), sy = Num.FloorToInt(sourceY);
+        X0 = sx - r;
+        Y0 = sy - r;
+        Size = r * 2 + 1;
+        if (Share.Length < Size * Size)
+        {
+            Share = new float[Size * Size];
+            walls = new bool[Size * Size];
+        }
+
+        // The walls in the square, read once, so that the lines below never ask the world.
+        for (int j = 0; j < Size; j++)
+        {
+            Chunk? chunk = null;
+            for (int i = 0; i < Size; i++)
+            {
+                int x = X0 + i, y = Y0 + j;
+                if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
+                walls[j * Size + i] = chunk != null && chunk.Tiles(TileLayer.Wall)[Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1))] != Tiles.None;
+            }
+        }
+
+        double lx = sourceX - X0, ly = sourceY - Y0; // the source within the square
+        for (int j = 0; j < Size; j++)
+        {
+            for (int i = 0; i < Size; i++)
+            {
+                double dx = i + 0.5 - lx, dy = j + 0.5 - ly;
+                double f = LightKind.Curve(Math.Sqrt(dx * dx + dy * dy) / reach);
+                if (f <= 0)
+                {
+                    Share[j * Size + i] = 0;
+                    continue;
+                }
+                if (!walls[j * Size + i])
+                {
+                    const double inset = 0.12;
+                    int clear = 0;
+                    if (Clear(lx, ly, i + inset, j + inset, i, j)) clear++;
+                    if (Clear(lx, ly, i + 1 - inset, j + inset, i, j)) clear++;
+                    if (Clear(lx, ly, i + inset, j + 1 - inset, i, j)) clear++;
+                    if (Clear(lx, ly, i + 1 - inset, j + 1 - inset, i, j)) clear++;
+                    f *= clear / 4.0;
+                }
+                Share[j * Size + i] = (float)f;
+            }
+        }
+    }
+
+    // Walks the grid along a line from the source to a point inside the tile (tx, ty). True if no wall is
+    // crossed on the way. The source's own tile does not count, so a light set in a wall still shines.
+    bool Clear(double x0, double y0, double x1, double y1, int tx, int ty)
+    {
+        int x = (int)Math.Floor(x0), y = (int)Math.Floor(y0);
+        double dx = x1 - x0, dy = y1 - y0;
+        int stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1;
+        double tDeltaX = dx == 0 ? double.PositiveInfinity : Math.Abs(1 / dx), tDeltaY = dy == 0 ? double.PositiveInfinity : Math.Abs(1 / dy);
+        double tMaxX = dx == 0 ? double.PositiveInfinity : ((dx > 0 ? x + 1 - x0 : x0 - x) * tDeltaX);
+        double tMaxY = dy == 0 ? double.PositiveInfinity : ((dy > 0 ? y + 1 - y0 : y0 - y) * tDeltaY);
+
+        for (int guard = 0; guard < Size * 3; guard++)
+        {
+            if (x == tx && y == ty) return true;
+            if (tMaxX < tMaxY)
+            {
+                x += stepX;
+                tMaxX += tDeltaX;
+            }
+            else
+            {
+                y += stepY;
+                tMaxY += tDeltaY;
+            }
+            if ((uint)x >= (uint)Size || (uint)y >= (uint)Size) return true;
+            if (x == tx && y == ty) return true;
+            if (walls[y * Size + x]) return false;
+        }
+        return true;
+    }
+
+    /// <summary>True if a tile is inside the stamp's square: a change there makes the stamp out of date.</summary>
+    public bool Covers(int x, int y) => x >= X0 && x < X0 + Size && y >= Y0 && y < Y0 + Size;
+}
