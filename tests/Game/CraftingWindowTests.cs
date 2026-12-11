@@ -1,0 +1,176 @@
+// The crafting window (Game.Ui's Layout.Crafting.cs, Interface.Crafting.cs, CraftingView.cs; decision 0039):
+// beside the bag at every window size and setting, inside the window, overlapping nothing, never over the
+// player in the middle; clicks land on what is drawn and never reach the world; the keys and the gamepad open
+// and shut it; and what can be made follows where the player stands.
+using Engine;
+using Engine.Input;
+using Engine.Testing;
+using Game.Content;
+using Game.Gen;
+using Game.Input;
+using Game.Rendering;
+using Game.Sim;
+using Game.Ui;
+using Game.Worlds;
+using Microsoft.Xna.Framework.Input;
+
+namespace Tests.Game;
+
+public static class CraftingWindowTests
+{
+    static readonly (int W, int H)[] Windows =
+    [
+        (640, 360), (641, 363), (800, 600), (1024, 768), (1280, 720), (1280, 800), (1281, 721), (1366, 768), (1440, 900),
+        (1600, 900), (1920, 1080), (1920, 1200), (2560, 1080), (2560, 1440), (3840, 2160), (1000, 1000), (720, 1280),
+    ];
+
+    const Open Crafting = Open.Bag | Open.Crafting;
+
+    [Test]
+    public static void TheCraftingWindowStandsBesideTheBagAtEverySize()
+    {
+        int checkedParts = 0;
+        foreach ((int w, int h) in Windows)
+        {
+            for (int setting = -Layout.MostSize; setting <= Layout.MostSize; setting++)
+            {
+                Layout layout = Layout.For(w, h, setting, forCrafting: true);
+                var parts = layout.Parts(Crafting).ToList();
+                foreach ((string name, Rect at, string? inside) in parts)
+                {
+                    checkedParts++;
+                    Check.That(at.X >= 0 && at.Y >= 0 && at.Right <= w && at.Bottom <= h, $"At {w} by {h}, size {setting}, with the crafting window open, the {name} is inside the window ({at}).");
+                    if (inside != null)
+                    {
+                        Rect outer = parts.Single(p => p.Name == inside).Rect;
+                        Check.That(at.X >= outer.X && at.Y >= outer.Y && at.Right <= outer.Right && at.Bottom <= outer.Bottom, $"At {w} by {h}, the {name} is inside the {inside}.");
+                    }
+                }
+                for (int i = 0; i < parts.Count; i++)
+                    for (int j = i + 1; j < parts.Count; j++)
+                        if (parts[i].Inside != parts[j].Name && parts[j].Inside != parts[i].Name)
+                            Check.That(!parts[i].Rect.Intersects(parts[j].Rect), $"At {w} by {h}, size {setting}, the {parts[i].Name} and the {parts[j].Name} do not overlap.");
+                Check.That(layout.CraftingFits, $"At {w} by {h}, the crafting window fits.");
+                Check.That(layout.CraftingPanel.X >= layout.BagPanel.Right && layout.CraftingPanel.Bottom == layout.BagPanel.Bottom,
+                    $"At {w} by {h}, it stands to the right of the bag, its foot level with the bag's.");
+                Check.That(layout.CraftingPanel.X > w / 2 + 16 * Camera.ScaleFor(w, h), $"At {w} by {h}, it is clear of the player in the middle of the window.");
+                foreach (Spot spot in layout.Focusable(Crafting))
+                {
+                    Rect r = layout.RectOf(spot);
+                    Check.That(r.W >= 8 * layout.Scale && r.H >= 8 * layout.Scale, $"What can be clicked is at least 8 of the interface's pixels each way: {spot} at {w} by {h}.");
+                }
+            }
+        }
+        Check.That(checkedParts > Windows.Length * 5 * 40, $"Every part was checked at every size and setting ({checkedParts}).");
+    }
+
+    [Test]
+    public static void TheCraftingWindowKeepsTheInterfacesScaleWhereThereIsRoom()
+    {
+        foreach ((int w, int h) in new[] { (1280, 720), (1366, 768), (1600, 900), (1920, 1080), (2560, 1440), (3840, 2160), (800, 600) })
+            Check.Equal(Layout.For(w, h).Scale, Layout.For(w, h, forCrafting: true).Scale, $"At {w} by {h}, the interface is no smaller while the crafting window is open.");
+        foreach ((int w, int h) in Windows)
+        {
+            int open = Layout.For(w, h, forCrafting: true).Scale, shut = Layout.For(w, h).Scale;
+            Check.That(open <= shut && open >= shut - 1, $"At {w} by {h}, it is at most a step smaller ({open} against {shut}).");
+        }
+    }
+
+    [Test]
+    public static void ClicksOnTheCraftingWindowLandOnWhatIsDrawn()
+    {
+        Layout layout = Layout.For(1280, 720, forCrafting: true);
+        for (int i = 0; i < layout.RecipeWells.Length; i++)
+        {
+            Rect r = layout.RecipeWells[i];
+            Check.Equal(Spot.Recipe(i), layout.At(r.CenterX, r.CenterY, Crafting), $"The middle of recipe {i}'s well is that recipe.");
+            Check.Equal(Spot.Recipe(i), layout.At(r.X, r.Y, Crafting), "And its corner.");
+        }
+        for (int i = 0; i < layout.MakeButtons.Length; i++)
+            Check.Equal(Spot.MakeButton(i), layout.At(layout.MakeButtons[i].CenterX, layout.MakeButtons[i].CenterY, Crafting), $"The middle of button {i} is that button.");
+        Rect name = layout.RecipeName;
+        Check.Equal(SpotKind.Panel, layout.At(name.CenterX, name.CenterY, Crafting).Kind, "The rest of the panel is the interface's, and does nothing.");
+        Check.Equal(SpotKind.World, layout.At(layout.RecipeWells[0].CenterX, layout.RecipeWells[0].CenterY, Open.Bag).Kind, "With the crafting window shut, where it would be is the world.");
+    }
+
+    [Test]
+    public static void TheKeysOpenAndShutIt()
+    {
+        var h = new Hands(NewGame.Start(1));
+        h.Tap(Keys.C);
+        Check.That(h.Interface.Crafting && h.Interface.Open.HasFlag(Open.Bag), "C opens the crafting window and the bag.");
+        Check.That(h.Interface.Layout.ForCrafting, "The layout is one made for it.");
+        h.Tap(Keys.Tab);
+        Check.That(!h.Interface.Crafting && !h.Interface.Open.HasFlag(Open.Bag), "Tab shuts both.");
+        Check.That(!h.Interface.Layout.ForCrafting, "And the layout is the plain one again.");
+        h.Tap(Keys.C).Tap(Keys.Escape);
+        Check.That(!h.Interface.Crafting && !h.Interface.Paused, "Escape shuts both, and does not pause.");
+        h.Tap(Keys.Tab).Tap(Keys.C);
+        Check.That(h.Interface.Crafting && h.Interface.Open.HasFlag(Open.Bag), "C with the bag open opens the crafting window beside it.");
+        h.Tap(Keys.Tab);
+        h.Tap(Keys.C).Tap(Keys.Enter);
+        Check.That(!h.Interface.Crafting && h.Interface.Open.HasFlag(Open.Chat), "Opening the chat shuts it.");
+        h.Tap(Keys.Escape);
+
+        // E opens it only aimed at a workbench within reach.
+        h.Tap(Keys.E);
+        Check.That(!h.Interface.Crafting, "E aimed at no workbench opens nothing.");
+        h.World.SetTile(TileLayer.Object, 2, 1, Tiles.Workbench);
+        h.PointAtTile(2, 1).Frame();
+        h.Tap(Keys.E);
+        Check.That(h.Interface.Crafting, "E aimed at a workbench opens the crafting window.");
+    }
+
+    [Test]
+    public static void APressThatOpensItIsNotTheWorlds()
+    {
+        // The controls leave alone the interact press the interface took to open a station's window.
+        var play = new Play(new TextMap("@...."));
+        var input = new InputState();
+        input.Feed(new InputFrame { Keys = new HashSet<Keys> { Keys.E } }, GameSession.Tick);
+        var controls = new Controls();
+        View view = new Camera().Frame(1280, 720);
+        controls.Frame(input, view, play.Session, Taken.Interact);
+        Check.That(!play.Session.Input.InteractPressed, "Taken by the interface, E asks nothing of the world.");
+        controls.Frame(input, view, play.Session, Taken.None);
+        Check.That(play.Session.Input.InteractPressed, "Not taken, it is the player's interact.");
+    }
+
+    [Test]
+    public static void AClickOnTheCraftingWindowNeverReachesTheWorld()
+    {
+        var h = new Hands(NewGame.Start(1));
+        h.Tap(Keys.C);
+        int strikes = h.Sounds.Count;
+        foreach (Rect at in h.Layout.RecipeWells.Concat(h.Layout.MakeButtons).Append(h.Layout.CraftingPanel))
+        {
+            h.ClickAt(at);
+            Check.That(!h.Session.Input.UseHeld, "A click on the crafting window is no use of what is held.");
+        }
+        Check.Equal(strikes, h.Sounds.Count, "And nothing in the world was struck or placed.");
+        Check.That(h.Session.Orders.Waiting.Count == 0, "The makings asked for have been carried out.");
+    }
+
+    [Test]
+    public static void WhatCanBeMadeFollowsWhereThePlayerStands()
+    {
+        var h = new Hands(NewGame.Start(1));
+        h.Say("/give wood 20").Say("/give stone 20");
+        h.World.SetTile(TileLayer.Object, 2, 1, Tiles.Workbench);
+        h.Tap(Keys.C).ClickAt(h.Layout.RecipeWells[Recipes.Named("stone-pick")!.Id]);
+        Crafting crafting = h.Session.Crafting;
+        RecipeKind pick = Recipes.Named("stone-pick")!;
+        Check.That(crafting.CanMake(pick, h.Interface.ShownBag(), 1) == 1, "Near the workbench, a stone pick can be made.");
+        Check.Equal("At a workbench", CraftingView.Where(pick, crafting.StationNear(pick.Station)), "The window says where.");
+        h.Tap(Keys.C);
+        Check.That(h.WalkTo(-4.5, 0.5), "The player walks across the hall, away from it.");
+        h.Tap(Keys.C);
+        Check.That(crafting.CanMake(pick, h.Interface.ShownBag(), 1) == 0, "Away from it, none can be made...");
+        Check.Equal("No workbench near", CraftingView.Where(pick, crafting.StationNear(pick.Station)), "...and the window says why.");
+        h.ClickAt(h.Layout.MakeButtons[0]);
+        Check.Equal(0, h.Player.Bag.CountOf(Items.StonePick), "Make does nothing then.");
+        Check.That(h.Interface.Notes.Lines.Any(l => l.Kind == NoteKind.CannotMake && l.Text == "Needs a workbench near."), "And the player is told why.");
+        RecipeKind bench = Recipes.Named("workbench")!;
+        Check.Equal("By hand", CraftingView.Where(bench, crafting.StationNear(bench.Station)), "What is made by hand is made anywhere.");
+    }
+}

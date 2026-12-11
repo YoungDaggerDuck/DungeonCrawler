@@ -5,6 +5,7 @@
 //   Escape     shuts the chat, else the bag (what is lifted goes back), else ends the pause, else pauses
 //   B          the same, but never pauses;  Start pauses from anywhere, or ends the pause
 //   Tab, I     open or shut the bag;  Back on the gamepad the same
+//   C          opens or shuts the crafting window, with the bag;  E at a workbench opens it (Interface.Crafting.cs)
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
 //
 // A press belongs to where it began: one that began over the interface, or while a window is open, never
@@ -81,7 +82,8 @@ public sealed partial class Interface
             return taken | Taken.Keyboard | Taken.Pointer;
         }
 
-        // The bag.
+        // The crafting window, and the bag.
+        taken |= CraftingKeys(input, player);
         if (input.Pressed(Keys.Tab) || input.Pressed(Keys.I) || input.Pressed(Buttons.Back))
         {
             if (Open.HasFlag(Open.Bag)) ShutBag();
@@ -157,6 +159,7 @@ public sealed partial class Interface
             else session!.Orders.Add(shift ? Order.QuickMove(Hover.Index) : Order.Click(Hover.Index));
         }
         else if (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty) session!.Orders.Add(Order.Throw());
+        else if (Hover.Kind is SpotKind.Recipe or SpotKind.MakeButton) CraftingClick(Hover);
     }
 
     void RightPress(Bag bag)
@@ -168,7 +171,13 @@ public sealed partial class Interface
     // The gamepad in the open bag: the d-pad moves the focus, A clicks, X clicks with the right button, Y moves a stack across.
     Taken PadInput(InputState input)
     {
+        ShoulderFocus(input);
         MoveFocus(input);
+        if (Focus.Kind is SpotKind.Recipe or SpotKind.MakeButton)
+        {
+            CraftingPad(input);
+            return Taken.Pad;
+        }
         if (Focus.Kind != SpotKind.Slot) return Taken.Pad;
         if (input.Pressed(Buttons.A)) session!.Orders.Add(Order.Click(Focus.Index));
         if (input.Pressed(Buttons.X)) session!.Orders.Add(Order.Click(Focus.Index, right: true));
@@ -206,7 +215,7 @@ public sealed partial class Interface
             case PauseChoice.Larger or PauseChoice.Smaller:
                 int setting = Math.Clamp(SizeSetting + (PauseMenu.Choices[button].Choice == PauseChoice.Larger ? 1 : -1), -Layout.MostSize, Layout.MostSize);
                 if (setting != SizeSetting) (SizeSetting, SizeChanged) = (setting, true);
-                Layout = Layout.For(Layout.Width, Layout.Height, SizeSetting);
+                Layout = Layout.For(Layout.Width, Layout.Height, SizeSetting, Crafting);
                 break;
             case PauseChoice.SaveAndQuit:
                 QuitAsked = true;
@@ -249,7 +258,11 @@ public sealed partial class Interface
         Focus = Spot.Slot(session?.Player.Slot ?? 0);
     }
 
-    void ShutBag() => Open &= ~Open.Bag;
+    void ShutBag()
+    {
+        Open &= ~(Open.Bag | Open.Crafting);
+        Relayout();
+    }
 
     void OpenChat(string begun)
     {

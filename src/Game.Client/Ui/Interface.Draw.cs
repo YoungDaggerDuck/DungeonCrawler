@@ -4,7 +4,8 @@
 // lit by the world's light.
 //
 // A place /find found is marked in the world first, blinking, where its tile is drawn. Then the health bar;
-// the hotbar and the name of what is held, or, open, the bag; the notes; the notices; the chat; a stack lifted,
+// the hotbar and the name of what is held, or, open, the bag and the crafting window beside it if it is open
+// (CraftingView.cs); the notes; the notices; the chat; a stack lifted,
 // at the pointer or at the gamepad's focus; the focus's corners; and over everything, paused, the menu.
 
 using Engine;
@@ -35,6 +36,7 @@ public sealed partial class Interface
         HealthView.Draw(painter, layout, player);
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player.Slot, PadLast ? Spot.World : Hover, PadLast ? Focus : Hover);
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
+        if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
         NoticeView.Draw(painter, lettering, layout, notices, layout.NoticeBottom(Open));
         // The chat's last lines show while it is shut only when no window is open over where they would be.
@@ -63,8 +65,8 @@ public sealed partial class Interface
         }
     }
 
-    /// <summary>True while the notes column would lie under the open chat: then it waits.</summary>
-    public bool NotesHidden => Open.HasFlag(Open.Chat) && Layout.Notes.Intersects(Layout.ChatLog);
+    /// <summary>True while the notes column would lie under the open chat, or under the crafting window: then it waits.</summary>
+    public bool NotesHidden => (Open.HasFlag(Open.Chat) && Layout.Notes.Intersects(Layout.ChatLog)) || Layout.NotesUnderCrafting(Open);
 
     // A tile found, marked by four warm corners where it is drawn in the world, at the world's scale.
     static void MarkTile(IPainter painter, View view, int tx, int ty)

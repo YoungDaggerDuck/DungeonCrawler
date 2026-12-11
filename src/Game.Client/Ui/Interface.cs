@@ -78,10 +78,10 @@ public sealed partial class Interface
         session.Noted += Noted;
     }
 
-    /// <summary>The layout for a window of this size: the one kept, unless the size or the setting changed.</summary>
+    /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
-        if (!Layout.IsFor(width, height, SizeSetting)) Layout = Layout.For(width, height, SizeSetting);
+        if (!Layout.IsFor(width, height, SizeSetting, Crafting)) Layout = Layout.For(width, height, SizeSetting, Crafting);
         return Layout;
     }
 

@@ -53,6 +53,7 @@ public sealed partial class Layout
         double bottom = Notices.Bottom;
         if (open.HasFlag(Open.Bag)) bottom = Math.Min(bottom, BagPanel.Y - Gap * Scale);
         if (open.HasFlag(Open.Chat) && ChatLog.X < Notices.Right && Notices.X < ChatLog.Right) bottom = Math.Min(bottom, ChatLog.Y - Gap * Scale);
+        if (open.HasFlag(Open.Crafting) && CraftingPanel.X < Notices.Right && Notices.X < CraftingPanel.Right) bottom = Math.Min(bottom, CraftingPanel.Y - Gap * Scale);
         return bottom;
     }
 }

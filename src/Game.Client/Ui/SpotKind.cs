@@ -18,4 +18,10 @@ public enum SpotKind
 
     /// <summary>The line of the chat being typed into.</summary>
     ChatField,
+
+    /// <summary>A recipe's well in the crafting window, by its place in the table (Game.Content's Recipes).</summary>
+    Recipe,
+
+    /// <summary>A button of the crafting window: 0 makes the chosen recipe once, 1 five times.</summary>
+    MakeButton,
 }

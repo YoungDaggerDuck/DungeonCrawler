@@ -5,8 +5,9 @@
 // It is pixel art at a whole-number scale of its own (Layout.Scale.cs): by default the world's, smaller when
 // the fullest set of things shown at once would not fit. Every place is on the interface's own grid of art
 // pixels, counted from the window's top-left corner. The parts are in files by subject: the heads-up display
-// (Layout.Hud.cs), the bag (Layout.Bag.cs), the chat (Layout.Chat.cs), the pause menu (Layout.Pause.cs), and
-// what is under a point and what the focus moves between (Layout.Spots.cs). All places are in window pixels.
+// (Layout.Hud.cs), the bag (Layout.Bag.cs), the crafting window beside it (Layout.Crafting.cs), the chat
+// (Layout.Chat.cs), the pause menu (Layout.Pause.cs), and what is under a point and what the focus moves
+// between (Layout.Spots.cs). All places are in window pixels.
 
 using Engine;
 
@@ -32,23 +33,29 @@ public sealed partial class Layout
     /// <summary>The interface-size setting this was made for, from −2 to 2.</summary>
     public int SizeSetting { get; }
 
+    /// <summary>True for a layout made while the crafting window is open: its scale leaves room for it beside the bag.</summary>
+    public bool ForCrafting { get; }
+
     // The window's size in the interface's art pixels, whole ones only.
     readonly int gridW, gridH;
 
-    /// <summary>The layout of a window of this size, for an interface-size setting.</summary>
-    public static Layout For(int width, int height, int sizeSetting = 0) => new(width, height, sizeSetting);
+    /// <summary>The layout of a window of this size, for an interface-size setting; one for the crafting window if asked.</summary>
+    public static Layout For(int width, int height, int sizeSetting = 0, bool forCrafting = false) => new(width, height, sizeSetting, forCrafting);
 
     /// <summary>True if this layout is the one a window of this size and this setting would have.</summary>
-    public bool IsFor(int width, int height, int sizeSetting) => width == Width && height == Height && Math.Clamp(sizeSetting, -MostSize, MostSize) == SizeSetting;
+    public bool IsFor(int width, int height, int sizeSetting, bool forCrafting = false) =>
+        width == Width && height == Height && Math.Clamp(sizeSetting, -MostSize, MostSize) == SizeSetting && forCrafting == ForCrafting;
 
-    Layout(int width, int height, int sizeSetting)
+    Layout(int width, int height, int sizeSetting, bool forCrafting)
     {
         (Width, Height) = (Math.Max(1, width), Math.Max(1, height));
         SizeSetting = Math.Clamp(sizeSetting, -MostSize, MostSize);
-        Scale = ScaleFor(Width, Height, SizeSetting);
+        ForCrafting = forCrafting;
+        Scale = ScaleFor(Width, Height, SizeSetting, forCrafting);
         (gridW, gridH) = (Width / Scale, Height / Scale);
         PlaceHud();
         PlaceBag();
+        PlaceCrafting();
         PlaceChat();
         PlacePause();
     }

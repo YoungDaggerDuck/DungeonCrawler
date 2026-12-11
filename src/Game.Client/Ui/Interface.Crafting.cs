@@ -1,0 +1,92 @@
+// The crafting window, as the interface works it (Interface.cs is the hub; decision 0039). It opens with the
+// bag, beside it: by C anywhere, by E (or the gamepad's A) at a workbench the player aims at, or on the gamepad
+// by the right shoulder in the open bag; it shuts as the bag does. A click on a recipe chooses it; "Make" and
+// "Make 5" give an order to make it (Game.Sim's Order.Craft), carried out at the next tick. On the gamepad the
+// shoulders move the focus between the bag and the crafting window, and A chooses or presses.
+//
+// What can be made, and whether a station is near, is asked of the session each frame (Game.Sim's Crafting):
+// nothing about it is kept here but which recipe is chosen.
+using Engine.Input;
+using Game.Content;
+using Game.Sim;
+using Microsoft.Xna.Framework.Input;
+
+namespace Game.Ui;
+
+public sealed partial class Interface
+{
+    /// <summary>The recipe chosen in the crafting window, by its place in the table: what the buttons make.</summary>
+    public int ChosenRecipe { get; private set; }
+
+    /// <summary>True while the crafting window is open, beside the bag.</summary>
+    public bool Crafting => Open.HasFlag(Open.Crafting);
+
+    // C, and E at a station, open the crafting window; C again shuts it with the bag. It gives back what it took.
+    Taken CraftingKeys(InputState input, Player player)
+    {
+        if (input.Pressed(Keys.C))
+        {
+            if (Crafting) ShutBag();
+            else if (player.Alive) OpenCrafting();
+            return Taken.None;
+        }
+        bool interact = input.Pressed(Keys.E) || (!Open.HasFlag(Open.Bag) && input.Pressed(Buttons.A));
+        if (interact && !Open.HasFlag(Open.Bag) && player.Alive && StationAimedAt(player))
+        {
+            OpenCrafting();
+            return Taken.Interact;
+        }
+        return Taken.None;
+    }
+
+    // True if the tile the player aims at, within reach, holds a station some recipe is made at.
+    bool StationAimedAt(Player player)
+    {
+        if (player.Target is not { } tile || session == null) return false;
+        ushort obj = session.World.GetTile(TileLayer.Object, tile.X, tile.Y);
+        return obj != Tiles.None && Recipes.All.Any(r => r.Station == Tiles.Of(obj).Name);
+    }
+
+    void OpenCrafting()
+    {
+        Open |= Open.Bag | Open.Crafting;
+        Relayout();
+        Focus = Spot.Recipe(ChosenRecipe);
+    }
+
+    // A press of the left button over the crafting window: a recipe is chosen, or a button gives its order.
+    void CraftingClick(Spot spot)
+    {
+        if (spot.Kind == SpotKind.Recipe) ChosenRecipe = spot.Index;
+        else if (spot.Kind == SpotKind.MakeButton) session!.Orders.Add(Order.Craft(ChosenRecipe, Layout.MakeTimes[spot.Index]));
+    }
+
+    // The gamepad's buttons over the crafting window: A chooses a recipe or presses a button.
+    void CraftingPad(InputState input)
+    {
+        if (input.Pressed(Buttons.A)) CraftingClick(Focus);
+    }
+
+    // The gamepad's shoulders in the open bag: the right one opens the crafting window, or moves the focus to it;
+    // the left one moves it back to the slot of the bag it left. Neither changes the slot held.
+    void ShoulderFocus(InputState input)
+    {
+        if (input.Pressed(Buttons.RightShoulder))
+        {
+            if (Focus.Kind == SpotKind.Slot) slotLeft = Focus;
+            if (!Crafting) OpenCrafting();
+            else Focus = Spot.Recipe(ChosenRecipe);
+        }
+        else if (input.Pressed(Buttons.LeftShoulder) && Focus.Kind is SpotKind.Recipe or SpotKind.MakeButton)
+            Focus = slotLeft;
+    }
+
+    // The slot of the bag the focus was on when the right shoulder took it to the crafting window.
+    Spot slotLeft = Spot.Slot(0);
+
+    // The layout as it now should be: one made for the crafting window while it is open.
+    void Relayout()
+    {
+        if (!Layout.IsFor(Layout.Width, Layout.Height, SizeSetting, Crafting)) Layout = Layout.For(Layout.Width, Layout.Height, SizeSetting, Crafting);
+    }
+}

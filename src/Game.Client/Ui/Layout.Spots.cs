@@ -21,6 +21,14 @@ public sealed partial class Layout
             return new Spot(SpotKind.Panel);
         }
         if (open.HasFlag(Open.Chat) && ChatField.Contains(x, y)) return new Spot(SpotKind.ChatField);
+        if (open.HasFlag(Open.Crafting))
+        {
+            for (int i = 0; i < RecipeWells.Length; i++)
+                if (RecipeWells[i].Contains(x, y)) return Spot.Recipe(i);
+            for (int i = 0; i < MakeButtons.Length; i++)
+                if (MakeButtons[i].Contains(x, y)) return Spot.MakeButton(i);
+            if (CraftingPanel.Contains(x, y)) return new Spot(SpotKind.Panel);
+        }
         int slots = open.HasFlag(Open.Bag) ? Bag.Slots : Bag.Hotbar;
         for (int i = 0; i < slots; i++)
             if (Slots[i].Contains(x, y)) return Spot.Slot(i);
@@ -32,6 +40,9 @@ public sealed partial class Layout
     public IReadOnlyList<Spot> Focusable(Open open)
     {
         if (open.HasFlag(Open.Paused)) return [.. Enumerable.Range(0, PauseButtons.Length).Select(Spot.PauseButton)];
+        if (open.HasFlag(Open.Crafting))
+            return [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot), .. Enumerable.Range(0, RecipeWells.Length).Select(Spot.Recipe),
+                .. Enumerable.Range(0, MakeButtons.Length).Select(Spot.MakeButton)];
         if (open.HasFlag(Open.Bag)) return [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
         return [];
     }
@@ -42,6 +53,8 @@ public sealed partial class Layout
         SpotKind.Slot => Slots[spot.Index],
         SpotKind.PauseButton => PauseButtons[spot.Index],
         SpotKind.ChatField => ChatField,
+        SpotKind.Recipe => RecipeWells[spot.Index],
+        SpotKind.MakeButton => MakeButtons[spot.Index],
         _ => default,
     };
 
@@ -59,7 +72,7 @@ public sealed partial class Layout
             yield break;
         }
         yield return ("health", Health, null);
-        yield return ("notes", Notes, null);
+        if (!NotesUnderCrafting(open)) yield return ("notes", Notes, null);
         if (open.HasFlag(Open.Bag))
         {
             yield return ("bag panel", BagPanel, null);
@@ -70,6 +83,16 @@ public sealed partial class Layout
         {
             yield return ("held line", HeldLine, null);
             for (int i = 0; i < Bag.Hotbar; i++) yield return ($"slot {i}", Slots[i], null);
+        }
+        if (open.HasFlag(Open.Crafting))
+        {
+            yield return ("crafting panel", CraftingPanel, null);
+            yield return ("crafting title", CraftingTitle, "crafting panel");
+            for (int i = 0; i < RecipeWells.Length; i++) yield return ($"recipe {i}", RecipeWells[i], "crafting panel");
+            yield return ("recipe name", RecipeName, "crafting panel");
+            for (int i = 0; i < Ingredients.Length; i++) yield return ($"ingredient {i}", Ingredients[i], "crafting panel");
+            yield return ("station line", StationLine, "crafting panel");
+            for (int i = 0; i < MakeButtons.Length; i++) yield return ($"make button {i}", MakeButtons[i], "crafting panel");
         }
         if (open.HasFlag(Open.Chat))
         {
