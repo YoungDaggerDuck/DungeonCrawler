@@ -311,7 +311,8 @@ files that show them. A new pattern is written into it in the same pull request.
   bar, and the game makes its song book as it starts, so a broken song stops the game and every test of music.
   `#` begins a comment only at the start of a word (`F#5` is a note).
 - **A step falls at each stride walked** (the owner's word; decision 0042): `Player.Stride`, a tile, from the
-  walking skill's own count. The figure's bob goes by the same stride, so it comes down as the step is heard.
+  walking skill's own count. The figure's bob goes by the same stride, so it comes down as the step is heard,
+  and only while the body moves (`Player.Striding`), so pressed into a wall it stands on the ground.
   Never time a step or the bob by the clock: a faster walk must step faster (`StepTests`).
 - **Plain tests that open sound name the driver** (`AudioOut.Open(mixer, "dummy")`), which wins over the
   environment; the window uses SDL's own choice, `SDL_AUDIO_DRIVER=dummy` under `tools/check.sh`.

@@ -26,6 +26,8 @@ the brief leaves out). The brief asks for one original piece for the cave and on
   ten (major, m, 7, m7, maj7, m7b5, dim, sus2, sus4, add9). In a pattern, a number is a tone of the chord under
   that step, counted up from its root and on into the octave above (for a triad, 4 is the root an octave up;
   for a seventh, the seventh).
+- A song book made from scores rather than text (tests write a song out twice) holds each to what a text would
+  make: a tempo from 20 to 400, its notes in order, inside the song, on its instruments.
 - **Instruments** are numbers (`Instrument`), copied by the song book as it is made (and refused if not whole),
   so that nothing the mixer reads can be changed under it: up to six partials, each a ratio, a size and a time to die away
   (or held); an envelope; two copies parted by some cents; a vibrato that comes in late; a breath of filtered

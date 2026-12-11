@@ -30,7 +30,8 @@ code (`"dig-" + family`), and nothing listened.
   save already holds, so no new state): a foot comes down, heard, as each stride begins. A faster walk (a
   fuller push of the stick, or the walking skill's bonus) strides faster; standing still, or walking into a
   wall, strides not at all. The figure's bob, which went by the clock, now goes by the stride: it rises through
-  the second half and comes down as the step is heard (`Scene`). At the starting speed that is 4.5 steps a
+  the second half and comes down as the step is heard (`Scene`), and only on a tick the body moved
+  (`Player.Striding`, for the picture alone), so pressed into a wall the figure stands on the ground. At the starting speed that is 4.5 steps a
   second; the owner judges the cadence (`owner.md`).
 - **`Soundscape`** (`Game.Client/Audio`, a layer of its own between `Ui` and `Input`): a sound of the world is
   heard at full strength within 2.5 tiles, falling as the square of the way to the edge of hearing at 22 tiles,

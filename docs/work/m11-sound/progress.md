@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-Review 1's fixes are done and pushed. Waiting for the second look.
+Review 2's fixes are done and pushed. Waiting for CI and the third look.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
@@ -62,8 +62,13 @@ Review 1's fixes are done and pushed. Waiting for the second look.
   beside it. With it the owner's word on footsteps (done-when 11): a step at each stride walked, the figure's
   bob by the same stride (`StepTests`, 3). `owner.md` lists what the owner judges. 428 tests pass.
 
+- Review 2 (1 must, 2 should, 5 nits): `work-process` merged in (`eda1d21`) so the pull request has no
+  conflict and CI runs; the figure stands on the ground pressed into a wall (`Player.Striding`); the stopped
+  sound is told once by `Running` (tested); the music's stop is a setting; a book's scores are checked and its
+  instruments' copying tested. Answers in `answers-2.md`.
+
 ## Next
-The second look. For the owner: how each sound and the two pieces sound, and the default volumes (music 60%, sounds 80%).
+CI on the fixes, and the third look. For the owner: how each sound and the two pieces sound, and the default volumes (music 60%, sounds 80%).
 
 ## Open questions for the lead
 - The renders are not committed (about 30 MB of WAV); CI uploads them as the artifact `sounds`, which the

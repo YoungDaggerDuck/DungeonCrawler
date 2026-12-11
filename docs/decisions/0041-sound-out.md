@@ -17,7 +17,8 @@ C# bindings (`SDL3.Legacy.cs`), so nothing new is needed. CI has no sound card: 
   renders whole blocks from the mixer (`Mixer.Render`, the function tests run offline) until it has given what
   was asked, handing each to `SDL_PutAudioStreamData` from a buffer made once. It catches anything thrown (none
   may go back into SDL), and from then on pulls nothing, so SDL plays silence; `Stopped` says why in a sentence
-  ("No sound: the sound stopped (…)"), which the window tells once, as a notice and on the console. The game
+  ("No sound: the sound stopped (…)"), which the window hands every frame to `Running.TellSoundStopped`, which
+  tells it once, as a notice of the title or the world and on the console. The game
   plays on. (Review 1 found the first version pulling on after a fault, throwing again each time.)
 - A driver named by the caller (tests name `dummy` or one that does not exist) is set as an override hint, so
   it wins over `SDL_AUDIO_DRIVER` in the environment, and the hint is reset after.

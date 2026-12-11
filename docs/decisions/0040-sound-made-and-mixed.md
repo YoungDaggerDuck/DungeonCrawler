@@ -25,7 +25,8 @@ measure. It leaves the numbers and the shapes to us. Milestone 11 builds it (`do
   only its own end and reading the other's with a volatile read; a full queue refuses an order and counts it.
   All waiting orders are carried out at the start of a block, so the same orders before the same blocks give
   the same samples, to the bit (`Mixer.Logged` lets a test give a live mixer's orders to another offline).
-- **A setting is not an order** (review 1). A bus's volume and the song wanted are never queued, since a full
+- **A setting is not an order** (review 1). A bus's volume and the song wanted (a stop of the music too, review
+  2, so that a song and a stop come in the order asked) are never queued, since a full
   queue would lose them for good: `Post` writes them where the mixer reads them at the start of each block (a
   volatile field each; the song with a count of asks beside it, in one 64-bit word), the latest winning, and
   the mixer carries out and logs an order when one differs from what it has. Only events (a sound played, a
