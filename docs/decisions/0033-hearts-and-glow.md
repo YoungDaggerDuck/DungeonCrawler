@@ -2,6 +2,8 @@
 
 - **Status:** accepted; the name and the numbers are the owner's to change
 - **Date:** 2026-12-11
+- **Amended:** 2026-12-11, after the interface's second review; listed under Amendments, and the lines in
+  Decision and Consequences are as amended.
 
 ## Context
 
@@ -11,9 +13,10 @@ side-view inspiration shows health as a row of hearts; nothing of its art or nam
 
 ## Decision
 
-- **Hearts.** Health is shown as a row of ten hearts at the top left (`Ui/VitalsView.cs`, placed by
-  `Layout.Hud.cs`), each a tenth of the most health (`VitalsView.HealthPerHeart`, 10 of 100). A heart that
-  is partly full is its full picture cut off from the right over its empty one, to the art pixel.
+- **Hearts.** Health is shown as a row of hearts at the top left (`Ui/VitalsView.cs`, placed by
+  `Layout.Hud.cs`), each 10 health (`VitalsView.HealthPerHeart`), so ten for a new player's 100; past 100 the
+  row's ten each show a tenth of the most (`VitalsView.PerHeart`). A heart that is partly full is its full
+  picture cut off from the right over its empty one, to the art pixel.
 - **Glow.** The player has a second store, called **Glow** (droplets of liquid light, for a cave lit by what
   you place). It is the simulation's (`Player.Glow`): from 0 to `GlowStore.Most` (40), filling back by
   `GlowStore.RefillPerSecond` (0.5, so full again from empty in 80 s), saved with a default (full) and
@@ -36,3 +39,11 @@ side-view inspiration shows health as a row of hearts; nothing of its art or nam
   (`VitalsView.PerHeart`, `HeartsFor`), so nothing of it goes unshown. The owner may want a second row
   instead: a change to `Layout.Hud.cs`.
 - A level gained (decision 0035) is shown among the notes in a golden tone of its own (`InterfaceArt.Gain`).
+
+## Amendments (2026-12-11)
+
+- **A heart's share** (second review, finding 6): this record said a heart's share grows past ten hearts, but
+  every heart showed 10 whatever the most was. The code now does what it says (`VitalsView.PerHeart`,
+  `HeartsFor`), and `GlowTests` paints 75 of 150 as five full hearts and five empty.
+- **A level gained in gold** (second review, finding 2): a level gained was raised as a note and never shown;
+  it is shown among the notes in a tone of its own.

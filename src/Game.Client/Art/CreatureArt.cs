@@ -12,7 +12,8 @@ namespace Game.Art;
 
 public static class CreatureArt
 {
-    static readonly Pal MossbackPal = new()
+    // Kept as a table that cannot grow, since it is handed to the painter to be read (guide §2).
+    static readonly IReadOnlyDictionary<char, Rgba> MossbackPal = new Pal
     {
         // Shell: its edge, its shade, its body, its light, and the moss on top. Then the body under it, and the eyes.
         { 'g', Palette.Leaf[1] }, { 'm', "#27684a" }, { 'M', Palette.Leaf[2] }, { 'L', Palette.Leaf[3] }, { 'G', Palette.Leaf[4] },

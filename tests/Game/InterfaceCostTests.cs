@@ -1,8 +1,10 @@
 // What a frame of the interface costs (decision 0028): with the bag open, stacks in it, a stack lifted, a name
 // shown under the pointer, notes, a notice and the chat's lines about, or with the crafting window open at a
-// workbench, a frame of the interface's input and drawing makes next to nothing new for the collector, once
-// the lines are broken and the glyphs made. A frame
-// of the window should not make garbage that pauses the game now and then.
+// workbench, or on the title, a frame of the interface's input and drawing makes nothing new for the collector,
+// once the lines are broken and the glyphs made; nor does the
+// window's reading of the hardware. What is counted is the whole of what the frames made, so that a few bytes
+// now and then are not lost in a share a frame. A frame of the window should not make garbage that pauses the
+// game now and then.
 
 using Engine;
 using Engine.Graphics;
@@ -20,12 +22,11 @@ namespace Tests.Game;
 
 public static class InterfaceCostTests
 {
-    /// <summary>How many frames are counted, after some to make the glyphs and break the lines; what they may make, all told, in bytes: nothing.</summary>
+    /// <summary>How many frames the crafting window's and the title's tests count, after some to make the glyphs and break the lines.</summary>
     const int Frames = 240;
-    const long Most = 0;
 
     [GpuTest]
-    public static void AFrameWithTheBagOpenMakesNextToNothingNew(Renderer2D renderer)
+    public static void AFrameWithTheBagOpenMakesNothingNew(Renderer2D renderer)
     {
         var art = new ArtLibrary();
         var h = new Hands(NewGame.Start(1), art);
@@ -35,12 +36,32 @@ public static class InterfaceCostTests
         h.Tap(Keys.Tab).ClickAt(l.Slots[4]).PointAtScreen(l.Slots[23].CenterX, l.Slots[23].CenterY).For(0.1);
         Check.That(h.Interface.Open.HasFlag(Open.Bag) && !h.Player.Bag.Lifted.IsEmpty, "The bag is open with a stack lifted.");
 
-        long made = Made(renderer, art, h);
-        Check.That(made <= Most, $"{Frames} frames of the interface with the bag open make nothing new ({made} bytes in all).");
+        var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
+        using var canvas = new GpuCanvas(renderer, h.Wide, h.High, depth: false);
+        // The same input each frame, nothing pressed: the pointer over a slot of the bag.
+        var input = new InputState();
+        var frame = new InputFrame { MouseX = h.Mouse.X, MouseY = h.Mouse.Y, PadConnected = true };
+        Func<string> clipboard = () => "";
+        void Frame()
+        {
+            input.Feed(frame, GameSession.Tick);
+            h.Interface.Update(input, GameSession.Tick, clipboard);
+            renderer.Begin(canvas);
+            h.Interface.Draw(renderer, lettering, art, h.Playing.Notices, h.View, h.Mouse, drawPointer: true);
+            renderer.End();
+        }
+
+        for (int i = 0; i < 60; i++) Frame(); // the glyphs are made, the lines broken and kept
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        const int Frames = 240;
+        for (int i = 0; i < Frames; i++) Frame();
+        // The whole of what the frames made, not a share of it a frame: a few bytes now and then are not nothing.
+        long made = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check.Equal(0L, made, $"{Frames} frames of the interface with the bag open make nothing new, in bytes all told.");
     }
 
     [GpuTest]
-    public static void AFrameWithTheCraftingWindowOpenMakesNextToNothingNew(Renderer2D renderer)
+    public static void AFrameWithTheCraftingWindowOpenMakesNothingNew(Renderer2D renderer)
     {
         var art = new ArtLibrary();
         var h = new Hands(NewGame.Start(1), art);
@@ -55,7 +76,7 @@ public static class InterfaceCostTests
             "The crafting window is open at a workbench, speaking of what is made there.");
         // Each frame the camera looks for the station near too (Playing.Compose).
         long made = Made(renderer, art, h, () => h.Session.Crafting.NearestStation());
-        Check.That(made <= Most, $"{Frames} frames with the crafting window open make nothing new ({made} bytes in all).");
+        Check.Equal(0L, made, $"{Frames} frames with the crafting window open make nothing new, in bytes all told.");
     }
 
     [GpuTest]
@@ -90,7 +111,7 @@ public static class InterfaceCostTests
         Check.That(running.OnTitle, "The game is on its title.");
         Rect quit = running.TitleLayout.TitleButtons[^1], newWorld = running.TitleLayout.TitleButtons[1];
         long main = Counted(new InputFrame { MouseX = (int)quit.CenterX, MouseY = (int)quit.CenterY, PadConnected = true });
-        Check.That(main <= Most, $"{Frames} frames of the title, the pointer resting on a button, make nothing new ({main} bytes in all).");
+        Check.Equal(0L, main, $"{Frames} frames of the title, the pointer resting on a button, make nothing new, in bytes all told.");
 
         // The new world's page, its name being typed into, the caret blinking and nothing more typed.
         var over = new InputFrame { MouseX = (int)newWorld.CenterX, MouseY = (int)newWorld.CenterY, PadConnected = true };
@@ -101,7 +122,7 @@ public static class InterfaceCostTests
         Check.That(running.Title.NewWorldPage && running.Title.Typing && running.Title.Name.Text.EndsWith("cave", StringComparison.Ordinal),
             $"The new world's page is open and its name is typed into ({running.Title.Name.Text}).");
         long typing = Counted(over);
-        Check.That(typing <= Most, $"{Frames} frames of the new world's page, typed into, make nothing new ({typing} bytes in all).");
+        Check.Equal(0L, typing, $"{Frames} frames of the new world's page, typed into, make nothing new, in bytes all told.");
     }
 
     // What the interface's input and drawing make over the frames counted, all told, with the same input each frame
@@ -138,8 +159,9 @@ public static class InterfaceCostTests
         for (int i = 0; i < 60; i++) input.Read(active: true, GameSession.Tick);   // its events are listened to once
         for (int i = 0; i < 10; i++) input.Read(active: false, GameSession.Tick);
         long before = GC.GetAllocatedBytesForCurrentThread();
+        const int Frames = 240;
         for (int i = 0; i < Frames; i++) input.Read(active: i % 8 != 0, GameSession.Tick);
         long made = GC.GetAllocatedBytesForCurrentThread() - before;
-        Check.Equal(0L, made, $"Reading the hardware for {Frames} frames makes nothing new, whether the window is active or not.");
+        Check.Equal(0L, made, $"Reading the hardware {Frames} times makes nothing new, in bytes all told, whether the window is active or not.");
     }
 }

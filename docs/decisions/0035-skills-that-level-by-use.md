@@ -2,6 +2,8 @@
 
 - **Status:** accepted; the skills and their numbers are the owner's to change
 - **Date:** 2026-12-11
+- **Amended:** 2026-12-11, after the interface's second review; listed under Amendments, and the line in
+  Decision is as amended.
 
 ## Context
 
@@ -36,3 +38,9 @@ up." The model's players get better at what they do by doing it.
 - `SkillTests` checks the table, each way of learning, what a level gives, the note and the save.
 - The numbers are a first guess; the owner may want them faster or slower, or more skills.
 - The skills page does not yet say what a level gives in words; `Skills.All` holds the words for it.
+
+## Amendments (2026-12-11)
+
+- **The level shown** (second review, finding 2): the note of a level gained was raised but never shown, as
+  the notes column took only what was taken up, no room and a tile too hard. It is shown, in gold
+  (`InterfaceTests.ALevelGainedIsShownAmongTheNotes`).

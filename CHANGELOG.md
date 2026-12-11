@@ -75,8 +75,11 @@ What each change added, newest first. Kept up to date with each change.
   the clipboard in the engine's input; a click shorter than a frame still counts.
 - A frame of the interface makes nothing new for the collector: kept figures and lines, text laid out into a
   struct, flags tested without boxing, no lambda in a method run each frame; nor does the window's reading of
-  the hardware, which fills two kept frames in turn. Nothing static changes after start-up (the chat line's
-  fit is the chat's own), and a test reads the source to keep it so.
+  the hardware, which fills two kept frames in turn; a test counts all that 240 frames make, and fails them on
+  a byte. Nothing static changes after start-up (the chat line's fit is the chat's own): a test finds by
+  reflection any static field that is not readonly or a constant and any static property with a setter, and
+  reads every file for a static table written into, changed by its own methods or `Array`'s, or, if it can
+  grow, handed to another method.
 - The art lab's interface group: the interface painted on the CPU beside the first reference's hotbar and bars,
   measures shown and never scored, three rules measured on what is drawn, and a sheet (`interface.png`).
   Rounds A and B in `docs/art/log.md`.
