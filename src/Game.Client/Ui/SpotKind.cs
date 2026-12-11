@@ -24,4 +24,13 @@ public enum SpotKind
 
     /// <summary>A button of the crafting window: 0 makes the chosen recipe once, 1 five times.</summary>
     MakeButton,
+
+    /// <summary>A button of the title menu: Continue, New world, Quit (TitleMenu.Buttons).</summary>
+    TitleButton,
+
+    /// <summary>A line typed into on the title's new-world page: 0 the world's name, 1 its seed.</summary>
+    TitleField,
+
+    /// <summary>A button of the title's new-world page: 0 begins the world, 1 goes back.</summary>
+    NewWorldButton,
 }

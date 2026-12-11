@@ -16,6 +16,7 @@ public static class PauseMenu
         (PauseChoice.GoOn, "Go on"),
         (PauseChoice.Larger, "Interface larger"),
         (PauseChoice.Smaller, "Interface smaller"),
+        (PauseChoice.LeaveToTitle, "Save, go to title"),
         (PauseChoice.SaveAndQuit, "Save and quit"),
     ];
 }

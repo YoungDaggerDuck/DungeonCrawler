@@ -58,6 +58,7 @@ public sealed partial class Layout
         PlaceCrafting();
         PlaceChat();
         PlacePause();
+        PlaceTitle();
     }
 
     // A rectangle given in the interface's art pixels, as window pixels.

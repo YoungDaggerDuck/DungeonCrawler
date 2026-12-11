@@ -198,7 +198,7 @@ public static class InterfaceTests
         h.ClickAt(h.Layout.PauseButtons[0]);
         Check.That(!h.Interface.Paused, "Go on ends the pause.");
         Check.Equal(atPause + 2, h.Session.TickNo, "And the ticks go on, one a frame from the click on, with none caught up for the time paused.");
-        h.Tap(Keys.Escape).ClickAt(h.Layout.PauseButtons[3]);
+        h.Tap(Keys.Escape).ClickAt(h.Layout.PauseButtons[Array.FindIndex(PauseMenu.Choices, c => c.Choice == PauseChoice.SaveAndQuit)]);
         Check.That(h.Interface.QuitAsked, "Save and quit asks the window to close, saving.");
 
         Hands unsaved = NewHands();

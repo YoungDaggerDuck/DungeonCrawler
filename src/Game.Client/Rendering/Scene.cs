@@ -38,7 +38,7 @@ public sealed class Scene(ArtLibrary art)
     /// Makes the frame's movers, lights and marks. `between` is how far the frame is from the last tick to
     /// the next, from 0 to 1; `showTarget` is false when nothing is aiming (no pointer in the window).
     /// </summary>
-    public void Build(GameSession session, double between, bool showTarget = true)
+    public void Build(GameSession session, double between, bool showTarget = true, bool showPlayer = true)
     {
         Movers.Clear();
         Lights.Clear();
@@ -47,9 +47,10 @@ public sealed class Scene(ArtLibrary art)
         Player player = session.Player;
         PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);
         PlayerY = Num.Lerp(player.PreviousY, player.Body.Y, between);
-        // The player always carries a small light, so the dark is never total where they stand.
-        Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 });
-        if (player.Alive)
+        // The player always carries a small light, so the dark is never total where they stand. A scene without
+        // the player (the title's, Front.cs) has neither the light nor the figure.
+        if (showPlayer) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 });
+        if (player.Alive && showPlayer)
         {
             PixelCanvas figure = Figure(player.Heading);
             bool flash = player.FlashFor > 0;
@@ -121,7 +122,7 @@ public sealed class Scene(ArtLibrary art)
             bool onTop = world.IsWall(x, y) && !TerrainPainter.IsFaced(world, x, y);
             Marks.Add(new Mark { Picture = art.Cracks(left > 0.66 ? 1 : left > 0.33 ? 2 : 3), X = x * World.TS, Y = y * World.TS - (onTop ? Look.TopRise : 0), Strength = 1 });
         }
-        if (showTarget && player.Target is { } target)
+        if (showTarget && showPlayer && player.Target is { } target)
         {
             bool wall = world.IsWall(target.X, target.Y);
             int high = !wall ? Look.TS : TerrainPainter.IsFaced(world, target.X, target.Y) ? Look.BlockHigh : Look.TS;

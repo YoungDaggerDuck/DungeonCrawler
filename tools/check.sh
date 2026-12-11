@@ -43,7 +43,11 @@ if $everything; then
     # A fresh world of seed 1, never saved: the shot is the same every time, and the player's own data
     # folder is not touched.
     windowed "build/bin/Game.Client/release/sandbox$exe" --seed 1 --shot build/shots/window.png --frames 3 --calm
+    # And the title, as a first start shows it, with a data folder of its own that the title only reads.
+    rm -rf build/tmp/title-shot
+    windowed "build/bin/Game.Client/release/sandbox$exe" --data build/tmp/title-shot --shot build/shots/title.png --frames 3 --calm
+    rm -rf build/tmp/title-shot
     "build/bin/Game.Client/release/sandbox$exe" --overview build/shots/overview.png
-    echo "check: saved build/shots/window.png and build/shots/overview.png"
+    echo "check: saved build/shots/window.png, build/shots/title.png and build/shots/overview.png"
     echo "check: the art lab's report and sheets are in build/artlab (docs/art/process.md)"
 fi

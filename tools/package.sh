@@ -61,16 +61,17 @@ This game is built on other people's work, used under their licences, which are 
 Each font in the fonts folder has its own licence beside it there.
 NOTICE
 
-# Start it once: a package that does not run is not a package. It plays as a player's first start does,
-# beginning a world and saving it, but in a data folder of its own: never the machine's real one.
+# Start it once: a package that does not run is not a package. It plays as a player's first start does once
+# past the title (--continue), beginning a world and saving it, but in a data folder of its own: never the
+# machine's real one.
 shot="build/shots/package-$rid.png"
 data="build/package/first-start-$rid"
 rm -rf "$shot" "$data"
 if [ "$os" = linux ]; then
     SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}" \
-        xvfb-run -a -s "-screen 0 1280x720x24" "$out/sandbox$exe" --data "$data" --shot "$shot" --frames 3 --calm
+        xvfb-run -a -s "-screen 0 1280x720x24" "$out/sandbox$exe" --data "$data" --continue --shot "$shot" --frames 3 --calm
 else
-    "$out/sandbox$exe" --data "$data" --shot "$shot" --frames 3 --calm
+    "$out/sandbox$exe" --data "$data" --continue --shot "$shot" --frames 3 --calm
 fi
 if [ ! -f "$shot" ]; then
     echo "package: the packaged game started but saved no screenshot" >&2

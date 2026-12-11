@@ -16,6 +16,12 @@ public readonly record struct Spot(SpotKind Kind, int Index = -1)
 
     public static Spot MakeButton(int button) => new(SpotKind.MakeButton, button);
 
+    public static Spot TitleButton(int button) => new(SpotKind.TitleButton, button);
+
+    public static Spot TitleField(int field) => new(SpotKind.TitleField, field);
+
+    public static Spot NewWorldButton(int button) => new(SpotKind.NewWorldButton, button);
+
     /// <summary>True for any part of the interface, which then takes a click.</summary>
     public bool IsInterface => Kind != SpotKind.World;
 }

@@ -13,6 +13,9 @@ public enum PauseChoice
     /// <summary>The interface a step smaller, and the setting saved.</summary>
     Smaller,
 
+    /// <summary>The world saved and let go, and the title menu shown (Running).</summary>
+    LeaveToTitle,
+
     /// <summary>The world saved, and the game closed.</summary>
     SaveAndQuit,
 }

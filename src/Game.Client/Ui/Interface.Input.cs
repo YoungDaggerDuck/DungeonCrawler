@@ -217,6 +217,9 @@ public sealed partial class Interface
                 if (setting != SizeSetting) (SizeSetting, SizeChanged) = (setting, true);
                 Layout = Layout.For(Layout.Width, Layout.Height, SizeSetting, Crafting);
                 break;
+            case PauseChoice.LeaveToTitle:
+                LeaveAsked = true;
+                break;
             case PauseChoice.SaveAndQuit:
                 QuitAsked = true;
                 break;
