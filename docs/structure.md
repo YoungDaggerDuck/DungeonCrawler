@@ -285,10 +285,10 @@ Shown by: `src/Game.Client/Program/Playing.cs`, `App.cs`, `tests/Support/Hands.c
 `Running` is the game from its first screen: the title menu (`TitleMenu`, over `Front`, the start room of a
 world never saved), or a `Playing`, and the moves between them. Leaving a world goes through
 `Playing.Close()`. A world that cannot be opened now leaves the title as it is, and the title says why
-(`WorldUnavailableException`). The window owns a `Running`; a test of the title drives one with frames of plain input,
-and a test of play uses `Hands` over a `Playing` as before. `WindowShots` saves a window's frames for tests
-that want pictures.
-Shown by: `src/Game.Client/Program/Running.cs`, `Front.cs`, `src/Game.Client/Ui/TitleMenu.cs`, `tests/Game/TitleTests.cs`, `tests/Support/WindowShots.cs`.
+(`WorldUnavailableException`). The window owns a `Running`; a test of the title drives one with frames of plain input
+(`TitleDriver`), and a test of play uses `Hands` over a `Playing` as before. `WindowShots` saves a window's frames
+for tests that want pictures.
+Shown by: `src/Game.Client/Program/Running.cs`, `Front.cs`, `src/Game.Client/Ui/TitleMenu.cs`, `tests/Support/TitleDriver.cs`, `tests/Game/TitleTests.cs`, `tests/Game/VersionTests.cs`, `tests/Support/WindowShots.cs`.
 
 ### What moves is drawn between ticks, by looking
 
@@ -463,12 +463,14 @@ Shown by: `src/Game.Sim/Saves/Saving.cs`, `SaveJob.cs`, `SaveResult.cs`, `Region
 
 `SavedGame.Open` holds the world's `.lock` (`Storage.Hold`), reads `world.json`, and looks over every region
 file before anything else is read: one from a save later than `world.json`'s did not finish, and is set aside
-with the copy before it put back; one of a newer format leaves the world alone. Then the chunks `world.json`
+with the copy before it put back. A world opens only in the version of the game that began it: a `world.json` of
+another format or begun with another generation, or a region file of a later format, is another version's
+(`AnotherVersionException`), and the world is not opened and not touched (decision 0050). Then the chunks `world.json`
 lists come back without what their records hold besides, and the rest come back as the player walks, from
 files of that save or before. An `OpenedWorld` is let go of (`Dispose`) before the world is opened again: the
 window does it on closing (`Playing.Close`), a test does it itself. What the file system refuses at opening is
 tried a few times (`SavedGame.Tries`); a world that still cannot be opened is not opened at all
-(`WorldUnavailableException`), and the window plays a new world unsaved, leaving the settings alone. A region
+(`WorldUnavailableException`): the title stays and says why, leaving the settings alone. A region
 file that cannot be read during play is tried again every 30 ticks, never by waiting. Each way a save went
 wrong that review found has a test of its own.
 Shown by: `src/Game.Sim/Saves/SavedGame.cs`, `Regions.cs`, `OpenedWorld.cs`, `WorldUnavailableException.cs`,

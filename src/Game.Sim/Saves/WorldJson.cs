@@ -5,8 +5,10 @@
 // chunks put away. Its "save" number says which region files belong with it (decision 0024).
 //
 // Writing happens on the main thread, from the session as it stands; reading gives a SavedWorld that
-// SavedGame.cs puts into a new session. A file of a later format is refused with NotSupportedException and
-// left as it is: it is a newer game's, not a damaged one.
+// SavedGame.cs puts into a new session. A world is read only by the version of the game that began it: of
+// this format, begun with this version of generation (decision 0050). A file of another format, or of a world
+// begun with another generation, is refused with AnotherVersionException and left as it is: it is an earlier
+// or a later game's, not a damaged one.
 
 using System.Text.Json;
 using Engine.Platform;
@@ -18,8 +20,11 @@ namespace Game.Saves;
 
 public static class WorldJson
 {
-    /// <summary>The format written. One later than this is a newer game's, and is not read.</summary>
-    public const int Format = 1;
+    /// <summary>
+    /// The format written, and the only one read: one earlier or later is another version's, and is not read
+    /// (decision 0050). 1: before milestone 12. 2: begunWith is required, and must be this game's generation.
+    /// </summary>
+    public const int Format = 2;
 
     /// <summary>world.json's bytes for a session as it stands now.</summary>
     public static byte[] Write(GameSession s, int save, int begunWith, string begun)
@@ -66,15 +71,21 @@ public static class WorldJson
 
     /// <summary>
     /// Reads world.json's bytes. It throws InvalidDataException if they are not a JSON object or do not say,
-    /// as whole numbers, which world (seed) and which save (save) they are; NotSupportedException if a newer
-    /// game wrote them. Anything else wrong is noted and given its default.
+    /// as whole numbers, their format, the generation the world was begun with (begunWith), which world (seed)
+    /// and which save (save) they are; AnotherVersionException if another version of the game wrote them or
+    /// began the world. Anything else wrong is noted and given its default.
     /// </summary>
     public static SavedWorld Read(byte[] bytes)
     {
         var notes = new JsonNotes();
         JsonFields f = JsonFields.Parse(bytes, notes, "world");
-        int format = f.Whole("format", Format);
-        if (format > Format) throw new NotSupportedException($"it was saved by a newer version of the game (format {format}; this one reads {Format})");
+        // Which version of the game it is comes first: a world opens only in the version that began it.
+        int format = f.Required("format");
+        if (format != Format)
+            throw new AnotherVersionException(format > Format, $"world.json is of format {format}, and this version of the game reads only {Format}");
+        int begunWith = f.Required("begunWith");
+        if (begunWith != Plan.GenVersion)
+            throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
         f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
@@ -107,7 +118,7 @@ public static class WorldJson
             ((plan.Start.X + 0.5) * World.TS, (plan.Start.Y + 0.5) * World.TS));
         return new SavedWorld
         {
-            Plan = plan, Save = save, Seed = seed, BegunWith = f.Whole("begunWith", 0),
+            Plan = plan, Save = save, Seed = seed, BegunWith = begunWith,
             Begun = f.Text("begun", ""), Clock = Math.Max(0, f.Number("clock", 0)), Tick = Math.Max(0, f.Long("tick", 0)),
             Passing = Math.Clamp(f.Number("passing", 0), 0, Commands.MostPassing),
             Random = f.Bits("random", 0), NextMob = nextMob, NextDrop = nextDrop, NextShot = Math.Max(1, f.Whole("nextShot", 1)),

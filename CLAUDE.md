@@ -24,7 +24,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   asking with 0033 (hearts and Glow), 0034 (gear, armour, enchantments) and 0035 (skills). Crafting follows
   decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
-  0039 (the crafting window beside the inventory).
+  0039 (the crafting window beside the inventory). Worlds of another version are refused (0050, which changes
+  0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -227,6 +228,13 @@ files that show them. A new pattern is written into it in the same pull request.
   there and cannot be read for what it holds is set aside and taken for lost. A new world is never begun into
   a folder that holds a world, whole or not (`SavedGame.Begin`), and the title takes any folder of a name as
   taken (`SavedGame.Taken`); a new name is letters, digits and dashes (`SavedGame.IsNewName`).
+- **A world opens only in the version of the game that began it** (decision 0050, the owner's word, until the
+  first release). `world.json` is format 2 and says `begunWith`, which must be `Plan.GenVersion`; a world of
+  another format or generation, or with a region file of a later format, throws `AnotherVersionException` (a
+  `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
+  `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
+  written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13 from 20), a new
+  number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other

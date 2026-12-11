@@ -263,9 +263,9 @@ public sealed class Regions : IChunkKeeper
         }
         catch (NotSupportedException e)
         {
-            // A newer game's: never taken for lost, never written over, never tried again.
+            // A later game's: never taken for lost, never written over, never tried again.
             retryAt[place] = long.MaxValue;
-            TellOnce("Part of the world was saved by a newer version of the game, and cannot be played here.", $"{RegionFile.NameOf(rx, ry)}: {e.Message}");
+            TellOnce("Part of the world was saved by a later version of the game, and cannot be played here.", $"{RegionFile.NameOf(rx, ry)}: {e.Message}");
             notNow = true;
             return null;
         }

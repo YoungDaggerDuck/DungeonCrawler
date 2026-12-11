@@ -15,6 +15,15 @@ What each change added, newest first. Kept up to date with each change.
 - The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
   and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
+### Milestone 12: world generation and biomes (being built)
+
+- A world opens only in the version of the game that began it (decision 0050, at the owner's word, until the
+  first release): `world.json` is format 2 and must say the generation it was begun with. A world of an earlier
+  or a later version (another format, another generation, a later region file) stays on the title, which says
+  so in a sentence; nothing of it is written, set aside or begun over, and the settings are untouched. This
+  changes decision 0024, which began a new world beside a newer one. Generation's versions come from ranges (4
+  to 19 for this milestone).
+
 ### Milestone 10: crafting, and the title menu
 
 - Recipes are a table (decision 0036): what is made, of what, and at which station, by name. A making is an
