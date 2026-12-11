@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 7: life and light.
+Step 8: /go and /find.
 
 ## Done
 
@@ -58,6 +58,15 @@ Step 7: life and light.
   tile its biome's rock or floor, loose by biome rules, each ring biome open in the window, the great wall whole
   round its inner edge. Any-order across a border to the wall's face, by a second plan. Chunk-alone test in
   every biome and on every edge. 397 tests green.
+
+- Step 7: life and light, **generation version 5**. Glowcap (id 17, light 4.5 sea-green, glow picture of its
+  caps, family wood, drops moss, TextMap `g`); mossdeep lays it beside mossrock 1 in 8 and away from walls 1 in
+  90 (1 in 14 alone gave 8 in a border window: too few to light anything), roots on loam 1 in 25, stones by
+  seams; cinderways stones only (dark). `Life.In(plan, chunk)`: plan's spawns then biome life rules on open
+  tiles (mossback 1/500, cinderback 1/350). `CreatureKind.Figure`; `CreatureArt` palettes by name. Art lab shows
+  glowcap and cinderback unscored (a creature wearing another's figure is scored through that figure).
+  `LifeTests` (2). Golden test of loose things skips tiles whose neighbours are outside what was made. Decision
+  0049. 398 tests green. Looked at `build/artlab/creatures.png`: glowcap and cinderback read well.
 
 ## Next
 
