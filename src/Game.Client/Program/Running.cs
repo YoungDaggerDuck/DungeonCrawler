@@ -61,11 +61,9 @@ public sealed class Running
 
     /// <summary>
     /// Starts the game for a window of a size: at the title, or, with --seed or --continue, in a world. `newSeed`
-    /// gives the seed a new world is offered (tests give one, so that they play the same world every time).
-    /// </summary>
-    /// <summary>
-    /// The title over the world played last, or a world played at once. `newSeed` gives a new world's seed, and
-    /// `latestWorld` finds the world saved last in the data folder (SavedGame.MostRecent): tests give their own.
+    /// gives the seed a new world is offered, and `latestWorld` finds the world saved last in the data folder
+    /// (SavedGame.MostRecent); tests give their own, so that they play the same world every time, or so that
+    /// the look for the latest world fails.
     /// </summary>
     public Running(Options options, ArtLibrary art, int width, int height, Func<int>? newSeed = null, Func<Storage, string?>? latestWorld = null)
     {

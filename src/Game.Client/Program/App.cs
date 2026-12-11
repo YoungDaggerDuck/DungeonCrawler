@@ -13,6 +13,7 @@
 // interface's size in the settings, and closes when "Save and quit" is chosen. Escape no longer closes the
 // window: it pauses (the interface's).
 
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Engine.Graphics;
 using Engine.Input;
@@ -187,7 +188,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
             View view = playing.View;
             Scene scene = playing.Scene;
             renderer.Begin(screen);
-            world.Draw(view, calm ? 0 : session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
+            // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
+            world.Draw(view, calm ? 0 : session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights), CollectionsMarshal.AsSpan(scene.Marks));
             playing.Interface.LayoutFor(screen.Width, screen.Height);
             playing.Interface.Draw(renderer, lettering, art, playing.Notices, view, (input.MouseX, input.MouseY));
             renderer.Present(screen, Palette.Ink);
@@ -204,7 +206,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
             front.Compose(screen.Width, screen.Height, calm ? 0 : seconds);
             Scene scene = front.Scene;
             renderer.Begin(screen);
-            world.Draw(front.View, calm ? 0 : front.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
+            world.Draw(front.View, calm ? 0 : front.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights), CollectionsMarshal.AsSpan(scene.Marks));
             TitleView.Draw(renderer, lettering, running.TitleLayout, running.Title, running.Notices, front.Clock);
             renderer.Present(screen, Palette.Ink);
         }
