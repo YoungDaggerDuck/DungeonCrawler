@@ -81,6 +81,11 @@ public static class GenTests
         (Tiles.StoneGround, Tiles.None, Tiles.LooseStones) => 'O',
         (Tiles.RimstoneGround, Tiles.RimstoneWall, Tiles.None) => '%',
         (Tiles.RimstoneGround, Tiles.None, Tiles.None) => ';',
+        (Tiles.Loam, Tiles.MossrockWall, Tiles.None) => 'k',
+        (Tiles.Loam, Tiles.None, Tiles.None) => 'j',
+        (Tiles.Ash, Tiles.BasaltWall, Tiles.None) => 'b',
+        (Tiles.Ash, Tiles.None, Tiles.None) => 'h',
+        (Tiles.RimstoneGround, Tiles.DeeprockWall, Tiles.None) => 'd',
         _ => '?',
     };
 

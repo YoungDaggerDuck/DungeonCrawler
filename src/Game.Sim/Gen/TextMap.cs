@@ -6,6 +6,9 @@
 //   t  a torch on earth ground           f  a fence on earth ground
 //   r  roots on earth ground             o  loose stones on earth ground (O on stone ground)
 //   %  rimstone wall (on its ground)     ;  rimstone ground
+//   k  mossrock wall (on loam)           j  loam
+//   b  basalt wall (on ash)              h  ash
+//   d  deeprock wall (on rimstone ground)
 //   (a space)  nothing at all: a pit
 //   any other letter or sign is earth ground, and its place is kept as a mark under that letter
 //
@@ -54,6 +57,11 @@ public sealed class TextMap
         'O' => (Tiles.StoneGround, Tiles.None, Tiles.LooseStones),
         '%' => (Tiles.RimstoneGround, Tiles.RimstoneWall, Tiles.None),
         ';' => (Tiles.RimstoneGround, Tiles.None, Tiles.None),
+        'k' => (Tiles.Loam, Tiles.MossrockWall, Tiles.None),
+        'j' => (Tiles.Loam, Tiles.None, Tiles.None),
+        'b' => (Tiles.Ash, Tiles.BasaltWall, Tiles.None),
+        'h' => (Tiles.Ash, Tiles.None, Tiles.None),
+        'd' => (Tiles.RimstoneGround, Tiles.DeeprockWall, Tiles.None),
         ' ' => (Tiles.None, Tiles.None, Tiles.None),
         _ => (Tiles.EarthGround, Tiles.None, Tiles.None),
     };

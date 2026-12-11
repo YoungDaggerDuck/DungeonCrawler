@@ -23,6 +23,16 @@ What each change added, newest first. Kept up to date with each change.
   so in a sentence; nothing of it is written, set aside or begun over, and the settings are untouched. This
   changes decision 0024, which began a new world beside a newer one. Generation's versions come from ranges (4
   to 19 for this milestone).
+- Generation is passes over a tile (decision 0045): the biome, the cave, the plan's ways, pits, what is laid
+  (torches, then the start room), what lies loose, each a file, in an order written out in one place. A planned
+  torch beats a pit, and nothing lies loose in the start room's rectangle, each held by a test over many seeds.
+- Biomes are lines in a table (decision 0046), resolved once when a plan is made; every rule has a salt of its
+  own, by its role name (`Hash.Text`). The first area is the biome "Clay Hollows", with version 3's numbers.
+- The biome map (decision 0047): zones from the centre out, the first area an exact disc, every other edge moved
+  by a warp; sectors that the seed turns, round a bearing of whole numbers, whose borders wander and across
+  which the cave's openness blends.
+- Five new kinds of terrain, first looks for the owner to judge: loam and ash (grounds), mossrock and basalt
+  walls (a stone pick breaks mossrock; basalt is harder than it can strike), and deeprock, which nothing digs.
 
 ### Milestone 10: crafting, and the title menu
 

@@ -268,7 +268,8 @@ files that show them. A new pattern is written into it in the same pull request.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
-  (`O` on slate), `%` a rimstone wall and `;` its ground.
+  (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
+  and `h` ash, `d` deeprock (on rimstone ground).
 - **Generation is version 3** (decision 0037): rimstone past the first area, and roots and loose stones from
   the rock beside them. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
   `Pits`, `Lay`, then `Loose`, each a file, each writing a `Cell`. A pass never reads the world; one that reads past its

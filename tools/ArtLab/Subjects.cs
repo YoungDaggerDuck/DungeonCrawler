@@ -185,6 +185,16 @@ public static partial class Subjects
             Shown(Surface("floor-rimstone", "floor", Floor(';'))),
             Shown(Surface("face-rimstone", "face", Faces('%'))),
             Shown(Block("block-rimstone", '%')),
+            // The ring's kinds and the great wall's (decisions 0046 and 0047): held to every rule and shown, unscored,
+            // until the owner has judged them.
+            Shown(Surface("floor-loam", "floor", Floor('j'))),
+            Shown(Surface("floor-ash", "floor", Floor('h'))),
+            Shown(Surface("face-mossrock", "face", Faces('k'))),
+            Shown(Surface("face-basalt", "face", Faces('b'))),
+            Shown(Surface("face-deeprock", "face", Faces('d'))),
+            Shown(Block("block-mossrock", 'k')),
+            Shown(Block("block-basalt", 'b')),
+            Shown(Block("block-deeprock", 'd')),
         };
         subjects.AddRange(Rims(art));
         foreach (Facing facing in Enum.GetValues<Facing>())

@@ -163,9 +163,9 @@ public static class WorldRendererTests
             new View(480, 270, 2, -3 * TS * 2, -2 * TS * 2),
             new View(480, 270, 3, 9 * TS * 3 + 5, 11 * TS * 3 + 7),
         ];
-        // Rimstone and what lies flat (roots, loose stones), which are painted with the ground, are changed too.
-        ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.RimstoneGround];
-        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall];
+        // Rimstone, the ring's kinds and what lies flat (roots, loose stones), which are painted with the ground, are changed too.
+        ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.RimstoneGround, Tiles.Loam, Tiles.Ash];
+        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.DeeprockWall];
         ushort[] objects = [Tiles.None, Tiles.None, Tiles.Torch, Tiles.Fence, Tiles.Workbench, Tiles.Roots, Tiles.LooseStones];
 
         using var kept = new WorldRenderer(world, renderer, art);

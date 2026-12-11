@@ -200,7 +200,7 @@ public static class CommandTests
         Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
         Check.Equal("/spawn mossback", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings", Completed("/find mo"),
+        Check.Equal("/find mossrock-wall, /find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings", Completed("/find mo"),
             "After /find, tiles, creatures and items.");
         Check.Equal("/find stone-ground, /find stone-wall, /find stone, /find stone-pick, /find stone-sword, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");

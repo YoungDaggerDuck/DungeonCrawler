@@ -31,6 +31,14 @@ public static class Tiles
     public const ushort RimstoneGround = 10;
     public const ushort RimstoneWall = 11;
 
+    // The ring's biomes and the great wall (decisions 0046 and 0047): a mossy rock on loam, basalt on ash, and
+    // deeprock, which nothing digs.
+    public const ushort Loam = 12;
+    public const ushort Ash = 13;
+    public const ushort MossrockWall = 14;
+    public const ushort BasaltWall = 15;
+    public const ushort DeeprockWall = 16;
+
     public static readonly TileKind[] All =
     [
         new() { Id = None, Name = "none", Title = "Nothing", Layer = TileLayer.Ground },
@@ -50,6 +58,14 @@ public static class Tiles
         new() { Id = RimstoneGround, Name = "rimstone-ground", Title = "Rimstone", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
         // Harder than a stone pick can strike: past the first area there is nothing to dig yet.
         new() { Id = RimstoneWall, Name = "rimstone-wall", Title = "Rimstone wall", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true, Health = 2000, Threshold = 400 },
+        new() { Id = Loam, Name = "loam", Title = "Loam", Layer = TileLayer.Ground, Family = "earth", Rank = 4 },
+        new() { Id = Ash, Name = "ash", Title = "Ash", Layer = TileLayer.Ground, Family = "earth", Rank = 5 },
+        // A soft rock furred with moss: a stone pick breaks it in a few strikes.
+        new() { Id = MossrockWall, Name = "mossrock-wall", Title = "Mossrock wall", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
+        // Hard black rock: more than a stone pick can strike.
+        new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone" },
+        // The great wall's rock. Nothing digs it (no health): the world's content ends at it, for now.
+        new() { Id = DeeprockWall, Name = "deeprock-wall", Title = "Deeprock", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
