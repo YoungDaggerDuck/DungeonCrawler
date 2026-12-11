@@ -408,15 +408,28 @@ Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInThe
 to chunk, so chunks come out the same in any order. Each part of the plan has a generator of its own, seeded
 from the seed and the part's number. Nothing in `Game.Gen` takes a sine, a cosine or a power. `Generation`
 (a system of the session) makes chunks as the player comes near, a few to a tick, and puts what lives in a
-chunk there when it is made; a chunk made before and put away is brought back instead, and nothing is put in
-it again.
-Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
+chunk there when it is made (`Life.In`); a chunk made before and put away is brought back instead, and nothing
+is put in it again.
+Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `Life.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
+
+### Generation is passes over a tile
+
+A tile is built by passes, each a file with one function, `Cave.Apply(plan, x, y, ref cell)`, run in the order
+`ChunkGen.Cell` writes out, top to bottom, as `GameSession.Step` writes out a tick. A pass writes into a `Cell`
+(the tile's layers and the few facts a later pass reads) and reads only what earlier passes wrote. A pass never
+reads the world: one that reads past its tile (`Loose`, the four beside it) reads its neighbours' earlier
+passes worked out again, so `Make` works them out over the chunk and an apron round it (`ChunkGen.Apron`), and
+`Tile` for one tile; the two agree. Which pass beats which (a torch beats a pit; the start room beats all; a
+loose rule applies when its condition and roll both pass) is a rule a test holds over many seeds, not only the
+golden ones.
+Shown by: `src/Game.Sim/Gen/ChunkGen.cs`, `Cell.cs`, `Cave.cs`, `Ways.cs`, `Pits.cs`, `Lay.cs`, `Loose.cs`,
+`tests/Game/GenTests.cs` (`EveryPlannedTorchStands`, `TheStartRoomIsAsItIsWrittenAndNothingElseLiesInIt`), decision 0045.
 
 ### A set piece is a map written as text, stamped in by each chunk it touches
 
-`StartRoom.Map` is rows of letters; `?` leaves whatever the cave has. `ChunkGen.Tile` asks it last, so it
-overrules the cave. The plan keeps passages from crossing it.
-Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `ChunkGen.cs`.
+`StartRoom.Map` is rows of letters; `?` leaves whatever the cave has. The `Lay` pass stamps it last, so it
+overrules the cave, and nothing lies loose in its rectangle. The plan keeps passages from crossing it.
+Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `Lay.cs`.
 
 ### A kept file is written whole, and read with the copy before it
 

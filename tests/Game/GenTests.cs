@@ -315,6 +315,79 @@ public static class GenTests
         }
     }
 
+    [Test]
+    public static void EveryPlannedTorchStands()
+    {
+        // A planned torch stands on any tile the cave and the ways leave open, on its floor: a torch beats a pit
+        // (seed 92's torch at (0, 52) is where the pit noise is high). Where its chamber leaves the rock closed,
+        // the rock stands, and nothing else is there.
+        int stood = 0, closed = 0;
+        for (int seed = 1; seed <= 2000; seed++)
+        {
+            var plan = new Plan(seed);
+            foreach ((int x, int y) in plan.Torches)
+            {
+                (ushort ground, ushort wall, ushort obj) = ChunkGen.Tile(plan, x, y);
+                if (wall == Tiles.None)
+                {
+                    stood++;
+                    if (obj != Tiles.Torch || ground == Tiles.None)
+                        Check.That(false, $"Seed {seed}: the planned torch at ({x}, {y}) stands on its floor, on open ground (it is {ground}, {wall}, {obj}).");
+                }
+                else
+                {
+                    closed++;
+                    if (obj != Tiles.None || ground == Tiles.None)
+                        Check.That(false, $"Seed {seed}: where the planned torch at ({x}, {y}) is in rock, the rock stands whole.");
+                }
+            }
+        }
+        Check.That(stood > 8000 && closed < stood / 10, $"Most planned torches stand ({stood}; {closed} in rock).");
+        (ushort, ushort, ushort) ninetyTwo = ChunkGen.Tile(new Plan(92), 0, 52);
+        Check.Equal(Tiles.Torch, ninetyTwo.Item3, "Seed 92's torch at (0, 52), where the pit noise is high, stands.");
+    }
+
+    [Test]
+    public static void TheStartRoomIsAsItIsWrittenAndNothingElseLiesInIt()
+    {
+        // Over 600 seeds, every tile of the room's rectangle is its text; where the text says '?', the cave is
+        // there, and nothing lies loose on it.
+        for (int seed = 1; seed <= 600; seed++)
+        {
+            var plan = new Plan(seed);
+            for (int y = StartRoom.OriginY; y < StartRoom.OriginY + StartRoom.Map.Height; y++)
+                for (int x = StartRoom.OriginX; x < StartRoom.OriginX + StartRoom.Map.Width; x++)
+                {
+                    var tile = ChunkGen.Tile(plan, x, y);
+                    if (StartRoom.At(x, y) is { } written)
+                    {
+                        if (tile != written) Check.That(false, $"Seed {seed}: the start room's tile ({x}, {y}) is as it is written.");
+                    }
+                    else if (tile.Object != Tiles.None) Check.That(false, $"Seed {seed}: nothing lies on the start room's '?' tile ({x}, {y}).");
+                }
+        }
+    }
+
+    [Test]
+    public static void WhatLivesInAChunkIsThePlansInItsOrder()
+    {
+        foreach (int seed in new[] { 1, 42, 7 })
+        {
+            var plan = new Plan(seed);
+            var all = new List<Spawn>();
+            for (int cy = -Chunks; cy < Chunks; cy++)
+                for (int cx = -Chunks; cx < Chunks; cx++)
+                {
+                    List<Spawn> here = Life.In(plan, cx, cy);
+                    Check.That(here.All(s => Num.FloorDiv(s.X, Chunk.Size) == cx && Num.FloorDiv(s.Y, Chunk.Size) == cy), $"Seed {seed}: what lives in chunk ({cx}, {cy}) stands in it.");
+                    Check.That(here.SequenceEqual(plan.Spawns.Where(here.Contains)), $"Seed {seed}: in the plan's own order.");
+                    all.AddRange(here);
+                }
+            Check.Equal(plan.Spawns.Count, all.Count, $"Seed {seed}: every creature of the plan is put in its chunk, once.");
+            Check.That(Life.In(plan, 40, 40).Count == 0, $"Seed {seed}: none lives where the plan put none.");
+        }
+    }
+
     // Every tile that can be walked to from a tile, a step at a time. Walls and pits stop feet always; low
     // things (a fence) do when `lowThingsStop` says so.
     static HashSet<(int, int)> Walkable(World world, (int X, int Y) from, bool lowThingsStop)

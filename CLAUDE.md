@@ -267,9 +267,16 @@ files that show them. A new pattern is written into it in the same pull request.
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground.
 - **Generation is version 3** (decision 0037): rimstone past the first area, and roots and loose stones from
-  the rock beside them (`ChunkGen.Rock`, then `Litter`). `ChunkGen.Make` and `ChunkGen.Tile` must agree. Every
-  start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no new
-  player is ever stuck: `GenTests` checks it against the recipes over 600 seeds.
+  the rock beside them. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `Cave`, `Ways`, `Pits`,
+  `Lay`, then `Loose`, each a file, each writing a `Cell`. A pass never reads the world; one that reads past its
+  tile reads its neighbours' earlier passes worked out again, within `ChunkGen.Apron`. Their precedence is kept
+  by rules a test holds: a planned torch stands on any tile open once the ways are done, on its floor (a torch
+  beats a pit: 2,000 seeds); a pit only in the cave's own pockets; the start room overrules all in its
+  rectangle but `?`, and nothing lies loose anywhere in it (600 seeds); a loose rule applies when its condition
+  and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What lives in a
+  chunk is `Life.In`, put there when it is first made. Every start room holds four roots and five loose stones,
+  just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
+  recipes over 600 seeds.
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name

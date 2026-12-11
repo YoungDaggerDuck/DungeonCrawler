@@ -1,5 +1,5 @@
 // Making the world as it is needed (engine guide §8.8). The world is made in chunks, each when the player
-// first comes near it, from the plan. When a chunk is made, what the plan says lives there is put in it.
+// first comes near it, from the plan. When a chunk is made, what lives there is put in it (Gen's Life.cs).
 // A chunk that was made before and put away (Keeping.cs) is brought back as it was left instead, and what
 // lived in it is not put there again. A session in a world made by hand has no plan: it only brings back.
 //
@@ -8,7 +8,6 @@
 // its place, a chunk could as well be made on another thread and handed over here at the start of a tick:
 // this queue is where it would arrive.
 
-using Engine;
 using Game.Gen;
 using Game.Worlds;
 
@@ -26,7 +25,6 @@ public sealed class Generation
     public const int PerTick = 2;
 
     readonly GameSession s;
-    readonly Dictionary<(int, int), List<Spawn>> spawns = [];
     readonly Queue<(int X, int Y)> waiting = new();
     (int X, int Y)? lastChunk;
 
@@ -42,13 +40,6 @@ public sealed class Generation
     {
         s = session;
         Plan = plan;
-        if (plan == null) return;
-        foreach (Spawn spawn in plan.Spawns)
-        {
-            var key = (Num.FloorDiv(spawn.X, Chunk.Size), Num.FloorDiv(spawn.Y, Chunk.Size));
-            if (!spawns.TryGetValue(key, out List<Spawn>? list)) spawns[key] = list = [];
-            list.Add(spawn);
-        }
     }
 
     /// <summary>Makes every chunk near a place at once, however many: for the start of a game. The place is in art pixels.</summary>
@@ -96,7 +87,6 @@ public sealed class Generation
         switch (s.Keeping.BringBack(cx, cy))
         {
             case Brought.Back:
-                spawns.Remove((cx, cy));
                 return;
             case Brought.Later:
                 waiting.Enqueue((cx, cy));
@@ -105,8 +95,7 @@ public sealed class Generation
         if (Plan == null) return;
         s.World.AddChunk(ChunkGen.Make(Plan, cx, cy));
         Made++;
-        if (!spawns.Remove((cx, cy), out List<Spawn>? here)) return;
-        foreach (Spawn spawn in here)
+        foreach (Spawn spawn in Life.In(Plan, cx, cy))
             s.Mobs.Spawn(spawn.Creature, (spawn.X + 0.5) * World.TS, (spawn.Y + 0.5) * World.TS);
     }
 }
