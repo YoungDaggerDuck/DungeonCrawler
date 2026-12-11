@@ -35,9 +35,9 @@ together. The table now holds ten recipes, four rows of three, and more will com
   crafting window, throws no lifted stack (`Layout.At`).
 - **A layout made while it is open** (`Layout.For(…, forCrafting: true)`) has a scale that leaves room for the
   inventory in the middle and the window beside it, 392 of the interface's pixels across (`FitsCrafting`). At
-  the common wide windows that is the interface's scale anyway; at 4:3 and 5:4 windows, 1440×900 and the least
-  window, 640×360, the interface is drawn a step smaller while the window is open. At 640×360 that is a scale of
-  1: at 2 the window is 320 pixels across, the inventory takes 226 of them in the middle and leaves 40 on each
+  the common wide windows that is the interface's scale anyway; it is drawn a step smaller while the window is
+  open at 1024×768 (3 to 2), 1280×1024 and 1440×900 (4 to 3), 1600×1200 and 1920×1200 (5 to 4), and the least
+  window, 640×360 (2 to 1). At 640×360 that is a scale of 1: at 2 the window is 320 pixels across, the inventory takes 226 of them in the middle and leaves 40 on each
   side, so the crafting window (76) has no room beside it, and moving the inventory aside or hiding the page
   would leave the player nowhere to stand clear of them. The interface keeps the plain layout the rest of the
   time, so nothing else moves.

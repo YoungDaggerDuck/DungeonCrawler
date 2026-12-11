@@ -5,8 +5,9 @@
 //
 // A move in the bag is the bag's (Bag.Moves.cs). A throw takes the lifted stack out of the bag and throws it
 // (Drops.Throw). Putting back lays what finds no room at the player's feet. A making is crafting's
-// (Crafting.cs): the preview shows it too, since whether it can be made is decided by the bag and by where the
-// player stands, which no tick moves before the orders are carried out. A command is the console's
+// (Crafting.cs): the preview shows it too, since whether it can be made is decided by the bag, by where the
+// player stands and by crafting's level (how far off a station may be), none of which a tick changes before the
+// orders are carried out: a making's experience is given once all of them are done (Crafting.Settle). A command is the console's
 // (Commands.cs). Orders are input, like intents: never saved and never hashed.
 
 namespace Game.Sim;

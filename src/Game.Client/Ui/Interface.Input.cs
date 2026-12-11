@@ -7,7 +7,8 @@
 //   Tab, I     open or shut the bag;  Back on the gamepad the same
 //   C          opens or shuts the crafting window, with the bag;  E at a workbench opens it (Interface.Crafting.cs)
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
-//   a tab      shows the gear or the skills above the bag;  the gamepad's shoulders swap them
+//   a tab      shows the gear or the skills above the bag;  the gamepad's left shoulder swaps them (the right
+//              one goes to and from the crafting window)
 //
 // A press belongs to where it began: one that began over the interface, or while a window is open, never
 // reaches the world, even dragged out over it; one that began in the world keeps using until it is let go,
