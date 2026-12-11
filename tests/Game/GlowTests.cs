@@ -64,7 +64,7 @@ public static class GlowTests
         spent.Command("/glow 3");
         full.Command("/glow");
         Check.That(full.Session.Hash() != spent.Session.Hash(), "Glow is in the session's hash.");
-        SavedWorld saved = WorldJson.Read(WorldJson.Write(spent.Session, 1, 1, "a test"));
+        SavedWorld saved = WorldJson.Read(WorldJson.Write(spent.Session, 1, Plan.GenVersion, "a test"));
         Check.Equal(spent.Player.Glow, saved.Player.Glow, "It is saved to the bit.");
     }
 
