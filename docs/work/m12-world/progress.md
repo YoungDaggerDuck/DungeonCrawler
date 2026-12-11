@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 10: the overview is a map.
+Step 11: the art round.
 
 ## Done
 
@@ -87,6 +87,13 @@ Step 10: the overview is a map.
   Added `Zone.Ways` (a ridged field across a zone, opened by the Ways pass as planned, no pits): the ring's
   (26, under 0.08) joins its caves and crosses its borders. Cinderways' own ways narrowed to 0.12. Decision 0051;
   0047 records the zone's ways. 403 tests green.
+
+- Step 10: the overview is a map. `Rendering/WorldMap` (from the plan alone, a pixel to a tile out to 344, each
+  tile its kind's colour: a wall's face Mid, a ground's body tone, a pit Ink, a light its colour),
+  `Ui/WorldMapView` (titles at every stretch's middle, `BiomeMap.MiddlesOf`, kept inside the map), `--overview`
+  writes it with the font beside the executable. `OverviewTests.TheMapShowsEveryBiome`. Looked at
+  `build/shots/overview.png` and `build/shots/world/map-1.png`: disc, band, four sectors and names read well.
+  404 tests green.
 
 ## Next
 
