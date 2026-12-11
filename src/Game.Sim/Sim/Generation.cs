@@ -36,6 +36,12 @@ public sealed class Generation
     /// <summary>How many chunks wait to be made.</summary>
     public int Waiting => waiting.Count;
 
+    /// <summary>
+    /// How far from the centre, in tiles, the farthest tile of any chunk made from the plan lies: a counter for
+    /// tests of how far generation reaches (decision 0048). It is not saved: a session counts its own.
+    /// </summary>
+    public double Farthest { get; private set; }
+
     public Generation(GameSession session, Plan? plan)
     {
         s = session;
@@ -96,6 +102,12 @@ public sealed class Generation
         Chunk chunk = ChunkGen.Make(Plan, cx, cy);
         s.World.AddChunk(chunk);
         Made++;
+        // The chunk's farthest tile from the centre is one of its corners.
+        long far2 = 0;
+        foreach (int x in (ReadOnlySpan<int>)[chunk.TileX, chunk.TileX + Chunk.Size - 1])
+            foreach (int y in (ReadOnlySpan<int>)[chunk.TileY, chunk.TileY + Chunk.Size - 1])
+                far2 = Math.Max(far2, (long)x * x + (long)y * y);
+        Farthest = Math.Max(Farthest, Math.Sqrt(far2));
         foreach (Spawn spawn in Life.In(Plan, chunk))
             s.Mobs.Spawn(spawn.Creature, (spawn.X + 0.5) * World.TS, (spawn.Y + 0.5) * World.TS);
     }

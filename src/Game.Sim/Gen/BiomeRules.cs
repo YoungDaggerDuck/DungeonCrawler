@@ -39,7 +39,15 @@ public sealed class BiomeRules
             if (zone.Rounds < 1 || zone.Closing < 0) throw Refused($"The zone '{zone.Name}' goes round at least once, and closes in no fewer than 0 tiles.");
             int[] own = [.. Enumerable.Range(0, tables.Biomes.Count).Where(b => tables.Biomes[b].Zone == zone.Name)];
             if (own.Length == 0) throw Refused($"No biome fills the zone '{zone.Name}'.");
-            zones.Add(new ZoneRule(zone, inner, zone.Outer, zone.Closing, zone.Rounds, own, [.. own.Select(b => tables.Biomes[b].Share)]));
+            Field? ways = null;
+            if (zone.Ways is { } rule)
+            {
+                if (rule.Scale <= 0 || rule.Octaves < 1) throw Refused($"The ways of the zone '{zone.Name}' have a scale over 0 and at least one octave.");
+                int salt = rule.Salt ?? Hash.Text($"{zone.Name}.ways");
+                salts.Add(($"{zone.Name}.ways", salt, rule.Octaves));
+                ways = new Field(rule.Scale, rule.Octaves, rule.Threshold, salt, rule.Ridged);
+            }
+            zones.Add(new ZoneRule(zone, inner, zone.Outer, zone.Closing, zone.Rounds, own, [.. own.Select(b => tables.Biomes[b].Share)], ways));
             inner = zone.Outer;
         }
         if (zones.Count == 0 || !zones[^1].Endless) throw Refused("The last zone goes on without end.");

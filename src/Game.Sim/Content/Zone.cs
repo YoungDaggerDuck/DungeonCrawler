@@ -20,4 +20,11 @@ public sealed record Zone
 
     /// <summary>How many tiles before its outer edge the rock closes in, so that nothing open touches what is beyond.</summary>
     public int Closing { get; init; }
+
+    /// <summary>
+    /// Ways of its own, shared by all its biomes: open where the rule's field is under its threshold (a ridged
+    /// field, for narrow winding ways). Being one field across the zone, a way runs on over a border between its
+    /// biomes, and joins their caves; no pit is dug in one. None: no ways but its biomes' own caves.
+    /// </summary>
+    public NoiseRule? Ways { get; init; }
 }

@@ -33,7 +33,8 @@ public static class WorldShape
     [
         new() { Name = "centre", Outer = Centre, Closing = 3 },
         new() { Name = "rimstone", Outer = 116 },
-        new() { Name = "ring", Outer = 320, Rounds = 2 },
+        // The ring's own ways, narrow and winding, run through both its biomes and over the borders between them.
+        new() { Name = "ring", Outer = 320, Rounds = 2, Ways = new NoiseRule(26, 2, 0.08) { Ridged = true } },
         new() { Name = "great-wall" },
     ];
 }

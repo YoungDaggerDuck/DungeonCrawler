@@ -45,6 +45,12 @@ rule 10), so no arctangent may decide it: `Math.Atan2` comes from each system's 
   margin exactly, so the first area is version 3 to the bit. A cavern narrows into the other biome's tunnels
   instead of meeting a wall along the border. A biome that never opens counts as rock by a margin of 1.
 - **Bands are solid**: a biome with no open rule never opens (the rimstone band, the great wall).
+- **A zone may have ways of its own** (`Zone.Ways`, a ridged field: open along the field's middle, in narrow
+  winding ways), one field across the whole zone, opened by the Ways pass as planned ways are, so no pit is
+  dug in one. Being one field, a way runs on over a border between the zone's biomes and joins their caves:
+  without them, mossdeep's caverns were islands and a border between biomes was often rock from side to side
+  (a walk from mossdeep into cinderways found no way on foot). The ring has them (26 tiles, under 0.08); the
+  first area's ways are the plan's chambers and passages. Milestone 13's plots add planned passages on top.
 - Only `+ − × ÷`, square roots and floors are used, which IEEE makes exact; `Floor(v + 0.5)`, never `Round`.
 - **Mapped onto the model** (§8.8: first biome 140, ring to 450, wall 450–520, pieces of 64): the first area's
   96 is kept and the rest scales by about 0.7. The model's piece of 64 tiles survives as the plot, the unit of

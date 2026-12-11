@@ -25,8 +25,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
   0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
-  (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`) and 0049 (life and light by
-  biome). Worlds of another version are refused (0050, which changes 0024's newer worlds).
+  (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
+  biome) and 0051 (what it may cost). Worlds of another version are refused (0050, which changes 0024's newer
+  worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -272,10 +273,13 @@ files that show them. A new pattern is written into it in the same pull request.
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
   and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam.
-- **Generation is version 5** (decisions 0037, 0046, 0047, 0049): the first area with its roots and loose
+- **Generation is version 6** (decisions 0037, 0046, 0047, 0049): the first area with its roots and loose
   stones from the rock beside them; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
-  field: dark, with cinderbacks) in four sectors; the great wall of deeprock without end. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
+  field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
+  borders; the great wall of deeprock without end. Generation runs on the main thread (decision 0051): a chunk's
+  median is under 2 ms in every biome (`GenCostTests`), a walk through every biome keeps every tick's work and
+  time in bounds (`WorldWalkTests`), and `Generation.Farthest` stays within the reach of decision 0048. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
   `Pits`, `Lay`, then `Loose`, each a file, each writing a `Cell`. A pass never reads the world; one that reads past its
   tile reads its neighbours' earlier passes worked out again, within `ChunkGen.Apron`. Their precedence is kept
   by rules a test holds: a planned torch stands on any tile open once the ways are done, on its floor (a torch

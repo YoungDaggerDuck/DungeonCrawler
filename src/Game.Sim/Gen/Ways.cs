@@ -2,6 +2,8 @@
 // cover, and a slate chamber lays its floor. Their edges wander by noise, so that a chamber is not a circle nor
 // a passage a straight line. Nothing opens in a zone's closing edge, and only tiles of the first zone, the first
 // area, consult the plan's ways (the cave's 23 chambers and passages); a tile beyond it skips them by its zone.
+// A zone may have ways of its own (Zone.Ways, decision 0047): one ridged field across the zone, so that a way
+// runs on over a border between its biomes and joins their caves. Every way is planned: no pit is dug in one.
 
 using Engine;
 using Game.Content;
@@ -13,7 +15,14 @@ public static class Ways
     /// <summary>Opens a tile the plan's chambers or passages cover.</summary>
     public static void Apply(Plan plan, int x, int y, ref Cell cell)
     {
-        if (cell.Closing || cell.Biome.Zone != 0) return;
+        if (cell.Closing) return;
+        if (cell.Biome.Zone != 0)
+        {
+            if (plan.Rules.Zones[cell.Biome.Zone].Ways is not { } ways || ways.Margin(x, y, plan.Seed) <= 0) return;
+            cell.Planned = true;
+            cell.OpenOnto(cell.Floor);
+            return;
+        }
         // How far an edge wanders here: chambers and passages are not circles and straight lines.
         double wander = (Noise.VNoise(x / 3.0, y / 3.0, plan.Seed ^ Parts.Wander) - 0.5) * 2.2;
         bool planned = false;

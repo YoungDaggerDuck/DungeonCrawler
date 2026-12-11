@@ -57,7 +57,7 @@ public static class Biomes
             Name = "cinderways", Title = "Cinderways", Zone = "ring",
             Wall = "basalt-wall", SeamWall = "stone-wall", Seam = new NoiseRule(15, 2, 0.66),
             Ground = "ash", PatchGround = "stone-ground", Patch = new NoiseRule(12, 2, 0.66),
-            Open = new NoiseRule(20, 2, 0.16) { Ridged = true },
+            Open = new NoiseRule(20, 2, 0.12) { Ridged = true },
             Pits = new NoiseRule(5, 2, 0.72),
             // The dark biome: nothing it lays glows. Stones at the foot of its walls and seams.
             Loose =

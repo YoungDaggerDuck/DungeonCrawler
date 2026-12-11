@@ -30,9 +30,10 @@ public sealed class Plan
     /// stones, and the start room's own (decision 0037). 3: the start room's four roots and five loose stones,
     /// changed after a build of 2 with two roots was published (0037). 4: the band of rimstone, the ring of
     /// mossdeep and cinderways, and the great wall (decisions 0046 and 0047). 5: the ring's glowcaps, roots and
-    /// stones, and what lives there (decision 0049).
+    /// stones, and what lives there (decision 0049). 6: the ring's own ways, which join its caves and cross its
+    /// borders (decision 0047).
     /// </summary>
-    public const int GenVersion = 5;
+    public const int GenVersion = 6;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

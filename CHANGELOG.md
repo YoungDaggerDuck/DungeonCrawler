@@ -46,6 +46,11 @@ What each change added, newest first. Kept up to date with each change.
   band of solid rock, before anything is made if that part of the world cannot be read just now, and if there
   is nowhere to stand there now. `/find` names the nearest ground of a biome by its name or title. The world's
   content ends at the great wall, which nothing digs; its machinery has no edge.
+- Generation version 6: the ring has ways of its own, narrow and winding, one field across both its biomes, so
+  mossdeep's caverns are joined and a way runs on over a border into cinderways. What generation may cost
+  (decision 0051): a chunk's median is under 2 ms in every biome; a walk from the start through every biome to
+  the great wall's face and home, saving and reopened at the far end, keeps every tick within its bounds and
+  makes no chunk past the reach of 418 tiles.
 
 ### Milestone 10: crafting, and the title menu
 
