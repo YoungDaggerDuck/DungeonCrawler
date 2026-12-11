@@ -53,6 +53,25 @@ public static class JsonFieldsTests
     }
 
     [Test]
+    public static void AFieldAFileCannotDoWithoutMakesItUnreadableIfItIsNotThere()
+    {
+        Check.Equal(7, Of("{ \"seed\": 7 }", new JsonNotes()).Required("seed"), "A whole number that is there is read.");
+        foreach (string json in new[] { "{ }", "{ \"seed\": null }", "{ \"seed\": \"x\" }", "{ \"seed\": 1.5 }", "{ \"seed\": 99999999999 }" })
+        {
+            bool unreadable = false;
+            try
+            {
+                Of(json, new JsonNotes()).Required("seed");
+            }
+            catch (InvalidDataException)
+            {
+                unreadable = true;
+            }
+            Check.That(unreadable, $"A file of {json} cannot do without its seed: it is unreadable, not given a seed of 0 or 1.");
+        }
+    }
+
+    [Test]
     public static void AFieldNotKnownIsLeftAloneAndNoted()
     {
         var notes = new JsonNotes();
@@ -87,7 +106,7 @@ public static class JsonFieldsTests
     {
         var values = new List<double> { 0.0, -0.0, 1.0, -1.0, 0.1, 1.0 / 3, Math.PI, double.Epsilon, -double.Epsilon, double.MaxValue, double.MinValue, 1e-310, 123456789.123456789, 16.000000000000004 };
         var random = new Mulberry32(99);
-        while (values.Count < 20_000)
+        while (values.Count < 60_000)
         {
             ulong bits = ((ulong)random.NextUInt() << 32) | random.NextUInt();
             double value = BitConverter.UInt64BitsToDouble(bits);

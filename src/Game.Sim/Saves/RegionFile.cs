@@ -11,8 +11,10 @@
 //   u16 n               then n records, each a u16 place in the region (y · 32 + x), a u32 length, its bytes
 //   u64                 FNV-1a of every byte before it
 //
-// A file whose save is later than the world's own small state is from a save that did not finish: Read
-// refuses it like a damaged one, and Storage reads the copy kept before it (decision 0024).
+// A file whose save is later than the saves trusted is from a save that did not finish: Read refuses it like
+// a damaged one, and Storage reads the copy kept before it (decision 0024). A file of a later format is a newer
+// game's: Read throws NotSupportedException, and it is left as it is. Peek reads only the header, so that a
+// world being opened can be looked over before anything of it is read (SavedGame).
 
 using System.Text;
 using Engine;
@@ -93,14 +95,17 @@ public static class RegionFile
     public static RegionData Read(byte[] bytes, int latestSave)
     {
         if (bytes.Length < Magic.Length + 2 + 8) throw new InvalidDataException($"a region file of {bytes.Length} bytes is too short to be one");
+        // Its format is known before anything else is checked: a newer game may check its files otherwise.
+        if (!bytes.AsSpan(0, Magic.Length).SequenceEqual(Magic)) throw new InvalidDataException("it is not a region file");
+        int format = BitConverter.ToUInt16(bytes, Magic.Length);
+        if (format > Format) throw new NotSupportedException($"the region file is of format {format}, which a newer version of the game wrote (this one reads {Format})");
+        if (format < 1) throw new InvalidDataException($"the region file says it is of format {format}, which no game wrote");
         ulong sum = BitConverter.ToUInt64(bytes, bytes.Length - 8);
         if (sum != Checksum(bytes.AsSpan(0, bytes.Length - 8))) throw new InvalidDataException("the region file is damaged: its checksum does not match");
         try
         {
             using var r = new BinaryReader(new MemoryStream(bytes, 0, bytes.Length - 8, writable: false), Encoding.UTF8);
-            if (!r.ReadBytes(Magic.Length).AsSpan().SequenceEqual(Magic)) throw new InvalidDataException("it is not a region file");
-            int format = r.ReadUInt16();
-            if (format != Format) throw new InvalidDataException($"the region file is of format {format}, and this game reads {Format}");
+            r.ReadBytes(Magic.Length + 2);
             int save = r.ReadInt32(), rx = r.ReadInt32(), ry = r.ReadInt32();
             if (save > latestSave) throw new InvalidDataException($"the region file is from save {save}, which did not finish (the world was last saved as {latestSave})");
             var layers = new string[r.ReadByte()];
@@ -126,6 +131,27 @@ public static class RegionFile
         }
 
         static string Name(BinaryReader r) => Encoding.UTF8.GetString(r.ReadBytes(r.ReadByte()));
+    }
+
+    /// <summary>
+    /// A region file's format and the number of the save that wrote it, from its first bytes alone, without
+    /// reading the rest or checking it whole. Nothing if the file is not there, cannot be read just now, is too
+    /// short, or is not a region file.
+    /// </summary>
+    public static (int Format, int Save)? Peek(string path)
+    {
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            Span<byte> head = stackalloc byte[Magic.Length + 2 + 4];
+            if (stream.ReadAtLeast(head, head.Length, throwOnEndOfStream: false) < head.Length || !head[..Magic.Length].SequenceEqual(Magic)) return null;
+            return (BitConverter.ToUInt16(head[Magic.Length..]), BitConverter.ToInt32(head[(Magic.Length + 2)..]));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Not there, or held by another program just now: nothing can be said of it from here.
+            return null;
+        }
     }
 
     /// <summary>FNV-1a over bytes: 64 bits that change if any byte does.</summary>

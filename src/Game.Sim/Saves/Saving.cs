@@ -5,7 +5,13 @@
 // When the worker is done, its result is put into effect on the main thread (Regions.Saved).
 //
 // A save that fails (a full disk, a folder taken away) leaves what it did not write marked as changed, so the
-// next save writes it; the files on the disk are still a whole earlier save (decision 0024).
+// next save writes it; the files on the disk are still a whole earlier save (decision 0024). A region file such
+// a save wrote is written over in place by the next, so that its .bak stays the copy that belongs with
+// world.json. A save that would have to write over a region file that cannot be read just now waits, and is
+// tried again.
+//
+// It holds the world's lock (SavedGame: worlds/<name>/.lock) while the world is open, so that no other copy of
+// the game opens it meanwhile. Dispose lets go of it; after that nothing more is saved.
 
 using System.Diagnostics;
 using Engine.Platform;
@@ -13,7 +19,7 @@ using Game.Sim;
 
 namespace Game.Saves;
 
-public sealed class Saving
+public sealed class Saving : IDisposable
 {
     /// <summary>Seconds of play between saves.</summary>
     public const double Every = 45;
@@ -21,9 +27,11 @@ public sealed class Saving
     readonly GameSession session;
     readonly int begunWith;
     readonly string begun;
+    FileStream? hold;
     int save;
     Task<SaveResult>? running;
     double played;
+    bool waiting, closed;
 
     /// <summary>The world's folder: world.json, and the region files under regions/.</summary>
     public string Folder { get; }
@@ -47,8 +55,14 @@ public sealed class Saving
     /// <summary>Seconds of play since the last save began.</summary>
     public double SinceSave => played;
 
-    /// <summary>The saving of a session whose world's folder is given, last saved as latestSave.</summary>
-    public Saving(GameSession session, Regions regions, string folder, int latestSave, int begunWith, string begun)
+    /// <summary>True once the world has been let go of (Dispose): nothing more is saved.</summary>
+    public bool Closed => closed;
+
+    /// <summary>
+    /// The saving of a session whose world's folder is given, last saved as latestSave, holding the world's
+    /// lock (none for a test that keeps no lock).
+    /// </summary>
+    public Saving(GameSession session, Regions regions, string folder, int latestSave, int begunWith, string begun, FileStream? hold = null)
     {
         this.session = session;
         Regions = regions;
@@ -56,6 +70,7 @@ public sealed class Saving
         save = latestSave;
         this.begunWith = begunWith;
         this.begun = begun;
+        this.hold = hold;
     }
 
     /// <summary>
@@ -73,13 +88,14 @@ public sealed class Saving
 
     /// <summary>
     /// Begins a save now: what changed is copied here, and a worker writes it. False, and nothing begun, if a
-    /// save is still being written. For pausing.
+    /// save is still being written, if one must wait for a region file that cannot be read just now, or if the
+    /// world has been let go of. For pausing.
     /// </summary>
     public bool Begin()
     {
-        if (Busy) return false;
+        if (closed || Busy) return false;
         Poll();
-        SaveJob job = Copy();
+        if (Copy(out _) is not { } job) return false;
         string folder = Folder;
         running = Task.Run(() => Write(job, folder));
         return true;
@@ -100,7 +116,8 @@ public sealed class Saving
 
     /// <summary>
     /// Saves now and waits until it is written: for closing, and for leaving for the menu. A save already being
-    /// written is finished first.
+    /// written is finished first. Nothing is written, and the result says why, if a region file that must be
+    /// written cannot be read, or the world has been let go of.
     /// </summary>
     public SaveResult SaveNow()
     {
@@ -109,18 +126,43 @@ public sealed class Saving
             ((IAsyncResult)running).AsyncWaitHandle.WaitOne();
             Poll();
         }
-        SaveResult result = Write(Copy(), Folder);
+        if (closed) return new SaveResult { Save = save, Done = false, Problem = "the world has been closed" };
+        SaveResult result = Copy(out string? why) is { } job ? Write(job, Folder) : new SaveResult { Save = save, Done = false, Problem = why };
         played = 0;
         return Finish(result);
     }
 
-    // On the main thread: what the next save writes, copied.
-    SaveJob Copy()
+    /// <summary>
+    /// Lets go of the world: a save being written is finished and put into effect, and the world's lock is let
+    /// go of. Nothing more is saved. Closing the window saves first (SaveNow), then lets go.
+    /// </summary>
+    public void Dispose()
+    {
+        if (running != null)
+        {
+            ((IAsyncResult)running).AsyncWaitHandle.WaitOne();
+            Poll();
+        }
+        closed = true;
+        hold?.Dispose();
+        hold = null;
+    }
+
+    // On the main thread: what the next save writes, copied. Nothing if it must wait for a region file that
+    // cannot be read just now; the player is told once until a save is written again.
+    SaveJob? Copy(out string? notNow)
     {
         var watch = Stopwatch.StartNew();
-        save++;
-        SaveJob job = Regions.Snapshot(save, WorldJson.Write(session, save, begunWith, begun));
+        SaveJob? job = Regions.Snapshot(save + 1, () => WorldJson.Write(session, save + 1, begunWith, begun), out notNow);
         CopySeconds = watch.Elapsed.TotalSeconds;
+        if (job == null)
+        {
+            if (!waiting) Regions.Tell("The world could not be saved just now, since part of it cannot be read. It will be tried again.", notNow);
+            waiting = true;
+            return null;
+        }
+        waiting = false;
+        save++;
         return job;
     }
 
@@ -130,7 +172,7 @@ public sealed class Saving
         Last = result;
         Finished++;
         if (result.Done) Done++;
-        else Regions.Tell("The world could not be saved. It will be tried again.", result.Problem);
+        else if (!waiting) Regions.Tell("The world could not be saved. It will be tried again.", result.Problem);
         foreach (string lost in result.Lost) Regions.Tell("Part of the world could not be read, and will be made again from the seed.", lost);
         return result;
     }
@@ -178,7 +220,12 @@ public sealed class Saving
                     records[slot] = ChunkRecord.Pack(copy.MadeBy, copy.Tiles, copy.States, copy.Things);
                     chunks.Add((copy.Cx, copy.Cy, copy.Stamp));
                 }
-                Storage.Write(Path.Combine(regionsFolder, RegionFile.NameOf(region.Rx, region.Ry)), RegionFile.Write(region.Rx, region.Ry, job.Save, records));
+                // Over a file of a save that did not finish, in place: the copy kept before is the one that
+                // belongs with world.json, and must stay so until a save finishes.
+                string path = Path.Combine(regionsFolder, RegionFile.NameOf(region.Rx, region.Ry));
+                byte[] bytes = RegionFile.Write(region.Rx, region.Ry, job.Save, records);
+                if (region.Unfinished) Storage.WriteOver(path, bytes);
+                else Storage.Write(path, bytes);
                 written.Add(new RegionData(region.Rx, region.Ry, job.Save, RegionNames.Today, records));
             }
             // world.json last: until it is written, the save before this one is the whole save on the disk.

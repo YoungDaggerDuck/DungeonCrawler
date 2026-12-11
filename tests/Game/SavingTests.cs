@@ -113,7 +113,8 @@ public static class SavingTests
             Check.That(saved.Done, $"The save at tick {at} was written: {saved.Problem}");
             Check.That(first.Session.Flight.All.Count == 0 && first.Session.Digging.Count == 0, "At that moment nothing was in flight and no tile was struck: everything that decides what comes next was saved.");
 
-            OpenedWorld again = SavedGame.Open(storage, "w", newSeed: 2);
+            first.Dispose(); // the window closes
+            using OpenedWorld again = SavedGame.Open(storage, "w", newSeed: 2);
             Check.Equal("w", again.Name, "The world opened is the one saved.");
             Check.That(again.Notices.Count == 0, $"It opened with nothing to tell: {string.Join(" ", again.Notices)}");
             Check.Equal(hashes[at], again.Session.Hash(), $"Opened again, the world saved at tick {at} is the world played straight through to it: tiles, what is put away, player, creatures, drops, numbers, chance and clock.");
@@ -134,8 +135,10 @@ public static class SavingTests
         Check.Equal(Strike.Hurt, s.Digging.Strike(x, y, harm), "A strike of the pick hurts the earth wall and does not break it.");
         Check.Equal(1, s.Digging.Count, "The struck wall is kept track of.");
         Check.That(first.Saving.SaveNow().Done, "The world is saved with the wall half dug.");
+        first.Dispose();
 
-        GameSession again = SavedGame.Open(storage, "w", 2).Session;
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
+        GameSession again = opened.Session;
         Check.Equal(0, again.Digging.Count, "Opened again, no tile is struck: struck health is never saved (engine guide §8.3).");
         Check.That(again.World.IsWall(x, y), "The wall stands.");
         int strikes = 0;
@@ -175,19 +178,30 @@ public static class SavingTests
         Check.Equal("world-2", SavedGame.FreeName(storage), "The next new world takes the next name.");
         Check.That(SavedGame.Exists(storage, "world-1") && !SavedGame.Exists(storage, "world-2"), "A world saved is there, and one not begun is not.");
 
+        ulong asBegun = begun.Session.Hash();
+        begun.Dispose();
         OpenedWorld opened = SavedGame.Open(storage, "world-1", 3);
-        Check.Equal(begun.Session.Hash(), opened.Session.Hash(), "Opened again before a tick is played, it is the world as begun.");
+        Check.Equal(asBegun, opened.Session.Hash(), "Opened again before a tick is played, it is the world as begun.");
         Check.Equal(7, opened.Session.World.Seed, "Of its own seed, not the one a new world would have had.");
         Check.That(opened.Session.Player.Hotbar.CountOf(Items.Torch) == 8, "The player carries what a new player carries.");
 
-        OpenedWorld second = SavedGame.Begin(storage, 8);
-        Check.Equal("world-2", second.Name, "A second world has a folder of its own.");
-        OpenedWorld last = SavedGame.Continue(storage, "world-1", 9);
-        Check.Equal(("world-1", 7), (last.Name, last.Session.World.Seed), "Going on with the world played last opens it.");
-        OpenedWorld fresh = SavedGame.Continue(storage, "", 9);
-        Check.Equal(("world-3", 9), (fresh.Name, fresh.Session.World.Seed), "With none played last, a new world is begun with the seed given.");
+        opened.Dispose();
+        using (OpenedWorld second = SavedGame.Begin(storage, 8))
+            Check.Equal("world-2", second.Name, "A second world has a folder of its own.");
+        using (OpenedWorld last = SavedGame.Continue(storage, "world-1", 9))
+            Check.Equal(("world-1", 7), (last.Name, last.Session.World.Seed), "Going on with the world played last opens it.");
+        File.SetLastWriteTimeUtc(WorldFile(storage, "world-1"), DateTime.UtcNow.AddMinutes(1));
+        using (OpenedWorld unsaid = SavedGame.Continue(storage, "", 9))
+            Check.Equal(("world-1", 7), (unsaid.Name, unsaid.Session.World.Seed), "With none said to be last, the world saved most lately is gone on with, not a new one begun.");
+        using (OpenedWorld gone = SavedGame.Continue(storage, "world-9", 9))
+            Check.Equal("world-1", gone.Name, "So it is when the world said to be last is not there any more.");
         Check.That(!SavedGame.IsName("../x") && !SavedGame.IsName("") && !SavedGame.IsName(".hidden") && SavedGame.IsName("world-1"), "A world's name is a folder's name and nothing else.");
-        Check.Equal("world-4", SavedGame.Continue(storage, "../world-1", 9).Name, "A last world named with a path is not followed out of the worlds folder.");
+        using (OpenedWorld outside = SavedGame.Continue(storage, "../world-2", 9))
+            Check.Equal("world-1", outside.Name, "A last world named with a path is not followed out of the worlds folder.");
+
+        using var empty = new TempFolder("saving");
+        using (OpenedWorld fresh = SavedGame.Continue(new Storage(empty.Folder), "", 9))
+            Check.Equal(("world-1", 9), (fresh.Name, fresh.Session.World.Seed), "With no world at all, a new one is begun with the seed given.");
     }
 
     // ---- Far away and back ----
@@ -203,7 +217,12 @@ public static class SavingTests
             s.Player.StandAt(x + dx * i / steps, y + dy * i / steps);
             s.Input = default;
             s.Step();
-            if (i % 240 == 0) saving.Begin();
+            if (i % 240 == 0)
+            {
+                // Four seconds of play are far more than a save takes; the test plays faster than that.
+                while (saving.Busy) Thread.Sleep(1);
+                saving.Begin();
+            }
             saving.Poll();
             everyTick?.Invoke();
         }
@@ -245,7 +264,7 @@ public static class SavingTests
 
         Walk(s, saving, 0.5 * TS, 0.5 * TS, 6, Note);
         for (int i = 0; i < 60; i++) s.Step();
-        Check.Equal(madeOut, s.Generation.Made, "Coming home made no chunk again: each came back from its region file.");
+        Check.Equal(madeOut, s.Generation.Made, "Coming home made no chunk again: each came back as it was saved.");
         Check.That(s.World.GetChunk(0, 0)!.Tiles(TileLayer.Wall).AsSpan().SequenceEqual(startTiles), "The start room's walls are as they were left.");
         Check.That(!s.World.IsWall(x, y), "The tunnel is still dug.");
         Check.That(!s.Mobs.All.Any(m => StartRoom.Covers(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS))), "The creature killed is still dead: what lived in the start room was not put there again.");
@@ -253,7 +272,9 @@ public static class SavingTests
         Check.That(back != null && (back.Id, back.Item, back.Count, back.Body.X, back.Body.Y) == droppedAt, "The drop lies where it was dropped, as it was.");
         Check.Equal(mobsNear, s.Mobs.All.Count, "The creatures near home are all back, and none twice.");
         Check.That(mostLoaded <= (2 * Keeping.Loaded + 1) * (2 * Keeping.Loaded + 1), $"The world never held more than the ring kept loaded round the player ({mostLoaded} chunks).");
-        Check.That(mostInMemory <= 120, $"What was put away and not yet written stayed bounded by the saves ({mostInMemory} chunks).");
+        Check.That(mostInMemory <= 60, $"What was put away and not yet written stayed bounded by the saves ({mostInMemory} chunks).");
+        Check.That(saving.SaveNow().Done && regions.Unwritten == 0, "At the end everything is written.");
+        opened.Dispose();
     }
 
     [Test]
@@ -297,12 +318,23 @@ public static class SavingTests
             }
         }
         Leg(40 * Chunk.Size * TS);
-        int madeOut = s.Generation.Made;
+        SaveResult outward = saving.SaveNow();
+        Check.That(outward.Done && saving.Done >= 20, $"The world was saved as it went ({saving.Done} saves) and at the far end: {outward.Problem}");
+
+        // The game is closed there and opened again: no region file is known, and each is read from the disk
+        // as the way home comes into it, a chunk at a time.
+        opened.Dispose();
+        opened = SavedGame.Open(storage, "w", 2);
+        (s, saving) = (opened.Session, opened.Saving);
+        regions = (Regions)s.Keeping.Keeper;
+        int readAtOpening = regions.Reads, madeOut = s.Generation.Made;
         Leg(0.5 * TS);
         SaveResult last = saving.SaveNow();
-        Check.That(last.Done && saving.Done >= 40, $"The world was saved as it went ({saving.Done} saves) and at the end: {last.Problem}");
-        Check.That(s.Generation.Made <= madeOut + 49, $"Coming back made nothing that had been made before ({s.Generation.Made - madeOut} more, the few next to the far end only).");
-        Check.That(s.Keeping.BroughtBack >= 100, $"What came back was brought back ({s.Keeping.BroughtBack} chunks).");
+        Check.That(last.Done, $"And on coming home: {last.Problem}");
+        Check.That(regions.Reads > readAtOpening, $"Coming home, region files were read from the disk as they were wanted ({regions.Reads - readAtOpening} of them).");
+        Check.Equal(madeOut, s.Generation.Made, "Coming home made nothing: every chunk came back from its region file.");
+        Check.That(s.Keeping.BroughtBack >= 200, $"What came back was brought back ({s.Keeping.BroughtBack} chunks).");
+        opened.Dispose();
 
         ticks.Sort();
         double mean = ticks.Average(), p99 = ticks[(int)(ticks.Count * 0.99)], most = ticks[^1];
@@ -338,7 +370,9 @@ public static class SavingTests
         s.World.SetTile(TileLayer.Object, -2, -2, Tiles.Torch);
         for (int i = 0; i < 120; i++) s.Step();
         Check.That(w.Saving.SaveNow().Done, "The second save is written.");
-        return (storage, atFirst, s.Hash(), s);
+        ulong atSecond = s.Hash();
+        w.Dispose();
+        return (storage, atFirst, atSecond, s);
     }
 
     [Test]
@@ -346,10 +380,11 @@ public static class SavingTests
     {
         using var temp = new TempFolder("saving");
         (Storage storage, ulong atFirst, ulong atSecond, _) = TwoSaves(temp);
-        Check.Equal(atSecond, SavedGame.Open(storage, "w", 2).Session.Hash(), "Whole, the last save opens as it was saved.");
+        using (OpenedWorld whole = SavedGame.Open(storage, "w", 2))
+            Check.Equal(atSecond, whole.Session.Hash(), "Whole, the last save opens as it was saved.");
 
         File.WriteAllText(WorldFile(storage, "w"), "{ \"format\": 1, \"se");
-        OpenedWorld opened = SavedGame.Open(storage, "w", 2);
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
         Check.Equal("w", opened.Name, "A world whose last save is torn still opens.");
         Check.Equal(atFirst, opened.Session.Hash(), "As it was at the save before: its region files are the copies kept with that save.");
         Check.That(opened.Notices.Any(n => n.Contains("the save before it was opened", StringComparison.Ordinal)), $"And the player is told: {string.Join(" | ", opened.Notices)}");
@@ -368,10 +403,13 @@ public static class SavingTests
         File.Copy(file + Storage.Backup, file, overwrite: true);
         File.Delete(file + Storage.Backup);
 
-        OpenedWorld opened = SavedGame.Open(storage, "w", 2);
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
         Check.Equal(atFirst, opened.Session.Hash(), "The world opens as the first save left it: the region files the second wrote are not trusted.");
-        Check.That(opened.Notices.Any(n => n.Contains("the copy saved before it was used", StringComparison.Ordinal)), $"The player is told part of the world was read from the copy saved before it: {string.Join(" | ", opened.Notices)}");
-        Check.That(opened.Details.Any(d => d.Contains("did not finish", StringComparison.Ordinal)), $"And why, for the console: {string.Join(" | ", opened.Details)}");
+        Check.That(opened.Notices.Any(n => n.Contains("did not finish, so the world is as it was saved before it", StringComparison.Ordinal)), $"The player is told the last save did not finish: {string.Join(" | ", opened.Notices)}");
+        Check.That(opened.Details.Any(d => d.Contains("did not finish", StringComparison.Ordinal) && d.Contains("set aside", StringComparison.Ordinal)), $"And, for the console, which files were set aside: {string.Join(" | ", opened.Details)}");
+        string regions = Path.Combine(SavedGame.FolderOf(storage, "w"), SavedGame.RegionsFolder);
+        Check.That(Directory.GetFiles(regions, "r.*.bin").Where(f => f.EndsWith(".bin", StringComparison.Ordinal)).All(f => RegionFile.Peek(f)!.Value.Save <= 2),
+            "Every region file left in place belongs with world.json's save or one before it.");
     }
 
     [Test]
@@ -384,7 +422,7 @@ public static class SavingTests
         File.WriteAllText(file + Storage.Backup, "");
         string[] regionsBefore = Directory.GetFiles(Path.Combine(SavedGame.FolderOf(storage, "w"), SavedGame.RegionsFolder));
 
-        OpenedWorld opened = SavedGame.Open(storage, "w", 5);
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 5);
         Check.Equal("world-1", opened.Name, "A new world is begun in a folder of its own.");
         Check.Equal(5, opened.Session.World.Seed, "Of the seed a new world was to have.");
         Check.That(opened.Notices.Count == 1 && opened.Notices[0].Contains("could not be read", StringComparison.Ordinal) && opened.Notices[0].Contains("set aside", StringComparison.Ordinal),
@@ -405,7 +443,7 @@ public static class SavingTests
         File.WriteAllBytes(region, [1, 2, 3]);
         File.WriteAllBytes(region + Storage.Backup, []);
 
-        OpenedWorld opened = SavedGame.Open(storage, "w", 2);
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
         Check.Equal("w", opened.Name, "The world opens.");
         Check.That(opened.Notices.Any(n => n.Contains("Part of the world could not be read", StringComparison.Ordinal)), $"The player is told part of it could not be read: {string.Join(" | ", opened.Notices)}");
         var plan = new Plan(1);
@@ -435,7 +473,10 @@ public static class SavingTests
 
         File.Delete(blocker);
         Check.That(w.Saving.SaveNow().Done, "With the way clear, the next save is written.");
-        Check.Equal(w.Session.Hash(), SavedGame.Open(storage, "w", 2).Session.Hash(), "And holds everything, the chunks the failed saves did not write among it.");
+        ulong written = w.Session.Hash();
+        w.Dispose();
+        using OpenedWorld again = SavedGame.Open(storage, "w", 2);
+        Check.Equal(written, again.Session.Hash(), "And holds everything, the chunks the failed saves did not write among it.");
     }
 
     [Test]
@@ -448,7 +489,7 @@ public static class SavingTests
         const string newer = """{ "format": 99, "seed": 4 }""";
         File.WriteAllText(file, newer);
 
-        OpenedWorld opened = SavedGame.Open(storage, "newer", 6);
+        using OpenedWorld opened = SavedGame.Open(storage, "newer", 6);
         Check.Equal("world-1", opened.Name, "A new world is begun beside it.");
         Check.That(opened.Notices.Count == 1 && opened.Notices[0].Contains("newer version", StringComparison.Ordinal), $"The player is told why: {string.Join(" | ", opened.Notices)}");
         Check.Equal(newer, File.ReadAllText(file), "The newer world is left exactly as it was.");
@@ -462,9 +503,9 @@ public static class SavingTests
         var storage = new Storage(temp.Folder);
         string file = WorldFile(storage, "old");
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        File.WriteAllText(file, """{ "format": 1, "seed": 1, "player": { "slots": [ { "slot": 0, "item": "torch", "count": 5 } ] } }""");
+        File.WriteAllText(file, """{ "format": 1, "seed": 1, "save": 1, "player": { "slots": [ { "slot": 0, "item": "torch", "count": 5 } ] } }""");
 
-        OpenedWorld opened = SavedGame.Open(storage, "old", 2);
+        using OpenedWorld opened = SavedGame.Open(storage, "old", 2);
         GameSession s = opened.Session;
         Check.Equal("old", opened.Name, "A save of an older game, with only some of today's fields, opens.");
         Check.That(opened.Notices.Count == 0, $"With nothing to tell: what it lacked has its defaults. {string.Join(" | ", opened.Notices)}");

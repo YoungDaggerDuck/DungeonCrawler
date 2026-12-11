@@ -47,6 +47,26 @@ public sealed record Settings
         }
     }
 
+    /// <summary>
+    /// The settings kept in a data folder, only looked at: the file, or the copy kept before it, or the
+    /// defaults. Nothing is set aside, put back or said: for a game that writes nothing (--seed).
+    /// </summary>
+    public static Settings Peek(Storage storage)
+    {
+        string path = storage.PathOf(FileName);
+        foreach (string file in new[] { path, path + Storage.Backup })
+        {
+            try
+            {
+                if (File.Exists(file)) return Read(Storage.ReadAll(file));
+            }
+            catch (Exception e) when (Storage.IsUnreadable(e) || e is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+        return new Settings();
+    }
+
     /// <summary>Reads settings.json's bytes: a field that is missing or wrong is as it first was.</summary>
     public static Settings Read(byte[] bytes)
     {

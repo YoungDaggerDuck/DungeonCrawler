@@ -79,17 +79,17 @@ public sealed class Keeping
     }
 
     /// <summary>
-    /// Brings the chunk kept for a place back into the world, with what stood in it, if one is kept. It gives
-    /// back whether there was one. Its tiles are as they were left and raise no event but the chunk's coming.
+    /// Brings the chunk kept for a place back into the world, with what stood in it, if one is kept, and says
+    /// what became of it (Brought). Its tiles are as they were left and raise no event but the chunk's coming.
     /// </summary>
-    public bool BringBack(int cx, int cy)
+    public Brought BringBack(int cx, int cy)
     {
-        KeptChunk? kept = Keeper.BringBack(cx, cy);
-        if (kept == null) return false;
+        KeptChunk? kept = Keeper.BringBack(cx, cy, out bool later);
+        if (kept == null) return later ? Brought.Later : Brought.Never;
         s.World.AddChunk(kept.Chunk);
         foreach (Mob mob in kept.Mobs) s.Mobs.Resume(mob);
         foreach (Drop drop in kept.Drops) s.Drops.Resume(drop);
         BroughtBack++;
-        return true;
+        return Brought.Back;
     }
 }

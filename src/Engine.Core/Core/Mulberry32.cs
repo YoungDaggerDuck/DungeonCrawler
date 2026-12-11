@@ -8,14 +8,10 @@ public sealed class Mulberry32(uint seed)
     uint state = seed;
 
     /// <summary>
-    /// The generator's whole state. A save carries it, so that a session loaded again draws the very numbers
-    /// it would have drawn had it never stopped.
+    /// The generator's whole state. A save carries it, and a generator made from it again with the
+    /// constructor draws the very numbers this one would have drawn next.
     /// </summary>
-    public uint State
-    {
-        get => state;
-        set => state = value;
-    }
+    public uint State => state;
 
     public Mulberry32(int seed) : this(unchecked((uint)seed)) { }
 

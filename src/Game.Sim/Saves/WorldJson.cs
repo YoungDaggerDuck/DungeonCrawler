@@ -64,8 +64,9 @@ public static class WorldJson
     }
 
     /// <summary>
-    /// Reads world.json's bytes. It throws InvalidDataException if they are not a JSON object, and
-    /// NotSupportedException if a newer game wrote them; anything else wrong is noted and given its default.
+    /// Reads world.json's bytes. It throws InvalidDataException if they are not a JSON object or do not say,
+    /// as whole numbers, which world (seed) and which save (save) they are; NotSupportedException if a newer
+    /// game wrote them. Anything else wrong is noted and given its default.
     /// </summary>
     public static SavedWorld Read(byte[] bytes)
     {
@@ -74,7 +75,10 @@ public static class WorldJson
         int format = f.Whole("format", Format);
         if (format > Format) throw new NotSupportedException($"it was saved by a newer version of the game (format {format}; this one reads {Format})");
         f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops");
-        if (!f.Has("seed")) throw new InvalidDataException("it does not say which world it is: it has no seed");
+        // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
+        // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
+        int seed = f.Required("seed"), save = f.Required("save");
+        if (save < 0) throw new InvalidDataException($"world.save is {save}, and a save's number is never below 0");
 
         var loaded = new List<(int, int)>();
         foreach (JsonFields c in f.List("loaded"))
@@ -97,13 +101,12 @@ public static class WorldJson
 
         // The world's plan comes from its seed. A player who does not say where they wake, wakes where a new
         // player of this world would.
-        int seed = f.Whole("seed", 1);
         var plan = new Plan(seed);
         (PlayerState player, (double X, double Y) wake) = ThingsJson.ReadPlayer(f.Object("player"),
             ((plan.Start.X + 0.5) * World.TS, (plan.Start.Y + 0.5) * World.TS));
         return new SavedWorld
         {
-            Plan = plan, Save = Math.Max(0, f.Whole("save", 0)), Seed = seed, BegunWith = f.Whole("begunWith", 0),
+            Plan = plan, Save = save, Seed = seed, BegunWith = f.Whole("begunWith", 0),
             Begun = f.Text("begun", ""), Clock = Math.Max(0, f.Number("clock", 0)), Tick = Math.Max(0, f.Long("tick", 0)),
             Random = f.Bits("random", 0), NextMob = nextMob, NextDrop = nextDrop, NextShot = Math.Max(1, f.Whole("nextShot", 1)),
             Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Notes = notes,

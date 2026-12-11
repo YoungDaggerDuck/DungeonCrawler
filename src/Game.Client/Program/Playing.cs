@@ -79,12 +79,13 @@ public sealed class Playing
     }
 
     /// <summary>
-    /// Saves the world and waits until it is written: for closing the window, and for leaving for the menu.
-    /// Nothing for a world that is never saved.
+    /// Saves the world and waits until it is written, then lets go of it, so that it can be opened again: for
+    /// closing the window, and for leaving for the menu. Nothing for a world that is never saved.
     /// </summary>
     public SaveResult? Close()
     {
         SaveResult? result = Saving?.SaveNow();
+        Saving?.Dispose();
         Tell();
         return result;
     }

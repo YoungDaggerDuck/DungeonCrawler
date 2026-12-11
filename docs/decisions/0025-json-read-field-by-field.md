@@ -21,6 +21,10 @@ missing or of the wrong kind, and depends on what a trimmed build keeps.
   gives its default and is noted quietly (an older save simply lacks newer fields); one of the wrong kind
   gives its default and is noted as lost; `OnlyKnown` notes fields this game does not know, which are left
   alone. The notes (`JsonNotes`) are how a loader says what it could not read.
+- A field a file cannot do without has no default: `f.Required("seed")` gives a whole number or throws
+  `InvalidDataException`, so that the file is unreadable and the copy before it is read. Only `world.json`'s
+  seed and save number are such fields (decision 0024): any default for them would open another world, or
+  refuse every region file.
 - Bytes that are not a JSON object are an unreadable file: `JsonFields.Parse` throws
   `InvalidDataException`, which `Storage` takes as such.
 

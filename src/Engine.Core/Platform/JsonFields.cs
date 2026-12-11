@@ -54,6 +54,16 @@ public sealed class JsonFields
         return new JsonFields(root, notes, where);
     }
 
+    /// <summary>
+    /// A whole number the file cannot do without, such as which world it is. If it is missing or not a whole
+    /// number, InvalidDataException: the file is taken for unreadable, and the copy kept before it is read.
+    /// </summary>
+    public int Required(string name)
+    {
+        if (isObject && element.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out int n)) return n;
+        throw new InvalidDataException($"{Where}.{name} is not there or is not a whole number, and it cannot do without it");
+    }
+
     /// <summary>True if the object has a field of this name.</summary>
     public bool Has(string name) => isObject && element.TryGetProperty(name, out _);
 

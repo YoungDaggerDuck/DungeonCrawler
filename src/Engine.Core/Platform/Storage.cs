@@ -2,10 +2,15 @@
 // crash at any moment leaves the old file or the new one, never a torn one.
 //
 // A file is written beside its old self (name.tmp), flushed to the disk, and then moved into place, and the
-// old one is kept as name.bak. Reading tries the file and then the .bak. A file that cannot be read is set
-// aside under a name of its own (name.unreadable-…) that nothing writes to, so that the next save cannot
-// write over it: when the .bak is read instead, the file it stood in for is set aside first, and the .bak
-// stays the copy kept before. Loaded.cs is what a read gives back.
+// old one is kept as name.bak; on Linux and macOS the folder is flushed too, so that the move itself is on
+// the disk before anything written after it (FolderSync.cs). Reading tries the file and then the .bak. A
+// file that cannot be read is set aside under a name of its own (name.unreadable-…) that nothing writes to,
+// so that the next save cannot write over it: when the .bak is read instead, the file it stood in for is set
+// aside first, and the copy that was read is put back in its place, so the next read finds it there and the
+// .bak stays the copy kept before. Loaded.cs is what a read gives back. WriteOver writes a file whole in place
+// of one not worth keeping as that copy, and leaves the .bak as it is.
+//
+// Hold keeps a file open so that no other copy of the game can hold it: a world being played.
 //
 // The engine knows nothing of what is in the files: a caller hands in the bytes to write, and a function that
 // reads bytes and throws InvalidDataException for what it cannot read.
@@ -55,14 +60,8 @@ public sealed class Storage
     /// </summary>
     public static void Write(string path, ReadOnlySpan<byte> bytes)
     {
-        string? folder = Path.GetDirectoryName(Path.GetFullPath(path));
-        if (folder != null) Directory.CreateDirectory(folder);
+        string? folder = Ready(path, bytes);
         string writing = path + Writing;
-        using (var stream = new FileStream(writing, FileMode.Create, FileAccess.Write, FileShare.None))
-        {
-            stream.Write(bytes);
-            stream.Flush(flushToDisk: true);
-        }
         if (File.Exists(path))
         {
             // File.Replace moves the old file to the backup's name and the new one into place in one step on
@@ -74,6 +73,31 @@ public sealed class Storage
             File.Replace(writing, path, backup, ignoreMetadataErrors: true);
         }
         else File.Move(writing, path);
+        if (folder != null) FolderSync.Flush(folder);
+    }
+
+    /// <summary>
+    /// Writes a file whole, as Write does, but in place of the one there, and keeps the copy kept before as it
+    /// is: for a file whose present self is not to be kept as that copy. A crash leaves the old file or the new
+    /// one, and the .bak as it was.
+    /// </summary>
+    public static void WriteOver(string path, ReadOnlySpan<byte> bytes)
+    {
+        string? folder = Ready(path, bytes);
+        File.Move(path + Writing, path, overwrite: true);
+        if (folder != null) FolderSync.Flush(folder);
+    }
+
+    // Makes the file's folder if need be, and writes the bytes to name.tmp, flushed to the disk. Gives back the
+    // folder.
+    static string? Ready(string path, ReadOnlySpan<byte> bytes)
+    {
+        string? folder = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (folder != null) Directory.CreateDirectory(folder);
+        using var stream = new FileStream(path + Writing, FileMode.Create, FileAccess.Write, FileShare.None);
+        stream.Write(bytes);
+        stream.Flush(flushToDisk: true);
+        return folder;
     }
 
     /// <summary>
@@ -103,9 +127,22 @@ public sealed class Storage
         {
             try
             {
-                T value = read(ReadAll(backup));
+                byte[] bytes = ReadAll(backup);
+                T value = read(bytes);
                 List<string> setAside = mainUnreadable ? [SetAside(path)] : [];
-                return new Loaded<T>(value, true, true, (why ?? $"{name} was missing") + ", so the copy kept before it was read", setAside);
+                // The copy that was read goes back in the file's place: the next read finds it there, and the
+                // next save keeps it as the copy before. If that cannot be done now, it is read again next time.
+                bool back = false;
+                try
+                {
+                    Write(path, bytes);
+                    back = true;
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                }
+                return new Loaded<T>(value, true, true,
+                    (why ?? $"{name} was missing") + ", so the copy kept before it was read" + (back ? " and put back in its place" : ""), setAside);
             }
             catch (Exception e) when (IsUnreadable(e))
             {
@@ -128,6 +165,25 @@ public sealed class Storage
         var bytes = new byte[stream.Length];
         stream.ReadExactly(bytes);
         return bytes;
+    }
+
+    /// <summary>
+    /// Holds a file open so that no other copy of the game can hold it while this one does: the world being
+    /// played. Nothing if another holds it already. Letting go of what comes back lets go of the file; so does
+    /// the process ending, however it ends. The file is made if it is not there, and its folder too.
+    /// </summary>
+    public static FileStream? Hold(string path)
+    {
+        string? folder = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (folder != null) Directory.CreateDirectory(folder);
+        try
+        {
+            return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        }
+        catch (IOException) when (File.Exists(path))
+        {
+            return null;
+        }
     }
 
     /// <summary>True for what a reading function throws for bytes it cannot read, as against a failing file system.</summary>

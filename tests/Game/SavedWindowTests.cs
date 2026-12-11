@@ -9,6 +9,7 @@ using Game.Client;
 using Game.Content;
 using Game.Saves;
 using Game.Sim;
+using Game.Ui;
 using Microsoft.Xna.Framework.Input;
 
 namespace Tests.Game;
@@ -41,6 +42,7 @@ public static class SavedWindowTests
         (GameSession again, Saving? savingAgain, _) = App.Open(With(temp), toldAgain, () => 1);
         Check.That(savingAgain != null && toldAgain.Count == 0, $"Started again, the game opens it with nothing to tell: {string.Join(" | ", toldAgain)}");
         Check.Equal(whenClosed, again.Hash(), "And it is the world as it was when the window closed.");
+        savingAgain!.Dispose();
         Check.Equal(1, Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length, "No second world was begun.");
     }
 
@@ -66,6 +68,7 @@ public static class SavedWindowTests
         Check.That(File.ReadAllText(file).Contains($"\"tick\": {session.TickNo - (int)Math.Round(saving.SinceSave / GameSession.Tick)}", StringComparison.Ordinal),
             "What it wrote is the world as it was when that save began.");
         Check.That(hands.Playing.Notices.All.Count == 0, "Saving as it goes says nothing to the player.");
+        hands.Playing.Close();
     }
 
     [Test]
@@ -110,10 +113,16 @@ public static class SavedWindowTests
         Check.Equal(3, Directory.GetFiles(temp.Folder, "settings.json*.unreadable-*").Length, "What could not be read was set aside, each time.");
 
         new Settings { Calm = true }.Save(storage, told);
-        (_, _, bool calm) = App.Open(With(temp), told, () => 1);
+        (_, Saving? kept, bool calm) = App.Open(With(temp), told, () => 1);
         Check.That(calm, "A calm screen kept in the settings is calm without --calm.");
-        (_, _, bool asked) = App.Open(With(temp, "--calm"), told, () => 1);
+        kept!.Dispose();
+        (_, Saving? asking, bool asked) = App.Open(With(temp, "--calm"), told, () => 1);
         Check.That(asked, "And --calm asks for it whatever the settings say.");
+        asking!.Dispose();
+        string[] before = Directory.GetFileSystemEntries(temp.Folder, "*", SearchOption.AllDirectories).Order().ToArray();
+        (_, Saving? none, bool seeded) = App.Open(With(temp, "--seed", "3"), told, () => 1);
+        Check.That(none == null && seeded, "With --seed, the calm kept in the settings is calm too.");
+        Check.That(before.SequenceEqual(Directory.GetFileSystemEntries(temp.Folder, "*", SearchOption.AllDirectories).Order()), "And looking at the settings wrote nothing.");
     }
 
     [Test]
@@ -123,6 +132,7 @@ public static class SavedWindowTests
         (GameSession first, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
         string file = Path.Combine(saving!.Folder, SavedGame.WorldFile);
         saving.SaveNow();
+        saving.Dispose();
         File.WriteAllText(file, "torn");
         File.WriteAllText(file + Storage.Backup, "torn too");
 
@@ -133,5 +143,42 @@ public static class SavedWindowTests
         Settings settings = Settings.Load(new Storage(temp.Folder), told);
         Check.Equal("world-2", settings.LastWorld, "The new world is the one gone on with next time.");
         Check.That(first.World.Seed != 0 && session.Player.Hotbar.CountOf(Items.WoodPick) == 1, "The new world is a new player's.");
+        again!.Dispose();
+    }
+
+    [Test]
+    public static void WithoutItsSettingsTheGameGoesOnWithTheWorldSavedLast()
+    {
+        using var temp = new TempFolder("window");
+        (GameSession first, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        new Hands(first, saving: saving).Down(Keys.D).For(0.5).Up(Keys.D).Playing.Close();
+        ulong closed = first.Hash();
+        var storage = new Storage(temp.Folder);
+
+        File.Delete(storage.PathOf(Settings.FileName));
+        File.Delete(storage.PathOf(Settings.FileName) + Storage.Backup);
+        var told = new List<string>();
+        (GameSession again, Saving? reopened, _) = App.Open(With(temp), told, () => 2);
+        Check.That(told.Count == 0 && again.Hash() == closed, $"With the settings gone, the game goes on with the world saved last, not a new one: {string.Join(" | ", told)}");
+        Check.Equal(1, Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length, "No second world was begun.");
+        Check.Equal("world-1", Settings.Load(storage, told).LastWorld, "And the settings remember it again.");
+        reopened!.Dispose();
+
+        File.WriteAllText(storage.PathOf(Settings.FileName), "torn");
+        File.Delete(storage.PathOf(Settings.FileName) + Storage.Backup);
+        var toldTorn = new List<string>();
+        (GameSession third, Saving? opened, _) = App.Open(With(temp), toldTorn, () => 3);
+        Check.That(third.World.Seed == 1 && toldTorn.Count == 1, $"With the settings unreadable, the same: the world saved last, and the player told of the settings: {string.Join(" | ", toldTorn)}");
+        opened!.Dispose();
+    }
+
+    [Test]
+    public static void NoticesKeepTheLastHundred()
+    {
+        var notices = new Notices();
+        for (int i = 0; i < 150; i++) notices.Add($"notice {i}");
+        Check.Equal(Notices.Kept, notices.All.Count, "Only the last hundred notices are kept.");
+        Check.Equal("notice 149", notices.All[^1], "The newest among them.");
+        Check.Equal(Notices.AtOnce, notices.Count, "And a few show at once.");
     }
 }

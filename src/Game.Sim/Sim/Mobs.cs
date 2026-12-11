@@ -17,7 +17,7 @@ public sealed class Mobs(GameSession s)
     public IReadOnlyList<Mob> All => all;
 
     /// <summary>The number the next creature will have. A save carries it.</summary>
-    internal int NextId { get; set; } = 1;
+    public int NextId { get; internal set; } = 1;
 
     /// <summary>Puts a creature of a kind into the world at a place given in art pixels.</summary>
     public Mob Spawn(ushort kindId, double x, double y)

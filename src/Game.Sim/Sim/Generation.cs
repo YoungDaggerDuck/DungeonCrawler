@@ -91,11 +91,16 @@ public sealed class Generation
     void Make(int cx, int cy)
     {
         // A chunk put away comes back as it was left, with what lived in it then; its plan's creatures were
-        // put in it when it was first made, and are not put there again.
-        if (s.Keeping.BringBack(cx, cy))
+        // put in it when it was first made, and are not put there again. One kept but not to be read just now
+        // is never made over: it is asked for again in its turn.
+        switch (s.Keeping.BringBack(cx, cy))
         {
-            spawns.Remove((cx, cy));
-            return;
+            case Brought.Back:
+                spawns.Remove((cx, cy));
+                return;
+            case Brought.Later:
+                waiting.Enqueue((cx, cy));
+                return;
         }
         if (Plan == null) return;
         s.World.AddChunk(ChunkGen.Make(Plan, cx, cy));

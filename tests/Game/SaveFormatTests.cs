@@ -222,9 +222,9 @@ public static class SaveFormatTests
     [Test]
     public static void AnOlderSaveLoadsWithADefaultForWhatItLacks()
     {
-        SavedWorld world = Saved("""{ "format": 1, "seed": 5 }""");
+        SavedWorld world = Saved("""{ "format": 1, "seed": 5, "save": 0 }""");
         Check.Equal(5, world.Seed, "The seed is read.");
-        Check.That(world.Clock == 0 && world.Tick == 0 && world.Save == 0 && world.Loaded.Count == 0, "The clocks, the save's number and the chunks in the world are as new.");
+        Check.That(world.Clock == 0 && world.Tick == 0 && world.Loaded.Count == 0, "The clocks and the chunks in the world are as new.");
         Check.Equal(((world.Plan.Start.X + 0.5) * World.TS, (world.Plan.Start.Y + 0.5) * World.TS), world.Wake, "The player wakes where a new player of that world would.");
         Check.Equal((world.Wake.X, world.Wake.Y), (world.Player.X, world.Player.Y), "And stands there.");
         Check.Equal(Player.MostHealth, world.Player.Health, "Whole.");
@@ -237,7 +237,7 @@ public static class SaveFormatTests
     {
         SavedWorld world = Saved("""
             {
-              "format": 1, "seed": 5, "tick": "many", "fromANewerGame": true,
+              "format": 1, "seed": 5, "save": 2, "tick": "many", "fromANewerGame": true,
               "player": { "health": "full", "x": 40, "slots": [
                 { "slot": 0, "item": "unobtainium", "count": 3 },
                 { "slot": 1, "item": "torch", "count": 500 },
@@ -265,6 +265,38 @@ public static class SaveFormatTests
         foreach (string word in new[] { "world.tick", "health", "unobtainium", "500", "slot 77", "dragon", "dancing", "loaded[0]" })
             Check.That(said.Contains(word, StringComparison.Ordinal), $"The notes say what happened to '{word}': {said}");
         Check.That(world.Notes.Unknown.Contains("world.fromANewerGame"), "A field from a newer game is noted and left alone.");
+    }
+
+    [Test]
+    public static void ASaveThatDoesNotSayWhichWorldOrWhichSaveCannotBeRead()
+    {
+        // Rather than open seed 1 for a seed it cannot read, or trust no region file for a save number it cannot
+        // read: the file is unreadable, and the copy kept before it is read instead (SavingTests shows that).
+        string[] bad =
+        [
+            "{ \"format\": 1, \"save\": 3 }",
+            "{ \"format\": 1, \"seed\": null, \"save\": 3 }",
+            "{ \"format\": 1, \"seed\": \"x\", \"save\": 3 }",
+            "{ \"format\": 1, \"seed\": 2.5, \"save\": 3 }",
+            "{ \"format\": 1, \"seed\": 5 }",
+            "{ \"format\": 1, \"seed\": 5, \"save\": null }",
+            "{ \"format\": 1, \"seed\": 5, \"save\": \"three\" }",
+            "{ \"format\": 1, \"seed\": 5, \"save\": -1 }",
+        ];
+        foreach (string json in bad)
+        {
+            bool unreadable = false;
+            try
+            {
+                Saved(json);
+            }
+            catch (InvalidDataException)
+            {
+                unreadable = true;
+            }
+            Check.That(unreadable, $"{json} cannot be read: it does not say, as whole numbers, which world and which save it is.");
+        }
+        Check.Equal((5, 3), (Saved("{ \"format\": 1, \"seed\": 5, \"save\": 3 }").Seed, Saved("{ \"format\": 1, \"seed\": 5, \"save\": 3 }").Save), "Saying both, it is read.");
     }
 
     [Test]

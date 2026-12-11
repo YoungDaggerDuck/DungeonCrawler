@@ -10,12 +10,17 @@ public sealed class SaveJob(int save, byte[] world)
     /// <summary>A chunk's tiles and states, copied, with the version that made it and the JSON kept with it.</summary>
     public sealed record ChunkCopy(int Cx, int Cy, int MadeBy, ushort[][] Tiles, byte[][] States, byte[] Things, long Stamp);
 
-    /// <summary>A region to write: what its file held before (nothing if there was none, or it could not be read) and the chunks to write into it.</summary>
-    public sealed class Region(int rx, int ry, RegionData? before)
+    /// <summary>
+    /// A region to write: what its file held before (nothing if there was none, or it could not be read) and the
+    /// chunks to write into it. Unfinished if that file was written by a save of this session that did not
+    /// finish: it is written over in place, so that the copy kept before stays the one world.json belongs with.
+    /// </summary>
+    public sealed class Region(int rx, int ry, RegionData? before, bool unfinished = false)
     {
         public int Rx { get; } = rx;
         public int Ry { get; } = ry;
         public RegionData? Before { get; } = before;
+        public bool Unfinished { get; } = unfinished;
         public List<ChunkCopy> Chunks { get; } = [];
     }
 

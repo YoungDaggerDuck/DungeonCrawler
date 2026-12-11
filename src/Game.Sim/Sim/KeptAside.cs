@@ -18,7 +18,11 @@ public sealed class KeptAside : IChunkKeeper
 
     public void PutAway(KeptChunk chunk) => kept[(chunk.Chunk.Cx, chunk.Chunk.Cy)] = chunk;
 
-    public KeptChunk? BringBack(int cx, int cy) => kept.Remove((cx, cy), out KeptChunk? chunk) ? chunk : null;
+    public KeptChunk? BringBack(int cx, int cy, out bool later)
+    {
+        later = false;
+        return kept.Remove((cx, cy), out KeptChunk? chunk) ? chunk : null;
+    }
 
     public ulong Hash()
     {

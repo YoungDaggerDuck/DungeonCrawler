@@ -1,11 +1,16 @@
 // Worlds kept in the data folder (engine guide §8.9): beginning one, opening one, and going on with the last.
-// Each world has a folder of its own under worlds/: world.json for its small state (WorldJson.cs) and region
-// files under regions/ for its chunks (RegionFile.cs). A new world is saved at once.
+// Each world has a folder of its own under worlds/: world.json for its small state (WorldJson.cs), region
+// files under regions/ for its chunks (RegionFile.cs), and .lock, held while the world is open so that no
+// other copy of the game opens it meanwhile (WorldInUseException). A new world is saved at once.
+//
+// Before anything of a world is read, its region files are looked over (Sweep): one of a later format means
+// the world is a newer game's, and it is left as it is; one from a save later than world.json's did not
+// finish, and is set aside, the copy before it put back in its place. So the region files a session finds
+// are of its world.json's save or before, and its own saves are numbered on from there (decision 0024).
 //
 // If a world cannot be read, the copy kept before it is opened instead; if that cannot be read either, what
 // could not be read is set aside (Storage), a new world is begun in a folder of its own, and the player is
-// told why. Nothing that could not be read is ever written over. A world saved by a newer version of the
-// game is left as it is.
+// told why. Nothing that could not be read is ever written over.
 
 using Engine;
 using Engine.Platform;
@@ -17,8 +22,8 @@ namespace Game.Saves;
 
 public static class SavedGame
 {
-    /// <summary>The folder of worlds, a world's small state file, and the folder of its region files.</summary>
-    public const string WorldsFolder = "worlds", WorldFile = "world.json", RegionsFolder = "regions";
+    /// <summary>The folder of worlds, a world's small state file, the folder of its region files, and its lock.</summary>
+    public const string WorldsFolder = "worlds", WorldFile = "world.json", RegionsFolder = "regions", LockFile = ".lock";
 
     /// <summary>A world's folder.</summary>
     public static string FolderOf(Storage storage, string name) => storage.PathOf(WorldsFolder, name);
@@ -37,38 +42,94 @@ public static class SavedGame
     }
 
     /// <summary>
+    /// The world saved most lately: the one under worlds/ whose world.json, or the copy kept before it, was
+    /// written last. Nothing if there is none. For going on when the settings do not say which world was last.
+    /// </summary>
+    public static string? MostRecent(Storage storage)
+    {
+        string worlds = storage.PathOf(WorldsFolder);
+        if (!Directory.Exists(worlds)) return null;
+        string? best = null;
+        DateTime latest = DateTime.MinValue;
+        foreach (string folder in Directory.GetDirectories(worlds).Order(StringComparer.Ordinal))
+        {
+            string name = Path.GetFileName(folder), file = Path.Combine(folder, WorldFile);
+            if (!IsName(name)) continue;
+            string? written = File.Exists(file) ? file : File.Exists(file + Storage.Backup) ? file + Storage.Backup : null;
+            if (written == null) continue;
+            DateTime when = File.GetLastWriteTimeUtc(written);
+            if (best == null || when > latest) (best, latest) = (name, when);
+        }
+        return best;
+    }
+
+    /// <summary>
     /// A new world of a seed, begun in a folder of its own and saved at once, with what a new player carries.
-    /// The name is the folder's; a free one is found if none is given.
+    /// The name is the folder's; a free one is found if none is given. WorldInUseException if a world of that
+    /// name is open in another copy of the game.
     /// </summary>
     public static OpenedWorld Begin(Storage storage, int seed, string? name = null, string? notice = null, string? detail = null)
     {
         name ??= FreeName(storage);
         string folder = FolderOf(storage, name);
-        var regions = new Regions(Path.Combine(folder, RegionsFolder), latestSave: 0);
-        GameSession session = NewGame.Start(seed, regions);
-        var saving = new Saving(session, regions, folder, latestSave: 0, Plan.GenVersion, Now());
-        var told = new List<string>();
-        var details = new List<string>();
-        if (notice != null) told.Add(notice);
-        if (detail != null) details.Add($"{notice} ({detail})");
-        SaveResult first = saving.SaveNow();
-        if (!first.Done)
+        FileStream hold = Storage.Hold(Path.Combine(folder, LockFile)) ?? throw new WorldInUseException(name);
+        try
         {
-            told.Add("The new world could not be saved. It will be tried again as you play.");
-            details.Add($"The new world '{name}' could not be saved ({first.Problem}).");
+            var regions = new Regions(Path.Combine(folder, RegionsFolder), latestSave: 0);
+            GameSession session = NewGame.Start(seed, regions);
+            var saving = new Saving(session, regions, folder, latestSave: 0, Plan.GenVersion, Now(), hold);
+            var told = new List<string>();
+            var details = new List<string>();
+            if (notice != null) told.Add(notice);
+            if (detail != null) details.Add($"{notice} ({detail})");
+            SaveResult first = saving.SaveNow();
+            if (!first.Done)
+            {
+                told.Add("The new world could not be saved. It will be tried again as you play.");
+                details.Add($"The new world '{name}' could not be saved ({first.Problem}).");
+            }
+            regions.Problems.Clear();
+            regions.Details.Clear();
+            return new OpenedWorld(session, saving, name, told, details);
         }
-        regions.Problems.Clear();
-        regions.Details.Clear();
-        return new OpenedWorld(session, saving, name, told, details);
+        catch
+        {
+            hold.Dispose();
+            throw;
+        }
     }
 
     /// <summary>
     /// The world kept under a name, as it was last saved; or, if it cannot be read, a new world of the seed
-    /// given, begun in a folder of its own, with the player told why.
+    /// given, begun in a folder of its own, with the player told why. WorldInUseException if the world is open
+    /// in another copy of the game: then nothing of it is read or written.
     /// </summary>
     public static OpenedWorld Open(Storage storage, string name, int newSeed)
     {
+        if (!Exists(storage, name)) return Begin(storage, newSeed, notice: $"There was no world '{name}' to go on with, so a new world was begun.");
         string folder = FolderOf(storage, name);
+        FileStream hold = Storage.Hold(Path.Combine(folder, LockFile)) ?? throw new WorldInUseException(name);
+        OpenedWorld Instead(string notice, string? detail)
+        {
+            hold.Dispose();
+            return Begin(storage, newSeed, notice: notice, detail: detail);
+        }
+
+        try
+        {
+            return Opening(name, folder, hold, Instead);
+        }
+        catch
+        {
+            hold.Dispose();
+            throw;
+        }
+    }
+
+    // The rest of Open, with the world's lock held: let go of by Instead if a new world is begun instead, or
+    // handed to the world's Saving.
+    static OpenedWorld Opening(string name, string folder, FileStream hold, Func<string, string?, OpenedWorld> Instead)
+    {
         Loaded<SavedWorld> loaded;
         try
         {
@@ -76,35 +137,53 @@ public static class SavedGame
         }
         catch (NotSupportedException e)
         {
-            return Begin(storage, newSeed, notice: $"The world '{name}' was saved by a newer version of the game. It was left as it is, and a new world was begun.", detail: e.Message);
+            return Instead($"The world '{name}' was saved by a newer version of the game. It was left as it is, and a new world was begun.", e.Message);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return Begin(storage, newSeed, notice: $"The world '{name}' could not be opened, so a new world was begun. Its files were left as they are.", detail: e.Message);
+            return Instead($"The world '{name}' could not be opened, so a new world was begun. Its files were left as they are.", e.Message);
         }
-        if (!loaded.Found) return Begin(storage, newSeed, notice: $"There was no world '{name}' to go on with, so a new world was begun.");
         if (!loaded.Read || loaded.Value is not { } saved)
-            return Begin(storage, newSeed, notice: $"The world '{name}' could not be read, so a new world was begun. What could not be read was set aside in its folder.", detail: loaded.Problem);
+            return Instead($"The world '{name}' could not be read, so a new world was begun. What could not be read was set aside in its folder.", loaded.Problem);
 
         var notices = new List<string>();
         var details = new List<string>();
         void Tell(string sentence, string? detail)
         {
-            notices.Add(sentence);
+            if (!notices.Contains(sentence)) notices.Add(sentence);
             if (detail != null) details.Add($"{sentence} ({detail})");
+        }
+        string regionsFolder = Path.Combine(folder, RegionsFolder);
+        try
+        {
+            switch (Sweep(regionsFolder, saved.Save, details))
+            {
+                case Swept.Newer:
+                    return Instead($"The world '{name}' was saved by a newer version of the game. It was left as it is, and a new world was begun.", "a region file is of a later format");
+                case Swept.Unfinished:
+                    Tell($"The last save of '{name}' did not finish, so the world is as it was saved before it.", null);
+                    break;
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return Instead($"The world '{name}' could not be opened, so a new world was begun. Its files were left as they are.", e.Message);
         }
         if (loaded.FromBackup) Tell($"The last save of '{name}' could not be read, so the save before it was opened.", loaded.Problem);
         if (saved.Notes.Damaged) Tell($"Some of the save of '{name}' could not be read, and was set as it would be new.", string.Join("; ", saved.Notes.Wrong));
 
         var world = new World(saved.Seed);
-        var regions = new Regions(Path.Combine(folder, RegionsFolder), saved.Save);
+        var regions = new Regions(regionsFolder, saved.Save);
         var session = new GameSession(world, new Mulberry32(saved.Random), saved.Wake.X, saved.Wake.Y, saved.Plan, regions);
 
-        // The chunks that were in the world come back from their region files as they were. One that cannot
-        // be is made again from the seed as the player comes near.
+        // The chunks that were in the world come back from their region files as they were, without what their
+        // records may hold besides: world.json holds what stands in them. One that cannot be read at all is made
+        // again from the seed as the player comes near; one that cannot be read just now comes back later.
+        regions.HeldBySave(saved.Loaded);
         int lost = 0;
         foreach (var (cx, cy) in saved.Loaded)
-            if (!session.Keeping.BringBack(cx, cy)) lost++;
+            if (session.Keeping.BringBack(cx, cy) == Brought.Never) lost++;
+        regions.Opened();
         session.Player.Resume(saved.Player);
         foreach (Mob mob in saved.Mobs) session.Mobs.Resume(mob);
         foreach (Drop drop in saved.Drops) session.Drops.Resume(drop);
@@ -114,7 +193,8 @@ public static class SavedGame
         session.Resume(saved.Clock, saved.Tick);
 
         // A save always has the chunks next to the player's. One that does not (an older save, or one whose
-        // chunks could not be read) has the world round the player made now, before the first tick.
+        // chunks could not be read) has the world round the player made now, before the first tick; a chunk
+        // that cannot be read just now is not made over, but waits.
         (int px, int py) = Keeping.ChunkOf(saved.Player.X, saved.Player.Y);
         bool whole = true;
         for (int j = py - Generation.AtOnce; j <= py + Generation.AtOnce; j++)
@@ -122,24 +202,71 @@ public static class SavedGame
                 whole &= world.GetChunk(i, j) != null;
         if (!whole) session.Generation.EnsureAround(saved.Player.X, saved.Player.Y);
 
-        foreach (string problem in regions.Problems.Distinct())
-            if (!notices.Contains(problem)) notices.Add(problem);
+        foreach (string problem in regions.Problems) Tell(problem, null);
         details.AddRange(regions.Details);
         regions.Problems.Clear();
         regions.Details.Clear();
         if (lost > 0 && notices.Count == 0) Tell("Part of the world could not be read, and will be made again from the seed.", $"{lost} chunks of '{name}' were not in its region files");
-        var saving = new Saving(session, regions, folder, saved.Save, saved.BegunWith, saved.Begun);
+        var saving = new Saving(session, regions, folder, saved.Save, saved.BegunWith, saved.Begun, hold);
         return new OpenedWorld(session, saving, name, notices, details);
     }
 
+    // What looking over a world's region files found.
+    enum Swept
+    {
+        Whole,
+        Unfinished,
+        Newer,
+    }
+
     /// <summary>
-    /// Goes on with the world last played, if there is one by that name; otherwise begins a new world of the
-    /// seed given.
+    /// Looks over a world's region files before anything of it is read. One of a later format makes the world
+    /// a newer game's, and nothing is touched. One from a save later than world.json's did not finish: it is
+    /// set aside, and the copy kept before it is put back in its place if it belongs with world.json; a copy
+    /// from such a save is set aside too. Afterwards no region file is of a save later than world.json's.
     /// </summary>
-    public static OpenedWorld Continue(Storage storage, string? lastWorld, int newSeed) =>
-        !string.IsNullOrEmpty(lastWorld) && IsName(lastWorld) && Exists(storage, lastWorld)
-            ? Open(storage, lastWorld, newSeed)
-            : Begin(storage, newSeed);
+    static Swept Sweep(string regionsFolder, int save, List<string> details)
+    {
+        if (!Directory.Exists(regionsFolder)) return Swept.Whole;
+        // Windows matches a pattern's three-letter ending loosely, so the names are checked again.
+        string[] files = [.. Directory.GetFiles(regionsFolder, "r.*.bin").Where(f => f.EndsWith(".bin", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+        string[] copies = [.. Directory.GetFiles(regionsFolder, "r.*.bin" + Storage.Backup).Where(f => f.EndsWith(".bin" + Storage.Backup, StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+        foreach (string file in files.Concat(copies))
+            if (RegionFile.Peek(file) is { } head && head.Format > RegionFile.Format) return Swept.Newer;
+
+        var swept = Swept.Whole;
+        foreach (string file in files)
+        {
+            if (RegionFile.Peek(file) is not { } head || head.Save <= save) continue;
+            string aside = Storage.SetAside(file);
+            details.Add($"{Path.GetFileName(file)} was written by save {head.Save}, which did not finish (world.json is save {save}): it was set aside as {Path.GetFileName(aside)}.");
+            string backup = file + Storage.Backup;
+            if (RegionFile.Peek(backup) is { } before && before.Save <= save)
+            {
+                File.Move(backup, file);
+                details.Add($"The copy kept before it, of save {before.Save}, was put back in its place.");
+            }
+            swept = Swept.Unfinished;
+        }
+        foreach (string backup in copies)
+        {
+            if (!File.Exists(backup) || RegionFile.Peek(backup) is not { } head || head.Save <= save) continue;
+            string aside = Storage.SetAside(backup);
+            details.Add($"{Path.GetFileName(backup)} was written by save {head.Save}, which did not finish (world.json is save {save}): it was set aside as {Path.GetFileName(aside)}.");
+            swept = Swept.Unfinished;
+        }
+        return swept;
+    }
+
+    /// <summary>
+    /// Goes on with the world last played; if the settings do not say which (or it is gone), with the world
+    /// saved most lately; and if there is none, begins a new world of the seed given.
+    /// </summary>
+    public static OpenedWorld Continue(Storage storage, string? lastWorld, int newSeed)
+    {
+        string? name = !string.IsNullOrEmpty(lastWorld) && IsName(lastWorld) && Exists(storage, lastWorld) ? lastWorld : MostRecent(storage);
+        return name != null ? Open(storage, name, newSeed) : Begin(storage, newSeed);
+    }
 
     /// <summary>True if a name can be a world's folder: no path in it, nothing hidden.</summary>
     public static bool IsName(string name) =>

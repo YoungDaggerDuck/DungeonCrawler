@@ -19,28 +19,45 @@ save so that ids can change and names never do (§8.3). The owner asked for savi
 **Where.** The data folder is `%APPDATA%\sandbox` on Windows, `~/.local/share/sandbox` (or under
 `$XDG_DATA_HOME`) on Linux and `~/Library/Application Support/sandbox` on macOS; `--data folder` puts it
 elsewhere (`Engine.Platform.Storage`). It holds `settings.json` and `worlds/<name>/`, one folder to a world:
-`world.json` and `regions/r.x.y.bin`. A new world's folder is the first free `world-1`, `world-2`, …
+`world.json`, `regions/r.x.y.bin`, and `.lock`. A new world's folder is the first free `world-1`, `world-2`, …
+
+**One copy of the game to a world.** While a world is open its `.lock` is held (`Storage.Hold`: opened with
+no sharing, which on Linux and macOS is an advisory lock), and a second copy of the game cannot open it
+(`WorldInUseException`): the window says so and plays a new world that is never saved, and nothing of the
+held world is read or written. The lock is let go of when the world is (`Saving.Dispose`, which
+`Playing.Close` calls after its last save), and by the system when the game stops however it stops; the file
+itself stays, and means nothing.
 
 **Files are written whole** (`Storage.Write`): to `name.tmp`, flushed to the disk, then moved into place with
 `File.Replace`, the old one kept as `name.bak` (an old `.bak` is let go first, since Windows may refuse to
-replace one). Reading (`Storage.Read`) tries the file, then the `.bak`; a reader throws `InvalidDataException`
-for bytes it cannot read, and errors of the file system itself are not taken for unreadable files. What cannot
-be read is set aside as `name.unreadable-yyyyMMdd-HHmmss`, which nothing writes to; when the `.bak` is read
-instead, the file it stood in for is set aside first, so the next save keeps the good copy as its `.bak`.
-Files are read with sharing that lets a save replace them meanwhile.
+replace one). On Linux and macOS the folder is flushed after the move (`FolderSync`, `fsync` on the folder),
+so that a move is on the disk before anything written after it: a region file before `world.json`. Reading
+(`Storage.Read`) tries the file, then the `.bak`; a reader throws `InvalidDataException` for bytes it cannot
+read, and errors of the file system itself are not taken for unreadable files. What cannot be read is set
+aside as `name.unreadable-yyyyMMdd-HHmmss`, which nothing writes to. When the `.bak` is read instead, the file
+it stood in for is set aside, and the copy that was read is written back in its place: the next start reads
+it there and says nothing, and the `.bak` is still the copy kept before. Files are read with sharing that
+lets a save replace them meanwhile. `Storage.WriteOver` writes a file whole in place of one not worth keeping
+as the copy before, and leaves the `.bak` as it is (see below).
 
-**A region file** (`RegionFile.cs`) holds the chunks of 32 × 32 chunk places: a header with the number of the
-save that wrote it, its place, the names of its layers and of its tiles (a record's tile id is an index into
-these), the records, and an FNV-1a checksum of everything, so that a torn or damaged file is known. A record
-(`ChunkRecord.cs`) is the version of generation that made the chunk (`Chunk.MadeBy`), its tiles and states
-in runs, layer by layer, and the JSON of the creatures and drops kept with it if it was put away (decision
-0026). Reading maps the file's layers and ids to today's by name; a name not known any more becomes nothing,
-and is said. A record written with older names is written again with today's at the next save.
+**A region file** (`RegionFile.cs`) holds the chunks of 32 × 32 chunk places: a header with its format, the
+number of the save that wrote it and its place, then the names of its layers and of its tiles (a record's
+tile id is an index into these), the records, and an FNV-1a checksum of everything, so that a torn or
+damaged file is known. A record (`ChunkRecord.cs`) is the version of generation that made the chunk
+(`Chunk.MadeBy`), its tiles and states in runs, layer by layer, and the JSON of the creatures and drops kept
+with it if it was put away (decision 0026). Reading maps the file's layers and ids to today's by name; a name
+not known any more becomes nothing, and the player is told so once in the session, each name once in the
+details for the console. A record written with older names is written again with today's at the next save. A
+region file of a later format than this game reads is a newer game's (`NotSupportedException`), never
+damage: the world is left exactly as it is (see "Which world").
 
 **world.json** (`WorldJson.cs`, read field by field as decision 0025 says) holds the small state: the seed,
-the version of generation and the time the world was begun, the clock, the tick, the session's random
-state, the numbers the next creature, drop and shot will have, which chunks were in the world, the player,
-and the creatures and drops in the world in the order they are stepped. Things go by name, never by id.
+the number of the save, the version of generation and the time the world was begun, the clock, the tick, the
+session's random state, the numbers the next creature, drop and shot will have, which chunks were in the
+world, the player, and the creatures and drops in the world in the order they are stepped. Things go by name,
+never by id. The seed and the save's number have no default: without either, or with one that is not a whole
+number (or a save number below 0), the file cannot be read, and the copy before it is opened. A default seed
+would open another world, and a default number would refuse every region file.
 
 **What is not saved**, because it is worked out again or is gone within a second: the generation queue (the
 chunks still to be made round the player are listed again in the same order on the first tick), where
@@ -50,25 +67,52 @@ a shot in flight or a tile struck loses those, and nothing else. The session's `
 is saved; the test of save, load and play on saves at moments with none of the two.
 
 **A save that did not finish is not trusted.** A save writes its region files first and `world.json` last,
-each whole, and each carries the save's number. A region file whose number is later than `world.json`'s is
-from a save that stopped before its end: it is refused like a damaged one, and its `.bak`, which is from the
-save that `world.json` belongs with, is read. So whatever moment the game stops at, the files on the disk
-are one whole save.
+each whole, and each carries the save's number; a session numbers its saves on from its `world.json`'s.
 
-**When.** `Saving` (`Game.Sim/Saves`) saves every 45 s of play (`Saving.Every`), and `Playing.Close` saves and
-waits when the window closes. `Playing.Save` begins one for pausing (milestone 9), and `Close` serves for
-leaving for the menu (milestone 10). A save copies what changed on the main thread (`Regions.Snapshot`): the
-chunks marked changed since they were written, and `world.json`'s bytes. A worker packs and writes them.
-One save at a time; closing waits for a running one and writes the last. A save that fails leaves what it did
-not write marked as changed, says so, and the next save tries again.
+- *On opening*, before anything of the world is read, every region file and `.bak` is looked at
+  (`RegionFile.Peek`, `SavedGame.Sweep`). A region file from a save later than `world.json`'s was written by
+  a save that stopped before its end: it is set aside, and its `.bak`, if that is of `world.json`'s save or
+  before, is put back in its place; a `.bak` from such a save is set aside too. So a session finds only
+  region files of its `world.json`'s save or before, and a number a lost save had can be taken again by a
+  later save without the lost save's files being trusted.
+- *While playing*, a region file is read from the disk only if this session has not written it (what it
+  writes, it keeps as written), and one of a save later than `world.json`'s at opening is refused like a
+  damaged one.
+- *Within a session*, a save that fails after writing some region files leaves files of a save that did not
+  finish. The next save writes over each of them in place (`Storage.WriteOver`), so its `.bak` stays the copy
+  that belongs with `world.json` until a save finishes.
+
+So whatever moment the game stops at, the files on the disk hold one whole save: `world.json`'s, in its
+region files or their `.bak`s. A region file that is *damaged*, not unfinished, is another matter: its `.bak`
+is the copy from before the save that last wrote it, which may be older than `world.json`. Its chunks come
+back as that copy has them, so what changed in them since is lost; what stood in the chunks `world.json`
+lists is taken from `world.json` alone, and anything else read back whose number is already in the world is
+left out, so that nothing is in the world twice (`Regions`).
+
+**When.** `Saving` (`Game.Sim/Saves`) saves every 45 s of play (`Saving.Every`), and `Playing.Close` saves,
+waits, and lets go of the world when the window closes. `Playing.Save` begins one for pausing (milestone 9),
+and `Close` serves for leaving for the menu (milestone 10). A save copies what changed on the main thread
+(`Regions.Snapshot`): the chunks marked changed since they were written, and `world.json`'s bytes. A worker
+packs and writes them. One save at a time; closing waits for a running one and writes the last. A save that
+fails leaves what it did not write marked as changed, says so, and the next save tries again.
+
+**A file that cannot be read just now is never taken for lost.** A region file the file system will not let
+be read (another program holds it, a permission) is tried three times, then again after half a second
+(`Regions.RetryAfter`), and meanwhile nothing of it is made, kept or written: its chunks are not made from
+the seed but wait in the world's queue (decision 0026), and a save that would write the region waits too,
+since a file is never written over unread. The player is told once. A file that cannot be read *at all* has
+been set aside, and its chunks are made again from the seed.
 
 **Which world.** `--seed n` plays a fresh world of that seed and never saves it (tests, screenshots, the art
-lab). Without it, the window goes on with the world played last (`settings.json`'s `lastWorld`), or begins
-a new one with a seed of its own and saves it at once. A world that cannot be read, nor its save before,
-has what could not be read set aside, and a new world is begun in a folder of its own; one saved by a newer
-version of the game (`format` later than this game reads) is left exactly as it is, and a new world is begun
-beside it. A region file that cannot be read has its chunks made again from the seed. The player is told in
-a short sentence at the top of the window (`Ui/Notices.cs`); the reasons go to the console.
+lab); it reads whether the screen is calm from `settings.json` and writes nothing. Without it, the window goes
+on with the world played last (`settings.json`'s `lastWorld`); if the settings do not say which (missing,
+unreadable, or naming a world not there), with the world saved most lately (`SavedGame.MostRecent`: the
+newest `world.json` or its `.bak`); and only if there is none, it begins a new world with a seed of its own
+and saves it at once. A world that cannot be read, nor its save before, has what could not be read set
+aside, and a new world is begun in a folder of its own; one saved by a newer version of the game (`format`
+later than this game reads, in `world.json` or any region file) is left exactly as it is, and a new world is
+begun beside it. The player is told in a short sentence at the top of the window (`Ui/Notices.cs`, which
+keeps the last hundred); the reasons go to the console.
 
 **Settings** are `settings.json`: the world played last, and whether the screen is calm (`--calm` asks for it
 too). The interface's menus will add to it.
@@ -79,9 +123,16 @@ too). The interface's menus will add to it.
   that made them. The plan is made again from the seed, so a change to it moves only what is not yet made.
 - A chunk whose region file is lost is made again from the seed, and what lived in it is put there again,
   even if it had died: the player is told part of the world could not be read.
+- A recovery is said once: what was read from a `.bak` is back in its place afterwards, so the next start
+  finds nothing wrong.
 - Region files once read are kept in memory for the session. For an endless world that will want trimming by
   distance; the first area touches four regions.
+- While a region file is held by another program, its chunks are missing from the world, and the player
+  cannot walk into them (a place with no chunk stops a body); each try after the first half second costs the
+  main thread up to 30 ms.
 - Anything new that decides what happens next must be saved (a field with a default) and hashed
   (`Hashing.cs`), or `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails.
+- A test that opens a world again must let go of it first (`OpenedWorld.Dispose`), as the window does.
 - `tools/check.sh` takes its window shot with `--seed 1`; `tools/package.sh` starts the package with a data
   folder of its own and checks that it saved its world there.
+- Each way a save can go wrong that review found is a test in `SaveRecoveryTests`.

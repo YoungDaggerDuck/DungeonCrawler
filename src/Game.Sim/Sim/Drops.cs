@@ -46,7 +46,7 @@ public sealed class Drops(GameSession s)
     public IReadOnlyList<Drop> All => all;
 
     /// <summary>The number the next drop will have. A save carries it.</summary>
-    internal int NextId { get; set; } = 1;
+    public int NextId { get; internal set; } = 1;
 
     /// <summary>Puts a drop on the ground, with a speed.</summary>
     public Drop Spawn(ushort item, int count, double x, double y, double vx = 0, double vy = 0)

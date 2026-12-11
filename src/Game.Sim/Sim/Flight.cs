@@ -46,7 +46,7 @@ public sealed class Flight(GameSession s)
     /// The number the next shot will have. A save carries it; shots in flight are not saved, since each is
     /// gone within a second (decision 0024).
     /// </summary>
-    internal int NextId { get; set; } = 1;
+    public int NextId { get; internal set; } = 1;
 
     /// <summary>Looses a shot from a place towards a direction. It takes its owner's side and never hits its owner.</summary>
     public Shot Loose(ShotKind kind, Being owner, double x, double y, double dirX, double dirY)

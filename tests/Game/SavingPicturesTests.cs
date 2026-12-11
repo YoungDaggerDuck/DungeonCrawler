@@ -78,7 +78,7 @@ public static class SavingPicturesTests
         Check.Equal(Tiles.Torch, session.World.GetTile(TileLayer.Object, ex, ey), "A torch stands where the earth was dug.");
 
         Check.That(hands.Playing.Close() is { Done: true }, "The window closes, and the world is saved.");
-        (GameSession again, _, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (GameSession again, Saving? reopened, _) = App.Open(With(temp), new List<string>(), () => 1);
         Check.Equal(session.Hash(), again.Hash(), "Opened again, it is the world that was closed.");
         // The tile aimed at is the hands' and is marked after a tick: both are given the same aim for one.
         foreach (GameSession s in new[] { session, again })
@@ -90,6 +90,7 @@ public static class SavingPicturesTests
         PixelCanvas after = window.Draw(again);
         Repo.SaveShot("saving/closed-and-opened-again.png", Pixels.Column(4, before, after));
         Pixels.Same(before, after, "Opened again, the game shows the very picture it showed as it closed: the dug earth, the torch and its light, the player, the creatures, the hotbar.");
+        reopened!.Dispose();
     }
 
     // The earth that stands in the hall of the start room, with the floor open west, north and south of it:
@@ -112,26 +113,29 @@ public static class SavingPicturesTests
         var art = new ArtLibrary();
         using var window = new Window(renderer, art);
         var storage = new Storage(temp.Folder);
-        OpenedWorld opened = SavedGame.Begin(storage, 1, "w");
+        using OpenedWorld opened = SavedGame.Begin(storage, 1, "w");
         GameSession s = opened.Session;
         // Seen by a renderer from the start, which follows every chunk as it goes and comes back.
         using var kept = new WorldRenderer(s.World, renderer, art);
         var view = new View(Width, Height, 2, -Width / 2 + TS, -Height / 2 + TS);
         Render(renderer, kept, view);
 
-        // A tunnel of three tiles through the earth beside the start, with a torch in it.
+        // The earth in the hall, two tiles of it, dug through, with a torch where the first stood.
         (int x, int y) = Earth(s.World);
+        s.Player.StandAt((x - 2 + 0.5) * TS, (y + 0.5) * TS);
+        s.Step();
+        PixelCanvas untouched = window.Draw(s);
         var dug = new List<(int, int)>();
-        for (int i = 0; i < 3 && s.World.IsWall(x + i, y); i++)
+        for (int i = 0; s.World.IsWall(x + i, y); i++)
         {
             s.World.SetTile(TileLayer.Wall, x + i, y, Tiles.None);
             dug.Add((x + i, y));
         }
+        Check.Equal(2, dug.Count, "The earth in the hall is two tiles across, and both are dug.");
         s.World.SetTile(TileLayer.Object, x, y, Tiles.Torch);
-        s.Player.StandAt((x - 2 + 0.5) * TS, (y + 0.5) * TS);
         s.Step();
-        PixelCanvas before = window.Draw(s);
-        Render(renderer, kept, view);
+        PixelCanvas leaving = window.Draw(s);
+        PixelCanvas worldLeaving = Render(renderer, kept, view);
 
         // Fourteen chunks east and back, a step a tick, saving every four seconds, as the window draws.
         void Walk(double toX, double toY)
@@ -145,6 +149,7 @@ public static class SavingPicturesTests
                 s.Step();
                 if (i % 240 == 0)
                 {
+                    // Four seconds of play are far more than a save takes; the test plays faster than that.
                     while (opened.Saving.Busy) Thread.Sleep(1);
                     opened.Saving.Begin();
                 }
@@ -154,19 +159,21 @@ public static class SavingPicturesTests
         }
         Walk(14 * Chunk.Size * TS, (y + 0.5) * TS);
         Check.That(s.World.GetChunk(0, 0) == null, "Far away, the start room has been put away.");
-        opened.Saving.SaveNow();
+        Check.That(opened.Saving.SaveNow().Done, "And saved.");
         Walk((x - 2 + 0.5) * TS, (y + 0.5) * TS);
         for (int i = 0; i < 90; i++) s.Step();
 
         foreach (var (tx, ty) in dug) Check.That(!s.World.IsWall(tx, ty), $"The tunnel at ({tx}, {ty}) is still dug.");
         Check.Equal(Tiles.Torch, s.World.GetTile(TileLayer.Object, x, y), "And its torch still stands.");
-        PixelCanvas after = window.Draw(s);
-        Repo.SaveShot("saving/tunnel-far-and-back.png", Pixels.Column(4, before, after));
-        Check.That(Pixels.LargestDifference(before, after) <= 255, "The picture after coming back was drawn.");
+        PixelCanvas back = window.Draw(s);
+        Repo.SaveShot("saving/tunnel-far-and-back.png", Pixels.Column(4, untouched, leaving, back));
+        Pixels.Same(worldLeaving, Render(renderer, kept, view),
+            "Back home, the world is drawn as it was on leaving: the earth dug, the torch and its light, every wall and floor.");
 
         using var fresh = new WorldRenderer(s.World, renderer, art);
         Pixels.Same(Render(renderer, fresh, view), Render(renderer, kept, view),
             "A renderer that followed the start room being put away and brought back draws what one made fresh draws.");
+        Check.That(opened.Saving.SaveNow().Done, "The world is saved as the test ends, with no save left running.");
     }
 
     static PixelCanvas Render(Renderer2D renderer, WorldRenderer worldRenderer, in View view)
@@ -186,11 +193,13 @@ public static class SavingPicturesTests
         using var window = new Window(renderer, art);
         (_, Saving? first, _) = App.Open(With(temp), new List<string>(), () => 1);
         string file = Path.Combine(first!.Folder, SavedGame.WorldFile);
+        first.Dispose();
         File.WriteAllText(file, "torn");
         File.WriteAllText(file + Storage.Backup, "torn too");
 
         var told = new List<string>();
-        (GameSession session, _, _) = App.Open(With(temp), told, () => 1);
+        (GameSession session, Saving? second, _) = App.Open(With(temp), told, () => 1);
+        second!.Dispose();
         var notices = new Notices();
         foreach (string notice in told) notices.Add(notice);
         Check.Equal(1, notices.Count, "There is one thing to tell.");

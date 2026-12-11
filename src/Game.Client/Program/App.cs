@@ -77,10 +77,21 @@ public sealed class App : Microsoft.Xna.Framework.Game
     /// </summary>
     public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, ICollection<string> told, Func<int>? newSeed = null, ICollection<string>? details = null)
     {
-        if (options.Seed is { } seed) return (NewGame.Start(seed), null, options.Calm);
         var storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(Name));
+        // A fresh seed writes nothing, so the settings are only looked at: a calm screen kept in them is calm.
+        if (options.Seed is { } seed) return (NewGame.Start(seed), null, options.Calm || Settings.Peek(storage).Calm);
         Settings settings = Settings.Load(storage, told, details);
-        OpenedWorld opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)());
+        OpenedWorld opened;
+        try
+        {
+            opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)());
+        }
+        catch (WorldInUseException e)
+        {
+            // Another window has the world open: this one touches none of it, and plays a world never saved.
+            told.Add($"The world '{e.Name}' is open in another window of the game, so this window plays a new world that will not be saved.");
+            return (NewGame.Start((newSeed ?? NewSeed)()), null, options.Calm || settings.Calm);
+        }
         foreach (string notice in opened.Notices) told.Add(notice);
         foreach (string detail in opened.Details) details?.Add(detail);
         if (settings.LastWorld != opened.Name) (settings with { LastWorld = opened.Name }).Save(storage, told, details);

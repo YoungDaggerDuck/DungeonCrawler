@@ -43,6 +43,23 @@ public static class StorageTests
     }
 
     [Test]
+    public static void AFileWrittenOverKeepsTheCopyBeforeItAsItWas()
+    {
+        // A region file written by a save that did not finish is written over so: its .bak is the copy that
+        // belongs with the last save that did.
+        using var temp = new TempFolder("storage");
+        string path = temp.PathOf("regions", "r.0.0.bin");
+        Storage.WriteOver(path, "ok:alone"u8);
+        Check.That(File.Exists(path) && !File.Exists(path + Storage.Backup), "Written over where nothing was, a file is simply written.");
+        Storage.Write(path, "ok:kept"u8);
+        Storage.Write(path, "ok:unfinished"u8);
+        Storage.WriteOver(path, "ok:again"u8);
+        Check.Equal("ok:again", File.ReadAllText(path), "The file is the new one.");
+        Check.Equal("ok:kept", File.ReadAllText(path + Storage.Backup), "The copy kept before is as it was: the one written over is not kept.");
+        Check.That(!File.Exists(path + Storage.Writing), "Nothing is left beside it.");
+    }
+
+    [Test]
     public static void AFileIsWrittenWhileAnotherHasItOpenForReading()
     {
         // A save on a worker replaces a region file that the main thread may be reading at that moment.
@@ -75,7 +92,11 @@ public static class StorageTests
             Check.That(read.Problem != null && read.Problem.Contains("world.json could not be read", StringComparison.Ordinal), $"Why is said: {read.Problem}");
             Check.Equal(1, read.SetAside.Count, "The file that could not be read was set aside.");
             Check.Equal(damage, File.ReadAllText(read.SetAside[0]), "Set aside as it was, under a name of its own.");
-            Check.That(!File.Exists(path), "So that the next save does not move it over the good copy.");
+            Check.Equal("ok:good", File.ReadAllText(path), "And the copy that was read is put back in its place.");
+            Check.Equal("ok:good", File.ReadAllText(path + Storage.Backup), "While the copy kept before stays as it was.");
+
+            Loaded<string> again = Storage.Read(path, ReadOk);
+            Check.That(again.Read && !again.FromBackup && again.Problem == null && again.Value == "good", "Read again, the file is whole: nothing is said a second time.");
 
             Storage.Write(path, "ok:after"u8);
             Check.Equal("ok:good", File.ReadAllText(path + Storage.Backup), "The next save keeps the good copy as the one before it.");
@@ -90,6 +111,33 @@ public static class StorageTests
         Loaded<string> fromBak = Storage.Read(missing, ReadOk);
         Check.That(fromBak.Read && fromBak.FromBackup && fromBak.Value == "only", "A file that is missing is read from the copy kept before it.");
         Check.Equal(0, fromBak.SetAside.Count, "Nothing was there to set aside.");
+        Check.Equal("ok:only", File.ReadAllText(missing), "And the copy is put back in its place.");
+        Check.That(Storage.Read(missing, ReadOk).Problem == null, "So the next read finds the file, and says nothing.");
+    }
+
+    [Test]
+    public static void AFileIsHeldByOneCopyOfTheGameAtATime()
+    {
+        using var temp = new TempFolder("storage");
+        string path = temp.PathOf("world", ".lock");
+        using (FileStream? first = Storage.Hold(path))
+        {
+            Check.That(first != null && File.Exists(path), "A file not held by anything can be held; it and its folder are made.");
+            Check.That(Storage.Hold(path) == null, "While it is held, it cannot be held again.");
+        }
+        using FileStream? again = Storage.Hold(path);
+        Check.That(again != null, "Once let go of, it can be held again.");
+    }
+
+    [Test]
+    public static void AFolderIsFlushedToTheDiskAfterAMoveWhereTheSystemCan()
+    {
+        using var temp = new TempFolder("storage");
+        Check.Equal(!OperatingSystem.IsWindows(), FolderSync.Works, "Linux and macOS flush a folder through their C library; Windows keeps its folders in its journal and needs none.");
+        Check.Equal(FolderSync.Works, FolderSync.Flush(temp.Folder), "Where it works, flushing a folder succeeds.");
+        Check.That(!FolderSync.Flush(temp.PathOf("not-there")), "A folder that is not there is not flushed, and nothing breaks.");
+        Storage.Write(temp.PathOf("a.json"), "ok:a"u8);
+        Check.Equal("ok:a", File.ReadAllText(temp.PathOf("a.json")), "Writing with the folder flushed writes the file.");
     }
 
     [Test]

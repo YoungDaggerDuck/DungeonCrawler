@@ -7,13 +7,13 @@ namespace Game.Ui;
 
 public sealed class Notices
 {
-    /// <summary>Seconds a notice is shown for, and how many show at once.</summary>
+    /// <summary>Seconds a notice is shown for, how many show at once, and how many past ones are kept.</summary>
     public const double Shown = 10;
-    public const int AtOnce = 3;
+    public const int AtOnce = 3, Kept = 100;
 
     readonly List<(string Text, double Left)> showing = [];
 
-    /// <summary>Every notice ever given, in order: for tests, and for the console.</summary>
+    /// <summary>The notices given, in order, the last Kept of them: for tests, and for the console.</summary>
     public List<string> All { get; } = [];
 
     /// <summary>The notices showing now, the newest first.</summary>
@@ -27,6 +27,7 @@ public sealed class Notices
     public void Add(string text)
     {
         All.Add(text);
+        if (All.Count > Kept) All.RemoveRange(0, All.Count - Kept);
         showing.RemoveAll(n => n.Text == text);
         showing.Insert(0, (text, Shown));
         if (showing.Count > AtOnce) showing.RemoveRange(AtOnce, showing.Count - AtOnce);

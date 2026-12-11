@@ -311,18 +311,22 @@ Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `ChunkGen.cs`.
 ### A kept file is written whole, and read with the copy before it
 
 `Storage.Write` writes a file beside its old self, flushes it to the disk and moves it into place, keeping the
-old one as `.bak`. `Storage.Read` takes a function that throws `InvalidDataException` for bytes it cannot
-read; it tries the file, then the `.bak`, and sets aside what it could not read under a name nothing writes
-to. Errors of the file system are thrown, not taken for unreadable files. The engine knows nothing of what
-is in the files.
-Shown by: `src/Engine.Core/Platform/Storage.cs`, `tests/Engine/StorageTests.cs`, decision 0024.
+old one as `.bak`, and on Linux and macOS flushes the folder after the move (`FolderSync`). `Storage.Read`
+takes a function that throws `InvalidDataException` for bytes it cannot read; it tries the file, then the
+`.bak`, sets aside what it could not read under a name nothing writes to, and puts a copy read from the `.bak`
+back in the file's place, so a recovery is said once. Errors of the file system are thrown, not taken for
+unreadable files, and a file that could not be read is never written over. `Storage.WriteOver` writes in
+place of a file not worth keeping as the copy before; `Storage.Hold` keeps a file open against other copies
+of the game. The engine knows nothing of what is in the files.
+Shown by: `src/Engine.Core/Platform/Storage.cs`, `FolderSync.cs`, `tests/Engine/StorageTests.cs`, decision 0024.
 
 ### Small state is JSON, read field by field with a default for each
 
 Written by hand with `Utf8JsonWriter`, one line to a field; read by hand with `JsonFields`, each field with
 its default beside its name. A field missing is noted quietly, one of the wrong kind is noted as lost, one not
-known is left alone and noted; the notes are how a loader says what it could not read. Things go by name,
-never by id. Doubles come back to the bit.
+known is left alone and noted; the notes are how a loader says what it could not read. A field a file cannot
+do without (`Required`) has no default: without it the file is unreadable. Things go by name, never by id.
+Doubles come back to the bit.
 Shown by: `src/Engine.Core/Platform/JsonFields.cs`, `src/Game.Sim/Saves/ThingsJson.cs`, `WorldJson.cs`,
 `src/Game.Client/Program/Settings.cs`, `tests/Engine/JsonFieldsTests.cs`, decision 0025.
 
@@ -330,8 +334,9 @@ Shown by: `src/Engine.Core/Platform/JsonFields.cs`, `src/Game.Sim/Saves/ThingsJs
 
 `Keeping` puts away every chunk more than five chunks from the player, with the creatures and drops in it, into
 the session's `IChunkKeeper`, and steps creatures and drops only within four. `Generation` asks it to bring
-a chunk back before it would make one. The simulation knows only the seam; `KeptAside` keeps chunks in
-memory, `Game.Saves.Regions` in region files.
+a chunk back before it would make one, and is told what became of it (`Brought`): a chunk kept but not to be
+read just now is never made in its place, but asked for again. The simulation knows only the seam;
+`KeptAside` keeps chunks in memory, `Game.Saves.Regions` in region files.
 Shown by: `src/Game.Sim/Sim/Keeping.cs`, `IChunkKeeper.cs`, `KeptAside.cs`, `Generation.cs`,
 `src/Game.Sim/Saves/Regions.cs`, `tests/Game/SavingTests.cs`, decision 0026.
 
@@ -340,8 +345,21 @@ Shown by: `src/Game.Sim/Sim/Keeping.cs`, `IChunkKeeper.cs`, `KeptAside.cs`, `Gen
 `Saving` asks `Regions.Snapshot` for copies of the chunks changed since they were written, and `WorldJson` for
 `world.json`'s bytes, in a moment; a worker packs the chunks into region files (`RegionFile`, `ChunkRecord`)
 and writes them, `world.json` last. One save at a time. When it is done, `Regions.Saved` marks what it wrote
-and lets go of what was kept in memory only until then. The worker never touches the session.
+and lets go of what was kept in memory only until then. The worker never touches the session. A save waits
+rather than write over a region file it could not read.
 Shown by: `src/Game.Sim/Saves/Saving.cs`, `SaveJob.cs`, `SaveResult.cs`, `Regions.cs`, decision 0024.
+
+### A world is opened whole, by one copy of the game
+
+`SavedGame.Open` holds the world's `.lock` (`Storage.Hold`), reads `world.json`, and looks over every region
+file before anything else is read: one from a save later than `world.json`'s did not finish, and is set aside
+with the copy before it put back; one of a newer format leaves the world alone. Then the chunks `world.json`
+lists come back without what their records hold besides, and the rest come back as the player walks, from
+files of that save or before. An `OpenedWorld` is let go of (`Dispose`) before the world is opened again: the
+window does it on closing (`Playing.Close`), a test does it itself. Each way a save went wrong that review
+found has a test of its own.
+Shown by: `src/Game.Sim/Saves/SavedGame.cs`, `Regions.cs`, `OpenedWorld.cs`, `tests/Game/SaveRecoveryTests.cs`,
+decision 0024.
 
 ### Saved, loaded and played on is played straight through
 
@@ -353,7 +371,9 @@ Shown by: `src/Game.Sim/Sim/Hashing.cs`, `tests/Game/SavingTests.cs`.
 ### A test that writes files has a folder of its own
 
 `new TempFolder(name)` is an empty folder under `build/tmp`, taken away when the test is done. A test of the
-window's saving gives `App.Open` that folder with `--data`, and the seed new worlds get.
+window's saving gives `App.Open` that folder with `--data`, and the seed new worlds get. A test that saves on
+the worker ends with `SaveNow` and lets go of its world before its folder is taken away, or the worker writes
+the folder again.
 Shown by: `tests/Support/TempFolder.cs`, `tests/Game/SavedWindowTests.cs`.
 
 ### The player is told in a sentence, and the console in full
