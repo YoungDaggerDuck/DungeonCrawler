@@ -83,6 +83,10 @@ rather than started anew, because they already know it. When one cannot be reach
 forgets its agents), a new one is started from the brief, the progress log and the last review. Nothing else is
 needed.
 
+Once a milestone's branch exists, its folder belongs to that branch. The lead does not edit the brief on the
+base branch, since two copies would conflict and stop CI. A change goes to the builder, who writes it into
+the branch's copy.
+
 ## How many at once
 
 - **One builder and one reviewer at a time, pipelined.** While the reviewer checks step or milestone A, the
