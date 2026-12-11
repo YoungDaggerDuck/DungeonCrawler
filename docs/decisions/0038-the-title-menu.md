@@ -22,10 +22,24 @@ to choose. The window played one world from start to close.
   the keys (Up, Down, Tab, Enter, Escape) and the gamepad (d-pad, A, B) work it.
 - **Its background** (`Program/Front.cs`) is the start room of a world of seed 1, never saved and never stepped
   after it is made, lit by its torches, with no player in it (`Scene.Build(showPlayer: false)`), the camera
-  drifting slowly round the hall, under the menu's veil.
+  drifting slowly, a tile and a half each way, round the middle of the lit hall between its torches (not of the
+  whole room, whose closet and pen are dark), under the menu's veil.
 - **The pause menu gains "Save, go to title"**: the world is saved, waited for and let go (`Playing.Close`), so
   its lock is released and it opens again; Continue then opens it as it was left. A save that fails is said on
-  the title.
+  the title. Once the first world is left, `--seed` and `--continue` are done with: Continue then goes on with
+  the world played last, and the interface's size is kept again.
+- **A world that cannot be opened now keeps the title** (this changes decision 0024's window, which played a
+  new world, never saved, in its place). Another window has it, its folder cannot be written, or a file of it
+  cannot be read just now: `App.Open` throws `WorldUnavailableException`, a data folder that cannot be used
+  too, and the title stays, or is shown for `--continue`, and says why; the settings are left alone. Begin
+  says "The world could not be made." for any such failure. Every sentence on the title goes to the console
+  as well, with the file system's words.
+- **A new world's name** is letters of the English alphabet, digits and dashes, 64 at most, and no name Windows
+  keeps for a device (CON, NUL, COM1…), so that its folder is the same on every system; the fields keep only
+  what may go in them, typed or pasted. A name any folder or file under the worlds has is taken
+  (`SavedGame.Taken`), and `SavedGame.Begin` never begins a world into a folder that holds one, whole or not.
+- **A press begun on the title** (Continue, Begin) is the new world's interface's until it is let go, so a
+  button still held never uses what is in the hand.
 - **The command line:** `--seed n` still plays that seed's world at once, never saved; `--continue` goes past
   the title as Continue does. `tools/check.sh` shoots the title in a data folder of its own, which the title
   only reads; `tools/package.sh` starts the package with `--continue` so that it still begins and saves a world.

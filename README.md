@@ -25,8 +25,8 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
 - Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`).
 - Escape pauses, and from there you can make the interface larger or smaller, save and go to the title, or
   save and quit.
-- A gamepad works too: Back opens the bag, the right shoulder the crafting window, the d-pad and A, X, Y and B
-  work them, Start pauses.
+- A gamepad works too: Back opens the bag, the right shoulder (in the open bag) the crafting window, the
+  d-pad and A, X, Y and B work them, Start pauses.
 - You start in a torch-lit hall with a pick, eight torches, a sword and a bow.
 - Hold the left button on earth to dig it, and walk over what falls. Stone is too hard for this pick.
 - Cut roots with the pick for wood, and take up loose stones even with bare hands. Six wood and two stone make

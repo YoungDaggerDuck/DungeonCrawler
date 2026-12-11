@@ -20,7 +20,8 @@ things by hand and most at a station placed in the world.
 - **Crafting is a system of the session** (`Sim/Crafting.cs`). A making is an order, `Order.Craft(recipe,
   times)`, carried out at the start of the next tick, before the player moves: as many times as asked, or as
   can be made. It takes what is needed from the slots, the bag's rows before the hotbar and the last slots
-  first, so that what is held is touched last; the lifted stack is never taken. What is made goes into the bag
+  first, and the slot held last of all (`Bag.TakeOut`), so that what is in the hand is touched only when
+  nothing else will do; the lifted stack is never taken. What is made goes into the bag
   as anything taken up does; what finds no room is laid at the player's feet. The player is told what was made
   (`NoteKind.Made`) or why nothing was (`NoteKind.CannotMake`: no station near, or how much more of what is
   needed), and the session sounds "craft".

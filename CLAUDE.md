@@ -67,9 +67,10 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   C opens the crafting window beside the bag: click a recipe, then Make; E aimed at a workbench opens it
   there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /) opens the chat;
   `/help` lists the console's commands. Escape shuts what is open, else pauses (and saves); leave for the
-  title or quit from the pause menu, or close the window. A gamepad works too: the sticks walk and
-  aim, the right trigger uses, Back opens the bag, the d-pad, A, X, Y and B work it, the right shoulder opens
-  the crafting window, Start pauses.
+  title or quit from the pause menu, or close the window. A press begun on the title is the new world's
+  interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk and
+  aim, the right trigger uses, Back opens the bag, the d-pad, A, X, Y and B work it, the right shoulder in the
+  open bag opens the crafting window (with the bag shut it steps the hotbar), Start pauses.
 - The game: `build/bin/Game.Client/release/sandbox`. It starts at the title menu: Continue goes on with the
   world played last in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or
   the one saved most lately if the settings do not say; New world begins one of a name and a seed. A world is
@@ -209,8 +210,11 @@ files that show them. A new pattern is written into it in the same pull request.
   again every 30 ticks of play. Nothing in a tick ever sleeps or reads the clock to wait for a file.
 - **A world that cannot be opened now is not lost.** Another window has it, its folder cannot be written, or
   the file system refuses a file of it for longer than a few tries: `SavedGame` throws
-  `WorldUnavailableException`, and `App.Open` plays a new world, never saved, and leaves the settings alone.
-  Only a file that is there and cannot be read for what it holds is set aside and taken for lost.
+  `WorldUnavailableException`, and so does `App.Open` (a data folder that cannot be used too); the title stays,
+  or is shown for `--continue`, says why, and leaves the settings alone (decision 0038). Only a file that is
+  there and cannot be read for what it holds is set aside and taken for lost. A new world is never begun into
+  a folder that holds a world, whole or not (`SavedGame.Begin`), and the title takes any folder of a name as
+  taken (`SavedGame.Taken`); a new name is letters, digits and dashes (`SavedGame.IsNewName`).
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -234,10 +238,13 @@ files that show them. A new pattern is written into it in the same pull request.
   The crafting window has a layout of its own (`Layout.For(…, forCrafting: true)`) whose scale may be a step
   smaller: always take positions from the interface's `Layout`, which follows what is open.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones) is painted with the ground, inside its
-  own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing. In a text map,
-  `r` is roots, `o` loose stones (`O` on slate), `%` a rimstone wall and `;` its ground.
+  own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
+  shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
+  (`O` on slate), `%` a rimstone wall and `;` its ground.
 - **Generation is version 2** (decision 0037): rimstone past the first area, and roots and loose stones from
-  the rock beside them (`ChunkGen.Rock`, then `Litter`). `ChunkGen.Make` and `ChunkGen.Tile` must agree.
+  the rock beside them (`ChunkGen.Rock`, then `Litter`). `ChunkGen.Make` and `ChunkGen.Tile` must agree. Every
+  start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no new
+  player is ever stuck: `GenTests` checks it against the recipes over 600 seeds.
 - **The console draws no chance, and notes are never read back.** A command that needed chance would make two
   runs differ; a note is for the interface alone.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test

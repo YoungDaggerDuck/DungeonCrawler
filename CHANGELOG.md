@@ -12,15 +12,21 @@ What each change added, newest first. Kept up to date with each change.
 - The first loop (decision 0037): roots beside earth walls (two wood a cutting), loose stones beside stone and
   on open floor (one stone, by hand), a workbench made by hand, and at it a stone pick that breaks stone in
   eight strikes, a stone sword, fences and a wooden pick; torches by hand from wood and moss. Roots and loose
-  stones lie flat, painted with the ground under all that stands.
+  stones lie flat, painted with the ground under all that stands, and shaded in a wall's shadow. A making
+  takes from the slot held last of all.
+- Every start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no
+  new player is ever stuck (tested over 600 seeds against the recipes); the cave round it holds more.
 - Rimstone past the first area, which no pick yet made can break. Generation version 2: the golden worlds pinned
-  again, with a rule that every world has its first loop within a short walk of the start.
+  again.
 - The crafting window (decision 0039), beside the bag and clear of the player: recipes three to a row; of the
   one pointed at, else the one chosen, its name, what it needs and where it is made; Make and Make 5, which make
-  the chosen one. C opens it; E at a workbench opens it there; the right shoulder on the gamepad. A layout made
-  while it is open leaves it room.
-- The title menu (decision 0038): Continue, New world (a name and a seed, editable) and Quit, over the start
-  room of seed 1 with the camera drifting. The pause menu's "Save, go to title". `--continue` goes past it.
+  the chosen one. It has no title. C opens it; E at a workbench opens it there; on the gamepad, the right
+  shoulder in the open bag. A layout made while it is open leaves it room. Notes are written as sentences:
+  "+5 earth", "Made 1 workbench".
+- The title menu (decision 0038): Continue, New world (a name of letters, digits and dashes, and a seed) and
+  Quit, over the lit hall of seed 1's start room with the camera drifting. The pause menu's "Save, go to title".
+  `--continue` goes past it. A world that cannot be opened now keeps the title, which says why; once the first
+  world is left, `--seed` is done with; a press begun on the title never reaches the world.
 - `FirstCraftTests`: from a new game, roots and stones found by walking, a workbench made by clicking and set
   down, a stone pick made at it, the pillar dug, fences made by gamepad: the guide's step 10 "done when".
 

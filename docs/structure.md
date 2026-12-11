@@ -276,7 +276,8 @@ Shown by: `src/Game.Client/Program/Playing.cs`, `App.cs`, `tests/Support/Hands.c
 
 `Running` is the game from its first screen: the title menu (`TitleMenu`, over `Front`, the start room of a
 world never saved), or a `Playing`, and the moves between them. Leaving a world goes through
-`Playing.Close()`. The window owns a `Running`; a test of the title drives one with frames of plain input,
+`Playing.Close()`. A world that cannot be opened now leaves the title as it is, and the title says why
+(`WorldUnavailableException`). The window owns a `Running`; a test of the title drives one with frames of plain input,
 and a test of play uses `Hands` over a `Playing` as before. `WindowShots` saves a window's frames for tests
 that want pictures.
 Shown by: `src/Game.Client/Program/Running.cs`, `Front.cs`, `src/Game.Client/Ui/TitleMenu.cs`, `tests/Game/TitleTests.cs`, `tests/Support/WindowShots.cs`.
@@ -323,7 +324,8 @@ Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `sr
 
 An object that lies on the floor and blocks nothing (`TileKind.Flat`) is painted into the ground's picture,
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
-is drawn over it, and a change repaints it with the ground.
+is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
+its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way.
 Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`), `src/Game.Client/Rendering/ChunkBaker.cs`.
 
 ### The session tells, the interface shows

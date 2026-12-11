@@ -16,7 +16,10 @@ rings a wooden pick off.
   hands take twenty) leaves two wood (`TileKind.DropCount`). **Loose stones** lie beside stone walls and now
   and then on open floor: one strike of anything, bare hands too, leaves one stone. Both lie flat
   (`TileKind.Flat`): they block nothing and are painted with the ground, inside their own tile, so whatever
-  stands on them is drawn over them (`TerrainPainter.FlatObjects`); they are in no list of what stands.
+  stands on them is drawn over them (`TerrainPainter.FlatObjects`); they are in no list of what stands. In a
+  wall's shadow their pixels step down their own ramp as far as the shadow is deep, as the floor darkens.
+  Roots are thick arches lit along their tops; loose stones are in the stone's lighter tones, dark only at
+  their feet, so that on lit clay they read as stones and not as holes.
 - **A workbench** is made by hand (6 wood, 2 stone) and set down like a fence: it stops feet and not shots.
 - **A stone pick** is made at a workbench (2 wood, 3 stone): harm 140, so stone breaks in eight strikes and
   earth in two. With it a stone sword (2 wood, 4 stone; its blow harm 20), fences (3 wood for two), a wooden
@@ -31,11 +34,16 @@ rings a wooden pick off.
   beside earth, loose stones one in four beside stone and one in thirty on open floor away from walls, each
   from a salt of its own, by integer hash only. `Make` works out the rock of a chunk and a tile round it once;
   `Tile` does the same for one tile; a test checks they agree.
-- **The start room** has two roots beside its earth and two loose stones at the pillar's foot, away from the
-  tiles the first playable's script uses: half of what a workbench needs, so the player goes into the cave.
-- **`Plan.GenVersion` is 2.** The golden worlds are pinned again, and a new rule holds every golden world to
-  having roots and loose stones for a workbench and a stone pick twice over within 60 steps of the start, the
-  start room's own, and nothing loose but at the foot of its own rock or on open floor.
+- **The start room** has four roots round its earth and five loose stones round the pillar's foot, away from
+  the tiles the first playable's script uses: just what a workbench and a stone pick need (8 wood, 5 stone),
+  so that no new player is ever stuck, whatever the cave round the room holds. A test checks it against the
+  recipes and over 600 seeds. The cave holds more, for torches, fences and a sword. (A first draft gave the
+  room half of a workbench, to send the player into the cave; one seed in 600 then had nothing more within 60
+  steps, and a new player must never be stuck.)
+- **`Plan.GenVersion` is 2.** The golden worlds are pinned again, and a rule holds every golden world to the
+  start room's own roots and stones and more within 60 steps (6 roots and 8 loose stones at least), and to
+  nothing loose but at the foot of its own rock or on open floor. Version 2 was never released, so the start
+  room's change within it pinned the golden worlds again without raising it.
 
 ## Consequences
 
