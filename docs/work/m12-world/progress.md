@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 4: the biome map.
+Step 5: five new kinds.
 
 ## Done
 
@@ -33,6 +33,15 @@ Step 4: the biome map.
   `GenTests.NothingInGenerationUsesMathsThatDiffersByMachine`, `EveryPartOfGenerationDrawsFromAGeneratorOfItsOwn`,
   `TablesThatNameWhatIsNotThereAreRefusedWithASentence`, `RandomTests.TextHashesAreWhatTheyWerePinnedAt`,
   `PlayTests.EveryNameInTheTablesIsAnswered` (walls' grounds, biomes). Decision 0046. 390 tests green.
+
+- Step 4: the biome map. `Bearing` (Of, UnitsPerTile, Point), `BiomeMap` (exact first area, warp clamped to 8,
+  sectors turned by `Hash.Mix(seed, Hash.Text(zone))`, wobble 16 at a wavelength of 64, blend 10, a border
+  where the biome changes), `BiomeAt` gains `Closing`; the cave's openness blends by margins. `WorldShape`
+  holds Warp, Wobble, Blend and the wavelengths. `BiomeMap.MiddleOf`. Game tables unchanged, version 3.
+  `tests/Support/TestTables.cs` (a ring of earthy/stony, and slate-test); `BiomeTests` (6 tests: bearing,
+  seed alone, shares, zones whole, borders never jump, a biome from its definition alone). Decision 0047; 0045
+  gains the Biome pass. 396 tests green. A probe picture of the map (`/tmp/work/m12-world/probe/`) showed the
+  disc, the band, four sectors and the blend as meant.
 
 ## Next
 
