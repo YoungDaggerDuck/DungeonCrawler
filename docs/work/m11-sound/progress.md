@@ -62,7 +62,7 @@ Review 2's fixes are done and pushed. Waiting for CI and the third look.
   beside it. With it the owner's word on footsteps (done-when 11): a step at each stride walked, the figure's
   bob by the same stride (`StepTests`, 3). `owner.md` lists what the owner judges. 428 tests pass.
 
-- Review 2 (1 must, 2 should, 5 nits): `work-process` merged in (`eda1d21`) so the pull request has no
+- Review 2 (1 must, 2 should, 5 nits), commit `01eb951`, 430 tests: `work-process` merged in (`eda1d21`) so the pull request has no
   conflict and CI runs; the figure stands on the ground pressed into a wall (`Player.Striding`); the stopped
   sound is told once by `Running` (tested); the music's stop is a setting; a book's scores are checked and its
   instruments' copying tested. Answers in `answers-2.md`.

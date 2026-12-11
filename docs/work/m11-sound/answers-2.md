@@ -1,7 +1,6 @@
 # m11-sound: answers to review 2
 
-Each finding of `review-2.md`, and what was done. The merge is `eda1d21`; the fixes are in one commit after it
-(its id is in `progress.md`). For each fix below the fault was put back and the named test failed.
+Each finding of `review-2.md`, and what was done. The merge is `eda1d21`; the fixes are `01eb951`. For each fix below the fault was put back and the named test failed.
 
 ## Must fix
 
