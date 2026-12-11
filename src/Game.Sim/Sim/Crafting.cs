@@ -7,7 +7,9 @@
 // that what a click makes is decided by the simulation's own steps, and the interface's preview (Orders.Preview)
 // shows the bag as the making will leave it. It takes what the recipe needs from the slots (the lifted stack is
 // left alone), the bag's rows before the hotbar, and puts what is made into the bag as anything picked up goes
-// in; what finds no room is laid at the player's feet, and the player is told.
+// in; what finds no room is laid at the player's feet, and the player is told. It never takes what is worn
+// (the gear slots, Bag.FirstGear on). Each making trains crafting (Skills), given once the tick's orders are
+// done (Settle), whose level lets a station stand a little farther off; it shuts no recipe away.
 using Game.Content;
 using Game.Worlds;
 
@@ -15,7 +17,7 @@ namespace Game.Sim;
 
 public sealed class Crafting(GameSession s)
 {
-    /// <summary>How near a station must stand for what is made at it: from the player's middle to the station's, in tiles.</summary>
+    /// <summary>How near a station must stand for what is made at it, at crafting's first level: from the player's middle to the station's, in tiles. Each level of crafting adds to it (Skills).</summary>
     public const double Within = 4;
 
     /// <summary>
@@ -25,20 +27,47 @@ public sealed class Crafting(GameSession s)
     public bool StationNear(string station)
     {
         if (station.Length == 0) return true;
-        if (Tiles.Named(station) is not { } kind) return false;
-        double px = s.Player.Body.X, py = s.Player.Body.Y, reach = Within * World.TS;
+        return Tiles.Named(station) is { } kind && Nearest(kind) != null;
+    }
+
+    /// <summary>
+    /// The nearest tile within reach that holds a station some recipe is made at, or nothing: for the view,
+    /// which shows it beside the player while the crafting window is open. Ties go to the first in a fixed order.
+    /// </summary>
+    public (int X, int Y)? NearestStation()
+    {
+        (int X, int Y)? best = null;
+        double bestGap = double.MaxValue;
+        foreach (TileKind kind in stations)
+        {
+            if (Nearest(kind) is not { } at) continue;
+            double dx = (at.X + 0.5) * World.TS - s.Player.Body.X, dy = (at.Y + 0.5) * World.TS - s.Player.Body.Y;
+            if (dx * dx + dy * dy < bestGap) (best, bestGap) = (at, dx * dx + dy * dy);
+        }
+        return best;
+    }
+
+    // Every kind of tile some recipe is made at, in the order of the table.
+    static readonly TileKind[] stations = [.. Recipes.All.Where(r => !r.ByHand).Select(r => Tiles.Named(r.Station)!).Distinct()];
+
+    // The nearest tile of a kind within reach of the player's middle, or nothing; the first of the nearest, row by row.
+    (int X, int Y)? Nearest(TileKind kind)
+    {
+        double px = s.Player.Body.X, py = s.Player.Body.Y, reach = Within * World.TS * s.Player.Times(Skill.Crafting);
         int tx0 = (int)Math.Floor((px - reach) / World.TS), tx1 = (int)Math.Floor((px + reach) / World.TS);
         int ty0 = (int)Math.Floor((py - reach) / World.TS), ty1 = (int)Math.Floor((py + reach) / World.TS);
+        (int X, int Y)? best = null;
+        double bestGap = reach * reach;
         for (int ty = ty0; ty <= ty1; ty++)
         {
             for (int tx = tx0; tx <= tx1; tx++)
             {
                 if (s.World.GetTile(kind.Layer, tx, ty) != kind.Id) continue;
                 double dx = (tx + 0.5) * World.TS - px, dy = (ty + 0.5) * World.TS - py;
-                if (dx * dx + dy * dy <= reach * reach) return true;
+                if (dx * dx + dy * dy <= bestGap && (best == null || dx * dx + dy * dy < bestGap)) (best, bestGap) = ((tx, ty), dx * dx + dy * dy);
             }
         }
-        return false;
+        return best;
     }
 
     /// <summary>
@@ -56,6 +85,22 @@ public sealed class Crafting(GameSession s)
         }
         return null;
     }
+
+    /// <summary>
+    /// Gives the player the crafting experience of the makings carried out since it was last called: once the
+    /// orders of a tick are done (Orders), so that every making of a tick sees the one reach, as the preview
+    /// does (a level of crafting lets a station be farther off).
+    /// </summary>
+    public void Settle()
+    {
+        if (made == 0) return;
+        int amount = made * Skills.CraftExperience;
+        made = 0;
+        s.Player.Train(Skill.Crafting, amount);
+    }
+
+    // Things made by orders of this tick, not yet counted as experience (Settle). None between ticks.
+    int made;
 
     /// <summary>How many times over a recipe could be made from a bag now, up to `most`.</summary>
     public int CanMake(RecipeKind recipe, Bag bag, int most)
@@ -86,6 +131,7 @@ public sealed class Crafting(GameSession s)
         foreach ((string name, int count) in recipe.Needs) bag.TakeOut(Items.Named(name)!.Id, count * made, s.Player.Slot);
         int left = bag.Add(makes.Id, recipe.Count * made);
         if (!real) return;
+        this.made += made;
         double x = s.Player.Body.X, y = s.Player.Body.Y;
         s.Note(new Note(NoteKind.Made, Item: makes.Id, Count: recipe.Count * made));
         s.Sound("craft", x, y);

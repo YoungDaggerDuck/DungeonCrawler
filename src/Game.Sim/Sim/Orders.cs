@@ -37,6 +37,7 @@ public sealed class Orders(GameSession s)
         Order[] now = [.. waiting];
         waiting.Clear();
         foreach (Order order in now) CarryOut(order);
+        s.Crafting.Settle();
     }
 
     /// <summary>

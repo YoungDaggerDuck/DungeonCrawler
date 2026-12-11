@@ -1,5 +1,6 @@
 // Crafting in the simulation (Game.Sim's Crafting, decision 0036): a recipe takes what it needs and gives what
-// it makes; one made at a station needs that station within reach; what finds no room lies at the feet;
+// it makes, never what is worn; one made at a station needs that station within reach, which a level of crafting
+// stretches; each making trains crafting, once the tick's makings are done; what finds no room lies at the feet;
 // nothing is made or lost but what a recipe says; the preview shows a making before its tick; and a world with
 // makings in it saves, loads and plays on as one played straight through.
 using Engine;
@@ -116,6 +117,101 @@ public static class CraftingTests
         Check.Equal(0, bag.CountOf(Items.StoneSword), "Walked away to the far end of the room, the player cannot make at the workbench.");
         Check.That(play.Session.Crafting.StationNear(""), "What is made by hand is made anywhere.");
         Check.That(!play.Session.Crafting.StationNear("no-such-tile"), "A station there is no tile for is never near.");
+    }
+
+    [Test]
+    public static void EachMakingTrainsCrafting()
+    {
+        var play = new Play(Room);
+        Bag bag = play.Player.Bag;
+        bag.Add(Items.Wood, 20);
+        bag.Add(Items.Moss, 20);
+        play.Ask(Order.Craft(Id("torches"))).Step(GameSession.Tick);
+        Check.Equal(Skills.CraftExperience, play.Player.ExperienceIn(Skill.Crafting), "A making teaches crafting its experience, whatever it makes: two torches are one making.");
+        play.Ask(Order.Craft(Id("torches"), 5)).Step(GameSession.Tick);
+        Check.Equal(6 * Skills.CraftExperience, play.Player.ExperienceIn(Skill.Crafting), "Five times over are five makings.");
+        play.Ask(Order.Craft(Id("stone-pick"))).Step(GameSession.Tick);
+        Check.Equal(6 * Skills.CraftExperience, play.Player.ExperienceIn(Skill.Crafting), "A making refused teaches nothing.");
+        Check.That(Skills.All.Where(k => k.Skill != Skill.Crafting).All(k => play.Player.ExperienceIn(k.Skill) == 0), "And making teaches no other skill.");
+        Check.That(play.Notes.Any(n => n.Kind == NoteKind.LevelUp && n.Text == "Crafting is now level 2."), "Crafting's second level is told as a note.");
+    }
+
+    [Test]
+    public static void ALevelOfCraftingLetsAStationStandFartherOff()
+    {
+        var play = new Play(Room);
+        play.World.SetTile(TileLayer.Object, 9, 2, Tiles.Workbench);
+        play.Stand(9.5 - Crafting.Within - 0.1, 2.5);
+        Check.That(!play.Session.Crafting.StationNear("workbench") && play.Session.Crafting.NearestStation() == null,
+            "At crafting's first level, a workbench a little more than four tiles off is not near.");
+        play.Player.Train(Skill.Crafting, Skills.ExperienceFor(3));
+        Check.Equal(3, play.Player.LevelIn(Skill.Crafting), "The player is trained to crafting's third level.");
+        Check.That(play.Session.Crafting.StationNear("workbench"), "Then it is: a station is reached from 8% farther.");
+        Check.Equal<(int, int)?>((9, 2), play.Session.Crafting.NearestStation(), "And it is the nearest station.");
+        play.Stand(9.5 - Crafting.Within * (1 + 2 * Skills.CraftingPerLevel) - 0.05, 2.5);
+        Check.That(!play.Session.Crafting.StationNear("workbench"), "But no farther than that.");
+        play.World.SetTile(TileLayer.Object, 3, 2, Tiles.Workbench);
+        play.Stand(5.5, 2.5);
+        Check.Equal<(int, int)?>((3, 2), play.Session.Crafting.NearestStation(), "Of two workbenches near, the nearer is the nearest.");
+    }
+
+    [Test]
+    public static void EveryMakingOfATickSeesOneReachAsThePreviewDoes()
+    {
+        var play = new Play(Room);
+        Bag bag = play.Player.Bag;
+        bag.Add(Items.Wood, 20);
+        bag.Add(Items.Moss, 20);
+        bag.Add(Items.Stone, 20);
+        play.World.SetTile(TileLayer.Object, 9, 2, Tiles.Workbench);
+        play.Stand(9.5 - Crafting.Within * (1 + Skills.CraftingPerLevel / 2), 2.5);
+        play.Player.Train(Skill.Crafting, Skills.ExperienceFor(2) - 1);
+        Check.That(!play.Session.Crafting.StationNear("workbench"), "One short of crafting's second level, the workbench is just out of reach.");
+        // Torches by hand, which bring the second level, and then a stone pick at the workbench, in one tick.
+        play.Session.Orders.Add(Order.Craft(Id("torches")));
+        play.Session.Orders.Add(Order.Craft(Id("stone-pick")));
+        Bag foreseen = play.Session.Orders.Preview(bag);
+        int torches = foreseen.CountOf(Items.Torch), picks = foreseen.CountOf(Items.StonePick), wood = foreseen.CountOf(Items.Wood);
+        play.Step(GameSession.Tick);
+        Check.Equal(2, play.Player.LevelIn(Skill.Crafting), "The torches brought crafting's second level.");
+        Check.That(bag.CountOf(Items.Torch) == torches && bag.CountOf(Items.StonePick) == picks && bag.CountOf(Items.Wood) == wood,
+            $"The tick made what the preview showed ({bag.CountOf(Items.Torch)} torches and {bag.CountOf(Items.StonePick)} picks, foreseen {torches} and {picks}).");
+        Check.Equal(0, picks, "The level came once the tick's makings were done, so the pick was not made in it.");
+        play.Ask(Order.Craft(Id("stone-pick"))).Step(GameSession.Tick);
+        Check.Equal(1, bag.CountOf(Items.StonePick), "At the next tick it is: the workbench is in reach now.");
+    }
+
+    [Test]
+    public static void WhatIsWornIsNeverTakenForAMaking()
+    {
+        var play = new Play(Room);
+        Bag bag = play.Player.Bag;
+        bag.Put(Bag.FirstGear, new ItemStack(Items.MossHood, 1));
+        Check.That(bag[Bag.FirstGear] == new ItemStack(Items.MossHood, 1), "A moss hood is worn.");
+        bag.Add(Items.MossHood, 1);
+        Check.Equal(1, bag.CountInSlots(Items.MossHood), "What is worn is not counted as carried for a making.");
+        Check.Equal(1, bag.TakeOut(Items.MossHood, 2, play.Player.Slot), "Nor taken for one: only the hood carried.");
+        Check.That(bag[Bag.FirstGear] == new ItemStack(Items.MossHood, 1), "The hood worn is worn still.");
+    }
+
+    [Test]
+    public static void TheFirstThingsToWearAreMadeAtAWorkbench()
+    {
+        var play = new Play(Room);
+        Bag bag = play.Player.Bag;
+        bag.Add(Items.Wood, 10);
+        bag.Add(Items.Moss, 20);
+        bag.Add(Items.Stone, 10);
+        play.Ask(Order.Craft(Id("moss-hood"))).Step(GameSession.Tick);
+        Check.Equal(0, bag.CountOf(Items.MossHood), "With no workbench near, no hood is made.");
+        play.World.SetTile(TileLayer.Object, 4, 2, Tiles.Workbench);
+        foreach (string name in new[] { "moss-hood", "moss-tunic", "moss-leggings", "pebble-charm" })
+        {
+            play.Ask(Order.Craft(Id(name))).Step(GameSession.Tick);
+            Check.Equal(1, bag.CountOf(Items.Named(name)!.Id), $"At a workbench, the {name} is made.");
+        }
+        Check.That(bag.CountOf(Items.Wood) == 10 - 1 - 2 - 1 && bag.CountOf(Items.Moss) == 20 - 3 - 5 - 4 - 1 && bag.CountOf(Items.Stone) == 10 - 3,
+            "Of moss and wood, and stone for the charm, as the recipes say.");
     }
 
     [Test]

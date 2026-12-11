@@ -1,7 +1,10 @@
 // The table of recipes (decision 0036): what can be made, of what, and where. A recipe is a line here; making
 // it is the simulation's (Crafting), and the interface's crafting window shows the table in this order. The
 // first loop of the game runs through it (decision 0037): roots cut for wood and loose stones taken up make a
-// workbench by hand, and at a workbench a stone pick that breaks the stone a wooden pick rings off.
+// workbench by hand, and at a workbench a stone pick that breaks the stone a wooden pick rings off. The first
+// things to wear (decision 0034) are made there too, of the moss a mossback leaves, wood and stone: a hood, a
+// tunic, leggings and a charm of pebbles. Nothing is shut behind a level: making things trains crafting, whose
+// level lets a station be a little farther off (Skills).
 //
 // Nothing here makes more of anything than it takes, whatever is made from whatever (RecipeTests): no run of
 // makings can multiply an item.
@@ -17,6 +20,10 @@ public static class Recipes
         new() { Id = 3, Name = "stone-sword", Makes = "stone-sword", Needs = [("wood", 2), ("stone", 4)], Station = "workbench" },
         new() { Id = 4, Name = "fences", Makes = "fence", Count = 2, Needs = [("wood", 3)], Station = "workbench" },
         new() { Id = 5, Name = "wood-pick", Makes = "wood-pick", Needs = [("wood", 4)], Station = "workbench" },
+        new() { Id = 6, Name = "moss-hood", Makes = "moss-hood", Needs = [("moss", 3), ("wood", 1)], Station = "workbench" },
+        new() { Id = 7, Name = "moss-tunic", Makes = "moss-tunic", Needs = [("moss", 5), ("wood", 2)], Station = "workbench" },
+        new() { Id = 8, Name = "moss-leggings", Makes = "moss-leggings", Needs = [("moss", 4), ("wood", 1)], Station = "workbench" },
+        new() { Id = 9, Name = "pebble-charm", Makes = "pebble-charm", Needs = [("stone", 3), ("moss", 1)], Station = "workbench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);
