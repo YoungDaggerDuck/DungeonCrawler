@@ -264,7 +264,17 @@ public static class CommandTests
         Check.Equal("The Great Wall is solid rock: there is nowhere to stand.", Run(s, "/go great-wall").Text, "A band of solid rock is refused.");
         Check.Equal("Rimstone is solid rock: there is nowhere to stand.", Run(s, "/go rimstone").Text, "Rimstone too.");
         Check.Equal(NoteKind.Refused, Run(s, "/go nowhere").Kind, "And a name of no biome.");
+        Check.Equal("Rimstone is solid rock: there is nowhere to stand.", Run(s, "/go 0 -106").Text, "A place in a band is refused by its biome.");
+        Check.Equal("The Great Wall is solid rock: there is nowhere to stand.", Run(s, "/go 2000000000 -2000000000").Text, "And a place past the ring, however far.");
         Check.Equal((0, 0), TileOf(s), "None of them moved the player.");
+
+        // A place given in tiles: the nearest open ground of the biome there.
+        Note placed = Run(s, $"/go {there.X + 3} {there.Y - 2}");
+        Check.Equal(NoteKind.Reply, placed.Kind, $"/go to a place in tiles goes: {placed.Text}");
+        Check.Equal(plan.Rules.IndexOf("mossdeep"), plan.Map.At(TileOf(s).X, TileOf(s).Y).Biome, "To ground of the biome the place is in.");
+        Check.That(Math.Abs(TileOf(s).X - there.X - 3) <= Commands.GoSeeks && Math.Abs(TileOf(s).Y - there.Y + 2) <= Commands.GoSeeks, $"Near the place ({TileOf(s)}).");
+        Check.Equal(chance, s.Random.State, "It drew no chance.");
+        Run(s, "/go start");
 
         // Walled in round where it lands, it is refused, and the player stays; one tile opened, it lands there.
         for (int y = there.Y - GoReach; y <= there.Y + GoReach; y++)

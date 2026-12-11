@@ -1,10 +1,12 @@
-// /go (Commands.cs is the hub; decision 0048): takes the player to the middle of a biome, or back to the start.
-// It goes by the plan's map to the place, and by what generation would make there to open ground near it; it
+// /go (Commands.cs is the hub; decision 0048): takes the player to the middle of a biome, to a place given as two
+// whole numbers of tiles (a border, say), or back to the start. For a biome or a place it goes by the plan's map
+// to the biome there, and by what generation would make there to open ground of that biome near it; it
 // makes the world round that place as a jump does (Generation.EnsureAround); and it stands the player on the
 // nearest tile the world itself has open there, for the player may have built or dug since. It is refused for a
 // band of solid rock, which has nowhere to stand; before anything is made, if a part of the world there cannot
 // be read just now (IChunkKeeper.WaitsFor); and, after, if there is nowhere to stand. It draws no chance.
 
+using System.Globalization;
 using Engine;
 using Game.Gen;
 using Game.Worlds;
@@ -23,7 +25,7 @@ public sealed partial class Commands
     {
         if (rest.Length == 0)
         {
-            Refuse("Go where? /go mossdeep, or /go start.");
+            Refuse("Go where? /go mossdeep, /go 200 -40, or /go start.");
             return;
         }
         string name = string.Join(' ', rest);
@@ -42,7 +44,11 @@ public sealed partial class Commands
                 return;
             }
             (ushort Id, string Name, string Title)[] biomes = BiomeNames(plan);
-            if (Match(name, biomes) is not { } id)
+            (int X, int Y)? place = Place(rest);
+            int id;
+            if (place is { } p) id = plan.Map.At(p.X, p.Y).Biome;
+            else if (Match(name, biomes) is { } named) id = named;
+            else
             {
                 Refuse(NotFound("biome", name, biomes));
                 return;
@@ -54,10 +60,10 @@ public sealed partial class Commands
                 Refuse($"{title} is solid rock: there is nowhere to stand.");
                 return;
             }
-            (int mx, int my) = plan.Map.MiddleOf(id);
+            (int mx, int my) = place ?? plan.Map.MiddleOf(id);
             if (ChunkGen.OpenNear(plan, id, mx, my, GoSeeks) is not { } open)
             {
-                Refuse($"There is no open ground near the middle of {title}.");
+                Refuse(place is { } at ? $"There is no open ground of {title} near ({at.X}, {at.Y})." : $"There is no open ground near the middle of {title}.");
                 return;
             }
             target = open;
@@ -82,6 +88,13 @@ public sealed partial class Commands
         s.Player.StandAt((land.X + 0.5) * World.TS, (land.Y + 0.5) * World.TS);
         Reply($"You are in {title}, at ({land.X}, {land.Y}).");
     }
+
+    // A place given as two whole numbers of tiles, west to east and north to south, or nothing.
+    static (int X, int Y)? Place(string[] rest) =>
+        rest.Length == 2 && Whole(rest[0]) is { } x && Whole(rest[1]) is { } y ? (x, y) : null;
+
+    static int? Whole(string text) =>
+        int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int n) ? n : null;
 
     /// <summary>The biomes of a plan's tables, as /go and /find know them: by their place in the tables, name and title.</summary>
     static (ushort Id, string Name, string Title)[] BiomeNames(Plan plan) =>
