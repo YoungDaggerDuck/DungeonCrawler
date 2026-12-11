@@ -45,7 +45,7 @@ public static partial class Subjects
             Ui("title", "hud", Title(lettering, clay, newWorld: false)),
             Ui("title-new-world", "hud", Title(lettering, clay, newWorld: true)),
             Ui("hotbar", "hotbar", Part(onBlack, (int)layout.Hotbar.X, (int)layout.Hotbar.Y, (int)layout.Hotbar.W, (int)layout.Hotbar.H)),
-            Ui("bars", "bars", Part(onBlack, (int)layout.Health.X, (int)layout.Health.Y, (int)layout.Health.W, (int)layout.Health.H)),
+            Ui("bars", "bars", Part(onBlack, (int)layout.Hearts.X, (int)layout.Hearts.Y, (int)layout.Hearts.W, (int)(layout.Droplets.Bottom - layout.Hearts.Y))),
         };
         foreach (InterfacePicture picture in Enum.GetValues<InterfacePicture>())
             subjects.Add(Ui(picture.ToString().ToLowerInvariant(), "part", art.Interface(picture)));

@@ -8,7 +8,8 @@ namespace Engine.Input;
 /// <summary>Everything the hardware is doing at one moment.</summary>
 public sealed record InputFrame
 {
-    public IReadOnlySet<Keys> Keys { get; init; } = new HashSet<Keys>();
+    /// <summary>The keys down. A frame with none shares one empty set, so that making a frame makes no set.</summary>
+    public IReadOnlySet<Keys> Keys { get; init; } = System.Collections.Frozen.FrozenSet<Keys>.Empty;
 
     /// <summary>The pointer, in window pixels.</summary>
     public int MouseX { get; init; }

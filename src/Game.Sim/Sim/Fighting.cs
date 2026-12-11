@@ -89,7 +89,9 @@ public sealed class Fighting(GameSession s)
             if (tx * tx + ty * ty > reach * reach) continue;
             // In front of the striker: what is behind them is not hit, however wide the reach.
             if ((target.Body.X - striker.Body.X) * dirX + (target.Body.Y - striker.Body.Y) * dirY <= 0) continue;
-            if (Land(target, new Hit(blow.Harm, dirX * blow.Push, dirY * blow.Push, striker))) hits++;
+            // The player's blows harm more as their melee goes up a level (decision 0035).
+            double harm = blow.Harm * (striker is Player player ? player.Times(Skill.Melee) : 1);
+            if (Land(target, new Hit(harm, dirX * blow.Push, dirY * blow.Push, striker))) hits++;
         }
         return hits;
     }

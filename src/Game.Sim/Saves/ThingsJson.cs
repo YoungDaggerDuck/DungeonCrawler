@@ -11,6 +11,7 @@ using System.Text.Json;
 using Engine.Platform;
 using Game.Content;
 using Game.Sim;
+using Game.Worlds;
 
 namespace Game.Saves;
 
@@ -181,6 +182,11 @@ public static class ThingsJson
             w.WriteEndObject();
         }
         w.WriteEndArray();
+        Number(w, "glow", p.Glow);
+        w.WriteStartObject("skills");
+        foreach ((Skill skill, string name, _, _) in Skills.All) w.WriteNumber(name, p.Experience[(int)skill]);
+        w.WriteEndObject();
+        Number(w, "walked", p.Walked);
         if (!p.Lifted.IsEmpty)
         {
             w.WriteStartObject("lifted");
@@ -213,9 +219,9 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing");
+        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
-        var slots = new ItemStack[Bag.Slots];
+        var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
         foreach (JsonFields s in f.List("slots"))
         {
@@ -226,6 +232,7 @@ public static class ThingsJson
             if (slot < 0 || slot >= slots.Length) s.Notes.Lost($"{s.Where} was for the slot {slot}, which there is not, and its {count} of '{itemName}' were let go");
             else if (Items.Named(itemName) is not { } item || item.Id == Items.None) s.Notes.Lost($"{s.Where} held '{itemName}', which is not known any more, and was let go");
             else if (count <= 0) s.Notes.Lost($"{s.Where} held {count} of '{itemName}', and was let go");
+            else if (!Bag.Fits(slot, new ItemStack(item.Id, count))) s.Notes.Lost($"{s.Where} held '{itemName}' in the gear slot {slot}, which it is not worn in, and it was let go");
             else
             {
                 if (count > item.Stack) s.Notes.Lost($"{s.Where} held {count} of '{itemName}', more than a stack of {item.Stack}: the rest were let go");
@@ -261,6 +268,14 @@ public static class ThingsJson
             (int X, int Y)? tile = sw.Has("tileX") || sw.Has("tileY") ? (sw.Whole("tileX", 0), sw.Whole("tileY", 0)) : null;
             swing = new Swing(blow, sw.Whole("harm", 0), sw.Number("dirX", 0), sw.Number("dirY", 0), tile, Math.Max(0, sw.Number("in", 0)));
         }
+        // Glow, experience in each skill, and how far walked: a save from before them is full, untrained, and has walked none.
+        var experience = new int[Skills.All.Length];
+        if (f.Has("skills"))
+        {
+            JsonFields sk = f.Object("skills");
+            sk.OnlyKnown([.. Skills.All.Select(k => k.Name)]);
+            foreach ((Skill skill, string name, _, _) in Skills.All) experience[(int)skill] = Math.Max(0, sk.Whole(name, 0));
+        }
         var state = new PlayerState
         {
             X = f.Number("x", wake.X), Y = f.Number("y", wake.Y), VX = f.Number("vx", 0), VY = f.Number("vy", 0),
@@ -269,6 +284,8 @@ public static class ThingsJson
             Slot = f.Whole("slot", 0), Wait = Math.Max(0, f.Number("wait", 0)), SinceUse = f.Number("sinceUse", 10),
             DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots,
             Lifted = lifted, LiftedFrom = liftedFrom, Swing = swing,
+            Glow = Math.Clamp(f.Number("glow", GlowStore.Most), 0, GlowStore.Most), Experience = experience,
+            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS),
         };
         return (state, wake);
     }

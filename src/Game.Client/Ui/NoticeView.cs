@@ -1,7 +1,7 @@
 // Draws the notices (Notices.cs) in the band the layout gives them (Layout.Hud.cs): each a few lines of text
 // ringed dark, so it reads over anything (engine guide §9), centred, the newest first. A notice fades out in
-// its last second. Lines are broken between words to fit the band, and only whole lines that fit above any
-// open window are drawn.
+// its last second. Lines are broken between words to fit the band, as evenly as they fit (Lettering.Wrap), and
+// only whole lines that fit above any open window are drawn.
 
 using Engine.Graphics;
 using Game.Art;
@@ -12,16 +12,16 @@ public static class NoticeView
 {
     public static void Draw(IPainter painter, Lettering lettering, Layout layout, Notices notices, double bottom)
     {
-        int s = layout.Scale, i = 0;
+        int s = layout.Scale;
         double y = layout.Notices.Y;
-        foreach (string text in notices.Showing)
+        for (int i = 0; i < notices.Count; i++)
         {
-            double fade = notices.Fade(i++);
-            foreach (string line in lettering.Wrap(text, layout.Notices.W, s))
+            double fade = notices.Fade(i);
+            IReadOnlyList<(string Text, double Width)> lines = lettering.Wrap(notices.TextOf(i), layout.Notices.W, s);
+            for (int l = 0; l < lines.Count; l++)
             {
                 if (y + Layout.Line * s > bottom) return;
-                double x = layout.Notices.CenterX - lettering.Measure(line, s) / 2;
-                lettering.Write(painter, line, x, y + Layout.Line * s - 2 * s, s, InterfaceArt.Letters, fade);
+                lettering.Write(painter, lines[l].Text, layout.Notices.CenterX - lines[l].Width / 2, y + Layout.Line * s - 2 * s, s, InterfaceArt.Letters, fade);
                 y += Layout.Line * s;
             }
             y += 4 * s;

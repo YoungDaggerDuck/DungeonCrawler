@@ -19,7 +19,7 @@ public sealed partial class Interface
     public int ChosenRecipe { get; private set; }
 
     /// <summary>True while the crafting window is open, beside the bag.</summary>
-    public bool Crafting => Open.HasFlag(Open.Crafting);
+    public bool Crafting => (open & Open.Crafting) != 0;
 
     /// <summary>
     /// The recipe the crafting window speaks of, by its place in the table (CraftingView.Shown): the one pointed at,
@@ -36,8 +36,8 @@ public sealed partial class Interface
             else if (player.Alive) OpenCrafting();
             return Taken.None;
         }
-        bool interact = input.Pressed(Keys.E) || (!Open.HasFlag(Open.Bag) && input.Pressed(Buttons.A));
-        if (interact && !Open.HasFlag(Open.Bag) && player.Alive && StationAimedAt(player))
+        bool interact = input.Pressed(Keys.E) || ((open & Open.Bag) == 0 && input.Pressed(Buttons.A));
+        if (interact && (open & Open.Bag) == 0 && player.Alive && StationAimedAt(player))
         {
             OpenCrafting();
             return Taken.Interact;
@@ -55,7 +55,7 @@ public sealed partial class Interface
 
     void OpenCrafting()
     {
-        Open |= Open.Bag | Open.Crafting;
+        open |= Open.Bag | Open.Crafting;
         Relayout();
         Focus = Spot.Recipe(ChosenRecipe);
     }
@@ -73,18 +73,21 @@ public sealed partial class Interface
         if (input.Pressed(Buttons.A)) CraftingClick(Focus);
     }
 
-    // The gamepad's shoulders in the open bag: the right one opens the crafting window, or moves the focus to it;
-    // the left one moves it back to the slot of the bag it left. Neither changes the slot held.
+    // The gamepad's shoulders in the open bag: the left one swaps the page above the bag (the gear or the skills);
+    // the right one opens the crafting window, or takes the focus to it, or back to the slot of the bag it left.
+    // Neither changes the slot held.
     void ShoulderFocus(InputState input)
     {
-        if (input.Pressed(Buttons.RightShoulder))
+        if (input.Pressed(Buttons.LeftShoulder)) SkillsPage = !SkillsPage;
+        if (!input.Pressed(Buttons.RightShoulder)) return;
+        if (Focus.Kind is SpotKind.Recipe or SpotKind.MakeButton)
         {
-            if (Focus.Kind == SpotKind.Slot) slotLeft = Focus;
-            if (!Crafting) OpenCrafting();
-            else Focus = Spot.Recipe(ChosenRecipe);
-        }
-        else if (input.Pressed(Buttons.LeftShoulder) && Focus.Kind is SpotKind.Recipe or SpotKind.MakeButton)
             Focus = slotLeft;
+            return;
+        }
+        if (Focus.Kind == SpotKind.Slot) slotLeft = Focus;
+        if (!Crafting) OpenCrafting();
+        else Focus = Spot.Recipe(ChosenRecipe);
     }
 
     // The slot of the bag the focus was on when the right shoulder took it to the crafting window.

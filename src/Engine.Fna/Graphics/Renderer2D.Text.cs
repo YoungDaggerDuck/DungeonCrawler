@@ -4,7 +4,8 @@
 // full. The hub is Renderer2D.cs.
 //
 // Upright text sits on whole pixels: its baseline is rounded, and each glyph is painted for the quarter-pixel
-// its pen falls on. Under a scale, glyphs are painted at the scaled size, so text is never stretched.
+// its pen falls on. Under a scale, glyphs are painted at the scaled size, so text is never stretched. Writing a
+// line makes nothing new: the font lays it out into a struct (OntoScreen).
 
 using Engine.Text;
 
@@ -33,28 +34,30 @@ public sealed partial class Renderer2D
         if (upright)
         {
             // Placed straight onto the screen's pixels.
-            int baseline = Num.RoundToInt(oy);
             Target.State.M = Affine.Identity;
-            end = font.Layout(text, size * scale, outline * scale, ox, (glyph, penX, _) =>
-            {
-                if (glyph.Picture is { } picture)
-                    SubmitImage(Glyphs, picture, 0, 0, picture.Width, picture.Height,
-                        penX + glyph.Left, baseline + glyph.Top, picture.Width, picture.Height, packed);
-            });
-            end -= ox;
+            var onto = new OntoScreen(this, Num.RoundToInt(oy), packed);
+            end = font.Layout(text, size * scale, outline * scale, ox, ref onto) - ox;
         }
         else
         {
             // Turned or mirrored: laid out along a line and put through the transform without its scale.
             Target.State.M = new Affine(m.A / scale, m.B / scale, m.C / scale, m.D / scale, ox, oy);
-            end = font.Layout(text, size * scale, outline * scale, 0, (glyph, penX, _) =>
-            {
-                if (glyph.Picture is { } picture)
-                    SubmitImage(Glyphs, picture, 0, 0, picture.Width, picture.Height,
-                        penX + glyph.Left, glyph.Top, picture.Width, picture.Height, packed);
-            });
+            var onto = new OntoScreen(this, 0, packed);
+            end = font.Layout(text, size * scale, outline * scale, 0, ref onto);
         }
         Target.State.M = m;
         return end / scale;
+    }
+
+    // The glyphs of a line put into the batch from the glyphs' atlas, the baseline at `baseline`. A struct, so
+    // that writing a line makes nothing new (Engine.Core's IGlyphSink).
+    readonly struct OntoScreen(Renderer2D renderer, int baseline, uint packed) : IGlyphSink
+    {
+        public void Place(Glyph glyph, int x, int quarter)
+        {
+            if (glyph.Picture is { } picture)
+                renderer.SubmitImage(renderer.Glyphs, picture, 0, 0, picture.Width, picture.Height,
+                    x + glyph.Left, baseline + glyph.Top, picture.Width, picture.Height, packed);
+        }
     }
 }

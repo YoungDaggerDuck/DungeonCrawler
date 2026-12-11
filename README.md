@@ -18,15 +18,17 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
 `--seed n` plays a fresh world of that seed at once that is never saved.
 
 - W A S D walks. The pointer aims. The left button uses what is held. 1 to 0 and the wheel choose the slot.
-- Tab opens your bag. Click a stack to lift it and click a slot to put it down; the right button takes half
-  or puts one; shift and a click moves a stack between the hotbar and the bag; click outside to throw it.
-- C opens the crafting window beside the bag: click a recipe, then Make. Some things are made by hand,
+- Tab opens your inventory. Click a stack to lift it and click a slot to put it down; the right button takes
+  half or puts one; shift and a click moves a stack between the hotbar and the rest, or puts on what is worn;
+  click outside to throw it. Above it, the Gear and Skills tabs: what you wear, and what you have got better at.
+- C opens the crafting window beside the inventory: click a recipe, then Make. Some things are made by hand,
   others at a workbench: aim at one and press E.
+- Your health is the hearts at the top left; the droplets beneath are your Glow.
 - Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`).
 - Escape pauses, and from there you can make the interface larger or smaller, save and go to the title, or
   save and quit.
-- A gamepad works too: Back opens the bag, the right shoulder (in the open bag) the crafting window, the
-  d-pad and A, X, Y and B work them, Start pauses.
+- A gamepad works too: Back opens the inventory, the d-pad and A, X, Y and B work it, the left shoulder swaps
+  the gear and the skills, the right shoulder goes to and from the crafting window, Start pauses.
 - You start in a torch-lit hall with a pick, eight torches, a sword and a bow.
 - Hold the left button on earth to dig it, and walk over what falls. Stone is too hard for this pick.
 - Cut roots with the pick for wood, and take up loose stones even with bare hands. Six wood and two stone make

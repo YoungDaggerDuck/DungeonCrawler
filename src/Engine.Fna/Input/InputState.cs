@@ -9,9 +9,16 @@
 // one from the real hardware through FNA, with what was typed: FNA raises each character as it comes
 // (TextInputEXT), and they are gathered until the frame is read.
 //
+// A press of a mouse button shorter than a frame still counts (guide §9): FNA raises each button going down
+// (Mouse.ClickedEXT), and a button that went down since the last frame counts as down for this one, even if it
+// was let go again before the frame was read. A key has no such event in FNA, only its state each frame, so a
+// key pressed and let go within one frame is lost; what is typed is not, since text comes as events
+// (decision 0028).
+//
 // A key or a button held repeats (guide §9): Repeated is true on the frame it goes down, and then once each
-// thirtieth of a second after it has been held for 0.45 s. That needs the frame's length, so Feed and Read
-// take it.
+// thirtieth of a second after it has been held for 0.45 s; Repeats counts them, so that a frame longer than a
+// thirtieth of a second loses none. That needs the frame's length, so Feed and Read take it. Text typed repeats
+// at the system's own rate, as in any field where one types (decision 0030).
 
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -32,30 +39,32 @@ public sealed class InputState
     readonly Dictionary<Keys, (double Now, double Before)> keysHeld = [];
     readonly Dictionary<Buttons, (double Now, double Before)> buttonsHeld = [];
 
-    // What FNA has raised as typed since the last frame was read.
+    // What FNA has raised as typed since the last frame was read, and the mouse's buttons that went down since then.
     readonly System.Text.StringBuilder typing = new();
     bool listening;
+    int wentDown;
 
     /// <summary>Takes in this frame's input, and how long the frame was in seconds. What was "now" becomes "before".</summary>
     public void Feed(InputFrame frame, double seconds = 1.0 / 60)
     {
         before = now;
         now = frame;
-        Hold(keysHeld, now.Keys, seconds);
-        var buttons = new List<Buttons>();
+        // Nothing here is made anew a frame (decision 0028): a set read as it is, a dictionary kept in place.
+        if (now.Keys is HashSet<Keys> set)
+            foreach (Keys key in set) Hold(keysHeld, key, seconds);
+        else
+            foreach (Keys key in now.Keys) Hold(keysHeld, key, seconds);
+        // Removing while going through a dictionary is allowed in .NET.
+        foreach (Keys key in keysHeld.Keys)
+            if (!now.Keys.Contains(key)) keysHeld.Remove(key);
         foreach (Buttons button in PadButtonsKnown)
-            if ((now.PadButtons & button) != 0) buttons.Add(button);
-        Hold(buttonsHeld, buttons, seconds);
+            if ((now.PadButtons & button) != 0) Hold(buttonsHeld, button, seconds);
+            else buttonsHeld.Remove(button);
     }
 
-    // Keeps how long each thing held has been held: from 0 on the frame it went down.
-    static void Hold<T>(Dictionary<T, (double Now, double Before)> held, IEnumerable<T> down, double seconds) where T : notnull
-    {
-        var still = new HashSet<T>(down);
-        foreach (T gone in held.Keys.Where(k => !still.Contains(k)).ToList()) held.Remove(gone);
-        foreach (T thing in still)
-            held[thing] = held.TryGetValue(thing, out var was) ? (was.Now + seconds, was.Now) : (0, -1);
-    }
+    // Keeps how long a thing held has been held: from 0 on the frame it went down.
+    static void Hold<T>(Dictionary<T, (double Now, double Before)> held, T thing, double seconds) where T : notnull =>
+        held[thing] = held.TryGetValue(thing, out var was) ? (was.Now + seconds, was.Now) : (0, -1);
 
     /// <summary>
     /// Reads the hardware, and how long the frame was. If the window is not active, everything counts as let
@@ -66,11 +75,13 @@ public sealed class InputState
         if (!listening)
         {
             TextInputEXT.TextInput += typed => typing.Append(typed);
+            Mouse.ClickedEXT += button => wentDown |= 1 << button;
             listening = true;
         }
         if (!active)
         {
             typing.Clear();
+            wentDown = 0;
             Feed(new InputFrame { MouseX = now.MouseX, MouseY = now.MouseY, Wheel = now.Wheel }, seconds);
             return;
         }
@@ -79,20 +90,23 @@ public sealed class InputState
         GamePadState pad = GamePad.GetState(PlayerIndex.One, GamePadDeadZone.None);
         Buttons buttons = 0;
         if (pad.IsConnected)
-            foreach (Buttons button in Enum.GetValues<Buttons>())
+            foreach (Buttons button in PadButtonsKnown)
                 if (pad.IsButtonDown(button)) buttons |= button;
         Feed(new InputFrame
         {
             Keys = new HashSet<Keys>(keys.GetPressedKeys()),
             MouseX = mouse.X, MouseY = mouse.Y,
-            LeftButton = mouse.LeftButton == ButtonState.Pressed, RightButton = mouse.RightButton == ButtonState.Pressed,
-            MiddleButton = mouse.MiddleButton == ButtonState.Pressed, Wheel = mouse.ScrollWheelValue,
+            // FNA counts SDL's buttons from 0: the left, the middle, the right.
+            LeftButton = mouse.LeftButton == ButtonState.Pressed || (wentDown & 1) != 0,
+            RightButton = mouse.RightButton == ButtonState.Pressed || (wentDown & 4) != 0,
+            MiddleButton = mouse.MiddleButton == ButtonState.Pressed || (wentDown & 2) != 0, Wheel = mouse.ScrollWheelValue,
             PadConnected = pad.IsConnected,
             LeftX = pad.ThumbSticks.Left.X, LeftY = -pad.ThumbSticks.Left.Y,
             RightX = pad.ThumbSticks.Right.X, RightY = -pad.ThumbSticks.Right.Y,
-            RightTrigger = pad.Triggers.Right, PadButtons = buttons, Typed = typing.ToString(),
+            RightTrigger = pad.Triggers.Right, PadButtons = buttons, Typed = typing.Length == 0 ? "" : typing.ToString(),
         }, seconds);
         typing.Clear();
+        wentDown = 0;
     }
 
     public bool Down(Keys key) => now.Keys.Contains(key);
@@ -136,6 +150,12 @@ public sealed class InputState
 
     public double RightTrigger => now.RightTrigger;
 
+    /// <summary>The right trigger counts as held when pulled further than this.</summary>
+    public const double TriggerAt = 0.5;
+
+    /// <summary>True while the right trigger is pulled further than TriggerAt.</summary>
+    public bool TriggerHeld => now.RightTrigger > TriggerAt;
+
     public bool Down(Buttons button) => (now.PadButtons & button) != 0;
     public bool Pressed(Buttons button) => (now.PadButtons & button) != 0 && (before.PadButtons & button) == 0;
     public bool Released(Buttons button) => (now.PadButtons & button) == 0 && (before.PadButtons & button) != 0;
@@ -144,13 +164,23 @@ public sealed class InputState
     public string Typed => now.Typed;
 
     /// <summary>True on the frame a key goes down, and then once each repeat while it is held (RepeatAfter, RepeatsPerSecond).</summary>
-    public bool Repeated(Keys key) => keysHeld.TryGetValue(key, out var held) && Repeats(held);
+    public bool Repeated(Keys key) => Repeats(key) > 0;
 
     /// <summary>The same for a button of the gamepad.</summary>
-    public bool Repeated(Buttons button) => buttonsHeld.TryGetValue(button, out var held) && Repeats(held);
+    public bool Repeated(Buttons button) => Repeats(button) > 0;
 
-    // Down this frame, or a repeat fell between the time held before this frame and now.
-    static bool Repeats((double Now, double Before) held) => held.Before < 0 || RepeatsBy(held.Now) > RepeatsBy(held.Before);
+    /// <summary>
+    /// How many times a key held counts this frame: once on the frame it goes down, then once for each repeat
+    /// that fell within the frame, so that a slow frame loses none (more than one only below 30 frames a second).
+    /// </summary>
+    public int Repeats(Keys key) => keysHeld.TryGetValue(key, out var held) ? Count(held) : 0;
+
+    /// <summary>The same for a button of the gamepad.</summary>
+    public int Repeats(Buttons button) => buttonsHeld.TryGetValue(button, out var held) ? Count(held) : 0;
+
+    // Down this frame, or the repeats that fell between the time held before this frame and now.
+    static int Count((double Now, double Before) held) =>
+        held.Before < 0 ? 1 : (int)Math.Min(int.MaxValue, RepeatsBy(held.Now) - RepeatsBy(held.Before));
 
     // How many repeats there have been by a time held: none before RepeatAfter, then one each 1/30 s from it.
     static long RepeatsBy(double held) => held < RepeatAfter - 1e-9 ? 0 : (long)Math.Floor((held - RepeatAfter + 1e-9) * RepeatsPerSecond) + 1;

@@ -18,10 +18,14 @@ public static class Items
     public const ushort WoodSword = 6;
     public const ushort WoodBow = 7;
     public const ushort Moss = 8;
-    public const ushort Wood = 9;
-    public const ushort StonePick = 10;
-    public const ushort StoneSword = 11;
-    public const ushort Workbench = 12;
+    public const ushort MossHood = 9;
+    public const ushort MossTunic = 10;
+    public const ushort MossLeggings = 11;
+    public const ushort PebbleCharm = 12;
+    public const ushort Wood = 13;
+    public const ushort StonePick = 14;
+    public const ushort StoneSword = 15;
+    public const ushort Workbench = 16;
 
     public static readonly ItemKind[] All =
     [
@@ -36,6 +40,11 @@ public static class Items
         new() { Id = WoodSword, Name = "wood-sword", Title = "Wooden sword", Stack = 1, Swing = 0.6, Blow = "sword" },
         new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.3, Shoots = "arrow" },
         new() { Id = Moss, Name = "moss", Title = "Moss", Plural = "Moss" },
+        // The first things to wear (decision 0034): moss felted thick, and a charm. Armour by feel.
+        new() { Id = MossHood, Name = "moss-hood", Title = "Moss hood", Stack = 1, Wear = Wear.Head, Armour = 2 },
+        new() { Id = MossTunic, Name = "moss-tunic", Title = "Moss tunic", Stack = 1, Wear = Wear.Body, Armour = 4 },
+        new() { Id = MossLeggings, Name = "moss-leggings", Title = "Moss leggings", Plural = "Moss leggings", Stack = 1, Wear = Wear.Legs, Armour = 3 },
+        new() { Id = PebbleCharm, Name = "pebble-charm", Title = "Pebble charm", Stack = 1, Wear = Wear.Trinket, Armour = 1 },
         // Cut from roots: what a workbench, torches, fences and the handles of tools are made of (Recipes.cs).
         new() { Id = Wood, Name = "wood", Title = "Wood", Plural = "Wood" },
         // Each strike takes 140 less stone's threshold of 81 from its health of 445: stone in eight strikes, earth

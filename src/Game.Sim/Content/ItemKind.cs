@@ -40,4 +40,10 @@ public sealed record ItemKind
 
     /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
     public string Shoots { get; init; } = "";
+
+    /// <summary>Where it is worn: the one kind of gear slot it fits. None for what is only carried.</summary>
+    public Wear Wear { get; init; }
+
+    /// <summary>Worn, how much it takes off what hits the player (engine guide §8.5: base − 0.75 × armour, never under a quarter).</summary>
+    public int Armour { get; init; }
 }

@@ -51,7 +51,7 @@ public static class CraftingView
             painter.DrawImage(well, at.X, at.Y, at.W, at.H);
             ItemKind need = Items.Named(recipe.Needs[i].Item)!;
             SlotView.Icon(painter, art, layout, need.Id, at);
-            string count = recipe.Needs[i].Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string count = Figures.Of(recipe.Needs[i].Count);
             Rgba colour = bag.CountInSlots(need.Id) >= recipe.Needs[i].Count ? Enough : InterfaceArt.Warning;
             lettering.Write(painter, count, at.Right - 2 * s - lettering.Measure(count, s), at.Bottom - 2 * s, s, colour);
         }
@@ -61,9 +61,10 @@ public static class CraftingView
         string where = Where(recipe, near);
         Rect line = layout.StationLine;
         double y = line.Y;
-        foreach (string part in lettering.Wrap(where, line.W, s).Take(Layout.StationLines))
+        IReadOnlyList<(string Text, double Width)> parts = lettering.Wrap(where, line.W, s);
+        for (int i = 0; i < parts.Count && i < Layout.StationLines; i++)
         {
-            lettering.Write(painter, part, line.X, y + Layout.Line * s - 2 * s, s, near ? InterfaceArt.Letters : InterfaceArt.Warning);
+            lettering.Write(painter, parts[i].Text, line.X, y + Layout.Line * s - 2 * s, s, near ? InterfaceArt.Letters : InterfaceArt.Warning);
             y += Layout.Line * s;
         }
 
@@ -91,17 +92,23 @@ public static class CraftingView
 
     /// <summary>Where a recipe is made, as the window says it: by hand, at a station, or that none is near.</summary>
     public static string Where(RecipeKind recipe, bool stationNear) =>
-        recipe.ByHand ? "By hand" : stationNear ? $"At {Crafting.Article(StationTitle(recipe))}" : $"No {StationTitle(recipe)} near";
+        recipe.ByHand ? "By hand" : stationNear ? atStation[recipe.Id] : noStation[recipe.Id];
+
+    // What is said of where each recipe is made, made once: the window is drawn every frame, and makes nothing new.
+    static readonly string[] atStation = [.. Recipes.All.Select(r => $"At {Crafting.Article(StationTitle(r))}")];
+    static readonly string[] noStation = [.. Recipes.All.Select(r => $"No {StationTitle(r)} near")];
 
     /// <summary>The colour of a count of what is needed when enough of it is carried.</summary>
     public static Rgba Enough => Palette.Leaf[4];
 
-    /// <summary>What a recipe makes, in words: its title for one, "2 torches" for more.</summary>
-    public static string Said(RecipeKind recipe)
+    /// <summary>What a recipe makes, in words: its title for one, "2 torches" for more. Made once for each recipe.</summary>
+    public static string Said(RecipeKind recipe) => said[recipe.Id];
+
+    static readonly string[] said = [.. Recipes.All.Select(r =>
     {
-        ItemKind made = Items.Named(recipe.Makes)!;
-        return recipe.Count == 1 ? made.Title : made.Counted(recipe.Count);
-    }
+        ItemKind made = Items.Named(r.Makes)!;
+        return r.Count == 1 ? made.Title : made.Counted(r.Count);
+    })];
 
     static ushort Made(RecipeKind recipe) => Items.Named(recipe.Makes)!.Id;
 

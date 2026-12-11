@@ -1,6 +1,7 @@
 // Finding a kind from what was typed into the console (Commands.cs is the hub): its exact name, then its title,
 // either in any case, then the name typed with spaces for its dashes, then the beginning of one name or title
-// alone. What matches nothing is refused with the names nearest to it, by how many letters differ.
+// alone. What begins the names of several is refused with those names, to choose from; what matches nothing,
+// with the names nearest to it, by how many letters differ.
 
 using Game.Content;
 
@@ -48,28 +49,67 @@ public sealed partial class Commands
     }
 
     /// <summary>
-    /// The lines a line typed so far could be completed to, by its last word: a command's name after the /,
-    /// else the name of an item, a creature or a tile, or a word /find knows. In the table's order, each once.
+    /// The lines a line typed so far could be completed to, by its last word: a command's name after the /;
+    /// after a command, what that command takes there (an item for /give, a creature for /spawn, what /find
+    /// knows, "pass" for /time, a command for /help), and nothing where it takes a number or nothing more. In
+    /// the table's order, each once.
     /// </summary>
     public static IReadOnlyList<string> Complete(string line)
     {
         int cut = line.LastIndexOf(' ') + 1;
         string before = line[..cut], word = line[cut..].ToLowerInvariant();
+        string[] words = Words(line[..cut]);
         IEnumerable<string> names;
         if (cut == 0)
         {
             if (!word.StartsWith('/')) return [];
             names = All.Select(c => "/" + c.Name);
         }
-        else names = ItemNames.Concat(CreatureNames).Concat(TileNames).Select(k => k.Name).Append("chamber").Append("start");
+        else
+        {
+            // Only the first word after the command is a name: a count, or anything after one, is not completed.
+            if (words.Length != 1 || !words[0].StartsWith('/')) return [];
+            names = words[0][1..].ToLowerInvariant() switch
+            {
+                "give" => ItemNames.Select(k => k.Name),
+                "spawn" => CreatureNames.Select(k => k.Name),
+                "find" => TileNames.Concat(CreatureNames).Concat(ItemNames).Select(k => k.Name).Append("chamber").Append("start"),
+                "time" => ["pass"],
+                "help" => All.Select(c => c.Name),
+                _ => [],
+            };
+        }
         return [.. names.Where(n => n.StartsWith(word, StringComparison.Ordinal) && n != word).Distinct().Select(n => before + n)];
     }
 
-    // A refusal for a name that means nothing: "There is no item 'stne'. Did you mean stone?"
-    static string NotFound(string what, string typed, IEnumerable<string> names)
+    /// <summary>The names of the kinds whose name or title begins with what was typed, in the table's order, each once.</summary>
+    public static IReadOnlyList<string> Begun(string typed, IEnumerable<(ushort Id, string Name, string Title)> kinds)
     {
-        string? near = Near(typed, names).FirstOrDefault();
+        string t = typed.Trim().ToLowerInvariant(), dashed = t.Replace(' ', '-');
+        if (t.Length == 0) return [];
+        return [.. kinds.Where(k => k.Name.StartsWith(dashed, StringComparison.Ordinal) || k.Title.ToLowerInvariant().StartsWith(t, StringComparison.Ordinal))
+            .Select(k => k.Name).Distinct()];
+    }
+
+    /// <summary>The most names a refusal lists to choose from.</summary>
+    public const int MostListed = 6;
+
+    // A refusal for a name that means no one kind: "'wood' could be wood-pick, wood-sword or wood-bow." when it
+    // begins the names of several; else "There is no item 'stne'. Did you mean stone?"
+    static string NotFound(string what, string typed, IEnumerable<(ushort Id, string Name, string Title)> kinds)
+    {
+        IReadOnlyList<string> begun = Begun(typed, kinds);
+        if (begun.Count > 1) return $"'{typed.Trim()}' could be {Listed(begun)}.";
+        string? near = Near(typed, kinds.Select(k => k.Name)).FirstOrDefault();
         return near == null ? $"There is no {what} '{typed}'." : $"There is no {what} '{typed}'. Did you mean {near}?";
+    }
+
+    // Names as a sentence lists them: "a, b or c"; past the most, the first few and how many more.
+    static string Listed(IReadOnlyList<string> names)
+    {
+        if (names.Count > MostListed)
+            return string.Join(", ", names.Take(MostListed - 1)) + $" or one of {names.Count - (MostListed - 1)} more";
+        return names.Count == 1 ? names[0] : string.Join(", ", names.Take(names.Count - 1)) + " or " + names[^1];
     }
 
     /// <summary>How many letters must be put in, taken out or changed to make one word the other.</summary>

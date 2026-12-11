@@ -23,6 +23,12 @@ public enum Taken
     /// <summary>The gamepad's buttons for use and the hotbar: a window is open, and the pad works it. The sticks still walk and aim.</summary>
     Pad = 16,
 
+    /// <summary>The sticks: the chat is typed into, and the player stands still.</summary>
+    Sticks = 32,
+
+    /// <summary>The right trigger: it was held as a window opened or the game paused, and is not the world's until let go.</summary>
+    Trigger = 64,
+
     /// <summary>The press of E (or the pad's A) that opened a station's window: it is not the player's to interact with.</summary>
-    Interact = 32,
+    Interact = 128,
 }

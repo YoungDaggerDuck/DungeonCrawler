@@ -43,15 +43,28 @@ What each change added, newest first. Kept up to date with each change.
   button; shift moves a stack across; a number key over a slot swaps it with the hotbar; drag and drop; a
   click outside the bag throws what is lifted, which waits 2 s before it can be taken up. A lifted stack is
   saved. The gamepad works it: Back opens it, the d-pad moves a focus, A, X and Y act, B shuts it.
-- The heads-up display: health, the hotbar as sunken wells with a pale rim on the slot held, the name of what
-  is held for a moment, notes of what was taken up, no room, and a tile too hard for the tool.
+- The heads-up display: health as ten hearts, each part full as it is, and under them the droplets of Glow,
+  the player's second store, which fills back by itself (decision 0033; `/glow` says or sets it); the hotbar as
+  sunken wells with a pale rim on the slot held, the name of what is held for a moment, notes of what was
+  taken up, no room (said once), a tile too hard for the tool, and a level gained.
+- The inventory has no title; above it a page with two tabs (a click or a shoulder of the gamepad swaps them):
+  **gear** — head, body, legs, two trinkets and four enchantments, each slot taking only what is worn there,
+  worn armour counting where a hit lands (decision 0034), and a first moss hood, tunic and leggings and a
+  pebble charm to wear — or **skills** — digging, melee, ranged and walking, learnt by doing them, each level
+  giving a little more (decision 0035). All of it saved and hashed.
+- No window but the pause menu covers the player: the chat stops short of the middle, and while the inventory
+  is open the camera eases the player into the part of the window it leaves free.
 - Chat and the developer's console (decision 0030): `/give`, `/spawn`, `/time`, `/time pass`, `/find`, `/help`;
   history, Tab completion, paste; a place found is marked in the world.
 - Pausing (decision 0031): Escape or Start; a menu to go on, make the interface larger or smaller, or save and
   quit; no ticks while paused and none caught up; saved once on pausing.
-- A painted pointer as the system's cursor; typed text, key repeat and the clipboard in the engine's input.
+- A painted pointer as the system's cursor; typed text, key repeat (counted, so a slow frame loses none) and
+  the clipboard in the engine's input; a click shorter than a frame still counts.
+- A frame of the interface makes nothing new for the collector: kept figures and lines, text laid out into a
+  struct, flags tested without boxing.
 - The art lab's interface group: the interface painted on the CPU beside the first reference's hotbar and bars,
-  measures shown and never scored, three rules, and a sheet (`interface.png`). Round A in `docs/art/log.md`.
+  measures shown and never scored, three rules measured on what is drawn, and a sheet (`interface.png`).
+  Rounds A and B in `docs/art/log.md`.
 - Item and creature kinds have plurals for sentences; `Drop`, `ItemStack`, `InputFrame` and `MouseButton` are
   files of their own.
 

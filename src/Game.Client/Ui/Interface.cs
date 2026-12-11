@@ -27,8 +27,15 @@ public sealed partial class Interface
     /// <summary>The interface-size setting: −2 to 2 steps from the world's scale. The pause menu changes it.</summary>
     public int SizeSetting { get; set; }
 
-    public Open Open { get; private set; }
-    public bool Paused => Open.HasFlag(Open.Paused);
+    // Which windows are open; the page above the bag is kept apart, so that it is remembered while the bag is shut.
+    Open open;
+
+    /// <summary>Which windows are open, and with the bag, whether its page shows the skills.</summary>
+    public Open Open => open | ((open & Open.Bag) != 0 && SkillsPage ? Open.Skills : Open.None);
+
+    /// <summary>True when the page above the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
+    public bool SkillsPage { get; private set; }
+    public bool Paused => (Open & Open.Paused) != 0;
 
     public Chat Chat { get; } = new();
     public Notes Notes { get; } = new();
@@ -67,7 +74,8 @@ public sealed partial class Interface
     /// <summary>True while text is typed into the chat: the window turns the system's text input on.</summary>
     public bool Typing => Chat.IsOpen && !Paused;
 
-    double markedFor;
+    // How long a place found is still marked, and the seconds it has been marked for its blinking: neither runs while paused.
+    double markedFor, markClock;
     int heldSlot = -1;
     ushort heldItem;
 
@@ -98,7 +106,7 @@ public sealed partial class Interface
                 break;
             case NoteKind.Found:
                 Chat.Add(note.Text, note.Kind, Clock);
-                (Marked, markedFor) = ((note.X, note.Y), MarkShown);
+                (Marked, markedFor, markClock) = ((note.X, note.Y), MarkShown, 0);
                 break;
             default:
                 Notes.Take(note);
@@ -111,7 +119,11 @@ public sealed partial class Interface
     {
         Clock += seconds;
         Notes.Tick(seconds);
-        markedFor -= seconds;
+        if (!Paused)
+        {
+            markedFor -= seconds;
+            markClock += seconds;
+        }
         if (markedFor <= 0) Marked = null;
         HeldFor = HeldFor - seconds < 1e-9 ? 0 : HeldFor - seconds;
         if (session == null) return;

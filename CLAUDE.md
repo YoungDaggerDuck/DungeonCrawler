@@ -19,11 +19,12 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   walls (§5.9: 0014 and 0021), outlines (§6: 0015). Saving follows §8.9 with decisions 0024 (the files, what
   is and is not saved, a save that did not finish), 0025 (JSON read field by field) and 0026 (the world put
   away: §8.6's active area, and a keeper of chunks). The interface follows §9 with decisions 0027 (one layout,
-  its scale), 0028 (orders, what the interface takes), 0029 (the bag), 0030 (chat and the console), 0031
-  (pausing) and 0032 (how it looks: proposed, the owner's to judge). Crafting follows decisions 0036
-  (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose stones, a
-  workbench, a stone pick; rimstone; generation version 2), 0038 (the title menu, `Running`) and 0039 (the
-  crafting window beside the bag).
+  its scale, the player never covered), 0028 (orders, what the interface takes), 0029 (the bag), 0030 (chat
+  and the console), 0031 (pausing) and 0032 (how it looks: proposed, the owner's to judge); the owner's
+  asking with 0033 (hearts and Glow), 0034 (gear, armour, enchantments) and 0035 (skills). Crafting follows
+  decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
+  stones, a workbench, a stone pick; rimstone; generation version 2), 0038 (the title menu, `Running`) and
+  0039 (the crafting window beside the inventory).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -61,16 +62,17 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
-  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the bag:
-  a click lifts a stack and puts it down, the right button takes half or puts one, shift and a click moves it
-  between the hotbar and the bag, a number key over a slot swaps it with the hotbar, a click outside throws.
-  C opens the crafting window beside the bag: click a recipe, then Make; E aimed at a workbench opens it
-  there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /) opens the chat;
-  `/help` lists the console's commands. Escape shuts what is open, else pauses (and saves); leave for the
-  title or quit from the pause menu, or close the window. A press begun on the title is the new world's
-  interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk and
-  aim, the right trigger uses, Back opens the bag, the d-pad, A, X, Y and B work it, the right shoulder in the
-  open bag opens the crafting window (with the bag shut it steps the hotbar), Start pauses.
+  are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the
+  inventory: a click lifts a stack and puts it down, the right button takes half or puts one, shift and a click
+  moves it between the hotbar and the rest (or puts on what is worn), a number key over a slot swaps it with the
+  hotbar, a click outside throws. Above it, the Gear and Skills tabs. C opens the crafting window beside the
+  inventory: click a recipe, then Make; E aimed at a workbench opens it there. Roots give wood to a pick, loose
+  stones give stone to bare hands. Enter (or /) opens the chat; `/help` lists the console's commands. Escape
+  shuts what is open, else pauses (and saves); leave for the title or quit from the pause menu, or close the
+  window. A press begun on the title is the new world's interface's until it is let go, so it never reaches
+  the world. A gamepad works too: the sticks walk and aim, the right trigger uses, Back opens the inventory,
+  the d-pad, A, X, Y and B work it, the left shoulder swaps the page, the right shoulder goes to and from the
+  crafting window (with the inventory shut it steps the hotbar), Start pauses.
 - The game: `build/bin/Game.Client/release/sandbox`. It starts at the title menu: Continue goes on with the
   world played last in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or
   the one saved most lately if the settings do not say; New world begins one of a name and a seed. A world is
@@ -245,6 +247,15 @@ files that show them. A new pattern is written into it in the same pull request.
   the rock beside them (`ChunkGen.Rock`, then `Litter`). `ChunkGen.Make` and `ChunkGen.Tile` must agree. Every
   start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no new
   player is ever stuck: `GenTests` checks it against the recipes over 600 seeds.
+- **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
+  is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
+  next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name
+  and numbers are in `GlowStore` alone (the owner may rename it).
+- **No window but the pause menu covers the player** (decision 0027): a window that cannot keep off the middle
+  says what it leaves free (`Layout.Free`), and the camera eases the player there; `CoverTests` checks it.
+- **A frame of the interface makes nothing new.** Test a flag with `&`, never `Enum.HasFlag` (it boxes until the
+  JIT optimises the method); keep what is drawn each frame (`Figures`, `Lettering.Wrap`); a line of text is laid
+  out into a struct (`IGlyphSink`). `InterfaceCostTests` fails a frame that allocates.
 - **The console draws no chance, and notes are never read back.** A command that needed chance would make two
   runs differ; a note is for the interface alone.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test

@@ -5,6 +5,7 @@
 
 using Engine;
 using Engine.Platform;
+using Game.Art;
 using Engine.Testing;
 using Game.Client;
 using Game.Content;
@@ -206,11 +207,129 @@ public static class InterfaceTests
         Check.That(unsaved.Playing.Notices.Showing.Contains(Playing.NotKept), "Pausing a world that is never saved says so.");
     }
 
+    [Test]
+    public static void APlaceFoundIsMarkedWhereItIsDrawnAndHeldStillWhilePaused()
+    {
+        Hands h = NewHands();
+        h.Say("/find stone wall").Frame();
+        Check.That(h.Interface.Marked is { } m && h.World.IsWall(m.X, m.Y), "A stone wall was found and marked.");
+        (int x, int y) = h.Interface.Marked!.Value;
+        Rect at = h.Interface.MarkAt(h.View)!.Value;
+        int s = h.View.S;
+        Check.Equal((double)h.View.TileY(y) - Look.TopRise * s - 2 * s, at.Y, "A wall's mark is round its top, TopRise up the screen from its square, where it is drawn.");
+        Check.Equal((x, y), h.View.TileAt(h.World, at.CenterX, at.CenterY), "So the middle of the mark is that wall, as the pointer finds it there.");
+
+        h.Tap(Keys.Escape).For(Interface.MarkShown + 1);
+        Check.That(h.Interface.MarkAt(h.View) == null, "Paused, the mark is not drawn under the veil.");
+        Check.That(h.Interface.Marked != null, "And its time does not run while paused.");
+        h.Tap(Keys.Escape).Frame();
+        Check.That(h.Interface.MarkAt(h.View) != null, "It shows again as the game goes on.");
+        h.For(Interface.MarkShown);
+        Check.That(h.Interface.Marked == null, "Its ten seconds run out in play.");
+    }
+
+    [Test]
+    public static void ALongLineTypedShowsThePartAboutTheCaretWithinItsField()
+    {
+        var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
+        var editor = new LineEditor();
+        string words = string.Concat(Enumerable.Repeat("/give stone 5 and more words ", 8));
+        editor.Type(words, () => "", _ => []);
+        const int s = 2;
+        double room = 120 * s;
+        string typed = editor.Text;
+        Check.Equal(LineEditor.Longest, typed.Length, "A line typed is kept to the longest a line may be.");
+        (string part, double caret) = ChatView.Fitted(lettering, editor, room, s);
+        Check.That(lettering.Measure(part, s) <= room + 0.5 && part.Length > 0 && typed.EndsWith(part, StringComparison.Ordinal),
+            $"With the caret at the end of a long line, its end shows, and no wider than the field ({lettering.Measure(part, s)} of {room}).");
+        Check.Near(lettering.Measure(part, s), caret, 1, "The caret is at the end of what shows.");
+        editor.Type(LineEditor.Home.ToString(), () => "", _ => []);
+        (part, caret) = ChatView.Fitted(lettering, editor, room, s);
+        Check.That(typed.StartsWith(part, StringComparison.Ordinal) && part.Length > 0 && part.Length < typed.Length && lettering.Measure(part, s) <= room + 0.5,
+            "With the caret at the start, the start shows, and what is after it stops at the field's edge: none spills past it.");
+        Check.Equal(0.0, caret, "And the caret is at the field's left.");
+        for (int i = 0; i < 40; i++) editor.Move(1);
+        (part, caret) = ChatView.Fitted(lettering, editor, room, s);
+        Check.That(lettering.Measure(part, s) <= room + 0.5 && caret <= room && caret > 0, "In the middle, the caret shows inside the field.");
+    }
+
+    [Test]
+    public static void AChoiceOfSizeThatWouldChangeNothingDoesNothing()
+    {
+        // At the least window the interface is already as large as fits: "larger" can do nothing, and says so.
+        var h = new Hands(NewGame.Start(1), wide: Layout.LeastWidth, high: Layout.LeastHeight);
+        h.Tap(Keys.Escape);
+        int scale = h.Layout.Scale;
+        Check.That(!PauseView.Does(h.Layout, 1) && PauseView.Does(h.Layout, 2), "Interface larger is drawn as doing nothing; smaller is not.");
+        h.ClickAt(h.Layout.PauseButtons[1]);
+        Check.That(h.Interface.SizeSetting == 0 && !h.Interface.SizeChanged && h.Layout.Scale == scale, "Clicked, it changes neither the setting nor the scale.");
+        h.ClickAt(h.Layout.PauseButtons[2]);
+        Check.That(h.Interface.SizeSetting == -1 && h.Layout.Scale == scale - 1, "Smaller makes it smaller.");
+        Check.That(!PauseView.Does(h.Layout, 2), "And then can go no smaller.");
+        h.ClickAt(h.Layout.PauseButtons[2]);
+        Check.Equal(-1, h.Interface.SizeSetting, "So clicked again, it keeps the setting where the scale last changed.");
+        h.ClickAt(h.Layout.PauseButtons[1]);
+        Check.That(h.Interface.SizeSetting == 0 && h.Layout.Scale == scale, "Larger brings it back at once.");
+    }
+
+    [Test]
+    public static void APauseWhileASaveIsBeingWrittenSavesWhenItHasFinished()
+    {
+        using var temp = new TempFolder("pause-busy");
+        var storage = new Storage(temp.Folder);
+        using OpenedWorld opened = SavedGame.Begin(storage, 1, "w");
+        var h = new Hands(opened.Session, saving: opened.Saving);
+        h.For(0.5);
+        bool waited = false;
+        for (int tries = 0; tries < 20 && !waited; tries++)
+        {
+            Settle(opened.Saving);
+            int finished = opened.Saving.Finished;
+            Check.That(h.Playing.Save(), "A save is begun, as every 45 s of play begins one.");
+            h.Down(Keys.Escape).Frame();
+            Check.That(h.Interface.Paused, "The game pauses while it is written.");
+            // Seen waiting at least once: the save was still being written as the game paused.
+            waited = h.Playing.SaveWaits;
+            Settle(opened.Saving);
+            h.Up(Keys.Escape).Frame();
+            Settle(opened.Saving);
+            Check.That(!h.Playing.SaveWaits, "Once the save being written has finished, the one wanted on pausing is begun, paused as the game is.");
+            Check.Equal(finished + 2, opened.Saving.Finished, "Two saves were written: the one being written, and the pause's after it; none was skipped.");
+            h.Tap(Keys.Escape);
+            Check.That(!h.Interface.Paused, "And the game goes on.");
+        }
+        Check.That(waited, "In twenty tries, a save was being written as the game paused at least once, and the pause's waited for it.");
+    }
+
     // Waits for a save being written, and puts it into effect.
     static void Settle(Saving saving)
     {
         while (saving.Busy) Thread.Sleep(2);
         saving.Poll();
+    }
+
+    [Test]
+    public static void TheGearPageSwapsToTheSkillsByATabOrAShoulder()
+    {
+        Hands h = NewHands();
+        h.Tap(Keys.Tab).Frame();
+        Layout l = h.Layout;
+        Check.That(h.Interface.Open.HasFlag(Open.Bag) && !h.Interface.SkillsPage, "The bag opens on the gear.");
+        Rect headSlot = l.Slots[Bag.FirstGear];
+        Check.Equal(Spot.Slot(Bag.FirstGear), l.At(headSlot.CenterX, headSlot.CenterY, h.Interface.Open), "The gear's slots can be pointed at.");
+
+        h.ClickAt(l.Tabs[1]);
+        Check.That(h.Interface.SkillsPage && h.Interface.Open.HasFlag(Open.Skills), "A click on the second tab shows the skills.");
+        Check.That(l.At(headSlot.CenterX, headSlot.CenterY, h.Interface.Open).Kind != SpotKind.Slot, "Where the gear was, no slot can be clicked while the skills show.");
+        h.ClickAt(l.Tabs[0]);
+        Check.That(!h.Interface.SkillsPage, "A click on the first shows the gear again.");
+
+        h.Press(Buttons.LeftShoulder);
+        Check.That(h.Interface.SkillsPage, "The gamepad's left shoulder swaps to the skills.");
+        h.Press(Buttons.LeftShoulder);
+        Check.That(!h.Interface.SkillsPage, "And swaps back (the right one goes to and from the crafting window).");
+        h.Tap(Keys.Tab).Frame();
+        Check.That(!h.Interface.Open.HasFlag(Open.Bag) && !h.Interface.Open.HasFlag(Open.Skills), "Shut, neither page is open.");
     }
 
     [Test]
@@ -233,8 +352,9 @@ public static class InterfaceTests
         h.Press(Buttons.Y);
         Check.That(h.Player.Bag[1].IsEmpty && h.Player.Bag[31].Count == 8, "Y moves the stack into the bag, onto its kind.");
         int held = h.Player.Slot;
-        h.Press(Buttons.RightShoulder).Press(Buttons.LeftShoulder).Press(Buttons.LeftShoulder);
+        h.Press(Buttons.RightShoulder).Press(Buttons.RightShoulder).Press(Buttons.LeftShoulder).Press(Buttons.LeftShoulder);
         Check.Equal(held, h.Player.Slot, "While the bag is open, the shoulders leave the slot held alone.");
+        Check.That(h.Interface.Crafting && h.Interface.Focus.Kind == SpotKind.Slot, "The right shoulder went to the crafting window and back to the slot it left.");
         h.Press(Buttons.DPadUp).Press(Buttons.A);
         Check.Equal(8, h.Player.Bag.Lifted.Count, "Lifted again from the bag.");
         h.Press(Buttons.Start);

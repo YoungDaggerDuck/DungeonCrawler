@@ -35,4 +35,11 @@ public readonly record struct PlayerState
 
     /// <summary>A blow begun and not yet landed.</summary>
     public Swing? Swing { get; init; }
+
+    /// <summary>Glow, from 0 to its most (Content's GlowStore).</summary>
+    public double Glow { get; init; }
+
+    /// <summary>Experience in each skill, by the order of Content's Skills; and art pixels walked since walking last gave some.</summary>
+    public int[] Experience { get; init; }
+    public double Walked { get; init; }
 }

@@ -28,7 +28,8 @@ beside its executable, into `fonts/`.
 ## The layers
 
 Inside `Game.Sim` and `Game.Client` the layers are folders, and a lower one never names a higher one
-(`tests/Game/LayersTests.cs` reads the source to check the simulation's):
+(`tests/Game/LayersTests.cs` reads the source to check the simulation's, and
+`LayoutTests.TheClientsLayersNeverCallUp` the client's):
 
 ```
 Game.Sim/Content     what things are: tables of records. Data only            Tiles.cs, TileKind.cs
@@ -40,8 +41,8 @@ Game.Sim/Saves       worlds kept in files: opening, saving, region files        
 Game.Client/Art      every picture of a thing, painted in code                ArtLibrary.cs is the one door
 Game.Client/Art/Terrain  ground and walls, painted from the world             TerrainPainter.cs, TerrainLooks.cs
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
-Game.Client/Input    keys, mouse and gamepad turned into the player's intents   Controls.cs
-Game.Client/Ui       the interface, drawn from a layout                         HotbarLayout.cs, HotbarView.cs
+Game.Client/Ui       the interface, drawn from one layout; it acts on input first  Layout.cs, Interface.cs, BagView.cs
+Game.Client/Input    what the interface did not take, turned into intents       Controls.cs (reads Ui's Taken)
 Game.Client/Program  the game without its window, the window, the command line  Playing.cs, App.cs, Ticker.cs
 ```
 
@@ -297,6 +298,29 @@ interface-size setting, kept until either changes. Drawing, clicking (`Layout.At
 `Lettering`, so the interface paints alike on the screen and on a picture of the CPU (tests, the art lab).
 Shown by: `src/Game.Client/Ui/Layout.cs` and its parts, `Interface.Draw.cs`, `Lettering.cs`, `tests/Game/LayoutTests.cs`.
 
+### No window but the pause menu covers the player
+
+The chat stops short of the middle of the window; while the inventory and the page above it are open, the
+camera eases the player into the part of the window they leave free (`Layout.Free`, `Camera.Lead`). A new
+window says what it leaves free, or keeps off the middle; `CoverTests` checks every size.
+Shown by: `src/Game.Client/Ui/Layout.World.cs`, `Layout.Chat.cs`, `src/Game.Client/Rendering/Camera.cs`, `tests/Game/CoverTests.cs`.
+
+### A frame makes nothing new
+
+What is drawn every frame is made once and kept: counts and levels as words (`Figures`), lines broken and their
+widths (`Lettering.Wrap`), the gamepad's focus lists; a line of text is laid out into a struct (`IGlyphSink`)
+rather than a closure; flags are tested with `&`, since `Enum.HasFlag` boxes until the JIT optimises a method.
+`InterfaceCostTests` counts what a frame with the bag open allocates.
+Shown by: `src/Game.Client/Ui/Figures.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `tests/Game/InterfaceCostTests.cs`.
+
+### What is worn and what is learnt are the bag's and the player's
+
+Gear slots are slots of the bag after its forty (`Bag.FirstGear`), each taking only what is worn there
+(`ItemKind.Wear`); the bag's rules cover them. Skills are the player's experience by use (`Player.Train`), a
+level worked out from it by the table (`Skills.LevelOf`). Glow is the player's, its name and numbers in one
+file (`GlowStore`). All are saved with defaults and hashed.
+Shown by: `src/Game.Sim/Sim/Bag.cs`, `Content/Wear.cs`, `Content/Skills.cs`, `Content/GlowStore.cs`, `tests/Game/GearTests.cs`, `SkillTests.cs`, `GlowTests.cs`.
+
 ### The interface acts first, and says what it took
 
 Each frame the interface reads the input before anything else (`Interface.Update`), opens and shuts windows,
@@ -338,7 +362,8 @@ Shown by: `src/Game.Sim/Sim/Note.cs`, `src/Game.Client/Ui/Notes.cs`, `Chat.cs`.
 ### The developer's console is the simulation's
 
 A command is a line of the chat that begins with a /, sent as an order; the session carries it out and answers
-with a note. Each command is a file of its own, found from a table; kinds are found by name, title or beginning.
+with a note. Each command is a file of its own, chosen by a switch on its first word; kinds are found by name,
+title or beginning, and a beginning of several is answered with them to choose from.
 No command draws from the random source.
 Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts, `tests/Game/CommandTests.cs`.
 

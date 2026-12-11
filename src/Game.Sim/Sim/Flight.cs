@@ -112,7 +112,11 @@ public sealed class Flight(GameSession s)
             if (met != null)
             {
                 shot.Struck.Add(met);
-                s.Fighting.Land(met, new Hit(shot.Kind.Harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner));
+                // The player's shots harm more as their ranged skill goes up, and teach it when they land (decision 0035).
+                Player? player = shot.Owner as Player;
+                double harm = shot.Kind.Harm * (player?.Times(Skill.Ranged) ?? 1);
+                if (s.Fighting.Land(met, new Hit(harm, shot.DirX * shot.Kind.Push, shot.DirY * shot.Kind.Push, shot.Owner)))
+                    player?.Train(Skill.Ranged, Skills.RangedExperience);
                 if (shot.Kind.Pierces) continue;
                 if (shot.BouncesLeft <= 0) return true;
                 // Off the round edge of its circle.

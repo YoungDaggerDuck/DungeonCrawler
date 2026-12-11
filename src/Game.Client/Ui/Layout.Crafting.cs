@@ -1,5 +1,7 @@
-// The crafting window (Layout.cs is the hub): a panel beside the open bag, to its right, its foot level with
-// the bag's, so that it never covers the middle of the window where the player stands (decision 0039). It has
+// The crafting window (Layout.cs is the hub): a panel beside the open bag, to its right, in the strip kept for
+// it (Beside, Layout.Bag.cs), its foot level with the bag's; the player is drawn left of the bag (Free,
+// Layout.World.cs), so the window never covers them (decision 0039). The gap between the bag and it is the
+// interface's too (CraftingGap), so a click there with a stack lifted throws nothing. It has
 // no title, as the bag has none: it is what it is. From the top: the recipes, a well each, three to a row, in
 // the order of the table (Game.Content's Recipes); the name of the recipe the window speaks of; what that
 // recipe needs, a well each, with how many it takes; where it can be made (by hand, at a workbench, or that
@@ -19,7 +21,7 @@ public sealed partial class Layout
     public const int CraftColumns = 3, MostNeeds = 3, StationLines = 2;
 
     /// <summary>The crafting panel's width, and the gap between it and the bag's, in art pixels.</summary>
-    public const int CraftWide = CraftColumns * SlotSize + (CraftColumns - 1) * Gap + 2 * Pad, CraftGap = 4;
+    public const int CraftWide = CraftColumns * SlotSize + (CraftColumns - 1) * Gap + 2 * Pad, CraftGap = Gap;
 
     /// <summary>
     /// The width, in art pixels, that the bag and the crafting window beside it need when the bag is in the middle of
@@ -28,6 +30,9 @@ public sealed partial class Layout
     public const int CraftingNeedWide = RowWide + 2 * (Pad + CraftGap + CraftWide + Edge);
 
     public Rect CraftingPanel { get; private set; }
+
+    /// <summary>The gap between the bag's panel and the crafting window's: the interface's, not the world's.</summary>
+    public Rect CraftingGap { get; private set; }
 
     /// <summary>Each recipe's well, by its place in the table.</summary>
     public Rect[] RecipeWells { get; } = new Rect[Recipes.Count];
@@ -52,9 +57,11 @@ public sealed partial class Layout
         int rows = (Recipes.Count + CraftColumns - 1) / CraftColumns;
         int high = Pad + rows * SlotSize + (rows - 1) * Gap + 3 + Line + SlotSize + 2 + StationLines * Line + 2
             + 2 * ButtonHigh + Gap + Pad;
-        int left = rowLeft + RowWide + Pad + CraftGap, bottom = rowTop + SlotSize + Pad, top = bottom - high;
+        int bagRight = rowLeft + RowWide + Pad;
+        int left = bagRight + CraftGap, bottom = rowTop + SlotSize + Pad, top = bottom - high;
         int inner = CraftWide - 2 * Pad, x = left + Pad;
         CraftingPanel = At(left, top, CraftWide, high);
+        CraftingGap = At(bagRight, top, CraftGap, high);
         int y = top + Pad;
         for (int i = 0; i < RecipeWells.Length; i++)
             RecipeWells[i] = At(x + i % CraftColumns * (SlotSize + Gap), y + i / CraftColumns * (SlotSize + Gap), SlotSize, SlotSize);
@@ -68,9 +75,6 @@ public sealed partial class Layout
         MakeButtons[0] = At(x, y, inner, ButtonHigh);
         MakeButtons[1] = At(x, y + ButtonHigh + Gap, inner, ButtonHigh);
     }
-
-    /// <summary>True if, with these open, the notes column would lie under the crafting window: then it waits, as under the chat.</summary>
-    public bool NotesUnderCrafting(Open open) => open.HasFlag(Open.Crafting) && Notes.Intersects(CraftingPanel);
 
     /// <summary>True if the crafting window lies wholly inside the window beside the bag: always, in a layout made for it.</summary>
     public bool CraftingFits => CraftingPanel.X >= 0 && CraftingPanel.Y >= 0 && CraftingPanel.Right <= Width && CraftingPanel.Bottom <= Height;

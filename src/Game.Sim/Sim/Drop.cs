@@ -26,4 +26,11 @@ public sealed class Drop
 
     /// <summary>How old it must be, in seconds, before it can be taken up: longer for one thrown out of the bag.</summary>
     public double TakenAfter = Drops.TakenAfter;
+
+    /// <summary>
+    /// True once the player, near enough to take it up, has been told there is no room for it: they are told
+    /// once, not every tick, and again only after they have gone out of reach of it. It decides only a note,
+    /// which nothing reads back, so it is neither saved nor hashed.
+    /// </summary>
+    public bool ToldNoRoom;
 }

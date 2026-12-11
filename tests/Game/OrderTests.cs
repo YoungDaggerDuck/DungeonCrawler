@@ -124,33 +124,42 @@ public static class OrderTests
                 AimX = s.Player.Body.X + dice.Between(-30.0, 30.0), AimY = s.Player.Body.Y + dice.Between(-30.0, 30.0),
                 UseHeld = dice.Chance(0.4), Slot = tick % 20 == 0 ? dice.Below(4) : null,
             };
+            // Nothing is struck from tick 380 to 820, nor from 1000 to 1500, so that the tiles struck before have
+            // healed (5 s) while the drop thrown at 700 still waits to be taken up (2 s), and while the time let
+            // pass at 1300 runs: there are moments to save each.
+            if (tick is (>= 380 and <= 820) or (>= 1000 and <= 1500)) s.Input.UseHeld = false;
             if (Math.Abs(s.Player.Body.X) > 5 * TS) s.Input.MoveX = -Math.Sign(s.Player.Body.X);
             if (Math.Abs(s.Player.Body.Y) > 4 * TS) s.Input.MoveY = -Math.Sign(s.Player.Body.Y);
             if (tick == 10) s.Orders.Add(Order.Command("/give stone 30"));
             if (tick == 15) s.Orders.Add(Order.Command("/give moss 7"));
             if (tick % 200 == 50) s.Orders.Add(Order.Click(4 + tick / 200 % 3));      // lifts, and leaves it lifted for a while
             if (tick % 200 == 170) s.Orders.Add(Order.Click(20 + tick / 200 % 7));    // puts it down in the bag
-            if (tick == 620) s.Orders.Add(Order.Throw(one: true));
+            if (tick == 650 && s.Player.Bag.Lifted.IsEmpty && s.Player.Bag.SlotOf(Items.Stone) is int stone and >= 0)
+                s.Orders.Add(Order.Click(stone));                                          // the stones lifted
+            if (tick == 700) s.Orders.Add(Order.Throw(one: true));                         // and one of them thrown
             if (tick == 900) s.Orders.Add(Order.Command("/spawn mossback 2"));
             if (tick == 1300) s.Orders.Add(Order.Command("/time pass 3s"));
             if (tick == 1700) s.Orders.Add(Order.PutBack());
         }
 
         GameSession straight = NewGame.Start(1);
-        var hashes = new Dictionary<int, (ulong Hash, bool Lifted, bool Passing)>();
+        var hashes = new Dictionary<int, (ulong Hash, bool Lifted, bool Passing, bool Thrown)>();
         for (int tick = 0; tick < Ticks; tick++)
         {
             Script(straight, tick);
             straight.Step();
             if (straight.Flight.All.Count == 0 && straight.Digging.Count == 0 && straight.Orders.Waiting.Count == 0)
-                hashes[tick + 1] = (straight.Hash(), !straight.Player.Bag.Lifted.IsEmpty, straight.Passing > 0);
+                hashes[tick + 1] = (straight.Hash(), !straight.Player.Bag.Lifted.IsEmpty, straight.Passing > 0,
+                    straight.Drops.All.Any(d => d.TakenAfter == Drops.ThrownTakenAfter && d.Age < d.TakenAfter));
         }
         ulong end = straight.Hash();
-        // A moment with a stack lifted, one while time passes, and one plain.
+        // A moment with a stack lifted, one while time passes, one while a thrown drop still waits to be taken
+        // up, and one plain.
         int lifted = hashes.Where(h => h.Value.Lifted && h.Key > 300).Select(h => h.Key).Min();
+        int thrown = hashes.Where(h => h.Value.Thrown).Select(h => h.Key).Min();
         int passing = hashes.Where(h => h.Value.Passing).Select(h => h.Key).Min();
         int plain = hashes.Where(h => !h.Value.Lifted && !h.Value.Passing && h.Key > 1800).Select(h => h.Key).Min();
-        foreach (int at in new[] { lifted, passing, plain })
+        foreach (int at in new[] { lifted, thrown, passing, plain })
         {
             using var temp = new TempFolder("orders");
             var storage = new Storage(temp.Folder);

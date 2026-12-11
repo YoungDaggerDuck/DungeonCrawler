@@ -3,10 +3,14 @@
 // lifted stack back; taking things up onto stacks, then into the hotbar, then the bag; throwing; and that no
 // run of moves, however long and however random, makes or loses an item.
 
+using System.Buffers;
+using System.Text.Json;
 using Engine;
+using Engine.Platform;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
 
@@ -199,6 +203,9 @@ public static class BagTests
         play.Step(1);
         Check.Equal(4, play.Session.Drops.All.Single().Count, "A drop with no room in the bag stays on the ground.");
         Check.That(play.Notes.Any(n => n.Kind == NoteKind.NoRoom && n.Item == Items.Earth && n.Count == 4), "And the player is told there is no room for it.");
+        Check.Equal(1, play.Notes.Count(n => n.Kind == NoteKind.NoRoom), "Once, though they stand by it for a second: not every tick.");
+        play.Walk(1, 0).Step(0.5).Walk(-1, 0).Step(0.5).Walk(0, 0).Step(0.2);
+        Check.Equal(2, play.Notes.Count(n => n.Kind == NoteKind.NoRoom), "Gone out of reach of it and come back, they are told again.");
         play.Player.Bag.Take(7, 99);
         Check.That(play.StepUntil(() => play.Session.Drops.All.Count == 0, 2), "Once there is room, it is taken up.");
         Check.That(play.Notes.Any(n => n.Kind == NoteKind.Took && n.Item == Items.Earth && n.Count == 4), "And the player is told what they took.");
@@ -254,16 +261,135 @@ public static class BagTests
         }
         Check.That(moves == 90_000 && thrown > 1000 && putBack > 1000, $"The runs moved {moves} times, threw {thrown} times and put back {putBack} times.");
 
-        static Dictionary<ushort, int> Totals(Play play)
+    }
+
+    [Test]
+    public static void NoRunOfManyMovesATickNearlyFullAndWornMakesOrLosesAnItem()
+    {
+        var map = new TextMap("############", "#..........#", "#....@.....#", "#..........#", "############");
+        ushort[] kinds = [Items.Earth, Items.Stone, Items.Torch, Items.Moss, Items.WoodPick, Items.WoodSword, Items.MossHood, Items.MossTunic, Items.MossLeggings, Items.PebbleCharm];
+        int ticks = 0, orders = 0, given = 0, deaths = 0, reloaded = 0, onGear = 0, worn = 0;
+        for (int seed = 1; seed <= 120; seed++)
         {
-            var totals = new Dictionary<ushort, int>();
+            var play = new Play(map, seed);
+            var dice = new Mulberry32((uint)seed * 2246822519u);
             Bag bag = play.Player.Bag;
-            for (int i = 0; i < Bag.Slots; i++)
-                if (!bag[i].IsEmpty) totals[bag[i].Item] = totals.GetValueOrDefault(bag[i].Item) + bag[i].Count;
-            if (!bag.Lifted.IsEmpty) totals[bag.Lifted.Item] = totals.GetValueOrDefault(bag.Lifted.Item) + bag.Lifted.Count;
-            foreach (Drop drop in play.Session.Drops.All)
-                totals[drop.Item] = totals.GetValueOrDefault(drop.Item) + drop.Count;
-            return totals;
+            // All but a few slots full, of every kind there is to carry, and some pieces worn.
+            int free = dice.Below(4);
+            for (int i = 0; i < Bag.Slots - free; i++)
+            {
+                ushort item = kinds[dice.Below(kinds.Length)];
+                bag.Put(i, new ItemStack(item, dice.Below(Items.Of(item).Stack) + 1));
+            }
+            for (int g = 0; g < Bag.GearSlots; g++)
+                if (dice.Chance(0.4) && Piece(Bag.GearWear[g]) is { } piece) bag.Put(Bag.FirstGear + g, new ItemStack(piece, 1));
+            var totals = Totals(play);
+            for (int step = 0; step < 250; step++)
+            {
+                // One to four orders a tick, on any slot, the gear's too; now and then a command that gives.
+                for (int n = dice.Below(4); n >= 0; n--)
+                {
+                    int slot = dice.Below(Bag.AllSlots + 2) - 1;
+                    if (slot >= Bag.FirstGear) onGear++;
+                    Order order = dice.Below(12) switch
+                    {
+                        < 4 => Order.Click(slot, dice.Chance(0.4)),
+                        4 or 5 => Order.QuickMove(slot),
+                        6 => Order.Swap(slot, dice.Below(Bag.Hotbar + 1)),
+                        7 => Order.Throw(dice.Chance(0.5)),
+                        8 => Order.PutBack(),
+                        9 => Order.Click(Bag.FirstGear + dice.Below(Bag.GearSlots), dice.Chance(0.3)),
+                        10 => Order.Click(dice.Below(Bag.Slots), false),
+                        _ => Give(),
+                    };
+                    play.Ask(order);
+                    orders++;
+                }
+                // Now and then the player dies, and wakes later; now and then the bag is saved and read back.
+                if (dice.Chance(0.004) && play.Player.Alive)
+                {
+                    play.Player.Health = 0;
+                    deaths++;
+                }
+                play.Walk(dice.Below(3) - 1, dice.Below(3) - 1).AimAt(dice.Between(1.0, 11.0), dice.Between(1.0, 4.0));
+                play.Session.Step();
+                ticks++;
+                if (dice.Chance(0.02))
+                {
+                    SaveAndReadBack(play.Player);
+                    reloaded++;
+                }
+
+                for (int i = 0; i < Bag.AllSlots; i++)
+                {
+                    ItemStack s = bag[i];
+                    if (s.IsEmpty) Check.That(s == ItemStack.Empty, $"An empty slot holds none of nothing (seed {seed}, tick {step}).");
+                    else Check.That(s.Count <= s.Most, $"No slot holds more than its kind allows (seed {seed}, tick {step}, slot {i}: {s}).");
+                    if (i >= Bag.FirstGear && !s.IsEmpty)
+                    {
+                        worn++;
+                        Check.That(Items.Of(s.Item).Wear == Bag.GearWear[i - Bag.FirstGear] && s.Count == 1,
+                            $"A slot of gear holds one piece of its own kind, or nothing (seed {seed}, tick {step}, slot {i}: {s}).");
+                    }
+                }
+                Check.That(bag.Lifted.IsEmpty == (bag.LiftedFrom == -1), $"A stack is lifted exactly when it says where from (seed {seed}, tick {step}).");
+                var now = Totals(play);
+                foreach (var (item, count) in totals)
+                    Check.Equal(count, now.GetValueOrDefault(item), $"Of {Items.Of(item).Name}, the bag, its gear, what is lifted and the drops hold as many as at first and as given (seed {seed}, tick {step}).");
+                Check.Equal(totals.Count, now.Count, $"And nothing of a kind there was not (seed {seed}, tick {step}).");
+            }
+
+            // A command giving some of a kind: what it gives is counted in, whether it fits or lies at the feet.
+            Order Give()
+            {
+                ushort item = kinds[dice.Below(kinds.Length)];
+                int count = dice.Below(40) + 1;
+                totals[item] = totals.GetValueOrDefault(item) + count;
+                given++;
+                return Order.Command($"/give {Items.Of(item).Name} {count}");
+            }
         }
+        Check.That(ticks == 30_000 && orders > 60_000 && given > 4000 && deaths > 50 && reloaded > 400 && onGear > 5000 && worn > 10_000,
+            $"The runs played {ticks} ticks of {orders} orders, {given} of them giving; died {deaths} times and were read back {reloaded} times; {onGear} orders were on gear, and gear was worn {worn} times over.");
+    }
+
+    // The piece of the first gear to be worn in a slot of a kind; none for an enchantment's, which has none yet.
+    static ushort? Piece(Wear wear) => wear switch
+    {
+        Wear.Head => Items.MossHood,
+        Wear.Body => Items.MossTunic,
+        Wear.Legs => Items.MossLeggings,
+        Wear.Trinket => Items.PebbleCharm,
+        _ => null,
+    };
+
+    // The player written as a save writes them and read back into them: the bag, what is lifted, the gear.
+    static void SaveAndReadBack(Player player)
+    {
+        var buffer = new ArrayBufferWriter<byte>();
+        using (var w = new Utf8JsonWriter(buffer))
+        {
+            w.WriteStartObject();
+            ThingsJson.WritePlayer(w, player.Keep(), player.Wake);
+            w.WriteEndObject();
+        }
+        var notes = new JsonNotes();
+        (PlayerState state, _) = ThingsJson.ReadPlayer(JsonFields.Parse(buffer.WrittenSpan.ToArray(), notes, "the test").Object("player"), (0, 0));
+        Check.That(notes.Wrong.Count == 0 && notes.Missing.Count == 0 && notes.Unknown.Count == 0,
+            $"What was written is read back whole: {string.Join(" ", notes.Wrong.Concat(notes.Missing).Concat(notes.Unknown))}");
+        player.Resume(state);
+    }
+
+    // What the bag, its gear, what is lifted and the drops hold of each kind.
+    static Dictionary<ushort, int> Totals(Play play)
+    {
+        var totals = new Dictionary<ushort, int>();
+        Bag bag = play.Player.Bag;
+        for (int i = 0; i < Bag.AllSlots; i++)
+            if (!bag[i].IsEmpty) totals[bag[i].Item] = totals.GetValueOrDefault(bag[i].Item) + bag[i].Count;
+        if (!bag.Lifted.IsEmpty) totals[bag.Lifted.Item] = totals.GetValueOrDefault(bag.Lifted.Item) + bag.Lifted.Count;
+        foreach (Drop drop in play.Session.Drops.All)
+            totals[drop.Item] = totals.GetValueOrDefault(drop.Item) + drop.Count;
+        return totals;
     }
 }

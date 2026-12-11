@@ -14,16 +14,21 @@ People and tests both use them." The game has no players to chat with; it has a 
   Escape shuts it. Typing inserts at the caret; Backspace, Delete, Home, End and the arrows edit; Up and Down
   bring back what was sent; Tab completes a command's or a kind's name, again and again through what it could
   be; Ctrl and V pastes the clipboard's first line. Text comes as the system gives it (`InputFrame.Typed`), and
-  the system's text input is on only while the chat is open. While it is open every key is the line's: the
-  player stands still. Its log keeps fifty lines; shut, the last lines show for ten seconds and fade.
+  the system's text input is on only while the chat is open. While it is open every key is the line's, and
+  the gamepad too: the player stands still. B shuts it as Escape does. Its log keeps fifty lines; shut, the last
+  lines show for ten seconds and fade. The line typed is cut at both ends of its field, the caret always in it.
+  Text, Backspace and Delete repeat at the system's own rate, as in any field one types in; the caret's arrows
+  repeat at the engine's (§9), counted so that a slow frame loses none.
 - **The console is the simulation's** (`Sim/Commands.cs` and its parts): a line that begins with a / is an
   order, carried out at the next tick; its answer is a note, logged in the chat. `/give <item> [1–999]` (what
   does not fit lies at the player's feet), `/spawn <creature> [1–20]` (on open ground nearest the aim, two to
   eight tiles off, never under the player, in a fixed order), `/time` (how long the world has been played) and
   `/time pass <n>[s|m]` (up to ten minutes, run as extra ticks a frame while the player stands still; saved and
   hashed), `/find <tile, creature, item, chamber or start>` (the nearest in the cave about the player, marked in
-  the world for ten seconds), `/help [command]`. A kind is found by its name, its title, its name with spaces,
-  or the beginning of one alone; a near miss is answered with the nearest name.
+  the world for ten seconds), `/glow [amount]` (decision 0033), `/help [command]`. A kind is found by its name,
+  its title, its name with spaces, or the beginning of one alone; a beginning of several is answered with
+  those, to choose from ("'wood' could be wood-pick, wood-sword or wood-bow."); a near miss with the nearest
+  name. Tab completes only what the command takes there: an item after /give, a creature after /spawn.
 - **Nothing is left to chance**: no command draws from the session's random source.
 
 ## Consequences

@@ -11,6 +11,9 @@ public sealed partial class Layout
     /// <summary>The name's letters are this many times the interface's text; the title's buttons' width; the new-world panel's width; a label's width, in art pixels.</summary>
     public const int NameLarge = 3, TitleButtonWide = 96, NewWorldWide = 168, LabelWide = 30;
 
+    /// <summary>The height of the new-world page's heading line, in art pixels.</summary>
+    public const int PageTitleHigh = 10;
+
     /// <summary>Where the game's name is written.</summary>
     public Rect TitleName { get; private set; }
 
@@ -43,13 +46,13 @@ public sealed partial class Layout
         int left = (gridW - TitleButtonWide) / 2, y = top + nameHigh + 8;
         for (int i = 0; i < TitleButtons.Length; i++) TitleButtons[i] = At(left, y + i * (ButtonHigh + 4), TitleButtonWide, ButtonHigh);
 
-        int high = Pad + TitleHigh + 2 * (FieldHigh + 4) + Line + 2 + ButtonHigh + Pad;
+        int high = Pad + PageTitleHigh + 2 * (FieldHigh + 4) + Line + 2 + ButtonHigh + Pad;
         int panelLeft = (gridW - NewWorldWide) / 2, panelTop = (gridH - high) / 2;
         NewWorldPanel = At(panelLeft, panelTop, NewWorldWide, high);
         int inner = NewWorldWide - 2 * Pad, x = panelLeft + Pad;
         y = panelTop + Pad;
-        NewWorldTitle = At(x, y, inner, TitleHigh);
-        y += TitleHigh;
+        NewWorldTitle = At(x, y, inner, PageTitleHigh);
+        y += PageTitleHigh;
         for (int i = 0; i < 2; i++)
         {
             TitleLabels[i] = At(x, y + i * (FieldHigh + 4), LabelWide, FieldHigh);

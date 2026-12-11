@@ -11,5 +11,10 @@ public enum Open
     Bag = 1,
     Chat = 2,
     Paused = 4,
-    Crafting = 8,
+
+    /// <summary>With the bag open, the page above it shows the skills, not the gear.</summary>
+    Skills = 8,
+
+    /// <summary>The crafting window beside the bag (decision 0039); it is open only with the bag.</summary>
+    Crafting = 16,
 }

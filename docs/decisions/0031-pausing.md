@@ -22,3 +22,9 @@ pausing. Escape used to close the window.
 
 - Escape no longer closes the window; CLAUDE.md's keys say so.
 - The menu reacts to the pointer, the arrow keys and Enter, and the gamepad's d-pad and A.
+
+## Amended (the review)
+
+- A save asked for on pausing while another is still being written is begun as soon as that one has finished,
+  on a later frame, paused or not (`Playing.SaveWaits`); before, it was skipped.
+- A place `/find` marked does not blink or run out while the game is paused, and is not drawn under the menu.

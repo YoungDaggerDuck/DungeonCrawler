@@ -19,6 +19,9 @@ public enum SpotKind
     /// <summary>The line of the chat being typed into.</summary>
     ChatField,
 
+    /// <summary>A tab of the page above the bag: 0 the gear, 1 the skills. A click shows that page.</summary>
+    Tab,
+
     /// <summary>A recipe's well in the crafting window, by its place in the table (Game.Content's Recipes).</summary>
     Recipe,
 
