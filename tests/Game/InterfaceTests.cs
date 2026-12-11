@@ -282,25 +282,37 @@ public static class InterfaceTests
         using OpenedWorld opened = SavedGame.Begin(storage, 1, "w");
         var h = new Hands(opened.Session, saving: opened.Saving);
         h.For(0.5);
-        bool waited = false;
-        for (int tries = 0; tries < 20 && !waited; tries++)
+        Settle(opened.Saving);
+        int finished = opened.Saving.Finished;
+
+        // A save held on the worker, so that it is surely still being written as the game pauses. Whatever the
+        // checks find, the hold is let go before the world is, or letting the world go would wait for it for ever.
+        using var hold = new ManualResetEventSlim(false);
+        opened.Saving.HoldWrites = hold;
+        try
         {
-            Settle(opened.Saving);
-            int finished = opened.Saving.Finished;
             Check.That(h.Playing.Save(), "A save is begun, as every 45 s of play begins one.");
-            h.Down(Keys.Escape).Frame();
+            Check.That(opened.Saving.Busy, "Held, it is still being written.");
+            h.Down(Keys.Escape).Frame().Up(Keys.Escape).Frame();
             Check.That(h.Interface.Paused, "The game pauses while it is written.");
-            // Seen waiting at least once: the save was still being written as the game paused.
-            waited = h.Playing.SaveWaits;
-            Settle(opened.Saving);
-            h.Up(Keys.Escape).Frame();
-            Settle(opened.Saving);
-            Check.That(!h.Playing.SaveWaits, "Once the save being written has finished, the one wanted on pausing is begun, paused as the game is.");
-            Check.Equal(finished + 2, opened.Saving.Finished, "Two saves were written: the one being written, and the pause's after it; none was skipped.");
-            h.Tap(Keys.Escape);
-            Check.That(!h.Interface.Paused, "And the game goes on.");
+            Check.That(h.Playing.SaveWaits, "The save wanted on pausing waits for the one being written: it is not skipped.");
+            h.For(0.5);
+            Check.That(h.Playing.SaveWaits && opened.Saving.Finished == finished, "It waits as long as that one is written, paused as the game is.");
         }
-        Check.That(waited, "In twenty tries, a save was being written as the game paused at least once, and the pause's waited for it.");
+        finally
+        {
+            opened.Saving.HoldWrites = null;
+            hold.Set();
+        }
+
+        // Let go, the save written finishes, and the pause's is begun after it.
+        Settle(opened.Saving);
+        h.Frame();
+        Settle(opened.Saving);
+        Check.That(!h.Playing.SaveWaits, "Once the save being written has finished, the one wanted on pausing is begun.");
+        Check.Equal(finished + 2, opened.Saving.Finished, "Two saves were written: the one being written, and the pause's after it; none was skipped.");
+        h.Tap(Keys.Escape);
+        Check.That(!h.Interface.Paused, "And the game goes on.");
     }
 
     // Waits for a save being written, and puts it into effect.
