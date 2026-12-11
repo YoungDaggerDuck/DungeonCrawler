@@ -5,9 +5,9 @@ The order is the engine guide's build order (§13), steps 1 to 6, and then a fir
 
 | # | Milestone | Status | How to try it |
 | --- | --- | --- | --- |
-| 1 | **Foundations.** The four projects, FNA and StbTrueTypeSharp as submodules, the native build script, a window, the test runner, one build-and-test script, CI on Linux and Windows, `--shot`. | In review | `tools/check.sh`, then open `build/shots/window.png`: an empty window in the ink colour. |
-| 2 | **The renderer.** The CPU canvas, the GPU renderer with its blend modes and three depth modes, the atlas, text. | Next | |
-| 3 | **The world on screen.** Tile tables, chunks, the one door for change, the camera, the ground pass and the standing pass. | | |
+| 1 | **Foundations.** The four projects, FNA and StbTrueTypeSharp as submodules, the native build script, a window, the test runner, one build-and-test script, CI on Linux and Windows, `--shot`. | In review: pull request 1 | `tools/check.sh`, then open `build/shots/window.png`: an empty window in the ink colour. |
+| 2 | **The renderer.** The CPU canvas, the GPU renderer with its blend modes and three depth modes, the atlas, text. | In review: pull request 2 | `tools/check.sh Renderer Images Text`, then open `build/shots/m2/`: every blend mode, the depth test, a thousand sprites in one batch, and the font's review sheet. |
+| 3 | **The world on screen.** Tile tables, chunks, the one door for change, the camera, the ground pass and the standing pass. | Next | |
 | 4 | **Light.** Stamps along lines of sight, the bounce, glow and halos. | | |
 | 5 | **Play.** The fixed tick, the session, intents from keyboard, mouse and gamepad, bodies, digging and placing with wall health, drops, a hotbar. | | |
 | 6 | **Fighting.** Shapes and layers, blows, shots, the one function that lands a hit, a first creature with its states, the player's health, dying and waking again. | | |

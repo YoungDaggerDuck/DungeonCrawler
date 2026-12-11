@@ -8,8 +8,8 @@ this says where.
 
 | Project | Holds | May use |
 | --- | --- | --- |
-| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, colour, the CPU canvas, PNG, fonts, the test runner | .NET, StbTrueTypeSharp's source files |
-| `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, GPU pictures, input, the window GPU tests run in | Engine.Core, FNA |
+| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, the test runner | .NET, StbTrueTypeSharp's source files |
+| `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, the window GPU tests run in | Engine.Core, FNA |
 | `src/Game.Sim` | Content, Worlds, Gen, Sim, Saves: everything that happens | Engine.Core |
 | `src/Game.Client` | Art, Rendering, Ui, Audio, Input, Program: everything that is seen and heard | all of the above |
 | `tests` | One executable holding every test | all of the above |
@@ -17,8 +17,12 @@ this says where.
 The compiler holds the lines between projects: `Game.Sim` cannot see a window, a texture or a key
 (`tests/Game/LayersTests.cs` checks the project files).
 
-Namespaces follow the folders: `Engine`, `Engine.Graphics`, `Engine.Testing`; `Game.Client` and so on. Both
+Namespaces follow the folders: `Engine`, `Engine.Graphics`, `Engine.Text`, `Engine.Testing`; `Game.Client` and so on. Both
 engine projects share the `Engine` namespaces, so a caller does not care which half a type is in.
+
+The only asset files are fonts, in `assets/fonts/`, each with its licence beside it as `Name-OFL.txt`
+(`TextTests.EveryFontFileHasItsLicenceBesideIt` checks). A project that sets `UsesAssets` gets them copied
+beside its executable, into `fonts/`.
 
 ## Every new thing answers four questions
 
@@ -57,6 +61,48 @@ Shown by: `src/Engine.Core/Testing/TestRun.cs`, `src/Engine.Fna/Testing/GpuTestH
 
 `Options.Parse` turns arguments into a record and refuses mistakes with a sentence; `Program` acts on it.
 Shown by: `src/Game.Client/Program/Options.cs`, `tests/Game/OptionsTests.cs`.
+
+### One painter, two canvases
+
+`IPainter` is what both painters can do: `PixelCanvas` paints into a picture in memory, `Renderer2D` onto the
+screen. A pixel is painted when its centre is inside the shape, on both, so the same calls give the same pixels.
+Drawing code that should work on either takes an `IPainter`. What only the GPU has (the depth mode, the depth,
+the tint, text from the glyph atlas, drawing from a `GpuCanvas`) is on `Renderer2D` itself.
+Shown by: `src/Engine.Core/Graphics/IPainter.cs`, `PixelCanvas.Painting.cs`, `src/Engine.Fna/Graphics/Renderer2D.Painting.cs`,
+and the test `RendererTests.TheTwoPaintersAgreePixelForPixel`.
+
+### Pictures are just drawn
+
+Nothing builds an atlas by hand. A `PixelCanvas` is drawn with `DrawImage`; `GpuImages` uploads it the first
+time and again whenever its `Version` has moved, and packs small pictures onto shared pages. Change a picture
+and it is simply right the next time it is drawn.
+Shown by: `src/Engine.Fna/Graphics/GpuImages.cs`, `tests/Engine/GpuImagesTests.cs`.
+
+### A frame on the GPU
+
+`Begin(screen)`, then draws, with `PushTarget(other)` and `PopTarget()` round anything drawn into another
+canvas, then `Present(screen, background)`. Tests draw into a `GpuCanvas` of their own, call `End()` and read it
+back with `Read()`.
+Shown by: `src/Game.Client/Program/App.cs`, `tests/Engine/RendererTests.cs`.
+
+### Exact tests choose colours that need no rounding
+
+A test that reads pixels back exactly uses colours in steps of 25 and alphas in fifths (51, 102, 153, 204), so
+that every product in a blend sum is a whole number. The test then holds on any GPU, however it rounds.
+Shown by: `tests/Engine/RendererTests.cs`.
+
+### A sheet to look at
+
+A test whose point is how something looks saves a picture with `Repo.SaveShot` and has little or nothing to
+assert. `Pixels.Enlarged`, `Pixels.Row` and `Pixels.Column` put pictures together. Review sheets for the owner
+show the game's size first and an enlargement second, and are copied to `docs/shots/` for the pull request.
+Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`.
+
+### Anything a seed decides goes through three doors
+
+`Mulberry32` for one number after another, `Hash.Hash2` for a number at a place, `Noise` for smooth fields; and
+`StableMath` for `Sin`, `Cos` and `Pow`. Nothing a seed decides uses `System.Random` or `Math.Sin`.
+Shown by: `src/Engine.Core/Core/`, `tests/Engine/RandomTests.cs`.
 
 ### Everything built goes under `build/`
 

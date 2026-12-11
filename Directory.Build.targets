@@ -17,6 +17,15 @@
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!--
+    A project that sets UsesAssets gets the asset files beside its executable: fonts, each with its licence.
+    Fonts are the only asset files there are. Every picture is painted in code.
+  -->
+  <ItemGroup Condition="'$(UsesAssets)' == 'true'">
+    <None Include="$(RepoRoot)assets/fonts/*" Link="fonts/%(Filename)%(Extension)" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <Target Name="CheckNatives" BeforeTargets="BeforeBuild"
           Condition="'$(UsesNatives)' == 'true' And !Exists('$(NativeDir).stamp')">
     <Error Text="The native libraries are not built yet. Run tools/build-natives.sh first (it needs CMake and a C compiler)." />

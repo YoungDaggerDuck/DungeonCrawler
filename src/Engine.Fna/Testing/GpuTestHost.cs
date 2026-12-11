@@ -57,7 +57,11 @@ public static class GpuTestHost
             if (Ran) return;
             Ran = true;
             var renderer = new Renderer2D(GraphicsDevice);
-            foreach (TestCase test in run.Gpu) run.RunOne(test, renderer);
+            foreach (TestCase test in run.Gpu)
+            {
+                run.RunOne(test, renderer);
+                renderer.End(); // a test that failed half way through a frame must not trip the next one
+            }
             Exit();
         }
     }

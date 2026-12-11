@@ -6,6 +6,7 @@
     <!-- Until the game has a name, its executable, its window and its data folder are called "sandbox". -->
     <AssemblyName>sandbox</AssemblyName>
     <UsesNatives>true</UsesNatives>
+    <UsesAssets>true</UsesAssets>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Engine.Core/Engine.Core.csproj" />

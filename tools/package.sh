@@ -57,6 +57,8 @@ This game is built on other people's work, used under their licences, which are 
   SDL3                      https://github.com/libsdl-org/SDL
   StbTrueTypeSharp          https://github.com/StbSharp/StbTrueTypeSharp (a C# port of stb_truetype.h; public domain)
   .NET                      https://github.com/dotnet/runtime (MIT)
+
+Each font in the fonts folder has its own licence beside it there.
 NOTICE
 
 # Start it once: a package that does not run is not a package.
