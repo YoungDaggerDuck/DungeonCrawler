@@ -27,7 +27,10 @@ main thread, in about a third of a millisecond, and painting it (about 9 ms) a s
 - **How far generation reaches** is counted too (`Generation.Farthest`, the farthest tile of any chunk made, a
   counter for tests, not saved) and held to the arithmetic of decision 0048: 328 + 63·√2, about 417 tiles.
 - **A frame** adds at most one strip of painting (decision 0019) and at most 12 light stamps made; the film at a
-  border between biomes counts both (decision 0049's glowcaps make still light stamps as their chunks arrive).
+  border between biomes counts both (decision 0049's glowcaps make still light stamps as their chunks arrive),
+  every frame of a walk from mossdeep over its border into cinderways (`BiomeFilmTests`). The film found the
+  camera easing after a `/go` over all the world between, painting 960 tiles in a frame; the camera now goes
+  with a jump at once (decision 0048).
 - **How a worker would hand over, later**: a chunk asked for at tick T always enters at tick T + k, for a k fixed
   in the code; if the worker is late, the main thread makes the chunk itself, with the same bits, at T + k. So a
   worker changes how long the work takes, never when a chunk enters, and saved, loaded and played on stays the
