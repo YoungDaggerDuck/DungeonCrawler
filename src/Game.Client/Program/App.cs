@@ -15,6 +15,7 @@
 
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using Engine.Audio;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Platform;
@@ -42,6 +43,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
     readonly InputState input = new();
     readonly Running running;
     readonly Pointer pointer = new();
+    readonly Mixer mixer;
+    readonly AudioOut sound;
     Renderer2D? renderer;
     WorldRenderer? worldRenderer;
     // The world the world renderer draws: the one played, or the title's; another world gets a new renderer.
@@ -72,6 +75,15 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Window.Title = Name;
 
         running = new Running(options, art, 1280, 720);
+
+        // Sound plays on SDL's thread from here on; with no device the game is silent, and says why once.
+        mixer = new Mixer(new SoundBank([]));
+        sound = AudioOut.Open(mixer);
+        if (sound.WhyNot is { } why)
+        {
+            (running.Playing?.Notices ?? running.Notices).Add(why);
+            Console.Error.WriteLine(why);
+        }
         TellDetails();
     }
 
@@ -257,6 +269,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         if (disposing)
         {
             pointer.Dispose();
+            sound.Dispose();
             // A window that closes without having run (its driver did not start) lets go of its world unsaved,
             // so that the game started again can open it. One that ran has saved on closing and let go already.
             running?.Playing?.Saving?.Dispose();

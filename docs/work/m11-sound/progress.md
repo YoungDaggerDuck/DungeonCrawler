@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-Step 3: the device in `Engine.Fna`.
+Step 4: the library, the content families, `Soundscape`.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
@@ -14,6 +14,15 @@ Step 3: the device in `Engine.Fna`.
   ahead 96 samples, ceiling 0.98: gain the smallest need of the window, let go slowly, then a box of 96 so it
   turns down in a straight line), `MixCounters` (each a volatile field). Fades: in 96, giving way 240, stop 960,
   volume glide 1440; a tape that ends short is faded over its end. Tests: `tests/Engine/MixerTests.cs` (9).
+
+- Step 3: the device: `Engine.Fna/Audio/AudioOut` opens SDL3's default playback stream (48 kHz, stereo, float)
+  with a pull on SDL's thread that renders whole blocks and puts them; a driver named by the caller wins over
+  the environment (override hint, reset after). No driver, no device or no SDL: silent, `WhyNot` a sentence.
+  `App` owns a `Mixer` (empty bank until step 4) and an `AudioOut`, and tells the player why once (notice and
+  console). Tests: `tests/Engine/AudioOutTests.cs` (2: through the dummy driver the device is given, to the bit,
+  what an offline mixer makes of the same orders; nothing made by SDL's thread; no driver says why),
+  `tests/Game/SoundDeviceTests.cs` (1: the game itself with the dummy driver and with none). `SavedWindowTests`'
+  `RunGame` is shared (`RunGameWithSound`).
 
 ## Next
 Steps 3 to 7 of the brief.
