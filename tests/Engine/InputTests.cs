@@ -54,6 +54,31 @@ public static class InputTests
     }
 
     [Test]
+    public static void ASlowFrameLosesNoRepeats()
+    {
+        // At 20 frames a second a key held a second and a half still repeats thirty times a second: a frame of a
+        // twentieth of a second counts every repeat that fell within it.
+        foreach (double frame in new[] { 1.0 / 60, 1.0 / 20, 1.0 / 7 })
+        {
+            var input = new InputState();
+            var held = new HashSet<Keys> { Keys.Left };
+            int counted = 0;
+            double t = 0;
+            input.Feed(new InputFrame { Keys = held }, frame);
+            counted += input.Repeats(Keys.Left);
+            while (t < 1.45 - 1e-9)
+            {
+                t += frame;
+                input.Feed(new InputFrame { Keys = held }, frame);
+                counted += input.Repeats(Keys.Left);
+                Check.Equal(input.Repeats(Keys.Left) > 0, input.Repeated(Keys.Left), "Repeated is true exactly when Repeats counts some.");
+            }
+            int expected = 1 + (int)Math.Floor((t - InputState.RepeatAfter + 1e-9) * InputState.RepeatsPerSecond) + 1;
+            Check.Equal(expected, counted, $"At {1 / frame:0} frames a second, the press and every repeat to {t:0.00} s are counted.");
+        }
+    }
+
+    [Test]
     public static void APadsButtonsRepeatAsKeysDo()
     {
         var input = new InputState();

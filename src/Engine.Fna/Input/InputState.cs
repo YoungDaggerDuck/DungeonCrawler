@@ -16,8 +16,9 @@
 // (decision 0028).
 //
 // A key or a button held repeats (guide §9): Repeated is true on the frame it goes down, and then once each
-// thirtieth of a second after it has been held for 0.45 s. That needs the frame's length, so Feed and Read
-// take it.
+// thirtieth of a second after it has been held for 0.45 s; Repeats counts them, so that a frame longer than a
+// thirtieth of a second loses none. That needs the frame's length, so Feed and Read take it. Text typed repeats
+// at the system's own rate, as in any field where one types (decision 0030).
 
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -163,13 +164,23 @@ public sealed class InputState
     public string Typed => now.Typed;
 
     /// <summary>True on the frame a key goes down, and then once each repeat while it is held (RepeatAfter, RepeatsPerSecond).</summary>
-    public bool Repeated(Keys key) => keysHeld.TryGetValue(key, out var held) && Repeats(held);
+    public bool Repeated(Keys key) => Repeats(key) > 0;
 
     /// <summary>The same for a button of the gamepad.</summary>
-    public bool Repeated(Buttons button) => buttonsHeld.TryGetValue(button, out var held) && Repeats(held);
+    public bool Repeated(Buttons button) => Repeats(button) > 0;
 
-    // Down this frame, or a repeat fell between the time held before this frame and now.
-    static bool Repeats((double Now, double Before) held) => held.Before < 0 || RepeatsBy(held.Now) > RepeatsBy(held.Before);
+    /// <summary>
+    /// How many times a key held counts this frame: once on the frame it goes down, then once for each repeat
+    /// that fell within the frame, so that a slow frame loses none (more than one only below 30 frames a second).
+    /// </summary>
+    public int Repeats(Keys key) => keysHeld.TryGetValue(key, out var held) ? Count(held) : 0;
+
+    /// <summary>The same for a button of the gamepad.</summary>
+    public int Repeats(Buttons button) => buttonsHeld.TryGetValue(button, out var held) ? Count(held) : 0;
+
+    // Down this frame, or the repeats that fell between the time held before this frame and now.
+    static int Count((double Now, double Before) held) =>
+        held.Before < 0 ? 1 : (int)Math.Min(int.MaxValue, RepeatsBy(held.Now) - RepeatsBy(held.Before));
 
     // How many repeats there have been by a time held: none before RepeatAfter, then one each 1/30 s from it.
     static long RepeatsBy(double held) => held < RepeatAfter - 1e-9 ? 0 : (long)Math.Floor((held - RepeatAfter + 1e-9) * RepeatsPerSecond) + 1;

@@ -244,8 +244,7 @@ public sealed partial class Interface
     {
         LineEditor line = Chat.Line;
         line.Type(input.Typed, clipboard ?? (() => ""), Commands.Complete);
-        if (input.Repeated(Keys.Left)) line.Move(-1);
-        if (input.Repeated(Keys.Right)) line.Move(1);
+        line.Move(input.Repeats(Keys.Right) - input.Repeats(Keys.Left));
         if (input.Pressed(Keys.Up)) line.Recall(-1);
         if (input.Pressed(Keys.Down)) line.Recall(1);
         if (!input.Pressed(Keys.Enter)) return;
