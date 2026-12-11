@@ -9,17 +9,19 @@
 //
 // The interface (Game.Ui's Interface, in Playing) is drawn over the world. The window does for it what only a
 // window can: turns the system's text input on while the chat is typed into, makes a painted pointer the
-// system's cursor at the interface's scale, keeps the window no smaller than the interface fits, keeps the
-// interface's size in the settings, and closes when "Save and quit" is chosen. Escape no longer closes the
+// system's cursor at the interface's scale, keeps the window no smaller than the interface fits, and
+// closes when "Save and quit" is chosen (Running keeps the interface's size and the volumes in the settings). Escape no longer closes the
 // window: it pauses (the interface's).
 
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using Engine.Audio;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Platform;
 using Engine.Text;
 using Game.Art;
+using Game.Audio;
 using Game.Content;
 using Game.Input;
 using Game.Rendering;
@@ -42,6 +44,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
     readonly InputState input = new();
     readonly Running running;
     readonly Pointer pointer = new();
+    readonly Mixer mixer;
+    readonly AudioOut sound;
     Renderer2D? renderer;
     WorldRenderer? worldRenderer;
     // The world the world renderer draws: the one played, or the title's; another world gets a new renderer.
@@ -71,7 +75,21 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
         Window.Title = Name;
 
-        running = new Running(options, art, 1280, 720);
+        // Sound plays on SDL's thread from here on; with no device the game is silent, and says why once. The
+        // buses begin at the player's volumes. The soundscape chooses takes and strays with a source of its
+        // own, seeded anew each time.
+        Settings kept = Settings.Peek(SettingsStorage(options));
+        mixer = new Mixer(SoundLibrary.Make(), Music.Make(),
+            musicVolume: Soundscape.GainOf(kept.MusicVolume), soundVolume: Soundscape.GainOf(kept.SoundVolume));
+        sound = AudioOut.Open(mixer);
+        var soundscape = new Soundscape(mixer.Bank, sound.Playing ? mixer : null, unchecked((uint)Environment.TickCount64));
+        running = new Running(options, art, 1280, 720, sound: soundscape);
+
+        if (sound.WhyNot is { } why)
+        {
+            (running.Playing?.Notices ?? running.Notices).Add(why);
+            Console.Error.WriteLine(why);
+        }
         TellDetails();
     }
 
@@ -152,19 +170,13 @@ public sealed class App : Microsoft.Xna.Framework.Game
             Engine.Rect field = ui != null ? layout.ChatField : layout.TitleRectOf(running.Title.Focus);
             TextInputEXT.SetInputRectangle(new Rectangle((int)field.X, (int)field.Y, (int)field.W, (int)field.H));
         }
-        if (ui != null && ui.SizeChanged && running.Options.Seed == null)
-        {
-            var storage = SettingsStorage(options);
-            var told = new List<string>();
-            (Settings.Load(storage, told) with { InterfaceSize = ui.SizeSetting }).Save(storage, told);
-            foreach (string notice in told) running.Playing!.Notices.Add(notice);
-        }
         if (layout.Scale != pointerScale)
         {
             pointerScale = layout.Scale;
             pointer.Set(art.Interface(InterfacePicture.Pointer), pointerScale, 0, 0);
         }
         IsMouseVisible = !(ui?.PadLast ?? false);
+        running.TellSoundStopped(sound.Stopped); // once, if the sound stopped while playing
         if (running.QuitAsked) Exit();
 
         TellDetails();
@@ -257,6 +269,14 @@ public sealed class App : Microsoft.Xna.Framework.Game
         if (disposing)
         {
             pointer.Dispose();
+            // The sound fades out over a few hundredths of a second rather than stop dead with the window.
+            if (sound.Playing)
+            {
+                mixer.Post(MixOrder.StopAll(Bus.Sounds));
+                mixer.Post(MixOrder.StopAll(Bus.Music));
+                Thread.Sleep(60);
+            }
+            sound.Dispose();
             // A window that closes without having run (its driver did not start) lets go of its world unsaved,
             // so that the game started again can open it. One that ran has saved on closing and let go already.
             running?.Playing?.Saving?.Dispose();

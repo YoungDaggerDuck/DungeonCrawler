@@ -227,13 +227,13 @@ public static class LayoutTests
         Check.Equal(Spot.PauseButton(1), Navigation.Next(Spot.PauseButton(0), 0, 1, layout, buttons), "In the pause menu, down is the next button.");
     }
 
-    static readonly string[] ClientLayers = ["Art", "Rendering", "Ui", "Input", "Client"];
+    static readonly string[] ClientLayers = ["Art", "Rendering", "Ui", "Audio", "Input", "Client"];
 
     [Test]
     public static void TheClientsLayersNeverCallUp()
     {
         // Each folder of the client is a layer, named by its namespace: Program's is Game.Client.
-        string[] folders = ["Art", "Rendering", "Ui", "Input", "Program"];
+        string[] folders = ["Art", "Rendering", "Ui", "Audio", "Input", "Program"];
         for (int lower = 0; lower < folders.Length; lower++)
         {
             foreach (string file in Directory.EnumerateFiles(Repo.PathOf("src", "Game.Client", folders[lower]), "*.cs", SearchOption.AllDirectories))

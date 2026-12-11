@@ -93,7 +93,7 @@ public static class FightTests
         }, 3), "The arrow comes to an end.");
         Check.That(furthest > 7 * TS, $"It flew over the fence (to {furthest:0.0}).");
         Check.That(furthest <= 10 * TS + 1e-6, "And stopped at the wall.");
-        Check.That(play.Sounds.Contains("loose-arrow") && play.Sounds.Contains("shot-lands"), "Loosing and landing can both be heard.");
+        Check.That(play.Sounds.Contains("loose.bow") && play.Sounds.Contains("shot.lands"), "Loosing and landing can both be heard.");
     }
 
     [Test]
@@ -297,7 +297,7 @@ public static class FightTests
         play.Player.Health = 5;
         Check.That(play.StepUntil(() => !play.Player.Alive, 3), "A blow that takes the last of the player's health kills them.");
         Check.Equal(1, play.Player.Deaths, "That is one death.");
-        Check.That(play.Sounds.Contains("death"), "It can be heard.");
+        Check.That(play.Sounds.Contains("die.player"), "It can be heard.");
         play.Use().Walk(1, 0).Step(1);
         Check.That(!play.Player.Alive, "A second later they still lie there, whatever keys are held.");
         Check.Equal(MobState.Idle, mob.State, "The creature has lost interest.");

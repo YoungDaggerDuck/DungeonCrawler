@@ -7,7 +7,7 @@ public static class Shots
     public static readonly ShotKind[] All =
     [
         // Fifteen tiles a second for 0.8 s: a range of twelve tiles.
-        new() { Name = "arrow", Speed = 15, Life = 0.8, Radius = 2, Harm = 9, Push = 90 },
+        new() { Name = "arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 15, Life = 0.8, Radius = 2, Harm = 9, Push = 90 },
     ];
 
     static readonly Dictionary<string, ShotKind> byName = All.ToDictionary(k => k.Name);

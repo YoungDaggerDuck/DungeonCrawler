@@ -1,6 +1,8 @@
 // A being: something of the simulation that has a body, a side and health, and can be hit: the player, a
 // creature. What every being has is here; what hitting one does is in Fighting.Land.
 
+using Game.Content;
+
 namespace Game.Sim;
 
 /// <summary>Whose side a being is on. Hostile says who fights whom.</summary>
@@ -51,6 +53,9 @@ public abstract class Being
 
     /// <summary>The being that last hit it.</summary>
     public Being? LastHitBy { get; set; }
+
+    /// <summary>The sounds of its body, by its family: being hurt, and dying.</summary>
+    public abstract BodySounds Voice { get; }
 
     /// <summary>What it does of its own on being hit. What every being does is in Fighting.Land.</summary>
     public virtual void WasHit(in Hit hit) { }

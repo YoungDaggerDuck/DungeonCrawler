@@ -36,7 +36,7 @@ public static class FirstLoopTests
         // Bare hands do it too, at twenty strikes.
         var bare = new Play(Cave).HoldNothing().Stand(2.5, 1.5).PointAt(3, 1).Use();
         int strikes = 0;
-        bare.Session.Sounded += sound => { if (sound.Name is "dig-wood" or "break-wood") strikes++; };
+        bare.Session.Sounds.Heard += sound => { if (sound.Name is "dig.wood" or "break.wood") strikes++; };
         Check.That(bare.StepUntil(() => bare.World.GetTile(TileLayer.Object, 3, 1) == Tiles.None, 20), "Bare hands cut roots in the end.");
         Check.Equal(20, strikes, "At a strike of 2 against their health of 40.");
     }
@@ -66,7 +66,7 @@ public static class FirstLoopTests
 
         var play = new Play(Cave).Give(Items.StonePick).Hold(Items.StonePick).Stand(8.5, 1.5).PointAt(9, 2).Use();
         int hurt = 0, broke = 0;
-        play.Session.Sounded += sound => { if (sound.Name == "dig-stone") hurt++; else if (sound.Name == "break-stone") broke++; };
+        play.Session.Sounds.Heard += sound => { if (sound.Name == "dig.stone") hurt++; else if (sound.Name == "break.stone") broke++; };
         Check.That(play.StepUntil(() => !play.World.IsWall(9, 2), 5), "A stone pick breaks stone.");
         Check.Equal((7, 1), (hurt, broke), "In eight strikes: seven that hurt it, and one that breaks it (140 less the threshold of 81, against 445).");
         Check.Equal(Items.Stone, play.Session.Drops.All.Single().Item, "And the stone is left.");
@@ -74,7 +74,7 @@ public static class FirstLoopTests
         // Earth takes two strikes of it.
         var earth = new Play(Cave).Give(Items.StonePick).Hold(Items.StonePick).Stand(1.5, 2.5).PointAt(0, 2).Use();
         int earthStrikes = 0;
-        earth.Session.Sounded += sound => { if (sound.Name is "dig-earth" or "break-earth") earthStrikes++; };
+        earth.Session.Sounds.Heard += sound => { if (sound.Name is "dig.earth" or "break.earth") earthStrikes++; };
         Check.That(earth.StepUntil(() => !earth.World.IsWall(0, 2), 3) && earthStrikes == 2, $"A stone pick breaks earth in two strikes ({earthStrikes}).");
 
         // Rimstone is harder than it can strike.

@@ -84,13 +84,15 @@ public sealed class Player : Being
     /// <summary>What a skill's level gives now, as a multiplier.</summary>
     public double Times(Skill skill) => Skills.Times(skill, LevelIn(skill));
 
-    /// <summary>Gives experience in a skill; a level gained is told as a note.</summary>
+    /// <summary>Gives experience in a skill; a level gained is told as a note, and heard.</summary>
     public void Train(Skill skill, int amount)
     {
         int before = LevelIn(skill);
         experience[(int)skill] = (int)Math.Min(int.MaxValue / 2, (long)experience[(int)skill] + Math.Max(0, amount));
         int after = LevelIn(skill);
-        if (after > before) s.Note(new Note(NoteKind.LevelUp, $"{Skills.All[(int)skill].Title} is now level {after}."));
+        if (after <= before) return;
+        s.Note(new Note(NoteKind.LevelUp, $"{Skills.All[(int)skill].Title} is now level {after}."));
+        s.Sounds.At(Cues.LevelUp, Body.X, Body.Y);
     }
 
     public Player(GameSession session, double x, double y)
@@ -155,11 +157,26 @@ public sealed class Player : Being
         (PreviousX, PreviousY) = (x, y);
     }
 
+    public override BodySounds Voice => BodySounds.Player;
+
+    /// <summary>
+    /// How far through a stride the player is, from 0 to 1: a stride is a tile walked, and a foot comes down,
+    /// heard, as each begins. It moves only as they walk, so a faster walk strides faster and standing still
+    /// strides not at all. The client's figure bobs by it (Scene), so its footfalls and its steps agree.
+    /// </summary>
+    public double Stride => walked / World.TS;
+
+    /// <summary>
+    /// True on a tick the player walked and their body moved: what strides. Walking into a wall strides not,
+    /// so the figure stands on the ground there. It is for the picture alone and decides nothing.
+    /// </summary>
+    public bool Striding { get; private set; }
+
     public override void WasHit(in Hit hit)
     {
         if (Alive) return;
         // Killed: whatever it was doing stops.
-        (DeadFor, Walking, Target, swing) = (0, false, null, null);
+        (DeadFor, Walking, Striding, Target, swing) = (0, false, false, null, null);
         Deaths++;
     }
 
@@ -177,7 +194,7 @@ public sealed class Player : Being
             if (DeadFor < WakesAfter) return;
             StandAt(startX, startY);
             (Health, DeadFor, SafeFor, Heading) = (MaxHealth, 0, SafeOnWaking, Heading.South);
-            s.Sound("wake", Body.X, Body.Y);
+            s.Sounds.At(Cues.Wake, Body.X, Body.Y);
             return;
         }
 
@@ -190,14 +207,19 @@ public sealed class Player : Being
         if (Walking) Heading = Towards(mx, my, Heading);
         double speed = Speed * Times(Skill.Walking);
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
+        Striding = false;
         if (Walking)
         {
             // Walking is learnt by walking: experience for each tile gone.
-            double gx = Body.X - PreviousX, gy = Body.Y - PreviousY;
-            walked += Math.Sqrt(gx * gx + gy * gy);
+            double gx = Body.X - PreviousX, gy = Body.Y - PreviousY, gone = Math.Sqrt(gx * gx + gy * gy);
+            walked += gone;
+            Striding = gone > 1e-9;
             while (walked >= World.TS)
             {
+                // A foot comes down as each stride (a tile gone) begins, heard on the ground underfoot.
                 walked -= World.TS;
+                ushort under = s.World.GetTile(TileLayer.Ground, Num.FloorToInt(Body.X / World.TS), Num.FloorToInt(Body.Y / World.TS));
+                s.Sounds.At(TileSounds.Of(Tiles.Of(under)).Step, Body.X, Body.Y, 0.5);
                 Train(Skill.Walking, Skills.WalkExperience);
             }
         }
@@ -247,6 +269,7 @@ public sealed class Player : Being
         // With nothing to dig within reach and nothing to strike with, there is nothing to do.
         if (blow == null && (Target == null || s.Digging.TargetAt(tx, ty) == null)) return;
         swing = new Swing(blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
+        if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
         Used(held.Swing, dirX, dirY);
     }
 

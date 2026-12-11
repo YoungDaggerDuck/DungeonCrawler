@@ -69,6 +69,14 @@ jobs:
           path: build/shots
           if-no-files-found: warn
 
+      - name: Upload the sound renders, to listen to
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: sounds
+          path: build/sounds
+          if-no-files-found: warn
+
       - name: Upload the art lab's report and sheets
         if: always()
         uses: actions/upload-artifact@v7

@@ -24,7 +24,10 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   asking with 0033 (hearts and Glow), 0034 (gear, armour, enchantments) and 0035 (skills). Crafting follows
   decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
-  0039 (the crafting window beside the inventory).
+  0039 (the crafting window beside the inventory). Sound follows §10 with decisions 0040 (made offline, the
+  mixer, its voices, fades and limiter), 0041 (SDL3's stream, no device), 0042 (the three layers, the
+  soundscape), 0043 (volumes: proposed, the defaults the owner's to judge) and 0044 (songs as text, the
+  instruments, music by place; the two pieces placeholders for the owner).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -59,6 +62,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - Tests save screenshots to `build/shots/`. **Open them and look**: a test that passes can still look wrong.
   For anything that moves, save frames and look at them in order. `build/shots/first-playable/` is the whole
   first playable, played by a script: a frame of the window for each thing a new player does.
+- Tests render every sound, both songs and a stretch of play to `build/sounds/`, with `list.md` saying what each
+  is. **Listen to them**: a test that passes can still sound wrong. CI uploads them as the artifact `sounds`.
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
@@ -69,7 +74,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
   opens the chat; `/help` lists the console's commands. Escape shuts what is open, else pauses (and saves);
-  leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
+  the pause menu turns the music and the sounds up (a click) or down (the right button); leave for the title
+  or quit from it, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
   shoulder swaps the page, the right shoulder goes to and from the crafting window (with the inventory shut it
@@ -89,8 +95,9 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 ## Where things go
 
 ```
-src/Engine.Core/    numbers, noise, colour, the CPU canvas, PNG, fonts, storage, JSON fields, the test runner   (.NET only)
-src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input               (Engine.Core, FNA)
+src/Engine.Core/    numbers, noise, colour, the CPU canvas, PNG, fonts, sound made and mixed (Audio), storage,
+                    JSON fields, the test runner                                         (.NET only)
+src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input, sound out    (Engine.Core, FNA)
 src/Game.Sim/       Content · Worlds · Gen · Sim · Saves                                 (Engine.Core only)
 src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program                       (all of the above)
 tests/              one executable: plain tests, then GPU tests in one small real window; Golden/ holds two
@@ -284,6 +291,31 @@ files that show them. A new pattern is written into it in the same pull request.
   intents (`tests/Support/Play.cs`). To drive `Controls` alone in a test, feed `InputState` frames of plain data.
 - **A wait in the simulation is over when less than half a tick of it is left**, so that 0.35 s is 21 ticks
   and never 22 by the last bit of a sum (`Player.Step`). `Ticker` does the like for frames.
+- **Sound is in three layers** (decision 0042). The simulation says `s.Sounds.At(name, x, y, loudness)`, which only
+  raises an event and draws nothing; the name comes from a content table (`TileSounds`, `BodySounds`, a blow's
+  or a shot's `Sound`, `Cues`), never from quotes in code, and the interface's from `UiSounds` through
+  `Interface.Cue`. A new name goes into `SoundNames.All` (or `UiSounds.Names`) and its recipe into
+  `SoundLibrary`; `SoundTests` reads both ways and fails on either side alone. `Soundscape` (client, its own
+  `Mulberry32`) hears it; a test of the game's sound gives `Hands` a soundscape over an offline `Mixer`.
+- **The mixer's thread never waits and makes nothing** (decision 0040). Orders are plain structs through a ring
+  of one writer and one reader, and only events go through it: a bus's volume and the song wanted are settings
+  the mixer reads at each block, the latest winning, so a full queue never loses them; counters are volatile fields; no lock, sleep or wait anywhere in `Engine.Audio`
+  (`MixerTests` reads the source). Anything the mixer reads (the bank, the song book) is made before it plays
+  and never changes. The same orders before the same blocks give the same samples: test offline, with
+  `Mixer.Render`, and compare a live mixer's `Logged` orders.
+- **Nothing in sound starts or stops dead.** A take is finished by `Tape.Peak`; a voice fades in, out at its
+  tape's end, and over 5 ms when it gives way; buses glide; every note of a song that gives way fades on its
+  own over 2 s, however many songs come after; closing the window fades the sound first. A click test measures the
+  largest step between samples (`Measure.LargestStep`) against a steady tone's own.
+- **A song is checked as it loads** (decision 0044): every bar counted, a slip thrown naming the part and the
+  bar, and the game makes its song book as it starts, so a broken song stops the game and every test of music.
+  `#` begins a comment only at the start of a word (`F#5` is a note).
+- **A step falls at each stride walked** (the owner's word; decision 0042): `Player.Stride`, a tile, from the
+  walking skill's own count. The figure's bob goes by the same stride, so it comes down as the step is heard,
+  and only while the body moves (`Player.Striding`), so pressed into a wall it stands on the ground.
+  Never time a step or the bob by the clock: a faster walk must step faster (`StepTests`).
+- **Plain tests that open sound name the driver** (`AudioOut.Open(mixer, "dummy")`), which wins over the
+  environment; the window uses SDL's own choice, `SDL_AUDIO_DRIVER=dummy` under `tools/check.sh`.
 - **`Game.Sim.Strike` is an enum and `Digging.Strike` a method.** Inside `Digging`, the enum is `Sim.Strike`.
 - **`Body` is a struct.** A copy moved is not the body moved: step `being.Body` in place. Made with nothing
   said, a body is stopped by walls, low things and edges (`Body.Crosses` is what it is let through).
