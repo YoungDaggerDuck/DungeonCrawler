@@ -16,6 +16,9 @@ two things. `docs/work/board.md` says what is going on now; each milestone has a
 | **Reviewer** | A fresh agent, never the builder | Opus | xhigh, at the least | Reads the step against the brief, the guide and CLAUDE.md, and builds and runs it. It hunts for bugs with probes and mutations and writes its findings to a file. It changes nothing. |
 | **Art round** | A builder on art | Opus; Fable when a round that sets the look has stalled | high | One round in the art lab (`docs/art/process.md`): sheets, scores and a log entry. |
 
+Fable has a usage limit of its own, apart from Opus's and often much shorter. When Fable is not available, the
+work it would have done goes to Opus at effort xhigh, and nothing waits for Fable.
+
 No agent is ever a fork of the lead. A fork carries the lead's whole conversation into every one of its turns,
 which costs many times the tokens of a short brief. It also brings the lead's assumptions into a review that
 should be independent. Every agent starts fresh from files.
