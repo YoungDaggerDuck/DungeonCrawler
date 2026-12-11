@@ -17,7 +17,9 @@ What each change added, newest first. Kept up to date with each change.
 - Every start room holds four roots and five loose stones, just what a workbench and a stone pick need, so no
   new player is ever stuck (tested over 600 seeds against the recipes); the cave round it holds more.
 - Rimstone past the first area, which no pick yet made can break, in a deep teal of its own beside slate's
-  violet grey. Generation version 3 (2 was published with an earlier start room): the golden worlds pinned at it.
+  violet grey. Generation version 3: CI published version 2 with two start rooms (two roots at 83a378f, the
+  new room at cf4b004 and c0d06e8), so `MadeBy` names one generator only from 3 on; the golden worlds pinned at it.
+  A world begun with the 83a378f build keeps its two-root start room.
 - The crafting window (decision 0039), in the strip beside the inventory and its page, as tall as the two and
   clear of the player: recipes three to a row, three rows shown, the rest scrolled to by the wheel or the
   gamepad's focus, with a bar that shows which; of the one pointed at, else the one chosen, its name, what it

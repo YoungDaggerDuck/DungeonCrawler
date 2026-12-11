@@ -42,14 +42,18 @@ rings a wooden pick off.
   steps, and a new player must never be stuck.)
 - **`Plan.GenVersion` was 2, and is 3.** The golden worlds are pinned with it, and a rule holds every golden
   world to the start room's own roots and stones and more within 60 steps (6 roots and 8 loose stones at
-  least), and to nothing loose but at the foot of its own rock or on open floor. A build of version 2 was
-  published by CI (at 83a378f) with a start room of two roots; the start room was changed after it (four roots
-  and five loose stones), and the guide (§8.8) remakes golden worlds only with a rise in the version, so a
-  chunk's `MadeBy` names one generator. So it was raised to 3 with that change, and the golden worlds pinned
-  at 3. (Their hashes are those of the start room as it is now: the version is not in them.)
+  least), and to nothing loose but at the foot of its own rock or on open floor. CI published builds of
+  version 2 with a start room of two roots (at 83a378f) and, after the start room was changed to four roots and
+  five loose stones, with the new room too (at cf4b004 and c0d06e8). So a chunk whose `MadeBy` is 2 may hold
+  either start room: version 2 names two generators. The guide (§8.8) remakes golden worlds only with a rise in
+  the version, so it was raised to 3 and the golden worlds pinned at 3; from 3 on, `MadeBy` names one generator.
+  (Their hashes are those of the start room as it is now: the version is not in them.)
 
 ## Consequences
 
+- "No new player is ever stuck" holds for every world begun from version 3 on. A world begun with the 83a378f
+  build keeps its start room of two roots, since a chunk is never made again once saved (checked); one begun
+  with the later builds of version 2 has the new room.
 - Worlds saved before keep their chunks as they were made (each chunk records the version that made it):
   roots and loose stones appear only in ground not yet seen, and the solid stone past their area stays stone
   until a chunk there is made anew. Before any release, that is acceptable.
