@@ -21,6 +21,12 @@ public sealed partial class Interface
     /// <summary>True while the crafting window is open, beside the bag.</summary>
     public bool Crafting => Open.HasFlag(Open.Crafting);
 
+    /// <summary>
+    /// The recipe the crafting window speaks of, by its place in the table (CraftingView.Shown): the one pointed at,
+    /// or under the gamepad's focus, else the one chosen.
+    /// </summary>
+    public int ShownRecipe => CraftingView.Shown(ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
+
     // C, and E at a station, open the crafting window; C again shuts it with the bag. It gives back what it took.
     Taken CraftingKeys(InputState input, Player player)
     {

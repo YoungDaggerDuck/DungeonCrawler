@@ -1,10 +1,11 @@
 // The crafting window (Layout.Crafting.cs, Interface.Crafting.cs): a panel beside the bag. Its title; a well for
 // each recipe with what it makes, how many if more than one, and a veil over those that cannot be made now; the
-// chosen one in the held slot's pale rim, the one pointed at lighter; the name of the recipe pointed at, else of
-// the one chosen; what the chosen recipe needs, each with how many it takes, green if enough is carried and in
-// the warning's colour if not; where it is made, warned if no station is near; and the two buttons, veiled when
-// nothing can be made. What can be made is asked of the session's crafting against the bag as the orders
-// waiting will leave it, so the window is never a tick behind a click.
+// chosen one in the held slot's pale rim, the one pointed at lighter. Below them it speaks of one recipe (Shown):
+// the one pointed at, or under the gamepad's focus, else the one chosen; its name, what it needs, each with how
+// many it takes, green if enough is carried and in the warning's colour if not, and where it is made, warned if
+// no station is near. Then the two buttons, which make the chosen recipe, veiled when it cannot be made. What can
+// be made is asked of the session's crafting against the bag as the orders waiting will leave it, so the window
+// is never a tick behind a click.
 using Engine;
 using Engine.Graphics;
 using Game.Art;
@@ -42,13 +43,12 @@ public static class CraftingView
         for (int i = 0; i < layout.RecipeWells.Length; i++)
             if (crafting.CanMake(Recipes.Of(i), bag, 1) == 0) Veil(painter, layout.RecipeWells[i], s);
 
-        // The name of the recipe pointed at, else of the one chosen.
-        RecipeKind named = Recipes.Of(hover.Kind == SpotKind.Recipe ? hover.Index : chosen);
+        // The recipe the window speaks of: its name, what it needs and where it is made, all of the one recipe.
+        RecipeKind recipe = Recipes.Of(Shown(chosen, hover, focus, padLast));
         Rect name = layout.RecipeName;
-        lettering.Write(painter, Said(named), name.X, name.Bottom - 2 * s, s, InterfaceArt.Answer);
+        lettering.Write(painter, Said(recipe), name.X, name.Bottom - 2 * s, s, InterfaceArt.Answer);
 
-        // What the chosen recipe needs.
-        RecipeKind recipe = Recipes.Of(chosen);
+        // What it needs.
         for (int i = 0; i < recipe.Needs.Length && i < layout.Ingredients.Length; i++)
         {
             Rect at = layout.Ingredients[i];
@@ -71,8 +71,8 @@ public static class CraftingView
             y += Layout.Line * s;
         }
 
-        // The buttons.
-        bool can = crafting.CanMake(recipe, bag, 1) > 0;
+        // The buttons, which make the chosen recipe.
+        bool can = crafting.CanMake(Recipes.Of(chosen), bag, 1) > 0;
         for (int i = 0; i < layout.MakeButtons.Length; i++)
         {
             Rect at = layout.MakeButtons[i];
@@ -84,6 +84,14 @@ public static class CraftingView
         }
         if (padLast && focus.Kind is SpotKind.Recipe or SpotKind.MakeButton) PauseView.Corners(painter, layout.RectOf(focus), s);
     }
+
+    /// <summary>
+    /// The recipe the window speaks of, by its place in the table: the one pointed at, or under the gamepad's
+    /// focus when the gamepad was used last, else the one chosen. Its name, what it needs and where it is made are
+    /// all drawn from it, so they are never of two recipes at once.
+    /// </summary>
+    public static int Shown(int chosen, Spot hover, Spot focus, bool padLast) =>
+        hover.Kind == SpotKind.Recipe ? hover.Index : padLast && focus.Kind == SpotKind.Recipe ? focus.Index : chosen;
 
     /// <summary>Where a recipe is made, as the window says it: by hand, at a station, or that none is near.</summary>
     public static string Where(RecipeKind recipe, bool stationNear) =>

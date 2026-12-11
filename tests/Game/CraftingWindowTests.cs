@@ -1,7 +1,7 @@
 // The crafting window (Game.Ui's Layout.Crafting.cs, Interface.Crafting.cs, CraftingView.cs; decision 0039):
 // beside the bag at every window size and setting, inside the window, overlapping nothing, never over the
 // player in the middle; clicks land on what is drawn and never reach the world; the keys and the gamepad open
-// and shut it; and what can be made follows where the player stands.
+// and shut it; it speaks of one recipe at a time; and what can be made follows where the player stands.
 using Engine;
 using Engine.Input;
 using Engine.Testing;
@@ -149,6 +149,41 @@ public static class CraftingWindowTests
         }
         Check.Equal(strikes, h.Sounds.Count, "And nothing in the world was struck or placed.");
         Check.That(h.Session.Orders.Waiting.Count == 0, "The makings asked for have been carried out.");
+    }
+
+    [Test]
+    public static void TheWindowSpeaksOfOneRecipeAtATime()
+    {
+        var h = new Hands(NewGame.Start(1));
+        int bench = Recipes.Named("workbench")!.Id, torches = Recipes.Named("torches")!.Id, pick = Recipes.Named("stone-pick")!.Id, fences = Recipes.Named("fences")!.Id;
+        h.Tap(Keys.C).ClickAt(h.Layout.RecipeWells[bench]);
+        Check.Equal(bench, h.Interface.ChosenRecipe, "A click chooses the workbench.");
+        Check.Equal(bench, h.Interface.ShownRecipe, "And the window speaks of it.");
+
+        Rect well = h.Layout.RecipeWells[pick];
+        h.PointAtScreen(well.CenterX, well.CenterY).Frame();
+        Check.Equal(pick, h.Interface.ShownRecipe, "Pointed at, the stone pick is the recipe the window speaks of: its name, what it needs and where it is made together.");
+        Check.Equal(bench, h.Interface.ChosenRecipe, "Pointing chooses nothing: the workbench is still what the buttons make.");
+
+        Rect make = h.Layout.MakeButtons[0];
+        h.PointAtScreen(make.CenterX, make.CenterY).Frame();
+        Check.Equal(bench, h.Interface.ShownRecipe, "On the way to Make, the window speaks of the recipe Make will make.");
+
+        // On the gamepad, the recipe under the focus is the one spoken of, until A chooses it. The torches stand
+        // right of the workbench, and the fences under the torches.
+        Check.That(h.Layout.RecipeWells[torches].X > h.Layout.RecipeWells[bench].X && h.Layout.RecipeWells[torches].Y == h.Layout.RecipeWells[bench].Y
+            && h.Layout.RecipeWells[fences].X == h.Layout.RecipeWells[torches].X && h.Layout.RecipeWells[fences].Y > h.Layout.RecipeWells[torches].Y,
+            "The torches' well is right of the workbench's, and the fences' under the torches'.");
+        Check.Equal(Spot.Recipe(bench), h.Interface.Focus, "The focus is on the workbench, the recipe chosen when the window opened.");
+        h.Press(Buttons.DPadRight);
+        Check.Equal(Spot.Recipe(torches), h.Interface.Focus, "The d-pad moves the focus to the torches.");
+        Check.Equal(torches, h.Interface.ShownRecipe, "The recipe under the gamepad's focus is the one spoken of.");
+        h.Press(Buttons.DPadDown);
+        Check.Equal(Spot.Recipe(fences), h.Interface.Focus, "And down, to the fences.");
+        Check.Equal(fences, h.Interface.ShownRecipe, "The fences, under the focus, are spoken of.");
+        Check.Equal(bench, h.Interface.ChosenRecipe, "Though the workbench is still chosen.");
+        h.Press(Buttons.A);
+        Check.Equal(fences, h.Interface.ChosenRecipe, "A chooses the fences.");
     }
 
     [Test]
