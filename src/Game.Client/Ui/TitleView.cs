@@ -40,9 +40,8 @@ public static class TitleView
                 Rect label = layout.TitleLabels[i], field = layout.TitleFields[i];
                 lettering.Write(painter, TitleMenu.FieldLabels[i], label.X, label.Bottom - 3 * s, s, InterfaceArt.Answer);
                 BagView.Panel(painter, field, s);
-                LineEditor line = i == 0 ? menu.Name : menu.Seed;
                 bool typing = menu.Typing && menu.Focus == Spot.TitleField(i);
-                Write(painter, lettering, line, field, s, typing && Math.Floor(now * 2) % 2 == 0);
+                Write(painter, lettering, i == 0 ? menu.Name : menu.Seed, i == 0 ? menu.NameFit : menu.SeedFit, field, s, typing && Math.Floor(now * 2) % 2 == 0);
             }
             if (menu.Problem.Length > 0)
             {
@@ -64,17 +63,13 @@ public static class TitleView
         if (off) painter.FillRect(at.X + s, at.Y + s, at.W - 2 * s, at.H - 2 * s, InterfaceArt.Veil);
     }
 
-    // A line typed into: as much of its end as fits, and the caret where it is.
-    static void Write(IPainter painter, Lettering lettering, LineEditor line, Rect field, int s, bool caretShown)
+    // A line typed into: the part of it about the caret that fits (LineFit, kept while the line is the same), and
+    // the caret where it is.
+    static void Write(IPainter painter, Lettering lettering, LineEditor line, LineFit fit, Rect field, int s, bool caretShown)
     {
-        string text = line.Text;
-        int from = 0;
-        while (from < line.Caret && lettering.Measure(text[from..line.Caret], s) > field.W - 7 * s) from++;
-        string shown = text[from..];
-        while (shown.Length > 0 && lettering.Measure(shown, s) > field.W - 6 * s) shown = shown[..^1];
         double x = field.X + 3 * s;
-        lettering.Write(painter, shown, x, field.Bottom - 3 * s, s, InterfaceArt.Letters);
-        double caret = x + lettering.Measure(text[from..line.Caret], s);
-        if (caretShown) painter.FillRect(Math.Round(caret / s) * s, field.Y + 2 * s, s, field.H - 4 * s, InterfaceArt.Letters);
+        (string part, double caret) = fit.Fit(lettering, line, field.W - 7 * s, s);
+        lettering.Write(painter, part, x, field.Bottom - 3 * s, s, InterfaceArt.Letters);
+        if (caretShown) painter.FillRect(Math.Round((x + caret) / s) * s, field.Y + 2 * s, s, field.H - 4 * s, InterfaceArt.Letters);
     }
 }

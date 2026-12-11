@@ -91,13 +91,11 @@ public sealed class TitleMenu
 
         if (Typing)
         {
-            // Typing: what is typed goes into the line; Tab moves on, as Down does.
-            // The name takes what a new world's name may hold, the seed digits and a sign: typed or pasted alike.
-            Func<char, bool> fits = Focus.Index == 1 ? c => char.IsAsciiDigit(c) || c == '-' : c => char.IsAsciiLetterOrDigit(c) || c == '-';
-            string typed = new([.. input.Typed.Where(c => c != LineEditor.Tab && c != LineEditor.Enter && (fits(c) || c < ' ' || c == LineEditor.Delete))]);
-            Field!.Type(typed, () => new string([.. (clipboard?.Invoke() ?? "").Where(fits)]), _ => []);
-            if (input.Repeated(Keys.Left)) Field.Move(-1);
-            if (input.Repeated(Keys.Right)) Field.Move(1);
+            // Typing: what is typed goes into the line; Tab moves on, as Down does. A frame with nothing typed
+            // makes nothing new (InterfaceCostTests).
+            if (input.Typed.Length > 0) TypeInto(Field!, Focus.Index == 1 ? SeedHolds : NameHolds, input.Typed, clipboard);
+            if (input.Repeated(Keys.Left)) Field!.Move(-1);
+            if (input.Repeated(Keys.Right)) Field!.Move(1);
         }
 
         int step = input.Repeated(Keys.Up) || input.Repeated(Buttons.DPadUp) ? -1
@@ -126,6 +124,24 @@ public sealed class TitleMenu
         }
         return TitleChoice.None;
     }
+
+    // What is typed into a line of the new world's page: the name takes what a new world's name may hold, the
+    // seed digits and a sign, typed or pasted alike.
+    static void TypeInto(LineEditor field, Func<char, bool> fits, string typed, Func<string>? clipboard)
+    {
+        string kept = new([.. typed.Where(c => c != LineEditor.Tab && c != LineEditor.Enter && (fits(c) || c < ' ' || c == LineEditor.Delete))]);
+        field.Type(kept, () => new string([.. (clipboard?.Invoke() ?? "").Where(fits)]), _ => []);
+    }
+
+    static bool NameHolds(char c) => char.IsAsciiLetterOrDigit(c) || c == '-';
+
+    static bool SeedHolds(char c) => char.IsAsciiDigit(c) || c == '-';
+
+    /// <summary>What of each line shows in its field, kept while the line is the same (TitleView).</summary>
+    public LineFit NameFit { get; } = new();
+
+    /// <summary>The same for the seed's line.</summary>
+    public LineFit SeedFit { get; } = new();
 
     TitleChoice Press(Spot spot)
     {

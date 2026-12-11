@@ -84,8 +84,11 @@ public sealed partial class Layout
 
     /// <summary>What the focus moves between on a page of the title, in the order of the layout.</summary>
     public IReadOnlyList<Spot> TitleFocusable(bool newWorld) => newWorld
-        ? [Spot.TitleField(0), Spot.TitleField(1), Spot.NewWorldButton(0), Spot.NewWorldButton(1)]
-        : [.. Enumerable.Range(0, TitleButtons.Length).Select(Spot.TitleButton)];
+        ? newWorldFocus ??= [Spot.TitleField(0), Spot.TitleField(1), Spot.NewWorldButton(0), Spot.NewWorldButton(1)]
+        : titleFocus ??= [.. Enumerable.Range(0, TitleButtons.Length).Select(Spot.TitleButton)];
+
+    // What the focus can be on, made once for the layout: it is asked for every frame.
+    Spot[]? titleFocus, newWorldFocus;
 
     /// <summary>Where a thing of the title is.</summary>
     public Rect TitleRectOf(Spot spot) => spot.Kind switch

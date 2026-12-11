@@ -9,6 +9,7 @@ using Engine.Graphics;
 using Engine.Input;
 using Engine.Testing;
 using Game.Art;
+using Game.Client;
 using Game.Content;
 using Game.Sim;
 using Game.Ui;
@@ -19,8 +20,9 @@ namespace Tests.Game;
 
 public static class InterfaceCostTests
 {
-    /// <summary>The most a frame of the interface may make, in bytes, on average: nothing.</summary>
-    const long MostPerFrame = 0;
+    /// <summary>How many frames are counted, after some to make the glyphs and break the lines; what they may make, all told, in bytes: nothing.</summary>
+    const int Frames = 240;
+    const long Most = 0;
 
     [GpuTest]
     public static void AFrameWithTheBagOpenMakesNextToNothingNew(Renderer2D renderer)
@@ -33,8 +35,8 @@ public static class InterfaceCostTests
         h.Tap(Keys.Tab).ClickAt(l.Slots[4]).PointAtScreen(l.Slots[23].CenterX, l.Slots[23].CenterY).For(0.1);
         Check.That(h.Interface.Open.HasFlag(Open.Bag) && !h.Player.Bag.Lifted.IsEmpty, "The bag is open with a stack lifted.");
 
-        long perFrame = PerFrame(renderer, art, h);
-        Check.That(perFrame <= MostPerFrame, $"A frame of the interface with the bag open makes next to nothing new ({perFrame} bytes, at most {MostPerFrame}).");
+        long made = Made(renderer, art, h);
+        Check.That(made <= Most, $"{Frames} frames of the interface with the bag open make nothing new ({made} bytes in all).");
     }
 
     [GpuTest]
@@ -52,13 +54,59 @@ public static class InterfaceCostTests
         Check.That(h.Interface.Crafting && h.Interface.ShownRecipe == 2 && h.Session.Crafting.StationNear("workbench"),
             "The crafting window is open at a workbench, speaking of what is made there.");
         // Each frame the camera looks for the station near too (Playing.Compose).
-        long perFrame = PerFrame(renderer, art, h, () => h.Session.Crafting.NearestStation());
-        Check.That(perFrame <= MostPerFrame, $"A frame with the crafting window open makes next to nothing new ({perFrame} bytes, at most {MostPerFrame}).");
+        long made = Made(renderer, art, h, () => h.Session.Crafting.NearestStation());
+        Check.That(made <= Most, $"{Frames} frames with the crafting window open make nothing new ({made} bytes in all).");
     }
 
-    // What a frame of the interface's input and drawing makes, on average, with the same input each frame and
-    // nothing pressed: the pointer where it is. The first frames make the glyphs and break the lines, and are not counted.
-    static long PerFrame(Renderer2D renderer, ArtLibrary art, Hands h, Action? alsoEachFrame = null)
+    [GpuTest]
+    public static void AFrameOfTheTitleMakesNothingNew(Renderer2D renderer)
+    {
+        using var temp = new TempFolder("title-cost");
+        var art = new ArtLibrary();
+        const int Wide = 1280, High = 720;
+        var running = new Running(new Options { DataFolder = temp.Folder }, art, Wide, High, () => 7);
+        var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
+        using var canvas = new GpuCanvas(renderer, Wide, High, depth: false);
+        var input = new InputState();
+        Func<string> clipboard = () => "";
+        double now = 0;
+        void Frame(InputFrame frame)
+        {
+            input.Feed(frame, GameSession.Tick);
+            running.Update(input, GameSession.Tick, Wide, High, clipboard);
+            now += GameSession.Tick;
+            renderer.Begin(canvas);
+            TitleView.Draw(renderer, lettering, running.TitleLayout, running.Title, running.Notices, now);
+            renderer.End();
+        }
+        long Counted(InputFrame frame)
+        {
+            for (int i = 0; i < 60; i++) Frame(frame);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < Frames; i++) Frame(frame);
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+
+        Check.That(running.OnTitle, "The game is on its title.");
+        Rect quit = running.TitleLayout.TitleButtons[^1], newWorld = running.TitleLayout.TitleButtons[1];
+        long main = Counted(new InputFrame { MouseX = (int)quit.CenterX, MouseY = (int)quit.CenterY, PadConnected = true });
+        Check.That(main <= Most, $"{Frames} frames of the title, the pointer resting on a button, make nothing new ({main} bytes in all).");
+
+        // The new world's page, its name being typed into, the caret blinking and nothing more typed.
+        var over = new InputFrame { MouseX = (int)newWorld.CenterX, MouseY = (int)newWorld.CenterY, PadConnected = true };
+        Frame(over);
+        Frame(over with { LeftButton = true });
+        Frame(over);
+        Frame(over with { Typed = "cave" });
+        Check.That(running.Title.NewWorldPage && running.Title.Typing && running.Title.Name.Text.EndsWith("cave", StringComparison.Ordinal),
+            $"The new world's page is open and its name is typed into ({running.Title.Name.Text}).");
+        long typing = Counted(over);
+        Check.That(typing <= Most, $"{Frames} frames of the new world's page, typed into, make nothing new ({typing} bytes in all).");
+    }
+
+    // What the interface's input and drawing make over the frames counted, all told, with the same input each frame
+    // and nothing pressed: the pointer where it is. The first frames make the glyphs and break the lines, and are not counted.
+    static long Made(Renderer2D renderer, ArtLibrary art, Hands h, Action? alsoEachFrame = null)
     {
         var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         using var canvas = new GpuCanvas(renderer, h.Wide, h.High, depth: false);
@@ -77,9 +125,8 @@ public static class InterfaceCostTests
 
         for (int i = 0; i < 60; i++) Frame();
         long before = GC.GetAllocatedBytesForCurrentThread();
-        const int Frames = 240;
         for (int i = 0; i < Frames; i++) Frame();
-        return (GC.GetAllocatedBytesForCurrentThread() - before) / Frames;
+        return GC.GetAllocatedBytesForCurrentThread() - before;
     }
 
     [GpuTest]
@@ -91,9 +138,8 @@ public static class InterfaceCostTests
         for (int i = 0; i < 60; i++) input.Read(active: true, GameSession.Tick);   // its events are listened to once
         for (int i = 0; i < 10; i++) input.Read(active: false, GameSession.Tick);
         long before = GC.GetAllocatedBytesForCurrentThread();
-        const int Frames = 240;
         for (int i = 0; i < Frames; i++) input.Read(active: i % 8 != 0, GameSession.Tick);
-        long perFrame = (GC.GetAllocatedBytesForCurrentThread() - before) / Frames;
-        Check.Equal(0L, perFrame, "Reading the hardware a frame makes nothing new, whether the window is active or not.");
+        long made = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check.Equal(0L, made, $"Reading the hardware for {Frames} frames makes nothing new, whether the window is active or not.");
     }
 }
