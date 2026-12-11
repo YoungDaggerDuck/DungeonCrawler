@@ -88,8 +88,8 @@ public static class SavedGame
     {
         name ??= FreeName(storage);
         string folder = FolderOf(storage, name);
-        // A world is only ever begun in a folder of its own: never into one that is there, whatever it holds.
-        if (Taken(storage, name)) throw new WorldUnavailableException(name, $"There is already a world named '{name}'.");
+        // A world is never begun into the folder of another, whole or not: its files are never written over.
+        if (HoldsAWorld(folder)) throw new WorldUnavailableException(name, $"There is already a world named '{name}'.");
         FileStream hold = Hold(name, folder, beginning: true);
         try
         {
@@ -326,6 +326,10 @@ public static class SavedGame
     static readonly HashSet<string> DeviceNames =
         ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
          "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"];
+
+    // True if a folder holds a world, whole or not: its world.json, a copy or a set-aside of it, or a folder of regions.
+    static bool HoldsAWorld(string folder) =>
+        Directory.Exists(folder) && (Directory.EnumerateFiles(folder, WorldFile + "*").Any() || Directory.Exists(Path.Combine(folder, RegionsFolder)));
 
     /// <summary>True if something already has a name under the folder of worlds: a world's folder, whole or not, or a file.</summary>
     public static bool Taken(Storage storage, string name) =>
