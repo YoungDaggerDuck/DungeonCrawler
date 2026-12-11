@@ -103,7 +103,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
 
     protected override void Update(GameTime gameTime)
     {
-        input.Read(IsActive);
+        input.Read(IsActive, gameTime.ElapsedGameTime.TotalSeconds);
         if (input.Pressed(Keys.Escape)) Exit();
         playing.Update(input, gameTime.ElapsedGameTime.TotalSeconds);
         foreach (string detail in playing.Details) Console.Error.WriteLine(detail);

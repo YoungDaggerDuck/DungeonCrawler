@@ -2,72 +2,76 @@
 // of each key and button whether it is down, went down this frame, or was let go this frame; where the
 // pointer is; how far the wheel turned; and what a gamepad's sticks and buttons are doing.
 //
-// It knows nothing of what any of it means: the game's Controls decides that. When the window is not the one
-// in front, everything counts as let go.
+// It knows nothing of what any of it means: the game's Controls and interface decide that. When the window is
+// not the one in front, everything counts as let go.
 //
-// A frame of input is plain data (InputFrame), so tests feed frames in with no window at all. Read() makes
-// one from the real hardware through FNA.
+// A frame of input is plain data (InputFrame.cs), so tests feed frames in with no window at all. Read() makes
+// one from the real hardware through FNA, with what was typed: FNA raises each character as it comes
+// (TextInputEXT), and they are gathered until the frame is read.
+//
+// A key or a button held repeats (guide §9): Repeated is true on the frame it goes down, and then once each
+// thirtieth of a second after it has been held for 0.45 s. That needs the frame's length, so Feed and Read
+// take it.
 
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
 namespace Engine.Input;
 
-public enum MouseButton
-{
-    Left,
-    Right,
-    Middle,
-}
-
-/// <summary>Everything the hardware is doing at one moment.</summary>
-public sealed record InputFrame
-{
-    public IReadOnlySet<Keys> Keys { get; init; } = new HashSet<Keys>();
-
-    /// <summary>The pointer, in window pixels.</summary>
-    public int MouseX { get; init; }
-    public int MouseY { get; init; }
-
-    public bool LeftButton { get; init; }
-    public bool RightButton { get; init; }
-    public bool MiddleButton { get; init; }
-
-    /// <summary>The wheel's running total, as the hardware counts it: 120 a notch, growing as it turns away from the hand.</summary>
-    public int Wheel { get; init; }
-
-    public bool PadConnected { get; init; }
-
-    /// <summary>The sticks, each from −1 to 1, with down the screen positive as everywhere else here.</summary>
-    public double LeftX { get; init; }
-    public double LeftY { get; init; }
-    public double RightX { get; init; }
-    public double RightY { get; init; }
-
-    public double RightTrigger { get; init; }
-    public Buttons PadButtons { get; init; }
-}
-
 public sealed class InputState
 {
     /// <summary>Under this, a stick counts as at rest.</summary>
     public const double DeadZone = 0.22;
 
+    /// <summary>A key held this long, in seconds, begins to repeat, this many times a second.</summary>
+    public const double RepeatAfter = 0.45, RepeatsPerSecond = 30;
+
     InputFrame now = new(), before = new();
 
-    /// <summary>Takes in this frame's input. What was "now" becomes "before".</summary>
-    public void Feed(InputFrame frame)
+    // How long each key and button now down has been held, including this frame, and before this frame.
+    readonly Dictionary<Keys, (double Now, double Before)> keysHeld = [];
+    readonly Dictionary<Buttons, (double Now, double Before)> buttonsHeld = [];
+
+    // What FNA has raised as typed since the last frame was read.
+    readonly System.Text.StringBuilder typing = new();
+    bool listening;
+
+    /// <summary>Takes in this frame's input, and how long the frame was in seconds. What was "now" becomes "before".</summary>
+    public void Feed(InputFrame frame, double seconds = 1.0 / 60)
     {
         before = now;
         now = frame;
+        Hold(keysHeld, now.Keys, seconds);
+        var buttons = new List<Buttons>();
+        foreach (Buttons button in PadButtonsKnown)
+            if ((now.PadButtons & button) != 0) buttons.Add(button);
+        Hold(buttonsHeld, buttons, seconds);
     }
 
-    /// <summary>Reads the hardware. If the window is not active, everything counts as let go.</summary>
-    public void Read(bool active)
+    // Keeps how long each thing held has been held: from 0 on the frame it went down.
+    static void Hold<T>(Dictionary<T, (double Now, double Before)> held, IEnumerable<T> down, double seconds) where T : notnull
     {
+        var still = new HashSet<T>(down);
+        foreach (T gone in held.Keys.Where(k => !still.Contains(k)).ToList()) held.Remove(gone);
+        foreach (T thing in still)
+            held[thing] = held.TryGetValue(thing, out var was) ? (was.Now + seconds, was.Now) : (0, -1);
+    }
+
+    /// <summary>
+    /// Reads the hardware, and how long the frame was. If the window is not active, everything counts as let
+    /// go, and nothing typed is kept.
+    /// </summary>
+    public void Read(bool active, double seconds = 1.0 / 60)
+    {
+        if (!listening)
+        {
+            TextInputEXT.TextInput += typed => typing.Append(typed);
+            listening = true;
+        }
         if (!active)
         {
-            Feed(new InputFrame { MouseX = now.MouseX, MouseY = now.MouseY, Wheel = now.Wheel });
+            typing.Clear();
+            Feed(new InputFrame { MouseX = now.MouseX, MouseY = now.MouseY, Wheel = now.Wheel }, seconds);
             return;
         }
         KeyboardState keys = Keyboard.GetState();
@@ -86,8 +90,9 @@ public sealed class InputState
             PadConnected = pad.IsConnected,
             LeftX = pad.ThumbSticks.Left.X, LeftY = -pad.ThumbSticks.Left.Y,
             RightX = pad.ThumbSticks.Right.X, RightY = -pad.ThumbSticks.Right.Y,
-            RightTrigger = pad.Triggers.Right, PadButtons = buttons,
-        });
+            RightTrigger = pad.Triggers.Right, PadButtons = buttons, Typed = typing.ToString(),
+        }, seconds);
+        typing.Clear();
     }
 
     public bool Down(Keys key) => now.Keys.Contains(key);
@@ -133,4 +138,23 @@ public sealed class InputState
 
     public bool Down(Buttons button) => (now.PadButtons & button) != 0;
     public bool Pressed(Buttons button) => (now.PadButtons & button) != 0 && (before.PadButtons & button) == 0;
+    public bool Released(Buttons button) => (now.PadButtons & button) == 0 && (before.PadButtons & button) != 0;
+
+    /// <summary>What was typed this frame, as it prints, with the keys that edit text as FNA's characters (InputFrame.Typed).</summary>
+    public string Typed => now.Typed;
+
+    /// <summary>True on the frame a key goes down, and then once each repeat while it is held (RepeatAfter, RepeatsPerSecond).</summary>
+    public bool Repeated(Keys key) => keysHeld.TryGetValue(key, out var held) && Repeats(held);
+
+    /// <summary>The same for a button of the gamepad.</summary>
+    public bool Repeated(Buttons button) => buttonsHeld.TryGetValue(button, out var held) && Repeats(held);
+
+    // Down this frame, or a repeat fell between the time held before this frame and now.
+    static bool Repeats((double Now, double Before) held) => held.Before < 0 || RepeatsBy(held.Now) > RepeatsBy(held.Before);
+
+    // How many repeats there have been by a time held: none before RepeatAfter, then one each 1/30 s from it.
+    static long RepeatsBy(double held) => held < RepeatAfter - 1e-9 ? 0 : (long)Math.Floor((held - RepeatAfter + 1e-9) * RepeatsPerSecond) + 1;
+
+    // The buttons whose repeats are kept: a pad's own buttons, each a flag of its own.
+    static readonly Buttons[] PadButtonsKnown = [.. Enum.GetValues<Buttons>().Where(b => b != 0 && ((int)b & ((int)b - 1)) == 0)];
 }
