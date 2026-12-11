@@ -195,7 +195,7 @@ files that show them. A new pattern is written into it in the same pull request.
   in `Game.Sim/Saves`), made chunk by chunk as the player walks; New world begins one (`SavedGame.Begin`).
   With `--seed` it plays `NewGame.Start(seed)` at once, never saved; `--continue` skips the title. Leaving a
   world goes through `Playing.Close()`, which saves and lets go of its lock. A test of the title drives
-  `Running` with frames of plain input (`TitleTests`). `DemoWorld` is only the art lab's fixed scene now.
+  `Running` with frames of plain input (`TitleDriver`, `TitleTests`). `DemoWorld` is only the art lab's fixed scene now.
 - **Tests never touch the player's own data folder.** A test that saves uses a `TempFolder` (under
   `build/tmp`) and `--data`; `App.Open` takes the seed a new world gets, so a test plays the same world every
   time. Tests play far faster than real time: a test of a save on the worker waits for it (`Saving.Busy`),
