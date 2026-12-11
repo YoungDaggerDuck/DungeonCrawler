@@ -1,7 +1,7 @@
 # m11-sound: progress
 
 ## Now
-Review 2's fixes are done and pushed. Waiting for CI and the third look.
+Review 2's fixes are done and pushed; CI is green on `eda1d21` and `099ff74`. Waiting for the third look.
 
 ## Done
 - Step 1: the offline core in `Engine.Core/Audio`: `Tape` (48 kHz mono, `Peak` sets the level and makes clean
