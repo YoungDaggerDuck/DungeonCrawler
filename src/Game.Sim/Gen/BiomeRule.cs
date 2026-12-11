@@ -1,0 +1,35 @@
+// A biome, resolved for generation (BiomeRules.cs): its tiles by id, its rules of noise as fields with their
+// salts, what lies loose and what lives there, worked out once from its BiomeKind.
+
+using Game.Content;
+
+namespace Game.Gen;
+
+public sealed record BiomeRule
+{
+    public required BiomeKind Kind { get; init; }
+
+    /// <summary>The zone it is in, by its place in the tables.</summary>
+    public required int Zone { get; init; }
+
+    /// <summary>Its rock and the ground under it; its seam's, where the seam's field is over its threshold.</summary>
+    public required ushort Wall { get; init; }
+    public required ushort WallGround { get; init; }
+    public ushort SeamWall { get; init; }
+    public ushort SeamGround { get; init; }
+    public Field? Seam { get; init; }
+
+    /// <summary>Its floor, and a patch of another ground where the patch's field is over its threshold.</summary>
+    public required ushort Ground { get; init; }
+    public ushort PatchGround { get; init; }
+    public Field? Patch { get; init; }
+
+    /// <summary>Open where its margin is over 0; none for solid rock.</summary>
+    public Field? Open { get; init; }
+
+    public Field? Pits { get; init; }
+
+    public Litter[] Loose { get; init; } = [];
+
+    public Living[] Life { get; init; } = [];
+}

@@ -1,36 +1,32 @@
-// Generation's second pass (ChunkGen.cs, decision 0045): the cave's own rock, from noise by position alone. A
-// tile's rock is a wall and the ground under it; where the cave is open by its own noise, the tile is its floor
-// instead (a ground, or a patch of another). In a zone's closing edge nothing opens. Beyond the first area the
-// rock is rimstone, which never opens (decision 0037).
+// Generation's second pass (ChunkGen.cs, decision 0045): the cave's own rock, from noise by position and the
+// tile's biome (BiomeRules.cs). A tile's rock is the biome's wall and the ground under it, or its seam's where the
+// seam's field is over its threshold; its floor is the biome's ground, or a patch of another. Where the biome's
+// open rule holds, the tile is its floor instead; a biome with no open rule is solid. In a zone's closing edge
+// nothing opens.
 //
-// The formulas are version 3's, written as they were: a scale is divided by, never multiplied by its inverse,
-// so that every machine gets the same bits.
+// The first biome's numbers are version 3's, and its fields are worked out as version 3 worked them out: a scale
+// is divided by, never multiplied by its inverse, so that every machine gets the same bits.
 
-using Engine;
 using Game.Content;
 
 namespace Game.Gen;
 
 public static class Cave
 {
-    /// <summary>The cave's rock and floor at a tile, and whether its own noise leaves it open.</summary>
+    /// <summary>The cave's rock and floor at a tile, and whether its biome's noise leaves it open.</summary>
     public static void Apply(Plan plan, int x, int y, ref Cell cell)
     {
         int seed = plan.Seed;
+        BiomeRule biome = plan.Rules.Biomes[cell.Biome.Biome];
+        ZoneRule zone = plan.Rules.Zones[cell.Biome.Zone];
+
+        bool seam = biome.Seam is { } seams && seams.Over(x, y, seed);
+        (cell.Ground, cell.Wall) = seam ? (biome.SeamGround, biome.SeamWall) : (biome.WallGround, biome.Wall);
+        cell.Floor = biome.Patch is { } patch && patch.Over(x, y, seed) ? biome.PatchGround : biome.Ground;
+
+        // Near the outer edge of a zone that closes, the rock closes in, so that nothing open touches what is beyond.
         long far2 = (long)x * x + (long)y * y;
-        if (far2 >= (long)Plan.Radius * Plan.Radius)
-        {
-            (cell.Ground, cell.Wall, cell.Floor, cell.Closing) = (Tiles.RimstoneGround, Tiles.RimstoneWall, Tiles.RimstoneGround, true);
-            return;
-        }
-
-        // Stone runs through the earth in seams; the floor has patches of slate.
-        bool stone = Noise.Fbm(x / 17.0, y / 17.0, seed ^ 0x570E, 2) > 0.61;
-        (cell.Ground, cell.Wall) = stone ? (Tiles.StoneGround, Tiles.StoneWall) : (Tiles.EarthGround, Tiles.EarthWall);
-        cell.Floor = Noise.Fbm(x / 13.0, y / 13.0, seed ^ 0x51A7, 2) > 0.64 ? Tiles.StoneGround : Tiles.EarthGround;
-
-        // Near the edge of the area the rock closes in, so that nothing open touches what is beyond.
-        cell.Closing = far2 >= (long)(Plan.Radius - 3) * (Plan.Radius - 3);
-        if (!cell.Closing && Noise.Fbm(x / 11.0, y / 11.0, seed ^ 0xCA7E, 3) < 0.36) cell.OpenOnto(cell.Floor);
+        cell.Closing = zone.Closing > 0 && far2 >= (long)(zone.Outer - zone.Closing) * (zone.Outer - zone.Closing);
+        if (!cell.Closing && biome.Open is { } open && open.Margin(x, y, seed) > 0) cell.OpenOnto(cell.Floor);
     }
 }

@@ -131,7 +131,8 @@ Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtL
 ### Anything a seed decides goes through three doors
 
 `Mulberry32` for one number after another, `Hash.Hash2` for a number at a place, `Noise` for smooth fields; and
-`StableMath` for `Sin`, `Cos` and `Pow`. Nothing a seed decides uses `System.Random` or `Math.Sin`.
+`StableMath` for `Sin`, `Cos` and `Pow` (never in generation). A name becomes a number by `Hash.Text`, never
+`GetHashCode`. Nothing a seed decides uses `System.Random` or `Math.Sin`.
 Shown by: `src/Engine.Core/Core/`, `tests/Engine/RandomTests.cs`.
 
 ### A kind of thing is a line in a table
@@ -400,6 +401,15 @@ Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts, `tests/Game/CommandTests
 An item names the tile it places, and a tile the item it drops, by name. The layer above looks the name up; a
 test checks that every name is answered and every item has its picture.
 Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInTheTablesIsAnswered`.
+
+### A biome is a line in a table, resolved once
+
+A biome (`BiomeKind`) names its zone, its rock and grounds, its rules of noise, what lies loose and what lives
+there, all by string; the world's shape is a table of zones (`WorldShape`), and the two together are the world's
+tables (`WorldTables`). A plan resolves them once (`BiomeRules`): names to ids, rules to fields with their salts,
+and anything not answered refused with a sentence. The passes read only what is resolved. A test makes a world
+from tables of its own by handing them to the plan.
+Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`, `Parts.cs`, decision 0046.
 
 ### A world is a plan, and chunks made from it alone
 

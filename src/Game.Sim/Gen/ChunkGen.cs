@@ -4,14 +4,15 @@
 //
 // Generation is passes over a tile (decision 0045), each a file of its own, run in this order, each reading only
 // what the passes before it wrote:
-//   1  Cave     the cave's own rock and floor, and whether its noise leaves the tile open (Cave.cs)
-//   2  Ways     the plan's chambers and passages open what they cover (Ways.cs)
-//   3  Pits     a few pits in the cave's own pockets (Pits.cs)
-//   4  Lay      the plan's torches, then the start room as it is written (Lay.cs)
-//   5  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
-// The first four read nothing past their tile: Cell runs them. Loose reads its four neighbours, as the first four
+//   1  Biome    the tile's zone and biome, from the seed and the tables (BiomeMap.cs, the plan's)
+//   2  Cave     the biome's rock and floor, and whether its noise leaves the tile open (Cave.cs)
+//   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
+//   4  Pits     a few pits in the cave's own pockets (Pits.cs)
+//   5  Lay      the plan's torches, then the start room as it is written (Lay.cs)
+//   6  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
+// The first five read nothing past their tile: Cell runs them. Loose reads its four neighbours, as the first five
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
-// first four over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
+// first five over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
 // agree (GenTests). What lives in a chunk when it is first made is Life.cs's.
 
 using Game.Content;
@@ -59,7 +60,7 @@ public static class ChunkGen
     /// <summary>A tile as the passes that read nothing past it leave it: everything but what lies loose.</summary>
     public static Cell Cell(Plan plan, int x, int y)
     {
-        var cell = new Cell();
+        var cell = new Cell { Biome = plan.Map.At(x, y) };
         Cave.Apply(plan, x, y, ref cell);
         Ways.Apply(plan, x, y, ref cell);
         Pits.Apply(plan, x, y, ref cell);

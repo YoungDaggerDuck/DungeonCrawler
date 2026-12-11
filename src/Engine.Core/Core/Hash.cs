@@ -29,4 +29,23 @@ public static class Hash
 
     /// <summary>Mixes a seed with a number of its own, for a part that needs a generator of its own.</summary>
     public static int Mix(int seed, int number) => unchecked((int)Bits(seed, number, 0x5EED));
+
+    /// <summary>
+    /// A number for a name, the same on every machine and in every run: FNV-1a of 32 bits over the string's UTF-16
+    /// code units, one at a time. For a part or a rule named rather than numbered, so that one added later moves
+    /// none of the others. Never string.GetHashCode, which .NET changes from run to run.
+    /// </summary>
+    public static int Text(string name)
+    {
+        unchecked
+        {
+            uint h = 2166136261u;
+            foreach (char c in name)
+            {
+                h ^= c;
+                h *= 16777619u;
+            }
+            return (int)h;
+        }
+    }
 }

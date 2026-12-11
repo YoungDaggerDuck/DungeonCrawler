@@ -388,6 +388,100 @@ public static class GenTests
         }
     }
 
+    // The members of Math, MathF, double and float that give the same bits on every machine: IEEE makes square
+    // roots exact, and the rest are comparisons, signs and constants. Anything else (a sine, a power, Round,
+    // Atan2, an estimate) may differ by machine or by .NET, and generation may not use it.
+    static readonly string[] AllowedMaths =
+        ["Sqrt", "Abs", "Min", "Max", "Floor", "Clamp", "Sign", "MaxValue", "MinValue", "Epsilon", "PositiveInfinity", "NegativeInfinity", "NaN", "IsNaN", "IsFinite"];
+
+    // Content's files of the world's tables, which generation reads.
+    static readonly string[] TableFiles = ["BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "LifeRule.cs"];
+
+    [Test]
+    public static void NothingInGenerationUsesMathsThatDiffersByMachine()
+    {
+        string[] files =
+        [
+            .. Directory.EnumerateFiles(Repo.PathOf("src", "Game.Sim", "Gen"), "*.cs", SearchOption.AllDirectories),
+            .. TableFiles.Select(f => Repo.PathOf("src", "Game.Sim", "Content", f)),
+        ];
+        var member = new System.Text.RegularExpressions.Regex(@"\b(?:System\s*\.\s*)?(Math|MathF|double|float|Double|Single)\s*\.\s*(\w+)");
+        int seen = 0;
+        foreach (string file in files)
+        {
+            Check.That(File.Exists(file), $"{Path.GetFileName(file)} is there to be read.");
+            string code = LayersTests.CodeOf(file);
+            Check.That(!code.Contains("StableMath", StringComparison.Ordinal), $"{Path.GetFileName(file)} takes no sine, cosine or power, StableMath's included.");
+            Check.That(!System.Text.RegularExpressions.Regex.IsMatch(code, @"using\s+static\s+System\s*\.\s*(Math|MathF|Double|Single)\b"),
+                $"{Path.GetFileName(file)} does not take Math's members in by name.");
+            foreach (System.Text.RegularExpressions.Match m in member.Matches(code))
+            {
+                seen++;
+                Check.That(AllowedMaths.Contains(m.Groups[2].Value), $"{Path.GetFileName(file)} uses {m.Groups[1].Value}.{m.Groups[2].Value}, which may give other bits on another machine.");
+            }
+        }
+        Check.That(seen > 0, "The scan finds the maths generation does use (Math.Sqrt, Math.Abs).");
+    }
+
+    [Test]
+    public static void EveryPartOfGenerationDrawsFromAGeneratorOfItsOwn()
+    {
+        var generators = new Dictionary<int, string>();
+        foreach ((string name, int number) in Parts.Generators)
+            Check.That(generators.TryAdd(number, name), $"The part '{name}' draws from a generator no other part does ({number}).");
+        Check.That(generators.Count >= 4, "Version 3's four generators are among them.");
+
+        // A noise of n octaves draws with salt + i·1013 for each octave i: every one is the part's own.
+        var salts = new Dictionary<int, string>();
+        var rules = new BiomeRules(WorldTables.Game);
+        foreach ((string name, int salt, int octaves) in Parts.Salts.Concat(rules.Salts))
+            for (int i = 0; i < octaves; i++)
+                Check.That(salts.TryAdd(salt + i * 1013, name), $"The salt of '{name}' (octave {i}) is its own; '{(salts.TryGetValue(salt + i * 1013, out string? other) ? other : "")}' has it too.");
+        Check.That(salts.Count >= 10, $"Every rule of the first biome draws with a salt of its own ({salts.Count} salts).");
+
+        // A biome given no salts takes the hash of each rule's role name, and a second rule of one role another.
+        BiomeKind plain = Biomes.Named("hollows")! with
+        {
+            Name = "plain", Seam = new NoiseRule(17, 2, 0.61), Patch = new NoiseRule(13, 2, 0.64), Open = new NoiseRule(11, 3, 0.36), Pits = new NoiseRule(6, 2, 0.74),
+            Loose = [.. Biomes.Named("hollows")!.Loose.Select(r => r with { Salt = null })],
+        };
+        var resolved = new BiomeRules(WorldTables.Game with { Biomes = [plain, .. Biomes.All.Where(b => b.Name != "hollows")] });
+        BiomeRule rule = resolved.Biomes[resolved.IndexOf("plain")];
+        Check.Equal(Hash.Text("plain.open"), rule.Open!.Salt, "An open rule with no salt draws with the hash of 'plain.open'.");
+        Check.Equal(Hash.Text("plain.loose.loose-stones.2"), rule.Loose[2].Salt, "A second loose rule of one object draws with its own.");
+        Check.Equal(resolved.Salts.Count, resolved.Salts.Select(s => s.Salt).Distinct().Count(), "No two of them share one.");
+    }
+
+    [Test]
+    public static void TablesThatNameWhatIsNotThereAreRefusedWithASentence()
+    {
+        BiomeKind hollows = Biomes.Named("hollows")!;
+        (string What, WorldTables Tables)[] wrong =
+        [
+            ("a wall that is no tile", WorldTables.Game with { Biomes = [hollows with { Wall = "cheese-wall" }, .. Biomes.All.Skip(1)] }),
+            ("a ground as a wall", WorldTables.Game with { Biomes = [hollows with { Wall = "earth-ground" }, .. Biomes.All.Skip(1)] }),
+            ("a creature that is not", WorldTables.Game with { Biomes = [hollows with { Life = [new() { Creature = "dragon", OneIn = 9 }] }, .. Biomes.All.Skip(1)] }),
+            ("a zone the shape has not", WorldTables.Game with { Biomes = [.. Biomes.All, hollows with { Name = "lost", Zone = "nowhere" }] }),
+            ("a zone with no biome", WorldTables.Game with { Zones = [.. WorldShape.Zones.Take(1), new Zone { Name = "empty", Outer = 200 }, .. WorldShape.Zones.Skip(1)] }),
+            ("a first area of another size", WorldTables.Game with { Zones = [WorldShape.Zones[0] with { Outer = 80 }, .. WorldShape.Zones.Skip(1)] }),
+            ("an edge to the world", WorldTables.Game with { Zones = [WorldShape.Zones[0], WorldShape.Zones[1] with { Outer = 400 }] }),
+            ("two biomes of one name", WorldTables.Game with { Biomes = [.. Biomes.All, hollows] }),
+        ];
+        foreach ((string what, WorldTables tables) in wrong)
+        {
+            string? said = null;
+            try
+            {
+                _ = new Plan(1, tables);
+            }
+            catch (InvalidOperationException e)
+            {
+                said = e.Message;
+            }
+            Check.That(said != null && said.StartsWith("The world's tables will not do: ", StringComparison.Ordinal) && said.EndsWith('.'), $"Tables with {what} are refused with a sentence: {said}");
+        }
+    }
+
     // Every tile that can be walked to from a tile, a step at a time. Walls and pits stop feet always; low
     // things (a fence) do when `lowThingsStop` says so.
     static HashSet<(int, int)> Walkable(World world, (int X, int Y) from, bool lowThingsStop)

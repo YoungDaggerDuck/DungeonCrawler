@@ -6,6 +6,9 @@ namespace Game.Gen;
 
 public struct Cell
 {
+    /// <summary>The tile's zone and biome (BiomeMap).</summary>
+    public BiomeAt Biome;
+
     /// <summary>The tile's layers as the passes leave them: what is finally put in the chunk.</summary>
     public ushort Ground, Wall, Object;
 

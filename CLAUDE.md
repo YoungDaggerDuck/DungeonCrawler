@@ -242,7 +242,10 @@ files that show them. A new pattern is written into it in the same pull request.
   and never played. Tests run the game itself, and a copy of it without its font (`SavedWindowTests`). Every
   notice goes to the console as well.
 - **Generation must give the same bits on every machine.** Nothing in `Game.Gen` takes a sine, a cosine or a
-  power, and each part of the plan draws from a generator of its own. The golden worlds (`GenTests`) fail if
+  power: a test allows of `Math` only `Sqrt`, `Abs`, `Min`, `Max`, `Floor`, `Clamp` and `Sign` there and in the
+  world's tables. Each part draws from a generator or a salt of its own (`Gen/Parts.cs`; a rule of the tables
+  from its own salt or the hash of its role name, `mossdeep.open`), and a test checks none is shared. A name is
+  hashed with `Hash.Text`, never `GetHashCode`, which changes from run to run. The golden worlds (`GenTests`) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
   prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
 - **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
@@ -274,7 +277,10 @@ files that show them. A new pattern is written into it in the same pull request.
   beats a pit: 2,000 seeds); a pit only in the cave's own pockets; the start room overrules all in its
   rectangle but `?`, and nothing lies loose anywhere in it (600 seeds); a loose rule applies when its condition
   and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What lives in a
-  chunk is `Life.In`, put there when it is first made. Every start room holds four roots and five loose stones,
+  chunk is `Life.In`, put there when it is first made. **A biome is a line in a table** (decision 0046,
+  `Content/Biomes.cs`) naming its zone, rock, grounds, rules and life by string; a wall's own ground is its
+  tile's `Under`. `new Plan(seed, tables)` resolves the tables once (`BiomeRules`), refusing a name not answered
+  with a sentence; the passes read only the resolved rules. Every start room holds four roots and five loose stones,
   just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
   recipes over 600 seeds.
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
