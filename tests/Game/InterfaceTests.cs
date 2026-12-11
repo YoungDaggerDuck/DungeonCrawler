@@ -287,7 +287,7 @@ public static class InterfaceTests
             int finished = opened.Saving.Finished;
             Check.That(h.Playing.Save(), "A save is begun, as every 45 s of play begins one.");
             h.Down(Keys.Escape).Frame();
-            Check.That(h.Interface.Paused, "The game pauses while it is written.");
+            Check.That(h.Interface.Paused, $"The game pauses while it is written (try {tries}: {h.Interface.Open}).");
             // Seen waiting at least once: the save was still being written as the game paused.
             waited = h.Playing.SaveWaits;
             Settle(opened.Saving);
@@ -297,6 +297,7 @@ public static class InterfaceTests
             Check.Equal(finished + 2, opened.Saving.Finished, "Two saves were written: the one being written, and the pause's after it; none was skipped.");
             h.Tap(Keys.Escape);
             Check.That(!h.Interface.Paused, "And the game goes on.");
+            h.Frame(); // Escape is let go, so that the next try's is pressed anew
         }
         Check.That(waited, "In twenty tries, a save was being written as the game paused at least once, and the pause's waited for it.");
     }
