@@ -272,6 +272,15 @@ test plays through the code the window plays through. It walks as a player does 
 searching the tiles. `Play` is for tests of the simulation alone; `Hands` is for tests of the game.
 Shown by: `src/Game.Client/Program/Playing.cs`, `App.cs`, `tests/Support/Hands.cs`, `tests/Game/FirstPlayableTests.cs`, `FirstPlayableFilmTests.cs`.
 
+### The game starts at the title, and a test drives it there too
+
+`Running` is the game from its first screen: the title menu (`TitleMenu`, over `Front`, the start room of a
+world never saved), or a `Playing`, and the moves between them. Leaving a world goes through
+`Playing.Close()`. The window owns a `Running`; a test of the title drives one with frames of plain input,
+and a test of play uses `Hands` over a `Playing` as before. `WindowShots` saves a window's frames for tests
+that want pictures.
+Shown by: `src/Game.Client/Program/Running.cs`, `Front.cs`, `src/Game.Client/Ui/TitleMenu.cs`, `tests/Game/TitleTests.cs`, `tests/Support/WindowShots.cs`.
+
 ### What moves is drawn between ticks, by looking
 
 The simulation steps in fixed ticks (`Ticker`); `Scene` makes the frame's movers, lights and marks from the
@@ -300,6 +309,22 @@ An order (a click on a slot, a throw, a line of the console) is queued in the se
 start of the next tick, in the order given (`Orders`). Orders are input: never saved, never hashed. The
 interface shows the bag as the waiting orders will leave it (`Orders.Preview`). Tests write orders directly.
 Shown by: `src/Game.Sim/Sim/Order.cs`, `Orders.cs`, `Bag.Moves.cs`, `tests/Game/OrderTests.cs`, `tests/Support/Play.cs` (`Ask`).
+
+### A making is an order, and a station is found by looking
+
+A recipe is a line in a table (`Recipes`), naming what it makes, what it needs and where, by string. Making
+it is an order like a move in the bag (`Order.Craft`), carried out by the session's `Crafting` at the next
+tick and shown by the preview. Whether a station is near is worked out from the tiles when asked; nothing of
+it is kept. A test plays the whole loop through the window's frame, from a new game to a pickaxe made by
+clicking.
+Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `src/Game.Client/Ui/Interface.Crafting.cs`, `tests/Game/CraftingTests.cs`, `FirstCraftTests.cs`.
+
+### What lies flat is painted with the ground
+
+An object that lies on the floor and blocks nothing (`TileKind.Flat`) is painted into the ground's picture,
+inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
+is drawn over it, and a change repaints it with the ground.
+Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`), `src/Game.Client/Rendering/ChunkBaker.cs`.
 
 ### The session tells, the interface shows
 

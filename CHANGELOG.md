@@ -4,6 +4,26 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 10: crafting, and the title menu
+
+- Recipes are a table (decision 0036): what is made, of what, and at which station, by name. A making is an
+  order carried out at the next tick: it needs its station within four tiles, takes from the bag's rows before
+  the hotbar, lays what finds no room at the feet, and says what was made or why not. The preview shows it.
+- The first loop (decision 0037): roots beside earth walls (two wood a cutting), loose stones beside stone and
+  on open floor (one stone, by hand), a workbench made by hand, and at it a stone pick that breaks stone in
+  eight strikes, a stone sword, fences and a wooden pick; torches by hand from wood and moss. Roots and loose
+  stones lie flat, painted with the ground under all that stands.
+- Rimstone past the first area, which no pick yet made can break. Generation version 2: the golden worlds pinned
+  again, with a rule that every world has its first loop within a short walk of the start.
+- The crafting window (decision 0039), beside the bag and clear of the player: recipes three to a row; of the
+  one pointed at, else the one chosen, its name, what it needs and where it is made; Make and Make 5, which make
+  the chosen one. C opens it; E at a workbench opens it there; the right shoulder on the gamepad. A layout made
+  while it is open leaves it room.
+- The title menu (decision 0038): Continue, New world (a name and a seed, editable) and Quit, over the start
+  room of seed 1 with the camera drifting. The pause menu's "Save, go to title". `--continue` goes past it.
+- `FirstCraftTests`: from a new game, roots and stones found by walking, a workbench made by clicking and set
+  down, a stone pick made at it, the pillar dug, fences made by gamepad: the guide's step 10 "done when".
+
 ### Milestone 9: the interface
 
 - One layout for the whole interface (decision 0027), from the window's size and an interface-size setting, at

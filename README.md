@@ -11,18 +11,26 @@ It is written in C# on .NET 10 and FNA, with a small engine of its own. Every pi
 Download a build from the latest run of CI (`sandbox-win-x64` or `sandbox-linux-x64`), or build it
 (`CLAUDE.md` says how) and start `build/bin/Game.Client/release/sandbox`.
 
-Your world is saved as you play, every 45 seconds, when you pause and when you close the window, and the game
-goes on with it the next time. It is kept in `%APPDATA%\sandbox` on Windows and `~/.local/share/sandbox` on Linux (`--data
-folder` keeps it elsewhere). `--seed n` plays a fresh world of that seed that is never saved.
+The game starts at its title: Continue goes on with the world you played last, New world begins another (give
+it a name and a seed, or keep the ones offered). Your world is saved as you play, every 45 seconds, when you
+pause, when you leave for the title and when you close the window. It is kept in `%APPDATA%\sandbox` on Windows
+and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--continue` skips the title;
+`--seed n` plays a fresh world of that seed at once that is never saved.
 
 - W A S D walks. The pointer aims. The left button uses what is held. 1 to 0 and the wheel choose the slot.
 - Tab opens your bag. Click a stack to lift it and click a slot to put it down; the right button takes half
   or puts one; shift and a click moves a stack between the hotbar and the bag; click outside to throw it.
+- C opens the crafting window beside the bag: click a recipe, then Make. Some things are made by hand,
+  others at a workbench: aim at one and press E.
 - Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`).
-- Escape pauses, and from there you can make the interface larger or smaller, or save and quit.
-- A gamepad works too: Back opens the bag, the d-pad and A, X, Y and B work it, Start pauses.
+- Escape pauses, and from there you can make the interface larger or smaller, save and go to the title, or
+  save and quit.
+- A gamepad works too: Back opens the bag, the right shoulder the crafting window, the d-pad and A, X, Y and B
+  work them, Start pauses.
 - You start in a torch-lit hall with a pick, eight torches, a sword and a bow.
 - Hold the left button on earth to dig it, and walk over what falls. Stone is too hard for this pick.
+- Cut roots with the pick for wood, and take up loose stones even with bare hands. Six wood and two stone make
+  a workbench; at it, two wood and three stone make a stone pick, which breaks stone.
 - Something lives behind the fence to the east. It cannot get out until you take a fence down.
 - Three doors lead out into the dark. Set torches as you go.
 

@@ -20,7 +20,10 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   is and is not saved, a save that did not finish), 0025 (JSON read field by field) and 0026 (the world put
   away: §8.6's active area, and a keeper of chunks). The interface follows §9 with decisions 0027 (one layout,
   its scale), 0028 (orders, what the interface takes), 0029 (the bag), 0030 (chat and the console), 0031
-  (pausing) and 0032 (how it looks: proposed, the owner's to judge).
+  (pausing) and 0032 (how it looks: proposed, the owner's to judge). Crafting follows decisions 0036
+  (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose stones, a
+  workbench, a stone pick; rimstone; generation version 2), 0038 (the title menu, `Running`) and 0039 (the
+  crafting window beside the bag).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -61,13 +64,17 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the bag:
   a click lifts a stack and puts it down, the right button takes half or puts one, shift and a click moves it
   between the hotbar and the bag, a number key over a slot swaps it with the hotbar, a click outside throws.
-  Enter (or /) opens the chat; `/help` lists the console's commands. Escape shuts what is open, else pauses
-  (and saves); quit from the pause menu or the window's close button. A gamepad works too: the sticks walk and
-  aim, the right trigger uses, Back opens the bag, the d-pad, A, X, Y and B work it, Start pauses.
-- The game: `build/bin/Game.Client/release/sandbox`. With no `--seed` it goes on with the world played last
-  in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or the one saved
-  most lately if the settings do not say, or begins one there, and saves it every 45 s of play and on
-  closing. `--seed n` plays a fresh world of that seed, never saved.
+  C opens the crafting window beside the bag: click a recipe, then Make; E aimed at a workbench opens it
+  there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /) opens the chat;
+  `/help` lists the console's commands. Escape shuts what is open, else pauses (and saves); leave for the
+  title or quit from the pause menu, or close the window. A gamepad works too: the sticks walk and
+  aim, the right trigger uses, Back opens the bag, the d-pad, A, X, Y and B work it, the right shoulder opens
+  the crafting window, Start pauses.
+- The game: `build/bin/Game.Client/release/sandbox`. It starts at the title menu: Continue goes on with the
+  world played last in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or
+  the one saved most lately if the settings do not say; New world begins one of a name and a seed. A world is
+  saved every 45 s of play, on pausing, on leaving for the title and on closing. `--continue` goes past the
+  title as Continue does; `--seed n` plays a fresh world of that seed at once, never saved.
   Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (the seed's whole first area; seed 1 if
   none), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
@@ -171,9 +178,12 @@ files that show them. A new pattern is written into it in the same pull request.
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes.
-- **The window plays a saved world** (`App.Open`): the one played last, or a new one (`SavedGame` in
-  `Game.Sim/Saves`), made chunk by chunk as the player walks. With `--seed` it plays `NewGame.Start(seed)`,
-  never saved. `DemoWorld` is only the art lab's fixed scene now.
+- **The window runs a `Running`** (`Game.Client/Program`): the title menu, or a world being played, and the
+  moves between them. Continue opens a saved world (`App.Open`: the one played last, or a new one, `SavedGame`
+  in `Game.Sim/Saves`), made chunk by chunk as the player walks; New world begins one (`SavedGame.Begin`).
+  With `--seed` it plays `NewGame.Start(seed)` at once, never saved; `--continue` skips the title. Leaving a
+  world goes through `Playing.Close()`, which saves and lets go of its lock. A test of the title drives
+  `Running` with frames of plain input (`TitleTests`). `DemoWorld` is only the art lab's fixed scene now.
 - **Tests never touch the player's own data folder.** A test that saves uses a `TempFolder` (under
   `build/tmp`) and `--data`; `App.Open` takes the seed a new world gets, so a test plays the same world every
   time. Tests play far faster than real time: a test of a save on the worker waits for it (`Saving.Busy`),
@@ -208,6 +218,15 @@ files that show them. A new pattern is written into it in the same pull request.
   belongs to where it began. In a test, `Hands.ClickAt(layout.Slots[i])`, `Hands.Say("/give stone 5")` and
   `Hands.Type` play the interface; `Play.Ask(order)` and `Play.Command(line)` give orders straight. Tapping the
   same key twice running lets it go for a frame between (`Hands.Tap`).
+- **A making is an order too** (`Order.Craft`, decision 0036), shown by the preview. Whether a station is
+  near is worked out from the tiles whenever it is asked (`Crafting.StationNear`); nothing about it is kept.
+  The crafting window has a layout of its own (`Layout.For(…, forCrafting: true)`) whose scale may be a step
+  smaller: always take positions from the interface's `Layout`, which follows what is open.
+- **An object that lies flat** (`TileKind.Flat`: roots, loose stones) is painted with the ground, inside its
+  own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing. In a text map,
+  `r` is roots, `o` loose stones (`O` on slate), `%` a rimstone wall and `;` its ground.
+- **Generation is version 2** (decision 0037): rimstone past the first area, and roots and loose stones from
+  the rock beside them (`ChunkGen.Rock`, then `Litter`). `ChunkGen.Make` and `ChunkGen.Tile` must agree.
 - **The console draws no chance, and notes are never read back.** A command that needed chance would make two
   runs differ; a note is for the interface alone.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
