@@ -9,8 +9,9 @@ stops work").
 | Milestone | Brief | Step | Agent | Worktree | Pull request |
 | --- | --- | --- | --- | --- | --- |
 | work-process | `docs/work/process.md` | written by the lead | lead | `/home/claude/dungeoncrawler` | 13 |
-| m11-sound | `docs/work/m11-sound/brief.md` | building, steps 1–7 | builder (Opus, high) | `/home/claude/dc-m11-sound` | draft, at its first push |
-| m12-world | `docs/work/m12-world/brief.md` | planning, then a review of the plan | planner (Fable, high) | none (reads `main`) | when building starts |
+| m11-sound | `docs/work/m11-sound/brief.md` | built (steps 1–7, 421 tests); review round 1 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m11-sound` | 14 (draft) |
+| m12-world | `docs/work/m12-world/brief.md`, `plan.md` (revised after its review) | building, the plan's m12 steps | builder (Opus, xhigh: determinism) | `/home/claude/dc-m12-world` | at its first push |
+| m13-structures | `docs/work/m13-structures/brief.md` | waits for m12-world | — | — | — |
 
 ## Next
 
