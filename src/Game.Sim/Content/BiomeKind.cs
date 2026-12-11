@@ -1,6 +1,6 @@
 // A kind of biome: one line of the table in Biomes.cs (decision 0046). It is data only, naming other content by
 // string: the zone of the world it is in and its share of it, its rock and grounds, what of it is open, its
-// pits, what lies loose on it and what lives in it. Generation reads it (Game.Gen's BiomeRules, the passes);
+// pits, what lies loose on it, what lives in it, and the hollows its plots plan. Generation reads it (Game.Gen's BiomeRules, the passes);
 // what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band.
 
 namespace Game.Content;
@@ -44,4 +44,7 @@ public sealed record BiomeKind
 
     /// <summary>What lives in it, put there when a chunk is first made.</summary>
     public LifeRule[] Life { get; init; } = [];
+
+    /// <summary>The hollows a plot whose middle is in it has (decision 0053): none in the first area, whose chambers are the plan's.</summary>
+    public HollowRule? Hollows { get; init; }
 }

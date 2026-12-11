@@ -36,6 +36,9 @@ public sealed record BiomeRule
 
     public Living[] Life { get; init; } = [];
 
+    /// <summary>The hollows a plot whose middle is in it has, if any (Plot.cs).</summary>
+    public HollowRule? Hollows { get; init; }
+
     /// <summary>
     /// Its native creature, by id (0 for none): what a structure's places for a creature ('C') hold when laid in it.
     /// Resolved in one place, BiomeRules, so that milestone 14's spawn director can change it in one line.

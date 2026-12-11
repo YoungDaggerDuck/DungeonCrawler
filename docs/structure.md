@@ -471,6 +471,18 @@ Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Si
 `StructureRules.cs`, `Forms/Stamp.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
 and 0053.
 
+### Past the first area, the world is planned in plots: a cache that decides nothing
+
+A plot is a square of 64 tiles, planned from the seed and its place alone when first asked for: its doors on its
+edges (each placed by the edge alone, so both neighbours agree), its biome's hollows, and passages joining them,
+nothing reaching more than `Plots.Reach` past its edge. The plan keeps plots in a cache of its own, which is never
+saved, never iterated, and never decides when anything happens: `Generation` plans a few a tick ahead of the chunks
+that will need them, and a chunk made in its turn plans what it still needs. The test of it is that a game which
+forgets its plots every tick is the same game. A new thing a plot plans keeps to its plot and is planned by its
+generator in a fixed order.
+Shown by: `src/Game.Sim/Gen/Plots.cs`, `Plot.cs`, `Ways.cs`, `src/Game.Sim/Sim/Generation.cs`, `tests/Game/PlotTests.cs`,
+decision 0053.
+
 ### A kept file is written whole, and read with the copy before it
 
 `Storage.Write` writes a file beside its old self, flushes it to the disk and moves it into place, keeping the

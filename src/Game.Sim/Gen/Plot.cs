@@ -1,0 +1,189 @@
+// A plot's plan (decision 0053; Plots.cs is the cache): what a square of Plots.Size tiles past the first area holds,
+// from the seed and its place alone, by a generator of its own, Mulberry32(Hash.Bits(px, py, Hash.Mix(seed, "plots"))).
+//
+//   Doors. Each edge it shares with a neighbour has one door, at a place hashed from the edge alone, so both plots
+//     agree on it: from there along the edge, the first place where the tiles on both sides are ground plots plan
+//     (Ground: a biome that opens, past the first area, not in a closing edge), kept DoorMargin tiles off the
+//     corners. An edge with no such place has none.
+//   Hollows. The hollows of the biome at its middle (or, if that is not ground a plot plans, at the first of its
+//     quarters' middles that is): so many, so large, a few floored with the biome's patch, each wholly inside it.
+//     One whose middle is not ground a plot plans is left out.
+//   Passages. Its doors and hollows are joined, nearest first, by the plan's joining (Joining.cs), with every bend
+//     kept inside it.
+// So nothing it opens reaches more than a passage's half width and wander past its edge, within Plots.Reach, and
+// plots agree on nothing but their shared doors. The Ways pass opens what a plot plans as it opens the first
+// area's chambers and passages, but never in a band of solid rock.
+
+using Engine;
+using Game.Content;
+
+namespace Game.Gen;
+
+public sealed class Plot
+{
+    /// <summary>How many tiles a door keeps off the corners of its edge.</summary>
+    public const int DoorMargin = 8;
+
+    /// <summary>How far the edge of a hollow can reach past its radius, and of a passage past half its width, as the Ways pass wanders them.</summary>
+    public const double HollowWanders = 1.1, PassageWanders = 0.35 + 0.33;
+
+    // What it opens lies within this box of tiles; nothing if it opens nothing.
+    readonly int boxX0, boxY0, boxX1, boxY1;
+    readonly bool opens;
+
+    /// <summary>Where it is, in plots across and down.</summary>
+    public int Px { get; }
+    public int Py { get; }
+
+    /// <summary>Its first tile, the north-west corner.</summary>
+    public int X => Px * Plots.Size;
+    public int Y => Py * Plots.Size;
+
+    /// <summary>Its doors, each on its own side of the edge it shares, in the order north, east, south, west.</summary>
+    public IReadOnlyList<(int X, int Y)> Doors { get; }
+
+    /// <summary>Its hollows: an open room round a tile, of a radius; one floored with the biome's patch is marked Slate.</summary>
+    public IReadOnlyList<Chamber> Hollows { get; }
+
+    /// <summary>The passages that join its doors and hollows.</summary>
+    public IReadOnlyList<Passage> Passages { get; }
+
+    /// <summary>A plot's plan, from the seed and its place alone.</summary>
+    public Plot(Plan plan, int px, int py)
+    {
+        (Px, Py) = (px, py);
+        var doors = new List<(int X, int Y)>();
+        var hollows = new List<Chamber>();
+        var passages = new List<Passage>();
+        (Doors, Hollows, Passages) = (doors, hollows, passages);
+        if (!MayHold(plan, X, Y)) return;
+        var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, Parts.Plots)));
+
+        int last = Plots.Size - 1;
+        if (DoorDown(plan, px, py) is { } north) doors.Add((north, Y));
+        if (DoorAcross(plan, px + 1, py) is { } east) doors.Add((X + last, east));
+        if (DoorDown(plan, px, py + 1) is { } south) doors.Add((south, Y + last));
+        if (DoorAcross(plan, px, py) is { } west) doors.Add((X, west));
+
+        if (HollowsOf(plan) is { } rule)
+            for (int i = 0; i < rule.Count; i++)
+            {
+                // Drawn whole before anything is decided, so a hollow left out moves none after it.
+                int radius = random.Between(rule.Smallest, rule.Largest);
+                int hx = X + random.Between(radius + 2, last - radius - 2), hy = Y + random.Between(radius + 2, last - radius - 2);
+                bool patch = rule.PatchOneIn > 0 && random.Below(rule.PatchOneIn) == 0;
+                if (Ground(plan, hx, hy)) hollows.Add(new Chamber(hx, hy, radius, patch));
+            }
+
+        List<(int X, int Y)> places = [.. doors, .. hollows.Select(h => (h.X, h.Y))];
+        if (places.Count > 1)
+        {
+            // Every bend kept inside the plot: a line between two of its tiles is inside it, a plot being square.
+            bool Leaves(int x0, int y0, int x1, int y1) => !Inside(x0, y0) || !Inside(x1, y1);
+            Joining.Join(random, [places[0]], places.Skip(1), Leaves, passages);
+            for (int i = 0; i < passages.Count; i++)
+            {
+                // A passage that found no way clear went by a bend from the nearest place: brought inside too.
+                Passage p = passages[i];
+                passages[i] = p with { BendX = Math.Clamp(p.BendX, X, X + last), BendY = Math.Clamp(p.BendY, Y, Y + last) };
+            }
+        }
+
+        // The box round all it opens, as far as their edges can wander.
+        (int x0, int y0, int x1, int y1) box = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
+        foreach (Chamber h in hollows) box = Grown(box, h.X, h.Y, h.X, h.Y, h.Radius + HollowWanders);
+        foreach (Passage p in passages)
+            box = Grown(box, Math.Min(p.X0, Math.Min(p.BendX, p.X1)), Math.Min(p.Y0, Math.Min(p.BendY, p.Y1)), Math.Max(p.X0, Math.Max(p.BendX, p.X1)), Math.Max(p.Y0, Math.Max(p.BendY, p.Y1)), p.Width / 2.0 + PassageWanders);
+        (boxX0, boxY0, boxX1, boxY1) = box;
+        opens = hollows.Count > 0 || passages.Count > 0;
+    }
+
+    // A box grown to hold a rectangle of tiles and so far round it.
+    static (int, int, int, int) Grown((int X0, int Y0, int X1, int Y1) box, int x0, int y0, int x1, int y1, double by)
+    {
+        int b = (int)Math.Floor(by) + 1;
+        return (Math.Min(box.X0, x0 - b), Math.Min(box.Y0, y0 - b), Math.Max(box.X1, x1 + b), Math.Max(box.Y1, y1 + b));
+    }
+
+    /// <summary>True if a tile is inside the plot.</summary>
+    public bool Inside(int x, int y) => x >= X && x < X + Plots.Size && y >= Y && y < Y + Plots.Size;
+
+    /// <summary>The farthest any tile it opens lies past its edge, in tiles, across or down (0 if it opens nothing outside).</summary>
+    public int Overreach => !opens ? 0 : Math.Max(Math.Max(X - boxX0, boxX1 - (X + Plots.Size - 1)), Math.Max(Y - boxY0, boxY1 - (Y + Plots.Size - 1)));
+
+    /// <summary>
+    /// True if what the plot plans opens a tile, the edge of its hollows and passages moved by so much wander (Ways.cs);
+    /// patch is set if a hollow floored with the biome's patch covers it.
+    /// </summary>
+    public bool Opens(int x, int y, double wander, ref bool patch)
+    {
+        if (!opens || x < boxX0 || x > boxX1 || y < boxY0 || y > boxY1) return false;
+        bool open = false;
+        for (int i = 0; i < Hollows.Count; i++)
+        {
+            if (!Ways.Covers(Hollows[i], x, y, wander)) continue;
+            open = true;
+            patch |= Hollows[i].Slate;
+        }
+        for (int i = 0; i < Passages.Count && !open; i++)
+            open = Ways.Covers(Passages[i], x, y, wander);
+        return open;
+    }
+
+    /// <summary>True for ground plots plan: a tile of a biome that opens, past the first area, not in a closing edge.</summary>
+    public static bool Ground(Plan plan, int x, int y)
+    {
+        BiomeAt at = plan.Map.At(x, y);
+        return at.Zone != 0 && !at.Closing && plan.Rules.Biomes[at.Biome].Open != null;
+    }
+
+    // The door across the edge between plots (e − 1, py) and (e, py): the row it is on, or none.
+    static int? DoorAcross(Plan plan, int e, int py)
+    {
+        int x = e * Plots.Size, span = Plots.Size - 2 * DoorMargin, from = Hash.Below(e, py, plan.Seed ^ Parts.PlotDoorsAcross, span);
+        for (int k = 0; k < span; k++)
+        {
+            int y = py * Plots.Size + DoorMargin + (from + k) % span;
+            if (Ground(plan, x - 1, y) && Ground(plan, x, y)) return y;
+        }
+        return null;
+    }
+
+    // The door down the edge between plots (px, e − 1) and (px, e): the column it is on, or none.
+    static int? DoorDown(Plan plan, int px, int e)
+    {
+        int y = e * Plots.Size, span = Plots.Size - 2 * DoorMargin, from = Hash.Below(px, e, plan.Seed ^ Parts.PlotDoorsDown, span);
+        for (int k = 0; k < span; k++)
+        {
+            int x = px * Plots.Size + DoorMargin + (from + k) % span;
+            if (Ground(plan, x, y - 1) && Ground(plan, x, y)) return x;
+        }
+        return null;
+    }
+
+    // The hollows of the biome at the plot's middle, or of the first of its quarters' middles that is ground a plot plans.
+    HollowRule? HollowsOf(Plan plan)
+    {
+        int half = Plots.Size / 2, quarter = Plots.Size / 4;
+        foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(half, half), (quarter, quarter), (half + quarter, quarter), (quarter, half + quarter), (half + quarter, half + quarter)])
+            if (Ground(plan, X + dx, Y + dy)) return plan.Rules.Biomes[plan.Map.At(X + dx, Y + dy).Biome].Hollows;
+        return null;
+    }
+
+    // True if a plot whose first tile is (x, y) may hold ground plots plan: if any of it lies within the reach of a
+    // zone past the first whose biomes open, its edges moved by the warp. Else it is planned empty, at once.
+    static bool MayHold(Plan plan, int x, int y)
+    {
+        double nearX = Math.Max(Math.Max(x - 0.0, 0), -(x + Plots.Size - 1.0)), nearY = Math.Max(Math.Max(y - 0.0, 0), -(y + Plots.Size - 1.0));
+        double near = Math.Sqrt(nearX * nearX + nearY * nearY);
+        double farX = Math.Max(Math.Abs(x), Math.Abs(x + Plots.Size - 1.0)), farY = Math.Max(Math.Abs(y), Math.Abs(y + Plots.Size - 1.0));
+        double far = Math.Sqrt(farX * farX + farY * farY);
+        for (int z = 1; z < plan.Rules.Zones.Count; z++)
+        {
+            ZoneRule zone = plan.Rules.Zones[z];
+            if (!zone.Biomes.Any(b => plan.Rules.Biomes[b].Open != null)) continue;
+            if (far >= zone.Inner - WorldShape.Warp && (zone.Endless || near <= zone.Outer + WorldShape.Warp)) return true;
+        }
+        return false;
+    }
+}

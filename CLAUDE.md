@@ -276,7 +276,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 20** (decisions 0037, 0046, 0047, 0049, 0052, 0053): the first area with its roots and
+- **Generation is version 21** (decisions 0037, 0046, 0047, 0049, 0052, 0053): the first area with its roots and
   loose stones from the rock beside them, and two shrines, placed by cost and joined to its passages; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
   field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
@@ -310,7 +310,15 @@ files that show them. A new pattern is written into it in the same pull request.
   room, which is laid last. Nothing lies loose inside a structure but on its `?`. Where structures stand is decided
   from the seed alone before any chunk asks (decision 0053: the first area's by the plan, by cost, `Plan.Sites.cs`,
   their doors joined by `Joining`), and the plan's lists (`Plan.Placed`) say what was placed, never what is there
-  now. A `C` is a place for a creature, kept for milestone 14's spawner and guardians. The golden rules check
+  now. A `C` is a place for a creature, kept for milestone 14's spawner and guardians; the creature it holds is the
+  biome's native one (`BiomeRule.Native`), resolved in `BiomeRules` and nowhere else.
+- **Past the first area the world is planned in plots** (decision 0053, `Plots`, `Plot`): squares of 64 tiles, each
+  from the seed and its place alone: doors on its edges that both neighbours agree on, its biome's hollows, passages
+  joining them, bends inside it; nothing reaches more than `Plots.Reach` (4) past its edge, so a chunk asks at most
+  four. The plan keeps them as a cache (`Plan.Plots`) that is never saved, never iterated and never decides anything:
+  `Generation` plans a few a tick ahead of the chunks that need them, and a chunk is made in its turn whatever is
+  planned. A test forgets them every tick (`Plan.ForgetPlots`) and plays the same game. The Ways pass opens what
+  they plan, never in a band. The golden rules check
   laid tiles against their letters, and that every structure can be walked into from the start.
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the

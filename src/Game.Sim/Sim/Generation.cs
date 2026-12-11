@@ -4,7 +4,8 @@
 // lived in it is not put there again. A session in a world made by hand has no plan: it only brings back.
 //
 // A chunk the player could see or stand on now is made at once. The rest are made a few to a tick, nearest
-// first, so that walking into new ground never makes one tick long. Being a pure function of the plan and
+// first, so that walking into new ground never makes one tick long; and the plots those will need (decision 0053)
+// are planned a few to a tick ahead of them, never waited for. Being a pure function of the plan and
 // its place, a chunk could as well be made on another thread and handed over here at the start of a tick:
 // this queue is where it would arrive.
 
@@ -24,8 +25,12 @@ public sealed class Generation
     /// <summary>How many of the others are made in a tick.</summary>
     public const int PerTick = 2;
 
+    /// <summary>How many plots are planned ahead in a tick, for the chunks waiting to be made (decision 0053).</summary>
+    public const int PlotsPerTick = 2;
+
     readonly GameSession s;
     readonly Queue<(int X, int Y)> waiting = new();
+    readonly Queue<(int Px, int Py)> plotsAhead = new();
     (int X, int Y)? lastChunk;
 
     public Plan? Plan { get; }
@@ -54,6 +59,7 @@ public sealed class Generation
         (int cx, int cy) = Keeping.ChunkOf(x, y);
         lastChunk = (cx, cy);
         waiting.Clear();
+        plotsAhead.Clear();
         for (int j = cy - Around; j <= cy + Around; j++)
             for (int i = cx - Around; i <= cx + Around; i++)
                 if (s.World.GetChunk(i, j) == null) Make(i, j);
@@ -77,11 +83,40 @@ public sealed class Generation
                         if (ring <= AtOnce) Make(i, j);
                         else waiting.Enqueue((i, j));
                     }
+            ListPlotsAhead();
         }
+        PlanPlotsAhead();
         for (int made = 0; made < PerTick && waiting.Count > 0; made++)
         {
             (int i, int j) = waiting.Dequeue();
             Make(i, j);
+        }
+    }
+
+    // The plots the chunks waiting will need, not yet planned, in the order the chunks wait: nearest first.
+    void ListPlotsAhead()
+    {
+        plotsAhead.Clear();
+        if (Plan == null) return;
+        foreach ((int cx, int cy) in waiting)
+        {
+            (int px0, int py0, int px1, int py1) = Plots.For(cx, cy);
+            for (int py = py0; py <= py1; py++)
+                for (int px = px0; px <= px1; px++)
+                    if (!Plan.Plots.Has(px, py) && !plotsAhead.Contains((px, py))) plotsAhead.Enqueue((px, py));
+        }
+    }
+
+    // Plans a few of them a tick. A chunk is made in its turn whatever is planned: one whose plot is not planned yet
+    // plans it then. So what is planned ahead changes how long a tick takes, never what a tick does.
+    void PlanPlotsAhead()
+    {
+        for (int planned = 0; planned < PlotsPerTick && plotsAhead.Count > 0;)
+        {
+            (int px, int py) = plotsAhead.Dequeue();
+            if (Plan!.Plots.Has(px, py)) continue;
+            Plan.Plots.At(px, py);
+            planned++;
         }
     }
 

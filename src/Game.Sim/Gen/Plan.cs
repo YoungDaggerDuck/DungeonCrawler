@@ -33,9 +33,10 @@ public sealed partial class Plan
     /// mossdeep and cinderways, and the great wall (decisions 0046 and 0047). 5: the ring's glowcaps, roots and
     /// stones, and what lives there (decision 0049). 6: the ring's own ways, which join its caves and cross its
     /// borders (decision 0047). 20: two shrines in the first area, laid into letters, their doors joined to its
-    /// passages (decisions 0052 and 0053).
+    /// passages (decisions 0052 and 0053). 21: plots past the first area, with hollows, doors on their edges and
+    /// passages joining them (decision 0053).
     /// </summary>
-    public const int GenVersion = 20;
+    public const int GenVersion = 21;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -66,6 +67,18 @@ public sealed partial class Plan
     /// </summary>
     public IReadOnlyList<Laid> Placed { get; }
 
+    /// <summary>
+    /// The plots past the first area, planned when first asked for and kept as a cache (Plots.cs, decision 0053): the
+    /// plan's own, never saved, never deciding anything by what it holds.
+    /// </summary>
+    public Plots Plots { get; }
+
+    /// <summary>Forgets every plot planned: a seam for tests that planning ahead never changes what happens.</summary>
+    public void ForgetPlots() => Plots.Forget();
+
+    /// <summary>How many times a tile has consulted the first area's chambers and passages: a counter for tests that a tile past it never does.</summary>
+    public int CentreConsulted { get; internal set; }
+
     // Each part of the plan draws from a generator of its own, seeded from the world's seed and the part's
     // number (Parts.cs), so that a part added later leaves the numbers drawn by the earlier ones as they were.
 
@@ -77,6 +90,7 @@ public sealed partial class Plan
         Rules = new BiomeRules(Tables);
         Map = new BiomeMap(Rules, seed);
         Structures = new StructureRules(Tables, Rules);
+        Plots = new Plots(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each

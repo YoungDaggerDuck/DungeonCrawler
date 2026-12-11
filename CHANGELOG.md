@@ -27,6 +27,11 @@ What each change added, newest first. Kept up to date with each change.
   start room, the chambers and the passages, their doors joined to the cave by the plan's joining, which moves into
   a file of its own unchanged. A shrine is a room in the rock lit by two lights, a slate floor round a stone pillar
   with loose stones at its foot. The art lab's new sheet `structures.png` shows them.
+- Generation version 21: past the first area the world is planned in plots of 64 tiles (decision 0053), each from
+  the seed and its place alone: doors on its edges that both neighbours agree on, hollows of its biome (mossdeep
+  three of radius 4 to 7, cinderways two of 3 to 5, some floored with slate), and passages joining them, so the
+  ring's caves are joined plot to plot. Plots are a cache the plan keeps and never saves; they are planned a few a
+  tick ahead of the chunks that need them, and a game that forgets them every tick plays the same.
 
 ### Milestone 12: world generation and biomes (being built)
 

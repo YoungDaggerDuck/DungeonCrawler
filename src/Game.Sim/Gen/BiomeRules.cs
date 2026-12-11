@@ -98,6 +98,13 @@ public sealed class BiomeRules
                 life.Add(new Living(creature.Id, rule.OneIn, salt));
             }
 
+            if (kind.Hollows is { } hollows)
+            {
+                if (zone == 0 || kind.Open == null) throw Refused($"The biome '{kind.Name}' has hollows, which only a biome with open ground past the first area may have.");
+                if (hollows.Count < 0 || hollows.Smallest < 1 || hollows.Largest < hollows.Smallest || hollows.Largest > Plots.Size / 4 || hollows.PatchOneIn < 0)
+                    throw Refused($"The hollows of the biome '{kind.Name}' are at least none, and from 1 tile across to no more than {Plots.Size / 4}, the smallest first.");
+            }
+
             biomes.Add(new BiomeRule
             {
                 Kind = kind, Zone = zone,
@@ -105,7 +112,7 @@ public sealed class BiomeRules
                 SeamWall = seamWall, SeamGround = seamWall == 0 ? Tiles.None : UnderOf(seamWall, kind.Name), Seam = Resolve(kind.Seam, "seam"),
                 Ground = Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground"), PatchGround = patch, Patch = Resolve(kind.Patch, "patch"),
                 Open = Resolve(kind.Open, "open"), Pits = Resolve(kind.Pits, "pits"),
-                Loose = [.. loose], Life = [.. life],
+                Loose = [.. loose], Life = [.. life], Hollows = kind.Hollows,
                 Light = loose.FirstOrDefault(l => Tiles.Of(l.Object).Light != null)?.Object ?? Tiles.Torch,
                 // A biome's native creature is the one its first life rule puts there (interim, decision 0049): the one
                 // place a structure's 'C' is resolved to a creature, which milestone 14 changes here.

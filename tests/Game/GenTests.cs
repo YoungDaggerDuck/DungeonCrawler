@@ -64,13 +64,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xEBAC86EDB8290AD8UL), (-1, 0x08B86167D6EBF300UL), (1, 0x6471585F9582038FUL), (2, 0x27B263217B43751FUL),
-        (3, 0x3808EE8946C1E715UL), (7, 0x177B76D4A7C2B7F4UL), (42, 0x9275B66ABBFE81A2UL), (123, 0x2E523E00B17841DEUL),
-        (2026, 0x3627E2A86EC37F78UL), (31337, 0x66F65B996AA1F803UL), (65536, 0x7D83C380385B66F0UL), (int.MaxValue, 0x4B45B30547142764UL),
+        (0, 0xBACF0F6BEE4EAEF7UL), (-1, 0x171708CA1067ADE5UL), (1, 0xBB62FA5593DC4902UL), (2, 0x0AAD0952A8D264D3UL),
+        (3, 0x9647368050EE9EE8UL), (7, 0xC8F1FE2A83B1D71BUL), (42, 0x62911B52DBDC0655UL), (123, 0x321F94C886BC1508UL),
+        (2026, 0x4A7D9E26A7642CB0UL), (31337, 0x2605F8089089F315UL), (65536, 0xEC828F545ABBF255UL), (int.MaxValue, 0x53894756703F8023UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 20;
+    const int PinnedAt = 21;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -607,6 +607,8 @@ public static class GenTests
             ("a first area of another size", WorldTables.Game with { Zones = [WorldShape.Zones[0] with { Outer = 80 }, .. WorldShape.Zones.Skip(1)] }),
             ("an edge to the world", WorldTables.Game with { Zones = [WorldShape.Zones[0], WorldShape.Zones[1] with { Outer = 400 }] }),
             ("two biomes of one name", WorldTables.Game with { Biomes = [.. Biomes.All, hollows] }),
+            ("hollows in the first area", WorldTables.Game with { Biomes = [hollows with { Hollows = new() { Count = 2 } }, .. Biomes.All.Skip(1)] }),
+            ("hollows larger than a plot holds", WorldTables.Game with { Biomes = [.. Biomes.All.Select(b => b.Name == "mossdeep" ? b with { Hollows = new() { Count = 1, Smallest = 3, Largest = 40 } } : b)] }),
         ];
         foreach ((string what, WorldTables tables) in wrong)
         {

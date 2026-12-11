@@ -33,6 +33,12 @@ public static class Parts
     /// </summary>
     public static readonly int CentreSites = Hash.Text("centre-sites"), CentreWays = Hash.Text("centre-ways");
 
+    /// <summary>The generator a plot plans with, mixed with its place (Plot.cs).</summary>
+    public static readonly int Plots = Hash.Text("plots");
+
+    /// <summary>The salts of where a door stands on an edge between plots: an edge across (between plots side by side), and down.</summary>
+    public static readonly int PlotDoorsAcross = Hash.Text("plots.doors.across"), PlotDoorsDown = Hash.Text("plots.doors.down");
+
     /// <summary>The salt of a site's cost to break ties.</summary>
     public static readonly int SiteCost = Hash.Text("centre-sites.cost");
 
@@ -41,9 +47,9 @@ public static class Parts
 
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
-        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays)];
+        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots)];
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
-        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1)];
+        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1)];
 }

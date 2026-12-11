@@ -19,9 +19,10 @@ public static class Lay
             cell.Ground = cell.Floor;
             cell.Object = Tiles.Torch;
         }
-        foreach (Laid laid in plan.Placed)
+        IReadOnlyList<Laid> placed = plan.Placed;
+        for (int i = 0; i < placed.Count; i++)
         {
-            if (laid.At(x, y) is not { } letter) continue;
+            if (placed[i].At(x, y) is not { } letter) continue;
             (cell.Ground, cell.Wall, cell.Object) = letter;
             cell.Laid = true;
         }

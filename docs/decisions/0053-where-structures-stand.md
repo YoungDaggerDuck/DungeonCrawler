@@ -1,4 +1,4 @@
-# 0053: Where structures stand: the first area's by the plan, by cost
+# 0053: Where structures stand: the first area's by the plan, by cost; past it, by plots of 64 tiles
 
 - **Status:** accepted; how many structures and how often are the owner's to judge by feel
 - **Date:** 2026-12-11
@@ -30,11 +30,45 @@ tiles, and key places (the gates) at bearings.
   start room's doors and the chambers, from a generator of its own (`centre-ways`), by passages that keep a tile off
   the start room and every structure. So every structure of the first area has a way in that can be walked from the
   start: the golden rules check its `@` is reached, for every golden seed.
+- **Past the first area the world is planned in plots** (`Gen/Plots.cs`, `Gen/Plot.cs`): squares of 64 tiles
+  (`Plots.Size`, four chunks: the model's piece of 64 survives as the unit of planning; the chunk stays the unit of
+  making). A plot is planned from the seed and its place alone, by a generator of its own,
+  `Mulberry32(Hash.Bits(px, py, Hash.Mix(seed, "plots")))`, when first asked for:
+  - **doors**: each edge it shares has one, at a place hashed from the edge alone (`plots.doors.across`,
+    `plots.doors.down`), and from there along the edge the first place where the tiles on both sides are ground plots
+    plan (`Plot.Ground`: a biome that opens, past the first area, not in a closing edge), 8 tiles off the corners; so
+    both plots agree on it, and an edge of band or wall has none;
+  - **hollows**: the biome at its middle (or the first of its quarters' middles that is ground a plot plans) says
+    how many and how large (`BiomeKind.Hollows`, `HollowRule`), and how many are floored with its patch; each lies
+    wholly inside the plot, and one whose middle is not ground a plot plans is left out. Mossdeep has three of radius
+    4 to 7 on its loam (a disc of its earth patch read as made, not grown); cinderways two of 3 to 5, one in three on
+    its slate;
+  - **passages**: its doors and hollows are joined, nearest first, by the plan's joining, every bend kept inside it.
+  The Ways pass opens what the plots within `Plots.Reach` (4) of a tile plan, as it opens the first area's chambers
+  and passages, and never in a band of solid rock; so nothing a plot plans reaches more than 4 tiles past its edge,
+  a tile asks at most four plots and a chunk with its apron at most four, and plots agree on nothing but their
+  shared doors. A plot off the ring plans nothing, at once.
+- **Plots are a cache, never a decider.** They are kept by the plan (`Plan.Plots`), an instance's, never iterated
+  to decide anything and never saved. `Generation` plans ahead, at most two a tick (`Generation.PlotsPerTick`), the
+  plots the chunks waiting to be made will need, nearest first; a chunk whose turn comes is made then whatever is
+  planned, planning any plot it needs. So nothing about when a chunk enters depends on the cache: a world opened again
+  (its cache empty) is made as one played straight through, and a game that forgets its plots every tick
+  (`Plan.ForgetPlots`, a seam for tests) is the same game, tick for tick (`PlotTests`). While walking no tick plans
+  more than four (`WorldWalkTests`; two, measured); a plot takes 0.007 ms on the mean and no more than 5 ms (0.05,
+  measured over 2,000).
 - **The lists are the plan's** (decision 0019): `Plan.Placed` holds what the plan places, as laid. A list says what
   generation placed, never what is there now, which is read from the tiles.
 - Two shrines stand in the first area of every world (checked over 600 seeds, with every rule above).
+- Generation version 21: plots, without structures yet.
 
 ## Consequences
+
+- With plots the ring's caves changed, and the walk of decision 0051 now comes home diagonally to the centre, where
+  the four region files of the world inside the great wall meet: there one tick brings back in their turn two chunks
+  of two regions neither yet read, and reads both. The walk holds reads to the chunks a tick brings back in their
+  turn (two), not one. Holding them to one by putting a chunk off would make when a chunk enters depend on what was
+  read, which a world saved and opened again must not; a region file is read once a session, so this happens at
+  most a few times.
 
 - A structure of the first area is seen from the start of a game: the first loop is untouched, the start room is
   laid last and the structures keep 12 tiles from it.

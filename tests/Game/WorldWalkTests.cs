@@ -93,7 +93,7 @@ public static class WorldWalkTests
 
         var ticks = new List<double>();
         var biomes = new HashSet<int>();
-        int mostReads = 0, mostLoaded = 0, mostMade = 0, saves = 0;
+        int mostReads = 0, mostLoaded = 0, mostMade = 0, mostPlots = 0, saves = 0;
         var watch = new System.Diagnostics.Stopwatch();
         int tick = 0;
         void To(double tx, double ty)
@@ -109,7 +109,7 @@ public static class WorldWalkTests
                     while (saving.Busy) Thread.Sleep(1);
                     if (saving.Begin()) saves++;
                 }
-                int readsBefore = regions.Reads, madeBefore = s.Generation.Made + s.Keeping.BroughtBack;
+                int readsBefore = regions.Reads, madeBefore = s.Generation.Made + s.Keeping.BroughtBack, plotsBefore = s.Generation.Plan!.Plots.Planned;
                 watch.Restart();
                 s.Player.StandAt(x0 + dx * i / steps, y0 + dy * i / steps);
                 s.Input = default;
@@ -118,6 +118,7 @@ public static class WorldWalkTests
                 saving.Poll();
                 mostReads = Math.Max(mostReads, regions.Reads - readsBefore);
                 mostMade = Math.Max(mostMade, s.Generation.Made + s.Keeping.BroughtBack - madeBefore);
+                mostPlots = Math.Max(mostPlots, s.Generation.Plan!.Plots.Planned - plotsBefore);
                 mostLoaded = Math.Max(mostLoaded, s.World.ChunkCount);
                 biomes.Add(plan.Map.At(Num.FloorToInt(s.Player.Body.X / TS), Num.FloorToInt(s.Player.Body.Y / TS)).Biome);
             }
@@ -161,11 +162,16 @@ public static class WorldWalkTests
         ticks.Sort();
         double mean = ticks.Average(), p99 = ticks[(int)(ticks.Count * 0.99)];
         Console.WriteLine($"  walking every biome: {ticks.Count} ticks, mean {mean:0.000} ms, 99% {p99:0.00} ms, most {ticks[^1]:0.00} ms; " +
-            $"{mostMade} chunks made or brought back in a tick at most, {mostReads} region reads, {mostLoaded} loaded; farthest chunk made {farthest:0.0} tiles out");
+            $"{mostMade} chunks made or brought back in a tick at most, {mostPlots} plots planned, {mostReads} region reads, {mostLoaded} loaded; farthest chunk made {farthest:0.0} tiles out");
         // The work is counted, which does not flake; the time has bounds far above what it takes, for a slow machine.
         int ring = (2 * Generation.AtOnce + 1) * (2 * Generation.AtOnce + 1);
         Check.That(mostMade <= ring + Generation.PerTick, $"No tick made or brought back more than the chunks next to the player and {Generation.PerTick} more ({mostMade}).");
-        Check.That(mostReads <= 1, $"No tick read more than one region file from the disk ({mostReads}).");
+        // One region file a tick, or two where the two chunks a tick brings back in their turn lie in two regions
+        // neither yet read: coming home diagonally to the centre, where the four region files of the world inside the
+        // great wall meet. Holding it to one would make when a chunk enters depend on what was read, which saved,
+        // loaded and played on must not.
+        Check.That(mostReads <= Generation.PerTick, $"No tick read more region files from the disk than the chunks it brings back in their turn ({mostReads}).");
+        Check.That(mostPlots <= 4, $"No tick planned more than four plots ({mostPlots}): they are planned ahead of the chunks that need them.");
         Check.That(mostLoaded <= (2 * Keeping.Loaded + 1) * (2 * Keeping.Loaded + 1), $"The world held the ring round the player and no more ({mostLoaded} chunks).");
         Check.That(farthest <= Reach(WorldTables.Game), $"Generation never made a chunk past {Reach(WorldTables.Game):0} tiles from the centre ({farthest:0.0}).");
         Check.That(mean < 3, $"A tick takes {mean:0.000} ms on the mean, walking every biome and saving.");
