@@ -41,3 +41,12 @@ with a gamepad.
 - An older save's ten slots load into the first ten; its missing fields are as a new player's.
 - `Player.Held` is the bag's slot held; `Drops`, `NewGame` and the tests use `Bag`.
 - Crafting (milestone 10) takes from the bag the same way.
+
+## Amended (the owner's asking and the review)
+
+- The bag's own slots are forty, and after them come the gear's nine (decision 0034): the same rules hold for
+  them, but a gear slot takes only what is worn there, one at a time.
+- The inventory has no title; what a slot holds is named beside the pointer.
+- "No room" for a drop the player stands by is said once, and again only after they have gone out of its reach.
+- The run of random moves that checks nothing is made or lost now fills the bag nearly full, wears gear, gives
+  one to three orders a tick and mixes in console commands.

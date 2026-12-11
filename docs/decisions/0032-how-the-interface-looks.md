@@ -22,10 +22,19 @@ Our own design, in the shared ramps, made in the art lab's interface group (roun
   letters (guide §9). Replies of the console are a cooler pale, warnings copper.
 - **The gamepad's focus** is four warm corners just outside a slot: the world's target mark in a warm tone.
 - **The pointer** is a pale arrow, its lower right edge a step darker.
-- **The interface holds none of the black and the gloom** that are only for what is not seen.
+- **The interface holds none of the black and the gloom** that are only for what is not seen. Its one dark is
+  Ink, the ring of its labels and the inside of its wells.
+- **Hearts and droplets** (decision 0033): hearts in the flame ramp, droplets in the cloth ramp, both empty in
+  stone; part full, a heart is cut from the right, a droplet fills from the bottom.
+- **The page above the inventory** (decisions 0034, 0035): two tabs, Gear and Skills, raised like buttons, the
+  one shown lit; gear slots are wells with a faint shape of what they take; a skill is its name, its level, and
+  a thin bar of how far to the next.
 
 ## Consequences
 
-- The art lab holds the interface to three rules (labels read over black and over a lit floor, items read in
-  their wells, no black of the unseen) and shows, never scores, how far apart the slots are and how dark.
+- The art lab holds the interface to three rules, measured on what is drawn: a label written over a lit floor
+  and over black has every letter pixel ringed and its tones far enough apart; items read in their wells; and
+  no picture of the interface's own holds a tone within a few steps of the unseen's black or gloom (Ink
+  excepted, by name), nor any screen of it one of those tones. It shows, never scores, how far apart the slots
+  are and how dark.
 - The references' slots are lighter inside (66 of 255 against our 20): the owner may want ours lighter.
