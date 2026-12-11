@@ -255,17 +255,22 @@ public static class GenTests
                 most = Math.Max(most, session.Generation.Made - before);
             }
         }
-        Check.Equal(side * (side + 4), session.World.ChunkCount, "Four chunks east, four more columns of chunks have been made.");
+        var kept = (KeptAside)session.Keeping.Keeper;
+        Check.Equal(side * (side + 4), session.Generation.Made, "Four chunks east, four more columns of chunks have been made.");
+        Check.Equal(2 * side, kept.Count, "The two columns now more than five chunks behind the player have been put away.");
+        Check.Equal(session.Generation.Made, session.World.ChunkCount + kept.Count, "Nothing made was lost: what is not in the world is kept.");
+        Check.That(session.World.Chunks.All(c => Keeping.Apart((c.Cx, c.Cy), (4, 0)) <= Keeping.Loaded), "What is in the world is within the ring kept loaded round the player.");
         Check.That(most <= Generation.PerTick, $"No tick made more than {Generation.PerTick} chunks, but one made {most}.");
-        Check.That(session.Mobs.All.Count >= mobs, "What lives in them was put there as they were made.");
-        int after = session.Mobs.All.Count, made = session.World.ChunkCount;
+        int Living() => session.Mobs.All.Count + kept.All.Sum(k => k.Mobs.Count);
+        Check.That(Living() >= mobs, "What lives in them was put there as they were made.");
+        int after = Living(), made = session.Generation.Made;
         session.Player.StandAt(8, 8);
         session.Step();
         session.Player.StandAt(4 * Chunk.Size * World.TS + 8, 8);
         session.Step();
-        Check.Equal(made, session.World.ChunkCount, "Coming back makes no chunk a second time.");
-        Check.Equal(after, session.Mobs.All.Count, "And does not put its creatures there a second time.");
-        Check.Equal(session.Generation.Made, session.World.ChunkCount, "Every chunk in the world was made once.");
+        Check.Equal(made, session.Generation.Made, "Coming back makes no chunk a second time: what was put away is brought back.");
+        Check.Equal(after, Living(), "And does not put its creatures there a second time.");
+        Check.Equal(session.Generation.Made, session.World.ChunkCount + kept.Count, "Every chunk made is in the world or kept, once.");
 
         // Made as the player came near, each chunk is the chunk the whole world has: the order is free.
         var plan = new Plan(1);

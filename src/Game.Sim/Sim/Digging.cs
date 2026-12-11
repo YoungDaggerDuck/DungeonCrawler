@@ -49,6 +49,19 @@ public sealed class Digging
     /// <summary>How many struck tiles are being kept track of.</summary>
     public int Count => struck.Count;
 
+    /// <summary>A number for every struck tile and how it stands, in no order: for the session's hash.</summary>
+    internal ulong Hash()
+    {
+        ulong total = 0;
+        foreach (var (place, state) in struck)
+        {
+            ulong h = Hashing.Mix(Hashing.Mix((ulong)place.Layer, (ulong)(uint)place.X), (ulong)(uint)place.Y);
+            h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)state.Left), state.Since);
+            total += h * 0x9E3779B97F4A7C15UL;
+        }
+        return total;
+    }
+
     /// <summary>Every tile that has been struck and has not healed, with how much of its health is left, from 0 to 1: for the client to show.</summary>
     public IEnumerable<(int X, int Y, double Left)> Hurt
     {

@@ -29,6 +29,7 @@ public sealed class GameSession
     public long TickNo { get; private set; }
 
     public Generation Generation { get; }
+    public Keeping Keeping { get; }
     public Player Player { get; }
     public Fighting Fighting { get; }
     public Mobs Mobs { get; }
@@ -44,10 +45,13 @@ public sealed class GameSession
     public event Action<SoundEvent>? Sounded;
 
     /// <summary>
-    /// A session in a world, with the player standing at a place given in art pixels. With a plan, the world
-    /// is made from it as the player comes near; without one, the world is as it was handed in.
+    /// A session in a world, with the player standing at a place given in art pixels, where they wake after
+    /// dying. With a plan, the world is made from it as the player comes near; without one, the world is as it
+    /// was handed in. What is far from the player is put away into the keeper, and brought back from it; with
+    /// none given, it is kept in memory (KeptAside). A new game then makes the world round the player
+    /// (NewGame); a loaded one puts back what was saved (Game.Saves).
     /// </summary>
-    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null)
+    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null, IChunkKeeper? keeper = null)
     {
         World = world;
         Random = random;
@@ -58,8 +62,8 @@ public sealed class GameSession
         Digging = new Digging(this);
         Building = new Building(this);
         Drops = new Drops(this);
+        Keeping = new Keeping(this, keeper ?? new KeptAside());
         Generation = new Generation(this, plan);
-        Generation.EnsureAround(startX, startY);
     }
 
     public void Sound(string name, double x, double y) => Sounded?.Invoke(new SoundEvent(name, x, y));
@@ -71,6 +75,7 @@ public sealed class GameSession
         TickNo++;
 
         Generation.Step();   // the world is there before anything happens in it
+        Keeping.Step();      // and what is far from the player is put away
         Fighting.Gather();   // what can be hit this tick, and where
         Player.Step(Input, dt);
         Mobs.Step(dt);
@@ -82,37 +87,30 @@ public sealed class GameSession
     }
 
     /// <summary>
-    /// A number that is the same for two sessions exactly when their worlds, their players, their creatures,
-    /// their shots and their drops are the same. Tests compare runs by it.
+    /// Puts back the clock and the count of ticks, for a session loaded from a save. The rest of what a save
+    /// holds goes back through each system (Game.Saves).
+    /// </summary>
+    public void Resume(double clock, long tickNo) => (Clock, TickNo) = (clock, tickNo);
+
+    /// <summary>
+    /// A number that is the same for two sessions exactly when everything that decides what happens next is
+    /// the same: the world and what is put away, the player and what they carry, the creatures, the shots and
+    /// the drops, the struck tiles, the numbers given out, the random source and the clock. Tests compare
+    /// runs by it: played twice, or played straight through against saved, loaded and played on.
     /// </summary>
     public ulong Hash()
     {
         ulong h = World.Hash();
-        h = Mix(h, BitConverter.DoubleToUInt64Bits(Player.Body.X));
-        h = Mix(h, BitConverter.DoubleToUInt64Bits(Player.Body.Y));
-        h = Mix(h, (ulong)Player.Heading);
-        h = Mix(h, BitConverter.DoubleToUInt64Bits(Player.Health));
-        foreach (Mob mob in Mobs.All)
-        {
-            h = Mix(h, ((ulong)mob.Kind.Id << 8) | (uint)mob.State);
-            h = Mix(h, BitConverter.DoubleToUInt64Bits(mob.Body.X));
-            h = Mix(h, BitConverter.DoubleToUInt64Bits(mob.Body.Y));
-            h = Mix(h, BitConverter.DoubleToUInt64Bits(mob.Health));
-        }
-        foreach (Shot shot in Flight.All)
-        {
-            h = Mix(h, BitConverter.DoubleToUInt64Bits(shot.X));
-            h = Mix(h, BitConverter.DoubleToUInt64Bits(shot.Y));
-        }
-        for (int i = 0; i < Hotbar.Slots; i++) h = Mix(h, ((ulong)Player.Hotbar[i].Item << 32) | (uint)Player.Hotbar[i].Count);
-        foreach (Drop drop in Drops.All)
-        {
-            h = Mix(h, ((ulong)drop.Item << 32) | (uint)drop.Count);
-            h = Mix(h, BitConverter.DoubleToUInt64Bits(drop.Body.X));
-            h = Mix(h, BitConverter.DoubleToUInt64Bits(drop.Body.Y));
-        }
-        return Mix(h, (ulong)TickNo);
-
-        static ulong Mix(ulong h, ulong v) => (h ^ v) * 1099511628211UL + (h >> 29);
+        h = Hashing.Mix(h, Keeping.Keeper.Hash());
+        h = Hashing.Player(h, Player.Keep(), Player.Wake);
+        foreach (Mob mob in Mobs.All) h = Hashing.Mob(h, mob);
+        foreach (Shot shot in Flight.All) h = Hashing.Shot(h, shot);
+        foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
+        h = Hashing.Mix(h, Digging.Hash());
+        h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);
+        h = Hashing.Mix(h, (ulong)(uint)Flight.NextId);
+        h = Hashing.Mix(h, Random.State);
+        h = Hashing.Mix(h, Clock);
+        return Hashing.Mix(h, (ulong)TickNo);
     }
 }

@@ -39,9 +39,14 @@ public sealed class Shot
 public sealed class Flight(GameSession s)
 {
     readonly List<Shot> all = [];
-    int nextId = 1;
 
     public IReadOnlyList<Shot> All => all;
+
+    /// <summary>
+    /// The number the next shot will have. A save carries it; shots in flight are not saved, since each is
+    /// gone within a second (decision 0024).
+    /// </summary>
+    internal int NextId { get; set; } = 1;
 
     /// <summary>Looses a shot from a place towards a direction. It takes its owner's side and never hits its owner.</summary>
     public Shot Loose(ShotKind kind, Being owner, double x, double y, double dirX, double dirY)
@@ -50,7 +55,7 @@ public sealed class Flight(GameSession s)
         if (length < 1e-9) (dirX, dirY, length) = (0, 1, 1);
         var shot = new Shot
         {
-            Id = nextId++, Kind = kind, Owner = owner, X = x, Y = y, PreviousX = x, PreviousY = y,
+            Id = NextId++, Kind = kind, Owner = owner, X = x, Y = y, PreviousX = x, PreviousY = y,
             DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces,
         };
         all.Add(shot);

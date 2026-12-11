@@ -1,0 +1,84 @@
+// The player's settings (engine guide §8.9: a file of their own, settings.json in the data folder, and every
+// field with a default): the world played last, so that the game goes on with it, and whether the screen is
+// kept calm (no shake, no flicker), which --calm also asks for. The interface's menus will add to it.
+//
+// It is written whole beside its old self (Storage.Write). One that cannot be read is set aside and the
+// defaults are used, and the player is told.
+
+using System.Text.Json;
+using Engine.Platform;
+
+namespace Game.Client;
+
+public sealed record Settings
+{
+    /// <summary>The settings file's name in the data folder.</summary>
+    public const string FileName = "settings.json";
+
+    /// <summary>The folder name of the world played last, under worlds/. Empty if none.</summary>
+    public string LastWorld { get; init; } = "";
+
+    /// <summary>No shake, no flicker: for reduced motion.</summary>
+    public bool Calm { get; init; }
+
+    /// <summary>
+    /// The settings kept in a data folder, or the defaults. What was wrong with the file is said in notices for
+    /// the player, and in full in details, if a list is given for them.
+    /// </summary>
+    public static Settings Load(Storage storage, ICollection<string> notices, ICollection<string>? details = null)
+    {
+        string path = storage.PathOf(FileName);
+        try
+        {
+            Loaded<Settings> loaded = Storage.Read(path, Read);
+            if (loaded.Problem != null)
+            {
+                string sentence = loaded.Read ? "The settings could not be read, so the ones saved before them were used." : "The settings could not be read, and are as they first were.";
+                notices.Add(sentence);
+                details?.Add($"{sentence} ({loaded.Problem})");
+            }
+            return loaded.Value ?? new Settings();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            notices.Add("The settings could not be read, and are as they first were.");
+            details?.Add($"The settings could not be read ({e.Message}).");
+            return new Settings();
+        }
+    }
+
+    /// <summary>Reads settings.json's bytes: a field that is missing or wrong is as it first was.</summary>
+    public static Settings Read(byte[] bytes)
+    {
+        JsonFields f = JsonFields.Parse(bytes, new JsonNotes(), "settings");
+        return new Settings { LastWorld = f.Text("lastWorld", ""), Calm = f.Flag("calm", false) };
+    }
+
+    /// <summary>settings.json's bytes.</summary>
+    public byte[] Write()
+    {
+        using var stream = new MemoryStream();
+        using (var w = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+        {
+            w.WriteStartObject();
+            w.WriteString("lastWorld", LastWorld);
+            w.WriteBoolean("calm", Calm);
+            w.WriteEndObject();
+        }
+        return stream.ToArray();
+    }
+
+    /// <summary>Keeps the settings in a data folder. It says in notices if they could not be kept, and why in details.</summary>
+    public void Save(Storage storage, ICollection<string> notices, ICollection<string>? details = null)
+    {
+        try
+        {
+            Storage.Write(storage.PathOf(FileName), Write());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            notices.Add("The settings could not be kept.");
+            details?.Add($"The settings could not be kept ({e.Message}).");
+        }
+    }
+}

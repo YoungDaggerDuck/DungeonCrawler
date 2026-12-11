@@ -1,0 +1,115 @@
+// Numbers for comparing runs of the simulation (GameSession.Hash, IChunkKeeper.Hash): the whole state of each
+// thing that decides what happens next, mixed into one number. Two sessions that should be the same, such as
+// one played straight through and one saved, loaded and played on, are compared by them.
+//
+// What is only for drawing (where a thing was a tick ago, the tile aimed at, whether the player walks) is
+// worked out afresh each tick, and is left out.
+
+using Game.Content;
+
+namespace Game.Sim;
+
+public static class Hashing
+{
+    public static ulong Mix(ulong h, ulong v) => (h ^ v) * 1099511628211UL + (h >> 29);
+
+    public static ulong Mix(ulong h, double v) => Mix(h, BitConverter.DoubleToUInt64Bits(v));
+
+    /// <summary>A creature's whole state: its body, its health and timers, its state and that state's own record.</summary>
+    public static ulong Mob(ulong h, Mob mob)
+    {
+        h = Mix(h, ((ulong)(uint)mob.Id << 32) | ((ulong)mob.Kind.Id << 8) | (uint)mob.State);
+        h = Body(h, mob);
+        h = Mix(h, mob.StateTime);
+        h = Mix(h, mob.Rest);
+        h = Mix(h, mob.Wander.X);
+        h = Mix(h, mob.Wander.Y);
+        h = Mix(h, mob.Wander.For);
+        h = Mix(h, mob.Unseen);
+        h = Mix(h, mob.Strike.X);
+        h = Mix(h, mob.Strike.Y);
+        return Mix(h, (mob.Strike.Lunged ? 1UL : 0) | (mob.Strike.Landed ? 2UL : 0));
+    }
+
+    /// <summary>What every being has: where it is and how fast it goes, which way it faces, its health and what follows a hit.</summary>
+    public static ulong Body(ulong h, Being being)
+    {
+        h = Mix(h, being.Body.X);
+        h = Mix(h, being.Body.Y);
+        h = Mix(h, being.Body.VX);
+        h = Mix(h, being.Body.VY);
+        h = Mix(h, (ulong)being.Heading);
+        h = Mix(h, being.Health);
+        h = Mix(h, being.SafeFor);
+        return Mix(h, being.FlashFor);
+    }
+
+    /// <summary>The player's whole state (PlayerState), and where they wake.</summary>
+    public static ulong Player(ulong h, PlayerState p, (double X, double Y) wake)
+    {
+        h = Mix(h, p.X);
+        h = Mix(h, p.Y);
+        h = Mix(h, p.VX);
+        h = Mix(h, p.VY);
+        h = Mix(h, (ulong)p.Heading);
+        h = Mix(h, p.Health);
+        h = Mix(h, p.SafeFor);
+        h = Mix(h, p.FlashFor);
+        h = Mix(h, ((ulong)(uint)p.Slot << 32) | (uint)p.Deaths);
+        h = Mix(h, p.Wait);
+        h = Mix(h, p.SinceUse);
+        h = Mix(h, p.DeadFor);
+        h = Mix(h, wake.X);
+        h = Mix(h, wake.Y);
+        foreach (ItemStack stack in p.Slots) h = Mix(h, ((ulong)stack.Item << 32) | (uint)stack.Count);
+        if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
+        h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);
+        h = Mix(h, (ulong)(uint)swing.Harm);
+        h = Mix(h, swing.DirX);
+        h = Mix(h, swing.DirY);
+        h = Mix(h, swing.Tile is { } tile ? ((ulong)(uint)tile.X << 32) | (uint)tile.Y : 0x7E11UL);
+        return Mix(h, swing.In);
+    }
+
+    /// <summary>A shot's whole state, with its owner and what it has hit by their numbers.</summary>
+    public static ulong Shot(ulong h, Shot shot)
+    {
+        h = Mix(h, ((ulong)(uint)shot.Id << 32) | (uint)Array.IndexOf(Shots.All, shot.Kind));
+        h = Mix(h, shot.X);
+        h = Mix(h, shot.Y);
+        h = Mix(h, shot.DirX);
+        h = Mix(h, shot.DirY);
+        h = Mix(h, shot.Life);
+        h = Mix(h, ((ulong)(uint)shot.BouncesLeft << 32) | (uint)shot.Bounced);
+        h = Mix(h, (ulong)(uint)shot.Owner.Id);
+        foreach (Being struck in shot.Struck) h = Mix(h, (ulong)(uint)struck.Id);
+        return h;
+    }
+
+    /// <summary>A drop's whole state.</summary>
+    public static ulong Drop(ulong h, Drop drop)
+    {
+        h = Mix(h, ((ulong)(uint)drop.Id << 32) | drop.Item);
+        h = Mix(h, (ulong)(uint)drop.Count);
+        h = Mix(h, drop.Body.X);
+        h = Mix(h, drop.Body.Y);
+        h = Mix(h, drop.Body.VX);
+        h = Mix(h, drop.Body.VY);
+        h = Mix(h, drop.H);
+        h = Mix(h, drop.VH);
+        return Mix(h, drop.Age);
+    }
+
+    /// <summary>
+    /// A chunk put away with what stood in it. Each holds its own place, so a keeper adds them up and needs no
+    /// order.
+    /// </summary>
+    public static ulong Kept(KeptChunk kept)
+    {
+        ulong h = kept.Chunk.Hash();
+        foreach (Mob mob in kept.Mobs) h = Mob(h, mob);
+        h = Mix(h, 0xD509UL);
+        foreach (Drop drop in kept.Drops) h = Drop(h, drop);
+        return h * 0x9E3779B97F4A7C15UL;
+    }
+}

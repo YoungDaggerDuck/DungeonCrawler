@@ -1,0 +1,285 @@
+// The JSON of what a save holds beside tiles (engine guide §8.9: small state is JSON, and every field has a
+// default): the player, each creature and each drop, as objects with one field to a number. Kinds of item
+// and creature go by name, never by id, so that ids can change between versions. Doubles are written in the
+// shortest form that reads back to the same bits.
+//
+// Reading goes through JsonFields: a field that is missing or wrong gives its default, and is noted. A thing
+// whose kind is not known any more is left out, and that is noted too. WorldJson.cs puts these together into
+// world.json; a chunk put away keeps its creatures and drops as Things.
+
+using System.Text.Json;
+using Engine.Platform;
+using Game.Content;
+using Game.Sim;
+
+namespace Game.Saves;
+
+public static class ThingsJson
+{
+    /// <summary>Writes a number, or 0 if it is not finite: JSON has no such numbers, and none should be there.</summary>
+    public static void Number(Utf8JsonWriter w, string name, double value) => w.WriteNumber(name, double.IsFinite(value) ? value : 0);
+
+    static string NameOf<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
+
+    static T EnumOf<T>(JsonFields f, string name, T fallback) where T : struct, Enum
+    {
+        string text = f.Text(name, NameOf(fallback));
+        if (Enum.TryParse(text, ignoreCase: true, out T value) && Enum.IsDefined(value)) return value;
+        f.Notes.Lost($"{f.Where}.{name} was '{text}', which is not one");
+        return fallback;
+    }
+
+    // ---- Creatures ----
+
+    public static void WriteMob(Utf8JsonWriter w, Mob mob)
+    {
+        w.WriteStartObject();
+        w.WriteNumber("id", mob.Id);
+        w.WriteString("kind", mob.Kind.Name);
+        Being(w, mob);
+        w.WriteString("state", NameOf(mob.State));
+        Number(w, "stateTime", mob.StateTime);
+        Number(w, "rest", mob.Rest);
+        w.WriteStartObject("wander");
+        Number(w, "x", mob.Wander.X);
+        Number(w, "y", mob.Wander.Y);
+        Number(w, "for", mob.Wander.For);
+        w.WriteEndObject();
+        Number(w, "unseen", mob.Unseen);
+        w.WriteStartObject("strike");
+        Number(w, "x", mob.Strike.X);
+        Number(w, "y", mob.Strike.Y);
+        w.WriteBoolean("lunged", mob.Strike.Lunged);
+        w.WriteBoolean("landed", mob.Strike.Landed);
+        w.WriteEndObject();
+        w.WriteEndObject();
+    }
+
+    /// <summary>
+    /// A creature as a save holds it, not yet in the world. Nothing if its kind is not known any more. One with
+    /// no number of its own is given the next.
+    /// </summary>
+    public static Mob? ReadMob(JsonFields f, Func<int> nextId)
+    {
+        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike");
+        string kindName = f.Text("kind", "");
+        if (Creatures.Named(kindName) is not { } kind)
+        {
+            f.Notes.Lost($"{f.Where} was a creature of the kind '{kindName}', which is not known any more, and was left out");
+            return null;
+        }
+        int id = f.Whole("id", 0);
+        if (id <= 0)
+        {
+            id = nextId();
+            f.Notes.Lost($"{f.Where} had no number of its own, and was given {id}");
+        }
+        Mob mob = Mobs.Make(id, kind, f.Number("x", 0), f.Number("y", 0));
+        mob.Body.VX = f.Number("vx", 0);
+        mob.Body.VY = f.Number("vy", 0);
+        mob.Health = Math.Clamp(f.Number("health", kind.Health), 0, kind.Health);
+        mob.Resume(EnumOf(f, "heading", Heading.South), Math.Max(0, f.Number("safeFor", 0)), Math.Max(0, f.Number("flashFor", 0)));
+        mob.Resume(EnumOf(f, "state", MobState.Idle), Math.Max(0, f.Number("stateTime", 0)), Math.Max(0, f.Number("rest", 0)));
+        JsonFields wander = f.Object("wander");
+        mob.Wander = (wander.Number("x", 0), wander.Number("y", 0), wander.Number("for", 0));
+        mob.Unseen = f.Number("unseen", 0);
+        JsonFields strike = f.Object("strike");
+        mob.Strike = (strike.Number("x", 0), strike.Number("y", 0), strike.Flag("lunged", false), strike.Flag("landed", false));
+        return mob;
+    }
+
+    // What every being has beside its kind: where it is, how fast it goes, which way it faces, how it is.
+    static void Being(Utf8JsonWriter w, Being being)
+    {
+        Number(w, "x", being.Body.X);
+        Number(w, "y", being.Body.Y);
+        Number(w, "vx", being.Body.VX);
+        Number(w, "vy", being.Body.VY);
+        w.WriteString("heading", NameOf(being.Heading));
+        Number(w, "health", being.Health);
+        Number(w, "safeFor", being.SafeFor);
+        Number(w, "flashFor", being.FlashFor);
+    }
+
+    // ---- Drops ----
+
+    public static void WriteDrop(Utf8JsonWriter w, Drop drop)
+    {
+        w.WriteStartObject();
+        w.WriteNumber("id", drop.Id);
+        w.WriteString("item", Items.Of(drop.Item).Name);
+        w.WriteNumber("count", drop.Count);
+        Number(w, "x", drop.Body.X);
+        Number(w, "y", drop.Body.Y);
+        Number(w, "vx", drop.Body.VX);
+        Number(w, "vy", drop.Body.VY);
+        Number(w, "h", drop.H);
+        Number(w, "vh", drop.VH);
+        Number(w, "age", drop.Age);
+        w.WriteEndObject();
+    }
+
+    /// <summary>A drop as a save holds it, not yet in the world. Nothing if its item is not known any more, or none are left of it.</summary>
+    public static Drop? ReadDrop(JsonFields f, Func<int> nextId)
+    {
+        f.OnlyKnown("id", "item", "count", "x", "y", "vx", "vy", "h", "vh", "age");
+        string itemName = f.Text("item", "");
+        if (Items.Named(itemName) is not { } item || item.Id == Items.None)
+        {
+            f.Notes.Lost($"{f.Where} was a drop of '{itemName}', which is not known any more, and was left out");
+            return null;
+        }
+        int count = f.Whole("count", 1);
+        if (count <= 0)
+        {
+            f.Notes.Lost($"{f.Where} held {count} of '{itemName}', and was left out");
+            return null;
+        }
+        int id = f.Whole("id", 0);
+        if (id <= 0)
+        {
+            id = nextId();
+            f.Notes.Lost($"{f.Where} had no number of its own, and was given {id}");
+        }
+        Drop drop = Drops.Make(id, item.Id, count, f.Number("x", 0), f.Number("y", 0), f.Number("vx", 0), f.Number("vy", 0));
+        drop.H = Math.Max(0, f.Number("h", 0));
+        drop.VH = f.Number("vh", 0);
+        drop.Age = Math.Max(0, f.Number("age", 0));
+        return drop;
+    }
+
+    // ---- The player ----
+
+    public static void WritePlayer(Utf8JsonWriter w, PlayerState p, (double X, double Y) wake)
+    {
+        w.WriteStartObject("player");
+        Number(w, "x", p.X);
+        Number(w, "y", p.Y);
+        Number(w, "vx", p.VX);
+        Number(w, "vy", p.VY);
+        w.WriteString("heading", NameOf(p.Heading));
+        Number(w, "health", p.Health);
+        Number(w, "safeFor", p.SafeFor);
+        Number(w, "flashFor", p.FlashFor);
+        w.WriteNumber("slot", p.Slot);
+        Number(w, "wait", p.Wait);
+        Number(w, "sinceUse", p.SinceUse);
+        Number(w, "deadFor", p.DeadFor);
+        w.WriteNumber("deaths", p.Deaths);
+        Number(w, "wakeX", wake.X);
+        Number(w, "wakeY", wake.Y);
+        w.WriteStartArray("slots");
+        for (int i = 0; i < p.Slots.Length; i++)
+        {
+            if (p.Slots[i].IsEmpty) continue;
+            w.WriteStartObject();
+            w.WriteNumber("slot", i);
+            w.WriteString("item", Items.Of(p.Slots[i].Item).Name);
+            w.WriteNumber("count", p.Slots[i].Count);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+        if (p.Swing is { } swing)
+        {
+            w.WriteStartObject("swing");
+            w.WriteString("blow", swing.Blow?.Name ?? "");
+            w.WriteNumber("harm", swing.Harm);
+            Number(w, "dirX", swing.DirX);
+            Number(w, "dirY", swing.DirY);
+            if (swing.Tile is { } tile)
+            {
+                w.WriteNumber("tileX", tile.X);
+                w.WriteNumber("tileY", tile.Y);
+            }
+            Number(w, "in", swing.In);
+            w.WriteEndObject();
+        }
+        w.WriteEndObject();
+    }
+
+    /// <summary>
+    /// The player as a save holds them, and where they wake. What is missing is as a new player's would be,
+    /// at the place they wake. A stack of an item not known any more is let go, and noted.
+    /// </summary>
+    public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
+    {
+        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "swing");
+        (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
+        var slots = new ItemStack[Hotbar.Slots];
+        Array.Fill(slots, ItemStack.Empty);
+        foreach (JsonFields s in f.List("slots"))
+        {
+            s.OnlyKnown("slot", "item", "count");
+            int slot = s.Whole("slot", -1);
+            string itemName = s.Text("item", "");
+            int count = s.Whole("count", 1);
+            if (slot < 0 || slot >= slots.Length) s.Notes.Lost($"{s.Where} was for the slot {slot}, which there is not, and its {count} of '{itemName}' were let go");
+            else if (Items.Named(itemName) is not { } item || item.Id == Items.None) s.Notes.Lost($"{s.Where} held '{itemName}', which is not known any more, and was let go");
+            else if (count <= 0) s.Notes.Lost($"{s.Where} held {count} of '{itemName}', and was let go");
+            else
+            {
+                if (count > item.Stack) s.Notes.Lost($"{s.Where} held {count} of '{itemName}', more than a stack of {item.Stack}: the rest were let go");
+                slots[slot] = new ItemStack(item.Id, Math.Min(count, item.Stack));
+            }
+        }
+        Swing? swing = null;
+        if (f.Has("swing"))
+        {
+            JsonFields sw = f.Object("swing");
+            sw.OnlyKnown("blow", "harm", "dirX", "dirY", "tileX", "tileY", "in");
+            string blowName = sw.Text("blow", "");
+            BlowKind? blow = blowName.Length == 0 ? null : Blows.Named(blowName);
+            if (blowName.Length > 0 && blow == null) sw.Notes.Lost($"{sw.Where} was a blow '{blowName}', which is not known any more");
+            (int X, int Y)? tile = sw.Has("tileX") || sw.Has("tileY") ? (sw.Whole("tileX", 0), sw.Whole("tileY", 0)) : null;
+            swing = new Swing(blow, sw.Whole("harm", 0), sw.Number("dirX", 0), sw.Number("dirY", 0), tile, Math.Max(0, sw.Number("in", 0)));
+        }
+        var state = new PlayerState
+        {
+            X = f.Number("x", wake.X), Y = f.Number("y", wake.Y), VX = f.Number("vx", 0), VY = f.Number("vy", 0),
+            Heading = EnumOf(f, "heading", Heading.South), Health = f.Number("health", Player.MostHealth),
+            SafeFor = Math.Max(0, f.Number("safeFor", 0)), FlashFor = Math.Max(0, f.Number("flashFor", 0)),
+            Slot = f.Whole("slot", 0), Wait = Math.Max(0, f.Number("wait", 0)), SinceUse = f.Number("sinceUse", 10),
+            DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots, Swing = swing,
+        };
+        return (state, wake);
+    }
+
+    // ---- What stands in a chunk put away ----
+
+    /// <summary>The JSON kept with a chunk put away: its creatures and drops, in the order they were stepped. Nothing if there are none.</summary>
+    public static byte[] Things(IReadOnlyList<Mob> mobs, IReadOnlyList<Drop> drops)
+    {
+        if (mobs.Count == 0 && drops.Count == 0) return [];
+        using var stream = new MemoryStream();
+        using (var w = new Utf8JsonWriter(stream))
+        {
+            w.WriteStartObject();
+            w.WriteStartArray("mobs");
+            foreach (Mob mob in mobs) WriteMob(w, mob);
+            w.WriteEndArray();
+            w.WriteStartArray("drops");
+            foreach (Drop drop in drops) WriteDrop(w, drop);
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+        return stream.ToArray();
+    }
+
+    /// <summary>
+    /// The creatures and drops kept with a chunk, not yet in the world. It throws InvalidDataException if the
+    /// bytes are not a JSON object; what is wrong inside one is noted.
+    /// </summary>
+    public static (List<Mob> Mobs, List<Drop> Drops) ReadThings(byte[] json, JsonNotes notes, string where, Func<int> nextMob, Func<int> nextDrop)
+    {
+        if (json.Length == 0) return ([], []);
+        JsonFields f = JsonFields.Parse(json, notes, where);
+        f.OnlyKnown("mobs", "drops");
+        var mobs = new List<Mob>();
+        foreach (JsonFields m in f.List("mobs"))
+            if (ReadMob(m, nextMob) is { } mob) mobs.Add(mob);
+        var drops = new List<Drop>();
+        foreach (JsonFields d in f.List("drops"))
+            if (ReadDrop(d, nextDrop) is { } drop) drops.Add(drop);
+        return (mobs, drops);
+    }
+}

@@ -1,0 +1,26 @@
+// Where the session puts the chunks it lets go of (engine guide §8.6): the seam between the simulation and
+// whatever keeps them. The simulation knows only this. KeptAside.cs keeps them in memory, for a world that is
+// never saved; Game.Saves keeps them in region files, for one that is. Keeping.cs is what calls it.
+
+namespace Game.Sim;
+
+public interface IChunkKeeper
+{
+    /// <summary>The session whose chunks these are. Its making calls this, before any chunk comes or goes.</summary>
+    void Attach(GameSession session);
+
+    /// <summary>Takes a chunk the session has let go of, with what stood in it.</summary>
+    void PutAway(KeptChunk kept);
+
+    /// <summary>
+    /// Gives back the chunk kept for a place, as it was put away, and keeps it no longer. Nothing if none is
+    /// kept there: it was never made, or it could not be read.
+    /// </summary>
+    KeptChunk? BringBack(int cx, int cy);
+
+    /// <summary>
+    /// A number for everything kept, the same for two keepers exactly when they keep the same chunks with the
+    /// same things in them (KeptChunk.Hash). The session's hash takes it in.
+    /// </summary>
+    ulong Hash();
+}

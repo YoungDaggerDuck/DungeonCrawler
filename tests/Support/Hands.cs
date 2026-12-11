@@ -12,6 +12,7 @@ using Game.Art;
 using Game.Client;
 using Game.Content;
 using Game.Rendering;
+using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
 using Microsoft.Xna.Framework.Input;
@@ -52,9 +53,9 @@ public sealed class Hands
     double leftX, leftY, rightX, rightY, trigger;
     Buttons buttons;
 
-    public Hands(GameSession session, ArtLibrary? art = null)
+    public Hands(GameSession session, ArtLibrary? art = null, Saving? saving = null)
     {
-        Playing = new Playing(session, art ?? new ArtLibrary(), Width, Height);
+        Playing = new Playing(session, art ?? new ArtLibrary(), Width, Height, saving);
         session.Sounded += sound => Sounds.Add(sound.Name);
     }
 

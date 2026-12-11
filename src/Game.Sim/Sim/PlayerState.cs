@@ -1,0 +1,34 @@
+// The player's whole state that decides what happens next (Player.Keep, Player.Resume): what a save holds
+// of them. What is worked out afresh each tick from the intents (the tile aimed at, whether they walk) and
+// where they were a tick ago are not in it. Where they wake is the session's to say (GameSession's start).
+
+namespace Game.Sim;
+
+public readonly record struct PlayerState
+{
+    public double X { get; init; }
+    public double Y { get; init; }
+    public double VX { get; init; }
+    public double VY { get; init; }
+    public Heading Heading { get; init; }
+    public double Health { get; init; }
+    public double SafeFor { get; init; }
+    public double FlashFor { get; init; }
+
+    /// <summary>The hotbar slot held.</summary>
+    public int Slot { get; init; }
+
+    /// <summary>Seconds until the next use, and since the last.</summary>
+    public double Wait { get; init; }
+    public double SinceUse { get; init; }
+
+    /// <summary>Seconds lain dead (0 while alive), and how many times they have died.</summary>
+    public double DeadFor { get; init; }
+    public int Deaths { get; init; }
+
+    /// <summary>What is in each slot of the hotbar, by slot.</summary>
+    public ItemStack[] Slots { get; init; }
+
+    /// <summary>A blow begun and not yet landed.</summary>
+    public Swing? Swing { get; init; }
+}

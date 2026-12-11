@@ -1,0 +1,112 @@
+// world.json: a world's small state (engine guide §8.9: small state is JSON, and every field has a default).
+// It holds what is not tiles: the seed, the clocks, the session's random state and the numbers it gives out,
+// which chunks were in the world, and the player, the creatures and the drops that were in it, in the order
+// they are stepped. The tiles are in region files (RegionFile.cs), and so are the creatures and drops of
+// chunks put away. Its "save" number says which region files belong with it (decision 0024).
+//
+// Writing happens on the main thread, from the session as it stands; reading gives a SavedWorld that
+// SavedGame.cs puts into a new session. A file of a later format is refused with NotSupportedException and
+// left as it is: it is a newer game's, not a damaged one.
+
+using System.Text.Json;
+using Engine.Platform;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Game.Saves;
+
+public static class WorldJson
+{
+    /// <summary>The format written. One later than this is a newer game's, and is not read.</summary>
+    public const int Format = 1;
+
+    /// <summary>world.json's bytes for a session as it stands now.</summary>
+    public static byte[] Write(GameSession s, int save, int begunWith, string begun)
+    {
+        using var stream = new MemoryStream();
+        using (var w = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+        {
+            w.WriteStartObject();
+            w.WriteNumber("format", Format);
+            w.WriteNumber("save", save);
+            w.WriteNumber("seed", s.World.Seed);
+            w.WriteNumber("begunWith", begunWith);
+            w.WriteString("begun", begun);
+            ThingsJson.Number(w, "clock", s.Clock);
+            w.WriteNumber("tick", s.TickNo);
+            w.WriteNumber("random", s.Random.State);
+            w.WriteNumber("nextMob", s.Mobs.NextId);
+            w.WriteNumber("nextDrop", s.Drops.NextId);
+            w.WriteNumber("nextShot", s.Flight.NextId);
+
+            // In order of place, so that the same world writes the same file.
+            w.WriteStartArray("loaded");
+            foreach (var (cx, cy) in s.World.Chunks.Select(c => (c.Cx, c.Cy)).OrderBy(c => c.Cy).ThenBy(c => c.Cx))
+            {
+                w.WriteStartObject();
+                w.WriteNumber("x", cx);
+                w.WriteNumber("y", cy);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+
+            ThingsJson.WritePlayer(w, s.Player.Keep(), s.Player.Wake);
+            w.WriteStartArray("mobs");
+            foreach (Mob mob in s.Mobs.All) ThingsJson.WriteMob(w, mob);
+            w.WriteEndArray();
+            w.WriteStartArray("drops");
+            foreach (Drop drop in s.Drops.All) ThingsJson.WriteDrop(w, drop);
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+        return stream.ToArray();
+    }
+
+    /// <summary>
+    /// Reads world.json's bytes. It throws InvalidDataException if they are not a JSON object, and
+    /// NotSupportedException if a newer game wrote them; anything else wrong is noted and given its default.
+    /// </summary>
+    public static SavedWorld Read(byte[] bytes)
+    {
+        var notes = new JsonNotes();
+        JsonFields f = JsonFields.Parse(bytes, notes, "world");
+        int format = f.Whole("format", Format);
+        if (format > Format) throw new NotSupportedException($"it was saved by a newer version of the game (format {format}; this one reads {Format})");
+        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops");
+        if (!f.Has("seed")) throw new InvalidDataException("it does not say which world it is: it has no seed");
+
+        var loaded = new List<(int, int)>();
+        foreach (JsonFields c in f.List("loaded"))
+        {
+            c.OnlyKnown("x", "y");
+            if (c.Has("x") && c.Has("y")) loaded.Add((c.Whole("x", 0), c.Whole("y", 0)));
+            else notes.Lost($"{c.Where} did not say where the chunk was");
+        }
+
+        int nextMob = Math.Max(1, f.Whole("nextMob", 1)), nextDrop = Math.Max(1, f.Whole("nextDrop", 1));
+        // A thing with no number of its own is given one past every number given out.
+        var mobs = new List<Mob>();
+        foreach (JsonFields m in f.List("mobs"))
+            if (ThingsJson.ReadMob(m, () => nextMob++) is { } mob) mobs.Add(mob);
+        var drops = new List<Drop>();
+        foreach (JsonFields d in f.List("drops"))
+            if (ThingsJson.ReadDrop(d, () => nextDrop++) is { } drop) drops.Add(drop);
+        if (mobs.Count > 0) nextMob = Math.Max(nextMob, mobs.Max(m => m.Id) + 1);
+        if (drops.Count > 0) nextDrop = Math.Max(nextDrop, drops.Max(d => d.Id) + 1);
+
+        // The world's plan comes from its seed. A player who does not say where they wake, wakes where a new
+        // player of this world would.
+        int seed = f.Whole("seed", 1);
+        var plan = new Plan(seed);
+        (PlayerState player, (double X, double Y) wake) = ThingsJson.ReadPlayer(f.Object("player"),
+            ((plan.Start.X + 0.5) * World.TS, (plan.Start.Y + 0.5) * World.TS));
+        return new SavedWorld
+        {
+            Plan = plan, Save = Math.Max(0, f.Whole("save", 0)), Seed = seed, BegunWith = f.Whole("begunWith", 0),
+            Begun = f.Text("begun", ""), Clock = Math.Max(0, f.Number("clock", 0)), Tick = Math.Max(0, f.Long("tick", 0)),
+            Random = f.Bits("random", 0), NextMob = nextMob, NextDrop = nextDrop, NextShot = Math.Max(1, f.Whole("nextShot", 1)),
+            Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Notes = notes,
+        };
+    }
+}

@@ -1,16 +1,21 @@
 // The window and its frame. Program.cs starts it.
 //
 // What is played is a Playing (Playing.cs): the session, the controls, the ticks and the camera, with no
-// window. This adds the window: it reads the hardware, and it draws. The world is the one its seed makes
-// (Game.Sim's NewGame), made chunk by chunk as the player comes near.
+// window. This adds the window: it reads the hardware, and it draws. The world is made chunk by chunk as the
+// player comes near. With --seed it is that seed's world, fresh and never saved (Game.Sim's NewGame);
+// without, it is the world played last, from the data folder, or a new one there (Game.Saves' SavedGame),
+// saved as it is played and once more as the window closes.
 
+using System.Security.Cryptography;
 using Engine.Graphics;
 using Engine.Input;
+using Engine.Platform;
 using Engine.Text;
 using Game.Art;
 using Game.Content;
 using Game.Input;
 using Game.Rendering;
+using Game.Saves;
 using Game.Sim;
 using Game.Ui;
 using Game.Worlds;
@@ -32,7 +37,9 @@ public sealed class App : Microsoft.Xna.Framework.Game
     WorldRenderer? worldRenderer;
     HotbarView? hotbar;
     readonly HealthView health = new();
+    readonly bool calm;
     Font? font;
+    NoticeView? notices;
     int framesDrawn;
 
     /// <summary>True once a frame has been drawn: the graphics driver has started.</summary>
@@ -55,14 +62,41 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
         Window.Title = Name;
 
-        playing = new Playing(NewGame.Start(options.Seed ?? 1), art, 1280, 720);
+        var told = new List<string>();
+        var details = new List<string>();
+        (GameSession session, Saving? saving, calm) = Open(options, told, details: details);
+        playing = new Playing(session, art, 1280, 720, saving);
+        foreach (string notice in told) playing.Notices.Add(notice);
+        foreach (string detail in details) Console.Error.WriteLine(detail);
     }
+
+    /// <summary>
+    /// The world to play: with --seed, that seed's, never saved; without, the one played last in the data
+    /// folder (--data, or the player's own), or a new one there, of a seed of its own (newSeed, if given:
+    /// tests give one, so that they play the same world every time). And whether the screen is to be calm.
+    /// </summary>
+    public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, ICollection<string> told, Func<int>? newSeed = null, ICollection<string>? details = null)
+    {
+        if (options.Seed is { } seed) return (NewGame.Start(seed), null, options.Calm);
+        var storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(Name));
+        Settings settings = Settings.Load(storage, told, details);
+        OpenedWorld opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)());
+        foreach (string notice in opened.Notices) told.Add(notice);
+        foreach (string detail in opened.Details) details?.Add(detail);
+        if (settings.LastWorld != opened.Name) (settings with { LastWorld = opened.Name }).Save(storage, told, details);
+        return (opened.Session, opened.Saving, options.Calm || settings.Calm);
+    }
+
+    /// <summary>A seed for a new world: any, so that each new world is another.</summary>
+    public static int NewSeed() => RandomNumberGenerator.GetInt32(1, int.MaxValue);
 
     protected override void Update(GameTime gameTime)
     {
         input.Read(IsActive);
         if (input.Pressed(Keys.Escape)) Exit();
         playing.Update(input, gameTime.ElapsedGameTime.TotalSeconds);
+        foreach (string detail in playing.Details) Console.Error.WriteLine(detail);
+        playing.Details.Clear();
         base.Update(gameTime);
     }
 
@@ -73,6 +107,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         worldRenderer ??= new WorldRenderer(session.World, renderer, art);
         font ??= Font.Load(Path.Combine(AppContext.BaseDirectory, "fonts", "Tiny5.ttf"));
         hotbar ??= new HotbarView(art, font);
+        notices ??= new NoticeView(font);
 
         GpuCanvas screen = renderer.Screen;
         playing.Compose(screen.Width, screen.Height, gameTime.ElapsedGameTime.TotalSeconds);
@@ -80,9 +115,10 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Scene scene = playing.Scene;
 
         renderer.Begin(screen);
-        worldRenderer.Draw(view, options.Calm ? 0 : session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
+        worldRenderer.Draw(view, calm ? 0 : session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
         hotbar.Draw(renderer, HotbarLayout.For(view.Width, view.Height, view.S), session.Player);
         health.Draw(renderer, HealthLayout.For(view.S), session.Player);
+        notices.Draw(renderer, NoticeLayout.For(view.Width, view.Height, view.S), playing.Notices);
         renderer.Present(screen, Palette.Ink);
         framesDrawn++;
 
@@ -103,6 +139,18 @@ public sealed class App : Microsoft.Xna.Framework.Game
             }
             Exit();
         }
+    }
+
+    // Closing the window, by its button or by Escape: the world is saved once more, and waited for.
+    protected override void OnExiting(object sender, EventArgs args)
+    {
+        if (playing.Close() is { Done: false } failed)
+        {
+            Console.Error.WriteLine($"The world could not be saved as the game closed: {failed.Problem}");
+            ExitCode = ExitCode == 0 ? 1 : ExitCode;
+        }
+        foreach (string detail in playing.Details) Console.Error.WriteLine(detail);
+        base.OnExiting(sender, args);
     }
 
     protected override void Dispose(bool disposing)

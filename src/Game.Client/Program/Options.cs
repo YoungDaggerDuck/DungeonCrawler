@@ -9,7 +9,7 @@ public sealed class OptionsException(string message) : Exception(message);
 
 public sealed record Options
 {
-    /// <summary>--seed n: the world of that seed, not saved. 1 if not given.</summary>
+    /// <summary>--seed n: a fresh world from that seed, never saved. Without it, the world played last is gone on with.</summary>
     public int? Seed { get; init; }
 
     /// <summary>--data folder: keeps saves there instead of the player's data folder.</summary>
@@ -31,12 +31,14 @@ public sealed record Options
 
     public const string Usage = """
         sandbox [options]
-          --seed n               the world of that seed, not saved (1 if not given)
+          --seed n               a fresh world from that seed, never saved (without it, the world
+                                 played last goes on, or a new one is begun and saved)
           --data folder          keeps saves there instead of the player's data folder
           --calm                 no shake, no flicker: for reduced motion and for steady screenshots
           --shot out.png         opens the window, draws some frames, saves the screen, exits
           --frames n             how many frames --shot draws (3 if not given)
           --overview out.png     paints the seed's whole first area to a picture, with no window
+                                 (seed 1 if --seed is not given)
           --help                 shows this
         """;
 

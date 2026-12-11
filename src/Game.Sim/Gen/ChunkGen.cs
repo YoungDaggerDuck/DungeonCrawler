@@ -20,7 +20,7 @@ public static class ChunkGen
     /// <summary>A finished chunk for a place, not yet in any world.</summary>
     public static Chunk Make(Plan plan, int cx, int cy)
     {
-        var chunk = new Chunk(cx, cy);
+        var chunk = new Chunk(cx, cy) { MadeBy = Plan.GenVersion };
         ushort[] ground = chunk.Tiles(TileLayer.Ground), wall = chunk.Tiles(TileLayer.Wall), obj = chunk.Tiles(TileLayer.Object);
         for (int ly = 0; ly < Chunk.Size; ly++)
         {
