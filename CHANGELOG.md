@@ -49,18 +49,27 @@ What each change added, newest first. Kept up to date with each change.
 - Generation version 25: key places are lines in a table (decision 0054). Two gates stand at the first area's edge,
   at bearings the seed draws, at least 120 degrees apart: a hall of stone lit by two torches, turned to face out, a
   short way through the rimstone sealed across with rimstone, and beyond it a way cut through the band into the ring,
-  joined to the ring's plots. The seal waits for the next pick. From a gate's end in the ring every structure and
-  hollow of the ring can be walked to.
+  joined to the ring's plots. The seal waits for the next pick.
 - Generation version 26: what a structure is built to hold lives in it: at each of its places for a creature, the
   native creature of its biome (a barrow's guardians are mossbacks, a warren's creatures cinderbacks), put there when
   its chunk is first made. `/go shrine`, `/go barrow`, `/go gate`: to the nearest structure of a kind; `/find shrine`
   names it and says when it has been dug or built on.
 - Milestone 12's review fixes merged in (generation version 27: the golden worlds' hashes now cover what lives in
   their chunks too).
+- Generation version 28, the first review's fixes and the owner's rule (17 December 2026) that a structure may stand
+  behind rock the player digs through, with open ground round it so it looks lived in (decision 0053): every
+  structure and gate is reached from the start by walking and digging only what a stone pick breaks, never through
+  rimstone (but a gate's seal) or deeprock, and 200 whole worlds are searched to say so. A passage is laid only where
+  it can be walked: never through the first area's closing edge, the band, the great wall or a structure's walls, as
+  some were, which left structures in about one world in twenty that could not be walked to. Before every door a
+  clearing, and round every structure open ground in bays. The gate and the barrow have stone floors (no square of
+  clay or loam where the player stands); gates stand a tile further out, always both, at least 120 degrees apart door
+  to door; a structure too large for a plot is refused with a sentence.
 - `--overview` outlines every structure on the map of a seed's world.
 - The walk through every biome now goes by a shrine of the first area, through a gate (its seal broken, as the next
   pick will), and by the nearest shrine, barrow and warren of the ring to the great wall, and home, saving and
-  reopened at the far end, within every bound. A film walks through a warren and out through a gate
+  reopened at the far end, within every bound, its plots planned ahead as it comes to them. A film looks at a warren
+  from the clearing before its door, walks through it, and goes out through a gate
   (`docs/shots/structures/`); art round H (`docs/art/log.md`) records what was seen and changed.
 
 ### Milestone 12: world generation and biomes (being built)

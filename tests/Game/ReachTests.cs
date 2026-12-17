@@ -16,8 +16,12 @@ public static class ReachTests
     /// <summary>How many seeds, from 1, the whole worlds are made for.</summary>
     const int Seeds = 200;
 
-    /// <summary>The least share of the ground a step or two round what a structure writes that is open (a gate's aside).</summary>
-    const double LeastAround = 0.3;
+    /// <summary>
+    /// The least share of the ground within two tiles of what a structure writes that is open, a gate's aside, on the
+    /// mean and for any one: the open ground round it comes in bays (Clearing.cs), so for one it may be little. (With
+    /// none, the caves alone give 0.50 on the mean and 0.05 for one.)
+    /// </summary>
+    const double MeanAround = 0.65, LeastAround = 0.15;
 
     // What one world showed: the sentences it broke, and its figures.
     sealed class Seen
@@ -39,7 +43,9 @@ public static class ReachTests
         Console.WriteLine($"    {structures} structures in {Seeds} worlds: {seen.Sum(s => s.OnFoot)} walked to, the rest dug to, {seen.Max(s => s.MostDug)} tiles dug at most; " +
             $"{seen.Sum(s => s.Doors)} doors with their clearings; open round a structure: {seen.Sum(s => s.Around) / rounds:0.00} on the mean, {least:0.00} at least; " +
             $"{seen.Sum(s => s.Passages)} passages walked.");
-        Check.That(least >= LeastAround, $"At least {LeastAround:0.0} of the ground a step or two round every structure but a gate is open ({least:0.00} at least).");
+        double mean = seen.Sum(s => s.Around) / rounds;
+        Check.That(mean >= MeanAround, $"On the mean, at least {MeanAround:0.00} of the ground a step or two round a structure but a gate is open ({mean:0.00}).");
+        Check.That(least >= LeastAround, $"At least {LeastAround:0.00} of it round every one is ({least:0.00} at least).");
     }
 
     // Makes a seed's whole world and looks it over.

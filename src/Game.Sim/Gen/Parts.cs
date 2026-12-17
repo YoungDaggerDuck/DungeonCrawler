@@ -48,6 +48,9 @@ public static class Parts
     /// <summary>The salt of the side a door's clearing has its lobe on (Clearing.cs), mixed with the seed.</summary>
     public static readonly int Clearings = Hash.Text("clearings");
 
+    /// <summary>The salt of the noise that makes bays in the open ground round a structure (Clearing.AroundAt).</summary>
+    public static readonly int ClearingBays = Hash.Text("clearings.bays");
+
     /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>
     public static int TurnOf(string zone) => Hash.Text(zone);
 
@@ -57,5 +60,5 @@ public static class Parts
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
-        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1)];
+        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1)];
 }

@@ -108,15 +108,13 @@ public sealed class Laid
     }
 
     /// <summary>
-    /// True if a tile is in the open ground round it (Clearing.cs): within Clearing.Around of a tile it writes, the
-    /// edge moved by so much wander. Its own tiles are, and it lays them over the ground opened.
+    /// True if a tile is in the open ground round it (Clearing.cs): within so many tiles of a tile it writes
+    /// (Clearing.AroundAt, at most Clearing.AroundReach). Its own tiles are, and it lays them over the ground opened.
     /// </summary>
-    public bool Hugs(int x, int y, double wander)
+    public bool Hugs(int x, int y, double within)
     {
         const int reach = Clearing.AroundReach;
-        if (!Near(x, y, reach)) return false;
-        double within = Clearing.Around + wander;
-        if (within < 0) return false;
+        if (within < 0 || !Near(x, y, reach)) return false;
         double within2 = within * within;
         for (int j = Math.Max(y - reach, Y); j <= Math.Min(y + reach, Y + Height - 1); j++)
             for (int i = Math.Max(x - reach, X); i <= Math.Min(x + reach, X + Width - 1); i++)

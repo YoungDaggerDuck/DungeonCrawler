@@ -164,7 +164,7 @@ public sealed class Plot
     /// True if what the plot plans opens a tile, the edge of its hollows and passages moved by so much wander (Ways.cs);
     /// patch is set if a hollow floored with the biome's patch covers it.
     /// </summary>
-    public bool Opens(int x, int y, double wander, ref bool patch)
+    public bool Opens(Plan plan, int x, int y, double wander, ref bool patch)
     {
         if (!opens || x < boxX0 || x > boxX1 || y < boxY0 || y > boxY1) return false;
         bool open = false;
@@ -179,8 +179,13 @@ public sealed class Plot
         // The ground round its structures, and the clearings before their doors (Clearing.cs).
         for (int i = 0; i < Clearings.Count && !open; i++)
             open = Ways.Covers(Clearings[i], x, y, wander);
+        double around = double.NaN;
         for (int i = 0; i < Placed.Count && !open; i++)
-            open = Placed[i].Hugs(x, y, wander);
+        {
+            if (!Placed[i].Near(x, y, Clearing.AroundReach)) continue;
+            if (double.IsNaN(around)) around = Clearing.AroundAt(plan, x, y, wander);
+            open = Placed[i].Hugs(x, y, around);
+        }
         return open;
     }
 

@@ -1,7 +1,8 @@
 // The open ground round a structure (decision 0053, the owner's asking): a structure stands in ground that looks lived
 // in, never sealed in the rock. Before each of its doors whose way out is ground that opens there is a clearing: an
 // open blob round the tile Step out of the door, and a smaller lobe beside it, a step further out and to one side,
-// the side hashed from the door; and round everything it writes, the ground is open for Around tiles on the mean.
+// the side hashed from the door; and round everything it writes, the ground is open for Around tiles on the mean, in
+// long bays and stretches where the rock comes up to it.
 // The Ways pass opens both where it opens the plan's or the plot's chambers and hollows, their edges wandered by the
 // same noise, so neither is ever a disc nor a frame. A structure is laid over its own clearings, which open only its
 // '?' and the cave round it. Caves and passages may come near it without joining it: what joins it is a passage, if
@@ -21,11 +22,19 @@ public static class Clearing
     /// <summary>How much further out the lobe's middle is, how far to one side, and its radius.</summary>
     public const int LobeFurther = 1, LobeAside = 2, LobeRadius = 2;
 
-    /// <summary>How far round what a structure writes the ground is open, on the mean, before the wander moves it.</summary>
-    public const double Around = 1.5;
+    /// <summary>
+    /// How far round what a structure writes the ground is open, on the mean; how much more or less in long bays, by
+    /// a noise of so many tiles a wave, before the wander moves it a little more: so in places the rock comes up to
+    /// its walls, and in others it stands back four tiles.
+    /// </summary>
+    public const double Around = 1.5, Bays = 1.5, BayWavelength = 8;
 
     /// <summary>The farthest from what it writes that the open ground round a structure reaches, in tiles, across or down.</summary>
-    public const int AroundReach = 3;
+    public const int AroundReach = 5;
+
+    /// <summary>How far round what a structure writes the ground is open at a tile, its edge moved by so much wander (Laid.Hugs).</summary>
+    public static double AroundAt(Plan plan, int x, int y, double wander) =>
+        Around + wander + Bays * (Noise.VNoise(x / BayWavelength, y / BayWavelength, plan.Seed ^ Parts.ClearingBays) - 0.5) * 2;
 
     /// <summary>The clearing before a door: its blob and its lobe, the lobe's side from a hash of the door and a salt.</summary>
     public static (Chamber Blob, Chamber Lobe) Before(Door door, int salt)

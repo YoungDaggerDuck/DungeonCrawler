@@ -368,6 +368,11 @@ public static class StructureTests
                 placed++;
                 Reach reached = Walked(world, laid);
                 Check.That(reached.Reached(laid.Go), $"Seed {seed}: the barrow at ({laid.X}, {laid.Y}) is walked into from its door.");
+                // Its floor is stone throughout: where the player stands, its guardians' places and its lights too.
+                for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                    for (int x = laid.X; x < laid.X + laid.Width; x++)
+                        if (laid.At(x, y) is { Wall: Tiles.None } floor && floor.Ground != Tiles.StoneGround)
+                            Check.That(false, $"Seed {seed}: the barrow's floor at ({x}, {y}) is stone.");
                 foreach ((int x, int y) in laid.Creatures)
                     Check.That(reached.Reached((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
             }

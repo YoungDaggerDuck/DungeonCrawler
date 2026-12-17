@@ -33,6 +33,11 @@ public static class KeyPlaceTests
                 double inner = Math.Sqrt((double)key.Inner.X * key.Inner.X + (double)key.Inner.Y * key.Inner.Y);
                 Check.That(hall < 100 && inner < 100, $"{name}: its hall lies within 100 tiles of the centre ({hall:0.0}, its inner door {inner:0.0}).");
                 Check.Equal(1, plan.Map.At(key.Outer.X, key.Outer.Y).Zone, $"{name}: its outer door is in the band of rimstone.");
+                (int sealX, int sealY) = Seal(key);
+                Check.Equal(1, plan.Map.At(sealX, sealY).Zone, $"{name}: its seal ({sealX}, {sealY}) is in the band too.");
+                // Its floor is stone: where the player stands, its doors and its lights are not squares of the biome's ground.
+                foreach ((int x, int y) in new[] { key.Laid.Go, (key.Inner.X, key.Inner.Y), (key.Outer.X, key.Outer.Y) })
+                    Check.Equal(Tiles.StoneGround, key.Laid.At(x, y)!.Value.Ground, $"{name}: ({x}, {y}) is its stone floor.");
                 Check.That(key.Outer.Dx * key.Outer.X + key.Outer.Dy * key.Outer.Y > 0, $"{name} faces out: its way out leads away from the centre.");
 
                 // Its seal: from where /go stands the player, its letters lead to the outer door only with the seal opened.

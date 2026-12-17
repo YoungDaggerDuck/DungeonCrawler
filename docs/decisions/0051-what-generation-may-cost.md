@@ -25,7 +25,8 @@ main thread, in about a third of a millisecond, and painting it (about 9 ms) a s
   0.7 to 0.8 ms from run to run of one build, as the JIT's profile-guided code for that loop turns out, so no
   biome is held against another (the second review: a check of three times flaked).
 - **What a tick may do while walking**, counted, which does not flake: make or bring back the 3 × 3 and
-  `PerTick` more chunks; read at most one region file from the disk. And timed, with bounds far above what it
+  `PerTick` more chunks; read at most one region file from the disk (at most as many as the chunks it brings back in
+  their turn since decision 0053, which says why). And timed, with bounds far above what it
   takes: a tick's mean under 3 ms, 99 ticks in 100 under 25 ms. `WorldWalkTests` walks from the start through
   every biome to the great wall's face and home, saving as it goes and closing and opening the world at the far
   end, and holds all of it; `SavingTests.WalkingFarMakesAndSavesWithoutAHitch` holds the same far to the east.

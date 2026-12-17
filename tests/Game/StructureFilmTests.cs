@@ -1,6 +1,6 @@
 // Structures, played and looked at (decisions 0052 to 0054; engine guide §11: "for anything that moves, save frames
-// and look at them in order"). The player goes by /go to a warren of cinderways and walks from where it stands them to
-// the room furthest in; then to a gate, walks its hall to the seal, breaks the seal (as the next pick will), and goes
+// and look at them in order"). The player goes by /go to a warren of cinderways, looks at it from the clearing before
+// its door, and walks from where /go stands them to the room furthest in; then to a gate, walks its hall to two steps short of the seal, breaks the seal (as the next pick will), and goes
 // out along its way through the rimstone into the ring. Every frame is drawn as the window draws it, and none paints
 // more than the strip it paints ahead or works out more than a dozen light stamps (decision 0051).
 
@@ -59,6 +59,15 @@ public static class StructureFilmTests
         hands.Frame();
         Laid warren = plan.PlacedIn(Tile().X, Tile().Y, Tile().X, Tile().Y).Single(l => l.Kind == plan.Structures.IndexOf("warren"));
         Check.Equal(warren.Go, Tile(), "/go warren stands the player where the warren stands them.");
+        // First a look at it from the clearing before its door; then back to where /go stood the player.
+        (int X, int Y) clearing = warren.Doors[0].Out(Clearing.Step);
+        hands.Player.StandAt((clearing.X + 0.5) * TS, (clearing.Y + 0.5) * TS);
+        hands.For(1.5); // the camera comes after the player before anything is drawn
+        Draw(hands);
+        Check.That(Hands.WayTo(hands.World, clearing, (x, y) => (x, y) == warren.Go, furthest: 300) != null, "From the clearing before its door the warren is walked into.");
+        hands.Player.StandAt((warren.Go.X + 0.5) * TS, (warren.Go.Y + 0.5) * TS);
+        hands.For(1.5);
+        sinceJump = 0;
         (int X, int Y) furthest = warren.Creatures.OrderByDescending(c => Nearest.Far(c.X, c.Y, warren.Go.X, warren.Go.Y)).First();
         List<(int X, int Y)>? way = Hands.WayTo(hands.World, warren.Go, (x, y) => (x, y) == furthest, furthest: 200);
         Check.That(way != null && way.Count > 6, $"The warren's rooms are joined: there is a way from its door's room to ({furthest.X}, {furthest.Y}).");
@@ -76,7 +85,8 @@ public static class StructureFilmTests
         Key key = plan.Keys.Single(k => k.Laid.Go == Tile());
         (int X, int Y) seal = (key.Outer.X, key.Outer.Y);
         for (int k = 1; key.Laid.At(seal.X, seal.Y) is not { Wall: Tiles.RimstoneWall }; k++) seal = (key.Outer.X - key.Outer.Dx * k, key.Outer.Y - key.Outer.Dy * k);
-        (int X, int Y) before = (seal.X - key.Outer.Dx, seal.Y - key.Outer.Dy);
+        // Two steps short of it, so that the seal is seen in the player's light, not hidden behind them.
+        (int X, int Y) before = (seal.X - 2 * key.Outer.Dx, seal.Y - 2 * key.Outer.Dy);
         sinceJump = 0;
         hands.AfterFrame = Draw;
         Draw(hands);
@@ -84,6 +94,10 @@ public static class StructureFilmTests
         Check.That(toSeal != null && hands.Follow(toSeal), $"The player walked the gate's hall to its seal ({before.X}, {before.Y}).");
         hands.For(0.3);
         PixelCanvas sealed_ = canvas.Read();
+        // Then up to it, a step short.
+        (int X, int Y) beside = (seal.X - key.Outer.Dx, seal.Y - key.Outer.Dy);
+        List<(int X, int Y)>? toBeside = Hands.WayTo(hands.World, before, (x, y) => (x, y) == beside, furthest: 10);
+        Check.That(toBeside != null && hands.Follow(toBeside), $"The player walked up to the seal ({beside.X}, {beside.Y}).");
         Check.Equal(Tiles.RimstoneWall, hands.World.GetTile(TileLayer.Wall, seal.X, seal.Y), "The seal is rimstone.");
         hands.World.SetTile(TileLayer.Wall, seal.X, seal.Y, Tiles.None);
         List<(int X, int Y)>? outWay = Hands.WayTo(hands.World, Tile(), (x, y) => (x, y) == key.End, furthest: 120);

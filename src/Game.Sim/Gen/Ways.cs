@@ -44,7 +44,7 @@ public static class Ways
                         Plot plot = plan.Plots.At(px, py);
                         if (plot.Hollows.Count == 0 && plot.Passages.Count == 0) continue;
                         if (double.IsNaN(wander)) wander = Wander(plan, x, y);
-                        planned |= plot.Opens(x, y, wander, ref patch);
+                        planned |= plot.Opens(plan, x, y, wander, ref patch);
                     }
                 if (patch && biome.PatchGround != Tiles.None) floor = biome.PatchGround;
             }
@@ -68,8 +68,13 @@ public static class Ways
             for (int i = 0; i < clearings.Count && !planned; i++)
                 planned = Covers(clearings[i], x, y, wander);
             IReadOnlyList<Laid> placed = plan.Placed;
+            double around = double.NaN;
             for (int i = 0; i < placed.Count && !planned; i++)
-                planned = placed[i].Hugs(x, y, wander);
+            {
+                if (!placed[i].Near(x, y, Clearing.AroundReach)) continue;
+                if (double.IsNaN(around)) around = Clearing.AroundAt(plan, x, y, wander);
+                planned = placed[i].Hugs(x, y, around);
+            }
         }
         if (!planned) return;
         cell.Planned = true;
