@@ -11,7 +11,7 @@ against each other:
 
 | Reference | Art pixels to a screen pixel | Crown across | Height | Crown of the height | Trunk and roots |
 | --- | --- | --- | --- | --- | --- |
-| `09-trees-sheet` (the pink one, top row) | about 6 | about 38 | about 48 | 70 % | 30 %, a flare of four roots |
+| `09-trees-sheet` (the pink one, top row) | 4 (by the least variance in blocks) | 56 | 72 | 70 % | 30 %, a flare of four roots |
 | `10-blossom-trees` (a full one) | about 3 | about 60 | about 70 | 75 %, on a disc of grass | 25 % |
 | `11-blossom-tree` | about 5 | about 48 | about 50 | 80 %, weeping | 35 % under the hanging blossom |
 
@@ -31,7 +31,23 @@ and three quarters high) in a picture of 36 by 44, its crown 70 % of its height.
   front is drawn over the trunk). On the grass the crown reads as blossom, not as cloth, once its body was taken a tone
   down and the clusters made thicker; at first it was pale pink lumps like clouds.
 - **Left for the round of step 14**: the crowns against the references in the lab, and whether the tree is large
-  enough beside a figure at the game's size.
+  enough beside a figure at the game's size. Reference 09 shows no figure, so its size in our pixels says nothing of
+  ours; reference 05, which does, has trees about two figures across.
+
+**The parts (step 14a).** `parts.json` gains `tree-pink` and `tree-green` (reference 09, cut exactly at 4 to an art
+pixel, its grey ground and its shadow keyed out), `grass-forest-a` and `-b` (reference 02, averaged at 6.3), `grass-lit-meadow`
+(reference 05, averaged at 2.5) and `water-forest` (02). They are kinds of their own, `tree`, `grass` and `water`, so
+their targets are for ours alone and move no other kind's. Ours are measured and shown, not yet scored. What they say:
+
+| Ours | Reading | Ours | The references |
+| --- | --- | --- | --- |
+| a blossom tree | edge-to-inside | 0.58 | 0.37 to 0.44: their edges are much darker than the crown, a deep plum |
+| | contrast | 161 | 108 to 122: ours has whiter highlights and darker gaps |
+| | colour | 40 % | 43 to 61 %: theirs are more strongly coloured |
+| | light-from-upper-left | 1.50 | 1.15 to 1.28 (shown only) |
+| | colours, orphans | 8, 10 % | about 2,000 and 95 %: a JPEG's noise, which counts nothing; left unscored |
+| sky grass under the day | lit-brightness, lit-colour, lit-hue | 125, 65 %, 103° | 124 to 211, 56 to 79 %, 36 to 112° |
+| spring water under the day | lit-colour, lit-hue | 75 %, 177° | 40 to 44 %, 85 to 94°: the forest's water is a dark green-blue, from one part only |
 
 ## Round J: the root stump, a stub cut low (2026-12-17, for the owner)
 

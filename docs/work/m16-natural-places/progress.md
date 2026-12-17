@@ -121,6 +121,14 @@ Step 8: felt from the tiles, and the song of daylight.
   brightest over the flower), 40 (`PetalsFallInTheStandingPassAndMakeNothing`: at most three a tree, falling, never
   rising, 240 frames make nothing). 593 tests.
 
+- **Step 14a.** Parts and measures: `tree-pink`, `tree-green` (09, exact at 4, keyed), `grass-forest-a`/`-b` (02,
+  averaged at 6.3), `grass-lit-meadow` (05, at 2.5), `water-forest` (02), kinds `tree`, `grass`, `water` of their own
+  (`Measures`: surfaces and floors take grass and water, sprites take trees; the rules hold trees as things). Ours
+  measured and shown under the day (`Subjects.Outdoors`), not yet scored: the trees' edges are lighter than the
+  references' (0.58 against 0.37 to 0.44), their contrast higher (161 against 108 to 122); grass sits inside its
+  targets. The JPEG's colour count and orphans mean nothing. Readings in `docs/art/log.md` round K; reference 09's
+  pixel is 4 by the least variance in blocks, not the 6 guessed in step 12. 593 tests.
+
 ## Next
 
 Step 14: the art lab round (14a parts and measures, 14b the sheets lit, 14c the round), with the lead's notes: grass

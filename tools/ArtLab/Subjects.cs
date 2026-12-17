@@ -94,6 +94,10 @@ public static partial class Subjects
     static Subject Surface(string name, string kind, PixelCanvas picture, params string[] unscored) =>
         new(name, "terrain", kind, picture) { Ours = true, Lit = Under(picture, TorchLight), Unscored = unscored };
 
+    // A surface out of doors, lit by full day as the references of places under the sky are (Daylight.Sun).
+    static Subject Outdoors(string name, string kind, PixelCanvas picture, params string[] unscored) =>
+        new(name, "terrain", kind, picture) { Ours = true, Lit = Under(picture, Daylight.Sun), Unscored = unscored };
+
     // A stretch of plain ground of one kind, ten tiles by six.
     static PixelCanvas Floor(char letter)
     {
@@ -197,6 +201,19 @@ public static partial class Subjects
             Shown(Block("block-deeprock", 'd')),
         };
         subjects.AddRange(Rims(art));
+        // Natural places (milestone 16): grass and water out of doors, under the day as the references show them, against
+        // stretches of each from references 02 and 05; trees against those of reference 09. Measured and shown, not yet
+        // scored: the round of step 14c scores them once their art is made against these readings. Silt, petalfall, the
+        // pond's still water (which lies in the dark, unlike the references') and the bare tree stay shown.
+        subjects.Add(Shown(Outdoors("floor-grass", "grass", Floor('^'))));
+        subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\''))));
+        subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-'))));
+        subjects.Add(Shown(Outdoors("water-still", "water", Floor('~'))));
+        subjects.Add(Shown(Outdoors("water-spring", "water", Floor('='))));
+        for (int design = 0; design < ObjectArt.TreeDesigns; design++)
+            subjects.Add(Shown(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
+        subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
+        subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
         subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });
@@ -213,6 +230,9 @@ public static partial class Subjects
         // The plant's first two stages (decision 0067): shown, unscored, for the owner to judge.
         subjects.Add(Shown(new Subject("moss-sprout", "creatures", "object", art.Object(Tiles.MossSprout).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("moss-clump", "creatures", "object", art.Object(Tiles.MossClump).Colour) { Ours = true }));
+        // What grows in natural places (decision 0076): held to the rules and shown, for the owner to judge.
+        foreach (ushort kind in new[] { Tiles.Flowers, Tiles.FlowerStems, Tiles.Reeds, Tiles.PaleLily })
+            subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });

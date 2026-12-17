@@ -1,5 +1,5 @@
 {
-  "about": "The parts of the reference pictures that the art lab measures. tools/artlab/prepare_references.py cuts each one out and reduces it to art pixels, as parts/<name>.png. A box is [x, y, width, height] in the picture's own pixels; scale is how many of those make one art pixel. 'exact' parts keep every art pixel as the picture has it and feed the measures that look at single pixels; the others are averaged and feed only the measures of colour and layout. 'keys' are the flat colours to cut a sprite out of: its background, and the shadow drawn under it. 'marks' name rows of a part, in art pixels from its top: 'top', 'face' and 'floor' for a wall with the floor at its foot, and 'face' for a block alone. A 'rim' is a strip across the edge of a wall's top, the dark along one of its long sides and what is lit along the other: the line where the dark ends is what is measured.",
+  "about": "The parts of the reference pictures that the art lab measures. tools/artlab/prepare_references.py cuts each one out and reduces it to art pixels, as parts/<name>.png. A box is [x, y, width, height] in the picture's own pixels; scale is how many of those make one art pixel. 'exact' parts keep every art pixel as the picture has it and feed the measures that look at single pixels; the others are averaged and feed only the measures of colour and layout. 'keys' are the flat colours to cut a sprite out of: its background, and the shadow drawn under it. 'marks' name rows of a part, in art pixels from its top: 'top', 'face' and 'floor' for a wall with the floor at its foot, and 'face' for a block alone. A 'rim' is a strip across the edge of a wall's top, the dark along one of its long sides and what is lit along the other: the line where the dark ends is what is measured. A 'tree' is a tree cut out of its sheet; 'grass' and 'water' are stretches of each out of doors (milestone 16).",
   "parts": [
     { "name": "scene-cave-room",    "picture": "cohesive/01-cave-room.webp",    "group": "cohesive", "kind": "scene", "width": 480 },
     { "name": "scene-forest-ruins", "picture": "cohesive/02-forest-ruins.png",  "group": "cohesive", "kind": "scene", "width": 480 },
@@ -39,6 +39,13 @@
     { "name": "fox-front",  "picture": "creatures/16-fox-directions.gif", "group": "creatures", "kind": "sprite", "scale": 4, "exact": true, "keys": [[157, 157, 157], [116, 117, 124]], "box": [264, 184, 72, 88] },
 
     { "name": "figure-in-cave", "picture": "cohesive/01-cave-room.webp", "group": "creatures", "kind": "figure-in-scene", "scale": 4, "exact": true, "box": [912, 440, 88, 112] },
+
+    { "name": "tree-pink",   "picture": "terrain/09-trees-sheet.jpg", "group": "terrain", "kind": "tree", "scale": 4, "exact": true, "keys": [[188, 199, 193], [140, 151, 149]], "box": [687, 322, 248, 316] },
+    { "name": "tree-green",  "picture": "terrain/09-trees-sheet.jpg", "group": "terrain", "kind": "tree", "scale": 4, "exact": true, "keys": [[188, 199, 193], [140, 151, 149]], "box": [99, 322, 252, 316] },
+    { "name": "grass-forest-a", "picture": "cohesive/02-forest-ruins.png", "group": "terrain", "kind": "grass", "scale": 6.3, "box": [1160, 140, 240, 120] },
+    { "name": "grass-forest-b", "picture": "cohesive/02-forest-ruins.png", "group": "terrain", "kind": "grass", "scale": 6.3, "box": [1140, 980, 240, 100] },
+    { "name": "grass-lit-meadow", "picture": "cohesive/05-lit-meadow.jpg", "group": "terrain", "kind": "grass", "scale": 2.5, "box": [560, 260, 160, 70] },
+    { "name": "water-forest", "picture": "cohesive/02-forest-ruins.png", "group": "terrain", "kind": "water", "scale": 6.3, "box": [240, 780, 100, 100] },
 
     { "name": "hotbar-cave-room", "picture": "cohesive/01-cave-room.webp", "group": "interface", "kind": "hotbar", "scale": 4, "exact": true, "box": [524, 964, 872, 80] },
     { "name": "bars-cave-room",   "picture": "cohesive/01-cave-room.webp", "group": "interface", "kind": "bars",   "scale": 4, "exact": true, "box": [56, 88, 408, 52] }

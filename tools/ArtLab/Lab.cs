@@ -223,7 +223,7 @@ public static class Lab
     static List<RuleResult> Rules(IReadOnlyList<Subject> ours, List<Reading> readings)
     {
         var rules = new List<RuleResult>();
-        Subject[] things = [.. ours.Where(s => s.Kind is "sprite" or "object")];
+        Subject[] things = [.. ours.Where(s => s.Kind is "sprite" or "object" or "tree")];
 
         var outlined = things.Select(s => (Subject: s, Black: Measures.All.First(m => m.Name == "edge-black").Of(s) ?? 0)).ToList();
         rules.Add(new RuleResult("no-ink-outline", $"No thing has an ink outline: at most {MostEdgeBlack:0} per cent of its edge is near black.",
