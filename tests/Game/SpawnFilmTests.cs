@@ -79,7 +79,7 @@ public static class SpawnFilmTests
             return OnScreen(came) && dx * dx + dy * dy <= 3.0 * TS * 3.0 * TS;
         }
         int shot = 2;
-        string Where() => $"{s.Clock:0} s: the {came.Kind.Name} is {Far()} tiles off, " + (Seen() ? "in the light the player carries" : OnScreen(came) ? "on the window, in the dark" : "off the window");
+        string Where() => $"{s.Clock:0} s: the {came.Kind.Name} is {Far()} tiles off, " + (Seen() ? "in the carried light" : OnScreen(came) ? "on the window, in the dark" : "off the window");
         for (int step = 0; step < 120 && !Seen(); step++)
         {
             (int X, int Y) target = Tile(came.Body.X, came.Body.Y);

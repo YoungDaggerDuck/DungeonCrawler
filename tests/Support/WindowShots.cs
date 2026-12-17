@@ -1,8 +1,10 @@
 // A window's frames, for tests that play through the window's own frame (Hands.cs) and want pictures of it:
 // the world drawn by the real renderer, then the interface over it, the pointer drawn in (the system's cursor is
 // not in a picture), saved as PNG files to be looked at, with a caption at the foot if one is given (for a film's
-// sheet: it is the test's words, not the game's). It counts the batches the interface took.
+// sheet: it is the test's words, not the game's), at twice the interface's scale, or smaller until it fits the frame;
+// one that would not fit even at the interface's own scale fails the test. It counts the batches the interface took.
 using Engine.Graphics;
+using Engine.Testing;
 using Game.Art;
 using Game.Rendering;
 using Game.Ui;
@@ -33,8 +35,12 @@ public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands
         InterfaceBatches = renderer.Batches - before;
         if (caption != null)
         {
-            // A band at the foot of the frame, the caption on it, at twice the interface's scale.
-            int scale = 2 * hands.Interface.Layout.Scale, line = Layout.Line * scale;
+            // A band at the foot of the frame, the caption on it, at twice the interface's scale or the largest under
+            // it at which the caption and its margins fit the frame.
+            int scale = 2 * hands.Interface.Layout.Scale;
+            while (scale > hands.Interface.Layout.Scale && Lettering.Measure(caption, scale) + 4 * scale > hands.Wide) scale--;
+            Check.That(Lettering.Measure(caption, scale) + 4 * scale <= hands.Wide, $"The caption \"{caption}\" fits the frame.");
+            int line = Layout.Line * scale;
             renderer.FillRect(0, hands.High - line - 2 * scale, Lettering.Measure(caption, scale) + 4 * scale, line + 2 * scale, InterfaceArt.Veil);
             Lettering.Write(renderer, caption, 2 * scale, hands.High - 3 * scale, scale, InterfaceArt.Letters);
         }
