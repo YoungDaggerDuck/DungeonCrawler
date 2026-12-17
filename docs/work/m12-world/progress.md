@@ -128,7 +128,8 @@ Step 11: the art round.
   map's corner, the maths alias scan, the overview's font message, the cinderback a tone lighter.
 - The progress note of step 9 gave chunk medians of 0.65 ms (hollows) and 0.2 ms (ring): those were the JIT's,
   on the biome timed first. Timed alike, every biome with caves is about 0.12 to 0.18 ms.
-- The fix commits were squashed into one before the push (none had been pushed). 412 tests green.
+- All in commit 0a4ec7b: the fix commits were squashed into one before the push (none had been pushed). 412
+  tests green.
 
 ## Next
 

@@ -2,7 +2,7 @@
 
 The review is `review-1.md` beside this. Every must and should is fixed, and so are all nine nits but N7, which
 is the lead's. Each fix has a test that fails without it; the mutations named here were run. They are all in
-the round's commit (see `progress.md`, "Fix round 1"). The whole check is green: 412 tests.
+commit 0a4ec7b. The whole check is green: 412 tests.
 
 ## Must fix
 
