@@ -142,6 +142,9 @@ public static class GivenBackTests
         PlayerState kept = play.Player.Keep();
         Check.That(kept.HeldSince is { } since && since <= play.Session.TickNo, "The hold's beginning is kept with the player.");
         Check.That(Hashing.Player(0, kept, play.Player.Wake) != Hashing.Player(0, kept with { HeldSince = null }, play.Player.Wake), "And it is in the player's hash.");
+        foreach (long tick in new long[] { 0, 1, 0x6E9, 1769, long.MaxValue - 1 })
+            Check.That(Hashing.Player(0, kept with { HeldSince = tick }, play.Player.Wake) != Hashing.Player(0, kept with { HeldSince = null }, play.Player.Wake),
+                $"A hold begun on tick {tick} hashes apart from no hold (review 2, A).");
         var buffer = new ArrayBufferWriter<byte>();
         using (var w = new Utf8JsonWriter(buffer))
         {

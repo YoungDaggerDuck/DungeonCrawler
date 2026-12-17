@@ -235,6 +235,45 @@ public static class GrowthTests
         }
     }
 
+    // The other half of catching up between ticks (review 2, B): a world opened whose save does not hold the chunks round
+    // the player makes them as it opens (SavedGame, Generation.EnsureAround), after the tick is set. One of them, brought
+    // back from its region file, holds stones due before the saved tick: they are roots before the first tick is played,
+    // as a chunk that had stayed would be (GameSession.Resume tells Growth the tick just played).
+    [Test]
+    public static void AWorldOpenedCatchesUpTheChunksItBringsRoundThePlayer()
+    {
+        WorldTables tenSeconds = With(Line("loose-stones", "roots", 10, 10));
+        using var temp = new TempFolder("growth");
+        var storage = new Storage(temp.Folder);
+        (int X, int Y) at;
+        long due;
+        (int Cx, int Cy) home;
+        using (OpenedWorld begun = SavedGame.Begin(storage, 1, "w", tables: tenSeconds))
+        {
+            GameSession s = begun.Session;
+            home = Keeping.ChunkOf(s.Player.Body.X, s.Player.Body.Y);
+            Chunk next = s.World.GetChunk(home.Cx + 1, home.Cy)!;
+            at = Enumerable.Range(0, Chunk.Area).Select(i => (X: next.TileX + i % Chunk.Size, Y: next.TileY + i / Chunk.Size))
+                .First(p => s.World.IsOpen(p.X, p.Y) && s.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.None);
+            s.World.SetTile(TileLayer.Object, at.X, at.Y, Tiles.LooseStones);
+            due = next.TimerAt(Chunk.Index(at.X & (Chunk.Size - 1), at.Y & (Chunk.Size - 1)), TileLayer.Object)!.Value.Due;
+            Check.That(begun.Saving.SaveNow().Done, "The world is saved with the stones timed, not yet due.");
+        }
+        // As if saved later, with only the player's own chunk in the world: the stones are overdue in their file.
+        string file = Path.Combine(SavedGame.FolderOf(storage, "w"), SavedGame.WorldFile);
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        json["tick"] = due + 30;
+        json["loaded"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["x"] = home.Cx, ["y"] = home.Cy });
+        File.WriteAllText(file, json.ToJsonString());
+
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2, tenSeconds);
+        GameSession again = opened.Session;
+        Check.Equal(due + 30, again.TickNo, "It opens on the tick it says, before any tick is played.");
+        Check.That(again.World.GetChunk(home.Cx + 1, home.Cy) != null, "The chunk beside the player's was brought back as the world opened.");
+        Check.Equal(Tiles.Roots, again.World.GetTile(TileLayer.Object, at.X, at.Y), "Before the first tick, the stones due before the saved tick are roots.");
+        Check.Equal(1, again.Growth.CaughtUp, "Caught up as their chunk came back.");
+    }
+
     // The plan's test 42, by the game's own table on seed 1: six moss planted and two roots cut at the same tick in three
     // sessions. One stays near; one goes eight chunks east and comes back at each of three moments, and goes again; the
     // third does the same, saved and opened again while it is away. At each moment the chunks of the field are the same

@@ -55,6 +55,10 @@ public static class GrowthFilmTests
         Check.That(s.Drops.All.Count == 0 && s.Player.Bag.CountOf(Items.Wood) >= 4 && s.Player.Bag.CountOf(Items.Stone) == 2, "What fell is taken up: the wood and the stone.");
         (int sx, int sy) = (s.Generation.Plan!.Start.X, s.Generation.Plan.Start.Y);
         hands.WalkTo(sx + 0.5, sy + 0.5);
+        // The notes of what was taken up and learnt fade in real time, which /time pass lets little of go by: they are
+        // let fade here, as a player who stood a moment would see, so that no frame after shows them (review 2, C).
+        hands.For(Notes.Shown + Notes.Fades + 0.2);
+        Check.Equal(0, hands.Interface.Notes.Lines.Count, "The notes have faded before the frames are taken.");
     }
 
     // What the field holds now, in words: the caption of a frame.

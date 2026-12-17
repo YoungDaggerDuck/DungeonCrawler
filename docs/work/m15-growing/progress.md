@@ -5,8 +5,8 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-All five steps are done, `m14-living` is merged in at its final state (00a8e4f), and fix round 1 is done. Draft pull
-request 18 (into `m14-living`) waits for review 2.
+All five steps are done, `m14-living` is merged in at its final state (00a8e4f), and both review rounds are answered.
+Draft pull request 18 (into `m14-living`) is the lead's to mark ready.
 
 ## Done
 
@@ -117,9 +117,16 @@ in `answers-1.md`.
 - Nits: N1 (two checks), N2 (0065's count), N3 (`Palette.Glowcap`), N6 (any loop refused as one); N4 left, with why.
 - Full `tools/check.sh`: 551 passed, 0 failed.
 
+## Review 2
+
+Review 2 (of 2bcda73) found no must and no should; three nits, all fixed (`answers-2.md`): the hold's hash told apart
+from no hold on every tick (A), the opening half of catching up between ticks tested (B,
+`AWorldOpenedCatchesUpTheChunksItBringsRoundThePlayer`), the film's notes let fade before its frames (C), and the
+frames taken again and looked at. Full `tools/check.sh`: 552 passed, 0 failed.
+
 ## Next
 
-- Review 2 of pull request 18.
+- The lead marks pull request 18 ready.
 
 ## Decided
 
