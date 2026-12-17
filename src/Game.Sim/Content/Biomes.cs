@@ -89,6 +89,32 @@ public static class Biomes
             Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground",
             Felt = new() { Counts = [("deeprock-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own },
         },
+
+        // Biomes of places (decision 0073): of no zone, so on no map; each felt where a natural place's own ground is
+        // underfoot and enough of its own tiles lie within eight (Reach), so that its border is its outline and its name and song
+        // change where the light does. They rank above every biome of the map, the grove and the skywell above the meadow,
+        // whose grass and sky grass their rims share. The meadow is felt in the glade too.
+        new()
+        {
+            Name = "meadow", Title = "Brightlea", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("sky-grass", 1)], AtLeast = 12, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass"] },
+        },
+        new()
+        {
+            Name = "grove", Title = "Blushgrove", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("sky-petalfall", 1)], AtLeast = 3, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-petalfall"] },
+        },
+        new()
+        {
+            Name = "skywell", Title = "Skywell", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("sky-silt", 1), ("spring-water", 1)], AtLeast = 4, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-silt"] },
+        },
+        // The pond is under no sky: its song is the cave's.
+        new()
+        {
+            Name = "pond", Title = "Hushpool", Zone = "",
+            Felt = new() { Counts = [("still-water", 1)], AtLeast = 6, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["silt"] },
+        },
     ];
 
     static readonly Dictionary<string, BiomeKind> byName = All.ToDictionary(k => k.Name);

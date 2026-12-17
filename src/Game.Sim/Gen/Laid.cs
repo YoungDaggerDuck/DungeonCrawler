@@ -121,6 +121,7 @@ public sealed class Laid
         StructureForm.Stamp => Stamp.Lay(rule, random),
         StructureForm.Grown => Grown.Lay(rule, random),
         StructureForm.Joined => Joined.Lay(rule, random),
+        StructureForm.Ringed => Ringed.Lay(rule, random),
         _ => throw new NotSupportedException($"The form {rule.Kind.Form} is not laid yet."),
     };
 

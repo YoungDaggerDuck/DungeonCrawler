@@ -10,6 +10,49 @@ public static class Structures
 {
     public static readonly StructureKind[] All =
     [
+        // Natural places (decision 0070): a ringed place each, round lobes in a row, its bands from the outline inwards and
+        // things strewn by rule, laid the same in any biome. The edge of one under the sky is its outer band, a fringe of
+        // grass the day does not reach (the owner's to choose: black tops and turfed rock are a line each). The two the
+        // first area may hold come first, the larger first, because the first area places in table order.
+
+        // A first taste of outside: a pocket of sky about 20 tiles by 15, grass falling off into the dark round it.
+        new()
+        {
+            Name = "glade", Title = "Dayglade", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "hollows", Count = 1 }],
+            Legend =
+            [
+                new() { Letter = 'm', Ground = "grass" },
+                new() { Letter = 'a', Ground = "sky-grass" },
+                new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
+                new() { Letter = 'y', Ground = "sky-grass", Object = "blossom-tree" },
+            ],
+            Ringed = new()
+            {
+                Lobes = 2, Smallest = 9, Largest = 10, Step = 6, Strays = 1, Lies = RingLies.Across,
+                Bands = [new('m', 3), new('a', 0)],
+                Strewn = [new() { Letter = 'y', On = 'a', Least = 1, Most = 2, Apart = 2 }, new() { Letter = 'v', On = 'a', OneIn = 6 }],
+            },
+        },
+        // A dark pond lit by its own lilies, never under the sky: a bank of silt, reeds on it, still water.
+        new()
+        {
+            Name = "pond", Title = "Hushpool", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "hollows", Count = 1 }, new() { Biome = "mossdeep", OneIn = 3 }],
+            Legend =
+            [
+                new() { Letter = 'n', Ground = "silt" },
+                new() { Letter = 'w', Ground = "still-water" },
+                new() { Letter = 'q', Ground = "silt", Object = "reeds" },
+                new() { Letter = 'l', Ground = "still-water", Object = "pale-lily" },
+            ],
+            Ringed = new()
+            {
+                Lobes = 3, Smallest = 4, Largest = 5, Step = 3, Strays = 1,
+                Bands = [new('n', 1), new('w', 0)],
+                Strewn = [new() { Letter = 'q', On = 'n', OneIn = 3 }, new() { Letter = 'l', On = 'w', Least = 2, Most = 4, Apart = 2 }],
+            },
+        },
         // A small room cut into the rock, lit by two lights, with a floor of the biome's patch (slate in the first
         // area) round a pillar of its seam, and loose stones at the pillar's foot. One door.
         new()
@@ -57,6 +100,87 @@ public static class Structures
                 new() { Weight = 1, Rows = ["##+##", "#,,,#", "+,L,+", "#,,,#", "##+##"] },
                 new() { Weight = 3, Rows = ["###+###", "#,,,,,#", "#,C,C,#", "#,,,,,#", "#######"] },
             ],
+        },
+        // A broad meadow under the sky, about 42 tiles by 26: a screen at its middle is all daylight and grass.
+        new()
+        {
+            Name = "meadow", Title = "Brightlea", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "mossdeep", OneIn = 4 }],
+            Legend =
+            [
+                new() { Letter = 'm', Ground = "grass" },
+                new() { Letter = 'a', Ground = "sky-grass" },
+                new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
+                new() { Letter = 'u', Ground = "sky-grass", Object = "leaf-tree" },
+                new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" },
+                new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
+                new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" },
+            ],
+            // Open land, not a lawn: a lone tree or two, a boulder or a few, some bushes and clumps of tall grass, all
+            // far apart, so that the screen at its middle stays broad and calm, and its ground all under the sky.
+            Ringed = new()
+            {
+                Lobes = 3, Smallest = 14, Largest = 15, Step = 9, Strays = 1, Lies = RingLies.Across, Doors = 2,
+                Bands = [new('m', 3), new('a', 0)],
+                Strewn =
+                [
+                    new() { Letter = 'u', On = 'a', Least = 1, Most = 2, Apart = 12 },
+                    new() { Letter = 'z', On = 'a', Least = 1, Most = 3, Apart = 8 },
+                    new() { Letter = 'c', On = 'a', Least = 2, Most = 4, Apart = 6 },
+                    new() { Letter = 'i', On = 'a', OneIn = 28 },
+                    new() { Letter = 'v', On = 'a', OneIn = 5 },
+                ],
+            },
+        },
+        // A grove of blossom trees under the sky: grass round it, then sky grass with flowers, then fallen petals under trees.
+        new()
+        {
+            Name = "grove", Title = "Blushgrove", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "mossdeep", OneIn = 5 }],
+            Legend =
+            [
+                new() { Letter = 'm', Ground = "grass" },
+                new() { Letter = 'a', Ground = "sky-grass" },
+                new() { Letter = 'p', Ground = "sky-petalfall" },
+                new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
+                new() { Letter = 'y', Ground = "sky-petalfall", Object = "blossom-tree" },
+            ],
+            Ringed = new()
+            {
+                Lobes = 3, Smallest = 11, Largest = 13, Step = 7, Strays = 1, Lies = RingLies.Across, Doors = 2,
+                Bands = [new('m', 3), new('a', 2), new('p', 0)],
+                Strewn = [new() { Letter = 'y', On = 'p', Least = 20, Most = 28, Apart = 2 }, new() { Letter = 'v', On = 'a', OneIn = 6 }],
+            },
+        },
+        // The oasis: a shaft of day in the dark, a clear spring under the sky, its rim of pale silt grown with fanleaves and
+        // reeds, greatferns round it.
+        new()
+        {
+            Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "cinderways", OneIn = 4 }],
+            Legend =
+            [
+                new() { Letter = 'm', Ground = "grass" },
+                new() { Letter = 'a', Ground = "sky-grass" },
+                new() { Letter = 'n', Ground = "sky-silt" },
+                new() { Letter = 'w', Ground = "spring-water" },
+                new() { Letter = 'x', Ground = "sky-grass", Object = "greatfern" },
+                new() { Letter = 'q', Ground = "sky-silt", Object = "reeds" },
+                new() { Letter = 'u', Ground = "sky-silt", Object = "fanleaf" },
+            ],
+            // A round pool under the opening (review 1, S1: the depth is round, and the lobes are broad enough that the
+            // pool is a pool), a rim of pale silt with fanleaves and reeds at the water, greatferns round it.
+            Ringed = new()
+            {
+                Lobes = 2, Smallest = 8, Largest = 9, Step = 3, Strays = 1,
+                Bands = [new('m', 2), new('a', 2), new('n', 1), new('w', 0)],
+                Strewn =
+                [
+                    new() { Letter = 'x', On = 'a', Least = 3, Most = 5, Apart = 3 },
+                    new() { Letter = 'u', On = 'n', OneIn = 3 },
+                    new() { Letter = 'q', On = 'n', OneIn = 4 },
+                ],
+            },
         },
         // The mouth of a way out of the first area (decision 0054): a hall at the area's edge, turned to face out, and
         // beyond it, through the band of rimstone, a short way to the outer door, sealed across with rimstone, which a

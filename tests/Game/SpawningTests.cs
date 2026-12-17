@@ -298,6 +298,36 @@ public static class SpawningTests
     }
 
     [Test]
+    public static void TheDirectorAsksWhatIsFeltWithoutThePlaces()
+    {
+        // A world of loam, felt as mossdeep, with a patch of sky grass on the corner tile of every chunk: felt with the
+        // places' lines, each corner would be a meadow, and no chunk would say mossdeep. The director asks without them
+        // (decision 0073: Felt.Strongest(…, gated: false)), so mossdeep is near and its line is tried.
+        var rows = new string[96];
+        for (int y = 0; y < 96; y++)
+        {
+            var row = new char[96];
+            for (int x = 0; x < 96; x++)
+            {
+                int dx = Math.Abs(x - (x + 8) / 16 * 16), dy = Math.Abs(y - (y + 8) / 16 * 16);
+                row[x] = (x, y) == (48, 40) ? '@' : dx <= 3 && dy <= 3 ? '^' : 'j';
+            }
+            rows[y] = new string(row);
+        }
+        SpawnRule line = new() { Creature = "mossback", Biome = "mossdeep", On = ["loam"], OneIn = 1, Cap = 8, Crowd = 8 };
+        var play = new Play(new TextMap(rows), tables: WorldTables.Game with { Spawns = [line] }).Spawning();
+        GameSession s = play.Session;
+        int meadow = s.Rules.IndexOf("meadow"), mossdeep = s.Rules.IndexOf("mossdeep");
+        for (int cy = 0; cy < 6; cy++)
+            for (int cx = 0; cx < 6; cx++)
+                Check.Equal(meadow, s.Felt.At(cx * 16, cy * 16), $"The corner tile of the chunk ({cx}, {cy}), on sky grass, is felt as the meadow.");
+        Check.Equal(mossdeep, s.Felt.Strongest(48, 32, gated: false), "Without the places' lines it is mossdeep.");
+        Check.Equal(mossdeep, s.Felt.At(56, 40), "The loam between is mossdeep.");
+        play.Step(5);
+        Check.That(s.Spawning.Tried > 0 && s.Spawning.Came > 0, $"The director finds mossdeep near and tries its line ({s.Spawning.Tried} tried, {s.Spawning.Came} came).");
+    }
+
+    [Test]
     public static void AQuietWorldSpawnsNothingAndDrawsNoChance()
     {
         var play = new Play(Cave(), tables: Tables(OnEarth, OnStone));
@@ -606,6 +636,7 @@ public static class SpawningTests
         GameSession s = NewGame.Start(1, tables: eager);
         Plan plan = s.Generation.Plan!;
         int hollows = plan.Rules.IndexOf("hollows"), mossdeep = plan.Rules.IndexOf("mossdeep"), cinderways = plan.Rules.IndexOf("cinderways");
+        int meadow = plan.Rules.IndexOf("meadow"), grove = plan.Rules.IndexOf("grove"), pond = plan.Rules.IndexOf("pond"), skywell = plan.Rules.IndexOf("skywell");
         var seen = new Dictionary<string, int>();
         void Came(Mob mob, string where)
         {
@@ -613,7 +644,18 @@ public static class SpawningTests
             int felt = s.Felt.At(x, y);
             ushort ground = s.World.GetTile(TileLayer.Ground, x, y);
             string name = Creatures.Of(mob.Kind.Id).Name;
-            if (felt == hollows)
+            // The critters of places (decision 0074), which may come on a lit tile.
+            if (felt == meadow || felt == grove)
+            {
+                Check.Equal(Creatures.Motewing, mob.Kind.Id, $"{where}: under the sky of a meadow or a grove a motewing comes ({x}, {y}).");
+                Check.That(felt == meadow ? ground == Tiles.SkyGrass : ground is Tiles.SkyGrass or Tiles.SkyPetalfall, $"{where}: on sky grass, or a grove's petalfall ({x}, {y}).");
+            }
+            else if (felt == pond || felt == skywell)
+            {
+                Check.Equal(Creatures.Mudhop, mob.Kind.Id, $"{where}: on the bank of a pond or a skywell a mudhop comes ({x}, {y}).");
+                Check.That(felt == pond ? ground == Tiles.Silt : ground is Tiles.SkySilt or Tiles.SkyGrass, $"{where}: on silt, or a skywell's sky silt or grass ({x}, {y}).");
+            }
+            else if (felt == hollows)
             {
                 Check.Equal(Creatures.Mossback, mob.Kind.Id, $"{where}: in the hollows a mossback comes ({x}, {y}).");
                 Check.That(ground is Tiles.EarthGround or Tiles.StoneGround, $"{where}: on earth or stone ({x}, {y}).");
@@ -630,7 +672,7 @@ public static class SpawningTests
                 Check.Equal(Creatures.Cinderback, mob.Kind.Id, $"{where}: in cinderways a cinderback comes ({x}, {y}).");
                 Check.That(ground is Tiles.Ash or Tiles.StoneGround, $"{where}: on ash or stone ({x}, {y}).");
             }
-            Check.That(!s.Census.Lit(x, y), $"{where}: on a dark tile ({x}, {y}).");
+            Check.That(mob.Kind.Critter || !s.Census.Lit(x, y), $"{where}: a creature that is no critter comes on a dark tile ({x}, {y}).");
             string key = $"{name} in {plan.Rules.Biomes[felt].Kind.Name}";
             seen[key] = seen.GetValueOrDefault(key) + 1;
         }
@@ -642,6 +684,8 @@ public static class SpawningTests
         Console.WriteLine($"  spawning: the game's lines, rolls of 1: {string.Join(", ", seen.Select(kv => $"{kv.Value} {kv.Key}"))}");
         Check.That(seen.GetValueOrDefault("mossback in hollows") > 0 && seen.GetValueOrDefault("mossback in mossdeep") > 0 && seen.GetValueOrDefault("cinderback in cinderways") > 0,
             "Each line brought its creature where it says.");
+        Check.That(seen.Keys.Any(k => k.StartsWith("motewing", StringComparison.Ordinal)) && seen.Keys.Any(k => k.StartsWith("mudhop", StringComparison.Ordinal)),
+            "Critters came at the places walked past.");
     }
 
     [Test]
@@ -650,7 +694,7 @@ public static class SpawningTests
         // For the owner, beside the walk's rates (WorldWalkTests): the game's own lines, a player standing still at the
         // start for ten minutes and where mossdeep and cinderways are felt for five, seeds 1 and 42. The player is kept
         // whole, so that what comes is counted, not how it fights. It asserts only the rules other tests hold: nothing
-        // in the start's two minutes of calm, never more than the most.
+        // in the start's two minutes of calm, never more than the most of either purse (decision 0074).
         foreach (int seed in new[] { 1, 42 })
             foreach ((string where, int minutes) in new[] { ("start", 10), ("mossdeep", 5), ("cinderways", 5) })
             {
@@ -658,21 +702,29 @@ public static class SpawningTests
                 if (where != "start") Go(s, $"/go {where}");
                 double from = s.Clock;
                 var at = new List<int>();
-                int most = 0;
+                int most = 0, mostCritters = 0, critters = 0;
                 for (int t = 0; t < minutes * 3600; t++)
                 {
                     s.Player.Health = s.Player.MaxHealth;
                     int next = s.Mobs.NextId;
                     s.Step();
                     foreach (Mob mob in s.Mobs.All)
-                        if (mob.Id >= next && mob.Roaming) at.Add((int)(s.Clock - from));
-                    most = Math.Max(most, s.Mobs.All.Count(m => m.Roaming));
+                        if (mob.Id >= next && mob.Roaming)
+                        {
+                            if (mob.Kind.Critter) critters++;
+                            else at.Add((int)(s.Clock - from));
+                        }
+                    most = Math.Max(most, s.Mobs.All.Count(m => m.Roaming && !m.Kind.Critter));
+                    mostCritters = Math.Max(mostCritters, s.Mobs.All.Count(m => m.Roaming && m.Kind.Critter));
                 }
-                int roaming = s.Mobs.All.Count(m => m.Roaming);
+                int roaming = s.Mobs.All.Count(m => m.Roaming && !m.Kind.Critter);
+                string kinds = string.Join(", ", s.Mobs.All.Where(m => m.Roaming && m.Kind.Critter).GroupBy(m => (m.Kind.Name, Felt: s.Felt.At(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS))))
+                    .Select(g => $"{g.Count()} {g.Key.Name}s in {(g.Key.Felt >= 0 ? s.Rules.Biomes[g.Key.Felt].Kind.Name : "none")}"));
                 Console.WriteLine($"  standing still: {where}, seed {seed}, {minutes} min: {at.Count} came" +
-                    (at.Count > 0 ? $", at {string.Join(", ", at)} s" : "") + $"; {roaming} roaming at the end, {s.Spawning.LetGo} let go");
+                    (at.Count > 0 ? $", at {string.Join(", ", at)} s" : "") + $"; {roaming} roaming at the end, {s.Spawning.LetGo} let go; {critters} critters came, {mostCritters} at most ({kinds})");
                 if (where == "start") Check.That(at.All(second => second >= 120), $"At the start nothing comes in the two minutes of calm (seed {seed}).");
-                Check.That(most <= Spawning.Most, $"Never more than {Spawning.Most} roaming ({most}).");
+                Check.That(most <= Spawning.Most, $"Never more than {Spawning.Most} roaming that are not critters ({most}).");
+                Check.That(mostCritters <= Spawning.MostCritters, $"Never more than {Spawning.MostCritters} roaming critters ({mostCritters}).");
             }
     }
 

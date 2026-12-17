@@ -34,6 +34,23 @@ public sealed record GroundLook
     public int Patches { get; init; } = 96;
     public int PatchShift { get; init; } = 4;
 
+    /// <summary>
+    /// Long soft swaths a tone lighter and a tone darker than the body, laid over the patches: how much of the ground
+    /// is swath, from 0 (none) to 255, and how large they are (2^shift pixels down, twice that across). Grass out of doors
+    /// has them, where it grows longer or lies in the lee; most grounds none.
+    /// </summary>
+    public int Swaths { get; init; }
+    public int SwathShift { get; init; } = 6;
+
+    /// <summary>
+    /// Blades in a thousand pairs of pixels down: a stroke two pixels high, its tip a tone lighter and its foot a tone
+    /// darker, as grass stands. Grass has them; most grounds none.
+    /// </summary>
+    public int Blades { get; init; }
+
+    /// <summary>For water, its tones by how far out from its bank a pixel lies (TerrainPainter.Water.cs); else nothing.</summary>
+    public WaterLook? Water { get; init; }
+
     /// <summary>Small drawn details, and how many tiles in a thousand carry one.</summary>
     public Decal[] Decals { get; init; } = [];
     public int DecalTiles { get; init; } = 140;

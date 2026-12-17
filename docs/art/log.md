@@ -3,6 +3,104 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 7: the leaf trees' colour (2026-12-17, pinned)
+
+Round M left terrain at 0.97 against its pin of 0.98: the leaf trees were too saturated (colour 63 % against reference
+09's green trees' 43 to 61 %) and their edge a little dark against their inside (0.45 against 0.37 to 0.44). A tree's
+leaf is now its own ramp, `Foliage`: the leaf ramp muted a fifth of the way towards the grey of each tone's lightness
+(colour 54 %), and its crown lit a little more inside (lift 0.2: edge-to-inside 0.44). Every reading of the three leaf
+trees scores 1.00. Terrain 0.981, creatures 0.978, cohesive 1.00: pinned as round 7, with round M's work.
+
+## Round M: review 1 of natural places: the greatfern, a meadow's standing things, the oasis, the motewing (2026-12-17, for the owner)
+
+Milestone 16, review 1 (M2, S1, S5, N6, and the lead's two points). Terrain 0.97 (pinned 0.98, within the slack of
+0.03), creatures 0.98, cohesive 1.00; every rule kept, and a new one. Not pinned; round 7 above closes it.
+
+- **The greatfern** (M2): mirrored halves lit alike, lower than the reeds. Redrawn from a line of action, 34 by 42, a
+  bending scaled trunk and nine unequal fronds lit by their facing and their side; the lab's new rule
+  `no-mirrored-halves` (a tree or standing plant's left half matches its right across the middle at most 60 %) holds it
+  and every other. `build/shots/places/standing.png` shows it beside a figure and the reeds.
+- **A meadow's middle** (the reviewer: "a flat lawn with nothing standing"): a tree in leaf (the blossom tree's trunks
+  under a leaf crown), a bush, a boulder, tall grass. The leaf crown was first edged in the blossom's way: edge-to-inside
+  0.47 against reference 09's green trees' 0.37 to 0.44. Its edge a tone lighter went the wrong way (0.61); its darkest
+  tone made the contrast 139 against 108 to 122; lit a little more inside (lift 0.14) with the edge at tone 1, it is
+  0.45, contrast 113, colour 63 against 61 at most. Left there: the lone tree reads in the meadow screen.
+- **The oasis** (S1): the skywell now round (the depth's chamfer), a broader pool, its pale silt rim grown with
+  fanleaves and reeds, greatferns round it; lit round, not a diamond (`places.png`).
+- **Trees** (S5, N6): every design a third of a grove; the third design's gap closed with a mass behind.
+- **The motewing**: sky-blue wings over a dark body, so that over grass and white flowers it reads as alive.
+
+## Round 6: natural places against the references (2026-12-17, pinned)
+
+Milestone 16, step 14c. Grass and blossom trees scored for the first time (step 14a's parts); both waters, silt,
+petalfall, the bare tree and the greatfern shown. Terrain 0.98, creatures 0.98, cohesive 1.00, every rule kept.
+
+- **What the eye said first** (the lead's look at the walk film): at the game's size the meadow was a flat, even green
+  carpet with flowers. Grass out of doors has more to it. Now (`TerrainLooks`, `GroundColour`): long soft **swaths**
+  a tone lighter and a tone darker, twice as long across as down, their edges dithered over a few steps so they come and
+  go softly (`GroundLook.Swaths`); **blades**, strokes two pixels high lit at the tip and dark at the foot, seven pairs
+  in a hundred (`GroundLook.Blades`); the tones a little wider apart; and among the details **tall tufts** with a
+  shadow at their foot, **clover**, **low round leaves** and a **stone** half sunk, alternating in the list so either
+  half of the chessboard holds each. Petalfall has the grass's tones, swaths and blades under its petals. It stays calm:
+  nothing in it is brighter than a blade's tip in the sun.
+- **What the lab said of the trees** (round K's readings): their edges were lighter than the references' (0.58 against
+  0.37 to 0.44) and their contrast higher (161 against 108 to 122). Now the crown's edge is the blossom's plum all round
+  (a darker shade of its own colour, not ink: edge-black 0 %), its body a tone deeper, its palest tone only for the
+  brightest clusters in the sun, and the trunk lit a pixel in from its left edge rather than on it. Edge-to-inside 0.44,
+  contrast 124, colour 45 %: all inside or at the targets. The count of colours and of lone pixels is left unscored: the
+  reference is a JPEG.
+- **What the film shows** (`docs/shots/places/walk-film.png`): no note of a level stands over its frames (the walking
+  skill is raised before the window is); a still at the meadow's north rim shows the rays of the day
+  (`meadow-north-rim.png`).
+- **Left as it is, knowingly**: spring water against the one forest pool of reference 02 (turquoise against a dark
+  green-blue): the skywell's spring holds the sky, by design; shown.
+
+## Round K: the trees of natural places, measured (2026-12-17, for the owner)
+
+Milestone 16, step 12. Before a tree was drawn, the trees of the three references were measured at their own scale
+(their pixel read from the width of the smallest steps of their edges), against their figure where one shows and
+against each other:
+
+| Reference | Art pixels to a screen pixel | Crown across | Height | Crown of the height | Trunk and roots |
+| --- | --- | --- | --- | --- | --- |
+| `09-trees-sheet` (the pink one, top row) | 4 (by the least variance in blocks) | 56 | 72 | 70 % | 30 %, a flare of four roots |
+| `10-blossom-trees` (a full one) | about 3 | about 60 | about 70 | 75 %, on a disc of grass | 25 % |
+| `11-blossom-tree` | about 5 | about 48 | about 50 | 80 %, weeping | 35 % under the hanging blossom |
+
+So a tree is two to three figures across in the references and about twice a figure high, its crown some three
+quarters of it. The plan's 26 by 34 was a guess and small; ours is 34 across and 42 high (two figures and a little, one
+and three quarters high) in a picture of 36 by 44, its crown 70 % of its height.
+
+- **What was made** (`ObjectArt.Trees.cs`): a blossom tree in three designs, each a trunk that leans and bends (the lean
+  mostly in its upper half), a flare of roots, two or three boughs, and a crown of five uneven masses back to front.
+  Each mass is lit as a sphere from the upper left; its edge comes in clumps of two pixels; blossom in clusters of a few
+  pixels a tone lighter, with darker gaps between, most on the shaded side; a front mass shades the one behind along
+  its top; the edge of the whole a step darker, a darker rose, never under the blossom's plum. Three frames of sway:
+  the crown a pixel left, in the middle and right over the same trunk. The bare tree is the same trunks and boughs with
+  twigs and buds. The greatfern sways its fronds. Trees are not mirrored: that would light them from the upper right.
+- **What was seen**: `build/shots/places/trees.png` (every design and frame, and the bare trees), `tree-grove.png` (one
+  in a meadow under the day), `tree-behind.png` and `tree-before.png` (a figure behind the crown is hidden by it, one in
+  front is drawn over the trunk). On the grass the crown reads as blossom, not as cloth, once its body was taken a tone
+  down and the clusters made thicker; at first it was pale pink lumps like clouds.
+- **Left for the round of step 14**: the crowns against the references in the lab, and whether the tree is large
+  enough beside a figure at the game's size. Reference 09 shows no figure, so its size in our pixels says nothing of
+  ours; reference 05, which does, has trees about two figures across.
+
+**The parts (step 14a).** `parts.json` gains `tree-pink` and `tree-green` (reference 09, cut exactly at 4 to an art
+pixel, its grey ground and its shadow keyed out), `grass-forest-a` and `-b` (reference 02, averaged at 6.3), `grass-lit-meadow`
+(reference 05, averaged at 2.5) and `water-forest` (02). They are kinds of their own, `tree`, `grass` and `water`, so
+their targets are for ours alone and move no other kind's. Ours are measured and shown, not yet scored. What they say:
+
+| Ours | Reading | Ours | The references |
+| --- | --- | --- | --- |
+| a blossom tree | edge-to-inside | 0.58 | 0.37 to 0.44: their edges are much darker than the crown, a deep plum |
+| | contrast | 161 | 108 to 122: ours has whiter highlights and darker gaps |
+| | colour | 40 % | 43 to 61 %: theirs are more strongly coloured |
+| | light-from-upper-left | 1.50 | 1.15 to 1.28 (shown only) |
+| | colours, orphans | 8, 10 % | about 2,000 and 95 %: a JPEG's noise, which counts nothing; left unscored |
+| sky grass under the day | lit-brightness, lit-colour, lit-hue | 125, 65 %, 103° | 124 to 211, 56 to 79 %, 36 to 112° |
+| spring water under the day | lit-colour, lit-hue | 75 %, 177° | 40 to 44 %, 85 to 94°: the forest's water is a dark green-blue, from one part only |
+
 ## Round J: the root stump, a stub cut low (2026-12-17, for the owner)
 
 From the first review of milestone 15 (S3): at the game's size, in the start room with the cut wood taken up, the

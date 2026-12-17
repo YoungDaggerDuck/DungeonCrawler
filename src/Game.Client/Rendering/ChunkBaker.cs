@@ -1,5 +1,5 @@
-// Bakes a chunk: paints its ground and its walls, and lists what stands in it and what gives light
-// (engine guide §5.7). Everything it makes comes from the tiles alone, so it can be thrown away and made again
+// Bakes a chunk: paints its ground and its walls, and lists what stands in it, what gives light, and where a ray of
+// daylight falls at an opening's north rim (decision 0072) (engine guide §5.7). Everything it makes comes from the tiles alone, so it can be thrown away and made again
 // exactly: the world is the only truth.
 //
 // The painting is TerrainPainter's (Game.Client/Art/Terrain). A pixel depends on the tiles up to two tiles
@@ -9,6 +9,7 @@
 // The baking is done on the CPU and knows nothing of the GPU, so the overview (Overview.cs) can use it with
 // no window.
 
+using Engine;
 using Game.Art.Terrain;
 using Game.Content;
 using Game.Worlds;
@@ -43,25 +44,35 @@ public static class ChunkBaker
         baked.WallRows = 0;
         baked.Objects.Clear();
         baked.Lights.Clear();
+        baked.Rays.Clear();
         Chunk? chunk = world.GetChunk(baked.Cx, baked.Cy);
         if (chunk != null)
         {
-            ushort[] walls = chunk.Tiles(TileLayer.Wall), objects = chunk.Tiles(TileLayer.Object);
+            ushort[] walls = chunk.Tiles(TileLayer.Wall), objects = chunk.Tiles(TileLayer.Object), ground = chunk.Tiles(TileLayer.Ground);
             for (int ly = 0; ly < Chunk.Size; ly++)
             {
                 for (int lx = 0; lx < Chunk.Size; lx++)
                 {
                     int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
                     if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
+                    // The tile north of the chunk's first row is in the chunk above, which a change there marks out of date
+                    // in this one (Reach), so the list is never stale.
+                    if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y))
+                        baked.Rays.Add((x, y));
                     ushort obj = objects[at];
-                    // One that lies flat was painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
-                    if (obj == Tiles.None || Tiles.Of(obj).Flat) continue;
-                    baked.Objects.Add(new StandingTile(x, y, obj));
+                    if (obj == Tiles.None) continue;
+                    // A light is listed whether it stands or lies flat (a pale lily, decision 0076); one that lies flat was
+                    // painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
                     if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
+                    if (Tiles.Of(obj).Flat) continue;
+                    baked.Objects.Add(new StandingTile(x, y, obj));
                 }
             }
         }
         baked.MarkClean();
         return true;
     }
+
+    /// <summary>True for one rim tile of an opening in three, by a hash of its place: where a ray falls (decision 0072).</summary>
+    public static bool HasRay(int x, int y) => Hash.Below(x, y, 0x5A7A, 3) == 0;
 }

@@ -1,10 +1,10 @@
 {
-  "round": 5,
-  "note": "A top is seen half a tile in from every edge, in two rows of stones; its black fades in",
+  "round": 7,
+  "note": "Round 7: review 1 of natural places: the greatfern redrawn, a meadow\u0027s tree in leaf (its leaf muted from the leaf ramp, as reference 09\u0027s green trees are), bush, boulder, tall grass, fanleaf, the third crown\u0027s gap closed, sky-blue motewings",
   "groups": {
     "cohesive": 1,
     "creatures": 0.978,
-    "terrain": 0.979
+    "terrain": 0.981
   },
   "readings": {
     "cohesive/frame-south/bright": 1,
@@ -67,6 +67,8 @@
     "terrain/floor-clay/lit-brightness": 1,
     "terrain/floor-clay/lit-colour": 1,
     "terrain/floor-clay/specks": 1,
+    "terrain/floor-grass/lit-brightness": 0.997,
+    "terrain/floor-grass/lit-colour": 1,
     "terrain/floor-slate/details": 0.864,
     "terrain/floor-slate/grain": 0.914,
     "terrain/floor-slate/lit-brightness": 1,
@@ -80,6 +82,30 @@
     "terrain/rim-clay-west/edge-alone": 1,
     "terrain/rim-clay-west/edge-bumps": 1,
     "terrain/rim-clay-west/edge-run": 1,
+    "terrain/tree-blossom-1/colour": 1,
+    "terrain/tree-blossom-1/contrast": 0.928,
+    "terrain/tree-blossom-1/edge-black": 1,
+    "terrain/tree-blossom-1/edge-to-inside": 0.905,
+    "terrain/tree-blossom-2/colour": 1,
+    "terrain/tree-blossom-2/contrast": 0.928,
+    "terrain/tree-blossom-2/edge-black": 1,
+    "terrain/tree-blossom-2/edge-to-inside": 0.991,
+    "terrain/tree-blossom-3/colour": 1,
+    "terrain/tree-blossom-3/contrast": 0.928,
+    "terrain/tree-blossom-3/edge-black": 1,
+    "terrain/tree-blossom-3/edge-to-inside": 0.92,
+    "terrain/tree-leaf-1/colour": 1,
+    "terrain/tree-leaf-1/contrast": 1,
+    "terrain/tree-leaf-1/edge-black": 1,
+    "terrain/tree-leaf-1/edge-to-inside": 1,
+    "terrain/tree-leaf-2/colour": 1,
+    "terrain/tree-leaf-2/contrast": 1,
+    "terrain/tree-leaf-2/edge-black": 1,
+    "terrain/tree-leaf-2/edge-to-inside": 1,
+    "terrain/tree-leaf-3/colour": 1,
+    "terrain/tree-leaf-3/contrast": 1,
+    "terrain/tree-leaf-3/edge-black": 1,
+    "terrain/tree-leaf-3/edge-to-inside": 1,
     "terrain/wall-and-floor-clay/face-to-floor": 1
   }
 }

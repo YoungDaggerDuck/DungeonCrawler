@@ -14,7 +14,10 @@ namespace ArtLab;
 
 public static partial class Measures
 {
-    static readonly string[] Surfaces = ["floor", "face"], Floors = ["floor"], Faces = ["face"], Sprites = ["sprite"], Scenes = ["scene"];
+    // Grass and water out of doors (milestone 16) are surfaces of their own kinds, and trees things of their own, so the
+    // references of each are a target for ours alone and move no other kind's.
+    static readonly string[] Surfaces = ["floor", "face", "grass", "water"], Floors = ["floor", "grass", "water"], Faces = ["face"],
+        Sprites = ["sprite", "tree"], Scenes = ["scene"];
 
     public static readonly Measure[] All =
     [

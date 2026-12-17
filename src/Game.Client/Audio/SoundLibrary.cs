@@ -7,7 +7,8 @@
 // Each line is: its name, its takes, its recipe, how far its pitch strays each time (semitones either way),
 // the most of it at once, and whether it is the interface's (heard in the middle, wherever the player is).
 // The recipes are in parts by subject: the interface and the player's cues here, the ground in
-// SoundLibrary.Ground.cs, fighting in SoundLibrary.Fight.cs. Levels: a recipe peaks at its own level, and the
+// SoundLibrary.Ground.cs, fighting in SoundLibrary.Fight.cs, natural places and what they give of themselves in
+// SoundLibrary.Places.cs. Levels: a recipe peaks at its own level, and the
 // place it is heard from turns it down further (Soundscape).
 
 using Engine;
@@ -19,7 +20,7 @@ namespace Game.Audio;
 public static partial class SoundLibrary
 {
     /// <summary>Every sound, as recipes.</summary>
-    public static IEnumerable<SoundDef> Defs() => [.. Interface(), .. Ground(), .. Fight()];
+    public static IEnumerable<SoundDef> Defs() => [.. Interface(), .. Ground(), .. Fight(), .. Places()];
 
     /// <summary>Every sound made into its takes: the game does it once, as it starts.</summary>
     public static SoundBank Make() => new(Defs());

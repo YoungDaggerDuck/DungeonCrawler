@@ -81,6 +81,15 @@ that every biome is there, every band's screen shows its rock's faces, and every
 the inside of the rock. The stress scene
 `borders` on the terrain sheet sets every kind of wall and ground beside each other.
 
+**The natural places** (milestone 16) are measured where references show their like and shown whole where none
+does. Grass, water and trees are kinds of their own (`grass`, `water`, `tree`), measured under the day
+(`Subjects.Outdoors`) against stretches of grass and water from references 02 and 05 and trees cut from reference 09,
+so their targets move no other kind's. `places.png` holds each place of the first seed from 1 that has all five, and
+`place-edges.png` the three ways a place under the sky may end (a fringe of grass, black tops, turfed rock), each a
+meadow's north edge and its middle, beside references 02 and 05. The lab has no window, so it lights these screens
+itself with the game's own light field (`Subjects.LitScreen`: the day on sky ground, the stamps of the lights near, each
+pixel multiplied by the light shown there); rays and halos are left to the film.
+
 The first four compare a pixel with those near it as a share of their brightness, so they come out the same in
 bright light and in dim, and can be taken from a lit screenshot and from unlit art alike. Colour cannot, so it
 is compared under a torch: our art is multiplied by the torch's colour first, as the game's light does it.

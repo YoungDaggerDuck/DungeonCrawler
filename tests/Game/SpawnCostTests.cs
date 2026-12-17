@@ -1,5 +1,5 @@
-// What the spawn director may cost (decisions 0051 and 0062): a beat tries at most three places and floods at most
-// once, and nothing is tried between beats, counted, which does not flake; the slowest beat is printed. Beats just after
+// What the spawn director may cost (decisions 0051, 0062 and 0074): a beat tries at most three places and one aimed at
+// a natural place, and floods at most once, and nothing is tried between beats, counted, which does not flake; the slowest beat is printed. Beats just after
 // an opening, when the plots a structure's line asks are not yet planned, are counted too. Asking which structure a
 // tile is in allocates nothing.
 
@@ -32,23 +32,23 @@ public static class SpawnCostTests
         int beats = 0;
         for (int t = 0; t < ticks; t++)
         {
-            int tried = s.Spawning.Tried, flooded = s.Spawning.Flooded;
+            int tried = s.Spawning.Tried, flooded = s.Spawning.Flooded, aimed = s.Spawning.Aimed;
             watch.Restart();
             s.Step();
             double ms = watch.Elapsed.TotalMilliseconds;
             bool beat = s.TickNo % Spawning.Every == Spawning.Offset;
-            int triedNow = s.Spawning.Tried - tried, floodedNow = s.Spawning.Flooded - flooded;
+            int triedNow = s.Spawning.Tried - tried, floodedNow = s.Spawning.Flooded - flooded, aimedNow = s.Spawning.Aimed - aimed;
             if (beat)
             {
                 beats++;
                 slowest = Math.Max(slowest, ms);
-                if (triedNow > Spawning.Tries || floodedNow > 1)
-                    Check.That(false, $"A beat tries at most {Spawning.Tries} places ({triedNow}) and floods at most once ({floodedNow}).");
+                if (triedNow > Spawning.Tries || aimedNow > 1 || floodedNow > 1)
+                    Check.That(false, $"A beat tries at most {Spawning.Tries} places ({triedNow}) and one aimed ({aimedNow}), and floods at most once ({floodedNow}).");
             }
             else
             {
                 others += ms;
-                if (triedNow != 0 || floodedNow != 0) Check.That(false, "Nothing is tried between beats.");
+                if (triedNow != 0 || floodedNow != 0 || aimedNow != 0) Check.That(false, "Nothing is tried between beats.");
             }
             foreach (Mob mob in s.Mobs.All.Where(m => m.Roaming).ToList()) s.Mobs.LetGo(mob);
         }
@@ -56,7 +56,7 @@ public static class SpawnCostTests
     }
 
     [Test]
-    public static void ABeatTriesAtMostThreePlacesAndFloodsAtMostOnce()
+    public static void ABeatTriesAtMostThreePlacesAndOneAimedAndFloodsAtMostOnce()
     {
         using var temp = new TempFolder("spawn-cost");
         var storage = new Storage(temp.Folder);
@@ -69,7 +69,7 @@ public static class SpawnCostTests
         while (s.Generation.Waiting > 0) s.Step();
         (int beats, double slowest, double mean) = Measure(s, 3_000);
         Console.WriteLine($"  spawning: {beats} beats beside a barrow in mossdeep; the slowest beat's tick {slowest:0.00} ms, other ticks {mean:0.000} ms on the mean; " +
-            $"{s.Spawning.Tried} tried, {s.Spawning.Flooded} flooded, {s.Spawning.Came} came");
+            $"{s.Spawning.Tried} tried, {s.Spawning.Aimed} aimed at a place, {s.Spawning.Flooded} flooded, {s.Spawning.Came} came");
         Check.That(s.Spawning.Came > 0 && s.Spawning.Flooded > 0, "Creatures came, and places were flooded.");
         Check.That(first.Saving.SaveNow().Done, "It is saved.");
         first.Dispose();

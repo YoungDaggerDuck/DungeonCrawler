@@ -45,6 +45,13 @@ public sealed record SpawnRule
     /// <summary>It comes only where fewer than this many creatures of any kind, guardians too, stand within Spawning.CrowdReach of the place.</summary>
     public int Crowd { get; init; } = 3;
 
+    /// <summary>
+    /// For a line of a place: the most of its kind that may roam at the place, counted on its grounds (On) over the breadth
+    /// of the structure its biome is named for (SpawnLine.PlaceReach), so that one place never takes a whole purse
+    /// (decision 0074, reviews 1 and 2); 0 for no bound but the cap.
+    /// </summary>
+    public int PlaceMost { get; init; }
+
     /// <summary>Inside the rectangle of a structure of this kind only, by name; "" for anywhere.</summary>
     public string Structure { get; init; } = "";
 }

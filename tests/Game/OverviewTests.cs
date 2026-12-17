@@ -81,6 +81,7 @@ public static class OverviewTests
         Check.Equal(0, CutLetters(named), "No name runs off the map's edge.");
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
         {
+            if (plan.Rules.Biomes[b].OfPlaces) continue; // on no map (decision 0073)
             if (plan.Rules.Zones[plan.Rules.Biomes[b].Zone].Endless)
             {
                 // The great wall's name is in the map's lower right corner, over the great wall alone: not over the

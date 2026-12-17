@@ -31,12 +31,15 @@ public static class PlayTests
             if (tile.Drops.Length > 0) Check.That(Items.Named(tile.Drops) != null, $"The tile '{tile.Name}' drops '{tile.Drops}', which is an item.");
         foreach (ItemKind item in Items.All)
             if (item.Places.Length > 0) Check.That(Tiles.Named(item.Places) != null, $"The item '{item.Name}' places '{item.Places}', which is a tile.");
-        // What an object leaves when taken is an object, and its yield is a range from its least (decisions 0066, 0067).
+        // What an object leaves when taken is an object that stops feet as it did, so that taking it never traps a body
+        // nor opens a way (a blossom tree leaves a bare tree: decision 0076), and its yield is a range from its least
+        // (decisions 0066, 0067).
         foreach (TileKind tile in Tiles.All)
         {
             if (tile.Leaves.Length > 0)
-                Check.That(tile.Layer == TileLayer.Object && Tiles.Named(tile.Leaves) is { Layer: TileLayer.Object, Blocks: false } left && left.Id != Tiles.None,
-                    $"The tile '{tile.Name}' leaves '{tile.Leaves}', an object that blocks nothing, and is one itself.");
+                Check.That(tile.Layer == TileLayer.Object && Tiles.Named(tile.Leaves) is { Layer: TileLayer.Object } left && left.Id != Tiles.None &&
+                    left.Blocks == tile.Blocks && left.Low == tile.Low,
+                    $"The tile '{tile.Name}' leaves '{tile.Leaves}', an object that stops feet as it did, and is one itself.");
             Check.That(tile.DropsUpTo == 0 || tile.DropsUpTo >= tile.DropCount, $"The tile '{tile.Name}' drops {tile.DropCount} to {tile.DropsUpTo}: its most is at least its least.");
         }
         // A wall's own ground, and every name the world's tables give: resolving them refuses any not answered.
@@ -45,7 +48,7 @@ public static class PlayTests
         var rules = new BiomeRules(WorldTables.Game);
         Check.Equal(Biomes.All.Length, rules.Biomes.Count, "Every biome of the table is resolved, every name it gives answered.");
         foreach (BiomeKind biome in Biomes.All)
-            Check.That(WorldShape.Zones.Any(z => z.Name == biome.Zone), $"The biome '{biome.Name}' is in the zone '{biome.Zone}', which the world's shape has.");
+            Check.That(biome.Zone.Length == 0 || WorldShape.Zones.Any(z => z.Name == biome.Zone), $"The biome '{biome.Name}' is in the zone '{biome.Zone}', which the world's shape has, or in none: a biome of places.");
         Check.Equal(Structures.All.Length, new StructureRules(WorldTables.Game, rules).All.Count, "Every structure of the table is resolved, every name it gives answered.");
         foreach (StructureKind kind in Structures.All)
             foreach (StructureSite site in kind.Sites)

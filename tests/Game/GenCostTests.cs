@@ -19,11 +19,13 @@ public static class GenCostTests
     public static void AChunkCostsAboutTheSameInEveryBiome()
     {
         var plan = new Plan(1);
-        int biomes = plan.Rules.Biomes.Count;
+        // Every biome of the map; a biome of places is on none (decision 0073), its places in its hosts' chunks.
+        int[] mapped = [.. Enumerable.Range(0, plan.Rules.Biomes.Count).Where(b => !plan.Rules.Biomes[b].OfPlaces)];
+        int biomes = mapped.Length;
         var corners = new (int Cx, int Cy)[biomes];
         for (int b = 0; b < biomes; b++)
         {
-            (int x, int y) = plan.Map.MiddleOf(b);
+            (int x, int y) = plan.Map.MiddleOf(mapped[b]);
             corners[b] = (Num.FloorDiv(x, Chunk.Size) - 5, Num.FloorDiv(y, Chunk.Size) - 5);
         }
         // Each biome's 100 chunks round its middle, made in turn with every other biome's, a chunk of each at a time,
@@ -47,7 +49,7 @@ public static class GenCostTests
         {
             times[b].Sort();
             double median = times[b][times[b].Count / 2];
-            string name = plan.Rules.Biomes[b].Kind.Name;
+            string name = plan.Rules.Biomes[mapped[b]].Kind.Name;
             said.Add($"{name} {median:0.000} ms");
             Check.That(median <= MostMedian, $"The median of 100 chunks of {name} is made in {MostMedian} ms at most ({median:0.00} ms).");
         }

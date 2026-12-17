@@ -57,7 +57,58 @@ public static class TerrainLooks
             Grain = 120, Patches = 96, PatchShift = 5, DecalTiles = 200,
             Decals = AshDecals(),
         },
+        // Natural places (decisions 0071 and 0072). Their first looks, held to the rules; the art lab's round makes them
+        // good, and the owner judges them. A ground open to the sky has the look of the ground it is the open-air kind
+        // of (SkyOf below): one material, so no line is drawn between them and their grain runs on across.
+        [Tiles.StillWater] = new GroundLook
+        {
+            // Dark and green, and still: a wet line under the bank, pale green shallows, a mossy body and a plum-teal
+            // deep, with few glints.
+            Tones = [Rgba.Hex("#22484b"), Rgba.Hex("#264f50"), Rgba.Hex("#2b5754"), Rgba.Hex("#305e59")],
+            Edge = Rgba.Hex("#1f4246"), Shadow = Rgba.Hex("#1c3540"), DeepShadow = Rgba.Hex("#1c2a3a"),
+            Grain = 60, Patches = 90, PatchShift = 5, DecalTiles = 90,
+            Decals = WaterDecals(Palette.Water[4], Palette.Water[5]),
+            Water = new WaterLook { Line = Palette.Water[1], Shallow = Rgba.Hex("#3b6c60"), Deep = Palette.Water[2], DeepFrom = 12 },
+        },
+        [Tiles.SpringWater] = new GroundLook
+        {
+            // Bright and clear, the sky lying in it: a deeper body with broad pale reaches, and more glints.
+            Tones = [Rgba.Hex("#1f8a93"), Rgba.Hex("#2a979d"), Rgba.Hex("#35a3a7"), Rgba.Hex("#41aeb0")],
+            Edge = Rgba.Hex("#1b7a85"), Shadow = Rgba.Hex("#17606e"), DeepShadow = Rgba.Hex("#154c5c"),
+            Grain = 70, Patches = 190, PatchShift = 5, DecalTiles = 120,
+            Decals = WaterDecals(Palette.Spring[4], Palette.Spring[5]),
+            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14 },
+        },
+        [Tiles.Silt] = new GroundLook
+        {
+            // A pale wet bank, fine, with ripple marks and a few pebbles.
+            Tones = [Rgba.Hex("#8a7c70"), Rgba.Hex("#958779"), Rgba.Hex("#a09282"), Rgba.Hex("#ab9d8c")],
+            Edge = Rgba.Hex("#7a6d64"), Shadow = Rgba.Hex("#6a5e5c"), DeepShadow = Rgba.Hex("#4f4549"),
+            Grain = 110, Patches = 100, PatchShift = 4, DecalTiles = 220,
+            Decals = SiltDecals(),
+        },
+        [Tiles.Grass] = new GroundLook
+        {
+            // Grass, a little grainier than loam: long soft swaths of longer, lighter grass and of grass in the lee, patches
+            // over them, tufts of blades lit at their tips (some tall), clover, low leaves and now and then a stone. Calm:
+            // nothing in it brighter than a tip of a blade in the sun.
+            Tones = [Rgba.Hex("#357c37"), Rgba.Hex("#428c3b"), Rgba.Hex("#509c3e"), Rgba.Hex("#60ad42")],
+            Edge = Rgba.Hex("#357a3c"), Shadow = Rgba.Hex("#2a5e44"), DeepShadow = Rgba.Hex("#20443f"),
+            Grain = 150, Patches = 110, PatchShift = 4, DecalTiles = 600, Swaths = 130, SwathShift = 6, Blades = 70,
+            Decals = GrassDecals(),
+        },
+        [Tiles.SkyPetalfall] = new GroundLook
+        {
+            // Grass strewn with fallen petals: the grass's tones, swaths and blades, petals for its details.
+            Tones = [Rgba.Hex("#357c37"), Rgba.Hex("#428c3b"), Rgba.Hex("#509c3e"), Rgba.Hex("#60ad42")],
+            Edge = Rgba.Hex("#367f3c"), Shadow = Rgba.Hex("#2a5e44"), DeepShadow = Rgba.Hex("#20443f"),
+            Grain = 150, Patches = 110, PatchShift = 4, DecalTiles = 700, Swaths = 130, SwathShift = 6, Blades = 70,
+            Decals = PetalDecals(),
+        },
     };
+
+    // The grounds open to the sky that are another's open-air kind, and whose look is that one's (decision 0072).
+    static readonly (ushort Sky, ushort Of)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass), (Tiles.SkySilt, Tiles.Silt)];
 
     static readonly Dictionary<ushort, WallLook> walls = new()
     {
@@ -106,16 +157,37 @@ public static class TerrainLooks
             RimDark = Rgba.Hex("#3b1e2b"), RimLight = Rgba.Hex("#452433"),
             Rubble = Rgba.Hex("#7a5462"),
         },
+        [Tiles.TurfrockWall] = new WallLook
+        {
+            // Rock with turf on its top: a face of moss-grown rock, and the stones of its top in the leaf's greens, darker
+            // than the grass and the loam beside it. Laid only by the turfed edge of a place, the owner's to choose.
+            Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#303b25"), Light = Rgba.Hex("#39452b"), Glint = Rgba.Hex("#455333"),
+            RimDark = Rgba.Hex("#24452c"), RimLight = Rgba.Hex("#2d5834"),
+            Rubble = Rgba.Hex("#5f7a48"),
+        },
     };
 
     static readonly GroundLook?[] groundById = new GroundLook?[Tiles.Count];
     static readonly WallLook?[] wallById = new WallLook?[Tiles.Count];
+    static readonly ushort[] materialById = new ushort[Tiles.Count];
 
     static TerrainLooks()
     {
+        for (int i = 0; i < materialById.Length; i++) materialById[i] = (ushort)i;
         foreach (var (kind, look) in grounds) groundById[kind] = look;
+        foreach (var (sky, of) in SkyOf)
+        {
+            groundById[sky] = groundById[of];
+            materialById[sky] = of;
+        }
         foreach (var (kind, look) in walls) wallById[kind] = look;
     }
+
+    /// <summary>
+    /// The tile a ground's look is first of: itself, or for a ground open to the sky that is another's open-air kind,
+    /// that one (decision 0072). Grain, patches and details take it for their salt, so the two are one material.
+    /// </summary>
+    public static ushort Material(ushort kind) => materialById[kind];
 
     /// <summary>The look of a kind of ground. It is an error to ask for one that has none.</summary>
     public static GroundLook Ground(ushort kind) => groundById[kind]
@@ -182,6 +254,75 @@ public static class TerrainLooks
             new Decal("cinders", ["c...", "D.c.", "...c"], pal),
             new Decal("drift", ["llll.", ".dddd"], pal),
             new Decal("crack", ["D.....", ".DD...", "...Dd."], pal),
+        ];
+    }
+
+    // Short level strokes of light on still water, its glints: nothing moves.
+    static Decal[] WaterDecals(Rgba glint, Rgba bright)
+    {
+        var pal = new Pal { { 'g', glint }, { 'G', bright } };
+        return
+        [
+            new Decal("glint", ["gGGg"], pal),
+            new Decal("glint-short", ["gG"], pal),
+            new Decal("glints", ["gGg...", "....gg"], pal),
+            new Decal("glint-long", ["ggGGg"], pal),
+        ];
+    }
+
+    // Ripple marks and pebbles on a bank of silt.
+    static Decal[] SiltDecals()
+    {
+        var pal = new Pal { { 'd', Rgba.Hex("#8a7c70") }, { 'D', Rgba.Hex("#7a6d64") }, { 'l', Rgba.Hex("#c2b59a") }, { 's', Palette.Stone[3] }, { 'S', Palette.Stone[4] } };
+        return
+        [
+            new Decal("ripples", ["dDDd....", "...dDDd.", "........", ".dDDd..."], pal),
+            new Decal("ripple", ["dDDDd"], pal),
+            new Decal("pebble", [".S.", "sSd"], pal),
+            new Decal("pebbles", ["S...", "sd.S", "...s"], pal),
+            new Decal("pale", ["ll.", ".ll"], pal),
+        ];
+    }
+
+    // Tufts of two to four blades with light tips, tall tufts with a shadow at their foot, a sprig, clover, low round
+    // leaves, a pebble and a stone half sunk, on grass. The list alternates kinds, so either half of it (DetailOf) holds
+    // tufts, leaves and a stone.
+    static Decal[] GrassDecals()
+    {
+        var pal = new Pal
+        {
+            { 'D', Rgba.Hex("#2d6a38") }, { 'd', Rgba.Hex("#357a3c") }, { 'm', Palette.Leaf[3] }, { 'l', Palette.Leaf[4] }, { 'L', Palette.Leaf[5] },
+            { 'c', Rgba.Hex("#4f9a4a") }, { 'C', Rgba.Hex("#72b45a") }, { 's', Palette.Stone[3] }, { 'S', Palette.Stone[4] }, { 'k', Palette.Stone[2] },
+        };
+        return
+        [
+            new Decal("tuft", ["L.l", "l.m", "mdm"], pal),
+            new Decal("tuft-tall", ["L...L", "l..Ll", "lL.l.", "mlLm.", "mmlmd", ".DDD."], pal),
+            new Decal("tuft-four", ["L..L", "lL.l", "mlmm", ".dd."], pal),
+            new Decal("leaves", [".CC..", "CccC.", ".cDCC", "..DcD"], pal),
+            new Decal("blades", [".L.", "Ll.", "md.", "d.."], pal),
+            new Decal("stone", [".SS.", "sSSs", "ksskD"], pal),
+            new Decal("sprig", ["l.L", ".m.", ".d."], pal),
+            new Decal("clover", ["C.C", "cCc", ".D."], pal),
+            new Decal("tuft-tall-lean", ["..L..", ".Ll.L", ".l.l.", "lm.m.", "mmlmd", "DDDD."], pal),
+            new Decal("tuft-two", ["Ll", "md"], pal),
+            new Decal("pebble", [".S.", "sSd"], pal),
+            new Decal("blades-lean", ["..L", ".l.", "md.", "d.L", "..m"], pal),
+        ];
+    }
+
+    // Fallen petals on grass, single and in small drifts, in two of the blossom's tones.
+    static Decal[] PetalDecals()
+    {
+        var pal = new Pal { { 'p', Palette.Blossom[4] }, { 'P', Palette.Blossom[5] }, { 'r', Palette.Blossom[3] }, { 'l', Palette.Leaf[4] } };
+        return
+        [
+            new Decal("petal", ["Pp", "pr"], pal),
+            new Decal("petals", ["P...", "pr.P", "...p"], pal),
+            new Decal("drift", [".Pp..", "PprPp", ".rpr."], pal),
+            new Decal("petal-one", ["Pp"], pal),
+            new Decal("tuft", ["l.P", "lpr"], pal),
+            new Decal("petals-three", ["P.p", ".r.", "p.P"], pal),
         ];
     }
 

@@ -10,6 +10,7 @@ using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Client;
 using Game.Content;
 using Game.Gen;
@@ -44,18 +45,20 @@ public static class ArtLabTests
     public static void TheBiomeSheetShowsEveryBiomeAndABorderOfTheRing()
     {
         List<(string Name, PixelCanvas Picture)> screens = Subjects.Biomes();
-        Check.Equal(Biomes.All.Length + 1, screens.Count, "The biome sheet has a screen of each biome, and one across a border of the ring.");
+        // Every biome of the map: a biome of places is on none (decision 0073), and its places are on the places' sheet.
+        BiomeKind[] mapped = [.. Biomes.All.Where(k => k.Zone.Length > 0)];
+        Check.Equal(mapped.Length + 1, screens.Count, "The biome sheet has a screen of each biome of the map, and one across a border of the ring.");
         // A band is shown where its own rock is seen, its faces over the cave, not as the black inside rock (the
         // review of milestone 12, S5: the rimstone's inner border showed none, the first area closing in its own rock).
         var plan = new Plan(1);
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
         {
-            if (plan.Rules.Biomes[b].Open != null) continue;
+            if (plan.Rules.Biomes[b].Open != null || plan.Rules.Biomes[b].OfPlaces) continue;
             (int x, int y) = Subjects.BandPlace(plan, b);
             int seen = Subjects.RockSeen(plan, x, y, plan.Rules.Biomes[b].Wall);
             Check.That(seen >= 8, $"The screen of {plan.Rules.Biomes[b].Kind.Title} shows the faces of its rock ({seen} of them, at ({x}, {y})).");
         }
-        foreach (BiomeKind kind in Biomes.All)
+        foreach (BiomeKind kind in mapped)
             Check.That(screens.Any(s => s.Name.StartsWith(kind.Title + ":", StringComparison.Ordinal)), $"The biome sheet shows {kind.Title}.");
         foreach ((string name, PixelCanvas picture) in screens)
         {
@@ -224,5 +227,147 @@ public static class ArtLabTests
         LabResult result = Lab.Run(Subjects.Ours(frames), Subjects.References());
         Check.That(result.Groups.ContainsKey("cohesive"), "Whole screens are measured.");
         Hold(result);
+    }
+
+    [Test]
+    public static void WaterIsNeverBlackAndShowsNoGrid()
+    {
+        // A wide pool of each water inside a bank of silt, under a rock wall at its north (decision 0071): no pixel of
+        // the water is the black of what is not seen, nor the gloom it fades in through; and the open body, painted by
+        // how far each pixel lies from the bank, shows no tile's square: the lab's repeat is under the rule's bound.
+        foreach ((char letter, string name) in new[] { ('~', "still water"), ('=', "spring water") })
+        {
+            var rows = new string[28];
+            for (int y = 0; y < rows.Length; y++)
+                rows[y] = y < 2 ? new string('#', 28) : y is 2 or 27 ? new string('_', 28) : "_" + new string(letter, 26) + "_";
+            rows[12] = "_" + new string(letter, 6) + "______" + new string(letter, 14) + "_";
+            World world = new TextMap(rows).ToWorld();
+            var ground = new PixelCanvas(28 * Look.TS, 28 * Look.TS);
+            TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 27, 27);
+            uint[] black = [Palette.Void.Packed, .. Palette.Gloom.Select(g => g.Packed)];
+            int water = 0;
+            for (int ty = 0; ty < 28; ty++)
+                for (int tx = 0; tx < 28; tx++)
+                {
+                    if (rows[ty][tx] != letter) continue;
+                    for (int y = 0; y < Look.TS; y++)
+                        for (int x = 0; x < Look.TS; x++)
+                        {
+                            water++;
+                            uint p = ground.GetPacked(tx * Look.TS + x, ty * Look.TS + y);
+                            if (black.Contains(p)) Check.That(false, $"No pixel of {name} is black or gloom, but ({tx}, {ty}) has one.");
+                        }
+                }
+            Check.That(water > 20_000, $"The pool of {name} was painted ({water} pixels).");
+            var body = new PixelCanvas(96, 96);
+            for (int y = 0; y < 96; y++)
+                for (int x = 0; x < 96; x++)
+                    body.SetPixel(x, y, ground.GetPixel(14 * Look.TS + x, 14 * Look.TS + y));
+            Measure repeat = Measures.All.First(m => m.Name == "repeat");
+            double repeated = repeat.Of(new Subject(name, "terrain", "floor", body))!.Value;
+            Console.WriteLine($"    {name}: repeat {repeated:F1} (the bound is {Lab.MostRepeat})");
+            Check.That(repeated < Lab.MostRepeat, $"The body of {name} shows no grid: its repeat {repeated:F1} is under {Lab.MostRepeat}.");
+        }
+    }
+
+    [Test]
+    public static void ThePlacesSheetShowsEveryPlace()
+    {
+        // Each of the five as the first seed from 1 that holds all five places it, lit by the day and its own lights.
+        List<(string Name, PixelCanvas Picture)> screens = Subjects.Places();
+        int seed = Subjects.SeedWithEveryPlace();
+        foreach (string kind in Subjects.PlaceKinds)
+        {
+            string title = Structures.All.First(k => k.Name == kind).Title;
+            Check.That(screens.Any(s => s.Name.StartsWith($"{title} ({kind}), seed {seed}", StringComparison.Ordinal)), $"The places sheet shows the {kind} of seed {seed}.");
+        }
+        Console.WriteLine($"    seed {seed} holds all five places");
+        foreach ((string name, PixelCanvas picture) in screens)
+        {
+            Check.That(picture.Width >= Subjects.ScreenWide * 16 && picture.Height >= Subjects.ScreenHigh * 16, $"The screen '{name}' is at least a screen of the game.");
+            int seen = 0;
+            for (int y = 0; y < picture.Height; y++)
+                for (int x = 0; x < picture.Width; x++)
+                {
+                    Rgba c = picture.GetPixel(x, y);
+                    if (Math.Max(c.R, Math.Max(c.G, c.B)) > 40) seen++;
+                }
+            // A place under the sky shows a tenth of its screen and more in day; the pond, in the dark, its lilies' light.
+            int share = name.Contains("(pond)", StringComparison.Ordinal) ? 50 : 10;
+            Check.That(seen * share > picture.Width * picture.Height, $"The screen '{name}' shows a {(share == 10 ? "tenth" : "fiftieth")} and more lit, by the day or by its own lights ({100.0 * seen / (picture.Width * picture.Height):F1} %).");
+        }
+
+        // The rules are kept with the places' things and surfaces among ours, the new parts are read, and no group is
+        // under its pin.
+        List<Subject> references = Subjects.References();
+        foreach (string part in new[] { "tree-pink", "tree-green", "grass-forest-a", "grass-forest-b", "grass-lit-meadow", "water-forest" })
+            Check.That(references.Any(r => r.Name == part), $"The reference part '{part}' is read.");
+        Check.That(references.Where(r => r.Kind == "tree").All(r => r.Picture.Pixels.ToArray().Any(p => p == 0)), "A reference tree is cut out of its sheet.");
+        List<Subject> ours = Subjects.Ours();
+        foreach (string name in new[] { "floor-grass", "water-spring", "tree-blossom-1", "flowers", "pale-lily" })
+            Check.That(ours.Any(o => o.Name == name), $"Our '{name}' is among what the lab measures.");
+        LabResult result = Lab.Run(ours, references);
+        foreach (RuleResult rule in result.Rules) Check.That(rule.Passed, $"The rule '{rule.Name}' is kept: {rule.Detail}");
+    }
+
+    [Test]
+    public static void TheEdgeSheetShowsThreeEdgesBesideTheReferences()
+    {
+        // The plan's §1, the owner's question: the meadow's north edge and its middle three ways, and the two references.
+        List<(string Name, PixelCanvas Picture)> screens = Subjects.PlaceEdges();
+        Check.Equal(3 * 2 + 2, screens.Count, "Three edges, each an edge and a middle, and two references.");
+        Check.That(screens.Count(s => s.Name.Contains("reference", StringComparison.Ordinal)) == 2, "The references 02 and 05 are beside them.");
+
+        // The three are three, not one picture thrice: by the fringe, the rock beside the place is unlit; with black tops
+        // it is lit; turfed, its top is of the leaf's greens and stands off the sky grass beside it.
+        double[] rockLight = new double[3];
+        (string Name, WorldTables Tables)[] edges = Subjects.Edges();
+        for (int e = 0; e < edges.Length; e++)
+        {
+            Laid? meadow = null;
+            Plan? plan = null;
+            for (int seed = 1; meadow == null; seed++)
+            {
+                plan = new Plan(seed, edges[e].Tables);
+                int index = plan.Structures.IndexOf("meadow");
+                meadow = plan.PlacedIn(-320, -320, 319, 319).Where(l => l.Kind == index).MinBy(l => Math.Abs(l.X) + Math.Abs(l.Y));
+            }
+            var world = new World(plan!.Seed);
+            for (int cy = Num.FloorDiv(meadow.Y - 12, Chunk.Size); cy <= Num.FloorDiv(meadow.Y + meadow.Height + 12, Chunk.Size); cy++)
+                for (int cx = Num.FloorDiv(meadow.X - 12, Chunk.Size); cx <= Num.FloorDiv(meadow.X + meadow.Width + 12, Chunk.Size); cx++)
+                    world.AddChunk(ChunkGen.Make(plan, cx, cy));
+            var light = new LightField();
+            light.Begin(world, meadow.X - 6, meadow.Y - 6, meadow.Width + 12, meadow.Height + 12);
+            light.AddDaylight(0);
+            light.Finish();
+            // The walls within two tiles of the place's own ground, by the light on the floor beside them.
+            double sum = 0;
+            int count = 0;
+            for (int y = meadow.Y - 2; y < meadow.Y + meadow.Height + 2; y++)
+                for (int x = meadow.X - 2; x < meadow.X + meadow.Width + 2; x++)
+                {
+                    if (!world.IsWall(x, y)) continue;
+                    bool besidePlace = false;
+                    for (int dy = -2; dy <= 2 && !besidePlace; dy++)
+                        for (int dx = -2; dx <= 2 && !besidePlace; dx++)
+                            besidePlace = Tiles.Of(world.GetTile(TileLayer.Ground, x + dx, y + dy)).Family == "grass" && !world.IsWall(x + dx, y + dy);
+                    if (!besidePlace) continue;
+                    (float r, float g, float b) = light.FloorOf(x, y + 1);
+                    if (world.IsWall(x, y + 1)) continue;
+                    sum += (r + g + b) / 3;
+                    count++;
+                }
+            rockLight[e] = count == 0 ? 0 : sum / count;
+            Console.WriteLine($"    {edges[e].Name.Split(':')[0]}: the floor at the foot of the rock beside the place, {rockLight[e]:F2} of full ({count} faces)");
+        }
+        Check.That(rockLight[0] < 0.12, $"By the fringe, the rock beside the place stands unlit ({rockLight[0]:F2}).");
+        Check.That(rockLight[1] > 0.25, $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
+        WallLook turf = TerrainLooks.Wall(Tiles.TurfrockWall);
+        GroundLook grass = TerrainLooks.Ground(Tiles.SkyGrass);
+        foreach (Rgba tone in new[] { turf.Mid, turf.Light, turf.Glint })
+        {
+            Check.That(tone.G > tone.R && tone.G > tone.B, $"The turf's top is of the leaf's greens ({tone}).");
+            Check.That(grass.Tones.All(t => Math.Abs(t.R - tone.R) + Math.Abs(t.G - tone.G) + Math.Abs(t.B - tone.B) > 60), $"The turf's top stands off the sky grass beside it ({tone}).");
+        }
     }
 }

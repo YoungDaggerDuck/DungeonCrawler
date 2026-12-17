@@ -8,6 +8,7 @@
 //   ground           its own tile's ground, unless a higher-ranking ground beside it bulges in; darker at
 //                    the rim of a ground that lies over a lower one, and in the shadow of a wall (Shadow)
 //   a pit            dark, with the cut edge of the ground showing along its north side
+//   water            by how far it lies from its bank: a wet line, shallows, its body, its deep (TerrainPainter.Water.cs)
 //
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
 // side), and rubble at the foot of a wall's face. Last, an object that lies flat (roots, loose stones, a stump, chips,
@@ -63,8 +64,9 @@ public static partial class TerrainPainter
         }
     }
 
-    // The pictures of the objects that lie flat, by kind, painted once: a table like the looks.
-    static readonly Picture?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat ? ObjectArt.Paint(k.Id, 0) : null)];
+    // The pictures of the objects that lie flat, by kind and number (ObjectArt.PictureAt), painted once: a table like the looks.
+    static readonly Picture[]?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat
+        ? Enumerable.Range(0, ObjectArt.Pictures(k.Id)).Select(i => ObjectArt.Paint(k.Id, i)).ToArray() : null)];
 
     // Every object that lies flat on a tile of the range, laid over that tile's ground where its picture is. Where
     // the ground under a pixel of it lies in a wall's shadow, that pixel is taken down its own ramp as far as the
@@ -77,7 +79,8 @@ public static partial class TerrainPainter
             for (int tx = tx0; tx <= tx1; tx++)
             {
                 ushort obj = world.GetTile(TileLayer.Object, tx, ty);
-                if (obj == Tiles.None || flat[obj] is not { } picture || world.IsWall(tx, ty)) continue;
+                if (obj == Tiles.None || flat[obj] is not { } pictures || world.IsWall(tx, ty)) continue;
+                Picture picture = pictures[ObjectArt.PictureAt(obj, tx, ty, 0)];
                 // A tile with no ground under it (the unseen) has no shadow to lie in.
                 ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
                 GroundLook? look = ground == Tiles.None ? null : TerrainLooks.Ground(ground);
@@ -102,7 +105,7 @@ public static partial class TerrainPainter
     }
 
     // The ramps the pictures of what lies flat are painted from.
-    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf];
+    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf, Palette.Bloom, Palette.Blossom, Palette.Bone, Palette.Flame];
 
     // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
     static Rgba StepDown(Rgba c, int steps)
@@ -210,16 +213,22 @@ public static partial class TerrainPainter
             | (Stands(a, tx - 1, ty - 1) ? NorthWest : 0) | (Stands(a, tx + 1, ty - 1) ? NorthEast : 0);
         ushort north = a.Ground(tx, ty - 1);
 
-        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None)
+        // Water is painted by how far it lies from its bank, which may be two tiles off (TerrainPainter.Water.cs).
+        WaterLook? water = own == Tiles.None ? null : TerrainLooks.Ground(own).Water;
+        GroundLook? northBank = water != null && a.Wall(tx, ty - 1) == Tiles.None && north != Tiles.None && TerrainLooks.Ground(north).Water == null
+            ? TerrainLooks.Ground(north) : null;
+
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
+            ushort ownMaterial = TerrainLooks.Material(own);
             for (int ly = 0; ly < TS; ly++)
             {
                 for (int lx = 0; lx < TS; lx++)
                 {
-                    pixels[ly * stride + lx] = GroundColour(plain, own, tx * TS + lx, ty * TS + ly);
-                    what[ly * whatStride + lx] = own;
+                    pixels[ly * stride + lx] = GroundColour(plain, ownMaterial, tx * TS + lx, ty * TS + ly);
+                    what[ly * whatStride + lx] = ownMaterial;
                 }
             }
             return;
@@ -257,6 +266,21 @@ public static partial class TerrainPainter
                 }
 
                 GroundLook look = TerrainLooks.Ground(material);
+                // A ground and its open-air kind are one material (decision 0072): one salt, one kind for the details.
+                material = TerrainLooks.Material(material);
+                if (water != null && material == own)
+                {
+                    int shade = walls == 0 ? 0 : Shadow(lx, ly, walls, wx, wy);
+                    if (shade == 0)
+                    {
+                        int shore = Shore(a, tx, ty, lx, ly);
+                        int @out = shore == int.MaxValue ? int.MaxValue : shore - bulge;
+                        int below = northBank == null ? int.MaxValue : (2 * ly + 1) * 4 - bulge;
+                        pixels[at] = WaterColour(look, water, material, @out, northBank, below, wx, wy, out bool body);
+                        what[ly * whatStride + lx] = body ? material : (ushort)(material | Shaded);
+                        continue;
+                    }
+                }
                 int dark = Math.Max(depth < EdgeWidth ? 1 : 0, walls == 0 ? 0 : Shadow(lx, ly, walls, wx, wy));
                 pixels[at] = dark == 0 ? GroundColour(look, material, wx, wy) : Pack(dark == 1 ? look.Edge : dark == 2 ? look.Shadow : look.DeepShadow);
                 what[ly * whatStride + lx] = dark != 0 ? (ushort)(material | Shaded) : material;
@@ -300,13 +324,31 @@ public static partial class TerrainPainter
     static bool Stands(in Around a, int tx, int ty) => a.Wall(tx, ty) is not (Tiles.None or Unknown);
 
     // Plain ground: a body tone, a tone darker in the patches that drift across it, and a grain of single
-    // pixels a tone lighter and a tone darker strewn over both.
+    // pixels a tone lighter and a tone darker strewn over both; for grass, long soft swaths a tone either way under the
+    // patches, and blades two pixels high, lit at the tip. The kind is the material (TerrainLooks.Material).
     static uint GroundColour(GroundLook look, ushort kind, int wx, int wy)
     {
         int drift = Noise.Lattice(wx, wy, look.PatchShift, 0x6A0 + kind) * 2 + Noise.Lattice(wx, wy, look.PatchShift - 2, 0x6B0 + kind);
         int body = drift < look.Patches * 3 ? 1 : 2;
+        if (look.Swaths > 0)
+        {
+            // Long soft swaths, twice as long across as down, their edges dithered over a few steps of the noise so that
+            // they come and go softly: the lighter take the body up a tone, the darker down one.
+            int swath = (Noise.Lattice(wx >> 1, wy, look.SwathShift - 1, 0x6C0 + kind) * 3 + Noise.Lattice(wx >> 1, wy, look.SwathShift - 2, 0x6C1 + kind)) / 4;
+            int dither = Hash.Below(wx, wy, 0x6C2, 16);
+            if (swath + dither > 255 - look.Swaths / 2 + 8) body++;
+            else if (swath - dither < look.Swaths / 2 - 8) body--;
+        }
+        if (look.Blades > 0)
+        {
+            // A blade: two pixels down in a column, its pair of rows offset by the column, so blades never line up.
+            int shifted = wy + (int)(Hash.Bits(wx, 0, 0x6D1) & 1);
+            if (Hash.Below(wx, shifted >> 1, 0x6D0, 1000) < look.Blades)
+                return Pack(look.Tones[Math.Clamp((shifted & 1) == 0 ? body + 1 : body - 1, 0, look.Tones.Length - 1)]);
+        }
         int grain = Hash.Below(wx, wy, 0x5BEC, 1000);
-        return Pack(look.Tones[grain < look.Grain ? body + 1 : grain < look.Grain * 2 ? body - 1 : body]);
+        int tone = grain < look.Grain ? body + 1 : grain < look.Grain * 2 ? body - 1 : body;
+        return Pack(look.Tones[Math.Clamp(tone, 0, look.Tones.Length - 1)]);
     }
 
     // A pit: dark, with the cut edge of the ground north of it showing down its north side.
@@ -337,6 +379,7 @@ public static partial class TerrainPainter
                 if (a.IsWall(tx, ty)) continue;
                 ushort ground = a.Ground(tx, ty);
                 if (ground == Tiles.None) continue;
+                ground = TerrainLooks.Material(ground);
                 int x = (tx - tx0) * TS, y = (ty - ty0) * TS;
 
                 if (a.IsFaced(tx, ty - 1))
@@ -376,10 +419,12 @@ public static partial class TerrainPainter
     /// <summary>
     /// The small detail a tile of a kind of ground carries, or nothing. How many tiles carry one drifts over a
     /// few tiles, thick here and bare there. Two tiles side by side never carry the same one: a tile chooses
-    /// from the half of the list that goes with its place, as the squares of a chessboard go.
+    /// from the half of the list that goes with its place, as the squares of a chessboard go. A ground open to the
+    /// sky carries what the ground it is the open-air kind of would (TerrainLooks.Material).
     /// </summary>
     public static Decal? DetailOf(ushort ground, int tx, int ty)
     {
+        ground = TerrainLooks.Material(ground);
         GroundLook look = TerrainLooks.Ground(ground);
         if (look.Decals.Length == 0) return null;
         int density = Noise.Lattice(tx, ty, 2, 0xDECA + ground);

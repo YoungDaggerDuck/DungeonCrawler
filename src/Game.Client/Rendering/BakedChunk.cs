@@ -51,6 +51,12 @@ public sealed class BakedChunk
     /// <summary>Every tile in the chunk that gives light, in reading order.</summary>
     public List<StandingTile> Lights { get; } = [];
 
+    /// <summary>
+    /// The tiles of the chunk where a ray of daylight falls (decision 0072): ground open to the sky on an opening's north
+    /// rim (the tile north of it is not), one in three by a hash of its place (ChunkBaker.HasRay). In reading order.
+    /// </summary>
+    public List<(int X, int Y)> Rays { get; } = [];
+
     /// <summary>The last frame the chunk was drawn in: the one unseen the longest is let go first.</summary>
     public int LastSeen { get; set; }
 

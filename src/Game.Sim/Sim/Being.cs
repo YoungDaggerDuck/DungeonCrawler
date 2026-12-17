@@ -10,12 +10,14 @@ public enum Side
 {
     Player,
     Wild,
+    /// <summary>A critter's (decision 0074): hostile to none, and none to it.</summary>
+    Critter,
 }
 
 public static class Sides
 {
     /// <summary>The one small table every hit asks (engine guide §8.5): a being fights only those that are not its friends.</summary>
-    public static bool Hostile(Side a, Side b) => a != b;
+    public static bool Hostile(Side a, Side b) => a != b && a != Side.Critter && b != Side.Critter;
 }
 
 public abstract class Being

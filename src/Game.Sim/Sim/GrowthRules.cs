@@ -2,8 +2,9 @@
 // name a line gives looked up, its seconds made whole ticks, and anything that will not do refused with a sentence.
 // Growth and Building read only what this holds.
 //
-// Refused: a name that is no object (a timed tile, or what it becomes) or no ground (where it is planted); a timed
-// tile or what it becomes that blocks, since a timer must never trap a body nor close a way; a time under a tick,
+// Refused: a name that is no object (a timed tile, or what it becomes) or no ground (where it is planted); a line whose
+// tile and what it becomes stop feet differently (Blocks, Low), since a timer must never trap a body nor open or close
+// a way (decision 0076: a bare tree blooming blocks as it did); a time under a tick,
 // a most under the least, or more than a day of play; a tile with two lines; and a chain of lines that does not end, or
 // is longer than LongestChain, since a chunk that comes back fires at most that many for each of its timers.
 
@@ -35,6 +36,8 @@ public sealed class GrowthRules
             string line = $"The line of '{rule.Tile}'";
             TileKind tile = ObjectNamed(rule.Tile, line, "times");
             TileKind becomes = ObjectNamed(rule.Becomes, line, "becomes");
+            if (tile.Blocks != becomes.Blocks || tile.Low != becomes.Low)
+                throw Refused($"{line} times '{tile.Name}', which {Stops(tile)}, and becomes '{becomes.Name}', which {Stops(becomes)}: what grows never traps a body nor opens or closes a way.");
             if (!double.IsFinite(rule.After) || !double.IsFinite(rule.Within)) throw Refused($"{line} takes a time that is not a number.");
             if (rule.Within < rule.After) throw Refused($"{line} takes at most {rule.Within} s, which is less than its least, {rule.After} s.");
             if (rule.Within > Longest) throw Refused($"{line} takes more than a day of play.");
@@ -79,9 +82,11 @@ public sealed class GrowthRules
     static TileKind ObjectNamed(string name, string line, string does)
     {
         if (Tiles.Named(name) is not { Layer: TileLayer.Object } kind || kind.Id == Tiles.None) throw Refused($"{line} {does} '{name}', which is no object.");
-        if (kind.Blocks) throw Refused($"{line} {does} '{name}', which blocks: what grows never traps a body nor closes a way.");
         return kind;
     }
+
+    // What a thing does to feet, in words.
+    static string Stops(TileKind kind) => kind.Blocks ? (kind.Low ? "blocks low" : "blocks") : kind.Low ? "is low" : "stops nothing";
 
     static InvalidOperationException Refused(string sentence) => new($"The growth table will not do: {sentence}");
 }

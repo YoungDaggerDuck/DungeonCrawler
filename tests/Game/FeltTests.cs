@@ -239,4 +239,122 @@ public static class FeltTests
         for (int i = 0; i < 48 * 8; i++) play.World.SetTile(TileLayer.Ground, i % 48, 2 + i / 48, Tiles.RimstoneGround);
         Check.Equal(-1, felt.At(24, 24), "With neither felt and no plan, none is.");
     }
+
+    // The biome of places each natural place is felt as (decision 0073): a glade is a small meadow.
+    static readonly Dictionary<string, string> FeltAs = new()
+    {
+        ["glade"] = "meadow", ["meadow"] = "meadow", ["grove"] = "grove", ["skywell"] = "skywell", ["pond"] = "pond",
+    };
+
+    // What is felt on and round the natural places of a seed within a square of the start: how many tiles of a place
+    // with footing were asked of, how many round them off every place, and a sentence for each that was felt wrong; and
+    // the least score of each place's line on its own tiles, so the lines' AtLeast can be seen against it.
+    static (int Of, int Off, List<string> Wrong) FeltRound(int seed, int half, Dictionary<string, int>? least = null)
+    {
+        var plan = new Plan(seed);
+        List<Laid> places = [.. plan.PlacedIn(-half, -half, half - 1, half - 1).Where(l => FeltAs.ContainsKey(plan.Structures.All[l.Kind].Kind.Name))];
+        var wanted = new HashSet<(int, int)>();
+        var ofPlaces = new HashSet<(int, int)>();
+        foreach (Laid l in places)
+        {
+            for (int y = l.Y - 8; y < l.Y + l.Height + 8; y += 8)
+                for (int x = l.X - 8; x < l.X + l.Width + 8; x += 8)
+                    wanted.Add(ChunkOf((x, y)));
+            for (int y = 0; y < l.Height; y++)
+                for (int x = 0; x < l.Width; x++)
+                    if (l.Rows[y][x] != Letters.Keep) ofPlaces.Add((l.X + x, l.Y + y));
+        }
+        (World world, _, Felt felt) = Made(plan, wanted);
+        int of = 0, off = 0;
+        var wrong = new List<string>();
+        foreach (Laid l in places)
+        {
+            string name = plan.Structures.All[l.Kind].Kind.Name;
+            int expected = plan.Rules.IndexOf(FeltAs[name]);
+            for (int y = l.Y - 8; y < l.Y + l.Height + 8; y++)
+                for (int x = l.X - 8; x < l.X + l.Width + 8; x++)
+                {
+                    int at = felt.At(x, y);
+                    ushort ground = world.GetTile(TileLayer.Ground, x, y);
+                    string Why(string what)
+                    {
+                        string counts = string.Join(", ", plan.Rules.Biomes[expected].Kind.Felt!.Counts.Select(c => $"{c.Tile} {felt.Counted(expected, x, y, Tiles.Named(c.Tile)!.Id)}"));
+                        return $"seed {seed}: ({x}, {y}) {what} {name} at ({l.X}, {l.Y}), on {Tiles.Of(ground).Name}, is felt as {(at >= 0 ? plan.Rules.Biomes[at].Kind.Name : "nothing")}; {FeltAs[name]}'s counts within reach: {counts}";
+                    }
+                    if (ofPlaces.Contains((x, y)))
+                    {
+                        if (!l.Covers(x, y)) continue; // another place's, asked of with its own
+                        if (Tiles.NoFooting(ground) || world.GetTile(TileLayer.Wall, x, y) != Tiles.None ||
+                            Tiles.Of(world.GetTile(TileLayer.Object, x, y)).Blocks) continue;
+                        of++;
+                        if (at != expected) wrong.Add(Why("of the"));
+                        if (least != null)
+                        {
+                            int score = felt.Score(expected, x, y);
+                            least[FeltAs[name]] = Math.Min(least.GetValueOrDefault(FeltAs[name], int.MaxValue), score);
+                        }
+                    }
+                    else
+                    {
+                        off++;
+                        if (at >= 0 && plan.Rules.Biomes[at].OfPlaces) wrong.Add(Why("off every place, beside the"));
+                    }
+                }
+        }
+        return (of, off, wrong);
+    }
+
+    [Test]
+    public static void APlaceIsFeltOnItsOwnGroundAndNowhereElse()
+    {
+        // Every tile of a natural place that feet stand on is felt as its place, and no tile off every place is felt as
+        // one, round every place of the first area and the ring beyond it.
+        foreach (int seed in Seeds)
+        {
+            (int of, int off, List<string> wrong) = FeltRound(seed, 1024);
+            Console.WriteLine($"    seed {seed}: {of} tiles of places stood on, {off} round them; {wrong.Count} felt wrong");
+            foreach (string why in wrong.Take(8)) Console.WriteLine($"      {why}");
+            Check.That(of > 2000, $"Seed {seed} holds places to feel ({of} tiles of them).");
+            Check.That(wrong.Count == 0, $"Seed {seed}: every place is felt on its own ground and nowhere else ({wrong.Count} tiles felt wrong).");
+        }
+
+        // A field of sky grass made by hand is felt as a meadow: it is the tiles that say, not where a place was laid.
+        // Grass alone, with no sky over any of it, is no meadow; sky grass with petalfall in it is a grove.
+        var rows = new string[24];
+        for (int y = 0; y < rows.Length; y++)
+            rows[y] = y < 4 || y >= 20 ? new string('.', 42) : "...." + new string('"', 3) + new string('^', 12) + new string('"', 3) + "......" + new string('^', 6) + new string('\'', 2) + new string('^', 4) + "..";
+        var play = new Play(new TextMap(rows));
+        Felt field = play.Session.Felt;
+        BiomeRules rules = play.Session.Rules;
+        Check.Equal(rules.IndexOf("meadow"), field.At(12, 12), "A field of sky grass is felt as a meadow.");
+        Check.Equal(rules.IndexOf("meadow"), field.At(5, 12), "So is the grass at its fringe.");
+        Check.That(field.At(2, 12) < 0 || !rules.Biomes[field.At(2, 12)].OfPlaces, "The earth beside it is no place.");
+        Check.Equal(rules.IndexOf("grove"), field.At(31, 12), "Sky grass with petalfall in it is a grove.");
+        for (int y = 4; y < 20; y++)
+            for (int x = 7; x < 19; x++)
+                play.World.SetTile(TileLayer.Ground, x, y, Tiles.Grass);
+        Check.That(field.At(12, 12) != rules.IndexOf("meadow"), "Grass with no sky over any of it is no meadow.");
+    }
+
+    [Test]
+    public static void FeltRoundThePlacesOfThirtySeeds()
+    {
+        // The probe the felt lines' AtLeast were set from: over 30 seeds, how many tiles of a place are felt as another
+        // place, or as none, each with its reason; and how many off every place are felt as one.
+        int of = 0, off = 0;
+        var wrong = new List<string>();
+        var least = new Dictionary<string, int>();
+        for (int seed = 100; seed < 130; seed++)
+        {
+            (int o, int f, List<string> w) = FeltRound(seed, 512, least);
+            (of, off) = (of + o, off + f);
+            wrong.AddRange(w);
+        }
+        Console.WriteLine($"    30 seeds: {of} tiles of places stood on, {off} round them; {wrong.Count} felt wrong");
+        foreach (string why in wrong.Take(20)) Console.WriteLine($"      {why}");
+        var rules = new Plan(1).Rules;
+        Console.WriteLine("    the least score of each line on its own place's tiles, against its AtLeast: " +
+            string.Join(", ", least.Select(l => $"{l.Key} {l.Value} ({rules.Biomes[rules.IndexOf(l.Key)].Kind.Felt!.AtLeast})")));
+        Check.That(wrong.Count == 0, $"Over 30 seeds no tile of a place is felt as another, or as none, and none off them as one ({wrong.Count}).");
+    }
 }

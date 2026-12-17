@@ -67,7 +67,7 @@ public static class StructureTests
             Check.Equal(meant, Letters.Lay(c, hollows), $"And laid in the first area.");
             Check.Equal(meant, Letters.Lay(c, mossdeep), $"And laid in mossdeep.");
         }
-        Check.Equal(18, fixedLetters, "Every fixed letter of the text maps is in the table.");
+        Check.Equal(25, fixedLetters, "Every fixed letter of the text maps is in the table: natural places' seven grounds among them.");
 
         // Letters relative to a biome mean that biome's own, and in a text map are only marks on earth ground.
         Check.Equal((Tiles.EarthGround, Tiles.EarthWall, Tiles.None), Letters.Lay('W', hollows), "W is the first area's wall, earth on its own ground.");
@@ -161,10 +161,16 @@ public static class StructureTests
         for (int seed = 1; seed <= 600; seed++)
         {
             var plan = new Plan(seed);
+            // Every structure built by hand fits somewhere; a natural place, broad and round, may find no room in a seed's
+            // first area (PlaceTests.EveryPlaceStandsWhereItsRulesSay holds how often it does).
             foreach (StructureRule rule in plan.Structures.All)
                 foreach ((int biome, int count, _) in rule.Sites)
                     if (plan.Rules.Biomes[biome].Zone == 0)
-                        Check.Equal(count, plan.Placed.Count(l => l.Kind == rule.Index && l.Biome == biome), $"Seed {seed}: the plan places its {count} {rule.Kind.Name}s in {plan.Rules.Biomes[biome].Kind.Name}.");
+                    {
+                        int placed = plan.Placed.Count(l => l.Kind == rule.Index && l.Biome == biome);
+                        if (rule.Kind.Form == StructureForm.Ringed) Check.That(placed <= count, $"Seed {seed}: the plan places at most {count} {rule.Kind.Name}s in {plan.Rules.Biomes[biome].Kind.Name}.");
+                        else Check.Equal(count, placed, $"Seed {seed}: the plan places its {count} {rule.Kind.Name}s in {plan.Rules.Biomes[biome].Kind.Name}.");
+                    }
 
             var doors = new HashSet<(int, int)>(plan.Placed.SelectMany(l => l.Doors).Select(d => d.Out(Plan.DoorStep)));
             foreach (Laid laid in plan.Placed.Where(l => !plan.Keys.Any(k => k.Laid == l)))

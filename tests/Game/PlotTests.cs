@@ -206,5 +206,8 @@ public static class PlotTests
     // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be: each
     // tile at most once for ground (the joining's memo), its doors' edges, each structure's tries and clearings; and a
     // few places, each joined by the first bend from the nearest place that goes clear, mostly the first tried.
-    const int MeanAsked = 350, MostAsked = 2_000, MeanTested = 400, MostTested = 2_500;
+    // Generation 61 (natural places, decision 0070): asked 233 on the mean and 2,046 at most (a plot that rolls a meadow,
+    // a grove and a pond asks the edges of their broad rectangles on every try), tested 203 and 983; the most asked raised
+    // on purpose to about twice that.
+    const int MeanAsked = 350, MostAsked = 4_000, MeanTested = 400, MostTested = 2_500;
 }

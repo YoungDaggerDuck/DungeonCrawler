@@ -45,13 +45,96 @@ public static class ArtTests
         var baked = new BakedChunk(0, 0);
         ChunkBaker.Bake(Room.ToWorld(), baked);
         pictures.Add(("room's walls", baked.Walls));
-        for (int f = 0; f < ObjectArt.TorchFrames; f++) pictures.Add(("torch", art.Object(Tiles.Torch, f).Colour));
-        pictures.Add(("fence", art.Object(Tiles.Fence).Colour));
+        // Every object, in every frame: what stands is cut out, and what lies flat is painted with the ground in whole pixels too.
+        foreach (TileKind kind in Tiles.All.Where(k => k.Layer == TileLayer.Object && k.Id != Tiles.None))
+            for (int f = 0; f < ObjectArt.Pictures(kind.Id); f++) pictures.Add((kind.Name, art.Object(kind.Id, f).Colour));
         foreach (Facing facing in Enum.GetValues<Facing>()) pictures.Add(($"figure {facing}", art.Figure(FigureLook.Player, facing)));
 
         foreach (var (name, picture) in pictures)
             foreach (uint pixel in picture.Pixels)
                 Check.That(pixel >> 24 is 0 or 255, $"Every pixel of the {name} is wholly there or wholly not, because the cut-out pass keeps a pixel or drops it.");
+    }
+
+    [Test]
+    public static void AGroundAndItsSkyKindAreOneMaterial()
+    {
+        // A field of one ground, and the same field with every other tile in a chessboard its open-air kind (decision
+        // 0072): the same pixels, grain, patches and details and all. With the salt of each tile's own kind, they differ.
+        foreach ((ushort ground, ushort sky) in new[] { (Tiles.Grass, Tiles.SkyGrass), (Tiles.Silt, Tiles.SkySilt) })
+        {
+            Check.Equal(ground, TerrainLooks.Material(sky), $"{Tiles.Of(sky).Name} is of the material of {Tiles.Of(ground).Name}.");
+            Check.Equal(Tiles.Of(ground).Rank, Tiles.Of(sky).Rank, "They rank alike, so no rim is drawn between them.");
+            World one = new World(0), both = new World(0);
+            foreach (World world in new[] { one, both })
+                for (int cy = 0; cy < 2; cy++)
+                    for (int cx = 0; cx < 2; cx++) world.AddChunk(new Chunk(cx, cy));
+            for (int y = 0; y < 32; y++)
+                for (int x = 0; x < 32; x++)
+                {
+                    one.SetTile(TileLayer.Ground, x, y, ground);
+                    both.SetTile(TileLayer.Ground, x, y, ((x + y) & 1) == 0 ? ground : sky);
+                }
+            var a = new PixelCanvas(24 * Look.TS, 24 * Look.TS);
+            var b = new PixelCanvas(24 * Look.TS, 24 * Look.TS);
+            TerrainPainter.PaintGround(one, a, 4, 4, 4, 4, 27, 27);
+            TerrainPainter.PaintGround(both, b, 4, 4, 4, 4, 27, 27);
+            int differ = 0;
+            for (int i = 0; i < a.Pixels.Length; i++)
+                if (a.Pixels[i] != b.Pixels[i]) differ++;
+            Check.Equal(0, differ, $"A field of {Tiles.Of(ground).Name} half of it under the sky is painted as one of {Tiles.Of(ground).Name} alone.");
+        }
+    }
+
+    [Test]
+    public static void NoTwoFlowerTilesSideBySideAreTheSamePicture()
+    {
+        // A field of 40 by 40 tiles of flowers: a tile's picture is its design and mirroring by its place, and two side by
+        // side never show the same one (decision 0076). Every design is used, and so is its mirror.
+        var used = new HashSet<int>();
+        for (int y = -20; y < 20; y++)
+            for (int x = -20; x < 20; x++)
+            {
+                int here = ObjectArt.PictureAt(Tiles.Flowers, x, y, 0);
+                used.Add(here);
+                Check.That(ObjectArt.PictureAt(Tiles.Flowers, x + 1, y, 0) != here && ObjectArt.PictureAt(Tiles.Flowers, x, y + 1, 0) != here,
+                    $"The flowers at ({x}, {y}) are not the picture of those beside them.");
+                Check.That(ObjectArt.PictureAt(Tiles.FlowerStems, x + 1, y, 0) != ObjectArt.PictureAt(Tiles.FlowerStems, x, y, 0), "Nor their stems.");
+            }
+        Check.Equal(ObjectArt.Pictures(Tiles.Flowers), used.Count, "Every design of flowers is used, as it is and mirrored.");
+
+        // Trees are never side by side: each design comes as often as the next over a field (review 1, S5), and a bare
+        // tree shows the design the tree in bloom at its place showed.
+        var trees = new int[ObjectArt.TreeDesigns];
+        for (int y = -100; y < 100; y++)
+            for (int x = -100; x < 100; x++)
+            {
+                int design = ObjectArt.PictureAt(Tiles.BlossomTree, x, y, 0) / ObjectArt.Frames(Tiles.BlossomTree);
+                trees[design]++;
+                if (x % 17 == 0) Check.Equal(design, ObjectArt.PictureAt(Tiles.BareTree, x, y, 0), $"The bare tree at ({x}, {y}) shows the design of the tree in bloom there.");
+            }
+        Check.That(trees.All(n => Math.Abs(n - 40_000.0 / trees.Length) < 0.03 * 40_000), $"Each design of tree is a third of a field ({string.Join(", ", trees)}).");
+
+        // A flower at a wall's foot lies in its shadow as the floor does: each pixel stays of its own ramp, a step or two down.
+        World world = new TextMap("eee", "e^e", "^^^").ToWorld();
+        world.SetTile(TileLayer.Object, 1, 1, Tiles.Flowers);
+        var ground = new PixelCanvas(3 * Look.TS, 3 * Look.TS);
+        TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 2, 2);
+        Picture flower = new ArtLibrary().Object(Tiles.Flowers, ObjectArt.PictureAt(Tiles.Flowers, 1, 1, 0));
+        (int sx, int sy) = ObjectArt.FlatSpot(flower);
+        Rgba[][] ramps = [Palette.Leaf, Palette.Bloom, Palette.Bone, Palette.Flame, Palette.Wood];
+        int stepped = 0;
+        for (int v = 0; v < flower.Height; v++)
+            for (int u = 0; u < flower.Width; u++)
+            {
+                Rgba c = flower.Colour.GetPixel(u, v);
+                if (c.A == 0) continue;
+                Rgba painted = ground.GetPixel(Look.TS + sx + u, Look.TS + sy + v);
+                Rgba[] ramp = ramps.First(r => r.Contains(c));
+                int i = Array.IndexOf(ramp, c), at = Array.IndexOf(ramp, painted);
+                Check.That(at >= 0 && at <= i && i - at <= 2, $"A pixel of the flowers in the wall's shadow is of its own ramp, a step or two down ({c} painted {painted}).");
+                if (at < i) stepped++;
+            }
+        Check.That(stepped > 0, $"Some of the flowers at the wall's foot are in its shadow ({stepped} pixels).");
     }
 
     [Test]

@@ -22,21 +22,23 @@ public sealed class ArtLibrary
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(string Look, Facing Facing, bool Mirrored), PixelCanvas> figures = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
-    readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored), Picture> creatures = [];
+    readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, int Frame), Picture> creatures = [];
     readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
     readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<int, PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
+    readonly PixelCanvas[] petals = [.. Enumerable.Range(0, ObjectArt.PetalLooks).Select(ObjectArt.Petal)];
+    readonly Dictionary<(int Length, int Width, Rgba Colour), PixelCanvas> rays = [];
     readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
     public int Painted { get; private set; }
 
-    /// <summary>An object, in the frame its clock is at.</summary>
+    /// <summary>An object, by the number of its picture: its design, mirroring and frame (ObjectArt.PictureAt).</summary>
     public Picture Object(ushort kind, int frame = 0)
     {
-        frame %= ObjectArt.Frames(kind);
+        frame %= ObjectArt.Pictures(kind);
         if (!objects.TryGetValue((kind, frame), out Picture? picture))
         {
             objects[(kind, frame)] = picture = ObjectArt.Paint(kind, frame);
@@ -79,19 +81,19 @@ public sealed class ArtLibrary
         return picture;
     }
 
-    /// <summary>A creature, in one of its three facings. A sideways one faces east unless it is mirrored.</summary>
-    public Picture Creature(ushort kind, Facing facing, bool mirrored = false)
+    /// <summary>A creature, in one of its three facings and one of its frames (CreatureArt.Frames). A sideways one faces east unless it is mirrored.</summary>
+    public Picture Creature(ushort kind, Facing facing, bool mirrored = false, int frame = 0)
     {
-        if (!creatures.TryGetValue((kind, facing, mirrored), out Picture? picture))
+        if (!creatures.TryGetValue((kind, facing, mirrored, frame), out Picture? picture))
         {
-            if (!mirrored) picture = CreatureArt.Paint(kind, facing);
+            if (!mirrored) picture = CreatureArt.Paint(kind, facing, frame);
             else
             {
-                Picture unmirrored = Creature(kind, facing);
+                Picture unmirrored = Creature(kind, facing, frame: frame);
                 picture = new Picture(Sprites.Mirrored(unmirrored.Colour), unmirrored.Width - 1 - unmirrored.OriginX, unmirrored.OriginY,
                     unmirrored.Glow == null ? null : Sprites.Mirrored(unmirrored.Glow)) { ShadowWidth = unmirrored.ShadowWidth };
             }
-            creatures[(kind, facing, mirrored)] = picture;
+            creatures[(kind, facing, mirrored, frame)] = picture;
             Painted++;
         }
         return picture;
@@ -165,6 +167,9 @@ public sealed class ArtLibrary
         return picture;
     }
 
+    /// <summary>A petal in the air (decision 0076), one of ObjectArt.PetalLooks, painted once.</summary>
+    public PixelCanvas Petal(int look) => petals[(look % petals.Length + petals.Length) % petals.Length];
+
     /// <summary>The soft shadow on the ground under something that stands, for a thing this many pixels wide.</summary>
     public PixelCanvas Shadow(int width)
     {
@@ -213,6 +218,44 @@ public sealed class ArtLibrary
                 }
             }
             halos[(radius, colour)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>
+    /// A ray of daylight falling through an opening's rim (decision 0072): a soft, broad shaft slanting from the upper
+    /// left, a pixel across for every three down, so many art pixels long and wide, in a colour (the sun's), to be added with Lighter. It
+    /// is brightest along its middle and fades out at both ends; painted in steps with a checked edge between one step
+    /// and the next, as a halo is, so that it keeps the grain of the art.
+    /// </summary>
+    public PixelCanvas Ray(int length, int width, Rgba colour)
+    {
+        if (!rays.TryGetValue((length, width, colour), out PixelCanvas? picture))
+        {
+            // Even each way, so that its middle falls on a whole art pixel where it is drawn round its middle.
+            int wide = (length / 3 + width + 1) & ~1;
+            int high = (length + 1) & ~1;
+            picture = new PixelCanvas(wide, high);
+            const int steps = 4, peak = 36;
+            double half = width / 2.0;
+            for (int y = 0; y < high; y++)
+            {
+                double along = (y + 0.5) / high;                   // 0 at its top, 1 at its foot on the rim
+                double mid = half + (y + 0.5) / 3;                   // where its middle is on this row
+                double ends = Math.Min(1, Math.Min(along / 0.6, (1 - along) / 0.12));
+                for (int x = 0; x < wide; x++)
+                {
+                    double across = Math.Abs(x + 0.5 - mid) / half;
+                    if (across >= 1) continue;
+                    double level = (1 - across * across) * ends * steps;
+                    int step = (int)level;
+                    if (level - step > 0.5 && (x + y) % 2 == 0) step++;
+                    int alpha = Math.Min(steps, step) * peak / steps;
+                    if (alpha > 0) picture.SetPixel(x, y, colour.WithAlpha((byte)alpha));
+                }
+            }
+            rays[(length, width, colour)] = picture;
             Painted++;
         }
         return picture;

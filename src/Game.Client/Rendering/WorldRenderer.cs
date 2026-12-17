@@ -8,7 +8,8 @@
 //  4  light           Off     the light picture, multiplied over passes 1 to 3
 //  5  standing        Cut     objects and movers, each lit by its vertex colour, hidden where a wall is nearer
 //  6  glow            Read    each thing's glow picture, at its owner's depth, unlit
-//  7  halos           Off     a soft disc round each light, added with Lighter
+//  7  halos           Off     a soft disc round each light, and a ray of daylight at an opening's north rim (decision
+//                             0072), added with Lighter
 //  8  marks           Off     what is drawn over the world, unlit: the aimed tile, cracks over what is dug
 //  9  beyond shown    Off     past Spawning.Shown tiles from the player, the dark of what is not seen (decision 0062)
 //
@@ -73,6 +74,15 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>No light reaches further than this many tiles: the pad round the view that sources are gathered from.</summary>
     public const int FurthestReach = 10;
 
+    /// <summary>
+    /// How many tiles past those that can show the light field begins: one for the blend between tiles and three for the
+    /// bounce, which carries the light on any floor three steps (a torch's round a corner, from tiles that may lie past
+    /// the view), so that the light of every tile that shows is the same whichever view shows it. The day round an
+    /// opening needs none of it: the sky is read Daylight.Deep tiles past the field, and that day is laid after the bounce
+    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4.
+    /// </summary>
+    public const int LightMargin = 4;
+
     readonly World world;
     readonly Renderer2D renderer;
     readonly ArtLibrary art;
@@ -115,6 +125,9 @@ public sealed class WorldRenderer : IDisposable
 
     /// <summary>Quads drawn in the standing pass of the last frame: objects and movers.</summary>
     public int StandingDrawn { get; private set; }
+
+    /// <summary>Rays of daylight drawn in the last frame (decision 0072): a quad each.</summary>
+    public int RaysDrawn { get; private set; }
 
     /// <summary>Rows of walls drawn in the last frame: one piece for each row of a chunk's tiles that holds a wall.</summary>
     public int WallRowsDrawn { get; private set; }
@@ -253,7 +266,12 @@ public sealed class WorldRenderer : IDisposable
                 if (Baked(cx, cy) is { } chunk) seen.Add(chunk);
 
         halos.Clear();
-        if (Lit) WorkOutLight(view, clock, lights, tx0, ty0, tx1, ty1);
+        RaysDrawn = 0;
+        if (Lit)
+        {
+            WorkOutLight(view, clock, lights, tx0, ty0, tx1, ty1);
+            GatherRays(view, clock, tx0, ty0, tx1, ty1);
+        }
 
         // Pass 1, the ground: behind everything, all at one height, drawn in order with no depth.
         renderer.Depth = DepthMode.Off;
@@ -268,7 +286,7 @@ public sealed class WorldRenderer : IDisposable
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
                 if (picture.ShadowWidth <= 0) continue;
                 PixelCanvas shadow = art.Shadow(picture.ShadowWidth);
                 // Under its foot: the middle of the tile across, and where its picture ends down the screen.
@@ -311,18 +329,36 @@ public sealed class WorldRenderer : IDisposable
 
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
         standing.Clear();
+        PetalsDrawn = 0;
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
                 standing.Add(new Standing
                 {
                     Picture = picture.Colour, Glow = picture.Glow, Sw = picture.Width, Sh = picture.Height,
                     Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS,
                     Light = Lit ? light.FloorAt(obj.X + 0.5, obj.Y + 0.5) : Rgba.White,
                 });
+                // Petals in the air (decision 0076): each stands on the base line of the grass it will land on, so it is
+                // in front of what is north of that and behind what is south, and is lit as the ground there is. A tree
+                // held still (CrownsSway) sheds none.
+                for (int p = 0; CrownsSway && p < ObjectArt.Sheds(obj.Kind); p++)
+                {
+                    (double across, double lands, double height, bool shown) = ObjectArt.PetalAt(obj.X, obj.Y, p, clock);
+                    if (!shown) continue;
+                    PixelCanvas petal = art.Petal(p);
+                    double gx = (obj.X + 0.5) * TS + across, gy = (obj.Y + 1) * TS + lands;
+                    standing.Add(new Standing
+                    {
+                        Picture = petal, Sw = petal.Width, Sh = petal.Height,
+                        Dx = view.MoverX(gx), Dy = view.MoverY(gy - height) - petal.Height * s, BaseY = gy,
+                        Light = Lit ? light.FloorAt(gx / TS, gy / TS) : Rgba.White,
+                    });
+                    PetalsDrawn++;
+                }
             }
         }
         ordered.Clear();
@@ -424,8 +460,8 @@ public sealed class WorldRenderer : IDisposable
     void WorkOutLight(in View view, double clock, ReadOnlySpan<MovingLight> lights, int tx0, int ty0, int tx1, int ty1)
     {
         int s = view.S;
-        // One tile more all round, for blending between the middles of tiles at the rim.
-        light.Begin(world, tx0 - 1, ty0 - 1, tx1 - tx0 + 3, ty1 - ty0 + 3);
+        // A margin all round: a tile for blending between the middles of tiles at the rim, and three for the bounces.
+        light.Begin(world, tx0 - LightMargin, ty0 - LightMargin, tx1 - tx0 + 1 + 2 * LightMargin, ty1 - ty0 + 1 + 2 * LightMargin);
 
         // Still sources come from the chunks' lists, out to the furthest reach past the tiles that can show.
         int cx0 = Num.FloorDiv(tx0 - FurthestReach, Chunk.Size), cx1 = Num.FloorDiv(tx1 + FurthestReach, Chunk.Size);
@@ -439,7 +475,7 @@ public sealed class WorldRenderer : IDisposable
                 {
                     LightKind kind = Tiles.Of(source.Kind).Light!;
                     double reach = Math.Min(kind.Reach, FurthestReach);
-                    if (source.X + reach < tx0 - 1 || source.X - reach > tx1 + 2 || source.Y + reach < ty0 - 1 || source.Y - reach > ty1 + 2) continue;
+                    if (source.X + reach < tx0 - LightMargin || source.X - reach > tx1 + LightMargin + 1 || source.Y + reach < ty0 - LightMargin || source.Y - reach > ty1 + LightMargin + 1) continue;
                     if (!stamps.TryGetValue((source.X, source.Y), out LightStamp? stamp))
                     {
                         stamp = new LightStamp();
@@ -451,16 +487,15 @@ public sealed class WorldRenderer : IDisposable
                     double strength = 1 + kind.Flicker * (Noise.VNoise(clock * 6.5, Hash.Below(source.X, source.Y, 0x7F1A, 1000), 0x11) * 2 - 1);
                     light.Add(stamp, kind.Colour, strength);
 
-                    Picture picture = art.Object(source.Kind, ObjectFrame(source.Kind, source.X, source.Y, clock));
+                    Picture picture = art.Object(source.Kind, ObjectFrame(source.Kind, source.X, source.Y, clock, CrownsSway));
                     if (picture.GlowCentre is { } centre)
                     {
-                        halos.Add(new Halo
-                        {
-                            Picture = art.Halo(HaloRadius, HaloColour),
-                            X = view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s,
-                            Y = view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s,
-                            Strength = 0.85 * strength,
-                        });
+                        // Where the glow is: on a picture that stands on its foot, or one laid flat in its tile (FlatSpot).
+                        (int hx, int hy) = Tiles.Of(source.Kind).Flat
+                            ? (view.TileX(source.X) + (ObjectArt.FlatSpot(picture).X + centre.X) * s, view.TileY(source.Y) + (ObjectArt.FlatSpot(picture).Y + centre.Y) * s)
+                            : (view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s, view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s);
+                        (int radius, Rgba colour) = ObjectArt.Halo(source.Kind);
+                        halos.Add(new Halo { Picture = art.Halo(radius, colour), X = hx, Y = hy, Strength = 0.85 * strength });
                     }
                 }
             }
@@ -485,12 +520,43 @@ public sealed class WorldRenderer : IDisposable
                 });
         }
 
+        // The day, where the ground lies open to the sky (decision 0072): no stamp, nothing kept.
+        light.AddDaylight(clock);
         light.Finish();
     }
 
-    /// <summary>The radius of the glow in the air round a flame, in art pixels, and its colour.</summary>
-    public const int HaloRadius = 15;
-    public static readonly Rgba HaloColour = new(255, 150, 60);
+    // The rays of daylight at the north rims of openings among the tiles that can show (decision 0072): each a soft streak
+    // from the upper left whose foot is the rim tile's middle, so it crosses the ground north of the opening, where light
+    // through a hole in the roof shows. Its length and width are its place's, and its strength breathes slowly by the clock.
+    void GatherRays(in View view, double clock, int tx0, int ty0, int tx1, int ty1)
+    {
+        int s = view.S;
+        foreach (BakedChunk chunk in seen)
+        {
+            foreach ((int x, int y) in chunk.Rays)
+            {
+                if (x < tx0 || x > tx1 || y < ty0 || y > ty1) continue;
+                int length = RayShortest + 2 * Hash.Below(x, y, 0x5A7B, (RayLongest - RayShortest) / 2 + 1), width = RayNarrowest + Hash.Below(x, y, 0x5A7C, 4);
+                PixelCanvas picture = art.Ray(length, width, Daylight.Sun);
+                int footX = view.TileX(x) + TS / 2 * s, footY = view.TileY(y) + TS / 2 * s;
+                double breath = 0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1);
+                halos.Add(new Halo
+                {
+                    Picture = picture,
+                    X = footX - (picture.Width / 2 - width / 2) * s, Y = footY - picture.Height / 2 * s,
+                    Strength = breath * Daylight.Strength,
+                });
+                RaysDrawn++;
+            }
+        }
+    }
+
+    /// <summary>How long a ray of daylight is, in art pixels, at the least and at the most, and how wide at the least (four more at most).</summary>
+    public const int RayShortest = 40, RayLongest = 56, RayNarrowest = 12;
+
+    /// <summary>The radius of the glow in the air round a flame, in art pixels, and its colour (ObjectArt.Halo's for a flame).</summary>
+    public const int HaloRadius = ObjectArt.FlameHaloRadius;
+    public static readonly Rgba HaloColour = ObjectArt.FlameHaloColour;
 
     // Keeps the grain: the light picture, four pixels to a tile, is drawn smoothed into a canvas of one dot to
     // an art pixel, the size of the view. That canvas is then drawn over the ground at x S with point sampling
@@ -524,13 +590,38 @@ public sealed class WorldRenderer : IDisposable
         renderer.Blend = BlendMode.SourceOver;
     }
 
-    /// <summary>Which frame of its picture an object is in: from the clock and its place, so nothing is stored (engine guide §5.10).</summary>
-    public static int ObjectFrame(ushort kind, int x, int y, double clock)
+    /// <summary>
+    /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the
+    /// clock and its place, so nothing is stored (engine guide §5.10).
+    /// </summary>
+    public static int ObjectFrame(ushort kind, int x, int y, double clock, bool sway = true)
     {
-        int frames = ObjectArt.Frames(kind);
-        if (frames <= 1) return 0;
-        return (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+        int frames = ObjectArt.Frames(kind), frame;
+        if (frames <= 1) frame = 0;
+        else if (ObjectArt.Sways(kind))
+        {
+            // A crown: left, middle, right, middle, a step every SwayStep seconds, each tree out of step with the next.
+            int step = (int)((Math.Floor(clock / SwayStep) + Hash.Below(x, y, 0xC404, 4)) % 4);
+            frame = sway ? (step == 3 ? 1 : step) : 1;
+        }
+        else frame = (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+        return ObjectArt.PictureAt(kind, x, y, frame);
     }
+
+    /// <summary>Halos drawn in the last frame: the glow in the air round each light.</summary>
+    public int HalosDrawn => halos.Count;
+
+    /// <summary>Petals in the air drawn in the last frame: three a blossom tree in view at the most.</summary>
+    public int PetalsDrawn { get; private set; }
+
+    /// <summary>Seconds a crown that sways holds each of its frames (decision 0076).</summary>
+    public const double SwayStep = 0.9;
+
+    /// <summary>
+    /// Whether the crowns of trees sway by the clock (decision 0076): the game's setting (Look.CrownsSway), which a
+    /// renderer may be made with otherwise. Held still, a crown shows its middle frame and sheds no petals in the air.
+    /// </summary>
+    public bool CrownsSway { get; init; } = Look.CrownsSway;
 
     /// <summary>
     /// With time to spare, paints a strip of one chunk that is about to come into view: just outside it, on

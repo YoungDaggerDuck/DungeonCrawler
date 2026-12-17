@@ -64,17 +64,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x11280C9641AB3641UL), (-1, 0xC906E21CCE07B5C2UL), (1, 0x3CC0397E9338D32DUL), (2, 0x1DBBC40318DE3BF8UL),
-        (3, 0x40137A16DA67C765UL), (7, 0xFC6A48C55E13D3ECUL), (42, 0x961D5AB28B1ADDE8UL), (123, 0xBD56400916D652A5UL),
-        (2026, 0x2B63680B61360CD1UL), (31337, 0x4C3C3776EA6A0EF7UL), (65536, 0x3280B8A3C3FC0289UL), (int.MaxValue, 0x1141AC22C2D38AC5UL),
+        (0, 0x8FEBCAED8E7BECD6UL), (-1, 0x149E94D033CB596AUL), (1, 0x9FD4C2CD09BDE35BUL), (2, 0xCFC05DEC3CE952CFUL),
+        (3, 0x87BC62DF7A659012UL), (7, 0x897F28B06829161EUL), (42, 0x07AA59ECE278C78BUL), (123, 0x3B17352E0641CF08UL),
+        (2026, 0xDE23BF56E8395839UL), (31337, 0x7F0859A91E9ECF88UL), (65536, 0x95A2A31B0B81D27EUL), (int.MaxValue, 0x277215BAA680CFA2UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 41;
+    const int PinnedAt = 63;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; decisions 0050 and 0062), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; decisions 0050, 0062 and 0070), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -149,6 +149,26 @@ public static class GenTests
         (Tiles.Ash, Tiles.None, Tiles.LooseStones) => 'A',
         (Tiles.Ash, Tiles.None, Tiles.Torch) => 'X',
         (Tiles.StoneGround, Tiles.None, Tiles.Glowcap) => 'Y',
+        // Natural places (decision 0070).
+        (Tiles.Silt, Tiles.None, Tiles.None) => '_',
+        (Tiles.Silt, Tiles.None, Tiles.Reeds) => 'i',
+        (Tiles.StillWater, Tiles.None, Tiles.None) => '~',
+        (Tiles.StillWater, Tiles.None, Tiles.PaleLily) => 'l',
+        (Tiles.Grass, Tiles.None, Tiles.None) => '"',
+        (Tiles.SkyGrass, Tiles.None, Tiles.None) => '^',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Flowers) => 'v',
+        (Tiles.SkyGrass, Tiles.None, Tiles.BlossomTree) => 'y',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Greatfern) => 'x',
+        (Tiles.SkyPetalfall, Tiles.None, Tiles.None) => '\'',
+        (Tiles.SkyPetalfall, Tiles.None, Tiles.BlossomTree) => 'Z',
+        (Tiles.SkySilt, Tiles.None, Tiles.None) => '-',
+        (Tiles.SkySilt, Tiles.None, Tiles.Reeds) => 'I',
+        (Tiles.SpringWater, Tiles.None, Tiles.None) => '=',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LeafTree) => 'u',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Boulder) => 'z',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Bush) => 'c',
+        (Tiles.SkyGrass, Tiles.None, Tiles.TallGrass) => 'w',
+        (Tiles.SkySilt, Tiles.None, Tiles.Fanleaf) => 'U',
         _ => '?',
     };
 

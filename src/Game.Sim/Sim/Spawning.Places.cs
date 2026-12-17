@@ -3,7 +3,10 @@
 // hold at the place and whose roll passes. A line whose conditions fail draws nothing. The conditions are the felt
 // biome (Felt), the ground, a wall among the eight round, the light (Census.Lit), the distance from the world's
 // centre, the time of play, the structure the place is inside (Plan.StructureAt), the line's cap of roaming creatures
-// of its kind, and its crowd of creatures of any kind round the place.
+// of its kind, the room left in its purse (critters have their own, decision 0074), its crowd of creatures of its
+// sort round the place (critters for a critter's line, every other creature for any other), and for a line of a place
+// the most of its kind roaming at the place (PlaceMost: on the line's grounds within its PlaceReach, the place's whole
+// breadth).
 
 using Engine;
 using Game.Content;
@@ -50,8 +53,8 @@ public sealed partial class Spawning
     // Whether a line's conditions hold at a place: everything but its roll. It draws nothing.
     bool Holds(SpawnLine line, int x, int y)
     {
-        if (s.Clock < line.After || roaming[line.Creature] >= line.Cap) return false;
-        return Fits(line, x, y) && Crowded(x, y) < line.Crowd;
+        if (!Ready(line)) return false;
+        return Fits(line, x, y) && Crowded(x, y, line.Critter) < line.Crowd && (line.PlaceMost == 0 || AtPlace(line, x, y) < line.PlaceMost);
     }
 
     // Whether what a line asks of a tile holds there: its felt biome, its ground, a wall beside, its light, its
@@ -77,13 +80,33 @@ public sealed partial class Spawning
         return false;
     }
 
-    // How many creatures of any kind, guardians too, stand within CrowdReach of a place, across or down.
-    int Crowded(int x, int y)
+    // How many roaming creatures of a line's kind stand on its own grounds within its PlaceReach of a place, across or
+    // down: the line's count against its PlaceMost. The reach is the breadth of the place, so every one on the place
+    // counts wherever the try is; one of another place on other grounds (a grove's wings on its petalfall, by a meadow)
+    // does not (review 2, S1).
+    int AtPlace(SpawnLine line, int x, int y)
     {
         int count = 0;
         IReadOnlyList<Mob> all = s.Mobs.All;
         for (int i = 0; i < all.Count; i++)
         {
+            if (!all[i].Roaming || all[i].Kind.Id != line.Creature) continue;
+            int mx = Num.FloorToInt(all[i].Body.X / World.TS), my = Num.FloorToInt(all[i].Body.Y / World.TS);
+            if (Math.Max(Math.Abs(mx - x), Math.Abs(my - y)) > line.PlaceReach) continue;
+            if (Array.IndexOf(line.On, s.World.GetTile(TileLayer.Ground, mx, my)) >= 0) count++;
+        }
+        return count;
+    }
+
+    // How many creatures of a sort, guardians too, stand within CrowdReach of a place, across or down: critters, or every
+    // creature that is not one.
+    int Crowded(int x, int y, bool critters)
+    {
+        int count = 0;
+        IReadOnlyList<Mob> all = s.Mobs.All;
+        for (int i = 0; i < all.Count; i++)
+        {
+            if (all[i].Kind.Critter != critters) continue;
             int mx = Num.FloorToInt(all[i].Body.X / World.TS), my = Num.FloorToInt(all[i].Body.Y / World.TS);
             if (Math.Max(Math.Abs(mx - x), Math.Abs(my - y)) <= CrowdReach) count++;
         }

@@ -81,6 +81,7 @@ public sealed class BiomeMap
     public List<(int X, int Y)> MiddlesOf(int biome)
     {
         int zone = rules.Biomes[biome].Zone;
+        if (zone < 0) return []; // a biome of places is on no map (decision 0073)
         if (zone == 0) return [(0, 0)];
         ZoneRule z = rules.Zones[zone];
         double radius = z.Endless ? z.Inner + 2 * WorldShape.Warp : (z.Inner + z.Outer) / 2.0;
@@ -111,6 +112,7 @@ public sealed class BiomeMap
     /// </summary>
     public (int X, int Y)? NearestOf(int biome, int x, int y, int within)
     {
+        if (rules.Biomes[biome].OfPlaces) return null; // on no map (decision 0073)
         if (At(x, y).Biome == biome) return (x, y);
         (int X, int Y, long Far)? best = null;
         int foundWith = 1;

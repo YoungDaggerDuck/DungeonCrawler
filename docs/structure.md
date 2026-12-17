@@ -125,8 +125,8 @@ Sheets of the art come from the art lab, with ours beside the references.
 the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
 work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
 the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
-world (`window.png`) and the newest thing to see (now `garden.png`, the start room's glowcaps grown from moss planted,
-`GrowthFilmTests`), and the README and any doc that shows the
+world (`window.png`) and the newest thing to see (now `meadow.png`, a meadow under the sky with motewings over it,
+`PlaceFilmTests`' `meadow-alive.png`), and the README and any doc that shows the
 game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
@@ -206,8 +206,10 @@ same measures, scores the one against the other, checks the owner's rules, and w
 (`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned. What has no reference
 is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`,
 `biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`, and
-`structures.png`, a screen round each kind of structure as seed 1's plan places it).
-Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
+`structures.png`, a screen round each kind of structure as seed 1's plan places it; `places.png` and `place-edges.png`,
+the natural places lit by the game's own light field, `Subjects.LitScreen`). A thing or surface with no likeness among
+the references' kinds is a kind of its own (`tree`, `grass`, `water`), so its references move no other kind's target.
+Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
 
 ### A small picture is rows of letters and a palette
 
@@ -239,8 +241,13 @@ of the floor beside it, so none passes through (decision 0014). Ground and walls
 composed as the screen shows the world: where a wall's top or face is drawn, the picture has that wall's
 light and not the light of the floor behind it (`LightField.Compose`, decision 0021). Nothing about light is
 stored except a still source's stamp, which is dropped when a tile changes inside its square. What glows has
-a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place.
-Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`.
+a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place. The day is
+no stamp: ground open to the sky takes it by its depth under the opening, read from the tiles each frame
+(`LightField.AddDaylight`, `Daylight.cs`), and falls off round it, both by a chamfer in whole thirds of a tile so that
+it is round; the field begins a margin past what can show (a tile for the blend, three for the bounce), so a tile's light is the same in any view. A distance that
+must be round in whole numbers is a chamfer of 3 and 4 (the light, and a ringed place's bands, `Gen/Forms/Ringed.cs`). Where the sky opens, rays stand on its north rim: listed by the baker
+as lights are (`BakedChunk.Rays`), drawn as halos are.
+Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `Daylight.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`, `DaylightTests.cs`.
 
 ### The session, and the order of a tick
 
@@ -385,8 +392,15 @@ An object that lies on the floor and blocks nothing (`TileKind.Flat`: roots, loo
 they leave, a moss sprout) is painted into the ground's picture,
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
 is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
-its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way.
-Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`), `src/Game.Client/Rendering/ChunkBaker.cs`.
+its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way. A kind
+strewn in fields has several designs and a mirror (`ObjectArt.Designs`, `Mirrors`): which a tile shows is a function of
+its place (`ObjectArt.PictureAt`, by the half of the list its square of a chessboard takes, as `DetailOf` chooses a
+detail), so two side by side never match and nothing is stored. What stands asks the same, through
+`WorldRenderer.ObjectFrame`, which adds a frame by the clock and the place: a flame's, or a crown that sways (three
+frames over the same trunk, `ObjectArt.Sways`), which a renderer may hold still (`WorldRenderer.CrownsSway`, from
+`Look.CrownsSway`). A frame is another picture of the atlas, so nothing is painted again.
+Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`),
+`ObjectArt.Trees.cs`, `src/Game.Client/Rendering/ChunkBaker.cs`, `WorldRenderer.cs` (`ObjectFrame`), decision 0076.
 
 ### The session tells, the interface shows
 
@@ -443,9 +457,13 @@ the tiles that make it, each with a weight, and the score that makes it felt, ov
 its own chunk alone. `Felt.At` works the felt biome out whenever it is asked, keeping nothing: the highest rank, then
 the strongest, then the first in the table; the map where none is. Whether a place is lit is a yes or no from the
 same census (`Census.Lit`), never the client's light. Run time reads the felt biome; generation reads only the map.
+A natural place is felt from its own ground: a biome of no zone (a biome of places, which no map holds) has a felt
+line gated by the ground underfoot (`FeltRule.Underfoot`, one read) and counted near (`FeltOver.Near`: the tiles within
+its `Reach`, read from the world into a kept array only once a gate has passed), so its border is its own outline.
+Anything that goes through the biomes by index asks `BiomeRule.OfPlaces` first.
 Shown by: `src/Game.Sim/Sim/Census.cs`, `Census.Lights.cs`, `Felt.cs`, `src/Game.Sim/Content/FeltRule.cs`,
-`Biomes.cs`, `src/Game.Sim/Sim/Commands.Felt.cs`, `tests/Game/CensusTests.cs`, `tests/Game/FeltTests.cs`, decisions
-0060 and 0061.
+`Biomes.cs`, `src/Game.Sim/Gen/BiomeRules.cs`, `src/Game.Sim/Sim/Commands.Felt.cs`, `tests/Game/CensusTests.cs`,
+`tests/Game/FeltTests.cs`, decisions 0060, 0061 and 0073.
 
 ### Creatures come from rules, by a director that draws from the session's chance, in a band of distance
 
@@ -456,10 +474,12 @@ first whose conditions hold and whose roll passes brings its creature, which roa
 how much it draws is a function of the saved state; a beat that no line could pass draws nothing; and it never reads
 the window, the camera or the zoom. A place in a lit home the player closed gets nothing, and a group's every member
 passes what its first passed. What it brings roams, and is let go far away or with its chunk; what generation put
-stays. A world made by hand is quiet until a test asks.
+stays. A world made by hand is quiet until a test asks. Critters have a purse of their own, and a line's crowd counts
+its own sort; a line of a place names its grounds, and once a beat, if nothing came, one try is aimed at them, found
+in the census of the chunks round the band, never in the plan.
 Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/SpawnRules.cs`, `Spawning.cs`,
-`Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `tests/Game/SpawningTests.cs`,
-decisions 0062 and 0063.
+`Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `Spawning.Aimed.cs`,
+`tests/Game/SpawningTests.cs`, `CritterSpawnTests.cs`, decisions 0062, 0063 and 0074.
 
 ### No window shows as far as the band
 
@@ -512,7 +532,9 @@ the table once (`StructureRules`), refusing what will not do with a sentence. Ev
 letters (`Letters`): the fixed letters of a text map, which mean the same everywhere, letters relative to the biome
 it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, and a kind's own. When placed, its
 form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings, rooms grown
-over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries), and the
+over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries, or a natural place grown in
+rings: round lobes in a row, bands by depth from the outline in, things strewn so that what blocks never cuts the walk
+from its door, `Forms/Ringed.cs`, decision 0070), and the
 letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
 places. Laying is one path for every form. What a structure is built to hold (its biome's native creature at each
 `C`) is put there with its chunk (`Life.In`); the console finds the nearest of a kind (`Commands.Structures.cs`), and
@@ -521,8 +543,8 @@ by cost (the first area's, `Plan.Sites.cs`), and its doors are joined to the way
 stamps it into every chunk it touches, so it is the same whichever chunk is made first. A plan's list of what was
 placed (`Plan.Placed`) says what generation put there; what is there now is read from the tiles.
 Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Sim/Gen/Letters.cs`, `Laid.cs`,
-`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
-and 0053.
+`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Forms/Ringed.cs`, `Plan.Sites.cs`, `Joining.cs`,
+`tests/Game/StructureTests.cs`, `tests/Game/PlaceTests.cs`, decisions 0052, 0053 and 0070.
 
 ### A key place is a line in a table, fixed when the world is made
 
@@ -709,9 +731,13 @@ The simulation says what happened and where (`Sounds.At`), with a name from a co
 (`UiSounds`, `Interface.Cue`). The client's `Soundscape` hears both, from the side and distance of the player,
 with a random source of its own, and posts to the mixer. The library (`SoundLibrary`, a file a subject) says how
 each name sounds. A test reads the names both ways; another plays with and without a listener and compares the
-world's hash.
-Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`,
-`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, decision 0042.
+world's hash. What a place gives of itself, with no one doing anything, is a line of a content table too
+(`Ambience`), but the simulation never says it: the soundscape scans the tiles within hearing on real time and plays
+each line at most once a wait (`Soundscape.Ambient.cs`), so the world is the same heard or not. A creature's call
+is a field of its kind, heard the same way: once a wait by its id, kept nowhere (`Soundscape.Calls.cs`).
+Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`, `Ambience.cs`,
+`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, `CritterArtTests.cs`, decisions
+0042, 0074 and 0075.
 
 ### A song is text, checked as it loads, played as it goes
 
@@ -719,9 +745,10 @@ A song is lines of text: settings, chords by name, melodies, and an arpeggio, a 
 chords (`Song.Parse`), every bar counted and a slip named. A `SongBook` holds the songs and the `Instrument`s
 (numbers, not code), and the mixer plays a song note by note on its music bus, looping it with no seam. Which
 song plays is the soundscape's, by place: the title's on the title, and in a world the felt biome's
-(`BiomeKind.Song`, `Music.For`), settled as the place's name is (`Playing`, decision 0060).
+(`BiomeKind.Song`, `Music.For`), settled as the place's name is (`Playing`, decision 0060). A song is a partial file
+of `Music` of its own (`Music.Cave.cs`, `Music.Daylight.cs`), named in `Music.Songs`.
 Shown by: `src/Engine.Core/Audio/Song.cs`, `Mixer.Music.cs`, `src/Game.Client/Audio/Music.cs`,
-`tests/Engine/SongTests.cs`, `tests/Game/MusicTests.cs`, decision 0044.
+`tests/Engine/SongTests.cs`, `tests/Game/MusicTests.cs`, decisions 0044 and 0075.
 
 ### Sound is listened to, as pictures are looked at
 

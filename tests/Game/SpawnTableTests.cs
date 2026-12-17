@@ -1,5 +1,5 @@
 // The spawn table (decision 0062): every name a line gives is answered, and a table that will not do is refused, as
-// the session is made, with a sentence that says what is wrong.
+// the session is made, with a sentence that says what is wrong. A line of a place names its grounds (decision 0074).
 
 using Engine.Graphics;
 using Engine.Testing;
@@ -25,7 +25,18 @@ public static class SpawnTableTests
             Check.Equal(rule.Biome, line.Biome < 0 ? "" : biomes.Biomes[line.Biome].Kind.Name, $"Line {i} comes in the biome it names.");
             Check.That(line.On.Select(t => Tiles.Of(t).Name).SequenceEqual(rule.On), $"Line {i} stands on the grounds it names.");
         }
-        Check.That(rules.All.Select(l => l.Biome).Distinct().Count() == 3, "The hollows, mossdeep and cinderways each have a line.");
+        Check.That(rules.All.Where(l => !l.OfPlace).Select(l => l.Biome).Distinct().Count() == 3, "The hollows, mossdeep and cinderways each have a line.");
+        string[] places = ["meadow", "grove", "pond", "skywell"];
+        foreach (string place in places)
+        {
+            SpawnLine[] of = [.. rules.All.Where(l => l.Biome == biomes.IndexOf(place))];
+            Check.That(of.Length == 1 && of[0].OfPlace && of[0].Critter && of[0].On.Length > 0, $"The {place} has one line, of a place, bringing a critter on grounds it names.");
+            Check.Equal(SpawnLight.Any, of[0].Light, $"The {place}'s critters may come on a lit tile: a place under the sky is lit all over.");
+            Check.That(of[0].After >= 120, $"The {place}'s critters keep the two minutes of calm.");
+            Check.Equal(Spawning.MostCritters, of[0].Cap, $"The {place}'s cap is the critters' whole purse, so no other place's critters shut its line.");
+        }
+        Check.That(rules.All.All(l => l.OfPlace == places.Contains(l.Rule.Biome) && l.Critter == Creatures.Of(l.Creature).Critter),
+            "Only the lines of places are of places, and a line is a critter's where its creature is one.");
     }
 
     [Test]
@@ -58,6 +69,8 @@ public static class SpawnTableTests
         Refused(good with { Crowd = 0 }, "with a cap and a crowd of at least 1");
         Refused(good with { Beyond = 50, Inside = 40 }, "that leave room");
         Refused(good with { After = -1 }, "time of play");
+        Refused(new() { Creature = "motewing", Biome = "meadow", OneIn = 2, Cap = 12 }, "is a line of a place and names the grounds it stands on");
+        _ = new SpawnRules(WorldTables.Game with { Spawns = [good, new() { Creature = "motewing", Biome = "meadow", On = ["sky-grass"], OneIn = 2, Cap = 12 }] }, biomes);
 
         // A creature wider than a tile, and a light that lights a chunk or more, are refused too.
         string? wide = null;

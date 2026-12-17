@@ -20,14 +20,21 @@ public static class TerrainTests
 {
     const int TS = World.TS;
 
-    // Three chunks by three with a scattering of everything, its corner at (−16, −16).
+    // Three chunks by three with a scattering of everything, its corner at (−16, −16): the cave's grounds and walls, and
+    // natural places' (grass and its kinds under the sky, silt, both waters) beside every other and under walls, with
+    // flowers and their stems, which lie flat, strewn over them.
     static World Scattered(int seed)
     {
         var random = new Mulberry32(seed);
         var rows = new string[48];
         for (int y = 0; y < 48; y++)
-            rows[y] = new string([.. Enumerable.Range(0, 48).Select(_ => ".....,,ee##tf "[random.Below(14)])]);
-        return new TextMap(rows).ToWorld(-16, -16);
+            rows[y] = new string([.. Enumerable.Range(0, 48).Select(_ => ".....,,ee##tf \"\"^^'_-~=k"[random.Below(24)])]);
+        World world = new TextMap(rows).ToWorld(-16, -16);
+        for (int y = -16; y < 32; y++)
+            for (int x = -16; x < 32; x++)
+                if (world.IsOpen(x, y) && world.GetTile(TileLayer.Object, x, y) == Tiles.None && random.Below(6) == 0)
+                    world.SetTile(TileLayer.Object, x, y, random.Below(3) == 0 ? Tiles.FlowerStems : Tiles.Flowers);
+        return world;
     }
 
     // The dark of a wall's top, and the steps of dark grey it fades in through.
@@ -79,16 +86,18 @@ public static class TerrainTests
         var before = new PixelCanvas(48 * TS, 48 * TS);
         var facesBefore = new PixelCanvas(48 * TerrainPainter.BlockWidth, 48 * TerrainPainter.BlockHeight);
         var random = new Mulberry32(5);
-        ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround];
-        ushort[] walls = [Tiles.None, Tiles.EarthWall, Tiles.StoneWall];
-        for (int round = 0; round < 16; round++)
+        ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.Grass, Tiles.SkyGrass, Tiles.SkyPetalfall, Tiles.Silt, Tiles.StillWater, Tiles.SpringWater];
+        ushort[] walls = [Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.TurfrockWall];
+        ushort[] things = [Tiles.None, Tiles.Flowers, Tiles.FlowerStems, Tiles.Roots];
+        for (int round = 0; round < 24; round++)
         {
             TerrainPainter.PaintGround(world, before, -16, -16, -16, -16, 31, 31);
             TerrainPainter.PaintWalls(world, facesBefore, -16, -16, -16, -16, 31, 31);
             int x = -12 + random.Below(40), y = -12 + random.Below(40);
-            bool changed = random.Below(2) == 0
-                ? world.SetTile(TileLayer.Ground, x, y, grounds[random.Below(grounds.Length)])
-                : world.SetTile(TileLayer.Wall, x, y, walls[random.Below(walls.Length)]);
+            int what = random.Below(3);
+            bool changed = what == 0 ? world.SetTile(TileLayer.Ground, x, y, grounds[random.Below(grounds.Length)])
+                : what == 1 ? world.SetTile(TileLayer.Wall, x, y, walls[random.Below(walls.Length)])
+                : world.SetTile(TileLayer.Object, x, y, things[random.Below(things.Length)]);
             if (!changed) continue;
             var after = new PixelCanvas(48 * TS, 48 * TS);
             var facesAfter = new PixelCanvas(facesBefore.Width, facesBefore.Height);

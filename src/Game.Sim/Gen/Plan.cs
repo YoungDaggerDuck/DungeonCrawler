@@ -27,7 +27,7 @@ public sealed partial class Plan
     /// <summary>
     /// Goes up whenever generation is changed on purpose, from the range of the milestone that changes it
     /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 20 to 39, milestone 14 40 to 59, as decision 0062
-    /// amends it). The golden worlds are made again with
+    /// amends it; milestone 16 60 to 79, decision 0070). The golden worlds are made again with
     /// it, and a world opens only in the version that began it. 2: rimstone past the first area, roots and loose
     /// stones, and the start room's own (decision 0037). 3: the start room's four roots and five loose stones,
     /// changed after a build of 2 with two roots was published (0037). 4: the band of rimstone, the ring of
@@ -46,9 +46,14 @@ public sealed partial class Plan
     /// that touch it in a few places, never in a pocket it walls in; a door on the floor inside it.
     /// 40: the biomes' life rules retired: generation puts only what a place is built to hold, its chambers' creatures
     /// and its structures' guardians; ordinary creatures come of themselves (decision 0062). 41: milestone 13's review
-    /// fixes (28 and 29) merged in under 40.
+    /// fixes (28 and 29) merged in under 40. 60: natural places (decision 0070): the pond, in the first area and in one
+    /// plot of mossdeep in three; the bays round a structure draw their place, distance and radius apart. 61: the glade
+    /// in the first area, the meadow and the grove in mossdeep, the skywell in cinderways. 62: milestone 16's review (review
+    /// 1, S1): a ringed place's depth counted round, not square; a meadow's lone trees, boulders, bushes and tall grass; a
+    /// skywell's broader pool, its fanleaves. 63: review 2, N1: a ringed place's one-tile spurs of water or sky given up to
+    /// the band outside.
     /// </summary>
-    public const int GenVersion = 41;
+    public const int GenVersion = 63;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

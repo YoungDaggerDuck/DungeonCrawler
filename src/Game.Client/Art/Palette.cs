@@ -50,11 +50,21 @@ public static class Palette
     // whose three lightest steps shine.
     public static readonly Rgba[] Glowcap = Ramp("#2f6f62", "#3f8a78", "#62cfae", "#a6f2d6", "#eafff4");
 
+    // Natural places (decision 0071, 0076). Water that lies still, from a plum-teal deep to a pale green shallow; the
+    // spring under the sky, a deep turquoise to near white; silt, a pale wet bank; blossom, plum through rose to a
+    // pale pink; and bloom, the violet of flowers.
+    public static readonly Rgba[] Water = Ramp("#1a1a2e", "#1c2f3c", "#1f4548", "#2b5c55", "#457a66", "#7ba383");
+    public static readonly Rgba[] Spring = Ramp("#123a4a", "#17606e", "#1f8a93", "#3fb2b4", "#86d8d2", "#d8f6ee");
+    public static readonly Rgba[] Silt = Ramp("#4b4048", "#6a5e5c", "#8a7c70", "#a69882", "#c2b59a", "#ddd2b6");
+    public static readonly Rgba[] Blossom = Ramp("#3c1a33", "#6e2a4c", "#a44768", "#d4738c", "#f0a6b6", "#fcd8de");
+    public static readonly Rgba[] Bloom = Ramp("#2c1a48", "#4a2a78", "#7046a8", "#9c72d0", "#c8a8ec");
+
     /// <summary>Every ramp, by name: for the art lab, which checks that pictures keep to them.</summary>
     public static readonly (string Name, Rgba[] Steps)[] Ramps =
     [
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
         ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
+        ("water", Water), ("spring", Spring), ("silt", Silt), ("blossom", Blossom), ("bloom", Bloom),
     ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];

@@ -220,10 +220,35 @@ public static class Lab
         return new Rgba((byte)Math.Round(r / n), (byte)Math.Round(g / n), (byte)Math.Round(b / n));
     }
 
+    /// <summary>The most a tree or plant may match itself across its middle, in per cent of its left half's pixels.</summary>
+    public const double MostMirrored = 60;
+
+    // The plants that stand, besides the trees, held to that rule.
+    static readonly string[] Growing = ["reeds", "bush-", "boulder-", "tall-grass-", "fanleaf-", "glowcap"];
+
+    // How much of a picture's left half is the same colour as the pixel across the middle of what it holds, in per cent.
+    static double Mirrored(PixelCanvas picture)
+    {
+        int x0 = picture.Width, x1 = -1;
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = 0; x < picture.Width; x++)
+                if (picture.GetPixel(x, y).A > 0) (x0, x1) = (Math.Min(x0, x), Math.Max(x1, x));
+        int held = 0, same = 0;
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = x0; x < (x0 + x1 + 1) / 2; x++)
+            {
+                Rgba left = picture.GetPixel(x, y);
+                if (left.A == 0) continue;
+                held++;
+                if (picture.GetPixel(x0 + x1 - x, y) == left) same++;
+            }
+        return held == 0 ? 0 : 100.0 * same / held;
+    }
+
     static List<RuleResult> Rules(IReadOnlyList<Subject> ours, List<Reading> readings)
     {
         var rules = new List<RuleResult>();
-        Subject[] things = [.. ours.Where(s => s.Kind is "sprite" or "object")];
+        Subject[] things = [.. ours.Where(s => s.Kind is "sprite" or "object" or "tree")];
 
         var outlined = things.Select(s => (Subject: s, Black: Measures.All.First(m => m.Name == "edge-black").Of(s) ?? 0)).ToList();
         rules.Add(new RuleResult("no-ink-outline", $"No thing has an ink outline: at most {MostEdgeBlack:0} per cent of its edge is near black.",
@@ -232,6 +257,14 @@ public static class Lab
         var soft = things.Where(s => s.Picture.Pixels.ToArray().Any(p => p >> 24 is not (0 or 255))).Select(s => s.Name).ToList();
         rules.Add(new RuleResult("hard-edges", "Every pixel of a thing that stands is wholly there or wholly not.", soft.Count == 0,
             soft.Count == 0 ? $"{things.Length} things" : "soft: " + string.Join(", ", soft)));
+
+        // No tree nor plant that stands is built of mirrored halves (guide §6): of the pixels its left half holds, at most
+        // MostMirrored per cent are the same colour as the pixel across its middle (review 1, M2). (What people made, a
+        // fence or a charm, may be even.)
+        var halves = things.Where(s => s.Kind == "tree" || Growing.Any(g => s.Name.StartsWith(g, StringComparison.Ordinal)))
+            .Select(s => (s.Name, Same: Mirrored(s.Picture))).ToList();
+        rules.Add(new RuleResult("no-mirrored-halves", $"Nothing that stands is mirrored halves: at most {MostMirrored:0} per cent of a left half matches its right across the middle.",
+            halves.All(h => h.Same <= MostMirrored), string.Join(", ", halves.Where(h => h.Same > 40).Select(h => $"{h.Name} {h.Same:0}%"))));
 
         var black = things.Where(s => s.Picture.Pixels.ToArray().Any(p => p == 0xFF000000u)).Select(s => s.Name).ToList();
         rules.Add(new RuleResult("no-pure-black", "No thing holds pure black: the darkest tone is a dark colour.", black.Count == 0,

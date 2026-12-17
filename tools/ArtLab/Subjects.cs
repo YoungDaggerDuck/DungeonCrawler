@@ -94,6 +94,10 @@ public static partial class Subjects
     static Subject Surface(string name, string kind, PixelCanvas picture, params string[] unscored) =>
         new(name, "terrain", kind, picture) { Ours = true, Lit = Under(picture, TorchLight), Unscored = unscored };
 
+    // A surface out of doors, lit by full day as the references of places under the sky are (Daylight.Sun).
+    static Subject Outdoors(string name, string kind, PixelCanvas picture, params string[] unscored) =>
+        new(name, "terrain", kind, picture) { Ours = true, Lit = Under(picture, Daylight.Sun), Unscored = unscored };
+
     // A stretch of plain ground of one kind, ten tiles by six.
     static PixelCanvas Floor(char letter)
     {
@@ -197,6 +201,30 @@ public static partial class Subjects
             Shown(Block("block-deeprock", 'd')),
         };
         subjects.AddRange(Rims(art));
+        // Natural places (milestone 16): grass out of doors, under the day as the references show it, against stretches
+        // of grass from references 02 and 05; blossom trees against those of reference 09, but for the count of colours
+        // and of lone pixels, which a JPEG's noise makes meaningless. Silt, petalfall, both waters (the pond's lies in the
+        // dark, and the skywell's spring holds the sky, unlike the one dark forest pool of the references), the bare tree
+        // and the greatfern are shown.
+        subjects.Add(Outdoors("floor-grass", "grass", Floor('^')));
+        subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\''))));
+        subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-'))));
+        subjects.Add(Shown(Outdoors("water-still", "water", Floor('~'))));
+        subjects.Add(Shown(Outdoors("water-spring", "water", Floor('='))));
+        for (int design = 0; design < ObjectArt.TreeDesigns; design++)
+            subjects.Add(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design * ObjectArt.SwayFrames + 1).Colour)
+            {
+                Ours = true, Unscored = ["colours", "orphans"],
+            });
+        subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
+        // The meadow's lone tree in leaf, measured against reference 09's green trees (tree-green), but for the count of
+        // colours and lone pixels (a JPEG's noise); and the greatfern, held to the rules and shown (review 1, M2).
+        for (int design = 0; design < ObjectArt.TreeDesigns; design++)
+            subjects.Add(new Subject($"tree-leaf-{design + 1}", "terrain", "tree", art.Object(Tiles.LeafTree, design * ObjectArt.SwayFrames + 1).Colour)
+            {
+                Ours = true, Unscored = ["colours", "orphans"],
+            });
+        subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
         subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });
@@ -213,17 +241,27 @@ public static partial class Subjects
         // The plant's first two stages (decision 0067): shown, unscored, for the owner to judge.
         subjects.Add(Shown(new Subject("moss-sprout", "creatures", "object", art.Object(Tiles.MossSprout).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("moss-clump", "creatures", "object", art.Object(Tiles.MossClump).Colour) { Ours = true }));
+        // What grows in natural places (decision 0076): held to the rules and shown, for the owner to judge.
+        foreach (ushort kind in new[] { Tiles.Flowers, Tiles.FlowerStems, Tiles.Reeds, Tiles.PaleLily })
+            subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
+        // What stands in a meadow and at a skywell's water (review 1): each design held to the rules and shown.
+        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf })
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+                subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });
         // A creature that wears another's figure in tints of its own (the cinderback) is held to the rules and shown:
-        // its shape is scored through the figure it wears.
+        // its shape is scored through the figure it wears. A critter is shown too.
         foreach (CreatureKind creature in Creatures.All.Where(c => c.Id != Creatures.None))
             foreach (Facing facing in Enum.GetValues<Facing>())
-            {
-                var subject = new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true };
-                subjects.Add(creature.Figure.Length > 0 ? Shown(subject) : subject);
-            }
+                for (int frame = 0; frame < CreatureArt.Frames(creature.Id); frame++)
+                {
+                    string name = $"{creature.Name}-{facing.ToString().ToLowerInvariant()}{(frame > 0 ? $"-{frame + 1}" : "")}";
+                    var subject = new Subject(name, "creatures", "sprite", art.Creature(creature.Id, facing, frame: frame).Colour) { Ours = true };
+                    // A critter (decision 0074) is a speck beside the references' figures: held to the rules and shown.
+                    subjects.Add(creature.Figure.Length > 0 || creature.Critter ? Shown(subject) : subject);
+                }
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
         subjects.AddRange(Interface(art));

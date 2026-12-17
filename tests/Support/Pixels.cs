@@ -27,6 +27,18 @@ public static class Pixels
                        $"{Show(expected.GetPacked(firstX, firstY))}, but it was {Show(actual.GetPacked(firstX, firstY))}.");
     }
 
+    /// <summary>True if both pictures have the same size and exactly the same pixels.</summary>
+    public static bool Equal(PixelCanvas a, PixelCanvas b) =>
+        a.Width == b.Width && a.Height == b.Height && a.Pixels.SequenceEqual(b.Pixels);
+
+    /// <summary>A hash of a picture's pixels, to tell pictures apart in a set.</summary>
+    public static ulong Hash(PixelCanvas picture)
+    {
+        ulong h = 14695981039346656037UL;
+        foreach (uint p in picture.Pixels) h = (h ^ p) * 1099511628211UL;
+        return h;
+    }
+
     /// <summary>The largest difference in any channel of any pixel, for pictures that need only be close.</summary>
     public static int LargestDifference(PixelCanvas a, PixelCanvas b)
     {

@@ -39,6 +39,9 @@ public sealed record StructureKind
     /// <summary>How far across or down a joined structure may spread, in tiles.</summary>
     public int Spread { get; init; } = 40;
 
+    /// <summary>How a ringed place grows (decision 0070): its lobes, its bands, what is strewn and its doors.</summary>
+    public RingedRule? Ringed { get; init; }
+
     /// <summary>
     /// The ground its own floors are of, by a ground tile's name: what its G, L, C, '+' and '@' stand on. The biome's
     /// ground if it names none (a structure of stone, such as the gate, names stone, so that where the player stands

@@ -8,6 +8,8 @@
 //   interface.png   our interface beside the reference's hotbar and bars
 //   biomes.png      our biomes as the game shows them, and across a border of the ring (Subjects.Biomes.cs)
 //   structures.png  our structures as the game shows them, each kind in each biome it stands in (Subjects.Structures.cs)
+//   places.png      the natural places as the game shows them, lit by the day and their own lights (Subjects.Places.cs)
+//   place-edges.png the three ways a place under the sky may end, beside references 02 and 05 (Subjects.Places.cs)
 
 using System.Globalization;
 using System.Text;
@@ -31,6 +33,28 @@ public static class Report
         if (result.Ours.Any(s => s.Group == "interface")) Png.Write(Path.Combine(folder, "interface.png"), Interface(result));
         Png.Write(Path.Combine(folder, "biomes.png"), Biomes());
         Png.Write(Path.Combine(folder, "structures.png"), Structures());
+        Png.Write(Path.Combine(folder, "places.png"), Places());
+        Png.Write(Path.Combine(folder, "place-edges.png"), PlaceEdges());
+    }
+
+    // The natural places as the game shows them, for the owner: the meadow's and the grove's grass, water and trees are
+    // measured on the terrain sheet; these are the places whole.
+    static PixelCanvas Places()
+    {
+        var sheet = new Sheet(1560, Paper);
+        sheet.Heading("OUR NATURAL PLACES, LIT AS THE GAME LIGHTS THEM: THE DAY ON THE GROUND OPEN TO THE SKY, AND THEIR OWN LIGHTS");
+        foreach ((string name, PixelCanvas picture) in Subjects.Places()) sheet.Add(name, picture, picture.Width * 3 <= 1540 ? 3 : 2);
+        return sheet.Paint();
+    }
+
+    // The owner's question: how a place under the sky ends. Three ways, each the meadow's north edge and its middle, and
+    // the two references of places out of doors at the same scale beside them.
+    static PixelCanvas PlaceEdges()
+    {
+        var sheet = new Sheet(1560, Paper);
+        sheet.Heading("HOW A PLACE UNDER THE SKY ENDS: THREE WAYS, EACH A MEADOW'S NORTH EDGE AND ITS MIDDLE, BESIDE REFERENCES 02 AND 05");
+        foreach ((string name, PixelCanvas picture) in Subjects.PlaceEdges()) sheet.Add(name, picture, 2);
+        return sheet.Paint();
     }
 
     // The structures as the game shows them, for the owner: no reference shows them, so nothing here is scored.
