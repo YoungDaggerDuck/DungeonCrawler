@@ -14,7 +14,7 @@ stops work").
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
 | m14-living | `docs/work/m14-living/` | review 2: 1 must (decision 0063 false since N1), 3 nits; fix round 2 runs, with the merge of `m13-structures` (48fde40) | builder | `/home/claude/dc-m14-living` | 17 (draft) |
 | m15-growing | `docs/work/m15-growing/` | building from `m14-living` at 0ef706a (Opus, xhigh); merges m14's later fixes when told | builder | `/home/claude/dc-m15-growing` | — |
-| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | planned (Fable); its review waits until m15 is under way, so it reviews against settled code | — | — | — |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | planned (Fable); the plan's review (Opus, xhigh) runs against the code as it is now | reviewer | — | — |
 
 ## Next
 
