@@ -3,10 +3,15 @@
 // files under regions/ for its chunks (RegionFile.cs), and .lock, held while the world is open so that no
 // other copy of the game opens it meanwhile (WorldInUseException). A new world is saved at once.
 //
-// Before anything of a world is read, its region files are looked over (Sweep): one of a later format means
-// the world is a newer game's, and it is left as it is; one from a save later than world.json's did not
-// finish, and is set aside, the copy before it put back in its place. So the region files a session finds
-// are of its world.json's save or before, and its own saves are numbered on from there (decision 0024).
+// A world opens only in the version of the game that began it (decision 0050): one whose world.json is of
+// another format, or was begun with another version of generation, or one with a region file of a later
+// format, is another version's. It is not opened at all, and nothing of it is read, written, set aside or
+// begun over: WorldUnavailableException says, in a sentence, that an earlier or a later version made it.
+//
+// Before anything of a world is read, its region files are looked over (Sweep): one of a later format makes
+// the world a later game's, as above; one from a save later than world.json's did not finish, and is set
+// aside, the copy before it put back in its place. So the region files a session finds are of its
+// world.json's save or before, and its own saves are numbered on from there (decision 0024).
 //
 // If a world cannot be read, the copy kept before it is opened instead; if that cannot be read either, what
 // could not be read is set aside (Storage), a new world is begun in a folder of its own, and the player is
@@ -121,7 +126,7 @@ public static class SavedGame
     /// The world kept under a name, as it was last saved; or, if it cannot be read, a new world of the seed
     /// given, begun in a folder of its own, with the player told why. WorldUnavailableException if it cannot
     /// be opened now though nothing says it is lost (WorldInUseException if another copy of the game has it
-    /// open): then nothing of it is changed.
+    /// open), or if another version of the game made it: then nothing of it is changed.
     /// </summary>
     public static OpenedWorld Open(Storage storage, string name, int newSeed)
     {
@@ -187,7 +192,9 @@ public static class SavedGame
         }
         catch (NotSupportedException e)
         {
-            return Instead($"The world '{name}' was saved by a newer version of the game. It was left as it is, and a new world was begun.", e.Message);
+            // Another version's world: left exactly as it is, and no copy of it read in its place (Storage passes
+            // this through). The lock is let go of by Open.
+            throw new WorldUnavailableException(name, AnotherVersion(name, later: e is not AnotherVersionException { Later: false }), e.Message);
         }
         if (!loaded.Read || loaded.Value is not { } saved)
             return Instead($"The world '{name}' could not be read, so a new world was begun. What could not be read was set aside in its folder.", loaded.Problem);
@@ -202,8 +209,8 @@ public static class SavedGame
         string regionsFolder = Path.Combine(folder, RegionsFolder);
         switch (Trying(() => Sweep(regionsFolder, saved.Save, details), e => new WorldUnavailableException(name, notNow, e.Message)))
         {
-            case Swept.Newer:
-                return Instead($"The world '{name}' was saved by a newer version of the game. It was left as it is, and a new world was begun.", "a region file is of a later format");
+            case Swept.Later:
+                throw new WorldUnavailableException(name, AnotherVersion(name, later: true), "a region file is of a later format");
             case Swept.Unfinished:
                 Tell($"The last save of '{name}' did not finish, so the world is as it was saved before it.", null);
                 break;
@@ -258,17 +265,22 @@ public static class SavedGame
         return new OpenedWorld(session, saving, name, notices, details);
     }
 
+    /// <summary>What the player is told of a world that another version of the game made, and that is not opened.</summary>
+    public static string AnotherVersion(string name, bool later) => later
+        ? $"The world '{name}' was made by a later version of the game, and cannot be opened by this one."
+        : $"The world '{name}' was made by an earlier version of the game, and cannot be opened. Begin a new world.";
+
     // What looking over a world's region files found.
     enum Swept
     {
         Whole,
         Unfinished,
-        Newer,
+        Later,
     }
 
     /// <summary>
     /// Looks over a world's region files before anything of it is read. One of a later format makes the world
-    /// a newer game's, and nothing is touched. One from a save later than world.json's did not finish: it is
+    /// a later game's, and nothing is touched. One from a save later than world.json's did not finish: it is
     /// set aside, and the copy kept before it is put back in its place if it belongs with world.json; a copy
     /// from such a save is set aside too. Afterwards no region file is of a save later than world.json's, and
     /// the moves are on the disk. A file it cannot look at just now (held) is left to the reading's own check.
@@ -280,7 +292,7 @@ public static class SavedGame
         string[] files = [.. Directory.GetFiles(regionsFolder, "r.*.bin").Where(f => f.EndsWith(".bin", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
         string[] copies = [.. Directory.GetFiles(regionsFolder, "r.*.bin" + Storage.Backup).Where(f => f.EndsWith(".bin" + Storage.Backup, StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
         foreach (string file in files.Concat(copies))
-            if (RegionFile.Peek(file) is { } head && head.Format > RegionFile.Format) return Swept.Newer;
+            if (RegionFile.Peek(file) is { } head && head.Format > RegionFile.Format) return Swept.Later;
 
         var swept = Swept.Whole;
         foreach (string file in files)

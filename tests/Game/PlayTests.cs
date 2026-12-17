@@ -31,6 +31,13 @@ public static class PlayTests
             if (tile.Drops.Length > 0) Check.That(Items.Named(tile.Drops) != null, $"The tile '{tile.Name}' drops '{tile.Drops}', which is an item.");
         foreach (ItemKind item in Items.All)
             if (item.Places.Length > 0) Check.That(Tiles.Named(item.Places) != null, $"The item '{item.Name}' places '{item.Places}', which is a tile.");
+        // A wall's own ground, and every name the world's tables give: resolving them refuses any not answered.
+        foreach (TileKind tile in Tiles.All.Where(t => t.Layer == TileLayer.Wall))
+            Check.That(Tiles.Named(tile.Under) is { Layer: TileLayer.Ground }, $"The wall '{tile.Name}' stands on '{tile.Under}', which is a ground.");
+        var rules = new BiomeRules(WorldTables.Game);
+        Check.Equal(Biomes.All.Length, rules.Biomes.Count, "Every biome of the table is resolved, every name it gives answered.");
+        foreach (BiomeKind biome in Biomes.All)
+            Check.That(WorldShape.Zones.Any(z => z.Name == biome.Zone), $"The biome '{biome.Name}' is in the zone '{biome.Zone}', which the world's shape has.");
         Check.That(Tiles.Of(Tiles.EarthWall).Health == 150 && Tiles.Of(Tiles.EarthWall).Threshold == 1, "Soft earth has 150 health and a threshold of 1.");
         Check.That(Tiles.Of(Tiles.StoneWall).Health == 445 && Tiles.Of(Tiles.StoneWall).Threshold == 81, "Stone has 445 health and a threshold of 81.");
     }

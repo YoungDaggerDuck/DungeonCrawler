@@ -56,6 +56,18 @@ public static class RandomTests
     }
 
     [Test]
+    public static void TextHashesAreWhatTheyWerePinnedAt()
+    {
+        // FNV-1a over UTF-16 code units, worked out apart from the code (decision 0046): a name's number is the
+        // same on every machine and in every run, as string.GetHashCode is not.
+        Check.Equal(unchecked((int)0x811C9DC5u), Hash.Text(""), "The empty name is FNV-1a's offset basis.");
+        Check.Equal(unchecked((int)0x8EFA7AAFu), Hash.Text("warp"), "'warp' has its pinned number.");
+        Check.Equal(unchecked((int)0xB04CBF05u), Hash.Text("mossdeep.open"), "'mossdeep.open' has its pinned number.");
+        Check.Equal(unchecked((int)0xA35DFB2Du), Hash.Text("\u00C4\u20AC"), "A name beyond ASCII is hashed by its UTF-16 code units, not its bytes.");
+        Check.That(Hash.Text("mossdeep.open") != Hash.Text("mossdeep.seam"), "Two names are two numbers.");
+    }
+
+    [Test]
     public static void Hash2SpreadsEvenly()
     {
         int[] buckets = new int[8];

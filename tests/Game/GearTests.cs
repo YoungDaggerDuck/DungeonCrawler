@@ -143,7 +143,7 @@ public static class GearTests
         Play worn = Dressed(true), carried = Dressed(false);
         Check.That(worn.Session.Hash() != carried.Session.Hash(), "A hood worn and a hood carried make two different sessions.");
 
-        SavedWorld saved = WorldJson.Read(WorldJson.Write(worn.Session, 1, 1, "a test"));
+        SavedWorld saved = WorldJson.Read(WorldJson.Write(worn.Session, 1, Plan.GenVersion, "a test"));
         int head = GearSlot(Wear.Head);
         Check.Equal(new ItemStack(Items.MossHood, 1), saved.Player.Slots[head], "The hood is saved on the head.");
         Check.Equal(Bag.AllSlots, saved.Player.Slots.Length, "Every slot is saved, the gear's too.");
@@ -153,7 +153,7 @@ public static class GearTests
     // tables said otherwise would have it.
     static SavedWorld WithStoneOnTheHead(Play play, int count)
     {
-        var json = JsonNode.Parse(WorldJson.Write(play.Session, 1, 1, "a test"))!;
+        var json = JsonNode.Parse(WorldJson.Write(play.Session, 1, Plan.GenVersion, "a test"))!;
         json["player"]!["slots"]!.AsArray().Add(new JsonObject
         {
             ["slot"] = GearSlot(Wear.Head), ["item"] = "stone", ["count"] = count,

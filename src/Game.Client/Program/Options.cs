@@ -27,7 +27,7 @@ public sealed record Options
     /// <summary>--frames n: how many frames --shot draws before it saves.</summary>
     public int Frames { get; init; } = 3;
 
-    /// <summary>--overview out.png: paints the whole first area of the seed's world to a picture, with no window.</summary>
+    /// <summary>--overview out.png: paints a map of the seed's world, its biomes named, to a picture, with no window.</summary>
     public string? Overview { get; init; }
 
     public bool Help { get; init; }
@@ -41,7 +41,7 @@ public sealed record Options
           --calm                 no shake, no flicker: for reduced motion and for steady screenshots
           --shot out.png         opens the window, draws some frames, saves the screen, exits
           --frames n             how many frames --shot draws (3 if not given)
-          --overview out.png     paints the seed's whole first area to a picture, with no window
+          --overview out.png     paints a map of the seed's world, its biomes named, with no window
                                  (seed 1 if --seed is not given)
           --help                 shows this
         """;

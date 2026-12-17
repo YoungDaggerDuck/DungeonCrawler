@@ -163,9 +163,9 @@ public static class WorldRendererTests
             new View(480, 270, 2, -3 * TS * 2, -2 * TS * 2),
             new View(480, 270, 3, 9 * TS * 3 + 5, 11 * TS * 3 + 7),
         ];
-        // Rimstone and what lies flat (roots, loose stones), which are painted with the ground, are changed too.
-        ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.RimstoneGround];
-        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall];
+        // Rimstone, the ring's kinds and what lies flat (roots, loose stones), which are painted with the ground, are changed too.
+        ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.RimstoneGround, Tiles.Loam, Tiles.Ash];
+        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.DeeprockWall];
         ushort[] objects = [Tiles.None, Tiles.None, Tiles.Torch, Tiles.Fence, Tiles.Workbench, Tiles.Roots, Tiles.LooseStones];
 
         using var kept = new WorldRenderer(world, renderer, art);
@@ -291,6 +291,13 @@ public static class WorldRendererTests
         Check.That(camera.X - after < after - 100, "Each step is shorter than the last: it eases.");
         for (int i = 0; i < 600; i++) camera.Follow(200, 50, 1.0 / 60);
         Check.Near(200, camera.X, 0.01, "In time it arrives.");
+        double near = camera.X + Camera.JumpsPast;
+        camera.Follow(near, 50, 1.0 / 60);
+        Check.That(camera.X > near - Camera.JumpsPast && camera.X < near, "A target as far as a jump is eased after still.");
+        double jumpX = camera.X + Camera.JumpsPast + 1, jumpY = 50 - Camera.JumpsPast - 1;
+        camera.Follow(jumpX, jumpY, 1.0 / 60);
+        Check.That(camera.X == jumpX && camera.Y == jumpY, "One further, the target has jumped (/go, waking): the camera is put on it at once, not swept over the world between.");
+        camera.SnapTo(200, 50);
 
         camera.ShakeX = 2;
         Check.Equal(view.CamX + 100 * 3 + 2 * 3, camera.Frame(1280, 720).CamX, "A shake moves the view by whole art pixels.");

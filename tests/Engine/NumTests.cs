@@ -1,4 +1,4 @@
-// The number helpers, and the transform both painters share.
+// The number helpers, the nearest tile, and the transform both painters share.
 
 using Engine;
 using Engine.Graphics;
@@ -54,5 +54,23 @@ public static class NumTests
         Check.That(!r.Contains(6, 4) && !r.Contains(3, 8), "It does not hold its far edges.");
         Check.That(r.Intersects(new Rect(5, 7, 4, 4)) && !r.Intersects(new Rect(6, 3, 2, 2)), "It meets what overlaps it and not what only touches.");
         Check.Equal(new Rect(1, 2, 6, 7), r.Inflate(1), "Inflating grows it on every side.");
+    }
+
+    [Test]
+    public static void TheNearestTileIsTrulyTheNearestAndTiesGoNorthThenWest()
+    {
+        // A corner of the third square out (3, 3) is further than the middle of a side of the fourth (4, 0).
+        var accepted = new HashSet<(int, int)> { (13, 13), (14, 10) };
+        Check.Equal<(int, int)?>((14, 10), Nearest.Tile(10, 10, 8, (x, y) => accepted.Contains((x, y))), "The nearest is found past the first square that holds one.");
+        // Of four as near, the one further north, then further west.
+        var ring = new HashSet<(int, int)> { (12, 10), (8, 10), (10, 12), (10, 8) };
+        Check.Equal<(int, int)?>((10, 8), Nearest.Tile(10, 10, 8, (x, y) => ring.Contains((x, y))), "Ties go to the lower row.");
+        ring.Remove((10, 8));
+        Check.Equal<(int, int)?>((8, 10), Nearest.Tile(10, 10, 8, (x, y) => ring.Contains((x, y))), "Then to the column further west.");
+        Check.Equal<(int, int)?>(null, Nearest.Tile(10, 10, 2, (x, y) => accepted.Contains((x, y))), "Nothing past how far it looks.");
+        // It asks no square past the one that settles it.
+        int furthest = 0;
+        Nearest.Tile(0, 0, 50, (x, y) => { furthest = Math.Max(furthest, Math.Max(Math.Abs(x), Math.Abs(y))); return x == 5 && y == 0; });
+        Check.Equal(5, furthest, "Found at 5 straight across, it looks no further than the fifth square.");
     }
 }

@@ -7,6 +7,7 @@
 //
 // A torch's flame is drawn from the clock (engine guide §5.10): it has a few frames, and which one shows
 // comes from the time and the torch's place, so a thousand torches flicker out of step and nothing is stored.
+// A glowcap's caps are its glow picture: mossdeep's light (decision 0049).
 
 using Engine.Graphics;
 using Game.Content;
@@ -154,6 +155,39 @@ public static class ObjectArt
         return new Picture(colour, 8, colour.Height + 2) { ShadowWidth = 14 };
     }
 
+    /// <summary>
+    /// A cluster of glowcaps: three pale-stemmed mushrooms whose caps shine a cold sea-green, with dark gills under
+    /// them. The caps are the glow picture, so they show in the dark of mossdeep, whose light they are.
+    /// </summary>
+    public static Picture Glowcap()
+    {
+        Rgba[] b = Palette.Bone;
+        var pal = new Pal
+        {
+            { 'W', "#eafff4" }, { 'A', "#a6f2d6" }, { 'a', "#62cfae" }, { 'c', "#2f6f62" }, { 'd', "#3f8a78" },
+            { 'b', b[1] }, { 'B', b[2] },
+        };
+        string[] rows =
+        [
+            "...aAAa......",
+            "..aAWWAa.....",
+            "..cddddc.aAa.",
+            "....Bb..aAWAa",
+            "....Bb..cdddc",
+            ".aAa.Bb..Bb..",
+            "aAWAaBb..Bb..",
+            "cdddc.Bb.Bb..",
+            "..Bb..Bb.Bb..",
+            "..BbbbBbBb...",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        var glow = new PixelCanvas(colour.Width, colour.Height);
+        for (int y = 0; y < rows.Length; y++)
+            for (int x = 0; x < rows[y].Length; x++)
+                if (rows[y][x] is 'W' or 'A' or 'a') glow.SetPixel(x, y, pal[rows[y][x]]);
+        return new Picture(colour, colour.Width / 2, colour.Height + 3, glow) { ShadowWidth = 10 };
+    }
+
     /// <summary>The picture of an object by its kind. A torch is given its frame.</summary>
     public static Picture Paint(ushort kind, int frame) => kind switch
     {
@@ -162,6 +196,7 @@ public static class ObjectArt
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
+        Tiles.Glowcap => Glowcap(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 

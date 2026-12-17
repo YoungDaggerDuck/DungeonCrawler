@@ -219,10 +219,13 @@ public static class SaveFormatTests
 
     static SavedWorld Saved(string json) => WorldJson.Read(Encoding.UTF8.GetBytes(json));
 
+    // What every world.json of this version says first: its format, and the generation it was begun with.
+    static readonly string Head = $"\"format\": {WorldJson.Format}, \"begunWith\": {Plan.GenVersion}";
+
     [Test]
     public static void AnOlderSaveLoadsWithADefaultForWhatItLacks()
     {
-        SavedWorld world = Saved("""{ "format": 1, "seed": 5, "save": 0 }""");
+        SavedWorld world = Saved($$"""{ {{Head}}, "seed": 5, "save": 0 }""");
         Check.Equal(5, world.Seed, "The seed is read.");
         Check.That(world.Clock == 0 && world.Tick == 0 && world.Loaded.Count == 0, "The clocks and the chunks in the world are as new.");
         Check.Equal(((world.Plan.Start.X + 0.5) * World.TS, (world.Plan.Start.Y + 0.5) * World.TS), world.Wake, "The player wakes where a new player of that world would.");
@@ -235,9 +238,9 @@ public static class SaveFormatTests
     [Test]
     public static void ADamagedSaveLoadsWhatItCanAndSaysWhatItCouldNot()
     {
-        SavedWorld world = Saved("""
+        SavedWorld world = Saved($$"""
             {
-              "format": 1, "seed": 5, "save": 2, "tick": "many", "fromANewerGame": true,
+              {{Head}}, "seed": 5, "save": 2, "tick": "many", "fromANewerGame": true,
               "player": { "health": "full", "x": 40, "slots": [
                 { "slot": 0, "item": "unobtainium", "count": 3 },
                 { "slot": 1, "item": "torch", "count": 500 },
@@ -274,14 +277,14 @@ public static class SaveFormatTests
         // read: the file is unreadable, and the copy kept before it is read instead (SavingTests shows that).
         string[] bad =
         [
-            "{ \"format\": 1, \"save\": 3 }",
-            "{ \"format\": 1, \"seed\": null, \"save\": 3 }",
-            "{ \"format\": 1, \"seed\": \"x\", \"save\": 3 }",
-            "{ \"format\": 1, \"seed\": 2.5, \"save\": 3 }",
-            "{ \"format\": 1, \"seed\": 5 }",
-            "{ \"format\": 1, \"seed\": 5, \"save\": null }",
-            "{ \"format\": 1, \"seed\": 5, \"save\": \"three\" }",
-            "{ \"format\": 1, \"seed\": 5, \"save\": -1 }",
+            "{ " + Head + ", \"save\": 3 }",
+            "{ " + Head + ", \"seed\": null, \"save\": 3 }",
+            "{ " + Head + ", \"seed\": \"x\", \"save\": 3 }",
+            "{ " + Head + ", \"seed\": 2.5, \"save\": 3 }",
+            "{ " + Head + ", \"seed\": 5 }",
+            "{ " + Head + ", \"seed\": 5, \"save\": null }",
+            "{ " + Head + ", \"seed\": 5, \"save\": \"three\" }",
+            "{ " + Head + ", \"seed\": 5, \"save\": -1 }",
         ];
         foreach (string json in bad)
         {
@@ -296,32 +299,49 @@ public static class SaveFormatTests
             }
             Check.That(unreadable, $"{json} cannot be read: it does not say, as whole numbers, which world and which save it is.");
         }
-        Check.Equal((5, 3), (Saved("{ \"format\": 1, \"seed\": 5, \"save\": 3 }").Seed, Saved("{ \"format\": 1, \"seed\": 5, \"save\": 3 }").Save), "Saying both, it is read.");
+        SavedWorld both = Saved("{ " + Head + ", \"seed\": 5, \"save\": 3 }");
+        Check.Equal((5, 3), (both.Seed, both.Save), "Saying both, it is read.");
     }
 
     [Test]
-    public static void ASaveOfANewerGameOrOfNoWorldIsNotRead()
+    public static void ASaveOfAnotherVersionOrOfNoWorldIsNotRead()
     {
-        bool newer = false;
-        try
+        // A world opens only in the version of the game that began it (decision 0050): earlier and later are
+        // both another version's, never taken for damaged.
+        (string Json, bool Later)[] others =
+        [
+            ("""{ "format": 99, "seed": 1 }""", true),
+            ("""{ "format": 1, "seed": 1, "save": 3, "begunWith": 3 }""", false),
+            ($$"""{ "format": {{WorldJson.Format}}, "begunWith": {{Plan.GenVersion - 1}}, "seed": 1, "save": 3 }""", false),
+            ($$"""{ "format": {{WorldJson.Format}}, "begunWith": {{Plan.GenVersion + 1}}, "seed": 1, "save": 3 }""", true),
+            ($$"""{ "format": {{WorldJson.Format + 1}}, "begunWith": {{Plan.GenVersion}}, "seed": 1, "save": 3 }""", true),
+        ];
+        foreach ((string json, bool later) in others)
         {
-            Saved("""{ "format": 99, "seed": 1 }""");
+            bool? saidLater = null;
+            try
+            {
+                Saved(json);
+            }
+            catch (AnotherVersionException e)
+            {
+                saidLater = e.Later;
+            }
+            Check.Equal<bool?>(later, saidLater, $"{json} is {(later ? "a later" : "an earlier")} version's: it is not read, and not taken for damaged.");
         }
-        catch (NotSupportedException)
-        {
-            newer = true;
-        }
-        Check.That(newer, "A save of a later format is a newer game's: it is not read, and not taken for damaged.");
 
-        bool noWorld = false;
-        try
+        foreach (string json in new[] { """{ "format": 2, "seed": 1, "save": 3 }""", """{ "seed": 1, "save": 3, "begunWith": 3 }""", $$"""{ {{Head}}, "clock": 4 }""" })
         {
-            Saved("""{ "format": 1, "clock": 4 }""");
+            bool unreadable = false;
+            try
+            {
+                Saved(json);
+            }
+            catch (InvalidDataException)
+            {
+                unreadable = true;
+            }
+            Check.That(unreadable, $"{json} does not say its format, the generation it was begun with, or which world it is: it cannot be read.");
         }
-        catch (InvalidDataException)
-        {
-            noWorld = true;
-        }
-        Check.That(noWorld, "A save that does not say which world it is cannot be read.");
     }
 }

@@ -3,6 +3,46 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round G: cinderways a grey under the torch; bands shown by their faces (2026-12-17, for the owner)
+
+From the first review of milestone 12 (S5). No group's score moved (terrain 0.98, creatures 0.98, cohesive
+1.00); the kinds changed are shown, not scored, so nothing was pinned again.
+
+- **What was made**: ash and basalt drawn cool in plain light (ash #6c7586 to #818a9c, a steel grey; basalt a
+  blue charcoal), so that under a torch's warm light they are still greys. Under the torch the old ash was a
+  khaki tan and the old basalt brown, a dim copy of clay's floor and earth walls. The cinderback's darkest tone
+  a step lighter (#362d32), further from the near black the lab refuses. On the biome sheet, a band is shown
+  where most faces of its rock stand over a cave: the rimstone from the ring (its inner border showed none, the
+  first area closing in its own earth and stone), the great wall from the ring.
+- **What the lab said**: every rule kept. A test holds the look: under a torch every tone of ash and basalt keeps
+  its blue at 0.7 of its red or more, where clay's are under 0.45 (`TerrainTests.UnderATorchTheCinderwaysAreGreyAndNotClay`).
+- **What was seen** (`biomes.png`): cinderways reads as grey stone at a glance beside the first area; the rimstone
+  band's teal faces stand over cinderways' ash; the great wall's oxblood faces over mossdeep's loam. In plain light
+  (the `borders` scene) ash is now a steel grey near slate's violet grey, lighter than it.
+- **For the owner**: ash and basalt cool; whether cinderways' patches of slate still show on its ash.
+
+## Round F: the ring's biomes and the great wall (2026-12-11, for the owner)
+
+Milestone 12's new ground, walls, glowcap and cinderback (decisions 0046, 0047 and 0049). No group's score moved
+(terrain 0.98, creatures 0.98, cohesive 1.00); the new kinds are held to every rule and shown, not scored, since
+no reference has their like, so nothing was pinned again.
+
+- **What was made**: loam, a dark olive mould, under mossrock, an olive rock darker throughout; ash, a pale warm
+  grey, under basalt, a warm charcoal; deeprock, the great wall's, on rimstone's ground. The glowcap, three pale-stemmed
+  mushrooms whose caps shine a cold sea-green; the cinderback, the mossback's figure with a shell of charcoal
+  and embers, a dark red body and eyes of flame. A stress
+  scene, `borders`, sets every kind of wall and ground beside each other; a new sheet, `biomes.png`, shows each
+  biome of seed 1 as the game makes it, and the ring's borders.
+- **What the lab said**: every rule kept; every wall stands off the ground of its own rock
+  (`AWallStandsOffTheGroundOfItsOwnRock`).
+- **What was seen**: deeprock, first a warm umber, read on the `borders` scene as clay's earth walls in shadow;
+  it is now a dark oxblood, red toward violet, which no other rock is, at the same brightness. Mossdeep's
+  patches of earth are clay's own orange on the loam, and stand out hard on the sheet (`biomes.png`, three of its
+  screens). Cinderways is dim and close, as meant: nothing in it glows. A band seen from inside is black but
+  for its edge, as any rock is.
+- **For the owner**: the five looks (loam and mossrock, ash and basalt, deeprock), the glowcap's light, the
+  cinderback's palette; whether mossdeep should keep its patches of clay.
+
 ## Round E: rimstone in a teal of its own; the moss pieces read in their wells (2026-12-11, for the owner)
 
 From the second review. No group's score moved (terrain 0.98, creatures 0.98, cohesive 1.00); rimstone and the

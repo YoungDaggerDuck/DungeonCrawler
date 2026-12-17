@@ -247,7 +247,7 @@ public static class LayersTests
     }
 
     // A file's code without its comments: a comment may say where the rest of a thing is, in any layer.
-    static string CodeOf(string file) => string.Join('\n', File.ReadLines(file).Select(line =>
+    public static string CodeOf(string file) => string.Join('\n', File.ReadLines(file).Select(line =>
     {
         int comment = line.IndexOf("//", StringComparison.Ordinal);
         return comment < 0 ? line : line[..comment];
