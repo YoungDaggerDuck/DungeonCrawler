@@ -34,10 +34,13 @@ must sound like going under again: "Light, sound and music carry the change."
   paused): every half second it scans the disc within hearing (22 tiles, in the square of 45 read chunk by chunk) for
   each line's tiles: how many, the nearest, and one drawn among them (a reservoir draw). Each line waits a time drawn
   from its range; when it is over, if any tile gives it, it plays once with the chance min(1, count / Full), from the
-  side of the drawn tile, at the nearest tile's strength (`Placed`) times that share, at `AmbientLevel` (0.6). So a
-  sound starts at most once a wait, and a place far off or small is seldomer as well as fainter: a lone tile of grass is
-  next to silent, a field 20 tiles off is heard a sixth as often at a three-hundredth of the strength, and the grass
-  fringe in the dark has no wind.
+  side of the drawn tile, at the nearest tile's strength (`Placed`) times that share, at `AmbientLevel` (0.6). A
+  chance whose strength would be under `AmbientFloor` (0.02, some 46 dB under full scale once played) passes and plays
+  nothing: it would not be heard under anything, and it would take a voice. So a sound starts at most once a wait, and
+  a place far off or small is seldomer as well as fainter, and silent before it is out of hearing: a lone tile of grass
+  is next to silent, a field 16 tiles off is heard at a twelfth of the strength, one 20 tiles off not at all, and the
+  grass fringe in the dark has no wind. (The plan had a sound played however faint; the walk out of a meadow, which
+  must end with the wind gone, showed it posting sounds no one could hear 18 tiles out.)
 - **No voice gives way.** A line's longest take, at the slowest its pitch strays to, is no longer than its most voices
   times its shortest wait, so a new swell never cuts the last (`SoundTests.AnAmbientSoundNeverOutrunsItsVoices`). The
   ambience holds at most 7 of the mixer's 48 voices. `MixCounters.GaveWay` counts the voices that gave way to another,
@@ -62,7 +65,9 @@ must sound like going under again: "Light, sound and music carry the change."
 - The world plays out the same heard or not, to the hash and the session's chance; 240 frames of the ambience make
   nothing (`AmbienceTests`). A scan reads 2,025 tiles twice a second.
 - Standing in seed 1's places for ten seconds, nothing gave way and at most 5 voices sounded; the renders are
-  `build/sounds/places/*.wav`, named in `list.md`.
+  `build/sounds/places/*.wav`, named in `list.md`. Walking through seed 1's meadow
+  (`PlaceFilmTests.TheWalkIntoAMeadowAndOutIsASlopeNotACut`), the wind is first heard 3 tiles into the walk with the
+  meadow off the screen, and last 8 tiles past its door; stood 15 tiles out, none.
 - When a creature has a call (decision 0074), it is a line of its own beside these, by the creatures within hearing.
 - A new sound a place gives is a line in `Ambience.cs` and a recipe in `SoundLibrary.Places.cs`; the tests read the
   rest.

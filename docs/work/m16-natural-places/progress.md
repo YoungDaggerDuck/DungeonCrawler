@@ -81,10 +81,19 @@ Step 8: felt from the tiles, and the song of daylight.
   the dark nothing; a field east is heard from 0.80 east; 20 tiles off, 4 starts to 26 and a three-hundredth the
   strength; nothing gave way, 5 voices at most; the world's hash the same heard or not; 240 frames make nothing.
   Renders `build/sounds/places/{meadow,grove,skywell,pond}.wav` and the daylight song in `music/`. 585 tests.
+- **Step 10.** The walk, filmed and heard: `PlaceFilmTests` (tests 33, 34). Seed 1's meadow at (138, 13), 49 by 34:
+  in from (128, 34) by its door at (138, 29), to its middle, out by (186, 29) to (201, 29), through `Playing`, a frame
+  every third of a second (`build/shots/places/walk/`, sheet `walk-film.png`), `build/sounds/places/walk.wav`. The light
+  is read at the player's tile without the light they carry (which is 0.6 of full day and would hide the cave's dark),
+  and measured from the dark next to the place, since the cave before it is lit by glowcaps: it rises over 6 tiles and
+  falls over 6, never more than 0.25 a tile. The wind is first heard 3 tiles into the walk, the meadow off the screen,
+  and last 8 tiles past the door. To end silent, the ambience plays nothing under `Soundscape.AmbientFloor` (0.02):
+  decision 0075. `ACutInTheLightIsCaught` shows the three checks fail a hard edge. A meadow's screen is 0 % dark, a
+  pond's 97 %. `owner.md` begun. 588 tests.
 
 ## Next
 
-Steps 1 to 10, then stop and report to the lead (the walk filmed and heard).
+Stopped after step 10 to report to the lead (the walk filmed and heard). Then step 11: water and silt painted.
 
 ## Open questions for the lead
 

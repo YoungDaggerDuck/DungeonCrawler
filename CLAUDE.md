@@ -77,8 +77,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - Tests save screenshots to `build/shots/`. **Open them and look**: a test that passes can still look wrong.
   For anything that moves, save frames and look at them in order. `build/shots/first-playable/` is the whole
   first playable, played by a script: a frame of the window for each thing a new player does.
-- Tests render every sound, every song and a stretch of play to `build/sounds/`, with `list.md` saying what each
-  is. **Listen to them**: a test that passes can still sound wrong. CI uploads them as the artifact `sounds`.
+- Tests render every sound, every song, a stretch of play and ten seconds in each natural place to `build/sounds/`,
+  with `list.md` saying what each is (the walk through a meadow is `places/walk.wav`). **Listen to them**: a test that passes can still sound wrong. CI uploads them as the artifact `sounds`.
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
@@ -488,8 +488,8 @@ files that show them. A new pattern is written into it in the same pull request.
   `Mulberry32`) hears it; a test of the game's sound gives `Hands` a soundscape over an offline `Mixer`. **What a
   place gives of itself is the client's** (decision 0075): the lines of `Content/Ambience.cs` (wind over grass under
   the sky, birds, rustling, lapping) are played by `Soundscape.Frame` from a scan of the tiles within hearing twice a
-  second, each at most once a wait, with the chance and strength of how many of its tiles are near; the simulation
-  says and draws nothing for them. A line's tape at its slowest is no longer than its `Most` times its shortest wait,
+  second, each at most once a wait, with the chance and strength of how many of its tiles are near, and not at all
+  under `Soundscape.AmbientFloor`; the simulation says and draws nothing for them. A line's tape at its slowest is no longer than its `Most` times its shortest wait,
   so no voice gives way (`MixCounters.GaveWay`).
 - **The mixer's thread never waits and makes nothing** (decision 0040). Orders are plain structs through a ring
   of one writer and one reader, and only events go through it: a bus's volume and the song wanted are settings

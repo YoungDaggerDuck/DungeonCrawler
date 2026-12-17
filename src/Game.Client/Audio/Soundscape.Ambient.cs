@@ -6,8 +6,8 @@
 // ground's family and what stands on it, and keeps for each line how many give it, the nearest, and one drawn among
 // them. Each line waits a time drawn from its range; when the wait is over, if any tile gives it, it plays once with
 // the chance min(1, count / Full), from the side of the tile drawn, at the nearest tile's strength times that share
-// (Placed), at AmbientLevel. So a sound starts at most once a wait, and a place far off or small is seldomer as well
-// as fainter. It draws from the soundscape's own source, reads tiles and the player's body, changes nothing and
+// (Placed), at AmbientLevel, unless that is under AmbientFloor. So a sound starts at most once a wait, and a place far
+// off or small is seldomer as well as fainter, and silent before it is out of hearing. It draws from the soundscape's own source, reads tiles and the player's body, changes nothing and
 // makes nothing: the world plays out the same with it or without it.
 
 using Engine;
@@ -25,6 +25,12 @@ public sealed partial class Soundscape
 
     /// <summary>What the ambience is played at against the sounds of what is done (before Lift).</summary>
     public const double AmbientLevel = 0.6;
+
+    /// <summary>
+    /// The faintest a sound of the ambience is played at (before Lift): fainter, it would not be heard under anything,
+    /// so its chance passes and it takes no voice. A place left behind falls silent before it is out of hearing.
+    /// </summary>
+    public const double AmbientFloor = 0.02;
 
     // The lines, resolved as the soundscape is made: its sound (none if the bank has it not), and by tile id whether a
     // tile gives it.
@@ -97,6 +103,7 @@ public sealed partial class Soundscape
             if (Placed(nearX[i] - ear.X, nearY[i] - ear.Y) is not { } near) continue;
             double pan = Placed((drawnX[i] + 0.5) * World.TS - ear.X, (drawnY[i] + 0.5) * World.TS - ear.Y) is { } from ? from.Pan : near.Pan;
             double gain = near.Gain * share * AmbientLevel;
+            if (gain < AmbientFloor) continue;
             started[i]++;
             (lastGain[i], lastPan[i]) = (gain, pan);
             Play(sound, gain, pan);
