@@ -14,7 +14,7 @@ stops work").
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
-| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | review 2: 1 must (the light-margin test still cannot fail), 2 should (a meadow's critter cap; PR body), 4 nits; the heart now right. Fix round 2 runs | builder | `/home/claude/dc-m16-natural-places` | 19 (draft) |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
 
 ## Next
 
