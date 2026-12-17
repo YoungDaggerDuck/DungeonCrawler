@@ -13,7 +13,7 @@ stops work").
 | m12-world | `docs/work/m12-world/` | done: two review rounds, the last with no must or should; CI green at df57798 | — | `/home/claude/dc-m12-world` | 15, ready |
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
-| m15-growing | `docs/work/m15-growing/` | building from `m14-living` at 0ef706a (Opus, xhigh); told to merge `m14-living` at 8520654 at its next green step | builder | `/home/claude/dc-m15-growing` | — |
+| m15-growing | `docs/work/m15-growing/` | built (0668fd2, version 41, 549 tests; `m14-living` 00a8e4f merged in); review round 1 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m15-growing` | 18 (draft) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | plan revised (fc160f7: 19 steps, cut after 14, five places); the plan reviewer's second look runs | reviewer | — | — |
 
 ## Next
