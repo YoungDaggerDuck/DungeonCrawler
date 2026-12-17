@@ -17,6 +17,9 @@ public sealed record CreatureKind
     public string Counted(int count) =>
         $"{count} {(count == 1 ? Title : Plural.Length > 0 ? Plural : Title + "s").ToLowerInvariant()}";
 
+    /// <summary>The family of its body, which its sounds go by (BodySounds): "beast" unless it is said.</summary>
+    public string Family { get; init; } = "beast";
+
     public double Health { get; init; } = 30;
 
     /// <summary>Taken from the harm of what hits it, at three quarters each, never below a quarter of the harm.</summary>

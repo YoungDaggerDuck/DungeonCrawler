@@ -141,7 +141,7 @@ public static class FirstPlayableTests
         h.PointAtTile(EarthFar.X, EarthFar.Y);
         Check.That(h.Until(() => !world.IsWall(EarthFar.X, EarthFar.Y), 4), "And the earth behind it.");
         h.Button(false);
-        Check.That(h.Sounds.Contains("dig-earth") && h.Sounds.Contains("break-earth"), "Digging and breaking can be heard.");
+        Check.That(h.Sounds.Contains("dig.earth") && h.Sounds.Contains("break.earth"), "Digging and breaking can be heard.");
         Check.That(h.WalkTo(EarthFar.X + 1.5, EarthFar.Y + 0.5), "The player walks through where the earth was.");
         Check.That(h.Until(() =>
         {
@@ -152,7 +152,7 @@ public static class FirstPlayableTests
         }, 6), "And over what fell.");
         h.LetGo();
         Check.Equal(2, player.Bag.CountOf(Items.Earth), "Each tile of earth that was dug is now carried.");
-        Check.That(h.Sounds.Contains("take"), "Taking it can be heard.");
+        Check.That(h.Sounds.Contains("pickup"), "Taking it can be heard.");
         Moment("through the earth");
 
         // ---- Stone is too hard for a first pick ----
@@ -167,7 +167,7 @@ public static class FirstPlayableTests
         h.Button(false);
         Check.Equal(Tiles.StoneWall, world.GetTile(TileLayer.Wall, Pillar.X, Pillar.Y), "After four strikes of a wooden pick, the stone still stands.");
         Check.Equal(1.0, session.Digging.HealthLeft(Pillar.X, Pillar.Y), "Without a scratch.");
-        Check.That(h.Sounds.Count(s => s == "too-hard-stone") >= 3, "Each strike rings off it.");
+        Check.That(h.Sounds.Count(s => s == "clank") >= 3, "Each strike rings off it.");
         Check.That(thrownBack, "And throws the player back a little.");
         Moment("stone is too hard");
 
@@ -176,7 +176,7 @@ public static class FirstPlayableTests
         h.Hold(Items.Earth).PointAtTile(EarthFar.X, EarthFar.Y).Click();
         Check.Equal(Tiles.EarthWall, world.GetTile(TileLayer.Wall, EarthFar.X, EarthFar.Y), "Earth that was dug is placed again where it stood.");
         Check.Equal(1, player.Bag.CountOf(Items.Earth), "One is left.");
-        Check.That(h.Sounds.Contains("place-earth"), "Placing can be heard.");
+        Check.That(h.Sounds.Contains("place.earth"), "Placing can be heard.");
         Moment("earth placed again");
 
         // ---- A torch, and the floor behind a wall ----
@@ -221,7 +221,7 @@ public static class FirstPlayableTests
         }, 2), "The arrow comes to an end.");
         Check.That(furthest > (FenceEast.X + 1) * TS, $"It flew over both fences (to {furthest / TS:0.0} tiles).");
         Check.That(furthest <= Pillar.X * TS + 1e-6 && furthest > (Pillar.X - 1) * TS, "And stopped at the wall beyond them.");
-        Check.That(h.Sounds.Contains("loose-arrow") && h.Sounds.Contains("shot-lands"), "Loosing and landing can both be heard.");
+        Check.That(h.Sounds.Contains("loose.bow") && h.Sounds.Contains("shot.lands"), "Loosing and landing can both be heard.");
 
         // ---- A creature: noticed through the bars, shot over them, let out, and met ----
         Check.That(TileOf(mossback.Body).X > Gate.X && mossback.Health == mossback.MaxHealth, "The creature of the pen is still in it, unhurt: the fence has kept it there.");
@@ -328,7 +328,7 @@ public static class FirstPlayableTests
 
         Check.That(h.Until(() => !player.Alive, 120), "Standing there, the player is struck until they die.");
         Check.Equal(1, player.Deaths, "That is one death.");
-        Check.That(h.Sounds.Contains("death"), "It can be heard.");
+        Check.That(h.Sounds.Contains("die.player"), "It can be heard.");
         h.For(0.5);
         Moment("dead");
         h.Down(Keys.D).Button().For(1);

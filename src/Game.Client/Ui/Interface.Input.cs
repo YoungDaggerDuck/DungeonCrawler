@@ -42,7 +42,7 @@ public sealed partial class Interface
     /// </summary>
     public Taken Update(InputState input, double seconds, Func<string>? clipboard = null)
     {
-        (PauseBegan, SizeChanged) = (false, false);
+        (PauseBegan, SizeChanged, VolumeChanged) = (false, false, false);
         Age(seconds);
         if (session == null) return Taken.None;
         if (!begun)
@@ -196,6 +196,8 @@ public sealed partial class Interface
     void LeftPress(Bag bag, bool shift)
     {
         bool bagOpen = (Open & Open.Bag) != 0;
+        if (Hover.Kind is SpotKind.Tab or SpotKind.Slot or SpotKind.Recipe or SpotKind.MakeButton || (bagOpen && Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty))
+            Sound(UiSounds.Click);
         if (Hover.Kind == SpotKind.Tab) SkillsPage = Hover.Index == 1;
         else if (Hover.Kind == SpotKind.Slot)
         {
@@ -208,6 +210,7 @@ public sealed partial class Interface
 
     void RightPress(Bag bag)
     {
+        if (Hover.Kind == SpotKind.Slot || (Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty)) Sound(UiSounds.Click);
         if (Hover.Kind == SpotKind.Slot) session!.Orders.Add(Order.Click(Hover.Index, right: true));
         else if (Hover.Kind == SpotKind.World && !bag.Lifted.IsEmpty) session!.Orders.Add(Order.Throw(one: true));
     }
@@ -226,6 +229,7 @@ public sealed partial class Interface
             return Taken.Pad;
         }
         if (Focus.Kind != SpotKind.Slot) return Taken.Pad;
+        if (input.Pressed(Buttons.A) || input.Pressed(Buttons.X) || input.Pressed(Buttons.Y)) Sound(UiSounds.Click);
         if (input.Pressed(Buttons.A)) session!.Orders.Add(Order.Click(Focus.Index));
         if (input.Pressed(Buttons.X)) session!.Orders.Add(Order.Click(Focus.Index, right: true));
         if (input.Pressed(Buttons.Y)) session!.Orders.Add(Order.QuickMove(Focus.Index));
@@ -250,12 +254,33 @@ public sealed partial class Interface
         MoveFocus(input);
         if (input.Pressed(MouseButton.Left) && Hover.Kind == SpotKind.PauseButton) Choose(Hover.Index);
         else if ((input.Pressed(Buttons.A) || input.Pressed(Keys.Enter)) && Focus.Kind == SpotKind.PauseButton) Choose(Focus.Index);
+        // A volume goes down with the right button, or X; left and right over it move it either way, to its ends.
+        else if (input.Pressed(MouseButton.Right) && Hover.Kind == SpotKind.PauseButton) Choose(Hover.Index, -1);
+        else if (input.Pressed(Buttons.X) && Focus.Kind == SpotKind.PauseButton) Choose(Focus.Index, -1);
+        else if (Focus.Kind == SpotKind.PauseButton && IsVolume(Focus.Index))
+        {
+            int way = input.Repeated(Keys.Right) || input.Repeated(Buttons.DPadRight) ? 1 : input.Repeated(Keys.Left) || input.Repeated(Buttons.DPadLeft) ? -1 : 0;
+            if (way != 0) Choose(Focus.Index, way, wrap: false);
+        }
     }
 
-    void Choose(int button)
+    static bool IsVolume(int button) => PauseMenu.Choices[button].Choice is PauseChoice.Music or PauseChoice.Sounds;
+
+    // A button chosen; a volume's moved a step either way, round from its loudest to silence and back, or not past its ends.
+    void Choose(int button, int way = 1, bool wrap = true)
     {
+        if (way < 0 && !IsVolume(button)) return;
+        Sound(UiSounds.Click);
         switch (PauseMenu.Choices[button].Choice)
         {
+            case PauseChoice.Music:
+                MusicLevel = Stepped(MusicLevel, way, wrap);
+                VolumeChanged = true;
+                break;
+            case PauseChoice.Sounds:
+                SoundLevel = Stepped(SoundLevel, way, wrap);
+                VolumeChanged = true;
+                break;
             case PauseChoice.GoOn:
                 EndPause();
                 break;
@@ -273,6 +298,9 @@ public sealed partial class Interface
                 break;
         }
     }
+
+    static int Stepped(int level, int way, bool wrap) =>
+        wrap ? (level + way + PauseMenu.Loudest + 1) % (PauseMenu.Loudest + 1) : Math.Clamp(level + way, 0, PauseMenu.Loudest);
 
     void ChatInput(InputState input, Func<string>? clipboard)
     {
@@ -295,12 +323,14 @@ public sealed partial class Interface
 
     void OpenBag()
     {
+        Sound(UiSounds.Open);
         open |= Open.Bag;
         Focus = Spot.Slot(session?.Player.Slot ?? 0);
     }
 
     void ShutBag()
     {
+        if ((open & Open.Bag) != 0) Sound(UiSounds.Shut);
         open &= ~(Open.Bag | Open.Crafting);
         Relayout();
     }
@@ -320,6 +350,7 @@ public sealed partial class Interface
 
     void BeginPause()
     {
+        Sound(UiSounds.Open);
         open |= Open.Paused;
         PauseBegan = true;
         Focus = Spot.PauseButton(0);
@@ -327,6 +358,7 @@ public sealed partial class Interface
 
     void EndPause()
     {
+        Sound(UiSounds.Shut);
         open &= ~Open.Paused;
         Focus = Spot.Slot(session?.Player.Slot ?? 0);
     }

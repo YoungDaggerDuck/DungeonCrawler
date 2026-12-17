@@ -131,7 +131,7 @@ public sealed class Drops(GameSession s)
                 {
                     int had = drop.Count;
                     drop.Count = player.Bag.Add(drop.Item, drop.Count);
-                    s.Sound("take", drop.Body.X, drop.Body.Y);
+                    s.Sounds.At(Cues.Pickup, drop.Body.X, drop.Body.Y);
                     s.Note(new Note(NoteKind.Took, Item: drop.Item, Count: had - drop.Count));
                     if (drop.Count <= 0)
                     {

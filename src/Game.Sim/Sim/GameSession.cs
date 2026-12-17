@@ -43,6 +43,9 @@ public sealed class GameSession
     public Crafting Crafting { get; }
     public Commands Commands { get; }
 
+    /// <summary>What could be heard: the simulation says it here, and the client's Soundscape listens.</summary>
+    public Sounds Sounds { get; }
+
     /// <summary>The player's intents for the next step. The client's controls write them; so do tests.</summary>
     public PlayerInput Input;
 
@@ -51,9 +54,6 @@ public sealed class GameSession
     /// ticks a frame until none are left, and the player stands still meanwhile. A save holds it.
     /// </summary>
     public double Passing { get; set; }
-
-    /// <summary>Raised for everything that could be heard. Nothing listens yet.</summary>
-    public event Action<SoundEvent>? Sounded;
 
     /// <summary>Raised for what the player should be told: what they took up, a wall too hard, the console's answers.</summary>
     public event Action<Note>? Noted;
@@ -79,11 +79,10 @@ public sealed class GameSession
         Orders = new Orders(this);
         Crafting = new Crafting(this);
         Commands = new Commands(this);
+        Sounds = new Sounds(this);
         Keeping = new Keeping(this, keeper ?? new KeptAside());
         Generation = new Generation(this, plan);
     }
-
-    public void Sound(string name, double x, double y) => Sounded?.Invoke(new SoundEvent(name, x, y));
 
     /// <summary>Tells the player something (Noted). Nothing in the simulation hears it.</summary>
     public void Note(in Note note) => Noted?.Invoke(note);

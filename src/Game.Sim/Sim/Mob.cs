@@ -76,5 +76,7 @@ public sealed class Mob : Being
     }
 
     // A creature that is hit can do nothing for a moment; one that is killed is dying.
+    public override BodySounds Voice => BodySounds.Of(Kind.Family);
+
     public override void WasHit(in Hit hit) => Enter(Alive ? MobState.Stagger : MobState.Dying);
 }

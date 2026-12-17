@@ -84,7 +84,7 @@ public sealed class Digging
         double cx = (x + 0.5) * World.TS, cy = (y + 0.5) * World.TS;
         if (harm <= kind.Threshold)
         {
-            s.Sound("too-hard-" + kind.Family, cx, cy);
+            s.Sounds.At(TileSounds.Of(kind).TooHard, cx, cy);
             return Sim.Strike.TooWeak;
         }
 
@@ -93,12 +93,12 @@ public sealed class Digging
         state.Since = 0;
         if (state.Left > 0)
         {
-            s.Sound("dig-" + kind.Family, cx, cy);
+            s.Sounds.At(TileSounds.Of(kind).Dig, cx, cy);
             return Sim.Strike.Hurt;
         }
 
         s.World.SetTile(layer, x, y, Tiles.None); // the table's entry goes with the tile
-        s.Sound("break-" + kind.Family, cx, cy);
+        s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0) s.Drops.Burst(item.Id, kind.DropCount, cx, cy);
         return Sim.Strike.Broke;
     }

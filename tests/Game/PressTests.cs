@@ -28,7 +28,7 @@ public static class PressTests
     }
 
     // How many times the earth has been struck: each strike sounds.
-    static int Strikes(Hands h) => h.Sounds.Count(s => s.StartsWith("dig-", StringComparison.Ordinal) || s.StartsWith("break-", StringComparison.Ordinal));
+    static int Strikes(Hands h) => h.Sounds.Count(s => s.StartsWith("dig.", StringComparison.Ordinal) || s.StartsWith("break.", StringComparison.Ordinal));
 
     [Test]
     public static void AButtonHeldAsAWindowOpensDoesNotDigWhenItShuts()
@@ -70,14 +70,14 @@ public static class PressTests
         Hands h = NewHands();
         h.For(0.3).Tap(Hands.SlotKeys[1]).For(0.1);
         Check.Equal(Items.Torch, h.Player.Held.Item, "The torches are held.");
-        int torches = h.Player.Held.Count, placed = h.Sounds.Count(s => s.StartsWith("place-", StringComparison.Ordinal));
+        int torches = h.Player.Held.Count, placed = h.Sounds.Count(s => s.StartsWith("place.", StringComparison.Ordinal));
         h.Tap(Keys.Escape);
         Check.That(h.Interface.Paused, "Escape pauses.");
         Rect go = h.Layout.PauseButtons[0];
         h.PointAtScreen(go.CenterX, go.CenterY).Button().For(0.15).Button(false).For(0.2);
         Check.That(!h.Interface.Paused, "The click on Go on ends the pause.");
         Check.Equal(torches, h.Player.Held.Count, "Held after the pause ended, the press that clicked Go on placed no torch.");
-        Check.Equal(placed, h.Sounds.Count(s => s.StartsWith("place-", StringComparison.Ordinal)), "Nothing was placed at all.");
+        Check.Equal(placed, h.Sounds.Count(s => s.StartsWith("place.", StringComparison.Ordinal)), "Nothing was placed at all.");
 
         // The pick held, and the same: it digs nothing.
         (int ex, int ey) = EarthNearStart(h);

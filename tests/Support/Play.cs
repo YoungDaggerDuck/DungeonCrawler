@@ -27,7 +27,7 @@ public sealed class Play
     {
         (int x, int y) = map.Marks('@').FirstOrDefault();
         Session = new GameSession(map.ToWorld(), new Mulberry32(seed), (x + 0.5) * World.TS, (y + 0.5) * World.TS);
-        Session.Sounded += sound => Sounds.Add(sound.Name);
+        Session.Sounds.Heard += sound => Sounds.Add(sound.Name);
         Session.Noted += note => Notes.Add(note);
     }
 

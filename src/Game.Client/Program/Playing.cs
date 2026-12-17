@@ -18,6 +18,7 @@
 using Engine;
 using Engine.Input;
 using Game.Art;
+using Game.Audio;
 using Game.Input;
 using Game.Rendering;
 using Game.Saves;
@@ -56,16 +57,26 @@ public sealed class Playing
     /// <summary>Where the world lands on the screen: made by the last Compose, read by the next Update for the pointer.</summary>
     public View View { get; private set; }
 
-    public Playing(GameSession session, ArtLibrary art, int width, int height, Saving? saving = null)
+    /// <summary>What the player hears of this world and its interface; nothing for a game played unheard (most tests).</summary>
+    public Soundscape? Sound { get; }
+
+    public Playing(GameSession session, ArtLibrary art, int width, int height, Saving? saving = null, Soundscape? sound = null)
     {
         Session = session;
         Saving = saving;
+        Sound = sound;
         Scene = new Scene(art);
         Camera.SnapTo(session.Player.Body.X, session.Player.Body.Y);
         View = Camera.Frame(width, height);
         Scene.Build(session, 0);
         Interface.Attach(session);
         Interface.LayoutFor(width, height);
+        if (sound != null)
+        {
+            sound.Listen(session);
+            sound.PlaySong(Music.Cave);
+            Interface.Cue += sound.Ui;
+        }
     }
 
     /// <summary>
@@ -138,6 +149,11 @@ public sealed class Playing
     /// </summary>
     public SaveResult? Close()
     {
+        if (Sound != null)
+        {
+            Interface.Cue -= Sound.Ui;
+            Sound.Listen(null);
+        }
         SaveResult? result = Saving?.SaveNow();
         Saving?.Dispose();
         Tell();

@@ -40,13 +40,13 @@ public static class PlayTests
     {
         Play play = Digger().Stand(3.5, 2.5).PointAt(4, 2).Use();
         play.Step(GameSession.Tick);
-        Check.Equal(1, play.Sounds.Count(s => s == "dig-earth"), "The first strike lands on the first tick use is held.");
+        Check.Equal(1, play.Sounds.Count(s => s == "dig.earth"), "The first strike lands on the first tick use is held.");
         Check.Near(1 - 49 / 150.0, play.Session.Digging.HealthLeft(4, 2), 1e-9, "A strike of 50 takes 49 from earth: its harm less the threshold.");
         Check.Equal(Heading.East, play.Player.Heading, "The player turns to what they work on.");
 
         Check.That(play.StepUntil(() => !play.World.IsWall(4, 2), 3), "The earth breaks.");
-        Check.Equal(3, play.Sounds.Count(s => s == "dig-earth"), "Three strikes hurt it.");
-        Check.Equal(1, play.Sounds.Count(s => s == "break-earth"), "The fourth breaks it.");
+        Check.Equal(3, play.Sounds.Count(s => s == "dig.earth"), "Three strikes hurt it.");
+        Check.Equal(1, play.Sounds.Count(s => s == "break.earth"), "The fourth breaks it.");
         Check.Near(3 * 0.35, play.Session.Clock, GameSession.Tick * 2, "Four strikes take three swings of 0.35 seconds.");
         Check.Equal(1, play.Session.Drops.All.Count, "It leaves a drop.");
         Check.Equal(Items.Earth, play.Session.Drops.All[0].Item, "The drop is earth.");
@@ -61,8 +61,8 @@ public static class PlayTests
         play.Step(3);
         Check.That(play.World.IsWall(0, 1), "Stone stands after three seconds of a wooden pick.");
         Check.Near(1, play.Session.Digging.HealthLeft(0, 1), 1e-9, "It has lost nothing: 50 is under its threshold of 81.");
-        Check.That(play.Sounds.Count(s => s == "too-hard-stone") >= 8, $"Each strike rings off it ({play.Sounds.Count(s => s == "too-hard-stone")} in three seconds).");
-        Check.That(!play.Sounds.Contains("dig-stone"), "None digs it.");
+        Check.That(play.Sounds.Count(s => s == "clank") >= 8, $"Each strike rings off it ({play.Sounds.Count(s => s == "clank")} in three seconds).");
+        Check.That(!play.Sounds.Contains("dig.stone"), "None digs it.");
 
         play.Walk(0, 0).Use(false).Stand(1.5, 1.5).Step(0.5);
         double before = play.Player.Body.X;
@@ -96,14 +96,14 @@ public static class PlayTests
         play.Walk(1, 0);
         Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Earth) == 1, 3), "Walking to the drop takes it up.");
         Check.Equal(0, play.Session.Drops.All.Count, "The drop is gone from the ground.");
-        Check.That(play.Sounds.Contains("take"), "Taking it up can be heard.");
+        Check.That(play.Sounds.Contains("pickup"), "Taking it up can be heard.");
 
         // Step back and put it where it came from.
         play.Walk(0, 0).Stand(2.5, 2.5).Hold(Items.Earth).PointAt(4, 2).Use().Step(0.1);
         Check.That(play.World.IsWall(4, 2), "The earth is placed again.");
         Check.Equal(Tiles.EarthWall, play.World.GetTile(TileLayer.Wall, 4, 2), "It is an earth wall.");
         Check.Equal(0, play.Player.Bag.CountOf(Items.Earth), "It is no longer carried.");
-        Check.That(play.Sounds.Contains("place-earth"), "Placing it can be heard.");
+        Check.That(play.Sounds.Contains("place.earth"), "Placing it can be heard.");
     }
 
     [Test]

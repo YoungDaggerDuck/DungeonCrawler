@@ -134,7 +134,7 @@ public sealed class Crafting(GameSession s)
         this.made += made;
         double x = s.Player.Body.X, y = s.Player.Body.Y;
         s.Note(new Note(NoteKind.Made, Item: makes.Id, Count: recipe.Count * made));
-        s.Sound("craft", x, y);
+        s.Sounds.At(Cues.Craft, x, y);
         if (left > 0)
         {
             s.Drops.Spawn(makes.Id, left, x, y);
