@@ -40,14 +40,14 @@ after the torch would keep every golden hash and still lose those torches.
   - a planned torch stands on any tile that is open once the ways are done, on that tile's floor: **a torch
     beats a pit**. That is why torches are laid after pits. Where the ways leave its tile closed, the rock
     stands (`GenTests.EveryPlannedTorchStands`, seeds 1 to 2,000, seed 92 among them);
-  - a pit is dug only where the cave is open by its own noise: never on a planned way, never within three
-    tiles of the start room;
+  - a pit is dug only where the cave is open by its own noise (near a border between biomes, the blended
+    openness of decision 0047): never on a planned way, never within three tiles of the start room;
   - in the closing edge nothing opens and no planned way applies;
   - the start room overrules everything in its rectangle but its `?` letters, and **nothing lies loose anywhere
     in its rectangle, `?` included** (`GenTests.TheStartRoomIsAsItIsWrittenAndNothingElseLiesInIt`, 600 seeds);
   - a loose rule applies when **its condition and its roll both pass**; the first rule that does wins.
-- **What lives in a chunk** when it is first made is `Life.In(plan, cx, cy)`: the plan's creatures in that chunk,
-  in the plan's order. `Generation` asks it as it makes a chunk, instead of keeping a dictionary of spawns and
+- **What lives in a chunk** when it is first made is `Life.In(plan, chunk)` (as decision 0049 has it, which adds
+  the biomes' life rules after these): the plan's creatures in that chunk, in the plan's order. `Generation` asks it as it makes a chunk, instead of keeping a dictionary of spawns and
   taking from it. A chunk brought back is never made, so nothing is put in it twice; a chunk made again after
   its region file was lost gets its creatures again, as before.
 - **Nothing changed in what is made**: this is version 3, bit for bit. The golden worlds and every save hash

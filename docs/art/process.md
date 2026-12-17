@@ -75,9 +75,10 @@ sheet is `interface.png`.
 
 **The biomes** have no reference, so they are shown and never scored (decision 0047): `biomes.png` holds screens
 of seed 1 as a fresh plan makes them, painted by the overview's painter under a torch (`Subjects.Biomes.cs`):
-each biome that can be stood in at its middle, each band at its inner border where the cave beside it is most
-open, the rimstone band into the ring, and mossdeep into cinderways where both are most open. A test holds that
-every biome is there and every screen shows the cave, not only the inside of the rock. The stress scene
+each biome that can be stood in at its middle (on ground with room round it, as `/go` finds it), each band where
+most faces of its rock are seen over a cave, and mossdeep into cinderways where both are most open. A test holds
+that every biome is there, every band's screen shows its rock's faces, and every screen shows the cave, not only
+the inside of the rock. The stress scene
 `borders` on the terrain sheet sets every kind of wall and ground beside each other.
 
 The first four compare a pixel with those near it as a share of their brightness, so they come out the same in

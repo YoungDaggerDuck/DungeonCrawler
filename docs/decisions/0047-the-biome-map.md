@@ -63,8 +63,13 @@ rule 10), so no arctangent may decide it: `Math.Atan2` comes from each system's 
   two biomes are exact quarters. If uneven shares come to matter, a table of integer arctangents fixes it.
 - Tests hold the map with tables of kinds the game already has (`tests/Support/TestTables.cs`): the bearing's
   order and exactness; two plans of a seed agree and another seed turns the sectors elsewhere; each biome holds
-  its share; the zones are whole within the warp; round the ring's middle the biome changes only at its
-  borders, never back and forth, and within warp + wobble + 1 tiles of where they were before moving; and a
+  its share; the zones are whole within the warp; round the ring at three radii, for a hundred seeds, the biome
+  changes only near its four borders, within warp + wobble + 1 tiles of where they were before moving, once runs
+  of a tile or two are taken into their neighbours (a circle's path zig-zags over a step of a border's
+  staircase, and a tile here and there pokes over a border: the review of milestone 12, S2); across a border
+  each tile names the other at about a half, the cave's openness steps little, and round every border, at the
+  axes and the diagonals alike, about twice the blend's tiles a radius are weighted (which holds the bearing's
+  slope, `ABearingTurnsByUnitsPerTileAcrossATile` too); and a
   biome added from its definition alone holds its share and its chunks hold its tiles.
 - `BiomeMap.MiddleOf` finds a biome for the console and the art lab. What is there is always read from the
   tiles (decision 0048).

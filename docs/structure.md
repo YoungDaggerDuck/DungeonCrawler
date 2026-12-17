@@ -398,8 +398,14 @@ with a note. Each command is a file of its own, chosen by a switch on its first 
 title or beginning, and a beginning of several is answered with them to choose from.
 No command draws from the random source. A command that moves the player (`/go`) asks the keeper first whether
 the world there can be read (`IChunkKeeper.WaitsFor`), makes it as a jump does (`Generation.EnsureAround`), and
-stands the player on what the world has open now, not on what generation made.
-Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts (`Commands.Go.cs`), `tests/Game/CommandTests.cs`.
+stands the player on what the world has open now, not on what generation made. The ground it asks generation
+for has room to walk (`ChunkGen.OpenNear`'s `room`, a flood over generation's tiles), never a sealed pocket. The
+biomes a command completes and knows are the session's plan's, never the game's table read straight.
+Whatever looks for the nearest tile to a place uses one rule, `Engine.Nearest`: nearest by the square of the
+distance, then the lower row, then the column further west, in squares growing outwards until no further one
+can hold a nearer tile.
+Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts (`Commands.Go.cs`), `src/Engine.Core/Core/Nearest.cs`,
+`tests/Game/CommandTests.cs`.
 
 ### Content names things by string
 
@@ -540,7 +546,8 @@ Shown by: `src/Game.Client/Ui/Notices.cs`, `NoticeView.cs`, `src/Game.Sim/Saves/
 ### Golden worlds are pinned on purpose
 
 A fixed set of seeds is pinned by a hash of every layer of the golden area (16 by 16 chunks round the centre)
-and of a border window (6 by 6 chunks where two biomes of the ring meet), and two seeds are kept in full as text
+and of a border window (6 by 6 chunks where two biomes of the ring meet), and of what generation puts living in
+their chunks (`Life.In`, creature and tile, in order), and two seeds are kept in full as text
 in `tests/Golden/` (`world-n.txt`, `border-n.txt`). A test that fails says what the hashes are now and which
 tiles differ. To change generation on purpose: raise `Plan.GenVersion` to the next number of the milestone's
 range (decision 0050), paste the new hashes into `GenTests.Golden`, and copy `build/golden/*.txt` over

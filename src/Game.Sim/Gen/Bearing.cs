@@ -21,7 +21,8 @@ public static class Bearing
         if (x == 0 && y == 0) return 0;
         (int quadrant, long u, long v) = Turned(x, y);
         long within = v <= u ? v * Eighth / u : Quarter - u * Eighth / v;
-        return quadrant * Quarter + (int)within;
+        // Far out along an axis, just short of the next quadrant, the sum can come to a whole turn: that is 0.
+        return (quadrant * Quarter + (int)within) & (Turn - 1);
     }
 
     /// <summary>

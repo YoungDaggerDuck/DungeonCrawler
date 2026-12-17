@@ -343,6 +343,12 @@ public static class SavedWindowTests
         Check.That(!said.Contains("graphics driver", StringComparison.Ordinal) && !said.Contains("Trying once more", StringComparison.Ordinal),
             $"And does not blame the graphics driver, nor start again: {said}");
         Check.That(File.ReadAllText(world) == saved && !File.Exists(temp.PathOf("shot.png")), "The world is as it was saved: a game that never drew a frame saves nothing.");
+
+        // Asked for the overview, it says it is the font it cannot read, not the picture it cannot save.
+        (ended, exit, said) = RunGame(copy, data, "OpenGL", "--overview", temp.PathOf("map.png"));
+        Check.That(ended && exit == 1 && !File.Exists(temp.PathOf("map.png")), $"Without its font the overview fails (exit code {exit}): {said}");
+        Check.That(said.Contains("needs the game's font", StringComparison.Ordinal) && said.Contains("Tiny5.ttf", StringComparison.Ordinal) && !said.Contains("could not be saved", StringComparison.Ordinal),
+            $"And says which file it could not read: {said}");
     }
 
     [GpuTest]

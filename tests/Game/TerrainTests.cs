@@ -489,6 +489,22 @@ public static class TerrainTests
     }
 
     [Test]
+    public static void UnderATorchTheCinderwaysAreGreyAndNotClay()
+    {
+        // The game's light is a torch's warm light, which turns a plain grey tan: so ash and basalt are cool in
+        // plain light, and stay greys under a torch, where clay is brown (round G; the review of milestone 12, S5).
+        Rgba torch = Tiles.Of(Tiles.Torch).Light!.Colour;
+        double BlueToRed(Rgba c) => c.B * (double)torch.B / Math.Max(1, c.R * (double)torch.R);
+        GroundLook ash = TerrainLooks.Ground(Tiles.Ash), clay = TerrainLooks.Ground(Tiles.EarthGround);
+        WallLook basalt = TerrainLooks.Wall(Tiles.BasaltWall), earth = TerrainLooks.Wall(Tiles.EarthWall);
+        foreach (Rgba tone in ash.Tones)
+            Check.That(BlueToRed(tone) >= 0.7, $"Under a torch, each tone of ash is a grey: its blue at least 0.7 of its red ({BlueToRed(tone):0.00}; {tone}).");
+        foreach (Rgba tone in new[] { basalt.Shade, basalt.Mid, basalt.Light, basalt.Glint, basalt.RimDark, basalt.RimLight })
+            Check.That(BlueToRed(tone) >= 0.7, $"And of basalt ({BlueToRed(tone):0.00}; {tone}).");
+        Check.That(clay.Tones.All(t => BlueToRed(t) < 0.45) && BlueToRed(earth.Mid) < 0.45, "Where clay and its earth walls are browns.");
+    }
+
+    [Test]
     public static void TheEdgeOfATopRunsInStonesAndNotInGrit()
     {
         // A long wall of a room, seen from the east: its top's west edge runs north to south for 30 tiles.

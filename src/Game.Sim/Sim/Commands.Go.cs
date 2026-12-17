@@ -17,9 +17,10 @@ public sealed partial class Commands
 {
     /// <summary>
     /// How far from a biome's middle /go asks generation for open ground, and how far from there it reads the
-    /// world for a tile to stand on, in tiles across or down.
+    /// world for a tile to stand on, in tiles across or down; and how many tiles must be open to walk to from the
+    /// ground it asks for, so that it is never a pocket sealed by rock and pits (the review of milestone 12, M2).
     /// </summary>
-    public const int GoSeeks = 32, GoLands = 24;
+    public const int GoSeeks = 32, GoLands = 24, GoRoom = 400;
 
     void Go(string[] rest)
     {
@@ -61,7 +62,7 @@ public sealed partial class Commands
                 return;
             }
             (int mx, int my) = place ?? plan.Map.MiddleOf(id);
-            if (ChunkGen.OpenNear(plan, id, mx, my, GoSeeks) is not { } open)
+            if (ChunkGen.OpenNear(plan, id, mx, my, GoSeeks, GoRoom) is not { } open)
             {
                 Refuse(place is { } at ? $"There is no open ground of {title} near ({at.X}, {at.Y})." : $"There is no open ground near the middle of {title}.");
                 return;
@@ -100,18 +101,8 @@ public sealed partial class Commands
     static (ushort Id, string Name, string Title)[] BiomeNames(Plan plan) =>
         [.. plan.Rules.Biomes.Select((b, i) => ((ushort)i, b.Kind.Name, b.Kind.Title))];
 
-    // The nearest tile to a place, within GoLands, that the world has open to feet now: by squares growing
-    // outwards, ties to the lower row, then the column further west.
-    (int X, int Y)? Landing((int X, int Y) at)
-    {
-        (int X, int Y, long Far)? best = null;
-        for (int j = -GoLands; j <= GoLands; j++)
-            for (int i = -GoLands; i <= GoLands; i++)
-            {
-                if ((Collision.At(s.World, at.X + i, at.Y + j) & Layers.Feet) != 0) continue;
-                long far = (long)i * i + (long)j * j;
-                if (best is not { } b || far < b.Far || (far == b.Far && (at.Y + j < b.Y || (at.Y + j == b.Y && at.X + i < b.X)))) best = (at.X + i, at.Y + j, far);
-            }
-        return best is { } found ? (found.X, found.Y) : null;
-    }
+    // The nearest tile to a place, within GoLands, that the world has open to feet now (Engine.Nearest's rule).
+    // What the world has now, not what generation made: the player may have built or dug there.
+    (int X, int Y)? Landing((int X, int Y) at) =>
+        Nearest.Tile(at.X, at.Y, GoLands, (x, y) => (Collision.At(s.World, x, y) & Layers.Feet) == 0);
 }

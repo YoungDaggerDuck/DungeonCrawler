@@ -59,14 +59,14 @@ public static class GenTests
         return world;
     }
 
-    // The golden worlds: every layer of the golden area and of the border window of each of these seeds, as one
-    // hash. They are made again only on purpose, together with a rise in Plan.GenVersion: a hash that moves
+    // The golden worlds: every layer of the golden area and of the border window of each of these seeds, and what
+    // lives in their chunks, as one hash. They are made again only on purpose, together with a rise in Plan.GenVersion: a hash that moves
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xEA7B47385B09EBF1UL), (-1, 0x92ED0B18B271D0E0UL), (1, 0xE34BB13049CFE6D9UL), (2, 0x3A8404D0EBC7ED87UL),
-        (3, 0x8415197693E71C8FUL), (7, 0xB3A0385C7B705AB2UL), (42, 0x1F9621BB866F822CUL), (123, 0x2CAE593E5686D458UL),
-        (2026, 0xDAC8504BC8CC3EEFUL), (31337, 0x3CC74988896EC5EFUL), (65536, 0xF4DAEACBBE24E741UL), (int.MaxValue, 0x1F52536E49F13B19UL),
+        (0, 0x7A23014B69214D44UL), (-1, 0x0190B71BEE775806UL), (1, 0x5E958A22491CFBA9UL), (2, 0x52ABF6B1E799F7C3UL),
+        (3, 0x141173A47F8CF5B8UL), (7, 0x39C5888967D439B2UL), (42, 0x6FE8D0AB909C73F2UL), (123, 0xBEC5499C243D57E8UL),
+        (2026, 0x2BB6A9817FC52EE3UL), (31337, 0x4143078F5DDB70D2UL), (65536, 0x113125A665339723UL), (int.MaxValue, 0xC7B5020891B70718UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
@@ -80,8 +80,28 @@ public static class GenTests
     // tile by tile and read in a diff.
     static readonly int[] KeptInFull = [1, 42];
 
-    /// <summary>A seed's golden hash: its golden area and its border window.</summary>
-    static ulong GoldenHash(int seed) => Hashing.Mix(Whole(seed).Hash(), Window(seed).Hash());
+    /// <summary>
+    /// A seed's golden hash: every layer of its golden area and its border window, and what lives in each of their
+    /// chunks as it is first made (Life.In, decision 0049: generation too, so a change to a life rule moves it; the
+    /// review of milestone 12, S3).
+    /// </summary>
+    static ulong GoldenHash(int seed)
+    {
+        var plan = new Plan(seed);
+        World whole = Whole(seed), window = Window(seed);
+        return Hashing.Mix(Hashing.Mix(whole.Hash(), window.Hash()), Hashing.Mix(LifeHash(plan, whole), LifeHash(plan, window)));
+    }
+
+    // What generation puts living in every chunk of a world, chunk by chunk from north to south and west to east,
+    // each in the order it is put there: its creature and its tile.
+    static ulong LifeHash(Plan plan, World world)
+    {
+        ulong hash = 0;
+        foreach (Chunk chunk in world.Chunks.OrderBy(c => c.Cy).ThenBy(c => c.Cx))
+            foreach (Spawn spawn in Life.In(plan, chunk))
+                hash = Hashing.Mix(Hashing.Mix(Hashing.Mix(hash, spawn.Creature), (uint)spawn.X), (uint)spawn.Y);
+        return hash;
+    }
 
     [Test]
     public static void TheGoldenWorldsHaveTheHashesTheyWerePinnedAt()
@@ -520,29 +540,54 @@ public static class GenTests
     // Content's files of the world's tables, which generation reads.
     static readonly string[] TableFiles = ["BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "LifeRule.cs"];
 
+    // What a file's code does with maths that may differ by machine: a member not allowed, Math's members taken in
+    // by name, or Math under another name (an alias, which would hide M.Atan2 from the scan: the review of
+    // milestone 12, N6). How many allowed members it uses is counted.
+    static List<string> MathsRefused(string code, ref int seen)
+    {
+        var refused = new List<string>();
+        if (System.Text.RegularExpressions.Regex.IsMatch(code, @"using\s+static\s+System\s*\.\s*(Math|MathF|Double|Single)\b"))
+            refused.Add("takes Math's members in by name");
+        if (System.Text.RegularExpressions.Regex.IsMatch(code, @"using\s+\w+\s*=\s*(global\s*::\s*)?System\s*\.\s*(Math|MathF|Double|Single)\b"))
+            refused.Add("calls Math by another name");
+        var member = new System.Text.RegularExpressions.Regex(@"\b(?:System\s*\.\s*)?(Math|MathF|double|float|Double|Single)\s*\.\s*(\w+)");
+        foreach (System.Text.RegularExpressions.Match m in member.Matches(code))
+        {
+            if (AllowedMaths.Contains(m.Groups[2].Value)) seen++;
+            else refused.Add($"uses {m.Groups[1].Value}.{m.Groups[2].Value}, which may give other bits on another machine");
+        }
+        return refused;
+    }
+
     [Test]
     public static void NothingInGenerationUsesMathsThatDiffersByMachine()
     {
+        // The scan itself sees what it is for.
+        int none = 0;
+        Check.Equal(1, MathsRefused("double a = Math.Atan2(y, x);", ref none).Count, "The scan refuses Math.Atan2.");
+        Check.That(MathsRefused("using M = System.Math; double a = M.Atan2(y, x);", ref none).Any(r => r.Contains("another name", StringComparison.Ordinal)), "And Math under another name.");
+        Check.That(MathsRefused("global using M = global::System.MathF;", ref none).Count == 1, "Global or not.");
+        Check.That(MathsRefused("using static System.Math;", ref none).Count == 1, "And Math's members taken in by name.");
+        Check.Equal(0, MathsRefused("double r = Math.Sqrt(x * x + y * y);", ref none).Count, "Not a square root.");
+
+        // Generation's files and the world's tables; and an alias anywhere in Game.Sim, where a global one would
+        // reach generation.
         string[] files =
         [
             .. Directory.EnumerateFiles(Repo.PathOf("src", "Game.Sim", "Gen"), "*.cs", SearchOption.AllDirectories),
             .. TableFiles.Select(f => Repo.PathOf("src", "Game.Sim", "Content", f)),
         ];
-        var member = new System.Text.RegularExpressions.Regex(@"\b(?:System\s*\.\s*)?(Math|MathF|double|float|Double|Single)\s*\.\s*(\w+)");
         int seen = 0;
         foreach (string file in files)
         {
             Check.That(File.Exists(file), $"{Path.GetFileName(file)} is there to be read.");
             string code = LayersTests.CodeOf(file);
             Check.That(!code.Contains("StableMath", StringComparison.Ordinal), $"{Path.GetFileName(file)} takes no sine, cosine or power, StableMath's included.");
-            Check.That(!System.Text.RegularExpressions.Regex.IsMatch(code, @"using\s+static\s+System\s*\.\s*(Math|MathF|Double|Single)\b"),
-                $"{Path.GetFileName(file)} does not take Math's members in by name.");
-            foreach (System.Text.RegularExpressions.Match m in member.Matches(code))
-            {
-                seen++;
-                Check.That(AllowedMaths.Contains(m.Groups[2].Value), $"{Path.GetFileName(file)} uses {m.Groups[1].Value}.{m.Groups[2].Value}, which may give other bits on another machine.");
-            }
+            foreach (string refused in MathsRefused(code, ref seen)) Check.Fail($"{Path.GetFileName(file)} {refused}.");
         }
+        foreach (string file in Directory.EnumerateFiles(Repo.PathOf("src", "Game.Sim"), "*.cs", SearchOption.AllDirectories))
+            if (System.Text.RegularExpressions.Regex.IsMatch(LayersTests.CodeOf(file), @"using\s+\w+\s*=\s*(global\s*::\s*)?System\s*\.\s*(Math|MathF|Double|Single)\b"))
+                Check.Fail($"{Path.GetFileName(file)} calls Math by another name, which a global using would carry into generation.");
         Check.That(seen > 0, "The scan finds the maths generation does use (Math.Sqrt, Math.Abs).");
     }
 

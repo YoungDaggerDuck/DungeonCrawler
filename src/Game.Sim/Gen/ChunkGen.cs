@@ -15,6 +15,7 @@
 // first five over the chunk and an apron of Apron tiles round it, and Tile does the same for one tile. The two
 // agree (GenTests). What lives in a chunk when it is first made is Life.cs's.
 
+using Engine;
 using Game.Content;
 using Game.Worlds;
 
@@ -59,27 +60,56 @@ public static class ChunkGen
 
     /// <summary>
     /// The nearest tile to a place, within so many tiles across or down, that generation makes open ground of a
-    /// biome with nothing on it that stops feet: by squares growing outwards, ties to the lower row, then the
-    /// column further west. For finding a biome's ground (the console's /go, the art lab), never for deciding a tile.
+    /// biome with nothing on it that stops feet, and from which at least `room` such tiles of any biome can be
+    /// walked to (the tile among them): never a pocket sealed by rock and pits (the review of milestone 12, M2).
+    /// Nearest by Engine.Nearest's rule. For finding a biome's ground (the console's /go, the art lab), never for
+    /// deciding a tile.
     /// </summary>
-    public static (int X, int Y)? OpenNear(Plan plan, int biome, int x, int y, int within)
+    public static (int X, int Y)? OpenNear(Plan plan, int biome, int x, int y, int within, int room = 1)
     {
-        for (int r = 0; r <= within; r++)
+        var open = new Dictionary<(int, int), bool>();
+        var joined = new HashSet<(int, int)>();
+        var sealedIn = new HashSet<(int, int)>();
+        bool Open((int X, int Y) at)
         {
-            (int X, int Y, long Far)? best = null;
-            for (int j = -r; j <= r; j++)
-                for (int i = -r; i <= r; i++)
-                {
-                    if (Math.Max(Math.Abs(i), Math.Abs(j)) != r || plan.Map.At(x + i, y + j).Biome != biome) continue;
-                    (ushort ground, ushort wall, ushort obj) = Tile(plan, x + i, y + j);
-                    if (ground == Tiles.None || wall != Tiles.None || Tiles.Of(obj).Blocks) continue;
-                    long far = (long)i * i + (long)j * j;
-                    if (best is not { } b || far < b.Far || (far == b.Far && (y + j < b.Y || (y + j == b.Y && x + i < b.X)))) best = (x + i, y + j, far);
-                }
-            if (best is { } found) return (found.X, found.Y);
+            if (open.TryGetValue(at, out bool known)) return known;
+            (ushort ground, ushort wall, ushort obj) = Tile(plan, at.X, at.Y);
+            return open[at] = ground != Tiles.None && wall == Tiles.None && !Tiles.Of(obj).Blocks;
         }
-        return null;
+        // Whether `room` open tiles can be walked to from a tile: a flood over open tiles, side by side, that stops
+        // once it has that many or meets a tile already known to have them. What it learns is kept for the next.
+        bool Room((int X, int Y) from)
+        {
+            if (room <= 1 || joined.Contains(from)) return true;
+            if (sealedIn.Contains(from)) return false;
+            var seen = new HashSet<(int, int)> { from };
+            var edge = new Queue<(int X, int Y)>();
+            edge.Enqueue(from);
+            bool enough = false;
+            while (edge.Count > 0 && !enough)
+            {
+                (int ex, int ey) = edge.Dequeue();
+                foreach ((int dx, int dy) in Sides)
+                {
+                    (int, int) next = (ex + dx, ey + dy);
+                    if (seen.Contains(next) || !Open(next)) continue;
+                    if (joined.Contains(next) || seen.Count + 1 >= room)
+                    {
+                        enough = true;
+                        break;
+                    }
+                    seen.Add(next);
+                    edge.Enqueue(next);
+                }
+            }
+            enough |= seen.Count >= room;
+            (enough ? joined : sealedIn).UnionWith(seen);
+            return enough;
+        }
+        return Nearest.Tile(x, y, within, (tx, ty) => plan.Map.At(tx, ty).Biome == biome && Open((tx, ty)) && Room((tx, ty)));
     }
+
+    static readonly (int, int)[] Sides = [(1, 0), (-1, 0), (0, 1), (0, -1)];
 
     /// <summary>A tile as the passes that read nothing past it leave it: everything but what lies loose.</summary>
     public static Cell Cell(Plan plan, int x, int y)

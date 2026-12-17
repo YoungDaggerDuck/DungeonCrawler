@@ -127,11 +127,11 @@ public sealed class BiomeMap
         return null;
     }
 
-    // Keeps the nearer of two tiles to (x, y), ties to the lower row, then the column further west.
+    // Keeps the nearer of two tiles to (x, y), by Engine.Nearest's rule.
     static void Better(ref (int X, int Y, long Far)? best, int tx, int ty, int x, int y)
     {
-        long far = (long)(tx - x) * (tx - x) + (long)(ty - y) * (ty - y);
-        if (best is not { } b || far < b.Far || (far == b.Far && (ty < b.Y || (ty == b.Y && tx < b.X)))) best = (tx, ty, far);
+        long far = Nearest.Far(tx, ty, x, y);
+        if (best is not { } b || Nearest.Before(far, tx, ty, b.Far, b.X, b.Y)) best = (tx, ty, far);
     }
 
     /// <summary>A tile's place moved by the warp: at most WorldShape.Warp tiles, in any direction.</summary>

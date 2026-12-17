@@ -1,6 +1,6 @@
 // The map of a world with the names of its biomes (decision 0047): the map Rendering's WorldMap paints, and over
 // it, at the middle of each stretch of each biome, its title, centred and kept inside the map, in the
-// interface's letters. --overview
+// interface's letters; a biome without end, in the map's lower right corner. --overview
 // draws it into a picture; a map in play can draw it later.
 
 using Engine.Graphics;
@@ -23,7 +23,14 @@ public static class WorldMapView
         {
             string title = plan.Rules.Biomes[b].Kind.Title;
             double width = lettering.Measure(title, scale), high = Layout.TextSize * scale;
-            // Centred on each middle, and kept inside the map where a middle lies near its edge (the great wall's).
+            // A biome without end (the great wall) is everything round the map's corners: its name goes in the
+            // lower right corner, where nothing else is (the review of milestone 12, N4).
+            if (plan.Rules.Zones[plan.Rules.Biomes[b].Zone].Endless)
+            {
+                lettering.Write(painter, title, map.Width - width - 4, map.Height - 4, scale, InterfaceArt.Letters);
+                continue;
+            }
+            // Centred on each middle, and kept inside the map.
             foreach ((int x, int y) in plan.Map.MiddlesOf(b))
                 lettering.Write(painter, title, Math.Clamp(x + radius - width / 2, 2, map.Width - width - 2),
                     Math.Clamp(y + radius + high / 2, high + 2, map.Height - 2), scale, InterfaceArt.Letters);

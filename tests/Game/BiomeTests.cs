@@ -23,6 +23,9 @@ public static class BiomeTests
             (5, 0, 0), (3, 3, 8192), (0, 5, 16384), (-3, 3, 24576), (-5, 0, 32768), (-3, -3, 40960), (0, -5, 49152), (3, -3, 57344),
         ];
         foreach ((long x, long y, int b) in exact) Check.Equal(b, Bearing.Of(x, y), $"({x}, {y}) has the bearing {b}.");
+        // Far out, just short of a whole turn, it is still under 65536 (the review of milestone 12, N1).
+        foreach ((long x, long y) in new (long, long)[] { (8193, -1), (100000, -1), (20000, -2), (2_000_000_000, -1) })
+            Check.That(Bearing.Of(x, y) is >= 0 and < Bearing.Turn, $"({x}, {y})'s bearing is a whole number from 0 to 65535 ({Bearing.Of(x, y)}).");
 
         // 100,000 points sorted by their true angle never go back, and stay within 4.1° of it; a quarter turn adds 16,384.
         var random = new Mulberry32(7);
@@ -148,20 +151,131 @@ public static class BiomeTests
     }
 
     [Test]
+    public static void ABearingTurnsByUnitsPerTileAcrossATile()
+    {
+        // The slope of the bearing (decision 0047): a step of tiles square to the radius turns the bearing by
+        // UnitsPerTile a tile, at an axis, a diagonal and between, so that a wobble and a blend are their tiles all round.
+        // Measured at a large scale, where the bearing's whole numbers are fine enough.
+        for (int k = 0; k < 64; k++)
+        {
+            double angle = k * Math.PI / 32 + 0.01, r = 200;
+            double x = r * Math.Cos(angle), y = r * Math.Sin(angle), tx = -Math.Sin(angle), ty = Math.Cos(angle);
+            const double scale = 1000, step = 2;
+            long ax = (long)Math.Round(x * scale), ay = (long)Math.Round(y * scale);
+            long bx = (long)Math.Round((x + tx * step) * scale), by = (long)Math.Round((y + ty * step) * scale);
+            double turned = ((Bearing.Of(bx, by) - Bearing.Of(ax, ay)) & (Bearing.Turn - 1)) / step, said = Bearing.UnitsPerTile(x, y);
+            Check.That(Math.Abs(turned - said) <= 0.03 * said, $"At {angle * 180 / Math.PI:0}°, a tile across turns the bearing by {turned:0.0} units, as UnitsPerTile says ({said:0.0}).");
+        }
+    }
+
+    [Test]
+    public static void TheBlendIsAHalfAtABorderAndReachesItsTiles()
+    {
+        // Eight sectors, so that the ring's borders lie at the axes and the diagonals alike, of a seed whose turn
+        // puts them there.
+        WorldTables tables = TestTables.Ringed(4, TestTables.Earthy, TestTables.Stony);
+        Plan plan = Enumerable.Range(1, 200).Select(seed => new Plan(seed, tables))
+            .First(p => Math.Min(p.Map.TurnOf(2) % Bearing.Eighth, Bearing.Eighth - p.Map.TurnOf(2) % Bearing.Eighth) < 600);
+        double worstAtBorder = 0, worstStep = 0, fewest = double.MaxValue, most = 0;
+        for (int k = 0; k < 8; k++)
+        {
+            int border = (plan.Map.TurnOf(2) + k * Bearing.Eighth) & (Bearing.Turn - 1);
+            (int fx, int fy) = Bearing.Point(border, 1000);
+            double angle = Math.Atan2(fy, fx);
+
+            // Side by side across the border: each names the other, at about a half, and the cave's openness is
+            // the same on both sides within what the noise moves in a tile.
+            for (int r = 140; r <= 300; r += 40)
+            {
+                int cx = (int)Math.Round(r * Math.Cos(angle)), cy = (int)Math.Round(r * Math.Sin(angle));
+                for (int j = -30; j <= 30; j++)
+                    for (int i = -30; i <= 30; i++)
+                        foreach ((int di, int dj) in new[] { (1, 0), (0, 1) })
+                        {
+                            int ax = cx + i, ay = cy + j, bx = ax + di, by = ay + dj;
+                            BiomeAt a = plan.Map.At(ax, ay), b = plan.Map.At(bx, by);
+                            if (a.Zone != 2 || b.Zone != 2 || a.Biome == b.Biome) continue;
+                            Check.That(a.Other == b.Biome && b.Other == a.Biome, $"Across a border at ({ax}, {ay}), each tile names the other's biome.");
+                            worstAtBorder = Math.Max(worstAtBorder, Math.Max(Math.Abs(a.Weight - 0.5), Math.Abs(b.Weight - 0.5)));
+                            worstStep = Math.Max(worstStep, Math.Abs(Cave.Margin(plan, ax, ay, a)!.Value - Cave.Margin(plan, bx, by, b)!.Value));
+                        }
+            }
+
+            // Round the ring a tile at a time, by the true angle (not the bearing), at every other radius across the
+            // ring: the tiles weighted toward the other biome are about twice the blend's tiles a radius, one blend
+            // on each side, at the axes and the diagonals alike. The wobble moves the border and widens or narrows
+            // the band here and there; over the ring's width it comes out even.
+            int weighted = 0, radii = 0;
+            for (int r = 130; r <= 306; r += 2, radii++)
+                for (int n = -45; n <= 45; n++)
+                {
+                    double at = angle + n / (double)r;
+                    if (plan.Map.At((int)Math.Round(r * Math.Cos(at)), (int)Math.Round(r * Math.Sin(at))).Weight > 0) weighted++;
+                }
+            double band = weighted / (double)radii;
+            (fewest, most) = (Math.Min(fewest, band), Math.Max(most, band));
+            Check.That(Math.Abs(band - 2 * WorldShape.Blend) <= 0.3 * 2 * WorldShape.Blend,
+                $"Round the border at bearing {border}, about {2 * WorldShape.Blend} tiles a radius are weighted toward the other biome ({band:0.0}).");
+        }
+        Check.That(worstAtBorder <= 0.15, $"Side by side across a border, the weights are a half within 0.15 ({worstAtBorder:0.000}).");
+        Check.That(worstStep <= 0.15, $"And the cave's openness steps by no more than 0.15 across it ({worstStep:0.000}).");
+        Console.WriteLine($"  the blend: weights at a border within {worstAtBorder:0.000} of a half, openness steps {worstStep:0.000} across it at most; " +
+            $"{fewest:0.0} to {most:0.0} tiles a radius weighted round a border");
+    }
+
+    // Where the biome changes round a circle of tiles, as indices into it, once runs of a tile or two are taken
+    // into the run before them: the circle's own path zig-zags over a step of a border's staircase, and a tile
+    // here and there pokes over a border (the review of milestone 12, S2). A change is between runs of three or more.
+    static List<int> Changes(List<(int X, int Y, int Biome)> round)
+    {
+        int n = round.Count, first = Enumerable.Range(0, n).FirstOrDefault(i => round[i].Biome != round[(i + n - 1) % n].Biome, -1);
+        if (first < 0) return [];
+        // The runs round the circle, from a change.
+        var runs = new List<(int Biome, int Length, int Start)>();
+        for (int k = 0; k < n; k++)
+        {
+            int i = (first + k) % n;
+            if (runs.Count > 0 && runs[^1].Biome == round[i].Biome) runs[^1] = runs[^1] with { Length = runs[^1].Length + 1 };
+            else runs.Add((round[i].Biome, 1, i));
+        }
+        // A run of one or two tiles is taken into the one before it, and runs of one biome that then meet are one.
+        for (bool merged = true; merged && runs.Count > 1;)
+        {
+            merged = false;
+            int short_ = runs.FindIndex(r => r.Length <= 2);
+            if (short_ < 0) break;
+            int before = (short_ + runs.Count - 1) % runs.Count;
+            runs[before] = runs[before] with { Length = runs[before].Length + runs[short_].Length };
+            runs.RemoveAt(short_);
+            for (int i = 0; i < runs.Count && runs.Count > 1; i++)
+            {
+                int next = (i + 1) % runs.Count;
+                if (runs[i].Biome != runs[next].Biome) continue;
+                runs[i] = runs[i] with { Length = runs[i].Length + runs[next].Length };
+                runs.RemoveAt(next);
+                i--;
+            }
+            merged = true;
+        }
+        return runs.Count > 1 ? [.. runs.Select(r => r.Start)] : [];
+    }
+
+    [Test]
     public static void BordersWanderButNeverJump()
     {
-        double radius = (TestTables.RingInner + TestTables.RingOuter) / 2.0, reach = WorldShape.Warp + WorldShape.Wobble + 1;
-        Check.Equal((double)(WorldShape.Zones[1].Outer + WorldShape.Zones[2].Outer) / 2, radius, "The test's ring is the game's.");
-        foreach ((int seed, WorldTables tables) in new[] { 1, 42, 7, 2026 }.SelectMany(s => new[] { (s, TestTables.FourSectors), (s, WorldTables.Game) }))
+        double reach = WorldShape.Warp + WorldShape.Wobble + 1;
+        Check.Equal((double)(WorldShape.Zones[1].Outer + WorldShape.Zones[2].Outer) / 2, (TestTables.RingInner + TestTables.RingOuter) / 2.0, "The test's ring is the game's.");
+        // A hundred seeds of the game's tables at three radii across the ring, and four of the test's at its middle.
+        var circles = Enumerable.Range(1, 100).SelectMany(seed => new[] { 140.0, 218.0, 296.0 }.Select(r => (seed, WorldTables.Game, r)))
+            .Concat(new[] { 1, 42, 7, 2026 }.Select(seed => (seed, TestTables.FourSectors, 218.0)));
+        foreach ((int seed, WorldTables tables, double radius) in circles)
         {
             var plan = new Plan(seed, tables);
             List<(int X, int Y, int Biome)> round = Round(plan.Map, radius);
-            int changes = 0;
-            for (int i = 0; i < round.Count; i++)
+            List<int> changes = Changes(round);
+            foreach (int i in changes)
             {
-                var (x, y, biome) = round[i];
-                if (round[(i + round.Count - 1) % round.Count].Biome == biome) continue;
-                changes++;
+                var (x, y, _) = round[i];
                 // Within warp + wobble + 1 tiles of a border before either moved it: the turn and every quarter on.
                 int bearing = Bearing.Of(x, y);
                 double near = Enumerable.Range(0, 4).Min(k =>
@@ -169,18 +283,17 @@ public static class BiomeTests
                     int apart = (bearing - plan.Map.TurnOf(2) - k * Bearing.Quarter) & (Bearing.Turn - 1);
                     return Math.Min(apart, Bearing.Turn - apart) / Bearing.UnitsPerTile(x, y);
                 });
-                Check.That(near <= reach, $"Seed {seed}: the biome changes at ({x}, {y}), within {reach} tiles of a border before it was moved ({near:0.0}).");
+                if (near > reach) Check.Fail($"Seed {seed}: the biome changes at ({x}, {y}), more than {reach} tiles from a border before it was moved ({near:0.0}).");
             }
-            Check.Equal(4, changes, $"Seed {seed}: round the middle of the ring, the biome changes four times, at its four borders, and never back and forth.");
-            if (tables != TestTables.FourSectors) continue;
-
-            // With shares 2 to 1, no border lies where the two sectors of the larger meet.
+            if (changes.Count != 4)
+                Check.Fail($"Seed {seed}, {radius} tiles out: round the ring the biome changes four times, at its four borders, and never back and forth over more than a tile or two ({changes.Count}).");
+        }
+        // With shares 2 to 1, no border lies where the two sectors of the larger meet.
+        foreach (int seed in new[] { 1, 42, 7, 2026 })
+        {
+            const double radius = 218;
             var uneven = new Plan(seed, TestTables.Ringed(1, TestTables.Earthy with { Share = 2 }, TestTables.Stony));
-            round = Round(uneven.Map, radius);
-            changes = 0;
-            for (int i = 0; i < round.Count; i++)
-                if (round[(i + round.Count - 1) % round.Count].Biome != round[i].Biome) changes++;
-            Check.Equal(2, changes, $"Seed {seed}: with shares 2 to 1, the biome changes twice round the ring, not where its two sectors of one biome meet.");
+            Check.Equal(2, Changes(Round(uneven.Map, radius)).Count, $"Seed {seed}: with shares 2 to 1, the biome changes twice round the ring, not where its two sectors of one biome meet.");
             (int mx, int my) = Bearing.Point(uneven.Map.TurnOf(2) + Bearing.Turn / 3, radius);
             BiomeAt meet = uneven.Map.At(mx, my);
             Check.That(meet.Weight == 0 && meet.Other == meet.Biome, $"Seed {seed}: and no blend: where one biome's two sectors meet ({mx}, {my}) there is no other biome near.");

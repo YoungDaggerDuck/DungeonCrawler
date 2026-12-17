@@ -32,7 +32,8 @@ What each change added, newest first. Kept up to date with each change.
   by a warp; sectors that the seed turns, round a bearing of whole numbers, whose borders wander and across
   which the cave's openness blends.
 - Five new kinds of terrain, first looks for the owner to judge: loam and ash (grounds), mossrock and basalt
-  walls (a stone pick breaks mossrock; basalt is harder than it can strike), and deeprock, which nothing digs.
+  walls (a stone pick breaks mossrock in four strikes and basalt, slowly, in twenty; a wooden pick rings off
+  both), and deeprock, which nothing digs.
 - Generation version 4: past the first area, a band of rimstone to 116 tiles; then a ring to 320 shared by
   mossdeep (wide caverns of mossrock over loam, seams of stone, patches of earth) and cinderways (narrow winding
   ways through basalt over ash, seams of stone, patches of slate, more pits) in four sectors the seed turns; then
@@ -61,6 +62,14 @@ What each change added, newest first. Kept up to date with each change.
   16 tiles (`/go`, waking at the start), where it had eased over all the world between, painting a screen of it
   a frame. A border of the ring is crossed on foot by a script, every frame drawn: none paints more than a strip
   of a chunk or works out more than 12 light stamps (`BiomeFilmTests`, `build/shots/world/`).
+- From the first review: `/go` never lands in a pocket of rock and pits, where cinderways' narrow ways could
+  stand the player on a single tile (one world in thirty): the ground it asks for has 400 tiles to walk to. One
+  rule for the nearest tile (`Engine.Nearest`), truly the nearest. Basalt's words say what the stone pick does:
+  it breaks basalt, slowly, in twenty strikes. Art round G: ash and basalt cool, so a torch leaves them grey and
+  not clay's brown; the biome sheet shows each band by the faces of its rock. The overview writes the great
+  wall's name in its corner. What lives in the golden worlds' chunks is in their hashes. Tests now hold the
+  blend and the bearing's slope, the borders over a hundred seeds, the walk's reach counter from below, and the
+  cost of a chunk with every biome timed alike.
 - At the owner's word (11 December 2026), the biomes' life rules are interim: milestone 14 (m14-living) brings a
   spawn director that takes over ordinary creatures, and the biome felt from the tiles round a place; the biome
   map is where things begin (decisions 0047 and 0049).

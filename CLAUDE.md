@@ -248,7 +248,7 @@ files that show them. A new pattern is written into it in the same pull request.
   power: a test allows of `Math` only `Sqrt`, `Abs`, `Min`, `Max`, `Floor`, `Clamp` and `Sign` there and in the
   world's tables. Each part draws from a generator or a salt of its own (`Gen/Parts.cs`; a rule of the tables
   from its own salt or the hash of its role name, `mossdeep.open`), and a test checks none is shared. A name is
-  hashed with `Hash.Text`, never `GetHashCode`, which changes from run to run. The golden worlds (`GenTests`) fail if
+  hashed with `Hash.Text`, never `GetHashCode`, which changes from run to run. The golden worlds (`GenTests`: their tiles and what `Life.In` puts in their chunks) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
   prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
 - **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
@@ -318,7 +318,9 @@ files that show them. A new pattern is written into it in the same pull request.
   runs differ; a note is for the interface alone. `/go` (decision 0048) refuses bands, asks the keeper whether
   the world there can be read before it makes anything (`IChunkKeeper.WaitsFor`, a question that changes
   nothing), makes the world round the place with `Generation.EnsureAround`, and lands on the nearest tile the
-  world has open now; the camera is put on the player at once after any jump past 16 tiles (`Camera.JumpsPast`).
+  world has open now; the ground it asks generation for has room to walk (`ChunkGen.OpenNear(…, Commands.GoRoom)`,
+  400 tiles), never a pocket of rock and pits; the camera is put on the player at once after any jump past 16
+  tiles (`Camera.JumpsPast`). The nearest tile to a place is always `Engine.Nearest`'s, one rule.
   `/find` of a biome reads only the map.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.

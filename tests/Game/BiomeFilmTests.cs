@@ -35,7 +35,7 @@ public static class BiomeFilmTests
             for (int k = 0; k < 4; k++)
             {
                 (int px, int py) = Bearing.Point((plan.Map.TurnOf(ring) + k * Bearing.Quarter) & (Bearing.Turn - 1), r);
-                if (ChunkGen.OpenNear(plan, mossdeep, px, py, 12) is not { } start) continue;
+                if (ChunkGen.OpenNear(plan, mossdeep, px, py, 12, Commands.GoRoom) is not { } start) continue;
                 var world = new World(plan.Seed);
                 int cx = Num.FloorDiv(start.X, Chunk.Size), cy = Num.FloorDiv(start.Y, Chunk.Size);
                 for (int j = cy - Generation.AtOnce; j <= cy + Generation.AtOnce; j++)

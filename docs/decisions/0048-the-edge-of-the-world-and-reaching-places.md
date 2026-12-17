@@ -32,7 +32,10 @@ digging through bands no pick yet breaks.
      the ring, however far, is ever reached: the great wall has no end.
   2. The target is the biome's middle (`BiomeMap.MiddleOf`: halfway across its zone, at the middle bearing of its
      first run of sectors), or the place, moved to the nearest tile generation makes open of that biome within 32
-     tiles (`ChunkGen.OpenNear`, which the art lab shares); or the player's waking place.
+     tiles from which at least 400 open tiles can be walked to (`ChunkGen.OpenNear` with `Commands.GoRoom`, which
+     the art lab shares): never a pocket sealed by rock and pits, which cinderways' narrow ways made of one tile
+     on seeds 3 and 32 (the review of milestone 12, M2; a hundred seeds are tested); or the player's waking place.
+     Nearest is `Engine.Nearest`'s rule, the one /find and the landing below use too.
   3. Before anything is made, if any of the 3 × 3 chunks round the target waits on a region file that cannot be
      read just now, it is refused, and nothing changes. `IChunkKeeper.WaitsFor` asks that and changes nothing:
      `KeptAside` always says no; `Regions` says yes for a chunk not in the world nor in memory whose region file
@@ -40,7 +43,8 @@ digging through bands no pick yet breaks.
      once, reading nothing).
   4. The world round the target is made whole by `Generation.EnsureAround`, the one way a jump is made.
   5. The player stands on the nearest tile within 24 that the world has open to feet (`Collision`), ties by row
-     then column: what is there now, not what generation made, for the player may have built or dug there. If
+     then column: what is there now, not what generation made, for the player may have built or dug there; so
+     here a pocket the player made is taken as it is. If
      there is none, it is refused and the player stays; the chunks made stay, as any made chunk does.
   It draws no chance.
 - **The camera goes with a jump.** Further than 16 tiles from the player it is put on them at once

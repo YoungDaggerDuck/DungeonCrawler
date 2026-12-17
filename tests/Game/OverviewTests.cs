@@ -68,6 +68,22 @@ public static class OverviewTests
         Repo.SaveShot("world/map-1.png", named);
         Check.Equal(0, CutLetters(named), "No name runs off the map's edge.");
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
+        {
+            if (plan.Rules.Zones[plan.Rules.Biomes[b].Zone].Endless)
+            {
+                // The great wall's name is in the map's lower right corner, over the great wall alone: not over the
+                // ring's biomes at the edge of the map (the review of milestone 12, N4).
+                int over = 0, others = 0;
+                for (int py = named.Height - 24; py < named.Height; py++)
+                    for (int px = named.Width - 200; px < named.Width; px++)
+                    {
+                        if (named.GetPacked(px, py) != InterfaceArt.Letters.Packed) continue;
+                        if (plan.Map.At(px - r, py - r).Biome == b) over++;
+                        else others++;
+                    }
+                Check.That(over > 10 && others == 0, $"The name of {plan.Rules.Biomes[b].Kind.Name} lies over it alone ({over} of its letters' pixels over it, {others} over another biome).");
+                continue;
+            }
             foreach ((int x, int y) in plan.Map.MiddlesOf(b))
             {
                 int letters = 0;
@@ -76,5 +92,6 @@ public static class OverviewTests
                         if (x + r + i >= 0 && x + r + i < named.Width && y + r + j >= 0 && y + r + j < named.Height && named.GetPacked(x + r + i, y + r + j) == InterfaceArt.Letters.Packed) letters++;
                 Check.That(letters > 10, $"The name of {plan.Rules.Biomes[b].Kind.Name} is written at its middle ({x}, {y}).");
             }
+        }
     }
 }

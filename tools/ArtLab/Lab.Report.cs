@@ -6,7 +6,7 @@
 //   creatures.png   our figures and things beside the references' creatures
 //   cohesive.png    our screens beside the references' screens
 //   interface.png   our interface beside the reference's hotbar and bars
-//   biomes.png      our biomes as the game shows them, and across each border between them (Subjects.Biomes.cs)
+//   biomes.png      our biomes as the game shows them, and across a border of the ring (Subjects.Biomes.cs)
 
 using System.Globalization;
 using System.Text;
@@ -35,7 +35,7 @@ public static class Report
     static PixelCanvas Biomes()
     {
         var sheet = new Sheet(1560, Paper);
-        sheet.Heading("OUR BIOMES, SEED 1, UNDER A TORCH: EACH AT ITS MIDDLE, EACH BAND AT ITS INNER BORDER, AND ACROSS THE RING'S BORDERS");
+        sheet.Heading("OUR BIOMES, SEED 1, UNDER A TORCH: EACH AT ITS MIDDLE, EACH BAND WHERE THE CAVE MEETS IT, AND ACROSS A BORDER OF THE RING");
         foreach ((string name, PixelCanvas picture) in Subjects.Biomes()) sheet.Add(name, picture, 3);
         return sheet.Paint();
     }
