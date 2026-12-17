@@ -82,6 +82,17 @@ public static class PlaceTests
         Check.That(s.World.GetTile(TileLayer.Ground, lx, ly) != Tiles.StillWater && s.World.IsOpen(lx, ly), $"It stands the player on its bank ({lx}, {ly}), not in the water.");
         Check.That(Math.Max(Math.Abs(lx - wx), Math.Abs(ly - wy)) >= 3, "Past the water, which reaches two tiles from the middle.");
 
+        // And a pond generation laid: /go to its middle lands on its bank, never in its water.
+        GameSession planned = NewGame.Start(1);
+        Plan plan = planned.Generation.Plan!;
+        Laid pond = plan.Placed.First(l => plan.Structures.All[l.Kind].Kind.Name == "pond");
+        (int mx, int my) = pond.Middle;
+        Check.Equal(Tiles.StillWater, pond.At(mx, my)?.Ground, "The middle of seed 1's first pond is still water.");
+        Note there = Run(planned, $"/go {mx} {my}");
+        (int bx, int by) = (TileOf(planned.Player.Body.X), TileOf(planned.Player.Body.Y));
+        Check.That(there.Kind == NoteKind.Reply && planned.World.IsOpen(bx, by) && !Tiles.IsEdge[planned.World.GetTile(TileLayer.Ground, bx, by)],
+            $"/go to a pond's middle stands the player beside its water, at ({bx}, {by}): {there.Text}");
+
         static int TileOf(double at) => (int)Math.Floor(at / TS);
     }
 
@@ -494,6 +505,108 @@ public static class PlaceTests
                 Check.That(notSky.All(d => d < least), $"In a {kind.Name}, nothing not under the sky lies as deep as its sky (seed {seed}).");
             }
         }
+    }
+
+    // ---- Placed by m13's machinery ----
+
+    [Test]
+    public static void TheFirstBayDrawsItsPlaceItsDistanceAndItsRadiusApart()
+    {
+        // Over many rectangles, the first bay's distance out and its radius are each seen with each value of the other: they
+        // are drawn apart (milestone 13's last review). Drawn from one hash, they always went together.
+        var seen = new HashSet<(int Out, int Radius)>();
+        var places = new HashSet<int>();
+        for (int i = 0; i < 1000; i++)
+        {
+            int x = i * 37 - 500, y = i * 11 - 300;
+            Chamber first = Clearing.BaysOf(x, y, 20, 12, 0x5A17)[0];
+            int out_ = y - first.Y; // the first bay lies along the top edge, out above it
+            if (first.X >= x && first.X < x + 20 && out_ > 0) seen.Add((out_, first.Radius));
+            places.Add(first.X - x);
+        }
+        for (int o = Clearing.BayNearest; o <= Clearing.BayFarthest; o++)
+            for (int r = Clearing.BaySmallest; r <= Clearing.BayLargest; r++)
+                Check.That(seen.Contains((o, r)), $"A first bay {o} out with a radius of {r} is seen.");
+        Check.That(places.Count > 10, $"And its place along the edge is drawn apart from both ({places.Count} places).");
+    }
+
+    [Test]
+    public static void ATestPlaceFromTheTableAloneIsPlacedAndLaid()
+    {
+        // A pool added to tables of a test's own, with no code round it: placed in the ring's plots, laid into its chunks.
+        WorldTables tables = TestTables.Ringed(1, TestTables.Earthy with { Share = 2 }, TestTables.Slate) with { Structures = [TestTables.Pool] };
+        foreach (int seed in new[] { 1, 42 })
+        {
+            var plan = new Plan(seed, tables);
+            int kind = plan.Structures.IndexOf("test-pool");
+            List<Laid> pools = plan.PlacedIn(-TestTables.RingOuter - 16, -TestTables.RingOuter - 16, TestTables.RingOuter + 16, TestTables.RingOuter + 16);
+            Check.That(pools.Count >= 5 && pools.All(p => p.Kind == kind), $"Seed {seed}: the test pool stands in the ring ({pools.Count}).");
+            foreach (Laid laid in pools.Take(6))
+            {
+                var world = new World(seed);
+                for (int cy = Num.FloorDiv(laid.Y, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height - 1, Chunk.Size); cy++)
+                    for (int cx = Num.FloorDiv(laid.X, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width - 1, Chunk.Size); cx++)
+                        world.AddChunk(ChunkGen.Make(plan, cx, cy));
+                int water = 0;
+                for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                    for (int x = laid.X; x < laid.X + laid.Width; x++)
+                    {
+                        if (laid.At(x, y) is not { } written) continue;
+                        Check.Equal(written, (world.GetTile(TileLayer.Ground, x, y), world.GetTile(TileLayer.Wall, x, y), world.GetTile(TileLayer.Object, x, y)), $"Seed {seed}: the pool's tile ({x}, {y}) is in its chunk as it was laid.");
+                        if (written.Ground == Tiles.SpringWater) water++;
+                    }
+                Check.That(water > 0, $"Seed {seed}: the pool at ({laid.X}, {laid.Y}) holds its water.");
+                Check.Equal(Tiles.SkySilt, world.GetTile(TileLayer.Ground, laid.Go.X, laid.Go.Y), $"Seed {seed}: where it stands the player is its outermost band, the bank: its floor.");
+                Check.Equal(2, laid.Doors.Count, $"Seed {seed}: it has its two doors.");
+            }
+        }
+        Check.Equal(-1, new Plan(1).Structures.IndexOf("test-pool"), "With the game's own tables it is nowhere.");
+    }
+
+    [Test]
+    public static void APlaceIsTheSameWhicheverChunkIsMadeFirst()
+    {
+        int ponds = 0;
+        foreach (int seed in new[] { 1, 42, 7 })
+        {
+            var plan = new Plan(seed);
+            foreach (Laid pond in plan.PlacedIn(-200, -200, 199, 199).Where(l => plan.Structures.All[l.Kind].Kind.Name == "pond").Take(3))
+            {
+                ponds++;
+                List<(int Cx, int Cy)> chunks = [];
+                for (int cy = Num.FloorDiv(pond.Y - 2, Chunk.Size); cy <= Num.FloorDiv(pond.Y + pond.Height + 1, Chunk.Size); cy++)
+                    for (int cx = Num.FloorDiv(pond.X - 2, Chunk.Size); cx <= Num.FloorDiv(pond.X + pond.Width + 1, Chunk.Size); cx++)
+                        chunks.Add((cx, cy));
+                World forward = new(seed), backward = new(seed);
+                foreach ((int cx, int cy) in chunks) forward.AddChunk(ChunkGen.Make(new Plan(seed), cx, cy));
+                foreach ((int cx, int cy) in Enumerable.Reverse(chunks)) backward.AddChunk(ChunkGen.Make(new Plan(seed), cx, cy));
+                for (int y = pond.Y - 2; y < pond.Y + pond.Height + 2; y++)
+                    for (int x = pond.X - 2; x < pond.X + pond.Width + 2; x++)
+                    {
+                        var made = (forward.GetTile(TileLayer.Ground, x, y), forward.GetTile(TileLayer.Wall, x, y), forward.GetTile(TileLayer.Object, x, y));
+                        Check.Equal(made, (backward.GetTile(TileLayer.Ground, x, y), backward.GetTile(TileLayer.Wall, x, y), backward.GetTile(TileLayer.Object, x, y)), $"Seed {seed}: ({x}, {y}) by a pond is the same whichever of its chunks is made first.");
+                        Check.Equal(made, ChunkGen.Tile(plan, x, y), $"Seed {seed}: and ChunkGen.Tile says what Make made at ({x}, {y}).");
+                    }
+            }
+        }
+        Check.That(ponds >= 3, $"Ponds were looked at ({ponds}).");
+    }
+
+    [Test]
+    public static void AReachNeverStepsOnWaterNorThroughWhatIsNotTaken()
+    {
+        // A bank beyond still water, a lily on it: not reached even digging. (A tree that leaves a bare tree is not dug
+        // through either: Reach.LeavesWhatBlocks.)
+        // Deeprock round it, which nothing digs.
+        World world = new TextMap(
+            "dddddddddd",
+            "d@.~~~~..d",
+            "dddddddddd").ToWorld();
+        world.SetTile(TileLayer.Object, 5, 1, Tiles.PaleLily);
+        var dug = new Reach(world, (0, 0, 9, 2), digs: true, (1, 1));
+        Check.That(dug.Reached((2, 1)), "The near bank is reached.");
+        Check.That(!dug.Reached((7, 1)) && !dug.Reached((8, 1)), "The bank beyond the water is not, even digging: water is never stepped on, a lily or none.");
+        Check.That(!Reach.Breaks(Tiles.PaleLily) && !Reach.Breaks(Tiles.Reeds) && !Reach.Breaks(Tiles.Greatfern) && !Reach.Breaks(Tiles.BareTree), "Lilies, reeds, greatferns and bare trees are not taken.");
     }
 
     static Note Run(GameSession s, string line)

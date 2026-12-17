@@ -32,6 +32,27 @@ public static class TestTables
         Open = new NoiseRule(11, 3, 0.4),
     };
 
+    /// <summary>
+    /// A natural place added from its definition alone (decision 0070): a ringed pool of spring water in a bank of silt
+    /// under the sky, reeds on the bank, standing in every plot of the slate test biome.
+    /// </summary>
+    public static readonly StructureKind Pool = new()
+    {
+        Name = "test-pool", Title = "Test pool", Form = StructureForm.Ringed,
+        Sites = [new() { Biome = "slate-test", OneIn = 1 }],
+        Legend =
+        [
+            new() { Letter = 's', Ground = "sky-silt" }, new() { Letter = 'w', Ground = "spring-water" },
+            new() { Letter = 'q', Ground = "sky-silt", Object = "reeds" },
+        ],
+        Ringed = new()
+        {
+            Lobes = 2, Smallest = 5, Largest = 6, Step = 3, Strays = 1, Doors = 2,
+            Bands = [new('s', 2), new('w', 0)],
+            Strewn = [new() { Letter = 'q', On = 's', OneIn = 4 }],
+        },
+    };
+
     /// <summary>The world's shape with a ring of these biomes, going round so many times.</summary>
     public static WorldTables Ringed(int rounds, params BiomeKind[] ring) => new()
     {

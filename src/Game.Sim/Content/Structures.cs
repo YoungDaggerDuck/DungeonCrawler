@@ -37,6 +37,7 @@ public static class Structures
         new()
         {
             Name = "pond", Title = "Hushpool", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "hollows", Count = 1 }, new() { Biome = "mossdeep", OneIn = 3 }],
             Legend =
             [
                 new() { Letter = 'n', Ground = "silt" },

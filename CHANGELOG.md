@@ -13,7 +13,10 @@ What each change added, newest first. Kept up to date with each change.
   blossom. Five ramps: water, spring, silt, blossom and bloom.
 - The ringed form (decision 0070): a natural place is a line of the structure table, grown as round lobes in a row with
   bands from the outline inwards and things strewn by rule, never so that what blocks cuts the walk from its door. The
-  glade, the pond, the meadow, the grove and the skywell are defined; none is placed yet.
+  glade, the pond, the meadow, the grove and the skywell are defined.
+- Generation version 60: a pond in the first area and in one plot of mossdeep in three, a bank of silt with reeds round
+  still water lit by pale lilies; the bays round every structure draw their place, distance and radius apart (milestone
+  13's last review). Worlds begun before are refused; begin a new world.
 
 ### Milestone 15: time written down (built; in review)
 

@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 3: the bays' draws, the first place, and reach.
+Step 4: the other places placed.
 
 ## Done
 
@@ -28,6 +28,12 @@ Step 3: the bays' draws, the first place, and reach.
   grove 37–45 by 25–31, glade 25–31 by 21–25, skywell 17–24, pond 11–21). A count may fall one short in a crowded
   band: a grove has 19 trees, not 20, in 5 lays of 2,000 (8 tries a tree); the test holds it to one in a hundred and
   never two short. 559 tests.
+- **Step 3.** `Clearing.BaysOf` draws each bay's place, distance and radius apart (one hash for the rectangle, then
+  index and role); the pond sited (first area, one; mossdeep, one plot in three); `TestTables.Pool`, a ringed place
+  from the table alone; `Reach.Step` never steps on water nor digs through a thing that leaves a thing that blocks;
+  `ReachTests` walks every tile of every natural place from its door and prints by kind (200 worlds: 2,303 ponds, all
+  walked to). Generation version 60 (m16's range 60 to 79, named in CLAUDE.md and decision 0050), goldens pinned.
+  Decision 0070 begun. Tests 10 to 13, and `/go` to a planned pond's middle lands on its bank. 563 tests.
 
 ## Next
 

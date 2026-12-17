@@ -38,8 +38,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   (gates). Milestone 14 follows decisions 0060 (the biome felt at a place), 0061 (the simulation's light, a yes
   or no), 0062 (the spawn director), 0063 (roaming creatures let go, which changes 0026 for them) and 0064 (fresh luck
   on opening); milestone 15 decisions 0065 (a time written down: timers in chunks, region format 2), 0066 (what a
-  place gives back) and 0067 (the plant, and luck in yields); milestone 16 decision 0071 (still water is ground that
-  is an edge).
+  place gives back) and 0067 (the plant, and luck in yields); milestone 16 decisions 0070 (natural places are
+  structures grown in rings; amends 0050's ranges) and 0071 (still water is ground that is an edge).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -279,7 +279,7 @@ files that show them. A new pattern is written into it in the same pull request.
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
   written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
-  59, decision 0062), a new number for each push that changes what generation makes.
+  59, decision 0062; m16: 60 to 79, decision 0070), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -330,8 +330,8 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 41** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062): the first area with its roots and
-  loose stones from the rock beside them, two shrines, placed by cost and joined to its passages, and two gates at
+- **Generation is version 60** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
+  loose stones from the rock beside them, a pond and two shrines, placed by cost and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, where mossbacks come) and cinderways (narrow ways in basalt over ash, by a ridged
   field: dark, where cinderbacks come) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
@@ -403,7 +403,8 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Past the first area the world is planned in plots** (decision 0053, `Plots`, `Plot`): squares of 64 tiles, each
   from the seed and its place alone: doors on its edges that both neighbours agree on, its biome's hollows, passages
   joining them, bends inside it, and the structures that stand in its biome by plots (`StructureSite.OneIn`: a shrine
-  in one plot of mossdeep in six, a warren in one of cinderways in three, a barrow in one of mossdeep in four), each inside it by `Plots.Reach`; nothing reaches more than `Plots.Reach` (4) past
+  in one plot of mossdeep in six, a warren in one of cinderways in three, a barrow in one of mossdeep in four, a pond in
+  one of mossdeep in three), each inside it by `Plots.Reach`; nothing reaches more than `Plots.Reach` (4) past
   its edge, so a chunk asks at most four. `Plan.PlacedIn` lists what was placed in a rectangle, the plan's and the
   plots'. The plan keeps them as a cache (`Plan.Plots`) that is never saved, never iterated and never decides anything:
   `Generation` plans a few a tick ahead of the chunks that need them, and a chunk is made in its turn whatever is
@@ -416,8 +417,9 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Clearing.cs`: the plan's `Clearings`, a plot's, and `Laid.Hugs`; the numbers by feel in
   `docs/work/m13-structures/owner.md`); a structure fits only where its
   doors' clearings are ground that opens. `ReachTests` makes 200 whole worlds (more if `REACH_SEEDS` asks) a few at a time side by side and
-  searches them (`tests/Support/Reach.cs`, the one flood fill the tests share, digging at a cost): nothing past the
-  band with the seals whole, everything with them broken, every door's clearing open. A structure may name a floor of
+  searches them (`tests/Support/Reach.cs`, the one flood fill the tests share, digging at a cost, never onto water nor
+  through a thing that leaves a thing that blocks): nothing past the band with the seals whole, everything with them
+  broken, every door's clearing open, every tile of a natural place feet stand on walked to from its door. A structure may name a floor of
   its own (`StructureKind.Floor`: the gate and the barrow are stone) for its ground letters.
 - **Key places are lines in a table** (decision 0054, `KeyPlace`, `WorldTables.Keys`): the gates, placed by the plan
   first (`Plan.Keys.cs`) at bearings the seed draws, turned to face out, their outer door in the band; their way out
