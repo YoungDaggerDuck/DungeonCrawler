@@ -105,7 +105,7 @@ All m14 steps are done and pushed; waiting for review.
   at: in the dark a creature is seen only in a light, so the film walks until it is). `docs/shots/living/`
   (`arrive-film.png`, `views.png`). Decisions 0060 to 0064 complete; CLAUDE.md, `structure.md` (four patterns), the
   roadmap, CHANGELOG and README; `owner.md`. `docs/shots/now/` is unchanged: the title and the start of a world look
-  as they did (compared byte for byte), and the newest thing to see is still the gate.
+  as they did (compared byte for byte), and the newest thing to see is still the gate. Commit 5795845. 469 green.
 
 ## Next
 
