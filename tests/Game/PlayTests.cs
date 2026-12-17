@@ -31,12 +31,15 @@ public static class PlayTests
             if (tile.Drops.Length > 0) Check.That(Items.Named(tile.Drops) != null, $"The tile '{tile.Name}' drops '{tile.Drops}', which is an item.");
         foreach (ItemKind item in Items.All)
             if (item.Places.Length > 0) Check.That(Tiles.Named(item.Places) != null, $"The item '{item.Name}' places '{item.Places}', which is a tile.");
-        // What an object leaves when taken is an object, and its yield is a range from its least (decisions 0066, 0067).
+        // What an object leaves when taken is an object that stops feet as it did, so that taking it never traps a body
+        // nor opens a way (a blossom tree leaves a bare tree: decision 0076), and its yield is a range from its least
+        // (decisions 0066, 0067).
         foreach (TileKind tile in Tiles.All)
         {
             if (tile.Leaves.Length > 0)
-                Check.That(tile.Layer == TileLayer.Object && Tiles.Named(tile.Leaves) is { Layer: TileLayer.Object, Blocks: false } left && left.Id != Tiles.None,
-                    $"The tile '{tile.Name}' leaves '{tile.Leaves}', an object that blocks nothing, and is one itself.");
+                Check.That(tile.Layer == TileLayer.Object && Tiles.Named(tile.Leaves) is { Layer: TileLayer.Object } left && left.Id != Tiles.None &&
+                    left.Blocks == tile.Blocks && left.Low == tile.Low,
+                    $"The tile '{tile.Name}' leaves '{tile.Leaves}', an object that stops feet as it did, and is one itself.");
             Check.That(tile.DropsUpTo == 0 || tile.DropsUpTo >= tile.DropCount, $"The tile '{tile.Name}' drops {tile.DropCount} to {tile.DropsUpTo}: its most is at least its least.");
         }
         // A wall's own ground, and every name the world's tables give: resolving them refuses any not answered.

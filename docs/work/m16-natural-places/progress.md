@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 17 done; step 18 next.
+Step 18 done; step 19 next.
 
 ## Done
 
@@ -171,9 +171,15 @@ Step 17 done; step 18 next.
   `Soundscape.Calls.cs` hears each one within hearing once a wait of 6 to 14 s by its id. Test 49 as two
   (`CritterArtTests`). Decision 0074 accepted.
 
+- **Step 18.** What comes back: flowers leave stems (`DropsUpTo` 2), a blossom tree a bare tree (`DropsUpTo` 3); the two
+  growth lines (5–9 and 8–14 minutes); `GrowthRules` refuses only a line that changes what stops feet (`Blocks`,
+  `Low`), with a sentence naming both; `Digging.Strike` takes the striker's place, and a drop bursts there where what
+  is left blocks (the player passes its body). The icons were in since step 1. Tests 50–52 (`PlaceGrowthTests`);
+  mutation (drop at the middle) caught. Decision 0076 accepted.
+
 ## Next
 
-Step 18: what comes back.
+Step 19: the last look.
 
 ## Open questions for the lead
 

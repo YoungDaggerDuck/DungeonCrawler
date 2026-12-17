@@ -77,8 +77,12 @@ public sealed class Digging
         return struck.TryGetValue((target.Layer, x, y), out Struck? state) ? state.Left / (double)target.Kind.Health : 1;
     }
 
-    /// <summary>One strike at a tile with some harm. Too weak or not is by the harm alone; what it takes is times as much (the digging skill).</summary>
-    public Strike Strike(int x, int y, int harm, double times = 1)
+    /// <summary>
+    /// One strike at a tile with some harm. Too weak or not is by the harm alone; what it takes is times as much (the
+    /// digging skill). What breaks bursts its drop at the tile's middle, or, where what it leaves blocks (a bare tree),
+    /// at the striker's feet if a striker is given, so that it never lies inside what stands (decision 0076).
+    /// </summary>
+    public Strike Strike(int x, int y, int harm, double times = 1, (double X, double Y)? striker = null)
     {
         if (TargetAt(x, y) is not { } target) return Sim.Strike.Nothing;
         (TileLayer layer, TileKind kind) = target;
@@ -98,11 +102,14 @@ public sealed class Digging
             return Sim.Strike.Hurt;
         }
 
-        // What it leaves takes its place (a stump, chips: decision 0066); the table's entry goes with the tile.
-        s.World.SetTile(layer, x, y, Tiles.Named(kind.Leaves)?.Id ?? Tiles.None);
+        // What it leaves takes its place (a stump, chips: decision 0066; stems, a bare tree: 0076); the table's entry goes
+        // with the tile.
+        TileKind? left = Tiles.Named(kind.Leaves);
+        s.World.SetTile(layer, x, y, left?.Id ?? Tiles.None);
         s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
+        (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
-            s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), cx, cy);
+            s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
         return Sim.Strike.Broke;
     }
 

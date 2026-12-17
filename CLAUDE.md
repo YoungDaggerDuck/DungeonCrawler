@@ -42,7 +42,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
-  clock: designs, trees that sway; begun).
+  clock: designs, trees that sway; and what natural places give back).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -332,7 +332,11 @@ files that show them. A new pattern is written into it in the same pull request.
   0067): moss held is planted as a `moss-sprout`, only on the grounds its growth line names (`GrowthRule.On`, asked by
   `Building.CanPlace`: earth and loam), then a `moss-clump` (2 to 3 min), then a glowcap (3 to 5 more), which lights and
   gives 1 to 2 moss. How many a thing gives is drawn by `Luck.Count` alone (`TileKind.DropsUpTo`, creatures' drops too),
-  only when there is a range.
+  only when there is a range. **Natural places give back** too (decision 0076): flowers picked leave stems that flower
+  again in 5 to 9 minutes, and a blossom tree gathered is a bare tree that blooms again in 8 to 14; a bare tree cannot
+  be felled. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
+  never traps a body nor opens or closes a way; and where what a strike leaves blocks, its drop bursts at the striker's
+  feet (`Digging.Strike`'s `striker`), never inside what stands.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers and their
   stems, a pale lily) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands; one that gives light (the lily) is in the
@@ -404,7 +408,6 @@ files that show them. A new pattern is written into it in the same pull request.
   height by the clock (`CreatureArt.Frames`, `FrameAt`, `Lift`: the motewing's wings beat as it hovers, a mudhop hops
   while it moves), asked by `Scene`; and a call (`CreatureKind.Call`), which the soundscape hears from each one within
   hearing once a wait of its own, from its id alone (`Soundscape.Calls.cs`).
-
 - **Creatures come from rules** (decision 0062): a line of `Content/Spawns.cs` each, resolved once
   (`SpawnRules`, refusing with a sentence). The director (`Sim/Spawning.cs`, last in the tick) beats every 20 ticks
   and tries up to three places drawn from the session's `Random` in a band **30 to 44 tiles from the player**

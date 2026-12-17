@@ -123,12 +123,14 @@ public static class Tiles
         // Rock with turf on its top: laid only by the turfed edge of a place, which is the owner's to choose
         // (decision 0070). As soft as mossrock.
         new() { Id = TurfrockWall, Name = "turfrock-wall", Title = "Turfrock", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
-        // A cluster of blooms on the grass, picked at a stroke; and the stems picking leaves.
-        new() { Id = Flowers, Name = "flowers", Title = "Flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", Flat = true },
+        // A cluster of blooms on the grass, picked at a stroke for one or two blooms; and the stems picking leaves, which
+        // flower again in some minutes (Growths.cs) unless they are cleared at a stroke.
+        new() { Id = Flowers, Name = "flowers", Title = "Flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems", Flat = true },
         new() { Id = FlowerStems, Name = "flower-stems", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
-        // A tree in bloom, which stands and stops feet; its blossoms are gathered by striking it. A tree gathered is
-        // bare, and cannot be felled.
-        new() { Id = BlossomTree, Name = "blossom-tree", Title = "Blossom tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 60, Drops = "blossom" },
+        // A tree in bloom, which stands and stops feet; its blossoms are gathered by striking it, one to three falling at
+        // the gatherer's feet. A tree gathered is bare, stops feet all the same, cannot be felled, and blooms again in
+        // some minutes (Growths.cs, decision 0076).
+        new() { Id = BlossomTree, Name = "blossom-tree", Title = "Blossom tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 60, Drops = "blossom", DropsUpTo = 3, Leaves = "bare-tree" },
         new() { Id = BareTree, Name = "bare-tree", Title = "Bare tree", Layer = TileLayer.Object, Family = "bough", Blocks = true },
         // Tall reeds on a bank, which a figure walks through; and the pale lily on still water, a pond's own light.
         // Neither can be taken (health 0): a stray swing never puts out a pond's light.

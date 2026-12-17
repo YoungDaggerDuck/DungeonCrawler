@@ -1,6 +1,8 @@
 # 0076: Pictures by place and by the clock, and what comes back
 
-- **Status:** begun (milestone 16, steps 12 and 13: what stands, a flat light, petals); what comes back in step 18. How the trees look, how large they are and whether their crowns sway are the owner's to judge
+- **Status:** accepted (milestone 16, steps 12 and 13: what stands, a flat light, petals; step 18: what comes back). How
+  the trees look, how large they are and whether their crowns sway are the owner's to judge, and so are the times things
+  take to come back, and whether a tree should ever give wood
 - **Date:** 2026-12-17
 
 ## Context
@@ -46,6 +48,26 @@ picture of the atlas, so movement costs no repainting.
   there is. At most three quads a tree in view (`WorldRenderer.PetalsDrawn`); nothing is made a frame. A tree held
   still (`CrownsSway` off) sheds none.
 
+- **What comes back** (step 18), by m15's time written down (decisions 0065 to 0067), nothing new in the simulation:
+  - Flowers picked (`Health` 1, at a stroke) give one or two blooms (`DropsUpTo` 2, `Luck.Count`) and leave their
+    stems (`Leaves`), which flower again in 5 to 9 minutes (`Growths.cs`); stems struck are cleared and nothing comes
+    back, as a stump is.
+  - A blossom tree struck to its end (`Health` 60) gives one to three blossoms and leaves a bare tree, which blooms
+    again in 8 to 14 minutes. A bare tree has no health, so it cannot be felled: a grove stands for ever. Wood from
+    trees is the owner's to ask for.
+  - Generation lays flowers and trees in bloom, never stems or bare trees, so nothing it lays is timed. Nothing
+    spreads: each line changes the tile it is on.
+  - **m15's rule is relaxed.** `GrowthRules` refused a timed tile or a result that blocks, so that a timer never traps
+    a body or closes a way. A bare tree and a tree in bloom block alike, so the refusal is now of a line whose tile and
+    result stop feet differently (`Blocks`, `Low`), said with a sentence naming both. A timer still never traps a body
+    nor opens or closes a way.
+  - **What a gathered tree gives falls at the gatherer's feet.** `Digging.Strike` burst a drop at the middle of the
+    tile; the bare tree left there blocks, so the drop would lie inside it, where no player reaches. It now takes the
+    striker's place (`Player` gives its body's): where what a strike leaves blocks, the drop bursts there instead.
+    Struck with no striker named (a test, the console), it bursts at the middle as before.
+  - Reeds and lilies have no health and are not taken at all, so a stray swing never puts out a pond's light.
+  - The two items, a bloom and a blossom, have had their icons since step 1 (shown in the lab, held to its rules).
+
 ## Consequences
 
 - A grove is no row of copies, and a meadow's flowers never match side by side.
@@ -56,3 +78,12 @@ picture of the atlas, so movement costs no repainting.
   `Sheds`.
 - `PlaceLightTests` holds the lily's light, its listing and its halo, and the petals' count, their fall and that a grove
   of them makes nothing in 240 frames.
+- `PlaceGrowthTests`: a bed of flowers picked comes back, tile for tile and timer for timer the same whether its chunk
+  stayed or was put away, none before five minutes, all by ten, and none where there was none; a tree gathered with a
+  stone pick is bare at once, its blossoms taken up by its gatherer, stops feet on every tick until it blooms (11.7
+  minutes in the test's world), and cannot be felled; struck with no striker, its blossoms lie inside it and are never
+  taken up; a growth line that changes what stops feet is refused with a sentence, one between things that stop feet
+  alike is taken, and a swing at a lily or at reeds takes nothing.
+- `ReachTests` already never dug through a thing that leaves a thing that blocks; a blossom tree now is one.
+- Decision 0066 had what an object leaves block nothing; it is now what stops feet as the object did
+  (`PlayTests.EveryNameInTheTablesIsAnswered`), which holds the stump and the chips as before.

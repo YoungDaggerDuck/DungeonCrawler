@@ -52,6 +52,9 @@ What each change added, newest first. Kept up to date with each change.
   apart from the cave's creatures, and aims one try a beat at a place near, so a player walking into a meadow finds
   wings over it about nine times in ten, and a pond a mudhop or two on its bank. A motewing hovers over its shadow,
   bobbing, its wings beating; a mudhop hops as it goes, and now and then is heard to croak.
+- What natural places give back (decision 0076): flowers picked give a bloom or two and leave their stems, which flower
+  again in 5 to 9 minutes; a blossom tree struck gives one to three blossoms at the gatherer's feet and stands bare,
+  blooming again in 8 to 14 minutes. A tree is never felled, and a lily and reeds cannot be taken.
 - The walk into a meadow and out, filmed and heard (`build/shots/places/walk-film.png`, `build/sounds/places/walk.wav`):
   the light rises over six tiles going in and falls over six going out, the wind is heard before the meadow is seen and
   falls silent behind; a meadow's screen is day, a pond's the cave's.
