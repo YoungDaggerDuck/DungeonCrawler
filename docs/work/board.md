@@ -15,7 +15,7 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
-| m17-meadow-art | `docs/work/m17-meadow-art/` | planned (880d5f2: 17 steps, decisions 0077–0084, versions 80–83; grass and broad trees first); the plan's review (Opus, xhigh) runs | reviewer | `/home/claude/dc-m17-meadow-art` | — |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | plan reviewed (4 must, 19 should, 12 nits) and revised (39ff6c7: 18 steps, the meadow's light from the study, step 13 not cuttable); building (Fable, high), stopping at steps 3, 6, 12 and 15 for reviews | builder | `/home/claude/dc-m17-meadow-art` | — |
 
 ## Next
 
