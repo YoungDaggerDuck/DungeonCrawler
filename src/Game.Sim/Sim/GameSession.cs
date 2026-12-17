@@ -30,6 +30,9 @@ public sealed class GameSession
     /// <summary>How many ticks there have been.</summary>
     public long TickNo { get; private set; }
 
+    /// <summary>How many of every tile each chunk holds, and where its lights are: worked out from the tiles, made first.</summary>
+    public Census Census { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -69,6 +72,8 @@ public sealed class GameSession
     {
         World = world;
         Random = random;
+        // The census first, so that it hears every chunk that comes; it counts those a world made by hand holds.
+        Census = new Census(world);
         Player = new Player(this, startX, startY);
         Fighting = new Fighting(this);
         Mobs = new Mobs(this);
