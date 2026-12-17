@@ -14,7 +14,7 @@ stops work").
 | m13-structures | `docs/work/m13-structures/` | built (8 steps, version 27, 434 tests); review round 1 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m13-structures` | 16 (draft) |
 | m14-living | `docs/work/m14-living/brief.md`, `plan.md` | building, the plan's m14 steps, from m13-structures | builder (Opus, xhigh) | `/home/claude/dc-m14-living` | at its first push |
 | m15-growing | `docs/work/m15-growing/brief.md` | waits for m14 | — | — | — |
-| m16-natural-places | `docs/work/m16-natural-places/brief.md` | planning, read only | planner | none | — |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | planned (Fable); its review waits until m15 is under way, so it reviews against settled code | — | — | — |
 
 ## Next
 
