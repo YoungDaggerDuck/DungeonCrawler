@@ -87,7 +87,9 @@ All m14 steps are done and pushed; waiting for review.
   scales as before at 4:3 and 16:9, 5 at 3840 × 1080, 3 at 1920 × 620; dark only with the bag at 21:9, 32:9 and the
   short wide window, as the plan's table says), `ViewFilmTests` (23b, GPU: the sheet `build/shots/living/views/`,
   looked at; and the dark read back as grey, darker grey, black past the square), `PlaceNameTests` (21),
-  `InterfaceCostTests.AFrameNamingAPlaceMakesNothingNew` (22), `CoverTests` with the name's band. Test 23 (the song)
+  `InterfaceCostTests.AFrameNamingAPlaceMakesNothingNew` (22). (Not `CoverTests` with the name's band, as this
+  line first said: the band was in `Layout.Covers` but not among `Layout.Parts`, so neither `CoverTests` nor `LayoutTests`
+  saw it until fix round 1, S3.) Test 23 (the song)
   waits for milestone 11's sound, which is not in this line of work (risk 9). Looked at the border film: walking from
   mossdeep over the map's border, the name stays "Mossdeep" while the chunks round are mostly mossdeep's: the felt
   biome, as decided. Commit e21c6e5. 462 green.

@@ -3,7 +3,8 @@
 // tiles from the player's tile, across or down, for LetGoAfter ticks running is taken out, leaving nothing. Every
 // roaming creature in the world is looked at each tick, stepped or not, so one standing in the ring that is loaded
 // and not stepped goes too. A roaming creature in a chunk that is put away goes with it rather than be kept
-// (Keeping.Away). Nothing asks whether it is seen: at 48 tiles no creature notices the player, and no window shows
+// (Keeping.Away). One dying goes as well: in the ring that is not stepped it would never end its dying, and would
+// count to the most for as long as it stood there. Nothing asks whether it is seen: at 48 tiles no creature notices the player, and no window shows
 // the world that far. Generation's creatures and the console's never roam, and are kept with their chunks.
 
 using Engine;
@@ -34,7 +35,7 @@ public sealed partial class Spawning
             if (!mob.Roaming) continue;
             int x = Num.FloorToInt(mob.Body.X / World.TS), y = Num.FloorToInt(mob.Body.Y / World.TS);
             mob.FarFor = Math.Max(Math.Abs(x - px), Math.Abs(y - py)) > LetGoBeyond ? mob.FarFor + 1 : 0;
-            if (mob.FarFor < LetGoAfter || !mob.Alive) continue;
+            if (mob.FarFor < LetGoAfter) continue;
             s.Mobs.LetGo(mob);
             LetGo++;
         }

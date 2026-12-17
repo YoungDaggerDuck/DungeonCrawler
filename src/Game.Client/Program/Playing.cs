@@ -15,6 +15,7 @@
 // game pauses, as soon as a save being written has finished if one is. What the player should be told goes into
 // Notices.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Input;
 using Game.Art;
@@ -206,6 +207,19 @@ public sealed class Playing
             Camera.SnapLead(leadX, leadY);
             View = Camera.Frame(width, height);
         }
+    }
+
+    /// <summary>
+    /// Draws the world as this frame shows it, with a world renderer of its world: the view and the scene the last
+    /// Compose made, and no farther than Spawning.Shown tiles from where the player is drawn (decision 0062), the dark
+    /// beyond. The window and the tests' pictures of a window both draw through here, so that none forgets the dark.
+    /// `clock` is what flames are drawn from (0 for a calm screen).
+    /// </summary>
+    public void DrawWorld(WorldRenderer world, double clock)
+    {
+        world.ShownAround = (Scene.PlayerX, Scene.PlayerY);
+        // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
+        world.Draw(View, clock, CollectionsMarshal.AsSpan(Scene.Movers), CollectionsMarshal.AsSpan(Scene.Lights), CollectionsMarshal.AsSpan(Scene.Marks));
     }
 
     /// <summary>Where the player's figure is drawn in a view: the whole frame of its picture, its feet on their place.</summary>

@@ -24,10 +24,9 @@ public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands
     public PixelCanvas Draw(bool pointer = true)
     {
         View view = hands.View;
-        Scene scene = hands.Playing.Scene;
         renderer.Begin(canvas);
-        world.ShownAround = (scene.PlayerX, scene.PlayerY);
-        world.Draw(view, hands.Session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
+        // As the window draws it: through the same door, the dark past what is shown and all.
+        hands.Playing.DrawWorld(world, hands.Session.Clock);
         int before = renderer.Batches;
         hands.Interface.Draw(renderer, Lettering, art, hands.Playing.Notices, view, hands.Mouse, drawPointer: pointer);
         renderer.End();

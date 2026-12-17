@@ -205,12 +205,9 @@ public sealed class App : Microsoft.Xna.Framework.Game
             WorldRenderer world = RendererFor(session.World);
             playing.Compose(screen.Width, screen.Height, seconds);
             View view = playing.View;
-            Scene scene = playing.Scene;
             renderer.Begin(screen);
-            // No farther than Spawning.Shown tiles from where the player is drawn is the world shown (decision 0062).
-            world.ShownAround = (scene.PlayerX, scene.PlayerY);
-            // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
-            world.Draw(view, calm ? 0 : session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights), CollectionsMarshal.AsSpan(scene.Marks));
+            // The world as the frame shows it, dark past Spawning.Shown tiles from the player (decision 0062).
+            playing.DrawWorld(world, calm ? 0 : session.Clock);
             playing.Interface.LayoutFor(screen.Width, screen.Height);
             playing.Interface.Draw(renderer, lettering, art, playing.Notices, view, (input.MouseX, input.MouseY));
             renderer.Present(screen, Palette.Ink);

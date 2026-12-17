@@ -42,7 +42,7 @@ public sealed record SpawnRule
     /// <summary>The most roaming creatures of its kind in the world at once, the director's alone counted.</summary>
     public required int Cap { get; init; }
 
-    /// <summary>The most creatures of any kind, guardians too, within Spawning.CrowdReach of the place for it to come.</summary>
+    /// <summary>It comes only where fewer than this many creatures of any kind, guardians too, stand within Spawning.CrowdReach of the place.</summary>
     public int Crowd { get; init; } = 3;
 
     /// <summary>Inside the rectangle of a structure of this kind only, by name; "" for anywhere.</summary>

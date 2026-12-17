@@ -38,11 +38,11 @@ public static class ViewFilmTests
             // Where the world is dark, the picture of the world alone is dark: an art pixel of each grey, then black.
             View view = hands.View;
             Rect shown = WorldRenderer.ShownOn(view, hands.Playing.Scene.PlayerX, hands.Playing.Scene.PlayerY);
-            using var world = new WorldRenderer(hands.World, renderer, art) { ShownAround = (hands.Playing.Scene.PlayerX, hands.Playing.Scene.PlayerY) };
+            using var world = new WorldRenderer(hands.World, renderer, art);
             using var canvas = new GpuCanvas(renderer, w, h, depth: true);
-            Scene scene = hands.Playing.Scene;
             renderer.Begin(canvas);
-            world.Draw(view, hands.Session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
+            // Drawn as the window draws it (Playing.DrawWorld), so that the window's own path is what is read back.
+            hands.Playing.DrawWorld(world, hands.Session.Clock);
             renderer.End();
             PixelCanvas alone = canvas.Read();
             int s = view.S, y = (int)shown.CenterY;

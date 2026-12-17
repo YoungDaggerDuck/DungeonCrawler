@@ -164,7 +164,8 @@ public static class SpawningTests
         // Two roaming mossbacks in a chunk that is loaded but not stepped: they count to the cap and to the most.
         Mob[] frozen = [play.Spawn(Creatures.Mossback, 120.5, 40.5, roaming: true), play.Spawn(Creatures.Mossback, 122.5, 40.5, roaming: true)];
         Check.That(frozen.All(m => !s.Keeping.IsActive(m.Body.X, m.Body.Y)), "The two stand where creatures are not stepped.");
-        // Guardians: they count to a crowd and not to a cap.
+        // Guardians, far from where the lines come: they count to no cap (that they count to a crowd is
+        // AGuardianCountsToACrowd's to show).
         for (int i = 0; i < 6; i++) play.Spawn(Creatures.Mossback, 10.5 + i * 2, 20.5);
 
         int most = 0, mossbacks = 0;
@@ -195,6 +196,105 @@ public static class SpawningTests
         Check.Equal(3, cut.Session.Mobs.All.Count(m => m.Roaming && m.Kind.Id == Creatures.Mossback), "A group of five is cut to the room its cap of 3 leaves.");
         cut.Step(10);
         Check.Equal(3, cut.Session.Mobs.All.Count(m => m.Roaming && m.Kind.Id == Creatures.Mossback), "And no more come.");
+    }
+
+    [Test]
+    public static void AGuardianCountsToACrowd()
+    {
+        // The only ground the line takes is a field of earth in the band, east of the player; two guardians are shut in
+        // pockets of rock inside it, each within the crowd's reach of every tile of it. A crowd of 2: with both there,
+        // nothing may come.
+        SpawnRule line = new() { Creature = "mossback", Biome = "", On = ["earth-ground"], OneIn = 1, Cap = 8, Crowd = 2 };
+        var play = new Play(Dark(96, 96, (48, 48)), tables: Tables(line)).Spawning();
+        GameSession s = play.Session;
+        for (int y = 40; y <= 56; y++)
+            for (int x = 80; x <= 90; x++) play.World.SetTile(TileLayer.Ground, x, y, Tiles.EarthGround);
+        Mob Guard(int gx, int gy)
+        {
+            for (int y = gy - 1; y <= gy + 1; y++)
+                for (int x = gx - 1; x <= gx + 1; x++)
+                    if ((x, y) != (gx, gy)) play.World.SetTile(TileLayer.Wall, x, y, Tiles.StoneWall);
+            return play.Spawn(Creatures.Mossback, gx + 0.5, gy + 0.5);
+        }
+        Mob[] guardians = [Guard(85, 44), Guard(85, 52)];
+        Check.That(guardians.All(g => !g.Roaming), "Guardians do not roam: they count to no cap.");
+        int triedBefore = s.Spawning.Tried;
+        Watch(play, 6_000, mob => Check.That(false, $"With two guardians within {Spawning.CrowdReach} tiles, a line whose crowd is 2 brings nothing ({TileOf(mob)})."));
+        Check.That(s.Spawning.Tried - triedBefore > 500, $"Many places were tried ({s.Spawning.Tried - triedBefore}).");
+        Check.That(s.Mobs.All.Count == 2 && guardians.All(g => s.Mobs.All.Contains(g)), "The two guardians stand alone.");
+
+        // One guardian let go: one creature round the field is fewer than the crowd, and the line brings its own there.
+        s.Mobs.LetGo(guardians[0]);
+        int came = 0;
+        Watch(play, 6_000, mob =>
+        {
+            (int x, int y) = TileOf(mob);
+            Check.That(x >= 80 && x <= 90 && y >= 40 && y <= 56, $"It came on the field of earth ({x}, {y}).");
+            came++;
+        });
+        Check.That(came > 5, $"With one guardian left, creatures come ({came}).");
+    }
+
+    [Test]
+    public static void AWallBesideAndTheLightAreKept()
+    {
+        // Stone walls stand only in the east of the cave, earth walls in the west; torches light a tile here and there.
+        var beside = new Play(Cave(), tables: Tables(new SpawnRule { Creature = "mossback", Biome = "", Beside = "stone-wall", OneIn = 1, Cap = 8, Crowd = 8 })).Spawning();
+        int besideCame = 0;
+        Watch(beside, 6_000, mob =>
+        {
+            (int x, int y) = TileOf(mob);
+            bool stone = false;
+            for (int j = -1; j <= 1; j++)
+                for (int i = -1; i <= 1; i++)
+                    stone |= (i != 0 || j != 0) && beside.World.GetTile(TileLayer.Wall, x + i, y + j) == Tiles.StoneWall;
+            Check.That(stone, $"A line that asks for a stone wall beside brings its creature where one stands among the eight round ({x}, {y}).");
+            besideCame++;
+        });
+        Check.That(besideCame > 50, $"It brought many ({besideCame}).");
+
+        var lit = new Play(Cave(), tables: Tables(new SpawnRule { Creature = "mossback", Biome = "", Light = SpawnLight.Lit, OneIn = 1, Cap = 8, Crowd = 8 })).Spawning();
+        int litCame = 0;
+        Watch(lit, 12_000, mob =>
+        {
+            (int x, int y) = TileOf(mob);
+            Check.That(lit.Session.Census.Lit(x, y), $"A line for lit places brings its creature only on a lit tile ({x}, {y}).");
+            litCame++;
+        });
+        Check.That(litCame > 10, $"It brought some ({litCame}).");
+
+        var any = new Play(Cave(), tables: Tables(new SpawnRule { Creature = "mossback", Biome = "", Light = SpawnLight.Any, OneIn = 1, Cap = 8, Crowd = 8 })).Spawning();
+        int onLit = 0, onDark = 0;
+        Watch(any, 12_000, mob =>
+        {
+            (int x, int y) = TileOf(mob);
+            if (any.Session.Census.Lit(x, y)) onLit++;
+            else onDark++;
+        });
+        Check.That(onLit > 0 && onDark > 0, $"A line for lit or dark places brings its creature on both ({onLit} lit, {onDark} dark).");
+    }
+
+    [Test]
+    public static void WhereNothingIsFeltTheMapDecides()
+    {
+        // A generated world whose biomes have no felt rules: nothing is felt anywhere, so a line of the start's biome
+        // can pass only by the map. A chunk where nothing is felt leaves every biome possible, and its beats draw.
+        WorldTables unfelt = TestTables.Ringed(1, TestTables.Earthy, TestTables.Stony);
+        unfelt = unfelt with
+        {
+            Biomes = [.. unfelt.Biomes.Select(b => b with { Felt = null })],
+            Spawns = [new() { Creature = "mossback", Biome = "hollows", OneIn = 1, Cap = 8, Crowd = 8 }],
+        };
+        GameSession s = NewGame.Start(1, tables: unfelt);
+        int hollows = s.Rules.IndexOf("hollows"), came = 0;
+        Watch(s, 3_000, mob =>
+        {
+            (int x, int y) = TileOf(mob);
+            Check.Equal(-1, s.Felt.Strongest(x, y), $"Nothing is felt where it came ({x}, {y}).");
+            Check.Equal(hollows, s.Felt.At(x, y), $"The map says the hollows where it came ({x}, {y}).");
+            came++;
+        });
+        Check.That(came > 5, $"A line of the map's biome brings its creatures where nothing is felt ({came}).");
     }
 
     [Test]
@@ -307,6 +407,39 @@ public static class SpawningTests
     }
 
     [Test]
+    public static void NoCreatureOfAGroupComesOverABody()
+    {
+        // A strip of stone floor in the band, east of the player, the rest of the cave rock; guardians stand on one tile
+        // in nine of it. Groups of five come among them, crowds not counted: none of them on a body.
+        (int X0, int Y0, int X1, int Y1) strip = (77, 3, 93, 93);
+        var rows = new string[96];
+        for (int y = 0; y < 96; y++)
+            rows[y] = new string([.. Enumerable.Range(0, 96).Select(x => (x, y) == (48, 48) ? '@' : InRoom((x, y), strip) ? ',' : '#')]);
+        var play = new Play(new TextMap(rows), tables: Tables(Fives with { Crowd = 1_000 })).Spawning();
+        GameSession s = play.Session;
+        for (int y = strip.Y0 + 1; y < strip.Y1; y += 3)
+            for (int x = strip.X0 + 1; x < strip.X1; x += 3) play.Spawn(Creatures.Mossback, x + 0.5, y + 0.5);
+        int guardians = s.Mobs.All.Count, groups = 0, members = 0, besideOne = 0;
+        static bool Over(Body a, Body b) =>
+            a.X + a.HalfW > b.X - b.HalfW && a.X - a.HalfW < b.X + b.HalfW && a.Y + a.HalfH > b.Y - b.HalfH && a.Y - a.HalfH < b.Y + b.HalfH;
+        WatchGroups(play, 6_000, group =>
+        {
+            groups++;
+            members += group.Count - 1;
+            foreach (Mob mob in group)
+            {
+                foreach (Mob other in s.Mobs.All)
+                    if (other != mob) Check.That(!Over(mob.Body, other.Body), $"The creature that came at {TileOf(mob)} stands on no body ({other.Kind.Name} at {TileOf(other)}).");
+                (int x, int y) = TileOf(mob);
+                if (s.Mobs.All.Any(o => !o.Roaming && Math.Max(Math.Abs(TileOf(o).X - x), Math.Abs(TileOf(o).Y - y)) <= 1)) besideOne++;
+            }
+        });
+        Console.WriteLine($"  spawning: {groups} groups among {guardians} guardians, {members} beside their first, {besideOne} creatures right beside a guardian");
+        Check.That(groups > 20 && members > 3 * groups, $"Groups came among the guardians ({groups}, with {members} beside their first).");
+        Check.That(besideOne > 50, $"Many came right beside a guardian ({besideOne}).");
+    }
+
+    [Test]
     public static void NothingComesOnALitTileOrInAHome()
     {
         // A closed room of earth floor 33 to 44 tiles east of the player, lit by a torch, in a dark cave of stone.
@@ -394,17 +527,21 @@ public static class SpawningTests
     public static void ARoamingCreatureFarAwayIsLetGo()
     {
         // Pockets of one tile each, so that what stands in them cannot wander; the player in the third chunk of ten.
-        (int X, int Y) far = (100, 48), within = (85, 48), outer = (120, 48), guardian = (102, 48), left = (20, 48), keptHere = (22, 48);
+        (int X, int Y) far = (100, 48), within = (85, 48), outer = (120, 48), dying = (124, 48), guardian = (102, 48), left = (20, 48), keptHere = (22, 48);
         (int, int, int, int) Pocket((int X, int Y) p) => (p.X - 1, p.Y - 1, p.X + 1, p.Y + 1);
-        var play = new Play(Dark(160, 96, (40, 48), Pocket(far), Pocket(within), Pocket(outer), Pocket(guardian), Pocket(left), Pocket(keptHere)));
+        var play = new Play(Dark(160, 96, (40, 48), Pocket(far), Pocket(within), Pocket(outer), Pocket(guardian), Pocket(left), Pocket(keptHere), Pocket(dying)));
         GameSession s = play.Session;
         play.Step(GameSession.Tick);
         Mob farOne = play.Spawn(Creatures.Mossback, far.X + 0.5, far.Y + 0.5, roaming: true);
         Mob withinOne = play.Spawn(Creatures.Mossback, within.X + 0.5, within.Y + 0.5, roaming: true);
         Mob outerOne = play.Spawn(Creatures.Mossback, outer.X + 0.5, outer.Y + 0.5, roaming: true);
         Mob guardianOne = play.Spawn(Creatures.Mossback, guardian.X + 0.5, guardian.Y + 0.5);
+        // One killed in the ring that is not stepped: it never ends its dying there, and would count to the most forever.
+        Mob dyingOne = play.Spawn(Creatures.Mossback, dying.X + 0.5, dying.Y + 0.5, roaming: true);
+        dyingOne.Health = 0;
         Check.That(!s.Keeping.IsActive(outerOne.Body.X, outerOne.Body.Y) && s.World.ChunkAt(outer.X, outer.Y) != null,
             "One stands in the ring that is loaded and not stepped.");
+        Check.That(!s.Keeping.IsActive(dyingOne.Body.X, dyingOne.Body.Y) && !dyingOne.Alive, "So does one dying.");
 
         play.Step((Spawning.LetGoAfter - 1) * GameSession.Tick);
         Check.That(s.Mobs.All.Contains(farOne) && s.Mobs.All.Contains(outerOne), "Far away for 1,199 ticks, they are still there.");
@@ -418,7 +555,8 @@ public static class SpawningTests
         play.Step(GameSession.Tick);
         Check.That(!s.Mobs.All.Contains(farOne), "At 1,200 ticks more than 48 tiles from the player, a roaming creature is let go.");
         Check.That(!s.Mobs.All.Contains(outerOne), "So is one in the ring that is not stepped.");
-        Check.Equal(2, s.Spawning.LetGo, "Two were let go.");
+        Check.That(!s.Mobs.All.Contains(dyingOne), "And one dying there.");
+        Check.Equal(3, s.Spawning.LetGo, "Three were let go.");
         play.Step(30);
         Check.That(s.Mobs.All.Contains(withinOne) && withinOne.FarFor == 0, "One within 48 tiles is kept, and counts nothing.");
         Check.That(s.Mobs.All.Contains(guardianOne), "A guardian far away is never let go.");
@@ -436,7 +574,7 @@ public static class SpawningTests
         List<Mob> kept = [.. keeper.All.SelectMany(k => k.Mobs)];
         Check.That(!s.Mobs.All.Contains(leftOne) && !kept.Contains(leftOne), "A roaming creature in a chunk put away is let go with it.");
         Check.That(kept.Contains(keptOne) && kept.Contains(spawned), "A guardian and a creature of /spawn in a chunk put away are kept with it.");
-        Check.Equal(3, s.Spawning.LetGo, "It is counted with those let go.");
+        Check.Equal(4, s.Spawning.LetGo, "It is counted with those let go.");
     }
     // Steps a session and hands each creature the director brought to `came` on the tick it came, then lets it go.
     static void Watch(GameSession s, int ticks, Action<Mob> came)
