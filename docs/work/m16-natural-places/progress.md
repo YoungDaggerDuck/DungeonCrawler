@@ -129,6 +129,14 @@ Step 8: felt from the tiles, and the song of daylight.
   targets. The JPEG's colour count and orphans mean nothing. Readings in `docs/art/log.md` round K; reference 09's
   pixel is 4 by the least variance in blocks, not the 6 guessed in step 12. 593 tests.
 
+- **Step 14b.** The sheets, lit: `Subjects.Places.cs` (`SeedWithEveryPlace`: seed 1; `Places`; `Edges`, the three
+  tables; `PlaceEdges`; `LitScreen` and `Lit`, the game's `LightField` over the overview's picture); `places.png` and
+  `place-edges.png` in `Lab.Report`. The turfed edge's band is a wall letter alone ('u', turfrock; a legend letter may
+  not hold a wall and a ground). Tests 41 (`ThePlacesSheetShowsEveryPlace`: the five of seed 1, each lit, the pond by its
+  lilies; the new parts read, our new subjects measured, the rules kept), 42 (`TheEdgeSheetShowsThreeEdgesBesideTheReferences`:
+  the floor at the foot of the rock beside the place 0.01 of full by the fringe, 0.32 with black tops, 0.23 turfed; the
+  turf's top of the leaf's greens and off the sky grass). 595 tests.
+
 ## Next
 
 Step 14: the art lab round (14a parts and measures, 14b the sheets lit, 14c the round), with the lead's notes: grass

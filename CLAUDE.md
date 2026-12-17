@@ -82,6 +82,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   with `list.md` saying what each is (the walk through a meadow is `places/walk.wav`). **Listen to them**: a test that passes can still sound wrong. CI uploads them as the artifact `sounds`.
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
+  `places.png` and `place-edges.png` show the natural places lit by the game's own light, and the three ways a place
+  under the sky may end beside references 02 and 05 (the owner's question).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
   are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the
   inventory: a click lifts a stack and puts it down, the right button takes half or puts one, shift and a

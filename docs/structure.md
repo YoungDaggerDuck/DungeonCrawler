@@ -206,8 +206,10 @@ same measures, scores the one against the other, checks the owner's rules, and w
 (`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned. What has no reference
 is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`,
 `biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`, and
-`structures.png`, a screen round each kind of structure as seed 1's plan places it).
-Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
+`structures.png`, a screen round each kind of structure as seed 1's plan places it; `places.png` and `place-edges.png`,
+the natural places lit by the game's own light field, `Subjects.LitScreen`). A thing or surface with no likeness among
+the references' kinds is a kind of its own (`tree`, `grass`, `water`), so its references move no other kind's target.
+Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
 
 ### A small picture is rows of letters and a palette
 
