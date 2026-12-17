@@ -403,7 +403,8 @@ for has room to walk (`ChunkGen.OpenNear`'s `room`, a flood over generation's ti
 biomes a command completes and knows are the session's plan's, never the game's table read straight.
 Whatever looks for the nearest tile to a place uses one rule, `Engine.Nearest`: nearest by the square of the
 distance, then the lower row, then the column further west, in squares growing outwards until no further one
-can hold a nearer tile.
+can hold a nearer tile. `/find` of a biome (`BiomeMap.NearestOf`) reads the map a few tiles apart far out, with
+the same ties and the same stop, and so is nearest to within that gap.
 Shown by: `src/Game.Sim/Sim/Commands.cs` and its parts (`Commands.Go.cs`), `src/Engine.Core/Core/Nearest.cs`,
 `tests/Game/CommandTests.cs`.
 

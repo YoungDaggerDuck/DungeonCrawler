@@ -2,8 +2,9 @@
 // by the square of the distance; of two as near, the one in the lower row (further north), then the one in the
 // column further west. Tile looks in squares growing outwards round the place and stops only when no further
 // square can hold a tile as near as the best: a corner of one square is further than the middle of a side of the
-// next. Used by /go's ground and landing (ChunkGen.OpenNear, Commands.Go), /find (Commands.Find) and the biome
-// map's search (BiomeMap.NearestOf).
+// next. Used by /go's ground and landing (ChunkGen.OpenNear, Commands.Go) and /find (Commands.Find). The biome
+// map's search for /find of a biome (BiomeMap.NearestOf) keeps the rule for ties and the same stop, but looks a
+// few tiles apart far out, so it is nearest to within that gap.
 
 namespace Engine;
 

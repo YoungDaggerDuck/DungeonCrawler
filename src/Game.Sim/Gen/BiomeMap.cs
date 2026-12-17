@@ -98,34 +98,43 @@ public sealed class BiomeMap
     }
 
     /// <summary>
-    /// The nearest tile of a biome to a tile, as the map has it, within so many tiles (across or down): looked
-    /// for in squares growing outwards, a tile at a time near, then two, then four apart, and the best of the
-    /// first square that holds one looked over tile by tile round it. Ties go to the lower row, then the column
-    /// further west. For the console's /find: it reads the map, never the tiles, and makes nothing.
+    /// The nearest tile of a biome to a tile, as the map has it, within so many tiles (across or down): looked for
+    /// in squares growing outwards, a tile at a time near, then two, then four apart, on until no further square can
+    /// hold a tile nearer than the best (Engine.Nearest's stop); then the tiles round the best are looked over one
+    /// by one. Nearest to within the gap it looked with far out, a few tiles: a poke of the biome between the tiles
+    /// looked at may be missed. Ties go to the lower row, then the column further west. For the console's /find: it
+    /// reads the map, never the tiles, and makes nothing.
     /// </summary>
     public (int X, int Y)? NearestOf(int biome, int x, int y, int within)
     {
         if (At(x, y).Biome == biome) return (x, y);
+        (int X, int Y, long Far)? best = null;
+        int foundWith = 1;
         for (int r = 1; r <= within; r++)
         {
-            int stride = r <= 16 ? 1 : r <= 64 ? 2 : 4;
+            // Every tile of this square and those beyond is at least r away (the review of milestone 12, N10).
+            if (best is { } settled && (long)r * r > settled.Far) break;
+            int stride = Stride(r);
             if (r % stride != 0) continue;
-            (int X, int Y, long Far)? best = null;
             for (int j = -r; j <= r; j += stride)
                 for (int i = -r; i <= r; i += stride)
                 {
                     if (Math.Max(Math.Abs(i), Math.Abs(j)) != r || At(x + i, y + j).Biome != biome) continue;
+                    var was = best;
                     Better(ref best, x + i, y + j, x, y);
+                    if (best != was) foundWith = stride;
                 }
-            if (best is not { } found) continue;
-            // Looked for a few tiles apart: the tiles round what was found may be nearer still.
-            for (int j = -stride; j <= stride; j++)
-                for (int i = -stride; i <= stride; i++)
-                    if (At(found.X + i, found.Y + j).Biome == biome) Better(ref best, found.X + i, found.Y + j, x, y);
-            return best is { } nearest ? (nearest.X, nearest.Y) : null;
         }
-        return null;
+        if (best is not { } found) return null;
+        // Looked for a few tiles apart: the tiles round what was found may be nearer still.
+        for (int j = -foundWith; j <= foundWith; j++)
+            for (int i = -foundWith; i <= foundWith; i++)
+                if (At(found.X + i, found.Y + j).Biome == biome) Better(ref best, found.X + i, found.Y + j, x, y);
+        return best is { } nearest ? (nearest.X, nearest.Y) : null;
     }
+
+    /// <summary>How far apart NearestOf looks at the square r tiles out: a tile at a time near, then two, then four.</summary>
+    public static int Stride(int r) => r <= 16 ? 1 : r <= 64 ? 2 : 4;
 
     // Keeps the nearer of two tiles to (x, y), by Engine.Nearest's rule.
     static void Better(ref (int X, int Y, long Far)? best, int tx, int ty, int x, int y)

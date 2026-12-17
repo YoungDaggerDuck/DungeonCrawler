@@ -8,6 +8,7 @@ using Engine;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -148,6 +149,44 @@ public static class BiomeTests
             tiles.Add((x, y, map.At(x, y).Biome));
         }
         return tiles;
+    }
+
+    [Test]
+    public static void TheNearestTileOfABiomeIsFoundToWithinAFewTiles()
+    {
+        // /find of a biome (BiomeMap.NearestOf) looks four tiles apart far out, and on until no further square can
+        // hold a nearer tile: against every tile of the map looked at one by one, what it finds from the start is
+        // the nearest, or within the gap it looked with (the review of milestone 12, N10: it stopped at the first
+        // square that held one, and named a tile 116.7 away where the nearest was 110).
+        int exact = 0, cases = 0;
+        double worst = 0;
+        for (int seed = 1; seed <= 30; seed++)
+        {
+            var plan = new Plan(seed);
+            foreach (string name in new[] { "mossdeep", "cinderways" })
+            {
+                int biome = plan.Rules.IndexOf(name);
+                (int X, int Y)? found = plan.Map.NearestOf(biome, 0, 0, Commands.FindsBiomesWithin);
+                Check.That(found is { } f && plan.Map.At(f.X, f.Y).Biome == biome, $"Seed {seed}: /find {name} names a tile of it.");
+                long far = (long)found!.Value.X * found.Value.X + (long)found.Value.Y * found.Value.Y;
+                // Every tile no further than that, but for the first area and the band, where the ring never is.
+                long nearest = far;
+                int reach = (int)Math.Ceiling(Math.Sqrt(far));
+                for (int y = -reach; y <= reach; y++)
+                    for (int x = -reach; x <= reach; x++)
+                    {
+                        long f2 = (long)x * x + (long)y * y;
+                        if (f2 >= nearest || f2 < 100L * 100 || plan.Map.At(x, y).Biome != biome) continue;
+                        nearest = f2;
+                    }
+                double off = Math.Sqrt(far) - Math.Sqrt(nearest);
+                worst = Math.Max(worst, off);
+                cases++;
+                if (off == 0) exact++;
+                if (off > BiomeMap.Stride(reach)) Check.Fail($"Seed {seed}: /find {name} names a tile {Math.Sqrt(far):0.0} away, where the nearest is {Math.Sqrt(nearest):0.0}.");
+            }
+        }
+        Console.WriteLine($"  /find of a biome: the nearest in {exact} of {cases}, {worst:0.00} tiles further at worst");
     }
 
     [Test]

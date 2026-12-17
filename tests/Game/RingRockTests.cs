@@ -23,12 +23,19 @@ public static class RingRockTests
         "dddddddddd");
 
     // Strikes a wall with a pick until it breaks or seconds pass: how many strikes hurt it, and whether it broke.
+    // Counted by what each tick did to the wall (its health left, and whether it stands), not by the sounds the
+    // strikes make, whose names are the sound's to choose (the review of milestone 12, N11).
     static (int Hurt, int Broke, bool TooHard) Strike(ushort pick, double standX, double standY, int x, int y, double seconds)
     {
         var play = new Play(Ring).Give(pick).Hold(pick).Stand(standX, standY).PointAt(x, y).Use();
         int hurt = 0, broke = 0;
-        play.Session.Sounded += sound => { if (sound.Name == "dig-stone") hurt++; else if (sound.Name == "break-stone") broke++; };
-        play.StepUntil(() => !play.World.IsWall(x, y), seconds);
+        for (int tick = 0; tick < (int)Math.Round(seconds / GameSession.Tick) && play.World.IsWall(x, y); tick++)
+        {
+            double before = play.Session.Digging.HealthLeft(x, y);
+            play.Step(GameSession.Tick);
+            if (!play.World.IsWall(x, y)) broke++;
+            else if (play.Session.Digging.HealthLeft(x, y) < before) hurt++;
+        }
         return (hurt, broke, play.Notes.Any(n => n.Kind == NoteKind.TooHard));
     }
 

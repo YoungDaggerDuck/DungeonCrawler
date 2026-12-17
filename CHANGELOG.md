@@ -64,7 +64,8 @@ What each change added, newest first. Kept up to date with each change.
   of a chunk or works out more than 12 light stamps (`BiomeFilmTests`, `build/shots/world/`).
 - From the first review: `/go` never lands in a pocket of rock and pits, where cinderways' narrow ways could
   stand the player on a single tile (one world in thirty): the ground it asks for has 400 tiles to walk to. One
-  rule for the nearest tile (`Engine.Nearest`), truly the nearest. Basalt's words say what the stone pick does:
+  rule for the nearest tile (`Engine.Nearest`), truly the nearest; `/find` of a biome looks a few tiles apart far
+  out, and on until nothing nearer can be found, so it is nearest to within that gap. Basalt's words say what the stone pick does:
   it breaks basalt, slowly, in twenty strikes. Art round G: ash and basalt cool, so a torch leaves them grey and
   not clay's brown; the biome sheet shows each band by the faces of its rock. The overview writes the great
   wall's name in its corner. What lives in the golden worlds' chunks is in their hashes. Tests now hold the

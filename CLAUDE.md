@@ -320,7 +320,8 @@ files that show them. A new pattern is written into it in the same pull request.
   nothing), makes the world round the place with `Generation.EnsureAround`, and lands on the nearest tile the
   world has open now; the ground it asks generation for has room to walk (`ChunkGen.OpenNear(…, Commands.GoRoom)`,
   400 tiles), never a pocket of rock and pits; the camera is put on the player at once after any jump past 16
-  tiles (`Camera.JumpsPast`). The nearest tile to a place is always `Engine.Nearest`'s, one rule.
+  tiles (`Camera.JumpsPast`). The nearest tile to a place is always `Engine.Nearest`'s, one rule; `/find` of a
+  biome (`BiomeMap.NearestOf`) looks a few tiles apart far out, so it is nearest to within that gap.
   `/find` of a biome reads only the map.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.

@@ -131,9 +131,17 @@ Step 11: the art round.
 - All in commit 0a4ec7b: the fix commits were squashed into one before the push (none had been pushed). 412
   tests green.
 
+## Review 2 (review-2.md; answers in answers-2.md)
+
+- No must or should; two nits, both fixed with tests: `/find` of a biome looks on until nothing nearer can be
+  found and is said to be nearest to within its gap (N10); `RingRockTests` counts strikes by the wall's health,
+  not by sound names (N11). The cost test's ratio check flaked on the JIT's profile-guided code for the first
+  area (0.15 or 0.8 ms from run to run of one build) and was taken out; every biome keeps the 2 ms bound.
+  `owner.md` holds every question for the owner, and N7 for the summary.
+
 ## Next
 
-All m12 steps are done and pushed; fix round 1 is pushed.
+The milestone is done: all steps, two review rounds, and pull request 15's description written.
 
 ## Open questions for the lead
 

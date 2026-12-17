@@ -26,6 +26,10 @@ number is a first try, held to the rules, and changes with a line of a table.
 - In play: `docs/shots/world/border-1-mossdeep.png`, `border-2-crossing.png`, `border-3-cinderways.png`, a
   border of seed 1 crossed on foot (`/go -83 112`, then walk east). **Does the border feel like a change of
   place?**
+- Deeprock, the great wall, is a dark oxblood (it was a warm umber, which read as clay's earth walls in
+  shadow): its faces on `artlab-biomes.png` and on the `borders` scene. **Is that the end of the world's colour?**
+
+## How it plays
 
 - Basalt: a stone pick breaks it, slowly, in twenty strikes (stone takes eight, mossrock four); a wooden pick
   rings off it. **Should basalt wait for the next pick instead?** It is one number (its threshold).
@@ -60,4 +64,16 @@ ash, deeprock. A glowing object: glowcap. A creature: cinderback.
 ## The overview map
 
 - `sandbox --overview map.png --seed 1` paints the seed's world as a map with the biomes named
-  (`docs/shots/world/map-1.png`). **Is it useful as it is?**
+  (`docs/shots/world/map-1.png`; the great wall's name in its lower right corner). **Is it useful as it is?**
+
+## The console
+
+- `/go mossdeep`, `/go cinderways`, `/go -83 112` (a place in tiles) and `/go start`; `/find mossdeep` names the
+  nearest ground of a biome, to within a few tiles far out. They are developers' tools, to see each biome before
+  gates (milestone 13) lead there. **Nothing to judge unless they should go.**
+
+## How the work was checked (for the summary, not a question)
+
+- The review's N7: the pull request was opened at the milestone's last push, so CI built and published it only
+  then. Generation versions 4 and 5, which came and went within the milestone, were never built by CI; version 6
+  is, on Linux and Windows. That is the lead's to change for the milestones after; nothing for the owner to do.
