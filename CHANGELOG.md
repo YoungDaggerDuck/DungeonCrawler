@@ -4,51 +4,6 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
-### Milestone 11: sound
-
-- Sound made offline in `Engine.Audio` (decision 0040): tapes of 48 kHz on which recipes lay knocks, tings,
-  bursts, swishes and grains, finished clean at a level; a few takes of each sound seeded by its name. A mixer
-  of 48 voices in blocks of 256: a most per sound kept by the oldest voice giving way with a fade, the new
-  sound starting in its place; a music bus and a sounds bus; a look-ahead limiter that turns down in a straight
-  line and keeps everything under its ceiling; fades on every start, stop and change. Orders cross from the
-  game through a ring neither thread waits on. Counters for voices and the limiter's work.
-- Sound out through SDL3's audio stream, pulled on SDL's thread (decision 0041); with no device the game is
-  silent and says why, once. The same orders give the same samples live and offline.
-- The game's sound in three layers (decision 0042): the simulation says what happened and where
-  (`Sounds.At`, drawing nothing); content tables name every sound by family (tiles, bodies, blows, shots,
-  cues); a library of 29 synthesized recipes. The soundscape hears each from its side and fainter with
-  distance, not past 22 tiles, with a random source of its own. Steps, digging, breaking, placing, a tool too
-  weak, swings and bites, a bow and its shot landing, hurts and deaths, taking up, making, waking, a level
-  gained, and the interface's clicks and windows are heard.
-- Songs as text (decision 0044): chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
-  chords, every bar counted; five synthesized instruments (bell, pluck, pad, bass, flute); two pieces of our
-  own, the title's and the cave's, played by place, looping without a seam.
-- Volumes for the music and the sounds in the settings, changed from two new buttons of the pause menu
-  (decision 0043). The pause menu's settings are kept by `Running` now.
-- Renders for the owner: every take, both songs and a stretch of play, in `build/sounds/` with `list.md`;
-  CI uploads them as the artifact `sounds`.
-- Sound names are dotted now (`dig.earth`, `pickup`); `GameSession.Sound` and `Sounded` gave way to
-  `GameSession.Sounds`.
-- Footsteps are tied to speed (the owner's word): a step at each stride walked, a tile, and the figure's bob
-  goes by the same stride, coming down as the step is heard. A faster walk steps faster; standing still, none.
-- From review 1: every note of a song that gives way fades on its own, so changing songs twice within 2 s no
-  longer cuts the first; volumes and the song wanted are settings the mixer reads each block, never lost to a
-  full queue; a fault on SDL's thread stops the sound for good and is told; the mixer begins at the player's
-  volumes, and closing fades the sound; a song with an impossible tempo, beat, bar or gain, or two parts of
-  chords, fails to load; the song book keeps its own copies of the instruments; a world of `--seed` keeps no
-  volume later either; the renders end in silence.
-
-### The way of working
-
-- `docs/work/process.md`: every milestone is made by a lead (the main session), a fresh builder (Opus, effort
-  high) a step at a time in a worktree of its own, and a fresh reviewer (Opus, effort xhigh) that probes and
-  mutates and writes its findings to a file, round after round until no must-fix is left (three at most). One
-  builder and one reviewer at a time, pipelined; no agent a fork of the lead. Briefs, plans, progress logs and
-  reviews are files in `docs/work/<id>/`, and `docs/work/board.md` says what runs, so that work stopped by a
-  usage limit is taken up again from the files.
-- The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
-  and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
-
 ### Milestone 14: a living world (built; in review)
 
 - The biome felt at a place (decision 0060): a census counts every tile of every chunk in the world, kept up to date
@@ -79,6 +34,15 @@ What each change added, newest first. Kept up to date with each change.
 - Roaming creatures let go (decision 0063): what the director brings is let go after 20 s more than 48 tiles from the
   player, or with its chunk when that is put away; what generation put is kept.
 - `docs/shots/living/`: a creature arriving from past what the window shows, and the view at every shape.
+- Sound comes into this line (milestone 11 merged), and the song follows the felt biome (decision 0060): a biome's
+  line may name a song, played a second after coming into it, as its name shows; every biome of the game still plays
+  the cave's.
+- From review 1: a guardian counts to a crowd, tested; the director's wall beside, light, a biome only the map says and
+  a group's members clear of bodies are tested; a dying roaming creature is let go too; the window and the tests draw
+  the world through one door that keeps the dark past 28 tiles (`Playing.DrawWorld`); the place's name is among the
+  parts the layout's tests check, at 32:9 and a short wide window too; no test draws the operating system's luck
+  (`TestLuck`); how often creatures come to a player standing still is measured for the owner; the arrival film's
+  frames are captioned.
 
 ### Milestone 13: structures (built; in review)
 
@@ -187,6 +151,51 @@ What each change added, newest first. Kept up to date with each change.
 - At the owner's word (11 December 2026), the biomes' life rules are interim: milestone 14 (m14-living) brings a
   spawn director that takes over ordinary creatures, and the biome felt from the tiles round a place; the biome
   map is where things begin (decisions 0047 and 0049).
+
+### Milestone 11: sound
+
+- Sound made offline in `Engine.Audio` (decision 0040): tapes of 48 kHz on which recipes lay knocks, tings,
+  bursts, swishes and grains, finished clean at a level; a few takes of each sound seeded by its name. A mixer
+  of 48 voices in blocks of 256: a most per sound kept by the oldest voice giving way with a fade, the new
+  sound starting in its place; a music bus and a sounds bus; a look-ahead limiter that turns down in a straight
+  line and keeps everything under its ceiling; fades on every start, stop and change. Orders cross from the
+  game through a ring neither thread waits on. Counters for voices and the limiter's work.
+- Sound out through SDL3's audio stream, pulled on SDL's thread (decision 0041); with no device the game is
+  silent and says why, once. The same orders give the same samples live and offline.
+- The game's sound in three layers (decision 0042): the simulation says what happened and where
+  (`Sounds.At`, drawing nothing); content tables name every sound by family (tiles, bodies, blows, shots,
+  cues); a library of 29 synthesized recipes. The soundscape hears each from its side and fainter with
+  distance, not past 22 tiles, with a random source of its own. Steps, digging, breaking, placing, a tool too
+  weak, swings and bites, a bow and its shot landing, hurts and deaths, taking up, making, waking, a level
+  gained, and the interface's clicks and windows are heard.
+- Songs as text (decision 0044): chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
+  chords, every bar counted; five synthesized instruments (bell, pluck, pad, bass, flute); two pieces of our
+  own, the title's and the cave's, played by place, looping without a seam.
+- Volumes for the music and the sounds in the settings, changed from two new buttons of the pause menu
+  (decision 0043). The pause menu's settings are kept by `Running` now.
+- Renders for the owner: every take, both songs and a stretch of play, in `build/sounds/` with `list.md`;
+  CI uploads them as the artifact `sounds`.
+- Sound names are dotted now (`dig.earth`, `pickup`); `GameSession.Sound` and `Sounded` gave way to
+  `GameSession.Sounds`.
+- Footsteps are tied to speed (the owner's word): a step at each stride walked, a tile, and the figure's bob
+  goes by the same stride, coming down as the step is heard. A faster walk steps faster; standing still, none.
+- From review 1: every note of a song that gives way fades on its own, so changing songs twice within 2 s no
+  longer cuts the first; volumes and the song wanted are settings the mixer reads each block, never lost to a
+  full queue; a fault on SDL's thread stops the sound for good and is told; the mixer begins at the player's
+  volumes, and closing fades the sound; a song with an impossible tempo, beat, bar or gain, or two parts of
+  chords, fails to load; the song book keeps its own copies of the instruments; a world of `--seed` keeps no
+  volume later either; the renders end in silence.
+
+### The way of working
+
+- `docs/work/process.md`: every milestone is made by a lead (the main session), a fresh builder (Opus, effort
+  high) a step at a time in a worktree of its own, and a fresh reviewer (Opus, effort xhigh) that probes and
+  mutates and writes its findings to a file, round after round until no must-fix is left (three at most). One
+  builder and one reviewer at a time, pipelined; no agent a fork of the lead. Briefs, plans, progress logs and
+  reviews are files in `docs/work/<id>/`, and `docs/work/board.md` says what runs, so that work stopped by a
+  usage limit is taken up again from the files.
+- The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
+  and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
 ### Milestone 10: crafting, and the title menu
 
