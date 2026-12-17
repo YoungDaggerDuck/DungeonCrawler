@@ -16,7 +16,8 @@
 //   Hollows. The biome's hollows: so many, so large, a few floored with its patch, each wholly inside the plot. One
 //     whose middle is not ground a plot plans, or that would come near a structure, is left out.
 //   Passages. A stub out of each structure's door, then its doors, its structures' doors and its hollows joined,
-//     nearest first, by the plan's joining (Joining.cs), every bend kept inside it and off its structures.
+//     nearest first, by the plan's joining (Joining.cs), every bend kept inside it and a tile off all its structures
+//     lay (a passage may cross a structure's '?', the cave it leaves as it was).
 // So nothing it opens or lays reaches more than a passage's half width and wander past its edge, within Plots.Reach,
 // and plots agree on nothing but their shared doors. The Ways pass opens what a plot plans as it opens the first
 // area's chambers and passages, but never in a band of solid rock; the Lay pass lays its structures.
@@ -115,7 +116,7 @@ public sealed class Plot
             // Every bend kept inside the plot (a line between two of its tiles is inside it, a plot being square), and
             // every passage a tile off its structures.
             bool Leaves(int x0, int y0, int x1, int y1) =>
-                !Inside(x0, y0) || !Inside(x1, y1) || Joining.Crosses(x0, y0, x1, y1, (x, y) => placed.Any(l => l.Near(x, y, 1)));
+                !Inside(x0, y0) || !Inside(x1, y1) || Joining.Crosses(x0, y0, x1, y1, (x, y) => placed.Any(l => l.WritesNear(x, y, 1)));
             Joining.Join(random, [places[0]], places.Skip(1), Leaves, passages);
             for (int i = 0; i < passages.Count; i++)
             {

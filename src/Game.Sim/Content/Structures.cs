@@ -30,6 +30,14 @@ public static class Structures
             ],
             Legend = [new() { Letter = 's', Ground = "P", Object = "loose-stones" }],
         },
+        // A den grown in the rock: small rooms off one another, cut into a mass of the biome's rock, joined by short ways,
+        // one way out. Its creatures' places are in a room in two, and a light burns in a room in three.
+        new()
+        {
+            Name = "warren", Title = "Warren", Form = StructureForm.Grown,
+            Sites = [new() { Biome = "cinderways", OneIn = 3 }],
+            Grown = new() { Slots = 4, SlotSize = 8, FewestRooms = 4, MostRooms = 7, Smallest = 3, Largest = 5, LightOneIn = 3, LifeOneIn = 2 },
+        },
     ];
 
     static readonly Dictionary<string, StructureKind> byName = All.ToDictionary(k => k.Name);

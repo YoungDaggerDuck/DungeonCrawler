@@ -29,6 +29,9 @@ public sealed record StructureKind
     /// <summary>True if a stamp may be laid turned and mirrored, in any of eight ways, as its generator chooses.</summary>
     public bool Turns { get; init; } = true;
 
+    /// <summary>How a grown structure grows.</summary>
+    public GrownRule? Grown { get; init; }
+
     /// <summary>Letters of its own, beside the table's.</summary>
     public StructureLetter[] Legend { get; init; } = [];
 }

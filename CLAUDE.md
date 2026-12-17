@@ -276,7 +276,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 22** (decisions 0037, 0046, 0047, 0049, 0052, 0053): the first area with its roots and
+- **Generation is version 23** (decisions 0037, 0046, 0047, 0049, 0052, 0053): the first area with its roots and
   loose stones from the rock beside them, and two shrines, placed by cost and joined to its passages; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
   field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
@@ -303,7 +303,8 @@ files that show them. A new pattern is written into it in the same pull request.
   `tests/Support/TestTables.cs`, tables of kinds the game already has. Every start room holds four roots and five loose stones,
   just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
   recipes over 600 seeds.
-- **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp now), its letters
+- **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text, or
+  rooms grown over a grid of slots by `GrownRule`: the warren), its letters
   and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
   gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the
   `Lay` pass stamps every placed structure into each chunk it touches, after the plan's torches and before the start
@@ -315,7 +316,7 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Past the first area the world is planned in plots** (decision 0053, `Plots`, `Plot`): squares of 64 tiles, each
   from the seed and its place alone: doors on its edges that both neighbours agree on, its biome's hollows, passages
   joining them, bends inside it, and the structures that stand in its biome by plots (`StructureSite.OneIn`: a shrine
-  in one plot of mossdeep in six), each inside it by `Plots.Reach`; nothing reaches more than `Plots.Reach` (4) past
+  in one plot of mossdeep in six, a warren in one of cinderways in three), each inside it by `Plots.Reach`; nothing reaches more than `Plots.Reach` (4) past
   its edge, so a chunk asks at most four. `Plan.PlacedIn` lists what was placed in a rectangle, the plan's and the
   plots'. The plan keeps them as a cache (`Plan.Plots`) that is never saved, never iterated and never decides anything:
   `Generation` plans a few a tick ahead of the chunks that need them, and a chunk is made in its turn whatever is

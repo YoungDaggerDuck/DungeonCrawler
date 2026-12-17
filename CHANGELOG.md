@@ -37,6 +37,11 @@ What each change added, newest first. Kept up to date with each change.
   shrine stands in one plot of mossdeep in six: in the open caverns its mossrock ring reads like a ruin, lit by
   glowcaps. A structure added to test tables from its definition alone stands where its rules say and its chunks
   hold it (`GenTests`).
+- Generation version 23: a second form, rooms grown by rules (`GrownRule`): a walk over a grid of slots, a room in
+  each slot entered, joined to the one before, cut into a mass of the biome's rock, one way out. The warren, four to
+  seven rooms, stands in one plot of cinderways in three, a light in a room in three. Passages may run through the
+  cave a structure leaves, keeping a tile off what it lays. The structure sheet shows a structure too large for a
+  screen whole.
 
 ### Milestone 12: world generation and biomes (being built)
 

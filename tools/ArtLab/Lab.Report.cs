@@ -38,7 +38,8 @@ public static class Report
     {
         var sheet = new Sheet(1560, Paper);
         sheet.Heading("OUR STRUCTURES, SEED 1, UNDER A TORCH: EACH KIND IN EACH BIOME IT STANDS IN, AS THE PLAN PLACES IT");
-        foreach ((string name, PixelCanvas picture) in Subjects.Structures()) sheet.Add(name, picture, 3);
+        // Three times, or twice for a structure too large for the sheet at three.
+        foreach ((string name, PixelCanvas picture) in Subjects.Structures()) sheet.Add(name, picture, picture.Width * 3 <= 1540 ? 3 : 2);
         return sheet.Paint();
     }
 

@@ -35,8 +35,18 @@ biome's own letters.
   rectangle of letters: a **stamp** (`Gen/Forms/Stamp.cs`) is its rows, in one of eight turnings (a quarter turn
   clockwise so many times, then mirrored) if it may turn, so its doors, its `@` and its `C` turn with it. Once a
   place is chosen, the letters are resolved in the biome there into `Laid` (`Gen/Laid.cs`): the three layers of
-  every tile it writes, a mask for `?`, its doors with the way out of each, its `@` and its `C` places. Grown rooms
-  and joined pieces (milestone 13's warren and barrow) are forms that give letters the same way.
+  every tile it writes, a mask for `?`, its doors with the way out of each, its `@` and its `C` places. Joined
+  pieces (milestone 13's barrow) are a form that gives letters the same way.
+- **A grown structure** (`Gen/Forms/Grown.cs`, its rule `Content/GrownRule.cs`) grows rooms over a square grid of
+  slots: a walk from a slot on the grid's edge goes on to a neighbour not yet entered, chosen by its generator, or
+  back where none is left, a room in each slot entered (so large inside, its walls inside the slot), joined to the
+  room it was entered from by a way one tile wide, across then down or down then across; until so many rooms stand
+  or no slot is left. Each step enters a slot or leaves one, so it takes at most 2 · slots² steps. The first room has
+  a way straight out across the grid's edge to a door, and the `@`. Every slot entered is the biome's rock but for
+  its room and ways; a slot never entered is the cave (`?`). One room in so many holds a light in a corner, one in so
+  many a `C`. The first is the **warren**: four slots of eight a side, four to seven rooms of 3 to 5 tiles inside, a
+  light in a room in three, a `C` in a room in two, in one plot of cinderways in three. (With only a wall between
+  its rooms and the cave the den blurred into the cave round it; cut into a mass of rock it reads as a den.)
 - **Every chunk stamps its own part.** The `Lay` pass (pass 5) lays, in this order: a planned torch; the placed
   structures, each tile but `?` (`Cell.Laid` is set there, so nothing lies loose inside a structure but on its
   `?`); and **the start room last**, which overrules everything in its rectangle and lets nothing lie loose in it,
@@ -44,8 +54,9 @@ biome's own letters.
   chunks is the same whichever chunk is made first (`StructureTests`).
 - **The tables are resolved once** (`Gen/StructureRules.cs`), when a plan is made, after the biomes: a name given
   twice, a biome that is not there or is solid rock, a site counted the wrong way for its zone, a letter that means
-  nothing, a stamp that is not a rectangle or has not one `@`, no door, or a door at a corner or inside, and a
-  legend letter that is a letter already or names a tile of the wrong layer, are refused with a sentence.
+  nothing, a stamp that is not a rectangle or has not one `@`, no door, or a door at a corner or inside, a legend
+  letter that is a letter already or names a tile of the wrong layer, and a grown structure with no rule, no room, or
+  rooms that do not fit a slot with their walls, are refused with a sentence.
 - **Joining moves into `Gen/Joining.cs` unchanged** (decision 0019's: the place nearest anything joined, by a bend,
   the other bend if the first crosses what it may not, then the next nearest), taking what it must keep off as a
   function. The plan's passages draw as they always did; the golden worlds showed nothing moved but the new
@@ -59,7 +70,9 @@ biome's own letters.
 - **The first structure: the shrine**, a stamp of 9 × 9: a room cut into the biome's rock, a floor of its patch
   round a pillar of its seam with loose stones at its foot, two lights, one door. Two stand in the first area
   (decision 0053).
-- Generation version 20, the first of milestone 13's range (decision 0050).
+- Generation version 20, the first of milestone 13's range (decision 0050); 23 with the warren. A passage keeps a
+  tile off what a structure lays, not off its whole rectangle, so it may run through the cave a structure leaves
+  (`Laid.WritesNear`).
 
 ## Consequences
 

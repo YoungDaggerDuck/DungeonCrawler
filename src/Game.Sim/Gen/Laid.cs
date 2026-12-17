@@ -91,6 +91,7 @@ public sealed class Laid
     public static string[] LettersOf(StructureRule rule, Mulberry32 random) => rule.Kind.Form switch
     {
         StructureForm.Stamp => Stamp.Lay(rule, random),
+        StructureForm.Grown => Grown.Lay(rule, random),
         _ => throw new NotSupportedException($"The form {rule.Kind.Form} is not laid yet."),
     };
 
@@ -99,6 +100,16 @@ public sealed class Laid
 
     /// <summary>True if a tile is within so many tiles of its rectangle, across or down.</summary>
     public bool Near(int x, int y, int within) => x >= X - within && x < X + Width + within && y >= Y - within && y < Y + Height + within;
+
+    /// <summary>True if it writes a tile within so many tiles of one, across or down: not on its '?', where the cave stays.</summary>
+    public bool WritesNear(int x, int y, int within)
+    {
+        if (!Near(x, y, within)) return false;
+        for (int j = Math.Max(y - within, Y); j <= Math.Min(y + within, Y + Height - 1); j++)
+            for (int i = Math.Max(x - within, X); i <= Math.Min(x + within, X + Width - 1); i++)
+                if (writes[(j - Y) * Width + (i - X)]) return true;
+        return false;
+    }
 
     /// <summary>What it lays at a tile of the world: its three layers, or nothing outside it and where it says '?'.</summary>
     public (ushort Ground, ushort Wall, ushort Object)? At(int x, int y)

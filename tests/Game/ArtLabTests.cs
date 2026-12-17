@@ -72,7 +72,7 @@ public static class ArtLabTests
                 Check.That(screens.Any(s => s.Name.StartsWith(title, StringComparison.Ordinal)), $"The structure sheet shows a {kind.Title.ToLowerInvariant()} in {Biomes.Named(site.Biome)!.Title}.");
             }
         foreach ((string name, PixelCanvas picture) in screens)
-            Check.Equal((Subjects.ScreenWide * 16, Subjects.ScreenHigh * 16 + 8), (picture.Width, picture.Height), $"The screen '{name}' is a screen of the game.");
+            Check.That(picture.Width >= Subjects.ScreenWide * 16 && picture.Height >= Subjects.ScreenHigh * 16 + 8, $"The screen '{name}' is at least a screen of the game, larger where its structure is.");
     }
 
     [Test]

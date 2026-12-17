@@ -78,14 +78,14 @@ public static partial class Subjects
         return best;
     }
 
-    // A screen of the world a fresh plan makes, centred on a tile, in full light.
-    static PixelCanvas Screen(Plan plan, ArtLibrary art, int x, int y)
+    // A screen of the world a fresh plan makes, centred on a tile, in full light: a screen of the game, or so many tiles.
+    static PixelCanvas Screen(Plan plan, ArtLibrary art, int x, int y, int wide = ScreenWide, int high = ScreenHigh)
     {
-        int tx = x - ScreenWide / 2, ty = y - ScreenHigh / 2;
+        int tx = x - wide / 2, ty = y - high / 2;
         var world = new World(plan.Seed);
-        for (int cy = Num.FloorDiv(ty - 2, Chunk.Size); cy <= Num.FloorDiv(ty + ScreenHigh + 2, Chunk.Size); cy++)
-            for (int cx = Num.FloorDiv(tx - 2, Chunk.Size); cx <= Num.FloorDiv(tx + ScreenWide + 2, Chunk.Size); cx++)
+        for (int cy = Num.FloorDiv(ty - 2, Chunk.Size); cy <= Num.FloorDiv(ty + high + 2, Chunk.Size); cy++)
+            for (int cx = Num.FloorDiv(tx - 2, Chunk.Size); cx <= Num.FloorDiv(tx + wide + 2, Chunk.Size); cx++)
                 world.AddChunk(ChunkGen.Make(plan, cx, cy));
-        return Overview.Paint(world, art, tx, ty, ScreenWide, ScreenHigh);
+        return Overview.Paint(world, art, tx, ty, wide, high);
     }
 }

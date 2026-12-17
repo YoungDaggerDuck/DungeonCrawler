@@ -23,8 +23,10 @@ public static partial class Subjects
         {
             if (!shown.Add((laid.Kind, laid.Biome))) continue;
             string name = $"{plan.Structures.All[laid.Kind].Kind.Title} in {plan.Rules.Biomes[laid.Biome].Kind.Title}, at ({laid.X}, {laid.Y})";
+            // A screen of the game, or larger where the structure is: it is shown whole, with the cave round it.
             (int x, int y) = laid.Middle;
-            screens.Add((name, Under(Screen(plan, art, x, y), TorchLight)));
+            int wide = Math.Max(ScreenWide, laid.Width + 8), high = Math.Max(ScreenHigh, laid.Height + 6);
+            screens.Add((name, Under(Screen(plan, art, x, y, wide, high), TorchLight)));
         }
         return screens;
     }

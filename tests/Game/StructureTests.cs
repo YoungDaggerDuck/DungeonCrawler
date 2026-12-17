@@ -244,6 +244,86 @@ public static class StructureTests
     }
 
     [Test]
+    public static void AGrownWarrenIsWholeAndHasADoor()
+    {
+        GrownRule rule = Structures.Named("warren")!.Grown!;
+        int side = rule.Slots * rule.SlotSize, mostSteps = 0, allRooms = 0, lights = 0, places = 0;
+        var roomsGrown = new HashSet<int>();
+        for (uint n = 1; n <= 2000; n++)
+        {
+            string[] rows = Grown.Lay(rule, new Mulberry32(n), out int steps, out int rooms);
+            mostSteps = Math.Max(mostSteps, steps);
+            roomsGrown.Add(rooms);
+            allRooms += rooms;
+            lights += rows.Sum(r => r.Count(c => c == Letters.Light));
+            places += rows.Sum(r => r.Count(c => c == Letters.Creature));
+            Check.That(rooms >= rule.FewestRooms && rooms <= rule.MostRooms, $"Warren {n} grew {rooms} rooms, from {rule.FewestRooms} to {rule.MostRooms}.");
+            Check.That(rows.Length == side && rows.All(r => r.Length == side), $"Warren {n} is {side} tiles square.");
+            Check.Equal(1, rows.Sum(r => r.Count(c => c == Letters.Go)), $"Warren {n} has one place to stand.");
+            List<(int X, int Y)> doors = [];
+            for (int y = 0; y < side; y++)
+                for (int x = 0; x < side; x++)
+                    if (rows[y][x] == Letters.Door) doors.Add((x, y));
+            Check.Equal(1, doors.Count, $"Warren {n} has one door.");
+            (int dx, int dy) = doors[0];
+            Check.That((dx == 0 || dx == side - 1) != (dy == 0 || dy == side - 1), $"Warren {n}'s door ({dx}, {dy}) is on its edge, not at a corner.");
+
+            // Whole: every tile of its rooms and ways is walked to from its door, through nothing it walls.
+            bool Floor(int x, int y) => x >= 0 && y >= 0 && x < side && y < side && rows[y][x] is not (Letters.Wall or Letters.Keep);
+            var reached = new HashSet<(int, int)> { (dx, dy) };
+            var edge = new Queue<(int X, int Y)>([(dx, dy)]);
+            while (edge.Count > 0)
+            {
+                (int x, int y) = edge.Dequeue();
+                foreach ((int ox, int oy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    if (Floor(x + ox, y + oy) && reached.Add((x + ox, y + oy))) edge.Enqueue((x + ox, y + oy));
+            }
+            for (int y = 0; y < side; y++)
+                for (int x = 0; x < side; x++)
+                    if (Floor(x, y) && !reached.Contains((x, y))) Check.That(false, $"Warren {n}: its floor ({x}, {y}) is walked to from its door.");
+            // And walled: no floor of it touches the cave it leaves.
+            for (int y = 0; y < side; y++)
+                for (int x = 0; x < side; x++)
+                    if (Floor(x, y) && rows[y][x] != Letters.Door && new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(o => x + o.Item1 < 0 || y + o.Item2 < 0 || x + o.Item1 >= side || y + o.Item2 >= side || rows[y + o.Item2][x + o.Item1] == Letters.Keep))
+                        Check.That(false, $"Warren {n}: its floor ({x}, {y}) is walled from the cave, but at its door.");
+        }
+        Check.That(mostSteps <= Grown.MostSteps(rule.Slots), $"No walk took more than {Grown.MostSteps(rule.Slots)} steps ({mostSteps}).");
+        Check.That(roomsGrown.Count >= 3, $"Warrens grow to several sizes ({string.Join(", ", roomsGrown.Order())} rooms).");
+        Check.That(Math.Abs(lights / (double)allRooms - 1.0 / rule.LightOneIn) < 0.05, $"A light burns in about one room in {rule.LightOneIn} ({lights} in {allRooms}).");
+        Check.That(Math.Abs(places / (double)allRooms - 1.0 / rule.LifeOneIn) < 0.05, $"A place for a creature is in about one room in {rule.LifeOneIn} ({places} in {allRooms}).");
+
+        // Placed in the world, a warren can be walked into, every room of it, from where the passage to its door ends.
+        int placed = 0;
+        foreach (int seed in new[] { 1, 42 })
+        {
+            var plan = new Plan(seed);
+            int warren = plan.Structures.IndexOf("warren"), far = plan.Rules.Zones[^1].Inner + 16;
+            foreach (Laid laid in plan.PlacedIn(-far, -far, far, far).Where(l => l.Kind == warren).Take(3))
+            {
+                placed++;
+                Check.Equal(plan.Rules.IndexOf("cinderways"), laid.Biome, $"Seed {seed}: the warren at ({laid.X}, {laid.Y}) is laid in cinderways.");
+                var world = new World(seed);
+                for (int cy = Num.FloorDiv(laid.Y, Chunk.Size) - 1; cy <= Num.FloorDiv(laid.Y + laid.Height - 1, Chunk.Size) + 1; cy++)
+                    for (int cx = Num.FloorDiv(laid.X, Chunk.Size) - 1; cx <= Num.FloorDiv(laid.X + laid.Width - 1, Chunk.Size) + 1; cx++)
+                        world.AddChunk(ChunkGen.Make(plan, cx, cy));
+                (int ox, int oy) = laid.Doors[0].Out(Plan.DoorStep);
+                var reached = new HashSet<(int, int)> { (ox, oy) };
+                var edge = new Queue<(int X, int Y)>([(ox, oy)]);
+                while (edge.Count > 0)
+                {
+                    (int x, int y) = edge.Dequeue();
+                    foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                        if (world.ChunkAt(x + dx, y + dy) != null && (Collision.At(world, x + dx, y + dy) & Layers.Feet) == 0 && reached.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
+                }
+                Check.That(reached.Contains(laid.Go), $"Seed {seed}: the warren at ({laid.X}, {laid.Y}) is walked into from its door, to ({laid.Go.X}, {laid.Go.Y}).");
+                foreach ((int x, int y) in laid.Creatures)
+                    Check.That(reached.Contains((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
+            }
+        }
+        Check.That(placed >= 4, $"Seeds 1 and 42 have warrens in cinderways ({placed} looked at).");
+    }
+
+    [Test]
     public static void StructuresThatWillNotDoAreRefusedWithASentence()
     {
         StructureKind shrine = Structures.Named("shrine")!;
@@ -264,6 +344,9 @@ public static class StructureTests
             ("a letter of its own with a wall and a ground", shrine with { Legend = [new() { Letter = 's', Wall = "stone-wall", Ground = "loam" }] }),
             ("a letter of its own naming no tile", shrine with { Legend = [new() { Letter = 's', Object = "cheese" }] }),
             ("a letter of its own with a ground for a wall", shrine with { Legend = [new() { Letter = 's', Wall = "loam" }] }),
+            ("a grown form with no rule", shrine with { Form = StructureForm.Grown, Sites = [new() { Biome = "cinderways", OneIn = 3 }] }),
+            ("rooms larger than a slot holds", Structures.Named("warren")! with { Grown = new() { SlotSize = 6, Largest = 5 } }),
+            ("no rooms", Structures.Named("warren")! with { Grown = new() { FewestRooms = 0, MostRooms = 0 } }),
         ];
         foreach ((string what, StructureKind kind) in wrong)
         {

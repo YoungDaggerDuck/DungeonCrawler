@@ -38,6 +38,7 @@ public sealed class StructureRules
             }
             Legend(kind);
             if (kind.Form == StructureForm.Stamp) Stamp(kind);
+            if (kind.Form == StructureForm.Grown) Grown(kind);
             all.Add(new StructureRule { Kind = kind, Index = all.Count, Sites = [.. sites] });
         }
         All = all;
@@ -95,6 +96,16 @@ public sealed class StructureRules
             }
         if (stand != 1) throw Refused($"The stamp '{kind.Name}' has one place to stand ('{Letters.Go}'), not {stand}.");
         if (doors == 0) throw Refused($"The stamp '{kind.Name}' has a door on its edge ('{Letters.Door}').");
+    }
+
+    // A grown structure: a rule, a grid of at least one slot, rooms that fit a slot with their walls, at least one room.
+    static void Grown(StructureKind kind)
+    {
+        if (kind.Grown is not { } rule) throw Refused($"The grown structure '{kind.Name}' says how it grows (Grown).");
+        if (rule.Slots < 1 || rule.Smallest < 1 || rule.Largest < rule.Smallest || rule.Largest > rule.SlotSize - 2)
+            throw Refused($"The grown structure '{kind.Name}' has slots, and rooms from 1 tile across that fit a slot with their walls.");
+        if (rule.FewestRooms < 1 || rule.MostRooms < rule.FewestRooms || rule.LightOneIn < 0 || rule.LifeOneIn < 0)
+            throw Refused($"The grown structure '{kind.Name}' grows at least one room, the fewest first, and holds lights and life one room in so many or none.");
     }
 
     static InvalidOperationException Refused(string sentence) => new($"The world's tables will not do: {sentence}");

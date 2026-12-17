@@ -34,9 +34,10 @@ public sealed partial class Plan
     /// stones, and what lives there (decision 0049). 6: the ring's own ways, which join its caves and cross its
     /// borders (decision 0047). 20: two shrines in the first area, laid into letters, their doors joined to its
     /// passages (decisions 0052 and 0053). 21: plots past the first area, with hollows, doors on their edges and
-    /// passages joining them (decision 0053). 22: structures in plots: a shrine in one plot of mossdeep in six.
+    /// passages joining them (decision 0053). 22: structures in plots: a shrine in one plot of mossdeep in six. 23: a warren grown in one plot of
+    /// cinderways in three; passages keep a tile off what a structure lays, not off its whole rectangle.
     /// </summary>
-    public const int GenVersion = 22;
+    public const int GenVersion = 23;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

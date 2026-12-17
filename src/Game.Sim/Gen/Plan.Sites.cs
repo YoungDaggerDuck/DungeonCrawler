@@ -89,7 +89,7 @@ public sealed partial class Plan
                 outs.Add((ox, oy));
             }
         bool Crosses(int x0, int y0, int x1, int y1) =>
-            CrossesStart(x0, y0, x1, y1) || Joining.Crosses(x0, y0, x1, y1, (x, y) => placed.Any(p => p.Near(x, y, 1)));
+            CrossesStart(x0, y0, x1, y1) || Joining.Crosses(x0, y0, x1, y1, (x, y) => placed.Any(p => p.WritesNear(x, y, 1)));
         Joining.Join(new Mulberry32(Hash.Mix(Seed, Parts.CentreWays)), joined, outs, Crosses, passages);
     }
 
