@@ -327,6 +327,7 @@ public sealed class WorldRenderer : IDisposable
 
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
         standing.Clear();
+        PetalsDrawn = 0;
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)
@@ -339,6 +340,23 @@ public sealed class WorldRenderer : IDisposable
                     Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS,
                     Light = Lit ? light.FloorAt(obj.X + 0.5, obj.Y + 0.5) : Rgba.White,
                 });
+                // Petals in the air (decision 0076): each stands on the base line of the grass it will land on, so it is
+                // in front of what is north of that and behind what is south, and is lit as the ground there is. A tree
+                // held still (CrownsSway) sheds none.
+                for (int p = 0; CrownsSway && p < ObjectArt.Sheds(obj.Kind); p++)
+                {
+                    (double across, double lands, double height, bool shown) = ObjectArt.PetalAt(obj.X, obj.Y, p, clock);
+                    if (!shown) continue;
+                    PixelCanvas petal = art.Petal(p);
+                    double gx = (obj.X + 0.5) * TS + across, gy = (obj.Y + 1) * TS + lands;
+                    standing.Add(new Standing
+                    {
+                        Picture = petal, Sw = petal.Width, Sh = petal.Height,
+                        Dx = view.MoverX(gx), Dy = view.MoverY(gy - height) - petal.Height * s, BaseY = gy,
+                        Light = Lit ? light.FloorAt(gx / TS, gy / TS) : Rgba.White,
+                    });
+                    PetalsDrawn++;
+                }
             }
         }
         ordered.Clear();
@@ -470,13 +488,12 @@ public sealed class WorldRenderer : IDisposable
                     Picture picture = art.Object(source.Kind, ObjectFrame(source.Kind, source.X, source.Y, clock, CrownsSway));
                     if (picture.GlowCentre is { } centre)
                     {
-                        halos.Add(new Halo
-                        {
-                            Picture = art.Halo(HaloRadius, HaloColour),
-                            X = view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s,
-                            Y = view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s,
-                            Strength = 0.85 * strength,
-                        });
+                        // Where the glow is: on a picture that stands on its foot, or one laid flat in its tile (FlatSpot).
+                        (int hx, int hy) = Tiles.Of(source.Kind).Flat
+                            ? (view.TileX(source.X) + (ObjectArt.FlatSpot(picture).X + centre.X) * s, view.TileY(source.Y) + (ObjectArt.FlatSpot(picture).Y + centre.Y) * s)
+                            : (view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s, view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s);
+                        (int radius, Rgba colour) = ObjectArt.Halo(source.Kind);
+                        halos.Add(new Halo { Picture = art.Halo(radius, colour), X = hx, Y = hy, Strength = 0.85 * strength });
                     }
                 }
             }
@@ -535,9 +552,9 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>How long a ray of daylight is, in art pixels, at the least and at the most, and how wide at the least (four more at most).</summary>
     public const int RayShortest = 40, RayLongest = 56, RayNarrowest = 12;
 
-    /// <summary>The radius of the glow in the air round a flame, in art pixels, and its colour.</summary>
-    public const int HaloRadius = 15;
-    public static readonly Rgba HaloColour = new(255, 150, 60);
+    /// <summary>The radius of the glow in the air round a flame, in art pixels, and its colour (ObjectArt.Halo's for a flame).</summary>
+    public const int HaloRadius = ObjectArt.FlameHaloRadius;
+    public static readonly Rgba HaloColour = ObjectArt.FlameHaloColour;
 
     // Keeps the grain: the light picture, four pixels to a tile, is drawn smoothed into a canvas of one dot to
     // an art pixel, the size of the view. That canvas is then drawn over the ground at x S with point sampling
@@ -589,12 +606,18 @@ public sealed class WorldRenderer : IDisposable
         return ObjectArt.PictureAt(kind, x, y, frame);
     }
 
+    /// <summary>Halos drawn in the last frame: the glow in the air round each light.</summary>
+    public int HalosDrawn => halos.Count;
+
+    /// <summary>Petals in the air drawn in the last frame: three a blossom tree in view at the most.</summary>
+    public int PetalsDrawn { get; private set; }
+
     /// <summary>Seconds a crown that sways holds each of its frames (decision 0076).</summary>
     public const double SwayStep = 0.9;
 
     /// <summary>
     /// Whether the crowns of trees sway by the clock (decision 0076): the game's setting (Look.CrownsSway), which a
-    /// renderer may be made with otherwise. Held still, a crown shows its middle frame.
+    /// renderer may be made with otherwise. Held still, a crown shows its middle frame and sheds no petals in the air.
     /// </summary>
     public bool CrownsSway { get; init; } = Look.CrownsSway;
 

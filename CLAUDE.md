@@ -333,13 +333,15 @@ files that show them. A new pattern is written into it in the same pull request.
   only when there is a range.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers and their
   stems, a pale lily) is painted with the ground, inside its
-  own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
+  own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands; one that gives light (the lily) is in the
+  chunk's `Lights` all the same, its halo where its glow lies in its tile (`ObjectArt.Halo`, decision 0076). It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. A kind may have several designs and be mirrored
   (`ObjectArt.Designs`, `Mirrors`): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place and a
   chessboard as the ground's details are, so two side by side never match; ask it, never work it out again. What stands
   may have frames by the clock too (`WorldRenderer.ObjectFrame`: a flame's, and a tree's crown swaying a pixel either
   way, `ObjectArt.Sways`, decision 0076, held still by `Look.CrownsSway`); trees have designs but are never mirrored,
-  which would light them from the upper right (`ObjectArt.Trees.cs`). In a text map, `r` is roots, `o` loose stones
+  which would light them from the upper right (`ObjectArt.Trees.cs`). A blossom tree's petals fall in the standing pass,
+  placed by the clock alone (`ObjectArt.PetalAt`), on the base line of where they land. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
   and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water and `=` spring water, `_` silt
   and `-` sky silt, `"` grass, `^` sky grass and `'` sky petalfall. These fixed letters are one table

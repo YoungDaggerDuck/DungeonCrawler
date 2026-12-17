@@ -443,6 +443,16 @@ public static partial class ObjectArt
     public static (int X, int Y) FlatSpot(Picture picture) =>
         (Math.Clamp(Look.TS / 2 - picture.OriginX, 0, Look.TS - picture.Width), Math.Clamp(Look.TS - picture.OriginY, 0, Look.TS - picture.Height));
 
+    /// <summary>The glow in the air round a flame, in art pixels, and its colour.</summary>
+    public const int FlameHaloRadius = 15;
+    public static readonly Rgba FlameHaloColour = new(255, 150, 60);
+
+    /// <summary>
+    /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
+    /// flame's is warm and wide; a pale lily's small and of its own pale blue-green.
+    /// </summary>
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200)) : (FlameHaloRadius, FlameHaloColour);
+
     /// <summary>How many frames an object's picture has: one unless it moves by the clock (a flame, a crown that sways).</summary>
     public static int Frames(ushort kind) => kind switch
     {

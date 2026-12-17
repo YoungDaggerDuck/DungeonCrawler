@@ -60,10 +60,12 @@ public static class ChunkBaker
                     if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y))
                         baked.Rays.Add((x, y));
                     ushort obj = objects[at];
-                    // One that lies flat was painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
-                    if (obj == Tiles.None || Tiles.Of(obj).Flat) continue;
-                    baked.Objects.Add(new StandingTile(x, y, obj));
+                    if (obj == Tiles.None) continue;
+                    // A light is listed whether it stands or lies flat (a pale lily, decision 0076); one that lies flat was
+                    // painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
                     if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
+                    if (Tiles.Of(obj).Flat) continue;
+                    baked.Objects.Add(new StandingTile(x, y, obj));
                 }
             }
         }

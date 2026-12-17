@@ -112,9 +112,19 @@ Step 8: felt from the tiles, and the song of daylight.
   frames, two trees out of step, the same trunk foot, no chunk painted again, held still never moves). Reeds stand as
   in step 1. 591 tests.
 
+- **Step 13.** The lily's light: `ChunkBaker` lists a flat light in `Lights` and not in `Objects`; its halo at its glow
+  in its tile (`FlatSpot`); `ObjectArt.Halo(kind)` (a flame's 15 and warm as before, a lily's 9, pale blue-green;
+  the constants moved to `ObjectArt`, `WorldRenderer.HaloRadius` reads them). Petals: `ObjectArt.Sheds`, `Petal`,
+  `PetalAt` (a function of the clock and the place), `ArtLibrary.Petal`, added in the standing pass on the base line
+  where they land, `PetalsDrawn`; a tree held still sheds none. Decision 0076 continued. Tests 39
+  (`AFlatLightLightsAndStandsInNoList`: listed, not standing, the water beside it lit #6e9d92, far off black, one halo
+  brightest over the flower), 40 (`PetalsFallInTheStandingPassAndMakeNothing`: at most three a tree, falling, never
+  rising, 240 frames make nothing). 593 tests.
+
 ## Next
 
-Step 13: the lily's light, and petals.
+Step 14: the art lab round (14a parts and measures, 14b the sheets lit, 14c the round), with the lead's notes: grass
+with variety, rays seen in the film or a still, the film's note of a level cleared.
 
 ## Open questions for the lead
 

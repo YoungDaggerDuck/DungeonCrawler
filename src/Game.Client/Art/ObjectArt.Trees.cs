@@ -206,4 +206,41 @@ public static partial class ObjectArt
         }
         return new Picture(colour, colour.Width / 2, colour.Height + 2) { ShadowWidth = 14 };
     }
+
+    /// <summary>How many petals a kind sheds into the air at once (decision 0076): a blossom tree three, else none.</summary>
+    public static int Sheds(ushort kind) => kind == Game.Content.Tiles.BlossomTree ? 3 : 0;
+
+    /// <summary>How many looks a petal in the air has.</summary>
+    public const int PetalLooks = 2;
+
+    /// <summary>A petal in the air: two or three pixels across and two down, in two of the blossom's tones, hard-edged.</summary>
+    public static PixelCanvas Petal(int look)
+    {
+        Rgba[] b = Palette.Blossom;
+        var pal = new Pal { { 'P', b[5] }, { 'p', b[4] }, { 'r', b[3] } };
+        return Sprites.Sprite(look % PetalLooks == 0 ? ["Pp", "pr"] : ["Pp.", ".pr"], pal);
+    }
+
+    /// <summary>
+    /// Where a petal shed by a tree at (x, y) is at a moment (decision 0076), in art pixels from the middle of the tree's
+    /// foot: across, how far south of the foot it will land (its base line), how high above that it is, and whether it
+    /// shows. Each falls from the crown with a sway from side to side in a loop of four to six seconds, out of step with
+    /// the next by a hash, and is hidden for the last part of the loop, when it would lie on the grass. A function of the
+    /// clock and the place: nothing is stored.
+    /// </summary>
+    public static (double Across, double South, double Height, bool Shown) PetalAt(int x, int y, int petal, double clock)
+    {
+        uint h = Hash.Bits(x * 3 + petal, y, 0x9E7A);
+        double period = 4 + (h & 0xFF) / 128.0, phase = (h >> 8 & 0xFF) / 255.0;
+        double t = clock / period + phase;
+        int loop = (int)Math.Floor(t);
+        t -= loop;
+        uint l = Hash.Bits(x * 3 + petal, y + loop * 7919, 0x9E7B);
+        double from = (int)(l % 25) - 12, south = (int)(l >> 5 & 15) - 4, top = 20 + (l >> 9 & 7);
+        const double Falls = 0.85;
+        if (t >= Falls) return (from, south, 0, false);
+        double f = t / Falls;
+        double across = from + (from >= 0 ? 4 : -4) * f + 2.5 * Math.Sin((f * 2.2 + phase) * Math.Tau);
+        return (Math.Round(across), south, Math.Round(top * (1 - f)), true);
+    }
 }

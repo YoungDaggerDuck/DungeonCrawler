@@ -1,7 +1,6 @@
 # 0076: Pictures by place and by the clock, and what comes back
 
-- **Status:** begun (milestone 16, step 12: what stands); a flat light and petals come in step 13, what comes back in
-  step 18. How the trees look, how large they are and whether their crowns sway are the owner's to judge
+- **Status:** begun (milestone 16, steps 12 and 13: what stands, a flat light, petals); what comes back in step 18. How the trees look, how large they are and whether their crowns sway are the owner's to judge
 - **Date:** 2026-12-17
 
 ## Context
@@ -33,6 +32,19 @@ picture of the atlas, so movement costs no repainting.
   `WorldRenderer.CrownsSway`, which a test may make otherwise, so no static is written. Held still, a crown shows its
   middle frame. Swaying paints no chunk again.
 - A tree is taller than a figure and hides one standing behind its crown, by the base line as everything that stands.
+- **A flat light is a light.** `ChunkBaker.Bake` lists a light in the chunk's `Lights` whether it stands or lies flat,
+  and lists a flat one in no list of what stands: the pale lily lights the pond round it with its stamp, as the
+  simulation's census already counted it. Its halo is drawn in the halo pass where its picture's `GlowCentre` falls when
+  the picture is laid in its tile (`ObjectArt.FlatSpot`). `ObjectArt.Halo(kind)` gives a light's halo, its radius and
+  colour: a flame's as before (15, warm), a lily's 9 and its own pale blue-green.
+- **Petals in the air** are the client's alone, nothing stored. `ObjectArt.Sheds(kind)` gives a blossom tree three. A
+  petal is a hard-edged picture of 2 by 2 or 3 by 2 pixels in two of the blossom's tones (`ArtLibrary.Petal`, painted
+  once). Where it is (`ObjectArt.PetalAt`) is a function of the clock and the tree's place: it falls from the crown with
+  a sway from side to side, in a loop of four to six seconds, out of step with the next by a hash, and is hidden for the
+  last part of the loop, lying on the grass among the petals painted there. It goes into the standing pass on the base
+  line of where it will land, so it is in front of what is north of that and behind what is south, lit as the ground
+  there is. At most three quads a tree in view (`WorldRenderer.PetalsDrawn`); nothing is made a frame. A tree held
+  still (`CrownsSway` off) sheds none.
 
 ## Consequences
 
@@ -40,4 +52,7 @@ picture of the atlas, so movement costs no repainting.
 - `WorldRendererTests.ACrownSwaysByTheClockAndNothingIsBakedAgain` holds the sway, the same trunk under every frame and
   that nothing is painted again; `ATreeHidesWhatIsBehindItAndIsHiddenByWhatIsInFront` the crown's place in the depth.
 - A new kind with designs or frames is a line in `Designs`, `Mirrors` or `Frames` and its pictures; a kind whose frames
-  are a crown's is named in `ObjectArt.Sways`.
+  are a crown's is named in `ObjectArt.Sways`; a new flat light needs nothing more; a kind that sheds is a line in
+  `Sheds`.
+- `PlaceLightTests` holds the lily's light, its listing and its halo, and the petals' count, their fall and that a grove
+  of them makes nothing in 240 frames.

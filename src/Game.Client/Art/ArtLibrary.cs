@@ -28,6 +28,7 @@ public sealed class ArtLibrary
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<int, PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
+    readonly PixelCanvas[] petals = [.. Enumerable.Range(0, ObjectArt.PetalLooks).Select(ObjectArt.Petal)];
     readonly Dictionary<(int Length, int Width, Rgba Colour), PixelCanvas> rays = [];
     readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
@@ -167,6 +168,9 @@ public sealed class ArtLibrary
     }
 
     /// <summary>The soft shadow on the ground under something that stands, for a thing this many pixels wide.</summary>
+    /// <summary>A petal in the air (decision 0076), one of ObjectArt.PetalLooks, painted once.</summary>
+    public PixelCanvas Petal(int look) => petals[(look % petals.Length + petals.Length) % petals.Length];
+
     public PixelCanvas Shadow(int width)
     {
         if (!shadows.TryGetValue(width, out PixelCanvas? picture))
