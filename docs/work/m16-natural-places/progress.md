@@ -2,7 +2,7 @@
 
 ## Now
 
-Merging `m15-growing` (74b0b04, final), then step 6: daylight.
+Step 6: daylight.
 
 ## Done
 
@@ -47,6 +47,9 @@ Merging `m15-growing` (74b0b04, final), then step 6: daylight.
   scattered world holds the natural grounds, both waters, turfrock and flowers (test 17); `ArtTests.
   NoTwoFlowerTilesSideBySideAreTheSamePicture` and a flower in a wall's shadow steps down its own ramp (test 18).
   567 tests.
+- **m15 merged.** `m15-growing` at its final 74b0b04 (PR 18 ready) merged in with a merge commit: `Player.heldSince`,
+  the catch-up as a world opens, the redrawn stump. One conflict, `Palette.cs`, kept both sides (m15's `Glowcap` ramp
+  and m16's five). Full check green, 570 tests.
 
 ## Next
 
