@@ -5,7 +5,7 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-Steps 1 to 3 are done, and `m14-living` merged in; step 4 (the plant) is next.
+Steps 1 to 4 are done, and `m14-living` merged in at 8520654; its final state (00a8e4f) is merged next, then step 5.
 
 ## Done
 
@@ -69,9 +69,25 @@ Steps 1 to 3 are done, and `m14-living` merged in; step 4 (the plant) is next.
   re-pinned there), at the lead's word: a3c07d4, a merge commit, no conflicts. This milestone changes nothing generation
   makes (what it adds is never laid by generation), so the version stays 41 and the goldens hold. 545 green.
 
+- Step 4: the plant. Tiles `moss-sprout` (20, flat) and `moss-clump` (21, standing, blocking nothing), each giving
+  back its moss; `Items.Moss.Places = "moss-sprout"`; the growth table's two plant lines (sprout to clump 2 to 3 min on
+  earth and loam, clump to glowcap 3 to 5 min); `Building.CanPlace` asks a line's grounds; the glowcap gives 1 to 2 moss.
+  First looks for the sprout (moss's own greens, `Palette.Leaf`, now among the flat ramps) and the clump (two closed
+  buds of glowcap over a mound), shown in the art lab, its rules kept. Decision 0067. Tests: `PlantTests` 41
+  (`MossPlantedOnSoftGroundGrowsIntoAGlowcap`: by hand and by `Building`, refused on stone, rimstone and ash; 34 grown,
+  clumps in 2 to 3 min, glowcaps 5 to 8 min after planting, each lit; one and two moss both seen; a sprout gives back its
+  moss), 43 (`AGardenOfGlowcapsIsFeltAsMossdeep`: sixty round seed 1's start felt as mossdeep, fifty-nine as the hollows
+  again); `GrowthTests` 42 (`AFieldFarAwayHasGrownAsIfItHadBeenNear`: seed 1, six moss and two roots, three sessions,
+  near, away and back at 150, 400 and 800 s, and the same saved and opened while away; every chunk of the field the
+  same hash at each moment; a chain counted from now fails it); `SavingTests` 44 (the script carries moss in its fifth
+  slot, which it now chooses among the first five, and plays growths of seconds on both sides: moss is planted, roots or
+  stones taken, timers fire and catch up, timers kept by a save come due after an opening, and straight through equals
+  saved and played on; with timers left out of the save's copy, it and test 31 fail). **Moved:** the console's
+  completion of `/find moss` (sprout and clump). 548 green.
+
 ## Next
 
-- Step 4: the plant. Step 5: art, film and docs.
+- Merge `m14-living` again, at 00a8e4f (its final state: the arrival film's captions). Step 5: art, film and docs.
 
 ## Decided
 

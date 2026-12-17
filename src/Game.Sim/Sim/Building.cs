@@ -1,5 +1,6 @@
 // Placing (engine guide §8.3): putting a tile where the player points. A wall or an object goes on ground that
-// has neither, where nothing stands in the way. Every change goes through the world's one door.
+// has neither, where nothing stands in the way; what is planted, only on the grounds its line of the growth table
+// names (decision 0067). Every change goes through the world's one door.
 
 using Game.Content;
 using Game.Worlds;
@@ -22,6 +23,8 @@ public sealed class Building(GameSession s)
             foreach (Mob mob in s.Mobs.All)
                 if (mob.Body.Covers(x, y)) return false;
         }
+        // What is planted goes only on the grounds its line of the growth table names (decision 0067).
+        if (s.GrowthRules.For(kind.Id) is { On.Length: > 0 } line && Array.IndexOf(line.On, world.GetTile(TileLayer.Ground, x, y)) < 0) return false;
         return kind.Layer is TileLayer.Wall or TileLayer.Object;
     }
 

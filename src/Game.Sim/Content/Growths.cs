@@ -1,6 +1,6 @@
-// The growth table (decision 0065): what changes with time, a line each (GrowthRule.cs). Its lines come with the tiles
-// they time: what a place gives back (decision 0066) and the plant (decision 0067). The numbers are starting numbers,
-// the owner's to judge by feel.
+// The growth table (decision 0065): what changes with time, a line each (GrowthRule.cs): what a place gives back
+// (decision 0066) and the plant (decision 0067). A new thing that grows or comes back is a line here. The numbers are
+// starting numbers, the owner's to judge by feel. Nothing here spreads: each line changes the one tile it is on.
 
 namespace Game.Content;
 
@@ -12,5 +12,8 @@ public static class Growths
         // where stones were taken.
         new() { Tile = "root-stump", Becomes = "roots", After = 6 * 60, Within = 12 * 60 },
         new() { Tile = "stone-chips", Becomes = "loose-stones", After = 4 * 60, Within = 8 * 60 },
+        // The plant (decision 0067): moss planted on soft ground is a sprout, then a clump, then a glowcap, which is ripe.
+        new() { Tile = "moss-sprout", Becomes = "moss-clump", After = 2 * 60, Within = 3 * 60, On = ["earth-ground", "loam"] },
+        new() { Tile = "moss-clump", Becomes = "glowcap", After = 3 * 60, Within = 5 * 60 },
     ];
 }

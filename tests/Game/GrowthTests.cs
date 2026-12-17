@@ -6,9 +6,12 @@
 // as it comes back is bounded by what is in it; a table that will not do is refused; and a chunk that comes back is up
 // to date before anything acts in it.
 
+using Engine;
+using Engine.Platform;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
 
@@ -181,6 +184,81 @@ public static class GrowthTests
         fired = play.Session.Growth.Fired;
         play.Step(30);
         Check.Equal(fired, play.Session.Growth.Fired, "A room with nothing due costs nothing more.");
+    }
+
+    // The plan's test 42, by the game's own table on seed 1: six moss planted and two roots cut at the same tick in three
+    // sessions. One stays near; one goes eight chunks east and comes back at each of three moments, and goes again; the
+    // third does the same, saved and opened again while it is away. At each moment the chunks of the field are the same
+    // in all three, tile for tile and timer for timer.
+    [Test]
+    public static void AFieldFarAwayHasGrownAsIfItHadBeenNear()
+    {
+        using var temp = new TempFolder("growth");
+        var storage = new Storage(temp.Folder);
+        GameSession near = NewGame.Start(1), away = NewGame.Start(1);
+        OpenedWorld saved = SavedGame.Begin(storage, 1, "field");
+        GameSession[] sessions = [near, away, saved.Session];
+        foreach (GameSession s in sessions) s.Spawning.Quiet = true;
+
+        // The field: the start room's four roots, two of them cut, and six moss on its earth.
+        World world = near.World;
+        (int sx, int sy) = (near.Generation.Plan!.Start.X, near.Generation.Plan.Start.Y);
+        var roots = new List<(int X, int Y)>();
+        var beds = new List<(int X, int Y)>();
+        for (int y = sy - 8; y <= sy + 8; y++)
+            for (int x = sx - 8; x <= sx + 8; x++)
+            {
+                if (world.GetTile(TileLayer.Object, x, y) == Tiles.Roots) roots.Add((x, y));
+                else if (beds.Count < 6 && Math.Abs(x - sx) + Math.Abs(y - sy) > 2 && near.Building.CanPlace(Tiles.Of(Tiles.MossSprout), x, y)) beds.Add((x, y));
+            }
+        Check.That(roots.Count >= 2 && beds.Count == 6, $"The start room has roots to cut ({roots.Count}) and earth to plant on.");
+        foreach (GameSession s in sessions)
+        {
+            s.Step();
+            foreach (var (x, y) in beds) Check.That(s.Building.Place(Tiles.Of(Tiles.MossSprout), x, y), "Moss is planted.");
+            foreach (var (x, y) in roots.Take(2)) Check.Equal(Strike.Broke, s.Digging.Strike(x, y, 50), "Roots are cut.");
+        }
+        (int, int)[] field = [.. beds.Concat(roots.Take(2)).Select(p => (Num.FloorDiv(p.X, Chunk.Size), Num.FloorDiv(p.Y, Chunk.Size))).Distinct()];
+
+        static void StandAt(GameSession s, double tileX, double tileY) { s.Player.StandAt(tileX * TS, tileY * TS); s.Input = default; }
+        long[] moments = [near.TickNo + 150 * 60, near.TickNo + 400 * 60, near.TickNo + 800 * 60];
+        var states = new List<string>();
+        for (int m = 0; m < moments.Length; m++)
+        {
+            GameSession[] travellers = [away, saved.Session];
+            foreach (GameSession s in travellers) StandAt(s, sx + 8 * Chunk.Size + 0.5, sy + 0.5);
+            while (near.TickNo < moments[m] - 1)
+            {
+                near.Step();
+                foreach (GameSession s in travellers) s.Step();
+                if (m == 1 && near.TickNo == moments[0] + 600)
+                {
+                    // Saved and opened again while away from the field.
+                    Check.That(saved.Saving.SaveNow().Done, "The third world is saved while away.");
+                    saved.Dispose();
+                    saved = SavedGame.Open(storage, "field", 2);
+                    saved.Session.Spawning.Quiet = true;
+                    travellers[1] = saved.Session;
+                    Check.That(field.All(c => saved.Session.World.GetChunk(c.Item1, c.Item2) == null), "Opened again away, the field is in its files.");
+                }
+            }
+            foreach (GameSession s in travellers)
+            {
+                Check.That(field.All(c => s.World.GetChunk(c.Item1, c.Item2) == null), "Away, the field's chunks are put away.");
+                StandAt(s, sx + 0.5, sy + 0.5);
+            }
+            near.Step();
+            foreach (GameSession s in travellers) s.Step();
+            foreach (GameSession s in travellers)
+                foreach (var (cx, cy) in field)
+                    Check.Equal(near.World.GetChunk(cx, cy)!.Hash(), s.World.GetChunk(cx, cy)!.Hash(),
+                        $"At {(moments[m] - moments[0] + 150 * 60) / 60} s, the chunk ({cx}, {cy}) of the field is the same, tile for tile and timer for timer, {(s == away ? "after going away" : "after going away and being saved and opened")}.");
+            states.Add(string.Join(" ", beds.Concat(roots.Take(2)).Select(p => Tiles.Of(near.World.GetTile(TileLayer.Object, p.X, p.Y)).Name)));
+            away = travellers[0];
+        }
+        saved.Dispose();
+        Check.That(states[0].Contains("moss-clump", StringComparison.Ordinal) && states[0].Contains("root-stump", StringComparison.Ordinal), $"At 150 s the moss is clumps and the roots stumps: {states[0]}.");
+        Check.That(states[2] == "glowcap glowcap glowcap glowcap glowcap glowcap roots roots", $"At 800 s, six glowcaps and the roots grown back: {states[2]}.");
     }
 
     [Test]

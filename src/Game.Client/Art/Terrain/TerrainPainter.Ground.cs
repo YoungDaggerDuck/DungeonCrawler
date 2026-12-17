@@ -10,8 +10,9 @@
 //   a pit            dark, with the cut edge of the ground showing along its north side
 //
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
-// side), and rubble at the foot of a wall's face. Last, an object that lies flat (roots, loose stones) is laid
-// over its own tile's ground (FlatObjects): it reads its own tile alone, so a change repaints it whole.
+// side), and rubble at the foot of a wall's face. Last, an object that lies flat (roots, loose stones, a stump, chips,
+// a moss sprout) is laid over its own tile's ground (FlatObjects): it reads its own tile alone, so a change repaints it
+// whole.
 
 using System.Buffers;
 using Engine;
@@ -101,7 +102,7 @@ public static partial class TerrainPainter
     }
 
     // The ramps the pictures of what lies flat are painted from.
-    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone];
+    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf];
 
     // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
     static Rgba StepDown(Rgba c, int steps)

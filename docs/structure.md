@@ -380,8 +380,8 @@ Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `sr
 
 ### What lies flat is painted with the ground
 
-An object that lies on the floor and blocks nothing (`TileKind.Flat`: roots, loose stones, and the stump and chips
-they leave) is painted into the ground's picture,
+An object that lies on the floor and blocks nothing (`TileKind.Flat`: roots, loose stones, the stump and chips
+they leave, a moss sprout) is painted into the ground's picture,
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
 is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
 its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way.
@@ -638,10 +638,12 @@ the chunks in the world; `Keeping.BringBack`, the one way a chunk comes back, fi
 (`Growth.CatchUp`) before anything acts in it. A chain's next due is counted from the last due, not from now, and a
 firing draws no chance, so a chunk is the same tile for tile and timer for timer near or away. Nothing is stepped
 while away, and nothing spreads: a timer changes its own tile and reads nothing else. A test of it plays tables of
-its own with growths of seconds.
+its own with growths of seconds. What is planted is a line with grounds (`GrowthRule.On`), which `Building` asks; how
+many a thing gives is drawn in one place (`Luck.Count`), only when there is a range.
 Shown by: `src/Game.Sim/Sim/Growth.cs`, `GrowthRules.cs`, `GrowthLine.cs`, `src/Game.Sim/Worlds/TileTimer.cs`,
 `Chunk.cs`, `src/Game.Sim/Content/Growths.cs`, `GrowthRule.cs`, `src/Game.Sim/Sim/Keeping.cs` (`BringBack`),
-`tests/Game/GrowthTests.cs`, `GrowthCostTests.cs`, `TimerTests.cs`, decision 0065.
+`Building.cs`, `Luck.cs`, `tests/Game/GrowthTests.cs`, `GrowthCostTests.cs`, `TimerTests.cs`, `GivenBackTests.cs`,
+`PlantTests.cs`, decisions 0065 to 0067.
 
 ### Saved, loaded and played on is played straight through
 

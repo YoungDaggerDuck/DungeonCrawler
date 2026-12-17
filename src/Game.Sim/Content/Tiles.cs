@@ -44,6 +44,10 @@ public static class Tiles
     public const ushort RootStump = 18;
     public const ushort StoneChips = 19;
 
+    // The plant (decision 0067): moss planted grows through a sprout and a clump into a glowcap.
+    public const ushort MossSprout = 20;
+    public const ushort MossClump = 21;
+
     public static readonly TileKind[] All =
     [
         new() { Id = None, Name = "none", Title = "Nothing", Layer = TileLayer.Ground },
@@ -74,12 +78,17 @@ public static class Tiles
         new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone" },
         // The great wall's rock. Nothing digs it (no health): the world's content ends at it, for now.
         new() { Id = DeeprockWall, Name = "deeprock-wall", Title = "Deeprock", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true },
-        // Mushrooms that glow, at the foot of mossrock: mossdeep's light (decision 0049). Taken up at a stroke for moss.
-        new() { Id = Glowcap, Name = "glowcap", Title = "Glowcap", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss", Light = new LightKind(4.5, new Rgba(130, 225, 190)) },
+        // Mushrooms that glow, at the foot of mossrock: mossdeep's light (decision 0049). Taken up at a stroke for one or
+        // two moss (decision 0067). Moss planted grows into one.
+        new() { Id = Glowcap, Name = "glowcap", Title = "Glowcap", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss", DropsUpTo = 2, Light = new LightKind(4.5, new Rgba(130, 225, 190)) },
         // What roots cut and stones taken leave: flat, giving nothing, and cleared at a stroke, after which nothing comes
         // back there. Left alone, they are roots and stones again in time (Growths.cs).
         new() { Id = RootStump, Name = "root-stump", Title = "Root stump", Layer = TileLayer.Object, Family = "wood", Health = 1, Flat = true },
         new() { Id = StoneChips, Name = "stone-chips", Title = "Stone chips", Layer = TileLayer.Object, Family = "stone", Health = 1, Flat = true },
+        // Moss planted on earth or loam (decision 0067): a sprout that lies flat, then a clump that stands, then a glowcap.
+        // Taken up before it is grown, it gives back the moss that was planted.
+        new() { Id = MossSprout, Name = "moss-sprout", Title = "Moss sprout", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss", Flat = true },
+        new() { Id = MossClump, Name = "moss-clump", Title = "Moss clump", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss" },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

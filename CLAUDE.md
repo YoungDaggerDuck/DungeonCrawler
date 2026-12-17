@@ -32,8 +32,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
   (gates). Milestone 14 follows decisions 0060 (the biome felt at a place), 0061 (the simulation's light, a yes
   or no), 0062 (the spawn director), 0063 (roaming creatures let go, which changes 0026 for them) and 0064 (fresh luck
-  on opening); milestone 15 decisions 0065 (a time written down: timers in chunks, region format 2) and 0066 (what a
-  place gives back).
+  on opening); milestone 15 decisions 0065 (a time written down: timers in chunks, region format 2), 0066 (what a
+  place gives back) and 0067 (the plant, and luck in yields).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -80,7 +80,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   with the hotbar, a click outside throws. Above it, the Gear and Skills tabs. C opens the crafting window
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands; they leave a stump and
-  chips, which grow back in some minutes unless cleared with a new press. Enter (or /)
+  chips, which grow back in some minutes unless cleared with a new press. Moss held is planted on earth or loam, and
+  grows into a glowcap in 5 to 8 minutes (`/time pass 8m` to wait). Enter (or /)
   opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
   `/go barrow` to the nearest barrow, `/go -83 112` near a place in tiles, `/go start` back; `/felt` says which biome is felt where you stand, and how strongly). Escape shuts what is open, else pauses (and saves);
   the pause menu turns the music and the sounds up (a click) or down (the right button); leave for the title
@@ -309,8 +310,12 @@ files that show them. A new pattern is written into it in the same pull request.
 - **What a place gives back** (decision 0066): an object's `TileKind.Leaves` is written in its place when it is taken
   (roots a `root-stump`, loose stones `stone-chips`), each timed by the growth table back to what was taken (6 to 12 and
   4 to 8 minutes); cleared at a stroke, nothing comes back. A hold of use that breaks a thing and leaves something keeps
-  off that tile until let go (`Player.keptOff`, saved and hashed); a new press clears it.
-- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips) is painted with the ground, inside its
+  off that tile until let go (`Player.keptOff`, saved and hashed); a new press clears it. **The plant** (decision
+  0067): moss held is planted as a `moss-sprout`, only on the grounds its growth line names (`GrowthRule.On`, asked by
+  `Building.CanPlace`: earth and loam), then a `moss-clump` (2 to 3 min), then a glowcap (3 to 5 more), which lights and
+  gives 1 to 2 moss. How many a thing gives is drawn by `Luck.Count` alone (`TileKind.DropsUpTo`, creatures' drops too),
+  only when there is a range.
+- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
