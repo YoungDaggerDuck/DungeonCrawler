@@ -32,6 +32,13 @@ public sealed record SpawnLine
     /// <summary>True for a line of a place: its biome is a biome of places, and the director aims a try at its grounds (decision 0074).</summary>
     public bool OfPlace { get; init; }
 
+    /// <summary>
+    /// For a line with a PlaceMost: how far from a place, across or down, its kind standing on its grounds is counted
+    /// against it. The most the structure its biome is named for may be laid across (StructureRules.Across), so that a
+    /// place's whole breadth counts as one place, wherever in it the try falls (review 2, S1); 0 for a line with none.
+    /// </summary>
+    public int PlaceReach { get; init; }
+
     public SpawnLight Light => Rule.Light;
     public int Beyond => Rule.Beyond;
     public int Inside => Rule.Inside;

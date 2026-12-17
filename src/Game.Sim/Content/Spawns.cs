@@ -9,7 +9,8 @@
 // aimed at; it may come on a lit tile, since a place under the sky is all lit; it keeps the two minutes of calm; and its
 // cap is the critters' whole purse (Spawning.MostCritters), so that one place's critters never shut another's line,
 // while its crowd keeps any one spot from filling and PlaceMost keeps one place from taking the whole purse: six wings
-// at a meadow, five in a grove, three mudhops at a pond or a skywell (review 1). Their rolls are measured (CritterSpawnTests.AWalkInFindsAPlaceAlive):
+// at a meadow, five in a grove, three mudhops at a pond or a skywell, counted over the place's whole breadth (reviews 1
+// and 2). Their rolls are measured (CritterSpawnTests.AWalkInFindsAPlaceAlive):
 // walking in from 60 tiles, a window of 1920 by 1080 shows motewings on the way to a meadow's middle about 9 walks in
 // 10, four at once at the most on the mean, and mudhops on arriving at a pond about 9 in 10, two at once. A roll of 2
 // filled the meadow with ten; one of 8 found it empty one walk in five.

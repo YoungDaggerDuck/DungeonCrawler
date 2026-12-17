@@ -1,6 +1,6 @@
 // Daylight (decision 0072): ground open to the sky is lit by the day. In the simulation that is a yes, at once, so the
 // creatures of the dark never come on it; in the client's light field it is full day in the open, less and bluer under
-// the rim of an opening, and it spills a few tiles over the ground round it by the bounce, falling to nothing. It is
+// the rim of an opening, and it lies a few tiles over the ground round it, halved a tile out, falling to nothing. It is
 // the same tile for tile whichever view shows it, a wall built on it leaves the sky open, and it is no stamp.
 
 using Engine;
@@ -167,13 +167,12 @@ public static class DaylightTests
     [GpuTest]
     public static void ATilesDaylightIsTheSameWhicheverViewShowsIt(Renderer2D renderer)
     {
-        // Two views that share a column of tiles; past the west one, a field of sky whose day spills by the bounce, three
-        // steps at a half, back towards it. The west view can show tiles 0 to 25 (WorldRenderer: Floor(Right / TS) + 1),
-        // and what it shows at the east edge of tile 25 blends tile 26. The sky begins at 29: tile 26 is lit only by the
-        // bounce from 29, three steps away, so the west view's field must hold tile 29, four past what it shows. That is
-        // the light's margin (WorldRenderer.LightMargin, 4): with any margin under 4 the west view would show the shared
-        // edge darker than the east view, which holds the sky inside it. (Placed by number, not from the constant, so
-        // that a smaller margin fails here.)
+        // Two views that share a column of tiles; past the west one, a field of sky whose day lies on the ground round it,
+        // halved a tile out for three, back towards it. The west view can show tiles 0 to 25 (WorldRenderer: Floor(Right /
+        // TS) + 1), and what it shows at the east edge of tile 25 blends tile 26. The sky begins at 29: tile 26 takes an
+        // eighth of the rim's day. The day needs none of the light's margin for it (review 2, M1): the sky is read
+        // Daylight.Deep tiles past the field whatever the field is (below, a field that ends at 26), and the day round an
+        // opening is laid after the bounce. The margin is held by the bounce: LightTests.ATilesLightIsTheSameWhicheverViewShowsIt.
         const int LastShown = 25, SkyFrom = LastShown + 4;
         TextMap map = Field(56, 12, (x, y) => x is >= SkyFrom and < SkyFrom + 8 && y is >= 2 and < 10 ? '^' : '"', (4, 6));
         World world = map.ToWorld();
@@ -193,6 +192,13 @@ public static class DaylightTests
         for (int y = 0; y < 12; y++)
             Check.Equal(worldRenderer.Light.ShownAt(LastShown + 1.0, y + 0.5), westLight[y], $"The day shown at the east edge of tile ({LastShown}, {y}) is the same in both views.");
         Check.That(westLight[5].B > 0, "Some day spills that far.");
+
+        // A field that ends at tile 26, three short of the sky: the day round the opening is on it all the same.
+        var field = new LightField();
+        field.Begin(world, 0, 0, LastShown + 2, 12);
+        field.AddDaylight(0);
+        field.Finish();
+        Check.Near(Daylight.At(1, LastShown + 1, 5, 0).B * 0.125, field.FloorOf(LastShown + 1, 5).B, 1e-6, "A field that ends short of the sky has the day round it: the sky is read past the field.");
     }
 
     [GpuTest]

@@ -221,10 +221,11 @@ files that show them. A new pattern is written into it in the same pull request.
   the ground round an opening takes the rim's day halved a tile out, for three tiles, laid after the bounce. Both
   distances are a chamfer in thirds of a tile (3 across, 4 corner to corner, `LightField.Straight`, `Corner`), so a
   place is lit round, never as a diamond; the one outside goes round walls. Sky and walls are read from the ground
-  alone, `Daylight.Deep` tiles past the field, so a wall on sky ground leaves the sky open; the field begins
-  `WorldRenderer.LightMargin` (4) tiles past what can show, so a tile's light is the same in any view
-  (`DaylightTests.ATilesDaylightIsTheSameWhicheverViewShowsIt` fails at any margin under 4). The simulation takes sky
-  ground for lit at once (`Census.Lit`).
+  alone, `Daylight.Deep` tiles past the field, so a wall on sky ground leaves the sky open, and the day round an opening
+  needs no margin. The field begins `WorldRenderer.LightMargin` (4) tiles past what can show, one for the blend and three
+  for the bounce, which carries any light on the floor three steps (a torch's round a corner, from past the view), so a
+  tile's light is the same in any view (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` fails at any margin under
+  4). The simulation takes sky ground for lit at once (`Census.Lit`).
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
@@ -362,7 +363,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 62** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
+- **Generation is version 63** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
@@ -424,7 +425,8 @@ files that show them. A new pattern is written into it in the same pull request.
   crowd) and whose roll passes brings its creature, `Roaming` (saved and hashed). Caps count every roaming creature of
   the kind in the world; there are two purses (decision 0074), `Most` (10) for every roaming creature but critters and
   `MostCritters` (12) for critters, and a line's crowd counts only its own sort; a line of a place keeps at most its
-  `PlaceMost` of its kind within `Spawning.PlaceReach` (24) of the place, so no place takes the whole purse. A line of a place names its grounds,
+  `PlaceMost` of its kind on its grounds within its `PlaceReach` of the place (the breadth its structure may be laid,
+  `StructureRules.Across`, so the whole place counts wherever the try falls), so no place takes the whole purse. A line of a place names its grounds,
   and if a beat's tries brought nothing, one more is aimed at them (`Spawning.Aimed.cs`: a chunk of the band's square
   whose census counts them, then a tile of it), counted by `Spawning.Aimed`. A beat that no line could pass (wait,
   cap, purse, no chunk within `Far` felt as its biome, or for a line of a place none counting its grounds) draws
@@ -442,7 +444,8 @@ files that show them. A new pattern is written into it in the same pull request.
 - **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
   grown over a grid of slots by `GrownRule`, the warren; pieces joined at their doors, `StructurePiece`, the
   barrow; or a natural place grown in rings, `RingedRule`, decision 0070: lobes in a row, bands from the outline in by a
-  round depth (a chamfer, two tiles of a band meeting only at a corner joined), things strewn, its floor its outermost
+  round depth (a chamfer, two tiles of a band meeting only at a corner joined, a one-tile spur of an inner band given
+  up to the band outside), things strewn, its floor its outermost
   band feet stand on, `StructureRules.Across` its true bound, no island inside water), its letters
   and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
   gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the

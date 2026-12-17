@@ -191,6 +191,15 @@ public static class PlaceTests
         return (Is(x - 1, y) || Is(x + 1, y)) && (Is(x, y - 1) || Is(x, y + 1));
     }
 
+    // True for a tile given up by a band inside its own as a spur (review 2, N1): no more than one of its four sides is
+    // of a band deeper than its own.
+    static bool Spur(string[] rows, int x, int y, Func<char, int> bandOf)
+    {
+        int band = bandOf(rows[y][x]);
+        int Deeper(int i, int j) => j >= 0 && j < rows.Length && i >= 0 && i < rows[0].Length && bandOf(rows[j][i]) > band ? 1 : 0;
+        return Deeper(x - 1, y) + Deeper(x + 1, y) + Deeper(x, y - 1) + Deeper(x, y + 1) <= 1;
+    }
+
     static int[,] DepthOf(string[] rows, Func<char, bool> place)
     {
         // The outline 1 deep; within it the least sum of steps from the outline, 3 across or down and 4 corner to corner,
@@ -268,7 +277,7 @@ public static class PlaceTests
             Func<char, Read> reader = Reader(kind);
             RingedRule rule = kind.Ringed!;
             List<int> across = [], down = [], tiles = [];
-            int joined = 0, placed = 0;
+            int joined = 0, spurs = 0, placed = 0;
             for (int seed = 0; seed < Lays; seed++)
             {
                 string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out _, out _);
@@ -298,10 +307,19 @@ public static class PlaceTests
                         all.Add((x, y));
                         int band = Ringed.BandOf(rule.Bands, depth[x, y]);
                         // A tile is of the band its depth says, or of the band outside it where it joins two of that band
-                        // that met only at their corners.
-                        Check.That(read.Band < 0 || read.Band == band || (read.Band < band && read.Band >= band - 2 && Joins(rows, x, y, c => reader(c).Band)),
+                        // that met only at their corners, or where it was a spur of the band inside (review 2, N1).
+                        bool spur = read.Band >= 0 && read.Band < band && Spur(rows, x, y, c => reader(c).Band);
+                        Check.That(read.Band < 0 || read.Band == band || (read.Band < band && read.Band >= band - 2 && (Joins(rows, x, y, c => reader(c).Band) || spur)),
                             $"A tile of a {kind.Name} at depth {depth[x, y]} is of band {band}, not {read.Band} (seed {seed}).");
-                        if (read.Band >= 0 && read.Band != band) joined++;
+                        if (spur) spurs++;
+                        else if (read.Band >= 0 && read.Band != band) joined++;
+                        // And no spur is left: a tile of an inner band has two sides or more on it or deeper (a way in,
+                        // cut through after, counted as on it).
+                        if (read.Band >= 1)
+                        {
+                            int On(int i, int j) => reader(rows[j][i]) is { Place: true } n && (n.Band >= read.Band || n.Band < 0) ? 1 : 0;
+                            Check.That(On(x - 1, y) + On(x + 1, y) + On(x, y - 1) + On(x, y + 1) > 1, $"No tile of a {kind.Name}'s inner band {read.Band} at ({x}, {y}) is a spur (seed {seed}).");
+                        }
                         byBand[read.Band >= 0 ? read.Band : band].Add((x, y));
                         deepest = Math.Max(deepest, depth[x, y]);
                     }
@@ -316,8 +334,9 @@ public static class PlaceTests
                     Check.That(Pieces(byBand[k]) == 1, $"The band '{letter}' of a {kind.Name}, which feet stand on, is one piece joined four ways (seed {seed}).");
                 }
             }
-            Console.WriteLine($"    {kind.Name}: across {Median(across)}; down {Median(down)}; tiles {Median(tiles)} (least, median, most of {Lays} lays); {joined} tiles joined a band outside theirs");
+            Console.WriteLine($"    {kind.Name}: across {Median(across)}; down {Median(down)}; tiles {Median(tiles)} (least, median, most of {Lays} lays); {joined} tiles joined a band outside theirs, {spurs} given up as spurs");
             Check.That(joined * 20 < placed, $"Few tiles of a {kind.Name} join a band outside theirs ({joined} of {placed}): where a band a tile deep turns a corner.");
+            Check.That(spurs * 20 < placed, $"Few tiles of a {kind.Name} are given up as spurs ({spurs} of {placed}).");
         }
     }
 

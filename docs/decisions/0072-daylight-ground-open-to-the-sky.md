@@ -40,8 +40,8 @@ soundscape. There is no second map and no loading: walking out is the same syste
 - **Sky is read from the ground alone**, so a wall built on sky ground leaves the sky open: the depth of the tiles round
   it, the rays and `Census.Lit` are as they were. The wall itself takes no light and is lit from the ground beside it.
 - **Exact whichever view shows it.** `WorldRenderer` begins the field `LightMargin` (4) tiles past the tiles that can
-  show (it was 1): one for the blend between tiles and three for the bounces; and the sky is read 3 further. So a
-  tile's light is the same in any view (a test compares two). A 16:9 view's field is 41 by 33 tiles where it was 35 by
+  show (it was 1): one for the blend between tiles and three for the bounce; and the sky is read 3 further. So a
+  tile's light is the same in any view (tests compare two; review 2 says which light needs the margin, below). A 16:9 view's field is 41 by 33 tiles where it was 35 by
   27: about 1,350 tiles, one more read a tile in `Begin`, two sweeps and a noise a sky tile, where there is any sky.
 - **The sky that is seen: rays.** The ceiling is never in the picture, so the sky shows by what it does. A sky tile
   whose north neighbour is not sky ground is on an opening's north rim; `ChunkBaker` lists one such tile in three, by
@@ -69,9 +69,23 @@ soundscape. There is no second map and no loading: walking out is the same syste
   laid after the bounce, where it is brighter, so it is not carried further: four tiles out there is still none.
   Walls are read past the field with the sky, so both distances stay exact in any view.
 - **The test that holds the margin can fail** (review 1, M1). It put the sky three past what the west view showed, and
-  a margin of 1 already held it. Now the sky begins four tiles past the last tile the west view can show (25), and the
-  test compares what the screen shows at that tile's east edge, which blends the next: any margin under 4 fails (1, 2
-  and 3 were each tried).
+  a margin of 1 already held it. Review 1's fix moved the sky to four tiles past the last tile the west view can show
+  (25); review 2 found that it still passed at 1, 2 and 3, and why (below).
+
+### Review 2: what needs the margin
+
+- **The day needs none of it** (review 2, M1). Since review 1 the day round an opening is laid from the sky, which is
+  read `Daylight.Deep` tiles past the field whatever the field is, and after the bounce: a field that ends three tiles
+  short of the sky has the day round it all the same (`DaylightTests.ATilesDaylightIsTheSameWhicheverViewShowsIt`
+  checks it, and passes at any margin).
+- **The bounce needs it.** `Finish` carries the light on any open floor three steps at a half, whatever lit it: a
+  torch's light that reaches a tile only round a corner comes from a tile three steps on, and that tile must be in the
+  field. With the blend's one tile, that is 4. `LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` holds it: a torch
+  in a nook south of a corridor's end sees tile 29 of the corridor and not 28, 27 nor 26, so tile 26, which the west
+  view blends at the east edge of its last tile, 25, is lit only by the bounce from 29. With `LightMargin` at 1, 2 and 3
+  it fails (each was tried: the west view shows that edge black, the east view lit); at 4 it passes. So 4 stays, held
+  by the light that needs it. (The day on sky ground bounces too, so it may come into it at the rim, by a step of
+  colour at most; the day round an opening never does.)
 
 ## Consequences
 

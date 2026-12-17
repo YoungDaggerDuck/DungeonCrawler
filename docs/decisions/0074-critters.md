@@ -91,7 +91,7 @@ As m14 built it, the director could not keep a small place alive, for two reason
 
 - **A place keeps its share of the purse.** Standing still near a meadow, all twelve critters could come there. Now a
   line of a place may say `PlaceMost`: the most of its kind that may roam within `Spawning.PlaceReach` (24 tiles,
-  about half a meadow's length) of the place. `Holds` asks it and `Bring` cuts a group to it; `SpawnRules` refuses one
+  about half a meadow's length) of the place (review 2 counts it over the place's whole breadth: below). `Holds` asks it and `Bring` cuts a group to it; `SpawnRules` refuses one
   under 0 or over the cap. Six wings at a meadow, five in a grove, three mudhops at a pond or a skywell; the purse
   stays 12, so three places near can each have theirs (seed 1 by mossdeep: 5, 5 and 2).
 - **Motewings read as living things.** At game size the pale moths read as white flowers. Their wings are now sky
@@ -99,6 +99,20 @@ As m14 built it, the director could not keep a small place alive, for two reason
   the bob and the wings beating twelve times a second, a window shows them as creatures (`meadow-alive.png`).
 - **The walk-in counts what a window shows** (from step 19), and the rolls stand: 177 walks of 200 see motewings on
   the way to a meadow's middle (3.5 at once at the most, on the mean), 184 see mudhops on arriving at a pond.
+
+### Review 2
+
+- **A place's share is counted over the place.** Counted within 24 tiles of the tile tried, a meadow as broad as the
+  game lays one (47 to 53 tiles) filled to six at each end, and so took the whole purse of 12 (the reviewer's probe:
+  12 in each of five lucks). Now each line with a `PlaceMost` counts its kind standing on its own grounds (`On`) within
+  its own `PlaceReach`: the most tiles the structure its biome is named for may be laid across
+  (`StructureRules.Across`: 53 for a meadow, 45 for a grove), worked out once by `SpawnRules`, which refuses such a line
+  whose biome names no structure. Any tile of a place is within its breadth of any other, so every wing on it counts
+  wherever the try falls; the wings of a grove near, on its petalfall, do not count for a meadow's sky grass (eight of
+  them leave the meadow's line open, as before). Two places of the same grounds within that breadth share their count,
+  which only ever brings fewer. `CritterSpawnTests` holds it
+  with a meadow 51 tiles across and the band along the whole of it: six wings at most in each of three lucks of ten
+  minutes, spread over more than 30 tiles (with the old count, eight came by the 846th tick).
 
 ## Consequences
 

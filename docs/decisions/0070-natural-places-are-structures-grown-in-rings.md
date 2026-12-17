@@ -90,6 +90,18 @@ stamp, grid of rooms or joined pieces gives: round, broad, in bands from its edg
   grove 0.45, a pond 0.63, a skywell 0.68; a world over 12 seeds holds 3.4 meadows, 3.8 groves, 8.9 ponds and 7.0
   skywells.
 
+### Review 2 (generation version 63)
+
+- **No spurs** (review 2, N1). Where the chamfer's contour met the flat row of a lobe's disc, a skywell's pool put out
+  one-tile spikes of water into its bank, and its bank one-tile spikes into the grass (in 756 skywells of 1,000). Now,
+  after the corners are joined, a spur, a tile of an inner band with no more than one of its four sides on that band or
+  deeper, gives itself up to the band outside it, from the deepest band out, until none is left. A tile given up so has
+  three sides outside its band, so no two tiles of a band come to meet only at a corner, and the band stays one piece.
+  Over 2,000 lays it takes about ten tiles of a skywell (3 % of them), and none of the glade's, the pond's, the meadow's
+  or the grove's. `PlaceTests` checks that no tile of an inner band is a spur.
+- Measured at 63: a glade and a pond in every first area of 200 seeds; of the plots that roll it, a meadow 0.36, a grove
+  0.45, a pond 0.63, a skywell 0.65; a world over 12 seeds holds 3.4 meadows, 3.8 groves, 8.9 ponds and 6.8 skywells.
+
 ## Consequences
 
 - A natural place costs what a structure costs: laid once per plot or site, a flood of the guard per thing that blocks

@@ -253,7 +253,9 @@ public static class PlaceFilmTests
                     lastSky = light.Count - 1;
                 }
             }
-            if (frame % 20 == 0) frames.Add(shots.Save($"{frames.Count:D3}"));
+            // A frame every third of a second, once the name of what is held has faded (review 2, N3): the walk's first
+            // half second is heard and measured, and not filmed.
+            if (frame % 20 == 0 && h.Interface.HeldFor <= 0) frames.Add(shots.Save($"{frames.Count:D3}"));
             mostWings = Math.Max(mostWings, InView(h, Creatures.Motewing));
             frame++;
         }

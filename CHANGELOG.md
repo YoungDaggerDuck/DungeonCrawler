@@ -17,7 +17,7 @@ What each change added, newest first. Kept up to date with each change.
 - Generation version 60: a pond in the first area and in one plot of mossdeep in three, a bank of silt with reeds round
   still water lit by pale lilies; the bays round every structure draw their place, distance and radius apart (milestone
   13's last review). Worlds begun before are refused; begin a new world.
-- Generation version 61 (62 after review 1): a glade in the first area (a pocket of sky about 20 tiles by 15, in 199 seeds of 200), and in
+- Generation version 61 (62 after review 1, 63 after review 2): a glade in the first area (a pocket of sky about 20 tiles by 15, in every first area of 200 seeds), and in
   the ring meadows (about 42 by 26 under the sky) and groves of blossom trees in mossdeep, skywells in cinderways. In 12
   seeds' rings, a world holds about 3 meadows, 4 groves, 9 ponds and 7 skywells.
 - Grass, petalfall, silt and flowers painted: tufts and clover on grass, fallen petals, ripples on silt; a ground and
@@ -25,7 +25,8 @@ What each change added, newest first. Kept up to date with each change.
   arrangements in violet, gold and white, mirrored too, so two side by side never match; their stems in two.
 - Daylight (decision 0072): ground open to the sky is lit by the day, a cool blue under the rim of an opening and full,
   warm day three tiles in, with cloud shadow drifting over it; the day spills a few tiles over the grass round it and
-  falls off into the dark. Creatures of the dark never come on it. The light field reaches four tiles past what shows.
+  falls off into the dark. Creatures of the dark never come on it. The light field reaches four tiles past what shows,
+  one for the blend and three for the bounce, so a torch's light round a corner past the view is the same in any view.
   Soft rays of day slant down over the ground north of an opening, one rim tile in three, breathing slowly.
 - A place is felt from its tiles (decision 0073): the meadow (and the glade), the grove, the skywell and the pond are
   biomes of places, on no map, each felt on its own ground from what lies within 8 tiles of where you stand, so a
@@ -58,6 +59,11 @@ What each change added, newest first. Kept up to date with each change.
   figure and three quarters high, lit from the upper left. Places are round, in their shape and in their daylight,
   never squares or diamonds. Motewings are sky blue, so they read as alive over the flowers, and a place keeps at most
   its share of the critters (six wings at a meadow). Every tree design is a third of a grove.
+- Review 2 of natural places (generation version 63): a place keeps its share of the critters over its whole breadth,
+  so a meadow as broad as the game lays one holds six wings, not the whole purse; a ringed place's one-tile spurs of
+  water or sky are given up to the band outside, so a skywell's pool has no spikes; the light's margin is held by the
+  bounce of a torch's light round a corner, which needs it; the walk film begins once the name of what is held has
+  faded. The leaf trees' colour was muted to the references (round 7).
 - What natural places give back (decision 0076): flowers picked give a bloom or two and leave their stems, which flower
   again in 5 to 9 minutes; a blossom tree struck gives one to three blossoms at the gatherer's feet and stands bare,
   blooming again in 8 to 14 minutes. A tree is never felled, and a lily and reeds cannot be taken.

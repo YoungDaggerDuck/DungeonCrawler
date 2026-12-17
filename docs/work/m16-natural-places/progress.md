@@ -2,7 +2,7 @@
 
 ## Now
 
-All 19 steps done; draft pull request 19 open; fix round 1 done.
+All 19 steps done; draft pull request 19 open; fix rounds 1 and 2 done.
 
 ## Done
 
@@ -199,6 +199,18 @@ All 19 steps done; draft pull request 19 open; fix round 1 done.
   a moment first, and measures the day alone. 609 tests.
 - **Round 7 of the art**, pinned: a tree's leaf muted a fifth of the way to grey (`Foliage`) and its crown lit a little
   more inside; every leaf tree's reading 1.00; terrain 0.981, creatures 0.978, cohesive 1.00.
+- **Fix round 2** (review 2 of the whole milestone, `review-2.md`; answers in `answers-2.md`).
+  - M1: the margin is held by what needs it, the bounce of a torch's light round a corner
+    (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt`). Margins 1, 2 and 3 each fail it; 4 passes. The day needs
+    none, and the docs say so.
+  - S1: a place's share is counted on the line's grounds over the breadth of its structure (`SpawnLine.PlaceReach`).
+    A meadow 51 across keeps six wings.
+  - S2: PR 19's body rewritten, final.
+  - N1: a ringed place's spurs given up to the band outside (generation version 63, goldens pinned).
+  - N2: the CHANGELOG line fixed.
+  - N3: the film saves frames once the held name has faded.
+  - N4: noted.
+  - 610 tests.
 
 ## Next
 

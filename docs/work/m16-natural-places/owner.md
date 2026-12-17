@@ -223,8 +223,8 @@ The name of a place is shown at the top as you walk into it. Each name is one wo
 - Walking into a meadow, a window of 1920 by 1080 showed motewings about nine walks in ten, up to three or four at
   once.
 - Arriving at a pond, it showed mudhops about nine walks in ten, one or two at once.
-- A place keeps at most its share of them: six wings at a meadow, five in a grove, three mudhops at a pond or a
-  skywell. They go when the player is far away.
+- A place keeps at most its share of them, over the whole of it: six wings at a meadow, five in a grove, three
+  mudhops at a pond or a skywell. They go when the player is far away.
 
 **Question 12:** Are they easy enough to see? Are there too many or too few? Should they be caught?
 

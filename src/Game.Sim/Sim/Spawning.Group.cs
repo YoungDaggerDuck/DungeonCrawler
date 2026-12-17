@@ -30,7 +30,7 @@ public sealed partial class Spawning
         int crowd = Crowded(x, y, line.Critter);
         int count = Luck.Count(s.Random, line.GroupLeast, line.GroupMost);
         count = Math.Min(count, Math.Min(line.Cap - roaming[line.Creature], Math.Min(Room(line), line.Crowd - crowd)));
-        if (line.PlaceMost > 0) count = Math.Min(count, line.PlaceMost - AtPlace(line.Creature, x, y));
+        if (line.PlaceMost > 0) count = Math.Min(count, line.PlaceMost - AtPlace(line, x, y));
         Put(line, x, y);
         if (count <= 1) return;
         int left = MembersTiles(line, x, y, px, py);

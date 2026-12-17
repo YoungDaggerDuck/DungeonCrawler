@@ -5,7 +5,8 @@
 // Refused: a name not answered; a group whose least is above its most, or whose most is above Spawning.GroupMostOf;
 // a roll, a cap or a crowd under 1; a creature wider than a tile (the director checks a place as one tile); a line of a
 // place (its biome a biome of places) that names no ground, since its grounds are what the director aims at (decision
-// 0074); and any light whose lit reach is a chunk or more, since the simulation's light reads only the 3 × 3 chunks
+// 0074); a line with a most at a place (PlaceMost) whose biome names no structure, whose breadth is the reach it counts
+// over (review 2); and any light whose lit reach is a chunk or more, since the simulation's light reads only the 3 × 3 chunks
 // round a tile (Census.Lit, decision 0061).
 
 using Game.Content;
@@ -57,9 +58,17 @@ public sealed class SpawnRules
             if (!double.IsFinite(rule.After) || rule.After < 0) throw Refused($"{line} comes after a time of play that is not under 0.");
             bool ofPlace = biome >= 0 && biomes.Biomes[biome].OfPlaces;
             if (ofPlace && on.Count == 0) throw Refused($"{line} is a line of a place and names the grounds it stands on: they are what the director aims at.");
+            int placeReach = 0;
+            if (rule.PlaceMost > 0)
+            {
+                StructureKind? place = tables.Structures.FirstOrDefault(k => k.Name == rule.Biome);
+                if (place == null) throw Refused($"{line} keeps at most {rule.PlaceMost} of its kind at a place, and its biome names no structure whose breadth is the place's.");
+                placeReach = StructureRules.Across(place);
+            }
             all.Add(new SpawnLine
             {
                 Rule = rule, Creature = creature.Id, Biome = biome, On = [.. on], Beside = beside, Structure = structure, Critter = creature.Critter, OfPlace = ofPlace,
+                PlaceReach = placeReach,
             });
         }
         All = all;

@@ -48,12 +48,6 @@ public sealed partial class Spawning
     /// <summary>A line's crowd counts the creatures within this many tiles of a place, across or down.</summary>
     public const int CrowdReach = 12;
 
-    /// <summary>
-    /// A line of a place counts its own kind roaming within this many tiles of a place, across or down, against its
-    /// PlaceMost: about half a meadow's length, so a meadow counts as one place (decision 0074, review 1).
-    /// </summary>
-    public const int PlaceReach = 24;
-
     /// <summary>The most creatures one line may bring together: the buffer of a group is this long.</summary>
     public const int GroupMostOf = 8;
 

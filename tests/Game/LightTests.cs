@@ -412,4 +412,51 @@ public static class LightTests
         Check.Equal(new Rgba(50, 50, 50), shown.GetPixel(1, 1), "Outside the disc nothing is added.");
         Check.That(shown.GetPixel(20, 20).R > 100, "In the middle the halo's warm light is added to what was there.");
     }
+
+    [GpuTest]
+    public static void ATilesLightIsTheSameWhicheverViewShowsIt(Renderer2D renderer)
+    {
+        // What holds the light's margin (WorldRenderer.LightMargin, 4; review 2, M1). Two views share a column of tiles. The
+        // west one can show tiles 0 to 25 (WorldRenderer: Floor(Right / TS) + 1), and what it shows at the east edge of
+        // tile 25 blends tile 26. A corridor runs east along row 6 to tile 30, and a torch stands in a nook south of its end:
+        // the torch sees tile 29 of the corridor round the nook's corner, and not 28, 27 nor 26. So tile 26 is lit only by
+        // the bounce from 29, three steps at a half, and the west view's field must hold tile 29: one tile past what shows
+        // for the blend, three for the bounce. With any margin under 4 the west view shows the shared edge dark and the east
+        // view, which holds it all, lit. (Placed by number, not from the constant, so that a smaller margin fails here.)
+        const int LastShown = 25, Lit = LastShown + 4, Row = 6;
+        var rows = new string[14];
+        for (int y = 0; y < rows.Length; y++)
+            rows[y] = new string([.. Enumerable.Range(0, 56).Select(x =>
+                (x, y) == (Lit + 1, Row + 1) ? 't' : y == Row && x is >= 1 and <= Lit + 1 ? '.' : '#')]);
+        World world = new TextMap(rows).ToWorld();
+
+        // The torch's own stamp: it reaches tile 29 of the corridor, and none of the three before it.
+        var stamp = new LightStamp();
+        stamp.Make(world, Lit + 1.5, Row + 1.5, Tiles.Of(Tiles.Torch).Light!.Reach);
+        float Share(int x, int y) => stamp.Covers(x, y) ? stamp.Share[(y - stamp.Y0) * stamp.Size + (x - stamp.X0)] : 0f;
+        Check.That(Share(Lit, Row) > 0.3f, $"The torch sees tile {Lit} of the corridor round the nook's corner ({Share(Lit, Row):0.00}).");
+        for (int x = LastShown; x < Lit; x++)
+            Check.Equal(0f, Share(x, Row), $"It does not see tile {x}: that is lit by the bounce alone.");
+
+        var art = new ArtLibrary();
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        var west = new View(24 * TS, 14 * TS, 1, 0, 0);       // shows tiles 0 to 25; the torch's light lies four past
+        var east = new View(24 * TS, 14 * TS, 1, 22 * TS, 0); // tiles 21 to 47: all of it inside
+        using var canvas = new GpuCanvas(renderer, 24 * TS, 14 * TS, depth: true);
+        var westLight = new Rgba[14 * 2];
+        renderer.Begin(canvas);
+        worldRenderer.Draw(west, 0, []);
+        renderer.End();
+        for (int y = 0; y < 14; y++)
+            (westLight[y * 2], westLight[y * 2 + 1]) = (worldRenderer.Light.ShownAt(LastShown + 1.0, y + 0.5), worldRenderer.Light.FloorAt(LastShown + 1.0, y + 0.5));
+        renderer.Begin(canvas);
+        worldRenderer.Draw(east, 0, []);
+        renderer.End();
+        for (int y = 0; y < 14; y++)
+        {
+            Check.Equal(worldRenderer.Light.ShownAt(LastShown + 1.0, y + 0.5), westLight[y * 2], $"The light shown at the east edge of tile ({LastShown}, {y}) is the same in both views.");
+            Check.Equal(worldRenderer.Light.FloorAt(LastShown + 1.0, y + 0.5), westLight[y * 2 + 1], $"So is what something standing there is lit by.");
+        }
+        Check.That(westLight[Row * 2].R > 4, $"Some of the torch's light comes that far by the bounce ({westLight[Row * 2]}).");
+    }
 }

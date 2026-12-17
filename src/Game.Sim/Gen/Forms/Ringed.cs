@@ -12,7 +12,10 @@
 //      side by side, whose distances differ by a step of 3 at most. Band k takes the tiles whose depth lies in its span, the last the rest. Where two tiles
 //      of a band meet only at their corners, the deeper of the two tiles beside both joins that band (an inner band
 //      giving up a tile, never an outer one), band by band from the outside in, until none does: so every band joins
-//      along its sides and is one piece, by construction.
+//      along its sides and is one piece, by construction. Then a spur, a tile of an inner band with no more than one of
+//      its four sides on that band or deeper, gives itself up to the band outside it, from the deepest band out, until
+//      none is left: no one-tile spike of water or of sky (review 2, N1). A tile given up so has three sides outside its
+//      band, so no two tiles of a band come to meet only at a corner, and the band stays one piece.
 //   3. The rectangle is the place's box and a ring of '?' round it, where the cave stays.
 //   4. Doors. For each, a side of the box is drawn (a second door takes another side). Of the place's tiles in the
 //      outermost row or column on that side, the one nearest the side's middle is taken (the first in reading order of
@@ -132,6 +135,21 @@ public static class Ringed
                         band[join] = k;
                         joined = true;
                     }
+                }
+            }
+        // A spur, a tile of an inner band with no more than one of its four sides on that band or deeper, gives itself up
+        // to the band outside it, the deepest band first, each until none is left (review 2, N1).
+        for (int k = bands.Length - 1; k >= 1; k--)
+            for (bool trimmed = true; trimmed;)
+            {
+                trimmed = false;
+                for (int at = 0; at < inside.Length; at++)
+                {
+                    if (band[at] != k) continue;
+                    int sides = (band[at - 1] >= k ? 1 : 0) + (band[at + 1] >= k ? 1 : 0) + (band[at - width] >= k ? 1 : 0) + (band[at + width] >= k ? 1 : 0);
+                    if (sides > 1) continue;
+                    band[at] = k - 1;
+                    trimmed = true;
                 }
             }
         for (int at = 0; at < inside.Length; at++) letters[at] = band[at] < 0 ? Letters.Keep : bands[band[at]].Letter;

@@ -50,9 +50,10 @@ public sealed partial class Plan
     /// plot of mossdeep in three; the bays round a structure draw their place, distance and radius apart. 61: the glade
     /// in the first area, the meadow and the grove in mossdeep, the skywell in cinderways. 62: milestone 16's review (review
     /// 1, S1): a ringed place's depth counted round, not square; a meadow's lone trees, boulders, bushes and tall grass; a
-    /// skywell's broader pool, its fanleaves.
+    /// skywell's broader pool, its fanleaves. 63: review 2, N1: a ringed place's one-tile spurs of water or sky given up to
+    /// the band outside.
     /// </summary>
-    public const int GenVersion = 62;
+    public const int GenVersion = 63;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

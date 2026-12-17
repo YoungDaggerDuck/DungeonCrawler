@@ -222,6 +222,40 @@ public static class CritterSpawnTests
         }
         Console.WriteLine($"  critters: standing by a meadow five minutes, {highest} motewings at most, of a place's {most} and a purse of {Spawning.MostCritters}");
         Check.Equal(most, highest, "The meadow fills to its share.");
+
+        // A meadow as broad as the game may lay one (review 2, S1): sky grass across all but its ring and a fringe of grass
+        // three tiles round it, the player 36 tiles north of its middle, so that the band lies along the whole of it. Its
+        // ends are farther apart than any one try's reach but the place's own breadth, and still it keeps its share.
+        int breadth = StructureRules.Across(Structures.All.First(k => k.Name == "meadow")), across = breadth - 2, down = 32;
+        Check.Equal(breadth, s.SpawnRules.All.First(l => l.Rule.Biome == "meadow").PlaceReach, "A meadow's line counts its wings over the breadth a meadow may be laid.");
+        const int Left = 40, Top = 60;
+        var rows = new string[Top + down + 18];
+        for (int y = 0; y < rows.Length; y++)
+            rows[y] = new string([.. Enumerable.Range(0, Left * 2 + across).Select(x =>
+                x < Left || x >= Left + across || y < Top || y >= Top + down ? '.' :
+                x >= Left + 3 && x < Left + across - 3 && y >= Top + 3 && y < Top + down - 3 ? '^' : '"')]);
+        int broadest = 0, westmost = int.MaxValue, eastmost = int.MinValue;
+        foreach (int luck in new[] { 1, 2, 3 })
+        {
+            var broad = new Play(new TextMap(rows), luck, CrittersOnly).Spawning().Stand(Left + across / 2 + 0.5, Top + down / 2 - 36 + 0.5);
+            GameSession b = broad.Session;
+            for (int t = 0; t < 10 * 3600; t++)
+            {
+                b.Step();
+                int wings = 0;
+                foreach (Mob mob in b.Mobs.All)
+                {
+                    if (!mob.Roaming || mob.Kind.Id != Creatures.Motewing) continue;
+                    wings++;
+                    (westmost, eastmost) = (Math.Min(westmost, TileOf(mob.Body).X), Math.Max(eastmost, TileOf(mob.Body).X));
+                }
+                broadest = Math.Max(broadest, wings);
+                if (wings > most) Check.That(false, $"Luck {luck}: no more than {most} motewings roam at a meadow {across} tiles across ({wings} at tick {t}).");
+            }
+        }
+        Console.WriteLine($"  critters: a meadow {across} across, ten minutes in each of three lucks, {broadest} motewings at most, seen from x {westmost} to {eastmost}");
+        Check.Equal(most, broadest, "The broad meadow fills to its share.");
+        Check.That(eastmost - westmost > 30, $"Its wings come all along it ({westmost} to {eastmost}), farther apart than half a meadow's breadth.");
         string? refused = null;
         try { _ = new SpawnRules(WorldTables.Game with { Spawns = [Spawns.All.First(r => r.Biome == "meadow") with { PlaceMost = 13 }] }, new BiomeRules(WorldTables.Game)); }
         catch (InvalidOperationException e) { refused = e.Message; }

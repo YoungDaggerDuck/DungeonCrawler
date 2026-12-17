@@ -46,8 +46,9 @@ public sealed record SpawnRule
     public int Crowd { get; init; } = 3;
 
     /// <summary>
-    /// For a line of a place: the most of its kind that may roam within Spawning.PlaceReach of the place, so that one place
-    /// never takes a whole purse (decision 0074, review 1); 0 for no bound but the cap.
+    /// For a line of a place: the most of its kind that may roam at the place, counted on its grounds (On) over the breadth
+    /// of the structure its biome is named for (SpawnLine.PlaceReach), so that one place never takes a whole purse
+    /// (decision 0074, reviews 1 and 2); 0 for no bound but the cap.
     /// </summary>
     public int PlaceMost { get; init; }
 

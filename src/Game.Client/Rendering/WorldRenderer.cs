@@ -76,8 +76,10 @@ public sealed class WorldRenderer : IDisposable
 
     /// <summary>
     /// How many tiles past those that can show the light field begins: one for the blend between tiles and three for the
-    /// bounces, so that the light of every tile that shows is the same whichever view shows it (decision 0072: the day
-    /// spills over the ground round an opening by the bounce, from tiles that may lie past the view).
+    /// bounce, which carries the light on any floor three steps (a torch's round a corner, from tiles that may lie past
+    /// the view), so that the light of every tile that shows is the same whichever view shows it. The day round an
+    /// opening needs none of it: the sky is read Daylight.Deep tiles past the field, and that day is laid after the bounce
+    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4.
     /// </summary>
     public const int LightMargin = 4;
 
