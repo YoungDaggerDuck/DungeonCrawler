@@ -88,6 +88,21 @@ the player? So gameplay is similar in different screens?" The plan for milestone
   as one played straight through. It keeps no state of its own; its counters (`Tried`, `Came`) are a session's, for
   tests. A generator of the director's own (the review's S8, optional) was not taken: the guide says one source, and a
   creature brought moves the other systems' chance anyway once it wanders.
+- **Generation keeps only what a place is built to hold** (closing decision 0049's interim). The biomes' life rules
+  go (`BiomeKind.Life`, `LifeRule`, `Living`, `BiomeRule.Life`, their `*.life.*` salts and the rolls in `Life.In`).
+  `Life.In` puts in a chunk, when it is first made, the plan's creatures in its chambers, in the plan's order, then
+  the creature at every `C` of every structure placed in it: its biome's native creature, a guardian that never roams.
+  **A biome's native creature is a line of its table** (`BiomeKind.Native`, by name, resolved and refused in
+  `BiomeRules`, the one place a `C` becomes a creature): the hollows and mossdeep the mossback, cinderways the
+  cinderback, the bands none.
+- **Generation version 40.** The tiles do not move (the golden text files stay), but what `Life.In` puts in the
+  golden chunks does, and the golden hashes hold it (`GenTests.LifeHash`), so they are pinned again. This amends
+  decision 0050's ranges: milestone 12 takes 4 to 19, milestone 13 20 to 39, milestone 14 40 to 59; each time
+  milestone 14 takes in a change of milestone 13's generation, the combination takes milestone 14's next number. A
+  world begun before is refused (decision 0050).
+- **A seam for tests:** `NewGame.Start`, `SavedGame.Begin`, `Open` and `Continue`, and `WorldJson.Read` take the
+  world's tables, so that a test plays, saves and opens a world with lines of its own (a line that comes at once). A
+  world played by other tables is another game; nothing but a test does it.
 - **Quiet** (`Spawning.Quiet`) is a setting of a run, not saved: nothing is tried and nothing drawn. A world made by
   hand (`Play`) starts quiet and `Play.Spawning()` turns the director on (guide §11: "quiet the world (no spawns)");
   `NewGame`, `SavedGame` and `Hands` run with it on.
@@ -98,6 +113,11 @@ the player? So gameplay is similar in different screens?" The plan for milestone
   within the band.
 - Nothing comes in a lit place. A torch is the player's shelter, and the dark is where things come from.
 - Scripts that play the first area for under two minutes are not moved by the director at all.
+- `LifeTests.GenerationPutsOnlyWhatAPlaceIsBuiltToHold`: round each ring biome's middle, nothing but a structure's
+  guardian. `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` plays with a line that comes at once, and sees
+  creatures come and be let go on the way. `SpawningTests.TheGamesLinesBringTheirCreaturesWhereTheySay` (the game's
+  lines, rolls of 1) and `AStructuresLineHoldsAcrossASaveAndAnOpening` (dens of a test structure, plots forgotten
+  every tick).
 - Tests: `SpawnTableTests`, `SpawningTests` (only where a rule says, groups of one to five; every member passes what its
   leader passes, beside a lit room's wall at the band's inner edge; only in the band, groups of five; nothing on a lit
   tile or in a home, a door dug and a fence across it; a hall of 400 tiles with a corner open is a home, a room open to

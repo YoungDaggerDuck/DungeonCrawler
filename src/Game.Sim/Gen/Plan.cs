@@ -26,7 +26,8 @@ public sealed partial class Plan
 {
     /// <summary>
     /// Goes up whenever generation is changed on purpose, from the range of the milestone that changes it
-    /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 from 20). The golden worlds are made again with
+    /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 20 to 39, milestone 14 40 to 59, as decision 0062
+    /// amends it). The golden worlds are made again with
     /// it, and a world opens only in the version that began it. 2: rimstone past the first area, roots and loose
     /// stones, and the start room's own (decision 0037). 3: the start room's four roots and five loose stones,
     /// changed after a build of 2 with two roots was published (0037). 4: the band of rimstone, the ring of
@@ -39,8 +40,10 @@ public sealed partial class Plan
     /// at their doors in one plot of mossdeep in four. 25: two gates out of the first area, sealed with rimstone,
     /// their ways out through the band into the ring (decision 0054). 26: what a structure is built to hold, its
     /// biome's native creature at each of its places for one (decision 0052). 27: milestone 12's review fixes merged in.
+    /// 40: the biomes' life rules retired: generation puts only what a place is built to hold, its chambers' creatures
+    /// and its structures' guardians; ordinary creatures come of themselves (decision 0062).
     /// </summary>
-    public const int GenVersion = 27;
+    public const int GenVersion = 40;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

@@ -64,26 +64,26 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x9022E31D9FFD34D6UL), (-1, 0x5218E7FE6EE1C867UL), (1, 0x8B40D9CB4C169BA9UL), (2, 0x771908852C398D9BUL),
-        (3, 0x430C5657FD1BEB55UL), (7, 0x5A29E5B59BFBA821UL), (42, 0x2037D262B1756C25UL), (123, 0x4B1691EA3120463AUL),
-        (2026, 0xE464A32C1A8D7329UL), (31337, 0x4BC8CEE95C80297AUL), (65536, 0xFBC1FD7AC82C3432UL), (int.MaxValue, 0x62267B776120EFC8UL),
+        (0, 0x9C23C38FC7E3E0A0UL), (-1, 0xC2D36D5064101537UL), (1, 0xDBEFC01CD914EEEDUL), (2, 0x988051CFC920B27AUL),
+        (3, 0x6B4A37AEC020AAB1UL), (7, 0x34D0629BEA5D4106UL), (42, 0x8EAB5F77362B99CBUL), (123, 0xE50803F358AE34F5UL),
+        (2026, 0xEBF9A36DBC2BA974UL), (31337, 0x737B8FA928B51C55UL), (65536, 0x913331FCEA4523C0UL), (int.MaxValue, 0xE2B6DA155C9C1A4BUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 27;
+    const int PinnedAt = 40;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: from 20; decision 0050), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; decisions 0050 and 0062), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
     static readonly int[] KeptInFull = [1, 42];
 
     /// <summary>
-    /// A seed's golden hash: every layer of its golden area and its border window, and what lives in each of their
-    /// chunks as it is first made (Life.In, decision 0049: generation too, so a change to a life rule moves it; the
-    /// review of milestone 12, S3).
+    /// A seed's golden hash: every layer of its golden area and its border window, and what generation puts living in
+    /// each of their chunks as it is first made (Life.In: the chambers' creatures and the structures' guardians, decision
+    /// 0062; generation too, so a change to what it puts there moves it; the review of milestone 12, S3).
     /// </summary>
     static ulong GoldenHash(int seed)
     {
@@ -564,7 +564,7 @@ public static class GenTests
     // Content's files of the world's tables, which generation reads.
     static readonly string[] TableFiles =
     [
-        "BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "LifeRule.cs",
+        "BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "FeltRule.cs", "FeltOver.cs",
         "StructureKind.cs", "Structures.cs", "StructureForm.cs", "StructureSite.cs", "StructureLetter.cs", "StructurePiece.cs",
         "GrownRule.cs", "HollowRule.cs", "KeyPlace.cs",
     ];
@@ -657,7 +657,12 @@ public static class GenTests
         [
             ("a wall that is no tile", WorldTables.Game with { Biomes = [hollows with { Wall = "cheese-wall" }, .. Biomes.All.Skip(1)] }),
             ("a ground as a wall", WorldTables.Game with { Biomes = [hollows with { Wall = "earth-ground" }, .. Biomes.All.Skip(1)] }),
-            ("a creature that is not", WorldTables.Game with { Biomes = [hollows with { Life = [new() { Creature = "dragon", OneIn = 9 }] }, .. Biomes.All.Skip(1)] }),
+            ("a native creature that is not", WorldTables.Game with { Biomes = [hollows with { Native = "dragon" }, .. Biomes.All.Skip(1)] }),
+            ("a felt tile that is not", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [("cheese", 1)], AtLeast = 9 } }, .. Biomes.All.Skip(1)] }),
+            ("a felt tile weighed at none", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [("earth-wall", 0)], AtLeast = 9 } }, .. Biomes.All.Skip(1)] }),
+            ("a felt tile named twice", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [("loam", 1), ("loam", 2)], AtLeast = 9 } }, .. Biomes.All.Skip(1)] }),
+            ("a felt line of no tiles", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [], AtLeast = 9 } }, .. Biomes.All.Skip(1)] }),
+            ("a felt line felt at nothing", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [("loam", 1)], AtLeast = 0 } }, .. Biomes.All.Skip(1)] }),
             ("a zone the shape has not", WorldTables.Game with { Biomes = [.. Biomes.All, hollows with { Name = "lost", Zone = "nowhere" }] }),
             ("a zone with no biome", WorldTables.Game with { Zones = [.. WorldShape.Zones.Take(1), new Zone { Name = "empty", Outer = 200 }, .. WorldShape.Zones.Skip(1)] }),
             ("a first area of another size", WorldTables.Game with { Zones = [WorldShape.Zones[0] with { Outer = 80 }, .. WorldShape.Zones.Skip(1)] }),

@@ -417,8 +417,8 @@ Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInThe
 
 ### A biome is a line in a table, resolved once
 
-A biome (`BiomeKind`) names its zone, its rock and grounds, its rules of noise, what lies loose and what lives
-there, all by string; the world's shape is a table of zones (`WorldShape`), and the two together are the world's
+A biome (`BiomeKind`) names its zone, its rock and grounds, its rules of noise, what lies loose, its native
+creature and how it is felt, all by string; the world's shape is a table of zones (`WorldShape`), and the two together are the world's
 tables (`WorldTables`). A plan resolves them once (`BiomeRules`): names to ids, rules to fields with their salts,
 and anything not answered refused with a sentence. The passes read only what is resolved. A test makes a world
 from tables of its own by handing them to the plan (`TestTables`). A tile's biome is the first pass: the plan's
@@ -465,7 +465,8 @@ decisions 0062 and 0063.
 to chunk, so chunks come out the same in any order. Each part of the plan has a generator of its own, seeded
 from the seed and the part's number. Nothing in `Game.Gen` takes a sine, a cosine or a power. `Generation`
 (a system of the session) makes chunks as the player comes near, a few to a tick, and puts what lives in a
-chunk there when it is made (`Life.In`); a chunk made before and put away is brought back instead, and nothing
+chunk there when it is made (`Life.In`: only what a place is built to hold, its chambers' creatures and its
+structures' guardians; ordinary creatures come of themselves); a chunk made before and put away is brought back instead, and nothing
 is put in it again.
 Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `Life.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
 

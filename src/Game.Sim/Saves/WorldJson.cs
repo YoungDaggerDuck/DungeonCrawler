@@ -12,6 +12,7 @@
 
 using System.Text.Json;
 using Engine.Platform;
+using Game.Content;
 using Game.Gen;
 using Game.Sim;
 using Game.Worlds;
@@ -73,9 +74,10 @@ public static class WorldJson
     /// Reads world.json's bytes. It throws InvalidDataException if they are not a JSON object or do not say,
     /// as whole numbers, their format, the generation the world was begun with (begunWith), which world (seed)
     /// and which save (save) they are; AnotherVersionException if another version of the game wrote them or
-    /// began the world. Anything else wrong is noted and given its default.
+    /// began the world. Anything else wrong is noted and given its default. Its plan is made from the game's tables,
+    /// or, for a test, from tables of its own: a world played by other tables is another game.
     /// </summary>
-    public static SavedWorld Read(byte[] bytes)
+    public static SavedWorld Read(byte[] bytes, WorldTables? tables = null)
     {
         var notes = new JsonNotes();
         JsonFields f = JsonFields.Parse(bytes, notes, "world");
@@ -113,7 +115,7 @@ public static class WorldJson
 
         // The world's plan comes from its seed. A player who does not say where they wake, wakes where a new
         // player of this world would.
-        var plan = new Plan(seed);
+        var plan = new Plan(seed, tables);
         (PlayerState player, (double X, double Y) wake) = ThingsJson.ReadPlayer(f.Object("player"),
             ((plan.Start.X + 0.5) * World.TS, (plan.Start.Y + 0.5) * World.TS));
         return new SavedWorld

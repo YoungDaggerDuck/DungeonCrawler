@@ -7,6 +7,7 @@ using Engine.Platform;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
 
@@ -410,7 +411,7 @@ public static class SpawningTests
         Check.Equal(Spawning.LetGoAfter - 1, farOne.FarFor, "Each tick far away is counted.");
 
         // What it has counted is kept by a save, to the bit.
-        (List<Mob> back, _) = global::Game.Saves.ThingsJson.ReadThings(global::Game.Saves.ThingsJson.Things([farOne], []), new JsonNotes(), "test", () => 99, () => 99);
+        (List<Mob> back, _) = ThingsJson.ReadThings(ThingsJson.Things([farOne], []), new JsonNotes(), "test", () => 99, () => 99);
         Check.That(back[0].Roaming && back[0].FarFor == farOne.FarFor && Hashing.Mob(0, back[0]) == Hashing.Mob(0, farOne),
             "Whether it roams and how long it has been far come back from a save.");
 
@@ -436,5 +437,133 @@ public static class SpawningTests
         Check.That(!s.Mobs.All.Contains(leftOne) && !kept.Contains(leftOne), "A roaming creature in a chunk put away is let go with it.");
         Check.That(kept.Contains(keptOne) && kept.Contains(spawned), "A guardian and a creature of /spawn in a chunk put away are kept with it.");
         Check.Equal(3, s.Spawning.LetGo, "It is counted with those let go.");
+    }
+    // Steps a session and hands each creature the director brought to `came` on the tick it came, then lets it go.
+    static void Watch(GameSession s, int ticks, Action<Mob> came)
+    {
+        for (int t = 0; t < ticks; t++)
+        {
+            int next = s.Mobs.NextId;
+            s.Step();
+            foreach (Mob mob in s.Mobs.All.Where(m => m.Id >= next && m.Roaming).ToList())
+            {
+                came(mob);
+                s.Mobs.LetGo(mob);
+            }
+        }
+    }
+
+    static void Go(GameSession s, string where)
+    {
+        s.Orders.Add(Order.Command(where));
+        s.Step();
+        while (s.Generation.Waiting > 0) s.Step();
+    }
+
+    [Test]
+    public static void TheGamesLinesBringTheirCreaturesWhereTheySay()
+    {
+        // The game's own lines, each with a roll of 1 and no wait: what they say is tested, not how often.
+        WorldTables eager = WorldTables.Game with { Spawns = [.. Spawns.All.Select(r => r with { OneIn = 1, After = 0 })] };
+        GameSession s = NewGame.Start(1, tables: eager);
+        Plan plan = s.Generation.Plan!;
+        int hollows = plan.Rules.IndexOf("hollows"), mossdeep = plan.Rules.IndexOf("mossdeep"), cinderways = plan.Rules.IndexOf("cinderways");
+        var seen = new Dictionary<string, int>();
+        void Came(Mob mob, string where)
+        {
+            (int x, int y) = TileOf(mob);
+            int felt = s.Felt.At(x, y);
+            ushort ground = s.World.GetTile(TileLayer.Ground, x, y);
+            string name = Creatures.Of(mob.Kind.Id).Name;
+            if (felt == hollows)
+            {
+                Check.Equal(Creatures.Mossback, mob.Kind.Id, $"{where}: in the hollows a mossback comes ({x}, {y}).");
+                Check.That(ground is Tiles.EarthGround or Tiles.StoneGround, $"{where}: on earth or stone ({x}, {y}).");
+                Check.That((long)x * x + (long)y * y >= 24 * 24 && !StartRoom.Covers(x, y), $"{where}: beyond 24 tiles of the centre, never in the start room ({x}, {y}).");
+            }
+            else if (felt == mossdeep)
+            {
+                Check.Equal(Creatures.Mossback, mob.Kind.Id, $"{where}: in mossdeep a mossback comes ({x}, {y}).");
+                Check.That(ground is Tiles.Loam or Tiles.EarthGround, $"{where}: on loam or earth ({x}, {y}).");
+            }
+            else
+            {
+                Check.Equal(cinderways, felt, $"{where}: a {name} comes only where a line's biome is felt ({x}, {y}).");
+                Check.Equal(Creatures.Cinderback, mob.Kind.Id, $"{where}: in cinderways a cinderback comes ({x}, {y}).");
+                Check.That(ground is Tiles.Ash or Tiles.StoneGround, $"{where}: on ash or stone ({x}, {y}).");
+            }
+            Check.That(!s.Census.Lit(x, y), $"{where}: on a dark tile ({x}, {y}).");
+            string key = $"{name} in {plan.Rules.Biomes[felt].Kind.Name}";
+            seen[key] = seen.GetValueOrDefault(key) + 1;
+        }
+        Watch(s, 30 * 60, mob => Came(mob, "The first area"));
+        Go(s, "/go mossdeep");
+        Watch(s, 20 * 60, mob => Came(mob, "Mossdeep"));
+        Go(s, "/go cinderways");
+        Watch(s, 20 * 60, mob => Came(mob, "Cinderways"));
+        Console.WriteLine($"  spawning: the game's lines, rolls of 1: {string.Join(", ", seen.Select(kv => $"{kv.Value} {kv.Key}"))}");
+        Check.That(seen.GetValueOrDefault("mossback in hollows") > 0 && seen.GetValueOrDefault("mossback in mossdeep") > 0 && seen.GetValueOrDefault("cinderback in cinderways") > 0,
+            "Each line brought its creature where it says.");
+    }
+
+    [Test]
+    public static void AStructuresLineHoldsAcrossASaveAndAnOpening()
+    {
+        // A dark den in every plot of a test biome, and a line that brings mossbacks only inside one.
+        StructureKind den = new()
+        {
+            Name = "test-den", Title = "Test den", Form = StructureForm.Stamp,
+            Sites = [new() { Biome = "slate-test", OneIn = 1 }],
+            Rows = ["%%%%%%%%%", "%GGGGGGG%", "%GGGGGGG%", "%GGG@GGG%", "%GGGGGGG%", "%GGGGGGG%", "%%%%+%%%%"],
+        };
+        WorldTables tables = TestTables.Ringed(1, TestTables.Earthy with { Share = 2 }, TestTables.Slate) with
+        {
+            Structures = [den],
+            Spawns = [new() { Creature = "mossback", Biome = "", Structure = "test-den", GroupMost = 2, OneIn = 1, Cap = 4, Crowd = 8 }],
+        };
+        var plan = new Plan(1, tables);
+        int kind = plan.Structures.IndexOf("test-den");
+        Laid target = plan.PlacedIn(-TestTables.RingOuter, -TestTables.RingOuter, TestTables.RingOuter, TestTables.RingOuter).First();
+        (double standX, double standY) = ((target.Go.X - 37 + 0.5) * TS, (target.Go.Y + 0.5) * TS);
+
+        // A run that stands the player 37 tiles from a den and forgets the plots every tick.
+        void Run(GameSession s, int from, int to, Action<Mob>? came = null)
+        {
+            for (int tick = from; tick < to; tick++)
+            {
+                if (tick == 0) s.Player.StandAt(standX, standY);
+                s.Generation.Plan!.ForgetPlots();
+                int next = s.Mobs.NextId;
+                s.Step();
+                if (came != null)
+                    foreach (Mob mob in s.Mobs.All.Where(m => m.Id >= next)) came(mob);
+            }
+        }
+        const int At = 900, End = 2400;
+        GameSession straight = NewGame.Start(1, tables: tables);
+        ulong atHash = 0;
+        int inDens = 0;
+        Run(straight, 0, At, mob =>
+        {
+            (int x, int y) = TileOf(mob);
+            Check.Equal(kind, straight.Generation.Plan!.StructureAt(x, y), $"A mossback came at ({x}, {y}), inside a den.");
+            inDens++;
+        });
+        atHash = straight.Hash();
+        Run(straight, At, End);
+        ulong end = straight.Hash();
+        Check.That(inDens > 0, $"Mossbacks came inside dens ({inDens}).");
+
+        using var temp = new TempFolder("spawning");
+        var storage = new Storage(temp.Folder);
+        OpenedWorld first = SavedGame.Begin(storage, 1, "w", tables: tables);
+        Run(first.Session, 0, At);
+        Check.Equal(atHash, first.Session.Hash(), "A world being saved plays as one never saved.");
+        Check.That(first.Saving.SaveNow().Done, "It is saved.");
+        first.Dispose();
+        using OpenedWorld again = SavedGame.Open(storage, "w", 2, tables);
+        Check.Equal(atHash, again.Session.Hash(), "Opened again, it is the world played straight through, its plots not yet planned.");
+        Run(again.Session, At, End);
+        Check.Equal(end, again.Session.Hash(), "Saved, opened and played on, a structure's line ends as one played straight through.");
     }
 }

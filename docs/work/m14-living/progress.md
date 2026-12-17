@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 7: m12's life rules retired, and the suite with the director on.
+Step 8: the bounds and the walk.
 
 ## Done
 
@@ -55,6 +55,22 @@ Step 7: m12's life rules retired, and the suite with the director on.
   quiet means nothing comes), `Mob.FarFor` (saved as `farFor`, hashed), `Keeping.Away` lets roaming creatures go,
   `Spawning.LetGo` counts both. Decision 0063. Test 14 (`ARoamingCreatureFarAwayIsLetGo`, with both fields through
   `ThingsJson`); `CapsAndCrowdsHold` now watches 1,150 ticks so that its two far roaming creatures are still there.
+  Commit be95860. 456 green.
+- Step 7: m12's life rules retired; version 40. `LifeRule.cs`, `Living.cs`, `BiomeKind.Life`, `BiomeRule.Life`, the
+  life salts and rolls gone; `BiomeKind.Native` (hollows and mossdeep mossback, cinderways cinderback, bands none),
+  resolved and refused in `BiomeRules`; `Life.In` keeps the chambers' creatures and the structures' guardians.
+  `Plan.GenVersion` 40, `GenTests.PinnedAt` 40, `HowToPin` names the ranges; the golden hashes pinned again; the golden
+  text files compared byte for byte and unchanged (tiles did not move). `NewGame.Start`, `SavedGame.Begin`/`Open`/
+  `Continue` and `WorldJson.Read` take `tables`. The table-files list of the maths test gains `FeltRule.cs` and
+  `FeltOver.cs` and loses `LifeRule.cs`; the tables test refuses a native creature that is not, and five bad felt
+  lines. Tests: `LifeTests.GenerationPutsOnlyWhatAPlaceIsBuiltToHold` (17, replacing m12's two life tests),
+  `SavingTests` (18, with a line that comes at once: creatures came and were let go), `SpawningTests` 18a (the game's
+  lines with rolls of 1: 43 mossbacks in the hollows, 47 in mossdeep, 34 cinderbacks in cinderways, each where its
+  line says) and 13a (dens in every plot of a test biome, the plots forgotten every tick, saved and opened).
+  **The suite with the director on:** made quiet: `LifeTests.WhatAStructureHoldsIsPutThereOnce` (it counts mossbacks
+  near a barrow; it also counts only those that do not roam). Moved: none. No other test failed or changed its
+  numbers; the films of the ring (`BiomeFilmTests`, `StructureFilmTests`) were looked at: the ring has no wandering
+  creatures in view now, as the band keeps them out of it.
 
 ## Next
 

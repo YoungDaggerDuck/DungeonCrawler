@@ -30,6 +30,8 @@ public static class Biomes
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4, Salt = 0x570B },
                 new() { Object = "loose-stones", Where = LooseWhere.AwayFromWalls, OneIn = 30, Salt = 0x51A8 },
             ],
+            // Its chambers hold mossbacks, and so would a place for a creature of a structure laid in it.
+            Native = "mossback",
             // Felt from its earth and stone, a wall with its ground under it counting twice, and its roots.
             Felt = new() { Counts = [("earth-wall", 1), ("earth-ground", 1), ("stone-wall", 1), ("stone-ground", 1), ("roots", 2)], AtLeast = 900, Rank = 1 },
         },
@@ -57,7 +59,7 @@ public static class Biomes
                 new() { Object = "roots", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 25 },
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
-            Life = [new() { Creature = "mossback", OneIn = 500 }],
+            Native = "mossback",
             Hollows = new() { Count = 3, Smallest = 4, Largest = 7 },
             // Felt from its mossrock and loam, and strongly from glowcaps: sixty grown in the first area make it.
             Felt = new() { Counts = [("mossrock-wall", 1), ("loam", 1), ("glowcap", 8)], AtLeast = 480, Rank = 2 },
@@ -77,7 +79,7 @@ public static class Biomes
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "basalt-wall", OneIn = 6 },
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
-            Life = [new() { Creature = "cinderback", OneIn = 350 }],
+            Native = "cinderback",
             Hollows = new() { Count = 2, Smallest = 3, Largest = 5, PatchOneIn = 3 },
             Felt = new() { Counts = [("basalt-wall", 1), ("ash", 1)], AtLeast = 600, Rank = 2 },
         },

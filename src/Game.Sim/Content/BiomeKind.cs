@@ -1,6 +1,6 @@
 // A kind of biome: one line of the table in Biomes.cs (decision 0046). It is data only, naming other content by
 // string: the zone of the world it is in and its share of it, its rock and grounds, what of it is open, its
-// pits, what lies loose on it, what lives in it, the hollows its plots plan, and what makes a place feel like it
+// pits, what lies loose on it, its native creature, the hollows its plots plan, and what makes a place feel like it
 // (decision 0060). Generation reads it (Game.Gen's BiomeRules, the passes); the simulation reads how it is felt
 // (Game.Sim's Felt); what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band.
 
@@ -43,8 +43,11 @@ public sealed record BiomeKind
     /// <summary>What lies loose on its open ground, the first rule that applies winning.</summary>
     public LooseRule[] Loose { get; init; } = [];
 
-    /// <summary>What lives in it, put there when a chunk is first made.</summary>
-    public LifeRule[] Life { get; init; } = [];
+    /// <summary>
+    /// Its native creature, by name; "" for none: what a structure's places for a creature ('C') hold when it is laid
+    /// in it (decisions 0052 and 0062). Ordinary creatures come of themselves, by the spawn table (Spawns.cs).
+    /// </summary>
+    public string Native { get; init; } = "";
 
     /// <summary>The hollows a plot whose middle is in it has (decision 0053): none in the first area, whose chambers are the plan's.</summary>
     public HollowRule? Hollows { get; init; }

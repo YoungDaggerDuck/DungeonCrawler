@@ -12,9 +12,10 @@ namespace Game.Sim;
 
 public static class NewGame
 {
-    public static GameSession Start(int seed, IChunkKeeper? keeper = null)
+    /// <summary>A new game of a seed, by the game's tables or, for a test, tables of its own.</summary>
+    public static GameSession Start(int seed, IChunkKeeper? keeper = null, WorldTables? tables = null)
     {
-        var plan = new Plan(seed);
+        var plan = new Plan(seed, tables);
         // The world's tiles come from the plan's own generators. The session's chance is a generator apart,
         // so that what happens in play never changes what the world is.
         var session = new GameSession(new World(seed), new Mulberry32(Hash.Mix(seed, Parts.Session)),

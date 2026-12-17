@@ -31,6 +31,9 @@ What each change added, newest first. Kept up to date with each change.
   roll passes brings its group. Nothing comes on a lit tile, in a lit home the player closed (a fence holds), past a
   cap or into a crowd, or while time passes at once; a beat no line could pass draws nothing, so the first two
   minutes of a new world are as they were.
+- Generation version 40 (decision 0062): the biomes' interim life rules are retired. Generation puts only what a
+  place is built to hold, its chambers' creatures and its structures' guardians, each biome's native creature now a
+  line of its table. Worlds begun before are refused; begin a new world.
 - Roaming creatures let go (decision 0063): what the director brings is let go after 20 s more than 48 tiles from the
   player, or with its chunk when that is put away; what generation put is kept.
 

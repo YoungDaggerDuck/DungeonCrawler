@@ -21,6 +21,7 @@
 
 using Engine;
 using Engine.Platform;
+using Game.Content;
 using Game.Gen;
 using Game.Sim;
 using Game.Worlds;
@@ -87,9 +88,11 @@ public static class SavedGame
     /// <summary>
     /// A new world of a seed, begun in a folder of its own and saved at once, with what a new player carries.
     /// The name is the folder's; a free one is found if none is given. WorldInUseException if a world of that
-    /// name is open in another copy of the game; WorldUnavailableException if its folder cannot be written.
+    /// name is open in another copy of the game; WorldUnavailableException if its folder cannot be written. It is
+    /// played by the game's tables, or a test's own.
     /// </summary>
-    public static OpenedWorld Begin(Storage storage, int seed, string? name = null, string? notice = null, string? detail = null)
+    public static OpenedWorld Begin(Storage storage, int seed, string? name = null, string? notice = null, string? detail = null,
+        WorldTables? tables = null)
     {
         name ??= FreeName(storage);
         string folder = FolderOf(storage, name);
@@ -99,7 +102,7 @@ public static class SavedGame
         try
         {
             var regions = new Regions(Path.Combine(folder, RegionsFolder), latestSave: 0);
-            GameSession session = NewGame.Start(seed, regions);
+            GameSession session = NewGame.Start(seed, regions, tables);
             var saving = new Saving(session, regions, folder, latestSave: 0, Plan.GenVersion, Now(), hold);
             var told = new List<string>();
             var details = new List<string>();
@@ -126,22 +129,23 @@ public static class SavedGame
     /// The world kept under a name, as it was last saved; or, if it cannot be read, a new world of the seed
     /// given, begun in a folder of its own, with the player told why. WorldUnavailableException if it cannot
     /// be opened now though nothing says it is lost (WorldInUseException if another copy of the game has it
-    /// open), or if another version of the game made it: then nothing of it is changed.
+    /// open), or if another version of the game made it: then nothing of it is changed. It is played by the game's
+    /// tables, or a test's own, which must be the tables it was saved with.
     /// </summary>
-    public static OpenedWorld Open(Storage storage, string name, int newSeed)
+    public static OpenedWorld Open(Storage storage, string name, int newSeed, WorldTables? tables = null)
     {
-        if (!Exists(storage, name)) return Begin(storage, newSeed, notice: $"There was no world '{name}' to go on with, so a new world was begun.");
+        if (!Exists(storage, name)) return Begin(storage, newSeed, notice: $"There was no world '{name}' to go on with, so a new world was begun.", tables: tables);
         string folder = FolderOf(storage, name);
         FileStream hold = Hold(name, folder, beginning: false);
         OpenedWorld Instead(string notice, string? detail)
         {
             hold.Dispose();
-            return Begin(storage, newSeed, notice: notice, detail: detail);
+            return Begin(storage, newSeed, notice: notice, detail: detail, tables: tables);
         }
 
         try
         {
-            return Opening(name, folder, hold, Instead);
+            return Opening(name, folder, hold, Instead, tables);
         }
         catch
         {
@@ -182,13 +186,13 @@ public static class SavedGame
 
     // The rest of Open, with the world's lock held: let go of by Instead if a new world is begun instead, or
     // handed to the world's Saving. A file that cannot be read just now is no reason to begin another world.
-    static OpenedWorld Opening(string name, string folder, FileStream hold, Func<string, string?, OpenedWorld> Instead)
+    static OpenedWorld Opening(string name, string folder, FileStream hold, Func<string, string?, OpenedWorld> Instead, WorldTables? tables)
     {
         string notNow = $"The world '{name}' could not be read just now. Its files were left as they are.";
         Loaded<SavedWorld> loaded;
         try
         {
-            loaded = Trying(() => Storage.Read(Path.Combine(folder, WorldFile), WorldJson.Read), e => new WorldUnavailableException(name, notNow, e.Message));
+            loaded = Trying(() => Storage.Read(Path.Combine(folder, WorldFile), bytes => WorldJson.Read(bytes, tables)), e => new WorldUnavailableException(name, notNow, e.Message));
         }
         catch (NotSupportedException e)
         {
@@ -324,10 +328,10 @@ public static class SavedGame
     /// saved most lately; and if there is none, begins a new world of the seed given. WorldUnavailableException
     /// if that world cannot be opened, or begun, now.
     /// </summary>
-    public static OpenedWorld Continue(Storage storage, string? lastWorld, int newSeed)
+    public static OpenedWorld Continue(Storage storage, string? lastWorld, int newSeed, WorldTables? tables = null)
     {
         string? name = !string.IsNullOrEmpty(lastWorld) && IsName(lastWorld) && Exists(storage, lastWorld) ? lastWorld : MostRecent(storage);
-        return name != null ? Open(storage, name, newSeed) : Begin(storage, newSeed);
+        return name != null ? Open(storage, name, newSeed, tables) : Begin(storage, newSeed, tables: tables);
     }
 
     /// <summary>

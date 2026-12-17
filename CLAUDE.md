@@ -240,8 +240,8 @@ files that show them. A new pattern is written into it in the same pull request.
   another format or generation, or with a region file of a later format, throws `AnotherVersionException` (a
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
-  written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13 from 20), a new
-  number for each push that changes what generation makes.
+  written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
+  59, decision 0062), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -280,11 +280,11 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 27** (decisions 0037, 0046, 0047, 0049, 0052 to 0054): the first area with its roots and
+- **Generation is version 40** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062): the first area with its roots and
   loose stones from the rock beside them, two shrines, placed by cost and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
-  caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
-  field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
+  caverns over loam, lit by glowcaps, where mossbacks come) and cinderways (narrow ways in basalt over ash, by a ridged
+  field: dark, where cinderbacks come) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
   borders; the great wall of deeprock without end. Generation runs on the main thread (decision 0051): a chunk's
   median is under 2 ms in every biome (`GenCostTests`), a walk through every biome keeps every tick's work and
   time in bounds (`WorldWalkTests`), and `Generation.Farthest` stays within the reach of decision 0048. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
@@ -293,12 +293,12 @@ files that show them. A new pattern is written into it in the same pull request.
   by rules a test holds: a planned torch stands on any tile open once the ways are done, on its floor (a torch
   beats a pit: 2,000 seeds); a pit only in the cave's own pockets; the start room overrules all in its
   rectangle but `?`, and nothing lies loose anywhere in it (600 seeds); a loose rule applies when its condition
-  and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What lives in a
-  chunk is `Life.In(plan, chunk)`, put there when it is first made: the plan's creatures, then its biomes'
-  life rules on its open tiles (interim, decision 0049: milestone 14's spawn director takes over ordinary
-  creatures, so do not extend the life rules); a biome's light is what it lays loose that glows. A creature may wear another's
+  and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What generation puts
+  living in a chunk is `Life.In(plan, chunk)`, when it is first made: only what a place is built to hold, the plan's
+  creatures in its chambers, then its structures' guardians (decision 0062; ordinary creatures come of themselves);
+  a biome's light is what it lays loose that glows. A creature may wear another's
   figure (`CreatureKind.Figure`) in a palette of its own name (`CreatureArt`). **A biome is a line in a table** (decision 0046,
-  `Content/Biomes.cs`) naming its zone, rock, grounds, rules and life by string; a wall's own ground is its
+  `Content/Biomes.cs`) naming its zone, rock, grounds, rules, native creature and felt line by string; a wall's own ground is its
   tile's `Under`. `new Plan(seed, tables)` resolves the tables once (`BiomeRules`), refusing a name not answered
   with a sentence; the passes read only the resolved rules. **The biome map** (decision 0047, `BiomeMap`): zones
   from the centre out (`WorldShape`), the first area an exact disc, every other edge moved by a warp clamped to
@@ -338,9 +338,9 @@ files that show them. A new pattern is written into it in the same pull request.
   room, which is laid last. Nothing lies loose inside a structure but on its `?`. Where structures stand is decided
   from the seed alone before any chunk asks (decision 0053: the first area's by the plan, by cost, `Plan.Sites.cs`,
   their doors joined by `Joining`), and the plan's lists (`Plan.Placed`) say what was placed, never what is there
-  now. A `C` is a place for a creature, kept for milestone 14's spawner and guardians; the creature it holds is the
-  biome's native one (`BiomeRule.Native`), resolved in `BiomeRules` and nowhere else, put there by `Life.In` when its
-  chunk is first made, after the plan's creatures and before the biome's life rules. `/go` and `/find` take a
+  now. A `C` is a place for a creature, a guardian; the creature it holds is the
+  biome's native one (`BiomeKind.Native`, resolved as `BiomeRule.Native`), resolved in `BiomeRules` and nowhere else, put there by `Life.In` when its
+  chunk is first made, after the plan's creatures (a guardian: it never roams). `/go` and `/find` take a
   structure's name too (`Commands.Structures.cs`): the nearest of its kind that generation placed, within five plots;
   `/find` says when its tiles are not as it laid them.
 - **Past the first area the world is planned in plots** (decision 0053, `Plots`, `Plot`): squares of 64 tiles, each

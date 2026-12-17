@@ -1,5 +1,5 @@
 // A biome, resolved for generation (BiomeRules.cs): its tiles by id, its rules of noise as fields with their
-// salts, what lies loose and what lives there, and how it is felt, worked out once from its BiomeKind.
+// salts, what lies loose, its native creature and how it is felt, worked out once from its BiomeKind.
 
 using Game.Content;
 
@@ -34,14 +34,12 @@ public sealed record BiomeRule
     /// <summary>Its light, as a structure lays it (Letters' L): the first thing it lays loose that glows, else a torch.</summary>
     public ushort Light { get; init; } = Tiles.Torch;
 
-    public Living[] Life { get; init; } = [];
-
     /// <summary>The hollows a plot whose middle is in it has, if any (Plot.cs).</summary>
     public HollowRule? Hollows { get; init; }
 
     /// <summary>
-    /// Its native creature, by id (0 for none): what a structure's places for a creature ('C') hold when laid in it.
-    /// Resolved in one place, BiomeRules, so that milestone 14's spawn director can change it in one line.
+    /// Its native creature, by id (0 for none): what a structure's places for a creature ('C') hold when laid in it,
+    /// from its line of the table (BiomeKind.Native), resolved in BiomeRules alone.
     /// </summary>
     public ushort Native { get; init; }
 

@@ -89,14 +89,11 @@ public sealed class BiomeRules
                 salts.Add(($"{kind.Name}.loose.{rule.Object}", salt, 1));
                 loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt));
             }
-            var life = new List<Living>();
-            foreach (LifeRule rule in kind.Life)
+            ushort native = Creatures.None;
+            if (kind.Native.Length > 0)
             {
-                if (Creatures.Named(rule.Creature) is not { } creature) throw Refused($"The biome '{kind.Name}' names the creature '{rule.Creature}', which there is none of.");
-                if (rule.OneIn < 1) throw Refused($"A life rule of the biome '{kind.Name}' lives one in at least 1.");
-                int salt = SaltOf(rule.Salt, kind.Name, $"life.{rule.Creature}", roles);
-                salts.Add(($"{kind.Name}.life.{rule.Creature}", salt, 1));
-                life.Add(new Living(creature.Id, rule.OneIn, salt));
+                if (Creatures.Named(kind.Native) is not { } creature || creature.Id == Creatures.None) throw Refused($"The biome '{kind.Name}' names the native creature '{kind.Native}', which there is none of.");
+                native = creature.Id;
             }
 
             if (kind.Hollows is { } hollows)
@@ -131,11 +128,10 @@ public sealed class BiomeRules
                 SeamWall = seamWall, SeamGround = seamWall == 0 ? Tiles.None : UnderOf(seamWall, kind.Name), Seam = Resolve(kind.Seam, "seam"),
                 Ground = Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground"), PatchGround = patch, Patch = Resolve(kind.Patch, "patch"),
                 Open = Resolve(kind.Open, "open"), Pits = Resolve(kind.Pits, "pits"),
-                Loose = [.. loose], Life = [.. life], Hollows = kind.Hollows,
+                Loose = [.. loose], Hollows = kind.Hollows,
                 Light = loose.FirstOrDefault(l => Tiles.Of(l.Object).Light != null)?.Object ?? Tiles.Torch,
-                // A biome's native creature is the one its first life rule puts there (interim, decision 0049): the one
-                // place a structure's 'C' is resolved to a creature, which milestone 14 changes here.
-                Native = life.Count > 0 ? life[0].Creature : (ushort)0,
+                // The one place a structure's 'C' is resolved to a creature (decision 0062).
+                Native = native,
                 Felt = felt,
             });
         }
