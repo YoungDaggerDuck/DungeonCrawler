@@ -13,6 +13,12 @@ chunk is made first, reachable by walking and digging only what the player can b
 ground round it). A new natural place is a definition, not new code: its shape grown by rules (rings of water,
 shore, grass, flowers; trees scattered by rule; light where it glows), its tiles, its creatures and its sound.
 
+The owner, again (17 December 2026): "While the game is 'underground' per se, some places like groves,
+meadows, etc. should almost feel like you got outside! And the above then maybe back 'under ground' feel! It's
+like a cohesive world containing it all!" So some of these places feel almost out of doors: broad, bright with a
+light from above, green, with open-air sound. Walking out of them feels like going underground again. That is at
+the heart of this milestone.
+
 They should make the world feel alive and varied:
 - light of their own where it fits (a glowing grove, a shaft of light at an oasis);
 - ambient sound (water at a pond, wind in blossoms), through m11's soundscape;

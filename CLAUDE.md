@@ -12,6 +12,11 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   build it as written. **[model]** is behaviour to match. **[new]** is a starting design: it may be improved,
   with a decision record first. If something cannot work as written, do the nearest thing that keeps the
   guide's rules (§2) and record why.
+- **One cohesive world, mostly underground.** The owner's words (17 December 2026): "While the game is
+  'underground' per se, some places like groves, meadows, etc. should almost feel like you got outside! And the
+  above then maybe back 'under ground' feel! It's like a cohesive world containing it all!" So some places are
+  open, bright and green, as if out of doors, and leaving them feels like going under again. Light, sound and
+  music carry the change.
 - The game it should look and play like most is a top-down cave sandbox (the guide's "model"); the owner also
   names side-view and farming sandboxes as inspiration. Inspiration only: nothing is copied from any game.
 - **Where a decision record changes what the guide says, the record is what the code follows.** So far:
