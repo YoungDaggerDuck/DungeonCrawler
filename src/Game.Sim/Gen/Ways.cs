@@ -30,7 +30,7 @@ public static class Ways
             IReadOnlyList<Key> keys = plan.Keys;
             for (int i = 0; i < keys.Count && !planned; i++)
             {
-                if (!Covers(keys[i].Way, x, y, 1.1)) continue; // a box round it as far as it can wander first
+                if (!Covers(keys[i].Way, x, y, MostWander)) continue; // a box round it as far as it can wander first
                 if (double.IsNaN(wander)) wander = Wander(plan, x, y);
                 planned = Covers(keys[i].Way, x, y, wander);
             }
@@ -63,14 +63,30 @@ public static class Ways
             IReadOnlyList<Passage> passages = plan.Passages;
             for (int i = 0; i < passages.Count && !planned; i++)
                 planned = Covers(passages[i], x, y, wander);
+            // The ground round the first area's structures, and the clearings before their doors (Clearing.cs).
+            IReadOnlyList<Chamber> clearings = plan.Clearings;
+            for (int i = 0; i < clearings.Count && !planned; i++)
+                planned = Covers(clearings[i], x, y, wander);
+            IReadOnlyList<Laid> placed = plan.Placed;
+            for (int i = 0; i < placed.Count && !planned; i++)
+                planned = placed[i].Hugs(x, y, wander);
         }
         if (!planned) return;
         cell.Planned = true;
         cell.OpenOnto(floor);
     }
 
+    /// <summary>The most the wander moves an edge, out or in.</summary>
+    public const double MostWander = 1.1;
+
+    /// <summary>How far a passage's edge reaches past half its width before the wander, and the share of the wander that moves it.</summary>
+    public const double PassagePad = 0.35, PassageShare = 0.3;
+
+    /// <summary>The farthest a chamber's (or a hollow's, or a clearing's) edge reaches past its radius, and a passage's past half its width.</summary>
+    public const double ChamberWanders = MostWander, PassageWanders = PassagePad + PassageShare * MostWander;
+
     /// <summary>How far an edge wanders here: chambers, hollows and passages are not circles and straight lines. One field for the whole world.</summary>
-    public static double Wander(Plan plan, int x, int y) => (Noise.VNoise(x / 3.0, y / 3.0, plan.Seed ^ Parts.Wander) - 0.5) * 2.2;
+    public static double Wander(Plan plan, int x, int y) => (Noise.VNoise(x / 3.0, y / 3.0, plan.Seed ^ Parts.Wander) - 0.5) * 2 * MostWander;
 
     /// <summary>
     /// True if a chamber (or a plot's hollow), its edge moved by so much wander, covers a tile. A box round it as far
@@ -90,7 +106,7 @@ public static class Ways
         int pad = passage.Width / 2 + 2;
         if (x < Math.Min(passage.X0, Math.Min(passage.BendX, passage.X1)) - pad || x > Math.Max(passage.X0, Math.Max(passage.BendX, passage.X1)) + pad ||
             y < Math.Min(passage.Y0, Math.Min(passage.BendY, passage.Y1)) - pad || y > Math.Max(passage.Y0, Math.Max(passage.BendY, passage.Y1)) + pad) return false;
-        double reach = passage.Width / 2.0 + 0.35 + wander * 0.3;
+        double reach = passage.Width / 2.0 + PassagePad + wander * PassageShare;
         return FromSegment(x, y, passage.X0, passage.Y0, passage.BendX, passage.BendY) <= reach ||
             FromSegment(x, y, passage.BendX, passage.BendY, passage.X1, passage.Y1) <= reach;
     }

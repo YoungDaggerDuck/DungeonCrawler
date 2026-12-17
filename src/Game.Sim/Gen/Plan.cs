@@ -71,6 +71,13 @@ public sealed partial class Plan
     /// </summary>
     public IReadOnlyList<Laid> Placed { get; }
 
+    /// <summary>
+    /// The clearings before the doors of the structures placed (Clearing.cs): blobs the Ways pass opens in the first
+    /// area as it opens chambers, two to a door whose way out is ground there. The open ground round each structure is
+    /// asked of it (Laid.Hugs).
+    /// </summary>
+    public IReadOnlyList<Chamber> Clearings { get; }
+
     /// <summary>The key places (Plan.Keys.cs, decision 0054): the gates out of the first area. Their structures are in Placed too.</summary>
     public IReadOnlyList<Key> Keys { get; }
 
@@ -150,9 +157,9 @@ public sealed partial class Plan
             (int ox, int oy) = Outside(door);
             passages.Add(new Passage(door.x, door.y, door.x, door.y, ox, oy, 2));
         }
-        Joining.Join(random, joined, chambers.Select(c => (c.X, c.Y)), CrossesStart, passages);
-        // (Every chamber is far enough from the room for a way to go clear; the rules every world must keep say so for
-        // each golden seed.)
+        // A passage runs only where the Ways pass opens it, a tile off the start room, and where no bend goes clear a
+        // way is sought tile by tile: a chamber is never left out of the cave.
+        Joining.Join(random, joined, chambers.Select(c => (c.X, c.Y)), (x, y) => PassageOpens(x, y, []), FirstArea, passages, seek: true);
 
         // What lives where: the start room's own creature first, then one or two to a chamber.
         random = new Mulberry32(Hash.Mix(seed, Parts.Life));
@@ -177,13 +184,36 @@ public sealed partial class Plan
         PlaceKeys(placed, keys, chambers, passages);
         PlaceSites(placed, chambers, passages);
         JoinSites(placed, joined, passages);
+        var clearings = new List<Chamber>();
+        foreach (Laid laid in placed) Clearing.Add(laid, FirstGround, Seed ^ Parts.Clearings, clearings);
+        Clearings = clearings;
         Placed = placed;
         Keys = keys;
         Passages = passages;
     }
 
-    // True if a straight line between two tiles comes within a tile of the start room.
-    static bool CrossesStart(int x0, int y0, int x1, int y1) => Joining.Crosses(x0, y0, x1, y1, static (x, y) => NearStart(x, y, 1));
+    // True for ground the Ways pass opens for the plan: in the first area, not in its closing edge.
+    bool FirstGround(int x, int y)
+    {
+        BiomeAt at = Map.At(x, y);
+        return at.Zone == 0 && !at.Closing;
+    }
+
+    // The square of tiles the first area's passages are sought in.
+    static readonly (int, int, int, int) FirstArea = (-Radius, -Radius, Radius, Radius);
+
+    /// <summary>
+    /// True for a tile a passage of the first area may run through (Joining.cs): one the Ways pass opens for it, in the
+    /// first area and not in its closing edge; not within a tile of the start room, whose walls would cut it; and not
+    /// within a tile of what a structure placed writes.
+    /// </summary>
+    public bool PassageOpens(int x, int y, IReadOnlyList<Laid> placed)
+    {
+        if (NearStart(x, y, 1) || !FirstGround(x, y)) return false;
+        for (int i = 0; i < placed.Count; i++)
+            if (placed[i].WritesNear(x, y, 1)) return false;
+        return true;
+    }
 
     // A step out of a door, away from the room: where passages to it end.
     static (int X, int Y) Outside((int X, int Y) door)

@@ -9,7 +9,7 @@ namespace Game.Gen;
 
 public sealed record StructureRule
 {
-    public required StructureKind Kind { get; init; }
+    public StructureKind Kind { get; }
 
     /// <summary>Its place in the table of structures.</summary>
     public required int Index { get; init; }
@@ -19,13 +19,21 @@ public sealed record StructureRule
 
     /// <summary>
     /// The number its generator in a plot is drawn with, mixed with the seed and the plot (Plot.cs): the hash of
-    /// "structures." and its name, so that a structure added later moves none of the others.
+    /// "structures." and its name, so that a structure added later moves none of the others. Worked out once.
     /// </summary>
-    public int Generator => Hash.Text($"structures.{Kind.Name}");
+    public int Generator { get; }
 
     /// <summary>The salt of its roll in a plot (one plot in so many) and of its cost there, to break ties.</summary>
-    public int Roll => Hash.Text($"structures.{Kind.Name}.plots");
-    public int Cost => Hash.Text($"structures.{Kind.Name}.cost");
+    public int Roll { get; }
+    public int Cost { get; }
+
+    public StructureRule(StructureKind kind)
+    {
+        Kind = kind;
+        Generator = Hash.Text($"structures.{kind.Name}");
+        Roll = Hash.Text($"structures.{kind.Name}.plots");
+        Cost = Hash.Text($"structures.{kind.Name}.cost");
+    }
 
     /// <summary>How many in one plot in so many it stands in a biome, by the biome's place in the tables; 0 if it does not stand there by plots.</summary>
     public int OneInPlotsOf(int biome)

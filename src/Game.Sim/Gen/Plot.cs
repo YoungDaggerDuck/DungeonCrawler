@@ -39,9 +39,6 @@ public sealed class Plot
     /// <summary>How many tiles apart two structures of a plot stand, across or down.</summary>
     public const int StructuresApart = 4;
 
-    /// <summary>How far the edge of a hollow can reach past its radius, and of a passage past half its width, as the Ways pass wanders them.</summary>
-    public const double HollowWanders = 1.1, PassageWanders = 0.35 + 0.33;
-
     // What it opens lies within this box of tiles; nothing if it opens nothing.
     readonly int boxX0, boxY0, boxX1, boxY1;
     readonly bool opens;
@@ -63,6 +60,9 @@ public sealed class Plot
     /// <summary>The passages that join its doors, its structures' doors and its hollows.</summary>
     public IReadOnlyList<Passage> Passages { get; }
 
+    /// <summary>The clearings before its structures' doors (Clearing.cs), two to a door, blob then lobe.</summary>
+    public IReadOnlyList<Chamber> Clearings { get; }
+
     /// <summary>The structures it places, as they are laid, in the order they were taken.</summary>
     public IReadOnlyList<Laid> Placed { get; }
 
@@ -77,7 +77,8 @@ public sealed class Plot
         var hollows = new List<Chamber>();
         var passages = new List<Passage>();
         var placed = new List<Laid>();
-        (Doors, Hollows, Passages, Placed) = (doors, hollows, passages, placed);
+        var clearings = new List<Chamber>();
+        (Doors, Hollows, Passages, Placed, Clearings) = (doors, hollows, passages, placed, clearings);
         if (!MayHold(plan, X, Y)) return;
         var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, Parts.Plots)));
 
@@ -97,44 +98,51 @@ public sealed class Plot
                 int radius = random.Between(rule.Smallest, rule.Largest);
                 int hx = X + random.Between(radius + 2, last - radius - 2), hy = Y + random.Between(radius + 2, last - radius - 2);
                 bool patch = rule.PatchOneIn > 0 && random.Below(rule.PatchOneIn) == 0;
-                if (!Ground(plan, hx, hy) || placed.Any(l => Plan.FromRect(hx, hy, l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1) <= radius + HollowWanders + 2)) continue;
+                if (!Ground(plan, hx, hy) || placed.Any(l => Plan.FromRect(hx, hy, l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1) <= radius + Ways.ChamberWanders + 2)) continue;
                 hollows.Add(new Chamber(hx, hy, radius, patch));
             }
 
-        // A stub out of each door of a structure, as the start room's doors have, so that a door is never a dead end.
+        // A stub out of each door of a structure, as the start room's doors have, so that a door is never a dead end,
+        // and the clearing before it (every door's fits: Fits says so).
         var outs = new List<(int X, int Y)>();
         foreach (Laid laid in placed)
+        {
             foreach (Door door in laid.Doors)
             {
                 (int ox, int oy) = door.Out(Plan.DoorStep);
                 passages.Add(new Passage(door.X, door.Y, door.X, door.Y, ox, oy, 2));
                 outs.Add((ox, oy));
             }
+            Clearing.Add(laid, (x, y) => Ground(plan, x, y), plan.Seed ^ Parts.Clearings, clearings);
+        }
 
         // And where a key place's way out ends in the plot (decision 0054): joined to its ways like a door.
         List<(int X, int Y)> ends = [.. plan.Keys.Select(k => k.End).Where(e => Inside(e.X, e.Y))];
         List<(int X, int Y)> places = [.. doors, .. outs, .. hollows.Select(h => (h.X, h.Y)), .. ends];
         if (places.Count > 1)
         {
-            // Every bend kept inside the plot (a line between two of its tiles is inside it, a plot being square), and
-            // every passage a tile off its structures.
-            bool Leaves(int x0, int y0, int x1, int y1) =>
-                !Inside(x0, y0) || !Inside(x1, y1) || Joining.Crosses(x0, y0, x1, y1, (x, y) => placed.Any(l => l.WritesNear(x, y, 1)));
-            Joining.Join(random, [places[0]], places.Skip(1), Leaves, passages);
-            for (int i = 0; i < passages.Count; i++)
+            // Every passage inside the plot, on ground it plans and a tile off its structures; a place no bend joins is
+            // a place to join of its own (Joining.cs), so the plot's ways may be more than one. Whether each tile is
+            // ground is asked of the map once: 0 not yet, 1 yes, 2 no.
+            var ground = new byte[Plots.Size * Plots.Size];
+            bool Opens(int x, int y)
             {
-                // A passage that found no way clear went by a bend from the nearest place: brought inside too.
-                Passage p = passages[i];
-                passages[i] = p with { BendX = Math.Clamp(p.BendX, X, X + last), BendY = Math.Clamp(p.BendY, Y, Y + last) };
+                if (!Inside(x, y)) return false;
+                for (int i = 0; i < placed.Count; i++)
+                    if (placed[i].WritesNear(x, y, 1)) return false;
+                int at = (y - Y) * Plots.Size + (x - X);
+                if (ground[at] == 0) ground[at] = Ground(plan, x, y) ? (byte)1 : (byte)2;
+                return ground[at] == 1;
             }
+            Joining.Join(random, [places[0]], places.Skip(1), Opens, (X, Y, X + last, Y + last), passages, roots: true);
         }
 
         // The box round all it opens, as far as their edges can wander.
         (int x0, int y0, int x1, int y1) box = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
-        foreach (Chamber h in hollows) box = Grown(box, h.X, h.Y, h.X, h.Y, h.Radius + HollowWanders);
-        foreach (Laid l in placed) box = Grown(box, l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1, 0);
+        foreach (Chamber h in hollows.Concat(clearings)) box = Grown(box, h.X, h.Y, h.X, h.Y, h.Radius + Ways.ChamberWanders);
+        foreach (Laid l in placed) box = Grown(box, l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1, Clearing.AroundReach - 1);
         foreach (Passage p in passages)
-            box = Grown(box, Math.Min(p.X0, Math.Min(p.BendX, p.X1)), Math.Min(p.Y0, Math.Min(p.BendY, p.Y1)), Math.Max(p.X0, Math.Max(p.BendX, p.X1)), Math.Max(p.Y0, Math.Max(p.BendY, p.Y1)), p.Width / 2.0 + PassageWanders);
+            box = Grown(box, Math.Min(p.X0, Math.Min(p.BendX, p.X1)), Math.Min(p.Y0, Math.Min(p.BendY, p.Y1)), Math.Max(p.X0, Math.Max(p.BendX, p.X1)), Math.Max(p.Y0, Math.Max(p.BendY, p.Y1)), p.Width / 2.0 + Ways.PassageWanders);
         (boxX0, boxY0, boxX1, boxY1) = box;
         opens = hollows.Count > 0 || passages.Count > 0 || placed.Count > 0;
     }
@@ -168,6 +176,11 @@ public sealed class Plot
         }
         for (int i = 0; i < Passages.Count && !open; i++)
             open = Ways.Covers(Passages[i], x, y, wander);
+        // The ground round its structures, and the clearings before their doors (Clearing.cs).
+        for (int i = 0; i < Clearings.Count && !open; i++)
+            open = Ways.Covers(Clearings[i], x, y, wander);
+        for (int i = 0; i < Placed.Count && !open; i++)
+            open = Placed[i].Hugs(x, y, wander);
         return open;
     }
 
@@ -228,7 +241,7 @@ public sealed class Plot
             var random = new Mulberry32(Hash.Bits(Px, Py, Hash.Mix(plan.Seed, rule.Generator)));
             string[] letters = Laid.LettersOf(rule, random);
             int width = letters[0].Length, height = letters.Length;
-            if (width > room || height > room) continue; // larger than a plot holds: a key place's, not a plot's
+            // (None is larger than a plot holds: StructureRules refuses one.)
             for (int t = 0; t < PlaceTries; t++)
             {
                 int x = X + Plots.Reach + random.Below(room - width + 1), y = Y + Plots.Reach + random.Below(room - height + 1);
@@ -250,10 +263,7 @@ public sealed class Plot
         for (int j = laid.Y; j <= y1; j++)
             if (!rule.StandsIn(plan.Map.At(laid.X, j).Biome) || !rule.StandsIn(plan.Map.At(x1, j).Biome)) return false;
         foreach (Door door in laid.Doors)
-        {
-            (int ox, int oy) = door.Out(Plan.DoorStep);
-            if (!Ground(plan, ox, oy)) return false;
-        }
+            if (!Clearing.Fit(door, (x, y) => Ground(plan, x, y))) return false;
         foreach (Laid other in placed)
             if (x1 >= other.X - StructuresApart && laid.X < other.X + other.Width + StructuresApart &&
                 y1 >= other.Y - StructuresApart && laid.Y < other.Y + other.Height + StructuresApart) return false;
@@ -261,7 +271,7 @@ public sealed class Plot
         foreach (Key key in plan.Keys)
         {
             Passage way = key.Way;
-            double clear = way.Width / 2.0 + PassageWanders + 1;
+            double clear = way.Width / 2.0 + Ways.PassageWanders + 1;
             if (Plan.SegmentFromRect(way.X0, way.Y0, way.BendX, way.BendY, laid.X, laid.Y, x1, y1) <= clear ||
                 Plan.SegmentFromRect(way.BendX, way.BendY, way.X1, way.Y1, laid.X, laid.Y, x1, y1) <= clear) return false;
         }

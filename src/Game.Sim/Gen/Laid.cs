@@ -54,7 +54,6 @@ public sealed class Laid
         wall = new ushort[Width * Height];
         obj = new ushort[Width * Height];
         writes = new bool[Width * Height];
-        var doors = new List<Door>();
         var creatures = new List<(int, int)>();
         (int, int)? go = null;
         for (int j = 0; j < Height; j++)
@@ -75,14 +74,10 @@ public sealed class Laid
                     case Letters.Creature:
                         creatures.Add((x + i, y + j));
                         break;
-                    case Letters.Door:
-                        // A door on the edge is a way in, out across that edge; one inside is only ground.
-                        int dx = i == 0 ? -1 : i == Width - 1 ? 1 : 0, dy = j == 0 ? -1 : j == Height - 1 ? 1 : 0;
-                        if ((dx == 0) != (dy == 0)) doors.Add(new Door(x + i, y + j, dx, dy));
-                        break;
                 }
             }
-        Doors = doors;
+        // A door on the edge is a way in, out across that edge; one inside is only ground.
+        Doors = [.. Door.In(letters).Select(d => d.Moved(x, y))];
         Creatures = creatures;
         Go = go ?? (x + Width / 2, y + Height / 2);
     }
@@ -109,6 +104,23 @@ public sealed class Laid
         for (int j = Math.Max(y - within, Y); j <= Math.Min(y + within, Y + Height - 1); j++)
             for (int i = Math.Max(x - within, X); i <= Math.Min(x + within, X + Width - 1); i++)
                 if (writes[(j - Y) * Width + (i - X)]) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// True if a tile is in the open ground round it (Clearing.cs): within Clearing.Around of a tile it writes, the
+    /// edge moved by so much wander. Its own tiles are, and it lays them over the ground opened.
+    /// </summary>
+    public bool Hugs(int x, int y, double wander)
+    {
+        const int reach = Clearing.AroundReach;
+        if (!Near(x, y, reach)) return false;
+        double within = Clearing.Around + wander;
+        if (within < 0) return false;
+        double within2 = within * within;
+        for (int j = Math.Max(y - reach, Y); j <= Math.Min(y + reach, Y + Height - 1); j++)
+            for (int i = Math.Max(x - reach, X); i <= Math.Min(x + reach, X + Width - 1); i++)
+                if (writes[(j - Y) * Width + (i - X)] && (i - x) * (i - x) + (j - y) * (j - y) <= within2) return true;
         return false;
     }
 

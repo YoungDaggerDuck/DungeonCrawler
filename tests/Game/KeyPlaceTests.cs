@@ -83,7 +83,7 @@ public static class KeyPlaceTests
     }
 
     // The tile of a gate's seal: the rimstone wall on the line from its place to stand to its outer door.
-    static (int X, int Y) Seal(Key key)
+    internal static (int X, int Y) Seal(Key key)
     {
         for (int k = 1; k < 20; k++)
         {

@@ -233,7 +233,7 @@ public static class StructureTests
                                 Check.That(other.X > laid.X + laid.Width - 1 + Plot.StructuresApart || laid.X > other.X + other.Width - 1 + Plot.StructuresApart ||
                                     other.Y > laid.Y + laid.Height - 1 + Plot.StructuresApart || laid.Y > other.Y + other.Height - 1 + Plot.StructuresApart, $"{name} stands clear of the one at ({other.X}, {other.Y}).");
                         foreach (Chamber hollow in plot.Hollows)
-                            Check.That(Plan.FromRect(hollow.X, hollow.Y, laid.X, laid.Y, laid.X + laid.Width - 1, laid.Y + laid.Height - 1) > hollow.Radius + Plot.HollowWanders + 2,
+                            Check.That(Plan.FromRect(hollow.X, hollow.Y, laid.X, laid.Y, laid.X + laid.Width - 1, laid.Y + laid.Height - 1) > hollow.Radius + Ways.ChamberWanders + 2,
                                 $"{name}: the hollow at ({hollow.X}, {hollow.Y}) keeps off it.");
                     }
                 }
