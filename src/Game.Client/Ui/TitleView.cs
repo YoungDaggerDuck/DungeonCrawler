@@ -18,7 +18,7 @@ public static class TitleView
     {
         int s = layout.Scale;
         painter.FillRect(0, 0, layout.Width, layout.Height, InterfaceArt.Veil);
-        NoticeView.Draw(painter, lettering, layout, notices, layout.TitleNotices.Bottom);
+        NoticeView.Draw(painter, lettering, layout, notices, layout.TitleNotices.Bottom, layout.Notices.Y);
         if (!menu.NewWorldPage)
         {
             Rect name = layout.TitleName;

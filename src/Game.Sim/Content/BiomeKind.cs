@@ -57,4 +57,10 @@ public sealed record BiomeKind
     /// fallen back to where the map puts it and nothing is felt.
     /// </summary>
     public FeltRule? Felt { get; init; }
+
+    /// <summary>
+    /// The song heard where it is felt, by name; "" for the cave's own (decision 0060). Every biome says "" now: the
+    /// sounds of milestone 11 take it when they come into this line of work, and resolve the name then.
+    /// </summary>
+    public string Song { get; init; } = "";
 }

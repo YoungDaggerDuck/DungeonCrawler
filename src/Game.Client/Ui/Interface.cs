@@ -92,7 +92,11 @@ public sealed partial class Interface
         if (session != null) session.Noted -= Noted;
         session = attached;
         session.Noted += Noted;
+        Place.Reset();
     }
+
+    /// <summary>The name of the biome the player comes into, shown at the top of the window (decision 0060).</summary>
+    public PlaceName Place { get; } = new();
 
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)

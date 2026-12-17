@@ -1,6 +1,6 @@
 // What a frame of the interface costs (decision 0028): with the bag open, stacks in it, a stack lifted, a name
 // shown under the pointer, notes, a notice and the chat's lines about, or with the crafting window open at a
-// workbench, or on the title, a frame of the interface's input and drawing makes nothing new for the collector,
+// workbench, or the name of a place come into showing, or on the title, a frame of the interface's input and drawing makes nothing new for the collector,
 // once the lines are broken and the glyphs made; nor does the
 // window's reading of the hardware. What is counted is the whole of what the frames made, so that a few bytes
 // now and then are not lost in a share a frame. A frame of the window should not make garbage that pauses the
@@ -77,6 +77,20 @@ public static class InterfaceCostTests
         // Each frame the camera looks for the station near too (Playing.Compose).
         long made = Made(renderer, art, h, () => h.Session.Crafting.NearestStation());
         Check.Equal(0L, made, $"{Frames} frames with the crafting window open make nothing new, in bytes all told.");
+    }
+
+    [GpuTest]
+    public static void AFrameNamingAPlaceMakesNothingNew(Renderer2D renderer)
+    {
+        // The name of the biome come into shows at the top (decision 0060): each frame the felt biome is asked where the
+        // player stands, and the name is drawn.
+        var art = new ArtLibrary();
+        var h = new Hands(NewGame.Start(1), art);
+        h.Session.Spawning.Quiet = true;
+        h.For(0.3).Say("/go mossdeep").For(1.05);
+        Check.That(h.Interface.Place.Showing && h.Interface.Place.Text == "Mossdeep", "The name of mossdeep shows.");
+        long made = Made(renderer, art, h);
+        Check.Equal(0L, made, $"{Frames} frames asking the felt biome and naming the place make nothing new, in bytes all told.");
     }
 
     [GpuTest]

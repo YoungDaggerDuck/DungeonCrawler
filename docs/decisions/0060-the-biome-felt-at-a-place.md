@@ -58,6 +58,18 @@ side of it, so a gate's passage through the rimstone would read as the hollows o
 - **`/felt`** (`Commands.Felt.cs`) says the biome felt where the player stands, its score against what it needs, and
   the tiles counted; the others felt there less; or, where none is, what the map says and which came nearest. It
   draws no chance.
+- **How a felt biome shows** (the owner judges):
+  - **Its name** (`Ui/PlaceName.cs`, drawn by `PlaceNameView`): each frame of real time the interface asks the felt
+    biome at the player's tile. Once it has been another for 1 s running (`PlaceName.Hold`), the biome's title shows
+    at the top of the window, centred in the notices' band (`Layout.PlaceName`), in letters twice the interface's
+    size where they fit, for 3 s, then fades over half a second. The hold keeps a border along a chunk's edge from
+    naming the two biomes in turn. A world begun is not named: the first frame settles where it is. Notices move
+    under the name while it shows; the name is drawn only where it fits above any open window, and is in
+    `Layout.Covers`. A frame of it makes nothing new.
+  - **Its song** (`BiomeKind.Song`, "" for the cave's): every biome says "" now. The sounds of milestone 11 are not
+    in this line of work yet; when they come in, `Soundscape` plays the felt biome's song and the name is resolved and
+    tested then (the plan's test 23).
+  - Neither a tint of the light nor an ambience by felt biome is built.
 - The session holds the world's tables and resolved rules (`GameSession.Tables`, `Rules`): its plan's, or for a world
   made by hand those a test gives, else the game's.
 
@@ -74,4 +86,7 @@ side of it, so a gate's passage through the rimstone would read as the hollows o
   mostly of band rock, each felt as rimstone.
 - Tests: `CensusTests`, `FeltTests` (each biome at its middle; a band from its own chunk; the map where nothing is
   felt; the felt map of three seeds; a place built over; rank, strength and table order),
-  `CommandTests.FeltSaysWhatIsFeltHereAndDrawsNoChance`.
+  `CommandTests.FeltSaysWhatIsFeltHereAndDrawsNoChance`, `PlaceNameTests` (after a second, for three, faded by four
+  and a half; no flicker crossing a border every half second), `InterfaceCostTests.AFrameNamingAPlaceMakesNothingNew`.
+- Near a border the name follows the felt biome, not the map: walking from mossdeep over the map's border into
+  cinderways, the name stays "Mossdeep" until the chunks round the player are mostly basalt and ash.

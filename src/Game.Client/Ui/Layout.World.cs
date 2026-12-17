@@ -19,7 +19,7 @@ public sealed partial class Layout
     public bool Covers(Rect r, Open open)
     {
         if ((open & Open.Paused) != 0) return false;
-        if (Hearts.Intersects(r) || Droplets.Intersects(r) || (!NotesWait(open) && Notes.Intersects(r))) return true;
+        if (Hearts.Intersects(r) || Droplets.Intersects(r) || PlaceName.Intersects(r) || (!NotesWait(open) && Notes.Intersects(r))) return true;
         if ((open & Open.Chat) != 0 && (ChatLog.Intersects(r) || ChatField.Intersects(r))) return true;
         if ((open & Open.Crafting) != 0 && (CraftingPanel.Intersects(r) || CraftingGap.Intersects(r))) return true;
         if ((open & Open.Bag) != 0) return BagPanel.Intersects(r) || PagePanel.Intersects(r);

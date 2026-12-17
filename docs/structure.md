@@ -458,6 +458,17 @@ Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/Sp
 `Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `tests/Game/SpawningTests.cs`,
 decisions 0062 and 0063.
 
+### No window shows as far as the band
+
+The simulation says how far from the player things come (`Spawning.Near`); the client keeps every window inside
+that, never the other way round. The camera's scale has a floor that keeps a window with nothing open within
+`Spawning.Shown` tiles of its middle, and the world renderer paints the dark of what is not seen past `Shown` tiles of
+where the player is drawn, for the windows that push the player aside. What is shown of a felt biome (its name) is
+the client's too, worked out each frame from the session and kept on real time.
+Shown by: `src/Game.Client/Rendering/Camera.cs` (`Floor`), `WorldRenderer.cs` (`ShownAround`, `ShownOn`, `Darken`),
+`src/Game.Client/Ui/PlaceName.cs`, `PlaceNameView.cs`, `tests/Game/ViewTests.cs`, `ViewFilmTests.cs`,
+`PlaceNameTests.cs`, decisions 0060 and 0062.
+
 ### A world is a plan, and chunks made from it alone
 
 `new Plan(seed)` decides once what is where: chambers, passages, creatures, as lists that the simulation asks.

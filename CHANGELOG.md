@@ -34,6 +34,10 @@ What each change added, newest first. Kept up to date with each change.
 - Generation version 40 (decision 0062): the biomes' interim life rules are retired. Generation puts only what a
   place is built to hold, its chambers' creatures and its structures' guardians, each biome's native creature now a
   line of its table. Worlds begun before are refused; begin a new world.
+- No window shows the world as far as creatures come (decision 0062): a window wider or taller than 28 tiles each
+  way allows is drawn a step larger (a 32:9 window at 5 where it was 4), and past 28 tiles from the player the world is
+  dark, which shows only with the bag open on a window wider than about 2:1. 4:3 and 16:9 look as they did.
+- The name of a felt biome shows at the top of the window after a second in it, for three, and fades (decision 0060).
 - Roaming creatures let go (decision 0063): what the director brings is let go after 20 s more than 48 tiles from the
   player, or with its chunk when that is put away; what generation put is kept.
 

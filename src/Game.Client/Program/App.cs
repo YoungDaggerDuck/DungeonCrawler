@@ -188,6 +188,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
             View view = playing.View;
             Scene scene = playing.Scene;
             renderer.Begin(screen);
+            // No farther than Spawning.Shown tiles from where the player is drawn is the world shown (decision 0062).
+            world.ShownAround = (scene.PlayerX, scene.PlayerY);
             // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
             world.Draw(view, calm ? 0 : session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights), CollectionsMarshal.AsSpan(scene.Marks));
             playing.Interface.LayoutFor(screen.Width, screen.Height);

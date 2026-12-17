@@ -10,6 +10,7 @@
 //  6  glow            Read    each thing's glow picture, at its owner's depth, unlit
 //  7  halos           Off     a soft disc round each light, added with Lighter
 //  8  marks           Off     what is drawn over the world, unlit: the aimed tile, cracks over what is dug
+//  9  beyond shown    Off     past Spawning.Shown tiles from the player, the dark of what is not seen (decision 0062)
 //
 // (The see-through pass and the interface arrive with their milestones.)
 //
@@ -35,6 +36,7 @@ using Engine.Graphics;
 using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Game.Rendering;
@@ -122,6 +124,28 @@ public sealed class WorldRenderer : IDisposable
 
     /// <summary>For tests: draws the standing pass in an order shuffled by this, to show that the order is free.</summary>
     public Mulberry32? Shuffle { get; set; }
+
+    /// <summary>
+    /// The place, in art pixels, the world is shown round: no farther than Spawning.Shown tiles from it across or down,
+    /// and beyond, the dark of what is not seen (decision 0062). The player's drawn place while a world is played; none
+    /// for a picture that shows all it is given (the title, a film).
+    /// </summary>
+    public (double X, double Y)? ShownAround { get; set; }
+
+    /// <summary>How many art pixels of the dark's edge step down through Palette.Gloom before it is Void, as a top's black does.</summary>
+    public const int DarkSteps = 3;
+
+    /// <summary>
+    /// Where on the screen the world is shown round a place: the square of Spawning.Shown tiles each way, its edges on
+    /// whole art pixels, in window pixels, clipped to the window. Past it, the dark.
+    /// </summary>
+    public static Rect ShownOn(in View view, double x, double y)
+    {
+        const double reach = Spawning.Shown * TS;
+        double left = Math.Max(0, view.SpeckX(x - reach)), top = Math.Max(0, view.SpeckY(y - reach));
+        double right = Math.Min(view.Width, view.SpeckX(x + reach)), bottom = Math.Min(view.Height, view.SpeckY(y + reach));
+        return new Rect(left, top, Math.Max(0, right - left), Math.Max(0, bottom - top));
+    }
 
     public WorldRenderer(World world, Renderer2D renderer, ArtLibrary art)
     {
@@ -367,7 +391,33 @@ public sealed class WorldRenderer : IDisposable
         }
         renderer.Alpha = 1;
 
+        // Pass 9, beyond what is shown: past Spawning.Shown tiles from the player, the world is not seen.
+        if (ShownAround is { } around) Darken(view, around.X, around.Y);
+
         LetGo((cx1 - cx0 + 1) * (cy1 - cy0 + 1), 2 * (cx1 - cx0 + 1 + cy1 - cy0 + 1) + 4);
+    }
+
+    // The dark past the square of the world shown: an art pixel of each of Palette.Gloom's steps, then Void, over
+    // everything of the world, so that no window shows it as far as the band creatures come in. With nothing open the
+    // camera's floor keeps the window inside the square, and this paints nothing.
+    void Darken(in View view, double x, double y)
+    {
+        Rect shown = ShownOn(view, x, y);
+        if (shown.X <= 0 && shown.Y <= 0 && shown.Right >= view.Width && shown.Bottom >= view.Height) return;
+        int s = view.S;
+        renderer.Depth = DepthMode.Off;
+        renderer.Blend = BlendMode.SourceOver;
+        for (int step = 0; step <= DarkSteps; step++)
+        {
+            Rgba colour = step < DarkSteps ? Palette.Gloom[step] : Palette.Void;
+            double grow = step * s, far = step < DarkSteps ? s : Math.Max(view.Width, view.Height);
+            double l = shown.X - grow, t = shown.Y - grow, r = shown.Right + grow, b = shown.Bottom + grow;
+            // A frame a pixel wide round the square, or, last, everything beyond.
+            if (l > 0) renderer.FillRect(l - far, t - far, far, b - t + 2 * far, colour);
+            if (r < view.Width) renderer.FillRect(r, t - far, far, b - t + 2 * far, colour);
+            if (t > 0) renderer.FillRect(l, t - far, r - l, far, colour);
+            if (b < view.Height) renderer.FillRect(l, b, r - l, far, colour);
+        }
     }
 
     // Works out the frame's light over the tiles that can show, from every source that can reach them.

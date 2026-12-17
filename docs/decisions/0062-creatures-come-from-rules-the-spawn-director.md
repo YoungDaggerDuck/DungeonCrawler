@@ -88,6 +88,23 @@ the player? So gameplay is similar in different screens?" The plan for milestone
   as one played straight through. It keeps no state of its own; its counters (`Tried`, `Came`) are a session's, for
   tests. A generator of the director's own (the review's S8, optional) was not taken: the guide says one source, and a
   creature brought moves the other systems' chance anyway once it wanders.
+- **What a window shows** (the owner's steer of 17 December; plan §4.7; the review's S4 answered by it). No window
+  shows the world as far as the band, so no creature is ever seen to appear, whatever the window's size or shape:
+  - **A wider or taller window is drawn a step larger rather than showing more.** `Camera.ScaleFor` is never under
+    `Camera.Floor`, `ceil(w / (2 · 16 · Shown))` and `ceil(h / (2 · 16 · Shown))`, with `Spawning.Shown` 28: with nothing
+    open, no window shows more than 28 tiles from its middle across or down. Zoom steps never take it lower. The
+    interface's scale follows the world's, as it did (`Layout.ScaleFor`). 4:3 and 16:9 windows are drawn as before; a
+    window of 32:9 (3840 × 1080) at 5 where it was 4, and a short wide one (1920 × 620) at 3 where it was 2.
+  - **Past 28 tiles from where the player is drawn, the world is dark** (`WorldRenderer.ShownAround`, given the
+    player's drawn place by the window; `ShownOn`, the last pass): an art pixel of each of `Palette.Gloom`'s greys,
+    then `Palette.Void`, what is not seen, as a top's black fades in. With the bag or the crafting window open the
+    player is drawn in the strip left of the inventory (decision 0027), and the far side of a window wider than
+    about 2:1 shows more than the middle does: that part is dark. With nothing open the dark paints nothing. The
+    title and the films, which pass no place, are drawn whole.
+  - The two tiles between `Shown` and `Near` cover a figure's height above its feet and the frame's easing.
+  - Measured (`ViewTests`): dark with the bag open at 2560 × 1080 (the window would reach 33 tiles), 3440 × 1440
+    (30), 3840 × 1080 (39), 5120 × 1440 (43) and 1920 × 620 (33); nowhere at 4:3 or 16:9, nor with nothing open.
+  - This changes decision 0027's scale on windows wider or taller than the band allows, and nothing else of it.
 - **Generation keeps only what a place is built to hold** (closing decision 0049's interim). The biomes' life rules
   go (`BiomeKind.Life`, `LifeRule`, `Living`, `BiomeRule.Life`, their `*.life.*` salts and the rolls in `Life.In`).
   `Life.In` puts in a chunk, when it is first made, the plan's creatures in its chambers, in the plan's order, then

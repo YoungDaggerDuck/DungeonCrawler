@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 9: what a window shows, and how a felt biome shows.
+Step 10: fresh luck.
 
 ## Done
 
@@ -77,7 +77,20 @@ Step 9: what a window shows, and how a felt biome shows.
   cinderways 3.1 min, 11 came, 3.5 a minute). Decision 0051's bounds hold (mean 0.020 ms, 99 % 0.25 ms). `SpawnCostTests`
   (20): beside a barrow with a structure line first and every roll 1, each beat tries at most 3 and floods at most
   once, nothing between beats (slowest beat's tick 2.7–3.7 ms here); just after an opening the beats plan the plots the
-  structure line asks (0 then 4); `Plan.StructureAt` allocates nothing over 1,000 asks.
+  structure line asks (0 then 4); `Plan.StructureAt` allocates nothing over 1,000 asks. Commit 005f338. 458 green.
+- Step 9: what a window shows, and how a felt biome shows. `Camera.Floor` (never under it, zoom or not);
+  `WorldRenderer.ShownAround`/`ShownOn` and pass 9 (`Darken`: three greys of `Palette.Gloom`, an art pixel each, then
+  `Void`; nothing when the window is inside), set by `App` and `WindowShots` from the scene's drawn player; `PlaceName`
+  (hold 1 s, shows 3 s, fades 0.5 s; a world begun not named; asked each frame in `Interface.Update`), `PlaceNameView`
+  (twice the interface's size where it fits, only above any open window; notices move under it), `Layout.PlaceName`,
+  in `Layout.Covers`; `BiomeKind.Song` ("" everywhere). Tests: `ViewTests` (23a: twelve windows × five states;
+  scales as before at 4:3 and 16:9, 5 at 3840 × 1080, 3 at 1920 × 620; dark only with the bag at 21:9, 32:9 and the
+  short wide window, as the plan's table says), `ViewFilmTests` (23b, GPU: the sheet `build/shots/living/views/`,
+  looked at; and the dark read back as grey, darker grey, black past the square), `PlaceNameTests` (21),
+  `InterfaceCostTests.AFrameNamingAPlaceMakesNothingNew` (22), `CoverTests` with the name's band. Test 23 (the song)
+  waits for milestone 11's sound, which is not in this line of work (risk 9). Looked at the border film: walking from
+  mossdeep over the map's border, the name stays "Mossdeep" while the chunks round are mostly mossdeep's: the felt
+  biome, as decided.
 
 ## Next
 

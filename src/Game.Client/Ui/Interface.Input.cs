@@ -45,6 +45,7 @@ public sealed partial class Interface
         (PauseBegan, SizeChanged) = (false, false);
         Age(seconds);
         if (session == null) return Taken.None;
+        Place.Frame(seconds, session);
         if (!begun)
         {
             // A button already down as the world begins was pressed for something else (the title's Continue, say):

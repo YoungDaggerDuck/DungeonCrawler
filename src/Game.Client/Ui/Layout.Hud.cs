@@ -1,7 +1,8 @@
 // The heads-up display (Layout.cs is the hub): what is shown while no window is open. The hearts in the
 // top-left corner, and the droplets of Glow under them (decision 0033); the hotbar's ten slots along the foot of the window, centred; a line above the hotbar that
 // names what is held; a column of notes in the top-right corner (what was taken up, and the like); and the
-// band at the top between them where notices are (that a save could not be read, say).
+// band at the top between them where the name of a place comes into is shown (PlaceName.cs), with notices under it
+// (that a save could not be read, say).
 
 using Engine;
 using Game.Sim;
@@ -43,6 +44,9 @@ public sealed partial class Layout
     /// <summary>Where notices may be, top centre, clear of the health bar and the notes; how far down they may reach depends on what is open (NoticeBottom).</summary>
     public Rect Notices { get; private set; }
 
+    /// <summary>Where the name of the biome the player comes into is shown: the top of the notices' band, two lines high (decision 0060).</summary>
+    public Rect PlaceName { get; private set; }
+
     // The hotbar row's left and top, in art pixels: the bag's columns stand over it.
     int rowLeft, rowTop;
 
@@ -59,6 +63,7 @@ public sealed partial class Layout
         int from = Edge + VitalsWide + 4, to = gridW - Edge - NotesWide - 4, wide = Math.Max(0, Math.Min(NoticeWidest, to - from));
         int left = Math.Clamp((gridW - wide) / 2, from, Math.Max(from, to - wide));
         Notices = At(left, Edge, wide, rowTop - Gap - Line - Gap - Edge);
+        PlaceName = At(left, Edge, wide, 2 * Line);
     }
 
     /// <summary>How far down notices may reach, in window pixels, with these open: above any window in their way.</summary>

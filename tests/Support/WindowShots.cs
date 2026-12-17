@@ -26,6 +26,7 @@ public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands
         View view = hands.View;
         Scene scene = hands.Playing.Scene;
         renderer.Begin(canvas);
+        world.ShownAround = (scene.PlayerX, scene.PlayerY);
         world.Draw(view, hands.Session.Clock, scene.Movers.ToArray(), scene.Lights.ToArray(), scene.Marks.ToArray());
         int before = renderer.Batches;
         hands.Interface.Draw(renderer, Lettering, art, hands.Playing.Notices, view, hands.Mouse, drawPointer: pointer);
