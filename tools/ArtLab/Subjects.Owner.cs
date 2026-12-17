@@ -97,7 +97,7 @@ public static partial class Subjects
             string name = part.Name["owner-".Length..];
             if (part.Kind == "owner-grass")
             {
-                PixelCanvas grass = GrassPatch(name, 96, 64);
+                PixelCanvas grass = GrassPatch(name, 160, 96);
                 subjects.Add(new Subject(name, "owner", "owner-grass", grass) { Ours = true, Lit = Under(grass, MeanDay), Against = part.Name });
             }
             if (part.Kind != "owner-thing") continue;

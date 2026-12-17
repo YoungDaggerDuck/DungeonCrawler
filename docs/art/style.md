@@ -88,6 +88,9 @@ win. `docs/work/m17-meadow-art/plan.md` §1 and §2 hold every measurement; in s
   spread follow A: its clover, its lumped crowns.
 - **No tone is near black**, though the pictures' own outline greens are: each ramp's darkest step is lifted clear
   (rule 1).
+- **Grass** (decision 0079) is B's warm green (`Palette.Meadow`), mottled with small dark blotches and flecked with
+  tiny bloom, with A's clover in drifts of fat three-leaved leaves, a little bare earth showing through in whole
+  patches, and an edge of blades, lit from the upper left, wherever it meets lower ground.
 - The lab sets each thing of ours beside the owner's (`owner.png`) and a screen beside theirs (`meadow.png`).
 
 ## The rules

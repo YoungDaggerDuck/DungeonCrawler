@@ -48,6 +48,42 @@ public sealed record GroundLook
     /// </summary>
     public int Blades { get; init; }
 
+    // ---- Grass, as the owner drew it (decision 0079). Each is off unless a look says otherwise, so no other ground moves. ----
+
+    /// <summary>
+    /// Small dark patches a tone under the body, a few pixels across: how much of the ground is blotch, from 0 (none)
+    /// to about 255. They are what makes grass mottled where the swaths make it roll.
+    /// </summary>
+    public int Blotches { get; init; }
+
+    /// <summary>Clover: leaves of three leaflets that grow in drifts, a few tiles across, with bare grass between. Nothing for none.</summary>
+    public CloverLook? Clover { get; init; }
+
+    /// <summary>
+    /// Flecks: single pixels of tiny bloom, in the patches where any grow, so many in a thousand pixels there, each in
+    /// one of these tones; flecks near one another are of one tone.
+    /// </summary>
+    public int Flecks { get; init; }
+    public Rgba[] FleckTones { get; init; } = [];
+
+    /// <summary>
+    /// True if the ground ends in blades where it lies over a lower-ranking ground: its edge is toothed, in clumps two
+    /// pixels wide that reach out up to three, their tips lit towards the upper left and in shade away from it. Only
+    /// grass does: an edge of rock is never roughened (decision 0022), and this touches no wall.
+    /// </summary>
+    public bool Fringe { get; init; }
+
+    /// <summary>
+    /// Bare earth showing through, in patches a tile or two across: how many of the places a patch may lie hold one,
+    /// from 0 (none) to 1,024 (all; about a seventh of the ground is then earth), the earth's four tones from dark to
+    /// light, and the tone of earth in the shade of the blades at its edge. Where a
+    /// ground meets another of its own material with another Bare (grass and grass under the sky), the two run into
+    /// each other over half a tile, so no tile's edge shows.
+    /// </summary>
+    public int Bare { get; init; }
+    public Rgba[] BareTones { get; init; } = [];
+    public Rgba BareEdge { get; init; }
+
     /// <summary>For water, its tones by how far out from its bank a pixel lies (TerrainPainter.Water.cs); else nothing.</summary>
     public WaterLook? Water { get; init; }
 

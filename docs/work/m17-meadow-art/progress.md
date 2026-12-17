@@ -5,7 +5,7 @@ are after steps 3, 6, 12 and 15, and the end.
 
 ## Now
 
-Step 2: grass.
+Step 3: the broad tree. Then the first point for review.
 
 ## Done
 
@@ -21,6 +21,17 @@ Step 2: grass.
   - Not as the plan wrote it: the study's parts and `NoMatchAgainstAStudyReference` were for step 13; the test is in
     now, since the lab's refusal is. The study's parts still come at step 13. `owner-edge-*` are of the kind
     `owner-edge` until step 13 makes them `edge`.
+- **Step 2.** Grass (decision 0079). `Palette.Meadow`, `Earth` and four petal ramps; `GroundLook`'s fields and
+  `CloverLook`; `TerrainPainter.Grass.cs` (clover, blotches, flecks, earth in whole patches, `Tooth`); the fringe in
+  `OpenTile`. Round 9 pinned: owner 0.70. Tests: `MeadowArtTests` (`OtherGroundsAreAsTheyWere`,
+  `CloverGrowsInDrifts`, `EarthShowsThroughAtTheEdge`, `GrassEndsInBlades`,
+  `GrassAndGrassUnderTheSkyRunIntoEachOther`, `TheGrassSheet`), each mutated and seen to fail. 619 tests.
+  - Not as the plan wrote it: bare earth is whole patches by a cell, decided by the tile under each patch's middle
+    (within the two tiles read), not a lattice field blended by `Bare`: a field gave specks and slivers, and a
+    per-pixel `Bare` cut patches along the line between the two grasses. `Bare` is of 1,024 (640 and 100), not 26 and
+    6. Teeth are by the place along an edge, not by cells of two by two, which left holes. Patches are off for
+    grass (the blotches take their place). The turfed rock's lightest tone is a little darker, to stand off the new
+    grass. Look at: `build/shots/meadow/grass.png`, `build/artlab/meadow.png`, `owner.png`.
 
 ## Next
 

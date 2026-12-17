@@ -42,8 +42,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
-  clock: designs, trees that sway; and what natural places give back); milestone 17 decision 0077 (the owner's own
-  pictures of a meadow may be followed closely, and only they are matched).
+  clock: designs, trees that sway; and what natural places give back); milestone 17 decisions 0077 (the owner's own
+  pictures of a meadow may be followed closely, and only they are matched) and 0079 (grass: clover in drifts, blotches,
+  flecks, bare earth in whole patches, an edge of blades; adds to 0013).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -232,6 +233,14 @@ files that show them. A new pattern is written into it in the same pull request.
   4). The simulation takes sky ground for lit at once (`Census.Lit`).
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
+- **Grass has fields no other ground has** (decision 0079, `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
+  clover in drifts, blotches, flecks, bare earth, and an edge of blades where it lies over lower ground. Each is off
+  unless a look says otherwise; `MeadowArtTests.OtherGroundsAreAsTheyWere` holds a hash of every other ground. A lattice
+  for a texture must not divide a tile (cells of five, lattices read at thirteen sixteenths), or the lab's `no-repeat`
+  finds a grid. A blade is one length all the way out (`Tooth`, by the pixel's place along the line between two tiles,
+  never by a cell of two by two, which leaves holes). A patch of earth is whole: its middle's tile says whether it is
+  there (`Earth`), so it is never cut along the line between grass and grass under the sky, which differ in `Bare`
+  alone. A test tells a clover leaf from a blade by `TerrainPainter.GrassAt`, not by its tone.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes; run it then (`python3 -I
   tools/artlab/prepare_references.py`) and commit the parts with `parts/cut.json`, or a test says the parts are not

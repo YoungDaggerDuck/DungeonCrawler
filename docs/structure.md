@@ -163,9 +163,11 @@ Ground and walls are not pictures of tiles. `TerrainPainter` paints a rectangle 
 each pixel from its place in the world and the tiles up to two away. Texture is noise of the place; the edge
 between two grounds bulges by a shared field with no grit in it (`Wobble`); the higher-ranking ground reaches
 into the lower and never the other way. What a kind looks like is data: a `GroundLook` or a `WallLook` in
-`TerrainLooks`. The two tests of it are that a place comes out the same whatever is painted with it, and that
+`TerrainLooks`; what one ground alone has (grass: clover in drifts, blotches, flecks, bare earth in whole patches, an
+edge of blades over lower ground) is fields of its look that are off for every other, painted from the place alone in
+a file of its own (`TerrainPainter.Grass.cs`, decision 0079). The two tests of it are that a place comes out the same whatever is painted with it, and that
 a change reaches no further than `TerrainPainter.Reads`.
-Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, decision 0013.
+Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, `tests/Game/MeadowArtTests.cs`, decisions 0013 and 0079.
 
 ### A wall is a block
 

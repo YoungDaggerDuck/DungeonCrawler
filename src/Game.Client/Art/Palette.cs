@@ -59,12 +59,28 @@ public static class Palette
     public static readonly Rgba[] Blossom = Ramp("#3c1a33", "#6e2a4c", "#a44768", "#d4738c", "#f0a6b6", "#fcd8de");
     public static readonly Rgba[] Bloom = Ramp("#2c1a48", "#4a2a78", "#7046a8", "#9c72d0", "#c8a8ec");
 
+    // The meadow, from the owner's own pictures (decisions 0077 to 0079; docs/art/style.md). The tones are the second
+    // picture's, the one of the better colouring, taken back from how they show under the day to how they are in full
+    // white light: yellow in the lights, blue-green in the shade, so that grass and leaf turn hue with the light. They
+    // have more steps than other ramps (the owner's crowns use seven), and no step is near black, though the pictures'
+    // own outline greens are: a picture uses at most five steps of one in any one lump or body.
+    //   Meadow   grass: its shade, its four body tones, clover and clover in the sun, and the palest tip of a blade
+    //   Earth    bare earth showing through grass: a warm pinkish brown
+    public static readonly Rgba[] Meadow = Ramp("#2a4b35", "#42763f", "#508c3e", "#5c9d40", "#6aaa40", "#85bb46", "#a8d154", "#c5d26c");
+    public static readonly Rgba[] Earth = Ramp("#463630", "#58453a", "#6a5446", "#7a6250", "#8c735c");
+    // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
+    public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
+    public static readonly Rgba[] Daisy = Ramp("#dcd3cc", "#f7f3f0", "#ffffff");
+    public static readonly Rgba[] Rose = Ramp("#bb6b7e", "#d489a1", "#fbb3d2", "#ffd1ee");
+    public static readonly Rgba[] Spire = Ramp("#344e83", "#4969ac", "#6d8bd6", "#9fbbff", "#c3e7ff");
+
     /// <summary>Every ramp, by name: for the art lab, which checks that pictures keep to them.</summary>
     public static readonly (string Name, Rgba[] Steps)[] Ramps =
     [
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
         ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
         ("water", Water), ("spring", Spring), ("silt", Silt), ("blossom", Blossom), ("bloom", Bloom),
+        ("meadow", Meadow), ("earth", Earth), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire),
     ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];

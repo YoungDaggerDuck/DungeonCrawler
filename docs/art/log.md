@@ -3,6 +3,46 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 9: grass (2026-12-18, pinned)
+
+Milestone 17, step 2 (decision 0079). Grass repainted to the owner's pictures: B's tones, A's clover.
+
+| Group | Round 8 | Round 9 |
+| --- | --- | --- |
+| terrain | 0.98 | 0.98 |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+| owner | 0.65 | 0.70 |
+
+**The passes, and what the eye said of each** (`build/shots/meadow/grass.png`, the lab's `meadow.png`):
+1. The plan's leaves as written (single pixels round a dark middle) read as rings and wire, not leaves. Leaflets
+   became fat, two pixels by two, the upper-left one in the sun.
+2. A drift a tone darker under its leaves, with dark middles to the leaves, read as scabs with pepper on them. The
+   shade went under and between the leaflets only, a tone under the body: now a drift reads lighter than plain grass,
+   as the owner's does.
+3. Rows of cells five high with a leaf moved a pixel or two showed as rows. Each row is moved across by a shift of its
+   own and a leaf up to four across and two down in its cell.
+4. Bare earth by a threshold on a smooth field was specks beside its blobs ("droppings"); with a slow gate, slivers
+   along the gate. Now whole patches, one to a cell at most, lumpy and toothed, a tile or two across.
+5. The first earth, the plan's first tones, was a bright salmon that read as clay or molehills. Muted to a dark warm
+   soil, nearer the earth under the owner's birches.
+6. Blades by a hash of cells two pixels by two left holes and islands in the edge: a blade changed length half way
+   out. A blade is now one length, by its place along the line between two tiles.
+
+**What the lab said that the eye had missed.**
+- `no-repeat` broke at 6.6 % on one stretch: the blotches' lattice of eight pixels divides a tile. Read at thirteen
+  sixteenths of the place it does not. (The lab's stretches of grass were also only 96 by 64, too few leaves to
+  measure a repeat on: they are 160 by 96 now.)
+- `texture-scale`, the distance at which grass is half as like itself: 0.7 to 0.8 pixels before, 0.8 to 1.1 now,
+  against the owner's 0.9 (A), 2.4 and 3.5 (B). Ours is still finer than B's: its grain is single pixels where B's
+  picture is smooth. Left: at the game's size the grain reads as grass.
+
+**Read with care.** The palette matches were already 1.00 for round 8's grass (a part of grass is mostly one green).
+The score moved by `tone-spread` (0.21 and 0.32 of theirs before; 0.16 and 0.28 now) and the screen's `bright`.
+
+**Left as it is, knowingly.** The screen is brighter than the owner's two (`lit-brightness` 116 against 87 to 103):
+theirs hold trees and a dark edge, and ours is still a lawn. The trees come next.
+
 ## Round 8: the owner's own pictures, and the art as it was (2026-12-18, pinned)
 
 Milestone 17, step 1 (decision 0077). The owner drew the meadow they want, two pictures of their own, to be followed

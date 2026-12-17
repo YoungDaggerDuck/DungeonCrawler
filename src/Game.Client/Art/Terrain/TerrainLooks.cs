@@ -87,28 +87,36 @@ public static class TerrainLooks
             Grain = 110, Patches = 100, PatchShift = 4, DecalTiles = 220,
             Decals = SiltDecals(),
         },
-        [Tiles.Grass] = new GroundLook
-        {
-            // Grass, a little grainier than loam: long soft swaths of longer, lighter grass and of grass in the lee, patches
-            // over them, tufts of blades lit at their tips (some tall), clover, low leaves and now and then a stone. Calm:
-            // nothing in it brighter than a tip of a blade in the sun.
-            Tones = [Rgba.Hex("#357c37"), Rgba.Hex("#428c3b"), Rgba.Hex("#509c3e"), Rgba.Hex("#60ad42")],
-            Edge = Rgba.Hex("#357a3c"), Shadow = Rgba.Hex("#2a5e44"), DeepShadow = Rgba.Hex("#20443f"),
-            Grain = 150, Patches = 110, PatchShift = 4, DecalTiles = 600, Swaths = 130, SwathShift = 6, Blades = 70,
-            Decals = GrassDecals(),
-        },
-        [Tiles.SkyPetalfall] = new GroundLook
-        {
-            // Grass strewn with fallen petals: the grass's tones, swaths and blades, petals for its details.
-            Tones = [Rgba.Hex("#357c37"), Rgba.Hex("#428c3b"), Rgba.Hex("#509c3e"), Rgba.Hex("#60ad42")],
-            Edge = Rgba.Hex("#367f3c"), Shadow = Rgba.Hex("#2a5e44"), DeepShadow = Rgba.Hex("#20443f"),
-            Grain = 150, Patches = 110, PatchShift = 4, DecalTiles = 700, Swaths = 130, SwathShift = 6, Blades = 70,
-            Decals = PetalDecals(),
-        },
+        // Grass, as the owner drew it (decision 0079, docs/art/style.md): the tones of their second picture, clover in
+        // drifts from their first, small dark blotches, flecks of tiny bloom, a little bare earth showing through, and an
+        // edge of blades where it meets lower ground. One grass in the world: the glade's, the grove's and the skywell's
+        // are this too.
+        [Tiles.Grass] = Grass(GrassBare, GrassDecals(), 130),
+        // Grass strewn with fallen petals: the grass itself, petals for its details.
+        [Tiles.SkyPetalfall] = Grass(SkyGrassBare, PetalDecals(), 700),
+    };
+
+    /// <summary>
+    /// How much bare earth shows through grass: more where the day does not reach (the fringe of a place, where the
+    /// grass thins) than under the sky. It is the one thing in which grass and grass under the sky differ.
+    /// </summary>
+    public const int GrassBare = 640, SkyGrassBare = 100;
+
+    static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
+    {
+        Tones = Palette.Meadow[1..5],
+        Edge = Rgba.Hex("#3a6a38"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#213a30"),
+        Grain = 60, Patches = 0, Swaths = 130, SwathShift = 6, Blades = 50, Blotches = 120,
+        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 96, Thickens = 3 },
+        Flecks = 5, FleckTones = [Palette.Daisy[1], Palette.Buttercup[2], Palette.Rose[2], Palette.Spire[3]],
+        Fringe = true,
+        Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],
+        Decals = decals, DecalTiles = decalTiles,
     };
 
     // The grounds open to the sky that are another's open-air kind, and whose look is that one's (decision 0072).
-    static readonly (ushort Sky, ushort Of)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass), (Tiles.SkySilt, Tiles.Silt)];
+    // Grass under the sky is grass with less bare earth showing through (GroundLook.Bare), and in nothing else unlike it.
+    static readonly (ushort Sky, ushort Of, int? Bare)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass, SkyGrassBare), (Tiles.SkySilt, Tiles.Silt, null)];
 
     static readonly Dictionary<ushort, WallLook> walls = new()
     {
@@ -161,7 +169,7 @@ public static class TerrainLooks
         {
             // Rock with turf on its top: a face of moss-grown rock, and the stones of its top in the leaf's greens, darker
             // than the grass and the loam beside it. Laid only by the turfed edge of a place, the owner's to choose.
-            Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#303b25"), Light = Rgba.Hex("#39452b"), Glint = Rgba.Hex("#455333"),
+            Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#303b25"), Light = Rgba.Hex("#39452b"), Glint = Rgba.Hex("#3f4b2f"),
             RimDark = Rgba.Hex("#24452c"), RimLight = Rgba.Hex("#2d5834"),
             Rubble = Rgba.Hex("#5f7a48"),
         },
@@ -175,9 +183,9 @@ public static class TerrainLooks
     {
         for (int i = 0; i < materialById.Length; i++) materialById[i] = (ushort)i;
         foreach (var (kind, look) in grounds) groundById[kind] = look;
-        foreach (var (sky, of) in SkyOf)
+        foreach (var (sky, of, bare) in SkyOf)
         {
-            groundById[sky] = groundById[of];
+            groundById[sky] = bare is { } own ? groundById[of]! with { Bare = own } : groundById[of];
             materialById[sky] = of;
         }
         foreach (var (kind, look) in walls) wallById[kind] = look;
@@ -284,29 +292,22 @@ public static class TerrainLooks
         ];
     }
 
-    // Tufts of two to four blades with light tips, tall tufts with a shadow at their foot, a sprig, clover, low round
-    // leaves, a pebble and a stone half sunk, on grass. The list alternates kinds, so either half of it (DetailOf) holds
-    // tufts, leaves and a stone.
+    // Tufts of two to four blades with light tips and a sprig, on grass: the clover is the grass's own now (CloverLook),
+    // and its larger leaves are a thing that lies on it (the leaf clump). The list alternates, so either half of it
+    // (DetailOf) holds a short tuft and a tall one.
     static Decal[] GrassDecals()
     {
-        var pal = new Pal
-        {
-            { 'D', Rgba.Hex("#2d6a38") }, { 'd', Rgba.Hex("#357a3c") }, { 'm', Palette.Leaf[3] }, { 'l', Palette.Leaf[4] }, { 'L', Palette.Leaf[5] },
-            { 'c', Rgba.Hex("#4f9a4a") }, { 'C', Rgba.Hex("#72b45a") }, { 's', Palette.Stone[3] }, { 'S', Palette.Stone[4] }, { 'k', Palette.Stone[2] },
-        };
+        Rgba[] m = Palette.Meadow;
+        var pal = new Pal { { 'D', m[0] }, { 'd', m[1] }, { 'm', m[4] }, { 'l', m[5] }, { 'L', m[6] }, { 'T', m[7] } };
         return
         [
             new Decal("tuft", ["L.l", "l.m", "mdm"], pal),
-            new Decal("tuft-tall", ["L...L", "l..Ll", "lL.l.", "mlLm.", "mmlmd", ".DDD."], pal),
+            new Decal("tuft-tall", ["T...L", "l..Ll", "lL.l.", "mlLm.", "mmlmd", ".ddd."], pal),
             new Decal("tuft-four", ["L..L", "lL.l", "mlmm", ".dd."], pal),
-            new Decal("leaves", [".CC..", "CccC.", ".cDCC", "..DcD"], pal),
-            new Decal("blades", [".L.", "Ll.", "md.", "d.."], pal),
-            new Decal("stone", [".SS.", "sSSs", "ksskD"], pal),
+            new Decal("blades", [".T.", "Ll.", "md.", "d.."], pal),
             new Decal("sprig", ["l.L", ".m.", ".d."], pal),
-            new Decal("clover", ["C.C", "cCc", ".D."], pal),
-            new Decal("tuft-tall-lean", ["..L..", ".Ll.L", ".l.l.", "lm.m.", "mmlmd", "DDDD."], pal),
+            new Decal("tuft-tall-lean", ["..L..", ".Tl.L", ".l.l.", "lm.m.", "mmlmd", ".ddd."], pal),
             new Decal("tuft-two", ["Ll", "md"], pal),
-            new Decal("pebble", [".S.", "sSd"], pal),
             new Decal("blades-lean", ["..L", ".l.", "md.", "d.L", "..m"], pal),
         ];
     }
@@ -314,7 +315,7 @@ public static class TerrainLooks
     // Fallen petals on grass, single and in small drifts, in two of the blossom's tones.
     static Decal[] PetalDecals()
     {
-        var pal = new Pal { { 'p', Palette.Blossom[4] }, { 'P', Palette.Blossom[5] }, { 'r', Palette.Blossom[3] }, { 'l', Palette.Leaf[4] } };
+        var pal = new Pal { { 'p', Palette.Blossom[4] }, { 'P', Palette.Blossom[5] }, { 'r', Palette.Blossom[3] }, { 'l', Palette.Meadow[5] } };
         return
         [
             new Decal("petal", ["Pp", "pr"], pal),

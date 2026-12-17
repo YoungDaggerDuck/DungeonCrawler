@@ -12,6 +12,11 @@ What each change added, newest first. Kept up to date with each change.
   `palette-missed`, `tone-spread`, `shape-overlap`, with sizes and the lit side shown. No other reference is ever
   matched, and the lab refuses one. Two sheets, `owner.png` and `meadow.png`. Grass and the meadow's tree are scored in
   the new group and shown in `terrain`. Round 8 pins the group with the art as it was: the "before".
+- Grass as the owner drew it (decision 0079): the second picture's warmer tones, clover in drifts three to six tiles
+  across, small dark blotches, flecks of tiny bloom, a little bare earth in whole patches (more on a place's fringe,
+  next to none under the sky), and an edge of blades, toothed and lit from the upper left, where grass meets loam,
+  earth, silt, water or a pit. It is one grass: the glade's, the grove's and the skywell's change with the meadow's.
+  No other ground moves, and a test holds a hash of them.
 
 ### Milestone 16: natural places (built; in review)
 
