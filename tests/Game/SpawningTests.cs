@@ -645,6 +645,38 @@ public static class SpawningTests
     }
 
     [Test]
+    public static void HowOftenTheyComeToAPlayerStandingStill()
+    {
+        // For the owner, beside the walk's rates (WorldWalkTests): the game's own lines, a player standing still at the
+        // start for ten minutes and where mossdeep and cinderways are felt for five, seeds 1 and 42. The player is kept
+        // whole, so that what comes is counted, not how it fights. It asserts only the rules other tests hold: nothing
+        // in the start's two minutes of calm, never more than the most.
+        foreach (int seed in new[] { 1, 42 })
+            foreach ((string where, int minutes) in new[] { ("start", 10), ("mossdeep", 5), ("cinderways", 5) })
+            {
+                GameSession s = NewGame.Start(seed);
+                if (where != "start") Go(s, $"/go {where}");
+                double from = s.Clock;
+                var at = new List<int>();
+                int most = 0;
+                for (int t = 0; t < minutes * 3600; t++)
+                {
+                    s.Player.Health = s.Player.MaxHealth;
+                    int next = s.Mobs.NextId;
+                    s.Step();
+                    foreach (Mob mob in s.Mobs.All)
+                        if (mob.Id >= next && mob.Roaming) at.Add((int)(s.Clock - from));
+                    most = Math.Max(most, s.Mobs.All.Count(m => m.Roaming));
+                }
+                int roaming = s.Mobs.All.Count(m => m.Roaming);
+                Console.WriteLine($"  standing still: {where}, seed {seed}, {minutes} min: {at.Count} came" +
+                    (at.Count > 0 ? $", at {string.Join(", ", at)} s" : "") + $"; {roaming} roaming at the end, {s.Spawning.LetGo} let go");
+                if (where == "start") Check.That(at.All(second => second >= 120), $"At the start nothing comes in the two minutes of calm (seed {seed}).");
+                Check.That(most <= Spawning.Most, $"Never more than {Spawning.Most} roaming ({most}).");
+            }
+    }
+
+    [Test]
     public static void AStructuresLineHoldsAcrossASaveAndAnOpening()
     {
         // A dark den in every plot of a test biome, and a line that brings mossbacks only inside one.

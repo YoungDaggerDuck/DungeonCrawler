@@ -13,12 +13,27 @@ The spawn table (`src/Game.Sim/Content/Spawns.cs`), a line each:
 | mossback | mossdeep | loam, earth | — | at once | 1–2 | 60 | 6 | 3 |
 | cinderback | cinderways | ash, stone | — | at once | 1 | 40 | 5 | 2 |
 
-At most 10 roaming creatures in the world at once. Measured on seed 1's walk through every biome
-(`WorldWalkTests`): in mossdeep **1.5 creatures a minute**, in cinderways **3.5 a minute**, in the first area none in
-its first two minutes of calm (on an earlier measure, about one every 1–2 minutes after them).
+At most 10 roaming creatures in the world at once. Two measures, both printed by the tests on every run:
+
+- **Walking** (seed 1's walk through every biome, `WorldWalkTests`): in mossdeep **1.5 creatures a minute**, in
+  cinderways **3.5 a minute**. A player on the move leaves what came behind, and it is let go once it has been more
+  than 48 tiles away for 20 s, so the caps are seldom reached.
+- **Standing still** (`SpawningTests.HowOftenTheyComeToAPlayerStandingStill`, the player kept alive), the seconds at
+  which each creature came:
+
+  | Where | Seed 1 | Seed 42 |
+  | --- | --- | --- |
+  | The start, 10 minutes | 264, 273, 286, 591 | 174, 306, 562 |
+  | Mossdeep, 5 minutes | 61, 135, 151, 151, 204, 206 | 42, 42, 54, 70, 70, 116 |
+  | Cinderways, 5 minutes | 17, 38, 52, 67, 91 | 10, 15, 28, 36, 61, 263 |
+
+  So at the start nothing comes in the two minutes of calm, the first creature one to two and a half minutes after
+  them, then one every two to four minutes. **What the caps do to a player who stays put:** each place fills to its
+  line's cap (three mossbacks round the start, six in mossdeep, five cinderbacks) within a few minutes, and then
+  nothing more comes until those are killed, or the player goes far enough for them to be let go.
 
 **Question:** do these rates, caps and groups feel right: is mossdeep busy enough, cinderways too busy, the first area
-too quiet?
+too quiet, and should a player who stays put meet more than the cap once it is full?
 
 ## 2. Which creatures, where
 
