@@ -58,7 +58,35 @@ public static class Structures
                 new() { Weight = 3, Rows = ["###+###", "#,,,,,#", "#,C,C,#", "#,,,,,#", "#######"] },
             ],
         },
+        // The mouth of a way out of the first area (decision 0054): a hall at the area's edge, turned to face out, and
+        // beyond it, through the band of rimstone, a short way to the outer door, sealed across with rimstone, which a
+        // stone pick cannot break: the next pick opens it. (The seal is the one '%' across the way: a ';' opens it now.)
+        new()
+        {
+            Name = "gate", Title = "Gate", Form = StructureForm.Stamp, Turns = false,
+            Rows =
+            [
+                "????%+%????",
+                "???%%;%%???",
+                "???%%;%%???",
+                "???%%%%%???",
+                "??SSS,SSS??",
+                "?SS,,,,,SS?",
+                "?S,,,,,,,S?",
+                "?S,i,@,i,S?",
+                "?S,,,,,,,S?",
+                "?SS,,,,,SS?",
+                "??SSS,SSS??",
+                "????S,S????",
+                "????S+S????",
+            ],
+            // Its lights stand on its stone floor.
+            Legend = [new() { Letter = 'i', Ground = "stone-ground", Object = "L" }],
+        },
     ];
+
+    /// <summary>The key places (decision 0054): two gates out of the first area, at least 120 degrees apart.</summary>
+    public static readonly KeyPlace[] Keys = [new() { Structure = "gate", Zone = "centre", Count = 2, Apart = 120, Beyond = 12 }];
 
     static readonly Dictionary<string, StructureKind> byName = All.ToDictionary(k => k.Name);
 

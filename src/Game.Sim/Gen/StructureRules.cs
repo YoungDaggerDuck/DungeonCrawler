@@ -12,6 +12,9 @@ public sealed class StructureRules
 {
     public IReadOnlyList<StructureRule> All { get; }
 
+    /// <summary>The key places, resolved (decision 0054).</summary>
+    public IReadOnlyList<KeyRule> Keys { get; }
+
     /// <summary>Every salt and generator a structure draws with in a plot, by its role name, for the test that none is shared.</summary>
     public IEnumerable<(string Role, int Salt, int Octaves)> Salts =>
         All.SelectMany(r => new[] { ($"structures.{r.Kind.Name}", r.Generator, 1), ($"structures.{r.Kind.Name}.plots", r.Roll, 1), ($"structures.{r.Kind.Name}.cost", r.Cost, 1) });
@@ -43,6 +46,28 @@ public sealed class StructureRules
             all.Add(new StructureRule { Kind = kind, Index = all.Count, Sites = [.. sites] });
         }
         All = all;
+
+        var keys = new List<KeyRule>();
+        foreach (KeyPlace key in tables.Keys)
+        {
+            int structure = all.FindIndex(r => r.Kind.Name == key.Structure);
+            if (structure < 0) throw Refused($"A key place is the structure '{key.Structure}', which there is none of.");
+            StructureKind kind = all[structure].Kind;
+            int zone = -1;
+            for (int z = 0; z < biomes.Zones.Count; z++)
+                if (biomes.Zones[z].Kind.Name == key.Zone) zone = z;
+            if (zone < 0 || zone + 2 >= biomes.Zones.Count) throw Refused($"The key place '{key.Structure}' stands at the edge of the zone '{key.Zone}', which has no band and no zone beyond it.");
+            if (biomes.Zones[zone + 1].Biomes.Any(b => biomes.Biomes[b].Open != null) || !biomes.Zones[zone + 2].Biomes.Any(b => biomes.Biomes[b].Open != null))
+                throw Refused($"The key place '{key.Structure}' leads from the zone '{key.Zone}' through a band of solid rock into a zone that opens.");
+            List<(int X, int Y, int Dx, int Dy)> doors = Forms.Joined.DoorsOf(kind.Rows);
+            if (kind.Form != StructureForm.Stamp || kind.Turns || doors.Count != 2 || !doors.Any(d => d.Dy == -1) || !doors.Any(d => d.Dy == 1))
+                throw Refused($"The key place '{key.Structure}' is a stamp that does not turn by itself, with two doors: its way out on its top edge, its way in on its bottom.");
+            if (key.Count < 0 || key.Apart < 0 || key.Apart >= 360 || key.Count * key.Apart > 360 || key.Beyond < 0)
+                throw Refused($"The key place '{key.Structure}' stands so many times, so far apart as fits round a turn, and ends at least 0 tiles past the band.");
+            // A bearing is within about 4.1 degrees of the true angle: two that differ by this many units are Apart degrees apart.
+            keys.Add(new KeyRule(key, structure, zone, (int)((long)key.Apart * Bearing.Turn / 360) + 1500));
+        }
+        Keys = keys;
     }
 
     /// <summary>The place in the table of the structure of this name, or -1 if there is none.</summary>

@@ -167,7 +167,7 @@ public static class StructureTests
                         Check.Equal(count, plan.Placed.Count(l => l.Kind == rule.Index && l.Biome == biome), $"Seed {seed}: the plan places its {count} {rule.Kind.Name}s in {plan.Rules.Biomes[biome].Kind.Name}.");
 
             var doors = new HashSet<(int, int)>(plan.Placed.SelectMany(l => l.Doors).Select(d => d.Out(Plan.DoorStep)));
-            foreach (Laid laid in plan.Placed)
+            foreach (Laid laid in plan.Placed.Where(l => !plan.Keys.Any(k => k.Laid == l)))
             {
                 string name = $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y})";
                 StructureRule rule = plan.Structures.All[laid.Kind];
@@ -454,7 +454,7 @@ public static class StructureTests
             string? said = null;
             try
             {
-                _ = new Plan(1, WorldTables.Game with { Structures = [kind] });
+                _ = new Plan(1, WorldTables.Game with { Structures = [kind], Keys = [] });
             }
             catch (InvalidOperationException e)
             {
@@ -465,13 +465,37 @@ public static class StructureTests
         string? twice = null;
         try
         {
-            _ = new Plan(1, WorldTables.Game with { Structures = [shrine, shrine] });
+            _ = new Plan(1, WorldTables.Game with { Structures = [shrine, shrine], Keys = [] });
         }
         catch (InvalidOperationException e)
         {
             twice = e.Message;
         }
         Check.That(twice != null && twice.Contains("Two structures", StringComparison.Ordinal), $"Two structures of one name are refused: {twice}");
-        Check.That(new Plan(1, WorldTables.Game with { Structures = [] }).Placed.Count == 0, "A world of caves alone has no structures.");
+        Check.That(new Plan(1, WorldTables.Game with { Structures = [], Keys = [] }).Placed.Count == 0, "A world of caves alone has no structures.");
+
+        // A key place that will not do is refused too.
+        StructureKind gate = Structures.Named("gate")!;
+        (string What, WorldTables Tables)[] keys =
+        [
+            ("a structure that is not", WorldTables.Game with { Keys = [Structures.Keys[0] with { Structure = "tower" }] }),
+            ("a zone with no band beyond it", WorldTables.Game with { Keys = [Structures.Keys[0] with { Zone = "ring" }] }),
+            ("a gate that turns by itself", WorldTables.Game with { Structures = [.. Structures.All.Where(k => k.Name != "gate"), gate with { Turns = true }] }),
+            ("a gate with one door", WorldTables.Game with { Structures = [.. Structures.All.Where(k => k.Name != "gate"), gate with { Rows = ["%+%", "S@S", "SSS"] }] }),
+            ("more of them than fit round a turn", WorldTables.Game with { Keys = [Structures.Keys[0] with { Count = 4 }] }),
+        ];
+        foreach ((string what, WorldTables tables) in keys)
+        {
+            string? said = null;
+            try
+            {
+                _ = new Plan(1, tables);
+            }
+            catch (InvalidOperationException e)
+            {
+                said = e.Message;
+            }
+            Check.That(said != null && said.StartsWith("The world's tables will not do: ", StringComparison.Ordinal) && said.EndsWith('.'), $"A key place with {what} is refused with a sentence: {said}");
+        }
     }
 }

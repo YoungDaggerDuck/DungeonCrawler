@@ -12,10 +12,11 @@
 //     and the kind's own salt; the candidates are sorted by a cost hashed the same way, stably, and each is laid by
 //     a generator of its own (the seed, the kind's name, the plot) and given up to PlaceTries places inside the plot
 //     by Plots.Reach, the first that fits taken: every tile of its edge in a biome it stands in, ground a plot plans a
-//     few steps out of each door, StructuresApart from every structure taken.
+//     few steps out of each door, StructuresApart from every structure taken, and off every key place's way out.
 //   Hollows. The biome's hollows: so many, so large, a few floored with its patch, each wholly inside the plot. One
 //     whose middle is not ground a plot plans, or that would come near a structure, is left out.
-//   Passages. A stub out of each structure's door, then its doors, its structures' doors and its hollows joined,
+//   Passages. A stub out of each structure's door, then its doors, its structures' doors, its hollows and where a key
+//     place's way out ends in it (Plan.Keys.cs) joined,
 //     nearest first, by the plan's joining (Joining.cs), every bend kept inside it and a tile off all its structures
 //     lay (a passage may cross a structure's '?', the cave it leaves as it was).
 // So nothing it opens or lays reaches more than a passage's half width and wander past its edge, within Plots.Reach,
@@ -110,7 +111,9 @@ public sealed class Plot
                 outs.Add((ox, oy));
             }
 
-        List<(int X, int Y)> places = [.. doors, .. outs, .. hollows.Select(h => (h.X, h.Y))];
+        // And where a key place's way out ends in the plot (decision 0054): joined to its ways like a door.
+        List<(int X, int Y)> ends = [.. plan.Keys.Select(k => k.End).Where(e => Inside(e.X, e.Y))];
+        List<(int X, int Y)> places = [.. doors, .. outs, .. hollows.Select(h => (h.X, h.Y)), .. ends];
         if (places.Count > 1)
         {
             // Every bend kept inside the plot (a line between two of its tiles is inside it, a plot being square), and
@@ -254,6 +257,14 @@ public sealed class Plot
         foreach (Laid other in placed)
             if (x1 >= other.X - StructuresApart && laid.X < other.X + other.Width + StructuresApart &&
                 y1 >= other.Y - StructuresApart && laid.Y < other.Y + other.Height + StructuresApart) return false;
+        // And it keeps off a key place's way out, as far as its edge can wander, and a tile more.
+        foreach (Key key in plan.Keys)
+        {
+            Passage way = key.Way;
+            double clear = way.Width / 2.0 + PassageWanders + 1;
+            if (Plan.SegmentFromRect(way.X0, way.Y0, way.BendX, way.BendY, laid.X, laid.Y, x1, y1) <= clear ||
+                Plan.SegmentFromRect(way.BendX, way.BendY, way.X1, way.Y1, laid.X, laid.Y, x1, y1) <= clear) return false;
+        }
         return true;
     }
 

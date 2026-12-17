@@ -36,9 +36,10 @@ public sealed partial class Plan
     /// passages (decisions 0052 and 0053). 21: plots past the first area, with hollows, doors on their edges and
     /// passages joining them (decision 0053). 22: structures in plots: a shrine in one plot of mossdeep in six. 23: a warren grown in one plot of
     /// cinderways in three; passages keep a tile off what a structure lays, not off its whole rectangle. 24: a barrow of pieces joined
-    /// at their doors in one plot of mossdeep in four.
+    /// at their doors in one plot of mossdeep in four. 25: two gates out of the first area, sealed with rimstone,
+    /// their ways out through the band into the ring (decision 0054).
     /// </summary>
-    public const int GenVersion = 24;
+    public const int GenVersion = 25;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -68,6 +69,9 @@ public sealed partial class Plan
     /// table. What was placed, not what is there now: that is read from the tiles.
     /// </summary>
     public IReadOnlyList<Laid> Placed { get; }
+
+    /// <summary>The key places (Plan.Keys.cs, decision 0054): the gates out of the first area. Their structures are in Placed too.</summary>
+    public IReadOnlyList<Key> Keys { get; }
 
     /// <summary>
     /// The plots past the first area, planned when first asked for and kept as a cache (Plots.cs, decision 0053): the
@@ -165,11 +169,15 @@ public sealed partial class Plan
         Spawns = spawns;
         Torches = torches;
 
-        // The structures of the first area, clear of the chambers and passages, and the passages to their doors.
+        // The key places, then the structures of the first area, clear of the chambers and passages and of each other,
+        // and the passages to their doors.
         var placed = new List<Laid>();
+        var keys = new List<Key>();
+        PlaceKeys(placed, keys, chambers, passages);
         PlaceSites(placed, chambers, passages);
         JoinSites(placed, joined, passages);
         Placed = placed;
+        Keys = keys;
         Passages = passages;
     }
 

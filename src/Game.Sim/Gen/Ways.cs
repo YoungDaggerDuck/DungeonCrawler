@@ -3,9 +3,10 @@
 // a passage a straight line. Nothing opens in a zone's closing edge, and only tiles of the first zone, the first
 // area, consult the plan's ways (the cave's chambers and passages, and those to its structures' doors); a tile
 // beyond it skips them by its zone. Past it, a zone may have ways of its own (Zone.Ways, decision 0047): one ridged
-// field across the zone, so that a way runs on over a border between its biomes and joins their caves; and the
-// plots within reach of a tile (at most four, Plots.cs) open their hollows and passages, a hollow floored with the
-// biome's patch where it says so; never in a band of solid rock. Every way is planned: no pit is dug in one.
+// field across the zone, so that a way runs on over a border between its biomes and joins their caves; a key place's
+// way out (Plan.Keys.cs, decision 0054), the one kind of way that cuts a band of solid rock; and the plots within reach
+// of a tile (at most four, Plots.cs) open their hollows and passages, a hollow floored with the biome's patch where
+// it says so, never in a band. Every way is planned: no pit is dug in one.
 
 using Engine;
 using Game.Content;
@@ -22,13 +23,21 @@ public static class Ways
         ushort floor = cell.Floor;
         if (cell.Biome.Zone != 0)
         {
-            // Past the first area: the zone's own ways, and what the plots within reach plan, never in a band of rock.
+            // Past the first area: the zone's own ways, a key place's way out, which alone cuts a band, and what the
+            // plots within reach plan, never in a band of rock.
             if (plan.Rules.Zones[cell.Biome.Zone].Ways is { } ways && ways.Margin(x, y, plan.Seed) > 0) planned = true;
+            double wander = double.NaN;
+            IReadOnlyList<Key> keys = plan.Keys;
+            for (int i = 0; i < keys.Count && !planned; i++)
+            {
+                if (!Covers(keys[i].Way, x, y, 1.1)) continue; // a box round it as far as it can wander first
+                if (double.IsNaN(wander)) wander = Wander(plan, x, y);
+                planned = Covers(keys[i].Way, x, y, wander);
+            }
             BiomeRule biome = plan.Rules.Biomes[cell.Biome.Biome];
             if (biome.Open != null)
             {
                 bool patch = false;
-                double wander = double.NaN;
                 for (int py = Plots.Of(y - Plots.Reach); py <= Plots.Of(y + Plots.Reach); py++)
                     for (int px = Plots.Of(x - Plots.Reach); px <= Plots.Of(x + Plots.Reach); px++)
                     {
@@ -60,8 +69,8 @@ public static class Ways
         cell.OpenOnto(floor);
     }
 
-    // How far an edge wanders here: chambers, hollows and passages are not circles and straight lines. One field for the whole world.
-    static double Wander(Plan plan, int x, int y) => (Noise.VNoise(x / 3.0, y / 3.0, plan.Seed ^ Parts.Wander) - 0.5) * 2.2;
+    /// <summary>How far an edge wanders here: chambers, hollows and passages are not circles and straight lines. One field for the whole world.</summary>
+    public static double Wander(Plan plan, int x, int y) => (Noise.VNoise(x / 3.0, y / 3.0, plan.Seed ^ Parts.Wander) - 0.5) * 2.2;
 
     /// <summary>
     /// True if a chamber (or a plot's hollow), its edge moved by so much wander, covers a tile. A box round it as far

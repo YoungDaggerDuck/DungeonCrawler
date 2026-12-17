@@ -46,6 +46,11 @@ What each change added, newest first. Kept up to date with each change.
   open door met by a piece with a facing door that overlaps nothing, a door no piece meets walled. The barrow, halls,
   corridors, crossings and tombs of stone lit by glowcaps, with its guardians' places in the tombs, stands in one plot
   of mossdeep in four.
+- Generation version 25: key places are lines in a table (decision 0054). Two gates stand at the first area's edge,
+  at bearings the seed draws, at least 120 degrees apart: a hall of stone lit by two torches, turned to face out, a
+  short way through the rimstone sealed across with rimstone, and beyond it a way cut through the band into the ring,
+  joined to the ring's plots. The seal waits for the next pick. From a gate's end in the ring every structure and
+  hollow of the ring can be walked to.
 
 ### Milestone 12: world generation and biomes (being built)
 

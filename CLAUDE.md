@@ -26,7 +26,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
   0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
   (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
-  biome) and 0051 (what it may cost); structures with 0052 (laid into letters) and 0053 (where they stand).
+  biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
+  (gates).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -276,8 +277,9 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 24** (decisions 0037, 0046, 0047, 0049, 0052, 0053): the first area with its roots and
-  loose stones from the rock beside them, and two shrines, placed by cost and joined to its passages; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
+- **Generation is version 25** (decisions 0037, 0046, 0047, 0049, 0052 to 0054): the first area with its roots and
+  loose stones from the rock beside them, two shrines, placed by cost and joined to its passages, and two gates at
+  its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
   field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
   borders; the great wall of deeprock without end. Generation runs on the main thread (decision 0051): a chunk's
@@ -322,8 +324,13 @@ files that show them. A new pattern is written into it in the same pull request.
   plots'. The plan keeps them as a cache (`Plan.Plots`) that is never saved, never iterated and never decides anything:
   `Generation` plans a few a tick ahead of the chunks that need them, and a chunk is made in its turn whatever is
   planned. A test forgets them every tick (`Plan.ForgetPlots`) and plays the same game. The Ways pass opens what
-  they plan, never in a band. The golden rules check
-  laid tiles against their letters, and that every structure can be walked into from the start.
+  they plan, never in a band. The golden rules check laid tiles against their letters, and that every structure of
+  the first area and every gate's hall can be walked into from the start; and from a gate's end in the ring, every
+  structure and hollow of the ring (seeds 1 and 42, the whole world).
+- **Key places are lines in a table** (decision 0054, `KeyPlace`, `WorldTables.Keys`): the gates, placed by the plan
+  first (`Plan.Keys.cs`) at bearings the seed draws, turned to face out, their outer door in the band; their way out
+  (`Key.Way`) is the one way the Ways pass opens through a band, and the plot it ends in joins its end. A gate's seal
+  of rimstone is the one `%` across its way (the owner may have it open now: one letter).
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name

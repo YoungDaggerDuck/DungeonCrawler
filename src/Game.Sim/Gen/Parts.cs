@@ -33,6 +33,9 @@ public static class Parts
     /// </summary>
     public static readonly int CentreSites = Hash.Text("centre-sites"), CentreWays = Hash.Text("centre-ways");
 
+    /// <summary>The generator key places are placed with, mixed with each one's name (Plan.Keys.cs).</summary>
+    public static readonly int Keys = Hash.Text("keys");
+
     /// <summary>The generator a plot plans with, mixed with its place (Plot.cs).</summary>
     public static readonly int Plots = Hash.Text("plots");
 
@@ -47,7 +50,7 @@ public static class Parts
 
     /// <summary>Every generator, by name and number.</summary>
     public static IEnumerable<(string Name, int Number)> Generators =>
-        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots)];
+        [("chambers", Chambers), ("session", Session), ("passages", Passages), ("life", Life), ("centre-sites", CentreSites), ("centre-ways", CentreWays), ("plots", Plots), ("keys", Keys)];
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>

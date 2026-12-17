@@ -83,8 +83,11 @@ public sealed partial class Plan
         foreach (Laid laid in placed)
             foreach (Door door in laid.Doors)
             {
-                // A stub out of each door, as the start room has, so that a door is never a dead end in the rock.
+                // A stub out of each door that opens onto the first area (not a gate's way out, into the band), as the
+                // start room has, so that a door is never a dead end in the rock.
                 (int ox, int oy) = door.Out(DoorStep);
+                BiomeAt onto = Map.At(ox, oy);
+                if (onto.Zone != 0 || onto.Closing) continue;
                 passages.Add(new Passage(door.X, door.Y, door.X, door.Y, ox, oy, 2));
                 outs.Add((ox, oy));
             }
@@ -95,7 +98,7 @@ public sealed partial class Plan
 
     static bool WithinSites(int x, int y) => (long)x * x + (long)y * y <= (long)SitesWithin * SitesWithin;
 
-    // True if a structure of so many tiles, its first at (x, y), may stand there.
+    // True if a structure of so many tiles, its first at (x, y), may stand there; a biome of -1 (a key place's) is not asked.
     bool SiteFits(int biome, int x, int y, int width, int height, IReadOnlyList<Chamber> chambers, IReadOnlyList<Passage> passages, List<Laid> placed)
     {
         int x1 = x + width - 1, y1 = y + height - 1;
@@ -103,9 +106,9 @@ public sealed partial class Plan
             y1 >= StartRoom.OriginY - SitesFromStart && y < StartRoom.OriginY + StartRoom.Map.Height + SitesFromStart) return false;
         foreach (Laid other in placed)
             if (x1 >= other.X - SitesApart && x < other.X + other.Width + SitesApart && y1 >= other.Y - SitesApart && y < other.Y + other.Height + SitesApart) return false;
-        for (int i = x; i <= x1; i++)
+        for (int i = x; i <= x1 && biome >= 0; i++)
             if (Map.At(i, y).Biome != biome || Map.At(i, y1).Biome != biome) return false;
-        for (int j = y; j <= y1; j++)
+        for (int j = y; j <= y1 && biome >= 0; j++)
             if (Map.At(x, j).Biome != biome || Map.At(x1, j).Biome != biome) return false;
         foreach (Chamber chamber in chambers)
             if (FromRect(chamber.X, chamber.Y, x, y, x1, y1) <= chamber.Radius + ChamberWanders + SitesFromWays) return false;

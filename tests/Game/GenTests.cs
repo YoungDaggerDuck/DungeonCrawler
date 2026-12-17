@@ -64,13 +64,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xDCB8B81BAAE0F1C0UL), (-1, 0x57A7667E39B71B40UL), (1, 0xB6E9D5E3EA0766F9UL), (2, 0xE585776C533FFF76UL),
-        (3, 0x2C33034ABD0399B3UL), (7, 0x91FE3917AE5C552DUL), (42, 0xBAD1EA26CE3F4FB4UL), (123, 0x1E123B6C23E9D4B3UL),
-        (2026, 0x8B5651717B34FB75UL), (31337, 0x3336C1B30284B0B6UL), (65536, 0xF02722607E57304DUL), (int.MaxValue, 0xD67AAE8CE8B35176UL),
+        (0, 0x1FAA5D87478C6142UL), (-1, 0xDA392A58FDF3B512UL), (1, 0x41D0C03972EB0D38UL), (2, 0x4D5C4587623A7173UL),
+        (3, 0x479FC6A780E35BE2UL), (7, 0x74DA1062979B999CUL), (42, 0x080A72218B52E7D1UL), (123, 0xF8E88AF28DB09D03UL),
+        (2026, 0x6D9BA0C53FA16F76UL), (31337, 0xA424CF83DF1126F1UL), (65536, 0xEB3B50BEF85E7E12UL), (int.MaxValue, 0x97A877F3CF9A7ED2UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 24;
+    const int PinnedAt = 25;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -289,6 +289,8 @@ public static class GenTests
                     int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
                     long far2 = (long)x * x + (long)y * y;
                     BiomeAt at = plan.Map.At(x, y);
+                    // A gate and its way out are laid and cut through the band and the rim; elsewhere they are whole.
+                    if (LaidAt(plan, x, y) || OnAKeyWay(plan, x, y)) continue;
                     if (at.Zone == 1) Check.Equal(Tiles.RimstoneWall, walls[i], $"Seed {seed}: the tile ({x}, {y}), in the band beyond the first area, is rimstone.");
                     else if (at.Zone > 1) ring++;
                     else if (far2 >= (long)(Plan.Radius - 3) * (Plan.Radius - 3)) Check.That(walls[i] is Tiles.EarthWall or Tiles.StoneWall, $"Seed {seed}: the tile ({x}, {y}), at the rim of the area, is rock a stone pick can dig.");
@@ -318,6 +320,9 @@ public static class GenTests
             }
         }
     }
+
+    /// <summary>True where a key place's way out opens a tile.</summary>
+    public static bool OnAKeyWay(Plan plan, int x, int y) => plan.Keys.Any(k => Ways.Covers(k.Way, x, y, Ways.Wander(plan, x, y)));
 
     /// <summary>True where a structure the plan placed lays a tile (not its '?').</summary>
     public static bool LaidAt(Plan plan, int x, int y) =>
@@ -537,7 +542,8 @@ public static class GenTests
     static readonly string[] TableFiles =
     [
         "BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "LifeRule.cs",
-        "StructureKind.cs", "Structures.cs", "StructureForm.cs", "StructureSite.cs", "StructureLetter.cs",
+        "StructureKind.cs", "Structures.cs", "StructureForm.cs", "StructureSite.cs", "StructureLetter.cs", "StructurePiece.cs",
+        "GrownRule.cs", "HollowRule.cs", "KeyPlace.cs",
     ];
 
     [Test]
@@ -669,6 +675,69 @@ public static class GenTests
             }
         }
         Check.Equal(-1, new Plan(1).Structures.IndexOf("test-hut"), "With the game's own tables it is nowhere.");
+    }
+
+    [Test]
+    public static void EveryStructureHasAWayInThatCanBeWalked()
+    {
+        foreach (int seed in new[] { 1, 42 })
+        {
+            // The whole world inside the great wall, as a fresh plan makes it.
+            var plan = new Plan(seed);
+            int far = plan.Rules.Zones[^1].Inner + (int)WorldShape.Warp + Chunk.Size, chunks = far / Chunk.Size + 1;
+            var world = new World(seed);
+            for (int cy = -chunks; cy < chunks; cy++)
+                for (int cx = -chunks; cx < chunks; cx++)
+                    world.AddChunk(ChunkGen.Make(plan, cx, cy));
+            int side = 2 * chunks * Chunk.Size, origin = chunks * Chunk.Size;
+            bool[] Walk((int X, int Y) from)
+            {
+                var reached = new bool[side * side];
+                var edge = new Queue<(int X, int Y)>([from]);
+                reached[(from.Y + origin) * side + from.X + origin] = true;
+                while (edge.Count > 0)
+                {
+                    (int x, int y) = edge.Dequeue();
+                    foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        int nx = x + dx, ny = y + dy, at = (ny + origin) * side + nx + origin;
+                        if (nx < -origin || ny < -origin || nx >= origin || ny >= origin || reached[at] || (Collision.At(world, nx, ny) & Layers.Feet) != 0) continue;
+                        reached[at] = true;
+                        edge.Enqueue((nx, ny));
+                    }
+                }
+                return reached;
+            }
+            bool In(bool[] reached, (int X, int Y) t) => reached[(t.Y + origin) * side + t.X + origin];
+
+            // From the start: every structure of the first area, and the hall of every gate.
+            bool[] fromStart = Walk(plan.Start);
+            foreach (Laid laid in plan.Placed)
+                Check.That(In(fromStart, laid.Go), $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y}) is walked into from the start.");
+
+            // From a gate's end in the ring: every structure, hollow and gate's end of the ring.
+            Check.That(plan.Keys.Count > 0, $"Seed {seed}: there is a gate.");
+            bool[] fromGate = Walk(plan.Keys[0].End);
+            int structures = 0, hollows = 0;
+            for (int py = Plots.Of(-far); py <= Plots.Of(far); py++)
+                for (int px = Plots.Of(-far); px <= Plots.Of(far); px++)
+                {
+                    Plot plot = plan.Plots.At(px, py);
+                    foreach (Laid laid in plot.Placed)
+                    {
+                        structures++;
+                        Check.That(In(fromGate, laid.Go), $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y}) is walked into from a gate's end in the ring.");
+                    }
+                    foreach (Chamber hollow in plot.Hollows)
+                    {
+                        hollows++;
+                        Check.That(In(fromGate, (hollow.X, hollow.Y)), $"Seed {seed}: the hollow at ({hollow.X}, {hollow.Y}) is walked to from a gate's end in the ring.");
+                    }
+                }
+            foreach (Key key in plan.Keys)
+                Check.That(In(fromGate, key.End), $"Seed {seed}: the end of the gate's way at ({key.End.X}, {key.End.Y}) is walked to from the other's.");
+            Check.That(structures >= 10 && hollows >= 50, $"Seed {seed}: the ring holds structures ({structures}) and hollows ({hollows}).");
+        }
     }
 
     // Every tile that can be walked to from a tile, a step at a time. Walls and pits stop feet always; low

@@ -472,6 +472,15 @@ Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Si
 `StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
 and 0053.
 
+### A key place is a line in a table, fixed when the world is made
+
+A key place (`KeyPlace`) names a stamp written facing north, the zone at whose edge it stands, how many and how far
+apart. The plan places key places first, at bearings its generator draws (`Plan.Keys.cs`), turns each to face out,
+and gives it a way out (`Key.Way`) through the band beyond: the one kind of way the Ways pass opens in solid rock. The
+plot where that way ends joins it like a door. The gates are the first.
+Shown by: `src/Game.Sim/Content/KeyPlace.cs`, `Structures.cs` (`Keys`), `src/Game.Sim/Gen/Plan.Keys.cs`, `Key.cs`,
+`tests/Game/KeyPlaceTests.cs`, decision 0054.
+
 ### Past the first area, the world is planned in plots: a cache that decides nothing
 
 A plot is a square of 64 tiles, planned from the seed and its place alone when first asked for: its doors on its
