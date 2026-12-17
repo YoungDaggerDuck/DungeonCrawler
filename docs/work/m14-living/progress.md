@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 3: the spawn table.
+Step 4: the director, the beat and the place.
 
 ## Done
 
@@ -19,7 +19,14 @@ Step 3: the spawn table.
   `CommandTests.FeltSaysWhatIsFeltHereAndDrawsNoChance`. The felt map of seeds 1, 42 and 7 (printed by
   `TheFeltMapOfThreeSeeds`): every hollows chunk felt as hollows; mossdeep and cinderways about 98 % themselves; band
   and wall nearly all themselves; 117–119 of 120 places round the band's middle felt as rimstone. The plan's numbers
-  hold, unchanged.
+  hold, unchanged. Commit 813c455. 443 green.
+- Step 3: the spawn table. `SpawnRule`, `SpawnLight`, `Spawns` (the plan's three lines), `WorldTables.Spawns`
+  (none by default: test tables bring nothing), `SpawnRules` resolving to `SpawnLine` and refusing with a sentence
+  (names, groups past `Spawning.GroupMostOf`, rolls, caps and crowds under 1, distances that leave no room, a
+  negative wait; a creature wider than a tile and a light that lights a chunk or more through two public checks a
+  test can hand made-up kinds); `GameSession.SpawnRules`; `/felt` says what could come. The structure a line names is
+  resolved by its place in the world's tables, as `Laid.Kind` counts, so a hand-made session needs no
+  `StructureRules`. Tests: `SpawnTableTests` (2), `PlayTests.EveryNameInTheTablesIsAnswered` reads the table.
 
 ## Next
 

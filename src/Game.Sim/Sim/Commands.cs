@@ -23,7 +23,7 @@ public sealed partial class Commands(GameSession s)
         ("time", "/time, or /time pass <count>[s or m]", "Says how long the world has been played, or lets up to ten minutes pass at once while you stand still."),
         ("find", "/find <tile, creature, item, chamber, biome, structure or start>", "Says where the nearest one in the cave about you is, the nearest ground of a biome, or the nearest structure and whether it is as it was made, and marks it for a while."),
         ("go", "/go <biome, structure, x y, or start>", "Takes you to open ground in the middle of a biome, to the nearest structure of a kind, near a place given in tiles, or back to the start."),
-        ("felt", "/felt", "Says which biome is felt where you stand, and how strongly, from the tiles round you."),
+        ("felt", "/felt", "Says which biome is felt where you stand, how strongly, from the tiles round you, and what could come there."),
         (GlowStore.Name.ToLowerInvariant(), $"/{GlowStore.Name.ToLowerInvariant()} [amount]", $"Says how much {GlowStore.Name} you have, or sets it, from 0 to {GlowStore.Most:0}."),
         ("help", "/help [command]", "Lists the commands, or says more of one."),
     ];

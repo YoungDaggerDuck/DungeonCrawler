@@ -440,15 +440,15 @@ public static class CommandTests
             rows[y] = new string([.. Enumerable.Range(0, 48).Select(x => (x, y) == (24, 24) ? '@' : (x, y) == (0, 0) ? 'g' : 'j')]);
         var play = new Play(new TextMap(rows));
         uint random = play.Session.Random.State;
-        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8).", play.Command("/felt").Text,
-            "/felt says the biome felt where the player stands, its score against what it needs, and the tiles counted.");
+        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Mossback.", play.Command("/felt").Text,
+            "/felt says the biome felt where the player stands, its score against what it needs, the tiles counted, and what could come.");
         Check.Equal(random, play.Session.Random.State, "It draws no chance.");
         Check.Equal(NoteKind.Refused, play.Command("/felt here").Kind, "/felt takes nothing after it.");
 
         var bare = new Play(new TextMap(
             "................",
             ".......@........"));
-        Check.Equal("Nothing is felt here, and no map says what it is. Nearest: Clay Hollows, 32 of 900 (Earth 32).", bare.Command("/felt").Text,
+        Check.Equal("Nothing is felt here, and no map says what it is. Nearest: Clay Hollows, 32 of 900 (Earth 32). Nothing would come here.", bare.Command("/felt").Text,
             "Where nothing is felt it says so, and which biome came nearest.");
 
         var hands = NewGame.Start(1);

@@ -1,7 +1,7 @@
 // /felt (Commands.cs is the hub): says which biome is felt where the player stands (decision 0060), by how much,
 // and from which tiles, so that how much makes a place feel like a biome can be tuned by feel; and the other
-// biomes felt there too, or, where none is, what the map says and which came nearest. It reads the census and
-// draws no chance.
+// biomes felt there too, or, where none is, what the map says and which came nearest; and what the spawn table
+// could bring in that biome (decision 0062). It reads the census and draws no chance.
 
 using System.Globalization;
 using System.Text;
@@ -46,6 +46,10 @@ public sealed partial class Commands
             }
             if (nearest >= 0) text.Append(CultureInfo.InvariantCulture, $" Nearest: {biomes[nearest].Kind.Title}, {Scored(nearest, x, y)}.");
         }
+        // What the spawn table could bring in the biome felt here, each creature once, in the table's order.
+        int here = s.Felt.At(x, y);
+        string[] could = [.. s.SpawnRules.All.Where(l => l.Biome < 0 || l.Biome == here).Select(l => Creatures.Of(l.Creature).Title).Distinct()];
+        text.Append(could.Length == 0 ? " Nothing would come here." : $" Could come: {string.Join(", ", could)}.");
         Reply(text.ToString());
     }
 

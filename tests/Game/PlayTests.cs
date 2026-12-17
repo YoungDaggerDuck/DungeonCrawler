@@ -42,6 +42,7 @@ public static class PlayTests
         foreach (StructureKind kind in Structures.All)
             foreach (StructureSite site in kind.Sites)
                 Check.That(Biomes.Named(site.Biome) != null, $"The structure '{kind.Name}' stands in '{site.Biome}', which is a biome.");
+        Check.Equal(Spawns.All.Length, new SpawnRules(WorldTables.Game, rules).All.Count, "Every line of the spawn table is resolved, every name it gives answered.");
         Check.That(Tiles.Of(Tiles.EarthWall).Health == 150 && Tiles.Of(Tiles.EarthWall).Threshold == 1, "Soft earth has 150 health and a threshold of 1.");
         Check.That(Tiles.Of(Tiles.StoneWall).Health == 445 && Tiles.Of(Tiles.StoneWall).Threshold == 81, "Stone has 445 health and a threshold of 81.");
     }

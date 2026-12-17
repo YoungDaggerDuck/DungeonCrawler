@@ -23,6 +23,9 @@ What each change added, newest first. Kept up to date with each change.
   `/felt` says which biome is felt where you stand, and how strongly.
 - The simulation's light is a yes or no from the tiles (decision 0061): a place is lit within 0.6 of a light's reach
   with no wall between; the light the player carries does not count.
+- The spawn table (decision 0062): what comes of itself, a line each, naming the creature, the felt biome, its
+  grounds, light, distance from the centre, wait, group, roll, cap and crowd; resolved once and refused with a
+  sentence when it will not do. `/felt` says what could come where you stand.
 
 ### Milestone 13: structures (built; in review)
 

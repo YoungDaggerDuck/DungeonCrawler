@@ -43,6 +43,9 @@ public sealed class GameSession
     /// <summary>The biome felt at a place, from the census (decision 0060).</summary>
     public Felt Felt { get; }
 
+    /// <summary>The spawn table of the world's tables, resolved (decision 0062).</summary>
+    public SpawnRules SpawnRules { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -90,6 +93,7 @@ public sealed class GameSession
         // The census first, so that it hears every chunk that comes; it counts those a world made by hand holds.
         Census = new Census(world);
         Felt = new Felt(Census, Rules, plan);
+        SpawnRules = new SpawnRules(Tables, Rules);
         Player = new Player(this, startX, startY);
         Fighting = new Fighting(this);
         Mobs = new Mobs(this);
