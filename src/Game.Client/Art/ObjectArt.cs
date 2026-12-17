@@ -138,25 +138,27 @@ public static class ObjectArt
     }
 
     /// <summary>
-    /// What roots cut leave (decision 0066): two stubs of root cut off flat, each a pale ring of cut wood round a
-    /// darker heart, rimmed with bark, and the short ends of root that run from them into the floor. Lit from the
-    /// upper left, as roots are, and lower than they were. It lies flat.
+    /// What roots cut leave (decision 0066): the stub they grew from, cut off flat and low. Its cut face, seen from above,
+    /// is the wood's middle tone with a ring a step lighter round a dark heart, in a rim of bark; below it a band of bark,
+    /// lit on its left; and at its foot the roots it fed spread out sideways along the floor, lit on their tops, as the
+    /// roots were. It lies flat.
     /// </summary>
     public static Picture RootStump()
     {
         Rgba[] w = Palette.Wood;
-        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 'H', w[5] } };
+        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] } };
         string[] rows =
         [
             "................",
-            "....mlllm.......",
-            "...lhHHHhl......",
-            "...hHhllhH...ml.",
-            "...lhHHHhl..mhHl",
-            "...dmllllmd.dlhm",
-            "..dd.dmmd.dd.dd.",
-            ".md........dm...",
-            "md...........d..",
+            "................",
+            ".....dddddd.....",
+            "...ddmmmmmmdd...",
+            "..dmmllllllmmd..",
+            "..dmlmmddmmlmd..",
+            "..dmmllllllmmd..",
+            "..ldmmmmmmmmdd..",
+            "hhlmdmdmmdmdmlhh",
+            "ddmd........dmdd",
             "................",
         ];
         PixelCanvas colour = Sprites.Sprite(rows, pal);
@@ -217,11 +219,11 @@ public static class ObjectArt
     /// </summary>
     public static Picture MossClump()
     {
-        Rgba[] l = Palette.Leaf, b = Palette.Bone;
+        Rgba[] l = Palette.Leaf, b = Palette.Bone, c = Palette.Glowcap;
         var pal = new Pal
         {
             { 'g', l[1] }, { 'M', l[2] }, { 'L', l[3] }, { 'a', l[4] },
-            { 't', "#2f6f62" }, { 'T', "#3f8a78" }, { 'p', "#62cfae" }, { 'b', b[1] },
+            { 't', c[0] }, { 'T', c[1] }, { 'p', c[2] }, { 'b', b[1] },
         };
         string[] rows =
         [
@@ -269,10 +271,10 @@ public static class ObjectArt
     /// </summary>
     public static Picture Glowcap()
     {
-        Rgba[] b = Palette.Bone;
+        Rgba[] b = Palette.Bone, c = Palette.Glowcap;
         var pal = new Pal
         {
-            { 'W', "#eafff4" }, { 'A', "#a6f2d6" }, { 'a', "#62cfae" }, { 'c', "#2f6f62" }, { 'd', "#3f8a78" },
+            { 'W', c[4] }, { 'A', c[3] }, { 'a', c[2] }, { 'c', c[0] }, { 'd', c[1] },
             { 'b', b[1] }, { 'B', b[2] },
         };
         string[] rows =

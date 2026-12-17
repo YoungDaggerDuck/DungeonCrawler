@@ -244,8 +244,9 @@ files that show them. A new pattern is written into it in the same pull request.
   its lot (`TileTimer`, `Chunk.Timers`), set by `Growth` when the tile comes through the one door (a lot from the
   session's `Random`) and dropped by any other change to it; a tile written without the door (generation, a text map,
   loading) is not timed. `Growth.Step` (after the drops) fires what is due in the chunks in the world, and
-  `Keeping.BringBack` catches a chunk up as it comes back (`Growth.CatchUp`: what is due *before* this tick), before
-  anything acts in it. A chain's next due is counted from the last due, its lot hashed from the last (`Luck.ChainSalt`):
+  `Keeping.BringBack` catches a chunk up as it comes back (`Growth.CatchUp`: what is due by the last tick whose growth
+  step ran, so *before* this tick within a tick, through the tick just played as a world opens), before anything acts
+  in it. A chain's next due is counted from the last due, its lot hashed from the last (`Luck.ChainSalt`):
   a firing draws no chance, so near or away is the same tile for tile and timer for timer. A test of growth plays
   tables of its own with growths of seconds; count firings (`Growth.Fired`, `CaughtUp`), never time them.
 - **The world is put away** (decision 0026). Chunks more than `Keeping.Loaded` (5) chunks from the player's
@@ -315,8 +316,9 @@ files that show them. A new pattern is written into it in the same pull request.
   `Hands.Turn`. The gamepad's focus keeps to the window it is in while it can (`Navigation`).
 - **What a place gives back** (decision 0066): an object's `TileKind.Leaves` is written in its place when it is taken
   (roots a `root-stump`, loose stones `stone-chips`), each timed by the growth table back to what was taken (6 to 12 and
-  4 to 8 minutes); cleared at a stroke, nothing comes back. A hold of use that breaks a thing and leaves something keeps
-  off that tile until let go (`Player.keptOff`, saved and hashed); a new press clears it. **The plant** (decision
+  4 to 8 minutes); cleared at a stroke, nothing comes back. A held use strikes no tile whose time began since the hold
+  began (`Player.heldSince`, saved and hashed; `Growth.Began` from the tile's timer), so every stump and chip a hold
+  leaves waits for a new press, swept over or not; one an earlier hold left is cleared. **The plant** (decision
   0067): moss held is planted as a `moss-sprout`, only on the grounds its growth line names (`GrowthRule.On`, asked by
   `Building.CanPlace`: earth and loam), then a `moss-clump` (2 to 3 min), then a glowcap (3 to 5 more), which lights and
   gives 1 to 2 moss. How many a thing gives is drawn by `Luck.Count` alone (`TileKind.DropsUpTo`, creatures' drops too),

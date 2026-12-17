@@ -46,6 +46,10 @@ public static class Palette
     public static readonly Rgba[] Bone = Ramp("#5a4a60", "#9a8c90", "#d3c6b4", "#f6eedc", "#ffffff");
     public static readonly Rgba[] Metal = Ramp("#222038", "#3e4263", "#68758f", "#9db0c0", "#d6e4ea");
 
+    // The cold sea-green of mossdeep's glowcaps, darkest first: the gills and the buds of a moss clump, then the caps,
+    // whose three lightest steps shine.
+    public static readonly Rgba[] Glowcap = Ramp("#2f6f62", "#3f8a78", "#62cfae", "#a6f2d6", "#eafff4");
+
     // Natural places (decision 0071, 0076). Water that lies still, from a plum-teal deep to a pale green shallow; the
     // spring under the sky, a deep turquoise to near white; silt, a pale wet bank; blossom, plum through rose to a
     // pale pink; and bloom, the violet of flowers.
@@ -59,7 +63,7 @@ public static class Palette
     public static readonly (string Name, Rgba[] Steps)[] Ramps =
     [
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
-        ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal),
+        ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
         ("water", Water), ("spring", Spring), ("silt", Silt), ("blossom", Blossom), ("bloom", Bloom),
     ];
 

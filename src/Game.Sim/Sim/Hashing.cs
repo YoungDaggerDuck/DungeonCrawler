@@ -67,7 +67,8 @@ public static class Hashing
         h = Mix(h, p.Glow);
         foreach (int xp in p.Experience) h = Mix(h, (ulong)(uint)xp);
         h = Mix(h, p.Walked);
-        h = Mix(h, p.KeptOff is { } kept ? ((ulong)(uint)kept.X << 32) | (uint)kept.Y : 0x6E9UL);
+        // No hold is 0, and a hold its tick and one more: a tick is never negative, so the two never meet.
+        h = Mix(h, p.HeldSince is { } since ? (ulong)since + 1 : 0);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
         h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);
         h = Mix(h, (ulong)(uint)swing.Harm);

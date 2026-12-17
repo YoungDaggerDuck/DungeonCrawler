@@ -5,8 +5,8 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-All five steps are done, and `m14-living` merged in at its final state (00a8e4f). Draft pull request 18 (into
-`m14-living`) is open; review is next.
+All five steps are done, `m14-living` is merged in at its final state (00a8e4f), and both review rounds are answered.
+Draft pull request 18 (into `m14-living`) is the lead's to mark ready.
 
 ## Done
 
@@ -102,9 +102,31 @@ All five steps are done, and `m14-living` merged in at its final state (00a8e4f)
   as the newest thing to see (title and window compared byte for byte: unchanged). Roadmap row 15, CHANGELOG, README,
   `owner.md`. CLAUDE.md, the structure guide and decisions 0065 to 0067 were written step by step.
 
+## Fix round 1
+
+Review 1 (of 0668fd2: 1 must, 3 shoulds, 6 nits; the core found exact) is in `review-1.md`, answered finding by finding
+in `answers-1.md`.
+- M1: the hold keeps the tick it began (`Player.heldSince`, saved and hashed) and keeps off every tile whose time
+  began since (`Growth.Began` from the tile's timer), in place of one tile; `GivenBackTests.AHoldSweptBackLeavesEveryStumpItCut`.
+- S1 and N5: `Growth` catches a chunk up through the last tick whose growth step ran (set by `Growth.Step` and by
+  `GameSession.Resume`); `GrowthTests.ACatchUpStopsWhereNearPlayWouldHaveStopped` (on the due tick, the one before and
+  after, and between ticks) fails under either off-by-one and under the old between-ticks rule.
+- S2: the film takes up what fell before it films; the frames back wait for the place's name to settle; captions say
+  where; `docs/shots/m15/` and `docs/shots/now/garden.png` taken again, with `cut-and-taken.png` new. Looked at.
+- S3: art round J, the stump one stub cut low with roots along the floor; no pin (shown, unscored).
+- Nits: N1 (two checks), N2 (0065's count), N3 (`Palette.Glowcap`), N6 (any loop refused as one); N4 left, with why.
+- Full `tools/check.sh`: 551 passed, 0 failed.
+
+## Review 2
+
+Review 2 (of 2bcda73) found no must and no should; three nits, all fixed (`answers-2.md`): the hold's hash told apart
+from no hold on every tick (A), the opening half of catching up between ticks tested (B,
+`AWorldOpenedCatchesUpTheChunksItBringsRoundThePlayer`), the film's notes let fade before its frames (C), and the
+frames taken again and looked at. Full `tools/check.sh`: 552 passed, 0 failed.
+
 ## Next
 
-- Review of pull request 18.
+- The lead marks pull request 18 ready.
 
 ## Decided
 

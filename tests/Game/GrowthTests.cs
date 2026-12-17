@@ -186,6 +186,94 @@ public static class GrowthTests
         Check.Equal(fired, play.Session.Growth.Fired, "A room with nothing due costs nothing more.");
     }
 
+    // The boundary of catching up (decision 0065; review 1, S1 and N5). Stones become roots exactly a minute after they are
+    // laid. A pick held towards them strikes on the tick before they are due, on it, and on the tick after: near, and on
+    // the tick a /go brings their chunk back. Near, the strike comes before the tick's growth, so it strikes stones on
+    // the due tick itself and roots only after; away must strike the same. And a chunk brought back between ticks, as a
+    // world opens, is caught up through the tick just played, as a chunk that stayed would be.
+    [Test]
+    public static void ACatchUpStopsWhereNearPlayWouldHaveStopped()
+    {
+        WorldTables minute = With(Line("loose-stones", "roots", 60, 60));
+        foreach (int after in new[] { -1, 0, 1 })
+        {
+            var struck = new Dictionary<string, ushort>();
+            foreach (string how in new[] { "near", "/go start" })
+            {
+                Play play = new Play(Room, tables: minute).Give(Items.WoodPick).Hold(Items.WoodPick).Step(0.2);
+                play.World.SetTile(TileLayer.Object, 3, 2, Tiles.LooseStones);
+                long due = TimerOf(play, 3, 2)!.Value.Due;
+                if (how != "near") GoFar(play);
+                while (play.Session.TickNo < due + after - 1) play.Session.Step();
+                var broken = new List<ushort>();
+                play.World.TileChanged += c =>
+                {
+                    if (c.Layer == TileLayer.Object && c.Before != Tiles.None && c.After == (Tiles.Named(Tiles.Of(c.Before).Leaves)?.Id ?? Tiles.None)) broken.Add(c.Before);
+                };
+                play.PointAt(3, 2).Use();
+                if (how == "near") play.Step(GameSession.Tick);
+                else Check.That(play.Command("/go start").Kind == NoteKind.Reply, "The player goes home.");
+                Check.Equal(due + after, play.Session.TickNo, $"{how}: the strike is on the tick {after} from the due tick.");
+                Check.Equal(1, broken.Count, $"{how}, {after} from the due tick: the pick strikes once.");
+                struck[how] = broken[0];
+            }
+            ushort expected = after < 1 ? Tiles.LooseStones : Tiles.Roots;
+            Check.That(struck.Values.All(k => k == expected),
+                $"{after} ticks from the due tick, near and on coming back alike, the pick strikes {Tiles.Of(expected).Name}: near {Tiles.Of(struck["near"]).Name}, back {Tiles.Of(struck["/go start"]).Name}.");
+        }
+
+        // Between ticks: brought back after the due tick has been played, the stones are roots, as near.
+        foreach (string how in new[] { "near", "away" })
+        {
+            Play play = new Play(Room, tables: minute).Step(0.2);
+            play.World.SetTile(TileLayer.Object, 3, 2, Tiles.LooseStones);
+            long due = TimerOf(play, 3, 2)!.Value.Due;
+            if (how == "away") GoFar(play);
+            while (play.Session.TickNo < due) play.Session.Step();
+            if (how == "away") Check.Equal(Brought.Back, play.Session.Keeping.BringBack(0, 0), "Between ticks, the room's chunk is brought back.");
+            Check.Equal(Tiles.Roots, ObjectAt(play, 3, 2), $"{how}: once the due tick has been played, the stones are roots.");
+        }
+    }
+
+    // The other half of catching up between ticks (review 2, B): a world opened whose save does not hold the chunks round
+    // the player makes them as it opens (SavedGame, Generation.EnsureAround), after the tick is set. One of them, brought
+    // back from its region file, holds stones due before the saved tick: they are roots before the first tick is played,
+    // as a chunk that had stayed would be (GameSession.Resume tells Growth the tick just played).
+    [Test]
+    public static void AWorldOpenedCatchesUpTheChunksItBringsRoundThePlayer()
+    {
+        WorldTables tenSeconds = With(Line("loose-stones", "roots", 10, 10));
+        using var temp = new TempFolder("growth");
+        var storage = new Storage(temp.Folder);
+        (int X, int Y) at;
+        long due;
+        (int Cx, int Cy) home;
+        using (OpenedWorld begun = SavedGame.Begin(storage, 1, "w", tables: tenSeconds))
+        {
+            GameSession s = begun.Session;
+            home = Keeping.ChunkOf(s.Player.Body.X, s.Player.Body.Y);
+            Chunk next = s.World.GetChunk(home.Cx + 1, home.Cy)!;
+            at = Enumerable.Range(0, Chunk.Area).Select(i => (X: next.TileX + i % Chunk.Size, Y: next.TileY + i / Chunk.Size))
+                .First(p => s.World.IsOpen(p.X, p.Y) && s.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.None);
+            s.World.SetTile(TileLayer.Object, at.X, at.Y, Tiles.LooseStones);
+            due = next.TimerAt(Chunk.Index(at.X & (Chunk.Size - 1), at.Y & (Chunk.Size - 1)), TileLayer.Object)!.Value.Due;
+            Check.That(begun.Saving.SaveNow().Done, "The world is saved with the stones timed, not yet due.");
+        }
+        // As if saved later, with only the player's own chunk in the world: the stones are overdue in their file.
+        string file = Path.Combine(SavedGame.FolderOf(storage, "w"), SavedGame.WorldFile);
+        var json = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        json["tick"] = due + 30;
+        json["loaded"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject { ["x"] = home.Cx, ["y"] = home.Cy });
+        File.WriteAllText(file, json.ToJsonString());
+
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2, tenSeconds);
+        GameSession again = opened.Session;
+        Check.Equal(due + 30, again.TickNo, "It opens on the tick it says, before any tick is played.");
+        Check.That(again.World.GetChunk(home.Cx + 1, home.Cy) != null, "The chunk beside the player's was brought back as the world opened.");
+        Check.Equal(Tiles.Roots, again.World.GetTile(TileLayer.Object, at.X, at.Y), "Before the first tick, the stones due before the saved tick are roots.");
+        Check.Equal(1, again.Growth.CaughtUp, "Caught up as their chunk came back.");
+    }
+
     // The plan's test 42, by the game's own table on seed 1: six moss planted and two roots cut at the same tick in three
     // sessions. One stays near; one goes eight chunks east and comes back at each of three moments, and goes again; the
     // third does the same, saved and opened again while it is away. At each moment the chunks of the field are the same
@@ -290,8 +378,9 @@ public static class GrowthTests
         Refused([good with { On = ["earth-ground", "lava"] }], "is planted on 'lava', which is no ground");
         Refused([good with { On = ["stone-wall"] }], "is planted on 'stone-wall', which is no ground");
         Refused([good, Line("loose-stones", "torch", 10, 20)], "'loose-stones' has two lines");
-        Refused([good, Line("roots", "loose-stones", 10, 20)], "its chain does not end");
-        Refused([good, Line("roots", "glowcap", 10, 20), Line("glowcap", "loose-stones", 10, 20)], "its chain does not end");
+        Refused([good, Line("roots", "loose-stones", 10, 20)], "it does not end");
+        Refused([good, Line("roots", "glowcap", 10, 20), Line("glowcap", "loose-stones", 10, 20)], "it does not end");
+        Refused([good, Line("roots", "glowcap", 10, 20), Line("glowcap", "roots", 10, 20)], "comes back to 'roots': it does not end");
         Refused([Line("stone-chips", "loose-stones", 10, 20), Line("loose-stones", "roots", 10, 20), Line("roots", "root-stump", 10, 20),
                  Line("root-stump", "glowcap", 10, 20), Line("glowcap", "torch", 10, 20)], "is longer than 4 lines");
         _ = new GrowthRules(With(Line("loose-stones", "roots", 10, 20), Line("roots", "root-stump", 10, 20), Line("root-stump", "glowcap", 10, 20), Line("glowcap", "torch", 10, 20)));

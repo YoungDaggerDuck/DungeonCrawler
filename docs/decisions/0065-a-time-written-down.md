@@ -66,16 +66,20 @@ up when it returns"; a due tick for each timed thing does the same, more exactly
   all come through that door. A change of the tile's state alone keeps its timer. A tile written without the door
   (generation, a map written as text, loading) is not timed: generation lays nothing that has a line.
 - **Fired on the tick it is due**, in `GameSession.Step` after the drops (the guide's order: drops, growth, effects,
-  spawners): every chunk in the world whose next timer is due (at most 121 looked at, `World.Chunks` walked without
-  making anything), in order of place, and in each its timers in order. A firing writes what the line becomes, marked as
+  spawners): every chunk in the world whose next timer is due (each chunk in the world looked at, 121, or up to 170
+  on the tick of a jump, before the chunks left behind are put away; `World.Chunks` walked without making anything), in
+  order of place, and in each its timers in order. A firing writes what the line becomes, marked as
   its own; if that has a line too, its next due is counted **from the due tick, not from now**, with `lot' =
   Hash.Bits(lot, 1, Luck.ChainSalt)`, so a timer still due fires in the same step. A firing draws no chance.
 - **Caught up as a chunk comes back** (the review's S9): `Keeping.BringBack`, the one way a chunk comes back (walking,
   `/go`, waking after dying, opening), asks `Growth.CatchUp` once the chunk and what stood in it are back: every timer
-  due *before* this tick fires, which are exactly those near play would have fired in earlier ticks; one due this very
-  tick is left to this tick's step, as near. So a chunk is up to date before anything else in its tick acts in it: a
-  swing on the tick of a `/go` or a waking strikes what near play would have struck. At opening, `BringBack` runs
-  before the tick is set, so nothing fires then; and a chunk in the world when it was saved had fired all that was due.
+  due by the last tick whose growth step has run fires, which are exactly those near play would have fired by then.
+  Within a tick that is every timer due *before* it; one due this very tick is left to this tick's step, as near. So a
+  chunk is up to date before anything else in its tick acts in it: a swing on the tick of a `/go` or a waking strikes
+  what near play would have struck (`GrowthTests.ACatchUpStopsWhereNearPlayWouldHaveStopped`, on the tick before the
+  due tick, on it and after it). Between ticks, as a world opens, it is every timer due by the tick just played
+  (`GameSession.Resume` tells `Growth`; review 1, N5). At opening, the chunks the save had in the world come back before
+  the tick is set, so nothing fires then; they had fired all that was due when they were saved.
 - **Exact, near or away.** A tile's kind at any tick is a function of its timer alone. Nothing reads a neighbour, a
   light or a body, so nothing depends on the order chunks come back in. A field planted at a tick is, at any later
   tick, tile for tile and timer for timer the same whether its chunk stayed near or was put away, saved and opened or

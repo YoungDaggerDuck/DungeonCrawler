@@ -74,6 +74,11 @@ public static class TimerTests
         Chunk back = ChunkRecord.Unpack(ChunkRecord.Pack(chunk, []), -3, 7, RegionNames.Today, out _);
         Check.That(back.Timers.SequenceEqual(chunk.Timers), "Packed and unpacked, a chunk has its timers as they were.");
         Check.That(back.Hash() == chunk.Hash() && new Chunk(-3, 7) { MadeBy = 40 }.Hash() != chunk.Hash(), "And hashes as it did; its timers are in its hash.");
+        var oneLot = new Chunk(1, 1);
+        oneLot.SetTimer(new TileTimer(3, TileLayer.Object, 100, 1));
+        var otherLot = new Chunk(1, 1);
+        otherLot.SetTimer(new TileTimer(3, TileLayer.Object, 100, 2));
+        Check.That(oneLot.Hash() != otherLot.Hash(), "Two chunks whose timers differ only in their lot hash differently: a lot decides what comes next.");
 
         // In memory, put away while the player is far, in a world never saved.
         GameSession play = NewGame.Start(1);

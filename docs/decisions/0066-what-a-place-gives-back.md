@@ -25,12 +25,19 @@ spread. Decision 0065 gives the means: a tile with a line of the growth table ke
 - **A stump and chips are flat objects** (`Flat`): painted with the ground, blocking nothing, giving nothing, and
   cleared at a stroke (health 1), even of bare hands. A place cleared gives nothing back: that is how a player keeps
   a floor clear. Their looks are first looks, shown in the art lab and not scored.
-- **A hold of use keeps off what its own break left** (`Player.keptOff`). Held on roots, a pick's first swing cuts them
-  and the swings after it would clear the stump at once, so that nothing would ever come back for a player who digs
-  with the button held, as most do. So a hold that breaks a thing and leaves something on its tile strikes that tile
-  no more until use is let go; a new press clears it. A hold moved on to other roots cuts them as before. The tile is
-  part of the player's state that decides what happens next: saved (`keptOff`, none if a save does not say) and
-  hashed. It is let go of on release and on dying.
+- **A hold of use keeps off what it left** (`Player.KeptOff`). Held on roots, a pick's first swing cuts them and the
+  swings after it would clear the stump at once, so that nothing would ever come back for a player who digs with the
+  button held, as most do. So the player keeps the tick the hold of use began (`heldSince`, nothing while use is let
+  go), and a held use strikes no tile whose time began at or after it: the time a timed tile began is worked out from
+  its timer (`Growth.Began`: its due tick less what its lot gives), so nothing more is kept for it. Every stump and chip
+  a hold leaves is kept off, however many and in whatever order the hold goes over them, swept back and forth or not
+  (review 1, M1); a new press, or another hold, clears them. A stump an earlier hold left is cleared by a held sweep, so
+  a floor can be cleared by holding. What began to grow during the hold (a clump a sprout became) is kept off too,
+  which only spares it. A leftover with no line in the growth table has nothing to come back, and is not kept off. The
+  tick is part of the player's state that decides what happens next: saved (`heldSince`, none if a save does not say)
+  and hashed, a single number however long the hold. It ends when use is let go and when the player dies; a button
+  held through waking begins a new hold. A held pick still swings at a stump it keeps off, and nothing happens: the
+  owner judges how that feels.
 - **What is laid by generation is not timed** (decision 0065): the roots and stones of a new world are the end of their
   lines, and only those that were taken come back.
 
