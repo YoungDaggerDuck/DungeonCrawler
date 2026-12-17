@@ -589,8 +589,8 @@ Shown by: `src/Game.Sim/Saves/Saving.cs`, `SaveJob.cs`, `SaveResult.cs`, `Region
 `SavedGame.Open` holds the world's `.lock` (`Storage.Hold`), reads `world.json`, and looks over every region
 file before anything else is read: one from a save later than `world.json`'s did not finish, and is set aside
 with the copy before it put back. A world opens only in the version of the game that began it: a `world.json` of
-another format or begun with another generation, or a region file of a later format, is another version's
-(`AnotherVersionException`), and the world is not opened and not touched (decision 0050). Then the chunks `world.json`
+another format or begun with another generation, or a region file of another format, earlier or later, is another
+version's (`AnotherVersionException`), and the world is not opened and not touched (decisions 0050 and 0065). Then the chunks `world.json`
 lists come back without what their records hold besides, and the rest come back as the player walks, from
 files of that save or before. An `OpenedWorld` is let go of (`Dispose`) before the world is opened again: the
 window does it on closing (`Playing.Close`), a test does it itself. What the file system refuses at opening is

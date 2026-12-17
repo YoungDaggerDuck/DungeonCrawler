@@ -1,14 +1,16 @@
 // One save, as the main thread hands it to the worker that writes it (Saving.cs): copies of every chunk that
-// changed since it was last written, grouped by region with what each region file held before, and the bytes
+// changed since it was last written (its tiles and their timers), grouped by region with what each region file held before, and the bytes
 // of world.json. Nothing in it is shared with the running session but what never changes (a region file's
 // records once read), so the worker can take its time. What it wrote comes back as a SaveResult.
+
+using Game.Worlds;
 
 namespace Game.Saves;
 
 public sealed class SaveJob(int save, byte[] world)
 {
-    /// <summary>A chunk's tiles and states, copied, with the version that made it and the JSON kept with it.</summary>
-    public sealed record ChunkCopy(int Cx, int Cy, int MadeBy, ushort[][] Tiles, byte[][] States, byte[] Things, long Stamp);
+    /// <summary>A chunk's tiles, states and timers, copied, with the version that made it and the JSON kept with it.</summary>
+    public sealed record ChunkCopy(int Cx, int Cy, int MadeBy, ushort[][] Tiles, byte[][] States, TileTimer[] Timers, byte[] Things, long Stamp);
 
     /// <summary>
     /// A region to write: what its file held before (nothing if there was none, or it could not be read) and the

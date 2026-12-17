@@ -173,14 +173,14 @@ public static class SaveRecoveryTests
         using var temp = new TempFolder("recovery");
         string folder = temp.PathOf("w");
         static SaveJob.ChunkCopy Whole(int cx, int cy) => new(cx, cy, 1,
-            [.. Enumerable.Range(0, Chunk.Layers).Select(_ => new ushort[Chunk.Area])], [.. Enumerable.Range(0, Chunk.Layers).Select(_ => new byte[Chunk.Area])], [], 1);
+            [.. Enumerable.Range(0, Chunk.Layers).Select(_ => new ushort[Chunk.Area])], [.. Enumerable.Range(0, Chunk.Layers).Select(_ => new byte[Chunk.Area])], [], [], 1);
 
         // Two regions to write; the second's chunk the worker cannot pack: a fault of the game's own, not the disk's.
         var job = new SaveJob(7, "{}"u8.ToArray());
         var first = new SaveJob.Region(0, 0, null);
         first.Chunks.Add(Whole(0, 0));
         var second = new SaveJob.Region(1, 0, null);
-        second.Chunks.Add(new SaveJob.ChunkCopy(Chunk.Size, 0, 1, new ushort[Chunk.Layers][], new byte[Chunk.Layers][], [], 2));
+        second.Chunks.Add(new SaveJob.ChunkCopy(Chunk.Size, 0, 1, new ushort[Chunk.Layers][], new byte[Chunk.Layers][], [], [], 2));
         job.Regions.AddRange([first, second]);
 
         SaveResult result = Saving.Write(job, folder);
@@ -486,7 +486,7 @@ public static class SaveRecoveryTests
         using (SavedGame.Begin(storage, 1, "w")) { }
         string region = RegionPath(storage, "w", 0, 0);
         byte[] bytes = File.ReadAllBytes(region);
-        bytes[4] = 2; // the format, just after the four letters
+        bytes[4] = RegionFile.Format + 1; // the format, just after the four letters
         File.WriteAllBytes(region, bytes);
         string[] before = Directory.GetFiles(SavedGame.FolderOf(storage, "w"), "*", SearchOption.AllDirectories).Where(f => !f.EndsWith(SavedGame.LockFile, StringComparison.Ordinal)).Order().ToArray();
         var contents = before.Select(File.ReadAllBytes).ToArray();

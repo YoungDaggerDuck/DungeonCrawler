@@ -254,8 +254,10 @@ files that show them. A new pattern is written into it in the same pull request.
   a folder that holds a world, whole or not (`SavedGame.Begin`), and the title takes any folder of a name as
   taken (`SavedGame.Taken`); a new name is letters, digits and dashes (`SavedGame.IsNewName`).
 - **A world opens only in the version of the game that began it** (decision 0050, the owner's word, until the
-  first release). `world.json` is format 2 and says `begunWith`, which must be `Plan.GenVersion`; a world of
-  another format or generation, or with a region file of a later format, throws `AnotherVersionException` (a
+  first release). `world.json` is format 3 and says `begunWith`, which must be `Plan.GenVersion`; region files are
+  format 2, their records holding their chunks' timers (decision 0065), so milestone 14's worlds (`world.json` 2,
+  region files 1) are refused. A world of another format or generation, or with a region file of another format
+  either way (`SavedGame.Sweep`), throws `AnotherVersionException` (a
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
   written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to

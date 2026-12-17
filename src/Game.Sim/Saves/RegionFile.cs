@@ -3,7 +3,7 @@
 // (RegionNames.cs), with a checksum at the end so that a torn or damaged file is known for what it is.
 //
 //   "SBXR"              4 bytes
-//   u16                 the format: 1
+//   u16                 the format: 2 (1 had no timers in its records: an earlier version's, decision 0065)
 //   i32                 the number of the save that wrote it (world.json's "save")
 //   i32, i32            the region's place, counted in regions
 //   u8 n                then n layer names, each a u8 length and UTF-8
@@ -12,9 +12,10 @@
 //   u64                 FNV-1a of every byte before it
 //
 // A file whose save is later than the saves trusted is from a save that did not finish: Read refuses it like
-// a damaged one, and Storage reads the copy kept before it (decision 0024). A file of a later format is a later
-// game's: Read throws AnotherVersionException, and it is left as it is (decision 0050). Peek reads only the
-// header, so that a world being opened can be looked over before anything of it is read (SavedGame).
+// a damaged one, and Storage reads the copy kept before it (decision 0024). A file of another format is another
+// game's, an earlier or a later: Read throws AnotherVersionException, and it is left as it is (decisions 0050 and
+// 0065). Peek reads only the header, so that a world being opened can be looked over before anything of it is read
+// (SavedGame).
 
 using System.Text;
 using Engine;
@@ -26,8 +27,11 @@ public static class RegionFile
     /// <summary>Chunks along a side of a region.</summary>
     public const int Size = 32;
 
-    /// <summary>The format written. A later one is refused, so that an older game never misreads a newer save.</summary>
-    public const int Format = 1;
+    /// <summary>
+    /// The format written, and the only one read: a later one is refused, so that an older game never misreads a newer
+    /// save; an earlier one too, since its records have no timers (decision 0065).
+    /// </summary>
+    public const int Format = 2;
 
     static ReadOnlySpan<byte> Magic => "SBXR"u8;
 
@@ -89,8 +93,9 @@ public static class RegionFile
     }
 
     /// <summary>
-    /// Reads a region file's bytes. It throws InvalidDataException if they are not a whole region file of a
-    /// format this game reads, or if they were written by a save later than the latest the world knows.
+    /// Reads a region file's bytes. It throws AnotherVersionException if another version of the game wrote them, and
+    /// InvalidDataException if they are not a whole region file, or were written by a save later than the latest the
+    /// world knows.
     /// </summary>
     public static RegionData Read(byte[] bytes, int latestSave)
     {
@@ -100,6 +105,7 @@ public static class RegionFile
         int format = BitConverter.ToUInt16(bytes, Magic.Length);
         if (format > Format) throw new AnotherVersionException(true, $"the region file is of format {format}, which a later version of the game wrote (this one reads {Format})");
         if (format < 1) throw new InvalidDataException($"the region file says it is of format {format}, which no game wrote");
+        if (format < Format) throw new AnotherVersionException(false, $"the region file is of format {format}, which an earlier version of the game wrote (this one reads {Format})");
         ulong sum = BitConverter.ToUInt64(bytes, bytes.Length - 8);
         if (sum != Checksum(bytes.AsSpan(0, bytes.Length - 8))) throw new InvalidDataException("the region file is damaged: its checksum does not match");
         try

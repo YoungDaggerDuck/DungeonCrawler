@@ -24,8 +24,9 @@ public static class WorldJson
     /// <summary>
     /// The format written, and the only one read: one earlier or later is another version's, and is not read
     /// (decision 0050). 1: before milestone 12. 2: begunWith is required, and must be this game's generation.
+    /// 3: chunks keep their timers, in region files of format 2 (milestone 15, decision 0065).
     /// </summary>
-    public const int Format = 2;
+    public const int Format = 3;
 
     /// <summary>How many stirs of fresh luck are kept, the newest (decision 0064).</summary>
     public const int StirsKept = 64;

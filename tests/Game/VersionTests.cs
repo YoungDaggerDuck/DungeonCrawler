@@ -136,6 +136,57 @@ public static class VersionTests
         }
     }
 
+    // Every region file of a world, and the copy kept before each, made of another format, as another version of the
+    // game would have written it: the format just after the four letters, and the checksum over it made whole again.
+    static void RegionsOfFormat(Storage storage, string name, int format, bool all = true)
+    {
+        string folder = Path.Combine(SavedGame.FolderOf(storage, name), SavedGame.RegionsFolder);
+        string[] files = [.. Directory.GetFiles(folder, "r.*").Order(StringComparer.Ordinal)];
+        Check.That(files.Length >= 2, $"The world has region files: {string.Join(", ", files.Select(Path.GetFileName))}.");
+        foreach (string file in all ? files : files[..1])
+        {
+            byte[] bytes = File.ReadAllBytes(file);
+            BitConverter.GetBytes((ushort)format).CopyTo(bytes, 4);
+            BitConverter.GetBytes(RegionFile.Checksum(bytes.AsSpan(0, bytes.Length - 8))).CopyTo(bytes, bytes.Length - 8);
+            File.WriteAllBytes(file, bytes);
+        }
+    }
+
+    [Test]
+    public static void AWorldOfMilestone14IsRefusedAndLeftAsItIs()
+    {
+        // Milestone 14's world: world.json of format 2, its region files of format 1, whose records have no timers
+        // (decision 0065). Read as format 2 they would be misread, or lost when their region was written again.
+        using (var temp = new TempFolder("version"))
+        {
+            Storage storage = Kept(temp, "m14", json => With(json, "format", 2));
+            RegionsOfFormat(storage, "m14", 1);
+            RefusedOnTheTitle(temp, "m14", later: false, "A world of milestone 14");
+        }
+        // A world.json of today's format with one region file of format 1 among today's: refused the same way, before
+        // anything of it is read.
+        using (var temp = new TempFolder("version"))
+        {
+            Storage storage = Kept(temp, "mixed", json => json);
+            RegionsOfFormat(storage, "mixed", 1, all: false);
+            RefusedOnTheTitle(temp, "mixed", later: false, "A world with a region file of format 1");
+        }
+        // And a region file of format 1 is another version's to read, not a damaged one, wherever it is met.
+        bool? later = null;
+        byte[] one = RegionFile.Write(0, 0, 1, new Dictionary<int, byte[]>());
+        BitConverter.GetBytes((ushort)1).CopyTo(one, 4);
+        BitConverter.GetBytes(RegionFile.Checksum(one.AsSpan(0, one.Length - 8))).CopyTo(one, one.Length - 8);
+        try
+        {
+            RegionFile.Read(one, 1);
+        }
+        catch (AnotherVersionException e)
+        {
+            later = e.Later;
+        }
+        Check.Equal<bool?>(false, later, "Read, a region file of format 1 is an earlier version's.");
+    }
+
     [Test]
     public static void AWorldSavedNowSaysItsVersion()
     {
@@ -151,7 +202,7 @@ public static class VersionTests
         using (JsonDocument json = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(SavedGame.FolderOf(storage, "now"), SavedGame.WorldFile))))
         {
             Check.Equal(WorldJson.Format, json.RootElement.GetProperty("format").GetInt32(), "world.json says its format.");
-            Check.Equal(2, WorldJson.Format, "Which is 2 from milestone 12 on.");
+            Check.Equal(3, WorldJson.Format, "Which is 3 from milestone 15 on: chunks keep their timers (decision 0065).");
             Check.Equal(Plan.GenVersion, json.RootElement.GetProperty("begunWith").GetInt32(), "And the generation the world was begun with: this game's.");
         }
         using OpenedWorld opened = SavedGame.Open(storage, "now", 9);
