@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 5: joined, the barrow in mossdeep.
+Step 6: key places, the gates.
 
 ## Done
 
@@ -52,9 +52,19 @@ Step 5: joined, the barrow in mossdeep.
   (2,000 warrens: whole, walled but at its door, one door on its edge, one `@`, steps in bound, lights and places by
   their rule; placed warrens walked into from their doors), refusals of grown forms. 420 tests green.
 
+- Step 5: pieces joined at their doors, **generation version 24** (commit 497b14a). `StructurePiece`,
+  `StructureKind.Pieces`/`Spread`, `Forms/Joined.cs` (entry piece and its way in kept clear by a strip; each open
+  door met by a weighted, turned piece with a facing door beside it; no overlap, within the spread; 8 tries a door,
+  24 pieces; unmet doors walled, met doors floored, the way in run out to the edge), validated in `StructureRules`
+  (a wall inside a door, a corner door, `@` outside an entry piece refused). The barrow (stone, five pieces, spread
+  36) in one plot of mossdeep in four. Looked at the sheet: halls, corridors, crossings and tombs of stone, the
+  tombs' `C` places as small plots of loam, glowcaps. Tests: `StructureTests.JoinedPiecesMeetAtTheirDoorsAndNever…`
+  (2,000 barrows: no overlap, met doors side by side, one join a piece, tries in bound, one door on its edge, whole
+  and walled; placed barrows walked into), refusals. 421 tests green.
+
 ## Next
 
-Step 5 (barrow), version 24. Then 6 (gates),
+Step 6 (gates), version 25. Then
 7 (definitions alone, what lives in them, `/go` and `/find`, map marks), 8 (art, the walk, docs).
 
 ## Open questions for the lead
