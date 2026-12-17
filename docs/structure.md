@@ -424,13 +424,25 @@ and anything not answered refused with a sentence. The passes read only what is 
 from tables of its own by handing them to the plan (`TestTables`). A tile's biome is the first pass: the plan's
 `BiomeMap`, from the seed and the place alone, by zones, a warp and sectors round a whole-number bearing.
 The map is where things *begin*: what generation makes at a place. The biome a place is *felt* to be once the
-world is played, counted from the tiles round it, comes with milestone 14 (m14-living), and is what spawning,
-growth and spread will read; until then a biome's creatures are generation's, and interim (decision 0049).
+world is played, counted from the tiles round it, is what happens at run time reads (below).
 The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone) and its names
 (`Ui/WorldMapView`) are what `--overview` saves.
 Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,
 `BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `src/Game.Client/Rendering/WorldMap.cs`, `src/Game.Client/Ui/WorldMapView.cs`,
 `tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, `tests/Game/OverviewTests.cs`, decisions 0046 and 0047.
+
+### A place is felt from its counted tiles
+
+The census (`Census`) counts every kind of tile in every chunk in the world, in all its layers, and lists where its
+lights are; it hears every chunk come and go and every tile change through the one door, so what it holds is what a
+count afresh would find, and it is never saved. A biome's felt line (`BiomeKind.Felt`, resolved as a `Feeling`) names
+the tiles that make it, each with a weight, and the score that makes it felt, over the 3 × 3 chunks round a place or
+its own chunk alone. `Felt.At` works the felt biome out whenever it is asked, keeping nothing: the highest rank, then
+the strongest, then the first in the table; the map where none is. Whether a place is lit is a yes or no from the
+same census (`Census.Lit`), never the client's light. Run time reads the felt biome; generation reads only the map.
+Shown by: `src/Game.Sim/Sim/Census.cs`, `Census.Lights.cs`, `Felt.cs`, `src/Game.Sim/Content/FeltRule.cs`,
+`Biomes.cs`, `src/Game.Sim/Sim/Commands.Felt.cs`, `tests/Game/CensusTests.cs`, `tests/Game/FeltTests.cs`, decisions
+0060 and 0061.
 
 ### A world is a plan, and chunks made from it alone
 

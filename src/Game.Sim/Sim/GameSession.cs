@@ -9,6 +9,7 @@
 // session is given, so the same world, the same seed and the same intents play out the same every time.
 
 using Engine;
+using Game.Content;
 using Game.Gen;
 using Game.Worlds;
 
@@ -30,8 +31,17 @@ public sealed class GameSession
     /// <summary>How many ticks there have been.</summary>
     public long TickNo { get; private set; }
 
+    /// <summary>The tables of the world: its plan's, or for a world made by hand those given, else the game's.</summary>
+    public WorldTables Tables { get; }
+
+    /// <summary>The world's biomes and zones, resolved once: its plan's, or made from Tables for a world made by hand.</summary>
+    public BiomeRules Rules { get; }
+
     /// <summary>How many of every tile each chunk holds, and where its lights are: worked out from the tiles, made first.</summary>
     public Census Census { get; }
+
+    /// <summary>The biome felt at a place, from the census (decision 0060).</summary>
+    public Felt Felt { get; }
 
     public Generation Generation { get; }
     public Keeping Keeping { get; }
@@ -66,14 +76,20 @@ public sealed class GameSession
     /// dying. With a plan, the world is made from it as the player comes near; without one, the world is as it
     /// was handed in. What is far from the player is put away into the keeper, and brought back from it; with
     /// none given, it is kept in memory (KeptAside). A new game then makes the world round the player
-    /// (NewGame); a loaded one puts back what was saved (Game.Saves).
+    /// (NewGame); a loaded one puts back what was saved (Game.Saves). The world's tables are its plan's; a world
+    /// made by hand is played by the tables given, or the game's.
     /// </summary>
-    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null, IChunkKeeper? keeper = null)
+    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null, IChunkKeeper? keeper = null,
+        WorldTables? tables = null)
     {
         World = world;
         Random = random;
+        if (plan != null && tables != null && tables != plan.Tables) throw new ArgumentException("A world made from a plan is played by its plan's tables.", nameof(tables));
+        Tables = plan?.Tables ?? tables ?? WorldTables.Game;
+        Rules = plan?.Rules ?? new BiomeRules(Tables);
         // The census first, so that it hears every chunk that comes; it counts those a world made by hand holds.
         Census = new Census(world);
+        Felt = new Felt(Census, Rules, plan);
         Player = new Player(this, startX, startY);
         Fighting = new Fighting(this);
         Mobs = new Mobs(this);

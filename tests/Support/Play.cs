@@ -22,11 +22,14 @@ public sealed class Play
     /// <summary>Every note the session has given the player, in order.</summary>
     public List<Note> Notes { get; } = [];
 
-    /// <summary>A session in the map's world. The player starts on the tile marked '@', or at the map's first tile.</summary>
-    public Play(TextMap map, int seed = 1)
+    /// <summary>
+    /// A session in the map's world. The player starts on the tile marked '@', or at the map's first tile. It is
+    /// played by the tables given (what is felt, what comes), or the game's.
+    /// </summary>
+    public Play(TextMap map, int seed = 1, WorldTables? tables = null)
     {
         (int x, int y) = map.Marks('@').FirstOrDefault();
-        Session = new GameSession(map.ToWorld(), new Mulberry32(seed), (x + 0.5) * World.TS, (y + 0.5) * World.TS);
+        Session = new GameSession(map.ToWorld(), new Mulberry32(seed), (x + 0.5) * World.TS, (y + 0.5) * World.TS, tables: tables);
         Session.Sounded += sound => Sounds.Add(sound.Name);
         Session.Noted += note => Notes.Add(note);
     }

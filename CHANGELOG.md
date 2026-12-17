@@ -15,6 +15,15 @@ What each change added, newest first. Kept up to date with each change.
 - The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
   and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
+### Milestone 14: a living world (being built)
+
+- The biome felt at a place (decision 0060): a census counts every tile of every chunk in the world, kept up to date
+  through the world's one door, and each biome's line in the table says which tiles make it felt and how much of
+  them, over the 3 × 3 chunks round a place, or a band's own chunk, ranked first. Where nothing is felt the map says.
+  `/felt` says which biome is felt where you stand, and how strongly.
+- The simulation's light is a yes or no from the tiles (decision 0061): a place is lit within 0.6 of a light's reach
+  with no wall between; the light the player carries does not count.
+
 ### Milestone 13: structures (built; in review)
 
 - A structure is a line in a table (decision 0052): its form, its letters and where it stands, by string, resolved

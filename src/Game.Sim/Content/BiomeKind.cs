@@ -1,7 +1,8 @@
 // A kind of biome: one line of the table in Biomes.cs (decision 0046). It is data only, naming other content by
 // string: the zone of the world it is in and its share of it, its rock and grounds, what of it is open, its
-// pits, what lies loose on it, what lives in it, and the hollows its plots plan. Generation reads it (Game.Gen's BiomeRules, the passes);
-// what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band.
+// pits, what lies loose on it, what lives in it, the hollows its plots plan, and what makes a place feel like it
+// (decision 0060). Generation reads it (Game.Gen's BiomeRules, the passes); the simulation reads how it is felt
+// (Game.Sim's Felt); what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band.
 
 namespace Game.Content;
 
@@ -47,4 +48,10 @@ public sealed record BiomeKind
 
     /// <summary>The hollows a plot whose middle is in it has (decision 0053): none in the first area, whose chambers are the plan's.</summary>
     public HollowRule? Hollows { get; init; }
+
+    /// <summary>
+    /// What makes a place feel like it, from the tiles counted round it (decision 0060). None: it is never felt, only
+    /// fallen back to where the map puts it and nothing is felt.
+    /// </summary>
+    public FeltRule? Felt { get; init; }
 }

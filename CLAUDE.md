@@ -27,7 +27,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
   (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
   biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
-  (gates).
+  (gates). Milestone 14 follows decisions 0060 (the biome felt at a place) and 0061 (the simulation's light, a yes
+  or no).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -73,7 +74,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
   opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
-  `/go barrow` to the nearest barrow, `/go -83 112` near a place in tiles, `/go start` back). Escape shuts what is open, else pauses (and saves);
+  `/go barrow` to the nearest barrow, `/go -83 112` near a place in tiles, `/go start` back; `/felt` says which biome is felt where you stand, and how strongly). Escape shuts what is open, else pauses (and saves);
   leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
@@ -301,10 +302,21 @@ files that show them. A new pattern is written into it in the same pull request.
   from the centre out (`WorldShape`), the first area an exact disc, every other edge moved by a warp clamped to
   8 tiles; sectors by a whole-number bearing (`Bearing`: never `Math.Atan2`, which differs by machine), turned
   by the seed, wobbling, and blending the cave's openness within 10 tiles of a border. The map is where things
-  *begin* (what generation makes); the biome *felt* from the tiles round a place comes with milestone 14. Tests of the map use
+  *begin* (what generation makes); what happens at run time reads the biome *felt* from the tiles round a place
+  (below). Tests of the map use
   `tests/Support/TestTables.cs`, tables of kinds the game already has. Every start room holds four roots and five loose stones,
   just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
   recipes over 600 seeds.
+- **A place is felt from its counted tiles** (decision 0060). The census (`Sim/Census.cs`) counts every tile of
+  every layer of each chunk in the world and lists its lights, through `ChunkAdded`, `ChunkRemoved` and
+  `TileChanged`; it is made first in the session, counts a hand-made world's chunks as it is made, and is never
+  saved: kept equals counted afresh (`CensusTests`). A biome's felt line (`BiomeKind.Felt`) weighs tiles over the
+  3 × 3 chunks round a place, or its own chunk for a band (`FeltOver.Own`, ranked first); `Felt.At` gives the highest
+  rank, then the strongest, then the first in the table, else the map (else −1 with no plan). It reads which chunks
+  are in the world, so it is asked of the session's census, never worked out from the map. Whether a tile is lit
+  is a yes or no from the same census (`Census.Lit`, decision 0061: within `LightKind.LitShare` of a light's reach,
+  with a clear line; the carried light does not count), never the client's `LightField`. A world made by hand is
+  played by the tables `Play` is given (`GameSession.Tables`, `Rules`), else the game's.
 - **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
   grown over a grid of slots by `GrownRule`, the warren; or pieces joined at their doors, `StructurePiece`, the
   barrow), its letters

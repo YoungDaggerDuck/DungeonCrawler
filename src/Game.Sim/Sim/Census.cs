@@ -9,6 +9,8 @@
 // made by hand already holds are counted as it is made. A chunk's arrays are kept when it goes, for the next that
 // comes, so walking makes none once the world round the player is full.
 
+using System.Runtime.InteropServices;
+using Engine;
 using Game.Content;
 using Game.Worlds;
 
@@ -57,7 +59,10 @@ public sealed partial class Census : IDisposable
 
     /// <summary>Where in a chunk the objects that give light lie, by index in the chunk, lowest first; nothing for a chunk not in the world.</summary>
     public ReadOnlySpan<int> LightsIn(int cx, int cy) =>
-        byChunk.TryGetValue(Key(cx, cy), out Tally? tally) ? System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tally.Lights) : [];
+        byChunk.TryGetValue(Key(cx, cy), out Tally? tally) ? CollectionsMarshal.AsSpan(tally.Lights) : [];
+
+    /// <summary>A chunk's counts as kept, to be read and never written; nothing for a chunk not in the world.</summary>
+    internal int[]? Counted(int cx, int cy) => byChunk.TryGetValue(Key(cx, cy), out Tally? tally) ? tally.Counts : null;
 
     static long Key(int cx, int cy) => ((long)cx << 32) | (uint)cy;
 
@@ -90,7 +95,7 @@ public sealed partial class Census : IDisposable
 
     void Changed(TileChange change)
     {
-        if (!byChunk.TryGetValue(Key(Engine.Num.FloorDiv(change.X, Chunk.Size), Engine.Num.FloorDiv(change.Y, Chunk.Size)), out Tally? tally)) return;
+        if (!byChunk.TryGetValue(Key(Num.FloorDiv(change.X, Chunk.Size), Num.FloorDiv(change.Y, Chunk.Size)), out Tally? tally)) return;
         if (change.Before == change.After) return;
         tally.Counts[change.Before]--;
         tally.Counts[change.After]++;

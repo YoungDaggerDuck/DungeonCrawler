@@ -1,5 +1,5 @@
 // A biome, resolved for generation (BiomeRules.cs): its tiles by id, its rules of noise as fields with their
-// salts, what lies loose and what lives there, worked out once from its BiomeKind.
+// salts, what lies loose and what lives there, and how it is felt, worked out once from its BiomeKind.
 
 using Game.Content;
 
@@ -44,4 +44,7 @@ public sealed record BiomeRule
     /// Resolved in one place, BiomeRules, so that milestone 14's spawn director can change it in one line.
     /// </summary>
     public ushort Native { get; init; }
+
+    /// <summary>How it is felt from the tiles round a place (Feeling.cs, decision 0060); none if it is never felt.</summary>
+    public Feeling? Felt { get; init; }
 }

@@ -5,6 +5,7 @@
 // here, and the client's light field is never read: how bright a place looks is the client's; whether it is lit is
 // this. The spawn director asks it.
 
+using Engine;
 using Game.Content;
 using Game.Worlds;
 
@@ -15,7 +16,7 @@ public sealed partial class Census
     /// <summary>True if a light lit by the tiles shines on a tile: within its lit reach, with no wall between.</summary>
     public bool Lit(int x, int y)
     {
-        int cx = Engine.Num.FloorDiv(x, Chunk.Size), cy = Engine.Num.FloorDiv(y, Chunk.Size);
+        int cx = Num.FloorDiv(x, Chunk.Size), cy = Num.FloorDiv(y, Chunk.Size);
         for (int j = cy - 1; j <= cy + 1; j++)
             for (int i = cx - 1; i <= cx + 1; i++)
             {

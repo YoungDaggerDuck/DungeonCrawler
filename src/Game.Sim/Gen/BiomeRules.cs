@@ -2,7 +2,8 @@
 // when a plan is made, and a name that is not answered is refused with a sentence. Each rule's salt is worked out
 // here: the table's own if it gives one, else the hash of its role name ("mossdeep.open", "hollows.loose.roots"),
 // so that no two rules share one. The passes read only what this holds. A biome's light and its native creature, what
-// a structure's 'L' and 'C' are laid as, are resolved here and nowhere else.
+// a structure's 'L' and 'C' are laid as, are resolved here and nowhere else; so is how it is felt (decision 0060),
+// which the simulation reads.
 //
 // The zones are taken in the order of the table: the first begins at the centre and is the first area, whose
 // chambers and passages the plan lays out, out to Plan.Radius; each other begins where the one before ends, and
@@ -105,6 +106,24 @@ public sealed class BiomeRules
                     throw Refused($"The hollows of the biome '{kind.Name}' are at least none, and from 1 tile across to no more than {Plots.Size / 4}, the smallest first.");
             }
 
+            Feeling? felt = null;
+            if (kind.Felt is { } feltRule)
+            {
+                var feltTiles = new List<ushort>();
+                var weights = new List<int>();
+                foreach ((string name, int weight) in feltRule.Counts)
+                {
+                    if (Tiles.Named(name) is not { } counted || counted.Id == Tiles.None) throw Refused($"The biome '{kind.Name}' is felt from '{name}', which is no tile.");
+                    if (feltTiles.Contains(counted.Id)) throw Refused($"The biome '{kind.Name}' is felt from '{name}' twice.");
+                    if (weight < 1) throw Refused($"The biome '{kind.Name}' is felt from '{name}' with a weight of at least 1, not {weight}.");
+                    feltTiles.Add(counted.Id);
+                    weights.Add(weight);
+                }
+                if (feltTiles.Count == 0) throw Refused($"The biome '{kind.Name}' is felt from at least one tile.");
+                if (feltRule.AtLeast < 1) throw Refused($"The biome '{kind.Name}' is felt at a score of at least 1, not {feltRule.AtLeast}.");
+                felt = new Feeling([.. feltTiles], [.. weights], feltRule.AtLeast, feltRule.Rank, feltRule.Over);
+            }
+
             biomes.Add(new BiomeRule
             {
                 Kind = kind, Zone = zone,
@@ -117,6 +136,7 @@ public sealed class BiomeRules
                 // A biome's native creature is the one its first life rule puts there (interim, decision 0049): the one
                 // place a structure's 'C' is resolved to a creature, which milestone 14 changes here.
                 Native = life.Count > 0 ? life[0].Creature : (ushort)0,
+                Felt = felt,
             });
         }
         Zones = zones;
