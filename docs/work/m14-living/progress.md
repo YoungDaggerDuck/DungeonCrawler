@@ -109,15 +109,30 @@ All m14 steps are done and pushed; waiting for review.
   roadmap, CHANGELOG and README; `owner.md`. `docs/shots/now/` is unchanged: the title and the start of a world look
   as they did (compared byte for byte), and the newest thing to see is still the gate. Commit 5795845. 469 green.
 
+## Fix round 1
+
+Review 1 (of b7c96ad: 1 must, 5 shoulds, 7 nits) is in `review-1.md`, answered finding by finding in `answers-1.md`.
+- Merged `m11-sound` (0337e4e) into this line: 7d65e11, a merge, conflicts resolved keeping both sides; 519 green.
+- M1, S1, S2, S3, N1 (22fa368): `AGuardianCountsToACrowd`, `AWallBesideAndTheLightAreKept`,
+  `WhereNothingIsFeltTheMapDecides`, `NoCreatureOfAGroupComesOverABody`; `Playing.DrawWorld`; the place's band among
+  `Layout.Parts`, two more windows; a dying roaming creature let go. Each test failed under its mutation.
+- S4 (d2ac0b9): the entropy has no default; `TestLuck.Never` and `TestLuck.Exactly`; only `App` names
+  `Entropy.Fresh` (`LuckTests.NoTestDrawsTheOperatingSystemsLuck`).
+- The song follows the felt biome (756c066): `PlaceName.Biome`, `Music.For`, `Playing`; `MusicTests` (test 23 and
+  every biome's song in the book). Every tile's sound family was already answered; generation stays version 40.
+- S5 (3f19050): `HowOftenTheyComeToAPlayerStandingStill`, and `owner.md` §1 with both measures.
+- N2 to N4 (b7ed9a9): the sentence; the 32:9 frame at full size; the film captioned and its header put right.
+- The changelog newest first, with the round; the roadmap (f57b008). Full `tools/check.sh`: 527 passed, 0 failed.
+
 ## Next
 
-Review. Then m15-growing (`docs/work/m15-growing/brief.md`), which branches from this.
+Review 2. Then m15-growing (`docs/work/m15-growing/brief.md`), which branches from this.
 
 ## Open questions for the lead
 
-- **The song by felt biome** (plan §3.5, test 23) waits for milestone 11's sound, which is not in this line of work:
-  `BiomeKind.Song` is in the table ("" everywhere) and nothing reads it. When m11 is merged in, `Soundscape` should
-  take the felt biome's song and the name be resolved and tested.
+- ~~The song by felt biome waits for milestone 11~~: done in fix round 1, with m11 merged.
+- **N5 is m13's**: `PlotTests.NoPlotTakesLong` is a wall-clock bound that failed once under the reviewer's load;
+  pass it to m13's fix round. **N7** (drawing under the dark) is a possible later step with a cost test of its own.
 - **The plan's skip** (§4.2 step 1) did not hold as written (the ring's lines have no wait, so the first area's calm
   would have drawn chance); the skip now also asks the felt biomes of the chunks within `Far`. Decision 0062 records
   it. It changes draws only, never what comes.
