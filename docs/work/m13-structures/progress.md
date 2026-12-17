@@ -114,7 +114,7 @@ Fix round 1 done and pushed; waiting for the second look.
   - Pictures: `docs/shots/structures/*` and `docs/shots/now/gate.png` again (the warren from its door's clearing, the
     seal two steps off, stone floors); looked at each, and at the art lab's sheet (the warren's open ground runs as a
     strip along its straight sides: asked in `owner.md`).
-  - Mutations, each failing its test: 18, in `answers-1.md`. 437 tests green (`ReachTests` 39 s of 133).
+  - Mutations, each failing its test: 16, in `answers-1.md`. 437 tests green (`ReachTests` 39 s of 133).
 
 ## Next
 
