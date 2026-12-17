@@ -33,10 +33,10 @@ public sealed class ArtLibrary
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
     public int Painted { get; private set; }
 
-    /// <summary>An object, in the frame its clock is at.</summary>
+    /// <summary>An object, by the number of its picture: its design, mirroring and frame (ObjectArt.PictureAt).</summary>
     public Picture Object(ushort kind, int frame = 0)
     {
-        frame %= ObjectArt.Frames(kind);
+        frame %= ObjectArt.Pictures(kind);
         if (!objects.TryGetValue((kind, frame), out Picture? picture))
         {
             objects[(kind, frame)] = picture = ObjectArt.Paint(kind, frame);

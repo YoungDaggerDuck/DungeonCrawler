@@ -20,6 +20,9 @@ What each change added, newest first. Kept up to date with each change.
 - Generation version 61: a glade in the first area (a pocket of sky about 20 tiles by 15, in 199 seeds of 200), and in
   the ring meadows (about 42 by 26 under the sky) and groves of blossom trees in mossdeep, skywells in cinderways. In 12
   seeds' rings, a world holds about 3 meadows, 4 groves, 9 ponds and 7 skywells.
+- Grass, petalfall, silt and flowers painted: tufts and clover on grass, fallen petals, ripples on silt; a ground and
+  its kind under the sky one material, grain and details running across. Flowers come in six designs, three
+  arrangements in violet, gold and white, mirrored too, so two side by side never match; their stems in two.
 
 ### Milestone 15: time written down (built; in review)
 

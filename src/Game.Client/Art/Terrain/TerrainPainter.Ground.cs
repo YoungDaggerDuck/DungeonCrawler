@@ -63,8 +63,9 @@ public static partial class TerrainPainter
         }
     }
 
-    // The pictures of the objects that lie flat, by kind, painted once: a table like the looks.
-    static readonly Picture?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat ? ObjectArt.Paint(k.Id, 0) : null)];
+    // The pictures of the objects that lie flat, by kind and number (ObjectArt.PictureAt), painted once: a table like the looks.
+    static readonly Picture[]?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat
+        ? Enumerable.Range(0, ObjectArt.Pictures(k.Id)).Select(i => ObjectArt.Paint(k.Id, i)).ToArray() : null)];
 
     // Every object that lies flat on a tile of the range, laid over that tile's ground where its picture is. Where
     // the ground under a pixel of it lies in a wall's shadow, that pixel is taken down its own ramp as far as the
@@ -77,7 +78,8 @@ public static partial class TerrainPainter
             for (int tx = tx0; tx <= tx1; tx++)
             {
                 ushort obj = world.GetTile(TileLayer.Object, tx, ty);
-                if (obj == Tiles.None || flat[obj] is not { } picture || world.IsWall(tx, ty)) continue;
+                if (obj == Tiles.None || flat[obj] is not { } pictures || world.IsWall(tx, ty)) continue;
+                Picture picture = pictures[ObjectArt.PictureAt(obj, tx, ty, 0)];
                 // A tile with no ground under it (the unseen) has no shadow to lie in.
                 ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
                 GroundLook? look = ground == Tiles.None ? null : TerrainLooks.Ground(ground);
@@ -102,7 +104,7 @@ public static partial class TerrainPainter
     }
 
     // The ramps the pictures of what lies flat are painted from.
-    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf, Palette.Bloom, Palette.Blossom, Palette.Bone];
+    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf, Palette.Bloom, Palette.Blossom, Palette.Bone, Palette.Flame];
 
     // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
     static Rgba StepDown(Rgba c, int steps)

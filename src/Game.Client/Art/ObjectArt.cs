@@ -8,7 +8,13 @@
 // A torch's flame is drawn from the clock (engine guide §5.10): it has a few frames, and which one shows
 // comes from the time and the torch's place, so a thousand torches flicker out of step and nothing is stored.
 // A glowcap's caps are its glow picture: mossdeep's light (decision 0049).
+//
+// A kind may have several designs, and may be mirrored (decision 0076), so that a field of flowers is no row of copies:
+// a tile takes its design by a hash of its place, from the half of the list that goes with its square of a chessboard
+// (as the ground's details do, TerrainPainter.DetailOf), so two side by side never match, and is mirrored by another
+// bit. A picture of a kind is one of Pictures(kind): its design, its mirroring and its frame (PictureAt).
 
+using Engine;
 using Engine.Graphics;
 using Game.Content;
 
@@ -290,51 +296,47 @@ public static class ObjectArt
         return new Picture(colour, colour.Width / 2, colour.Height + 3, glow) { ShadowWidth = 10 };
     }
 
+    // Three arrangements of flowers, a bloom ".Pp. / PcPq / .pq." on a stem that leans, with a leaf or two.
+    static readonly string[][] FlowerArrangements =
+    [
+        [".Pp.........", "PcPq....Pp..", ".pq....PcPq.", ".G......pq..", ".G...Pp.G...", ".GL.PcPqG...", "LG...pq.GL..", ".g...G..g...", ".g...gL.g...", ".....g......"],
+        ["......Pp....", ".....PcPq...", "..Pp..pq....", ".PcPq.G..Pp.", "..pq..G.PcPq", "..G...G..pq.", "..G..G.L.G..", ".LG..g...G..", "..gL.g...gL.", "..g......g.."],
+        ["...Pp.......", "..PcPq......", "...pq.......", "...G....Pp..", "...G...PcPq.", "...G....pq..", "..LG....G...", "....GL..GL..", "....g..Lg...", "....g...g..."],
+    ];
+
+    /// <summary>How many designs of flowers there are: each arrangement in two of violet, gold and white.</summary>
+    public const int FlowerDesigns = 6;
+
     /// <summary>
-    /// A cluster of flowers on the grass (decision 0076): blooms of violet, white and gold on short leafy stems, each lit
-    /// on its upper left. It lies flat.
+    /// A cluster of flowers on the grass (decision 0076), one of FlowerDesigns: three arrangements of blooms on short
+    /// leafy stems, each in two colourings of violet (Bloom), gold (Flame) and white (Bone), with gold hearts but the
+    /// gold's own, lit on their upper left, their edge a darker step of their own colour. It lies flat.
     /// </summary>
-    public static Picture Flowers()
+    public static Picture Flowers(int design)
     {
-        Rgba[] v = Palette.Bloom, l = Palette.Leaf, b = Palette.Bone, f = Palette.Flame;
-        var pal = new Pal
+        Rgba[] v = Palette.Bloom, l = Palette.Leaf, b = Palette.Bone, f = Palette.Flame, w = Palette.Wood;
+        // The designs in order: an arrangement each two, so the two halves of the list (even, odd) hold all three.
+        int arrangement = design / 2 % 3, colouring = design switch { 0 => 0, 1 => 1, 2 => 2, 3 => 0, 4 => 1, _ => 2 };
+        (Rgba P, Rgba p, Rgba q, Rgba c) = colouring switch
         {
-            { 'v', v[2] }, { 'V', v[3] }, { 'P', v[4] }, { 'w', b[2] }, { 'W', b[3] }, { 'y', f[3] }, { 'Y', f[4] },
-            { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] },
+            0 => (v[4], v[3], v[2], f[4]),
+            1 => (f[5], f[4], f[3], w[2]),
+            _ => (b[3], b[2], b[1], f[4]),
         };
-        string[] rows =
-        [
-            "..PV........",
-            ".PyVv...WW..",
-            "..Vv...WYyw.",
-            "...G....ww..",
-            ".L.G.YY..G..",
-            "..LG.yy.LG..",
-            "...g..G..g..",
-            ".....LG.....",
-            "......g.....",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        var pal = new Pal { { 'P', P }, { 'p', p }, { 'q', q }, { 'c', c }, { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
+        PixelCanvas colour = Sprites.Sprite(FlowerArrangements[arrangement], pal);
         return new Picture(colour, 6, colour.Height + 3);
     }
 
-    /// <summary>What flowers picked leave (decision 0076): their stems and leaves, cut short. It lies flat.</summary>
-    public static Picture FlowerStems()
+    /// <summary>
+    /// What flowers picked leave (decision 0076), one of two designs: the stems and leaves of an arrangement, cut short
+    /// where their blooms were. It lies flat.
+    /// </summary>
+    public static Picture FlowerStems(int design)
     {
         Rgba[] l = Palette.Leaf;
         var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
-        string[] rows =
-        [
-            "............",
-            "..L.....L...",
-            "..G....LG...",
-            "...G....G...",
-            ".L.G.L...G..",
-            "..LG..G.LG..",
-            "...g..G..g..",
-            ".....LG.....",
-            "......g.....",
-        ];
+        string[] rows = [.. FlowerArrangements[design % 2].Select(r => new string([.. r.Select(c => c is 'G' or 'g' or 'L' ? c : '.')]))];
         PixelCanvas colour = Sprites.Sprite(rows, pal);
         return new Picture(colour, 6, colour.Height + 3);
     }
@@ -487,8 +489,21 @@ public static class ObjectArt
         return new Picture(colour, 9, colour.Height + 2) { ShadowWidth = 14 };
     }
 
-    /// <summary>The picture of an object by its kind. A torch is given its frame.</summary>
-    public static Picture Paint(ushort kind, int frame) => kind switch
+    /// <summary>
+    /// The picture of an object by its kind and the number of its picture (PictureAt): its design, whether it is
+    /// mirrored, and its frame (a torch's flame).
+    /// </summary>
+    public static Picture Paint(ushort kind, int picture)
+    {
+        int frame = picture % Frames(kind), rest = picture / Frames(kind);
+        bool mirrored = Mirrors(kind) == 2 && rest % 2 == 1;
+        Picture painted = Design(kind, rest / Mirrors(kind), frame);
+        if (!mirrored) return painted;
+        return new Picture(Sprites.Mirrored(painted.Colour), painted.Width - 1 - painted.OriginX, painted.OriginY,
+            painted.Glow == null ? null : Sprites.Mirrored(painted.Glow)) { ShadowWidth = painted.ShadowWidth };
+    }
+
+    static Picture Design(ushort kind, int design, int frame) => kind switch
     {
         Tiles.Torch => Torch(frame),
         Tiles.Fence => Fence(),
@@ -500,8 +515,8 @@ public static class ObjectArt
         Tiles.StoneChips => StoneChips(),
         Tiles.MossSprout => MossSprout(),
         Tiles.MossClump => MossClump(),
-        Tiles.Flowers => Flowers(),
-        Tiles.FlowerStems => FlowerStems(),
+        Tiles.Flowers => Flowers(design),
+        Tiles.FlowerStems => FlowerStems(design),
         Tiles.BlossomTree => BlossomTree(),
         Tiles.BareTree => BareTree(),
         Tiles.Reeds => Reeds(),
@@ -519,4 +534,35 @@ public static class ObjectArt
 
     /// <summary>How many frames an object's picture has: one unless it moves by the clock.</summary>
     public static int Frames(ushort kind) => kind == Tiles.Torch ? TorchFrames : 1;
+
+    /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
+    public static int Designs(ushort kind) => kind switch
+    {
+        Tiles.Flowers => FlowerDesigns,
+        Tiles.FlowerStems => 2,
+        _ => 1,
+    };
+
+    /// <summary>Two if a kind is drawn mirrored on some tiles, one if never.</summary>
+    public static int Mirrors(ushort kind) => kind is Tiles.Flowers or Tiles.FlowerStems ? 2 : 1;
+
+    /// <summary>How many pictures a kind has: its designs, mirrored or not, each in each of its frames.</summary>
+    public static int Pictures(ushort kind) => Designs(kind) * Mirrors(kind) * Frames(kind);
+
+    /// <summary>
+    /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, from the half
+    /// of the list that goes with its square of the chessboard (so two side by side never match), mirrored by another
+    /// bit. A function of the place alone: nothing is stored.
+    /// </summary>
+    public static int PictureAt(ushort kind, int x, int y, int frame)
+    {
+        int designs = Designs(kind), design = 0, mirror = 0;
+        if (designs > 1)
+        {
+            int half = (x + y) & 1, choices = (designs + 1 - half) / 2;
+            design = choices <= 1 ? half : Hash.Below(x, y, 0xD351, choices) * 2 + half;
+        }
+        if (Mirrors(kind) == 2) mirror = (int)(Hash.Bits(x, y, 0xD352) & 1);
+        return (design * Mirrors(kind) + mirror) * Frames(kind) + frame;
+    }
 }

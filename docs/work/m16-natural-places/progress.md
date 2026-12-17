@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 5: grass, petalfall and flowers.
+Merging `m15-growing` (74b0b04, final), then step 6: daylight.
 
 ## Done
 
@@ -41,6 +41,12 @@ Step 5: grass, petalfall and flowers.
   every one of 40 meadows' middle screens is 1.00 sky ground. `PlotTests.MostAsked` raised on purpose to 4,000 (2,046
   measured). Laying a grove visits 28,014 tiles at most, 23.9 floods a lay. Decision 0070 complete. Tests 14 to 16.
   566 tests.
+- **Step 5.** Grass, petalfall and flowers: their first looks and decals (step 1) checked on screen; designs by place
+  (`ObjectArt.Designs`, `Mirrors`, `Pictures`, `PictureAt`; six designs of flowers, two of stems, mirrored), used by
+  `FlatObjects` and `WorldRenderer.ObjectFrame`; `FlatRamps` gains Bloom, Blossom, Bone and Flame. `TerrainTests`'
+  scattered world holds the natural grounds, both waters, turfrock and flowers (test 17); `ArtTests.
+  NoTwoFlowerTilesSideBySideAreTheSamePicture` and a flower in a wall's shadow steps down its own ramp (test 18).
+  567 tests.
 
 ## Next
 

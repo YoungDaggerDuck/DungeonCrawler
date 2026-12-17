@@ -321,9 +321,12 @@ files that show them. A new pattern is written into it in the same pull request.
   `Building.CanPlace`: earth and loam), then a `moss-clump` (2 to 3 min), then a glowcap (3 to 5 more), which lights and
   gives 1 to 2 moss. How many a thing gives is drawn by `Luck.Count` alone (`TileKind.DropsUpTo`, creatures' drops too),
   only when there is a range.
-- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout) is painted with the ground, inside its
+- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers and their
+  stems, a pale lily) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
-  shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
+  shadow its pixels step down their own ramp as the floor's do. A kind may have several designs and be mirrored
+  (`ObjectArt.Designs`, `Mirrors`): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place and a
+  chessboard as the ground's details are, so two side by side never match; ask it, never work it out again. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
   and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water and `=` spring water, `_` silt
   and `-` sky silt, `"` grass, `^` sky grass and `'` sky petalfall. These fixed letters are one table

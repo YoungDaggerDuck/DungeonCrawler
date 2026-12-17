@@ -524,12 +524,15 @@ public sealed class WorldRenderer : IDisposable
         renderer.Blend = BlendMode.SourceOver;
     }
 
-    /// <summary>Which frame of its picture an object is in: from the clock and its place, so nothing is stored (engine guide §5.10).</summary>
+    /// <summary>
+    /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the
+    /// clock and its place, so nothing is stored (engine guide §5.10).
+    /// </summary>
     public static int ObjectFrame(ushort kind, int x, int y, double clock)
     {
         int frames = ObjectArt.Frames(kind);
-        if (frames <= 1) return 0;
-        return (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+        int frame = frames <= 1 ? 0 : (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+        return ObjectArt.PictureAt(kind, x, y, frame);
     }
 
     /// <summary>
