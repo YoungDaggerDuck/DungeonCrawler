@@ -386,8 +386,9 @@ files that show them. A new pattern is written into it in the same pull request.
   `Layout.Covers` and `Layout.Parts`); a world begun is not named. Its song (`BiomeKind.Song`, "" for the cave's)
   plays as the name settles (`PlaceName.Biome`, `Music.For`); a song a biome names must be in `Music.Songs`.
 - **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
-  grown over a grid of slots by `GrownRule`, the warren; or pieces joined at their doors, `StructurePiece`, the
-  barrow), its letters
+  grown over a grid of slots by `GrownRule`, the warren; pieces joined at their doors, `StructurePiece`, the
+  barrow; or a natural place grown in rings, `RingedRule`, decision 0070: lobes in a row, bands from the outline in,
+  things strewn, its floor its outermost band feet stand on, `StructureRules.Across` its true bound), its letters
   and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
   gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the
   `Lay` pass stamps every placed structure into each chunk it touches, after the plan's torches and before the start

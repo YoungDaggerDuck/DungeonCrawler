@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 2: the ringed form.
+Step 3: the bays' draws, the first place, and reach.
 
 ## Done
 
@@ -20,6 +20,14 @@ Step 2: the ringed form.
   the bank, the letters), `ArtTests.AGroundAndItsSkyKindAreOneMaterial`, every object in `WhatStandsHasHardEdges`. Two
   tests counted the old tables (`ALetterMeansOneThingWhereverItIsRead`: 25 fixed letters; `/find st` completes
   `still-water`). 553 tests.
+- **Step 2.** The ringed form: `RingedRule`, `RingBand`, `RingStrewn`, `RingLies`; `Gen/Forms/Ringed.cs` (lobes in a
+  row, depth by steps to eight neighbours, bands, doors with `@` just inside, strewn with the guard); `StructureRules`
+  refuses what will not do and sets a ringed place's floor; `Across` is the true bound. The five places are lines of
+  `Structures.cs` with no sites yet (glade and pond first). Tests 5 to 9 in `PlaceTests`: 2,000 lays of each of the
+  game's five and two test places. The sizes printed match plan §2.4 (meadow 47–53 by 31–35 with its ring of `?`,
+  grove 37–45 by 25–31, glade 25–31 by 21–25, skywell 17–24, pond 11–21). A count may fall one short in a crowded
+  band: a grove has 19 trees, not 20, in 5 lays of 2,000 (8 tries a tree); the test holds it to one in a hundred and
+  never two short. 559 tests.
 
 ## Next
 

@@ -11,6 +11,9 @@ What each change added, newest first. Kept up to date with each change.
   spring water, silt, grass and their kinds open to the sky (one material each), petalfall, turfrock, flowers and
   their stems, the blossom tree and the bare tree, reeds, the pale lily and the greatfern; and two items, bloom and
   blossom. Five ramps: water, spring, silt, blossom and bloom.
+- The ringed form (decision 0070): a natural place is a line of the structure table, grown as round lobes in a row with
+  bands from the outline inwards and things strewn by rule, never so that what blocks cuts the walk from its door. The
+  glade, the pond, the meadow, the grove and the skywell are defined; none is placed yet.
 
 ### Milestone 15: time written down (built; in review)
 

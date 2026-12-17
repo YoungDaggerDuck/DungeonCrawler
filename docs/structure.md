@@ -512,7 +512,9 @@ the table once (`StructureRules`), refusing what will not do with a sentence. Ev
 letters (`Letters`): the fixed letters of a text map, which mean the same everywhere, letters relative to the biome
 it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, and a kind's own. When placed, its
 form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings, rooms grown
-over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries), and the
+over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries, or a natural place grown in
+rings: round lobes in a row, bands by depth from the outline in, things strewn so that what blocks never cuts the walk
+from its door, `Forms/Ringed.cs`, decision 0070), and the
 letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
 places. Laying is one path for every form. What a structure is built to hold (its biome's native creature at each
 `C`) is put there with its chunk (`Life.In`); the console finds the nearest of a kind (`Commands.Structures.cs`), and
@@ -521,8 +523,8 @@ by cost (the first area's, `Plan.Sites.cs`), and its doors are joined to the way
 stamps it into every chunk it touches, so it is the same whichever chunk is made first. A plan's list of what was
 placed (`Plan.Placed`) says what generation put there; what is there now is read from the tiles.
 Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Sim/Gen/Letters.cs`, `Laid.cs`,
-`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
-and 0053.
+`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Forms/Ringed.cs`, `Plan.Sites.cs`, `Joining.cs`,
+`tests/Game/StructureTests.cs`, `tests/Game/PlaceTests.cs`, decisions 0052, 0053 and 0070.
 
 ### A key place is a line in a table, fixed when the world is made
 
