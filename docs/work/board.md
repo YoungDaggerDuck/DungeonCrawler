@@ -33,5 +33,6 @@ stops work").
 
 ## Stopped agents
 
+- 17 December, 17:30: the five-hour limit stopped the m16 builder in step 10 (7f31d62 pushed, the film test uncommitted); resumed at 17:34 from its own transcript.
 - 11 December, about 21:00: the weekly usage limit stopped the m12 fixer, the m13 builder and the m14 plan
   reviewer. All three were resumed on 17 December from where they stood; nothing was lost.
