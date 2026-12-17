@@ -16,6 +16,7 @@ using Game.Content;
 using Game.Gen;
 using Game.Rendering;
 using Game.Sim;
+using Game.Ui;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -143,6 +144,9 @@ public static class PlaceFilmTests
             var scape = new Soundscape(bank, mixer, 11);
             scape.SetVolumes(Settings.DefaultMusic, Settings.DefaultSounds);
             session.Player.StandAt((from.X + 0.5) * TS, (from.Y + 0.5) * TS);
+            // The walk would raise the walking skill as it goes, and its note would stand over the frames: the skill is
+            // raised before the window is, to a level the walk does not leave, so neither its note nor its cue is there.
+            session.Player.Train(Skill.Walking, Skills.ExperienceFor(14));
             hands = new Hands(session, wide: 640, high: 360, sound: scape);
         }
         Check.That(hands != null && meadow != null, "Some seed from 1 to 40 places a meadow within five plots that is walked through.");
@@ -231,6 +235,7 @@ public static class PlaceFilmTests
         // The last seconds of the walk out: stood where it ends, 15 tiles past the door.
         h.For(3);
         h.AfterFrame = null;
+        Check.That(h.Interface.Notes.Lines.Count == 0, "No note stood over the walk's frames.");
         Check.That(through && Tile() == end, $"The player walked in by the first door, to the middle and out by the second, to ({end.X}, {end.Y}): at ({Tile().X}, {Tile().Y}).");
 
         Console.WriteLine($"    the light at the player's tile, {light.Count} tiles walked, under the sky from the {firstSky}th to the {lastSky}th: {string.Join(" ", light.Select(l => l.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)))}");
@@ -254,6 +259,15 @@ public static class PlaceFilmTests
             for (int c = 0; c < 2; c++)
                 faded[faded.Length - (i + 1) * 2 + c] *= (float)Fades.Rise(i / (double)fade);
         Wav.Write(Repo.PathOf("build", "sounds", "places", "walk.wav"), faded, 2);
+
+        // A still at the meadow's north rim, where the rays of the day stand.
+        int column = meadow.X + meadow.Width / 2, rim = meadow.Y;
+        while (rim < meadow.Y + meadow.Height && !Tiles.IsSky[h.World.GetTile(TileLayer.Ground, column, rim)]) rim++;
+        List<(int X, int Y)>? toRim = Hands.WayTo(h.World, Tile(), (x, y) => (x, y) == (column, rim + 3));
+        Check.That(toRim != null && h.Follow(toRim), $"The player walked back to the meadow's north rim ({column}, {rim + 3}).");
+        h.For(1.5);
+        Repo.SaveShot("places/meadow-north-rim.png", shots.Draw());
+        Check.That(shots.World.RaysDrawn > 0, $"At the meadow's north rim the rays of the day show ({shots.World.RaysDrawn}).");
 
         const int perRow = 4, gap = 6;
         int wide = h.Wide / 2, high = h.High / 2, rows = (frames.Count + perRow - 1) / perRow;

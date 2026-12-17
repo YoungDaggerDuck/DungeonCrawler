@@ -80,7 +80,8 @@ public static partial class ObjectArt
             int half = y > bottom - 3 ? 3 : 2;
             for (int i = -half; i < half; i++)
             {
-                Rgba tone = i == -half ? w[3] : i == -half + 1 ? w[2] : i == half - 1 ? w[1] : w[2];
+                // The bark lit a pixel in from its left edge, its edges a darker step: no outline, but no bright rim either.
+                Rgba tone = i == -half ? w[2] : i == -half + 1 ? w[3] : i == half - 1 ? w[1] : w[2];
                 if (y > bottom - 2 && (i == -half || i == half - 1)) tone = i < 0 ? w[2] : w[1]; // the flare is shaded
                 into.SetPixel(x + i, y, tone);
             }
@@ -138,11 +139,12 @@ public static partial class ObjectArt
                     if (r > 0.78 + clump * 0.0045) continue;
                     double z = Math.Sqrt(Math.Max(0, 1 - Math.Min(1, r)));
                     double lit = -(nx * 0.62 + ny * 0.78) * 0.7 + z * 0.45 - 0.08;
-                    int t = lit > 0.62 ? 5 : lit > 0.3 ? 4 : lit > -0.02 ? 3 : lit > -0.32 ? 2 : 1;
+                    int t = lit > 0.36 ? 4 : lit > -0.08 ? 3 : lit > -0.4 ? 2 : 1;
                     // Blossom in clusters of a few pixels: here and there a cluster a tone lighter, and between them
-                    // darker gaps, most on the shaded side, so the crown reads as many blossoms and not as cloth.
+                    // darker gaps, most on the shaded side, so the crown reads as many blossoms and not as cloth. The
+                    // palest tone is for the brightest clusters in the sun alone.
                     int cell = Hash.Below((x + 64 + (y / 3 & 1)) / 3, (y + 64) / 3, 0x7EE5 + m, 100);
-                    if (cell < 26 && t >= 2) t = Math.Min(5, t + 1);
+                    if (cell < 26 && t >= 2) t = t == 4 && cell < 4 ? 5 : Math.Min(4, t + 1);
                     else if (cell > 70 && t <= 4 && ((x + y) & 1) == 0) t = Math.Max(1, t - 1);
                     int at = y * TreeWidth + x;
                     // A front mass's top shades the one behind for a pixel.
@@ -160,8 +162,8 @@ public static partial class ObjectArt
                 bool edge = x == 0 || y == 0 || x == TreeWidth - 1 || y == TreeHeight - 1
                     || owner[at - 1] < 0 || owner[at + 1] < 0 || owner[at - TreeWidth] < 0 || owner[at + TreeWidth] < 0;
                 int t = tone[at];
-                // The edge of the whole: a step darker, a darker rose on the shaded side, never under the plum of b[1].
-                if (edge) t = Math.Max(1, Math.Min(t, 4) - 1);
+                // The edge of the whole: the blossom's plum, never ink.
+                if (edge) t = 1;
                 into.SetPixel(x, y, b[t]);
             }
     }

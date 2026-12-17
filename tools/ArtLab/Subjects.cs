@@ -201,17 +201,21 @@ public static partial class Subjects
             Shown(Block("block-deeprock", 'd')),
         };
         subjects.AddRange(Rims(art));
-        // Natural places (milestone 16): grass and water out of doors, under the day as the references show them, against
-        // stretches of each from references 02 and 05; trees against those of reference 09. Measured and shown, not yet
-        // scored: the round of step 14c scores them once their art is made against these readings. Silt, petalfall, the
-        // pond's still water (which lies in the dark, unlike the references') and the bare tree stay shown.
-        subjects.Add(Shown(Outdoors("floor-grass", "grass", Floor('^'))));
+        // Natural places (milestone 16): grass out of doors, under the day as the references show it, against stretches
+        // of grass from references 02 and 05; blossom trees against those of reference 09, but for the count of colours
+        // and of lone pixels, which a JPEG's noise makes meaningless. Silt, petalfall, both waters (the pond's lies in the
+        // dark, and the skywell's spring holds the sky, unlike the one dark forest pool of the references), the bare tree
+        // and the greatfern are shown.
+        subjects.Add(Outdoors("floor-grass", "grass", Floor('^')));
         subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\''))));
         subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-'))));
         subjects.Add(Shown(Outdoors("water-still", "water", Floor('~'))));
         subjects.Add(Shown(Outdoors("water-spring", "water", Floor('='))));
         for (int design = 0; design < ObjectArt.TreeDesigns; design++)
-            subjects.Add(Shown(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
+            subjects.Add(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design * ObjectArt.SwayFrames + 1).Colour)
+            {
+                Ours = true, Unscored = ["colours", "orphans"],
+            });
         subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));
         foreach (Facing facing in Enum.GetValues<Facing>())

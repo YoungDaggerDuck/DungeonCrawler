@@ -1,10 +1,10 @@
 {
-  "round": 5,
-  "note": "A top is seen half a tile in from every edge, in two rows of stones; its black fades in",
+  "round": 6,
+  "note": "Round L: the natural places measured: grass with swaths, blades, tall tufts, clover, leaves and stones; blossom trees with a plum edge and fewer whitest highlights; grass and trees scored",
   "groups": {
     "cohesive": 1,
     "creatures": 0.978,
-    "terrain": 0.979
+    "terrain": 0.98
   },
   "readings": {
     "cohesive/frame-south/bright": 1,
@@ -67,6 +67,8 @@
     "terrain/floor-clay/lit-brightness": 1,
     "terrain/floor-clay/lit-colour": 1,
     "terrain/floor-clay/specks": 1,
+    "terrain/floor-grass/lit-brightness": 0.997,
+    "terrain/floor-grass/lit-colour": 1,
     "terrain/floor-slate/details": 0.864,
     "terrain/floor-slate/grain": 0.914,
     "terrain/floor-slate/lit-brightness": 1,
@@ -80,6 +82,18 @@
     "terrain/rim-clay-west/edge-alone": 1,
     "terrain/rim-clay-west/edge-bumps": 1,
     "terrain/rim-clay-west/edge-run": 1,
+    "terrain/tree-blossom-1/colour": 1,
+    "terrain/tree-blossom-1/contrast": 0.928,
+    "terrain/tree-blossom-1/edge-black": 1,
+    "terrain/tree-blossom-1/edge-to-inside": 1,
+    "terrain/tree-blossom-2/colour": 1,
+    "terrain/tree-blossom-2/contrast": 0.928,
+    "terrain/tree-blossom-2/edge-black": 1,
+    "terrain/tree-blossom-2/edge-to-inside": 1,
+    "terrain/tree-blossom-3/colour": 1,
+    "terrain/tree-blossom-3/contrast": 0.928,
+    "terrain/tree-blossom-3/edge-black": 1,
+    "terrain/tree-blossom-3/edge-to-inside": 1,
     "terrain/wall-and-floor-clay/face-to-floor": 1
   }
 }

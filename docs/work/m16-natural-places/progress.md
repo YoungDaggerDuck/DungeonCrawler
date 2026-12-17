@@ -137,10 +137,18 @@ Step 8: felt from the tiles, and the song of daylight.
   the floor at the foot of the rock beside the place 0.01 of full by the fringe, 0.32 with black tops, 0.23 turfed; the
   turf's top of the leaf's greens and off the sky grass). 595 tests.
 
+- **Step 14c.** The round (log round 6, pinned: terrain 0.98, creatures 0.98, cohesive 1.00). Grass: `GroundLook.Swaths`
+  and `Blades` (long soft swaths a tone either way, dithered edges; blades two pixels high), wider tones, tall tufts,
+  clover, low leaves and a stone among the details; petalfall the same under its petals. Trees: plum edge all round,
+  body a tone deeper, the palest tone rare, the trunk lit a pixel in; edge-to-inside 0.44, contrast 124, colour 45 %;
+  grass and blossom trees now scored (colours and orphans not: the reference is a JPEG). The film: the walking skill
+  raised before the window (no note over the frames, no cue), a still at the meadow's north rim with rays
+  (`meadow-north-rim.png`, `RaysDrawn` checked). `docs/shots/places/` (12 pictures, 6.3 MB). `owner.md` carries the
+  edge question, the trees, the pond. 595 tests.
+
 ## Next
 
-Step 14: the art lab round (14a parts and measures, 14b the sheets lit, 14c the round), with the lead's notes: grass
-with variety, rays seen in the film or a still, the film's note of a level cleared.
+Stopped after step 14 (the plan's cut) to report to the lead. Then steps 15 to 19: what lives and grows there.
 
 ## Open questions for the lead
 

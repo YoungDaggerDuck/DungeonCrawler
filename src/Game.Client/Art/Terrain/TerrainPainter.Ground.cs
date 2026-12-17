@@ -324,13 +324,31 @@ public static partial class TerrainPainter
     static bool Stands(in Around a, int tx, int ty) => a.Wall(tx, ty) is not (Tiles.None or Unknown);
 
     // Plain ground: a body tone, a tone darker in the patches that drift across it, and a grain of single
-    // pixels a tone lighter and a tone darker strewn over both. The kind is the material (TerrainLooks.Material).
+    // pixels a tone lighter and a tone darker strewn over both; for grass, long soft swaths a tone either way under the
+    // patches, and blades two pixels high, lit at the tip. The kind is the material (TerrainLooks.Material).
     static uint GroundColour(GroundLook look, ushort kind, int wx, int wy)
     {
         int drift = Noise.Lattice(wx, wy, look.PatchShift, 0x6A0 + kind) * 2 + Noise.Lattice(wx, wy, look.PatchShift - 2, 0x6B0 + kind);
         int body = drift < look.Patches * 3 ? 1 : 2;
+        if (look.Swaths > 0)
+        {
+            // Long soft swaths, twice as long across as down, their edges dithered over a few steps of the noise so that
+            // they come and go softly: the lighter take the body up a tone, the darker down one.
+            int swath = (Noise.Lattice(wx >> 1, wy, look.SwathShift - 1, 0x6C0 + kind) * 3 + Noise.Lattice(wx >> 1, wy, look.SwathShift - 2, 0x6C1 + kind)) / 4;
+            int dither = Hash.Below(wx, wy, 0x6C2, 16);
+            if (swath + dither > 255 - look.Swaths / 2 + 8) body++;
+            else if (swath - dither < look.Swaths / 2 - 8) body--;
+        }
+        if (look.Blades > 0)
+        {
+            // A blade: two pixels down in a column, its pair of rows offset by the column, so blades never line up.
+            int shifted = wy + (int)(Hash.Bits(wx, 0, 0x6D1) & 1);
+            if (Hash.Below(wx, shifted >> 1, 0x6D0, 1000) < look.Blades)
+                return Pack(look.Tones[Math.Clamp((shifted & 1) == 0 ? body + 1 : body - 1, 0, look.Tones.Length - 1)]);
+        }
         int grain = Hash.Below(wx, wy, 0x5BEC, 1000);
-        return Pack(look.Tones[grain < look.Grain ? body + 1 : grain < look.Grain * 2 ? body - 1 : body]);
+        int tone = grain < look.Grain ? body + 1 : grain < look.Grain * 2 ? body - 1 : body;
+        return Pack(look.Tones[Math.Clamp(tone, 0, look.Tones.Length - 1)]);
     }
 
     // A pit: dark, with the cut edge of the ground north of it showing down its north side.

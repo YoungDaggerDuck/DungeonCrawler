@@ -89,18 +89,20 @@ public static class TerrainLooks
         },
         [Tiles.Grass] = new GroundLook
         {
-            // Grass, a little grainier than loam, with tufts of blades lit at their tips.
-            Tones = [Rgba.Hex("#3f8c3c"), Rgba.Hex("#48953d"), Rgba.Hex("#52a03e"), Rgba.Hex("#5caa3f")],
+            // Grass, a little grainier than loam: long soft swaths of longer, lighter grass and of grass in the lee, patches
+            // over them, tufts of blades lit at their tips (some tall), clover, low leaves and now and then a stone. Calm:
+            // nothing in it brighter than a tip of a blade in the sun.
+            Tones = [Rgba.Hex("#357c37"), Rgba.Hex("#428c3b"), Rgba.Hex("#509c3e"), Rgba.Hex("#60ad42")],
             Edge = Rgba.Hex("#357a3c"), Shadow = Rgba.Hex("#2a5e44"), DeepShadow = Rgba.Hex("#20443f"),
-            Grain = 190, Patches = 110, PatchShift = 4, DecalTiles = 520,
+            Grain = 150, Patches = 110, PatchShift = 4, DecalTiles = 600, Swaths = 130, SwathShift = 6, Blades = 70,
             Decals = GrassDecals(),
         },
         [Tiles.SkyPetalfall] = new GroundLook
         {
-            // Grass strewn with fallen petals.
-            Tones = [Rgba.Hex("#3f8c3c"), Rgba.Hex("#48953d"), Rgba.Hex("#52a03e"), Rgba.Hex("#5caa3f")],
+            // Grass strewn with fallen petals: the grass's tones, swaths and blades, petals for its details.
+            Tones = [Rgba.Hex("#357c37"), Rgba.Hex("#428c3b"), Rgba.Hex("#509c3e"), Rgba.Hex("#60ad42")],
             Edge = Rgba.Hex("#367f3c"), Shadow = Rgba.Hex("#2a5e44"), DeepShadow = Rgba.Hex("#20443f"),
-            Grain = 190, Patches = 110, PatchShift = 4, DecalTiles = 700,
+            Grain = 150, Patches = 110, PatchShift = 4, DecalTiles = 700, Swaths = 130, SwathShift = 6, Blades = 70,
             Decals = PetalDecals(),
         },
     };
@@ -282,17 +284,27 @@ public static class TerrainLooks
         ];
     }
 
-    // Tufts of two to four blades with light tips, a sprig, clover dots and a pebble, on grass.
+    // Tufts of two to four blades with light tips, tall tufts with a shadow at their foot, a sprig, clover, low round
+    // leaves, a pebble and a stone half sunk, on grass. The list alternates kinds, so either half of it (DetailOf) holds
+    // tufts, leaves and a stone.
     static Decal[] GrassDecals()
     {
-        var pal = new Pal { { 'd', Rgba.Hex("#357a3c") }, { 'm', Palette.Leaf[3] }, { 'l', Palette.Leaf[4] }, { 'L', Palette.Leaf[5] }, { 's', Palette.Stone[3] }, { 'S', Palette.Stone[4] } };
+        var pal = new Pal
+        {
+            { 'D', Rgba.Hex("#2d6a38") }, { 'd', Rgba.Hex("#357a3c") }, { 'm', Palette.Leaf[3] }, { 'l', Palette.Leaf[4] }, { 'L', Palette.Leaf[5] },
+            { 'c', Rgba.Hex("#4f9a4a") }, { 'C', Rgba.Hex("#72b45a") }, { 's', Palette.Stone[3] }, { 'S', Palette.Stone[4] }, { 'k', Palette.Stone[2] },
+        };
         return
         [
             new Decal("tuft", ["L.l", "l.m", "mdm"], pal),
+            new Decal("tuft-tall", ["L...L", "l..Ll", "lL.l.", "mlLm.", "mmlmd", ".DDD."], pal),
             new Decal("tuft-four", ["L..L", "lL.l", "mlmm", ".dd."], pal),
+            new Decal("leaves", [".CC..", "CccC.", ".cDCC", "..DcD"], pal),
             new Decal("blades", [".L.", "Ll.", "md.", "d.."], pal),
+            new Decal("stone", [".SS.", "sSSs", "ksskD"], pal),
             new Decal("sprig", ["l.L", ".m.", ".d."], pal),
-            new Decal("clover", ["l.l", ".m.", "l.l"], pal),
+            new Decal("clover", ["C.C", "cCc", ".D."], pal),
+            new Decal("tuft-tall-lean", ["..L..", ".Ll.L", ".l.l.", "lm.m.", "mmlmd", "DDDD."], pal),
             new Decal("tuft-two", ["Ll", "md"], pal),
             new Decal("pebble", [".S.", "sSd"], pal),
             new Decal("blades-lean", ["..L", ".l.", "md.", "d.L", "..m"], pal),

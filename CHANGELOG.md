@@ -43,6 +43,9 @@ What each change added, newest first. Kept up to date with each change.
   bare tree they leave; the greatfern's fronds sway too.
 - The pale lily lights its pond, its glow over it, small and pale blue-green; petals fall from the blossom trees,
   swaying as they come down, in front of what is behind and behind what is in front.
+- The art lab measures grass and trees against references 02, 05 and 09, and shows every place lit, and the three ways
+  a place under the sky may end beside the references (`place-edges.png`). Grass has long soft swaths, blades, tall
+  tufts, clover, low leaves and stones; the blossom trees' crowns end in a plum edge. Pinned as round 6.
 - The walk into a meadow and out, filmed and heard (`build/shots/places/walk-film.png`, `build/sounds/places/walk.wav`):
   the light rises over six tiles going in and falls over six going out, the wind is heard before the meadow is seen and
   falls silent behind; a meadow's screen is day, a pond's the cave's.

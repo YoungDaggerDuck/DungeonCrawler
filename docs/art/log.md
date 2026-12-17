@@ -3,6 +3,31 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 6: natural places against the references (2026-12-17, pinned)
+
+Milestone 16, step 14c. Grass and blossom trees scored for the first time (step 14a's parts); both waters, silt,
+petalfall, the bare tree and the greatfern shown. Terrain 0.98, creatures 0.98, cohesive 1.00, every rule kept.
+
+- **What the eye said first** (the lead's look at the walk film): at the game's size the meadow was a flat, even green
+  carpet with flowers. Grass out of doors has more to it. Now (`TerrainLooks`, `GroundColour`): long soft **swaths**
+  a tone lighter and a tone darker, twice as long across as down, their edges dithered over a few steps so they come and
+  go softly (`GroundLook.Swaths`); **blades**, strokes two pixels high lit at the tip and dark at the foot, seven pairs
+  in a hundred (`GroundLook.Blades`); the tones a little wider apart; and among the details **tall tufts** with a
+  shadow at their foot, **clover**, **low round leaves** and a **stone** half sunk, alternating in the list so either
+  half of the chessboard holds each. Petalfall has the grass's tones, swaths and blades under its petals. It stays calm:
+  nothing in it is brighter than a blade's tip in the sun.
+- **What the lab said of the trees** (round K's readings): their edges were lighter than the references' (0.58 against
+  0.37 to 0.44) and their contrast higher (161 against 108 to 122). Now the crown's edge is the blossom's plum all round
+  (a darker shade of its own colour, not ink: edge-black 0 %), its body a tone deeper, its palest tone only for the
+  brightest clusters in the sun, and the trunk lit a pixel in from its left edge rather than on it. Edge-to-inside 0.44,
+  contrast 124, colour 45 %: all inside or at the targets. The count of colours and of lone pixels is left unscored: the
+  reference is a JPEG.
+- **What the film shows** (`docs/shots/places/walk-film.png`): no note of a level stands over its frames (the walking
+  skill is raised before the window is); a still at the meadow's north rim shows the rays of the day
+  (`meadow-north-rim.png`).
+- **Left as it is, knowingly**: spring water against the one forest pool of reference 02 (turquoise against a dark
+  green-blue): the skywell's spring holds the sky, by design; shown.
+
 ## Round K: the trees of natural places, measured (2026-12-17, for the owner)
 
 Milestone 16, step 12. Before a tree was drawn, the trees of the three references were measured at their own scale
