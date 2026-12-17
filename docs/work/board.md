@@ -12,7 +12,7 @@ stops work").
 | m11-sound | `docs/work/m11-sound/` | done: three review rounds, the last with no must or should; CI green at 0337e4e | — | `/home/claude/dc-m11-sound` | 14, ready |
 | m12-world | `docs/work/m12-world/` | done: two review rounds, the last with no must or should; CI green at df57798 | — | `/home/claude/dc-m12-world` | 15, ready |
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
-| m14-living | `docs/work/m14-living/` | fix round 1 done (0ef706a, 527 tests; `m11-sound` merged in, songs follow the felt biome); review round 2 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m14-living` | 17 (draft) |
+| m14-living | `docs/work/m14-living/` | review 2: 1 must (decision 0063 false since N1), 3 nits; fix round 2 runs, with the merge of `m13-structures` (48fde40) | builder | `/home/claude/dc-m14-living` | 17 (draft) |
 | m15-growing | `docs/work/m15-growing/` | building from `m14-living` at 0ef706a (Opus, xhigh); merges m14's later fixes when told | builder | `/home/claude/dc-m15-growing` | — |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | planned (Fable); its review waits until m15 is under way, so it reviews against settled code | — | — | — |
 
@@ -20,9 +20,7 @@ stops work").
 
 - m13's review 3 left one nit for the next change to generation: the first bay of a structure draws its place,
   distance and radius from one hash (`Clearing.BaysOf`). m16 changes generation, so its builder takes it.
-- Sound (m11) is not yet in the line m12 → m16. m14's fix round merges `m11-sound` in, so that songs follow the
-  felt biome; m16's sound builds on it.
-
+- Sound (m11) is in the line since m14's fix round 1 (merge 7d65e11).
 - m16-natural-places (`docs/work/m16-natural-places/brief.md`), at the owner's asking: ponds, meadows,
   groves, an oasis, each a definition placed like structures, with light, sound, critters and growth. Planned now;
   built after m15.
