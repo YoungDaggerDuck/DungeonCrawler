@@ -4,6 +4,14 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 16: natural places (being built)
+
+- Still water is ground that is an edge (decision 0071): feet stop at it as at a pit, a shot flies over it, nothing is
+  built on it and `/go` never lands in it. The tiles of natural places are in the table with first looks: still and
+  spring water, silt, grass and their kinds open to the sky (one material each), petalfall, turfrock, flowers and
+  their stems, the blossom tree and the bare tree, reeds, the pale lily and the greatfern; and two items, bloom and
+  blossom. Five ramps: water, spring, silt, blossom and bloom.
+
 ### Milestone 15: time written down (built; in review)
 
 - A time written down (decision 0065): what grows or comes back is a line of the growth table, and a tile of such a

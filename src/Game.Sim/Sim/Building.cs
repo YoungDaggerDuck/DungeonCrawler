@@ -1,5 +1,5 @@
 // Placing (engine guide §8.3): putting a tile where the player points. A wall or an object goes on ground that
-// has neither, where nothing stands in the way; what is planted, only on the grounds its line of the growth table
+// has neither and that feet stand on (not over a pit, nor on still water: decision 0071), where nothing stands in the way; what is planted, only on the grounds its line of the growth table
 // names (decision 0067). Every change goes through the world's one door.
 
 using Game.Content;
@@ -14,7 +14,7 @@ public sealed class Building(GameSession s)
     {
         World world = s.World;
         if (world.ChunkAt(x, y) == null) return false;
-        if (world.GetTile(TileLayer.Ground, x, y) == Tiles.None) return false; // not over a pit
+        if (Tiles.NoFooting(world.GetTile(TileLayer.Ground, x, y))) return false; // not over a pit, nor on water
         if (world.GetTile(TileLayer.Wall, x, y) != Tiles.None || world.GetTile(TileLayer.Object, x, y) != Tiles.None) return false;
         // Nothing that blocks may be put where a body stands.
         if (kind.Layer == TileLayer.Wall || kind.Blocks)

@@ -102,7 +102,7 @@ public static partial class TerrainPainter
     }
 
     // The ramps the pictures of what lies flat are painted from.
-    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf];
+    static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf, Palette.Bloom, Palette.Blossom, Palette.Bone];
 
     // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
     static Rgba StepDown(Rgba c, int steps)
@@ -214,12 +214,13 @@ public static partial class TerrainPainter
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
+            ushort ownMaterial = TerrainLooks.Material(own);
             for (int ly = 0; ly < TS; ly++)
             {
                 for (int lx = 0; lx < TS; lx++)
                 {
-                    pixels[ly * stride + lx] = GroundColour(plain, own, tx * TS + lx, ty * TS + ly);
-                    what[ly * whatStride + lx] = own;
+                    pixels[ly * stride + lx] = GroundColour(plain, ownMaterial, tx * TS + lx, ty * TS + ly);
+                    what[ly * whatStride + lx] = ownMaterial;
                 }
             }
             return;
@@ -257,6 +258,8 @@ public static partial class TerrainPainter
                 }
 
                 GroundLook look = TerrainLooks.Ground(material);
+                // A ground and its open-air kind are one material (decision 0072): one salt, one kind for the details.
+                material = TerrainLooks.Material(material);
                 int dark = Math.Max(depth < EdgeWidth ? 1 : 0, walls == 0 ? 0 : Shadow(lx, ly, walls, wx, wy));
                 pixels[at] = dark == 0 ? GroundColour(look, material, wx, wy) : Pack(dark == 1 ? look.Edge : dark == 2 ? look.Shadow : look.DeepShadow);
                 what[ly * whatStride + lx] = dark != 0 ? (ushort)(material | Shaded) : material;
@@ -300,7 +303,7 @@ public static partial class TerrainPainter
     static bool Stands(in Around a, int tx, int ty) => a.Wall(tx, ty) is not (Tiles.None or Unknown);
 
     // Plain ground: a body tone, a tone darker in the patches that drift across it, and a grain of single
-    // pixels a tone lighter and a tone darker strewn over both.
+    // pixels a tone lighter and a tone darker strewn over both. The kind is the material (TerrainLooks.Material).
     static uint GroundColour(GroundLook look, ushort kind, int wx, int wy)
     {
         int drift = Noise.Lattice(wx, wy, look.PatchShift, 0x6A0 + kind) * 2 + Noise.Lattice(wx, wy, look.PatchShift - 2, 0x6B0 + kind);
@@ -337,6 +340,7 @@ public static partial class TerrainPainter
                 if (a.IsWall(tx, ty)) continue;
                 ushort ground = a.Ground(tx, ty);
                 if (ground == Tiles.None) continue;
+                ground = TerrainLooks.Material(ground);
                 int x = (tx - tx0) * TS, y = (ty - ty0) * TS;
 
                 if (a.IsFaced(tx, ty - 1))
@@ -376,10 +380,12 @@ public static partial class TerrainPainter
     /// <summary>
     /// The small detail a tile of a kind of ground carries, or nothing. How many tiles carry one drifts over a
     /// few tiles, thick here and bare there. Two tiles side by side never carry the same one: a tile chooses
-    /// from the half of the list that goes with its place, as the squares of a chessboard go.
+    /// from the half of the list that goes with its place, as the squares of a chessboard go. A ground open to the
+    /// sky carries what the ground it is the open-air kind of would (TerrainLooks.Material).
     /// </summary>
     public static Decal? DetailOf(ushort ground, int tx, int ty)
     {
+        ground = TerrainLooks.Material(ground);
         GroundLook look = TerrainLooks.Ground(ground);
         if (look.Decals.Length == 0) return null;
         int density = Noise.Lattice(tx, ty, 2, 0xDECA + ground);

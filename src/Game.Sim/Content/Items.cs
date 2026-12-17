@@ -26,6 +26,8 @@ public static class Items
     public const ushort StonePick = 14;
     public const ushort StoneSword = 15;
     public const ushort Workbench = 16;
+    public const ushort Bloom = 17;
+    public const ushort Blossom = 18;
 
     public static readonly ItemKind[] All =
     [
@@ -53,6 +55,10 @@ public static class Items
         new() { Id = StonePick, Name = "stone-pick", Title = "Stone pick", Stack = 1, Harm = 140, Swing = 0.35, Blow = "pick" },
         new() { Id = StoneSword, Name = "stone-sword", Title = "Stone sword", Stack = 1, Swing = 0.6, Blow = "stone-sword" },
         new() { Id = Workbench, Name = "workbench", Title = "Workbench", Places = "workbench" },
+        // What natural places give (decision 0076): flowers picked, and the blossoms of a tree in bloom. No use yet, and
+        // never planted (farming beyond the one plant is not yet).
+        new() { Id = Bloom, Name = "bloom", Title = "Bloom", Plural = "Blooms" },
+        new() { Id = Blossom, Name = "blossom", Title = "Blossom", Plural = "Blossoms" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

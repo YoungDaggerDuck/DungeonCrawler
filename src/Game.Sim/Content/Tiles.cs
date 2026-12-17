@@ -48,6 +48,25 @@ public static class Tiles
     public const ushort MossSprout = 20;
     public const ushort MossClump = 21;
 
+    // Natural places (decisions 0070 to 0072): still water and its banks, grass, and grounds open to the sky, each
+    // of which looks, ranks and sounds as the ground it is the open-air kind of; the rock a turfed edge is made of;
+    // and what grows in those places.
+    public const ushort StillWater = 22;
+    public const ushort SpringWater = 23;
+    public const ushort Silt = 24;
+    public const ushort SkySilt = 25;
+    public const ushort Grass = 26;
+    public const ushort SkyGrass = 27;
+    public const ushort SkyPetalfall = 28;
+    public const ushort TurfrockWall = 29;
+    public const ushort Flowers = 30;
+    public const ushort FlowerStems = 31;
+    public const ushort BlossomTree = 32;
+    public const ushort BareTree = 33;
+    public const ushort Reeds = 34;
+    public const ushort PaleLily = 35;
+    public const ushort Greatfern = 36;
+
     public static readonly TileKind[] All =
     [
         new() { Id = None, Name = "none", Title = "Nothing", Layer = TileLayer.Ground },
@@ -89,11 +108,48 @@ public static class Tiles
         // Taken up before it is grown, it gives back the moss that was planted.
         new() { Id = MossSprout, Name = "moss-sprout", Title = "Moss sprout", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss", Flat = true },
         new() { Id = MossClump, Name = "moss-clump", Title = "Moss clump", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss" },
+        // Water that lies still: ground that is an edge (decision 0071). Feet stop at it as at a pit; a shot flies over
+        // it; nothing is built on it. It ranks lowest, so every bank bulges over it. The pond's is dark and mossy; a
+        // skywell's lies open to the sky and is clear, the sky in it.
+        new() { Id = StillWater, Name = "still-water", Title = "Still water", Layer = TileLayer.Ground, Family = "water", Edge = true },
+        new() { Id = SpringWater, Name = "spring-water", Title = "Spring water", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true },
+        // A pale wet bank, and the same bank in the sun.
+        new() { Id = Silt, Name = "silt", Title = "Silt", Layer = TileLayer.Ground, Family = "earth", Rank = 6 },
+        new() { Id = SkySilt, Name = "sky-silt", Title = "Silt", Layer = TileLayer.Ground, Family = "earth", Rank = 6, Sky = true },
+        // Grass at the light's edge, the same grass under the sky (decision 0072), and grass strewn with fallen petals.
+        new() { Id = Grass, Name = "grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 7 },
+        new() { Id = SkyGrass, Name = "sky-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 7, Sky = true },
+        new() { Id = SkyPetalfall, Name = "sky-petalfall", Title = "Petalfall", Layer = TileLayer.Ground, Family = "grass", Rank = 8, Sky = true },
+        // Rock with turf on its top: laid only by the turfed edge of a place, which is the owner's to choose
+        // (decision 0070). As soft as mossrock.
+        new() { Id = TurfrockWall, Name = "turfrock-wall", Title = "Turfrock", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
+        // A cluster of blooms on the grass, picked at a stroke; and the stems picking leaves.
+        new() { Id = Flowers, Name = "flowers", Title = "Flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", Flat = true },
+        new() { Id = FlowerStems, Name = "flower-stems", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        // A tree in bloom, which stands and stops feet; its blossoms are gathered by striking it. A tree gathered is
+        // bare, and cannot be felled.
+        new() { Id = BlossomTree, Name = "blossom-tree", Title = "Blossom tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 60, Drops = "blossom" },
+        new() { Id = BareTree, Name = "bare-tree", Title = "Bare tree", Layer = TileLayer.Object, Family = "bough", Blocks = true },
+        // Tall reeds on a bank, which a figure walks through; and the pale lily on still water, a pond's own light.
+        // Neither can be taken (health 0): a stray swing never puts out a pond's light.
+        new() { Id = Reeds, Name = "reeds", Title = "Reeds", Layer = TileLayer.Object, Family = "leaf" },
+        new() { Id = PaleLily, Name = "pale-lily", Title = "Pale lily", Layer = TileLayer.Object, Family = "leaf", Flat = true, Light = new LightKind(4, new Rgba(150, 215, 200)) },
+        // The skywell's tree: a short scaled trunk and arching fronds. It stands for ever.
+        new() { Id = Greatfern, Name = "greatfern", Title = "Greatfern", Layer = TileLayer.Object, Family = "bough", Blocks = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
 
+    /// <summary>By id: true for ground no feet stand on (TileKind.Edge), such as still water. A pit is no tile, and not here.</summary>
+    public static readonly bool[] IsEdge = [.. All.Select(k => k.Edge)];
+
+    /// <summary>By id: true for ground open to the sky (TileKind.Sky).</summary>
+    public static readonly bool[] IsSky = [.. All.Select(k => k.Sky)];
+
     public static int Count => All.Length;
+
+    /// <summary>True for ground feet cannot stand on: none (a pit), or an edge such as still water.</summary>
+    public static bool NoFooting(ushort ground) => ground == None || IsEdge[ground];
 
     public static TileKind Of(ushort id) => All[id];
 

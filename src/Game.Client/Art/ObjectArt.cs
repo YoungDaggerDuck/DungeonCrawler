@@ -290,6 +290,203 @@ public static class ObjectArt
         return new Picture(colour, colour.Width / 2, colour.Height + 3, glow) { ShadowWidth = 10 };
     }
 
+    /// <summary>
+    /// A cluster of flowers on the grass (decision 0076): blooms of violet, white and gold on short leafy stems, each lit
+    /// on its upper left. It lies flat.
+    /// </summary>
+    public static Picture Flowers()
+    {
+        Rgba[] v = Palette.Bloom, l = Palette.Leaf, b = Palette.Bone, f = Palette.Flame;
+        var pal = new Pal
+        {
+            { 'v', v[2] }, { 'V', v[3] }, { 'P', v[4] }, { 'w', b[2] }, { 'W', b[3] }, { 'y', f[3] }, { 'Y', f[4] },
+            { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] },
+        };
+        string[] rows =
+        [
+            "..PV........",
+            ".PyVv...WW..",
+            "..Vv...WYyw.",
+            "...G....ww..",
+            ".L.G.YY..G..",
+            "..LG.yy.LG..",
+            "...g..G..g..",
+            ".....LG.....",
+            "......g.....",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 6, colour.Height + 3);
+    }
+
+    /// <summary>What flowers picked leave (decision 0076): their stems and leaves, cut short. It lies flat.</summary>
+    public static Picture FlowerStems()
+    {
+        Rgba[] l = Palette.Leaf;
+        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
+        string[] rows =
+        [
+            "............",
+            "..L.....L...",
+            "..G....LG...",
+            "...G....G...",
+            ".L.G.L...G..",
+            "..LG..G.LG..",
+            "...g..G..g..",
+            ".....LG.....",
+            "......g.....",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 6, colour.Height + 3);
+    }
+
+    /// <summary>
+    /// A tree in bloom (decision 0076): a leaning trunk and a crown of uneven masses of blossom, lit from the upper left,
+    /// its edge a darker rose. It stands and stops feet. A first look: the art lab's round draws it at its measured size.
+    /// </summary>
+    public static Picture BlossomTree()
+    {
+        Rgba[] b = Palette.Blossom, w = Palette.Wood;
+        var pal = new Pal { { 'd', b[1] }, { 'm', b[2] }, { 'r', b[3] }, { 'p', b[4] }, { 'P', b[5] }, { 't', w[1] }, { 'T', w[2] }, { 'B', w[3] } };
+        string[] rows =
+        [
+            "........rpPPp.....",
+            "......rrpPPPpr....",
+            "....rrppPpppprr...",
+            "..mrpPPpprrppprm..",
+            ".mrpPPPprrmrppprm.",
+            ".mrppPprmmmrprrrm.",
+            "mrrppprmd.mrrrprrm",
+            "mrrrprrm..drpPpprm",
+            ".mmrrrmd.mrpPPpprm",
+            "..dmmmd.mrrppppprm",
+            "....dd..dmrrrrrrm.",
+            ".....tB..dmmmmmd..",
+            ".....tBT...ddd....",
+            "......tBT.........",
+            "......tTBT........",
+            ".......tBT........",
+            ".......tBT........",
+            ".......tBTT.......",
+            "......ttBBTT......",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 8, colour.Height + 2) { ShadowWidth = 16 };
+    }
+
+    /// <summary>A tree whose blossoms were gathered (decision 0076): the same trunk and bare boughs, with a few buds. It stops feet.</summary>
+    public static Picture BareTree()
+    {
+        Rgba[] b = Palette.Blossom, w = Palette.Wood;
+        var pal = new Pal { { 'r', b[3] }, { 't', w[1] }, { 'T', w[2] }, { 'B', w[3] } };
+        string[] rows =
+        [
+            "..................",
+            "..........r.......",
+            "....r....tT..r....",
+            ".....T...tT.tT....",
+            "......T.tT.tT..r..",
+            "..r....TtTtT..tT..",
+            "...tT...tBT..tT...",
+            "....tT..tBT.tT....",
+            ".....tTtTBTtT.....",
+            "......ttBBTT......",
+            "......tBBT........",
+            ".....tB...........",
+            ".....tBT..........",
+            "......tBT.........",
+            "......tTBT........",
+            ".......tBT........",
+            ".......tBT........",
+            ".......tBTT.......",
+            "......ttBBTT......",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 8, colour.Height + 2) { ShadowWidth = 12 };
+    }
+
+    /// <summary>Tall reeds on a bank (decision 0071): blades and two seed heads. A figure walks through them.</summary>
+    public static Picture Reeds()
+    {
+        Rgba[] l = Palette.Leaf, w = Palette.Wood;
+        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] }, { 'a', l[4] }, { 'h', w[1] }, { 'H', w[2] } };
+        string[] rows =
+        [
+            "...H........",
+            "...h.....H..",
+            "...h.....h..",
+            "...L.....h..",
+            "..aL..a..L..",
+            "..LG..L..G.a",
+            "..LG.aL..G.L",
+            ".aG..LG.aG.L",
+            ".LG..LG.LG.G",
+            ".LG.aG..LGLG",
+            "aG..LG.aG.LG",
+            "LG..LG.LG.G.",
+            "LGaLG..LGLG.",
+            "GgLGg.aGgG..",
+            "GgGg..LGgg..",
+            ".gGg.gGgg...",
+            "..gggggg....",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 6, colour.Height + 1) { ShadowWidth = 10 };
+    }
+
+    /// <summary>
+    /// A pale lily on still water (decision 0071): a round pad split to its middle, and a flower that gives the pond its
+    /// light. The flower is its glow picture. It lies flat.
+    /// </summary>
+    public static Picture PaleLily()
+    {
+        Rgba[] l = Palette.Leaf;
+        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] }, { 'c', "#62a8a0" }, { 'a', "#a6e0d2" }, { 'A', "#dcf6ee" }, { 'W', "#f4fffa" } };
+        string[] rows =
+        [
+            "....aAa.....",
+            "..aAWWAa....",
+            "..cAWAac.L..",
+            ".gLcaacLLLG.",
+            "gLLLGGLLLGGg",
+            "gLGG.GLLGGGg",
+            ".gGG..GGGGg.",
+            "..gg..gggg..",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        var glow = new PixelCanvas(colour.Width, colour.Height);
+        for (int y = 0; y < rows.Length; y++)
+            for (int x = 0; x < rows[y].Length; x++)
+                if (rows[y][x] is 'W' or 'A' or 'a') glow.SetPixel(x, y, pal[rows[y][x]]);
+        return new Picture(colour, 6, colour.Height + 4, glow);
+    }
+
+    /// <summary>The skywell's tree (decision 0076): a short scaled trunk and arching fronds of leaf. It stands and stops feet.</summary>
+    public static Picture Greatfern()
+    {
+        Rgba[] l = Palette.Leaf, w = Palette.Wood;
+        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] }, { 'a', l[4] }, { 'A', l[5] }, { 't', w[1] }, { 'T', w[2] }, { 'B', w[3] } };
+        string[] rows =
+        [
+            ".......aA.Aa.......",
+            ".....aALa.aLAa.....",
+            "...aALLG...GLLAa...",
+            "..aLLGg..L..gGLLa..",
+            ".aLGg...aLa...gGLa.",
+            ".LGg...aLGLa...gGL.",
+            "aLg...aLGgGLa...gLa",
+            "LG...aLG.T.GLa...GL",
+            "Gg..aLG.tBT.GLa..gG",
+            "g...LG..tBT..GL...g",
+            "...LG...tTB...GL...",
+            "...G....tBT....G...",
+            "........tTB........",
+            "........tBT........",
+            ".......ttTBT.......",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 9, colour.Height + 2) { ShadowWidth = 14 };
+    }
+
     /// <summary>The picture of an object by its kind. A torch is given its frame.</summary>
     public static Picture Paint(ushort kind, int frame) => kind switch
     {
@@ -303,6 +500,13 @@ public static class ObjectArt
         Tiles.StoneChips => StoneChips(),
         Tiles.MossSprout => MossSprout(),
         Tiles.MossClump => MossClump(),
+        Tiles.Flowers => Flowers(),
+        Tiles.FlowerStems => FlowerStems(),
+        Tiles.BlossomTree => BlossomTree(),
+        Tiles.BareTree => BareTree(),
+        Tiles.Reeds => Reeds(),
+        Tiles.PaleLily => PaleLily(),
+        Tiles.Greatfern => Greatfern(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 

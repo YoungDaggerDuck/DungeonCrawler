@@ -41,6 +41,19 @@ public sealed record TileKind
     public bool Flat { get; init; }
 
     /// <summary>
+    /// For ground: true if no feet stand on it, as still water (decision 0071). It stops feet and nothing else, as a
+    /// pit does (engine guide §8.5): a shot flies over it, and nothing is built on it.
+    /// </summary>
+    public bool Edge { get; init; }
+
+    /// <summary>
+    /// For ground: true if it lies open to the sky, where the cave's roof has fallen away (decision 0072). It looks,
+    /// ranks and sounds as the ground it is the open-air kind of; the light, the simulation's light and the sound read
+    /// it.
+    /// </summary>
+    public bool Sky { get; init; }
+
+    /// <summary>
     /// For what can be dug or picked up (engine guide §8.3): its health, and the threshold a strike must
     /// beat. A strike takes its harm less the threshold; at or under the threshold it takes nothing.
     /// 0 health means it cannot be dug at all.

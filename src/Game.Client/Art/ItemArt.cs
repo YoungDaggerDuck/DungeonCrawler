@@ -150,6 +150,45 @@ public static class ItemArt
         ], pal);
     }
 
+    /// <summary>A bloom picked (decision 0076): a violet flower head with a gold heart, on a short green stem with a leaf.</summary>
+    public static PixelCanvas Bloom()
+    {
+        Rgba[] v = Palette.Bloom, l = Palette.Leaf, f = Palette.Flame;
+        var pal = new Pal { { 'v', v[1] }, { 'V', v[2] }, { 'p', v[3] }, { 'P', v[4] }, { 'y', f[3] }, { 'Y', f[4] }, { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
+        return Sprites.Sprite(
+        [
+            "...pP.....",
+            ".pPPpVp...",
+            "pPpYyVVv..",
+            ".pVyyVv...",
+            "..VvVv....",
+            "....G.....",
+            "..LgG.....",
+            ".LGgG.....",
+            ".....G....",
+            ".....g....",
+        ], pal);
+    }
+
+    /// <summary>Blossoms gathered (decision 0076): a small heap of pink petals, the lightest on top, the light from the upper left.</summary>
+    public static PixelCanvas Blossom()
+    {
+        Rgba[] b = Palette.Blossom;
+        var pal = new Pal { { 'd', b[1] }, { 'm', b[2] }, { 'r', b[3] }, { 'p', b[4] }, { 'P', b[5] } };
+        return Sprites.Sprite(
+        [
+            "...pP.....",
+            "..pPPr.pP.",
+            ".rpPpr.Ppr",
+            "..rrm.prrm",
+            ".pP.rmmrm.",
+            "pPPpr.mm..",
+            "rpprrm.pP.",
+            ".mrmmd.rm.",
+            "..dd......",
+        ], pal);
+    }
+
     /// <summary>A stone pick: a grey head of stone on a wooden handle, the wooden pick's shape.</summary>
     public static PixelCanvas StonePick()
     {
@@ -213,6 +252,8 @@ public static class ItemArt
         Items.StonePick => StonePick(),
         Items.StoneSword => StoneSword(),
         Items.Workbench => ObjectArt.Workbench().Colour,
+        Items.Bloom => Bloom(),
+        Items.Blossom => Blossom(),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

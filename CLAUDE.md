@@ -38,7 +38,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   (gates). Milestone 14 follows decisions 0060 (the biome felt at a place), 0061 (the simulation's light, a yes
   or no), 0062 (the spawn director), 0063 (roaming creatures let go, which changes 0026 for them) and 0064 (fresh luck
   on opening); milestone 15 decisions 0065 (a time written down: timers in chunks, region format 2), 0066 (what a
-  place gives back) and 0067 (the plant, and luck in yields).
+  place gives back) and 0067 (the plant, and luck in yields); milestone 16 decision 0071 (still water is ground that
+  is an edge).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -324,7 +325,8 @@ files that show them. A new pattern is written into it in the same pull request.
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
-  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam. These fixed letters are one table
+  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water and `=` spring water, `_` silt
+  and `-` sky silt, `"` grass, `^` sky grass and `'` sky petalfall. These fixed letters are one table
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
@@ -420,6 +422,9 @@ files that show them. A new pattern is written into it in the same pull request.
   first (`Plan.Keys.cs`) at bearings the seed draws, turned to face out, their outer door in the band; their way out
   (`Key.Way`) is the one way the Ways pass opens through a band, and the plot it ends in joins its end. A gate's seal
   of rimstone is the one `%` across its way (the owner may have it open now: one letter).
+- **Still water is ground that is an edge** (decision 0071, `TileKind.Edge`, `Tiles.IsEdge`): feet stop at it as at a
+  pit's lip, a shot flies over it, nothing is built on it, and `/go` never lands in it. Whatever asks "is this a pit"
+  asks `Tiles.NoFooting(ground)`, never `ground == Tiles.None` alone. The liquid layer stays empty, for liquids that flow.
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name

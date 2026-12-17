@@ -16,6 +16,11 @@ public sealed record TileSounds(string Step, string Dig, string Break, string Pl
         ["earth"] = new("step.earth", "dig.earth", "break.earth", "place.earth", "clank"),
         ["stone"] = new("step.stone", "dig.stone", "break.stone", "place.stone", "clank"),
         ["wood"] = new("step.wood", "dig.wood", "break.wood", "place.wood", "clank"),
+        // Natural places (decisions 0071 and 0075): grass underfoot, still water, what is soft and leafy, and boughs.
+        ["grass"] = new("step.earth", "", "", "", ""),
+        ["water"] = new("", "", "", "", ""),
+        ["leaf"] = new("", "", "", "", ""),
+        ["bough"] = new("", "dig.wood", "break.wood", "", "clank"),
     };
 
     public static TileSounds Of(TileKind kind) => ByFamily.TryGetValue(kind.Family, out TileSounds? sounds) ? sounds : Quiet;
