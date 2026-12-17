@@ -14,7 +14,7 @@ stops work").
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
-| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | all 19 steps built (93b4c32, version 61, 607 tests); PR 19 draft; fix round 1 on review 1 of steps 1 to 14 runs (the greatfern, round places, the oasis, the meadow's middle, the motewing), then review 2 of the whole | builder | `/home/claude/dc-m16-natural-places` | 19 (draft) |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | all 19 steps built; fix round 1 done (a6394e6, version 62) and the leaf trees muted (606c809, art round 7, 609 tests); review 2 of the whole runs | reviewer | `/home/claude/dc-m16-natural-places` | 19 (draft) |
 
 ## Next
 
