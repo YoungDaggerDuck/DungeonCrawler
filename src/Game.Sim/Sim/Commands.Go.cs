@@ -1,5 +1,5 @@
-// /go (Commands.cs is the hub; decision 0048): takes the player to the middle of a biome, to a place given as two
-// whole numbers of tiles (a border, say), or back to the start. For a biome or a place it goes by the plan's map
+// /go (Commands.cs is the hub; decision 0048): takes the player to the middle of a biome, to the nearest structure of
+// a kind (Commands.Structures.cs), to a place given as two whole numbers of tiles (a border, say), or back to the start. For a biome or a place it goes by the plan's map
 // to the biome there, and by what generation would make there to open ground of that biome near it; it
 // makes the world round that place as a jump does (Generation.EnsureAround); and it stands the player on the
 // nearest tile the world itself has open there, for the player may have built or dug since. It is refused for a
@@ -25,16 +25,30 @@ public sealed partial class Commands
     {
         if (rest.Length == 0)
         {
-            Refuse("Go where? /go mossdeep, /go 200 -40, or /go start.");
+            Refuse("Go where? /go mossdeep, /go shrine, /go 200 -40, or /go start.");
             return;
         }
         string name = string.Join(' ', rest);
         (int X, int Y) target;
-        string title;
+        string title, where;
         if (name.Trim().ToLowerInvariant() == "start")
         {
             (double wx, double wy) = s.Player.Wake;
             (target, title) = ((Num.FloorToInt(wx / World.TS), Num.FloorToInt(wy / World.TS)), "the start");
+            where = $"You are at {title}";
+        }
+        else if (s.Generation.Plan is { } planned && Exactly(name, StructureNames(planned)) is { } kind)
+        {
+            // A structure: where the nearest of its kind that generation placed stands the player.
+            title = planned.Structures.All[kind].Kind.Title;
+            int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
+            if (NearestStructure(planned, kind, px, py) is not { } laid)
+            {
+                Refuse($"There is no {title.ToLowerInvariant()} within {FindsPlotsWithin * Plots.Size} tiles of you.");
+                return;
+            }
+            target = laid.Go;
+            where = $"You are at a {title.ToLowerInvariant()}";
         }
         else
         {
@@ -55,6 +69,7 @@ public sealed partial class Commands
             }
             BiomeRule biome = plan.Rules.Biomes[id];
             title = biome.Kind.Title;
+            where = $"You are in {title}";
             if (biome.Open == null)
             {
                 Refuse($"{title} is solid rock: there is nowhere to stand.");
@@ -86,7 +101,7 @@ public sealed partial class Commands
             return;
         }
         s.Player.StandAt((land.X + 0.5) * World.TS, (land.Y + 0.5) * World.TS);
-        Reply($"You are in {title}, at ({land.X}, {land.Y}).");
+        Reply($"{where}, at ({land.X}, {land.Y}).");
     }
 
     // A place given as two whole numbers of tiles, west to east and north to south, or nothing.

@@ -236,6 +236,42 @@ public static class CommandTests
         return answer ?? throw new InvalidOperationException($"'{line}' was not answered.");
     }
 
+    [Test]
+    public static void GoAndFindKnowStructures()
+    {
+        GameSession s = NewGame.Start(1);
+        Plan plan = s.Generation.Plan!;
+        uint chance = s.Random.State;
+        int shrine = plan.Structures.IndexOf("shrine");
+        Laid nearest = plan.Placed.Where(l => l.Kind == shrine).OrderBy(l => (long)l.Go.X * l.Go.X + (long)l.Go.Y * l.Go.Y).First();
+
+        Note found = Run(s, "/find shrine");
+        Check.That(found.Kind == NoteKind.Found && (found.X, found.Y) == nearest.Go, $"/find shrine names the nearest shrine, where it stands the player: {found.Text}");
+        Check.That(!found.Text.Contains("not as it was made", StringComparison.Ordinal), "As it was made, it says nothing more.");
+        Note went = Run(s, "/go shrine");
+        Check.That(went.Kind == NoteKind.Reply && went.Text.StartsWith("You are at a shrine", StringComparison.Ordinal), $"/go shrine goes: {went.Text}");
+        Check.Equal(nearest.Go, TileOf(s), "It stands the player where the shrine stands them.");
+
+        // Dug into, the shrine is not what the list says, and /find says so: it reads the tiles.
+        (int wx, int wy) = Enumerable.Range(0, nearest.Width * nearest.Height).Select(i => (nearest.X + i % nearest.Width, nearest.Y + i / nearest.Width))
+            .First(t => nearest.At(t.Item1, t.Item2) is { Wall: not Tiles.None });
+        s.World.SetTile(TileLayer.Wall, wx, wy, Tiles.None);
+        Note dug = Run(s, "/find shrine");
+        Check.That(dug.Text.Contains("It is not as it was made: 1 of its tiles have been dug or built on.", StringComparison.Ordinal), $"Dug into, /find says the shrine is not as it was made: {dug.Text}");
+
+        // A gate, and a barrow of the ring, whose plots are planned to find it.
+        Note gate = Run(s, "/go gate");
+        Check.That(gate.Kind == NoteKind.Reply && plan.Keys.Any(k => k.Laid.Go == TileOf(s)), $"/go gate stands the player in a gate's hall: {gate.Text}");
+        Note barrow = Run(s, "/go barrow");
+        Check.Equal(NoteKind.Reply, barrow.Kind, $"/go barrow goes: {barrow.Text}");
+        Laid there = plan.PlacedIn(TileOf(s).X - 1, TileOf(s).Y - 1, TileOf(s).X + 1, TileOf(s).Y + 1).Single(l => l.Kind == plan.Structures.IndexOf("barrow"));
+        Check.Equal(there.Go, TileOf(s), "It stands the player where a barrow stands them.");
+        Check.Equal(plan.Rules.IndexOf("mossdeep"), plan.Map.At(there.Go.X, there.Go.Y).Biome, "In mossdeep.");
+        Check.Equal(NoteKind.Refused, Run(s, "/go castle").Kind, "A name of no biome nor structure is refused.");
+        Check.Equal(chance, s.Random.State, "None of it drew a chance.");
+        Check.That(Commands.Complete("/go sh").Contains("/go shrine") && Commands.Complete("/find war").Contains("/find warren"), "The console completes structures' names.");
+    }
+
     static (int X, int Y) TileOf(GameSession s) => ((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor(s.Player.Body.Y / TS));
 
     [Test]
