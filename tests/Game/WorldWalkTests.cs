@@ -1,7 +1,8 @@
-// A walk through every biome of the world and back (decisions 0048 and 0051): out from the start, straight through
-// the band of rimstone as a gate's passage would go, then on open ground of the ring only, through mossdeep and
-// over its border into cinderways, to a tile beside the great wall's face; saved as it goes, closed and opened
-// again at the far end, and home the same way. Every chunk is what a fresh plan makes; no tick does more work
+// A walk through every biome of the world and every kind of structure, and back (decisions 0048, 0051 and 0052 to
+// 0054): out from the start by a shrine to a gate, through its seal, broken as the next pick will break it, along its
+// way through the band of rimstone into the ring, on open ground of the ring only by its nearest shrine, barrow and
+// warren, to a tile of cinderways beside the great wall's face; saved as it goes, closed and opened again at the far
+// end, and home the same way. Every chunk is what a fresh plan makes; no tick does more work
 // than its bound; generation never makes a chunk past what its arithmetic says it can reach.
 
 using Engine;
@@ -23,47 +24,53 @@ public static class WorldWalkTests
     public static double Reach(WorldTables tables) =>
         tables.Zones[^2].Outer + WorldShape.Warp + Math.Sqrt(2) * ((Generation.Around + 1) * Chunk.Size - 1);
 
-    // A way on foot over open ground of the ring: from mossdeep near the ring's inner edge, over the ring's first
-    // border into cinderways, to a tile beside the great wall's deeprock. Found by a search over the chunks a fresh
-    // plan makes round the border; nothing is dug.
-    static List<(int X, int Y)> RingWay(Plan plan)
+    // The walk's way on foot: from the start to the nearest shrine of the first area; to the nearest gate's hall; through
+    // its seal, broken as the next pick will break it, and out along its way through the band into the ring; to the
+    // nearest shrine, barrow and warren of the ring in turn, each the nearest of those left; and on to a tile of
+    // cinderways beside the great wall's deeprock. Found by searches over the whole world a fresh plan makes inside
+    // the great wall, its seal broken; nothing else is dug. Gives the way, the seal, and the structures it goes into.
+    static (List<(int X, int Y)> Way, (int X, int Y) Seal, List<Laid> Visits) Route(Plan plan)
     {
-        int ring = plan.Rules.Zones.Count - 2, mossdeep = plan.Rules.IndexOf("mossdeep"), cinderways = plan.Rules.IndexOf("cinderways");
-        ZoneRule zone = plan.Rules.Zones[ring];
-        (int bx, int by) = Bearing.Point(plan.Map.TurnOf(ring), (zone.Inner + zone.Outer) / 2.0);
-        int cx0 = Num.FloorDiv(bx, Chunk.Size) - 9, cy0 = Num.FloorDiv(by, Chunk.Size) - 9;
+        int far = plan.Rules.Zones[^1].Inner + (int)WorldShape.Warp + Chunk.Size, chunks = far / Chunk.Size + 1;
         var world = new World(plan.Seed);
-        for (int cy = cy0; cy < cy0 + 18; cy++)
-            for (int cx = cx0; cx < cx0 + 18; cx++)
+        for (int cy = -chunks; cy < chunks; cy++)
+            for (int cx = -chunks; cx < chunks; cx++)
                 world.AddChunk(ChunkGen.Make(plan, cx, cy));
-        bool Open(int x, int y) => world.ChunkAt(x, y) != null && (global::Game.Sim.Collision.At(world, x, y) & Layers.Feet) == 0;
-        bool Near(int x, int y) => (long)x * x + (long)y * y < (long)(zone.Inner + 16) * (zone.Inner + 16);
-
-        // Breadth first from every open tile of mossdeep near the ring's inner edge.
-        var from = new Dictionary<(int, int), (int, int)>();
-        var edge = new Queue<(int X, int Y)>();
-        for (int y = cy0 * Chunk.Size; y < (cy0 + 18) * Chunk.Size; y++)
-            for (int x = cx0 * Chunk.Size; x < (cx0 + 18) * Chunk.Size; x++)
-                if (Open(x, y) && Near(x, y) && plan.Map.At(x, y).Biome == mossdeep)
-                {
-                    from[(x, y)] = (x, y);
-                    edge.Enqueue((x, y));
-                }
-        while (edge.Count > 0)
+        var way = new List<(int X, int Y)>();
+        var visits = new List<Laid>();
+        (int X, int Y) at = plan.Start;
+        void To((int X, int Y) to)
         {
-            (int x, int y) = edge.Dequeue();
-            bool beside = new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2) == Tiles.DeeprockWall);
-            if (beside && plan.Map.At(x, y).Biome == cinderways)
-            {
-                var way = new List<(int X, int Y)> { (x, y) };
-                while (from[way[^1]] != way[^1]) way.Add(from[way[^1]]);
-                way.Reverse();
-                return way;
-            }
-            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                if (Open(x + dx, y + dy) && from.TryAdd((x + dx, y + dy), (x, y))) edge.Enqueue((x + dx, y + dy));
+            way.AddRange(Hands.WayTo(world, at, (x, y) => (x, y) == to, furthest: 4000) ?? throw new InvalidOperationException($"No way on foot from ({at.X}, {at.Y}) to ({to.X}, {to.Y})."));
+            at = to;
         }
-        return [];
+        Laid Nearest(IEnumerable<Laid> placed) => placed.OrderBy(l => global::Engine.Nearest.Far(l.Go.X, l.Go.Y, at.X, at.Y)).First();
+
+        int shrine = plan.Structures.IndexOf("shrine");
+        visits.Add(Nearest(plan.Placed.Where(l => l.Kind == shrine)));
+        To(visits[^1].Go);
+        Key gate = plan.Keys.OrderBy(k => global::Engine.Nearest.Far(k.Laid.Go.X, k.Laid.Go.Y, at.X, at.Y)).First();
+        visits.Add(gate.Laid);
+        To(gate.Laid.Go);
+        (int X, int Y) seal = (gate.Outer.X, gate.Outer.Y);
+        for (int k = 1; gate.Laid.At(seal.X, seal.Y) is not { Wall: Tiles.RimstoneWall }; k++) seal = (gate.Outer.X - gate.Outer.Dx * k, gate.Outer.Y - gate.Outer.Dy * k);
+        world.SetTile(TileLayer.Wall, seal.X, seal.Y, Tiles.None);
+        To(gate.End);
+
+        List<Laid> ring = plan.PlacedIn(-far, -far, far, far).Where(l => plan.Map.At(l.Go.X, l.Go.Y).Zone != 0).ToList();
+        var left = new HashSet<int> { shrine, plan.Structures.IndexOf("barrow"), plan.Structures.IndexOf("warren") };
+        while (left.Count > 0)
+        {
+            Laid next = Nearest(ring.Where(l => left.Contains(l.Kind)));
+            left.Remove(next.Kind);
+            visits.Add(next);
+            To(next.Go);
+        }
+        int cinderways = plan.Rules.IndexOf("cinderways");
+        way.AddRange(Hands.WayTo(world, at, (x, y) => plan.Map.At(x, y).Biome == cinderways &&
+            new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => world.GetTile(TileLayer.Wall, x + d.Item1, y + d.Item2) == Tiles.DeeprockWall), furthest: 4000)
+            ?? throw new InvalidOperationException("No way on foot to the great wall's face in cinderways."));
+        return (way, seal, visits);
     }
 
     [Test]
@@ -88,8 +95,9 @@ public static class WorldWalkTests
         Saving saving = opened.Saving;
         var regions = (Regions)s.Keeping.Keeper;
         Plan plan = s.Generation.Plan!;
-        List<(int X, int Y)> way = RingWay(plan);
-        Check.That(way.Count > 50, $"There is a way on foot over the ring's open ground, from mossdeep over its border into cinderways and on to the great wall ({way.Count} tiles).");
+        (List<(int X, int Y)> way, (int X, int Y) seal, List<Laid> visits) = Route(plan);
+        Check.That(way.Count > 300, $"There is a way on foot from the start through a gate to a shrine, a barrow and a warren of the ring and on to the great wall ({way.Count} tiles).");
+        Check.Equal(4, visits.Select(l => l.Kind).Distinct().Count(), $"It goes into a structure of every kind ({string.Join(", ", visits.Select(l => plan.Structures.All[l.Kind].Kind.Name))}).");
 
         var ticks = new List<double>();
         var biomes = new HashSet<int>();
@@ -98,6 +106,8 @@ public static class WorldWalkTests
         int tick = 0;
         void To(double tx, double ty)
         {
+            // The gate's seal is broken as the player comes to it, as the next pick will break it.
+            if ((tx, ty) == seal && s.World.GetTile(TileLayer.Wall, seal.X, seal.Y) == Tiles.RimstoneWall) s.World.SetTile(TileLayer.Wall, seal.X, seal.Y, Tiles.None);
             double x0 = s.Player.Body.X, y0 = s.Player.Body.Y, dx = (tx + 0.5) * TS - x0, dy = (ty + 0.5) * TS - y0;
             int steps = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy) / (Player.Speed * GameSession.Tick)));
             for (int i = 1; i <= steps; i++)
@@ -129,13 +139,16 @@ public static class WorldWalkTests
             foreach (Chunk chunk in session.World.Chunks)
             {
                 Chunk made = ChunkGen.Make(fresh, chunk.Cx, chunk.Cy);
+                // But for the gate's seal, which the walk broke.
+                if (chunk.Cx == Num.FloorDiv(seal.X, Chunk.Size) && chunk.Cy == Num.FloorDiv(seal.Y, Chunk.Size))
+                    made.Tiles(TileLayer.Wall)[Chunk.Index(seal.X - chunk.TileX, seal.Y - chunk.TileY)] = Tiles.None;
                 for (int layer = 0; layer < Chunk.Layers; layer++)
                     if (!chunk.Tiles((TileLayer)layer).AsSpan().SequenceEqual(made.Tiles((TileLayer)layer)))
                         Check.That(false, $"{where}, the chunk ({chunk.Cx}, {chunk.Cy}) is what a fresh plan makes.");
             }
         }
 
-        // Out: straight through the band, then the way over the ring.
+        // Out: by a shrine and through a gate, then over the ring by its structures to the great wall.
         foreach ((int x, int y) in way) To(x, y);
         Check.That(new[] { "hollows", "rimstone", "mossdeep", "cinderways" }.All(b => biomes.Contains(plan.Rules.IndexOf(b))),
             $"The walk went through every biome that has ground or a band to cross ({biomes.Count}).");

@@ -7,8 +7,7 @@ called `sandbox`.
 It is written in C# on .NET 10 and FNA, with a small engine of its own. Every picture is painted in code.
 
 How it looks now: the title (`docs/shots/now/title.png`), the start of a world (`docs/shots/now/window.png`)
-and a border deep in the cave, where mossdeep's glowcaps give way to the dark of cinderways
-(`docs/shots/now/border.png`).
+and the hall of a gate at the first area's edge, its way out sealed with rimstone (`docs/shots/now/gate.png`).
 
 ## To play
 

@@ -86,7 +86,11 @@ tiles, and key places (the gates) at bearings.
 
 ## Consequences
 
-- With plots the ring's caves changed, and the walk of decision 0051 now comes home diagonally to the centre, where
+- The walk of decision 0051 now goes from the start by a shrine of the first area, through a gate (its seal broken,
+  as the next pick will), by the nearest shrine, barrow and warren of the ring, to the great wall's face and home,
+  saving and reopened at the far end, every chunk a fresh plan's but for the seal: no tick plans more than four plots
+  (two, measured) nor does more than its bound.
+- With plots the ring's caves changed, and the walk of decision 0051 at step 2 came home diagonally to the centre, where
   the four region files of the world inside the great wall meet: there one tick brings back in their turn two chunks
   of two regions neither yet read, and reads both. The walk holds reads to the chunks a tick brings back in their
   turn (two), not one. Holding them to one by putting a chunk off would make when a chunk enters depend on what was

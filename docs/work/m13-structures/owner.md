@@ -5,8 +5,10 @@ number is a first try, held to the rules, and changes with a line of a table.
 
 ## How each structure looks
 
-`build/artlab/structures.png` (copied to `docs/shots/structures/` at the end of the milestone) shows each kind in
-each biome it stands in, as seed 1's plan places it, under a torch.
+`docs/shots/structures/artlab-structures.png` shows each kind in each biome it stands in, as seed 1's plan places it,
+under a torch. In play: `warren-film.png` (a walk through a warren, a frame every third of a second),
+`warren-1-door.png`, `warren-2-in.png`; `gate-film.png` (a gate's hall, its seal broken, out into the ring),
+`gate-1-hall.png`, `gate-2-seal.png`, `gate-3-ring.png`. `map-1.png` is seed 1's world, every structure outlined.
 
 - **Shrine** (two in the first area; one plot of mossdeep in six): a room in the rock, a slate cross round a stone
   pillar with loose stones at its foot, two lights. In mossdeep it stands in the open caverns as a ring of mossrock,
@@ -24,6 +26,11 @@ each biome it stands in, as seed 1's plan places it, under a torch.
 The seal is rimstone, which no pick yet made breaks, so the ring is reached only by `/go` until the next pick, as
 the roadmap has it. **Open them now (one letter of the gate: the stone pick, or nothing, would then lead into the
 ring), or with the next pick?**
+
+## The map
+
+`docs/shots/structures/map-1.png` (`sandbox --overview map.png --seed 1`): every structure outlined in a warm white.
+**Is that useful, or should kinds be told apart on the map?**
 
 ## Names (placeholders)
 

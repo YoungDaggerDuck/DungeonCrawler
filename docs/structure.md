@@ -124,7 +124,7 @@ Sheets of the art come from the art lab, with ours beside the references.
 the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
 work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
 the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
-world (`window.png`) and the newest thing to see (now `border.png`, a border of the ring's biomes), and the README and any doc that shows the
+world (`window.png`) and the newest thing to see (now `gate.png`, a gate's hall at the first area's edge), and the README and any doc that shows the
 game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 

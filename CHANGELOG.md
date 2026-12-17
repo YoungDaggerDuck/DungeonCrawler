@@ -15,7 +15,7 @@ What each change added, newest first. Kept up to date with each change.
 - The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
   and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
-### Milestone 13: structures (being built)
+### Milestone 13: structures (built; in review)
 
 - A structure is a line in a table (decision 0052): its form, its letters and where it stands, by string, resolved
   once and refused with a sentence when it will not do. Maps and structures are written in one table of letters:
@@ -58,6 +58,10 @@ What each change added, newest first. Kept up to date with each change.
 - Milestone 12's review fixes merged in (generation version 27: the golden worlds' hashes now cover what lives in
   their chunks too).
 - `--overview` outlines every structure on the map of a seed's world.
+- The walk through every biome now goes by a shrine of the first area, through a gate (its seal broken, as the next
+  pick will), and by the nearest shrine, barrow and warren of the ring to the great wall, and home, saving and
+  reopened at the far end, within every bound. A film walks through a warren and out through a gate
+  (`docs/shots/structures/`); art round H (`docs/art/log.md`) records what was seen and changed.
 
 ### Milestone 12: world generation and biomes (being built)
 

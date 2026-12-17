@@ -3,6 +3,22 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round H: the structures (2026-12-17, for the owner)
+
+Milestone 13's structures, shown and not scored: they are laid from the tiles' own looks, which the lab already
+holds to every rule, and no reference shows a structure. No group's score moved; nothing was pinned again.
+
+- **What was made**: the art lab's sheet `structures.png` (`Subjects.Structures.cs`), a screen round the first of
+  each kind of structure in each biome it stands in, as seed 1's plan places it, under a torch; a structure larger
+  than a screen is shown whole, at twice. A film through a warren and through a gate (`StructureFilmTests`).
+- **What was seen, and changed**: in mossdeep a hollow floored with its patch was a perfect disc of clay-orange earth
+  in the loam, which read as made, not grown: mossdeep's hollows are loam. A warren with only a wall between its
+  rooms and the cave blurred into the cave: its slots are cut into a mass of rock, and it reads as a den. A gate's
+  torches stood on squares of clay in its stone hall: they stand on its stone floor (a letter of its own).
+- **Left for the owner**: the gate's outer door, a tile of the first area's clay in the rimstone (a threshold); the
+  barrow's guardians' places and lights, small plots of loam in its stone floor; a shrine's walls of the biome's
+  rock (in mossdeep a ring of mossrock, like a ruin). `docs/work/m13-structures/owner.md`.
+
 ## Round G: cinderways a grey under the torch; bands shown by their faces (2026-12-17, for the owner)
 
 From the first review of milestone 12 (S5). No group's score moved (terrain 0.98, creatures 0.98, cohesive
