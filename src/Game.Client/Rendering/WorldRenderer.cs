@@ -284,7 +284,7 @@ public sealed class WorldRenderer : IDisposable
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
                 if (picture.ShadowWidth <= 0) continue;
                 PixelCanvas shadow = art.Shadow(picture.ShadowWidth);
                 // Under its foot: the middle of the tile across, and where its picture ends down the screen.
@@ -332,7 +332,7 @@ public sealed class WorldRenderer : IDisposable
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
                 standing.Add(new Standing
                 {
                     Picture = picture.Colour, Glow = picture.Glow, Sw = picture.Width, Sh = picture.Height,
@@ -467,7 +467,7 @@ public sealed class WorldRenderer : IDisposable
                     double strength = 1 + kind.Flicker * (Noise.VNoise(clock * 6.5, Hash.Below(source.X, source.Y, 0x7F1A, 1000), 0x11) * 2 - 1);
                     light.Add(stamp, kind.Colour, strength);
 
-                    Picture picture = art.Object(source.Kind, ObjectFrame(source.Kind, source.X, source.Y, clock));
+                    Picture picture = art.Object(source.Kind, ObjectFrame(source.Kind, source.X, source.Y, clock, CrownsSway));
                     if (picture.GlowCentre is { } centre)
                     {
                         halos.Add(new Halo
@@ -575,12 +575,28 @@ public sealed class WorldRenderer : IDisposable
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the
     /// clock and its place, so nothing is stored (engine guide §5.10).
     /// </summary>
-    public static int ObjectFrame(ushort kind, int x, int y, double clock)
+    public static int ObjectFrame(ushort kind, int x, int y, double clock, bool sway = true)
     {
-        int frames = ObjectArt.Frames(kind);
-        int frame = frames <= 1 ? 0 : (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
+        int frames = ObjectArt.Frames(kind), frame;
+        if (frames <= 1) frame = 0;
+        else if (ObjectArt.Sways(kind))
+        {
+            // A crown: left, middle, right, middle, a step every SwayStep seconds, each tree out of step with the next.
+            int step = (int)((Math.Floor(clock / SwayStep) + Hash.Below(x, y, 0xC404, 4)) % 4);
+            frame = sway ? (step == 3 ? 1 : step) : 1;
+        }
+        else frame = (int)((Math.Floor(clock * FlameRate) + Hash.Below(x, y, 0xF1A3, frames)) % frames);
         return ObjectArt.PictureAt(kind, x, y, frame);
     }
+
+    /// <summary>Seconds a crown that sways holds each of its frames (decision 0076).</summary>
+    public const double SwayStep = 0.9;
+
+    /// <summary>
+    /// Whether the crowns of trees sway by the clock (decision 0076): the game's setting (Look.CrownsSway), which a
+    /// renderer may be made with otherwise. Held still, a crown shows its middle frame.
+    /// </summary>
+    public bool CrownsSway { get; init; } = Look.CrownsSway;
 
     /// <summary>
     /// With time to spare, paints a strip of one chunk that is about to come into view: just outside it, on

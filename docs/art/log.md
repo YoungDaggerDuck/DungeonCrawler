@@ -3,6 +3,36 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round K: the trees of natural places, measured (2026-12-17, for the owner)
+
+Milestone 16, step 12. Before a tree was drawn, the trees of the three references were measured at their own scale
+(their pixel read from the width of the smallest steps of their edges), against their figure where one shows and
+against each other:
+
+| Reference | Art pixels to a screen pixel | Crown across | Height | Crown of the height | Trunk and roots |
+| --- | --- | --- | --- | --- | --- |
+| `09-trees-sheet` (the pink one, top row) | about 6 | about 38 | about 48 | 70 % | 30 %, a flare of four roots |
+| `10-blossom-trees` (a full one) | about 3 | about 60 | about 70 | 75 %, on a disc of grass | 25 % |
+| `11-blossom-tree` | about 5 | about 48 | about 50 | 80 %, weeping | 35 % under the hanging blossom |
+
+So a tree is two to three figures across in the references and about twice a figure high, its crown some three
+quarters of it. The plan's 26 by 34 was a guess and small; ours is 34 across and 42 high (two figures and a little, one
+and three quarters high) in a picture of 36 by 44, its crown 70 % of its height.
+
+- **What was made** (`ObjectArt.Trees.cs`): a blossom tree in three designs, each a trunk that leans and bends (the lean
+  mostly in its upper half), a flare of roots, two or three boughs, and a crown of five uneven masses back to front.
+  Each mass is lit as a sphere from the upper left; its edge comes in clumps of two pixels; blossom in clusters of a few
+  pixels a tone lighter, with darker gaps between, most on the shaded side; a front mass shades the one behind along
+  its top; the edge of the whole a step darker, a darker rose, never under the blossom's plum. Three frames of sway:
+  the crown a pixel left, in the middle and right over the same trunk. The bare tree is the same trunks and boughs with
+  twigs and buds. The greatfern sways its fronds. Trees are not mirrored: that would light them from the upper right.
+- **What was seen**: `build/shots/places/trees.png` (every design and frame, and the bare trees), `tree-grove.png` (one
+  in a meadow under the day), `tree-behind.png` and `tree-before.png` (a figure behind the crown is hidden by it, one in
+  front is drawn over the trunk). On the grass the crown reads as blossom, not as cloth, once its body was taken a tone
+  down and the clusters made thicker; at first it was pale pink lumps like clouds.
+- **Left for the round of step 14**: the crowns against the references in the lab, and whether the tree is large
+  enough beside a figure at the game's size.
+
 ## Round J: the root stump, a stub cut low (2026-12-17, for the owner)
 
 From the first review of milestone 15 (S3): at the game's size, in the start room with the cut wood taken up, the

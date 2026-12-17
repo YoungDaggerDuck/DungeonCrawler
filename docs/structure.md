@@ -393,8 +393,11 @@ its pixels step down their own ramp (`StepDown`), so it is shaded as the floor i
 strewn in fields has several designs and a mirror (`ObjectArt.Designs`, `Mirrors`): which a tile shows is a function of
 its place (`ObjectArt.PictureAt`, by the half of the list its square of a chessboard takes, as `DetailOf` chooses a
 detail), so two side by side never match and nothing is stored. What stands asks the same, through
-`WorldRenderer.ObjectFrame`.
-Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`), `src/Game.Client/Rendering/ChunkBaker.cs`.
+`WorldRenderer.ObjectFrame`, which adds a frame by the clock and the place: a flame's, or a crown that sways (three
+frames over the same trunk, `ObjectArt.Sways`), which a renderer may hold still (`WorldRenderer.CrownsSway`, from
+`Look.CrownsSway`). A frame is another picture of the atlas, so nothing is painted again.
+Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`),
+`ObjectArt.Trees.cs`, `src/Game.Client/Rendering/ChunkBaker.cs`, `WorldRenderer.cs` (`ObjectFrame`), decision 0076.
 
 ### The session tells, the interface shows
 

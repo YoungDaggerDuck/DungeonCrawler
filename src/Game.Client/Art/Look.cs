@@ -23,4 +23,10 @@ public static class Look
 
     /// <summary>The height of a block's picture: the band of top that shows above a face, over the face.</summary>
     public const int BlockHigh = TS + TopRise;
+
+    /// <summary>
+    /// Whether the crowns of trees sway by the clock (decision 0076). The owner may rather they stood still: this one
+    /// line. A renderer is made with it (WorldRenderer.CrownsSway).
+    /// </summary>
+    public const bool CrownsSway = true;
 }

@@ -40,8 +40,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   on opening); milestone 15 decisions 0065 (a time written down: timers in chunks, region format 2), 0066 (what a
   place gives back) and 0067 (the plant, and luck in yields); milestone 16 decisions 0070 (natural places are
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
-  ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060)
-  and 0075 (ambient sound is the client's, and the song of daylight; extends 0042).
+  ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
+  0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
+  clock: designs, trees that sway; begun).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -335,7 +336,10 @@ files that show them. A new pattern is written into it in the same pull request.
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. A kind may have several designs and be mirrored
   (`ObjectArt.Designs`, `Mirrors`): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place and a
-  chessboard as the ground's details are, so two side by side never match; ask it, never work it out again. In a text map, `r` is roots, `o` loose stones
+  chessboard as the ground's details are, so two side by side never match; ask it, never work it out again. What stands
+  may have frames by the clock too (`WorldRenderer.ObjectFrame`: a flame's, and a tree's crown swaying a pixel either
+  way, `ObjectArt.Sways`, decision 0076, held still by `Look.CrownsSway`); trees have designs but are never mirrored,
+  which would light them from the upper right (`ObjectArt.Trees.cs`). In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
   and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water and `=` spring water, `_` silt
   and `-` sky silt, `"` grass, `^` sky grass and `'` sky petalfall. These fixed letters are one table

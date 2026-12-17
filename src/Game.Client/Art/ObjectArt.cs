@@ -12,7 +12,8 @@
 // A kind may have several designs, and may be mirrored (decision 0076), so that a field of flowers is no row of copies:
 // a tile takes its design by a hash of its place, from the half of the list that goes with its square of a chessboard
 // (as the ground's details do, TerrainPainter.DetailOf), so two side by side never match, and is mirrored by another
-// bit. A picture of a kind is one of Pictures(kind): its design, its mirroring and its frame (PictureAt).
+// bit. A picture of a kind is one of Pictures(kind): its design, its mirroring and its frame (PictureAt). The trees of
+// natural places, which have designs and sway, are in ObjectArt.Trees.cs.
 
 using Engine;
 using Engine.Graphics;
@@ -20,7 +21,7 @@ using Game.Content;
 
 namespace Game.Art;
 
-public static class ObjectArt
+public static partial class ObjectArt
 {
     public const int TorchFrames = 4;
 
@@ -343,71 +344,6 @@ public static class ObjectArt
         return new Picture(colour, 6, colour.Height + 3);
     }
 
-    /// <summary>
-    /// A tree in bloom (decision 0076): a leaning trunk and a crown of uneven masses of blossom, lit from the upper left,
-    /// its edge a darker rose. It stands and stops feet. A first look: the art lab's round draws it at its measured size.
-    /// </summary>
-    public static Picture BlossomTree()
-    {
-        Rgba[] b = Palette.Blossom, w = Palette.Wood;
-        var pal = new Pal { { 'd', b[1] }, { 'm', b[2] }, { 'r', b[3] }, { 'p', b[4] }, { 'P', b[5] }, { 't', w[1] }, { 'T', w[2] }, { 'B', w[3] } };
-        string[] rows =
-        [
-            "........rpPPp.....",
-            "......rrpPPPpr....",
-            "....rrppPpppprr...",
-            "..mrpPPpprrppprm..",
-            ".mrpPPPprrmrppprm.",
-            ".mrppPprmmmrprrrm.",
-            "mrrppprmd.mrrrprrm",
-            "mrrrprrm..drpPpprm",
-            ".mmrrrmd.mrpPPpprm",
-            "..dmmmd.mrrppppprm",
-            "....dd..dmrrrrrrm.",
-            ".....tB..dmmmmmd..",
-            ".....tBT...ddd....",
-            "......tBT.........",
-            "......tTBT........",
-            ".......tBT........",
-            ".......tBT........",
-            ".......tBTT.......",
-            "......ttBBTT......",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 8, colour.Height + 2) { ShadowWidth = 16 };
-    }
-
-    /// <summary>A tree whose blossoms were gathered (decision 0076): the same trunk and bare boughs, with a few buds. It stops feet.</summary>
-    public static Picture BareTree()
-    {
-        Rgba[] b = Palette.Blossom, w = Palette.Wood;
-        var pal = new Pal { { 'r', b[3] }, { 't', w[1] }, { 'T', w[2] }, { 'B', w[3] } };
-        string[] rows =
-        [
-            "..................",
-            "..........r.......",
-            "....r....tT..r....",
-            ".....T...tT.tT....",
-            "......T.tT.tT..r..",
-            "..r....TtTtT..tT..",
-            "...tT...tBT..tT...",
-            "....tT..tBT.tT....",
-            ".....tTtTBTtT.....",
-            "......ttBBTT......",
-            "......tBBT........",
-            ".....tB...........",
-            ".....tBT..........",
-            "......tBT.........",
-            "......tTBT........",
-            ".......tBT........",
-            ".......tBT........",
-            ".......tBTT.......",
-            "......ttBBTT......",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 8, colour.Height + 2) { ShadowWidth = 12 };
-    }
-
     /// <summary>Tall reeds on a bank (decision 0071): blades and two seed heads. A figure walks through them.</summary>
     public static Picture Reeds()
     {
@@ -464,33 +400,6 @@ public static class ObjectArt
         return new Picture(colour, 6, colour.Height + 4, glow);
     }
 
-    /// <summary>The skywell's tree (decision 0076): a short scaled trunk and arching fronds of leaf. It stands and stops feet.</summary>
-    public static Picture Greatfern()
-    {
-        Rgba[] l = Palette.Leaf, w = Palette.Wood;
-        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] }, { 'a', l[4] }, { 'A', l[5] }, { 't', w[1] }, { 'T', w[2] }, { 'B', w[3] } };
-        string[] rows =
-        [
-            ".......aA.Aa.......",
-            ".....aALa.aLAa.....",
-            "...aALLG...GLLAa...",
-            "..aLLGg..L..gGLLa..",
-            ".aLGg...aLa...gGLa.",
-            ".LGg...aLGLa...gGL.",
-            "aLg...aLGgGLa...gLa",
-            "LG...aLG.T.GLa...GL",
-            "Gg..aLG.tBT.GLa..gG",
-            "g...LG..tBT..GL...g",
-            "...LG...tTB...GL...",
-            "...G....tBT....G...",
-            "........tTB........",
-            "........tBT........",
-            ".......ttTBT.......",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 9, colour.Height + 2) { ShadowWidth = 14 };
-    }
-
     /// <summary>
     /// The picture of an object by its kind and the number of its picture (PictureAt): its design, whether it is
     /// mirrored, and its frame (a torch's flame).
@@ -519,11 +428,11 @@ public static class ObjectArt
         Tiles.MossClump => MossClump(),
         Tiles.Flowers => Flowers(design),
         Tiles.FlowerStems => FlowerStems(design),
-        Tiles.BlossomTree => BlossomTree(),
-        Tiles.BareTree => BareTree(),
+        Tiles.BlossomTree => BlossomTree(design, frame),
+        Tiles.BareTree => BareTree(design),
         Tiles.Reeds => Reeds(),
         Tiles.PaleLily => PaleLily(),
-        Tiles.Greatfern => Greatfern(),
+        Tiles.Greatfern => Greatfern(frame),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 
@@ -534,14 +443,23 @@ public static class ObjectArt
     public static (int X, int Y) FlatSpot(Picture picture) =>
         (Math.Clamp(Look.TS / 2 - picture.OriginX, 0, Look.TS - picture.Width), Math.Clamp(Look.TS - picture.OriginY, 0, Look.TS - picture.Height));
 
-    /// <summary>How many frames an object's picture has: one unless it moves by the clock.</summary>
-    public static int Frames(ushort kind) => kind == Tiles.Torch ? TorchFrames : 1;
+    /// <summary>How many frames an object's picture has: one unless it moves by the clock (a flame, a crown that sways).</summary>
+    public static int Frames(ushort kind) => kind switch
+    {
+        Tiles.Torch => TorchFrames,
+        Tiles.BlossomTree or Tiles.Greatfern => SwayFrames,
+        _ => 1,
+    };
+
+    /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
+    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
     {
         Tiles.Flowers => FlowerDesigns,
         Tiles.FlowerStems => 2,
+        Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
         _ => 1,
     };
 

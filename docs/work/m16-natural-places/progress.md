@@ -102,9 +102,19 @@ Step 8: felt from the tiles, and the song of daylight.
   tile's pitch). Decision 0071 complete. Tests 35 (the terrain tests' changes and scattered world hold both waters),
   36 (`WaterIsNeverBlackAndShowsNoGrid`: repeat 0.0 for both). Silt's look stands from step 1. 589 tests.
 
+- **Step 12.** What stands: the trees of references 09, 10 and 11 measured (`docs/art/log.md`, round K): a tree two
+  to three figures across, twice one high, crown 70 %; ours 34 by 42 in a picture of 36 by 44 (the plan's 26 by 34
+  was small). `ObjectArt.Trees.cs`: the blossom tree in three designs drawn from a line of action, three frames of
+  sway; the bare tree on the same trunks; the greatfern's fronds sway. Trees are not mirrored (it would light them
+  from the upper right): decision 0076 begun. `WorldRenderer.ObjectFrame` by the clock (0.9 s a step, left, middle,
+  right, middle, out of step by a hash), `WorldRenderer.CrownsSway` from `Look.CrownsSway`. Tests 37 (a figure behind
+  the crown hidden, one in front over the trunk; the renderer kept up to date changes every new kind), 38 (three
+  frames, two trees out of step, the same trunk foot, no chunk painted again, held still never moves). Reeds stand as
+  in step 1. 591 tests.
+
 ## Next
 
-Step 12: what stands.
+Step 13: the lily's light, and petals.
 
 ## Open questions for the lead
 
