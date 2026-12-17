@@ -12,7 +12,7 @@ stops work").
 | m11-sound | `docs/work/m11-sound/` | done: three review rounds, the last with no must or should; CI green at 0337e4e | — | `/home/claude/dc-m11-sound` | 14, ready |
 | m12-world | `docs/work/m12-world/` | done: two review rounds, the last with no must or should; CI green at df57798 | — | `/home/claude/dc-m12-world` | 15, ready |
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
-| m14-living | `docs/work/m14-living/` | fix round 2 done (8520654, version 41, 532 tests; `m13-structures` merged in); the reviewer's last focused look (review 3) runs | reviewer | `/home/claude/dc-m14-living` | 17 (draft) |
+| m14-living | `docs/work/m14-living/` | review 3: no must, no should (8520654, version 41, 532 tests); the builder fixes the captions nit and writes PR 17's description | builder | `/home/claude/dc-m14-living` | 17 (draft) |
 | m15-growing | `docs/work/m15-growing/` | building from `m14-living` at 0ef706a (Opus, xhigh); told to merge `m14-living` at 8520654 at its next green step | builder | `/home/claude/dc-m15-growing` | — |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | plan reviewed: 7 must, 8 should, 9 nits (`review-plan.md`), all local; the planner (Fable) revises it in place | planner | — | — |
 
