@@ -14,8 +14,13 @@ stops work").
 | m13-structures | `docs/work/m13-structures/` | built (8 steps, version 27, 434 tests); review round 1 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m13-structures` | 16 (draft) |
 | m14-living | `docs/work/m14-living/brief.md`, `plan.md` | building, the plan's m14 steps, from m13-structures | builder (Opus, xhigh) | `/home/claude/dc-m14-living` | at its first push |
 | m15-growing | `docs/work/m15-growing/brief.md` | waits for m14 | — | — | — |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md` | planning, read only | planner | none | — |
 
 ## Next
+
+- m16-natural-places (`docs/work/m16-natural-places/brief.md`), at the owner's asking: ponds, meadows,
+  groves, an oasis, each a definition placed like structures, with light, sound, critters and growth. Planned now;
+  built after m15.
 
 - m12-world builds once its plan is reviewed, after m11-sound's builder hands over to its reviewer (one
   builder and one reviewer at a time, pipelined).
