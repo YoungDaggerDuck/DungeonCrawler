@@ -451,9 +451,13 @@ the tiles that make it, each with a weight, and the score that makes it felt, ov
 its own chunk alone. `Felt.At` works the felt biome out whenever it is asked, keeping nothing: the highest rank, then
 the strongest, then the first in the table; the map where none is. Whether a place is lit is a yes or no from the
 same census (`Census.Lit`), never the client's light. Run time reads the felt biome; generation reads only the map.
+A natural place is felt from its own ground: a biome of no zone (a biome of places, which no map holds) has a felt
+line gated by the ground underfoot (`FeltRule.Underfoot`, one read) and counted near (`FeltOver.Near`: the tiles within
+its `Reach`, read from the world into a kept array only once a gate has passed), so its border is its own outline.
+Anything that goes through the biomes by index asks `BiomeRule.OfPlaces` first.
 Shown by: `src/Game.Sim/Sim/Census.cs`, `Census.Lights.cs`, `Felt.cs`, `src/Game.Sim/Content/FeltRule.cs`,
-`Biomes.cs`, `src/Game.Sim/Sim/Commands.Felt.cs`, `tests/Game/CensusTests.cs`, `tests/Game/FeltTests.cs`, decisions
-0060 and 0061.
+`Biomes.cs`, `src/Game.Sim/Gen/BiomeRules.cs`, `src/Game.Sim/Sim/Commands.Felt.cs`, `tests/Game/CensusTests.cs`,
+`tests/Game/FeltTests.cs`, decisions 0060, 0061 and 0073.
 
 ### Creatures come from rules, by a director that draws from the session's chance, in a band of distance
 
@@ -729,9 +733,10 @@ A song is lines of text: settings, chords by name, melodies, and an arpeggio, a 
 chords (`Song.Parse`), every bar counted and a slip named. A `SongBook` holds the songs and the `Instrument`s
 (numbers, not code), and the mixer plays a song note by note on its music bus, looping it with no seam. Which
 song plays is the soundscape's, by place: the title's on the title, and in a world the felt biome's
-(`BiomeKind.Song`, `Music.For`), settled as the place's name is (`Playing`, decision 0060).
+(`BiomeKind.Song`, `Music.For`), settled as the place's name is (`Playing`, decision 0060). A song is a partial file
+of `Music` of its own (`Music.Cave.cs`, `Music.Daylight.cs`), named in `Music.Songs`.
 Shown by: `src/Engine.Core/Audio/Song.cs`, `Mixer.Music.cs`, `src/Game.Client/Audio/Music.cs`,
-`tests/Engine/SongTests.cs`, `tests/Game/MusicTests.cs`, decision 0044.
+`tests/Engine/SongTests.cs`, `tests/Game/MusicTests.cs`, decisions 0044 and 0075.
 
 ### Sound is listened to, as pictures are looked at
 

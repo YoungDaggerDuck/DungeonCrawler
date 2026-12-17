@@ -112,9 +112,12 @@ public sealed partial class Commands
     static int? Whole(string text) =>
         int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int n) ? n : null;
 
-    /// <summary>The biomes of a plan's tables, as /go and /find know them: by their place in the tables, name and title.</summary>
+    /// <summary>
+    /// The biomes of a plan's tables, as /go and /find know them: by their place in the tables, name and title. Not a
+    /// biome of places, which is on no map (decision 0073): /go meadow goes to a meadow, the structure.
+    /// </summary>
     static (ushort Id, string Name, string Title)[] BiomeNames(Plan plan) =>
-        [.. plan.Rules.Biomes.Select((b, i) => ((ushort)i, b.Kind.Name, b.Kind.Title))];
+        [.. plan.Rules.Biomes.Select((b, i) => ((ushort)i, b)).Where(p => !p.b.OfPlaces).Select(p => (p.Item1, p.b.Kind.Name, p.b.Kind.Title))];
 
     // The nearest tile to a place, within GoLands, that the world has open to feet now (Engine.Nearest's rule).
     // What the world has now, not what generation made: the player may have built or dug there.

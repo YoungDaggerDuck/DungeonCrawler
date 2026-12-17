@@ -1,6 +1,7 @@
 // What a frame of the interface costs (decision 0028): with the bag open, stacks in it, a stack lifted, a name
 // shown under the pointer, notes, a notice and the chat's lines about, or with the crafting window open at a
-// workbench, or the name of a place come into showing and its song followed, or on the title, a frame of the interface's input and drawing makes nothing new for the collector,
+// workbench, or the name of a place come into showing and its song followed, or stood on a natural place, whose felt
+// biome is counted from the tiles round it, or on the title, a frame of the interface's input and drawing makes nothing new for the collector,
 // once the lines are broken and the glyphs made; nor does the
 // window's reading of the hardware, nor a change of song. What is counted is the whole of what the frames made, so that a few bytes
 // now and then are not lost in a share a frame. A frame of the window should not make garbage that pauses the
@@ -102,6 +103,26 @@ public static class InterfaceCostTests
         Check.Equal(Music.Title, scape.Song, "Its song plays.");
         long made = Made(renderer, art, h, h.Playing.FollowSong);
         Check.Equal(0L, made, $"{Frames} frames asking the felt biome, naming the place and following its song make nothing new, in bytes all told.");
+    }
+
+    [GpuTest]
+    public static void AFrameStoodOnGrassMakesNothingNew(Renderer2D renderer)
+    {
+        // On a natural place each frame asks what is felt from the tiles round the player (decision 0073): a gate on the
+        // ground underfoot, then a square of tiles counted into a kept array. Seed 1's glade is felt as a meadow, and its
+        // song, daylight's, is followed.
+        var art = new ArtLibrary();
+        var mixer = new Mixer(new SoundBank([]), Music.Make());
+        var scape = new Soundscape(mixer.Bank, mixer, 1);
+        var h = new Hands(NewGame.Start(1), art, sound: scape);
+        h.Session.Spawning.Quiet = true;
+        h.For(0.3).Say("/go glade").For(1.05);
+        int x = Num.FloorToInt(h.Player.Body.X / World.TS), y = Num.FloorToInt(h.Player.Body.Y / World.TS);
+        Check.That(Tiles.Of(h.World.GetTile(TileLayer.Ground, x, y)).Family == "grass", "The player stands on grass.");
+        Check.Equal(h.Session.Rules.IndexOf("meadow"), h.Interface.Place.Biome, "The glade is felt as a meadow.");
+        Check.Equal(Music.Daylight, scape.Song, "Daylight's song plays.");
+        long made = Made(renderer, art, h, h.Playing.FollowSong);
+        Check.Equal(0L, made, $"{Frames} frames stood on grass, feeling the place from its tiles and following its song, make nothing new, in bytes all told.");
     }
 
     [Test]

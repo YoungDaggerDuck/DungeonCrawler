@@ -9,8 +9,11 @@ public sealed record BiomeRule
 {
     public required BiomeKind Kind { get; init; }
 
-    /// <summary>The zone it is in, by its place in the tables.</summary>
+    /// <summary>The zone it is in, by its place in the tables; -1 for a biome of places (decision 0073), which no map has.</summary>
     public required int Zone { get; init; }
+
+    /// <summary>True for a biome of places: never on the map, only felt where a natural place's ground is (decision 0073).</summary>
+    public bool OfPlaces => Zone < 0;
 
     /// <summary>Its rock and the ground under it; its seam's, where the seam's field is over its threshold.</summary>
     public required ushort Wall { get; init; }

@@ -27,6 +27,10 @@ What each change added, newest first. Kept up to date with each change.
   warm day three tiles in, with cloud shadow drifting over it; the day spills a few tiles over the grass round it and
   falls off into the dark. Creatures of the dark never come on it. The light field reaches four tiles past what shows.
   Soft rays of day slant down over the ground north of an opening, one rim tile in three, breathing slowly.
+- A place is felt from its tiles (decision 0073): the meadow (and the glade), the grove, the skywell and the pond are
+  biomes of places, on no map, each felt on its own ground from what lies within 8 tiles of where you stand, so a
+  place's name shows as you come into its light and goes as you leave it, and a field of sky grass dug by hand is a
+  meadow too. Under the sky the song is daylight's, in the cave's relative major at its pulse (decision 0075).
 
 ### Milestone 15: time written down (built; in review)
 

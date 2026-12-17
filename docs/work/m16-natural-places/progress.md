@@ -61,6 +61,14 @@ Step 8: felt from the tiles, and the song of daylight.
   `WorldRenderer.GatherRays`, breathing by the clock; `RaysDrawn`. The plan's 5–7 by 20–30 read as rain in the shot;
   made 12–15 by 40–56 with a lower peak, in decision 0072. Test 24 (`RaysStandOnlyAtAnOpeningsNorthRim`), shot
   `build/shots/places/rays.png`. 577 tests.
+- **Step 8.** Felt from the tiles: biomes of places (`Zone = ""`, `BiomeRule.OfPlaces`, refused with no gated line or
+  any rule of generation; a site in one refused); `FeltRule.Underfoot`, `FeltOver.Near`, `Reach`; `Felt.Strongest`
+  with gated lines, `Spawning.FeltNear` without; guards in `BiomeMap`, `/go`, `/find`, the names, the world map and the
+  lab. The probe (30 seeds, 314,381 tiles of places) found the grove's doors felt as a meadow at reach 6: petalfall
+  begins six tiles in from the outer grass, further at a lobe's tip. Reach 8 for every line, grove `AtLeast` 3: no
+  tile felt wrong; least scores meadow 33 (12), grove 6 (3), skywell 9 (4), pond 41 (6). The daylight song
+  (`Music.Daylight.cs`, F major, 70 bpm). Decision 0073, 0075 begun. Tests 25 to 28: the glade named 0.4 tiles past
+  its first sky tile and let go 8.5 past its last, a grove 1.4 and 7.5. 582 tests.
 
 ## Next
 

@@ -48,6 +48,9 @@ public sealed partial class Census : IDisposable
         world.TileChanged -= Changed;
     }
 
+    /// <summary>The world it counts: what a felt rule counted near a place reads (Felt.cs).</summary>
+    internal World World => world;
+
     /// <summary>How many chunks are counted: every chunk in the world.</summary>
     public int Chunks => byChunk.Count;
 

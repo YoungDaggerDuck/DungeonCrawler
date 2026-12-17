@@ -45,7 +45,7 @@ public static class PlayTests
         var rules = new BiomeRules(WorldTables.Game);
         Check.Equal(Biomes.All.Length, rules.Biomes.Count, "Every biome of the table is resolved, every name it gives answered.");
         foreach (BiomeKind biome in Biomes.All)
-            Check.That(WorldShape.Zones.Any(z => z.Name == biome.Zone), $"The biome '{biome.Name}' is in the zone '{biome.Zone}', which the world's shape has.");
+            Check.That(biome.Zone.Length == 0 || WorldShape.Zones.Any(z => z.Name == biome.Zone), $"The biome '{biome.Name}' is in the zone '{biome.Zone}', which the world's shape has, or in none: a biome of places.");
         Check.Equal(Structures.All.Length, new StructureRules(WorldTables.Game, rules).All.Count, "Every structure of the table is resolved, every name it gives answered.");
         foreach (StructureKind kind in Structures.All)
             foreach (StructureSite site in kind.Sites)

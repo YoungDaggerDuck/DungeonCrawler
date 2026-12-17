@@ -39,8 +39,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   or no), 0062 (the spawn director), 0063 (roaming creatures let go, which changes 0026 for them) and 0064 (fresh luck
   on opening); milestone 15 decisions 0065 (a time written down: timers in chunks, region format 2), 0066 (what a
   place gives back) and 0067 (the plant, and luck in yields); milestone 16 decisions 0070 (natural places are
-  structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge) and 0072 (daylight:
-  ground open to the sky; amends 0061 and guide §5.9).
+  structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
+  ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060)
+  and 0075 (ambient sound is the client's, and the song of daylight: begun).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -76,7 +77,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - Tests save screenshots to `build/shots/`. **Open them and look**: a test that passes can still look wrong.
   For anything that moves, save frames and look at them in order. `build/shots/first-playable/` is the whole
   first playable, played by a script: a frame of the window for each thing a new player does.
-- Tests render every sound, both songs and a stretch of play to `build/sounds/`, with `list.md` saying what each
+- Tests render every sound, every song and a stretch of play to `build/sounds/`, with `list.md` saying what each
   is. **Listen to them**: a test that passes can still sound wrong. CI uploads them as the artifact `sounds`.
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
@@ -377,7 +378,13 @@ files that show them. A new pattern is written into it in the same pull request.
   saved: kept equals counted afresh (`CensusTests`). A biome's felt line (`BiomeKind.Felt`) weighs tiles over the
   3 × 3 chunks round a place, or its own chunk for a band (`FeltOver.Own`, ranked first); `Felt.At` gives the highest
   rank, then the strongest, then the first in the table, else the map (else −1 with no plan). It reads which chunks
-  are in the world, so it is asked of the session's census, never worked out from the map. Whether a tile is lit
+  are in the world, so it is asked of the session's census, never worked out from the map. **A natural place is felt
+  from its own ground** (decision 0073): a biome of places has no zone (`Zone = ""`, `BiomeRule.OfPlaces`), so no map
+  holds it and `/go`, `/find`, the map's names and the lab leave it out (its name is a structure's); its felt line is
+  gated by the ground underfoot (`FeltRule.Underfoot`) and counts the tiles within `Reach` (8) of the tile
+  (`FeltOver.Near`), read from the world only where a gate passed, ranked 4 and 5 over the map's. The spawn director
+  asks without them (`Felt.Strongest(…, gated: false)`). `FeltTests` probes 30 seeds: no tile of a place is felt as
+  another, nor any off them as one; it prints each line's least score beside its `AtLeast`. Whether a tile is lit
   is a yes or no from the same census (`Census.Lit`, decision 0061: within `LightKind.LitShare` of a light's reach,
   with a clear line, or on ground open to the sky, decision 0072; the carried light does not count), never the client's
   `LightField`. A world made by hand is
@@ -397,7 +404,9 @@ files that show them. A new pattern is written into it in the same pull request.
   `Playing.DrawWorld`, which the window and `WindowShots` go through; a film that draws the renderer itself is drawn
   whole). The name of a felt biome come into shows at the top after a second there (`Ui/PlaceName.cs`, in
   `Layout.Covers` and `Layout.Parts`); a world begun is not named. Its song (`BiomeKind.Song`, "" for the cave's)
-  plays as the name settles (`PlaceName.Biome`, `Music.For`); a song a biome names must be in `Music.Songs`.
+  plays as the name settles (`PlaceName.Biome`, `Music.For`); a song a biome names must be in `Music.Songs`. Daylight's
+  (`Music.Daylight.cs`, F major at the cave's pulse) is the meadow's, the grove's and the skywell's; both change within 9
+  tiles of the rim of the sky (`PlaceNameTests`).
 - **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
   grown over a grid of slots by `GrownRule`, the warren; pieces joined at their doors, `StructurePiece`, the
   barrow; or a natural place grown in rings, `RingedRule`, decision 0070: lobes in a row, bands from the outline in,

@@ -42,10 +42,14 @@ public static class MusicTests
     }
 
     [Test]
-    public static void BothPiecesLoadAndLoopWithoutASeam()
+    public static void EveryPieceLoadsAndLoopsWithoutASeam()
     {
         SongBook book = Book.Value;
-        foreach (string name in new[] { Music.Title, Music.Cave })
+        Check.Equal(3, Music.Songs.Count(), "The book holds the title's song, the cave's and daylight's.");
+        // Daylight's is the cave's relative major at the cave's own pulse: the move between them is a change of light
+        // (decision 0075).
+        Check.Equal(book.Scores[book.Named(Music.Cave)].Tempo, book.Scores[book.Named(Music.Daylight)].Tempo, "Daylight's song goes at the cave's pulse.");
+        foreach (string name in Music.Songs.Select(song => song.Name))
         {
             int song = book.Named(name);
             Score score = book.Scores[song];

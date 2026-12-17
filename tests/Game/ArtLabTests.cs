@@ -44,18 +44,20 @@ public static class ArtLabTests
     public static void TheBiomeSheetShowsEveryBiomeAndABorderOfTheRing()
     {
         List<(string Name, PixelCanvas Picture)> screens = Subjects.Biomes();
-        Check.Equal(Biomes.All.Length + 1, screens.Count, "The biome sheet has a screen of each biome, and one across a border of the ring.");
+        // Every biome of the map: a biome of places is on none (decision 0073), and its places are on the places' sheet.
+        BiomeKind[] mapped = [.. Biomes.All.Where(k => k.Zone.Length > 0)];
+        Check.Equal(mapped.Length + 1, screens.Count, "The biome sheet has a screen of each biome of the map, and one across a border of the ring.");
         // A band is shown where its own rock is seen, its faces over the cave, not as the black inside rock (the
         // review of milestone 12, S5: the rimstone's inner border showed none, the first area closing in its own rock).
         var plan = new Plan(1);
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
         {
-            if (plan.Rules.Biomes[b].Open != null) continue;
+            if (plan.Rules.Biomes[b].Open != null || plan.Rules.Biomes[b].OfPlaces) continue;
             (int x, int y) = Subjects.BandPlace(plan, b);
             int seen = Subjects.RockSeen(plan, x, y, plan.Rules.Biomes[b].Wall);
             Check.That(seen >= 8, $"The screen of {plan.Rules.Biomes[b].Kind.Title} shows the faces of its rock ({seen} of them, at ({x}, {y})).");
         }
-        foreach (BiomeKind kind in Biomes.All)
+        foreach (BiomeKind kind in mapped)
             Check.That(screens.Any(s => s.Name.StartsWith(kind.Title + ":", StringComparison.Ordinal)), $"The biome sheet shows {kind.Title}.");
         foreach ((string name, PixelCanvas picture) in screens)
         {

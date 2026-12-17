@@ -39,6 +39,7 @@ public sealed class StructureRules
             {
                 int biome = biomes.IndexOf(site.Biome);
                 if (biome < 0) throw Refused($"The structure '{kind.Name}' stands in the biome '{site.Biome}', which there is none of.");
+                if (biomes.Biomes[biome].OfPlaces) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', a biome of places, which no map has: it is felt where a place is, never where one stands.");
                 if (biomes.Biomes[biome].Open == null) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', which is solid rock.");
                 bool first = biomes.Biomes[biome].Zone == 0;
                 if (first ? site.Count < 1 || site.OneIn != 0 : site.OneIn < 1 || site.Count != 0)

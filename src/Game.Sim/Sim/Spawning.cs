@@ -132,7 +132,8 @@ public sealed partial class Spawning
     }
 
     // The biomes felt in the chunks a place of the band could be in. A chunk where none is felt may be any biome the
-    // map says, so with a plan it leaves every biome possible; with none, it is none.
+    // map says, so with a plan it leaves every biome possible; with none, it is none. A chunk's corner says nothing of a
+    // natural place, so the rules gated by the ground underfoot are left out here (decision 0073).
     void FeltNear(int px, int py)
     {
         Array.Clear(near);
@@ -142,7 +143,7 @@ public sealed partial class Spawning
             for (int cx = cx0; cx <= cx1; cx++)
             {
                 if (s.World.GetChunk(cx, cy) == null) continue;
-                int felt = s.Felt.Strongest(cx * Chunk.Size, cy * Chunk.Size);
+                int felt = s.Felt.Strongest(cx * Chunk.Size, cy * Chunk.Size, gated: false);
                 if (felt >= 0) near[felt] = true;
                 else if (s.Generation.Plan != null)
                 {

@@ -374,4 +374,81 @@ public static class BiomeTests
         }
         Check.Equal(-1, new Plan(1).Rules.IndexOf("slate-test"), "With the game's own tables it is nowhere.");
     }
+
+    [Test]
+    public static void ABiomeOfPlacesIsNeverOnTheMap()
+    {
+        // A biome of no zone is felt where a place is, and nothing else (decision 0073): tables that would give one a map,
+        // a way to be felt off its own ground, or a structure standing in it, are refused with a sentence.
+        BiomeKind meadow = Biomes.Named("meadow")!;
+        FeltRule felt = meadow.Felt!;
+        WorldTables With(BiomeKind changed) => WorldTables.Game with { Biomes = [.. Biomes.All.Select(b => b.Name == "meadow" ? changed : b)] };
+        StructureKind glade = Structures.All.First(k => k.Name == "glade");
+        (string What, WorldTables Tables)[] wrong =
+        [
+            ("a biome of places with no felt line", With(meadow with { Felt = null })),
+            ("a biome of places felt off its own ground", With(meadow with { Felt = felt with { Underfoot = [] } })),
+            ("a biome of places with rock", With(meadow with { Wall = "earth-wall" })),
+            ("a biome of places with ground", With(meadow with { Ground = "earth-ground" })),
+            ("a biome of places with hollows", With(meadow with { Hollows = new() { Count = 1 } })),
+            ("a biome of places with a share", With(meadow with { Share = 2 })),
+            ("a biome of places with loose things", With(meadow with { Loose = [new() { Object = "loose-stones", OneIn = 9 }] })),
+            ("a felt line near with no reach", With(meadow with { Felt = felt with { Reach = 0 } })),
+            ("a felt line near with a reach past the chunks round it", With(meadow with { Felt = felt with { Reach = 16 } })),
+            ("a felt line on a ground that is a wall", With(meadow with { Felt = felt with { Underfoot = ["earth-wall"] } })),
+            ("a structure standing in a biome of places", WorldTables.Game with
+            {
+                Structures = [.. Structures.All.Select(k => k.Name == "glade" ? k with { Sites = [new() { Biome = "meadow", OneIn = 1 }] } : k)],
+            }),
+        ];
+        foreach ((string what, WorldTables tables) in wrong)
+        {
+            string? said = null;
+            try
+            {
+                _ = new Plan(1, tables);
+            }
+            catch (InvalidOperationException e)
+            {
+                said = e.Message;
+            }
+            Check.That(said != null && said.StartsWith("The world's tables will not do: ", StringComparison.Ordinal) && said.EndsWith('.'), $"Tables with {what} are refused with a sentence: {said}");
+        }
+        Check.That(glade.Sites.All(site => Biomes.Named(site.Biome)!.Zone.Length > 0), "The game's own glade stands in a biome of the map.");
+
+        // In the game's tables, no map, no search for a biome and no list of biomes' names holds one; /go and /find take
+        // its name as the structure of that name.
+        var plan = new Plan(1);
+        var places = plan.Rules.Biomes.Select((b, i) => (b, i)).Where(p => p.b.OfPlaces).ToList();
+        Check.Equal(4, places.Count, "The meadow, the grove, the skywell and the pond are biomes of places.");
+        foreach ((BiomeRule biome, int index) in places)
+        {
+            Check.Equal(-1, biome.Zone, $"{biome.Kind.Name} is in no zone.");
+            Check.That(plan.Map.MiddlesOf(index).Count == 0 && plan.Map.NearestOf(index, 0, 0, 480) == null, $"No map holds {biome.Kind.Name}.");
+            for (int y = -600; y < 600; y += 37)
+                for (int x = -600; x < 600; x += 37)
+                    if (plan.Map.At(x, y).Biome == index) Check.That(false, $"The map never gives {biome.Kind.Name} ({x}, {y}).");
+            Check.That(Commands.Complete($"/go {biome.Kind.Name[..^1]}", plan).Count(c => c == $"/go {biome.Kind.Name}") == 1, $"/go {biome.Kind.Name} is offered once: the structure's.");
+            Check.That(Commands.Complete($"/find {biome.Kind.Name[..^1]}", plan).Count(c => c == $"/find {biome.Kind.Name}") == 1, $"/find {biome.Kind.Name} is offered once: the structure's.");
+        }
+        foreach (string name in new[] { "meadow", "grove", "skywell", "pond" })
+        {
+            GameSession session = NewGame.Start(1);
+            session.Spawning.Quiet = true;
+            var notes = new List<Note>();
+            session.Noted += notes.Add;
+            Note Command(string line)
+            {
+                session.Orders.Add(Order.Command(line));
+                session.Step();
+                return notes.Last(n => n.Kind is NoteKind.Reply or NoteKind.Refused or NoteKind.Found);
+            }
+            Note went = Command($"/go {name}");
+            Check.That(went.Kind == NoteKind.Reply, $"/go {name} goes to the {name} that stands nearest: {went.Text}");
+            int px = Num.FloorToInt(session.Player.Body.X / World.TS), py = Num.FloorToInt(session.Player.Body.Y / World.TS);
+            Check.Equal(session.Rules.IndexOf(name), session.Felt.At(px, py), $"Where /go {name} stands the player, {name} is felt.");
+            Note found = Command($"/find {name}");
+            Check.That(found.Kind == NoteKind.Found, $"/find {name} finds the structure: {found.Text}");
+        }
+    }
 }
