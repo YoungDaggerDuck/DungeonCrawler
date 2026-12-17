@@ -2,8 +2,8 @@
 
 Paths are relative to the repository root. The plan was written against the code as it stands on 17 December 2026:
 - **m13-structures**, final (`48fde40`): clearings are a blob before each door and a few bays per structure (`Gen/Clearing.cs`, `Laid.Hugs`), not open ground all round.
-- **m14-living** at `8520654`: m13 and m11 (sound) merged in, generation version 41, decisions 0060–0064. Built already: the spawn director, felt biomes, `PlaceName`, `BiomeKind.Song` followed by `Playing.FollowSong`, roaming creatures let go, fresh luck, the view capped at 28 tiles. Its last focused review is running, so small things may still move.
-- **m15-growing**, being built (decisions 0065–0067): timers with due ticks, `TileKind.Leaves` and `DropsUpTo`, `Growths.cs`, region format 2. It changes no generation.
+- **m14-living**, done at `00a8e4f`: m13 and m11 (sound) merged in, generation version 41, decisions 0060–0064. Built: the spawn director, felt biomes, `PlaceName`, `BiomeKind.Song` followed by `Playing.FollowSong`, roaming creatures let go, fresh luck, the view capped at 28 tiles.
+- **m15-growing**, built at `0668fd2` and in review (decisions 0065–0067): timers with due ticks, `TileKind.Leaves` and `DropsUpTo`, `Growths.cs`, region format 2. It changes no generation.
 
 **m16 branches from m15's last commit.** Where a shape differs then, the step that meets it adapts and says so in `progress.md`.
 
@@ -28,11 +28,11 @@ The owner's words this plan takes in (17 December 2026), which rule over everyth
 | **M5** the moat | Sky is the band's: a band names its ground, and a ground has an open-air kind of its own (`sky-grass`, `sky-silt`, `sky-petalfall`, `spring-water`) that looks the same. A rule with ground that is not sky inside its sky is refused (§3, §2.1) |
 | **M6** ambient stutter | Each ambient sound has a wait of its own, starts once per wait from tiles a slow scan found, and is as loud as its tiles are many. At most 8 voices, none ever gives way (§7.2) |
 | **M7** step 1 red | Step 1 adds the four families to `TileSounds.ByFamily` with names that exist. The m11 wording is gone (§7, §14) |
-| **S1** felt by chunk | A place is felt where it was laid, tile by tile (`Plan.FeltPlaceAt`), not from a chunk's count. Name and song change within 9 tiles (two seconds of walking) of the first sky tile, both ways, and a test holds it (§5) |
+| **S1** felt by chunk | Not from a chunk's count alone. Name and song change within 9 tiles (two seconds of walking) of the first sky tile, both ways, and a test holds it (§5). (First answered by where the plan laid a place; after the second look, M1, by its tiles) |
 | **S2** the director | Two purses everywhere the code knows one (the early return, `Holds`, `Bring`, the crowd); the try at a place draws from `Plan.PlacedIn`, not `FeltNear`; a critter's cap is the purse and the crowd does the rest; critters keep the calm (`After = 120`); the three m14 tests that change are named (§6.3) |
 | **S3** cost | Every bound in §10 is a count. `PlotTests`' two bounds are raised on purpose with the version |
 | **S4** the edge | The owner's question, not decided here. Default built: a fringe of grass that falls off into the dark. Black tops and turfed rock are the same rule with another outer band. The lab mocks up all three beside references 02 and 05 (§1, §18). Tree crowns sway, as offered |
-| **S5** the lab | Trees are measured against references 09, 10 and 11 before they are painted. The scenes of 02, 03 and 05 are parts already; the lab round adds what is missing, parts for trees and for floors of grass and water (§14 steps 12 and 14) |
+| **S5** the lab | Trees are measured against references 09, 10 and 11 before they are painted. The scenes of 02, 03 and 05 are parts already; the lab round adds what is missing, parts for trees and for floors of grass and water (§14 steps 12 and 14a) |
 | **S6** tests | By the first plan's numbers: test 45 (now 33) reads the light at the player's own tile; test 26 (now 27) lost its million tiles; test 44 (now 34) names its meadow and has a count beside it for every meadow (15); the film has sound; the five missing tests are in (9, 5, 20, 25, 30) |
 | **S7** order and cut | 19 steps, the heart first: by step 10 a walk into a meadow and out is filmed with its sound and song. The cut is after step 14 (§14) |
 | **S8** drops and lilies | What a blocking leaving drops falls at the striker's feet. Lilies and reeds cannot be taken, so a pond keeps its light (§3, §8) |
@@ -52,6 +52,24 @@ Where the plan does not follow the review:
 - **M2's bays along the outline** are not built. The fringe is the open ground round a place, and m13's bays fall where they fall.
 - **M4 and S2** each offered two ways. Taken: depth by steps (and a guard besides, so the walk holds by construction and not by the odds), and a cap that is the purse.
 
+### Revised after the second look
+
+`review-plan-2.md` (1 must, 3 should, 7 nits) was taken in by the builder at step 0, in place:
+
+| Finding | What changed |
+| --- | --- |
+| **M1** felt from the tiles | A place is felt from what is there, as decision 0060 and the owner ask, not from where it was laid. The review's way (b): `FeltRule.Underfoot` gates a rule on the tile's own ground, and `FeltOver.Near` counts within `Reach` (6) of the tile, read from the world, only where a gate has passed. Places rank 4 (meadow, pond) and 5 (grove, skywell). `Plan.FeltPlaceAt`, `StructureKind.Feels` and `Laid.Wrote` are gone; a biome of places must have a gated felt line. §5, §6.3, decision 0073, tests 25, 26 and 46, §17 risk 10 |
+| **S1** two tests | Test 33 rises from under a twentieth to over four fifths over at least 5 tiles. An ambient line plays on its turn with the chance `min(1, count / Full)`, drawn from the soundscape's own source, so a far place is seldomer as well as fainter, as §4.4 says (§7.2, test 30) |
+| **S2** test 46, the film | The aimed try is drawn from the census, not the plan: a chunk that counts a waiting place line's grounds, then one such tile of it. So it works in `Play` worlds, and plans no plot in the director's turn (N4 goes). Test 46 plays a world made by hand. The film's world and path are named (test 33) |
+| **S3** step 14 | Split into 14a (parts and measures), 14b (the sheets, lit by `LightField`) and 14c (the round, pinned, the film again). The cut stays after step 14, now 14c. Steps 4 and 9 log their halves in `progress.md` |
+| **N1** | The skywell's rays stand at its north rim, not over its pool (§4.3) |
+| **N2** | The bound on laying is rectangle × (3 + 8 × the blocking things strewn), and floods are counted (§10, test 16) |
+| **N3** | The bound on a take takes the slowest rate its pitch stray allows (§7.2, test 29) |
+| **N4** | Gone with S2 |
+| **N5** | Crowns sway by a setting of the renderer (`WorldRenderer.CrownsSway`, from `Look.CrownsSway`), passed to `ObjectFrame`, so a test makes a renderer with it off (§3.4, test 38) |
+| **N6** | Black tops are one line with two numbers in it. Choosing black tops or turf reopens bays along the outline (§1, §9, `owner.md`) |
+| **N7** | `AWallStandsOffTheGroundOfItsOwnRock` checks turfrock against grass and sky grass too (§3.2); the heading is the code as it stands |
+
 ## In short
 
 - **A natural place is a line of `Structures.cs`** in a fourth form, `StructureForm.Ringed`.
@@ -69,8 +87,8 @@ Where the plan does not follow the review:
   - the place is felt as a biome of its own, whose brighter song is in the cave song's relative major.
   - There is no second map and no loading. Walking out is the same systems running backwards.
 - **Still water is ground that is an edge** (`TileKind.Edge`): feet stop at it as at a pit. The liquid layer stays empty for liquids that flow.
-- **A place is felt where it was laid**, as a biome with no zone ("a biome of places"): never on the map. Its name shows, its song plays, and spawn lines name it.
-- **Critters** are lines of `Spawns.cs` for two harmless kinds. The director changes in two ways: critters have a purse of their own, and a beat makes one try aimed at a place near.
+- **A place is felt from its tiles**, as a biome with no zone ("a biome of places"): never on the map, felt where its ground is underfoot and its own tiles are near. Its name shows, its song plays, and spawn lines name it.
+- **Critters** are lines of `Spawns.cs` for two harmless kinds. The director changes in two ways: critters have a purse of their own, and a beat makes one try aimed, through the census, at a place's ground near.
 - **Growth** uses m15's timers: flowers picked and blossoms gathered come back. One m15 rule is relaxed: a timed tile may block if what it becomes blocks alike.
 - **19 steps**, decisions 0070–0076, the next generation version above m15's. The heart comes first; a cut after step 14 gives two pull requests.
 
@@ -97,7 +115,7 @@ How the game looks is the owner's, and the two references they gave for being ou
 | | The outer band | What is seen at the edge | In the tables |
 | --- | --- | --- | --- |
 | **Fringe** (the default) | 3 tiles of `grass`, which is not under the sky | Day falls off over grass: a third at the rim, then a sixth, a twelfth, a twenty-fourth, then nothing. The rock stands beyond, where no light reaches, so no black top stands beside full day | the meadow's `Bands` as written in §9 |
-| **Black tops** | none: sky ground runs to the rock | Rock faces in the sun north of the place, tops seen half a tile in and then black, as everywhere in the cave | the same rule without its first band, radii 3 less |
+| **Black tops** | none: sky ground runs to the rock | Rock faces in the sun north of the place, tops seen half a tile in and then black, as everywhere in the cave | one line of the definition with two numbers in it: the same rule without its first band, radii 3 less |
 | **Turfed rock** | 1 tile of `turfrock`, a wall whose top is turf | As black tops, but the half tile of top that is seen is green. The way in is cut through it | the same rule with its first band a wall |
 
 Why the fringe is the default:
@@ -106,7 +124,9 @@ Why the fringe is the default:
 - It doubles the twilight to six tiles (three of rim, three of fringe), which is what "back under ground" is felt in.
 - It is the open ground round a place that the owner asks for, with no code: a band is a line.
 
-The art lab renders all three beside the two references (`place-edges.png`, §14 step 14) and the sheet goes into the owner's review pack (§18). Turf seen deeper than half a tile is not among them: that would change decision 0023 (the owner's choice) and need painter and light code, so it is asked only if the owner picks turf.
+The art lab renders all three beside the two references (`place-edges.png`, §14 step 14b) and the sheet goes into the owner's review pack (§18).
+
+**Choosing black tops or turf reopens bays along the outline.** The fringe is a place's open ground all round. Without it, a round place meets the cave only where m13's rectangle bays reach it, which is never at its diagonals, so the first review's M2 (openness round a place) comes back. That is a line in `owner.md` beside the question, and work only if the owner chooses so. Turf seen deeper than half a tile is not among them: that would change decision 0023 (the owner's choice) and need painter and light code, so it is asked only if the owner picks turf.
 
 The art rules hold throughout:
 - Daylight is part of the one light picture, multiplied over the ground in whole art pixels (guide §5.9).
@@ -117,7 +137,7 @@ The art rules hold throughout:
 
 ### 2.1 The form
 
-`Content/StructureForm.cs` gains `Ringed`. `StructureKind` gains `Ringed` (a `RingedRule?`), as it has `Grown`, and `Feels` (§5).
+`Content/StructureForm.cs` gains `Ringed`. `StructureKind` gains `Ringed` (a `RingedRule?`), as it has `Grown`. What a place is felt as comes from its tiles (§5), so the kind names no biome.
 
 `Content/RingedRule.cs`, `RingBand.cs`, `RingStrewn.cs`, `RingLies.cs` (data only, one type to a file):
 
@@ -184,7 +204,7 @@ A place's letters are its own (`StructureKind.Legend`, as the shrine's `s`): eac
 - **The edge of the place itself** is its outer band (§1): a fringe of grass by default. Between the bays the rock comes up to the fringe.
 - **Reached by walking, or by digging what the player can break:** each door's stub is joined to the plot's ways by `Joining.Join(…, roots: true)`. Where no bend goes clear it stands behind the biome's rock: mossrock (threshold 60) or basalt, both broken by the stone pick. A broad place has two doors on two sides, so the plot's ways can pass through it and not only round it.
 - **Nothing lies loose in it** (`Cell.Laid`). Pits under it are written over by its letters.
-- **`Laid.cs` changes by nothing** but `LettersOf`'s case and one small question, `Wrote(x, y)` (§5).
+- **`Laid.cs` changes by nothing** but `LettersOf`'s case.
 
 **m13's nit, taken in step 3 with the version.** `Clearing.BaysOf` draws a bay's place along the edge, its distance out and its radius with `Hash.Below(x + i, y, salt, …)`, `Hash.Below(x, y + i, salt, …)` and `Hash.Below(x − i, y − i, salt, …)`. For the first bay (`i` = 0) all three read the same bits, so its distance and radius always go together. The fix: one number for the structure, `int own = unchecked((int)Hash.Bits(x, y, salt))`, then `Hash.Below(i, 0, own, stretch)`, `Hash.Below(i, 1, own, …)` and `Hash.Below(i, 2, own, …)`: the index and a role in each call. It moves every bay, so it goes in with the first push that raises the version.
 
@@ -306,7 +326,7 @@ Each is a `GroundLook` in `TerrainLooks.cs`: tones, edge, shadows, grain, patche
 
 No painter code is needed for these but the material's salt above.
 
-**Turfrock** is a `WallLook`, tones only, as every wall's is: mossrock's face, and `Leaf` tones for the stones of its top, darker than grass so that it stands off it (`TerrainTests.AWallStandsOffTheGroundOfItsOwnRock` holds it against loam).
+**Turfrock** is a `WallLook`, tones only, as every wall's is: mossrock's face, and `Leaf` tones for the stones of its top, darker than grass so that it stands off it. `TerrainTests.AWallStandsOffTheGroundOfItsOwnRock` holds it against loam (its `Under`), and against grass and sky grass, the grounds its band is laid beside.
 
 ### 3.3 Flowers and stems (flat objects)
 
@@ -340,7 +360,7 @@ Each is a picture with hard edges, every pixel wholly there or not (`ArtTests.Wh
 - `ObjectArt.Paint(kind, frame)` already takes a number: it is now `design × Frames(kind) + frame`.
 - `WorldRenderer.ObjectFrame` gives the design by the place and the frame by the clock, at the kind's own rate (`ObjectArt.FrameRate`: a flame's as now, a crown's a step every 0.9 s through left, middle, right, middle), each tree out of step with the next by a hash.
 - What stands is drawn each frame from the chunk's list, so a frame is another picture of the atlas and nothing is baked again.
-- `Look.CrownsSway` turns it off in one line, if the owner would rather they stood still.
+- `Look.CrownsSway` turns it off in one line, if the owner would rather they stood still. It is a constant that sets the renderer's own setting (`WorldRenderer.CrownsSway`), passed to `ObjectFrame`, so a test makes a renderer with it off and no static is written (guide §2).
 
 A tree is taller than a figure and hides one standing behind its crown. The owner judges that (§18).
 
@@ -405,7 +425,7 @@ The ceiling is never in the picture, so the sky shows by what it does:
   - It is painted in steps with a checked edge as `ArtLibrary.Halo` is (`ArtLibrary.Ray`), and added with `Lighter` in the halo pass.
   - Its strength breathes slowly by the clock.
   - It crosses the ground north of the opening (the fringe, by default), which is where light through a hole in the roof would show.
-  - At the skywell, two or three rays over the pool are the shaft of light. At a meadow, a curtain of them marks where the roof ends.
+  - At the skywell, two or three rays at its north rim are the shaft of light, falling over its fringe. At a meadow, a curtain of them marks where the roof ends.
 - **The sky in water:** spring water's pale patches and glints (§3.1).
 - **Cloud shadow:** the drift (§4.2).
 - **Crowns that sway, petals and wings in the air** (§3.4, §3.5, §6).
@@ -425,43 +445,48 @@ Walking out is each of those backwards:
 
 The pond never has any of it, and the skywell and the glade have it for a few tiles. That is the "back under ground" the owner asks for, in one continuous world.
 
-## 5. A place is felt where it was laid: biomes of places
+## 5. A place is felt from its tiles: biomes of places
 
 A place is felt as a biome of its own, as the brief says. Everything that reads the felt biome then works unchanged: `PlaceName`, the song (`Playing.FollowSong`), `/felt`, and a spawn line's `Biome`.
 
-**Not by counting a chunk.** m14 feels a biome from the tiles counted in a chunk or the nine round it. A place laid across the chunk grid would then be named a chunk late or early, and a grove would lose its song in the sun (the review measured one grove in ten with two fifths of its ground in a chunk not felt as it). So:
+**From what is there, never from where it was laid.** Decision 0060 and the owner's "Terraria-like" both say a biome is felt from the tiles, never from the map, and a place is no exception. Today no play changes ground, but the day it can (the guide lists dug and watered ground), a place must be felt as it then is. So a place is felt by a felt rule like any biome's.
 
-- `StructureKind.Feels` names a biome of places ("" for none). `StructureRule.Feels` is its place in the tables.
-- `Laid.Wrote(x, y)` says whether it wrote a tile (its `writes` mask).
-- `Plan.FeltPlaceAt(x, y)` answers the biome of the first structure with a `Feels` that wrote the tile: the plan's own, then the tile's plot's, as `StructureAt` goes. It is a function of the seed and the place, and allocates nothing.
-- `Felt.At` asks it first, and the census's rules answer everywhere else. `Felt.Strongest` is the census's alone, as now. `/felt` says when the answer is a place's.
+**Not by counting a chunk alone.** m14 feels a biome from the tiles counted in a chunk or the nine round it. A place laid across the chunk grid would then be named a chunk late or early, and a grove would lose its song in the sun (the first review measured one grove in ten with two fifths of its ground in a chunk not felt as it). So a place's rule has two additions, which make its border its own outline:
 
-So the felt border is the place's own outline, to the tile, and it is where the light changes. A place stays what it is whatever the player builds in it, as a structure does. A world made by hand has no plan and no places felt: a test of what is felt at a place uses a planned world from `TestTables`.
+- **A gate underfoot.** `FeltRule.Underfoot` names grounds. A rule that has one is felt at a tile only if the tile's own ground is one of them: one read of the world, O(1), resolved into a flat array of yes or no by tile id (`Feeling.Underfoot`).
+- **Counted near.** `FeltOver.Near` counts the rule's tiles in the square of `Reach` (6) round the tile, 13 × 13, read from the world chunk by chunk (the census holds the world). It is done only once a gate has passed, so it costs nothing off a place, and it is one pass for every gated rule that passed: the counts of each tile the gated rules name, in a kept array by tile id, cleared after. About 170 reads a layer a rule names; nothing allocated.
+- `Felt.Strongest` takes the gated rules with the others: the highest rank, then the strongest, then the first in the table. `Felt.Counted` and `/felt` answer for a gated rule by its own square.
+- **`Spawning.FeltNear` leaves gated rules out** (`Felt.Strongest(x, y, gated: false)`): it reads chunks' corners, which say nothing of a place. A line of a biome of places is judged by its ground in the census instead (§6.3).
+
+The lines (`Biomes.cs`), with titles from §9. Counts and `AtLeast` are first numbers; step 8's probe (test 26) sets them:
+
+| Biome of places | Felt in | Underfoot | Counts, within 6 | At least | Rank | Song |
+| --- | --- | --- | --- | --- | --- | --- |
+| meadow | the meadow and the glade | grass, sky-grass | sky-grass 1 | 12 | 4 | daylight |
+| grove | the grove | grass, sky-grass, sky-petalfall | sky-petalfall 1 | 4 | 5 | daylight |
+| skywell | the skywell | grass, sky-grass, sky-silt | sky-silt 1, spring-water 1 | 4 | 5 | daylight |
+| pond | the pond | silt | still-water 1 | 6 | 4 | "" (the cave's) |
+
+- The grove and the skywell outrank the meadow, because their rims are grass and sky grass too. A meadow holds no petalfall, spring water or sky silt within 6 tiles of its own ground unless another place lies that close.
+- **The timing, as §4.4 wants.** The gate opens on the fringe's first tile, where the place's own ground is 3 to 6 tiles in. After the one-second hold (4.5 tiles) the name shows about a tile and a half into the sky. Going out, it shuts 3 tiles past the last sky tile, and the name changes about 7.5 tiles past it. Both are within test 25's 9 tiles.
+- A wall built on a place's ground leaves the ground under it, which still counts; a place stays what its ground makes it.
+- Ranks 4 and 5 are above every biome of the map (1 to 3), so a place is felt over the cave it lies in.
 
 **A biome may have no zone.** `BiomeKind.Zone = ""` is a biome of places: never on the map, only felt.
 - `Wall` and `Ground` lose `required`. `BiomeRules` still refuses a biome of a zone without them.
-- For a biome of places, `BiomeRules` gives `Zone = −1` and refuses, with a sentence, one with a felt line (it is felt where it was laid) or with any rule of generation (seam, patch, open, pits, loose, hollows, a share).
-- `StructureRules` refuses a `Feels` that names no biome or one with a zone, a site in a biome of places, and a biome of places that no structure names.
+- For a biome of places, `BiomeRules` gives `Zone = −1` and refuses, with a sentence: one with no felt line, or whose felt line has no `Underfoot` (it would be felt off its own ground); and one with any rule of generation (seam, patch, open, pits, loose, hollows, a share). A felt line's `Underfoot` names grounds, and `Near` needs a `Reach` of 1 to 15 (a square that reads at most the 3 × 3 chunks round the tile).
+- `StructureRules` refuses a site in a biome of places.
 - No zone lists it, so `BiomeMap.At` never gives it, and generation never reads it.
 - Guards where biomes are gone through by index:
   - `BiomeMap.MiddlesOf` and `NearestOf`;
   - `Commands.Go`, `Commands.Find` and `Commands.Names` (`/go meadow` answers by the structure of that name, through `Commands.Structures`);
   - `WorldMapView`;
   - `tools/ArtLab/Subjects.Biomes.cs`;
-  - `Spawning.FeltNear`, which leaves a biome of places to the places near (§6.3).
-
-The lines (`Biomes.cs`), with titles from §9:
-
-| Biome of places | Felt in | Song |
-| --- | --- | --- |
-| meadow | the meadow and the glade | daylight |
-| grove | the grove | daylight |
-| skywell | the skywell | daylight |
-| pond | the pond | "" (the cave's) |
+  - `Spawning.FeltNear`, which leaves gated rules out (above).
 
 What follows:
 - A tile felt as a place is not felt as mossdeep, so mossdeep's lines bring nothing onto it. With §4.1, a place under the sky is calm. Creatures may still wander in.
-- No numbers to pin: there is no `AtLeast` to tune.
+- A world made by hand feels its places as a planned one does: its tiles are all that is read. So a test of what is felt at a place may use a text map.
 
 ## 6. Critters, as lines in m14's spawn table
 
@@ -509,11 +534,12 @@ As built, the director cannot keep a small place alive, for two reasons.
 - `Crowded(x, y, critters)` counts critters for a critter's line and the rest for any other.
 
 **2. The band.** Creatures come 30 to 44 tiles from the player, and a try is a tile drawn anywhere in a square of 89. A pond's bank is hit by about one try in two hundred. And nothing comes nearer than 30 tiles, so a place the player has walked into empty stays empty. So a beat gets **one try aimed at a place**:
-- **The places near** are gathered once a beat, before `AnyCouldPass`: `Plan.PlacedIn` over the band's square (an overload that fills a kept list, so nothing is made), keeping those whose kind has a `Feels`. It is a function of the seed and the player's tile, and draws nothing. With no plan there are none.
-- **`AnyCouldPass`** takes a line of a biome of places as able to pass only if a place of that biome is among them. `FeltNear` cannot say: it reads chunks' censuses, and it stops at the first chunk where nothing is felt.
-- **The try**, after the band's tries have brought nothing and flooded nothing, and only if a line of some place near could pass: one place is drawn (no draw where one is near), then a tile of its rectangle (two draws). It is held to everything any place is held to: in the band, standable, the lines in table order, no lit closed home, the group.
-- The draws are a function of the saved state alone, so save, load and play on still equals playing straight through. A beat still floods at most once. `Spawning.Aimed` counts them for tests.
-- By the arithmetic: a meadow is in the band for all of a walk in (from 44 tiles off its near edge until the player is inside), about 29 beats, and a try hits its sky grass about one time in four. A walk in should find a group nearly always; a pond, about seven or eight walks in ten.
+- **A line of a place** is a line whose biome is a biome of places. `SpawnRules` refuses one with no `On`: its grounds are what it is aimed at.
+- **The grounds near**, from the census, once a beat, before `AnyCouldPass`: for the lines of places whose wait is over and whose purse has room, the chunks in the band's square (7 × 7 or so) that count any of their `On` grounds, each with that count, into a kept list. It reads about 49 chunks' counts, is a function of the world and the player's tile, and draws nothing. It works in a world made by hand as in a planned one, and it plans no plot in the director's turn.
+- **`AnyCouldPass`** takes a line of a place as able to pass only if some chunk in that list counts its grounds. `FeltNear` cannot say: it reads chunks' corners, and it stops at the first chunk where nothing is felt.
+- **The try**, after the band's tries have brought nothing and flooded nothing, and only if the list is not empty: one chunk of it is drawn (no draw where there is one), then `n` below its count (no draw for one), and the try is the `n`-th tile of that chunk, in reading order, whose ground is one of those grounds (at most 256 reads). It is held to everything any place is held to: in the band, standable, the lines in table order, no lit closed home, the group.
+- The draws are a function of the saved state alone (the world's tiles and the player's place), so save, load and play on still equals playing straight through. A beat still floods at most once. `Spawning.Aimed` counts them for tests.
+- By the arithmetic: a meadow is in the band for all of a walk in (from 44 tiles off its near edge until the player is inside), about 29 beats, and an aimed try always lands on its ground, in the band about half the time. A walk in should find a group nearly always; a pond, which is in the band for about 9 beats of a walk in, most walks.
 
 Step 16 measures it (test 46) and sets `OneIn` from what it finds.
 
@@ -568,9 +594,9 @@ Sound is in the line (m11, merged into m14 at `7d65e11`).
 
 **How it plays.** `Audio/Soundscape.Ambient.cs`, `Frame(double dt)`, called by `Playing` each frame, on real time and with the soundscape's own `Mulberry32`:
 - **A scan, every half second:** the tiles within `Hearing` of the listener (a square of 45, chunk by chunk as `LightField.Begin` reads), their ground's and object's family and whether the ground is sky. For each line it keeps how many tiles give it, the nearest, and one drawn among them (a reservoir draw).
-- **Each line has a wait of its own.** When it is over, the next is drawn from the line's range. If any tile gives the sound, it plays once: from the side of the drawn tile, at the nearest tile's gain (`Placed`), times `min(1, count / Full)`, at `AmbientLevel`.
-- So a sound starts at most once per wait, whatever the place. A pond's lapping is as loud as its water is wide and near; a meadow's wind comes from where the meadow is; a lone tile of grass is next to silent; the fringe, which is not under the sky, has no wind.
-- **No voice ever gives way.** A line's tape is no longer than `Most` times its shortest wait (a test reads the table and the library), so a new swell never cuts the last. Ambience holds at most 7 voices of the mixer's 48, and 8 with a call.
+- **Each line has a wait of its own.** When it is over, the next is drawn from the line's range. If any tile gives the sound, it plays once with the chance `min(1, count / Full)`, drawn from the soundscape's own source: from the side of the drawn tile, at the nearest tile's gain (`Placed`), times `min(1, count / Full)`, at `AmbientLevel`.
+- So a sound starts at most once per wait, whatever the place, and a place far off or small is seldomer as well as fainter, as §4.4 says. A pond's lapping is as loud as its water is wide and near; a meadow's wind comes from where the meadow is; a lone tile of grass is next to silent and seldom; the fringe, which is not under the sky, has no wind.
+- **No voice ever gives way.** A line's tape, played at the slowest rate its pitch stray allows, is no longer than `Most` times its shortest wait (a test reads the table and the library), so a new swell never cuts the last. Ambience holds at most 7 voices of the mixer's 48, and 8 with a call.
 - **For each creature within hearing** whose kind has a `Call`: a wait of its own, 6 to 14 seconds, by its id. This and the call's recipe come with step 17, when a kind first has a call, so that the library never holds a sound nothing names.
 - It reads tiles and bodies and changes nothing. The simulation says nothing and draws nothing, so the world plays out the same with or without it (a test compares hashes).
 - It allocates nothing.
@@ -622,14 +648,14 @@ All five in `Structures.cs`, the glade and the pond first (§2.4). The fringe is
 
 - The broad places lie across because the screen is wider than it is high: a meadow of 42 by 26 fills it, and one of 26 by 42 would not.
 - Sizes and how often each fits are in §2.4. By those shares, a world's ring (about 42 plots of each biome, counted over 30 seeds) should hold about five meadows, four groves, ten ponds and seven skywells. Test 14 prints the true counts for `owner.md`.
-- The glade is felt as the meadow is, and has its wings.
+- The glade is felt as the meadow is, from the same grounds, and has its wings.
 
 The meadow's line, as a model of a definition:
 
 ```csharp
 new()
 {
-    Name = "meadow", Title = "Brightlea", Form = StructureForm.Ringed, Feels = "meadow",
+    Name = "meadow", Title = "Brightlea", Form = StructureForm.Ringed,
     Sites = [new() { Biome = "mossdeep", OneIn = 4 }],
     Legend =
     [
@@ -673,7 +699,7 @@ Every bound is a count, as m13's are (`PlotTests.NoPlotDoesMuchWork` says why: a
 
 | Work | When | Counted by | Bound |
 | --- | --- | --- | --- |
-| Laying a ringed place | once a plot or site that holds one | `visited`, from `Ringed.Lay` | at most the rectangle's tiles × (3 + the things strewn that block): 53 × 35 × 3 for a meadow, 45 × 31 × 31 for a grove |
+| Laying a ringed place | once a plot or site that holds one | `visited` and `floods`, from `Ringed.Lay` | at most the rectangle's tiles × (3 + 8 × the things strewn that block), since the guard floods once a try and a thing has up to 8 tries: 53 × 35 × 3 for a meadow, 45 × 31 × (3 + 8 × 28) for a grove. In practice about one flood a tree, which the test prints |
 | A plot's lookups of the biome map | once a plot | `Map.Asked`, in `PlotTests` | `Fits` asks every tile of the rectangle's edge on each try: up to 176 for a meadow, four tries. Measured at version 29: 175 on the mean and 919 at most, held at 350 and 2,000. With places the mean should stay under 350 (about 60 more); the most will not (a plot that rolls a meadow, a grove and a pond asks about 1,400 more). **`MostAsked` is raised on purpose with the version**, to about twice what the test then prints, as its comment asks |
 | A plot's passages | once a plot | `Plot.TilesTested`, in `PlotTests` | a broad place makes the plot's ways go round it or end at its doors. Printed, and `MeanTested`/`MostTested` raised on purpose with the version if they must be, to twice the measure |
 | A chunk | made | `GenCostTests`' and `WorldWalkTests`' counts (plots planned in turn, tiles made) | as decision 0051 holds them; `Lay` and `Hugs` ask a few more `Laid`, each by its box first |
@@ -684,8 +710,8 @@ Every bound is a count, as m13's are (`PlotTests.NoPlotDoesMuchWork` says why: a
 | Crowns | a frame | `ChunksPainted` | 0: a frame is another picture, nothing baked |
 | Light stamps | a place first seen | `StampsMade` | four (a pond's lilies); none for daylight |
 | Critters | a tick | `SpawnCostTests` | at most 12 more idle creatures |
-| The try at a place | a beat | `Tried`, `Aimed`, `Flooded` | three tries and one aimed; one flood; the places near gathered into a kept list |
-| Felt | a frame, a try | `InterfaceCostTests` | one plot looked up and its few structures asked; nothing allocated |
+| The try at a place | a beat | `Tried`, `Aimed`, `Flooded` | three tries and one aimed; one flood; the grounds near read from about 49 chunks' counts into a kept list; no plot planned |
+| Felt | a frame, a try | `InterfaceCostTests` | one read of the ground underfoot; where a gate passes, a 13 × 13 square read once for all gated rules; nothing allocated, stood on grass or off it |
 | Ambient sound | a frame | tile reads, allocation, `MostVoices`, `GaveWay` | a scan of 45 × 45 tiles twice a second; nothing allocated; at most 8 voices; none gives way |
 | Saving | — | `SavingTests` | nothing new in any format; tiles and creatures go by name |
 
@@ -704,10 +730,10 @@ Decision 0070 records these as intended and unbuilt.
 
 | Layer | Files |
 | --- | --- |
-| `Game.Sim/Content` | new `RingedRule.cs`, `RingBand.cs`, `RingStrewn.cs`, `RingLies.cs`, `AmbientRule.cs`, `Ambience.cs`; `StructureForm` (`Ringed`), `StructureKind` (`Ringed`, `Feels`), `Structures.cs` (five lines, two of them first); `TileKind` (`Edge`, `Sky`), `Tiles.cs` (fifteen lines, `IsEdge`, `IsSky`); `Items.cs` (two); `BiomeKind` (zone-less), `Biomes.cs` (four); `CreatureKind` (`Critter`, `Flies`, `Keeps`, `Call`), `Creatures.cs` (two); `Spawns.cs` (four); m15's `Growths.cs` (two); `TileSounds.cs` (four families), `BodySounds.cs`, `SoundNames.cs` |
-| `Game.Sim/Gen` | new `Forms/Ringed.cs`; `Laid.cs` (`LettersOf`, `Wrote`), `Letters.cs` (seven letters), `Clearing.cs` (the bays' draws), `StructureRules.cs` (`Ringed`, `Across`, the floor, `Feels`), `StructureRule.cs` (`Feels`), `BiomeRules.cs` and `BiomeRule.cs` (zone −1), `BiomeMap.cs` (guards), `ChunkGen.cs` (`OpenNear`), `Plan.cs` (`FeltPlaceAt`, `PlacedIn` into a list, `GenVersion`) |
+| `Game.Sim/Content` | new `RingedRule.cs`, `RingBand.cs`, `RingStrewn.cs`, `RingLies.cs`, `AmbientRule.cs`, `Ambience.cs`; `StructureForm` (`Ringed`), `StructureKind` (`Ringed`), `Structures.cs` (five lines, two of them first); `TileKind` (`Edge`, `Sky`), `Tiles.cs` (fifteen lines, `IsEdge`, `IsSky`); `Items.cs` (two); `BiomeKind` (zone-less), `Biomes.cs` (four), `FeltRule` (`Underfoot`, `Reach`), `FeltOver` (`Near`); `CreatureKind` (`Critter`, `Flies`, `Keeps`, `Call`), `Creatures.cs` (two); `Spawns.cs` (four); m15's `Growths.cs` (two); `TileSounds.cs` (four families), `BodySounds.cs`, `SoundNames.cs` |
+| `Game.Sim/Gen` | new `Forms/Ringed.cs`; `Laid.cs` (`LettersOf`), `Letters.cs` (seven letters), `Clearing.cs` (the bays' draws), `StructureRules.cs` (`Ringed`, `Across`, the floor, no site in a biome of places), `BiomeRules.cs` and `BiomeRule.cs` (zone −1, the gated felt line), `Feeling.cs` (`Underfoot`, `Reach`), `BiomeMap.cs` (guards), `ChunkGen.cs` (`OpenNear`), `Plan.cs` (`GenVersion`) |
 | `Game.Sim/Worlds` | `World.IsOpen` |
-| `Game.Sim/Sim` | `Collision.cs`, `Building.cs`, `Census.Lights.cs` (sky ground is lit), `Felt.cs` (the place first), `Being.cs` (`Side.Critter`), `Mobs.cs` (`Make`), `States/Idle.cs`, `Spawning.cs`, `Spawning.Places.cs` and `Spawning.Group.cs` (two purses; the places near; the aimed try), `SpawnRules.cs`, `Digging.cs` (a drop at the striker), m15's `GrowthRules.cs` (blocks alike), `Commands.Go.cs`, `Commands.Find.cs`, `Commands.Names.cs`, `Commands.Felt.cs` |
+| `Game.Sim/Sim` | `Collision.cs`, `Building.cs`, `Census.Lights.cs` (sky ground is lit), `Felt.cs` (gated rules counted near), `Being.cs` (`Side.Critter`), `Mobs.cs` (`Make`), `States/Idle.cs`, `Spawning.cs`, `Spawning.Places.cs` and `Spawning.Group.cs` (two purses; the grounds near; the aimed try), `SpawnRules.cs` (a line of a place has an `On`), `Digging.cs` (a drop at the striker), m15's `GrowthRules.cs` (blocks alike), `Commands.Go.cs`, `Commands.Find.cs`, `Commands.Names.cs`, `Commands.Felt.cs` |
 | `Engine.Core/Audio` | `MixCounters.cs` and `Mixer.Voices.cs` (`GaveWay`) |
 | `Game.Client/Art` | `Palette.cs` (five ramps); `Look.cs` (`CrownsSway`); `Terrain/GroundLook.cs` (`WaterLook`), `Terrain/TerrainLooks.cs` (five ground looks, `Material`, turfrock's look); new `Terrain/TerrainPainter.Water.cs`; `Terrain/TerrainPainter.Ground.cs` (designs, ramps, the material's salt) and `.cs` (distances to two tiles); `ObjectArt.cs` (pictures, `Designs`, `Frames`, `FrameRate`, `Sheds`, `Halo`); `CreatureArt.cs`; `ItemArt.cs`; `ArtLibrary.cs` (`Ray`, creature frames) |
 | `Game.Client/Rendering` | new `Daylight.cs`; `LightField.cs` (`AddDaylight`, the sky array); `ChunkBaker.cs` and `BakedChunk.cs` (flat lights, `Rays`); `WorldRenderer.cs` (daylight, the margin, rays, petals, designs and frames, halos by kind); `Scene.cs` (critters' frames and height) |
@@ -731,9 +757,9 @@ Each new thing answers the four questions:
 | The bays | `Hash.Bits` of the structure, then the index and a role | no | the golden hashes |
 | `Edge`, `Sky` | the tile table | no | — |
 | The simulation's light on sky ground | the tile | no | — |
-| Felt places | the plan: the seed and the place | no | — |
+| Felt places | the tiles, as every felt biome | no | — |
 | Critters | the session's one random source; kinds by name | as any creature | as any creature |
-| The try at a place | the session's random source, in a count the saved state and the seed decide | the random state | yes |
+| The try at a place | the session's random source, in a count the saved state decides (the world's tiles and the player's place) | the random state | yes |
 | Flowers and blossoms coming back | m15's timers | chunk records | `Chunk.Hash` |
 | Daylight, rays, crowns, petals, ambient sound, calls, the song | the client alone, from tiles and the clock; the soundscape's own random source | no | no |
 
@@ -746,22 +772,25 @@ Each is about an hour, and ends green, committed, pushed and logged. **The heart
 1. **The tiles and their rules.** `TileKind.Edge` and `Sky`, `Tiles.IsEdge` and `IsSky`; the fifteen tiles and two items with first looks (plain tones, small pictures, one material for a ground and its sky kind); the four families in `TileSounds.ByFamily` with names that exist; `Collision`, `Building`, `World.IsOpen`, `ChunkGen.OpenNear`; the seven letters. Decision 0071. CLAUDE.md: water is an edge. Tests 1–4.
 2. **The ringed form.** `RingedRule`, `RingBand`, `RingStrewn`, `RingLies`, `Forms/Ringed.cs`, `StructureRules.Ringed`, `Across` and the floor, `Laid.LettersOf`. Nothing is placed yet. Tests 5–9.
 3. **The bays' draws, the first place, and reach.** `Clearing.BaysOf` (m13's nit); the pond's line, first in the table for now, in the hollows and mossdeep; a ringed kind in `TestTables`; `Reach.Step`; `ReachTests` with ringed places; the version raised, m16's range named, the goldens pinned. Decision 0070 begun. Tests 10–13.
-4. **The other places placed.** The glade (first in the table), the meadow, the grove and the skywell; the version raised again, the goldens pinned; the shares printed; `PlotTests`' bounds raised on purpose. Where `StructureTests` holds a floor under how many shrines, warrens or barrows stand, its print is read first: a plot that holds a meadow may not hold a barrow, and a floor that moves for that reason is set again on purpose, with the measure in its comment. Decision 0070 complete. Tests 14–16.
+4. **The other places placed.** The glade (first in the table), the meadow, the grove and the skywell; the version raised again, the goldens pinned; the shares printed; `PlotTests`' bounds raised on purpose. Where `StructureTests` holds a floor under how many shrines, warrens or barrows stand, its print is read first: a plot that holds a meadow may not hold a barrow, and a floor that moves for that reason is set again on purpose, with the measure in its comment. Decision 0070 complete. Tests 14–16. A long step: `progress.md` logs its halves (the places laid; then the counts, floors and bounds).
 5. **Grass, petalfall and flowers.** Looks and decals; flat designs by place; `FlatRamps`. Tests 17, 18.
 6. **Daylight.** `Census.Lit` on sky ground; `Daylight.cs`, `LightField.AddDaylight`, the sky array, depth, drift, the margin of 4. Decision 0072. CLAUDE.md: daylight is no stamp, and sky is read from the ground. Tests 19–23.
 7. **Rays.** `BakedChunk.Rays`, `ArtLibrary.Ray`, the halo pass. Test 24.
-8. **Felt where it was laid, and the song of daylight.** Zone-less biomes and the guards; `StructureKind.Feels`, `Laid.Wrote`, `Plan.FeltPlaceAt`, `Felt.At`; the four lines; `Music.Daylight.cs`. Decision 0073, and 0075 begun (the song). Tests 25–28.
-9. **Ambient sound.** `Ambience.cs`, `Soundscape.Ambient.cs`, `SoundLibrary.Places.cs`, the families' own names, `MixCounters.GaveWay`; renders for the owner. Decision 0075 complete. Tests 29–32.
+8. **Felt from the tiles, and the song of daylight.** Zone-less biomes and the guards; `FeltRule.Underfoot`, `FeltOver.Near` and `Reach`, `Felt.Strongest` with gated rules, `FeltNear` without; the four lines, their numbers set by the probe; `Music.Daylight.cs`. Decision 0073, and 0075 begun (the song). Tests 25–28.
+9. **Ambient sound.** `Ambience.cs`, `Soundscape.Ambient.cs`, `SoundLibrary.Places.cs`, the families' own names, `MixCounters.GaveWay`; renders for the owner. Decision 0075 complete. Tests 29–32. A long step: `progress.md` logs its halves (the table and the scan; then the recipes and renders).
 10. **The walk, filmed and heard.** A walk from the cave into a meadow and out through `Playing`, drawn by `Playing.DrawWorld`, with a soundscape over an offline mixer: frames and `walk.wav`. `owner.md` begun. The lead looks and listens here. Tests 33, 34.
 11. **Water and silt painted.** `Water`, `Spring` and `Silt` ramps, `WaterLook`, `TerrainPainter.Water.cs`, distances to two tiles. Decision 0071 complete. Tests 35, 36; the sheet looked at.
 12. **What stands.** The trees measured against references 09, 10 and 11; the blossom tree in three designs and three frames of sway; the bare tree, the greatfern, reeds; designs and frames in the standing pass. Tests 37, 38.
 13. **The lily's light, and petals.** Flat lights listed and haloed; petals in the air. Decision 0076 begun. Tests 39, 40.
-14. **The art lab round.** Parts for trees, grass and water (`parts.json`, `tools/artlab/prepare_references.py`: Python and Pillow are on this machine; if a builder's lacks them, the lead runs it); `Subjects.Places.cs`: `places.png`, and `place-edges.png`, the three edges of §1 beside references 02 and 05 (the same seed planned three times, with the game's tables and the meadow's line changed as §9 says); the lab has no window, so it lights these screens itself with the game's own `LightField` (daylight and the lilies' stamps, `ShownAt` for each pixel of `Overview.Paint`'s picture), and rays and halos are left to the film; what the sheets show put right; pinned and logged; the film of step 10 made again with the finished art; `docs/shots/places/`. Tests 41, 42.
+14. **The art lab round**, in three parts, each green, committed and logged on its own (the second look's S3):
+    - **14a. Parts and measures.** Parts for trees, grass and water (`parts.json`, `tools/artlab/prepare_references.py`: Python and Pillow are on this machine; if a builder's lacks them, the lead runs it); the trees of references 09, 10 and 11 measured, if step 12 has not already, and the measures in `docs/art/log.md`.
+    - **14b. The sheets, lit.** `Subjects.Places.cs`: `places.png`, and `place-edges.png`, the three edges of §1 beside references 02 and 05 (the same seed planned three times, with the game's tables and the meadow's line changed as §9 says). The lab has no window, so it lights these screens itself with the game's own `LightField` (daylight and the lilies' stamps, `ShownAt` for each pixel of `Overview.Paint`'s picture); rays and halos are left to the film. Tests 41, 42.
+    - **14c. The round.** What the sheets show put right; pinned and logged; the film of step 10 made again with the finished art; `docs/shots/places/`.
 
-**The cut.** Steps 1 to 14 are one pull request: the places stand, the day falls in, they are heard, named and sung, filmed, and measured against the references. It holds everything the owner judges the heart by. Steps 15 to 19 are a second: what lives and grows there.
+**The cut.** Steps 1 to 14 (14c the last) are one pull request: the places stand, the day falls in, they are heard, named and sung, filmed, and measured against the references. It holds everything the owner judges the heart by. Steps 15 to 19 are a second: what lives and grows there.
 
 15. **Critters in the simulation.** `CreatureKind`'s four fields, `Side.Critter`, `Mobs.Make`, `Idle`, their family in `BodySounds`. Tests 43–45.
-16. **Critters come.** Two purses; the places near; the aimed try; the four lines; the rates measured and `OneIn` set; m14's three tests changed as §6.3 names. Decision 0074. Tests 46–48.
+16. **Critters come.** Two purses; the grounds near, from the census; the aimed try; the four lines; the rates measured and `OneIn` set; m14's three tests changed as §6.3 names. Decision 0074. Tests 46–48.
 17. **Critters' pictures and call.** Two figures in three facings, frames, their height and hop in `Scene`; `call.mudhop` heard. Test 49.
 18. **What comes back.** `Leaves`, `DropsUpTo` and the two growth lines; `GrowthRules` blocks alike; a drop at the striker's feet; the two icons. Decision 0076 complete. Tests 50–52.
 19. **The last look.** The film made again with critters; `docs/shots/places/` and `docs/shots/now/`; the roadmap, the README, `owner.md` complete; every decision record read against the code.
@@ -801,7 +830,7 @@ Each is named for what is true, and each can fail: where it is not plain how, th
     - it prints, by kind, how many stand, and the share of plots that rolled it and hold it, for `owner.md`;
     - floors, each two thirds of §2.4's measure: a glade in 60 % of first areas, a pond in 60 %, both shrines in all; a meadow in 25 % of the plots that roll it.
 15. `OfAScreenAtAMeadowsMiddleNineTenthsIsSkyGround`: for every meadow of those 12 seeds, as the world was made, of the 30 × 17 tiles round its middle at least 90 % are sky ground and none is a wall (with the first plan's rule, no meadow passes).
-16. `PlotTests.NoPlotDoesMuchWork` with its bounds raised on purpose and the measures in its comment; `LayingAPlaceVisitsABoundedNumberOfTiles` (`visited` against §10's bound); `GenCostTests` and `WorldWalkTests` hold decision 0051's counts with places.
+16. `PlotTests.NoPlotDoesMuchWork` with its bounds raised on purpose and the measures in its comment; `LayingAPlaceVisitsABoundedNumberOfTiles` (`visited` against §10's bound, rectangle × (3 + 8 × the blocking things); it prints the floods, about one a tree); `GenCostTests` and `WorldWalkTests` hold decision 0051's counts with places.
 
 **Grass and flowers (step 5)**
 17. `TerrainTests`: a place comes out the same whatever is painted with it, and a change reaches no further than `Reads`, on maps with grass, sky grass, petalfall and silt beside every other ground and under walls.
@@ -819,28 +848,29 @@ Each is named for what is true, and each can fail: where it is not plain how, th
 24. `RaysStandOnlyAtAnOpeningsNorthRim`, one quad each, on one rim tile in three.
 
 **Felt and the song (step 8)**
-25. `TheNameAndTheSongChangeNearTheThresholdOfDaylight` (in `PlaceNameTests`): `Hands` walks into a glade and out the far side (the first seed from 1 whose first area holds one; the test prints which), and into a meadow of a `TestTables` world and out.
+25. `TheNameAndTheSongChangeNearTheThresholdOfDaylight` (in `PlaceNameTests`): `Hands` walks into a glade and out the far side (the first seed from 1 whose first area holds one; the test prints which), and into a grove and out.
     - The name and the song (`Soundscape.Song`) change within 9 tiles of the first sky tile going in, and within 9 of the last going out.
-    - Across the whole place they never go back to the cave's (felt by chunk, a grove's do).
+    - Across the whole place they never go back to the cave's (felt by chunk alone, a grove's do).
     - Walking along the outline they do not flap.
-26. `APlaceIsFeltWhereItWasLaidAndNowhereElse`, seeds 1, 42 and 7: every tile a place wrote is felt as its biome; no tile one outside it is; the answer is the same with the plots forgotten.
-27. `ABiomeOfPlacesIsNeverOnTheMap`: the refusals of §5 (a zone-less biome with a felt line or a rule of generation; a `Feels` that names a biome of the map; a biome of places no structure names); and `/go`, `/find`, the map's names and the lab's biome sheet take every biome of the table.
+26. `APlaceIsFeltOnItsOwnGroundAndNowhereElse`, seeds 1, 42 and 7: every tile of a place's ground that feet stand on is felt as its place; no tile off its ground is; and a field of sky grass on a text map, made by hand, is felt as a meadow, so it is the tiles that say. A probe over 30 seeds prints how many tiles of a place are felt as another place: it must be 0, or a few at a fringe, each with its reason printed; the lines' `AtLeast` are set from it. `InterfaceCostTests` holds that 240 frames stood on grass allocate nothing.
+27. `ABiomeOfPlacesIsNeverOnTheMap`: the refusals of §5 (a zone-less biome with no felt line, with a felt line that has no `Underfoot`, or with a rule of generation; a `Near` with no `Reach`; a site in a biome of places); and `/go`, `/find`, the map's names and the lab's biome sheet take every biome of the table.
 28. `MusicTests`: the daylight song reads, every bar counts, and its loop has no seam; every song a biome names is in `Music.Songs`.
 
 **Ambient sound (step 9)**
-29. `SoundTests`: every name the tables give is in the library, the ambience's among them, and everything in the library is named. `AnAmbientSoundNeverOutrunsItsVoices`: each line's longest take is no longer than its `Most` times its shortest wait.
+29. `SoundTests`: every name the tables give is in the library, the ambience's among them, and everything in the library is named. `AnAmbientSoundNeverOutrunsItsVoices`: each line's longest take, at the slowest rate its pitch stray allows, is no longer than its `Most` times its shortest wait.
 30. `StandingInAMeadowIsHeardAndInABareCaveIsNot`, ten seconds of frames over an offline mixer:
     - the meadow posts wind, the grove birds and rustling, the pond lapping, a cave of earth none, and a field of grass that is not under the sky no wind;
     - **each name starts no oftener than its wait allows** (ten seconds over its shortest wait, and one);
     - **no voice gave way** (`GaveWay` is 0) and never more than 8 sounded;
-    - a place to the east leans east, and one 20 tiles off is fainter and seldomer than one underfoot.
+    - a place to the east leans east, and one 20 tiles off is fainter and seldomer than one underfoot (it plays with the chance `min(1, count / Full)`).
 31. `TheWorldPlaysOutTheSameWithOrWithoutAmbience`: the session's hash and random state; 240 frames allocate nothing; a scan reads 45 × 45 tiles and there are two a second.
 32. `SoundRenderTests` writes `build/sounds/places/meadow.wav`, `grove.wav`, `skywell.wav` and `pond.wav`, each ten seconds stood in the place, with no click and within the levels, and names them in `list.md`.
 
 **The walk (step 10)**
 33. `PlaceFilmTests.TheWalkIntoAMeadowAndOutIsASlopeNotACut` (GPU): the walk through `Playing`, a frame every third of a second drawn by `Playing.DrawWorld`, and `build/sounds/places/walk.wav` from the same run.
+    - **The world and the path.** The first game seed from 1 whose plan places a meadow, within five plots of the start, with both doors walked to with no digging (`Reach`); the test prints which. The player is stood 15 tiles out along the first door's way (the tile 15 steps from the door on the shortest walk out of the rectangle), walks the shortest walk (`Reach`'s flood) to the meadow's middle, and out through the second door 15 tiles further, `Hands` steering tile by tile, so it turns where the doors are not across from each other.
     - **The light at the player's own tile** (`ShownAt`) is read at every tile walked, not from the whole frame, whose mean moves slowly whatever the light does.
-    - Going in it rises from under a fifth of full to over four fifths over at least 5 tiles, holds while the player crosses, and going out falls over at least 5.
+    - Going in it rises from under a twentieth of full to over four fifths over at least 5 tiles (the fringe's outer tile to depth 3), holds while the player crosses, and going out falls over at least 5.
     - From one tile to the next it never changes by more than two fifths of full.
     - A hard edge to the light (the rim's ramp and the bounce taken out) fails all three.
     - In the sound, wind is first posted while the place is still off the screen, and none is posted in the last seconds of the walk out.
@@ -850,19 +880,19 @@ Each is named for what is true, and each can fail: where it is not plain how, th
 35. `TerrainTests`' two tests on maps with both waters beside every ground and under walls; a water pixel measures to 24 tiles at most.
 36. `WaterIsNeverBlackAndShowsNoGrid`: no pixel of either water is `Void` or `Gloom`; the lab's `repeat` on a stretch of water is under the rule's bound.
 37. `ATreeHidesWhatIsBehindItAndIsHiddenByWhatIsInFront` (GPU); and `ARendererKeptUpToDateDrawsWhatOneMadeFreshDraws` with every new kind changed in turn.
-38. `ACrownSwaysByTheClockAndNothingIsBakedAgain`: a tree's frame changes with the clock; two trees side by side are out of step; every frame of every design has hard edges and the same trunk; `ChunksPainted` stays 0; with `Look.CrownsSway` off the frame never changes.
+38. `ACrownSwaysByTheClockAndNothingIsBakedAgain`: a tree's frame changes with the clock; two trees side by side are out of step; every frame of every design has hard edges and the same trunk; `ChunksPainted` stays 0; a renderer made with `CrownsSway` off never changes the frame.
 39. `AFlatLightLightsAndStandsInNoList`: a lily on a text map is in `BakedChunk.Lights`, not in `Objects`; the ground beside it is lit (`ShownAt`); its halo is over it.
 40. Petals: at most three quads a tree in view, in front of what is north of them and behind what is south; nothing allocated.
 
-**The lab (step 14)**
+**The lab (step 14b)**
 41. `ArtLabTests.ThePlacesSheetShowsEveryPlace`: each of the five as the first seed from 1 that holds all five places it; the rules kept (no ink edge, no void in a thing, nothing repeats); no group under its pin; the new parts are read.
-42. `TheEdgeSheetShowsThreeEdgesBesideTheReferences`: `place-edges.png` holds the meadow's edge and its middle three ways and the two reference scenes; in the fringe's the rock beside the place is unlit, in the black tops' it is lit, in the turfed one its top is of `Leaf` tones (so the three are three, not one picture thrice).
+42. `TheEdgeSheetShowsThreeEdgesBesideTheReferences`: `place-edges.png` holds the meadow's edge and its middle three ways and the two reference scenes; in the fringe's the rock beside the place is unlit, in the black tops' it is lit, in the turfed one its top is of `Leaf` tones and stands off the sky grass beside it (so the three are three, not one picture thrice).
 
 **Critters (steps 15–17)**
 43. `ACritterIsNeverHitNeverChasesAndKeepsToItsGround`: a sword swung through one lands nothing; it stands beside the player for a minute and stays idle; after ten minutes on a meadow, none has left the sky grass.
 44. `AMotewingCrossesWaterAndAMudhopDoesNot`.
 45. `SavedLoadedAndPlayedOnIsPlayedStraightThrough` with critters in the world and the director on.
-46. `AWalkInFindsAPlaceAlive`: in a `TestTables` world with a meadow and with a pond, `Play.Spawning()`, over 200 lucks: a player walking in from 60 tiles off finds critters on arriving in at least three walks in four at the meadow and one in two at the pond. It prints the shares and the means.
+46. `AWalkInFindsAPlaceAlive`: in a world made by hand (a text map holding a meadow and a pond in the letters of §2.3, felt and aimed at by their tiles), `Play.Spawning()`, over 200 lucks: a player walking in from 60 tiles off finds critters on arriving in at least three walks in four at the meadow and one in two at the pond. It prints the shares and the means.
 47. `CrittersAndCreaturesHaveAPurseEach`: with `MostCritters` reached, mossbacks still come, in groups cut by their own room; with `Most` reached, wings still come; with wings all round a place, a mossback's crowd is not full; wings in a grove do not shut a meadow's line.
 48. `TheTryAtAPlaceDrawsByTheStateAlone`: the same world played twice draws the same, and so does one saved and opened between; a beat with no place near draws nothing for it; a beat in the first two minutes draws nothing at all; `SpawnCostTests` counts three tries, one aimed and one flood at most.
 49. `EveryCreatureHasItsThreeFacings`, the critters' frames among them; a mudhop within hearing is heard to call no oftener than its wait.
@@ -881,9 +911,9 @@ m15 uses 0065 to 0067, so these stand as the brief gave them.
 | 0070 | Natural places are structures, grown in rings | the Ringed form (lobes in a row, depth by steps, bands, strewn, the guard on what blocks, a door outside and `@` just inside); a place's letters are its legend's; placed by sites and plots as any structure, the largest first in the first area; the edge of a place is its outer band, the fringe built and the two others a line (the owner's to choose); the five places and their measured sizes; the bays' draws; the version and m16's range; the seams for rock of a higher tier |
 | 0071 | Still water is ground that is an edge | `TileKind.Edge`; two waters; what asks for a pit asks for an edge; why not the liquid layer now (a fourth layer through `Cell`, `Letters`, `Laid`, `TextMap` and the goldens), and what liquids that flow will do with a pond |
 | 0072 | Daylight: ground open to the sky | `TileKind.Sky`, and a sky ground as a tile of its own that looks as its ground does; the simulation takes it for lit (amends 0061); the light field's daylight term, its depth, drift and tint; the margin of 4 and the sky read 3 further; a wall on sky ground; rays; no hour yet |
-| 0073 | A place is felt where it was laid | a biome with no zone (amends 0046); `StructureKind.Feels` and `Plan.FeltPlaceAt`, asked before the census (amends 0060), and why not a chunk's count; the guards; the four lines |
-| 0074 | Critters | `Critter`, `Flies`, `Keeps`, `Call`; `Side.Critter`, hostile to none; a purse of their own in `Most`, the group and the crowd; the places near and a beat's aimed try, and its draws (amends 0062); critters keep the calm; a cap that is the purse |
-| 0075 | Ambient sound is the client's | `Ambience.cs` by family and sky; the scan, a wait to each sound, loudness by how many tiles; no voice gives way, eight at most; calls; nothing said by the simulation (extends 0042); the daylight song in the relative major |
+| 0073 | A place is felt from its tiles | a biome with no zone (amends 0046); a felt rule gated by the ground underfoot and counted near (`Underfoot`, `FeltOver.Near`, `Reach`; amends 0060), and why neither a chunk's count alone nor where the plan laid it; ranks above the map's; the guards; the four lines |
+| 0074 | Critters | `Critter`, `Flies`, `Keeps`, `Call`; `Side.Critter`, hostile to none; a purse of their own in `Most`, the group and the crowd; the grounds near from the census and a beat's aimed try, and its draws (amends 0062); critters keep the calm; a cap that is the purse |
+| 0075 | Ambient sound is the client's | `Ambience.cs` by family and sky; the scan, a wait to each sound, loudness and chance by how many tiles; no voice gives way, eight at most; calls; nothing said by the simulation (extends 0042); the daylight song in the relative major |
 | 0076 | Pictures by place and by the clock, and what comes back | designs for flat and standing objects; crowns that sway; a flat light is a light; flowers and blossoms by m15's timers; a timed tile may block if its result blocks alike (amends m15's rule in 0065–0067); a drop at the striker where what is left blocks; trees stand for ever; lilies and reeds are not taken |
 
 ## 17. Risks
@@ -897,10 +927,10 @@ m15 uses 0065 to 0067, so these stand as the brief gave them.
 7. **Rays over the dark.** Light added over the unseen may read as a fault and not as sky. They are one list and one pass, and can be turned off in a line.
 8. **Trees hide the player and creatures; crowns that sway may look restless.** The owner judges. A smaller crown is a redraw; `Look.CrownsSway` is a line.
 9. **The director changes again**, while m14's last review may still move it. Step 16 reads the code as it then stands; tests 47 and 48 hold the purses and the draws. If the lead would rather not touch the director, critters stay as lines and a place is alive only sometimes.
-10. **A place is felt by the plan, not by its tiles now.** It stays the meadow if the player walls it over. That is as a structure's name is, and the daylight stays too, since ground cannot be dug.
+10. **A place is felt by its ground.** A wall built on it leaves the ground under it, which still counts, so a meadow walled over is still a meadow, and the daylight stays too. The day ground can change, a place changes with it, as every felt biome does.
 11. **Still water is ground.** When liquids come to flow, a pond is not one of them. Decision 0071 says what would turn it into one (a generation version) and why that can wait.
 12. **The song is content.** A piece in F major written as text by a builder is a first try, and the owner judges it, as they judge the cave's.
-13. **The art is most of the work.** Seven grounds, a wall, seven objects, two critters and two icons. Steps 1, 5 and 11 to 13 make looks that keep the rules; step 14 is the round that makes them good. A second round may be asked for.
+13. **The art is most of the work.** Seven grounds, a wall, seven objects, two critters and two icons. Steps 1, 5 and 11 to 13 make looks that keep the rules; step 14 (14a to 14c) is the round that makes them good. A second round may be asked for.
 14. **`turfrock` is in the tables for a mock-up.** If the owner does not choose the turfed edge, its line and its look are taken out with the next version.
 15. **The new version** refuses every world begun before it. The pull request says to begin a new one.
 
@@ -913,6 +943,7 @@ m15 uses 0065 to 0067, so these stand as the brief gave them.
   - rock with black tops, as the cave has everywhere;
   - rock with turf on its top.
   - Each is one line of the place's definition. If turf, whether it should be seen deeper than the half tile every top is seen (that changes decision 0023).
+  - Choosing black tops or turf reopens bays along the outline: with no fringe, a round place meets the cave only where m13's rectangle bays reach it (§1). `owner.md` says so beside the question.
 - **Under the sky** (the film `docs/shots/places/walk/` with `walk.wav`, and the lab's screens):
   - does a meadow feel like stepping outside, and the walk out like going underground again?
   - how bright the day is; the cloud shadow; the blue at the rim; the rays; how long the twilight is (six tiles).
