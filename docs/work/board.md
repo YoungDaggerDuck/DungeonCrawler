@@ -14,7 +14,7 @@ stops work").
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
-| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | plan's second look: 1 must (felt from the tiles), 3 should, 7 nits, folded in by the builder at step 0; building from `m15-growing` at 0668fd2 (Opus, xhigh), stopping after steps 10 and 14 | builder | `/home/claude/dc-m16-natural-places` | — |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | steps 1 to 10 done (19df63d, version 61, 588 tests; the meadow walk filmed and heard, looked at by the lead, a preview sent to the owner); steps 11 to 14 run, then a reviewer on 1 to 14 | builder | `/home/claude/dc-m16-natural-places` | — |
 
 ## Next
 
