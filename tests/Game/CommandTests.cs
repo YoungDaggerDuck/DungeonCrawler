@@ -202,7 +202,7 @@ public static class CommandTests
         Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
         Check.Equal("/spawn mossback", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossrock-wall, /find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mossdeep", Completed("/find mo"),
+        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
         Check.Equal("/go start", Completed("/go st"), "And the start.");
@@ -211,7 +211,7 @@ public static class CommandTests
         Check.Equal("/go earthy", string.Join(", ", Commands.Complete("/go ea", new Plan(1, TestTables.FourSectors))), "A plan of other tables completes its own biomes.");
         Check.Equal("", string.Join(", ", Commands.Complete("/go mo", new Plan(1, TestTables.FourSectors))), "And not the game's it does not have.");
         Check.Equal("/go start", string.Join(", ", Commands.Complete("/go ", null)), "A cave not made from a plan completes only the start.");
-        Check.Equal("/find stone-ground, /find stone-wall, /find stone, /find stone-pick, /find stone-sword, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find stone, /find stone-pick, /find stone-sword, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
         Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");

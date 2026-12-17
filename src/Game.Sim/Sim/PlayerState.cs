@@ -49,4 +49,7 @@ public readonly record struct PlayerState
     /// <summary>Experience in each skill, by the order of Content's Skills; and art pixels walked since walking last gave some.</summary>
     public int[] Experience { get; init; }
     public double Walked { get; init; }
+
+    /// <summary>The tick the hold of use began, or nothing while use is let go: a held use strikes nothing whose time began since (decision 0066).</summary>
+    public long? HeldSince { get; init; }
 }

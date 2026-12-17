@@ -31,6 +31,14 @@ public static class PlayTests
             if (tile.Drops.Length > 0) Check.That(Items.Named(tile.Drops) != null, $"The tile '{tile.Name}' drops '{tile.Drops}', which is an item.");
         foreach (ItemKind item in Items.All)
             if (item.Places.Length > 0) Check.That(Tiles.Named(item.Places) != null, $"The item '{item.Name}' places '{item.Places}', which is a tile.");
+        // What an object leaves when taken is an object, and its yield is a range from its least (decisions 0066, 0067).
+        foreach (TileKind tile in Tiles.All)
+        {
+            if (tile.Leaves.Length > 0)
+                Check.That(tile.Layer == TileLayer.Object && Tiles.Named(tile.Leaves) is { Layer: TileLayer.Object, Blocks: false } left && left.Id != Tiles.None,
+                    $"The tile '{tile.Name}' leaves '{tile.Leaves}', an object that blocks nothing, and is one itself.");
+            Check.That(tile.DropsUpTo == 0 || tile.DropsUpTo >= tile.DropCount, $"The tile '{tile.Name}' drops {tile.DropCount} to {tile.DropsUpTo}: its most is at least its least.");
+        }
         // A wall's own ground, and every name the world's tables give: resolving them refuses any not answered.
         foreach (TileKind tile in Tiles.All.Where(t => t.Layer == TileLayer.Wall))
             Check.That(Tiles.Named(tile.Under) is { Layer: TileLayer.Ground }, $"The wall '{tile.Name}' stands on '{tile.Under}', which is a ground.");
@@ -43,6 +51,7 @@ public static class PlayTests
             foreach (StructureSite site in kind.Sites)
                 Check.That(Biomes.Named(site.Biome) != null, $"The structure '{kind.Name}' stands in '{site.Biome}', which is a biome.");
         Check.Equal(Spawns.All.Length, new SpawnRules(WorldTables.Game, rules).All.Count, "Every line of the spawn table is resolved, every name it gives answered.");
+        Check.Equal(Growths.All.Length, new GrowthRules(WorldTables.Game).All.Count, "Every line of the growth table is resolved, every name it gives answered.");
         Check.That(Tiles.Of(Tiles.EarthWall).Health == 150 && Tiles.Of(Tiles.EarthWall).Threshold == 1, "Soft earth has 150 health and a threshold of 1.");
         Check.That(Tiles.Of(Tiles.StoneWall).Health == 445 && Tiles.Of(Tiles.StoneWall).Threshold == 81, "Stone has 445 health and a threshold of 81.");
     }

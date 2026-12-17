@@ -4,6 +4,7 @@
 // chunk back as it was left before it would make one, so nothing is made twice and nothing done is undone.
 //
 // A roaming creature, one the spawn director brought, is let go with its chunk rather than kept (decision 0063).
+// A chunk's timers go with it, and what came due while it was away is done as it comes back (Growth, decision 0065).
 //
 // Distances are counted in chunks, the most of across and down, as Generation counts them. A chunk is made
 // within Generation.Around (3) of the player's, stepped within Active (4) and put away beyond Loaded (5): the
@@ -85,7 +86,9 @@ public sealed class Keeping
 
     /// <summary>
     /// Brings the chunk kept for a place back into the world, with what stood in it, if one is kept, and says
-    /// what became of it (Brought). Its tiles are as they were left and raise no event but the chunk's coming.
+    /// what became of it (Brought). Its tiles are as they were left and raise no event but the chunk's coming; then
+    /// what time did to it while it was away is done (Growth.CatchUp), before anything else in the tick acts in it.
+    /// This is the one way a chunk comes back: walking, a jump, waking after dying, and opening.
     /// </summary>
     public Brought BringBack(int cx, int cy)
     {
@@ -94,6 +97,7 @@ public sealed class Keeping
         s.World.AddChunk(kept.Chunk);
         foreach (Mob mob in kept.Mobs) s.Mobs.Resume(mob);
         foreach (Drop drop in kept.Drops) s.Drops.Resume(drop);
+        s.Growth.CatchUp(kept.Chunk);
         BroughtBack++;
         return Brought.Back;
     }

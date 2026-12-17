@@ -49,6 +49,12 @@ public sealed class GameSession
     /// <summary>The spawn director: what comes of itself, by the spawn table, in a band round the player.</summary>
     public Spawning Spawning { get; }
 
+    /// <summary>The growth table of the world's tables, resolved (decision 0065).</summary>
+    public GrowthRules GrowthRules { get; }
+
+    /// <summary>Time written down: what changes with time fired when it is due, near or as its chunk comes back.</summary>
+    public Growth Growth { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -97,6 +103,7 @@ public sealed class GameSession
         Census = new Census(world);
         Felt = new Felt(Census, Rules, plan);
         SpawnRules = new SpawnRules(Tables, Rules);
+        GrowthRules = new GrowthRules(Tables);
         Player = new Player(this, startX, startY);
         Fighting = new Fighting(this);
         Mobs = new Mobs(this);
@@ -104,6 +111,8 @@ public sealed class GameSession
         Digging = new Digging(this);
         Building = new Building(this);
         Drops = new Drops(this);
+        // After the census, so that it has counted a chunk before a timer changes a tile of it.
+        Growth = new Growth(this);
         Orders = new Orders(this);
         Crafting = new Crafting(this);
         Commands = new Commands(this);
@@ -131,6 +140,7 @@ public sealed class GameSession
         Flight.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
+        Growth.Step();       // what is due this tick: what grows and what comes back
         Spawning.Step();     // on a beat, what comes of itself
 
         Input = Input.Seen(); // a press is acted on once
@@ -149,7 +159,11 @@ public sealed class GameSession
     /// Puts back the clock and the count of ticks, for a session loaded from a save. The rest of what a save
     /// holds goes back through each system (Game.Saves).
     /// </summary>
-    public void Resume(double clock, long tickNo) => (Clock, TickNo) = (clock, tickNo);
+    public void Resume(double clock, long tickNo)
+    {
+        (Clock, TickNo) = (clock, tickNo);
+        Growth.Resume(tickNo);
+    }
 
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is

@@ -206,6 +206,13 @@ public static partial class Subjects
         subjects.Add(new Subject("loose-stones", "creatures", "object", art.Object(Tiles.LooseStones).Colour) { Ours = true });
         // The glowcap is new (decision 0049): held to the rules and shown, unscored until the owner has judged it.
         subjects.Add(Shown(new Subject("glowcap", "creatures", "object", art.Object(Tiles.Glowcap).Colour) { Ours = true }));
+        // What roots cut and stones taken leave (decision 0066): held to the rules and shown, unscored until the owner
+        // has judged them.
+        subjects.Add(Shown(new Subject("root-stump", "creatures", "object", art.Object(Tiles.RootStump).Colour) { Ours = true }));
+        subjects.Add(Shown(new Subject("stone-chips", "creatures", "object", art.Object(Tiles.StoneChips).Colour) { Ours = true }));
+        // The plant's first two stages (decision 0067): shown, unscored, for the owner to judge.
+        subjects.Add(Shown(new Subject("moss-sprout", "creatures", "object", art.Object(Tiles.MossSprout).Colour) { Ours = true }));
+        subjects.Add(Shown(new Subject("moss-clump", "creatures", "object", art.Object(Tiles.MossClump).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });

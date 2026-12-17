@@ -18,6 +18,9 @@ public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands
 
     public static readonly Lettering Lettering = new(Tests.Engine.TextTests.Tiny);
 
+    /// <summary>The world's renderer the frames are drawn with: a film reads how many light stamps a frame made.</summary>
+    public WorldRenderer World => world;
+
     /// <summary>Batches the interface took to draw in the last frame.</summary>
     public int InterfaceBatches { get; private set; }
 

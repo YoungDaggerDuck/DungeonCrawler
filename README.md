@@ -8,7 +8,8 @@ It is written in C# on .NET 10 and FNA, with a small engine of its own. Every pi
 every sound and its music is synthesized in code.
 
 How it looks now: the title (`docs/shots/now/title.png`), the start of a world (`docs/shots/now/window.png`)
-and the hall of a gate at the first area's edge, its way out sealed with rimstone (`docs/shots/now/gate.png`).
+and the start room after some minutes, its roots and stones grown back and moss planted grown into glowcaps
+(`docs/shots/now/garden.png`).
 
 ## To play
 
@@ -46,7 +47,11 @@ saved, and the world's `luck.txt` says each opening's stir, for `--stir n` to pl
 - You start in a torch-lit hall with a pick, eight torches, a sword and a bow.
 - Hold the left button on earth to dig it, and walk over what falls. Stone is too hard for this pick.
 - Cut roots with the pick for wood, and take up loose stones even with bare hands. Six wood and two stone make
-  a workbench; at it, two wood and three stone make a stone pick, which breaks stone.
+  a workbench; at it, two wood and three stone make a stone pick, which breaks stone. Roots leave a stump and
+  stones leave chips, and in some minutes there are roots and stones there again, whether you are near or not;
+  a new click clears a stump or chips for good.
+- Moss (a mossback leaves it) can be planted on earth or loam: hold it and click. In five to eight minutes it is a
+  glowcap, which gives light, and one or two moss when taken up. `/time pass 8m` lets the time go by.
 - Something lives behind the fence to the east. It cannot get out until you take a fence down.
 - Three doors lead out into the dark. Set torches as you go. Creatures come of themselves in the dark, never
   on a lit tile or in a lit room you have closed: in the first area after a couple of minutes, sooner in the ring.

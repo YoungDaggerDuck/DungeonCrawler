@@ -39,7 +39,8 @@ public static class Items
         new() { Id = Fence, Name = "fence", Title = "Fence", Places = "fence" },
         new() { Id = WoodSword, Name = "wood-sword", Title = "Wooden sword", Stack = 1, Swing = 0.6, Blow = "sword" },
         new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.3, Shoots = "arrow" },
-        new() { Id = Moss, Name = "moss", Title = "Moss", Plural = "Moss" },
+        // Planted on earth or loam, it grows into a glowcap (decision 0067).
+        new() { Id = Moss, Name = "moss", Title = "Moss", Plural = "Moss", Places = "moss-sprout" },
         // The first things to wear (decision 0034): moss felted thick, and a charm. Armour by feel.
         new() { Id = MossHood, Name = "moss-hood", Title = "Moss hood", Stack = 1, Wear = Wear.Head, Armour = 2 },
         new() { Id = MossTunic, Name = "moss-tunic", Title = "Moss tunic", Stack = 1, Wear = Wear.Body, Armour = 4 },

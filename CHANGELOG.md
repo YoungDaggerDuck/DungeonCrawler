@@ -4,6 +4,23 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 15: time written down (built; in review)
+
+- A time written down (decision 0065): what grows or comes back is a line of the growth table, and a tile of such a
+  kind keeps in its chunk the tick it is due and the lot it was drawn. It changes on that tick near the player, and
+  as its chunk comes back when it was away, before anything else acts in it, so it is the same tile for tile either
+  way, saved and opened or not. Nothing spreads.
+- Region files are format 2, their chunks keeping their timers, and `world.json` format 3: worlds of milestone 14 are
+  refused on the title, untouched. Begin a new world.
+- What a place gives back (decision 0066): roots cut leave a root stump, back as roots in 6 to 12 minutes, and loose
+  stones taken leave stone chips, back as stones in 4 to 8; each at a time of its own. Cleared with a stroke, nothing
+  comes back there. Holding the button through a cut leaves the stump alone: a new press clears it.
+- The plant (decision 0067): moss is planted on earth or loam as a sprout, a clump 2 to 3 minutes later, a glowcap 3
+  to 5 minutes after that, which lights and gives one or two moss; taken up before it is grown it gives back its moss.
+  Sixty glowcaps in the first area make it feel like mossdeep. Roots give two or three wood.
+- `docs/shots/m15/`: things growing and coming back with the player standing by, and with the player away in mossdeep
+  and back; the stump, the chips, the sprout and the clump. `docs/shots/now/garden.png` is the newest thing to see.
+
 ### Milestone 14: a living world (built; in review)
 
 - The biome felt at a place (decision 0060): a census counts every tile of every chunk in the world, kept up to date

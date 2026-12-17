@@ -287,9 +287,11 @@ public sealed class Regions : IChunkKeeper
         }
         catch (NotSupportedException e)
         {
-            // A later game's: never taken for lost, never written over, never tried again.
+            // Another game's, earlier or later: never taken for lost, never written over, never tried again. Opening
+            // refuses such a world before anything is read (SavedGame); this is a file it could not look at then.
             retryAt[place] = long.MaxValue;
-            TellOnce("Part of the world was saved by a later version of the game, and cannot be played here.", $"{RegionFile.NameOf(rx, ry)}: {e.Message}");
+            TellOnce($"Part of the world was saved by {(e is AnotherVersionException { Later: false } ? "an earlier" : "a later")} version of the game, and cannot be played here.",
+                $"{RegionFile.NameOf(rx, ry)}: {e.Message}");
             notNow = true;
             return null;
         }
@@ -369,7 +371,7 @@ public sealed class Regions : IChunkKeeper
                 tiles[layer] = (ushort[])chunk.Tiles((TileLayer)layer).Clone();
                 states[layer] = (byte[])chunk.States((TileLayer)layer).Clone();
             }
-            regions[(rx, ry)].Chunks.Add(new SaveJob.ChunkCopy(place.X, place.Y, chunk.MadeBy, tiles, states, things, stamps[place].Changed));
+            regions[(rx, ry)].Chunks.Add(new SaveJob.ChunkCopy(place.X, place.Y, chunk.MadeBy, tiles, states, chunk.Timers.ToArray(), things, stamps[place].Changed));
         }
         return job;
     }

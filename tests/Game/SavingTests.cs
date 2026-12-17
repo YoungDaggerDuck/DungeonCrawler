@@ -37,11 +37,12 @@ public static class SavingTests
     public static void Script(GameSession s, int tick)
     {
         Player player = s.Player;
-        // Two creatures come for the player, so that there is a fight.
+        // Two creatures come for the player, so that there is a fight; and moss to plant, in the hotbar's fifth slot.
         if (tick == 1)
         {
             s.Mobs.Spawn(Creatures.Mossback, 4.5 * TS, -2.5 * TS);
             s.Mobs.Spawn(Creatures.Mossback, -4.5 * TS, 3.5 * TS);
+            s.Player.Bag.Add(Items.Moss, 30);
         }
         if (tick == GoFar) player.StandAt(7 * Chunk.Size * TS + 8, 3 * TS + 8);
         if (tick == ComeBack) player.StandAt(0.5 * TS, 0.5 * TS);
@@ -57,7 +58,7 @@ public static class SavingTests
         }
         double aimX = choice.Between(-36.0, 36.0), aimY = choice.Between(-36.0, 36.0);
         bool use = choice.Chance(0.7);
-        int slot = choice.Chance(0.85) ? choice.Below(4) : choice.Below(Bag.Hotbar);
+        int slot = choice.Chance(0.85) ? choice.Below(5) : choice.Below(Bag.Hotbar);
         s.Input = new PlayerInput
         {
             MoveX = moveX, MoveY = moveY, AimX = player.Body.X + aimX, AimY = player.Body.Y + aimY,
@@ -78,13 +79,21 @@ public static class SavingTests
     static bool Quiet(GameSession s) => s.Flight.All.Count == 0 && s.Digging.Count == 0;
 
     /// <summary>
-    /// The game's tables with a spawn line that brings a mossback or two anywhere at once, to a cap of two: so that the
-    /// run sees creatures come of themselves and be let go (decisions 0062 and 0063), which the game's own lines, with
-    /// two minutes of calm in the first area, would not show in 55 s.
+    /// The game's tables with a spawn line that brings a mossback or two anywhere at once, to a cap of two, and growths of
+    /// seconds: so that the run sees creatures come of themselves and be let go (decisions 0062 and 0063), and what it
+    /// cuts and plants grow and come back (decision 0065), which the game's own lines, with two minutes of calm in the
+    /// first area and growths of minutes, would not show in 55 s.
     /// </summary>
     static readonly WorldTables Coming = WorldTables.Game with
     {
         Spawns = [new() { Creature = "mossback", Biome = "", GroupMost = 2, OneIn = 1, Cap = 2 }],
+        Growths =
+        [
+            new() { Tile = "root-stump", Becomes = "roots", After = 4, Within = 9 },
+            new() { Tile = "stone-chips", Becomes = "loose-stones", After = 3, Within = 7 },
+            new() { Tile = "moss-sprout", Becomes = "moss-clump", After = 2, Within = 6, On = ["earth-ground", "loam"] },
+            new() { Tile = "moss-clump", Becomes = "glowcap", After = 3, Within = 8 },
+        ],
     };
 
     [Test]
@@ -93,8 +102,14 @@ public static class SavingTests
         // Straight through, noting the hash at every quiet moment, and what happened on the way.
         GameSession straight = NewGame.Start(1, tables: Coming);
         var hashes = new Dictionary<int, ulong>();
-        int shotsLoosed = 0, wallsDug = 0, placed = 0, hits = 0, taken = 0;
-        straight.World.TileChanged += c => { if (c.Before != Tiles.None && c.After == Tiles.None) wallsDug++; else if (c.After != Tiles.None) placed++; };
+        int shotsLoosed = 0, wallsDug = 0, placed = 0, hits = 0, taken = 0, planted = 0, left = 0;
+        straight.World.TileChanged += c =>
+        {
+            if (c.Before != Tiles.None && c.After == Tiles.None) wallsDug++;
+            else if (c.After != Tiles.None) placed++;
+            if (c.After == Tiles.MossSprout) planted++;
+            if (c.After is Tiles.RootStump or Tiles.StoneChips) left++;
+        };
         straight.Fighting.Landed += _ => hits++;
         straight.Sounds.Heard += sound => { if (sound.Name == "pickup") taken++; };
         for (int tick = 0; tick < RunTicks; tick++)
@@ -110,6 +125,9 @@ public static class SavingTests
             $"The run digs ({wallsDug}), places ({placed}), lands blows ({hits}), shoots ({shotsLoosed}) and takes up what drops ({taken}).");
         Check.That(straight.Keeping.PutAway > 0 && straight.Keeping.BroughtBack > 0, $"And goes far enough for the start room to be put away ({straight.Keeping.PutAway}) and brought back ({straight.Keeping.BroughtBack}).");
         Check.That(straight.Spawning.Came > 0 && straight.Spawning.LetGo > 0, $"Creatures come of themselves ({straight.Spawning.Came}) and are let go ({straight.Spawning.LetGo}).");
+        Check.That(planted > 0 && left > 0 && straight.Growth.Fired > 0 && straight.Growth.CaughtUp > 0,
+            $"Moss is planted ({planted}), roots or stones are taken ({left}), and things grow ({straight.Growth.Fired} timers fired), some as their chunk came back ({straight.Growth.CaughtUp}).");
+        int firedAfterALoad = 0;
 
         // Save at a quiet moment near home, two more, one far away with the start room put away, and one back home.
         int[] moments = [.. new[] { 300, 900, 1400, 1800, 2600 }.Select(at => hashes.Keys.Where(k => k >= at).Min())];
@@ -129,9 +147,13 @@ public static class SavingTests
             Check.Equal("w", again.Name, "The world opened is the one saved.");
             Check.That(again.Notices.Count == 0, $"It opened with nothing to tell: {string.Join(" ", again.Notices)}");
             Check.Equal(hashes[at], again.Session.Hash(), $"Opened again, the world saved at tick {at} is the world played straight through to it: tiles, what is put away, player, creatures, drops, numbers, chance and clock.");
+            // Timers the save kept in the chunks it opened with, due before the run ends: they fire after the opening.
+            HashSet<(int, int, TileTimer)> kept = [.. again.Session.World.Chunks.SelectMany(c => c.Timers.ToArray().Where(t => t.Due <= RunTicks).Select(t => (c.Cx, c.Cy, t)))];
             Play(again.Session, at, RunTicks);
             Check.Equal(end, again.Session.Hash(), $"Saved at tick {at}, loaded and played on, it ends as the world played straight through.");
+            firedAfterALoad += kept.Count(k => again.Session.World.GetChunk(k.Item1, k.Item2) is not { } c || !c.Timers.Contains(k.Item3));
         }
+        Check.That(firedAfterALoad > 0, $"Timers kept by a save came due after the world was opened again ({firedAfterALoad}).");
     }
 
     [Test]

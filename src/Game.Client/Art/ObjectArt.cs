@@ -1,9 +1,9 @@
 // Objects: what is placed on the ground and stands there. Each is a small picture with hard edges, anchored
 // at the middle of the south edge of its tile, which is its base line (engine guide §5.5).
 //
-// Some objects lie flat (TileKind.Flat): roots, loose stones. They are painted with the ground, inside their
-// own tile (FlatSpot), so that whatever stands on them is drawn over them and they never reach past the tile
-// a change repaints.
+// Some objects lie flat (TileKind.Flat): roots, loose stones, what they leave when taken, and moss just planted.
+// They are painted with the ground, inside their own tile (FlatSpot), so that whatever stands on them is drawn over
+// them and they never reach past the tile a change repaints.
 //
 // A torch's flame is drawn from the clock (engine guide §5.10): it has a few frames, and which one shows
 // comes from the time and the torch's place, so a thousand torches flicker out of step and nothing is stored.
@@ -131,6 +131,110 @@ public static class ObjectArt
         return new Picture(colour, 6, colour.Height + 3);
     }
 
+    /// <summary>
+    /// What roots cut leave (decision 0066): the stub they grew from, cut off flat and low. Its cut face, seen from above,
+    /// is the wood's middle tone with a ring a step lighter round a dark heart, in a rim of bark; below it a band of bark,
+    /// lit on its left; and at its foot the roots it fed spread out sideways along the floor, lit on their tops, as the
+    /// roots were. It lies flat.
+    /// </summary>
+    public static Picture RootStump()
+    {
+        Rgba[] w = Palette.Wood;
+        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] } };
+        string[] rows =
+        [
+            "................",
+            "................",
+            ".....dddddd.....",
+            "...ddmmmmmmdd...",
+            "..dmmllllllmmd..",
+            "..dmlmmddmmlmd..",
+            "..dmmllllllmmd..",
+            "..ldmmmmmmmmdd..",
+            "hhlmdmdmmdmdmlhh",
+            "ddmd........dmdd",
+            "................",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 8, colour.Height + 3);
+    }
+
+    /// <summary>
+    /// What loose stones taken leave (decision 0066): a scatter of small chips and grit in the stone's tones, lit on
+    /// their tops, too small to take up. It lies flat.
+    /// </summary>
+    public static Picture StoneChips()
+    {
+        Rgba[] s = Palette.Stone;
+        var pal = new Pal { { 'd', s[1] }, { 'm', s[2] }, { 'l', s[3] }, { 'h', s[4] }, { 'H', s[5] } };
+        string[] rows =
+        [
+            ".............",
+            "..hl.....h...",
+            "..md....hlm..",
+            ".........d...",
+            "hl...h.......",
+            "md..hHl...hl.",
+            "....mmd...md.",
+            ".......l.....",
+            "..h.......h..",
+            "..d..........",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 6, colour.Height + 3);
+    }
+
+    /// <summary>
+    /// Moss just planted (decision 0067): a low tuft in the moss's own greens, lit on its tips from the upper left, as
+    /// the moss carried is. It lies flat.
+    /// </summary>
+    public static Picture MossSprout()
+    {
+        Rgba[] l = Palette.Leaf;
+        var pal = new Pal { { 'g', l[1] }, { 'M', l[2] }, { 'L', l[3] }, { 'a', l[4] }, { 'A', l[5] } };
+        string[] rows =
+        [
+            "..........",
+            "....a.....",
+            "..a.aA.a..",
+            "..LaLaLa..",
+            ".gMLMLMLg.",
+            "..gMMMMg..",
+            "...gggg...",
+            "..........",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 5, colour.Height + 4);
+    }
+
+    /// <summary>
+    /// Moss grown into a clump (decision 0067): a mound of moss with two buds of glowcap rising from it, still closed
+    /// and dark, that will open into caps that shine. It stands, and blocks nothing.
+    /// </summary>
+    public static Picture MossClump()
+    {
+        Rgba[] l = Palette.Leaf, b = Palette.Bone, c = Palette.Glowcap;
+        var pal = new Pal
+        {
+            { 'g', l[1] }, { 'M', l[2] }, { 'L', l[3] }, { 'a', l[4] },
+            { 't', c[0] }, { 'T', c[1] }, { 'p', c[2] }, { 'b', b[1] },
+        };
+        string[] rows =
+        [
+            "....Tp...pT.",
+            "...tTT...TTt",
+            "....b.....b.",
+            "..aLb.aa..bL",
+            ".aLLLaLLaLLa",
+            "aLMLLLMLLMLM",
+            "MLMMLMMMLMMg",
+            "gMMMMMMMMMg.",
+            ".ggggggggg..",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, colour.Width / 2, colour.Height + 3) { ShadowWidth = 10 };
+    }
+
     /// <summary>A workbench: a top of planks with a stone on it, an apron and four legs. It stops feet, like a fence.</summary>
     public static Picture Workbench()
     {
@@ -161,10 +265,10 @@ public static class ObjectArt
     /// </summary>
     public static Picture Glowcap()
     {
-        Rgba[] b = Palette.Bone;
+        Rgba[] b = Palette.Bone, c = Palette.Glowcap;
         var pal = new Pal
         {
-            { 'W', "#eafff4" }, { 'A', "#a6f2d6" }, { 'a', "#62cfae" }, { 'c', "#2f6f62" }, { 'd', "#3f8a78" },
+            { 'W', c[4] }, { 'A', c[3] }, { 'a', c[2] }, { 'c', c[0] }, { 'd', c[1] },
             { 'b', b[1] }, { 'B', b[2] },
         };
         string[] rows =
@@ -197,6 +301,10 @@ public static class ObjectArt
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
         Tiles.Glowcap => Glowcap(),
+        Tiles.RootStump => RootStump(),
+        Tiles.StoneChips => StoneChips(),
+        Tiles.MossSprout => MossSprout(),
+        Tiles.MossClump => MossClump(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 

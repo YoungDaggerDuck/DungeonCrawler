@@ -125,7 +125,8 @@ Sheets of the art come from the art lab, with ours beside the references.
 the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
 work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
 the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
-world (`window.png`) and the newest thing to see (now `gate.png`, a gate's hall at the first area's edge), and the README and any doc that shows the
+world (`window.png`) and the newest thing to see (now `garden.png`, the start room's glowcaps grown from moss planted,
+`GrowthFilmTests`), and the README and any doc that shows the
 game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
@@ -380,7 +381,8 @@ Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `sr
 
 ### What lies flat is painted with the ground
 
-An object that lies on the floor and blocks nothing (`TileKind.Flat`) is painted into the ground's picture,
+An object that lies on the floor and blocks nothing (`TileKind.Flat`: roots, loose stones, the stump and chips
+they leave, a moss sprout) is painted into the ground's picture,
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
 is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
 its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way.
@@ -602,8 +604,8 @@ Shown by: `src/Game.Sim/Saves/Saving.cs`, `SaveJob.cs`, `SaveResult.cs`, `Region
 `SavedGame.Open` holds the world's `.lock` (`Storage.Hold`), reads `world.json`, and looks over every region
 file before anything else is read: one from a save later than `world.json`'s did not finish, and is set aside
 with the copy before it put back. A world opens only in the version of the game that began it: a `world.json` of
-another format or begun with another generation, or a region file of a later format, is another version's
-(`AnotherVersionException`), and the world is not opened and not touched (decision 0050). Then the chunks `world.json`
+another format or begun with another generation, or a region file of another format, earlier or later, is another
+version's (`AnotherVersionException`), and the world is not opened and not touched (decisions 0050 and 0065). Then the chunks `world.json`
 lists come back without what their records hold besides, and the rest come back as the player walks, from
 files of that save or before. An `OpenedWorld` is let go of (`Dispose`) before the world is opened again: the
 window does it on closing (`Playing.Close`), a test does it itself. What the file system refuses at opening is
@@ -626,6 +628,23 @@ through. The window's path takes its entropy with no default, so nothing is give
 Shown by: `src/Game.Sim/Sim/Luck.cs`, `src/Game.Sim/Saves/SavedGame.cs` (`Record`), `Stir.cs`, `WorldJson.cs`,
 `src/Engine.Core/Platform/Entropy.cs`, `src/Game.Client/Program/App.cs` (`StirFor`), `Options.cs`,
 `tests/Support/TestLuck.cs`, `tests/Game/LuckTests.cs`, decision 0064.
+
+### A time written down, fired when due, near or as it comes back
+
+What changes with time is a line of a table (`Growths`, `GrowthRule`), resolved once into `GrowthLine`s and refused
+with a sentence (`GrowthRules`). A tile of such a kind keeps, in its chunk, the tick it is due and the lot it was
+drawn (`TileTimer`, `Chunk.Timers`): set by `Growth` as the tile comes through the world's one door, dropped by any
+other change to it, and saved, hashed and kept with the chunk wherever it goes. `Growth.Step` fires what is due in
+the chunks in the world; `Keeping.BringBack`, the one way a chunk comes back, fires what came due while it was away
+(`Growth.CatchUp`) before anything acts in it. A chain's next due is counted from the last due, not from now, and a
+firing draws no chance, so a chunk is the same tile for tile and timer for timer near or away. Nothing is stepped
+while away, and nothing spreads: a timer changes its own tile and reads nothing else. A test of it plays tables of
+its own with growths of seconds. What is planted is a line with grounds (`GrowthRule.On`), which `Building` asks; how
+many a thing gives is drawn in one place (`Luck.Count`), only when there is a range.
+Shown by: `src/Game.Sim/Sim/Growth.cs`, `GrowthRules.cs`, `GrowthLine.cs`, `src/Game.Sim/Worlds/TileTimer.cs`,
+`Chunk.cs`, `src/Game.Sim/Content/Growths.cs`, `GrowthRule.cs`, `src/Game.Sim/Sim/Keeping.cs` (`BringBack`),
+`Building.cs`, `Luck.cs`, `tests/Game/GrowthTests.cs`, `GrowthCostTests.cs`, `TimerTests.cs`, `GivenBackTests.cs`,
+`PlantTests.cs`, decisions 0065 to 0067.
 
 ### Saved, loaded and played on is played straight through
 

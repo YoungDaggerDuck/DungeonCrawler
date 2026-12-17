@@ -4,12 +4,12 @@
 // other copy of the game opens it meanwhile (WorldInUseException). A new world is saved at once.
 //
 // A world opens only in the version of the game that began it (decision 0050): one whose world.json is of
-// another format, or was begun with another version of generation, or one with a region file of a later
-// format, is another version's. It is not opened at all, and nothing of it is read, written, set aside or
+// another format, or was begun with another version of generation, or one with a region file of another
+// format (decision 0065), is another version's. It is not opened at all, and nothing of it is read, written, set aside or
 // begun over: WorldUnavailableException says, in a sentence, that an earlier or a later version made it.
 //
-// Before anything of a world is read, its region files are looked over (Sweep): one of a later format makes
-// the world a later game's, as above; one from a save later than world.json's did not finish, and is set
+// Before anything of a world is read, its region files are looked over (Sweep): one of another format makes
+// the world another game's, as above; one from a save later than world.json's did not finish, and is set
 // aside, the copy before it put back in its place. So the region files a session finds are of its
 // world.json's save or before, and its own saves are numbered on from there (decision 0024).
 //
@@ -227,6 +227,8 @@ public static class SavedGame
         {
             case Swept.Later:
                 throw new WorldUnavailableException(name, AnotherVersion(name, later: true), "a region file is of a later format");
+            case Swept.Earlier:
+                throw new WorldUnavailableException(name, AnotherVersion(name, later: false), $"a region file is of an earlier format (this version reads {RegionFile.Format})");
             case Swept.Unfinished:
                 Tell($"The last save of '{name}' did not finish, so the world is as it was saved before it.", null);
                 break;
@@ -319,12 +321,15 @@ public static class SavedGame
     {
         Whole,
         Unfinished,
+        Earlier,
         Later,
     }
 
     /// <summary>
-    /// Looks over a world's region files before anything of it is read. One of a later format makes the world
-    /// a later game's, and nothing is touched. One from a save later than world.json's did not finish: it is
+    /// Looks over a world's region files before anything of it is read. One of another format makes the world
+    /// another game's, a later one's if any is later, else an earlier one's (decision 0065: a record of format 1 has no
+    /// timers, and would be misread or lost when its region was written again), and nothing is touched. One from a save
+    /// later than world.json's did not finish: it is
     /// set aside, and the copy kept before it is put back in its place if it belongs with world.json; a copy
     /// from such a save is set aside too. Afterwards no region file is of a save later than world.json's, and
     /// the moves are on the disk. A file it cannot look at just now (held) is left to the reading's own check.
@@ -335,8 +340,15 @@ public static class SavedGame
         // Windows matches a pattern's three-letter ending loosely, so the names are checked again.
         string[] files = [.. Directory.GetFiles(regionsFolder, "r.*.bin").Where(f => f.EndsWith(".bin", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
         string[] copies = [.. Directory.GetFiles(regionsFolder, "r.*.bin" + Storage.Backup).Where(f => f.EndsWith(".bin" + Storage.Backup, StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+        bool earlier = false;
         foreach (string file in files.Concat(copies))
-            if (RegionFile.Peek(file) is { } head && head.Format > RegionFile.Format) return Swept.Later;
+        {
+            if (RegionFile.Peek(file) is not { } head) continue;
+            if (head.Format > RegionFile.Format) return Swept.Later;
+            // A format no game wrote (0) is a damaged file, which reading sets aside; it says nothing of the version.
+            earlier |= head.Format >= 1 && head.Format < RegionFile.Format;
+        }
+        if (earlier) return Swept.Earlier;
 
         var swept = Swept.Whole;
         foreach (string file in files)

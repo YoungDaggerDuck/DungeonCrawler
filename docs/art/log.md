@@ -3,6 +3,42 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round J: the root stump, a stub cut low (2026-12-17, for the owner)
+
+From the first review of milestone 15 (S3): at the game's size, in the start room with the cut wood taken up, the
+stump of round I read as a golden beetle: its oval cut face a body, two root ends hanging below it legs, and a small
+second stub a head, all in the wood ramp's three lightest tones, brighter than the roots it replaced. Shown, not
+scored; no group's score moved, so nothing was pinned.
+
+- **What was made**: one stub, cut off low. Its face is the wood's middle tone with a ring one step lighter round a
+  dark heart, in a rim of bark; under it a band of bark, lit on its left; at its foot the roots it fed run out sideways
+  along the floor, lit on their tops as the roots are, and do not hang below. No second stub. The glowcap's teal is
+  one ramp now (`Palette.Glowcap`), which the glowcap's caps and the clump's buds both take.
+- **What was seen**: at the game's size beside the roots, the loose stones and the chips, in the film with the drops
+  taken up (`docs/shots/m15/cut-and-taken.png`), it reads as a small cut stump with the roots spreading from it, darker
+  than the roots, as wood cut and weathered is. Enlarged, it is close to a barrel; at the game's size that does not
+  show.
+- **Left for the owner**: whether it reads as what roots leave (`docs/work/m15-growing/owner.md` §3).
+
+## Round I: what grows and comes back (2026-12-17, for the owner)
+
+Milestone 15's four objects, shown and not scored: no reference shows a stump, chips or a plant growing, so each is
+held to every rule (no ink outline, hard edges, no pure black) and shown. No group's score moved (terrain 0.98,
+creatures 0.98, cohesive 1.00); nothing was pinned again.
+
+- **What was made**: a **root stump** (two cut stubs, each a pale ring of cut wood round a darker heart in a rim of
+  bark, with the short ends of root running from them), **stone chips** (a scatter of small chips and grit in the
+  stone's lit tones), a **moss sprout** (a low tuft in the moss's own greens, `Palette.Leaf`, the same as the moss
+  carried), all three flat and painted with the ground; and a **moss clump**, standing: a mound of moss with two
+  closed buds of the glowcap's teal rising from it, dark, before they open into caps that shine. The flat ones step
+  down their ramp in a wall's shadow, as roots do (`Palette.Leaf` joined the ramps).
+- **What was seen, and changed**: the first stump, a checker of light and dark wood, read as a flower or a sun on the
+  clay; redrawn as an ellipse of cut wood with a ring and a dark heart, lower than the roots were, it reads as wood
+  cut flat. In the game (`docs/shots/m15/`), a row of clumps reads as moss come up out of the clay, and the glowcaps
+  that follow are mossdeep's own.
+- **Left for the owner**: the clump's bright green against the clay (it is the moss's own green, as the mossback's
+  and the moss carried are); chips small enough to read as grit, not as stones to take; and the names (`owner.md`).
+
 ## Round H: the structures (2026-12-17, for the owner)
 
 Milestone 13's structures, shown and not scored: they are laid from the tiles' own looks, which the lab already

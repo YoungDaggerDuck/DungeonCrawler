@@ -35,12 +35,15 @@ public static class SaveFormatTests
                 for (int k = 0; k < run && i < Chunk.Area; k++, i++) (tiles[i], states[i]) = (tile, state);
             }
         }
+        // And timers on some of its tiles, in every layer, due early and late (decision 0065).
+        for (int n = random.Below(40); n > 0; n--)
+            chunk.SetTimer(new TileTimer((byte)random.Below(Chunk.Area), (TileLayer)random.Below(Chunk.Layers), random.Below(1 << 30) * (long)random.Between(1, 9000), random.NextUInt()));
         return chunk;
     }
 
     static bool Same(Chunk a, Chunk b)
     {
-        if (a.Cx != b.Cx || a.Cy != b.Cy || a.MadeBy != b.MadeBy) return false;
+        if (a.Cx != b.Cx || a.Cy != b.Cy || a.MadeBy != b.MadeBy || !a.Timers.SequenceEqual(b.Timers)) return false;
         for (int layer = 0; layer < Chunk.Layers; layer++)
             if (!a.Tiles((TileLayer)layer).AsSpan().SequenceEqual(b.Tiles((TileLayer)layer)) ||
                 !a.States((TileLayer)layer).AsSpan().SequenceEqual(b.States((TileLayer)layer))) return false;
@@ -64,7 +67,7 @@ public static class SaveFormatTests
         Array.Fill(rock.Tiles(TileLayer.Ground), Tiles.Named("stone-floor")?.Id ?? (ushort)1);
         Array.Fill(rock.Tiles(TileLayer.Wall), Tiles.Named("stone-wall")!.Id);
         byte[] packed = ChunkRecord.Pack(rock, []);
-        Check.That(packed.Length < 24, $"A chunk of rock packs into a few runs: {packed.Length} bytes for {Chunk.Layers * Chunk.Area} tiles.");
+        Check.That(packed.Length <= 24, $"A chunk of rock packs into a few runs: {packed.Length} bytes for {Chunk.Layers * Chunk.Area} tiles, its timers (none) and what stands in it (nothing) a byte each.");
         Check.That(Same(rock, ChunkRecord.Unpack(packed, 3, 4, RegionNames.Today, out byte[] none)) && none.Length == 0, "And comes back as it was, with nothing kept with it.");
 
         foreach (int cut in new[] { 0, 1, 5, packed.Length - 1 })
@@ -169,6 +172,15 @@ public static class SaveFormatTests
                 w.Write((ushort)id);
                 w.Write((byte)state);
             }
+            // Two timers, each by the file's layer: its objects (fourth in it) and its walls (first).
+            w.Write7BitEncodedInt(2);
+            foreach (var (index, layer, due, lot) in new[] { (5, 3, 1000L, 77u), (9, 0, 2000L, 88u) })
+            {
+                w.Write((byte)index);
+                w.Write((byte)layer);
+                w.Write(due);
+                w.Write(lot);
+            }
             w.Write7BitEncodedInt(0);
         }
         byte[] file = RegionFile.Write(0, 0, 1, new Dictionary<int, byte[]> { [33] = stream.ToArray() }, older);
@@ -178,6 +190,8 @@ public static class SaveFormatTests
         Check.That(chunk.Tiles(TileLayer.Ground).All(t => t == earthWall), "The ground layer is read as the ground, whatever its place in the file.");
         Check.That(chunk.Tiles(TileLayer.Object).All(t => t == torch) && chunk.States(TileLayer.Object).All(s => s == 9), "The objects are today's torches.");
         Check.That(chunk.Tiles(TileLayer.Liquid).All(t => t == Tiles.None), "What was a tile not known any more is nothing.");
+        Check.Equal<TileTimer?>(new TileTimer(5, TileLayer.Object, 1000, 77), chunk.TimerAt(5, TileLayer.Object), "A timer of the file's objects is a timer of today's objects.");
+        Check.Equal<TileTimer?>(new TileTimer(9, TileLayer.Wall, 2000, 88), chunk.TimerAt(9, TileLayer.Wall), "And one of its walls, of today's walls.");
 
         byte[] recoded = ChunkRecord.Recode(read.Records[33], read.Names, 1, 1);
         Check.That(Same(chunk, ChunkRecord.Unpack(recoded, 1, 1, RegionNames.Today, out _)), "Written again, it is in today's ids and reads the same.");
@@ -315,6 +329,8 @@ public static class SaveFormatTests
             ($$"""{ "format": {{WorldJson.Format}}, "begunWith": {{Plan.GenVersion - 1}}, "seed": 1, "save": 3 }""", false),
             ($$"""{ "format": {{WorldJson.Format}}, "begunWith": {{Plan.GenVersion + 1}}, "seed": 1, "save": 3 }""", true),
             ($$"""{ "format": {{WorldJson.Format + 1}}, "begunWith": {{Plan.GenVersion}}, "seed": 1, "save": 3 }""", true),
+            // Milestone 14's: its chunks had no timers (decision 0065).
+            ($$"""{ "format": 2, "begunWith": {{Plan.GenVersion}}, "seed": 1, "save": 3 }""", false),
         ];
         foreach ((string json, bool later) in others)
         {
@@ -330,7 +346,7 @@ public static class SaveFormatTests
             Check.Equal<bool?>(later, saidLater, $"{json} is {(later ? "a later" : "an earlier")} version's: it is not read, and not taken for damaged.");
         }
 
-        foreach (string json in new[] { """{ "format": 2, "seed": 1, "save": 3 }""", """{ "seed": 1, "save": 3, "begunWith": 3 }""", $$"""{ {{Head}}, "clock": 4 }""" })
+        foreach (string json in new[] { $$"""{ "format": {{WorldJson.Format}}, "seed": 1, "save": 3 }""", """{ "seed": 1, "save": 3, "begunWith": 3 }""", $$"""{ {{Head}}, "clock": 4 }""" })
         {
             bool unreadable = false;
             try

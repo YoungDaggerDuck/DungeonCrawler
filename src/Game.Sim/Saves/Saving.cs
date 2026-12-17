@@ -246,7 +246,7 @@ public sealed class Saving : IDisposable
                 foreach (SaveJob.ChunkCopy copy in region.Chunks)
                 {
                     (_, _, int slot) = RegionFile.Place(copy.Cx, copy.Cy);
-                    records[slot] = ChunkRecord.Pack(copy.MadeBy, copy.Tiles, copy.States, copy.Things);
+                    records[slot] = ChunkRecord.Pack(copy.MadeBy, copy.Tiles, copy.States, copy.Timers, copy.Things);
                     chunks.Add((copy.Cx, copy.Cy, copy.Stamp));
                 }
                 // Over a file of a save that did not finish, in place: the copy kept before is the one that

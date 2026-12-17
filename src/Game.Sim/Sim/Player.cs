@@ -43,6 +43,10 @@ public sealed class Player : Being
     // A blow that has begun and not yet landed.
     Swing? swing;
 
+    // The tick this hold of use began, or nothing while use is let go (decision 0066): a held use strikes no tile whose
+    // time began since then (Growth.Began), so that holding on through a cut never clears what it left to grow back.
+    long? heldSince;
+
     /// <summary>Everything the player carries; the first row of its slots is the hotbar.</summary>
     public Bag Bag { get; } = new();
 
@@ -122,7 +126,7 @@ public sealed class Player : Being
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
-            Glow = Glow, Experience = [.. experience], Walked = walked,
+            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince,
         };
     }
 
@@ -148,6 +152,7 @@ public sealed class Player : Being
         for (int i = 0; i < experience.Length; i++)
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
+        heldSince = state.HeldSince;
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -176,7 +181,7 @@ public sealed class Player : Being
     {
         if (Alive) return;
         // Killed: whatever it was doing stops.
-        (DeadFor, Walking, Striding, Target, swing) = (0, false, false, null, null);
+        (DeadFor, Walking, Striding, Target, swing, heldSince) = (0, false, false, null, null, null);
         Deaths++;
     }
 
@@ -188,7 +193,9 @@ public sealed class Player : Being
         StepHits(dt);
         if (!Alive)
         {
-            // It lies where it fell, still pushed by what killed it, and then wakes where it started.
+            // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
+            // with it: a button held through waking begins a new one.
+            heldSince = null;
             Body.Step(s.World, 0, 0, Body.Drag, dt);
             DeadFor += dt;
             if (DeadFor < WakesAfter) return;
@@ -199,6 +206,8 @@ public sealed class Player : Being
         }
 
         if (input.Slot is { } slot && Bag.IsHotbar(slot)) Slot = slot;
+        // A hold of use begins on the first tick it is seen, and ends when it is let go: what it kept off, the next may strike.
+        heldSince = input.UseHeld ? heldSince ?? s.TickNo : null;
 
         // Walking is a push towards where the intents point, never more than full speed whichever way.
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
@@ -278,8 +287,9 @@ public sealed class Player : Being
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
-        // The blow also strikes the tile aimed at, if it is within reach and no creature was hit.
-        if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile) return;
+        // The blow also strikes the tile aimed at, if it is within reach and no creature was hit, unless what is there
+        // began its time during this hold: what the hold left (a stump, chips) waits for a new press.
+        if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile || KeptOff(tile.X, tile.Y)) return;
         Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging));
         if (struck is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
         if (struck != Strike.TooWeak) return;
@@ -290,6 +300,13 @@ public sealed class Player : Being
         Body.VX -= ax / far * Recoil;
         Body.VY -= ay / far * Recoil;
     }
+
+    /// <summary>
+    /// True if a held use leaves a tile alone (decision 0066): what a strike would land on there began its time during
+    /// this hold, so this hold made it (a stump, chips) or it began to grow meanwhile. A new press strikes it.
+    /// </summary>
+    public bool KeptOff(int x, int y) =>
+        heldSince is { } since && s.Digging.TargetAt(x, y) is { } target && s.Growth.Began(target.Layer, x, y) is { } began && began >= since;
 
     void Used(double wait, double towardsX, double towardsY)
     {
