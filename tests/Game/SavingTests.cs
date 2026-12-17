@@ -42,6 +42,9 @@ public static class SavingTests
         {
             s.Mobs.Spawn(Creatures.Mossback, 4.5 * TS, -2.5 * TS);
             s.Mobs.Spawn(Creatures.Mossback, -4.5 * TS, 3.5 * TS);
+            // And critters (decision 0074), which wander by the session's chance and are struck by nothing.
+            s.Mobs.Spawn(Creatures.Motewing, 2.5 * TS, 2.5 * TS);
+            s.Mobs.Spawn(Creatures.Mudhop, -2.5 * TS, -1.5 * TS);
             s.Player.Bag.Add(Items.Moss, 30);
         }
         if (tick == GoFar) player.StandAt(7 * Chunk.Size * TS + 8, 3 * TS + 8);
@@ -125,6 +128,7 @@ public static class SavingTests
             $"The run digs ({wallsDug}), places ({placed}), lands blows ({hits}), shoots ({shotsLoosed}) and takes up what drops ({taken}).");
         Check.That(straight.Keeping.PutAway > 0 && straight.Keeping.BroughtBack > 0, $"And goes far enough for the start room to be put away ({straight.Keeping.PutAway}) and brought back ({straight.Keeping.BroughtBack}).");
         Check.That(straight.Spawning.Came > 0 && straight.Spawning.LetGo > 0, $"Creatures come of themselves ({straight.Spawning.Came}) and are let go ({straight.Spawning.LetGo}).");
+        Check.That(straight.Mobs.All.Count(m => m.Kind.Critter) == 2, "The two critters are in the world at the end, back home, put away and brought back with their chunks.");
         Check.That(planted > 0 && left > 0 && straight.Growth.Fired > 0 && straight.Growth.CaughtUp > 0,
             $"Moss is planted ({planted}), roots or stones are taken ({left}), and things grow ({straight.Growth.Fired} timers fired), some as their chunk came back ({straight.Growth.CaughtUp}).");
         int firedAfterALoad = 0;

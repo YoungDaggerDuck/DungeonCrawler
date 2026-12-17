@@ -46,6 +46,8 @@ What each change added, newest first. Kept up to date with each change.
 - The art lab measures grass and trees against references 02, 05 and 09, and shows every place lit, and the three ways
   a place under the sky may end beside the references (`place-edges.png`). Grass has long soft swaths, blades, tall
   tufts, clover, low leaves and stones; the blossom trees' crowns end in a plum edge. Pinned as round 6.
+- Critters (decision 0074): the motewing, a moth of meadows and groves that flies over water, and the mudhop, a small
+  frog of the banks. Harmless: nothing strikes them and they strike nothing; they wander, keeping to their grounds.
 - The walk into a meadow and out, filmed and heard (`build/shots/places/walk-film.png`, `build/sounds/places/walk.wav`):
   the light rises over six tiles going in and falls over six going out, the wind is heard before the meadow is seen and
   falls silent behind; a meadow's screen is day, a pond's the cave's.

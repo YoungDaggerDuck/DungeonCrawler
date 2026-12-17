@@ -10,6 +10,8 @@ public sealed record BodySounds(string Hurt, string Dies)
     {
         ["player"] = new("hurt.player", "die.player"),
         ["beast"] = new("hurt.beast", "die.beast"),
+        // A critter is never hurt (decision 0074): it has no sound of a body struck.
+        ["critter"] = new("", ""),
     };
 
     /// <summary>The player's.</summary>

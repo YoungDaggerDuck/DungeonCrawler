@@ -34,6 +34,12 @@ public static class FightTests
         }
         foreach (CreatureKind creature in Creatures.All.Skip(1))
         {
+            // A critter strikes nothing (decision 0074): it names no blow.
+            if (creature.Critter)
+            {
+                Check.Equal("", creature.Blow, $"The critter '{creature.Name}' strikes with nothing.");
+                continue;
+            }
             Check.That(Blows.Named(creature.Blow) != null, $"The creature '{creature.Name}' strikes with '{creature.Blow}', which is a blow.");
             if (creature.Drops.Length > 0) Check.That(Items.Named(creature.Drops) != null, $"The creature '{creature.Name}' leaves '{creature.Drops}', which is an item.");
         }

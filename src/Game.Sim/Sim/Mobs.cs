@@ -38,9 +38,10 @@ public sealed class Mobs(GameSession s)
         double half = kind.Radius * World.TS - 1;
         return new Mob
         {
-            Id = id, Kind = kind, Side = Side.Wild, Health = kind.Health, MaxHealth = kind.Health, Armour = kind.Armour,
+            Id = id, Kind = kind, Side = kind.Critter ? Side.Critter : Side.Wild, Health = kind.Health, MaxHealth = kind.Health, Armour = kind.Armour,
             HurtRadius = kind.Radius * World.TS,
-            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half },
+            // A creature that flies crosses what stops only feet: still water and pits, fences (decision 0074).
+            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Flies ? Layers.Edge | Layers.Low : Layers.None },
         };
     }
 

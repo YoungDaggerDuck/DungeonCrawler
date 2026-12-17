@@ -146,9 +146,18 @@ Step 8: felt from the tiles, and the song of daylight.
   (`meadow-north-rim.png`, `RaysDrawn` checked). `docs/shots/places/` (12 pictures, 6.3 MB). `owner.md` carries the
   edge question, the trees, the pond. 595 tests.
 
+- **Reported after step 14** (a256334). A reviewer takes steps 1 to 14 in another worktree; the fix round comes after
+  step 19. Steps 15 to 19 go on here.
+- **Step 15.** Critters in the simulation: `CreatureKind.Critter`, `Flies`, `Keeps`, `Call`; the motewing and the
+  mudhop (`Creatures.KeepsTo`, refused with a sentence for a ground that is none); `Side.Critter`, hostile to none;
+  `Mobs.Make` sets side and crossing; `Idle` never looks for a critter and turns back off its grounds; the family
+  `critter` in `BodySounds`; first figures in `CreatureArt` (shown, unscored, in the lab); a critter names no blow
+  (`FightTests`); `/spawn mo` completes to both. Decision 0074 begun. Tests 43, 44 (`CritterTests`), 45 (the save
+  test plays with a motewing and a mudhop). 597 tests.
+
 ## Next
 
-Stopped after step 14 (the plan's cut) to report to the lead. Then steps 15 to 19: what lives and grows there.
+Step 16: critters come (two purses, the grounds near, the aimed try).
 
 ## Open questions for the lead
 

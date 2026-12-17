@@ -201,7 +201,7 @@ public static class CommandTests
         string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
         Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
-        Check.Equal("/spawn mossback", Completed("/spawn mo"), "After /spawn, only creatures.");
+        Check.Equal("/spawn mossback, /spawn motewing", Completed("/spawn mo"), "After /spawn, only creatures.");
         Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");

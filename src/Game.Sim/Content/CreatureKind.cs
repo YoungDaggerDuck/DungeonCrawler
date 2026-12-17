@@ -48,6 +48,21 @@ public sealed record CreatureKind
     public double RestsFrom { get; init; } = 1;
     public double RestsTo { get; init; } = 3;
 
+    /// <summary>
+    /// A critter (decision 0074): harmless. It never notices, chases or strikes, and nothing strikes it: its side is
+    /// hostile to none. It only wanders, keeping to its grounds.
+    /// </summary>
+    public bool Critter { get; init; }
+
+    /// <summary>True if it flies: its body crosses edges and low things (Body.Crosses), still water and fences.</summary>
+    public bool Flies { get; init; }
+
+    /// <summary>The grounds it keeps to, by name: wandering, it turns back where the ground ahead is none of them. None for anywhere.</summary>
+    public string[] Keeps { get; init; } = [];
+
+    /// <summary>The sound it makes of itself now and then, heard by the client's soundscape; "" for none.</summary>
+    public string Call { get; init; } = "";
+
     /// <summary>The item it leaves when it dies, by name, and how many at most. "" for nothing.</summary>
     public string Drops { get; init; } = "";
     public int DropsUpTo { get; init; } = 1;

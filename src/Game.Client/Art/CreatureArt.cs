@@ -2,7 +2,8 @@
 // the camera, sideways (drawn facing east, mirrored for west) and away. Eyes that shine are its glow picture,
 // so they show in the dark (engine guide §5.10).
 //
-// The mossback is the first: a beetle of the cave with moss on its shell. Its green is far from the clay of
+// The mossback is the first: a beetle of the cave with moss on its shell. The critters of natural places (decision
+// 0074), a motewing and a mudhop, are specks beside it: a few pixels each, as small things are. Its green is far from the clay of
 // the floor, and its eyes are the first thing seen of it.
 //
 // A creature may wear another's figure (CreatureKind.Figure) in tints of its own: its shape is its figure's
@@ -31,12 +32,43 @@ public static class CreatureArt
         { 'k', "#3e1e24" }, { 'K', "#64282a" }, { 'E', Palette.Flame[3] },
     };
 
+    // The motewing's (decision 0074): pale wings with a warm edge, a small brown body.
+    static readonly IReadOnlyDictionary<char, Rgba> MotewingPal = new Pal
+    {
+        { 'W', "#f2ead0" }, { 'w', "#d8c892" }, { 'v', "#b0965e" }, { 'b', "#6e4a38" }, { 'B', "#8a5e44" },
+    };
+
+    // The mudhop's: an olive back lit on top, a pale belly, dark eyes that are not ink.
+    static readonly IReadOnlyDictionary<char, Rgba> MudhopPal = new Pal
+    {
+        { 'g', "#3e5428" }, { 'G', "#5a7432" }, { 'L', "#7c9a42" }, { 'Y', "#c8c08a" }, { 'e', "#2e3a24" }, { 'E', "#d8e0a0" },
+    };
+
     // The palettes, by the name of the creature that wears each.
     static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<char, Rgba>> Palettes = new Dictionary<string, IReadOnlyDictionary<char, Rgba>>
     {
         ["mossback"] = MossbackPal,
         ["cinderback"] = CinderbackPal,
+        ["motewing"] = MotewingPal,
+        ["mudhop"] = MudhopPal,
     };
+
+    // A motewing, wings open, seen from in front, from the side (wings raised over its back) and from behind.
+    static readonly string[] MotewingFront = [".W...W.", "WwW.WwW", "WwvbvwW", ".wvbvw.", "..vBv..", "...b..."];
+    static readonly string[] MotewingSide = ["..WW...", ".WwwW..", ".Wwvw..", "..vwv..", ".bBBbB.", "......."];
+    static readonly string[] MotewingBack = [".v...v.", "WwW.WwW", "WwwbwwW", ".wvbvw.", "..vbv..", "...b..."];
+
+    // A mudhop, squat and round, seen from in front, from the side and from behind.
+    static readonly string[] MudhopFront = [".E....E.", "eGGLLGGe", "gGLLLLGg", "gGYYYYGg", ".gGYYGg.", "g.g..g.g"];
+    static readonly string[] MudhopSide = ["....Ee..", "..gGLLg.", ".gGLLLGg", "gGGYYGg.", "ggGYYgg.", "g..g.g.."];
+    static readonly string[] MudhopBack = ["........", ".gGLLGg.", "gGLLLLGg", "gGLGGLGg", ".gGGGGg.", "g.g..g.g"];
+
+    // A small creature's figure in one of its facings: no glow, a small shadow.
+    static Picture Small(string[] front, string[] side, string[] back, Facing facing, IReadOnlyDictionary<char, Rgba> pal, int shadow)
+    {
+        PixelCanvas colour = Sprites.Sprite(facing switch { Facing.Front => front, Facing.Side => side, _ => back }, pal);
+        return new Picture(colour, colour.Width / 2, colour.Height) { ShadowWidth = shadow };
+    }
 
     static readonly string[] MossbackFront =
     [
@@ -102,6 +134,8 @@ public static class CreatureArt
         return figure switch
         {
             "mossback" => Mossback(facing, pal),
+            "motewing" => Small(MotewingFront, MotewingSide, MotewingBack, facing, pal, 5),
+            "mudhop" => Small(MudhopFront, MudhopSide, MudhopBack, facing, pal, 7),
             _ => throw new ArgumentException($"There is no figure '{figure}' for the creature '{creature.Name}'."),
         };
     }

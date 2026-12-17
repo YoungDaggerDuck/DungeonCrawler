@@ -241,12 +241,13 @@ public static partial class Subjects
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });
         // A creature that wears another's figure in tints of its own (the cinderback) is held to the rules and shown:
-        // its shape is scored through the figure it wears.
+        // its shape is scored through the figure it wears. A critter is shown too.
         foreach (CreatureKind creature in Creatures.All.Where(c => c.Id != Creatures.None))
             foreach (Facing facing in Enum.GetValues<Facing>())
             {
                 var subject = new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true };
-                subjects.Add(creature.Figure.Length > 0 ? Shown(subject) : subject);
+                // A critter (decision 0074) is a speck beside the references' figures: held to the rules and shown.
+                subjects.Add(creature.Figure.Length > 0 || creature.Critter ? Shown(subject) : subject);
             }
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });

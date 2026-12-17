@@ -41,7 +41,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   place gives back) and 0067 (the plant, and luck in yields); milestone 16 decisions 0070 (natural places are
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
-  0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
+  0074 (critters: harmless creatures of natural places; begun), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
   clock: designs, trees that sway; begun).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
@@ -397,6 +397,10 @@ files that show them. A new pattern is written into it in the same pull request.
   with a clear line, or on ground open to the sky, decision 0072; the carried light does not count), never the client's
   `LightField`. A world made by hand is
   played by the tables `Play` is given (`GameSession.Tables`, `Rules`), else the game's.
+- **A critter** (decision 0074, `CreatureKind.Critter`: the motewing and the mudhop) is on `Side.Critter`, which is
+  hostile to none and none to it, so nothing strikes it and it strikes nothing; it is only ever `Idle`, never looks,
+  and turns back where the ground ahead is none it keeps to (`Creatures.KeepsTo`). One that flies crosses water and
+  fences (`Body.Crosses`). It is saved and hashed as any creature, by its kind's name.
 - **Creatures come from rules** (decision 0062): a line of `Content/Spawns.cs` each, resolved once
   (`SpawnRules`, refusing with a sentence). The director (`Sim/Spawning.cs`, last in the tick) beats every 20 ticks
   and tries up to three places drawn from the session's `Random` in a band **30 to 44 tiles from the player**
