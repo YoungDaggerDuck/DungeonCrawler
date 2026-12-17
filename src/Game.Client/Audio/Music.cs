@@ -2,9 +2,11 @@
 // Both pieces are our own, written for this game, and are placeholders for the owner to judge: the cave's is
 // slow and low in D minor, for being underground; the title's is brighter, in G, for beginning. The songs are
 // in Music.Cave.cs and Music.Title.cs. A song is read as the book is made (Engine.Audio's Song), so a slip in
-// one is caught as the game starts, naming the bar.
+// one is caught as the game starts, naming the bar. In a world, the song is the felt biome's (decision 0060): the one
+// its table line names (BiomeKind.Song), or the cave's.
 
 using Engine.Audio;
+using Game.Content;
 
 namespace Game.Audio;
 
@@ -48,6 +50,12 @@ public static partial class Music
             Breath = 0.06, BreathHz = 2800, Corner = 3600, Level = 0.12,
         },
     ];
+
+    /// <summary>
+    /// The song heard where a biome is felt: the one its line names, or the cave's where it names none or nothing is
+    /// felt (null). The name is the table's own string: nothing is made.
+    /// </summary>
+    public static string For(BiomeKind? felt) => felt == null || felt.Song.Length == 0 ? Cave : felt.Song;
 
     /// <summary>Every song, by name, as text.</summary>
     public static IEnumerable<(string Name, string Text)> Songs => [(Title, TitleSong), (Cave, CaveSong)];

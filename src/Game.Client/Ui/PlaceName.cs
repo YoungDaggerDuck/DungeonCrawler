@@ -4,7 +4,7 @@
 // over Fades; the hold keeps a border, which runs along a chunk's edge, from naming the two biomes in turn as the player
 // walks along it. A world is begun where it is, unnamed: the first frame settles on the biome felt there. A place
 // where nothing is felt and no map says (a world made by hand) is named nothing. It keeps no list and makes nothing a
-// frame: a title is the table's own string.
+// frame: a title is the table's own string. The song played follows the same biome, settled the same way (Biome).
 
 using Engine;
 using Game.Sim;
@@ -23,6 +23,12 @@ public sealed class PlaceName
 
     /// <summary>The name showing, or fading: the felt biome's title.</summary>
     public string Text { get; private set; } = "";
+
+    /// <summary>
+    /// The biome settled on, by its place in the tables: the one named last, once felt for Hold seconds running (the
+    /// first frame's at once); -1 for none, or before the first frame. The music follows it (Playing).
+    /// </summary>
+    public int Biome => settled ? named : -1;
 
     /// <summary>True while the name shows, or fades.</summary>
     public bool Showing => left > 0;

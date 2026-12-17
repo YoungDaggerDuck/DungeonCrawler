@@ -464,9 +464,11 @@ decisions 0062 and 0063.
 The simulation says how far from the player things come (`Spawning.Near`); the client keeps every window inside
 that, never the other way round. The camera's scale has a floor that keeps a window with nothing open within
 `Spawning.Shown` tiles of its middle, and the world renderer paints the dark of what is not seen past `Shown` tiles of
-where the player is drawn, for the windows that push the player aside. What is shown of a felt biome (its name) is
-the client's too, worked out each frame from the session and kept on real time.
+where the player is drawn, for the windows that push the player aside; the window and the tests draw the world through
+one door that sets it (`Playing.DrawWorld`). What is shown of a felt biome (its name, its song) is the client's too,
+worked out each frame from the session and kept on real time.
 Shown by: `src/Game.Client/Rendering/Camera.cs` (`Floor`), `WorldRenderer.cs` (`ShownAround`, `ShownOn`, `Darken`),
+`src/Game.Client/Program/Playing.cs` (`DrawWorld`, the song),
 `src/Game.Client/Ui/PlaceName.cs`, `PlaceNameView.cs`, `tests/Game/ViewTests.cs`, `ViewFilmTests.cs`,
 `PlaceNameTests.cs`, decisions 0060 and 0062.
 
@@ -684,7 +686,8 @@ Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `S
 A song is lines of text: settings, chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
 chords (`Song.Parse`), every bar counted and a slip named. A `SongBook` holds the songs and the `Instrument`s
 (numbers, not code), and the mixer plays a song note by note on its music bus, looping it with no seam. Which
-song plays is the soundscape's, by place.
+song plays is the soundscape's, by place: the title's on the title, and in a world the felt biome's
+(`BiomeKind.Song`, `Music.For`), settled as the place's name is (`Playing`, decision 0060).
 Shown by: `src/Engine.Core/Audio/Song.cs`, `Mixer.Music.cs`, `src/Game.Client/Audio/Music.cs`,
 `tests/Engine/SongTests.cs`, `tests/Game/MusicTests.cs`, decision 0044.
 

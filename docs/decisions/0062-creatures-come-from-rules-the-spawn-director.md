@@ -96,7 +96,8 @@ the player? So gameplay is similar in different screens?" The plan for milestone
     interface's scale follows the world's, as it did (`Layout.ScaleFor`). 4:3 and 16:9 windows are drawn as before; a
     window of 32:9 (3840 × 1080) at 5 where it was 4, and a short wide one (1920 × 620) at 3 where it was 2.
   - **Past 28 tiles from where the player is drawn, the world is dark** (`WorldRenderer.ShownAround`, given the
-    player's drawn place by the window; `ShownOn`, the last pass): an art pixel of each of `Palette.Gloom`'s greys,
+    player's drawn place by `Playing.DrawWorld`, which the window and the tests' window shots draw through; `ShownOn`,
+    the last pass): an art pixel of each of `Palette.Gloom`'s greys,
     then `Palette.Void`, what is not seen, as a top's black fades in. With the bag or the crafting window open the
     player is drawn in the strip left of the inventory (decision 0027), and the far side of a window wider than
     about 2:1 shows more than the middle does: that part is dark. With nothing open the dark paints nothing. The

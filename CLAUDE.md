@@ -348,9 +348,11 @@ files that show them. A new pattern is written into it in the same pull request.
   world made by hand is quiet (`Play.Spawning()` turns it on); a script a creature would disturb sets
   `Spawning.Quiet`, and its assertions are never loosened for a spawn. **No window shows the world as far as the
   band:** `Camera.ScaleFor` never goes under `Camera.Floor` (28 tiles each way from the middle, `Spawning.Shown`), and
-  past 28 tiles from where the player is drawn the world is dark (`WorldRenderer.ShownAround`, set by the window and
-  `WindowShots`; a film that sets none is drawn whole). The name of a felt biome come into shows at the top after a
-  second there (`Ui/PlaceName.cs`, in `Layout.Covers`); a world begun is not named.
+  past 28 tiles from where the player is drawn the world is dark (`WorldRenderer.ShownAround`, set by
+  `Playing.DrawWorld`, which the window and `WindowShots` go through; a film that draws the renderer itself is drawn
+  whole). The name of a felt biome come into shows at the top after a second there (`Ui/PlaceName.cs`, in
+  `Layout.Covers` and `Layout.Parts`); a world begun is not named. Its song (`BiomeKind.Song`, "" for the cave's)
+  plays as the name settles (`PlaceName.Biome`, `Music.For`); a song a biome names must be in `Music.Songs`.
 - **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
   grown over a grid of slots by `GrownRule`, the warren; or pieces joined at their doors, `StructurePiece`, the
   barrow), its letters

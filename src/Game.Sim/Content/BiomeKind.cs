@@ -59,8 +59,8 @@ public sealed record BiomeKind
     public FeltRule? Felt { get; init; }
 
     /// <summary>
-    /// The song heard where it is felt, by name; "" for the cave's own (decision 0060). Every biome says "" now: the
-    /// sounds of milestone 11 take it when they come into this line of work, and resolve the name then.
+    /// The song heard where it is felt, by name (the client's Music); "" for the cave's own (decision 0060). Every biome
+    /// of the game says "" now, as there are only two songs; MusicTests checks that each name is a song of the book.
     /// </summary>
     public string Song { get; init; } = "";
 }

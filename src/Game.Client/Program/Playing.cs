@@ -9,7 +9,9 @@
 // they are drawn, so it never steps when they do not; while a window is open they are eased into the part of
 // the window it leaves free, and put there at once on any frame the easing would leave them under it. While
 // paused no tick runs, and none is caught up after.
-// Time let pass at once (/time pass) runs extra ticks a frame until it is over.
+// Time let pass at once (/time pass) runs extra ticks a frame until it is over. The song heard is the felt biome's,
+// as the place's name settles on it (decision 0060): changed only after a second in a new biome, so that a border
+// walked along never plays two songs in turn.
 //
 // A world that is saved (Game.Saves) is saved as it is played: every 45 s of play, on Close, and once as the
 // game pauses, as soon as a save being written has finished if one is. What the player should be told goes into
@@ -75,7 +77,9 @@ public sealed class Playing
         if (sound != null)
         {
             sound.Listen(session);
-            sound.PlaySong(Music.Cave);
+            // The song of where the player begins, which the place's name settles on in the first frame.
+            Player player = session.Player;
+            sound.PlaySong(SongOf(session.Felt.At(Num.FloorToInt(player.Body.X / World.TS), Num.FloorToInt(player.Body.Y / World.TS))));
             Interface.Cue += sound.Ui;
         }
     }
@@ -89,6 +93,7 @@ public sealed class Playing
         // The interface acts first, and says what it took of the input.
         Interface.LayoutFor(View.Width, View.Height);
         Taken taken = Taken = Interface.Update(input, frameSeconds, clipboard);
+        Sound?.PlaySong(SongOf(Interface.Place.Biome));
         if (Interface.PauseBegan)
         {
             // The game is saved once as it pauses; one that is never kept says so, on the console too.
@@ -117,6 +122,9 @@ public sealed class Playing
         Tell();
         return due + passing;
     }
+
+    // The song of a biome by its place in the tables, or the cave's for none.
+    string SongOf(int biome) => Music.For(biome < 0 ? null : Session.Rules.Biomes[biome].Kind);
 
     /// <summary>What the player is told on pausing a world that is never saved (one of --seed).</summary>
     public const string NotKept = "This world is not kept: it was begun with --seed.";

@@ -1,5 +1,6 @@
 // The game's music (engine guide §10): its instruments play at the pitch of their notes, both pieces load and
-// loop without a seam, and the soundscape plays the title's song on the title and the cave's in a world.
+// loop without a seam, and the soundscape plays the title's song on the title and, in a world, the felt biome's (the
+// cave's where it names none).
 
 using Engine.Audio;
 using Engine.Input;
@@ -7,6 +8,7 @@ using Engine.Testing;
 using Game.Art;
 using Game.Audio;
 using Game.Client;
+using Game.Content;
 using Game.Sim;
 
 namespace Tests.Game;
@@ -92,5 +94,52 @@ public static class MusicTests
         Check.Equal(Book.Value.Named(Music.Cave), mixer.SongNow, "And the mixer plays it, the title's fading out.");
         _ = running;
         _ = h;
+    }
+
+    [Test]
+    public static void TheSongIsTheFeltBiomes()
+    {
+        // The game's tables with mossdeep given the title's song, the only other there is: every biome of the game plays
+        // the cave's for now.
+        WorldTables tables = WorldTables.Game with
+        {
+            Biomes = [.. WorldTables.Game.Biomes.Select(b => b.Name == "mossdeep" ? b with { Song = Music.Title } : b)],
+        };
+        var mixer = new Mixer(new SoundBank([]), Book.Value);
+        var scape = new Soundscape(mixer.Bank, mixer, 1);
+        var h = new Hands(NewGame.Start(1, tables: tables), sound: scape);
+        h.Session.Spawning.Quiet = true;
+        Check.Equal(Music.Cave, scape.Song, "At the start, in the hollows, which name no song: the cave's.");
+
+        h.Say("/go mossdeep");
+        h.For(0.9);
+        Check.Equal(Music.Cave, scape.Song, "Under a second in mossdeep, the song has not changed: it settles as the name does.");
+        h.For(0.2);
+        Check.Equal(Music.Title, scape.Song, "After a second there, mossdeep's own song plays.");
+        mixer.Render(new float[Mixer.Block * 2]);
+        Check.Equal(Book.Value.Named(Music.Title), mixer.SongNow, "And the mixer plays it.");
+
+        h.Say("/go start");
+        h.For(1.1);
+        Check.Equal(Music.Cave, scape.Song, "Back at the start, the cave's again.");
+
+        // A world begun in a biome with a song of its own plays it from the first frame.
+        WorldTables hollowsSings = WorldTables.Game with
+        {
+            Biomes = [.. WorldTables.Game.Biomes.Select(b => b.Name == "hollows" ? b with { Song = Music.Title } : b)],
+        };
+        var begun = new Soundscape(mixer.Bank, mixer, 2);
+        _ = new Hands(NewGame.Start(1, tables: hollowsSings), sound: begun);
+        Check.Equal(Music.Title, begun.Song, "A world begun where a song is named plays it at once.");
+    }
+
+    [Test]
+    public static void EveryBiomesSongIsASongOfTheBook()
+    {
+        string[] songs = [.. Music.Songs.Select(song => song.Name)];
+        foreach (BiomeKind biome in WorldTables.Game.Biomes)
+            Check.That(biome.Song.Length == 0 || songs.Contains(biome.Song), $"{biome.Name} names a song of the book, or none: '{biome.Song}'.");
+        Check.Equal(Music.Cave, Music.For(null), "Where nothing is felt, the cave's song.");
+        Check.Equal(Music.Cave, Music.For(WorldTables.Game.Biomes[0] with { Song = "" }), "And where a biome names none.");
     }
 }

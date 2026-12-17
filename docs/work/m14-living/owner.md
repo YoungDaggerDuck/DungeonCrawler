@@ -68,10 +68,13 @@ A second after coming into a biome, its **name shows at the top** in large lette
 world begun is not named. The name follows the biome **felt** there, not the map: walking from mossdeep over the
 map's border into cinderways, it says "Mossdeep" until the ground round the player is mostly basalt and ash.
 
-Not built: a song for each biome (the sounds of milestone 11 are not in this line of work yet; the table has a place
-for it), a tint of the light, an ambience.
+**The music follows the felt biome too** (now that milestone 11's sound is in this line): a biome's line may name a
+song, and a second after coming into it, as its name shows, that song takes over, the one before fading out over two
+seconds. There are only the two placeholder pieces yet, the title's and the cave's, so every biome plays the cave's,
+and the game sounds as it did. Not built: a tint of the light, an ambience.
 
-**Question:** keep the name, and at this size and time? Should a felt biome later bring its own song, light or sound?
+**Question:** keep the name, and at this size and time? Should mossdeep and cinderways each have a song of their own
+(and in what mood), or a light or an ambience?
 
 ## 7. How much makes a place feel like a biome
 

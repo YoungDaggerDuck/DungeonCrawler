@@ -66,9 +66,13 @@ side of it, so a gate's passage through the rimstone would read as the hollows o
     naming the two biomes in turn. A world begun is not named: the first frame settles where it is. Notices move
     under the name while it shows; the name is drawn only where it fits above any open window, and is in
     `Layout.Covers`. A frame of it makes nothing new.
-  - **Its song** (`BiomeKind.Song`, "" for the cave's): every biome says "" now. The sounds of milestone 11 are not
-    in this line of work yet; when they come in, `Soundscape` plays the felt biome's song and the name is resolved and
-    tested then (the plan's test 23).
+  - **Its song** (`BiomeKind.Song`, "" for the cave's), which changes decision 0044's "a world plays `cave`": in a
+    world the song is the felt biome's, settled as the name is (`PlaceName.Biome`: after a second there, so a border
+    walked along never plays two in turn; a world begun plays its place's at once), chosen by `Music.For` and played by
+    `Soundscape.PlaySong`, which goes on with a song already playing. Every biome of the game says "" now, as there are
+    only two songs (the owner's placeholders), so the game sounds as before; `MusicTests` checks that each name is a
+    song of the book, and plays a test's mossdeep with the title's song. (Added in fix round 1, when milestone 11's
+    sound was merged into this line.)
   - Neither a tint of the light nor an ambience by felt biome is built.
 - The session holds the world's tables and resolved rules (`GameSession.Tables`, `Rules`): its plan's, or for a world
   made by hand those a test gives, else the game's.
