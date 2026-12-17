@@ -49,6 +49,7 @@ public static class Biomes
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
             Life = [new() { Creature = "mossback", OneIn = 500 }],
+            Hollows = new() { Count = 3, Smallest = 4, Largest = 7 },
         },
         // Cinderways: narrow winding ways through basalt over ash, with seams of stone, patches of slate, and
         // more pits.
@@ -66,6 +67,7 @@ public static class Biomes
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
             Life = [new() { Creature = "cinderback", OneIn = 350 }],
+            Hollows = new() { Count = 2, Smallest = 3, Largest = 5, PatchOneIn = 3 },
         },
         // The great wall: deeprock without end, which nothing digs. The world's content ends at it, for now.
         new() { Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground" },

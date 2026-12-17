@@ -1,0 +1,197 @@
+// The world's structures resolved for generation (decision 0052): every kind of structure in the tables is looked over
+// once, when a plan is made, after its biomes (BiomeRules.cs), and anything that will not do is refused with a
+// sentence: a name given twice, a biome that is not there or is solid rock, a site counted in the wrong way for its
+// zone, a letter that means nothing, a stamp that is not a rectangle, or one with no door or no place to stand, or a
+// door that is not on its edge. So a structure that will not do fails when the plan is made, never in a chunk.
+
+using Game.Content;
+
+namespace Game.Gen;
+
+public sealed class StructureRules
+{
+    public IReadOnlyList<StructureRule> All { get; }
+
+    /// <summary>The key places, resolved (decision 0054).</summary>
+    public IReadOnlyList<KeyRule> Keys { get; }
+
+    /// <summary>
+    /// How many units of a bearing two key places keep apart beyond their degrees (KeyRule.ApartUnits): two bearings'
+    /// error of 4.1 degrees each (1,493 units) and two tiles' rounding at 100 tiles out (147), rounded up.
+    /// </summary>
+    public const int KeyMargin = 1700;
+
+    /// <summary>Every salt and generator a structure draws with in a plot, by its role name, for the test that none is shared.</summary>
+    public IEnumerable<(string Role, int Salt, int Octaves)> Salts =>
+        All.SelectMany(r => new[] { ($"structures.{r.Kind.Name}", r.Generator, 1), ($"structures.{r.Kind.Name}.plots", r.Roll, 1), ($"structures.{r.Kind.Name}.cost", r.Cost, 1) });
+
+    public StructureRules(WorldTables tables, BiomeRules biomes)
+    {
+        var all = new List<StructureRule>();
+        var names = new HashSet<string>();
+        foreach (StructureKind kind in tables.Structures)
+        {
+            if (!names.Add(kind.Name)) throw Refused($"Two structures are named '{kind.Name}'.");
+            var sites = new List<(int, int, int)>();
+            foreach (StructureSite site in kind.Sites)
+            {
+                int biome = biomes.IndexOf(site.Biome);
+                if (biome < 0) throw Refused($"The structure '{kind.Name}' stands in the biome '{site.Biome}', which there is none of.");
+                if (biomes.Biomes[biome].Open == null) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', which is solid rock.");
+                bool first = biomes.Biomes[biome].Zone == 0;
+                if (first ? site.Count < 1 || site.OneIn != 0 : site.OneIn < 1 || site.Count != 0)
+                    throw Refused(first
+                        ? $"The structure '{kind.Name}' stands in '{site.Biome}', of the first area, so many times (Count at least 1), not one plot in so many."
+                        : $"The structure '{kind.Name}' stands in '{site.Biome}' one plot in so many (OneIn at least 1), not so many times.");
+                sites.Add((biome, site.Count, site.OneIn));
+            }
+            Legend(kind);
+            ushort floor = Tiles.None;
+            if (kind.Floor.Length > 0)
+            {
+                if (Tiles.Named(kind.Floor) is not { Layer: TileLayer.Ground } named)
+                    throw Refused($"The structure '{kind.Name}' has a floor of '{kind.Floor}', which is no ground.");
+                floor = named.Id;
+            }
+            if (kind.Form == StructureForm.Stamp) Stamp(kind);
+            if (kind.Form == StructureForm.Grown) Grown(kind);
+            if (kind.Form == StructureForm.Joined) Joined(kind);
+            // One that stands in plots fits inside a plot by Plots.Reach (Plot.cs), however its form lays it.
+            int room = Plots.Size - 2 * Plots.Reach;
+            if (sites.Any(s => s.Item3 > 0) && Across(kind) > room)
+                throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], Floor = floor });
+        }
+        All = all;
+
+        var keys = new List<KeyRule>();
+        foreach (KeyPlace key in tables.Keys)
+        {
+            int structure = all.FindIndex(r => r.Kind.Name == key.Structure);
+            if (structure < 0) throw Refused($"A key place is the structure '{key.Structure}', which there is none of.");
+            StructureKind kind = all[structure].Kind;
+            int zone = -1;
+            for (int z = 0; z < biomes.Zones.Count; z++)
+                if (biomes.Zones[z].Kind.Name == key.Zone) zone = z;
+            if (zone < 0 || zone + 2 >= biomes.Zones.Count) throw Refused($"The key place '{key.Structure}' stands at the edge of the zone '{key.Zone}', which has no band and no zone beyond it.");
+            if (biomes.Zones[zone + 1].Biomes.Any(b => biomes.Biomes[b].Open != null) || !biomes.Zones[zone + 2].Biomes.Any(b => biomes.Biomes[b].Open != null))
+                throw Refused($"The key place '{key.Structure}' leads from the zone '{key.Zone}' through a band of solid rock into a zone that opens.");
+            List<Door> doors = Door.In(kind.Rows);
+            if (kind.Form != StructureForm.Stamp || kind.Turns || doors.Count != 2 || !doors.Any(d => d.Dy == -1) || !doors.Any(d => d.Dy == 1))
+                throw Refused($"The key place '{key.Structure}' is a stamp that does not turn by itself, with two doors: its way out on its top edge, its way in on its bottom.");
+            // A bearing is within about 4.1 degrees of the true angle, and a tile at the outer door's radius rounds it by
+            // at most another 0.41: two bearings that differ by this many units are Apart degrees apart, door to door.
+            int apart = (int)((long)Math.Clamp(key.Apart, 0, 360) * Bearing.Turn / 360) + KeyMargin;
+            if (key.Count < 0 || key.Apart < 0 || key.Apart >= 360 || (long)key.Count * apart > Bearing.Turn || key.Beyond < 0)
+                throw Refused($"The key place '{key.Structure}' stands so many times, so far apart as fits round a turn with {KeyMargin * 360.0 / Bearing.Turn:0.0} degrees more between each, and ends at least 0 tiles past the band.");
+            keys.Add(new KeyRule(key, structure, zone, apart));
+        }
+        Keys = keys;
+    }
+
+    // The most tiles across or down a kind's form may lay it.
+    static int Across(StructureKind kind) => kind.Form switch
+    {
+        StructureForm.Grown => kind.Grown!.Slots * kind.Grown.SlotSize,
+        StructureForm.Joined => kind.Spread,
+        _ => Math.Max(kind.Rows.Length, kind.Rows[0].Length),
+    };
+
+    /// <summary>The place in the table of the structure of this name, or -1 if there is none.</summary>
+    public int IndexOf(string name)
+    {
+        for (int i = 0; i < All.Count; i++)
+            if (All[i].Kind.Name == name) return i;
+        return -1;
+    }
+
+    // A structure's own letters: each a letter no other is, each layer a tile of that layer or a relative letter of it.
+    static void Legend(StructureKind kind)
+    {
+        var seen = new HashSet<char>();
+        foreach (StructureLetter own in kind.Legend)
+        {
+            if (Letters.Known(own.Letter) || !seen.Add(own.Letter))
+                throw Refused($"The structure '{kind.Name}' adds the letter '{own.Letter}', which is a letter already.");
+            if (own.Wall.Length > 0 && own.Ground.Length > 0)
+                throw Refused($"The structure '{kind.Name}' gives its letter '{own.Letter}' a wall and a ground: a wall stands on its own.");
+            Layer(kind, own.Letter, own.Ground, TileLayer.Ground, "GP");
+            Layer(kind, own.Letter, own.Wall, TileLayer.Wall, "WS");
+            Layer(kind, own.Letter, own.Object, TileLayer.Object, "L");
+        }
+    }
+
+    static void Layer(StructureKind kind, char letter, string part, TileLayer layer, string relative)
+    {
+        if (part.Length == 0 || (part.Length == 1 && relative.Contains(part[0]))) return;
+        if (Tiles.Named(part) is not { } tile) throw Refused($"The structure '{kind.Name}' gives its letter '{letter}' '{part}', which is no tile.");
+        if (tile.Layer != layer) throw Refused($"The structure '{kind.Name}' gives its letter '{letter}' '{part}' as its {layer.ToString().ToLowerInvariant()}, which it is not.");
+    }
+
+    // A stamp: rows of one length, every letter meaning something, one place to stand, and doors on its edge.
+    static void Stamp(StructureKind kind)
+    {
+        string[] rows = kind.Rows;
+        if (rows.Length == 0 || rows[0].Length == 0 || rows.Any(r => r.Length != rows[0].Length))
+            throw Refused($"The stamp '{kind.Name}' is rows of one length.");
+        int width = rows[0].Length, height = rows.Length, stand = 0;
+        List<Door> doors = Door.In(rows);
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                char letter = rows[y][x];
+                if (!Letters.Known(letter) && !kind.Legend.Any(l => l.Letter == letter))
+                    throw Refused($"The stamp '{kind.Name}' has the letter '{letter}', which means nothing.");
+                if (letter == Letters.Go) stand++;
+                if (letter == Letters.Door && !doors.Any(d => d.X == x && d.Y == y))
+                    throw Refused($"The stamp '{kind.Name}' has a door at ({x}, {y}), which is not on its edge, or is at a corner.");
+            }
+        if (stand != 1) throw Refused($"The stamp '{kind.Name}' has one place to stand ('{Letters.Go}'), not {stand}.");
+        if (doors.Count == 0) throw Refused($"The stamp '{kind.Name}' has a door on its edge ('{Letters.Door}').");
+    }
+
+    // A grown structure: a rule, a grid of at least one slot, rooms that fit a slot with their walls, at least one room.
+    static void Grown(StructureKind kind)
+    {
+        if (kind.Grown is not { } rule) throw Refused($"The grown structure '{kind.Name}' says how it grows (Grown).");
+        if (rule.Slots < 1 || rule.Smallest < 1 || rule.Largest < rule.Smallest || rule.Largest > rule.SlotSize - 2)
+            throw Refused($"The grown structure '{kind.Name}' has slots, and rooms from 1 tile across that fit a slot with their walls.");
+        if (rule.FewestRooms < 1 || rule.MostRooms < rule.FewestRooms || rule.LightOneIn < 0 || rule.LifeOneIn < 0)
+            throw Refused($"The grown structure '{kind.Name}' grows at least one room, the fewest first, and holds lights and life one room in so many or none.");
+    }
+
+    // A joined structure: pieces, each rows of one length whose letters mean something, with doors on its edge and
+    // ground inside each; at least one entry, each with one place to stand, and no other piece with one.
+    static void Joined(StructureKind kind)
+    {
+        if (kind.Pieces.Length == 0) throw Refused($"The joined structure '{kind.Name}' has pieces.");
+        if (!kind.Pieces.Any(p => p.Entry)) throw Refused($"The joined structure '{kind.Name}' has a piece to enter by (Entry).");
+        for (int n = 0; n < kind.Pieces.Length; n++)
+        {
+            StructurePiece piece = kind.Pieces[n];
+            string[] rows = piece.Rows;
+            string name = $"Piece {n + 1} of the joined structure '{kind.Name}'";
+            if (rows.Length == 0 || rows[0].Length == 0 || rows.Any(r => r.Length != rows[0].Length)) throw Refused($"{name} is rows of one length.");
+            if (rows[0].Length > kind.Spread || rows.Length > kind.Spread || piece.Weight < 1) throw Refused($"{name} fits the structure's spread, and is chosen at least once in so many.");
+            int stand = 0;
+            for (int y = 0; y < rows.Length; y++)
+                for (int x = 0; x < rows[0].Length; x++)
+                {
+                    char letter = rows[y][x];
+                    if (!Letters.Known(letter) && !kind.Legend.Any(l => l.Letter == letter)) throw Refused($"{name} has the letter '{letter}', which means nothing.");
+                    if (letter == Letters.Go) stand++;
+                }
+            if (stand != (piece.Entry ? 1 : 0)) throw Refused($"{name} has {(piece.Entry ? "one place" : "no place")} to stand ('{Letters.Go}'), not {stand}.");
+            List<Door> doors = Door.In(rows);
+            if (doors.Count == 0 || doors.Count != rows.Sum(r => r.Count(c => c == Letters.Door))) throw Refused($"{name} has doors, each on its edge and none at a corner.");
+            foreach ((int x, int y, int dx, int dy) in doors)
+            {
+                char inside = rows[y - dy][x - dx];
+                bool ground = Letters.Fixed(inside) is { Wall: Tiles.None, Ground: not Tiles.None } || "GPLC@".Contains(inside);
+                if (!ground) throw Refused($"{name} has ground inside its door at ({x}, {y}).");
+            }
+        }
+    }
+
+    static InvalidOperationException Refused(string sentence) => new($"The world's tables will not do: {sentence}");
+}

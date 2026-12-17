@@ -1,5 +1,5 @@
 // A piece of world written as rows of letters: for hand-made rooms that generation stamps in, and for tests,
-// which need small exact worlds.
+// which need small exact worlds. It reads the fixed letters of the one table of letters (Letters.cs):
 //
 //   #  stone wall (on stone ground)      e  earth wall (on earth ground)
 //   .  earth ground                      ,  stone ground
@@ -10,7 +10,8 @@
 //   b  basalt wall (on ash)              h  ash
 //   d  deeprock wall (on rimstone ground) g  a glowcap on loam
 //   (a space)  nothing at all: a pit
-//   any other letter or sign is earth ground, and its place is kept as a mark under that letter
+//   any other letter or sign is earth ground, and its place is kept as a mark under that letter (the letters a
+//   structure lays relative to its biome among them: a text map is laid in no biome)
 //
 // The first row is the northmost, and the first letter of a row the westmost.
 
@@ -43,29 +44,9 @@ public sealed class TextMap
     /// <summary>The one place of a mark that appears once.</summary>
     public (int X, int Y) Mark(char mark) => Marks(mark).Single();
 
-    /// <summary>What one letter stands for, layer by layer.</summary>
-    public static (ushort Ground, ushort Wall, ushort Object) Meaning(char letter) => letter switch
-    {
-        '#' => (Tiles.StoneGround, Tiles.StoneWall, Tiles.None),
-        'e' => (Tiles.EarthGround, Tiles.EarthWall, Tiles.None),
-        '.' => (Tiles.EarthGround, Tiles.None, Tiles.None),
-        ',' => (Tiles.StoneGround, Tiles.None, Tiles.None),
-        't' => (Tiles.EarthGround, Tiles.None, Tiles.Torch),
-        'f' => (Tiles.EarthGround, Tiles.None, Tiles.Fence),
-        'r' => (Tiles.EarthGround, Tiles.None, Tiles.Roots),
-        'o' => (Tiles.EarthGround, Tiles.None, Tiles.LooseStones),
-        'O' => (Tiles.StoneGround, Tiles.None, Tiles.LooseStones),
-        '%' => (Tiles.RimstoneGround, Tiles.RimstoneWall, Tiles.None),
-        ';' => (Tiles.RimstoneGround, Tiles.None, Tiles.None),
-        'k' => (Tiles.Loam, Tiles.MossrockWall, Tiles.None),
-        'j' => (Tiles.Loam, Tiles.None, Tiles.None),
-        'b' => (Tiles.Ash, Tiles.BasaltWall, Tiles.None),
-        'h' => (Tiles.Ash, Tiles.None, Tiles.None),
-        'd' => (Tiles.RimstoneGround, Tiles.DeeprockWall, Tiles.None),
-        'g' => (Tiles.Loam, Tiles.None, Tiles.Glowcap),
-        ' ' => (Tiles.None, Tiles.None, Tiles.None),
-        _ => (Tiles.EarthGround, Tiles.None, Tiles.None),
-    };
+    /// <summary>What one letter stands for, layer by layer: a fixed letter of the table (Letters), else earth ground.</summary>
+    public static (ushort Ground, ushort Wall, ushort Object) Meaning(char letter) =>
+        Letters.Fixed(letter) ?? (Tiles.EarthGround, Tiles.None, Tiles.None);
 
     /// <summary>The letter at a place of the map. Outside it, a space.</summary>
     public char Letter(int x, int y) => y >= 0 && y < rows.Length && x >= 0 && x < rows[y].Length ? rows[y][x] : ' ';

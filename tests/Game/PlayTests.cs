@@ -38,6 +38,10 @@ public static class PlayTests
         Check.Equal(Biomes.All.Length, rules.Biomes.Count, "Every biome of the table is resolved, every name it gives answered.");
         foreach (BiomeKind biome in Biomes.All)
             Check.That(WorldShape.Zones.Any(z => z.Name == biome.Zone), $"The biome '{biome.Name}' is in the zone '{biome.Zone}', which the world's shape has.");
+        Check.Equal(Structures.All.Length, new StructureRules(WorldTables.Game, rules).All.Count, "Every structure of the table is resolved, every name it gives answered.");
+        foreach (StructureKind kind in Structures.All)
+            foreach (StructureSite site in kind.Sites)
+                Check.That(Biomes.Named(site.Biome) != null, $"The structure '{kind.Name}' stands in '{site.Biome}', which is a biome.");
         Check.That(Tiles.Of(Tiles.EarthWall).Health == 150 && Tiles.Of(Tiles.EarthWall).Threshold == 1, "Soft earth has 150 health and a threshold of 1.");
         Check.That(Tiles.Of(Tiles.StoneWall).Health == 445 && Tiles.Of(Tiles.StoneWall).Threshold == 81, "Stone has 445 health and a threshold of 81.");
     }

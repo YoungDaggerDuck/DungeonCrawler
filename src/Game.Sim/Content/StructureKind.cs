@@ -1,0 +1,51 @@
+// A kind of structure: one line of the table in Structures.cs (decisions 0052 and 0053). It is data only, naming other
+// content by string: its form and what defines it, the letters it adds, and where it stands. Generation lays it into
+// a rectangle of letters when it is placed, and every chunk it touches stamps its own part (Game.Gen's Laid, Lay); a
+// new structure is a line here, with no code round it changed.
+//
+// It is written in one table of letters (Game.Gen's Letters): the fixed letters of a text map (TextMap), which mean
+// the same everywhere; letters relative to the biome it is laid in (W its wall, S its seam, G its ground, P its
+// patch, L its light, C a place for a creature); '+' a door on the biome's ground, which a passage joins; '@' where
+// the console's /go stands the player; '?' whatever the cave has there; and the letters of its own Legend. Its
+// Floor, if it names one, is the ground G L C + and @ stand on in place of the biome's.
+
+namespace Game.Content;
+
+public sealed record StructureKind
+{
+    /// <summary>The name tables and the console use: lower case, with dashes. It never changes.</summary>
+    public required string Name { get; init; }
+
+    /// <summary>What the player is shown: the owner names it.</summary>
+    public required string Title { get; init; }
+
+    public required StructureForm Form { get; init; }
+
+    /// <summary>Where it stands, biome by biome, and how often.</summary>
+    public StructureSite[] Sites { get; init; } = [];
+
+    /// <summary>A stamp's rows, the northmost first, all of one length.</summary>
+    public string[] Rows { get; init; } = [];
+
+    /// <summary>True if a stamp may be laid turned and mirrored, in any of eight ways, as its generator chooses.</summary>
+    public bool Turns { get; init; } = true;
+
+    /// <summary>How a grown structure grows.</summary>
+    public GrownRule? Grown { get; init; }
+
+    /// <summary>A joined structure's pieces.</summary>
+    public StructurePiece[] Pieces { get; init; } = [];
+
+    /// <summary>How far across or down a joined structure may spread, in tiles.</summary>
+    public int Spread { get; init; } = 40;
+
+    /// <summary>
+    /// The ground its own floors are of, by a ground tile's name: what its G, L, C, '+' and '@' stand on. The biome's
+    /// ground if it names none (a structure of stone, such as the gate, names stone, so that where the player stands
+    /// is not a square of the biome's earth in its floor).
+    /// </summary>
+    public string Floor { get; init; } = "";
+
+    /// <summary>Letters of its own, beside the table's.</summary>
+    public StructureLetter[] Legend { get; init; } = [];
+}

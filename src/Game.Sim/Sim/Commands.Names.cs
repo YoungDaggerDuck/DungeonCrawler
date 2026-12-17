@@ -52,9 +52,9 @@ public sealed partial class Commands
     /// <summary>
     /// The lines a line typed so far could be completed to, by its last word: a command's name after the /;
     /// after a command, what that command takes there (an item for /give, a creature for /spawn, what /find
-    /// knows, a biome to stand in or the start for /go, "pass" for /time, a command for /help), and nothing where
-    /// it takes a number or nothing more. In the table's order, each once. The biomes are the plan's, from the
-    /// tables it was made with; a cave not made from a plan has none.
+    /// knows, a biome to stand in, a structure or the start for /go, "pass" for /time, a command for /help), and
+    /// nothing where it takes a number or nothing more. In the table's order, each once. The biomes and structures are
+    /// the plan's, from the tables it was made with; a cave not made from a plan has none.
     /// </summary>
     public static IReadOnlyList<string> Complete(string line, Plan? plan)
     {
@@ -75,8 +75,9 @@ public sealed partial class Commands
             {
                 "give" => ItemNames.Select(k => k.Name),
                 "spawn" => CreatureNames.Select(k => k.Name),
-                "find" => TileNames.Concat(CreatureNames).Concat(ItemNames).Select(k => k.Name).Concat(BiomesOf(plan).Select(b => b.Name)).Append("chamber").Append("start"),
-                "go" => BiomesOf(plan).Where(b => b.Open != null).Select(b => b.Name).Append("start"),
+                "find" => TileNames.Concat(CreatureNames).Concat(ItemNames).Select(k => k.Name).Concat(BiomesOf(plan).Select(b => b.Name))
+                    .Concat(StructuresOf(plan).Select(k => k.Name)).Append("chamber").Append("start"),
+                "go" => BiomesOf(plan).Where(b => b.Open != null).Select(b => b.Name).Concat(StructuresOf(plan).Select(k => k.Name)).Append("start"),
                 "time" => ["pass"],
                 "help" => All.Select(c => c.Name),
                 _ => [],
@@ -87,6 +88,8 @@ public sealed partial class Commands
 
     // The biomes of the tables a plan was made with: none for a cave not made from one.
     static IEnumerable<BiomeKind> BiomesOf(Plan? plan) => plan?.Rules.Biomes.Select(b => b.Kind) ?? [];
+
+    static IEnumerable<StructureKind> StructuresOf(Plan? plan) => plan?.Structures.All.Select(r => r.Kind) ?? [];
 
     /// <summary>The names of the kinds whose name or title begins with what was typed, in the table's order, each once.</summary>
     public static IReadOnlyList<string> Begun(string typed, IEnumerable<(ushort Id, string Name, string Title)> kinds)

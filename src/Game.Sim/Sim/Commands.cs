@@ -21,8 +21,8 @@ public sealed partial class Commands(GameSession s)
         ("give", "/give <item> [count]", "Puts 1 to 999 of an item into your bag. What does not fit lies at your feet."),
         ("spawn", "/spawn <creature> [count]", "Brings 1 to 20 creatures onto open ground near where you aim, never under you."),
         ("time", "/time, or /time pass <count>[s or m]", "Says how long the world has been played, or lets up to ten minutes pass at once while you stand still."),
-        ("find", "/find <tile, creature, item, chamber, biome or start>", "Says where the nearest one in the cave about you is, or the nearest ground of a biome, and marks it for a while."),
-        ("go", "/go <biome, x y, or start>", "Takes you to open ground in the middle of a biome, or near a place given in tiles, or back to the start."),
+        ("find", "/find <tile, creature, item, chamber, biome, structure or start>", "Says where the nearest one in the cave about you is, the nearest ground of a biome, or the nearest structure and whether it is as it was made, and marks it for a while."),
+        ("go", "/go <biome, structure, x y, or start>", "Takes you to open ground in the middle of a biome, to the nearest structure of a kind, near a place given in tiles, or back to the start."),
         (GlowStore.Name.ToLowerInvariant(), $"/{GlowStore.Name.ToLowerInvariant()} [amount]", $"Says how much {GlowStore.Name} you have, or sets it, from 0 to {GlowStore.Most:0}."),
         ("help", "/help [command]", "Lists the commands, or says more of one."),
     ];

@@ -1,5 +1,6 @@
-// The map of a seed's world (decision 0047; --overview): a pixel to a tile, each in its kind's colour, with the
-// names of the biomes written at their middles. At each biome's middle the map shows that biome's colours.
+// The map of a seed's world (decision 0047; --overview): a pixel to a tile, each in its kind's colour, every structure
+// outlined, with the names of the biomes written at their middles. At each biome's middle the map shows that biome's
+// colours.
 
 using Engine.Graphics;
 using Engine.Testing;
@@ -8,6 +9,7 @@ using Game.Content;
 using Game.Gen;
 using Game.Rendering;
 using Game.Ui;
+using Game.Worlds;
 
 namespace Tests.Game;
 
@@ -43,6 +45,7 @@ public static class OverviewTests
                 WorldMap.ColourOf(biome.WallGround, biome.Wall, Tiles.None).Packed,
                 WorldMap.ColourOf(biome.Ground, Tiles.None, Tiles.None).Packed,
                 WorldMap.ColourOf(Tiles.None, Tiles.None, Tiles.None).Packed,
+                WorldMap.Mark.Packed,
             };
             if (biome.SeamWall != Tiles.None) colours.Add(WorldMap.ColourOf(biome.SeamGround, biome.SeamWall, Tiles.None).Packed);
             if (biome.PatchGround != Tiles.None) colours.Add(WorldMap.ColourOf(biome.PatchGround, Tiles.None, Tiles.None).Packed);
@@ -61,6 +64,15 @@ public static class OverviewTests
                 Check.That(own >= all * wanted, $"At the middle of {biome.Kind.Name} ({x}, {y}) the map shows its colours ({own} of {all}).");
             }
         }
+
+        // Every structure generation placed is outlined, in a colour no tile has.
+        List<Laid> placed = plan.PlacedIn(-r, -r, r - 1, r - 1);
+        Check.That(placed.Count >= 10, $"The map's world holds structures ({placed.Count}).");
+        foreach (Laid laid in placed)
+            Check.Equal(WorldMap.Mark.Packed, map.GetPacked(laid.X + r, laid.Y + r), $"The {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y}) is outlined on the map.");
+        foreach (TileKind kind in Tiles.All)
+            Check.That(WorldMap.ColourOf(kind.Layer == TileLayer.Ground ? kind.Id : Tiles.EarthGround, kind.Layer == TileLayer.Wall ? kind.Id : Tiles.None, kind.Layer == TileLayer.Object ? kind.Id : Tiles.None).Packed != WorldMap.Mark.Packed,
+                $"No tile is the colour of a structure's outline ({kind.Name}).");
 
         // With the names written over it: each name's letters are there, at each middle.
         var named = new PixelCanvas(map.Width, map.Height);

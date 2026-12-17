@@ -26,8 +26,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
   0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
   (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
-  biome) and 0051 (what it may cost). Worlds of another version are refused (0050, which changes 0024's newer
-  worlds).
+  biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
+  (gates).
+  Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
   the references show of walls, picture by picture, and what is drawn in each case.
@@ -72,7 +73,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
   opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
-  `/go -83 112` near a place in tiles, `/go start` back). Escape shuts what is open, else pauses (and saves);
+  `/go barrow` to the nearest barrow, `/go -83 112` near a place in tiles, `/go start` back). Escape shuts what is open, else pauses (and saves);
   leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
@@ -84,7 +85,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   saved every 45 s of play, on pausing, on leaving for the title and on closing. `--continue` goes past the
   title as Continue does; `--seed n` plays a fresh world of that seed at once, never saved.
   Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (a map of the seed's world, a pixel to a
-  tile, its biomes named; seed 1 if none), `--help`. With no screen on Linux, start it as
+  tile, its biomes named and its structures outlined; seed 1 if none), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
 - A test is a public static method marked `[Test]`, or `[GpuTest]` for one that takes the `Renderer2D`.
   Checks are `Check.That(ok, "…")` and `Check.Equal(expected, actual, "…")`, the message a sentence saying
@@ -251,8 +252,11 @@ files that show them. A new pattern is written into it in the same pull request.
   hashed with `Hash.Text`, never `GetHashCode`, which changes from run to run. The golden worlds (`GenTests`: their tiles and what `Life.In` puts in their chunks) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
   prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
-- **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
-  rules test says so if a chamber cannot be walked to.
+- **A passage is laid only where it can be walked** (`Gen/Joining.cs`, decision 0053): every tile of its centre line
+  and both tiles beside each diagonal step are ones the Ways pass opens for it (`Plan.PassageOpens` in the first
+  area: not its closing edge, a tile off the start room and off what a structure writes; in a plot, ground plots plan
+  and off its structures), its bend inside the caller's bounds. A place no bend joins is left to the pick (a first-area
+  chamber is joined tile by tile instead). `ReachTests` walks every passage of 200 whole worlds end to end.
 - **The interface acts first, and its changes to the world are orders** (decisions 0027, 0028). Positions come
   only from `Layout`; the interface shows the bag through `Orders.Preview`; an order runs at the start of the
   next tick, so a test that clicks steps a frame before it looks. Bag slots 0 to 9 are the hotbar. A press
@@ -272,9 +276,13 @@ files that show them. A new pattern is written into it in the same pull request.
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands. It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
-  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam.
-- **Generation is version 6** (decisions 0037, 0046, 0047, 0049): the first area with its roots and loose
-  stones from the rock beside them; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
+  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam. These fixed letters are one table
+  (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
+  laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
+  there, after a grep shows no test map uses it as a mark.
+- **Generation is version 29** (decisions 0037, 0046, 0047, 0049, 0052 to 0054): the first area with its roots and
+  loose stones from the rock beside them, two shrines, placed by cost and joined to its passages, and two gates at
+  its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
   field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
   borders; the great wall of deeprock without end. Generation runs on the main thread (decision 0051): a chunk's
@@ -300,6 +308,43 @@ files that show them. A new pattern is written into it in the same pull request.
   `tests/Support/TestTables.cs`, tables of kinds the game already has. Every start room holds four roots and five loose stones,
   just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
   recipes over 600 seeds.
+- **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
+  grown over a grid of slots by `GrownRule`, the warren; or pieces joined at their doors, `StructurePiece`, the
+  barrow), its letters
+  and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
+  gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the
+  `Lay` pass stamps every placed structure into each chunk it touches, after the plan's torches and before the start
+  room, which is laid last. Nothing lies loose inside a structure but on its `?`. Where structures stand is decided
+  from the seed alone before any chunk asks (decision 0053: the first area's by the plan, by cost, `Plan.Sites.cs`,
+  their doors joined by `Joining`), and the plan's lists (`Plan.Placed`) say what was placed, never what is there
+  now. A `C` is a place for a creature, kept for milestone 14's spawner and guardians; the creature it holds is the
+  biome's native one (`BiomeRule.Native`), resolved in `BiomeRules` and nowhere else, put there by `Life.In` when its
+  chunk is first made, after the plan's creatures and before the biome's life rules. `/go` and `/find` take a
+  structure's name too (`Commands.Structures.cs`): the nearest of its kind that generation placed, within five plots;
+  `/find` says when its tiles are not as it laid them.
+- **Past the first area the world is planned in plots** (decision 0053, `Plots`, `Plot`): squares of 64 tiles, each
+  from the seed and its place alone: doors on its edges that both neighbours agree on, its biome's hollows, passages
+  joining them, bends inside it, and the structures that stand in its biome by plots (`StructureSite.OneIn`: a shrine
+  in one plot of mossdeep in six, a warren in one of cinderways in three, a barrow in one of mossdeep in four), each inside it by `Plots.Reach`; nothing reaches more than `Plots.Reach` (4) past
+  its edge, so a chunk asks at most four. `Plan.PlacedIn` lists what was placed in a rectangle, the plan's and the
+  plots'. The plan keeps them as a cache (`Plan.Plots`) that is never saved, never iterated and never decides anything:
+  `Generation` plans a few a tick ahead of the chunks that need them, and a chunk is made in its turn whatever is
+  planned (no chunk of the walk plans one in its own turn: `Generation.PlannedInTurn`). A test forgets them every tick
+  (`Plan.ForgetPlots`) and plays the same game. The Ways pass opens what they plan, never in a band. The golden rules
+  check laid tiles against their letters.
+- **Every structure and gate is reached by walking and digging what a stone pick breaks** (decision 0053, the
+  owner's rule): a structure may stand behind rock, never behind rimstone (but a gate's seal) or deeprock. Before each
+  door is a clearing and round each structure bays that touch it in a few places, never opening a pocket it walls in
+  (`Gen/Clearing.cs`: the plan's `Clearings`, a plot's, and `Laid.Hugs`; the numbers by feel in
+  `docs/work/m13-structures/owner.md`); a structure fits only where its
+  doors' clearings are ground that opens. `ReachTests` makes 200 whole worlds (more if `REACH_SEEDS` asks) a few at a time side by side and
+  searches them (`tests/Support/Reach.cs`, the one flood fill the tests share, digging at a cost): nothing past the
+  band with the seals whole, everything with them broken, every door's clearing open. A structure may name a floor of
+  its own (`StructureKind.Floor`: the gate and the barrow are stone) for its ground letters.
+- **Key places are lines in a table** (decision 0054, `KeyPlace`, `WorldTables.Keys`): the gates, placed by the plan
+  first (`Plan.Keys.cs`) at bearings the seed draws, turned to face out, their outer door in the band; their way out
+  (`Key.Way`) is the one way the Ways pass opens through a band, and the plot it ends in joins its end. A gate's seal
+  of rimstone is the one `%` across its way (the owner may have it open now: one letter).
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name
@@ -321,8 +366,8 @@ files that show them. A new pattern is written into it in the same pull request.
   world has open now; the ground it asks generation for has room to walk (`ChunkGen.OpenNear(…, Commands.GoRoom)`,
   400 tiles), never a pocket of rock and pits; the camera is put on the player at once after any jump past 16
   tiles (`Camera.JumpsPast`). The nearest tile to a place is always `Engine.Nearest`'s, one rule; `/find` of a
-  biome (`BiomeMap.NearestOf`) looks a few tiles apart far out, so it is nearest to within that gap.
-  `/find` of a biome reads only the map.
+  biome (`BiomeMap.NearestOf`) looks a few tiles apart far out, so it is nearest to within that gap, and reads only
+  the map.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.
 - **The simulation reads intents, never a key.** A test of the simulation is `new Play(map)` and steps by

@@ -8,7 +8,7 @@
 //   2  Cave     the biome's rock and floor, and whether its noise leaves the tile open (Cave.cs)
 //   3  Ways     the plan's chambers and passages open what they cover (Ways.cs)
 //   4  Pits     a few pits in the cave's own pockets (Pits.cs)
-//   5  Lay      the plan's torches, then the start room as it is written (Lay.cs)
+//   5  Lay      the plan's torches, then its structures as they were laid, then the start room as it is written (Lay.cs)
 //   6  Loose    what lies loose, from the walls of the four tiles beside it (Loose.cs)
 // The first five read nothing past their tile: Cell runs them. Loose reads its four neighbours, as the first five
 // left them, worked out again by the same pure functions and never read from the world: so Make works out the
