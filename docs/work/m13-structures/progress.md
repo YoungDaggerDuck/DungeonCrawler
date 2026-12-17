@@ -2,7 +2,7 @@
 
 ## Now
 
-Fix round 1 done and pushed; waiting for the second look.
+Fix round 2 done and pushed; the pull request's description written (draft).
 
 ## Done
 
@@ -116,9 +116,16 @@ Fix round 1 done and pushed; waiting for the second look.
     strip along its straight sides: asked in `owner.md`).
   - Mutations, each failing its test: 16, in `answers-1.md`. 437 tests green (`ReachTests` 39 s of 133).
 
+- Fix round 2 (`review-2.md`: no must, 2 shoulds, 5 nits; answered in `answers-2.md`): **generation version 29**.
+  S7 0053's figures. S8 a plot's work counted (`BiomeMap.Asked`, `Plot.TilesTested`), not timed. The warren's ditch
+  (N12, the lead's ask): the ground all round gave way to a few bays, hollows against a structure's edge at hashed
+  places (`Laid.Bays`); never in a pocket it walls in (N13, `Laid.Shuts`); a door on the floor inside it (N14: the gate's
+  way out on rimstone); N15 answered in 0054; N16 `structure.md`. `REACH_SEEDS` raises the whole-world seeds. Six new
+  mutations each fail their test. Pictures again; looked at.
+
 ## Next
 
-The second look.
+The owner's look, and the merge.
 
 ## Open questions for the lead
 

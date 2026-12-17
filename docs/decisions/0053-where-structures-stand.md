@@ -52,19 +52,19 @@ tiles, and key places (the gates) at bearings.
   and/or around them to look more 'alive' and natural with people being there"). Before each door whose way out is
   ground that opens there (all but a gate's way out) is a clearing: a blob of radius 3 round the tile 3 out of the
   door and a lobe of radius 2 a step further and 2 to one side (the side hashed from the door with the salt
-  `clearings`). And round what a structure writes, bays (`Laid.Hugs`, `Clearing.AroundAt`): ground within a
-  distance of its walls is open, the distance 0.25 tiles and 3 more or less by a noise of 9 tiles a wave (salt
-  `clearings.bays`), with the edge's wander on top; so the ground opens only where the noise rises, in hollows against
-  its walls up to four tiles deep that touch it in a few places, the rock coming up to it between (at first it was
-  1.5 tiles and 1.5 more or less, which ran as a ditch along a warren's straight sides: the second look). Bays open a
-  structure's `?` only where they reach its edge, never a pocket it walls in. The clearings are chambers, which the
-  Ways pass opens as it opens the plan's (in the first area) and a plot's hollows; the bays it asks of each structure
-  near a tile; both are wandered by the same noise, so neither is a disc nor a frame, and the structure is laid over
-  them. A structure fits only where its door's clearing is ground that opens: the tiles out to it and every tile round
-  its middle. Caves may come near a structure without joining it. The numbers are by feel, in `owner.md`.
-  `ReachTests` checks every door's clearing is open, three tiles out and round, and that of the tiles within two of
-  what a structure writes, but those it walls in, at least 0.56 are open on the mean and 0.08 round every one (0.61
-  and 0.12, measured; with caves alone, 0.50 and 0.05).
+  `clearings`). And round it a few bays (`Laid.Bays`, `Clearing.BaysOf`): hollows of radius 2 or 3, one to every 24
+  tiles of its edge (one at least), each at a place along the edge hashed from the structure and the seed (salt
+  `clearings.bays`), its middle one or two tiles out; so they touch it in a few places and the rock comes up to it
+  between them. (At first the ground was open all round, 1.5 tiles on the mean, which ran as a ditch along a warren's
+  straight sides, lined with loose stones: the second look.) A bay opens a structure's `?` only where it reaches its
+  edge, never a tile it writes nor a pocket it walls in (`Laid.Shuts`). The clearings are chambers in the plan's or
+  the plot's list, the bays the structure's own (`Laid.Hugs`); the Ways pass opens both as it opens chambers and
+  hollows, wandered by the same noise, so none is a disc, and the structure is laid over them. A structure fits only
+  where its door's clearing is ground that opens: the tiles out to it and every tile round its middle. Caves may come
+  near a structure without joining it. The numbers are by feel, in `owner.md`. `ReachTests` checks every door's
+  clearing is open, three tiles out and round, and every bay whose middle is ground there (17,611 in 200 worlds);
+  `StructureTests` that bays open 0.05 to 0.35 of the tiles beside structures' walls (0.17), and that no run of open
+  ground along a side is longer than 16 tiles (13).
 - **Past the first area the world is planned in plots** (`Gen/Plots.cs`, `Gen/Plot.cs`): squares of 64 tiles
   (`Plots.Size`, four chunks: the model's piece of 64 survives as the unit of planning; the chunk stays the unit of
   making). A plot is planned from the seed and its place alone, by a generator of its own,
@@ -105,9 +105,10 @@ tiles, and key places (the gates) at bearings.
   finds its way with a plan of its own, so the session's plots are planned as it comes to them: no chunk it makes has
   to plan a plot in its own turn (`Generation.PlannedInTurn`, 0; with no planning ahead it is not), and no tick plans
   more than two. A plot's work is counted, not timed (a time flakes on a busy or slow machine, and a test run alone
-  runs cold): over 2,000 plots of the ring none asks the biome map for more than twice its tiles (`BiomeMap.Asked`;
-  919 at most, 175 on the mean) nor its joining tests more than 10,000 tiles for passages (`Plot.TilesTested`; 1,081
-  at most, 195 on the mean); about 0.05 ms a plot warm, printed for the eye. Plots are
+  runs cold): over 2,000 plots of the ring, the tiles a plot asks of the biome map (`BiomeMap.Asked`; 175 on the mean,
+  919 at most) and those its joining tests for passages (`Plot.TilesTested`; 195 and 1,081) are held to about twice
+  that (350 and 2,000; 400 and 2,500), so a change that doubles a plot's work is seen, and the bounds are raised on
+  purpose with generation when they must be; about 0.05 ms a plot warm, printed for the eye. Plots are
   planned ahead for every chunk waiting, also one the keeper will bring back: which those are is known only by
   reading region files, which a tick must not wait for, and a plot planned that nothing uses costs a few hundredths of
   a millisecond.

@@ -508,8 +508,8 @@ What joins places in generation is one function (`Joining.Join`), given the tile
 Ways pass opens there, off what is laid over it) and the bounds of its bends. It takes the first bend that can be
 walked, and never lays one that something would cut; a place it cannot join is left for the player to dig to, never
 behind what no pick of the time breaks. The clearings before a structure's doors (`Clearing`) are chambers like any
-other; the bays round it are asked of the structure itself, a distance from what it writes that a noise raises and
-lowers (`Laid.Hugs`); the same pass opens both. The test of reaching is a search over whole worlds that may dig at a cost (`tests/Support/Reach.cs`,
+other in the plan's or the plot's list; the bays round it, a few hollows against its edge, are the structure's own
+(`Laid.Bays`, asked by `Laid.Hugs`, which never opens a pocket it walls in); the same pass opens both. The test of reaching is a search over whole worlds that may dig at a cost (`tests/Support/Reach.cs`,
 the one flood fill the tests share, over worlds and over letters), many worlds made side by side, each from its own
 plan, and checked in order.
 Shown by: `src/Game.Sim/Gen/Joining.cs`, `Clearing.cs`, `Plan.cs` (`PassageOpens`), `Plot.cs`, `tests/Support/Reach.cs`,

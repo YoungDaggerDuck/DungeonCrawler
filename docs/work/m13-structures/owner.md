@@ -56,10 +56,10 @@ being there etc." So (decision 0053, `src/Game.Sim/Gen/Clearing.cs`), every numb
 - **Before every door, a clearing**: a blob of radius **3** round the tile **3** out of the door, and a smaller lobe of
   radius **2** a step further out and **2** to one side. Its edge wanders as a hollow's does (up to **1.1** tiles out
   or in), so it is never a disc. A gate has one before its hall's door, none on its way out.
-- **Round what it writes, bays**: hollows against its walls where a noise of long waves (**9** tiles) rises, up to
-  four tiles deep, the rock coming up to its walls between them: ground within **0.25** tiles of its walls, **3** more
-  or less by the noise, and the edge's wander on top. (A first try, 1.5 tiles all round, ran as a ditch along a
-  warren's straight sides, lined with loose stones.) A pocket a structure walls in stays rock. Measured: of the ground
-  within two tiles of a structure, **0.61** is open on the mean (**0.50** with caves alone).
+- **Round it, a few bays**: hollows of radius **2** or **3** against its edge, one to every **24** tiles of it, each
+  a tile or two out, at places hashed from the structure; the rock comes up to it between them. (A first try opened
+  the ground all round, which ran as a ditch along a warren's straight sides, lined with loose stones.) A pocket a
+  structure walls in stays rock. Measured: bays open about **0.17** of the ground beside structures' walls, and no run
+  of it along a side is longer than **13** tiles.
 - `artlab-structures.png`, `warren-1-door.png` and `map-1.png` show them. **More open, less, or only before the door?
   Should some structures be left with no passage to them on purpose, so that you dig to them?**

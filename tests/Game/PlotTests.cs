@@ -198,15 +198,13 @@ public static class PlotTests
         }
         Console.WriteLine($"  planning a plot: {asked.Average():0} tiles of the map asked on the mean, {asked.Max()} at most; " +
             $"{tested.Average():0} tiles tested for passages on the mean, {tested.Max()} at most; {watch.Elapsed.TotalMilliseconds / 2000:0.000} ms a plot (not held)");
-        Check.That(asked.Max() <= MostAsked, $"No plot asks the biome map for more than {MostAsked} tiles ({asked.Max()}).");
-        Check.That(tested.Max() <= MostTested, $"No plot's joining tests more than {MostTested} tiles ({tested.Max()}).");
+        Check.That(asked.Average() <= MeanAsked && asked.Max() <= MostAsked, $"A plot asks the biome map for at most {MeanAsked} tiles on the mean and {MostAsked} at most ({asked.Average():0}, {asked.Max()}).");
+        Check.That(tested.Average() <= MeanTested && tested.Max() <= MostTested, $"A plot's joining tests at most {MeanTested} tiles on the mean and {MostTested} at most ({tested.Average():0}, {tested.Max()}).");
     }
 
-    // What a plot may ask at most: each of its tiles once for ground (its joining's memo), its doors' edges, and for each
-    // kind of structure, each place tried, its rectangle's edge and its doors' clearings; with room to spare.
-    const int MostAsked = 2 * Plots.Size * Plots.Size;
-
-    // What its joining may test at most: a few places, each joined by the first bend from the nearest place that goes
-    // clear, mostly the first tried, along lines no longer than a plot's side: ten times the most of these 2,000 (1,081).
-    const int MostTested = 10_000;
+    // About twice what these 2,000 plots do (asked 175 on the mean and 919 at most, tested 195 and 1,081; generation 29),
+    // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be: each
+    // tile at most once for ground (the joining's memo), its doors' edges, each structure's tries and clearings; and a
+    // few places, each joined by the first bend from the nearest place that goes clear, mostly the first tried.
+    const int MeanAsked = 350, MostAsked = 2_000, MeanTested = 400, MostTested = 2_500;
 }
