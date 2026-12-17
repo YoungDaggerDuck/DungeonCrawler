@@ -18,6 +18,7 @@ stops work").
 
 ## Next
 
+- 17 December, evening: the batch m11 to m16 is done, PRs 13 to 19 ready with CI green. The owner's review pack (one page: progress, 60 numbered questions with pictures, the meadow film and sounds) went to the owner; their answers come back as numbers in the chat. Waiting on the owner: the answers, and a word on merging 13 to 19 in order.
 - m13's review 3 left one nit for the next change to generation: the first bay of a structure draws its place,
   distance and radius from one hash (`Clearing.BaysOf`). m16 changes generation, so its builder takes it.
 - Sound (m11) is in the line since m14's fix round 1 (merge 7d65e11).
