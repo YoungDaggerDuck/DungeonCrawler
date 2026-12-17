@@ -393,6 +393,39 @@ public static class WorldRendererTests
     }
 
     [GpuTest]
+    public static void ATreeAtTheScreensEdgeDoesNotPop(Renderer2D renderer)
+    {
+        // A broad tree is four tiles across (decision 0078): its crown reaches two tiles and more from its trunk. One
+        // whose trunk stands two tiles off the left of the view, or the right, still shows its crown in the view: what
+        // stands is gathered WorldRenderer.SideMargin tiles past the view either side. With a margin of one the crown is
+        // not there until the trunk's tile is, and pops in as the player walks.
+        var art = new ArtLibrary();
+        var rows = new string[12];
+        for (int y = 0; y < rows.Length; y++) rows[y] = new string('^', 20);
+        World world = new TextMap(rows).ToWorld();
+        world.SetTile(TileLayer.Object, 6, 8, Tiles.LeafTree);
+        world.SetTile(TileLayer.Object, 13, 8, Tiles.LeafTree);
+        using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false };
+        PixelCanvas whole = Render(renderer, worldRenderer, new View(20 * TS, 12 * TS, 1, 0, 0));
+        // The view between the two trunks: its first tile the second past the first trunk's, its last the second before the other's.
+        int left = 8 * TS, wide = 4 * TS;
+        PixelCanvas between = Render(renderer, worldRenderer, new View(wide, 12 * TS, 1, left, 0));
+        Repo.SaveShot("meadow/tree-at-the-edge.png", Pixels.Enlarged(Pixels.Row(4, whole, between), 2));
+        world.SetTile(TileLayer.Object, 6, 8, Tiles.None);
+        world.SetTile(TileLayer.Object, 13, 8, Tiles.None);
+        PixelCanvas bare = Render(renderer, worldRenderer, new View(wide, 12 * TS, 1, left, 0));
+        int crown = 0;
+        for (int y = 0; y < between.Height; y++)
+            for (int x = 0; x < wide; x++)
+            {
+                Check.That(between.GetPacked(x, y) == whole.GetPacked(left + x, y), $"The view between two trees shows at ({x}, {y}) what the whole view shows there.");
+                if (between.GetPacked(x, y) != bare.GetPacked(x, y)) crown++;
+            }
+        Check.That(crown > 300, $"The crowns of trees whose trunks stand two tiles off either side reach into the view ({crown} pixels).");
+        Check.That(WorldRenderer.SideMargin * TS >= ObjectArt.BroadWidth / 2, "The side margin is as wide as half the broadest picture that stands.");
+    }
+
+    [GpuTest]
     public static void ACrownSwaysByTheClockAndNothingIsBakedAgain(Renderer2D renderer)
     {
         var art = new ArtLibrary();
@@ -411,9 +444,13 @@ public static class WorldRendererTests
         Check.That(apart, "Two trees side by side sway out of step.");
 
         // Every frame of every design: the same trunk under its crown, the crown a pixel across from frame to frame.
-        var sheet = new PixelCanvas((2 * ObjectArt.TreeDesigns + 1) * (ObjectArt.TreeWidth + 4) + 4, (ObjectArt.TreeHeight + 4) * (ObjectArt.SwayFrames + 1) + 4);
+        ushort[] thatSway = [Tiles.BlossomTree, Tiles.LeafTree, Tiles.Greatfern];
+        int sheetWide = 4 + thatSway.Sum(k => ObjectArt.Designs(k) * (ObjectArt.Paint(k, 0).Width + 4));
+        int rowHigh = thatSway.Max(k => ObjectArt.Paint(k, 0).Height) + 4;
+        var sheet = new PixelCanvas(sheetWide, rowHigh * (ObjectArt.SwayFrames + 1) + 4);
         sheet.Fill(Rgba.Hex("#5caa3f"));
-        foreach (ushort kind in new[] { Tiles.BlossomTree, Tiles.LeafTree, Tiles.Greatfern })
+        int column = 4;
+        foreach (ushort kind in thatSway)
         {
             int designs = ObjectArt.Designs(kind);
             for (int d = 0; d < designs; d++)
@@ -427,14 +464,14 @@ public static class WorldRendererTests
                         for (int x = 0; x < p.Width; x++)
                             Check.That(p.Colour.GetPacked(x, y) == middle.Colour.GetPacked(x, y), $"Frame {f} of design {d} of the {Tiles.Of(kind).Name} has the same trunk foot ({x}, {y}).");
                     if (f != 1) Check.That(!Pixels.Equal(p.Colour, middle.Colour), $"Frame {f} of design {d} of the {Tiles.Of(kind).Name} moves its crown.");
-                    int col = kind == Tiles.BlossomTree ? d : kind == Tiles.LeafTree ? ObjectArt.TreeDesigns + d : 2 * ObjectArt.TreeDesigns;
-                    sheet.DrawImage(p.Colour, 4 + col * (ObjectArt.TreeWidth + 4), 4 + f * (ObjectArt.TreeHeight + 4));
+                    sheet.DrawImage(p.Colour, column, 4 + f * rowHigh + rowHigh - 4 - p.Height);
                 }
+                column += middle.Width + 4;
             }
         }
         for (int d = 0; d < ObjectArt.TreeDesigns; d++)
-            sheet.DrawImage(ObjectArt.Paint(Tiles.BareTree, d).Colour, 4 + d * (ObjectArt.TreeWidth + 4), 4 + ObjectArt.SwayFrames * (ObjectArt.TreeHeight + 4));
-        Repo.SaveShot("places/trees.png", Pixels.Enlarged(sheet, 4));
+            sheet.DrawImage(ObjectArt.Paint(Tiles.BareTree, d).Colour, 4 + d * (ObjectArt.TreeWidth + 4), 4 + ObjectArt.SwayFrames * rowHigh + rowHigh - 4 - ObjectArt.TreeHeight);
+        Repo.SaveShot("places/trees.png", Pixels.Enlarged(sheet, 3));
 
         // What stands in a meadow and at a skywell's water, each design, beside a figure and the reeds, on grass.
         var standing = new List<PixelCanvas> { art.Figure(FigureLook.Player, Facing.Front), ObjectArt.Paint(Tiles.Reeds, 0).Colour };

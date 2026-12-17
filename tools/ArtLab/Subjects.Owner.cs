@@ -77,7 +77,7 @@ public static partial class Subjects
         setting.Blend = BlendMode.SourceOver;
         if (thing.ShadowWidth > 0)
         {
-            PixelCanvas shadow = art.Shadow(thing.ShadowWidth);
+            PixelCanvas shadow = art.Shadow(thing);
             setting.DrawImage(shadow, footX - shadow.Width / 2, top + thing.Height - shadow.Height / 2);
         }
         setting.DrawImage(thing.Colour, left, top);

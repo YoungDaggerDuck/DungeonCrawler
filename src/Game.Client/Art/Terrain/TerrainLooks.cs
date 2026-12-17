@@ -100,7 +100,7 @@ public static class TerrainLooks
     /// How much bare earth shows through grass: more where the day does not reach (the fringe of a place, where the
     /// grass thins) than under the sky. It is the one thing in which grass and grass under the sky differ.
     /// </summary>
-    public const int GrassBare = 640, SkyGrassBare = 100;
+    public const int GrassBare = 640, SkyGrassBare = 50;
 
     static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
     {

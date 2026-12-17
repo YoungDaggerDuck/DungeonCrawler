@@ -37,7 +37,7 @@ ground**, so no other ground moves (`MeadowArtTests.OtherGroundsAreAsTheyWere` h
   ground of the tile the middle lies in must be of this material, and that ground's `Bare` in 1,024 of the places hold
   a patch; none where clover has grown thick over the middle. A patch reaches at most 23 pixels from its middle, so
   that tile is within the two the painter reads. `Bare` is the one thing in which grass (640: the fringe of a place,
-  3.4 % earth) and grass under the sky (100: 0.5 %) differ, and because a patch is its middle's, one lying across the
+  3.4 % earth) and grass under the sky (50: 0.3 %, a patch to a screen or so) differ, and because a patch is its middle's, one lying across the
   line between the two is not cut along it.
   - Three ways were tried first and dropped: a threshold on a smooth field gave specks ("droppings") beside its blobs; a
     slow gate over a quicker field gave slivers along the gate's contour; a patch decided by each pixel's own tile was

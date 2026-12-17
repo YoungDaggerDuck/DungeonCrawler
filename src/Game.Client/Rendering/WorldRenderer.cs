@@ -49,6 +49,12 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>What stands is drawn this many tiles past the view: tall things south of it reach up into it.</summary>
     public const int NorthMargin = 2, SouthMargin = 6;
 
+    /// <summary>
+    /// And this many tiles past it either side: a broad tree's crown reaches two tiles and more from its trunk (decision
+    /// 0078), so a tree whose trunk is off the side of the view still shows its crown in it.
+    /// </summary>
+    public const int SideMargin = 3;
+
     /// <summary>How fast a torch's flame goes through its frames, in frames a second.</summary>
     public const double FlameRate = 9;
 
@@ -253,9 +259,9 @@ public sealed class WorldRenderer : IDisposable
         StampsMade = 0;
         int s = view.S;
 
-        // The tiles that can show: the view, a tile either side, and the margins north and south for what stands.
+        // The tiles that can show: the view, and the margins for what stands, either side and north and south.
         double north = view.Top - NorthMargin * TS, south = view.Bottom + SouthMargin * TS;
-        int tx0 = Num.FloorToInt(view.Left / TS) - 1, tx1 = Num.FloorToInt(view.Right / TS) + 1;
+        int tx0 = Num.FloorToInt(view.Left / TS) - SideMargin, tx1 = Num.FloorToInt(view.Right / TS) + SideMargin;
         int ty0 = Num.FloorToInt(north / TS), ty1 = Num.FloorToInt(south / TS);
         int cx0 = Num.FloorDiv(tx0, Chunk.Size), cx1 = Num.FloorDiv(tx1, Chunk.Size);
         int cy0 = Num.FloorDiv(ty0, Chunk.Size), cy1 = Num.FloorDiv(ty1, Chunk.Size);
@@ -288,7 +294,7 @@ public sealed class WorldRenderer : IDisposable
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
                 Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
                 if (picture.ShadowWidth <= 0) continue;
-                PixelCanvas shadow = art.Shadow(picture.ShadowWidth);
+                PixelCanvas shadow = art.Shadow(picture);
                 // Under its foot: the middle of the tile across, and where its picture ends down the screen.
                 renderer.DrawImage(shadow, view.TileX(obj.X) + (TS / 2 - shadow.Width / 2) * s,
                     view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shadow.Height / 2) * s, shadow.Width * s, shadow.Height * s);
@@ -630,7 +636,7 @@ public sealed class WorldRenderer : IDisposable
     /// </summary>
     public bool PaintAhead(in View view, double movingX, double movingY)
     {
-        int cx0 = Num.FloorDiv(Num.FloorToInt(view.Left / TS) - 1, Chunk.Size) - 1, cx1 = Num.FloorDiv(Num.FloorToInt(view.Right / TS) + 1, Chunk.Size) + 1;
+        int cx0 = Num.FloorDiv(Num.FloorToInt(view.Left / TS) - SideMargin, Chunk.Size) - 1, cx1 = Num.FloorDiv(Num.FloorToInt(view.Right / TS) + SideMargin, Chunk.Size) + 1;
         int cy0 = Num.FloorDiv(Num.FloorToInt(view.Top / TS) - NorthMargin, Chunk.Size) - 1, cy1 = Num.FloorDiv(Num.FloorToInt(view.Bottom / TS) + SouthMargin, Chunk.Size) + 1;
         double midX = (cx0 + cx1) / 2.0, midY = (cy0 + cy1) / 2.0;
         (int X, int Y)? best = null;

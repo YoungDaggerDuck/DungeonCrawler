@@ -218,10 +218,12 @@ public static class DaylightTests
             renderer.End();
         }
         Check.Equal(0, worldRenderer.StampsMade, "Daylight is no stamp: a still view under the sky makes none.");
-        // The tiles that can show: 30 across and a tile either side; the 17 down with the margins for what stands, 2 north and
-        // 6 south, 25 here. Then the light's margin of four all round.
-        Check.Equal((33 + 2 * WorldRenderer.LightMargin, 25 + 2 * WorldRenderer.LightMargin), (worldRenderer.Light.Width, worldRenderer.Light.Height),
+        // The tiles that can show: the 31 the view touches across and the side margin for what stands either side (three:
+        // a broad tree's crown, decision 0078); the 17 down with the margins north and south, 2 and 6, 25 here. Then the
+        // light's margin of four all round: 45 by 33, where it was 41 by 33 with a side margin of one.
+        Check.Equal((31 + 2 * WorldRenderer.SideMargin + 2 * WorldRenderer.LightMargin, 25 + 2 * WorldRenderer.LightMargin), (worldRenderer.Light.Width, worldRenderer.Light.Height),
             "The field is the tiles that can show and a margin of four all round.");
+        Check.That(worldRenderer.Light.Width * worldRenderer.Light.Height <= 45 * 33, "A screen's light field is no more than 45 tiles by 33.");
         Console.WriteLine($"    a 16:9 view of 480 by 270: a light field of {worldRenderer.Light.Width} by {worldRenderer.Light.Height} tiles");
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 240; i++)

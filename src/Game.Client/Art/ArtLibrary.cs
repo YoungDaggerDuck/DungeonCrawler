@@ -26,7 +26,7 @@ public sealed class ArtLibrary
     readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
     readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
     readonly Dictionary<string, PixelCanvas> marks = [];
-    readonly Dictionary<int, PixelCanvas> shadows = [];
+    readonly Dictionary<(int Width, int Height), PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
     readonly PixelCanvas[] petals = [.. Enumerable.Range(0, ObjectArt.PetalLooks).Select(ObjectArt.Petal)];
     readonly Dictionary<(int Length, int Width, Rgba Colour), PixelCanvas> rays = [];
@@ -91,7 +91,7 @@ public sealed class ArtLibrary
             {
                 Picture unmirrored = Creature(kind, facing, frame: frame);
                 picture = new Picture(Sprites.Mirrored(unmirrored.Colour), unmirrored.Width - 1 - unmirrored.OriginX, unmirrored.OriginY,
-                    unmirrored.Glow == null ? null : Sprites.Mirrored(unmirrored.Glow)) { ShadowWidth = unmirrored.ShadowWidth };
+                    unmirrored.Glow == null ? null : Sprites.Mirrored(unmirrored.Glow)) { ShadowWidth = unmirrored.ShadowWidth, ShadowHeight = unmirrored.ShadowHeight };
             }
             creatures[(kind, facing, mirrored, frame)] = picture;
             Painted++;
@@ -170,12 +170,15 @@ public sealed class ArtLibrary
     /// <summary>A petal in the air (decision 0076), one of ObjectArt.PetalLooks, painted once.</summary>
     public PixelCanvas Petal(int look) => petals[(look % petals.Length + petals.Length) % petals.Length];
 
-    /// <summary>The soft shadow on the ground under something that stands, for a thing this many pixels wide.</summary>
-    public PixelCanvas Shadow(int width)
+    /// <summary>The soft shadow on the ground under a picture that stands (its ShadowWidth and ShadowHigh).</summary>
+    public PixelCanvas Shadow(Picture of) => Shadow(of.ShadowWidth, of.ShadowHigh);
+
+    /// <summary>The soft shadow on the ground under something that stands, for a thing this many pixels wide; so high, or half that if not said.</summary>
+    public PixelCanvas Shadow(int width, int height = 0)
     {
-        if (!shadows.TryGetValue(width, out PixelCanvas? picture))
+        if (height <= 0) height = Math.Max(3, width / 2);
+        if (!shadows.TryGetValue((width, height), out PixelCanvas? picture))
         {
-            int height = Math.Max(3, width / 2);
             picture = new PixelCanvas(width, height);
             double cx = width / 2.0, cy = height / 2.0;
             for (int y = 0; y < height; y++)
@@ -186,7 +189,7 @@ public sealed class ArtLibrary
                     if (d <= 1) picture.SetPixel(x, y, Palette.Ink.WithAlpha((byte)(d < 0.45 ? 120 : 70)));
                 }
             }
-            shadows[width] = picture;
+            shadows[(width, height)] = picture;
             Painted++;
         }
         return picture;

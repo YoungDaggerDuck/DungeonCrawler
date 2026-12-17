@@ -5,7 +5,7 @@ are after steps 3, 6, 12 and 15, and the end.
 
 ## Now
 
-Step 3: the broad tree. Then the first point for review.
+**At the first point for review** (after step 3). Next is step 4, strewing by rules (generation version 80).
 
 ## Done
 
@@ -28,10 +28,23 @@ Step 3: the broad tree. Then the first point for review.
   `GrassAndGrassUnderTheSkyRunIntoEachOther`, `TheGrassSheet`), each mutated and seen to fail. 619 tests.
   - Not as the plan wrote it: bare earth is whole patches by a cell, decided by the tile under each patch's middle
     (within the two tiles read), not a lattice field blended by `Bare`: a field gave specks and slivers, and a
-    per-pixel `Bare` cut patches along the line between the two grasses. `Bare` is of 1,024 (640 and 100), not 26 and
+    per-pixel `Bare` cut patches along the line between the two grasses. `Bare` is of 1,024 (640 and 50), not 26 and
     6. Teeth are by the place along an edge, not by cells of two by two, which left holes. Patches are off for
     grass (the blotches take their place). The turfed rock's lightest tone is a little darker, to stand off the new
     grass. Look at: `build/shots/meadow/grass.png`, `build/artlab/meadow.png`, `owner.png`.
+- **Step 3.** The broad tree (decision 0078). `Palette.Canopy`, `Bark`; `ObjectArt.Crowns.cs` (`PaintCrown`,
+  `BroadLumps`, `PaintTrunk`, `PaintBough`, `PaintFootGrass`); `leaf-tree` 76 by 80, six designs, three frames;
+  `WorldRenderer.SideMargin` 3 (the overview too); `Picture.ShadowHeight`. Round 10 pinned: owner 0.84. Tests:
+  `MeadowArtTests.ATreeIsFourTilesAcross`, `ACrownIsMostlyShade`, `ACrownIsLitAlongItsTop`, `NoTwoDesignsAreAlike`;
+  `WorldRendererTests.ATreeAtTheScreensEdgeDoesNotPop` (seen to fail at a margin of 1). 624 tests. Generation is
+  still version 63.
+  - Not as the plan wrote it: a lump is a rosette of eight leaves, not a round with points along its underside; a
+    lump shades the one behind for three rows, not two; the crown's holes are filled with its dark inside; designs 3
+    to 6 are grown from the two seeds (turned, stretched, jittered), not by rows; the trunk is 10 wide and flares over
+    9 rows with a square, not a power of 2.2 (no power is taken). `DaylightTests` holds the light field at 45 by 33.
+  - Look at: `build/artlab/owner.png` (the tree rows on top), `build/artlab/meadow.png`,
+    `build/shots/places/trees.png`, `build/shots/meadow/grass.png`, `build/shots/meadow/tree-at-the-edge.png`,
+    `build/shots/places/meadow-alive.png`.
 
 ## Next
 

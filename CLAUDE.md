@@ -43,8 +43,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
   clock: designs, trees that sway; and what natural places give back); milestone 17 decisions 0077 (the owner's own
-  pictures of a meadow may be followed closely, and only they are matched) and 0079 (grass: clover in drifts, blotches,
-  flecks, bare earth in whole patches, an edge of blades; adds to 0013).
+  pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
+  pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
+  drifts, blotches, flecks, bare earth in whole patches, an edge of blades; adds to 0013).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -241,6 +242,13 @@ files that show them. A new pattern is written into it in the same pull request.
   never by a cell of two by two, which leaves holes). A patch of earth is whole: its middle's tile says whether it is
   there (`Earth`), so it is never cut along the line between grass and grass under the sky, which differ in `Bare`
   alone. A test tells a clover leaf from a blade by `TerrainPainter.GrassAt`, not by its tone.
+- **The meadow's trees are painted by one painter, from lumps** (decision 0078, `ObjectArt.Crowns.cs`): `PaintCrown`
+  lays lumps back to front, each a rosette of leaves lit from the upper left, a lump shading the one behind, the edge
+  of the whole dark only where it faces down or right and a rim of light where it faces up or left. A dark ring all
+  round is an outline: `MeadowArtTests.ACrownIsLitAlongItsTop`. A design is grown from a design number
+  (`BroadLumps`), never written out, and a new one is grown from a whole crown, or it has a gap in its middle. Nothing
+  there takes an angle: leaves are found by slopes. A broad tree is 76 by 80, so what stands is gathered
+  `WorldRenderer.SideMargin` (3) tiles either side of the view, or crowns pop in at the screen's edge.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes; run it then (`python3 -I
   tools/artlab/prepare_references.py`) and commit the parts with `parts/cut.json`, or a test says the parts are not

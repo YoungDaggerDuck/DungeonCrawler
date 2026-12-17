@@ -232,7 +232,7 @@ public static partial class Subjects
         subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
         // The meadow's tree in leaf, held to the rules and shown (it is scored beside the owner's own, above); and the
         // greatfern, held to the rules and shown (review 1, M2).
-        for (int design = 0; design < ObjectArt.TreeDesigns; design++)
+        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
             subjects.Add(Shown(new Subject($"tree-leaf-{design + 1}", "terrain", "tree", art.Object(Tiles.LeafTree, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));
         foreach (Facing facing in Enum.GetValues<Facing>())

@@ -1,6 +1,6 @@
 // The trees of natural places (ObjectArt.cs is the hub; decision 0076): the blossom tree, the bare tree it becomes when
-// its blossoms are gathered, the meadow's lone tree in leaf (the blossom tree's trunks under a crown of leaf), and the
-// skywell's greatfern, a scaled trunk under arching fronds lit from the upper left. Each is drawn at true size from a line of action, never from
+// its blossoms are gathered, and the skywell's greatfern (the meadow's trees, as the owner drew them, are in
+// ObjectArt.Crowns.cs), a scaled trunk under arching fronds lit from the upper left. Each is drawn at true size from a line of action, never from
 // circles and never as mirrored halves (engine guide §6): a trunk that leans and bends, and a crown of a few uneven
 // masses whose edges are clumps of blossom, lit from the upper left, each mass a sphere of light with its shaded
 // underside, its edge a darker rose and never ink.
@@ -56,34 +56,6 @@ public static partial class ObjectArt
         Trunk(colour, d, bare: false);
         Crown(colour, d.Crown, frame - 1, Palette.Blossom, 0x7EE0 + d.Split);
         return new Picture(colour, TreeWidth / 2, TreeHeight + 2) { ShadowWidth = 20 };
-    }
-
-    /// <summary>
-    /// A meadow's lone tree in leaf, one of TreeDesigns, in one of SwayFrames: a blossom tree's trunk and boughs under a
-    /// crown of leaf, its masses' edges clumped as leaves are, lit from the upper left. It stands and stops feet.
-    /// </summary>
-    public static Picture LeafTree(int design, int frame)
-    {
-        var colour = new PixelCanvas(TreeWidth, TreeHeight);
-        TreeDesign d = TreeDesignsTable[design % TreeDesigns];
-        Trunk(colour, d, bare: false);
-        Crown(colour, d.Crown, frame - 1, Foliage, 0x1EAF + d.Split, lift: 0.2);
-        return new Picture(colour, TreeWidth / 2, TreeHeight + 2) { ShadowWidth = 20 };
-    }
-
-    /// <summary>How far a tree's leaf is muted from the leaf ramp towards the grey of its own lightness.</summary>
-    public const double FoliageMuted = 0.2;
-
-    // A tree's leaf: the leaf ramp muted towards grey (FoliageMuted), as reference 09's green trees are less saturated
-    // than grass (the lab's round M: 63 % against 43 to 61 % at full leaf).
-    static readonly Rgba[] Foliage = [.. Palette.Leaf.Select(c => Muted(c, FoliageMuted))];
-
-    // A colour moved a share of the way towards the grey of its own lightness.
-    static Rgba Muted(Rgba c, double share)
-    {
-        double grey = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
-        byte To(byte v) => (byte)Math.Round(v + (grey - v) * share);
-        return new Rgba(To(c.R), To(c.G), To(c.B));
     }
 
     /// <summary>A tree whose blossoms were gathered (decision 0076): the same trunk, its boughs bare, a few buds. It stops feet.</summary>

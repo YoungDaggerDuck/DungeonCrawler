@@ -91,6 +91,9 @@ win. `docs/work/m17-meadow-art/plan.md` §1 and §2 hold every measurement; in s
 - **Grass** (decision 0079) is B's warm green (`Palette.Meadow`), mottled with small dark blotches and flecked with
   tiny bloom, with A's clover in drifts of fat three-leaved leaves, a little bare earth showing through in whole
   patches, and an edge of blades, lit from the upper left, wherever it meets lower ground.
+- **A crown** (decision 0078) is lumps of leaf, each a rosette of pointed leaves round a lit middle, laid like
+  shingles with dark between; about half of it is shade. Its edge is dark only where it faces down or right, and a rim
+  of light where it faces up or left: never a ring. A trunk flares into roots and forks under the crown.
 - The lab sets each thing of ours beside the owner's (`owner.png`) and a screen beside theirs (`meadow.png`).
 
 ## The rules

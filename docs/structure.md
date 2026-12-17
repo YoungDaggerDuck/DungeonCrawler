@@ -223,6 +223,17 @@ Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.c
 `Palette.cs`, named by ramp and step. A figure is parts laid on a fixed frame, in three facings.
 Shown by: `src/Game.Client/Art/Sprites.cs`, `ObjectArt.cs`, `FigureArt.cs`.
 
+### A big thing that grows is painted by rule, from a design number
+
+A tree is too big and comes in too many designs to write out as rows of letters. Its crown is a list of lumps, grown
+from a design number by a rule (`ObjectArt.BroadLumps`), and one painter lays them (`PaintCrown`): each a rosette of
+leaves lit from the upper left, back to front, a lump shading the one behind, the whole crown's edge dark only away
+from the light. The trunk, its boughs and the grass at its foot are painters of their own (`PaintTrunk`, `PaintBough`,
+`PaintFootGrass`). Everything is whole numbers, square roots and slopes, so a picture is the same on every machine.
+The painter gives back each pixel's tone, which is what tests measure a crown by. Other things that grow (the
+meadow's other trees, its bushes) use the same painters with numbers of their own.
+Shown by: `src/Game.Client/Art/ObjectArt.Crowns.cs`, `tests/Game/MeadowArtTests.cs`, decision 0078.
+
 ### Baked, and equal to made fresh
 
 The still world is painted once into baked chunks and drawn from them every frame. A change marks the tiles

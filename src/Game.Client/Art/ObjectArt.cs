@@ -411,7 +411,7 @@ public static partial class ObjectArt
         Picture painted = Design(kind, rest / Mirrors(kind), frame);
         if (!mirrored) return painted;
         return new Picture(Sprites.Mirrored(painted.Colour), painted.Width - 1 - painted.OriginX, painted.OriginY,
-            painted.Glow == null ? null : Sprites.Mirrored(painted.Glow)) { ShadowWidth = painted.ShadowWidth };
+            painted.Glow == null ? null : Sprites.Mirrored(painted.Glow)) { ShadowWidth = painted.ShadowWidth, ShadowHeight = painted.ShadowHeight };
     }
 
     static Picture Design(ushort kind, int design, int frame) => kind switch
@@ -474,7 +474,8 @@ public static partial class ObjectArt
     {
         Tiles.Flowers => FlowerDesigns,
         Tiles.FlowerStems => 2,
-        Tiles.BlossomTree or Tiles.BareTree or Tiles.LeafTree => TreeDesigns,
+        Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
+        Tiles.LeafTree => LeafTreeDesigns,
         Tiles.Bush => BushDesigns,
         Tiles.Boulder => BoulderDesigns,
         Tiles.TallGrass => TallGrassDesigns,

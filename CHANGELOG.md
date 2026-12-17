@@ -17,6 +17,11 @@ What each change added, newest first. Kept up to date with each change.
   next to none under the sky), and an edge of blades, toothed and lit from the upper left, where grass meets loam,
   earth, silt, water or a pit. It is one grass: the glade's, the grove's and the skywell's change with the meadow's.
   No other ground moves, and a test holds a hash of them.
+- The broad tree in leaf as the owner drew it (decision 0078): four tiles across (it was 36 by 44, it is 76 by 80), a
+  crown of thirteen lumps of leaf, each a rosette lit from the upper left with dark between, lit along its top edge and
+  never ringed; a trunk that flares into roots and forks under the crown; six designs grown by rule, swaying as
+  before. New ramps, `Canopy` and `Bark`. What stands is gathered three tiles either side of the view, so a crown does
+  not pop in at the screen's edge.
 
 ### Milestone 16: natural places (built; in review)
 

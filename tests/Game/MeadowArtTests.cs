@@ -257,4 +257,104 @@ public static class MeadowArtTests
             }
         Repo.SaveShot("meadow/grass.png", Pixels.Column(8, Pixels.Row(8, ground, lit), Pixels.Enlarged(lit, 3)));
     }
+
+    // ---- The broad tree (decision 0078) ----
+
+    // A design's crown alone, in its middle frame: its tones, −1 where there is none, in a picture of the tree's size.
+    static (int[] Tone, int Width, int Height) CrownOf(int design)
+    {
+        var canvas = new PixelCanvas(ObjectArt.BroadWidth, ObjectArt.BroadHeight);
+        return (ObjectArt.PaintCrown(canvas, ObjectArt.BroadLumps(design), 0, Palette.Canopy, 0x1EAF + design * 53), canvas.Width, canvas.Height);
+    }
+
+    [Test]
+    public static void ATreeIsFourTilesAcross()
+    {
+        // The owner's broad trees are 70 by 68, 80 by 80 and 55 by 72 at two picture pixels to an art pixel: four tiles
+        // across. Ours was 36 by 44.
+        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
+        {
+            (int[] tone, int width, int height) = CrownOf(design);
+            int x0 = width, x1 = -1;
+            for (int at = 0; at < tone.Length; at++)
+                if (tone[at] >= 0) (x0, x1) = (Math.Min(x0, at % width), Math.Max(x1, at % width));
+            Picture tree = ObjectArt.Paint(Tiles.LeafTree, design * ObjectArt.SwayFrames + 1);
+            int top = 0;
+            while (!Enumerable.Range(0, tree.Width).Any(x => tree.Colour.GetPixel(x, top).A > 0)) top++;
+            Console.WriteLine($"    broad tree {design + 1}: its crown {x1 - x0 + 1} across, the tree {tree.Height - top} high");
+            Check.That(x1 - x0 + 1 is >= 64 and <= 72, $"The crown of design {design + 1} is 64 to 72 pixels across, four tiles ({x1 - x0 + 1}).");
+            Check.That(tree.Height - top is >= 68 and <= 76, $"The tree of design {design + 1} stands 68 to 76 pixels high ({tree.Height - top}).");
+            Check.That(tree.OriginX == tree.Width / 2 && Enumerable.Range(0, tree.Width).Any(x => tree.Colour.GetPixel(x, tree.Height - 1).A > 0), "It stands on the middle of its trunk's foot.");
+        }
+        Check.Equal(ObjectArt.LeafTreeDesigns, ObjectArt.Designs(Tiles.LeafTree), "The broad tree has six designs.");
+        Check.Equal(1, ObjectArt.Mirrors(Tiles.LeafTree), "And is never mirrored: that would light it from the upper right.");
+    }
+
+    [Test]
+    public static void ACrownIsMostlyShade()
+    {
+        // The owner's crowns: about 45 per cent their three darkest tones and 20 per cent their two lightest. A crown
+        // lit all over, or with no dark between its lumps, is cloth, not leaves.
+        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
+        {
+            int[] tone = CrownOf(design).Tone;
+            int all = tone.Count(t => t >= 0), dark = tone.Count(t => t is >= 0 and <= 2), light = tone.Count(t => t >= 4);
+            Console.WriteLine($"    broad tree {design + 1}: {100.0 * dark / all:F0} % of its crown in tones 0 to 2, {100.0 * light / all:F0} % in tones 4 to 6");
+            Check.That(dark * 100 >= all * 35 && dark * 100 <= all * 55, $"Tones 0 to 2 are 35 to 55 per cent of the crown of design {design + 1} ({100.0 * dark / all:F0} %).");
+            Check.That(light * 100 >= all * 15 && light * 100 <= all * 30, $"Tones 4 to 6 are 15 to 30 per cent of it ({100.0 * light / all:F0} %).");
+        }
+    }
+
+    [Test]
+    public static void ACrownIsLitAlongItsTop()
+    {
+        // The edge of the whole crown is dark only where it faces away from the light. Where it faces up or left it keeps
+        // its lit tone, a rim of light, as the owner's second picture and the study show. A dark ring all round reads as
+        // an outline.
+        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
+        {
+            (int[] tone, int width, int height) = CrownOf(design);
+            int towards = 0, towardsLit = 0, away = 0, awayDark = 0;
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    int t = tone[y * width + x];
+                    if (t < 0) continue;
+                    bool below = y == height - 1 || tone[(y + 1) * width + x] < 0, right = x == width - 1 || tone[y * width + x + 1] < 0;
+                    bool over = y == 0 || tone[(y - 1) * width + x] < 0, left = x == 0 || tone[y * width + x - 1] < 0;
+                    if (below || right) (away, awayDark) = (away + 1, awayDark + (t <= 1 ? 1 : 0));
+                    else if (over || left) (towards, towardsLit) = (towards + 1, towardsLit + (t >= 3 ? 1 : 0));
+                }
+            Console.WriteLine($"    broad tree {design + 1}: {100.0 * towardsLit / towards:F0} % of its edge towards the light is tone 3 and up, {100.0 * awayDark / away:F0} % of its edge away from it tone 0 or 1");
+            Check.That(towardsLit * 100 >= towards * 60, $"Of the edge of design {design + 1} that faces up or left, 60 per cent and more is tone 3 and up ({100.0 * towardsLit / towards:F0} %).");
+            Check.That(awayDark * 100 >= away * 80, $"Of its edge that faces down or right, 80 per cent and more is tone 0 or 1 ({100.0 * awayDark / away:F0} %).");
+        }
+    }
+
+    [Test]
+    public static void NoTwoDesignsAreAlike()
+    {
+        var pictures = Enumerable.Range(0, ObjectArt.LeafTreeDesigns).Select(d => ObjectArt.Paint(Tiles.LeafTree, d * ObjectArt.SwayFrames + 1).Colour).ToArray();
+        for (int a = 0; a < pictures.Length; a++)
+            for (int b = a + 1; b < pictures.Length; b++)
+            {
+                int held = 0, differ = 0;
+                for (int i = 0; i < pictures[a].Pixels.Length; i++)
+                {
+                    uint p = pictures[a].Pixels[i], q = pictures[b].Pixels[i];
+                    if (p == 0 && q == 0) continue;
+                    held++;
+                    if (p != q) differ++;
+                }
+                Check.That(differ * 5 > held, $"Designs {a + 1} and {b + 1} of the broad tree differ in over a fifth of their pixels ({100.0 * differ / held:F0} %).");
+            }
+        // Every pixel of a tree is wholly there or not, and of its ramps: no tone near black.
+        foreach (PixelCanvas picture in pictures)
+            foreach (uint pixel in picture.Pixels)
+            {
+                if (pixel == 0) continue;
+                Rgba c = Rgba.Unpack(pixel);
+                Check.That(c.A == 255 && (Palette.Canopy.Contains(c) || Palette.Bark.Contains(c) || Palette.Meadow.Contains(c)), $"A pixel of the broad tree is wholly there and of the canopy's, the bark's or the grass's tones ({c}).");
+            }
+    }
 }

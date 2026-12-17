@@ -3,6 +3,50 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 10: the broad tree (2026-12-18, pinned)
+
+Milestone 17, step 3 (decision 0078). The meadow's tree in leaf repainted to the owner's: four tiles across, a crown
+of thirteen lumps on a trunk that flares and forks, six designs grown by rule.
+
+| Group | Round 9 | Round 10 |
+| --- | --- | --- |
+| terrain | 0.98 | 0.98 |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+| owner | 0.70 | 0.84 |
+
+| The broad tree beside the owner's | Before | Now | Theirs |
+| --- | --- | --- | --- |
+| Width, height (A's middle tree) | 31, 41 | 68, 72 | 72, 71 |
+| `shape-overlap` (A's two, B's one) | 0.21, 0.20, 0.20 | 0.83, 0.80, 0.82 | |
+| `light-side` (A's middle tree) | 1.25 | 1.33 | 1.34 |
+| `tone-spread` against B's tree | 0.64 of theirs off | 0.03 | |
+
+**The passes, and what the eye said of each** (`owner.png`, the tree rows; `build/shots/places/trees.png`):
+1. The plan's rule as written, a round lump with leaf points along its underside: the right size and a crown of
+   lumps at once, but flat and pale, stacked like hedges, its mid green the grass's own. The trunk was a post.
+2. A light over the whole crown (a lump up and left stands in the sun, one down and right in the crown's shade), a
+   deeper underside, the dark inside of the tree where lumps leave a gap, a stouter trunk with longer roots and a fork:
+   a tree, but its lumps still flat discs beside the owner's leafy clusters.
+3. **Each lump a rosette of eight leaves** round a lit middle, turned one of three ways, each leaf its own length
+   with a rounded point, creases between: this is what the owner's second picture draws, and it is the pass that made
+   ours read as theirs. Three rows of shade under each lump for the dark between.
+4. Designs grown by rows of their own left a dark hole in the crown's middle. They are grown from the two proven
+   crowns now: laid the other way round, stretched, every lump moved.
+5. The edge towards the light a step up wherever it is not in deep shade (it was only where the lump was already
+   lit): 63 to 84 % of the upper-left edge is tone 3 and up; all of the lower-right edge is tone 0 or 1.
+
+**What the lab said that the eye had missed.** The shares of tone: the first rosettes were 53 to 55 % shade and one
+grown design 39 % light. They are 47 to 53 % shade and 25 to 30 % light now (the owner's: about 45 and 20).
+
+**Left as it is, knowingly.**
+- Ours is a little darker and has fewer middle tones than the owner's (about a fifth of a crown, where theirs has a
+  third). At the game's size it reads as leaf; the owner may want it softer.
+- The owner's lumps are rounder clusters with a brighter heart; ours are rosettes all of one make. A second kind of
+  lump is a round to come if the owner asks.
+- `palette-away` against A's trees is 25 (shown): A is the more saturated picture, and ours takes B's colour.
+- The tree's shadow is still an oval (46 by 16) until its dappled shade (step 13).
+
 ## Round 9: grass (2026-12-18, pinned)
 
 Milestone 17, step 2 (decision 0079). Grass repainted to the owner's pictures: B's tones, A's clover.

@@ -66,7 +66,12 @@ public static class Palette
     // own outline greens are: a picture uses at most five steps of one in any one lump or body.
     //   Meadow   grass: its shade, its four body tones, clover and clover in the sun, and the palest tip of a blade
     //   Earth    bare earth showing through grass: a warm pinkish brown
+    //   Canopy   the crowns of broad trees, bushes, ferns and the leaves of flowers: a deep blue-green shade to a
+    //            yellow glint
+    //   Bark     trunks, logs and stumps: a red brown, lit to a pale tan
     public static readonly Rgba[] Meadow = Ramp("#2a4b35", "#42763f", "#508c3e", "#5c9d40", "#6aaa40", "#85bb46", "#a8d154", "#c5d26c");
+    public static readonly Rgba[] Canopy = Ramp("#1e452f", "#2b5f37", "#3e7e3b", "#5a9f3e", "#7fb237", "#abd53e", "#dbf15d");
+    public static readonly Rgba[] Bark = Ramp("#433224", "#604531", "#7e5b3b", "#9f744b", "#cea46c", "#f4d18a");
     public static readonly Rgba[] Earth = Ramp("#463630", "#58453a", "#6a5446", "#7a6250", "#8c735c");
     // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
     public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
@@ -80,7 +85,7 @@ public static class Palette
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
         ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
         ("water", Water), ("spring", Spring), ("silt", Silt), ("blossom", Blossom), ("bloom", Bloom),
-        ("meadow", Meadow), ("earth", Earth), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire),
+        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire),
     ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];

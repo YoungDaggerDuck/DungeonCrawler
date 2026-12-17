@@ -14,6 +14,12 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// <summary>How wide the thing's shadow on the ground is, in art pixels. 0 for none: a fence's rails run on, so it has none.</summary>
     public int ShadowWidth { get; init; }
 
+    /// <summary>How high that shadow is; 0 for half its width, as most things' is. A broad crown's is flatter than that.</summary>
+    public int ShadowHeight { get; init; }
+
+    /// <summary>The shadow's height as drawn: what is said, or half the width, and three at the least.</summary>
+    public int ShadowHigh => ShadowHeight > 0 ? ShadowHeight : Math.Max(3, ShadowWidth / 2);
+
     /// <summary>The middle of the lit pixels, within the picture: where a halo is centred. Nothing if it has no glow.</summary>
     public (int X, int Y)? GlowCentre { get; } = MiddleOf(Glow);
 
