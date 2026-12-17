@@ -14,7 +14,7 @@ stops work").
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
-| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | steps 1 to 14 done (a256334, version 61, 595 tests; art round 6 pinned); steps 15 to 19 build; review 1 of steps 1 to 14 runs in `/home/claude/dc-m16-review` | builder, reviewer | `/home/claude/dc-m16-natural-places` | — |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | steps 1 to 14 done (a256334, version 61, 595 tests); review 1 of them: 2 must (a light test that cannot fail; the greatfern), 5 should (round places square, the skywell no oasis, the flat meadow, docs), 8 nits, for a fix round after step 19; steps 15 to 19 build | builder | `/home/claude/dc-m16-natural-places` | — |
 
 ## Next
 
