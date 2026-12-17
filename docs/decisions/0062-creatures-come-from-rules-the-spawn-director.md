@@ -51,7 +51,7 @@ the player? So gameplay is similar in different screens?" The plan for milestone
   (`Census.Lit`), its distance from the centre (in whole numbers), the clock against its wait, its structure
   (`Plan.StructureAt`: the kind of the first placement whose rectangle holds the tile, the plan's then the tile's
   plot's, planning the plot if need be, allocating nothing), its cap, and its crowd within `CrowdReach` (12) tiles,
-  across or down.
+  across or down (it comes only where fewer than its crowd stand).
 - **No home.** Once a line has won at a place, the tiles feet can reach from it are flooded, 4-connected as bodies
   move, so two walls that meet only at their corners keep it in (`Spawning.Home.cs`). It has not closed if it passes
   `HomeMost` (2,048) tiles, goes more than `HomeReach` (48) tiles across or down from the place, or comes to a tile in
@@ -140,4 +140,6 @@ the player? So gameplay is similar in different screens?" The plan for milestone
   leader passes, beside a lit room's wall at the band's inner edge; only in the band, groups of five; nothing on a lit
   tile or in a home, a door dug and a fence across it; a hall of 400 tiles with a corner open is a home, a room open to
   the world's edge is not; caps and crowds, a group cut to the room left; groups together, waits and distances kept; a
-  quiet world; a beat no line can pass, in the first area and with caps full; nothing while time passes).
+  quiet world; a beat no line can pass, in the first area and with caps full; nothing while time passes; and from fix
+  round 1, guardians counting to a crowd, a wall beside, lit and either light, a biome only the map says, no creature
+  of a group over a body, and how often they come to a player standing still, printed for the owner).

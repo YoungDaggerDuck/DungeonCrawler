@@ -1,6 +1,7 @@
 # 0063: Roaming creatures are let go far away and with their chunk; guardians are kept
 
-- **Status:** accepted; how far (48 tiles) and how soon (20 s) are the owner's to judge by feel
+- **Status:** accepted; how far (48 tiles) and how soon (20 s) are the owner's to judge by feel; a dying creature is
+  let go too since fix round 1 (review 1, N1)
 - **Date:** 2026-12-17
 
 ## Context
@@ -20,8 +21,10 @@ files with passing creatures, and keep the ring of loaded chunks crowded with on
 - **Far away for 20 s** (`Spawning.LetGo.cs`): each tick every roaming creature in the world is looked at, stepped or
   not (those in the ring of chunks loaded and not stepped too, the review's S5). One more than `LetGoBeyond` (48)
   tiles from the player's tile, across or down, adds a tick to `Mob.FarFor`; any other has it set to 0. At
-  `LetGoAfter` (1,200 ticks) it is taken out, leaving nothing (`Mobs.LetGo`: no drop, no sound). A dying creature is
-  not let go. The list is walked from last to first, as `Mobs.Step` walks it. It runs whether or not the director is
+  `LetGoAfter` (1,200 ticks) it is taken out, leaving nothing (`Mobs.LetGo`: no drop, no sound). **One dying goes as
+  well** (fix round 1): in the ring that is not stepped it would never end its dying, and would count to the most and
+  to its cap for as long as it stood there. Its drop, if it was stepped at all, came at its first dying step, so
+  nothing is lost. (The first build let a dying creature be, and could strand one so: review 1, N1.) The list is walked from last to first, as `Mobs.Step` walks it. It runs whether or not the director is
   quiet: quiet means nothing comes.
 - **With its chunk.** A chunk put away (`Keeping.Away`) lets its roaming creatures go instead of keeping them, so region
   files never hold a passing creature.
@@ -38,4 +41,4 @@ files with passing creatures, and keep the ring of loaded chunks crowded with on
 - A creature that wanders back within 48 tiles starts its count again.
 - `Spawning.LetGo` counts what was let go, far away or with a chunk: a session's own counter, for tests.
 - Tests: `SpawningTests.ARoamingCreatureFarAwayIsLetGo` (at 1,200 ticks past 48 and not before; kept within 48; one in
-  the ring not stepped too; with its chunk put away; guardians and `/spawn`'s kept; both fields through a save).
+  the ring not stepped too, and one dying there; with its chunk put away; guardians and `/spawn`'s kept; both fields through a save).

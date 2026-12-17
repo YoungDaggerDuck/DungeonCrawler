@@ -1,6 +1,7 @@
 # 0044: Songs are text, played as they go on the game's own instruments, chosen by place
 
-- **Status:** accepted (the two pieces are placeholders for the owner to judge)
+- **Status:** accepted (the two pieces are placeholders for the owner to judge); changed in part by 0060 (in a world
+  the song is the felt biome's, the cave's where it names none)
 - **Date:** 2026-12-11
 
 ## Context
@@ -40,7 +41,8 @@ the brief leaves out). The brief asks for one original piece for the cave and on
   new song starts at once; every note of the one before fades out on its own over 2 s, however many songs come
   and go meanwhile (the first version kept one fading song and cut the one before it dead: review 1). A stop
   of the music bus fades it over 20 ms. A song number below 0 is silence.
-- **By place**: the title plays `title`, a world plays `cave` (`Soundscape.PlaySong`). Both pieces are our own:
+- **By place**: the title plays `title`, a world plays `cave` (`Soundscape.PlaySong`; since decision 0060, the felt
+  biome's song, `cave` where it names none). Both pieces are our own:
   the cave's in D minor at 70 beats a minute, a bell over a rolling pluck, a pad and a bass, 16 bars (55 s);
   the title's in G at 84, a flute over a bell's broken chords, 16 bars (46 s).
 

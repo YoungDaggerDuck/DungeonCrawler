@@ -65,8 +65,13 @@ public sealed class SongBook
 
     public IReadOnlyList<Instrument> Instruments => instruments;
 
-    /// <summary>A song's number, or -1.</summary>
-    public int Named(string name) => Array.FindIndex(scores, s => s.Name == name);
+    /// <summary>A song's number, or -1. A plain loop, so that a change of song in play makes nothing new.</summary>
+    public int Named(string name)
+    {
+        for (int i = 0; i < scores.Length; i++)
+            if (scores[i].Name == name) return i;
+        return -1;
+    }
 
     /// <summary>The instrument a note of a song is played on.</summary>
     internal Instrument InstrumentOf(int song, SongNote note) => instruments[instrumentOf[song][note.Instrument]];
