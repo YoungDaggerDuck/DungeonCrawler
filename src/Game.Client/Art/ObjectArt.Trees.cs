@@ -67,8 +67,23 @@ public static partial class ObjectArt
         var colour = new PixelCanvas(TreeWidth, TreeHeight);
         TreeDesign d = TreeDesignsTable[design % TreeDesigns];
         Trunk(colour, d, bare: false);
-        Crown(colour, d.Crown, frame - 1, Palette.Leaf, 0x1EAF + d.Split, lift: 0.14);
+        Crown(colour, d.Crown, frame - 1, Foliage, 0x1EAF + d.Split, lift: 0.2);
         return new Picture(colour, TreeWidth / 2, TreeHeight + 2) { ShadowWidth = 20 };
+    }
+
+    /// <summary>How far a tree's leaf is muted from the leaf ramp towards the grey of its own lightness.</summary>
+    public const double FoliageMuted = 0.2;
+
+    // A tree's leaf: the leaf ramp muted towards grey (FoliageMuted), as reference 09's green trees are less saturated
+    // than grass (the lab's round M: 63 % against 43 to 61 % at full leaf).
+    static readonly Rgba[] Foliage = [.. Palette.Leaf.Select(c => Muted(c, FoliageMuted))];
+
+    // A colour moved a share of the way towards the grey of its own lightness.
+    static Rgba Muted(Rgba c, double share)
+    {
+        double grey = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
+        byte To(byte v) => (byte)Math.Round(v + (grey - v) * share);
+        return new Rgba(To(c.R), To(c.G), To(c.B));
     }
 
     /// <summary>A tree whose blossoms were gathered (decision 0076): the same trunk, its boughs bare, a few buds. It stops feet.</summary>

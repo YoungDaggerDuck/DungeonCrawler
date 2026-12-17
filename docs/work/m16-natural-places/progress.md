@@ -197,6 +197,8 @@ All 19 steps done; draft pull request 19 open; fix round 1 done.
   designs from all alike. N1 to N8 each fixed. The lead's two points: motewings sky blue; `PlaceMost` per place (six
   wings at a meadow). Generation version 62, goldens pinned. The film walks seed 2's meadow now (seed 1's moved), stood
   a moment first, and measures the day alone. 609 tests.
+- **Round 7 of the art**, pinned: a tree's leaf muted a fifth of the way to grey (`Foliage`) and its crown lit a little
+  more inside; every leaf tree's reading 1.00; terrain 0.981, creatures 0.978, cohesive 1.00.
 
 ## Next
 

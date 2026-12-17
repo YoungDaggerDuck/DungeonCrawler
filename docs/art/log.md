@@ -3,10 +3,18 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 7: the leaf trees' colour (2026-12-17, pinned)
+
+Round M left terrain at 0.97 against its pin of 0.98: the leaf trees were too saturated (colour 63 % against reference
+09's green trees' 43 to 61 %) and their edge a little dark against their inside (0.45 against 0.37 to 0.44). A tree's
+leaf is now its own ramp, `Foliage`: the leaf ramp muted a fifth of the way towards the grey of each tone's lightness
+(colour 54 %), and its crown lit a little more inside (lift 0.2: edge-to-inside 0.44). Every reading of the three leaf
+trees scores 1.00. Terrain 0.981, creatures 0.978, cohesive 1.00: pinned as round 7, with round M's work.
+
 ## Round M: review 1 of natural places: the greatfern, a meadow's standing things, the oasis, the motewing (2026-12-17, for the owner)
 
 Milestone 16, review 1 (M2, S1, S5, N6, and the lead's two points). Terrain 0.97 (pinned 0.98, within the slack of
-0.03), creatures 0.98, cohesive 1.00; every rule kept, and a new one. Not pinned.
+0.03), creatures 0.98, cohesive 1.00; every rule kept, and a new one. Not pinned; round 7 above closes it.
 
 - **The greatfern** (M2): mirrored halves lit alike, lower than the reeds. Redrawn from a line of action, 34 by 42, a
   bending scaled trunk and nine unequal fronds lit by their facing and their side; the lab's new rule

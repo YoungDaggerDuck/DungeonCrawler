@@ -85,8 +85,9 @@ picture of the atlas, so movement costs no repainting.
   designs, so a grove is a third of each. A bare tree still shows its blossom tree's design.
 - **The third tree design's gap is closed** (review 1, N6): a mass behind the others where the boughs showed through,
   which read as a ring.
-- The lab's round (`docs/art/log.md`, round M): terrain 0.97 against its pin of 0.98, within the slack; creatures 0.98,
-  cohesive 1.00. Not pinned: the leaf trees' colour is a little over reference 09's (63 against 61 at most).
+- The lab's rounds (`docs/art/log.md`, round M, then round 7, pinned): a tree's leaf is the leaf ramp muted a fifth of
+  the way to grey (`ObjectArt.Foliage`), as reference 09's green trees are, and every leaf tree's reading scores 1.00.
+  Terrain 0.981, creatures 0.978, cohesive 1.00.
 
 ## Consequences
 

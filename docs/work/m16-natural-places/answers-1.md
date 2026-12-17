@@ -113,5 +113,6 @@ pinned again. Full check: see the commit's message.
 - **The save test** sends its player eight chunks east, not seven. In version 62 the two creatures that came stood five
   chunks from there, and so were neither put away nor let go.
 - **The lab.** Its edge sheet's turfed band takes the letter `T`; `u` is now the meadow's tree.
-- **Round M of the art** (`docs/art/log.md`) is logged and not pinned: terrain 0.97 against its pin of 0.98, within the
-  slack of 0.03. The leaf trees' colour is a little over reference 09's.
+- **The art** (`docs/art/log.md`): round M left terrain at 0.97 against its pin, the leaf trees too saturated. Round 7
+  mutes a tree's leaf a fifth of the way to grey and lights its crown a little more inside: every leaf tree's reading
+  scores 1.00, terrain 0.981. Pinned as round 7.
