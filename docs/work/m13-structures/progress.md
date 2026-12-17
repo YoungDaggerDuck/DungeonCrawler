@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 7: definitions alone, and what lives in them.
+Step 8: art, the walk, docs.
 
 ## Done
 
@@ -77,6 +77,18 @@ Step 7: definitions alone, and what lives in them.
   first-area structure and gate hall; from a gate's end every ring structure, hollow and the other gate's end), key
   refusals. 424 tests green.
 
+- Step 7: definitions alone, and what lives in them (commits 9ebbfce, the merge 94d7c33, 6d421c6). The done-when 3 test
+  for a structure was step 3's (`GenTests.ATestStructureFromTheTableAloneIsPlacedAndLaid`). `Life.In` puts the
+  biome's native creature at each `C` of the structures in a chunk (barrow: mossbacks; warren: cinderbacks), before
+  the life rules, which pass those tiles: **generation version 26**. `/go` and `/find` know structures
+  (`Commands.Structures.cs`: the plan's own and the plots within five plots; `/find` counts tiles not as laid where
+  the chunks are loaded); completions too. **Merged `m12-world` at df57798** at the lead's word: conflicts in
+  `Commands.Find`/`Names` (m12's `Nearest`, completions from the plan's tables), `Lab.Report`, the golden hashes
+  (which now cover what lives in chunks): **version 27**, tiles unchanged. The map outlines every structure
+  (looked at: warrens, barrows, shrines, gates and their ways through the band all show). The golden rules hold
+  every seed's golden area to its gates' halls and a shrine. Tests: `CommandTests.GoAndFindKnowStructures`,
+  `LifeTests.WhatAStructureHoldsIsPutThereOnce`, the map's outlines in `OverviewTests`. 433 tests green.
+
 ## Next
 
 Then
@@ -92,4 +104,6 @@ Then
 
 - The creature letter is `C` (the plan's: upper case, relative to the biome), as `m` is in the start room's text map.
   A `C` holds the biome's native creature (`BiomeRule.Native`, today its first life rule's), resolved in
-  `BiomeRules` alone; whether a structure's `C` places get their creature at the chunk's making comes in step 7.
+  `BiomeRules` alone, and gets it when its chunk is first made (step 7).
+- `/go` and `/find` look for structures within five plots of the player (the plan said two): from the centre that
+  reaches the whole ring, at most 121 plots planned once. Recorded in decision 0053.
