@@ -31,6 +31,10 @@ What each change added, newest first. Kept up to date with each change.
   biomes of places, on no map, each felt on its own ground from what lies within 8 tiles of where you stand, so a
   place's name shows as you come into its light and goes as you leave it, and a field of sky grass dug by hand is a
   meadow too. Under the sky the song is daylight's, in the cave's relative major at its pulse (decision 0075).
+- Places are heard (decision 0075): wind over grass under the sky and birds far off, leaves rustling and a bird
+  singing in the boughs, still water lapping, each now and then, seldomer and fainter as fewer of its tiles are near,
+  from the side they are on. Grass has its own step, a bough shakes when struck, and what is leafy is picked with a
+  soft tear. Renders of ten seconds in each place are in `build/sounds/places/`.
 
 ### Milestone 15: time written down (built; in review)
 

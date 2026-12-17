@@ -11,4 +11,5 @@ public readonly record struct MixCounters(
     double MostLimiterDb, // the furthest it has turned down
     int Clamped,          // samples that left the limiter beyond full scale and were held at it (never, if it works)
     int Dropped,          // orders not carried out: the queue was full, or every place they could take was giving way
+    int GaveWay,          // voices that gave way to another sound before their tape was done
     long Blocks);         // blocks mixed

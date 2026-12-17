@@ -51,7 +51,7 @@ public sealed partial class Mixer
     // The counters: each written by the mixer's thread alone after a block, and read by any with a volatile
     // read, so neither waits (Counters). Dropped is counted by the game's thread.
     long blocks;
-    int dropped, clamped, voicesNow, notesNow, mostVoices;
+    int dropped, clamped, voicesNow, notesNow, mostVoices, gaveWay;
     double limiterDb, mostLimiterDb;
 
     /// <summary>
@@ -81,7 +81,7 @@ public sealed partial class Mixer
     public MixCounters Counters => new(
         Volatile.Read(ref voicesNow), Volatile.Read(ref mostVoices), Volatile.Read(ref notesNow),
         Volatile.Read(ref limiterDb), Volatile.Read(ref mostLimiterDb), Volatile.Read(ref clamped),
-        Volatile.Read(ref dropped), Volatile.Read(ref blocks));
+        Volatile.Read(ref dropped), Volatile.Read(ref gaveWay), Volatile.Read(ref blocks));
 
     /// <summary>How many orders it has written down (with room for a log), and the order and block of each.</summary>
     public int Logged => Volatile.Read(ref logged);

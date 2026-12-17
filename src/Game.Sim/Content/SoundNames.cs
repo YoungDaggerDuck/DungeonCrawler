@@ -1,5 +1,5 @@
 // Every sound the content names, from every table that names one (engine guide §10): tiles by family, bodies
-// by family, blows, shots, and the cues. A table that comes to name a sound is added here, and the tests read
+// by family, blows, shots, the cues, and the ambience (decision 0075). A table that comes to name a sound is added here, and the tests read
 // it both ways: every name here is in the client's library, and every sound in the library is named here or
 // by the interface.
 
@@ -13,6 +13,7 @@ public static class SoundNames
             .Concat(Blows.All.Select(b => b.Sound))
             .Concat(Shots.All.SelectMany(s => new[] { s.Sound, s.Lands }))
             .Concat(Cues.Names)
+            .Concat(Ambience.Names)
             .Where(name => name.Length > 0)
             .Distinct();
 }

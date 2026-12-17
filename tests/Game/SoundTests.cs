@@ -76,11 +76,32 @@ public static class SoundTests
             for (int i = 0; i < sound.Takes.Count; i++)
             {
                 Tape t = sound.Takes[i];
-                Check.That(t.Length > 100 && t.Seconds < 2.5, $"Take {i} of \"{sound.Name}\" is a sound, and a short one ({t.Seconds:F2} s).");
+                // A sound a place gives of itself is a swell, and may be a little longer (decision 0075).
+                double longest = Ambience.Names.Contains(sound.Name) ? 3 : 2.5;
+                Check.That(t.Length > 100 && t.Seconds <= longest, $"Take {i} of \"{sound.Name}\" is a sound, and a short one ({t.Seconds:F2} s, {longest} at most).");
                 Check.That(t[0] == 0 && t[t.Length - 1] == 0, $"Take {i} of \"{sound.Name}\" starts and ends in silence.");
                 double peak = Levels.ToDb(t.PeakLevel());
                 Check.That(peak <= -6 && peak > -25, $"Take {i} of \"{sound.Name}\" peaks between -25 and -6 dB ({peak:F1}).");
             }
+    }
+
+    [Test]
+    public static void AnAmbientSoundNeverOutrunsItsVoices()
+    {
+        // A line of the ambience starts at most once a wait, so if its longest take, played at the slowest its pitch
+        // strays to, is no longer than its most voices times its shortest wait, a new one never cuts the last short.
+        int voices = 0;
+        foreach (AmbientRule rule in Ambience.All)
+        {
+            Sound sound = Library.Value.Named(rule.Sound)!;
+            double longest = sound.Takes.Max(t => t.Seconds) / Levels.FromSemitones(-sound.Stray);
+            Check.That(sound.Most > 0 && longest <= sound.Most * rule.Shortest,
+                $"\"{rule.Sound}\" lasts {longest:F2} s at its slowest, within {sound.Most} times its shortest wait of {rule.Shortest} s.");
+            Check.That(rule.Shortest > 0 && rule.Longest >= rule.Shortest && rule.Full > 0, $"\"{rule.Sound}\" waits {rule.Shortest} to {rule.Longest} s and is full at {rule.Full} tiles.");
+            Check.That(TileSounds.ByFamily.ContainsKey(rule.Family), $"\"{rule.Sound}\" is given by a family of tiles there is ('{rule.Family}').");
+            voices += sound.Most;
+        }
+        Check.That(voices <= 7, $"The ambience holds at most 7 of the mixer's {Mixer.MostVoices} voices ({voices}).");
     }
 
     // Plays a scripted run: digging, placing, a fight, walking. With a soundscape it is heard; without, it is not.

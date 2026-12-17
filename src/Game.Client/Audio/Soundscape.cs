@@ -4,7 +4,8 @@
 // is chosen and the pitch strays, with a random source of its own, never the session's, so that listening
 // changes nothing of what happens. What it decides it posts to the mixer as an order (Engine.Audio's Mixer),
 // which plays it on its own thread; with no mixer (no device), it decides and posts nothing.
-// It also chooses the music, by place: the title's song on the title, the cave's in a world (Music.cs).
+// It also chooses the music, by place: the title's song on the title, the felt biome's in a world (Music.cs), and
+// plays what places give of themselves (Soundscape.Ambient.cs).
 // It makes nothing as it hears: the handler is made once, the names are looked up, the orders are structs.
 
 using Engine;
@@ -14,7 +15,7 @@ using Game.Worlds;
 
 namespace Game.Audio;
 
-public sealed class Soundscape
+public sealed partial class Soundscape
 {
     /// <summary>Within this many tiles a sound of the world is heard at its full strength.</summary>
     public const double Near = 2.5;
@@ -51,6 +52,7 @@ public sealed class Soundscape
         (this.bank, this.mixer) = (bank, mixer);
         random = new Mulberry32(seed);
         heard = Heard;
+        ResolveAmbience();
     }
 
     public SoundBank Bank => bank;
@@ -63,6 +65,7 @@ public sealed class Soundscape
         if (session != null) session.Sounds.Heard -= heard;
         session = next;
         if (session != null) session.Sounds.Heard += heard;
+        ForgetAmbience();
     }
 
     /// <summary>The song playing, by name, or "" for none.</summary>

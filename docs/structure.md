@@ -723,9 +723,11 @@ The simulation says what happened and where (`Sounds.At`), with a name from a co
 (`UiSounds`, `Interface.Cue`). The client's `Soundscape` hears both, from the side and distance of the player,
 with a random source of its own, and posts to the mixer. The library (`SoundLibrary`, a file a subject) says how
 each name sounds. A test reads the names both ways; another plays with and without a listener and compares the
-world's hash.
-Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`,
-`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, decision 0042.
+world's hash. What a place gives of itself, with no one doing anything, is a line of a content table too
+(`Ambience`), but the simulation never says it: the soundscape scans the tiles within hearing on real time and plays
+each line at most once a wait (`Soundscape.Ambient.cs`), so the world is the same heard or not.
+Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`, `Ambience.cs`,
+`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, decisions 0042 and 0075.
 
 ### A song is text, checked as it loads, played as it goes
 

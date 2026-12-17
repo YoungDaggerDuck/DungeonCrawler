@@ -87,6 +87,7 @@ public sealed partial class Mixer
 
     void Yield(int i, in MixOrder next)
     {
+        Volatile.Write(ref gaveWay, gaveWay + 1);
         ref Voice v = ref voices[i];
         v.Fading = v.FadeLength = GiveWay;
         v.Waiting = true;

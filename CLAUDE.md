@@ -41,7 +41,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   place gives back) and 0067 (the plant, and luck in yields); milestone 16 decisions 0070 (natural places are
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060)
-  and 0075 (ambient sound is the client's, and the song of daylight: begun).
+  and 0075 (ambient sound is the client's, and the song of daylight; extends 0042).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -485,7 +485,12 @@ files that show them. A new pattern is written into it in the same pull request.
   or a shot's `Sound`, `Cues`), never from quotes in code, and the interface's from `UiSounds` through
   `Interface.Cue`. A new name goes into `SoundNames.All` (or `UiSounds.Names`) and its recipe into
   `SoundLibrary`; `SoundTests` reads both ways and fails on either side alone. `Soundscape` (client, its own
-  `Mulberry32`) hears it; a test of the game's sound gives `Hands` a soundscape over an offline `Mixer`.
+  `Mulberry32`) hears it; a test of the game's sound gives `Hands` a soundscape over an offline `Mixer`. **What a
+  place gives of itself is the client's** (decision 0075): the lines of `Content/Ambience.cs` (wind over grass under
+  the sky, birds, rustling, lapping) are played by `Soundscape.Frame` from a scan of the tiles within hearing twice a
+  second, each at most once a wait, with the chance and strength of how many of its tiles are near; the simulation
+  says and draws nothing for them. A line's tape at its slowest is no longer than its `Most` times its shortest wait,
+  so no voice gives way (`MixCounters.GaveWay`).
 - **The mixer's thread never waits and makes nothing** (decision 0040). Orders are plain structs through a ring
   of one writer and one reader, and only events go through it: a bus's volume and the song wanted are settings
   the mixer reads at each block, the latest winning, so a full queue never loses them; counters are volatile fields; no lock, sleep or wait anywhere in `Engine.Audio`

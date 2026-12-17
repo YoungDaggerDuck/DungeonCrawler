@@ -69,6 +69,18 @@ Step 8: felt from the tiles, and the song of daylight.
   tile felt wrong; least scores meadow 33 (12), grove 6 (3), skywell 9 (4), pond 41 (6). The daylight song
   (`Music.Daylight.cs`, F major, 70 bpm). Decision 0073, 0075 begun. Tests 25 to 28: the glade named 0.4 tiles past
   its first sky tile and let go 8.5 past its last, a grove 1.4 and 7.5. 582 tests.
+- **Step 9, first half: the table and the scan.** `Content/AmbientRule.cs`, `Ambience.cs` (five lines as the plan's
+  table), in `SoundNames.All`; `Soundscape` partial, `Soundscape.Ambient.cs`: a scan of the disc within hearing every
+  half second (2,025 tiles read), counts, the nearest and a reservoir draw per line, a wait per line, the chance and
+  strength min(1, count / Full); `Playing` calls `Sound.Frame` each frame the world is not paused.
+  `MixCounters.GaveWay`.
+- **Step 9, second half: the recipes and renders.** `SoundLibrary.Places.cs`: `step.grass`, `pick.leaf`,
+  `shake.bough` (the families' own, bough's too-hard too), `wind.grass`, `bird.far`, `bird.song`, `rustle.bough`,
+  `lap.water`. A sound a place gives may be 3 s long (`SoundTests`). Decision 0075 complete. Tests 29 to 32: seed 1's
+  meadow posts wind (4 in 10 s), its grove rustling and a song, its pond lapping (8); a cave of earth and grass in
+  the dark nothing; a field east is heard from 0.80 east; 20 tiles off, 4 starts to 26 and a three-hundredth the
+  strength; nothing gave way, 5 voices at most; the world's hash the same heard or not; 240 frames make nothing.
+  Renders `build/sounds/places/{meadow,grove,skywell,pond}.wav` and the daylight song in `music/`. 585 tests.
 
 ## Next
 

@@ -1,6 +1,6 @@
-// The renders for the owner (engine guide §10, the brief's "renders"): every take of every sound, both songs
-// once through and on past the seam where they loop, and a short stretch of play as it is heard at the default
-// volumes, written as WAV files to build/sounds/, with list.md saying what each is and how loud. As a sheet of
+// The renders for the owner (engine guide §10, the brief's "renders"): every take of every sound, every song
+// once through and on past the seam where they loop, a short stretch of play as it is heard at the default
+// volumes, and ten seconds stood in each natural place, written as WAV files to build/sounds/, with list.md saying what each is and how loud. As a sheet of
 // pictures is looked at, these are listened to: a test that passes can still sound wrong.
 
 using System.Globalization;
@@ -54,7 +54,7 @@ public static class SoundRenderTests
                 Write($"effects/{sound.Name}-{i + 1}.wav", sound.Takes[i].Samples, 1,
                     i == 0 ? sound.What + (sound.Ui ? " (the interface's)" : "") : $"take {i + 1}", effects);
 
-        foreach (string name in new[] { Music.Title, Music.Cave })
+        foreach (string name in Music.Songs.Select(song => song.Name))
         {
             var mixer = new Mixer(new SoundBank([]), songs);
             mixer.Post(MixOrder.Song(songs.Named(name)));
@@ -68,6 +68,28 @@ public static class SoundRenderTests
         (float[] heard, MixCounters counted) = Played(bank, songs);
         Write("play.wav", heard, 2, "a stretch of play as heard at the default volumes: the cave's song, steps, digging, taking up, placing, a fight, the bag, a level", play);
 
+        // Ten seconds stood in each natural place of seed 1, as heard at the default volumes: its song and what it gives
+        // of itself (decision 0075).
+        var places = new List<string>();
+        var placeCounts = new List<string>();
+        foreach ((string place, string what) in new[]
+        {
+            ("meadow", "a meadow: daylight's song, wind over the grass and birds far off"),
+            ("grove", "a grove of blossom trees: daylight's song, wind, birds in the boughs and leaves rustling"),
+            ("skywell", "a skywell: daylight's song, wind over its rim, and its spring lapping"),
+            ("pond", "a pond in the dark: the cave's song and still water lapping"),
+        })
+        {
+            (float[] stood, MixCounters placeCounted) = Stood(bank, songs, place);
+            double step = Measure.LargestStep(stood, 2), peak = Measure.Peak(stood);
+            Write($"places/{place}.wav", stood, 2, $"ten seconds stood in {what}, at the default volumes", places);
+            placeCounts.Add(string.Create(CultureInfo.InvariantCulture,
+                $"{place}: {placeCounted.MostVoices} voices at the most, {placeCounted.GaveWay} gave way, the limiter {placeCounted.MostLimiterDb:F1} dB down at the most, the largest step between samples {step:F3} of a peak of {peak:F3}"));
+            Check.That(peak is > 0.02 and <= Limiter.Ceiling && placeCounted.Clamped == 0, $"Stood in a {place}, it is heard, inside full scale ({peak:F2}).");
+            Check.That(placeCounted.GaveWay == 0 && placeCounted.Dropped == 0, $"Stood in a {place}, no voice gave way and no order was dropped.");
+            Check.That(step < 0.5 * peak, $"Stood in a {place}, nothing clicks: no step between samples is half its peak ({step:F3} of {peak:F3}).");
+        }
+
         var text = new StringBuilder();
         text.AppendLine("# The renders");
         text.AppendLine();
@@ -76,15 +98,17 @@ public static class SoundRenderTests
         text.AppendLine();
         text.AppendLine("| File | What it is | Length | Peak | Loudness (RMS) |");
         text.AppendLine("| --- | --- | --- | --- | --- |");
-        foreach (string line in play.Concat(music).Concat(effects)) text.AppendLine(line);
+        foreach (string line in play.Concat(places).Concat(music).Concat(effects)) text.AppendLine(line);
         text.AppendLine();
         text.AppendLine(string.Create(CultureInfo.InvariantCulture,
             $"In the stretch of play the mixer's counters said: {counted.MostVoices} voices at the most, the limiter {counted.MostLimiterDb:F1} dB down at the most, {counted.Clamped} samples held at full scale, {counted.Dropped} orders dropped."));
+        text.AppendLine();
+        text.AppendLine("Stood in the places: " + string.Join("; ", placeCounts) + ".");
         File.WriteAllText(Path.Combine(Folder, "list.md"), text.ToString());
 
         int takes = bank.All.Sum(s => s.Takes.Count);
         Check.Equal(takes, Directory.GetFiles(Path.Combine(Folder, "effects"), "*.wav").Length, "Every take of every sound is rendered.");
-        Check.That(File.Exists(Path.Combine(Folder, "music", "title.wav")) && File.Exists(Path.Combine(Folder, "music", "cave.wav")), "Both songs are rendered.");
+        Check.That(Music.Songs.All(song => File.Exists(Path.Combine(Folder, "music", song.Name + ".wav"))), "Every song is rendered.");
         Check.That(Measure.Peak(heard) is > 0.05 and <= Limiter.Ceiling, $"The stretch of play is heard, inside full scale ({Measure.Peak(heard):F2}).");
         Check.That(counted.MostVoices > 1 && counted.Clamped == 0 && counted.Dropped == 0, $"The counters count the stretch of play ({counted.MostVoices} voices at the most).");
         foreach (string file in Directory.GetFiles(Folder, "*.wav", SearchOption.AllDirectories))
@@ -92,7 +116,35 @@ public static class SoundRenderTests
             byte[] bytes = File.ReadAllBytes(file);
             Check.That(BitConverter.ToInt16(bytes, bytes.Length - 2) == 0, $"{Path.GetFileName(file)} ends in silence, so it does not click as it ends.");
         }
-        Check.Equal(takes + 3, File.ReadAllLines(Path.Combine(Folder, "list.md")).Count(l => l.StartsWith("| `", StringComparison.Ordinal)), "The list names every file.");
+        Check.Equal(takes + Music.Songs.Count() + 1 + places.Count, File.ReadAllLines(Path.Combine(Folder, "list.md")).Count(l => l.StartsWith("| `", StringComparison.Ordinal)), "The list names every file.");
+    }
+
+    // Seed 1's world, the player gone to the nearest place of a name and stood there while its name and song settle,
+    // then ten seconds of it heard through the window's code at the default volumes.
+    static (float[] Heard, MixCounters Counted) Stood(SoundBank bank, SongBook songs, string place)
+    {
+        var mixer = new Mixer(bank, songs);
+        var scape = new Soundscape(bank, mixer, 4);
+        scape.SetVolumes(Settings.DefaultMusic, Settings.DefaultSounds);
+        GameSession session = NewGame.Start(1);
+        session.Spawning.Quiet = true;
+        var h = new Hands(session, sound: scape);
+        var heard = new List<float>();
+        var block = new float[Mixer.Block * 2];
+        long owed = 0;
+        bool keep = false;
+        h.AfterFrame = _ =>
+        {
+            for (owed += Tape.Rate / 60; owed >= Mixer.Block; owed -= Mixer.Block)
+            {
+                mixer.Render(block);
+                if (keep) heard.AddRange(block);
+            }
+        };
+        h.For(0.3).Say($"/go {place}").For(3.5);
+        keep = true;
+        h.For(10);
+        return ([.. heard], mixer.Counters);
     }
 
     // A stretch of play through the window's code, heard through the soundscape at the default volumes, the mixer

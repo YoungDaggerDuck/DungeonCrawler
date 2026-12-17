@@ -117,6 +117,9 @@ public sealed class Playing
         int passing = Session.Passing > 0 ? Math.Min(MostPassingTicks, (int)Math.Ceiling(Session.Passing / GameSession.Tick)) : 0;
         for (int tick = 0; tick < due + passing; tick++) Session.Step();
 
+        // What places give of themselves is heard while the world goes on, never while it is paused.
+        Sound?.Frame(frameSeconds);
+
         // The seconds played count towards the next save; a save that finished is put into effect.
         Saving?.Played((due + passing) * GameSession.Tick);
         Tell();
