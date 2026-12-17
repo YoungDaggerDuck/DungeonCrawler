@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 4: grown, the warren in cinderways.
+Step 5: joined, the barrow in mossdeep.
 
 ## Done
 
@@ -41,9 +41,20 @@ Step 4: grown, the warren in cinderways.
   `StructureTests.EveryStructureOfAPlotStandsWhereItsRulesSay`, plot structures in the any-order test and in
   `PlotTests`, structures' salts in the salt test. 419 tests green (one full run was killed for memory and run again).
 
+- Step 4: grown rooms, **generation version 23** (commit 405bf42). `GrownRule`, `StructureKind.Grown`,
+  `Forms/Grown.cs` (a walk from an edge slot, at most 2·slots² steps, a room in each slot entered joined to the one
+  before by a way one wide; the first room's way out to the door and its `@`; slots entered filled with the biome's
+  rock, others the cave; lights and `C` by one room in N), validated in `StructureRules`. The warren (4 × 8, 4–7 rooms,
+  light 1 in 3, `C` 1 in 2) in one plot of cinderways in three. Passages keep a tile off what a structure writes
+  (`Laid.WritesNear`), not its rectangle. Looked at the sheet: with only walls between rooms and the cave the den
+  blurred into the cave; cut into a mass of rock it reads as a den. The sheet draws a structure larger than a screen
+  whole, at twice. Golden text letter `X`, a torch on ash. Tests: `StructureTests.AGrownWarrenIsWholeAndHasADoor`
+  (2,000 warrens: whole, walled but at its door, one door on its edge, one `@`, steps in bound, lights and places by
+  their rule; placed warrens walked into from their doors), refusals of grown forms. 420 tests green.
+
 ## Next
 
-Step 4 (warren), version 23. Then 5 (barrow), 6 (gates),
+Step 5 (barrow), version 24. Then 6 (gates),
 7 (definitions alone, what lives in them, `/go` and `/find`, map marks), 8 (art, the walk, docs).
 
 ## Open questions for the lead
