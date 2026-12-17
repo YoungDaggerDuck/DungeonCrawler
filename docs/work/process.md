@@ -102,6 +102,8 @@ the branch's copy.
 
 - Agents commit each green step and push it, and write `progress.md` as they go. A cut-off loses at most the
   step in hand, and that step's files are still in the worktree.
+- There are two limits: one over five hours, and a weekly one. Fable has a limit of its own. The notice says which
+  one was hit and when it resets.
 - When an agent stops on the limit, the lead updates the board at once (who stopped, where, what was in hand).
   It then schedules a wake-up message to itself for the reset time the notice gives, so the work goes on without
   the owner having to say so.
