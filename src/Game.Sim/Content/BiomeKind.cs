@@ -1,7 +1,8 @@
 // A kind of biome: one line of the table in Biomes.cs (decision 0046). It is data only, naming other content by
 // string: the zone of the world it is in and its share of it, its rock and grounds, what of it is open, its
-// pits, what lies loose on it, what lives in it, and the hollows its plots plan. Generation reads it (Game.Gen's BiomeRules, the passes);
-// what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band.
+// pits, what lies loose on it, its native creature, the hollows its plots plan, and what makes a place feel like it
+// (decision 0060). Generation reads it (Game.Gen's BiomeRules, the passes); the simulation reads how it is felt
+// (Game.Sim's Felt); what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band.
 
 namespace Game.Content;
 
@@ -42,9 +43,24 @@ public sealed record BiomeKind
     /// <summary>What lies loose on its open ground, the first rule that applies winning.</summary>
     public LooseRule[] Loose { get; init; } = [];
 
-    /// <summary>What lives in it, put there when a chunk is first made.</summary>
-    public LifeRule[] Life { get; init; } = [];
+    /// <summary>
+    /// Its native creature, by name; "" for none: what a structure's places for a creature ('C') hold when it is laid
+    /// in it (decisions 0052 and 0062). Ordinary creatures come of themselves, by the spawn table (Spawns.cs).
+    /// </summary>
+    public string Native { get; init; } = "";
 
     /// <summary>The hollows a plot whose middle is in it has (decision 0053): none in the first area, whose chambers are the plan's.</summary>
     public HollowRule? Hollows { get; init; }
+
+    /// <summary>
+    /// What makes a place feel like it, from the tiles counted round it (decision 0060). None: it is never felt, only
+    /// fallen back to where the map puts it and nothing is felt.
+    /// </summary>
+    public FeltRule? Felt { get; init; }
+
+    /// <summary>
+    /// The song heard where it is felt, by name (the client's Music); "" for the cave's own (decision 0060). Every biome
+    /// of the game says "" now, as there are only two songs; MusicTests checks that each name is a song of the book.
+    /// </summary>
+    public string Song { get; init; } = "";
 }

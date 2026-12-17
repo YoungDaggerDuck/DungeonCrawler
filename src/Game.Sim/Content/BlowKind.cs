@@ -8,6 +8,9 @@ public sealed record BlowKind
 {
     public required string Name { get; init; }
 
+    /// <summary>The sound it makes as it begins: a swing, a bite (a name in the client's sound library; "" for none).</summary>
+    public string Sound { get; init; } = "";
+
     /// <summary>Seconds of winding up before the blow begins.</summary>
     public double Windup { get; init; }
 

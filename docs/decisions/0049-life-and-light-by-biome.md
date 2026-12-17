@@ -4,6 +4,9 @@
   feel. **The life rules are interim** (the owner, 11 December 2026): milestone 14 (m14-living) brings a spawn
   director that puts ordinary creatures at random by biome and by what is round them, as the game is played;
   generation then keeps only what a place is built to hold. Nothing more is added to these rules before then.
+  **The life rules are retired by decision 0062** (milestone 14, generation version 40): ordinary creatures come of
+  themselves by the spawn table, and a biome names only its native creature, what a structure's `C` holds. The
+  glowcaps, the light and a creature wearing another's figure stand as decided here.
 - **Date:** 2026-12-11
 
 ## Context

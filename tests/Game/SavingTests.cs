@@ -77,16 +77,26 @@ public static class SavingTests
     /// <summary>True at a moment a save keeps whole: no shot in flight and no tile struck, which are not saved.</summary>
     static bool Quiet(GameSession s) => s.Flight.All.Count == 0 && s.Digging.Count == 0;
 
+    /// <summary>
+    /// The game's tables with a spawn line that brings a mossback or two anywhere at once, to a cap of two: so that the
+    /// run sees creatures come of themselves and be let go (decisions 0062 and 0063), which the game's own lines, with
+    /// two minutes of calm in the first area, would not show in 55 s.
+    /// </summary>
+    static readonly WorldTables Coming = WorldTables.Game with
+    {
+        Spawns = [new() { Creature = "mossback", Biome = "", GroupMost = 2, OneIn = 1, Cap = 2 }],
+    };
+
     [Test]
     public static void SavedLoadedAndPlayedOnIsPlayedStraightThrough()
     {
         // Straight through, noting the hash at every quiet moment, and what happened on the way.
-        GameSession straight = NewGame.Start(1);
+        GameSession straight = NewGame.Start(1, tables: Coming);
         var hashes = new Dictionary<int, ulong>();
         int shotsLoosed = 0, wallsDug = 0, placed = 0, hits = 0, taken = 0;
         straight.World.TileChanged += c => { if (c.Before != Tiles.None && c.After == Tiles.None) wallsDug++; else if (c.After != Tiles.None) placed++; };
         straight.Fighting.Landed += _ => hits++;
-        straight.Sounded += sound => { if (sound.Name == "take") taken++; };
+        straight.Sounds.Heard += sound => { if (sound.Name == "pickup") taken++; };
         for (int tick = 0; tick < RunTicks; tick++)
         {
             Script(straight, tick);
@@ -99,6 +109,7 @@ public static class SavingTests
         Check.That(wallsDug > 0 && placed > 0 && hits > 0 && shotsLoosed > 0 && taken > 0,
             $"The run digs ({wallsDug}), places ({placed}), lands blows ({hits}), shoots ({shotsLoosed}) and takes up what drops ({taken}).");
         Check.That(straight.Keeping.PutAway > 0 && straight.Keeping.BroughtBack > 0, $"And goes far enough for the start room to be put away ({straight.Keeping.PutAway}) and brought back ({straight.Keeping.BroughtBack}).");
+        Check.That(straight.Spawning.Came > 0 && straight.Spawning.LetGo > 0, $"Creatures come of themselves ({straight.Spawning.Came}) and are let go ({straight.Spawning.LetGo}).");
 
         // Save at a quiet moment near home, two more, one far away with the start room put away, and one back home.
         int[] moments = [.. new[] { 300, 900, 1400, 1800, 2600 }.Select(at => hashes.Keys.Where(k => k >= at).Min())];
@@ -106,7 +117,7 @@ public static class SavingTests
         {
             using var temp = new TempFolder("saving");
             var storage = new Storage(temp.Folder);
-            OpenedWorld first = SavedGame.Begin(storage, 1, "w");
+            OpenedWorld first = SavedGame.Begin(storage, 1, "w", tables: Coming);
             Play(first.Session, 0, at);
             Check.Equal(hashes[at], first.Session.Hash(), $"Up to tick {at}, a world being saved plays as one never saved.");
             SaveResult saved = first.Saving.SaveNow();
@@ -114,7 +125,7 @@ public static class SavingTests
             Check.That(first.Session.Flight.All.Count == 0 && first.Session.Digging.Count == 0, "At that moment nothing was in flight and no tile was struck: everything that decides what comes next was saved.");
 
             first.Dispose(); // the window closes
-            using OpenedWorld again = SavedGame.Open(storage, "w", newSeed: 2);
+            using OpenedWorld again = SavedGame.Open(storage, "w", newSeed: 2, Coming);
             Check.Equal("w", again.Name, "The world opened is the one saved.");
             Check.That(again.Notices.Count == 0, $"It opened with nothing to tell: {string.Join(" ", again.Notices)}");
             Check.Equal(hashes[at], again.Session.Hash(), $"Opened again, the world saved at tick {at} is the world played straight through to it: tiles, what is put away, player, creatures, drops, numbers, chance and clock.");

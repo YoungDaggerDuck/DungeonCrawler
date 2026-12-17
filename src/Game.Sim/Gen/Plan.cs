@@ -26,7 +26,8 @@ public sealed partial class Plan
 {
     /// <summary>
     /// Goes up whenever generation is changed on purpose, from the range of the milestone that changes it
-    /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 from 20). The golden worlds are made again with
+    /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 20 to 39, milestone 14 40 to 59, as decision 0062
+    /// amends it). The golden worlds are made again with
     /// it, and a world opens only in the version that began it. 2: rimstone past the first area, roots and loose
     /// stones, and the start room's own (decision 0037). 3: the start room's four roots and five loose stones,
     /// changed after a build of 2 with two roots was published (0037). 4: the band of rimstone, the ring of
@@ -43,8 +44,11 @@ public sealed partial class Plan
     /// ground round structures; gates a tile further out, their bearings further apart, always both; stone floors for
     /// the gate and the barrow (decisions 0052 to 0054). 29: its second look: the open ground round a structure in bays
     /// that touch it in a few places, never in a pocket it walls in; a door on the floor inside it.
+    /// 40: the biomes' life rules retired: generation puts only what a place is built to hold, its chambers' creatures
+    /// and its structures' guardians; ordinary creatures come of themselves (decision 0062). 41: milestone 13's review
+    /// fixes (28 and 29) merged in under 40.
     /// </summary>
-    public const int GenVersion = 29;
+    public const int GenVersion = 41;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -106,6 +110,25 @@ public sealed partial class Plan
                 foreach (Laid laid in Plots.At(px, py).Placed)
                     if (laid.X <= x1 && laid.X + laid.Width - 1 >= x0 && laid.Y <= y1 && laid.Y + laid.Height - 1 >= y0) found.Add(laid);
         return found;
+    }
+
+    /// <summary>
+    /// The kind of the first structure generation placed whose rectangle holds a tile, by its place in the tables, or
+    /// -1: the plan's own first, then those of the tile's plot, as PlacedIn finds them for the tile alone. It plans the
+    /// plot if it is not planned, so it is a function of the seed and the place, and allocates nothing (decision 0062:
+    /// a spawn line that comes only inside a kind of structure asks it).
+    /// </summary>
+    public int StructureAt(int x, int y)
+    {
+        // By index: a foreach over a list behind an interface would make an enumerator.
+        for (int i = 0; i < Placed.Count; i++)
+            if (Holds(Placed[i], x, y)) return Placed[i].Kind;
+        IReadOnlyList<Laid> plot = Plots.At(Plots.Of(x), Plots.Of(y)).Placed;
+        for (int i = 0; i < plot.Count; i++)
+            if (Holds(plot[i], x, y)) return plot[i].Kind;
+        return -1;
+
+        static bool Holds(Laid laid, int x, int y) => laid.X <= x && laid.X + laid.Width - 1 >= x && laid.Y <= y && laid.Y + laid.Height - 1 >= y;
     }
 
     /// <summary>Forgets every plot planned: a seam for tests that planning ahead never changes what happens.</summary>

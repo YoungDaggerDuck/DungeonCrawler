@@ -57,6 +57,7 @@ public sealed partial class Interface
 
     void OpenCrafting()
     {
+        Sound(UiSounds.Open);
         open |= Open.Bag | Open.Crafting;
         Relayout();
         Focus = Spot.Recipe(ChosenRecipe);
@@ -73,7 +74,9 @@ public sealed partial class Interface
     // The gamepad's buttons over the crafting window: A chooses a recipe or presses a button.
     void CraftingPad(InputState input)
     {
-        if (input.Pressed(Buttons.A)) CraftingClick(Focus);
+        if (!input.Pressed(Buttons.A)) return;
+        Sound(UiSounds.Click);
+        CraftingClick(Focus);
     }
 
     // The gamepad's shoulders in the open bag: the left one swaps the page above the bag (the gear or the skills);

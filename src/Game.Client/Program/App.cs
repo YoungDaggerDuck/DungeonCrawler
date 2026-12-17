@@ -9,17 +9,19 @@
 //
 // The interface (Game.Ui's Interface, in Playing) is drawn over the world. The window does for it what only a
 // window can: turns the system's text input on while the chat is typed into, makes a painted pointer the
-// system's cursor at the interface's scale, keeps the window no smaller than the interface fits, keeps the
-// interface's size in the settings, and closes when "Save and quit" is chosen. Escape no longer closes the
+// system's cursor at the interface's scale, keeps the window no smaller than the interface fits, and
+// closes when "Save and quit" is chosen (Running keeps the interface's size and the volumes in the settings). Escape no longer closes the
 // window: it pauses (the interface's).
 
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using Engine.Audio;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Platform;
 using Engine.Text;
 using Game.Art;
+using Game.Audio;
 using Game.Content;
 using Game.Input;
 using Game.Rendering;
@@ -42,6 +44,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
     readonly InputState input = new();
     readonly Running running;
     readonly Pointer pointer = new();
+    readonly Mixer mixer;
+    readonly AudioOut sound;
     Renderer2D? renderer;
     WorldRenderer? worldRenderer;
     // The world the world renderer draws: the one played, or the title's; another world gets a new renderer.
@@ -71,7 +75,22 @@ public sealed class App : Microsoft.Xna.Framework.Game
         Window.AllowUserResizing = true;
         Window.Title = Name;
 
-        running = new Running(options, art, 1280, 720);
+        // Sound plays on SDL's thread from here on; with no device the game is silent, and says why once. The
+        // buses begin at the player's volumes. The soundscape chooses takes and strays with a source of its
+        // own, seeded anew each time.
+        Settings kept = Settings.Peek(SettingsStorage(options));
+        mixer = new Mixer(SoundLibrary.Make(), Music.Make(),
+            musicVolume: Soundscape.GainOf(kept.MusicVolume), soundVolume: Soundscape.GainOf(kept.SoundVolume));
+        sound = AudioOut.Open(mixer);
+        var soundscape = new Soundscape(mixer.Bank, sound.Playing ? mixer : null, unchecked((uint)Environment.TickCount64));
+        // The one place fresh luck is drawn from the operating system (decision 0064).
+        running = new Running(options, art, 1280, 720, Entropy.Fresh, sound: soundscape);
+
+        if (sound.WhyNot is { } why)
+        {
+            (running.Playing?.Notices ?? running.Notices).Add(why);
+            Console.Error.WriteLine(why);
+        }
         TellDetails();
     }
 
@@ -90,9 +109,13 @@ public sealed class App : Microsoft.Xna.Framework.Game
     /// folder (--data, or the player's own), or a new one there, of a seed of its own (newSeed, if given:
     /// tests give one, so that they play the same world every time). And whether the screen is to be calm.
     /// A world that cannot be opened now (another window has it, the data folder cannot be used or read just
-    /// now) is left as it is, with the settings, and WorldUnavailableException says why: the title stays.
+    /// now) is left as it is, with the settings, and WorldUnavailableException says why: the title stays. The world
+    /// opened, or begun, has fresh luck stirred in (decision 0064): --stir's number if given, none with --exact, else
+    /// 32 bits from `entropy`: the window gives the operating system's (Entropy.Fresh); a test gives one that refuses to be
+    /// drawn, and --exact or --stir, so that it plays the same every run. It is never left to a default.
     /// </summary>
-    public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, ICollection<string> told, Func<int>? newSeed = null, ICollection<string>? details = null)
+    public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, Func<uint> entropy, ICollection<string> told, Func<int>? newSeed = null,
+        ICollection<string>? details = null)
     {
         var storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(Name));
         // A fresh seed writes nothing, so the settings are only looked at: a calm screen kept in them is calm.
@@ -101,7 +124,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         OpenedWorld opened;
         try
         {
-            opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)());
+            opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)(), stir: StirFor(options, entropy));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -114,6 +137,10 @@ public sealed class App : Microsoft.Xna.Framework.Game
         if (settings.LastWorld != opened.Name) (settings with { LastWorld = opened.Name }).Save(storage, told, details);
         return (opened.Session, opened.Saving, options.Calm || settings.Calm);
     }
+
+    /// <summary>The stir of fresh luck an opening gets: none with --exact, --stir's number if given, else entropy's (decision 0064).</summary>
+    public static uint? StirFor(Options options, Func<uint> entropy) =>
+        options.Exact ? null : options.Stir ?? entropy();
 
     /// <summary>A seed for a new world: any, so that each new world is another.</summary>
     public static int NewSeed() => RandomNumberGenerator.GetInt32(1, int.MaxValue);
@@ -152,19 +179,13 @@ public sealed class App : Microsoft.Xna.Framework.Game
             Engine.Rect field = ui != null ? layout.ChatField : layout.TitleRectOf(running.Title.Focus);
             TextInputEXT.SetInputRectangle(new Rectangle((int)field.X, (int)field.Y, (int)field.W, (int)field.H));
         }
-        if (ui != null && ui.SizeChanged && running.Options.Seed == null)
-        {
-            var storage = SettingsStorage(options);
-            var told = new List<string>();
-            (Settings.Load(storage, told) with { InterfaceSize = ui.SizeSetting }).Save(storage, told);
-            foreach (string notice in told) running.Playing!.Notices.Add(notice);
-        }
         if (layout.Scale != pointerScale)
         {
             pointerScale = layout.Scale;
             pointer.Set(art.Interface(InterfacePicture.Pointer), pointerScale, 0, 0);
         }
         IsMouseVisible = !(ui?.PadLast ?? false);
+        running.TellSoundStopped(sound.Stopped); // once, if the sound stopped while playing
         if (running.QuitAsked) Exit();
 
         TellDetails();
@@ -186,10 +207,9 @@ public sealed class App : Microsoft.Xna.Framework.Game
             WorldRenderer world = RendererFor(session.World);
             playing.Compose(screen.Width, screen.Height, seconds);
             View view = playing.View;
-            Scene scene = playing.Scene;
             renderer.Begin(screen);
-            // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
-            world.Draw(view, calm ? 0 : session.Clock, CollectionsMarshal.AsSpan(scene.Movers), CollectionsMarshal.AsSpan(scene.Lights), CollectionsMarshal.AsSpan(scene.Marks));
+            // The world as the frame shows it, dark past Spawning.Shown tiles from the player (decision 0062).
+            playing.DrawWorld(world, calm ? 0 : session.Clock);
             playing.Interface.LayoutFor(screen.Width, screen.Height);
             playing.Interface.Draw(renderer, lettering, art, playing.Notices, view, (input.MouseX, input.MouseY));
             renderer.Present(screen, Palette.Ink);
@@ -257,6 +277,14 @@ public sealed class App : Microsoft.Xna.Framework.Game
         if (disposing)
         {
             pointer.Dispose();
+            // The sound fades out over a few hundredths of a second rather than stop dead with the window.
+            if (sound.Playing)
+            {
+                mixer.Post(MixOrder.StopAll(Bus.Sounds));
+                mixer.Post(MixOrder.StopAll(Bus.Music));
+                Thread.Sleep(60);
+            }
+            sound.Dispose();
             // A window that closes without having run (its driver did not start) lets go of its world unsaved,
             // so that the game started again can open it. One that ran has saved on closing and let go already.
             running?.Playing?.Saving?.Dispose();

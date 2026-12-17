@@ -3,7 +3,8 @@
 // lab. Everything is placed from the layout and drawn by its view, at the interface's scale. No part of it is
 // lit by the world's light.
 //
-// First the hearts and the droplets; the notes; the notices; the chat's last lines while it is shut. Then a
+// First the hearts and the droplets; the notes; the name of a place come into, and the notices; the chat's last
+// lines while it is shut. Then a
 // place /find found, blinking, where its tile is drawn (a wall's top TopRise up the screen): over the lines of
 // the heads-up display, so that none hides it, but under any window; while paused it is not drawn, and its
 // time does not run. Then the hotbar and the name of what is held, or, open, the bag; the chat open; a stack
@@ -36,7 +37,9 @@ public sealed partial class Interface
 
         VitalsView.Draw(painter, art, layout, player);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
-        NoticeView.Draw(painter, lettering, layout, notices, layout.NoticeBottom(Open));
+        double noticeBottom = layout.NoticeBottom(Open);
+        PlaceNameView.Draw(painter, lettering, layout, Place, noticeBottom);
+        NoticeView.Draw(painter, lettering, layout, notices, noticeBottom, PlaceNameView.Drawn(layout, Place, noticeBottom) ? layout.PlaceName.Bottom : layout.Notices.Y);
         // The chat's last lines show while it is shut only when no window is open over where they would be.
         if (!Chat.IsOpen && !bagOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
@@ -73,7 +76,7 @@ public sealed partial class Interface
             Rect slot = layout.Slots[Focus.Index];
             painter.DrawImage(art.Interface(InterfacePicture.Focus), slot.X - 2 * s, slot.Y - 2 * s, InterfaceArt.FocusSide * s, InterfaceArt.FocusSide * s);
         }
-        if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast);
+        if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
         if (drawPointer && !PadLast)
         {
             PixelCanvas arrow = art.Interface(InterfacePicture.Pointer);

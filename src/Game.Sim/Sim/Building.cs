@@ -30,7 +30,7 @@ public sealed class Building(GameSession s)
     {
         if (!CanPlace(kind, x, y)) return false;
         s.World.SetTile(kind.Layer, x, y, kind.Id);
-        s.Sound("place-" + kind.Family, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
+        s.Sounds.At(TileSounds.Of(kind).Place, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
         return true;
     }
 }

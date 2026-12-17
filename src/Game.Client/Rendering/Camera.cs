@@ -2,11 +2,15 @@
 // camera or the zoom. It eases after its target, unless the target has jumped far, and each frame it is placed
 // on whole window pixels.
 //
-//   S = clamp(round(min(h / 250, w / 330)), 2, 12), then moved by zoom steps within 1 to 14
+//   S = clamp(round(min(h / 250, w / 330)), 2, 12), then moved by zoom steps within 1 to 14,
+//       and never under ceil(w / (2 · 16 · Shown)) nor ceil(h / (2 · 16 · Shown))
 //
-// which shows roughly 250 art pixels of height at any window size.
+// which shows roughly 250 art pixels of height at any window size, and never the world farther than
+// Spawning.Shown (28) tiles from the middle across or down: a window wider or taller than that allows is drawn a step
+// larger rather than showing more, so that no window shows the band creatures come in (decision 0062).
 
 using Engine;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Game.Rendering;
@@ -28,7 +32,17 @@ public sealed class Camera
     public static int ScaleFor(int width, int height, int zoomSteps = 0)
     {
         int fit = Num.Clamp(Num.RoundToInt(Math.Min(height / 250.0, width / 330.0)), 2, 12);
-        return Num.Clamp(fit + zoomSteps, 1, 14);
+        return Math.Max(Floor(width, height), Num.Clamp(fit + zoomSteps, 1, 14));
+    }
+
+    /// <summary>
+    /// The least scale at which a window shows the world no farther than Spawning.Shown tiles from its middle, across
+    /// or down; zoom steps never take it below this.
+    /// </summary>
+    public static int Floor(int width, int height)
+    {
+        const int across = 2 * World.TS * Spawning.Shown;
+        return Math.Max(1, Math.Max((width + across - 1) / across, (height + across - 1) / across));
     }
 
     /// <summary>Puts the camera on a place at once.</summary>

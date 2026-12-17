@@ -22,6 +22,8 @@ public static class LayoutTests
         (640, 360), (641, 363), (800, 600), (1024, 768), (1280, 720), (1280, 800), (1281, 721), (1366, 768), (1440, 900),
         (1600, 900), (1680, 1050), (1920, 1080), (1920, 1200), (2560, 1080), (2560, 1440), (2560, 1600), (3440, 1440),
         (3840, 2160), (1000, 1000), (720, 1280),
+        // Windows whose scale the camera's floor makes a step larger (decision 0062): 32:9, and a short wide one.
+        (3840, 1080), (1920, 620),
     ];
 
     static readonly Open[] Shown = [Open.None, Open.Bag, Open.Chat, Open.Paused, Open.Bag | Open.Paused, Open.Chat | Open.Paused];
@@ -38,6 +40,9 @@ public static class LayoutTests
                 foreach (Open open in Shown)
                 {
                     var parts = layout.Parts(open).ToList();
+                    if ((open & Open.Paused) == 0)
+                        Check.That(parts.Any(p => p.Name == "place name" && p.Rect == layout.PlaceName),
+                            $"At {w} by {h}, with {open} open, the band where a place's name comes in is among the parts checked.");
                     foreach ((string name, Rect at, string? inside) in parts)
                     {
                         checkedParts++;
@@ -227,13 +232,13 @@ public static class LayoutTests
         Check.Equal(Spot.PauseButton(1), Navigation.Next(Spot.PauseButton(0), 0, 1, layout, buttons), "In the pause menu, down is the next button.");
     }
 
-    static readonly string[] ClientLayers = ["Art", "Rendering", "Ui", "Input", "Client"];
+    static readonly string[] ClientLayers = ["Art", "Rendering", "Ui", "Audio", "Input", "Client"];
 
     [Test]
     public static void TheClientsLayersNeverCallUp()
     {
         // Each folder of the client is a layer, named by its namespace: Program's is Game.Client.
-        string[] folders = ["Art", "Rendering", "Ui", "Input", "Program"];
+        string[] folders = ["Art", "Rendering", "Ui", "Audio", "Input", "Program"];
         for (int lower = 0; lower < folders.Length; lower++)
         {
             foreach (string file in Directory.EnumerateFiles(Repo.PathOf("src", "Game.Client", folders[lower]), "*.cs", SearchOption.AllDirectories))

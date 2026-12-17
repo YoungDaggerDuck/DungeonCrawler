@@ -4,16 +4,49 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
-### The way of working
+### Milestone 14: a living world (built; in review)
 
-- `docs/work/process.md`: every milestone is made by a lead (the main session), a fresh builder (Opus, effort
-  high) a step at a time in a worktree of its own, and a fresh reviewer (Opus, effort xhigh) that probes and
-  mutates and writes its findings to a file, round after round until no must-fix is left (three at most). One
-  builder and one reviewer at a time, pipelined; no agent a fork of the lead. Briefs, plans, progress logs and
-  reviews are files in `docs/work/<id>/`, and `docs/work/board.md` says what runs, so that work stopped by a
-  usage limit is taken up again from the files.
-- The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
-  and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
+- The biome felt at a place (decision 0060): a census counts every tile of every chunk in the world, kept up to date
+  through the world's one door, and each biome's line in the table says which tiles make it felt and how much of
+  them, over the 3 × 3 chunks round a place, or a band's own chunk, ranked first. Where nothing is felt the map says.
+  `/felt` says which biome is felt where you stand, and how strongly.
+- The simulation's light is a yes or no from the tiles (decision 0061): a place is lit within 0.6 of a light's reach
+  with no wall between; the light the player carries does not count.
+- The spawn table (decision 0062): what comes of itself, a line each, naming the creature, the felt biome, its
+  grounds, light, distance from the centre, wait, group, roll, cap and crowd; resolved once and refused with a
+  sentence when it will not do. `/felt` says what could come where you stand.
+- The spawn director (decision 0062): every third of a second it tries a few places drawn at random 30 to 44 tiles
+  from the player, across or down, the same on every window, and the first line whose conditions hold there and whose
+  roll passes brings its group. Nothing comes on a lit tile, in a lit home the player closed (a fence holds), past a
+  cap or into a crowd, or while time passes at once; a beat no line could pass draws nothing, so the first two
+  minutes of a new world are as they were.
+- Generation version 40 (decision 0062): the biomes' interim life rules are retired. Generation puts only what a
+  place is built to hold, its chambers' creatures and its structures' guardians, each biome's native creature now a
+  line of its table. Worlds begun before are refused; begin a new world.
+- Generation version 41: milestone 13's review fixes (its versions 28 and 29) merged into this line, the golden worlds
+  pinned again; the structure films and stills taken again, now with the place's name at the top.
+- No window shows the world as far as creatures come (decision 0062): a window wider or taller than 28 tiles each
+  way allows is drawn a step larger (a 32:9 window at 5 where it was 4), and past 28 tiles from the player the world is
+  dark, which shows only with the bag open on a window wider than about 2:1. 4:3 and 16:9 look as they did.
+- The name of a felt biome shows at the top of the window after a second in it, for three, and fades (decision 0060).
+- Fresh luck on opening (decision 0064): a world opened, or begun, from the window has 32 bits from the operating
+  system stirred into its chance, never its layout; each stir is added to the world's `luck.txt` before the first
+  tick, kept in `world.json`'s `stirs` and said on the console. `--exact` opens a world exactly as it was saved;
+  `--stir n` opens it with a stir again. `--seed` stays exact.
+- Roaming creatures let go (decision 0063): what the director brings is let go after 20 s more than 48 tiles from the
+  player, or with its chunk when that is put away; what generation put is kept.
+- `docs/shots/living/`: a creature arriving from past what the window shows, and the view at every shape.
+- Sound comes into this line (milestone 11 merged), and the song follows the felt biome (decision 0060): a biome's
+  line may name a song, played a second after coming into it, as its name shows; every biome of the game still plays
+  the cave's.
+- From review 1: a guardian counts to a crowd, tested; the director's wall beside, light, a biome only the map says and
+  a group's members clear of bodies are tested; a dying roaming creature is let go too; the window and the tests draw
+  the world through one door that keeps the dark past 28 tiles (`Playing.DrawWorld`); the place's name is among the
+  parts the layout's tests check, at 32:9 and a short wide window too; no test draws the operating system's luck
+  (`TestLuck`); how often creatures come to a player standing still is measured for the owner; the arrival film's
+  frames are captioned.
+- From review 2: decision 0063 says a dying creature is let go too; 0044 says 0060 changed it; following the song and
+  changing it make nothing new, counted (`InterfaceCostTests`).
 
 ### Milestone 13: structures (built; in review)
 
@@ -134,6 +167,51 @@ What each change added, newest first. Kept up to date with each change.
 - At the owner's word (11 December 2026), the biomes' life rules are interim: milestone 14 (m14-living) brings a
   spawn director that takes over ordinary creatures, and the biome felt from the tiles round a place; the biome
   map is where things begin (decisions 0047 and 0049).
+
+### Milestone 11: sound
+
+- Sound made offline in `Engine.Audio` (decision 0040): tapes of 48 kHz on which recipes lay knocks, tings,
+  bursts, swishes and grains, finished clean at a level; a few takes of each sound seeded by its name. A mixer
+  of 48 voices in blocks of 256: a most per sound kept by the oldest voice giving way with a fade, the new
+  sound starting in its place; a music bus and a sounds bus; a look-ahead limiter that turns down in a straight
+  line and keeps everything under its ceiling; fades on every start, stop and change. Orders cross from the
+  game through a ring neither thread waits on. Counters for voices and the limiter's work.
+- Sound out through SDL3's audio stream, pulled on SDL's thread (decision 0041); with no device the game is
+  silent and says why, once. The same orders give the same samples live and offline.
+- The game's sound in three layers (decision 0042): the simulation says what happened and where
+  (`Sounds.At`, drawing nothing); content tables name every sound by family (tiles, bodies, blows, shots,
+  cues); a library of 29 synthesized recipes. The soundscape hears each from its side and fainter with
+  distance, not past 22 tiles, with a random source of its own. Steps, digging, breaking, placing, a tool too
+  weak, swings and bites, a bow and its shot landing, hurts and deaths, taking up, making, waking, a level
+  gained, and the interface's clicks and windows are heard.
+- Songs as text (decision 0044): chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
+  chords, every bar counted; five synthesized instruments (bell, pluck, pad, bass, flute); two pieces of our
+  own, the title's and the cave's, played by place, looping without a seam.
+- Volumes for the music and the sounds in the settings, changed from two new buttons of the pause menu
+  (decision 0043). The pause menu's settings are kept by `Running` now.
+- Renders for the owner: every take, both songs and a stretch of play, in `build/sounds/` with `list.md`;
+  CI uploads them as the artifact `sounds`.
+- Sound names are dotted now (`dig.earth`, `pickup`); `GameSession.Sound` and `Sounded` gave way to
+  `GameSession.Sounds`.
+- Footsteps are tied to speed (the owner's word): a step at each stride walked, a tile, and the figure's bob
+  goes by the same stride, coming down as the step is heard. A faster walk steps faster; standing still, none.
+- From review 1: every note of a song that gives way fades on its own, so changing songs twice within 2 s no
+  longer cuts the first; volumes and the song wanted are settings the mixer reads each block, never lost to a
+  full queue; a fault on SDL's thread stops the sound for good and is told; the mixer begins at the player's
+  volumes, and closing fades the sound; a song with an impossible tempo, beat, bar or gain, or two parts of
+  chords, fails to load; the song book keeps its own copies of the instruments; a world of `--seed` keeps no
+  volume later either; the renders end in silence.
+
+### The way of working
+
+- `docs/work/process.md`: every milestone is made by a lead (the main session), a fresh builder (Opus, effort
+  high) a step at a time in a worktree of its own, and a fresh reviewer (Opus, effort xhigh) that probes and
+  mutates and writes its findings to a file, round after round until no must-fix is left (three at most). One
+  builder and one reviewer at a time, pipelined; no agent a fork of the lead. Briefs, plans, progress logs and
+  reviews are files in `docs/work/<id>/`, and `docs/work/board.md` says what runs, so that work stopped by a
+  usage limit is taken up again from the files.
+- The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
+  and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
 ### Milestone 10: crafting, and the title menu
 

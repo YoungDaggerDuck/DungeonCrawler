@@ -49,6 +49,16 @@ public static class Pixels
         return big;
     }
 
+    /// <summary>A picture made smaller by a whole number, a pixel of every so many taken, for a sheet of large windows.</summary>
+    public static PixelCanvas Shrunk(PixelCanvas picture, int times)
+    {
+        var small = new PixelCanvas(picture.Width / times, picture.Height / times);
+        for (int y = 0; y < small.Height; y++)
+            for (int x = 0; x < small.Width; x++)
+                small.SetPixel(x, y, picture.GetPixel(x * times, y * times));
+        return small;
+    }
+
     /// <summary>Pictures laid side by side on a dark ground with a gap between, for a sheet to look at.</summary>
     public static PixelCanvas Row(int gap, params PixelCanvas[] pictures)
     {

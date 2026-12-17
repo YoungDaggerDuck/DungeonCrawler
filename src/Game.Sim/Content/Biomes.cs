@@ -5,7 +5,9 @@
 // The first biome, the clay hollows of the first area, holds version 3's numbers as they were (decision 0037),
 // with the salts version 3 drew with. Past it, a band of rimstone, which no pick yet made breaks (0037); then
 // the ring's two biomes, and the great wall. The names, numbers and looks are the owner's to judge by feel; the
-// rules a biome gives no salt draw with the hash of their role names.
+// rules a biome gives no salt draw with the hash of their role names. Each is felt from the tiles round a place by
+// its felt line (decision 0060): what the player is shown, what comes there and what is heard go by that, and the
+// map's biome is only where nothing is felt.
 
 namespace Game.Content;
 
@@ -28,8 +30,17 @@ public static class Biomes
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4, Salt = 0x570B },
                 new() { Object = "loose-stones", Where = LooseWhere.AwayFromWalls, OneIn = 30, Salt = 0x51A8 },
             ],
+            // Its chambers hold mossbacks, and so would a place for a creature of a structure laid in it.
+            Native = "mossback",
+            // Felt from its earth and stone, a wall with its ground under it counting twice, and its roots.
+            Felt = new() { Counts = [("earth-wall", 1), ("earth-ground", 1), ("stone-wall", 1), ("stone-ground", 1), ("roots", 2)], AtLeast = 900, Rank = 1 },
         },
-        new() { Name = "rimstone", Title = "Rimstone", Zone = "rimstone", Wall = "rimstone-wall", Ground = "rimstone-ground" },
+        // A band, felt from its own chunk where at least half of it is the band's rock, before any biome round it.
+        new()
+        {
+            Name = "rimstone", Title = "Rimstone", Zone = "rimstone", Wall = "rimstone-wall", Ground = "rimstone-ground",
+            Felt = new() { Counts = [("rimstone-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own },
+        },
         // The ring, in four sectors, two of each. Mossdeep: wide caverns of mossrock over loam, with seams of
         // stone and patches of earth.
         new()
@@ -48,8 +59,10 @@ public static class Biomes
                 new() { Object = "roots", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 25 },
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
-            Life = [new() { Creature = "mossback", OneIn = 500 }],
+            Native = "mossback",
             Hollows = new() { Count = 3, Smallest = 4, Largest = 7 },
+            // Felt from its mossrock and loam, and strongly from glowcaps: sixty grown in the first area make it.
+            Felt = new() { Counts = [("mossrock-wall", 1), ("loam", 1), ("glowcap", 8)], AtLeast = 480, Rank = 2 },
         },
         // Cinderways: narrow winding ways through basalt over ash, with seams of stone, patches of slate, and
         // more pits.
@@ -66,11 +79,16 @@ public static class Biomes
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "basalt-wall", OneIn = 6 },
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
-            Life = [new() { Creature = "cinderback", OneIn = 350 }],
+            Native = "cinderback",
             Hollows = new() { Count = 2, Smallest = 3, Largest = 5, PatchOneIn = 3 },
+            Felt = new() { Counts = [("basalt-wall", 1), ("ash", 1)], AtLeast = 600, Rank = 2 },
         },
         // The great wall: deeprock without end, which nothing digs. The world's content ends at it, for now.
-        new() { Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground" },
+        new()
+        {
+            Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground",
+            Felt = new() { Counts = [("deeprock-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own },
+        },
     ];
 
     static readonly Dictionary<string, BiomeKind> byName = All.ToDictionary(k => k.Name);

@@ -95,6 +95,7 @@ public sealed partial class Layout
         }
         yield return ("hearts", Hearts, null);
         yield return ("droplets", Droplets, null);
+        yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", Notes, null);
         if ((open & Open.Bag) != 0)
         {

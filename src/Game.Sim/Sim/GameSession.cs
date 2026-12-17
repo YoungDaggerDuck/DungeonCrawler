@@ -9,6 +9,7 @@
 // session is given, so the same world, the same seed and the same intents play out the same every time.
 
 using Engine;
+using Game.Content;
 using Game.Gen;
 using Game.Worlds;
 
@@ -30,6 +31,24 @@ public sealed class GameSession
     /// <summary>How many ticks there have been.</summary>
     public long TickNo { get; private set; }
 
+    /// <summary>The tables of the world: its plan's, or for a world made by hand those given, else the game's.</summary>
+    public WorldTables Tables { get; }
+
+    /// <summary>The world's biomes and zones, resolved once: its plan's, or made from Tables for a world made by hand.</summary>
+    public BiomeRules Rules { get; }
+
+    /// <summary>How many of every tile each chunk holds, and where its lights are: worked out from the tiles, made first.</summary>
+    public Census Census { get; }
+
+    /// <summary>The biome felt at a place, from the census (decision 0060).</summary>
+    public Felt Felt { get; }
+
+    /// <summary>The spawn table of the world's tables, resolved (decision 0062).</summary>
+    public SpawnRules SpawnRules { get; }
+
+    /// <summary>The spawn director: what comes of itself, by the spawn table, in a band round the player.</summary>
+    public Spawning Spawning { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -43,6 +62,9 @@ public sealed class GameSession
     public Crafting Crafting { get; }
     public Commands Commands { get; }
 
+    /// <summary>What could be heard: the simulation says it here, and the client's Soundscape listens.</summary>
+    public Sounds Sounds { get; }
+
     /// <summary>The player's intents for the next step. The client's controls write them; so do tests.</summary>
     public PlayerInput Input;
 
@@ -52,9 +74,6 @@ public sealed class GameSession
     /// </summary>
     public double Passing { get; set; }
 
-    /// <summary>Raised for everything that could be heard. Nothing listens yet.</summary>
-    public event Action<SoundEvent>? Sounded;
-
     /// <summary>Raised for what the player should be told: what they took up, a wall too hard, the console's answers.</summary>
     public event Action<Note>? Noted;
 
@@ -63,12 +82,21 @@ public sealed class GameSession
     /// dying. With a plan, the world is made from it as the player comes near; without one, the world is as it
     /// was handed in. What is far from the player is put away into the keeper, and brought back from it; with
     /// none given, it is kept in memory (KeptAside). A new game then makes the world round the player
-    /// (NewGame); a loaded one puts back what was saved (Game.Saves).
+    /// (NewGame); a loaded one puts back what was saved (Game.Saves). The world's tables are its plan's; a world
+    /// made by hand is played by the tables given, or the game's.
     /// </summary>
-    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null, IChunkKeeper? keeper = null)
+    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null, IChunkKeeper? keeper = null,
+        WorldTables? tables = null)
     {
         World = world;
         Random = random;
+        if (plan != null && tables != null && tables != plan.Tables) throw new ArgumentException("A world made from a plan is played by its plan's tables.", nameof(tables));
+        Tables = plan?.Tables ?? tables ?? WorldTables.Game;
+        Rules = plan?.Rules ?? new BiomeRules(Tables);
+        // The census first, so that it hears every chunk that comes; it counts those a world made by hand holds.
+        Census = new Census(world);
+        Felt = new Felt(Census, Rules, plan);
+        SpawnRules = new SpawnRules(Tables, Rules);
         Player = new Player(this, startX, startY);
         Fighting = new Fighting(this);
         Mobs = new Mobs(this);
@@ -79,11 +107,11 @@ public sealed class GameSession
         Orders = new Orders(this);
         Crafting = new Crafting(this);
         Commands = new Commands(this);
+        Spawning = new Spawning(this);
+        Sounds = new Sounds(this);
         Keeping = new Keeping(this, keeper ?? new KeptAside());
         Generation = new Generation(this, plan);
     }
-
-    public void Sound(string name, double x, double y) => Sounded?.Invoke(new SoundEvent(name, x, y));
 
     /// <summary>Tells the player something (Noted). Nothing in the simulation hears it.</summary>
     public void Note(in Note note) => Noted?.Invoke(note);
@@ -103,6 +131,7 @@ public sealed class GameSession
         Flight.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
+        Spawning.Step();     // on a beat, what comes of itself
 
         Input = Input.Seen(); // a press is acted on once
     }

@@ -1,7 +1,7 @@
 // Tests of the developer's console (Game.Sim's Commands.cs and its parts): reading a line, finding a kind by
 // its name, its title or its beginning, and answering a near miss; /give, /spawn, /time and /time pass,
-// /find and /help, /go to a biome and back, each carried out at the start of the next tick and answered with a
-// note.
+// /find and /help, /go to a biome and back, /felt, each carried out at the start of the next tick and answered with
+// a note.
 
 using Engine.Testing;
 using Game.Content;
@@ -430,5 +430,32 @@ public static class CommandTests
         int count = 0;
         for (int i = 0; i < Bag.AllSlots; i++) count += bag[i].Count;
         return count;
+    }
+    [Test]
+    public static void FeltSaysWhatIsFeltHereAndDrawsNoChance()
+    {
+        // Nine chunks of loam with a glowcap in a corner, the player in the middle.
+        var rows = new string[48];
+        for (int y = 0; y < 48; y++)
+            rows[y] = new string([.. Enumerable.Range(0, 48).Select(x => (x, y) == (24, 24) ? '@' : (x, y) == (0, 0) ? 'g' : 'j')]);
+        var play = new Play(new TextMap(rows));
+        uint random = play.Session.Random.State;
+        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Mossback.", play.Command("/felt").Text,
+            "/felt says the biome felt where the player stands, its score against what it needs, the tiles counted, and what could come.");
+        Check.Equal(random, play.Session.Random.State, "It draws no chance.");
+        Check.Equal(NoteKind.Refused, play.Command("/felt here").Kind, "/felt takes nothing after it.");
+
+        var bare = new Play(new TextMap(
+            "................",
+            ".......@........"));
+        Check.Equal("Nothing is felt here, and no map says what it is. Nearest: Clay Hollows, 32 of 900 (Earth 32). Nothing would come here.", bare.Command("/felt").Text,
+            "Where nothing is felt it says so, and which biome came nearest.");
+
+        var hands = NewGame.Start(1);
+        hands.Orders.Add(Order.Command("/felt"));
+        string? said = null;
+        hands.Noted += note => said = note.Text;
+        hands.Step();
+        Check.That(said != null && said.StartsWith("Felt here: Clay Hollows, ", StringComparison.Ordinal), $"At the start of a new world, the hollows are felt: {said}");
     }
 }

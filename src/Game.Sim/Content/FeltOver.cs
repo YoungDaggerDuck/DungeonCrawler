@@ -1,0 +1,14 @@
+// Over what a biome's felt rule counts (FeltRule.cs, decision 0060): the 3 × 3 chunks round a place, or the place's
+// own chunk alone. A band that no one can stand in reads its own chunk, so that the passage a gate cuts through it is
+// felt as the band and not as the biomes on either side.
+
+namespace Game.Content;
+
+public enum FeltOver
+{
+    /// <summary>The 3 × 3 chunks round the place's own: what a biome one can walk in is felt from.</summary>
+    Round,
+
+    /// <summary>The place's own chunk alone: what a band of rock is felt from.</summary>
+    Own,
+}

@@ -1,0 +1,84 @@
+// A group (Spawning.cs is the hub): how many come together, and where those beside the first stand. The count is drawn
+// from the line's range (Luck.Count, no draw for a line of one) and cut to the room left by its cap, by Most and by its
+// crowd; the first passed all three, so at least it comes. The others stand on members' tiles: those reached from the
+// place by a 4-connected flood over tiles feet can enter within GroupReach across and down, so in the place's own room,
+// sharing its answer to the home; each in the band, in the world, open, with no body on it, and holding everything the
+// line asks of a tile (its felt biome at its own chunk, ground, wall beside, light, distance from the centre,
+// structure). Each is drawn from those left in reading order, with no draw where one is left. If fewer tiles fit than
+// were drawn for, fewer come. Its buffers are kept.
+
+using Engine;
+using Game.Worlds;
+
+namespace Game.Sim;
+
+public sealed partial class Spawning
+{
+    /// <summary>How far from the place, across or down, the rest of a group may stand.</summary>
+    public const int GroupReach = 2;
+
+    const int GroupSide = 2 * GroupReach + 1;
+
+    readonly int[] groupStamps = new int[GroupSide * GroupSide];
+    readonly int[] groupQueue = new int[GroupSide * GroupSide];
+    readonly (int X, int Y)[] memberTiles = new (int, int)[GroupSide * GroupSide];
+    int groupStamp;
+
+    // The line's creatures, the first at the place and the rest beside it.
+    void Bring(SpawnLine line, int x, int y, int px, int py)
+    {
+        int crowd = Crowded(x, y);
+        int count = Luck.Count(s.Random, line.GroupLeast, line.GroupMost);
+        count = Math.Min(count, Math.Min(line.Cap - roaming[line.Creature], Math.Min(Most - roamingAll, line.Crowd - crowd)));
+        Put(line, x, y);
+        if (count <= 1) return;
+        int left = MembersTiles(line, x, y, px, py);
+        for (int m = 1; m < count && left > 0; m++)
+        {
+            int pick = left == 1 ? 0 : s.Random.Below(left);
+            Put(line, memberTiles[pick].X, memberTiles[pick].Y);
+            Array.Copy(memberTiles, pick + 1, memberTiles, pick, left - pick - 1);
+            left--;
+        }
+    }
+
+    void Put(SpawnLine line, int x, int y)
+    {
+        s.Mobs.Spawn(line.Creature, (x + 0.5) * World.TS, (y + 0.5) * World.TS, roaming: true);
+        Came++;
+    }
+
+    // The tiles the rest of a group may stand on, in reading order: how many there are.
+    int MembersTiles(SpawnLine line, int x, int y, int px, int py)
+    {
+        if (++groupStamp == int.MaxValue)
+        {
+            Array.Clear(groupStamps);
+            groupStamp = 1;
+        }
+        int head = 0, tail = 0, middle = GroupReach * GroupSide + GroupReach;
+        groupStamps[middle] = groupStamp;
+        groupQueue[tail++] = middle;
+        while (head < tail)
+        {
+            int at = groupQueue[head++];
+            int lx = at % GroupSide, ly = at / GroupSide;
+            for (int k = 0; k < 4; k++)
+            {
+                int nx = lx + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = ly + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                if (nx < 0 || nx >= GroupSide || ny < 0 || ny >= GroupSide || groupStamps[ny * GroupSide + nx] == groupStamp) continue;
+                if (Body.Blocked(s.World, x + nx - GroupReach, y + ny - GroupReach)) continue;
+                groupStamps[ny * GroupSide + nx] = groupStamp;
+                groupQueue[tail++] = ny * GroupSide + nx;
+            }
+        }
+        int found = 0;
+        for (int i = 0; i < GroupSide * GroupSide; i++)
+        {
+            if (i == middle || groupStamps[i] != groupStamp) continue;
+            int tx = x + i % GroupSide - GroupReach, ty = y + i / GroupSide - GroupReach;
+            if (InBand(tx, ty, px, py) && Standable(tx, ty) && Fits(line, tx, ty)) memberTiles[found++] = (tx, ty);
+        }
+        return found;
+    }
+}

@@ -49,6 +49,9 @@ public sealed record SavedWorld
     public List<Mob> Mobs { get; init; } = [];
     public List<Drop> Drops { get; init; } = [];
 
+    /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>
+    public IReadOnlyList<Stir> Stirs { get; init; } = [];
+
     /// <summary>What reading found that was not as it should be.</summary>
     public JsonNotes Notes { get; init; } = new();
 }

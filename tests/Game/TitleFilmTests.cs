@@ -20,7 +20,7 @@ public static class TitleFilmTests
         const int W = 1280, H = 720;
         using var temp = new TempFolder("title");
         var art = new ArtLibrary();
-        var running = new Running(new Options { DataFolder = temp.Folder }, art, W, H, () => 77);
+        var running = new Running(new Options { DataFolder = temp.Folder, Exact = true }, art, W, H, TestLuck.Never, () => 77);
         Front front = running.Front!;
         using var world = new WorldRenderer(front.Session.World, renderer, art);
         using var canvas = new GpuCanvas(renderer, W, H, depth: true);

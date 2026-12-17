@@ -1,6 +1,8 @@
 # 0052: Structures are definitions, laid into letters when placed, and stamped by every chunk they touch
 
-- **Status:** accepted; how each structure looks and what it is called are the owner's to judge
+- **Status:** accepted; how each structure looks and what it is called are the owner's to judge. Changed in part by
+  0062: a biome's native creature, what a `C` holds, is now a line of its table (`BiomeKind.Native`), and the life
+  rules a `C` came before are retired
 - **Date:** 2026-12-11
 
 ## Context

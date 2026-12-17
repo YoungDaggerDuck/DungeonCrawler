@@ -3,6 +3,8 @@
 // the session's keeper (IChunkKeeper.cs). When the player comes near again, Generation asks this to bring a
 // chunk back as it was left before it would make one, so nothing is made twice and nothing done is undone.
 //
+// A roaming creature, one the spawn director brought, is let go with its chunk rather than kept (decision 0063).
+//
 // Distances are counted in chunks, the most of across and down, as Generation counts them. A chunk is made
 // within Generation.Around (3) of the player's, stepped within Active (4) and put away beyond Loaded (5): the
 // gap between coming and going is two chunks, so walking to and fro over one edge puts nothing away.
@@ -68,10 +70,13 @@ public sealed class Keeping
         far.Clear();
     }
 
-    // A chunk leaves the world, and what stands in it goes with it.
+    // A chunk leaves the world, and what stands in it goes with it; a roaming creature is let go instead (decision 0063),
+    // so that what is kept is what was made there and what the player left.
     void Away(Chunk chunk)
     {
         List<Mob> mobs = s.Mobs.TakeIn(chunk.Cx, chunk.Cy);
+        int roaming = mobs.RemoveAll(static mob => mob.Roaming);
+        if (roaming > 0) s.Spawning.LetGoWithChunk(roaming);
         List<Drop> drops = s.Drops.TakeIn(chunk.Cx, chunk.Cy);
         s.World.RemoveChunk(chunk.Cx, chunk.Cy);
         Keeper.PutAway(new KeptChunk(chunk, mobs, drops));

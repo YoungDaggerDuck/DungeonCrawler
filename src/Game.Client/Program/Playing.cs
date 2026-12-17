@@ -9,15 +9,19 @@
 // they are drawn, so it never steps when they do not; while a window is open they are eased into the part of
 // the window it leaves free, and put there at once on any frame the easing would leave them under it. While
 // paused no tick runs, and none is caught up after.
-// Time let pass at once (/time pass) runs extra ticks a frame until it is over.
+// Time let pass at once (/time pass) runs extra ticks a frame until it is over. The song heard is the felt biome's,
+// as the place's name settles on it (decision 0060): changed only after a second in a new biome, so that a border
+// walked along never plays two songs in turn.
 //
 // A world that is saved (Game.Saves) is saved as it is played: every 45 s of play, on Close, and once as the
 // game pauses, as soon as a save being written has finished if one is. What the player should be told goes into
 // Notices.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Input;
 using Game.Art;
+using Game.Audio;
 using Game.Input;
 using Game.Rendering;
 using Game.Saves;
@@ -56,16 +60,28 @@ public sealed class Playing
     /// <summary>Where the world lands on the screen: made by the last Compose, read by the next Update for the pointer.</summary>
     public View View { get; private set; }
 
-    public Playing(GameSession session, ArtLibrary art, int width, int height, Saving? saving = null)
+    /// <summary>What the player hears of this world and its interface; nothing for a game played unheard (most tests).</summary>
+    public Soundscape? Sound { get; }
+
+    public Playing(GameSession session, ArtLibrary art, int width, int height, Saving? saving = null, Soundscape? sound = null)
     {
         Session = session;
         Saving = saving;
+        Sound = sound;
         Scene = new Scene(art);
         Camera.SnapTo(session.Player.Body.X, session.Player.Body.Y);
         View = Camera.Frame(width, height);
         Scene.Build(session, 0);
         Interface.Attach(session);
         Interface.LayoutFor(width, height);
+        if (sound != null)
+        {
+            sound.Listen(session);
+            // The song of where the player begins, which the place's name settles on in the first frame.
+            Player player = session.Player;
+            sound.PlaySong(SongOf(session.Felt.At(Num.FloorToInt(player.Body.X / World.TS), Num.FloorToInt(player.Body.Y / World.TS))));
+            Interface.Cue += sound.Ui;
+        }
     }
 
     /// <summary>
@@ -77,6 +93,7 @@ public sealed class Playing
         // The interface acts first, and says what it took of the input.
         Interface.LayoutFor(View.Width, View.Height);
         Taken taken = Taken = Interface.Update(input, frameSeconds, clipboard);
+        FollowSong();
         if (Interface.PauseBegan)
         {
             // The game is saved once as it pauses; one that is never kept says so, on the console too.
@@ -105,6 +122,15 @@ public sealed class Playing
         Tell();
         return due + passing;
     }
+
+    /// <summary>
+    /// Plays the song of the biome the place's name has settled on (decision 0060), each frame after the interface; a
+    /// song already playing goes on. It makes nothing new (InterfaceCostTests).
+    /// </summary>
+    public void FollowSong() => Sound?.PlaySong(SongOf(Interface.Place.Biome));
+
+    // The song of a biome by its place in the tables, or the cave's for none.
+    string SongOf(int biome) => Music.For(biome < 0 ? null : Session.Rules.Biomes[biome].Kind);
 
     /// <summary>What the player is told on pausing a world that is never saved (one of --seed).</summary>
     public const string NotKept = "This world is not kept: it was begun with --seed.";
@@ -138,6 +164,11 @@ public sealed class Playing
     /// </summary>
     public SaveResult? Close()
     {
+        if (Sound != null)
+        {
+            Interface.Cue -= Sound.Ui;
+            Sound.Listen(null);
+        }
         SaveResult? result = Saving?.SaveNow();
         Saving?.Dispose();
         Tell();
@@ -190,6 +221,19 @@ public sealed class Playing
             Camera.SnapLead(leadX, leadY);
             View = Camera.Frame(width, height);
         }
+    }
+
+    /// <summary>
+    /// Draws the world as this frame shows it, with a world renderer of its world: the view and the scene the last
+    /// Compose made, and no farther than Spawning.Shown tiles from where the player is drawn (decision 0062), the dark
+    /// beyond. The window and the tests' pictures of a window both draw through here, so that none forgets the dark.
+    /// `clock` is what flames are drawn from (0 for a calm screen).
+    /// </summary>
+    public void DrawWorld(WorldRenderer world, double clock)
+    {
+        world.ShownAround = (Scene.PlayerX, Scene.PlayerY);
+        // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
+        world.Draw(View, clock, CollectionsMarshal.AsSpan(Scene.Movers), CollectionsMarshal.AsSpan(Scene.Lights), CollectionsMarshal.AsSpan(Scene.Marks));
     }
 
     /// <summary>Where the player's figure is drawn in a view: the whole frame of its picture, its feet on their place.</summary>

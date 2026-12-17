@@ -8,8 +8,8 @@ this says where.
 
 | Project | Holds | May use |
 | --- | --- | --- |
-| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, files kept for the player and JSON read field by field, the test runner | .NET, StbTrueTypeSharp's source files |
-| `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, the window GPU tests run in | Engine.Core, FNA |
+| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, sound made and mixed offline (`Engine.Audio`), files kept for the player and JSON read field by field, the test runner | .NET, StbTrueTypeSharp's source files |
+| `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, sound out (`AudioOut`), the window GPU tests run in | Engine.Core, FNA |
 | `src/Game.Sim` | Content, Worlds, Gen, Sim, Saves: everything that happens | Engine.Core |
 | `src/Game.Client` | Art, Rendering, Ui, Audio, Input, Program: everything that is seen and heard | all of the above |
 | `tests` | One executable holding every test | all of the above |
@@ -18,7 +18,7 @@ this says where.
 The compiler holds the lines between projects: `Game.Sim` cannot see a window, a texture or a key
 (`tests/Game/LayersTests.cs` checks the project files).
 
-Namespaces follow the folders: `Engine`, `Engine.Graphics`, `Engine.Text`, `Engine.Testing`; `Game.Client` and so on. Both
+Namespaces follow the folders: `Engine`, `Engine.Graphics`, `Engine.Text`, `Engine.Audio`, `Engine.Testing`; `Game.Client` and so on. Both
 engine projects share the `Engine` namespaces, so a caller does not care which half a type is in.
 
 The only asset files are fonts, in `assets/fonts/`, each with its licence beside it as `Name-OFL.txt`
@@ -42,6 +42,7 @@ Game.Client/Art      every picture of a thing, painted in code                Ar
 Game.Client/Art/Terrain  ground and walls, painted from the world             TerrainPainter.cs, TerrainLooks.cs
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
 Game.Client/Ui       the interface, drawn from one layout; it acts on input first  Layout.cs, Interface.cs, BagView.cs
+Game.Client/Audio    what is heard: the library, the music, the soundscape       SoundLibrary.cs, Music.cs, Soundscape.cs
 Game.Client/Input    what the interface did not take, turned into intents       Controls.cs (reads Ui's Taken)
 Game.Client/Program  the game without its window, the window, the command line  Playing.cs, App.cs, Ticker.cs
 ```
@@ -50,7 +51,7 @@ Game.Client/Program  the game without its window, the window, the command line  
 
 | Question | Place |
 | --- | --- |
-| What is it? | `Game.Sim/Content`: a line in a table |
+| What is it? | `Game.Sim/Content`: a line in a table (and its sounds: a family in a sound table) |
 | What does it do? | `Game.Sim/Sim`: the system that all of its kind go through |
 | What does it look like? | `Game.Client/Art`, in a file for its subject |
 | How is it shown? | `Game.Client/Rendering` or `Game.Client/Ui` |
@@ -417,20 +418,59 @@ Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInThe
 
 ### A biome is a line in a table, resolved once
 
-A biome (`BiomeKind`) names its zone, its rock and grounds, its rules of noise, what lies loose and what lives
-there, all by string; the world's shape is a table of zones (`WorldShape`), and the two together are the world's
+A biome (`BiomeKind`) names its zone, its rock and grounds, its rules of noise, what lies loose, its native
+creature and how it is felt, all by string; the world's shape is a table of zones (`WorldShape`), and the two together are the world's
 tables (`WorldTables`). A plan resolves them once (`BiomeRules`): names to ids, rules to fields with their salts,
 and anything not answered refused with a sentence. The passes read only what is resolved. A test makes a world
 from tables of its own by handing them to the plan (`TestTables`). A tile's biome is the first pass: the plan's
 `BiomeMap`, from the seed and the place alone, by zones, a warp and sectors round a whole-number bearing.
 The map is where things *begin*: what generation makes at a place. The biome a place is *felt* to be once the
-world is played, counted from the tiles round it, comes with milestone 14 (m14-living), and is what spawning,
-growth and spread will read; until then a biome's creatures are generation's, and interim (decision 0049).
+world is played, counted from the tiles round it, is what is read at run time (below).
 The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone) and its names
 (`Ui/WorldMapView`) are what `--overview` saves.
 Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,
 `BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `src/Game.Client/Rendering/WorldMap.cs`, `src/Game.Client/Ui/WorldMapView.cs`,
 `tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, `tests/Game/OverviewTests.cs`, decisions 0046 and 0047.
+
+### A place is felt from its counted tiles
+
+The census (`Census`) counts every kind of tile in every chunk in the world, in all its layers, and lists where its
+lights are; it hears every chunk come and go and every tile change through the one door, so what it holds is what a
+count afresh would find, and it is never saved. A biome's felt line (`BiomeKind.Felt`, resolved as a `Feeling`) names
+the tiles that make it, each with a weight, and the score that makes it felt, over the 3 × 3 chunks round a place or
+its own chunk alone. `Felt.At` works the felt biome out whenever it is asked, keeping nothing: the highest rank, then
+the strongest, then the first in the table; the map where none is. Whether a place is lit is a yes or no from the
+same census (`Census.Lit`), never the client's light. Run time reads the felt biome; generation reads only the map.
+Shown by: `src/Game.Sim/Sim/Census.cs`, `Census.Lights.cs`, `Felt.cs`, `src/Game.Sim/Content/FeltRule.cs`,
+`Biomes.cs`, `src/Game.Sim/Sim/Commands.Felt.cs`, `tests/Game/CensusTests.cs`, `tests/Game/FeltTests.cs`, decisions
+0060 and 0061.
+
+### Creatures come from rules, by a director that draws from the session's chance, in a band of distance
+
+What comes of itself is a line in a table (`Spawns`, `SpawnRule`), resolved once into `SpawnLine`s and refused with
+a sentence (`SpawnRules`). One system, the director (`Spawning`), beats on a divisor of the tick, tries a few places
+drawn from the session's one random source in a band of tiles round the player, and takes the lines in order: the
+first whose conditions hold and whose roll passes brings its creature, which roams. It keeps nothing of its own, so
+how much it draws is a function of the saved state; a beat that no line could pass draws nothing; and it never reads
+the window, the camera or the zoom. A place in a lit home the player closed gets nothing, and a group's every member
+passes what its first passed. What it brings roams, and is let go far away or with its chunk; what generation put
+stays. A world made by hand is quiet until a test asks.
+Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/SpawnRules.cs`, `Spawning.cs`,
+`Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `tests/Game/SpawningTests.cs`,
+decisions 0062 and 0063.
+
+### No window shows as far as the band
+
+The simulation says how far from the player things come (`Spawning.Near`); the client keeps every window inside
+that, never the other way round. The camera's scale has a floor that keeps a window with nothing open within
+`Spawning.Shown` tiles of its middle, and the world renderer paints the dark of what is not seen past `Shown` tiles of
+where the player is drawn, for the windows that push the player aside; the window and the tests draw the world through
+one door that sets it (`Playing.DrawWorld`). What is shown of a felt biome (its name, its song) is the client's too,
+worked out each frame from the session and kept on real time.
+Shown by: `src/Game.Client/Rendering/Camera.cs` (`Floor`), `WorldRenderer.cs` (`ShownAround`, `ShownOn`, `Darken`),
+`src/Game.Client/Program/Playing.cs` (`DrawWorld`, the song),
+`src/Game.Client/Ui/PlaceName.cs`, `PlaceNameView.cs`, `tests/Game/ViewTests.cs`, `ViewFilmTests.cs`,
+`PlaceNameTests.cs`, decisions 0060 and 0062.
 
 ### A world is a plan, and chunks made from it alone
 
@@ -439,7 +479,8 @@ Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `Wo
 to chunk, so chunks come out the same in any order. Each part of the plan has a generator of its own, seeded
 from the seed and the part's number. Nothing in `Game.Gen` takes a sine, a cosine or a power. `Generation`
 (a system of the session) makes chunks as the player comes near, a few to a tick, and puts what lives in a
-chunk there when it is made (`Life.In`); a chunk made before and put away is brought back instead, and nothing
+chunk there when it is made (`Life.In`: only what a place is built to hold, its chambers' creatures and its
+structures' guardians; ordinary creatures come of themselves); a chunk made before and put away is brought back instead, and nothing
 is put in it again.
 Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `Life.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
 
@@ -539,8 +580,8 @@ Shown by: `src/Engine.Core/Platform/JsonFields.cs`, `src/Game.Sim/Saves/ThingsJs
 
 ### The world is put away, and brought back as it was left
 
-`Keeping` puts away every chunk more than five chunks from the player, with the creatures and drops in it, into
-the session's `IChunkKeeper`, and steps creatures and drops only within four. `Generation` asks it to bring
+`Keeping` puts away every chunk more than five chunks from the player, with the creatures and drops in it (but
+those that roam, which are let go), into the session's `IChunkKeeper`, and steps creatures and drops only within four. `Generation` asks it to bring
 a chunk back before it would make one, and is told what became of it (`Brought`): a chunk kept but not to be
 read just now is never made in its place, but asked for again. The simulation knows only the seam;
 `KeptAside` keeps chunks in memory, `Game.Saves.Regions` in region files.
@@ -572,6 +613,19 @@ file that cannot be read during play is tried again every 30 ticks, never by wai
 wrong that review found has a test of its own.
 Shown by: `src/Game.Sim/Saves/SavedGame.cs`, `Regions.cs`, `OpenedWorld.cs`, `WorldUnavailableException.cs`,
 `tests/Game/SaveRecoveryTests.cs`, `tests/Game/SavedWindowTests.cs`, decision 0024.
+
+### Luck is stirred on opening, never in a tick
+
+Fresh luck reaches a session one way: a stir given to `SavedGame` or `NewGame` as a world is opened or begun, mixed
+into the session's random state alone, never the plan's generators, so the world's layout never moves. The window
+gives the stir, from the operating system (`Entropy`) or the command line; the simulation never reads the operating
+system. A stir is kept where a session can be played again from it: a line of `luck.txt` before the first tick, the
+save's `stirs`, the console. With none, an opening is exact, and saved, loaded and played on is played straight
+through. The window's path takes its entropy with no default, so nothing is given the operating system's unasked:
+`App` alone names it, and a test gives `TestLuck.Never`, which fails if drawn, and opens with `--exact`.
+Shown by: `src/Game.Sim/Sim/Luck.cs`, `src/Game.Sim/Saves/SavedGame.cs` (`Record`), `Stir.cs`, `WorldJson.cs`,
+`src/Engine.Core/Platform/Entropy.cs`, `src/Game.Client/Program/App.cs` (`StirFor`), `Options.cs`,
+`tests/Support/TestLuck.cs`, `tests/Game/LuckTests.cs`, decision 0064.
 
 ### Saved, loaded and played on is played straight through
 
@@ -614,6 +668,47 @@ Shown by: `tests/Game/GenTests.cs`, `tests/Golden/`.
 
 `new TextMap("#####", "#.@.#", "#####").ToWorld()` is a world, and `Mark('@')` is a place in it.
 Shown by: `src/Game.Sim/Gen/TextMap.cs`, `tests/Game/WorldTests.cs`.
+
+### Sound is made offline, and mixed in blocks that wait for nothing
+
+A sound is a recipe of gestures laid on a `Tape` (`Gestures`), finished clean at a level by `Tape.Peak`, made
+into a few takes from seeds once (`SoundBank`). The `Mixer` mixes blocks of 256 samples: 48 voices, a most per
+sound kept by the oldest giving way in its own voice, a bus for sounds and one for music, a look-ahead
+`Limiter`; every start, stop and change fades. The game posts plain `MixOrder`s through an `OrderQueue` (one
+writer, one reader, a fixed ring) that the mixer drains at the start of each block; a setting (a bus's volume,
+the song wanted) is not queued but read by the mixer at each block, the latest winning. So the same orders
+before the same blocks give the same samples, live (`AudioOut`, SDL3's stream pulling on its thread) or offline
+(tests). Nothing on the mixer's thread is made, waited for or locked; counters are volatile fields. Tests
+measure pitch, loudness and clicks (`Measure`).
+Shown by: `src/Engine.Core/Audio/`, `src/Engine.Fna/Audio/AudioOut.cs`, `tests/Engine/TapeTests.cs`,
+`MixerTests.cs`, `AudioOutTests.cs`, decisions 0040 and 0041.
+
+### The simulation says a sound, a table names it, the library sounds it
+
+The simulation says what happened and where (`Sounds.At`), with a name from a content table, by family
+(`TileSounds`, `BodySounds`, a blow's or a shot's, `Cues`), and draws nothing; the interface raises its own
+(`UiSounds`, `Interface.Cue`). The client's `Soundscape` hears both, from the side and distance of the player,
+with a random source of its own, and posts to the mixer. The library (`SoundLibrary`, a file a subject) says how
+each name sounds. A test reads the names both ways; another plays with and without a listener and compares the
+world's hash.
+Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`,
+`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, decision 0042.
+
+### A song is text, checked as it loads, played as it goes
+
+A song is lines of text: settings, chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
+chords (`Song.Parse`), every bar counted and a slip named. A `SongBook` holds the songs and the `Instrument`s
+(numbers, not code), and the mixer plays a song note by note on its music bus, looping it with no seam. Which
+song plays is the soundscape's, by place: the title's on the title, and in a world the felt biome's
+(`BiomeKind.Song`, `Music.For`), settled as the place's name is (`Playing`, decision 0060).
+Shown by: `src/Engine.Core/Audio/Song.cs`, `Mixer.Music.cs`, `src/Game.Client/Audio/Music.cs`,
+`tests/Engine/SongTests.cs`, `tests/Game/MusicTests.cs`, decision 0044.
+
+### Sound is listened to, as pictures are looked at
+
+`SoundRenderTests` writes every take, both songs past their seams and a stretch of play at the default volumes
+to `build/sounds/` as WAV files (`Wav`), with `list.md`: what each is, how long, how loud. CI uploads them.
+Shown by: `tests/Game/SoundRenderTests.cs`, `src/Engine.Core/Audio/Wav.cs`.
 
 ### Everything built goes under `build/`
 

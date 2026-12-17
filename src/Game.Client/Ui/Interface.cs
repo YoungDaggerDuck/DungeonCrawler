@@ -32,6 +32,10 @@ public sealed partial class Interface
     /// <summary>The interface-size setting: −2 to 2 steps from the world's scale. The pause menu changes it.</summary>
     public int SizeSetting { get; set; }
 
+    /// <summary>The volumes, from 0 to 10 tenths (PauseMenu.Loudest). The pause menu changes them; the window keeps them.</summary>
+    public int MusicLevel { get; set; } = PauseMenu.DefaultMusic;
+    public int SoundLevel { get; set; } = PauseMenu.DefaultSounds;
+
     // Which windows are open; the page above the bag is kept apart, so that it is remembered while the bag is shut.
     Open open;
 
@@ -67,6 +71,14 @@ public sealed partial class Interface
     /// <summary>True on the frame the game was paused: the window saves then.</summary>
     public bool PauseBegan { get; private set; }
 
+    /// <summary>
+    /// Raised with the name of a sound the interface makes (UiSounds): a click on what it takes, a window opening
+    /// or shutting. The window's soundscape plays it; nothing here knows how.
+    /// </summary>
+    public event Action<string>? Cue;
+
+    void Sound(string name) => Cue?.Invoke(name);
+
     /// <summary>True once "Save and quit" was chosen: the window closes, saving.</summary>
     public bool QuitAsked { get; private set; }
 
@@ -75,6 +87,9 @@ public sealed partial class Interface
 
     /// <summary>True on a frame the interface's size was changed: the window keeps the setting.</summary>
     public bool SizeChanged { get; private set; }
+
+    /// <summary>True on a frame a volume was changed: the window keeps it, and the soundscape follows it.</summary>
+    public bool VolumeChanged { get; private set; }
 
     /// <summary>True while text is typed into the chat: the window turns the system's text input on.</summary>
     public bool Typing => Chat.IsOpen && !Paused;
@@ -92,7 +107,11 @@ public sealed partial class Interface
         if (session != null) session.Noted -= Noted;
         session = attached;
         session.Noted += Noted;
+        Place.Reset();
     }
+
+    /// <summary>The name of the biome the player comes into, shown at the top of the window (decision 0060).</summary>
+    public PlaceName Place { get; } = new();
 
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)

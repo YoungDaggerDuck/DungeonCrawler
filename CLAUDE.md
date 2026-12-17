@@ -24,10 +24,15 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   asking with 0033 (hearts and Glow), 0034 (gear, armour, enchantments) and 0035 (skills). Crafting follows
   decisions 0036 (recipes, a making is an order, stations by nearness), 0037 (the first loop: roots, loose
   stones, a workbench, a stone pick; rimstone; generation versions 2 and 3), 0038 (the title menu, `Running`) and
-  0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
+  0039 (the crafting window beside the inventory). Sound follows §10 with decisions 0040 (made offline, the
+  mixer, its voices, fades and limiter), 0041 (SDL3's stream, no device), 0042 (the three layers, the
+  soundscape), 0043 (volumes: proposed, the defaults the owner's to judge) and 0044 (songs as text, the
+  instruments, music by place; the two pieces placeholders for the owner). Generation follows §8.8 with decisions 0045 (passes), 0046
   (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
   biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
-  (gates).
+  (gates). Milestone 14 follows decisions 0060 (the biome felt at a place), 0061 (the simulation's light, a yes
+  or no), 0062 (the spawn director), 0063 (roaming creatures let go, which changes 0026 for them) and 0064 (fresh luck
+  on opening).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -63,6 +68,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - Tests save screenshots to `build/shots/`. **Open them and look**: a test that passes can still look wrong.
   For anything that moves, save frames and look at them in order. `build/shots/first-playable/` is the whole
   first playable, played by a script: a frame of the window for each thing a new player does.
+- Tests render every sound, both songs and a stretch of play to `build/sounds/`, with `list.md` saying what each
+  is. **Listen to them**: a test that passes can still sound wrong. CI uploads them as the artifact `sounds`.
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
@@ -73,8 +80,9 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
   opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
-  `/go barrow` to the nearest barrow, `/go -83 112` near a place in tiles, `/go start` back). Escape shuts what is open, else pauses (and saves);
-  leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
+  `/go barrow` to the nearest barrow, `/go -83 112` near a place in tiles, `/go start` back; `/felt` says which biome is felt where you stand, and how strongly). Escape shuts what is open, else pauses (and saves);
+  the pause menu turns the music and the sounds up (a click) or down (the right button); leave for the title
+  or quit from it, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
   shoulder swaps the page, the right shoulder goes to and from the crafting window (with the inventory shut it
@@ -83,7 +91,9 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   world played last in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or
   the one saved most lately if the settings do not say; New world begins one of a name and a seed. A world is
   saved every 45 s of play, on pausing, on leaving for the title and on closing. `--continue` goes past the
-  title as Continue does; `--seed n` plays a fresh world of that seed at once, never saved.
+  title as Continue does; `--seed n` plays a fresh world of that seed at once, never saved. A world opened or begun
+  from the window has fresh luck stirred in (decision 0064): `--exact` opens it exactly as saved, `--stir n` with the
+  stir `luck.txt` and the console say an opening had.
   Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (a map of the seed's world, a pixel to a
   tile, its biomes named and its structures outlined; seed 1 if none), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
@@ -94,8 +104,9 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 ## Where things go
 
 ```
-src/Engine.Core/    numbers, noise, colour, the CPU canvas, PNG, fonts, storage, JSON fields, the test runner   (.NET only)
-src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input               (Engine.Core, FNA)
+src/Engine.Core/    numbers, noise, colour, the CPU canvas, PNG, fonts, sound made and mixed (Audio), storage,
+                    JSON fields, the test runner                                         (.NET only)
+src/Engine.Fna/     the GPU renderer, GPU pictures, text on the GPU, input, sound out    (Engine.Core, FNA)
 src/Game.Sim/       Content · Worlds · Gen · Sim · Saves                                 (Engine.Core only)
 src/Game.Client/    Art · Rendering · Ui · Audio · Input · Program                       (all of the above)
 tests/              one executable: plain tests, then GPU tests in one small real window; Golden/ holds two
@@ -207,13 +218,23 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Saving.HoldWrites`) and lets it go in a `finally`, never counting on it being slow. An open world is
   locked (`.lock`): a test lets go of it (`OpenedWorld.Dispose`) before opening it again, as the window does
   on closing.
+- **Luck is stirred on opening, never in a tick** (decision 0064). `SavedGame.Open`, `Begin`, `Continue` and
+  `NewGame.Start` take a stir, mixed into the session's `Random` alone (`Luck.Stirred`), never the plan's; with none
+  they are exact, as every test's opening is unless it gives one. The window gives one (`App.StirFor`: none with
+  `--exact`, `--stir n` for the run's first opening, else the entropy function); `--seed` is always exact. `App.Open`
+  and `Running` take the entropy with no default: only `App` names `Entropy.Fresh`; a test gives `TestLuck.Never`,
+  which fails if drawn, and opens exactly (`TestLuck.Exactly`, `TitleDriver`, `Options { Exact = true }`). Only
+  `LuckTests` stirs. A stirred opening adds a line to the world's `luck.txt` before the first tick, says it in `Details`,
+  and is kept in `world.json`'s `stirs` (newest 64, not hashed).
 - **Everything that decides what happens next is saved and hashed.** A new field of the player, a creature,
   a drop or the session goes into `ThingsJson`/`WorldJson` with a default and into `Hashing`, or
   `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails. Shots in flight and struck tiles are not
   saved (decision 0024): that test saves only at moments with none.
 - **The world is put away** (decision 0026). Chunks more than `Keeping.Loaded` (5) chunks from the player's
   leave the world, with their creatures and drops, and come back as they were; creatures and drops beyond
-  `Keeping.Active` (4) are not stepped. Count chunks made with `Generation.Made`, not `World.ChunkCount`.
+  `Keeping.Active` (4) are not stepped. A roaming creature (one the director brought) is let go instead: with its
+  chunk put away, or after `Spawning.LetGoAfter` (1,200) ticks running more than 48 tiles from the player, stepped or
+  not (decision 0063); guardians and `/spawn`'s never roam. Count chunks made with `Generation.Made`, not `World.ChunkCount`.
   `Game.Sim` knows only `IChunkKeeper`; `Game.Saves.Regions` is the keeper of a saved world. A chunk kept
   but not to be read just now comes back `Brought.Later`, and is never made in its place.
 - **A save copies on the main thread and writes on a worker** (`Saving`). The worker sees only copies and
@@ -237,8 +258,8 @@ files that show them. A new pattern is written into it in the same pull request.
   another format or generation, or with a region file of a later format, throws `AnotherVersionException` (a
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
-  written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13 from 20), a new
-  number for each push that changes what generation makes.
+  written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
+  59, decision 0062), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -280,11 +301,11 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 29** (decisions 0037, 0046, 0047, 0049, 0052 to 0054): the first area with its roots and
+- **Generation is version 41** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062): the first area with its roots and
   loose stones from the rock beside them, two shrines, placed by cost and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
-  caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
-  field: dark, with cinderbacks) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
+  caverns over loam, lit by glowcaps, where mossbacks come) and cinderways (narrow ways in basalt over ash, by a ridged
+  field: dark, where cinderbacks come) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
   borders; the great wall of deeprock without end. Generation runs on the main thread (decision 0051): a chunk's
   median is under 2 ms in every biome (`GenCostTests`), a walk through every biome keeps every tick's work and
   time in bounds (`WorldWalkTests`), and `Generation.Farthest` stays within the reach of decision 0048. **It is passes over a tile** (decision 0045, `ChunkGen.cs`): `BiomeMap`, `Cave`, `Ways`,
@@ -293,21 +314,48 @@ files that show them. A new pattern is written into it in the same pull request.
   by rules a test holds: a planned torch stands on any tile open once the ways are done, on its floor (a torch
   beats a pit: 2,000 seeds); a pit only in the cave's own pockets; the start room overrules all in its
   rectangle but `?`, and nothing lies loose anywhere in it (600 seeds); a loose rule applies when its condition
-  and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What lives in a
-  chunk is `Life.In(plan, chunk)`, put there when it is first made: the plan's creatures, then its biomes'
-  life rules on its open tiles (interim, decision 0049: milestone 14's spawn director takes over ordinary
-  creatures, so do not extend the life rules); a biome's light is what it lays loose that glows. A creature may wear another's
+  and its roll both pass, the first winning. `ChunkGen.Make` and `ChunkGen.Tile` must agree. What generation puts
+  living in a chunk is `Life.In(plan, chunk)`, when it is first made: only what a place is built to hold, the plan's
+  creatures in its chambers, then its structures' guardians (decision 0062; ordinary creatures come of themselves);
+  a biome's light is what it lays loose that glows. A creature may wear another's
   figure (`CreatureKind.Figure`) in a palette of its own name (`CreatureArt`). **A biome is a line in a table** (decision 0046,
-  `Content/Biomes.cs`) naming its zone, rock, grounds, rules and life by string; a wall's own ground is its
+  `Content/Biomes.cs`) naming its zone, rock, grounds, rules, native creature and felt line by string; a wall's own ground is its
   tile's `Under`. `new Plan(seed, tables)` resolves the tables once (`BiomeRules`), refusing a name not answered
   with a sentence; the passes read only the resolved rules. **The biome map** (decision 0047, `BiomeMap`): zones
   from the centre out (`WorldShape`), the first area an exact disc, every other edge moved by a warp clamped to
   8 tiles; sectors by a whole-number bearing (`Bearing`: never `Math.Atan2`, which differs by machine), turned
   by the seed, wobbling, and blending the cave's openness within 10 tiles of a border. The map is where things
-  *begin* (what generation makes); the biome *felt* from the tiles round a place comes with milestone 14. Tests of the map use
+  *begin* (what generation makes); what happens at run time reads the biome *felt* from the tiles round a place
+  (below). Tests of the map use
   `tests/Support/TestTables.cs`, tables of kinds the game already has. Every start room holds four roots and five loose stones,
   just what a workbench and a stone pick need, so no new player is ever stuck: `GenTests` checks it against the
   recipes over 600 seeds.
+- **A place is felt from its counted tiles** (decision 0060). The census (`Sim/Census.cs`) counts every tile of
+  every layer of each chunk in the world and lists its lights, through `ChunkAdded`, `ChunkRemoved` and
+  `TileChanged`; it is made first in the session, counts a hand-made world's chunks as it is made, and is never
+  saved: kept equals counted afresh (`CensusTests`). A biome's felt line (`BiomeKind.Felt`) weighs tiles over the
+  3 × 3 chunks round a place, or its own chunk for a band (`FeltOver.Own`, ranked first); `Felt.At` gives the highest
+  rank, then the strongest, then the first in the table, else the map (else −1 with no plan). It reads which chunks
+  are in the world, so it is asked of the session's census, never worked out from the map. Whether a tile is lit
+  is a yes or no from the same census (`Census.Lit`, decision 0061: within `LightKind.LitShare` of a light's reach,
+  with a clear line; the carried light does not count), never the client's `LightField`. A world made by hand is
+  played by the tables `Play` is given (`GameSession.Tables`, `Rules`), else the game's.
+- **Creatures come from rules** (decision 0062): a line of `Content/Spawns.cs` each, resolved once
+  (`SpawnRules`, refusing with a sentence). The director (`Sim/Spawning.cs`, last in the tick) beats every 20 ticks
+  and tries up to three places drawn from the session's `Random` in a band **30 to 44 tiles from the player**
+  (`Spawning.Near`, `Far`; the most of across and down), never the window's; the first line in table order whose
+  conditions hold (felt biome, ground, wall beside, `Census.Lit`, distance from the centre, wait, structure, cap,
+  crowd) and whose roll passes brings its creature, `Roaming` (saved and hashed). Caps and `Most` count every roaming
+  creature in the world; the crowd counts every creature. A beat that no line could pass (wait, cap, or no chunk
+  within `Far` felt as its biome) draws nothing, so the first area's two minutes of calm move no one's chance. A
+  world made by hand is quiet (`Play.Spawning()` turns it on); a script a creature would disturb sets
+  `Spawning.Quiet`, and its assertions are never loosened for a spawn. **No window shows the world as far as the
+  band:** `Camera.ScaleFor` never goes under `Camera.Floor` (28 tiles each way from the middle, `Spawning.Shown`), and
+  past 28 tiles from where the player is drawn the world is dark (`WorldRenderer.ShownAround`, set by
+  `Playing.DrawWorld`, which the window and `WindowShots` go through; a film that draws the renderer itself is drawn
+  whole). The name of a felt biome come into shows at the top after a second there (`Ui/PlaceName.cs`, in
+  `Layout.Covers` and `Layout.Parts`); a world begun is not named. Its song (`BiomeKind.Song`, "" for the cave's)
+  plays as the name settles (`PlaceName.Biome`, `Music.For`); a song a biome names must be in `Music.Songs`.
 - **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
   grown over a grid of slots by `GrownRule`, the warren; or pieces joined at their doors, `StructurePiece`, the
   barrow), its letters
@@ -317,9 +365,9 @@ files that show them. A new pattern is written into it in the same pull request.
   room, which is laid last. Nothing lies loose inside a structure but on its `?`. Where structures stand is decided
   from the seed alone before any chunk asks (decision 0053: the first area's by the plan, by cost, `Plan.Sites.cs`,
   their doors joined by `Joining`), and the plan's lists (`Plan.Placed`) say what was placed, never what is there
-  now. A `C` is a place for a creature, kept for milestone 14's spawner and guardians; the creature it holds is the
-  biome's native one (`BiomeRule.Native`), resolved in `BiomeRules` and nowhere else, put there by `Life.In` when its
-  chunk is first made, after the plan's creatures and before the biome's life rules. `/go` and `/find` take a
+  now. A `C` is a place for a creature, a guardian; the creature it holds is the
+  biome's native one (`BiomeKind.Native`, resolved as `BiomeRule.Native`), resolved in `BiomeRules` and nowhere else, put there by `Life.In` when its
+  chunk is first made, after the plan's creatures (a guardian: it never roams). `/go` and `/find` take a
   structure's name too (`Commands.Structures.cs`): the nearest of its kind that generation placed, within five plots;
   `/find` says when its tiles are not as it laid them.
 - **Past the first area the world is planned in plots** (decision 0053, `Plots`, `Plot`): squares of 64 tiles, each
@@ -374,6 +422,31 @@ files that show them. A new pattern is written into it in the same pull request.
   intents (`tests/Support/Play.cs`). To drive `Controls` alone in a test, feed `InputState` frames of plain data.
 - **A wait in the simulation is over when less than half a tick of it is left**, so that 0.35 s is 21 ticks
   and never 22 by the last bit of a sum (`Player.Step`). `Ticker` does the like for frames.
+- **Sound is in three layers** (decision 0042). The simulation says `s.Sounds.At(name, x, y, loudness)`, which only
+  raises an event and draws nothing; the name comes from a content table (`TileSounds`, `BodySounds`, a blow's
+  or a shot's `Sound`, `Cues`), never from quotes in code, and the interface's from `UiSounds` through
+  `Interface.Cue`. A new name goes into `SoundNames.All` (or `UiSounds.Names`) and its recipe into
+  `SoundLibrary`; `SoundTests` reads both ways and fails on either side alone. `Soundscape` (client, its own
+  `Mulberry32`) hears it; a test of the game's sound gives `Hands` a soundscape over an offline `Mixer`.
+- **The mixer's thread never waits and makes nothing** (decision 0040). Orders are plain structs through a ring
+  of one writer and one reader, and only events go through it: a bus's volume and the song wanted are settings
+  the mixer reads at each block, the latest winning, so a full queue never loses them; counters are volatile fields; no lock, sleep or wait anywhere in `Engine.Audio`
+  (`MixerTests` reads the source). Anything the mixer reads (the bank, the song book) is made before it plays
+  and never changes. The same orders before the same blocks give the same samples: test offline, with
+  `Mixer.Render`, and compare a live mixer's `Logged` orders.
+- **Nothing in sound starts or stops dead.** A take is finished by `Tape.Peak`; a voice fades in, out at its
+  tape's end, and over 5 ms when it gives way; buses glide; every note of a song that gives way fades on its
+  own over 2 s, however many songs come after; closing the window fades the sound first. A click test measures the
+  largest step between samples (`Measure.LargestStep`) against a steady tone's own.
+- **A song is checked as it loads** (decision 0044): every bar counted, a slip thrown naming the part and the
+  bar, and the game makes its song book as it starts, so a broken song stops the game and every test of music.
+  `#` begins a comment only at the start of a word (`F#5` is a note).
+- **A step falls at each stride walked** (the owner's word; decision 0042): `Player.Stride`, a tile, from the
+  walking skill's own count. The figure's bob goes by the same stride, so it comes down as the step is heard,
+  and only while the body moves (`Player.Striding`), so pressed into a wall it stands on the ground.
+  Never time a step or the bob by the clock: a faster walk must step faster (`StepTests`).
+- **Plain tests that open sound name the driver** (`AudioOut.Open(mixer, "dummy")`), which wins over the
+  environment; the window uses SDL's own choice, `SDL_AUDIO_DRIVER=dummy` under `tools/check.sh`.
 - **`Game.Sim.Strike` is an enum and `Digging.Strike` a method.** Inside `Digging`, the enum is `Sim.Strike`.
 - **`Body` is a struct.** A copy moved is not the body moved: step `being.Body` in place. Made with nothing
   said, a body is stopped by walls, low things and edges (`Body.Crosses` is what it is let through).

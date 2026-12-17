@@ -1,6 +1,7 @@
 # 0050: A world opens only in the version that began it; worlds of other versions are refused on the title, untouched; generation's versions come from ranges
 
-- **Status:** accepted, at the owner's word; it holds until the game's first release (see "After the first release")
+- **Status:** accepted, at the owner's word; it holds until the game's first release (see "After the first release");
+  its ranges amended by 0062 (milestone 13 takes 20 to 39, milestone 14 40 to 59)
 - **Date:** 2026-12-11
 
 ## Context

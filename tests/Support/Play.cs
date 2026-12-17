@@ -1,6 +1,7 @@
 // Play helpers (engine guide §11): a session in a small world written as text, with a seeded random source,
 // and the few things a play test does: stand the player somewhere, point at a tile, hold something, step for
-// some seconds or until something comes true. Tests write intents directly; nothing here reads a key.
+// some seconds or until something comes true, let what comes of itself come. Tests write intents directly; nothing
+// here reads a key. The world is quiet (no spawns) unless a test asks.
 
 using Engine;
 using Game.Content;
@@ -22,13 +23,25 @@ public sealed class Play
     /// <summary>Every note the session has given the player, in order.</summary>
     public List<Note> Notes { get; } = [];
 
-    /// <summary>A session in the map's world. The player starts on the tile marked '@', or at the map's first tile.</summary>
-    public Play(TextMap map, int seed = 1)
+    /// <summary>
+    /// A session in the map's world. The player starts on the tile marked '@', or at the map's first tile. It is
+    /// played by the tables given (what is felt, what comes), or the game's.
+    /// </summary>
+    public Play(TextMap map, int seed = 1, WorldTables? tables = null)
     {
         (int x, int y) = map.Marks('@').FirstOrDefault();
-        Session = new GameSession(map.ToWorld(), new Mulberry32(seed), (x + 0.5) * World.TS, (y + 0.5) * World.TS);
-        Session.Sounded += sound => Sounds.Add(sound.Name);
+        Session = new GameSession(map.ToWorld(), new Mulberry32(seed), (x + 0.5) * World.TS, (y + 0.5) * World.TS, tables: tables);
+        // A world made by hand is quiet: nothing comes of itself unless a test asks for it (Spawning()).
+        Session.Spawning.Quiet = true;
+        Session.Sounds.Heard += sound => Sounds.Add(sound.Name);
         Session.Noted += note => Notes.Add(note);
+    }
+
+    /// <summary>Lets the spawn director bring what the tables say, as a world played does.</summary>
+    public Play Spawning()
+    {
+        Session.Spawning.Quiet = false;
+        return this;
     }
 
     /// <summary>Queues an order, as the interface does: it is carried out at the start of the next step.</summary>
@@ -105,8 +118,9 @@ public sealed class Play
         throw new InvalidOperationException("Every slot is full.");
     }
 
-    /// <summary>Puts a creature at a place given in tiles.</summary>
-    public Mob Spawn(ushort creature, double tileX, double tileY) => Session.Mobs.Spawn(creature, tileX * World.TS, tileY * World.TS);
+    /// <summary>Puts a creature at a place given in tiles: one that stays, or one that roams as the director's do.</summary>
+    public Mob Spawn(ushort creature, double tileX, double tileY, bool roaming = false) =>
+        Session.Mobs.Spawn(creature, tileX * World.TS, tileY * World.TS, roaming);
 
     /// <summary>Aims at a point given in tiles.</summary>
     public Play AimAt(double tileX, double tileY)
