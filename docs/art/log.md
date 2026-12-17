@@ -18,6 +18,19 @@ holds to every rule, and no reference shows a structure. No group's score moved;
 - **Left for the owner**: the gate's outer door, a tile of the first area's clay in the rimstone (a threshold); the
   barrow's guardians' places and lights, small plots of loam in its stone floor; a shrine's walls of the biome's
   rock (in mossdeep a ring of mossrock, like a ruin). `docs/work/m13-structures/owner.md`.
+- **After the first review** (generation 28): the gate's `@` was still a square of clay under the player, and the
+  barrow's places small plots of loam: a structure now names a floor of its own (`StructureKind.Floor`), stone for
+  both, and the threshold went with it. The owner asked for open ground round structures: a clearing before each door
+  and open ground round each in bays (`Gen/Clearing.cs`). Seen on the sheet: the first area's shrine stands in a
+  dug-out pocket, the gate's hall in a clearing with a strip of clay beside it, the barrow and the mossdeep shrine in
+  their open caverns as before; the warren, a block of basalt, gets a strip of open ash along its straight sides that
+  reads a little like a moat where the bays are wide. Asked in `owner.md`. The film looks at the warren from the
+  clearing before its door, and at the seal from two steps off, in the player's light.
+- **After the second look** (generation 29): the open ground all round ran as a ditch along the warren's straight
+  sides, lined with loose stones, and opened pockets the barrow walls in. Now a few bays, hollows of radius 2 or 3
+  against a structure's edge at hashed places, the rock coming up to it between, and never in a pocket it walls in. Seen
+  on the sheet: the warren with no ditch, a bay or two touching it; the first area's shrine with bays on one side and
+  rock on the other; the barrow's courtyards rock again. A gate's way out lies on the rimstone of its way.
 
 ## Round G: cinderways a grey under the torch; bands shown by their faces (2026-12-17, for the owner)
 

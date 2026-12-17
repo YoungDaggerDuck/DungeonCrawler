@@ -19,6 +19,7 @@
 //        later (milestone 14)
 //     +  its ground, and a door: a way in that a passage joins, where it is on the structure's edge
 //     @  its ground, and where the console's /go stands the player
+//     (A structure with a floor of its own, StructureKind.Floor, lays G L C + and @ on that instead.)
 //   ?  whatever the cave has there: nothing of the structure is laid on it.
 //   A kind of structure may add letters of its own (StructureKind.Legend).
 //
@@ -67,41 +68,43 @@ public static class Letters
 
     /// <summary>
     /// What a letter of a structure means, laid in a biome: its three layers, or nothing for '?', which keeps the
-    /// cave. A letter relative to the biome laid in none, and a letter neither of the table nor of the legend, are
-    /// refused with a sentence.
+    /// cave. A structure with a floor of its own (StructureKind.Floor) lays its ground letters, G L C + and @, on
+    /// that instead of the biome's ground. A letter relative to the biome laid in none, and a letter neither of the
+    /// table nor of the legend, are refused with a sentence.
     /// </summary>
-    public static (ushort Ground, ushort Wall, ushort Object)? Lay(char letter, BiomeRule? biome, IReadOnlyList<StructureLetter>? legend = null)
+    public static (ushort Ground, ushort Wall, ushort Object)? Lay(char letter, BiomeRule? biome, IReadOnlyList<StructureLetter>? legend = null, ushort floor = Tiles.None)
     {
         if (letter == Keep) return null;
         if (Fixed(letter) is { } fixedLetter) return fixedLetter;
         if (legend != null)
             foreach (StructureLetter own in legend)
-                if (own.Letter == letter) return Own(own, biome);
+                if (own.Letter == letter) return Own(own, biome, floor);
         if (!IsRelative(letter)) throw new InvalidOperationException($"The letter '{letter}' means nothing: it is not a letter of the table, nor one the structure adds.");
         if (biome == null) throw new InvalidOperationException($"The letter '{letter}' means {Meant(letter)} of the biome it is laid in, and it is laid in none.");
+        ushort ground = floor != Tiles.None ? floor : biome.Ground;
         return letter switch
         {
             Wall => (biome.WallGround, biome.Wall, Tiles.None),
             Seam => biome.SeamWall != Tiles.None ? (biome.SeamGround, biome.SeamWall, Tiles.None) : (biome.WallGround, biome.Wall, Tiles.None),
             Patch => (biome.PatchGround != Tiles.None ? biome.PatchGround : biome.Ground, Tiles.None, Tiles.None),
-            Light => (biome.Ground, Tiles.None, biome.Light),
-            _ => (biome.Ground, Tiles.None, Tiles.None),
+            Light => (ground, Tiles.None, biome.Light),
+            _ => (ground, Tiles.None, Tiles.None),
         };
     }
 
     // A letter of a structure's legend, laid in a biome: each layer a tile by name, a relative letter's, or none.
-    static (ushort Ground, ushort Wall, ushort Object) Own(StructureLetter own, BiomeRule? biome)
+    static (ushort Ground, ushort Wall, ushort Object) Own(StructureLetter own, BiomeRule? biome, ushort floor)
     {
-        ushort wall = own.Wall.Length == 0 ? Tiles.None : Part(own.Wall, biome).Wall;
-        ushort ground = wall != Tiles.None ? Tiles.Named(Tiles.Of(wall).Under)!.Id : Part(own.Ground.Length == 0 ? "G" : own.Ground, biome).Ground;
-        ushort obj = own.Object.Length == 0 ? Tiles.None : Part(own.Object, biome).Object;
+        ushort wall = own.Wall.Length == 0 ? Tiles.None : Part(own.Wall, biome, floor).Wall;
+        ushort ground = wall != Tiles.None ? Tiles.Named(Tiles.Of(wall).Under)!.Id : Part(own.Ground.Length == 0 ? "G" : own.Ground, biome, floor).Ground;
+        ushort obj = own.Object.Length == 0 ? Tiles.None : Part(own.Object, biome, floor).Object;
         return (ground, wall, obj);
     }
 
     // A layer of a legend's letter: a relative letter's meaning, or a tile by name in whichever layer it is of.
-    static (ushort Ground, ushort Wall, ushort Object) Part(string part, BiomeRule? biome)
+    static (ushort Ground, ushort Wall, ushort Object) Part(string part, BiomeRule? biome, ushort floor)
     {
-        if (part.Length == 1 && IsRelative(part[0])) return Lay(part[0], biome)!.Value;
+        if (part.Length == 1 && IsRelative(part[0])) return Lay(part[0], biome, null, floor)!.Value;
         TileKind kind = Tiles.Named(part) ?? throw new InvalidOperationException($"The structure names '{part}', which is no tile.");
         return kind.Layer switch
         {

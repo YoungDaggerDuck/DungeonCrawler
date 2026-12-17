@@ -97,13 +97,14 @@ public static class WorldWalkTests
         Saving saving = opened.Saving;
         var regions = (Regions)s.Keeping.Keeper;
         Plan plan = s.Generation.Plan!;
-        (List<(int X, int Y)> way, (int X, int Y) seal, List<Laid> visits) = Route(plan);
+        // The way is found with a plan of its own, so that the session's plots are planned as the walk comes to them.
+        (List<(int X, int Y)> way, (int X, int Y) seal, List<Laid> visits) = Route(new Plan(plan.Seed));
         Check.That(way.Count > 300, $"There is a way on foot from the start through a gate to a shrine, a barrow and a warren of the ring and on to the great wall ({way.Count} tiles).");
         Check.Equal(4, visits.Select(l => l.Kind).Distinct().Count(), $"It goes into a structure of every kind ({string.Join(", ", visits.Select(l => plan.Structures.All[l.Kind].Kind.Name))}).");
 
         var ticks = new List<double>();
         var biomes = new HashSet<int>();
-        int mostReads = 0, mostLoaded = 0, mostMade = 0, mostPlots = 0, saves = 0;
+        int mostReads = 0, mostLoaded = 0, mostMade = 0, mostPlots = 0, saves = 0, inTurn = 0, plotsPlanned = 0;
         // Ticks the player spent where each biome is felt, and creatures brought where each is felt.
         var feltTicks = new Dictionary<int, int>();
         var cameIn = new Dictionary<int, int>();
@@ -125,7 +126,7 @@ public static class WorldWalkTests
                     while (saving.Busy) Thread.Sleep(1);
                     if (saving.Begin()) saves++;
                 }
-                int readsBefore = regions.Reads, madeBefore = s.Generation.Made + s.Keeping.BroughtBack, plotsBefore = s.Generation.Plan!.Plots.Planned;
+                int readsBefore = regions.Reads, madeBefore = s.Generation.Made + s.Keeping.BroughtBack, plotsBefore = s.Generation.Plan!.Plots.Planned, turnBefore = s.Generation.PlannedInTurn;
                 int nextMob = s.Mobs.NextId;
                 watch.Restart();
                 s.Player.StandAt(x0 + dx * i / steps, y0 + dy * i / steps);
@@ -150,6 +151,8 @@ public static class WorldWalkTests
                 mostReads = Math.Max(mostReads, regions.Reads - readsBefore);
                 mostMade = Math.Max(mostMade, s.Generation.Made + s.Keeping.BroughtBack - madeBefore);
                 mostPlots = Math.Max(mostPlots, s.Generation.Plan!.Plots.Planned - plotsBefore);
+                plotsPlanned += s.Generation.Plan!.Plots.Planned - plotsBefore;
+                inTurn += s.Generation.PlannedInTurn - turnBefore;
                 mostLoaded = Math.Max(mostLoaded, s.World.ChunkCount);
                 biomes.Add(plan.Map.At(Num.FloorToInt(s.Player.Body.X / TS), Num.FloorToInt(s.Player.Body.Y / TS)).Biome);
             }
@@ -201,7 +204,7 @@ public static class WorldWalkTests
             $"{Name(kv.Key)} {kv.Value / 3600.0:0.0} min, {cameIn.GetValueOrDefault(kv.Key)} came ({cameIn.GetValueOrDefault(kv.Key) / (kv.Value / 3600.0):0.0} a minute)")));
         Check.That(came > 0, $"Creatures came of themselves on the walk ({came}).");
         Console.WriteLine($"  walking every biome: {ticks.Count} ticks, mean {mean:0.000} ms, 99% {p99:0.00} ms, most {ticks[^1]:0.00} ms; " +
-            $"{mostMade} chunks made or brought back in a tick at most, {mostPlots} plots planned, {mostReads} region reads, {mostLoaded} loaded; farthest chunk made {farthest:0.0} tiles out");
+            $"{mostMade} chunks made or brought back in a tick at most, {mostPlots} plots planned ({plotsPlanned} in all, {inTurn} by a chunk in its turn), {mostReads} region reads, {mostLoaded} loaded; farthest chunk made {farthest:0.0} tiles out");
         // The work is counted, which does not flake; the time has bounds far above what it takes, for a slow machine.
         int ring = (2 * Generation.AtOnce + 1) * (2 * Generation.AtOnce + 1);
         Check.That(mostMade <= ring + Generation.PerTick, $"No tick made or brought back more than the chunks next to the player and {Generation.PerTick} more ({mostMade}).");
@@ -210,7 +213,9 @@ public static class WorldWalkTests
         // great wall meet. Holding it to one would make when a chunk enters depend on what was read, which saved,
         // loaded and played on must not.
         Check.That(mostReads <= Generation.PerTick, $"No tick read more region files from the disk than the chunks it brings back in their turn ({mostReads}).");
-        Check.That(mostPlots <= 4, $"No tick planned more than four plots ({mostPlots}): they are planned ahead of the chunks that need them.");
+        Check.Equal(0, inTurn, "Every plot a chunk made on the walk needed was planned ahead of it, none by the chunk in its turn.");
+        Check.That(plotsPlanned >= 50, $"The walk planned the plots it came to as it went ({plotsPlanned}).");
+        Check.That(mostPlots <= Generation.PlotsPerTick, $"No tick planned more than {Generation.PlotsPerTick} plots ({mostPlots}).");
         Check.That(mostLoaded <= (2 * Keeping.Loaded + 1) * (2 * Keeping.Loaded + 1), $"The world held the ring round the player and no more ({mostLoaded} chunks).");
         Check.That(farthest <= Reach(WorldTables.Game), $"Generation never made a chunk past {Reach(WorldTables.Game):0} tiles from the centre ({farthest:0.0}).");
         // And the counter counts: standing at the far end, chunks were made at least Generation.Around chunks further

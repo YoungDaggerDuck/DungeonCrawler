@@ -36,9 +36,6 @@ public sealed partial class Plan
     // The squares of the grid candidates are drawn from, and how far a candidate is moved about within its square.
     const int SiteSquare = 12, SiteMoves = 4;
 
-    // How far the edge of a chamber can reach past its radius, and of a passage past half its width (Ways.cs).
-    const double ChamberWanders = 1.1, PassageWanders = 0.35 + 0.33;
-
     // Places the structures of the first area, in the order of the table and of their sites.
     void PlaceSites(List<Laid> placed, IReadOnlyList<Chamber> chambers, IReadOnlyList<Passage> passages)
     {
@@ -65,10 +62,12 @@ public sealed partial class Plan
                             candidates.Add((Math.Abs(far - SitesFar) * 10 + Hash.Below(mx, my, Seed ^ Parts.SiteCost, 60), candidates.Count, x, y));
                         }
                     candidates.Sort(static (a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.Order.CompareTo(b.Order));
+                    List<Door> doors = Door.In(letters);
                     foreach ((_, _, int x, int y) in candidates)
                     {
                         if (!SiteFits(biome, x, y, width, height, chambers, passages, placed)) continue;
-                        placed.Add(new Laid(rule, letters, x, y, biome, Rules.Biomes[biome]));
+                        if (!doors.All(d => Clearing.Fit(d.Moved(x, y), FirstGround))) continue;
+                        placed.Add(new Laid(rule, letters, x, y, biome, Rules.Biomes[biome], Seed));
                         break;
                     }
                 }
@@ -91,9 +90,8 @@ public sealed partial class Plan
                 passages.Add(new Passage(door.X, door.Y, door.X, door.Y, ox, oy, 2));
                 outs.Add((ox, oy));
             }
-        bool Crosses(int x0, int y0, int x1, int y1) =>
-            CrossesStart(x0, y0, x1, y1) || Joining.Crosses(x0, y0, x1, y1, (x, y) => placed.Any(p => p.WritesNear(x, y, 1)));
-        Joining.Join(new Mulberry32(Hash.Mix(Seed, Parts.CentreWays)), joined, outs, Crosses, passages);
+        // A door no bend joins clear is left in its clearing, behind rock a pick breaks (decision 0053).
+        Joining.Join(new Mulberry32(Hash.Mix(Seed, Parts.CentreWays)), joined, outs, (x, y) => PassageOpens(x, y, placed), FirstArea, passages);
     }
 
     static bool WithinSites(int x, int y) => (long)x * x + (long)y * y <= (long)SitesWithin * SitesWithin;
@@ -111,10 +109,10 @@ public sealed partial class Plan
         for (int j = y; j <= y1 && biome >= 0; j++)
             if (Map.At(x, j).Biome != biome || Map.At(x1, j).Biome != biome) return false;
         foreach (Chamber chamber in chambers)
-            if (FromRect(chamber.X, chamber.Y, x, y, x1, y1) <= chamber.Radius + ChamberWanders + SitesFromWays) return false;
+            if (FromRect(chamber.X, chamber.Y, x, y, x1, y1) <= chamber.Radius + Ways.ChamberWanders + SitesFromWays) return false;
         foreach (Passage passage in passages)
         {
-            double clear = passage.Width / 2.0 + PassageWanders + SitesFromWays;
+            double clear = passage.Width / 2.0 + Ways.PassageWanders + SitesFromWays;
             if (SegmentFromRect(passage.X0, passage.Y0, passage.BendX, passage.BendY, x, y, x1, y1) <= clear ||
                 SegmentFromRect(passage.BendX, passage.BendY, passage.X1, passage.Y1, x, y, x1, y1) <= clear) return false;
         }

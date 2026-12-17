@@ -13,27 +13,32 @@ The spawn table (`src/Game.Sim/Content/Spawns.cs`), a line each:
 | mossback | mossdeep | loam, earth | — | at once | 1–2 | 60 | 6 | 3 |
 | cinderback | cinderways | ash, stone | — | at once | 1 | 40 | 5 | 2 |
 
-At most 10 roaming creatures in the world at once. Two measures, both printed by the tests on every run:
+At most 10 roaming creatures in the world at once. Two measures, both printed by the tests on every run (generation
+version 41, with milestone 13's fixes):
 
-- **Walking** (seed 1's walk through every biome, `WorldWalkTests`): in mossdeep **1.5 creatures a minute**, in
-  cinderways **3.5 a minute**. A player on the move leaves what came behind, and it is let go once it has been more
-  than 48 tiles away for 20 s, so the caps are seldom reached.
-- **Standing still** (`SpawningTests.HowOftenTheyComeToAPlayerStandingStill`, the player kept alive), the seconds at
-  which each creature came:
+- **Walking** (seed 1's walk through every biome, `WorldWalkTests`): in mossdeep **1.7 creatures a minute**, in
+  cinderways **2.6 a minute**, in the first area 0.4. A player on the move leaves what came behind, and it is let go
+  once it has been more than 48 tiles away for 20 s, so the caps are seldom reached.
+- **Standing still** (`SpawningTests.HowOftenTheyComeToAPlayerStandingStill`, the player kept alive): the seconds at
+  which each creature came, and how many were let go and how many roamed at the end:
 
   | Where | Seed 1 | Seed 42 |
   | --- | --- | --- |
-  | The start, 10 minutes | 264, 273, 286, 591 | 174, 306, 562 |
-  | Mossdeep, 5 minutes | 61, 135, 151, 151, 204, 206 | 42, 42, 54, 70, 70, 116 |
-  | Cinderways, 5 minutes | 17, 38, 52, 67, 91 | 10, 15, 28, 36, 61, 263 |
+  | The start, 10 minutes (cap 3) | 264, 273, 286, 591; 1 let go, 3 at the end | 174, 306; none let go, 2 at the end |
+  | Mossdeep, 5 minutes (cap 6) | 112, 112, 120, 135, 135, 149; none let go, 6 at the end | 42, 42, 54, 70, 70, 116; 1 let go, 5 at the end |
+  | Cinderways, 5 minutes (cap 5) | 17, 38, 52, 67, 91; none let go, 5 at the end | 10, 15, 28, 36, 61, 263; 1 let go, 5 at the end |
 
-  So at the start nothing comes in the two minutes of calm, the first creature one to two and a half minutes after
-  them, then one every two to four minutes. **What the caps do to a player who stays put:** each place fills to its
-  line's cap (three mossbacks round the start, six in mossdeep, five cinderbacks) within a few minutes, and then
-  nothing more comes until those are killed, or the player goes far enough for them to be let go.
+  So at the start nothing comes in the two minutes of calm, and the first creature one to two and a half minutes
+  after them; after that they come irregularly, sometimes several within a minute (264, 273 and 286 s), sometimes
+  none for minutes. A place **fills towards its line's cap** (three mossbacks round the start, six in mossdeep, five
+  cinderbacks): mossdeep and cinderways reach it within a few minutes, the start not always in ten. Once a cap is full
+  nothing more of that kind comes until one is killed or let go, and **a creature that wanders more than 48 tiles off
+  for 20 s is let go and replaced even while the player stays put**: in three of the six runs one was, and in two of
+  them another came after (seed 1 at the start, at 591 s; seed 42 in cinderways, at 263 s).
 
 **Question:** do these rates, caps and groups feel right: is mossdeep busy enough, cinderways too busy, the first area
-too quiet, and should a player who stays put meet more than the cap once it is full?
+too quiet, and should a player who stays put meet more than the cap once it is full (now only a creature that
+wanders off makes room)?
 
 ## 2. Which creatures, where
 
@@ -51,8 +56,8 @@ A new world has **two minutes of calm**, and nothing ever comes **within 24 tile
 
 ## 4. The band creatures come in
 
-Picture: `docs/shots/living/arrive-film.png`, each frame captioned with where the creature is. Standing still in mossdeep, a mossback comes 32 tiles away, out of
-sight; nothing is seen to appear. Walking towards it, it is seen only once it stands in the light the player carries.
+Picture: `docs/shots/living/arrive-film.png`, each frame captioned with where the creature is. Standing still in mossdeep, a mossback comes 44 tiles away after
+nearly two minutes, out of sight; nothing is seen to appear. Walking towards it, it is seen only once it stands in the light the player carries.
 
 Creatures come **30 to 44 tiles from the player** (across or down), the same on every screen, never on a lit tile or
 in a lit room the player has closed (a fence holds as a door). One that stays more than **48 tiles** away for **20

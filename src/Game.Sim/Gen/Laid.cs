@@ -19,6 +19,9 @@ public sealed class Laid
     readonly ushort[] ground, wall, obj;
     readonly bool[] writes;
 
+    // Its '?' tiles that reach its edge through other '?' tiles: the cave round it comes in there; the rest it walls in.
+    readonly bool[] outside;
+
     /// <summary>Its kind, by its place in the table of structures.</summary>
     public int Kind { get; }
 
@@ -43,8 +46,11 @@ public sealed class Laid
     /// <summary>Its places for creatures ('C'), in reading order.</summary>
     public IReadOnlyList<(int X, int Y)> Creatures { get; }
 
-    /// <summary>A structure laid from its letters, its first tile at (x, y), in a biome.</summary>
-    public Laid(StructureRule rule, IReadOnlyList<string> letters, int x, int y, int biomeIndex, BiomeRule biome)
+    /// <summary>The bays round it (Clearing.cs): hollows against its edge in a few places, opened with the cave round it.</summary>
+    public IReadOnlyList<Chamber> Bays { get; }
+
+    /// <summary>A structure laid from its letters, its first tile at (x, y), in a biome; its bays placed with a salt (the seed's).</summary>
+    public Laid(StructureRule rule, IReadOnlyList<string> letters, int x, int y, int biomeIndex, BiomeRule biome, int salt = 0)
     {
         Kind = rule.Index;
         Biome = biomeIndex;
@@ -54,7 +60,6 @@ public sealed class Laid
         wall = new ushort[Width * Height];
         obj = new ushort[Width * Height];
         writes = new bool[Width * Height];
-        var doors = new List<Door>();
         var creatures = new List<(int, int)>();
         (int, int)? go = null;
         for (int j = 0; j < Height; j++)
@@ -62,7 +67,7 @@ public sealed class Laid
             {
                 char letter = letters[j][i];
                 int at = j * Width + i;
-                if (Letters.Lay(letter, biome, rule.Kind.Legend) is { } layers)
+                if (Letters.Lay(letter, biome, rule.Kind.Legend, rule.Floor) is { } layers)
                 {
                     (ground[at], wall[at], obj[at]) = layers;
                     writes[at] = true;
@@ -75,16 +80,39 @@ public sealed class Laid
                     case Letters.Creature:
                         creatures.Add((x + i, y + j));
                         break;
-                    case Letters.Door:
-                        // A door on the edge is a way in, out across that edge; one inside is only ground.
-                        int dx = i == 0 ? -1 : i == Width - 1 ? 1 : 0, dy = j == 0 ? -1 : j == Height - 1 ? 1 : 0;
-                        if ((dx == 0) != (dy == 0)) doors.Add(new Door(x + i, y + j, dx, dy));
-                        break;
                 }
             }
-        Doors = doors;
+        // A door on the edge is a way in, out across that edge; one inside is only ground. A door lies on the floor
+        // inside it, where that is a floor it lays (a gate's way out on its rimstone, its way in on its stone).
+        Doors = [.. Door.In(letters).Select(d => d.Moved(x, y))];
+        foreach (Door door in Doors)
+        {
+            int at = (door.Y - y) * Width + (door.X - x), inside = (door.Y - door.Dy - y) * Width + (door.X - door.Dx - x);
+            if (writes[at] && writes[inside] && wall[inside] == Tiles.None && ground[inside] != Tiles.None) ground[at] = ground[inside];
+        }
+        outside = new bool[Width * Height];
+        var edge = new Queue<int>();
+        for (int j = 0; j < Height; j++)
+            for (int i = 0; i < Width; i++)
+                if ((i == 0 || j == 0 || i == Width - 1 || j == Height - 1) && !writes[j * Width + i])
+                {
+                    outside[j * Width + i] = true;
+                    edge.Enqueue(j * Width + i);
+                }
+        while (edge.Count > 0)
+        {
+            int at = edge.Dequeue(), i = at % Width, j = at / Width;
+            foreach ((int di, int dj) in (ReadOnlySpan<(int, int)>)[(1, 0), (-1, 0), (0, 1), (0, -1)])
+            {
+                int ni = i + di, nj = j + dj, n = nj * Width + ni;
+                if (ni < 0 || nj < 0 || ni >= Width || nj >= Height || writes[n] || outside[n]) continue;
+                outside[n] = true;
+                edge.Enqueue(n);
+            }
+        }
         Creatures = creatures;
         Go = go ?? (x + Width / 2, y + Height / 2);
+        Bays = Clearing.BaysOf(x, y, Width, Height, salt ^ Parts.ClearingBays);
     }
 
     /// <summary>The letters a kind's form lays, drawn from its own generator.</summary>
@@ -111,6 +139,21 @@ public sealed class Laid
                 if (writes[(j - Y) * Width + (i - X)]) return true;
         return false;
     }
+
+    /// <summary>
+    /// True if a tile is in one of its bays (Clearing.cs), their edges moved by so much wander, and it does not shut it:
+    /// a bay opens the cave round it and its '?' that reach its edge, never a tile it writes nor a pocket it walls in.
+    /// </summary>
+    public bool Hugs(int x, int y, double wander)
+    {
+        if (!Near(x, y, Clearing.AroundReach) || Shuts(x, y)) return false;
+        for (int i = 0; i < Bays.Count; i++)
+            if (Ways.Covers(Bays[i], x, y, wander)) return true;
+        return false;
+    }
+
+    /// <summary>True for a tile it writes, or a '?' of it walled in by what it writes: a pocket no way from its edge reaches.</summary>
+    public bool Shuts(int x, int y) => Covers(x, y) && !outside[(y - Y) * Width + (x - X)];
 
     /// <summary>What it lays at a tile of the world: its three layers, or nothing outside it and where it says '?'.</summary>
     public (ushort Ground, ushort Wall, ushort Object)? At(int x, int y)

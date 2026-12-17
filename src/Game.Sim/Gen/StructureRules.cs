@@ -15,6 +15,12 @@ public sealed class StructureRules
     /// <summary>The key places, resolved (decision 0054).</summary>
     public IReadOnlyList<KeyRule> Keys { get; }
 
+    /// <summary>
+    /// How many units of a bearing two key places keep apart beyond their degrees (KeyRule.ApartUnits): two bearings'
+    /// error of 4.1 degrees each (1,493 units) and two tiles' rounding at 100 tiles out (147), rounded up.
+    /// </summary>
+    public const int KeyMargin = 1700;
+
     /// <summary>Every salt and generator a structure draws with in a plot, by its role name, for the test that none is shared.</summary>
     public IEnumerable<(string Role, int Salt, int Octaves)> Salts =>
         All.SelectMany(r => new[] { ($"structures.{r.Kind.Name}", r.Generator, 1), ($"structures.{r.Kind.Name}.plots", r.Roll, 1), ($"structures.{r.Kind.Name}.cost", r.Cost, 1) });
@@ -40,10 +46,21 @@ public sealed class StructureRules
                 sites.Add((biome, site.Count, site.OneIn));
             }
             Legend(kind);
+            ushort floor = Tiles.None;
+            if (kind.Floor.Length > 0)
+            {
+                if (Tiles.Named(kind.Floor) is not { Layer: TileLayer.Ground } named)
+                    throw Refused($"The structure '{kind.Name}' has a floor of '{kind.Floor}', which is no ground.");
+                floor = named.Id;
+            }
             if (kind.Form == StructureForm.Stamp) Stamp(kind);
             if (kind.Form == StructureForm.Grown) Grown(kind);
             if (kind.Form == StructureForm.Joined) Joined(kind);
-            all.Add(new StructureRule { Kind = kind, Index = all.Count, Sites = [.. sites] });
+            // One that stands in plots fits inside a plot by Plots.Reach (Plot.cs), however its form lays it.
+            int room = Plots.Size - 2 * Plots.Reach;
+            if (sites.Any(s => s.Item3 > 0) && Across(kind) > room)
+                throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], Floor = floor });
         }
         All = all;
 
@@ -59,16 +76,26 @@ public sealed class StructureRules
             if (zone < 0 || zone + 2 >= biomes.Zones.Count) throw Refused($"The key place '{key.Structure}' stands at the edge of the zone '{key.Zone}', which has no band and no zone beyond it.");
             if (biomes.Zones[zone + 1].Biomes.Any(b => biomes.Biomes[b].Open != null) || !biomes.Zones[zone + 2].Biomes.Any(b => biomes.Biomes[b].Open != null))
                 throw Refused($"The key place '{key.Structure}' leads from the zone '{key.Zone}' through a band of solid rock into a zone that opens.");
-            List<(int X, int Y, int Dx, int Dy)> doors = Forms.Joined.DoorsOf(kind.Rows);
+            List<Door> doors = Door.In(kind.Rows);
             if (kind.Form != StructureForm.Stamp || kind.Turns || doors.Count != 2 || !doors.Any(d => d.Dy == -1) || !doors.Any(d => d.Dy == 1))
                 throw Refused($"The key place '{key.Structure}' is a stamp that does not turn by itself, with two doors: its way out on its top edge, its way in on its bottom.");
-            if (key.Count < 0 || key.Apart < 0 || key.Apart >= 360 || key.Count * key.Apart > 360 || key.Beyond < 0)
-                throw Refused($"The key place '{key.Structure}' stands so many times, so far apart as fits round a turn, and ends at least 0 tiles past the band.");
-            // A bearing is within about 4.1 degrees of the true angle: two that differ by this many units are Apart degrees apart.
-            keys.Add(new KeyRule(key, structure, zone, (int)((long)key.Apart * Bearing.Turn / 360) + 1500));
+            // A bearing is within about 4.1 degrees of the true angle, and a tile at the outer door's radius rounds it by
+            // at most another 0.41: two bearings that differ by this many units are Apart degrees apart, door to door.
+            int apart = (int)((long)Math.Clamp(key.Apart, 0, 360) * Bearing.Turn / 360) + KeyMargin;
+            if (key.Count < 0 || key.Apart < 0 || key.Apart >= 360 || (long)key.Count * apart > Bearing.Turn || key.Beyond < 0)
+                throw Refused($"The key place '{key.Structure}' stands so many times, so far apart as fits round a turn with {KeyMargin * 360.0 / Bearing.Turn:0.0} degrees more between each, and ends at least 0 tiles past the band.");
+            keys.Add(new KeyRule(key, structure, zone, apart));
         }
         Keys = keys;
     }
+
+    // The most tiles across or down a kind's form may lay it.
+    static int Across(StructureKind kind) => kind.Form switch
+    {
+        StructureForm.Grown => kind.Grown!.Slots * kind.Grown.SlotSize,
+        StructureForm.Joined => kind.Spread,
+        _ => Math.Max(kind.Rows.Length, kind.Rows[0].Length),
+    };
 
     /// <summary>The place in the table of the structure of this name, or -1 if there is none.</summary>
     public int IndexOf(string name)
@@ -107,7 +134,8 @@ public sealed class StructureRules
         string[] rows = kind.Rows;
         if (rows.Length == 0 || rows[0].Length == 0 || rows.Any(r => r.Length != rows[0].Length))
             throw Refused($"The stamp '{kind.Name}' is rows of one length.");
-        int width = rows[0].Length, height = rows.Length, stand = 0, doors = 0;
+        int width = rows[0].Length, height = rows.Length, stand = 0;
+        List<Door> doors = Door.In(rows);
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
@@ -115,13 +143,11 @@ public sealed class StructureRules
                 if (!Letters.Known(letter) && !kind.Legend.Any(l => l.Letter == letter))
                     throw Refused($"The stamp '{kind.Name}' has the letter '{letter}', which means nothing.");
                 if (letter == Letters.Go) stand++;
-                if (letter != Letters.Door) continue;
-                bool across = x == 0 || x == width - 1, down = y == 0 || y == height - 1;
-                if (across == down) throw Refused($"The stamp '{kind.Name}' has a door at ({x}, {y}), which is not on its edge, or is at a corner.");
-                doors++;
+                if (letter == Letters.Door && !doors.Any(d => d.X == x && d.Y == y))
+                    throw Refused($"The stamp '{kind.Name}' has a door at ({x}, {y}), which is not on its edge, or is at a corner.");
             }
         if (stand != 1) throw Refused($"The stamp '{kind.Name}' has one place to stand ('{Letters.Go}'), not {stand}.");
-        if (doors == 0) throw Refused($"The stamp '{kind.Name}' has a door on its edge ('{Letters.Door}').");
+        if (doors.Count == 0) throw Refused($"The stamp '{kind.Name}' has a door on its edge ('{Letters.Door}').");
     }
 
     // A grown structure: a rule, a grid of at least one slot, rooms that fit a slot with their walls, at least one room.
@@ -156,7 +182,7 @@ public sealed class StructureRules
                     if (letter == Letters.Go) stand++;
                 }
             if (stand != (piece.Entry ? 1 : 0)) throw Refused($"{name} has {(piece.Entry ? "one place" : "no place")} to stand ('{Letters.Go}'), not {stand}.");
-            List<(int X, int Y, int Dx, int Dy)> doors = Forms.Joined.DoorsOf(rows);
+            List<Door> doors = Door.In(rows);
             if (doors.Count == 0 || doors.Count != rows.Sum(r => r.Count(c => c == Letters.Door))) throw Refused($"{name} has doors, each on its edge and none at a corner.");
             foreach ((int x, int y, int dx, int dy) in doors)
             {

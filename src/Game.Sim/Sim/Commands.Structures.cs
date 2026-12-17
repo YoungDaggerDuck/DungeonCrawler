@@ -26,7 +26,8 @@ public sealed partial class Commands
     {
         int reach = FindsPlotsWithin * Plots.Size;
         int x0 = (Plots.Of(px) - FindsPlotsWithin) * Plots.Size, y0 = (Plots.Of(py) - FindsPlotsWithin) * Plots.Size;
-        IEnumerable<Laid> placed = plan.Placed.Concat(plan.PlacedIn(x0, y0, x0 + 2 * reach + Plots.Size - 1, y0 + 2 * reach + Plots.Size - 1));
+        // The plan's own wherever they are, and the plots' near: each once (PlacedIn lists the plan's own it covers too).
+        IEnumerable<Laid> placed = plan.Placed.Union(plan.PlacedIn(x0, y0, x0 + 2 * reach + Plots.Size - 1, y0 + 2 * reach + Plots.Size - 1));
         (Laid Laid, long Far)? best = null;
         foreach (Laid laid in placed)
         {

@@ -543,6 +543,19 @@ generator in a fixed order.
 Shown by: `src/Game.Sim/Gen/Plots.cs`, `Plot.cs`, `Ways.cs`, `src/Game.Sim/Sim/Generation.cs`, `tests/Game/PlotTests.cs`,
 decision 0053.
 
+### A passage is laid only where it can be walked; what it cannot reach is left to the pick
+
+What joins places in generation is one function (`Joining.Join`), given the tiles a passage may run through (what the
+Ways pass opens there, off what is laid over it) and the bounds of its bends. It takes the first bend that can be
+walked, and never lays one that something would cut; a place it cannot join is left for the player to dig to, never
+behind what no pick of the time breaks. The clearings before a structure's doors (`Clearing`) are chambers like any
+other in the plan's or the plot's list; the bays round it, a few hollows against its edge, are the structure's own
+(`Laid.Bays`, asked by `Laid.Hugs`, which never opens a pocket it walls in); the same pass opens both. The test of reaching is a search over whole worlds that may dig at a cost (`tests/Support/Reach.cs`,
+the one flood fill the tests share, over worlds and over letters), many worlds made side by side, each from its own
+plan, and checked in order.
+Shown by: `src/Game.Sim/Gen/Joining.cs`, `Clearing.cs`, `Plan.cs` (`PassageOpens`), `Plot.cs`, `tests/Support/Reach.cs`,
+`tests/Game/ReachTests.cs`, decision 0053.
+
 ### A kept file is written whole, and read with the copy before it
 
 `Storage.Write` writes a file beside its old self, flushes it to the disk and moves it into place, keeping the

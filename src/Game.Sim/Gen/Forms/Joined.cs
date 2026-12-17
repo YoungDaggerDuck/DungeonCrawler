@@ -31,8 +31,8 @@ public static class Joined
         out List<(int AX, int AY, int BX, int BY)> met, out int tries, out int opened)
     {
         var placed = new List<(int X, int Y, string[] Rows)>();
-        var open = new Queue<(int X, int Y, int Dx, int Dy)>();
-        var shut = new List<(int X, int Y, int Dx, int Dy)>();
+        var open = new Queue<Door>();
+        var shut = new List<Door>();
         met = [];
         tries = 0;
 
@@ -40,8 +40,8 @@ public static class Joined
         if (others.Length == 0) others = kind.Pieces;
         string[] first = Turned(Pick(entries, random), kind, random);
         placed.Add((0, 0, first));
-        List<(int X, int Y, int Dx, int Dy)> firstDoors = DoorsOf(first);
-        (int X, int Y, int Dx, int Dy) wayIn = firstDoors[random.Below(firstDoors.Count)];
+        List<Door> firstDoors = Door.In(first);
+        Door wayIn = firstDoors[random.Below(firstDoors.Count)];
         foreach (var door in firstDoors)
             if (door != wayIn) open.Enqueue(door);
         opened = open.Count;
@@ -55,7 +55,7 @@ public static class Joined
             {
                 tries++;
                 string[] rows = Turned(Pick(others, random), kind, random);
-                List<(int X, int Y, int Dx, int Dy)> doors = DoorsOf(rows), facing = [.. doors.Where(d => d.Dx == -door.Dx && d.Dy == -door.Dy)];
+                List<Door> doors = Door.In(rows), facing = [.. doors.Where(d => d.Dx == -door.Dx && d.Dy == -door.Dy)];
                 if (facing.Count == 0) continue;
                 var meets = facing[random.Below(facing.Count)];
                 int px = door.X + door.Dx - meets.X, py = door.Y + door.Dy - meets.Y, width = rows[0].Length, height = rows.Length;
@@ -68,7 +68,7 @@ public static class Joined
                 foreach (var d in doors)
                     if (d != meets)
                     {
-                        open.Enqueue((px + d.X, py + d.Y, d.Dx, d.Dy));
+                        open.Enqueue(new Door(px + d.X, py + d.Y, d.Dx, d.Dy));
                         opened++;
                     }
                 box = grown;
@@ -120,21 +120,6 @@ public static class Joined
         return result;
     }
 
-    /// <summary>The doors of rows of letters: each '+' on their edge, and the way out of it.</summary>
-    public static List<(int X, int Y, int Dx, int Dy)> DoorsOf(IReadOnlyList<string> rows)
-    {
-        var doors = new List<(int, int, int, int)>();
-        int width = rows[0].Length, height = rows.Count;
-        for (int y = 0; y < height; y++)
-            for (int x = 0; x < width; x++)
-            {
-                if (rows[y][x] != Letters.Door) continue;
-                int dx = x == 0 ? -1 : x == width - 1 ? 1 : 0, dy = y == 0 ? -1 : y == height - 1 ? 1 : 0;
-                if ((dx == 0) != (dy == 0)) doors.Add((x, y, dx, dy));
-            }
-        return doors;
-    }
-
     // A piece chosen by weight.
     static StructurePiece Pick(StructurePiece[] pieces, Mulberry32 random)
     {
@@ -152,7 +137,7 @@ public static class Joined
         Stamp.Turned(piece.Rows, kind.Turns ? random.Below(Stamp.Turnings) : 0);
 
     // True if a piece set at (x, y) would come into the strip three tiles wide straight out of the way in.
-    static bool Strip((int X, int Y, int Dx, int Dy) wayIn, int x, int y, int width, int height)
+    static bool Strip(Door wayIn, int x, int y, int width, int height)
     {
         const int Far = 1 << 16;
         (int sx0, int sx1) = wayIn.Dx < 0 ? (wayIn.X - Far, wayIn.X - 1) : wayIn.Dx > 0 ? (wayIn.X + 1, wayIn.X + Far) : (wayIn.X - 1, wayIn.X + 1);

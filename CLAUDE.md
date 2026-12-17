@@ -273,8 +273,11 @@ files that show them. A new pattern is written into it in the same pull request.
   hashed with `Hash.Text`, never `GetHashCode`, which changes from run to run. The golden worlds (`GenTests`: their tiles and what `Life.In` puts in their chunks) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
   prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
-- **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
-  rules test says so if a chamber cannot be walked to.
+- **A passage is laid only where it can be walked** (`Gen/Joining.cs`, decision 0053): every tile of its centre line
+  and both tiles beside each diagonal step are ones the Ways pass opens for it (`Plan.PassageOpens` in the first
+  area: not its closing edge, a tile off the start room and off what a structure writes; in a plot, ground plots plan
+  and off its structures), its bend inside the caller's bounds. A place no bend joins is left to the pick (a first-area
+  chamber is joined tile by tile instead). `ReachTests` walks every passage of 200 whole worlds end to end.
 - **The interface acts first, and its changes to the world are orders** (decisions 0027, 0028). Positions come
   only from `Layout`; the interface shows the bag through `Orders.Preview`; an order runs at the start of the
   next tick, so a test that clicks steps a frame before it looks. Bag slots 0 to 9 are the hotbar. A press
@@ -298,7 +301,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 40** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062): the first area with its roots and
+- **Generation is version 41** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062): the first area with its roots and
   loose stones from the rock beside them, two shrines, placed by cost and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, where mossbacks come) and cinderways (narrow ways in basalt over ash, by a ridged
@@ -374,10 +377,18 @@ files that show them. A new pattern is written into it in the same pull request.
   its edge, so a chunk asks at most four. `Plan.PlacedIn` lists what was placed in a rectangle, the plan's and the
   plots'. The plan keeps them as a cache (`Plan.Plots`) that is never saved, never iterated and never decides anything:
   `Generation` plans a few a tick ahead of the chunks that need them, and a chunk is made in its turn whatever is
-  planned. A test forgets them every tick (`Plan.ForgetPlots`) and plays the same game. The Ways pass opens what
-  they plan, never in a band. The golden rules check laid tiles against their letters, and that every structure of
-  the first area and every gate's hall can be walked into from the start; and from a gate's end in the ring, every
-  structure and hollow of the ring (seeds 1 and 42, the whole world).
+  planned (no chunk of the walk plans one in its own turn: `Generation.PlannedInTurn`). A test forgets them every tick
+  (`Plan.ForgetPlots`) and plays the same game. The Ways pass opens what they plan, never in a band. The golden rules
+  check laid tiles against their letters.
+- **Every structure and gate is reached by walking and digging what a stone pick breaks** (decision 0053, the
+  owner's rule): a structure may stand behind rock, never behind rimstone (but a gate's seal) or deeprock. Before each
+  door is a clearing and round each structure bays that touch it in a few places, never opening a pocket it walls in
+  (`Gen/Clearing.cs`: the plan's `Clearings`, a plot's, and `Laid.Hugs`; the numbers by feel in
+  `docs/work/m13-structures/owner.md`); a structure fits only where its
+  doors' clearings are ground that opens. `ReachTests` makes 200 whole worlds (more if `REACH_SEEDS` asks) a few at a time side by side and
+  searches them (`tests/Support/Reach.cs`, the one flood fill the tests share, digging at a cost): nothing past the
+  band with the seals whole, everything with them broken, every door's clearing open. A structure may name a floor of
+  its own (`StructureKind.Floor`: the gate and the barrow are stone) for its ground letters.
 - **Key places are lines in a table** (decision 0054, `KeyPlace`, `WorldTables.Keys`): the gates, placed by the plan
   first (`Plan.Keys.cs`) at bearings the seed draws, turned to face out, their outer door in the band; their way out
   (`Key.Way`) is the one way the Ways pass opens through a band, and the plot it ends in joins its end. A gate's seal

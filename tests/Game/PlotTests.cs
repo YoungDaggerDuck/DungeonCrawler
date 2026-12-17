@@ -27,7 +27,7 @@ public static class PlotTests
 
     // A plot as text, to compare two plans of it.
     static string Said(Plot plot) =>
-        $"{string.Join(";", plot.Doors)}|{string.Join(";", plot.Hollows)}|{string.Join(";", plot.Passages)}" +
+        $"{string.Join(";", plot.Doors)}|{string.Join(";", plot.Hollows)}|{string.Join(";", plot.Passages)}|{string.Join(";", plot.Clearings)}" +
         string.Concat(plot.Placed.Select(l => $"|{l.Kind} {l.X} {l.Y} {string.Join("/", l.Rows)}"));
 
     [Test]
@@ -116,6 +116,9 @@ public static class PlotTests
         Check.That(counted.CentreConsulted > before, "A chunk of the first area does.");
     }
 
+    // In the middle of a biome nothing stands in a passage's way but a structure, which a passage goes round, so a plot
+    // there joins everything it plans; where a band or the great wall stands in the way, a place may be left for the
+    // pick (decision 0053), and ReachTests says it is reached.
     [Test]
     public static void EverythingAPlotPlansIsJoined()
     {
@@ -135,16 +138,9 @@ public static class PlotTests
                 for (int cy = cy0; cy < cy0 + Plots.Size / Chunk.Size + 2; cy++)
                     for (int cx = cx0; cx < cx0 + Plots.Size / Chunk.Size + 2; cx++)
                         world.AddChunk(ChunkGen.Make(plan, cx, cy));
-                var reached = new HashSet<(int, int)> { places[0] };
-                var edge = new Queue<(int X, int Y)>([places[0]]);
-                while (edge.Count > 0)
-                {
-                    (int x, int y) = edge.Dequeue();
-                    foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                        if (world.ChunkAt(x + dx, y + dy) != null && (Collision.At(world, x + dx, y + dy) & Layers.Feet) == 0 && reached.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
-                }
+                var reached = new Reach(world, (cx0 * Chunk.Size, cy0 * Chunk.Size, (cx0 + Plots.Size / Chunk.Size + 2) * Chunk.Size - 1, (cy0 + Plots.Size / Chunk.Size + 2) * Chunk.Size - 1), digs: false, places[0]);
                 foreach ((int x, int y) in places)
-                    Check.That(reached.Contains((x, y)), $"Seed {seed}: in the plot at the middle of {biome}, ({x}, {y}) can be walked to from ({places[0].X}, {places[0].Y}).");
+                    Check.That(reached.Reached((x, y)), $"Seed {seed}: in the plot at the middle of {biome}, ({x}, {y}) can be walked to from ({places[0].X}, {places[0].Y}).");
             }
         }
     }
@@ -179,26 +175,36 @@ public static class PlotTests
     }
 
     [Test]
-    public static void NoPlotTakesLong()
+    public static void NoPlotDoesMuchWork()
     {
-        // Warm the code once, then time 2,000 plots of the ring, of many seeds.
-        for (int i = 0; i < 20; i++) _ = new Plan(1000 + i).Plots.At(3, 0);
-        var watch = new System.Diagnostics.Stopwatch();
-        double slowest = 0, total = 0;
-        int count = 0, seed = 1;
-        while (count < 2000)
+        // The work a plot does, counted, which does not flake: the tiles it asks of the biome map, and the tiles its
+        // joining tests for a passage, over 2,000 plots of the ring of many seeds. (How long they take is printed for
+        // the eye; a slow or busy machine changes that, never the counts.)
+        var asked = new List<long>();
+        var tested = new List<int>();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        int seed = 1;
+        while (asked.Count < 2000)
         {
             var plan = new Plan(seed++);
             foreach ((int px, int py) in RingPlots())
             {
-                if (count == 2000) break;
-                watch.Restart();
-                plan.Plots.At(px, py);
-                double ms = watch.Elapsed.TotalMilliseconds;
-                (slowest, total, count) = (Math.Max(slowest, ms), total + ms, count + 1);
+                if (asked.Count == 2000) break;
+                long before = plan.Map.Asked;
+                Plot plot = plan.Plots.At(px, py);
+                asked.Add(plan.Map.Asked - before);
+                tested.Add(plot.TilesTested);
             }
         }
-        Console.WriteLine($"  planning a plot: {total / count:0.000} ms on the mean, {slowest:0.00} ms at most, of {count}");
-        Check.That(slowest <= 5, $"No plot of 2,000 takes more than 5 ms to plan ({slowest:0.00} ms).");
+        Console.WriteLine($"  planning a plot: {asked.Average():0} tiles of the map asked on the mean, {asked.Max()} at most; " +
+            $"{tested.Average():0} tiles tested for passages on the mean, {tested.Max()} at most; {watch.Elapsed.TotalMilliseconds / 2000:0.000} ms a plot (not held)");
+        Check.That(asked.Average() <= MeanAsked && asked.Max() <= MostAsked, $"A plot asks the biome map for at most {MeanAsked} tiles on the mean and {MostAsked} at most ({asked.Average():0}, {asked.Max()}).");
+        Check.That(tested.Average() <= MeanTested && tested.Max() <= MostTested, $"A plot's joining tests at most {MeanTested} tiles on the mean and {MostTested} at most ({tested.Average():0}, {tested.Max()}).");
     }
+
+    // About twice what these 2,000 plots do (asked 175 on the mean and 919 at most, tested 195 and 1,081; generation 29),
+    // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be: each
+    // tile at most once for ground (the joining's memo), its doors' edges, each structure's tries and clearings; and a
+    // few places, each joined by the first bend from the nearest place that goes clear, mostly the first tried.
+    const int MeanAsked = 350, MostAsked = 2_000, MeanTested = 400, MostTested = 2_500;
 }

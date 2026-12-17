@@ -117,7 +117,9 @@ the player? So gameplay is similar in different screens?" The plan for milestone
   golden chunks does, and the golden hashes hold it (`GenTests.LifeHash`), so they are pinned again. This amends
   decision 0050's ranges: milestone 12 takes 4 to 19, milestone 13 20 to 39, milestone 14 40 to 59; each time
   milestone 14 takes in a change of milestone 13's generation, the combination takes milestone 14's next number. A
-  world begun before is refused (decision 0050).
+  world begun before is refused (decision 0050). **Version 41** is the first such: milestone 13's review fixes (its
+  versions 28 and 29: passages only where they can be walked, clearings and bays round structures, a gate's way out)
+  merged in under 40, the golden worlds pinned again.
 - **A seam for tests:** `NewGame.Start`, `SavedGame.Begin`, `Open` and `Continue`, and `WorldJson.Read` take the
   world's tables, so that a test plays, saves and opens a world with lines of its own (a line that comes at once). A
   world played by other tables is another game; nothing but a test does it.
