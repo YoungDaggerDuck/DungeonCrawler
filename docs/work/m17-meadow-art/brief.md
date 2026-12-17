@@ -84,3 +84,39 @@ each animal, the pond's bank and its lilies) and measures our art against them, 
 - the side-by-side sheets: each element, and a meadow screen beside their pictures;
 - the walk film;
 - then the review pack, refined (their words: "let's keep and refine the summary").
+
+## Added: light and foliage, to learn from (17 December 2026, 23:24)
+
+**The owner's words**, with a third picture (`study/light-and-foliage.webp`, 800 × 450): "Also for lighting and foliage
+design really learn from and lean into this look! I want you to include that in the strategy."
+
+**What this picture is.** A screenshot of another game, unlike the owner's two meadow drafts. So it is a study
+reference, like `docs/art/references/` 01 to 08. Its principles of light and foliage are to be learnt from and leaned
+into, but nothing is copied or traced from it (CLAUDE.md). It joins the references as `cohesive/`, numbered after the
+last, with "source not recorded" until the owner says where it came from.
+
+**What it shows, to learn from.** The planner and reviewer read it closely and may find more.
+
+**Light:**
+- Light falls in soft shafts from above, slanting across the scene.
+- Where the shafts land, the ground shows dappled pools of warm, yellow-green light.
+- From those pools the light falls off softly into deep, cool shadow.
+- Strong contrast: masses of near-black rock frame the lit ground.
+- Glowing things (orange mushrooms) carry warm halos that light the ground round them.
+- Small motes float in the light.
+- Foliage in shadow is cooler and duller; where light reaches it, its top edges catch the light.
+
+**Foliage:**
+- Ground cover of clover-like leafy clumps, scattered and overlapping.
+- Ferns.
+- Short, rounded conifers.
+- Bare earth (pinkish-brown) showing through the green in patches.
+- Plants in dark and light green, set against each other.
+
+**Where it goes.** Into the strategy for the meadow's light (daylight, rays, the fringe into the dark, halos), its
+foliage, and the art lab's rounds:
+- a part or two cut from this picture for light and ground cover;
+- the meadow screen judged beside it as well as beside the owner's drafts.
+
+All within the rules: no shaders of our own, so the shafts, pools and motes are painted, as the rays and halos are
+now. Hard edges for what stands; soft light only on the ground and in the light picture.
