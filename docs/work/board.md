@@ -14,7 +14,7 @@ stops work").
 | m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | building from `m14-living` at 0ef706a (Opus, xhigh); told to merge `m14-living` at 8520654 at its next green step | builder | `/home/claude/dc-m15-growing` | — |
-| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | plan reviewed: 7 must, 8 should, 9 nits (`review-plan.md`), all local; the planner (Fable) revises it in place | planner | — | — |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | plan revised (fc160f7: 19 steps, cut after 14, five places); the plan reviewer's second look runs | reviewer | — | — |
 
 ## Next
 
