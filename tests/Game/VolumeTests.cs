@@ -74,7 +74,7 @@ public static class VolumeTests
         using var temp = new TempFolder("volume-menu");
         var mixer = new Mixer(new SoundBank([]), Music.Make(), logRoom: 256);
         var scape = new Soundscape(mixer.Bank, mixer, 1);
-        var running = new Running(new Options { DataFolder = temp.Folder, Continue = true }, new ArtLibrary(), W, H, () => 3, sound: scape);
+        var running = new Running(new Options { DataFolder = temp.Folder, Continue = true, Exact = true }, new ArtLibrary(), W, H, TestLuck.Never, () => 3, sound: scape);
         var d = new Driver(running);
         d.Frame();
         Playing playing = running.Playing!;
@@ -128,7 +128,7 @@ public static class VolumeTests
         Check.Equal(sizeBefore - 1, Settings.Load(new Storage(temp.Folder), new List<string>()).InterfaceSize, "And the setting is kept.");
 
         playing.Close();
-        var again = new Running(new Options { DataFolder = temp.Folder, Continue = true }, new ArtLibrary(), W, H, () => 3);
+        var again = new Running(new Options { DataFolder = temp.Folder, Continue = true, Exact = true }, new ArtLibrary(), W, H, TestLuck.Never, () => 3);
         Check.That(again.MusicLevel == PauseMenu.Loudest && again.SoundLevel == 6 && again.Playing!.Interface.SoundLevel == 6, "The game started again plays at the volumes kept.");
         again.Playing!.Close();
     }
@@ -138,7 +138,7 @@ public static class VolumeTests
     {
         // The window asks every frame (App: Running.TellSoundStopped(AudioOut.Stopped)); it is told once.
         using var temp = new TempFolder("sound-stopped");
-        var running = new Running(new Options { DataFolder = temp.Folder }, new ArtLibrary(), W, H, () => 3);
+        var running = new Running(new Options { DataFolder = temp.Folder, Exact = true }, new ArtLibrary(), W, H, TestLuck.Never, () => 3);
         var d = new Driver(running);
         const string Why = "No sound: the sound stopped (a test).";
         for (int i = 0; i < 5; i++)
@@ -149,7 +149,7 @@ public static class VolumeTests
         Check.Equal(1, running.Notices.All.Count(n => n == Why), "On the title, a sound that stopped is told once, however often it is asked.");
         Check.Equal(1, running.Details.Count(n => n == Why), "And once to the console.");
 
-        var playing = new Running(new Options { DataFolder = temp.Folder, Seed = 4 }, new ArtLibrary(), W, H, () => 3);
+        var playing = new Running(new Options { DataFolder = temp.Folder, Seed = 4 }, new ArtLibrary(), W, H, TestLuck.Never, () => 3);
         for (int i = 0; i < 5; i++) playing.TellSoundStopped(Why);
         Check.Equal(1, playing.Playing!.Notices.All.Count(n => n == Why), "In a world it is told once, in the world's notices.");
     }
@@ -161,7 +161,7 @@ public static class VolumeTests
         var storage = new Storage(temp.Folder);
         new Settings { MusicVolume = 0.3, SoundVolume = 0.9 }.Save(storage, new List<string>());
         byte[] before = File.ReadAllBytes(storage.PathOf(Settings.FileName));
-        var running = new Running(new Options { DataFolder = temp.Folder, Seed = 5 }, new ArtLibrary(), W, H, () => 3);
+        var running = new Running(new Options { DataFolder = temp.Folder, Seed = 5 }, new ArtLibrary(), W, H, TestLuck.Never, () => 3);
         var d = new Driver(running);
         d.Frame();
         Check.That(running.MusicLevel == 3 && running.SoundLevel == 9, "A world of --seed plays at the player's volumes.");

@@ -25,7 +25,8 @@ milestone 14 (`docs/work/m14-living/plan.md`, §5) and its review (`review-plan.
   world) ask `App.StirFor(options, entropy)`: nothing with `--exact`, for the whole run; `--stir n`'s number, for the
   first opening of the run only (it is done with once the first world is left, as `--continue` is); else 32 bits from
   the operating system (`Engine.Platform.Entropy.Fresh`, `RandomNumberGenerator.Fill`), or from the entropy function a
-  test gives, as it gives `newSeed`. `--seed n` stays exact always, and `--exact` or `--stir` beside it is refused, as
+  test gives. `App.Open` and `Running` take that function with no default (fix round 1): the window (`App`) is the one
+  place that names `Entropy.Fresh`, and a test gives `TestLuck.Never`, which fails the test if it is drawn. `--seed n` stays exact always, and `--exact` or `--stir` beside it is refused, as
   are the two together and a stir that is not a whole number from 0 to 4,294,967,295 (`Options`). The simulation
   never reads the operating system, as it never reads the clock.
 - **A new world begun from the title is stirred too** (recommended): two worlds of one seed are one place with two
@@ -48,12 +49,16 @@ milestone 14 (`docs/work/m14-living/plan.md`, §5) and its review (`review-plan.
 ## Consequences
 
 - Saved, loaded and played on is still played straight through for every test that opens without a stir
-  (`SavingTests`). The tests that open through the window and compare a world across an opening are given `--exact`:
-  `SavedWindowTests.TheGameGoesOnWithTheWorldPlayedLast`, `WithoutItsSettingsTheGameGoesOnWithTheWorldSavedLast` and
-  `AWorldFileThatCannotBeReadJustNowBeginsNoOtherWorld`, `SavingPicturesTests.TheSamePlaceBeforeClosingAndAfterOpeningAgainIsTheSamePicture`
-  and `TitleTests.LeavingForTheTitleSavesTheWorldAndContinueOpensItAsItWasLeft` (its driver's `exact`).
+  (`SavingTests`). **Every test that opens or begins a world through the window's path does so exactly**, so that it
+  plays the same every run (the guide's §8.2): its command line comes from `TestLuck.Exactly` (`--exact` unless it says
+  `--seed` or `--stir`: `SavedWindowTests.With`, `SavingPicturesTests.With`, the game run as a process), from
+  `TitleDriver.Start` (always `--exact`) or from `Options { Exact = true }`, and its entropy is `TestLuck.Never`. A test
+  that forgets fails at once with a sentence saying so, instead of playing on with luck no one kept. Only `LuckTests`
+  stirs, from numbers of its own, and it checks that no other file names `Entropy.Fresh`. (The first build gave the
+  entropy a default, and about twenty window tests drew the operating system's luck unasked: review 1, S4.)
 - A bug report needs the stir: it is in `luck.txt`, `world.json` (the newest 64) and the console. A replay of an older
   session needs the folder as it was before that opening; neither is automatic.
 - Tests: `LuckTests` (a stir moves chance and not the world; kept in the save and the log, and not for a world
   refused; a given stir plays the same twice; an exact opening stirs nothing; the window stirs each opening with its
-  entropy, a new world from the title too, `--stir` only the first opening of a run), `OptionsTests`.
+  entropy, a new world from the title too, `--stir` only the first opening of a run; no test draws the operating
+  system's luck), `OptionsTests`.

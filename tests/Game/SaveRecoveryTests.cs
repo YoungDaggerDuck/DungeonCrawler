@@ -254,7 +254,7 @@ public static class SaveRecoveryTests
         string? said = null;
         try
         {
-            App.Open(Options.Parse(["--data", temp.Folder]), told, () => 5);
+            App.Open(TestLuck.Exactly(temp.Folder), TestLuck.Never, told, () => 5);
         }
         catch (WorldInUseException e)
         {

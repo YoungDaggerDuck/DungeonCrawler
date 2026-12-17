@@ -175,7 +175,7 @@ public static class LuckTests
         var storage = new Storage(temp.Folder);
         Options options = Options.Parse(["--data", temp.Folder]);
         // A world played and closed, exactly.
-        (GameSession first, Saving? saving, _) = App.Open(options with { Exact = true }, new List<string>(), () => 1);
+        (GameSession first, Saving? saving, _) = App.Open(options with { Exact = true }, TestLuck.Never, new List<string>(), () => 1);
         Check.Equal(0, LuckLines(storage, "world-1").Length, "With --exact, a world begun is not stirred.");
         Check.Equal(unchecked((uint)Hash.Mix(1, Parts.Session)), first.Random.State, "Its chance is the seed's own.");
         first.Step();
@@ -190,7 +190,7 @@ public static class LuckTests
         foreach (uint stir in new uint[] { 11, 12 })
         {
             var details = new List<string>();
-            (GameSession s, Saving? again, _) = App.Open(options, new List<string>(), () => 1, details, entropy);
+            (GameSession s, Saving? again, _) = App.Open(options, entropy, new List<string>(), () => 1, details);
             states.Add(s.Random.State);
             Check.That(details.Any(d => d.StartsWith($"Luck was stirred with {stir} ", StringComparison.Ordinal)), $"The console is told of the stir {stir}.");
             Check.That(LuckLines(storage, "world-1")[^1].Contains($"stir {stir},", StringComparison.Ordinal), $"luck.txt has the stir {stir}.");
@@ -204,7 +204,7 @@ public static class LuckTests
         // A new world begun from the title is stirred too.
         using (var other = new TempFolder("luck-title"))
         {
-            var d = new TitleDriver(new Running(new Options { DataFolder = other.Folder }, new global::Game.Art.ArtLibrary(), TitleDriver.W, TitleDriver.H, () => 7, entropy: () => 13));
+            var d = new TitleDriver(new Running(new Options { DataFolder = other.Folder }, new global::Game.Art.ArtLibrary(), TitleDriver.W, TitleDriver.H, () => 13, () => 7));
             d.Click(d.Running.TitleLayout.TitleButtons[1]).Tap(Keys.Enter);
             Check.That(!d.Running.OnTitle, "New world, then Begin, begins it.");
             // Its first save, made as it is begun, before a tick: the chance it began with.
@@ -219,7 +219,7 @@ public static class LuckTests
         {
             var runStorage = new Storage(run.Folder);
             var d = new TitleDriver(new Running(new Options { DataFolder = run.Folder, Continue = true, Stir = 7 }, new global::Game.Art.ArtLibrary(), TitleDriver.W, TitleDriver.H,
-                () => 3, entropy: () => 99));
+                () => 99, () => 3));
             Playing playing = d.Running.Playing!;
             Check.Equal(Luck.Stirred(unchecked((uint)Hash.Mix(3, Parts.Session)), 7), playing.Session.Random.State, "The first world of the run is stirred with --stir's 7.");
             d.Tap(Keys.Escape);
@@ -233,5 +233,38 @@ public static class LuckTests
                 $"The second opening of the run is stirred with fresh luck, not 7 again: {string.Join(" | ", lines)}");
             d.Running.Close();
         }
+    }
+
+    [Test]
+    public static void NoTestDrawsTheOperatingSystemsLuck()
+    {
+        // The window's path takes its entropy with no default, and only the window itself names the operating system's.
+        var naming = new List<string>();
+        string fresh = "Entropy" + ".Fresh"; // in two, so that this line is not found
+        foreach (string root in new[] { "src", "tests", "tools" })
+            foreach (string file in Directory.GetFiles(Repo.PathOf(root), "*.cs", SearchOption.AllDirectories))
+                foreach (string line in File.ReadLines(file))
+                {
+                    string code = line.TrimStart();
+                    if (!code.StartsWith("//", StringComparison.Ordinal) && code.Contains(fresh, StringComparison.Ordinal))
+                        naming.Add($"{Path.GetRelativePath(Repo.Root, file)}: {code}");
+                }
+        Check.Equal(1, naming.Count, $"Only the window names the operating system's luck: {string.Join(" | ", naming)}");
+        Check.That(naming[0].StartsWith(Path.Combine("src", "Game.Client", "Program", "App.cs"), StringComparison.Ordinal), $"And that is App: {naming[0]}");
+
+        // A test that forgets --exact is told so, and never plays on with fresh luck.
+        using var temp = new TempFolder("luck-forgot");
+        InvalidOperationException? forgot = null;
+        try
+        {
+            App.Open(Options.Parse(["--data", temp.Folder]), TestLuck.Never, new List<string>(), () => 1);
+        }
+        catch (InvalidOperationException e)
+        {
+            forgot = e;
+        }
+        Check.That(forgot != null && forgot.Message.Contains("--exact", StringComparison.Ordinal), $"An opening with no --exact, given a test's entropy, fails and says why: {forgot?.Message}");
+        Check.That(TestLuck.Exactly(temp.Folder).Exact && TestLuck.Exactly(temp.Folder, "--stir", "4").Stir == 4 && TestLuck.Exactly(temp.Folder, "--seed", "2").Seed == 2,
+            "A test's command line is exact unless it says --stir or --seed.");
     }
 }

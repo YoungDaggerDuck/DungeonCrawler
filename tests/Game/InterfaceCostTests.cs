@@ -99,7 +99,7 @@ public static class InterfaceCostTests
         using var temp = new TempFolder("title-cost");
         var art = new ArtLibrary();
         const int Wide = 1280, High = 720;
-        var running = new Running(new Options { DataFolder = temp.Folder }, art, Wide, High, () => 7);
+        var running = new Running(new Options { DataFolder = temp.Folder, Exact = true }, art, Wide, High, TestLuck.Never, () => 7);
         var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         using var canvas = new GpuCanvas(renderer, Wide, High, depth: false);
         var input = new InputState();

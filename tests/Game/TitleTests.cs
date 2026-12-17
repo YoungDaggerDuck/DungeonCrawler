@@ -19,7 +19,7 @@ public static class TitleTests
 {
     const int W = TitleDriver.W, H = TitleDriver.H;
 
-    static Driver Start(TempFolder temp, int newSeed = 7, bool cont = false, int? seed = null, bool exact = false) => TitleDriver.Start(temp, newSeed, cont, seed, exact);
+    static Driver Start(TempFolder temp, int newSeed = 7, bool cont = false, int? seed = null) => TitleDriver.Start(temp, newSeed, cont, seed);
 
     [Test]
     public static void TheGameOpensOnTheTitleUnlessASeedOrContinueSaysOtherwise()
@@ -103,7 +103,7 @@ public static class TitleTests
     {
         using var temp = new TempFolder("title");
         // Exact, so that the world opened again is the world left, its luck not stirred (decision 0064).
-        Driver d = Start(temp, exact: true);
+        Driver d = Start(temp);
         d.Click(d.Running.TitleLayout.TitleButtons[1]).Tap(Keys.Enter);
         Playing playing = d.Running.Playing!;
         playing.Session.Orders.Add(global::Game.Sim.Order.Command("/give wood 5"));
@@ -296,7 +296,7 @@ public static class TitleTests
     {
         // The worlds cannot be listed: the title shows all the same, offers Continue, and the console says why.
         using var temp = new TempFolder("title");
-        var d = new Driver(new Running(new Options { DataFolder = temp.Folder }, new global::Game.Art.ArtLibrary(), W, H, () => 7,
+        var d = new Driver(new Running(new Options { DataFolder = temp.Folder, Exact = true }, new global::Game.Art.ArtLibrary(), W, H, TestLuck.Never, () => 7,
             _ => throw new WorldUnavailableException("", "The worlds in the data folder could not be looked at just now.", "refused")));
         Check.That(d.Running.OnTitle && d.Running.Front != null, "The title shows though the worlds cannot be looked at.");
         Check.That(d.Running.Title.CanContinue, "Continue is offered all the same: it says why if it fails.");

@@ -88,14 +88,15 @@ public sealed class Running
     /// gives the seed a new world is offered, and `latestWorld` finds the world saved last in the data folder
     /// (SavedGame.MostRecent); tests give their own, so that they play the same world every time, or so that
     /// the look for the latest world fails. `entropy` gives the fresh luck each world opened or begun is stirred with
-    /// (decision 0064: the operating system's, Entropy.Fresh, unless a test gives its own).
+    /// unless --exact or --stir says otherwise (decision 0064): the window gives the operating system's (Entropy.Fresh),
+    /// a test one that refuses to be drawn. It has no default, so that no test is given the operating system's unasked.
     /// </summary>
-    public Running(Options options, ArtLibrary art, int width, int height, Func<int>? newSeed = null, Func<Storage, string?>? latestWorld = null,
-        Soundscape? sound = null, Func<uint>? entropy = null)
+    public Running(Options options, ArtLibrary art, int width, int height, Func<uint> entropy, Func<int>? newSeed = null,
+        Func<Storage, string?>? latestWorld = null, Soundscape? sound = null)
     {
         (this.options, this.art, this.width, this.height, this.sound) = (options, art, width, height, sound);
         this.newSeed = newSeed ?? App.NewSeed;
-        this.entropy = entropy ?? Entropy.Fresh;
+        this.entropy = entropy;
         this.latestWorld = latestWorld ?? SavedGame.MostRecent;
         storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(App.Name));
         SizeSetting = App.InterfaceSizeIn(options);
@@ -185,7 +186,7 @@ public sealed class Running
         bool calm;
         try
         {
-            (session, saving, calm) = App.Open(options, told, newSeed, Details, entropy);
+            (session, saving, calm) = App.Open(options, entropy, told, newSeed, Details);
         }
         catch (WorldUnavailableException e)
         {

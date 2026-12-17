@@ -22,14 +22,15 @@ namespace Tests.Game;
 
 public static class SavedWindowTests
 {
-    static Options With(TempFolder temp, params string[] more) => Options.Parse(["--data", temp.Folder, .. more]);
+    // A world opened in a test is opened exactly, unless the test says --seed or --stir (TestLuck).
+    static Options With(TempFolder temp, params string[] more) => TestLuck.Exactly(temp.Folder, more);
 
     [Test]
     public static void TheGameGoesOnWithTheWorldPlayedLast()
     {
         using var temp = new TempFolder("window");
         var told = new List<string>();
-        (GameSession session, Saving? saving, bool calm) = App.Open(With(temp, "--exact"), told, () => 1);
+        (GameSession session, Saving? saving, bool calm) = App.Open(With(temp), TestLuck.Never, told, () => 1);
         Check.That(saving != null && told.Count == 0 && !calm, $"With no world yet, one is begun and saved, with nothing to tell: {string.Join(" | ", told)}");
         var storage = new Storage(temp.Folder);
         Settings settings = Settings.Load(storage, told);
@@ -45,7 +46,7 @@ public static class SavedWindowTests
         ulong whenClosed = session.Hash();
 
         var toldAgain = new List<string>();
-        (GameSession again, Saving? savingAgain, _) = App.Open(With(temp, "--exact"), toldAgain, () => 1);
+        (GameSession again, Saving? savingAgain, _) = App.Open(With(temp), TestLuck.Never, toldAgain, () => 1);
         Check.That(savingAgain != null && toldAgain.Count == 0, $"Started again, the game opens it with nothing to tell: {string.Join(" | ", toldAgain)}");
         Check.Equal(whenClosed, again.Hash(), "And it is the world as it was when the window closed.");
         savingAgain!.Dispose();
@@ -58,7 +59,7 @@ public static class SavedWindowTests
     public static void TheWorldIsSavedEveryFortyFiveSecondsOfPlay()
     {
         using var temp = new TempFolder("window");
-        (GameSession session, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (GameSession session, Saving? saving, _) = App.Open(With(temp), TestLuck.Never, new List<string>(), () => 1);
         var hands = new Hands(session, saving: saving);
         Check.Equal(1, saving!.Done, "A new world is saved as it is begun.");
         hands.For(Saving.Every - 1);
@@ -82,7 +83,7 @@ public static class SavedWindowTests
     {
         using var temp = new TempFolder("window");
         var told = new List<string>();
-        (GameSession session, Saving? saving, _) = App.Open(With(temp, "--seed", "5"), told, () => 1);
+        (GameSession session, Saving? saving, _) = App.Open(With(temp, "--seed", "5"), TestLuck.Never, told, () => 1);
         Check.That(saving == null && session.World.Seed == 5, "--seed plays that seed's world, with nothing to save it.");
         var hands = new Hands(session);
         hands.For(Saving.Every + 2);
@@ -119,14 +120,14 @@ public static class SavedWindowTests
         Check.Equal(3, Directory.GetFiles(temp.Folder, "settings.json*.unreadable-*").Length, "What could not be read was set aside, each time.");
 
         new Settings { Calm = true }.Save(storage, told);
-        (_, Saving? kept, bool calm) = App.Open(With(temp), told, () => 1);
+        (_, Saving? kept, bool calm) = App.Open(With(temp), TestLuck.Never, told, () => 1);
         Check.That(calm, "A calm screen kept in the settings is calm without --calm.");
         kept!.Dispose();
-        (_, Saving? asking, bool asked) = App.Open(With(temp, "--calm"), told, () => 1);
+        (_, Saving? asking, bool asked) = App.Open(With(temp, "--calm"), TestLuck.Never, told, () => 1);
         Check.That(asked, "And --calm asks for it whatever the settings say.");
         asking!.Dispose();
         string[] before = Directory.GetFileSystemEntries(temp.Folder, "*", SearchOption.AllDirectories).Order().ToArray();
-        (_, Saving? none, bool seeded) = App.Open(With(temp, "--seed", "3"), told, () => 1);
+        (_, Saving? none, bool seeded) = App.Open(With(temp, "--seed", "3"), TestLuck.Never, told, () => 1);
         Check.That(none == null && seeded, "With --seed, the calm kept in the settings is calm too.");
         Check.That(before.SequenceEqual(Directory.GetFileSystemEntries(temp.Folder, "*", SearchOption.AllDirectories).Order()), "And looking at the settings wrote nothing.");
     }
@@ -135,7 +136,7 @@ public static class SavedWindowTests
     public static void AWorldThatCouldNotBeReadIsSaidOnScreen()
     {
         using var temp = new TempFolder("window");
-        (GameSession first, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (GameSession first, Saving? saving, _) = App.Open(With(temp), TestLuck.Never, new List<string>(), () => 1);
         string file = Path.Combine(saving!.Folder, SavedGame.WorldFile);
         saving.SaveNow();
         saving.Dispose();
@@ -143,7 +144,7 @@ public static class SavedWindowTests
         File.WriteAllText(file + Storage.Backup, "torn too");
 
         var told = new List<string>();
-        (GameSession session, Saving? again, _) = App.Open(With(temp), told, () => 1);
+        (GameSession session, Saving? again, _) = App.Open(With(temp), TestLuck.Never, told, () => 1);
         Check.That(again != null && again.Folder != saving.Folder, "A new world was begun in a folder of its own.");
         Check.That(told.Count == 1 && told[0].Contains("'world-1' could not be read", StringComparison.Ordinal), $"And the player is told why: {string.Join(" | ", told)}");
         Settings settings = Settings.Load(new Storage(temp.Folder), told);
@@ -156,7 +157,7 @@ public static class SavedWindowTests
     public static void WithoutItsSettingsTheGameGoesOnWithTheWorldSavedLast()
     {
         using var temp = new TempFolder("window");
-        (GameSession first, Saving? saving, _) = App.Open(With(temp, "--exact"), new List<string>(), () => 1);
+        (GameSession first, Saving? saving, _) = App.Open(With(temp), TestLuck.Never, new List<string>(), () => 1);
         new Hands(first, saving: saving).Down(Keys.D).For(0.5).Up(Keys.D).Playing.Close();
         ulong closed = first.Hash();
         var storage = new Storage(temp.Folder);
@@ -164,7 +165,7 @@ public static class SavedWindowTests
         File.Delete(storage.PathOf(Settings.FileName));
         File.Delete(storage.PathOf(Settings.FileName) + Storage.Backup);
         var told = new List<string>();
-        (GameSession again, Saving? reopened, _) = App.Open(With(temp, "--exact"), told, () => 2);
+        (GameSession again, Saving? reopened, _) = App.Open(With(temp), TestLuck.Never, told, () => 2);
         Check.That(told.Count == 0 && again.Hash() == closed, $"With the settings gone, the game goes on with the world saved last, not a new one: {string.Join(" | ", told)}");
         Check.Equal(1, Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length, "No second world was begun.");
         Check.Equal("world-1", Settings.Load(storage, told).LastWorld, "And the settings remember it again.");
@@ -173,7 +174,7 @@ public static class SavedWindowTests
         File.WriteAllText(storage.PathOf(Settings.FileName), "torn");
         File.Delete(storage.PathOf(Settings.FileName) + Storage.Backup);
         var toldTorn = new List<string>();
-        (GameSession third, Saving? opened, _) = App.Open(With(temp, "--exact"), toldTorn, () => 3);
+        (GameSession third, Saving? opened, _) = App.Open(With(temp), TestLuck.Never, toldTorn, () => 3);
         Check.That(third.World.Seed == 1 && toldTorn.Count == 1, $"With the settings unreadable, the same: the world saved last, and the player told of the settings: {string.Join(" | ", toldTorn)}");
         opened!.Dispose();
     }
@@ -187,7 +188,7 @@ public static class SavedWindowTests
             File.WriteAllText(Path.Combine(blocked.Folder, SavedGame.WorldsFolder), "in the way");
             var told = new List<string>();
             var details = new List<string>();
-            WorldUnavailableException? refused = Refused(() => App.Open(With(blocked), told, () => 4, details));
+            WorldUnavailableException? refused = Refused(() => App.Open(With(blocked), TestLuck.Never, told, () => 4, details));
             Check.That(refused != null && refused.Message.Contains("cannot be written", StringComparison.Ordinal) && refused.Reason != null,
                 $"With nowhere to keep a world, none is opened: a sentence says why, and the file system's words are kept for the console: {refused?.Message}");
             Check.That(!File.Exists(Path.Combine(blocked.Folder, Settings.FileName)), "The settings are left as they were: not there.");
@@ -197,14 +198,14 @@ public static class SavedWindowTests
         // they are, and that is said.
         using var temp = new TempFolder("window");
         var storage = new Storage(temp.Folder);
-        (_, Saving? saving1, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (_, Saving? saving1, _) = App.Open(With(temp), TestLuck.Never, new List<string>(), () => 1);
         saving1!.Dispose();
         string world = Path.Combine(saving1.Folder, SavedGame.WorldFile), lockPath = Path.Combine(saving1.Folder, SavedGame.LockFile);
         string saved = File.ReadAllText(world);
         File.Delete(lockPath);
         Directory.CreateDirectory(lockPath);
         var toldLocked = new List<string>();
-        WorldUnavailableException? unheld = Refused(() => App.Open(With(temp), toldLocked, () => 5));
+        WorldUnavailableException? unheld = Refused(() => App.Open(With(temp), TestLuck.Never, toldLocked, () => 5));
         Check.That(unheld != null && unheld.Message.Contains("'world-1' could not be opened", StringComparison.Ordinal),
             $"A world that cannot be held is not opened, and that is said: {unheld?.Message}");
         Check.That(File.ReadAllText(world) == saved && Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length == 1, "The world is as it was, and no other was begun.");
@@ -215,7 +216,7 @@ public static class SavedWindowTests
         File.WriteAllText(lockPath, "");
         File.SetAttributes(lockPath, FileAttributes.ReadOnly);
         var toldAgain = new List<string>();
-        (GameSession again, Saving? opened, _) = App.Open(With(temp), toldAgain, () => 6);
+        (GameSession again, Saving? opened, _) = App.Open(With(temp), TestLuck.Never, toldAgain, () => 6);
         Check.That(opened != null && again.World.Seed == 1 && toldAgain.Count == 0, $"A lock that may only be read is held, and the world opens: {string.Join(" | ", toldAgain)}");
         opened!.Dispose();
         File.SetAttributes(lockPath, FileAttributes.Normal);
@@ -226,7 +227,7 @@ public static class SavedWindowTests
     {
         using var temp = new TempFolder("window");
         var storage = new Storage(temp.Folder);
-        (GameSession first, Saving? saving, _) = App.Open(With(temp, "--exact"), new List<string>(), () => 1);
+        (GameSession first, Saving? saving, _) = App.Open(With(temp), TestLuck.Never, new List<string>(), () => 1);
         saving!.Dispose();
         string world = Path.Combine(saving.Folder, SavedGame.WorldFile);
         string saved = File.ReadAllText(world);
@@ -236,7 +237,7 @@ public static class SavedWindowTests
         var details = new List<string>();
         WorldUnavailableException? refused;
         using (new FileStream(world, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-            refused = Refused(() => App.Open(With(temp, "--exact"), told, () => 7, details));
+            refused = Refused(() => App.Open(With(temp), TestLuck.Never, told, () => 7, details));
         Check.That(refused != null && refused.Message.Contains("could not be read just now", StringComparison.Ordinal) && refused.Reason != null,
             $"The world is not opened, and none is begun in its place: a sentence says why, and the console has the file system's words: {refused?.Message}");
         Check.That(File.ReadAllText(world) == saved && Directory.GetFiles(saving.Folder, "*" + Storage.SetAsideMark + "*").Length == 0,
@@ -245,7 +246,7 @@ public static class SavedWindowTests
             "No other world was begun, and the settings still go on with this one.");
 
         var toldAgain = new List<string>();
-        (GameSession again, Saving? reopened, _) = App.Open(With(temp, "--exact"), toldAgain, () => 8);
+        (GameSession again, Saving? reopened, _) = App.Open(With(temp), TestLuck.Never, toldAgain, () => 8);
         Check.That(reopened != null && again.Hash() == first.Hash() && toldAgain.Count == 0, $"Once it can be read, the world is gone on with as it was: {string.Join(" | ", toldAgain)}");
         reopened!.Dispose();
     }
@@ -276,7 +277,8 @@ public static class SavedWindowTests
         string game = Path.Combine(folder, OperatingSystem.IsWindows() ? "sandbox.exe" : "sandbox");
         Check.That(File.Exists(game), $"The game is built: {game}");
         var start = new ProcessStartInfo(game) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
-        foreach (string arg in (string[])["--data", data, .. more]) start.ArgumentList.Add(arg);
+        // Exactly, unless the test says --seed or --stir: the game run by a test plays the same every run.
+        foreach (string arg in (string[])["--data", data, .. TestLuck.Exactly(more)]) start.ArgumentList.Add(arg);
         start.Environment["FNA3D_FORCE_DRIVER"] = driver;
         start.Environment["SDL_AUDIO_DRIVER"] = audioDriver;
         using Process run = Process.Start(start)!;
@@ -297,7 +299,7 @@ public static class SavedWindowTests
         // must find the world free: it opens it, draws it and saves it as it closes.
         _ = renderer;
         using var temp = new TempFolder("window");
-        (_, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (_, Saving? saving, _) = App.Open(With(temp), TestLuck.Never, new List<string>(), () => 1);
         saving!.Dispose();
         string world = Path.Combine(saving.Folder, SavedGame.WorldFile);
         int savedAs = WorldJson.Read(File.ReadAllBytes(world)).Save;
@@ -336,7 +338,7 @@ public static class SavedWindowTests
             File.Copy(file, to);
         }
         File.Delete(Path.Combine(copy, "fonts", "Tiny5.ttf"));
-        (_, Saving? saving, _) = App.Open(Options.Parse(["--data", data]), new List<string>(), () => 1);
+        (_, Saving? saving, _) = App.Open(TestLuck.Exactly(data), TestLuck.Never, new List<string>(), () => 1);
         saving!.Dispose();
         string world = Path.Combine(saving.Folder, SavedGame.WorldFile), saved = File.ReadAllText(world);
 
@@ -362,7 +364,7 @@ public static class SavedWindowTests
         // having run: it lets go of its world, unsaved, so that the game started again can open it.
         _ = renderer;
         using var temp = new TempFolder("window");
-        (_, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (_, Saving? saving, _) = App.Open(With(temp), TestLuck.Never, new List<string>(), () => 1);
         saving!.Dispose();
         string world = Path.Combine(saving.Folder, SavedGame.WorldFile), saved = File.ReadAllText(world);
 

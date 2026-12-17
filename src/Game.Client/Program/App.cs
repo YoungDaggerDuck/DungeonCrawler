@@ -83,7 +83,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
             musicVolume: Soundscape.GainOf(kept.MusicVolume), soundVolume: Soundscape.GainOf(kept.SoundVolume));
         sound = AudioOut.Open(mixer);
         var soundscape = new Soundscape(mixer.Bank, sound.Playing ? mixer : null, unchecked((uint)Environment.TickCount64));
-        running = new Running(options, art, 1280, 720, sound: soundscape);
+        // The one place fresh luck is drawn from the operating system (decision 0064).
+        running = new Running(options, art, 1280, 720, Entropy.Fresh, sound: soundscape);
 
         if (sound.WhyNot is { } why)
         {
@@ -110,10 +111,11 @@ public sealed class App : Microsoft.Xna.Framework.Game
     /// A world that cannot be opened now (another window has it, the data folder cannot be used or read just
     /// now) is left as it is, with the settings, and WorldUnavailableException says why: the title stays. The world
     /// opened, or begun, has fresh luck stirred in (decision 0064): --stir's number if given, none with --exact, else
-    /// 32 bits from `entropy` (the operating system's, Entropy.Fresh, unless a test gives its own).
+    /// 32 bits from `entropy`: the window gives the operating system's (Entropy.Fresh); a test gives one that refuses to be
+    /// drawn, and --exact or --stir, so that it plays the same every run. It is never left to a default.
     /// </summary>
-    public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, ICollection<string> told, Func<int>? newSeed = null, ICollection<string>? details = null,
-        Func<uint>? entropy = null)
+    public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, Func<uint> entropy, ICollection<string> told, Func<int>? newSeed = null,
+        ICollection<string>? details = null)
     {
         var storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(Name));
         // A fresh seed writes nothing, so the settings are only looked at: a calm screen kept in them is calm.
@@ -137,8 +139,8 @@ public sealed class App : Microsoft.Xna.Framework.Game
     }
 
     /// <summary>The stir of fresh luck an opening gets: none with --exact, --stir's number if given, else entropy's (decision 0064).</summary>
-    public static uint? StirFor(Options options, Func<uint>? entropy = null) =>
-        options.Exact ? null : options.Stir ?? (entropy ?? Entropy.Fresh)();
+    public static uint? StirFor(Options options, Func<uint> entropy) =>
+        options.Exact ? null : options.Stir ?? entropy();
 
     /// <summary>A seed for a new world: any, so that each new world is another.</summary>
     public static int NewSeed() => RandomNumberGenerator.GetInt32(1, int.MaxValue);

@@ -24,11 +24,12 @@ public sealed class TitleDriver(Running running)
 
     /// <summary>
     /// The game as the window starts it, with a data folder of the test's own; newSeed is the seed a new world gets, and
-    /// `cont` and `seed` the command line's --continue and --seed; with `exact`, --exact, so that a world opened is the
-    /// world saved, its luck not stirred (decision 0064).
+    /// `cont` and `seed` the command line's --continue and --seed; always --exact, so that a world opened is the world
+    /// saved and a world begun plays the same every run, its luck not stirred (decision 0064, TestLuck). A test of
+    /// stirring builds its own Running, as LuckTests does.
     /// </summary>
-    public static TitleDriver Start(TempFolder temp, int newSeed = 7, bool cont = false, int? seed = null, bool exact = false) =>
-        new(new Running(new Options { DataFolder = temp.Folder, Continue = cont, Seed = seed, Exact = exact }, new global::Game.Art.ArtLibrary(), W, H, () => newSeed));
+    public static TitleDriver Start(TempFolder temp, int newSeed = 7, bool cont = false, int? seed = null) =>
+        new(new Running(new Options { DataFolder = temp.Folder, Continue = cont, Seed = seed, Exact = true }, new global::Game.Art.ArtLibrary(), W, H, TestLuck.Never, () => newSeed));
 
     public TitleDriver Frame(HashSet<Keys>? keys = null, bool left = false, Buttons pad = 0, string typed = "")
     {

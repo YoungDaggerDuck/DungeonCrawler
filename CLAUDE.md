@@ -221,10 +221,11 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Luck is stirred on opening, never in a tick** (decision 0064). `SavedGame.Open`, `Begin`, `Continue` and
   `NewGame.Start` take a stir, mixed into the session's `Random` alone (`Luck.Stirred`), never the plan's; with none
   they are exact, as every test's opening is unless it gives one. The window gives one (`App.StirFor`: none with
-  `--exact`, `--stir n` for the run's first opening, else `Entropy.Fresh` or a test's entropy function); `--seed` is
-  always exact. A stirred opening adds a line to the world's `luck.txt` before the first tick, says it in `Details`,
-  and is kept in `world.json`'s `stirs` (newest 64, not hashed). A test of the window that compares a world across an
-  opening gives `--exact`.
+  `--exact`, `--stir n` for the run's first opening, else the entropy function); `--seed` is always exact. `App.Open`
+  and `Running` take the entropy with no default: only `App` names `Entropy.Fresh`; a test gives `TestLuck.Never`,
+  which fails if drawn, and opens exactly (`TestLuck.Exactly`, `TitleDriver`, `Options { Exact = true }`). Only
+  `LuckTests` stirs. A stirred opening adds a line to the world's `luck.txt` before the first tick, says it in `Details`,
+  and is kept in `world.json`'s `stirs` (newest 64, not hashed).
 - **Everything that decides what happens next is saved and hashed.** A new field of the player, a creature,
   a drop or the session goes into `ThingsJson`/`WorldJson` with a default and into `Hashing`, or
   `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails. Shots in flight and struck tiles are not

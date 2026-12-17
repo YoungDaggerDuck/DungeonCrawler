@@ -606,10 +606,11 @@ into the session's random state alone, never the plan's generators, so the world
 gives the stir, from the operating system (`Entropy`) or the command line; the simulation never reads the operating
 system. A stir is kept where a session can be played again from it: a line of `luck.txt` before the first tick, the
 save's `stirs`, the console. With none, an opening is exact, and saved, loaded and played on is played straight
-through.
+through. The window's path takes its entropy with no default, so nothing is given the operating system's unasked:
+`App` alone names it, and a test gives `TestLuck.Never`, which fails if drawn, and opens with `--exact`.
 Shown by: `src/Game.Sim/Sim/Luck.cs`, `src/Game.Sim/Saves/SavedGame.cs` (`Record`), `Stir.cs`, `WorldJson.cs`,
 `src/Engine.Core/Platform/Entropy.cs`, `src/Game.Client/Program/App.cs` (`StirFor`), `Options.cs`,
-`tests/Game/LuckTests.cs`, decision 0064.
+`tests/Support/TestLuck.cs`, `tests/Game/LuckTests.cs`, decision 0064.
 
 ### Saved, loaded and played on is played straight through
 

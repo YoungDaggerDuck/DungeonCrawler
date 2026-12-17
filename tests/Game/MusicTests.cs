@@ -81,7 +81,7 @@ public static class MusicTests
         var mixer = new Mixer(new SoundBank([]), Book.Value);
         var scape = new Soundscape(mixer.Bank, mixer, 1);
         using var temp = new TempFolder("music");
-        var running = new Running(new Options { DataFolder = temp.Folder }, new ArtLibrary(), 1280, 720, () => 1, sound: scape);
+        var running = new Running(new Options { DataFolder = temp.Folder, Exact = true }, new ArtLibrary(), 1280, 720, TestLuck.Never, () => 1, sound: scape);
         Check.Equal(Music.Title, scape.Song, "On the title the title's song is chosen.");
         mixer.Render(new float[Mixer.Block * 2]);
         Check.Equal(Book.Value.Named(Music.Title), mixer.SongNow, "And the mixer plays it.");
