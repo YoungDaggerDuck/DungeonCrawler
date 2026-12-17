@@ -161,10 +161,16 @@ public static class StructureTests
         for (int seed = 1; seed <= 600; seed++)
         {
             var plan = new Plan(seed);
+            // Every structure built by hand fits somewhere; a natural place, broad and round, may find no room in a seed's
+            // first area (PlaceTests.EveryPlaceStandsWhereItsRulesSay holds how often it does).
             foreach (StructureRule rule in plan.Structures.All)
                 foreach ((int biome, int count, _) in rule.Sites)
                     if (plan.Rules.Biomes[biome].Zone == 0)
-                        Check.Equal(count, plan.Placed.Count(l => l.Kind == rule.Index && l.Biome == biome), $"Seed {seed}: the plan places its {count} {rule.Kind.Name}s in {plan.Rules.Biomes[biome].Kind.Name}.");
+                    {
+                        int placed = plan.Placed.Count(l => l.Kind == rule.Index && l.Biome == biome);
+                        if (rule.Kind.Form == StructureForm.Ringed) Check.That(placed <= count, $"Seed {seed}: the plan places at most {count} {rule.Kind.Name}s in {plan.Rules.Biomes[biome].Kind.Name}.");
+                        else Check.Equal(count, placed, $"Seed {seed}: the plan places its {count} {rule.Kind.Name}s in {plan.Rules.Biomes[biome].Kind.Name}.");
+                    }
 
             var doors = new HashSet<(int, int)>(plan.Placed.SelectMany(l => l.Doors).Select(d => d.Out(Plan.DoorStep)));
             foreach (Laid laid in plan.Placed.Where(l => !plan.Keys.Any(k => k.Laid == l)))

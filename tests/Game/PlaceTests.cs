@@ -609,6 +609,102 @@ public static class PlaceTests
         Check.That(!Reach.Breaks(Tiles.PaleLily) && !Reach.Breaks(Tiles.Reeds) && !Reach.Breaks(Tiles.Greatfern) && !Reach.Breaks(Tiles.BareTree), "Lilies, reeds, greatferns and bare trees are not taken.");
     }
 
+    [Test]
+    public static void EveryPlaceStandsWhereItsRulesSay()
+    {
+        // How often each place stands: in the first areas of 200 seeds, and in the rings of 12, by the plots that rolled
+        // it. Where each stands is held for every structure by StructureTests; here the shares, for the owner, and floors
+        // two thirds of what the plan measured.
+        int areas = 200, glades = 0, ponds = 0;
+        for (int seed = 1; seed <= areas; seed++)
+        {
+            var plan = new Plan(seed);
+            string Kind(Laid l) => plan.Structures.All[l.Kind].Kind.Name;
+            glades += plan.Placed.Count(l => Kind(l) == "glade");
+            ponds += plan.Placed.Count(l => Kind(l) == "pond");
+            Check.Equal(2, plan.Placed.Count(l => Kind(l) == "shrine"), $"Seed {seed}: both shrines stand in the first area, with its places.");
+        }
+        Console.WriteLine($"    first areas of {areas} seeds: a glade in {glades}, a pond in {ponds}");
+        Check.That(glades >= areas * 0.6 && ponds >= areas * 0.6, $"A glade and a pond each stand in at least three first areas in five ({glades}, {ponds} of {areas}).");
+
+        var rolled = new Dictionary<string, int>();
+        var stood = new Dictionary<string, int>();
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            var plan = new Plan(seed);
+            for (int py = -6; py < 6; py++)
+                for (int px = -6; px < 6; px++)
+                {
+                    Plot plot = plan.Plots.At(px, py);
+                    if (plot.Biome < 0) continue;
+                    foreach (StructureRule rule in plan.Structures.All)
+                    {
+                        int oneIn = rule.OneInPlotsOf(plot.Biome);
+                        if (oneIn == 0 || Hash.Below(px, py, plan.Seed ^ rule.Roll, oneIn) != 0) continue;
+                        rolled[rule.Kind.Name] = rolled.GetValueOrDefault(rule.Kind.Name) + 1;
+                        if (plot.Placed.Any(l => l.Kind == rule.Index)) stood[rule.Kind.Name] = stood.GetValueOrDefault(rule.Kind.Name) + 1;
+                    }
+                }
+        }
+        Console.WriteLine($"    the rings of 12 seeds: {string.Join("; ", rolled.Select(r => $"{r.Key} in {stood.GetValueOrDefault(r.Key)} of {r.Value} plots that rolled it ({stood.GetValueOrDefault(r.Key) / (double)r.Value:0.00}), {stood.GetValueOrDefault(r.Key) / 12.0:0.0} a world"))}");
+        Check.That(stood.GetValueOrDefault("meadow") >= rolled.GetValueOrDefault("meadow") * 0.25, $"A meadow stands in at least one plot in four that rolls it ({stood.GetValueOrDefault("meadow")} of {rolled.GetValueOrDefault("meadow")}).");
+        foreach (string kind in new[] { "pond", "meadow", "grove", "skywell" })
+            Check.That(stood.GetValueOrDefault(kind) > 0, $"Some {kind}s stand in the rings.");
+    }
+
+    [Test]
+    public static void OfAScreenAtAMeadowsMiddleNineTenthsIsSkyGround()
+    {
+        // Every meadow of 12 seeds' rings, as the world was made: of the 30 by 17 tiles a 16:9 window shows round its
+        // middle, at least nine in ten are ground under the sky, and none is a wall.
+        int meadows = 0;
+        double least = 1;
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            var plan = new Plan(seed);
+            int kind = plan.Structures.IndexOf("meadow");
+            foreach (Laid meadow in plan.PlacedIn(-400, -400, 399, 399).Where(l => l.Kind == kind))
+            {
+                meadows++;
+                (int mx, int my) = meadow.Middle;
+                int sky = 0, walls = 0, all = 0;
+                for (int y = my - 8; y <= my + 8; y++)
+                    for (int x = mx - 15; x < mx + 15; x++)
+                    {
+                        (ushort ground, ushort wall, _) = ChunkGen.Tile(plan, x, y);
+                        all++;
+                        if (wall != Tiles.None) walls++;
+                        else if (Tiles.IsSky[ground]) sky++;
+                    }
+                least = Math.Min(least, sky / (double)all);
+                Check.That(sky >= all * 0.9 && walls == 0, $"Seed {seed}: the screen at the middle of the meadow at ({meadow.X}, {meadow.Y}) is sky ground in nine tiles in ten at least, with no wall ({sky} of {all}, {walls} walls).");
+            }
+        }
+        Console.WriteLine($"    {meadows} meadows: their screens at the middle are {least:0.00} sky ground at the least");
+        Check.That(meadows >= 12, $"The rings of 12 seeds hold meadows ({meadows}).");
+    }
+
+    [Test]
+    public static void LayingAPlaceVisitsABoundedNumberOfTiles()
+    {
+        // Laying a place is bounded by its rectangle: its depth once, and a flood of the guard for each try of a thing that
+        // blocks (decision 0070; the plan's N2): visited at most the rectangle × (3 + 8 × the things that block strewn).
+        foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
+        {
+            int blockers = kind.Ringed!.Strewn.Sum(s => Letters.Lay(s.Letter, null, kind.Legend)!.Value.Object is var o && Tiles.Of(o).Blocks ? (s.OneIn > 0 ? 0 : s.Most) : 0);
+            long most = 0, floods = 0;
+            for (int seed = 0; seed < 500; seed++)
+            {
+                string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out int visited, out int flooded);
+                long bound = (long)rows.Length * rows[0].Length * (3 + 8 * blockers);
+                Check.That(visited <= bound, $"Laying a {kind.Name} visits at most {bound} tiles ({visited}, seed {seed}).");
+                most = Math.Max(most, visited);
+                floods += flooded;
+            }
+            Console.WriteLine($"    laying a {kind.Name}: {most} tiles visited at most, {floods / 500.0:0.0} floods of the guard a lay");
+        }
+    }
+
     static Note Run(GameSession s, string line)
     {
         Note? answer = null;

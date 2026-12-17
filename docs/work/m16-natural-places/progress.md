@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 4: the other places placed.
+Step 5: grass, petalfall and flowers.
 
 ## Done
 
@@ -34,6 +34,13 @@ Step 4: the other places placed.
   `ReachTests` walks every tile of every natural place from its door and prints by kind (200 worlds: 2,303 ponds, all
   walked to). Generation version 60 (m16's range 60 to 79, named in CLAUDE.md and decision 0050), goldens pinned.
   Decision 0070 begun. Tests 10 to 13, and `/go` to a planned pond's middle lands on its bank. 563 tests.
+- **Step 4.** The glade (hollows, one), meadow (mossdeep, one plot in four), grove (one in five) and skywell
+  (cinderways, one in four) sited. Version 61, goldens pinned. Halves: (a) placed; `StructureTests` lets a ringed place
+  be missing from a first area (shrines still exact); (b) counted: a glade in 199 first areas of 200, a pond in all;
+  of plots that roll it, meadow 0.35, grove 0.44, pond 0.63, skywell 0.73 (3.3, 3.7, 9.0, 7.5 a world over 12 seeds);
+  every one of 40 meadows' middle screens is 1.00 sky ground. `PlotTests.MostAsked` raised on purpose to 4,000 (2,046
+  measured). Laying a grove visits 28,014 tiles at most, 23.9 floods a lay. Decision 0070 complete. Tests 14 to 16.
+  566 tests.
 
 ## Next
 

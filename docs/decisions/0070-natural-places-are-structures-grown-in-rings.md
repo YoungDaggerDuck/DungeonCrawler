@@ -43,9 +43,14 @@ stamp, grid of rooms or joined pieces gives: round, broad, in bands from its edg
   lays of 2,000).
 - **A place's letters are its own legend's**, naming tiles (a place is laid the same in any biome); seven fixed letters
   for the grounds of natural places let tests write them as text maps (decision 0071).
-- **Placed as any structure.** The pond stands in the first area (one, `Count = 1`) and in one plot of mossdeep in
-  three; the others in step 4 of the milestone. In the first area the largest are first in the table, because the
-  first area places in table order and a shrine fits anywhere.
+- **Placed as any structure.** In the first area a glade (about 20 by 15 under the sky) and a pond, one each, first
+  in the table, the larger first, because the first area places in table order and a shrine fits anywhere. In the ring:
+  a pond in one plot of mossdeep in three, a meadow in four, a grove in five; a skywell in one plot of cinderways in
+  four. A ringed kind gets no more tries than any structure (`Plot.PlaceTries`): where it does not fit, nothing is
+  placed. Measured (`PlaceTests.EveryPlaceStandsWhereItsRulesSay`): a glade in 199 first areas of 200, a pond in all;
+  of the plots that roll it, a meadow stands in 0.35, a grove 0.44, a pond 0.63, a skywell 0.73, so a world's ring
+  holds about 3 meadows, 4 groves, 9 ponds and 7 skywells. No broad meadow stands in the first area: a rectangle of
+  49 × 33 fits there in about one seed in twenty, and the glade is the first taste of outside.
 - **The edge of a place under the sky is its outer band**, the owner's to choose. Built: a fringe of three tiles of
   grass that the day does not reach, falling off into the dark (decision 0072). Black tops (sky ground runs to the
   rock: the meadow's line without its first band, its radii 3 less) and turfed rock (a first band of `turfrock-wall`,
@@ -54,7 +59,10 @@ stamp, grid of rooms or joined pieces gives: round, broad, in bands from its edg
 - **The bays' draws** (milestone 13's last review): `Clearing.BaysOf` hashed a bay's place, distance and radius from
   places that coincide for the first bay, so its distance and radius always went together. Now one number is hashed for
   the rectangle and each draw reads its index and a role of its own.
-- **The version** is milestone 16's range, 60 to 79 (amending decision 0050's list): 60 for the pond and the bays.
+- **The version** is milestone 16's range, 60 to 79 (amending decision 0050's list): 60 for the pond and the bays, 61
+  for the glade, the meadow, the grove and the skywell. `PlotTests`' most map lookups a plot makes is raised on purpose
+  to 4,000 (2,046 measured: a plot that rolls a meadow, a grove and a pond asks the edges of their rectangles on every
+  try).
 - **Room for later, not built** (the owner: places a better pick reaches): `Reach.Breaks` is already a number against a
   wall's threshold; a shell is a band (a harder wall with its way in left uncut is one flag on the rule); a biome whose
   rock is harder holds everything in it behind that tier with no rule at all.

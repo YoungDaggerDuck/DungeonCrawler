@@ -19,6 +19,7 @@ public static class Structures
         new()
         {
             Name = "glade", Title = "Dayglade", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "hollows", Count = 1 }],
             Legend =
             [
                 new() { Letter = 'm', Ground = "grass" },
@@ -104,6 +105,7 @@ public static class Structures
         new()
         {
             Name = "meadow", Title = "Brightlea", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "mossdeep", OneIn = 4 }],
             Legend =
             [
                 new() { Letter = 'm', Ground = "grass" },
@@ -121,6 +123,7 @@ public static class Structures
         new()
         {
             Name = "grove", Title = "Blushgrove", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "mossdeep", OneIn = 5 }],
             Legend =
             [
                 new() { Letter = 'm', Ground = "grass" },
@@ -140,6 +143,7 @@ public static class Structures
         new()
         {
             Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed,
+            Sites = [new() { Biome = "cinderways", OneIn = 4 }],
             Legend =
             [
                 new() { Letter = 'm', Ground = "grass" },

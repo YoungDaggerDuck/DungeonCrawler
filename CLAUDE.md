@@ -330,8 +330,9 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 60** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
-  loose stones from the rock beside them, a pond and two shrines, placed by cost and joined to its passages, and two gates at
+- **Generation is version 61** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
+  loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
+  the table (a broad place may find no room: a glade in 199 first areas of 200) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, where mossbacks come) and cinderways (narrow ways in basalt over ash, by a ridged
   field: dark, where cinderbacks come) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
@@ -403,8 +404,9 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Past the first area the world is planned in plots** (decision 0053, `Plots`, `Plot`): squares of 64 tiles, each
   from the seed and its place alone: doors on its edges that both neighbours agree on, its biome's hollows, passages
   joining them, bends inside it, and the structures that stand in its biome by plots (`StructureSite.OneIn`: a shrine
-  in one plot of mossdeep in six, a warren in one of cinderways in three, a barrow in one of mossdeep in four, a pond in
-  one of mossdeep in three), each inside it by `Plots.Reach`; nothing reaches more than `Plots.Reach` (4) past
+  in one plot of mossdeep in six, a warren in one of cinderways in three, a barrow in one of mossdeep in four; natural
+  places: a pond in one of mossdeep in three, a meadow in four, a grove in five, a skywell in one of cinderways in four;
+  counts by kind in `PlaceTests.EveryPlaceStandsWhereItsRulesSay`), each inside it by `Plots.Reach`; nothing reaches more than `Plots.Reach` (4) past
   its edge, so a chunk asks at most four. `Plan.PlacedIn` lists what was placed in a rectangle, the plan's and the
   plots'. The plan keeps them as a cache (`Plan.Plots`) that is never saved, never iterated and never decides anything:
   `Generation` plans a few a tick ahead of the chunks that need them, and a chunk is made in its turn whatever is

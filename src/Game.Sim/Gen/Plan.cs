@@ -47,9 +47,10 @@ public sealed partial class Plan
     /// 40: the biomes' life rules retired: generation puts only what a place is built to hold, its chambers' creatures
     /// and its structures' guardians; ordinary creatures come of themselves (decision 0062). 41: milestone 13's review
     /// fixes (28 and 29) merged in under 40. 60: natural places (decision 0070): the pond, in the first area and in one
-    /// plot of mossdeep in three; the bays round a structure draw their place, distance and radius apart.
+    /// plot of mossdeep in three; the bays round a structure draw their place, distance and radius apart. 61: the glade
+    /// in the first area, the meadow and the grove in mossdeep, the skywell in cinderways.
     /// </summary>
-    public const int GenVersion = 60;
+    public const int GenVersion = 61;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
