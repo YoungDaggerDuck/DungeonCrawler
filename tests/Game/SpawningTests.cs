@@ -68,6 +68,38 @@ public static class SpawningTests
         }
     }
 
+    // Steps a session and hands each group the director brought (all that came on one tick: the first is its leader)
+    // to `came` on the tick it came, then lets them go.
+    static void WatchGroups(Play play, int ticks, Action<List<Mob>> came)
+    {
+        GameSession s = play.Session;
+        for (int t = 0; t < ticks; t++)
+        {
+            int next = s.Mobs.NextId;
+            s.Step();
+            List<Mob> group = [.. s.Mobs.All.Where(m => m.Id >= next).OrderBy(m => m.Id)];
+            if (group.Count == 0) continue;
+            came(group);
+            foreach (Mob mob in group) s.Mobs.LetGo(mob);
+        }
+    }
+
+    // True if two tiles are joined by tiles feet can enter, 4-connected, within the square of GroupReach round the first.
+    static bool Joined(World world, (int X, int Y) from, (int X, int Y) to)
+    {
+        var seen = new HashSet<(int, int)> { from };
+        var queue = new Queue<(int X, int Y)>([from]);
+        while (queue.Count > 0)
+        {
+            (int x, int y) = queue.Dequeue();
+            if ((x, y) == to) return true;
+            foreach ((int nx, int ny) in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
+                if (Math.Abs(nx - from.X) <= Spawning.GroupReach && Math.Abs(ny - from.Y) <= Spawning.GroupReach && !Body.Blocked(world, nx, ny) && seen.Add((nx, ny)))
+                    queue.Enqueue((nx, ny));
+        }
+        return false;
+    }
+
     static (int X, int Y) TileOf(Mob mob) => (Num.FloorToInt(mob.Body.X / TS), Num.FloorToInt(mob.Body.Y / TS));
 
     static (int X, int Y) TileOf(Player player) => (Num.FloorToInt(player.Body.X / TS), Num.FloorToInt(player.Body.Y / TS));
@@ -75,7 +107,7 @@ public static class SpawningTests
     [Test]
     public static void CreaturesComeOnlyWhereARuleSays()
     {
-        Play play = new Play(Cave(), tables: Tables(OnEarth, OnStone)).Spawning();
+        Play play = new Play(Cave(), tables: Tables(OnEarth with { GroupMost = 5 }, OnStone with { GroupMost = 5 })).Spawning();
         GameSession s = play.Session;
         int earthy = s.Rules.IndexOf("earthy"), stony = s.Rules.IndexOf("stony");
         var brought = new Dictionary<ushort, int>();
@@ -98,7 +130,7 @@ public static class SpawningTests
     [Test]
     public static void CreaturesComeOnlyInTheBand()
     {
-        Play play = new Play(Cave(160, 160), tables: Tables(OnEarth, OnStone)).Spawning();
+        Play play = new Play(Cave(160, 160), tables: Tables(OnEarth with { GroupLeast = 5, GroupMost = 5 }, OnStone with { GroupLeast = 5, GroupMost = 5 })).Spawning();
         GameSession s = play.Session;
         int came = 0, nearest = int.MaxValue, farthest = 0;
         (int X, int Y)[] stands = [(80, 80), (60, 70), (100, 90), (75, 110)];
@@ -152,6 +184,14 @@ public static class SpawningTests
         Check.Equal(4, s.Mobs.All.Count(m => m.Roaming && m.Kind.Id == Creatures.Cinderback), "Roaming cinderbacks filled theirs.");
         Check.Equal(12, s.Mobs.All.Count(m => m.Kind.Id == Creatures.Mossback), "Beside them, the six guardians.");
         Check.That(mossbacks > 0, "Mossbacks came.");
+
+        // A line of five with room for three under its cap brings three.
+        var cut = new Play(Cave(), tables: Tables(OnEarth with { GroupLeast = 5, GroupMost = 5, Cap = 3 })).Spawning();
+        cut.Spawn(Creatures.Cinderback, 47.5, 47.5, roaming: true);
+        Check.That(cut.StepUntil(() => cut.Session.Mobs.All.Count(m => m.Kind.Id == Creatures.Mossback) > 0, 5), "A group came.");
+        Check.Equal(3, cut.Session.Mobs.All.Count(m => m.Roaming && m.Kind.Id == Creatures.Mossback), "A group of five is cut to the room its cap of 3 leaves.");
+        cut.Step(10);
+        Check.Equal(3, cut.Session.Mobs.All.Count(m => m.Roaming && m.Kind.Id == Creatures.Mossback), "And no more come.");
     }
 
     [Test]
@@ -212,5 +252,139 @@ public static class SpawningTests
         Check.Equal(random, s.Random.State, "And nothing is drawn.");
         s.Passing = 0;
         Check.That(play.StepUntil(() => s.Mobs.All.Count > 0, 10 * Spawning.Every * GameSession.Tick), "Once it has passed, one comes within a few beats.");
+    }
+    // A line that brings five at once, on any ground, in any biome, as often as can be.
+    static readonly SpawnRule Fives = new() { Creature = "mossback", Biome = "", GroupLeast = 5, GroupMost = 5, OneIn = 1, Cap = 8, Crowd = 8 };
+
+    // A dark cave of stone floor, width × height, the player at a place, and rooms drawn into it.
+    static TextMap Dark(int width, int height, (int X, int Y) player, params (int X0, int Y0, int X1, int Y1)[] rooms)
+    {
+        var rows = new char[height][];
+        for (int y = 0; y < height; y++) rows[y] = [.. Enumerable.Repeat(',', width)];
+        foreach ((int x0, int y0, int x1, int y1) in rooms)
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                    rows[y][x] = x == x0 || x == x1 || y == y0 || y == y1 ? '#' : '.';
+        rows[player.Y][player.X] = '@';
+        return new TextMap([.. rows.Select(r => new string(r))]);
+    }
+
+    static bool InRoom((int X, int Y) tile, (int X0, int Y0, int X1, int Y1) room) =>
+        tile.X > room.X0 && tile.X < room.X1 && tile.Y > room.Y0 && tile.Y < room.Y1;
+
+    [Test]
+    public static void EveryCreatureOfAGroupPassesWhatItsLeaderPasses()
+    {
+        // A lit room, walls one tile thick, its far wall 30 tiles from the player: inside it is nearer than the band, and
+        // the dark ground just past that wall is in it.
+        (int X0, int Y0, int X1, int Y1) room = (71, 20, 78, 76);
+        var play = new Play(Dark(96, 96, (48, 48), room), tables: Tables(Fives)).Spawning();
+        foreach (int y in new[] { 26, 36, 48, 60, 70 }) play.World.SetTile(TileLayer.Object, 75, y, Tiles.Torch);
+        GameSession s = play.Session;
+        int groups = 0, fives = 0, pastTheWall = 0;
+        WatchGroups(play, 20_000, group =>
+        {
+            groups++;
+            if (group.Count == 5) fives++;
+            (int X, int Y) leader = TileOf(group[0]);
+            foreach (Mob mob in group)
+            {
+                (int x, int y) = TileOf(mob);
+                (int px, int py) = TileOf(play.Player);
+                Check.That(!InRoom((x, y), room), $"No creature of a group stands in the lit room ({x}, {y}).");
+                Check.That(!s.Census.Lit(x, y), $"No creature of a group stands on a lit tile ({x}, {y}).");
+                Check.That(Math.Max(Math.Abs(x - px), Math.Abs(y - py)) >= Spawning.Near, $"No creature of a group stands nearer than the band ({x}, {y}).");
+                Check.That(Joined(s.World, leader, (x, y)), $"The creature at ({x}, {y}) is joined to its leader at {leader} by open ground within {Spawning.GroupReach}.");
+                if (x == room.X1 + 1 && y > room.Y0 && y < room.Y1) pastTheWall++;
+            }
+        });
+        Console.WriteLine($"  spawning: {groups} groups, {fives} of five, {pastTheWall} creatures just past the room's wall");
+        Check.That(groups > 200 && fives > groups / 2, $"Many groups came ({groups}), most of them five ({fives}).");
+        Check.That(pastTheWall > 10, $"Groups came right beside the room's far wall ({pastTheWall}), where a member through it would be in the room.");
+    }
+
+    [Test]
+    public static void NothingComesOnALitTileOrInAHome()
+    {
+        // A closed room of earth floor 33 to 44 tiles east of the player, lit by a torch, in a dark cave of stone.
+        (int X0, int Y0, int X1, int Y1) room = (81, 30, 92, 66);
+        SpawnRule onEarth = Fives with { On = ["earth-ground"] };
+        var play = new Play(Dark(96, 96, (48, 48), room), tables: Tables(onEarth)).Spawning();
+        play.World.SetTile(TileLayer.Object, 86, 48, Tiles.Torch);
+        GameSession s = play.Session;
+        Watch(play, 6_000, mob => Check.That(false, $"Nothing comes in a lit, closed room, its dark corners too ({TileOf(mob)})."));
+        Check.That(s.Spawning.Flooded > 20, $"Its places were tried, won and flooded ({s.Spawning.Flooded}).");
+
+        // A door dug: it is no home, and creatures come on its dark tiles alone.
+        play.World.SetTile(TileLayer.Wall, 81, 48, Tiles.None);
+        int came = 0;
+        Watch(play, 6_000, mob =>
+        {
+            (int x, int y) = TileOf(mob);
+            Check.That(InRoom((x, y), room) && !s.Census.Lit(x, y), $"With a door, a creature comes on a dark tile of the room ({x}, {y}).");
+            came++;
+        });
+        Check.That(came > 20, $"With a door dug, they come ({came}).");
+
+        // A fence across the door: a door that holds. It is a home again.
+        play.World.SetTile(TileLayer.Object, 81, 48, Tiles.Fence);
+        Watch(play, 6_000, mob => Check.That(false, $"Nothing comes in a lit room closed by a fence ({TileOf(mob)})."));
+    }
+
+    [Test]
+    public static void AGreatHallIsAHomeAndAGapAtACornerIsNot()
+    {
+        // A hall of 20 × 20 inside, 400 tiles, lit by one torch, one corner of its walls missing: walls that meet only at
+        // a corner keep a flood in, as they keep feet.
+        (int X0, int Y0, int X1, int Y1) hall = (69, 37, 90, 58);
+        SpawnRule onEarth = Fives with { On = ["earth-ground"] };
+        var play = new Play(Dark(96, 96, (40, 48), hall), tables: Tables(onEarth)).Spawning();
+        play.World.SetTile(TileLayer.Object, 80, 48, Tiles.Torch);
+        play.World.SetTile(TileLayer.Wall, hall.X1, hall.Y0, Tiles.None);
+        play.World.SetTile(TileLayer.Wall, hall.X1 - 1, hall.Y0 + 1, Tiles.StoneWall);
+        GameSession s = play.Session;
+        Watch(play, 6_000, mob => Check.That(false, $"Nothing comes in a lit hall of 400 tiles, a corner of it open ({TileOf(mob)})."));
+        Check.That(s.Spawning.Flooded > 20, $"Its places were flooded ({s.Spawning.Flooded}).");
+
+        // A lit room open at the world's edge: a flood that comes to a tile in no chunk has not closed.
+        (int X0, int Y0, int X1, int Y1) edge = (80, 30, 95, 66);
+        var open = new Play(Dark(96, 96, (48, 48), edge), tables: Tables(onEarth)).Spawning();
+        open.World.SetTile(TileLayer.Object, 88, 48, Tiles.Torch);
+        for (int y = edge.Y0 + 1; y < edge.Y1; y++) open.World.SetTile(TileLayer.Wall, edge.X1, y, Tiles.None);
+        int came = 0;
+        Watch(open, 6_000, mob =>
+        {
+            (int x, int y) = TileOf(mob);
+            Check.That(!open.Session.Census.Lit(x, y), $"In a room open to the world's edge, a creature comes on a dark tile ({x}, {y}).");
+            came++;
+        });
+        Check.That(came > 20, $"A lit room open at the world's edge is no home ({came} came).");
+    }
+
+    [Test]
+    public static void GroupsComeTogetherAndTimeAndDistanceAreKept()
+    {
+        SpawnRule far = OnEarth with { GroupLeast = 2, GroupMost = 5, Beyond = 50, After = 30 };
+        SpawnRule near = OnStone with { GroupLeast = 2, GroupMost = 5, Inside = 90, After = 30 };
+        Play play = new Play(Cave(), tables: Tables(far, near)).Spawning();
+        GameSession s = play.Session;
+        int groups = 0, together = 0;
+        WatchGroups(play, 12_000, group =>
+        {
+            Check.That(s.Clock >= 30, $"Nothing comes before its wait of 30 s ({s.Clock:0.0} s).");
+            groups++;
+            if (group.Count > 1) together++;
+            (int lx, int ly) = TileOf(group[0]);
+            foreach (Mob mob in group)
+            {
+                (int x, int y) = TileOf(mob);
+                Check.That(Math.Max(Math.Abs(x - lx), Math.Abs(y - ly)) <= Spawning.GroupReach, $"A group stands within {Spawning.GroupReach} of its first ({x}, {y}).");
+                Check.Equal(group[0].Kind, mob.Kind, "A group is of one kind.");
+                long far2 = (long)x * x + (long)y * y;
+                if (mob.Kind.Id == Creatures.Mossback) Check.That(far2 >= 50 * 50, $"A mossback comes no nearer the centre than 50 tiles ({x}, {y}).");
+                else Check.That(far2 <= 90 * 90, $"A cinderback comes no farther from the centre than 90 tiles ({x}, {y}).");
+            }
+        });
+        Check.That(groups > 100 && together > groups / 2, $"Groups came ({groups}), most of more than one ({together}).");
     }
 }

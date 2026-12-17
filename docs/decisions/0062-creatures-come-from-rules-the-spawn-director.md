@@ -52,6 +52,23 @@ the player? So gameplay is similar in different screens?" The plan for milestone
   (`Plan.StructureAt`: the kind of the first placement whose rectangle holds the tile, the plan's then the tile's
   plot's, planning the plot if need be, allocating nothing), its cap, and its crowd within `CrowdReach` (12) tiles,
   across or down.
+- **No home.** Once a line has won at a place, the tiles feet can reach from it are flooded, 4-connected as bodies
+  move, so two walls that meet only at their corners keep it in (`Spawning.Home.cs`). It has not closed if it passes
+  `HomeMost` (2,048) tiles, goes more than `HomeReach` (48) tiles across or down from the place, or comes to a tile in
+  no chunk (the world goes on there). If it closes and any tile in it holds something that gives light, the place is
+  a lit, closed home and nothing comes; a fence stops feet, so it is a door that holds. The beat ends at its first
+  flood, whatever it found, so a beat floods at most once. The bound is the review's S6 answered larger than it asked:
+  2,048 holds a hall of 45 × 45, and a sealed natural pocket with a glowcap is taken for a home too, which harms
+  nothing since no one reaches it without opening it. Flooding from each placed light instead was not chosen: it
+  needs a cache kept up to date, where this needs none. Its buffers are kept.
+- **A group** (`Spawning.Group.cs`): how many come is drawn from the line's range (`Luck.Count`, no draw for a line of
+  one) and cut to the room its cap, `Most` and its crowd leave; the first passed all three, so it comes. It stands on
+  the place; the rest stand on members' tiles: those reached from the place by a 4-connected flood over tiles feet
+  can enter within `GroupReach` (2) across and down, so in the place's own room and sharing its answer to the home,
+  each in the band, in the world, open, with no body on it, and holding all the line asks of a tile (felt biome at its
+  own chunk, ground, wall beside, light, distance from the centre, structure). Each is drawn from those left in
+  reading order, with no draw where one is left; if fewer fit than were drawn for, fewer come. This is the review's
+  M1: no member stands through a wall, in a lit home, on a lit tile, on the wrong ground, or nearer than the band.
 - **Caps count roaming creatures only, every one in the world**, stepped or not (the review's S5): those in the ring of
   chunks loaded and not stepped too. `Most` counts the same. **The crowd counts every creature**, guardians too, so the
   director never piles creatures onto a structure's own.
@@ -66,7 +83,8 @@ the player? So gameplay is similar in different screens?" The plan for milestone
 - **Creatures the director brings roam** (`Mob.Roaming`, saved in `ThingsJson` as `roaming` with a default of false and
   mixed into `Hashing.Mob`), and come through `Mobs.Spawn(…, roaming: true)`, which draws no chance.
 - **All its chance comes from `GameSession.Random`**, the guide's one source (§8.2): two draws a try, one for each line
-  whose conditions hold. How many is a function of the saved state alone, so a world saved, loaded and played on goes
+  whose conditions hold, the group's count where it has a range, and one for each member where more than one tile is
+  left. How many is a function of the saved state alone, so a world saved, loaded and played on goes
   as one played straight through. It keeps no state of its own; its counters (`Tried`, `Came`) are a session's, for
   tests. A generator of the director's own (the review's S8, optional) was not taken: the guide says one source, and a
   creature brought moves the other systems' chance anyway once it wanders.
@@ -80,5 +98,8 @@ the player? So gameplay is similar in different screens?" The plan for milestone
   within the band.
 - Nothing comes in a lit place. A torch is the player's shelter, and the dark is where things come from.
 - Scripts that play the first area for under two minutes are not moved by the director at all.
-- Tests: `SpawnTableTests`, `SpawningTests` (only where a rule says; only in the band; caps and crowds; a quiet world;
-  a beat no line can pass, in the first area and with caps full; nothing while time passes).
+- Tests: `SpawnTableTests`, `SpawningTests` (only where a rule says, groups of one to five; every member passes what its
+  leader passes, beside a lit room's wall at the band's inner edge; only in the band, groups of five; nothing on a lit
+  tile or in a home, a door dug and a fence across it; a hall of 400 tiles with a corner open is a home, a room open to
+  the world's edge is not; caps and crowds, a group cut to the room left; groups together, waits and distances kept; a
+  quiet world; a beat no line can pass, in the first area and with caps full; nothing while time passes).

@@ -5,7 +5,9 @@
 //
 // On a beat (every Every ticks, at Offset) it tries a few places drawn at random in the band. A place must be in the
 // world, open to feet and clear of bodies; the lines are taken in table order and the first whose conditions hold
-// there and whose roll passes brings its creature (Spawning.Places.cs). All its chance comes from the session's one
+// there and whose roll passes wins (Spawning.Places.cs). Unless the place is in a lit, closed home
+// (Spawning.Home.cs), the line's group comes, its first at the place and the rest beside it (Spawning.Group.cs); the
+// beat ends there either way. All its chance comes from the session's one
 // random source, in a number of draws that the state alone decides, and a beat no line could pass draws nothing. It
 // keeps no state of its own but counters for tests, so a world saved and loaded goes on as one played straight
 // through. Its numbers are public constants here, where the system, the tests, the console and the client read them.
@@ -87,7 +89,8 @@ public sealed partial class Spawning
             int x = px + s.Random.Between(-Far, Far), y = py + s.Random.Between(-Far, Far);
             if (!InBand(x, y, px, py) || !Standable(x, y)) continue;
             if (Choose(x, y) is not { } line) continue;
-            Bring(line, x, y);
+            // The beat ends at its first flood, whatever it found.
+            if (!InLitHome(x, y)) Bring(line, x, y, px, py);
             return;
         }
     }
@@ -146,12 +149,5 @@ public sealed partial class Spawning
                     return;
                 }
             }
-    }
-
-    // The creature a line brings, at a place, roaming.
-    void Bring(SpawnLine line, int x, int y)
-    {
-        s.Mobs.Spawn(line.Creature, (x + 0.5) * World.TS, (y + 0.5) * World.TS, roaming: true);
-        Came++;
     }
 }

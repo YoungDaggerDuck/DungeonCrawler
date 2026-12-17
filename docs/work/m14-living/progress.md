@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 5: the director, homes and groups.
+Step 6: roaming creatures let go.
 
 ## Done
 
@@ -40,6 +40,16 @@ Step 5: the director, homes and groups.
   119 s at its start), 16; groups come with step 5. Mutations: dropping the light check or moving the band's inner
   edge fails 9 and 10. The whole suite is green with the director on in `NewGame` (nothing moved: no test plays the
   first area past two minutes, and the walk's spawns in the ring disturbed nothing it asserts). Decision 0062 begun.
+  Commit 40040e5. 451 green.
+- Step 5: homes and groups. `Spawning.Home.cs` (the flood: 4-connected, `HomeMost` 2,048, `HomeReach` 48, a tile in no
+  chunk leaves it open, kept buffers, `Flooded`; the beat ends at its first flood), `Spawning.Group.cs` (the count cut
+  to the cap's, `Most`'s and the crowd's room; members' tiles by a 4-connected flood within `GroupReach` 2, each held
+  to the band, the place's checks and the line's tile conditions; drawn in reading order, no draw for the last).
+  Tests: `SpawningTests` 9 and 10 with groups (1–5, and five), 9a (a lit room 57 tall, its far wall at `Near`:
+  48 creatures stood just past it, none inside), 11 (closed, a door dug, a fence), 11a (a hall of 400 with a corner
+  open; a lit room open to the world's edge), 12 (a group cut to its cap's room), 13. Test 13a (a structure's line
+  across a save) needs `SavedGame` with tables, which is step 7's: it comes there. Mutations: members held only to
+  "not a wall" fails 9, 9a, 10, 11 and 13; `HomeMost` 300 fails 11a.
 
 ## Next
 
