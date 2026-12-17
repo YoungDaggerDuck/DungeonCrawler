@@ -17,7 +17,7 @@ What each change added, newest first. Kept up to date with each change.
 - Generation version 60: a pond in the first area and in one plot of mossdeep in three, a bank of silt with reeds round
   still water lit by pale lilies; the bays round every structure draw their place, distance and radius apart (milestone
   13's last review). Worlds begun before are refused; begin a new world.
-- Generation version 61: a glade in the first area (a pocket of sky about 20 tiles by 15, in 199 seeds of 200), and in
+- Generation version 61 (62 after review 1): a glade in the first area (a pocket of sky about 20 tiles by 15, in 199 seeds of 200), and in
   the ring meadows (about 42 by 26 under the sky) and groves of blossom trees in mossdeep, skywells in cinderways. In 12
   seeds' rings, a world holds about 3 meadows, 4 groves, 9 ponds and 7 skywells.
 - Grass, petalfall, silt and flowers painted: tufts and clover on grass, fallen petals, ripples on silt; a ground and
@@ -29,7 +29,7 @@ What each change added, newest first. Kept up to date with each change.
   Soft rays of day slant down over the ground north of an opening, one rim tile in three, breathing slowly.
 - A place is felt from its tiles (decision 0073): the meadow (and the glade), the grove, the skywell and the pond are
   biomes of places, on no map, each felt on its own ground from what lies within 8 tiles of where you stand, so a
-  place's name shows as you come into its light and goes as you leave it, and a field of sky grass dug by hand is a
+  place's name shows as you come into its light and goes as you leave it, and a field of sky grass made by hand is a
   meadow too. Under the sky the song is daylight's, in the cave's relative major at its pulse (decision 0075).
 - Places are heard (decision 0075): wind over grass under the sky and birds far off, leaves rustling and a bird
   singing in the boughs, still water lapping, each now and then, seldomer and fainter as fewer of its tiles are near,
@@ -52,6 +52,12 @@ What each change added, newest first. Kept up to date with each change.
   apart from the cave's creatures, and aims one try a beat at a place near, so a player walking into a meadow finds
   wings over it about nine times in ten, and a pond a mudhop or two on its bank. A motewing hovers over its shadow,
   bobbing, its wings beating; a mudhop hops as it goes, and now and then is heard to croak.
+- Review 1 of natural places (generation version 62): a meadow is open land, not a lawn: a lone tree in leaf or two,
+  boulders, low bushes and clumps of tall grass stand on it, far apart. The skywell is an oasis: a round spring under
+  its opening, a rim of pale silt grown with its own fanleaves and reeds, and greatferns round it, redrawn as trees a
+  figure and three quarters high, lit from the upper left. Places are round, in their shape and in their daylight,
+  never squares or diamonds. Motewings are sky blue, so they read as alive over the flowers, and a place keeps at most
+  its share of the critters (six wings at a meadow). Every tree design is a third of a grove.
 - What natural places give back (decision 0076): flowers picked give a bloom or two and leave their stems, which flower
   again in 5 to 9 minutes; a blossom tree struck gives one to three blossoms at the gatherer's feet and stands bare,
   blooming again in 8 to 14 minutes. A tree is never felled, and a lily and reeds cannot be taken.

@@ -203,7 +203,8 @@ public sealed class StructureRules
     }
 
     // A ringed place (decision 0070): its numbers, lobes that never part nor pinch, bands in order (a wall only on the
-    // outside, a ground feet stand on inside the walls, no ground that is not under the sky inside one that is), and
+    // outside, a ground feet stand on inside the walls, no ground that is not under the sky inside one that is, no ground
+    // feet stand on inside one they do not: an island), and
     // what is strewn of its band's ground. Each of its letters names its tiles (a place is laid the same in any biome).
     // It gives back the place's floor: the ground of its outermost band feet stand on.
     static ushort Ringed(StructureKind kind)
@@ -242,7 +243,7 @@ public sealed class StructureRules
             }
         }
 
-        bool inside = false, sky = false;
+        bool inside = false, sky = false, water = false;
         ushort floor = Tiles.None;
         var meant = new (ushort Ground, ushort Wall, ushort Object)[rule.Bands.Length];
         for (int k = 0; k < rule.Bands.Length; k++)
@@ -256,6 +257,9 @@ public sealed class StructureRules
                 continue;
             }
             if (!inside && Tiles.NoFooting(ground)) throw Refused($"{name} has, inside its walls, a band '{rule.Bands[k].Letter}' feet do not stand on: its doors lead onto it.");
+            if (water && !Tiles.NoFooting(ground))
+                throw Refused($"{name} has a band '{rule.Bands[k].Letter}' feet stand on inside one they do not: an island no door reaches.");
+            water |= Tiles.NoFooting(ground);
             if (!inside) floor = ground;
             inside = true;
             if (sky && !Tiles.IsSky[ground]) throw Refused($"{name} has a band '{rule.Bands[k].Letter}' not under the sky inside one that is: the sky of a place is whole, with no moat.");

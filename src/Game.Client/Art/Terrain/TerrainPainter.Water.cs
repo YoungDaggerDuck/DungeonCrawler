@@ -17,9 +17,6 @@ namespace Game.Art.Terrain;
 
 public static partial class TerrainPainter
 {
-    /// <summary>How many tiles a pixel of water measures its bank to: those within two of its own, itself left out.</summary>
-    public const int WaterMeasures = 24;
-
     /// <summary>
     /// From the middle of the pixel (lx, ly) of a tile to the tile at (ox, oy) from it, each from −2 to 2: in eighths of a
     /// pixel. To the tile itself it is 0.

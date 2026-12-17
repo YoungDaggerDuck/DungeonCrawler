@@ -60,8 +60,9 @@ must sound like going under again: "Light, sound and music carry the change."
 
 ## Consequences
 
-- The song follows the felt biome, so it changes where the name does: within 9 tiles of the rim of the sky either
-  way (`PlaceNameTests.TheNameAndTheSongChangeNearTheThresholdOfDaylight`).
+- The song follows the felt biome, so it changes where the name does: within about 9 tiles of the rim of the sky
+  either way (`PlaceNameTests.TheNameAndTheSongChangeNearTheThresholdOfDaylight`); leaving by a door, whose sill is
+  grass, the gate holds a tile longer, so 9.5 (review 1, N1).
 - The world plays out the same heard or not, to the hash and the session's chance; 240 frames of the ambience make
   nothing (`AmbienceTests`). A scan reads 2,025 tiles twice a second.
 - Standing in seed 1's places for ten seconds, nothing gave way and at most 5 voices sounded; the renders are

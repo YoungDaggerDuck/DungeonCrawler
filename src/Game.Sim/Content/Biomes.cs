@@ -91,7 +91,7 @@ public static class Biomes
         },
 
         // Biomes of places (decision 0073): of no zone, so on no map; each felt where a natural place's own ground is
-        // underfoot and enough of its own tiles lie within six, so that its border is its outline and its name and song
+        // underfoot and enough of its own tiles lie within eight (Reach), so that its border is its outline and its name and song
         // change where the light does. They rank above every biome of the map, the grove and the skywell above the meadow,
         // whose grass and sky grass their rims share. The meadow is felt in the glade too.
         new()

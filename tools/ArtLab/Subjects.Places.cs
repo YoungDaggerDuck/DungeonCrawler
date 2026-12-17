@@ -67,8 +67,8 @@ public static partial class Subjects
             ("turfed rock: a band of rock with turf on its top round the sky, two tiles less round",
                 With(meadow with
                 {
-                    Legend = [.. meadow.Legend, new StructureLetter { Letter = 'u', Wall = "turfrock-wall" }],
-                    Ringed = ringed with { Smallest = ringed.Smallest - 2, Largest = ringed.Largest - 2, Bands = [new RingBand('u', 1), .. ringed.Bands.Skip(1)] },
+                    Legend = [.. meadow.Legend, new StructureLetter { Letter = 'T', Wall = "turfrock-wall" }],
+                    Ringed = ringed with { Smallest = ringed.Smallest - 2, Largest = ringed.Largest - 2, Bands = [new RingBand('T', 1), .. ringed.Bands.Skip(1)] },
                 })),
         ];
     }

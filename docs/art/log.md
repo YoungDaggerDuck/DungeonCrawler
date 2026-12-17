@@ -3,6 +3,25 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round M: review 1 of natural places: the greatfern, a meadow's standing things, the oasis, the motewing (2026-12-17, for the owner)
+
+Milestone 16, review 1 (M2, S1, S5, N6, and the lead's two points). Terrain 0.97 (pinned 0.98, within the slack of
+0.03), creatures 0.98, cohesive 1.00; every rule kept, and a new one. Not pinned.
+
+- **The greatfern** (M2): mirrored halves lit alike, lower than the reeds. Redrawn from a line of action, 34 by 42, a
+  bending scaled trunk and nine unequal fronds lit by their facing and their side; the lab's new rule
+  `no-mirrored-halves` (a tree or standing plant's left half matches its right across the middle at most 60 %) holds it
+  and every other. `build/shots/places/standing.png` shows it beside a figure and the reeds.
+- **A meadow's middle** (the reviewer: "a flat lawn with nothing standing"): a tree in leaf (the blossom tree's trunks
+  under a leaf crown), a bush, a boulder, tall grass. The leaf crown was first edged in the blossom's way: edge-to-inside
+  0.47 against reference 09's green trees' 0.37 to 0.44. Its edge a tone lighter went the wrong way (0.61); its darkest
+  tone made the contrast 139 against 108 to 122; lit a little more inside (lift 0.14) with the edge at tone 1, it is
+  0.45, contrast 113, colour 63 against 61 at most. Left there: the lone tree reads in the meadow screen.
+- **The oasis** (S1): the skywell now round (the depth's chamfer), a broader pool, its pale silt rim grown with
+  fanleaves and reeds, greatferns round it; lit round, not a diamond (`places.png`).
+- **Trees** (S5, N6): every design a third of a grove; the third design's gap closed with a mass behind.
+- **The motewing**: sky-blue wings over a dark body, so that over grass and white flowers it reads as alive.
+
 ## Round 6: natural places against the references (2026-12-17, pinned)
 
 Milestone 16, step 14c. Grass and blossom trees scored for the first time (step 14a's parts); both waters, silt,

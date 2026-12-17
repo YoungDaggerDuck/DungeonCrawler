@@ -47,7 +47,7 @@ stamp, grid of rooms or joined pieces gives: round, broad, in bands from its edg
   in the table, the larger first, because the first area places in table order and a shrine fits anywhere. In the ring:
   a pond in one plot of mossdeep in three, a meadow in four, a grove in five; a skywell in one plot of cinderways in
   four. A ringed kind gets no more tries than any structure (`Plot.PlaceTries`): where it does not fit, nothing is
-  placed. Measured (`PlaceTests.EveryPlaceStandsWhereItsRulesSay`): a glade in 199 first areas of 200, a pond in all;
+  placed. Measured at version 61 (`PlaceTests.EveryPlaceStandsWhereItsRulesSay`; 62's below): a glade in 199 first areas of 200, a pond in all;
   of the plots that roll it, a meadow stands in 0.35, a grove 0.44, a pond 0.63, a skywell 0.73, so a world's ring
   holds about 3 meadows, 4 groves, 9 ponds and 7 skywells. No broad meadow stands in the first area: a rectangle of
   49 × 33 fits there in about one seed in twenty, and the glade is the first taste of outside.
@@ -66,6 +66,29 @@ stamp, grid of rooms or joined pieces gives: round, broad, in bands from its edg
 - **Room for later, not built** (the owner: places a better pick reaches): `Reach.Breaks` is already a number against a
   wall's threshold; a shell is a band (a harder wall with its way in left uncut is one flag on the rule); a biome whose
   rock is harder holds everything in it behind that tier with no rule at all.
+
+### Review 1 (generation version 62)
+
+- **Round, not square** (review 1, S1). Depth by steps to any of eight neighbours is a square distance: a band in from
+  a round outline came out a square or a plus, and a skywell's pool was a small square tank. Now the outline (a tile
+  with a tile outside among its eight neighbours) is 1 deep, and any other tile is its distance from the outline in
+  thirds of a tile, 3 a step across or down and 4 a step corner to corner (a chamfer, two sweeps, whole numbers only),
+  the outline itself 3, made whole tiles to the nearest. Where two tiles of a band meet only at their corners, the
+  deeper of the two tiles beside both joins that band (an inner band giving up a tile, never an outer one), band by band
+  from the outside in: so every band is one piece by construction still. Only a band a tile deep turning a corner
+  needs it (about 3 % of a skywell's tiles; none of the others').
+- **An island is refused**: `StructureRules` refuses a band feet stand on inside one they do not (review 1, N8), so a
+  new place stays a definition that cannot cut the walk.
+- **A meadow is open land, not a lawn** (review 1): on its sky grass, by count and far apart, a lone tree in leaf or
+  two (`leaf-tree`, 12 apart), one to three boulders, two to four low bushes (shots fly over them), and tall grass one
+  tile in 28. They are strewn under the guard as trees are; the screen at a meadow's middle is still all sky ground
+  (`PlaceTests`: 1.00 over 40 meadows).
+- **The skywell is an oasis**: its lobes a tile broader (8 to 9), so its pool is a pool (round, as the depth now is);
+  its rim of sky silt grown with fanleaves (`fanleaf`, its own plant, one tile in three) and reeds (one in four);
+  greatferns round it, 3 apart. It is 19 to 26 tiles across.
+- Measured at 62: a glade in every first area of 200 seeds, a pond in all; of the plots that roll it, a meadow 0.36, a
+  grove 0.45, a pond 0.63, a skywell 0.68; a world over 12 seeds holds 3.4 meadows, 3.8 groves, 8.9 ponds and 7.0
+  skywells.
 
 ## Consequences
 

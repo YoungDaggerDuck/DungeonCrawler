@@ -1,6 +1,6 @@
 // A group (Spawning.cs is the hub): how many come together, and where those beside the first stand. The count is drawn
 // from the line's range (Luck.Count, no draw for a line of one) and cut to the room left by its cap, by its purse (Most,
-// or MostCritters for a critter's line) and by its crowd; the first passed all three, so at least it comes. The others stand on members' tiles: those reached from the
+// or MostCritters for a critter's line), by its crowd, and for a line of a place by its PlaceMost; the first passed all three, so at least it comes. The others stand on members' tiles: those reached from the
 // place by a 4-connected flood over tiles feet can enter within GroupReach across and down, so in the place's own room,
 // sharing its answer to the home; each in the band, in the world, open, with no body on it, and holding everything the
 // line asks of a tile (its felt biome at its own chunk, ground, wall beside, light, distance from the centre,
@@ -30,6 +30,7 @@ public sealed partial class Spawning
         int crowd = Crowded(x, y, line.Critter);
         int count = Luck.Count(s.Random, line.GroupLeast, line.GroupMost);
         count = Math.Min(count, Math.Min(line.Cap - roaming[line.Creature], Math.Min(Room(line), line.Crowd - crowd)));
+        if (line.PlaceMost > 0) count = Math.Min(count, line.PlaceMost - AtPlace(line.Creature, x, y));
         Put(line, x, y);
         if (count <= 1) return;
         int left = MembersTiles(line, x, y, px, py);

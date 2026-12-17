@@ -38,7 +38,7 @@ those three: `Cell`, the letters a structure is written in (`Letters`, `Laid`), 
   line a pixel wide; pale shallows for two to three and a half pixels, as a slow drift says; the body, with the look's
   patches, grain and glints (its decals, on the body alone); and past `DeepFrom` pixels the deep, the body's patches
   and grain a tone down. So no tile's square shows in it (`ArtLabTests.WaterIsNeverBlackAndShowsNoGrid`: the lab's
-  repeat is 0 for both). It reads 24 tiles round its own (`TerrainPainter.WaterMeasures`), within `Reads`. Still water
+  repeat is 0 for both). It reads the 24 tiles within two of its own, within `Reads` (`TerrainTests` holds that no painter reads further). Still water
   is dark and green with few glints; spring water is bright, with broad pale patches and more glints, the sky in it.
   The spring's glints were thinned from 260 tiles in a thousand to 120: at one a tile, they lay at the tile's pitch
   and the lab read a grid in them.

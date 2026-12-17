@@ -111,12 +111,25 @@ public static class Structures
                 new() { Letter = 'm', Ground = "grass" },
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
+                new() { Letter = 'u', Ground = "sky-grass", Object = "leaf-tree" },
+                new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" },
+                new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
+                new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" },
             ],
+            // Open land, not a lawn: a lone tree or two, a boulder or a few, some bushes and clumps of tall grass, all
+            // far apart, so that the screen at its middle stays broad and calm, and its ground all under the sky.
             Ringed = new()
             {
                 Lobes = 3, Smallest = 14, Largest = 15, Step = 9, Strays = 1, Lies = RingLies.Across, Doors = 2,
                 Bands = [new('m', 3), new('a', 0)],
-                Strewn = [new() { Letter = 'v', On = 'a', OneIn = 5 }],
+                Strewn =
+                [
+                    new() { Letter = 'u', On = 'a', Least = 1, Most = 2, Apart = 12 },
+                    new() { Letter = 'z', On = 'a', Least = 1, Most = 3, Apart = 8 },
+                    new() { Letter = 'c', On = 'a', Least = 2, Most = 4, Apart = 6 },
+                    new() { Letter = 'i', On = 'a', OneIn = 28 },
+                    new() { Letter = 'v', On = 'a', OneIn = 5 },
+                ],
             },
         },
         // A grove of blossom trees under the sky: grass round it, then sky grass with flowers, then fallen petals under trees.
@@ -139,7 +152,8 @@ public static class Structures
                 Strewn = [new() { Letter = 'y', On = 'p', Least = 20, Most = 28, Apart = 2 }, new() { Letter = 'v', On = 'a', OneIn = 6 }],
             },
         },
-        // The oasis: a shaft of day in the dark, a clear spring under the sky with greatferns round it.
+        // The oasis: a shaft of day in the dark, a clear spring under the sky, its rim of pale silt grown with fanleaves and
+        // reeds, greatferns round it.
         new()
         {
             Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed,
@@ -152,12 +166,20 @@ public static class Structures
                 new() { Letter = 'w', Ground = "spring-water" },
                 new() { Letter = 'x', Ground = "sky-grass", Object = "greatfern" },
                 new() { Letter = 'q', Ground = "sky-silt", Object = "reeds" },
+                new() { Letter = 'u', Ground = "sky-silt", Object = "fanleaf" },
             ],
+            // A round pool under the opening (review 1, S1: the depth is round, and the lobes are broad enough that the
+            // pool is a pool), a rim of pale silt with fanleaves and reeds at the water, greatferns round it.
             Ringed = new()
             {
-                Lobes = 2, Smallest = 7, Largest = 8, Step = 3, Strays = 1,
+                Lobes = 2, Smallest = 8, Largest = 9, Step = 3, Strays = 1,
                 Bands = [new('m', 2), new('a', 2), new('n', 1), new('w', 0)],
-                Strewn = [new() { Letter = 'x', On = 'a', Least = 3, Most = 5, Apart = 2 }, new() { Letter = 'q', On = 'n', OneIn = 3 }],
+                Strewn =
+                [
+                    new() { Letter = 'x', On = 'a', Least = 3, Most = 5, Apart = 3 },
+                    new() { Letter = 'u', On = 'n', OneIn = 3 },
+                    new() { Letter = 'q', On = 'n', OneIn = 4 },
+                ],
             },
         },
         // The mouth of a way out of the first area (decision 0054): a hall at the area's edge, turned to face out, and

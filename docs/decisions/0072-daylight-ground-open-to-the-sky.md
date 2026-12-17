@@ -34,6 +34,7 @@ soundscape. There is no second map and no loading: walking out is the same syste
     clock and the place. A wall takes none, as with stamps; its top and face are lit from the floor beside it.
   - **`Finish` is unchanged**: the cap, then the bounce of three steps at a half. The bounce is the spill of day over the
     fringe and into the cave mouth, and what spills is the rim's blue: a sixth, a twelfth, a twenty-fourth, nothing.
+    (Review 1 lays that spill by a rounder distance; see below.)
   - So the sky's tint is the light itself: warm where the sky is wide, blue where it is narrow, blue on the ground
     outside. It lies in the one light picture, multiplied over the ground in whole art pixels. No overlay, no shader.
 - **Sky is read from the ground alone**, so a wall built on sky ground leaves the sky open: the depth of the tiles round
@@ -56,6 +57,21 @@ soundscape. There is no second map and no loading: walking out is the same syste
 - **The edge of a place under the sky** (decision 0070) is its outer band: by default three tiles of grass not under
   the sky, over which the day falls off by the bounce, so no black top stands beside full day and the twilight is six
   tiles (three of rim, three of fringe). Black tops and turfed rock are a line each, the owner's to choose.
+
+### Review 1: round, and held
+
+- **Round, not a diamond** (review 1, S1). The depth under the opening was by steps to eight neighbours (a square),
+  and the day outside it was the four-way bounce alone (a diamond): seed 1's glade was a lit rhombus. Now both are
+  counted in thirds of a tile, 3 a step across or down and 4 corner to corner (a chamfer): a sky tile's depth is its
+  distance to ground not under the sky (`Daylight.At` takes it as a fraction, so a corner of the rim is a little
+  brighter than a side), and the ground round an opening takes the rim's day halved for every tile out, to Deep (3)
+  tiles, over ground that is not a wall and never between two walls that meet at a corner. That day is kept apart and
+  laid after the bounce, where it is brighter, so it is not carried further: four tiles out there is still none.
+  Walls are read past the field with the sky, so both distances stay exact in any view.
+- **The test that holds the margin can fail** (review 1, M1). It put the sky three past what the west view showed, and
+  a margin of 1 already held it. Now the sky begins four tiles past the last tile the west view can show (25), and the
+  test compares what the screen shows at that tile's east edge, which blends the next: any margin under 4 fails (1, 2
+  and 3 were each tried).
 
 ## Consequences
 

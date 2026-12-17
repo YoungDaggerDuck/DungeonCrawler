@@ -1,5 +1,6 @@
 // The trees of natural places (ObjectArt.cs is the hub; decision 0076): the blossom tree, the bare tree it becomes when
-// its blossoms are gathered, and the skywell's greatfern. Each is drawn at true size from a line of action, never from
+// its blossoms are gathered, the meadow's lone tree in leaf (the blossom tree's trunks under a crown of leaf), and the
+// skywell's greatfern, a scaled trunk under arching fronds lit from the upper left. Each is drawn at true size from a line of action, never from
 // circles and never as mirrored halves (engine guide §6): a trunk that leans and bends, and a crown of a few uneven
 // masses whose edges are clumps of blossom, lit from the upper left, each mass a sphere of light with its shaded
 // underside, its edge a darker rose and never ink.
@@ -39,9 +40,9 @@ public static partial class ObjectArt
         // Leaning west, a taller crown in three tiers.
         new(-3, 25, [(11, 8), (25, 14), (8, 20)],
             [new(17, 8, 8, 6), new(10, 15, 7, 7), new(25, 15, 8, 7), new(15, 22, 9, 6), new(26, 23, 6, 5)]),
-        // Nearly straight, a crown wide and low, split by a gap the boughs show through.
+        // Nearly straight, a crown wide and low, its middle mass behind the rest so that no gap shows through (review 1, N6).
         new(1, 27, [(7, 18), (19, 9), (29, 17)],
-            [new(19, 10, 9, 7), new(9, 17, 7, 6), new(29, 16, 6, 7), new(14, 23, 8, 5), new(24, 23, 8, 5)]),
+            [new(19, 17, 8, 6), new(19, 10, 9, 7), new(9, 17, 7, 6), new(29, 16, 6, 7), new(14, 23, 8, 5), new(24, 23, 8, 5)]),
     ];
 
     /// <summary>
@@ -53,7 +54,20 @@ public static partial class ObjectArt
         var colour = new PixelCanvas(TreeWidth, TreeHeight);
         TreeDesign d = TreeDesignsTable[design % TreeDesigns];
         Trunk(colour, d, bare: false);
-        Crown(colour, d, frame - 1);
+        Crown(colour, d.Crown, frame - 1, Palette.Blossom, 0x7EE0 + d.Split);
+        return new Picture(colour, TreeWidth / 2, TreeHeight + 2) { ShadowWidth = 20 };
+    }
+
+    /// <summary>
+    /// A meadow's lone tree in leaf, one of TreeDesigns, in one of SwayFrames: a blossom tree's trunk and boughs under a
+    /// crown of leaf, its masses' edges clumped as leaves are, lit from the upper left. It stands and stops feet.
+    /// </summary>
+    public static Picture LeafTree(int design, int frame)
+    {
+        var colour = new PixelCanvas(TreeWidth, TreeHeight);
+        TreeDesign d = TreeDesignsTable[design % TreeDesigns];
+        Trunk(colour, d, bare: false);
+        Crown(colour, d.Crown, frame - 1, Palette.Leaf, 0x1EAF + d.Split, lift: 0.14);
         return new Picture(colour, TreeWidth / 2, TreeHeight + 2) { ShadowWidth = 20 };
     }
 
@@ -116,97 +130,138 @@ public static partial class ObjectArt
         }
     }
 
-    // The crown, moved `sway` pixels across: masses back to front, each a sphere of light from the upper left, its edge
-    // in clumps of two pixels, a front mass shading the one behind along its top, and the edge of the whole a darker rose.
-    static void Crown(PixelCanvas into, TreeDesign d, int sway)
+    // A crown (a tree's, a bush's), moved `sway` pixels across: masses back to front, each a sphere of light from the
+    // upper left, its edge in clumps of two pixels, a front mass shading the one behind along its top, and the edge of the
+    // whole the ramp's tone `edgeTone` (a blossom's plum, 1), never ink; with `shadedEdge`, a tone darker on the side away
+    // from the light (a leaf's crown, as reference 09's green trees are edged). Tones 0 to 5 of the ramp.
+    static void Crown(PixelCanvas into, Mass[] crown, int sway, Rgba[] b, int salt, int edgeTone = 1, bool shadedEdge = false, double lift = 0)
     {
-        Rgba[] b = Palette.Blossom;
-        var owner = new int[TreeWidth * TreeHeight];
-        var tone = new int[TreeWidth * TreeHeight];
+        int width = into.Width, height = into.Height;
+        var owner = new int[width * height];
+        var tone = new int[width * height];
         Array.Fill(owner, -1);
-        for (int m = 0; m < d.Crown.Length; m++)
+        for (int m = 0; m < crown.Length; m++)
         {
-            Mass mass = d.Crown[m];
+            Mass mass = crown[m];
             int cx = mass.X + sway;
             for (int y = mass.Y - mass.Ry - 2; y <= mass.Y + mass.Ry + 2; y++)
             {
                 for (int x = cx - mass.Rx - 2; x <= cx + mass.Rx + 2; x++)
                 {
-                    if (x < 0 || y < 0 || x >= TreeWidth || y >= TreeHeight) continue;
+                    if (x < 0 || y < 0 || x >= width || y >= height) continue;
                     double nx = (x - cx + 0.5) / mass.Rx, ny = (y - mass.Y + 0.5) / mass.Ry, r = nx * nx + ny * ny;
                     // The edge in clumps: a cell of two by two pixels reaches out or falls short of the mass's round.
-                    int clump = Hash.Below((x + 64) >> 1, (y + 64) >> 1, 0x7EE0 + m * 7 + d.Split, 100);
+                    int clump = Hash.Below((x + 64) >> 1, (y + 64) >> 1, salt + m * 7, 100);
                     if (r > 0.78 + clump * 0.0045) continue;
                     double z = Math.Sqrt(Math.Max(0, 1 - Math.Min(1, r)));
-                    double lit = -(nx * 0.62 + ny * 0.78) * 0.7 + z * 0.45 - 0.08;
+                    double lit = -(nx * 0.62 + ny * 0.78) * 0.7 + z * 0.45 - 0.08 + lift;
                     int t = lit > 0.36 ? 4 : lit > -0.08 ? 3 : lit > -0.4 ? 2 : 1;
                     // Blossom in clusters of a few pixels: here and there a cluster a tone lighter, and between them
                     // darker gaps, most on the shaded side, so the crown reads as many blossoms and not as cloth. The
                     // palest tone is for the brightest clusters in the sun alone.
-                    int cell = Hash.Below((x + 64 + (y / 3 & 1)) / 3, (y + 64) / 3, 0x7EE5 + m, 100);
+                    int cell = Hash.Below((x + 64 + (y / 3 & 1)) / 3, (y + 64) / 3, salt + 5 + m, 100);
                     if (cell < 26 && t >= 2) t = t == 4 && cell < 4 ? 5 : Math.Min(4, t + 1);
                     else if (cell > 70 && t <= 4 && ((x + y) & 1) == 0) t = Math.Max(1, t - 1);
-                    int at = y * TreeWidth + x;
+                    int at = y * width + x;
                     // A front mass's top shades the one behind for a pixel.
-                    if (owner[at] >= 0 && owner[at] != m && y > 0 && (y - 1 < 0 || owner[at - TreeWidth] != m)) t = Math.Max(1, Math.Min(t, 3) - 1);
+                    if (owner[at] >= 0 && owner[at] != m && y > 0 && (y - 1 < 0 || owner[at - width] != m)) t = Math.Max(1, Math.Min(t, 3) - 1);
                     owner[at] = m;
                     tone[at] = t;
                 }
             }
         }
-        for (int y = 0; y < TreeHeight; y++)
-            for (int x = 0; x < TreeWidth; x++)
+        // The middle of the whole crown, for which side of its edge faces the light.
+        double mx = 0, my = 0;
+        int held = 0;
+        for (int at = 0; at < owner.Length; at++)
+            if (owner[at] >= 0) (mx, my, held) = (mx + at % width, my + at / width, held + 1);
+        (mx, my) = (mx / Math.Max(1, held), my / Math.Max(1, held));
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
             {
-                int at = y * TreeWidth + x;
+                int at = y * width + x;
                 if (owner[at] < 0) continue;
-                bool edge = x == 0 || y == 0 || x == TreeWidth - 1 || y == TreeHeight - 1
-                    || owner[at - 1] < 0 || owner[at + 1] < 0 || owner[at - TreeWidth] < 0 || owner[at + TreeWidth] < 0;
+                bool edge = x == 0 || y == 0 || x == width - 1 || y == height - 1
+                    || owner[at - 1] < 0 || owner[at + 1] < 0 || owner[at - width] < 0 || owner[at + width] < 0;
                 int t = tone[at];
-                // The edge of the whole: the blossom's plum, never ink.
-                if (edge) t = 1;
+                // The edge of the whole: the ramp's edge tone, never ink; a tone darker away from the light, if asked.
+                if (edge) t = shadedEdge && (x - mx) * 0.62 + (y - my) * 0.78 > 0 ? Math.Max(0, edgeTone - 1) : edgeTone;
                 into.SetPixel(x, y, b[t]);
             }
     }
 
+    /// <summary>The greatfern's picture: so wide and high, its trunk's foot at the middle of the bottom.</summary>
+    public const int FernWidth = 34, FernHeight = 42;
+
+    // A frond of the greatfern: the way it leaves the crown (degrees, 0 east and 90 up), how long it is, and how far it
+    // arches down at its tip, as a share of its length. Unequal, back to front: the long lit fronds reach west.
+    static readonly (int Angle, int Length, double Droop)[] Fronds =
+    [
+        (96, 10, 0.18), (58, 11, 0.3), (132, 12, 0.32), (18, 13, 0.62), (168, 16, 0.58),
+        (-28, 10, 0.85), (205, 13, 0.82), (238, 8, 0.6), (76, 7, 0.1),
+    ];
+
     /// <summary>
-    /// The skywell's tree (decision 0076), in one of SwayFrames: a short scaled trunk and arching fronds of leaf. Its
-    /// fronds sway a pixel either way over the same trunk. It stands and stops feet.
+    /// The skywell's tree (decision 0076; redrawn for review 1, M2), in one of SwayFrames: a scaled trunk that leans and
+    /// bends, and a crown of unequal fronds arching from its top, each a stalk with leaflets either side, lit from the upper
+    /// left and shaded on the right, never as mirrored halves. Taller than a figure and a half. Its fronds sway a pixel
+    /// either way over the same trunk, the tips most. It stands and stops feet.
     /// </summary>
     public static Picture Greatfern(int frame)
     {
         Rgba[] l = Palette.Leaf, w = Palette.Wood;
-        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] }, { 'a', l[4] }, { 'A', l[5] }, { 't', w[1] }, { 'T', w[2] }, { 'B', w[3] } };
-        string[] rows =
-        [
-            "........aA.Aa........",
-            "......aALa.aLAa......",
-            "....aALLG...GLLAa....",
-            "...aLLGg..L..gGLLa...",
-            "..aLGg...aLa...gGLa..",
-            "..LGg...aLGLa...gGL..",
-            ".aLg...aLGgGLa...gLa.",
-            ".LG...aLG.T.GLa...GL.",
-            ".Gg..aLG.tBT.GLa..gG.",
-            ".g...LG..tBT..GL...g.",
-            "....LG...tTB...GL....",
-            "....G....tBT....G....",
-            ".........tTB.........",
-            ".........tBT.........",
-            "........ttTBT........",
-        ];
         int sway = frame - 1;
-        var colour = new PixelCanvas(rows[0].Length, rows.Length);
-        // The trunk first, then the fronds over it, moved across by the sway (the topmost rows furthest).
-        for (int y = 0; y < rows.Length; y++)
-            for (int x = 0; x < rows[y].Length; x++)
-                if (rows[y][x] is 't' or 'T' or 'B') colour.SetPixel(x, y, pal[rows[y][x]]);
-        for (int y = 0; y < rows.Length; y++)
+        var colour = new PixelCanvas(FernWidth, FernHeight);
+        int foot = FernWidth / 2, bottom = FernHeight - 1;
+        (double X, double Y) top = (foot + 3, 15);
+        // The trunk: a slow bend east, three pixels thick, lit on the west, its scales a darker ring every other row.
+        for (int y = bottom; y >= (int)top.Y; y--)
         {
-            int dx = y < 10 ? sway : 0;
-            for (int x = 0; x < rows[y].Length; x++)
-                if (rows[y][x] is 'g' or 'G' or 'L' or 'a' or 'A' && x + dx >= 0 && x + dx < colour.Width) colour.SetPixel(x + dx, y, pal[rows[y][x]]);
+            double t = (bottom - y) / (double)(bottom - top.Y);
+            int x = foot + (int)Math.Round((top.X - foot) * t * t);
+            for (int i = -1; i <= 1; i++)
+            {
+                Rgba tone = i < 0 ? w[3] : i == 0 ? w[2] : w[1];
+                if ((y & 1) == 0 && i >= 0) tone = w[1];
+                if ((y & 1) == 0 && i < 0) tone = w[2];
+                colour.SetPixel(x + i, y, tone);
+            }
         }
-        return new Picture(colour, colour.Width / 2, colour.Height + 2) { ShadowWidth = 14 };
+        colour.SetPixel(foot - 2, bottom, w[2]);
+        colour.SetPixel(foot + 2, bottom, w[1]);
+        // The fronds, back to front, over the trunk's top.
+        const double LightX = -0.62, LightY = -0.78;
+        foreach ((int angle, int length, double droop) in Fronds)
+        {
+            double a = angle * Math.PI / 180, dx = Math.Cos(a), dy = -Math.Sin(a);
+            double facing = dx * LightX + dy * LightY;
+            int steps = length * 2;
+            for (int k = 0; k <= steps; k++)
+            {
+                double s = k / (double)steps;
+                double px = top.X + dx * length * s + (s > 0.4 ? sway * (s - 0.4) / 0.6 : 0), py = top.Y + dy * length * s + droop * length * s * s;
+                // The way the stalk runs here, and the side of it that faces up.
+                double tx = dx, ty = dy + 2 * droop * s;
+                double norm = Math.Sqrt(tx * tx + ty * ty);
+                (tx, ty) = (tx / norm, ty / norm);
+                (double nx, double ny) = ty <= 0 ? (ty, -tx) : (-ty, tx);
+                if (ny > 0) (nx, ny) = (-nx, -ny);
+                colour.SetPixel((int)Math.Round(px), (int)Math.Round(py), l[Tone(facing * 0.6 - 0.15)]);
+                if (k % 2 == 1 || s < 0.12) continue;
+                int leaflet = (int)Math.Round(3.4 * (1 - s)) + 1;
+                for (int side = -1; side <= 1; side += 2)
+                    for (int j = 1; j <= leaflet; j++)
+                    {
+                        // A leaflet hangs a little as it leaves the stalk.
+                        double lx = px + side * nx * j, ly = py + side * ny * j + 0.35 * j;
+                        double lit = facing * 0.55 + (side > 0 ? 0.35 : -0.3) - (j == leaflet ? 0.15 : 0);
+                        colour.SetPixel((int)Math.Round(lx), (int)Math.Round(ly), l[Tone(lit)]);
+                    }
+            }
+        }
+        return new Picture(colour, foot, FernHeight + 2) { ShadowWidth = 16 };
+
+        static int Tone(double lit) => lit > 0.5 ? 5 : lit > 0.18 ? 4 : lit > -0.15 ? 3 : lit > -0.45 ? 2 : 1;
     }
 
     /// <summary>How many petals a kind sheds into the air at once (decision 0076): a blossom tree three, else none.</summary>

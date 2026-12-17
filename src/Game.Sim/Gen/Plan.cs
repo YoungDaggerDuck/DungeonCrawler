@@ -48,9 +48,11 @@ public sealed partial class Plan
     /// and its structures' guardians; ordinary creatures come of themselves (decision 0062). 41: milestone 13's review
     /// fixes (28 and 29) merged in under 40. 60: natural places (decision 0070): the pond, in the first area and in one
     /// plot of mossdeep in three; the bays round a structure draw their place, distance and radius apart. 61: the glade
-    /// in the first area, the meadow and the grove in mossdeep, the skywell in cinderways.
+    /// in the first area, the meadow and the grove in mossdeep, the skywell in cinderways. 62: milestone 16's review (review
+    /// 1, S1): a ringed place's depth counted round, not square; a meadow's lone trees, boulders, bushes and tall grass; a
+    /// skywell's broader pool, its fanleaves.
     /// </summary>
-    public const int GenVersion = 61;
+    public const int GenVersion = 62;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

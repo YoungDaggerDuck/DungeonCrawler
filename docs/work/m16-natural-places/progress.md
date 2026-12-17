@@ -2,7 +2,7 @@
 
 ## Now
 
-All 19 steps done; the draft pull request is open.
+All 19 steps done; draft pull request 19 open; fix round 1 done.
 
 ## Done
 
@@ -187,9 +187,20 @@ All 19 steps done; the draft pull request is open.
   `garden.png`); the roadmap, the README, `owner.md` with all twelve questions at once; decisions 0070 to 0076 read
   against the code (0075's note on calls brought up to date). 607 tests.
 
+- **Draft pull request 19** into `m15-growing` (93b4c32), the owner's questions in its body.
+- **Fix round 1** (review 1 of steps 1 to 14, `review-1.md`; answers in `answers-1.md`). M1: the light test now places
+  the sky four past what the west view shows and compares the blended edge; margins 1, 2 and 3 each fail it. M2: the
+  greatfern redrawn from a line of action, 34 by 42, and a lab rule against mirrored halves. S1: a ringed place's depth
+  and the day's depth and fall-off are chamfers (3 across, 4 corner to corner), bands joined at corners; the skywell an
+  oasis (broader pool, fanleaves, reeds, greatferns). The meadow's middle: lone trees in leaf, boulders, bushes, tall
+  grass, strewn far apart. S4: a test that the director asks without the places' lines (mutation caught). S5: trees'
+  designs from all alike. N1 to N8 each fixed. The lead's two points: motewings sky blue; `PlaceMost` per place (six
+  wings at a meadow). Generation version 62, goldens pinned. The film walks seed 2's meadow now (seed 1's moved), stood
+  a moment first, and measures the day alone. 609 tests.
+
 ## Next
 
-The draft pull request into `m15-growing`; then the review's fix round on steps 1 to 14.
+The second look of the review, if the lead asks for one.
 
 ## Open questions for the lead
 

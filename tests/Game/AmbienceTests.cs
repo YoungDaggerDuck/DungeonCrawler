@@ -71,7 +71,7 @@ public static class AmbienceTests
         (Soundscape s, Mixer m) = Stood(At("meadow"), Seconds);
         Heard("in a meadow", s, m);
         Check.That(s.Ambient(wind).Started >= 2, "A meadow is heard as wind over its grass.");
-        Check.That(s.Ambient(rustle).Count == 0 && s.Ambient(lap).Count == 0, "A meadow has no boughs and no water near its middle.");
+        Check.That(s.Ambient(lap).Count == 0, "A meadow has no water near its middle (its boughs are a lone tree's, if any).");
 
         (s, m) = Stood(At("grove"), Seconds);
         Heard("in a grove", s, m);

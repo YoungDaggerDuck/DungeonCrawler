@@ -167,10 +167,10 @@ public sealed class ArtLibrary
         return picture;
     }
 
-    /// <summary>The soft shadow on the ground under something that stands, for a thing this many pixels wide.</summary>
     /// <summary>A petal in the air (decision 0076), one of ObjectArt.PetalLooks, painted once.</summary>
     public PixelCanvas Petal(int look) => petals[(look % petals.Length + petals.Length) % petals.Length];
 
+    /// <summary>The soft shadow on the ground under something that stands, for a thing this many pixels wide.</summary>
     public PixelCanvas Shadow(int width)
     {
         if (!shadows.TryGetValue(width, out PixelCanvas? picture))

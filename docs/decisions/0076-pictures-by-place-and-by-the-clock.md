@@ -68,6 +68,26 @@ picture of the atlas, so movement costs no repainting.
   - Reeds and lilies have no health and are not taken at all, so a stray swing never puts out a pond's light.
   - The two items, a bloom and a blossom, have had their icons since step 1 (shown in the lab, held to its rules).
 
+### Review 1
+
+- **The greatfern is redrawn** (review 1, M2): it was rows of mirrored halves, lit alike on both sides, smaller than the
+  reeds. Now it is drawn from a line of action: a scaled trunk that bends east, and nine unequal fronds arching from
+  its top, each a stalk with leaflets either side that hang a little, lit by the way it faces and the side of the stalk
+  (upper left lit, right shaded); 34 by 42, a figure and three quarters high, over the reeds. Its fronds' tips sway.
+  The lab holds every tree and standing plant to a rule: at most 60 % of a left half matches its right across the
+  middle (`no-mirrored-halves`), and the greatfern keeps it.
+- **What stands in a meadow** (review 1): a tree in leaf (`LeafTree`: the blossom tree's three trunks under a crown of
+  leaf, its edge the leaf's deep green, lit a little more than a blossom's; measured against reference 09's green
+  trees, scored), a low bush and a boulder in two designs each, and tall grass in three; the skywell's fanleaf in two.
+  `ObjectArt.Places.cs`. None is mirrored.
+- **A tree's design is drawn from all its designs alike** (review 1, S5): the chessboard is for kinds strewn side by
+  side (`ObjectArt.SideBySide`: flowers and stems); a kind never side by side (trees) takes `Hash.Below` over all its
+  designs, so a grove is a third of each. A bare tree still shows its blossom tree's design.
+- **The third tree design's gap is closed** (review 1, N6): a mass behind the others where the boughs showed through,
+  which read as a ring.
+- The lab's round (`docs/art/log.md`, round M): terrain 0.97 against its pin of 0.98, within the slack; creatures 0.98,
+  cohesive 1.00. Not pinned: the leaf trees' colour is a little over reference 09's (63 against 61 at most).
+
 ## Consequences
 
 - A grove is no row of copies, and a meadow's flowers never match side by side.

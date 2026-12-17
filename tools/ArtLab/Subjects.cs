@@ -217,6 +217,13 @@ public static partial class Subjects
                 Ours = true, Unscored = ["colours", "orphans"],
             });
         subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
+        // The meadow's lone tree in leaf, measured against reference 09's green trees (tree-green), but for the count of
+        // colours and lone pixels (a JPEG's noise); and the greatfern, held to the rules and shown (review 1, M2).
+        for (int design = 0; design < ObjectArt.TreeDesigns; design++)
+            subjects.Add(new Subject($"tree-leaf-{design + 1}", "terrain", "tree", art.Object(Tiles.LeafTree, design * ObjectArt.SwayFrames + 1).Colour)
+            {
+                Ours = true, Unscored = ["colours", "orphans"],
+            });
         subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
@@ -237,6 +244,10 @@ public static partial class Subjects
         // What grows in natural places (decision 0076): held to the rules and shown, for the owner to judge.
         foreach (ushort kind in new[] { Tiles.Flowers, Tiles.FlowerStems, Tiles.Reeds, Tiles.PaleLily })
             subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
+        // What stands in a meadow and at a skywell's water (review 1): each design held to the rules and shown.
+        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf })
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+                subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });

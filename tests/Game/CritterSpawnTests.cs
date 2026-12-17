@@ -204,6 +204,31 @@ public static class CritterSpawnTests
     }
 
     [Test]
+    public static void APlaceTakesNoMoreThanItsShareOfThePurse()
+    {
+        // Standing by the meadow for five minutes, with the critters' lines and no wait: the motewings there come to the
+        // meadow's line's PlaceMost and no more, though the purse has room for twelve (review 1).
+        int most = Spawns.All.First(r => r.Biome == "meadow").PlaceMost;
+        Check.That(most is > 0 and < Spawning.MostCritters, $"A meadow keeps fewer than the whole purse ({most}).");
+        var play = new Play(Places(), 5, CrittersOnly).Spawning().Stand(MeadowEdge - 36 + 0.5, Row + 0.5);
+        GameSession s = play.Session;
+        int highest = 0;
+        for (int t = 0; t < 5 * 3600; t++)
+        {
+            s.Step();
+            int wings = s.Mobs.All.Count(m => m.Roaming && m.Kind.Id == Creatures.Motewing);
+            highest = Math.Max(highest, wings);
+            if (wings > most) Check.That(false, $"No more than {most} motewings roam at the meadow ({wings} at tick {t}).");
+        }
+        Console.WriteLine($"  critters: standing by a meadow five minutes, {highest} motewings at most, of a place's {most} and a purse of {Spawning.MostCritters}");
+        Check.Equal(most, highest, "The meadow fills to its share.");
+        string? refused = null;
+        try { _ = new SpawnRules(WorldTables.Game with { Spawns = [Spawns.All.First(r => r.Biome == "meadow") with { PlaceMost = 13 }] }, new BiomeRules(WorldTables.Game)); }
+        catch (InvalidOperationException e) { refused = e.Message; }
+        Check.That(refused?.Contains("round a place", StringComparison.Ordinal) == true, $"A place's share over its cap is refused: {refused}");
+    }
+
+    [Test]
     public static void TheTryAtAPlaceDrawsByTheStateAlone()
     {
         // The same world, walked to the meadow twice with the same luck: the same draws, the same critters.

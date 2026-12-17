@@ -47,7 +47,8 @@ public static class SavingTests
             s.Mobs.Spawn(Creatures.Mudhop, -2.5 * TS, -1.5 * TS);
             s.Player.Bag.Add(Items.Moss, 30);
         }
-        if (tick == GoFar) player.StandAt(7 * Chunk.Size * TS + 8, 3 * TS + 8);
+        // Eight chunks east: the start room and every creature that came round it (30 to 44 tiles off) are put away.
+        if (tick == GoFar) player.StandAt(8 * Chunk.Size * TS + 8, 3 * TS + 8);
         if (tick == ComeBack) player.StandAt(0.5 * TS, 0.5 * TS);
         var choice = new Mulberry32((uint)(tick / 30 * 7919 + 13));
         double moveX = choice.Below(3) - 1, moveY = choice.Below(3) - 1;

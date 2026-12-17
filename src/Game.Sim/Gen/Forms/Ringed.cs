@@ -5,9 +5,14 @@
 //      i · Step − ((n − 1) · Step) / 2 along the row, moved by up to Strays along it and across it, with a radius
 //      from Smallest to Largest. Every number is drawn before anything is decided. A tile is in a lobe of radius r
 //      if (2dx)² + (2dy)² < (2r + 1)²; the place is the tiles in any lobe.
-//   2. Depth. A tile's depth is one more than the fewest steps, each to any of its eight neighbours, to a tile outside
-//      the place. Band k takes the tiles whose depth lies in its span, the last the rest. So a band one tile deep joins
-//      along its sides, never only at its corners, and every band is one piece.
+//   2. Depth. A tile with a tile outside the place among its eight neighbours is 1 deep (its outline); any other is its
+//      distance from the outline, counted in thirds of a tile, 3 a step across or down and 4 a step corner to corner (a
+//      chamfer, in whole numbers), the outline itself 3, made whole tiles to the nearest. So a band in from a round
+//      outline is round, not a square or a plus (review 1, S1), and a band a tile deep is never skipped between two tiles
+//      side by side, whose distances differ by a step of 3 at most. Band k takes the tiles whose depth lies in its span, the last the rest. Where two tiles
+//      of a band meet only at their corners, the deeper of the two tiles beside both joins that band (an inner band
+//      giving up a tile, never an outer one), band by band from the outside in, until none does: so every band joins
+//      along its sides and is one piece, by construction.
 //   3. The rectangle is the place's box and a ring of '?' round it, where the cave stays.
 //   4. Doors. For each, a side of the box is drawn (a second door takes another side). Of the place's tiles in the
 //      outermost row or column on that side, the one nearest the side's middle is taken (the first in reading order of
@@ -61,7 +66,7 @@ public static class Ringed
             (int mx, int my) = across ? (along, aside) : (aside, along);
             (x0, y0, x1, y1) = (Math.Min(x0, mx - r), Math.Min(y0, my - r), Math.Max(x1, mx + r), Math.Max(y1, my + r));
         }
-        // The rectangle: the lobes' box and a ring of '?' round it (trimmed to the place's own box below).
+        // The rectangle: the lobes' box and a ring of '?' round it.
         int width = x1 - x0 + 3, height = y1 - y0 + 3;
         var inside = new bool[width * height];
         foreach ((int along, int aside, int r) in lobes)
@@ -73,45 +78,63 @@ public static class Ringed
                     if (4 * (x - mx) * (x - mx) + 4 * (y - my) * (y - my) < reach) inside[(y - y0 + 1) * width + (x - x0 + 1)] = true;
         }
 
-        // 2. Depth, by steps to any of eight neighbours, from the tiles at the outline.
+        // 2. Depth: the outline 1 deep, and within it the distance from the outline in thirds of a tile, by two sweeps of a
+        // chamfer.
+        const int Straight = 3, Corner = 4;
+        var distance = new int[width * height];
         var depth = new int[width * height];
-        var queue = new int[width * height];
-        int head = 0, tail = 0;
         for (int at = 0; at < inside.Length; at++)
-        {
-            if (!inside[at]) continue;
-            if (Outline(inside, width, at))
+            distance[at] = inside[at] && Outline(inside, width, at) ? Straight : int.MaxValue / 2;
+        for (int y = 1; y < height - 1; y++)
+            for (int x = 1; x < width - 1; x++)
             {
-                depth[at] = 1;
-                queue[tail++] = at;
+                int at = y * width + x;
+                if (!inside[at]) continue;
+                visited++;
+                distance[at] = Math.Min(Math.Min(distance[at], distance[at - 1] + Straight), Math.Min(distance[at - width] + Straight,
+                    Math.Min(distance[at - width - 1] + Corner, distance[at - width + 1] + Corner)));
             }
-        }
-        while (head < tail)
-        {
-            int at = queue[head++], ax = at % width, ay = at / width;
-            visited++;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    int next = (ay + dy) * width + ax + dx;
-                    if (!inside[next] || depth[next] != 0) continue;
-                    depth[next] = depth[at] + 1;
-                    queue[tail++] = next;
-                }
-        }
+        for (int y = height - 2; y >= 1; y--)
+            for (int x = width - 2; x >= 1; x--)
+            {
+                int at = y * width + x;
+                if (!inside[at]) continue;
+                visited++;
+                distance[at] = Math.Min(Math.Min(distance[at], distance[at + 1] + Straight), Math.Min(distance[at + width] + Straight,
+                    Math.Min(distance[at + width + 1] + Corner, distance[at + width - 1] + Corner)));
+                depth[at] = (distance[at] + 1) / Straight;
+            }
+        var queue = new int[width * height];
 
-        // Each tile's band, and its letter.
+        // Each tile's band, joined where two of a band meet only at their corners; and its letter.
         RingBand[] bands = rule.Bands;
         var band = new int[width * height];
         var letters = new char[width * height];
         for (int at = 0; at < inside.Length; at++)
         {
-            letters[at] = Letters.Keep;
             band[at] = -1;
-            if (!inside[at]) continue;
-            band[at] = BandOf(bands, depth[at]);
-            letters[at] = bands[band[at]].Letter;
+            if (inside[at]) band[at] = BandOf(bands, depth[at]);
         }
+        for (int k = 0; k < bands.Length - 1; k++)
+            for (bool joined = true; joined;)
+            {
+                joined = false;
+                for (int at = 0; at < inside.Length; at++)
+                {
+                    if (band[at] != k) continue;
+                    foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(1, 1), (-1, 1), (1, -1), (-1, -1)])
+                    {
+                        int corner = at + dy * width + dx, beside = at + dx, below = at + dy * width;
+                        if (band[corner] != k || band[beside] == k || band[below] == k) continue;
+                        int join = depth[beside] >= depth[below] ? beside : below, other = join == beside ? below : beside;
+                        if (band[join] <= k) join = other;
+                        if (band[join] <= k) continue;
+                        band[join] = k;
+                        joined = true;
+                    }
+                }
+            }
+        for (int at = 0; at < inside.Length; at++) letters[at] = band[at] < 0 ? Letters.Keep : bands[band[at]].Letter;
 
         // What each letter is to feet: kept for the doors and the guard.
         var meaning = new Dictionary<char, Footing>();

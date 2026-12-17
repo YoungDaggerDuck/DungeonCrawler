@@ -87,6 +87,19 @@ As m14 built it, the director could not keep a small place alive, for two reason
   times `CallLevel` (0.7), and not under `AmbientFloor`. The simulation says nothing and draws nothing for it.
   `SoundNames` takes every creature's call, so the library and the table are read both ways.
 
+### Review 1
+
+- **A place keeps its share of the purse.** Standing still near a meadow, all twelve critters could come there. Now a
+  line of a place may say `PlaceMost`: the most of its kind that may roam within `Spawning.PlaceReach` (24 tiles,
+  about half a meadow's length) of the place. `Holds` asks it and `Bring` cuts a group to it; `SpawnRules` refuses one
+  under 0 or over the cap. Six wings at a meadow, five in a grove, three mudhops at a pond or a skywell; the purse
+  stays 12, so three places near can each have theirs (seed 1 by mossdeep: 5, 5 and 2).
+- **Motewings read as living things.** At game size the pale moths read as white flowers. Their wings are now sky
+  blue deepening to their edge, over a dark body: a colour no flower of a meadow has. With the hover over their shadow,
+  the bob and the wings beating twelve times a second, a window shows them as creatures (`meadow-alive.png`).
+- **The walk-in counts what a window shows** (from step 19), and the rolls stand: 177 walks of 200 see motewings on
+  the way to a meadow's middle (3.5 at once at the most, on the mean), 184 see mudhops on arriving at a pond.
+
 ## Consequences
 
 - `CritterTests`: a sword swung through a motewing lands nothing; a mudhop beside the player for a minute stays idle;
@@ -107,6 +120,6 @@ As m14 built it, the director could not keep a small place alive, for two reason
   seconds, out of step with another's; a mudhop standing is on the ground and moving hops no higher than 3; a mudhop
   within hearing calls once a wait (15 times in 120 s at a wait of 8.2 s), one past hearing never, no voice gives
   way, the session's hash and chance are untouched, and frames of it make nothing.
-- A player standing still near a place may see the critters' whole purse come there (seed 1 by mossdeep's meadow: 12
-  in five minutes) and stay, since they are let go only past 48 tiles. The crowd keeps them spread. Whether that is too
-  many is the owner's to judge.
+- A player standing still near a place sees its share come there and stay, since they are let go only past 48 tiles
+  (`CritterSpawnTests.APlaceTakesNoMoreThanItsShareOfThePurse`: six at a meadow in five minutes, never seven).
+  Whether that is too many or too few is the owner's to judge.

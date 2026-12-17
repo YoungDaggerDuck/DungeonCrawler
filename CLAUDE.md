@@ -94,7 +94,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   chips, which grow back in some minutes unless cleared with a new press. Moss held is planted on earth or loam, and
   grows into a glowcap in 5 to 8 minutes (`/time pass 8m` to wait). Enter (or /)
   opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
-  `/go barrow` to the nearest barrow, `/go -83 112` near a place in tiles, `/go start` back; `/felt` says which biome is felt where you stand, and how strongly). Escape shuts what is open, else pauses (and saves);
+  `/go barrow` to the nearest barrow, `/go meadow`, `/go grove`, `/go skywell`, `/go pond` or `/go glade` to the nearest
+  natural place, `/go -83 112` near a place in tiles, `/go start` back; `/felt` says which biome is felt where you stand, and how strongly). Escape shuts what is open, else pauses (and saves);
   the pause menu turns the music and the sounds up (a click) or down (the right button); leave for the title
   or quit from it, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
@@ -217,9 +218,13 @@ files that show them. A new pattern is written into it in the same pull request.
   `ShownAt`.
 - **Daylight is no stamp** (decision 0072). Ground open to the sky (`TileKind.Sky`, `Tiles.IsSky`) takes the day in
   `LightField.AddDaylight` by its depth under the opening (`SkyDepth`), from the numbers in `Rendering/Daylight.cs`;
-  the bounce spills it over the ground round it. Sky is read from the ground alone, `Daylight.Deep` tiles past the
-  field, so a wall on sky ground leaves the sky open; the field begins `WorldRenderer.LightMargin` (4) tiles past what
-  can show, so a tile's light is the same in any view. The simulation takes sky ground for lit at once (`Census.Lit`).
+  the ground round an opening takes the rim's day halved a tile out, for three tiles, laid after the bounce. Both
+  distances are a chamfer in thirds of a tile (3 across, 4 corner to corner, `LightField.Straight`, `Corner`), so a
+  place is lit round, never as a diamond; the one outside goes round walls. Sky and walls are read from the ground
+  alone, `Daylight.Deep` tiles past the field, so a wall on sky ground leaves the sky open; the field begins
+  `WorldRenderer.LightMargin` (4) tiles past what can show, so a tile's light is the same in any view
+  (`DaylightTests.ATilesDaylightIsTheSameWhicheverViewShowsIt` fails at any margin under 4). The simulation takes sky
+  ground for lit at once (`Census.Lit`).
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
@@ -342,11 +347,14 @@ files that show them. A new pattern is written into it in the same pull request.
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands; one that gives light (the lily) is in the
   chunk's `Lights` all the same, its halo where its glow lies in its tile (`ObjectArt.Halo`, decision 0076). It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. A kind may have several designs and be mirrored
-  (`ObjectArt.Designs`, `Mirrors`): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place and a
-  chessboard as the ground's details are, so two side by side never match; ask it, never work it out again. What stands
+  (`ObjectArt.Designs`, `Mirrors`): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place, for a kind
+  strewn side by side (`ObjectArt.SideBySide`: flowers, stems) by a chessboard as the ground's details are, so two side by
+  side never match, for any other from all its designs alike; ask it, never work it out again. What stands
   may have frames by the clock too (`WorldRenderer.ObjectFrame`: a flame's, and a tree's crown swaying a pixel either
   way, `ObjectArt.Sways`, decision 0076, held still by `Look.CrownsSway`); trees have designs but are never mirrored,
-  which would light them from the upper right (`ObjectArt.Trees.cs`). A blossom tree's petals fall in the standing pass,
+  which would light them from the upper right (`ObjectArt.Trees.cs`), nor is what else stands in a place (a bush, a
+  boulder, tall grass, a fanleaf: `ObjectArt.Places.cs`); the lab's `no-mirrored-halves` fails a tree or plant built of
+  mirrored halves. A blossom tree's petals fall in the standing pass,
   placed by the clock alone (`ObjectArt.PetalAt`), on the base line of where they land. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
   and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water and `=` spring water, `_` silt
@@ -354,9 +362,9 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 61** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
+- **Generation is version 62** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
-  the table (a broad place may find no room: a glade in 199 first areas of 200) and joined to its passages, and two gates at
+  the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, where mossbacks come) and cinderways (narrow ways in basalt over ash, by a ridged
   field: dark, where cinderbacks come) in four sectors, joined by the ring's own ways (`Zone.Ways`), which cross its
@@ -415,7 +423,8 @@ files that show them. A new pattern is written into it in the same pull request.
   conditions hold (felt biome, ground, wall beside, `Census.Lit`, distance from the centre, wait, structure, cap,
   crowd) and whose roll passes brings its creature, `Roaming` (saved and hashed). Caps count every roaming creature of
   the kind in the world; there are two purses (decision 0074), `Most` (10) for every roaming creature but critters and
-  `MostCritters` (12) for critters, and a line's crowd counts only its own sort. A line of a place names its grounds,
+  `MostCritters` (12) for critters, and a line's crowd counts only its own sort; a line of a place keeps at most its
+  `PlaceMost` of its kind within `Spawning.PlaceReach` (24) of the place, so no place takes the whole purse. A line of a place names its grounds,
   and if a beat's tries brought nothing, one more is aimed at them (`Spawning.Aimed.cs`: a chunk of the band's square
   whose census counts them, then a tile of it), counted by `Spawning.Aimed`. A beat that no line could pass (wait,
   cap, purse, no chunk within `Far` felt as its biome, or for a line of a place none counting its grounds) draws
@@ -428,12 +437,13 @@ files that show them. A new pattern is written into it in the same pull request.
   whole). The name of a felt biome come into shows at the top after a second there (`Ui/PlaceName.cs`, in
   `Layout.Covers` and `Layout.Parts`); a world begun is not named. Its song (`BiomeKind.Song`, "" for the cave's)
   plays as the name settles (`PlaceName.Biome`, `Music.For`); a song a biome names must be in `Music.Songs`. Daylight's
-  (`Music.Daylight.cs`, F major at the cave's pulse) is the meadow's, the grove's and the skywell's; both change within 9
-  tiles of the rim of the sky (`PlaceNameTests`).
+  (`Music.Daylight.cs`, F major at the cave's pulse) is the meadow's, the grove's and the skywell's; both change within about 9
+  tiles of the rim of the sky, 9.5 leaving by a door, whose sill is grass (`PlaceNameTests`).
 - **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
   grown over a grid of slots by `GrownRule`, the warren; pieces joined at their doors, `StructurePiece`, the
-  barrow; or a natural place grown in rings, `RingedRule`, decision 0070: lobes in a row, bands from the outline in,
-  things strewn, its floor its outermost band feet stand on, `StructureRules.Across` its true bound), its letters
+  barrow; or a natural place grown in rings, `RingedRule`, decision 0070: lobes in a row, bands from the outline in by a
+  round depth (a chamfer, two tiles of a band meeting only at a corner joined), things strewn, its floor its outermost
+  band feet stand on, `StructureRules.Across` its true bound, no island inside water), its letters
   and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
   gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the
   `Lay` pass stamps every placed structure into each chunk it touches, after the plan's torches and before the start

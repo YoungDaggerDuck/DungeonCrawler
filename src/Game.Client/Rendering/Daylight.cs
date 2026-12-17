@@ -5,7 +5,7 @@
 //   Under the opening's rim the sky is narrow, and the light is Shade: a cool sky blue at about a third of full day.
 //   From Deep tiles in, it is Sun, a warm white, full day: the art is painted as it looks in full light.
 //   Between, a step at a time. A slow field of noise moves over it by the clock: cloud shadow passing over grass.
-//   The bounce the field does anyway carries the rim's blue a few tiles out onto the ground round an opening.
+//   Round an opening the rim's blue falls off by half a tile out, for Deep tiles (LightField.AddDaylight).
 
 using Engine.Graphics;
 
@@ -32,10 +32,11 @@ public static class Daylight
     public const double DriftTiles = 9, DriftSpeed = 1 / 3.0;
 
     /// <summary>
-    /// The day at a sky tile of a depth (1 under the rim to Deep and more in the open), by the clock, as numbers from 0 to
-    /// 1: the rim's blue to the sun's white, times the strength and the cloud shadow passing over the place.
+    /// The day at a sky tile of a depth in tiles (1 under the rim to Deep and more in the open, between for a tile whose
+    /// nearest ground not under the sky is corner to corner), by the clock, as numbers from 0 to 1: the rim's blue to the
+    /// sun's white, times the strength and the cloud shadow passing over the place.
     /// </summary>
-    public static (float R, float G, float B) At(int depth, int x, int y, double clock)
+    public static (float R, float G, float B) At(double depth, int x, int y, double clock)
     {
         double t = Math.Clamp((depth - 1) / (double)(Deep - 1), 0, 1);
         double drift = 1 - Drift * Engine.Noise.VNoise((x + 0.5 + clock * DriftSpeed) / DriftTiles, (y + 0.5) / DriftTiles, 0xDA71);

@@ -36,10 +36,11 @@ public static class CreatureArt
         { 'k', "#3e1e24" }, { 'K', "#64282a" }, { 'E', Palette.Flame[3] },
     };
 
-    // The motewing's (decision 0074): pale wings with a warm edge, a small brown body.
+    // The motewing's (decision 0074): sky-blue wings deepening to their edge and a dark body, a colour no flower of a
+    // meadow has, so that over the grass it reads as something alive and not as a white bloom (review 1).
     static readonly IReadOnlyDictionary<char, Rgba> MotewingPal = new Pal
     {
-        { 'W', "#f2ead0" }, { 'w', "#d8c892" }, { 'v', "#b0965e" }, { 'b', "#6e4a38" }, { 'B', "#8a5e44" },
+        { 'W', Palette.Cloth[4] }, { 'w', Palette.Cloth[3] }, { 'v', Palette.Cloth[2] }, { 'b', "#3c2a44" }, { 'B', "#5e4256" },
     };
 
     // The mudhop's: an olive back lit on top, a pale belly, dark rims round pale eyes that catch the light.

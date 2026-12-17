@@ -66,6 +66,11 @@ public static class Tiles
     public const ushort Reeds = 34;
     public const ushort PaleLily = 35;
     public const ushort Greatfern = 36;
+    public const ushort LeafTree = 37;
+    public const ushort Bush = 38;
+    public const ushort Boulder = 39;
+    public const ushort TallGrass = 40;
+    public const ushort Fanleaf = 41;
 
     public static readonly TileKind[] All =
     [
@@ -138,6 +143,14 @@ public static class Tiles
         new() { Id = PaleLily, Name = "pale-lily", Title = "Pale lily", Layer = TileLayer.Object, Family = "leaf", Flat = true, Light = new LightKind(4, new Rgba(150, 215, 200)) },
         // The skywell's tree: a short scaled trunk and arching fronds. It stands for ever.
         new() { Id = Greatfern, Name = "greatfern", Title = "Greatfern", Layer = TileLayer.Object, Family = "bough", Blocks = true },
+        // What stands in a meadow, sparse, so that it reads as open land and not a lawn (review 1): a lone tree in leaf, a
+        // low bush (shots fly over it), a boulder, and clumps of tall grass a figure walks through. All stand for ever.
+        new() { Id = LeafTree, Name = "leaf-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true },
+        new() { Id = Bush, Name = "bush", Title = "Bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true },
+        new() { Id = Boulder, Name = "boulder", Title = "Boulder", Layer = TileLayer.Object, Family = "stone", Blocks = true },
+        new() { Id = TallGrass, Name = "tall-grass", Title = "Tall grass", Layer = TileLayer.Object, Family = "leaf" },
+        // The skywell's own plant at the water's edge: broad fans of leaf on short stems, walked through.
+        new() { Id = Fanleaf, Name = "fanleaf", Title = "Fanleaf", Layer = TileLayer.Object, Family = "leaf" },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

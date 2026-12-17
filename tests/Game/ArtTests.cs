@@ -102,6 +102,18 @@ public static class ArtTests
             }
         Check.Equal(ObjectArt.Pictures(Tiles.Flowers), used.Count, "Every design of flowers is used, as it is and mirrored.");
 
+        // Trees are never side by side: each design comes as often as the next over a field (review 1, S5), and a bare
+        // tree shows the design the tree in bloom at its place showed.
+        var trees = new int[ObjectArt.TreeDesigns];
+        for (int y = -100; y < 100; y++)
+            for (int x = -100; x < 100; x++)
+            {
+                int design = ObjectArt.PictureAt(Tiles.BlossomTree, x, y, 0) / ObjectArt.Frames(Tiles.BlossomTree);
+                trees[design]++;
+                if (x % 17 == 0) Check.Equal(design, ObjectArt.PictureAt(Tiles.BareTree, x, y, 0), $"The bare tree at ({x}, {y}) shows the design of the tree in bloom there.");
+            }
+        Check.That(trees.All(n => Math.Abs(n - 40_000.0 / trees.Length) < 0.03 * 40_000), $"Each design of tree is a third of a field ({string.Join(", ", trees)}).");
+
         // A flower at a wall's foot lies in its shadow as the floor does: each pixel stays of its own ramp, a step or two down.
         World world = new TextMap("eee", "e^e", "^^^").ToWorld();
         world.SetTile(TileLayer.Object, 1, 1, Tiles.Flowers);

@@ -93,6 +93,20 @@ public static class DaylightTests
         Check.Near(edge * 0.25, field.FloorOf(6, 4).B, 1e-6, "Two outside, a quarter.");
         Check.Near(edge * 0.125, field.FloorOf(5, 4).B, 1e-6, "Three outside, an eighth.");
         Check.Equal(0f, field.FloorOf(4, 4).B, "Four outside, none.");
+        // Round, not a diamond (review 1, S1): a tile out from the opening's corner, corner to corner, is a third of a step
+        // nearer than two steps across and down, and takes the rim's day halved a step and a third.
+        Check.Near(Daylight.At(1, 7, 0, 0).B * Math.Pow(0.5, 4 / 3.0), field.FloorOf(7, 0).B, 1e-5, "Out from the opening's corner the day falls off as from a round edge.");
+        Check.That(field.FloorOf(7, 0).B > field.FloorOf(6, 4).B, "More than two steps out across.");
+
+        // Between two walls that meet at a corner, no day passes.
+        World corner = Field(12, 7, (x, y) => x is >= 6 && y is >= 3 ? '^' : '"', (1, 1)).ToWorld();
+        corner.SetTile(TileLayer.Wall, 4, 3, Tiles.StoneWall);
+        corner.SetTile(TileLayer.Wall, 5, 2, Tiles.StoneWall);
+        corner.SetTile(TileLayer.Wall, 5, 1, Tiles.StoneWall);
+        corner.SetTile(TileLayer.Wall, 3, 3, Tiles.StoneWall);
+        LightField cornerLit = Lit(corner, 0, 0, 12, 7);
+        Check.That(cornerLit.FloorOf(5, 3).B > 0, "Beside the sky the day lies.");
+        Check.Equal(0f, cornerLit.FloorOf(4, 2).B, "Through the corner where two walls meet it does not pass.");
 
         // A wall takes none of the day.
         World walled = Opening.ToWorld();
@@ -153,27 +167,32 @@ public static class DaylightTests
     [GpuTest]
     public static void ATilesDaylightIsTheSameWhicheverViewShowsIt(Renderer2D renderer)
     {
-        // Two views that share a column of tiles at their edges; just past one of them a field of sky whose day spills by
-        // the bounce onto the shared tiles. With a margin of one tile the view that does not hold the sky would see them
-        // darker.
-        TextMap map = Field(48, 12, (x, y) => x is >= 26 and < 34 && y is >= 2 and < 10 ? '^' : '"', (4, 6));
+        // Two views that share a column of tiles; past the west one, a field of sky whose day spills by the bounce, three
+        // steps at a half, back towards it. The west view can show tiles 0 to 25 (WorldRenderer: Floor(Right / TS) + 1),
+        // and what it shows at the east edge of tile 25 blends tile 26. The sky begins at 29: tile 26 is lit only by the
+        // bounce from 29, three steps away, so the west view's field must hold tile 29, four past what it shows. That is
+        // the light's margin (WorldRenderer.LightMargin, 4): with any margin under 4 the west view would show the shared
+        // edge darker than the east view, which holds the sky inside it. (Placed by number, not from the constant, so
+        // that a smaller margin fails here.)
+        const int LastShown = 25, SkyFrom = LastShown + 4;
+        TextMap map = Field(56, 12, (x, y) => x is >= SkyFrom and < SkyFrom + 8 && y is >= 2 and < 10 ? '^' : '"', (4, 6));
         World world = map.ToWorld();
         var art = new ArtLibrary();
         using var worldRenderer = new WorldRenderer(world, renderer, art);
-        var west = new View(24 * TS, 12 * TS, 1, 0, 0);       // tiles 0 to 23: the sky begins three past its east edge
-        var east = new View(24 * TS, 12 * TS, 1, 22 * TS, 0); // tiles 22 to 45: the sky inside it
+        var west = new View(24 * TS, 12 * TS, 1, 0, 0);       // shows tiles 0 to 25; the sky begins four past
+        var east = new View(24 * TS, 12 * TS, 1, 22 * TS, 0); // tiles 21 to 47: the sky inside it
         using var canvas = new GpuCanvas(renderer, 24 * TS, 12 * TS, depth: true);
-        var westLight = new float[12];
+        var westLight = new Rgba[12];
         renderer.Begin(canvas);
         worldRenderer.Draw(west, 0, []);
         renderer.End();
-        for (int y = 0; y < 12; y++) westLight[y] = worldRenderer.Light.FloorOf(23, y).B;
+        for (int y = 0; y < 12; y++) westLight[y] = worldRenderer.Light.ShownAt(LastShown + 1.0, y + 0.5);
         renderer.Begin(canvas);
         worldRenderer.Draw(east, 0, []);
         renderer.End();
         for (int y = 0; y < 12; y++)
-            Check.Equal(worldRenderer.Light.FloorOf(23, y).B, westLight[y], $"The day spilt onto ({23}, {y}) is the same in both views.");
-        Check.That(westLight[5] > 0, "Some day spills onto the shared tiles.");
+            Check.Equal(worldRenderer.Light.ShownAt(LastShown + 1.0, y + 0.5), westLight[y], $"The day shown at the east edge of tile ({LastShown}, {y}) is the same in both views.");
+        Check.That(westLight[5].B > 0, "Some day spills that far.");
     }
 
     [GpuTest]

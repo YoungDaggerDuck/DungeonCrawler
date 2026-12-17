@@ -41,4 +41,5 @@ public sealed record SpawnLine
     public int OneIn => Rule.OneIn;
     public int Cap => Rule.Cap;
     public int Crowd => Rule.Crowd;
+    public int PlaceMost => Rule.PlaceMost;
 }

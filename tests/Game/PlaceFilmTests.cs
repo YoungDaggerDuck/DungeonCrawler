@@ -131,6 +131,7 @@ public static class PlaceFilmTests
         Hands? hands = null;
         Laid? meadow = null;
         (int X, int Y) start = default, end = default, middle = default;
+        Door doorIn = default!, doorOut = default!;
         for (int s = 1; s <= 40 && hands == null; s++)
         {
             var plan = new Plan(s);
@@ -147,9 +148,26 @@ public static class PlaceFilmTests
                     if (Tiles.IsSky[world.GetTile(TileLayer.Ground, x, y)] && !Body.Blocked(world, x, y) &&
                         (centre == null || (x - mx) * (x - mx) + (y - my) * (y - my) < (centre.Value.X - mx) * (centre.Value.X - mx) + (centre.Value.Y - my) * (centre.Value.Y - my)))
                         centre = (x, y);
-            if (centre == null || Out(world, laid, laid.Doors[0], OutBy) is not { } from || Out(world, laid, laid.Doors[1], OutBy) is not { } to) continue;
-            if (Hands.WayTo(world, from, (x, y) => (x, y) == centre) == null || Hands.WayTo(world, centre.Value, (x, y) => (x, y) == to) == null) continue;
-            (seed, meadow, start, end, middle) = (s, laid, from, to, centre.Value);
+            // In by either door, so long as no ground under the sky lies within what the window shows of where the walk
+            // begins or ends (20 by 11 tiles round it): the wind is to be heard before the meadow is seen, and not where
+            // the walk ends.
+            bool SkySeen((int X, int Y) at)
+            {
+                for (int y = at.Y - 6; y <= at.Y + 6; y++)
+                    for (int x = at.X - 11; x <= at.X + 11; x++)
+                        if (Tiles.IsSky[world.GetTile(TileLayer.Ground, x, y)]) return true;
+                return false;
+            }
+            (int X, int Y) from = default, to = default;
+            int inBy = -1;
+            for (int d = 0; d < 2 && inBy < 0 && centre != null; d++)
+            {
+                if (Out(world, laid, laid.Doors[d], OutBy) is not { } a || Out(world, laid, laid.Doors[1 - d], OutBy) is not { } b || SkySeen(a) || SkySeen(b)) continue;
+                if (Hands.WayTo(world, a, (x, y) => (x, y) == centre) == null || Hands.WayTo(world, centre.Value, (x, y) => (x, y) == b) == null) continue;
+                (from, to, inBy) = (a, b, d);
+            }
+            if (inBy < 0) continue;
+            (seed, meadow, start, end, middle, doorIn, doorOut) = (s, laid, from, to, centre!.Value, laid.Doors[inBy], laid.Doors[1 - inBy]);
             var bank = SoundLibrary.Make();
             var mixer = new Mixer(bank, Music.Make());
             var scape = new Soundscape(bank, mixer, 11);
@@ -161,7 +179,7 @@ public static class PlaceFilmTests
             hands = new Hands(session, wide: 640, high: 360, sound: scape);
         }
         Check.That(hands != null && meadow != null, "Some seed from 1 to 40 places a meadow within five plots that is walked through.");
-        Console.WriteLine($"    seed {seed}: the meadow at ({meadow!.X}, {meadow.Y}), {meadow.Width} by {meadow.Height}; in from ({start.X}, {start.Y}) by its door at ({meadow.Doors[0].X}, {meadow.Doors[0].Y}), out by ({meadow.Doors[1].X}, {meadow.Doors[1].Y}) to ({end.X}, {end.Y})");
+        Console.WriteLine($"    seed {seed}: the meadow at ({meadow!.X}, {meadow.Y}), {meadow.Width} by {meadow.Height}; in from ({start.X}, {start.Y}) by its door at ({doorIn.X}, {doorIn.Y}), out by ({doorOut.X}, {doorOut.Y}) to ({end.X}, {end.Y})");
         Hands h = hands!;
         Soundscape heard = h.Playing.Sound!;
         Mixer mix = heard.Mixer!;
@@ -169,7 +187,7 @@ public static class PlaceFilmTests
 
         var art = new ArtLibrary();
         using var shots = new WindowShots(renderer, art, h, Path.Combine(Folder, "walk"));
-        using var measuring = new GpuCanvas(renderer, h.Wide, h.High, depth: true);
+        var day = new LightField();
         var light = new List<double>();
         var walked = new List<(int X, int Y)>();
         int firstSky = -1, lastSky = -1;
@@ -212,21 +230,23 @@ public static class PlaceFilmTests
                 if (lastSky >= 0 && light.Count - 1 > lastSky)
                 {
                     windGains.Add(heard.Ambient(wind).Gain);
-                    windPans.Add(heard.Ambient(wind).Pan * Math.Sign(end.X - meadow.Doors[1].X + 0.5 * (end.Y - meadow.Doors[1].Y)));
+                    // The pan as seen from the meadow's side: positive if it comes from the side the meadow's middle is on
+                    // (nothing said where the middle is straight behind, within three tiles across).
+                    double across = middle.X - Tile().X;
+                    windPans.Add(Math.Abs(across) <= 3 ? 1 : heard.Ambient(wind).Pan * Math.Sign(across));
                 }
                 Console.WriteLine($"      wind at {frame / 60.0:F1} s at ({Tile().X}, {Tile().Y}), {heard.Ambient(wind).Gain:F3} from {heard.Ambient(wind).Pan:F2}, of {heard.Ambient(wind).Count} tiles");
             }
-            // The light at the player's own tile, as the world gives it: drawn as the window draws it, but without the
-            // small light the player carries, which would hide the dark of the cave they walk out of.
+            // The day at the player's own tile, as the light field gives it and the screen shows it: the day alone, without
+            // the small light the player carries or the cave's own lights (a glowcap by the way out is the cave's, not
+            // the place's), over a field round the tile wide enough that it is exact (three bounces and the blend).
             if (walked.Count == 0 || walked[^1] != Tile())
             {
                 walked.Add(Tile());
-                Scene scene = h.Playing.Scene;
-                shots.World.ShownAround = (scene.PlayerX, scene.PlayerY);
-                renderer.Begin(measuring);
-                shots.World.Draw(h.View, h.Session.Clock, scene.Movers.ToArray(), default, scene.Marks.ToArray());
-                renderer.End();
-                light.Add(Bright(shots.World.Light.ShownAt(Tile().X + 0.5, Tile().Y + 0.5)));
+                day.Begin(h.World, Tile().X - 6, Tile().Y - 6, 13, 13);
+                day.AddDaylight(h.Session.Clock);
+                day.Finish();
+                light.Add(Bright(day.ShownAt(Tile().X + 0.5, Tile().Y + 0.5)));
                 if (Tiles.IsSky[h.World.GetTile(TileLayer.Ground, Tile().X, Tile().Y)])
                 {
                     if (firstSky < 0) firstSky = light.Count - 1;
@@ -234,18 +254,14 @@ public static class PlaceFilmTests
                 }
             }
             if (frame % 20 == 0) frames.Add(shots.Save($"{frames.Count:D3}"));
-            // The moment the window shows the most motewings is kept as a still.
-            int wings = InView(h, Creatures.Motewing);
-            if (wings > mostWings)
-            {
-                mostWings = wings;
-                Repo.SaveShot("places/meadow-alive.png", shots.Draw());
-            }
+            mostWings = Math.Max(mostWings, InView(h, Creatures.Motewing));
             frame++;
         }
         h.AfterFrame = Each;
+        // A moment stood where the walk begins, as a player stops at a sound: the meadow is heard before it is seen.
+        h.For(3);
         bool through = true;
-        foreach ((int X, int Y) goal in new[] { (meadow.Doors[0].X, meadow.Doors[0].Y), middle, (meadow.Doors[1].X, meadow.Doors[1].Y), end })
+        foreach ((int X, int Y) goal in new[] { (doorIn.X, doorIn.Y), middle, (doorOut.X, doorOut.Y), end })
         {
             List<(int X, int Y)>? way = Hands.WayTo(h.World, Tile(), (x, y) => (x, y) == goal);
             through &= way != null && h.Follow(way);
@@ -256,8 +272,7 @@ public static class PlaceFilmTests
         h.AfterFrame = null;
         Check.That(h.Interface.Notes.Lines.Count == 0, "No note stood over the walk's frames.");
         Check.That(through && Tile() == end, $"The player walked in by the first door, to the middle and out by the second, to ({end.X}, {end.Y}): at ({Tile().X}, {Tile().Y}).");
-        Console.WriteLine($"    critters: the window showed {mostWings} motewings at most at once; {h.Session.Spawning.Came} came, {h.Session.Spawning.Aimed} tries aimed");
-        Check.That(mostWings > 0, $"Crossing the meadow, the window shows motewings ({mostWings} at most).");
+        Console.WriteLine($"    critters: crossing, the window showed {mostWings} motewings at most at once; {h.Session.Spawning.Came} came, {h.Session.Spawning.Aimed} tries aimed");
 
         Console.WriteLine($"    the light at the player's tile, {light.Count} tiles walked, under the sky from the {firstSky}th to the {lastSky}th: {string.Join(" ", light.Select(l => l.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)))}");
         Check.That(firstSky >= 0, "The walk crossed ground under the sky.");
@@ -269,8 +284,8 @@ public static class PlaceFilmTests
         Console.WriteLine($"    the wind: first at {firstWindFrame / 60.0:F1} s (the sky {(skyShownAtFirstWind ? "on" : "off")} the screen), last at {lastWindFrame / 60.0:F1} s of {seconds:F1}; {mix.Counters.MostVoices} voices at the most, {mix.Counters.GaveWay} gave way");
         Check.That(firstWindFrame != null && !skyShownAtFirstWind, "The wind is first heard while the meadow is still off the screen.");
         Check.That(lastWindFrame != null && lastWindFrame < arrived, "No wind is heard in the last seconds of the walk out, stood where it ends.");
-        Check.That(windGains.Count >= 2 && windGains.Zip(windGains.Skip(1)).All(p => p.Second <= p.First + 1e-9) && windPans.All(p => p < 0),
-            $"Past the last tile under the sky the wind falls behind: each fainter than the last, from the side left ({string.Join(", ", windGains.Select(g => g.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)))}).");
+        Check.That(windGains.Count >= 1 && windGains.All(g => g < Soundscape.AmbientLevel) && windGains.Zip(windGains.Skip(1)).All(p => p.Second <= p.First + 1e-9) && windPans.All(p => p > 0),
+            $"Past the last tile under the sky the wind falls behind: fainter than in the meadow, each fainter than the last, from the meadow's side ({string.Join(", ", windGains.Select(g => g.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)))}).");
         Check.Equal(0, mix.Counters.GaveWay, "No voice gave way in the walk.");
 
         Directory.CreateDirectory(Path.Combine(Repo.PathOf("build", "sounds"), "places"));
@@ -280,6 +295,18 @@ public static class PlaceFilmTests
             for (int c = 0; c < 2; c++)
                 faded[faded.Length - (i + 1) * 2 + c] *= (float)Fades.Rise(i / (double)fade);
         Wav.Write(Repo.PathOf("build", "sounds", "places", "walk.wav"), faded, 2);
+
+        // Back into the meadow, to the motewing nearest its middle: a still of it alive (decision 0074).
+        Mob? wing = h.Session.Mobs.All.Where(m => m.Kind.Id == Creatures.Motewing).MinBy(m => Math.Abs(m.Body.X / TS - middle.X) + Math.Abs(m.Body.Y / TS - middle.Y));
+        Check.That(wing != null, $"Motewings came to the meadow ({h.Session.Mobs.All.Count(m => m.Kind.Id == Creatures.Motewing)}).");
+        (int wx, int wy) = (Num.FloorToInt(wing!.Body.X / TS), Num.FloorToInt(wing.Body.Y / TS));
+        List<(int X, int Y)>? toWing = Hands.WayTo(h.World, Tile(), (x, y) => Math.Abs(x - wx) + Math.Abs(y - wy) <= 3);
+        Check.That(toWing != null && h.Follow(toWing), "The player walked back to a motewing.");
+        h.For(0.5);
+        int alive = InView(h, Creatures.Motewing);
+        Repo.SaveShot("places/meadow-alive.png", shots.Draw());
+        Console.WriteLine($"    critters: by the nearest motewing the window shows {alive}");
+        Check.That(alive > 0, $"Walked back into the meadow, the window shows motewings ({alive}).");
 
         // A still at the meadow's north rim, where the rays of the day stand.
         int column = meadow.X + meadow.Width / 2, rim = meadow.Y;

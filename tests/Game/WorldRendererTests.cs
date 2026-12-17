@@ -411,9 +411,9 @@ public static class WorldRendererTests
         Check.That(apart, "Two trees side by side sway out of step.");
 
         // Every frame of every design: the same trunk under its crown, the crown a pixel across from frame to frame.
-        var sheet = new PixelCanvas(ObjectArt.TreeDesigns * (ObjectArt.TreeWidth + 4) * 2 + 4, (ObjectArt.TreeHeight + 4) * (ObjectArt.SwayFrames + 1) + 4);
+        var sheet = new PixelCanvas((2 * ObjectArt.TreeDesigns + 1) * (ObjectArt.TreeWidth + 4) + 4, (ObjectArt.TreeHeight + 4) * (ObjectArt.SwayFrames + 1) + 4);
         sheet.Fill(Rgba.Hex("#5caa3f"));
-        foreach (ushort kind in new[] { Tiles.BlossomTree, Tiles.Greatfern })
+        foreach (ushort kind in new[] { Tiles.BlossomTree, Tiles.LeafTree, Tiles.Greatfern })
         {
             int designs = ObjectArt.Designs(kind);
             for (int d = 0; d < designs; d++)
@@ -427,7 +427,7 @@ public static class WorldRendererTests
                         for (int x = 0; x < p.Width; x++)
                             Check.That(p.Colour.GetPacked(x, y) == middle.Colour.GetPacked(x, y), $"Frame {f} of design {d} of the {Tiles.Of(kind).Name} has the same trunk foot ({x}, {y}).");
                     if (f != 1) Check.That(!Pixels.Equal(p.Colour, middle.Colour), $"Frame {f} of design {d} of the {Tiles.Of(kind).Name} moves its crown.");
-                    int col = kind == Tiles.BlossomTree ? d : ObjectArt.TreeDesigns + d;
+                    int col = kind == Tiles.BlossomTree ? d : kind == Tiles.LeafTree ? ObjectArt.TreeDesigns + d : 2 * ObjectArt.TreeDesigns;
                     sheet.DrawImage(p.Colour, 4 + col * (ObjectArt.TreeWidth + 4), 4 + f * (ObjectArt.TreeHeight + 4));
                 }
             }
@@ -435,6 +435,25 @@ public static class WorldRendererTests
         for (int d = 0; d < ObjectArt.TreeDesigns; d++)
             sheet.DrawImage(ObjectArt.Paint(Tiles.BareTree, d).Colour, 4 + d * (ObjectArt.TreeWidth + 4), 4 + ObjectArt.SwayFrames * (ObjectArt.TreeHeight + 4));
         Repo.SaveShot("places/trees.png", Pixels.Enlarged(sheet, 4));
+
+        // What stands in a meadow and at a skywell's water, each design, beside a figure and the reeds, on grass.
+        var standing = new List<PixelCanvas> { art.Figure(FigureLook.Player, Facing.Front), ObjectArt.Paint(Tiles.Reeds, 0).Colour };
+        foreach (ushort kind in new[] { Tiles.Greatfern, Tiles.LeafTree, Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf })
+            for (int d = 0; d < ObjectArt.Designs(kind); d++)
+                standing.Add(ObjectArt.Paint(kind, d * ObjectArt.Frames(kind) + ObjectArt.Frames(kind) / 2).Colour);
+        int wide = standing.Sum(p => p.Width + 4) + 4, high = standing.Max(p => p.Height) + 8;
+        var row = new PixelCanvas(wide, high);
+        row.Fill(Rgba.Hex("#5caa3f"));
+        int at = 4;
+        foreach (PixelCanvas p in standing)
+        {
+            row.DrawImage(p, at, high - 4 - p.Height);
+            at += p.Width + 4;
+        }
+        Repo.SaveShot("places/standing.png", Pixels.Enlarged(row, 4));
+        Picture fern = ObjectArt.Paint(Tiles.Greatfern, 1);
+        Check.That(fern.Height >= 1.5 * art.Figure(FigureLook.Player, Facing.Front).Height && fern.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 2,
+            $"The greatfern stands a figure and a half high and over the reeds ({fern.Width} by {fern.Height}).");
 
         // In the renderer, a crown swaying paints no chunk again; held still, the picture never changes.
         World world = Grove();

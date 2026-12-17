@@ -182,37 +182,52 @@ public static class PlaceTests
     }
 
     // How deep each tile of a place is: one more than the fewest steps to any of eight neighbours to a tile outside it.
+    // True if the tile at (x, y) may join two tiles of its band that would meet only at their corners without it: one
+    // of its band beside it across and one above or below.
+    static bool Joins(string[] rows, int x, int y, Func<char, int> bandOf)
+    {
+        int band = bandOf(rows[y][x]);
+        bool Is(int i, int j) => j >= 0 && j < rows.Length && i >= 0 && i < rows[0].Length && bandOf(rows[j][i]) == band;
+        return (Is(x - 1, y) || Is(x + 1, y)) && (Is(x, y - 1) || Is(x, y + 1));
+    }
+
     static int[,] DepthOf(string[] rows, Func<char, bool> place)
     {
+        // The outline 1 deep; within it the least sum of steps from the outline, 3 across or down and 4 corner to corner,
+        // the outline itself 3, made whole tiles to the nearest (decision 0070, review 1, S1). Worked out here by a
+        // search over the steps, not by the form's sweeps.
         int w = rows[0].Length, h = rows.Length;
+        var distance = new int[w, h];
         var depth = new int[w, h];
-        var edge = new Queue<(int, int)>();
+        var queue = new PriorityQueue<(int X, int Y), int>();
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
+                distance[x, y] = int.MaxValue;
                 if (!place(rows[y][x])) continue;
                 bool outline = false;
                 for (int dy = -1; dy <= 1; dy++)
                     for (int dx = -1; dx <= 1; dx++)
                         outline |= x + dx < 0 || y + dy < 0 || x + dx >= w || y + dy >= h || !place(rows[y + dy][x + dx]);
-                if (outline)
-                {
-                    depth[x, y] = 1;
-                    edge.Enqueue((x, y));
-                }
+                if (!outline) continue;
+                distance[x, y] = 3;
+                queue.Enqueue((x, y), 3);
             }
-        while (edge.Count > 0)
+        while (queue.TryDequeue(out (int X, int Y) at, out int d))
         {
-            (int x, int y) = edge.Dequeue();
+            if (d > distance[at.X, at.Y]) continue;
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
-                    int nx = x + dx, ny = y + dy;
-                    if (nx < 0 || ny < 0 || nx >= w || ny >= h || !place(rows[ny][nx]) || depth[nx, ny] != 0) continue;
-                    depth[nx, ny] = depth[x, y] + 1;
-                    edge.Enqueue((nx, ny));
+                    int nx = at.X + dx, ny = at.Y + dy, step = dx != 0 && dy != 0 ? 4 : 3;
+                    if ((dx, dy) == (0, 0) || nx < 0 || ny < 0 || nx >= w || ny >= h || !place(rows[ny][nx]) || d + step >= distance[nx, ny]) continue;
+                    distance[nx, ny] = d + step;
+                    queue.Enqueue((nx, ny), d + step);
                 }
         }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (distance[x, y] != int.MaxValue) depth[x, y] = (distance[x, y] + 1) / 3;
         return depth;
     }
 
@@ -253,6 +268,7 @@ public static class PlaceTests
             Func<char, Read> reader = Reader(kind);
             RingedRule rule = kind.Ringed!;
             List<int> across = [], down = [], tiles = [];
+            int joined = 0, placed = 0;
             for (int seed = 0; seed < Lays; seed++)
             {
                 string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out _, out _);
@@ -281,11 +297,16 @@ public static class PlaceTests
                         if (!read.Place) continue;
                         all.Add((x, y));
                         int band = Ringed.BandOf(rule.Bands, depth[x, y]);
-                        Check.That(read.Band < 0 || read.Band == band, $"A tile of a {kind.Name} at depth {depth[x, y]} is of band {band}, not {read.Band} (seed {seed}).");
-                        byBand[band].Add((x, y));
+                        // A tile is of the band its depth says, or of the band outside it where it joins two of that band
+                        // that met only at their corners.
+                        Check.That(read.Band < 0 || read.Band == band || (read.Band < band && read.Band >= band - 2 && Joins(rows, x, y, c => reader(c).Band)),
+                            $"A tile of a {kind.Name} at depth {depth[x, y]} is of band {band}, not {read.Band} (seed {seed}).");
+                        if (read.Band >= 0 && read.Band != band) joined++;
+                        byBand[read.Band >= 0 ? read.Band : band].Add((x, y));
                         deepest = Math.Max(deepest, depth[x, y]);
                     }
                 tiles.Add(all.Count);
+                placed += all.Count;
                 Check.That(Pieces(all) == 1, $"Every tile of a {kind.Name} is joined to every other (seed {seed}).");
                 Check.That(byBand[^1].Any(t => depth[t.Item1, t.Item2] == deepest), $"Its last band holds its middle (seed {seed}).");
                 for (int k = 0; k < byBand.Length; k++)
@@ -295,7 +316,8 @@ public static class PlaceTests
                     Check.That(Pieces(byBand[k]) == 1, $"The band '{letter}' of a {kind.Name}, which feet stand on, is one piece joined four ways (seed {seed}).");
                 }
             }
-            Console.WriteLine($"    {kind.Name}: across {Median(across)}; down {Median(down)}; tiles {Median(tiles)} (least, median, most of {Lays} lays)");
+            Console.WriteLine($"    {kind.Name}: across {Median(across)}; down {Median(down)}; tiles {Median(tiles)} (least, median, most of {Lays} lays); {joined} tiles joined a band outside theirs");
+            Check.That(joined * 20 < placed, $"Few tiles of a {kind.Name} join a band outside theirs ({joined} of {placed}): where a band a tile deep turns a corner.");
         }
     }
 
@@ -471,12 +493,13 @@ public static class PlaceTests
         Refused("A wall inside a band that is not", skywell with { Legend = [.. skywell.Legend, new() { Letter = 'T', Wall = "turfrock-wall" }], Ringed = well with { Bands = [new('m', 2), new('T', 1), new('w', 0)] } }, "outer shell only");
         Refused("Water inside the walls, where the doors lead", With(well with { Bands = [new('w', 2), new('m', 0)], Strewn = [] }), "feet do not stand on");
         Refused("A floor named", skywell with { Floor = "grass" }, "names no floor");
+        Refused("An island inside water", With(well with { Bands = [new('m', 1), new('a', 1), new('w', 1), new('a', 0)], Strewn = [] }), "an island no door reaches");
         Refused("Strewn on no band", With(well with { Strewn = [new() { Letter = 'x', On = 'z', OneIn = 3 }] }), "no band of it");
         Refused("Strewn with no object", With(well with { Strewn = [new() { Letter = 'a', On = 'a', OneIn = 3 }] }), "not an object on its band's own ground");
         Refused("Strewn on another band's ground", With(well with { Strewn = [new() { Letter = 'q', On = 'a', OneIn = 3 }] }), "not an object on its band's own ground");
         Refused("A count with its most under its least", With(well with { Strewn = [new() { Letter = 'x', On = 'a', Least = 4, Most = 2 }] }), "from its least to its most");
         // The sky of a place is whole: a bank of silt that is not under the sky, inside sky grass, is a moat.
-        Refused("A skywell with silt for its bank", skywell with { Legend = [.. skywell.Legend, new() { Letter = 'u', Ground = "silt" }, new() { Letter = 'U', Ground = "silt", Object = "reeds" }], Ringed = well with { Bands = [new('m', 2), new('a', 2), new('u', 1), new('w', 0)], Strewn = [] } }, "no moat");
+        Refused("A skywell with silt for its bank", skywell with { Legend = [.. skywell.Legend, new() { Letter = 's', Ground = "silt" }, new() { Letter = 'i', Ground = "silt", Object = "reeds" }], Ringed = well with { Bands = [new('m', 2), new('a', 2), new('s', 1), new('w', 0)], Strewn = [] } }, "no moat");
         Check.That(StructureRules.Across(Structures.Named("meadow")!) <= Plots.Size - 2 * Plots.Reach, "A meadow fits a plot's room.");
     }
 
@@ -502,7 +525,8 @@ public static class PlaceTests
                         else notSky.Add(depth[x, y]);
                     }
                 if (least == int.MaxValue) continue;
-                Check.That(notSky.All(d => d < least), $"In a {kind.Name}, nothing not under the sky lies as deep as its sky (seed {seed}).");
+                // (A tile outside the sky may lie as deep as the sky's rim where it joins its band at two corners.)
+                Check.That(notSky.All(d => d <= least), $"In a {kind.Name}, nothing not under the sky lies deeper than its sky's rim (seed {seed}).");
             }
         }
     }
@@ -566,30 +590,41 @@ public static class PlaceTests
     [Test]
     public static void APlaceIsTheSameWhicheverChunkIsMadeFirst()
     {
-        int ponds = 0;
+        // Ponds, meadows and groves of three seeds, each made chunk by chunk in two orders, each order with one plan of its
+        // own whose plot cache fills as that order asks (and the backward one forgetting its plots between chunks), so that
+        // the order could touch the cache (review 1, N2). Both are the same tile for tile, and as ChunkGen.Tile says.
+        var looked = new Dictionary<string, int>();
         foreach (int seed in new[] { 1, 42, 7 })
         {
             var plan = new Plan(seed);
-            foreach (Laid pond in plan.PlacedIn(-200, -200, 199, 199).Where(l => plan.Structures.All[l.Kind].Kind.Name == "pond").Take(3))
-            {
-                ponds++;
-                List<(int Cx, int Cy)> chunks = [];
-                for (int cy = Num.FloorDiv(pond.Y - 2, Chunk.Size); cy <= Num.FloorDiv(pond.Y + pond.Height + 1, Chunk.Size); cy++)
-                    for (int cx = Num.FloorDiv(pond.X - 2, Chunk.Size); cx <= Num.FloorDiv(pond.X + pond.Width + 1, Chunk.Size); cx++)
-                        chunks.Add((cx, cy));
-                World forward = new(seed), backward = new(seed);
-                foreach ((int cx, int cy) in chunks) forward.AddChunk(ChunkGen.Make(new Plan(seed), cx, cy));
-                foreach ((int cx, int cy) in Enumerable.Reverse(chunks)) backward.AddChunk(ChunkGen.Make(new Plan(seed), cx, cy));
-                for (int y = pond.Y - 2; y < pond.Y + pond.Height + 2; y++)
-                    for (int x = pond.X - 2; x < pond.X + pond.Width + 2; x++)
+            foreach (string kind in new[] { "pond", "meadow", "grove" })
+                foreach (Laid place in plan.PlacedIn(-320, -320, 319, 319).Where(l => plan.Structures.All[l.Kind].Kind.Name == kind).Take(2))
+                {
+                    looked[kind] = looked.GetValueOrDefault(kind) + 1;
+                    List<(int Cx, int Cy)> chunks = [];
+                    for (int cy = Num.FloorDiv(place.Y - 2, Chunk.Size); cy <= Num.FloorDiv(place.Y + place.Height + 1, Chunk.Size); cy++)
+                        for (int cx = Num.FloorDiv(place.X - 2, Chunk.Size); cx <= Num.FloorDiv(place.X + place.Width + 1, Chunk.Size); cx++)
+                            chunks.Add((cx, cy));
+                    World forward = new(seed), backward = new(seed);
+                    Plan forwardPlan = new(seed), backwardPlan = new(seed);
+                    foreach ((int cx, int cy) in chunks) forward.AddChunk(ChunkGen.Make(forwardPlan, cx, cy));
+                    foreach ((int cx, int cy) in Enumerable.Reverse(chunks))
                     {
-                        var made = (forward.GetTile(TileLayer.Ground, x, y), forward.GetTile(TileLayer.Wall, x, y), forward.GetTile(TileLayer.Object, x, y));
-                        Check.Equal(made, (backward.GetTile(TileLayer.Ground, x, y), backward.GetTile(TileLayer.Wall, x, y), backward.GetTile(TileLayer.Object, x, y)), $"Seed {seed}: ({x}, {y}) by a pond is the same whichever of its chunks is made first.");
-                        Check.Equal(made, ChunkGen.Tile(plan, x, y), $"Seed {seed}: and ChunkGen.Tile says what Make made at ({x}, {y}).");
+                        backward.AddChunk(ChunkGen.Make(backwardPlan, cx, cy));
+                        backwardPlan.ForgetPlots();
                     }
-            }
+                    for (int y = place.Y - 2; y < place.Y + place.Height + 2; y++)
+                        for (int x = place.X - 2; x < place.X + place.Width + 2; x++)
+                        {
+                            var made = (forward.GetTile(TileLayer.Ground, x, y), forward.GetTile(TileLayer.Wall, x, y), forward.GetTile(TileLayer.Object, x, y));
+                            if (made != (backward.GetTile(TileLayer.Ground, x, y), backward.GetTile(TileLayer.Wall, x, y), backward.GetTile(TileLayer.Object, x, y)))
+                                Check.That(false, $"Seed {seed}: ({x}, {y}) by a {kind} is the same whichever of its chunks is made first.");
+                            if (made != ChunkGen.Tile(plan, x, y)) Check.That(false, $"Seed {seed}: and ChunkGen.Tile says what Make made at ({x}, {y}).");
+                        }
+                }
         }
-        Check.That(ponds >= 3, $"Ponds were looked at ({ponds}).");
+        Check.That(looked.GetValueOrDefault("pond") >= 3 && looked.GetValueOrDefault("meadow") >= 2 && looked.GetValueOrDefault("grove") >= 2,
+            $"Ponds, meadows and groves were looked at ({string.Join(", ", looked.Select(kv => $"{kv.Value} {kv.Key}s"))}).");
     }
 
     [Test]

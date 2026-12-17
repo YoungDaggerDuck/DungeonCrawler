@@ -10,9 +10,9 @@
 // A glowcap's caps are its glow picture: mossdeep's light (decision 0049).
 //
 // A kind may have several designs, and may be mirrored (decision 0076), so that a field of flowers is no row of copies:
-// a tile takes its design by a hash of its place, from the half of the list that goes with its square of a chessboard
-// (as the ground's details do, TerrainPainter.DetailOf), so two side by side never match, and is mirrored by another
-// bit. A picture of a kind is one of Pictures(kind): its design, its mirroring and its frame (PictureAt). The trees of
+// a tile takes its design by a hash of its place, for a kind strewn side by side from the half of the list that goes
+// with its square of a chessboard (as the ground's details do, TerrainPainter.DetailOf), so two side by side never
+// match, else from all its designs alike; and is mirrored by another bit. A picture of a kind is one of Pictures(kind): its design, its mirroring and its frame (PictureAt). The trees of
 // natural places, which have designs and sway, are in ObjectArt.Trees.cs.
 
 using Engine;
@@ -433,6 +433,11 @@ public static partial class ObjectArt
         Tiles.Reeds => Reeds(),
         Tiles.PaleLily => PaleLily(),
         Tiles.Greatfern => Greatfern(frame),
+        Tiles.LeafTree => LeafTree(design, frame),
+        Tiles.Bush => Bush(design),
+        Tiles.Boulder => Boulder(design),
+        Tiles.TallGrass => TallGrass(design),
+        Tiles.Fanleaf => Fanleaf(design),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 
@@ -457,19 +462,23 @@ public static partial class ObjectArt
     public static int Frames(ushort kind) => kind switch
     {
         Tiles.Torch => TorchFrames,
-        Tiles.BlossomTree or Tiles.Greatfern => SwayFrames,
+        Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree => SwayFrames,
         _ => 1,
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern;
+    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
     {
         Tiles.Flowers => FlowerDesigns,
         Tiles.FlowerStems => 2,
-        Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
+        Tiles.BlossomTree or Tiles.BareTree or Tiles.LeafTree => TreeDesigns,
+        Tiles.Bush => BushDesigns,
+        Tiles.Boulder => BoulderDesigns,
+        Tiles.TallGrass => TallGrassDesigns,
+        Tiles.Fanleaf => FanleafDesigns,
         _ => 1,
     };
 
@@ -479,15 +488,20 @@ public static partial class ObjectArt
     /// <summary>How many pictures a kind has: its designs, mirrored or not, each in each of its frames.</summary>
     public static int Pictures(ushort kind) => Designs(kind) * Mirrors(kind) * Frames(kind);
 
+    /// <summary>True for a kind strewn side by side in fields (flowers, stems), whose designs follow the chessboard.</summary>
+    public static bool SideBySide(ushort kind) => kind is Tiles.Flowers or Tiles.FlowerStems;
+
     /// <summary>
-    /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, from the half
-    /// of the list that goes with its square of the chessboard (so two side by side never match), mirrored by another
-    /// bit. A function of the place alone: nothing is stored.
+    /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by
+    /// another bit. A kind strewn side by side takes it from the half of the list that goes with its square of the
+    /// chessboard, so two side by side never match; one never side by side (a tree) takes it from all its designs, each
+    /// as often as the next (review 1, S5). A function of the place alone: nothing is stored.
     /// </summary>
     public static int PictureAt(ushort kind, int x, int y, int frame)
     {
         int designs = Designs(kind), design = 0, mirror = 0;
-        if (designs > 1)
+        if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
+        else if (designs > 1)
         {
             int half = (x + y) & 1, choices = (designs + 1 - half) / 2;
             design = choices <= 1 ? half : Hash.Below(x, y, 0xD351, choices) * 2 + half;
