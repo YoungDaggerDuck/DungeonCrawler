@@ -15,9 +15,11 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | the owner's meadow pictures (17 Dec, 22:50): a major art overhaul, meadow first; the planner (Fable) studies the pictures and plans | planner | `/home/claude/dc-m17-meadow-art` | — |
 
 ## Next
 
+- 17 December, 22:50: the owner sent two meadow pictures of their own and asked for the meadow to look like them before answering more questions; the review pack is kept and refined after the art. Merging 13 to 19 waits for their word.
 - 17 December, evening: the batch m11 to m16 is done, PRs 13 to 19 ready with CI green. The owner's review pack (one page: progress, 60 numbered questions with pictures, the meadow film and sounds) went to the owner; their answers come back as numbers in the chat. Waiting on the owner: the answers, and a word on merging 13 to 19 in order.
 - m13's review 3 left one nit for the next change to generation: the first bay of a structure draws its place,
   distance and radius from one hash (`Clearing.BaysOf`). m16 changes generation, so its builder takes it.
