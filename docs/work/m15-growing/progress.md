@@ -5,7 +5,7 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-Steps 1 to 4 are done, and `m14-living` merged in at its final state (00a8e4f); step 5 (art, film, docs) is next.
+All five steps are done, and `m14-living` merged in at its final state (00a8e4f); the draft pull request is next.
 
 ## Done
 
@@ -88,9 +88,22 @@ Steps 1 to 4 are done, and `m14-living` merged in at its final state (00a8e4f); 
 - Merge of `m14-living` at 00a8e4f, its final state (the arrival film's captions, review 3), at the lead's word: a
   merge commit, no conflicts; generation stays 41. 548 green.
 
+- Step 5: art, film and docs. Art lab round I (`docs/art/log.md`): the four objects shown, every rule kept, no group's
+  score moved, so nothing pinned; the stump redrawn once (its first look read as a flower). `GrowthFilmTests` (GPU):
+  seed 1's start room, two roots cut, two stones taken, six moss planted by the game's own table; once standing by
+  through `/time pass` (frames at 0, 2.5, 5.5, 8.5 and 12.5 min), once gone to mossdeep and back twice (5 and 12 min);
+  captions count what is there; both end with six glowcaps and the roots and stones back. Looked at, frame by frame.
+  **Risk 11 measured:** the first frame back made 7 and 13 light stamps, but a return is a `/go`, a jump, whose first
+  frame lights the whole view afresh as any jump's does; decision 0051 holds walking frames to 12, and walking brings a
+  grown chunk back at ring 3, off the window, its glowcaps coming into view a few a frame as mossdeep's do. Near, each
+  plant comes due at a tick of its own. So nothing was changed in the renderer. `docs/shots/m15/` (both films, two
+  frames at full size, the garden, the lab's row of the four objects); `docs/shots/now/garden.png` replaces `gate.png`
+  as the newest thing to see (title and window compared byte for byte: unchanged). Roadmap row 15, CHANGELOG, README,
+  `owner.md`. CLAUDE.md, the structure guide and decisions 0065 to 0067 were written step by step.
+
 ## Next
 
-- Step 5: art, film and docs.
+- The draft pull request into `m14-living`, then review.
 
 ## Decided
 
