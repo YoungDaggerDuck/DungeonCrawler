@@ -8,5 +8,9 @@ public static class Growths
 {
     public static readonly GrowthRule[] All =
     [
+        // What a place gives back (decision 0066): roots cut grow back from their stump, and stones are found again
+        // where stones were taken.
+        new() { Tile = "root-stump", Becomes = "roots", After = 6 * 60, Within = 12 * 60 },
+        new() { Tile = "stone-chips", Becomes = "loose-stones", After = 4 * 60, Within = 8 * 60 },
     ];
 }

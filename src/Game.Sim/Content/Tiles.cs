@@ -40,6 +40,10 @@ public static class Tiles
     public const ushort DeeprockWall = 16;
     public const ushort Glowcap = 17;
 
+    // What a place gives back (decision 0066): what roots cut and loose stones taken leave, which come back in time.
+    public const ushort RootStump = 18;
+    public const ushort StoneChips = 19;
+
     public static readonly TileKind[] All =
     [
         new() { Id = None, Name = "none", Title = "Nothing", Layer = TileLayer.Ground },
@@ -50,10 +54,12 @@ public static class Tiles
         new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch", Light = new LightKind(7.5, new Rgba(255, 214, 160), Flicker: 0.06) },
         new() { Id = Fence, Name = "fence", Title = "Fence", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 40, Drops = "fence" },
         // Roots grow out of earth walls onto the floor beside them. A wooden pick cuts them at a stroke; bare
-        // hands take twenty. They block nothing.
-        new() { Id = Roots, Name = "roots", Title = "Roots", Layer = TileLayer.Object, Family = "wood", Health = 40, Drops = "wood", DropCount = 2, Flat = true },
-        // Stones lying loose at the foot of stone walls and on slate: taken up by hand at a stroke.
-        new() { Id = LooseStones, Name = "loose-stones", Title = "Loose stones", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone", Flat = true },
+        // hands take twenty. They block nothing. Cut, they give two or three wood and leave a stump, from which they
+        // grow back (decision 0066).
+        new() { Id = Roots, Name = "roots", Title = "Roots", Layer = TileLayer.Object, Family = "wood", Health = 40, Drops = "wood", DropCount = 2, DropsUpTo = 3, Flat = true, Leaves = "root-stump" },
+        // Stones lying loose at the foot of stone walls and on slate: taken up by hand at a stroke. They leave chips,
+        // and in time there are stones there again.
+        new() { Id = LooseStones, Name = "loose-stones", Title = "Loose stones", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone", Flat = true, Leaves = "stone-chips" },
         // A workbench: what is made at one needs one within reach (Recipes.cs, Crafting). It stops feet and not shots, like a fence.
         new() { Id = Workbench, Name = "workbench", Title = "Workbench", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 60, Drops = "workbench" },
         new() { Id = RimstoneGround, Name = "rimstone-ground", Title = "Rimstone", Layer = TileLayer.Ground, Family = "stone", Rank = 3 },
@@ -70,6 +76,10 @@ public static class Tiles
         new() { Id = DeeprockWall, Name = "deeprock-wall", Title = "Deeprock", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true },
         // Mushrooms that glow, at the foot of mossrock: mossdeep's light (decision 0049). Taken up at a stroke for moss.
         new() { Id = Glowcap, Name = "glowcap", Title = "Glowcap", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "moss", Light = new LightKind(4.5, new Rgba(130, 225, 190)) },
+        // What roots cut and stones taken leave: flat, giving nothing, and cleared at a stroke, after which nothing comes
+        // back there. Left alone, they are roots and stones again in time (Growths.cs).
+        new() { Id = RootStump, Name = "root-stump", Title = "Root stump", Layer = TileLayer.Object, Family = "wood", Health = 1, Flat = true },
+        new() { Id = StoneChips, Name = "stone-chips", Title = "Stone chips", Layer = TileLayer.Object, Family = "stone", Health = 1, Flat = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

@@ -142,7 +142,7 @@ public static class GrowthTests
 
         // Taken up by hand: the timer goes with them.
         Check.Equal(Strike.Broke, play.Session.Digging.Strike(5, 2, 2), "Bare hands take up loose stones at a stroke.");
-        Check.That(ObjectAt(play, 5, 2) == Tiles.None && TimerOf(play, 5, 2) == null, "Taken, the stones and their timer are gone.");
+        Check.That(ObjectAt(play, 5, 2) == Tiles.StoneChips && TimerOf(play, 5, 2) == null, "Taken, the stones leave chips, which have no line here, and their timer is gone.");
 
         // Placed by the player, taken, and placed again: each placing is given a lot of its own.
         play.Give(Items.Torch, 2).Hold(Items.Torch).PointAt(3, 2).Use().Step(0.1).Use(false).Step(0.1);
@@ -214,7 +214,10 @@ public static class GrowthTests
         Refused([good, Line("loose-stones", "torch", 10, 20)], "'loose-stones' has two lines");
         Refused([good, Line("roots", "loose-stones", 10, 20)], "its chain does not end");
         Refused([good, Line("roots", "glowcap", 10, 20), Line("glowcap", "loose-stones", 10, 20)], "its chain does not end");
-        Check.Equal(GrowthRules.Ticks(0.35), 21L, "0.35 s is 21 ticks, as every wait in the simulation is counted.");
+        Refused([Line("stone-chips", "loose-stones", 10, 20), Line("loose-stones", "roots", 10, 20), Line("roots", "root-stump", 10, 20),
+                 Line("root-stump", "glowcap", 10, 20), Line("glowcap", "torch", 10, 20)], "is longer than 4 lines");
+        _ = new GrowthRules(With(Line("loose-stones", "roots", 10, 20), Line("roots", "root-stump", 10, 20), Line("root-stump", "glowcap", 10, 20), Line("glowcap", "torch", 10, 20)));
+        Check.Equal(21L, GrowthRules.Ticks(0.35), "0.35 s is 21 ticks, as every wait in the simulation is counted.");
     }
 
     [Test]
@@ -231,7 +234,12 @@ public static class GrowthTests
             play.Step(4 * 60);
             Check.Equal(how == "near" ? Tiles.Roots : Tiles.None, ObjectAt(play, 3, 2), $"{how}: after four minutes the stones are roots, or away.");
             var broken = new List<(long Tick, ushort Before)>();
-            play.World.TileChanged += c => { if (c.Layer == TileLayer.Object && c.After == Tiles.None) broken.Add((play.Session.TickNo, c.Before)); };
+            // A strike that breaks a thing writes what it leaves in its place; a firing writes what it becomes.
+            play.World.TileChanged += c =>
+            {
+                if (c.Layer == TileLayer.Object && c.Before != Tiles.None && c.After == (Tiles.Named(Tiles.Of(c.Before).Leaves)?.Id ?? Tiles.None))
+                    broken.Add((play.Session.TickNo, c.Before));
+            };
             play.PointAt(3, 2).Use();
             long tick;
             switch (how)

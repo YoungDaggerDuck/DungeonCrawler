@@ -51,6 +51,18 @@ public sealed record TileKind
     /// <summary>The item it leaves when it is dug out, by name. "" for none.</summary>
     public string Drops { get; init; } = "";
 
-    /// <summary>How many of that item it leaves.</summary>
+    /// <summary>How many of that item it leaves: at least.</summary>
     public int DropCount { get; init; } = 1;
+
+    /// <summary>
+    /// The most of that item it leaves, drawn from the session's chance (Luck.Count, decision 0067): from DropCount to
+    /// this. 0 for exactly DropCount.
+    /// </summary>
+    public int DropsUpTo { get; init; }
+
+    /// <summary>
+    /// For an object: what it leaves on its tile when it is taken, by name, such as the stump of roots cut (decision
+    /// 0066). "" for nothing. What it leaves comes back to what was taken if the growth table says so.
+    /// </summary>
+    public string Leaves { get; init; } = "";
 }

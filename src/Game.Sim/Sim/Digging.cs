@@ -1,6 +1,7 @@
 // Digging (engine guide §8.3). A wall, and an object that can be picked up, has health and a threshold. A
 // strike takes its harm less the threshold. At or under the threshold it takes nothing: the tool is too weak.
-// Health comes back after five seconds without a strike.
+// Health comes back after five seconds without a strike. Broken, it leaves what its kind leaves in its place (a
+// stump, chips: decision 0066), and what it drops, as many as luck gives within its kind's range (decision 0067).
 //
 // The health of struck tiles is kept in a small table by place, emptied as they heal. It is never saved.
 
@@ -97,9 +98,11 @@ public sealed class Digging
             return Sim.Strike.Hurt;
         }
 
-        s.World.SetTile(layer, x, y, Tiles.None); // the table's entry goes with the tile
+        // What it leaves takes its place (a stump, chips: decision 0066); the table's entry goes with the tile.
+        s.World.SetTile(layer, x, y, Tiles.Named(kind.Leaves)?.Id ?? Tiles.None);
         s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
-        if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0) s.Drops.Burst(item.Id, kind.DropCount, cx, cy);
+        if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
+            s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), cx, cy);
         return Sim.Strike.Broke;
     }
 

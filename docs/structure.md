@@ -380,7 +380,8 @@ Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `sr
 
 ### What lies flat is painted with the ground
 
-An object that lies on the floor and blocks nothing (`TileKind.Flat`) is painted into the ground's picture,
+An object that lies on the floor and blocks nothing (`TileKind.Flat`: roots, loose stones, and the stump and chips
+they leave) is painted into the ground's picture,
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
 is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
 its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way.

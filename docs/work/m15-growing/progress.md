@@ -5,7 +5,7 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-Steps 1 and 2 are done; step 3 (what a place gives back) is next.
+Steps 1 to 3 are done; then the merge of `m14-living` the lead asked for; step 4 (the plant) is next.
 
 ## Done
 
@@ -48,9 +48,26 @@ Steps 1 and 2 are done; step 3 (what a place gives back) is next.
   `PlayTests.EveryNameInTheTablesIsAnswered` reads the growth table. Mutations: no `CatchUp` in `BringBack` fails 35,
   37, 38a and 38b; a chain counted from now fails 35. Nothing else moved (the game's table is empty yet). 537 green.
 
+- Step 3: what a place gives back. `TileKind.Leaves` and `DropsUpTo`; tiles `root-stump` (18) and `stone-chips` (19),
+  flat, health 1, giving nothing; roots leave a stump and give 2 to 3 wood, loose stones leave chips; the growth table's
+  first two lines (stump to roots in 6 to 12 min, chips to stones in 4 to 8); `Digging.Strike` writes what is left and
+  draws the yield through `Luck.Count`; `Die` draws through `Luck.Count` too (the same draws as before for both
+  creatures, whose most is 2). **Added beyond the plan: a hold keeps off what its own break left** (`Player.keptOff`,
+  `PlayerState.KeptOff`, saved as `keptOff`, hashed): with use held, a pick cut roots and cleared their stump 0.35 s
+  later, so nothing would come back for a player who holds the button; now the stump waits for a new press. Decision
+  0066. First looks for the stump and chips (`ObjectArt`), shown in the art lab unscored; the lab's rules all kept, its
+  groups as pinned (no pin). Tests: `GivenBackTests` 39 (`CutRootsLeaveAStumpThatGrowsBackInItsTime`: 32 roots, each
+  back within 6 to 12 min at a time of its own, 2 and 3 wood both seen; a stump cleared gives nothing and nothing comes
+  back), 40 (`LooseStonesComeBackWhereTheyWereTaken`), `AHoldThatCutsRootsLeavesTheirStumpUntilANewPress` (and its
+  save and hash); `GrowthTests` 38 refuses a chain of five lines; `PlayTests.EveryNameInTheTablesIsAnswered` holds
+  `Leaves` and `DropsUpTo`. **Moved:** `FirstLoopTests.AWoodenPickCutsRootsForTwoWood` is now `…ForWood` (a stump left,
+  2 or 3 wood), `BareHandsTakeLooseStones` (chips left), `CommandTests.ALineIsCompletedWithWhatItsCommandTakes`
+  (`/find stone-chips`), two `GrowthTests` that looked at a cut tile. No scripted number moved: every other test of the
+  suite passed unchanged with the new draws. Test 45 (600 seeds' start rooms) unchanged and green. 540 green.
+
 ## Next
 
-- Step 3: what a place gives back. Step 4: the plant. Step 5: art, film and docs.
+- Merge `m14-living` (8520654, generation 41). Step 4: the plant. Step 5: art, film and docs.
 
 ## Decided
 

@@ -13,7 +13,8 @@ public static class Die
     {
         if (mob.StateTime == 0 && Items.Named(kind.Drops) is { } item)
         {
-            int count = 1 + s.Random.Below(Math.Max(1, kind.DropsUpTo));
+            // From one to the most its kind drops, drawn only when there is a range (decision 0067).
+            int count = Luck.Count(s.Random, 1, Math.Max(1, kind.DropsUpTo));
             for (int i = 0; i < count; i++) s.Drops.Burst(item.Id, 1, mob.Body.X, mob.Body.Y);
         }
         return MobState.Dying;

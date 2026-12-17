@@ -1,9 +1,9 @@
 // Objects: what is placed on the ground and stands there. Each is a small picture with hard edges, anchored
 // at the middle of the south edge of its tile, which is its base line (engine guide §5.5).
 //
-// Some objects lie flat (TileKind.Flat): roots, loose stones. They are painted with the ground, inside their
-// own tile (FlatSpot), so that whatever stands on them is drawn over them and they never reach past the tile
-// a change repaints.
+// Some objects lie flat (TileKind.Flat): roots, loose stones, and what they leave when taken. They are painted
+// with the ground, inside their own tile (FlatSpot), so that whatever stands on them is drawn over them and they
+// never reach past the tile a change repaints.
 //
 // A torch's flame is drawn from the clock (engine guide §5.10): it has a few frames, and which one shows
 // comes from the time and the torch's place, so a thousand torches flicker out of step and nothing is stored.
@@ -131,6 +131,57 @@ public static class ObjectArt
         return new Picture(colour, 6, colour.Height + 3);
     }
 
+    /// <summary>
+    /// What roots cut leave (decision 0066): two stubs of root cut off flat, each a pale ring of cut wood round a
+    /// darker heart, rimmed with bark, and the short ends of root that run from them into the floor. Lit from the
+    /// upper left, as roots are, and lower than they were. It lies flat.
+    /// </summary>
+    public static Picture RootStump()
+    {
+        Rgba[] w = Palette.Wood;
+        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 'H', w[5] } };
+        string[] rows =
+        [
+            "................",
+            "....mlllm.......",
+            "...lhHHHhl......",
+            "...hHhllhH...ml.",
+            "...lhHHHhl..mhHl",
+            "...dmllllmd.dlhm",
+            "..dd.dmmd.dd.dd.",
+            ".md........dm...",
+            "md...........d..",
+            "................",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 8, colour.Height + 3);
+    }
+
+    /// <summary>
+    /// What loose stones taken leave (decision 0066): a scatter of small chips and grit in the stone's tones, lit on
+    /// their tops, too small to take up. It lies flat.
+    /// </summary>
+    public static Picture StoneChips()
+    {
+        Rgba[] s = Palette.Stone;
+        var pal = new Pal { { 'd', s[1] }, { 'm', s[2] }, { 'l', s[3] }, { 'h', s[4] }, { 'H', s[5] } };
+        string[] rows =
+        [
+            ".............",
+            "..hl.....h...",
+            "..md....hlm..",
+            ".........d...",
+            "hl...h.......",
+            "md..hHl...hl.",
+            "....mmd...md.",
+            ".......l.....",
+            "..h.......h..",
+            "..d..........",
+        ];
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        return new Picture(colour, 6, colour.Height + 3);
+    }
+
     /// <summary>A workbench: a top of planks with a stone on it, an apron and four legs. It stops feet, like a fence.</summary>
     public static Picture Workbench()
     {
@@ -197,6 +248,8 @@ public static class ObjectArt
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
         Tiles.Glowcap => Glowcap(),
+        Tiles.RootStump => RootStump(),
+        Tiles.StoneChips => StoneChips(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 

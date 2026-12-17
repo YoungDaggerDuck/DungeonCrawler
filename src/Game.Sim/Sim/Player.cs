@@ -43,6 +43,10 @@ public sealed class Player : Being
     // A blow that has begun and not yet landed.
     Swing? swing;
 
+    // The tile where this hold of use broke something and left something there (a stump, chips: decision 0066): the
+    // hold strikes it no more until use is let go, so that holding on through a cut does not clear what grows back.
+    (int X, int Y)? keptOff;
+
     /// <summary>Everything the player carries; the first row of its slots is the hotbar.</summary>
     public Bag Bag { get; } = new();
 
@@ -122,7 +126,7 @@ public sealed class Player : Being
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
-            Glow = Glow, Experience = [.. experience], Walked = walked,
+            Glow = Glow, Experience = [.. experience], Walked = walked, KeptOff = keptOff,
         };
     }
 
@@ -148,6 +152,7 @@ public sealed class Player : Being
         for (int i = 0; i < experience.Length; i++)
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
+        keptOff = state.KeptOff;
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -176,7 +181,7 @@ public sealed class Player : Being
     {
         if (Alive) return;
         // Killed: whatever it was doing stops.
-        (DeadFor, Walking, Striding, Target, swing) = (0, false, false, null, null);
+        (DeadFor, Walking, Striding, Target, swing, keptOff) = (0, false, false, null, null, null);
         Deaths++;
     }
 
@@ -199,6 +204,8 @@ public sealed class Player : Being
         }
 
         if (input.Slot is { } slot && Bag.IsHotbar(slot)) Slot = slot;
+        // Use let go: what a hold kept off may be struck by the next.
+        if (!input.UseHeld) keptOff = null;
 
         // Walking is a push towards where the intents point, never more than full speed whichever way.
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
@@ -278,10 +285,12 @@ public sealed class Player : Being
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
-        // The blow also strikes the tile aimed at, if it is within reach and no creature was hit.
-        if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile) return;
+        // The blow also strikes the tile aimed at, if it is within reach and no creature was hit, unless this hold
+        // broke what was there and left something in its place: that waits for a new press.
+        if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile || tile == keptOff) return;
         Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging));
         if (struck is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
+        if (struck == Strike.Broke && s.Digging.TargetAt(tile.X, tile.Y) != null) keptOff = tile;
         if (struck != Strike.TooWeak) return;
         // The tool rings off it and the body is thrown back a little; the player is told why.
         string tool = Held.IsEmpty ? "bare hands" : "the " + Items.Of(Held.Item).Title.ToLowerInvariant();

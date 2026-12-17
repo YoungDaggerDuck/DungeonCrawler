@@ -214,6 +214,13 @@ public static class ThingsJson
             Number(w, "in", swing.In);
             w.WriteEndObject();
         }
+        if (p.KeptOff is { } kept)
+        {
+            w.WriteStartObject("keptOff");
+            w.WriteNumber("x", kept.X);
+            w.WriteNumber("y", kept.Y);
+            w.WriteEndObject();
+        }
         w.WriteEndObject();
     }
 
@@ -223,7 +230,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked");
+        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "keptOff");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -290,6 +297,14 @@ public static class ThingsJson
             (int X, int Y)? tile = sw.Has("tileX") || sw.Has("tileY") ? (sw.Whole("tileX", 0), sw.Whole("tileY", 0)) : null;
             swing = new Swing(blow, sw.Whole("harm", 0), sw.Number("dirX", 0), sw.Number("dirY", 0), tile, Math.Max(0, sw.Number("in", 0)));
         }
+        // A tile a hold kept off: none, if the save does not say (decision 0066).
+        (int X, int Y)? keptOff = null;
+        if (f.Has("keptOff"))
+        {
+            JsonFields k = f.Object("keptOff");
+            k.OnlyKnown("x", "y");
+            keptOff = (k.Whole("x", 0), k.Whole("y", 0));
+        }
         // Glow, experience in each skill, and how far walked: a save from before them is full, untrained, and has walked none.
         var experience = new int[Skills.All.Length];
         if (f.Has("skills"))
@@ -307,7 +322,7 @@ public static class ThingsJson
             DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots, Loose = [.. loose],
             Lifted = lifted, LiftedFrom = liftedFrom, Swing = swing,
             Glow = Math.Clamp(f.Number("glow", GlowStore.Most), 0, GlowStore.Most), Experience = experience,
-            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS),
+            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), KeptOff = keptOff,
         };
         return (state, wake);
     }

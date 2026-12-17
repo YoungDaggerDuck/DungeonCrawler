@@ -49,4 +49,7 @@ public readonly record struct PlayerState
     /// <summary>Experience in each skill, by the order of Content's Skills; and art pixels walked since walking last gave some.</summary>
     public int[] Experience { get; init; }
     public double Walked { get; init; }
+
+    /// <summary>The tile a hold of use broke something on and left something in its place, which it strikes no more until let go.</summary>
+    public (int X, int Y)? KeptOff { get; init; }
 }
