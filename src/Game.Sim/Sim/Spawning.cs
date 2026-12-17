@@ -10,7 +10,7 @@
 // beat ends there either way. All its chance comes from the session's one
 // random source, in a number of draws that the state alone decides, and a beat no line could pass draws nothing. It
 // keeps no state of its own but counters for tests, so a world saved and loaded goes on as one played straight
-// through. Its numbers are public constants here, where the system, the tests, the console and the client read them.
+// through. What it brings roams, and is let go far from the player (Spawning.LetGo.cs, decision 0063). Its numbers are public constants here, where the system, the tests, the console and the client read them.
 
 using Engine;
 using Game.Content;
@@ -69,9 +69,10 @@ public sealed partial class Spawning
     public int Tried { get; private set; }
     public int Came { get; private set; }
 
-    /// <summary>One tick: on a beat, what comes.</summary>
+    /// <summary>One tick: roaming creatures far away are let go (Spawning.LetGo.cs), then, on a beat, what comes.</summary>
     public void Step()
     {
+        LetGoFar();
         if (s.TickNo % Every != Offset) return;
         Beat();
     }

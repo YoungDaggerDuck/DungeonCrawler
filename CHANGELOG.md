@@ -26,6 +26,13 @@ What each change added, newest first. Kept up to date with each change.
 - The spawn table (decision 0062): what comes of itself, a line each, naming the creature, the felt biome, its
   grounds, light, distance from the centre, wait, group, roll, cap and crowd; resolved once and refused with a
   sentence when it will not do. `/felt` says what could come where you stand.
+- The spawn director (decision 0062): every third of a second it tries a few places drawn at random 30 to 44 tiles
+  from the player, across or down, the same on every window, and the first line whose conditions hold there and whose
+  roll passes brings its group. Nothing comes on a lit tile, in a lit home the player closed (a fence holds), past a
+  cap or into a crowd, or while time passes at once; a beat no line could pass draws nothing, so the first two
+  minutes of a new world are as they were.
+- Roaming creatures let go (decision 0063): what the director brings is let go after 20 s more than 48 tiles from the
+  player, or with its chunk when that is put away; what generation put is kept.
 
 ### Milestone 13: structures (built; in review)
 

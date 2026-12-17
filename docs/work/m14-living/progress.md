@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 6: roaming creatures let go.
+Step 7: m12's life rules retired, and the suite with the director on.
 
 ## Done
 
@@ -49,7 +49,12 @@ Step 6: roaming creatures let go.
   48 creatures stood just past it, none inside), 11 (closed, a door dug, a fence), 11a (a hall of 400 with a corner
   open; a lit room open to the world's edge), 12 (a group cut to its cap's room), 13. Test 13a (a structure's line
   across a save) needs `SavedGame` with tables, which is step 7's: it comes there. Mutations: members held only to
-  "not a wall" fails 9, 9a, 10, 11 and 13; `HomeMost` 300 fails 11a.
+  "not a wall" fails 9, 9a, 10, 11 and 13; `HomeMost` 300 fails 11a. Commit c0c4abb. 455 green.
+- Step 6: roaming creatures let go. `Spawning.LetGo.cs` (every roaming creature in the world each tick, stepped or
+  not, last to first; `FarFor` in whole ticks; let go at 1,200 past 48; a dying one not; runs when quiet too, since
+  quiet means nothing comes), `Mob.FarFor` (saved as `farFor`, hashed), `Keeping.Away` lets roaming creatures go,
+  `Spawning.LetGo` counts both. Decision 0063. Test 14 (`ARoamingCreatureFarAwayIsLetGo`, with both fields through
+  `ThingsJson`); `CapsAndCrowdsHold` now watches 1,150 ticks so that its two far roaming creatures are still there.
 
 ## Next
 

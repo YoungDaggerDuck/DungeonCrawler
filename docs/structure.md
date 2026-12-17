@@ -451,9 +451,12 @@ a sentence (`SpawnRules`). One system, the director (`Spawning`), beats on a div
 drawn from the session's one random source in a band of tiles round the player, and takes the lines in order: the
 first whose conditions hold and whose roll passes brings its creature, which roams. It keeps nothing of its own, so
 how much it draws is a function of the saved state; a beat that no line could pass draws nothing; and it never reads
-the window, the camera or the zoom. A world made by hand is quiet until a test asks.
+the window, the camera or the zoom. A place in a lit home the player closed gets nothing, and a group's every member
+passes what its first passed. What it brings roams, and is let go far away or with its chunk; what generation put
+stays. A world made by hand is quiet until a test asks.
 Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/SpawnRules.cs`, `Spawning.cs`,
-`Spawning.Places.cs`, `tests/Game/SpawningTests.cs`, decision 0062.
+`Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `tests/Game/SpawningTests.cs`,
+decisions 0062 and 0063.
 
 ### A world is a plan, and chunks made from it alone
 
@@ -549,8 +552,8 @@ Shown by: `src/Engine.Core/Platform/JsonFields.cs`, `src/Game.Sim/Saves/ThingsJs
 
 ### The world is put away, and brought back as it was left
 
-`Keeping` puts away every chunk more than five chunks from the player, with the creatures and drops in it, into
-the session's `IChunkKeeper`, and steps creatures and drops only within four. `Generation` asks it to bring
+`Keeping` puts away every chunk more than five chunks from the player, with the creatures and drops in it (but
+those that roam, which are let go), into the session's `IChunkKeeper`, and steps creatures and drops only within four. `Generation` asks it to bring
 a chunk back before it would make one, and is told what became of it (`Brought`): a chunk kept but not to be
 read just now is never made in its place, but asked for again. The simulation knows only the seam;
 `KeptAside` keeps chunks in memory, `Game.Saves.Regions` in region files.

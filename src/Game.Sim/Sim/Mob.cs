@@ -54,6 +54,9 @@ public sealed class Mob : Being
     /// </summary>
     public bool Roaming { get; internal set; }
 
+    /// <summary>Ticks running a roaming creature has been far from the player; at Spawning.LetGoAfter it is let go.</summary>
+    public int FarFor { get; internal set; }
+
     /// <summary>True while it winds up for a blow: the warning. The client shows it rearing.</summary>
     public bool WindingUp => State == MobState.Attack && Blows.Named(Kind.Blow) is { } blow && StateTime < blow.Windup;
 

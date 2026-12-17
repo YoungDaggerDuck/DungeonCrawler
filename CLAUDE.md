@@ -28,7 +28,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
   biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
   (gates). Milestone 14 follows decisions 0060 (the biome felt at a place), 0061 (the simulation's light, a yes
-  or no) and 0062 (the spawn director).
+  or no), 0062 (the spawn director) and 0063 (roaming creatures let go, which changes 0026 for them).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -214,7 +214,9 @@ files that show them. A new pattern is written into it in the same pull request.
   saved (decision 0024): that test saves only at moments with none.
 - **The world is put away** (decision 0026). Chunks more than `Keeping.Loaded` (5) chunks from the player's
   leave the world, with their creatures and drops, and come back as they were; creatures and drops beyond
-  `Keeping.Active` (4) are not stepped. Count chunks made with `Generation.Made`, not `World.ChunkCount`.
+  `Keeping.Active` (4) are not stepped. A roaming creature (one the director brought) is let go instead: with its
+  chunk put away, or after `Spawning.LetGoAfter` (1,200) ticks running more than 48 tiles from the player, stepped or
+  not (decision 0063); guardians and `/spawn`'s never roam. Count chunks made with `Generation.Made`, not `World.ChunkCount`.
   `Game.Sim` knows only `IChunkKeeper`; `Game.Saves.Regions` is the keeper of a saved world. A chunk kept
   but not to be read just now comes back `Brought.Later`, and is never made in its place.
 - **A save copies on the main thread and writes on a worker** (`Saving`). The worker sees only copies and

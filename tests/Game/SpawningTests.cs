@@ -3,6 +3,7 @@
 // draw no chance; nothing comes while time passes at once. On worlds made by hand, with tables made for the test.
 
 using Engine;
+using Engine.Platform;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
@@ -166,7 +167,8 @@ public static class SpawningTests
         for (int i = 0; i < 6; i++) play.Spawn(Creatures.Mossback, 10.5 + i * 2, 20.5);
 
         int most = 0, mossbacks = 0;
-        Watch(play, 4_000, mob =>
+        // (Under 20 s, so that the two far away are not yet let go.)
+        Watch(play, 1_150, mob =>
         {
             (int x, int y) = TileOf(mob);
             int crowd = s.Mobs.All.Count(m => m != mob && Math.Max(Math.Abs(TileOf(m).X - x), Math.Abs(TileOf(m).Y - y)) <= Spawning.CrowdReach);
@@ -386,5 +388,53 @@ public static class SpawningTests
             }
         });
         Check.That(groups > 100 && together > groups / 2, $"Groups came ({groups}), most of more than one ({together}).");
+    }
+    [Test]
+    public static void ARoamingCreatureFarAwayIsLetGo()
+    {
+        // Pockets of one tile each, so that what stands in them cannot wander; the player in the third chunk of ten.
+        (int X, int Y) far = (100, 48), within = (85, 48), outer = (120, 48), guardian = (102, 48), left = (20, 48), keptHere = (22, 48);
+        (int, int, int, int) Pocket((int X, int Y) p) => (p.X - 1, p.Y - 1, p.X + 1, p.Y + 1);
+        var play = new Play(Dark(160, 96, (40, 48), Pocket(far), Pocket(within), Pocket(outer), Pocket(guardian), Pocket(left), Pocket(keptHere)));
+        GameSession s = play.Session;
+        play.Step(GameSession.Tick);
+        Mob farOne = play.Spawn(Creatures.Mossback, far.X + 0.5, far.Y + 0.5, roaming: true);
+        Mob withinOne = play.Spawn(Creatures.Mossback, within.X + 0.5, within.Y + 0.5, roaming: true);
+        Mob outerOne = play.Spawn(Creatures.Mossback, outer.X + 0.5, outer.Y + 0.5, roaming: true);
+        Mob guardianOne = play.Spawn(Creatures.Mossback, guardian.X + 0.5, guardian.Y + 0.5);
+        Check.That(!s.Keeping.IsActive(outerOne.Body.X, outerOne.Body.Y) && s.World.ChunkAt(outer.X, outer.Y) != null,
+            "One stands in the ring that is loaded and not stepped.");
+
+        play.Step((Spawning.LetGoAfter - 1) * GameSession.Tick);
+        Check.That(s.Mobs.All.Contains(farOne) && s.Mobs.All.Contains(outerOne), "Far away for 1,199 ticks, they are still there.");
+        Check.Equal(Spawning.LetGoAfter - 1, farOne.FarFor, "Each tick far away is counted.");
+
+        // What it has counted is kept by a save, to the bit.
+        (List<Mob> back, _) = global::Game.Saves.ThingsJson.ReadThings(global::Game.Saves.ThingsJson.Things([farOne], []), new JsonNotes(), "test", () => 99, () => 99);
+        Check.That(back[0].Roaming && back[0].FarFor == farOne.FarFor && Hashing.Mob(0, back[0]) == Hashing.Mob(0, farOne),
+            "Whether it roams and how long it has been far come back from a save.");
+
+        play.Step(GameSession.Tick);
+        Check.That(!s.Mobs.All.Contains(farOne), "At 1,200 ticks more than 48 tiles from the player, a roaming creature is let go.");
+        Check.That(!s.Mobs.All.Contains(outerOne), "So is one in the ring that is not stepped.");
+        Check.Equal(2, s.Spawning.LetGo, "Two were let go.");
+        play.Step(30);
+        Check.That(s.Mobs.All.Contains(withinOne) && withinOne.FarFor == 0, "One within 48 tiles is kept, and counts nothing.");
+        Check.That(s.Mobs.All.Contains(guardianOne), "A guardian far away is never let go.");
+
+        // The console's creatures never roam.
+        play.Command("/spawn mossback");
+        Mob spawned = s.Mobs.All[^1];
+        Check.That(!spawned.Roaming, "A creature of /spawn does not roam.");
+
+        // A chunk put away lets its roaming creatures go and keeps the rest.
+        Mob leftOne = play.Spawn(Creatures.Mossback, left.X + 0.5, left.Y + 0.5, roaming: true);
+        Mob keptOne = play.Spawn(Creatures.Mossback, keptHere.X + 0.5, keptHere.Y + 0.5);
+        play.Stand(150.5, 48.5).Step(GameSession.Tick);
+        var keeper = (KeptAside)s.Keeping.Keeper;
+        List<Mob> kept = [.. keeper.All.SelectMany(k => k.Mobs)];
+        Check.That(!s.Mobs.All.Contains(leftOne) && !kept.Contains(leftOne), "A roaming creature in a chunk put away is let go with it.");
+        Check.That(kept.Contains(keptOne) && kept.Contains(spawned), "A guardian and a creature of /spawn in a chunk put away are kept with it.");
+        Check.Equal(3, s.Spawning.LetGo, "It is counted with those let go.");
     }
 }
