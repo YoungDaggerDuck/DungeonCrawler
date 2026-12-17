@@ -2,7 +2,7 @@
 // moves, save frames and look at them in order"). In seed 1's start room, by the game's own table: two roots cut, two
 // loose stones taken and six moss planted. Then twice over: once with the player standing by while time passes
 // (/time pass), and once with the player gone to mossdeep and back, twice, so that the start's chunks were put away and
-// caught up as they came back. Every frame is drawn as the window draws it, with a caption counting what is there; the
+// caught up as they came back. What falls is taken up first, so that the stumps and chips lie bare. Every frame is drawn as the window draws it, with a caption counting what is there; the
 // frames go to build/shots/growth/, with a sheet of each run (near.png, away.png), and the garden grown, uncaptioned
 // (garden.png). The light stamps the first frame back made are printed (the plan's risk 11): a return is a jump, whose
 // first frame lights the whole view afresh, as any jump's does (decision 0051 holds walking frames to 12).
@@ -12,6 +12,7 @@ using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
 using Game.Content;
+using Game.Ui;
 using Game.Sim;
 using Game.Worlds;
 
@@ -36,12 +37,24 @@ public static class GrowthFilmTests
         return (roots, stones, beds);
     }
 
-    // Cuts, takes and plants, as the player would: the moss from the bag, the roots with the pick, the stones by hand.
-    static void CutAndPlant(GameSession s, ((int X, int Y)[] Roots, (int X, int Y)[] Stones, (int X, int Y)[] Beds) f)
+    // Cuts, takes and plants: the roots with the pick, the stones by hand, the moss in the earth. Then the player walks
+    // over what fell, as a player would, so that the stumps and chips lie bare, and back to the start.
+    static void CutAndPlant(Hands hands, ((int X, int Y)[] Roots, (int X, int Y)[] Stones, (int X, int Y)[] Beds) f)
     {
+        GameSession s = hands.Session;
         foreach (var (x, y) in f.Roots) Check.Equal(Strike.Broke, s.Digging.Strike(x, y, Items.Of(Items.WoodPick).Harm), "Roots are cut.");
         foreach (var (x, y) in f.Stones) Check.Equal(Strike.Broke, s.Digging.Strike(x, y, 2), "Stones are taken.");
         foreach (var (x, y) in f.Beds) Check.That(s.Building.Place(Tiles.Of(Tiles.MossSprout), x, y), "Moss is planted.");
+        hands.For(1);
+        for (int tries = 0; tries < 8 && s.Drops.All.Count > 0; tries++)
+        {
+            Drop drop = s.Drops.All.MinBy(d => Math.Abs(d.Body.X - s.Player.Body.X) + Math.Abs(d.Body.Y - s.Player.Body.Y))!;
+            hands.WalkTo(drop.Body.X / World.TS, drop.Body.Y / World.TS);
+            hands.For(0.3);
+        }
+        Check.That(s.Drops.All.Count == 0 && s.Player.Bag.CountOf(Items.Wood) >= 4 && s.Player.Bag.CountOf(Items.Stone) == 2, "What fell is taken up: the wood and the stone.");
+        (int sx, int sy) = (s.Generation.Plan!.Start.X, s.Generation.Plan.Start.Y);
+        hands.WalkTo(sx + 0.5, sy + 0.5);
     }
 
     // What the field holds now, in words: the caption of a frame.
@@ -85,14 +98,14 @@ public static class GrowthFilmTests
             var field = Field(s);
             hands.For(0.3);
             var frames = new List<PixelCanvas> { shots.Save("near-0", pointer: false, caption: "The start room: roots, loose stones, earth") };
-            CutAndPlant(s, field);
-            hands.For(0.2);
             double from = s.Clock;
-            frames.Add(shots.Save("near-1", pointer: false, caption: Counted(s, field, "Cut, taken, planted")));
+            CutAndPlant(hands, field);
+            hands.For(0.2);
+            frames.Add(shots.Save("near-1", pointer: false, caption: Counted(s, field, "In the start room, cut, taken up and planted")));
             foreach (string span in new[] { "150s", "3m", "3m", "4m" })
             {
                 Pass(hands, span);
-                frames.Add(shots.Save($"near-{frames.Count}", pointer: false, caption: Counted(s, field, Minutes(s, from) + " on, standing by")));
+                frames.Add(shots.Save($"near-{frames.Count}", pointer: false, caption: Counted(s, field, "In the start room, " + Minutes(s, from) + " on")));
             }
             Check.That(field.Beds.All(p => s.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.Glowcap) &&
                        field.Roots.All(p => s.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.Roots) &&
@@ -113,16 +126,16 @@ public static class GrowthFilmTests
             using var shots = new WindowShots(renderer, art, hands, folder);
             var field = Field(s);
             hands.For(0.3);
-            CutAndPlant(s, field);
-            hands.For(0.2);
             double from = s.Clock;
-            var frames = new List<PixelCanvas> { shots.Save("away-0", pointer: false, caption: Counted(s, field, "Cut, taken, planted, and off")) };
+            CutAndPlant(hands, field);
+            hands.For(0.2);
+            var frames = new List<PixelCanvas> { shots.Save("away-0", pointer: false, caption: Counted(s, field, "In the start room, cut, taken up and planted")) };
             foreach (string span in new[] { "5m", "7m" })
             {
                 hands.Say("/go mossdeep").For(0.3);
                 Check.That(s.World.GetChunk(Num.FloorDiv(field.Beds[0].X, Chunk.Size), Num.FloorDiv(field.Beds[0].Y, Chunk.Size)) == null, "In mossdeep, the start's chunks are put away.");
                 Pass(hands, span);
-                frames.Add(shots.Save($"away-{frames.Count}", pointer: false, caption: $"{Minutes(s, from)} on, in mossdeep, far from the start"));
+                frames.Add(shots.Save($"away-{frames.Count}", pointer: false, caption: $"In mossdeep, far from the start, {Minutes(s, from)} on"));
                 int caught = s.Growth.CaughtUp;
                 hands.Say("/go start");
                 int stamps = 0;
@@ -134,7 +147,9 @@ public static class GrowthFilmTests
                 }
                 Console.WriteLine($"  growth: back at the start, {s.Growth.CaughtUp - caught} timers caught up; the first frame back made {stamps} light stamps");
                 Check.That(s.Growth.CaughtUp > caught, "Back at the start, what came due while away was done as the chunks came back.");
-                frames.Add(shots.Save($"away-{frames.Count}", pointer: false, caption: Counted(s, field, $"Back after {Minutes(s, from)}")));
+                // The place's name settles on where the player is, before the frame.
+                hands.For(PlaceName.Hold + 0.2);
+                frames.Add(shots.Save($"away-{frames.Count}", pointer: false, caption: Counted(s, field, $"Back in the start room, {Minutes(s, from)} on")));
             }
             Check.That(field.Beds.All(p => s.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.Glowcap) &&
                        field.Roots.All(p => s.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.Roots) &&

@@ -159,7 +159,11 @@ public sealed class GameSession
     /// Puts back the clock and the count of ticks, for a session loaded from a save. The rest of what a save
     /// holds goes back through each system (Game.Saves).
     /// </summary>
-    public void Resume(double clock, long tickNo) => (Clock, TickNo) = (clock, tickNo);
+    public void Resume(double clock, long tickNo)
+    {
+        (Clock, TickNo) = (clock, tickNo);
+        Growth.Resume(tickNo);
+    }
 
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is

@@ -67,7 +67,7 @@ public static class Hashing
         h = Mix(h, p.Glow);
         foreach (int xp in p.Experience) h = Mix(h, (ulong)(uint)xp);
         h = Mix(h, p.Walked);
-        h = Mix(h, p.KeptOff is { } kept ? ((ulong)(uint)kept.X << 32) | (uint)kept.Y : 0x6E9UL);
+        h = Mix(h, p.HeldSince is { } since ? (ulong)since : 0x6E9UL);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
         h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);
         h = Mix(h, (ulong)(uint)swing.Harm);

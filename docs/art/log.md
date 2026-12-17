@@ -3,6 +3,23 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round J: the root stump, a stub cut low (2026-12-17, for the owner)
+
+From the first review of milestone 15 (S3): at the game's size, in the start room with the cut wood taken up, the
+stump of round I read as a golden beetle: its oval cut face a body, two root ends hanging below it legs, and a small
+second stub a head, all in the wood ramp's three lightest tones, brighter than the roots it replaced. Shown, not
+scored; no group's score moved, so nothing was pinned.
+
+- **What was made**: one stub, cut off low. Its face is the wood's middle tone with a ring one step lighter round a
+  dark heart, in a rim of bark; under it a band of bark, lit on its left; at its foot the roots it fed run out sideways
+  along the floor, lit on their tops as the roots are, and do not hang below. No second stub. The glowcap's teal is
+  one ramp now (`Palette.Glowcap`), which the glowcap's caps and the clump's buds both take.
+- **What was seen**: at the game's size beside the roots, the loose stones and the chips, in the film with the drops
+  taken up (`docs/shots/m15/cut-and-taken.png`), it reads as a small cut stump with the roots spreading from it, darker
+  than the roots, as wood cut and weathered is. Enlarged, it is close to a barrel; at the game's size that does not
+  show.
+- **Left for the owner**: whether it reads as what roots leave (`docs/work/m15-growing/owner.md` §3).
+
 ## Round I: what grows and comes back (2026-12-17, for the owner)
 
 Milestone 15's four objects, shown and not scored: no reference shows a stump, chips or a plant growing, so each is

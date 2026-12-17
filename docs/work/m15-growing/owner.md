@@ -34,10 +34,14 @@ and the first glowcap).
 
 ## 3. How the four new things look
 
+`docs/shots/m15/cut-and-taken.png` (the start room just after two roots were cut, two stones taken up and six moss
+planted: the stumps by the workbench, the chips by the pillar, the sprouts round the player, all bare),
 `docs/shots/m15/objects.png` (the art lab's sheet, at the game's size and enlarged) and `docs/shots/m15/garden.png`
 (the start room after twelve and a half minutes: six glowcaps grown, the roots and stones back).
 
-- The **root stump**: two stubs cut flat, a ring of pale wood round a dark heart.
+- The **root stump**: the stub the roots grew from, cut off low, its cut face a ring of the wood's middle tones round a
+  dark heart, a band of bark below, and the roots' ends spreading along the floor at its foot. (Its first two looks
+  read as a flower and, at the game's size, a beetle; this is the third.)
 - The **stone chips**: grit too small to take up.
 - The **moss sprout**: a low tuft in the moss's own green, lying flat.
 - The **moss clump**: a mound of moss with two dark buds of glowcap rising from it.
@@ -53,10 +57,12 @@ and the first glowcap).
 ## 5. Holding the button through a cut
 
 With the button held, a pick cuts roots and then went on to clear their stump at the next swing, so nothing would
-ever come back for a player who digs with the button held. Now a held button leaves what it just left; a new click
-clears it. `GivenBackTests.AHoldThatCutsRootsLeavesTheirStumpUntilANewPress` plays it.
+ever come back for a player who digs with the button held. Now every stump and chip a hold leaves stays until the
+button is let go, however the pick is swept back and forth; a new click, or a new hold, clears them, and a hold can
+clear the stumps an earlier one left. While the button is held on a stump it left, the pick goes on swinging at it and
+nothing happens. `GivenBackTests.AHoldSweptBackLeavesEveryStumpItCut` plays it.
 
-**Question:** is that how it should feel, or should a stump be harder to clear in some other way?
+**Question:** is that how it should feel (the pick swinging at nothing), or should a stump be cleared some other way?
 
 ## 6. Worlds of milestone 14
 

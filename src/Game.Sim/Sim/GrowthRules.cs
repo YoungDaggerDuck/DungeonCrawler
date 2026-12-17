@@ -54,14 +54,17 @@ public sealed class GrowthRules
             byTile[tile.Id] = resolved;
             all.Add(resolved);
         }
-        // Each chain, from each line: it must end, within LongestChain lines.
+        // Each chain, from each line: it must end, within LongestChain lines. A line met twice is a loop, wherever it is.
+        var met = new List<GrowthLine>();
         foreach (GrowthLine first in all)
         {
-            int lines = 1;
+            met.Clear();
+            met.Add(first);
             for (GrowthLine? next = For(first.Becomes); next != null; next = For(next.Becomes))
             {
-                if (next == first) throw Refused($"The line of '{first.Rule.Tile}' becomes, in the end, what it was: its chain does not end.");
-                if (++lines > LongestChain) throw Refused($"The chain from '{first.Rule.Tile}' is longer than {LongestChain} lines.");
+                if (met.Contains(next)) throw Refused($"The chain from '{first.Rule.Tile}' comes back to '{next.Rule.Tile}': it does not end.");
+                met.Add(next);
+                if (met.Count > LongestChain) throw Refused($"The chain from '{first.Rule.Tile}' is longer than {LongestChain} lines.");
             }
         }
         All = all;

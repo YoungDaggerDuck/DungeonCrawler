@@ -50,6 +50,6 @@ public readonly record struct PlayerState
     public int[] Experience { get; init; }
     public double Walked { get; init; }
 
-    /// <summary>The tile a hold of use broke something on and left something in its place, which it strikes no more until let go.</summary>
-    public (int X, int Y)? KeptOff { get; init; }
+    /// <summary>The tick the hold of use began, or nothing while use is let go: a held use strikes nothing whose time began since (decision 0066).</summary>
+    public long? HeldSince { get; init; }
 }

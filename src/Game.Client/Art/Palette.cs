@@ -46,11 +46,15 @@ public static class Palette
     public static readonly Rgba[] Bone = Ramp("#5a4a60", "#9a8c90", "#d3c6b4", "#f6eedc", "#ffffff");
     public static readonly Rgba[] Metal = Ramp("#222038", "#3e4263", "#68758f", "#9db0c0", "#d6e4ea");
 
+    // The cold sea-green of mossdeep's glowcaps, darkest first: the gills and the buds of a moss clump, then the caps,
+    // whose three lightest steps shine.
+    public static readonly Rgba[] Glowcap = Ramp("#2f6f62", "#3f8a78", "#62cfae", "#a6f2d6", "#eafff4");
+
     /// <summary>Every ramp, by name: for the art lab, which checks that pictures keep to them.</summary>
     public static readonly (string Name, Rgba[] Steps)[] Ramps =
     [
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
-        ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal),
+        ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
     ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];

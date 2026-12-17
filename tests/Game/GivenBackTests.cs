@@ -116,12 +116,32 @@ public static class GivenBackTests
         // A new press clears a stump.
         play.Use(false).Step(0.1).Use();
         Check.That(play.StepUntil(() => play.World.GetTile(TileLayer.Object, 4, 2) == Tiles.None, 0.4), "A new press clears the stump aimed at, at its next swing.");
+    }
 
-        // What the hold keeps off is saved with the player, and the same after loading.
-        play.PointAt(3, 3).Step(0.5);
+    [Test]
+    public static void AHoldSweptBackLeavesEveryStumpItCut()
+    {
+        // The review's probe P1: cut roots at A, then at B, then sweep back over A, the button held all the while.
+        var play = new Play(Patch).Give(Items.WoodPick).Hold(Items.WoodPick).Stand(3.5, 1.5).PointAt(3, 2).Use();
+        play.Step(1);
+        play.PointAt(4, 2).Step(1);
+        play.PointAt(3, 2).Step(1);
+        play.PointAt(4, 2).Step(1);
+        Check.That(play.World.GetTile(TileLayer.Object, 3, 2) == Tiles.RootStump && play.World.GetTile(TileLayer.Object, 4, 2) == Tiles.RootStump,
+            "Swept back and forth over both while held, the two stumps it cut stand: none is cleared until use is let go.");
+        Check.Equal(2, play.Sounds.Count(s => s == "break.wood"), "It cut the two roots and broke nothing else.");
+
+        // A stump left by an earlier hold is cleared by a held sweep, and roots cut in that same sweep keep their stump.
+        play.Use(false).Step(0.5).PointAt(3, 2).Use().Step(1);
+        Check.Equal(Tiles.None, play.World.GetTile(TileLayer.Object, 3, 2), "A new hold clears a stump an earlier hold left.");
+        play.PointAt(2, 2).Step(1).PointAt(3, 3).Step(1).PointAt(2, 2).Step(1);
+        Check.That(play.World.GetTile(TileLayer.Object, 2, 2) == Tiles.RootStump && play.World.GetTile(TileLayer.Object, 3, 3) == Tiles.RootStump,
+            "In that hold, the roots it cuts leave stumps it does not clear, swept back over or not.");
+
+        // When the hold began is what it keeps, saved with the player and hashed.
         PlayerState kept = play.Player.Keep();
-        Check.Equal<(int, int)?>((3, 3), kept.KeptOff, "The hold keeps off the stump it left.");
-        Check.That(Hashing.Player(0, kept, play.Player.Wake) != Hashing.Player(0, kept with { KeptOff = null }, play.Player.Wake), "And that is in the player's hash.");
+        Check.That(kept.HeldSince is { } since && since <= play.Session.TickNo, "The hold's beginning is kept with the player.");
+        Check.That(Hashing.Player(0, kept, play.Player.Wake) != Hashing.Player(0, kept with { HeldSince = null }, play.Player.Wake), "And it is in the player's hash.");
         var buffer = new ArrayBufferWriter<byte>();
         using (var w = new Utf8JsonWriter(buffer))
         {
@@ -131,6 +151,14 @@ public static class GivenBackTests
         }
         var notes = new JsonNotes();
         (PlayerState read, _) = ThingsJson.ReadPlayer(JsonFields.Parse(buffer.WrittenSpan.ToArray(), notes, "the test").Object("player"), (0, 0));
-        Check.That(read.KeptOff == (3, 3) && notes.Wrong.Count == 0 && notes.Unknown.Count == 0, "Saved and read back, the player keeps off the same tile.");
+        Check.That(read.HeldSince == kept.HeldSince && notes.Wrong.Count == 0 && notes.Unknown.Count == 0, "Saved and read back, the hold began when it did.");
+
+        // Let go, it is gone; and a player who dies holding wakes with no hold.
+        play.Use(false).Step(GameSession.Tick);
+        Check.Equal<long?>(null, play.Player.Keep().HeldSince, "Let go, there is no hold.");
+        play.Use().Step(0.1);
+        play.Player.Health = 0;
+        play.Step(GameSession.Tick);
+        Check.Equal<long?>(null, play.Player.Keep().HeldSince, "Dying lets go of the hold, though the button is still held.");
     }
 }
