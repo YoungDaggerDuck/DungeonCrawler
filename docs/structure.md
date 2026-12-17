@@ -444,6 +444,17 @@ Shown by: `src/Game.Sim/Sim/Census.cs`, `Census.Lights.cs`, `Felt.cs`, `src/Game
 `Biomes.cs`, `src/Game.Sim/Sim/Commands.Felt.cs`, `tests/Game/CensusTests.cs`, `tests/Game/FeltTests.cs`, decisions
 0060 and 0061.
 
+### Creatures come from rules, by a director that draws from the session's chance, in a band of distance
+
+What comes of itself is a line in a table (`Spawns`, `SpawnRule`), resolved once into `SpawnLine`s and refused with
+a sentence (`SpawnRules`). One system, the director (`Spawning`), beats on a divisor of the tick, tries a few places
+drawn from the session's one random source in a band of tiles round the player, and takes the lines in order: the
+first whose conditions hold and whose roll passes brings its creature, which roams. It keeps nothing of its own, so
+how much it draws is a function of the saved state; a beat that no line could pass draws nothing; and it never reads
+the window, the camera or the zoom. A world made by hand is quiet until a test asks.
+Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/SpawnRules.cs`, `Spawning.cs`,
+`Spawning.Places.cs`, `tests/Game/SpawningTests.cs`, decision 0062.
+
 ### A world is a plan, and chunks made from it alone
 
 `new Plan(seed)` decides once what is where: chambers, passages, creatures, as lists that the simulation asks.

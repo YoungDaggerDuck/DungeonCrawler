@@ -46,6 +46,9 @@ public sealed class GameSession
     /// <summary>The spawn table of the world's tables, resolved (decision 0062).</summary>
     public SpawnRules SpawnRules { get; }
 
+    /// <summary>The spawn director: what comes of itself, by the spawn table, in a band round the player.</summary>
+    public Spawning Spawning { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -104,6 +107,7 @@ public sealed class GameSession
         Orders = new Orders(this);
         Crafting = new Crafting(this);
         Commands = new Commands(this);
+        Spawning = new Spawning(this);
         Keeping = new Keeping(this, keeper ?? new KeptAside());
         Generation = new Generation(this, plan);
     }
@@ -128,6 +132,7 @@ public sealed class GameSession
         Flight.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
+        Spawning.Step();     // on a beat, what comes of itself
 
         Input = Input.Seen(); // a press is acted on once
     }

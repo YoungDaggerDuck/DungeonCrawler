@@ -15,7 +15,7 @@ public static class Hashing
 
     public static ulong Mix(ulong h, double v) => Mix(h, BitConverter.DoubleToUInt64Bits(v));
 
-    /// <summary>A creature's whole state: its body, its health and timers, its state and that state's own record.</summary>
+    /// <summary>A creature's whole state: its body, its health and timers, its state and that state's own record, and whether it roams.</summary>
     public static ulong Mob(ulong h, Mob mob)
     {
         h = Mix(h, ((ulong)(uint)mob.Id << 32) | ((ulong)mob.Kind.Id << 8) | (uint)mob.State);
@@ -28,7 +28,7 @@ public static class Hashing
         h = Mix(h, mob.Unseen);
         h = Mix(h, mob.Strike.X);
         h = Mix(h, mob.Strike.Y);
-        return Mix(h, (mob.Strike.Lunged ? 1UL : 0) | (mob.Strike.Landed ? 2UL : 0));
+        return Mix(h, (mob.Strike.Lunged ? 1UL : 0) | (mob.Strike.Landed ? 2UL : 0) | (mob.Roaming ? 4UL : 0));
     }
 
     /// <summary>What every being has: where it is and how fast it goes, which way it faces, its health and what follows a hit.</summary>

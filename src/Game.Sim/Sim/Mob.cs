@@ -48,6 +48,12 @@ public sealed class Mob : Being
     /// <summary>Attack's own: the way the blow was aimed as it began, and what of it has happened.</summary>
     internal (double X, double Y, bool Lunged, bool Landed) Strike;
 
+    /// <summary>
+    /// True for a creature the spawn director brought (decision 0062): it roams, and is let go far from the player
+    /// (decision 0063). Generation's creatures (guardians) and the console's are not.
+    /// </summary>
+    public bool Roaming { get; internal set; }
+
     /// <summary>True while it winds up for a blow: the warning. The client shows it rearing.</summary>
     public bool WindingUp => State == MobState.Attack && Blows.Named(Kind.Blow) is { } blow && StateTime < blow.Windup;
 

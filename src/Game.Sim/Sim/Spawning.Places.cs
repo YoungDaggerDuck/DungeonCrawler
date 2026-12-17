@@ -1,0 +1,92 @@
+// Where the spawn director may bring a creature (Spawning.cs is the hub): a place in the band round the player, in the
+// world, open to feet and clear of bodies; and the line that comes there, the first in table order whose conditions
+// hold at the place and whose roll passes. A line whose conditions fail draws nothing. The conditions are the felt
+// biome (Felt), the ground, a wall among the eight round, the light (Census.Lit), the distance from the world's
+// centre, the time of play, the structure the place is inside (Plan.StructureAt), the line's cap of roaming creatures
+// of its kind, and its crowd of creatures of any kind round the place.
+
+using Engine;
+using Game.Content;
+using Game.Worlds;
+
+namespace Game.Sim;
+
+public sealed partial class Spawning
+{
+    // In the band: no nearer than Near and no farther than Far from the player's tile, across or down.
+    static bool InBand(int x, int y, int px, int py)
+    {
+        int far = Math.Max(Math.Abs(x - px), Math.Abs(y - py));
+        return far >= Near && far <= Far;
+    }
+
+    // In the world, where feet can stand, and no body over it.
+    bool Standable(int x, int y)
+    {
+        if (s.World.ChunkAt(x, y) == null || Body.Blocked(s.World, x, y)) return false;
+        double x0 = x * World.TS, y0 = y * World.TS, x1 = x0 + World.TS, y1 = y0 + World.TS;
+        IReadOnlyList<Mob> all = s.Mobs.All;
+        for (int i = 0; i < all.Count; i++)
+        {
+            Body body = all[i].Body;
+            if (body.X + body.HalfW > x0 && body.X - body.HalfW < x1 && body.Y + body.HalfH > y0 && body.Y - body.HalfH < y1) return false;
+        }
+        return true;
+    }
+
+    // The line that comes at a place: the first whose conditions hold and whose roll passes, or none.
+    SpawnLine? Choose(int x, int y)
+    {
+        IReadOnlyList<SpawnLine> lines = s.SpawnRules.All;
+        for (int i = 0; i < lines.Count; i++)
+        {
+            SpawnLine line = lines[i];
+            if (!Holds(line, x, y)) continue;
+            if (s.Random.Below(line.OneIn) == 0) return line;
+        }
+        return null;
+    }
+
+    // Whether a line's conditions hold at a place: everything but its roll. It draws nothing.
+    bool Holds(SpawnLine line, int x, int y)
+    {
+        if (s.Clock < line.After || roaming[line.Creature] >= line.Cap) return false;
+        return Fits(line, x, y) && Crowded(x, y) < line.Crowd;
+    }
+
+    // Whether what a line asks of a tile holds there: its felt biome, its ground, a wall beside, its light, its
+    // distance from the centre and its structure.
+    bool Fits(SpawnLine line, int x, int y)
+    {
+        if (line.On.Length > 0 && Array.IndexOf(line.On, s.World.GetTile(TileLayer.Ground, x, y)) < 0) return false;
+        if (line.Biome >= 0 && s.Felt.At(x, y) != line.Biome) return false;
+        if (line.Beside != Tiles.None && !Beside(line.Beside, x, y)) return false;
+        if (line.Light != SpawnLight.Any && s.Census.Lit(x, y) != (line.Light == SpawnLight.Lit)) return false;
+        long far2 = (long)x * x + (long)y * y;
+        if (far2 < (long)line.Beyond * line.Beyond || (line.Inside > 0 && far2 > (long)line.Inside * line.Inside)) return false;
+        if (line.Structure >= 0 && (s.Generation.Plan is not { } plan || plan.StructureAt(x, y) != line.Structure)) return false;
+        return true;
+    }
+
+    // True if a wall of a kind stands in one of the eight tiles round a place.
+    bool Beside(ushort wall, int x, int y)
+    {
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+                if ((i != 0 || j != 0) && s.World.GetTile(TileLayer.Wall, x + i, y + j) == wall) return true;
+        return false;
+    }
+
+    // How many creatures of any kind, guardians too, stand within CrowdReach of a place, across or down.
+    int Crowded(int x, int y)
+    {
+        int count = 0;
+        IReadOnlyList<Mob> all = s.Mobs.All;
+        for (int i = 0; i < all.Count; i++)
+        {
+            int mx = Num.FloorToInt(all[i].Body.X / World.TS), my = Num.FloorToInt(all[i].Body.Y / World.TS);
+            if (Math.Max(Math.Abs(mx - x), Math.Abs(my - y)) <= CrowdReach) count++;
+        }
+        return count;
+    }
+}

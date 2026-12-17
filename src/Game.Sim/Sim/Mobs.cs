@@ -19,10 +19,14 @@ public sealed class Mobs(GameSession s)
     /// <summary>The number the next creature will have. A save carries it.</summary>
     public int NextId { get; internal set; } = 1;
 
-    /// <summary>Puts a creature of a kind into the world at a place given in art pixels.</summary>
-    public Mob Spawn(ushort kindId, double x, double y)
+    /// <summary>
+    /// Puts a creature of a kind into the world at a place given in art pixels: one that roams (the spawn director's,
+    /// let go far away), or one that stays with its chunk (generation's guardians, the console's).
+    /// </summary>
+    public Mob Spawn(ushort kindId, double x, double y, bool roaming = false)
     {
         Mob mob = Make(NextId++, Creatures.Of(kindId), x, y);
+        mob.Roaming = roaming;
         mob.BeginTick(0);
         all.Add(mob);
         return mob;
@@ -39,6 +43,9 @@ public sealed class Mobs(GameSession s)
             Body = new Body { X = x, Y = y, HalfW = half, HalfH = half },
         };
     }
+
+    /// <summary>Takes a creature out of the world, leaving nothing: no drop, no sound. Gives back whether it was in it.</summary>
+    public bool LetGo(Mob mob) => all.Remove(mob);
 
     /// <summary>Puts a creature that was kept back into the world, last in the order they are stepped in.</summary>
     internal void Resume(Mob mob) => all.Add(mob);

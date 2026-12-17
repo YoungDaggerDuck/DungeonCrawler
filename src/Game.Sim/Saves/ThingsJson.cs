@@ -53,6 +53,7 @@ public static class ThingsJson
         w.WriteBoolean("lunged", mob.Strike.Lunged);
         w.WriteBoolean("landed", mob.Strike.Landed);
         w.WriteEndObject();
+        w.WriteBoolean("roaming", mob.Roaming);
         w.WriteEndObject();
     }
 
@@ -62,7 +63,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike");
+        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -86,6 +87,7 @@ public static class ThingsJson
         mob.Unseen = f.Number("unseen", 0);
         JsonFields strike = f.Object("strike");
         mob.Strike = (strike.Number("x", 0), strike.Number("y", 0), strike.Flag("lunged", false), strike.Flag("landed", false));
+        mob.Roaming = f.Flag("roaming", false);
         return mob;
     }
 

@@ -97,6 +97,25 @@ public sealed partial class Plan
         return found;
     }
 
+    /// <summary>
+    /// The kind of the first structure generation placed whose rectangle holds a tile, by its place in the tables, or
+    /// -1: the plan's own first, then those of the tile's plot, as PlacedIn finds them for the tile alone. It plans the
+    /// plot if it is not planned, so it is a function of the seed and the place, and allocates nothing (decision 0062:
+    /// a spawn line that comes only inside a kind of structure asks it).
+    /// </summary>
+    public int StructureAt(int x, int y)
+    {
+        // By index: a foreach over a list behind an interface would make an enumerator.
+        for (int i = 0; i < Placed.Count; i++)
+            if (Holds(Placed[i], x, y)) return Placed[i].Kind;
+        IReadOnlyList<Laid> plot = Plots.At(Plots.Of(x), Plots.Of(y)).Placed;
+        for (int i = 0; i < plot.Count; i++)
+            if (Holds(plot[i], x, y)) return plot[i].Kind;
+        return -1;
+
+        static bool Holds(Laid laid, int x, int y) => laid.X <= x && laid.X + laid.Width - 1 >= x && laid.Y <= y && laid.Y + laid.Height - 1 >= y;
+    }
+
     /// <summary>Forgets every plot planned: a seam for tests that planning ahead never changes what happens.</summary>
     public void ForgetPlots() => Plots.Forget();
 

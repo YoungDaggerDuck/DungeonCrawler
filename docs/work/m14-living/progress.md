@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 4: the director, the beat and the place.
+Step 5: the director, homes and groups.
 
 ## Done
 
@@ -27,6 +27,19 @@ Step 4: the director, the beat and the place.
   test can hand made-up kinds); `GameSession.SpawnRules`; `/felt` says what could come. The structure a line names is
   resolved by its place in the world's tables, as `Laid.Kind` counts, so a hand-made session needs no
   `StructureRules`. Tests: `SpawnTableTests` (2), `PlayTests.EveryNameInTheTablesIsAnswered` reads the table.
+  Commit 62922a3. 445 green.
+- Step 4: the director, the beat and the place. `Spawning` (constants, the beat, quiet, the skip, tries in the band,
+  `Spawning.Places.cs`: standable, the lines' conditions and roll, caps over every roaming creature, the crowd over
+  all), `Mob.Roaming` (saved as `roaming`, hashed), `Mobs.Spawn(…, roaming)`, `Mobs.LetGo`, `Luck.Count`,
+  `Plan.StructureAt` (by index: no enumerator), last in `GameSession.Step`; `Play` quiet by default, `Play.Spawning()`.
+  **A change to the plan:** its skip ("no line can pass on the state alone": wait or cap) does not make the first
+  area's two minutes draw nothing, as §4.2 and test 15a claim, because the ring's lines have no wait. So the skip
+  also asks whether a line's felt biome is felt in any chunk a place of the band could be in (or, with a plan, any
+  chunk there is unfelt and the map may say it). It skips only beats that could not bring anything, so it changes
+  draws only. Decision 0062 says so. Tests: `SpawningTests` 9, 10, 12, 15, 15a (also: a new world tries nothing for
+  119 s at its start), 16; groups come with step 5. Mutations: dropping the light check or moving the band's inner
+  edge fails 9 and 10. The whole suite is green with the director on in `NewGame` (nothing moved: no test plays the
+  first area past two minutes, and the walk's spawns in the ring disturbed nothing it asserts). Decision 0062 begun.
 
 ## Next
 

@@ -27,8 +27,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   0039 (the crafting window beside the inventory). Generation follows §8.8 with decisions 0045 (passes), 0046
   (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
   biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
-  (gates). Milestone 14 follows decisions 0060 (the biome felt at a place) and 0061 (the simulation's light, a yes
-  or no).
+  (gates). Milestone 14 follows decisions 0060 (the biome felt at a place), 0061 (the simulation's light, a yes
+  or no) and 0062 (the spawn director).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -317,6 +317,16 @@ files that show them. A new pattern is written into it in the same pull request.
   is a yes or no from the same census (`Census.Lit`, decision 0061: within `LightKind.LitShare` of a light's reach,
   with a clear line; the carried light does not count), never the client's `LightField`. A world made by hand is
   played by the tables `Play` is given (`GameSession.Tables`, `Rules`), else the game's.
+- **Creatures come from rules** (decision 0062): a line of `Content/Spawns.cs` each, resolved once
+  (`SpawnRules`, refusing with a sentence). The director (`Sim/Spawning.cs`, last in the tick) beats every 20 ticks
+  and tries up to three places drawn from the session's `Random` in a band **30 to 44 tiles from the player**
+  (`Spawning.Near`, `Far`; the most of across and down), never the window's; the first line in table order whose
+  conditions hold (felt biome, ground, wall beside, `Census.Lit`, distance from the centre, wait, structure, cap,
+  crowd) and whose roll passes brings its creature, `Roaming` (saved and hashed). Caps and `Most` count every roaming
+  creature in the world; the crowd counts every creature. A beat that no line could pass (wait, cap, or no chunk
+  within `Far` felt as its biome) draws nothing, so the first area's two minutes of calm move no one's chance. A
+  world made by hand is quiet (`Play.Spawning()` turns it on); a script a creature would disturb sets
+  `Spawning.Quiet`, and its assertions are never loosened for a spawn.
 - **A structure is a line in a table** (decision 0052, `Content/Structures.cs`): its form (a stamp written as text; rooms
   grown over a grid of slots by `GrownRule`, the warren; or pieces joined at their doors, `StructurePiece`, the
   barrow), its letters
