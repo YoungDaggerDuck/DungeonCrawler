@@ -7,10 +7,14 @@
 // world, open to feet and clear of bodies; the lines are taken in table order and the first whose conditions hold
 // there and whose roll passes wins (Spawning.Places.cs). Unless the place is in a lit, closed home
 // (Spawning.Home.cs), the line's group comes, its first at the place and the rest beside it (Spawning.Group.cs); the
-// beat ends there either way. All its chance comes from the session's one
-// random source, in a number of draws that the state alone decides, and a beat no line could pass draws nothing. It
-// keeps no state of its own but counters for tests, so a world saved and loaded goes on as one played straight
-// through. What it brings roams, and is let go far from the player (Spawning.LetGo.cs, decision 0063). Its numbers are public constants here, where the system, the tests, the console and the client read them.
+// beat ends there either way. If none of those tries came to a line, one more is aimed at the ground of a natural place
+// near, read from the census (Spawning.Aimed.cs, decision 0074), so that a small place in the band is not missed.
+// Critters and other creatures have a purse each (Most and MostCritters), so that a meadow's wings never starve the
+// caves, and a line's crowd counts only its own sort. All its chance comes from the session's one random source, in a
+// number of draws that the state alone decides, and a beat no line could pass draws nothing. It keeps no state of its
+// own but counters for tests, so a world saved and loaded goes on as one played straight through. What it brings
+// roams, and is let go far from the player (Spawning.LetGo.cs, decision 0063). Its numbers are public constants here,
+// where the system, the tests, the console and the client read them.
 
 using Engine;
 using Game.Content;
@@ -26,8 +30,11 @@ public sealed partial class Spawning
     /// <summary>How many places a beat tries at most.</summary>
     public const int Tries = 3;
 
-    /// <summary>The most roaming creatures in the world at once, of every kind.</summary>
+    /// <summary>The most roaming creatures in the world at once, of every kind but critters.</summary>
     public const int Most = 10;
+
+    /// <summary>The most roaming critters in the world at once: their own purse (decision 0074).</summary>
+    public const int MostCritters = 12;
 
     /// <summary>
     /// The band creatures come in, in tiles from the player's tile, counted as the most of across and down: no nearer
@@ -46,9 +53,9 @@ public sealed partial class Spawning
 
     readonly GameSession s;
 
-    // Roaming creatures in the world, by kind: counted afresh at each beat.
+    // Roaming creatures in the world, by kind, then all but critters, then critters: counted afresh at each beat.
     readonly int[] roaming = new int[Creatures.Count];
-    int roamingAll;
+    int roamingAll, crittersAll;
 
     // The biomes felt, or that the map may say, in some chunk a place of the band could be in: worked out afresh.
     readonly bool[] near;
@@ -57,6 +64,8 @@ public sealed partial class Spawning
     {
         s = session;
         near = new bool[s.Rules.Biomes.Count];
+        ready = new bool[s.SpawnRules.All.Count];
+        placeNear = new bool[s.SpawnRules.All.Count];
     }
 
     /// <summary>
@@ -82,7 +91,9 @@ public sealed partial class Spawning
         if (Quiet || !s.Player.Alive || s.Passing > 0) return;
         int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
         CountRoaming();
-        if (roamingAll >= Most || !AnyCouldPass(px, py)) return;
+        if (roamingAll >= Most && crittersAll >= MostCritters) return;
+        GroundsNear(px, py);
+        if (!AnyCouldPass(px, py)) return;
 
         for (int i = 0; i < Tries; i++)
         {
@@ -94,40 +105,56 @@ public sealed partial class Spawning
             if (!InLitHome(x, y)) Bring(line, x, y, px, py);
             return;
         }
+        // Nothing was brought and nothing flooded: one try at a place near, if there is one.
+        AimAtAPlace(px, py);
     }
 
-    // The roaming creatures in the world, every one, stepped or not.
+    // The roaming creatures in the world, every one, stepped or not: by kind, and in the purse of their sort.
     void CountRoaming()
     {
         Array.Clear(roaming);
-        roamingAll = 0;
+        roamingAll = crittersAll = 0;
         IReadOnlyList<Mob> all = s.Mobs.All;
         for (int i = 0; i < all.Count; i++)
         {
             if (!all[i].Roaming) continue;
             roaming[all[i].Kind.Id]++;
-            roamingAll++;
+            if (all[i].Kind.Critter) crittersAll++;
+            else roamingAll++;
         }
     }
 
-    // True if some line could pass this beat, on the state alone: its wait is over, its kind is under its cap, and its
-    // biome is felt (or may be the map's, where nothing is felt) in a chunk a place of the band could be in. Only a
-    // beat no line could pass is skipped, so skipping changes nothing but what is drawn: in the first area's first
-    // two minutes, where only the ring's lines have no wait, nothing is.
+    // How many more a line's purse lets roam: the critters' for a critter's line, the other creatures' for the rest.
+    int Room(SpawnLine line) => line.Critter ? MostCritters - crittersAll : Most - roamingAll;
+
+    // Whether a line could pass on its wait, its cap and its purse alone.
+    bool Ready(SpawnLine line) => s.Clock >= line.After && roaming[line.Creature] < line.Cap && Room(line) > 0;
+
+    // True if some line could pass this beat, on the state alone: its wait is over, its kind is under its cap, its purse
+    // has room, and its biome is felt (or may be the map's, where nothing is felt) in a chunk a place of the band could
+    // be in. A line of a place passes only where a chunk of the band's square counts its grounds (GroundsNear, run
+    // first): a chunk's corner says nothing of a place. Only a beat no line could pass is skipped, so skipping changes
+    // nothing but what is drawn: in the first area's first two minutes, where only the ring's lines have no wait,
+    // nothing is.
     bool AnyCouldPass(int px, int py)
     {
         IReadOnlyList<SpawnLine> lines = s.SpawnRules.All;
         bool waiting = false;
         for (int i = 0; i < lines.Count; i++)
         {
-            if (s.Clock < lines[i].After || roaming[lines[i].Creature] >= lines[i].Cap) continue;
+            if (!Ready(lines[i])) continue;
+            if (lines[i].OfPlace)
+            {
+                if (placeNear[i]) return true;
+                continue;
+            }
             if (lines[i].Biome < 0) return true;
             waiting = true;
         }
         if (!waiting) return false;
         FeltNear(px, py);
         for (int i = 0; i < lines.Count; i++)
-            if (s.Clock >= lines[i].After && roaming[lines[i].Creature] < lines[i].Cap && near[lines[i].Biome]) return true;
+            if (!lines[i].OfPlace && Ready(lines[i]) && near[lines[i].Biome]) return true;
         return false;
     }
 

@@ -41,7 +41,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   place gives back) and 0067 (the plant, and luck in yields); milestone 16 decisions 0070 (natural places are
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
-  0074 (critters: harmless creatures of natural places; begun), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
+  0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place; begun), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
   clock: designs, trees that sway; begun).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
@@ -406,9 +406,13 @@ files that show them. A new pattern is written into it in the same pull request.
   and tries up to three places drawn from the session's `Random` in a band **30 to 44 tiles from the player**
   (`Spawning.Near`, `Far`; the most of across and down), never the window's; the first line in table order whose
   conditions hold (felt biome, ground, wall beside, `Census.Lit`, distance from the centre, wait, structure, cap,
-  crowd) and whose roll passes brings its creature, `Roaming` (saved and hashed). Caps and `Most` count every roaming
-  creature in the world; the crowd counts every creature. A beat that no line could pass (wait, cap, or no chunk
-  within `Far` felt as its biome) draws nothing, so the first area's two minutes of calm move no one's chance. A
+  crowd) and whose roll passes brings its creature, `Roaming` (saved and hashed). Caps count every roaming creature of
+  the kind in the world; there are two purses (decision 0074), `Most` (10) for every roaming creature but critters and
+  `MostCritters` (12) for critters, and a line's crowd counts only its own sort. A line of a place names its grounds,
+  and if a beat's tries brought nothing, one more is aimed at them (`Spawning.Aimed.cs`: a chunk of the band's square
+  whose census counts them, then a tile of it), counted by `Spawning.Aimed`. A beat that no line could pass (wait,
+  cap, purse, no chunk within `Far` felt as its biome, or for a line of a place none counting its grounds) draws
+  nothing, so the first area's two minutes of calm move no one's chance. A
   world made by hand is quiet (`Play.Spawning()` turns it on); a script a creature would disturb sets
   `Spawning.Quiet`, and its assertions are never loosened for a spawn. **No window shows the world as far as the
   band:** `Camera.ScaleFor` never goes under `Camera.Floor` (28 tiles each way from the middle, `Spawning.Shown`), and

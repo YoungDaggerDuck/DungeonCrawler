@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 8: felt from the tiles, and the song of daylight.
+Step 16 done; step 17 next.
 
 ## Done
 
@@ -154,10 +154,19 @@ Step 8: felt from the tiles, and the song of daylight.
   `critter` in `BodySounds`; first figures in `CreatureArt` (shown, unscored, in the lab); a critter names no blow
   (`FightTests`); `/spawn mo` completes to both. Decision 0074 begun. Tests 43, 44 (`CritterTests`), 45 (the save
   test plays with a motewing and a mudhop). 597 tests.
+- **Step 16.** Critters come. Two purses (`Spawning.MostCritters` 12 beside `Most`; `Room`, `Ready`; the crowd by sort);
+  a line knows if it is a critter's and a place's (`SpawnLine.Critter`, `OfPlace`), and `SpawnRules` refuses a place's
+  line with no ground; `Spawning.Aimed.cs` lists the chunks of the band's square that count the waiting place lines'
+  grounds (census, no draw) and aims one try a beat when the band's tries brought nothing (`Spawning.Aimed`). The four
+  lines; rolls measured (test 46, 200 lucks walking in from 60 tiles): one in 2 put 10 wings in sight, one in 8 left
+  the meadow empty one walk in five; set one in 6 (wings, 184/200 found alive, 5.4 in sight) and one in 4 (mudhops,
+  187/200, 1.9). Without the aim: 72 and 17 of 200. m14's three tests changed as §6.3 names (the cost test renamed
+  `ABeatTriesAtMostThreePlacesAndOneAimedAndFloodsAtMostOnce`); `SpawnTableTests` checks the place lines. Tests 46–48
+  (`CritterSpawnTests`), mutations of the crowd, the purse and the aim each caught. Decision 0074 continued.
 
 ## Next
 
-Step 16: critters come (two purses, the grounds near, the aimed try).
+Step 17: critters' pictures and call.
 
 ## Open questions for the lead
 

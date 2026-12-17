@@ -48,6 +48,9 @@ What each change added, newest first. Kept up to date with each change.
   tufts, clover, low leaves and stones; the blossom trees' crowns end in a plum edge. Pinned as round 6.
 - Critters (decision 0074): the motewing, a moth of meadows and groves that flies over water, and the mudhop, a small
   frog of the banks. Harmless: nothing strikes them and they strike nothing; they wander, keeping to their grounds.
+  They come of themselves to the places they belong to, two minutes into a world: the director keeps a purse for them
+  apart from the cave's creatures, and aims one try a beat at a place near, so a player walking into a meadow finds
+  wings over it about nine times in ten, and a pond a mudhop or two on its bank.
 - The walk into a meadow and out, filmed and heard (`build/shots/places/walk-film.png`, `build/sounds/places/walk.wav`):
   the light rises over six tiles going in and falls over six going out, the wind is heard before the meadow is seen and
   falls silent behind; a meadow's screen is day, a pond's the cave's.

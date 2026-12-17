@@ -473,10 +473,12 @@ first whose conditions hold and whose roll passes brings its creature, which roa
 how much it draws is a function of the saved state; a beat that no line could pass draws nothing; and it never reads
 the window, the camera or the zoom. A place in a lit home the player closed gets nothing, and a group's every member
 passes what its first passed. What it brings roams, and is let go far away or with its chunk; what generation put
-stays. A world made by hand is quiet until a test asks.
+stays. A world made by hand is quiet until a test asks. Critters have a purse of their own, and a line's crowd counts
+its own sort; a line of a place names its grounds, and once a beat, if nothing came, one try is aimed at them, found
+in the census of the chunks round the band, never in the plan.
 Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/SpawnRules.cs`, `Spawning.cs`,
-`Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `tests/Game/SpawningTests.cs`,
-decisions 0062 and 0063.
+`Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `Spawning.Aimed.cs`,
+`tests/Game/SpawningTests.cs`, `CritterSpawnTests.cs`, decisions 0062, 0063 and 0074.
 
 ### No window shows as far as the band
 
