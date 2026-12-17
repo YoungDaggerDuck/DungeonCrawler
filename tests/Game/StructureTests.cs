@@ -270,17 +270,10 @@ public static class StructureTests
 
             // Whole: every tile of its rooms and ways is walked to from its door, through nothing it walls.
             bool Floor(int x, int y) => x >= 0 && y >= 0 && x < side && y < side && rows[y][x] is not (Letters.Wall or Letters.Keep);
-            var reached = new HashSet<(int, int)> { (dx, dy) };
-            var edge = new Queue<(int X, int Y)>([(dx, dy)]);
-            while (edge.Count > 0)
-            {
-                (int x, int y) = edge.Dequeue();
-                foreach ((int ox, int oy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                    if (Floor(x + ox, y + oy) && reached.Add((x + ox, y + oy))) edge.Enqueue((x + ox, y + oy));
-            }
+            var reached = new Reach((0, 0, side - 1, side - 1), (x, y) => Floor(x, y) ? Reach.Free : Reach.Never, (dx, dy));
             for (int y = 0; y < side; y++)
                 for (int x = 0; x < side; x++)
-                    if (Floor(x, y) && !reached.Contains((x, y))) Check.That(false, $"Warren {n}: its floor ({x}, {y}) is walked to from its door.");
+                    if (Floor(x, y) && !reached.Reached((x, y))) Check.That(false, $"Warren {n}: its floor ({x}, {y}) is walked to from its door.");
             // And walled: no floor of it touches the cave it leaves.
             for (int y = 0; y < side; y++)
                 for (int x = 0; x < side; x++)
@@ -302,22 +295,10 @@ public static class StructureTests
             {
                 placed++;
                 Check.Equal(plan.Rules.IndexOf("cinderways"), laid.Biome, $"Seed {seed}: the warren at ({laid.X}, {laid.Y}) is laid in cinderways.");
-                var world = new World(seed);
-                for (int cy = Num.FloorDiv(laid.Y, Chunk.Size) - 1; cy <= Num.FloorDiv(laid.Y + laid.Height - 1, Chunk.Size) + 1; cy++)
-                    for (int cx = Num.FloorDiv(laid.X, Chunk.Size) - 1; cx <= Num.FloorDiv(laid.X + laid.Width - 1, Chunk.Size) + 1; cx++)
-                        world.AddChunk(ChunkGen.Make(plan, cx, cy));
-                (int ox, int oy) = laid.Doors[0].Out(Plan.DoorStep);
-                var reached = new HashSet<(int, int)> { (ox, oy) };
-                var edge = new Queue<(int X, int Y)>([(ox, oy)]);
-                while (edge.Count > 0)
-                {
-                    (int x, int y) = edge.Dequeue();
-                    foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                        if (world.ChunkAt(x + dx, y + dy) != null && (Collision.At(world, x + dx, y + dy) & Layers.Feet) == 0 && reached.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
-                }
-                Check.That(reached.Contains(laid.Go), $"Seed {seed}: the warren at ({laid.X}, {laid.Y}) is walked into from its door, to ({laid.Go.X}, {laid.Go.Y}).");
+                Reach reached = Walked(plan, laid);
+                Check.That(reached.Reached(laid.Go), $"Seed {seed}: the warren at ({laid.X}, {laid.Y}) is walked into from its door, to ({laid.Go.X}, {laid.Go.Y}).");
                 foreach ((int x, int y) in laid.Creatures)
-                    Check.That(reached.Contains((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
+                    Check.That(reached.Reached((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
             }
         }
         Check.That(placed >= 4, $"Seeds 1 and 42 have warrens in cinderways ({placed} looked at).");
@@ -363,19 +344,12 @@ public static class StructureTests
             Check.That((doors[0].X == 0 || doors[0].X == across - 1) != (doors[0].Y == 0 || doors[0].Y == down - 1), $"{name}'s door is on its edge, not at a corner.");
             Check.Equal(1, rows.Sum(r => r.Count(c => c == Letters.Go)), $"{name} has one place to stand.");
             bool Floor(int x, int y) => x >= 0 && y >= 0 && x < across && y < down && rows[y][x] != Letters.Keep && Letters.Lay(rows[y][x], mossdeep, barrow.Legend) is { Wall: Tiles.None };
-            var reached = new HashSet<(int, int)> { doors[0] };
-            var edge = new Queue<(int X, int Y)>([doors[0]]);
-            while (edge.Count > 0)
-            {
-                (int x, int y) = edge.Dequeue();
-                foreach ((int ox, int oy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                    if (Floor(x + ox, y + oy) && reached.Add((x + ox, y + oy))) edge.Enqueue((x + ox, y + oy));
-            }
+            var reached = new Reach((0, 0, across - 1, down - 1), (x, y) => Floor(x, y) ? Reach.Free : Reach.Never, doors[0]);
             for (int y = 0; y < down; y++)
                 for (int x = 0; x < across; x++)
                 {
                     if (!Floor(x, y)) continue;
-                    if (!reached.Contains((x, y))) Check.That(false, $"{name}: its floor ({x}, {y}) is walked to from its door.");
+                    if (!reached.Reached((x, y))) Check.That(false, $"{name}: its floor ({x}, {y}) is walked to from its door.");
                     if ((x, y) != doors[0] && new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(o => x + o.Item1 < 0 || y + o.Item2 < 0 || x + o.Item1 >= across || y + o.Item2 >= down || rows[y + o.Item2][x + o.Item1] == Letters.Keep))
                         Check.That(false, $"{name}: its floor ({x}, {y}) is walled from the cave, but at its door.");
                 }
@@ -392,31 +366,26 @@ public static class StructureTests
             foreach (Laid laid in world.PlacedIn(-far, -far, far, far).Where(l => l.Kind == kind).Take(3))
             {
                 placed++;
-                Check.That(Walked(world, laid).Contains(laid.Go), $"Seed {seed}: the barrow at ({laid.X}, {laid.Y}) is walked into from its door.");
+                Reach reached = Walked(world, laid);
+                Check.That(reached.Reached(laid.Go), $"Seed {seed}: the barrow at ({laid.X}, {laid.Y}) is walked into from its door.");
                 foreach ((int x, int y) in laid.Creatures)
-                    Check.That(Walked(world, laid).Contains((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
+                    Check.That(reached.Reached((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
             }
         }
         Check.That(placed >= 3, $"Seeds 1 and 42 have barrows in mossdeep ({placed} looked at).");
     }
 
     // Every tile walked to from where the passage to a structure's door ends, in the chunks round it as a fresh plan makes them.
-    static HashSet<(int, int)> Walked(Plan plan, Laid laid)
+    static Reach Walked(Plan plan, Laid laid)
     {
         var world = new World(plan.Seed);
-        for (int cy = Num.FloorDiv(laid.Y, Chunk.Size) - 1; cy <= Num.FloorDiv(laid.Y + laid.Height - 1, Chunk.Size) + 1; cy++)
-            for (int cx = Num.FloorDiv(laid.X, Chunk.Size) - 1; cx <= Num.FloorDiv(laid.X + laid.Width - 1, Chunk.Size) + 1; cx++)
+        int cx0 = Num.FloorDiv(laid.X, Chunk.Size) - 1, cy0 = Num.FloorDiv(laid.Y, Chunk.Size) - 1;
+        int cx1 = Num.FloorDiv(laid.X + laid.Width - 1, Chunk.Size) + 1, cy1 = Num.FloorDiv(laid.Y + laid.Height - 1, Chunk.Size) + 1;
+        for (int cy = cy0; cy <= cy1; cy++)
+            for (int cx = cx0; cx <= cx1; cx++)
                 world.AddChunk(ChunkGen.Make(plan, cx, cy));
-        (int ox, int oy) = laid.Doors[0].Out(Plan.DoorStep);
-        var reached = new HashSet<(int, int)> { (ox, oy) };
-        var edge = new Queue<(int X, int Y)>([(ox, oy)]);
-        while (edge.Count > 0)
-        {
-            (int x, int y) = edge.Dequeue();
-            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                if (world.ChunkAt(x + dx, y + dy) != null && (Collision.At(world, x + dx, y + dy) & Layers.Feet) == 0 && reached.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
-        }
-        return reached;
+        var inside = (cx0 * Chunk.Size, cy0 * Chunk.Size, (cx1 + 1) * Chunk.Size - 1, (cy1 + 1) * Chunk.Size - 1);
+        return new Reach(world, inside, digs: false, laid.Doors[0].Out(Plan.DoorStep));
     }
 
     [Test]
@@ -448,6 +417,12 @@ public static class StructureTests
             ("a piece with no door", Structures.Named("barrow")! with { Pieces = [.. Structures.Named("barrow")!.Pieces, new() { Rows = ["###", "#,#", "###"] }] }),
             ("a piece with a wall inside its door", Structures.Named("barrow")! with { Pieces = [.. Structures.Named("barrow")!.Pieces, new() { Rows = ["#+#", "###", "#+#"] }] }),
             ("a piece to stand in that is not an entry", Structures.Named("barrow")! with { Pieces = [.. Structures.Named("barrow")!.Pieces, new() { Rows = ["#+#", "#@#", "#+#"] }] }),
+            ("a floor that is no ground", shrine with { Floor = "stone-wall" }),
+            ("a floor that is no tile", shrine with { Floor = "marble" }),
+            ("a stamp wider than a plot holds, in plots", shrine with { Sites = [new() { Biome = "mossdeep", OneIn = 6 }], Rows = ["W" + new string('G', 55) + "W", "W" + new string('G', 27) + "@" + new string('G', 27) + "W", "WWW+" + new string('W', 53)] }),
+            ("a stamp taller than a plot holds, in plots", shrine with { Sites = [new() { Biome = "mossdeep", OneIn = 6 }], Rows = [.. Enumerable.Repeat("WGW", 56), "W@W", "W+W"] }),
+            ("a warren grown wider than a plot holds", Structures.Named("warren")! with { Grown = Structures.Named("warren")!.Grown! with { Slots = 8 } }),
+            ("a barrow spread wider than a plot holds", Structures.Named("barrow")! with { Spread = 57 }),
         ];
         foreach ((string what, StructureKind kind) in wrong)
         {
@@ -483,6 +458,7 @@ public static class StructureTests
             ("a gate that turns by itself", WorldTables.Game with { Structures = [.. Structures.All.Where(k => k.Name != "gate"), gate with { Turns = true }] }),
             ("a gate with one door", WorldTables.Game with { Structures = [.. Structures.All.Where(k => k.Name != "gate"), gate with { Rows = ["%+%", "S@S", "SSS"] }] }),
             ("more of them than fit round a turn", WorldTables.Game with { Keys = [Structures.Keys[0] with { Count = 4 }] }),
+            ("more than fit round a turn with the room a bearing's error needs", WorldTables.Game with { Keys = [Structures.Keys[0] with { Count = 3, Apart = 115 }] }),
         ];
         foreach ((string what, WorldTables tables) in keys)
         {

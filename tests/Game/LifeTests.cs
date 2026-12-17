@@ -97,6 +97,25 @@ public static class LifeTests
             Check.That(places >= 6, $"Seed {seed}: structures of the ring have places for creatures ({places}).");
         }
 
+        // Where the biome's life rules would put a creature on every open tile, a structure's place for one still holds
+        // one creature, the one it is built to hold: the rules pass over it.
+        WorldTables teeming = WorldTables.Game with
+        {
+            Biomes = [.. WorldTables.Game.Biomes.Select(b => b.Life.Length == 0 ? b : b with { Life = [.. b.Life.Select(l => l with { OneIn = 1 })] })],
+        };
+        var full = new Plan(1, teeming);
+        int fullFar = full.Rules.Zones[^1].Inner + 16, checkedPlaces = 0;
+        foreach (Laid laid in full.PlacedIn(-fullFar, -fullFar, fullFar, fullFar).Where(l => l.Creatures.Count > 0).Take(4))
+            foreach ((int x, int y) in laid.Creatures)
+            {
+                Chunk chunk = ChunkGen.Make(full, Num.FloorDiv(x, Chunk.Size), Num.FloorDiv(y, Chunk.Size));
+                List<Spawn> here = Life.In(full, chunk);
+                Check.That(here.Count > Chunk.Area / 8, $"Every open tile of the chunk ({chunk.Cx}, {chunk.Cy}) has a creature ({here.Count}).");
+                Check.Equal(1, here.Count(sp => (sp.X, sp.Y) == (x, y)), $"Still one creature is put at the place for one ({x}, {y}).");
+                checkedPlaces++;
+            }
+        Check.That(checkedPlaces >= 4, $"Structures with places for creatures were looked at ({checkedPlaces}).");
+
         // In play: a barrow's guardians are put there when its chunks are made, and not again when they come back.
         GameSession s = NewGame.Start(1);
         Plan game = s.Generation.Plan!;

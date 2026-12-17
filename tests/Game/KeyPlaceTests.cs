@@ -46,13 +46,78 @@ public static class KeyPlaceTests
                 for (int y = Math.Min(way.Y0, Math.Min(way.BendY, way.Y1)) - 3; y <= Math.Max(way.Y0, Math.Max(way.BendY, way.Y1)) + 3; y++)
                     for (int x = Math.Min(way.X0, Math.Min(way.BendX, way.X1)) - 3; x <= Math.Max(way.X0, Math.Max(way.BendX, way.X1)) + 3; x++)
                     {
-                        if (!Ways.Covers(way, x, y, 1.1)) continue;
+                        if (!Ways.Covers(way, x, y, Ways.MostWander)) continue;
                         if (Plan.NearStart(x, y, 12) || plan.Map.At(x, y).Zone == plan.Rules.Zones.Count - 1)
                             Check.That(false, $"{name}: its way out at ({x}, {y}) keeps from the start room and out of the great wall.");
                     }
                 Check.That(Plot.Ground(plan, key.End.X, key.End.Y), $"{name}: its way out ends on ground of the ring ({key.End.X}, {key.End.Y}).");
+
+                // No structure of a plot lays anything where the way opens, as far as its edge can wander, and a tile more.
+                double clear = way.Width / 2.0 + Ways.PassageWanders + 1;
+                int wx0 = Math.Min(way.X0, Math.Min(way.BendX, way.X1)), wy0 = Math.Min(way.Y0, Math.Min(way.BendY, way.Y1));
+                int wx1 = Math.Max(way.X0, Math.Max(way.BendX, way.X1)), wy1 = Math.Max(way.Y0, Math.Max(way.BendY, way.Y1));
+                foreach (Laid laid in plan.PlacedIn(wx0 - Plots.Size, wy0 - Plots.Size, wx1 + Plots.Size, wy1 + Plots.Size).Where(l => !plan.Placed.Contains(l)))
+                    for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                        for (int x = laid.X; x < laid.X + laid.Width; x++)
+                            if (laid.At(x, y) != null && (Ways.FromSegment(x, y, way.X0, way.Y0, way.BendX, way.BendY) <= clear || Ways.FromSegment(x, y, way.BendX, way.BendY, way.X1, way.Y1) <= clear))
+                                Check.That(false, $"{name}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y}) lays nothing within {clear:0.0} tiles of its way ({x}, {y}).");
             }
         }
+    }
+
+    [Test]
+    public static void KeyPlacesKeepTheirDegreesApartWhateverTheBearingsRoundTo()
+    {
+        // A bearing is a whole number, and a door stands on the tile nearest its point: at the radius of a gate's outer
+        // door, the true angle of that tile is never further from the bearing than half the margin two must keep.
+        int radius = WorldTables.Game.Zones[0].Outer + Plan.KeyDoorPast;
+        double worst = 0;
+        for (int bearing = 0; bearing < Bearing.Turn; bearing++)
+        {
+            (int x, int y) = Bearing.Point(bearing, radius);
+            double off = Math.Abs(Math.Atan2(y, x) * 180 / Math.PI - bearing * 360.0 / Bearing.Turn);
+            worst = Math.Max(worst, Math.Min(off, 360 - off));
+        }
+        double margin = StructureRules.KeyMargin * 360.0 / Bearing.Turn;
+        Console.WriteLine($"    a door's true angle is within {worst:0.000} degrees of its bearing; the margin is {margin:0.000}");
+        Check.That(2 * worst <= margin, $"Two doors' angles together are off their bearings by no more than the margin ({2 * worst:0.000} of {margin:0.000} degrees).");
+
+        // Where few bearings fit, the ones round the turn are tried after those drawn: two gates 160 degrees apart (the
+        // second has 40 degrees of the turn to stand in, less the margin) stand in every world.
+        WorldTables wide = WorldTables.Game with { Keys = [Structures.Keys[0] with { Apart = 160 }] };
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            var plan = new Plan(seed, wide);
+            Check.Equal(2, plan.Keys.Count, $"Seed {seed}: two gates 160 degrees apart both stand.");
+            double a = Math.Atan2(plan.Keys[0].Outer.Y, plan.Keys[0].Outer.X), b = Math.Atan2(plan.Keys[1].Outer.Y, plan.Keys[1].Outer.X);
+            double degrees = Math.Abs(a - b) * 180 / Math.PI;
+            Check.That(Math.Min(degrees, 360 - degrees) >= 160, $"Seed {seed}: they stand at least 160 degrees apart ({Math.Min(degrees, 360 - degrees):0.0}).");
+        }
+    }
+
+    [Test]
+    public static void EveryWorldHasItsTwoGatesAtLeast120DegreesApart()
+    {
+        // The plan alone, over many seeds, a few at a time side by side: every one places both gates (none is left out
+        // when no bearing drawn fits), their outer doors at least 120 degrees apart round the centre as tiles round them.
+        const int seeds = 20_000;
+        var apart = new double[seeds];
+        var count = new int[seeds];
+        Parallel.For(1, seeds + 1, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, seed =>
+        {
+            var plan = new Plan(seed);
+            count[seed - 1] = plan.Keys.Count;
+            if (plan.Keys.Count != 2) return;
+            double a = Math.Atan2(plan.Keys[0].Outer.Y, plan.Keys[0].Outer.X), b = Math.Atan2(plan.Keys[1].Outer.Y, plan.Keys[1].Outer.X);
+            double degrees = Math.Abs(a - b) * 180 / Math.PI;
+            apart[seed - 1] = Math.Min(degrees, 360 - degrees);
+        });
+        for (int i = 0; i < seeds; i++)
+        {
+            Check.Equal(2, count[i], $"Seed {i + 1}: the world has its two gates.");
+            Check.That(apart[i] >= 120, $"Seed {i + 1}: the gates stand at least 120 degrees apart round the centre ({apart[i]:0.000}).");
+        }
+        Console.WriteLine($"    {seeds} worlds, each with two gates, the nearest {apart.Min():0.000} degrees apart.");
     }
 
     [Test]
@@ -71,13 +136,14 @@ public static class KeyPlaceTests
                     for (int cx = Num.FloorDiv(x0, Chunk.Size); cx <= Num.FloorDiv(x1, Chunk.Size); cx++)
                         world.AddChunk(ChunkGen.Make(plan, cx, cy));
                 string name = $"Seed {seed}: the gate at ({key.Laid.X}, {key.Laid.Y})";
-                Check.That(!Walked(world, key.Laid.Go).Contains(key.End), $"{name} is sealed: its hall does not lead to the ring.");
+                var inside = (Num.FloorDiv(x0, Chunk.Size) * Chunk.Size, Num.FloorDiv(y0, Chunk.Size) * Chunk.Size, (Num.FloorDiv(x1, Chunk.Size) + 1) * Chunk.Size - 1, (Num.FloorDiv(y1, Chunk.Size) + 1) * Chunk.Size - 1);
+                Check.That(!new Reach(world, inside, digs: false, key.Laid.Go).Reached(key.End), $"{name} is sealed: its hall does not lead to the ring.");
 
                 // Break the seal (the rimstone wall the way out crosses inside the gate), and the hall leads to the ring.
                 (int sx, int sy) = Seal(key);
                 Check.Equal(Tiles.RimstoneWall, world.GetTile(TileLayer.Wall, sx, sy), $"{name}: its seal at ({sx}, {sy}) is rimstone.");
                 world.SetTile(TileLayer.Wall, sx, sy, Tiles.None);
-                Check.That(Walked(world, key.Laid.Go).Contains(key.End), $"{name}, its seal broken, leads through the band into the ring.");
+                Check.That(new Reach(world, inside, digs: false, key.Laid.Go).Reached(key.End), $"{name}, its seal broken, leads through the band into the ring.");
             }
         }
     }
@@ -100,28 +166,7 @@ public static class KeyPlaceTests
     {
         bool Floor(int x, int y) => x >= 0 && y >= 0 && y < rows.Count && x < rows[y].Length &&
             (rows[y][x] is ',' or ';' or 'L' or '@' or '+' or 'G' || opened == (x, y));
-        var reached = new HashSet<(int, int)> { from };
-        var edge = new Queue<(int X, int Y)>([from]);
-        while (edge.Count > 0)
-        {
-            (int x, int y) = edge.Dequeue();
-            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                if (Floor(x + dx, y + dy) && reached.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
-        }
-        return reached.Contains(to);
+        return new Reach((0, 0, rows[0].Length - 1, rows.Count - 1), (x, y) => Floor(x, y) ? Reach.Free : Reach.Never, from).Reached(to);
     }
 
-    // Every tile walked to from one, over the chunks a world holds.
-    static HashSet<(int, int)> Walked(World world, (int X, int Y) from)
-    {
-        var reached = new HashSet<(int, int)> { from };
-        var edge = new Queue<(int X, int Y)>([from]);
-        while (edge.Count > 0)
-        {
-            (int x, int y) = edge.Dequeue();
-            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                if (world.ChunkAt(x + dx, y + dy) != null && (Collision.At(world, x + dx, y + dy) & Layers.Feet) == 0 && reached.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
-        }
-        return reached;
-    }
 }

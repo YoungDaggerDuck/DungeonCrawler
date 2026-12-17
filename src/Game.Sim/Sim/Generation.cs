@@ -38,6 +38,12 @@ public sealed class Generation
     /// <summary>How many chunks have been made from the plan. One brought back is not made again.</summary>
     public int Made { get; private set; }
 
+    /// <summary>
+    /// How many plots chunks have had to plan in their own turn, none having planned them ahead: a counter for tests
+    /// that planning ahead keeps up as the player walks (decision 0053). It is not saved: a session counts its own.
+    /// </summary>
+    public int PlannedInTurn { get; private set; }
+
     /// <summary>How many chunks wait to be made.</summary>
     public int Waiting => waiting.Count;
 
@@ -134,6 +140,7 @@ public sealed class Generation
                 return;
         }
         if (Plan == null) return;
+        int planned = Plan.Plots.Planned;
         Chunk chunk = ChunkGen.Make(Plan, cx, cy);
         s.World.AddChunk(chunk);
         Made++;
@@ -145,5 +152,6 @@ public sealed class Generation
         Farthest = Math.Max(Farthest, Math.Sqrt(far2));
         foreach (Spawn spawn in Life.In(Plan, chunk))
             s.Mobs.Spawn(spawn.Creature, (spawn.X + 0.5) * World.TS, (spawn.Y + 0.5) * World.TS);
+        PlannedInTurn += Plan.Plots.Planned - planned;
     }
 }

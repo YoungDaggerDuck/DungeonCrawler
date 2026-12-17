@@ -51,13 +51,14 @@ public static class ReachTests
             if (!ok) seen.Broken.Add(sentence);
         }
 
-        // The whole world inside the great wall, as a fresh plan makes it.
+        // The whole world inside the great wall, as a fresh plan makes it: every chunk that comes within a chunk of it.
         var plan = new Plan(seed);
         int far = plan.Rules.Zones[^1].Inner + (int)WorldShape.Warp + Chunk.Size, chunks = far / Chunk.Size + 1, half = chunks * Chunk.Size;
         var world = new World(seed);
         for (int cy = -chunks; cy < chunks; cy++)
             for (int cx = -chunks; cx < chunks; cx++)
-                world.AddChunk(ChunkGen.Make(plan, cx, cy));
+                if (Plan.FromRect(0, 0, cx * Chunk.Size, cy * Chunk.Size, cx * Chunk.Size + Chunk.Size - 1, cy * Chunk.Size + Chunk.Size - 1) <= far)
+                    world.AddChunk(ChunkGen.Make(plan, cx, cy));
         List<Laid> ring = [.. plan.PlacedIn(-half, -half, half - 1, half - 1).Where(l => !plan.Placed.Contains(l))];
         string Name(Laid laid) => $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y})";
 

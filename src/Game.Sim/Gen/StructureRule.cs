@@ -14,6 +14,9 @@ public sealed record StructureRule
     /// <summary>Its place in the table of structures.</summary>
     public required int Index { get; init; }
 
+    /// <summary>The ground its floors are of (StructureKind.Floor), or none for the biome's.</summary>
+    public ushort Floor { get; init; }
+
     /// <summary>Where it stands: a biome by its place in the tables, how many in the first area, one plot in how many elsewhere.</summary>
     public required (int Biome, int Count, int OneIn)[] Sites { get; init; }
 

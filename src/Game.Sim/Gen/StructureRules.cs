@@ -46,6 +46,13 @@ public sealed class StructureRules
                 sites.Add((biome, site.Count, site.OneIn));
             }
             Legend(kind);
+            ushort floor = Tiles.None;
+            if (kind.Floor.Length > 0)
+            {
+                if (Tiles.Named(kind.Floor) is not { Layer: TileLayer.Ground } named)
+                    throw Refused($"The structure '{kind.Name}' has a floor of '{kind.Floor}', which is no ground.");
+                floor = named.Id;
+            }
             if (kind.Form == StructureForm.Stamp) Stamp(kind);
             if (kind.Form == StructureForm.Grown) Grown(kind);
             if (kind.Form == StructureForm.Joined) Joined(kind);
@@ -53,7 +60,7 @@ public sealed class StructureRules
             int room = Plots.Size - 2 * Plots.Reach;
             if (sites.Any(s => s.Item3 > 0) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
-            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites] });
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], Floor = floor });
         }
         All = all;
 
@@ -72,11 +79,12 @@ public sealed class StructureRules
             List<Door> doors = Door.In(kind.Rows);
             if (kind.Form != StructureForm.Stamp || kind.Turns || doors.Count != 2 || !doors.Any(d => d.Dy == -1) || !doors.Any(d => d.Dy == 1))
                 throw Refused($"The key place '{key.Structure}' is a stamp that does not turn by itself, with two doors: its way out on its top edge, its way in on its bottom.");
-            if (key.Count < 0 || key.Apart < 0 || key.Apart >= 360 || key.Count * key.Apart > 360 || key.Beyond < 0)
-                throw Refused($"The key place '{key.Structure}' stands so many times, so far apart as fits round a turn, and ends at least 0 tiles past the band.");
             // A bearing is within about 4.1 degrees of the true angle, and a tile at the outer door's radius rounds it by
             // at most another 0.41: two bearings that differ by this many units are Apart degrees apart, door to door.
-            keys.Add(new KeyRule(key, structure, zone, (int)((long)key.Apart * Bearing.Turn / 360) + KeyMargin));
+            int apart = (int)((long)Math.Clamp(key.Apart, 0, 360) * Bearing.Turn / 360) + KeyMargin;
+            if (key.Count < 0 || key.Apart < 0 || key.Apart >= 360 || (long)key.Count * apart > Bearing.Turn || key.Beyond < 0)
+                throw Refused($"The key place '{key.Structure}' stands so many times, so far apart as fits round a turn with {KeyMargin * 360.0 / Bearing.Turn:0.0} degrees more between each, and ends at least 0 tiles past the band.");
+            keys.Add(new KeyRule(key, structure, zone, apart));
         }
         Keys = keys;
     }

@@ -61,7 +61,7 @@ public sealed class Laid
             {
                 char letter = letters[j][i];
                 int at = j * Width + i;
-                if (Letters.Lay(letter, biome, rule.Kind.Legend) is { } layers)
+                if (Letters.Lay(letter, biome, rule.Kind.Legend, rule.Floor) is { } layers)
                 {
                     (ground[at], wall[at], obj[at]) = layers;
                     writes[at] = true;
