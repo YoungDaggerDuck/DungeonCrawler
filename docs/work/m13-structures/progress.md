@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 3: structures in plots (shrines in mossdeep; `PlacedIn`).
+Step 4: grown, the warren in cinderways.
 
 ## Done
 
@@ -29,9 +29,21 @@ Step 3: structures in plots (shrines in mossdeep; `PlacedIn`).
   about 1 ms in a filtered run). Looked at the map and the biome sheet: a disc of earth patch in mossdeep read as made,
   so mossdeep's hollows are loam. Tests: `PlotTests` (5), the walk counts plots a tick (2 at most). 417 green.
 
+- Step 3: structures in plots, **generation version 22** (commit 43ca42d). `Plot` places, before its hollows, the
+  structures of its biome by plots: a candidate one plot in N by the kind's own salt (`StructureRule.Roll`), sorted
+  by a hashed cost, laid by its own generator (`StructureRule.Generator`), four places inside the plot by `Reach`,
+  the first that fits (edge in its biomes, the passage to each door ending on plotted ground, 4 clear of others).
+  Hollows keep off structures; door stubs and passages keep a tile off them. `Plot.Biome`, `Plot.Placed`,
+  `Plan.PlacedIn`; the `Lay` pass lays a tile's own plot's structures (never asking for a band's tile). The shrine
+  stands in one plot of mossdeep in six (measured about one in seven over 30 seeds). The art lab's sheet shows the
+  first shrine of mossdeep: a ring of mossrock in an open cavern, like a ruin. Tests:
+  `GenTests.ATestStructureFromTheTableAloneIsPlacedAndLaid` (a rimstone hut in every plot of a test biome),
+  `StructureTests.EveryStructureOfAPlotStandsWhereItsRulesSay`, plot structures in the any-order test and in
+  `PlotTests`, structures' salts in the salt test. 419 tests green (one full run was killed for memory and run again).
+
 ## Next
 
-Step 3: structures in plots (shrines in mossdeep; `PlacedIn`), version 22. Then 4 (warren), 5 (barrow), 6 (gates),
+Step 4 (warren), version 23. Then 5 (barrow), 6 (gates),
 7 (definitions alone, what lives in them, `/go` and `/find`, map marks), 8 (art, the walk, docs).
 
 ## Open questions for the lead
