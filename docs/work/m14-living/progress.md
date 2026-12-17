@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 8: the bounds and the walk.
+Step 9: what a window shows, and how a felt biome shows.
 
 ## Done
 
@@ -70,7 +70,14 @@ Step 8: the bounds and the walk.
   **The suite with the director on:** made quiet: `LifeTests.WhatAStructureHoldsIsPutThereOnce` (it counts mossbacks
   near a barrow; it also counts only those that do not roam). Moved: none. No other test failed or changed its
   numbers; the films of the ring (`BiomeFilmTests`, `StructureFilmTests`) were looked at: the ring has no wandering
-  creatures in view now, as the band keeps them out of it.
+  creatures in view now, as the band keeps them out of it. Commit cf7b892. 457 green.
+- Step 8: the bounds and the walk. `WorldWalkTests` runs with the game's lines: every creature brought is checked in
+  the band on the tick it came, and the spawns a minute by the player's felt biome are printed (seed 1's walk: 18
+  came; hollows 2.8 min and none, its two minutes of calm being most of it; mossdeep 4.6 min, 7 came, 1.5 a minute;
+  cinderways 3.1 min, 11 came, 3.5 a minute). Decision 0051's bounds hold (mean 0.020 ms, 99 % 0.25 ms). `SpawnCostTests`
+  (20): beside a barrow with a structure line first and every roll 1, each beat tries at most 3 and floods at most
+  once, nothing between beats (slowest beat's tick 2.7–3.7 ms here); just after an opening the beats plan the plots the
+  structure line asks (0 then 4); `Plan.StructureAt` allocates nothing over 1,000 asks.
 
 ## Next
 
