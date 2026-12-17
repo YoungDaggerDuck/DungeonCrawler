@@ -48,7 +48,7 @@ public static class Parts
     /// <summary>The salt of the side a door's clearing has its lobe on (Clearing.cs), mixed with the seed.</summary>
     public static readonly int Clearings = Hash.Text("clearings");
 
-    /// <summary>The salt of the noise that makes bays in the open ground round a structure (Clearing.AroundAt).</summary>
+    /// <summary>The salt of where the bays round a structure lie (Clearing.BaysOf), mixed with the seed.</summary>
     public static readonly int ClearingBays = Hash.Text("clearings.bays");
 
     /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>

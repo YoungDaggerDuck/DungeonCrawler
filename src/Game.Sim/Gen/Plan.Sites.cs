@@ -67,7 +67,7 @@ public sealed partial class Plan
                     {
                         if (!SiteFits(biome, x, y, width, height, chambers, passages, placed)) continue;
                         if (!doors.All(d => Clearing.Fit(d.Moved(x, y), FirstGround))) continue;
-                        placed.Add(new Laid(rule, letters, x, y, biome, Rules.Biomes[biome]));
+                        placed.Add(new Laid(rule, letters, x, y, biome, Rules.Biomes[biome], Seed));
                         break;
                     }
                 }

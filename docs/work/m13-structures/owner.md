@@ -19,8 +19,9 @@ under a torch. In play: `warren-film.png` (a walk through a warren, a frame ever
   stone floor. (Its guardians' places were small plots of loam; since the first review its floor is stone throughout,
   `StructureKind.Floor`.) **Should a guardian's place be marked, as a grave?**
 - **Gate** (two, at the first area's edge): a stone hall lit by two torches, a short way out through the rimstone,
-  sealed across with rimstone. Its floor is stone throughout, where the player stands and its doors too (it was a
-  square of clay under the player, and a clay threshold in the rimstone, until the first review).
+  sealed across with rimstone. Its floor is stone, where the player stands and its way in too; its way out lies on the
+  rimstone of the way inside it (it was a square of clay under the player, and a threshold of clay, then of stone, in
+  the rimstone, until the reviews).
 
 ## Whether the gates' seals open now
 
@@ -55,10 +56,10 @@ being there etc." So (decision 0053, `src/Game.Sim/Gen/Clearing.cs`), every numb
 - **Before every door, a clearing**: a blob of radius **3** round the tile **3** out of the door, and a smaller lobe of
   radius **2** a step further out and **2** to one side. Its edge wanders as a hollow's does (up to **1.1** tiles out
   or in), so it is never a disc. A gate has one before its hall's door, none on its way out.
-- **Round everything it writes, open ground** **1.5** tiles wide on the mean, in long bays (a wave of **8** tiles)
-  **1.5** wider or narrower, and the edge's wander on top: so in places the rock comes up to its walls and in others
-  it stands back four tiles. Measured: of the ground within two tiles of a structure, **0.76** is open on the mean
-  (**0.50** with caves alone).
-- `artlab-structures.png`, `warren-1-door.png` and `map-1.png` show them. A warren, a block of basalt, gets a moat-like
-  strip along its straight sides where the bays are wide. **More open, less, or only before the door? Should some
-  structures be left with no passage to them on purpose, so that you dig to them?**
+- **Round what it writes, bays**: hollows against its walls where a noise of long waves (**9** tiles) rises, up to
+  four tiles deep, the rock coming up to its walls between them: ground within **0.25** tiles of its walls, **3** more
+  or less by the noise, and the edge's wander on top. (A first try, 1.5 tiles all round, ran as a ditch along a
+  warren's straight sides, lined with loose stones.) A pocket a structure walls in stays rock. Measured: of the ground
+  within two tiles of a structure, **0.61** is open on the mean (**0.50** with caves alone).
+- `artlab-structures.png`, `warren-1-door.png` and `map-1.png` show them. **More open, less, or only before the door?
+  Should some structures be left with no passage to them on purpose, so that you dig to them?**

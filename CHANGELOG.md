@@ -65,6 +65,9 @@ What each change added, newest first. Kept up to date with each change.
   clearing, and round every structure open ground in bays. The gate and the barrow have stone floors (no square of
   clay or loam where the player stands); gates stand a tile further out, always both, at least 120 degrees apart door
   to door; a structure too large for a plot is refused with a sentence.
+- Generation version 29, from the second look: the open ground round a structure comes in bays that touch it in a few
+  places (it ran as a ditch along a warren's sides), and never opens a pocket a structure walls in; a door lies on the
+  floor inside it (a gate's way out on rimstone). A plot's work is counted, not timed.
 - `--overview` outlines every structure on the map of a seed's world.
 - The walk through every biome now goes by a shrine of the first area, through a gate (its seal broken, as the next
   pick will), and by the nearest shrine, barrow and warren of the ring to the great wall, and home, saving and

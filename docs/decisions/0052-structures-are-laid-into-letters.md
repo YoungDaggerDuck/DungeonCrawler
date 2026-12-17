@@ -40,7 +40,9 @@ biome's own letters.
   clockwise so many times, then mirrored) if it may turn, so its doors, its `@` and its `C` turn with it. Once a
   place is chosen, the letters are resolved in the biome there into `Laid` (`Gen/Laid.cs`): the three layers of
   every tile it writes, a mask for `?`, its doors with the way out of each, its `@` and its `C` places. Doors are
-  found in rows of letters one way only (`Door.In`), for a stamp, a piece, a key place and a laid structure alike.
+  found in rows of letters one way only (`Door.In`), for a stamp, a piece, a key place and a laid structure alike. A
+  door lies on the floor of the tile inside it, where that is a floor the structure lays: a gate's way out on the
+  rimstone of its way, not a square of another ground (the second look).
 - **A grown structure** (`Gen/Forms/Grown.cs`, its rule `Content/GrownRule.cs`) grows rooms over a square grid of
   slots: a walk from a slot on the grid's edge goes on to a neighbour not yet entered, chosen by its generator, or
   back where none is left, a room in each slot entered (so large inside, its walls inside the slot), joined to the

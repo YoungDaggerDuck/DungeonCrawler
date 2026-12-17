@@ -175,34 +175,38 @@ public static class PlotTests
     }
 
     [Test]
-    public static void NoPlotTakesLong()
+    public static void NoPlotDoesMuchWork()
     {
-        // Warm the code once, then time 2,000 plots of the ring, of many seeds: each the best of three fresh plans, so
-        // that a busy machine taking the core away mid-plot is not counted.
-        for (int i = 0; i < 20; i++) _ = new Plan(1000 + i).Plots.At(3, 0);
-        var watch = new System.Diagnostics.Stopwatch();
-        var times = new List<double>();
+        // The work a plot does, counted, which does not flake: the tiles it asks of the biome map, and the tiles its
+        // joining tests for a passage, over 2,000 plots of the ring of many seeds. (How long they take is printed for
+        // the eye; a slow or busy machine changes that, never the counts.)
+        var asked = new List<long>();
+        var tested = new List<int>();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
         int seed = 1;
-        while (times.Count < 2000)
+        while (asked.Count < 2000)
         {
-            Plan[] plans = [new Plan(seed), new Plan(seed), new Plan(seed)];
-            seed++;
+            var plan = new Plan(seed++);
             foreach ((int px, int py) in RingPlots())
             {
-                if (times.Count == 2000) break;
-                double best = double.MaxValue;
-                foreach (Plan plan in plans)
-                {
-                    watch.Restart();
-                    plan.Plots.At(px, py);
-                    best = Math.Min(best, watch.Elapsed.TotalMilliseconds);
-                }
-                times.Add(best);
+                if (asked.Count == 2000) break;
+                long before = plan.Map.Asked;
+                Plot plot = plan.Plots.At(px, py);
+                asked.Add(plan.Map.Asked - before);
+                tested.Add(plot.TilesTested);
             }
         }
-        times.Sort();
-        double p99 = times[(int)(times.Count * 0.99)];
-        Console.WriteLine($"  planning a plot, the best of three: {times.Average():0.000} ms on the mean, 99 in 100 under {p99:0.00} ms, {times[^1]:0.00} ms at most, of {times.Count}");
-        Check.That(p99 <= 2, $"99 plots in 100 of 2,000 take at most 2 ms to plan ({p99:0.00} ms).");
+        Console.WriteLine($"  planning a plot: {asked.Average():0} tiles of the map asked on the mean, {asked.Max()} at most; " +
+            $"{tested.Average():0} tiles tested for passages on the mean, {tested.Max()} at most; {watch.Elapsed.TotalMilliseconds / 2000:0.000} ms a plot (not held)");
+        Check.That(asked.Max() <= MostAsked, $"No plot asks the biome map for more than {MostAsked} tiles ({asked.Max()}).");
+        Check.That(tested.Max() <= MostTested, $"No plot's joining tests more than {MostTested} tiles ({tested.Max()}).");
     }
+
+    // What a plot may ask at most: each of its tiles once for ground (its joining's memo), its doors' edges, and for each
+    // kind of structure, each place tried, its rectangle's edge and its doors' clearings; with room to spare.
+    const int MostAsked = 2 * Plots.Size * Plots.Size;
+
+    // What its joining may test at most: a few places, each joined by the first bend from the nearest place that goes
+    // clear, mostly the first tried, along lines no longer than a plot's side: ten times the most of these 2,000 (1,081).
+    const int MostTested = 10_000;
 }

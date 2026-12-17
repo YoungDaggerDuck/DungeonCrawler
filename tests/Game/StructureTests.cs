@@ -394,6 +394,61 @@ public static class StructureTests
     }
 
     [Test]
+    public static void TheGroundRoundAStructureComesInBaysAndNeverInAPocketItWallsIn()
+    {
+        // A stamp walling in a '?' of its own, with a '?' at a corner that reaches its edge.
+        var plan = new Plan(1);
+        StructureRule shrine = plan.Structures.All[plan.Structures.IndexOf("shrine")];
+        string[] rows = ["?WWWWW", "WW?W@W", "WWWWGW", "WWW+WW"];
+        var laid = new Laid(shrine, rows, 40, 40, 0, plan.Rules.Biomes[0], 7);
+        Check.That(laid.Shuts(42, 41) && laid.Shuts(41, 40) && !laid.Shuts(40, 40) && !laid.Shuts(46, 41),
+            "It shuts what it writes and the '?' it walls in; not its '?' at a corner, which reaches its edge, nor the cave round it.");
+        // Its bays, each a tile or two off its edge; a bay wide enough to cover it all opens none of what it shuts.
+        Check.That(laid.Bays.Count >= 1 && laid.Bays.All(b => !laid.Covers(b.X, b.Y) && laid.Near(b.X, b.Y, Clearing.BayFarthest)),
+            "It has its bays, each just off its edge.");
+        var wide = new Laid(shrine, rows, 40, 40, 0, plan.Rules.Biomes[0], 7);
+        for (int y = 38; y < 46; y++)
+            for (int x = 38; x < 48; x++)
+                if (wide.Shuts(x, y) && wide.Hugs(x, y, 9)) Check.That(false, $"Its bays open nothing it shuts ({x}, {y}).");
+
+        // Over many structures, the ground just outside their walls is opened in a few bays, not all round: the rock comes
+        // up to a wall in most places, and no run of open ground along a side is longer than a bay or two.
+        int rim = 0, open = 0, structures = 0, longest = 0;
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            var world = new Plan(seed);
+            int far = world.Rules.Zones[^1].Inner;
+            foreach (Laid each in world.PlacedIn(-far, -far, far, far).Where(l => world.Keys.All(k => k.Laid != l)))
+            {
+                structures++;
+                for (int y = each.Y - 1; y <= each.Y + each.Height; y++)
+                    for (int x = each.X - 1; x <= each.X + each.Width; x++)
+                    {
+                        // A tile beside a wall of it, outside it: where a ditch would run.
+                        if (each.Covers(x, y) || !new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(d => each.At(x + d.Item1, y + d.Item2) is { Wall: not Tiles.None })) continue;
+                        rim++;
+                        if (each.Hugs(x, y, Ways.Wander(world, x, y))) open++;
+                    }
+                // The runs of open ground along each side, a tile out.
+                foreach ((int x0, int y0, int dx, int dy, int length) in new[] { (each.X, each.Y - 1, 1, 0, each.Width), (each.X, each.Y + each.Height, 1, 0, each.Width),
+                    (each.X - 1, each.Y, 0, 1, each.Height), (each.X + each.Width, each.Y, 0, 1, each.Height) })
+                {
+                    int run = 0;
+                    for (int k = 0; k < length; k++)
+                    {
+                        run = each.Hugs(x0 + dx * k, y0 + dy * k, Ways.Wander(world, x0 + dx * k, y0 + dy * k)) ? run + 1 : 0;
+                        longest = Math.Max(longest, run);
+                    }
+                }
+            }
+        }
+        double share = open / (double)rim;
+        Console.WriteLine($"    the bays open {share:0.00} of the tiles beside {structures} structures' walls; the longest run of them along a side is {longest} tiles");
+        Check.That(share >= 0.05 && share <= 0.35, $"Bays open some of the ground beside a structure's walls, not most of it ({share:0.00} of {rim} tiles).");
+        Check.That(longest <= 16, $"No run of open ground along a structure's side is longer than 16 tiles, half a warren's side ({longest}).");
+    }
+
+    [Test]
     public static void StructuresThatWillNotDoAreRefusedWithASentence()
     {
         StructureKind shrine = Structures.Named("shrine")!;

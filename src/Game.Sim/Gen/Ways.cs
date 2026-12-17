@@ -68,13 +68,8 @@ public static class Ways
             for (int i = 0; i < clearings.Count && !planned; i++)
                 planned = Covers(clearings[i], x, y, wander);
             IReadOnlyList<Laid> placed = plan.Placed;
-            double around = double.NaN;
             for (int i = 0; i < placed.Count && !planned; i++)
-            {
-                if (!placed[i].Near(x, y, Clearing.AroundReach)) continue;
-                if (double.IsNaN(around)) around = Clearing.AroundAt(plan, x, y, wander);
-                planned = placed[i].Hugs(x, y, around);
-            }
+                planned = placed[i].Hugs(x, y, wander);
         }
         if (!planned) return;
         cell.Planned = true;

@@ -1,12 +1,13 @@
 // The open ground round a structure (decision 0053, the owner's asking): a structure stands in ground that looks lived
 // in, never sealed in the rock. Before each of its doors whose way out is ground that opens there is a clearing: an
 // open blob round the tile Step out of the door, and a smaller lobe beside it, a step further out and to one side,
-// the side hashed from the door; and round everything it writes, the ground is open for Around tiles on the mean, in
-// long bays and stretches where the rock comes up to it.
-// The Ways pass opens both where it opens the plan's or the plot's chambers and hollows, their edges wandered by the
-// same noise, so neither is ever a disc nor a frame. A structure is laid over its own clearings, which open only its
-// '?' and the cave round it. Caves and passages may come near it without joining it: what joins it is a passage, if
-// one goes clear (Joining.cs), and else it stands behind rock that a pick of its time breaks.
+// the side hashed from the door. And round it, a few bays: hollows against its edge, one to so many tiles of it, each
+// at a place along the edge hashed from the structure, a tile or two out and a few tiles across, so that they touch it
+// in a few places and the rock comes up to it between them; never a strip along a whole side. The Ways pass opens
+// both where it opens the plan's or the plot's chambers and hollows, their edges wandered by the same noise, so none
+// is a disc. A structure is laid over them; they open only its '?' that reach its edge, never a pocket it walls in
+// (Laid.Hugs, Laid.Shuts). Caves and passages may come near it without joining it: what joins it is a passage, if one
+// goes clear (Joining.cs), and else it stands behind rock that a pick of its time breaks.
 //
 // The numbers are by feel (docs/work/m13-structures/owner.md): the owner may change them.
 
@@ -23,18 +24,36 @@ public static class Clearing
     public const int LobeFurther = 1, LobeAside = 2, LobeRadius = 2;
 
     /// <summary>
-    /// How far round what a structure writes the ground is open, on the mean; how much more or less in long bays, by
-    /// a noise of so many tiles a wave, before the wander moves it a little more: so in places the rock comes up to
-    /// its walls, and in others it stands back four tiles.
+    /// A bay to so many tiles of a structure's edge (one at least); how far out of the edge its middle is, at least and
+    /// at most; and its radius, at least and at most.
     /// </summary>
-    public const double Around = 1.5, Bays = 1.5, BayWavelength = 8;
+    public const int BayEvery = 24, BayNearest = 1, BayFarthest = 2, BaySmallest = 2, BayLargest = 3;
 
-    /// <summary>The farthest from what it writes that the open ground round a structure reaches, in tiles, across or down.</summary>
-    public const int AroundReach = 5;
+    /// <summary>The farthest a bay reaches past a structure's edge, as far as it can wander, in tiles, across or down.</summary>
+    public const int AroundReach = BayFarthest + BayLargest + 2;
 
-    /// <summary>How far round what a structure writes the ground is open at a tile, its edge moved by so much wander (Laid.Hugs).</summary>
-    public static double AroundAt(Plan plan, int x, int y, double wander) =>
-        Around + wander + Bays * (Noise.VNoise(x / BayWavelength, y / BayWavelength, plan.Seed ^ Parts.ClearingBays) - 0.5) * 2;
+    /// <summary>
+    /// The bays round a rectangle of tiles, from (x, y), so wide and high: spread along its edge, each at a place hashed
+    /// with the salt, a tile or two out, of a radius of two or three.
+    /// </summary>
+    public static List<Chamber> BaysOf(int x, int y, int width, int height, int salt)
+    {
+        int edge = 2 * (width + height), count = Math.Max(1, edge / BayEvery), stretch = edge / count;
+        var bays = new List<Chamber>(count);
+        for (int i = 0; i < count; i++)
+        {
+            int along = i * stretch + Hash.Below(x + i, y, salt, stretch);
+            int out_ = BayNearest + Hash.Below(x, y + i, salt, BayFarthest - BayNearest + 1);
+            int radius = BaySmallest + Hash.Below(x - i, y - i, salt, BayLargest - BaySmallest + 1);
+            // Along the top edge, then down the east, back along the bottom and up the west.
+            (int bx, int by) = along < width ? (x + along, y - out_)
+                : along < width + height ? (x + width - 1 + out_, y + along - width)
+                : along < 2 * width + height ? (x + width - 1 - (along - width - height), y + height - 1 + out_)
+                : (x - out_, y + height - 1 - (along - 2 * width - height));
+            bays.Add(new Chamber(bx, by, radius, false));
+        }
+        return bays;
+    }
 
     /// <summary>The clearing before a door: its blob and its lobe, the lobe's side from a hash of the door and a salt.</summary>
     public static (Chamber Blob, Chamber Lobe) Before(Door door, int salt)

@@ -52,13 +52,19 @@ tiles, and key places (the gates) at bearings.
   and/or around them to look more 'alive' and natural with people being there"). Before each door whose way out is
   ground that opens there (all but a gate's way out) is a clearing: a blob of radius 3 round the tile 3 out of the
   door and a lobe of radius 2 a step further and 2 to one side (the side hashed from the door with the salt
-  `clearings`); and round everything a structure writes, the ground is open for 1.5 tiles on the mean
-  (`Laid.Hugs`). The Ways pass opens both where it opens chambers and hollows (the plan's for the first area, a
-  plot's past it), their edges wandered by the same noise, so neither is a disc nor a frame; the structure is laid
-  over them. A structure fits only where its door's clearing is ground that opens: the tiles out to it and every tile
-  round its middle. Caves may come near a structure without joining it. The numbers are by feel, in `owner.md`.
+  `clearings`). And round what a structure writes, bays (`Laid.Hugs`, `Clearing.AroundAt`): ground within a
+  distance of its walls is open, the distance 0.25 tiles and 3 more or less by a noise of 9 tiles a wave (salt
+  `clearings.bays`), with the edge's wander on top; so the ground opens only where the noise rises, in hollows against
+  its walls up to four tiles deep that touch it in a few places, the rock coming up to it between (at first it was
+  1.5 tiles and 1.5 more or less, which ran as a ditch along a warren's straight sides: the second look). Bays open a
+  structure's `?` only where they reach its edge, never a pocket it walls in. The clearings are chambers, which the
+  Ways pass opens as it opens the plan's (in the first area) and a plot's hollows; the bays it asks of each structure
+  near a tile; both are wandered by the same noise, so neither is a disc nor a frame, and the structure is laid over
+  them. A structure fits only where its door's clearing is ground that opens: the tiles out to it and every tile round
+  its middle. Caves may come near a structure without joining it. The numbers are by feel, in `owner.md`.
   `ReachTests` checks every door's clearing is open, three tiles out and round, and that of the tiles within two of
-  what a structure writes at least 0.3 are open (0.77 on the mean, 0.37 at least, measured).
+  what a structure writes, but those it walls in, at least 0.56 are open on the mean and 0.08 round every one (0.61
+  and 0.12, measured; with caves alone, 0.50 and 0.05).
 - **Past the first area the world is planned in plots** (`Gen/Plots.cs`, `Gen/Plot.cs`): squares of 64 tiles
   (`Plots.Size`, four chunks: the model's piece of 64 survives as the unit of planning; the chunk stays the unit of
   making). A plot is planned from the seed and its place alone, by a generator of its own,
@@ -98,8 +104,10 @@ tiles, and key places (the gates) at bearings.
   (`Plan.ForgetPlots`, a seam for tests) is the same game, tick for tick (`PlotTests`). The walk of decision 0051
   finds its way with a plan of its own, so the session's plots are planned as it comes to them: no chunk it makes has
   to plan a plot in its own turn (`Generation.PlannedInTurn`, 0; with no planning ahead it is not), and no tick plans
-  more than two. A plot takes 0.05 ms on the mean, the best of three, and 99 in 100 under 2 ms (0.22, measured over
-  2,000 on a busy machine; a single sample is not held, as a busy machine takes the core away mid-plot). Plots are
+  more than two. A plot's work is counted, not timed (a time flakes on a busy or slow machine, and a test run alone
+  runs cold): over 2,000 plots of the ring none asks the biome map for more than twice its tiles (`BiomeMap.Asked`;
+  919 at most, 175 on the mean) nor its joining tests more than 10,000 tiles for passages (`Plot.TilesTested`; 1,081
+  at most, 195 on the mean); about 0.05 ms a plot warm, printed for the eye. Plots are
   planned ahead for every chunk waiting, also one the keeper will bring back: which those are is known only by
   reading region files, which a tick must not wait for, and a plot planned that nothing uses costs a few hundredths of
   a millisecond.
@@ -136,7 +144,8 @@ tiles, and key places (the gates) at bearings.
 - The first review (`docs/work/m13-structures/review-1.md`) found passages bent through the first area's closing edge,
   the band and the great wall, and through a structure's own walls where no bend went clear, and so structures that
   could not be walked to in about one world in twenty; and the owner's rule came while it was being fixed. Generation
-  version 28 makes passages only where they can be walked, the clearings, and the rest of the review's fixes.
+  version 28 makes passages only where they can be walked, the clearings, and the rest of the review's fixes; version
+  29, after the second look (`review-2.md`), the bays and a door on the floor inside it.
 
 - A structure of the first area is seen from the start of a game: the first loop is untouched, the start room is
   laid last and the structures keep 12 tiles from it, their clearings too.

@@ -84,7 +84,7 @@ public sealed partial class Plan
         // Laid in the biome of the zone at its hall: the tile its inner door opens onto.
         (int ix, int iy, int idx, int idy) = Door.In(letters).Single(d => d.Dx == -dx && d.Dy == -dy);
         int biome = Map.At(x + ix - idx * DoorStep, y + iy - idy * DoorStep).Biome;
-        var laid = new Laid(rule, letters, x, y, biome, Rules.Biomes[biome]);
+        var laid = new Laid(rule, letters, x, y, biome, Rules.Biomes[biome], Seed);
         Door outer = laid.Doors.Single(d => d.Dx == dx && d.Dy == dy), inner = laid.Doors.Single(d => d.Dx == -dx && d.Dy == -dy);
 
         // The way out: on the bearing to Beyond tiles past where it first meets ground plots plan.

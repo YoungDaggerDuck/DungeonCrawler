@@ -25,7 +25,8 @@ sealed until the next pick.
   first that fits taken; if none of those fits, the bearings round the turn from the last drawn, 128 units (0.7°)
   apart, so every one stands (the first review found a world of one gate in 20,000); if no bearing round the whole
   turn fits, the plan is refused with a sentence, which for the game's tables never happens (20,000 seeds,
-  `KeyPlaceTests`). A bearing is a whole number (decision 0047), within about 4.1° of the true angle, and the outer
+  `KeyPlaceTests`; 140,000 in the second look's probe). New world does not catch it: a table that could reach it is a
+  table to refuse, as `StructureRules` refuses key places that cannot keep apart round a turn. A bearing is a whole number (decision 0047), within about 4.1° of the true angle, and the outer
   door stands on the tile nearest its point, which moves the angle by at most another 0.4° at 100 tiles: so two
   must differ by `Apart` degrees in units and `StructureRules.KeyMargin` (1,700, 9.3°) more, which a test holds
   against the worst a bearing and a tile give (4.43°, measured over every bearing); and a table whose key places
@@ -46,10 +47,10 @@ sealed until the next pick.
   the gate, **a seal of rimstone**: no pick yet made breaks it, so the ring is still reached only by `/go` until the
   next pick, as the roadmap has it. Opening it now is one letter of the gate's rows (the `%` across the way, made `;`).
   Two gates stand at least 120° apart round the centre; each hall lies within 100 tiles of it, in the golden area.
-- **What a gate's door stands on.** Its floor, stone, since the first review: the outer door in the band is no longer
-  a threshold of the first area's clay.
+- **What a gate's door stands on.** The floor inside it (decision 0052): its way in on its stone, its way out on the
+  rimstone of its way, no threshold of another ground.
 - Generation version 25; 28 for the first review's changes (the margin, every gate placed, the door a tile further
-  out, the stone floor, and the clearing before the inner door).
+  out, the stone floor, and the clearing before the inner door); 29 for the way out on rimstone.
 
 ## Consequences
 

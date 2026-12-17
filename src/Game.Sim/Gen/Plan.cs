@@ -41,9 +41,10 @@ public sealed partial class Plan
     /// biome's native creature at each of its places for one (decision 0052). 27: milestone 12's review fixes merged in.
     /// 28: the first review of milestone 13: passages only where they can be walked; clearings before doors and open
     /// ground round structures; gates a tile further out, their bearings further apart, always both; stone floors for
-    /// the gate and the barrow (decisions 0052 to 0054).
+    /// the gate and the barrow (decisions 0052 to 0054). 29: its second look: the open ground round a structure in bays
+    /// that touch it in a few places, never in a pocket it walls in; a door on the floor inside it.
     /// </summary>
-    public const int GenVersion = 28;
+    public const int GenVersion = 29;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -77,7 +78,7 @@ public sealed partial class Plan
     /// <summary>
     /// The clearings before the doors of the structures placed (Clearing.cs): blobs the Ways pass opens in the first
     /// area as it opens chambers, two to a door whose way out is ground there. The open ground round each structure is
-    /// asked of it (Laid.Hugs).
+    /// asked of it (Laid.Hugs: its bays).
     /// </summary>
     public IReadOnlyList<Chamber> Clearings { get; }
 

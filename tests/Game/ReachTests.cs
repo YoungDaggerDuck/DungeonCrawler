@@ -1,7 +1,7 @@
 // What can be reached (decision 0053, the owner's rule): every structure and every gate of a world is reached from the
 // start by walking and digging only what a stone pick breaks, never through rimstone or deeprock but at a gate's seal;
 // with the seals whole nothing past the band is; no passage is cut by what it crosses; before every door is its
-// clearing, and round every structure open ground. Over many seeds, in whole worlds inside the great wall, made a few
+// clearing, and every bay round a structure is open. Over many seeds, in whole worlds inside the great wall, made a few
 // at a time side by side (each from a plan of its own) and then checked in order (Reach.cs is the search).
 
 using Engine.Testing;
@@ -13,21 +13,17 @@ namespace Tests.Game;
 
 public static class ReachTests
 {
-    /// <summary>How many seeds, from 1, the whole worlds are made for.</summary>
-    const int Seeds = 200;
-
     /// <summary>
-    /// The least share of the ground within two tiles of what a structure writes that is open, a gate's aside, on the
-    /// mean and for any one: the open ground round it comes in bays (Clearing.cs), so for one it may be little. (With
-    /// none, the caves alone give 0.50 on the mean and 0.05 for one.)
+    /// How many seeds, from 1, the whole worlds are made for: 200, or more when the environment's REACH_SEEDS asks (as
+    /// a run before a merge may); never fewer.
     /// </summary>
-    const double MeanAround = 0.65, LeastAround = 0.15;
+    static readonly int Seeds = Math.Max(200, int.TryParse(Environment.GetEnvironmentVariable("REACH_SEEDS"), out int asked) ? asked : 0);
 
     // What one world showed: the sentences it broke, and its figures.
     sealed class Seen
     {
         public readonly List<string> Broken = [];
-        public int Structures, OnFoot, MostDug, Doors, Passages, Rounds;
+        public int Structures, OnFoot, MostDug, Doors, Passages, Rounds, Bays;
         public double Around, LeastAround = 1;
     }
 
@@ -41,11 +37,9 @@ public static class ReachTests
         int structures = seen.Sum(s => s.Structures), rounds = seen.Sum(s => s.Rounds);
         double least = seen.Min(s => s.LeastAround);
         Console.WriteLine($"    {structures} structures in {Seeds} worlds: {seen.Sum(s => s.OnFoot)} walked to, the rest dug to, {seen.Max(s => s.MostDug)} tiles dug at most; " +
-            $"{seen.Sum(s => s.Doors)} doors with their clearings; open round a structure: {seen.Sum(s => s.Around) / rounds:0.00} on the mean, {least:0.00} at least; " +
+            $"{seen.Sum(s => s.Doors)} doors with their clearings, {seen.Sum(s => s.Bays)} bays open; open round a structure: {seen.Sum(s => s.Around) / rounds:0.00} on the mean, {least:0.00} at least (0.50 and 0.05 with caves alone); " +
             $"{seen.Sum(s => s.Passages)} passages walked.");
-        double mean = seen.Sum(s => s.Around) / rounds;
-        Check.That(mean >= MeanAround, $"On the mean, at least {MeanAround:0.00} of the ground a step or two round a structure but a gate is open ({mean:0.00}).");
-        Check.That(least >= LeastAround, $"At least {LeastAround:0.00} of it round every one is ({least:0.00} at least).");
+        Check.That(seen.Sum(s => s.Bays) >= structures, $"Structures have their bays ({seen.Sum(s => s.Bays)} open).");
     }
 
     // Makes a seed's whole world and looks it over.
@@ -132,7 +126,15 @@ public static class ReachTests
                 Must(clear, $"{Name(laid)}: before its door ({door.X}, {door.Y}) is its clearing, open {Clearing.Step} tiles out and round.");
             }
             if (key != null) continue;
-            // Of the tiles within two of what it writes, not written themselves, the share that are open.
+            // Each of its bays whose middle is ground that opens there, off every structure and the start room, is open.
+            foreach (Chamber bay in laid.Bays)
+            {
+                bool ground = plan.Map.At(bay.X, bay.Y) is { Zone: 0, Closing: false } ? !Plan.NearStart(bay.X, bay.Y, 0) : Plot.Ground(plan, bay.X, bay.Y);
+                if (!ground || plan.PlacedIn(bay.X, bay.Y, bay.X, bay.Y).Any(l => l.Covers(bay.X, bay.Y))) continue;
+                seen.Bays++;
+                Must(Open(bay.X, bay.Y), $"{Name(laid)}: its bay at ({bay.X}, {bay.Y}) is open.");
+            }
+            // Of the tiles within two of what it writes, not written themselves, the share that are open: printed.
             int near = 0, open = 0;
             for (int y = laid.Y - 2; y < laid.Y + laid.Height + 2; y++)
                 for (int x = laid.X - 2; x < laid.X + laid.Width + 2; x++)

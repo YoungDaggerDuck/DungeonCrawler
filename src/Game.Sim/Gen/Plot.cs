@@ -66,6 +66,12 @@ public sealed class Plot
     /// <summary>The structures it places, as they are laid, in the order they were taken.</summary>
     public IReadOnlyList<Laid> Placed { get; }
 
+    /// <summary>
+    /// How many tiles its joining tested for a passage: a figure for tests that a plot's work is bounded (PlotTests),
+    /// as the biome map's lookups are counted there too.
+    /// </summary>
+    public int TilesTested { get; }
+
     /// <summary>The biome it plans for, by its place in the tables; -1 if it holds no ground a plot plans.</summary>
     public int Biome { get; } = -1;
 
@@ -125,8 +131,10 @@ public sealed class Plot
             // a place to join of its own (Joining.cs), so the plot's ways may be more than one. Whether each tile is
             // ground is asked of the map once: 0 not yet, 1 yes, 2 no.
             var ground = new byte[Plots.Size * Plots.Size];
+            int tested = 0;
             bool Opens(int x, int y)
             {
+                tested++;
                 if (!Inside(x, y)) return false;
                 for (int i = 0; i < placed.Count; i++)
                     if (placed[i].WritesNear(x, y, 1)) return false;
@@ -135,6 +143,7 @@ public sealed class Plot
                 return ground[at] == 1;
             }
             Joining.Join(random, [places[0]], places.Skip(1), Opens, (X, Y, X + last, Y + last), passages, roots: true);
+            TilesTested = tested;
         }
 
         // The box round all it opens, as far as their edges can wander.
@@ -179,13 +188,8 @@ public sealed class Plot
         // The ground round its structures, and the clearings before their doors (Clearing.cs).
         for (int i = 0; i < Clearings.Count && !open; i++)
             open = Ways.Covers(Clearings[i], x, y, wander);
-        double around = double.NaN;
         for (int i = 0; i < Placed.Count && !open; i++)
-        {
-            if (!Placed[i].Near(x, y, Clearing.AroundReach)) continue;
-            if (double.IsNaN(around)) around = Clearing.AroundAt(plan, x, y, wander);
-            open = Placed[i].Hugs(x, y, around);
-        }
+            open = Placed[i].Hugs(x, y, wander);
         return open;
     }
 
@@ -250,7 +254,7 @@ public sealed class Plot
             for (int t = 0; t < PlaceTries; t++)
             {
                 int x = X + Plots.Reach + random.Below(room - width + 1), y = Y + Plots.Reach + random.Below(room - height + 1);
-                var laid = new Laid(rule, letters, x, y, Biome, plan.Rules.Biomes[Biome]);
+                var laid = new Laid(rule, letters, x, y, Biome, plan.Rules.Biomes[Biome], plan.Seed);
                 if (!Fits(plan, rule, laid, placed)) continue;
                 placed.Add(laid);
                 break;

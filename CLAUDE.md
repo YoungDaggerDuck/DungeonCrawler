@@ -280,7 +280,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 28** (decisions 0037, 0046, 0047, 0049, 0052 to 0054): the first area with its roots and
+- **Generation is version 29** (decisions 0037, 0046, 0047, 0049, 0052 to 0054): the first area with its roots and
   loose stones from the rock beside them, two shrines, placed by cost and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
@@ -334,9 +334,10 @@ files that show them. A new pattern is written into it in the same pull request.
   check laid tiles against their letters.
 - **Every structure and gate is reached by walking and digging what a stone pick breaks** (decision 0053, the
   owner's rule): a structure may stand behind rock, never behind rimstone (but a gate's seal) or deeprock. Before each
-  door is a clearing and round each structure open ground in bays (`Gen/Clearing.cs`: the plan's `Clearings`, a
-  plot's, and `Laid.Hugs`; the numbers by feel in `docs/work/m13-structures/owner.md`); a structure fits only where its
-  doors' clearings are ground that opens. `ReachTests` makes 200 whole worlds a few at a time side by side and
+  door is a clearing and round each structure bays that touch it in a few places, never opening a pocket it walls in
+  (`Gen/Clearing.cs`: the plan's `Clearings`, a plot's, and `Laid.Hugs`; the numbers by feel in
+  `docs/work/m13-structures/owner.md`); a structure fits only where its
+  doors' clearings are ground that opens. `ReachTests` makes 200 whole worlds (more if `REACH_SEEDS` asks) a few at a time side by side and
   searches them (`tests/Support/Reach.cs`, the one flood fill the tests share, digging at a cost): nothing past the
   band with the seals whole, everything with them broken, every door's clearing open. A structure may name a floor of
   its own (`StructureKind.Floor`: the gate and the barrow are stone) for its ground letters.
