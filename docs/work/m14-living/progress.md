@@ -135,9 +135,16 @@ Review 2 (of 0ef706a: 1 must, 0 shoulds, 3 nits) is in `review-2.md`, answered i
   `owner.md`'s rates measured again at 41.
 - Full `tools/check.sh`: 532 passed, 0 failed.
 
+## Review 3
+
+Review 3 (`review-3.md`): no must, no should, one nit, R3-N1: the arrival film's last two captions ran off the frame.
+Fixed: the phrase is "in the carried light", and `WindowShots` draws a caption at twice the interface's scale or the
+largest under it that fits, failing the test if none does. The film was taken again, every frame looked at, and
+committed. Full `tools/check.sh`: 532 passed, 0 failed.
+
 ## Next
 
-Review 3, if the lead wants one. Then m15-growing (`docs/work/m15-growing/brief.md`), which branches from this.
+The pull request (17), marked ready by the lead. Then m15-growing (`docs/work/m15-growing/brief.md`), which branches from this.
 
 ## Open questions for the lead
 
