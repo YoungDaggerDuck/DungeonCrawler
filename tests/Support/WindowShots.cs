@@ -1,6 +1,7 @@
 // A window's frames, for tests that play through the window's own frame (Hands.cs) and want pictures of it:
 // the world drawn by the real renderer, then the interface over it, the pointer drawn in (the system's cursor is
-// not in a picture), saved as PNG files to be looked at. It counts the batches the interface took.
+// not in a picture), saved as PNG files to be looked at, with a caption at the foot if one is given (for a film's
+// sheet: it is the test's words, not the game's). It counts the batches the interface took.
 using Engine.Graphics;
 using Game.Art;
 using Game.Rendering;
@@ -21,7 +22,7 @@ public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands
     /// <summary>The files saved so far, by name.</summary>
     public List<string> Saved { get; } = [];
 
-    public PixelCanvas Draw(bool pointer = true)
+    public PixelCanvas Draw(bool pointer = true, string? caption = null)
     {
         View view = hands.View;
         renderer.Begin(canvas);
@@ -29,16 +30,23 @@ public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands
         hands.Playing.DrawWorld(world, hands.Session.Clock);
         int before = renderer.Batches;
         hands.Interface.Draw(renderer, Lettering, art, hands.Playing.Notices, view, hands.Mouse, drawPointer: pointer);
-        renderer.End();
         InterfaceBatches = renderer.Batches - before;
+        if (caption != null)
+        {
+            // A band at the foot of the frame, the caption on it, at twice the interface's scale.
+            int scale = 2 * hands.Interface.Layout.Scale, line = Layout.Line * scale;
+            renderer.FillRect(0, hands.High - line - 2 * scale, Lettering.Measure(caption, scale) + 4 * scale, line + 2 * scale, InterfaceArt.Veil);
+            Lettering.Write(renderer, caption, 2 * scale, hands.High - 3 * scale, scale, InterfaceArt.Letters);
+        }
+        renderer.End();
         return canvas.Read();
     }
 
-    /// <summary>Draws a frame and saves it as name.png in the folder.</summary>
-    public PixelCanvas Save(string name, bool pointer = true)
+    /// <summary>Draws a frame, with a caption if one is given, and saves it as name.png in the folder.</summary>
+    public PixelCanvas Save(string name, bool pointer = true, string? caption = null)
     {
         Directory.CreateDirectory(folder);
-        PixelCanvas picture = Draw(pointer);
+        PixelCanvas picture = Draw(pointer, caption);
         Png.Write(Path.Combine(folder, name + ".png"), picture);
         Saved.Add(name);
         return picture;

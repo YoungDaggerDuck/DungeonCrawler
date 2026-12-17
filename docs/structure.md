@@ -425,7 +425,7 @@ and anything not answered refused with a sentence. The passes read only what is 
 from tables of its own by handing them to the plan (`TestTables`). A tile's biome is the first pass: the plan's
 `BiomeMap`, from the seed and the place alone, by zones, a warp and sectors round a whole-number bearing.
 The map is where things *begin*: what generation makes at a place. The biome a place is *felt* to be once the
-world is played, counted from the tiles round it, is what happens at run time reads (below).
+world is played, counted from the tiles round it, is what is read at run time (below).
 The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone) and its names
 (`Ui/WorldMapView`) are what `--overview` saves.
 Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,

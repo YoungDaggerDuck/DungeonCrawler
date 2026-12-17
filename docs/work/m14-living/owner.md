@@ -51,7 +51,7 @@ A new world has **two minutes of calm**, and nothing ever comes **within 24 tile
 
 ## 4. The band creatures come in
 
-Picture: `docs/shots/living/arrive-film.png`. Standing still in mossdeep, a mossback comes 32 tiles away, out of
+Picture: `docs/shots/living/arrive-film.png`, each frame captioned with where the creature is. Standing still in mossdeep, a mossback comes 32 tiles away, out of
 sight; nothing is seen to appear. Walking towards it, it is seen only once it stands in the light the player carries.
 
 Creatures come **30 to 44 tiles from the player** (across or down), the same on every screen, never on a lit tile or
@@ -63,7 +63,8 @@ letting them go?
 
 ## 5. What a window shows
 
-Picture: `docs/shots/living/views.png` (rows: 4:3, 16:9, 21:9, 32:9; nothing open, then the bag open).
+Picture: `docs/shots/living/views.png` (rows: 4:3, 16:9, 21:9, 32:9; nothing open, then the bag open), and the
+32:9 window with the bag open at full size, where the dark's edge shows best: `docs/shots/living/32x9-bag-open.png`.
 
 - No window shows the world farther than **28 tiles** from the player, so a creature is never seen to appear.
 - 4:3 and 16:9 look exactly as before, bag open or not.
