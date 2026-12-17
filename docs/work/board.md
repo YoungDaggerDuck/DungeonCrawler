@@ -9,11 +9,23 @@ stops work").
 | Milestone | Brief | Step | Agent | Worktree | Pull request |
 | --- | --- | --- | --- | --- | --- |
 | work-process | `docs/work/process.md` | written by the lead | lead | `/home/claude/dungeoncrawler` | 13 |
-| m11-sound | `docs/work/m11-sound/brief.md` | built (steps 1–7, 421 tests); review round 1 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m11-sound` | 14 (draft) |
-| m12-world | `docs/work/m12-world/brief.md`, `plan.md` (revised after its review) | building, the plan's m12 steps | builder (Opus, xhigh: determinism) | `/home/claude/dc-m12-world` | at its first push |
-| m13-structures | `docs/work/m13-structures/brief.md` | waits for m12-world | — | — | — |
+| m11-sound | `docs/work/m11-sound/` | done: three review rounds, the last with no must or should; CI green at 0337e4e | — | `/home/claude/dc-m11-sound` | 14, ready |
+| m12-world | `docs/work/m12-world/` | done: two review rounds, the last with no must or should; CI green at df57798 | — | `/home/claude/dc-m12-world` | 15, ready |
+| m13-structures | `docs/work/m13-structures/` | done: three review rounds, the last with no must or should (48fde40, version 29, 438 tests) | — | `/home/claude/dc-m13-structures` | 16 (ready) |
+| m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
+| m15-growing | `docs/work/m15-growing/` | built (0668fd2, version 41, 549 tests; `m14-living` 00a8e4f merged in); review round 1 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m15-growing` | 18 (draft) |
+| m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | plan's second look: 1 must (felt from the tiles), 3 should, 7 nits, folded in by the builder at step 0; building from `m15-growing` at 0668fd2 (Opus, xhigh), stopping after steps 10 and 14 | builder | `/home/claude/dc-m16-natural-places` | — |
 
 ## Next
+
+- m13's review 3 left one nit for the next change to generation: the first bay of a structure draws its place,
+  distance and radius from one hash (`Clearing.BaysOf`). m16 changes generation, so its builder takes it.
+- Sound (m11) is in the line since m14's fix round 1 (merge 7d65e11).
+- `work-process` (this board, process.md, and CLAUDE.md's "one cohesive world" note of 17 December) is not in the
+  line m12 → m16. Merge it into `m16-natural-places` as its first step, so the builder's CLAUDE.md holds the owner's note.
+- m16-natural-places (`docs/work/m16-natural-places/brief.md`), at the owner's asking: ponds, meadows,
+  groves, an oasis, each a definition placed like structures, with light, sound, critters and growth. Planned now;
+  built after m15.
 
 - m12-world builds once its plan is reviewed, after m11-sound's builder hands over to its reviewer (one
   builder and one reviewer at a time, pipelined).
@@ -21,4 +33,5 @@ stops work").
 
 ## Stopped agents
 
-None.
+- 11 December, about 21:00: the weekly usage limit stopped the m12 fixer, the m13 builder and the m14 plan
+  reviewer. All three were resumed on 17 December from where they stood; nothing was lost.
