@@ -10,6 +10,8 @@
 //   structures.png  our structures as the game shows them, each kind in each biome it stands in (Subjects.Structures.cs)
 //   places.png      the natural places as the game shows them, lit by the day and their own lights (Subjects.Places.cs)
 //   place-edges.png the three ways a place under the sky may end, beside references 02 and 05 (Subjects.Places.cs)
+//   owner.png       each thing of the owner's own pictures of a meadow, theirs beside ours (Lab.Report.Owner.cs)
+//   meadow.png      a screen of our meadow beside the owner's two pictures (Lab.Report.Owner.cs)
 
 using System.Globalization;
 using System.Text;
@@ -17,7 +19,7 @@ using Engine.Graphics;
 
 namespace ArtLab;
 
-public static class Report
+public static partial class Report
 {
     static string N(double value) => Math.Abs(value) >= 100 ? value.ToString("0", CultureInfo.InvariantCulture)
         : Math.Abs(value) >= 10 ? value.ToString("0.0", CultureInfo.InvariantCulture) : value.ToString("0.00", CultureInfo.InvariantCulture);
@@ -35,6 +37,11 @@ public static class Report
         Png.Write(Path.Combine(folder, "structures.png"), Structures());
         Png.Write(Path.Combine(folder, "places.png"), Places());
         Png.Write(Path.Combine(folder, "place-edges.png"), PlaceEdges());
+        if (result.Ours.Any(s => s.Group == "owner"))
+        {
+            Png.Write(Path.Combine(folder, "owner.png"), Owner(result));
+            Png.Write(Path.Combine(folder, "meadow.png"), Meadow(result));
+        }
     }
 
     // The natural places as the game shows them, for the owner: the meadow's and the grove's grass, water and trees are
@@ -141,6 +148,11 @@ public static class Report
         text.AppendLine();
         foreach (Measure m in Measures.All.DistinctBy(m => (m.Name, m.What)))
             text.AppendLine($"- **{m.Name}** ({string.Join(", ", m.Kinds)}; {m.Unit}): {m.What}");
+        text.AppendLine();
+        text.AppendLine("## The matches: ours beside a part of the owner's own pictures");
+        text.AppendLine();
+        foreach (Match m in Matches.All)
+            text.AppendLine($"- **{m.Name}** ({m.Unit}; {(m.Scores ? string.Create(CultureInfo.InvariantCulture, $"1 at {m.Best}, 0 at {m.Worst}") : "shown")}): {m.What}");
         return text.ToString();
     }
 

@@ -3,7 +3,8 @@
 // owner's own (docs/art/process.md, docs/art/style.md).
 //
 // This file is the hub: targets, scores and rules. Lab.Report.cs writes the report and the sheets;
-// Pinned.cs keeps the scores the art has been held to.
+// Pinned.cs keeps the scores the art has been held to. Matches.cs holds the measures of two pictures, ours beside a
+// part of the owner's own (decision 0077), which Run takes for every subject of ours that names one.
 
 using Engine.Graphics;
 
@@ -42,7 +43,7 @@ public sealed class LabResult
 public static class Lab
 {
     /// <summary>The groups the owner asked the references to be put in, in the order they are reported.</summary>
-    public static readonly string[] Groups = ["terrain", "creatures", "cohesive"];
+    public static readonly string[] Groups = ["terrain", "creatures", "cohesive", "owner"];
 
     public static LabResult Run(IReadOnlyList<Subject> ours, IReadOnlyList<Subject> references)
     {
@@ -69,6 +70,24 @@ public static class Lab
                 targets.TryGetValue((subject.Kind, measure.Name), out Target? target);
                 bool scored = target != null && !subject.Unscored.Contains(measure.Name) && measure.Sense != Sense.Shown;
                 readings.Add(new Reading(subject, measure, value, target, scored ? Score(value, target!, measure.Sense) : null));
+            }
+        }
+
+        // Ours beside the owner's own: a match for each subject that names a part (decision 0077). Only a part of a
+        // picture that may be followed closely may be named: any other reference is measured and never matched.
+        foreach (Subject subject in ours)
+        {
+            if (subject.Against is not { } against) continue;
+            Subject theirs = references.FirstOrDefault(r => r.Name == against)
+                ?? throw new InvalidOperationException($"Our '{subject.Name}' is set against '{against}', which is no part of the references (parts.json).");
+            if (!theirs.MayBeFollowedClosely)
+                throw new InvalidOperationException($"Our '{subject.Name}' is set against '{against}', a part of a picture that may not be followed closely: " +
+                    "only the owner's own art may be matched; every other reference is measured and never matched (decision 0077).");
+            foreach (Match match in Matches.All)
+            {
+                if (match.Of(subject, theirs) is not { } taken) continue;
+                bool scored = match.Scores && !theirs.ShownOnly.Contains(match.Name) && !subject.Unscored.Contains(match.Name);
+                readings.Add(new Reading(subject, match.As, taken.Value, match.TargetFor(taken.Theirs), scored ? match.Score(taken.Value) : null));
             }
         }
 

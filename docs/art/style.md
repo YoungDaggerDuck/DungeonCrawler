@@ -8,7 +8,7 @@ picture is painted in code and every design is our own.
 
 ## What the references are
 
-Twenty-five pictures the owner gave, in three groups (`references/README.md`):
+Twenty-five pictures the owner gave, in three groups (`references/README.md`), and two of the owner's own (below):
 
 - **cohesive**: eight whole screens. The owner names the cave sandbox they come from as the game ours should
   look and play most like.
@@ -70,6 +70,25 @@ flames, glints and floor close to a light.
 **The creature sheets** are painted in 11 to 37 colours, with contrast of 96 to 168 of 255 between their dark
 and light tones. Their edges are 0.42 to 0.76 as bright as their insides. Some have dark outlines: up to 13 per
 cent of their edge is near black. The owner's rule for ours is stricter than that.
+
+## The meadow, from the owner's own pictures
+
+On 17 December 2026 the owner drew the meadow they want (`references/owner/`), and said it may be followed closely
+(decision 0077). The first picture (A) sets the overall look, the second (B) the colouring and the pond. Unlike every
+other reference these are followed, not only studied; where they and an older reference disagree about a meadow, they
+win. `docs/work/m17-meadow-art/plan.md` §1 and §2 hold every measurement; in short:
+
+- **The scale.** Two picture pixels are one art pixel, and 32 picture pixels are a tile: the pictures are "more zoomed
+  out than it will be in gameplay" (the owner). A screen of ours is 70 % of A's width, and B is a screen high.
+- **What is rooted is drawn at that scale**: a broad tree is four tiles across (64 to 72 by 68 to 76), a birch 46 by
+  86, a spruce 46 by 80, a bush 26 by 22, a boulder 26 by 21. **Animals are sized to the delver**, at three quarters
+  of that (the owner's to judge).
+- **Colour follows B**: warmer and less saturated than A, yellow in its lights and blue-green in its shade, the hue
+  turning with the light as the guide's ramps do, the saturation spent on flowers and not on grass. Shapes, kinds and
+  spread follow A: its clover, its lumped crowns.
+- **No tone is near black**, though the pictures' own outline greens are: each ramp's darkest step is lifted clear
+  (rule 1).
+- The lab sets each thing of ours beside the owner's (`owner.png`) and a screen beside theirs (`meadow.png`).
 
 ## The rules
 

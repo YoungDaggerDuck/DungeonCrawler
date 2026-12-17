@@ -118,7 +118,11 @@ public static class ArtLabTests
             Check.That(Lab.Groups.Contains(picture.GetProperty("group").GetString()), $"'{file}' is in one of the three groups.");
             count++;
         }
-        Check.Equal(25, count, "All twenty-five reference pictures are named.");
+        Check.Equal(27, count, "All twenty-seven reference pictures are named: twenty-five of other people's work, and the owner's own two.");
+        // Only the owner's own two may be followed closely (decision 0077), and the study (04) is not one of them.
+        string[] followed = [.. manifest.RootElement.GetProperty("pictures").EnumerateArray()
+            .Where(p => p.TryGetProperty("mayBeFollowedClosely", out System.Text.Json.JsonElement may) && may.GetBoolean()).Select(p => p.GetProperty("file").GetString()!)];
+        Check.That(followed.Length == 2 && followed.All(f => f.StartsWith("owner/", StringComparison.Ordinal)), $"Only the owner's own two pictures may be followed closely ({string.Join(", ", followed)}).");
 
         // Every part the lab measures is cut from a picture the manifest names.
         using var parts = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "parts.json")));
@@ -127,7 +131,138 @@ public static class ArtLabTests
             string from = part.GetProperty("picture").GetString()!, name = part.GetProperty("name").GetString()!;
             Check.That(File.Exists(Path.Combine(folder, from)), $"The part '{name}' is cut from a picture that is there ('{from}').");
             Check.That(File.Exists(Path.Combine(folder, "parts", name + ".png")), $"The part '{name}' has been cut out (tools/artlab/prepare_references.py).");
+            if (part.TryGetProperty("mask", out _))
+                Check.That(File.Exists(Path.Combine(folder, "parts", name + ".mask.png")), $"The mask of the part '{name}' has been cut out.");
         }
+
+        // The parts were cut from parts.json as it is now: the script records the file's SHA-256 beside them, so a box
+        // moved and not cut again is seen here, with no Python (what `prepare_references.py --check` says with it).
+        using var cut = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "parts", "cut.json")));
+        byte[] partsJson = [.. File.ReadAllBytes(Path.Combine(folder, "parts.json")).Where(b => b != (byte)'\r')];
+        Check.Equal(cut.RootElement.GetProperty("partsJson").GetString()!, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(partsJson)),
+            "The parts were cut from parts.json as it is: run tools/artlab/prepare_references.py after changing it, and commit the parts.");
+    }
+
+    // The parts of the owner's own pictures with nothing of ours beside them yet (milestone 17). It may only shrink: a
+    // part leaves it when its thing is painted and named in Subjects.Beside.
+    static readonly string[] NotYetPainted =
+    [
+        "owner-tree-young", "owner-tree-bushy", "owner-birch", "owner-birch-gold", "owner-spruce-a", "owner-spruce-b", "owner-spruce-young",
+        "owner-bush-white", "owner-fern", "owner-boulders", "owner-boulders-mossy", "owner-log-a", "owner-log-b", "owner-stump", "owner-mushrooms",
+        "owner-flowers-pink", "owner-flowers-magenta", "owner-flowers-peach", "owner-flowers-blue",
+        "owner-fawn-a", "owner-fawn-b", "owner-fox", "owner-rabbit-brown", "owner-rabbit-white", "owner-bluebird-a", "owner-bluebird-b",
+        "owner-butterfly-a", "owner-butterfly-b",
+    ];
+
+    [Test]
+    public static void EveryOwnerPartHasOursBesideIt()
+    {
+        List<Subject> references = Subjects.References();
+        List<Subject> ours = Subjects.Owner(new ArtLibrary(), references);
+        List<string> waiting = Subjects.NotYetPainted(ours, references);
+        foreach (string part in waiting)
+            Check.That(NotYetPainted.Contains(part), $"The owner's part '{part}' has a thing of ours beside it (Subjects.Beside), or is on the list of those not yet painted.");
+        foreach (string part in NotYetPainted)
+            Check.That(waiting.Contains(part), $"'{part}' is painted now: take it off the list of those not yet painted, which only shrinks.");
+        Console.WriteLine($"    {references.Count(r => r.Kind is "owner-thing" or "owner-grass") - waiting.Count} of the owner's parts have ours beside them; {waiting.Count} are not yet painted");
+        // What is beside a part stands on its foot, inside its canvas, and is the size of the part.
+        foreach (Subject mine in ours.Where(o => o.Kind == "owner-thing"))
+        {
+            Subject theirs = references.First(r => r.Name == mine.Against);
+            Check.That(mine.Picture.Width == theirs.Picture.Width && mine.Picture.Height == theirs.Picture.Height, $"Our '{mine.Name}' is painted in a canvas the size of the owner's part.");
+            Check.That(mine.Shape != null && Measures.BoxOf(mine.Shape).Width > 0, $"Our '{mine.Name}' has its shape.");
+        }
+        Check.That(ours.Any(o => o.Kind == "owner-scene" && o.Picture.Width == 480 && o.Picture.Height == 270), "A screen of our meadow, the game's size, is set beside the owner's screens.");
+    }
+
+    [Test]
+    public static void NoMatchAgainstAStudyReference()
+    {
+        // Only the owner's own art may be matched (decision 0077). Every other reference, the study of light and
+        // foliage among them, is another's work: measured picture by picture, never set beside ours to pull ours to it.
+        List<Subject> references = Subjects.References();
+        foreach (Subject mine in Subjects.Ours().Where(o => o.Against != null))
+        {
+            Subject? theirs = references.FirstOrDefault(r => r.Name == mine.Against);
+            Check.That(theirs != null && theirs.MayBeFollowedClosely, $"Our '{mine.Name}' is matched against '{mine.Against}', a part of the owner's own pictures.");
+        }
+        Check.That(references.Where(r => r.MayBeFollowedClosely).All(r => r.Group == "owner") && references.Count(r => r.MayBeFollowedClosely) >= 40,
+            "The parts that may be followed closely are the owner's group, and no other.");
+        Check.That(!references.First(r => r.Name == "scene-dark-forest").MayBeFollowedClosely, "The study, reference 04, may not be followed closely.");
+
+        // And the lab refuses a match against any other part, should one ever be named.
+        var grass = new PixelCanvas(24, 24);
+        grass.Fill(new Rgba(80, 140, 60));
+        var traced = new Subject("traced", "owner", "owner-thing", grass) { Ours = true, Against = "tree-green" };
+        bool refused = false;
+        try { Lab.Run([traced], references); }
+        catch (InvalidOperationException e) { refused = e.Message.Contains("may not be followed closely", StringComparison.Ordinal); }
+        Check.That(refused, "The lab refuses to match ours against a part of a picture that may not be followed closely, with a sentence.");
+    }
+
+    [Test]
+    public static void TheMatchesSeeWhatTheyAreMeantToSee()
+    {
+        // A thing in its setting: a round crown in three greens on a trunk, on grass of two tones. Its shape is its own pixels.
+        static (PixelCanvas Picture, PixelCanvas Shape) Thing(int radius, bool turned, bool flat)
+        {
+            var picture = new PixelCanvas(48, 48);
+            var shape = new PixelCanvas(48, 48);
+            Rgba Tone(int r, int g, int b)
+            {
+                if (flat) (r, g, b) = ((r + 80) / 2, (g + 120) / 2, (b + 60) / 2); // towards one middle tone: half the contrast
+                return turned ? new Rgba((byte)b, (byte)r, (byte)g) : new Rgba((byte)r, (byte)g, (byte)b);
+            }
+            for (int y = 0; y < 48; y++)
+                for (int x = 0; x < 48; x++)
+                    picture.SetPixel(x, y, (x / 4 + y / 4) % 2 == 0 ? Tone(80, 140, 60) : Tone(90, 150, 60));
+            int cy = 40 - radius;
+            for (int y = 0; y < 48; y++)
+                for (int x = 0; x < 48; x++)
+                {
+                    int dx = x - 24, dy = y - cy;
+                    bool crown = dx * dx + dy * dy <= radius * radius, trunk = Math.Abs(dx) <= 1 && y > cy && y <= 42;
+                    if (!crown && !trunk) continue;
+                    Rgba c = !crown ? Tone(120, 80, 50) : dx + dy < -radius / 2 ? Tone(170, 210, 70) : dx + dy < radius / 2 ? Tone(60, 130, 50) : Tone(30, 70, 40);
+                    picture.SetPixel(x, y, c);
+                    shape.SetPixel(x, y, c);
+                }
+            return (picture, shape);
+        }
+        static Subject Of(string name, (PixelCanvas Picture, PixelCanvas Shape) thing, bool ours) =>
+            new(name, "owner", "owner-thing", thing.Picture) { Ours = ours, Shape = thing.Shape, MayBeFollowedClosely = !ours };
+        Subject theirs = Of("theirs", Thing(16, false, false), false);
+        double Scored(string match, (PixelCanvas, PixelCanvas) mine)
+        {
+            Match m = Matches.All.First(x => x.Name == match);
+            return m.Score(m.Of(Of("ours", mine, true), theirs)!.Value.Value);
+        }
+        foreach (string match in new[] { "palette-away", "palette-missed", "tone-spread", "shape-overlap" })
+            Check.Near(1.0, Scored(match, Thing(16, false, false)), 1e-9, $"A picture against itself scores 1 by '{match}'.");
+        Check.That(Scored("palette-away", Thing(16, true, false)) < 0.5, $"The same picture in another hue is no match by 'palette-away' ({Scored("palette-away", Thing(16, true, false)):F2}).");
+        Check.That(Scored("palette-missed", Thing(16, true, false)) < 0.5, $"Nor by 'palette-missed' ({Scored("palette-missed", Thing(16, true, false)):F2}).");
+        Check.That(Scored("tone-spread", Thing(16, false, true)) < 0.5, $"The same picture at half its contrast is no match by 'tone-spread' ({Scored("tone-spread", Thing(16, false, true)):F2}).");
+        Check.That(Scored("shape-overlap", Thing(8, false, false)) < 0.5, $"The same thing at half the size is no match by 'shape-overlap' ({Scored("shape-overlap", Thing(8, false, false)):F2}).");
+        Check.Near(1.0, Scored("palette-away", Thing(8, false, false)), 1e-9, "At half the size its colours are still the owner's.");
+
+        // The shown matches say sizes and sides: ours and theirs.
+        (double Value, double? Theirs) width = Matches.All.First(m => m.Name == "width").Of(Of("ours", Thing(8, false, false), true), theirs)!.Value;
+        Check.That(width.Value == 17 && width.Theirs == 33, $"The width shown is ours beside theirs ({width.Value} and {width.Theirs}).");
+        (double Value, double? Theirs) side = Matches.All.First(m => m.Name == "light-side").Of(Of("ours", Thing(16, false, false), true), theirs)!.Value;
+        Check.That(side.Value > 1.5, $"A thing lit from the upper left has a 'light-side' over 1 ({side.Value:F2}).");
+
+        // The scale of a texture: leaves of three pixels are like themselves further along than grain of one.
+        var grain = new PixelCanvas(64, 64);
+        var leaves = new PixelCanvas(64, 64);
+        for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++)
+            {
+                grain.SetPixel(x, y, new Rgba(60, (byte)(120 + Hash.Below(x, y, 7, 60)), 50));
+                leaves.SetPixel(x, y, new Rgba(60, (byte)(120 + Hash.Below(x / 3, y / 3, 7, 60)), 50));
+            }
+        Measure scale = Measures.All.First(m => m.Name == "texture-scale");
+        double ofGrain = scale.Of(new Subject("grain", "owner", "owner-grass", grain))!.Value, ofLeaves = scale.Of(new Subject("leaves", "owner", "owner-grass", leaves))!.Value;
+        Check.That(ofGrain < 1 && ofLeaves > 1.2 && ofLeaves < 3, $"Grain of single pixels has a texture scale under 1 ({ofGrain:F2}); leaves three pixels across, of between 1.2 and 3 ({ofLeaves:F2}).");
     }
 
     [Test]

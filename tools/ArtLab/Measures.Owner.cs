@@ -1,0 +1,79 @@
+// Measures for the owner's own pictures of a meadow (decision 0077), each a number from one picture as every measure
+// is: the scale of a grass's texture, and how much of a screen is canopy and how much is bloom. The table is in
+// Measures.cs; what compares ours with a part of theirs, two pictures at once, is in Matches.cs.
+
+namespace ArtLab;
+
+public static partial class Measures
+{
+    // How alike a picture's brightness is to itself moved by (dx, dy), each pixel less the picture's mean: 1 the same,
+    // 0 unrelated.
+    static double Likeness(Sight s, double mean, int dx, int dy)
+    {
+        double both = 0, a2 = 0, b2 = 0;
+        for (int y = 0; y < s.Height - dy; y++)
+            for (int x = 0; x < s.Width - dx; x++)
+            {
+                double a = s.Luminance[y * s.Width + x] - mean, b = s.Luminance[(y + dy) * s.Width + x + dx] - mean;
+                both += a * b;
+                a2 += a * a;
+                b2 += b * b;
+            }
+        return a2 <= 0 || b2 <= 0 ? 0 : both / Math.Sqrt(a2 * b2);
+    }
+
+    /// <summary>
+    /// The distance, in pixels, at which a surface's brightness is half as like itself as at none: across and down, the
+    /// mean of the two, between whole pixels by a straight line. It survives a picture's being averaged, which the grain
+    /// does not, and tells leaves and drifts from noise.
+    /// </summary>
+    static double? TextureScale(Subject subject)
+    {
+        Sight s = Sight.Of(subject.Picture);
+        if (s.Width < 20 || s.Height < 20) return null;
+        double mean = s.Luminance.Average();
+        double Half(int ax, int ay)
+        {
+            double before = 1;
+            for (int d = 1; d <= 12; d++)
+            {
+                double now = Likeness(s, mean, ax * d, ay * d);
+                if (now <= 0.5) return d - 1 + (before - 0.5) / Math.Max(1e-9, before - now);
+                before = now;
+            }
+            return 12;
+        }
+        return (Half(1, 0) + Half(0, 1)) / 2;
+    }
+
+    // The dark and middle greens of leaves: green the strongest channel, clearly over red and blue, under 45 per cent
+    // bright (its strongest channel under 115 of 255), and not so dark as to be the unlit edge of a place.
+    static double? CanopyShare(Subject subject)
+    {
+        Sight s = Sight.Of(subject.Picture);
+        int canopy = 0;
+        for (int i = 0; i < s.Colour.Length; i++)
+        {
+            var c = s.Colour[i];
+            if (s.Luminance[i] >= 38 && c.G < 115 && c.G > c.R + 12 && c.G > c.B + 12) canopy++;
+        }
+        return 100.0 * canopy / s.Colour.Length;
+    }
+
+    // Strongly coloured and neither green, brown nor teal: a hue from magenta round through red to yellow that is
+    // bright (a brown is dark), or a blue or violet; or a pale near-white, which a white flower is.
+    static double? BloomShare(Subject subject)
+    {
+        Sight s = Sight.Of(subject.Picture);
+        int bloom = 0;
+        for (int i = 0; i < s.Colour.Length; i++)
+        {
+            float hue = s.Hue[i], strong = s.Saturation[i], bright = s.Luminance[i];
+            bool warm = (hue < 62 || hue >= 290) && strong > 0.35f && bright > 135;
+            bool cool = hue is >= 205 and < 290 && strong > 0.3f && bright > 70;
+            bool pale = strong < 0.22f && bright > 185;
+            if (warm || cool || pale) bloom++;
+        }
+        return 100.0 * bloom / s.Colour.Length;
+    }
+}

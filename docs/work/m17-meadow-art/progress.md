@@ -5,12 +5,22 @@ are after steps 3, 6, 12 and 15, and the end.
 
 ## Now
 
-Step 1: the owner's pictures in the lab.
+Step 2: grass.
 
 ## Done
 
 - **Step 0.** This log begun. The base, `m16-natural-places` at 182e0b2 with the brief and the plan (39ff6c7), is
   green: 610 tests, generation version 63.
+
+- **Step 1.** The owner's pictures in the lab (decision 0077). `references/owner/` 26 and 27, 48 parts cut (masks
+  drawn for the three broad trees; three grass boxes moved off flowers, a bush and water; a `foot` mark for each
+  thing), `Subject.Against`, `Matches.cs`, the group `owner`, `owner.png` and `meadow.png`, `parts/cut.json` in place
+  of a Python check in the tests. Grass and the leaf tree shown only in `terrain`. Round 8 pinned: owner 0.65, the
+  "before". Tests added: `EveryOwnerPartHasOursBesideIt`, `NoMatchAgainstAStudyReference`,
+  `TheMatchesSeeWhatTheyAreMeantToSee`; the SHA test holds 27 pictures and the cut record. 613 tests.
+  - Not as the plan wrote it: the study's parts and `NoMatchAgainstAStudyReference` were for step 13; the test is in
+    now, since the lab's refusal is. The study's parts still come at step 13. `owner-edge-*` are of the kind
+    `owner-edge` until step 13 makes them `edge`.
 
 ## Next
 

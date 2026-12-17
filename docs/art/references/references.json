@@ -1,11 +1,12 @@
 {
-  "about": "The owner's reference pictures: other people's work, kept for study and measurement only. See README.md beside this file.",
+  "about": "The reference pictures. All but the group 'owner' are other people's work, kept for study and measurement only. The group 'owner' is the owner's own art, which may be followed closely (mayBeFollowedClosely; decision 0077). See README.md beside this file.",
   "added": "2026-12-10",
   "groups": {
     "cohesive": "Whole scenes: how terrain, things, figures, light and dark sit together on one screen.",
     "terrain": "Ground, walls and what grows: taken alone, and as named parts of the cohesive scenes.",
     "creatures": "Figures and creatures: proportions, shading, facings and movement.",
-    "interface": "The interface: the hotbar's slots, the bars, the labels; their proportions only, for our own design."
+    "interface": "The interface: the hotbar's slots, the bars, the labels; their proportions only, for our own design.",
+    "owner": "The owner's own art: how a meadow is to look. It may be followed closely."
   },
   "pictures": [
     {
@@ -67,7 +68,9 @@
       "width": 800,
       "height": 450,
       "bytes": 50770,
-      "sha256": "216b7a0c0e56611ffa208cdf75375805d3ee5767502395ca2567c46d1dfef62b"
+      "sha256": "216b7a0c0e56611ffa208cdf75375805d3ee5767502395ca2567c46d1dfef62b",
+      "study": "light and foliage: the owner's words of 17 December 2026, 23:24",
+      "screenPixelsToArtPixel": 1.667
     },
     {
       "id": 5,
@@ -340,6 +343,42 @@
       "bytes": 258365,
       "sha256": "c3fbd372b2c858b1a3b0dadd9485cb7b2f712a83b0fe2fd7f08218fb71e69916",
       "screenPixelsToArtPixel": 13.03
+    },
+    {
+      "id": 26,
+      "file": "owner/26-meadow-overall.png",
+      "group": "owner",
+      "also": [
+        "terrain",
+        "creatures",
+        "cohesive"
+      ],
+      "what": "The owner's own draft of a meadow, for its overall look: what grows, how it is spread, how its light falls off into the dark, and the cave rooms round it.",
+      "source": "the owner's own art, given on 17 December 2026",
+      "width": 1371,
+      "height": 1147,
+      "screenPixelsToArtPixel": 2.0,
+      "mayBeFollowedClosely": true,
+      "bytes": 2906018,
+      "sha256": "06c775b4c0c3062d43bdbde3bd92f691bfc8031eddf2824cfd1efcf088a594ce"
+    },
+    {
+      "id": 27,
+      "file": "owner/27-meadow-colour.png",
+      "group": "owner",
+      "also": [
+        "terrain",
+        "creatures",
+        "cohesive"
+      ],
+      "what": "The owner's own draft of a meadow, for its colouring, warmer and richer in flowers, and for its pond: simple and rounded, with lily pads and pink lilies.",
+      "source": "the owner's own art, given on 17 December 2026",
+      "width": 1305,
+      "height": 556,
+      "screenPixelsToArtPixel": 2.0,
+      "mayBeFollowedClosely": true,
+      "bytes": 1259094,
+      "sha256": "badd9429c68e7eddef4432af03e22a64141fdfc6463931197779213f137c33fb"
     }
   ]
 }

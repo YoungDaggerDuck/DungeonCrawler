@@ -4,6 +4,15 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 17: the meadow, as the owner drew it (building)
+
+- The owner's own two pictures of a meadow are a reference group of their own, `owner`, and may be followed closely
+  (decision 0077): 48 parts cut from them, with masks drawn by hand for the three broad trees. For these alone the art
+  lab sets a thing of ours beside the owner's, painted in its setting, and matches the two: `palette-away`,
+  `palette-missed`, `tone-spread`, `shape-overlap`, with sizes and the lit side shown. No other reference is ever
+  matched, and the lab refuses one. Two sheets, `owner.png` and `meadow.png`. Grass and the meadow's tree are scored in
+  the new group and shown in `terrain`. Round 8 pins the group with the art as it was: the "before".
+
 ### Milestone 16: natural places (built; in review)
 
 - Still water is ground that is an edge (decision 0071): feet stop at it as at a pit, a shot flies over it, nothing is

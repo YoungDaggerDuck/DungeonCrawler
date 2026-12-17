@@ -209,7 +209,11 @@ is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown
 `structures.png`, a screen round each kind of structure as seed 1's plan places it; `places.png` and `place-edges.png`,
 the natural places lit by the game's own light field, `Subjects.LitScreen`). A thing or surface with no likeness among
 the references' kinds is a kind of its own (`tree`, `grass`, `water`), so its references move no other kind's target.
-Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
+The owner's own pictures of a meadow are a group of their own, and the only ones ours is matched against: a thing of
+ours names the part it follows (`Subject.Against`, a line of `Subjects.Beside`), is painted in its setting, and is
+compared with it by measures of two pictures (`Matches.cs`); any other reference is measured alone, and the lab
+refuses a match against one.
+Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `Subjects.Owner.cs`, `Matches.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decisions 0016 and 0077.
 
 ### A small picture is rows of letters and a palette
 

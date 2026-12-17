@@ -3,6 +3,38 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 8: the owner's own pictures, and the art as it was (2026-12-18, pinned)
+
+Milestone 17, step 1 (decision 0077). The owner drew the meadow they want, two pictures of their own, to be followed
+closely. They are a reference group of their own, `owner`: 48 parts cut from them (each tree, bush, flower cluster,
+stone, log, animal; three stretches of grass; the pond; two edges; a screen of each), and for these alone the lab now
+sets ours beside theirs and **matches** the two. This round pins the group with the art as milestone 16 left it: the
+"before". Nothing was painted.
+
+| Group | Round 7 | Round 8 |
+| --- | --- | --- |
+| terrain | 0.98 | 0.98 (grass and the leaf tree now shown only) |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+| owner | | 0.65 |
+
+**What the sheets say** (`owner.png`, `meadow.png`), before any number:
+- **The broad tree** is the gap of the milestone. Ours is 31 by 41 against 72 by 71: a quarter of the area, five pale
+  masses where theirs has a dozen lumps with dark between, a thin straight trunk where theirs flares and forks.
+  `shape-overlap` 0.20 to 0.21 (it scores from 0.2).
+- **Grass**: ours is grain and soft swaths with tufts; theirs is clover in drifts (A) and mottled, flecked with tiny
+  bloom (B). Its colours are already near B's (`palette-away` 10, inside the 12 that scores 1), so the match will say
+  little about the clover: `texture-scale` (ours 0.8 pixels, B's 2.4 and 3.5) and the eye must.
+- **The screen**: ours is a lawn. `canopy-share` 9 % against 18 to 25 %, `bloom-share` 0.8 % against 1.1 to 2.6 %,
+  and nothing on it is bright (2.8 % against about 5 %): no lit crowns, no pale flowers.
+- 28 of the owner's 38 things and stretches have nothing of ours beside them yet (the list in `ArtLabTests`).
+
+**Read with care.** The palette matches are lenient for greens on green: a part is mostly grass, and so is ours. A
+match sees colour, contrast and outline; whether a crown reads as leaves is for the eye.
+
+**Written down for the light** (step 13), measured from the pictures: the lit ground's brightness at its 90th centile
+over its 10th is 2.04 on A's middle screen and 2.29 on the study's lit ground (`docs/work/m17-meadow-art/progress.md`).
+
 ## Round 7: the leaf trees' colour (2026-12-17, pinned)
 
 Round M left terrain at 0.97 against its pin of 0.98: the leaf trees were too saturated (colour 63 % against reference

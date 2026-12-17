@@ -9,6 +9,9 @@
 //   Measures.Sprite.cs    a thing with a silhouette: its edge, its tones, its light
 //   Measures.Scene.cs     a whole screen: how much is dark, how bright and how coloured the rest is
 //   Measures.Interface.cs the hotbar: how far apart its slots are, and how dark they are inside (shown only)
+//   Measures.Owner.cs     the owner's own pictures (decision 0077): the scale of a grass's texture, and how much of a
+//                         screen is canopy and how much bloom
+// A measure of two pictures, ours beside a part of the owner's, is a match, and is in Matches.cs.
 
 namespace ArtLab;
 
@@ -17,7 +20,7 @@ public static partial class Measures
     // Grass and water out of doors (milestone 16) are surfaces of their own kinds, and trees things of their own, so the
     // references of each are a target for ours alone and move no other kind's.
     static readonly string[] Surfaces = ["floor", "face", "grass", "water"], Floors = ["floor", "grass", "water"], Faces = ["face"],
-        Sprites = ["sprite", "tree"], Scenes = ["scene"];
+        Sprites = ["sprite", "tree"], Scenes = ["scene", "owner-scene"], OwnerGrass = ["owner-grass"], OwnerScenes = ["owner-scene"];
 
     public static readonly Measure[] All =
     [
@@ -51,6 +54,14 @@ public static partial class Measures
         new("lit-brightness", "of 255", "The middle brightness of the part of the screen that is not dark.", Scenes, false, SceneBrightness),
         new("lit-colour", "%", "How strongly coloured that part is, on average.", Scenes, false, SceneColour),
         new("bright", "%", "The share of the screen that is bright: flames, glints, lit floor close to a light.", Scenes, false, Bright),
+
+        // The owner's own pictures of a meadow (decision 0077). A screen of ours is of the kind 'owner-scene', so its
+        // targets for the four measures above come from the owner's two screens alone.
+        new("texture-scale", "pixels", "How far along a stretch of grass its brightness stays like itself: the distance at which its likeness to itself moved along falls to a half. Clover in leaves and drifts is like itself further than grain is.", OwnerGrass, false, TextureScale),
+        new("grain", "%", "As for a floor: how much a pixel differs in brightness from the four beside it. Shown, never scored: the owner's pictures have no pixel grid to take it from.", OwnerGrass, true, Grain) { Sense = Sense.Shown },
+        new("repeat", "%", "As for a floor: how much more the grass looks like itself moved one tile along. Shown; a rule holds it down.", OwnerGrass, true, Repeat) { Sense = Sense.Shown },
+        new("canopy-share", "%", "The share of a screen that is the dark and middle greens of trees and bushes: a green under 45 per cent bright. Shown: are there as many trees on a screen of ours as of the owner's?", OwnerScenes, false, CanopyShare) { Sense = Sense.Shown },
+        new("bloom-share", "%", "The share of a screen that is strongly coloured and not green, brown or teal: flowers. Shown: are there as many flowers on a screen of ours as of the owner's?", OwnerScenes, false, BloomShare) { Sense = Sense.Shown },
     ];
 
     /// <summary>The measures taken from a subject.</summary>

@@ -19,7 +19,8 @@ tools/artlab.sh                         # paint, stress, measure, score: about t
    and checks the rules. It writes `build/artlab/`:
    - `report.md`: where the art stands, every reading with its target, and what each reference part shows;
    - `terrain.png`, `creatures.png`, `cohesive.png`: ours beside the references, at the same size;
-   - `interface.png` and `biomes.png`: ours alone, shown and not scored (below).
+   - `interface.png` and `biomes.png`: ours alone, shown and not scored (below);
+   - `owner.png` and `meadow.png`: ours beside the owner's own pictures of a meadow (below).
 4. **Improve.** Open the sheets first. Then read "furthest from the references" in the report. Change the
    look (`TerrainLooks.cs`, `Palette.cs`), the painting (`TerrainPainter.*.cs`), or the drawing (`FigureArt.cs`,
    `ObjectArt.cs`), and run the lab again.
@@ -90,6 +91,25 @@ meadow's north edge and its middle, beside references 02 and 05. The lab has no 
 itself with the game's own light field (`Subjects.LitScreen`: the day on sky ground, the stamps of the lights near, each
 pixel multiplied by the light shown there); rays and halos are left to the film.
 
+**The owner's own pictures of a meadow** (milestone 17, decision 0077) are a group of their own, `owner`, and the one
+group whose pictures may be followed closely. For these alone the lab has **matches**, measures of two pictures
+(`Matches.cs`): a thing of ours is painted in its setting (on our grass, in a canvas the size of the owner's part, its
+foot on the part's mark, with its shadow, under the mean day: `Subjects.Owner.cs`) and compared with the part it names
+(`Subject.Against`).
+
+| Match | What it says | Scored |
+| --- | --- | --- |
+| `palette-away`, `palette-missed` | How far our colours are from the nearest of the part's 24 commonest, and theirs from ours, of 441 | 1 at 12 or under, 0 at 60 |
+| `tone-spread` | How far our contrast is from theirs, as a share of theirs | 1 within a tenth, 0 at six tenths |
+| `shape-overlap` | The share of the two shapes that both cover. Theirs is a mask drawn by hand in `parts.json` | 1 at 0.6, 0 at 0.2, only for a part with a mask |
+| `width`, `height`, `light-side` | Ours and theirs | shown |
+
+Grass is measured by `texture-scale` too (how far along it stays like itself: clover against noise), and a screen of
+our meadow by the scene's measures against the owner's two screens, with `canopy-share` and `bloom-share` shown. The
+sheets are `owner.png` (every part, theirs beside ours, every design of ours) and `meadow.png` (the screens). A part
+with nothing of ours beside it yet is on a list in `ArtLabTests` that only shrinks. No match is ever taken against any
+other reference: the lab refuses it.
+
 The first four compare a pixel with those near it as a share of their brightness, so they come out the same in
 bright light and in dim, and can be taken from a lit screenshot and from unlit art alike. Colour cannot, so it
 is compared under a torch: our art is multiplied by the torch's colour first, as the game's light does it.
@@ -98,10 +118,12 @@ is compared under a torch: our art is multiplied by the torch's colour first, as
 
 ```
 docs/art/references/            the owner's pictures, their manifest, and parts.json
-docs/art/references/parts/      the measured parts, an art pixel to a pixel (made by the script below)
+docs/art/references/parts/      the measured parts, an art pixel to a pixel (made by the script below), the masks
+                                of the owner's things, and cut.json, the parts.json they were cut from
 tools/artlab/prepare_references.py   cuts the parts out; the only step that needs Python and Pillow
-tools/ArtLab/                   the lab: Subjects (what is looked at), Measures, Lab (targets, scores, rules),
-                                Report and Sheet (what it writes), Pinned (the scores held to)
+tools/ArtLab/                   the lab: Subjects (what is looked at), Measures, Matches (ours beside the owner's
+                                own), Lab (targets, scores, rules), Report and Sheet (what it writes), Pinned
+                                (the scores held to)
 tools/artlab.sh                 builds and runs it
 docs/art/scores.json            the pinned scores
 docs/art/log.md                 the rounds
@@ -118,6 +140,9 @@ tests/Game/ArtLabTests.cs       the lab as tests: rules kept, no group worse tha
 - **A reference**: put the file in its group's folder, add it to `references.json` with its SHA-256, name the
   parts to measure in `parts.json`, and run `python3 -I tools/artlab/prepare_references.py`. Commit the parts.
   A part is *exact* only if one art pixel is a whole number of the file's pixels and the file is not blurred.
+- **A thing that follows the owner's pictures**: a line in `Subjects.Beside` naming the part it stands beside, and the
+  part's mark `foot` in `parts.json`; take the part off `ArtLabTests.NotYetPainted`. For its shape to be scored, draw
+  its mask (a polygon in the part's art pixels), cut the parts again and look at the mask on `owner.png`.
 - **A stress scene**: a `TextMap` in `Subjects.Stress`. It appears on the terrain sheet.
 
 ## What the tests hold

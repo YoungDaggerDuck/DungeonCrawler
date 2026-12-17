@@ -42,7 +42,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
-  clock: designs, trees that sway; and what natural places give back).
+  clock: designs, trees that sway; and what natural places give back); milestone 17 decision 0077 (the owner's own
+  pictures of a meadow may be followed closely, and only they are matched).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -83,7 +84,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
   `places.png` and `place-edges.png` show the natural places lit by the game's own light, and the three ways a place
-  under the sky may end beside references 02 and 05 (the owner's question).
+  under the sky may end beside references 02 and 05 (the owner's question). `owner.png` and `meadow.png` set ours
+  beside the owner's own pictures of a meadow, part by part and screen by screen (decision 0077).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
   are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the
   inventory: a click lifts a stack and puts it down, the right button takes half or puts one, shift and a
@@ -145,11 +147,13 @@ files that show them. A new pattern is written into it in the same pull request.
 - FNA and StbTrueTypeSharp are submodules at release tags. Never edit them. Never send FNA an issue or a
   change (FNA does not accept AI-written contributions).
 - The simulation project (`Game.Sim`) never references the client or FNA.
-- Everything is original. Every picture is painted in code. No art, text, name or code is taken from any
-  other game. The only asset files are fonts under an open licence, with the licence beside them.
+- Everything is original, apart from following the owner's own pictures. Every picture is painted in code. No art,
+  text, name or code is taken from any other game. The only asset files are fonts under an open licence, with the licence beside them.
 - The pictures in `docs/art/references/` are other people's work, kept at the owner's wish (they state that
   each is from a public source or licensed to them). They are for study and measurement only: nothing is
-  copied or traced from them, and no build or package includes them.
+  copied or traced from them, and no build or package includes them. The two in `owner/` alone are the owner's own
+  art, their drafts of a meadow, and may be followed closely (decision 0077): only a part of those is ever set beside
+  ours and matched (`Subject.Against`), and the lab refuses any other.
 - One first commit on `main` with a README. After that nothing is pushed to `main`: one branch and one pull
   request for each milestone.
 
@@ -229,7 +233,12 @@ files that show them. A new pattern is written into it in the same pull request.
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
-  and Pillow, and only when `parts.json` or a reference picture changes.
+  and Pillow, and only when `parts.json` or a reference picture changes; run it then (`python3 -I
+  tools/artlab/prepare_references.py`) and commit the parts with `parts/cut.json`, or a test says the parts are not
+  of `parts.json` as it is.
+- **The owner's own pictures are matched; no other reference is** (decision 0077). A thing of ours that follows a part
+  of them is a line of `Subjects.Beside` (`tools/ArtLab/Subjects.Owner.cs`) and leaves the test's list of parts not
+  yet painted, which only shrinks. Grass and the meadow's tree are scored in the group `owner`, shown in `terrain`.
 - **The window runs a `Running`** (`Game.Client/Program`): the title menu, or a world being played, and the
   moves between them. Continue opens a saved world (`App.Open`: the one played last, or a new one, `SavedGame`
   in `Game.Sim/Saves`), made chunk by chunk as the player walks; New world begins one (`SavedGame.Begin`).
