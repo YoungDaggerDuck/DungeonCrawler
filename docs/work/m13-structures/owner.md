@@ -58,8 +58,9 @@ being there etc." So (decision 0053, `src/Game.Sim/Gen/Clearing.cs`), every numb
   or in), so it is never a disc. A gate has one before its hall's door, none on its way out.
 - **Round it, a few bays**: hollows of radius **2** or **3** against its edge, one to every **24** tiles of it, each
   a tile or two out, at places hashed from the structure; the rock comes up to it between them. (A first try opened
-  the ground all round, which ran as a ditch along a warren's straight sides, lined with loose stones.) A pocket a
-  structure walls in stays rock. Measured: bays open about **0.17** of the ground beside structures' walls, and no run
+  the ground all round, which ran as a ditch along a warren's straight sides, lined with loose stones.) No bay opens a
+  pocket a structure walls in, though the cave's own noise still leaves a few, such as a courtyard by the barrow in
+  mossdeep. Measured: bays open about **0.17** of the ground beside structures' walls, and no run
   of it along a side is longer than **13** tiles.
 - `artlab-structures.png`, `warren-1-door.png` and `map-1.png` show them. **More open, less, or only before the door?
   Should some structures be left with no passage to them on purpose, so that you dig to them?**

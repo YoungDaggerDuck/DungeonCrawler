@@ -41,7 +41,8 @@ main thread, in about a third of a millisecond, and painting it (about 9 ms) a s
   in the code; if the worker is late, the main thread makes the chunk itself, with the same bits, at T + k. So a
   worker changes how long the work takes, never when a chunk enters, and saved, loaded and played on stays the
   same as played straight through. Anything a worker reads (the plan, its resolved rules, milestone 13's plots)
-  must then be read-only or locked. Not built now.
+  must then be read-only or locked, and the test counters written while generating (`BiomeMap.Asked`,
+  `CentreConsulted`) made thread-safe or left out of generation. Not built now.
 
 ## Consequences
 
