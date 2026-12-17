@@ -5,7 +5,7 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-Steps 1 to 3 are done; then the merge of `m14-living` the lead asked for; step 4 (the plant) is next.
+Steps 1 to 3 are done, and `m14-living` merged in; step 4 (the plant) is next.
 
 ## Done
 
@@ -65,9 +65,13 @@ Steps 1 to 3 are done; then the merge of `m14-living` the lead asked for; step 4
   (`/find stone-chips`), two `GrowthTests` that looked at a cut tile. No scripted number moved: every other test of the
   suite passed unchanged with the new draws. Test 45 (600 seeds' start rooms) unchanged and green. 540 green.
 
+- Merge of `m14-living` at 8520654 (m14's fix rounds 1 and 2, and m13's final state: generation 41, the goldens
+  re-pinned there), at the lead's word: a3c07d4, a merge commit, no conflicts. This milestone changes nothing generation
+  makes (what it adds is never laid by generation), so the version stays 41 and the goldens hold. 545 green.
+
 ## Next
 
-- Merge `m14-living` (8520654, generation 41). Step 4: the plant. Step 5: art, film and docs.
+- Step 4: the plant. Step 5: art, film and docs.
 
 ## Decided
 
