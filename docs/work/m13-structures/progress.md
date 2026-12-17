@@ -97,7 +97,7 @@ Fix round 1 done and pushed; waiting for the second look.
   the newest thing to see; README, roadmap (row 13), changelog, owner's list. Looked at every frame sheet. 434 tests
   green.
 
-- Fix round 1 (`review-1.md`, answered in `answers-1.md`; commits 0f4f2f9, 6f3e81a, 3872b37 and the last):
+- Fix round 1 (`review-1.md`, answered in `answers-1.md`; commits 0f4f2f9, 6f3e81a, 3872b37, ecc068f, 2f5be5f):
   **generation version 28**. The owner's rule came during it (17 December 2026, through the lead): a structure may
   stand behind rock the player digs, never behind rimstone (but a gate's seal) or deeprock, with open ground round it.
   - M1: `Joining.Join` lays only passages that can be walked (an `opens` the caller gives: the first area but its
@@ -114,6 +114,7 @@ Fix round 1 done and pushed; waiting for the second look.
   - Pictures: `docs/shots/structures/*` and `docs/shots/now/gate.png` again (the warren from its door's clearing, the
     seal two steps off, stone floors); looked at each, and at the art lab's sheet (the warren's open ground runs as a
     strip along its straight sides: asked in `owner.md`).
+  - Mutations, each failing its test: 18, in `answers-1.md`. 437 tests green (`ReachTests` 39 s of 133).
 
 ## Next
 
