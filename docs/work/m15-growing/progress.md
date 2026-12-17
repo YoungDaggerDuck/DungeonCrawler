@@ -5,7 +5,7 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-Steps 1 to 4 are done, and `m14-living` merged in at 8520654; its final state (00a8e4f) is merged next, then step 5.
+Steps 1 to 4 are done, and `m14-living` merged in at its final state (00a8e4f); step 5 (art, film, docs) is next.
 
 ## Done
 
@@ -85,9 +85,12 @@ Steps 1 to 4 are done, and `m14-living` merged in at 8520654; its final state (0
   saved and played on; with timers left out of the save's copy, it and test 31 fail). **Moved:** the console's
   completion of `/find moss` (sprout and clump). 548 green.
 
+- Merge of `m14-living` at 00a8e4f, its final state (the arrival film's captions, review 3), at the lead's word: a
+  merge commit, no conflicts; generation stays 41. 548 green.
+
 ## Next
 
-- Merge `m14-living` again, at 00a8e4f (its final state: the arrival film's captions). Step 5: art, film and docs.
+- Step 5: art, film and docs.
 
 ## Decided
 
