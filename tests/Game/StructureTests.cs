@@ -324,6 +324,102 @@ public static class StructureTests
     }
 
     [Test]
+    public static void JoinedPiecesMeetAtTheirDoorsAndNeverOverlap()
+    {
+        StructureKind barrow = Structures.Named("barrow")!;
+        var plan = new Plan(1);
+        BiomeRule mossdeep = plan.Rules.Biomes[plan.Rules.IndexOf("mossdeep")];
+        var sizes = new HashSet<int>();
+        int mostTries = 0;
+        for (uint n = 1; n <= 2000; n++)
+        {
+            string[] rows = Joined.Lay(barrow, new Mulberry32(n), out var pieces, out var met, out int tries, out int opened);
+            string name = $"Barrow {n}";
+            sizes.Add(pieces.Count);
+            mostTries = Math.Max(mostTries, tries);
+            int across = rows[0].Length, down = rows.Length;
+            Check.That(rows.All(r => r.Length == across) && across <= barrow.Spread && down <= barrow.Spread, $"{name} is a rectangle no more than {barrow.Spread} tiles a side ({across} by {down}).");
+            Check.That(pieces.Count >= 1 && pieces.Count <= Joined.MostPieces, $"{name} joins from 1 to {Joined.MostPieces} pieces ({pieces.Count}).");
+            Check.That(tries <= Joined.MostTries * opened, $"{name} gave each door at most {Joined.MostTries} pieces ({tries} tries for {opened} doors).");
+
+            // No two pieces overlap; every door met lies beside the door that meets it; every piece is joined to the first.
+            for (int a = 0; a < pieces.Count; a++)
+                for (int b = a + 1; b < pieces.Count; b++)
+                {
+                    var (p, q) = (pieces[a], pieces[b]);
+                    if (p.X < q.X + q.Width && q.X < p.X + p.Width && p.Y < q.Y + q.Height && q.Y < p.Y + p.Height)
+                        Check.That(false, $"{name}: its pieces {a} and {b} overlap.");
+                }
+            foreach ((int ax, int ay, int bx, int by) in met)
+                Check.Equal(1, Math.Abs(ax - bx) + Math.Abs(ay - by), $"{name}: the doors met at ({ax}, {ay}) and ({bx}, {by}) lie side by side.");
+            Check.Equal(pieces.Count - 1, met.Count, $"{name}: each piece but the first was joined at one door.");
+
+            // One door on its edge, one place to stand, and every floor of it walked to from its door, walled from the cave.
+            List<(int X, int Y)> doors = [];
+            for (int y = 0; y < down; y++)
+                for (int x = 0; x < across; x++)
+                    if (rows[y][x] == Letters.Door) doors.Add((x, y));
+            Check.Equal(1, doors.Count, $"{name} has one door, its way in.");
+            Check.That((doors[0].X == 0 || doors[0].X == across - 1) != (doors[0].Y == 0 || doors[0].Y == down - 1), $"{name}'s door is on its edge, not at a corner.");
+            Check.Equal(1, rows.Sum(r => r.Count(c => c == Letters.Go)), $"{name} has one place to stand.");
+            bool Floor(int x, int y) => x >= 0 && y >= 0 && x < across && y < down && rows[y][x] != Letters.Keep && Letters.Lay(rows[y][x], mossdeep, barrow.Legend) is { Wall: Tiles.None };
+            var reached = new HashSet<(int, int)> { doors[0] };
+            var edge = new Queue<(int X, int Y)>([doors[0]]);
+            while (edge.Count > 0)
+            {
+                (int x, int y) = edge.Dequeue();
+                foreach ((int ox, int oy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    if (Floor(x + ox, y + oy) && reached.Add((x + ox, y + oy))) edge.Enqueue((x + ox, y + oy));
+            }
+            for (int y = 0; y < down; y++)
+                for (int x = 0; x < across; x++)
+                {
+                    if (!Floor(x, y)) continue;
+                    if (!reached.Contains((x, y))) Check.That(false, $"{name}: its floor ({x}, {y}) is walked to from its door.");
+                    if ((x, y) != doors[0] && new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Any(o => x + o.Item1 < 0 || y + o.Item2 < 0 || x + o.Item1 >= across || y + o.Item2 >= down || rows[y + o.Item2][x + o.Item1] == Letters.Keep))
+                        Check.That(false, $"{name}: its floor ({x}, {y}) is walled from the cave, but at its door.");
+                }
+        }
+        Check.That(sizes.Count >= 5 && sizes.Max() >= 8, $"Barrows join many numbers of pieces ({string.Join(", ", sizes.Order())}).");
+
+        // Placed in the world, a barrow can be walked into, from where the passage to its door ends, to its place to stand
+        // and every place for a creature.
+        int placed = 0;
+        foreach (int seed in new[] { 1, 42 })
+        {
+            var world = new Plan(seed);
+            int kind = world.Structures.IndexOf("barrow"), far = world.Rules.Zones[^1].Inner + 16;
+            foreach (Laid laid in world.PlacedIn(-far, -far, far, far).Where(l => l.Kind == kind).Take(3))
+            {
+                placed++;
+                Check.That(Walked(world, laid).Contains(laid.Go), $"Seed {seed}: the barrow at ({laid.X}, {laid.Y}) is walked into from its door.");
+                foreach ((int x, int y) in laid.Creatures)
+                    Check.That(Walked(world, laid).Contains((x, y)), $"Seed {seed}: its place for a creature ({x}, {y}) is walked to.");
+            }
+        }
+        Check.That(placed >= 3, $"Seeds 1 and 42 have barrows in mossdeep ({placed} looked at).");
+    }
+
+    // Every tile walked to from where the passage to a structure's door ends, in the chunks round it as a fresh plan makes them.
+    static HashSet<(int, int)> Walked(Plan plan, Laid laid)
+    {
+        var world = new World(plan.Seed);
+        for (int cy = Num.FloorDiv(laid.Y, Chunk.Size) - 1; cy <= Num.FloorDiv(laid.Y + laid.Height - 1, Chunk.Size) + 1; cy++)
+            for (int cx = Num.FloorDiv(laid.X, Chunk.Size) - 1; cx <= Num.FloorDiv(laid.X + laid.Width - 1, Chunk.Size) + 1; cx++)
+                world.AddChunk(ChunkGen.Make(plan, cx, cy));
+        (int ox, int oy) = laid.Doors[0].Out(Plan.DoorStep);
+        var reached = new HashSet<(int, int)> { (ox, oy) };
+        var edge = new Queue<(int X, int Y)>([(ox, oy)]);
+        while (edge.Count > 0)
+        {
+            (int x, int y) = edge.Dequeue();
+            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                if (world.ChunkAt(x + dx, y + dy) != null && (Collision.At(world, x + dx, y + dy) & Layers.Feet) == 0 && reached.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
+        }
+        return reached;
+    }
+
+    [Test]
     public static void StructuresThatWillNotDoAreRefusedWithASentence()
     {
         StructureKind shrine = Structures.Named("shrine")!;
@@ -347,6 +443,11 @@ public static class StructureTests
             ("a grown form with no rule", shrine with { Form = StructureForm.Grown, Sites = [new() { Biome = "cinderways", OneIn = 3 }] }),
             ("rooms larger than a slot holds", Structures.Named("warren")! with { Grown = new() { SlotSize = 6, Largest = 5 } }),
             ("no rooms", Structures.Named("warren")! with { Grown = new() { FewestRooms = 0, MostRooms = 0 } }),
+            ("no pieces", Structures.Named("barrow")! with { Pieces = [] }),
+            ("no piece to enter by", Structures.Named("barrow")! with { Pieces = [.. Structures.Named("barrow")!.Pieces.Where(p => !p.Entry)] }),
+            ("a piece with no door", Structures.Named("barrow")! with { Pieces = [.. Structures.Named("barrow")!.Pieces, new() { Rows = ["###", "#,#", "###"] }] }),
+            ("a piece with a wall inside its door", Structures.Named("barrow")! with { Pieces = [.. Structures.Named("barrow")!.Pieces, new() { Rows = ["#+#", "###", "#+#"] }] }),
+            ("a piece to stand in that is not an entry", Structures.Named("barrow")! with { Pieces = [.. Structures.Named("barrow")!.Pieces, new() { Rows = ["#+#", "#@#", "#+#"] }] }),
         ];
         foreach ((string what, StructureKind kind) in wrong)
         {

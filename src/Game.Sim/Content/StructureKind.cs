@@ -32,6 +32,12 @@ public sealed record StructureKind
     /// <summary>How a grown structure grows.</summary>
     public GrownRule? Grown { get; init; }
 
+    /// <summary>A joined structure's pieces.</summary>
+    public StructurePiece[] Pieces { get; init; } = [];
+
+    /// <summary>How far across or down a joined structure may spread, in tiles.</summary>
+    public int Spread { get; init; } = 40;
+
     /// <summary>Letters of its own, beside the table's.</summary>
     public StructureLetter[] Legend { get; init; } = [];
 }

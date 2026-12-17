@@ -35,8 +35,7 @@ biome's own letters.
   rectangle of letters: a **stamp** (`Gen/Forms/Stamp.cs`) is its rows, in one of eight turnings (a quarter turn
   clockwise so many times, then mirrored) if it may turn, so its doors, its `@` and its `C` turn with it. Once a
   place is chosen, the letters are resolved in the biome there into `Laid` (`Gen/Laid.cs`): the three layers of
-  every tile it writes, a mask for `?`, its doors with the way out of each, its `@` and its `C` places. Joined
-  pieces (milestone 13's barrow) are a form that gives letters the same way.
+  every tile it writes, a mask for `?`, its doors with the way out of each, its `@` and its `C` places.
 - **A grown structure** (`Gen/Forms/Grown.cs`, its rule `Content/GrownRule.cs`) grows rooms over a square grid of
   slots: a walk from a slot on the grid's edge goes on to a neighbour not yet entered, chosen by its generator, or
   back where none is left, a room in each slot entered (so large inside, its walls inside the slot), joined to the
@@ -47,6 +46,17 @@ biome's own letters.
   many a `C`. The first is the **warren**: four slots of eight a side, four to seven rooms of 3 to 5 tiles inside, a
   light in a room in three, a `C` in a room in two, in one plot of cinderways in three. (With only a wall between
   its rooms and the cave the den blurred into the cave round it; cut into a mass of rock it reads as a den.)
+- **A joined structure** (`Gen/Forms/Joined.cs`, its pieces `Content/StructurePiece.cs`: rows with doors on their
+  edges, a weight, and whether it is one to enter by, which holds the `@`) begins with an entry piece, chosen by
+  weight and turned; one of its doors, chosen too, is the way in, and nothing is joined in a strip three tiles wide
+  straight out of it. Each other door, first opened first served, is met by a piece chosen by weight among the
+  others, turned, with a door facing it, set with that door beside the open one, if it overlaps no piece, keeps off
+  the strip and leaves the whole within the kind's `Spread`; its other doors are opened in turn. A door is given at
+  most 8 pieces (`Joined.MostTries`) and no more than 24 are joined (`MostPieces`); a door no piece meets becomes the
+  wall beside it, two doors met the floor inside them, and the way in, if it is not on the edge of the whole, runs
+  out to it walled. The first is the **barrow**: an entry hall, corridors, turns, crossings and tombs of stone (the
+  fixed letters, so it is built of stone in any biome), lit by the biome's light, a tomb's two `C` its guardians'
+  places, within 36 tiles, in one plot of mossdeep in four.
 - **Every chunk stamps its own part.** The `Lay` pass (pass 5) lays, in this order: a planned torch; the placed
   structures, each tile but `?` (`Cell.Laid` is set there, so nothing lies loose inside a structure but on its
   `?`); and **the start room last**, which overrules everything in its rectangle and lets nothing lie loose in it,
@@ -55,8 +65,10 @@ biome's own letters.
 - **The tables are resolved once** (`Gen/StructureRules.cs`), when a plan is made, after the biomes: a name given
   twice, a biome that is not there or is solid rock, a site counted the wrong way for its zone, a letter that means
   nothing, a stamp that is not a rectangle or has not one `@`, no door, or a door at a corner or inside, a legend
-  letter that is a letter already or names a tile of the wrong layer, and a grown structure with no rule, no room, or
-  rooms that do not fit a slot with their walls, are refused with a sentence.
+  letter that is a letter already or names a tile of the wrong layer, a grown structure with no rule, no room, or
+  rooms that do not fit a slot with their walls, and a joined structure with no pieces, none to enter by, a piece
+  with no door, a door at a corner, a wall inside a door, or a place to stand in a piece not to enter by, are refused
+  with a sentence.
 - **Joining moves into `Gen/Joining.cs` unchanged** (decision 0019's: the place nearest anything joined, by a bend,
   the other bend if the first crosses what it may not, then the next nearest), taking what it must keep off as a
   function. The plan's passages draw as they always did; the golden worlds showed nothing moved but the new
@@ -70,7 +82,7 @@ biome's own letters.
 - **The first structure: the shrine**, a stamp of 9 × 9: a room cut into the biome's rock, a floor of its patch
   round a pillar of its seam with loose stones at its foot, two lights, one door. Two stand in the first area
   (decision 0053).
-- Generation version 20, the first of milestone 13's range (decision 0050); 23 with the warren. A passage keeps a
+- Generation version 20, the first of milestone 13's range (decision 0050); 23 with the warren; 24 with the barrow. A passage keeps a
   tile off what a structure lays, not off its whole rectangle, so it may run through the cave a structure leaves
   (`Laid.WritesNear`).
 

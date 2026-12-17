@@ -462,14 +462,14 @@ the table once (`StructureRules`), refusing what will not do with a sentence. Ev
 letters (`Letters`): the fixed letters of a text map, which mean the same everywhere, letters relative to the biome
 it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, and a kind's own. When placed, its
 form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings, rooms grown
-over a grid of slots by a bounded walk), and the
+over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries), and the
 letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
 places. Laying is one path for every form. Where it stands is decided from the seed alone before any chunk asks,
 by cost (the first area's, `Plan.Sites.cs`), and its doors are joined to the ways by `Joining`; the `Lay` pass then
 stamps it into every chunk it touches, so it is the same whichever chunk is made first. A plan's list of what was
 placed (`Plan.Placed`) says what generation put there; what is there now is read from the tiles.
 Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Sim/Gen/Letters.cs`, `Laid.cs`,
-`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
+`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
 and 0053.
 
 ### Past the first area, the world is planned in plots: a cache that decides nothing

@@ -42,6 +42,10 @@ What each change added, newest first. Kept up to date with each change.
   seven rooms, stands in one plot of cinderways in three, a light in a room in three. Passages may run through the
   cave a structure leaves, keeping a tile off what it lays. The structure sheet shows a structure too large for a
   screen whole.
+- Generation version 24: a third form, pieces joined at their doors (`StructurePiece`): from an entry piece, each
+  open door met by a piece with a facing door that overlaps nothing, a door no piece meets walled. The barrow, halls,
+  corridors, crossings and tombs of stone lit by glowcaps, with its guardians' places in the tombs, stands in one plot
+  of mossdeep in four.
 
 ### Milestone 12: world generation and biomes (being built)
 

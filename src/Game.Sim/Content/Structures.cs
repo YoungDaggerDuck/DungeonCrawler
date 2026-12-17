@@ -38,6 +38,26 @@ public static class Structures
             Sites = [new() { Biome = "cinderways", OneIn = 3 }],
             Grown = new() { Slots = 4, SlotSize = 8, FewestRooms = 4, MostRooms = 7, Smallest = 3, Largest = 5, LightOneIn = 3, LifeOneIn = 2 },
         },
+        // A tomb built of stone: a hall to enter by, and halls, turns and crossings joined at their doors, ending in
+        // tombs where its guardians lie. Lit by the biome's light.
+        new()
+        {
+            Name = "barrow", Title = "Barrow", Form = StructureForm.Joined,
+            Sites = [new() { Biome = "mossdeep", OneIn = 4 }],
+            Spread = 36,
+            Pieces =
+            [
+                new()
+                {
+                    Entry = true,
+                    Rows = ["###+###", "#,,,,,#", "#,L,,,#", "+,,@,,+", "#,,,,,#", "#,,,L,#", "###+###"],
+                },
+                new() { Weight = 3, Rows = ["#+#", "#,#", "#,#", "#,#", "#+#"] },
+                new() { Weight = 2, Rows = ["##+##", "#,,,#", "#,,,+", "#,,,#", "#####"] },
+                new() { Weight = 1, Rows = ["##+##", "#,,,#", "+,L,+", "#,,,#", "##+##"] },
+                new() { Weight = 3, Rows = ["###+###", "#,,,,,#", "#,C,C,#", "#,,,,,#", "#######"] },
+            ],
+        },
     ];
 
     static readonly Dictionary<string, StructureKind> byName = All.ToDictionary(k => k.Name);

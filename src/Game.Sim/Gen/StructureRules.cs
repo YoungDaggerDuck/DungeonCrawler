@@ -39,6 +39,7 @@ public sealed class StructureRules
             Legend(kind);
             if (kind.Form == StructureForm.Stamp) Stamp(kind);
             if (kind.Form == StructureForm.Grown) Grown(kind);
+            if (kind.Form == StructureForm.Joined) Joined(kind);
             all.Add(new StructureRule { Kind = kind, Index = all.Count, Sites = [.. sites] });
         }
         All = all;
@@ -106,6 +107,39 @@ public sealed class StructureRules
             throw Refused($"The grown structure '{kind.Name}' has slots, and rooms from 1 tile across that fit a slot with their walls.");
         if (rule.FewestRooms < 1 || rule.MostRooms < rule.FewestRooms || rule.LightOneIn < 0 || rule.LifeOneIn < 0)
             throw Refused($"The grown structure '{kind.Name}' grows at least one room, the fewest first, and holds lights and life one room in so many or none.");
+    }
+
+    // A joined structure: pieces, each rows of one length whose letters mean something, with doors on its edge and
+    // ground inside each; at least one entry, each with one place to stand, and no other piece with one.
+    static void Joined(StructureKind kind)
+    {
+        if (kind.Pieces.Length == 0) throw Refused($"The joined structure '{kind.Name}' has pieces.");
+        if (!kind.Pieces.Any(p => p.Entry)) throw Refused($"The joined structure '{kind.Name}' has a piece to enter by (Entry).");
+        for (int n = 0; n < kind.Pieces.Length; n++)
+        {
+            StructurePiece piece = kind.Pieces[n];
+            string[] rows = piece.Rows;
+            string name = $"Piece {n + 1} of the joined structure '{kind.Name}'";
+            if (rows.Length == 0 || rows[0].Length == 0 || rows.Any(r => r.Length != rows[0].Length)) throw Refused($"{name} is rows of one length.");
+            if (rows[0].Length > kind.Spread || rows.Length > kind.Spread || piece.Weight < 1) throw Refused($"{name} fits the structure's spread, and is chosen at least once in so many.");
+            int stand = 0;
+            for (int y = 0; y < rows.Length; y++)
+                for (int x = 0; x < rows[0].Length; x++)
+                {
+                    char letter = rows[y][x];
+                    if (!Letters.Known(letter) && !kind.Legend.Any(l => l.Letter == letter)) throw Refused($"{name} has the letter '{letter}', which means nothing.");
+                    if (letter == Letters.Go) stand++;
+                }
+            if (stand != (piece.Entry ? 1 : 0)) throw Refused($"{name} has {(piece.Entry ? "one place" : "no place")} to stand ('{Letters.Go}'), not {stand}.");
+            List<(int X, int Y, int Dx, int Dy)> doors = Forms.Joined.DoorsOf(rows);
+            if (doors.Count == 0 || doors.Count != rows.Sum(r => r.Count(c => c == Letters.Door))) throw Refused($"{name} has doors, each on its edge and none at a corner.");
+            foreach ((int x, int y, int dx, int dy) in doors)
+            {
+                char inside = rows[y - dy][x - dx];
+                bool ground = Letters.Fixed(inside) is { Wall: Tiles.None, Ground: not Tiles.None } || "GPLC@".Contains(inside);
+                if (!ground) throw Refused($"{name} has ground inside its door at ({x}, {y}).");
+            }
+        }
     }
 
     static InvalidOperationException Refused(string sentence) => new($"The world's tables will not do: {sentence}");
