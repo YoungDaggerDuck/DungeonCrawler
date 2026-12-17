@@ -10,9 +10,9 @@ stops work").
 | --- | --- | --- | --- | --- | --- |
 | work-process | `docs/work/process.md` | written by the lead | lead | `/home/claude/dungeoncrawler` | 13 |
 | m11-sound | `docs/work/m11-sound/` | done: three review rounds, the last with no must or should; CI green at 0337e4e | — | `/home/claude/dc-m11-sound` | 14, ready |
-| m12-world | `docs/work/m12-world/` | fix round 1 (3 must, 5 should), resumed 17 December | builder (Opus, xhigh) | `/home/claude/dc-m12-world` | 15 (draft) |
+| m12-world | `docs/work/m12-world/` | review 2: no must or should; closing the nits and the pull request's description | builder | `/home/claude/dc-m12-world` | 15 (draft) |
 | m13-structures | `docs/work/m13-structures/brief.md` | building, at step 3 of 8 (version 22), resumed 17 December | builder (Opus, xhigh) | `/home/claude/dc-m13-structures` | at its first push |
-| m14-living | `docs/work/m14-living/brief.md`, `plan.md` | the plan's review, resumed 17 December | reviewer (Opus, xhigh) | none | — |
+| m14-living | `docs/work/m14-living/brief.md`, `plan.md` (revised after its review) | waits for m13-structures, then builds from it | — | — | — |
 | m15-growing | `docs/work/m15-growing/brief.md` | waits for m14 | — | — | — |
 
 ## Next
