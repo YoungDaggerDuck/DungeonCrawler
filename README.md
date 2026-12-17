@@ -4,7 +4,8 @@ A top-down, tile-based pixel-art sandbox for one player: dig, build, fight and e
 world, lit by what you place. The game has no name yet; until it has one, its window and its data folder are
 called `sandbox`.
 
-It is written in C# on .NET 10 and FNA, with a small engine of its own. Every picture is painted in code.
+It is written in C# on .NET 10 and FNA, with a small engine of its own. Every picture is painted in code, and
+every sound and its music is synthesized in code.
 
 How it looks now: the title (`docs/shots/now/title.png`), the start of a world (`docs/shots/now/window.png`)
 and the hall of a gate at the first area's edge, its way out sealed with rimstone (`docs/shots/now/gate.png`).
@@ -38,8 +39,8 @@ saved, and the world's `luck.txt` says each opening's stir, for `--stir n` to pl
   nearest is.
 - Two shrines stand in the first area, and two gates at its edge, sealed with rimstone: the next pick will open
   them onto the ring.
-- Escape pauses, and from there you can make the interface larger or smaller, save and go to the title, or
-  save and quit.
+- Escape pauses, and from there you can make the interface larger or smaller, turn the music and the sounds up
+  (click) or down (right click), save and go to the title, or save and quit.
 - A gamepad works too: Back opens the inventory, the d-pad and A, X, Y and B work it, the left shoulder swaps
   the gear and the skills, the right shoulder goes to and from the crafting window, Start pauses.
 - You start in a torch-lit hall with a pick, eight torches, a sword and a bow.

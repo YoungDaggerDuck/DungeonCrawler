@@ -266,15 +266,19 @@ public static class SavedWindowTests
     }
 
     // The game itself, run as a player runs it from the folder it was built in (or a copy of it), with a data
-    // folder and a driver asked for; what it wrote to the console, and how it ended. Two minutes at most.
-    static (bool Ended, int ExitCode, string Said) RunGame(string folder, string data, string driver, params string[] more)
+    // folder and a driver asked for, with no sound device but SDL's dummy (or the sound driver asked for); what
+    // it wrote to the console, and how it ended. Two minutes at most. SoundDeviceTests runs it too.
+    internal static (bool Ended, int ExitCode, string Said) RunGame(string folder, string data, string driver, params string[] more) =>
+        RunGameWithSound(folder, data, driver, "dummy", more);
+
+    internal static (bool Ended, int ExitCode, string Said) RunGameWithSound(string folder, string data, string driver, string audioDriver, params string[] more)
     {
         string game = Path.Combine(folder, OperatingSystem.IsWindows() ? "sandbox.exe" : "sandbox");
         Check.That(File.Exists(game), $"The game is built: {game}");
         var start = new ProcessStartInfo(game) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (string arg in (string[])["--data", data, .. more]) start.ArgumentList.Add(arg);
         start.Environment["FNA3D_FORCE_DRIVER"] = driver;
-        start.Environment["SDL_AUDIO_DRIVER"] = "dummy";
+        start.Environment["SDL_AUDIO_DRIVER"] = audioDriver;
         using Process run = Process.Start(start)!;
         Task<string> output = run.StandardOutput.ReadToEndAsync(), errors = run.StandardError.ReadToEndAsync();
         bool ended = run.WaitForExit(120_000);
@@ -283,7 +287,7 @@ public static class SavedWindowTests
         return (ended, run.ExitCode, output.Result + errors.Result);
     }
 
-    static readonly string Built = Repo.PathOf("build", "bin", "Game.Client", "release");
+    internal static readonly string Built = Repo.PathOf("build", "bin", "Game.Client", "release");
 
     [GpuTest]
     public static void AGameStartedAgainWithOpenGlOpensItsWorldAndSavesIt(Renderer2D renderer)

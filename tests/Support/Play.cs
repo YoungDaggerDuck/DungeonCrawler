@@ -33,7 +33,7 @@ public sealed class Play
         Session = new GameSession(map.ToWorld(), new Mulberry32(seed), (x + 0.5) * World.TS, (y + 0.5) * World.TS, tables: tables);
         // A world made by hand is quiet: nothing comes of itself unless a test asks for it (Spawning()).
         Session.Spawning.Quiet = true;
-        Session.Sounded += sound => Sounds.Add(sound.Name);
+        Session.Sounds.Heard += sound => Sounds.Add(sound.Name);
         Session.Noted += note => Notes.Add(note);
     }
 

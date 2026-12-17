@@ -19,7 +19,7 @@ public static class Attack
             mob.Strike.Lunged = true;
             mob.Body.VX += mob.Strike.X * blow.Lunge;
             mob.Body.VY += mob.Strike.Y * blow.Lunge;
-            s.Sound("strike-" + kind.Name, mob.Body.X, mob.Body.Y);
+            s.Sounds.At(blow.Sound, mob.Body.X, mob.Body.Y);
         }
         if (!mob.Strike.Landed && t >= blow.Windup + blow.LandsAt)
         {
