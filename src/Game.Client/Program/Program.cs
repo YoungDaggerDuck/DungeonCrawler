@@ -92,23 +92,37 @@ public static class Program
     }
 
     // --overview: paints a map of a seed's world, its biomes named, to a picture, with no window (decision 0047).
-    // The names are written in the interface's font, which is beside the executable.
+    // The names are written in the interface's font, which is beside the executable: a font that cannot be read is
+    // said as such, not as a picture that could not be saved (the review of milestone 12, N8).
     static int PaintOverview(string path, int seed)
     {
+        string fontPath = Path.Combine(AppContext.BaseDirectory, "fonts", "Tiny5.ttf");
+        Engine.Text.Font font;
         try
         {
-            var plan = new Gen.Plan(seed);
-            Engine.Graphics.PixelCanvas map = Rendering.WorldMap.Paint(plan);
-            var picture = new Engine.Graphics.PixelCanvas(map.Width, map.Height);
-            using Engine.Text.Font font = Engine.Text.Font.Load(Path.Combine(AppContext.BaseDirectory, "fonts", "Tiny5.ttf"));
-            Ui.WorldMapView.Draw(picture, new Ui.Lettering(font), map, plan);
-            Engine.Graphics.Png.Write(path, picture);
-            return 0;
+            font = Engine.Text.Font.Load(fontPath);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine($"The overview could not be saved to '{path}': {e.Message}");
+            Console.Error.WriteLine($"The overview needs the game's font, '{fontPath}', which could not be read: {e.Message}");
             return 1;
+        }
+        using (font)
+        {
+            try
+            {
+                var plan = new Gen.Plan(seed);
+                Engine.Graphics.PixelCanvas map = Rendering.WorldMap.Paint(plan);
+                var picture = new Engine.Graphics.PixelCanvas(map.Width, map.Height);
+                Ui.WorldMapView.Draw(picture, new Ui.Lettering(font), map, plan);
+                Engine.Graphics.Png.Write(path, picture);
+                return 0;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Console.Error.WriteLine($"The overview could not be saved to '{path}': {e.Message}");
+                return 1;
+            }
         }
     }
 

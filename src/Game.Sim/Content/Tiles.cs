@@ -63,7 +63,8 @@ public static class Tiles
         new() { Id = Ash, Name = "ash", Title = "Ash", Layer = TileLayer.Ground, Family = "earth", Rank = 5 },
         // A soft rock furred with moss: a stone pick breaks it in a few strikes.
         new() { Id = MossrockWall, Name = "mossrock-wall", Title = "Mossrock wall", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
-        // Hard black rock: more than a stone pick can strike.
+        // Hard dark rock: a stone pick breaks it, slowly (twenty strikes, where stone takes eight); a wooden pick
+        // rings off it.
         new() { Id = BasaltWall, Name = "basalt-wall", Title = "Basalt wall", Layer = TileLayer.Wall, Family = "stone", Under = "ash", Blocks = true, Health = 600, Threshold = 110, Drops = "stone" },
         // The great wall's rock. Nothing digs it (no health): the world's content ends at it, for now.
         new() { Id = DeeprockWall, Name = "deeprock-wall", Title = "Deeprock", Layer = TileLayer.Wall, Family = "stone", Under = "rimstone-ground", Blocks = true },

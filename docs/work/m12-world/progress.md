@@ -117,9 +117,31 @@ Step 11: the art round.
   (`docs/shots/now/border.png` is the newest thing to see; `crafting.png` taken out of `now/`), the owner's list
   (`owner.md`), pictures under `docs/shots/world/`. 406 tests green.
 
+## Fix round 1 (review-1.md; answers in answers-1.md)
+
+- 3 must, 5 should, 9 nits; all fixed but N7 (the lead's). `/go` lands only where 400 tiles can be walked to
+  (`ChunkGen.OpenNear`'s room; 100 seeds tested, and seeds 3, 32, 33 played). Basalt's words now match the stone
+  pick's twenty strikes (`RingRockTests`). The walk checks `Generation.Farthest` from below. Tests of the blend,
+  the bearing's slope, borders over 100 seeds × 3 radii; `Life.In` in the golden hash (re-pinned at version 6:
+  nothing made changed). The cost test times the biomes in turn. Art round G (ash and basalt cool; bands by their
+  faces). Nits: `Engine.Nearest`, the bearing's mask, completions from the plan, the great wall's name in the
+  map's corner, the maths alias scan, the overview's font message, the cinderback a tone lighter.
+- The progress note of step 9 gave chunk medians of 0.65 ms (hollows) and 0.2 ms (ring): those were the JIT's,
+  on the biome timed first. Timed alike, every biome with caves is about 0.12 to 0.18 ms.
+- All in commit 0a4ec7b: the fix commits were squashed into one before the push (none had been pushed). 412
+  tests green.
+
+## Review 2 (review-2.md; answers in answers-2.md)
+
+- No must or should; two nits, both fixed with tests: `/find` of a biome looks on until nothing nearer can be
+  found and is said to be nearest to within its gap (N10); `RingRockTests` counts strikes by the wall's health,
+  not by sound names (N11). The cost test's ratio check flaked on the JIT's profile-guided code for the first
+  area (0.15 or 0.8 ms from run to run of one build) and was taken out; every biome keeps the 2 ms bound.
+  `owner.md` holds every question for the owner, and N7 for the summary.
+
 ## Next
 
-All m12 steps are done and pushed.
+The milestone is done: all steps, two review rounds, and pull request 15's description written.
 
 ## Open questions for the lead
 

@@ -249,7 +249,7 @@ files that show them. A new pattern is written into it in the same pull request.
   power: a test allows of `Math` only `Sqrt`, `Abs`, `Min`, `Max`, `Floor`, `Clamp` and `Sign` there and in the
   world's tables. Each part draws from a generator or a salt of its own (`Gen/Parts.cs`; a rule of the tables
   from its own salt or the hash of its role name, `mossdeep.open`), and a test checks none is shared. A name is
-  hashed with `Hash.Text`, never `GetHashCode`, which changes from run to run. The golden worlds (`GenTests`) fail if
+  hashed with `Hash.Text`, never `GetHashCode`, which changes from run to run. The golden worlds (`GenTests`: their tiles and what `Life.In` puts in their chunks) fail if
   a hash moves. To change generation on purpose: raise `Plan.GenVersion`, paste the hashes the failing test
   prints into `GenTests.Golden`, and copy `build/golden/*.txt` over `tests/Golden/`.
 - **A passage is never planned through the start room**, whose walls would cut it (`Plan.CrossesStart`). The
@@ -277,7 +277,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 25** (decisions 0037, 0046, 0047, 0049, 0052 to 0054): the first area with its roots and
+- **Generation is version 27** (decisions 0037, 0046, 0047, 0049, 0052 to 0054): the first area with its roots and
   loose stones from the rock beside them, two shrines, placed by cost and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
   caverns over loam, lit by glowcaps, with mossbacks) and cinderways (narrow ways in basalt over ash, by a ridged
@@ -315,7 +315,10 @@ files that show them. A new pattern is written into it in the same pull request.
   from the seed alone before any chunk asks (decision 0053: the first area's by the plan, by cost, `Plan.Sites.cs`,
   their doors joined by `Joining`), and the plan's lists (`Plan.Placed`) say what was placed, never what is there
   now. A `C` is a place for a creature, kept for milestone 14's spawner and guardians; the creature it holds is the
-  biome's native one (`BiomeRule.Native`), resolved in `BiomeRules` and nowhere else.
+  biome's native one (`BiomeRule.Native`), resolved in `BiomeRules` and nowhere else, put there by `Life.In` when its
+  chunk is first made, after the plan's creatures and before the biome's life rules. `/go` and `/find` take a
+  structure's name too (`Commands.Structures.cs`): the nearest of its kind that generation placed, within five plots;
+  `/find` says when its tiles are not as it laid them.
 - **Past the first area the world is planned in plots** (decision 0053, `Plots`, `Plot`): squares of 64 tiles, each
   from the seed and its place alone: doors on its edges that both neighbours agree on, its biome's hollows, passages
   joining them, bends inside it, and the structures that stand in its biome by plots (`StructureSite.OneIn`: a shrine
@@ -349,7 +352,10 @@ files that show them. A new pattern is written into it in the same pull request.
   runs differ; a note is for the interface alone. `/go` (decision 0048) refuses bands, asks the keeper whether
   the world there can be read before it makes anything (`IChunkKeeper.WaitsFor`, a question that changes
   nothing), makes the world round the place with `Generation.EnsureAround`, and lands on the nearest tile the
-  world has open now; the camera is put on the player at once after any jump past 16 tiles (`Camera.JumpsPast`).
+  world has open now; the ground it asks generation for has room to walk (`ChunkGen.OpenNear(…, Commands.GoRoom)`,
+  400 tiles), never a pocket of rock and pits; the camera is put on the player at once after any jump past 16
+  tiles (`Camera.JumpsPast`). The nearest tile to a place is always `Engine.Nearest`'s, one rule; `/find` of a
+  biome (`BiomeMap.NearestOf`) looks a few tiles apart far out, so it is nearest to within that gap.
   `/find` of a biome reads only the map.
 - **`Playing` is the game without its window** (`Game.Client/Program`): `App` and the tests both run it. A test
   that plays with keys is `new Hands(NewGame.Start(seed))` (`tests/Support/Hands.cs`); it never writes an intent.

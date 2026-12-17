@@ -1,10 +1,11 @@
 // Structures for the console (Commands.cs is the hub; decisions 0048 and 0053): `/go` and `/find` know a structure by
 // its name or title in full. The nearest of a kind is the nearest of what generation placed: the plan's own (the
 // first area's and the key places) and those of the plots within FindsPlotsWithin plots of the player's, which are
-// planned if they are not yet (at most 121 plots, a few milliseconds, once). Ties go to the lower row, then the column
-// further west. What generation placed is a list; what is there now is read from the tiles: where all of a
+// planned if they are not yet (at most 121 plots, a few milliseconds, once). Nearer by the rule everything that
+// looks for the nearest keeps (Engine's Nearest): ties to the lower row, then the column further west. What generation placed is a list; what is there now is read from the tiles: where all of a
 // structure's chunks are in the world, the tiles that are not as it laid them are counted.
 
+using Engine;
 using Game.Content;
 using Game.Gen;
 using Game.Worlds;
@@ -30,8 +31,8 @@ public sealed partial class Commands
         foreach (Laid laid in placed)
         {
             if (laid.Kind != kind) continue;
-            long far = Far(laid.Go.X, laid.Go.Y, px, py);
-            if (best is not { } b || far < b.Far || (far == b.Far && (laid.Go.Y < b.Laid.Go.Y || (laid.Go.Y == b.Laid.Go.Y && laid.Go.X < b.Laid.Go.X)))) best = (laid, far);
+            long far = Nearest.Far(laid.Go.X, laid.Go.Y, px, py);
+            if (best is not { } b || Nearest.Before(far, laid.Go.X, laid.Go.Y, b.Far, b.Laid.Go.X, b.Laid.Go.Y)) best = (laid, far);
         }
         return best?.Laid;
     }

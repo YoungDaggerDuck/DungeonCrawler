@@ -197,7 +197,8 @@ public static class CommandTests
     [Test]
     public static void ALineIsCompletedWithWhatItsCommandTakes()
     {
-        static string Completed(string line) => string.Join(", ", Commands.Complete(line));
+        var plan = new Plan(1);
+        string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
         Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
         Check.Equal("/spawn mossback", Completed("/spawn mo"), "After /spawn, only creatures.");
@@ -206,6 +207,10 @@ public static class CommandTests
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
         Check.Equal("/go start", Completed("/go st"), "And the start.");
         Check.Equal("", Completed("/go great"), "Not the great wall, which is solid rock.");
+        // The biomes are the session's plan's, from its tables (the review of milestone 12, N3).
+        Check.Equal("/go earthy", string.Join(", ", Commands.Complete("/go ea", new Plan(1, TestTables.FourSectors))), "A plan of other tables completes its own biomes.");
+        Check.Equal("", string.Join(", ", Commands.Complete("/go mo", new Plan(1, TestTables.FourSectors))), "And not the game's it does not have.");
+        Check.Equal("/go start", string.Join(", ", Commands.Complete("/go ", null)), "A cave not made from a plan completes only the start.");
         Check.Equal("/find stone-ground, /find stone-wall, /find stone, /find stone-pick, /find stone-sword, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
@@ -269,7 +274,7 @@ public static class CommandTests
         Check.Equal(plan.Rules.IndexOf("mossdeep"), plan.Map.At(there.Go.X, there.Go.Y).Biome, "In mossdeep.");
         Check.Equal(NoteKind.Refused, Run(s, "/go castle").Kind, "A name of no biome nor structure is refused.");
         Check.Equal(chance, s.Random.State, "None of it drew a chance.");
-        Check.That(Commands.Complete("/go sh").Contains("/go shrine") && Commands.Complete("/find war").Contains("/find warren"), "The console completes structures' names.");
+        Check.That(Commands.Complete("/go sh", plan).Contains("/go shrine") && Commands.Complete("/find war", plan).Contains("/find warren"), "The console completes the plan's structures' names.");
     }
 
     static (int X, int Y) TileOf(GameSession s) => ((int)Math.Floor(s.Player.Body.X / TS), (int)Math.Floor(s.Player.Body.Y / TS));
@@ -339,6 +344,58 @@ public static class CommandTests
 
         GameSession hand = new Play(new TextMap("...", ".@.", "...")).Session;
         Check.Equal(NoteKind.Refused, Run(hand, "/go mossdeep").Kind, "A cave written by hand has no biomes to go to.");
+    }
+
+    // How many tiles open to feet can be walked to from a tile, counted to `most` at most: a flood over what
+    // `open` says, side by side.
+    static int RoomFrom((int X, int Y) from, Func<int, int, bool> open, int most)
+    {
+        var seen = new HashSet<(int, int)> { from };
+        var edge = new Queue<(int X, int Y)>([from]);
+        while (edge.Count > 0 && seen.Count < most)
+        {
+            (int x, int y) = edge.Dequeue();
+            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                if (open(x + dx, y + dy) && seen.Add((x + dx, y + dy))) edge.Enqueue((x + dx, y + dy));
+        }
+        return seen.Count;
+    }
+
+    [Test]
+    public static void GoNeverLandsInAPocketOfRock()
+    {
+        // Over a hundred seeds, the ground /go asks generation for in each biome of the ring has room to walk:
+        // never a pocket sealed by rock and pits, as cinderways' narrow ways can make.
+        int least = int.MaxValue;
+        for (int seed = 1; seed <= 100; seed++)
+        {
+            var plan = new Plan(seed);
+            bool Open(int x, int y)
+            {
+                (ushort ground, ushort wall, ushort obj) = ChunkGen.Tile(plan, x, y);
+                return ground != Tiles.None && wall == Tiles.None && !Tiles.Of(obj).Blocks;
+            }
+            foreach (string name in new[] { "mossdeep", "cinderways" })
+            {
+                int biome = plan.Rules.IndexOf(name);
+                (int mx, int my) = plan.Map.MiddleOf(biome);
+                (int X, int Y)? ground = ChunkGen.OpenNear(plan, biome, mx, my, Commands.GoSeeks, Commands.GoRoom);
+                Check.That(ground != null, $"Seed {seed}: there is open ground with room near the middle of {name}.");
+                int room = RoomFrom(ground!.Value, Open, Commands.GoRoom);
+                least = Math.Min(least, room);
+                if (room < Commands.GoRoom) Check.Fail($"Seed {seed}: /go {name} asks for ground at {ground} with {room} tiles to walk to, fewer than {Commands.GoRoom}.");
+            }
+        }
+
+        // Played: the seeds whose nearest open ground was a cell of one tile (cinderways, 3 and 32) or three (mossdeep, 33).
+        foreach ((int seed, string name) in new[] { (3, "cinderways"), (32, "cinderways"), (33, "mossdeep") })
+        {
+            GameSession s = NewGame.Start(seed);
+            Note went = Run(s, $"/go {name}");
+            Check.Equal(NoteKind.Reply, went.Kind, $"Seed {seed}: /go {name} goes: {went.Text}");
+            int room = RoomFrom(TileOf(s), (x, y) => (Collision.At(s.World, x, y) & Layers.Feet) == 0, Commands.GoRoom);
+            Check.That(room >= Commands.GoRoom, $"Seed {seed}: /go {name} stands the player where {Commands.GoRoom} tiles can be walked to, not in a pocket ({room}).");
+        }
     }
 
     // How far round where /go lands the test walls the world in: as far as /go reads it for a tile to stand on.

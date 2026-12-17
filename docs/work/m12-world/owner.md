@@ -6,21 +6,33 @@ number is a first try, held to the rules, and changes with a line of a table.
 ## The look of each biome
 
 - `docs/shots/world/artlab-biomes.png`: each biome of seed 1 as the game makes it, under a torch: Clay Hollows
-  at its middle (the start), Rimstone at its inner border, Mossdeep and Cinderways at their middles, the Great
-  Wall at its inner border, then rimstone into the ring and mossdeep into cinderways. **Do the five new looks
-  read as places of their own: loam and mossrock (olive), ash and basalt (pale grey, charcoal), deeprock
-  (oxblood)?**
+  at its middle (the start), Rimstone and the Great Wall where their faces stand over the ring's caves, Mossdeep
+  and Cinderways at their middles, then mossdeep into cinderways. **Do the five new looks read as places of their
+  own: loam and mossrock (olive), ash and basalt (steel grey, blue charcoal), deeprock (oxblood)?**
+- Ash and basalt are cool in plain light so that the torch's warm light leaves them grey (round G): under the
+  torch the first ash was a khaki tan, a dim copy of clay. **Is cinderways now its own place, and do its patches
+  of slate still show on the ash?**
 - `docs/shots/world/artlab-terrain.png`, the scene `borders` at its foot: every kind of wall and ground beside
   each other. **Does a wall of one biome stand right on another's ground?**
-- Mossdeep keeps patches of clay's orange earth on its loam (three screens of the biome sheet). **Keep them, make
-  them fewer, or give mossdeep a patch ground of its own?**
-- Cinderways is dark: nothing in it glows, so only the player's light and torches show it
+- Mossdeep keeps patches of clay's orange earth on its loam (the biome sheet, and pink-orange on
+  `docs/shots/world/map-1.png`). On the olive loam they are saturated slabs with near-straight sides, bigger than a
+  glowcap's pool of light, and the review read them as holes cut into another biome. **Keep them, make them
+  fewer, or give mossdeep a patch ground of its own (a darker mould, a carpet of moss)?**
+- Cinderways is dark: nothing in it glows, so only the player's light and torches show it, and a cinderback
+  is a dark beetle on dark ground until it is in that light
   (`docs/shots/world/border-3-cinderways.png`). **Is that the dark you want, or too empty?**
 - `docs/shots/world/artlab-creatures.png`: the glowcap (cold sea-green caps) and the cinderback (the mossback's
   shape with a shell of charcoal and embers, eyes of flame). **Their colours?**
 - In play: `docs/shots/world/border-1-mossdeep.png`, `border-2-crossing.png`, `border-3-cinderways.png`, a
   border of seed 1 crossed on foot (`/go -83 112`, then walk east). **Does the border feel like a change of
   place?**
+- Deeprock, the great wall, is a dark oxblood (it was a warm umber, which read as clay's earth walls in
+  shadow): its faces on `artlab-biomes.png` and on the `borders` scene. **Is that the end of the world's colour?**
+
+## How it plays
+
+- Basalt: a stone pick breaks it, slowly, in twenty strikes (stone takes eight, mossrock four); a wooden pick
+  rings off it. **Should basalt wait for the next pick instead?** It is one number (its threshold).
 
 ## Names (placeholders, all the owner's to choose)
 
@@ -52,4 +64,16 @@ ash, deeprock. A glowing object: glowcap. A creature: cinderback.
 ## The overview map
 
 - `sandbox --overview map.png --seed 1` paints the seed's world as a map with the biomes named
-  (`docs/shots/world/map-1.png`). **Is it useful as it is?**
+  (`docs/shots/world/map-1.png`; the great wall's name in its lower right corner). **Is it useful as it is?**
+
+## The console
+
+- `/go mossdeep`, `/go cinderways`, `/go -83 112` (a place in tiles) and `/go start`; `/find mossdeep` names the
+  nearest ground of a biome, to within a few tiles far out. They are developers' tools, to see each biome before
+  gates (milestone 13) lead there. **Nothing to judge unless they should go.**
+
+## How the work was checked (for the summary, not a question)
+
+- The review's N7: the pull request was opened at the milestone's last push, so CI built and published it only
+  then. Generation versions 4 and 5, which came and went within the milestone, were never built by CI; version 6
+  is, on Linux and Windows. That is the lead's to change for the milestones after; nothing for the owner to do.

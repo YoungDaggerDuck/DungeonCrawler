@@ -16,9 +16,14 @@ main thread, in about a third of a millisecond, and painting it (about 9 ms) a s
   another chunk, the rest of the 7 × 7 two a tick (`Generation.PerTick`), nearest first; a new game, an opening
   whose 3 × 3 is not whole, and `/go` make the 7 × 7 at once, once. The machine has two cores, and the sound of
   milestone 11 takes a thread of its own; the cost is small enough not to need another.
-- **What a chunk costs**, measured (`GenCostTests`, the median of 100 chunks in each biome, printed): about 0.7 ms
-  in the first area (its 23 chambers and passages are asked of every tile), 0.2 ms in the ring and its bands,
-  less in the great wall. The bound is 2 ms for the median chunk of every biome.
+- **What a chunk costs**, measured (`GenCostTests`, the median of 100 chunks in each biome, printed): about 0.1 to
+  0.2 ms in every biome (0.16 to 0.18 ms here, 0.08 to 0.10 ms on CI), less in the great wall, which opens nothing.
+  The biomes' chunks are made in turn, a chunk of each at a time, and timed on a second pass, so that none pays
+  for the JIT: the first figures, 0.7 ms in the first area against 0.2 ms in the ring, were the JIT's, measured
+  on the biome timed first (the review of milestone 12, S4). The bound is 2 ms for the median chunk of every
+  biome. The first area's chunks, whose tiles ask the plan's 23 chambers and passages, come out at 0.15 ms or
+  0.7 to 0.8 ms from run to run of one build, as the JIT's profile-guided code for that loop turns out, so no
+  biome is held against another (the second review: a check of three times flaked).
 - **What a tick may do while walking**, counted, which does not flake: make or bring back the 3 × 3 and
   `PerTick` more chunks; read at most one region file from the disk. And timed, with bounds far above what it
   takes: a tick's mean under 3 ms, 99 ticks in 100 under 25 ms. `WorldWalkTests` walks from the start through

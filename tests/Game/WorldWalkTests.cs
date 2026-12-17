@@ -174,6 +174,11 @@ public static class WorldWalkTests
         Check.That(mostPlots <= 4, $"No tick planned more than four plots ({mostPlots}): they are planned ahead of the chunks that need them.");
         Check.That(mostLoaded <= (2 * Keeping.Loaded + 1) * (2 * Keeping.Loaded + 1), $"The world held the ring round the player and no more ({mostLoaded} chunks).");
         Check.That(farthest <= Reach(WorldTables.Game), $"Generation never made a chunk past {Reach(WorldTables.Game):0} tiles from the centre ({farthest:0.0}).");
+        // And the counter counts: standing at the far end, chunks were made at least Generation.Around chunks further
+        // out, along the axis the end is furthest along (the review of milestone 12, M3).
+        double end = Math.Sqrt((double)fx * fx + (double)fy * fy);
+        Check.That(farthest >= end + Generation.Around * Chunk.Size,
+            $"The farthest chunk counted ({farthest:0.0} tiles out) lies at least {Generation.Around * Chunk.Size} tiles past the walk's far end ({end:0.0}).");
         Check.That(mean < 3, $"A tick takes {mean:0.000} ms on the mean, walking every biome and saving.");
         Check.That(p99 < 25, $"And 99 ticks in 100 take under 25 ms ({p99:0.00} ms).");
     }

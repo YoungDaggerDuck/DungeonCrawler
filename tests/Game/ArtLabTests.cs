@@ -12,6 +12,7 @@ using Engine.Testing;
 using Game.Art;
 using Game.Client;
 using Game.Content;
+using Game.Gen;
 using Game.Rendering;
 using Game.Worlds;
 
@@ -40,10 +41,20 @@ public static class ArtLabTests
     }
 
     [Test]
-    public static void TheBiomeSheetShowsEveryBiomeAndTheRingsBorders()
+    public static void TheBiomeSheetShowsEveryBiomeAndABorderOfTheRing()
     {
         List<(string Name, PixelCanvas Picture)> screens = Subjects.Biomes();
-        Check.Equal(Biomes.All.Length + 2, screens.Count, "The biome sheet has a screen of each biome, and one across each of two borders.");
+        Check.Equal(Biomes.All.Length + 1, screens.Count, "The biome sheet has a screen of each biome, and one across a border of the ring.");
+        // A band is shown where its own rock is seen, its faces over the cave, not as the black inside rock (the
+        // review of milestone 12, S5: the rimstone's inner border showed none, the first area closing in its own rock).
+        var plan = new Plan(1);
+        for (int b = 0; b < plan.Rules.Biomes.Count; b++)
+        {
+            if (plan.Rules.Biomes[b].Open != null) continue;
+            (int x, int y) = Subjects.BandPlace(plan, b);
+            int seen = Subjects.RockSeen(plan, x, y, plan.Rules.Biomes[b].Wall);
+            Check.That(seen >= 8, $"The screen of {plan.Rules.Biomes[b].Kind.Title} shows the faces of its rock ({seen} of them, at ({x}, {y})).");
+        }
         foreach (BiomeKind kind in Biomes.All)
             Check.That(screens.Any(s => s.Name.StartsWith(kind.Title + ":", StringComparison.Ordinal)), $"The biome sheet shows {kind.Title}.");
         foreach ((string name, PixelCanvas picture) in screens)

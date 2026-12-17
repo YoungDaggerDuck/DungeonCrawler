@@ -38,9 +38,9 @@ public sealed partial class Plan
     /// cinderways in three; passages keep a tile off what a structure lays, not off its whole rectangle. 24: a barrow of pieces joined
     /// at their doors in one plot of mossdeep in four. 25: two gates out of the first area, sealed with rimstone,
     /// their ways out through the band into the ring (decision 0054). 26: what a structure is built to hold, its
-    /// biome's native creature at each of its places for one (decision 0052).
+    /// biome's native creature at each of its places for one (decision 0052). 27: milestone 12's review fixes merged in.
     /// </summary>
-    public const int GenVersion = 26;
+    public const int GenVersion = 27;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

@@ -26,15 +26,24 @@ public static class Cave
 
         // Near the outer edge of a zone that closes, the rock closes in, so that nothing open touches what is beyond.
         cell.Closing = cell.Biome.Closing;
-        if (cell.Closing || biome.Open is not { } open) return;
-        // Open where the field is under the threshold: its margin over 0. Near a border between biomes the margins
-        // of the two blend, so that a cavern narrows into the other biome's tunnels rather than meeting a wall.
-        double margin = open.Margin(x, y, seed);
-        if (cell.Biome.Weight > 0)
+        if (cell.Closing || Margin(plan, x, y, cell.Biome) is not { } margin) return;
+        if (margin > 0) cell.OpenOnto(cell.Floor);
+    }
+
+    /// <summary>
+    /// How far a tile is open by its biome's noise: open where it is over 0. Near a border between biomes the margins
+    /// of the two blend, so that a cavern narrows into the other biome's tunnels rather than meeting a wall; a biome
+    /// with no open rule counts as -1 there. Nothing for a tile of a biome with no open rule.
+    /// </summary>
+    public static double? Margin(Plan plan, int x, int y, BiomeAt at)
+    {
+        if (plan.Rules.Biomes[at.Biome].Open is not { } open) return null;
+        double margin = open.Margin(x, y, plan.Seed);
+        if (at.Weight > 0)
         {
-            double weight = cell.Biome.Weight, other = plan.Rules.Biomes[cell.Biome.Other].Open is { } across ? across.Margin(x, y, seed) : -1;
+            double weight = at.Weight, other = plan.Rules.Biomes[at.Other].Open is { } across ? across.Margin(x, y, plan.Seed) : -1;
             margin = (1 - weight) * margin + weight * other;
         }
-        if (margin > 0) cell.OpenOnto(cell.Floor);
+        return margin;
     }
 }

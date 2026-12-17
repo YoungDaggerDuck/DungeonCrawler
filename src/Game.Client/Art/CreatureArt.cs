@@ -27,7 +27,7 @@ public static class CreatureArt
     // The cinderback's: a shell of charcoal with embers on top, a dark red body, eyes of flame.
     static readonly IReadOnlyDictionary<char, Rgba> CinderbackPal = new Pal
     {
-        { 'g', "#2c2428" }, { 'm', "#3c3236" }, { 'M', "#4c4044" }, { 'L', "#62545a" }, { 'G', Palette.Copper[2] },
+        { 'g', "#362d32" }, { 'm', "#3c3236" }, { 'M', "#4c4044" }, { 'L', "#62545a" }, { 'G', Palette.Copper[2] },
         { 'k', "#3e1e24" }, { 'K', "#64282a" }, { 'E', Palette.Flame[3] },
     };
 

@@ -38,7 +38,7 @@ public sealed partial class Commands
                 Reply("This cave has no chambers: it was not made from a plan.");
                 return;
             }
-            var near = plan.Chambers.OrderBy(c => Far(c.X, c.Y, px, py)).ThenBy(c => c.Y).ThenBy(c => c.X).First();
+            var near = plan.Chambers.OrderBy(c => Nearest.Far(c.X, c.Y, px, py)).ThenBy(c => c.Y).ThenBy(c => c.X).First();
             Found("The nearest chamber", near.X, near.Y, px, py);
             return;
         }
@@ -75,8 +75,8 @@ public sealed partial class Commands
         (int X, int Y, long Far, string Title)? best = null;
         void Consider(int x, int y, string title)
         {
-            long far = Far(x, y, px, py);
-            if (best is not { } b || far < b.Far || (far == b.Far && (y < b.Y || (y == b.Y && x < b.X)))) best = (x, y, far, title);
+            long far = Nearest.Far(x, y, px, py);
+            if (best is not { } b || Nearest.Before(far, x, y, b.Far, b.X, b.Y)) best = (x, y, far, title);
         }
         if (tile is { } t)
         {
@@ -115,8 +115,6 @@ public sealed partial class Commands
             if (k.Name == t || k.Name == dashed || k.Title.ToLowerInvariant() == t) return k.Id;
         return null;
     }
-
-    static long Far(int x, int y, int px, int py) => (long)(x - px) * (x - px) + (long)(y - py) * (y - py);
 
     // "The nearest torch is 6 tiles east and 2 north, at (6, -2)." and what more there is to say of it.
     void Found(string what, int x, int y, int px, int py, string more = "") =>
