@@ -187,8 +187,8 @@ public static class WorldWalkTests
         // great wall meet. Holding it to one would make when a chunk enters depend on what was read, which saved,
         // loaded and played on must not.
         Check.That(mostReads <= Generation.PerTick, $"No tick read more region files from the disk than the chunks it brings back in their turn ({mostReads}).");
-        Check.That(plotsPlanned >= 50, $"The walk planned the plots it came to as it went ({plotsPlanned}).");
         Check.Equal(0, inTurn, "Every plot a chunk made on the walk needed was planned ahead of it, none by the chunk in its turn.");
+        Check.That(plotsPlanned >= 50, $"The walk planned the plots it came to as it went ({plotsPlanned}).");
         Check.That(mostPlots <= Generation.PlotsPerTick, $"No tick planned more than {Generation.PlotsPerTick} plots ({mostPlots}).");
         Check.That(mostLoaded <= (2 * Keeping.Loaded + 1) * (2 * Keeping.Loaded + 1), $"The world held the ring round the player and no more ({mostLoaded} chunks).");
         Check.That(farthest <= Reach(WorldTables.Game), $"Generation never made a chunk past {Reach(WorldTables.Game):0} tiles from the centre ({farthest:0.0}).");

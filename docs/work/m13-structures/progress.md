@@ -2,7 +2,7 @@
 
 ## Now
 
-All steps done and pushed; waiting for review.
+Fix round 1 done and pushed; waiting for the second look.
 
 ## Done
 
@@ -97,18 +97,35 @@ All steps done and pushed; waiting for review.
   the newest thing to see; README, roadmap (row 13), changelog, owner's list. Looked at every frame sheet. 434 tests
   green.
 
+- Fix round 1 (`review-1.md`, answered in `answers-1.md`; commits 0f4f2f9, 6f3e81a, 3872b37 and the last):
+  **generation version 28**. The owner's rule came during it (17 December 2026, through the lead): a structure may
+  stand behind rock the player digs, never behind rimstone (but a gate's seal) or deeprock, with open ground round it.
+  - M1: `Joining.Join` lays only passages that can be walked (an `opens` the caller gives: the first area but its
+    closing edge, ground plots plan; off the start room and structures; bends in bounds), else seeks tile by tile
+    (first-area chambers) or leaves the place to the pick (a root, in plots). `Clearing`: a blob and a lobe before
+    every door, open ground round every structure in bays (`Laid.Hugs`); a structure fits only where its clearings
+    open. `ReachTests` (200 whole worlds, side by side): every passage walked end to end, everything reached digging
+    what a stone pick breaks, nothing past the band with the seals whole, every clearing open, open ground round.
+    `JoiningTests`. `tests/Support/Reach.cs`, the one search (N9).
+  - M2: the walk's route from a plan of its own; `Generation.PlannedInTurn` held to 0.
+  - S1 best of three, 99th percentile. S2 `KeyMargin` 1,700 with a test of the worst bearing. S3 the bearings round
+    the turn, else refused. S4 `StructureKind.Floor` (gate and barrow stone; `i` gone). S5 tested over 600 seeds. S6
+    refused. N1 `KeyDoorPast` 4, the seal in the band. N2, N3, N5 to N8, N10, N11 as `answers-1.md` says; N7 left.
+  - Pictures: `docs/shots/structures/*` and `docs/shots/now/gate.png` again (the warren from its door's clearing, the
+    seal two steps off, stone floors); looked at each, and at the art lab's sheet (the warren's open ground runs as a
+    strip along its straight sides: asked in `owner.md`).
+
 ## Next
 
-Review. Then
-7 (definitions alone, what lives in them, `/go` and `/find`, map marks), 8 (art, the walk, docs).
+The second look.
 
 ## Open questions for the lead
 
-- Decision 0051's "a tick reads at most one region file": with plots the ring's caves changed and the walk's way home
-  now comes diagonally into the centre, where the four region files meet; one tick brings back, in their turn, two
-  chunks of two regions not yet read, and reads both. Holding it to one would make when a chunk enters depend on what
-  was read (breaking saved-equals-straight-through), so the walk now holds reads to `Generation.PerTick` (2), with the
-  reason in the test and in decision 0053. Say if you want it otherwise.
+- Decision 0051's "a tick reads at most one region file": the walk holds reads to the chunks a tick brings back in
+  their turn (`Generation.PerTick`), with the reason in decision 0053; at generation 28 it reads one. Say if you want
+  it otherwise.
+- The whole-world search takes 45 s on this machine when quiet, 85 s under another agent's load (two cores, worlds
+  made side by side). If the suite is too slow, `ReachTests.Seeds` is one number.
 
 - The creature letter is `C` (the plan's: upper case, relative to the biome), as `m` is in the start room's text map.
   A `C` holds the biome's native creature (`BiomeRule.Native`, today its first life rule's), resolved in

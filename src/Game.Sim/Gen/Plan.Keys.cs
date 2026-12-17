@@ -64,7 +64,7 @@ public sealed partial class Plan
                 for (int t = 0; t < KeyTries && !fits; t++) fits = Fits(drawn = random.Below(Bearing.Turn));
                 for (int t = 1; t < Bearing.Turn / KeyStep && !fits; t++) fits = Fits((drawn + t * KeyStep) & (Bearing.Turn - 1));
                 if (!fits)
-                    throw new InvalidOperationException($"The key place '{key.Kind.Structure}' stands {key.Kind.Count} times round the zone '{key.Kind.Zone}', but no bearing round it fits the {n + 1}th.");
+                    throw new InvalidOperationException($"The key place '{key.Kind.Structure}' stands {key.Kind.Count} times round the zone '{key.Kind.Zone}', but no bearing round it fits number {n + 1}.");
             }
         }
     }
