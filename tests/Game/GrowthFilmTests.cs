@@ -117,7 +117,7 @@ public static class GrowthFilmTests
                 "After 12½ minutes standing by: six glowcaps, and the roots and stones back.");
             Sheet(frames, "near");
             // The garden as the window shows it once the console's words have faded: the newest thing to see
-            // (docs/shots/now/garden.png).
+            // (it was docs/shots/now/garden.png until milestone 16; it is kept as docs/shots/m15/garden.png).
             hands.For(12);
             shots.Save("garden", pointer: false);
         }

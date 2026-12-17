@@ -58,15 +58,20 @@ As m14 built it, the director could not keep a small place alive, for two reason
   Each may come on a lit tile, keeps the two minutes of calm (`After = 120`), and has the critters' whole purse for its
   cap (12): caps are counted by kind across lines, so a smaller cap would let a grove's wings shut a meadow's line.
 - **The rolls, measured** (`CritterSpawnTests.AWalkInFindsAPlaceAlive`, 200 lucks of a player walking in from 60 tiles
-  off a meadow of 42 by 24 and a pond of 12 by 6 in silt): one in 6 for wings and one in 4 for mudhops. The meadow is
-  then found alive 184 times in 200 with 5.4 motewings in sight on the mean, the pond 187 times with 1.9 mudhops. One
-  in 2 filled the meadow with ten wings (the whole purse) and one in 8 left it empty one walk in five. Without the
-  aimed try, the meadow was found alive 72 times in 200 and the pond 17.
+  off a meadow of 42 by 24 and a pond of 12 by 6 in silt): one in 6 for wings and one in 4 for mudhops. First measured
+  by what stood within `Spawning.Shown` (28 tiles) on arriving: the meadow 184 times in 200 with 5.4 motewings, the pond
+  187 with 1.9; one in 2 filled the meadow with ten wings (the whole purse) and one in 8 left it empty one walk in
+  five; without the aimed try, 72 and 17. At step 19 the film showed that 28 tiles is far more than a window shows, so
+  the test now counts what a window of 1920 by 1080 shows round the player (30 by 17 tiles): motewings at some moment
+  from the first sky grass to the meadow's middle 179 times in 200 (four at once at the most, on the mean), mudhops on
+  arriving at the pond 184 times (1.8). The rolls stand.
 
 ### Their pictures and call (step 17)
 
 - **Pictures.** Each has three facings, as every creature has (`CreatureArt`): the motewing about 7 by 6, pale wings
-  with a warm edge over a small brown body; the mudhop about 8 by 6, an olive back lit on top and a pale belly. The
+  with a warm edge over a small brown body; the mudhop about 8 by 6, an olive back lit on top and a pale belly, its
+  eyes its glow picture (as the mossback's are), so that on a pond's dark bank it is seen by two pale points (step 19:
+  the still of a pond showed it otherwise lost in the dark). The
   motewing has **two frames**, wings open and beaten up, its body where it was (`CreatureArt.Frames`, `FrameAt`:
   `WingBeats` 6 a second, out of step by its id); `ArtLibrary.Creature` takes a frame. The art lab shows every frame,
   unscored: the references' creatures are figures, and these are specks.

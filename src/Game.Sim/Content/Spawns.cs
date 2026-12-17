@@ -9,9 +9,9 @@
 // aimed at; it may come on a lit tile, since a place under the sky is all lit; it keeps the two minutes of calm; and its
 // cap is the critters' whole purse (Spawning.MostCritters), so that one place's critters never shut another's line,
 // while its crowd keeps any one spot from filling. Their rolls are measured (CritterSpawnTests.AWalkInFindsAPlaceAlive):
-// walking in from 60 tiles, a meadow is found alive about 9 times in 10 with five motewings in sight on the mean, and a
-// pond about 9 times in 10 with two mudhops. A roll of 2 filled the meadow with ten; one of 8 found it empty one walk in
-// five.
+// walking in from 60 tiles, a window of 1920 by 1080 shows motewings on the way to a meadow's middle about 9 walks in
+// 10, four at once at the most on the mean, and mudhops on arriving at a pond about 9 in 10, two at once. A roll of 2
+// filled the meadow with ten; one of 8 found it empty one walk in five.
 
 namespace Game.Content;
 

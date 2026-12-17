@@ -48,6 +48,20 @@ public static class CritterArtTests
             catch (ArgumentOutOfRangeException e) { refused = e.Message; }
             Check.That(refused != null, $"A frame the {creature.Name} has not is refused.");
         }
+        // A sheet for the owner: each critter in each facing and frame, on a tile of grass, eight times its size.
+        var tiles = new List<PixelCanvas>();
+        foreach (ushort critter in new[] { Creatures.Motewing, Creatures.Mudhop })
+            foreach (Facing facing in Enum.GetValues<Facing>())
+                for (int frame = 0; frame < CreatureArt.Frames(critter); frame++)
+                {
+                    var tile = new PixelCanvas(12, 12);
+                    tile.Fill(Rgba.Hex("#4f8a3c"));
+                    PixelCanvas figure = art.Creature(critter, facing, frame: frame).Colour;
+                    tile.DrawImage(figure, (12 - figure.Width) / 2, 12 - figure.Height - 2);
+                    tiles.Add(Pixels.Enlarged(tile, 8));
+                }
+        Repo.SaveShot("places/critters.png", Pixels.Row(8, [.. tiles]));
+
         foreach (Facing facing in Enum.GetValues<Facing>())
         {
             PixelCanvas open = art.Creature(Creatures.Motewing, facing).Colour, up = art.Creature(Creatures.Motewing, facing, frame: 1).Colour;

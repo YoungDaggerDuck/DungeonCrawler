@@ -50,39 +50,58 @@ public static class CritterSpawnTests
 
     static (int X, int Y) TileOf(Body body) => (Num.FloorToInt(body.X / TS), Num.FloorToInt(body.Y / TS));
 
-    static int Within(GameSession s, ushort creature, int reach)
+    // What a window shows round the player, in tiles each way: a window of 1920 by 1080 at the scale that fits it
+    // (Camera.ScaleFor: 4) shows 480 by 270 art pixels, 30 tiles across and 17 down. A smaller window shows less.
+    const int ViewAcross = 15, ViewDown = 8;
+
+    // The creatures of a kind a window shows round the player.
+    static int InView(GameSession s, ushort creature)
     {
         (int px, int py) = TileOf(s.Player.Body);
-        return s.Mobs.All.Count(m => m.Kind.Id == creature && Math.Max(Math.Abs(TileOf(m.Body).X - px), Math.Abs(TileOf(m.Body).Y - py)) <= reach);
+        return s.Mobs.All.Count(m => m.Kind.Id == creature && Math.Abs(TileOf(m.Body).X - px) <= ViewAcross && Math.Abs(TileOf(m.Body).Y - py) <= ViewDown);
     }
 
     [Test]
     public static void AWalkInFindsAPlaceAlive()
     {
-        // For each of 200 lucks, the player walks in from 60 tiles off: east into the meadow, until standing on its first
-        // sky grass, and west to the pond, until standing on its silt. What is found is the place's critters as near as
-        // a window shows (Spawning.Shown).
+        // For each of 200 lucks, the player walks in from 60 tiles off: east into the meadow and across to its middle, and
+        // west to the pond until standing on its silt. The place is found alive if a window shows one of its critters on
+        // the way in: from the first sky grass to the meadow's middle, or on arriving at the pond.
         TextMap map = Places();
-        int meadowFound = 0, pondFound = 0, meadowAll = 0, pondAll = 0, aimed = 0, beats = 0;
-        const int Lucks = 200;
+        int meadowFound = 0, pondFound = 0, aimed = 0, beats = 0;
+        double meadowSeen = 0, pondSeen = 0;
+        const int Lucks = 200, MeadowMiddle = (MeadowSky + 195) / 2;
         for (int luck = 1; luck <= Lucks; luck++)
         {
-            foreach (bool east in new[] { true, false })
+            // East: the most a window shows at any tick from the first sky tile to the middle.
+            var east = new Play(map, luck, CrittersOnly).Spawning().Stand(Start + 0.5, Row + 0.5).Walk(1, 0);
+            GameSession s = east.Session;
+            int most = 0;
+            bool arrived = east.StepUntil(() =>
             {
-                var play = new Play(map, luck, CrittersOnly).Spawning().Stand(Start + 0.5, Row + 0.5).Walk(east ? 1 : -1, 0);
-                GameSession s = play.Session;
-                bool arrived = play.StepUntil(() => east ? TileOf(s.Player.Body).X >= MeadowSky : TileOf(s.Player.Body).X <= PondEdge, 30);
-                Check.That(arrived, $"The walk {(east ? "east" : "west")} arrives (luck {luck}).");
-                int found = Within(s, east ? Creatures.Motewing : Creatures.Mudhop, Spawning.Shown);
-                Check.Equal(0, s.Mobs.All.Count(m => m.Kind.Id == (east ? Creatures.Mudhop : Creatures.Motewing)), "Only the place walked to has its critters.");
-                if (east) { meadowAll += found; if (found > 0) meadowFound++; }
-                else { pondAll += found; if (found > 0) pondFound++; }
-                aimed += s.Spawning.Aimed;
-                beats += (int)(s.TickNo / Spawning.Every);
-            }
+                if (TileOf(s.Player.Body).X >= MeadowSky) most = Math.Max(most, InView(s, Creatures.Motewing));
+                return TileOf(s.Player.Body).X >= MeadowMiddle;
+            }, 40);
+            Check.That(arrived, $"The walk east arrives at the meadow's middle (luck {luck}).");
+            Check.Equal(0, s.Mobs.All.Count(m => m.Kind.Id == Creatures.Mudhop), "Only the place walked to has its critters.");
+            if (most > 0) meadowFound++;
+            meadowSeen += most;
+            aimed += s.Spawning.Aimed;
+            beats += (int)(s.TickNo / Spawning.Every);
+
+            // West: what a window shows on arriving at the pond's bank.
+            var west = new Play(map, luck, CrittersOnly).Spawning().Stand(Start + 0.5, Row + 0.5).Walk(-1, 0);
+            s = west.Session;
+            Check.That(west.StepUntil(() => TileOf(s.Player.Body).X <= PondEdge, 30), $"The walk west arrives at the pond (luck {luck}).");
+            Check.Equal(0, s.Mobs.All.Count(m => m.Kind.Id == Creatures.Motewing), "Only the place walked to has its critters.");
+            int hops = InView(s, Creatures.Mudhop);
+            if (hops > 0) pondFound++;
+            pondSeen += hops;
+            aimed += s.Spawning.Aimed;
+            beats += (int)(s.TickNo / Spawning.Every);
         }
-        Console.WriteLine($"  critters: walking in from 60 tiles, the meadow was found alive {meadowFound} times in {Lucks} ({meadowAll / (double)Lucks:0.0} motewings in sight on the mean), " +
-            $"the pond {pondFound} times ({pondAll / (double)Lucks:0.0} mudhops); {aimed} tries aimed in {beats} beats");
+        Console.WriteLine($"  critters: walking in from 60 tiles, a window showed motewings on the way to the meadow's middle {meadowFound} times in {Lucks} " +
+            $"({meadowSeen / Lucks:0.0} at most at once on the mean), mudhops on arriving at the pond {pondFound} times ({pondSeen / Lucks:0.0}); {aimed} tries aimed in {beats} beats");
         Check.That(meadowFound * 4 >= Lucks * 3, $"At least three walks in four find the meadow alive ({meadowFound} of {Lucks}).");
         Check.That(pondFound * 2 >= Lucks, $"At least one walk in two finds the pond alive ({pondFound} of {Lucks}).");
     }

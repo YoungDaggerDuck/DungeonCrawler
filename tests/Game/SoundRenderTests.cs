@@ -5,6 +5,7 @@
 
 using System.Globalization;
 using System.Text;
+using Engine;
 using Engine.Audio;
 using Engine.Testing;
 using Game.Audio;
@@ -76,8 +77,8 @@ public static class SoundRenderTests
         {
             ("meadow", "a meadow: daylight's song, wind over the grass and birds far off"),
             ("grove", "a grove of blossom trees: daylight's song, wind, birds in the boughs and leaves rustling"),
-            ("skywell", "a skywell: daylight's song, wind over its rim, and its spring lapping"),
-            ("pond", "a pond in the dark: the cave's song and still water lapping"),
+            ("skywell", "a skywell: daylight's song, wind over its rim, its spring lapping, and a mudhop calling"),
+            ("pond", "a pond in the dark: the cave's song, still water lapping, and two mudhops calling"),
         })
         {
             (float[] stood, MixCounters placeCounted) = Stood(bank, songs, place);
@@ -141,9 +142,23 @@ public static class SoundRenderTests
                 if (keep) heard.AddRange(block);
             }
         };
-        h.For(0.3).Say($"/go {place}").For(3.5);
+        h.For(0.3).Say($"/go {place}").For(0.5);
+        // The critters a player finds there (decision 0074), put on its banks as the director would bring them: two
+        // mudhops at a pond and one at a skywell, on the silt nearest the player.
+        int hops = place switch { "pond" => 2, "skywell" => 1, _ => 0 };
+        int px = Num.FloorToInt(session.Player.Body.X / World.TS), py = Num.FloorToInt(session.Player.Body.Y / World.TS);
+        var banks = new List<(int X, int Y)>();
+        for (int y = py - 8; y <= py + 8; y++)
+            for (int x = px - 8; x <= px + 8; x++)
+                if (session.World.GetTile(TileLayer.Ground, x, y) is Tiles.Silt or Tiles.SkySilt && !Body.Blocked(session.World, x, y)) banks.Add((x, y));
+        foreach ((int x, int y) in banks.OrderBy(b => Math.Abs(b.X - px) + Math.Abs(b.Y - py)).Where((_, i) => i % 5 == 0).Take(hops))
+            session.Mobs.Spawn(Creatures.Mudhop, (x + 0.5) * World.TS, (y + 0.5) * World.TS);
+        Check.That(session.Mobs.All.Count(m => m.Kind.Id == Creatures.Mudhop) == hops, $"Stood in a {place}, {hops} mudhops are on its banks.");
+        h.For(3);
         keep = true;
+        int calls = scape.Calls;
         h.For(10);
+        Check.That(hops == 0 || scape.Calls > calls, $"Stood in a {place}, its mudhops are heard calling ({scape.Calls - calls} calls in ten seconds).");
         return ([.. heard], mixer.Counters);
     }
 

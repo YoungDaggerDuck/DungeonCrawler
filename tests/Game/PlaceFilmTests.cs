@@ -2,8 +2,9 @@
 // "some places like groves, meadows, etc. should almost feel like you got outside! And the above then maybe back
 // 'under ground' feel!"). The player walks from the cave in through a meadow's first door to its middle and out through
 // its second, through the window's own frame: the light at their own tile rises over several tiles going in and falls
-// going out, never at a cut; the wind is heard before the meadow is seen, and is gone before the walk ends. A screen
-// in the middle of a meadow is day, and one at a pond is the cave's.
+// going out, never at a cut; the wind is heard before the meadow is seen, and is gone before the walk ends; and the
+// meadow is alive with motewings when the player stands at its middle (decision 0074). A screen in the middle of a
+// meadow is day, and one at a pond is the cave's; a pond walked to is alive with mudhops.
 
 using Engine;
 using Engine.Audio;
@@ -25,6 +26,17 @@ public static class PlaceFilmTests
 {
     const int TS = World.TS;
     static readonly string Folder = Repo.PathOf("build", "shots", "places");
+
+    // The game's tables with its critter lines alone, and no wait: so that a walk finds a place alive as a player who has
+    // played past the first two minutes does, and no creature of the cave comes for the player to disturb the walk.
+    static readonly WorldTables Critters = WorldTables.Game with { Spawns = [.. Spawns.All.Where(r => r.Creature is "motewing" or "mudhop").Select(r => r with { After = 0 })] };
+
+    // The creatures of a kind the window's view shows.
+    static int InView(Hands h, ushort creature)
+    {
+        View view = h.View;
+        return h.Session.Mobs.All.Count(m => m.Kind.Id == creature && m.Body.X >= view.Left && m.Body.X <= view.Right && m.Body.Y >= view.Top && m.Body.Y <= view.Bottom);
+    }
 
     // How bright a light is against full day: its mean against the sun's.
     static double Bright(Rgba light) => (light.R + light.G + light.B) / (double)(Daylight.Sun.R + Daylight.Sun.G + Daylight.Sun.B);
@@ -125,8 +137,7 @@ public static class PlaceFilmTests
             int kind = plan.Structures.IndexOf("meadow");
             Laid? laid = plan.PlacedIn(-320, -320, 319, 319).Where(l => l.Kind == kind && l.Doors.Count >= 2).MinBy(l => Math.Abs(l.X) + Math.Abs(l.Y));
             if (laid == null) continue;
-            GameSession session = NewGame.Start(s);
-            session.Spawning.Quiet = true;
+            GameSession session = NewGame.Start(s, tables: Critters);
             (int mx, int my) = (laid.X + laid.Width / 2, laid.Y + laid.Height / 2);
             session.Generation.EnsureAround((mx + 0.5) * TS, (my + 0.5) * TS);
             World world = session.World;
@@ -172,6 +183,7 @@ public static class PlaceFilmTests
         var windGains = new List<double>();
         var windPans = new List<double>();
         bool skyShownAtFirstWind = false;
+        int mostWings = 0;
         (int X, int Y) Tile() => (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS));
         bool SkyShown()
         {
@@ -222,6 +234,13 @@ public static class PlaceFilmTests
                 }
             }
             if (frame % 20 == 0) frames.Add(shots.Save($"{frames.Count:D3}"));
+            // The moment the window shows the most motewings is kept as a still.
+            int wings = InView(h, Creatures.Motewing);
+            if (wings > mostWings)
+            {
+                mostWings = wings;
+                Repo.SaveShot("places/meadow-alive.png", shots.Draw());
+            }
             frame++;
         }
         h.AfterFrame = Each;
@@ -237,6 +256,8 @@ public static class PlaceFilmTests
         h.AfterFrame = null;
         Check.That(h.Interface.Notes.Lines.Count == 0, "No note stood over the walk's frames.");
         Check.That(through && Tile() == end, $"The player walked in by the first door, to the middle and out by the second, to ({end.X}, {end.Y}): at ({Tile().X}, {Tile().Y}).");
+        Console.WriteLine($"    critters: the window showed {mostWings} motewings at most at once; {h.Session.Spawning.Came} came, {h.Session.Spawning.Aimed} tries aimed");
+        Check.That(mostWings > 0, $"Crossing the meadow, the window shows motewings ({mostWings} at most).");
 
         Console.WriteLine($"    the light at the player's tile, {light.Count} tiles walked, under the sky from the {firstSky}th to the {lastSky}th: {string.Join(" ", light.Select(l => l.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)))}");
         Check.That(firstSky >= 0, "The walk crossed ground under the sky.");
@@ -322,5 +343,92 @@ public static class PlaceFilmTests
         }
         Check.That(DarkShare("meadow", "meadow-screen") < 0.1, "Under a tenth of a meadow's screen is dark: it is day.");
         Check.That(DarkShare("pond", "pond-screen") > 1 / 3.0, "More than a third of a pond's screen is dark: it is the cave's.");
+    }
+
+    [GpuTest]
+    public static void APondWalkedToIsAlive(Renderer2D renderer)
+    {
+        // Seed 1's first-area pond, with the critter lines and no wait: the player stands 36 tiles off for half a minute,
+        // as one walking by would be in the band, then walks to its door. Mudhops are on its bank, in sight.
+        GameSession session = NewGame.Start(1, tables: Critters);
+        Plan plan = session.Generation.Plan!;
+        Laid pond = plan.PlacedIn(-120, -120, 120, 120).First(l => l.Kind == plan.Structures.IndexOf("pond"));
+        session.Player.StandAt((pond.Go.X + 36 + 0.5) * TS, (pond.Go.Y + 0.5) * TS);
+        for (int t = 0; t < 30 * 60; t++) session.Step();
+        session.Generation.EnsureAround((pond.Go.X + 0.5) * TS, (pond.Go.Y + 0.5) * TS);
+        session.Player.StandAt((pond.Go.X + 0.5) * TS, (pond.Go.Y + 0.5) * TS);
+        var art = new ArtLibrary();
+        // A window of 960 by 540 at its fitting scale shows 480 by 270 art pixels, as one of 1920 by 1080 does.
+        var h = new Hands(session, art, wide: 960, high: 540);
+        h.For(1.5);
+        int hops = InView(h, Creatures.Mudhop);
+        // Then a few steps towards the nearest, so that it stands in the small light the player carries.
+        Mob? nearest = session.Mobs.All.Where(m => m.Kind.Id == Creatures.Mudhop).MinBy(m => Math.Abs(m.Body.X - session.Player.Body.X) + Math.Abs(m.Body.Y - session.Player.Body.Y));
+        if (nearest != null)
+        {
+            (int mx, int my) = (Num.FloorToInt(nearest.Body.X / TS), Num.FloorToInt(nearest.Body.Y / TS));
+            List<(int X, int Y)>? way = Hands.WayTo(h.World, (Num.FloorToInt(session.Player.Body.X / TS), Num.FloorToInt(session.Player.Body.Y / TS)), (x, y) => Math.Abs(x - mx) + Math.Abs(y - my) <= 2);
+            if (way != null) h.Follow(way);
+            h.For(0.5);
+        }
+        using var shots = new WindowShots(renderer, art, h, Folder);
+        Repo.SaveShot("places/pond-alive.png", shots.Draw());
+        Console.WriteLine($"    critters: the window showed {hops} mudhops at seed 1's pond's door ({pond.X}, {pond.Y}); {session.Spawning.Came} came, {session.Spawning.Aimed} tries aimed");
+        Check.That(hops > 0, $"At the pond's door, the window shows mudhops ({hops}).");
+    }
+
+    [GpuTest]
+    public static void AGroveGatheredBloomsAgain(Renderer2D renderer)
+    {
+        // Seed 1's nearest grove (/go grove), quiet: the trees and flowers round the player gathered and picked with a
+        // stone pick's harm, from where the player stands, and what fell taken up. A still of it bare, and another
+        // fifteen minutes on (/time pass), all in bloom again (decision 0076).
+        var art = new ArtLibrary();
+        GameSession session = NewGame.Start(1);
+        session.Spawning.Quiet = true;
+        var h = new Hands(session, art, wide: 960, high: 540);
+        h.Say("/go grove");
+        h.For(1.5);
+        int px = Num.FloorToInt(session.Player.Body.X / TS), py = Num.FloorToInt(session.Player.Body.Y / TS);
+        var trees = new List<(int X, int Y)>();
+        var flowers = new List<(int X, int Y)>();
+        for (int y = py - 6; y <= py + 6; y++)
+            for (int x = px - 10; x <= px + 10; x++)
+            {
+                ushort thing = session.World.GetTile(TileLayer.Object, x, y);
+                if (thing == Tiles.BlossomTree && trees.Count < 4) trees.Add((x, y));
+                if (thing == Tiles.Flowers && flowers.Count < 12) flowers.Add((x, y));
+            }
+        Check.That(trees.Count >= 2, $"Trees stand round the grove's door ({trees.Count}), and flowers ({flowers.Count}).");
+        int harm = Items.Of(Items.StonePick).Harm;
+        foreach ((int x, int y) in trees)
+            while (session.World.GetTile(TileLayer.Object, x, y) == Tiles.BlossomTree)
+                session.Digging.Strike(x, y, harm, 1, (session.Player.Body.X, session.Player.Body.Y));
+        foreach ((int x, int y) in flowers) session.Digging.Strike(x, y, harm);
+        h.For(1);
+        for (int tries = 0; tries < 16 && session.Drops.All.Count > 0; tries++)
+        {
+            Drop drop = session.Drops.All.MinBy(d => Math.Abs(d.Body.X - session.Player.Body.X) + Math.Abs(d.Body.Y - session.Player.Body.Y))!;
+            h.WalkTo(drop.Body.X / TS, drop.Body.Y / TS);
+            h.For(0.3);
+        }
+        h.WalkTo(px + 0.5, py + 0.5);
+        h.For(Notes.Shown + Notes.Fades + 0.2);
+        using var shots = new WindowShots(renderer, art, h, Folder);
+        Check.That(trees.All(p => session.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.BareTree), "The trees gathered stand bare.");
+        Check.That(session.Player.Bag.CountOf(Items.Blossom) >= trees.Count, $"Their blossoms were taken up ({session.Player.Bag.CountOf(Items.Blossom)} from {trees.Count} trees).");
+        Repo.SaveShot("places/grove-gathered.png", shots.Draw(pointer: false));
+        foreach (string span in new[] { "8m", "7m" })
+        {
+            h.Say($"/time pass {span}");
+            Check.That(h.Until(() => session.Passing == 0, 30), $"{span} passes.");
+        }
+        // The console's words fade in real time: let them go, as the garden's still does (GrowthFilmTests).
+        h.For(12);
+        Repo.SaveShot("places/grove-again.png", shots.Draw(pointer: false));
+        Console.WriteLine($"    places: in seed 1's grove, {trees.Count} trees gathered and {flowers.Count} flowers picked; 15 minutes on, " +
+            $"{trees.Count(p => session.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.BlossomTree)} trees and {flowers.Count(p => session.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.Flowers)} flowers again");
+        Check.That(trees.All(p => session.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.BlossomTree), "Fifteen minutes on, every tree is in bloom again.");
+        Check.That(flowers.All(p => session.World.GetTile(TileLayer.Object, p.X, p.Y) == Tiles.Flowers), "And every flower has flowered again.");
     }
 }

@@ -68,6 +68,8 @@ must sound like going under again: "Light, sound and music carry the change."
   `build/sounds/places/*.wav`, named in `list.md`. Walking through seed 1's meadow
   (`PlaceFilmTests.TheWalkIntoAMeadowAndOutIsASlopeNotACut`), the wind is first heard 3 tiles into the walk with the
   meadow off the screen, and last 8 tiles past its door; stood 15 tiles out, none.
-- When a creature has a call (decision 0074), it is a line of its own beside these, by the creatures within hearing.
+- A creature's call (decision 0074) is heard beside these, not as a line of the table but from each creature within
+  hearing once a wait of its own, by its id (`Soundscape.Calls.cs`); the renders of a pond and a skywell have mudhops
+  calling on their banks.
 - A new sound a place gives is a line in `Ambience.cs` and a recipe in `SoundLibrary.Places.cs`; the tests read the
   rest.

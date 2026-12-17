@@ -42,7 +42,7 @@ public static class CreatureArt
         { 'W', "#f2ead0" }, { 'w', "#d8c892" }, { 'v', "#b0965e" }, { 'b', "#6e4a38" }, { 'B', "#8a5e44" },
     };
 
-    // The mudhop's: an olive back lit on top, a pale belly, dark eyes that are not ink.
+    // The mudhop's: an olive back lit on top, a pale belly, dark rims round pale eyes that catch the light.
     static readonly IReadOnlyDictionary<char, Rgba> MudhopPal = new Pal
     {
         { 'g', "#3e5428" }, { 'G', "#5a7432" }, { 'L', "#7c9a42" }, { 'Y', "#c8c08a" }, { 'e', "#2e3a24" }, { 'E', "#d8e0a0" },
@@ -77,11 +77,17 @@ public static class CreatureArt
     static readonly string[] MudhopSide = ["....Ee..", "..gGLLg.", ".gGLLLGg", "gGGYYGg.", "ggGYYgg.", "g..g.g.."];
     static readonly string[] MudhopBack = ["........", ".gGLLGg.", "gGLLLLGg", "gGLGGLGg", ".gGGGGg.", "g.g..g.g"];
 
-    // A small creature's figure in one of its facings: no glow, a small shadow.
+    // A small creature's figure in one of its facings, with a small shadow. Its eyes ('E'), if it has any, are its glow,
+    // so that a mudhop on a dark bank is seen by them, as the mossback is (engine guide §5.10).
     static Picture Small(string[] front, string[] side, string[] back, Facing facing, IReadOnlyDictionary<char, Rgba> pal, int shadow)
     {
-        PixelCanvas colour = Sprites.Sprite(facing switch { Facing.Front => front, Facing.Side => side, _ => back }, pal);
-        return new Picture(colour, colour.Width / 2, colour.Height) { ShadowWidth = shadow };
+        string[] rows = facing switch { Facing.Front => front, Facing.Side => side, _ => back };
+        PixelCanvas colour = Sprites.Sprite(rows, pal);
+        PixelCanvas? glow = null;
+        for (int y = 0; y < rows.Length; y++)
+            for (int x = 0; x < rows[y].Length; x++)
+                if (rows[y][x] == 'E') (glow ??= new PixelCanvas(colour.Width, colour.Height)).SetPixel(x, y, pal['E']);
+        return new Picture(colour, colour.Width / 2, colour.Height, glow) { ShadowWidth = shadow };
     }
 
     static readonly string[] MossbackFront =

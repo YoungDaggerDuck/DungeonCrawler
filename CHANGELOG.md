@@ -4,7 +4,7 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
-### Milestone 16: natural places (being built)
+### Milestone 16: natural places (built; in review)
 
 - Still water is ground that is an edge (decision 0071): feet stop at it as at a pit, a shot flies over it, nothing is
   built on it and `/go` never lands in it. The tiles of natural places are in the table with first looks: still and
@@ -74,7 +74,7 @@ What each change added, newest first. Kept up to date with each change.
   to 5 minutes after that, which lights and gives one or two moss; taken up before it is grown it gives back its moss.
   Sixty glowcaps in the first area make it feel like mossdeep. Roots give two or three wood.
 - `docs/shots/m15/`: things growing and coming back with the player standing by, and with the player away in mossdeep
-  and back; the stump, the chips, the sprout and the clump. `docs/shots/now/garden.png` is the newest thing to see.
+  and back; the stump, the chips, the sprout and the clump. `docs/shots/m15/garden.png` was the newest thing to see.
 
 ### Milestone 14: a living world (built; in review)
 

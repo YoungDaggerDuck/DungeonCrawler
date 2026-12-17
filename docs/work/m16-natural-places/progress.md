@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 18 done; step 19 next.
+All 19 steps done; the draft pull request is open.
 
 ## Done
 
@@ -177,9 +177,19 @@ Step 18 done; step 19 next.
   is left blocks (the player passes its body). The icons were in since step 1. Tests 50–52 (`PlaceGrowthTests`);
   mutation (drop at the middle) caught. Decision 0076 accepted.
 
+- **Step 19.** The last look. The walk film made again with the critter lines (no wait, no creature of the cave): the
+  window shows up to five motewings crossing seed 1's meadow; its moment kept as `meadow-alive.png`. That showed that
+  test 46's "in sight" (28 tiles) was more than a window shows, so it now counts what a 1920 by 1080 window shows (30
+  by 17 tiles): 179 and 184 walks of 200; the rolls stand. The still of a pond showed mudhops lost in the dark, so their
+  eyes are their glow, as the mossback's are (`APondWalkedToIsAlive`, `pond-alive.png`). `AGroveGatheredBloomsAgain`
+  (`grove-gathered.png`, `grove-again.png`), `critters.png`; the pond and skywell renders have mudhops calling.
+  `docs/shots/places/` (19 pictures, 7 MB with `now/`), `docs/shots/now/` (title, window, `meadow.png` in place of
+  `garden.png`); the roadmap, the README, `owner.md` with all twelve questions at once; decisions 0070 to 0076 read
+  against the code (0075's note on calls brought up to date). 607 tests.
+
 ## Next
 
-Step 19: the last look.
+The draft pull request into `m15-growing`; then the review's fix round on steps 1 to 14.
 
 ## Open questions for the lead
 

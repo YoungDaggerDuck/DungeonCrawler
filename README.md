@@ -8,8 +8,7 @@ It is written in C# on .NET 10 and FNA, with a small engine of its own. Every pi
 every sound and its music is synthesized in code.
 
 How it looks now: the title (`docs/shots/now/title.png`), the start of a world (`docs/shots/now/window.png`)
-and the start room after some minutes, its roots and stones grown back and moss planted grown into glowcaps
-(`docs/shots/now/garden.png`).
+and a meadow under the sky in the caves, motewings over it (`docs/shots/now/meadow.png`).
 
 ## To play
 
@@ -40,6 +39,12 @@ saved, and the world's `luck.txt` says each opening's stir, for `--stir n` to pl
   nearest is.
 - Two shrines stand in the first area, and two gates at its edge, sealed with rimstone: the next pick will open
   them onto the ring.
+- Places of nature lie in the caves, some of them open to the sky: a glade in the first area and a pond in the dark,
+  and in the ring meadows, groves of blossom trees, ponds and skywells. Walking in feels like stepping outside: the
+  light comes up, the wind and the birds are heard and the song turns to daylight's; walking out, the cave closes
+  round you again. `/go glade`, `/go meadow`, `/go grove`, `/go skywell` and `/go pond` take you to the nearest.
+  Moths flutter over the meadows and frogs croak on the banks, from a couple of minutes into a world. Flowers
+  picked and blossom trees gathered come back in some minutes.
 - Escape pauses, and from there you can make the interface larger or smaller, turn the music and the sounds up
   (click) or down (right click), save and go to the title, or save and quit.
 - A gamepad works too: Back opens the inventory, the d-pad and A, X, Y and B work it, the left shoulder swaps
