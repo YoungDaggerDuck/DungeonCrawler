@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 6: key places, the gates.
+Step 7: definitions alone, and what lives in them.
 
 ## Done
 
@@ -62,9 +62,24 @@ Step 6: key places, the gates.
   (2,000 barrows: no overlap, met doors side by side, one join a piece, tries in bound, one door on its edge, whole
   and walled; placed barrows walked into), refusals. 421 tests green.
 
+- Step 6: key places, the gates, **generation version 25** (commit f4fb366). `KeyPlace`, `WorldTables.Keys`,
+  `Structures.Keys`, `KeyRule` (refusals: no such structure, no band and opening zone beyond, not a two-door stamp
+  facing north, more than fit round a turn), `Key`, `Plan.Keys.cs` (placed first, 32 bearings drawn by their own
+  generator, apart by `Apart` degrees plus 1,500 units for the bearing's 4.1°, turned to the nearest axis, outer door
+  3 past the zone's edge; fits as sites do, and its inner door's passage begins on open first-area ground); the way
+  out cut through the band (Ways opens `Key.Way` past the first area, band or not), its end joined by its plot, plots'
+  structures keeping off it. Sites' door joining skips a door onto the band. The gate stamp (stone hall, rimstone
+  vestibule, the seal). Looked at the sheet: torches on squares of clay looked wrong, so the gate has a letter of
+  its own for a light on stone; the outer door's clay threshold is left for the owner (`owner.md`). Decision 0054.
+  Tests: `KeyPlaceTests` (600 seeds: two gates ≥ 120°, halls within 100, outer doors in the band, facing out, sealed,
+  ways off the start room and the great wall, ending on ring ground; seeds 1 and 42: sealed, and broken they lead to
+  the ring), `GenTests.EveryStructureHasAWayInThatCanBeWalked` (the whole world of seeds 1 and 42: from the start every
+  first-area structure and gate hall; from a gate's end every ring structure, hollow and the other gate's end), key
+  refusals. 424 tests green.
+
 ## Next
 
-Step 6 (gates), version 25. Then
+Then
 7 (definitions alone, what lives in them, `/go` and `/find`, map marks), 8 (art, the walk, docs).
 
 ## Open questions for the lead
