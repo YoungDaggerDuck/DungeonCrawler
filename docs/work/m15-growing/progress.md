@@ -5,7 +5,8 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-All five steps are done, and `m14-living` merged in at its final state (00a8e4f); the draft pull request is next.
+All five steps are done, and `m14-living` merged in at its final state (00a8e4f). Draft pull request 18 (into
+`m14-living`) is open; review is next.
 
 ## Done
 
@@ -103,7 +104,7 @@ All five steps are done, and `m14-living` merged in at its final state (00a8e4f)
 
 ## Next
 
-- The draft pull request into `m14-living`, then review.
+- Review of pull request 18.
 
 ## Decided
 
