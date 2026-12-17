@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 7: rays.
+Step 8: felt from the tiles, and the song of daylight.
 
 ## Done
 
@@ -56,6 +56,11 @@ Step 7: rays.
   5,000 beats, full day in the open and blue under the rim, halved each step outside, every standable sky tile of seed
   1's five places has the rim's light, a wall leaves the sky open, the same in two views, no stamp and nothing made in
   240 frames. 576 tests.
+- **Step 7.** Rays: `BakedChunk.Rays` (a sky tile under one that is not, one in three by `ChunkBaker.HasRay`),
+  `ArtLibrary.Ray` (a broad soft shaft from the upper left, stepped with a checked edge), drawn in the halo pass by
+  `WorldRenderer.GatherRays`, breathing by the clock; `RaysDrawn`. The plan's 5–7 by 20–30 read as rain in the shot;
+  made 12–15 by 40–56 with a lower peak, in decision 0072. Test 24 (`RaysStandOnlyAtAnOpeningsNorthRim`), shot
+  `build/shots/places/rays.png`. 577 tests.
 
 ## Next
 

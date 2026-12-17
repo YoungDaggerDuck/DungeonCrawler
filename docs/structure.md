@@ -242,7 +242,8 @@ stored except a still source's stamp, which is dropped when a tile changes insid
 a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place. The day is
 no stamp: ground open to the sky takes it by its depth under the opening, read from the tiles each frame
 (`LightField.AddDaylight`, `Daylight.cs`), and the bounce spills it round; the field begins a margin past what can
-show, so a tile's light is the same in any view.
+show, so a tile's light is the same in any view. Where the sky opens, rays stand on its north rim: listed by the baker
+as lights are (`BakedChunk.Rays`), drawn as halos are.
 Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `Daylight.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`, `DaylightTests.cs`.
 
 ### The session, and the order of a tick

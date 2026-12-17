@@ -209,4 +209,47 @@ public static class DaylightTests
         Check.Equal(0L, made, "240 frames under the sky make nothing new.");
         Check.That(worldRenderer.Light.FloorOf(30, 20).R > 0.8f, $"And the middle of the field is in full day ({worldRenderer.Light.FloorOf(30, 20)}).");
     }
+    [GpuTest]
+    public static void RaysStandOnlyAtAnOpeningsNorthRim(Renderer2D renderer)
+    {
+        // A field of sky in grass, 36 tiles across: its north rim is its first row, under grass that is not sky. A ray falls
+        // on one rim tile in three, by its place, a quad each, and nowhere else; a wall built on a rim tile leaves its ray.
+        TextMap map = Field(48, 24, (x, y) => x is >= 6 and < 42 && y is >= 8 and < 20 ? '^' : '"', (1, 1));
+        World world = map.ToWorld();
+        var rays = new HashSet<(int, int)>();
+        void Bake()
+        {
+            rays.Clear();
+            for (int cy = 0; cy < 2; cy++)
+                for (int cx = 0; cx < 3; cx++)
+                {
+                    var chunk = new BakedChunk(cx, cy);
+                    ChunkBaker.Bake(world, chunk);
+                    foreach ((int X, int Y) ray in chunk.Rays) rays.Add(ray);
+                }
+        }
+        Bake();
+        var rim = Enumerable.Range(6, 36).Select(x => (x, 8)).ToList();
+        Check.That(rays.All(r => rim.Contains(r)), "Every ray stands on the north rim of the opening.");
+        Check.That(rim.All(r => rays.Contains(r) == ChunkBaker.HasRay(r.Item1, r.Item2)), "And on every rim tile its place chooses.");
+        Check.That(rays.Count is > 6 and < 20, $"About one rim tile in three has one ({rays.Count} of 36).");
+
+        (int wx, int wy) = rays.First();
+        world.SetTile(TileLayer.Wall, wx, wy, Tiles.StoneWall);
+        Bake();
+        Check.That(rays.Contains((wx, wy)), "A wall built on a rim tile leaves its ray: the sky is the ground's.");
+        world.SetTile(TileLayer.Wall, wx, wy, Tiles.None);
+        Bake();
+
+        var art = new ArtLibrary();
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        const int s = 2;
+        var view = new View(48 * TS * s, 24 * TS * s, s, 0, 0);
+        using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
+        renderer.Begin(canvas);
+        worldRenderer.Draw(view, 0, []);
+        renderer.End();
+        Check.Equal(rays.Count, worldRenderer.RaysDrawn, "A ray is one quad each.");
+        Repo.SaveShot("places/rays.png", canvas.Read());
+    }
 }

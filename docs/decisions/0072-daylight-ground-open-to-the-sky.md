@@ -42,6 +42,15 @@ soundscape. There is no second map and no loading: walking out is the same syste
   show (it was 1): one for the blend between tiles and three for the bounces; and the sky is read 3 further. So a
   tile's light is the same in any view (a test compares two). A 16:9 view's field is 41 by 33 tiles where it was 35 by
   27: about 1,350 tiles, one more read a tile in `Begin`, two sweeps and a noise a sky tile, where there is any sky.
+- **The sky that is seen: rays.** The ceiling is never in the picture, so the sky shows by what it does. A sky tile
+  whose north neighbour is not sky ground is on an opening's north rim; `ChunkBaker` lists one such tile in three, by
+  a hash of its place (`BakedChunk.Rays`, `ChunkBaker.HasRay`), as it lists lights. Each carries a ray: a broad, soft
+  shaft slanting from the upper left (`ArtLibrary.Ray`, 40 to 56 art pixels long and 12 to 15 wide, its length and
+  width its place's), its foot on the rim tile, so it crosses the ground north of the opening, where light through a
+  hole in the roof shows. It is painted in steps with a checked edge as a halo is, added with `Lighter` in the halo
+  pass in the sun's colour, and its strength breathes slowly by the clock. A quad each. (The plan's first numbers, 5
+  to 7 wide and 20 to 30 long, read as rain on screen; the lab's round may change these.) A wall built on a rim tile
+  leaves its ray, as the sky is the ground's.
 - **Daylight is no stamp**: nothing is kept, `StampsMade` stands, and a still view under the sky makes none and
   allocates nothing.
 - **The edge of a place under the sky** (decision 0070) is its outer band: by default three tiles of grass not under

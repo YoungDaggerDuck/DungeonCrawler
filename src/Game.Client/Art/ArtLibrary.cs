@@ -28,6 +28,7 @@ public sealed class ArtLibrary
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<int, PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
+    readonly Dictionary<(int Length, int Width, Rgba Colour), PixelCanvas> rays = [];
     readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
@@ -213,6 +214,44 @@ public sealed class ArtLibrary
                 }
             }
             halos[(radius, colour)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>
+    /// A ray of daylight falling through an opening's rim (decision 0072): a soft, broad shaft slanting from the upper
+    /// left, a pixel across for every three down, so many art pixels long and wide, in a colour (the sun's), to be added with Lighter. It
+    /// is brightest along its middle and fades out at both ends; painted in steps with a checked edge between one step
+    /// and the next, as a halo is, so that it keeps the grain of the art.
+    /// </summary>
+    public PixelCanvas Ray(int length, int width, Rgba colour)
+    {
+        if (!rays.TryGetValue((length, width, colour), out PixelCanvas? picture))
+        {
+            // Even each way, so that its middle falls on a whole art pixel where it is drawn round its middle.
+            int wide = (length / 3 + width + 1) & ~1;
+            int high = (length + 1) & ~1;
+            picture = new PixelCanvas(wide, high);
+            const int steps = 4, peak = 36;
+            double half = width / 2.0;
+            for (int y = 0; y < high; y++)
+            {
+                double along = (y + 0.5) / high;                   // 0 at its top, 1 at its foot on the rim
+                double mid = half + (y + 0.5) / 3;                   // where its middle is on this row
+                double ends = Math.Min(1, Math.Min(along / 0.6, (1 - along) / 0.12));
+                for (int x = 0; x < wide; x++)
+                {
+                    double across = Math.Abs(x + 0.5 - mid) / half;
+                    if (across >= 1) continue;
+                    double level = (1 - across * across) * ends * steps;
+                    int step = (int)level;
+                    if (level - step > 0.5 && (x + y) % 2 == 0) step++;
+                    int alpha = Math.Min(steps, step) * peak / steps;
+                    if (alpha > 0) picture.SetPixel(x, y, colour.WithAlpha((byte)alpha));
+                }
+            }
+            rays[(length, width, colour)] = picture;
             Painted++;
         }
         return picture;

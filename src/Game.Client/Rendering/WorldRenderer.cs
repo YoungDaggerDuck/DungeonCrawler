@@ -8,7 +8,8 @@
 //  4  light           Off     the light picture, multiplied over passes 1 to 3
 //  5  standing        Cut     objects and movers, each lit by its vertex colour, hidden where a wall is nearer
 //  6  glow            Read    each thing's glow picture, at its owner's depth, unlit
-//  7  halos           Off     a soft disc round each light, added with Lighter
+//  7  halos           Off     a soft disc round each light, and a ray of daylight at an opening's north rim (decision
+//                             0072), added with Lighter
 //  8  marks           Off     what is drawn over the world, unlit: the aimed tile, cracks over what is dug
 //  9  beyond shown    Off     past Spawning.Shown tiles from the player, the dark of what is not seen (decision 0062)
 //
@@ -122,6 +123,9 @@ public sealed class WorldRenderer : IDisposable
 
     /// <summary>Quads drawn in the standing pass of the last frame: objects and movers.</summary>
     public int StandingDrawn { get; private set; }
+
+    /// <summary>Rays of daylight drawn in the last frame (decision 0072): a quad each.</summary>
+    public int RaysDrawn { get; private set; }
 
     /// <summary>Rows of walls drawn in the last frame: one piece for each row of a chunk's tiles that holds a wall.</summary>
     public int WallRowsDrawn { get; private set; }
@@ -260,7 +264,12 @@ public sealed class WorldRenderer : IDisposable
                 if (Baked(cx, cy) is { } chunk) seen.Add(chunk);
 
         halos.Clear();
-        if (Lit) WorkOutLight(view, clock, lights, tx0, ty0, tx1, ty1);
+        RaysDrawn = 0;
+        if (Lit)
+        {
+            WorkOutLight(view, clock, lights, tx0, ty0, tx1, ty1);
+            GatherRays(view, clock, tx0, ty0, tx1, ty1);
+        }
 
         // Pass 1, the ground: behind everything, all at one height, drawn in order with no depth.
         renderer.Depth = DepthMode.Off;
@@ -496,6 +505,35 @@ public sealed class WorldRenderer : IDisposable
         light.AddDaylight(clock);
         light.Finish();
     }
+
+    // The rays of daylight at the north rims of openings among the tiles that can show (decision 0072): each a soft streak
+    // from the upper left whose foot is the rim tile's middle, so it crosses the ground north of the opening, where light
+    // through a hole in the roof shows. Its length and width are its place's, and its strength breathes slowly by the clock.
+    void GatherRays(in View view, double clock, int tx0, int ty0, int tx1, int ty1)
+    {
+        int s = view.S;
+        foreach (BakedChunk chunk in seen)
+        {
+            foreach ((int x, int y) in chunk.Rays)
+            {
+                if (x < tx0 || x > tx1 || y < ty0 || y > ty1) continue;
+                int length = RayShortest + 2 * Hash.Below(x, y, 0x5A7B, (RayLongest - RayShortest) / 2 + 1), width = RayNarrowest + Hash.Below(x, y, 0x5A7C, 4);
+                PixelCanvas picture = art.Ray(length, width, Daylight.Sun);
+                int footX = view.TileX(x) + TS / 2 * s, footY = view.TileY(y) + TS / 2 * s;
+                double breath = 0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1);
+                halos.Add(new Halo
+                {
+                    Picture = picture,
+                    X = footX - (picture.Width / 2 - width / 2) * s, Y = footY - picture.Height / 2 * s,
+                    Strength = breath * Daylight.Strength,
+                });
+                RaysDrawn++;
+            }
+        }
+    }
+
+    /// <summary>How long a ray of daylight is, in art pixels, at the least and at the most, and how wide at the least (four more at most).</summary>
+    public const int RayShortest = 40, RayLongest = 56, RayNarrowest = 12;
 
     /// <summary>The radius of the glow in the air round a flame, in art pixels, and its colour.</summary>
     public const int HaloRadius = 15;

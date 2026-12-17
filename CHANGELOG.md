@@ -26,6 +26,7 @@ What each change added, newest first. Kept up to date with each change.
 - Daylight (decision 0072): ground open to the sky is lit by the day, a cool blue under the rim of an opening and full,
   warm day three tiles in, with cloud shadow drifting over it; the day spills a few tiles over the grass round it and
   falls off into the dark. Creatures of the dark never come on it. The light field reaches four tiles past what shows.
+  Soft rays of day slant down over the ground north of an opening, one rim tile in three, breathing slowly.
 
 ### Milestone 15: time written down (built; in review)
 
