@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 8: art, the walk, docs.
+All steps done and pushed; waiting for review.
 
 ## Done
 
@@ -89,9 +89,17 @@ Step 8: art, the walk, docs.
   every seed's golden area to its gates' halls and a shrine. Tests: `CommandTests.GoAndFindKnowStructures`,
   `LifeTests.WhatAStructureHoldsIsPutThereOnce`, the map's outlines in `OverviewTests`. 433 tests green.
 
+- Step 8: art, the walk, docs (commit 3a361f6). `StructureFilmTests.AWarrenAndAGateArePaintedAStripAFrameAtMost`
+  (GPU: `/go warren`, walked to its furthest room; `/go gate`, its hall to the seal, the seal broken, out along its way
+  into the ring; at most a strip and 12 light stamps a frame). The world walk now goes by a first-area shrine, through
+  a gate (seal broken), by the ring's nearest shrine, barrow and warren, to the great wall and home (38,921 ticks,
+  every bound kept). Art round H logged (nothing scored); pictures in `docs/shots/structures/`, `docs/shots/now/gate.png`
+  the newest thing to see; README, roadmap (row 13), changelog, owner's list. Looked at every frame sheet. 434 tests
+  green.
+
 ## Next
 
-Then
+Review. Then
 7 (definitions alone, what lives in them, `/go` and `/find`, map marks), 8 (art, the walk, docs).
 
 ## Open questions for the lead
