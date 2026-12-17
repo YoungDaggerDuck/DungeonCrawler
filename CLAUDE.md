@@ -73,7 +73,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
   workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands. Enter (or /)
   opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
-  `/go -83 112` near a place in tiles, `/go start` back). Escape shuts what is open, else pauses (and saves);
+  `/go barrow` to the nearest barrow, `/go -83 112` near a place in tiles, `/go start` back). Escape shuts what is open, else pauses (and saves);
   leave for the title or quit from the pause menu, or close the window. A press begun on the title is the new
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
@@ -85,7 +85,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   saved every 45 s of play, on pausing, on leaving for the title and on closing. `--continue` goes past the
   title as Continue does; `--seed n` plays a fresh world of that seed at once, never saved.
   Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (a map of the seed's world, a pixel to a
-  tile, its biomes named; seed 1 if none), `--help`. With no screen on Linux, start it as
+  tile, its biomes named and its structures outlined; seed 1 if none), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
 - A test is a public static method marked `[Test]`, or `[GpuTest]` for one that takes the `Renderer2D`.
   Checks are `Check.That(ok, "…")` and `Check.Equal(expected, actual, "…")`, the message a sentence saying

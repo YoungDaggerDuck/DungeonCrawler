@@ -76,6 +76,14 @@ tiles, and key places (the gates) at bearings.
 - Generation version 21: plots, without structures yet. Version 22: a shrine in one plot of mossdeep in six (about
   one in seven is placed: a few find no place that fits).
 
+- **The console finds them** (`Sim/Commands.Structures.cs`). `/go` and `/find` take a structure's name or title in
+  full: the nearest of its kind that generation placed, by where it stands the player (`@`), among the plan's own and
+  those of the plots within five plots of the player's (the plan had two: at five, from the centre, the whole ring is
+  in reach, at most 121 plots planned once, a few milliseconds). `/go` stands the player there as it does at a biome
+  (decision 0048); `/find` names it and, where all its chunks are in the world, says how many of its tiles are not as
+  it laid them: the list says what was placed, the tiles what is there.
+- **The map outlines them** (`Rendering/WorldMap`): every structure placed in the map's square, in a colour no tile is.
+
 ## Consequences
 
 - With plots the ring's caves changed, and the walk of decision 0051 now comes home diagonally to the centre, where

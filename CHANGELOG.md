@@ -57,6 +57,7 @@ What each change added, newest first. Kept up to date with each change.
   names it and says when it has been dug or built on.
 - Milestone 12's review fixes merged in (generation version 27: the golden worlds' hashes now cover what lives in
   their chunks too).
+- `--overview` outlines every structure on the map of a seed's world.
 
 ### Milestone 12: world generation and biomes (being built)
 

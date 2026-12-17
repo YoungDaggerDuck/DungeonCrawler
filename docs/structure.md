@@ -471,7 +471,9 @@ it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, a
 form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings, rooms grown
 over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries), and the
 letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
-places. Laying is one path for every form. Where it stands is decided from the seed alone before any chunk asks,
+places. Laying is one path for every form. What a structure is built to hold (its biome's native creature at each
+`C`) is put there with its chunk (`Life.In`); the console finds the nearest of a kind (`Commands.Structures.cs`), and
+the map outlines each one. Where it stands is decided from the seed alone before any chunk asks,
 by cost (the first area's, `Plan.Sites.cs`), and its doors are joined to the ways by `Joining`; the `Lay` pass then
 stamps it into every chunk it touches, so it is the same whichever chunk is made first. A plan's list of what was
 placed (`Plan.Placed`) says what generation put there; what is there now is read from the tiles.

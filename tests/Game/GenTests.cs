@@ -286,8 +286,11 @@ public static class GenTests
                         $"Seed {seed}: the start room's creature at ({spawn.X}, {spawn.Y}) is penned in its den until the fence is taken down.");
             }
             Check.That(plan.Spawns.Count >= 11, $"Seed {seed}: something lives in the start room and in every chamber ({plan.Spawns.Count}).");
-            // Every structure of the first area is there, as it was laid, with a way in that can be walked from the start.
-            Check.That(plan.Placed.Count >= 2, $"Seed {seed}: the first area has its structures ({plan.Placed.Count}).");
+            // Every structure of the first area is there, as it was laid, with a way in that can be walked from the start;
+            // the golden area holds a gate's hall and a shrine.
+            Check.That(plan.Keys.Count > 0 && plan.Keys.All(k => k.Laid.Go.X >= -Chunks * Chunk.Size && k.Laid.Go.Y >= -Chunks * Chunk.Size && k.Laid.Go.X < Chunks * Chunk.Size && k.Laid.Go.Y < Chunks * Chunk.Size),
+                $"Seed {seed}: the golden area holds the halls of its gates.");
+            Check.That(plan.Placed.Any(l => l.Kind == plan.Structures.IndexOf("shrine")), $"Seed {seed}: the golden area holds a shrine.");
             foreach (Laid laid in plan.Placed)
             {
                 for (int y = laid.Y; y < laid.Y + laid.Height; y++)

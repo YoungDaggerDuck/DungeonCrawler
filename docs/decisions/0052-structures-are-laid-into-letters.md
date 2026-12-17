@@ -78,11 +78,15 @@ biome's own letters.
   where what a structure is built to hold stands, and where a guardian or a spawner may stand later; the plan's
   lists keep every `C` of every structure placed. The creature a `C` holds is the biome's native creature,
   `BiomeRule.Native`, resolved in one place, `BiomeRules` (today its first life rule's), so that milestone 14 changes
-  it in one line (the lead's word from m14's plan).
+  it in one line (the lead's word from m14's plan). It is put there when the structure's chunk is first made
+  (`Life.In`: after the plan's creatures, before the biome's life rules, which pass those tiles), so a barrow's tombs
+  hold mossbacks and a warren's rooms cinderbacks, once (generation version 26). A shrine and a gate hold none.
 - **The first structure: the shrine**, a stamp of 9 × 9: a room cut into the biome's rock, a floor of its patch
   round a pillar of its seam with loose stones at its foot, two lights, one door. Two stand in the first area
   (decision 0053).
-- Generation version 20, the first of milestone 13's range (decision 0050); 23 with the warren; 24 with the barrow. A passage keeps a
+- Generation version 20, the first of milestone 13's range (decision 0050); 23 with the warren; 24 with the barrow;
+  26 with what structures hold; 27 with milestone 12's review fixes merged, the golden hashes covering what lives in
+  their chunks. A passage keeps a
   tile off what a structure lays, not off its whole rectangle, so it may run through the cave a structure leaves
   (`Laid.WritesNear`).
 

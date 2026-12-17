@@ -32,7 +32,11 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
 - Your health is the hearts at the top left; the droplets beneath are your Glow.
 - Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`,
   `/go`, `/glow`). `/go mossdeep` or `/go cinderways` takes you to a biome of the ring past the rimstone,
-  `/go -83 112` to open ground near a place given in tiles, and `/go start` brings you back.
+  `/go shrine`, `/go gate`, `/go barrow` or `/go warren` to the nearest of those structures, `/go -83 112` to
+  open ground near a place given in tiles, and `/go start` brings you back. `/find barrow` says where the
+  nearest is.
+- Two shrines stand in the first area, and two gates at its edge, sealed with rimstone: the next pick will open
+  them onto the ring.
 - Escape pauses, and from there you can make the interface larger or smaller, save and go to the title, or
   save and quit.
 - A gamepad works too: Back opens the inventory, the d-pad and A, X, Y and B work it, the left shoulder swaps

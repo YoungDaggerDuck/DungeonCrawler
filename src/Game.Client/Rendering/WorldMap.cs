@@ -1,8 +1,8 @@
 // A map of a seed's world (decision 0047): a pixel to a tile, out to Radius tiles from the centre each way,
 // each tile in its kind's colour: a wall in the middle tone of its face, open ground in its ground's body tone,
-// a pit in the ink of the dark, and what gives light in its light's colour. It is made from the plan, chunk by
-// chunk as generation makes them, with no window and no world: what generation makes, not what a player has
-// changed. The client's Ui (WorldMapView) writes the biomes' names over it; --overview saves the two.
+// a pit in the ink of the dark, and what gives light in its light's colour; and the rectangle of every structure
+// generation placed outlined (decision 0052). It is made from the plan, chunk by chunk as generation makes them, with
+// no window and no world: what generation makes, not what a player has changed. The client's Ui (WorldMapView) writes the biomes' names over it; --overview saves the two.
 
 using Engine;
 using Engine.Graphics;
@@ -36,8 +36,19 @@ public static class WorldMap
                     picture.SetPixel(x, y, ColourOf(ground[i], wall[i], obj[i]));
                 }
             }
+        // Where generation placed a structure, its rectangle is outlined.
+        foreach (Laid laid in plan.PlacedIn(-radius, -radius, radius - 1, radius - 1))
+            for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                for (int x = laid.X; x < laid.X + laid.Width; x++)
+                {
+                    bool edge = x == laid.X || y == laid.Y || x == laid.X + laid.Width - 1 || y == laid.Y + laid.Height - 1;
+                    if (edge && x + radius >= 0 && y + radius >= 0 && x + radius < picture.Width && y + radius < picture.Height) picture.SetPixel(x + radius, y + radius, Mark);
+                }
         return picture;
     }
+
+    /// <summary>The colour a structure's outline is on the map: no tile's.</summary>
+    public static readonly Rgba Mark = Palette.Bone[3];
 
     /// <summary>The colour a tile is on the map.</summary>
     public static Rgba ColourOf(ushort ground, ushort wall, ushort obj)
