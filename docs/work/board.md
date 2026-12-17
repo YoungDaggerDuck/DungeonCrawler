@@ -11,8 +11,8 @@ stops work").
 | work-process | `docs/work/process.md` | written by the lead | lead | `/home/claude/dungeoncrawler` | 13 |
 | m11-sound | `docs/work/m11-sound/` | done: three review rounds, the last with no must or should; CI green at 0337e4e | — | `/home/claude/dc-m11-sound` | 14, ready |
 | m12-world | `docs/work/m12-world/` | done: two review rounds, the last with no must or should; CI green at df57798 | — | `/home/claude/dc-m12-world` | 15, ready |
-| m13-structures | `docs/work/m13-structures/` | fix round 1 (2 must, 6 should; the owner's rule: behind diggable rock is fine, with open ground round each) | builder | `/home/claude/dc-m13-structures` | 16 (draft) |
-| m14-living | `docs/work/m14-living/` | built (11 steps, version 40, 469 tests); review round 1 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m14-living` | 17 (draft) |
+| m13-structures | `docs/work/m13-structures/` | fix rounds 1 and 2 done (343a41d, version 29, 438 tests); the reviewer's last focused look runs | reviewer | `/home/claude/dc-m13-structures` | 16 (draft) |
+| m14-living | `docs/work/m14-living/` | fix round 1 done (0ef706a, 527 tests; `m11-sound` merged in, songs follow the felt biome); review round 2 (Opus, xhigh) runs | reviewer | `/home/claude/dc-m14-living` | 17 (draft) |
 | m15-growing | `docs/work/m15-growing/brief.md` | waits for m14 | — | — | — |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | planned (Fable); its review waits until m15 is under way, so it reviews against settled code | — | — | — |
 
