@@ -239,8 +239,11 @@ of the floor beside it, so none passes through (decision 0014). Ground and walls
 composed as the screen shows the world: where a wall's top or face is drawn, the picture has that wall's
 light and not the light of the floor behind it (`LightField.Compose`, decision 0021). Nothing about light is
 stored except a still source's stamp, which is dropped when a tile changes inside its square. What glows has
-a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place.
-Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`.
+a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place. The day is
+no stamp: ground open to the sky takes it by its depth under the opening, read from the tiles each frame
+(`LightField.AddDaylight`, `Daylight.cs`), and the bounce spills it round; the field begins a margin past what can
+show, so a tile's light is the same in any view.
+Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `Daylight.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`, `DaylightTests.cs`.
 
 ### The session, and the order of a tick
 

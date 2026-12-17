@@ -1,10 +1,19 @@
 // The frame's light (engine guide §5.9): one RGB value to an open tile, over the view and a pad of the
-// largest reach. It is worked out afresh each frame from stamps (LightStamp.cs):
+// largest reach. It is worked out afresh each frame from stamps (LightStamp.cs) and the day:
 //
-//   Begin      clear the field for a rectangle of tiles
-//   Add        add a stamp, in its source's colour
-//   Finish     cap each channel at 1, then bounce: flood from lit open tiles into darker open neighbours,
-//              x 0.5 a step, for three steps, so that a shadow is dim and not black. Then make the fine grid.
+//   Begin        clear the field for a rectangle of tiles; note where the walls are, and where the ground is open to
+//                the sky, Daylight.Deep tiles further each way (decision 0072)
+//   Add          add a stamp, in its source's colour
+//   AddDaylight  add the day on every open tile of sky ground: Daylight.Shade under the rim of an opening, Sun from
+//                Deep tiles in, by each tile's depth under the opening (its steps to any of eight neighbours to ground
+//                not open to the sky), with the clouds' drift. No stamp: nothing is kept. A wall takes none.
+//   Finish       cap each channel at 1, then bounce: flood from lit open tiles into darker open neighbours,
+//              x 0.5 a step, for three steps, so that a shadow is dim and not black. Then make the fine grid. The
+//              bounce is what carries the day a few tiles out over the ground round an opening.
+//
+// Sky is read from the ground alone, so a wall built on sky ground leaves the sky open: the roof is still open above
+// it, and the tiles round it are as deep as they were. The depth is exact at every tile of the field because the sky
+// is read Deep tiles past it.
 //
 // The fine grid has four values to a tile, at its quarter points, and is what everything is lit from:
 //   an open tile's four are its own light blended a quarter of the way towards the open tiles on that side,
@@ -36,6 +45,13 @@ public sealed class LightField
 
     float[] floor = [], scratch = [], fine = [], shown = [];
     bool[] wall = [];
+
+    // Ground open to the sky, over the field and Daylight.Deep tiles further each way; each tile's depth under the
+    // opening (0 for ground that is not sky), worked out by AddDaylight; and whether any tile of it is sky.
+    bool[] sky = [];
+    byte[] depth = [];
+    int skyWidth, skyHeight;
+    bool anySky;
 
     /// <summary>The rectangle of tiles the field covers.</summary>
     public int X0 { get; private set; }
@@ -71,7 +87,93 @@ public sealed class LightField
                 wall[j * width + i] = chunk != null && chunk.Tiles(TileLayer.Wall)[Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1))] != Tiles.None;
             }
         }
+
+        // The sky, read from the ground alone, Deep tiles past the field each way.
+        const int deep = Daylight.Deep;
+        (skyWidth, skyHeight) = (width + 2 * deep, height + 2 * deep);
+        int m = skyWidth * skyHeight;
+        if (sky.Length < m)
+        {
+            sky = new bool[m];
+            depth = new byte[m];
+        }
+        anySky = false;
+        for (int j = 0; j < skyHeight; j++)
+        {
+            Chunk? chunk = null;
+            for (int i = 0; i < skyWidth; i++)
+            {
+                int x = x0 - deep + i, y = y0 - deep + j;
+                if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
+                bool open = chunk != null && Tiles.IsSky[chunk.Tiles(TileLayer.Ground)[Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1))]];
+                sky[j * skyWidth + i] = open;
+                anySky |= open;
+            }
+        }
     }
+
+    /// <summary>
+    /// Adds the day (decision 0072) on every open tile of the field whose ground is open to the sky: by its depth under
+    /// the opening, from Daylight.Shade at the rim to Sun from Deep tiles in, with the clouds' drift by the clock.
+    /// </summary>
+    public void AddDaylight(double clock)
+    {
+        if (!anySky) return;
+        const int deep = Daylight.Deep;
+        // Depth: the steps to any of eight neighbours to ground not open to the sky, capped at Deep, by a sweep forwards
+        // and one back. A tile past the sky's rectangle is not known and counts for nothing.
+        for (int j = 0; j < skyHeight; j++)
+            for (int i = 0; i < skyWidth; i++)
+            {
+                int at = j * skyWidth + i;
+                if (!sky[at])
+                {
+                    depth[at] = 0;
+                    continue;
+                }
+                int d = deep;
+                if (i > 0) d = Math.Min(d, depth[at - 1] + 1);
+                if (j > 0)
+                {
+                    d = Math.Min(d, depth[at - skyWidth] + 1);
+                    if (i > 0) d = Math.Min(d, depth[at - skyWidth - 1] + 1);
+                    if (i < skyWidth - 1) d = Math.Min(d, depth[at - skyWidth + 1] + 1);
+                }
+                depth[at] = (byte)d;
+            }
+        for (int j = skyHeight - 1; j >= 0; j--)
+            for (int i = skyWidth - 1; i >= 0; i--)
+            {
+                int at = j * skyWidth + i;
+                if (!sky[at]) continue;
+                int d = depth[at];
+                if (i < skyWidth - 1) d = Math.Min(d, depth[at + 1] + 1);
+                if (j < skyHeight - 1)
+                {
+                    d = Math.Min(d, depth[at + skyWidth] + 1);
+                    if (i < skyWidth - 1) d = Math.Min(d, depth[at + skyWidth + 1] + 1);
+                    if (i > 0) d = Math.Min(d, depth[at + skyWidth - 1] + 1);
+                }
+                depth[at] = (byte)d;
+            }
+
+        for (int j = 0; j < Height; j++)
+            for (int i = 0; i < Width; i++)
+            {
+                int at = j * Width + i, s = (j + deep) * skyWidth + i + deep;
+                if (wall[at] || !sky[s]) continue;
+                (float r, float g, float b) = Daylight.At(depth[s], X0 + i, Y0 + j, clock);
+                floor[at * 3] += r;
+                floor[at * 3 + 1] += g;
+                floor[at * 3 + 2] += b;
+            }
+    }
+
+    /// <summary>
+    /// How deep a tile is under the sky, as the last AddDaylight worked it out: 0 for ground not open to it, 1 under the
+    /// rim of an opening, up to Daylight.Deep in the open. 0 outside the field.
+    /// </summary>
+    public int SkyDepth(int x, int y) => anySky && Inside(x, y) ? depth[(y - Y0 + Daylight.Deep) * skyWidth + x - X0 + Daylight.Deep] : 0;
 
     /// <summary>Adds one source's stamp, in its colour times a strength. Walls take none: they are lit from the floor beside them.</summary>
     public void Add(LightStamp stamp, Rgba colour, double strength)

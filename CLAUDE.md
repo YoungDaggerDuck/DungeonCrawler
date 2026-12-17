@@ -39,7 +39,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   or no), 0062 (the spawn director), 0063 (roaming creatures let go, which changes 0026 for them) and 0064 (fresh luck
   on opening); milestone 15 decisions 0065 (a time written down: timers in chunks, region format 2), 0066 (what a
   place gives back) and 0067 (the plant, and luck in yields); milestone 16 decisions 0070 (natural places are
-  structures grown in rings; amends 0050's ranges) and 0071 (still water is ground that is an edge).
+  structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge) and 0072 (daylight:
+  ground open to the sky; amends 0061 and guide §5.9).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -210,6 +211,11 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Walls are drawn before the light and things after it.** The light picture is made as the screen shows the
   world (`LightField.Compose`); a thing is tinted by `LightField.FloorAt`. A test of light on screen reads
   `ShownAt`.
+- **Daylight is no stamp** (decision 0072). Ground open to the sky (`TileKind.Sky`, `Tiles.IsSky`) takes the day in
+  `LightField.AddDaylight` by its depth under the opening (`SkyDepth`), from the numbers in `Rendering/Daylight.cs`;
+  the bounce spills it over the ground round it. Sky is read from the ground alone, `Daylight.Deep` tiles past the
+  field, so a wall on sky ground leaves the sky open; the field begins `WorldRenderer.LightMargin` (4) tiles past what
+  can show, so a tile's light is the same in any view. The simulation takes sky ground for lit at once (`Census.Lit`).
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
@@ -373,7 +379,8 @@ files that show them. A new pattern is written into it in the same pull request.
   rank, then the strongest, then the first in the table, else the map (else −1 with no plan). It reads which chunks
   are in the world, so it is asked of the session's census, never worked out from the map. Whether a tile is lit
   is a yes or no from the same census (`Census.Lit`, decision 0061: within `LightKind.LitShare` of a light's reach,
-  with a clear line; the carried light does not count), never the client's `LightField`. A world made by hand is
+  with a clear line, or on ground open to the sky, decision 0072; the carried light does not count), never the client's
+  `LightField`. A world made by hand is
   played by the tables `Play` is given (`GameSession.Tables`, `Rules`), else the game's.
 - **Creatures come from rules** (decision 0062): a line of `Content/Spawns.cs` each, resolved once
   (`SpawnRules`, refusing with a sentence). The director (`Sim/Spawning.cs`, last in the tick) beats every 20 ticks

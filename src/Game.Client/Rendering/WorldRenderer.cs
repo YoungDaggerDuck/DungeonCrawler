@@ -73,6 +73,13 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>No light reaches further than this many tiles: the pad round the view that sources are gathered from.</summary>
     public const int FurthestReach = 10;
 
+    /// <summary>
+    /// How many tiles past those that can show the light field begins: one for the blend between tiles and three for the
+    /// bounces, so that the light of every tile that shows is the same whichever view shows it (decision 0072: the day
+    /// spills over the ground round an opening by the bounce, from tiles that may lie past the view).
+    /// </summary>
+    public const int LightMargin = 4;
+
     readonly World world;
     readonly Renderer2D renderer;
     readonly ArtLibrary art;
@@ -424,8 +431,8 @@ public sealed class WorldRenderer : IDisposable
     void WorkOutLight(in View view, double clock, ReadOnlySpan<MovingLight> lights, int tx0, int ty0, int tx1, int ty1)
     {
         int s = view.S;
-        // One tile more all round, for blending between the middles of tiles at the rim.
-        light.Begin(world, tx0 - 1, ty0 - 1, tx1 - tx0 + 3, ty1 - ty0 + 3);
+        // A margin all round: a tile for blending between the middles of tiles at the rim, and three for the bounces.
+        light.Begin(world, tx0 - LightMargin, ty0 - LightMargin, tx1 - tx0 + 1 + 2 * LightMargin, ty1 - ty0 + 1 + 2 * LightMargin);
 
         // Still sources come from the chunks' lists, out to the furthest reach past the tiles that can show.
         int cx0 = Num.FloorDiv(tx0 - FurthestReach, Chunk.Size), cx1 = Num.FloorDiv(tx1 + FurthestReach, Chunk.Size);
@@ -439,7 +446,7 @@ public sealed class WorldRenderer : IDisposable
                 {
                     LightKind kind = Tiles.Of(source.Kind).Light!;
                     double reach = Math.Min(kind.Reach, FurthestReach);
-                    if (source.X + reach < tx0 - 1 || source.X - reach > tx1 + 2 || source.Y + reach < ty0 - 1 || source.Y - reach > ty1 + 2) continue;
+                    if (source.X + reach < tx0 - LightMargin || source.X - reach > tx1 + LightMargin + 1 || source.Y + reach < ty0 - LightMargin || source.Y - reach > ty1 + LightMargin + 1) continue;
                     if (!stamps.TryGetValue((source.X, source.Y), out LightStamp? stamp))
                     {
                         stamp = new LightStamp();
@@ -485,6 +492,8 @@ public sealed class WorldRenderer : IDisposable
                 });
         }
 
+        // The day, where the ground lies open to the sky (decision 0072): no stamp, nothing kept.
+        light.AddDaylight(clock);
         light.Finish();
     }
 

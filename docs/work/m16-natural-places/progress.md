@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 6: daylight.
+Step 7: rays.
 
 ## Done
 
@@ -50,6 +50,12 @@ Step 6: daylight.
 - **m15 merged.** `m15-growing` at its final 74b0b04 (PR 18 ready) merged in with a merge commit: `Player.heldSince`,
   the catch-up as a world opens, the redrawn stump. One conflict, `Palette.cs`, kept both sides (m15's `Glowcap` ramp
   and m16's five). Full check green, 570 tests.
+- **Step 6.** Daylight: `Census.Lit` yes on sky ground; `Rendering/Daylight.cs`; `LightField.AddDaylight` (the sky read
+  `Deep` past the field, depth by two sweeps, Shade to Sun, the clouds' drift), `SkyDepth`; `WorldRenderer.LightMargin`
+  4 (a 16:9 field is 41 by 33 tiles). Decision 0072. `DaylightTests` (tests 19 to 23): no dark creature on sky ground in
+  5,000 beats, full day in the open and blue under the rim, halved each step outside, every standable sky tile of seed
+  1's five places has the rim's light, a wall leaves the sky open, the same in two views, no stamp and nothing made in
+  240 frames. 576 tests.
 
 ## Next
 

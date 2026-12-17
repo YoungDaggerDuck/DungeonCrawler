@@ -1,0 +1,56 @@
+# 0072: Daylight: ground open to the sky
+
+- **Status:** accepted (milestone 16); how bright the day is, its blue under the rim, the clouds' drift and how a place
+  under the sky ends are the owner's to judge by feel
+- **Date:** 2026-12-17
+
+## Context
+
+The owner (17 December 2026): "While the game is 'underground' per se, some places like groves, meadows, etc. should
+almost feel like you got outside! And the above then maybe back 'under ground' feel! It's like a cohesive world
+containing it all!" The fiction that keeps it one world: here and there the cave's roof has fallen in, daylight comes
+down, grass and trees grow where it reaches, and the cave goes on all round. So a place out of doors is a pocket of day
+inside the same caves, drawn by the same painters, lit by the same light field (guide §5.9) and heard by the same
+soundscape. There is no second map and no loading: walking out is the same systems running backwards.
+
+## Decision
+
+- **"Almost outside" is one fact of one tile: `TileKind.Sky`**, ground the roof has fallen away from. A ground under the
+  sky is a tile of its own that looks, ranks and sounds as the ground it is the open-air kind of (`sky-grass` as
+  `grass`, `sky-silt` as `silt`; `TerrainLooks.Material` gives them one salt), and `sky-petalfall` and `spring-water` are
+  sky alone. A ringed place's band chooses it by naming its ground, so grass can run on into the dark, and a bank can
+  lie in the sun at a skywell and in the dark at a pond. `Tiles.IsSky` is the flat array.
+- **The simulation takes sky ground for lit** (`Census.Lit` answers yes at once, O(1); amends decision 0061). So no line
+  of the dark brings anything onto it, and a critter's line says `Light = Any`. Nothing else in the simulation knows of
+  daylight. There is no hour yet: day is constant.
+- **The light field lays the day** (`LightField.AddDaylight`, the numbers in `Rendering/Daylight.cs`), after the stamps
+  and before `Finish`:
+  - `Begin` notes sky ground as it notes walls, over the field and `Daylight.Deep` (3) tiles further each way.
+  - Each sky tile's **depth under the opening**: its steps to any of eight neighbours to ground not open to the sky,
+    capped at Deep, by a sweep forwards and one back. So under the rim of an opening the sky is narrow.
+  - An open sky tile takes `Shade` at depth 1 (a cool sky blue at about a third of the day), `Sun` (a warm white, full
+    day: the art is painted as in full light) from depth 3, and between at depth 2; times the strength (1: no hour)
+    and a **cloud shadow**: `1 − 0.14 × noise`, noise of about 9 tiles drifting a third of a tile a second, from the
+    clock and the place. A wall takes none, as with stamps; its top and face are lit from the floor beside it.
+  - **`Finish` is unchanged**: the cap, then the bounce of three steps at a half. The bounce is the spill of day over the
+    fringe and into the cave mouth, and what spills is the rim's blue: a sixth, a twelfth, a twenty-fourth, nothing.
+  - So the sky's tint is the light itself: warm where the sky is wide, blue where it is narrow, blue on the ground
+    outside. It lies in the one light picture, multiplied over the ground in whole art pixels. No overlay, no shader.
+- **Sky is read from the ground alone**, so a wall built on sky ground leaves the sky open: the depth of the tiles round
+  it, the rays and `Census.Lit` are as they were. The wall itself takes no light and is lit from the ground beside it.
+- **Exact whichever view shows it.** `WorldRenderer` begins the field `LightMargin` (4) tiles past the tiles that can
+  show (it was 1): one for the blend between tiles and three for the bounces; and the sky is read 3 further. So a
+  tile's light is the same in any view (a test compares two). A 16:9 view's field is 41 by 33 tiles where it was 35 by
+  27: about 1,350 tiles, one more read a tile in `Begin`, two sweeps and a noise a sky tile, where there is any sky.
+- **Daylight is no stamp**: nothing is kept, `StampsMade` stands, and a still view under the sky makes none and
+  allocates nothing.
+- **The edge of a place under the sky** (decision 0070) is its outer band: by default three tiles of grass not under
+  the sky, over which the day falls off by the bounce, so no black top stands beside full day and the twilight is six
+  tiles (three of rim, three of fringe). Black tops and turfed rock are a line each, the owner's to choose.
+
+## Consequences
+
+- Walking in from the cave: the rays and the blue of the fringe are seen first, then three tiles of fringe, three of
+  rim, full day. Walking out is the same backwards: the light narrows to what the player carries.
+- The pond, under no sky, has none of it.
+- Day and night later are one number (`Daylight.Strength`) and an hour to drive it.
