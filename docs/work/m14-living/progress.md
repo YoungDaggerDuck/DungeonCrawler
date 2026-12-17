@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 11: the film and the docs.
+All m14 steps are done and pushed; waiting for review.
 
 ## Done
 
@@ -99,11 +99,27 @@ Step 11: the film and the docs.
   done with `--stir`. The suite found exactly the five window tests the plan named, each given `--exact`; no other.
   Only stirred openings write to `luck.txt` (an exact one is the saved state itself). Decision 0064. Tests: `LuckTests`
   (24, 25 with a refused world writing nothing and a world begun with a stir, 26, 27, 27a), `OptionsTests` (28).
+  Commit 4e81a49. 468 green.
+- Step 11: the film and the docs. `SpawnFilmTests` (30, GPU): in mossdeep with the game's lines, standing still until a
+  mossback comes 32 tiles off at 62 s, out of sight, then walking to it until it stands in the carried light (looked
+  at: in the dark a creature is seen only in a light, so the film walks until it is). `docs/shots/living/`
+  (`arrive-film.png`, `views.png`). Decisions 0060 to 0064 complete; CLAUDE.md, `structure.md` (four patterns), the
+  roadmap, CHANGELOG and README; `owner.md`. `docs/shots/now/` is unchanged: the title and the start of a world look
+  as they did (compared byte for byte), and the newest thing to see is still the gate.
 
 ## Next
 
-Steps 3 to 11 of the plan.
+Review. Then m15-growing (`docs/work/m15-growing/brief.md`), which branches from this.
 
 ## Open questions for the lead
 
-None yet.
+- **The song by felt biome** (plan §3.5, test 23) waits for milestone 11's sound, which is not in this line of work:
+  `BiomeKind.Song` is in the table ("" everywhere) and nothing reads it. When m11 is merged in, `Soundscape` should
+  take the felt biome's song and the name be resolved and tested.
+- **The plan's skip** (§4.2 step 1) did not hold as written (the ring's lines have no wait, so the first area's calm
+  would have drawn chance); the skip now also asks the felt biomes of the chunks within `Far`. Decision 0062 records
+  it. It changes draws only, never what comes.
+- **Only stirred openings write `luck.txt`**: an exact opening (`--exact`, every test's) writes nothing, since its
+  state is the saved one. Say if a line for exact openings is wanted too.
+- **m13 is not merged in yet**: when its fixes land and I am told to merge `m13-structures`, any change to generation
+  takes m14's next version (41), with the golden hashes pinned again.

@@ -15,7 +15,7 @@ What each change added, newest first. Kept up to date with each change.
 - The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
   and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
-### Milestone 14: a living world (being built)
+### Milestone 14: a living world (built; in review)
 
 - The biome felt at a place (decision 0060): a census counts every tile of every chunk in the world, kept up to date
   through the world's one door, and each biome's line in the table says which tiles make it felt and how much of
@@ -44,6 +44,7 @@ What each change added, newest first. Kept up to date with each change.
   `--stir n` opens it with a stir again. `--seed` stays exact.
 - Roaming creatures let go (decision 0063): what the director brings is let go after 20 s more than 48 tiles from the
   player, or with its chunk when that is put away; what generation put is kept.
+- `docs/shots/living/`: a creature arriving from past what the window shows, and the view at every shape.
 
 ### Milestone 13: structures (built; in review)
 
