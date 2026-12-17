@@ -65,7 +65,7 @@ side of it, so a gate's passage through the rimstone would read as the hollows o
     size where they fit, for 3 s, then fades over half a second. The hold keeps a border along a chunk's edge from
     naming the two biomes in turn. A world begun is not named: the first frame settles where it is. Notices move
     under the name while it shows; the name is drawn only where it fits above any open window, and is in
-    `Layout.Covers`. A frame of it makes nothing new.
+    `Layout.Covers` and among `Layout.Parts` (fix round 1). A frame of it makes nothing new.
   - **Its song** (`BiomeKind.Song`, "" for the cave's), which changes decision 0044's "a world plays `cave`": in a
     world the song is the felt biome's, settled as the name is (`PlaceName.Biome`: after a second there, so a border
     walked along never plays two in turn; a world begun plays its place's at once), chosen by `Music.For` and played by

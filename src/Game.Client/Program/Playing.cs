@@ -93,7 +93,7 @@ public sealed class Playing
         // The interface acts first, and says what it took of the input.
         Interface.LayoutFor(View.Width, View.Height);
         Taken taken = Taken = Interface.Update(input, frameSeconds, clipboard);
-        Sound?.PlaySong(SongOf(Interface.Place.Biome));
+        FollowSong();
         if (Interface.PauseBegan)
         {
             // The game is saved once as it pauses; one that is never kept says so, on the console too.
@@ -122,6 +122,12 @@ public sealed class Playing
         Tell();
         return due + passing;
     }
+
+    /// <summary>
+    /// Plays the song of the biome the place's name has settled on (decision 0060), each frame after the interface; a
+    /// song already playing goes on. It makes nothing new (InterfaceCostTests).
+    /// </summary>
+    public void FollowSong() => Sound?.PlaySong(SongOf(Interface.Place.Biome));
 
     // The song of a biome by its place in the tables, or the cave's for none.
     string SongOf(int biome) => Music.For(biome < 0 ? null : Session.Rules.Biomes[biome].Kind);

@@ -39,12 +39,12 @@ public static class Structures
             Grown = new() { Slots = 4, SlotSize = 8, FewestRooms = 4, MostRooms = 7, Smallest = 3, Largest = 5, LightOneIn = 3, LifeOneIn = 2 },
         },
         // A tomb built of stone: a hall to enter by, and halls, turns and crossings joined at their doors, ending in
-        // tombs where its guardians lie. Lit by the biome's light.
+        // tombs where its guardians lie. Lit by the biome's light, standing on its stone floor.
         new()
         {
             Name = "barrow", Title = "Barrow", Form = StructureForm.Joined,
             Sites = [new() { Biome = "mossdeep", OneIn = 4 }],
-            Spread = 36,
+            Spread = 36, Floor = "stone-ground",
             Pieces =
             [
                 new()
@@ -73,15 +73,15 @@ public static class Structures
                 "??SSS,SSS??",
                 "?SS,,,,,SS?",
                 "?S,,,,,,,S?",
-                "?S,i,@,i,S?",
+                "?S,L,@,L,S?",
                 "?S,,,,,,,S?",
                 "?SS,,,,,SS?",
                 "??SSS,SSS??",
                 "????S,S????",
                 "????S+S????",
             ],
-            // Its lights stand on its stone floor.
-            Legend = [new() { Letter = 'i', Ground = "stone-ground", Object = "L" }],
+            // Its lights, its doors and where the player stands are on its stone floor.
+            Floor = "stone-ground",
         },
     ];
 

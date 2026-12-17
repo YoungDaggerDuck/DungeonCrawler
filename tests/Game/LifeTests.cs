@@ -97,6 +97,25 @@ public static class LifeTests
             Check.That(places >= 6, $"Seed {seed}: structures of the ring have places for creatures ({places}).");
         }
 
+        // m13 checked here that a biome's life rules, set to teem, passed over a structure's place for one. Those rules are
+        // retired (decision 0062): in the ring, every creature generation puts in a structure's chunk stands on a place
+        // for one, and nothing else is put there (what comes of itself is the spawn director's).
+        var ringPlan = new Plan(1);
+        int ringFar = ringPlan.Rules.Zones[^1].Inner + 16, chunksLooked = 0;
+        long firstArea = (long)(Plan.Radius + 2 * Chunk.Size) * (Plan.Radius + 2 * Chunk.Size);
+        foreach (Laid laid in ringPlan.PlacedIn(-ringFar, -ringFar, ringFar, ringFar).Where(l => l.Creatures.Count > 0 && (long)l.X * l.X + (long)l.Y * l.Y > firstArea).Take(4))
+        {
+            (int px, int py) = laid.Creatures[0];
+            Chunk chunk = ChunkGen.Make(ringPlan, Num.FloorDiv(px, Chunk.Size), Num.FloorDiv(py, Chunk.Size));
+            int x0 = chunk.Cx * Chunk.Size, y0 = chunk.Cy * Chunk.Size;
+            var placesForOne = ringPlan.PlacedIn(x0 - Chunk.Size, y0 - Chunk.Size, x0 + 2 * Chunk.Size, y0 + 2 * Chunk.Size).SelectMany(l => l.Creatures).ToHashSet();
+            List<Spawn> here = Life.In(ringPlan, chunk);
+            Check.That(here.Count > 0 && here.All(sp => placesForOne.Contains((sp.X, sp.Y))),
+                $"Every creature generation puts in the chunk ({chunk.Cx}, {chunk.Cy}) stands on a structure's place for one ({here.Count}).");
+            chunksLooked++;
+        }
+        Check.That(chunksLooked >= 4, $"Chunks of the ring's structures were looked at ({chunksLooked}).");
+
         // In play: a barrow's guardians are put there when its chunks are made, and not again when they come back.
         // (Quiet, so that no roaming mossback comes near and is counted.)
         GameSession s = NewGame.Start(1);

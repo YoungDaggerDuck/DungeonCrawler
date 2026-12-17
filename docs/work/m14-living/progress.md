@@ -124,19 +124,28 @@ Review 1 (of b7c96ad: 1 must, 5 shoulds, 7 nits) is in `review-1.md`, answered f
 - N2 to N4 (b7ed9a9): the sentence; the 32:9 frame at full size; the film captioned and its header put right.
 - The changelog newest first, with the round; the roadmap (f57b008). Full `tools/check.sh`: 527 passed, 0 failed.
 
+## Fix round 2
+
+Review 2 (of 0ef706a: 1 must, 0 shoulds, 3 nits) is in `review-2.md`, answered in `answers-2.md`.
+- M1 and the nits (a8ef84d): decision 0063 lets a dying creature go, as the code does; 0060 and 0062 brought up to
+  round 1; 0044 marked changed by 0060; `Playing.FollowSong` counted by `InterfaceCostTests` (and a change of song,
+  with `SongBook.Named` a plain loop), each test failing under its mutation; `owner.md` §1 as its table shows.
+- Merged `m13-structures` at 48fde40 (b1b165c): generation 41, the golden worlds pinned again; m13's teeming-life check
+  put as it now holds; the structure films and stills, `now/gate.png` and the arrival film taken again and looked at;
+  `owner.md`'s rates measured again at 41.
+- Full `tools/check.sh`: 532 passed, 0 failed.
+
 ## Next
 
-Review 2. Then m15-growing (`docs/work/m15-growing/brief.md`), which branches from this.
+Review 3, if the lead wants one. Then m15-growing (`docs/work/m15-growing/brief.md`), which branches from this.
 
 ## Open questions for the lead
 
 - ~~The song by felt biome waits for milestone 11~~: done in fix round 1, with m11 merged.
-- **N5 is m13's**: `PlotTests.NoPlotTakesLong` is a wall-clock bound that failed once under the reviewer's load;
-  pass it to m13's fix round. **N7** (drawing under the dark) is a possible later step with a cost test of its own.
+- ~~N5 is m13's~~: m13's fix counts a plot's work (`PlotTests.NoPlotDoesMuchWork`), merged in fix round 2. **N7** (drawing under the dark) is a possible later step with a cost test of its own.
 - **The plan's skip** (§4.2 step 1) did not hold as written (the ring's lines have no wait, so the first area's calm
   would have drawn chance); the skip now also asks the felt biomes of the chunks within `Far`. Decision 0062 records
   it. It changes draws only, never what comes.
 - **Only stirred openings write `luck.txt`**: an exact opening (`--exact`, every test's) writes nothing, since its
   state is the saved one. Say if a line for exact openings is wanted too.
-- **m13 is not merged in yet**: when its fixes land and I am told to merge `m13-structures`, any change to generation
-  takes m14's next version (41), with the golden hashes pinned again.
+- ~~m13 is not merged in yet~~: merged in fix round 2 at 48fde40, generation 41.

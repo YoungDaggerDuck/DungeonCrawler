@@ -30,14 +30,21 @@ biome's own letters.
   - `+` its ground and a door: one on the structure's edge is a way in that a passage joins (`Door`), one inside
     only ground; `@` its ground and where `/go` stands the player; `?` whatever the cave has there;
   - a kind may add letters (`StructureLetter`): each layer a tile by name, or a relative letter's meaning for that
-    layer, or nothing; a wall always stands on its own ground (decision 0046).
+    layer, or nothing; a wall always stands on its own ground (decision 0046);
+  - a kind may name a floor of its own (`StructureKind.Floor`, a ground tile): then its `G`, `L`, `C`, `+` and `@`
+    stand on that, not on the biome's ground. The gate and the barrow, built of stone, name stone, so that where the
+    player stands, a door, a light or a guardian is not a square of the biome's earth in a stone floor (the first
+    review; the gate's own letter `i` for its lights went with it). A floor that is no ground is refused.
   A relative letter laid in no biome, and a letter of neither table, are refused with a sentence. In a text map,
   which is laid in no biome, any letter not fixed is still earth ground and a mark.
 - **The forms produce letters; laying is one path.** A form, drawing from the structure's own generator, gives a
   rectangle of letters: a **stamp** (`Gen/Forms/Stamp.cs`) is its rows, in one of eight turnings (a quarter turn
   clockwise so many times, then mirrored) if it may turn, so its doors, its `@` and its `C` turn with it. Once a
   place is chosen, the letters are resolved in the biome there into `Laid` (`Gen/Laid.cs`): the three layers of
-  every tile it writes, a mask for `?`, its doors with the way out of each, its `@` and its `C` places.
+  every tile it writes, a mask for `?`, its doors with the way out of each, its `@` and its `C` places. Doors are
+  found in rows of letters one way only (`Door.In`), for a stamp, a piece, a key place and a laid structure alike. A
+  door lies on the floor of the tile inside it, where that is a floor the structure lays: a gate's way out on the
+  rimstone of its way, not a square of another ground (the second look).
 - **A grown structure** (`Gen/Forms/Grown.cs`, its rule `Content/GrownRule.cs`) grows rooms over a square grid of
   slots: a walk from a slot on the grid's edge goes on to a neighbour not yet entered, chosen by its generator, or
   back where none is left, a room in each slot entered (so large inside, its walls inside the slot), joined to the
