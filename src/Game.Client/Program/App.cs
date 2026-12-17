@@ -90,9 +90,12 @@ public sealed class App : Microsoft.Xna.Framework.Game
     /// folder (--data, or the player's own), or a new one there, of a seed of its own (newSeed, if given:
     /// tests give one, so that they play the same world every time). And whether the screen is to be calm.
     /// A world that cannot be opened now (another window has it, the data folder cannot be used or read just
-    /// now) is left as it is, with the settings, and WorldUnavailableException says why: the title stays.
+    /// now) is left as it is, with the settings, and WorldUnavailableException says why: the title stays. The world
+    /// opened, or begun, has fresh luck stirred in (decision 0064): --stir's number if given, none with --exact, else
+    /// 32 bits from `entropy` (the operating system's, Entropy.Fresh, unless a test gives its own).
     /// </summary>
-    public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, ICollection<string> told, Func<int>? newSeed = null, ICollection<string>? details = null)
+    public static (GameSession Session, Saving? Saving, bool Calm) Open(Options options, ICollection<string> told, Func<int>? newSeed = null, ICollection<string>? details = null,
+        Func<uint>? entropy = null)
     {
         var storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(Name));
         // A fresh seed writes nothing, so the settings are only looked at: a calm screen kept in them is calm.
@@ -101,7 +104,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         OpenedWorld opened;
         try
         {
-            opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)());
+            opened = SavedGame.Continue(storage, settings.LastWorld, (newSeed ?? NewSeed)(), stir: StirFor(options, entropy));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -114,6 +117,10 @@ public sealed class App : Microsoft.Xna.Framework.Game
         if (settings.LastWorld != opened.Name) (settings with { LastWorld = opened.Name }).Save(storage, told, details);
         return (opened.Session, opened.Saving, options.Calm || settings.Calm);
     }
+
+    /// <summary>The stir of fresh luck an opening gets: none with --exact, --stir's number if given, else entropy's (decision 0064).</summary>
+    public static uint? StirFor(Options options, Func<uint>? entropy = null) =>
+        options.Exact ? null : options.Stir ?? (entropy ?? Entropy.Fresh)();
 
     /// <summary>A seed for a new world: any, so that each new world is another.</summary>
     public static int NewSeed() => RandomNumberGenerator.GetInt32(1, int.MaxValue);

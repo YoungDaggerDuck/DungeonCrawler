@@ -9,8 +9,9 @@
 // world for the title saves it and lets go of it (Playing.Close), so that it can be opened again; quitting from
 // either does the same as the window closes. A world that cannot be opened now (another window has it, the data
 // folder cannot be used just now) is left as it is: the title stays, or is shown, and says why. Once the first
-// world is left, --seed and --continue are done with: Continue then goes on with the world played last. Every
-// sentence for the player goes to the console too (Details), with the reasons the files gave.
+// world is left, --seed, --continue and --stir are done with: Continue then goes on with the world played last. A
+// world opened or begun has fresh luck stirred in (decision 0064), unless --exact; --seed's world is always exact.
+// Every sentence for the player goes to the console too (Details), with the reasons the files gave.
 using Engine.Input;
 using Engine.Platform;
 using Game.Art;
@@ -25,6 +26,7 @@ public sealed class Running
     Options options;
     readonly ArtLibrary art;
     readonly Func<int> newSeed;
+    readonly Func<uint> entropy;
     readonly Func<Storage, string?> latestWorld;
     readonly Storage storage;
     int width, height;
@@ -63,12 +65,15 @@ public sealed class Running
     /// Starts the game for a window of a size: at the title, or, with --seed or --continue, in a world. `newSeed`
     /// gives the seed a new world is offered, and `latestWorld` finds the world saved last in the data folder
     /// (SavedGame.MostRecent); tests give their own, so that they play the same world every time, or so that
-    /// the look for the latest world fails.
+    /// the look for the latest world fails. `entropy` gives the fresh luck each world opened or begun is stirred with
+    /// (decision 0064: the operating system's, Entropy.Fresh, unless a test gives its own).
     /// </summary>
-    public Running(Options options, ArtLibrary art, int width, int height, Func<int>? newSeed = null, Func<Storage, string?>? latestWorld = null)
+    public Running(Options options, ArtLibrary art, int width, int height, Func<int>? newSeed = null, Func<Storage, string?>? latestWorld = null,
+        Func<uint>? entropy = null)
     {
         (this.options, this.art, this.width, this.height) = (options, art, width, height);
         this.newSeed = newSeed ?? App.NewSeed;
+        this.entropy = entropy ?? Entropy.Fresh;
         this.latestWorld = latestWorld ?? SavedGame.MostRecent;
         storage = new Storage(options.DataFolder ?? Storage.DataFolderFor(App.Name));
         SizeSetting = App.InterfaceSizeIn(options);
@@ -135,7 +140,7 @@ public sealed class Running
         bool calm;
         try
         {
-            (session, saving, calm) = App.Open(options, told, newSeed, Details);
+            (session, saving, calm) = App.Open(options, told, newSeed, Details, entropy);
         }
         catch (WorldUnavailableException e)
         {
@@ -171,7 +176,7 @@ public sealed class Running
         OpenedWorld opened;
         try
         {
-            opened = SavedGame.Begin(storage, seed, name);
+            opened = SavedGame.Begin(storage, seed, name, stir: App.StirFor(options, entropy));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or WorldUnavailableException)
         {
@@ -224,9 +229,10 @@ public sealed class Running
         Details.AddRange(playing.Details);
         Playing = null;
         // The world asked for on the command line is done with: Continue now goes on with the world played last,
-        // and the title is drawn at the size the settings keep, not the size a world of --seed was played at.
+        // and the title is drawn at the size the settings keep, not the size a world of --seed was played at. So is
+        // --stir's number: it was for the first world opened; --exact holds for the whole run.
         bool seeded = options.Seed != null;
-        options = options with { Seed = null, Continue = false };
+        options = options with { Seed = null, Continue = false, Stir = null };
         if (seeded) SizeSetting = App.InterfaceSizeIn(options);
         ShowTitle();
         if (closed is { Done: false } failed)

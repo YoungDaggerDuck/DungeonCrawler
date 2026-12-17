@@ -38,6 +38,10 @@ What each change added, newest first. Kept up to date with each change.
   way allows is drawn a step larger (a 32:9 window at 5 where it was 4), and past 28 tiles from the player the world is
   dark, which shows only with the bag open on a window wider than about 2:1. 4:3 and 16:9 look as they did.
 - The name of a felt biome shows at the top of the window after a second in it, for three, and fades (decision 0060).
+- Fresh luck on opening (decision 0064): a world opened, or begun, from the window has 32 bits from the operating
+  system stirred into its chance, never its layout; each stir is added to the world's `luck.txt` before the first
+  tick, kept in `world.json`'s `stirs` and said on the console. `--exact` opens a world exactly as it was saved;
+  `--stir n` opens it with a stir again. `--seed` stays exact.
 - Roaming creatures let go (decision 0063): what the director brings is let go after 20 s more than 48 tiles from the
   player, or with its chunk when that is put away; what generation put is kept.
 

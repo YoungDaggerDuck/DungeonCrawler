@@ -4,7 +4,7 @@ The builder's log (`docs/work/process.md`). The plan is `plan.md`; its m14 steps
 
 ## Now
 
-Step 10: fresh luck.
+Step 11: the film and the docs.
 
 ## Done
 
@@ -90,7 +90,15 @@ Step 10: fresh luck.
   `InterfaceCostTests.AFrameNamingAPlaceMakesNothingNew` (22), `CoverTests` with the name's band. Test 23 (the song)
   waits for milestone 11's sound, which is not in this line of work (risk 9). Looked at the border film: walking from
   mossdeep over the map's border, the name stays "Mossdeep" while the chunks round are mostly mossdeep's: the felt
-  biome, as decided.
+  biome, as decided. Commit e21c6e5. 462 green.
+- Step 10: fresh luck. `Engine.Platform.Entropy`, `Storage.Append`; `Luck.Stirred` (`StirSalt`); `Stir`,
+  `SavedWorld.Stirs`, `world.json`'s `stirs` (newest 64), `Saving` carrying them; `SavedGame.Open`/`Begin`/`Continue`
+  and `NewGame.Start` with a stir; `SavedGame.LuckFile` and `Record` (a line before the first tick, `Details` says it;
+  a failure to write said and passed by); `Options` `--exact`, `--stir n` with their refusals; `App.StirFor`,
+  `App.Open` and `Running` with an entropy function, `Running.Begin` stirring the title's new world, `LeaveToTitle`
+  done with `--stir`. The suite found exactly the five window tests the plan named, each given `--exact`; no other.
+  Only stirred openings write to `luck.txt` (an exact one is the saved state itself). Decision 0064. Tests: `LuckTests`
+  (24, 25 with a refused world writing nothing and a world begun with a stir, 26, 27, 27a), `OptionsTests` (28).
 
 ## Next
 

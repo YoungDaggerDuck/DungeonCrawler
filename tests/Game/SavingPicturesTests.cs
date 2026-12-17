@@ -54,7 +54,7 @@ public static class SavingPicturesTests
         public void Dispose() => worldRenderer?.Dispose();
     }
 
-    static Options With(TempFolder temp) => Options.Parse(["--data", temp.Folder]);
+    static Options With(TempFolder temp, params string[] more) => Options.Parse(["--data", temp.Folder, .. more]);
 
     [GpuTest]
     public static void TheSamePlaceBeforeClosingAndAfterOpeningAgainIsTheSamePicture(Renderer2D renderer)
@@ -62,7 +62,7 @@ public static class SavingPicturesTests
         using var temp = new TempFolder("pictures");
         var art = new ArtLibrary();
         using var window = new Window(renderer, art);
-        (GameSession session, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (GameSession session, Saving? saving, _) = App.Open(With(temp, "--exact"), new List<string>(), () => 1);
 
         // Play: walk to the earth in the hall, dig it, set a torch where it was, and stand still a moment.
         var hands = new Hands(session, art, saving);
@@ -74,7 +74,7 @@ public static class SavingPicturesTests
         Check.Equal(Tiles.Torch, session.World.GetTile(TileLayer.Object, ex, ey), "A torch stands where the earth was dug.");
 
         Check.That(hands.Playing.Close() is { Done: true }, "The window closes, and the world is saved.");
-        (GameSession again, Saving? reopened, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (GameSession again, Saving? reopened, _) = App.Open(With(temp, "--exact"), new List<string>(), () => 1);
         Check.Equal(session.Hash(), again.Hash(), "Opened again, it is the world that was closed.");
         // The tile aimed at is the hands' and is marked after a tick: both are given the same aim for one.
         foreach (GameSession s in new[] { session, again })

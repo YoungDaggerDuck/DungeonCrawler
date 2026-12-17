@@ -26,6 +26,12 @@ public sealed class Saving : IDisposable
 
     readonly GameSession session;
     readonly int begunWith;
+
+    // The stirs of fresh luck of the world's openings, this one's last, written into every world.json (decision 0064).
+    readonly IReadOnlyList<Stir> stirs;
+
+    /// <summary>The stirs of fresh luck this world's saves keep, the newest last.</summary>
+    public IReadOnlyList<Stir> Stirs => stirs;
     readonly string begun;
     FileStream? hold;
     int save;
@@ -69,8 +75,10 @@ public sealed class Saving : IDisposable
     /// The saving of a session whose world's folder is given, last saved as latestSave, holding the world's
     /// lock (none for a test that keeps no lock).
     /// </summary>
-    public Saving(GameSession session, Regions regions, string folder, int latestSave, int begunWith, string begun, FileStream? hold = null)
+    public Saving(GameSession session, Regions regions, string folder, int latestSave, int begunWith, string begun, FileStream? hold = null,
+        IReadOnlyList<Stir>? stirs = null)
     {
+        this.stirs = stirs ?? [];
         this.session = session;
         Regions = regions;
         Folder = folder;
@@ -170,7 +178,7 @@ public sealed class Saving : IDisposable
     SaveJob? Copy(out string? notNow)
     {
         var watch = Stopwatch.StartNew();
-        SaveJob? job = Regions.Snapshot(save + 1, () => WorldJson.Write(session, save + 1, begunWith, begun), out notNow);
+        SaveJob? job = Regions.Snapshot(save + 1, () => WorldJson.Write(session, save + 1, begunWith, begun, stirs), out notNow);
         CopySeconds = watch.Elapsed.TotalSeconds;
         if (job == null)
         {

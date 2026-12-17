@@ -29,7 +29,7 @@ public static class SavedWindowTests
     {
         using var temp = new TempFolder("window");
         var told = new List<string>();
-        (GameSession session, Saving? saving, bool calm) = App.Open(With(temp), told, () => 1);
+        (GameSession session, Saving? saving, bool calm) = App.Open(With(temp, "--exact"), told, () => 1);
         Check.That(saving != null && told.Count == 0 && !calm, $"With no world yet, one is begun and saved, with nothing to tell: {string.Join(" | ", told)}");
         var storage = new Storage(temp.Folder);
         Settings settings = Settings.Load(storage, told);
@@ -45,7 +45,7 @@ public static class SavedWindowTests
         ulong whenClosed = session.Hash();
 
         var toldAgain = new List<string>();
-        (GameSession again, Saving? savingAgain, _) = App.Open(With(temp), toldAgain, () => 1);
+        (GameSession again, Saving? savingAgain, _) = App.Open(With(temp, "--exact"), toldAgain, () => 1);
         Check.That(savingAgain != null && toldAgain.Count == 0, $"Started again, the game opens it with nothing to tell: {string.Join(" | ", toldAgain)}");
         Check.Equal(whenClosed, again.Hash(), "And it is the world as it was when the window closed.");
         savingAgain!.Dispose();
@@ -156,7 +156,7 @@ public static class SavedWindowTests
     public static void WithoutItsSettingsTheGameGoesOnWithTheWorldSavedLast()
     {
         using var temp = new TempFolder("window");
-        (GameSession first, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (GameSession first, Saving? saving, _) = App.Open(With(temp, "--exact"), new List<string>(), () => 1);
         new Hands(first, saving: saving).Down(Keys.D).For(0.5).Up(Keys.D).Playing.Close();
         ulong closed = first.Hash();
         var storage = new Storage(temp.Folder);
@@ -164,7 +164,7 @@ public static class SavedWindowTests
         File.Delete(storage.PathOf(Settings.FileName));
         File.Delete(storage.PathOf(Settings.FileName) + Storage.Backup);
         var told = new List<string>();
-        (GameSession again, Saving? reopened, _) = App.Open(With(temp), told, () => 2);
+        (GameSession again, Saving? reopened, _) = App.Open(With(temp, "--exact"), told, () => 2);
         Check.That(told.Count == 0 && again.Hash() == closed, $"With the settings gone, the game goes on with the world saved last, not a new one: {string.Join(" | ", told)}");
         Check.Equal(1, Directory.GetDirectories(storage.PathOf(SavedGame.WorldsFolder)).Length, "No second world was begun.");
         Check.Equal("world-1", Settings.Load(storage, told).LastWorld, "And the settings remember it again.");
@@ -173,7 +173,7 @@ public static class SavedWindowTests
         File.WriteAllText(storage.PathOf(Settings.FileName), "torn");
         File.Delete(storage.PathOf(Settings.FileName) + Storage.Backup);
         var toldTorn = new List<string>();
-        (GameSession third, Saving? opened, _) = App.Open(With(temp), toldTorn, () => 3);
+        (GameSession third, Saving? opened, _) = App.Open(With(temp, "--exact"), toldTorn, () => 3);
         Check.That(third.World.Seed == 1 && toldTorn.Count == 1, $"With the settings unreadable, the same: the world saved last, and the player told of the settings: {string.Join(" | ", toldTorn)}");
         opened!.Dispose();
     }
@@ -226,7 +226,7 @@ public static class SavedWindowTests
     {
         using var temp = new TempFolder("window");
         var storage = new Storage(temp.Folder);
-        (GameSession first, Saving? saving, _) = App.Open(With(temp), new List<string>(), () => 1);
+        (GameSession first, Saving? saving, _) = App.Open(With(temp, "--exact"), new List<string>(), () => 1);
         saving!.Dispose();
         string world = Path.Combine(saving.Folder, SavedGame.WorldFile);
         string saved = File.ReadAllText(world);
@@ -236,7 +236,7 @@ public static class SavedWindowTests
         var details = new List<string>();
         WorldUnavailableException? refused;
         using (new FileStream(world, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-            refused = Refused(() => App.Open(With(temp), told, () => 7, details));
+            refused = Refused(() => App.Open(With(temp, "--exact"), told, () => 7, details));
         Check.That(refused != null && refused.Message.Contains("could not be read just now", StringComparison.Ordinal) && refused.Reason != null,
             $"The world is not opened, and none is begun in its place: a sentence says why, and the console has the file system's words: {refused?.Message}");
         Check.That(File.ReadAllText(world) == saved && Directory.GetFiles(saving.Folder, "*" + Storage.SetAsideMark + "*").Length == 0,
@@ -245,7 +245,7 @@ public static class SavedWindowTests
             "No other world was begun, and the settings still go on with this one.");
 
         var toldAgain = new List<string>();
-        (GameSession again, Saving? reopened, _) = App.Open(With(temp), toldAgain, () => 8);
+        (GameSession again, Saving? reopened, _) = App.Open(With(temp, "--exact"), toldAgain, () => 8);
         Check.That(reopened != null && again.Hash() == first.Hash() && toldAgain.Count == 0, $"Once it can be read, the world is gone on with as it was: {string.Join(" | ", toldAgain)}");
         reopened!.Dispose();
     }

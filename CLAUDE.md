@@ -28,7 +28,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   (biomes in a table), 0047 (the biome map), 0048 (the edge, `/go` and `/find`), 0049 (life and light by
   biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
   (gates). Milestone 14 follows decisions 0060 (the biome felt at a place), 0061 (the simulation's light, a yes
-  or no), 0062 (the spawn director) and 0063 (roaming creatures let go, which changes 0026 for them).
+  or no), 0062 (the spawn director), 0063 (roaming creatures let go, which changes 0026 for them) and 0064 (fresh luck
+  on opening).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -84,7 +85,9 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   world played last in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or
   the one saved most lately if the settings do not say; New world begins one of a name and a seed. A world is
   saved every 45 s of play, on pausing, on leaving for the title and on closing. `--continue` goes past the
-  title as Continue does; `--seed n` plays a fresh world of that seed at once, never saved.
+  title as Continue does; `--seed n` plays a fresh world of that seed at once, never saved. A world opened or begun
+  from the window has fresh luck stirred in (decision 0064): `--exact` opens it exactly as saved, `--stir n` with the
+  stir `luck.txt` and the console say an opening had.
   Also `--calm`, `--shot out.png --frames n`, `--overview out.png` (a map of the seed's world, a pixel to a
   tile, its biomes named and its structures outlined; seed 1 if none), `--help`. With no screen on Linux, start it as
   `SDL_AUDIO_DRIVER=dummy FNA3D_FORCE_DRIVER=OpenGL xvfb-run -a -s "-screen 0 1280x720x24" build/bin/Game.Client/release/sandbox --seed 1 --shot out.png`.
@@ -208,6 +211,13 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Saving.HoldWrites`) and lets it go in a `finally`, never counting on it being slow. An open world is
   locked (`.lock`): a test lets go of it (`OpenedWorld.Dispose`) before opening it again, as the window does
   on closing.
+- **Luck is stirred on opening, never in a tick** (decision 0064). `SavedGame.Open`, `Begin`, `Continue` and
+  `NewGame.Start` take a stir, mixed into the session's `Random` alone (`Luck.Stirred`), never the plan's; with none
+  they are exact, as every test's opening is unless it gives one. The window gives one (`App.StirFor`: none with
+  `--exact`, `--stir n` for the run's first opening, else `Entropy.Fresh` or a test's entropy function); `--seed` is
+  always exact. A stirred opening adds a line to the world's `luck.txt` before the first tick, says it in `Details`,
+  and is kept in `world.json`'s `stirs` (newest 64, not hashed). A test of the window that compares a world across an
+  opening gives `--exact`.
 - **Everything that decides what happens next is saved and hashed.** A new field of the player, a creature,
   a drop or the session goes into `ThingsJson`/`WorldJson` with a default and into `Hashing`, or
   `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails. Shots in flight and struck tiles are not

@@ -19,7 +19,7 @@ public static class TitleTests
 {
     const int W = TitleDriver.W, H = TitleDriver.H;
 
-    static Driver Start(TempFolder temp, int newSeed = 7, bool cont = false, int? seed = null) => TitleDriver.Start(temp, newSeed, cont, seed);
+    static Driver Start(TempFolder temp, int newSeed = 7, bool cont = false, int? seed = null, bool exact = false) => TitleDriver.Start(temp, newSeed, cont, seed, exact);
 
     [Test]
     public static void TheGameOpensOnTheTitleUnlessASeedOrContinueSaysOtherwise()
@@ -102,7 +102,8 @@ public static class TitleTests
     public static void LeavingForTheTitleSavesTheWorldAndContinueOpensItAsItWasLeft()
     {
         using var temp = new TempFolder("title");
-        Driver d = Start(temp);
+        // Exact, so that the world opened again is the world left, its luck not stirred (decision 0064).
+        Driver d = Start(temp, exact: true);
         d.Click(d.Running.TitleLayout.TitleButtons[1]).Tap(Keys.Enter);
         Playing playing = d.Running.Playing!;
         playing.Session.Orders.Add(global::Game.Sim.Order.Command("/give wood 5"));

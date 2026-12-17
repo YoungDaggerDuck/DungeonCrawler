@@ -598,6 +598,18 @@ wrong that review found has a test of its own.
 Shown by: `src/Game.Sim/Saves/SavedGame.cs`, `Regions.cs`, `OpenedWorld.cs`, `WorldUnavailableException.cs`,
 `tests/Game/SaveRecoveryTests.cs`, `tests/Game/SavedWindowTests.cs`, decision 0024.
 
+### Luck is stirred on opening, never in a tick
+
+Fresh luck reaches a session one way: a stir given to `SavedGame` or `NewGame` as a world is opened or begun, mixed
+into the session's random state alone, never the plan's generators, so the world's layout never moves. The window
+gives the stir, from the operating system (`Entropy`) or the command line; the simulation never reads the operating
+system. A stir is kept where a session can be played again from it: a line of `luck.txt` before the first tick, the
+save's `stirs`, the console. With none, an opening is exact, and saved, loaded and played on is played straight
+through.
+Shown by: `src/Game.Sim/Sim/Luck.cs`, `src/Game.Sim/Saves/SavedGame.cs` (`Record`), `Stir.cs`, `WorldJson.cs`,
+`src/Engine.Core/Platform/Entropy.cs`, `src/Game.Client/Program/App.cs` (`StirFor`), `Options.cs`,
+`tests/Game/LuckTests.cs`, decision 0064.
+
 ### Saved, loaded and played on is played straight through
 
 The session's `Hash` covers everything that decides what happens next (`Hashing.cs`). A scripted run is played

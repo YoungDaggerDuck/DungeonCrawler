@@ -27,8 +27,11 @@ public static class WorldJson
     /// </summary>
     public const int Format = 2;
 
-    /// <summary>world.json's bytes for a session as it stands now.</summary>
-    public static byte[] Write(GameSession s, int save, int begunWith, string begun)
+    /// <summary>How many stirs of fresh luck are kept, the newest (decision 0064).</summary>
+    public const int StirsKept = 64;
+
+    /// <summary>world.json's bytes for a session as it stands now, with the stirs of its openings.</summary>
+    public static byte[] Write(GameSession s, int save, int begunWith, string begun, IReadOnlyList<Stir>? stirs = null)
     {
         using var stream = new MemoryStream();
         using (var w = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
@@ -65,6 +68,18 @@ public static class WorldJson
             w.WriteStartArray("drops");
             foreach (Drop drop in s.Drops.All) ThingsJson.WriteDrop(w, drop);
             w.WriteEndArray();
+            // The openings' stirs of fresh luck: not what decides what comes next (the random state is), but what
+            // plays a session again.
+            w.WriteStartArray("stirs");
+            foreach (Stir stir in stirs ?? [])
+            {
+                w.WriteStartObject();
+                w.WriteNumber("save", stir.Save);
+                w.WriteNumber("tick", stir.Tick);
+                w.WriteNumber("stir", stir.Value);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
             w.WriteEndObject();
         }
         return stream.ToArray();
@@ -88,7 +103,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops");
+        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -101,6 +116,15 @@ public static class WorldJson
             if (c.Has("x") && c.Has("y")) loaded.Add((c.Whole("x", 0), c.Whole("y", 0)));
             else notes.Lost($"{c.Where} did not say where the chunk was");
         }
+
+        var stirs = new List<Stir>();
+        foreach (JsonFields st in f.List("stirs"))
+        {
+            st.OnlyKnown("save", "tick", "stir");
+            if (st.Has("stir")) stirs.Add(new Stir(Math.Max(0, st.Whole("save", 0)), Math.Max(0, st.Long("tick", 0)), st.Bits("stir", 0)));
+            else notes.Lost($"{st.Where} did not say the stir");
+        }
+        if (stirs.Count > StirsKept) stirs.RemoveRange(0, stirs.Count - StirsKept);
 
         int nextMob = Math.Max(1, f.Whole("nextMob", 1)), nextDrop = Math.Max(1, f.Whole("nextDrop", 1));
         // A thing with no number of its own is given one past every number given out.
@@ -124,7 +148,7 @@ public static class WorldJson
             Begun = f.Text("begun", ""), Clock = Math.Max(0, f.Number("clock", 0)), Tick = Math.Max(0, f.Long("tick", 0)),
             Passing = Math.Clamp(f.Number("passing", 0), 0, Commands.MostPassing),
             Random = f.Bits("random", 0), NextMob = nextMob, NextDrop = nextDrop, NextShot = Math.Max(1, f.Whole("nextShot", 1)),
-            Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Notes = notes,
+            Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Stirs = stirs, Notes = notes,
         };
     }
 }

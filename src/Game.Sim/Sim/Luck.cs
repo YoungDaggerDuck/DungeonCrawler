@@ -1,5 +1,7 @@
 // Luck in the session's chance, in one place: how many of a thing come when a line gives a range (a group, later a
-// yield), drawn only when there is a range, so that a line of one draws nothing.
+// yield), drawn only when there is a range, so that a line of one draws nothing; and fresh luck stirred into the
+// session's random state as a world is opened (decision 0064). A stir reaches the session's chance alone, never the
+// plan's generators, so the world's layout never moves.
 
 using Engine;
 
@@ -7,6 +9,12 @@ namespace Game.Sim;
 
 public static class Luck
 {
+    /// <summary>The salt a stir is mixed in with.</summary>
+    public const int StirSalt = 0x5717;
+
+    /// <summary>A random state with a stir mixed in: for a given stir, each state gives another.</summary>
+    public static uint Stirred(uint state, uint stir) => Hash.Bits(unchecked((int)state), unchecked((int)stir), StirSalt);
+
     /// <summary>A count from least to most, both kept: drawn from the session's chance only when they differ.</summary>
     public static int Count(Mulberry32 random, int least, int most) => most <= least ? least : random.Between(least, most);
 }

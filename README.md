@@ -18,7 +18,9 @@ The game starts at its title: Continue goes on with the world you played last, N
 it a name and a seed, or keep the ones offered). Your world is saved as you play, every 45 seconds, when you
 pause, when you leave for the title and when you close the window. It is kept in `%APPDATA%\sandbox` on Windows
 and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--continue` skips the title;
-`--seed n` plays a fresh world of that seed at once that is never saved.
+`--seed n` plays a fresh world of that seed at once that is never saved. Each time a world is opened, fresh luck
+is stirred in, so a fight lost is not the same fight when you load again; `--exact` opens it exactly as it was
+saved, and the world's `luck.txt` says each opening's stir, for `--stir n` to play it again.
 
 - W A S D walks. The pointer aims. The left button uses what is held. 1 to 0 and the wheel choose the slot.
 - Tab opens your inventory. Click a stack to lift it and click a slot to put it down; the right button takes
@@ -30,7 +32,7 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
   levels up crafting, shown on the Skills tab.
 - Your health is the hearts at the top left; the droplets beneath are your Glow.
 - Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`,
-  `/go`, `/glow`). `/go mossdeep` or `/go cinderways` takes you to a biome of the ring past the rimstone,
+  `/go`, `/felt`, `/glow`). `/felt` says which biome the place you stand in feels like, and what could come there. `/go mossdeep` or `/go cinderways` takes you to a biome of the ring past the rimstone,
   `/go shrine`, `/go gate`, `/go barrow` or `/go warren` to the nearest of those structures, `/go -83 112` to
   open ground near a place given in tiles, and `/go start` brings you back. `/find barrow` says where the
   nearest is.
@@ -45,7 +47,8 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
 - Cut roots with the pick for wood, and take up loose stones even with bare hands. Six wood and two stone make
   a workbench; at it, two wood and three stone make a stone pick, which breaks stone.
 - Something lives behind the fence to the east. It cannot get out until you take a fence down.
-- Three doors lead out into the dark. Set torches as you go.
+- Three doors lead out into the dark. Set torches as you go. Creatures come of themselves in the dark, never
+  on a lit tile or in a lit room you have closed: in the first area after a couple of minutes, sooner in the ring.
 
 ## To read
 
