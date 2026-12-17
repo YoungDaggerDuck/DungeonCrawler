@@ -75,8 +75,9 @@ so the review history is kept with the code.
 **The owner's review pack.** What only the owner can judge (pictures, sounds, names, numbers by feel, keys)
 is gathered, not sent piecemeal. When a batch of milestones is done, the lead sends one summary that lists every
 item waiting for the owner's eye, milestone by milestone. Each item has its file (a picture, a render) and the
-question in a line, so that nothing is missed. Early pictures may be sent as work goes on, but the summary is
-what counts. Each milestone keeps its list in `docs/work/<id>/owner.md`.
+question in a line, so that nothing is missed. Nothing is sent early: the owner's word (17 December 2026) is one
+summary when the batch is done, with everything for their review and the progress at once. Until then the lead's
+replies are a line or two. Each milestone keeps its list in `docs/work/<id>/owner.md`.
 
 The builder and the reviewer stay the same for the whole milestone where they can, and are spoken to again
 rather than started anew, because they already know it. When one cannot be reached (a session that restarted
