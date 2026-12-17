@@ -5,7 +5,7 @@
 // changes nothing of what happens. What it decides it posts to the mixer as an order (Engine.Audio's Mixer),
 // which plays it on its own thread; with no mixer (no device), it decides and posts nothing.
 // It also chooses the music, by place: the title's song on the title, the felt biome's in a world (Music.cs), and
-// plays what places give of themselves (Soundscape.Ambient.cs).
+// plays what places give of themselves (Soundscape.Ambient.cs) and what creatures say of themselves (Soundscape.Calls.cs).
 // It makes nothing as it hears: the handler is made once, the names are looked up, the orders are structs.
 
 using Engine;
@@ -53,6 +53,7 @@ public sealed partial class Soundscape
         random = new Mulberry32(seed);
         heard = Heard;
         ResolveAmbience();
+        ResolveCalls();
     }
 
     public SoundBank Bank => bank;

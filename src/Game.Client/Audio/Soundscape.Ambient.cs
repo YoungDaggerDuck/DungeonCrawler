@@ -70,20 +70,23 @@ public sealed partial class Soundscape
         }
     }
 
-    // A session listened to afresh: scanned at its next frame, its lines' counts forgotten.
+    // A session listened to afresh: scanned at its next frame, its lines' counts forgotten, its calls counted from now.
     void ForgetAmbience()
     {
         scanLeft = 0;
+        listened = 0;
         Array.Clear(counts);
     }
 
     /// <summary>
-    /// A frame's real seconds go by: the tiles within hearing are scanned when it is time, and each line whose wait is
-    /// over may play. Nothing with no session listened to. It changes nothing and makes nothing.
+    /// A frame's real seconds go by: the tiles within hearing are scanned when it is time, each line whose wait is over
+    /// may play, and creatures whose call came round call (Soundscape.Calls.cs). Nothing with no session listened to.
+    /// It changes nothing and makes nothing.
     /// </summary>
     public void Frame(double seconds)
     {
         if (session == null) return;
+        HearCalls(seconds);
         scanLeft -= seconds;
         if (scanLeft <= 0)
         {

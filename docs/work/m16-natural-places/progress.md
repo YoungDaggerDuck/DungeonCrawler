@@ -2,7 +2,7 @@
 
 ## Now
 
-Step 16 done; step 17 next.
+Step 17 done; step 18 next.
 
 ## Done
 
@@ -164,9 +164,16 @@ Step 16 done; step 17 next.
   `ABeatTriesAtMostThreePlacesAndOneAimedAndFloodsAtMostOnce`); `SpawnTableTests` checks the place lines. Tests 46–48
   (`CritterSpawnTests`), mutations of the crowd, the purse and the aim each caught. Decision 0074 continued.
 
+- **Step 17.** Critters' pictures and call: the motewing's second frame (wings up) in three facings; `CreatureArt.Frames`,
+  `FrameAt` (6 beats a second, by id), `Lift` (a motewing hovers 5 px and bobs 1.5; a mudhop moving hops 3 px every
+  0.4 s); `ArtLibrary.Creature` takes a frame; `Scene` asks both; the lab shows every frame. `call.mudhop` (two pulsed
+  croaks, 0.52 s, −17 dB peak; its waveform looked at); `CreatureKind.Call` set for the mudhop; `SoundNames` takes calls;
+  `Soundscape.Calls.cs` hears each one within hearing once a wait of 6 to 14 s by its id. Test 49 as two
+  (`CritterArtTests`). Decision 0074 accepted.
+
 ## Next
 
-Step 17: critters' pictures and call.
+Step 18: what comes back.
 
 ## Open questions for the lead
 

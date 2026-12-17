@@ -6,6 +6,10 @@
 // 0074), a motewing and a mudhop, are specks beside it: a few pixels each, as small things are. Its green is far from the clay of
 // the floor, and its eyes are the first thing seen of it.
 //
+// A creature may have frames by the clock (Frames, FrameAt): the motewing's wings beat, open and raised. How high over
+// its shadow a creature is drawn is here too (Lift): a motewing hovers and bobs, each out of step by its id, and a mudhop
+// that moves goes in small hops. Both are the clock's alone, so nothing is kept.
+//
 // A creature may wear another's figure (CreatureKind.Figure) in tints of its own: its shape is its figure's
 // rows, and its palette is the one kept under its own name. The cinderback wears the mossback's, with a shell of
 // cinders and embers where the moss was (decision 0049).
@@ -53,10 +57,20 @@ public static class CreatureArt
         ["mudhop"] = MudhopPal,
     };
 
-    // A motewing, wings open, seen from in front, from the side (wings raised over its back) and from behind.
+    // A motewing, wings open, seen from in front, from the side (wings raised over its back) and from behind; then the
+    // same with its wings beaten up, its body where it was.
     static readonly string[] MotewingFront = [".W...W.", "WwW.WwW", "WwvbvwW", ".wvbvw.", "..vBv..", "...b..."];
     static readonly string[] MotewingSide = ["..WW...", ".WwwW..", ".Wwvw..", "..vwv..", ".bBBbB.", "......."];
     static readonly string[] MotewingBack = [".v...v.", "WwW.WwW", "WwwbwwW", ".wvbvw.", "..vbv..", "...b..."];
+    static readonly string[] MotewingFrontUp = [".WW.WW.", ".Ww.wW.", "..wbw..", "..vbv..", "..vBv..", "...b..."];
+    static readonly string[] MotewingSideUp = [".......", "..WW...", ".WwwW..", ".wwvwv.", ".bBBbB.", "......."];
+    static readonly string[] MotewingBackUp = [".vW.Wv.", ".Ww.wW.", "..wbw..", "..vbv..", "..vbv..", "...b..."];
+
+    /// <summary>A motewing's wing beats a second (each open, then up), and how high it hovers over its shadow and how far it bobs, in pixels.</summary>
+    public const double WingBeats = 6, HoverHigh = 5, HoverBob = 1.5;
+
+    /// <summary>A mudhop's hops while it moves: how far apart in seconds, and how high, in pixels.</summary>
+    public const double HopEvery = 0.4, HopHigh = 3;
 
     // A mudhop, squat and round, seen from in front, from the side and from behind.
     static readonly string[] MudhopFront = [".E....E.", "eGGLLGGe", "gGLLLLGg", "gGYYYYGg", ".gGYYGg.", "g.g..g.g"];
@@ -124,17 +138,45 @@ public static class CreatureArt
         return new Picture(colour, colour.Width / 2, colour.Height, glow) { ShadowWidth = 12 };
     }
 
-    /// <summary>The picture of a creature by its kind: its figure's shape, in its own palette.</summary>
-    public static Picture Paint(ushort kind, Facing facing)
+    // The figure a creature wears: its own, or another's by name.
+    static string FigureOf(ushort kind)
     {
         CreatureKind creature = Creatures.Of(kind);
-        string figure = creature.Figure.Length > 0 ? creature.Figure : creature.Name;
+        return creature.Figure.Length > 0 ? creature.Figure : creature.Name;
+    }
+
+    /// <summary>How many frames a creature's picture has: two for the motewing's wings, one for the rest.</summary>
+    public static int Frames(ushort kind) => FigureOf(kind) == "motewing" ? 2 : 1;
+
+    /// <summary>A creature's frame at a time of the clock, in seconds: its wings beat WingBeats a second, out of step by its id.</summary>
+    public static int FrameAt(ushort kind, double clock, int id) => Frames(kind) == 1 ? 0 : (int)Math.Floor(clock * WingBeats * 2 + id * 0.37) & 1;
+
+    /// <summary>
+    /// How high over its shadow a creature is drawn at a time of the clock, in pixels, by its id and whether it moved
+    /// this tick: a motewing hovers and bobs; a mudhop that moves hops; anything else stands on the ground.
+    /// </summary>
+    public static double Lift(ushort kind, double clock, int id, bool moving) => FigureOf(kind) switch
+    {
+        "motewing" => HoverHigh + HoverBob * Math.Sin(clock * 2.3 + id * 1.7),
+        "mudhop" when moving => HopHigh * Math.Sin(Math.PI * Fraction(clock / HopEvery + id * 0.29)),
+        _ => 0,
+    };
+
+    static double Fraction(double x) => x - Math.Floor(x);
+
+    /// <summary>The picture of a creature by its kind: its figure's shape, in its own palette, in a frame of its own.</summary>
+    public static Picture Paint(ushort kind, Facing facing, int frame = 0)
+    {
+        CreatureKind creature = Creatures.Of(kind);
+        string figure = FigureOf(kind);
         if (!Palettes.TryGetValue(creature.Name, out IReadOnlyDictionary<char, Rgba>? pal))
             throw new ArgumentException($"There is no palette for the creature '{creature.Name}'.");
+        if (frame < 0 || frame >= Frames(kind)) throw new ArgumentOutOfRangeException(nameof(frame), $"The creature '{creature.Name}' has {Frames(kind)} frames.");
         return figure switch
         {
             "mossback" => Mossback(facing, pal),
-            "motewing" => Small(MotewingFront, MotewingSide, MotewingBack, facing, pal, 5),
+            "motewing" when frame == 0 => Small(MotewingFront, MotewingSide, MotewingBack, facing, pal, 5),
+            "motewing" => Small(MotewingFrontUp, MotewingSideUp, MotewingBackUp, facing, pal, 5),
             "mudhop" => Small(MudhopFront, MudhopSide, MudhopBack, facing, pal, 7),
             _ => throw new ArgumentException($"There is no figure '{figure}' for the creature '{creature.Name}'."),
         };

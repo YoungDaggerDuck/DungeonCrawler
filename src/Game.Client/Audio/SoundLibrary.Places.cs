@@ -1,6 +1,7 @@
 // The sounds of natural places (SoundLibrary.cs is the hub; decision 0075): grass underfoot, what is leafy
 // picked, a bough struck, and what places give of themselves with no one doing anything (Game.Content's Ambience):
-// wind over grass under the sky, birds far off and in the boughs, leaves rustling, still water lapping. Each is laid
+// wind over grass under the sky, birds far off and in the boughs, leaves rustling, still water lapping; and a mudhop's
+// call (decision 0074), which the soundscape hears from each one within hearing now and then. Each is laid
 // from the gestures there are; a long one is a swell, so that two of a kind overlapping are the bed of a place.
 // Each ambient sound's tape is no longer than its most voices times its shortest wait (SoundTests).
 
@@ -22,6 +23,7 @@ public static partial class SoundLibrary
         new("bird.song", 4, BirdSong, Stray: 1, Most: 1, What: "a bird in the boughs near by: a short bright phrase (heard of itself)"),
         new("rustle.bough", 3, RustleBough, Stray: 1.5, Most: 1, What: "leaves rustling in the boughs (heard of itself)"),
         new("lap.water", 4, LapWater, Stray: 1.5, Most: 2, What: "still water lapping at a bank: a low wash and a soft plop (heard of itself)"),
+        new("call.mudhop", 4, CallMudhop, Stray: 1, Most: 3, What: "a mudhop on a bank calling: two low, throaty croaks, the second higher (heard of itself)"),
     ];
 
     static Tape StepGrass(Mulberry32 h)
@@ -136,5 +138,29 @@ public static partial class SoundLibrary
             Ting(t, 0.88, 960 * h.Between(0.9, 1.15), 0.02, 0.08);
         }
         return t.Peak(-20);
+    }
+
+    // A croak: a quick train of low knocks with a throaty ring, swelling and falling, which the ear hears as one buzzing
+    // note. Two of them, the second a little higher and shorter, and now and then a third, lower.
+    static void Croak(Tape t, double at, double hz, double length, double gain)
+    {
+        const double Pulse = 0.022;
+        int pulses = Math.Max(3, (int)(length / Pulse));
+        for (int i = 0; i < pulses; i++)
+        {
+            double f = i / (double)(pulses - 1);
+            double swell = f < 0.35 ? 0.4 + f / 0.35 * 0.6 : 1 - (f - 0.35) / 0.65 * 0.7;
+            Knock(t, at + i * Pulse, hz * (1 + 0.04 * f), 0.018, gain * swell, (1, 1, 1), (2.1, 0.45, 0.6), (3.3, 0.2, 0.4));
+        }
+    }
+
+    static Tape CallMudhop(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        double hz = 340 * h.Between(0.9, 1.1);
+        Croak(t, 0, hz, h.Between(0.15, 0.2), 0.7);
+        Croak(t, h.Between(0.26, 0.32), hz * 1.12, h.Between(0.1, 0.14), 0.6);
+        if (h.Below(3) == 0) Croak(t, 0.52, hz * 0.94, 0.12, 0.45);
+        return t.Peak(-17);
     }
 }

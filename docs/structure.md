@@ -732,9 +732,11 @@ with a random source of its own, and posts to the mixer. The library (`SoundLibr
 each name sounds. A test reads the names both ways; another plays with and without a listener and compares the
 world's hash. What a place gives of itself, with no one doing anything, is a line of a content table too
 (`Ambience`), but the simulation never says it: the soundscape scans the tiles within hearing on real time and plays
-each line at most once a wait (`Soundscape.Ambient.cs`), so the world is the same heard or not.
+each line at most once a wait (`Soundscape.Ambient.cs`), so the world is the same heard or not. A creature's call
+is a field of its kind, heard the same way: once a wait by its id, kept nowhere (`Soundscape.Calls.cs`).
 Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`, `Ambience.cs`,
-`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, decisions 0042 and 0075.
+`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, `CritterArtTests.cs`, decisions
+0042, 0074 and 0075.
 
 ### A song is text, checked as it loads, played as it goes
 

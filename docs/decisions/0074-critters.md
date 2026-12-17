@@ -1,8 +1,8 @@
 # 0074: Critters
 
-- **Status:** begun (milestone 16, step 15: critters in the simulation; step 16: how they come, the director's two
-  changes); their pictures and call follow in step 17. Their names, how many there are and whether they may be
-  caught are the owner's
+- **Status:** accepted (milestone 16, step 15: critters in the simulation; step 16: how they come, the director's two
+  changes; step 17: their pictures and call). Their names, how many there are, how they look and sound, and whether
+  they may be caught are the owner's
 - **Date:** 2026-12-17
 
 ## Context
@@ -63,6 +63,25 @@ As m14 built it, the director could not keep a small place alive, for two reason
   in 2 filled the meadow with ten wings (the whole purse) and one in 8 left it empty one walk in five. Without the
   aimed try, the meadow was found alive 72 times in 200 and the pond 17.
 
+### Their pictures and call (step 17)
+
+- **Pictures.** Each has three facings, as every creature has (`CreatureArt`): the motewing about 7 by 6, pale wings
+  with a warm edge over a small brown body; the mudhop about 8 by 6, an olive back lit on top and a pale belly. The
+  motewing has **two frames**, wings open and beaten up, its body where it was (`CreatureArt.Frames`, `FrameAt`:
+  `WingBeats` 6 a second, out of step by its id); `ArtLibrary.Creature` takes a frame. The art lab shows every frame,
+  unscored: the references' creatures are figures, and these are specks.
+- **Height by the clock** (`CreatureArt.Lift`, asked by `Scene`): a motewing hovers `HoverHigh` (5) pixels over its
+  shadow and bobs `HoverBob` (1.5) either way, out of step by its id; a mudhop that moved this tick goes in arcs
+  `HopHigh` (3) high, `HopEvery` (0.4 s) apart, and one standing is on the ground. Nothing is kept: the clock, the id
+  and whether the body moved are all it reads.
+- **A call** (`CreatureKind.Call`; the mudhop's `call.mudhop`: two low, pulsed croaks, the second higher, half a second
+  long). It is the client's, as the ambience is (decision 0075): `Soundscape.Calls.cs` hears each creature with a call
+  that is within hearing once a wait of its own, `CallShortest` to `CallLongest` (6 to 14) seconds of real time, at a
+  point in that wait of its own, both from its id alone (`CallWait`). So it never calls oftener than its wait, two side
+  by side are out of step, and nothing is kept or drawn for it; it is heard from its side at its distance's strength
+  times `CallLevel` (0.7), and not under `AmbientFloor`. The simulation says nothing and draws nothing for it.
+  `SoundNames` takes every creature's call, so the library and the table are read both ways.
+
 ## Consequences
 
 - `CritterTests`: a sword swung through a motewing lands nothing; a mudhop beside the player for a minute stays idle;
@@ -78,6 +97,11 @@ As m14 built it, the director could not keep a small place alive, for two reason
 - m14's tests changed as the plan named them: the most roaming is counted by purse
   (`SpawningTests.HowOftenTheyComeToAPlayerStandingStill`), the cost test counts the aimed try, and the game's lines
   bring critters only on their places' grounds (`TheGamesLinesBringTheirCreaturesWhereTheySay`).
+- `CritterArtTests`: every creature has its three facings in every frame, with hard edges, and a frame it has not is
+  refused; the motewing's two frames differ; it hovers 3.5 to 6.5 pixels up and its wings change 120 times in ten
+  seconds, out of step with another's; a mudhop standing is on the ground and moving hops no higher than 3; a mudhop
+  within hearing calls once a wait (15 times in 120 s at a wait of 8.2 s), one past hearing never, no voice gives
+  way, the session's hash and chance are untouched, and frames of it make nothing.
 - A player standing still near a place may see the critters' whole purse come there (seed 1 by mossdeep's meadow: 12
   in five minutes) and stay, since they are let go only past 48 tiles. The crowd keeps them spread. Whether that is too
   many is the owner's to judge.

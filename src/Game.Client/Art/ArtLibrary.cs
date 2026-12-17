@@ -22,7 +22,7 @@ public sealed class ArtLibrary
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(string Look, Facing Facing, bool Mirrored), PixelCanvas> figures = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
-    readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored), Picture> creatures = [];
+    readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, int Frame), Picture> creatures = [];
     readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
     readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
     readonly Dictionary<string, PixelCanvas> marks = [];
@@ -81,19 +81,19 @@ public sealed class ArtLibrary
         return picture;
     }
 
-    /// <summary>A creature, in one of its three facings. A sideways one faces east unless it is mirrored.</summary>
-    public Picture Creature(ushort kind, Facing facing, bool mirrored = false)
+    /// <summary>A creature, in one of its three facings and one of its frames (CreatureArt.Frames). A sideways one faces east unless it is mirrored.</summary>
+    public Picture Creature(ushort kind, Facing facing, bool mirrored = false, int frame = 0)
     {
-        if (!creatures.TryGetValue((kind, facing, mirrored), out Picture? picture))
+        if (!creatures.TryGetValue((kind, facing, mirrored, frame), out Picture? picture))
         {
-            if (!mirrored) picture = CreatureArt.Paint(kind, facing);
+            if (!mirrored) picture = CreatureArt.Paint(kind, facing, frame);
             else
             {
-                Picture unmirrored = Creature(kind, facing);
+                Picture unmirrored = Creature(kind, facing, frame: frame);
                 picture = new Picture(Sprites.Mirrored(unmirrored.Colour), unmirrored.Width - 1 - unmirrored.OriginX, unmirrored.OriginY,
                     unmirrored.Glow == null ? null : Sprites.Mirrored(unmirrored.Glow)) { ShadowWidth = unmirrored.ShadowWidth };
             }
-            creatures[(kind, facing, mirrored)] = picture;
+            creatures[(kind, facing, mirrored, frame)] = picture;
             Painted++;
         }
         return picture;

@@ -71,13 +71,17 @@ public sealed class Scene(ArtLibrary art)
         {
             // A dying creature flickers out.
             if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) continue;
+            // Its frame and how high it is drawn are the clock's (CreatureArt): a motewing's wings beat as it hovers, a
+            // mudhop hops while it moves.
+            int frame = CreatureArt.FrameAt(mob.Kind.Id, session.Clock, mob.Id);
             Picture picture = mob.Heading switch
             {
-                Heading.South => art.Creature(mob.Kind.Id, Facing.Front),
-                Heading.North => art.Creature(mob.Kind.Id, Facing.Back),
-                Heading.East => art.Creature(mob.Kind.Id, Facing.Side),
-                _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true),
+                Heading.South => art.Creature(mob.Kind.Id, Facing.Front, frame: frame),
+                Heading.North => art.Creature(mob.Kind.Id, Facing.Back, frame: frame),
+                Heading.East => art.Creature(mob.Kind.Id, Facing.Side, frame: frame),
+                _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true, frame: frame),
             };
+            bool moving = mob.Body.X != mob.PreviousX || mob.Body.Y != mob.PreviousY;
             bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
             Movers.Add(new Mover
             {
@@ -85,7 +89,7 @@ public sealed class Scene(ArtLibrary art)
                 OriginX = picture.OriginX, OriginY = picture.OriginY,
                 X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH,
                 // It rears up as it winds up for a blow: the warning.
-                H = mob.WindingUp ? 3 : 0,
+                H = mob.WindingUp ? 3 : CreatureArt.Lift(mob.Kind.Id, session.Clock, mob.Id, moving),
                 Order = 3, Id = mob.Id, ShadowWidth = picture.ShadowWidth,
             });
         }

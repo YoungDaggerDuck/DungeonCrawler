@@ -244,11 +244,13 @@ public static partial class Subjects
         // its shape is scored through the figure it wears. A critter is shown too.
         foreach (CreatureKind creature in Creatures.All.Where(c => c.Id != Creatures.None))
             foreach (Facing facing in Enum.GetValues<Facing>())
-            {
-                var subject = new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true };
-                // A critter (decision 0074) is a speck beside the references' figures: held to the rules and shown.
-                subjects.Add(creature.Figure.Length > 0 || creature.Critter ? Shown(subject) : subject);
-            }
+                for (int frame = 0; frame < CreatureArt.Frames(creature.Id); frame++)
+                {
+                    string name = $"{creature.Name}-{facing.ToString().ToLowerInvariant()}{(frame > 0 ? $"-{frame + 1}" : "")}";
+                    var subject = new Subject(name, "creatures", "sprite", art.Creature(creature.Id, facing, frame: frame).Colour) { Ours = true };
+                    // A critter (decision 0074) is a speck beside the references' figures: held to the rules and shown.
+                    subjects.Add(creature.Figure.Length > 0 || creature.Critter ? Shown(subject) : subject);
+                }
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
         subjects.AddRange(Interface(art));
