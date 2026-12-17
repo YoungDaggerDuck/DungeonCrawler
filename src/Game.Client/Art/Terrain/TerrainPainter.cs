@@ -25,6 +25,7 @@
 // This file is the hub: reading the tiles round a rectangle once, so that the painting never asks the world,
 // and the distances the edges are measured with.
 //   TerrainPainter.Ground.cs   the ground, pits, the shadows of walls, the rubble at a wall's foot, small details
+//   TerrainPainter.Water.cs    still water, by how far it lies from its bank
 //   TerrainPainter.Walls.cs    a wall's picture: the walls' own hub
 //   TerrainPainter.Shape.cs    the shape of rock: rounded corners, the sway of an outline, rows of stones
 //   TerrainPainter.Tops.cs     a wall's top

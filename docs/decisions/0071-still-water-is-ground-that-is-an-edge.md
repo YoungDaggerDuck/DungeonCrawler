@@ -30,9 +30,18 @@ those three: `Cell`, the letters a structure is written in (`Letters`, `Laid`), 
   text maps. They were free: no test map used them as marks.
 - **Its sounds** are the family `water`, silent at a step (no feet stand on it) and to a strike. What it sounds of
   itself, lapping, is the client's ambience (decision 0075).
-- **How it is painted** (`TerrainPainter.Water.cs`, step 11 of the milestone): a `GroundLook` like any ground, with a
-  `WaterLook` beside it for depth by distance to the bank, the north bank's cut edge in its own tones (never `Void`),
-  and still glints. Its first look, in step 1, is plain tones with glints.
+- **How it is painted** (`TerrainPainter.Water.cs`): a `GroundLook` like any ground, holding a `WaterLook`. Water ranks
+  lowest, so every bank bulges over it with its own darker rim, and the shoreline is the curve every meeting of grounds
+  is. Out from that curve a pixel takes its tone by how far it lies from the nearest tile within two that is not water,
+  in eighths of a pixel through the bank's bulge (the shape's table of roots, which reaches two tiles): along a north
+  bank, the bank's rim and shade for two pixels, its cut edge, so the bank stands above the water (never `Void`); a wet
+  line a pixel wide; pale shallows for two to three and a half pixels, as a slow drift says; the body, with the look's
+  patches, grain and glints (its decals, on the body alone); and past `DeepFrom` pixels the deep, the body's patches
+  and grain a tone down. So no tile's square shows in it (`ArtLabTests.WaterIsNeverBlackAndShowsNoGrid`: the lab's
+  repeat is 0 for both). It reads 24 tiles round its own (`TerrainPainter.WaterMeasures`), within `Reads`. Still water
+  is dark and green with few glints; spring water is bright, with broad pale patches and more glints, the sky in it.
+  The spring's glints were thinned from 260 tiles in a thousand to 120: at one a tile, they lay at the tile's pitch
+  and the lab read a grid in them.
 
 ## Why not the liquid layer now
 

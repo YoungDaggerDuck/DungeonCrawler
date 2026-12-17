@@ -34,6 +34,9 @@ public sealed record GroundLook
     public int Patches { get; init; } = 96;
     public int PatchShift { get; init; } = 4;
 
+    /// <summary>For water, its tones by how far out from its bank a pixel lies (TerrainPainter.Water.cs); else nothing.</summary>
+    public WaterLook? Water { get; init; }
+
     /// <summary>Small drawn details, and how many tiles in a thousand carry one.</summary>
     public Decal[] Decals { get; init; } = [];
     public int DecalTiles { get; init; } = 140;

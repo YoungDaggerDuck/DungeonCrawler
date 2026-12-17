@@ -10,6 +10,7 @@ using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
+using Game.Art.Terrain;
 using Game.Client;
 using Game.Content;
 using Game.Gen;
@@ -226,5 +227,46 @@ public static class ArtLabTests
         LabResult result = Lab.Run(Subjects.Ours(frames), Subjects.References());
         Check.That(result.Groups.ContainsKey("cohesive"), "Whole screens are measured.");
         Hold(result);
+    }
+
+    [Test]
+    public static void WaterIsNeverBlackAndShowsNoGrid()
+    {
+        // A wide pool of each water inside a bank of silt, under a rock wall at its north (decision 0071): no pixel of
+        // the water is the black of what is not seen, nor the gloom it fades in through; and the open body, painted by
+        // how far each pixel lies from the bank, shows no tile's square: the lab's repeat is under the rule's bound.
+        foreach ((char letter, string name) in new[] { ('~', "still water"), ('=', "spring water") })
+        {
+            var rows = new string[28];
+            for (int y = 0; y < rows.Length; y++)
+                rows[y] = y < 2 ? new string('#', 28) : y is 2 or 27 ? new string('_', 28) : "_" + new string(letter, 26) + "_";
+            rows[12] = "_" + new string(letter, 6) + "______" + new string(letter, 14) + "_";
+            World world = new TextMap(rows).ToWorld();
+            var ground = new PixelCanvas(28 * Look.TS, 28 * Look.TS);
+            TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 27, 27);
+            uint[] black = [Palette.Void.Packed, .. Palette.Gloom.Select(g => g.Packed)];
+            int water = 0;
+            for (int ty = 0; ty < 28; ty++)
+                for (int tx = 0; tx < 28; tx++)
+                {
+                    if (rows[ty][tx] != letter) continue;
+                    for (int y = 0; y < Look.TS; y++)
+                        for (int x = 0; x < Look.TS; x++)
+                        {
+                            water++;
+                            uint p = ground.GetPacked(tx * Look.TS + x, ty * Look.TS + y);
+                            if (black.Contains(p)) Check.That(false, $"No pixel of {name} is black or gloom, but ({tx}, {ty}) has one.");
+                        }
+                }
+            Check.That(water > 20_000, $"The pool of {name} was painted ({water} pixels).");
+            var body = new PixelCanvas(96, 96);
+            for (int y = 0; y < 96; y++)
+                for (int x = 0; x < 96; x++)
+                    body.SetPixel(x, y, ground.GetPixel(14 * Look.TS + x, 14 * Look.TS + y));
+            Measure repeat = Measures.All.First(m => m.Name == "repeat");
+            double repeated = repeat.Of(new Subject(name, "terrain", "floor", body))!.Value;
+            Console.WriteLine($"    {name}: repeat {repeated:F1} (the bound is {Lab.MostRepeat})");
+            Check.That(repeated < Lab.MostRepeat, $"The body of {name} shows no grid: its repeat {repeated:F1} is under {Lab.MostRepeat}.");
+        }
     }
 }

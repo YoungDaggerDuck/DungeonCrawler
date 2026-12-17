@@ -1,0 +1,81 @@
+// Still water, painted by how far a pixel lies from its bank (decision 0071; the hub is TerrainPainter.cs, the look
+// WaterLook.cs). Water ranks lowest of the grounds, so every bank bulges over it with its own darker rim (OpenTile),
+// and the shoreline is the same curve every other meeting of grounds is. Out from that curve:
+//   the bank's cut edge   along a north bank, the bank's rim and shade for two pixels: the bank stands above the water
+//   the wet line          a pixel wide, darker than the body
+//   the shallows          paler, for two or three pixels, as wide as a slow drift says
+//   the body              the look's tones, patches and grain, where its glints lie (its decals, on the body alone)
+//   the deep              further out than DeepFrom pixels, its patches and grain a tone darker, its edge moved by a drift
+// How far is measured from the pixel's middle to the nearest tile within two that is not water, through the bank's
+// bulge, so no tile's square shows in it. It reads two tiles out and no further (Reads).
+
+using Engine;
+using Engine.Graphics;
+using Game.Content;
+
+namespace Game.Art.Terrain;
+
+public static partial class TerrainPainter
+{
+    /// <summary>How many tiles a pixel of water measures its bank to: those within two of its own, itself left out.</summary>
+    public const int WaterMeasures = 24;
+
+    /// <summary>
+    /// From the middle of the pixel (lx, ly) of a tile to the tile at (ox, oy) from it, each from −2 to 2: in eighths of a
+    /// pixel. To the tile itself it is 0.
+    /// </summary>
+    static int FarDistance(int lx, int ly, int ox, int oy)
+    {
+        int dx = ox < 0 ? 2 * lx + 1 + (-ox - 1) * 2 * TS : ox > 0 ? 2 * TS - 1 - 2 * lx + (ox - 1) * 2 * TS : 0;
+        int dy = oy < 0 ? 2 * ly + 1 + (-oy - 1) * 2 * TS : oy > 0 ? 2 * TS - 1 - 2 * ly + (oy - 1) * 2 * TS : 0;
+        return FarRoot[dx * dx + dy * dy]; // the shape's table, which reaches two tiles (TerrainPainter.Shape.cs)
+    }
+
+    // True for a tile that is water: open ground whose look is water's.
+    static bool IsWater(in Around a, int tx, int ty)
+    {
+        if (a.Wall(tx, ty) != Tiles.None) return false;
+        ushort ground = a.Ground(tx, ty);
+        return ground != Tiles.None && TerrainLooks.Ground(ground).Water != null;
+    }
+
+    // How far the pixel (lx, ly) of a water tile lies from the nearest tile within two that is not water, in eighths.
+    static int Shore(in Around a, int tx, int ty, int lx, int ly)
+    {
+        int nearest = int.MaxValue;
+        for (int oy = -2; oy <= 2; oy++)
+            for (int ox = -2; ox <= 2; ox++)
+            {
+                if ((ox == 0 && oy == 0) || IsWater(a, tx + ox, ty + oy)) continue;
+                nearest = Math.Min(nearest, FarDistance(lx, ly, ox, oy));
+            }
+        return nearest;
+    }
+
+    /// <summary>
+    /// A pixel of water `out` eighths of a pixel out from the curve of its bank (int.MaxValue for none within two tiles),
+    /// `below` eighths under the curving edge of a bank of ground north of it (int.MaxValue for none). `body` is set for
+    /// the body and the deep, where glints may lie.
+    /// </summary>
+    static uint WaterColour(GroundLook look, WaterLook water, ushort material, int @out, GroundLook? northBank, int below, int wx, int wy, out bool body)
+    {
+        body = false;
+        if (northBank != null && below < 18) return Pack(below < 9 ? northBank.Edge : northBank.Shadow);
+        if (@out < 8) return Pack(water.Line);
+        int shallows = 16 + (Wobble.Slow(wx, wy) >> 5) * 2;   // two to three and a half pixels
+        if (@out < 8 + shallows) return Pack(water.Shallow);
+        body = true;
+        int deep = water.DeepFrom * 8 + ((Wobble.Drift(wx, wy) - 128) >> 2);
+        return @out >= deep ? DeepColour(look, water, material, wx, wy) : GroundColour(look, material, wx, wy);
+    }
+
+    // The deep: the body's patches and grain a tone down, the deep's own tone below its darkest.
+    static uint DeepColour(GroundLook look, WaterLook water, ushort kind, int wx, int wy)
+    {
+        int drift = Noise.Lattice(wx, wy, look.PatchShift, 0x6A0 + kind) * 2 + Noise.Lattice(wx, wy, look.PatchShift - 2, 0x6B0 + kind);
+        int body = drift < look.Patches * 3 ? 0 : 1;
+        int grain = Hash.Below(wx, wy, 0x5BEC, 1000);
+        int tone = grain < look.Grain ? body + 1 : grain < look.Grain * 2 ? body - 1 : body;
+        return Pack(tone < 0 ? water.Deep : look.Tones[tone]);
+    }
+}

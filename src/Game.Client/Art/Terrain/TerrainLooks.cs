@@ -62,19 +62,22 @@ public static class TerrainLooks
         // of (SkyOf below): one material, so no line is drawn between them and their grain runs on across.
         [Tiles.StillWater] = new GroundLook
         {
-            // Dark and green, and still: few glints.
+            // Dark and green, and still: a wet line under the bank, pale green shallows, a mossy body and a plum-teal
+            // deep, with few glints.
             Tones = [Rgba.Hex("#22484b"), Rgba.Hex("#264f50"), Rgba.Hex("#2b5754"), Rgba.Hex("#305e59")],
             Edge = Rgba.Hex("#1f4246"), Shadow = Rgba.Hex("#1c3540"), DeepShadow = Rgba.Hex("#1c2a3a"),
             Grain = 60, Patches = 90, PatchShift = 5, DecalTiles = 90,
             Decals = WaterDecals(Palette.Water[4], Palette.Water[5]),
+            Water = new WaterLook { Line = Palette.Water[1], Shallow = Rgba.Hex("#3b6c60"), Deep = Palette.Water[2], DeepFrom = 12 },
         },
         [Tiles.SpringWater] = new GroundLook
         {
             // Bright and clear, the sky lying in it: a deeper body with broad pale reaches, and more glints.
             Tones = [Rgba.Hex("#1f8a93"), Rgba.Hex("#2a979d"), Rgba.Hex("#35a3a7"), Rgba.Hex("#41aeb0")],
             Edge = Rgba.Hex("#1b7a85"), Shadow = Rgba.Hex("#17606e"), DeepShadow = Rgba.Hex("#154c5c"),
-            Grain = 70, Patches = 190, PatchShift = 5, DecalTiles = 260,
+            Grain = 70, Patches = 190, PatchShift = 5, DecalTiles = 120,
             Decals = WaterDecals(Palette.Spring[4], Palette.Spring[5]),
+            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14 },
         },
         [Tiles.Silt] = new GroundLook
         {

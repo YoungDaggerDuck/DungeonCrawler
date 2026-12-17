@@ -451,6 +451,8 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Still water is ground that is an edge** (decision 0071, `TileKind.Edge`, `Tiles.IsEdge`): feet stop at it as at a
   pit's lip, a shot flies over it, nothing is built on it, and `/go` never lands in it. Whatever asks "is this a pit"
   asks `Tiles.NoFooting(ground)`, never `ground == Tiles.None` alone. The liquid layer stays empty, for liquids that flow.
+  A ground whose look holds a `WaterLook` is painted by how far it lies from its bank, two tiles out at most
+  (`TerrainPainter.Water.cs`).
 - **A gear slot is a slot of the bag** (decision 0034): slots 40 to 48 (`Bag.FirstGear`), each taking only what
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name

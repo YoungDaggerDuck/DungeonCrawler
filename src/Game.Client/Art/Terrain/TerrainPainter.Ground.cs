@@ -8,6 +8,7 @@
 //   ground           its own tile's ground, unless a higher-ranking ground beside it bulges in; darker at
 //                    the rim of a ground that lies over a lower one, and in the shadow of a wall (Shadow)
 //   a pit            dark, with the cut edge of the ground showing along its north side
+//   water            by how far it lies from its bank: a wet line, shallows, its body, its deep (TerrainPainter.Water.cs)
 //
 // Then the small details go on: cracks and stones on plain ground (never the same one in two tiles side by
 // side), and rubble at the foot of a wall's face. Last, an object that lies flat (roots, loose stones, a stump, chips,
@@ -212,7 +213,12 @@ public static partial class TerrainPainter
             | (Stands(a, tx - 1, ty - 1) ? NorthWest : 0) | (Stands(a, tx + 1, ty - 1) ? NorthEast : 0);
         ushort north = a.Ground(tx, ty - 1);
 
-        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None)
+        // Water is painted by how far it lies from its bank, which may be two tiles off (TerrainPainter.Water.cs).
+        WaterLook? water = own == Tiles.None ? null : TerrainLooks.Ground(own).Water;
+        GroundLook? northBank = water != null && a.Wall(tx, ty - 1) == Tiles.None && north != Tiles.None && TerrainLooks.Ground(north).Water == null
+            ? TerrainLooks.Ground(north) : null;
+
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
@@ -262,6 +268,19 @@ public static partial class TerrainPainter
                 GroundLook look = TerrainLooks.Ground(material);
                 // A ground and its open-air kind are one material (decision 0072): one salt, one kind for the details.
                 material = TerrainLooks.Material(material);
+                if (water != null && material == own)
+                {
+                    int shade = walls == 0 ? 0 : Shadow(lx, ly, walls, wx, wy);
+                    if (shade == 0)
+                    {
+                        int shore = Shore(a, tx, ty, lx, ly);
+                        int @out = shore == int.MaxValue ? int.MaxValue : shore - bulge;
+                        int below = northBank == null ? int.MaxValue : (2 * ly + 1) * 4 - bulge;
+                        pixels[at] = WaterColour(look, water, material, @out, northBank, below, wx, wy, out bool body);
+                        what[ly * whatStride + lx] = body ? material : (ushort)(material | Shaded);
+                        continue;
+                    }
+                }
                 int dark = Math.Max(depth < EdgeWidth ? 1 : 0, walls == 0 ? 0 : Shadow(lx, ly, walls, wx, wy));
                 pixels[at] = dark == 0 ? GroundColour(look, material, wx, wy) : Pack(dark == 1 ? look.Edge : dark == 2 ? look.Shadow : look.DeepShadow);
                 what[ly * whatStride + lx] = dark != 0 ? (ushort)(material | Shaded) : material;

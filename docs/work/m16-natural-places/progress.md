@@ -91,9 +91,20 @@ Step 8: felt from the tiles, and the song of daylight.
   decision 0075. `ACutInTheLightIsCaught` shows the three checks fail a hard edge. A meadow's screen is 0 % dark, a
   pond's 97 %. `owner.md` begun. 588 tests.
 
+- **Reported after step 10.** The lead's look: good. Notes for what follows: the meadow is a flat green carpet at game
+  size (give grass long soft patches, taller tufts, clover, a stone, against references 02 and 05, calm); no rays show
+  in the walk (let a still or the path pass a north rim); the film's frames show "Walking is now level n" throughout
+  (clear or avoid it). Steps 11 to 14, then report with what a reviewer should know about the cut.
+- **Step 11.** Water painted: `WaterLook` (line, shallows, deep, `DeepFrom`), `TerrainPainter.Water.cs` (how far a pixel
+  lies from the nearest tile within two that is not water, through the bank's bulge; the north bank's cut edge; the
+  deep with the body's patches a tone down), the plain fast path skipped for water. The shape's `FarRoot` already
+  reached two tiles. The spring's glints thinned to 120 a thousand: at 260 the lab's repeat read 11.9 (glints at the
+  tile's pitch). Decision 0071 complete. Tests 35 (the terrain tests' changes and scattered world hold both waters),
+  36 (`WaterIsNeverBlackAndShowsNoGrid`: repeat 0.0 for both). Silt's look stands from step 1. 589 tests.
+
 ## Next
 
-Stopped after step 10 to report to the lead (the walk filmed and heard). Then step 11: water and silt painted.
+Step 12: what stands.
 
 ## Open questions for the lead
 
