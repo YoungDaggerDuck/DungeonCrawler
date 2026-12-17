@@ -1,0 +1,260 @@
+// Time written down (decision 0065): what changes with time keeps, in its chunk, the tick it is due, and changes on that
+// tick near the player, or as its chunk comes back, exactly the same. These tests play hand-made worlds by test
+// tables of their own, with growths of seconds, so that what is tested is the system and not the owner's numbers:
+// a thing changes on the tick it is due and not before, within its line's range; a chain long overdue fires in order
+// at once, each due counted from the last; a timer goes when its tile is changed by anything else; what a chunk does
+// as it comes back is bounded by what is in it; a table that will not do is refused; and a chunk that comes back is up
+// to date before anything acts in it.
+
+using Engine.Testing;
+using Game.Content;
+using Game.Gen;
+using Game.Sim;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class GrowthTests
+{
+    const int TS = World.TS;
+
+    // A room of earth: the player at '@', stones to be laid at 'o''s neighbours by the tests.
+    static readonly TextMap Room = new(
+        "################",
+        "#..............#",
+        "#.@............#",
+        "#..............#",
+        "#..............#",
+        "################");
+
+    static WorldTables With(params GrowthRule[] lines) => WorldTables.Game with { Growths = lines };
+
+    static GrowthRule Line(string tile, string becomes, double after, double within) => new() { Tile = tile, Becomes = becomes, After = after, Within = within };
+
+    static Chunk ChunkOf(Play play, int x, int y) => play.World.ChunkAt(x, y)!;
+
+    static TileTimer? TimerOf(Play play, int x, int y, TileLayer layer = TileLayer.Object) =>
+        ChunkOf(play, x, y).TimerAt(Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1)), layer);
+
+    static ushort ObjectAt(Play play, int x, int y) => play.World.GetTile(TileLayer.Object, x, y);
+
+    // Stands the player ten chunks east of the room, where there is no world, and steps until the room is put away.
+    static void GoFar(Play play)
+    {
+        play.Stand(10 * Chunk.Size + 0.5, 2.5).Step(GameSession.Tick);
+        Check.That(play.World.GetChunk(0, 0) == null, "Far away, the room's chunk is put away.");
+    }
+
+    [Test]
+    public static void AThingChangesOnTheTickItIsDueAndNotBefore()
+    {
+        Play play = new Play(Room, tables: With(Line("loose-stones", "roots", 10, 20))).Step(1);
+        GrowthLine line = play.Session.GrowthRules.For(Tiles.LooseStones)!;
+        Check.Equal((600L, 600L), (line.AfterTicks, line.SpanTicks), "Ten to twenty seconds are 600 ticks and 600 more.");
+
+        long laid = play.Session.TickNo;
+        play.World.SetTile(TileLayer.Object, 5, 2, Tiles.LooseStones);
+        TileTimer timer = TimerOf(play, 5, 2) ?? throw new InvalidOperationException("Laid, the stones have a timer.");
+        Check.That(timer.Due - laid is >= 600 and <= 1200, $"They are due 10 to 20 s after they were laid: {timer.Due - laid} ticks.");
+        Check.Equal(laid + line.Ticks(timer.Lot), timer.Due, "Their due tick is the tick they were laid and what their lot gives.");
+        while (play.Session.TickNo < timer.Due - 1) play.Session.Step();
+        Check.Equal(Tiles.LooseStones, ObjectAt(play, 5, 2), "The tick before they are due, they are stones still.");
+        play.Session.Step();
+        Check.Equal(Tiles.Roots, ObjectAt(play, 5, 2), "On the tick they are due, they are roots.");
+        Check.That(TimerOf(play, 5, 2) == null && play.Session.Growth.Fired == 1, "Roots have no line here: nothing more is timed, and one timer fired.");
+
+        // Drawn again and again, the times fall all over the line's range, and never outside it.
+        var times = new List<long>();
+        for (int i = 0; i < 400; i++)
+        {
+            play.World.SetTile(TileLayer.Object, 7, 3, Tiles.LooseStones);
+            times.Add(TimerOf(play, 7, 3)!.Value.Due - play.Session.TickNo);
+            play.World.SetTile(TileLayer.Object, 7, 3, Tiles.None);
+        }
+        Check.That(times.All(t => t is >= 600 and <= 1200), "Every time is within the line's range.");
+        Check.That(times.Min() < 630 && times.Max() > 1170 && times.Distinct().Count() > 300,
+            $"And they are spread over it, from {times.Min()} to {times.Max()} ticks, {times.Distinct().Count()} of 400 different.");
+        Check.That(TimerOf(play, 7, 3) == null, "Taken away, the stones' timer goes with them.");
+    }
+
+    [Test]
+    public static void ALongOverdueChainFiresInOrderInOneStep()
+    {
+        WorldTables chain = With(Line("loose-stones", "roots", 10, 10), Line("roots", "glowcap", 20, 20), Line("glowcap", "torch", 1000, 1000));
+        ulong[] ends = new ulong[2];
+        foreach (bool away in new[] { true, false })
+        {
+            Play play = new Play(Room, tables: chain).Step(1);
+            // Three tiles laid half a second apart, the later ones further west: by when they are due, not by place.
+            long first = play.Session.TickNo;
+            (int X, int Y)[] laid = [(12, 2), (8, 2), (4, 4)];
+            foreach (var (x, y) in laid)
+            {
+                play.World.SetTile(TileLayer.Object, x, y, Tiles.LooseStones);
+                play.Step(0.5);
+            }
+            if (away) GoFar(play);
+            play.Step(50);
+            var changes = new List<(long Tick, int X, int Y, ushort After)>();
+            play.World.TileChanged += c => changes.Add((play.Session.TickNo, c.X, c.Y, c.After));
+            if (away)
+            {
+                play.Stand(2.5, 2.5).Step(GameSession.Tick);
+                Check.That(play.World.GetChunk(0, 0) != null, "Home again, the room's chunk is back.");
+                long back = play.Session.TickNo;
+                Check.That(changes.Count == 6 && changes.All(c => c.Tick == back), $"As it comes back, its six firings are done in one tick: {changes.Count}.");
+                (int X, int Y, ushort After)[] order =
+                [
+                    (12, 2, Tiles.Roots), (8, 2, Tiles.Roots), (4, 4, Tiles.Roots),
+                    (12, 2, Tiles.Glowcap), (8, 2, Tiles.Glowcap), (4, 4, Tiles.Glowcap),
+                ];
+                Check.That(changes.Select(c => (c.X, c.Y, c.After)).SequenceEqual(order), "In the order they came due, each stones before any roots.");
+                Check.Equal(6, play.Session.Growth.CaughtUp, "Two of each chain's three lines fired as it came back.");
+            }
+            for (int i = 0; i < laid.Length; i++)
+            {
+                TileTimer timer = TimerOf(play, laid[i].X, laid[i].Y) ?? throw new InvalidOperationException("A glowcap here is timed.");
+                Check.Equal(first + 30 * i + 600 + 1200 + 60000, timer.Due,
+                    $"The glowcap at {laid[i]} is due 1,000 s after it grew, which was 20 s after the roots grew, 10 s after the stones were laid: counted from each due tick, not from now.");
+            }
+            ends[away ? 0 : 1] = play.World.GetChunk(0, 0)!.Hash();
+        }
+        Check.Equal(ends[1], ends[0], "The room that was away is, tile for tile and timer for timer, the room that stayed near.");
+    }
+
+    [Test]
+    public static void ATimerGoesWhenItsTileIsChangedByAnythingElse()
+    {
+        Play play = new Play(Room, tables: With(Line("loose-stones", "roots", 10, 20), Line("torch", "glowcap", 10, 20))).Step(1);
+        World world = play.World;
+
+        world.SetTile(TileLayer.Object, 5, 2, Tiles.LooseStones);
+        TileTimer stones = TimerOf(play, 5, 2)!.Value;
+        world.SetTile(TileLayer.Object, 5, 2, Tiles.LooseStones, state: 3);
+        world.SetTile(TileLayer.Ground, 5, 2, Tiles.StoneGround);
+        world.SetTile(TileLayer.Object, 6, 2, Tiles.Roots);
+        Check.Equal<TileTimer?>(stones, TimerOf(play, 5, 2), "A change of the tile's state alone, of another layer or of another tile leaves its timer as it was.");
+        world.SetTile(TileLayer.Object, 5, 2, Tiles.Roots);
+        Check.That(TimerOf(play, 5, 2) == null, "Set to roots, which have no line, the stones' timer goes.");
+        world.SetTile(TileLayer.Object, 5, 2, Tiles.LooseStones);
+        TileTimer again = TimerOf(play, 5, 2)!.Value;
+        Check.That(again.Lot != stones.Lot, "Laid again, they are given a new lot.");
+
+        // Taken up by hand: the timer goes with them.
+        Check.Equal(Strike.Broke, play.Session.Digging.Strike(5, 2, 2), "Bare hands take up loose stones at a stroke.");
+        Check.That(ObjectAt(play, 5, 2) == Tiles.None && TimerOf(play, 5, 2) == null, "Taken, the stones and their timer are gone.");
+
+        // Placed by the player, taken, and placed again: each placing is given a lot of its own.
+        play.Give(Items.Torch, 2).Hold(Items.Torch).PointAt(3, 2).Use().Step(0.1).Use(false).Step(0.1);
+        TileTimer placed = TimerOf(play, 3, 2) ?? throw new InvalidOperationException("A torch placed is timed.");
+        Check.Equal(Strike.Broke, play.Session.Digging.Strike(3, 2, 2), "A torch is taken up at a stroke.");
+        Check.That(TimerOf(play, 3, 2) == null, "And its timer goes with it.");
+        play.Use().Step(0.1).Use(false);
+        TileTimer replaced = TimerOf(play, 3, 2) ?? throw new InvalidOperationException("Placed again, it is timed again.");
+        Check.That(replaced.Lot != placed.Lot, "Placed again, it has a new lot.");
+
+        // Nothing fires on a due that went with its tile: only the torch placed again may have come due by then.
+        int fired = play.Session.Growth.Fired;
+        while (play.Session.TickNo < Math.Max(Math.Max(stones.Due, again.Due), placed.Due)) play.Session.Step();
+        Check.Equal(fired + (replaced.Due <= play.Session.TickNo ? 1 : 0), play.Session.Growth.Fired, "Nothing fires on the due of a timer that went with its tile.");
+        Check.That(play.StepUntil(() => ObjectAt(play, 3, 2) == Tiles.Glowcap, 25), "The torch placed again grows on its own time.");
+    }
+
+    [Test]
+    public static void CatchingUpIsBoundedByWhatIsPlanted()
+    {
+        Play play = new Play(Room, tables: With(Line("loose-stones", "roots", 5, 15), Line("roots", "glowcap", 5, 15), Line("glowcap", "torch", 5, 15))).Step(1);
+        int timers = 0;
+        for (int y = 1; y <= 4; y++)
+            for (int x = 4; x <= 14; x++, timers++)
+                play.World.SetTile(TileLayer.Object, x, y, Tiles.LooseStones);
+        Check.Equal(timers, ChunkOf(play, 4, 1).Timers.Length, $"{timers} tiles are timed.");
+        GoFar(play);
+        int fired = play.Session.Growth.Fired;
+        play.Step(120);
+        Check.Equal(fired, play.Session.Growth.Fired, "While the room is away, nothing of it fires: it costs nothing.");
+        play.Stand(2.5, 2.5).Step(GameSession.Tick);
+        int caught = play.Session.Growth.CaughtUp;
+        Check.That(caught <= timers * GrowthRules.LongestChain, $"As it comes back it fires {caught}, at most its timers times the longest chain ({timers} × {GrowthRules.LongestChain}).");
+        Check.Equal(timers * 3, caught, "Here each of its timers fired its whole chain of three.");
+        Check.That(ChunkOf(play, 4, 1).Timers.Length == 0, "And nothing is left to come due.");
+        fired = play.Session.Growth.Fired;
+        play.Step(30);
+        Check.Equal(fired, play.Session.Growth.Fired, "A room with nothing due costs nothing more.");
+    }
+
+    [Test]
+    public static void AGrowthTableThatWillNotDoIsRefusedWithASentence()
+    {
+        GrowthRule good = Line("loose-stones", "roots", 60, 120) with { On = ["earth-ground"] };
+        _ = new GrowthRules(With(good));
+
+        void Refused(GrowthRule[] lines, string says)
+        {
+            string? sentence = null;
+            try { _ = new GrowthRules(With(lines)); }
+            catch (InvalidOperationException e) { sentence = e.Message; }
+            Check.That(sentence != null && sentence.StartsWith("The growth table will not do: ", StringComparison.Ordinal) && sentence.Contains(says, StringComparison.Ordinal),
+                $"A table whose line {says} is refused with a sentence: {sentence ?? "(none)"}");
+        }
+        Refused([good with { Tile = "mushroom" }], "times 'mushroom', which is no object");
+        Refused([good with { Tile = "none" }], "times 'none', which is no object");
+        Refused([good with { Tile = "stone-wall" }], "times 'stone-wall', which is no object");
+        Refused([good with { Tile = "fence" }], "times 'fence', which blocks");
+        Refused([good with { Becomes = "workbench" }], "becomes 'workbench', which blocks");
+        Refused([good with { Becomes = "loam" }], "becomes 'loam', which is no object");
+        Refused([good with { After = 0 }], "takes less than a tick");
+        Refused([good with { After = -5 }], "takes less than a tick");
+        Refused([good with { After = 0.005, Within = 0.005 }], "takes less than a tick");
+        Refused([good with { Within = 30 }], "which is less than its least");
+        Refused([good with { Within = 90000 }], "takes more than a day of play");
+        Refused([good with { After = double.NaN }], "takes a time that is not a number");
+        Refused([good with { On = ["earth-ground", "lava"] }], "is planted on 'lava', which is no ground");
+        Refused([good with { On = ["stone-wall"] }], "is planted on 'stone-wall', which is no ground");
+        Refused([good, Line("loose-stones", "torch", 10, 20)], "'loose-stones' has two lines");
+        Refused([good, Line("roots", "loose-stones", 10, 20)], "its chain does not end");
+        Refused([good, Line("roots", "glowcap", 10, 20), Line("glowcap", "loose-stones", 10, 20)], "its chain does not end");
+        Check.Equal(GrowthRules.Ticks(0.35), 21L, "0.35 s is 21 ticks, as every wait in the simulation is counted.");
+    }
+
+    [Test]
+    public static void AChunkComingBackIsUpToDateBeforeAnythingActsInIt()
+    {
+        // Stones laid beside the start become roots a minute later. A pick held towards them strikes on the tick the
+        // player stands there again: by a /go after three minutes away, by waking there after dying away, or near.
+        WorldTables minute = With(Line("loose-stones", "roots", 60, 60));
+        foreach (string how in new[] { "near", "/go start", "waking" })
+        {
+            Play play = new Play(Room, tables: minute).Give(Items.WoodPick).Hold(Items.WoodPick).Step(0.2);
+            play.World.SetTile(TileLayer.Object, 3, 2, Tiles.LooseStones);
+            if (how != "near") GoFar(play);
+            play.Step(4 * 60);
+            Check.Equal(how == "near" ? Tiles.Roots : Tiles.None, ObjectAt(play, 3, 2), $"{how}: after four minutes the stones are roots, or away.");
+            var broken = new List<(long Tick, ushort Before)>();
+            play.World.TileChanged += c => { if (c.Layer == TileLayer.Object && c.After == Tiles.None) broken.Add((play.Session.TickNo, c.Before)); };
+            play.PointAt(3, 2).Use();
+            long tick;
+            switch (how)
+            {
+                case "near":
+                    play.Step(GameSession.Tick);
+                    tick = play.Session.TickNo;
+                    break;
+                case "/go start":
+                    Note said = play.Command("/go start");
+                    Check.That(said.Kind == NoteKind.Reply, $"{how}: the player goes home: {said.Text}");
+                    tick = play.Session.TickNo;
+                    Check.Equal(1, play.Session.Growth.CaughtUp, $"{how}: the stones became roots as the chunk came back.");
+                    break;
+                default:
+                    play.Player.Health = 0;
+                    Check.That(play.StepUntil(() => play.World.GetChunk(0, 0) != null, Player.WakesAfter + 1), $"{how}: the player wakes at the start, and the chunk comes back.");
+                    tick = play.Session.TickNo;
+                    break;
+            }
+            Check.That(broken.Count == 1 && broken[0].Tick == tick && broken[0].Before == Tiles.Roots,
+                $"{how}: on the tick the player stands there, the pick strikes roots, as near: {string.Join(", ", broken.Select(b => $"{Tiles.Of(b.Before).Name} at {b.Tick}"))} (the tick is {tick}).");
+            Check.That(play.Session.Drops.All.Any(d => d.Item == Items.Wood) && play.Session.Drops.All.All(d => d.Item != Items.Stone), $"{how}: and wood is what drops.");
+        }
+    }
+}

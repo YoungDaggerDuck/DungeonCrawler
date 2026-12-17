@@ -5,7 +5,7 @@ tests 31 to 46); the brief is `brief.md`. The steps are built in order. Before s
 
 ## Now
 
-Step 1 is done; step 2 (the growth system) is next.
+Steps 1 and 2 are done; step 3 (what a place gives back) is next.
 
 ## Done
 
@@ -29,16 +29,39 @@ Step 1 is done; step 2 (the growth system) is next.
   (`WorldJson.Format` is 3). Mutations: without `Swept.Earlier`, test 32 fails; with records copied even under older
   names, 32a fails. The goldens did not move (test 33).
 
+- Step 2: the growth system. `Content/GrowthRule.cs`, `Growths.cs` (empty until steps 3 and 4 bring the tiles its
+  lines name), `WorldTables.Growths` (none by default; the game's in `Game`); `Sim/GrowthLine.cs`, `GrowthRules.cs`
+  (seconds to whole ticks by the half-tick rule, `Math.Floor` only; refusals with a sentence; a chain at most
+  `LongestChain` 4 and ending); `Sim/Growth.cs` (`Changed` on the one door: a lot from `s.Random`, a state-only change
+  keeps the timer; `Step` after the drops, chunks by place; `CatchUp`; chains from the due tick, `Luck.ChainSalt`;
+  counters `Fired`, `CaughtUp`, `Set`); `GameSession.GrowthRules`, `Growth`; `Keeping.BringBack` catches up;
+  `World.Chunks` is the dictionary's `ValueCollection`, so a tick's walk over it makes nothing. Decision 0065
+  complete; CLAUDE.md ("Long waits are a time written down") and the structure guide's pattern ("A time written down,
+  fired when due, near or as it comes back") written now rather than at step 5, so that each push is true.
+  Tests: `GrowthTests` 34 (`AThingChangesOnTheTickItIsDueAndNotBefore`, with 400 draws spread over the range), 35
+  (`ALongOverdueChainFiresInOrderInOneStep`: six firings in one tick in order of due, the last due counted from the
+  due ticks, and the room away equal to the room near), 36 (`ATimerGoesWhenItsTileIsChangedByAnythingElse`), 37
+  (`CatchingUpIsBoundedByWhatIsPlanted`), 38 (`AGrowthTableThatWillNotDoIsRefusedWithASentence`), 38a
+  (`AChunkComingBackIsUpToDateBeforeAnythingActsInIt`: near, `/go start` and waking, each strikes roots on the tick
+  it stands there), `GrowthCostTests` 38b (`AJumpIntoGrownLandIsBounded`: 4,967 timers in 49 chunks, 14,901 firings
+  as they came back, all three lines of each chain, at most timers × 4; the tick printed, 10 to 72 ms here).
+  `PlayTests.EveryNameInTheTablesIsAnswered` reads the growth table. Mutations: no `CatchUp` in `BringBack` fails 35,
+  37, 38a and 38b; a chain counted from now fails 35. Nothing else moved (the game's table is empty yet). 537 green.
+
 ## Next
 
-- Step 2: the growth system (`GrowthRule`, `Growths`, `WorldTables.Growths`, `GrowthRules`, `Growth`, catching up in
-  `Keeping.BringBack`), tests 34 to 38, 38a, 38b.
 - Step 3: what a place gives back. Step 4: the plant. Step 5: art, film and docs.
 
 ## Decided
 
-- `World.Chunks` is iterated by `Growth.Step` each tick (planned in step 2): it will be given a struct enumerator so
-  that a tick allocates nothing for it.
+- **38b counts and does not time.** The plan says its tick's time is "held under a bound set at three times what it
+  measures"; the lead's brief for this milestone says growth's cost is to be counted, not timed, and on this machine
+  under another reviewer's load the same tick took 10 to 72 ms. The test holds the count (firings at most timers × 4,
+  and exactly timers × 3 for its chains of three) and prints the time.
+- **A test of the longest chain's refusal** (more than four lines) needs six objects that block nothing; until step 3
+  there are four, so step 2 refuses a chain that does not end, and step 3 adds the refusal of one too long.
+- **Tiles written without the door are not timed** (generation, text maps, loading): only a change through the one
+  door sets a timer, and generation lays nothing that has a line. Decision 0065 says so.
 
 ## Open questions for the lead
 

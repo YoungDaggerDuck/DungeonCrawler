@@ -32,7 +32,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   biome) and 0051 (what it may cost); structures with 0052 (laid into letters), 0053 (where they stand) and 0054
   (gates). Milestone 14 follows decisions 0060 (the biome felt at a place), 0061 (the simulation's light, a yes
   or no), 0062 (the spawn director), 0063 (roaming creatures let go, which changes 0026 for them) and 0064 (fresh luck
-  on opening).
+  on opening); milestone 15 decision 0065 (a time written down: timers in chunks, region format 2).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -230,6 +230,15 @@ files that show them. A new pattern is written into it in the same pull request.
   a drop or the session goes into `ThingsJson`/`WorldJson` with a default and into `Hashing`, or
   `SavingTests.SavedLoadedAndPlayedOnIsPlayedStraightThrough` fails. Shots in flight and struck tiles are not
   saved (decision 0024): that test saves only at moments with none.
+- **Long waits are a time written down** (decision 0065). A tile whose kind has a line in the growth table
+  (`Content/Growths.cs`, `WorldTables.Growths`, resolved by `GrowthRules`) keeps in its chunk the tick it is due and
+  its lot (`TileTimer`, `Chunk.Timers`), set by `Growth` when the tile comes through the one door (a lot from the
+  session's `Random`) and dropped by any other change to it; a tile written without the door (generation, a text map,
+  loading) is not timed. `Growth.Step` (after the drops) fires what is due in the chunks in the world, and
+  `Keeping.BringBack` catches a chunk up as it comes back (`Growth.CatchUp`: what is due *before* this tick), before
+  anything acts in it. A chain's next due is counted from the last due, its lot hashed from the last (`Luck.ChainSalt`):
+  a firing draws no chance, so near or away is the same tile for tile and timer for timer. A test of growth plays
+  tables of its own with growths of seconds; count firings (`Growth.Fired`, `CaughtUp`), never time them.
 - **The world is put away** (decision 0026). Chunks more than `Keeping.Loaded` (5) chunks from the player's
   leave the world, with their creatures and drops, and come back as they were; creatures and drops beyond
   `Keeping.Active` (4) are not stepped. A roaming creature (one the director brought) is let go instead: with its

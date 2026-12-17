@@ -614,6 +614,21 @@ Shown by: `src/Game.Sim/Sim/Luck.cs`, `src/Game.Sim/Saves/SavedGame.cs` (`Record
 `src/Engine.Core/Platform/Entropy.cs`, `src/Game.Client/Program/App.cs` (`StirFor`), `Options.cs`,
 `tests/Support/TestLuck.cs`, `tests/Game/LuckTests.cs`, decision 0064.
 
+### A time written down, fired when due, near or as it comes back
+
+What changes with time is a line of a table (`Growths`, `GrowthRule`), resolved once into `GrowthLine`s and refused
+with a sentence (`GrowthRules`). A tile of such a kind keeps, in its chunk, the tick it is due and the lot it was
+drawn (`TileTimer`, `Chunk.Timers`): set by `Growth` as the tile comes through the world's one door, dropped by any
+other change to it, and saved, hashed and kept with the chunk wherever it goes. `Growth.Step` fires what is due in
+the chunks in the world; `Keeping.BringBack`, the one way a chunk comes back, fires what came due while it was away
+(`Growth.CatchUp`) before anything acts in it. A chain's next due is counted from the last due, not from now, and a
+firing draws no chance, so a chunk is the same tile for tile and timer for timer near or away. Nothing is stepped
+while away, and nothing spreads: a timer changes its own tile and reads nothing else. A test of it plays tables of
+its own with growths of seconds.
+Shown by: `src/Game.Sim/Sim/Growth.cs`, `GrowthRules.cs`, `GrowthLine.cs`, `src/Game.Sim/Worlds/TileTimer.cs`,
+`Chunk.cs`, `src/Game.Sim/Content/Growths.cs`, `GrowthRule.cs`, `src/Game.Sim/Sim/Keeping.cs` (`BringBack`),
+`tests/Game/GrowthTests.cs`, `GrowthCostTests.cs`, `TimerTests.cs`, decision 0065.
+
 ### Saved, loaded and played on is played straight through
 
 The session's `Hash` covers everything that decides what happens next (`Hashing.cs`). A scripted run is played

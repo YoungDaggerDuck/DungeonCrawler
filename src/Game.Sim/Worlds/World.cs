@@ -34,7 +34,8 @@ public sealed class World(int seed)
 
     public int ChunkCount => chunks.Count;
 
-    public IEnumerable<Chunk> Chunks => chunks.Values;
+    /// <summary>Every chunk in the world, in no order. A foreach over it makes nothing new: a tick may walk it.</summary>
+    public Dictionary<long, Chunk>.ValueCollection Chunks => chunks.Values;
 
     static long Key(int cx, int cy) => ((long)cx << 32) | (uint)cy;
 

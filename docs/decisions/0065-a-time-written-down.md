@@ -50,10 +50,64 @@ up when it returns"; a due tick for each timed thing does the same, more exactly
   one as such is a few lines in `Unpack` (no count to read) and `RegionFile.Read` (format 1 accepted, its records
   marked), when worlds must be kept (decision 0050, "After the first release").
 
+### What changes with time, and the system that fires it
+
+- **A line of a table** (`Content/GrowthRule.cs`, `Growths.cs`, `WorldTables.Growths`): a timed tile, what it becomes,
+  the least and the most it takes in seconds, and for what is planted the grounds it may go on. The game's lines come
+  with what they time (decisions 0066 and 0067). A test plays tables of its own (`WorldTables.Game with { Growths = … }`).
+- **Resolved once per session, refused with a sentence** (`Sim/GrowthRules.cs`, as `SpawnRules` is: the review's S10):
+  a name that is no object (or no ground, for planting); a timed tile or what it becomes that blocks, so that a timer
+  never traps a body nor closes a way (the review's N5); a time under a tick, a most under the least, or more than a
+  day of play; a tile with two lines; a chain that does not end, or is longer than four lines. Seconds become whole
+  ticks once, as every wait of the simulation does: over when less than half a tick is left.
+- **Set through the one door** (`Sim/Growth.cs`): a tile changed by anything but a firing loses its timer in that
+  layer, and if what it became has a line it is given one: `lot = s.Random.NextUInt()`, `due = TickNo +
+  AfterTicks + (lot × (span + 1) >> 32)`, in whole numbers only. Placing, digging, the console and a test's `SetTile`
+  all come through that door. A change of the tile's state alone keeps its timer. A tile written without the door
+  (generation, a map written as text, loading) is not timed: generation lays nothing that has a line.
+- **Fired on the tick it is due**, in `GameSession.Step` after the drops (the guide's order: drops, growth, effects,
+  spawners): every chunk in the world whose next timer is due (at most 121 looked at, `World.Chunks` walked without
+  making anything), in order of place, and in each its timers in order. A firing writes what the line becomes, marked as
+  its own; if that has a line too, its next due is counted **from the due tick, not from now**, with `lot' =
+  Hash.Bits(lot, 1, Luck.ChainSalt)`, so a timer still due fires in the same step. A firing draws no chance.
+- **Caught up as a chunk comes back** (the review's S9): `Keeping.BringBack`, the one way a chunk comes back (walking,
+  `/go`, waking after dying, opening), asks `Growth.CatchUp` once the chunk and what stood in it are back: every timer
+  due *before* this tick fires, which are exactly those near play would have fired in earlier ticks; one due this very
+  tick is left to this tick's step, as near. So a chunk is up to date before anything else in its tick acts in it: a
+  swing on the tick of a `/go` or a waking strikes what near play would have struck. At opening, `BringBack` runs
+  before the tick is set, so nothing fires then; and a chunk in the world when it was saved had fired all that was due.
+- **Exact, near or away.** A tile's kind at any tick is a function of its timer alone. Nothing reads a neighbour, a
+  light or a body, so nothing depends on the order chunks come back in. A field planted at a tick is, at any later
+  tick, tile for tile and timer for timer the same whether its chunk stayed near or was put away, saved and opened or
+  not. What differs is only when it is seen: away, it changes on the tick its chunk comes back.
+- **Nothing is saved but the timers.** `Growth` keeps nothing of its own (its counters are for tests), so saved,
+  loaded and played on is played straight through with no new field.
+
+### Why a due tick for each thing, and no chunk stamp
+
+- **Exact.** A stamp's catch-up would replay or estimate, and must be capped.
+- **Bounded by what is planted, not by time away**: a chunk catches up at most its timers × 4 firings, however long it
+  was gone. The worst tick is a jump into land grown over: `GrowthCostTests` counts it.
+- **Nothing written for leaving.** A stamp would mark every chunk changed as the player left it, and hold it in
+  memory until the next save; decision 0026 lets an unchanged chunk go at once.
+- **Nothing to put right on opening**: no growing set, no stale stamps, no double catch-up.
+
+### The seam for creatures, later (not built)
+
+- A creature that waits or grows keeps the tick it is due on itself, saved with it as creatures are; put away with its
+  chunk, it comes back and acts on it.
+- A nest or an egg is a timed tile whose line hatches a creature: a field `GrowthRule` can gain (`Hatches`), fired
+  like any other.
+- If a process with no due tick ever needs the time that passed (a herd's numbers), the chunk record has room for a
+  stamp then.
+
 ## Consequences
 
 - An m14 world does not open in this build; the title says an earlier version made it, and the owner begins a new
   world. The pull request's "how to try it" says so.
 - A chunk record grows by a byte when it has no timers, and by 14 bytes a timer.
-- The rest of the decision (what a timer does, catching up, and why no chunk stamp) is written with the growth system
-  that fires them.
+- Laying a timed tile draws from the session's chance, so scripts that cut roots or plant draw more than before
+  (decision 0066 lists the tests whose numbers moved).
+- A tick that brings back many chunks full of overdue timers does all their work at once: about 5 µs a firing here,
+  so a jump into 49 chunks of 5,000 timers (15,000 firings) takes some tens of milliseconds, once. Walking brings
+  back at most a few chunks a tick, and fields are far smaller in play, so this is the worst case, not the usual one.
