@@ -69,6 +69,17 @@ with the shape and doors version 63 drew for it (`NatureTests.EveryShapeAndDoorI
 each, taken from the code before), and what is strewn in it falls on other tiles. From here on a change to a line
 moves only what that line strews.
 
+**The meadow's and the glade's trees** are the first lines written by these rules (step 6, **version 81**): in the
+meadow, two or three stands of one or two spruces, two to four young spruces within 3 of a spruce and never against
+one, one or two stands of one to three birches, at most one stand of two or three golden birches clear of every
+other birch by 6, three to five broad trees 7 apart, at most one lone tree nine deep and deeper, four or five young
+trees; all but the lone one within eight tiles of the rim of the sky, so the middle is open. Some 13 to 27 trees,
+20 on the mean (the owner's first picture: about 22). The glade has at most one spruce with a young one, at most one
+pair of birches, one broad tree, a young tree or two and its one blossom tree.
+
+**A group that does not reach its least is taken back whole** (added with step 6): a stand of two is never one tree
+alone, so no golden birch stands by itself.
+
 ## Not as the plan wrote it
 
 - **A line on the pool's letter** waits for the pool (step 12, decision 0081). `AtWater` and `OffShore` are here

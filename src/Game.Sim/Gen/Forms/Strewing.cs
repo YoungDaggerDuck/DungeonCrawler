@@ -15,7 +15,8 @@
 //      or not. So a line that reaches its Most has taken from all over the place, not from its north.
 //      With a count: the count is drawn; each thing's first tile gets Tries draws among the eligible list.
 //   4. A thing placed brings its group, if the line has groups: its size is drawn, and each further member gets Tries
-//      draws of a step of up to Spread across and down from the first, onto an eligible tile.
+//      draws of a step of up to Spread across and down from the first, onto an eligible tile. A group that does not
+//      reach its GroupLeast is taken back whole.
 //   5. Free checks what changes as the line is laid: what is taken, Apart from every tile the line has laid,
 //      GroupsApart between groups' first tiles; for a stamp, of every tile of it.
 //   6. The guard. Before a thing that blocks is written, the walk from '@' must still reach every tile feet stand on.
@@ -161,10 +162,11 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
         // 4. A thing and the group it brings.
         void Place(int first)
         {
+            int before = put.Count;
             Write(first);
             firsts.Add(first);
             if (strewn.GroupMost <= 0) return;
-            int size = random.Between(strewn.GroupLeast, strewn.GroupMost);
+            int size = random.Between(strewn.GroupLeast, strewn.GroupMost), members = 1;
             for (int member = 1; member < size; member++)
                 for (int t = 0; t < Ringed.Tries; t++)
                 {
@@ -173,8 +175,15 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
                     int at = y * width + x;
                     if (!Free(at, false) || !Keeps(at)) continue;
                     Write(at);
+                    members++;
                     break;
                 }
+            // A group that did not reach its least is taken back whole: a stand of two is never one tree alone.
+            if (members >= strewn.GroupLeast) return;
+            for (int i = put.Count - 1; i >= before; i--) letters[put[i]] = ground;
+            if (blocks) standable += put.Count - before;
+            put.RemoveRange(before, put.Count - before);
+            firsts.RemoveAt(firsts.Count - 1);
         }
 
         // 3. One tile in so many, over the list shuffled; or a count, each with its tries among the list.

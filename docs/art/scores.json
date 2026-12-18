@@ -1,10 +1,10 @@
 {
-  "round": 14,
-  "note": "Round 14: birches, golden birches, spruces and the young, each beside the owner\u0027s; a first stump",
+  "round": 15,
+  "note": "Round 15: the meadow\u0027s and the glade\u0027s trees stand by rule: a screen of our meadow has its trees",
   "groups": {
     "cohesive": 1,
     "creatures": 0.978,
-    "owner": 0.85,
+    "owner": 0.851,
     "terrain": 0.975
   },
   "readings": {
@@ -71,9 +71,9 @@
     "owner/grass-c/palette-away": 1,
     "owner/grass-c/palette-missed": 1,
     "owner/grass-c/tone-spread": 1,
-    "owner/meadow-screen/bright": 1,
+    "owner/meadow-screen/bright": 0.992,
     "owner/meadow-screen/dark": 1,
-    "owner/meadow-screen/lit-brightness": 0.822,
+    "owner/meadow-screen/lit-brightness": 0.884,
     "owner/meadow-screen/lit-colour": 1,
     "owner/spruce-b/palette-away": 1,
     "owner/spruce-b/palette-missed": 0.951,

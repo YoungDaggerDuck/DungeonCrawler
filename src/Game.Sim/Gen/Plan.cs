@@ -53,9 +53,10 @@ public sealed partial class Plan
     /// skywell's broader pool, its fanleaves. 63: review 2, N1: a ringed place's one-tile spurs of water or sky given up to
     /// the band outside. Milestone 17's range is 80 to 99 (decision 0080). 80: strewing by rules of nature: a ringed
     /// place draws one number, its nature, and every strewn line draws from a generator of its own, so each place stands
-    /// on another spot with its old shape and doors, and what is strewn in it falls on other tiles.
+    /// on another spot with its old shape and doors, and what is strewn in it falls on other tiles. 81: the meadow's and the
+    /// glade's trees by rule: spruces in stands with their young, birches, a golden stand, broad trees spaced, an open middle.
     /// </summary>
-    public const int GenVersion = 80;
+    public const int GenVersion = 81;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

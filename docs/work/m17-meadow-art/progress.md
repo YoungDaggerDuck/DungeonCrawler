@@ -76,9 +76,19 @@ are after steps 3, 6, 12 and 15, and the end.
     lower than it (a stump under a tree), never the other way.
   - `MeadowArtTests.ACrownIsMostlyShade` holds 35 to 55 % shade and 22 to 40 % light (it was 15 to 30 % light).
 
+- **Step 6, trees by rule** (decision 0080): the meadow's lines 1 to 6 and 3b and the glade's trees;
+  `NatureTests.AMeadowsTreesStandAsTheOwnersDo`, `AGladesTreesAreAMeadowsInSmall`. **Generation version 81**; goldens
+  pinned again (their text has letters for the new trees). 648 tests.
+  - Not as the plan wrote it: a group short of its least is taken back whole (so no golden birch stands alone);
+    young spruces are held to depth 8 so they stay out of the middle; the glade's young tree is the letter `Y`
+    (`t` is the table's torch); counts tuned so a meadow has 13 to 27 trees (young spruces 2 to 4, young trees 4 to 5).
+  - Printed: 19.8 trees a meadow on the mean; a golden stand in 107 of 200; a lone tree in the middle in 51.
+  - Look at: `build/artlab/meadow.png` (a screen of ours beside the owner's), `build/artlab/owner.png`.
+  - **Review point 2.**
+
 ## Next
 
-Steps 4 to 18 of the plan, in order.
+Steps 7 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
 
 ## Figures written down
 

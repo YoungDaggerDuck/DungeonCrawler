@@ -404,7 +404,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 80** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080): the first area with its roots and
+- **Generation is version 81** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
@@ -490,7 +490,8 @@ files that show them. A new pattern is written into it in the same pull request.
   stands and patches, near some things and clear of others, so deep in a band, as a stamp laid whole, at the water or
   off its shore; **the place draws one number, its nature, and each line strews from a generator of its own**, so
   tuning a line moves no other line and no place; nearness is read as the place stands when a line begins, so the
-  order of the lines is the order things grow in; a line that strews what blocks has a `Most`), its floor its outermost
+  order of the lines is the order things grow in; a line that strews what blocks has a `Most`; a group that does not reach its `GroupLeast` is taken
+  back whole; the meadow's and the glade's trees are its first lines by rule, `NatureTests`), its floor its outermost
   band feet stand on, `StructureRules.Across` its true bound, no island inside water), its letters
   and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
   gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the

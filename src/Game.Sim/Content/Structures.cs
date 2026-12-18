@@ -26,12 +26,29 @@ public static class Structures
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
                 new() { Letter = 'y', Ground = "sky-grass", Object = "blossom-tree" },
+                new() { Letter = 'u', Ground = "sky-grass", Object = "leaf-tree" },
+                new() { Letter = 'Y', Ground = "sky-grass", Object = "young-tree" },
+                new() { Letter = 'B', Ground = "sky-grass", Object = "birch" },
+                new() { Letter = 'N', Ground = "sky-grass", Object = "spruce" },
+                new() { Letter = 'n', Ground = "sky-grass", Object = "young-spruce" },
             ],
+            // A meadow in small (decision 0080; the plan's §3.4): at most one spruce with a young one beside it, at most
+            // one pair of birches well clear of it, one broad tree, a young tree or two, and its one blossom tree, a
+            // foretaste of the grove. Trees first, then what grows among them.
             Ringed = new()
             {
                 Lobes = 2, Smallest = 9, Largest = 10, Step = 6, Strays = 1, Lies = RingLies.Across,
                 Bands = [new('m', 3), new('a', 0)],
-                Strewn = [new() { Letter = 'y', On = 'a', Least = 1, Most = 2, Apart = 2 }, new() { Letter = 'v', On = 'a', OneIn = 6 }],
+                Strewn =
+                [
+                    new() { Letter = 'N', On = 'a', Least = 0, Most = 1, From = 1, To = 4 },
+                    new() { Letter = 'n', On = 'a', Least = 0, Most = 1, Near = "N", Within = 3, Off = "N", Clear = 1 },
+                    new() { Letter = 'B', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 2, Spread = 2, Apart = 2, From = 1, To = 4, Off = "Nn", Clear = 5 },
+                    new() { Letter = 'u', On = 'a', Least = 1, Most = 1, From = 2, Off = "NnB", Clear = 3 },
+                    new() { Letter = 'Y', On = 'a', Least = 1, Most = 2, Apart = 3, Off = "uBNn", Clear = 2 },
+                    new() { Letter = 'y', On = 'a', Least = 1, Most = 1, Off = "uBNnY", Clear = 2 },
+                    new() { Letter = 'v', On = 'a', OneIn = 6 },
+                ],
             },
         },
         // A dark pond lit by its own lilies, never under the sky: a bank of silt, reeds on it, still water.
@@ -115,16 +132,31 @@ public static class Structures
                 new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" },
                 new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
                 new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" },
+                new() { Letter = 'y', Ground = "sky-grass", Object = "young-tree" },
+                new() { Letter = 'B', Ground = "sky-grass", Object = "birch" },
+                new() { Letter = 'D', Ground = "sky-grass", Object = "golden-birch" },
+                new() { Letter = 'N', Ground = "sky-grass", Object = "spruce" },
+                new() { Letter = 'n', Ground = "sky-grass", Object = "young-spruce" },
             ],
-            // Open land, not a lawn: a lone tree or two, a boulder or a few, some bushes and clumps of tall grass, all
-            // far apart, so that the screen at its middle stays broad and calm, and its ground all under the sky.
+            // The owner's meadow, by rules of nature (decision 0080; the plan's §3.4). Trees first and far apart, in the
+            // order they grow in: spruces in small stands, each with its young beside it; birches alone and in twos and
+            // threes; at most one stand turned gold, all of it gold; broad trees spaced; at most one lone tree in the
+            // open middle; young trees between. All but that one stand within eight tiles of the rim of the sky, so the
+            // middle stays open: a screen there is grass, flowers and sky. (What grows by the trees, the stones and the
+            // flowers by rule follow, step 11; until then milestone 16's lines stand.)
             Ringed = new()
             {
                 Lobes = 3, Smallest = 14, Largest = 15, Step = 9, Strays = 1, Lies = RingLies.Across, Doors = 2,
                 Bands = [new('m', 3), new('a', 0)],
                 Strewn =
                 [
-                    new() { Letter = 'u', On = 'a', Least = 1, Most = 2, Apart = 12 },
+                    new() { Letter = 'N', On = 'a', Least = 2, Most = 3, GroupLeast = 1, GroupMost = 2, Spread = 3, Apart = 3, GroupsApart = 10, From = 1, To = 7 },
+                    new() { Letter = 'n', On = 'a', Least = 2, Most = 4, Near = "N", Within = 3, Off = "N", Clear = 1, Apart = 2, To = 8 },
+                    new() { Letter = 'B', On = 'a', Least = 1, Most = 2, GroupLeast = 1, GroupMost = 3, Spread = 2, Apart = 2, GroupsApart = 12, From = 1, To = 6, Off = "Nn", Clear = 3 },
+                    new() { Letter = 'D', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 3, Spread = 2, Apart = 2, From = 1, To = 6, Off = "NnB", Clear = 5 },
+                    new() { Letter = 'u', On = 'a', Least = 3, Most = 5, Apart = 7, From = 2, To = 7, Off = "NnBD", Clear = 3 },
+                    new() { Letter = 'u', On = 'a', Least = 0, Most = 1, From = 9, Off = "uNnBD", Clear = 6 },
+                    new() { Letter = 'y', On = 'a', Least = 4, Most = 5, Apart = 3, From = 1, To = 7, Off = "uBDNn", Clear = 2 },
                     new() { Letter = 'z', On = 'a', Least = 1, Most = 3, Apart = 8 },
                     new() { Letter = 'c', On = 'a', Least = 2, Most = 4, Apart = 6 },
                     new() { Letter = 'i', On = 'a', OneIn = 28 },

@@ -412,8 +412,10 @@ public static class PlaceTests
                         for (int x = 0; x < w; x++)
                             if (rows[y][x] == strewn.Letter) put.Add((x, y));
                     fewest[s] = Math.Min(fewest[s], put.Count);
-                    if (strewn.OneIn == 0 && put.Count < strewn.Least) shortLays[s]++;
-                    if (strewn.Most > 0) Check.That(put.Count <= strewn.Most, $"A {kind.Name} strews at most {strewn.Most} '{strewn.Letter}' ({put.Count}, seed {seed}).");
+                    if (strewn.OneIn == 0 && put.Count < strewn.Least * Math.Max(1, strewn.GroupLeast)) shortLays[s]++;
+                    // The most of a letter: every line that strews it, each its most, of things or of groups of its most.
+                    int most = rule.Strewn.Where(l => l.Letter == strewn.Letter).Sum(l => l.Most == 0 ? 100000 : l.Most * Math.Max(1, l.GroupMost));
+                    Check.That(put.Count <= most, $"A {kind.Name} strews at most {most} '{strewn.Letter}' ({put.Count}, seed {seed}).");
                     foreach ((int x, int y) in put)
                     {
                         Check.That(!inside.Contains((x, y)), $"Nothing is strewn on the tile inside a door of a {kind.Name} (seed {seed}).");
@@ -431,7 +433,9 @@ public static class PlaceTests
                 RingStrewn strewn = rule.Strewn[s];
                 Console.WriteLine($"    {kind.Name}: '{strewn.Letter}' at fewest {fewest[s]} in a lay, under its least in {shortLays[s]} of {Lays}");
                 // A count is given Ringed.Tries tiles a thing: in a crowded band one may find none, seldom, and never two.
-                if (strewn.OneIn == 0 && kind != Thicket)
+                // (A line with rules of nature, near this and clear of that, may find fewer: NatureTests holds those.)
+                bool plain = strewn.Near.Length == 0 && strewn.Off.Length == 0 && strewn.GroupMost == 0 && strewn.From == 0 && strewn.To == 0;
+                if (strewn.OneIn == 0 && kind != Thicket && plain)
                     Check.That(shortLays[s] * 100 <= Lays && fewest[s] >= strewn.Least - 1,
                         $"A {kind.Name} strews at least {strewn.Least} '{strewn.Letter}' in all but one lay in a hundred, and never two short ({shortLays[s]} short, fewest {fewest[s]}).");
             }
