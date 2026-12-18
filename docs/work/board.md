@@ -15,7 +15,7 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
-| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 15 pushed (6e6577b); review 4's fixes and the lead's notes built but uncommitted (backed up in `/home/claude/backups/`); Fable's own limit (until 24 Dec, 03:00) stopped its builder, so a new builder (Opus, xhigh) commits that work and finishes steps 16 to 18, `owner.md` and the PR | builder | `/home/claude/dc-m17-meadow-art` | — |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | all 18 steps built (fa30e92, version 86, 688 tests, CI green); draft PR 20; review 5 (the last) runs in `/home/claude/dc-m17-review`; a polish round on the look (lighter, more open, brighter grass, no shade band, a soft pool bank) runs in the builder's worktree | builder, reviewer | `/home/claude/dc-m17-meadow-art` | 20 (draft) |
 
 ## Next
 
