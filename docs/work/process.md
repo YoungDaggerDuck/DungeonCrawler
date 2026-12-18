@@ -1,5 +1,11 @@
 # How work is done: a lead, builders and reviewers
 
+**For now, the lead does the work itself** (the owner, 18 December 2026: "Let's for now to not using agents and having
+you do the work in general! Just so we update our processes!"). No planner, builder or reviewer is started. The lead
+keeps everything else below that still applies: a brief, steps, a progress log in the milestone's folder, each green
+step committed and pushed, the board, its own check of the work against the brief, CI green before a pull request is
+marked ready. The rest of this file is how it was done with agents, and will be again when the owner says so.
+
 This is the standard way every milestone is made, since milestone 11. It was set up at the owner's asking after
 milestones 8 to 10. Those were built by agents and checked by independent reviewers, round after round, and the
 reviews found real bugs every time. Two things went wrong then: the work cost more tokens than it needed, and

@@ -15,7 +15,8 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
-| m17-meadow-art | `docs/work/m17-meadow-art/` | all 18 steps built and art round 25 (ee9f75f, version 87, 688 tests); draft PR 20; round 25 finished by the lead at the owner's word (18 December, 22:30) while every agent is stopped; review 5 (the last, of 6e6577b..ee9f75f) waits for 24 December, 03:05, a wake-up scheduled, in `/home/claude/dc-m17-review` | lead; reviewer from the 24th | `/home/claude/dc-m17-meadow-art` | 20 (draft) |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | all 18 steps built and art round 25 (ee9f75f, version 87, 688 tests, CI green); draft PR 20; review 5 not to run: the owner asked for no agents for now (18 December, 23:38), and the review wake-up was removed | lead | `/home/claude/dc-m17-meadow-art` | 20 (draft) |
+| m18-tiles | `docs/work/m18-tiles/` | back to tiles (decision 0088): step 1, grass as a tile, done; next the cave's grounds, the pond as a hole, one thing to a tile, trees | lead (no agents) | `/home/claude/dc-m18-tiles` | none yet |
 
 ## Next
 
