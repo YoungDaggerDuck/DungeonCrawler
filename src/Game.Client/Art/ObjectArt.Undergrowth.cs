@@ -16,9 +16,9 @@ public static partial class ObjectArt
     public const int FernDesigns = 3, LeafClumpDesigns = 6, PebblesDesigns = 6, MushroomsDesigns = 6;
 
     /// <summary>
-    /// A fern (decision 0078), one of FernDesigns: seven to nine fronds from one root, fanned from low on one side over
-    /// the top to low on the other, each a drooping stalk with leaflets either side that shorten to its tip, the leaflets
-    /// towards the light paler. A figure walks through it; a hand pulls it and it grows back (decision 0086).
+    /// A fern (decision 0078), one of FernDesigns: five or seven fronds from one root, fanned from low on one side over
+    /// the top to low on the other, each a whole toothed blade that droops and tapers to its tip, brighter than the grass,
+    /// the side away from the light a tone down. A figure walks through it; a hand pulls it and it grows back (decision 0086).
     /// </summary>
     public static Picture Fern(int design)
     {

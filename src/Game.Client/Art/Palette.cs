@@ -91,6 +91,11 @@ public static class Palette
     public static readonly Rgba[] Daisy = Ramp("#dcd3cc", "#f7f3f0", "#ffffff");
     public static readonly Rgba[] Rose = Ramp("#bb6b7e", "#d489a1", "#fbb3d2", "#ffd1ee");
     public static readonly Rgba[] Spire = Ramp("#344e83", "#4969ac", "#6d8bd6", "#9fbbff", "#c3e7ff");
+    // The other petals of the meadow's flowers (decision 0087), from the owner's second picture: a hot magenta, a warm
+    // peach-orange and a soft violet, each from its shade to its lit petal.
+    public static readonly Rgba[] Magenta = Ramp("#8e2f6e", "#c2408f", "#ee5fb4", "#ff9bd6");
+    public static readonly Rgba[] Peach = Ramp("#b86a34", "#e08e44", "#f8b260", "#ffd690");
+    public static readonly Rgba[] Lilac = Ramp("#5a4a9c", "#8068c8", "#a890ea", "#d0c0ff");
 
     /// <summary>Every ramp, by name: for the art lab, which checks that pictures keep to them.</summary>
     public static readonly (string Name, Rgba[] Steps)[] Ramps =
@@ -98,7 +103,7 @@ public static class Palette
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
         ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
         ("water", Water), ("spring", Spring), ("silt", Silt), ("blossom", Blossom), ("bloom", Bloom),
-        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("needle", Needle), ("fieldstone", Fieldstone), ("mushroom", Mushroom), ("gold", Gold), ("birchbark", Birchbark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire),
+        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("needle", Needle), ("fieldstone", Fieldstone), ("mushroom", Mushroom), ("gold", Gold), ("birchbark", Birchbark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire), ("magenta", Magenta), ("peach", Peach), ("lilac", Lilac),
     ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];

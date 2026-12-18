@@ -299,51 +299,6 @@ public static partial class ObjectArt
         return new Picture(colour, colour.Width / 2, colour.Height + 3, glow) { ShadowWidth = 10 };
     }
 
-    // Three arrangements of flowers, a bloom ".Pp. / PcPq / .pq." on a stem that leans, with a leaf or two.
-    static readonly string[][] FlowerArrangements =
-    [
-        [".Pp.........", "PcPq....Pp..", ".pq....PcPq.", ".G......pq..", ".G...Pp.G...", ".GL.PcPqG...", "LG...pq.GL..", ".g...G..g...", ".g...gL.g...", ".....g......"],
-        ["......Pp....", ".....PcPq...", "..Pp..pq....", ".PcPq.G..Pp.", "..pq..G.PcPq", "..G...G..pq.", "..G..G.L.G..", ".LG..g...G..", "..gL.g...gL.", "..g......g.."],
-        ["...Pp.......", "..PcPq......", "...pq.......", "...G....Pp..", "...G...PcPq.", "...G....pq..", "..LG....G...", "....GL..GL..", "....g..Lg...", "....g...g..."],
-    ];
-
-    /// <summary>How many designs of flowers there are: each arrangement in two of violet, gold and white.</summary>
-    public const int FlowerDesigns = 6;
-
-    /// <summary>
-    /// A cluster of flowers on the grass (decision 0076), one of FlowerDesigns: three arrangements of blooms on short
-    /// leafy stems, each in two colourings of violet (Bloom), gold (Flame) and white (Bone), with gold hearts but the
-    /// gold's own, lit on their upper left, their edge a darker step of their own colour. It lies flat.
-    /// </summary>
-    public static Picture Flowers(int design)
-    {
-        Rgba[] v = Palette.Bloom, l = Palette.Leaf, b = Palette.Bone, f = Palette.Flame, w = Palette.Wood;
-        // The designs in order: an arrangement each two, so the two halves of the list (even, odd) hold all three.
-        int arrangement = design / 2 % 3, colouring = design switch { 0 => 0, 1 => 1, 2 => 2, 3 => 0, 4 => 1, _ => 2 };
-        (Rgba P, Rgba p, Rgba q, Rgba c) = colouring switch
-        {
-            0 => (v[4], v[3], v[2], f[4]),
-            1 => (f[5], f[4], f[3], w[2]),
-            _ => (b[3], b[2], b[1], f[4]),
-        };
-        var pal = new Pal { { 'P', P }, { 'p', p }, { 'q', q }, { 'c', c }, { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
-        PixelCanvas colour = Sprites.Sprite(FlowerArrangements[arrangement], pal);
-        return new Picture(colour, 6, colour.Height + 3);
-    }
-
-    /// <summary>
-    /// What flowers picked leave (decision 0076), one of two designs: the stems and leaves of an arrangement, cut short
-    /// where their blooms were. It lies flat.
-    /// </summary>
-    public static Picture FlowerStems(int design)
-    {
-        Rgba[] l = Palette.Leaf;
-        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
-        string[] rows = [.. FlowerArrangements[design % 2].Select(r => new string([.. r.Select(c => c is 'G' or 'g' or 'L' ? c : '.')]))];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 6, colour.Height + 3);
-    }
-
     /// <summary>Tall reeds on a bank (decision 0071): blades and two seed heads. A figure walks through them.</summary>
     public static Picture Reeds()
     {
@@ -426,8 +381,10 @@ public static partial class ObjectArt
         Tiles.StoneChips => StoneChips(),
         Tiles.MossSprout => MossSprout(),
         Tiles.MossClump => MossClump(),
-        Tiles.Flowers => Flowers(design),
-        Tiles.FlowerStems => FlowerStems(design),
+        Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => Flowers(kind, design),
+        Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerStems(design),
+        Tiles.BlueSpikes => BlueSpikes(design),
+        Tiles.SpikeStems => SpikeStems(),
         Tiles.BlossomTree => BlossomTree(design, frame),
         Tiles.BareTree => BareTree(design),
         Tiles.Reeds => Reeds(),
@@ -486,8 +443,9 @@ public static partial class ObjectArt
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
     {
-        Tiles.Flowers => FlowerDesigns,
-        Tiles.FlowerStems => 2,
+        Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesigns,
+        Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerDesigns,
+        Tiles.BlueSpikes => BlueSpikesDesigns,
         Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
         Tiles.LeafTree => LeafTreeDesigns,
         Tiles.Birch or Tiles.GoldenBirch => BirchDesigns,
@@ -505,14 +463,18 @@ public static partial class ObjectArt
         _ => 1,
     };
 
-    /// <summary>Two if a kind is drawn mirrored on some tiles, one if never.</summary>
-    public static int Mirrors(ushort kind) => kind is Tiles.Flowers or Tiles.FlowerStems ? 2 : 1;
+    /// <summary>
+    /// Two if a kind is drawn mirrored on some tiles, one if never. None is now: everything is lit from the upper left,
+    /// and a kind strewn side by side has designs enough instead (decision 0087).
+    /// </summary>
+    public static int Mirrors(ushort kind) => 1;
 
     /// <summary>How many pictures a kind has: its designs, mirrored or not, each in each of its frames.</summary>
     public static int Pictures(ushort kind) => Designs(kind) * Mirrors(kind) * Frames(kind);
 
     /// <summary>True for a kind strewn side by side in fields (flowers, stems), whose designs follow the chessboard.</summary>
-    public static bool SideBySide(ushort kind) => kind is Tiles.Flowers or Tiles.FlowerStems or Tiles.LeafClump;
+    public static bool SideBySide(ushort kind) => kind == Tiles.LeafClump || (kind != Tiles.BlueSpikes && kind != Tiles.SpikeStems
+        && (Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 || Array.IndexOf(Tiles.StemKinds, kind) >= 0));
 
     /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by

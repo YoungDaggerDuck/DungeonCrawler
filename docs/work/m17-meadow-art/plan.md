@@ -597,6 +597,9 @@ wide. Sway moves the top two tiers.
 
 ### 2.7 Flowers
 
+**Changed by decision 0087 (step 9): a colour is a kind of its own, with stems of its own; a clump is laid by rule;
+no `BloomOf`. What follows is the plan as it was.**
+
 `flowers` and `flower-stems` stay one kind each, flat, picked as now (decision 0076).
 
 - **Arrangements**: five, each up to 16 × 16, drawn as rows of letters as now: three to six blooms of 4 × 4 or

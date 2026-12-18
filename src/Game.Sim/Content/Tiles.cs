@@ -85,6 +85,29 @@ public static class Tiles
     public const ushort CutFern = 53;
     public const ushort CutBush = 54;
     public const ushort MushroomSpawn = 55;
+    public const ushort WhiteFlowers = 56;
+    public const ushort PinkFlowers = 57;
+    public const ushort VioletFlowers = 58;
+    public const ushort MagentaFlowers = 59;
+    public const ushort PeachFlowers = 60;
+    public const ushort BlueSpikes = 61;
+    public const ushort WhiteStems = 62;
+    public const ushort PinkStems = 63;
+    public const ushort VioletStems = 64;
+    public const ushort MagentaStems = 65;
+    public const ushort PeachStems = 66;
+    public const ushort SpikeStems = 67;
+
+    /// <summary>
+    /// The kinds of flowers, each of one colour (decision 0087): yellow (`flowers`, the first there was), white, pink,
+    /// violet, magenta and peach, which lie flat, and blue spikes, which stand. A patch of one colour is a group of one
+    /// kind, and what is picked comes back from stems of its own kind, the colour it was.
+    /// </summary>
+    public static readonly ushort[] FlowerKinds = [Flowers, WhiteFlowers, PinkFlowers, VioletFlowers, MagentaFlowers, PeachFlowers, BlueSpikes];
+
+    /// <summary>The stems each kind of flowers leaves, in the order of FlowerKinds.</summary>
+    public static readonly ushort[] StemKinds = [FlowerStems, WhiteStems, PinkStems, VioletStems, MagentaStems, PeachStems, SpikeStems];
+
 
     /// <summary>
     /// A tree's health and what a stroke must do to mark it (decision 0086): a stone pick fells one in five strokes, a
@@ -201,6 +224,20 @@ public static class Tiles
         new() { Id = CutFern, Name = "cut-fern", Title = "Cut fern", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = CutBush, Name = "cut-bush", Title = "Cut bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 60, Threshold = TreeThreshold },
         new() { Id = MushroomSpawn, Name = "mushroom-spawn", Title = "Mushroom spawn", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        // Flowers of the other colours (decision 0087), each as `flowers` is: picked by hand for a bloom or two, leaving
+        // stems of its own that flower again the same colour. Blue spikes stand, and are walked through.
+        new() { Id = WhiteFlowers, Name = "flowers-white", Title = "White flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-white", Flat = true },
+        new() { Id = PinkFlowers, Name = "flowers-pink", Title = "Pink flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-pink", Flat = true },
+        new() { Id = VioletFlowers, Name = "flowers-violet", Title = "Violet flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-violet", Flat = true },
+        new() { Id = MagentaFlowers, Name = "flowers-magenta", Title = "Magenta flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-magenta", Flat = true },
+        new() { Id = PeachFlowers, Name = "flowers-peach", Title = "Peach flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-peach", Flat = true },
+        new() { Id = BlueSpikes, Name = "blue-spikes", Title = "Blue spikes", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "spike-stems" },
+        new() { Id = WhiteStems, Name = "flower-stems-white", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = PinkStems, Name = "flower-stems-pink", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = VioletStems, Name = "flower-stems-violet", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = MagentaStems, Name = "flower-stems-magenta", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = PeachStems, Name = "flower-stems-peach", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = SpikeStems, Name = "spike-stems", Title = "Spike stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

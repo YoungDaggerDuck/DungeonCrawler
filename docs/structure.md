@@ -413,7 +413,7 @@ they leave, a moss sprout) is painted into the ground's picture,
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
 is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
 its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way. A kind
-strewn in fields has several designs and a mirror (`ObjectArt.Designs`, `Mirrors`): which a tile shows is a function of
+strewn in fields has several designs (`ObjectArt.Designs`; none is mirrored since decision 0087): which a tile shows is a function of
 its place (`ObjectArt.PictureAt`, by the half of the list its square of a chessboard takes, as `DetailOf` chooses a
 detail), so two side by side never match and nothing is stored. What stands asks the same, through
 `WorldRenderer.ObjectFrame`, which adds a frame by the clock and the place: a flame's, or a crown that sways (three

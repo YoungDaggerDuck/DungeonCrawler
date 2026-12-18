@@ -257,10 +257,11 @@ public static partial class Subjects
         subjects.Add(Shown(new Subject("moss-sprout", "creatures", "object", art.Object(Tiles.MossSprout).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("moss-clump", "creatures", "object", art.Object(Tiles.MossClump).Colour) { Ours = true }));
         // What grows in natural places (decision 0076): held to the rules and shown, for the owner to judge.
-        foreach (ushort kind in new[] { Tiles.Flowers, Tiles.FlowerStems, Tiles.Reeds, Tiles.PaleLily })
+        foreach (ushort kind in new[] { Tiles.Reeds, Tiles.PaleLily, Tiles.SpikeStems })
             subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
         // What stands in a meadow and at a skywell's water (review 1): each design held to the rules and shown.
-        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn })
+        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn,
+            Tiles.Flowers, Tiles.WhiteFlowers, Tiles.PinkFlowers, Tiles.VioletFlowers, Tiles.MagentaFlowers, Tiles.PeachFlowers, Tiles.BlueSpikes, Tiles.FlowerStems })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.

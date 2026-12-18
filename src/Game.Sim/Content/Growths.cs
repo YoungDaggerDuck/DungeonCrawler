@@ -18,6 +18,12 @@ public static class Growths
         // What natural places give back (decision 0076): flowers picked flower again from their stems, and a blossom
         // tree gathered blooms again. Generation lays them in bloom, never stems or bare, so nothing it lays is timed.
         new() { Tile = "flower-stems", Becomes = "flowers", After = 5 * 60, Within = 9 * 60 },
+        new() { Tile = "flower-stems-white", Becomes = "flowers-white", After = 5 * 60, Within = 9 * 60 },
+        new() { Tile = "flower-stems-pink", Becomes = "flowers-pink", After = 5 * 60, Within = 9 * 60 },
+        new() { Tile = "flower-stems-violet", Becomes = "flowers-violet", After = 5 * 60, Within = 9 * 60 },
+        new() { Tile = "flower-stems-magenta", Becomes = "flowers-magenta", After = 5 * 60, Within = 9 * 60 },
+        new() { Tile = "flower-stems-peach", Becomes = "flowers-peach", After = 5 * 60, Within = 9 * 60 },
+        new() { Tile = "spike-stems", Becomes = "blue-spikes", After = 5 * 60, Within = 9 * 60 },
         new() { Tile = "bare-tree", Becomes = "blossom-tree", After = 8 * 60, Within = 14 * 60 },
         // What grows in the grass comes back (decision 0086): tall grass and a fern from their stubble, a bush from what
         // was cut of it, mushrooms from their spawn. Each stops feet exactly as what it grows into.

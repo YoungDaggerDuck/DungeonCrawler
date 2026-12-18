@@ -57,7 +57,11 @@ public static partial class Subjects
         ("owner-boulders-mossy", Tiles.Boulder, 3),
         ("owner-mushrooms", Tiles.Mushrooms, 1),
         ("owner-flowers-yellow", Tiles.Flowers, 1),
-        ("owner-flowers-white", Tiles.Flowers, 2),
+        ("owner-flowers-white", Tiles.WhiteFlowers, 2),
+        ("owner-flowers-pink", Tiles.PinkFlowers, 0),
+        ("owner-flowers-magenta", Tiles.MagentaFlowers, 3),
+        ("owner-flowers-peach", Tiles.PeachFlowers, 4),
+        ("owner-flowers-blue", Tiles.BlueSpikes, 0),
     ];
 
     // The number of the picture of a design of a kind, unmirrored, in its middle frame if it has frames of sway.

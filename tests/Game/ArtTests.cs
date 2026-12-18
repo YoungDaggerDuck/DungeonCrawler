@@ -102,8 +102,8 @@ public static class ArtTests
     [Test]
     public static void NoTwoFlowerTilesSideBySideAreTheSamePicture()
     {
-        // A field of 40 by 40 tiles of flowers: a tile's picture is its design and mirroring by its place, and two side by
-        // side never show the same one (decision 0076). Every design is used, and so is its mirror.
+        // A field of 40 by 40 tiles of flowers: a tile's picture is its design by its place, and two side by side never
+        // show the same one (decision 0076). Every design is used; none is mirrored (decision 0087).
         var used = new HashSet<int>();
         for (int y = -20; y < 20; y++)
             for (int x = -20; x < 20; x++)
@@ -114,7 +114,7 @@ public static class ArtTests
                     $"The flowers at ({x}, {y}) are not the picture of those beside them.");
                 Check.That(ObjectArt.PictureAt(Tiles.FlowerStems, x + 1, y, 0) != ObjectArt.PictureAt(Tiles.FlowerStems, x, y, 0), "Nor their stems.");
             }
-        Check.Equal(ObjectArt.Pictures(Tiles.Flowers), used.Count, "Every design of flowers is used, as it is and mirrored.");
+        Check.Equal(ObjectArt.Pictures(Tiles.Flowers), used.Count, "Every design of flowers is used.");
 
         // Trees are never side by side: each design comes as often as the next over a field (review 1, S5), and a bare
         // tree shows the design the tree in bloom at its place showed.
@@ -135,7 +135,7 @@ public static class ArtTests
         TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 2, 2);
         Picture flower = new ArtLibrary().Object(Tiles.Flowers, ObjectArt.PictureAt(Tiles.Flowers, 1, 1, 0));
         (int sx, int sy) = ObjectArt.FlatSpot(flower);
-        Rgba[][] ramps = [Palette.Leaf, Palette.Bloom, Palette.Bone, Palette.Flame, Palette.Wood];
+        Rgba[][] ramps = TerrainPainter.FlatRamps;
         int stepped = 0;
         for (int v = 0; v < flower.Height; v++)
             for (int u = 0; u < flower.Width; u++)

@@ -96,10 +96,13 @@ are after steps 3, 6, 12 and 15, and the end.
 - **Step 8, undergrowth and stones** (round 17): bush, boulder (low now), tall grass painted again; `fern`, `pebbles`,
   `mushrooms`, `leaf-clump`, and what is left behind (`cut-grass`, `cut-fern`, `cut-bush`, `mushroom-spawn`); the item
   `mushroom`; all taken as decision 0086 says (`TakingTests`). None strewn yet (step 11).
+- **Step 9, flowers** (decision 0087): a colour is a kind (`Tiles.FlowerKinds`, with `StemKinds`), a clump five to
+  seven blooms laid by rule, `blue-spikes`; nothing mirrored. Not `BloomOf`: a group strewn of one kind is a patch of
+  one colour. Strewn at step 11.
 
 ## Next
 
-Steps 9 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
+Steps 10 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
 
 ## Figures written down
 

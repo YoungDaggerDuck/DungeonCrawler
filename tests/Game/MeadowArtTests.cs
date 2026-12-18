@@ -598,7 +598,8 @@ public static class MeadowArtTests
                     Check.That(!picture.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other * ObjectArt.Frames(kind)).Colour.Pixels), $"Designs {design + 1} and {other + 1} of the {name} differ.");
             }
         }
-        foreach (ushort kind in new[] { Tiles.Pebbles, Tiles.Mushrooms, Tiles.LeafClump, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn })
+        ushort[] flat = [Tiles.Pebbles, Tiles.Mushrooms, Tiles.LeafClump, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn, Tiles.SpikeStems, .. Tiles.FlowerKinds.Where(k => k != Tiles.BlueSpikes), .. Tiles.StemKinds.Where(k => k != Tiles.SpikeStems)];
+        foreach (ushort kind in flat)
         {
             string name = Tiles.Of(kind).Name;
             Check.That(Tiles.Of(kind).Flat, $"{name} lies flat.");
@@ -652,5 +653,70 @@ public static class MeadowArtTests
         }
         Check.That(cave > 180, $"The cave's stone is cold ({cave:F0}°).");
         Check.That(mossAll * 10 >= all && mossAll * 3 <= all, $"A tenth to a third of the boulders is moss ({100.0 * mossAll / all:F0} %).");
+    }
+
+    [Test]
+    public static void AClumpOfFlowersIsSeveralBloomsOfOneColour()
+    {
+        // The owner's flowers are clumps of several blooms together, each clump one colour (review 2, S5 and S6). A
+        // colour is a kind (decision 0087): every design of a kind holds five to seven blooms in that kind's petals and
+        // no other kind's, on green stems, lit from the upper left and never mirrored.
+        foreach (ushort kind in Tiles.FlowerKinds.Where(k => k != Tiles.BlueSpikes))
+        {
+            string name = Tiles.Of(kind).Name;
+            (Rgba[] petals, Rgba heart) = ObjectArt.PetalsOf(kind);
+            Check.Equal(ObjectArt.FlowerDesigns, ObjectArt.Designs(kind), $"{name} have their designs.");
+            Check.Equal(1, ObjectArt.Mirrors(kind), $"{name} are never mirrored.");
+            for (int design = 0; design < ObjectArt.FlowerDesigns; design++)
+            {
+                PixelCanvas canvas = ObjectArt.Paint(kind, design).Colour;
+                int hearts = 0, petal = 0, upper = 0, lower = 0;
+                for (int y = 0; y < canvas.Height; y++)
+                    for (int x = 0; x < canvas.Width; x++)
+                    {
+                        Rgba c = canvas.GetPixel(x, y);
+                        if (c.A == 0) continue;
+                        bool green = Palette.Canopy.Contains(c);
+                        Check.That(green || c == heart || petals.Contains(c), $"Every pixel of {name} is a stem's green, a petal of its own colour or its heart ({c}).");
+                        if (green) continue;
+                        if (c == heart) { hearts++; continue; }
+                        petal++;
+                        if (c == petals[^1]) upper++;
+                        if (c == petals[0]) lower++;
+                    }
+                // A big bloom has two heart pixels and a small one has one.
+                Check.That(hearts >= 5 && hearts <= 14 && petal >= 30, $"Design {design + 1} of {name} is five to seven blooms ({hearts} heart pixels, {petal} of petal).");
+                Check.That(upper > 0 && lower > 0, $"Its blooms are lit on one side and shaded on the other.");
+                for (int other = design + 1; other < ObjectArt.FlowerDesigns; other++)
+                    Check.That(!canvas.Pixels.SequenceEqual(ObjectArt.Paint(kind, other).Colour.Pixels), $"Designs {design + 1} and {other + 1} of {name} differ.");
+                // The stems are the clump with its blooms cut: no petal is left on them.
+                PixelCanvas stems = ObjectArt.Paint(Tiles.StemKinds[Array.IndexOf(Tiles.FlowerKinds, kind)], design).Colour;
+                for (int at = 0; at < stems.Width * stems.Height; at++)
+                {
+                    Rgba c = stems.GetPixel(at % stems.Width, at / stems.Width);
+                    Check.That(c.A == 0 || Palette.Canopy.Contains(c), $"The stems of {name} are green alone.");
+                }
+            }
+            // No two kinds share a petal: a patch of one kind is a patch of one colour.
+            foreach (ushort other in Tiles.FlowerKinds.Where(k => k != kind))
+                Check.That(!ObjectArt.PetalsOf(other).Petals.Intersect(petals).Any(), $"{name} share no petal tone with {Tiles.Of(other).Name}.");
+        }
+        // Side by side, two clumps of a kind never show the same design.
+        for (int y = 0; y < 12; y++)
+            for (int x = 0; x < 12; x++)
+            {
+                int here = ObjectArt.PictureAt(Tiles.PinkFlowers, x, y, 0);
+                Check.That(here != ObjectArt.PictureAt(Tiles.PinkFlowers, x + 1, y, 0) && here != ObjectArt.PictureAt(Tiles.PinkFlowers, x, y + 1, 0), "Two clumps side by side never match.");
+            }
+        for (int design = 0; design < ObjectArt.BlueSpikesDesigns; design++)
+        {
+            Picture spikes = ObjectArt.Paint(Tiles.BlueSpikes, design);
+            (int wide, int high) = BoxOf(spikes.Colour);
+            Check.That(wide >= 10 && wide <= 20 && high >= 16 && high <= 24, $"Blue spikes, design {design + 1}, are 10 to 20 across and 16 to 24 high ({wide} by {high}).");
+            int blue = 0;
+            for (int at = 0; at < spikes.Width * spikes.Height; at++)
+                if (Palette.Spire.Contains(spikes.Colour.GetPixel(at % spikes.Width, at / spikes.Width))) blue++;
+            Check.That(blue >= 60, $"And are mostly their spikes ({blue} pixels of blue).");
+        }
     }
 }

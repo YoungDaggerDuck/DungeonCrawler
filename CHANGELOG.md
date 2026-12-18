@@ -49,6 +49,10 @@ What each change added, newest first. Kept up to date with each change.
   back; a boulder with a stone pick. None is strewn yet (step 11). The spruce is taller with bushy, lit tiers and the
   birch's crown is separate lumps up a white trunk (review 2); the lab reads the broad light of a screen (`broad-light`)
   and grass of plain noise scores worse than ours.
+- **Flowers in clumps, a colour a kind** (step 9, decision 0087): a clump is five to seven blooms on leafy stems, all of
+  one colour, and each colour is a kind of its own (yellow, white, pink, violet, magenta, peach) with stems of its own,
+  so a patch is one colour and what is picked flowers again the colour it was; `blue-spikes` stand. Nothing is
+  mirrored any more. Strewn in patches at step 11.
 
 ### Milestone 16: natural places (built; in review)
 

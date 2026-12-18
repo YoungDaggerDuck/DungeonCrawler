@@ -204,6 +204,38 @@ public static class TakingTests
     }
 
     [Test]
+    public static void FlowersPickedComeBackTheSameColour()
+    {
+        // A colour is a kind (decision 0087): each is picked by hand for a bloom or two, leaves stems of its own kind,
+        // and flowers again from them in five to nine minutes, the colour it was. Stems cleared are gone for good.
+        Check.Equal(Tiles.FlowerKinds.Length, Tiles.StemKinds.Length, "Each kind of flowers has its stems.");
+        for (int i = 0; i < Tiles.FlowerKinds.Length; i++)
+        {
+            ushort flowers = Tiles.FlowerKinds[i], stems = Tiles.StemKinds[i];
+            string name = Tiles.Of(flowers).Name;
+            Check.Equal(Tiles.Of(stems).Name, Tiles.Of(flowers).Leaves, $"{name} leave stems of their own kind.");
+            Check.That(!Tiles.Of(flowers).Blocks && !Tiles.Of(stems).Blocks && Tiles.Of(stems).Flat, $"{name} and their stems are walked through, and the stems lie flat.");
+            Check.Equal(flowers != Tiles.BlueSpikes, Tiles.Of(flowers).Flat, "Flowers lie flat, but for blue spikes, which stand.");
+            Check.Equal(1, Strokes(flowers, Items.None), $"A bare hand picks {name} at a stroke.");
+            Play play = Before(flowers, Items.None).Use();
+            Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) == stems, 4), $"{name} picked leave their stems.");
+            play.Use(false).Walk(1, 0);
+            Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Bloom) > 0 && play.Session.Drops.All.Count == 0, 4), $"{name} give a bloom.");
+            Check.That(play.Player.Bag.CountOf(Items.Bloom) is 1 or 2, $"One or two ({play.Player.Bag.CountOf(Items.Bloom)}).");
+            play.Walk(0, 0).Stand(1.5, 1.5).PointAt(0, 0);
+            int back = -1;
+            for (int t = 0; t < 10 * 60 * 60 && back < 0; t++)
+            {
+                play.Session.Step();
+                if (ObjectAt(play, 4, 1) != stems) back = t / 3600;
+            }
+            Check.Equal(flowers, ObjectAt(play, 4, 1), $"The stems of {name} flower again the same colour.");
+            Check.That(back is >= 5 and <= 9, $"In five to nine minutes (minute {back}).");
+            Check.Equal(1, Strokes(stems, Items.None), "Stems are cleared by hand at a stroke, and leave nothing.");
+        }
+    }
+
+    [Test]
     public static void LitterIsPickedUpForGood()
     {
         Check.Equal(1, Strokes(Tiles.LeafClump, Items.None), "A bare hand clears a leaf clump at a stroke.");

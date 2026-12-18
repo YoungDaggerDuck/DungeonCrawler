@@ -46,8 +46,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
   drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
-  nature and a generator a line; versions 80 to 99) and 0086 (what grows is in the
-  grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck).
+  nature and a generator a line; versions 80 to 99), 0086 (what grows is in the
+  grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck) and 0087
+  (a flower's colour is its kind).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -391,12 +392,13 @@ files that show them. A new pattern is written into it in the same pull request.
   Stubble or spawn cleared is gone for good. What a thing leaves stops feet as it did but may be lower. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
   never traps a body nor opens or closes a way; and where what a strike leaves blocks, its drop bursts at the striker's
   feet (`Digging.Strike`'s `striker`), never inside what stands.
-- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers and their
-  stems, a pale lily, pebbles, mushrooms and their spawn, a leaf clump, the stubble of cut grass and a cut fern) is painted with the ground, inside its
+- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers of each colour and their
+  stems (a colour is a kind, `Tiles.FlowerKinds` and `StemKinds`, decision 0087: a patch of one kind is a patch of one
+  colour, and stems flower again the colour they were), a pale lily, pebbles, mushrooms and their spawn, a leaf clump, the stubble of cut grass and a cut fern) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands; one that gives light (the lily) is in the
   chunk's `Lights` all the same, its halo where its glow lies in its tile (`ObjectArt.Halo`, decision 0076). It blocks nothing; in a wall's
-  shadow its pixels step down their own ramp as the floor's do. A kind may have several designs and be mirrored
-  (`ObjectArt.Designs`, `Mirrors`): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place, for a kind
+  shadow its pixels step down their own ramp as the floor's do. A kind may have several designs (`ObjectArt.Designs`; none is mirrored now, which would light it from the
+  upper right: `Mirrors` is 1): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place, for a kind
   strewn side by side (`ObjectArt.SideBySide`: flowers, stems) by a chessboard as the ground's details are, so two side by
   side never match, for any other from all its designs alike; ask it, never work it out again. What stands
   may have frames by the clock too (`WorldRenderer.ObjectFrame`: a flame's, and a tree's crown swaying a pixel either

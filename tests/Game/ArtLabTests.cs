@@ -148,7 +148,6 @@ public static class ArtLabTests
     static readonly string[] NotYetPainted =
     [
         "owner-log-a", "owner-log-b",
-        "owner-flowers-pink", "owner-flowers-magenta", "owner-flowers-peach", "owner-flowers-blue",
         "owner-fawn-a", "owner-fawn-b", "owner-fox", "owner-rabbit-brown", "owner-rabbit-white", "owner-bluebird-a", "owner-bluebird-b",
         "owner-butterfly-a", "owner-butterfly-b",
     ];
@@ -508,7 +507,7 @@ public static class ArtLabTests
             Check.That(references.Any(r => r.Name == part), $"The reference part '{part}' is read.");
         Check.That(references.Where(r => r.Kind == "tree").All(r => r.Picture.Pixels.ToArray().Any(p => p == 0)), "A reference tree is cut out of its sheet.");
         List<Subject> ours = Subjects.Ours();
-        foreach (string name in new[] { "floor-grass", "water-spring", "tree-blossom-1", "flowers", "pale-lily" })
+        foreach (string name in new[] { "floor-grass", "water-spring", "tree-blossom-1", "flowers-1", "blue-spikes-1", "pale-lily" })
             Check.That(ours.Any(o => o.Name == name), $"Our '{name}' is among what the lab measures.");
         LabResult result = Lab.Run(ours, references);
         foreach (RuleResult rule in result.Rules) Check.That(rule.Passed, $"The rule '{rule.Name}' is kept: {rule.Detail}");

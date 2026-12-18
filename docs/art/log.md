@@ -3,6 +3,26 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 18: flowers in clumps, a colour a kind (2026-12-18, pinned)
+
+Step 9. The lead and review 2: ours were one small bloom at a time, colours mixed; the owner's are clumps of several
+blooms, each patch one colour.
+
+- **A clump** is five to seven blooms three or four pixels across, lit on the upper left with a heart of another
+  colour, on short leafy stems; six designs laid by rule. A first try had long dark stems that read as a row of pins;
+  shorter, in a middle green with pale leaves at the foot, the blooms are what is seen.
+- **Six colours and blue spikes**, each a kind (decision 0087), so four more of the owner's parts have ours beside them
+  (pink, magenta, peach, blue).
+- **The group's score falls for it**: 0.87 to 0.85. The four new matches score low on `tone-spread` (pink 0.73 off,
+  peach 0.42, magenta 0.46): the owner's parts hold their setting too (a trunk, a bush, shade), and ours stand on
+  plain grass. By eye the clumps are far nearer than the single blooms were, so the round is pinned at what is now
+  measured, as round 15 was when the trees joined the screen.
+
+| Reading | Round 17 | Round 18 |
+| --- | --- | --- |
+| owner (group) | 0.87 (44 matches) | 0.85 (48 matches) |
+| The owner's parts with ours beside them | 30 | 34 |
+
 ## Round 17: undergrowth and stones, a bushier spruce, a birch of lumps (2026-12-18, pinned)
 
 Step 8 and review 2's notes on the look (S8, S9).
