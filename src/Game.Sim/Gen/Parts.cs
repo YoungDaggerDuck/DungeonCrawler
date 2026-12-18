@@ -55,7 +55,7 @@ public static class Parts
     /// The generator a line of a ringed place strews with, mixed with the place's own nature (decision 0080,
     /// Forms/Strewing.cs): by its place in the rule's lines and its letter, so no two lines of a place share one.
     /// </summary>
-    public static int Strewn(int line, char letter) => Hash.Text($"strewn.{line}.{letter}");
+    public static int Strewn(int line, char letter) => (int)Hash.Bits(line, letter, 0x57E3);
 
     /// <summary>The generator a ringed place's pool is drawn with, mixed with the place's nature.</summary>
     public static readonly int Pool = Hash.Text("pool");

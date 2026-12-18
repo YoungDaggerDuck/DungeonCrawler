@@ -64,13 +64,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x8C5BDF8E2C8D82C8UL), (-1, 0x1D0836149B0E106CUL), (1, 0xBA68627FCCAA6519UL), (2, 0x64E266D072BD98BFUL),
-        (3, 0x4432C58B64C43D12UL), (7, 0x32E58F211168C74EUL), (42, 0xFB3E03C46433D23AUL), (123, 0xE4DD431788132B22UL),
-        (2026, 0x0AFE51EB53CD6CA6UL), (31337, 0x44C18291AF02D356UL), (65536, 0x3516F6ED4E18061FUL), (int.MaxValue, 0xA41ED4B39DF97559UL),
+        (0, 0x503001DFDA97C24DUL), (-1, 0x986A60B36E7C14B4UL), (1, 0xD5525B9442D3790AUL), (2, 0x78E3E5150A7E9207UL),
+        (3, 0xDEEF8937F8D33367UL), (7, 0xD70462D6BE080AC7UL), (42, 0xBA3B726749B5476FUL), (123, 0xD77696872EAF430BUL),
+        (2026, 0x157982F87790E626UL), (31337, 0x805AFA78351A81ABUL), (65536, 0xD1BF1F0A1F3D2C4AUL), (int.MaxValue, 0x3B46883AC82034AEUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 81;
+    const int PinnedAt = 82;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -175,6 +175,27 @@ public static class GenTests
         (Tiles.SkyGrass, Tiles.None, Tiles.Spruce) => 'N',
         (Tiles.SkyGrass, Tiles.None, Tiles.YoungSpruce) => 'n',
         (Tiles.SkyGrass, Tiles.None, Tiles.YoungTree) => 'p',
+        // What lies and grows in the grass (decisions 0084, 0086 and 0087).
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogWest) => '1',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogMiddle) => '2',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogEast) => '3',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogShortEast) => '4',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogShortWest) => '5',
+        (Tiles.SkyGrass, Tiles.None, Tiles.TreeStump) => '$',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Fern) => '*',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Mushrooms) => 'M',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Pebbles) => 's',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LeafClump) => 'K',
+        (Tiles.SkyGrass, Tiles.None, Tiles.BlueSpikes) => 'V',
+        (Tiles.SkyGrass, Tiles.None, Tiles.WhiteFlowers) => '6',
+        (Tiles.SkyGrass, Tiles.None, Tiles.PinkFlowers) => '7',
+        (Tiles.SkyGrass, Tiles.None, Tiles.VioletFlowers) => '8',
+        (Tiles.SkyGrass, Tiles.None, Tiles.MagentaFlowers) => '9',
+        (Tiles.SkyGrass, Tiles.None, Tiles.PeachFlowers) => '0',
+        (Tiles.Grass, Tiles.None, Tiles.Bush) => '&',
+        (Tiles.Grass, Tiles.None, Tiles.Fern) => '(',
+        (Tiles.Grass, Tiles.None, Tiles.LeafClump) => ')',
+        (Tiles.Grass, Tiles.None, Tiles.Flowers) => '!',
         _ => '?',
     };
 

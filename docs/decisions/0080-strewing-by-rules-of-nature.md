@@ -77,6 +77,15 @@ trees; all but the lone one within eight tiles of the rim of the sky, so the mid
 20 on the mean (the owner's first picture: about 22). The glade has at most one spruce with a young one, at most one
 pair of birches, one broad tree, a young tree or two and its one blossom tree.
 
+**What lies and grows among them** follows (step 11, **version 82**): a log or two as stamps (`"123"`, `"54"`), a stump,
+boulders with pebbles round them, bushes along the rim and on the fringe, ferns, mushrooms and leaf clumps near trees
+and logs, tufts at the foot of things; then flowers, a line a colour (decision 0087), each in groups of two to four
+with its groups five apart and clear of every colour laid before it by two, so a patch is one colour with open grass
+round it: some 75 tiles of flowers to a meadow, a tenth of its open grass, where one tile in five was sprinkled. The
+glade takes the same in small; the grove's flowers are patches of pink and white. A line's generator is now mixed from
+its number and letter with no string made (`Parts.Strewn`; review 2, N6), which moved every line's draws: one more
+reason for the version.
+
 **A group that does not reach its least is taken back whole** (added with step 6): a stand of two is never one tree
 alone, so no golden birch stands by itself.
 

@@ -56,6 +56,10 @@ What each change added, newest first. Kept up to date with each change.
 - **Fallen logs and a second stump** (step 10, decision 0084): a log lies over three tiles, or two, each tile a piece of
   its own kind; it is painted whole and cut, so the pieces meet; a pick breaks it, and the stroke that breaks one piece
   takes the whole log, two wood a piece. Three designs and two short ones; the stump has a mossy second design.
+- **The meadow filled by rule** (step 11, generation version 82): logs, a stump, boulders with pebbles, bushes along the
+  rim, ferns and mushrooms by trees and logs, leaf clumps under trees and at the dim edge, and flowers in patches of one
+  colour with open grass between, blue spikes among them. The glade is the same in small; the grove's flowers are
+  patches of pink and white. A screen of meadow draws 112 standing things at most; the rest is baked with the ground.
 
 ### Milestone 16: natural places (built; in review)
 

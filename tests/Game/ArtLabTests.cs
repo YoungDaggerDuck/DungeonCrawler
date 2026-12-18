@@ -494,9 +494,10 @@ public static class ArtLabTests
                     Rgba c = picture.GetPixel(x, y);
                     if (Math.Max(c.R, Math.Max(c.G, c.B)) > 40) seen++;
                 }
-            // A place under the sky shows a tenth of its screen and more in day; the pond, in the dark, its lilies' light.
-            int share = name.Contains("(pond)", StringComparison.Ordinal) ? 50 : 10;
-            Check.That(seen * share > picture.Width * picture.Height, $"The screen '{name}' shows a {(share == 10 ? "tenth" : "fiftieth")} and more lit, by the day or by its own lights ({100.0 * seen / (picture.Width * picture.Height):F1} %).");
+            // A place under the sky shows a tenth of its screen and more in day; the pond, in the dark, its lilies' light:
+            // a pond has two to four lilies, and one with two (seed 1's, since generation version 82) shows 1.7 %.
+            int share = name.Contains("(pond)", StringComparison.Ordinal) ? 100 : 10;
+            Check.That(seen * share > picture.Width * picture.Height, $"The screen '{name}' shows a {(share == 10 ? "tenth" : "hundredth")} and more lit, by the day or by its own lights ({100.0 * seen / (picture.Width * picture.Height):F1} %).");
         }
 
         // The rules are kept with the places' things and surfaces among ours, the new parts are read, and no group is

@@ -281,7 +281,9 @@ public static class NatureTests
     static void Walked(string[] rows, int seed, string blocks = "")
     {
         // In the tests' own places 'n' is silt; in the game's meadow and glade it is a young spruce, which blocks.
-        string stands = string.Concat("maGnvIiq@".Where(l => !blocks.Contains(l)));
+        // What is walked through or lies flat in the game's places (ferns, mushrooms, pebbles, leaf clumps, flowers of
+        // every colour, blue spikes) stands with the grass.
+        string stands = string.Concat("maGnvIiq@FEMsKHxpURJV".Where(l => !blocks.Contains(l)));
         int width = rows[0].Length, height = rows.Length, all = 0, reached = 0;
         var seen = new bool[width * height];
         var queue = new Queue<(int X, int Y)>();
@@ -514,5 +516,78 @@ public static class NatureTests
         }
         Console.WriteLine($"    of {Lays} glades, {spruces} have a spruce and {birches} a pair of birches");
         Check.That(spruces > Lays / 4 && birches > Lays / 4, "Some glades have a spruce and some a pair of birches.");
+    }
+
+    // ---- What lies and grows among the trees, and the flowers in their patches (step 11).
+
+    [Test]
+    public static void WhatGrowsInAMeadowKeepsToWhatItGrowsBy()
+    {
+        // A log is whole wherever it lies; pebbles lie round boulders; ferns, mushrooms and leaf clumps keep to trees,
+        // logs and stumps; bushes keep to the rim; and the things that stop feet leave every tile walked to.
+        const string by = MeadowTrees + "12354T";
+        var counts = new Dictionary<char, int>();
+        foreach ((int seed, string[] rows) in LaysOfTheGames("meadow"))
+        {
+            foreach (string row in rows)
+                foreach (char c in row) counts[c] = counts.GetValueOrDefault(c) + 1;
+            foreach ((int x, int y) in Of(rows, "1"))
+                Check.That(rows[y][(x + 1)..(x + 3)] == "23", $"A log's west piece has its middle and its east end east of it (seed {seed}, at ({x}, {y})).");
+            foreach ((int x, int y) in Of(rows, "5"))
+                Check.Equal('4', rows[y][x + 1], $"A short log's west piece has its east end beside it (seed {seed}).");
+            Check.That(Of(rows, "2").Count == Of(rows, "1").Count && Of(rows, "3").Count == Of(rows, "1").Count && Of(rows, "4").Count == Of(rows, "5").Count, $"No piece of a log lies without its log (seed {seed}).");
+            Check.That(Of(rows, "1").Count is >= 0 and <= 2 && Of(rows, "5").Count <= 1 && Of(rows, "T").Count <= 2, $"Two logs, a short one and two stumps at most (seed {seed}).");
+            foreach ((int X, int Y) p in Of(rows, "s")) Check.That(Nearest(rows, p, "z") == 1, $"Pebbles lie against a boulder (seed {seed}, at {p}).");
+            foreach ((int X, int Y) f in Of(rows, "F")) Check.That(Nearest(rows, f, by) <= 2, $"A fern grows within 2 of a tree, a log or a stump (seed {seed}, at {f}).");
+            foreach ((int X, int Y) m in Of(rows, "M")) Check.That(Nearest(rows, m, "uBDN12354T") <= 2, $"Mushrooms grow within 2 of a grown tree, a log or a stump (seed {seed}, at {m}).");
+            foreach ((int X, int Y) k in Of(rows, "K")) Check.That(Nearest(rows, k, by) <= 3, $"A leaf clump lies within 3 of a tree, a log or a stump (seed {seed}, at {k}).");
+            foreach ((int X, int Y) c in Of(rows, "c")) Check.That(Nearest(rows, c, "m@GXIEH", 4) <= 3, $"A bush on the sky's grass keeps within 3 of its rim (seed {seed}, at {c}).");
+            foreach ((int X, int Y) z in Of(rows, "z12354T")) Check.That(Nearest(rows, z, MeadowTrees) >= 3, $"A boulder, a log or a stump lies clear of every tree by 2 (seed {seed}, at {z}).");
+            Walked(rows, seed, "uyBDNnzc");
+        }
+        string Mean(string letters) => (letters.Sum(l => counts.GetValueOrDefault(l)) / (double)Lays).ToString("F1");
+        Console.WriteLine($"    a meadow has, on the mean: logs {Mean("1")}, short logs {Mean("5")}, stumps {Mean("T")}, boulders {Mean("z")}, pebbles {Mean("s")}, bushes {Mean("c")} and {Mean("X")} on the fringe, ferns {Mean("F")} and {Mean("E")}, mushrooms {Mean("M")}, tall grass {Mean("i")}, leaf clumps {Mean("K")} and {Mean("H")}");
+        Check.That(counts.GetValueOrDefault('1') > Lays && counts.GetValueOrDefault('z') >= 3 * Lays * 9 / 10 && counts.GetValueOrDefault('F') > 5 * Lays && counts.GetValueOrDefault('M') > 3 * Lays && counts.GetValueOrDefault('s') > Lays,
+            "A meadow has a log, three boulders and more, ferns, mushrooms and pebbles.");
+    }
+
+    [Test]
+    public static void FlowersStandInPatchesOfOneColour()
+    {
+        // The owner's flowers are patches of one colour with open grass between (review 2, S5 and S6). A colour is a
+        // letter (decision 0087): no flower stands within 2 of a flower of another colour; nine in ten have one of
+        // their own colour beside them (at random, at this thickness, it would be about half); and they are a twelfth
+        // of the open grass or so, where they were a fifth.
+        const string colours = "vxpURJ";
+        foreach (string name in new[] { "meadow", "glade" })
+        {
+            int flowers = 0, beside = 0, open = 0, spikes = 0;
+            var each = new Dictionary<char, int>();
+            foreach ((int seed, string[] rows) in LaysOfTheGames(name))
+            {
+                List<(int X, int Y)> all = Of(rows, colours);
+                open += Of(rows, "a" + colours + "ViKsFM").Count;
+                spikes += Of(rows, "V").Count;
+                foreach ((int X, int Y) f in all)
+                {
+                    char colour = rows[f.Y][f.X];
+                    each[colour] = each.GetValueOrDefault(colour) + 1;
+                    flowers++;
+                    Check.That(Nearest(rows, f, colours.Replace(colour.ToString(), ""), 3) >= 3, $"No flower of a {name} stands within 2 of one of another colour (seed {seed}, at {f}).");
+                    bool own = false;
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            if ((dx != 0 || dy != 0) && f.Y + dy >= 0 && f.Y + dy < rows.Length && f.X + dx >= 0 && f.X + dx < rows[0].Length && rows[f.Y + dy][f.X + dx] == colour) own = true;
+                    if (own) beside++;
+                }
+                foreach ((int X, int Y) v in Of(rows, "V")) Check.That(Nearest(rows, v, colours, 2) >= 2, $"Blue spikes stand clear of the flowers (seed {seed}).");
+            }
+            double share = 100.0 * flowers / open, together = 100.0 * beside / flowers;
+            Console.WriteLine($"    a {name} has {flowers / (double)Lays:F1} tiles of flowers on the mean, {share:F1} % of its open grass, {together:F0} % of them beside one of their own colour; {string.Join(", ", colours.Select(c => $"{c} {each.GetValueOrDefault(c) / (double)Lays:F1}"))}; blue spikes {spikes / (double)Lays:F1}");
+            Check.That(share is >= 4 and <= 14, $"Flowers are 4 to 14 in a hundred of a {name}'s open grass ({share:F1}).");
+            Check.That(together >= 85, $"Nine flowers in ten of a {name} have one of their own colour beside them ({together:F0} %).");
+            Check.That(colours.All(c => each.GetValueOrDefault(c) > 0), $"Every colour grows in some {name}.");
+            Check.That(each['v'] > each['R'] && each['x'] > each['J'], "Yellow and white are the commonest.");
+        }
     }
 }

@@ -1,10 +1,10 @@
 {
-  "round": 18,
-  "note": "round 18: flowers in clumps, a colour a kind",
+  "round": 19,
+  "note": "round 19: the meadow filled by rule",
   "groups": {
     "cohesive": 1,
     "creatures": 0.978,
-    "owner": 0.851,
+    "owner": 0.855,
     "terrain": 0.975
   },
   "readings": {
@@ -95,10 +95,13 @@
     "owner/grass-c/palette-away": 1,
     "owner/grass-c/palette-missed": 1,
     "owner/grass-c/tone-spread": 1,
-    "owner/meadow-screen/bright": 0.825,
+    "owner/log-b/palette-away": 1,
+    "owner/log-b/palette-missed": 0.949,
+    "owner/log-b/tone-spread": 0.874,
+    "owner/meadow-screen/bright": 0.806,
     "owner/meadow-screen/broad-light": 1,
     "owner/meadow-screen/dark": 1,
-    "owner/meadow-screen/lit-brightness": 0.926,
+    "owner/meadow-screen/lit-brightness": 0.964,
     "owner/meadow-screen/lit-colour": 1,
     "owner/mushrooms/palette-away": 0.74,
     "owner/mushrooms/palette-missed": 0.795,

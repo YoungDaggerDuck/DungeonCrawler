@@ -3,6 +3,13 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 19: the meadow filled by rule (2026-12-18, pinned)
+
+Step 11. No picture changed; the screen did. The meadow's screen now holds logs, boulders with pebbles, ferns and
+mushrooms by the trees, leaf clumps, and flowers in patches of one colour with open grass between (generation
+version 82). `bloom-share` of the screen is 1.59 % (the owner's screens: 1.11 to 2.57; ours was 0.92, sprinkled). Pinned
+so that the screen's score is held as it now stands; owner 0.85.
+
 ## Round 18: flowers in clumps, a colour a kind (2026-12-18, pinned)
 
 Step 9. The lead and review 2: ours were one small bloom at a time, colours mixed; the owner's are clumps of several

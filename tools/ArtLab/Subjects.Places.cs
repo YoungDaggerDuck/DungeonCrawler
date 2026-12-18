@@ -58,17 +58,19 @@ public static partial class Subjects
     {
         StructureKind meadow = Game.Content.Structures.All.First(k => k.Name == "meadow");
         RingedRule ringed = meadow.Ringed!;
+        // Without its fringe of grass a meadow has none of what is strewn there.
+        RingStrewn[] inTheSky = [.. ringed.Strewn.Where(l => l.On != ringed.Bands[0].Letter)];
         WorldTables With(StructureKind changed) => WorldTables.Game with { Structures = [.. Game.Content.Structures.All.Select(k => k.Name == "meadow" ? changed : k)] };
         return
         [
             ("a fringe of grass, the game's: day falls off over three tiles of grass, the rock beyond unlit", WorldTables.Game),
             ("black tops: the sky runs to the rock, the same rule without its first band, three tiles less round",
-                With(meadow with { Ringed = ringed with { Smallest = ringed.Smallest - 3, Largest = ringed.Largest - 3, Bands = [.. ringed.Bands.Skip(1)] } })),
+                With(meadow with { Ringed = ringed with { Smallest = ringed.Smallest - 3, Largest = ringed.Largest - 3, Bands = [.. ringed.Bands.Skip(1)], Strewn = inTheSky } })),
             ("turfed rock: a band of rock with turf on its top round the sky, two tiles less round",
                 With(meadow with
                 {
-                    Legend = [.. meadow.Legend, new StructureLetter { Letter = 'T', Wall = "turfrock-wall" }],
-                    Ringed = ringed with { Smallest = ringed.Smallest - 2, Largest = ringed.Largest - 2, Bands = [new RingBand('T', 1), .. ringed.Bands.Skip(1)] },
+                    Legend = [.. meadow.Legend, new StructureLetter { Letter = '9', Wall = "turfrock-wall" }],
+                    Ringed = ringed with { Smallest = ringed.Smallest - 2, Largest = ringed.Largest - 2, Bands = [new RingBand('9', 1), .. ringed.Bands.Skip(1)], Strewn = inTheSky },
                 })),
         ];
     }

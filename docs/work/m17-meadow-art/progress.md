@@ -101,10 +101,13 @@ are after steps 3, 6, 12 and 15, and the end.
   one colour. Strewn at step 11.
 - **Step 10, logs and stumps** (decision 0084): five kinds of piece, `TileKind.Piece`, `Digging.TakeTheRest`;
   `ObjectArt.Logs.cs`; the stump's second design. Strewn at step 11.
+- **Step 11, by rule** (version 82): the meadow's, the glade's and the grove's lines; `Parts.Strewn` with no string;
+  `NatureTests.WhatGrowsInAMeadowKeepsToWhatItGrowsBy`, `FlowersStandInPatchesOfOneColour`,
+  `PlaceCostTests.AMeadowsScreenDrawsABoundedNumberOfThings`. Not yet: amber caps (with the light, step 13).
 
 ## Next
 
-Steps 11 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
+Steps 12 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
 
 ## Figures written down
 
