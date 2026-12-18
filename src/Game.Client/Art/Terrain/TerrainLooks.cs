@@ -87,7 +87,7 @@ public static class TerrainLooks
             Grain = 110, Patches = 100, PatchShift = 4, DecalTiles = 220,
             Decals = SiltDecals(),
         },
-        // Grass, as the owner drew it (decision 0079, docs/art/style.md): a rich green between their two pictures', clover
+        // Grass, as the owner drew it (decision 0079, docs/art/style.md): the warm rich green of their second picture, clover
         // in drifts of clumps from their first, small dark blotches, a few flecks of tiny bloom, a little bare earth showing through, and an
         // edge of blades where it meets lower ground. One grass in the world: the glade's, the grove's and the skywell's
         // are this too.
@@ -105,7 +105,7 @@ public static class TerrainLooks
     static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
     {
         Tones = Palette.Meadow[1..5],
-        Edge = Rgba.Hex("#2c6a26"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#1d4424"),
+        Edge = Rgba.Hex("#336c31"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
         Grain = 28, Patches = 0, Swaths = 130, SwathShift = 6, Blades = 22, Blotches = 120,
         Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 106, Thickens = 8, Most = 220, Gaps = 130 },
         Flecks = 2, FleckTones = [Palette.Daisy[1], Palette.Buttercup[2], Palette.Rose[2], Palette.Spire[3]],
@@ -169,7 +169,7 @@ public static class TerrainLooks
         {
             // Rock with turf on its top: a face of moss-grown rock, and the stones of its top in the leaf's greens, darker
             // than the grass and the loam beside it. Laid only by the turfed edge of a place, the owner's to choose.
-            Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#303b25"), Light = Rgba.Hex("#39452b"), Glint = Rgba.Hex("#3f4b2f"),
+            Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#303b25"), Light = Rgba.Hex("#343f28"), Glint = Rgba.Hex("#39452b"),
             RimDark = Rgba.Hex("#24452c"), RimLight = Rgba.Hex("#2d5834"),
             Rubble = Rgba.Hex("#5f7a48"),
         },

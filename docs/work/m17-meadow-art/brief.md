@@ -120,3 +120,26 @@ foliage, and the art lab's rounds:
 
 All within the rules: no shaders of our own, so the shafts, pools and motes are painted, as the rays and halos are
 now. Hard edges for what stands; soft light only on the ground and in the light picture.
+
+## Added: what grows is in the grass, and the player can take it away (18 December 2026, 07:17)
+
+The owner's words:
+
+> "Amazing! I also feel like a cute little creature could look something like this. Let's also consider that like core keeper and terraria the player can impact the world! There is a base of grass with things on it (trees, shrubs, flowers, foliage). The player can remove most of those foliage things/trees! So we need so make it modular and not just have flowers as "part of the grass" but in the grass!"
+
+With them: a picture of a small creature (`owner-art/creature.jpg`), and a pointer to a page listing another game's
+decorative plants (bushes, short and tall grasses, meadow kinds) as objects of their own. That page is mechanics to
+learn from; nothing is copied from it.
+
+**What it asks.**
+- **The ground is grass**: blades, clover leaves, light and shade, bare earth. Nothing in its texture is a flower or
+  a coloured fleck.
+- **Whatever reads as a plant or a thing standing in the grass is an object on a tile of its own, and the player can
+  remove it**: every flower, tuft of tall grass, fern, bush, mushroom, pebble, log, stump, young tree and tree. For
+  each it is decided and recorded how it is removed (by hand, or by which tool), what it gives, whether it comes back
+  (milestone 15's timers), and that removing it never opens or closes a way the reach tests count on. Milestone 16's
+  things (flowers, stems, blossom trees, reeds) follow the same rule.
+- **A cute little creature**, after the picture: a small leafy forest creature, a bush-like body of leaves, twig
+  antlers, a pale bone-white face with one dark eye hole, stubby brown legs, a soft shadow. A harmless critter of the
+  meadow (decision 0074), painted in code by our rules (no black outline: its edge goes dark green and brown where the
+  picture's is black), with idle and walk frames. Its name is the owner's to give.

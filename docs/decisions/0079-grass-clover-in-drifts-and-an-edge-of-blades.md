@@ -20,8 +20,8 @@ Grass is one ground in the world (`grass`, `sky-grass` its open-air kind, `sky-p
 glade's, the grove's and the skywell's change with the meadow's. Its look gains fields that are **off for every other
 ground**, so no other ground moves (`MeadowArtTests.OtherGroundsAreAsTheyWere` holds a hash of them from before):
 
-- **Tones**: `Palette.Meadow`, eight steps between the two pictures' greens, nearer the first's (round 11: a deep,
-  saturated green; the second's alone read light olive), taken back from how they show under the day to
+- **Tones**: `Palette.Meadow`, eight steps from the second picture (round 12: its deep shade, its middle tones for the body
+  and its warm yellow-greens for clover and the sun, so that it is rich and never a flat light olive), taken back from how they show under the day to
   full white light; the body is steps 1 to 4. Patches are off (the blotches take their place), the grain and the
   blades fewer.
 - **Blotches** (`Blotches`): small dark patches a tone under the body and two in their heart, from two lattices read at

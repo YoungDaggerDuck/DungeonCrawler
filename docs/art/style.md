@@ -83,14 +83,14 @@ win. `docs/work/m17-meadow-art/plan.md` §1 and §2 hold every measurement; in s
 - **What is rooted is drawn at that scale**: a broad tree is four tiles across (64 to 72 by 68 to 76), a birch 46 by
   86, a spruce 46 by 80, a bush 26 by 22, a boulder 26 by 21. **Animals are sized to the delver**, at three quarters
   of that (the owner's to judge).
-- **Colour lies between A and B, nearer A** (round 11): A's greens are vivid and saturated, B's warmer and duller,
-  yellow in its lights and blue-green in its shade. B's alone, flat on our grass and crowns, read grey-olive beside
-  the owner's, so the ramps are a deep green in the shade, a bright green in the middle and a yellow-lime in the
-  light, the hue turning with the light as the guide's ramps do. (The owner called B the better coloured; which of
-  the two they want is asked of them.) Shapes, kinds and spread follow A: its clover, its lumped crowns.
+- **Colour follows B**, the owner's word: warm, golden-lit yellow-greens in the light, a deep rich blue-green in
+  the shade, the hue turning with the light as the guide's ramps do. **Vivid, never grey-olive**: B's middle tones
+  laid flat all over read grey, so a body is its middle tones, the light is its brightest (a yellow-lime) and the
+  shade its deepest, with the contrast B has between them (rounds 11 and 12). Shapes, kinds and spread follow A:
+  its clover, its lumped crowns.
 - **No tone is near black**, though the pictures' own outline greens are: each ramp's darkest step is lifted clear
   (rule 1).
-- **Grass** (decision 0079) is a rich, saturated green (`Palette.Meadow`), mottled with small dark blotches and with
+- **Grass** (decision 0079) is B's warm, rich green (`Palette.Meadow`), mottled with small dark blotches and with
   a few flecks of tiny bloom, with A's clover in drifts: rounded clumps a tone or two lighter, side by side, with
   darker grass in the gaps between them; a little bare earth showing through in whole patches, and an edge of
   blades, lit from the upper left, wherever it meets lower ground.

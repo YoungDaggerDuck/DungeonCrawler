@@ -22,9 +22,9 @@ of leaf with dark between, on a trunk that flares and forks.
 - **Animals are sized to the delver**, at three quarters of that, or a fawn would stand taller than the player. It is
   the one place the pictures' proportions are left, and the owner chooses on a sheet that shows both (step 15).
 - **Ramps of six and seven steps** (`Palette.Canopy`, `Bark`, and `Meadow` of decision 0079), where the guide asks
-  for two to five tones to a material: the owner's crowns use seven. They lie between the two pictures' colours, nearer the
-  first's (round 11: the second's alone read grey-olive beside the owner's; the lab still scores colour against the
-  second, the one the owner called better coloured, and the owner is asked which they want), taken
+  for two to five tones to a material: the owner's crowns use seven. They are the second picture's colours, the one the owner called
+  better coloured (round 12: a body takes its middle tones, the light its brightest and the shade its deep
+  blue-green; its middle tones laid flat all over were what read grey-olive), taken
   back from how they show under the day to full white light, and they turn hue with the light: the dark steps are the
   bluer greens, the light ones the yellow, so leaves in shade are cool and dull. **No step is near black**, though the
   pictures' own outline greens are (the lab's rule 1 would fail them): each ramp's darkest is lifted clear.

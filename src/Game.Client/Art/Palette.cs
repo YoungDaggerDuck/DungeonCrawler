@@ -59,9 +59,10 @@ public static class Palette
     public static readonly Rgba[] Blossom = Ramp("#3c1a33", "#6e2a4c", "#a44768", "#d4738c", "#f0a6b6", "#fcd8de");
     public static readonly Rgba[] Bloom = Ramp("#2c1a48", "#4a2a78", "#7046a8", "#9c72d0", "#c8a8ec");
 
-    // The meadow, from the owner's own pictures (decisions 0077 to 0079; docs/art/style.md). The tones lie between the
-    // two pictures', nearer the first's: its greens are vivid and saturated, a deep green in the shade, a bright green
-    // in the middle and a yellow-lime in the light, where the second's alone read grey beside it (round 11). Each is
+    // The meadow, from the owner's own pictures (decisions 0077 to 0079; docs/art/style.md). The colour is the
+    // second picture's, the one the owner called better coloured: warm yellow-greens in the light, a deep blue-green
+    // in the shade. A body is its middle tones and the light its brightest, never its middle laid flat all over, which
+    // reads grey-olive (rounds 11 and 12, docs/art/log.md). Each is
     // taken back from how it shows under the day to how it is in full white light, and turns hue with the light. They
     // have more steps than other ramps (the owner's crowns use seven), and no step is near black, though the pictures'
     // own outline greens are: a picture uses at most five steps of one in any one lump or body.
@@ -70,9 +71,9 @@ public static class Palette
     //   Canopy   the crowns of broad trees, bushes, ferns and the leaves of flowers: a deep blue-green shade to a
     //            yellow glint
     //   Bark     trunks, logs and stumps: a red brown, lit to a pale tan
-    public static readonly Rgba[] Meadow = Ramp("#235526", "#307727", "#3a8528", "#46952a", "#54a42d", "#69b62f", "#86ca35", "#ace154");
-    public static readonly Rgba[] Canopy = Ramp("#1d4221", "#285d26", "#347128", "#438629", "#63aa2c", "#8dca30", "#b4e23e");
-    public static readonly Rgba[] Bark = Ramp("#3a2a1c", "#553a22", "#74502a", "#946a34", "#b58a48", "#dcb46c");
+    public static readonly Rgba[] Meadow = Ramp("#2a5e33", "#3c7735", "#468537", "#509138", "#5b9d3a", "#73b43f", "#90ca49", "#bbe364");
+    public static readonly Rgba[] Canopy = Ramp("#1a3826", "#275133", "#366935", "#498339", "#669f3b", "#92bf3e", "#c6e649");
+    public static readonly Rgba[] Bark = Ramp("#372a21", "#513c29", "#705233", "#906b42", "#b68d57", "#dfba7e");
     public static readonly Rgba[] Earth = Ramp("#463630", "#58453a", "#6a5446", "#7a6250", "#8c735c");
     // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
     public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");

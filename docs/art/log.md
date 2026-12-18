@@ -3,6 +3,41 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 12: the second picture's colour, kept vivid (2026-12-18, pinned)
+
+The owner's words decide whose colour: "First attached image for overall look - second has better coloring." Round
+11 had gone towards the first picture's greens; the lead corrected it. Round 11's form is kept whole.
+
+**Why the second picture's colours had read grey on ours.** Not the colours. Sampled again in its lit middle, B's
+grass is the same wherever it is taken (its middle `#609737`, 63 % saturated, against the first picture's 80 %):
+- B is a picture of **contrast**: a quarter of its lit ground is a deep blue-green shade (`#275229`, hue 122) and a
+  tenth a warm yellow-green (`#a6c259`, hue 75). Rounds 9 and 10 laid its middle tones flat all over, with a dark end
+  that was a grey blue (`#2a4b35` in white light, 44 % saturated). Middle tones with no deep shade and no warm light
+  beside them are olive.
+- The crown's ramp had B's yellow glints, but the painter spent nine tenths of a crown on its two middle tones.
+- Laid flat, B's *lit* tones are as wrong the other way: the first try of this round put its sunniest patch over the
+  whole screen (lit brightness 116 against the owner's 87 to 103; 7.9 % of the screen bright against 4.9 to 5.7).
+
+So: the body of grass is B's middle tones, a little more saturated than its mean (62 to 66 %); clover and the sun
+are its warm yellow-greens; shade is its deep blue-green; and a crown goes from that shade to B's yellow-lime
+(`#b8d03c`) on each lump's cap. `Bark` is B's redder brown.
+
+| Reading | Round 11 | Round 12 |
+| --- | --- | --- |
+| owner (group) | 0.87 | 0.87 |
+| Grass against B's two: `palette-away` | 18.0, 17.5 of 441 (0.87, 0.88) | 5.1, 4.1 (1.00, 1.00) |
+| Grass against B's two: `palette-missed` | 19.2, 19.3 (0.85, 0.85) | 7.6, 8.9 (1.00, 1.00) |
+| The tree against B's: `palette-away`, `palette-missed` | 21.4, 22.0 (0.80, 0.79) | 12.5, 15.9 (0.99, 0.92) |
+| A screen: brightness of what is lit, share that is bright | 100, 4.76 % | 103, 5.1 % (theirs 87 to 103, 4.9 to 5.7 %) |
+| Grass `tone-spread` against B's two | 0.02, 0.12 off | 0.07, 0.15 off |
+| The tree's `tone-spread` against B's | 0.30 off | 0.33 off |
+
+**By eye** (`meadow.png`, ours beside B): the grass is B's grass, warm and rich, and no longer the first picture's
+emerald; the tree's caps are B's yellow-lime over a deep shade. **Left for the light** (step 13): B's tree stands
+lit against a dark wall and in pools of sun, so its contrast is still a third more than ours.
+
+For the owner: a strip of grass and a tree in each picture's colouring, in `owner.md`, to confirm.
+
 ## Round 11: the tree and the grass beside the owner's, by the lead's eye (2026-12-18, pinned)
 
 Milestone 17, between steps 3 and 4. The lead set `owner.png` and `meadow.png` beside the owner's pictures and said

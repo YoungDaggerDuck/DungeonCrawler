@@ -50,7 +50,10 @@ are after steps 3, 6, 12 and 15, and the end.
   picture (vivid, where the second's read grey-olive on ours), a crown of eleven rounder lumps each with a cap of
   light, a stouter warmer trunk with three boughs, a deep green shade (`Picture.ShadowTone`), grass a rich green
   with clover in clumps and darker gaps, fewer flecks. Owner 0.84 to 0.87; pinned. Generation still 63.
-  - The rounds the plan numbers 11 and on are one later now.
+- **Art round 12** (the lead's correction): colour from the owner's second picture, as they said, kept vivid: a body
+  in its middle tones, the light its yellow-greens, the shade its deep blue-green. Why it had read grey is in the
+  log. Round 11's form kept. Owner 0.87; the colour matches against B back to 1.00. Pinned.
+  - The rounds the plan numbers 11 and on are two later now.
   - `MeadowArtTests.ACrownIsMostlyShade` holds 35 to 55 % shade and 22 to 40 % light (it was 15 to 30 % light).
 
 ## Next
@@ -73,6 +76,6 @@ for near black.
 
 ## Open questions for the lead
 
-- **Whose colour, the first picture's or the second's?** The owner wrote that the second "has better coloring"; the
-  lead's eye asked for the first's vividness. Since round 11 the ramps lie between, nearer the first, and the lab's
-  colour matches (against the second) are lower for it. For `owner.md`: a strip of grass and a tree in each.
+None. (Whose colour: answered by the lead from the owner's words, the second picture's. Round 12 took it. For
+`owner.md`: a strip of grass and a tree in each picture's colouring, so the owner can confirm. The first picture's
+ramps are round 11's, in `git show ec6c92a:src/Game.Client/Art/Palette.cs`.)
