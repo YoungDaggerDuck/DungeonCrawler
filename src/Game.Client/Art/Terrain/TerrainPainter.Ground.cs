@@ -257,7 +257,25 @@ public static partial class TerrainPainter
             higherCount = 0;
         }
 
-        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None)
+        // Grounds drawn as a tile lap over this one by the autotile's rules (TerrainPainter.Autotile.cs), not by the bulge;
+        // and a ground drawn as a tile draws no rim of its own where it lies over a lower one: the lap is its edge.
+        bool laps = own != Tiles.None && AnyLaps(a, tx, ty);
+        if (laps)
+        {
+            int kept = 0;
+            for (int k = 0; k < higherCount; k++)
+                if (!Laps(a, tx + higher[k].Ox, ty + higher[k].Oy, rank, TerrainLooks.Texture(own), out _)) higher[kept++] = higher[k];
+            higherCount = kept;
+        }
+        if (ownLook?.Tile != null)
+        {
+            int kept = 0;
+            for (int k = 0; k < lowerCount; k++)
+                if (lower[k].Kind == Tiles.None || !Laps(a, tx, ty, lower[k].Rank, TerrainLooks.Texture(lower[k].Kind), out _)) lower[kept++] = lower[k];
+            lowerCount = kept;
+        }
+
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None && !laps)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
@@ -279,6 +297,26 @@ public static partial class TerrainPainter
             for (int lx = 0; lx < TS; lx++)
             {
                 int wx = tx * TS + lx, wy = ty * TS + ly, at = ly * stride + lx;
+                if (laps && (walls == 0 || Shadow(lx, ly, walls, wx, wy) == 0))
+                {
+                    ushort over = LappedBy(a, tx, ty, lx, ly);
+                    if (over != Tiles.None)
+                    {
+                        // The higher ground, its own tile running on; its outermost pixel its darkest tone, an edge.
+                        GroundLook overLook = TerrainLooks.Ground(over);
+                        bool rim = (lx > 0 && LappedBy(a, tx, ty, lx - 1, ly) != over) || (lx < TS - 1 && LappedBy(a, tx, ty, lx + 1, ly) != over)
+                            || (ly > 0 && LappedBy(a, tx, ty, lx, ly - 1) != over) || (ly < TS - 1 && LappedBy(a, tx, ty, lx, ly + 1) != over);
+                        pixels[at] = rim ? Pack(overLook.Tile!.Ramp[0]) : GroundColour(overLook, TerrainLooks.Texture(over), wx, wy);
+                        what[ly * whatStride + lx] = rim ? (ushort)(TerrainLooks.Material(over) | Shaded) : TerrainLooks.Material(over);
+                        continue;
+                    }
+                    if (UnderLap(a, tx, ty, lx, ly, own))
+                    {
+                        pixels[at] = Pack(ownLook!.Shadow);
+                        what[ly * whatStride + lx] = (ushort)(TerrainLooks.Material(own) | Shaded);
+                        continue;
+                    }
+                }
                 int bulge = Wobble.Bulge(wx, wy);
 
                 int round = int.MaxValue;

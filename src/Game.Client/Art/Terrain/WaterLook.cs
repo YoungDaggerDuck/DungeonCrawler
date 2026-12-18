@@ -47,17 +47,21 @@ public sealed record WaterLook
 }
 
 /// <summary>
-/// What a water sunk into the ground shows of its banks (decision 0088): along its far (north) bank a face going down to
-/// it, a row of stones over earth, a pale line where it meets the water and the bank's dark reflection under that; a thin
-/// side along its west and east banks; and the near (south) bank's lip over it.
+/// What a water sunk into the ground shows of its banks (decision 0088, after the owner's own pond): along its far (north)
+/// bank a block a tile wide on each tile, a cap of stone with moss on it over a face of earth, a wavy pale line where it
+/// meets the water and the bank's dark reflection under that; a side of stone blocks along its west and east banks; and
+/// the near (south) bank's lip over it.
 /// </summary>
 public sealed record SunkenLook
 {
     /// <summary>The stones of the face: their gap, their shade, their body and the light along their tops.</summary>
     public required Rgba[] Stone { get; init; }
 
-    /// <summary>The earth under the stones, dark to light.</summary>
+    /// <summary>The earth under the stones, dark to light: three tones.</summary>
     public required Rgba[] Earth { get; init; }
+
+    /// <summary>The moss along the top of a block's cap, and its lighter tufts.</summary>
+    public required Rgba[] Moss { get; init; }
 
     /// <summary>The pale line where the face meets the water, and the bank's reflection under it.</summary>
     public required Rgba Foam { get; init; }

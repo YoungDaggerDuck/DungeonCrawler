@@ -78,8 +78,8 @@ public static class MeadowArtTests
     [Test]
     public static void GrassEndsInBlades()
     {
-        // A straight edge of grass over loam, 200 pixels of it: the line where the grass ends steps up and down in blades,
-        // clumps two pixels wide, never running level for long. With no fringe it is a smooth bulge that runs level.
+        // A straight edge of grass over loam, 200 pixels of it: the line where the grass ends steps up and down in teeth,
+        // never running level for long (TerrainPainter.Autotile.cs: a few pixels and a tooth).
         string[] rows = [.. Enumerable.Repeat(new string('"', 16), 4), .. Enumerable.Repeat(new string('j', 16), 4)];
         PixelCanvas ground = Painted(rows);
         HashSet<uint> loam = TonesOf(Tiles.Loam);
@@ -99,29 +99,31 @@ public static class MeadowArtTests
         Console.WriteLine($"    the grass's edge over loam steps {steps} times in 200 pixels, its longest level run {longest}; it lies {edge.Min() - 4 * TS} to {edge.Max() - 4 * TS} pixels past the tiles' line");
         Check.That(steps >= 40, $"The edge of grass over a lower ground steps at least 40 times in 200 pixels ({steps}).");
         Check.That(longest <= 8, $"And never runs level for more than 8 pixels ({longest}).");
-        Check.That(edge.Min() >= 4 * TS && edge.Max() <= 4 * TS + 7, "The blades reach into the lower ground's tile, by no more than the bulge and three pixels of blade.");
+        Check.That(edge.Min() >= 4 * TS + TerrainPainter.LapLeast && edge.Max() <= 4 * TS + TerrainPainter.LapLeast + TerrainPainter.LapTooth, "The grass laps into the lower ground's tile by its least and a tooth at most.");
 
-        // The grass's last pixel over ground south of it is its shaded underside, and the loam just past it lies in the
-        // blades' shade; over ground north of it, a lit tip, and no shade on the loam.
+        // Grass drawn as a tile laps over the loam (decision 0088, TerrainPainter.Autotile.cs): its last pixel is its
+        // darkest tone, a rim, and the loam just past it to the south lies in its shade; over ground north of it, the
+        // same rim and no shade on the loam, the light being from above.
         GroundLook grass = TerrainLooks.Ground(Tiles.Grass), below = TerrainLooks.Ground(Tiles.Loam);
-        int shaded = 0, undersides = 0;
+        uint rim = grass.Tile!.Ramp[0].Packed;
+        int shaded = 0, rims = 0;
         for (int i = 0; i < edge.Count; i++)
         {
             int x = 2 * TS + i;
-            if (ground.GetPacked(x, edge[i] - 1) == grass.Edge.Packed) undersides++;
+            if (ground.GetPacked(x, edge[i] - 1) == rim) rims++;
             if (ground.GetPacked(x, edge[i]) == below.Shadow.Packed) shaded++;
         }
-        Check.That(undersides > 150 && shaded > 150, $"Blades that hang over ground south of them end in their shaded underside ({undersides} of 200), and shade the ground a pixel ({shaded}).");
+        Check.That(rims > 150 && shaded > 150, $"Grass over ground south of it ends in its rim ({rims} of 200), and shades the ground a pixel ({shaded}).");
         PixelCanvas other = Painted([.. Enumerable.Repeat(new string('j', 16), 4), .. Enumerable.Repeat(new string('"', 16), 4)]);
         int tips = 0, unshaded = 0;
         for (int x = 2 * TS; x < 2 * TS + 200; x++)
         {
             int y = 5 * TS;
             while (y > 2 * TS && !loam.Contains(other.GetPacked(x, y))) y--;
-            if (other.GetPacked(x, y + 1) == grass.Tones[^1].Packed) tips++;
+            if (other.GetPacked(x, y + 1) == rim) tips++;
             if (other.GetPacked(x, y) != below.Shadow.Packed) unshaded++;
         }
-        Check.That(tips > 150 && unshaded > 190, $"Blades over ground north of them end in a lit tip ({tips} of 200) and throw no shade on it ({unshaded}).");
+        Check.That(tips > 150 && unshaded > 100, $"Grass over ground north of it ends in its rim too ({tips} of 200) and throws shade on it only east of a tooth ({unshaded} unshaded).");
 
         // No other ground's edge is toothed: clay over a pit and slate over clay are as they were (OtherGroundsAreAsTheyWere).
         Check.That(!TerrainLooks.Ground(Tiles.EarthGround).Fringe && !TerrainLooks.Ground(Tiles.Loam).Fringe && TerrainLooks.Ground(Tiles.SkyGrass).Fringe, "Only grass ends in blades.");

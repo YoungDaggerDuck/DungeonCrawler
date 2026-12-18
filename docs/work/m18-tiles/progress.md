@@ -22,3 +22,22 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - **Step 4, first part: less going on** (generation version 100, goldens pinned; m18 takes 100 to 119): a meadow's
   ferns, mushrooms, pebbles, tall grass, leaf clumps, the fringe's clumps and flower patches about a third of what they
   were; the trees as round 25 left them. Looked at: `build/shots/places/meadow-alive.png`.
+- **The owner's rounds on grass and the pond, 19 December, 00:00 to 00:25** (they watched and steered each picture):
+  - Research: tile games pick each tile's picture from its eight neighbours (Terraria's framing, the 47-piece blob
+    sets), with a few random variants per tile; terrains are layered by priority, the higher lapping over the lower. Our
+    `TerrainPainter.Autotile.cs` does that in code: quarter tiles read the three tiles they face, which gives every blob
+    case; the higher ground's own tile runs on where it laps, its outermost pixel its darkest tone, the lower ground in its
+    shade to the south and east.
+  - `TileLook` paints three styles (`TileStyle`): tufts (step 1), motifs, weave. `Look.GrassStyle` chooses (a constant:
+    nothing static changes after start-up); `tools/grass-styles.sh` paints the test stretch in each. Eight designs a
+    ground, each strewn afresh inside the shared two-pixel margin.
+  - The owner chose motifs and steered it to their picture of a pale floor: a flat body, small flowers of four petals
+    round an empty middle (some with the lower petal in shade, some fainter, one petal fallen), a short dash of light and
+    a speck of shade or two a tile. No lie of its own: the light is to do the rest (next step).
+  - The pond's far bank after the owner's own pond (now `owner/32-pond.jpg`): a block a tile wide on each tile, a cap of
+    stone with moss over a face of earth, dark gaps between, a wave of light at the water, the reflection under it; sides
+    of stone blocks along its west and east banks.
+  - The owner's tile sheet is `owner/33-tile-styles.jpg`, theirs to follow closely; 34 and 35 are kept for study.
+  - The lab's owner score fell to 0.71 against the meadow drafts, whose grass the owner has moved away from; pinned as
+    round 26. `GrassOfNoiseScoresWorseThanOurs` is gone (plain grass is the owner's choice); the lit meadow's pools are
+    held at 1.6 at the least until the step of light.

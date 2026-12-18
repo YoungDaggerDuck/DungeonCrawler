@@ -98,8 +98,9 @@ public static class TerrainLooks
                 Sunken = new SunkenLook
                 {
                     Stone = [Palette.Fieldstone[0], Palette.Fieldstone[1], Palette.Fieldstone[2], Palette.Fieldstone[3]],
-                    Earth = [Palette.Bank[0], Palette.Bank[1]],
-                    Foam = Palette.Pool[4], Reflection = Rgba.Hex("#1f4f56"),
+                    Earth = [Rgba.Hex("#6b4a2c"), Rgba.Hex("#a7743e"), Rgba.Hex("#8e6235")],
+                    Moss = [Palette.Meadow[3], Palette.Meadow[5]],
+                    Foam = Rgba.Hex("#4fa6b8"), Reflection = Rgba.Hex("#1f4f56"),
                 },
             },
         },
@@ -129,6 +130,22 @@ public static class TerrainLooks
     /// <summary>The most Bare any look has: the painter asks after no patch whose cell's hash is over it. A test holds that none has more.</summary>
     public const int MostBare = GrassBare > SkyGrassBare ? GrassBare : SkyGrassBare;
 
+
+    // The tile of grass in each style: its ramp, dark to light, and its salt.
+    static TileLook GrassTile() => Look.GrassStyle switch
+    {
+        // The owner's bright grass, in the manner of the pale floor they showed: a flat body, soft lighter patches, a few
+        // small crosses of light.
+        // Plain and calm (the owner's word with a picture, 19 December 2026: "Very plane nice grass with some small flowers,
+        // hardly flowers with limited contrast"; the light does the rest): a flat body, a few checkered patches a tone lighter,
+        // small flowers of four pale petals round the body, a little texture of specks of shade; no lie of its own: the day's
+        // pools of light lie over it (Daylight).
+        TileStyle.Motifs => new TileLook { Style = TileStyle.Motifs, Ramp = [Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5], Palette.Meadow[6]], Salt = 0x6A56, Specks = 2, Lies = 0 },
+        // Dense blades woven in four cool greens, as the owner's second picture of grass on earth.
+        TileStyle.Weave => new TileLook { Style = TileStyle.Weave, Ramp = [Rgba.Hex("#2c5a40"), Rgba.Hex("#3a6e4f"), Rgba.Hex("#46805b"), Rgba.Hex("#55956a"), Rgba.Hex("#64a576")], Salt = 0x6A57 },
+        _ => new TileLook { Ramp = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5]], Salt = 0x6A55 },
+    };
+
     static GroundLook Grass(Decal[] decals, int decalTiles) => new()
     {
         // Its darkest tone is lifted between two steps of the ramp: a hollow is a deeper green, never a patch of dirt
@@ -136,7 +153,7 @@ public static class TerrainLooks
         Tones = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4]],
         Edge = Rgba.Hex("#34702d"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
         // A tile of grass repeated (decision 0088): tufts of leaves with a speck of shade at their foot, on the body.
-        Tile = new TileLook { Ramp = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5]], Salt = 0x6A55 },
+        Tile = GrassTile(),
         Patches = 0,
         Fringe = true,
         Decals = decals, DecalTiles = decalTiles,

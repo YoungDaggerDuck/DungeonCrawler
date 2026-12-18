@@ -42,6 +42,12 @@ public static class Look
     /// </summary>
     public const bool GreenShade = true;
 
+    /// <summary>
+    /// How grass is painted as a tile (decision 0088): the owner chooses between the styles; a sheet of each is made by
+    /// painting with each in turn (`tools/grass-styles.sh`).
+    /// </summary>
+    public const Terrain.TileStyle GrassStyle = Terrain.TileStyle.Motifs;
+
     /// <summary>Whether a tree's shadow is its dappled shade (decision 0085), or the plain oval every other thing has. One line.</summary>
     public const bool DappledShade = true;
 
