@@ -50,6 +50,51 @@ public static partial class TerrainPainter
         return nearest;
     }
 
+    // The weights of the three tiles across (or down) round a pixel, by where the pixel lies in its own tile: a smooth
+    // bump two and a half tiles wide, in 256ths, each row summing to 256. In whole numbers, written out once.
+    static readonly int[,] RoundWeights = MakeRoundWeights();
+
+    static int[,] MakeRoundWeights()
+    {
+        var weights = new int[TS, 3];
+        var w = new double[3];
+        for (int l = 0; l < TS; l++)
+        {
+            double sum = 0;
+            for (int o = -1; o <= 1; o++)
+            {
+                // A quadratic bump over the distance from the pixel's middle to the tile's, in tiles, 1.25 its half-width.
+                double t = Math.Abs((l + 0.5 - TS / 2.0) / TS - o) / 1.25 * 1.5;
+                w[o + 1] = t <= 0.5 ? 0.75 - t * t : t <= 1.5 ? 0.5 * (1.5 - t) * (1.5 - t) : 0;
+                sum += w[o + 1];
+            }
+            int given = 0;
+            for (int o = 0; o < 3; o++) given += weights[l, o] = (int)Math.Round(w[o] / sum * 256);
+            weights[l, 1] += 256 - given;
+        }
+        return weights;
+    }
+
+    /// <summary>
+    /// For a water whose shore is drawn round: how far inside the water the pixel (lx, ly) of the tile (tx, ty) lies, in
+    /// eighths of a pixel, measured by the water's tiles weighed round it; under 0 for a pixel on the bank. The tile may
+    /// be water or beside it.
+    /// </summary>
+    static int RoundShore(in Around a, int tx, int ty, int lx, int ly)
+    {
+        int sum = 0;
+        for (int oy = -1; oy <= 1; oy++)
+        {
+            int row = 0;
+            for (int ox = -1; ox <= 1; ox++)
+                if (IsWater(a, tx + ox, ty + oy)) row += RoundWeights[lx, ox + 1];
+            sum += row * RoundWeights[ly, oy + 1];
+        }
+        // Half of 65536 is the shore; across a straight bank the sum rises by some 3,700 a pixel, so this is about
+        // seven eighths of a pixel for each pixel in, as far as half a tile from the shore, where it levels off.
+        return (sum - 32768) >> 9;
+    }
+
     /// <summary>
     /// A pixel of water `out` eighths of a pixel out from the curve of its bank (int.MaxValue for none within two tiles),
     /// `below` eighths under the curving edge of a bank of ground north of it (int.MaxValue for none). `body` is set for
@@ -69,7 +114,7 @@ public static partial class TerrainPainter
             return Pack(cut[1 + (int)(Hash.Bits(cx, cy, 0xBA3) & 1)]);
         }
         if (northBank != null && below < 18) return Pack(below < 9 ? northBank.Edge : northBank.Shadow);
-        if (@out < 8) return Pack(water.Line);
+        if (@out < 8) return Pack(water.LineGlint is { } glint && Hash.Below(wx >> 2, wy >> 1, 0xBA5, 5) == 0 ? glint : water.Line);
         int shallows = 16 + (Wobble.Slow(wx, wy) >> 5) * 2;   // two to three and a half pixels
         if (@out < 8 + shallows) return Pack(water.Shallow);
         body = true;

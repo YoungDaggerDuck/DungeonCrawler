@@ -27,4 +27,14 @@ public sealed record WaterLook
     /// </summary>
     public Rgba[]? Cut { get; init; }
     public Rgba[]? Stones { get; init; }
+
+    /// <summary>A short stroke of light on the line at the bank, on one stretch in five; nothing for a plain line.</summary>
+    public Rgba? LineGlint { get; init; }
+
+    /// <summary>
+    /// True for a water whose shore is drawn round (decision 0081): not along its tiles' edges with the bank bulging
+    /// over, but where the water's tiles, weighed round each pixel, come to half. So a corner of the pool is an arc
+    /// some two thirds of a tile in radius, and a step of one tile in its outline a slope. It reads one tile out.
+    /// </summary>
+    public bool Round { get; init; }
 }

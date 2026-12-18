@@ -89,8 +89,10 @@ public static class TerrainLooks
             Decals = WaterDecals(Palette.Pool[4], Palette.Pool[5]),
             Water = new WaterLook
             {
-                Line = Palette.Pool[5], Shallow = Palette.Pool[4], Deep = Palette.Pool[0], DeepFrom = 12,
-                Cut = Palette.Bank, Stones = [Palette.Fieldstone[2], Palette.Fieldstone[3]],
+                // No pale rim, which read as an outline: the line at the bank is the shallows' own tone, with a short
+                // stroke of light on it here and there. Its shore is drawn round (Round).
+                Line = Palette.Pool[3], LineGlint = Palette.Pool[5], Shallow = Rgba.Hex("#458e90"), Deep = Palette.Pool[0], DeepFrom = 11,
+                Cut = Palette.Bank, Stones = [Palette.Fieldstone[2], Palette.Fieldstone[3]], Round = true,
             },
         },
         [Tiles.Silt] = new GroundLook
@@ -121,9 +123,11 @@ public static class TerrainLooks
 
     static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
     {
-        Tones = Palette.Meadow[1..5],
+        // Its darkest tone is lifted between two steps of the ramp: a hollow is a deeper green, never a patch of dirt
+        // (the lead, after review point 3), and there are fewer of its small dark blotches.
+        Tones = [Rgba.Hex("#3f7b35"), Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4]],
         Edge = Rgba.Hex("#336c31"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
-        Grain = 44, Patches = 0, Swaths = 110, SwathShift = 6, Lie = 108, Blades = 44, Blotches = 120,
+        Grain = 44, Patches = 0, Swaths = 110, SwathShift = 6, Lie = 108, Blades = 44, Blotches = 90,
         Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 112, Thickens = 4, Most = 220, Gaps = 130 },
         Fringe = true,
         Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],

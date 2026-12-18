@@ -225,7 +225,32 @@ public static partial class TerrainPainter
         GroundLook? northBank = water != null && a.Wall(tx, ty - 1) == Tiles.None && north != Tiles.None && TerrainLooks.Ground(north).Water == null
             ? TerrainLooks.Ground(north) : null;
 
-        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null)
+        // A water whose shore is drawn round (decision 0081): this tile's own, or a neighbour's. Then the shore is not
+        // the tiles' edge, and neither the bank's bulge into the water nor its edge of blades at the tile's side is drawn:
+        // RoundShore says of every pixel, here and in the tiles beside, which side of the shore it lies on.
+        ushort roundWater = water is { Round: true } ? own : Tiles.None, bank = Tiles.None;
+        if (roundWater == Tiles.None && water == null)
+        {
+            for (int k = 0; k < lowerCount; k++)
+                if (lower[k].Kind != Tiles.None && TerrainLooks.Ground(lower[k].Kind).Water is { Round: true }) roundWater = lower[k].Kind;
+            if (roundWater != Tiles.None)
+            {
+                int kept = 0;
+                for (int k = 0; k < lowerCount; k++)
+                    if (lower[k].Kind != roundWater) lower[kept++] = lower[k];
+                lowerCount = kept;
+            }
+        }
+        else if (roundWater != Tiles.None)
+        {
+            // The bank's ground: the highest-ranking ground beside this water tile, which lies over its edge.
+            int best = -1;
+            for (int k = 0; k < higherCount; k++)
+                if (higher[k].Rank > best) (best, bank) = (higher[k].Rank, higher[k].Kind);
+            higherCount = 0;
+        }
+
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
@@ -248,6 +273,44 @@ public static partial class TerrainPainter
             {
                 int wx = tx * TS + lx, wy = ty * TS + ly, at = ly * stride + lx;
                 int bulge = Wobble.Bulge(wx, wy);
+
+                int round = int.MaxValue;
+                if (roundWater != Tiles.None)
+                {
+                    round = RoundShore(a, tx, ty, lx, ly) - bulge;
+                    GroundLook pool = TerrainLooks.Ground(roundWater);
+                    if (round > 0 && (walls == 0 || Shadow(lx, ly, walls, wx, wy) == 0))
+                    {
+                        // Water, in its own tile or in the bank's. A bank lies north of it where the shore is within
+                        // four pixels up: there the cut of earth shows.
+                        int below = int.MaxValue;
+                        GroundLook? north4 = null;
+                        if (round < 40)
+                            for (int up = 1; up <= 4 && north4 == null; up++)
+                            {
+                                int uy = ly - up, uty = ty + (uy < 0 ? -1 : 0);
+                                if (RoundShore(a, tx, uty, lx, uy & (TS - 1)) - Wobble.Bulge(wx, wy - up) > 0) continue;
+                                ushort over = own == roundWater ? bank : own;
+                                if (over != Tiles.None) (north4, below) = (TerrainLooks.Ground(over), up * 8 - 4);
+                            }
+                        // Further in than the weighing tells apart, the water is as far out as its nearest tile of bank.
+                        if (round >= 44 && own == roundWater && Shore(a, tx, ty, lx, ly) is var far) round = far == int.MaxValue ? far : Math.Max(round, far - bulge);
+                        pixels[at] = WaterColour(pool, pool.Water!, TerrainLooks.Material(roundWater), round, north4, below, wx, wy, out bool body);
+                        what[ly * whatStride + lx] = body ? TerrainLooks.Material(roundWater) : (ushort)(TerrainLooks.Material(roundWater) | Shaded);
+                        continue;
+                    }
+                    if (round <= 0 && own == roundWater && bank != Tiles.None)
+                    {
+                        // The bank, drawn over a water tile's corner: its ground as it is anywhere, ending in a blade's tip.
+                        GroundLook over = TerrainLooks.Ground(bank);
+                        ushort bankTexture = TerrainLooks.Texture(bank);
+                        bool tip = over.Fringe && round > -BladeTip - Teeth(wx, wy, tx, ty, 0, 1);
+                        pixels[at] = tip ? Pack(over.Edge)
+                            : over.Bare > 0 && Earth(a, over, bankTexture, wx, wy) is { } bare ? bare : GroundColour(over, bankTexture, wx, wy);
+                        what[ly * whatStride + lx] = tip ? (ushort)(TerrainLooks.Material(bank) | Shaded) : TerrainLooks.Material(bank);
+                        continue;
+                    }
+                }
 
                 // The ground here is this tile's own, unless a higher-ranking one beside it bulges in; a ground that
                 // ends in blades reaches further by its teeth (Teeth, TerrainPainter.Grass.cs). `towards` is the way
@@ -307,6 +370,8 @@ public static partial class TerrainPainter
                     }
                 }
                 int inShadow = walls == 0 ? 0 : Shadow(lx, ly, walls, wx, wy);
+                // At a round shore the ground's edge is where the shore is, not at the tile's side.
+                if (round <= 0 && material == own && -round < depth) (depth, grassy, towardsX, towardsY) = (-round - (look.Fringe ? Teeth(wx, wy, tx, ty, 0, 1) : 0), false, 1, 1);
                 if (look.Fringe && !grassy && depth < BladeTip && inShadow == 0)
                 {
                     // The outermost pixel of a ground that ends in blades: a lit tip where the lower ground lies towards

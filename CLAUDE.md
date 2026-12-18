@@ -237,6 +237,9 @@ files that show them. A new pattern is written into it in the same pull request.
   for the bounce, which carries any light on the floor three steps (a torch's round a corner, from past the view), so a
   tile's light is the same in any view (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` fails at any margin under
   4). The simulation takes sky ground for lit at once (`Census.Lit`).
+- **The pool's shore is not its tiles' edge** (`WaterLook.Round`, decision 0081): `TerrainPainter.RoundShore` says
+  of each pixel of a pool tile and of the tiles beside it which side of the shore it lies on, so a bank tile holds
+  some water and a water tile some bank. Feet still go by tiles. Other waters keep the bank's bulge.
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **Grass has fields no other ground has** (decision 0079, `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):

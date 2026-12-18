@@ -3,6 +3,27 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 21: a round pool, and cleaner grass (2026-12-18, pinned)
+
+The lead, on `meadow-pool.png` after review point 3: the pool a blocky plus with a pale rim like an outline, its pads
+rectangles in rows; the grass a little blotchy, its dark patches like dirt.
+
+- **The shore is drawn round** (`WaterLook.Round`): a pixel is water where the water's tiles weighed round it come to
+  half. A first try had the measure 18 times too steep, so no shallows and no cut showed: the whole pool was its deep.
+  Scaled to a pixel a pixel, the pool has its earthen lip along the north, shallows, and a darker middle between the
+  pads.
+- **No pale rim**: the line at the bank is the water's own tone, with a short stroke of light on one stretch in five.
+- **Pads** are round, of three sizes, three or four in a loose group; three designs of six carry a pink lily.
+- **Grass**: its darkest tone lifted to `#3f7b35`, between two steps of the ramp, and fewer small dark blotches
+  (`Blotches` 120 to 90). The lie of the land is kept.
+- **The score falls for it, and the round is pinned by eye**: grass against B's `tone-spread` 0.16 to 0.33 off, since
+  B's grass has darker darks than the lead wants of ours; the screen's `bright` 0.86. Owner 0.86 to 0.84.
+
+| Reading | Round 20 | Round 21 |
+| --- | --- | --- |
+| owner (group) | 0.86 | 0.84 |
+| terrain | 0.98 | 0.98 |
+
 ## Round 20: the pool (2026-12-18, pinned)
 
 Step 12. Pool water in a teal sampled from the owner's second picture (its body about `#36757e` in art tones, its deep

@@ -43,7 +43,12 @@ place's bands run in from its outline, so water as a band would sit at the meado
 - Generation version 83. Four new kinds (73 to 76).
 - A meadow's middle is its pool's in two of three, so a lone tree stands there less often (in 39 of 200 lays;
   `NatureTests` asks for one in ten and more, where it asked for one in five).
-- The shore is tiles with their corners rounded by the ground's own curve. It reads as a pond; it is squarer than the
-  owner's. A shore drawn in from its tiles is a change to the shape of grounds, for a later round.
+- **Its shore is drawn round** (`WaterLook.Round`, round 21, the lead after review point 3: the pool was a blocky
+  plus with a pale rim like an outline). A pixel is water where the water's tiles, weighed round it by a smooth bump
+  over the three tiles across and down (`TerrainPainter.RoundShore`), come to half and more: so a corner is an arc
+  and a step of a tile a slope, and the shore runs through the bank's tiles as well as the water's. It reads one tile
+  out. The bank's blades end at the shore, the cut of earth lies under it wherever a bank is within four pixels north,
+  and the line at the bank is the water's own tone with a short stroke of light here and there. Tiles stay what they
+  are to feet: the shore moves five pixels at the most from a tile's edge, at corners.
 - Tests: `PoolTests`; `ArtLabTests.WaterIsNeverBlackAndShowsNoGrid` for pool water; `AmbienceTests` (lapping);
   `FeltTests` round every place; `ReachTests`.
