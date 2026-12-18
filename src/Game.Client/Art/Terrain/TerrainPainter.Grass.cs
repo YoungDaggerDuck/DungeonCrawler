@@ -5,9 +5,10 @@
 //   bare earth    patches a tile or two across where the grass gives way to a warm earth, each whole, never under a
 //                 drift of clover; its edge is the grass's own edge of blades, toothed and lit the same way
 //   blotches      small dark patches a tone or two under the body, from two lattices of about ten and five pixels
-//   clover        leaves of three leaflets, in cells of five pixels, each row moved across by a shift of its own; how many cells
-//                 hold a leaf follows a drift three to six tiles across, with plain grass between drifts. A leaf is
-//                 always so many tones over the body it lies on, so it keeps its contrast in a dark swath
+//   clover        rounded clumps of three leaflets, in cells of six pixels, each row moved across by a shift of its own;
+//                 how many cells hold one follows a drift three to six tiles across, with plain grass between drifts.
+//                 A clump is always so many tones over the body it lies on, so it keeps its contrast in a dark swath,
+//                 and where a drift is thick the grass between the clumps is a tone down, in their shade
 //   flecks        single pixels of tiny bloom, in the patches where any grow, near ones of one tone
 //
 // and the edge of blades where grass lies over a lower ground (Teeth): blades two pixels wide that reach out up to
@@ -15,7 +16,7 @@
 // 0022); this touches no wall, and reads the same eight tiles round a tile that every meeting of grounds reads.
 //
 // Every field is whole-number noise of the pixel's place in the world, with salts of its own, so grass is the same on
-// every machine, whichever rectangle a pixel is painted as part of, and nothing of it is kept. Cells are five pixels and
+// every machine, whichever rectangle a pixel is painted as part of, and nothing of it is kept. Cells are six pixels and
 // never four or eight: a lattice that divides a tile would show as a grid.
 
 using Engine;
@@ -54,15 +55,15 @@ public static partial class TerrainPainter
     // The clover's leaves: 1 a leaflet, 2 a leaflet in the sun (the upper left), 3 the shade between leaflets.
     static readonly byte[][] Leaves =
     [
-        Leaf("CC.cc", "CCdcc", "dccdd", ".ccd."),
-        Leaf(".CC..", "cCCcc", "ccdcc", "dd.dd"),
-        Leaf("CC...", "CCdcc", ".dccc", "...dd"),
-        Leaf("Cc.", "ccc", "dcc", ".dd"),
+        Leaf("CC.cc", "CCccc", ".cccd", "..cd."),
+        Leaf(".CC..", "CCCcc", "ccccd", ".cdd."),
+        Leaf("Cc.cc", "CCccc", "cccdd", ".dd.."),
+        Leaf(".Cc.", "Cccc", "cccd", ".cd."),
     ];
 
-    const int LeafWide = 5, LeafHigh = 4, CloverCell = 5;
+    const int LeafWide = 5, LeafHigh = 4, CloverCell = 6;
 
-    // How far a row of the clover's cells is moved across: none to four pixels, by the row, so that no column of leaves forms.
+    // How far a row of the clover's cells is moved across: none to five pixels, by the row, so that no column of leaves forms.
     static int RowShift(int cy, int salt) => Hash.Below(cy, 0, salt + 1, CloverCell);
 
     static byte[] Leaf(params string[] rows)
@@ -80,8 +81,8 @@ public static partial class TerrainPainter
     {
         uint h = Hash.Bits(cx, cy, salt);
         if ((h & 255) >= chance) return 0;
-        // The cell's corner, its row moved across by the row's own shift; the leaf up to four across and two down from it.
-        int x = wx - (cx * CloverCell + RowShift(cy, salt) + (int)(h >> 8 & 255) % CloverCell), y = wy - (cy * CloverCell + (int)(h >> 20 & 255) % 3);
+        // The cell's corner, its row moved across by the row's own shift; the leaf up to two across and two down from it.
+        int x = wx - (cx * CloverCell + RowShift(cy, salt) + (int)(h >> 8 & 255) % 3), y = wy - (cy * CloverCell + (int)(h >> 20 & 255) % 3);
         if ((uint)x >= LeafWide || (uint)y >= LeafHigh) return 0;
         return Leaves[(int)(h >> 28 & 3)][y * LeafWide + x];
     }
@@ -218,9 +219,10 @@ public static partial class TerrainPainter
         if (clover != null && thick > clover.Thick)
         {
             int chance = Math.Min(clover.Most, (thick - clover.Thick) * clover.Thickens);
-            // A leaf is five pixels wide and four high at most and starts up to four across and two down from its cell's
-            // corner, so a pixel may lie in the leaf of its own cell, or of the cell west, north or north-west of it. The
-            // row north is moved across by its own shift, so its cells are found afresh.
+            // A leaf is five pixels wide and four high at most and starts up to two across and two down from its cell's
+            // corner, so a pixel may lie in the leaf of its own cell, or of the cell west of it; the cells north are
+            // asked too, so that a taller leaf needs no change here. The row north is moved across by its own shift,
+            // so its cells are found afresh.
             int salt = 0x6E2 + kind;
             int cy = Num.FloorDiv(wy, CloverCell), cx = Num.FloorDiv(wx - RowShift(cy, salt), CloverCell), nx = Num.FloorDiv(wx - RowShift(cy - 1, salt), CloverCell);
             int leaf = LeafAt(wx, wy, cx, cy, chance, salt);
@@ -231,10 +233,13 @@ public static partial class TerrainPainter
             {
                 part = GrassPart.Clover;
                 // A leaflet is so many tones over the body it lies on, one more in the sun; the shade under and between
-                // leaflets a tone under it.
-                int tone = clover.First + body + (leaf == 3 ? -1 : leaf == 2 ? clover.Over + 1 : clover.Over);
+                // leaflets a tone under it. The palest tone of the ramp is the sun's alone.
+                int lit = Math.Min(clover.First + body + clover.Over, clover.Ramp.Length - 2);
+                int tone = leaf == 3 ? clover.First + body - 1 : leaf == 2 ? lit + 1 : lit;
                 return Pack(clover.Ramp[Math.Clamp(tone, 0, clover.Ramp.Length - 1)]);
             }
+            // Where the drift is thick the grass between the clumps lies in their shade.
+            if (clover.Gaps > 0 && chance >= clover.Gaps && body > 0) body--;
         }
 
         if (look.Flecks > 0 && Hash.Below(wx, wy, 0x6FA, 1000) < look.Flecks && Noise.Lattice(wx, wy, 5, 0x6FB + kind) > 140)

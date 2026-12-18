@@ -3,6 +3,68 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 11: the tree and the grass beside the owner's, by the lead's eye (2026-12-18, pinned)
+
+Milestone 17, between steps 3 and 4. The lead set `owner.png` and `meadow.png` beside the owner's pictures and said
+what the eye saw: our greens a muted olive where theirs are vivid; our crown jagged, all small leaf points, where
+theirs is a few big round lumps with a bright rim on each and dark pockets between; our trunk thin, straight and
+dark; our shadow a grey-olive oval where theirs is a deep green shade; our grass light olive and speckled like
+noise, where theirs is a deep green with clover in distinct rounded clumps and darker gaps between.
+
+| Group | Round 10 | Round 11 |
+| --- | --- | --- |
+| terrain | 0.98 | 0.98 |
+| creatures | 0.98 | 0.98 |
+| cohesive | 1.00 | 1.00 |
+| owner | 0.84 | 0.87 |
+
+| Reading | Round 10 | Round 11 | Theirs |
+| --- | --- | --- | --- |
+| A screen of meadow: brightness of what is lit | 104 and over (0.47) | 100 (1.00) | 87 to 103 |
+| A screen of meadow: share that is bright | 0.87 | 4.76 % (0.91) | 4.87 to 5.73 % |
+| Grass: `tone-spread` against B's two | 0.00, 0.28 off | 0.02, 0.12 off | |
+| Grass against A's (shown only): `palette-away`, `tone-spread` | | 8.5 of 441, 0.22 off | |
+| The tree against A's two (shown only): `palette-away` | | 9.7, 12.3 of 441 | |
+| The tree: `shape-overlap` (A's two, B's one) | 0.83, 0.80, 0.82 | 0.87, 0.85, 0.79 | |
+| The tree: `light-side` (A's middle tree) | 1.33 | 1.36 | 1.34 |
+| The tree against B's: `palette-away`, `tone-spread` | 0.96, 0.94 | 0.80, 0.60 | |
+| Grass against B's two: `palette-away` | 1.00, 1.00 | 0.87, 0.88 | |
+
+**What changed.**
+- **The ramps.** The owner's two pictures were sampled again. The first's greens are 65 to 82 % saturated, the
+  second's 47 to 68 %; ours had been the second's, to the number, and flat on our grass and crowns they read grey.
+  `Meadow`, `Canopy` and `Bark` now lie between the two, nearer the first: a deep green in the shade, a bright green
+  in the middle, a yellow-lime in the light. The crown's upper tones were then lifted to the owner's own spread of
+  brightness (their crowns: a quarter under 66 of 255, half under 90, a quarter over 126, a tenth over 158).
+- **The crown.** Eleven lumps where there were thirteen, bigger and rounder; each leaf ends in a round, so a lump's
+  outline is gently scalloped and no longer spiked; **every lump has a cap of light of its own** on its upper left
+  (the light fell on the top of the tree alone before, and the lumps below were one flat green); four rows of shade
+  under a lump for the pockets. Shares of tone: 39 to 45 % in tones 0 to 2, 31 to 38 % in tones 4 to 6.
+- **The trunk.** Twelve wide where it was ten, flaring to twice that over eleven rows, three boughs forking into the
+  crown, in a warmer bark. A first bark was paler than the owner's; it was taken down to theirs.
+- **The shade.** A deep green oval, 62 by 22, in place of the ink's plum, 46 by 16 (`Picture.ShadowTone`).
+- **The grass.** A deeper, saturated body with a wider spread of tone; clover as rounded clumps of five pixels by
+  four in cells of six, thickening fast inside a drift so that clumps lie side by side, and **the grass between them
+  a tone down**, the owner's dark gaps; flecks two in a thousand where they were five; less grain, fewer blades.
+
+**The passes, and what the eye said of each.**
+1. The ramps alone: the tree no longer grey, but its lumps still one flat green under a pale top.
+2. Round-ended leaves, eleven lumps, the stouter trunk, the green shade: a rounder tree, but stacked like pancakes.
+3. A cap of light on every lump, then moved from the lump's upper-left rim towards its middle: lumps at last.
+4. Clover at three tones over its body, in clumps of six by five: big pale hearts scattered on a lawn, and the share
+   of the screen that is bright went past the owner's (7.5 % against 4.9 to 5.7).
+5. Clover back to two tones over, smaller, in denser drifts with darker grass between: clumps on rich grass.
+
+**What the lab said that the eye had missed.** That the first deeper grass had lost its contrast (the spread of
+brightness in a stretch of ours was 34 of 255, the owner's 49 to 64): it was richer and flatter. The dark gaps and
+the wider body brought it back (0.02 and 0.12 off B's two).
+
+**What it cost, knowingly.** The lab scores colour against the owner's second picture, the one they called better
+coloured, and by that our colour is further off than it was (the rows above: 0.96 to 0.80 for the tree, 1.00 to 0.87
+for grass), while against the first it is within the lab's "same" (under 12 of 441). The tree's contrast against B's
+is lower too: its tree stands lit against a dark wall, and ours on bright grass until the meadow has its light
+(step 13). Which picture's colour the owner wants is theirs to say, and is asked in `owner.md`.
+
 ## Round 10: the broad tree (2026-12-18, pinned)
 
 Milestone 17, step 3 (decision 0078). The meadow's tree in leaf repainted to the owner's: four tiles across, a crown

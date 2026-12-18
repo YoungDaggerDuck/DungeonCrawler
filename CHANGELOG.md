@@ -12,15 +12,15 @@ What each change added, newest first. Kept up to date with each change.
   `palette-missed`, `tone-spread`, `shape-overlap`, with sizes and the lit side shown. No other reference is ever
   matched, and the lab refuses one. Two sheets, `owner.png` and `meadow.png`. Grass and the meadow's tree are scored in
   the new group and shown in `terrain`. Round 8 pins the group with the art as it was: the "before".
-- Grass as the owner drew it (decision 0079): the second picture's warmer tones, clover in drifts three to six tiles
-  across, small dark blotches, flecks of tiny bloom, a little bare earth in whole patches (more on a place's fringe,
+- Grass as the owner drew it (decision 0079): a rich, saturated green, clover in drifts three to six tiles
+  across (rounded clumps side by side with darker grass between), small dark blotches, a few flecks of tiny bloom, a little bare earth in whole patches (more on a place's fringe,
   next to none under the sky), and an edge of blades, toothed and lit from the upper left, where grass meets loam,
   earth, silt, water or a pit. It is one grass: the glade's, the grove's and the skywell's change with the meadow's.
   No other ground moves, and a test holds a hash of them.
 - The broad tree in leaf as the owner drew it (decision 0078): four tiles across (it was 36 by 44, it is 76 by 80), a
-  crown of thirteen lumps of leaf, each a rosette lit from the upper left with dark between, lit along its top edge and
-  never ringed; a trunk that flares into roots and forks under the crown; six designs grown by rule, swaying as
-  before. New ramps, `Canopy` and `Bark`. What stands is gathered three tiles either side of the view, so a crown does
+  crown of eleven big round lumps of leaf, each with a cap of yellow-lime light on its upper left and dark pockets
+  between, lit along its top edge and never ringed; a stout trunk that flares into roots and forks into the crown; a
+  deep green shade on the grass under it; six designs grown by rule, swaying as before. New ramps, `Canopy` and `Bark`. What stands is gathered three tiles either side of the view, so a crown does
   not pop in at the screen's edge.
 
 ### Milestone 16: natural places (built; in review)

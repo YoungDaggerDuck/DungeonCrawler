@@ -1,6 +1,6 @@
 // Clover on grass, as the owner drew it (decision 0079; GroundLook.cs holds it, TerrainPainter.Ground.cs paints it):
-// leaves of three leaflets a few pixels across, lighter than the grass they lie on, growing in drifts three to six tiles
-// wide with plain grass between.
+// rounded clumps of three leaflets a few pixels across, lighter than the grass they lie on, growing in drifts three to
+// six tiles wide with plain grass between, and darker grass in the gaps between the clumps where a drift is thick.
 
 using Engine.Graphics;
 
@@ -26,6 +26,12 @@ public sealed record CloverLook
 
     /// <summary>How fast clover thickens past that: the chance of a leaf in a cell, of 256, for each step of the drift over Thick.</summary>
     public int Thickens { get; init; } = 3;
+
+    /// <summary>
+    /// The chance of a leaf in a cell, of 256, from which the grass between the clumps lies in their shade, a tone
+    /// down: the dark gaps of a thick drift. None if 0.
+    /// </summary>
+    public int Gaps { get; init; }
 
     /// <summary>How far over Thick the drift must be before clover covers the ground, so that no bare earth shows through it.</summary>
     public int Covers { get; init; } = 30;

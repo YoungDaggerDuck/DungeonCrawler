@@ -26,7 +26,7 @@ public sealed class ArtLibrary
     readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
     readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
     readonly Dictionary<string, PixelCanvas> marks = [];
-    readonly Dictionary<(int Width, int Height), PixelCanvas> shadows = [];
+    readonly Dictionary<(int Width, int Height, Rgba Tone), PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
     readonly PixelCanvas[] petals = [.. Enumerable.Range(0, ObjectArt.PetalLooks).Select(ObjectArt.Petal)];
     readonly Dictionary<(int Length, int Width, Rgba Colour), PixelCanvas> rays = [];
@@ -171,13 +171,17 @@ public sealed class ArtLibrary
     public PixelCanvas Petal(int look) => petals[(look % petals.Length + petals.Length) % petals.Length];
 
     /// <summary>The soft shadow on the ground under a picture that stands (its ShadowWidth and ShadowHigh).</summary>
-    public PixelCanvas Shadow(Picture of) => Shadow(of.ShadowWidth, of.ShadowHigh);
+    public PixelCanvas Shadow(Picture of) => Shadow(of.ShadowWidth, of.ShadowHigh, of.ShadowTone);
 
-    /// <summary>The soft shadow on the ground under something that stands, for a thing this many pixels wide; so high, or half that if not said.</summary>
-    public PixelCanvas Shadow(int width, int height = 0)
+    /// <summary>
+    /// The soft shadow on the ground under something that stands, for a thing this many pixels wide; so high, or half that
+    /// if not said; in the ink's plum, or a tone of its own (a tree's shade on grass is a deep green).
+    /// </summary>
+    public PixelCanvas Shadow(int width, int height = 0, Rgba? tone = null)
     {
         if (height <= 0) height = Math.Max(3, width / 2);
-        if (!shadows.TryGetValue((width, height), out PixelCanvas? picture))
+        Rgba ink = tone ?? Palette.Ink;
+        if (!shadows.TryGetValue((width, height, ink), out PixelCanvas? picture))
         {
             picture = new PixelCanvas(width, height);
             double cx = width / 2.0, cy = height / 2.0;
@@ -186,10 +190,10 @@ public sealed class ArtLibrary
                 for (int x = 0; x < width; x++)
                 {
                     double dx = (x + 0.5 - cx) / cx, dy = (y + 0.5 - cy) / cy, d = dx * dx + dy * dy;
-                    if (d <= 1) picture.SetPixel(x, y, Palette.Ink.WithAlpha((byte)(d < 0.45 ? 120 : 70)));
+                    if (d <= 1) picture.SetPixel(x, y, ink.WithAlpha((byte)(d < 0.45 ? 120 : 70)));
                 }
             }
-            shadows[(width, height)] = picture;
+            shadows[(width, height, ink)] = picture;
             Painted++;
         }
         return picture;

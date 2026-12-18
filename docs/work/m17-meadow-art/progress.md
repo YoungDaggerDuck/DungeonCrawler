@@ -46,9 +46,16 @@ are after steps 3, 6, 12 and 15, and the end.
     `build/shots/places/trees.png`, `build/shots/meadow/grass.png`, `build/shots/meadow/tree-at-the-edge.png`,
     `build/shots/places/meadow-alive.png`.
 
+- **Art round 11** (the lead's eye, after review point 1; `docs/art/log.md`): the ramps nearer the owner's first
+  picture (vivid, where the second's read grey-olive on ours), a crown of eleven rounder lumps each with a cap of
+  light, a stouter warmer trunk with three boughs, a deep green shade (`Picture.ShadowTone`), grass a rich green
+  with clover in clumps and darker gaps, fewer flecks. Owner 0.84 to 0.87; pinned. Generation still 63.
+  - The rounds the plan numbers 11 and on are one later now.
+  - `MeadowArtTests.ACrownIsMostlyShade` holds 35 to 55 % shade and 22 to 40 % light (it was 15 to 30 % light).
+
 ## Next
 
-Steps 1 to 18 of the plan, in order.
+Steps 4 to 18 of the plan, in order.
 
 ## Figures written down
 
@@ -66,4 +73,6 @@ for near black.
 
 ## Open questions for the lead
 
-None yet.
+- **Whose colour, the first picture's or the second's?** The owner wrote that the second "has better coloring"; the
+  lead's eye asked for the first's vividness. Since round 11 the ramps lie between, nearer the first, and the lab's
+  colour matches (against the second) are lower for it. For `owner.md`: a strip of grass and a tree in each.

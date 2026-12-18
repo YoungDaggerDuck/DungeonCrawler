@@ -237,17 +237,18 @@ files that show them. A new pattern is written into it in the same pull request.
 - **Grass has fields no other ground has** (decision 0079, `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
   clover in drifts, blotches, flecks, bare earth, and an edge of blades where it lies over lower ground. Each is off
   unless a look says otherwise; `MeadowArtTests.OtherGroundsAreAsTheyWere` holds a hash of every other ground. A lattice
-  for a texture must not divide a tile (cells of five, lattices read at thirteen sixteenths), or the lab's `no-repeat`
+  for a texture must not divide a tile (cells of six, lattices read at thirteen sixteenths), or the lab's `no-repeat`
   finds a grid. A blade is one length all the way out (`Tooth`, by the pixel's place along the line between two tiles,
   never by a cell of two by two, which leaves holes). A patch of earth is whole: its middle's tile says whether it is
   there (`Earth`), so it is never cut along the line between grass and grass under the sky, which differ in `Bare`
   alone. A test tells a clover leaf from a blade by `TerrainPainter.GrassAt`, not by its tone.
 - **The meadow's trees are painted by one painter, from lumps** (decision 0078, `ObjectArt.Crowns.cs`): `PaintCrown`
-  lays lumps back to front, each a rosette of leaves lit from the upper left, a lump shading the one behind, the edge
+  lays lumps back to front, each a rosette of round-ended leaves with a cap of light of its own on its upper left, a
+  lump shading the one behind, the edge
   of the whole dark only where it faces down or right and a rim of light where it faces up or left. A dark ring all
   round is an outline: `MeadowArtTests.ACrownIsLitAlongItsTop`. A design is grown from a design number
   (`BroadLumps`), never written out, and a new one is grown from a whole crown, or it has a gap in its middle. Nothing
-  there takes an angle: leaves are found by slopes. A broad tree is 76 by 80, so what stands is gathered
+  there takes an angle: leaves are found by slopes. A tree's shade on grass is a deep green (`Picture.ShadowTone`, `ObjectArt.Shade`), not the ink's plum. A broad tree is 76 by 80, so what stands is gathered
   `WorldRenderer.SideMargin` (3) tiles either side of the view, or crowns pop in at the screen's edge.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes; run it then (`python3 -I

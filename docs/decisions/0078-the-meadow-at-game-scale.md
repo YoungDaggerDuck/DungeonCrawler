@@ -22,29 +22,34 @@ of leaf with dark between, on a trunk that flares and forks.
 - **Animals are sized to the delver**, at three quarters of that, or a fawn would stand taller than the player. It is
   the one place the pictures' proportions are left, and the owner chooses on a sheet that shows both (step 15).
 - **Ramps of six and seven steps** (`Palette.Canopy`, `Bark`, and `Meadow` of decision 0079), where the guide asks
-  for two to five tones to a material: the owner's crowns use seven. They are the second picture's colours, taken
+  for two to five tones to a material: the owner's crowns use seven. They lie between the two pictures' colours, nearer the
+  first's (round 11: the second's alone read grey-olive beside the owner's; the lab still scores colour against the
+  second, the one the owner called better coloured, and the owner is asked which they want), taken
   back from how they show under the day to full white light, and they turn hue with the light: the dark steps are the
   bluer greens, the light ones the yellow, so leaves in shade are cool and dull. **No step is near black**, though the
   pictures' own outline greens are (the lab's rule 1 would fail them): each ramp's darkest is lifted clear.
 - **A crown is lumps of leaf, painted by one painter** (`ObjectArt.PaintCrown`, `ObjectArt.Crowns.cs`), back to
   front, the lower lumps in front so that every lump shows its lit cap:
   - a lump is **a rosette of eight leaves** round a lit middle, turned one of three ways, each leaf its own length
-    and ending in a rounded point, the crease between two leaves a tone down. The leaves are found by slopes; no
+    and ending in a round, so that a lump's outline is gently scalloped (round 11: pointed leaves read as spikes),
+    the crease between two leaves a tone down. The leaves are found by slopes; no
     angle is taken. (The plan's first rule, a round with leaf points only along its underside, read as stacked
     hedges, not as leaves. The owner's second picture draws each lump as a rosette.)
-  - it is a rounded mass lit from the upper left, in tones 1 to 5 with a glint of 6, moved a little by where the
-    lump stands in the whole crown, so that the crown's upper left is in the light and its lower right in its own
-    shade; its underside is in its own shade, to tone 0;
-  - a lump shades the lump behind it for three rows under its lower edge: the dark gap between lumps;
+  - it is a rounded mass lit from the upper left, in tones 1 to 6, **with a cap of light of its own** (round 11),
+    moved a little by where the lump stands in the whole crown, so that the crown's upper left is in the light and
+    its lower right in its own shade; its underside is in its own shade, to tone 0;
+  - a lump shades the lump behind it for four rows under its lower edge: the dark pocket between lumps;
   - what is left open inside the crown is its dark inside, not a hole to see grass through;
   - **the edge of the whole crown is dark only where it faces down or right.** Where it faces up or left it keeps its
     tone and a step more: a rim of light. A dark ring all round reads as an outline; the owner's second picture and
     the study of light and foliage light their top edges.
-  - About half a crown is its three darkest tones and a quarter its three lightest (the owner's: 45 % and 20 %).
-- **A trunk** (`PaintTrunk`) flares over its lowest nine rows into root fingers, is lit on its left third and
-  furrowed, bends as it rises, and forks into two boughs under the crown. Blades of grass across its foot seat it.
-- **Designs are grown by rule from a design number.** The broad tree has six: the two the plan's mock-up proved, and
-  four grown from them: one of the two laid the other way round across (the light is worked out afresh, so nothing is
+  - Two fifths of a crown and more is its three darkest tones and a third its three lightest (the owner's: 45 % in
+    their three darkest, 20 % in their two lightest).
+- **A trunk** (`PaintTrunk`) is twelve pixels wide, flares over its lowest eleven rows to twice that and into root
+  fingers, is lit on its left third and furrowed, bends as it rises, and forks into three boughs under the crown.
+  Blades of grass across its foot seat it.
+- **Designs are grown by rule from a design number.** The broad tree has six: two written out, of eleven lumps each
+  (round 11: fewer, bigger and rounder than the mock-up's thirteen), and four grown from them: one of the two laid the other way round across (the light is worked out afresh, so nothing is
   mirrored), drawn a little taller or broader, every lump moved and resized by the design. (Rows of lumps laid by a
   rule of their own left a gap in the crown's middle; growing from whole crowns cannot.) A tree is never mirrored.
 - **A crown sways** as before: its lumps a pixel left, in the middle, a pixel right over the same trunk.
@@ -52,8 +57,9 @@ of leaf with dark between, on a trunk that flares and forks.
   its trunk. `WorldRenderer.SideMargin` is 3, beside the margins north and south, so a tree whose trunk is off the
   side of the view still shows its crown, and the overview gathers the same. The light field is wider by as much:
   45 tiles by 33 for a 16:9 view, where it was 41 by 33 (decision 0072).
-- **A shadow may be flatter than half its width** (`Picture.ShadowHeight`): a broad tree's is 46 by 16 until its
-  dappled shade (step 13).
+- **A shadow may be flatter than half its width** (`Picture.ShadowHeight`) **and of a tone of its own**
+  (`Picture.ShadowTone`): a broad tree's is 62 by 22 and a deep green (`ObjectArt.Shade`), the owner's shade on grass
+  and not the ink's plum, until its dappled shade (step 13).
 
 ## Consequences
 

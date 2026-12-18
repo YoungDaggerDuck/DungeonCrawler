@@ -87,8 +87,8 @@ public static class TerrainLooks
             Grain = 110, Patches = 100, PatchShift = 4, DecalTiles = 220,
             Decals = SiltDecals(),
         },
-        // Grass, as the owner drew it (decision 0079, docs/art/style.md): the tones of their second picture, clover in
-        // drifts from their first, small dark blotches, flecks of tiny bloom, a little bare earth showing through, and an
+        // Grass, as the owner drew it (decision 0079, docs/art/style.md): a rich green between their two pictures', clover
+        // in drifts of clumps from their first, small dark blotches, a few flecks of tiny bloom, a little bare earth showing through, and an
         // edge of blades where it meets lower ground. One grass in the world: the glade's, the grove's and the skywell's
         // are this too.
         [Tiles.Grass] = Grass(GrassBare, GrassDecals(), 130),
@@ -105,10 +105,10 @@ public static class TerrainLooks
     static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
     {
         Tones = Palette.Meadow[1..5],
-        Edge = Rgba.Hex("#3a6a38"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#213a30"),
-        Grain = 60, Patches = 0, Swaths = 130, SwathShift = 6, Blades = 50, Blotches = 120,
-        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 96, Thickens = 3 },
-        Flecks = 5, FleckTones = [Palette.Daisy[1], Palette.Buttercup[2], Palette.Rose[2], Palette.Spire[3]],
+        Edge = Rgba.Hex("#2c6a26"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#1d4424"),
+        Grain = 28, Patches = 0, Swaths = 130, SwathShift = 6, Blades = 22, Blotches = 120,
+        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 106, Thickens = 8, Most = 220, Gaps = 130 },
+        Flecks = 2, FleckTones = [Palette.Daisy[1], Palette.Buttercup[2], Palette.Rose[2], Palette.Spire[3]],
         Fringe = true,
         Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],
         Decals = decals, DecalTiles = decalTiles,

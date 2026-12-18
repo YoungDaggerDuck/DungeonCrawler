@@ -293,15 +293,16 @@ public static class MeadowArtTests
     [Test]
     public static void ACrownIsMostlyShade()
     {
-        // The owner's crowns: about 45 per cent their three darkest tones and 20 per cent their two lightest. A crown
-        // lit all over, or with no dark between its lumps, is cloth, not leaves.
+        // The owner's crowns: about 45 per cent their three darkest tones and 20 per cent their two lightest, with a
+        // band of the tone under those round every cap of light. A crown lit all over, or with no dark between its
+        // lumps, is cloth, not leaves; one with no cap of light on each lump is grey beside theirs (round 11).
         for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
         {
             int[] tone = CrownOf(design).Tone;
             int all = tone.Count(t => t >= 0), dark = tone.Count(t => t is >= 0 and <= 2), light = tone.Count(t => t >= 4);
-            Console.WriteLine($"    broad tree {design + 1}: {100.0 * dark / all:F0} % of its crown in tones 0 to 2, {100.0 * light / all:F0} % in tones 4 to 6");
+            Console.WriteLine($"    broad tree {design + 1}: {100.0 * dark / all:F0} % of its crown in tones 0 to 2, {100.0 * light / all:F0} % in tones 4 to 6 (tone by tone: {string.Join(", ", Enumerable.Range(0, 7).Select(t => $"{100.0 * tone.Count(v => v == t) / all:F0}"))})");
             Check.That(dark * 100 >= all * 35 && dark * 100 <= all * 55, $"Tones 0 to 2 are 35 to 55 per cent of the crown of design {design + 1} ({100.0 * dark / all:F0} %).");
-            Check.That(light * 100 >= all * 15 && light * 100 <= all * 30, $"Tones 4 to 6 are 15 to 30 per cent of it ({100.0 * light / all:F0} %).");
+            Check.That(light * 100 >= all * 22 && light * 100 <= all * 40, $"Tones 4 to 6 are 22 to 40 per cent of it ({100.0 * light / all:F0} %).");
         }
     }
 

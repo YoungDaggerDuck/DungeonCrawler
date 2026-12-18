@@ -17,6 +17,9 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// <summary>How high that shadow is; 0 for half its width, as most things' is. A broad crown's is flatter than that.</summary>
     public int ShadowHeight { get; init; }
 
+    /// <summary>The tone of its shadow, if it is not the ink's: a tree's shade on grass is a deep green.</summary>
+    public Rgba? ShadowTone { get; init; }
+
     /// <summary>The shadow's height as drawn: what is said, or half the width, and three at the least.</summary>
     public int ShadowHigh => ShadowHeight > 0 ? ShadowHeight : Math.Max(3, ShadowWidth / 2);
 

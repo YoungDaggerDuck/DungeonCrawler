@@ -1,14 +1,13 @@
 // The meadow's trees, as the owner drew them (ObjectArt.cs is the hub; decision 0078; docs/art/style.md): a crown of
-// lumps of leaf laid like shingles, each lit on its cap towards the upper left and dark beneath, its underside cut in
-// leaf points, with dark gaps between the lumps; a trunk that flares into roots at the foot and forks into the crown;
-// grass across its foot. Two picture pixels of the owner's are one art pixel, so a broad tree is four tiles across.
+// a few big round lumps of leaf laid like shingles, a cauliflower's, each with a cap of light of its own towards the
+// upper left and dark beneath, its outline gently scalloped, with dark pockets between the lumps; a stout trunk that
+// flares into roots at the foot and forks into the crown; grass across its foot; a deep green shade on the grass. Two picture pixels of the owner's are one art pixel, so a broad tree is four tiles across.
 //
-// A tree's designs are grown by rule from a design number, not written out as tables: the lumps of a crown are laid in
-// rows whose numbers, places and sizes come from the design, so variety is cheap. The first two designs of the broad
-// tree are the two the plan's mock-up proved (docs/work/m17-meadow-art/plan.md, §2.4).
+// A tree's designs are grown by rule from a design number: the first two of the broad tree are written out (BroadSeeds,
+// eleven lumps each), and every other is one of those laid the other way round, stretched, each lump moved and resized
+// by the design, so variety is cheap and no crown has a gap in its middle.
 //
-// The light: every lump is a rounded mass lit from the upper left, in the ramp's tones 1 to 5 with a glint of 6 and an
-// underside of 0. The edge of the whole crown is dark only where it faces down or right; where it faces up or left it
+// The light: every lump is a rounded mass lit from the upper left, in the ramp's tones 1 to 6 with an underside of 0. The edge of the whole crown is dark only where it faces down or right; where it faces up or left it
 // keeps its lit tone, or a step more, a rim of light. That is what the owner's second picture and the study of light and
 // foliage show, and it is never an outline (docs/art/style.md, rule 1). The ramps turn hue with the light: their dark
 // steps are the bluer greens and their light ones the yellow, so leaves in shade are cool and dull.
@@ -28,6 +27,9 @@ public static partial class ObjectArt
     /// <summary>A lump of a crown: its middle and its half sizes across and down, in pixels of the picture.</summary>
     public readonly record struct Lump(double X, double Y, double Rx, double Ry);
 
+    /// <summary>The shade a tree throws on the grass under its crown: a deep green, as the owner's is, where another thing's shadow is the ink's plum.</summary>
+    public static readonly Rgba Shade = Rgba.Hex("#0f3a16");
+
     /// <summary>How many designs the broad tree in leaf has.</summary>
     public const int LeafTreeDesigns = 6;
 
@@ -37,10 +39,10 @@ public static partial class ObjectArt
     // The lumps of the first two designs of the broad tree, back to front, in a picture of 76 by 80: the plan's seeds.
     static readonly Lump[][] BroadSeeds =
     [
-        [new(39, 15, 11, 8), new(26, 18, 10, 8), new(52, 20, 10, 8), new(15, 28, 10, 8), new(38, 26, 12, 8), new(62, 31, 9, 8), new(26, 35, 11, 8),
-         new(50, 36, 11, 8), new(13, 42, 8, 6), new(38, 45, 12, 8), new(63, 44, 8, 7), new(24, 50, 10, 6), new(52, 51, 10, 6)],
-        [new(35, 14, 11, 8), new(49, 17, 10, 8), new(22, 21, 11, 8), new(60, 27, 10, 8), new(36, 25, 12, 8), new(12, 32, 8, 7), new(48, 35, 12, 8),
-         new(26, 36, 11, 8), new(62, 41, 8, 7), new(15, 45, 9, 7), new(38, 46, 12, 7), new(54, 50, 9, 6), new(27, 51, 9, 6)],
+        [new(38, 17, 12, 10), new(22, 23, 12, 10), new(54, 24, 12, 10), new(12, 35, 10, 9), new(37, 32, 13, 10), new(62, 36, 10, 9),
+         new(24, 44, 12, 9), new(51, 45, 12, 9), new(12, 49, 8, 7), new(37, 51, 12, 8), new(63, 50, 8, 7)],
+        [new(34, 16, 12, 10), new(51, 20, 11, 10), new(19, 24, 12, 10), new(62, 32, 10, 9), new(37, 31, 13, 10), new(11, 37, 9, 9),
+         new(51, 43, 12, 9), new(25, 44, 12, 9), new(64, 48, 8, 7), new(13, 50, 8, 7), new(38, 52, 12, 8)],
     ];
 
     /// <summary>
@@ -69,7 +71,8 @@ public static partial class ObjectArt
         }
         // Its underside where the seed's was, so the trunk shows as much.
         double shift = foot - lumps.Max(l => l.Y + l.Ry);
-        return [.. lumps.Select(l => l with { Y = l.Y + shift })];
+        // And no wider than four tiles and a little: a lump that would reach past is moved in.
+        return [.. lumps.Select(l => l with { X = Math.Clamp(l.X, 3.5 + l.Rx, BroadWidth - 3.5 - l.Rx), Y = l.Y + shift })];
     }
 
     // The ways a lump's rosette is turned: by none, 15 and 30 degrees, as a cosine and a sine each.
@@ -96,7 +99,7 @@ public static partial class ObjectArt
         {
             Lump lump = lumps[m];
             double cx = lump.X + sway;
-            double stands = -(0.55 * (lump.X - midX) / halfX + 0.83 * (lump.Y - midY) / halfY) * 0.22;
+            double stands = -(0.55 * (lump.X - midX) / halfX + 0.83 * (lump.Y - midY) / halfY) * 0.15;
             // A lump is a rosette of eight leaves round a lit middle, turned one of three ways so that no two lumps
             // side by side point alike, each leaf its own length.
             (double turnC, double turnS) = Turns[Hash.Below(m, 0, salt, Turns.Length)];
@@ -115,26 +118,29 @@ public static partial class ObjectArt
                     if (tall < slope * wide) (leaf, across) = (a > 0 ? 0 : 4, tall / (slope * wide));
                     else if (wide < slope * tall) (leaf, across) = (b > 0 ? 2 : 6, wide / (slope * tall));
                     else (leaf, across) = (a > 0 ? (b > 0 ? 1 : 7) : b > 0 ? 3 : 5, Math.Abs(tall - wide) / ((tall + wide) * slope));
-                    // The lump's edge: each leaf reaches its own length and ends in a rounded point; the whole in clumps
-                    // of two pixels by two, a little in or out, so no two leaves are cut alike.
-                    double reach = 0.84 + Hash.Below(leaf, m, salt + 1, 7) * 0.045;
-                    double edge = reach * (0.74 + 0.30 * (1 - across * across)) + (Hash.Below((x - sway + 64) >> 1, (y + 64) >> 1, salt + 2 + m, 3) - 1) * 0.04;
+                    // The lump's edge: each leaf reaches its own length and ends in a round, so the lump's outline is gently
+                    // scalloped, a cauliflower's and not a thistle's; the whole in clumps of two pixels by two, a little
+                    // in or out, so no two leaves are cut alike.
+                    double reach = 0.94 + Hash.Below(leaf, m, salt + 1, 5) * 0.03;
+                    double edge = reach * (0.90 + 0.12 * (1 - across * across)) + (Hash.Below((x - sway + 64) >> 1, (y + 64) >> 1, salt + 2 + m, 3) - 1) * 0.03;
                     if (r > edge) continue;
 
                     // A rounded mass, lit from the upper left; where the lump stands in the crown moves it all.
                     double z = Math.Sqrt(1 - Math.Min(1, r * r));
-                    double lit = -(0.55 * nx + 0.83 * ny) * 0.75 + 0.3 * z + stands;
-                    int t = lit > 0.70 ? 5 : lit > 0.49 ? 4 : lit > 0.10 ? 3 : lit > -0.14 ? 2 : 1;
+                    // Each lump has a cap of light of its own on its upper left, the owner's cauliflower: the crown reads as
+                    // lumps because every one goes from lime to deep green, not because the top of the tree is pale.
+                    double lit = -(0.45 * nx + 0.80 * ny) * 0.80 + 0.5 * z + stands;
+                    int t = lit > 0.90 ? 6 : lit > 0.72 ? 5 : lit > 0.64 ? 4 : lit > 0.30 ? 3 : lit > 0.06 ? 2 : 1;
                     // Leaves: the crease between two is a tone down, away from the lump's middle; and here and there a
                     // cell of three pixels by three is a tone up (the palest a glint in the sun), so the mass reads as
                     // leaves and not as cloth.
                     int cell = Hash.Below((x - sway + 64 + ((y + 64) / 3 & 1) * 2) / 3, (y + 64) / 3, salt + 3 + m, 100);
-                    if (across > 0.72 && r > 0.38 && t >= 2) t--;
-                    else if (t >= 2 && cell < 18) t = Math.Min(6, t + 1);
-                    else if (t >= 3 && cell > 80) t--;
+                    if (across > 0.74 && r > 0.42 && t >= 2) t--;
+                    else if (t >= 2 && cell < 14) t = Math.Min(6, t + 1);
+                    else if (t >= 3 && cell > 86) t--;
                     // Its underside is in its own shade.
-                    if (ny > 0.05 && r > edge - 0.18) t = 0;
-                    else if (ny > 0.05 && r > edge - 0.36) t = Math.Min(t, 1);
+                    if (ny > 0.05 && r > edge - 0.16) t = 0;
+                    else if (ny > 0.05 && r > edge - 0.32) t = Math.Min(t, 1);
                     owner[y * width + x] = m;
                     tone[y * width + x] = t;
                 }
@@ -162,7 +168,7 @@ public static partial class ObjectArt
         for (int at = 0; at < owner.Length; at++)
             if (owner[at] == Inside) (owner[at], tone[at]) = (0, 0);
 
-        // A lump shades the lump behind it for three rows under its lower edge: the dark gap between lumps.
+        // A lump shades the lump behind it for four rows under its lower edge: the dark gap between lumps.
         var shaded = (int[])tone.Clone();
         for (int y = 1; y < height; y++)
         {
@@ -170,12 +176,12 @@ public static partial class ObjectArt
             {
                 int at = y * width + x, mine = owner[at];
                 if (mine < 0) continue;
-                // How many rows up the nearest lump in front of this one is, of three.
-                for (int up = 1; up <= 3 && y - up >= 0; up++)
+                // How many rows up the nearest lump in front of this one is, of four.
+                for (int up = 1; up <= 4 && y - up >= 0; up++)
                 {
                     int over = owner[at - up * width];
                     if (over == mine) continue;
-                    if (over > mine) shaded[at] = Math.Min(tone[at], up == 1 ? 0 : up == 2 ? 1 : 2);
+                    if (over > mine) shaded[at] = Math.Min(tone[at], up <= 2 ? 0 : up == 3 ? 1 : 2);
                     break;
                 }
             }
@@ -213,7 +219,7 @@ public static partial class ObjectArt
             double t = (bottom - y) / (double)Math.Max(1, bottom - top);
             return footX + lean * t * t;
         }
-        const int flared = 9;
+        const int flared = 11;
         for (int y = bottom; y >= top; y--)
         {
             int up = bottom - y;
@@ -233,7 +239,7 @@ public static partial class ObjectArt
         }
         // Root fingers: two either side, stepping out and down from the flare, lit on the left.
         int reach = flare / 2;
-        foreach ((int side, int from, int length) in new[] { (-1, 4, 6), (-1, 1, 4), (1, 4, 7), (1, 1, 4) })
+        foreach ((int side, int from, int length) in new[] { (-1, 4, 7), (-1, 1, 5), (1, 4, 8), (1, 1, 5) })
         {
             for (int k = 0; k < length; k++)
             {
@@ -279,7 +285,7 @@ public static partial class ObjectArt
 
     /// <summary>
     /// A meadow's broad tree in leaf, one of LeafTreeDesigns, in one of SwayFrames (decision 0078): four tiles across,
-    /// a crown of eleven to thirteen lumps over a trunk that flares and forks. It stands and stops feet.
+    /// a crown of eleven lumps over a trunk that flares and forks. It stands and stops feet.
     /// </summary>
     public static Picture LeafTree(int design, int frame)
     {
@@ -289,13 +295,14 @@ public static partial class ObjectArt
         int salt = 0x1EAF + design * 53, foot = BroadWidth / 2, bottom = BroadHeight - 1;
         // The crown's underside, where the trunk goes in, and the lumps it forks towards on either side.
         int under = (int)lumps.Max(l => l.Y + l.Ry) - 5;
-        int lean = Hash.Below(design, 5, salt, 7) - 3, flare = 18 + Hash.Below(design, 6, salt, 5);
-        double top = PaintTrunk(colour, foot, bottom, under - 4, lean, 10, flare, Palette.Bark, salt);
-        // It forks under the crown: a bough up and out to either side, into the crown's lowest lumps.
-        PaintBough(colour, top - 2, under + 8, top - 15, under - 6, 4, Palette.Bark);
-        PaintBough(colour, top + 2, under + 7, top + 14, under - 6, 4, Palette.Bark);
+        int lean = Hash.Below(design, 5, salt, 7) - 3, flare = 24 + Hash.Below(design, 6, salt, 5);
+        double top = PaintTrunk(colour, foot, bottom, under - 4, lean, 12, flare, Palette.Bark, salt);
+        // It forks under the crown: a bough up and out to either side and one between, into the crown's lowest lumps.
+        PaintBough(colour, top - 3, under + 9, top - 19, under - 7, 5, Palette.Bark);
+        PaintBough(colour, top + 3, under + 8, top + 18, under - 7, 5, Palette.Bark);
+        PaintBough(colour, top + (design % 2 == 0 ? 1 : -1), under + 5, top + (design % 2 == 0 ? 6 : -7), under - 8, 4, Palette.Bark);
         PaintFootGrass(colour, foot - flare / 2 - 4, foot + flare / 2 + 4, bottom, salt + 7);
         PaintCrown(colour, lumps, frame - 1, Palette.Canopy, salt);
-        return new Picture(colour, foot, BroadHeight + 2) { ShadowWidth = 46, ShadowHeight = 16 };
+        return new Picture(colour, foot, BroadHeight + 2) { ShadowWidth = 62, ShadowHeight = 22, ShadowTone = Shade };
     }
 }

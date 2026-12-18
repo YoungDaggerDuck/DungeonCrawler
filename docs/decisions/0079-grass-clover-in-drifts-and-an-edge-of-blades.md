@@ -20,18 +20,22 @@ Grass is one ground in the world (`grass`, `sky-grass` its open-air kind, `sky-p
 glade's, the grove's and the skywell's change with the meadow's. Its look gains fields that are **off for every other
 ground**, so no other ground moves (`MeadowArtTests.OtherGroundsAreAsTheyWere` holds a hash of them from before):
 
-- **Tones**: `Palette.Meadow`, eight steps from the second picture, taken back from how they show under the day to
+- **Tones**: `Palette.Meadow`, eight steps between the two pictures' greens, nearer the first's (round 11: a deep,
+  saturated green; the second's alone read light olive), taken back from how they show under the day to
   full white light; the body is steps 1 to 4. Patches are off (the blotches take their place), the grain and the
   blades fewer.
 - **Blotches** (`Blotches`): small dark patches a tone under the body and two in their heart, from two lattices read at
   thirteen sixteenths of the place, so their squares are about ten and five pixels. A lattice of eight would divide a
   tile and show as a grid.
-- **Clover** (`CloverLook`): leaves of three fat leaflets, four designs up to five pixels by four, the upper-left
-  leaflet in the sun, the shade under and between leaflets a tone under the body. A leaf is always two tones over the
-  body it lies on, so it keeps its contrast in a dark swath. Leaves lie in cells of five pixels, each row moved across
-  by a shift of its own and each leaf up to four across and two down in its cell; how many cells hold one follows a
-  drift over 64 pixels, none under `Thick`, at most 190 in 256. A pixel looks at four cells.
-- **Flecks**: single pixels of tiny bloom, five in a thousand in the patches where any grow, near ones of one tone.
+- **Clover** (`CloverLook`): rounded clumps of three leaflets, four designs up to five pixels by four, the upper-left
+  leaflet in the sun, the shade under and between leaflets a tone under the body. A clump is always two tones over the
+  body it lies on, so it keeps its contrast in a dark swath. Clumps lie in cells of six pixels, each row moved across
+  by a shift of its own and each clump up to two across and two down in its cell; how many cells hold one follows a
+  drift over 64 pixels, none under `Thick`, thickening fast to at most 220 in 256, so that a drift is clumps side by
+  side with plain grass between drifts; and where a cell is likelier than not to hold one (`Gaps`), the grass between
+  the clumps is a tone down, in their shade: the dark gaps of the owner's first picture. A pixel looks at four cells.
+- **Flecks**: single pixels of tiny bloom, two in a thousand in the patches where any grow, near ones of one tone
+  (round 11: five in a thousand read as noise).
 - **Bare earth** (`Bare`, `Palette.Earth`): patches a tile or two across, broader than deep, lumpy, each **whole**. One
   to a cell of 56 pixels at most, its middle anywhere in the cell. Whether a patch is there is its middle's to say: the
   ground of the tile the middle lies in must be of this material, and that ground's `Bare` in 1,024 of the places hold
