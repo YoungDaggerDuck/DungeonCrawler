@@ -151,38 +151,41 @@ public static partial class CreatureArt
     static readonly string[] ButterflySideOpen = ["..OO.....", ".OyyO....", ".OyyOO...", "..OyoOk..", "...kkkk..", "........."];
     static readonly string[] ButterflySideClosed = ["...O.....", "..OyO....", "..OyO....", "..oOo.k..", "...kkkk..", "........."];
 
-    // ---- The leaf creature: 16 by 15 from the side, 13 by 15 from in front and behind.
+    // ---- The leaf creature: 18 by 16 from the side, 15 by 16 from in front and behind.
 
+    // Its antlers stand clear above its leaves, two pixels of twig wide, a leaf at each tip; its body is lumps of leaf with
+    // lime lights and a tuft at its back; its mask is a flat plate of bone, wider than it is high, lit along its top and
+    // shaded along its foot, with one dark hole of two pixels by two, high and near its middle, for an eye.
     static readonly string[] LeafSideBody =
     [
-        ".......LLg......", "...t..gLGg..t.L.", "...tt..t....tLg.", "....tT.t...tt...", ".....tTtGGLt....", ".gL..GLLGGGGg...", "gLLgGLyLGGfffF..",
-        "gGLGLLLGGfffffF.", ".gGGLyLLGffkkfF.", "..gGLLLGGffkkfF.", "..gGGLGGGgffffF.", "...gGGGgtTgFFF..",
+        "...Lg......tt..Lg.", "...tt......tt.tt..", "...ttT....tT.tt...", "....tTt...tTtt....", ".....tTt..tTt.....", "..gL..tTGGtT......", ".gLLg.GLLGGGGg....",
+        "gLyLgGLyLGGfffffg.", "gGLLGLLLLGfffkkff.", ".gGGLLyLLGfffkkfff", "..gGLLLLGGffffffff", "..gGGLLGLGFFFFFFF.", "...gGGGGGggFFFFF..",
     ];
 
     static readonly string[][] LeafSideLegs =
     [
-        ["...tTt.tTtt.....", "...tT...tT......", "...dd...dd......"],
-        ["...tTt.tTtt.....", "..tT.....tT.....", "..dd.....dd....."],
-        ["...tTt.tTtt.....", "....tT.tT.......", "....dd.dd......."],
+        ["....tTt..tTt......", "....tT....tT......", "....dd....dd......"],
+        ["....tTt..tTt......", "...tT......tT.....", "...dd......dd....."],
+        ["....tTt..tTt......", ".....tT..tT.......", ".....dd..dd......."],
     ];
 
     static readonly string[] LeafFront =
     [
-        ".....LLg.....", ".t..gLGg..t..", ".tt..t...tt..", "..tT.t..Tt...", "...tGGGGt....", "..gLLGGGLg...", ".gLfffffFGg..", ".gfffffffFg..",
-        ".gffkkfffFg..", ".gffkkfffFg..", ".gGfffffFGg..", "..gGGFFGGg...",
+        ".Lg.........gL.", ".tt.........tt.", ".ttT...L...Ttt.", "..tTt.gLg.tTt..", "...tTtGGGtTt...", "..gLLGGLGGLLg..", ".gLyLGGGGGLyLg.",
+        ".gfffffffffffg.", ".fffkkffffffff.", ".fffkkffffffFf.", ".fffffffffffFF.", ".gFFFFFFFFFFFg.", "..gGGFFFFFGGg..",
     ];
 
     static readonly string[] LeafBack =
     [
-        ".....LLg.....", ".t..gLGg..t..", ".tt..t...tt..", "..tT.t..Tt...", "...tGGGGt....", "..gLLGGGLg...", ".gLLyLGGGGg..", ".gLGLLLGGGg..",
-        ".gGLLyLGGGg..", ".gGGLLGGLGg..", ".gGGGLLGGGg..", "..gGGgLgGg...",
+        ".Lg.........gL.", ".tt.........tt.", ".ttT...L...Ttt.", "..tTt.gLg.tTt..", "...tTtGGGtTt...", "..gLLGGLGGLLg..", ".gLyLGGGGGLyLg.",
+        ".gLLGLLyLGGLGg.", ".gGLLGLLLGLLGg.", ".gGLyLGGLLGGGg.", ".gGGLLGLyLGGGg.", ".gGGGLLGGGLGGg.", "..gGGgGLGgGGg..",
     ];
 
     static readonly string[][] LeafFrontLegs =
     [
-        ["..tTt..tTt...", "..tT....tT...", "..dd....dd..."],
-        ["..tTt..tTt...", "..tT....tT...", "..dd........."],
-        ["..tTt..tTt...", "..tT....tT...", "........dd..."],
+        ["...tTt...tTt...", "...tT.....tT...", "...dd.....dd..."],
+        ["...tTt...tTt...", "...tT.....tT...", "...dd.........."],
+        ["...tTt...tTt...", "...tT.....tT...", "..........dd..."],
     ];
 
     /// <summary>How often a walking animal's step changes, a rabbit hops and how high, a bluebird's and a butterfly's wings beat, and how high a bird flies.</summary>

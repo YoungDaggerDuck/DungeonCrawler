@@ -3,6 +3,28 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 23: pools of sun, twice the trees, a capsule pool, the animals beside the owner's (2026-12-18, pinned)
+
+The lead after review point 4, and review 4.
+
+- **The day lies in pools**: standing shade in patches some three tiles across (`Daylight.Dapple`), a stronger cloud,
+  a margin a tile wider and deeper, rays of warm gold landing in brighter pools, a deeper dappled shade. The lab's new
+  `pool-contrast` reads a screen of ours at 2.08 (the owner's two: 2.04 and 2.50; before, about 1.7) and `shade-hue`
+  at 29° (theirs 25° and 37°).
+- **Twice the trees and bushes**: 32 to 50 trees a meadow. The screen is darker for it: `lit-brightness` 83 (the
+  owner's 87 to 103) and `bright` 2.9 % (theirs 4.9 to 5.7), which is most of the group's fall with the nine new
+  matches of the animals.
+- **The pool** is a capsule, with no notch and no pale rim; the lab paints the game's own.
+- **The leaf creature** drawn again: a mask, not an eye.
+- **Pinned by eye**: the lead asked for the density and the contrast, and the sheets beside the owner's two pictures
+  and the study read nearer than round 22's. Owner 0.82 to 0.77.
+
+| Reading | Round 22 | Round 23 |
+| --- | --- | --- |
+| owner (group) | 0.82 | 0.77 (nine new matches; a darker screen) |
+| A screen's `pool-contrast` | about 1.7 (review 4's probe) | 2.08 |
+| The owner's parts with ours beside them | 30 of 41 | 41 of 41 |
+
 ## Round 22: lime clover, pads in groups, and the meadow's light (2026-12-18, pinned)
 
 Review 3 (S1, S2, S4) and step 13.
