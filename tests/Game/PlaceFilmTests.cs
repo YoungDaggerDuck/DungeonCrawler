@@ -286,8 +286,10 @@ public static class PlaceFilmTests
         Console.WriteLine($"    the wind: first at {firstWindFrame / 60.0:F1} s (the sky {(skyShownAtFirstWind ? "on" : "off")} the screen), last at {lastWindFrame / 60.0:F1} s of {seconds:F1}; {mix.Counters.MostVoices} voices at the most, {mix.Counters.GaveWay} gave way");
         Check.That(firstWindFrame != null && !skyShownAtFirstWind, "The wind is first heard while the meadow is still off the screen.");
         Check.That(lastWindFrame != null && lastWindFrame < arrived, "No wind is heard in the last seconds of the walk out, stood where it ends.");
-        Check.That(windGains.Count >= 1 && windGains.All(g => g < Soundscape.AmbientLevel) && windGains.Zip(windGains.Skip(1)).All(p => p.Second <= p.First + 1e-9) && windPans.All(p => p > 0),
-            $"Past the last tile under the sky the wind falls behind: fainter than in the meadow, each fainter than the last, from the meadow's side ({string.Join(", ", windGains.Select(g => g.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)))}).");
+        // (A tile or two past the sky as many tiles of it are still within hearing as inside: the first gust there may be
+        // as loud as the meadow's. The last heard is fainter, and none is louder than the one before.)
+        Check.That(windGains.Count >= 1 && windGains[^1] < Soundscape.AmbientLevel && windGains.All(g => g <= Soundscape.AmbientLevel + 1e-9) && windGains.Zip(windGains.Skip(1)).All(p => p.Second <= p.First + 1e-9) && windPans.All(p => p > 0),
+            $"Past the last tile under the sky the wind falls behind: no louder than in the meadow and fainter by the last, each no louder than the one before, from the meadow's side ({string.Join(", ", windGains.Select(g => g.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)))}).");
         Check.Equal(0, mix.Counters.GaveWay, "No voice gave way in the walk.");
 
         Directory.CreateDirectory(Path.Combine(Repo.PathOf("build", "sounds"), "places"));
@@ -421,8 +423,9 @@ public static class PlaceFilmTests
         int px = Num.FloorToInt(session.Player.Body.X / TS), py = Num.FloorToInt(session.Player.Body.Y / TS);
         var trees = new List<(int X, int Y)>();
         var flowers = new List<(int X, int Y)>();
-        for (int y = py - 6; y <= py + 6; y++)
-            for (int x = px - 10; x <= px + 10; x++)
+        // (The grove's door is on its grass and its trees stand on the petals within: as far as the window shows.)
+        for (int y = py - 8; y <= py + 8; y++)
+            for (int x = px - 14; x <= px + 14; x++)
             {
                 ushort thing = session.World.GetTile(TileLayer.Object, x, y);
                 if (thing == Tiles.BlossomTree && trees.Count < 4) trees.Add((x, y));

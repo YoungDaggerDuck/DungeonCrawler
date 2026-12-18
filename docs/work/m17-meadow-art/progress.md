@@ -61,6 +61,12 @@ are after steps 3, 6, 12 and 15, and the end.
   - The leafy creature (`owner-art/creature.jpg`) joins steps 14 and 15 as `leaf-creature`, a placeholder name.
   - For `owner.md`, added: the creature's name; whether trees should be planted; which things should come back.
   - The rounds the plan numbers 11 and on are three later now.
+- **Step 4, strewing by rules** (decision 0080): `RingStrewn`'s fields, `Gen/Forms/Strewing.cs`, a place's nature and a
+  generator a line (`Parts.Strewn`, `Parts.Pool`), the cheaper guard, the refusals, `NatureTests` (12, five mutations
+  seen to fail). **Generation version 80**; goldens pinned again. 639 tests.
+  - Not as the plan wrote it: a line on the pool's letter waits for the pool (step 12); `AtWater` and `OffShore` are
+    said of water in general and tested on a band of it. Two film tests bound to seed 1's old layout restated.
+  - Printed: a meadow's lay floods 0.1 times on the mean and visits 14,149 tiles at most; 0.2 ms at the slowest.
   - `MeadowArtTests.ACrownIsMostlyShade` holds 35 to 55 % shade and 22 to 40 % light (it was 15 to 30 % light).
 
 ## Next

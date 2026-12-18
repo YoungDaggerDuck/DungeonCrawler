@@ -51,6 +51,15 @@ public static class Parts
     /// <summary>The salt of where the bays round a structure lie (Clearing.BaysOf), mixed with the seed.</summary>
     public static readonly int ClearingBays = Hash.Text("clearings.bays");
 
+    /// <summary>
+    /// The generator a line of a ringed place strews with, mixed with the place's own nature (decision 0080,
+    /// Forms/Strewing.cs): by its place in the rule's lines and its letter, so no two lines of a place share one.
+    /// </summary>
+    public static int Strewn(int line, char letter) => Hash.Text($"strewn.{line}.{letter}");
+
+    /// <summary>The generator a ringed place's pool is drawn with, mixed with the place's nature.</summary>
+    public static readonly int Pool = Hash.Text("pool");
+
     /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>
     public static int TurnOf(string zone) => Hash.Text(zone);
 

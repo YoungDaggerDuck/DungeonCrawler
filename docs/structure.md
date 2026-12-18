@@ -551,7 +551,7 @@ letters (`Letters`): the fixed letters of a text map, which mean the same everyw
 it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, and a kind's own. When placed, its
 form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings, rooms grown
 over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries, or a natural place grown in
-rings: round lobes in a row, bands by depth from the outline in, things strewn so that what blocks never cuts the walk
+rings: round lobes in a row, bands by depth from the outline in, things strewn by rules of nature (decision 0080: `Content/RingStrewn.cs` the rule, `Gen/Forms/Strewing.cs` the engine, each line from a generator of its own) so that what blocks never cuts the walk
 from its door, `Forms/Ringed.cs`, decision 0070), and the
 letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
 places. Laying is one path for every form. What a structure is built to hold (its biome's native creature at each

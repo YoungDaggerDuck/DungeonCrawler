@@ -12,6 +12,14 @@ What each change added, newest first. Kept up to date with each change.
   `palette-missed`, `tone-spread`, `shape-overlap`, with sizes and the lit side shown. No other reference is ever
   matched, and the lab refuses one. Two sheets, `owner.png` and `meadow.png`. Grass and the meadow's tree are scored in
   the new group and shown in `terrain`. Round 8 pins the group with the art as it was: the "before".
+- Strewing by rules of nature (decision 0080, generation version 80): a strewn line may come in stands and patches,
+  only near some things and clear of others, only so deep in its band, as a stamp of several tiles laid whole, at the
+  water or off its shore. A place draws one number for all that is strewn in it and every line strews from a generator
+  of its own, so tuning a line moves no other line and no place; a capped line is spread over the place, not its
+  north; the guard floods only where the ring round a thing does not all stand. Every natural place stands on a new
+  spot with the shape and doors it had.
+- What grows is in the grass (decision 0086, the owner's word): the grass holds no flower nor coloured speck, and
+  every plant and thing in it is to be an object the player can take away, each kind as it is built.
 - Grass as the owner drew it (decision 0079): a rich, saturated green, clover in drifts three to six tiles
   across (rounded clumps side by side with darker grass between), small blotches of shade and light, a little bare earth in whole patches (more on a place's fringe,
   next to none under the sky), and an edge of blades, toothed and lit from the upper left, where grass meets loam,

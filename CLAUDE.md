@@ -45,7 +45,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   clock: designs, trees that sway; and what natural places give back); milestone 17 decisions 0077 (the owner's own
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
-  drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013) and 0086 (what grows is in the
+  drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013) 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
+  nature and a generator a line; versions 80 to 99) and 0086 (what grows is in the
   grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
@@ -330,7 +331,7 @@ files that show them. A new pattern is written into it in the same pull request.
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
   written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
-  59, decision 0062; m16: 60 to 79, decision 0070), a new number for each push that changes what generation makes.
+  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -397,7 +398,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 63** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
+- **Generation is version 80** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
@@ -479,7 +480,11 @@ files that show them. A new pattern is written into it in the same pull request.
   grown over a grid of slots by `GrownRule`, the warren; pieces joined at their doors, `StructurePiece`, the
   barrow; or a natural place grown in rings, `RingedRule`, decision 0070: lobes in a row, bands from the outline in by a
   round depth (a chamfer, two tiles of a band meeting only at a corner joined, a one-tile spur of an inner band given
-  up to the band outside), things strewn, its floor its outermost
+  up to the band outside), things strewn by rules of nature (decision 0080, `RingStrewn`, `Gen/Forms/Strewing.cs`: in
+  stands and patches, near some things and clear of others, so deep in a band, as a stamp laid whole, at the water or
+  off its shore; **the place draws one number, its nature, and each line strews from a generator of its own**, so
+  tuning a line moves no other line and no place; nearness is read as the place stands when a line begins, so the
+  order of the lines is the order things grow in; a line that strews what blocks has a `Most`), its floor its outermost
   band feet stand on, `StructureRules.Across` its true bound, no island inside water), its letters
   and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
   gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the

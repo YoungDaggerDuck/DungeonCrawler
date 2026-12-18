@@ -269,14 +269,37 @@ public sealed class StructureRules
 
         foreach (RingStrewn strewn in rule.Strewn)
         {
-            (ushort ground, ushort wall, ushort obj) = Meant(strewn.Letter, "a thing strewn");
             int on = Array.FindIndex(rule.Bands, b => b.Letter == strewn.On);
             if (on < 0 || meant[on].Wall != Tiles.None) throw Refused($"{name} strews '{strewn.Letter}' on '{strewn.On}', which is no band of it, or a wall.");
-            if (obj == Tiles.None || wall != Tiles.None || ground != meant[on].Ground)
-                throw Refused($"{name} strews '{strewn.Letter}', which is not an object on its band's own ground.");
+            // A stamp is its rows, all of one length, its first letter the line's own; else the one letter.
+            string[] rows = strewn.Rows.Length > 0 ? strewn.Rows : [strewn.Letter.ToString()];
+            if (rows.Any(r => r.Length != rows[0].Length || r.Length == 0) || rows[0][0] != strewn.Letter)
+                throw Refused($"{name} strews '{strewn.Letter}' as a stamp whose rows are of one length, the first beginning with its own letter.");
+            foreach (string row in rows)
+                foreach (char letter in row)
+                {
+                    (ushort ground, ushort wall, ushort obj) = Meant(letter, "a thing strewn");
+                    if (obj == Tiles.None || wall != Tiles.None || ground != meant[on].Ground)
+                        throw Refused($"{name} strews '{letter}', which is not an object on its band's own ground.");
+                }
             bool count = strewn.OneIn == 0;
             if (strewn.OneIn < 0 || strewn.Most < 0 || strewn.Apart < 0 || (count && (strewn.Least < 0 || strewn.Most < strewn.Least || strewn.Most < 1)))
                 throw Refused($"{name} strews '{strewn.Letter}' one tile in so many, or a count from its least to its most, kept apart by 0 or more.");
+            // The rules of nature (decision 0080).
+            if (strewn.GroupLeast < 0 || strewn.GroupMost < strewn.GroupLeast || (strewn.GroupMost > 0 && strewn.GroupLeast < 1) || strewn.Spread < 1 || strewn.GroupsApart < 0)
+                throw Refused($"{name} strews '{strewn.Letter}' in groups of 1 or more, its least first, spread by 1 or more, groups apart by 0 or more.");
+            if (strewn.From < 0 || strewn.To < 0 || (strewn.To > 0 && strewn.From > strewn.To))
+                throw Refused($"{name} strews '{strewn.Letter}' from a depth in its band to one no shallower.");
+            foreach ((string letters, int within, string what) in new[] { (strewn.Near, strewn.Within, "near"), (strewn.Off, strewn.Clear, "clear of") })
+            {
+                if (letters.Length > 0 && within is < 1 or > Forms.Strewing.Far)
+                    throw Refused($"{name} strews '{strewn.Letter}' {what} things within 1 to {Forms.Strewing.Far} tiles, not {within}.");
+                foreach (char letter in letters) Meant(letter, $"a thing '{strewn.Letter}' is strewn {what},");
+            }
+            if (!Enum.IsDefined(strewn.Where)) throw Refused($"{name} strews '{strewn.Letter}' anywhere, at the water or off shore.");
+            if (strewn.Where != RingWhere.Anywhere && !water) throw Refused($"{name} strews '{strewn.Letter}' by the water, and has none.");
+            if (strewn.Where == RingWhere.OffShore && !Tiles.NoFooting(meant[on].Ground))
+                throw Refused($"{name} strews '{strewn.Letter}' off shore on '{strewn.On}', which is not water.");
         }
         return floor;
     }

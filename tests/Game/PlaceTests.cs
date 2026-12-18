@@ -741,21 +741,36 @@ public static class PlaceTests
     [Test]
     public static void LayingAPlaceVisitsABoundedNumberOfTiles()
     {
-        // Laying a place is bounded by its rectangle: its depth once, and a flood of the guard for each try of a thing that
-        // blocks (decision 0070; the plan's N2): visited at most the rectangle × (3 + 8 × the things that block strewn).
+        // Laying a place is bounded by its rectangle (decisions 0070 and 0080; the plan's §8): its depth, three visits a
+        // tile; for each strewn line a pass for its eligible tiles and two sweeps for each of its two maps of nearness
+        // at most; and a flood of the guard for a try of a thing that blocks, only where the ring round the thing does
+        // not all stand. So: the rectangle × (3 + 6 × the lines + 8 × the things that block + 1). And it is quick: the
+        // slowest of 500 lays of each place is far under a frame's worth.
         foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
         {
-            int blockers = kind.Ringed!.Strewn.Sum(s => Letters.Lay(s.Letter, null, kind.Legend)!.Value.Object is var o && Tiles.Of(o).Blocks ? (s.OneIn > 0 ? 0 : s.Most) : 0);
+            int blockers = 0;
+            foreach (RingStrewn s in kind.Ringed!.Strewn)
+            {
+                bool blocks = (s.Rows.Length > 0 ? string.Concat(s.Rows) : s.Letter.ToString()).Any(l => Letters.Lay(l, null, kind.Legend)!.Value.Object is var o && Tiles.Of(o).Blocks);
+                if (!blocks) continue;
+                Check.That(s.Most > 0, $"A line of a {kind.Name} that strews what blocks ('{s.Letter}') has a most, so that laying it is bounded.");
+                blockers += s.Most * Math.Max(1, s.GroupMost);
+            }
             long most = 0, floods = 0;
+            double slowest = 0;
             for (int seed = 0; seed < 500; seed++)
             {
+                long start = System.Diagnostics.Stopwatch.GetTimestamp();
                 string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out int visited, out int flooded);
-                long bound = (long)rows.Length * rows[0].Length * (3 + 8 * blockers);
+                slowest = Math.Max(slowest, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+                long bound = (long)rows.Length * rows[0].Length * (3 + 6 * kind.Ringed.Strewn.Length + 8 * blockers + 1);
                 Check.That(visited <= bound, $"Laying a {kind.Name} visits at most {bound} tiles ({visited}, seed {seed}).");
                 most = Math.Max(most, visited);
                 floods += flooded;
             }
-            Console.WriteLine($"    laying a {kind.Name}: {most} tiles visited at most, {floods / 500.0:0.0} floods of the guard a lay");
+            Console.WriteLine($"    laying a {kind.Name}: {most} tiles visited at most, {floods / 500.0:0.0} floods of the guard a lay, {slowest:0.00} ms at the slowest");
+            Check.That(floods < 20 * 500, $"Laying a {kind.Name} floods the guard under 20 times a lay on the mean ({floods / 500.0:0.0}).");
+            Check.That(slowest < 20, $"Laying a {kind.Name} takes under 20 ms at the slowest of 500 ({slowest:0.00}).");
         }
     }
 

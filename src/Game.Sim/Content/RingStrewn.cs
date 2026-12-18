@@ -1,12 +1,15 @@
-// What is strewn over a band of a ringed place (decision 0070; RingedRule.cs): a letter that lays the band's own ground
-// with an object on it, strewn over the tiles of one band, one tile in so many or a count, no two nearer than so much.
-// Data only; Game.Gen's Forms/Ringed.cs strews it, and never so that what blocks cuts the walk from the door.
+// What is strewn over a band of a ringed place (decisions 0070 and 0080; RingedRule.cs): a letter that lays the band's
+// own ground with an object on it, strewn over the tiles of one band, one tile in so many or a count, by rules of
+// nature: no two nearer than so much; in stands and patches (a group, its members near its first); only near some
+// things, never near others; only so deep in its band; only at the water or off its shore; or as a stamp of several
+// letters laid whole. Every rule is off unless a line says otherwise. Data only; Game.Gen's Forms/Strewing.cs strews
+// it, each line from a generator of its own, and never so that what blocks cuts the walk from the door.
 
 namespace Game.Content;
 
 public sealed record RingStrewn
 {
-    /// <summary>What is strewn: a letter that lays its band's ground, with an object.</summary>
+    /// <summary>What is strewn: a letter that lays its band's ground, with an object. With a stamp (Rows), its first letter.</summary>
     public required char Letter { get; init; }
 
     /// <summary>On the tiles of the band of this letter.</summary>
@@ -15,12 +18,46 @@ public sealed record RingStrewn
     /// <summary>One such tile in so many; 0 for a count instead.</summary>
     public int OneIn { get; init; }
 
-    /// <summary>A count drawn from Least to Most (with OneIn 0).</summary>
+    /// <summary>A count drawn from Least to Most (with OneIn 0): of things, or of groups if it comes in groups.</summary>
     public int Least { get; init; }
 
     /// <summary>With a count, its most; with OneIn, the most of them, or 0 for no bound.</summary>
     public int Most { get; init; }
 
-    /// <summary>No two of them nearer than this, across or down; 0 or 1 for no bound.</summary>
+    /// <summary>No two of the line nearer than this, across or down; 0 or 1 for no bound.</summary>
     public int Apart { get; init; }
+
+    /// <summary>
+    /// Each thing placed brings a group, a stand or a patch: so many of its letter in all, from GroupLeast to GroupMost
+    /// (0 for none: each stands alone), the others within Spread of the first, across and down.
+    /// </summary>
+    public int GroupLeast { get; init; }
+    public int GroupMost { get; init; }
+    public int Spread { get; init; } = 1;
+
+    /// <summary>No two groups' first tiles nearer than this; 0 for no bound. Apart is still between any two of the line.</summary>
+    public int GroupsApart { get; init; }
+
+    /// <summary>Only on a tile within Within of a tile holding one of these letters, as the place stands when the line begins. "" for anywhere.</summary>
+    public string Near { get; init; } = "";
+    public int Within { get; init; } = 1;
+
+    /// <summary>Never on a tile within Clear of a tile holding one of these letters, as the place stands when the line begins. "" for no such rule.</summary>
+    public string Off { get; init; } = "";
+    public int Clear { get; init; } = 1;
+
+    /// <summary>
+    /// Only on tiles this deep in their band, counted from the band's outer edge: 1 is its outermost ring. 0 is no bound.
+    /// </summary>
+    public int From { get; init; }
+    public int To { get; init; }
+
+    /// <summary>
+    /// A stamp of several letters laid together, such as ["123"] for a log of three tiles: every tile of it must be free,
+    /// and it is laid whole or not at all, its upper left on the tile chosen. Empty for the one Letter.
+    /// </summary>
+    public string[] Rows { get; init; } = [];
+
+    /// <summary>Where by the water it may lie.</summary>
+    public RingWhere Where { get; init; }
 }

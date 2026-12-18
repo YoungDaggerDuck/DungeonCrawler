@@ -22,12 +22,10 @@
 //      two as near), and the '?' beyond it becomes '+'. From the door inwards, the tiles of a band that is a wall
 //      become 'G' (the way in is cut through); the first tile feet stand on becomes '@' for the first door, 'G' for a
 //      second. The place's floor, which G, @ and + lie on, is the outermost band feet stand on (StructureRules).
-//   5. Strewn, in table order, over its band's tiles in reading order: with OneIn, a roll for every tile of the band,
-//      used or not; with a count, each thing given up to Tries tiles drawn among the band's. Never on '@', on a way in
-//      or on the tile inside a door; no two of a line nearer than its Apart, across or down. And what blocks never
-//      cuts the walk: before a thing that blocks is written, the tiles feet stand on are flooded from '@', four ways,
-//      with that tile taken out, and if any is not reached the tile is given up. So every bank and every glade between
-//      trees is walked to from the door, by construction.
+//   5. Strewn, by rules of nature (decision 0080; Strewing.cs): the place draws one number more, its nature, and each
+//      line of its rule strews from a generator of its own made from it. Never on '@', on a way in or on the tile inside
+//      a door; and what blocks never cuts the walk from '@' (the guard), so every bank and every glade between trees is
+//      walked to from the door, by construction.
 
 using Engine;
 using Game.Content;
@@ -107,8 +105,6 @@ public static class Ringed
                     Math.Min(distance[at + width + 1] + Corner, distance[at + width - 1] + Corner)));
                 depth[at] = (distance[at] + 1) / Straight;
             }
-        var queue = new int[width * height];
-
         // Each tile's band, joined where two of a band meet only at their corners; and its letter.
         RingBand[] bands = rule.Bands;
         var band = new int[width * height];
@@ -193,87 +189,21 @@ public static class Ringed
             }
         }
 
-        // 5. What is strewn, line by line, with the guard on what blocks.
-        int standable = 0;
+        // 5. What is strewn (Strewing.cs): the place draws one number, its nature, and every line draws from a generator
+        // of its own made from it. So the structure's generator has given exactly one number more, whatever is strewn.
+        int nature = unchecked((int)random.NextUInt());
+        var deepInBand = new int[width * height];
         for (int at = 0; at < inside.Length; at++)
-            if (inside[at] && Of(letters[at]).Stands) standable++;
-        var seen = new int[width * height];
-        int stamp = 0;
-        var put = new List<int>();
-        foreach (RingStrewn strewn in rule.Strewn)
         {
-            int on = Array.FindIndex(bands, b => b.Letter == strewn.On);
-            var tiles = new List<int>();
-            for (int at = 0; at < inside.Length; at++)
-                if (band[at] == on) tiles.Add(at);
-            bool blocks = !Of(strewn.Letter).Stands && Of(bands[on].Letter).Stands;
-            put.Clear();
-
-            bool Free(int at)
-            {
-                if (reserved[at] || letters[at] != bands[on].Letter) return false;
-                int ax = at % width, ay = at / width;
-                foreach (int other in put)
-                    if (Math.Max(Math.Abs(other % width - ax), Math.Abs(other / width - ay)) < strewn.Apart) return false;
-                return true;
-            }
-            bool Keeps(int at, ref int visits, ref int flooded)
-            {
-                if (!blocks) return true;
-                flooded++;
-                if (++stamp == int.MaxValue)
-                {
-                    Array.Clear(seen);
-                    stamp = 1;
-                }
-                // The tiles feet stand on, flooded from '@' four ways with this one taken out: every one is reached.
-                int qh = 0, qt = 0, reached = 1;
-                seen[go] = stamp;
-                seen[at] = stamp;
-                queue[qt++] = go;
-                while (qh < qt)
-                {
-                    int here = queue[qh++];
-                    visits++;
-                    foreach (int next in (ReadOnlySpan<int>)[here + 1, here - 1, here + width, here - width])
-                    {
-                        if (seen[next] == stamp || !inside[next] || !Of(letters[next]).Stands) continue;
-                        seen[next] = stamp;
-                        queue[qt++] = next;
-                        reached++;
-                    }
-                }
-                return reached == standable - 1;
-            }
-            void Strew(int at)
-            {
-                letters[at] = strewn.Letter;
-                put.Add(at);
-                if (blocks) standable--;
-            }
-
-            if (strewn.OneIn > 0)
-            {
-                foreach (int at in tiles)
-                {
-                    bool roll = random.Below(strewn.OneIn) == 0;
-                    if (!roll || (strewn.Most > 0 && put.Count >= strewn.Most) || !Free(at) || !Keeps(at, ref visited, ref floods)) continue;
-                    Strew(at);
-                }
-            }
-            else
-            {
-                int count = random.Between(strewn.Least, strewn.Most);
-                for (int k = 0; k < count; k++)
-                    for (int t = 0; t < Tries; t++)
-                    {
-                        int at = tiles[random.Below(tiles.Count)];
-                        if (!Free(at) || !Keeps(at, ref visited, ref floods)) continue;
-                        Strew(at);
-                        break;
-                    }
-            }
+            if (band[at] < 0) continue;
+            int over = 0;
+            for (int k = 0; k < band[at]; k++) over += bands[k].Deep;
+            deepInBand[at] = Math.Max(1, depth[at] - over);
         }
+        var strewing = new Strewing(kind, width, height, inside, band, deepInBand, letters, reserved, go, Of);
+        strewing.Run(nature);
+        visited += strewing.Visited;
+        floods += strewing.Floods;
 
         var rows = new string[height];
         var row = new char[width];
@@ -285,15 +215,16 @@ public static class Ringed
         return rows;
     }
 
-    // What a letter of a ringed place is to feet: a wall, ground no feet stand on, or something that blocks on it.
-    readonly record struct Footing(bool Wall, bool Stands);
+    /// <summary>What a letter of a ringed place is to feet: a wall, ground feet stand on with nothing in the way, or water (ground that is an edge).</summary>
+    internal readonly record struct Footing(bool Wall, bool Stands, bool Water);
 
     static Footing Footed(char letter, StructureLetter[] legend)
     {
-        if (letter is Letters.Ground or Letters.Go or Letters.Door) return new Footing(false, true);
+        if (letter is Letters.Ground or Letters.Go or Letters.Door) return new Footing(false, true, false);
+        if (letter == Letters.Keep) return new Footing(false, false, false);
         (ushort ground, ushort wall, ushort obj) = Letters.Lay(letter, null, legend)!.Value;
         bool blocks = obj != Tiles.None && Tiles.Of(obj).Blocks;
-        return new Footing(wall != Tiles.None, wall == Tiles.None && !Tiles.NoFooting(ground) && !blocks);
+        return new Footing(wall != Tiles.None, wall == Tiles.None && !Tiles.NoFooting(ground) && !blocks, wall == Tiles.None && ground != Tiles.None && Tiles.IsEdge[ground]);
     }
 
     /// <summary>The band a depth falls in: band k spans the depths after the bands before it, the last everything deeper.</summary>
