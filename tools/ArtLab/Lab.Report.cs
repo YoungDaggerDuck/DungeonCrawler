@@ -10,9 +10,11 @@
 //   structures.png  our structures as the game shows them, each kind in each biome it stands in (Subjects.Structures.cs)
 //   places.png      the natural places as the game shows them, lit by the day and their own lights (Subjects.Places.cs)
 //   place-edges.png the three ways a place under the sky may end, beside the owner's two edges, the study, and references 02 and 05 (Subjects.Places.cs)
+//   colourings.png  a strip of our grass and a tree in each of the owner's pictures' colourings (Subjects.Colourings.cs)
 //   light.png       the meadow's light beside the owner's study of it (decision 0085)
 //   owner.png       each thing of the owner's own pictures of a meadow, theirs beside ours (Lab.Report.Owner.cs)
 //   meadow.png      a screen of our meadow beside the owner's two pictures (Lab.Report.Owner.cs)
+//   beside.png      each thing of the owner's beside ours, a pair each, for owner.md (Lab.Report.Owner.cs)
 
 using System.Globalization;
 using System.Text;
@@ -39,10 +41,12 @@ public static partial class Report
         Png.Write(Path.Combine(folder, "places.png"), Places());
         Png.Write(Path.Combine(folder, "place-edges.png"), PlaceEdges());
         Png.Write(Path.Combine(folder, "light.png"), Light());
+        Png.Write(Path.Combine(folder, "colourings.png"), Colourings());
         if (result.Ours.Any(s => s.Group == "owner"))
         {
             Png.Write(Path.Combine(folder, "owner.png"), Owner(result));
             Png.Write(Path.Combine(folder, "meadow.png"), Meadow(result));
+            Png.Write(Path.Combine(folder, "beside.png"), Beside(result));
         }
     }
 
@@ -64,6 +68,19 @@ public static partial class Report
         var sheet = new Sheet(1560, Paper);
         sheet.Heading("HOW A PLACE UNDER THE SKY ENDS: YOUR TWO PICTURES AND THE STUDY, THEN OURS THREE WAYS (EACH A MEADOW'S NORTH EDGE AND ITS MIDDLE), THEN REFERENCES 02 AND 05");
         foreach ((string name, PixelCanvas picture) in Subjects.PlaceEdges()) sheet.Add(name, picture, 2);
+        return sheet.Paint();
+    }
+
+    // Which picture's colouring (milestone 17, for owner.md): a strip of our grass and a tree in each, beside the owner's
+    // tree from that picture. Shown, never scored.
+    static PixelCanvas Colourings()
+    {
+        var sheet = new Sheet(1560, Paper);
+        List<(string Name, PixelCanvas Picture)> strips = Subjects.Colourings();
+        sheet.Heading("WHICH COLOURING? YOUR FIRST PICTURE'S, AND OURS IN ITS COLOURS (ART ROUND 11): ONLY THE COLOUR DIFFERS");
+        for (int i = 0; i < 2; i++) sheet.Add(strips[i].Name, strips[i].Picture, 3);
+        sheet.Heading("OR YOUR SECOND PICTURE'S, AND OURS IN ITS COLOURS: THE GAME AS IT IS NOW");
+        for (int i = 2; i < 4; i++) sheet.Add(strips[i].Name, strips[i].Picture, 3);
         return sheet.Paint();
     }
 

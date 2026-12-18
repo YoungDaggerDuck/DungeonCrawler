@@ -6,6 +6,8 @@
 //                own grass, at the game's size and three times. A part with nothing of ours yet says so.
 //   meadow.png   a screen of our meadow beside the owner's two screens, each at twice the game's size, and under them
 //                the owner's two pictures whole.
+//   beside.png   every thing of theirs and ours in its setting, a pair each, three times, with nothing else: the sheet
+//                for owner.md, to be looked at in a minute.
 //
 // These are what the owner looks at: a match is a guide, and the eye decides (docs/art/process.md).
 
@@ -58,6 +60,17 @@ public static partial class Report
         foreach (Subject part in waiting) sheet.Add(part.Name["owner-".Length..], part.Picture, 4);
         sheet.Heading("THE OWNER'S EDGES, SHOWN FOR THE WORK TO COME");
         foreach (Subject part in parts.Where(p => p.Kind is "owner-edge")) sheet.Add(part.Name["owner-".Length..], part.Picture, 4);
+        return sheet.Paint();
+    }
+
+    // Every thing of the owner's beside ours in its setting, a pair to a picture, three times: owner.md's sheet.
+    static PixelCanvas Beside(LabResult result)
+    {
+        var sheet = new Sheet(1960, Paper);
+        sheet.Heading("EACH THING OF YOUR PICTURES, YOURS ON THE LEFT AND OURS IN ITS SETTING ON THE RIGHT, THREE TIMES THE GAME'S SIZE");
+        foreach (Subject part in result.References.Where(r => r.Group == "owner" && r.Kind is "owner-thing" or "owner-water"))
+            if (result.Ours.FirstOrDefault(o => o.Against == part.Name) is { } ours)
+                sheet.Add(part.Name["owner-".Length..], Strip([part.Picture, ours.Lit], 2), 3);
         return sheet.Paint();
     }
 

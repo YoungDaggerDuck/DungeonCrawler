@@ -511,6 +511,37 @@ public static class ArtLabTests
     }
 
     [Test]
+    public static void TheColouringsSheetShowsOursInEachPicturesColours()
+    {
+        // For owner.md: the owner said their second picture "has better coloring"; the game has had its colour since art
+        // round 12, and the first picture's was round 11's. Ours is shown in both, each beside a tree of the owner's from
+        // that picture, the shapes the same and only the colours turned.
+        List<(string Name, PixelCanvas Picture)> strips = Subjects.Colourings();
+        Check.Equal(4, strips.Count, "A tree of the owner's from each picture, each with ours beside it.");
+        PixelCanvas then = strips[1].Picture, now = strips[3].Picture;
+        Check.That(then.Width == now.Width && then.Height == now.Height, "Ours is the same picture in both colourings.");
+        int differ = 0, shown = 0;
+        for (int y = 0; y < now.Height; y++)
+            for (int x = 0; x < now.Width; x++)
+            {
+                if (now.GetPixel(x, y).A == 0) continue;
+                shown++;
+                if (now.GetPixel(x, y) != then.GetPixel(x, y)) differ++;
+                Check.Equal(now.GetPixel(x, y).A, then.GetPixel(x, y).A, "Only the colours are turned: the shape is the same.");
+            }
+        Check.That(differ > shown * 9 / 10, $"Nearly every pixel of grass and tree takes the other colouring ({differ} of {shown}).");
+        // A tone of today's leaf becomes round 11's same tone.
+        Check.Equal(Rgba.Hex("#438629"), Subjects.Turned(Solid(Palette.Canopy[3])).GetPixel(0, 0), "The leaf's fourth tone is turned to round 11's.");
+        Check.Equal(Rgba.Hex("#307727"), Subjects.Turned(Solid(Rgba.Hex("#3a8230"))).GetPixel(0, 0), "Grass's darkest tone of its own is turned to round 11's.");
+        static PixelCanvas Solid(Rgba colour)
+        {
+            var c = new PixelCanvas(1, 1);
+            c.SetPixel(0, 0, colour);
+            return c;
+        }
+    }
+
+    [Test]
     public static void TheEdgeSheetShowsThreeEdgesBesideTheReferences()
     {
         // The plan's §1, the owner's question: the owner's two pictures where they end and the study, at a screen's size;
