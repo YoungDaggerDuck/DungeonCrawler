@@ -36,6 +36,7 @@ stops work").
 
 ## Stopped agents
 
+- 18 December, about 14:10: the five-hour limit stopped the m17 builder in steps 16 to 18, with 46 files uncommitted (kept in its worktree); resumed at 17:16 and told to commit at the next green point.
 - 18 December, about 10:50: the five-hour limit stopped the m17 builder again in step 12 (steps 8 to 11 pushed); resumed at 12:12.
 - 18 December, about 02:00: the five-hour limit stopped the m17 builder (Fable) after art round 11, pushed, and the server restart stopped the reviewer; both resumed at 07:13 from their transcripts.
 - 17 December, 17:30: the five-hour limit stopped the m16 builder in step 10 (7f31d62 pushed, the film test uncommitted); resumed at 17:34 from its own transcript.
