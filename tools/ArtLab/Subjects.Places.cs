@@ -97,6 +97,10 @@ public static partial class Subjects
             screens.Add(($"{name}: its north edge (seed {plan!.Seed})", LitScreen(plan, art, x, meadow.Y + 5, ScreenWide, ScreenHigh)));
             screens.Add(($"the same, its middle", LitScreen(plan, art, x, y, ScreenWide, ScreenHigh)));
         }
+        // The owner's own edges, from their two pictures, and the study's (step 16).
+        foreach ((string part, string what) in new[] { ("owner-edge-a", "the owner's edge, their first picture: dim grass running into the dark"), ("owner-edge-b", "the owner's edge, their second picture: rock close round") })
+            screens.Add((what, Png.Read(PathOf("docs", "art", "references", "parts", part + ".png"))));
+        screens.Add(("the study's edge (other people's work, for study only)", Png.Read(PathOf("docs", "art", "references", "parts", "study-edge.png"))));
         foreach (string reference in new[] { "scene-forest-ruins", "scene-lit-meadow" })
             screens.Add(($"the reference {reference} (other people's work, for study only)", Png.Read(PathOf("docs", "art", "references", "parts", reference + ".png"))));
         return screens;
@@ -125,6 +129,10 @@ public static partial class Subjects
             ("ours: in from the rim, the trees' dappled shade", LitScreen(plan, art, x - 6, meadow.Y + 12, ScreenWide, ScreenHigh)),
             ("ours: its middle, under the passing day", LitScreen(plan, art, x, y, ScreenWide, ScreenHigh)),
             ("the study (other people's work, for study only)", Png.Read(PathOf("docs", "art", "references", "parts", "scene-dark-forest.png"))),
+            ("the study's lit ground", Png.Read(PathOf("docs", "art", "references", "parts", "study-ground-lit.png"))),
+            ("its edge", Png.Read(PathOf("docs", "art", "references", "parts", "study-edge.png"))),
+            ("a warm halo", Png.Read(PathOf("docs", "art", "references", "parts", "study-halo.png"))),
+            ("its shafts", Png.Read(PathOf("docs", "art", "references", "parts", "study-shafts.png"))),
         ];
     }
 
@@ -177,7 +185,7 @@ public static partial class Subjects
             {
                 if (!Tiles.IsSky[world.GetTile(TileLayer.Ground, rx, ry)] || Tiles.IsSky[world.GetTile(TileLayer.Ground, rx, ry - 1)] || !ChunkBaker.HasRay(rx, ry)) continue;
                 int length = WorldRenderer.RayShortest + 2 * Hash.Below(rx, ry, 0x5A7B, (WorldRenderer.RayLongest - WorldRenderer.RayShortest) / 2 + 1), width = WorldRenderer.RayNarrowest + 2 * Hash.Below(rx, ry, 0x5A7C, 4);
-                PixelCanvas ray = art.Ray(length, width, Daylight.Sun);
+                PixelCanvas ray = art.Ray(length, width, WorldRenderer.RayColour);
                 int footX = (rx - tx) * TS + TS / 2, footY = (ry - ty) * TS + TS / 2;
                 lit.Alpha = 0.75;
                 lit.DrawImage(ray, footX - (ray.Width / 2 - width / 2) - ray.Width / 2, footY - ray.Height / 2 - ray.Height / 2);

@@ -42,6 +42,9 @@ public static class Look
     /// </summary>
     public const bool GreenShade = true;
 
+    /// <summary>Whether a tree's shadow is its dappled shade (decision 0085), or the plain oval every other thing has. One line.</summary>
+    public const bool DappledShade = true;
+
     /// <summary>Whether motes of light drift in the rays of the day (decision 0085). One line.</summary>
     public const bool Motes = true;
 

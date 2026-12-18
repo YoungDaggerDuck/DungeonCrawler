@@ -95,6 +95,11 @@
     { "name": "owner-whole-overall", "picture": "owner/26-meadow-overall.png", "group": "owner", "kind": "owner-whole", "scale": 2 },
     { "name": "owner-whole-colour", "picture": "owner/27-meadow-colour.png", "group": "owner", "kind": "owner-whole", "scale": 2 },
 
+    { "name": "study-ground-lit", "picture": "cohesive/04-dark-forest.webp", "group": "cohesive", "kind": "study-ground", "width": 90, "box": [330, 175, 150, 100] },
+    { "name": "study-edge", "picture": "cohesive/04-dark-forest.webp", "group": "cohesive", "kind": "study-edge", "width": 144, "box": [560, 150, 240, 200] },
+    { "name": "study-halo", "picture": "cohesive/04-dark-forest.webp", "group": "cohesive", "kind": "study-halo", "width": 120, "box": [230, 215, 200, 90] },
+    { "name": "study-shafts", "picture": "cohesive/04-dark-forest.webp", "group": "cohesive", "kind": "study-shafts", "width": 72, "box": [280, 0, 120, 160] },
+
     { "name": "hotbar-cave-room", "picture": "cohesive/01-cave-room.webp", "group": "interface", "kind": "hotbar", "scale": 4, "exact": true, "box": [524, 964, 872, 80] },
     { "name": "bars-cave-room",   "picture": "cohesive/01-cave-room.webp", "group": "interface", "kind": "bars",   "scale": 4, "exact": true, "box": [56, 88, 408, 52] }
   ]

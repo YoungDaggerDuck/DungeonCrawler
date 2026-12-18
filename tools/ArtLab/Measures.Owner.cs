@@ -102,6 +102,43 @@ public static partial class Measures
 
     // The dark and middle greens of leaves: green the strongest channel, clearly over red and blue, under 45 per cent
     // bright (its strongest channel under 115 of 255), and not so dark as to be the unlit edge of a place.
+    // The lit part's brightness at its 90th centile over its 10th.
+    static double? PoolContrast(Subject subject)
+    {
+        Sight s = Sight.Of(subject.Picture);
+        var lit = new List<float>();
+        for (int i = 0; i < s.Luminance.Length; i++)
+            if (s.Luminance[i] >= 38) lit.Add(s.Luminance[i]);
+        if (lit.Count < 100) return null;
+        lit.Sort();
+        return lit[lit.Count * 9 / 10] / (double)lit[lit.Count / 10];
+    }
+
+    // The mean hue (as a direction, weighed by how strongly coloured) of the lit part's darkest quarter less that of
+    // its brightest quarter, from −180 to 180.
+    static double? ShadeHue(Subject subject)
+    {
+        Sight s = Sight.Of(subject.Picture);
+        var lit = new List<float>();
+        for (int i = 0; i < s.Luminance.Length; i++)
+            if (s.Luminance[i] >= 38) lit.Add(s.Luminance[i]);
+        if (lit.Count < 100) return null;
+        lit.Sort();
+        float low = lit[lit.Count / 4], high = lit[lit.Count * 3 / 4];
+        double dx = 0, dy = 0, bx = 0, by = 0;
+        for (int i = 0; i < s.Luminance.Length; i++)
+        {
+            float l = s.Luminance[i];
+            if (l < 38 || (l > low && l < high)) continue;
+            double x = Math.Cos(s.Hue[i] * Math.PI / 180) * s.Saturation[i], y = Math.Sin(s.Hue[i] * Math.PI / 180) * s.Saturation[i];
+            if (l <= low) (dx, dy) = (dx + x, dy + y);
+            else (bx, by) = (bx + x, by + y);
+        }
+        if ((dx == 0 && dy == 0) || (bx == 0 && by == 0)) return null;
+        double turn = (Math.Atan2(dy, dx) - Math.Atan2(by, bx)) * 180 / Math.PI;
+        return turn > 180 ? turn - 360 : turn < -180 ? turn + 360 : turn;
+    }
+
     static double? CanopyShare(Subject subject)
     {
         Sight s = Sight.Of(subject.Picture);

@@ -16,8 +16,8 @@ namespace Game.Rendering;
 
 public static class Daylight
 {
-    /// <summary>How many tiles in from the edge of the sky full day is reached; the sky is read this far past the field.</summary>
-    public const int Deep = 3;
+    /// <summary>How many tiles in from the edge of the sky full day is reached (four since decision 0085's second round: a wider dim margin; it was three); the sky is read this far past the field.</summary>
+    public const int Deep = 4;
 
     /// <summary>Full day, from the third tile in: a warm white.</summary>
     public static readonly Rgba Sun = new(255, 248, 226);
@@ -27,16 +27,29 @@ public static class Daylight
     /// 0.33, 0.42 and 0.33, as the edge of the owner's meadow and the shade of their study are), or milestone 16's cool
     /// sky blue with Look.GreenShade off.
     /// </summary>
-    public static readonly Rgba Shade = Look.GreenShade ? new Rgba(84, 104, 75) : new Rgba(78, 98, 140);
+    public static readonly Rgba Shade = Look.GreenShade ? new Rgba(66, 86, 58) : new Rgba(78, 98, 140);
 
     /// <summary>How strong the day is. There is no hour yet: day is constant.</summary>
     public const double Strength = 1;
 
     /// <summary>How much the cloud shadow takes away at its deepest, as a share of the day.</summary>
-    public const double Drift = 0.22;
+    public const double Drift = 0.24;
 
     /// <summary>How many tiles across a cloud's shadow is, and how many tiles a second it moves, west to east.</summary>
     public const double DriftTiles = 6, DriftSpeed = 1 / 3.0;
+
+    /// <summary>
+    /// How much the standing shade takes away at its deepest, as a share of the day (decision 0085): light falls through
+    /// a canopy far overhead, so the open ground lies in pools of sun between soft patches of shade some three tiles
+    /// across, which do not move. The owner's meadows and their study are this uneven in their open middles.
+    /// </summary>
+    public const double Dapple = 0.32;
+
+    /// <summary>How many tiles across a patch of standing shade is, about.</summary>
+    public const double DappleTiles = 2.8;
+
+    /// <summary>The least share of the day any open tile has: under a cloud's deepest and in the standing shade at once.</summary>
+    public const double Least = (1 - Drift) * (1 - Dapple);
 
     /// <summary>
     /// The day at a sky tile of a depth in tiles (1 under the rim to Deep and more in the open, between for a tile whose
@@ -47,7 +60,10 @@ public static class Daylight
     {
         double t = Math.Clamp((depth - 1) / (double)(Deep - 1), 0, 1);
         double drift = 1 - Drift * Engine.Noise.VNoise((x + 0.5 + clock * DriftSpeed) / DriftTiles, (y + 0.5) / DriftTiles, 0xDA71);
-        double k = Strength * drift / 255.0;
+        // The standing shade: nothing over about half the ground, then deepening to its full over a fifth of the noise.
+        double patch = Engine.Noise.VNoise((x + 0.5) / DappleTiles, (y + 0.5) / DappleTiles, 0xDA72);
+        double dapple = 1 - Dapple * Math.Clamp((patch - 0.5) / 0.2, 0, 1);
+        double k = Strength * drift * dapple / 255.0;
         return ((float)((Shade.R + (Sun.R - Shade.R) * t) * k), (float)((Shade.G + (Sun.G - Shade.G) * t) * k), (float)((Shade.B + (Sun.B - Shade.B) * t) * k));
     }
 }

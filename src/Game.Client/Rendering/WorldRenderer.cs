@@ -313,7 +313,7 @@ public sealed class WorldRenderer : IDisposable
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
                 Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
                 if (picture.ShadowWidth <= 0) continue;
-                if (picture.Dappled)
+                if (picture.Dappled && Look.DappledShade)
                 {
                     // A tree's dappled shade (decision 0085): to the lower right of its foot, away from the light, one of
                     // three stirrings by the crown's sway and the tree's place.
@@ -540,6 +540,8 @@ public sealed class WorldRenderer : IDisposable
                 if (Baked(cx, cy) is not { } chunk) continue;
                 foreach (StandingTile source in chunk.Lights)
                 {
+                    // With amber caps turned off they are plain mushrooms: no light of theirs is laid (review 4, N2).
+                    if (!Look.AmberCaps && source.Kind == Tiles.AmberCaps) continue;
                     LightKind kind = Tiles.Of(source.Kind).Light!;
                     double reach = Math.Min(kind.Reach, FurthestReach);
                     if (source.X + reach < tx0 - LightMargin || source.X - reach > tx1 + LightMargin + 1 || source.Y + reach < ty0 - LightMargin || source.Y - reach > ty1 + LightMargin + 1) continue;
@@ -606,7 +608,7 @@ public sealed class WorldRenderer : IDisposable
             {
                 if (x < tx0 || x > tx1 || y < ty0 || y > ty1) continue;
                 int length = RayShortest + 2 * Hash.Below(x, y, 0x5A7B, (RayLongest - RayShortest) / 2 + 1), width = RayNarrowest + 2 * Hash.Below(x, y, 0x5A7C, 4);
-                PixelCanvas picture = art.Ray(length, width, Daylight.Sun);
+                PixelCanvas picture = art.Ray(length, width, RayColour);
                 int footX = view.TileX(x) + TS / 2 * s, footY = view.TileY(y) + TS / 2 * s;
                 double breath = 0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1);
                 halos.Add(new Halo
@@ -641,6 +643,9 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>How wide the pool of light a ray lands in is at the least, in art pixels (sixteen more at most), and its colour: the sun's, warmer.</summary>
     public const int PoolNarrowest = 32;
     public static readonly Rgba PoolColour = new(255, 226, 150);
+
+    /// <summary>A ray's colour: a warm gold, not the sun's white, which read as a grey column (review 4, S2).</summary>
+    public static readonly Rgba RayColour = new(255, 222, 140);
 
     /// <summary>How many motes drift in a ray at the most, and on a screen (decision 0085).</summary>
     public const int MotesARay = 2, MostMotes = 20;

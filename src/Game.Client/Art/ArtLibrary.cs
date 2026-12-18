@@ -256,7 +256,7 @@ public sealed class ArtLibrary
                     if (d > 0.08 && Hash.Below(fx + stir * 31, fy + stir * 17, 0x5AE + width, FleckOneIn) == 0) continue;
                     double level = d < 0.4 ? 2 : d < 0.55 ? 1.5 : 1;
                     int step = level == 1.5 ? ((x + y) % 2 == 0 ? 2 : 1) : (int)level;
-                    picture.SetPixel(x, y, ShadeGreen.WithAlpha((byte)(step == 2 ? 120 : 70)));
+                    picture.SetPixel(x, y, ShadeGreen.WithAlpha((byte)(step == 2 ? 150 : 95)));
                 }
             shades[(width, height, stir)] = picture;
             Painted++;
@@ -273,7 +273,7 @@ public sealed class ArtLibrary
         if (!pools.TryGetValue((wide, high, colour), out PixelCanvas? picture))
         {
             picture = new PixelCanvas(wide, high);
-            const int steps = 4, peak = 44;
+            const int steps = 4, peak = 70;
             for (int y = 0; y < high; y++)
                 for (int x = 0; x < wide; x++)
                 {

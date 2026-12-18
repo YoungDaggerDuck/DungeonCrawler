@@ -76,7 +76,7 @@ public static class DaylightTests
     {
         World world = Opening.ToWorld();
         LightField field = Lit(world, 0, 0, 24, 9);
-        double least = 1 - Daylight.Drift;
+        double least = Daylight.Least;
         // Depth under the opening: 1 at its rim, up to 3 in its middle.
         Check.Equal(1, field.SkyDepth(8, 4), "The sky's west edge is under the rim.");
         Check.Equal(2, field.SkyDepth(9, 4), "A tile in, the sky is two deep.");
@@ -87,13 +87,14 @@ public static class DaylightTests
         Check.That(open.R >= Daylight.Sun.R / 255.0 * least - 1e-6 && open.R <= Daylight.Sun.R / 255.0 + 1e-6, $"In the open the light is the sun's, within the clouds' drift ({open.R:0.000}).");
         Check.That(rim.R < open.R * 0.6 && rim.G / rim.R > open.G / open.R && rim.B <= rim.R, $"Under the rim it is dimmer and greener, and no bluer (decision 0085) ({rim} against {open}).");
 
-        // Outside the sky, a step at a time from the rim: halved each step for three, then nothing.
+        // Outside the sky, a step at a time from the rim: halved each step for four, then nothing.
         float edge = field.FloorOf(8, 4).B;
         // (Within a twentieth: the cloud over the nearest sky tile is not quite the cloud over the rim tile measured.)
         Check.Near(edge * 0.5, field.FloorOf(7, 4).B, edge * 0.5 * 0.05, "A tile outside, the rim's light is halved.");
         Check.Near(edge * 0.25, field.FloorOf(6, 4).B, edge * 0.25 * 0.05, "Two outside, a quarter.");
         Check.Near(edge * 0.125, field.FloorOf(5, 4).B, edge * 0.125 * 0.05, "Three outside, an eighth.");
-        Check.Equal(0f, field.FloorOf(4, 4).B, "Four outside, none.");
+        Check.Near(edge * 0.0625, field.FloorOf(4, 4).B, edge * 0.0625 * 0.4, "Four outside, about a sixteenth: its nearest sky tile may lie in standing shade (the day is four tiles deep since decision 0085).");
+        Check.Equal(0f, field.FloorOf(3, 4).B, "Five outside, none.");
         // Round, not a diamond (review 1, S1): a tile out from the opening's corner, corner to corner, is a third of a step
         // nearer than two steps across and down, and takes the rim's day halved a step and a third.
         Check.Near(Daylight.At(1, 7, 0, 0).B * Math.Pow(0.5, 4 / 3.0), field.FloorOf(7, 0).B, 1e-5, "Out from the opening's corner the day falls off as from a round edge.");
@@ -121,7 +122,7 @@ public static class DaylightTests
         // Each kind of place as seed 1's plan lays it, its chunks made: every tile of it that feet stand on and that is
         // under the sky has at least the rim's light, and a skywell's bank of sky silt has it too.
         var plan = new Plan(1);
-        double least = 1 - Daylight.Drift;
+        double least = Daylight.Least;
         var kinds = new HashSet<string>();
         foreach (Laid laid in plan.PlacedIn(-320, -320, 319, 319))
         {
@@ -235,7 +236,7 @@ public static class DaylightTests
         }
         long made = GC.GetAllocatedBytesForCurrentThread() - before;
         Check.Equal(0L, made, "240 frames under the sky make nothing new.");
-        Check.That(worldRenderer.Light.FloorOf(30, 20).R > 0.8f, $"And the middle of the field is in full day ({worldRenderer.Light.FloorOf(30, 20)}).");
+        Check.That(worldRenderer.Light.FloorOf(30, 20).R >= (float)(Daylight.Sun.R / 255.0 * Daylight.Least) - 1e-4f, $"And the middle of the field is in the day, within its clouds and its standing shade ({worldRenderer.Light.FloorOf(30, 20)}).");
     }
     [GpuTest]
     public static void RaysStandOnlyAtAnOpeningsNorthRim(Renderer2D renderer)

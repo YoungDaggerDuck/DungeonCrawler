@@ -39,6 +39,26 @@ Principles are taken, nothing is copied. Each is a line that can be turned back 
   and halo to plain mushrooms'; the tile and its light in the simulation stay, so nothing generated moves with it.
 - **Leaf tops catch light**: the crown painter's rule (decision 0078), unchanged.
 
+## A second round (the lead and review 4, S2)
+
+The first round left the open middle flat: bare lit grass was uneven by 1.36 to 1.47 where the owner's lit ground is
+1.91 to 2.50, and the shafts read as grey columns.
+
+- **Standing shade** (`Daylight.Dapple`, 0.32, in patches some three tiles across that do not move): light falls
+  through a canopy far overhead, so the open ground lies in pools of sun between soft shade. With the cloud
+  (`Drift`, 0.24) bare grass is now 1.84 to 1.90, and a whole screen of ours 2.08 by the lab's new `pool-contrast`,
+  between the owner's two screens (2.04 and 2.50). `Daylight.Least` is the least of the day an open tile has.
+- **A wider and deeper margin**: the day is four tiles deep (`Daylight.Deep`; it was three), and the shade under the
+  rim is (66, 86, 58), about a quarter of the sun.
+- **Warm shafts**: a ray is a warm gold (`WorldRenderer.RayColour`), its pool brighter (peak 70 of 255, from 44), and
+  the dappled shade a step deeper (150 and 95 of 255).
+- **The lab sees it**: `pool-contrast` and `shade-hue` are taken from a screen and an edge of ours, the owner's
+  screens and edges, and four parts cut from the study (its lit ground, its edge, a halo, its shafts), which are
+  shown and never a target. Ours: a screen 2.08 and 29°, in the owner's spans (1.86 to 2.68; 22° to 40°); our edge
+  2.42 and 16° against the owner's edges' 2.70 and 2.88, 31° and 41°: their shade at the edge turns bluer than ours.
+- `Look.DappledShade` turns the dappled shade back to the plain oval (N3); with `Look.AmberCaps` off no light of
+  theirs is laid in the client (N2).
+
 ## Consequences
 
 - Generation version 84 (the amber caps' lines).
