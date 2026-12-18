@@ -124,7 +124,7 @@ public static class ArtLabTests
             Check.That(Lab.Groups.Contains(picture.GetProperty("group").GetString()), $"'{file}' is in one of the three groups.");
             count++;
         }
-        Check.Equal(27, count, "All twenty-seven reference pictures are named: twenty-five of other people's work, and the owner's own two.");
+        Check.Equal(32, count, "All thirty-two reference pictures are named: thirty of other people's work, and the owner's own two.");
         // Only the owner's own two may be followed closely (decision 0077), and the study (04) is not one of them.
         string[] followed = [.. manifest.RootElement.GetProperty("pictures").EnumerateArray()
             .Where(p => p.TryGetProperty("mayBeFollowedClosely", out System.Text.Json.JsonElement may) && may.GetBoolean()).Select(p => p.GetProperty("file").GetString()!)];

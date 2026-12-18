@@ -42,7 +42,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
-  clock: designs, trees that sway; and what natural places give back); milestone 17 decisions 0077 (the owner's own
+  clock: designs, trees that sway; and what natural places give back); milestone 18 decision 0088 (back to tiles: a ground is a tile repeated, one thing to a tile, the pond a hole; amends 0013, 0079, 0081 and 0086); milestone 17 decisions 0077 (the owner's own
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
   drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
@@ -170,6 +170,10 @@ files that show them. A new pattern is written into it in the same pull request.
 
 ## How the work is done
 
+- **For now the lead does the work itself** (the owner, 18 December 2026: "not using agents and having you do the work
+  in general"): no builders, reviewers or other agents. The lead still works in steps on a milestone's branch, keeps
+  `docs/work/<id>/progress.md`, commits each green step, and checks its own work against the brief before the gate.
+  The rest of this bullet is how it was done, and will be again when the owner says so.
 - **By a lead, builders and reviewers** (`docs/work/process.md`): the main session cuts the work into briefs and
   steps and keeps `docs/work/board.md`; a fresh builder (Opus, effort high) builds a step at a time in a worktree
   of its own, commits and pushes each green step and keeps `docs/work/<id>/progress.md`; a fresh reviewer (Opus,
@@ -261,7 +265,10 @@ files that show them. A new pattern is written into it in the same pull request.
   bank. Feet still go by tiles. Other waters keep the bank's bulge.
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
-- **Grass has fields no other ground has** (decision 0079, `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
+- **A ground may be a tile repeated** (decision 0088, `GroundLook.Tile`, `TileLook`): its designs meet along the same
+  two-pixel margin, no two alike side by side (`TileLook.DesignAt`), and with a tile the body is the tile alone. Grass is
+  one; it still blends where it meets another ground. The lab's `no-repeat` does not ask a tiled ground (`Subject.Tiled`).
+- **Grass had fields no other ground has** (decision 0079, now drawn only by a ground with no `Tile`; `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
   clover in drifts, blotches of shade and of light, bare earth, and an edge of blades where it lies over lower ground
   (none between two grounds that both end in blades: fallen petals lie on the grass itself, `TerrainLooks.Texture`).
   **Nothing in it is a flower or a coloured speck: whatever reads as a plant is an object on a tile of its own, which

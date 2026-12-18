@@ -10,6 +10,9 @@ public sealed record Subject(string Name, string Group, string Kind, PixelCanvas
     /// <summary>True for our own art; false for a part of a reference picture.</summary>
     public bool Ours { get; init; }
 
+    /// <summary>True for a ground drawn as a tile repeated (decision 0088): it is meant to repeat, so `no-repeat` does not ask it.</summary>
+    public bool Tiled { get; init; }
+
     /// <summary>
     /// True when every pixel of the picture is one art pixel as it was drawn. A reference part reduced by
     /// averaging is not exact, and only the measures of colour and layout are taken from it.

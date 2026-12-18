@@ -108,9 +108,9 @@ public static class TerrainLooks
         // in drifts of clumps from their first, small dark blotches, a little bare earth showing through, and an
         // edge of blades where it meets lower ground. One grass in the world: the glade's, the grove's and the skywell's
         // are this too.
-        [Tiles.Grass] = Grass(GrassBare, GrassDecals(), 130),
+        [Tiles.Grass] = Grass([], 0),
         // Grass strewn with fallen petals: the grass itself, petals for its details.
-        [Tiles.SkyPetalfall] = Grass(SkyGrassBare, PetalDecals(), 700),
+        [Tiles.SkyPetalfall] = Grass(PetalDecals(), 700),
     };
 
     /// <summary>
@@ -122,22 +122,22 @@ public static class TerrainLooks
     /// <summary>The most Bare any look has: the painter asks after no patch whose cell's hash is over it. A test holds that none has more.</summary>
     public const int MostBare = GrassBare > SkyGrassBare ? GrassBare : SkyGrassBare;
 
-    static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
+    static GroundLook Grass(Decal[] decals, int decalTiles) => new()
     {
         // Its darkest tone is lifted between two steps of the ramp: a hollow is a deeper green, never a patch of dirt
         // (the lead, after review point 3), and there are fewer of its small dark blotches.
         Tones = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4]],
         Edge = Rgba.Hex("#34702d"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
-        Grain = 44, Patches = 0, Swaths = 110, SwathShift = 6, Lie = 108, Blades = 44, Blotches = 90,
-        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 112, Thickens = 4, Most = 220, Gaps = 130, Lime = true },
+        // A tile of grass repeated (decision 0088): tufts of leaves with a speck of shade at their foot, on the body.
+        Tile = new TileLook { Ramp = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5]], Salt = 0x6A55 },
+        Patches = 0,
         Fringe = true,
-        Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],
         Decals = decals, DecalTiles = decalTiles,
     };
 
     // The grounds open to the sky that are another's open-air kind, and whose look is that one's (decision 0072).
     // Grass under the sky is grass with less bare earth showing through (GroundLook.Bare), and in nothing else unlike it.
-    static readonly (ushort Sky, ushort Of, int? Bare)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass, SkyGrassBare), (Tiles.SkySilt, Tiles.Silt, null)];
+    static readonly (ushort Sky, ushort Of, int? Bare)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass, null), (Tiles.SkySilt, Tiles.Silt, null)];
 
     static readonly Dictionary<ushort, WallLook> walls = new()
     {
@@ -321,26 +321,6 @@ public static class TerrainLooks
             new Decal("pebble", [".S.", "sSd"], pal),
             new Decal("pebbles", ["S...", "sd.S", "...s"], pal),
             new Decal("pale", ["ll.", ".ll"], pal),
-        ];
-    }
-
-    // Tufts of two to four blades with light tips and a sprig, on grass: the clover is the grass's own now (CloverLook),
-    // and its larger leaves are a thing that lies on it (the leaf clump). The list alternates, so either half of it
-    // (DetailOf) holds a short tuft and a tall one.
-    static Decal[] GrassDecals()
-    {
-        Rgba[] m = Palette.Meadow;
-        var pal = new Pal { { 'D', m[0] }, { 'd', m[1] }, { 'm', m[4] }, { 'l', m[5] }, { 'L', m[6] }, { 'T', m[7] } };
-        return
-        [
-            new Decal("tuft", ["L.l", "l.m", "mdm"], pal),
-            new Decal("tuft-tall", ["T...L", "l..Ll", "lL.l.", "mlLm.", "mmlmd", ".ddd."], pal),
-            new Decal("tuft-four", ["L..L", "lL.l", "mlmm", ".dd."], pal),
-            new Decal("blades", [".T.", "Ll.", "md.", "d.."], pal),
-            new Decal("sprig", ["l.L", ".m.", ".d."], pal),
-            new Decal("tuft-tall-lean", ["..L..", ".Tl.L", ".l.l.", "lm.m.", "mmlmd", ".ddd."], pal),
-            new Decal("tuft-two", ["Ll", "md"], pal),
-            new Decal("blades-lean", ["..L", ".l.", "md.", "d.L", "..m"], pal),
         ];
     }
 

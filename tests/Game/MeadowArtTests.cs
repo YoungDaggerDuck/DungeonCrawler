@@ -73,75 +73,7 @@ public static class MeadowArtTests
         return tones;
     }
 
-    [Test]
-    public static void CloverGrowsInDrifts()
-    {
-        // Over 64 by 64 tiles of grass under the sky, block by block of four tiles: clover is thick in some and all but
-        // absent in others, as the owner's first picture has it in drifts with plain grass between. An even carpet, as
-        // with no threshold on the drift, has no block under 2 per cent.
-        const int tiles = 64, block = 4 * TS;
-        double least = 100, most = 0, all = 0;
-        for (int by = 0; by < tiles * TS / block; by++)
-            for (int bx = 0; bx < tiles * TS / block; bx++)
-            {
-                int clover = 0;
-                for (int y = 0; y < block; y++)
-                    for (int x = 0; x < block; x++)
-                        if (TerrainPainter.GrassAt(Tiles.SkyGrass, bx * block + x, by * block + y).Part == TerrainPainter.GrassPart.Clover) clover++;
-                double share = 100.0 * clover / (block * block);
-                (least, most, all) = (Math.Min(least, share), Math.Max(most, share), all + share);
-            }
-        all /= (tiles * TS / block) * (tiles * TS / block);
-        Console.WriteLine($"    clover is {least:F1} % to {most:F1} % of a block of four tiles, {all:F1} % of all");
-        Check.That(least < 2, $"Somewhere there is plain grass with all but no clover ({least:F1} % of a block of four tiles).");
-        Check.That(most > 12, $"Somewhere clover grows thick ({most:F1} % of a block).");
-        Check.That(all is > 3 and < 25, $"Clover is a part of the grass, neither a rarity nor a carpet ({all:F1} % of it).");
-        Check.Equal(TerrainPainter.GrassPart.Plain, TerrainPainter.GrassAt(Tiles.EarthGround, 40, 40).Part, "No other ground has any.");
-    }
 
-    [Test]
-    public static void EarthShowsThroughAtTheEdge()
-    {
-        // Bare earth shows through grass in whole patches: a few per cent of the grass where the day does not reach (a
-        // place's fringe), and next to none under the sky. Never where clover has grown thick. With the two grasses
-        // alike in this, one of the two shares is out of its span.
-        CloverLook clover = TerrainLooks.Ground(Tiles.Grass).Clover!;
-        double Share(ushort ground)
-        {
-            int earth = 0;
-            const int side = 96 * TS;
-            for (int y = 0; y < side; y++)
-                for (int x = 0; x < side; x++)
-                {
-                    if (TerrainPainter.GrassAt(ground, x - 300, y + 700).Part != TerrainPainter.GrassPart.Earth) continue;
-                    earth++;
-                    int thick = TerrainPainter.CloverOverEarthAt(ground, x - 300, y + 700);
-                    if (thick >= clover.Thick + clover.Covers) Check.Fail($"Earth shows at ({x}, {y}), a patch whose middle lies where clover has grown thick ({thick}).");
-                }
-            return 100.0 * earth / (side * side);
-        }
-        double fringe = Share(Tiles.Grass), sky = Share(Tiles.SkyGrass);
-        Console.WriteLine($"    bare earth is {fringe:F2} % of grass and {sky:F2} % of grass under the sky");
-        Check.That(fringe is >= 0.7 and <= 4, $"Earth is 0.7 to 4 per cent of the grass of a fringe ({fringe:F2} %).");
-        Check.That(sky * 3 < fringe && sky > 0.1, $"Earth is under a third as much of grass under the sky, and not none ({sky:F2} %).");
-
-        // A patch is whole: no speck of earth stands alone, each pixel of it has earth beside it.
-        PixelCanvas field = Painted([.. Enumerable.Repeat(new string('"', 40), 40)]);
-        GroundLook look = TerrainLooks.Ground(Tiles.Grass);
-        var earthTones = new HashSet<uint>(look.BareTones.Select(t => t.Packed)) { look.BareEdge.Packed };
-        int pixels = 0, alone = 0;
-        for (int y = 2 * TS; y < 38 * TS; y++)
-            for (int x = 2 * TS; x < 38 * TS; x++)
-            {
-                if (!earthTones.Contains(field.GetPacked(x, y))) continue;
-                pixels++;
-                int beside = 0;
-                foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-                    if (earthTones.Contains(field.GetPacked(x + dx, y + dy))) beside++;
-                if (beside == 0) alone++;
-            }
-        Check.That(pixels > 2000 && alone * 200 < pixels, $"Earth lies in patches, not in specks: of {pixels} pixels of it, {alone} stand alone.");
-    }
 
     [Test]
     public static void GrassEndsInBlades()
@@ -195,24 +127,6 @@ public static class MeadowArtTests
         Check.That(!TerrainLooks.Ground(Tiles.EarthGround).Fringe && !TerrainLooks.Ground(Tiles.Loam).Fringe && TerrainLooks.Ground(Tiles.SkyGrass).Fringe, "Only grass ends in blades.");
     }
 
-    [Test]
-    public static void APatchOfEarthReachesNoFurtherThanAPixelMayRead()
-    {
-        // A patch is its middle's to say, and a terrain pixel may read two tiles away and no further (TerrainPainter.
-        // Reads): so no pixel of earth lies more than two tiles from the tile its patch's middle is in. Over 64 by 64
-        // tiles of each grass (review 1, S5: with a patch three tiles across no other test failed).
-        int most = 0;
-        foreach (ushort ground in new[] { Tiles.Grass, Tiles.SkyGrass })
-            for (int y = 0; y < 64 * TS; y++)
-                for (int x = 0; x < 64 * TS; x++)
-                {
-                    if (TerrainPainter.EarthMiddleFrom(ground, x - 500, y + 900) is not { } middle) continue;
-                    int tiles = Math.Max(Math.Abs(Num.FloorDiv(x - 500 + middle.Dx, TS) - Num.FloorDiv(x - 500, TS)), Math.Abs(Num.FloorDiv(y + 900 + middle.Dy, TS) - Num.FloorDiv(y + 900, TS)));
-                    most = Math.Max(most, tiles);
-                }
-        Console.WriteLine($"    a pixel of earth lies at most {most} tiles from its patch's middle");
-        Check.That(most >= 1 && most <= TerrainPainter.Reads, $"A pixel of earth lies within {TerrainPainter.Reads} tiles of the tile its patch's middle is in ({most}).");
-    }
 
     [Test]
     public static void TheGrassHoldsNoFlowerAndNoColouredSpeck()
@@ -261,31 +175,6 @@ public static class MeadowArtTests
         Check.Equal(0, edged, "No edge of blades and no shade is drawn between grass and grass.");
     }
 
-    [Test]
-    public static void GrassAndGrassUnderTheSkyRunIntoEachOther()
-    {
-        // The two differ only in how much bare earth shows, and a patch of earth is its middle's to say: so one lying
-        // across the line between the two is whole, not cut along it. Every column of pixels across the line,
-        // over 60 tiles of it: the pixel just north of the line and the one just south are both earth or both not, but for
-        // the few where a patch's own edge happens to cross there.
-        string[] rows = [.. Enumerable.Repeat(new string('"', 64), 6), .. Enumerable.Repeat(new string('^', 64), 6)];
-        GroundLook look = TerrainLooks.Ground(Tiles.Grass);
-        var earth = new HashSet<uint>(look.BareTones.Select(t => t.Packed)) { look.BareEdge.Packed };
-        int across = 0, cut = 0, lines = 96;
-        for (int line = 0; line < lines; line++)
-        {
-            PixelCanvas ground = PaintedAt(line * 80, line * 37, rows);
-            for (int x = 2 * TS; x < 62 * TS; x++)
-            {
-                bool north = earth.Contains(ground.GetPacked(x, 6 * TS - 1)), south = earth.Contains(ground.GetPacked(x, 6 * TS));
-                if (north || south) across++;
-                if (north != south) cut++;
-            }
-        }
-        Console.WriteLine($"    earth lies on {across} of {lines * 960} pixels of the line between grass and grass under the sky; on {cut} it is on one side only");
-        Check.That(across > 150, $"Some earth lies across the line ({across} pixels of it).");
-        Check.That(cut * 4 < across, $"Earth is not cut along the line where the two grasses meet ({cut} of {across} pixels have it on one side only).");
-    }
 
     [Test]
     public static void TheGrassSheet()

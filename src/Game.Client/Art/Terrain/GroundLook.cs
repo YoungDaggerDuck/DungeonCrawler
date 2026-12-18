@@ -1,8 +1,9 @@
 // What a kind of ground looks like, as data: its tones, how grainy and patchy it is, and the small drawn
 // details scattered over it. TerrainLooks.cs is the table; TerrainPainter.Ground.cs paints from it.
 //
-// A ground is not painted tile by tile. Every pixel takes its tone from its place in the world, so texture
-// runs across tile borders with no seam and no repeat (docs/decisions/0013-terrain-from-the-world.md).
+// A ground with a Tile (decision 0088) is a tile repeated, in a few designs with slight variance. One with none is not
+// painted tile by tile: every pixel takes its tone from its place in the world, so texture runs across tile borders with
+// no seam and no repeat (docs/decisions/0013-terrain-from-the-world.md).
 
 using Engine.Graphics;
 
@@ -61,6 +62,13 @@ public sealed record GroundLook
     /// swaths. So much of the field's low end and of its high end, of 255, is hollow and drift. 0 for none.
     /// </summary>
     public int Lie { get; init; }
+
+    /// <summary>
+    /// The ground as a tile repeated, in a few designs with slight variance (decision 0088): when there is one, every
+    /// pixel of the body is the tile's, and the grain, patches, swaths, lie, blotches, clover, blades and bare earth are
+    /// not drawn. Its rim, shadow and edge of blades where it meets another ground are drawn as before.
+    /// </summary>
+    public TileLook? Tile { get; init; }
 
     /// <summary>Clover: leaves of three leaflets that grow in drifts, a few tiles across, with bare grass between. Nothing for none.</summary>
     public CloverLook? Clover { get; init; }

@@ -429,6 +429,8 @@ public static partial class TerrainPainter
     // patches, and blades two pixels high, lit at the tip. The kind is the material (TerrainLooks.Material).
     static uint GroundColour(GroundLook look, ushort kind, int wx, int wy)
     {
+        // A ground drawn as a tile (decision 0088): the tile's design, and nothing else.
+        if (look.Tile is { } tile) return tile.At(wx, wy);
         int body = 2;
         if (look.Patches > 0)
         {

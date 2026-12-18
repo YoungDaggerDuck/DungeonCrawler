@@ -379,6 +379,81 @@
       "mayBeFollowedClosely": true,
       "bytes": 1259094,
       "sha256": "badd9429c68e7eddef4432af03e22a64141fdfc6463931197779213f137c33fb"
+    },
+    {
+      "id": 28,
+      "file": "terrain/28-tiled-grass.png",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "A lit grass floor as a phone screenshot: a grass tile repeated with little variance, sparse orange specks, and one plant, bone or stone to a tile.",
+      "source": "game screenshot taken on a phone, given on 18 December 2026; the owner names Core Keeper as the model",
+      "width": 1170,
+      "height": 2532,
+      "screenPixelsToArtPixel": 5.5,
+      "bytes": 1778160,
+      "sha256": "bfbf086e1be09aa008189c8e5582754261597ab4da94df8cba17bfb75eb4c31b"
+    },
+    {
+      "id": 29,
+      "file": "terrain/29-tiled-autumn-and-grass.webp",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "An autumn floor and a pool sunk into it beside a green room: a pale tile repeated with tiny motifs, a plant or stepping stone to a tile, the pool a hole with earth faces on its far side.",
+      "source": "game screenshot, given on 18 December 2026; the owner names Core Keeper as the model",
+      "width": 1920,
+      "height": 1080,
+      "screenPixelsToArtPixel": 4.0,
+      "bytes": 154036,
+      "sha256": "b9e6b5a55a550437cc1cf957b852cac7343b4d5eacba5ef9cac6a6edccfd3579"
+    },
+    {
+      "id": 30,
+      "file": "terrain/30-tiled-autumn-close.jpg",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "Close on the autumn floor: the tile's small diamond motifs, plants and stones each on a tile, a figure and a creature.",
+      "source": "game screenshot, given on 18 December 2026 (sent twice); the owner names Core Keeper as the model",
+      "width": 800,
+      "height": 800,
+      "screenPixelsToArtPixel": 3.3,
+      "bytes": 101474,
+      "sha256": "a8856399b9ee7944616bdfcd45c1ca7c641f7e195ecda0df36d81f57f2ba918e"
+    },
+    {
+      "id": 31,
+      "file": "terrain/31-tiled-autumn-map.webp",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "A whole autumn cave from above: tile-shaped rooms with rock round them, sunken water, a tree or a plant to a tile.",
+      "source": "game map screenshot, given on 18 December 2026; the owner names Core Keeper as the model",
+      "width": 928,
+      "height": 1696,
+      "screenPixelsToArtPixel": 1.0,
+      "bytes": 281096,
+      "sha256": "3256d72774bf1e7bbf84bae5fc8c908918b0398a29d68a527173bab86ebbcc0c"
+    },
+    {
+      "id": 32,
+      "file": "terrain/32-sunken-pond.jpg",
+      "group": "terrain",
+      "also": [
+        "cohesive"
+      ],
+      "what": "A pond sunk into grass, photographed from a phone: square-ish, stone and earth faces along its far bank, reeds, a pink lily and a pad.",
+      "source": "a picture photographed on a phone, given on 18 December 2026; where it is from is not known, so it is kept as other people's work until the owner says otherwise",
+      "width": 1170,
+      "height": 1656,
+      "screenPixelsToArtPixel": 3.0,
+      "bytes": 223088,
+      "sha256": "0387af7ad5e9a8e09c63ae6629ccf0bc7d7796ce7730a00d1ba8e4a1c8eb9610"
     }
   ]
 }

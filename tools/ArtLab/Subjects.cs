@@ -219,8 +219,8 @@ public static partial class Subjects
         // Since milestone 17 grass and the meadow's tree follow the owner's own pictures (decision 0077): where those
         // and references 02, 05 and 09 differ about a meadow, the owner's win. So both are shown here and scored in the
         // group 'owner' (Subjects.Owner.cs).
-        subjects.Add(Shown(Outdoors("floor-grass", "grass", Floor('^'))));
-        subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\''))));
+        subjects.Add(Shown(Outdoors("floor-grass", "grass", Floor('^')) with { Tiled = TerrainLooks.Ground(Tiles.SkyGrass).Tile != null }));
+        subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\'')) with { Tiled = TerrainLooks.Ground(Tiles.SkyPetalfall).Tile != null }));
         subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-'))));
         subjects.Add(Shown(Outdoors("water-still", "water", Floor('~'))));
         subjects.Add(Shown(Outdoors("water-spring", "water", Floor('='))));

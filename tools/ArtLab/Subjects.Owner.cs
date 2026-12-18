@@ -162,7 +162,7 @@ public static partial class Subjects
             if (part.Kind == "owner-grass")
             {
                 PixelCanvas grass = GrassPatch(name, 160, 96);
-                subjects.Add(new Subject(name, "owner", "owner-grass", grass) { Ours = true, Lit = Under(grass, MeanDay), Against = part.Name });
+                subjects.Add(new Subject(name, "owner", "owner-grass", grass) { Ours = true, Lit = Under(grass, MeanDay), Against = part.Name, Tiled = TerrainLooks.Ground(Tiles.SkyGrass).Tile != null });
             }
             if (part.Kind == "owner-water")
             {
