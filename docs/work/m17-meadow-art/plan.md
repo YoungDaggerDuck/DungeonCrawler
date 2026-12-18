@@ -26,6 +26,21 @@ sizes read off contact sheets at one art pixel to a block. The scratch work is i
 (crops, `sheet_*.png`, `a_screen.png`, `b_screen.png`, and two mock-ups, `mock/grass.py` and `mock/tree.py`). It
 may be gone when the builder starts, so every number the builder needs is written here.
 
+## Revised for the owner's word of 18 December
+
+The owner (07:17, `brief.md`): what grows is **in** the grass, not part of it, and the player can take most of it
+away; and a small leafy creature, after their picture. Taken in as follows (decision 0086 holds the table).
+
+| What | Where it changed |
+| --- | --- |
+| The grass holds no flower and no coloured speck | §2.3: the flecks are gone (`GroundLook.Flecks` removed, with review 1's fixes). Every flower is an object (§2.7, as planned) |
+| Every plant and thing in the grass can be taken | Each kind gets its health, its tool, what it gives and what it leaves when the kind is built: trees and the stump at step 5, tall grass, bush, boulder, fern, mushrooms, pebbles and leaf clumps at step 8, flowers at step 9, logs at step 10 (a log is taken whole; decision 0084 changes with it), reeds at step 12. Tests at each step: struck with the tool it falls, gives what the table says, leaves what the table says; what comes back keeps its footing (`GrowthRules`); `ReachTests` holds with everything standing |
+| New kinds for what is left behind | `tree-stump` (already planned, now also what a felled tree leaves), `cut-stems` (stubble of tall grass, fern, reeds, fanleaf: flat), `cut-bush` (low, stops feet), `mushroom-spawn` (flat). Growth lines for each (§3, `Growths.cs`) |
+| A bare tree can be felled | Step 5, with the trees |
+| Planting a tree | Not in this milestone: put to the owner (§10) |
+| The leafy creature | §5.2 and steps 14 and 15: a seventh kind, `leaf-creature` (a placeholder name: the owner's to give), a shy critter of the meadow that wanders slowly and stops often; painted after `owner-art/creature.jpg` with idle and walk frames, its edge dark green and brown where the picture's is black. One more question in §10: its name |
+| Step 7 | Not cuttable (review 1, S7): with 12 to 30 broad trees to a meadow a figure is hidden for three tiles north of each |
+
 ## Revised after review
 
 `review-plan.md` (4 must, 19 should, 12 nits) and the owner's third picture were taken in as follows.
@@ -1261,8 +1276,8 @@ under the atlas's 256 × 256.
 Each step is built, tested, looked at and pushed green on its own (`docs/work/process.md`). Tests name the mutation
 that fails them. **The points for review (after steps 3, 6, 12 and 15) are where the builder stops for the lead and
 the reviewer, not where the milestone may end**: the owner named the pond and the animals, so nothing before step 15
-is whole. What may be cut outright is step 7 (crowns that thin), step 13 (the light, as a whole, or its amber caps
-and motes alone) and the bluebird's call.
+is whole. What may be cut outright is the bluebird's call, and the amber caps and motes of step 13 alone. (Step 7, crowns
+that thin, was cuttable and is not: review 1, S7. Step 13, the light, is not: the owner asked for it by name.)
 
 **Step 0.** `progress.md` begun. (The plan's review is folded in already: the table at the top.)
 
@@ -1336,7 +1351,11 @@ and motes alone) and the bluebird's call.
   - each refusal says its sentence;
   - `LayingAPlaceVisitsABoundedNumberOfTiles`, with the new bound; `ReachTests`, `PlaceTests`, `GenTests`.
 
-**Step 5. Birches and spruces.**
+**Step 5. Birches and spruces; trees that can be felled.** *(decision 0086)*
+- Every tree of a natural place gets a health, wood to give, and leaves a `tree-stump` (a first picture now, its own
+  at step 10); a bare tree too; a stump gives wood and is gone. Tests (`TakingTests`): a pick fells each kind in its
+  strokes and a bare hand does not; the wood falls at the striker's feet; the stump stops feet and lets a shot over;
+  a stump struck is gone and the tile open; saved and loaded mid-felling plays on the same.
 - `Palette.Needle`, `Gold`, `Birchbark`; the kinds `birch`, `golden-birch`, `spruce`, `young-tree`, `young-spruce`
   and their pictures. Not strewn yet; the lab shows them.
 - Tests: every kind's sizes as §2.4; a golden birch has its birch's shape in another ramp; one young spruce is
@@ -1355,7 +1374,7 @@ and motes alone) and the bluebird's call.
   - `ReachTests`; `PlaceTests`' sky screen; goldens.
 - Look at: a meadow from `--overview` and on a screen. **A point for review.**
 
-**Step 7. A crown thins when you are behind it.** *(decision 0082; cuttable)*
+**Step 7. A crown thins when you are behind it.** *(decision 0082; not cuttable: review 1, S7)*
 - The thinned pictures; `WorldRenderer` choosing one; `Look.CrownsThin`.
 - Tests: `AFigureBehindACrownIsSeenThroughIt` (of the figure's pixels behind the crown, 40 to 60 % show; none with
   the flag off); `ACritterBehindACrownIsStillHidden`; a frame makes nothing; `hard-edges`.

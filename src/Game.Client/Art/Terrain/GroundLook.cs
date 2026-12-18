@@ -60,13 +60,6 @@ public sealed record GroundLook
     public CloverLook? Clover { get; init; }
 
     /// <summary>
-    /// Flecks: single pixels of tiny bloom, in the patches where any grow, so many in a thousand pixels there, each in
-    /// one of these tones; flecks near one another are of one tone.
-    /// </summary>
-    public int Flecks { get; init; }
-    public Rgba[] FleckTones { get; init; } = [];
-
-    /// <summary>
     /// True if the ground ends in blades where it lies over a lower-ranking ground: its edge is toothed, in clumps two
     /// pixels wide that reach out up to three, their tips lit towards the upper left and in shade away from it. Only
     /// grass does: an edge of rock is never roughened (decision 0022), and this touches no wall.

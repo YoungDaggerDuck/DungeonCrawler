@@ -62,7 +62,7 @@ public static class ArtTests
         // 0072): the same pixels, grain, patches and details and all. With the salt of each tile's own kind, they differ.
         // Grass and grass under the sky are unlike in one thing, how much bare earth shows through (decision 0079): a
         // patch of earth is there or not by the tile its middle lies in. So for grass every pixel that differs is one of
-        // a patch of earth, or of the grass at its very edge, in one field or the other; clover, blotches, flecks, grain
+        // a patch of earth, or of the grass at its very edge, in one field or the other; clover, blotches, grain
         // and details are the same pixels.
         foreach ((ushort ground, ushort sky) in new[] { (Tiles.Grass, Tiles.SkyGrass), (Tiles.Silt, Tiles.SkySilt) })
         {
@@ -83,13 +83,15 @@ public static class ArtTests
             TerrainPainter.PaintGround(one, a, 4, 4, 4, 4, 27, 27);
             TerrainPainter.PaintGround(both, b, 4, 4, 4, 4, 27, 27);
             GroundLook look = TerrainLooks.Ground(ground);
-            var ofEarth = new HashSet<uint>(look.BareTones.Select(t => t.Packed)) { look.BareEdge.Packed, look.Edge.Packed, look.Tones[^1].Packed };
+            // Where a patch of either grass would lie, asked of the painter itself: a pixel is not excused for being of
+            // a tone that earth's edge shares with plain grass (review 1, N8).
             int differ = 0, earth = 0;
             for (int i = 0; i < a.Pixels.Length; i++)
             {
                 if (a.Pixels[i] == b.Pixels[i]) continue;
                 differ++;
-                if (look.Bare > 0 && (ofEarth.Contains(a.Pixels[i]) || ofEarth.Contains(b.Pixels[i]))) earth++;
+                int wx = 4 * Look.TS + i % a.Width, wy = 4 * Look.TS + i / a.Width;
+                if (TerrainPainter.EarthOrItsEdgeAt(ground, wx, wy) || TerrainPainter.EarthOrItsEdgeAt(sky, wx, wy)) earth++;
             }
             Check.Equal(earth, differ, $"A field of {Tiles.Of(ground).Name} half of it under the sky is painted as one of {Tiles.Of(ground).Name} alone, but for where bare earth shows through one and not the other.");
             if (look.Bare == 0) Check.Equal(0, differ, $"No earth shows through {Tiles.Of(ground).Name}, so the two fields are the same.");

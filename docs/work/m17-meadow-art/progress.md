@@ -53,7 +53,14 @@ are after steps 3, 6, 12 and 15, and the end.
 - **Art round 12** (the lead's correction): colour from the owner's second picture, as they said, kept vivid: a body
   in its middle tones, the light its yellow-greens, the shade its deep blue-green. Why it had read grey is in the
   log. Round 11's form kept. Owner 0.87; the colour matches against B back to 1.00. Pinned.
-  - The rounds the plan numbers 11 and on are two later now.
+- **Review 1** (`review-1.md`, answered in `answers-1.md`) and **the owner's word of 18 December** (`brief.md`,
+  decision 0086, the plan's "Revised for the owner's word"): art round 13. The lab sees form (three new matches);
+  crowns of leaves, six designs from three crowns; grass with no flecks, clumps of several sizes, light and shade,
+  earth as bright as grass; petalfall is grass under petals; the painting cost test brought forward. 627 tests.
+  - What can be taken, with what, and what it leaves is decided in 0086 and built with each kind: trees at step 5.
+  - The leafy creature (`owner-art/creature.jpg`) joins steps 14 and 15 as `leaf-creature`, a placeholder name.
+  - For `owner.md`, added: the creature's name; whether trees should be planted; which things should come back.
+  - The rounds the plan numbers 11 and on are three later now.
   - `MeadowArtTests.ACrownIsMostlyShade` holds 35 to 55 % shade and 22 to 40 % light (it was 15 to 30 % light).
 
 ## Next

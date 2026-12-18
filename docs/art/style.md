@@ -90,9 +90,8 @@ win. `docs/work/m17-meadow-art/plan.md` §1 and §2 hold every measurement; in s
   its clover, its lumped crowns.
 - **No tone is near black**, though the pictures' own outline greens are: each ramp's darkest step is lifted clear
   (rule 1).
-- **Grass** (decision 0079) is B's warm, rich green (`Palette.Meadow`), mottled with small dark blotches and with
-  a few flecks of tiny bloom, with A's clover in drifts: rounded clumps a tone or two lighter, side by side, with
-  darker grass in the gaps between them; a little bare earth showing through in whole patches, and an edge of
+- **Grass** (decision 0079) is B's warm, rich green (`Palette.Meadow`), mottled with small blotches of shade and of light, with A's clover in drifts: rounded clumps a tone or two lighter, side by side, with
+  darker grass in the gaps between them; a little bare earth showing through in whole patches, as bright as the grass and warmer, never a dark hole, and an edge of
   blades, lit from the upper left, wherever it meets lower ground.
 - **A crown** (decision 0078) is a few big round lumps of leaf, a cauliflower's, each with a cap of yellow-lime light
   on its upper left and deep green beneath, laid like shingles with dark pockets between; two fifths of it is shade.

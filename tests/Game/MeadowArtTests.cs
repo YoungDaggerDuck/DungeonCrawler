@@ -1,5 +1,5 @@
 // The meadow as the owner drew it (milestone 17, docs/work/m17-meadow-art/plan.md): its grass, clover in drifts with
-// blotches, flecks of tiny bloom and bare earth showing through, ending in blades where it meets lower ground
+// blotches and bare earth showing through, ending in blades where it meets lower ground
 // (decision 0079); and what stands in it, as each thing is painted. The lab's sheets (build/artlab/owner.png and
 // meadow.png) are where the look is judged; these hold the rules the look is built on.
 
@@ -122,8 +122,8 @@ public static class MeadowArtTests
         }
         double fringe = Share(Tiles.Grass), sky = Share(Tiles.SkyGrass);
         Console.WriteLine($"    bare earth is {fringe:F2} % of grass and {sky:F2} % of grass under the sky");
-        Check.That(fringe is >= 2 and <= 8, $"Earth is 2 to 8 per cent of the grass of a fringe ({fringe:F2} %).");
-        Check.That(sky < 2 && sky > 0.1, $"Earth is under 2 per cent of grass under the sky, and not none ({sky:F2} %).");
+        Check.That(fringe is >= 0.7 and <= 4, $"Earth is 0.7 to 4 per cent of the grass of a fringe ({fringe:F2} %).");
+        Check.That(sky * 3 < fringe && sky > 0.1, $"Earth is under a third as much of grass under the sky, and not none ({sky:F2} %).");
 
         // A patch is whole: no speck of earth stands alone, each pixel of it has earth beside it.
         PixelCanvas field = Painted([.. Enumerable.Repeat(new string('"', 40), 40)]);
@@ -196,6 +196,49 @@ public static class MeadowArtTests
     }
 
     [Test]
+    public static void APatchOfEarthReachesNoFurtherThanAPixelMayRead()
+    {
+        // A patch is its middle's to say, and a terrain pixel may read two tiles away and no further (TerrainPainter.
+        // Reads): so no pixel of earth lies more than two tiles from the tile its patch's middle is in. Over 64 by 64
+        // tiles of each grass (review 1, S5: with a patch three tiles across no other test failed).
+        int most = 0;
+        foreach (ushort ground in new[] { Tiles.Grass, Tiles.SkyGrass })
+            for (int y = 0; y < 64 * TS; y++)
+                for (int x = 0; x < 64 * TS; x++)
+                {
+                    if (TerrainPainter.EarthMiddleFrom(ground, x - 500, y + 900) is not { } middle) continue;
+                    int tiles = Math.Max(Math.Abs(Num.FloorDiv(x - 500 + middle.Dx, TS) - Num.FloorDiv(x - 500, TS)), Math.Abs(Num.FloorDiv(y + 900 + middle.Dy, TS) - Num.FloorDiv(y + 900, TS)));
+                    most = Math.Max(most, tiles);
+                }
+        Console.WriteLine($"    a pixel of earth lies at most {most} tiles from its patch's middle");
+        Check.That(most >= 1 && most <= TerrainPainter.Reads, $"A pixel of earth lies within {TerrainPainter.Reads} tiles of the tile its patch's middle is in ({most}).");
+    }
+
+    [Test]
+    public static void FallenPetalsLieOnTheGrassItself()
+    {
+        // Grass strewn with petals is the grass under them: across the line between it and grass under the sky the
+        // body, the clover and the earth run on, and there is no edge of blades, since grass does not hang over grass
+        // (review 1, S6). So a field of the two side by side differs from a field of grass alone only where a detail
+        // lies: a few pixels in a hundred, and none of them the grass's own edge or shade.
+        string[] both = [.. Enumerable.Repeat(new string('^', 12) + new string('\'', 12), 12)], grass = [.. Enumerable.Repeat(new string('^', 24), 12)];
+        PixelCanvas a = Painted(both), b = Painted(grass);
+        GroundLook look = TerrainLooks.Ground(Tiles.SkyGrass);
+        int differ = 0, edged = 0, all = 0;
+        for (int y = 2 * TS; y < 10 * TS; y++)
+            for (int x = 10 * TS; x < 14 * TS; x++)
+            {
+                all++;
+                if (a.GetPacked(x, y) == b.GetPacked(x, y)) continue;
+                differ++;
+                if (a.GetPacked(x, y) == look.Edge.Packed || a.GetPacked(x, y) == look.Shadow.Packed) edged++;
+            }
+        Console.WriteLine($"    across the line between petalfall and grass, {differ} of {all} pixels differ from grass alone, {edged} of them an edge or a shade");
+        Check.That(differ * 100 < all * 6, $"Grass with petals on it is the grass itself, but for the petals ({differ} of {all} pixels differ).");
+        Check.Equal(0, edged, "No edge of blades and no shade is drawn between grass and grass.");
+    }
+
+    [Test]
     public static void GrassAndGrassUnderTheSkyRunIntoEachOther()
     {
         // The two differ only in how much bare earth shows, and a patch of earth is its middle's to say: so one lying
@@ -205,7 +248,7 @@ public static class MeadowArtTests
         string[] rows = [.. Enumerable.Repeat(new string('"', 64), 6), .. Enumerable.Repeat(new string('^', 64), 6)];
         GroundLook look = TerrainLooks.Ground(Tiles.Grass);
         var earth = new HashSet<uint>(look.BareTones.Select(t => t.Packed)) { look.BareEdge.Packed };
-        int across = 0, cut = 0, lines = 12;
+        int across = 0, cut = 0, lines = 96;
         for (int line = 0; line < lines; line++)
         {
             PixelCanvas ground = PaintedAt(line * 80, line * 37, rows);
@@ -217,7 +260,7 @@ public static class MeadowArtTests
             }
         }
         Console.WriteLine($"    earth lies on {across} of {lines * 960} pixels of the line between grass and grass under the sky; on {cut} it is on one side only");
-        Check.That(across > 20, $"Some earth lies across the line ({across} pixels of it).");
+        Check.That(across > 150, $"Some earth lies across the line ({across} pixels of it).");
         Check.That(cut * 4 < across, $"Earth is not cut along the line where the two grasses meet ({cut} of {across} pixels have it on one side only).");
     }
 
@@ -282,8 +325,8 @@ public static class MeadowArtTests
             int top = 0;
             while (!Enumerable.Range(0, tree.Width).Any(x => tree.Colour.GetPixel(x, top).A > 0)) top++;
             Console.WriteLine($"    broad tree {design + 1}: its crown {x1 - x0 + 1} across, the tree {tree.Height - top} high");
-            Check.That(x1 - x0 + 1 is >= 64 and <= 72, $"The crown of design {design + 1} is 64 to 72 pixels across, four tiles ({x1 - x0 + 1}).");
-            Check.That(tree.Height - top is >= 68 and <= 76, $"The tree of design {design + 1} stands 68 to 76 pixels high ({tree.Height - top}).");
+            Check.That(x1 - x0 + 1 is >= 58 and <= 74, $"The crown of design {design + 1} is 58 to 74 pixels across, four tiles ({x1 - x0 + 1}).");
+            Check.That(tree.Height - top is >= 66 and <= 79, $"The tree of design {design + 1} stands 66 to 79 pixels high ({tree.Height - top}).");
             Check.That(tree.OriginX == tree.Width / 2 && Enumerable.Range(0, tree.Width).Any(x => tree.Colour.GetPixel(x, tree.Height - 1).A > 0), "It stands on the middle of its trunk's foot.");
         }
         Check.Equal(ObjectArt.LeafTreeDesigns, ObjectArt.Designs(Tiles.LeafTree), "The broad tree has six designs.");
@@ -309,6 +352,8 @@ public static class MeadowArtTests
     [Test]
     public static void ACrownIsLitAlongItsTop()
     {
+        // (The half of this that looks away from the light is true by the painter's own rule, which sets those pixels:
+        // it is here so that the rule is not dropped. The half that can fail is the edge towards the light.)
         // The edge of the whole crown is dark only where it faces away from the light. Where it faces up or left it keeps
         // its lit tone, a rim of light, as the owner's second picture and the study show. A dark ring all round reads as
         // an outline.
@@ -336,6 +381,7 @@ public static class MeadowArtTests
     public static void NoTwoDesignsAreAlike()
     {
         var pictures = Enumerable.Range(0, ObjectArt.LeafTreeDesigns).Select(d => ObjectArt.Paint(Tiles.LeafTree, d * ObjectArt.SwayFrames + 1).Colour).ToArray();
+        double worst = 0;
         for (int a = 0; a < pictures.Length; a++)
             for (int b = a + 1; b < pictures.Length; b++)
             {
@@ -348,7 +394,20 @@ public static class MeadowArtTests
                     if (p != q) differ++;
                 }
                 Check.That(differ * 5 > held, $"Designs {a + 1} and {b + 1} of the broad tree differ in over a fifth of their pixels ({100.0 * differ / held:F0} %).");
+                // And are not one silhouette with other leaves (review 1, S2: with every design's lumps alike the test
+                // above still passed): stood on the same foot, what both cover is under 88 per cent of what either
+                // does (two trees of one size on one foot share most of their pixels however they differ).
+                int both = 0;
+                for (int i = 0; i < pictures[a].Pixels.Length; i++)
+                    if (pictures[a].Pixels[i] != 0 && pictures[b].Pixels[i] != 0) both++;
+                worst = Math.Max(worst, both / (double)held);
+                Check.That(both * 100 < held * 88, $"Designs {a + 1} and {b + 1} of the broad tree are not one silhouette: they overlap in under 88 per cent of what either covers ({100.0 * both / held:F0} %).");
             }
+        Console.WriteLine($"    the two designs most alike overlap in {100 * worst:F0} % of what either covers");
+        // Their sizes differ too: a dome, a wide crown, a tiered one, as the owner's three.
+        int[] widths = [.. pictures.Select(p => Enumerable.Range(0, p.Width).Count(x => Enumerable.Range(0, p.Height - 26).Any(y => p.GetPixel(x, y).A > 0)))];
+        int[] heights = [.. pictures.Select(p => Enumerable.Range(0, p.Height).Count(y => Enumerable.Range(0, p.Width).Any(x => p.GetPixel(x, y).A > 0)))];
+        Check.That(widths.Max() - widths.Min() >= 8 && heights.Max() - heights.Min() >= 6, $"The designs' crowns differ by 8 pixels and more across and their trees by 6 and more in height ({widths.Min()} to {widths.Max()}, {heights.Min()} to {heights.Max()}).");
         // Every pixel of a tree is wholly there or not, and of its ramps: no tone near black.
         foreach (PixelCanvas picture in pictures)
             foreach (uint pixel in picture.Pixels)

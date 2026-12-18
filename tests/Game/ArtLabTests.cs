@@ -198,6 +198,14 @@ public static class ArtLabTests
         try { Lab.Run([traced], references); }
         catch (InvalidOperationException e) { refused = e.Message.Contains("may not be followed closely", StringComparison.Ordinal); }
         Check.That(refused, "The lab refuses to match ours against a part of a picture that may not be followed closely, with a sentence.");
+
+        // Nor may a part of another's picture be of a kind that ours take their targets from (review 1, S8).
+        Check.That(references.Where(r => r.Kind.StartsWith("owner-", StringComparison.Ordinal)).All(r => r.MayBeFollowedClosely), "Every part of an owner's kind is of the owner's own pictures.");
+        var study = new Subject("study-grass", "cohesive", "owner-grass", grass);
+        refused = false;
+        try { Lab.Run([], [.. references, study]); }
+        catch (InvalidOperationException e) { refused = e.Message.Contains("may not be followed closely", StringComparison.Ordinal); }
+        Check.That(refused, "The lab refuses a part of another's picture given an owner's kind, with a sentence.");
     }
 
     [Test]
@@ -263,6 +271,41 @@ public static class ArtLabTests
         Measure scale = Measures.All.First(m => m.Name == "texture-scale");
         double ofGrain = scale.Of(new Subject("grain", "owner", "owner-grass", grain))!.Value, ofLeaves = scale.Of(new Subject("leaves", "owner", "owner-grass", leaves))!.Value;
         Check.That(ofGrain < 1 && ofLeaves > 1.2 && ofLeaves < 3, $"Grain of single pixels has a texture scale under 1 ({ofGrain:F2}); leaves three pixels across, of between 1.2 and 3 ({ofLeaves:F2}).");
+
+        // Form (review 1, S1). Grass of noise is no match for grass of leaves, though both lie inside any span wide
+        // enough for all the owner's stretches; a thing lit from the lower right is no match for one lit from the upper
+        // left; and a crown of noise is no match for a crown of three broad bands.
+        Match texture = Matches.All.First(m => m.Name == "texture-off");
+        Subject leafy = new("theirs", "owner", "owner-grass", leaves) { MayBeFollowedClosely = true };
+        double Grass(PixelCanvas mine) => texture.Score(texture.Of(new Subject("ours", "owner", "owner-grass", mine) { Ours = true, Lit = mine }, leafy)!.Value.Value);
+        Check.Near(1.0, Grass(leaves), 1e-9, "Grass against itself scores 1 by 'texture-off'.");
+        Check.That(Grass(grain) < 0.5, $"Grass of noise is no match for grass of leaves by 'texture-off' ({Grass(grain):F2}).");
+
+        (PixelCanvas Picture, PixelCanvas Shape) turnedRound = Thing(16, false, false), noisy = Thing(16, false, false);
+        for (int y = 0; y < 48; y++)
+            for (int x = 0; x < 48; x++)
+            {
+                if (noisy.Shape.GetPixel(x, y).A == 0) continue;
+                // The crown's three tones, each where the one across the crown's middle was: the light from the lower right.
+                (int fx, int fy) = (47 - x, 2 * (40 - 16) - y);
+                Rgba across = fx >= 0 && fy >= 0 && fx < 48 && fy < 48 && noisy.Shape.GetPixel(fx, fy).A != 0 && Math.Abs(x - 24) > 1 ? noisy.Picture.GetPixel(fx, fy) : noisy.Picture.GetPixel(x, y);
+                turnedRound.Picture.SetPixel(x, y, across);
+            }
+        for (int y = 0; y < 48; y++)
+            for (int x = 0; x < 48; x++)
+                if (noisy.Shape.GetPixel(x, y).A != 0)
+                    noisy.Picture.SetPixel(x, y, Hash.Below(x, y, 11, 3) switch { 0 => new Rgba(170, 210, 70), 1 => new Rgba(60, 130, 50), _ => new Rgba(30, 70, 40) });
+        static Subject Lit(string name, (PixelCanvas Picture, PixelCanvas Shape) thing, bool ours) =>
+            new(name, "owner", "owner-thing", thing.Picture) { Ours = ours, Shape = thing.Shape, Lit = thing.Picture, MayBeFollowedClosely = !ours };
+        double Formed(string match, (PixelCanvas, PixelCanvas) mine)
+        {
+            Match m = Matches.All.First(x => x.Name == match);
+            return m.Score(m.Of(Lit("ours", mine, true), theirs)!.Value.Value);
+        }
+        Check.Near(1.0, Formed("light-side-off", Thing(16, false, false)), 1e-9, "A thing against itself scores 1 by 'light-side-off'.");
+        Check.Near(1.0, Formed("lump-scale-off", Thing(16, false, false)), 1e-9, "And by 'lump-scale-off'.");
+        Check.That(Formed("light-side-off", turnedRound) < 0.2, $"A thing lit from the lower right is no match for one lit from the upper left ({Formed("light-side-off", turnedRound):F2}).");
+        Check.That(Formed("lump-scale-off", noisy) < 0.5, $"A crown of noise is no match for a crown of lumps ({Formed("lump-scale-off", noisy):F2}).");
     }
 
     [Test]

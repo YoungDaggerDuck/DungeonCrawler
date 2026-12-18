@@ -67,14 +67,15 @@ public static class Palette
     // have more steps than other ramps (the owner's crowns use seven), and no step is near black, though the pictures'
     // own outline greens are: a picture uses at most five steps of one in any one lump or body.
     //   Meadow   grass: its shade, its four body tones, clover and clover in the sun, and the palest tip of a blade
-    //   Earth    bare earth showing through grass: a warm pinkish brown
+    //   Earth    bare earth showing through grass: a warm pinkish brown, lighter than the grass, so that a patch
+    //            is a worn place in the sun and never a hole (review 1, S3)
     //   Canopy   the crowns of broad trees, bushes, ferns and the leaves of flowers: a deep blue-green shade to a
     //            yellow glint
     //   Bark     trunks, logs and stumps: a red brown, lit to a pale tan
-    public static readonly Rgba[] Meadow = Ramp("#2a5e33", "#3c7735", "#468537", "#509138", "#5b9d3a", "#73b43f", "#90ca49", "#bbe364");
+    public static readonly Rgba[] Meadow = Ramp("#2a5e33", "#377033", "#448237", "#519439", "#60a63d", "#73b43f", "#90ca49", "#bbe364");
     public static readonly Rgba[] Canopy = Ramp("#1a3826", "#275133", "#366935", "#498339", "#669f3b", "#92bf3e", "#c6e649");
     public static readonly Rgba[] Bark = Ramp("#372a21", "#513c29", "#705233", "#906b42", "#b68d57", "#dfba7e");
-    public static readonly Rgba[] Earth = Ramp("#463630", "#58453a", "#6a5446", "#7a6250", "#8c735c");
+    public static readonly Rgba[] Earth = Ramp("#5c4638", "#7a5e4c", "#8f705a", "#a08067", "#b09076");
     // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
     public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
     public static readonly Rgba[] Daisy = Ramp("#dcd3cc", "#f7f3f0", "#ffffff");

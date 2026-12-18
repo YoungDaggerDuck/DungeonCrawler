@@ -3,6 +3,45 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 13: review 1's eye, the lab made to see form, and the owner's word that the grass holds no flowers (2026-12-18, pinned)
+
+Review 1 (`docs/work/m17-meadow-art/review-1.md`) looked at rounds 10 and 11 beside the owner's pictures and found the
+lab blind to form (S1): a crown lit from the lower right scored better than ours, and noise scored as grass. And the
+owner said that what grows is in the grass, not part of it (decision 0086).
+
+**The lab.** Three matches that see form: `light-side-off`, `lump-scale-off` (the scale of the texture inside a
+thing's shape) and `texture-off` (a stretch of grass against A's, whose form we follow). `texture-scale` is shown
+only. A test holds that a thing lit from the other side, a crown of noise and grass of noise each fail theirs. So the
+group is not what it was, and its number is not to be read against round 12's.
+
+| Reading | Round 12 | Round 13 |
+| --- | --- | --- |
+| owner (group; other matches now) | 0.87 | 0.86 |
+| The tree's lit side against theirs (a, b, c) | not scored | 0.02, 0.04, 0.09 off (1.00 each) |
+| The tree's lumps and leaves against theirs | not scored | 0.15, 0.19, 0.18 off (1.00 each) |
+| Grass's texture against A's | not scored | 0.61 off (0.51): ours 1.5 pixels, A's 0.9 |
+| Grass `tone-spread` against B's two | 0.07, 0.15 | 0.43, 0.06 |
+| A screen: brightness of what is lit, share bright | 103, 5.1 % | 106, 5.2 % |
+| The two designs most alike, by what both cover | 0.90 | 0.86 |
+| Painting a chunk of grass, against clay | six times loam (review 1) | 1.7 times clay |
+
+**The crown** (S9, S2): its mass is leaves laid like scales, so a cap of light is several pale leaf shapes and no
+lump is a smooth puff; the crown is lit as a whole, bright at its top and sinking to blue-green below; the fork
+begins well under the crown and its boughs are seen; the roots are wedges; the blades at its foot are few and dark.
+Six designs of their own proportions out of three crowns (a dome, a wide one, a tiered one) where there was one
+silhouette six times.
+
+**The grass** (S10, S3, S6, decision 0086): no flecks, for good; clumps of clover of six shapes, three to seven
+across, each with a leaflet in the sun and one away from it; small patches of light as well as of shade between the
+drifts, and more grain and blades, over a body whose four tones lie wider apart; bare earth as bright as the grass and
+warmer, a third as much of it on a fringe, so that a patch is a worn place and not a pit; fallen petals lie on the
+grass itself, with no edge of blades between grass and grass.
+
+**By eye** (`owner.png`, `meadow.png`, `build/shots/meadow/grass.png`): the crown reads as leaves, the six trees as
+six trees, the grass as clover on a living lawn. **Still off, knowingly:** our grass is coarser than A's dense carpet
+and far finer than B's brushwork (`texture-off` 0.51); one stretch of ours beside B's has less contrast than theirs;
+the tree's shade is still an oval under its foot (step 13 makes it the crown's own dappled shade).
+
 ## Round 12: the second picture's colour, kept vivid (2026-12-18, pinned)
 
 The owner's words decide whose colour: "First attached image for overall look - second has better coloring." Round
@@ -60,8 +99,8 @@ noise, where theirs is a deep green with clover in distinct rounded clumps and d
 | Grass: `tone-spread` against B's two | 0.00, 0.28 off | 0.02, 0.12 off | |
 | Grass against A's (shown only): `palette-away`, `tone-spread` | | 8.5 of 441, 0.22 off | |
 | The tree against A's two (shown only): `palette-away` | | 9.7, 12.3 of 441 | |
-| The tree: `shape-overlap` (A's two, B's one) | 0.83, 0.80, 0.82 | 0.87, 0.85, 0.79 | |
-| The tree: `light-side` (A's middle tree) | 1.33 | 1.36 | 1.34 |
+| The tree: `shape-overlap` (A's two, B's one) | 0.79, 0.79, 0.75 | 0.87, 0.85, 0.79 | |
+| The tree: `light-side` (A's middle tree) | 1.23 | 1.36 | 1.34 |
 | The tree against B's: `palette-away`, `tone-spread` | 0.96, 0.94 | 0.80, 0.60 | |
 | Grass against B's two: `palette-away` | 1.00, 1.00 | 0.87, 0.88 | |
 
@@ -115,9 +154,12 @@ of thirteen lumps on a trunk that flares and forks, six designs grown by rule.
 | The broad tree beside the owner's | Before | Now | Theirs |
 | --- | --- | --- | --- |
 | Width, height (A's middle tree) | 31, 41 | 68, 72 | 72, 71 |
-| `shape-overlap` (A's two, B's one) | 0.21, 0.20, 0.20 | 0.83, 0.80, 0.82 | |
-| `light-side` (A's middle tree) | 1.25 | 1.33 | 1.34 |
-| `tone-spread` against B's tree | 0.64 of theirs off | 0.03 | |
+| `shape-overlap` (A's two, B's one) | 0.21, 0.20, 0.20 | 0.79, 0.79, 0.75 | |
+| `light-side` (A's middle tree) | 1.25 | 1.23 | 1.34 |
+| `tone-spread` against B's tree | 0.64 of theirs off | 0.13 | |
+
+(Corrected after review 1, M1: this table first held readings from a pass before the last two, which overstated the
+round. These are the pinned run's.)
 
 **The passes, and what the eye said of each** (`owner.png`, the tree rows; `build/shots/places/trees.png`):
 1. The plan's rule as written, a round lump with leaf points along its underside: the right size and a crown of

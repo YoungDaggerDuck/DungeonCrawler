@@ -46,17 +46,26 @@ of leaf with dark between, on a trunk that flares and forks.
   - Two fifths of a crown and more is its three darkest tones and a third its three lightest (the owner's: 45 % in
     their three darkest, 20 % in their two lightest).
 - **A trunk** (`PaintTrunk`) is twelve pixels wide, flares over its lowest eleven rows to twice that and into root
-  fingers, is lit on its left third and furrowed, bends as it rises, and forks into three boughs under the crown.
+  wedges that taper along the ground, is lit on its left third and furrowed, bends as it rises, and forks well under
+  the crown into three boughs that are seen going up into it.
   Blades of grass across its foot seat it.
-- **Designs are grown by rule from a design number.** The broad tree has six: two written out, of eleven lumps each
-  (round 11: fewer, bigger and rounder than the mock-up's thirteen), and four grown from them: one of the two laid the other way round across (the light is worked out afresh, so nothing is
+- **Leaves** (round 13, review 1: a lump of three flat bands read as a cloud): the mass of a lump is leaves laid like
+  scales four pixels by three, a leaf's upper left a tone up and its lower right a tone down, one in four lit all
+  over, so a cap of light is several pale leaf shapes with a toothed edge. **The crown is lit as a whole** too: its
+  top lumps a tone brighter, its lowest a tone darker.
+- **Designs are grown by rule from a design number.** The broad tree has six, each with proportions of its own
+  (`BroadDesigns`: which crown, which way round, how broad, how deep, how far lifted off the fork), out of three
+  whole crowns written out as the owner's three are: a dome, a wide crown, a crown in tiers (round 13: six designs
+  of one silhouette were one tree). Crowns are 58 to 74 across and trees 66 to 79 high. As first built, two were written out and four grown from them: one of the two laid the other way round across (the light is worked out afresh, so nothing is
   mirrored), drawn a little taller or broader, every lump moved and resized by the design. (Rows of lumps laid by a
   rule of their own left a gap in the crown's middle; growing from whole crowns cannot.) A tree is never mirrored.
 - **A crown sways** as before: its lumps a pixel left, in the middle, a pixel right over the same trunk.
 - **A side margin.** What stands was gathered a tile either side of the view; a crown reaches two tiles and more from
   its trunk. `WorldRenderer.SideMargin` is 3, beside the margins north and south, so a tree whose trunk is off the
-  side of the view still shows its crown, and the overview gathers the same. The light field is wider by as much:
-  45 tiles by 33 for a 16:9 view, where it was 41 by 33 (decision 0072).
+  side of the view still shows its crown, and the overview gathers the same. Two tiles would do for a crown of 76
+  pixels (review 1, N1); the third is for what is wider than a crown and drawn from the same list: its shade on the
+  grass (62 pixels now, a dappled picture wider than the crown at step 13) and its sway. The light field is wider by
+  as much: 45 tiles by 33 for a 16:9 view, where it was 41 by 33 (decision 0072).
 - **A shadow may be flatter than half its width** (`Picture.ShadowHeight`) **and of a tone of its own**
   (`Picture.ShadowTone`): a broad tree's is 62 by 22 and a deep green (`ObjectArt.Shade`), the owner's shade on grass
   and not the ink's plum, until its dappled shade (step 13).

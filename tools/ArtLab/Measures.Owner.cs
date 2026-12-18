@@ -2,18 +2,21 @@
 // is: the scale of a grass's texture, and how much of a screen is canopy and how much is bloom. The table is in
 // Measures.cs; what compares ours with a part of theirs, two pictures at once, is in Matches.cs.
 
+using Engine.Graphics;
+
 namespace ArtLab;
 
 public static partial class Measures
 {
     // How alike a picture's brightness is to itself moved by (dx, dy), each pixel less the picture's mean: 1 the same,
-    // 0 unrelated.
-    static double Likeness(Sight s, double mean, int dx, int dy)
+    // 0 unrelated. With a shape, only where both pixels lie in it.
+    static double Likeness(Sight s, double mean, int dx, int dy, PixelCanvas? within)
     {
         double both = 0, a2 = 0, b2 = 0;
         for (int y = 0; y < s.Height - dy; y++)
             for (int x = 0; x < s.Width - dx; x++)
             {
+                if (within != null && (!In(within, x, y) || !In(within, x + dx, y + dy))) continue;
                 double a = s.Luminance[y * s.Width + x] - mean, b = s.Luminance[(y + dy) * s.Width + x + dx] - mean;
                 both += a * b;
                 a2 += a * a;
@@ -22,22 +25,33 @@ public static partial class Measures
         return a2 <= 0 || b2 <= 0 ? 0 : both / Math.Sqrt(a2 * b2);
     }
 
+    static bool In(PixelCanvas shape, int x, int y) => x < shape.Width && y < shape.Height && shape.GetPixel(x, y).A > 127;
+
     /// <summary>
     /// The distance, in pixels, at which a surface's brightness is half as like itself as at none: across and down, the
     /// mean of the two, between whole pixels by a straight line. It survives a picture's being averaged, which the grain
     /// does not, and tells leaves and drifts from noise.
     /// </summary>
-    static double? TextureScale(Subject subject)
+    static double? TextureScale(Subject subject) => TextureScale(subject.Picture, null);
+
+    /// <summary>The same of any picture, and with a shape only of what lies inside it: the scale of the leaves and lumps of a crown.</summary>
+    public static double? TextureScale(PixelCanvas picture, PixelCanvas? within)
     {
-        Sight s = Sight.Of(subject.Picture);
+        Sight s = Sight.Of(picture);
         if (s.Width < 20 || s.Height < 20) return null;
-        double mean = s.Luminance.Average();
+        double sum = 0;
+        int n = 0;
+        for (int y = 0; y < s.Height; y++)
+            for (int x = 0; x < s.Width; x++)
+                if (within == null || In(within, x, y)) (sum, n) = (sum + s.Luminance[y * s.Width + x], n + 1);
+        if (n < 200) return null;
+        double mean = sum / n;
         double Half(int ax, int ay)
         {
             double before = 1;
             for (int d = 1; d <= 12; d++)
             {
-                double now = Likeness(s, mean, ax * d, ay * d);
+                double now = Likeness(s, mean, ax * d, ay * d, within);
                 if (now <= 0.5) return d - 1 + (before - 0.5) / Math.Max(1e-9, before - now);
                 before = now;
             }

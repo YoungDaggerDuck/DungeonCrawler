@@ -45,7 +45,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   clock: designs, trees that sway; and what natural places give back); milestone 17 decisions 0077 (the owner's own
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
-  drifts, blotches, flecks, bare earth in whole patches, an edge of blades; adds to 0013).
+  drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013) and 0086 (what grows is in the
+  grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -235,7 +236,10 @@ files that show them. A new pattern is written into it in the same pull request.
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **Grass has fields no other ground has** (decision 0079, `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
-  clover in drifts, blotches, flecks, bare earth, and an edge of blades where it lies over lower ground. Each is off
+  clover in drifts, blotches of shade and of light, bare earth, and an edge of blades where it lies over lower ground
+  (none between two grounds that both end in blades: fallen petals lie on the grass itself, `TerrainLooks.Texture`).
+  **Nothing in it is a flower or a coloured speck: whatever reads as a plant is an object on a tile of its own, which
+  the player can take away** (decision 0086, the owner's word). Each is off
   unless a look says otherwise; `MeadowArtTests.OtherGroundsAreAsTheyWere` holds a hash of every other ground. A lattice
   for a texture must not divide a tile (cells of six, lattices read at thirteen sixteenths), or the lab's `no-repeat`
   finds a grid. A blade is one length all the way out (`Tooth`, by the pixel's place along the line between two tiles,
@@ -243,11 +247,12 @@ files that show them. A new pattern is written into it in the same pull request.
   there (`Earth`), so it is never cut along the line between grass and grass under the sky, which differ in `Bare`
   alone. A test tells a clover leaf from a blade by `TerrainPainter.GrassAt`, not by its tone.
 - **The meadow's trees are painted by one painter, from lumps** (decision 0078, `ObjectArt.Crowns.cs`): `PaintCrown`
-  lays lumps back to front, each a rosette of round-ended leaves with a cap of light of its own on its upper left, a
-  lump shading the one behind, the edge
+  lays lumps back to front, each a rosette of round-ended leaves with a cap of light of its own on its upper left, its mass
+  leaves laid like scales (a smooth lump reads as a cloud), a lump shading the one behind, the edge
   of the whole dark only where it faces down or right and a rim of light where it faces up or left. A dark ring all
   round is an outline: `MeadowArtTests.ACrownIsLitAlongItsTop`. A design is grown from a design number
-  (`BroadLumps`), never written out, and a new one is grown from a whole crown, or it has a gap in its middle. Nothing
+  (`BroadLumps`, `BroadDesigns`) out of one of three whole crowns written out (a dome, a wide one, a tiered one), each
+  with proportions of its own; a new one is grown from a whole crown too, or it has a gap in its middle. Nothing
   there takes an angle: leaves are found by slopes. A tree's shade on grass is a deep green (`Picture.ShadowTone`, `ObjectArt.Shade`), not the ink's plum. A broad tree is 76 by 80, so what stands is gathered
   `WorldRenderer.SideMargin` (3) tiles either side of the view, or crowns pop in at the screen's edge.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
@@ -257,6 +262,8 @@ files that show them. A new pattern is written into it in the same pull request.
 - **The owner's own pictures are matched; no other reference is** (decision 0077). A thing of ours that follows a part
   of them is a line of `Subjects.Beside` (`tools/ArtLab/Subjects.Owner.cs`) and leaves the test's list of parts not
   yet painted, which only shrinks. Grass and the meadow's tree are scored in the group `owner`, shown in `terrain`.
+  Matches see colour, contrast, outline, the lit side and the scale of lumps and of grass, not leaves: where the eye
+  and the score differ the eye is right and the measure is mended (`docs/art/process.md`).
 - **The window runs a `Running`** (`Game.Client/Program`): the title menu, or a world being played, and the
   moves between them. Continue opens a saved world (`App.Open`: the one played last, or a new one, `SavedGame`
   in `Game.Sim/Saves`), made chunk by chunk as the player walks; New world begins one (`SavedGame.Begin`).

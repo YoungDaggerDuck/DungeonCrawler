@@ -27,21 +27,26 @@ ground**, so no other ground moves (`MeadowArtTests.OtherGroundsAreAsTheyWere` h
 - **Blotches** (`Blotches`): small dark patches a tone under the body and two in their heart, from two lattices read at
   thirteen sixteenths of the place, so their squares are about ten and five pixels. A lattice of eight would divide a
   tile and show as a grid.
-- **Clover** (`CloverLook`): rounded clumps of three leaflets, four designs up to five pixels by four, the upper-left
-  leaflet in the sun, the shade under and between leaflets a tone under the body. A clump is always two tones over the
+- **Light patches**: as many small patches a tone over the body, from a lattice of their own, so that grass between
+  drifts is light and shade and never felt (round 13).
+- **Clover** (`CloverLook`): rounded clumps of three leaflets, six designs from three pixels to seven across, the
+  upper-left leaflet in the sun, the lower-right one a tone down, the shade under and between leaflets a tone under
+  the body. A clump is always two tones over the
   body it lies on, so it keeps its contrast in a dark swath. Clumps lie in cells of six pixels, each row moved across
-  by a shift of its own and each clump up to two across and two down in its cell; how many cells hold one follows a
+  by a shift of its own and each clump up to half a cell across and down in its cell; how many cells hold one follows a
   drift over 64 pixels, none under `Thick`, thickening fast to at most 220 in 256, so that a drift is clumps side by
   side with plain grass between drifts; and where a cell is likelier than not to hold one (`Gaps`), the grass between
   the clumps is a tone down, in their shade: the dark gaps of the owner's first picture. A pixel looks at four cells.
-- **Flecks**: single pixels of tiny bloom, two in a thousand in the patches where any grow, near ones of one tone
-  (round 11: five in a thousand read as noise).
+- **No flecks.** Single pixels of tiny bloom were here until the owner's word of 18 December: what flowers is an
+  object in the grass, never part of it (decision 0086).
 - **Bare earth** (`Bare`, `Palette.Earth`): patches a tile or two across, broader than deep, lumpy, each **whole**. One
   to a cell of 56 pixels at most, its middle anywhere in the cell. Whether a patch is there is its middle's to say: the
   ground of the tile the middle lies in must be of this material, and that ground's `Bare` in 1,024 of the places hold
   a patch; none where clover has grown thick over the middle. A patch reaches at most 23 pixels from its middle, so
-  that tile is within the two the painter reads. `Bare` is the one thing in which grass (640: the fringe of a place,
-  3.4 % earth) and grass under the sky (50: 0.3 %, a patch to a screen or so) differ, and because a patch is its middle's, one lying across the
+  that tile is within the two the painter reads. `Bare` is the one thing in which grass (230: the fringe of a place,
+  1.3 % earth; it was 640 until review 1, when patches under the fringe's falling light read as pits) and grass under
+  the sky (40: 0.2 %, a patch to a screen or so) differ. Earth is about as bright as the grass round it and warmer, a
+  worn place and never a hole, and because a patch is its middle's, one lying across the
   line between the two is not cut along it.
   - Three ways were tried first and dropped: a threshold on a smooth field gave specks ("droppings") beside its blobs; a
     slow gate over a quicker field gave slivers along the gate's contour; a patch decided by each pixel's own tile was
@@ -64,9 +69,9 @@ ground**, so no other ground moves (`MeadowArtTests.OtherGroundsAreAsTheyWere` h
 ## Consequences
 
 - A pixel of grass costs more: two lattices for the swaths, two for the clover's drift, one or two for a blotch, one
-  hash for a fleck and a lattice where one falls, up to four hashes for clover, and for earth a hash a cell near.
-  Step 17 counts it.
-- `TerrainPainter.GrassAt` says what a pixel of grass is (earth, clover, a fleck, plain) for tests, which cannot tell
+  lattice for the light patches, up to four hashes for clover, and for earth a hash a cell near, asked before
+  anything else of a patch. `PlaceCostTests.AMeadowsChunkIsPaintedInBounds` holds a chunk under three times clay's.
+- `TerrainPainter.GrassAt` says what a pixel of grass is (earth, clover, plain) for tests, which cannot tell
   a leaf from a blade by its tone.
 - `ArtTests.AGroundAndItsSkyKindAreOneMaterial` holds that grass and grass under the sky are the same pixels but for
   patches of earth.

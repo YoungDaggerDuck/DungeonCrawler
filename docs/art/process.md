@@ -103,8 +103,15 @@ foot on the part's mark, with its shadow, under the mean day: `Subjects.Owner.cs
 | `tone-spread` | How far our contrast is from theirs, as a share of theirs | 1 within a tenth, 0 at six tenths |
 | `shape-overlap` | The share of the two shapes that both cover. Theirs is a mask drawn by hand in `parts.json` | 1 at 0.6, 0 at 0.2, only for a part with a mask |
 | `width`, `height`, `light-side` | Ours and theirs | shown |
+| `light-side-off` | How far our lit side is from theirs, as a share of theirs | 1 within a tenth, 0 at four tenths |
+| `lump-scale-off` | How far the scale of the texture inside our thing's shape is from theirs (lumps and leaves; noise is far finer) | 1 within a quarter, 0 at as much again |
+| `texture-off` | The same for a stretch of grass, against the part whose form we follow | 1 within a quarter, 0 at as much again |
 
-Grass is measured by `texture-scale` too (how far along it stays like itself: clover against noise), and a screen of
+The last three see form: a thing lit from the wrong side, a crown of noise and grass of noise each score worse than
+ours, and a test holds each. **They do not see leaves. Where the eye and the score differ, the eye is right, and the
+measure is what is mended** (review 1, S1).
+
+Grass's `texture-scale` (how far along it stays like itself) is shown beside the owner's three, and a screen of
 our meadow by the scene's measures against the owner's two screens, with `canopy-share` and `bloom-share` shown. The
 sheets are `owner.png` (every part, theirs beside ours, every design of ours) and `meadow.png` (the screens). A part
 with nothing of ours beside it yet is on a list in `ArtLabTests` that only shrinks. No match is ever taken against any

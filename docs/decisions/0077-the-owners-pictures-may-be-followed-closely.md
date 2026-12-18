@@ -53,9 +53,16 @@ So there are now two kinds of reference, and the difference must be held by more
   other reference, is measured picture by picture as it always was, and nothing of ours is ever set against one of
   their parts to be pulled towards it: a match against another game's sprite would be a machine for tracing it.
   `Lab.Run` refuses such a subject with a sentence, and `ArtLabTests.NoMatchAgainstAStudyReference` holds both that no
-  subject names one and that the lab refuses.
+  subject names one and that the lab refuses. Nor may a part of another's picture be of a kind of the owner's group
+  (`owner-…`), whose parts give ours their targets: the lab refuses that too (review 1, S8).
+- **Matches that see form** (review 1, S1: without them a crown lit from the lower right scored better than ours, and
+  a crown or a grass of noise as well as ours): `light-side-off` (how far our thing's lit side is from theirs),
+  `lump-scale-off` (the scale of the texture inside the thing's shape, ours against theirs) and `texture-off` (the
+  scale of a stretch of grass against the one part whose form we follow, A's; B's two are painterly and shown).
+  `ArtLabTests` holds that each fails what it is for. The eye still judges leaves.
 - **Measures of one picture, new, for the group**: `texture-scale` for grass (the distance at which its brightness is
-  half as like itself, which survives averaging and tells clover from noise), and for a screen the scene's measures
+  half as like itself, which survives averaging; shown, since a span wide enough for all three of the owner's
+  stretches takes noise too, and scored as `texture-off`), and for a screen the scene's measures
   with `canopy-share` and `bloom-share` shown (are there as many trees and flowers on a screen of ours as of theirs?).
   A screen of ours is of the kind `owner-scene`, so its targets come from the owner's two screens alone.
 - **The group `owner` is scored and pinned like any group** (`Lab.Groups`, `docs/art/scores.json`): the mean of its

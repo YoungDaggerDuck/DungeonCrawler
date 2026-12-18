@@ -10,7 +10,7 @@
 //   a pit            dark, with the cut edge of the ground showing along its north side
 //   water            by how far it lies from its bank: a wet line, shallows, its body, its deep (TerrainPainter.Water.cs)
 //
-// Grass has more to it (decision 0079, TerrainPainter.Grass.cs): clover in drifts, blotches, flecks of tiny bloom and
+// Grass has more to it (decision 0079, TerrainPainter.Grass.cs): clover in drifts, blotches and
 // bare earth showing through, each from the pixel's place alone; and where it lies over a lower ground it ends in
 // blades, a toothed edge lit towards the upper left, read from the eight tiles round it as every edge is.
 //
@@ -210,7 +210,7 @@ public static partial class TerrainPainter
                 ushort ground = a.Ground(nx, ny);
                 int other = Tiles.Of(ground).Rank;
                 if (other > rank) higher[higherCount++] = new Near(ox, oy, ground, other, TerrainLooks.Ground(ground).Fringe);
-                else if (other < rank) lower[lowerCount++] = new Near(ox, oy, ground, other);
+                else if (other < rank) lower[lowerCount++] = new Near(ox, oy, ground, other, ground != Tiles.None && TerrainLooks.Ground(ground).Fringe);
             }
         }
         // A wall beside this tile throws a shadow on it (Shadow). South of this tile a wall throws none that
@@ -228,13 +228,13 @@ public static partial class TerrainPainter
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
-            ushort ownMaterial = TerrainLooks.Material(own);
+            ushort ownMaterial = TerrainLooks.Material(own), ownTexture = TerrainLooks.Texture(own);
             for (int ly = 0; ly < TS; ly++)
             {
                 for (int lx = 0; lx < TS; lx++)
                 {
                     int px = tx * TS + lx, py = ty * TS + ly;
-                    pixels[ly * stride + lx] = plain.Bare > 0 && Earth(a, plain, ownMaterial, px, py) is { } earth ? earth : GroundColour(plain, ownMaterial, px, py);
+                    pixels[ly * stride + lx] = plain.Bare > 0 && Earth(a, plain, ownTexture, px, py) is { } earth ? earth : GroundColour(plain, ownTexture, px, py);
                     what[ly * whatStride + lx] = ownMaterial;
                 }
             }
@@ -252,27 +252,31 @@ public static partial class TerrainPainter
                 // ends in blades reaches further by its teeth (Teeth, TerrainPainter.Grass.cs). `towards` is the way
                 // from this pixel to the lower ground at the edge it is nearest: for the light on a blade's tip.
                 ushort material = own;
+                // Where both grounds end in blades (fallen petals on grass, beside grass) there is no edge of blades
+                // between them: grass does not hang over grass (review 1, S6). `grassy` says the nearest edge is such.
                 int materialRank = rank, depth = int.MaxValue, towardsX = 0, towardsY = 0, bladeShade = 0;
+                bool ownFringe = ownLook != null && ownLook.Fringe, grassy = false;
                 for (int k = 0; k < higherCount; k++)
                 {
                     int d = Distance(lx, ly, higher[k].Ox, higher[k].Oy);
-                    int reach = higher[k].Fringe ? bulge + Teeth(wx, wy, tx, ty, higher[k].Ox, higher[k].Oy) : bulge;
+                    bool blades = higher[k].Fringe && !ownFringe;
+                    int reach = blades ? bulge + Teeth(wx, wy, tx, ty, higher[k].Ox, higher[k].Oy) : bulge;
                     if (d >= reach)
                     {
                         // Just past the blades, on their side away from the light: a pixel of this ground in their shade.
-                        if (higher[k].Fringe && d < reach + BladeTip && LiesToTheLight(higher[k].Ox, higher[k].Oy)) bladeShade = 2;
+                        if (blades && d < reach + BladeTip && LiesToTheLight(higher[k].Ox, higher[k].Oy)) bladeShade = 2;
                         continue;
                     }
                     if (higher[k].Rank > materialRank || (higher[k].Rank == materialRank && reach - d > depth))
-                        (material, materialRank, depth, towardsX, towardsY) = (higher[k].Kind, higher[k].Rank, reach - d, -higher[k].Ox, -higher[k].Oy);
+                        (material, materialRank, depth, towardsX, towardsY, grassy) = (higher[k].Kind, higher[k].Rank, reach - d, -higher[k].Ox, -higher[k].Oy, higher[k].Fringe && ownFringe);
                 }
                 if (material == own && lowerCount > 0)
                 {
                     int low = int.MaxValue;
                     for (int k = 0; k < lowerCount; k++)
                     {
-                        int d = Distance(lx, ly, lower[k].Ox, lower[k].Oy) + (ownLook!.Fringe ? Teeth(wx, wy, tx, ty, lower[k].Ox, lower[k].Oy) : 0);
-                        if (d < low) (low, towardsX, towardsY) = (d, lower[k].Ox, lower[k].Oy);
+                        int d = Distance(lx, ly, lower[k].Ox, lower[k].Oy) + (ownFringe && !lower[k].Fringe ? Teeth(wx, wy, tx, ty, lower[k].Ox, lower[k].Oy) : 0);
+                        if (d < low) (low, towardsX, towardsY, grassy) = (d, lower[k].Ox, lower[k].Oy, ownFringe && lower[k].Fringe);
                     }
                     depth = bulge + low;
                 }
@@ -286,6 +290,7 @@ public static partial class TerrainPainter
 
                 GroundLook look = TerrainLooks.Ground(material);
                 // A ground and its open-air kind are one material (decision 0072): one salt, one kind for the details.
+                ushort texture = TerrainLooks.Texture(material);
                 material = TerrainLooks.Material(material);
                 if (water != null && material == own)
                 {
@@ -301,7 +306,7 @@ public static partial class TerrainPainter
                     }
                 }
                 int inShadow = walls == 0 ? 0 : Shadow(lx, ly, walls, wx, wy);
-                if (look.Fringe && depth < BladeTip && inShadow == 0)
+                if (look.Fringe && !grassy && depth < BladeTip && inShadow == 0)
                 {
                     // The outermost pixel of a ground that ends in blades: a lit tip where the lower ground lies towards
                     // the light, the blade's shaded underside where it hangs over ground away from it.
@@ -313,7 +318,7 @@ public static partial class TerrainPainter
                 // In the shade of blades that hang over this ground (water has its own line there).
                 if (material == own && bladeShade > dark && water == null) dark = bladeShade;
                 pixels[at] = dark != 0 ? Pack(dark == 1 ? look.Edge : dark == 2 ? look.Shadow : look.DeepShadow)
-                    : look.Bare > 0 && Earth(a, look, material, wx, wy) is { } earth ? earth : GroundColour(look, material, wx, wy);
+                    : look.Bare > 0 && Earth(a, look, texture, wx, wy) is { } earth ? earth : GroundColour(look, texture, wx, wy);
                 what[ly * whatStride + lx] = dark != 0 ? (ushort)(material | Shaded) : material;
             }
         }
@@ -374,9 +379,9 @@ public static partial class TerrainPainter
             if (swath + dither > 255 - look.Swaths / 2 + 8) body++;
             else if (swath - dither < look.Swaths / 2 - 8) body--;
         }
-        // What grass alone has (TerrainPainter.Grass.cs): blotches, clover, flecks. Nothing for any other ground. (Bare
+        // What grass alone has (TerrainPainter.Grass.cs): blotches and clover. Nothing for any other ground. (Bare
         // earth showing through it is asked first, by whoever has the tiles: Earth.)
-        if (look.Clover != null || look.Blotches > 0 || look.Flecks > 0)
+        if (look.Clover != null || look.Blotches > 0)
         {
             if (Grass(look, kind, wx, wy, ref body, out _) is { } grown) return grown;
         }
@@ -410,6 +415,8 @@ public static partial class TerrainPainter
     // Cracks and stones on plain ground, and rubble at the foot of a wall's face. A detail belongs to a tile
     // and may reach into the tiles east and south of it, so tiles a step north and west of the rectangle are
     // gone through too.
+    // A detail lies on bare earth as on the grass round it (earth is of grass's material): a tuft or two breaks a patch,
+    // which is meant (review 1, N6).
     static void Details(in Around a, int tx0, int ty0, int tx1, int ty1, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
     {
         int wide = (tx1 - tx0 + 1) * TS, high = (ty1 - ty0 + 1) * TS;

@@ -36,43 +36,55 @@ public static partial class ObjectArt
     /// <summary>The broad tree's picture: so wide and high, its trunk's foot at the middle of the bottom.</summary>
     public const int BroadWidth = 76, BroadHeight = 80;
 
-    // The lumps of the first two designs of the broad tree, back to front, in a picture of 76 by 80: the plan's seeds.
+    // The crowns the broad tree's designs are grown from, back to front, in a picture of 76 by 80, as the owner's
+    // three: a dome (their tree a), a wide crown (b) and a crown in tiers, narrow at its top (c).
     static readonly Lump[][] BroadSeeds =
     [
         [new(38, 17, 12, 10), new(22, 23, 12, 10), new(54, 24, 12, 10), new(12, 35, 10, 9), new(37, 32, 13, 10), new(62, 36, 10, 9),
          new(24, 44, 12, 9), new(51, 45, 12, 9), new(12, 49, 8, 7), new(37, 51, 12, 8), new(63, 50, 8, 7)],
-        [new(34, 16, 12, 10), new(51, 20, 11, 10), new(19, 24, 12, 10), new(62, 32, 10, 9), new(37, 31, 13, 10), new(11, 37, 9, 9),
-         new(51, 43, 12, 9), new(25, 44, 12, 9), new(64, 48, 8, 7), new(13, 50, 8, 7), new(38, 52, 12, 8)],
+        [new(34, 20, 12, 9), new(52, 23, 11, 9), new(18, 27, 12, 9), new(63, 33, 10, 8), new(37, 33, 13, 9), new(10, 38, 9, 8),
+         new(52, 43, 12, 8), new(24, 44, 12, 8), new(65, 46, 8, 7), new(11, 49, 8, 6), new(38, 50, 12, 7)],
+        [new(38, 13, 10, 9), new(28, 23, 10, 9), new(48, 24, 10, 9), new(18, 35, 10, 9), new(38, 34, 12, 9), new(58, 36, 10, 9),
+         new(26, 46, 11, 8), new(50, 47, 11, 8), new(13, 48, 7, 6), new(38, 52, 11, 7), new(63, 49, 7, 6)],
+    ];
+
+    // A design of the broad tree: the crown it is grown from, whether that is laid the other way round across, how
+    // much broader and deeper it is drawn, and how far its crown is lifted off the fork, so that no two designs are
+    // one silhouette (review 1, S2).
+    static readonly (int Seed, bool Turned, double Across, double Down, int Lift)[] BroadDesigns =
+    [
+        (0, false, 1.00, 0.86, 2), (1, false, 1.02, 0.92, 9), (2, false, 0.96, 1.04, 3),
+        (1, true, 0.90, 1.10, 2), (2, true, 1.04, 0.90, 7), (0, true, 0.86, 1.06, 4),
     ];
 
     /// <summary>
-    /// The lumps of a design of the broad tree, back to front. The first two are the proven ones; the rest are grown
-    /// from them, so each is a whole crown with no gap in it: one of the two laid the other way round across (the light
-    /// is worked out afresh, so nothing is mirrored), drawn a little taller or broader, and every lump moved and made a
-    /// little larger or smaller by the design.
+    /// The lumps of a design of the broad tree, back to front. Each is grown from one of three whole crowns, so none has
+    /// a gap in it: laid as it is or the other way round across (the light is worked out afresh, so nothing is
+    /// mirrored), drawn broader or deeper, lifted more or less off the fork, and every lump moved and made a little
+    /// larger or smaller by the design.
     /// </summary>
     public static Lump[] BroadLumps(int design)
     {
         design %= LeafTreeDesigns;
-        Lump[] seed = BroadSeeds[design % BroadSeeds.Length];
-        if (design < BroadSeeds.Length) return seed;
+        (int from, bool turned, double across, double down, int lift) = BroadDesigns[design];
+        Lump[] seed = BroadSeeds[from];
         int salt = 0xC0A0 + design * 31;
-        bool turned = design < 2 * BroadSeeds.Length;
-        // Across by 0.94 to 1.04 and down by 0.96 to 1.06 of the seed, about the crown's own middle.
-        double across = 0.94 + Hash.Below(design, 1, salt, 6) * 0.02, down = 0.96 + Hash.Below(design, 2, salt, 6) * 0.02;
-        double middleX = BroadWidth / 2.0, middleY = seed.Average(l => l.Y), foot = seed.Max(l => l.Y + l.Ry);
+        double middleX = BroadWidth / 2.0, foot = seed.Max(l => l.Y + l.Ry);
         var lumps = new Lump[seed.Length];
         for (int i = 0; i < seed.Length; i++)
         {
             uint h = Hash.Bits(i, design, salt);
             double x = turned ? 2 * middleX - seed[i].X : seed[i].X;
-            lumps[i] = new Lump(middleX + (x - middleX) * across + (int)(h & 7) % 5 - 2, middleY + (seed[i].Y - middleY) * down + (int)(h >> 3 & 7) % 5 - 2,
-                seed[i].Rx + (int)(h >> 6 & 3) % 3 - 1, seed[i].Ry + ((h >> 8 & 3) == 0 ? 1 : 0));
+            // Moved by up to a pixel either way, evenly; its radius across a pixel more or less.
+            lumps[i] = new Lump(middleX + (x - middleX) * across + (int)(h % 3) - 1, foot + (seed[i].Y - foot) * down + (int)(h >> 4) % 3 - 1,
+                seed[i].Rx * (across + 1) / 2 + (int)(h >> 8) % 3 - 1, seed[i].Ry * (down + 1) / 2);
         }
-        // Its underside where the seed's was, so the trunk shows as much.
-        double shift = foot - lumps.Max(l => l.Y + l.Ry);
+        // Its underside where the seed's was, less the design's lift, so the fork shows as much as the design says; its
+        // top never off the picture.
+        double shift = foot - lift - lumps.Max(l => l.Y + l.Ry), top = lumps.Min(l => l.Y - l.Ry * 1.1) + shift;
+        if (top < 1) shift += 1 - top;
         // And no wider than four tiles and a little: a lump that would reach past is moved in.
-        return [.. lumps.Select(l => l with { X = Math.Clamp(l.X, 3.5 + l.Rx, BroadWidth - 3.5 - l.Rx), Y = l.Y + shift })];
+        return [.. lumps.Select(l => l with { X = Math.Clamp(l.X, 2.5 + l.Rx, BroadWidth - 2.5 - l.Rx), Y = l.Y + shift })];
     }
 
     // The ways a lump's rosette is turned: by none, 15 and 30 degrees, as a cosine and a sine each.
@@ -99,7 +111,9 @@ public static partial class ObjectArt
         {
             Lump lump = lumps[m];
             double cx = lump.X + sway;
-            double stands = -(0.55 * (lump.X - midX) / halfX + 0.83 * (lump.Y - midY) / halfY) * 0.15;
+            // The crown as a whole is lit from above and a little from the left: its top lumps a tone brighter, its
+            // lowest a tone darker, as the owner's tiered tree glows at its top and sinks to blue-green below.
+            double stands = -(0.35 * (lump.X - midX) / halfX + 0.94 * (lump.Y - midY) / halfY) * 0.24;
             // A lump is a rosette of eight leaves round a lit middle, turned one of three ways so that no two lumps
             // side by side point alike, each leaf its own length.
             (double turnC, double turnS) = Turns[Hash.Below(m, 0, salt, Turns.Length)];
@@ -131,13 +145,18 @@ public static partial class ObjectArt
                     // lumps because every one goes from lime to deep green, not because the top of the tree is pale.
                     double lit = -(0.45 * nx + 0.80 * ny) * 0.80 + 0.5 * z + stands;
                     int t = lit > 0.90 ? 6 : lit > 0.72 ? 5 : lit > 0.64 ? 4 : lit > 0.30 ? 3 : lit > 0.06 ? 2 : 1;
-                    // Leaves: the crease between two is a tone down, away from the lump's middle; and here and there a
-                    // cell of three pixels by three is a tone up (the palest a glint in the sun), so the mass reads as
-                    // leaves and not as cloth.
-                    int cell = Hash.Below((x - sway + 64 + ((y + 64) / 3 & 1) * 2) / 3, (y + 64) / 3, salt + 3 + m, 100);
+                    // Leaves: the crease between two of the rosette's is a tone down, away from the lump's middle.
+                    // And the mass is leaves, laid like scales four pixels by three, each row moved two across: a leaf's
+                    // upper left is a tone up and its lower right a tone down, one leaf in four lit all over and one in
+                    // six in shade. So a cap of light is several pale leaf shapes with a toothed edge, not one flat
+                    // band, and a lump is never smooth (review 1, S9).
+                    int ly = y + 64 + m * 5, row = ly / 3, lx = x - sway + 64 + m * 3 + (row & 1) * 2, u = lx & 3, v = ly % 3;
+                    int leafy = Hash.Below(lx >> 2, row, salt + 3 + m, 12);
+                    int turn = (v == 0 && u is 1 or 2) || (v == 1 && u == 0) ? 1 : (v == 1 && u == 3) || (v == 2 && u is 1 or 2) ? -1 : 0;
                     if (across > 0.74 && r > 0.42 && t >= 2) t--;
-                    else if (t >= 2 && cell < 14) t = Math.Min(6, t + 1);
-                    else if (t >= 3 && cell > 86) t--;
+                    else if (t >= 2 && leafy < 3) t = Math.Min(6, t + (turn < 0 ? 0 : 1));
+                    else if (t >= 3 && leafy < 5) t -= turn > 0 ? 0 : 1;
+                    else if (t >= 2) t = Math.Clamp(t + turn, 2, 6);
                     // Its underside is in its own shade.
                     if (ny > 0.05 && r > edge - 0.16) t = 0;
                     else if (ny > 0.05 && r > edge - 0.32) t = Math.Min(t, 1);
@@ -237,15 +256,17 @@ public static partial class ObjectArt
                 into.SetPixel(px, y, bark[t]);
             }
         }
-        // Root fingers: two either side, stepping out and down from the flare, lit on the left.
+        // Roots: a wedge either side, running out from the flare along the ground and tapering from three pixels high
+        // to one, lit on the left; and a shorter one under each (review 1: lines a pixel thick read as a spider's legs).
         int reach = flare / 2;
-        foreach ((int side, int from, int length) in new[] { (-1, 4, 7), (-1, 1, 5), (1, 4, 8), (1, 1, 5) })
+        foreach ((int side, int length, int high) in new[] { (-1, 8, 3), (1, 9, 3) })
         {
             for (int k = 0; k < length; k++)
             {
-                int px = footX + side * (reach + k) - (side > 0 ? 1 : 0), py = Math.Min(bottom, bottom - from + (k + 1) / 2);
-                into.SetPixel(px, py, bark[side < 0 ? (k == length - 1 ? 2 : 3) : (k == length - 1 ? 0 : 1)]);
-                if (py < bottom && k < length - 1) into.SetPixel(px, py + 1, bark[side < 0 ? 1 : 0]);
+                int px = footX + side * (reach + k) - (side > 0 ? 1 : 0), rows = Math.Max(1, high - k * high / length);
+                if (px < 0 || px >= into.Width) continue;
+                for (int j = 0; j < rows; j++)
+                    into.SetPixel(px, bottom - j, bark[j == rows - 1 ? (side < 0 ? 3 : 2) : side < 0 ? 2 : j == 0 ? 0 : 1]);
             }
         }
         return X(top);
@@ -277,9 +298,10 @@ public static partial class ObjectArt
         for (int x = left; x <= right; x++)
         {
             int blade = Hash.Below(x, 0, salt, 10);
-            if (blade >= 6 || x < 0 || x >= into.Width) continue;
-            into.SetPixel(x, bottom, m[4]);
-            if (blade < 3 && bottom > 0) into.SetPixel(x, bottom - 1, m[5]);
+            // Few, and in the grass's lower tones: the foot of a tree is in its own shade, not behind a bright stripe.
+            if (blade >= 3 || x < 0 || x >= into.Width) continue;
+            into.SetPixel(x, bottom, m[2]);
+            if (blade == 0 && bottom > 0) into.SetPixel(x, bottom - 1, m[3]);
         }
     }
 
@@ -298,10 +320,11 @@ public static partial class ObjectArt
         int lean = Hash.Below(design, 5, salt, 7) - 3, flare = 24 + Hash.Below(design, 6, salt, 5);
         double top = PaintTrunk(colour, foot, bottom, under - 4, lean, 12, flare, Palette.Bark, salt);
         // It forks under the crown: a bough up and out to either side and one between, into the crown's lowest lumps.
-        PaintBough(colour, top - 3, under + 9, top - 19, under - 7, 5, Palette.Bark);
-        PaintBough(colour, top + 3, under + 8, top + 18, under - 7, 5, Palette.Bark);
-        PaintBough(colour, top + (design % 2 == 0 ? 1 : -1), under + 5, top + (design % 2 == 0 ? 6 : -7), under - 8, 4, Palette.Bark);
-        PaintFootGrass(colour, foot - flare / 2 - 4, foot + flare / 2 + 4, bottom, salt + 7);
+        // The fork begins well under the crown, so the boughs are seen going up into it.
+        PaintBough(colour, top - 3, under + 13, top - 20, under - 5, 5, Palette.Bark);
+        PaintBough(colour, top + 3, under + 12, top + 19, under - 5, 5, Palette.Bark);
+        PaintBough(colour, top + (design % 2 == 0 ? 1 : -1), under + 8, top + (design % 2 == 0 ? 6 : -7), under - 8, 4, Palette.Bark);
+        PaintFootGrass(colour, foot - flare / 2 - 10, foot + flare / 2 + 10, bottom, salt + 7);
         PaintCrown(colour, lumps, frame - 1, Palette.Canopy, salt);
         return new Picture(colour, foot, BroadHeight + 2) { ShadowWidth = 62, ShadowHeight = 22, ShadowTone = Shade };
     }

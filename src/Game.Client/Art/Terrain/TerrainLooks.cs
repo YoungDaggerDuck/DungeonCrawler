@@ -88,7 +88,7 @@ public static class TerrainLooks
             Decals = SiltDecals(),
         },
         // Grass, as the owner drew it (decision 0079, docs/art/style.md): the warm rich green of their second picture, clover
-        // in drifts of clumps from their first, small dark blotches, a few flecks of tiny bloom, a little bare earth showing through, and an
+        // in drifts of clumps from their first, small dark blotches, a little bare earth showing through, and an
         // edge of blades where it meets lower ground. One grass in the world: the glade's, the grove's and the skywell's
         // are this too.
         [Tiles.Grass] = Grass(GrassBare, GrassDecals(), 130),
@@ -100,15 +100,14 @@ public static class TerrainLooks
     /// How much bare earth shows through grass: more where the day does not reach (the fringe of a place, where the
     /// grass thins) than under the sky. It is the one thing in which grass and grass under the sky differ.
     /// </summary>
-    public const int GrassBare = 640, SkyGrassBare = 50;
+    public const int GrassBare = 230, SkyGrassBare = 40;
 
     static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
     {
         Tones = Palette.Meadow[1..5],
         Edge = Rgba.Hex("#336c31"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
-        Grain = 28, Patches = 0, Swaths = 130, SwathShift = 6, Blades = 22, Blotches = 120,
+        Grain = 44, Patches = 0, Swaths = 130, SwathShift = 6, Blades = 44, Blotches = 120,
         Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 106, Thickens = 8, Most = 220, Gaps = 130 },
-        Flecks = 2, FleckTones = [Palette.Daisy[1], Palette.Buttercup[2], Palette.Rose[2], Palette.Spire[3]],
         Fringe = true,
         Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],
         Decals = decals, DecalTiles = decalTiles,
@@ -169,7 +168,7 @@ public static class TerrainLooks
         {
             // Rock with turf on its top: a face of moss-grown rock, and the stones of its top in the leaf's greens, darker
             // than the grass and the loam beside it. Laid only by the turfed edge of a place, the owner's to choose.
-            Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#303b25"), Light = Rgba.Hex("#343f28"), Glint = Rgba.Hex("#39452b"),
+            Crack = Rgba.Hex("#1b2219"), Shade = Rgba.Hex("#28321f"), Mid = Rgba.Hex("#2b3522"), Light = Rgba.Hex("#2f3a25"), Glint = Rgba.Hex("#343f28"),
             RimDark = Rgba.Hex("#24452c"), RimLight = Rgba.Hex("#2d5834"),
             Rubble = Rgba.Hex("#5f7a48"),
         },
@@ -178,6 +177,7 @@ public static class TerrainLooks
     static readonly GroundLook?[] groundById = new GroundLook?[Tiles.Count];
     static readonly WallLook?[] wallById = new WallLook?[Tiles.Count];
     static readonly ushort[] materialById = new ushort[Tiles.Count];
+    static readonly ushort[] textureById = new ushort[Tiles.Count];
 
     static TerrainLooks()
     {
@@ -189,7 +189,17 @@ public static class TerrainLooks
             materialById[sky] = of;
         }
         foreach (var (kind, look) in walls) wallById[kind] = look;
+        for (int i = 0; i < textureById.Length; i++) textureById[i] = materialById[i];
+        // Grass strewn with fallen petals is the grass itself under them (review 1, S6).
+        textureById[Tiles.SkyPetalfall] = Tiles.Grass;
     }
+
+    /// <summary>
+    /// The material a ground's body is textured as: its own, but for a ground that is another with its own details over
+    /// it (fallen petals on grass), whose swaths, clover, blotches and earth run on from the other's across the line
+    /// between them. Its details stay its own material's (Material).
+    /// </summary>
+    public static ushort Texture(ushort kind) => textureById[kind];
 
     /// <summary>
     /// The tile a ground's look is first of: itself, or for a ground open to the sky that is another's open-air kind,

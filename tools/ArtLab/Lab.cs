@@ -52,6 +52,12 @@ public static class Lab
         var readings = new List<Reading>();
         foreach (Subject subject in references)
         {
+            // A kind of the owner's group gives ours its targets, so only a part of the owner's own pictures may be of
+            // one: a study part of such a kind would pull ours towards another's work without a match naming it
+            // (review 1, S8).
+            if (subject.Kind.StartsWith("owner-", StringComparison.Ordinal) && !subject.MayBeFollowedClosely)
+                throw new InvalidOperationException($"The reference part '{subject.Name}' is of the kind '{subject.Kind}', but its picture may not be followed closely: " +
+                    "only a part of the owner's own art may be a target for ours (decision 0077).");
             foreach (Measure measure in Measures.For(subject))
             {
                 if (measure.Of(subject) is not { } value) continue;

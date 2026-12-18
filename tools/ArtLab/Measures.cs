@@ -57,7 +57,7 @@ public static partial class Measures
 
         // The owner's own pictures of a meadow (decision 0077). A screen of ours is of the kind 'owner-scene', so its
         // targets for the four measures above come from the owner's two screens alone.
-        new("texture-scale", "pixels", "How far along a stretch of grass its brightness stays like itself: the distance at which its likeness to itself moved along falls to a half. Clover in leaves and drifts is like itself further than grain is.", OwnerGrass, false, TextureScale),
+        new("texture-scale", "pixels", "How far along a stretch of grass its brightness stays like itself: the distance at which its likeness to itself moved along falls to a half. Clover in leaves and drifts is like itself further than grain is. Shown: it is scored as the match texture-off, ours against the part whose form we follow, since any span wide enough for all three of the owner's stretches takes noise too.", OwnerGrass, false, TextureScale) { Sense = Sense.Shown },
         new("grain", "%", "As for a floor: how much a pixel differs in brightness from the four beside it. Shown, never scored: the owner's pictures have no pixel grid to take it from.", OwnerGrass, true, Grain) { Sense = Sense.Shown },
         new("repeat", "%", "As for a floor: how much more the grass looks like itself moved one tile along. Shown; a rule holds it down.", OwnerGrass, true, Repeat) { Sense = Sense.Shown },
         new("canopy-share", "%", "The share of a screen that is the dark and middle greens of trees and bushes: a green under 45 per cent bright. Shown: are there as many trees on a screen of ours as of the owner's?", OwnerScenes, false, CanopyShare) { Sense = Sense.Shown },
