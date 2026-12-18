@@ -53,11 +53,11 @@ public static partial class Report
             sheet.Add("every design of ours, at the game's size", Strip(designs), 1);
             sheet.Add("and three times", Strip(designs), 3);
         }
-        Subject[] waiting = [.. parts.Where(p => p.Kind is "owner-thing" or "owner-grass" && !result.Ours.Any(o => o.Against == p.Name))];
+        Subject[] waiting = [.. parts.Where(p => p.Kind is "owner-thing" or "owner-grass" or "owner-water" && !result.Ours.Any(o => o.Against == p.Name))];
         if (waiting.Length > 0) sheet.Heading("THE OWNER'S, WITH NOTHING OF OURS BESIDE IT YET");
         foreach (Subject part in waiting) sheet.Add(part.Name["owner-".Length..], part.Picture, 4);
-        sheet.Heading("THE OWNER'S POND AND EDGES, SHOWN FOR THE WORK TO COME");
-        foreach (Subject part in parts.Where(p => p.Kind is "owner-water" or "owner-edge")) sheet.Add(part.Name["owner-".Length..], part.Picture, 4);
+        sheet.Heading("THE OWNER'S EDGES, SHOWN FOR THE WORK TO COME");
+        foreach (Subject part in parts.Where(p => p.Kind is "owner-edge")) sheet.Add(part.Name["owner-".Length..], part.Picture, 4);
         return sheet.Paint();
     }
 

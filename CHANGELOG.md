@@ -64,6 +64,13 @@ What each change added, newest first. Kept up to date with each change.
   wide shallow pool of teal water with a cut of earth under its north bank, lily pads on it, reeds and a few stones at
   its bank. Feet stop at it and a shot crosses it; its water laps. Reeds and the fanleaf are pulled by hand and grow
   back, so every plant a natural place strews can now be taken, but for the lily and the pads on water.
+- **A round pool and cleaner grass** (art rounds 21 and 22): the pool's shore is drawn round across its tiles, with no
+  pale rim; pads are round and lie in groups; the grass's darks are lifted and its clover catches a lime light.
+- **The meadow's light** (step 13, decision 0085, generation version 84), after the owner's study: the day dims to a
+  deep green under an opening's rim and lies in pools that pass; a tree's shade is dappled with flecks of sun that
+  stir with its crown; the rays at a rim are long shafts, each landing in a warm pool with motes drifting in it; and
+  amber caps glow warm on the dim grass round a meadow. Each is a line in `Look` or `Daylight`. The lab has a new
+  sheet, `light.png`.
 
 ### Milestone 16: natural places (built; in review)
 

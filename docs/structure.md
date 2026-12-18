@@ -238,6 +238,7 @@ handful of pixels by a hash, in tones of `TerrainPainter.FlatRamps` alone (`Obje
 A thing that lies over several tiles is painted whole into one canvas and cut at the tile lines, a kind a piece, each
 piece anchored on its own tile and its design taken from the place of the thing's west end (`ObjectArt.Logs.cs`,
 `TileKind.Piece`, decision 0084).
+Shown by: `src/Game.Client/Art/ObjectArt.Crowns.cs`, `ObjectArt.Logs.cs`, `tests/Game/MeadowArtTests.cs`, decisions 0078 and 0084.
 
 ### A part of a place with a generator of its own
 
@@ -245,7 +246,6 @@ What a ringed place holds beside its bands (the meadow's pool, `RingedRule.Pool`
 place's nature and a name (`Parts.Pool`), every number drawn before anything is decided, after the doors and before the
 strewing. So adding such a part moves no lobe, door or line of any place, and a line may be strewn on it or beside it.
 Shown by: `src/Game.Sim/Gen/Forms/Ringed.cs` (`Pool`), `Content/RingPool.cs`, `tests/Game/PoolTests.cs`, decision 0081.
-Shown by: `src/Game.Client/Art/ObjectArt.Crowns.cs`, `tests/Game/MeadowArtTests.cs`, decision 0078.
 
 ### Baked, and equal to made fresh
 

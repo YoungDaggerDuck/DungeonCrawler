@@ -107,10 +107,15 @@ are after steps 3, 6, 12 and 15, and the end.
 - **Step 12, the pool** (decision 0081, version 83): `RingPool`, `Ringed.Pool`, `pool-water` (`&`), `lily-pads`,
   `WaterLook.Cut`, `Palette.Pool`, `Bank`, `Pad`; reeds and the fanleaf taken (`cut-reeds`, `cut-fanleaf`); `PoolTests`.
   **Review point 3.** Unsure: the pool's shore is squarer than the owner's.
+- **Art rounds 21 and 22** (the lead and review 3): the pool's shore round, pads in groups, lime clover.
+- **Review 3** (`review-3.md`, answered in `answers-3.md`).
+- **Step 13, the meadow's light** (decision 0085, version 84): green shade, the day in pools, dappled shade, shafts
+  with pools and motes, `amber-caps`; `MeadowLightTests`; the lab's `light.png`. Not built: `shade-hue`, the study's
+  five parts.
 
 ## Next
 
-Steps 13 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
+Steps 14 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
 
 ## Figures written down
 

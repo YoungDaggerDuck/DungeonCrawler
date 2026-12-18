@@ -23,6 +23,12 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// </summary>
     public int Thins { get; init; }
 
+    /// <summary>
+    /// True for a tree, whose shadow is the dappled shade of its crown (decision 0085): lumpy at its edge, with flecks of
+    /// sun in it that stir as the crown sways, lying to the lower right of its foot.
+    /// </summary>
+    public bool Dappled { get; init; }
+
     /// <summary>The tone of its shadow, if it is not the ink's: a tree's shade on grass is a deep green.</summary>
     public Rgba? ShadowTone { get; init; }
 

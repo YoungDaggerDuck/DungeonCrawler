@@ -13,6 +13,7 @@
 //
 // The library belongs to the window and holds only what can be painted again, so it can be thrown away whole.
 
+using Engine;
 using Engine.Graphics;
 
 namespace Game.Art;
@@ -28,12 +29,16 @@ public sealed class ArtLibrary
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<(int Width, int Height, Rgba Tone), PixelCanvas> shadows = [];
     readonly Dictionary<(int Radius, Rgba Colour), PixelCanvas> halos = [];
+    readonly Dictionary<(int Width, int Height, int Stir), PixelCanvas> shades = [];
+    readonly Dictionary<(int Wide, int High, Rgba Colour), PixelCanvas> pools = [];
+    PixelCanvas? mote;
     readonly PixelCanvas[] petals = [.. Enumerable.Range(0, ObjectArt.PetalLooks).Select(ObjectArt.Petal)];
     readonly Dictionary<(int Length, int Width, Rgba Colour), PixelCanvas> rays = [];
     readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
-    /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
     readonly Dictionary<(ushort Kind, int Frame), PixelCanvas> thinned = [];
+
+    /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
 
     public int Painted { get; private set; }
 
@@ -219,6 +224,83 @@ public sealed class ArtLibrary
             Painted++;
         }
         return picture;
+    }
+
+    /// <summary>The deep green of a tree's shade on the ground (decision 0085).</summary>
+    public static readonly Rgba ShadeGreen = Rgba.Hex("#123a1c");
+
+    /// <summary>The size of a cell of a tree's shade that may be a fleck of sun, and one cell in so many is.</summary>
+    public const int FleckWide = 3, FleckHigh = 2, FleckOneIn = 6;
+
+    /// <summary>
+    /// The dappled shade under a tree (decision 0085): so wide and high, in a deep green at two strengths with a
+    /// checked edge between them, its outline lumpy as a crown's is, and one cell in six of it a hole where the sun
+    /// comes through. `stir` is which of its stirrings it is: the holes of one differ from another's, so that drawn by
+    /// the crown's sway the shade stirs as the crown does.
+    /// </summary>
+    public PixelCanvas Shade(int width, int height, int stir)
+    {
+        if (!shades.TryGetValue((width, height, stir), out PixelCanvas? picture))
+        {
+            picture = new PixelCanvas(width, height);
+            double cx = width / 2.0, cy = height / 2.0;
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    // Lumps along its edge: the outline moves in and out by a lattice, some five pixels to a lump.
+                    double dx = (x + 0.5 - cx) / cx, dy = (y + 0.5 - cy) / cy;
+                    double d = dx * dx + dy * dy + (Noise.Lattice(x, y * 2, 2, 0x5AD + width) - 128) / 700.0;
+                    if (d > 1) continue;
+                    // A fleck of sun: a whole cell left open, by a hash of the cell and the stirring; never at the very middle.
+                    int fx = x / FleckWide, fy = y / FleckHigh;
+                    if (d > 0.08 && Hash.Below(fx + stir * 31, fy + stir * 17, 0x5AE + width, FleckOneIn) == 0) continue;
+                    double level = d < 0.4 ? 2 : d < 0.55 ? 1.5 : 1;
+                    int step = level == 1.5 ? ((x + y) % 2 == 0 ? 2 : 1) : (int)level;
+                    picture.SetPixel(x, y, ShadeGreen.WithAlpha((byte)(step == 2 ? 120 : 70)));
+                }
+            shades[(width, height, stir)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>
+    /// A pool of light on the ground where a ray lands (decision 0085): a soft oval in the sun's colour, to be added
+    /// with Lighter, in steps with a checked edge between them as a halo is.
+    /// </summary>
+    public PixelCanvas Pool(int wide, int high, Rgba colour)
+    {
+        if (!pools.TryGetValue((wide, high, colour), out PixelCanvas? picture))
+        {
+            picture = new PixelCanvas(wide, high);
+            const int steps = 4, peak = 44;
+            for (int y = 0; y < high; y++)
+                for (int x = 0; x < wide; x++)
+                {
+                    double dx = (x + 0.5 - wide / 2.0) / (wide / 2.0), dy = (y + 0.5 - high / 2.0) / (high / 2.0), d = Math.Sqrt(dx * dx + dy * dy);
+                    if (d >= 1) continue;
+                    double level = (1 - d) * (1 - d) * steps * 1.6;
+                    int step = (int)level;
+                    if (level - step > 0.5 && (x + y) % 2 == 0) step++;
+                    int alpha = Math.Min(steps, step) * peak / steps;
+                    if (alpha > 0) picture.SetPixel(x, y, colour.WithAlpha((byte)alpha));
+                }
+            pools[(wide, high, colour)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A mote of light in a ray (decision 0085): one art pixel of a warm white, to be added with Lighter.</summary>
+    public PixelCanvas Mote()
+    {
+        if (mote == null)
+        {
+            mote = new PixelCanvas(1, 1);
+            mote.SetPixel(0, 0, new Rgba(255, 244, 200));
+            Painted++;
+        }
+        return mote;
     }
 
     /// <summary>

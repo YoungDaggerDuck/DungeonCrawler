@@ -17,6 +17,7 @@ using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
 using Game.Gen;
+using Game.Worlds;
 using Game.Rendering;
 
 namespace ArtLab;
@@ -76,6 +77,27 @@ public static partial class Subjects
     static int PictureOf(ushort kind, int design) =>
         design % ObjectArt.Designs(kind) * ObjectArt.Mirrors(kind) * ObjectArt.Frames(kind) + (ObjectArt.Sways(kind) ? 1 : 0);
 
+    // Our pool in its meadow, as painted: sky grass with a pool of two lobes in it, pads on its middle and reeds at its
+    // bank; the part so wide and high about the pool's north bank (a part named for the bank), or about its middle.
+    static PixelCanvas PoolPatch(string name, int width, int height, ArtLibrary art)
+    {
+        string[] rows = [.. Enumerable.Repeat(new string('^', 28), 20)];
+        string[] pool = ["..&&&&&&&....", ".&&&&&&&&&&&.", "&&&&&&&&&&&&&", ".&&&&&&&&&&&.", "...&&&&&&&..."];
+        for (int y = 0; y < pool.Length; y++)
+            rows[7 + y] = rows[7 + y][..7] + pool[y].Replace('.', '^') + rows[7 + y][20..];
+        World world = Map(rows);
+        foreach ((int x, int y) in new[] { (11, 9), (12, 9), (15, 9), (16, 10), (12, 10) }) world.SetTile(TileLayer.Object, x, y, Tiles.LilyPads);
+        var ground = new PixelCanvas(28 * TS, 20 * TS);
+        TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 27, 19);
+        foreach ((int x, int y) in new[] { (8, 7), (19, 8), (9, 11) })
+        {
+            Picture reeds = art.Object(Tiles.Reeds);
+            ground.DrawImage(reeds.Colour, x * TS + TS / 2 - reeds.OriginX, (y + 1) * TS - reeds.OriginY);
+        }
+        int cx = 13 * TS + TS / 2, cy = name.Contains("bank", StringComparison.Ordinal) ? 7 * TS + 6 : 9 * TS + TS / 2;
+        return Part(ground, cx - width / 2, cy - height / 2, width, height);
+    }
+
     // A stretch of our grass under the sky, as painted: so wide and high, from a place of its own by its name.
     static PixelCanvas GrassPatch(string name, int width, int height)
     {
@@ -125,6 +147,12 @@ public static partial class Subjects
                 PixelCanvas grass = GrassPatch(name, 160, 96);
                 subjects.Add(new Subject(name, "owner", "owner-grass", grass) { Ours = true, Lit = Under(grass, MeanDay), Against = part.Name });
             }
+            if (part.Kind == "owner-water")
+            {
+                // Our pool beside the owner's pond (review 3, S4): its bank, its middle with its pads, or the whole.
+                PixelCanvas pool = PoolPatch(name, part.Picture.Width, part.Picture.Height, art);
+                subjects.Add(new Subject(name, "owner", "owner-water", pool) { Ours = true, Lit = Under(pool, MeanDay), Against = part.Name });
+            }
             if (part.Kind != "owner-thing") continue;
             (string _, ushort kind, int design) = Beside.FirstOrDefault(b => b.Part == part.Name);
             if (kind == Tiles.None) continue;
@@ -138,7 +166,7 @@ public static partial class Subjects
 
     /// <summary>The parts of the owner's pictures that show a thing, or grass, and have nothing of ours beside them yet.</summary>
     public static List<string> NotYetPainted(IReadOnlyList<Subject> ours, IReadOnlyList<Subject> references) =>
-        [.. references.Where(r => r.Kind is "owner-thing" or "owner-grass" && !ours.Any(o => o.Against == r.Name)).Select(r => r.Name)];
+        [.. references.Where(r => r.Kind is "owner-thing" or "owner-grass" or "owner-water" && !ours.Any(o => o.Against == r.Name)).Select(r => r.Name)];
 
     /// <summary>Every design of the thing of ours that stands beside a part, each on our grass under the mean day; none if it is not painted yet.</summary>
     public static List<PixelCanvas> DesignsBeside(string part, ArtLibrary art)

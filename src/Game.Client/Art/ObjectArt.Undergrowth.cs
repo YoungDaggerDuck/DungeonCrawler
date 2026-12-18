@@ -112,20 +112,27 @@ public static partial class ObjectArt
     public static Picture Pebbles(int design)
     {
         design %= PebblesDesigns;
-        var colour = new PixelCanvas(14, 10);
+        var colour = new PixelCanvas(14, 11);
         Rgba[] st = Palette.Fieldstone;
-        int stones = 2 + design % 3, salt = 0x9EB + design * 5;
-        for (int i = 0; i < stones; i++)
+        // Rounded stones three to five pixels across, a group of two or three, each lit on its top and dark at its foot.
+        (int X, int Y, int Wide)[] stones = design switch
         {
-            uint h = Hash.Bits(i, design, salt);
-            int w = 3 + (int)(h % 3), hh = 2 + (int)(h >> 3) % 2;
-            int x0 = 1 + (int)((h >> 6) % (uint)(12 - w)) / stones + i * (12 - w) / stones, y0 = 1 + (int)((h >> 10) % (uint)(8 - hh));
-            for (int y = 0; y < hh; y++)
+            0 => [(1, 2, 5), (7, 5, 4)],
+            1 => [(2, 5, 4), (7, 2, 5), (10, 7, 3)],
+            2 => [(1, 4, 4), (6, 6, 5)],
+            3 => [(3, 1, 4), (8, 4, 4), (2, 6, 3)],
+            4 => [(2, 3, 5), (8, 6, 4)],
+            _ => [(1, 6, 4), (6, 2, 4), (10, 5, 3)],
+        };
+        foreach ((int x0, int y0, int w) in stones)
+        {
+            int high = w >= 5 ? 4 : 3;
+            for (int y = 0; y < high; y++)
                 for (int x = 0; x < w; x++)
                 {
-                    bool corner = (x == 0 || x == w - 1) && (y == 0 || y == hh - 1) && w > 3;
+                    bool corner = (x == 0 || x == w - 1) && (y == 0 || y == high - 1);
                     if (corner) continue;
-                    int t = y == hh - 1 || x == w - 1 ? 2 : y == 0 && x <= w / 2 ? 5 : x == 0 ? 4 : 3;
+                    int t = y == high - 1 ? 1 : x == w - 1 ? 2 : y == 0 ? 5 : x == 0 || y == 1 && x < w / 2 ? 4 : 3;
                     colour.SetPixel(x0 + x, y0 + y, st[t]);
                 }
         }
@@ -192,6 +199,48 @@ public static partial class ObjectArt
 
     /// <summary>What a fern pulled leaves (decision 0086): the stubs of its fronds, from which it grows back. It lies flat.</summary>
     public static Picture CutFern() => Stubble(Palette.Canopy, 11, 0xC0F);
+
+    /// <summary>How many designs amber caps have.</summary>
+    public const int AmberCapsDesigns = 3;
+
+    /// <summary>
+    /// Amber caps (decision 0085), one of AmberCapsDesigns: two or three small mushrooms whose caps glow a warm orange,
+    /// on pale stems. They lie flat within their tile and are a light: the caps are its glow, and a warm halo stands
+    /// over them. With Look.AmberCaps off they are plain mushrooms.
+    /// </summary>
+    public static Picture AmberCaps(int design)
+    {
+        design %= AmberCapsDesigns;
+        var colour = new PixelCanvas(15, 12);
+        var glow = new PixelCanvas(15, 12);
+        Rgba[] f = Palette.Flame, m = Palette.Mushroom;
+        (int X, int Wide, int Stem, int Up)[] caps = design switch
+        {
+            0 => [(5, 7, 4, 0), (11, 5, 2, 1)],
+            1 => [(9, 7, 3, 0), (4, 5, 3, 1), (13, 3, 1, 0)],
+            _ => [(4, 5, 2, 0), (9, 7, 4, 0), (13, 4, 2, 2)],
+        };
+        foreach ((int x, int wide, int stem, int up) in caps)
+        {
+            int bottom = 11 - up, high = Math.Max(2, wide * 3 / 5), top = bottom - stem - high + 1;
+            for (int y = 0; y < high; y++)
+            {
+                int half = (int)Math.Round(wide / 2.0 * Math.Sqrt(1 - (high - 1 - y) * (high - 1 - y) / (double)(high * high)));
+                for (int dx = -half; dx < Math.Max(1, half); dx++)
+                {
+                    Rgba tone = y == high - 1 ? f[2] : dx >= half - 1 ? f[3] : y == 0 || dx < -half / 3 ? f[5] : f[4];
+                    colour.SetPixel(x + dx, top + y, tone);
+                    if (y < high - 1) glow.SetPixel(x + dx, top + y, tone);
+                }
+            }
+            for (int y = bottom - stem + 1; y <= bottom; y++) colour.SetPixel(x, y, m[4]);
+        }
+        Picture flat = Flat(colour);
+        return new Picture(colour, flat.OriginX, flat.OriginY, glow);
+    }
+
+    /// <summary>What amber caps picked leave (decision 0085): their spawn, from which they fruit again. It lies flat.</summary>
+    public static Picture AmberSpawn() => MushroomSpawn();
 
     /// <summary>What reeds pulled leave (decision 0086): their stubble, from which they grow back. It lies flat.</summary>
     public static Picture CutReeds() => Stubble(Palette.Leaf, 9, 0xC13);

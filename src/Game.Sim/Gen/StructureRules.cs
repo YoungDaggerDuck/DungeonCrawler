@@ -305,6 +305,30 @@ public sealed class StructureRules
                     if (obj == Tiles.None || wall != Tiles.None || ground != onGround)
                         throw Refused($"{name} strews '{letter}', which is not an object on its band's own ground.");
                 }
+            // A stamp never closes in a tile of its own that feet stand on (review 3, N1): each such tile is joined to the
+            // stamp's edge through others, or the guard, which trusts a stamp ringed by ground, would keep it unreached.
+            if (rows.Length > 2 && rows[0].Length > 2)
+            {
+                int wide = rows[0].Length, high = rows.Length;
+                bool Stands(int x, int y) => !Tiles.Of(Meant(rows[y][x], "a thing strewn").Object).Blocks;
+                var joined = new bool[wide * high];
+                for (bool more = true; more;)
+                {
+                    more = false;
+                    for (int y = 0; y < high; y++)
+                        for (int x = 0; x < wide; x++)
+                        {
+                            if (joined[y * wide + x] || !Stands(x, y)) continue;
+                            bool edge = x == 0 || y == 0 || x == wide - 1 || y == high - 1;
+                            if (!edge && !joined[y * wide + x - 1] && !joined[y * wide + x + 1] && !joined[(y - 1) * wide + x] && !joined[(y + 1) * wide + x]) continue;
+                            joined[y * wide + x] = more = true;
+                        }
+                }
+                for (int y = 1; y < high - 1; y++)
+                    for (int x = 1; x < wide - 1; x++)
+                        if (Stands(x, y) && !joined[y * wide + x])
+                            throw Refused($"{name} strews '{strewn.Letter}' as a stamp that closes in a tile of its own that feet stand on.");
+            }
             bool count = strewn.OneIn == 0;
             if (strewn.OneIn < 0 || strewn.Most < 0 || strewn.Apart < 0 || (count && (strewn.Least < 0 || strewn.Most < strewn.Least || strewn.Most < 1)))
                 throw Refused($"{name} strews '{strewn.Letter}' one tile in so many, or a count from its least to its most, kept apart by 0 or more.");

@@ -63,7 +63,7 @@ public sealed class Scene(ArtLibrary art)
                 // pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
                 X = PlayerX, Y = PlayerY + player.Body.HalfH,
                 H = player.Striding && player.Stride >= 0.5 ? 1 : 0,
-                Order = 4, ShadowWidth = 10,
+                Order = WorldRenderer.PlayerOrder, ShadowWidth = 10,
             });
         }
 

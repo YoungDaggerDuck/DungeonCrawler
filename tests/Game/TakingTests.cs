@@ -163,6 +163,7 @@ public static class TakingTests
             (Tiles.TallGrass, Tiles.CutGrass, Items.None, 3, 6),
             (Tiles.Fern, Tiles.CutFern, Items.None, 3, 6),
             (Tiles.Mushrooms, Tiles.MushroomSpawn, Items.Mushroom, 6, 10),
+            (Tiles.AmberCaps, Tiles.AmberSpawn, Items.Mushroom, 6, 10),
             (Tiles.Reeds, Tiles.CutReeds, Items.None, 3, 6),
             (Tiles.Fanleaf, Tiles.CutFanleaf, Items.None, 3, 6),
         ];
@@ -359,7 +360,7 @@ public static class TakingTests
             Check.That(Growths.All.All(g => !g.Becomes.StartsWith("log-", StringComparison.Ordinal)), "No log comes back.");
         }
 
-        // Played: a stone pick held on the east piece takes the log, and feet walk where it lay.
+        // Played: a stone pick held on the west piece takes the log, and feet walk where it lay.
         Play held = Before(Tiles.LogWest, Items.StonePick);
         held.World.SetTile(TileLayer.Object, 5, 1, Tiles.LogMiddle);
         held.World.SetTile(TileLayer.Object, 6, 1, Tiles.LogEast);

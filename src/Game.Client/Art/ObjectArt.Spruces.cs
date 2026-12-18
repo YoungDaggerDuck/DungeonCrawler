@@ -107,7 +107,7 @@ public static partial class ObjectArt
         PaintTrunk(colour, foot, bottom, bottom - 9, 0, 5, 9, Palette.Bark, salt, flared: 4, root: 3);
         PaintFootGrass(colour, foot - 7, foot + 7, bottom, salt + 7);
         PaintSpruce(colour, foot, tip, bottom - 7, tiers, half, frame - 1, false, salt);
-        return new Picture(colour, foot, SpruceHeight + 2) { ShadowWidth = tall ? 36 : 26, ShadowHeight = tall ? 13 : 10, ShadowTone = Shade, Thins = bottom - 4 };
+        return new Picture(colour, foot, SpruceHeight + 2) { ShadowWidth = tall ? 36 : 26, ShadowHeight = tall ? 13 : 10, ShadowTone = Shade, Dappled = true, Thins = bottom - 4 };
     }
 
     /// <summary>
@@ -125,6 +125,6 @@ public static partial class ObjectArt
         // The young are a step lighter than the old: a brighter, bushier green, as the owner's are.
         Rgba[] young = [.. Palette.Needle[1..], Palette.Canopy[5]];
         PaintSpruce(colour, foot, squat ? 15 : 4 + design * 4, bottom - 4, squat ? 3 : 5 - design, squat ? 13 : 11 + design, frame - 1, squat, salt, young);
-        return new Picture(colour, foot, YoungSpruceHeight + 2) { ShadowWidth = 20, ShadowHeight = 8, ShadowTone = Shade };
+        return new Picture(colour, foot, YoungSpruceHeight + 2) { ShadowWidth = 20, ShadowHeight = 8, ShadowTone = Shade, Dappled = true };
     }
 }

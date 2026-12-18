@@ -50,6 +50,13 @@ public static class Overview
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
                 Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
                 if (p.ShadowWidth <= 0) continue;
+                if (p.Dappled)
+                {
+                    // A tree's dappled shade, where the renderer lays it (decision 0085).
+                    PixelCanvas shade = art.Shade(p.ShadowWidth, p.ShadowHigh, Hash.Below(obj.X, obj.Y, 0x5AF, 3));
+                    picture.DrawImage(shade, obj.X * TS + TS / 2 - shade.Width / 2 + shade.Width / 8 - originX, (obj.Y + 1) * TS - (p.OriginY - p.Height + shade.Height / 2 - 2) - originY);
+                    continue;
+                }
                 PixelCanvas shadow = art.Shadow(p);
                 picture.DrawImage(shadow, obj.X * TS + TS / 2 - shadow.Width / 2 - originX, (obj.Y + 1) * TS - (p.OriginY - p.Height + shadow.Height / 2) - originY);
             }

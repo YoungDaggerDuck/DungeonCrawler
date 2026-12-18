@@ -290,7 +290,7 @@ public static class NatureTests
         // In the tests' own places 'n' is silt; in the game's meadow and glade it is a young spruce, which blocks.
         // What is walked through or lies flat in the game's places (ferns, mushrooms, pebbles, leaf clumps, flowers of
         // every colour, blue spikes) stands with the grass.
-        string stands = string.Concat("maGnvIiq@FEMsKHxpURJV".Where(l => !blocks.Contains(l)));
+        string stands = string.Concat("maGnvIiq@FEMsKHxpURJVA".Where(l => !blocks.Contains(l)));
         int width = rows[0].Length, height = rows.Length, all = 0, reached = 0;
         var seen = new bool[width * height];
         var queue = new Queue<(int X, int Y)>();
@@ -441,6 +441,7 @@ public static class NatureTests
         Refused("A stamp of rows of two lengths", Dry(new RingStrewn { Letter = '1', On = 'a', Rows = ["123", "12"], Least = 1, Most = 1 }), "rows are of one length");
         Refused("A stamp that does not begin with its letter", Dry(new RingStrewn { Letter = '2', On = 'a', Rows = ["123"], Least = 1, Most = 1 }), "beginning with its own letter");
         Refused("A stamp with a letter of another band's ground", Dry(new RingStrewn { Letter = '1', On = 'a', Rows = ["1X3"], Least = 1, Most = 1 }), "not an object on its band's own ground");
+        Refused("A stamp that closes in a tile feet stand on", Dry(new RingStrewn { Letter = '1', On = 'a', Rows = ["121", "2v3", "131"], Least = 1, Most = 1 }), "closes in a tile of its own");
         Refused("A group whose most is under its least", Dry(new RingStrewn { Letter = 'u', On = 'a', Least = 1, Most = 2, GroupLeast = 3, GroupMost = 2 }), "in groups of 1 or more, its least first");
         Refused("At the water in a place with none", Dry(new RingStrewn { Letter = 'i', On = 'a', OneIn = 3, Where = RingWhere.AtWater }), "by the water, and has none");
         Refused("Off shore on a band that is not water", Wet(new RingStrewn { Letter = 'q', On = 'n', OneIn = 3, Where = RingWhere.OffShore }), "which is not water");

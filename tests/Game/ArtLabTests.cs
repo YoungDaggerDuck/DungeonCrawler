@@ -161,7 +161,7 @@ public static class ArtLabTests
             Check.That(NotYetPainted.Contains(part), $"The owner's part '{part}' has a thing of ours beside it (Subjects.Beside), or is on the list of those not yet painted.");
         foreach (string part in NotYetPainted)
             Check.That(waiting.Contains(part), $"'{part}' is painted now: take it off the list of those not yet painted, which only shrinks.");
-        Console.WriteLine($"    {references.Count(r => r.Kind is "owner-thing" or "owner-grass") - waiting.Count} of the owner's parts have ours beside them; {waiting.Count} are not yet painted");
+        Console.WriteLine($"    {references.Count(r => r.Kind is "owner-thing" or "owner-grass" or "owner-water") - waiting.Count} of the owner's parts have ours beside them; {waiting.Count} are not yet painted");
         // What is beside a part stands on its foot, inside its canvas, and is the size of the part.
         foreach (Subject mine in ours.Where(o => o.Kind == "owner-thing"))
         {

@@ -10,6 +10,7 @@
 //   structures.png  our structures as the game shows them, each kind in each biome it stands in (Subjects.Structures.cs)
 //   places.png      the natural places as the game shows them, lit by the day and their own lights (Subjects.Places.cs)
 //   place-edges.png the three ways a place under the sky may end, beside references 02 and 05 (Subjects.Places.cs)
+//   light.png       the meadow's light beside the owner's study of it (decision 0085)
 //   owner.png       each thing of the owner's own pictures of a meadow, theirs beside ours (Lab.Report.Owner.cs)
 //   meadow.png      a screen of our meadow beside the owner's two pictures (Lab.Report.Owner.cs)
 
@@ -37,6 +38,7 @@ public static partial class Report
         Png.Write(Path.Combine(folder, "structures.png"), Structures());
         Png.Write(Path.Combine(folder, "places.png"), Places());
         Png.Write(Path.Combine(folder, "place-edges.png"), PlaceEdges());
+        Png.Write(Path.Combine(folder, "light.png"), Light());
         if (result.Ours.Any(s => s.Group == "owner"))
         {
             Png.Write(Path.Combine(folder, "owner.png"), Owner(result));
@@ -61,6 +63,15 @@ public static partial class Report
         var sheet = new Sheet(1560, Paper);
         sheet.Heading("HOW A PLACE UNDER THE SKY ENDS: THREE WAYS, EACH A MEADOW'S NORTH EDGE AND ITS MIDDLE, BESIDE REFERENCES 02 AND 05");
         foreach ((string name, PixelCanvas picture) in Subjects.PlaceEdges()) sheet.Add(name, picture, 2);
+        return sheet.Paint();
+    }
+
+    // The meadow's light beside the owner's study of light and foliage (decision 0085): shown, for the owner to judge.
+    static PixelCanvas Light()
+    {
+        var sheet = new Sheet(1560, Paper);
+        sheet.Heading("THE MEADOW'S LIGHT, AFTER THE OWNER'S STUDY: SHAFTS AND WARM POOLS AT THE RIM, DEEP GREEN SHADE, DAPPLED SHADE UNDER TREES, THE DAY IN POOLS");
+        foreach ((string name, PixelCanvas picture) in Subjects.LightScreens()) sheet.Add(name, picture, 2);
         return sheet.Paint();
     }
 

@@ -237,6 +237,10 @@ files that show them. A new pattern is written into it in the same pull request.
   for the bounce, which carries any light on the floor three steps (a torch's round a corner, from past the view), so a
   tile's light is the same in any view (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` fails at any margin under
   4). The simulation takes sky ground for lit at once (`Census.Lit`).
+- **The meadow's light is the light's own passes** (decision 0085): a tree's shadow is its dappled shade
+  (`Picture.Dappled`, `ArtLibrary.Shade`, pass 2); a ray lands in a pool (`ArtLibrary.Pool`) and holds motes, all added
+  in pass 7 from `WorldRenderer.GatherRays`, so `HalosDrawn` is two a ray; the day's shade is green (`Daylight.Shade`).
+  `Look.GreenShade`, `Motes` and `AmberCaps` turn each back. The lab's lit screen draws the same (`Subjects.Lit`).
 - **The pool's shore is not its tiles' edge** (`WaterLook.Round`, decision 0081): `TerrainPainter.RoundShore` says
   of each pixel of a pool tile and of the tiles beside it which side of the shore it lies on, so a bank tile holds
   some water and a water tile some bank. Feet still go by tiles. Other waters keep the bank's bulge.
@@ -403,7 +407,8 @@ files that show them. A new pattern is written into it in the same pull request.
   feet (`Digging.Strike`'s `striker`), never inside what stands.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers of each colour and their
   stems (a colour is a kind, `Tiles.FlowerKinds` and `StemKinds`, decision 0087: a patch of one kind is a patch of one
-  colour, and stems flower again the colour they were), a pale lily, pebbles, mushrooms and their spawn, a leaf clump, the stubble of cut grass and a cut fern) is painted with the ground, inside its
+  colour, and stems flower again the colour they were), a pale lily, pebbles, mushrooms and their spawn, a leaf clump, the stubble of cut grass, a cut fern, cut reeds and a
+  cut fanleaf, lily pads on the pool, amber caps and their spawn) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands; one that gives light (the lily) is in the
   chunk's `Lights` all the same, its halo where its glow lies in its tile (`ObjectArt.Halo`, decision 0076). It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. A kind may have several designs (`ObjectArt.Designs`; none is mirrored now, which would light it from the
@@ -417,12 +422,12 @@ files that show them. A new pattern is written into it in the same pull request.
   mirrored halves. A blossom tree's petals fall in the standing pass,
   placed by the clock alone (`ObjectArt.PetalAt`), on the base line of where they land. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
-  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water and `=` spring water, `_` silt
+  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water, `=` spring water and `&` pool water, `_` silt
   and `-` sky silt, `"` grass, `^` sky grass and `'` sky petalfall. These fixed letters are one table
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 83** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0087): the first area with its roots and
+- **Generation is version 84** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock

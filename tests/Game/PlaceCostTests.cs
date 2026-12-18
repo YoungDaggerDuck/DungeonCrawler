@@ -16,38 +16,43 @@ public static class PlaceCostTests
 {
     const int TS = World.TS;
 
-    // The least time, in milliseconds, of painting a chunk of 16 by 16 tiles of one ground, of so many chunks at places of their own.
-    static (double Least, double Median) Painting(char letter, int chunks)
+    // The time, in milliseconds, of painting a chunk of 16 by 16 tiles of one ground at a place of its own by its number.
+    static double Painting(char letter, int i)
     {
         string[] rows = [.. Enumerable.Repeat(new string(letter, 16), 16)];
-        var times = new List<double>();
         var ground = new PixelCanvas(16 * TS, 16 * TS);
-        for (int i = 0; i < chunks; i++)
-        {
-            int tx = i * 48 - 300, ty = i * 16 + 200;
-            World world = new TextMap(rows).ToWorld(tx, ty);
-            long start = Stopwatch.GetTimestamp();
-            TerrainPainter.PaintGround(world, ground, tx, ty, tx, ty, tx + 15, ty + 15);
-            times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
-        }
-        times.Sort();
-        return (times[0], times[times.Count / 2]);
+        int tx = i * 48 - 300, ty = i * 16 + 200;
+        World world = new TextMap(rows).ToWorld(tx, ty);
+        long start = Stopwatch.GetTimestamp();
+        TerrainPainter.PaintGround(world, ground, tx, ty, tx, ty, tx + 15, ty + 15);
+        return Stopwatch.GetElapsedTime(start).TotalMilliseconds;
     }
 
     [Test]
     public static void AMeadowsChunkIsPaintedInBounds()
     {
-        // Grass has more to a pixel than any other ground: swaths, blotches, the clover's drift and its cells, bare
-        // earth, blades. It is held to three times a chunk of clay and far under a frame's worth: at 1b89167 it took six
-        // times loam's, half of that in asking after patches of earth that were not there (review 1, S4).
-        Painting('"', 4);
-        Painting('.', 4);
-        (double clay, double clayMedian) = Painting('.', 30);
-        (double grass, double grassMedian) = Painting('"', 30);
-        (double sky, double skyMedian) = Painting('^', 30);
+        // Grass has more to a pixel than any other ground: swaths, blotches, the lie of the land, the clover's drift
+        // and its cells, bare earth, blades. It is held to five times a chunk of clay and far under a frame's worth: at
+        // 1b89167 it took six times loam's, half of that in asking after patches of earth that were not there (review 1,
+        // S4). The three grounds are painted turn and turn about, thirty rounds, so each one's least is taken over the
+        // same stretch of time and another program's load falls on all three alike (review 3, S3).
+        for (int i = 0; i < 4; i++) (_, _, _) = (Painting('.', i), Painting('"', i), Painting('^', i));
+        var clays = new List<double>();
+        var grasses = new List<double>();
+        var skies = new List<double>();
+        for (int i = 0; i < 30; i++)
+        {
+            clays.Add(Painting('.', i));
+            grasses.Add(Painting('"', i));
+            skies.Add(Painting('^', i));
+        }
+        clays.Sort();
+        grasses.Sort();
+        skies.Sort();
+        (double clay, double clayMedian, double grass, double grassMedian, double sky, double skyMedian) = (clays[0], clays[15], grasses[0], grasses[15], skies[0], skies[15]);
         Console.WriteLine($"    painting a chunk: clay {clay:F1} ms at the least ({clayMedian:F1} the median), grass {grass:F1} ({grassMedian:F1}), grass under the sky {sky:F1} ({skyMedian:F1})");
         Check.That(grass < 40 && sky < 40, $"A chunk of grass is painted in under 40 ms ({grass:F1} and {sky:F1}).");
-        // (Five times since the lie of the land, the broad light and hollow the grass was asked to have: a lattice more
+        // (Five times, not three, since the lie of the land, the broad light and hollow the grass was asked to have: a lattice more
         // to a pixel. At review 1 the bound was three times, and grass took four with nothing to show for a third of it.)
         // By the least of thirty, which another program on the machine does not move as it moves a median or a most
         // (review 2, S2); with no milliseconds added.

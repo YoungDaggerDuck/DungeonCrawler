@@ -3,6 +3,24 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 22: lime clover, pads in groups, and the meadow's light (2026-12-18, pinned)
+
+Review 3 (S1, S2, S4) and step 13.
+
+- **Grass**: the clover's sunlit leaflets reach the ramp's lime, and the darkest body tone is a more saturated green
+  (`#3a8230`): the reviewer measured lime at 4 % of our grass against the owner's 11 %.
+- **Pads** are strewn in groups of two to four; **pebbles** are rounded stones in twos and threes.
+- **The light** (decision 0085): green shade at the rim, the day in pools, dappled shade under trees, long shafts that
+  land in warm pools, amber caps on the fringe. Seen on `light.png` beside the study, and in the walk's stills.
+- **The pool is in the lab now**, beside the owner's three parts of their pond. They score nothing on `tone-spread`
+  (0.65 to 0.86 off): the owner's parts hold bank, flowers and grass round the water, ours are mostly water. That is
+  the fall in the group, 0.84 to 0.81, and it is pinned as measured so that the pool is held from here.
+
+| Reading | Round 21 | Round 22 |
+| --- | --- | --- |
+| owner (group) | 0.84 | 0.81 (three new matches) |
+| terrain | 0.98 | 0.98 |
+
 ## Round 21: a round pool, and cleaner grass (2026-12-18, pinned)
 
 The lead, on `meadow-pool.png` after review point 3: the pool a blocky plus with a pale rim like an outline, its pads

@@ -125,10 +125,10 @@ public static class TerrainLooks
     {
         // Its darkest tone is lifted between two steps of the ramp: a hollow is a deeper green, never a patch of dirt
         // (the lead, after review point 3), and there are fewer of its small dark blotches.
-        Tones = [Rgba.Hex("#3f7b35"), Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4]],
+        Tones = [Rgba.Hex("#3a8230"), Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4]],
         Edge = Rgba.Hex("#336c31"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
         Grain = 44, Patches = 0, Swaths = 110, SwathShift = 6, Lie = 108, Blades = 44, Blotches = 90,
-        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 112, Thickens = 4, Most = 220, Gaps = 130 },
+        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 112, Thickens = 4, Most = 220, Gaps = 130, Lime = true },
         Fringe = true,
         Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],
         Decals = decals, DecalTiles = decalTiles,

@@ -263,7 +263,7 @@ public static partial class TerrainPainter
                 // A leaflet is so many tones over the body it lies on, one more in the sun; the shade under and between
                 // leaflets a tone under it. The ramp's palest tone is a blade's tip alone, and the one under it the sun's.
                 // The leaflet away from the light is a tone under the others, and the shade one under the body.
-                int lit = Math.Min(clover.First + body + clover.Over, clover.Ramp.Length - 3);
+                int lit = Math.Min(clover.First + body + clover.Over + (clover.Lime && body > 0 ? 1 : 0), clover.Ramp.Length - (clover.Lime ? 2 : 3));
                 int tone = leaf == 3 ? clover.First + body - 1 : leaf == 2 ? lit + 1 : leaf == 4 ? lit - 1 : lit;
                 return Pack(clover.Ramp[Math.Clamp(tone, 0, clover.Ramp.Length - 1)]);
             }

@@ -2,12 +2,15 @@
 // to the sky (TileKind.Sky). How bright a place looks is the client's business, so they are here, in one place, for an
 // hour of the day to move later. LightField.AddDaylight lays it; there is no stamp and nothing is kept.
 //
-//   Under the opening's rim the sky is narrow, and the light is Shade: a cool sky blue at about a third of full day.
+//   Under the opening's rim the sky is narrow, and the light is Shade: a deep green at about a third of full day
+//   (decision 0085; it was a cool sky blue).
 //   From Deep tiles in, it is Sun, a warm white, full day: the art is painted as it looks in full light.
-//   Between, a step at a time. A slow field of noise moves over it by the clock: cloud shadow passing over grass.
+//   Between, a step at a time. A slow field of noise moves over it by the clock: cloud shadow passing over grass,
+//   in pools some six tiles across that take up to a fifth of the day (decision 0085).
 //   Round an opening the rim's blue falls off by half a tile out, for Deep tiles (LightField.AddDaylight).
 
 using Engine.Graphics;
+using Game.Art;
 
 namespace Game.Rendering;
 
@@ -19,17 +22,21 @@ public static class Daylight
     /// <summary>Full day, from the third tile in: a warm white.</summary>
     public static readonly Rgba Sun = new(255, 248, 226);
 
-    /// <summary>Under the rim of an opening: a cool sky blue at about a third of full day.</summary>
-    public static readonly Rgba Shade = new(78, 98, 140);
+    /// <summary>
+    /// Under the rim of an opening: a deep green at about a third of full day (decision 0085: the sun's colour times
+    /// 0.33, 0.42 and 0.33, as the edge of the owner's meadow and the shade of their study are), or milestone 16's cool
+    /// sky blue with Look.GreenShade off.
+    /// </summary>
+    public static readonly Rgba Shade = Look.GreenShade ? new Rgba(84, 104, 75) : new Rgba(78, 98, 140);
 
     /// <summary>How strong the day is. There is no hour yet: day is constant.</summary>
     public const double Strength = 1;
 
     /// <summary>How much the cloud shadow takes away at its deepest, as a share of the day.</summary>
-    public const double Drift = 0.14;
+    public const double Drift = 0.22;
 
     /// <summary>How many tiles across a cloud's shadow is, and how many tiles a second it moves, west to east.</summary>
-    public const double DriftTiles = 9, DriftSpeed = 1 / 3.0;
+    public const double DriftTiles = 6, DriftSpeed = 1 / 3.0;
 
     /// <summary>
     /// The day at a sky tile of a depth in tiles (1 under the rim to Deep and more in the open, between for a tile whose

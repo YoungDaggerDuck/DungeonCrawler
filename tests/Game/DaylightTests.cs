@@ -85,13 +85,14 @@ public static class DaylightTests
 
         (float R, float G, float B) open = field.FloorOf(10, 4), rim = field.FloorOf(8, 4);
         Check.That(open.R >= Daylight.Sun.R / 255.0 * least - 1e-6 && open.R <= Daylight.Sun.R / 255.0 + 1e-6, $"In the open the light is the sun's, within the clouds' drift ({open.R:0.000}).");
-        Check.That(rim.R < open.R * 0.6 && rim.B / rim.R > open.B / open.R, $"Under the rim it is dimmer and bluer ({rim} against {open}).");
+        Check.That(rim.R < open.R * 0.6 && rim.G / rim.R > open.G / open.R && rim.B <= rim.R, $"Under the rim it is dimmer and greener, and no bluer (decision 0085) ({rim} against {open}).");
 
         // Outside the sky, a step at a time from the rim: halved each step for three, then nothing.
         float edge = field.FloorOf(8, 4).B;
-        Check.Near(edge * 0.5, field.FloorOf(7, 4).B, 1e-6, "A tile outside, the rim's light is halved.");
-        Check.Near(edge * 0.25, field.FloorOf(6, 4).B, 1e-6, "Two outside, a quarter.");
-        Check.Near(edge * 0.125, field.FloorOf(5, 4).B, 1e-6, "Three outside, an eighth.");
+        // (Within a twentieth: the cloud over the nearest sky tile is not quite the cloud over the rim tile measured.)
+        Check.Near(edge * 0.5, field.FloorOf(7, 4).B, edge * 0.5 * 0.05, "A tile outside, the rim's light is halved.");
+        Check.Near(edge * 0.25, field.FloorOf(6, 4).B, edge * 0.25 * 0.05, "Two outside, a quarter.");
+        Check.Near(edge * 0.125, field.FloorOf(5, 4).B, edge * 0.125 * 0.05, "Three outside, an eighth.");
         Check.Equal(0f, field.FloorOf(4, 4).B, "Four outside, none.");
         // Round, not a diamond (review 1, S1): a tile out from the opening's corner, corner to corner, is a third of a step
         // nearer than two steps across and down, and takes the rim's day halved a step and a third.
@@ -240,7 +241,7 @@ public static class DaylightTests
     public static void RaysStandOnlyAtAnOpeningsNorthRim(Renderer2D renderer)
     {
         // A field of sky in grass, 36 tiles across: its north rim is its first row, under grass that is not sky. A ray falls
-        // on one rim tile in three, by its place, a quad each, and nowhere else; a wall built on a rim tile leaves its ray.
+        // on one rim tile in two, by its place (decision 0085; it was one in three), a quad each, and nowhere else; a wall built on a rim tile leaves its ray.
         TextMap map = Field(48, 24, (x, y) => x is >= 6 and < 42 && y is >= 8 and < 20 ? '^' : '"', (1, 1));
         World world = map.ToWorld();
         var rays = new HashSet<(int, int)>();
@@ -259,7 +260,7 @@ public static class DaylightTests
         var rim = Enumerable.Range(6, 36).Select(x => (x, 8)).ToList();
         Check.That(rays.All(r => rim.Contains(r)), "Every ray stands on the north rim of the opening.");
         Check.That(rim.All(r => rays.Contains(r) == ChunkBaker.HasRay(r.Item1, r.Item2)), "And on every rim tile its place chooses.");
-        Check.That(rays.Count is > 6 and < 20, $"About one rim tile in three has one ({rays.Count} of 36).");
+        Check.That(rays.Count is > 10 and < 26, $"About one rim tile in two has one ({rays.Count} of 36).");
 
         (int wx, int wy) = rays.First();
         world.SetTile(TileLayer.Wall, wx, wy, Tiles.StoneWall);

@@ -106,6 +106,8 @@ public static class Tiles
     public const ushort LilyPads = 74;
     public const ushort CutReeds = 75;
     public const ushort CutFanleaf = 76;
+    public const ushort AmberCaps = 77;
+    public const ushort AmberSpawn = 78;
 
     /// <summary>
     /// The kinds of flowers, each of one colour (decision 0087): yellow (`flowers`, the first there was), white, pink,
@@ -261,6 +263,10 @@ public static class Tiles
         // What reeds and a fanleaf pulled leave (decision 0086): their stubble, from which each grows back.
         new() { Id = CutReeds, Name = "cut-reeds", Title = "Cut reeds", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = CutFanleaf, Name = "cut-fanleaf", Title = "Cut fanleaf", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        // Amber caps (decision 0085): mushrooms that glow warm on the dim grass round a meadow, its warm light against
+        // its cool edge. They lie flat and are a light; picked, they leave their own spawn and fruit again.
+        new() { Id = AmberCaps, Name = "amber-caps", Title = "Amber caps", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "mushroom", DropsUpTo = 2, Flat = true, Leaves = "amber-spawn", Light = new LightKind(3, new Rgba(255, 170, 80)) },
+        new() { Id = AmberSpawn, Name = "amber-spawn", Title = "Amber spawn", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

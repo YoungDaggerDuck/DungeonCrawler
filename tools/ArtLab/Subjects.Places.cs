@@ -103,6 +103,32 @@ public static partial class Subjects
     }
 
     /// <summary>
+    /// The meadow's light (decision 0085) beside the owner's study of it: the north rim of the first meadow found, where
+    /// the rays stand and land in their pools; a screen a little in from it, where trees cast their dappled shade; its
+    /// middle under the passing day; and the study (another game's picture, kept for its light: for study only).
+    /// </summary>
+    public static List<(string Name, PixelCanvas Picture)> LightScreens()
+    {
+        var art = new ArtLibrary();
+        Laid? meadow = null;
+        Plan? plan = null;
+        for (int seed = 1; meadow == null; seed++)
+        {
+            plan = new Plan(seed);
+            int index = plan.Structures.IndexOf("meadow");
+            meadow = plan.PlacedIn(-320, -320, 319, 319).Where(l => l.Kind == index).MinBy(l => Math.Abs(l.X) + Math.Abs(l.Y));
+        }
+        (int x, int y) = meadow.Middle;
+        return
+        [
+            ($"ours: a meadow's north rim (seed {plan!.Seed}): shafts, the pools they land in, the green shade under the rim", LitScreen(plan, art, x, meadow.Y + 6, ScreenWide, ScreenHigh)),
+            ("ours: in from the rim, the trees' dappled shade", LitScreen(plan, art, x - 6, meadow.Y + 12, ScreenWide, ScreenHigh)),
+            ("ours: its middle, under the passing day", LitScreen(plan, art, x, y, ScreenWide, ScreenHigh)),
+            ("the study (other people's work, for study only)", Png.Read(PathOf("docs", "art", "references", "parts", "scene-dark-forest.png"))),
+        ];
+    }
+
+    /// <summary>
     /// A screen of real world round a tile, painted by the overview's painter and lit by the game's own light field: the
     /// day on ground open to the sky and the stamps of the lights near, each pixel multiplied by the light shown there.
     /// </summary>
@@ -142,6 +168,25 @@ public static partial class Subjects
                 Rgba l = light.ShownAt(tx + (px + 0.5) / TS, ty + (py - Look.TopRise + 0.5) / TS);
                 lit.SetPixel(px, py, new Rgba((byte)Rgba.Mul255(c.R, l.R), (byte)Rgba.Mul255(c.G, l.G), (byte)Rgba.Mul255(c.B, l.B), c.A));
             }
+        // The rays of the day and the pools they land in, added as the renderer adds them (decision 0085), at the
+        // strength of their breath's middle. (Motes are single pixels that come and go; a still has none.)
+        var art = new ArtLibrary();
+        lit.Blend = BlendMode.Lighter;
+        for (int ry = ty - 2; ry < ty + high + 6; ry++)
+            for (int rx = tx - 3; rx < tx + wide + 3; rx++)
+            {
+                if (!Tiles.IsSky[world.GetTile(TileLayer.Ground, rx, ry)] || Tiles.IsSky[world.GetTile(TileLayer.Ground, rx, ry - 1)] || !ChunkBaker.HasRay(rx, ry)) continue;
+                int length = WorldRenderer.RayShortest + 2 * Hash.Below(rx, ry, 0x5A7B, (WorldRenderer.RayLongest - WorldRenderer.RayShortest) / 2 + 1), width = WorldRenderer.RayNarrowest + 2 * Hash.Below(rx, ry, 0x5A7C, 4);
+                PixelCanvas ray = art.Ray(length, width, Daylight.Sun);
+                int footX = (rx - tx) * TS + TS / 2, footY = (ry - ty) * TS + TS / 2;
+                lit.Alpha = 0.75;
+                lit.DrawImage(ray, footX - (ray.Width / 2 - width / 2) - ray.Width / 2, footY - ray.Height / 2 - ray.Height / 2);
+                int poolWide = (WorldRenderer.PoolNarrowest + 4 * Hash.Below(rx, ry, 0x5A7F, 5)) & ~1;
+                PixelCanvas pool = art.Pool(poolWide, poolWide * 5 / 8 & ~1, WorldRenderer.PoolColour);
+                lit.DrawImage(pool, footX + 6 - pool.Width / 2, footY + TS + 2 - pool.Height / 2);
+            }
+        lit.Alpha = 1;
+        lit.Blend = BlendMode.SourceOver;
         return lit;
     }
 }

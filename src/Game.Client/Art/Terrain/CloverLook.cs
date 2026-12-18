@@ -38,4 +38,11 @@ public sealed record CloverLook
 
     /// <summary>The most cells in 256 that hold a leaf, where the drift is thickest: under all of them, so that grass shows between.</summary>
     public int Most { get; init; } = 190;
+
+    /// <summary>
+    /// True if a leaf's sunlit leaflet may reach the ramp's palest tone but one and its other leaflets the one under
+    /// that: the lime highlights of the owner's clover (review 3, S2: an eleventh of their grass against a twenty-fifth
+    /// of ours). False keeps every leaflet two tones under the palest.
+    /// </summary>
+    public bool Lime { get; init; }
 }

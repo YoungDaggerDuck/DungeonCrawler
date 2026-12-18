@@ -598,7 +598,7 @@ public static class MeadowArtTests
                     Check.That(!picture.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other * ObjectArt.Frames(kind)).Colour.Pixels), $"Designs {design + 1} and {other + 1} of the {name} differ.");
             }
         }
-        ushort[] flat = [Tiles.Pebbles, Tiles.Mushrooms, Tiles.LeafClump, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn, Tiles.SpikeStems, Tiles.LilyPads, Tiles.CutReeds, Tiles.CutFanleaf, .. Tiles.FlowerKinds.Where(k => k != Tiles.BlueSpikes), .. Tiles.StemKinds.Where(k => k != Tiles.SpikeStems)];
+        ushort[] flat = [Tiles.Pebbles, Tiles.Mushrooms, Tiles.LeafClump, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn, Tiles.SpikeStems, Tiles.LilyPads, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.AmberCaps, Tiles.AmberSpawn, .. Tiles.FlowerKinds.Where(k => k != Tiles.BlueSpikes), .. Tiles.StemKinds.Where(k => k != Tiles.SpikeStems)];
         foreach (ushort kind in flat)
         {
             string name = Tiles.Of(kind).Name;

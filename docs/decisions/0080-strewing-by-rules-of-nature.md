@@ -100,9 +100,9 @@ alone, so no golden birch stands by itself.
 
 - Worlds begun before version 80 are refused, as every change of generation refuses them until the first release
   (decision 0050).
-- Laying a place costs a pass and at most four sweeps more a line, and far fewer floods: the meadow floods 0.9 times a
-  lay on the mean, where a place thick with trees flooded some 300 times. The median of 500 lays of a meadow is under a
-  millisecond (0.4 to 0.7 on the machine that builds this), and the test bounds the median at 5: the slowest of 500 is
+- Laying a place costs a pass and at most four sweeps more a line, and far fewer floods: the meadow, with everything of steps 11 and 12 strewn, floods 5.8
+  times a lay on the mean, where a place thick with trees flooded some 300 times. The median of 500 lays of a meadow is
+  about a millisecond (1.0 to 1.1 on the machine that builds this), and the test bounds the median at 5: the slowest of 500 is
   the machine's doing as much as ours (4 to 16 ms on a shared machine, seen to pass 20 with other tests running), so it
   is printed and not bounded (`PlaceTests.LayingAPlaceVisitsABoundedNumberOfTiles`; review 2, S2).
 - `NatureTests` holds each field on places made for the tests, and each was seen to fail with its rule dropped: the

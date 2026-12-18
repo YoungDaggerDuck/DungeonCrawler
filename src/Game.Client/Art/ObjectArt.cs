@@ -411,6 +411,8 @@ public static partial class ObjectArt
         Tiles.CutBush => CutBush(),
         Tiles.MushroomSpawn => MushroomSpawn(),
         Tiles.LilyPads => LilyPads(design),
+        Tiles.AmberCaps => Look.AmberCaps ? AmberCaps(design) : Mushrooms(design),
+        Tiles.AmberSpawn => AmberSpawn(),
         Tiles.CutReeds => CutReeds(),
         Tiles.CutFanleaf => CutFanleaf(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
@@ -431,7 +433,8 @@ public static partial class ObjectArt
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green.
     /// </summary>
-    public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200)) : (FlameHaloRadius, FlameHaloColour);
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+        : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80)) : (FlameHaloRadius, FlameHaloColour);
 
     /// <summary>How many frames an object's picture has: one unless it moves by the clock (a flame, a crown that sways).</summary>
     public static int Frames(ushort kind) => kind switch
@@ -451,6 +454,7 @@ public static partial class ObjectArt
         Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerDesigns,
         Tiles.BlueSpikes => BlueSpikesDesigns,
         Tiles.LilyPads => LilyPadsDesigns,
+        Tiles.AmberCaps => AmberCapsDesigns,
         Tiles.TreeStump => TreeStumpDesigns,
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogDesigns,
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogDesigns,

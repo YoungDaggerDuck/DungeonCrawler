@@ -393,6 +393,35 @@ public static class WorldRendererTests
     }
 
     [GpuTest]
+    public static void FramesWithAThinnedCrownMakeNothingNew(Renderer2D renderer)
+    {
+        // The player behind a broad tree, its crown thinned and its dappled shade stirring: 240 frames of it allocate
+        // nothing (review 3, N8).
+        var art = new ArtLibrary();
+        World world = Grove(Tiles.LeafTree);
+        var view = new View(12 * TS, 10 * TS, 1, 0, 0);
+        using var thins = new WorldRenderer(world, renderer, art);
+        Mover[] behind = [ArtTests.Figure(art, Facing.Front, false, 5.5 * TS, 5 * TS + 6, WorldRenderer.PlayerOrder)];
+        using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
+        for (int i = 0; i < 240; i++)
+        {
+            renderer.Begin(canvas);
+            thins.Draw(view, i / 20.0, behind);
+            renderer.End();
+        }
+        Check.Equal(1, thins.CrownsThinned, "The crown is drawn thinned.");
+        Check.Equal(1, thins.ShadesDrawn, "And its dappled shade lies under it.");
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 240; i++)
+        {
+            renderer.Begin(canvas);
+            thins.Draw(view, 12 + i / 20.0, behind);
+            renderer.End();
+        }
+        Check.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before, "240 frames with a thinned crown and a stirring shade make nothing new.");
+    }
+
+    [GpuTest]
     public static void AFigureBehindACrownIsSeenThroughIt(Renderer2D renderer)
     {
         // A broad tree hides three tiles north of its trunk. While the player's figure stands there the crown is drawn
