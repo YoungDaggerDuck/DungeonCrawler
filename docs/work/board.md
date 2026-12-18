@@ -15,7 +15,7 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
-| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 15 built (6e6577b, version 84, 684 tests): the pool redrawn round, the meadow's light (0085), the animals and the owner's creature (0083); review 4 runs in `/home/claude/dc-m17-review`; steps 16 to 18 build, with the lead's notes (contrast, density, the creature's mask) | builder, reviewer | `/home/claude/dc-m17-meadow-art` | — |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 15 pushed (6e6577b); review 4's fixes and the lead's notes built but uncommitted (backed up in `/home/claude/backups/`); Fable's own limit (until 24 Dec, 03:00) stopped its builder, so a new builder (Opus, xhigh) commits that work and finishes steps 16 to 18, `owner.md` and the PR | builder | `/home/claude/dc-m17-meadow-art` | — |
 
 ## Next
 
@@ -36,6 +36,7 @@ stops work").
 
 ## Stopped agents
 
+- 18 December, 17:17: Fable's own weekly limit (until 24 December, 03:00) stopped the m17 builder again at once; the lead backed up its uncommitted work and started an Opus builder from the files (the process's fallback).
 - 18 December, about 14:10: the five-hour limit stopped the m17 builder in steps 16 to 18, with 46 files uncommitted (kept in its worktree); resumed at 17:16 and told to commit at the next green point.
 - 18 December, about 10:50: the five-hour limit stopped the m17 builder again in step 12 (steps 8 to 11 pushed); resumed at 12:12.
 - 18 December, about 02:00: the five-hour limit stopped the m17 builder (Fable) after art round 11, pushed, and the server restart stopped the reviewer; both resumed at 07:13 from their transcripts.
