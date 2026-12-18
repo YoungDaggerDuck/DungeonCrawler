@@ -223,24 +223,24 @@ public static class Structures
                 Lobes = 3, Smallest = 14, Largest = 15, Step = 9, Strays = 1, Lies = RingLies.Across, Doors = 2,
                 Bands = [new('m', 3), new('a', 0)],
                 // Its pond (decision 0081), in two meadows of three: one or two lobes side by side, each four tiles deep
-                // with its corners drawn in, the second a tile up or down: 7 to 12 tiles across and 4 or 5 down, well
-                // inside the sky.
-                Pool = new() { Letter = 'w', On = 'a', In = 2, Of = 3, LobesLeast = 1, LobesMost = 2, Smallest = 3, Largest = 4, StepLeast = 2, StepMost = 3, Squash = 5, Strays = 1, Inset = 5 },
+                // with its corners drawn in, in one row (review 4, S1: a second lobe a tile up or down left two
+                // stepped notches in the shore): a capsule 7 to 12 tiles across and 4 down, well inside the sky.
+                Pool = new() { Letter = 'w', On = 'a', In = 2, Of = 3, LobesLeast = 1, LobesMost = 2, Smallest = 3, Largest = 4, StepLeast = 2, StepMost = 3, Squash = 5, Inset = 5 },
                 Strewn =
                 [
-                    new() { Letter = 'N', On = 'a', Least = 2, Most = 3, GroupLeast = 1, GroupMost = 2, Spread = 3, Apart = 3, GroupsApart = 10, From = 1, To = 7, Off = "w", Clear = 2 },
-                    new() { Letter = 'n', On = 'a', Least = 2, Most = 4, Near = "N", Within = 3, Off = "Nw", Clear = 1, Apart = 2, To = 8 },
-                    new() { Letter = 'B', On = 'a', Least = 1, Most = 2, GroupLeast = 1, GroupMost = 3, Spread = 2, Apart = 2, GroupsApart = 12, From = 1, To = 6, Off = "Nnw", Clear = 3 },
+                    new() { Letter = 'N', On = 'a', Least = 4, Most = 6, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 3, GroupsApart = 7, From = 1, To = 7, Off = "w", Clear = 2 },
+                    new() { Letter = 'n', On = 'a', Least = 4, Most = 7, Near = "N", Within = 3, Off = "Nw", Clear = 1, Apart = 2, To = 8 },
+                    new() { Letter = 'B', On = 'a', Least = 3, Most = 4, GroupLeast = 1, GroupMost = 3, Spread = 2, Apart = 2, GroupsApart = 8, From = 1, To = 6, Off = "Nnw", Clear = 3 },
                     new() { Letter = 'D', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 3, Spread = 2, Apart = 2, From = 1, To = 6, Off = "NnBw", Clear = 5 },
-                    new() { Letter = 'u', On = 'a', Least = 3, Most = 5, Apart = 7, From = 2, To = 7, Off = "NnBDw", Clear = 3 },
-                    new() { Letter = 'u', On = 'a', Least = 0, Most = 1, From = 9, Off = "uNnBDw", Clear = 6 },
-                    new() { Letter = 'y', On = 'a', Least = 4, Most = 5, Apart = 3, From = 1, To = 7, Off = "uBDNnw", Clear = 2 },
+                    new() { Letter = 'u', On = 'a', Least = 7, Most = 9, Apart = 5, From = 2, To = 7, Off = "NnBDw", Clear = 3 },
+                    new() { Letter = 'u', On = 'a', Least = 0, Most = 1, From = 9, Off = "uNnBDw", Clear = 4 },
+                    new() { Letter = 'y', On = 'a', Least = 8, Most = 11, Apart = 3, From = 1, To = 7, Off = "uBDNnw", Clear = 2 },
                     new() { Letter = '1', Rows = ["123"], On = 'a', Least = 1, Most = 2, Apart = 10, From = 2, To = 9, Off = "uyBDNnw", Clear = 2 },
                     new() { Letter = '5', Rows = ["54"], On = 'a', Least = 0, Most = 1, From = 2, To = 9, Off = "uyBDNn123w", Clear = 2 },
                     new() { Letter = 'T', On = 'a', Least = 0, Most = 2, Apart = 8, From = 2, To = 9, Off = "uyBDNn12354w", Clear = 2 },
                     new() { Letter = 'z', On = 'a', Least = 3, Most = 5, Apart = 6, Off = "uyBDNn12354Tw", Clear = 2 },
-                    new() { Letter = 'c', On = 'a', OneIn = 9, Most = 12, Apart = 2, From = 1, To = 3, Off = "uyBDNn", Clear = 2 },
-                    new() { Letter = 'X', On = 'm', OneIn = 10, Most = 10, Apart = 2 },
+                    new() { Letter = 'c', On = 'a', OneIn = 4, Most = 24, Apart = 2, From = 1, To = 4, Off = "uyBDNn", Clear = 2 },
+                    new() { Letter = 'X', On = 'm', OneIn = 6, Most = 18, Apart = 2 },
                     new() { Letter = 'F', On = 'a', OneIn = 6, Most = 14, Apart = 2, Near = "uyBDNn12354T", Within = 2 },
                     new() { Letter = 'E', On = 'm', OneIn = 14, Apart = 2 },
                     new() { Letter = 'M', On = 'a', OneIn = 9, Most = 12, Near = "uBDN12354T", Within = 2 },

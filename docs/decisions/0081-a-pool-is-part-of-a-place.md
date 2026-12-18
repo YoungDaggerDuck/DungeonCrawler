@@ -38,6 +38,11 @@ place's bands run in from its outline, so water as a band would sit at the meado
 - **Reeds and the fanleaf are pulled by hand now** and leave `cut-reeds` and `cut-fanleaf`, from which each grows back
   in 3 to 6 minutes: the last two of decision 0086's plants.
 
+**Changed after review 4 (S1):** the meadow's lobes lie in one row (`Strays` 0), so two lobes make a capsule 7 to 12
+tiles across and 4 down with no notch in its shore; `PoolTests` holds that each row is one stretch of water. The
+line at the bank is the water's own darker tone, and its light is a short stroke a pixel in from the bank, on one
+stretch in seven.
+
 ## Consequences
 
 - Generation version 83. Four new kinds (73 to 76).

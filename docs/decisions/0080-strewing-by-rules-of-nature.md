@@ -77,6 +77,12 @@ trees; all but the lone one within eight tiles of the rim of the sky, so the mid
 20 on the mean (the owner's first picture: about 22). The glade has at most one spruce with a young one, at most one
 pair of birches, one broad tree, a young tree or two and its one blossom tree.
 
+**Twice as many, after review point 4** (version 85): the owner's first picture shows a whole meadow, and a screen of
+the game a quarter of it, so a screen of ours held half the trees and bushes theirs does. Now four to six stands of
+spruce, three or four of birch, seven to nine broad trees five apart, eight to eleven young trees, and bushes one
+tile in four of the rim's four rings: 32 to 50 trees, 39 on the mean; the middle is still open, with a lone tree in
+a third of meadows. A screen draws 130 standing things at the most.
+
 **What lies and grows among them** follows (step 11, **version 82**): a log or two as stamps (`"123"`, `"54"`), a stump,
 boulders with pebbles round them, bushes along the rim and on the fringe, ferns, mushrooms and leaf clumps near trees
 and logs, tufts at the foot of things; then flowers, a line a colour (decision 0087), each in groups of two to four

@@ -114,7 +114,9 @@ public static partial class TerrainPainter
             return Pack(cut[1 + (int)(Hash.Bits(cx, cy, 0xBA3) & 1)]);
         }
         if (northBank != null && below < 18) return Pack(below < 9 ? northBank.Edge : northBank.Shadow);
-        if (@out < 8) return Pack(water.LineGlint is { } glint && Hash.Below(wx >> 2, wy >> 1, 0xBA5, 5) == 0 ? glint : water.Line);
+        if (@out < 8) return Pack(water.Line);
+        // A thin, broken light on the water a pixel in from its line: a short stroke on one stretch in seven.
+        if (@out < 16 && water.LineGlint is { } glint && Hash.Below(wx >> 2, wy >> 2, 0xBA5, 7) == 0) return Pack(glint);
         int shallows = 16 + (Wobble.Slow(wx, wy) >> 5) * 2;   // two to three and a half pixels
         if (@out < 8 + shallows) return Pack(water.Shallow);
         body = true;

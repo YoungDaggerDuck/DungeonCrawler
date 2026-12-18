@@ -461,8 +461,9 @@ public static class NatureTests
     public static void AMeadowsTreesStandAsTheOwnersDo()
     {
         // Spruces in small stands with their young beside them; birches alone and in twos and threes; a golden stand all
-        // of gold, never one alone; broad trees spaced; the middle open; some twelve to thirty trees in all (the
-        // owner's first picture has about twenty-two).
+        // of gold, never one alone; broad trees spaced; the middle open; some twenty-four to fifty trees in all: twice
+        // what the owner's first picture has in a whole meadow, since a screen of the game shows a quarter of what
+        // theirs does and should hold as many (the lead, after review point 4).
         int least = int.MaxValue, most = 0, all = 0, golden = 0, lone = 0;
         var kinds = new Dictionary<char, int>();
         foreach ((int seed, string[] rows) in LaysOfTheGames("meadow"))
@@ -470,7 +471,7 @@ public static class NatureTests
             List<(int X, int Y)> trees = Of(rows, MeadowTrees);
             (least, most, all) = (Math.Min(least, trees.Count), Math.Max(most, trees.Count), all + trees.Count);
             foreach ((int x, int y) in trees) kinds[rows[y][x]] = kinds.GetValueOrDefault(rows[y][x]) + 1;
-            Check.That(trees.Count is >= 12 and <= 30, $"A meadow has 12 to 30 trees ({trees.Count}, seed {seed}).");
+            Check.That(trees.Count is >= 24 and <= 50, $"A meadow has 24 to 50 trees ({trees.Count}, seed {seed}).");
             foreach ((int X, int Y) young in Of(rows, "n"))
                 Check.That(Nearest(rows, young, "N") is >= 2 and <= 3, $"Every young spruce is beside a spruce, within 3 and not against it (seed {seed}, at {young}).");
             for (int i = 0; i < trees.Count; i++)
@@ -478,7 +479,7 @@ public static class NatureTests
                 {
                     Check.That(Apart(trees[i], trees[j]) >= 2, $"No two trees of any kind stand side by side (seed {seed}, at {trees[i]} and {trees[j]}).");
                     if (rows[trees[i].Y][trees[i].X] == 'u' && rows[trees[j].Y][trees[j].X] == 'u')
-                        Check.That(Apart(trees[i], trees[j]) >= 7, $"No two broad trees are nearer than 7 (seed {seed}, at {trees[i]} and {trees[j]}).");
+                        Check.That(Apart(trees[i], trees[j]) >= 5, $"No two broad trees are nearer than 5 (seed {seed}, at {trees[i]} and {trees[j]}).");
                 }
             List<(int X, int Y)> gold = Of(rows, "D");
             if (gold.Count > 0) golden++;
@@ -550,7 +551,7 @@ public static class NatureTests
             foreach ((int X, int Y) f in Of(rows, "F")) Check.That(Nearest(rows, f, by) <= 2, $"A fern grows within 2 of a tree, a log or a stump (seed {seed}, at {f}).");
             foreach ((int X, int Y) m in Of(rows, "M")) Check.That(Nearest(rows, m, "uBDN12354T") <= 2, $"Mushrooms grow within 2 of a grown tree, a log or a stump (seed {seed}, at {m}).");
             foreach ((int X, int Y) k in Of(rows, "K")) Check.That(Nearest(rows, k, by) <= 3, $"A leaf clump lies within 3 of a tree, a log or a stump (seed {seed}, at {k}).");
-            foreach ((int X, int Y) c in Of(rows, "c")) Check.That(Nearest(rows, c, "m@GXIEH", 4) <= 3, $"A bush on the sky's grass keeps within 3 of its rim (seed {seed}, at {c}).");
+            foreach ((int X, int Y) c in Of(rows, "c")) Check.That(Nearest(rows, c, "m@GXIEHA", 5) <= 4, $"A bush on the sky's grass keeps within 4 of its rim (seed {seed}, at {c}).");
             foreach ((int X, int Y) z in Of(rows, "z12354T")) Check.That(Nearest(rows, z, MeadowTrees) >= 3, $"A boulder, a log or a stump lies clear of every tree by 2 (seed {seed}, at {z}).");
             Walked(rows, seed, "uyBDNnzc");
         }

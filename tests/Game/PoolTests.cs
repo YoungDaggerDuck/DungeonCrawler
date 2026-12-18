@@ -68,7 +68,16 @@ public static class PoolTests
                 int wide = pool.X1 - pool.X0 + 1, high = pool.Y1 - pool.Y0 + 1;
                 (widest, narrowest, deepest) = (Math.Max(widest, wide), Math.Min(narrowest, wide), Math.Max(deepest, high));
                 Check.Equal(pool.Tiles, pool.Joined, $"A {name}'s pool is one piece (seed {seed}).");
-                Check.That(wide is >= 7 and <= 12 && high is >= 4 and <= 5, $"A pool is 7 to 12 across and 4 or 5 down ({wide} by {high}, seed {seed}).");
+                Check.That(wide is >= 7 and <= 12 && high == 4, $"A pool is 7 to 12 across and 4 down ({wide} by {high}, seed {seed}).");
+                // A capsule: no notch in its shore. Every row is one run of water, and the two middle rows are its longest.
+                for (int y = pool.Y0; y <= pool.Y1; y++)
+                {
+                    int runs = 0;
+                    for (int x = pool.X0; x <= pool.X1 + 1; x++)
+                        if (Water(rows, x, y) && !Water(rows, x - 1, y)) runs++;
+                    Check.Equal(1, runs, $"Each row of a pool is one stretch of water (seed {seed}, row {y}).");
+                }
+                Check.That(Enumerable.Range(pool.X0, wide).All(x => Water(rows, x, pool.Y0 + 1) && Water(rows, x, pool.Y0 + 2)), $"A pool's two middle rows run its whole length: it has no notch (seed {seed}).");
                 // No end is a tip: every tile of water has water on two of its four sides at least.
                 for (int y = pool.Y0; y <= pool.Y1; y++)
                     for (int x = pool.X0; x <= pool.X1; x++)
