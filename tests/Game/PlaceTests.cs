@@ -660,7 +660,11 @@ public static class PlaceTests
         var dug = new Reach(world, (0, 0, 9, 2), digs: true, (1, 1));
         Check.That(dug.Reached((2, 1)), "The near bank is reached.");
         Check.That(!dug.Reached((7, 1)) && !dug.Reached((8, 1)), "The bank beyond the water is not, even digging: water is never stepped on, a lily or none.");
-        Check.That(!Reach.Breaks(Tiles.PaleLily) && !Reach.Breaks(Tiles.Reeds) && !Reach.Breaks(Tiles.Greatfern) && !Reach.Breaks(Tiles.BareTree), "Lilies, reeds, greatferns and bare trees are not taken.");
+        Check.That(!Reach.Breaks(Tiles.PaleLily) && !Reach.Breaks(Tiles.Reeds), "Lilies and reeds are not taken.");
+        // A tree is felled now (decision 0086), but it leaves a stump that stops feet: the search counts on no way
+        // through one, so every place is proven walked with every tree standing.
+        foreach (ushort tree in new[] { Tiles.Greatfern, Tiles.BareTree, Tiles.LeafTree, Tiles.Birch, Tiles.GoldenBirch, Tiles.Spruce, Tiles.BlossomTree })
+            Check.That(Reach.Breaks(tree) && Reach.LeavesWhatBlocks(tree), $"A {Tiles.Of(tree).Name} is felled and leaves what blocks: the search digs no way through it.");
     }
 
     [Test]

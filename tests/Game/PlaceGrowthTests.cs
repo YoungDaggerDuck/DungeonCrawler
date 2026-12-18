@@ -96,7 +96,7 @@ public static class PlaceGrowthTests
         play.Step(2);
         Check.That(gathered is >= 1 and <= 3 && play.Player.Bag.CountOf(Items.Blossom) == gathered && s.Drops.All.Count == 0,
             $"One to three blossoms, every one taken up ({play.Player.Bag.CountOf(Items.Blossom)}).");
-        Check.Equal(Strike.Nothing, s.Digging.Strike(4, 1, 500), "A bare tree cannot be felled.");
+        Check.Equal(Strike.TooWeak, s.Digging.Strike(4, 1, Items.Of(Items.None).Harm), "A bare hand does not mark a bare tree: it is felled with a pick, as any tree is (decision 0086).");
 
         // Walking into it every tick, until it blooms: never inside it.
         play.Walk(1, 0);

@@ -254,7 +254,10 @@ files that show them. A new pattern is written into it in the same pull request.
   round is an outline: `MeadowArtTests.ACrownIsLitAlongItsTop`. A design is grown from a design number
   (`BroadLumps`, `BroadDesigns`) out of one of three whole crowns written out (a dome, a wide one, a tiered one), each
   with proportions of its own; a new one is grown from a whole crown too, or it has a gap in its middle. Nothing
-  there takes an angle: leaves are found by slopes. A tree's shade on grass is a deep green (`Picture.ShadowTone`, `ObjectArt.Shade`), not the ink's plum. A broad tree is 76 by 80, so what stands is gathered
+  there takes an angle: leaves are found by slopes. The meadow's other trees use the same painters: a young tree (four designs, two bushier), a birch and
+  a `golden-birch`, the same shapes in `Palette.Gold`, a kind of its own so that a stand generation turns gold agrees;
+  and the spruce and its young are tiers (`ObjectArt.Spruces.cs`, `PaintSpruce`), the darkest tree, each tier lit along
+  its top. A tree's shade on grass is a deep green (`Picture.ShadowTone`, `ObjectArt.Shade`), not the ink's plum. A broad tree is 76 by 80, so what stands is gathered
   `WorldRenderer.SideMargin` (3) tiles either side of the view, or crowns pop in at the screen's edge.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes; run it then (`python3 -I
@@ -374,8 +377,11 @@ files that show them. A new pattern is written into it in the same pull request.
   `Building.CanPlace`: earth and loam), then a `moss-clump` (2 to 3 min), then a glowcap (3 to 5 more), which lights and
   gives 1 to 2 moss. How many a thing gives is drawn by `Luck.Count` alone (`TileKind.DropsUpTo`, creatures' drops too),
   only when there is a range. **Natural places give back** too (decision 0076): flowers picked leave stems that flower
-  again in 5 to 9 minutes, and a blossom tree gathered is a bare tree that blooms again in 8 to 14; a bare tree cannot
-  be felled. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
+  again in 5 to 9 minutes, and a blossom tree gathered is a bare tree that blooms again in 8 to 14. **What grows is
+  in the grass and can be taken away** (decision 0086, the owner's word; `TakingTests`): a tree of any kind, a bare
+  one too, is felled with a pick (`Tiles.TreeHealth`: five strokes of a stone pick; a bare hand rings off), gives wood
+  and leaves a `tree-stump`, which stops feet, lets a shot over, and is dug for its wood and gone; a young tree leaves
+  none; no tree grows back of itself. What a thing leaves stops feet as it did but may be lower. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
   never traps a body nor opens or closes a way; and where what a strike leaves blocks, its drop bursts at the striker's
   feet (`Digging.Strike`'s `striker`), never inside what stands.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers and their

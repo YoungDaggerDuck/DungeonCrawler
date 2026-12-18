@@ -67,6 +67,13 @@ are after steps 3, 6, 12 and 15, and the end.
   - Not as the plan wrote it: a line on the pool's letter waits for the pool (step 12); `AtWater` and `OffShore` are
     said of water in general and tested on a band of it. Two film tests bound to seed 1's old layout restated.
   - Printed: a meadow's lay floods 0.1 times on the mean and visits 14,149 tiles at most; 0.2 ms at the slowest.
+- **Step 5, birches and spruces; trees that can be felled** (decisions 0078, 0086): `Palette.Needle`, `Gold`,
+  `Birchbark`; `birch`, `golden-birch`, `spruce`, `young-tree`, `young-spruce`, `tree-stump` (a first picture; its
+  own at step 10); `ObjectArt.Spruces.cs`; every tree fellable with a pick, a bare one and the greatfern too;
+  `TakingTests`. Not strewn yet. Generation still 80. Art round 14.
+  - Not as the plan wrote it: the birch's crown is `Canopy`, not a step lighter (it read pale beside the owner's); a
+    spruce's tier starts at half its hem's width and droops at its ends; `PlayTests` now lets what a thing leaves be
+    lower than it (a stump under a tree), never the other way.
   - `MeadowArtTests.ACrownIsMostlyShade` holds 35 to 55 % shade and 22 to 40 % light (it was 15 to 30 % light).
 
 ## Next

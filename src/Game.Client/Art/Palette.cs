@@ -75,6 +75,12 @@ public static class Palette
     public static readonly Rgba[] Meadow = Ramp("#2a5e33", "#377033", "#448237", "#519439", "#60a63d", "#73b43f", "#90ca49", "#bbe364");
     public static readonly Rgba[] Canopy = Ramp("#1a3826", "#275133", "#366935", "#498339", "#669f3b", "#92bf3e", "#c6e649");
     public static readonly Rgba[] Bark = Ramp("#372a21", "#513c29", "#705233", "#906b42", "#b68d57", "#dfba7e");
+    //   Needle     a spruce: the darkest tree, a deep blue-green lit to a yellow green along the top of each tier
+    //   Gold       a birch turned gold
+    //   Birchbark  a birch's trunk: its dark marks, then grey to white
+    public static readonly Rgba[] Needle = Ramp("#1b4233", "#26583f", "#337045", "#43874c", "#56a152", "#72bb4c");
+    public static readonly Rgba[] Gold = Ramp("#56592c", "#7c7f37", "#a6a53e", "#d2ca46", "#f2e452", "#ffff6f");
+    public static readonly Rgba[] Birchbark = Ramp("#585d55", "#8d8a86", "#c2bab9", "#ede8ee", "#ffffff");
     public static readonly Rgba[] Earth = Ramp("#5c4638", "#7a5e4c", "#8f705a", "#a08067", "#b09076");
     // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
     public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
@@ -88,7 +94,7 @@ public static class Palette
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
         ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
         ("water", Water), ("spring", Spring), ("silt", Silt), ("blossom", Blossom), ("bloom", Bloom),
-        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire),
+        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("needle", Needle), ("gold", Gold), ("birchbark", Birchbark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire),
     ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];

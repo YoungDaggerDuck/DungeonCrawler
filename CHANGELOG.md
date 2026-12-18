@@ -20,6 +20,11 @@ What each change added, newest first. Kept up to date with each change.
   spot with the shape and doors it had.
 - What grows is in the grass (decision 0086, the owner's word): the grass holds no flower nor coloured speck, and
   every plant and thing in it is to be an object the player can take away, each kind as it is built.
+- Birches, golden birches, spruces and the young of the broad tree and of the spruce (decision 0078): painted after
+  the owner's, each in several designs, swaying. Not strewn yet.
+- Trees can be felled (decision 0086): any tree of a natural place, a bare blossom tree and the greatfern too, falls
+  to a pick in about five strokes of a stone one, gives wood and leaves a stump; the stump is dug for its wood and is
+  gone. A young tree gives a little and leaves none. No tree grows back of itself yet.
 - Grass as the owner drew it (decision 0079): a rich, saturated green, clover in drifts three to six tiles
   across (rounded clumps side by side with darker grass between), small blotches of shade and light, a little bare earth in whole patches (more on a place's fringe,
   next to none under the sky), and an edge of blades, toothed and lit from the upper left, where grass meets loam,

@@ -3,6 +3,31 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 14: birches, spruces and the young (2026-12-18, pinned)
+
+Milestone 17, step 5. The meadow's other trees, each set beside the owner's in `owner.png`.
+
+- **Young tree**: six lumps a step lighter than the broad tree's, two tiles across; two of four designs bushier and
+  in the broad tree's own tones. First pass: 22 across, a twig with a tuft; widened to 30.
+- **Birch and golden birch**: one painter, one set of shapes, two ramps. First pass: four small lumps far apart on a
+  post, a lollipop; now five lumps that overlap into a tall crown with the white trunk and its marks showing below
+  and between. In `Canopy`, not a step lighter: lighter read pale beside the owner's.
+- **Spruce**: tiers from a point, each a skirt from half its hem's width, ending in points that droop at the ends, in
+  the shade of the tier over it for two rows and lit along its own top; ribs along the boughs. First pass: stacked
+  narrow triangles with level stripes. Darker in its body on the second, as the owner's are the darkest thing there.
+- **The stump**: a first picture, a level cut with a ring over a drum of bark; its own after the owner's at step 10.
+
+| Reading | Ours | Theirs |
+| --- | --- | --- |
+| Spruce: mean brightness of needles, against a broad tree's leaves | 83 to 89 | 108 |
+| Spruce against B's: `palette-away` | 8.0 of 441 (1.00) | |
+| Golden birch against B's: `palette-away` | 27.6 (0.67) | |
+| The stump against the owner's: `palette-away` | 6.5 (1.00) | |
+| owner (group, with eight more things beside theirs) | 0.85 | |
+
+**Left to do, knowingly:** the golden birch's golds are paler and less orange than B's glowing stand, which is lit by
+its own light in a dark corner (step 13); the spruce's ribs are fainter than the owner's fans of needle.
+
 ## Round 13: review 1's eye, the lab made to see form, and the owner's word that the grass holds no flowers (2026-12-18, pinned)
 
 Review 1 (`docs/work/m17-meadow-art/review-1.md`) looked at rounds 10 and 11 beside the owner's pictures and found the

@@ -417,4 +417,128 @@ public static class MeadowArtTests
                 Check.That(c.A == 255 && (Palette.Canopy.Contains(c) || Palette.Bark.Contains(c) || Palette.Meadow.Contains(c)), $"A pixel of the broad tree is wholly there and of the canopy's, the bark's or the grass's tones ({c}).");
             }
     }
+
+    // The box of what a picture holds: its width and height in pixels that are there.
+    static (int Width, int Height) BoxOf(PixelCanvas picture)
+    {
+        int x0 = picture.Width, x1 = -1, y0 = picture.Height, y1 = -1;
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = 0; x < picture.Width; x++)
+                if (picture.GetPixel(x, y).A > 0) (x0, x1, y0, y1) = (Math.Min(x0, x), Math.Max(x1, x), Math.Min(y0, y), Math.Max(y1, y));
+        return (x1 - x0 + 1, y1 - y0 + 1);
+    }
+
+    static double Brightness(PixelCanvas picture, Func<Rgba, bool> of)
+    {
+        double sum = 0;
+        int n = 0;
+        foreach (uint pixel in picture.Pixels)
+        {
+            if (pixel == 0) continue;
+            Rgba c = Rgba.Unpack(pixel);
+            if (!of(c)) continue;
+            sum += 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
+            n++;
+        }
+        return n == 0 ? 0 : sum / n;
+    }
+
+    [Test]
+    public static void TheMeadowsOtherTreesAreTheSizesTheOwnerDrew()
+    {
+        // At two picture pixels to an art pixel: a young tree about 30 by 40, a birch 40 by 80, a spruce 40 by 70 or, of
+        // middle size, 30 by 45, a young spruce 22 by 36, one of them squat. Each stands on the middle of its foot, has
+        // its designs, sways and is never mirrored.
+        (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] kinds =
+        [
+            (Tiles.YoungTree, ObjectArt.YoungTreeDesigns, 24, 38, 36, 50), (Tiles.Birch, ObjectArt.BirchDesigns, 34, 46, 70, 86),
+            (Tiles.GoldenBirch, ObjectArt.BirchDesigns, 34, 46, 70, 86), (Tiles.Spruce, ObjectArt.SpruceDesigns, 26, 46, 40, 80),
+            (Tiles.YoungSpruce, ObjectArt.YoungSpruceDesigns, 18, 30, 26, 46),
+        ];
+        foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in kinds)
+        {
+            string name = Tiles.Of(kind).Name;
+            Check.Equal(designs, ObjectArt.Designs(kind), $"The {name} has its designs.");
+            Check.That(ObjectArt.Sways(kind) && ObjectArt.Frames(kind) == ObjectArt.SwayFrames && ObjectArt.Mirrors(kind) == 1, $"The {name} sways and is never mirrored.");
+            for (int design = 0; design < designs; design++)
+            {
+                Picture tree = ObjectArt.Paint(kind, design * ObjectArt.SwayFrames + 1);
+                (int wide, int high) = BoxOf(tree.Colour);
+                Console.WriteLine($"    {name} {design + 1}: {wide} by {high}");
+                Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
+                Check.That(tree.OriginX == tree.Width / 2 && tree.Colour.GetPixel(tree.OriginX, tree.Height - 1).A > 0, $"The {name} stands on the middle of its trunk's foot.");
+                for (int other = design + 1; other < designs; other++)
+                    Check.That(!tree.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other * ObjectArt.SwayFrames + 1).Colour.Pixels), $"Designs {design + 1} and {other + 1} of the {name} differ.");
+            }
+        }
+        (int squatWide, int squatHigh) = BoxOf(ObjectArt.Paint(Tiles.YoungSpruce, 2 * ObjectArt.SwayFrames + 1).Colour);
+        (int _, int slimHigh) = BoxOf(ObjectArt.Paint(Tiles.YoungSpruce, 1).Colour);
+        Check.That(squatHigh <= slimHigh - 6 && squatHigh < squatWide * 3 / 2, $"One young spruce is squat and round ({squatWide} by {squatHigh}, where the first is {slimHigh} high).");
+        // Two spruces are tall and two of middle size.
+        int[] heights = [.. Enumerable.Range(0, ObjectArt.SpruceDesigns).Select(d => BoxOf(ObjectArt.Paint(Tiles.Spruce, d * ObjectArt.SwayFrames + 1).Colour).Height)];
+        Check.That(heights.Count(h => h >= 64) == 2 && heights.Count(h => h <= 54) == 2, $"Two spruces are tall and two of middle size ({string.Join(", ", heights)}).");
+    }
+
+    [Test]
+    public static void AGoldenBirchIsItsBirchInGold()
+    {
+        // A stand of birches turns gold together, and generation says which: the golden birch is a kind of its own with
+        // the birch's shapes in another ramp. So design for design the two cover the same pixels, their trunks are the
+        // same, and where one is a green the other is a gold.
+        for (int design = 0; design < ObjectArt.BirchDesigns; design++)
+            for (int frame = 0; frame < ObjectArt.SwayFrames; frame++)
+            {
+                PixelCanvas green = ObjectArt.Paint(Tiles.Birch, design * ObjectArt.SwayFrames + frame).Colour, gold = ObjectArt.Paint(Tiles.GoldenBirch, design * ObjectArt.SwayFrames + frame).Colour;
+                int leaves = 0;
+                for (int i = 0; i < green.Pixels.Length; i++)
+                {
+                    Rgba a = Rgba.Unpack(green.Pixels[i]), b = Rgba.Unpack(gold.Pixels[i]);
+                    if (a.A != b.A) Check.Fail($"A golden birch has its birch's shape (design {design + 1}).");
+                    if (a.A == 0) continue;
+                    bool leaf = Palette.Canopy.Contains(a);
+                    if (leaf) leaves++;
+                    Check.That(leaf ? Palette.Gold.Contains(b) : a == b, $"Where a birch is leaf its golden one is gold, and the rest is the same (design {design + 1}: {a} and {b}).");
+                }
+                Check.That(leaves > 400, $"A birch has a crown ({leaves} pixels of leaf).");
+            }
+        Check.That(Palette.Birchbark.Any(t => ObjectArt.Paint(Tiles.Birch, 1).Colour.Pixels.Contains(t.Packed)), "A birch stands on a trunk of birch bark.");
+    }
+
+    [Test]
+    public static void ASpruceIsTheDarkestTreeAndEachTierIsLitAlongItsTop()
+    {
+        // The owner's spruces are the darkest thing in the meadow, set against the bright broad trees; and each tier of
+        // one catches the light along its top, as every top edge does (the study of light and foliage).
+        double leaf = Brightness(ObjectArt.Paint(Tiles.LeafTree, 1).Colour, c => Palette.Canopy.Contains(c));
+        for (int design = 0; design < ObjectArt.SpruceDesigns; design++)
+        {
+            double needle = Brightness(ObjectArt.Paint(Tiles.Spruce, design * ObjectArt.SwayFrames + 1).Colour, c => Palette.Needle.Contains(c));
+            Check.That(needle < leaf - 8, $"A spruce's needles are darker than a broad tree's leaves (design {design + 1}: {needle:F0} against {leaf:F0}).");
+            var canvas = new PixelCanvas(ObjectArt.SpruceWidth, ObjectArt.SpruceHeight);
+            int[] tier = ObjectArt.PaintSpruce(canvas, ObjectArt.SpruceWidth / 2, 6, ObjectArt.SpruceHeight - 8, 5, 20, 0, false, 0x5B0 + design * 29);
+            // The first row of each tier under the top one, where it lies over the tier above... is the one above's
+            // shade; its own top row, two rows up from where the upper tier's hem ends, is lit.
+            int tops = 0, lit = 0, shaded = 0, under = 0;
+            for (int y = 1; y < canvas.Height - 1; y++)
+                for (int x = 0; x < canvas.Width; x++)
+                {
+                    int at = y * canvas.Width + x;
+                    if (tier[at] < 0) continue;
+                    Rgba c = canvas.GetPixel(x, y);
+                    if (tier[at - canvas.Width] < 0 && tier[at + 1] >= 0 && tier[at + canvas.Width] >= 0)
+                    {
+                        tops++;
+                        if (c == Palette.Needle[4] || c == Palette.Needle[5]) lit++;
+                    }
+                    if (tier[at - canvas.Width] >= 0 && tier[at - canvas.Width] < tier[at])
+                    {
+                        under++;
+                        if (c == Palette.Needle[0]) shaded++;
+                    }
+                }
+            Console.WriteLine($"    spruce {design + 1}: its needles {needle:F0} bright (a broad tree's leaves {leaf:F0}); {100.0 * lit / tops:F0} % of its top edge lit, {100.0 * shaded / under:F0} % of what lies under a hem in shade");
+            Check.That(lit * 100 >= tops * 60, $"Sixty in a hundred and more of a spruce's top edge is its two lightest tones ({100.0 * lit / tops:F0} %).");
+            Check.That(shaded * 100 >= under * 80, $"A tier lies in the shade of the one over it under its hem ({100.0 * shaded / under:F0} %).");
+        }
+    }
 }

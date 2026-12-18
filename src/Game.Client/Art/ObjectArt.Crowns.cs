@@ -95,7 +95,7 @@ public static partial class ObjectArt
     /// darkest; a crown uses up to seven). Every pixel is wholly there or not. Gives back, for tests and for the shade a
     /// crown throws, which pixels are crown and each one's tone: −1 where there is none.
     /// </summary>
-    public static int[] PaintCrown(PixelCanvas into, ReadOnlySpan<Lump> lumps, int sway, Rgba[] ramp, int salt)
+    public static int[] PaintCrown(PixelCanvas into, ReadOnlySpan<Lump> lumps, int sway, Rgba[] ramp, int salt, bool whole = true)
     {
         int width = into.Width, height = into.Height;
         var owner = new int[width * height];
@@ -169,8 +169,10 @@ public static partial class ObjectArt
         // What is left open inside the crown, with crown on both sides of it across and over and under it, is the dark
         // inside of the tree, not a hole to see the grass through: a lump of its own behind all the others. Where a
         // bough is painted there already, the bough shows.
+        // (A crown of lumps that stand apart, a birch's, is not whole: its trunk and the sky show between them. And a
+        // ramp shorter than seven gives its last tone for the rest.)
         const int Inside = -2;
-        for (int y = 0; y < height; y++)
+        for (int y = 0; whole && y < height; y++)
         {
             int first = -1, last = -1;
             for (int x = 0; x < width; x++)
@@ -231,14 +233,13 @@ public static partial class ObjectArt
     /// `lean` pixels towards its top, so wide, flaring at the foot into root fingers, lit on its left third and
     /// furrowed, in the tones of a bark ramp. Gives back where its top is across.
     /// </summary>
-    static double PaintTrunk(PixelCanvas into, int footX, int bottom, int top, int lean, int wide, int flare, Rgba[] bark, int salt)
+    static double PaintTrunk(PixelCanvas into, int footX, int bottom, int top, int lean, int wide, int flare, Rgba[] bark, int salt, int flared = 11, int root = 8)
     {
         double X(int y)
         {
             double t = (bottom - y) / (double)Math.Max(1, bottom - top);
             return footX + lean * t * t;
         }
-        const int flared = 11;
         for (int y = bottom; y >= top; y--)
         {
             int up = bottom - y;
@@ -248,7 +249,7 @@ public static partial class ObjectArt
             for (int px = x0; px <= x1; px++)
             {
                 double u = (px + 0.5 - x) / half;
-                int t = px == x0 ? 1 : px == x1 ? 0 : u < -0.7 ? 2 : u < -0.2 ? 3 : u < 0.35 ? 2 : 1;
+                int t = px == x0 && wide > 4 ? 1 : px == x1 ? 0 : u < -0.7 ? 2 : u < -0.2 ? 3 : u < 0.35 ? 2 : 1;
                 // Furrows run up the bark: here a cell a tone down, there one of the lit strip a tone up.
                 int furrow = Hash.Below(px, (y + 64) / 3, salt, 77);
                 if (furrow < 11 && t > 0) t--;
@@ -259,7 +260,7 @@ public static partial class ObjectArt
         // Roots: a wedge either side, running out from the flare along the ground and tapering from three pixels high
         // to one, lit on the left; and a shorter one under each (review 1: lines a pixel thick read as a spider's legs).
         int reach = flare / 2;
-        foreach ((int side, int length, int high) in new[] { (-1, 8, 3), (1, 9, 3) })
+        foreach ((int side, int length, int high) in new[] { (-1, root, root >= 6 ? 3 : 2), (1, root + 1, root >= 6 ? 3 : 2) })
         {
             for (int k = 0; k < length; k++)
             {
@@ -303,6 +304,100 @@ public static partial class ObjectArt
             into.SetPixel(x, bottom, m[2]);
             if (blade == 0 && bottom > 0) into.SetPixel(x, bottom - 1, m[3]);
         }
+    }
+
+    /// <summary>The designs of the meadow's other trees.</summary>
+    public const int YoungTreeDesigns = 4, BirchDesigns = 4;
+
+    /// <summary>A young tree's picture, and a birch's: so wide and high, the trunk's foot at the middle of the bottom.</summary>
+    public const int YoungWidth = 38, YoungHeight = 50, BirchWidth = 46, BirchHeight = 86;
+
+    // Lumps round a middle for a small crown: one on top, a row of two or three under it, one or two at the foot, each
+    // moved and resized by the design. `wide` and `high` are the crown's half sizes.
+    static Lump[] SmallLumps(int design, int salt, double cx, double cy, double wide, double high, double rx, bool bushy)
+    {
+        var lumps = new List<Lump>();
+        (double X, double Y)[] places = bushy
+            ? [(0, -0.8), (-0.6, -0.3), (0.6, -0.25), (-0.75, 0.35), (0, 0.1), (0.75, 0.4), (-0.3, 0.75), (0.35, 0.8)]
+            : [(0.05, -0.75), (-0.55, -0.15), (0.55, -0.1), (0, 0.15), (-0.45, 0.6), (0.45, 0.65)];
+        for (int i = 0; i < places.Length; i++)
+        {
+            uint h = Hash.Bits(i, design, salt);
+            lumps.Add(new Lump(cx + places[i].X * (wide - rx) + (int)(h % 3) - 1, cy + places[i].Y * (high - rx * 0.8) + (int)(h >> 4) % 3 - 1, rx + (int)(h >> 8) % 2, rx * 0.82));
+        }
+        return [.. lumps];
+    }
+
+    /// <summary>
+    /// A young tree (decision 0078), one of YoungTreeDesigns, in one of SwayFrames: the broad tree small, two tiles
+    /// across, a crown of six lumps a step lighter than its elders' on a thin trunk; two of the designs bushier and
+    /// darker, as the owner's second picture has them. It stands and stops feet.
+    /// </summary>
+    public static Picture YoungTree(int design, int frame)
+    {
+        design %= YoungTreeDesigns;
+        var colour = new PixelCanvas(YoungWidth, YoungHeight);
+        bool bushy = design >= 2;
+        int salt = 0x7E0 + design * 41, foot = YoungWidth / 2, bottom = YoungHeight - 1;
+        double wide = bushy ? 20 : 18 + design, high = bushy ? 16 : 15;
+        int showing = bushy ? 10 : 13;
+        Lump[] lumps = SmallLumps(design, salt, foot, bottom - showing - high + 1, wide, high, bushy ? 7 : 8, bushy);
+        int under = (int)lumps.Max(l => l.Y + l.Ry) - 3;
+        double top = PaintTrunk(colour, foot, bottom, under - 3, Hash.Below(design, 3, salt, 3) - 1, 4, 8, Palette.Bark, salt, flared: 5, root: 3);
+        PaintBough(colour, top - 1, under + 4, top - 7, under - 3, 2, Palette.Bark);
+        PaintBough(colour, top + 1, under + 3, top + 7, under - 3, 2, Palette.Bark);
+        PaintFootGrass(colour, foot - 7, foot + 7, bottom, salt + 7);
+        PaintCrown(colour, lumps, frame - 1, bushy ? Palette.Canopy : Palette.Canopy[1..], salt);
+        return new Picture(colour, foot, YoungHeight + 2) { ShadowWidth = 28, ShadowHeight = 10, ShadowTone = Shade };
+    }
+
+    /// <summary>
+    /// A birch, or one turned gold (decision 0078), one of BirchDesigns, in one of SwayFrames: a tall white trunk with
+    /// dark marks, forking near its top, and four or five lumps of leaf that stand apart with the trunk between them. The
+    /// golden birch is the same shapes in another ramp, so that a stand that generation turns gold agrees. It stands
+    /// and stops feet.
+    /// </summary>
+    public static Picture Birch(int design, int frame, bool golden)
+    {
+        design %= BirchDesigns;
+        var colour = new PixelCanvas(BirchWidth, BirchHeight);
+        int salt = 0xB1C + design * 37, foot = BirchWidth / 2, bottom = BirchHeight - 1;
+        int lean = Hash.Below(design, 1, salt, 5) - 2;
+        // The lumps: one on top over the trunk, then two or three to either side going down, the lowest well up the trunk.
+        int tall = 4 + design % 2;
+        var lumps = new Lump[tall];
+        double topY = 12 + design % 3 * 2;
+        // They overlap into a tall crown, a little apart, so the trunk shows between them here and there.
+        (double X, double Y, double R)[] places = [(0, 0, 11), (-9, 12, 11), (9, 15, 11), (-7, 27, 10), (8, 31, 9)];
+        for (int i = 0; i < tall; i++)
+        {
+            uint h = Hash.Bits(i, design, salt);
+            double side = design >= 2 ? -places[i].X : places[i].X;
+            lumps[i] = new Lump(foot + lean + side + (int)(h % 3) - 1, topY + places[i].Y + (int)(h >> 4) % 3 - 1, places[i].R + (int)(h >> 8) % 2, places[i].R * 0.92);
+        }
+        // Back to front: the lower lumps in front.
+        Array.Sort(lumps, (a, b) => a.Y.CompareTo(b.Y));
+        int crownTop = (int)topY + 2;
+        double top = PaintTrunk(colour, foot, bottom, crownTop, lean, 5, 9, Palette.Birchbark, salt, flared: 6, root: 3);
+        // Its marks: dark dashes two or three long, every three to five rows, on alternate sides.
+        double X(int y)
+        {
+            double t = (bottom - y) / (double)Math.Max(1, bottom - crownTop);
+            return foot + lean * t * t;
+        }
+        bool left = true;
+        for (int y = bottom - 4; y > crownTop + 2; y -= 3 + Hash.Below(y, design, salt + 1, 3))
+        {
+            int x = (int)Math.Round(X(y)) + (left ? -3 : 0), length = 2 + Hash.Below(y, design, salt + 2, 2);
+            for (int i = 0; i < length; i++) colour.SetPixel(x + i, y, Palette.Birchbark[0]);
+            left = !left;
+        }
+        // A fork of two thin boughs into the side lumps.
+        PaintBough(colour, top - 1, topY + 24, lumps.Min(l => l.X) + 3, topY + 15, 2, Palette.Birchbark);
+        PaintBough(colour, top + 1, topY + 27, lumps.Max(l => l.X) - 3, topY + 19, 2, Palette.Birchbark);
+        PaintFootGrass(colour, foot - 8, foot + 8, bottom, salt + 7);
+        PaintCrown(colour, lumps, frame - 1, golden ? Palette.Gold : Palette.Canopy, salt, whole: false);
+        return new Picture(colour, foot, BirchHeight + 2) { ShadowWidth = 30, ShadowHeight = 11, ShadowTone = Shade };
     }
 
     /// <summary>

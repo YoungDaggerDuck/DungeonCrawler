@@ -438,6 +438,12 @@ public static partial class ObjectArt
         Tiles.Boulder => Boulder(design),
         Tiles.TallGrass => TallGrass(design),
         Tiles.Fanleaf => Fanleaf(design),
+        Tiles.Birch => Birch(design, frame, false),
+        Tiles.GoldenBirch => Birch(design, frame, true),
+        Tiles.Spruce => Spruce(design, frame),
+        Tiles.YoungTree => YoungTree(design, frame),
+        Tiles.YoungSpruce => YoungSpruce(design, frame),
+        Tiles.TreeStump => TreeStump(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 
@@ -462,12 +468,12 @@ public static partial class ObjectArt
     public static int Frames(ushort kind) => kind switch
     {
         Tiles.Torch => TorchFrames,
-        Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree => SwayFrames,
-        _ => 1,
+        _ => Sways(kind) ? SwayFrames : 1,
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree;
+    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch
+        or Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
@@ -476,6 +482,10 @@ public static partial class ObjectArt
         Tiles.FlowerStems => 2,
         Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
         Tiles.LeafTree => LeafTreeDesigns,
+        Tiles.Birch or Tiles.GoldenBirch => BirchDesigns,
+        Tiles.Spruce => SpruceDesigns,
+        Tiles.YoungTree => YoungTreeDesigns,
+        Tiles.YoungSpruce => YoungSpruceDesigns,
         Tiles.Bush => BushDesigns,
         Tiles.Boulder => BoulderDesigns,
         Tiles.TallGrass => TallGrassDesigns,
