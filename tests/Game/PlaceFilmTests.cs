@@ -315,7 +315,8 @@ public static class PlaceFilmTests
         // A still at the meadow's north rim, where the rays of the day stand.
         int column = meadow.X + meadow.Width / 2, rim = meadow.Y;
         while (rim < meadow.Y + meadow.Height && !Tiles.IsSky[h.World.GetTile(TileLayer.Ground, column, rim)]) rim++;
-        List<(int X, int Y)>? toRim = Hands.WayTo(h.World, Tile(), (x, y) => (x, y) == (column, rim + 3));
+        // (To the tile three in from the rim or one beside it: a thing may stand on the very tile.)
+        List<(int X, int Y)>? toRim = Hands.WayTo(h.World, Tile(), (x, y) => Math.Abs(x - column) <= 1 && Math.Abs(y - (rim + 3)) <= 1);
         Check.That(toRim != null && h.Follow(toRim), $"The player walked back to the meadow's north rim ({column}, {rim + 3}).");
         h.For(1.5);
         Repo.SaveShot("places/meadow-north-rim.png", shots.Draw());

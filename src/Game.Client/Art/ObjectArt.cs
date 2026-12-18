@@ -410,6 +410,9 @@ public static partial class ObjectArt
         Tiles.CutFern => CutFern(),
         Tiles.CutBush => CutBush(),
         Tiles.MushroomSpawn => MushroomSpawn(),
+        Tiles.LilyPads => LilyPads(design),
+        Tiles.CutReeds => CutReeds(),
+        Tiles.CutFanleaf => CutFanleaf(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 
@@ -447,6 +450,7 @@ public static partial class ObjectArt
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesigns,
         Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerDesigns,
         Tiles.BlueSpikes => BlueSpikesDesigns,
+        Tiles.LilyPads => LilyPadsDesigns,
         Tiles.TreeStump => TreeStumpDesigns,
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogDesigns,
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogDesigns,
@@ -477,7 +481,7 @@ public static partial class ObjectArt
     public static int Pictures(ushort kind) => Designs(kind) * Mirrors(kind) * Frames(kind);
 
     /// <summary>True for a kind strewn side by side in fields (flowers, stems), whose designs follow the chessboard.</summary>
-    public static bool SideBySide(ushort kind) => kind == Tiles.LeafClump || (kind != Tiles.BlueSpikes && kind != Tiles.SpikeStems
+    public static bool SideBySide(ushort kind) => kind == Tiles.LeafClump || kind == Tiles.LilyPads || (kind != Tiles.BlueSpikes && kind != Tiles.SpikeStems
         && (Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 || Array.IndexOf(Tiles.StemKinds, kind) >= 0));
 
     /// <summary>

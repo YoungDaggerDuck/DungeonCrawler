@@ -21,6 +21,13 @@ public static class NatureTests
             foreach (string row in strewn.Rows)
                 foreach (char letter in row) back[letter] = strewn.On;
         }
+        // A pool lies in a band, and what is strewn on the pool lies in it too: both go back to that band's letter.
+        if (kind.Ringed.Pool is { } pool)
+        {
+            back[pool.Letter] = pool.On;
+            foreach (char letter in back.Keys.ToArray())
+                if (back[letter] == pool.Letter) back[letter] = pool.On;
+        }
         ulong h = 14695981039346656037UL;
         foreach (string row in rows)
         {
@@ -486,7 +493,8 @@ public static class NatureTests
             Walked(rows, seed, "uyBDNnzc");
         }
         Console.WriteLine($"    a meadow has {least} to {most} trees, {all / (double)Lays:F1} on the mean: {string.Join(", ", kinds.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value / (double)Lays:F1}"))}; a golden stand in {golden} of {Lays}, a lone tree in the middle in {lone}");
-        Check.That(golden > Lays / 5 && golden < Lays * 4 / 5 && lone > Lays / 5, "Some meadows have a golden stand and some none; some have a lone tree in the middle.");
+        // (The middle is the pool's in two meadows of three, decision 0081, and a lone tree keeps six tiles from it.)
+        Check.That(golden > Lays / 5 && golden < Lays * 4 / 5 && lone > Lays / 10, "Some meadows have a golden stand and some none; some have a lone tree in the middle.");
     }
 
     [Test]
@@ -537,7 +545,7 @@ public static class NatureTests
                 Check.Equal('4', rows[y][x + 1], $"A short log's west piece has its east end beside it (seed {seed}).");
             Check.That(Of(rows, "2").Count == Of(rows, "1").Count && Of(rows, "3").Count == Of(rows, "1").Count && Of(rows, "4").Count == Of(rows, "5").Count, $"No piece of a log lies without its log (seed {seed}).");
             Check.That(Of(rows, "1").Count is >= 0 and <= 2 && Of(rows, "5").Count <= 1 && Of(rows, "T").Count <= 2, $"Two logs, a short one and two stumps at most (seed {seed}).");
-            foreach ((int X, int Y) p in Of(rows, "s")) Check.That(Nearest(rows, p, "z") == 1, $"Pebbles lie against a boulder (seed {seed}, at {p}).");
+            foreach ((int X, int Y) p in Of(rows, "s")) Check.That(Nearest(rows, p, "zwl") == 1, $"Pebbles lie against a boulder or at the pool's bank (seed {seed}, at {p}).");
             foreach ((int X, int Y) f in Of(rows, "F")) Check.That(Nearest(rows, f, by) <= 2, $"A fern grows within 2 of a tree, a log or a stump (seed {seed}, at {f}).");
             foreach ((int X, int Y) m in Of(rows, "M")) Check.That(Nearest(rows, m, "uBDN12354T") <= 2, $"Mushrooms grow within 2 of a grown tree, a log or a stump (seed {seed}, at {m}).");
             foreach ((int X, int Y) k in Of(rows, "K")) Check.That(Nearest(rows, k, by) <= 3, $"A leaf clump lies within 3 of a tree, a log or a stump (seed {seed}, at {k}).");

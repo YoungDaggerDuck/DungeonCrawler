@@ -19,4 +19,12 @@ public sealed record WaterLook
 
     /// <summary>How many pixels out from the bank the deep begins.</summary>
     public int DeepFrom { get; init; } = 12;
+
+    /// <summary>
+    /// Under a north bank, a cut of earth in place of the bank's rim and shade (decision 0081): its foot, the darkest,
+    /// then its two tones, laid in cells of two pixels; and the two tones of a stone, which one cell in five is. Nothing
+    /// for a water whose bank has only its rim.
+    /// </summary>
+    public Rgba[]? Cut { get; init; }
+    public Rgba[]? Stones { get; init; }
 }

@@ -33,7 +33,7 @@ pick and up.
 | --- | --- | --- | --- |
 | Flowers of every colour, blue spikes | by hand, a stroke | the flower, 1 to 2 | stems, which flower again in 5 to 9 minutes (as now) |
 | Flower stems | by hand | nothing | gone for good (as now) |
-| Tall grass, a fern, reeds, a fanleaf | by hand | nothing | its own stubble (`cut-grass`, `cut-fern`, and the like for reeds and the fanleaf at step 12: flat, one kind a plant, so that what grows back is the plant that was cut), which is the same plant again in 3 to 6 minutes; stubble cleared is gone for good |
+| Tall grass, a fern, reeds, a fanleaf | by hand | nothing | its own stubble (`cut-grass`, `cut-fern`, `cut-reeds`, `cut-fanleaf`: flat, one kind a plant, so that what grows back is the plant that was cut), which is the same plant again in 3 to 6 minutes; stubble cleared is gone for good |
 | A leaf clump | by hand | nothing | gone for good: it is litter |
 | Mushrooms, amber caps | by hand | the mushroom, 1 to 2 | their spawn (flat), which fruits again in 6 to 10 minutes; cleared, gone |
 | Pebbles | by hand | 1 stone | gone for good |

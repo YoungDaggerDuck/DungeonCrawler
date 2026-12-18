@@ -111,7 +111,7 @@ public static partial class TerrainPainter
 
     // The ramps the pictures of what lies flat are painted from.
     public static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf, Palette.Bloom, Palette.Blossom, Palette.Bone, Palette.Flame,
-        Palette.Canopy, Palette.Meadow, Palette.Fieldstone, Palette.Mushroom, Palette.Bark, Palette.Buttercup, Palette.Daisy, Palette.Rose, Palette.Spire, Palette.Magenta, Palette.Peach, Palette.Lilac];
+        Palette.Canopy, Palette.Meadow, Palette.Fieldstone, Palette.Mushroom, Palette.Bark, Palette.Buttercup, Palette.Daisy, Palette.Rose, Palette.Spire, Palette.Magenta, Palette.Peach, Palette.Lilac, Palette.Pad];
 
     // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
     static Rgba StepDown(Rgba c, int steps)

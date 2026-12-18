@@ -3,6 +3,20 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 20: the pool (2026-12-18, pinned)
+
+Step 12. Pool water in a teal sampled from the owner's second picture (its body about `#36757e` in art tones, its deep
+`#274d56`), a pale line at the bank, a cut of earth with stones under the north bank, lily pads, reeds at the bank.
+
+- **The shape took three tries**, each seen on the meadow sheet: corners cut two tiles square; then a spike of water a
+  tile wide at each end; then four rows with the outer two a tile shorter, which reads as a pond.
+- **Left as it is, knowingly**: the shore is squarer than the owner's, whose bank wanders. Put to the reviewer.
+
+| Reading | Round 19 | Round 20 |
+| --- | --- | --- |
+| owner (group) | 0.86 | 0.86 |
+| terrain | 0.98 | 0.98 |
+
 ## Round 19: the meadow filled by rule (2026-12-18, pinned)
 
 Step 11. No picture changed; the screen did. The meadow's screen now holds logs, boulders with pebbles, ferns and

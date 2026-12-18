@@ -146,15 +146,15 @@ public static class PlaceGrowthTests
         Check.Equal(Tiles.BlossomTree, game.For(Tiles.BareTree)?.Becomes ?? Tiles.None, "A bare tree blooms again.");
         Check.Equal(Tiles.Flowers, game.For(Tiles.FlowerStems)?.Becomes ?? Tiles.None, "Stems flower again.");
 
-        // A swing at a lily on its water or at reeds on the bank takes nothing.
+        // A swing at a lily on its water, or at lily pads, takes nothing (reeds are pulled now: decision 0086, TakingTests).
         var pond = new Play(new TextMap(
             "__________",
             "_@____~~~~",
             "__________")).Give(Items.StonePick).Hold(Items.StonePick);
         pond.World.SetTile(TileLayer.Object, 6, 1, Tiles.PaleLily);
-        pond.World.SetTile(TileLayer.Object, 4, 1, Tiles.Reeds);
+        pond.World.SetTile(TileLayer.Object, 7, 1, Tiles.LilyPads);
         pond.Stand(3.5, 1.5);
-        foreach ((int x, ushort kind) in new[] { (6, Tiles.PaleLily), (4, Tiles.Reeds) })
+        foreach ((int x, ushort kind) in new[] { (6, Tiles.PaleLily), (7, Tiles.LilyPads) })
         {
             pond.PointAt(x, 1).Use().Step(3).Use(false).Step(0.5);
             Check.Equal(kind, ObjectAt(pond, x, 1), $"A swing at {Tiles.Of(kind).Title.ToLowerInvariant()} takes nothing.");

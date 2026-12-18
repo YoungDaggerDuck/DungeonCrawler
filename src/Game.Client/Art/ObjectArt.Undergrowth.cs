@@ -193,6 +193,70 @@ public static partial class ObjectArt
     /// <summary>What a fern pulled leaves (decision 0086): the stubs of its fronds, from which it grows back. It lies flat.</summary>
     public static Picture CutFern() => Stubble(Palette.Canopy, 11, 0xC0F);
 
+    /// <summary>What reeds pulled leave (decision 0086): their stubble, from which they grow back. It lies flat.</summary>
+    public static Picture CutReeds() => Stubble(Palette.Leaf, 9, 0xC13);
+
+    /// <summary>What a fanleaf pulled leaves (decision 0086): the stubs of its stalks, from which it grows back. It lies flat.</summary>
+    public static Picture CutFanleaf() => Stubble(Palette.Leaf, 11, 0xC17);
+
+    /// <summary>How many designs the lily pads have.</summary>
+    public const int LilyPadsDesigns = 6;
+
+    /// <summary>
+    /// Lily pads on the meadow's pool (decision 0081), one of LilyPadsDesigns: two or three round pads, each with a notch
+    /// cut to its middle, lit on the upper left with a dark rim to the lower right; two designs carry a pink lily and
+    /// one a peach bud. They lie flat on the water, give no light (the day lights this water), and are never taken.
+    /// </summary>
+    public static Picture LilyPads(int design)
+    {
+        design %= LilyPadsDesigns;
+        var colour = new PixelCanvas(Look.TS, Look.TS);
+        Rgba[] p = Palette.Pad;
+        (int X, int Y, int Wide, int High)[] pads = design switch
+        {
+            0 => [(5, 4, 9, 5), (11, 11, 8, 4)],
+            1 => [(4, 10, 8, 5), (11, 4, 9, 5)],
+            2 => [(4, 3, 7, 4), (11, 7, 9, 5), (5, 12, 8, 4)],
+            3 => [(8, 5, 10, 5), (5, 12, 8, 4)],
+            4 => [(5, 5, 9, 5), (12, 11, 7, 4), (4, 12, 6, 4)],
+            _ => [(10, 4, 9, 5), (6, 11, 10, 5)],
+        };
+        for (int i = 0; i < pads.Length; i++)
+        {
+            (int cx, int cy, int wide, int high) = pads[i];
+            for (int y = 0; y < Look.TS; y++)
+                for (int x = 0; x < Look.TS; x++)
+                {
+                    double nx = (x + 0.5 - cx) / (wide / 2.0), ny = (y + 0.5 - cy) / (high / 2.0), r = nx * nx + ny * ny;
+                    if (r > 1) continue;
+                    // The notch: a wedge cut from the rim to the middle, to the lower right or the lower left by the pad.
+                    double side = i % 2 == 0 ? nx : -nx;
+                    if (ny > 0.05 && side > 0 && side < ny * 0.9 + 0.12 && ny < 1) { if (side > ny * 0.25) continue; }
+                    int tone = r > 0.6 && nx + ny > 0.5 ? 0 : nx + ny < -0.55 ? 3 : nx + ny < 0.25 ? 2 : 1;
+                    colour.SetPixel(x, y, p[tone]);
+                }
+        }
+        if (design is 1 or 4)
+        {
+            // A pink lily on the first pad: a cup of petals, pale at its top, with a gold heart.
+            (int cx, int cy, _, _) = pads[0];
+            Rgba[] r = Palette.Rose;
+            colour.SetPixel(cx - 1, cy - 3, r[3]); colour.SetPixel(cx, cy - 3, r[3]); colour.SetPixel(cx + 1, cy - 3, r[2]);
+            colour.SetPixel(cx - 2, cy - 2, r[3]); colour.SetPixel(cx - 1, cy - 2, r[2]); colour.SetPixel(cx, cy - 2, Palette.Buttercup[2]); colour.SetPixel(cx + 1, cy - 2, r[2]); colour.SetPixel(cx + 2, cy - 2, r[1]);
+            colour.SetPixel(cx - 2, cy - 1, r[2]); colour.SetPixel(cx - 1, cy - 1, r[2]); colour.SetPixel(cx, cy - 1, r[1]); colour.SetPixel(cx + 1, cy - 1, r[1]); colour.SetPixel(cx + 2, cy - 1, r[0]);
+            colour.SetPixel(cx - 1, cy, r[1]); colour.SetPixel(cx, cy, r[0]); colour.SetPixel(cx + 1, cy, r[0]);
+        }
+        if (design == 3)
+        {
+            // A peach bud, closed, on the second pad.
+            (int cx, int cy, _, _) = pads[1];
+            Rgba[] b = Palette.Peach;
+            colour.SetPixel(cx, cy - 3, b[3]); colour.SetPixel(cx - 1, cy - 2, b[3]); colour.SetPixel(cx, cy - 2, b[2]); colour.SetPixel(cx + 1, cy - 2, b[1]);
+            colour.SetPixel(cx - 1, cy - 1, b[2]); colour.SetPixel(cx, cy - 1, b[1]); colour.SetPixel(cx + 1, cy - 1, b[0]);
+        }
+        return Flat(colour);
+    }
+
     /// <summary>What mushrooms picked leave (decision 0086): their spawn, pale threads and a button or two. It lies flat.</summary>
     public static Picture MushroomSpawn()
     {

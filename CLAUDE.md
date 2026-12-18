@@ -48,7 +48,9 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
   nature and a generator a line; versions 80 to 99), 0086 (what grows is in the
   grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck), 0087
-  (a flower's colour is its kind) and 0084 (a fallen log lies over three tiles and is taken whole).
+  (a flower's colour is its kind), 0084 (a fallen log lies over three tiles and is taken whole) and 0081 (a pool is
+  a part of a place: `RingedRule.Pool`, `pool-water`, laid before anything is strewn from a generator of its own; a
+  line may be strewn on it, off its shore, or at the water).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -389,6 +391,7 @@ files that show them. A new pattern is written into it in the same pull request.
   `mushroom` and leave `mushroom-spawn`, which fruits in 6 to 10; pebbles (one stone) and a leaf clump are picked up
   for good; a bush is cut with a pick to a `cut-bush` (it stops feet as a bush does), a bush again in 8 to 14 minutes,
   and cut twice is gone; a boulder, now low (a shot flies over it), is broken by a stone pick alone for 2 to 4 stone.
+  Reeds and a fanleaf are pulled likewise (`cut-reeds`, `cut-fanleaf`); a pale lily and lily pads are never taken.
   Stubble or spawn cleared is gone for good. **A fallen log is a row of pieces** (decision 0084: `log-west`,
   `log-middle`, `log-east`, `log-short-west`, `log-short-east`; `TileKind.Piece` says how far west its log's west end
   is), painted whole and cut (`ObjectArt.WholeLog`), and the stroke that breaks one piece takes them all
@@ -416,7 +419,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 82** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0084, 0087): the first area with its roots and
+- **Generation is version 83** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0087): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock

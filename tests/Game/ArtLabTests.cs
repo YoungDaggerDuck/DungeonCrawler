@@ -437,7 +437,7 @@ public static class ArtLabTests
         // A wide pool of each water inside a bank of silt, under a rock wall at its north (decision 0071): no pixel of
         // the water is the black of what is not seen, nor the gloom it fades in through; and the open body, painted by
         // how far each pixel lies from the bank, shows no tile's square: the lab's repeat is under the rule's bound.
-        foreach ((char letter, string name) in new[] { ('~', "still water"), ('=', "spring water") })
+        foreach ((char letter, string name) in new[] { ('~', "still water"), ('=', "spring water"), ('&', "pool water") })
         {
             var rows = new string[28];
             for (int y = 0; y < rows.Length; y++)

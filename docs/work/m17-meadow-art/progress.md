@@ -104,10 +104,13 @@ are after steps 3, 6, 12 and 15, and the end.
 - **Step 11, by rule** (version 82): the meadow's, the glade's and the grove's lines; `Parts.Strewn` with no string;
   `NatureTests.WhatGrowsInAMeadowKeepsToWhatItGrowsBy`, `FlowersStandInPatchesOfOneColour`,
   `PlaceCostTests.AMeadowsScreenDrawsABoundedNumberOfThings`. Not yet: amber caps (with the light, step 13).
+- **Step 12, the pool** (decision 0081, version 83): `RingPool`, `Ringed.Pool`, `pool-water` (`&`), `lily-pads`,
+  `WaterLook.Cut`, `Palette.Pool`, `Bank`, `Pad`; reeds and the fanleaf taken (`cut-reeds`, `cut-fanleaf`); `PoolTests`.
+  **Review point 3.** Unsure: the pool's shore is squarer than the owner's.
 
 ## Next
 
-Steps 12 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
+Steps 13 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
 
 ## Figures written down
 

@@ -67,7 +67,7 @@ public static class StructureTests
             Check.Equal(meant, Letters.Lay(c, hollows), $"And laid in the first area.");
             Check.Equal(meant, Letters.Lay(c, mossdeep), $"And laid in mossdeep.");
         }
-        Check.Equal(25, fixedLetters, "Every fixed letter of the text maps is in the table: natural places' seven grounds among them.");
+        Check.Equal(26, fixedLetters, "Every fixed letter of the text maps is in the table: natural places' seven grounds and the pool's water among them.");
 
         // Letters relative to a biome mean that biome's own, and in a text map are only marks on earth ground.
         Check.Equal((Tiles.EarthGround, Tiles.EarthWall, Tiles.None), Letters.Lay('W', hollows), "W is the first area's wall, earth on its own ground.");

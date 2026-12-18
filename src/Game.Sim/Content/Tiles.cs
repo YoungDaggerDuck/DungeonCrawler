@@ -102,6 +102,10 @@ public static class Tiles
     public const ushort LogEast = 70;
     public const ushort LogShortEast = 71;
     public const ushort LogShortWest = 72;
+    public const ushort PoolWater = 73;
+    public const ushort LilyPads = 74;
+    public const ushort CutReeds = 75;
+    public const ushort CutFanleaf = 76;
 
     /// <summary>
     /// The kinds of flowers, each of one colour (decision 0087): yellow (`flowers`, the first there was), white, pink,
@@ -187,7 +191,7 @@ public static class Tiles
         new() { Id = BareTree, Name = "bare-tree", Title = "Bare tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
         // Tall reeds on a bank, which a figure walks through; and the pale lily on still water, a pond's own light.
         // Neither can be taken (health 0): a stray swing never puts out a pond's light.
-        new() { Id = Reeds, Name = "reeds", Title = "Reeds", Layer = TileLayer.Object, Family = "leaf" },
+        new() { Id = Reeds, Name = "reeds", Title = "Reeds", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-reeds" },
         new() { Id = PaleLily, Name = "pale-lily", Title = "Pale lily", Layer = TileLayer.Object, Family = "leaf", Flat = true, Light = new LightKind(4, new Rgba(150, 215, 200)) },
         // The skywell's tree: a short scaled trunk and arching fronds. Felled as a tree is.
         new() { Id = Greatfern, Name = "greatfern", Title = "Greatfern", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
@@ -204,7 +208,7 @@ public static class Tiles
         new() { Id = Boulder, Name = "boulder", Title = "Boulder", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
         new() { Id = TallGrass, Name = "tall-grass", Title = "Tall grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-grass" },
         // The skywell's own plant at the water's edge: broad fans of leaf on short stems, walked through.
-        new() { Id = Fanleaf, Name = "fanleaf", Title = "Fanleaf", Layer = TileLayer.Object, Family = "leaf" },
+        new() { Id = Fanleaf, Name = "fanleaf", Title = "Fanleaf", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-fanleaf" },
         // The meadow's other trees (decision 0078; the owner's pictures): a birch on a white trunk, alone or in twos and
         // threes; a stand of birches turned gold, a kind of its own so that a stand agrees; a spruce, dark, in tiers; and
         // the young of the broad tree and of the spruce, which stand beside the old. Each is felled as a tree is; a
@@ -250,6 +254,13 @@ public static class Tiles
         new() { Id = LogEast, Name = "log-east", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 2 },
         new() { Id = LogShortEast, Name = "log-short-east", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 1 },
         new() { Id = LogShortWest, Name = "log-short-west", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 0 },
+        // The meadow's pool (decision 0081): still water under the sky, an edge as every water is, so feet stop at it,
+        // a shot crosses it and nothing is built on it. Its pads lie on it and are never taken: no feet reach them.
+        new() { Id = PoolWater, Name = "pool-water", Title = "Pool water", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true },
+        new() { Id = LilyPads, Name = "lily-pads", Title = "Lily pads", Layer = TileLayer.Object, Family = "leaf", Flat = true },
+        // What reeds and a fanleaf pulled leave (decision 0086): their stubble, from which each grows back.
+        new() { Id = CutReeds, Name = "cut-reeds", Title = "Cut reeds", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = CutFanleaf, Name = "cut-fanleaf", Title = "Cut fanleaf", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

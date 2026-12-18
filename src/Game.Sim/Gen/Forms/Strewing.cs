@@ -60,8 +60,10 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
 
     void Lay(RingStrewn strewn, Mulberry32 random)
     {
-        int on = Array.FindIndex(bands, b => b.Letter == strewn.On);
-        char ground = bands[on].Letter;
+        // A line is strewn on a band's bare tiles, or on the bare water of the place's pool, which lies in a band.
+        RingPool? pool = kind.Ringed!.Pool is { } p && p.Letter == strewn.On ? p : null;
+        int on = Array.FindIndex(bands, b => b.Letter == (pool?.On ?? strewn.On));
+        char ground = pool?.Letter ?? bands[on].Letter;
         string[] rows = strewn.Rows.Length > 0 ? strewn.Rows : [strewn.Letter.ToString()];
         int stampWide = rows[0].Length, stampHigh = rows.Length;
         // How many of the thing's tiles stop feet where feet stood: only those are taken out of the walk and counted

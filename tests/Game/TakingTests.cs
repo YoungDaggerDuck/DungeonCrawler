@@ -156,13 +156,15 @@ public static class TakingTests
     [Test]
     public static void UndergrowthIsClearedByHandAndGrowsFromWhatItLeaves()
     {
-        // Tall grass and a fern leave their own stubble, which is the same plant again in three to six minutes; mushrooms
+        // Tall grass, a fern, reeds and a fanleaf leave their own stubble, which is the same plant again in three to six minutes; mushrooms
         // leave their spawn, which fruits in six to ten. All are walked through, cut or whole.
         (ushort Thing, ushort Left, ushort Gives, int After, int Within)[] lines =
         [
             (Tiles.TallGrass, Tiles.CutGrass, Items.None, 3, 6),
             (Tiles.Fern, Tiles.CutFern, Items.None, 3, 6),
             (Tiles.Mushrooms, Tiles.MushroomSpawn, Items.Mushroom, 6, 10),
+            (Tiles.Reeds, Tiles.CutReeds, Items.None, 3, 6),
+            (Tiles.Fanleaf, Tiles.CutFanleaf, Items.None, 3, 6),
         ];
         foreach ((ushort thing, ushort left, ushort gives, int after, int within) in lines)
         {
@@ -368,8 +370,8 @@ public static class TakingTests
         Check.Equal(6, held.Player.Bag.CountOf(Items.Wood), "And its six wood is taken up on the way.");
     }
 
-    static readonly string[] NotYetTaken = ["fanleaf", "reeds"];
-    static readonly string[] NeverTaken = ["pale-lily"];
+    static readonly string[] NotYetTaken = [];
+    static readonly string[] NeverTaken = ["pale-lily", "lily-pads"];
 
     [Test]
     public static void EverythingANaturalPlaceStrewsCanBeTakenAway()

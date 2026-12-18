@@ -29,6 +29,8 @@ public static class Growths
         // was cut of it, mushrooms from their spawn. Each stops feet exactly as what it grows into.
         new() { Tile = "cut-grass", Becomes = "tall-grass", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-fern", Becomes = "fern", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-reeds", Becomes = "reeds", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-fanleaf", Becomes = "fanleaf", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-bush", Becomes = "bush", After = 8 * 60, Within = 14 * 60 },
         new() { Tile = "mushroom-spawn", Becomes = "mushrooms", After = 6 * 60, Within = 10 * 60 },
     ];

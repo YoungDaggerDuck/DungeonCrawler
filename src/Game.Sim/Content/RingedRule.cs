@@ -33,4 +33,7 @@ public sealed record RingedRule
 
     /// <summary>How many doors it has on its edge: 1 or 2, each on a side of its own.</summary>
     public int Doors { get; init; } = 1;
+
+    /// <summary>A pool of water inside one of its bands (decision 0081), or none.</summary>
+    public RingPool? Pool { get; init; }
 }

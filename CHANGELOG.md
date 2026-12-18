@@ -60,6 +60,10 @@ What each change added, newest first. Kept up to date with each change.
   rim, ferns and mushrooms by trees and logs, leaf clumps under trees and at the dim edge, and flowers in patches of one
   colour with open grass between, blue spikes among them. The glade is the same in small; the grove's flowers are
   patches of pink and white. A screen of meadow draws 112 standing things at most; the rest is baked with the ground.
+- **The meadow's pool** (step 12, decision 0081, generation version 83): two meadows in three, and some glades, have a
+  wide shallow pool of teal water with a cut of earth under its north bank, lily pads on it, reeds and a few stones at
+  its bank. Feet stop at it and a shot crosses it; its water laps. Reeds and the fanleaf are pulled by hand and grow
+  back, so every plant a natural place strews can now be taken, but for the lily and the pads on water.
 
 ### Milestone 16: natural places (built; in review)
 

@@ -64,13 +64,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x503001DFDA97C24DUL), (-1, 0x986A60B36E7C14B4UL), (1, 0xD5525B9442D3790AUL), (2, 0x78E3E5150A7E9207UL),
-        (3, 0xDEEF8937F8D33367UL), (7, 0xD70462D6BE080AC7UL), (42, 0xBA3B726749B5476FUL), (123, 0xD77696872EAF430BUL),
-        (2026, 0x157982F87790E626UL), (31337, 0x805AFA78351A81ABUL), (65536, 0xD1BF1F0A1F3D2C4AUL), (int.MaxValue, 0x3B46883AC82034AEUL),
+        (0, 0xC69D72052EF0FF03UL), (-1, 0x528689DF421CF7A3UL), (1, 0xA9B667FF4A137733UL), (2, 0xD183DF23417ED749UL),
+        (3, 0x3D5C7F50BD2B5730UL), (7, 0xC8B7ABBA86EA095FUL), (42, 0xFE400F8590A00930UL), (123, 0x66CFC3D990E7B8EBUL),
+        (2026, 0xA03931C9BD4B84C8UL), (31337, 0xA64FB337A20DA3E3UL), (65536, 0x77FD725C7CF68D80UL), (int.MaxValue, 0xA857A96328937CD5UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 82;
+    const int PinnedAt = 83;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -192,7 +192,11 @@ public static class GenTests
         (Tiles.SkyGrass, Tiles.None, Tiles.VioletFlowers) => '8',
         (Tiles.SkyGrass, Tiles.None, Tiles.MagentaFlowers) => '9',
         (Tiles.SkyGrass, Tiles.None, Tiles.PeachFlowers) => '0',
-        (Tiles.Grass, Tiles.None, Tiles.Bush) => '&',
+        (Tiles.Grass, Tiles.None, Tiles.Bush) => '{',
+        // The meadow's pool (decision 0081).
+        (Tiles.PoolWater, Tiles.None, Tiles.None) => '&',
+        (Tiles.PoolWater, Tiles.None, Tiles.LilyPads) => '}',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Reeds) => '|',
         (Tiles.Grass, Tiles.None, Tiles.Fern) => '(',
         (Tiles.Grass, Tiles.None, Tiles.LeafClump) => ')',
         (Tiles.Grass, Tiles.None, Tiles.Flowers) => '!',

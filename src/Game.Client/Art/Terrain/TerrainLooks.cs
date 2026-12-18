@@ -79,6 +79,20 @@ public static class TerrainLooks
             Decals = WaterDecals(Palette.Spring[4], Palette.Spring[5]),
             Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14 },
         },
+        [Tiles.PoolWater] = new GroundLook
+        {
+            // The meadow's pool (decision 0081), as the owner's second picture has it: a clear teal under the day, a pale
+            // line at its bank, a cut of earth with stones in it under its north bank, level glints.
+            Tones = [Palette.Pool[1], Rgba.Hex("#2e6f77"), Palette.Pool[2], Palette.Pool[3]],
+            Edge = Palette.Pool[1], Shadow = Palette.Pool[0], DeepShadow = Rgba.Hex("#1c4a54"),
+            Grain = 50, Patches = 150, PatchShift = 5, DecalTiles = 150,
+            Decals = WaterDecals(Palette.Pool[4], Palette.Pool[5]),
+            Water = new WaterLook
+            {
+                Line = Palette.Pool[5], Shallow = Palette.Pool[4], Deep = Palette.Pool[0], DeepFrom = 12,
+                Cut = Palette.Bank, Stones = [Palette.Fieldstone[2], Palette.Fieldstone[3]],
+            },
+        },
         [Tiles.Silt] = new GroundLook
         {
             // A pale wet bank, fine, with ripple marks and a few pebbles.

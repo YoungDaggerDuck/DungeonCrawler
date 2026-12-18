@@ -2,6 +2,7 @@
 // WaterLook.cs). Water ranks lowest of the grounds, so every bank bulges over it with its own darker rim (OpenTile),
 // and the shoreline is the same curve every other meeting of grounds is. Out from that curve:
 //   the bank's cut edge   along a north bank, the bank's rim and shade for two pixels: the bank stands above the water
+//                         (or, for a water with a Cut, four pixels of earth and stones: the meadow's pool, decision 0081)
 //   the wet line          a pixel wide, darker than the body
 //   the shallows          paler, for two or three pixels, as wide as a slow drift says
 //   the body              the look's tones, patches and grain, where its glints lie (its decals, on the body alone)
@@ -57,6 +58,16 @@ public static partial class TerrainPainter
     static uint WaterColour(GroundLook look, WaterLook water, ushort material, int @out, GroundLook? northBank, int below, int wx, int wy, out bool body)
     {
         body = false;
+        if (northBank != null && water.Cut is { } cut && below < 32)
+        {
+            // A cut of earth: the bank's own edge for a pixel, two pixels of earth in cells of two by two, one in five a
+            // stone lit on its top, then the cut's dark foot at the water.
+            if (below < 8) return Pack(northBank.Edge);
+            if (below >= 24) return Pack(cut[0]);
+            int cx = wx >> 1, cy = wy >> 1;
+            if (water.Stones is { } stones && Hash.Below(cx, cy, 0xBA2, 5) == 0) return Pack(stones[(wy & 1) == 0 ? 1 : 0]);
+            return Pack(cut[1 + (int)(Hash.Bits(cx, cy, 0xBA3) & 1)]);
+        }
         if (northBank != null && below < 18) return Pack(below < 9 ? northBank.Edge : northBank.Shadow);
         if (@out < 8) return Pack(water.Line);
         int shallows = 16 + (Wobble.Slow(wx, wy) >> 5) * 2;   // two to three and a half pixels

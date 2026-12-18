@@ -55,6 +55,11 @@ public static class Palette
     // pale pink; and bloom, the violet of flowers.
     public static readonly Rgba[] Water = Ramp("#1a1a2e", "#1c2f3c", "#1f4548", "#2b5c55", "#457a66", "#7ba383");
     public static readonly Rgba[] Spring = Ramp("#123a4a", "#17606e", "#1f8a93", "#3fb2b4", "#86d8d2", "#d8f6ee");
+    // The meadow's pool (decision 0081), from the owner's second picture: a teal from its deep to its shallows and the
+    // pale line at its bank; the cut of earth under a north bank; and its lily pads.
+    public static readonly Rgba[] Pool = Ramp("#235a62", "#2a6870", "#33767e", "#3d848a", "#4f9a9a", "#8cc8c0");
+    public static readonly Rgba[] Bank = Ramp("#4d4030", "#66563c", "#80704c");
+    public static readonly Rgba[] Pad = Ramp("#2c6a3a", "#3f8a3e", "#5aa646", "#86c456");
     public static readonly Rgba[] Silt = Ramp("#4b4048", "#6a5e5c", "#8a7c70", "#a69882", "#c2b59a", "#ddd2b6");
     public static readonly Rgba[] Blossom = Ramp("#3c1a33", "#6e2a4c", "#a44768", "#d4738c", "#f0a6b6", "#fcd8de");
     public static readonly Rgba[] Bloom = Ramp("#2c1a48", "#4a2a78", "#7046a8", "#9c72d0", "#c8a8ec");
@@ -103,7 +108,7 @@ public static class Palette
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
         ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
         ("water", Water), ("spring", Spring), ("silt", Silt), ("blossom", Blossom), ("bloom", Bloom),
-        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("needle", Needle), ("fieldstone", Fieldstone), ("mushroom", Mushroom), ("gold", Gold), ("birchbark", Birchbark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire), ("magenta", Magenta), ("peach", Peach), ("lilac", Lilac),
+        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("needle", Needle), ("fieldstone", Fieldstone), ("mushroom", Mushroom), ("gold", Gold), ("birchbark", Birchbark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire), ("magenta", Magenta), ("peach", Peach), ("lilac", Lilac), ("pool", Pool), ("bank", Bank), ("pad", Pad),
     ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];
