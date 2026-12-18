@@ -71,6 +71,11 @@ What each change added, newest first. Kept up to date with each change.
   stir with its crown; the rays at a rim are long shafts, each landing in a warm pool with motes drifting in it; and
   amber caps glow warm on the dim grass round a meadow. Each is a line in `Look` or `Daylight`. The lab has a new
   sheet, `light.png`.
+- **The meadow's animals** (steps 14 and 15, decision 0083): a fawn, a fox, rabbits brown and white, bluebirds,
+  butterflies, and the little creature of leaves the owner drew (its name a placeholder). They are critters, harmless
+  and struck by nothing, and all but the butterfly are shy: they take flight when the player comes near, faster than
+  a player walks, along the meadow's edge and never over it. Each has three facings and frames of its own: steps, a
+  hop, a peck, wings. Butterflies take the motewing's place in meadows; the critters' purse is 16.
 
 ### Milestone 16: natural places (built; in review)
 

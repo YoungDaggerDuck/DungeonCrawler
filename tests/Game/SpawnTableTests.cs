@@ -30,7 +30,7 @@ public static class SpawnTableTests
         foreach (string place in places)
         {
             SpawnLine[] of = [.. rules.All.Where(l => l.Biome == biomes.IndexOf(place))];
-            Check.That(of.Length == 1 && of[0].OfPlace && of[0].Critter && of[0].On.Length > 0, $"The {place} has one line, of a place, bringing a critter on grounds it names.");
+            Check.That(of.Length >= 1 && of.All(l => l.OfPlace && l.Critter && l.On.Length > 0), $"The {place} has a line or more, each of a place, bringing a critter on grounds it names.");
             Check.Equal(SpawnLight.Any, of[0].Light, $"The {place}'s critters may come on a lit tile: a place under the sky is lit all over.");
             Check.That(of[0].After >= 120, $"The {place}'s critters keep the two minutes of calm.");
             Check.Equal(Spawning.MostCritters, of[0].Cap, $"The {place}'s cap is the critters' whole purse, so no other place's critters shut its line.");

@@ -19,7 +19,7 @@ using Game.Content;
 
 namespace Game.Art;
 
-public static class CreatureArt
+public static partial class CreatureArt
 {
     // Kept as a table that cannot grow, since it is handed to the painter to be read (guide §2).
     static readonly IReadOnlyDictionary<char, Rgba> MossbackPal = new Pal
@@ -49,13 +49,22 @@ public static class CreatureArt
         { 'g', "#3e5428" }, { 'G', "#5a7432" }, { 'L', "#7c9a42" }, { 'Y', "#c8c08a" }, { 'e', "#2e3a24" }, { 'E', "#d8e0a0" },
     };
 
-    // The palettes, by the name of the creature that wears each.
-    static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<char, Rgba>> Palettes = new Dictionary<string, IReadOnlyDictionary<char, Rgba>>
+    // The palette of the creature of a name that wears one, or nothing. (A function and not a table: a table of
+    // tables kept in two files would be made before the other file's were.)
+    static IReadOnlyDictionary<char, Rgba>? PaletteOf(string name) => name switch
     {
-        ["mossback"] = MossbackPal,
-        ["cinderback"] = CinderbackPal,
-        ["motewing"] = MotewingPal,
-        ["mudhop"] = MudhopPal,
+        "mossback" => MossbackPal,
+        "cinderback" => CinderbackPal,
+        "motewing" => MotewingPal,
+        "mudhop" => MudhopPal,
+        "fawn" => FawnPal,
+        "fox" => FoxPal,
+        "rabbit" => RabbitPal,
+        "white-rabbit" => WhiteRabbitPal,
+        "bluebird" => BluebirdPal,
+        "butterfly" => ButterflyPal,
+        "leaf-creature" => LeafCreaturePal,
+        _ => null,
     };
 
     // A motewing, wings open, seen from in front, from the side (wings raised over its back) and from behind; then the
@@ -152,20 +161,45 @@ public static class CreatureArt
         return creature.Figure.Length > 0 ? creature.Figure : creature.Name;
     }
 
-    /// <summary>How many frames a creature's picture has: two for the motewing's wings, one for the rest.</summary>
-    public static int Frames(ushort kind) => FigureOf(kind) == "motewing" ? 2 : 1;
-
-    /// <summary>A creature's frame at a time of the clock, in seconds: its wings beat WingBeats a second, out of step by its id.</summary>
-    public static int FrameAt(ushort kind, double clock, int id) => Frames(kind) == 1 ? 0 : (int)Math.Floor(clock * WingBeats * 2 + id * 0.37) & 1;
+    /// <summary>
+    /// How many frames a creature's picture has: two for the motewing's wings and a butterfly's, three for what walks on
+    /// four legs (standing and two steps), two for a rabbit (sitting, and stretched in a hop), four for a bluebird
+    /// (standing, pecking, and its wings up and down in flight), one for the rest.
+    /// </summary>
+    public static int Frames(ushort kind) => FigureOf(kind) switch
+    {
+        "motewing" or "butterfly" or "rabbit" => 2,
+        "fawn" or "fox" or "leaf-creature" => 3,
+        "bluebird" => 4,
+        _ => 1,
+    };
 
     /// <summary>
-    /// How high over its shadow a creature is drawn at a time of the clock, in pixels, by its id and whether it moved
-    /// this tick: a motewing hovers and bobs; a mudhop that moves hops; anything else stands on the ground.
+    /// A creature's frame at a time of the clock, in seconds, out of step with the next by its id: wings beat; one that
+    /// walks steps while it moved this tick; a rabbit is stretched while it moves; a bluebird in flight from the player
+    /// beats its wings, and standing it pecks now and then. Nothing is kept.
     /// </summary>
-    public static double Lift(ushort kind, double clock, int id, bool moving) => FigureOf(kind) switch
+    public static int FrameAt(ushort kind, double clock, int id, bool moving = false, bool fleeing = false) => FigureOf(kind) switch
     {
-        "motewing" => HoverHigh + HoverBob * Math.Sin(clock * 2.3 + id * 1.7),
+        "motewing" => (int)Math.Floor(clock * WingBeats * 2 + id * 0.37) & 1,
+        "butterfly" => (int)Math.Floor(clock * ButterflyBeats * 2 + id * 0.37) & 1,
+        "fawn" or "fox" or "leaf-creature" => moving ? 1 + ((int)Math.Floor(clock / StepEvery + id * 0.37) & 1) : 0,
+        "rabbit" => moving ? 1 : 0,
+        "bluebird" => fleeing ? 2 + ((int)Math.Floor(clock * BirdBeats * 2 + id * 0.37) & 1) : !moving && Fraction(clock * 0.45 + id * 0.61) < 0.12 ? 1 : 0,
+        _ => 0,
+    };
+
+    /// <summary>
+    /// How high over its shadow a creature is drawn at a time of the clock, in pixels, by its id, whether it moved this
+    /// tick and whether it is in flight from the player: a motewing and a butterfly hover and bob; a mudhop and a
+    /// rabbit that move go in hops; a bluebird in flight is up in the air; anything else stands on the ground.
+    /// </summary>
+    public static double Lift(ushort kind, double clock, int id, bool moving, bool fleeing = false) => FigureOf(kind) switch
+    {
+        "motewing" or "butterfly" => HoverHigh + HoverBob * Math.Sin(clock * 2.3 + id * 1.7),
         "mudhop" when moving => HopHigh * Math.Sin(Math.PI * Fraction(clock / HopEvery + id * 0.29)),
+        "rabbit" when moving => RabbitHopHigh * Math.Sin(Math.PI * Fraction(clock / RabbitHopEvery + id * 0.29)),
+        "bluebird" when fleeing => BirdFlies,
         _ => 0,
     };
 
@@ -176,9 +210,10 @@ public static class CreatureArt
     {
         CreatureKind creature = Creatures.Of(kind);
         string figure = FigureOf(kind);
-        if (!Palettes.TryGetValue(creature.Name, out IReadOnlyDictionary<char, Rgba>? pal))
+        if (PaletteOf(creature.Name) is not { } pal)
             throw new ArgumentException($"There is no palette for the creature '{creature.Name}'.");
         if (frame < 0 || frame >= Frames(kind)) throw new ArgumentOutOfRangeException(nameof(frame), $"The creature '{creature.Name}' has {Frames(kind)} frames.");
+        if (MeadowRows(figure, facing, frame) is { } meadow) return Small(meadow.Rows, meadow.Rows, meadow.Rows, facing, pal, meadow.Shadow);
         return figure switch
         {
             "mossback" => Mossback(facing, pal),

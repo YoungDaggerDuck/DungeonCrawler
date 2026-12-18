@@ -237,6 +237,11 @@ files that show them. A new pattern is written into it in the same pull request.
   for the bounce, which carries any light on the floor three steps (a torch's round a corner, from past the view), so a
   tile's light is the same in any view (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` fails at any margin under
   4). The simulation takes sky ground for lit at once (`Census.Lit`).
+- **A shy critter's flight is its wander, longer than 1** (decision 0083, `Mob.Fleeing`, `Idle.Step`): nothing new is
+  saved or hashed, and it draws no chance. A flight holds its way until its time is up and turns aside at the edge of
+  its ground; a plain wander turns back. `CreatureKind.Restless` must leave the draws as they are. The animals'
+  pictures are in `CreatureArt.Meadow.cs`; a palette is found by `PaletteOf`, a function, since tables kept in two
+  files of one class are made in no set order.
 - **The meadow's light is the light's own passes** (decision 0085): a tree's shadow is its dappled shade
   (`Picture.Dappled`, `ArtLibrary.Shade`, pass 2); a ray lands in a pool (`ArtLibrary.Pool`) and holds motes, all added
   in pass 7 from `WorldRenderer.GatherRays`, so `HalosDrawn` is two a ray; the day's shade is green (`Daylight.Shade`).

@@ -60,6 +60,18 @@ public sealed record CreatureKind
     /// <summary>The grounds it keeps to, by name: wandering, it turns back where the ground ahead is none of them. None for anywhere.</summary>
     public string[] Keeps { get; init; } = [];
 
+    /// <summary>
+    /// For a critter that is shy (decision 0083): how near the player may come, in tiles, before it takes flight; 0 for
+    /// one that never does. It then goes straight away from them for FleeFor seconds at FleeSpeed art pixels a second,
+    /// which is over a player's walk.
+    /// </summary>
+    public double Shy { get; init; }
+    public double FleeFor { get; init; } = 1.2;
+    public double FleeSpeed { get; init; } = 96;
+
+    /// <summary>The chance that a wander is a walk and not a stand: 0.5 if not said, as every creature's was.</summary>
+    public double Restless { get; init; } = 0.5;
+
     /// <summary>The sound it makes of itself now and then, heard by the client's soundscape; "" for none.</summary>
     public string Call { get; init; } = "";
 

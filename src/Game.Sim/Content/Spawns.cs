@@ -24,9 +24,19 @@ public static class Spawns
         new() { Creature = "mossback", Biome = "hollows", On = ["earth-ground", "stone-ground"], Beyond = 24, After = 120, OneIn = 120, Cap = 3, Crowd = 2 },
         new() { Creature = "mossback", Biome = "mossdeep", On = ["loam", "earth-ground"], GroupLeast = 1, GroupMost = 2, OneIn = 60, Cap = 6, Crowd = 3 },
         new() { Creature = "cinderback", Biome = "cinderways", On = ["ash", "stone-ground"], OneIn = 40, Cap = 5, Crowd = 2 },
-        new() { Creature = "motewing", Biome = "meadow", On = ["sky-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 2, GroupMost = 3, OneIn = 6, Cap = 12, Crowd = 5, PlaceMost = 6 },
-        new() { Creature = "motewing", Biome = "grove", On = ["sky-petalfall", "sky-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 6, Cap = 12, Crowd = 5, PlaceMost = 5 },
-        new() { Creature = "mudhop", Biome = "pond", On = ["silt"], Light = SpawnLight.Any, After = 120, OneIn = 4, Cap = 12, Crowd = 2, PlaceMost = 3 },
-        new() { Creature = "mudhop", Biome = "skywell", On = ["sky-silt", "sky-grass"], Light = SpawnLight.Any, After = 120, OneIn = 4, Cap = 12, Crowd = 2, PlaceMost = 3 },
+        // The meadow's animals (decision 0083), the rarest first, since the first line that passes wins. They come
+        // wherever a meadow is felt, the first area's glade too (a line of a place is counted over the place's own
+        // breadth, so a glade's share is the same and its grass is smaller). The little creature of leaves is rare.
+        // Butterflies take the place the motewing had in meadows; motewings keep the groves.
+        new() { Creature = "fox", Biome = "meadow", On = ["sky-grass"], Light = SpawnLight.Any, After = 120, OneIn = 60, Cap = 16, Crowd = 2, PlaceMost = 1 },
+        new() { Creature = "leaf-creature", Biome = "meadow", On = ["sky-grass"], Light = SpawnLight.Any, After = 120, OneIn = 50, Cap = 16, Crowd = 2, PlaceMost = 1 },
+        new() { Creature = "fawn", Biome = "meadow", On = ["sky-grass"], Light = SpawnLight.Any, After = 120, OneIn = 40, Cap = 16, Crowd = 2, PlaceMost = 1 },
+        new() { Creature = "white-rabbit", Biome = "meadow", On = ["sky-grass"], Light = SpawnLight.Any, After = 120, OneIn = 40, Cap = 16, Crowd = 3, PlaceMost = 1 },
+        new() { Creature = "rabbit", Biome = "meadow", On = ["sky-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 14, Cap = 16, Crowd = 3, PlaceMost = 2 },
+        new() { Creature = "bluebird", Biome = "meadow", On = ["sky-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 9, Cap = 16, Crowd = 4, PlaceMost = 3 },
+        new() { Creature = "butterfly", Biome = "meadow", On = ["sky-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 6, Cap = 16, Crowd = 5, PlaceMost = 3 },
+        new() { Creature = "motewing", Biome = "grove", On = ["sky-petalfall", "sky-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 6, Cap = 16, Crowd = 5, PlaceMost = 5 },
+        new() { Creature = "mudhop", Biome = "pond", On = ["silt"], Light = SpawnLight.Any, After = 120, OneIn = 4, Cap = 16, Crowd = 2, PlaceMost = 3 },
+        new() { Creature = "mudhop", Biome = "skywell", On = ["sky-silt", "sky-grass"], Light = SpawnLight.Any, After = 120, OneIn = 4, Cap = 16, Crowd = 2, PlaceMost = 3 },
     ];
 }

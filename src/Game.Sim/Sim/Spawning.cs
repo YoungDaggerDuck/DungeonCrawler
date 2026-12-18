@@ -34,7 +34,7 @@ public sealed partial class Spawning
     public const int Most = 10;
 
     /// <summary>The most roaming critters in the world at once: their own purse (decision 0074).</summary>
-    public const int MostCritters = 12;
+    public const int MostCritters = 16;
 
     /// <summary>
     /// The band creatures come in, in tiles from the player's tile, counted as the most of across and down: no nearer

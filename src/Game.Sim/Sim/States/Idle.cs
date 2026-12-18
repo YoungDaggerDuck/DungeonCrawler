@@ -1,6 +1,7 @@
 // Idle: a creature with nothing to chase. It stands a while, wanders a while, and goes after the player as
 // soon as it sees them. A critter (decision 0074) never looks: it only wanders, and where the ground half a tile ahead
-// is none it keeps to, standing on one that is, it turns its wander back. It draws as any creature does.
+// is none it keeps to, standing on one that is, it turns its wander back. A shy one flees the player (decision 0083),
+// and a flight goes along such an edge where a wander would turn back. It draws as any creature does.
 
 using Engine;
 using Game.Content;
@@ -17,21 +18,58 @@ public static class Idle
         mob.Wander.For -= dt;
         if (mob.Wander.For <= 0)
         {
-            // Half the time it stands; else it ambles some way in a direction of its own.
-            if (s.Random.Chance(0.5)) mob.Wander = (0, 0, s.Random.Between(1.0, 2.5));
+            // It stands (half the time, if its kind does not say how restless it is); else it ambles some way in a
+            // direction of its own. The draws are the same in number and order whatever the chance.
+            if (s.Random.Chance(1 - kind.Restless)) mob.Wander = (0, 0, s.Random.Between(1.0, 2.5));
             else
             {
                 double turn = s.Random.Next() * Math.PI * 2;
                 mob.Wander = (Engine.StableMath.Cos(turn), Engine.StableMath.Sin(turn), s.Random.Between(0.6, 1.6));
             }
         }
+        // A shy critter with the player near takes flight (decision 0083): straight away from them, for its kind's
+        // time, at its kind's speed. The flight is held in the wander itself, whose vector is then longer than 1 (the
+        // push is the wander times 0.4 of the kind's speed), so it is saved and hashed as every wander is and nothing
+        // new is kept. It draws no chance.
+        Player player = s.Player;
+        double awayX = mob.Body.X - player.Body.X, awayY = mob.Body.Y - player.Body.Y;
+        // (One already in flight keeps its way until its time is up: aimed afresh each tick it would shake at an edge.)
+        if (kind.Shy > 0 && !mob.Fleeing && player.Alive && awayX * awayX + awayY * awayY < kind.Shy * World.TS * kind.Shy * World.TS)
+        {
+            double far = Math.Sqrt(awayX * awayX + awayY * awayY), fast = kind.FleeSpeed / (0.4 * kind.Speed);
+            mob.Wander = far < 1e-6 ? (fast, 0, kind.FleeFor) : (awayX / far * fast, awayY / far * fast, kind.FleeFor);
+        }
         if (Creatures.KeepsTo(kind.Id) is { } keeps && (mob.Wander.X != 0 || mob.Wander.Y != 0))
         {
-            double ahead = World.TS / 2.0;
+            double length = Math.Sqrt(mob.Wander.X * mob.Wander.X + mob.Wander.Y * mob.Wander.Y);
+            bool flight = length > 1.0001;
+            // A wander looks half a tile ahead; a flight, which is fast and carries on a little after it turns, a whole one.
+            double ahead = flight ? World.TS : World.TS / 2.0;
+            double ux = flight ? mob.Wander.X / length : mob.Wander.X, uy = flight ? mob.Wander.Y / length : mob.Wander.Y;
             int here = Num.FloorToInt(mob.Body.X / World.TS), hereY = Num.FloorToInt(mob.Body.Y / World.TS);
-            int there = Num.FloorToInt((mob.Body.X + mob.Wander.X * ahead) / World.TS), thereY = Num.FloorToInt((mob.Body.Y + mob.Wander.Y * ahead) / World.TS);
-            if (keeps[s.World.GetTile(TileLayer.Ground, here, hereY)] && !keeps[s.World.GetTile(TileLayer.Ground, there, thereY)])
-                mob.Wander = (-mob.Wander.X, -mob.Wander.Y, mob.Wander.For);
+            bool Kept(double dx, double dy) => keeps[s.World.GetTile(TileLayer.Ground, Num.FloorToInt((mob.Body.X + dx * ahead) / World.TS), Num.FloorToInt((mob.Body.Y + dy * ahead) / World.TS))];
+            if (keeps[s.World.GetTile(TileLayer.Ground, here, hereY)] && !Kept(ux, uy))
+            {
+                if (!flight) mob.Wander = (-mob.Wander.X, -mob.Wander.Y, mob.Wander.For);
+                else
+                {
+                    // Only a flight turns aside: of the eight ways, it takes the one whose ground a tile ahead it keeps
+                    // to that leads furthest from the player (the first of two as good, from east round by south), so
+                    // it runs along the meadow's edge and, cornered, slips out past them; and it stands if none will
+                    // do. It never shakes at the edge: the way taken is held until the flight's time is up.
+                    const double d = 0.7071067811865476;
+                    ReadOnlySpan<(double X, double Y)> ways = [(1, 0), (d, d), (0, 1), (-d, d), (-1, 0), (-d, -d), (0, -1), (d, -d)];
+                    double best = double.NegativeInfinity;
+                    (double X, double Y) taken = (0, 0);
+                    foreach ((double wx, double wy) in ways)
+                    {
+                        double score = wx * awayX + wy * awayY;
+                        if (score <= best || !Kept(wx, wy)) continue;
+                        (best, taken) = (score, (wx, wy));
+                    }
+                    mob.Wander = (taken.X * length, taken.Y * length, mob.Wander.For);
+                }
+            }
         }
         mob.Face(mob.Wander.X, mob.Wander.Y);
         (mob.PushX, mob.PushY) = (mob.Wander.X * kind.Speed * 0.4 * Body.Drag, mob.Wander.Y * kind.Speed * 0.4 * Body.Drag);

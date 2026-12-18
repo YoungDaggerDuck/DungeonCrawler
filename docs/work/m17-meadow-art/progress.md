@@ -112,10 +112,13 @@ are after steps 3, 6, 12 and 15, and the end.
 - **Step 13, the meadow's light** (decision 0085, version 84): green shade, the day in pools, dappled shade, shafts
   with pools and motes, `amber-caps`; `MeadowLightTests`; the lab's `light.png`. Not built: `shade-hue`, the study's
   five parts.
+- **Steps 14 and 15, the animals** (decision 0083): `Shy`, `FleeFor`, `FleeSpeed`, `Restless`; seven kinds with the
+  leaf creature; `CreatureArt.Meadow.cs`; the spawn lines, the purse at 16, butterflies for motewings in meadows.
+  Not as planned: no perch, no call, the glade has every animal (decision 0083 says why). **Review point 4.**
 
 ## Next
 
-Steps 14 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
+Steps 16 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
 
 ## Figures written down
 

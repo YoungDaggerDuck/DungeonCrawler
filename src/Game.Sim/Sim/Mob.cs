@@ -42,6 +42,12 @@ public sealed class Mob : Being
     /// <summary>Idle's own: which way it wanders, and for how much longer.</summary>
     internal (double X, double Y, double For) Wander;
 
+    /// <summary>Which way it wanders, each from −1 to 1 or, for a flight, further; (0, 0) while it stands.</summary>
+    public (double X, double Y) Wandering => (Wander.X, Wander.Y);
+
+    /// <summary>True while it is in flight from the player (decision 0083): its wander is longer than 1.</summary>
+    public bool Fleeing => Wander.X * Wander.X + Wander.Y * Wander.Y > 1.0002;
+
     /// <summary>Chase's own: seconds since it last saw what it chases.</summary>
     internal double Unseen;
 
