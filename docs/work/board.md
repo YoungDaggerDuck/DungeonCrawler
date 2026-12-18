@@ -15,7 +15,7 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
-| m17-meadow-art | `docs/work/m17-meadow-art/` | all 18 steps built (fa30e92, version 86, 688 tests, CI green); draft PR 20; review 5 (the last) runs in `/home/claude/dc-m17-review`; a polish round on the look (lighter, more open, brighter grass, no shade band, a soft pool bank) runs in the builder's worktree | builder, reviewer | `/home/claude/dc-m17-meadow-art` | 20 (draft) |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | all 18 steps built and art round 25 (ee9f75f, version 87, 688 tests); draft PR 20; round 25 finished by the lead at the owner's word (18 December, 22:30) while every agent is stopped; review 5 (the last, of 6e6577b..ee9f75f) waits for 24 December, 03:05, a wake-up scheduled, in `/home/claude/dc-m17-review` | lead; reviewer from the 24th | `/home/claude/dc-m17-meadow-art` | 20 (draft) |
 
 ## Next
 
@@ -36,6 +36,7 @@ stops work").
 
 ## Stopped agents
 
+- 18 December, about 22:00: Opus's weekly limit (until 24 December, 03:00) stopped the m17 reviewer (review 5) and the Opus builder half way through art round 25. The owner chose that the lead finish the round (22:30); a wake-up at 24 December, 03:05 starts review 5.
 - 18 December, 17:17: Fable's own weekly limit (until 24 December, 03:00) stopped the m17 builder again at once; the lead backed up its uncommitted work and started an Opus builder from the files (the process's fallback).
 - 18 December, about 14:10: the five-hour limit stopped the m17 builder in steps 16 to 18, with 46 files uncommitted (kept in its worktree); resumed at 17:16 and told to commit at the next green point.
 - 18 December, about 10:50: the five-hour limit stopped the m17 builder again in step 12 (steps 8 to 11 pushed); resumed at 12:12.
