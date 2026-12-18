@@ -3,6 +3,7 @@
 // side; it still reads its neighbours, so grass under the sky runs on from grass with no line, and grass meeting
 // another ground blends into it by its edge of blades. TileLook.cs and TerrainPainter.Ground.cs (GroundColour) hold it.
 
+using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art.Terrain;
@@ -114,5 +115,44 @@ public static class TileGroundTests
             most = Math.Max(most, down);
         }
         Check.That(reach > painted.Width / 4 && most is >= 2 and <= 6, $"Blades of grass reach over the loam beside it, a few pixels at most ({reach} columns, {most} deep).");
+    }
+
+    [Test]
+    public static void APoolIsAHoleInTheGround()
+    {
+        // The meadow's pool sunk into grass (decision 0088): along its far bank a face of stones over earth going down to
+        // a pale line at the water, a thin side along its west and east banks, and the near bank's lip over its foot.
+        string[] rows =
+        [
+            "^^^^^^^^^^^^",
+            "^^^^&&&&^^^^",
+            "^^&&&&&&&&^^",
+            "^^&&&&&&&&&^",
+            "^^^&&&&&&&&^",
+            "^^^^^&&&&^^^",
+            "^^^^^^^^^^^^",
+        ];
+        PixelCanvas painted = Painted(rows);
+        Repo.SaveShot("tiles/pool.png", Pixels.Enlarged(painted, 4));
+        SunkenLook sunk = TerrainLooks.Ground(Tiles.PoolWater).Water!.Sunken!;
+        uint Pixel(int x, int y) => painted.Pixels[y * painted.Width + x];
+        // The far bank of the tile (5, 1): its stones in the rows under the lip, a dark gap between each.
+        int stones = 0, gaps = 0;
+        for (int lx = 0; lx < TS; lx++)
+        {
+            uint top = Pixel(5 * TS + lx, TS + 3);
+            if (top == sunk.Stone[3].Packed) stones++;
+            if (top == sunk.Stone[0].Packed) gaps++;
+        }
+        Check.That(stones > TS / 2 && gaps >= 2, $"Along the far bank a row of stones shows, with gaps between ({stones} lit, {gaps} gaps).");
+        Check.Equal(sunk.Foam.Packed == Pixel(5 * TS + 3, TS + 8) || sunk.Reflection.Packed == Pixel(5 * TS + 3, TS + 8), true, "Under the face a pale line, broken here and there, meets the water.");
+        // The water's middle is its body: no face, no bank, no side.
+        GroundLook pool = TerrainLooks.Ground(Tiles.PoolWater);
+        Check.Equal(pool.Tones[1].Packed, Pixel(6 * TS + 8, 3 * TS + 8), "The water's middle is its body's tone.");
+        // A west bank's side: the tile (2, 3) has grass west of it.
+        Check.Equal(sunk.Stone[2].Packed, Pixel(2 * TS, 3 * TS + 8), "Along a west bank a side of stone shows.");
+        // The near bank's lip lies over the water's foot: the tile (5, 5) has grass south of it.
+        TileLook grass = TerrainLooks.Ground(Tiles.SkyGrass).Tile!;
+        Check.Equal(grass.At(5 * TS + 8, 6 * TS - 1), Pixel(5 * TS + 8, 6 * TS - 1), "At the near bank the grass's lip lies over the water.");
     }
 }

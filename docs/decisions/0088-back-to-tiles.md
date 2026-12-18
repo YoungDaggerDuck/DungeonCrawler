@@ -35,6 +35,10 @@ code. The trees are ours in the same build (a crown of clumps on a short split t
   scattered details.
 - **It still reads its neighbours**: where it meets another ground, the higher bulges in and grass ends in blades over
   the lower, as before; grass and grass under the sky are one material and one tile, so no line is drawn between them.
+- **Water may be sunk as a hole** (`WaterLook.Sunken`): drawn by its tiles from which of the tiles round it are bank, a
+  wall turned inside out: a face of stones over earth along its far bank down to a pale line at the water and the
+  bank's reflection, a thin side of stone along its west and east banks, the near bank's lip over its foot. The meadow's
+  pool is one; its outline is its tiles' (no longer round, 0081).
 - Grass is the first ground drawn so (step 1). The cave's grounds follow; then the pond as a hole, what grows as one
   thing to a tile, and the trees.
 - The art lab's `no-repeat` rule does not ask a ground drawn as a tile, which is meant to repeat (`Subject.Tiled`).

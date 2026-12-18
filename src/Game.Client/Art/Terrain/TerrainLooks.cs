@@ -93,7 +93,14 @@ public static class TerrainLooks
                 // its reflection, then its body, with no strokes of light; under a north bank a soft bank of earth with no
                 // stones in it. Its shore is drawn round (Round), and the grass's blades reach over it.
                 Line = Rgba.Hex("#2d6862"), Shallow = Rgba.Hex("#2f6e6c"), Deep = Palette.Pool[0], DeepFrom = 11,
-                Cut = Palette.Bank, Round = true,
+                Cut = Palette.Bank,
+                // Sunk into the ground as a hole, by its tiles (decision 0088): stones over earth along its far bank.
+                Sunken = new SunkenLook
+                {
+                    Stone = [Palette.Fieldstone[0], Palette.Fieldstone[1], Palette.Fieldstone[2], Palette.Fieldstone[3]],
+                    Earth = [Palette.Bank[0], Palette.Bank[1]],
+                    Foam = Palette.Pool[4], Reflection = Rgba.Hex("#1f4f56"),
+                },
             },
         },
         [Tiles.Silt] = new GroundLook

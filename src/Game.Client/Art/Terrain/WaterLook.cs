@@ -37,4 +37,29 @@ public sealed record WaterLook
     /// some two thirds of a tile in radius, and a step of one tile in its outline a slope. It reads one tile out.
     /// </summary>
     public bool Round { get; init; }
+
+    /// <summary>
+    /// The water sunk into the ground as a hole (decision 0088), by its tiles: drawn with no regard to how far a pixel is
+    /// from its bank, but by which of the tiles beside it are bank (TerrainPainter.Sunken.cs). Nothing for water drawn by
+    /// its distance from the bank.
+    /// </summary>
+    public SunkenLook? Sunken { get; init; }
+}
+
+/// <summary>
+/// What a water sunk into the ground shows of its banks (decision 0088): along its far (north) bank a face going down to
+/// it, a row of stones over earth, a pale line where it meets the water and the bank's dark reflection under that; a thin
+/// side along its west and east banks; and the near (south) bank's lip over it.
+/// </summary>
+public sealed record SunkenLook
+{
+    /// <summary>The stones of the face: their gap, their shade, their body and the light along their tops.</summary>
+    public required Rgba[] Stone { get; init; }
+
+    /// <summary>The earth under the stones, dark to light.</summary>
+    public required Rgba[] Earth { get; init; }
+
+    /// <summary>The pale line where the face meets the water, and the bank's reflection under it.</summary>
+    public required Rgba Foam { get; init; }
+    public required Rgba Reflection { get; init; }
 }

@@ -225,6 +225,13 @@ public static partial class TerrainPainter
         GroundLook? northBank = water != null && a.Wall(tx, ty - 1) == Tiles.None && north != Tiles.None && TerrainLooks.Ground(north).Water == null
             ? TerrainLooks.Ground(north) : null;
 
+        // Water sunk into the ground as a hole is drawn by its tiles alone (decision 0088, TerrainPainter.Sunken.cs).
+        if (water?.Sunken is { } sunk)
+        {
+            SunkenTile(a, tx, ty, TerrainLooks.Ground(own), sunk, TerrainLooks.Material(own), pixels, stride, what, whatStride);
+            return;
+        }
+
         // A water whose shore is drawn round (decision 0081): this tile's own, or a neighbour's. Then the shore is not
         // the tiles' edge, and neither the bank's bulge into the water nor its edge of blades at the tile's side is drawn:
         // RoundShore says of every pixel, here and in the tiles beside, which side of the shore it lies on.
