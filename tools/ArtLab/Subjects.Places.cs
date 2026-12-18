@@ -76,13 +76,21 @@ public static partial class Subjects
     }
 
     /// <summary>
-    /// A meadow's north edge and its middle, each of the three ways, lit as the game lights them, and the two references
-    /// of places out of doors (02 and 05) beside them, as the art lab's parts hold them.
+    /// The owner's question, how a place under the sky ends (step 16): first the owner's two pictures where they end, a
+    /// screen of the game's size from each (the first runs its grass into the dark, the second has rock close round), and
+    /// the study whole; then a meadow's north edge and its middle, each of the three ways, lit as the game lights them;
+    /// then the owner's edges and the study's as the lab measures them, and the two references of places out of doors (02
+    /// and 05), as the art lab's parts hold them.
     /// </summary>
     public static List<(string Name, PixelCanvas Picture)> PlaceEdges()
     {
         var art = new ArtLibrary();
         var screens = new List<(string, PixelCanvas)>();
+        PixelCanvas Part(string name) => Png.Read(PathOf("docs", "art", "references", "parts", name + ".png"));
+        // Shown, not matched (decision 0077): windows of the owner's whole pictures, already halved to art pixels.
+        screens.Add(("the owner's first picture, its north edge: the grass dims and runs into the dark, the cave beyond", Window(Part("owner-whole-overall"), 100, 0, ScreenWide * TS, ScreenHigh * TS)));
+        screens.Add(("the owner's second picture, its west and south edges: rock close round", Window(Part("owner-whole-colour"), 16, 4, ScreenWide * TS, ScreenHigh * TS)));
+        screens.Add(("the study whole (other people's work, for study only): rock close round, the light in shafts and pools", Part("scene-dark-forest")));
         foreach ((string name, WorldTables tables) in Edges())
         {
             Laid? meadow = null;
@@ -97,13 +105,25 @@ public static partial class Subjects
             screens.Add(($"{name}: its north edge (seed {plan!.Seed})", LitScreen(plan, art, x, meadow.Y + 5, ScreenWide, ScreenHigh)));
             screens.Add(($"the same, its middle", LitScreen(plan, art, x, y, ScreenWide, ScreenHigh)));
         }
-        // The owner's own edges, from their two pictures, and the study's (step 16).
-        foreach ((string part, string what) in new[] { ("owner-edge-a", "the owner's edge, their first picture: dim grass running into the dark"), ("owner-edge-b", "the owner's edge, their second picture: rock close round") })
-            screens.Add((what, Png.Read(PathOf("docs", "art", "references", "parts", part + ".png"))));
-        screens.Add(("the study's edge (other people's work, for study only)", Png.Read(PathOf("docs", "art", "references", "parts", "study-edge.png"))));
+        // The owner's own edges and the study's as the lab measures their light (pool-contrast, shade-hue).
+        foreach ((string part, string what) in new[] { ("owner-edge-a", "the owner's edge as the lab measures it, their first picture"), ("owner-edge-b", "and their second") })
+            screens.Add((what, Part(part)));
+        screens.Add(("the study's edge (other people's work, for study only)", Part("study-edge")));
         foreach (string reference in new[] { "scene-forest-ruins", "scene-lit-meadow" })
-            screens.Add(($"the reference {reference} (other people's work, for study only)", Png.Read(PathOf("docs", "art", "references", "parts", reference + ".png"))));
+            screens.Add(($"the reference {reference} (other people's work, for study only)", Part(reference)));
         return screens;
+    }
+
+    // A window of a picture, its corner at (x, y), clamped inside it.
+    static PixelCanvas Window(PixelCanvas picture, int x, int y, int width, int height)
+    {
+        (width, height) = (Math.Min(width, picture.Width), Math.Min(height, picture.Height));
+        (x, y) = (Math.Clamp(x, 0, picture.Width - width), Math.Clamp(y, 0, picture.Height - height));
+        var window = new PixelCanvas(width, height);
+        for (int j = 0; j < height; j++)
+            for (int i = 0; i < width; i++)
+                window.SetPixel(i, j, picture.GetPixel(x + i, y + j));
+        return window;
     }
 
     /// <summary>

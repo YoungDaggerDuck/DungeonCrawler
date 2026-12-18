@@ -9,7 +9,7 @@
 //   biomes.png      our biomes as the game shows them, and across a border of the ring (Subjects.Biomes.cs)
 //   structures.png  our structures as the game shows them, each kind in each biome it stands in (Subjects.Structures.cs)
 //   places.png      the natural places as the game shows them, lit by the day and their own lights (Subjects.Places.cs)
-//   place-edges.png the three ways a place under the sky may end, beside references 02 and 05 (Subjects.Places.cs)
+//   place-edges.png the three ways a place under the sky may end, beside the owner's two edges, the study, and references 02 and 05 (Subjects.Places.cs)
 //   light.png       the meadow's light beside the owner's study of it (decision 0085)
 //   owner.png       each thing of the owner's own pictures of a meadow, theirs beside ours (Lab.Report.Owner.cs)
 //   meadow.png      a screen of our meadow beside the owner's two pictures (Lab.Report.Owner.cs)
@@ -56,12 +56,13 @@ public static partial class Report
         return sheet.Paint();
     }
 
-    // The owner's question: how a place under the sky ends. Three ways, each the meadow's north edge and its middle, and
-    // the two references of places out of doors at the same scale beside them.
+    // The owner's question: how a place under the sky ends. The owner's two pictures where they end and the study, then
+    // three ways of ours, each the meadow's north edge and its middle, and the two references of places out of doors at
+    // the same scale (step 16).
     static PixelCanvas PlaceEdges()
     {
         var sheet = new Sheet(1560, Paper);
-        sheet.Heading("HOW A PLACE UNDER THE SKY ENDS: THREE WAYS, EACH A MEADOW'S NORTH EDGE AND ITS MIDDLE, BESIDE REFERENCES 02 AND 05");
+        sheet.Heading("HOW A PLACE UNDER THE SKY ENDS: YOUR TWO PICTURES AND THE STUDY, THEN OURS THREE WAYS (EACH A MEADOW'S NORTH EDGE AND ITS MIDDLE), THEN REFERENCES 02 AND 05");
         foreach ((string name, PixelCanvas picture) in Subjects.PlaceEdges()) sheet.Add(name, picture, 2);
         return sheet.Paint();
     }

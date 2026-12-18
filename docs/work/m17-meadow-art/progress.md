@@ -5,7 +5,8 @@ are after steps 3, 6, 12 and 15, and the end.
 
 ## Now
 
-**At the first point for review** (after step 3). Next is step 4, strewing by rules (generation version 80).
+A new builder took over on 18 December (the last one stopped on a usage limit) and is finishing the milestone: steps
+16 to 18, `owner.md` and the draft pull request. Step 17, cost gathered, is in hand.
 
 ## Done
 
@@ -115,6 +116,15 @@ are after steps 3, 6, 12 and 15, and the end.
 - **Steps 14 and 15, the animals** (decision 0083): `Shy`, `FleeFor`, `FleeSpeed`, `Restless`; seven kinds with the
   leaf creature; `CreatureArt.Meadow.cs`; the spawn lines, the purse at 16, butterflies for motewings in meadows.
   Not as planned: no perch, no call, the glade has every animal (decision 0083 says why). **Review point 4.**
+- **Review 4** (`review-4.md`, answered in `answers-4.md`) and the lead's notes, art round 23: the big animals keep to
+  broad meadows (`SpawnRule.AtLeast`), the tests asked for, the animals beside the owner's parts, the bird perches
+  and eases into flight; the light warmer and deeper (standing shade, gold rays, a wider margin); trees doubled and the
+  pool a capsule (**generation version 85**); the leaf creature's mask. Committed by the new builder in four commits
+  (6d18f2d, 90aab9e, 45adb39, acd697f), the check green at 686 tests.
+- **Step 16, the edge sheet**: `place-edges.png` opens with the owner's two pictures where they end and the study, each
+  a screen of the game's size (windows of the whole pictures, shown and never matched), then ours three ways, then the
+  edges as the lab measures them and references 02 and 05. `TheEdgeSheetShowsThreeEdgesBesideTheReferences` holds the
+  order and sizes. How a place ends does not change.
 
 ## Next
 

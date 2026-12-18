@@ -513,9 +513,12 @@ public static class ArtLabTests
     [Test]
     public static void TheEdgeSheetShowsThreeEdgesBesideTheReferences()
     {
-        // The plan's §1, the owner's question: the meadow's north edge and its middle three ways, and the two references.
+        // The plan's §1, the owner's question: the owner's two pictures where they end and the study, at a screen's size;
+        // the meadow's north edge and its middle three ways; the edges as the lab measures them; and the two references.
         List<(string Name, PixelCanvas Picture)> screens = Subjects.PlaceEdges();
-        Check.Equal(3 * 2 + 3 + 2, screens.Count, "Three edges, each an edge and a middle; the owner's two edges and the study's; and two references.");
+        Check.Equal(3 + 3 * 2 + 3 + 2, screens.Count, "The owner's two and the study whole; three edges, each an edge and a middle; the owner's two edges and the study's; and two references.");
+        Check.That(screens.Take(3).All(s => s.Picture.Width == 480 && s.Picture.Height >= 270), "The owner's two pictures and the study open the sheet, each a screen of the game's size.");
+        Check.That(screens.Skip(3).Take(6).All(s => s.Picture.Width == 480 && s.Picture.Height >= 270), "Ours are screens of the same size beside them.");
         Check.That(screens.Count(s => s.Name.Contains("reference", StringComparison.Ordinal)) == 2, "The references 02 and 05 are beside them.");
 
         // The three are three, not one picture thrice: by the fringe, the rock beside the place is unlit; with black tops
