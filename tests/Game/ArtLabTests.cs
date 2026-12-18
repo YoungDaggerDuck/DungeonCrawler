@@ -147,7 +147,7 @@ public static class ArtLabTests
     // part leaves it when its thing is painted and named in Subjects.Beside.
     static readonly string[] NotYetPainted =
     [
-        "owner-bush-white", "owner-fern", "owner-boulders", "owner-boulders-mossy", "owner-log-a", "owner-log-b", "owner-mushrooms",
+        "owner-log-a", "owner-log-b",
         "owner-flowers-pink", "owner-flowers-magenta", "owner-flowers-peach", "owner-flowers-blue",
         "owner-fawn-a", "owner-fawn-b", "owner-fox", "owner-rabbit-brown", "owner-rabbit-white", "owner-bluebird-a", "owner-bluebird-b",
         "owner-butterfly-a", "owner-butterfly-b",
@@ -305,6 +305,33 @@ public static class ArtLabTests
         Check.Near(1.0, Formed("lump-scale-off", Thing(16, false, false)), 1e-9, "And by 'lump-scale-off'.");
         Check.That(Formed("light-side-off", turnedRound) < 0.2, $"A thing lit from the lower right is no match for one lit from the upper left ({Formed("light-side-off", turnedRound):F2}).");
         Check.That(Formed("lump-scale-off", noisy) < 0.5, $"A crown of noise is no match for a crown of lumps ({Formed("lump-scale-off", noisy):F2}).");
+    }
+
+    [Test]
+    public static void GrassOfNoiseScoresWorseThanOurs()
+    {
+        // The real lab, with our grass taken out and noise put in: every stretch of grass and the screen of meadow
+        // painted as single pixels of the grass's own four body tones, by a hash. The readings of grass must fall: a
+        // worse painting may never score better (review 1, S1; review 2, S1, where noise beat ours 6.20 to 5.84).
+        List<Subject> ours = Subjects.Ours(), references = Subjects.References();
+        Rgba[] tones = Palette.Meadow[1..5];
+        static PixelCanvas Noise(PixelCanvas like, Rgba[] tones, Rgba light)
+        {
+            var noise = new PixelCanvas(like.Width, like.Height);
+            for (int y = 0; y < like.Height; y++)
+                for (int x = 0; x < like.Width; x++)
+                {
+                    Rgba c = tones[Hash.Below(x, y, 0x9015E, tones.Length)];
+                    noise.SetPixel(x, y, new Rgba((byte)(c.R * light.R / 255), (byte)(c.G * light.G / 255), (byte)(c.B * light.B / 255)));
+                }
+            return noise;
+        }
+        bool Grassy(Subject s) => s.Kind == "owner-grass" || s.Name == "meadow-screen";
+        List<Subject> noisy = [.. ours.Select(s => Grassy(s) ? s with { Picture = Noise(s.Picture, tones, Subjects.MeanDay), Lit = Noise(s.Lit, tones, Subjects.MeanDay) } : s)];
+        double Total(LabResult result) => result.Readings.Where(r => r.Subject.Ours && Grassy(r.Subject) && r.Score != null).Sum(r => r.Score!.Value);
+        double mine = Total(Lab.Run(ours, references)), theirs = Total(Lab.Run(noisy, references));
+        Console.WriteLine($"    the grass's scored readings, summed: ours {mine:F2}, noise {theirs:F2}");
+        Check.That(theirs < mine - 1, $"Grass of noise scores well under ours ({theirs:F2} against {mine:F2}).");
     }
 
     [Test]

@@ -3,6 +3,30 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 17: undergrowth and stones, a bushier spruce, a birch of lumps (2026-12-18, pinned)
+
+Step 8 and review 2's notes on the look (S8, S9).
+
+- **The bush**: five lumps by the crown's painter, 24 by 19, two of five designs in white or pink bloom.
+- **The boulder**: a warm grey-brown (`Palette.Fieldstone`, hue about 72° where the cave's stone is 240°), lit from the
+  upper left, moss lying on it in patches by a lattice (16 to 24 % of it); two single stones and two clusters.
+- **Tall grass** in the meadow's own tones; **pebbles, mushrooms, a leaf clump** and the stubble kinds, flat, a handful of
+  pixels each.
+- **The fern** took four tries. Fronds drawn as a stalk with leaflets a pixel either side read as dotted lines; rows of
+  light and dark read as a comb; widened along the screen's rows, a leaning frond had no breadth at all, and its shaded
+  side was the grass's own tone and vanished. It is whole blades now, as broad across their own line as anywhere, in
+  the canopy's two lightest tones, toothed in outline and ribbed a tone down every third step.
+- **The spruce**: eight or nine tiers, a rounder outline, hems uneven and bushy, bough tips lit, a dark band under each
+  tier (97 % of what lies under a hem in shade, the whole top edge lit).
+- **The birch**: separate lumps up a white trunk, boughs showing between.
+- **The lab**: `broad-light` for a screen (ours 0.47; the owner's 0.34 and 0.60); grass of plain noise scores worse than
+  ours on the grass's own readings (9.50 against 11.39), and a test holds it.
+
+| Reading | Round 16 | Round 17 |
+| --- | --- | --- |
+| owner (group) | 0.85 | 0.87 |
+| terrain | 0.98 | 0.98 |
+
 ## Round 16: the lie of the land, and a spruce with lit tops (2026-12-18, pinned)
 
 The lead, on `meadow.png` after the trees stood by rule: the clover read as one even carpet, where the owner's grass

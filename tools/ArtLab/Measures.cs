@@ -61,6 +61,7 @@ public static partial class Measures
         new("grain", "%", "As for a floor: how much a pixel differs in brightness from the four beside it. Shown, never scored: the owner's pictures have no pixel grid to take it from.", OwnerGrass, true, Grain) { Sense = Sense.Shown },
         new("repeat", "%", "As for a floor: how much more the grass looks like itself moved one tile along. Shown; a rule holds it down.", OwnerGrass, true, Repeat) { Sense = Sense.Shown },
         new("canopy-share", "%", "The share of a screen that is the dark and middle greens of trees and bushes: a green under 45 per cent bright. Shown: are there as many trees on a screen of ours as of the owner's?", OwnerScenes, false, CanopyShare) { Sense = Sense.Shown },
+        new("broad-light", "ratio", "For a screen of meadow: how much its grass varies broadly against how much it varies finely. The grass's pixels (a lit green) are taken in blocks of two tiles by two; the spread of the blocks' mean brightness, over the mean spread within a block. A carpet of clover or of noise is all fine and no broad; the owner's meadows have pools of light and shade.", OwnerScenes, false, BroadLight),
         new("bloom-share", "%", "The share of a screen that is strongly coloured and not green, brown or teal: flowers. Shown: are there as many flowers on a screen of ours as of the owner's?", OwnerScenes, false, BloomShare) { Sense = Sense.Shown },
     ];
 

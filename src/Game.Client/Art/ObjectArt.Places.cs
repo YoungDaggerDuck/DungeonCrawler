@@ -1,5 +1,6 @@
-// What stands in natural places besides trees (ObjectArt.cs is the hub; decision 0076, review 1): a meadow's low bush
-// and boulder and its clumps of tall grass, and the skywell's fanleaf at the water. Each is drawn at true size, lit from
+// What stands in natural places besides trees (ObjectArt.cs is the hub; decisions 0076 and 0078): a meadow's low bush
+// and boulder and its tufts of tall grass, as the owner drew them, and the skywell's fanleaf at the water. (The fern and
+// what lies flat in the grass are in ObjectArt.Undergrowth.cs.) Each is drawn at true size, lit from
 // the upper left and shaded on the right, never mirrored and never built of mirrored halves, its edge a dark tone of its
 // own ramp and never ink. Each has designs, chosen by its place (PictureAt).
 
@@ -11,96 +12,149 @@ namespace Game.Art;
 public static partial class ObjectArt
 {
     /// <summary>How many designs the bush, the boulder, the tall grass and the fanleaf have.</summary>
-    public const int BushDesigns = 2, BoulderDesigns = 2, TallGrassDesigns = 3, FanleafDesigns = 2;
+    public const int BushDesigns = 5, BoulderDesigns = 4, TallGrassDesigns = 3, FanleafDesigns = 2;
 
-    // A bush's masses in a picture of 20 by 13: a low round clump, heavier to one side.
-    static readonly Mass[][] BushMasses =
-    [
-        [new(12, 7, 6, 4), new(7, 8, 5, 4), new(10, 5, 5, 4), new(15, 9, 4, 3)],
-        [new(8, 7, 6, 4), new(13, 6, 5, 4), new(5, 9, 4, 3), new(11, 9, 6, 3)],
-    ];
-
-    /// <summary>A low bush, one of BushDesigns: a clump of leaf lit from the upper left. It stops feet; a shot flies over.</summary>
+    /// <summary>
+    /// A low bush as the owner drew it (decision 0078), one of BushDesigns: five lumps of leaf by the crown's painter,
+    /// its top lump in the light, blades at its foot; three green, one in white bloom, one in pink. It stops feet; a shot
+    /// flies over. Cut with a pick (decision 0086).
+    /// </summary>
     public static Picture Bush(int design)
     {
-        var colour = new PixelCanvas(20, 13);
-        Crown(colour, BushMasses[design % BushDesigns], 0, Palette.Leaf, 0xB05 + design * 11);
-        return new Picture(colour, 10, colour.Height + 1) { ShadowWidth = 14 };
+        design %= BushDesigns;
+        const int Width = 26, Height = 22;
+        var colour = new PixelCanvas(Width, Height);
+        int salt = 0xB05 + design * 11;
+        (double X, double Y, double Rx, double Ry)[] places = [(13, 8, 7, 6), (7, 12, 6, 5), (19, 12, 6, 5), (11, 15, 6, 4.5), (17, 16, 5.5, 4)];
+        var lumps = new Lump[places.Length];
+        for (int i = 0; i < lumps.Length; i++)
+        {
+            uint h = Hash.Bits(i, design, salt);
+            double x = design % 2 == 1 ? Width - places[i].X : places[i].X;
+            lumps[i] = new Lump(x + (int)(h % 3) - 1, places[i].Y + (int)(h >> 4) % 2, places[i].Rx, places[i].Ry);
+        }
+        PaintFootGrass(colour, 4, Width - 5, Height - 1, salt + 7);
+        int[] tone = PaintCrown(colour, lumps, 0, Palette.Canopy, salt);
+        // In bloom: five small flowers on its upper lumps, where the leaves are lit.
+        if (design >= 3)
+        {
+            Rgba[] petal = design == 3 ? Palette.Daisy : Palette.Rose;
+            Rgba heart = design == 3 ? Palette.Buttercup[1] : Palette.Buttercup[2];
+            int placed = 0;
+            for (int k = 0; k < 40 && placed < 5; k++)
+            {
+                int x = 4 + Hash.Below(k, 1, salt + 9, Width - 9), y = 3 + Hash.Below(k, 2, salt + 9, 10);
+                if (tone[y * Width + x] < 3 || tone[(y + 2) * Width + x + 2] < 0 || tone[y * Width + x + 2] < 0) continue;
+                colour.SetPixel(x + 1, y, petal[^1]);
+                colour.SetPixel(x, y + 1, petal[^1]);
+                colour.SetPixel(x + 2, y + 1, petal[^2]);
+                colour.SetPixel(x + 1, y + 2, petal[0]);
+                colour.SetPixel(x + 1, y + 1, heart);
+                placed++;
+            }
+        }
+        return new Picture(colour, Width / 2, Height + 1) { ShadowWidth = 22, ShadowHeight = 8, ShadowTone = Shade };
+    }
+
+    // A stone of the field into a picture: an uneven round lit as a ball from the upper left, in Fieldstone's tones, its edge a tone of its own (never ink), a crack down its face and moss on its upper left.
+    static void PaintStone(PixelCanvas into, double cx, double cy, double rx, double ry, int salt, bool mossy)
+    {
+        Rgba[] st = Palette.Fieldstone, moss = Palette.Canopy;
+        for (int y = (int)(cy - ry) - 1; y <= (int)(cy + ry) + 1; y++)
+            for (int x = (int)(cx - rx) - 1; x <= (int)(cx + rx) + 1; x++)
+            {
+                if (x < 0 || y < 0 || x >= into.Width || y >= into.Height) continue;
+                double nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry, r = nx * nx + ny * ny;
+                // The outline bulges and dips in cells of two pixels, so it is a stone and not an ellipse; flat at its foot.
+                int lump = Hash.Below((x + 40) >> 1, (y + 40) >> 1, salt, 100);
+                if (r > 0.86 + lump * 0.0028 || ny > 0.82) continue;
+                double z = Math.Sqrt(Math.Max(0, 1 - Math.Min(1, r)));
+                double lit = -(nx * 0.62 + ny * 0.78) * 0.75 + z * 0.42 - 0.04;
+                // Mostly its middle and lower tones, as the owner's stones are: the light is a cap on its upper left.
+                int t = lit > 0.78 ? 5 : lit > 0.52 ? 4 : lit > 0.18 ? 3 : lit > -0.16 ? 2 : 1;
+                bool edge = r > 0.68 + lump * 0.0028 || ny > 0.66;
+                if (edge) t = Math.Min(t, ny > 0.1 || nx > 0.3 ? 0 : 2);
+                // Moss over its upper left, in whole patches a few pixels across, lit as the stone is.
+                if (mossy && nx * 0.6 + ny < -0.12 && !edge && Noise.Lattice(x * 13 >> 2, y * 13 >> 2, 3, salt + 1) > 104)
+                {
+                    into.SetPixel(x, y, moss[lit > 0.6 ? 4 : lit > 0.3 ? 3 : 2]);
+                    continue;
+                }
+                into.SetPixel(x, y, st[t]);
+            }
+        for (int k = 0; k < (int)ry; k++)
+        {
+            int x = (int)(cx + rx * 0.25) - k / 2, y = (int)(cy - ry * 0.35) + k;
+            if (x >= 0 && y >= 0 && x < into.Width && y < into.Height && Palette.Fieldstone.Contains(into.GetPixel(x, y)) && into.GetPixel(x, y) != st[0]) into.SetPixel(x, y, st[1]);
+        }
     }
 
     /// <summary>
-    /// A boulder, one of BoulderDesigns: a rounded stone of uneven outline, lit from the upper left, darker underneath,
-    /// with a crack and a little moss on its top. It stops feet.
+    /// A boulder of the meadow (decision 0078), one of BoulderDesigns: two single stones and two clusters of two or
+    /// three, a warm grey lit to near white, mossy towards the light, grass at the foot; one cluster with pink blooms
+    /// in its moss. It stops feet and a shot flies over it. Broken with a stone pick (decision 0086).
     /// </summary>
     public static Picture Boulder(int design)
     {
-        Rgba[] st = Palette.Stone, l = Palette.Leaf;
-        (int w, int h, double rx, double ry) = design % BoulderDesigns == 0 ? (16, 12, 7.2, 5.4) : (13, 11, 5.8, 4.9);
+        design %= BoulderDesigns;
+        (int w, int h) = design switch { 0 => (27, 22), 1 => (24, 19), _ => (34, 26) };
         var colour = new PixelCanvas(w, h);
-        double cx = w / 2.0 - 0.3, cy = h - ry - 0.6;
-        for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                double nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry, r = nx * nx + ny * ny;
-                // The outline bulges and dips in cells of two pixels, so it is a stone and not an ellipse.
-                int lump = Hash.Below((x + 40) >> 1, (y + 40) >> 1, 0xB0D + design, 100);
-                if (r > 0.84 + lump * 0.003 || (y == h - 1 && Math.Abs(nx) > 0.7)) continue;
-                double z = Math.Sqrt(Math.Max(0, 1 - Math.Min(1, r)));
-                double lit = -(nx * 0.62 + ny * 0.78) * 0.75 + z * 0.4 - 0.05;
-                int t = lit > 0.42 ? 5 : lit > 0.12 ? 4 : lit > -0.2 ? 3 : 2;
-                bool edge = r > 0.7 + lump * 0.003;
-                if (edge) t = Math.Min(t, ny > 0 || nx > 0.2 ? 2 : 3);
-                colour.SetPixel(x, y, st[t]);
-            }
-        // A crack down its face, and moss on its top towards the light.
-        for (int k = 0; k < 4; k++)
+        int salt = 0xB0D + design * 17;
+        (double X, double Y, double Rx, double Ry)[] stones = design switch
         {
-            int x = (int)cx + 2 - k / 2, y = (int)(cy - ry * 0.2) + k;
-            if (colour.GetPixel(x, y).A > 0) colour.SetPixel(x, y, st[2]);
-        }
-        for (int x = 0; x < w; x++)
-            for (int y = 0; y < h; y++)
+            0 => [(13.5, 12, 12.5, 11)],
+            1 => [(12, 10.5, 11, 9.5)],
+            2 => [(22, 11, 9, 8.5), (10, 15, 9.5, 9), (24, 18, 8, 7)],
+            _ => [(11, 11, 9, 8.5), (23, 15, 10, 9.5)],
+        };
+        for (int i = 0; i < stones.Length; i++)
+            PaintStone(colour, stones[i].X, stones[i].Y + (h - 1 - stones.Max(s => s.Y + s.Ry * 0.82)), stones[i].Rx, stones[i].Ry, salt + i * 5, i != 1 || design == 3);
+        if (design == 3)
+        {
+            Rgba[] rose = Palette.Rose;
+            foreach ((int x, int y) in new[] { (6, 6), (11, 4), (19, 9) })
             {
-                if (colour.GetPixel(x, y).A == 0) continue;
-                if (y > 0 && colour.GetPixel(x, y - 1).A > 0) break;
-                if (Hash.Below(x, design, 0xB0E, 3) == 0 || x > cx + 1) break;
-                colour.SetPixel(x, y, l[3]);
-                if (y + 1 < h && Hash.Below(x, y, 0xB0F, 2) == 0) colour.SetPixel(x, y + 1, l[2]);
-                break;
+                if (colour.GetPixel(x + 1, y + 1).A == 0) continue;
+                colour.SetPixel(x + 1, y, rose[3]);
+                colour.SetPixel(x, y + 1, rose[2]);
+                colour.SetPixel(x + 2, y + 1, rose[2]);
+                colour.SetPixel(x + 1, y + 2, rose[1]);
+                colour.SetPixel(x + 1, y + 1, Palette.Buttercup[2]);
             }
-        return new Picture(colour, w / 2, h + 1) { ShadowWidth = w };
+        }
+        PaintFootGrass(colour, 1, w - 2, h - 1, salt + 7);
+        return new Picture(colour, w / 2, h + 1) { ShadowWidth = w, ShadowHeight = 8, ShadowTone = Shade };
     }
 
     /// <summary>
-    /// A clump of tall grass, one of TallGrassDesigns: blades from one root that lean and bend, the western ones lit, a
-    /// few with seed heads. A figure walks through it.
+    /// A tuft of tall grass (decision 0078), one of TallGrassDesigns: five to eight blades from one root that lean and
+    /// bend, in the grass's own tones, lit at the tip and on the west. A figure walks through it; a hand pulls it
+    /// (decision 0086).
     /// </summary>
     public static Picture TallGrass(int design)
     {
-        Rgba[] l = Palette.Leaf, w = Palette.Wood;
-        const int Width = 13, Height = 17;
+        Rgba[] m = Palette.Meadow;
+        const int Width = 12, Height = 12;
         var colour = new PixelCanvas(Width, Height);
-        int blades = 7 + design % TallGrassDesigns;
+        design %= TallGrassDesigns;
+        int blades = 5 + design + Hash.Below(design, 0, 0x7A10, 2);
         for (int i = 0; i < blades; i++)
         {
             uint h = Hash.Bits(i, design, 0x7A11);
-            double from = Width / 2.0 + (i - blades / 2.0) * 0.9, lean = ((int)(h % 9) - 4 + (i - blades / 2.0) * 0.8) / 10.0;
-            int high = 9 + (int)(h >> 4 & 7);
-            bool head = (h >> 8 & 3) == 0;
+            double from = Width / 2.0 + (i - blades / 2.0) * 0.8, lean = ((int)(h % 9) - 4 + (i - blades / 2.0) * 1.1) / 10.0;
+            int high = 6 + (int)(h >> 4) % 6;
             for (int k = 0; k < high; k++)
             {
                 double s = k / (double)high;
-                int x = (int)Math.Round(from + lean * high * s * s * 1.4), y = Height - 1 - k;
+                int x = (int)Math.Round(from + lean * high * s * s * 1.2), y = Height - 1 - k;
                 if (x < 0 || x >= Width || y < 0) break;
-                // Lit on the west of the clump and towards the top; the base in the clump's own shade.
-                double lit = -(x - Width / 2.0) / Width * 1.2 + s * 0.6 - 0.2;
-                int t = lit > 0.45 ? 5 : lit > 0.15 ? 4 : lit > -0.15 ? 3 : 2;
+                double lit = -(x - Width / 2.0) / Width * 1.2 + s * 0.8 - 0.15;
+                int t = k == high - 1 ? 7 : lit > 0.5 ? 6 : lit > 0.2 ? 5 : lit > -0.1 ? 4 : 3;
                 if (k < 2) t = 2;
-                colour.SetPixel(x, y, l[t]);
-                if (head && k >= high - 3) colour.SetPixel(x, y, k == high - 1 ? w[4] : w[3]);
+                colour.SetPixel(x, y, m[t]);
             }
         }
-        return new Picture(colour, Width / 2, Height + 1) { ShadowWidth = 8 };
+        return new Picture(colour, Width / 2, Height + 1) { ShadowWidth = 8, ShadowTone = Shade };
     }
 
     /// <summary>

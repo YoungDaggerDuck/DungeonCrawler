@@ -150,6 +150,26 @@ public static class ItemArt
         ], pal);
     }
 
+    /// <summary>A mushroom picked (decision 0086): a tan cap lit from the upper left over a pale stem.</summary>
+    public static PixelCanvas Mushroom()
+    {
+        Rgba[] m = Palette.Mushroom;
+        var pal = new Pal { { 'd', m[0] }, { 'm', m[1] }, { 'M', m[2] }, { 'L', m[3] }, { 's', m[4] }, { 'S', Palette.Bone[3] } };
+        return Sprites.Sprite(
+        [
+            "...MLLm...",
+            ".MLLLMMm..",
+            "MLLMMMMmd.",
+            "MMMMMmmmd.",
+            ".ddddddd..",
+            "...Ssm....",
+            "...Ssm....",
+            "...Sss....",
+            "..SSssm...",
+            "...ssm....",
+        ], pal);
+    }
+
     /// <summary>A bloom picked (decision 0076): a violet flower head with a gold heart, on a short green stem with a leaf.</summary>
     public static PixelCanvas Bloom()
     {
@@ -254,6 +274,7 @@ public static class ItemArt
         Items.Workbench => ObjectArt.Workbench().Colour,
         Items.Bloom => Bloom(),
         Items.Blossom => Blossom(),
+        Items.Mushroom => Mushroom(),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

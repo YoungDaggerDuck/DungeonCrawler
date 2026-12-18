@@ -444,6 +444,14 @@ public static partial class ObjectArt
         Tiles.YoungTree => YoungTree(design, frame),
         Tiles.YoungSpruce => YoungSpruce(design, frame),
         Tiles.TreeStump => TreeStump(),
+        Tiles.Fern => Fern(design),
+        Tiles.Pebbles => Pebbles(design),
+        Tiles.Mushrooms => Mushrooms(design),
+        Tiles.LeafClump => LeafClump(design),
+        Tiles.CutGrass => CutGrass(),
+        Tiles.CutFern => CutFern(),
+        Tiles.CutBush => CutBush(),
+        Tiles.MushroomSpawn => MushroomSpawn(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 
@@ -490,6 +498,10 @@ public static partial class ObjectArt
         Tiles.Boulder => BoulderDesigns,
         Tiles.TallGrass => TallGrassDesigns,
         Tiles.Fanleaf => FanleafDesigns,
+        Tiles.Fern => FernDesigns,
+        Tiles.Pebbles => PebblesDesigns,
+        Tiles.Mushrooms => MushroomsDesigns,
+        Tiles.LeafClump => LeafClumpDesigns,
         _ => 1,
     };
 
@@ -500,7 +512,7 @@ public static partial class ObjectArt
     public static int Pictures(ushort kind) => Designs(kind) * Mirrors(kind) * Frames(kind);
 
     /// <summary>True for a kind strewn side by side in fields (flowers, stems), whose designs follow the chessboard.</summary>
-    public static bool SideBySide(ushort kind) => kind is Tiles.Flowers or Tiles.FlowerStems;
+    public static bool SideBySide(ushort kind) => kind is Tiles.Flowers or Tiles.FlowerStems or Tiles.LeafClump;
 
     /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by

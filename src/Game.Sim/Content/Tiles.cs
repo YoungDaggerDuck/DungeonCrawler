@@ -77,6 +77,14 @@ public static class Tiles
     public const ushort YoungTree = 45;
     public const ushort YoungSpruce = 46;
     public const ushort TreeStump = 47;
+    public const ushort Fern = 48;
+    public const ushort Pebbles = 49;
+    public const ushort Mushrooms = 50;
+    public const ushort LeafClump = 51;
+    public const ushort CutGrass = 52;
+    public const ushort CutFern = 53;
+    public const ushort CutBush = 54;
+    public const ushort MushroomSpawn = 55;
 
     /// <summary>
     /// A tree's health and what a stroke must do to mark it (decision 0086): a stone pick fells one in five strokes, a
@@ -160,9 +168,13 @@ public static class Tiles
         // away (decision 0086): a tree is felled with a pick, slowly, gives wood and leaves its stump. (The bush, the
         // boulder and tall grass get theirs when they are repainted, step 8.)
         new() { Id = LeafTree, Name = "leaf-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
-        new() { Id = Bush, Name = "bush", Title = "Bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true },
-        new() { Id = Boulder, Name = "boulder", Title = "Boulder", Layer = TileLayer.Object, Family = "stone", Blocks = true },
-        new() { Id = TallGrass, Name = "tall-grass", Title = "Tall grass", Layer = TileLayer.Object, Family = "leaf" },
+        // A bush is cut with a pick for a stick of wood and leaves a cut bush, which stops feet as it did and is a bush
+        // again in some minutes (Growths.cs); the cut bush struck again is gone. A boulder is broken with a stone pick
+        // for its stone, for good; it stops feet and a shot flies over it. Tall grass is pulled by hand and leaves its
+        // stubble, which grows back.
+        new() { Id = Bush, Name = "bush", Title = "Bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 100, Threshold = TreeThreshold, Drops = "wood", Leaves = "cut-bush" },
+        new() { Id = Boulder, Name = "boulder", Title = "Boulder", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
+        new() { Id = TallGrass, Name = "tall-grass", Title = "Tall grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-grass" },
         // The skywell's own plant at the water's edge: broad fans of leaf on short stems, walked through.
         new() { Id = Fanleaf, Name = "fanleaf", Title = "Fanleaf", Layer = TileLayer.Object, Family = "leaf" },
         // The meadow's other trees (decision 0078; the owner's pictures): a birch on a white trunk, alone or in twos and
@@ -176,6 +188,19 @@ public static class Tiles
         new() { Id = YoungSpruce, Name = "young-spruce", Title = "Young spruce", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropsUpTo = 2 },
         // What a felled tree leaves: it stops feet, a shot flies over it, and a pick takes it for its wood, for good.
         new() { Id = TreeStump, Name = "tree-stump", Title = "Tree stump", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropsUpTo = 2 },
+        // The meadow's undergrowth and what lies in its grass (decisions 0078 and 0086), each a thing on a tile of its own
+        // that a hand takes at a stroke: a fern, walked through, which leaves its stub and grows back; pebbles, a stone
+        // for the taking; mushrooms, which leave their spawn and fruit again; a clump of broad leaves, which is litter.
+        new() { Id = Fern, Name = "fern", Title = "Fern", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-fern" },
+        new() { Id = Pebbles, Name = "pebbles", Title = "Pebbles", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone", Flat = true },
+        new() { Id = Mushrooms, Name = "mushrooms", Title = "Mushrooms", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "mushroom", DropsUpTo = 2, Flat = true, Leaves = "mushroom-spawn" },
+        new() { Id = LeafClump, Name = "leaf-clump", Title = "Leaf clump", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        // What they leave: stubble and spawn lie flat and are cleared at a stroke, for good; a cut bush stops feet as the
+        // bush did and takes a pick.
+        new() { Id = CutGrass, Name = "cut-grass", Title = "Cut grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = CutFern, Name = "cut-fern", Title = "Cut fern", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = CutBush, Name = "cut-bush", Title = "Cut bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 60, Threshold = TreeThreshold },
+        new() { Id = MushroomSpawn, Name = "mushroom-spawn", Title = "Mushroom spawn", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

@@ -60,6 +60,46 @@ public static partial class Measures
         return (Half(1, 0) + Half(0, 1)) / 2;
     }
 
+    // The spread (standard deviation) of some numbers.
+    static double SpreadOf(List<double> values)
+    {
+        if (values.Count < 2) return 0;
+        double mean = values.Average();
+        return Math.Sqrt(values.Sum(v => (v - mean) * (v - mean)) / values.Count);
+    }
+
+    /// <summary>
+    /// The broad variation of a screen's grass over its fine variation (review 2, S7 and S1). Grass is a pixel that is
+    /// green and lit (its green well over its red and blue, 60 of 255 bright and more: not a crown's shade, a flower
+    /// or the dark). Blocks are 32 pixels square, two tiles; one less than half grass is left out.
+    /// </summary>
+    static double? BroadLight(Subject subject)
+    {
+        Sight s = Sight.Of(subject.Picture);
+        const int block = 32;
+        var means = new List<double>();
+        var within = new List<double>();
+        var here = new List<double>();
+        for (int by = 0; by + block <= s.Height; by += block)
+            for (int bx = 0; bx + block <= s.Width; bx += block)
+            {
+                here.Clear();
+                for (int y = by; y < by + block; y++)
+                    for (int x = bx; x < bx + block; x++)
+                    {
+                        int i = y * s.Width + x;
+                        var c = s.Colour[i];
+                        if (s.Luminance[i] >= 60 && c.G > c.R + 8 && c.G > c.B + 8) here.Add(s.Luminance[i]);
+                    }
+                if (here.Count < block * block / 2) continue;
+                means.Add(here.Average());
+                within.Add(SpreadOf(here));
+            }
+        if (means.Count < 8) return null;
+        double fine = within.Average();
+        return fine <= 0 ? null : SpreadOf(means) / fine;
+    }
+
     // The dark and middle greens of leaves: green the strongest channel, clearly over red and blue, under 45 per cent
     // bright (its strongest channel under 115 of 255), and not so dark as to be the unlit edge of a place.
     static double? CanopyShare(Subject subject)

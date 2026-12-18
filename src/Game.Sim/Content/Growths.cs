@@ -19,5 +19,11 @@ public static class Growths
         // tree gathered blooms again. Generation lays them in bloom, never stems or bare, so nothing it lays is timed.
         new() { Tile = "flower-stems", Becomes = "flowers", After = 5 * 60, Within = 9 * 60 },
         new() { Tile = "bare-tree", Becomes = "blossom-tree", After = 8 * 60, Within = 14 * 60 },
+        // What grows in the grass comes back (decision 0086): tall grass and a fern from their stubble, a bush from what
+        // was cut of it, mushrooms from their spawn. Each stops feet exactly as what it grows into.
+        new() { Tile = "cut-grass", Becomes = "tall-grass", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-fern", Becomes = "fern", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-bush", Becomes = "bush", After = 8 * 60, Within = 14 * 60 },
+        new() { Tile = "mushroom-spawn", Becomes = "mushrooms", After = 6 * 60, Within = 10 * 60 },
     ];
 }

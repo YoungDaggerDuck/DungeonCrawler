@@ -215,6 +215,29 @@ public static class MeadowArtTests
     }
 
     [Test]
+    public static void TheGrassHoldsNoFlowerAndNoColouredSpeck()
+    {
+        // The owner's rule (18 December, decision 0086): the ground is grass, with blades, clover, light and shade and
+        // bare earth, and whatever flowers is an object in it. So every pixel of a broad field of grass, and of grass
+        // under the sky, is a green (of the grass's ramp or its shades) or one of the earth's tones: nothing else.
+        // (Fallen petals on the grove's ground are litter and a ground of their own; the owner is asked.)
+        foreach (char letter in "\"^")
+        {
+            PixelCanvas field = PaintedAt(-40, 70, [.. Enumerable.Repeat(new string(letter, 48), 48)]);
+            int other = 0;
+            foreach (uint pixel in field.Pixels)
+            {
+                Rgba c = Rgba.Unpack(pixel);
+                bool green = c.G > c.R && c.G > c.B, earth = Palette.Earth.Contains(c);
+                if (!green && !earth) other++;
+            }
+            Check.Equal(0, other, $"Every pixel of a field of {(letter == '^' ? "grass under the sky" : "grass")} is a green or the earth's: no flower and no coloured speck.");
+        }
+        foreach (GroundLook look in new[] { TerrainLooks.Ground(Tiles.Grass), TerrainLooks.Ground(Tiles.SkyGrass), TerrainLooks.Ground(Tiles.SkyPetalfall) })
+            Check.That(look.Bare <= TerrainLooks.MostBare, "No look has more bare earth than the painter asks after (TerrainLooks.MostBare).");
+    }
+
+    [Test]
     public static void FallenPetalsLieOnTheGrassItself()
     {
         // Grass strewn with petals is the grass under them: across the line between it and grass under the sky the
@@ -540,5 +563,94 @@ public static class MeadowArtTests
             Check.That(lit * 100 >= tops * 60, $"Sixty in a hundred and more of a spruce's top edge is its two lightest tones ({100.0 * lit / tops:F0} %).");
             Check.That(shaded * 100 >= under * 80, $"A tier lies in the shade of the one over it under its hem ({100.0 * shaded / under:F0} %).");
         }
+    }
+
+    static double HueOf(double r, double g, double b)
+    {
+        double max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+        if (max - min < 1e-9) return 0;
+        double h = max == r ? (g - b) / (max - min) % 6 : max == g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4;
+        return (h * 60 + 360) % 360;
+    }
+
+    [Test]
+    public static void UndergrowthIsTheSizeTheOwnerDrewAndFlatThingsKeepToTheirTile()
+    {
+        // At two picture pixels to an art pixel: a bush about 24 by 18, a boulder 16 to 26 across, a fern about 20 high,
+        // tall grass within its tile. What lies flat is painted with the ground and must stay in its own tile.
+        (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] standing =
+        [
+            (Tiles.Bush, ObjectArt.BushDesigns, 18, 26, 12, 22), (Tiles.Boulder, ObjectArt.BoulderDesigns, 12, 34, 8, 24),
+            (Tiles.Fern, ObjectArt.FernDesigns, 14, 24, 14, 26), (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 6, 12, 5, 12),
+            (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
+        ];
+        foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in standing)
+        {
+            string name = Tiles.Of(kind).Name;
+            Check.Equal(designs, ObjectArt.Designs(kind), $"The {name} has its designs.");
+            for (int design = 0; design < designs; design++)
+            {
+                Picture picture = ObjectArt.Paint(kind, design * ObjectArt.Frames(kind));
+                (int wide, int high) = BoxOf(picture.Colour);
+                Console.WriteLine($"    {name} {design + 1}: {wide} by {high}");
+                Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
+                for (int other = design + 1; other < designs; other++)
+                    Check.That(!picture.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other * ObjectArt.Frames(kind)).Colour.Pixels), $"Designs {design + 1} and {other + 1} of the {name} differ.");
+            }
+        }
+        foreach (ushort kind in new[] { Tiles.Pebbles, Tiles.Mushrooms, Tiles.LeafClump, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn })
+        {
+            string name = Tiles.Of(kind).Name;
+            Check.That(Tiles.Of(kind).Flat, $"{name} lies flat.");
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+            {
+                Picture picture = ObjectArt.Paint(kind, design);
+                Check.That(picture.Width <= Look.TS && picture.Height <= Look.TS, $"Design {design + 1} of {name} is no bigger than a tile ({picture.Width} by {picture.Height}).");
+                int left = Look.TS / 2 - picture.OriginX, top = Look.TS - picture.OriginY;
+                Check.That(left >= 0 && top >= 0 && left + picture.Width <= Look.TS && top + picture.Height <= Look.TS, $"Design {design + 1} of {name} lies wholly inside its tile (from {left}, {top}).");
+                for (int at = 0; at < picture.Width * picture.Height; at++)
+                {
+                    Rgba c = picture.Colour.GetPixel(at % picture.Width, at / picture.Width);
+                    Check.That(c.A == 0 || TerrainPainter.FlatRamps.Any(r => r.Contains(c)), $"Every tone of {name} is of a ramp a flat thing steps down in a wall's shadow ({c}).");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public static void ABoulderIsWarmAndMossy()
+    {
+        // The owner's stones are a warm grey-brown, lit from the upper left, with moss lying on them: nothing like the
+        // cave's cold blue stone. Over the designs a tenth to a third of a boulder is moss; one design may be bare.
+        double caveR = 0, caveG = 0, caveB = 0;
+        foreach (Rgba c in Palette.Stone) { caveR += c.R; caveG += c.G; caveB += c.B; }
+        double cave = HueOf(caveR, caveG, caveB);
+        int mossAll = 0, all = 0;
+        for (int design = 0; design < ObjectArt.BoulderDesigns; design++)
+        {
+            PixelCanvas canvas = ObjectArt.Paint(Tiles.Boulder, design).Colour;
+            double r = 0, g = 0, b = 0;
+            int stone = 0, moss = 0, upper = 0, lower = 0, upperCount = 0, lowerCount = 0;
+            for (int y = 0; y < canvas.Height; y++)
+                for (int x = 0; x < canvas.Width; x++)
+                {
+                    Rgba c = canvas.GetPixel(x, y);
+                    if (c.A == 0) continue;
+                    if (Palette.Fieldstone.Contains(c))
+                    {
+                        stone++; r += c.R; g += c.G; b += c.B;
+                        int light = c.R + c.G + c.B;
+                        if (x + y < (canvas.Width + canvas.Height) / 2) { upper += light; upperCount++; } else { lower += light; lowerCount++; }
+                    }
+                    else if (Palette.Canopy.Contains(c) || Palette.Meadow.Contains(c)) moss++;
+                }
+            double hue = HueOf(r, g, b);
+            Console.WriteLine($"    boulder {design + 1}: hue {hue:F0}° (the cave's stone {cave:F0}°), {100.0 * moss / (stone + moss):F0} % moss, its upper left {upper / Math.Max(1, upperCount) / 3} bright and its lower right {lower / Math.Max(1, lowerCount) / 3}");
+            Check.That(hue >= 40 && hue <= 100, $"Boulder {design + 1} is a warm grey (hue {hue:F0}°, 40° to 100°).");
+            Check.That(upper * (long)lowerCount > lower * (long)upperCount, $"Boulder {design + 1} is lighter to its upper left than to its lower right.");
+            mossAll += moss; all += stone + moss;
+        }
+        Check.That(cave > 180, $"The cave's stone is cold ({cave:F0}°).");
+        Check.That(mossAll * 10 >= all && mossAll * 3 <= all, $"A tenth to a third of the boulders is moss ({100.0 * mossAll / all:F0} %).");
     }
 }

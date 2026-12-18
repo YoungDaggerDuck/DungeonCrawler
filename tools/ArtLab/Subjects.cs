@@ -260,7 +260,7 @@ public static partial class Subjects
         foreach (ushort kind in new[] { Tiles.Flowers, Tiles.FlowerStems, Tiles.Reeds, Tiles.PaleLily })
             subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
         // What stands in a meadow and at a skywell's water (review 1): each design held to the rules and shown.
-        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf })
+        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.

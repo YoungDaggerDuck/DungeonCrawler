@@ -232,7 +232,9 @@ from the light. The trunk, its boughs and the grass at its foot are painters of 
 `PaintFootGrass`). No angle is taken: leaves are found by slopes, and the rest is sums, products and square roots of
 doubles, which every machine works out alike (and a picture decides nothing in the simulation).
 The painter gives back each pixel's tone, which is what tests measure a crown by. Other things that grow (the
-meadow's other trees, its bushes) use the same painters with numbers of their own.
+meadow's other trees, its bushes) use the same painters with numbers of their own; a fern is blades by slopes, as broad
+across their own line as anywhere, and what lies flat in the grass (pebbles, mushrooms, a leaf clump, stubble) is a
+handful of pixels by a hash, in tones of `TerrainPainter.FlatRamps` alone (`ObjectArt.Undergrowth.cs`).
 Shown by: `src/Game.Client/Art/ObjectArt.Crowns.cs`, `tests/Game/MeadowArtTests.cs`, decision 0078.
 
 ### Baked, and equal to made fresh

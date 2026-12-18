@@ -753,7 +753,7 @@ public static class PlaceTests
         // tile; for each strewn line a pass for its eligible tiles and two sweeps for each of its two maps of nearness
         // at most; and a flood of the guard for a try of a thing that blocks, only where the ring round the thing does
         // not all stand. So: the rectangle × (3 + 6 × the lines + 8 × the things that block + 1). And it is quick: the
-        // slowest of 500 lays of each place is far under a frame's worth.
+        // median of 500 lays of each place is far under a frame's worth.
         foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
         {
             int blockers = 0;
@@ -765,20 +765,24 @@ public static class PlaceTests
                 blockers += s.Most * Math.Max(1, s.GroupMost);
             }
             long most = 0, floods = 0;
-            double slowest = 0;
+            var times = new List<double>();
             for (int seed = 0; seed < 500; seed++)
             {
                 long start = System.Diagnostics.Stopwatch.GetTimestamp();
                 string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out int visited, out int flooded);
-                slowest = Math.Max(slowest, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+                times.Add(System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
                 long bound = (long)rows.Length * rows[0].Length * (3 + 6 * kind.Ringed.Strewn.Length + 8 * blockers + 1);
                 Check.That(visited <= bound, $"Laying a {kind.Name} visits at most {bound} tiles ({visited}, seed {seed}).");
                 most = Math.Max(most, visited);
                 floods += flooded;
             }
-            Console.WriteLine($"    laying a {kind.Name}: {most} tiles visited at most, {floods / 500.0:0.0} floods of the guard a lay, {slowest:0.00} ms at the slowest");
+            // The middle of the 500, not the slowest: the slowest of so many measures the collector's pauses and whatever
+            // else the machine is doing, and failed under load (review 2, S2). The work itself is counted above.
+            times.Sort();
+            double median = times[times.Count / 2];
+            Console.WriteLine($"    laying a {kind.Name}: {most} tiles visited at most, {floods / 500.0:0.0} floods of the guard a lay, {median:0.00} ms the median of 500 ({times[^1]:0.00} the slowest)");
             Check.That(floods < 20 * 500, $"Laying a {kind.Name} floods the guard under 20 times a lay on the mean ({floods / 500.0:0.0}).");
-            Check.That(slowest < 20, $"Laying a {kind.Name} takes under 20 ms at the slowest of 500 ({slowest:0.00}).");
+            Check.That(median < 5, $"Laying a {kind.Name} takes under 5 ms at the median of 500 ({median:0.00}).");
         }
     }
 

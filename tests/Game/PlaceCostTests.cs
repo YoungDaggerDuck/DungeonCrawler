@@ -45,9 +45,11 @@ public static class PlaceCostTests
         (double grass, double grassMedian) = Painting('"', 30);
         (double sky, double skyMedian) = Painting('^', 30);
         Console.WriteLine($"    painting a chunk: clay {clay:F1} ms at the least ({clayMedian:F1} the median), grass {grass:F1} ({grassMedian:F1}), grass under the sky {sky:F1} ({skyMedian:F1})");
-        Check.That(grassMedian < 40 && skyMedian < 40, $"A chunk of grass is painted in under 40 ms ({grassMedian:F1} and {skyMedian:F1}).");
+        Check.That(grass < 40 && sky < 40, $"A chunk of grass is painted in under 40 ms ({grass:F1} and {sky:F1}).");
         // (Five times since the lie of the land, the broad light and hollow the grass was asked to have: a lattice more
         // to a pixel. At review 1 the bound was three times, and grass took four with nothing to show for a third of it.)
-        Check.That(grass < 5 * clay + 2 && sky < 5 * clay + 2, $"And in under five times a chunk of clay's and two milliseconds, at the least of thirty ({grass:F1} and {sky:F1} against {clay:F1}).");
+        // By the least of thirty, which another program on the machine does not move as it moves a median or a most
+        // (review 2, S2); with no milliseconds added.
+        Check.That(grass < 5 * clay && sky < 5 * clay, $"And in under five times a chunk of clay's, at the least of thirty ({grass:F1} and {sky:F1} against {clay:F1}).");
     }
 }

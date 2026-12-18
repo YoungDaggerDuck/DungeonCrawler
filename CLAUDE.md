@@ -45,7 +45,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   clock: designs, trees that sway; and what natural places give back); milestone 17 decisions 0077 (the owner's own
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
-  drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013) 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
+  drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
   nature and a generator a line; versions 80 to 99) and 0086 (what grows is in the
   grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
@@ -383,11 +383,16 @@ files that show them. A new pattern is written into it in the same pull request.
   in the grass and can be taken away** (decision 0086, the owner's word; `TakingTests`): a tree of any kind, a bare
   one too, is felled with a pick (`Tiles.TreeHealth`: five strokes of a stone pick; a bare hand rings off), gives wood
   and leaves a `tree-stump`, which stops feet, lets a shot over, and is dug for its wood and gone; a young tree leaves
-  none; no tree grows back of itself. What a thing leaves stops feet as it did but may be lower. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
+  none; no tree grows back of itself. The undergrowth follows (step 8): tall grass and a fern are cleared by hand and
+  leave their own stubble (`cut-grass`, `cut-fern`, flat), the same plant again in 3 to 6 minutes; mushrooms give
+  `mushroom` and leave `mushroom-spawn`, which fruits in 6 to 10; pebbles (one stone) and a leaf clump are picked up
+  for good; a bush is cut with a pick to a `cut-bush` (it stops feet as a bush does), a bush again in 8 to 14 minutes,
+  and cut twice is gone; a boulder, now low (a shot flies over it), is broken by a stone pick alone for 2 to 4 stone.
+  Stubble or spawn cleared is gone for good. What a thing leaves stops feet as it did but may be lower. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
   never traps a body nor opens or closes a way; and where what a strike leaves blocks, its drop bursts at the striker's
   feet (`Digging.Strike`'s `striker`), never inside what stands.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers and their
-  stems, a pale lily) is painted with the ground, inside its
+  stems, a pale lily, pebbles, mushrooms and their spawn, a leaf clump, the stubble of cut grass and a cut fern) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands; one that gives light (the lily) is in the
   chunk's `Lights` all the same, its halo where its glow lies in its tile (`ObjectArt.Halo`, decision 0076). It blocks nothing; in a wall's
   shadow its pixels step down their own ramp as the floor's do. A kind may have several designs and be mirrored
@@ -397,7 +402,7 @@ files that show them. A new pattern is written into it in the same pull request.
   may have frames by the clock too (`WorldRenderer.ObjectFrame`: a flame's, and a tree's crown swaying a pixel either
   way, `ObjectArt.Sways`, decision 0076, held still by `Look.CrownsSway`); trees have designs but are never mirrored,
   which would light them from the upper right (`ObjectArt.Trees.cs`), nor is what else stands in a place (a bush, a
-  boulder, tall grass, a fanleaf: `ObjectArt.Places.cs`); the lab's `no-mirrored-halves` fails a tree or plant built of
+  boulder, tall grass, a fanleaf: `ObjectArt.Places.cs`; a fern and what lies in the grass: `ObjectArt.Undergrowth.cs`); the lab's `no-mirrored-halves` fails a tree or plant built of
   mirrored halves. A blossom tree's petals fall in the standing pass,
   placed by the clock alone (`ObjectArt.PetalAt`), on the base line of where they land. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
@@ -491,7 +496,8 @@ files that show them. A new pattern is written into it in the same pull request.
   up to the band outside), things strewn by rules of nature (decision 0080, `RingStrewn`, `Gen/Forms/Strewing.cs`: in
   stands and patches, near some things and clear of others, so deep in a band, as a stamp laid whole, at the water or
   off its shore; **the place draws one number, its nature, and each line strews from a generator of its own**, so
-  tuning a line moves no other line and no place; nearness is read as the place stands when a line begins, so the
+  tuning a line draws nothing from another line's chance or another place's (a later line that reads the place as it
+  stands, by `Near`, `Off` or what is free, still follows what an earlier one put there); nearness is read as the place stands when a line begins, so the
   order of the lines is the order things grow in; a line that strews what blocks has a `Most`; a group that does not reach its `GroupLeast` is taken
   back whole; the meadow's and the glade's trees are its first lines by rule, `NatureTests`), its floor its outermost
   band feet stand on, `StructureRules.Across` its true bound, no island inside water), its letters

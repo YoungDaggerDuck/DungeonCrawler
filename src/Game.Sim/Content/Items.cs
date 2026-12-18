@@ -28,6 +28,7 @@ public static class Items
     public const ushort Workbench = 16;
     public const ushort Bloom = 17;
     public const ushort Blossom = 18;
+    public const ushort Mushroom = 19;
 
     public static readonly ItemKind[] All =
     [
@@ -59,6 +60,8 @@ public static class Items
         // never planted (farming beyond the one plant is not yet).
         new() { Id = Bloom, Name = "bloom", Title = "Bloom", Plural = "Blooms" },
         new() { Id = Blossom, Name = "blossom", Title = "Blossom", Plural = "Blossoms" },
+        // A meadow's mushroom, picked (decision 0086). No use yet.
+        new() { Id = Mushroom, Name = "mushroom", Title = "Mushroom", Plural = "Mushrooms" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

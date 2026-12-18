@@ -79,8 +79,12 @@ public static class Palette
     //   Gold       a birch turned gold
     //   Birchbark  a birch's trunk: its dark marks, then grey to white
     public static readonly Rgba[] Needle = Ramp("#1b4233", "#26583f", "#337045", "#43874c", "#56a152", "#72bb4c");
-    public static readonly Rgba[] Gold = Ramp("#56592c", "#7c7f37", "#a6a53e", "#d2ca46", "#f2e452", "#ffff6f");
+    public static readonly Rgba[] Gold = Ramp("#484a27", "#6c6a2e", "#948c35", "#c0ae3c", "#e4cf47", "#f8ec5c", "#ffff86");
     public static readonly Rgba[] Birchbark = Ramp("#585d55", "#8d8a86", "#c2bab9", "#ede8ee", "#ffffff");
+    //   Fieldstone a meadow's boulders and pebbles: a warm grey, lit to near white, where the cave's stone is violet
+    //   Mushroom   caps, tan lit to cream; its last step is the stem
+    public static readonly Rgba[] Fieldstone = Ramp("#3c433d", "#5a5d59", "#777871", "#a09f99", "#c7c5b7", "#e6e4e5");
+    public static readonly Rgba[] Mushroom = Ramp("#554621", "#81682f", "#a6853e", "#cdab54", "#e7d6af");
     public static readonly Rgba[] Earth = Ramp("#5c4638", "#7a5e4c", "#8f705a", "#a08067", "#b09076");
     // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
     public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
@@ -94,7 +98,7 @@ public static class Palette
         ("clay", Clay), ("ochre", Ochre), ("stone", Stone), ("wood", Wood), ("skin", Skin), ("copper", Copper), ("cloth", Cloth),
         ("leather", Leather), ("leaf", Leaf), ("flame", Flame), ("bone", Bone), ("metal", Metal), ("glowcap", Glowcap),
         ("water", Water), ("spring", Spring), ("silt", Silt), ("blossom", Blossom), ("bloom", Bloom),
-        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("needle", Needle), ("gold", Gold), ("birchbark", Birchbark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire),
+        ("meadow", Meadow), ("earth", Earth), ("canopy", Canopy), ("bark", Bark), ("needle", Needle), ("fieldstone", Fieldstone), ("mushroom", Mushroom), ("gold", Gold), ("birchbark", Birchbark), ("buttercup", Buttercup), ("daisy", Daisy), ("rose", Rose), ("spire", Spire),
     ];
 
     static Rgba[] Ramp(params string[] steps) => [.. steps.Select(Rgba.Hex)];

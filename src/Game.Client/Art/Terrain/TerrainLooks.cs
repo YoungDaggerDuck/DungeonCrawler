@@ -102,12 +102,15 @@ public static class TerrainLooks
     /// </summary>
     public const int GrassBare = 230, SkyGrassBare = 40;
 
+    /// <summary>The most Bare any look has: the painter asks after no patch whose cell's hash is over it. A test holds that none has more.</summary>
+    public const int MostBare = GrassBare > SkyGrassBare ? GrassBare : SkyGrassBare;
+
     static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
     {
         Tones = Palette.Meadow[1..5],
         Edge = Rgba.Hex("#336c31"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
         Grain = 44, Patches = 0, Swaths = 110, SwathShift = 6, Lie = 108, Blades = 44, Blotches = 120,
-        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 120, Thickens = 8, Most = 220, Gaps = 130 },
+        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 112, Thickens = 4, Most = 220, Gaps = 130 },
         Fringe = true,
         Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],
         Decals = decals, DecalTiles = decalTiles,

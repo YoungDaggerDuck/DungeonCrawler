@@ -4,9 +4,11 @@
 // each is built.
 
 using Engine;
+using Engine.Platform;
 using Engine.Testing;
 using Game.Content;
 using Game.Gen;
+using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
 
@@ -98,11 +100,10 @@ public static class TakingTests
     }
 
     [Test]
-    public static void AFellingHalfDoneIsSavedAndPlaysOnTheSame()
+    public static void AFellingHalfDoneIsTheSamePlayTwice()
     {
         // Two strokes into a tree, the world is hashed; two plays that go on from there hash alike, and the tree falls
-        // in the same number of strokes more. (A struck tile's hurt is not saved, decision 0024: a tree half felled and
-        // left is whole again when the world is opened, as a wall half dug is.)
+        // on the same tick. (What saving does to a felling half done is the next test.)
         Play a = Before(Tiles.Spruce, Items.StonePick), b = Before(Tiles.Spruce, Items.StonePick);
         foreach (Play play in new[] { a, b })
         {
@@ -115,6 +116,193 @@ public static class TakingTests
         while (ObjectAt(b, 4, 1) == Tiles.Spruce && ticksB < 600) { b.Session.Step(); ticksB++; }
         Check.That(ticksA == ticksB && ticksA < 600, $"Both fell it on the same tick ({ticksA} and {ticksB}).");
         Check.Equal(a.Session.Hash(), b.Session.Hash(), "And are the same play after.");
+    }
+
+    [Test]
+    public static void ATreeHalfFelledIsWholeWhenTheWorldIsOpenedAgain()
+    {
+        // A struck tile's hurt is never saved (decision 0024, engine guide §8.3): a tree two strokes into its felling
+        // and saved stands whole when the world is opened again, as a wall half dug does, and takes a whole tree's
+        // strokes. (Review 2, S3: the test above was named for saving and saved nothing.)
+        using var temp = new TempFolder("taking");
+        var storage = new Storage(temp.Folder);
+        OpenedWorld first = SavedGame.Begin(storage, 1, "w");
+        GameSession s = first.Session;
+        int px = Num.FloorToInt(s.Player.Body.X / TS), py = Num.FloorToInt(s.Player.Body.Y / TS);
+        (int x, int y) = (px + 1, py);
+        s.World.SetTile(TileLayer.Object, x, y, Tiles.Spruce);
+        int harm = Items.Of(Items.StonePick).Harm;
+        Check.Equal(Strike.Hurt, s.Digging.Strike(x, y, harm), "A stroke marks the spruce.");
+        Check.Equal(Strike.Hurt, s.Digging.Strike(x, y, harm), "And another.");
+        Check.That(first.Saving.SaveNow().Done, "The world is saved with the tree half felled.");
+        first.Dispose();
+
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
+        GameSession again = opened.Session;
+        Check.Equal(Tiles.Spruce, again.World.GetTile(TileLayer.Object, x, y), "Opened again, the spruce stands.");
+        Check.Equal(0, again.Digging.Count, "And no tile is struck.");
+        int strokes = 0;
+        while (again.World.GetTile(TileLayer.Object, x, y) == Tiles.Spruce && strokes < 40)
+        {
+            again.Digging.Strike(x, y, harm);
+            strokes++;
+        }
+        Check.Equal((int)Math.Ceiling(Tiles.TreeHealth / (double)(harm - Tiles.TreeThreshold)), strokes, "It takes a whole tree's strokes: it simply healed.");
+        Check.Equal(Tiles.TreeStump, again.World.GetTile(TileLayer.Object, x, y), "And leaves its stump.");
+    }
+
+    // What a natural place strews that cannot be taken yet (decision 0086): each waits for the step that repaints it.
+    // The list only shrinks. And what is never taken, by the decision.
+    [Test]
+    public static void UndergrowthIsClearedByHandAndGrowsFromWhatItLeaves()
+    {
+        // Tall grass and a fern leave their own stubble, which is the same plant again in three to six minutes; mushrooms
+        // leave their spawn, which fruits in six to ten. All are walked through, cut or whole.
+        (ushort Thing, ushort Left, ushort Gives, int After, int Within)[] lines =
+        [
+            (Tiles.TallGrass, Tiles.CutGrass, Items.None, 3, 6),
+            (Tiles.Fern, Tiles.CutFern, Items.None, 3, 6),
+            (Tiles.Mushrooms, Tiles.MushroomSpawn, Items.Mushroom, 6, 10),
+        ];
+        foreach ((ushort thing, ushort left, ushort gives, int after, int within) in lines)
+        {
+            string name = Tiles.Of(thing).Name;
+            Check.Equal(1, Strokes(thing, Items.None), $"A bare hand clears {name} at a stroke.");
+            Play play = Before(thing, Items.None);
+            Check.That(!Body.Blocked(play.World, 4, 1), $"{name} is walked through.");
+            play.Use();
+            Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) != thing, 4), $"Struck by hand, {name} is cleared.");
+            play.Use(false);
+            Check.Equal(left, ObjectAt(play, 4, 1), $"{name} leaves {Tiles.Of(left).Name}.");
+            Check.That(Tiles.Of(left).Flat && !Tiles.Of(left).Blocks, $"{Tiles.Of(left).Name} lies flat and is walked over.");
+            if (gives != Items.None)
+            {
+                play.Walk(1, 0);
+                Check.That(play.StepUntil(() => play.Player.Bag.CountOf(gives) > 0 && play.Session.Drops.All.Count == 0, 4), $"{name} gives {Items.Of(gives).Name}.");
+                Check.That(play.Player.Bag.CountOf(gives) is 1 or 2, $"One or two ({play.Player.Bag.CountOf(gives)}).");
+                play.Walk(0, 0);
+            }
+            else Check.That(play.Step(1).Session.Drops.All.Count == 0 && play.Player.Bag.CountOf(Items.Wood) == 0, $"{name} gives nothing.");
+
+            // The player stands back, so no stroke lands, and the minutes pass.
+            play.Stand(1.5, 1.5).PointAt(0, 0);
+            int back = -1;
+            for (int t = 0; t < (within + 1) * 60 * 60 && back < 0; t++)
+            {
+                play.Session.Step();
+                if (ObjectAt(play, 4, 1) == thing) back = t / 3600;
+            }
+            Check.That(back >= after && back <= within, $"{name} is back in {after} to {within} minutes (minute {back}).");
+
+            // What is left, cleared in its turn, is gone for good.
+            Play cleared = Before(left, Items.None);
+            Check.Equal(Strike.Broke, cleared.Session.Digging.Strike(4, 1, Items.Of(Items.None).Harm), $"{Tiles.Of(left).Name} is cleared by hand.");
+            Check.Equal(Tiles.None, ObjectAt(cleared, 4, 1), "And leaves nothing.");
+            for (int t = 0; t < (within + 1) * 60 * 60; t++) cleared.Session.Step();
+            Check.Equal(Tiles.None, ObjectAt(cleared, 4, 1), "Nothing grows where it was.");
+        }
+    }
+
+    [Test]
+    public static void LitterIsPickedUpForGood()
+    {
+        Check.Equal(1, Strokes(Tiles.LeafClump, Items.None), "A bare hand clears a leaf clump at a stroke.");
+        Check.Equal(1, Strokes(Tiles.Pebbles, Items.None), "A bare hand picks up pebbles at a stroke.");
+        Play play = Before(Tiles.Pebbles, Items.None).Use();
+        Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) == Tiles.None, 4), "Pebbles struck by hand are gone, and leave nothing.");
+        play.Use(false).Walk(1, 0);
+        Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Stone) == 1 && play.Session.Drops.All.Count == 0, 4), "They give one stone.");
+        Play leaves = Before(Tiles.LeafClump, Items.None).Use();
+        Check.That(leaves.StepUntil(() => ObjectAt(leaves, 4, 1) == Tiles.None, 4), "A leaf clump struck by hand is gone, and leaves nothing.");
+        Check.That(leaves.Use(false).Step(1).Session.Drops.All.Count == 0, "It gives nothing.");
+        foreach (string name in new[] { "pebbles", "leaf-clump" })
+            Check.That(Growths.All.All(g => g.Becomes != name), $"No timer brings {name} back.");
+        foreach (ushort flat in new[] { Tiles.Pebbles, Tiles.LeafClump, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn })
+            Check.That(Tiles.Of(flat).Flat && !Tiles.Of(flat).Blocks, $"{Tiles.Of(flat).Name} lies flat and stops nothing.");
+    }
+
+    [Test]
+    public static void ABushIsCutWithAPickAndGrowsAgainAndCutTwiceIsGone()
+    {
+        Check.Equal(-1, Strokes(Tiles.Bush, Items.None), "A bare hand rings off a bush.");
+        Check.Equal(3, Strokes(Tiles.Bush, Items.WoodPick), "A wooden pick cuts a bush in three strokes.");
+        Check.Equal(1, Strokes(Tiles.Bush, Items.StonePick), "A stone pick cuts it in one.");
+        Play play = Before(Tiles.Bush, Items.WoodPick).Use();
+        Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) != Tiles.Bush, 6), "Held on a bush, a wooden pick cuts it.");
+        play.Use(false);
+        Check.Equal(Tiles.CutBush, ObjectAt(play, 4, 1), "A bush cut leaves a cut bush.");
+        Check.That(Body.Blocked(play.World, 4, 1) && Collision.At(play.World, 4, 1) == Layers.Low, "A cut bush stops feet and lets a shot over, as a bush does.");
+        Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Wood) == 1 && play.Session.Drops.All.Count == 0, 4), "The bush gave one wood.");
+
+        play.Stand(1.5, 1.5).PointAt(0, 0);
+        int back = -1;
+        for (int t = 0; t < 15 * 60 * 60 && back < 0; t++)
+        {
+            play.Session.Step();
+            if (ObjectAt(play, 4, 1) == Tiles.Bush) back = t / 3600;
+        }
+        Check.That(back is >= 8 and <= 14, $"A cut bush is a bush again in 8 to 14 minutes (minute {back}).");
+
+        Play twice = Before(Tiles.CutBush, Items.StonePick).Use();
+        Check.That(twice.StepUntil(() => ObjectAt(twice, 4, 1) == Tiles.None, 6), "A cut bush struck again is gone.");
+        twice.Use(false).Walk(1, 0);
+        Check.That(twice.StepUntil(() => twice.Player.Body.X > 4.4 * TS, 6), "And feet walk where it stood.");
+        Check.Equal(0, twice.Player.Bag.CountOf(Items.Wood), "It gives nothing more.");
+    }
+
+    [Test]
+    public static void ABoulderIsBrokenWithAStonePickAndAShotFliesOverIt()
+    {
+        Check.Equal(-1, Strokes(Tiles.Boulder, Items.None), "A bare hand rings off a boulder.");
+        Check.Equal(-1, Strokes(Tiles.Boulder, Items.WoodPick), "So does a wooden pick.");
+        Check.Equal(5, Strokes(Tiles.Boulder, Items.StonePick), "A stone pick breaks a boulder in five strokes.");
+
+        // A body stops at it and an arrow flies over it.
+        Play shot = Before(Tiles.Boulder, Items.WoodBow);
+        Check.That(Body.Blocked(shot.World, 4, 1) && Collision.At(shot.World, 4, 1) == Layers.Low, "A boulder stops feet and is low.");
+        shot.Walk(1, 0).Step(2);
+        Check.That(shot.Player.Body.X + shot.Player.Body.HalfW <= 4 * TS + 0.001, $"Feet stop at the boulder ({shot.Player.Body.X:0.0}).");
+        shot.Walk(0, 0).AimAt(9.5, 1.5).Use().Step(GameSession.Tick);
+        Check.Equal(1, shot.Session.Flight.All.Count, "The bow looses an arrow.");
+        Shot arrow = shot.Session.Flight.All[0];
+        shot.Use(false);
+        double furthest = 0;
+        Check.That(shot.StepUntil(() =>
+        {
+            furthest = Math.Max(furthest, arrow.X);
+            return shot.Session.Flight.All.Count == 0;
+        }, 3), "The arrow comes to an end.");
+        Check.That(furthest > 5 * TS, $"It flew over the boulder (to {furthest:0.0}).");
+
+        Play play = Before(Tiles.Boulder, Items.StonePick).Use();
+        Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) == Tiles.None, 6), "Held on a boulder, a stone pick breaks it, and the tile is open.");
+        play.Use(false).Walk(1, 0);
+        Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Stone) >= 2 && play.Session.Drops.All.Count == 0, 4), "Its stone is taken up.");
+        Check.That(play.Player.Bag.CountOf(Items.Stone) is >= 2 and <= 4, $"A boulder gives two to four stone ({play.Player.Bag.CountOf(Items.Stone)}).");
+        Check.That(Growths.All.All(g => g.Becomes != "boulder"), "No boulder comes back.");
+    }
+
+    static readonly string[] NotYetTaken = ["fanleaf", "reeds"];
+    static readonly string[] NeverTaken = ["pale-lily"];
+
+    [Test]
+    public static void EverythingANaturalPlaceStrewsCanBeTakenAway()
+    {
+        // The owner's rule (18 December): what grows is in the grass, and the player can take it away. Every object a
+        // line of a natural place strews has health, but for the few the decision names and those still to come.
+        var strewn = new HashSet<string>();
+        foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
+            foreach (RingStrewn line in kind.Ringed!.Strewn)
+                foreach (char letter in line.Rows.Length > 0 ? string.Concat(line.Rows) : line.Letter.ToString())
+                    strewn.Add(Tiles.Of(Letters.Lay(letter, null, kind.Legend)!.Value.Object).Name);
+        foreach (string name in strewn)
+        {
+            TileKind tile = Tiles.Named(name)!;
+            if (NeverTaken.Contains(name)) Check.Equal(0, tile.Health, $"A {name} is never taken (decision 0086).");
+            else if (!NotYetTaken.Contains(name)) Check.That(tile.Health > 0, $"A {name}, which a natural place strews, can be taken away (decision 0086), or is on the list of those not yet.");
+        }
+        foreach (string name in NotYetTaken)
+            Check.That(Tiles.Named(name)!.Health == 0, $"A {name} can be taken now: take it off the list of those not yet, which only shrinks.");
     }
 
     [Test]

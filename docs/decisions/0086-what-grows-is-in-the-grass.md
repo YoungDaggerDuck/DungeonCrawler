@@ -33,17 +33,17 @@ pick and up.
 | --- | --- | --- | --- |
 | Flowers of every colour, blue spikes | by hand, a stroke | the flower, 1 to 2 | stems, which flower again in 5 to 9 minutes (as now) |
 | Flower stems | by hand | nothing | gone for good (as now) |
-| Tall grass, a fern, reeds, a fanleaf | by hand | nothing | stubble (`cut-stems`, flat), which grows back the same plant in 3 to 6 minutes; stubble cleared is gone for good |
+| Tall grass, a fern, reeds, a fanleaf | by hand | nothing | its own stubble (`cut-grass`, `cut-fern`, and the like for reeds and the fanleaf at step 12: flat, one kind a plant, so that what grows back is the plant that was cut), which is the same plant again in 3 to 6 minutes; stubble cleared is gone for good |
 | A leaf clump | by hand | nothing | gone for good: it is litter |
 | Mushrooms, amber caps | by hand | the mushroom, 1 to 2 | their spawn (flat), which fruits again in 6 to 10 minutes; cleared, gone |
 | Pebbles | by hand | 1 stone | gone for good |
-| A bush | a pick, two or three strokes | 1 wood | a cut bush (low, stops feet as a bush does), which is a bush again in 8 to 14 minutes; the cut bush struck again is gone and the tile is open |
+| A bush | a pick (three strokes of a wooden one, one of a stone one) | 1 wood | a cut bush (low, stops feet as a bush does), which is a bush again in 8 to 14 minutes; the cut bush struck again is gone and the tile is open |
 | A young tree, a young spruce | a pick | 1 to 2 wood | gone for good |
-| A leaf tree, a birch, a golden birch, a spruce, a greatfern | a pick, slowly (about five strokes of a stone pick) | 4 to 6 wood | a tree stump |
+| A leaf tree, a birch, a golden birch, a spruce, a greatfern | a pick, slowly (about five strokes of a stone pick) | 4 to 6 wood (a birch and a golden birch, the slighter trees, 3 to 5) | a tree stump |
 | A blossom tree | gathered as now: blossom, 1 to 3, and it stands bare, blooming again in 8 to 14 minutes | | a bare tree is felled as any tree is, to a stump |
 | A tree stump | a pick | 1 to 2 wood | gone for good |
 | A log | a pick; the stroke that breaks one piece takes the whole log | 2 wood a piece | gone for good |
-| A boulder | a stone pick | 2 to 4 stone | gone for good; its pebbles stay |
+| A boulder | a stone pick, five strokes (a wooden one rings off it) | 2 to 4 stone | gone for good; its pebbles stay |
 | Lily pads, the pale lily | not taken | | They lie on water no feet reach, and the lily is its pond's only light |
 
 - **A tree does not grow back of itself.** A felled tree is a stump until the stump is dug. Planting (a sapling from

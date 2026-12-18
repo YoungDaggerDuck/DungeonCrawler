@@ -51,6 +51,11 @@ public static partial class Subjects
         ("owner-stump", Tiles.TreeStump, 0),
         ("owner-bush", Tiles.Bush, 0),
         ("owner-boulder", Tiles.Boulder, 0),
+        ("owner-bush-white", Tiles.Bush, 3),
+        ("owner-fern", Tiles.Fern, 0),
+        ("owner-boulders", Tiles.Boulder, 2),
+        ("owner-boulders-mossy", Tiles.Boulder, 3),
+        ("owner-mushrooms", Tiles.Mushrooms, 1),
         ("owner-flowers-yellow", Tiles.Flowers, 1),
         ("owner-flowers-white", Tiles.Flowers, 2),
     ];

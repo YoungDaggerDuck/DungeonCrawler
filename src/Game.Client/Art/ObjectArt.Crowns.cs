@@ -364,11 +364,12 @@ public static partial class ObjectArt
         int salt = 0xB1C + design * 37, foot = BirchWidth / 2, bottom = BirchHeight - 1;
         int lean = Hash.Below(design, 1, salt, 5) - 2;
         // The lumps: one on top over the trunk, then two or three to either side going down, the lowest well up the trunk.
-        int tall = 4 + design % 2;
+        int tall = 5 + design % 2;
         var lumps = new Lump[tall];
         double topY = 12 + design % 3 * 2;
-        // They overlap into a tall crown, a little apart, so the trunk shows between them here and there.
-        (double X, double Y, double R)[] places = [(0, 0, 11), (-9, 12, 11), (9, 15, 11), (-7, 27, 10), (8, 31, 9)];
+        // A narrow, upright crown of separate lumps that rise up the trunk, left and right by turns, with the white
+        // trunk and its boughs seen between them (review 2, S9: one dense crown on a stick was a broad tree on a pole).
+        (double X, double Y, double R)[] places = [(0, 0, 10), (-10, 12, 9), (10, 17, 9), (-10, 28, 9), (9, 34, 8), (-6, 43, 7)];
         for (int i = 0; i < tall; i++)
         {
             uint h = Hash.Bits(i, design, salt);
@@ -392,11 +393,14 @@ public static partial class ObjectArt
             for (int i = 0; i < length; i++) colour.SetPixel(x + i, y, Palette.Birchbark[0]);
             left = !left;
         }
-        // A fork of two thin boughs into the side lumps.
-        PaintBough(colour, top - 1, topY + 24, lumps.Min(l => l.X) + 3, topY + 15, 2, Palette.Birchbark);
-        PaintBough(colour, top + 1, topY + 27, lumps.Max(l => l.X) - 3, topY + 19, 2, Palette.Birchbark);
+        // White boughs from the trunk up and out into each side lump: seen where the lumps stand apart.
+        foreach (Lump lump in lumps)
+        {
+            if (Math.Abs(lump.X - (foot + lean)) < 4) continue;
+            PaintBough(colour, X((int)lump.Y + 9), lump.Y + 9, lump.X, lump.Y + 1, 2, Palette.Birchbark);
+        }
         PaintFootGrass(colour, foot - 8, foot + 8, bottom, salt + 7);
-        PaintCrown(colour, lumps, frame - 1, golden ? Palette.Gold : Palette.Canopy, salt, whole: false);
+        PaintCrown(colour, lumps, frame - 1, golden ? Palette.Gold : Palette.Canopy[1..], salt, whole: false);
         return new Picture(colour, foot, BirchHeight + 2) { ShadowWidth = 30, ShadowHeight = 11, ShadowTone = Shade, Thins = (int)lumps.Max(l => l.Y + l.Ry) + 1 };
     }
 

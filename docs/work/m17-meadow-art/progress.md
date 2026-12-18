@@ -91,10 +91,15 @@ are after steps 3, 6, 12 and 15, and the end.
 - **Step 7, a crown thins when you are behind it** (decision 0082): `Picture.Thins`, `ArtLibrary.Thinned`,
   `WorldRenderer.CrownsThin`, `Look.CrownsThin`; `AFigureBehindACrownIsSeenThroughIt`. Look at
   `build/shots/places/tree-thinned.png`.
+- **Review 2** (`review-2.md`, answered in `answers-2.md`): the guard's count (M1), the lab's grass measures, the
+  timing bounds, the two tests of the owner's rule; the spruce and the birch painted again.
+- **Step 8, undergrowth and stones** (round 17): bush, boulder (low now), tall grass painted again; `fern`, `pebbles`,
+  `mushrooms`, `leaf-clump`, and what is left behind (`cut-grass`, `cut-fern`, `cut-bush`, `mushroom-spawn`); the item
+  `mushroom`; all taken as decision 0086 says (`TakingTests`). None strewn yet (step 11).
 
 ## Next
 
-Steps 7 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
+Steps 9 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
 
 ## Figures written down
 

@@ -249,7 +249,7 @@ public static class Lab
     public const double MostMirrored = 60;
 
     // The plants that stand, besides the trees, held to that rule.
-    static readonly string[] Growing = ["reeds", "bush-", "boulder-", "tall-grass-", "fanleaf-", "glowcap"];
+    static readonly string[] Growing = ["reeds", "bush-", "boulder-", "tall-grass-", "fanleaf-", "glowcap", "fern-", "leaf-clump-", "mushrooms-", "pebbles-", "cut-bush"];
 
     // How much of a picture's left half is the same colour as the pixel across the middle of what it holds, in per cent.
     static double Mirrored(PixelCanvas picture)

@@ -41,6 +41,14 @@ What each change added, newest first. Kept up to date with each change.
   between, lit along its top edge and never ringed; a stout trunk that flares into roots and forks into the crown; a
   deep green shade on the grass under it; six designs grown by rule, swaying as before. New ramps, `Canopy` and `Bark`. What stands is gathered three tiles either side of the view, so a crown does
   not pop in at the screen's edge.
+- **Undergrowth and stones** (step 8, decisions 0078 and 0086): the bush, the boulder and tall grass painted again after
+  the owner's (a bush of five lumps, two designs in bloom; a warm grey boulder with moss, low now, so a shot flies
+  over it; tall grass in the meadow's tones), and new in the grass: a `fern`, `pebbles`, `mushrooms`, a `leaf-clump`.
+  All can be taken away: grass and fern by hand, leaving stubble that grows back; mushrooms for the new item
+  `mushroom`, leaving spawn that fruits again; pebbles for a stone; a bush with a pick, leaving a `cut-bush` that grows
+  back; a boulder with a stone pick. None is strewn yet (step 11). The spruce is taller with bushy, lit tiers and the
+  birch's crown is separate lumps up a white trunk (review 2); the lab reads the broad light of a screen (`broad-light`)
+  and grass of plain noise scores worse than ours.
 
 ### Milestone 16: natural places (built; in review)
 

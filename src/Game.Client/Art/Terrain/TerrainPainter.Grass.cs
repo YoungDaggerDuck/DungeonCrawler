@@ -161,7 +161,7 @@ public static partial class TerrainPainter
     }
 
     /// <summary>The most Bare any look has, of 1,024: a cell whose hash is over it holds no patch on any ground.</summary>
-    const int MostBare = TerrainLooks.GrassBare;
+    const int MostBare = TerrainLooks.MostBare;
 
     /// <summary>What a pixel of grass is, of the things grass alone has: for tests, which cannot tell a leaf from a blade by its tone.</summary>
     public enum GrassPart { Plain, Earth, Clover }
