@@ -288,8 +288,7 @@ public static partial class TerrainPainter
                         if (round < 40)
                             for (int up = 1; up <= 4 && north4 == null; up++)
                             {
-                                int uy = ly - up, uty = ty + (uy < 0 ? -1 : 0);
-                                if (RoundShore(a, tx, uty, lx, uy & (TS - 1)) - Wobble.Bulge(wx, wy - up) > 0) continue;
+                                if (RoundShore(a, tx, ty, lx, ly - up) - Wobble.Bulge(wx, wy - up) > 0) continue;
                                 ushort over = own == roundWater ? bank : own;
                                 if (over != Tiles.None) (north4, below) = (TerrainLooks.Ground(over), up * 8 - 4);
                             }

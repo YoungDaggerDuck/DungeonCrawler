@@ -59,6 +59,18 @@ The first round left the open middle flat: bare lit grass was uneven by 1.36 to 
 - `Look.DappledShade` turns the dappled shade back to the plain oval (N3); with `Look.AmberCaps` off no light of
   theirs is laid in the client (N2).
 
+## A third round (art round 24)
+
+The lead, by eye: the shafts still read grey-khaki, and a whole screen was a fifth darker than the owner's (the lab's
+`lit-brightness` 82 against their 87 to 103; the median green 0.41 bright against their 0.52).
+
+- **Gold shafts**: a ray is (255, 180, 70) at a peak of 52 of 255, its pool (255, 198, 96). Added over the deep green
+  under the rim, a pale gold summed to khaki; with little blue the sum stays warm.
+- **Light and shade like the owner's**: the cloud's shadow lies over three fifths of the ground (`Daylight.CloudFrom`),
+  not all of it, and the standing shade over two fifths (`DappleFrom`), deeper (`Dapple` 0.38). So most of the open
+  ground is in full sun and the shade is darker where it lies: a screen reads 90 by `lit-brightness`, 5.4 % `bright`
+  (theirs 4.9 to 5.7) and 2.16 by `pool-contrast`; bare lit grass is 1.84 to 1.93.
+
 ## Consequences
 
 - Generation version 84 (the amber caps' lines).

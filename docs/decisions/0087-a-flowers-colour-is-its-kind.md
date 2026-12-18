@@ -34,6 +34,16 @@ player picks, and that comes back, should come back as it was.
 - **No two kinds share a petal tone** (`Palette.Buttercup`, `Daisy`, `Rose`, `Lilac`, `Magenta`, `Peach`, `Spire`), each
   among `TerrainPainter.FlatRamps`, so a flower at a wall's foot steps down its own ramp.
 
+## Changed in art round 24 (version 86)
+
+The owner said their second picture "has better coloring", and it is strewn with flowers of every colour; the lab's
+`bloom-share` read a screen of ours at 0.6 % against their 1.1 to 2.6. A meadow's flowers are now half as many again,
+and **the rarer colours are strewn first** (pink, violet, magenta, peach, then white and yellow), each patch still two
+tiles clear of another colour, so each finds its room: on the mean 23 tiles of pink, 17 of violet, 11 each of magenta and
+peach, 24 of white, 19 of yellow and 12 of blue spikes, 14 % of the open grass (it was 8). Strewn last, magenta and
+peach had found room for one or two tiles in some meadows. `NatureTests.FlowersStandInPatchesOfOneColour` holds 4 to 18 %.
+A screen now reads 1.3 % by `bloom-share`.
+
 ## Consequences
 
 - Twelve new kinds of tile (56 to 67). Nothing strews them until step 11, where the meadow's, the glade's and the

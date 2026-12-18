@@ -594,7 +594,8 @@ public static class NatureTests
             }
             double share = 100.0 * flowers / open, together = 100.0 * beside / flowers;
             Console.WriteLine($"    a {name} has {flowers / (double)Lays:F1} tiles of flowers on the mean, {share:F1} % of its open grass, {together:F0} % of them beside one of their own colour; {string.Join(", ", colours.Select(c => $"{c} {each.GetValueOrDefault(c) / (double)Lays:F1}"))}; blue spikes {spikes / (double)Lays:F1}");
-            Check.That(share is >= 4 and <= 14, $"Flowers are 4 to 14 in a hundred of a {name}'s open grass ({share:F1}).");
+            // (Up to 18 since art round 24: the owner's second picture, whose colouring they prefer, is strewn with flowers.)
+            Check.That(share is >= 4 and <= 18, $"Flowers are 4 to 18 in a hundred of a {name}'s open grass ({share:F1}).");
             Check.That(together >= 85, $"Nine flowers in ten of a {name} have one of their own colour beside them ({together:F0} %).");
             Check.That(colours.All(c => each.GetValueOrDefault(c) > 0), $"Every colour grows in some {name}.");
             Check.That(each['v'] > each['R'] && each['x'] > each['J'], "Yellow and white are the commonest.");

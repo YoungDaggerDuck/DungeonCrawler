@@ -50,27 +50,36 @@ public static partial class TerrainPainter
         return nearest;
     }
 
-    // The weights of the three tiles across (or down) round a pixel, by where the pixel lies in its own tile: a smooth
-    // bump two and a half tiles wide, in 256ths, each row summing to 256. In whole numbers, written out once.
+    // The weights of the five tiles across (or down) round a pixel, by where the pixel lies in its own tile, from four
+    // pixels above it (for the cut under a north bank) to its foot: a smooth bump RoundReach tiles each side, in 256ths,
+    // each row summing to 256. In whole numbers, written out once. Five tiles, not three (art round 24): three left the
+    // steps of the pool's rows as notches in its shore; five round it into the owner's oval. A pixel's weights reach no
+    // tile more than two from its own, as every terrain pixel (Reads).
     static readonly int[,] RoundWeights = MakeRoundWeights();
+
+    /// <summary>How far the bump that rounds a shore reaches either side of a pixel, in tiles.</summary>
+    const double RoundReach = 2.3;
+
+    /// <summary>How many pixels above its tile a pixel's shore may be asked (the cut of earth under a north bank).</summary>
+    const int RoundAbove = 4;
 
     static int[,] MakeRoundWeights()
     {
-        var weights = new int[TS, 3];
-        var w = new double[3];
-        for (int l = 0; l < TS; l++)
+        var weights = new int[RoundAbove + TS, 5];
+        var w = new double[5];
+        for (int l = -RoundAbove; l < TS; l++)
         {
             double sum = 0;
-            for (int o = -1; o <= 1; o++)
+            for (int o = -2; o <= 2; o++)
             {
-                // A quadratic bump over the distance from the pixel's middle to the tile's, in tiles, 1.25 its half-width.
-                double t = Math.Abs((l + 0.5 - TS / 2.0) / TS - o) / 1.25 * 1.5;
-                w[o + 1] = t <= 0.5 ? 0.75 - t * t : t <= 1.5 ? 0.5 * (1.5 - t) * (1.5 - t) : 0;
-                sum += w[o + 1];
+                // A quadratic bump over the distance from the pixel's middle to the tile's, in tiles.
+                double t = Math.Abs((l + 0.5 - TS / 2.0) / TS - o) / RoundReach * 1.5;
+                w[o + 2] = t <= 0.5 ? 0.75 - t * t : t <= 1.5 ? 0.5 * (1.5 - t) * (1.5 - t) : 0;
+                sum += w[o + 2];
             }
             int given = 0;
-            for (int o = 0; o < 3; o++) given += weights[l, o] = (int)Math.Round(w[o] / sum * 256);
-            weights[l, 1] += 256 - given;
+            for (int o = 0; o < 5; o++) given += weights[l + RoundAbove, o] = (int)Math.Round(w[o] / sum * 256);
+            weights[l + RoundAbove, 2] += 256 - given;
         }
         return weights;
     }
@@ -78,21 +87,21 @@ public static partial class TerrainPainter
     /// <summary>
     /// For a water whose shore is drawn round: how far inside the water the pixel (lx, ly) of the tile (tx, ty) lies, in
     /// eighths of a pixel, measured by the water's tiles weighed round it; under 0 for a pixel on the bank. The tile may
-    /// be water or beside it.
+    /// be water or beside it; ly may be up to RoundAbove pixels above the tile, weighed by the tiles round it.
     /// </summary>
     static int RoundShore(in Around a, int tx, int ty, int lx, int ly)
     {
         int sum = 0;
-        for (int oy = -1; oy <= 1; oy++)
+        for (int oy = -2; oy <= 2; oy++)
         {
             int row = 0;
-            for (int ox = -1; ox <= 1; ox++)
-                if (IsWater(a, tx + ox, ty + oy)) row += RoundWeights[lx, ox + 1];
-            sum += row * RoundWeights[ly, oy + 1];
+            for (int ox = -2; ox <= 2; ox++)
+                if (IsWater(a, tx + ox, ty + oy)) row += RoundWeights[lx + RoundAbove, ox + 2];
+            sum += row * RoundWeights[ly + RoundAbove, oy + 2];
         }
-        // Half of 65536 is the shore; across a straight bank the sum rises by some 3,700 a pixel, so this is about
-        // seven eighths of a pixel for each pixel in, as far as half a tile from the shore, where it levels off.
-        return (sum - 32768) >> 9;
+        // Half of 65536 is the shore; across a straight bank the sum rises by some 2,170 a pixel, nearly alike all the way
+        // in, so this is about eight eighths of a pixel for each pixel in.
+        return (sum - 32768) / 270;
     }
 
     /// <summary>

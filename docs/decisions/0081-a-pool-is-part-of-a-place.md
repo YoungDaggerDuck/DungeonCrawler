@@ -43,6 +43,12 @@ tiles across and 4 down with no notch in its shore; `PoolTests` holds that each 
 line at the bank is the water's own darker tone, and its light is a short stroke a pixel in from the bank, on one
 stretch in seven.
 
+**Changed in art round 24:** the shore is weighed over five tiles each way, not three (`TerrainPainter.RoundShore`,
+`RoundReach` 2.3 tiles), so the steps between the pool's rows no longer show as notches: the capsule of tiles is drawn as
+the owner's oval. A pixel still reads no tile more than two from its own; the cut under a north bank asks the shore up to
+four pixels above its tile from the tile's own weights. From the bank in, the water is a step darker (the line and the
+shallows are of the body's darker tones), the bank's shade on it, so nothing pale rings it.
+
 ## Consequences
 
 - Generation version 83. Four new kinds (73 to 76).

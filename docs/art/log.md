@@ -3,6 +3,37 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 24: gold shafts, an oval pool, a mask of bone, the day brighter, flowers of every colour (2026-12-18, pinned)
+
+The new builder, by eye, on the lead's five checks after review 4, against the owner's two pictures (the second "has
+better coloring") and the study.
+
+- **The shafts** read grey-khaki: a pale gold added over the deep green under the rim sums to khaki. A ray is now
+  (255, 180, 70) at a peak of 52, its pool (255, 198, 96): amber columns, warm pools.
+- **The open meadow** was a fifth darker than the owner's (the median green 0.41 bright against their 0.52;
+  `lit-brightness` 82 against 87 to 103), and `canopy-share` counted the shaded grass as trees. The cloud's shadow and
+  the standing shade now lie over part of the ground only, the standing shade deeper: most of it is in full sun, the
+  shade darker where it lies, as in their pictures. `lit-brightness` 90, `bright` 5.4 % (theirs 4.9 to 5.7),
+  `pool-contrast` 2.16.
+- **Flowers of every colour**: half as many again, the rarer colours strewn first, so a screen shows pink, violet,
+  magenta and peach among the white and yellow, as their second picture does (`bloom-share` 0.6 to 1.3 %; theirs 1.1
+  to 2.6). Generation version 86.
+- **The pool** is weighed over five tiles each way: an oval, with no notch where its rows step; from the bank in it is a
+  step darker, so nothing pale rings it.
+- **The leaf creature's face** is a skull of bone under a hood of leaves: from the side a brow, a socket high at its back
+  and a snout running forward, shaded at its foot and tip; from in front a brow wider than its snout, the socket high on
+  one side. Before, a round plate with the hole in its middle read as an eye.
+- Not changed: how a place ends; the trees' number (the lead's, round 23). `canopy-share` is still 43 % against their
+  18 to 25: twice the trees on a screen closer in than theirs.
+
+| Reading | Round 23 | Round 24 |
+| --- | --- | --- |
+| owner (group) | 0.77 | 0.78 |
+| A screen's `lit-brightness` | 82 | 90 |
+| `bright` | 3.3 % | 5.4 % |
+| `bloom-share` | 0.6 % | 1.3 % |
+| `pool-contrast` | 2.08 | 2.16 |
+
 ## Round 23: pools of sun, twice the trees, a capsule pool, the animals beside the owner's (2026-12-18, pinned)
 
 The lead after review point 4, and review 4.

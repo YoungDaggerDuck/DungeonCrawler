@@ -154,12 +154,14 @@ public static partial class CreatureArt
     // ---- The leaf creature: 18 by 16 from the side, 15 by 16 from in front and behind.
 
     // Its antlers stand clear above its leaves, two pixels of twig wide, a leaf at each tip; its body is lumps of leaf with
-    // lime lights and a tuft at its back; its mask is a flat plate of bone, wider than it is high, lit along its top and
-    // shaded along its foot, with one dark hole of two pixels by two, high and near its middle, for an eye.
+    // lime lights and a tuft at its back; its face is a plate of bone under a hood of leaves, shaped as a skull is: from
+    // the side a brow, one dark socket of two pixels by two at its back, high, and a snout running forward and down, shaded
+    // along its foot and its tip; from in front a brow wider than its snout, the socket high on one side (art round 24: a
+    // round plate with the hole in its middle read as an eye).
     static readonly string[] LeafSideBody =
     [
-        "...Lg......tt..Lg.", "...tt......tt.tt..", "...ttT....tT.tt...", "....tTt...tTtt....", ".....tTt..tTt.....", "..gL..tTGGtT......", ".gLLg.GLLGGGGg....",
-        "gLyLgGLyLGGfffffg.", "gGLLGLLLLGfffkkff.", ".gGGLLyLLGfffkkfff", "..gGLLLLGGffffffff", "..gGGLLGLGFFFFFFF.", "...gGGGGGggFFFFF..",
+        "...Lg......tt..Lg.", "...tt......tt.tt..", "...ttT....tT.tt...", "....tTt...tTtt....", ".....tTt..tTt.....", "..gL..tTGGtTg.....", ".gLLg.GLLGGLLGg...",
+        "gLyLgGLyLGLLGLLg..", "gGLLGLLLLGgfffffg.", ".gGGLLyLLGfkkffff.", "..gGLLLLGGfkkfffff", "..gGGLLGLGFfffffFF", "...gGGGGGggFFFFF..",
     ];
 
     static readonly string[][] LeafSideLegs =
@@ -171,14 +173,14 @@ public static partial class CreatureArt
 
     static readonly string[] LeafFront =
     [
-        ".Lg.........gL.", ".tt.........tt.", ".ttT...L...Ttt.", "..tTt.gLg.tTt..", "...tTtGGGtTt...", "..gLLGGLGGLLg..", ".gLyLGGGGGLyLg.",
-        ".gfffffffffffg.", ".fffkkffffffff.", ".fffkkffffffFf.", ".fffffffffffFF.", ".gFFFFFFFFFFFg.", "..gGGFFFFFGGg..",
+        ".Lg.........gL.", ".tt.........tt.", ".ttT...L...Ttt.", "..tTt.gLg.tTt..", "...tTtGGGtTt...", "..gLLGGLGGLLg..", ".gLyLGLLGGGLyLg",
+        "gLLGgffffffgGLg", "gGLgfkkfffffFGg", "gGLgfkkffffFFGg", "gGGLgfffffFFGGg", ".gGGLgfFffFgGg.", "..gGGgFFFgGGg..",
     ];
 
     static readonly string[] LeafBack =
     [
-        ".Lg.........gL.", ".tt.........tt.", ".ttT...L...Ttt.", "..tTt.gLg.tTt..", "...tTtGGGtTt...", "..gLLGGLGGLLg..", ".gLyLGGGGGLyLg.",
-        ".gLLGLLyLGGLGg.", ".gGLLGLLLGLLGg.", ".gGLyLGGLLGGGg.", ".gGGLLGLyLGGGg.", ".gGGGLLGGGLGGg.", "..gGGgGLGgGGg..",
+        ".Lg.........gL.", ".tt.........tt.", ".ttT...L...Ttt.", "..tTt.gLg.tTt..", "...tTtGGGtTt...", "..gLLGGLGGLLg..", ".gLyLGLLGGGLyLg",
+        "gLLGLLyLGGLGGLg", "gGLLGLLLGLLGGLg", "gGLyLGGLLGGGLGg", "gGGLLGLyLGGGGGg", ".gGGGLLGGGLGGg.", "..gGGgGLGgGGg..",
     ];
 
     static readonly string[][] LeafFrontLegs =

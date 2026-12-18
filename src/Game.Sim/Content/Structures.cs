@@ -253,13 +253,17 @@ public static class Structures
                     new() { Letter = 's', On = 'a', OneIn = 5, Most = 4, Where = RingWhere.AtWater },
                     new() { Letter = 'l', On = 'w', OneIn = 3, Most = 2, GroupLeast = 2, GroupMost = 4, Where = RingWhere.OffShore },
                     new() { Letter = 'H', On = 'm', Least = 14, Most = 24, GroupLeast = 1, GroupMost = 2 },
-                    new() { Letter = 'v', On = 'a', Least = 6, Most = 8, GroupLeast = 2, GroupMost = 4, GroupsApart = 5 },
-                    new() { Letter = 'x', On = 'a', Least = 6, Most = 8, GroupLeast = 2, GroupMost = 4, GroupsApart = 5, Off = "v", Clear = 2 },
-                    new() { Letter = 'p', On = 'a', Least = 4, Most = 5, GroupLeast = 2, GroupMost = 4, GroupsApart = 5, Off = "vx", Clear = 2 },
-                    new() { Letter = 'U', On = 'a', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 4, GroupsApart = 5, Off = "vxp", Clear = 2 },
-                    new() { Letter = 'R', On = 'a', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 3, GroupsApart = 5, Off = "vxpU", Clear = 2 },
-                    new() { Letter = 'J', On = 'a', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 3, GroupsApart = 5, Off = "vxpUR", Clear = 2 },
-                    new() { Letter = 'V', On = 'a', Least = 3, Most = 6, GroupLeast = 1, GroupMost = 2, GroupsApart = 6, Off = "vxpURJ", Clear = 1 },
+                    // Flowers, a line a colour (decision 0087), half as many again as at first, the rarer colours strewn first
+                    // so that each finds its room, every patch two tiles clear of another colour (art round 24): the owner's
+                    // second picture, whose colouring they prefer, is strewn with them all over, pink and violet as much as
+                    // yellow and white.
+                    new() { Letter = 'p', On = 'a', Least = 7, Most = 9, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
+                    new() { Letter = 'U', On = 'a', Least = 5, Most = 7, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "p", Clear = 2 },
+                    new() { Letter = 'R', On = 'a', Least = 4, Most = 5, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "pU", Clear = 2 },
+                    new() { Letter = 'J', On = 'a', Least = 4, Most = 5, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "pUR", Clear = 2 },
+                    new() { Letter = 'x', On = 'a', Least = 8, Most = 10, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "pURJ", Clear = 2 },
+                    new() { Letter = 'v', On = 'a', Least = 8, Most = 10, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "pURJx", Clear = 2 },
+                    new() { Letter = 'V', On = 'a', Least = 7, Most = 10, GroupLeast = 1, GroupMost = 2, GroupsApart = 5, Off = "vxpURJ", Clear = 1 },
                     new() { Letter = 'v', On = 'a', OneIn = 90, Off = "vxpURJV", Clear = 2 },
                     new() { Letter = 'x', On = 'a', OneIn = 90, Off = "vxpURJV", Clear = 2 },
                     new() { Letter = 'I', On = 'm', OneIn = 30, Apart = 2 },

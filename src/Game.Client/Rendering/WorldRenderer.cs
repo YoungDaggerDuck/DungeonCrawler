@@ -645,10 +645,13 @@ public sealed class WorldRenderer : IDisposable
 
     /// <summary>How wide the pool of light a ray lands in is at the least, in art pixels (sixteen more at most), and its colour: the sun's, warmer.</summary>
     public const int PoolNarrowest = 32;
-    public static readonly Rgba PoolColour = new(255, 226, 150);
+    public static readonly Rgba PoolColour = new(255, 198, 96);
 
-    /// <summary>A ray's colour: a warm gold, not the sun's white, which read as a grey column (review 4, S2).</summary>
-    public static readonly Rgba RayColour = new(255, 222, 140);
+    /// <summary>
+    /// A ray's colour: a warm gold, not the sun's white, which read as a grey column (review 4, S2). Added over the deep
+    /// green under the rim, a pale gold reads khaki, so its blue is low: the sum stays warm (art round 24).
+    /// </summary>
+    public static readonly Rgba RayColour = new(255, 180, 70);
 
     /// <summary>How many motes drift in a ray at the most, and on a screen (decision 0085).</summary>
     public const int MotesARay = 2, MostMotes = 20;

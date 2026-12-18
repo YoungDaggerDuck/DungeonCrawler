@@ -89,9 +89,9 @@ public static class TerrainLooks
             Decals = WaterDecals(Palette.Pool[4], Palette.Pool[5]),
             Water = new WaterLook
             {
-                // No pale rim, which read as an outline: the line at the bank is the shallows' own tone, with a short
-                // stroke of light on it here and there. Its shore is drawn round (Round).
-                Line = Palette.Pool[2], LineGlint = Palette.Pool[5], Shallow = Palette.Pool[3], Deep = Palette.Pool[0], DeepFrom = 11,
+                // No pale rim, which read as an outline: from the bank in, the water is a step darker, the bank's shade on
+                // it, then its body, with a short stroke of light a pixel in here and there. Its shore is drawn round (Round).
+                Line = Palette.Pool[1], LineGlint = Palette.Pool[5], Shallow = Rgba.Hex("#2e6f77"), Deep = Palette.Pool[0], DeepFrom = 11,
                 Cut = Palette.Bank, Stones = [Palette.Fieldstone[2], Palette.Fieldstone[3]], Round = true,
             },
         },

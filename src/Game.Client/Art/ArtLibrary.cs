@@ -348,7 +348,7 @@ public sealed class ArtLibrary
             int wide = (length / 3 + width + 1) & ~1;
             int high = (length + 1) & ~1;
             picture = new PixelCanvas(wide, high);
-            const int steps = 4, peak = 36;
+            const int steps = 4, peak = 52;
             double half = width / 2.0;
             for (int y = 0; y < high; y++)
             {

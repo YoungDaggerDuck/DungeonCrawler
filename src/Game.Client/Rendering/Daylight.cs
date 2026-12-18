@@ -43,10 +43,13 @@ public static class Daylight
     /// a canopy far overhead, so the open ground lies in pools of sun between soft patches of shade some three tiles
     /// across, which do not move. The owner's meadows and their study are this uneven in their open middles.
     /// </summary>
-    public const double Dapple = 0.32;
+    public const double Dapple = 0.38;
 
     /// <summary>How many tiles across a patch of standing shade is, about.</summary>
     public const double DappleTiles = 2.8;
+
+    /// <summary>Where on its noise a cloud's shadow and the standing shade begin: below these the ground is in full sun.</summary>
+    public const double CloudFrom = 0.4, DappleFrom = 0.58;
 
     /// <summary>The least share of the day any open tile has: under a cloud's deepest and in the standing shade at once.</summary>
     public const double Least = (1 - Drift) * (1 - Dapple);
@@ -59,10 +62,14 @@ public static class Daylight
     public static (float R, float G, float B) At(double depth, int x, int y, double clock)
     {
         double t = Math.Clamp((depth - 1) / (double)(Deep - 1), 0, 1);
-        double drift = 1 - Drift * Engine.Noise.VNoise((x + 0.5 + clock * DriftSpeed) / DriftTiles, (y + 0.5) / DriftTiles, 0xDA71);
-        // The standing shade: nothing over about half the ground, then deepening to its full over a fifth of the noise.
+        // A passing cloud: none over some two fifths of the ground, then deepening to its full (art round 24: a cloud over
+        // all of it, deepest at its middle, left a screen a fifth darker than the owner's).
+        double cloud = Engine.Noise.VNoise((x + 0.5 + clock * DriftSpeed) / DriftTiles, (y + 0.5) / DriftTiles, 0xDA71);
+        double drift = 1 - Drift * Math.Clamp((cloud - CloudFrom) / (1 - CloudFrom - 0.1), 0, 1);
+        // The standing shade: nothing over about three fifths of the ground, then deepening to its full over a fifth of the
+        // noise (it lay over half the ground before round 24).
         double patch = Engine.Noise.VNoise((x + 0.5) / DappleTiles, (y + 0.5) / DappleTiles, 0xDA72);
-        double dapple = 1 - Dapple * Math.Clamp((patch - 0.5) / 0.2, 0, 1);
+        double dapple = 1 - Dapple * Math.Clamp((patch - DappleFrom) / 0.2, 0, 1);
         double k = Strength * drift * dapple / 255.0;
         return ((float)((Shade.R + (Sun.R - Shade.R) * t) * k), (float)((Shade.G + (Sun.G - Shade.G) * t) * k), (float)((Shade.B + (Sun.B - Shade.B) * t) * k));
     }

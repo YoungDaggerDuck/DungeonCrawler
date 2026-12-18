@@ -239,7 +239,8 @@ files that show them. A new pattern is written into it in the same pull request.
   tile's light is the same in any view (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` fails at any margin under
   4). The simulation takes sky ground for lit at once (`Census.Lit`).
 - **The day lies in pools** (decision 0085): `Daylight.At` is the sun less a passing cloud (`Drift`) and less a standing
-  shade that does not move (`Dapple`), so an open tile has `Daylight.Least` of the day at the least; a test of the
+  shade that does not move (`Dapple`), each over only part of the ground (`CloudFrom`, `DappleFrom`), so an open tile
+  has `Daylight.Least` of the day at the least; a test of the
   day's light bounds by that, never by full day. The day is four tiles deep (`Deep`). A line of a place may ask for
   broad ground (`SpawnRule.AtLeast`): the big animals keep to meadows, and a glade has the small ones alone.
 - **A shy critter's flight is its wander, longer than 1** (decision 0083, `Mob.Fleeing`, `Idle.Step`): nothing new is
@@ -252,8 +253,9 @@ files that show them. A new pattern is written into it in the same pull request.
   in pass 7 from `WorldRenderer.GatherRays`, so `HalosDrawn` is two a ray; the day's shade is green (`Daylight.Shade`).
   `Look.GreenShade`, `Motes` and `AmberCaps` turn each back. The lab's lit screen draws the same (`Subjects.Lit`).
 - **The pool's shore is not its tiles' edge** (`WaterLook.Round`, decision 0081): `TerrainPainter.RoundShore` says
-  of each pixel of a pool tile and of the tiles beside it which side of the shore it lies on, so a bank tile holds
-  some water and a water tile some bank. Feet still go by tiles. Other waters keep the bank's bulge.
+  of each pixel of a pool tile and of the tiles beside it which side of the shore it lies on, weighing the water two
+  tiles each way (so the pool is an oval, never its rows' steps), so a bank tile holds some water and a water tile some
+  bank. Feet still go by tiles. Other waters keep the bank's bulge.
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
 - **Grass has fields no other ground has** (decision 0079, `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
@@ -437,7 +439,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 85** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087): the first area with its roots and
+- **Generation is version 86** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
