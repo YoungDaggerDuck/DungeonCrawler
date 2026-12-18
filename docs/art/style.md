@@ -98,7 +98,19 @@ win. `docs/work/m17-meadow-art/plan.md` §1 and §2 hold every measurement; in s
   Its outline is gently scalloped, never spiked. Its edge is dark only where it faces down or right, and a rim
   of light where it faces up or left: never a ring. A trunk is stout and warm brown, flares into roots and forks
   into the crown. A tree's shade on the grass is a deep green, never grey.
-- The lab sets each thing of ours beside the owner's (`owner.png`) and a screen beside theirs (`meadow.png`).
+- **The light** (decision 0085) leans into the owner's study of light and foliage: most of the open ground in full sun
+  and the rest in soft standing shade, deeper where it lies; a deep green shade under an opening's rim, falling into
+  the dark beyond a fringe of grass; gold shafts at a north rim, each into a warm pool with motes in it; a dappled
+  shade under a tree; warm amber caps at the cool edge.
+- **Flowers** (decision 0087) are patches of one colour each, of every colour B has (pink, violet, magenta, peach, white,
+  yellow, blue spikes), some one tile in seven of the open grass.
+- **The pool** is B's: an oval of clear teal, a step darker at its bank, never ringed pale, with pads and a pink lily on
+  it and reeds at its edge.
+- **The animals** are the owner's at three quarters of their size beside the delver, each in three facings; the
+  owner's little creature of leaves has a face of bone shaped as a skull, one socket high in it, under twig antlers.
+- The lab sets each thing of ours beside the owner's (`owner.png`, and `beside.png` in a glance), a screen beside
+  theirs (`meadow.png`), the light beside the study (`light.png`), and grass and a tree in each of their pictures'
+  colours (`colourings.png`), so the owner can say which they meant.
 
 ## The rules
 

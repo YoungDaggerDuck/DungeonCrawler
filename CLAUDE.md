@@ -92,8 +92,11 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
   `places.png` and `place-edges.png` show the natural places lit by the game's own light, and the three ways a place
-  under the sky may end beside references 02 and 05 (the owner's question). `owner.png` and `meadow.png` set ours
-  beside the owner's own pictures of a meadow, part by part and screen by screen (decision 0077).
+  under the sky may end beside the owner's two pictures' edges, the study and references 02 and 05 (the owner's
+  question). `owner.png` and `meadow.png` set ours beside the owner's own pictures of a meadow, part by part and screen
+  by screen (decision 0077); `beside.png` is every pair at a glance, `light.png` the light beside the study, and
+  `colourings.png` grass and a tree in each of the owner's pictures' colours. `python3 -I tools/mockups/owner_pack.py`
+  sets the owner page's side-by-sides together from them (`docs/shots/meadow/`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
   are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the
   inventory: a click lifts a stack and puts it down, the right button takes half or puts one, shift and a
@@ -579,6 +582,9 @@ files that show them. A new pattern is written into it in the same pull request.
   says what it leaves free (`Layout.Free`), and the camera eases the player there, or puts them there at once
   on any frame its easing would leave them under a part of the interface (`Layout.Covers`, `Camera.SnapLead`).
   A new window is named in `Layout.Covers`, or the jump never happens for it. `CoverTests` checks every frame.
+- **Walking makes nothing new either** (`PlaceCostTests.AFrameInAMeadowIsBoundedAndKeepsWhatItPaints`): what the world's
+  drawing makes as the view moves is kept by its size (`WorldRenderer`'s light pictures), and a walk down a meadow seen
+  makes no byte.
 - **A frame of the interface makes nothing new.** Test a flag with `&`, never `Enum.HasFlag` (it boxes until the
   JIT optimises the method); keep what is drawn each frame (`Figures`, `Lettering.Wrap`); a line of text is laid
   out into a struct (`IGlyphSink`); a lambda that captures a parameter is made as its method begins, even on a

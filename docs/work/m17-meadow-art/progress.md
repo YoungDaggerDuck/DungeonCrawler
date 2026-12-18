@@ -5,8 +5,9 @@ are after steps 3, 6, 12 and 15, and the end.
 
 ## Now
 
-A new builder took over on 18 December (the last one stopped on a usage limit) and is finishing the milestone: steps
-16 to 18, `owner.md` and the draft pull request. Step 18, the meadow whole, is in hand.
+All 18 steps are built. A new builder took over on 18 December (the last one stopped on a usage limit) and finished
+steps 16 to 18, `owner.md` and the draft pull request. Next: the review of steps 16 to 18 and round 24, and the
+owner's answers (`owner.md`).
 
 ## Done
 
@@ -142,6 +143,25 @@ A new builder took over on 18 December (the last one stopped on a usage limit) a
   | Pictures a meadow keeps | 124 painted once, none again; the largest a broad tree's, 76 by 80 | under 400; a page is 256 |
   | Walking down a meadow seen | 0 bytes made; the atlas never started over | 0 |
   | A chunk made, by biome (median) | hollows 0.13 ms, rimstone 0.18, mossdeep 0.21, cinderways 0.20 | 2 ms |
+
+- **Art round 24** (`docs/art/log.md`), on the lead's five checks: gold shafts into warm pools; most of the open ground
+  in full sun and the standing shade deeper where it lies (`CloudFrom`, `DappleFrom`, `Dapple` 0.38), so a screen is as
+  bright as the owner's (`lit-brightness` 90, `bright` 5.4 %); flowers half as many again, the rarer colours strewn
+  first (**generation version 86**, goldens pinned); the pool weighed over five tiles, an oval, a step darker at its
+  bank; the leaf creature's face a skull of bone. Owner 0.78, pinned. Commit 517f303, 687 tests.
+- **Step 18, the meadow whole**: the film retaken (`walk-film.png`, 70 frames, `places/walk.wav`); every picture under
+  `docs/shots/places/` retaken, with `amber-caps.png`, `light-rim.png` and `tree-thinned.png` added; the lab's sheets for
+  the owner, `beside.png` (each thing, theirs and ours) and `colourings.png` (grass and a tree in each picture's
+  colours: `Subjects.Colourings.cs`, `ArtLabTests.TheColouringsSheetShowsOursInEachPicturesColours`); the owner page's
+  side-by-sides set together by `tools/mockups/owner_pack.py` into `docs/shots/meadow/`; `owner.md`; style, structure,
+  roadmap, changelog and `CLAUDE.md` brought up to date.
+  - Not as the plan wrote it: `meadow-trees.png` is `beside.png`, which has every tree and everything else beside the
+    owner's; the lab's sheets are in `docs/shots/meadow/`, not copied again into `docs/shots/places/`.
+  - Looked at: `beside-first.png`, `beside-second.png`, `light-beside-study.png`, `creature-beside.png`,
+    `meadow-pool.png`, the film's frames, `meadow-alive.png`.
+  - Still short of the owner's pictures: `canopy-share` 43 % against their 18 to 25 (twice the trees on a screen closer
+    in than theirs, the lead's choice); the grass a step less saturated than A's; the edge's shade turns less blue than
+    theirs (`shade-hue` 9° against 27° to 45°); no call for the bluebird.
 
 ## Next
 

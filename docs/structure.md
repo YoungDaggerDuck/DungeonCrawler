@@ -214,8 +214,11 @@ the references' kinds is a kind of its own (`tree`, `grass`, `water`), so its re
 The owner's own pictures of a meadow are a group of their own, and the only ones ours is matched against: a thing of
 ours names the part it follows (`Subject.Against`, a line of `Subjects.Beside`), is painted in its setting, and is
 compared with it by measures of two pictures (`Matches.cs`); any other reference is measured alone, and the lab
-refuses a match against one.
-Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `Subjects.Owner.cs`, `Matches.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decisions 0016 and 0077.
+refuses a match against one. What the owner is to look at in a minute is a sheet of its own, shown and never scored
+(`beside.png`, each thing of theirs and ours; `colourings.png`, ours in each of their pictures' colours, turned tone
+for tone by `Subjects.Turned`); the side-by-sides of an owner's page are set together from the sheets and the shots by
+`tools/mockups/owner_pack.py`, which finds every picture by its size and paints nothing.
+Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `Subjects.Owner.cs`, `Subjects.Colourings.cs`, `Matches.cs`, `tests/Game/ArtLabTests.cs`, `tools/mockups/owner_pack.py`, `docs/art/process.md`, decisions 0016 and 0077.
 
 ### A small picture is rows of letters and a palette
 
@@ -370,7 +373,9 @@ own), the gamepad's focus lists; a line of text is laid out into a struct (`IGly
 flags are tested with `&`, since `Enum.HasFlag` boxes until the JIT optimises a method; a method run each frame
 has no lambda that captures, since it is made as the method begins. The window's reading of the hardware fills
 two kept frames in turn (`InputState.Read`). `InterfaceCostTests` counts all that 240 frames with the bag
-open, or 240 readings, allocate, and fails them on a byte.
+open, or 240 readings, allocate, and fails them on a byte. The world's drawing keeps what changes size as the view moves
+by its size (`WorldRenderer`'s light pictures: the field grows and shrinks by a row as a tile is crossed), and
+`PlaceCostTests.AFrameInAMeadowIsBoundedAndKeepsWhatItPaints` walks a whole meadow and fails on a byte made.
 
 What is kept is an instance's, never a static that changes (guide §2). `LayersTests.NothingStaticChangesAfterStartUp`
 holds it two ways. By reflection over Engine.Core, Engine.Fna, Game.Sim and Game.Client (the compiler's own
@@ -381,7 +386,7 @@ by a method of its own or by `Array`'s, handed on by `ref` or taken as a span; a
 collection that is not an array, a builder) is not handed on at all, so one passed to be read has a type that
 cannot grow (`CreatureArt.MossbackPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
 read: the test cannot follow it in.
-Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/LayersTests.cs`.
+Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/PlaceCostTests.cs`, `tests/Game/LayersTests.cs`.
 
 ### What is worn and what is learnt are the bag's and the player's
 

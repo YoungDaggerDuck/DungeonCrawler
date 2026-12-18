@@ -4,7 +4,7 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
-### Milestone 17: the meadow, as the owner drew it (building)
+### Milestone 17: the meadow, as the owner drew it (built; in review)
 
 - The owner's own two pictures of a meadow are a reference group of their own, `owner`, and may be followed closely
   (decision 0077): 48 parts cut from them, with masks drawn by hand for the three broad trees. For these alone the art
@@ -76,6 +76,20 @@ What each change added, newest first. Kept up to date with each change.
   and struck by nothing, and all but the butterfly are shy: they take flight when the player comes near, faster than
   a player walks, along the meadow's edge and never over it. Each has three facings and frames of its own: steps, a
   hop, a peck, wings. Butterflies take the motewing's place in meadows; the critters' purse is 16.
+- **Review 4 answered and art round 23** (generation version 85): the fox, the fawn, the white rabbit and the creature
+  of leaves keep to broad meadows, so the first area's glade has rabbits, bluebirds and butterflies alone; a bluebird
+  sits on a boulder, a stump, a log or a bush where it stops, and rises and comes down over a quarter of a second; the
+  day lies in pools of standing shade, the margin round an opening a tile wider and deeper; twice the trees and bushes
+  in a meadow; the pool a capsule with no notch; every animal set beside the owner's in the art lab.
+- **The edge sheet** (step 16): `place-edges.png` opens with the owner's two pictures where they end and the study, a
+  screen each, then the three ways ours may end.
+- **Cost gathered** (step 17): a walk through a whole meadow is held to what a frame draws, the light's quads, the
+  pictures kept and the atlas. Walking no longer makes a new light picture each time the view crosses a tile.
+- **Art round 24** (generation version 86): gold shafts into warm pools; most of the open ground in full sun and the
+  shade deeper where it lies, so a meadow is as bright as the owner's; flowers half as many again, pink, violet,
+  magenta and peach as much as white and yellow; the pool an oval with no pale rim; the creature of leaves with a face
+  of bone shaped as a skull, its socket high. The lab draws two sheets for the owner: `beside.png` (each thing, theirs
+  and ours) and `colourings.png` (grass and a tree in each of their pictures' colours).
 
 ### Milestone 16: natural places (built; in review)
 
