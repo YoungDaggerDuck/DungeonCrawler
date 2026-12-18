@@ -15,7 +15,7 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
-| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 6 built (cf0d64a, version 81, 648 tests): colour from the owner's second picture, review 1 answered, the lab scores form, strewing by rules of nature, birches, spruces, the young, trees by rule, all that grows removable (0086); review 2 runs in `/home/claude/dc-m17-review`; steps 7 to 12 build | builder, reviewer | `/home/claude/dc-m17-meadow-art` | — |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 6 built (cf0d64a, version 81, 648 tests): colour from the owner's second picture, review 1 answered, the lab scores form, strewing by rules of nature, birches, spruces, the young, trees by rule, all that grows removable (0086); review 2: 1 must (the reach guard miscounts after a mixed stamp), 9 should, 6 nits, sent to the builder to fold into steps 7 to 12 | builder | `/home/claude/dc-m17-meadow-art` | — |
 
 ## Next
 
