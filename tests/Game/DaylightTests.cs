@@ -80,11 +80,13 @@ public static class DaylightTests
         // Depth under the opening: 1 at its rim, up to 3 in its middle.
         Check.Equal(1, field.SkyDepth(8, 4), "The sky's west edge is under the rim.");
         Check.Equal(2, field.SkyDepth(9, 4), "A tile in, the sky is two deep.");
-        Check.Equal(3, field.SkyDepth(10, 4), "Three in, it is open.");
+        Check.Equal(3, field.SkyDepth(10, 4), "Three in, it is three deep: two thirds of the way from the rim's shade to the sun's day (Deep is 4).");
         Check.Equal(0, field.SkyDepth(7, 4), "The grass round it is under no sky.");
 
         (float R, float G, float B) open = field.FloorOf(10, 4), rim = field.FloorOf(8, 4);
-        Check.That(open.R >= Daylight.Sun.R / 255.0 * least - 1e-6 && open.R <= Daylight.Sun.R / 255.0 + 1e-6, $"In the open the light is the sun's, within the clouds' drift ({open.R:0.000}).");
+        // (Round 25 made the least of the day greater, and so showed this was read as full day: it is two thirds of the way.)
+        double third = (Daylight.Shade.R + (Daylight.Sun.R - Daylight.Shade.R) * 2.0 / (Daylight.Deep - 1)) / 255.0;
+        Check.That(open.R >= third * least - 1e-6 && open.R <= third + 1e-6, $"Three in, the light is two thirds of the way to the sun's, within the clouds' drift and the standing shade ({open.R:0.000}, of {third * least:0.000} to {third:0.000}).");
         Check.That(rim.R < open.R * 0.6 && rim.G / rim.R > open.G / open.R && rim.B <= rim.R, $"Under the rim it is dimmer and greener, and no bluer (decision 0085) ({rim} against {open}).");
 
         // Outside the sky, a step at a time from the rim: halved each step for four, then nothing.

@@ -71,8 +71,8 @@ artifact).
 
 ## We chose these; say if not
 
-- Trees are four tiles across, as in your pictures, and twice as many on a screen as at first; a crown thins while you
-  stand behind it, so you are never lost under one.
+- Trees are four tiles across, as in your pictures, about as many to a screen as your first picture has, so a screen
+  is as dark under its trees as yours; a crown thins while you stand behind it, so you are never lost under one.
 - The animals are three quarters of your sizes beside the delver. Fawns, foxes, white rabbits and your creature keep to
   the broader meadows; the first glade has rabbits, bluebirds and butterflies.
 - Orange butterflies have taken the blue motewing's place in meadows; the motewing stays in the grove.

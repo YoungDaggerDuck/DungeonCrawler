@@ -32,24 +32,28 @@ public static class Daylight
     /// <summary>How strong the day is. There is no hour yet: day is constant.</summary>
     public const double Strength = 1;
 
-    /// <summary>How much the cloud shadow takes away at its deepest, as a share of the day.</summary>
-    public const double Drift = 0.24;
+    /// <summary>
+    /// How much the cloud shadow takes away at its deepest, as a share of the day: a faint passing, never a band of dark
+    /// over the open meadow (art round 25: at 0.24 it read as a shadow cast by nothing).
+    /// </summary>
+    public const double Drift = 0.1;
 
     /// <summary>How many tiles across a cloud's shadow is, and how many tiles a second it moves, west to east.</summary>
     public const double DriftTiles = 6, DriftSpeed = 1 / 3.0;
 
     /// <summary>
     /// How much the standing shade takes away at its deepest, as a share of the day (decision 0085): light falls through
-    /// a canopy far overhead, so the open ground lies in pools of sun between soft patches of shade some three tiles
-    /// across, which do not move. The owner's meadows and their study are this uneven in their open middles.
+    /// a canopy far overhead, so the open ground has small soft patches of shade, a tile or two across, which do not move.
+    /// The deep shade is the trees' own (ArtLibrary.Shade): the owner's open grass is bright (art round 25; the patches
+    /// were three tiles across and deeper, and read as broad bands).
     /// </summary>
-    public const double Dapple = 0.38;
+    public const double Dapple = 0.2;
 
     /// <summary>How many tiles across a patch of standing shade is, about.</summary>
-    public const double DappleTiles = 2.8;
+    public const double DappleTiles = 1.6;
 
     /// <summary>Where on its noise a cloud's shadow and the standing shade begin: below these the ground is in full sun.</summary>
-    public const double CloudFrom = 0.4, DappleFrom = 0.58;
+    public const double CloudFrom = 0.4, DappleFrom = 0.62;
 
     /// <summary>The least share of the day any open tile has: under a cloud's deepest and in the standing shade at once.</summary>
     public const double Least = (1 - Drift) * (1 - Dapple);

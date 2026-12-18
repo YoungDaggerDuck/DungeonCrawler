@@ -77,7 +77,7 @@ public static class Palette
     //   Canopy   the crowns of broad trees, bushes, ferns and the leaves of flowers: a deep blue-green shade to a
     //            yellow glint
     //   Bark     trunks, logs and stumps: a red brown, lit to a pale tan
-    public static readonly Rgba[] Meadow = Ramp("#2a5e33", "#377033", "#448237", "#519439", "#60a63d", "#73b43f", "#90ca49", "#bbe364");
+    public static readonly Rgba[] Meadow = Ramp("#2b5f30", "#38772c", "#44892e", "#539b31", "#64ad35", "#74b638", "#8bc13d", "#bce459");
     public static readonly Rgba[] Canopy = Ramp("#1a3826", "#275133", "#366935", "#498339", "#669f3b", "#92bf3e", "#c6e649");
     public static readonly Rgba[] Bark = Ramp("#372a21", "#513c29", "#705233", "#906b42", "#b68d57", "#dfba7e");
     //   Needle     a spruce: the darkest tree, a deep blue-green lit to a yellow green along the top of each tier

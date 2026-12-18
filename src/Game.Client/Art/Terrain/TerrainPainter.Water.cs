@@ -117,9 +117,16 @@ public static partial class TerrainPainter
             // A cut of earth: the bank's own edge for a pixel, two pixels of earth in cells of two by two, one in five a
             // stone lit on its top, then the cut's dark foot at the water.
             if (below < 8) return Pack(northBank.Edge);
+            if (water.Stones is not { } stones)
+            {
+                // A soft bank of earth (art round 25): its lit top, its face, then its dark foot at the water, the lines
+                // between wandering by a slow drift, with no cells nor stones in it to read as a dashed line.
+                int wander = (Wobble.Slow(wx, wy) >> 6) * 2;
+                return Pack(below < 14 + wander ? cut[2] : below < 26 + wander ? cut[1] : cut[0]);
+            }
             if (below >= 24) return Pack(cut[0]);
             int cx = wx >> 1, cy = wy >> 1;
-            if (water.Stones is { } stones && Hash.Below(cx, cy, 0xBA2, 5) == 0) return Pack(stones[(wy & 1) == 0 ? 1 : 0]);
+            if (Hash.Below(cx, cy, 0xBA2, 5) == 0) return Pack(stones[(wy & 1) == 0 ? 1 : 0]);
             return Pack(cut[1 + (int)(Hash.Bits(cx, cy, 0xBA3) & 1)]);
         }
         if (northBank != null && below < 18) return Pack(below < 9 ? northBank.Edge : northBank.Shadow);

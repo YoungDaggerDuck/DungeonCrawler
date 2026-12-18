@@ -71,6 +71,21 @@ The lead, by eye: the shafts still read grey-khaki, and a whole screen was a fif
   ground is in full sun and the shade is darker where it lies: a screen reads 90 by `lit-brightness`, 5.4 % `bright`
   (theirs 4.9 to 5.7) and 2.16 by `pool-contrast`; bare lit grass is 1.84 to 1.93.
 
+## A fourth round (art round 25)
+
+The lead, by eye, against the owner's first picture: bands of shade lay over open grass where no tree stood, and read
+as shadows cast by nothing; the owner's open grass is bright, and their pools of light are the gaps between trees.
+
+- **The pools are the trees'**: the cloud's shadow takes a tenth of the day at most (`Drift` 0.1) and the standing
+  shade a fifth (`Dapple` 0.2) in patches a tile or two across (`DappleTiles` 1.6) over less of the ground
+  (`DappleFrom` 0.62); a tree's dappled shade is a little deeper (`ArtLibrary.ShadeDeep`, `ShadeLight`). Bare lit grass
+  is 1.54 by the plan's measure; the owner's 1.91 to 2.50 is now asked of a whole lit screen of ours, trees and all
+  (`ArtLabTests.TheArtKeepsItsRulesAndItsPinnedScores`: the lab's `pool-contrast`, 1.93), which is what their numbers
+  were measured on. `MeadowLightTests.AMeadowsLightLiesInPools` holds bare grass under the owner's most and more uneven
+  than with no shade at all.
+- `Daylight.Least` is 0.72 (it was 0.47). `DaylightTests` had read a tile three deep as full day, which the looser
+  least had hidden since the day became four tiles deep; it now asks two thirds of the way to the sun's.
+
 ## Consequences
 
 - Generation version 84 (the amber caps' lines).

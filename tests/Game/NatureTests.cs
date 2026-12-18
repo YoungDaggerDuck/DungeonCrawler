@@ -461,9 +461,10 @@ public static class NatureTests
     public static void AMeadowsTreesStandAsTheOwnersDo()
     {
         // Spruces in small stands with their young beside them; birches alone and in twos and threes; a golden stand all
-        // of gold, never one alone; broad trees spaced; the middle open; some twenty-four to fifty trees in all: twice
-        // what the owner's first picture has in a whole meadow, since a screen of the game shows a quarter of what
-        // theirs does and should hold as many (the lead, after review point 4).
+        // of gold, never one alone; broad trees spaced; the middle open; some twenty to forty trees in all (27 on the
+        // mean). Review point 4 doubled them, to twenty-four to fifty, and a screen was then twice as dark under trees as
+        // the owner's; art round 25 brought them back until the lab's lit meadow is as dark under its trees as the owner's
+        // screens are (canopy-share, 17.5 to 24.6 %), which is the measure: a count only keeps it from drifting.
         int least = int.MaxValue, most = 0, all = 0, golden = 0, lone = 0;
         var kinds = new Dictionary<char, int>();
         foreach ((int seed, string[] rows) in LaysOfTheGames("meadow"))
@@ -471,7 +472,7 @@ public static class NatureTests
             List<(int X, int Y)> trees = Of(rows, MeadowTrees);
             (least, most, all) = (Math.Min(least, trees.Count), Math.Max(most, trees.Count), all + trees.Count);
             foreach ((int x, int y) in trees) kinds[rows[y][x]] = kinds.GetValueOrDefault(rows[y][x]) + 1;
-            Check.That(trees.Count is >= 24 and <= 50, $"A meadow has 24 to 50 trees ({trees.Count}, seed {seed}).");
+            Check.That(trees.Count is >= 20 and <= 40, $"A meadow has 20 to 40 trees ({trees.Count}, seed {seed}).");
             foreach ((int X, int Y) young in Of(rows, "n"))
                 Check.That(Nearest(rows, young, "N") is >= 2 and <= 3, $"Every young spruce is beside a spruce, within 3 and not against it (seed {seed}, at {young}).");
             for (int i = 0; i < trees.Count; i++)

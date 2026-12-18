@@ -5,9 +5,10 @@ are after steps 3, 6, 12 and 15, and the end.
 
 ## Now
 
-All 18 steps are built. A new builder took over on 18 December (the last one stopped on a usage limit) and finished
-steps 16 to 18, `owner.md` and the draft pull request. Next: the review of steps 16 to 18 and round 24, and the
-owner's answers (`owner.md`).
+All 18 steps are built, and art round 25. The builders and the reviewer stopped on their weekly limit (until 24
+December, 03:00) half way through round 25; the owner chose that the lead finish it (18 December, 22:30), and the
+independent review of everything after `6e6577b` (review 5) waits for the 24th. Next: review 5, its fixes, the gate,
+and the owner's answers (`owner.md`).
 
 ## Done
 
@@ -162,10 +163,24 @@ owner's answers (`owner.md`).
   - Still short of the owner's pictures: `canopy-share` 43 % against their 18 to 25 (twice the trees on a screen closer
     in than theirs, the lead's choice); the grass a step less saturated than A's; the edge's shade turns less blue than
     theirs (`shade-hue` 9° against 27° to 45°); no call for the bluebird.
+- **Art round 25, lighter and more open** (begun by the builder, finished by the lead; `docs/art/log.md`, decision
+  0085's fourth round): fewer trees and bushes (**generation version 87**, goldens pinned: seeds 2, 2026 and 31337
+  moved; the golden text files did not); shade over bare grass faint and the trees' a little deeper; a brighter, yellower
+  grass ramp whose darkest body tone is its second; the pool with no glints or stones, a soft bank of earth. Owner 0.79,
+  pinned as round 25. 688 tests.
+  - Tests changed, each for a reason written beside it: `AMeadowsLightLiesInPools` holds bare grass under the owner's
+    most (the owner's span is now asked of a whole screen, in `TheArtKeepsItsRulesAndItsPinnedScores`);
+    `ATreesShadeIsDappled` splits strong from weak shade between the two named alphas; `DaylightIsFullInTheOpen...` asks
+    a tile three deep for two thirds of the way to the sun (it had read it as full day, hidden by the looser least);
+    `AMeadowsTreesStandAsTheOwnersDo` 20 to 40 trees (27 on the mean, the dark share being the measure); the lone tree
+    in a meadow's middle keeps clear of the broad trees by their own spacing, 6; the colourings' map and its test take
+    the grass's tones as they now are. `GrassOfNoiseScoresWorseThanOurs` prints each reading, ours beside the noise's.
+  - Looked at: `meadow.png`, `beside.png`, `places/meadow-screen.png`, `places/meadow-alive.png`.
+  - Still short: `bright` 6.0 % against their 4.9 to 5.7 (the clover's lights; lowering them more made the grass flat).
 
 ## Next
 
-Steps 16 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
+Review 5 (from 24 December), then its fixes and the gate.
 
 ## Figures written down
 

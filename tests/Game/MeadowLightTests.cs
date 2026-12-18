@@ -36,8 +36,10 @@ public static class MeadowLightTests
         // A screen of open grass under full day, the ground as painted times the day at each tile, at four moments.
         // Measured from the owner's pictures before anything was painted (progress.md): the lit ground's brightness at
         // its 90th centile over its 10th is 1.91 to 2.50 (A's middle 2.04 and 1.91, B's screen 2.50, the study 2.29).
-        // Ours lies in that span, by the standing shade and the passing cloud (Daylight.Dapple, Drift), and is far flatter
-        // with neither: the pools are the day's.
+        // Since art round 25 that span is the whole screen's, trees and their dappled shade with it (ArtLabTests holds the
+        // lab's lit meadow inside the owner's): shade over bare grass, at round 24's strength, read as bands cast by
+        // nothing. So bare grass is only gently uneven, by the standing shade and the passing cloud (Daylight.Dapple,
+        // Drift), never past the owner's most, and still more so than with neither: the day lies in pools.
         const int Wide = 30, High = 17;
         World world = Field(Wide, High, (_, _) => '^').ToWorld();
         var ground = new PixelCanvas(Wide * TS, High * TS);
@@ -61,8 +63,8 @@ public static class MeadowLightTests
             double ratio = Ratio(true, clock);
             (least, most) = (Math.Min(least, ratio), Math.Max(most, ratio));
         }
-        Console.WriteLine($"    lit grass, 90th centile over 10th: {least:F2} to {most:F2} with clouds passing, {flat:F2} with none (the owner's: 1.91 to 2.50)");
-        Check.That(least >= 1.91 * 0.95 && most <= 2.50, $"A meadow's bare lit grass is as uneven as the owner's lit ground ({least:F2} to {most:F2} against 1.91 to 2.50).");
+        Console.WriteLine($"    lit bare grass, 90th centile over 10th: {least:F2} to {most:F2} with clouds passing, {flat:F2} with none (the owner's whole screens: 1.91 to 2.50)");
+        Check.That(most <= 2.50, $"A meadow's bare lit grass is never more uneven than the owner's lit ground ({least:F2} to {most:F2} against 1.91 to 2.50).");
         Check.That(least > flat * 1.04, $"And more uneven than with no cloud passing ({least:F2} against {flat:F2}): the day lies in pools.");
     }
 
@@ -109,7 +111,7 @@ public static class MeadowLightTests
                 Rgba c = shade.GetPixel(at % shade.Width, at / shade.Width);
                 if (c.A == 0) continue;
                 Check.That(c.G > c.R && c.G > c.B, $"The shade is a deep green, and nothing else ({c}).");
-                if (c.A > 100) strong++;
+                if (c.A > (ArtLibrary.ShadeDeep + ArtLibrary.ShadeLight) / 2) strong++;
                 else weak++;
             }
             Console.WriteLine($"    the shade of a {Tiles.Of(tree).Name}: {shade.Width} by {shade.Height}, {100.0 * holes / cells:F0} % of its cells flecks of sun");

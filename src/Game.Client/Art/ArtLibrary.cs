@@ -229,6 +229,12 @@ public sealed class ArtLibrary
     /// <summary>The deep green of a tree's shade on the ground (decision 0085).</summary>
     public static readonly Rgba ShadeGreen = Rgba.Hex("#123a1c");
 
+    /// <summary>
+    /// How strong a tree's shade is at its middle and at its edge, as alphas (art round 25: deeper than round 24's 150 and
+    /// 95, so that the shade under trees, not shade over bare grass, makes the meadow's pools of light).
+    /// </summary>
+    public const byte ShadeDeep = 158, ShadeLight = 102;
+
     /// <summary>The size of a cell of a tree's shade that may be a fleck of sun, and one cell in so many is.</summary>
     public const int FleckWide = 3, FleckHigh = 2, FleckOneIn = 6;
 
@@ -256,7 +262,7 @@ public sealed class ArtLibrary
                     if (d > 0.08 && Hash.Below(fx + stir * 31, fy + stir * 17, 0x5AE + width, FleckOneIn) == 0) continue;
                     double level = d < 0.4 ? 2 : d < 0.55 ? 1.5 : 1;
                     int step = level == 1.5 ? ((x + y) % 2 == 0 ? 2 : 1) : (int)level;
-                    picture.SetPixel(x, y, ShadeGreen.WithAlpha((byte)(step == 2 ? 150 : 95)));
+                    picture.SetPixel(x, y, ShadeGreen.WithAlpha(step == 2 ? ShadeDeep : ShadeLight));
                 }
             shades[(width, height, stir)] = picture;
             Painted++;

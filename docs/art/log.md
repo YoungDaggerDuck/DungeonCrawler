@@ -3,6 +3,44 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 25: lighter and more open, as the owner's first picture (2026-12-18, pinned)
+
+The lead, by eye, with the builders stopped by their weekly limit, against the owner's first picture for the overall
+look: our screen was too full and too dark (twice their trees, `canopy-share` 43 % against their 18 to 25), a broad
+band of shade lay across open grass where no tree stood, the grass was less green than theirs, and the pool had a dark
+dashed rim.
+
+- **Fewer trees and bushes** (generation version 87): broad trees five or six a meadow and a little further apart,
+  birches five to seven, spruce stands three or four, golden stands two or three, about half the bushes, in the open
+  and on the fringe. A meadow holds 21 to 36 trees, 27 on the mean (it was 24 to 50); a screen is as dark under its trees as
+  theirs: `canopy-share` 23.5 %.
+- **Shade over bare grass is faint**: the passing cloud takes a tenth of the day at most (it was nearly a quarter) and
+  the standing shade a fifth, in patches a tile or two across (it was three tiles and two fifths). Shade over bare
+  grass in round 24 read as bands cast by nothing. The pools of light are now the trees' own shade, a little deeper
+  (`ArtLibrary.ShadeDeep` and `ShadeLight`, 158 and 102, from 150 and 95), and the rays: a whole screen is 1.93 by
+  `pool-contrast`, inside the owner's 1.86 to 2.68, and the art lab's test now holds that. Bare lit grass alone is 1.54
+  (it was 1.84 to 1.93).
+- **Brighter grass, of more contrast**: a yellower, brighter ramp (`Palette.Meadow`), its two top tones held under the
+  lab's line of bright so the clover's lights stay as few as theirs; its body's darkest tone is its ramp's second (a
+  tone of its own before, lifted between two steps), so stretches of our grass have the contrast theirs have
+  (`tone-spread` 0.18 and 0.09, scored 0.84 and 1.00; round 24's scored 0.28 and 1.00). Grass of noise still scores
+  well under ours (`GrassOfNoise`).
+- **The pool**: no glints in its edge and no stones in its bank; a step of the grass's green from the bank in, its
+  reflection, then its body; under a north bank a soft bank of earth that wanders.
+- Not changed: the trees, the flowers, the animals, the light's colours.
+
+| Reading | Round 24 | Round 25 |
+| --- | --- | --- |
+| owner (group) | 0.78 | 0.79 |
+| A screen's `lit-brightness` | 90 | 101 (theirs 87 to 103) |
+| `bright` | 5.4 % | 6.0 % (theirs 4.9 to 5.7) |
+| `canopy-share` | 43 % | 23.5 % (theirs 17.5 to 24.6) |
+| `pool-contrast` | 2.16 | 1.93 (theirs 1.86 to 2.68) |
+| grass b, c `tone-spread`, scored | 0.28, 1.00 | 0.84, 1.00 |
+
+**Left as it is, knowingly.** `bright` is a little over theirs: their pictures' brightest greens are the tops of their
+trees, ours a share of the clover. Lowering the clover's lights further made the grass flat.
+
 ## Round 24: gold shafts, an oval pool, a mask of bone, the day brighter, flowers of every colour (2026-12-18, pinned)
 
 The new builder, by eye, on the lead's five checks after review 4, against the owner's two pictures (the second "has

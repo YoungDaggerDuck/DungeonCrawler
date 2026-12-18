@@ -14,12 +14,12 @@ namespace ArtLab;
 
 public static partial class Subjects
 {
-    // Round 11's ramps beside today's, tone for tone: grass's own ramp and its three tones of its own, the leaf's, the
-    // bark's and the earth's.
+    // Round 11's ramps beside today's, tone for tone: grass's own ramp and its two tones of its own (its darkest is its
+    // ramp's second since art round 25), the leaf's, the bark's and the earth's.
     static readonly (Rgba[] Now, Rgba[] Then)[] FirstColouring =
     [
         (Palette.Meadow, Hexes("#235526", "#307727", "#3a8528", "#46952a", "#54a42d", "#69b62f", "#86ca35", "#ace154")),
-        (Hexes("#3a8230", "#336c31", "#20482a"), Hexes("#307727", "#2c6a26", "#1d4424")),
+        (Hexes("#34702d", "#20482a"), Hexes("#2c6a26", "#1d4424")),
         (Palette.Canopy, Hexes("#1d4221", "#285d26", "#347128", "#438629", "#63aa2c", "#8dca30", "#b4e23e")),
         (Palette.Bark, Hexes("#3a2a1c", "#553a22", "#74502a", "#946a34", "#b58a48", "#dcb46c")),
         (Palette.Earth, Hexes("#463630", "#58453a", "#6a5446", "#7a6250", "#8c735c")),

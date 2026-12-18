@@ -90,6 +90,10 @@ What each change added, newest first. Kept up to date with each change.
   magenta and peach as much as white and yellow; the pool an oval with no pale rim; the creature of leaves with a face
   of bone shaped as a skull, its socket high. The lab draws two sheets for the owner: `beside.png` (each thing, theirs
   and ours) and `colourings.png` (grass and a tree in each of their pictures' colours).
+- **Art round 25** (generation version 87): lighter and more open, as the owner's first picture: fewer trees and bushes,
+  a screen as dark under its trees as theirs; shade over bare grass faint, the pools of light the trees' own; a
+  brighter, yellower grass of more contrast; the pool with no glints and no stones, a soft bank of earth. The owner's
+  unevenness of light is now asked of a whole lit screen of ours (decision 0085's fourth round).
 
 ### Milestone 16: natural places (built; in review)
 

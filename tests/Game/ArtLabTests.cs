@@ -38,6 +38,12 @@ public static class ArtLabTests
     {
         LabResult result = Lab.Run(Subjects.Ours(), Subjects.References());
         Check.That(result.Groups.ContainsKey("terrain") && result.Groups.ContainsKey("creatures"), "Terrain and creatures are both measured.");
+        // The meadow's light lies in pools as the owner's does (decision 0085): the lit screen, trees, their dappled shade
+        // and the rays with it, is as uneven as the owner's screens and edges are (since art round 25 the pools are the
+        // trees' shade more than shade over bare grass, MeadowLightTests.AMeadowsLightLiesInPools).
+        Reading pools = result.Readings.Single(r => r.Subject.Name == "meadow-screen" && r.Measure.Name == "pool-contrast");
+        Check.That(pools.Target is { } span && pools.Value >= span.Low && pools.Value <= span.High,
+            $"Our lit meadow's light lies in pools as the owner's does ({pools.Value:F2} against {pools.Target?.Low:F2} to {pools.Target?.High:F2}).");
         Hold(result);
     }
 
@@ -324,8 +330,15 @@ public static class ArtLabTests
         bool Grassy(Subject s) => s.Kind == "owner-grass" || s.Name == "meadow-screen";
         List<Subject> noisy = [.. ours.Select(s => Grassy(s) ? s with { Picture = Noise(s.Picture, tones, Subjects.MeanDay), Lit = Noise(s.Lit, tones, Subjects.MeanDay) } : s)];
         double Total(LabResult result) => result.Readings.Where(r => r.Subject.Ours && Grassy(r.Subject) && r.Score != null).Sum(r => r.Score!.Value);
-        double mine = Total(Lab.Run(ours, references)), theirs = Total(Lab.Run(noisy, references));
+        LabResult ourRun = Lab.Run(ours, references), noiseRun = Lab.Run(noisy, references);
+        double mine = Total(ourRun), theirs = Total(noiseRun);
         Console.WriteLine($"    the grass's scored readings, summed: ours {mine:F2}, noise {theirs:F2}");
+        // Each reading, ours beside the noise's, so a measure that cannot tell them apart shows itself.
+        foreach (var r in ourRun.Readings.Where(r => r.Subject.Ours && Grassy(r.Subject) && r.Score != null))
+        {
+            var n = noiseRun.Readings.FirstOrDefault(x => x.Subject.Name == r.Subject.Name && x.Measure.Name == r.Measure.Name);
+            Console.WriteLine($"      {r.Subject.Name} {r.Measure.Name}: ours {r.Score:F2}, noise {n?.Score:F2}");
+        }
         Check.That(theirs < mine - 1, $"Grass of noise scores well under ours ({theirs:F2} against {mine:F2}).");
     }
 
@@ -532,7 +545,8 @@ public static class ArtLabTests
         Check.That(differ > shown * 9 / 10, $"Nearly every pixel of grass and tree takes the other colouring ({differ} of {shown}).");
         // A tone of today's leaf becomes round 11's same tone.
         Check.Equal(Rgba.Hex("#438629"), Subjects.Turned(Solid(Palette.Canopy[3])).GetPixel(0, 0), "The leaf's fourth tone is turned to round 11's.");
-        Check.Equal(Rgba.Hex("#307727"), Subjects.Turned(Solid(Rgba.Hex("#3a8230"))).GetPixel(0, 0), "Grass's darkest tone of its own is turned to round 11's.");
+        Check.Equal(Rgba.Hex("#307727"), Subjects.Turned(Solid(TerrainLooks.Ground(Tiles.Grass).Tones[0])).GetPixel(0, 0), "Grass's darkest body tone is turned to round 11's.");
+        Check.Equal(Rgba.Hex("#2c6a26"), Subjects.Turned(Solid(TerrainLooks.Ground(Tiles.Grass).Edge)).GetPixel(0, 0), "Grass's edge, a tone of its own, is turned to round 11's.");
         static PixelCanvas Solid(Rgba colour)
         {
             var c = new PixelCanvas(1, 1);
