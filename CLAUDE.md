@@ -368,7 +368,7 @@ files that show them. A new pattern is written into it in the same pull request.
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
   written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
-  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080), a new number for each push that changes what generation makes.
+  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080; m18: 100 to 119, decision 0088), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -449,7 +449,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 87** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087): the first area with its roots and
+- **Generation is version 100** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock

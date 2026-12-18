@@ -64,17 +64,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xE215D5BB3FE0D247UL), (-1, 0x07475EBBE4CB7305UL), (1, 0xEF9FD963BEA35646UL), (2, 0x59D34A5DE890D024UL),
+        (0, 0xE215D5BB3FE0D247UL), (-1, 0x07475EBBE4CB7305UL), (1, 0xEF9FD963BEA35646UL), (2, 0xD9BAA95AA24604CDUL),
         (3, 0x7539022EEFAB0670UL), (7, 0x9A68E6C447078B6AUL), (42, 0xB78842BBF19AEE1CUL), (123, 0x29710224511F2178UL),
-        (2026, 0x244896B93A5428D3UL), (31337, 0x112D36BC19CC3F01UL), (65536, 0xD1DF3A6976A38D62UL), (int.MaxValue, 0xEF2460BB33378B91UL),
+        (2026, 0x3B74913456B9BC56UL), (31337, 0xABE7919A43F388CDUL), (65536, 0xD1DF3A6976A38D62UL), (int.MaxValue, 0xEF2460BB33378B91UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 87;
+    const int PinnedAt = 100;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; decisions 0050, 0062, 0070 and 0080), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; decisions 0050, 0062, 0070, 0080 and 0088), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.

@@ -19,3 +19,6 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   reflection for two rows; a side of stone along a west or east bank, a dark line inside it; the near bank's lip over
   the water's foot. Its body is one flat tone with its ripples. It is no longer round (`Round` off): its outline is its
   tiles'. `TileGroundTests.APoolIsAHoleInTheGround`; looked at: `build/shots/tiles/pool.png`.
+- **Step 4, first part: less going on** (generation version 100, goldens pinned; m18 takes 100 to 119): a meadow's
+  ferns, mushrooms, pebbles, tall grass, leaf clumps, the fringe's clumps and flower patches about a third of what they
+  were; the trees as round 25 left them. Looked at: `build/shots/places/meadow-alive.png`.

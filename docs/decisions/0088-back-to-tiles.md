@@ -41,6 +41,9 @@ code. The trees are ours in the same build (a crown of clumps on a short split t
   pool is one; its outline is its tiles' (no longer round, 0081).
 - Grass is the first ground drawn so (step 1). The cave's grounds follow; then the pond as a hole, what grows as one
   thing to a tile, and the trees.
+- **Less going on**: a meadow holds about a third of the undergrowth and flowers it did (ferns, mushrooms, pebbles, tall
+  grass, leaf clumps, the fringe's clumps, flower patches of every colour), so most tiles are grass and a thing stands
+  on a tile with grass round it. Generation versions 100 to 119 are milestone 18's; 100 is this.
 - The art lab's `no-repeat` rule does not ask a ground drawn as a tile, which is meant to repeat (`Subject.Tiled`).
 
 ## Consequences
