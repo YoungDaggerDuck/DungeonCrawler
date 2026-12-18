@@ -393,6 +393,68 @@ public static class WorldRendererTests
     }
 
     [GpuTest]
+    public static void AFigureBehindACrownIsSeenThroughIt(Renderer2D renderer)
+    {
+        // A broad tree hides three tiles north of its trunk. While the player's figure stands there the crown is drawn
+        // thinned, every other pixel of it dropped, and about half the figure shows through it (decision 0082). A
+        // critter behind a crown is hidden still; with the setting off nothing thins; and a figure beside the tree or in
+        // front of it thins nothing.
+        var art = new ArtLibrary();
+        foreach (ushort tree in new[] { Tiles.LeafTree, Tiles.Spruce, Tiles.Birch })
+        {
+            World world = Grove(tree);
+            var view = new View(12 * TS, 10 * TS, 1, 0, 0);
+            using var thins = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false };
+            using var whole = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false, CrownsThin = false };
+            Mover behind = ArtTests.Figure(art, Facing.Front, false, 5.5 * TS, 5 * TS + 6, 1);
+            PixelCanvas alone = Render(renderer, whole, view), hidden = Render(renderer, whole, view, [behind]), through = Render(renderer, thins, view, [behind]);
+            Check.Equal(1, thins.CrownsThinned, $"A {Tiles.Of(tree).Name} with the player behind it is drawn thinned.");
+            // Where the figure would lie with no tree: its pixels drawn on bare grass.
+            world.SetTile(TileLayer.Object, 5, 6, Tiles.None);
+            PixelCanvas bare = Render(renderer, whole, view), open = Render(renderer, whole, view, [behind]);
+            world.SetTile(TileLayer.Object, 5, 6, tree);
+            int behindCrown = 0, shown = 0, shownWhole = 0;
+            for (int y = 0; y < view.Height; y++)
+                for (int x = 0; x < view.Width; x++)
+                {
+                    if (open.GetPacked(x, y) == bare.GetPacked(x, y) || alone.GetPacked(x, y) == bare.GetPacked(x, y)) continue;
+                    behindCrown++;
+                    if (through.GetPacked(x, y) == open.GetPacked(x, y)) shown++;
+                    if (hidden.GetPacked(x, y) == open.GetPacked(x, y)) shownWhole++;
+                }
+            Console.WriteLine($"    behind a {Tiles.Of(tree).Name}: {behindCrown} pixels of the figure lie behind it, {shown} show through the thinned crown, {shownWhole} with thinning off");
+            Check.That(behindCrown > 60, $"The figure stands behind the {Tiles.Of(tree).Name} ({behindCrown} of its pixels).");
+            Check.That(shown * 100 >= behindCrown * 30 && shown * 100 <= behindCrown * 65, $"Of the figure's pixels behind the tree, 30 to 65 in a hundred show (half of what is behind its crown; its trunk hides whole) ({shown} of {behindCrown}).");
+            Check.That(shownWhole * 20 <= behindCrown, $"With thinning off, the crown hides it ({shownWhole} of {behindCrown}).");
+            if (tree == Tiles.LeafTree) Repo.SaveShot("places/tree-thinned.png", Pixels.Enlarged(through, 4));
+
+            // A critter there is hidden: only the player's figure thins a crown.
+            Mover critter = behind with { Order = 3 };
+            Render(renderer, thins, view, [critter]);
+            Check.Equal(0, thins.CrownsThinned, "A critter behind a crown thins nothing.");
+            // Nor the player beside the tree, or in front of it.
+            Render(renderer, thins, view, [ArtTests.Figure(art, Facing.Front, false, 10.5 * TS, 5 * TS + 6, 1)]);
+            Check.Equal(0, thins.CrownsThinned, "The player beside the tree, clear of its crown, thins nothing.");
+            Render(renderer, thins, view, [ArtTests.Figure(art, Facing.Back, false, 5.5 * TS, 7 * TS + 6, 1)]);
+            Check.Equal(0, thins.CrownsThinned, "The player in front of the tree thins nothing.");
+        }
+        // Every pixel of a thinned picture is wholly there or not, its trunk whole, and it is made once.
+        Picture picture = art.Object(Tiles.LeafTree, 1);
+        PixelCanvas thinned = art.Thinned(Tiles.LeafTree, 1);
+        int painted = art.Painted, crownLeft = 0, crownWas = 0;
+        Check.That(ReferenceEquals(thinned, art.Thinned(Tiles.LeafTree, 1)) && art.Painted == painted, "A thinned picture is made once and kept.");
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = 0; x < picture.Width; x++)
+            {
+                uint was = picture.Colour.GetPacked(x, y), now = thinned.GetPacked(x, y);
+                Check.That(now == 0 || now == was, "A thinned picture holds only pixels of the whole one.");
+                if (y >= picture.Thins) Check.That(now == was, "Under its crown the tree is whole: its trunk is not thinned.");
+                else if (was != 0) (crownWas, crownLeft) = (crownWas + 1, crownLeft + (now != 0 ? 1 : 0));
+            }
+        Check.That(crownLeft * 100 >= crownWas * 45 && crownLeft * 100 <= crownWas * 55, $"Half the crown is left ({crownLeft} of {crownWas}).");
+    }
+
+    [GpuTest]
     public static void ATreeAtTheScreensEdgeDoesNotPop(Renderer2D renderer)
     {
         // A broad tree is four tiles across (decision 0078): its crown reaches two tiles and more from its trunk. One

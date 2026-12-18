@@ -45,7 +45,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   clock: designs, trees that sway; and what natural places give back); milestone 17 decisions 0077 (the owner's own
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
-  drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013) 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
+  drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013) 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
   nature and a generator a line; versions 80 to 99) and 0086 (what grows is in the
   grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
@@ -257,7 +257,9 @@ files that show them. A new pattern is written into it in the same pull request.
   there takes an angle: leaves are found by slopes. The meadow's other trees use the same painters: a young tree (four designs, two bushier), a birch and
   a `golden-birch`, the same shapes in `Palette.Gold`, a kind of its own so that a stand generation turns gold agrees;
   and the spruce and its young are tiers (`ObjectArt.Spruces.cs`, `PaintSpruce`), the darkest tree, each tier lit along
-  its top. A tree's shade on grass is a deep green (`Picture.ShadowTone`, `ObjectArt.Shade`), not the ink's plum. A broad tree is 76 by 80, so what stands is gathered
+  its top. A tree's shade on grass is a deep green (`Picture.ShadowTone`, `ObjectArt.Shade`), not the ink's plum. **A crown thins while the player's figure stands behind it** (decision 0082, `Picture.Thins`,
+  `ArtLibrary.Thinned`, `Look.CrownsThin`): every other pixel of the crown dropped, the trunk whole, for the player
+  alone; a critter behind a crown is hidden still. A broad tree is 76 by 80, so what stands is gathered
   `WorldRenderer.SideMargin` (3) tiles either side of the view, or crowns pop in at the screen's edge.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes; run it then (`python3 -I

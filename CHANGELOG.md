@@ -20,6 +20,8 @@ What each change added, newest first. Kept up to date with each change.
   spot with the shape and doors it had.
 - What grows is in the grass (decision 0086, the owner's word): the grass holds no flower nor coloured speck, and
   every plant and thing in it is to be an object the player can take away, each kind as it is built.
+- A crown thins while you stand behind it (decision 0082): a broad tree, a birch or a spruce is drawn with every
+  other pixel of its crown dropped, so the player is seen through it; critters are hidden still. `Look.CrownsThin`.
 - The meadow's and the glade's trees stand by rule (decision 0080, generation version 81): spruces in small stands
   with their young beside them, birches alone and in twos and threes, at most one stand turned gold and all of it
   gold, broad trees spaced, young trees between, and an open middle with one lone tree at most: some twenty trees to

@@ -86,6 +86,12 @@ are after steps 3, 6, 12 and 15, and the end.
   - Look at: `build/artlab/meadow.png` (a screen of ours beside the owner's), `build/artlab/owner.png`.
   - **Review point 2.**
 
+- **Art round 16** (the lead, after review point 2): the lie of the land in the grass (`GroundLook.Lie`), clover in
+  clearer patches, the spruce's tiers lit along their tops; `texture-off` measured over the owner's own reach.
+- **Step 7, a crown thins when you are behind it** (decision 0082): `Picture.Thins`, `ArtLibrary.Thinned`,
+  `WorldRenderer.CrownsThin`, `Look.CrownsThin`; `AFigureBehindACrownIsSeenThroughIt`. Look at
+  `build/shots/places/tree-thinned.png`.
+
 ## Next
 
 Steps 7 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.

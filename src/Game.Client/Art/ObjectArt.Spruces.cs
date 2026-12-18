@@ -103,7 +103,7 @@ public static partial class ObjectArt
         PaintTrunk(colour, foot, bottom, bottom - 9, 0, 5, 9, Palette.Bark, salt, flared: 4, root: 3);
         PaintFootGrass(colour, foot - 7, foot + 7, bottom, salt + 7);
         PaintSpruce(colour, foot, tip, bottom - 7, tiers, half, frame - 1, false, salt);
-        return new Picture(colour, foot, SpruceHeight + 2) { ShadowWidth = tall ? 36 : 26, ShadowHeight = tall ? 13 : 10, ShadowTone = Shade };
+        return new Picture(colour, foot, SpruceHeight + 2) { ShadowWidth = tall ? 36 : 26, ShadowHeight = tall ? 13 : 10, ShadowTone = Shade, Thins = bottom - 4 };
     }
 
     /// <summary>

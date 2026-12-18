@@ -397,7 +397,7 @@ public static partial class ObjectArt
         PaintBough(colour, top + 1, topY + 27, lumps.Max(l => l.X) - 3, topY + 19, 2, Palette.Birchbark);
         PaintFootGrass(colour, foot - 8, foot + 8, bottom, salt + 7);
         PaintCrown(colour, lumps, frame - 1, golden ? Palette.Gold : Palette.Canopy, salt, whole: false);
-        return new Picture(colour, foot, BirchHeight + 2) { ShadowWidth = 30, ShadowHeight = 11, ShadowTone = Shade };
+        return new Picture(colour, foot, BirchHeight + 2) { ShadowWidth = 30, ShadowHeight = 11, ShadowTone = Shade, Thins = (int)lumps.Max(l => l.Y + l.Ry) + 1 };
     }
 
     /// <summary>
@@ -421,6 +421,6 @@ public static partial class ObjectArt
         PaintBough(colour, top + (design % 2 == 0 ? 1 : -1), under + 8, top + (design % 2 == 0 ? 6 : -7), under - 8, 4, Palette.Bark);
         PaintFootGrass(colour, foot - flare / 2 - 10, foot + flare / 2 + 10, bottom, salt + 7);
         PaintCrown(colour, lumps, frame - 1, Palette.Canopy, salt);
-        return new Picture(colour, foot, BroadHeight + 2) { ShadowWidth = 62, ShadowHeight = 22, ShadowTone = Shade };
+        return new Picture(colour, foot, BroadHeight + 2) { ShadowWidth = 62, ShadowHeight = 22, ShadowTone = Shade, Thins = under + 5 };
     }
 }

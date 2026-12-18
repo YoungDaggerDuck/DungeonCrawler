@@ -336,15 +336,36 @@ public sealed class WorldRenderer : IDisposable
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
         standing.Clear();
         PetalsDrawn = 0;
+        CrownsThinned = 0;
+        // The player's figure, for the crowns that thin while it stands behind them (decision 0082): its feet and its box.
+        bool figure = false;
+        double figureX = 0, figureY = 0;
+        int figureWide = 0, figureHigh = 0;
+        if (CrownsThin)
+            foreach (Mover mover in movers)
+                if (mover.Order == PlayerOrder) (figure, figureX, figureY, figureWide, figureHigh) = (true, mover.X, mover.Y, mover.Picture.Width, mover.Picture.Height);
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
+                int number = ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway);
+                Picture picture = art.Object(obj.Kind, number);
+                PixelCanvas colour = picture.Colour;
+                if (figure && picture.Thins > 0)
+                {
+                    // Behind the tree's base line, and the figure's box over the crown's: seen through a crown thinned.
+                    double left = obj.X * TS + TS / 2 - picture.OriginX, top = (obj.Y + 1) * TS - picture.OriginY;
+                    if (figureY < (obj.Y + 1) * TS && figureX + figureWide / 2.0 > left && figureX - figureWide / 2.0 < left + picture.Width
+                        && figureY > top && figureY - figureHigh < top + picture.Thins)
+                    {
+                        colour = art.Thinned(obj.Kind, number);
+                        CrownsThinned++;
+                    }
+                }
                 standing.Add(new Standing
                 {
-                    Picture = picture.Colour, Glow = picture.Glow, Sw = picture.Width, Sh = picture.Height,
+                    Picture = colour, Glow = picture.Glow, Sw = picture.Width, Sh = picture.Height,
                     Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS,
                     Light = Lit ? light.FloorAt(obj.X + 0.5, obj.Y + 0.5) : Rgba.White,
                 });
@@ -628,6 +649,18 @@ public sealed class WorldRenderer : IDisposable
     /// renderer may be made with otherwise. Held still, a crown shows its middle frame and sheds no petals in the air.
     /// </summary>
     public bool CrownsSway { get; init; } = Look.CrownsSway;
+
+    /// <summary>
+    /// Whether a tree's crown thins while the player's figure stands behind it (decision 0082): the game's setting
+    /// (Look.CrownsThin), which a test may turn off. Only the player: a critter behind a crown is hidden still.
+    /// </summary>
+    public bool CrownsThin { get; init; } = Look.CrownsThin;
+
+    /// <summary>How many crowns the last frame drew thinned.</summary>
+    public int CrownsThinned { get; private set; }
+
+    /// <summary>The order of the player's figure among what moves (Mover.Order).</summary>
+    public const int PlayerOrder = 4;
 
     /// <summary>
     /// With time to spare, paints a strip of one chunk that is about to come into view: just outside it, on

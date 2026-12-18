@@ -29,4 +29,10 @@ public static class Look
     /// line. A renderer is made with it (WorldRenderer.CrownsSway).
     /// </summary>
     public const bool CrownsSway = true;
+
+    /// <summary>
+    /// Whether a tree's crown thins while the player stands behind it (decision 0082), so that they are seen through
+    /// it. The owner may rather it did not: this one line. A renderer is made with it (WorldRenderer.CrownsThin).
+    /// </summary>
+    public const bool CrownsThin = true;
 }

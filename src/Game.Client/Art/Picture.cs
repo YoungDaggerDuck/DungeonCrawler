@@ -17,6 +17,12 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// <summary>How high that shadow is; 0 for half its width, as most things' is. A broad crown's is flatter than that.</summary>
     public int ShadowHeight { get; init; }
 
+    /// <summary>
+    /// For a tree whose crown thins when the player stands behind it (decision 0082): how many rows of the picture, from
+    /// its top, are crown. 0 for a thing that never thins.
+    /// </summary>
+    public int Thins { get; init; }
+
     /// <summary>The tone of its shadow, if it is not the ink's: a tree's shade on grass is a deep green.</summary>
     public Rgba? ShadowTone { get; init; }
 

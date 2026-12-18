@@ -33,6 +33,8 @@ public sealed class ArtLibrary
     readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
+    readonly Dictionary<(ushort Kind, int Frame), PixelCanvas> thinned = [];
+
     public int Painted { get; private set; }
 
     /// <summary>An object, by the number of its picture: its design, mirroring and frame (ObjectArt.PictureAt).</summary>
@@ -42,6 +44,26 @@ public sealed class ArtLibrary
         if (!objects.TryGetValue((kind, frame), out Picture? picture))
         {
             objects[(kind, frame)] = picture = ObjectArt.Paint(kind, frame);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>
+    /// A tree's picture with its crown thinned (decision 0082): every other pixel of its crown rows dropped, as a
+    /// chessboard, its trunk below them whole. Each pixel is still wholly there or not. Made once and kept.
+    /// </summary>
+    public PixelCanvas Thinned(ushort kind, int frame)
+    {
+        frame %= ObjectArt.Pictures(kind);
+        if (!thinned.TryGetValue((kind, frame), out PixelCanvas? picture))
+        {
+            Picture whole = Object(kind, frame);
+            picture = new PixelCanvas(whole.Width, whole.Height);
+            for (int y = 0; y < whole.Height; y++)
+                for (int x = 0; x < whole.Width; x++)
+                    if (y >= whole.Thins || ((x + y) & 1) == 0) picture.SetPixel(x, y, whole.Colour.GetPixel(x, y));
+            thinned[(kind, frame)] = picture;
             Painted++;
         }
         return picture;
