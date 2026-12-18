@@ -15,7 +15,7 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
-| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 3 built (1b89167: grass, the broad tree; 624 tests); the lead's look notes taken in an art round, then steps 4 to 6; review 1 of steps 0 to 3 runs in `/home/claude/dc-m17-review` | builder, reviewer | `/home/claude/dc-m17-meadow-art` | — |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 3 built (1b89167) and art round 11 on the lead's look notes (ec6c92a); colour follows the owner's second picture, as they said; steps 4 to 6 build; review 1 of steps 0 to 3 (and round 11's form) runs in `/home/claude/dc-m17-review` | builder, reviewer | `/home/claude/dc-m17-meadow-art` | — |
 
 ## Next
 
@@ -36,6 +36,7 @@ stops work").
 
 ## Stopped agents
 
+- 18 December, about 02:00: the five-hour limit stopped the m17 builder (Fable) after art round 11, pushed, and the server restart stopped the reviewer; both resumed at 07:13 from their transcripts.
 - 17 December, 17:30: the five-hour limit stopped the m16 builder in step 10 (7f31d62 pushed, the film test uncommitted); resumed at 17:34 from its own transcript.
 - 11 December, about 21:00: the weekly usage limit stopped the m12 fixer, the m13 builder and the m14 plan
   reviewer. All three were resumed on 17 December from where they stood; nothing was lost.
