@@ -314,6 +314,60 @@ public static class TakingTests
         Check.That(Growths.All.All(g => g.Becomes != "boulder"), "No boulder comes back.");
     }
 
+    [Test]
+    public static void TheStrokeThatBreaksAPieceTakesTheWholeLog()
+    {
+        // A fallen log lies over three tiles, or two (decision 0084). Each piece stops feet and lets a shot over; a pick
+        // breaks it, a bare hand does not; and the stroke that breaks one piece takes them all, two wood a piece. A log
+        // lying end to end with it in the same row is another log, and stays.
+        ushort[] pieces = [Tiles.LogWest, Tiles.LogMiddle, Tiles.LogEast, Tiles.LogShortWest, Tiles.LogShortEast];
+        foreach (ushort piece in pieces)
+        {
+            TileKind kind = Tiles.Of(piece);
+            Check.That(kind.Blocks && kind.Low && kind.Health > 0, $"A {kind.Name} stops feet, lets a shot over and can be broken.");
+            Check.Equal(-1, Strokes(piece, Items.None), $"A bare hand rings off a {kind.Name}.");
+            Check.Equal(2, Strokes(piece, Items.StonePick), $"A stone pick breaks a {kind.Name} in two strokes.");
+        }
+        Check.Equal(0, Tiles.Of(Tiles.LogWest).Piece + Tiles.Of(Tiles.LogShortWest).Piece, "A west piece is its log's west end.");
+        Check.That(Tiles.Of(Tiles.LogMiddle).Piece == 1 && Tiles.Of(Tiles.LogEast).Piece == 2 && Tiles.Of(Tiles.LogShortEast).Piece == 1, "Each other piece says how far west its log's west end is.");
+        Check.Equal(-1, Tiles.Of(Tiles.TreeStump).Piece, "A thing of one tile is no piece.");
+
+        for (int struck = 0; struck < 3; struck++)
+        {
+            var play = new Play(new TextMap(
+                "^^^^^^^^^^^^",
+                "^@^^^^^^^^^^",
+                "^^^^^^^^^^^^"));
+            ushort[] row = [Tiles.LogWest, Tiles.LogMiddle, Tiles.LogEast, Tiles.LogShortWest, Tiles.LogShortEast, Tiles.LogWest];
+            for (int i = 0; i < row.Length; i++) play.World.SetTile(TileLayer.Object, 3 + i, 1, row[i]);
+            Check.Equal(Strike.Hurt, play.Session.Digging.Strike(3 + struck, 1, Items.Of(Items.StonePick).Harm), "The first stroke hurts the piece.");
+            Check.Equal(Strike.Hurt, play.Session.Digging.Strike(3 + (struck + 1) % 3, 1, Items.Of(Items.StonePick).Harm), "And another piece struck once is hurt.");
+            Check.Equal(Strike.Broke, play.Session.Digging.Strike(3 + struck, 1, Items.Of(Items.StonePick).Harm), "The second breaks it.");
+            for (int i = 0; i < 3; i++) Check.Equal(Tiles.None, ObjectAt(play, 3 + i, 1), $"With piece {struck + 1} broken, piece {i + 1} of the log is gone.");
+            Check.Equal(1.0, play.Session.Digging.HealthLeft(3 + (struck + 1) % 3, 1), "Nothing is left struck where the log lay.");
+            Check.That(ObjectAt(play, 6, 1) == Tiles.LogShortWest && ObjectAt(play, 7, 1) == Tiles.LogShortEast && ObjectAt(play, 8, 1) == Tiles.LogWest, "The logs lying on in the same row stay.");
+            Check.Equal(6, play.Session.Drops.All.Sum(d => d.Count), "A log of three pieces gives six wood.");
+            Check.That(play.Session.Drops.All.All(d => d.Item == Items.Wood), "All of it wood.");
+
+            // The short log, by either piece; and a west piece alone (its log cut off by the map's edge) goes alone.
+            Check.Equal(Strike.Hurt, play.Session.Digging.Strike(6 + struck % 2, 1, Items.Of(Items.StonePick).Harm), "A short log's piece is hurt.");
+            Check.Equal(Strike.Broke, play.Session.Digging.Strike(6 + struck % 2, 1, Items.Of(Items.StonePick).Harm), "And broken.");
+            Check.That(ObjectAt(play, 6, 1) == Tiles.None && ObjectAt(play, 7, 1) == Tiles.None && ObjectAt(play, 8, 1) == Tiles.LogWest, "A short log goes whole, and the piece beyond it stays.");
+            Check.Equal(10, play.Session.Drops.All.Sum(d => d.Count), "A short log gives four wood more.");
+            Check.That(Growths.All.All(g => !g.Becomes.StartsWith("log-", StringComparison.Ordinal)), "No log comes back.");
+        }
+
+        // Played: a stone pick held on the east piece takes the log, and feet walk where it lay.
+        Play held = Before(Tiles.LogWest, Items.StonePick);
+        held.World.SetTile(TileLayer.Object, 5, 1, Tiles.LogMiddle);
+        held.World.SetTile(TileLayer.Object, 6, 1, Tiles.LogEast);
+        held.Use();
+        Check.That(held.StepUntil(() => ObjectAt(held, 6, 1) == Tiles.None, 6), "Held on its west piece, a stone pick takes the whole log.");
+        held.Use(false).Walk(1, 0);
+        Check.That(held.StepUntil(() => held.Player.Body.X > 7.2 * TS, 8), "Feet walk the length of where it lay.");
+        Check.Equal(6, held.Player.Bag.CountOf(Items.Wood), "And its six wood is taken up on the way.");
+    }
+
     static readonly string[] NotYetTaken = ["fanleaf", "reeds"];
     static readonly string[] NeverTaken = ["pale-lily"];
 

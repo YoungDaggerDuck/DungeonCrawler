@@ -719,4 +719,49 @@ public static class MeadowArtTests
             Check.That(blue >= 60, $"And are mostly their spikes ({blue} pixels of blue).");
         }
     }
+
+    [Test]
+    public static void ALogsPiecesMeet()
+    {
+        // A log is painted whole and cut at the tile lines (decision 0084). Its pieces, drawn each on its own tile as the
+        // game draws what stands (the picture's origin on the middle of the tile's foot), are the whole log again, pixel
+        // for pixel; and all the pieces of a log take one design, by the place of its west end.
+        foreach (bool isShort in new[] { false, true })
+        {
+            ushort[] pieces = isShort ? [Tiles.LogShortWest, Tiles.LogShortEast] : [Tiles.LogWest, Tiles.LogMiddle, Tiles.LogEast];
+            int designs = isShort ? ObjectArt.ShortLogDesigns : ObjectArt.LogDesigns;
+            foreach (ushort piece in pieces) Check.Equal(designs, ObjectArt.Designs(piece), $"A {Tiles.Of(piece).Name} has its log's designs.");
+            for (int design = 0; design < designs; design++)
+            {
+                PixelCanvas whole = ObjectArt.WholeLog(design, isShort);
+                var drawn = new PixelCanvas(whole.Width, whole.Height);
+                for (int i = 0; i < pieces.Length; i++)
+                {
+                    Picture picture = ObjectArt.Paint(pieces[i], design);
+                    Check.Equal(whole.Height, picture.Height, "A piece is as high as its log.");
+                    // The tile's foot middle, in the log's canvas: the log begins LogLead west of its west tile.
+                    drawn.DrawImage(picture.Colour, ObjectArt.LogLead + i * Look.TS + Look.TS / 2 - picture.OriginX, whole.Height - picture.OriginY);
+                }
+                Check.That(drawn.Pixels.SequenceEqual(whole.Pixels), $"The pieces of {(isShort ? "short " : "")}log {design + 1}, each drawn on its tile, are the whole log.");
+                (int wide, int high) = BoxOf(whole);
+                Console.WriteLine($"    {(isShort ? "short " : "")}log {design + 1}: {wide} by {high}");
+                Check.That(wide >= (isShort ? 30 : 46) && wide <= whole.Width && high >= 12 && high <= ObjectArt.LogHeight, $"It is the size the owner drew ({wide} by {high}).");
+                for (int other = design + 1; other < designs; other++)
+                    Check.That(!whole.Pixels.SequenceEqual(ObjectArt.WholeLog(other, isShort).Pixels), $"Logs {design + 1} and {other + 1} differ.");
+            }
+            // Wherever a log lies, its pieces show one design.
+            for (int y = 0; y < 20; y++)
+                for (int x = 0; x < 20; x++)
+                {
+                    int west = ObjectArt.PictureAt(pieces[0], x, y, 0);
+                    for (int i = 1; i < pieces.Length; i++)
+                        Check.Equal(west, ObjectArt.PictureAt(pieces[i], x + i, y, 0), $"The pieces of the log whose west end is at ({x}, {y}) show one design.");
+                }
+        }
+        var used = new HashSet<int>();
+        for (int x = 0; x < 60; x++) used.Add(ObjectArt.PictureAt(Tiles.LogWest, x, 3, 0));
+        Check.Equal(ObjectArt.LogDesigns, used.Count, "Every design of log is used.");
+        Check.Equal(ObjectArt.TreeStumpDesigns, ObjectArt.Designs(Tiles.TreeStump), "A stump has its two designs.");
+        Check.That(!ObjectArt.Paint(Tiles.TreeStump, 0).Colour.Pixels.SequenceEqual(ObjectArt.Paint(Tiles.TreeStump, 1).Colour.Pixels), "Which differ: one is mossy.");
+    }
 }

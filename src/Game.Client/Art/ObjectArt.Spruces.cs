@@ -127,40 +127,4 @@ public static partial class ObjectArt
         PaintSpruce(colour, foot, squat ? 15 : 4 + design * 4, bottom - 4, squat ? 3 : 5 - design, squat ? 13 : 11 + design, frame - 1, squat, salt, young);
         return new Picture(colour, foot, YoungSpruceHeight + 2) { ShadowWidth = 20, ShadowHeight = 8, ShadowTone = Shade };
     }
-
-    /// <summary>
-    /// What a felled tree leaves (decision 0086): a stump, cut level, its top a pale round of rings lit from the upper
-    /// left, bark below with roots into the grass. It stops feet and a shot flies over it. (Its own picture after the
-    /// owner's comes with the logs.)
-    /// </summary>
-    public static Picture TreeStump()
-    {
-        const int width = 22, height = 16;
-        var colour = new PixelCanvas(width, height);
-        Rgba[] b = Palette.Bark;
-        int cx = width / 2;
-        // The bark: a short drum, flaring into roots.
-        for (int y = 5; y < height; y++)
-        {
-            int half = 7 + (y > height - 4 ? y - (height - 4) : 0) + (y == height - 1 ? 1 : 0);
-            for (int x = cx - half; x < cx + half; x++)
-            {
-                if (x < 0 || x >= width) continue;
-                double u = (x + 0.5 - cx) / half;
-                int t = u < -0.75 ? 2 : u < -0.2 ? 3 : u < 0.4 ? 2 : u < 0.8 ? 1 : 0;
-                if (Hash.Below(x, y / 3, 0x57, 7) == 0 && t > 0) t--;
-                colour.SetPixel(x, y, b[t]);
-            }
-        }
-        // The cut: an oval of pale wood with a ring and a heart.
-        for (int y = 0; y < 9; y++)
-            for (int x = 0; x < width; x++)
-            {
-                double nx = (x + 0.5 - cx) / 7.5, ny = (y + 0.5 - 4.5) / 4.2, r = nx * nx + ny * ny;
-                if (r > 1) continue;
-                int t = r > 0.72 ? (nx + ny > 0.2 ? 3 : 4) : r is > 0.3 and < 0.45 ? 4 : r < 0.06 ? 3 : 5;
-                colour.SetPixel(x, y, b[t]);
-            }
-        return new Picture(colour, cx, height) { ShadowWidth = 22, ShadowHeight = 7, ShadowTone = Shade };
-    }
 }

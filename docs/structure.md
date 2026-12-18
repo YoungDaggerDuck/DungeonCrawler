@@ -235,6 +235,9 @@ The painter gives back each pixel's tone, which is what tests measure a crown by
 meadow's other trees, its bushes) use the same painters with numbers of their own; a fern is blades by slopes, as broad
 across their own line as anywhere, and what lies flat in the grass (pebbles, mushrooms, a leaf clump, stubble) is a
 handful of pixels by a hash, in tones of `TerrainPainter.FlatRamps` alone (`ObjectArt.Undergrowth.cs`).
+A thing that lies over several tiles is painted whole into one canvas and cut at the tile lines, a kind a piece, each
+piece anchored on its own tile and its design taken from the place of the thing's west end (`ObjectArt.Logs.cs`,
+`TileKind.Piece`, decision 0084).
 Shown by: `src/Game.Client/Art/ObjectArt.Crowns.cs`, `tests/Game/MeadowArtTests.cs`, decision 0078.
 
 ### Baked, and equal to made fresh

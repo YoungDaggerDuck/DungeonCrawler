@@ -147,7 +147,6 @@ public static class ArtLabTests
     // part leaves it when its thing is painted and named in Subjects.Beside.
     static readonly string[] NotYetPainted =
     [
-        "owner-log-a", "owner-log-b",
         "owner-fawn-a", "owner-fawn-b", "owner-fox", "owner-rabbit-brown", "owner-rabbit-white", "owner-bluebird-a", "owner-bluebird-b",
         "owner-butterfly-a", "owner-butterfly-b",
     ];

@@ -238,7 +238,6 @@ public static partial class Subjects
         foreach ((string name, ushort kind) in new[] { ("birch", Tiles.Birch), ("golden-birch", Tiles.GoldenBirch), ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
-        subjects.Add(Shown(new Subject("tree-stump", "creatures", "object", art.Object(Tiles.TreeStump).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
@@ -261,9 +260,12 @@ public static partial class Subjects
             subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
         // What stands in a meadow and at a skywell's water (review 1): each design held to the rules and shown.
         foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn,
-            Tiles.Flowers, Tiles.WhiteFlowers, Tiles.PinkFlowers, Tiles.VioletFlowers, Tiles.MagentaFlowers, Tiles.PeachFlowers, Tiles.BlueSpikes, Tiles.FlowerStems })
+            Tiles.Flowers, Tiles.WhiteFlowers, Tiles.PinkFlowers, Tiles.VioletFlowers, Tiles.MagentaFlowers, Tiles.PeachFlowers, Tiles.BlueSpikes, Tiles.FlowerStems, Tiles.TreeStump })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
+        // A fallen log, whole, as it lies over its tiles (decision 0084): each design held to the rules and shown.
+        for (int design = 0; design < ObjectArt.LogDesigns + ObjectArt.ShortLogDesigns; design++)
+            subjects.Add(Shown(new Subject($"log-{design + 1}", "creatures", "object", ObjectArt.WholeLog(design < ObjectArt.LogDesigns ? design : design - ObjectArt.LogDesigns, design >= ObjectArt.LogDesigns)) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });

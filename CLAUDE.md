@@ -47,8 +47,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
   drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
   nature and a generator a line; versions 80 to 99), 0086 (what grows is in the
-  grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck) and 0087
-  (a flower's colour is its kind).
+  grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck), 0087
+  (a flower's colour is its kind) and 0084 (a fallen log lies over three tiles and is taken whole).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -389,7 +389,10 @@ files that show them. A new pattern is written into it in the same pull request.
   `mushroom` and leave `mushroom-spawn`, which fruits in 6 to 10; pebbles (one stone) and a leaf clump are picked up
   for good; a bush is cut with a pick to a `cut-bush` (it stops feet as a bush does), a bush again in 8 to 14 minutes,
   and cut twice is gone; a boulder, now low (a shot flies over it), is broken by a stone pick alone for 2 to 4 stone.
-  Stubble or spawn cleared is gone for good. What a thing leaves stops feet as it did but may be lower. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
+  Stubble or spawn cleared is gone for good. **A fallen log is a row of pieces** (decision 0084: `log-west`,
+  `log-middle`, `log-east`, `log-short-west`, `log-short-east`; `TileKind.Piece` says how far west its log's west end
+  is), painted whole and cut (`ObjectArt.WholeLog`), and the stroke that breaks one piece takes them all
+  (`Digging.TakeTheRest`). What a thing leaves stops feet as it did but may be lower. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
   never traps a body nor opens or closes a way; and where what a strike leaves blocks, its drop bursts at the striker's
   feet (`Digging.Strike`'s `striker`), never inside what stands.
 - **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers of each colour and their

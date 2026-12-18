@@ -56,6 +56,8 @@ public static partial class Subjects
         ("owner-boulders", Tiles.Boulder, 2),
         ("owner-boulders-mossy", Tiles.Boulder, 3),
         ("owner-mushrooms", Tiles.Mushrooms, 1),
+        ("owner-log-a", Tiles.LogWest, 0),
+        ("owner-log-b", Tiles.LogShortWest, 1),
         ("owner-flowers-yellow", Tiles.Flowers, 1),
         ("owner-flowers-white", Tiles.WhiteFlowers, 2),
         ("owner-flowers-pink", Tiles.PinkFlowers, 0),
@@ -63,6 +65,12 @@ public static partial class Subjects
         ("owner-flowers-peach", Tiles.PeachFlowers, 4),
         ("owner-flowers-blue", Tiles.BlueSpikes, 0),
     ];
+
+    // The picture of a design of a kind as it is set beside the owner's: a log whole, as it lies over its tiles, where the
+    // kind is a log's west piece; any other thing as the game draws it.
+    static Picture ThingOf(ushort kind, int design, ArtLibrary art) => kind is Tiles.LogWest or Tiles.LogShortWest
+        ? new Picture(ObjectArt.WholeLog(design, kind == Tiles.LogShortWest), (kind == Tiles.LogShortWest ? ObjectArt.ShortLogWidth : ObjectArt.LogWidth) / 2, ObjectArt.LogHeight)
+        : art.Object(kind, PictureOf(kind, design));
 
     // The number of the picture of a design of a kind, unmirrored, in its middle frame if it has frames of sway.
     static int PictureOf(ushort kind, int design) =>
@@ -121,7 +129,7 @@ public static partial class Subjects
             (string _, ushort kind, int design) = Beside.FirstOrDefault(b => b.Part == part.Name);
             if (kind == Tiles.None) continue;
             int[] foot = part.Marks.TryGetValue("foot", out int[]? given) ? given : [part.Picture.Width / 2, part.Picture.Height - 3];
-            (PixelCanvas setting, PixelCanvas shape) = InSetting(name, art.Object(kind, PictureOf(kind, design)), art, part.Picture.Width, part.Picture.Height, foot[0], foot[1]);
+            (PixelCanvas setting, PixelCanvas shape) = InSetting(name, ThingOf(kind, design, art), art, part.Picture.Width, part.Picture.Height, foot[0], foot[1]);
             subjects.Add(new Subject(name, "owner", "owner-thing", setting) { Ours = true, Lit = Under(setting, MeanDay), Shape = shape, Against = part.Name });
         }
         subjects.Add(new Subject("meadow-screen", "owner", "owner-scene", MeadowScreen(art)) { Ours = true, Exact = false });
@@ -140,7 +148,7 @@ public static partial class Subjects
         if (kind == Tiles.None) return designs;
         for (int design = 0; design < ObjectArt.Designs(kind); design++)
         {
-            Picture thing = art.Object(kind, PictureOf(kind, design));
+            Picture thing = ThingOf(kind, design, art);
             (PixelCanvas setting, _) = InSetting($"{part}-{design}", thing, art, thing.Width + 12, thing.Height + 10, 6 + thing.OriginX, thing.Height + 3);
             designs.Add(Under(setting, MeanDay));
         }

@@ -99,10 +99,12 @@ are after steps 3, 6, 12 and 15, and the end.
 - **Step 9, flowers** (decision 0087): a colour is a kind (`Tiles.FlowerKinds`, with `StemKinds`), a clump five to
   seven blooms laid by rule, `blue-spikes`; nothing mirrored. Not `BloomOf`: a group strewn of one kind is a patch of
   one colour. Strewn at step 11.
+- **Step 10, logs and stumps** (decision 0084): five kinds of piece, `TileKind.Piece`, `Digging.TakeTheRest`;
+  `ObjectArt.Logs.cs`; the stump's second design. Strewn at step 11.
 
 ## Next
 
-Steps 10 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
+Steps 11 to 18 of the plan, in order, with decision 0086 folded into each kind as it is built.
 
 ## Figures written down
 

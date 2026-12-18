@@ -110,7 +110,26 @@ public sealed class Digging
         (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
             s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
+        if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;
+    }
+
+    // The other pieces of a thing that lies over several tiles in a row (a fallen log), one of which has just broken:
+    // from its west end, each tile whose piece counts on from the last goes too, with its drop at its own middle (what
+    // is left blocks nothing), and what it had been struck is forgotten.
+    void TakeTheRest(TileLayer layer, int west, int y, int broken)
+    {
+        for (int i = 0; ; i++)
+        {
+            int x = west + i;
+            if (x == broken) continue;
+            TileKind piece = Tiles.Of(s.World.GetTile(layer, x, y));
+            if (piece.Piece != i) return;
+            s.World.SetTile(layer, x, y, Tiles.None);
+            struck.Remove((layer, x, y));
+            if (Items.Named(piece.Drops) is { } item && piece.DropCount > 0)
+                s.Drops.Burst(item.Id, Luck.Count(s.Random, piece.DropCount, Math.Max(piece.DropCount, piece.DropsUpTo)), (x + 0.5) * World.TS, (y + 0.5) * World.TS);
+        }
     }
 
     /// <summary>One tick: what has gone five seconds without a strike is whole again.</summary>

@@ -78,4 +78,11 @@ public sealed record TileKind
     /// 0066). "" for nothing. What it leaves comes back to what was taken if the growth table says so.
     /// </summary>
     public string Leaves { get; init; } = "";
+
+    /// <summary>
+    /// For a piece of a thing that lies over several tiles in a row (a fallen log, decision 0084): how many tiles west
+    /// of this piece the thing's west end is. −1, the default, for a thing of one tile. The pieces of one thing are the
+    /// run of tiles from its west end whose pieces count 0, 1, 2…; the stroke that breaks one takes them all.
+    /// </summary>
+    public int Piece { get; init; } = -1;
 }

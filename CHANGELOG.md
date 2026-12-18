@@ -53,6 +53,9 @@ What each change added, newest first. Kept up to date with each change.
   one colour, and each colour is a kind of its own (yellow, white, pink, violet, magenta, peach) with stems of its own,
   so a patch is one colour and what is picked flowers again the colour it was; `blue-spikes` stand. Nothing is
   mirrored any more. Strewn in patches at step 11.
+- **Fallen logs and a second stump** (step 10, decision 0084): a log lies over three tiles, or two, each tile a piece of
+  its own kind; it is painted whole and cut, so the pieces meet; a pick breaks it, and the stroke that breaks one piece
+  takes the whole log, two wood a piece. Three designs and two short ones; the stump has a mossy second design.
 
 ### Milestone 16: natural places (built; in review)
 

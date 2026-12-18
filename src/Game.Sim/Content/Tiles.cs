@@ -97,6 +97,11 @@ public static class Tiles
     public const ushort MagentaStems = 65;
     public const ushort PeachStems = 66;
     public const ushort SpikeStems = 67;
+    public const ushort LogWest = 68;
+    public const ushort LogMiddle = 69;
+    public const ushort LogEast = 70;
+    public const ushort LogShortEast = 71;
+    public const ushort LogShortWest = 72;
 
     /// <summary>
     /// The kinds of flowers, each of one colour (decision 0087): yellow (`flowers`, the first there was), white, pink,
@@ -238,6 +243,13 @@ public static class Tiles
         new() { Id = MagentaStems, Name = "flower-stems-magenta", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = PeachStems, Name = "flower-stems-peach", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = SpikeStems, Name = "spike-stems", Title = "Spike stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        // A fallen log (decision 0084): three tiles in a row, or two for a short one, each piece stopping feet and
+        // letting a shot over. A pick breaks it; the stroke that breaks one piece takes the whole log, two wood a piece.
+        new() { Id = LogWest, Name = "log-west", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 0 },
+        new() { Id = LogMiddle, Name = "log-middle", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 1 },
+        new() { Id = LogEast, Name = "log-east", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 2 },
+        new() { Id = LogShortEast, Name = "log-short-east", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 1 },
+        new() { Id = LogShortWest, Name = "log-short-west", Title = "Fallen log", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 200, Threshold = TreeThreshold, Drops = "wood", DropCount = 2, Piece = 0 },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
