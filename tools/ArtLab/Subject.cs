@@ -26,8 +26,30 @@ public sealed record Subject(string Name, string Group, string Kind, PixelCanvas
     /// <summary>Measures that are taken and shown for this subject but not scored: where it is meant to differ from the references.</summary>
     public string[] Unscored { get; init; } = [];
 
-    /// <summary>Rows or columns some measures need pointed out: "face" and "floor" rows, each as first and last.</summary>
+    /// <summary>
+    /// Rows or columns some measures need pointed out: "face" and "floor" rows, each as first and last; for a thing of
+    /// the owner's own pictures, "foot", where it meets the ground, across and down.
+    /// </summary>
     public IReadOnlyDictionary<string, int[]> Marks { get; init; } = new Dictionary<string, int[]>();
+
+    /// <summary>
+    /// For ours: the part of the owner's own pictures this is set beside and matched against (Matches.cs, decision
+    /// 0077), or nothing. Only a part of a picture that may be followed closely may be named: the lab refuses any other.
+    /// </summary>
+    public string? Against { get; init; }
+
+    /// <summary>
+    /// Where the thing is in the picture, for a thing in its setting: a picture of the same size, a pixel there wherever
+    /// the thing is. Ours is the thing's own pixels; a reference part's is its mask, drawn by hand (parts.json). Nothing
+    /// where it is not known, and then no shape is compared.
+    /// </summary>
+    public PixelCanvas? Shape { get; init; }
+
+    /// <summary>For a reference part: true if it is of the owner's own art, which may be followed closely (references.json).</summary>
+    public bool MayBeFollowedClosely { get; init; }
+
+    /// <summary>For a reference part: the matches that are shown for it and not scored (parts.json, "shown").</summary>
+    public string[] ShownOnly { get; init; } = [];
 
     public override string ToString() => $"{Group}/{Name}";
 }

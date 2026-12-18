@@ -63,7 +63,7 @@ public sealed class Scene(ArtLibrary art)
                 // pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
                 X = PlayerX, Y = PlayerY + player.Body.HalfH,
                 H = player.Striding && player.Stride >= 0.5 ? 1 : 0,
-                Order = 4, ShadowWidth = 10,
+                Order = WorldRenderer.PlayerOrder, ShadowWidth = 10,
             });
         }
 
@@ -73,7 +73,8 @@ public sealed class Scene(ArtLibrary art)
             if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) continue;
             // Its frame and how high it is drawn are the clock's (CreatureArt): a motewing's wings beat as it hovers, a
             // mudhop hops while it moves.
-            int frame = CreatureArt.FrameAt(mob.Kind.Id, session.Clock, mob.Id);
+            bool moving = mob.Body.X != mob.PreviousX || mob.Body.Y != mob.PreviousY;
+            int frame = CreatureArt.FrameAt(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing);
             Picture picture = mob.Heading switch
             {
                 Heading.South => art.Creature(mob.Kind.Id, Facing.Front, frame: frame),
@@ -81,16 +82,26 @@ public sealed class Scene(ArtLibrary art)
                 Heading.East => art.Creature(mob.Kind.Id, Facing.Side, frame: frame),
                 _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true, frame: frame),
             };
-            bool moving = mob.Body.X != mob.PreviousX || mob.Body.Y != mob.PreviousY;
             bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
+            double feetY = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH;
+            double lift = mob.WindingUp ? 3 : CreatureArt.Lift(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing, mob.Kind.FleeFor - mob.WanderLeft, mob.WanderLeft);
+            int shadow = picture.ShadowWidth;
+            // A bird sits on things (decision 0083): standing still on a tile that holds something low, it is drawn on
+            // that thing's top, wherever in the tile it stopped, and in front of it, with no shadow on the ground.
+            if (!moving && !mob.Fleeing && CreatureArt.Perches(mob.Kind.Id))
+            {
+                int tx = Num.FloorToInt(mob.Body.X / World.TS), ty = Num.FloorToInt(mob.Body.Y / World.TS);
+                int perch = ObjectArt.PerchHeight(session.World.GetTile(TileLayer.Object, tx, ty));
+                if (perch > 0) (feetY, lift, shadow) = ((ty + 1) * World.TS + 1, perch + 1, 0);
+            }
             Movers.Add(new Mover
             {
                 Picture = flash ? art.Flash(picture.Colour) : picture.Colour, Glow = flash ? art.Flash(picture.Colour) : picture.Glow,
                 OriginX = picture.OriginX, OriginY = picture.OriginY,
-                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH,
+                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY,
                 // It rears up as it winds up for a blow: the warning.
-                H = mob.WindingUp ? 3 : CreatureArt.Lift(mob.Kind.Id, session.Clock, mob.Id, moving),
-                Order = 3, Id = mob.Id, ShadowWidth = picture.ShadowWidth,
+                H = lift,
+                Order = 3, Id = mob.Id, ShadowWidth = shadow,
             });
         }
 

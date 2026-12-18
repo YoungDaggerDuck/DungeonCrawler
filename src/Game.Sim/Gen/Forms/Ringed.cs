@@ -22,12 +22,12 @@
 //      two as near), and the '?' beyond it becomes '+'. From the door inwards, the tiles of a band that is a wall
 //      become 'G' (the way in is cut through); the first tile feet stand on becomes '@' for the first door, 'G' for a
 //      second. The place's floor, which G, @ and + lie on, is the outermost band feet stand on (StructureRules).
-//   5. Strewn, in table order, over its band's tiles in reading order: with OneIn, a roll for every tile of the band,
-//      used or not; with a count, each thing given up to Tries tiles drawn among the band's. Never on '@', on a way in
-//      or on the tile inside a door; no two of a line nearer than its Apart, across or down. And what blocks never
-//      cuts the walk: before a thing that blocks is written, the tiles feet stand on are flooded from '@', four ways,
-//      with that tile taken out, and if any is not reached the tile is given up. So every bank and every glade between
-//      trees is walked to from the door, by construction.
+//   4b. A pool (decision 0081), if the rule has one: a wide shallow water inside a band, from a generator of its own
+//      made from the place's nature, laid before anything is strewn so that what is strewn keeps off it or by it.
+//   5. Strewn, by rules of nature (decision 0080; Strewing.cs): the place draws one number more, its nature, and each
+//      line of its rule strews from a generator of its own made from it. Never on '@', on a way in or on the tile inside
+//      a door; and what blocks never cuts the walk from '@' (the guard), so every bank and every glade between trees is
+//      walked to from the door, by construction.
 
 using Engine;
 using Game.Content;
@@ -107,8 +107,6 @@ public static class Ringed
                     Math.Min(distance[at + width + 1] + Corner, distance[at + width - 1] + Corner)));
                 depth[at] = (distance[at] + 1) / Straight;
             }
-        var queue = new int[width * height];
-
         // Each tile's band, joined where two of a band meet only at their corners; and its letter.
         RingBand[] bands = rule.Bands;
         var band = new int[width * height];
@@ -193,87 +191,22 @@ public static class Ringed
             }
         }
 
-        // 5. What is strewn, line by line, with the guard on what blocks.
-        int standable = 0;
+        // 5. What is strewn (Strewing.cs): the place draws one number, its nature, and every line draws from a generator
+        // of its own made from it. So the structure's generator has given exactly one number more, whatever is strewn.
+        int nature = unchecked((int)random.NextUInt());
+        var deepInBand = new int[width * height];
         for (int at = 0; at < inside.Length; at++)
-            if (inside[at] && Of(letters[at]).Stands) standable++;
-        var seen = new int[width * height];
-        int stamp = 0;
-        var put = new List<int>();
-        foreach (RingStrewn strewn in rule.Strewn)
         {
-            int on = Array.FindIndex(bands, b => b.Letter == strewn.On);
-            var tiles = new List<int>();
-            for (int at = 0; at < inside.Length; at++)
-                if (band[at] == on) tiles.Add(at);
-            bool blocks = !Of(strewn.Letter).Stands && Of(bands[on].Letter).Stands;
-            put.Clear();
-
-            bool Free(int at)
-            {
-                if (reserved[at] || letters[at] != bands[on].Letter) return false;
-                int ax = at % width, ay = at / width;
-                foreach (int other in put)
-                    if (Math.Max(Math.Abs(other % width - ax), Math.Abs(other / width - ay)) < strewn.Apart) return false;
-                return true;
-            }
-            bool Keeps(int at, ref int visits, ref int flooded)
-            {
-                if (!blocks) return true;
-                flooded++;
-                if (++stamp == int.MaxValue)
-                {
-                    Array.Clear(seen);
-                    stamp = 1;
-                }
-                // The tiles feet stand on, flooded from '@' four ways with this one taken out: every one is reached.
-                int qh = 0, qt = 0, reached = 1;
-                seen[go] = stamp;
-                seen[at] = stamp;
-                queue[qt++] = go;
-                while (qh < qt)
-                {
-                    int here = queue[qh++];
-                    visits++;
-                    foreach (int next in (ReadOnlySpan<int>)[here + 1, here - 1, here + width, here - width])
-                    {
-                        if (seen[next] == stamp || !inside[next] || !Of(letters[next]).Stands) continue;
-                        seen[next] = stamp;
-                        queue[qt++] = next;
-                        reached++;
-                    }
-                }
-                return reached == standable - 1;
-            }
-            void Strew(int at)
-            {
-                letters[at] = strewn.Letter;
-                put.Add(at);
-                if (blocks) standable--;
-            }
-
-            if (strewn.OneIn > 0)
-            {
-                foreach (int at in tiles)
-                {
-                    bool roll = random.Below(strewn.OneIn) == 0;
-                    if (!roll || (strewn.Most > 0 && put.Count >= strewn.Most) || !Free(at) || !Keeps(at, ref visited, ref floods)) continue;
-                    Strew(at);
-                }
-            }
-            else
-            {
-                int count = random.Between(strewn.Least, strewn.Most);
-                for (int k = 0; k < count; k++)
-                    for (int t = 0; t < Tries; t++)
-                    {
-                        int at = tiles[random.Below(tiles.Count)];
-                        if (!Free(at) || !Keeps(at, ref visited, ref floods)) continue;
-                        Strew(at);
-                        break;
-                    }
-            }
+            if (band[at] < 0) continue;
+            int over = 0;
+            for (int k = 0; k < band[at]; k++) over += bands[k].Deep;
+            deepInBand[at] = Math.Max(1, depth[at] - over);
         }
+        if (rule.Pool is { } pool) visited += Pool(pool, new Mulberry32(Hash.Mix(nature, Parts.Pool)), width, height, inside, band, deepInBand, letters, reserved, go, Of);
+        var strewing = new Strewing(kind, width, height, inside, band, deepInBand, letters, reserved, go, Of);
+        strewing.Run(nature);
+        visited += strewing.Visited;
+        floods += strewing.Floods;
 
         var rows = new string[height];
         var row = new char[width];
@@ -285,15 +218,117 @@ public static class Ringed
         return rows;
     }
 
-    // What a letter of a ringed place is to feet: a wall, ground no feet stand on, or something that blocks on it.
-    readonly record struct Footing(bool Wall, bool Stands);
+    /// <summary>How many places for its middle a pool is given, the first that will do taken.</summary>
+    public const int PoolTries = 8;
+
+    // 4b. The pool (decision 0081), from its own generator, every number drawn before anything is decided: whether there
+    // is one, its lobes (how many, each one's radius and step), and PoolTries picks of its middle among the tiles of its
+    // band deep enough for it. Its tiles are the lobes' squashed discs, each laid again a tile further down (so a lobe
+    // has an even number of rows and its end is two tiles high: with three rows it ended in a spike of water a tile
+    // wide, and with that given back as a band's spur is, it was a rectangle). A place for it will do if every
+    // tile is bare ground of its band, not reserved for a way in, and deeper in the band than Inset; and it is kept only
+    // if the walk from '@' still reaches every tile feet stand on. It gives back how many tiles it looked at.
+    static int Pool(RingPool pool, Mulberry32 random, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Footing> of)
+    {
+        bool wanted = random.Below(pool.Of) < pool.In;
+        int n = random.Between(pool.LobesLeast, pool.LobesMost);
+        var lobes = new (int X, int Y, int Radius)[pool.LobesMost];
+        int along = 0;
+        for (int i = 0; i < lobes.Length; i++)
+        {
+            int aside = random.Between(-pool.Strays, pool.Strays);
+            lobes[i] = (along, i == 0 ? 0 : aside, random.Between(pool.Smallest, pool.Largest));
+            along += random.Between(pool.StepLeast, pool.StepMost);
+        }
+        var picks = new uint[PoolTries];
+        for (int i = 0; i < PoolTries; i++) picks[i] = random.NextUInt();
+        if (!wanted) return 0;
+
+        // Its shape, about its first lobe's middle: the lobes' squashed discs.
+        int reach = 0, most = 0;
+        for (int i = 0; i < n; i++) (reach, most) = (Math.Max(reach, lobes[i].X + lobes[i].Radius), Math.Max(most, lobes[i].Radius));
+        most += pool.Strays;
+        int left = lobes[0].Radius, shapeWide = left + reach + 1, shapeHigh = 2 * most + 1 + pool.Deepened;
+        var shape = new bool[shapeWide * shapeHigh];
+        for (int i = 0; i < n; i++)
+        {
+            (int mx, int my, int r) = lobes[i];
+            int bound = (2 * r + 1) * (2 * r + 1);
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    int sx = left + mx + dx, sy = most + my + dy;
+                    if (4 * dx * dx + pool.Squash * pool.Squash * dy * dy >= bound || sx < 0 || sx >= shapeWide) continue;
+                    for (int again = 0; again <= pool.Deepened; again++)
+                        if (sy + again >= 0 && sy + again < shapeHigh) shape[(sy + again) * shapeWide + sx] = true;
+                }
+        }
+
+        // Where its middle may be: the tiles of its band deep enough that a pool could lie there at all.
+        int on = -1, visited = inside.Length;
+        var middles = new List<int>();
+        for (int at = 0; at < inside.Length; at++)
+        {
+            if (band[at] < 0 || letters[at] != pool.On) continue;
+            on = band[at];
+            if (deepInBand[at] > pool.Inset + 1) middles.Add(at);
+        }
+        if (middles.Count == 0) return visited;
+        foreach (uint pick in picks)
+        {
+            int middle = middles[(int)(pick % (uint)middles.Count)], mx = middle % width - left, my = middle / width - most;
+            bool fits = true;
+            for (int y = 0; y < shapeHigh && fits; y++)
+                for (int x = 0; x < shapeWide && fits; x++)
+                {
+                    if (!shape[y * shapeWide + x]) continue;
+                    int tx = mx + x, ty = my + y, at = ty * width + tx;
+                    fits = tx > 0 && ty > 0 && tx < width - 1 && ty < height - 1 && band[at] == on && letters[at] == pool.On && !reserved[at] && deepInBand[at] > pool.Inset;
+                }
+            visited += shape.Length;
+            if (!fits) continue;
+            for (int y = 0; y < shapeHigh; y++)
+                for (int x = 0; x < shapeWide; x++)
+                    if (shape[y * shapeWide + x]) letters[(my + y) * width + mx + x] = pool.Letter;
+            // The proof that it cuts no walk: every tile feet stand on is still reached from '@'. A pool well inside its
+            // band is no island and parts nothing, so this holds; were it ever not to, the pool is given up whole.
+            int standable = 0, reached = 1, head = 0;
+            var seen = new bool[inside.Length];
+            var queue = new List<int> { go };
+            seen[go] = true;
+            for (int at = 0; at < inside.Length; at++)
+                if (inside[at] && of(letters[at]).Stands) standable++;
+            while (head < queue.Count)
+            {
+                int here = queue[head++];
+                foreach (int next in (ReadOnlySpan<int>)[here + 1, here - 1, here + width, here - width])
+                {
+                    if (seen[next] || !inside[next] || !of(letters[next]).Stands) continue;
+                    seen[next] = true;
+                    queue.Add(next);
+                    reached++;
+                }
+            }
+            visited += 2 * inside.Length;
+            if (reached == standable) return visited;
+            for (int y = 0; y < shapeHigh; y++)
+                for (int x = 0; x < shapeWide; x++)
+                    if (shape[y * shapeWide + x]) letters[(my + y) * width + mx + x] = pool.On;
+            return visited;
+        }
+        return visited;
+    }
+
+    /// <summary>What a letter of a ringed place is to feet: a wall, ground feet stand on with nothing in the way, or water (ground that is an edge).</summary>
+    internal readonly record struct Footing(bool Wall, bool Stands, bool Water);
 
     static Footing Footed(char letter, StructureLetter[] legend)
     {
-        if (letter is Letters.Ground or Letters.Go or Letters.Door) return new Footing(false, true);
+        if (letter is Letters.Ground or Letters.Go or Letters.Door) return new Footing(false, true, false);
+        if (letter == Letters.Keep) return new Footing(false, false, false);
         (ushort ground, ushort wall, ushort obj) = Letters.Lay(letter, null, legend)!.Value;
         bool blocks = obj != Tiles.None && Tiles.Of(obj).Blocks;
-        return new Footing(wall != Tiles.None, wall == Tiles.None && !Tiles.NoFooting(ground) && !blocks);
+        return new Footing(wall != Tiles.None, wall == Tiles.None && !Tiles.NoFooting(ground) && !blocks, wall == Tiles.None && ground != Tiles.None && Tiles.IsEdge[ground]);
     }
 
     /// <summary>The band a depth falls in: band k spans the depths after the bands before it, the last everything deeper.</summary>

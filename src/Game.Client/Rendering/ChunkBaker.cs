@@ -73,6 +73,6 @@ public static class ChunkBaker
         return true;
     }
 
-    /// <summary>True for one rim tile of an opening in three, by a hash of its place: where a ray falls (decision 0072).</summary>
-    public static bool HasRay(int x, int y) => Hash.Below(x, y, 0x5A7A, 3) == 0;
+    /// <summary>True for one rim tile of an opening in two, by a hash of its place: where a ray falls (decisions 0072 and 0085; it was one in three).</summary>
+    public static bool HasRay(int x, int y) => Hash.Below(x, y, 0x5A7A, 2) == 0;
 }

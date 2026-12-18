@@ -41,7 +41,13 @@ public static partial class Subjects
     /// <summary>The measured parts of the reference pictures, as parts.json lists them.</summary>
     public static List<Subject> References()
     {
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(PathOf("docs", "art", "references", "parts.json")));
+        string folder = PathOf("docs", "art", "references");
+        // The pictures that may be followed closely: the owner's own (references.json, decision 0077).
+        using JsonDocument manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "references.json")));
+        var followed = manifest.RootElement.GetProperty("pictures").EnumerateArray()
+            .Where(p => p.TryGetProperty("mayBeFollowedClosely", out JsonElement may) && may.GetBoolean())
+            .Select(p => p.GetProperty("file").GetString()!).ToHashSet();
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "parts.json")));
         var subjects = new List<Subject>();
         foreach (JsonElement part in document.RootElement.GetProperty("parts").EnumerateArray())
         {
@@ -50,11 +56,15 @@ public static partial class Subjects
             if (part.TryGetProperty("marks", out JsonElement given))
                 foreach (JsonProperty mark in given.EnumerateObject())
                     marks[mark.Name] = [.. mark.Value.EnumerateArray().Select(v => v.GetInt32())];
+            string mask = Path.Combine(folder, "parts", name + ".mask.png");
             subjects.Add(new Subject(name, part.GetProperty("group").GetString()!, part.GetProperty("kind").GetString()!,
-                Png.Read(PathOf("docs", "art", "references", "parts", name + ".png")))
+                Png.Read(Path.Combine(folder, "parts", name + ".png")))
             {
                 Exact = part.TryGetProperty("exact", out JsonElement exact) && exact.GetBoolean(),
                 Marks = marks,
+                MayBeFollowedClosely = followed.Contains(part.GetProperty("picture").GetString()!),
+                Shape = part.TryGetProperty("mask", out _) ? Png.Read(mask) : null,
+                ShownOnly = part.TryGetProperty("shown", out JsonElement shown) ? [.. shown.EnumerateArray().Select(v => v.GetString()!)] : [],
             });
         }
         return subjects;
@@ -206,24 +216,29 @@ public static partial class Subjects
         // and of lone pixels, which a JPEG's noise makes meaningless. Silt, petalfall, both waters (the pond's lies in the
         // dark, and the skywell's spring holds the sky, unlike the one dark forest pool of the references), the bare tree
         // and the greatfern are shown.
-        subjects.Add(Outdoors("floor-grass", "grass", Floor('^')));
+        // Since milestone 17 grass and the meadow's tree follow the owner's own pictures (decision 0077): where those
+        // and references 02, 05 and 09 differ about a meadow, the owner's win. So both are shown here and scored in the
+        // group 'owner' (Subjects.Owner.cs).
+        subjects.Add(Shown(Outdoors("floor-grass", "grass", Floor('^'))));
         subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\''))));
         subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-'))));
         subjects.Add(Shown(Outdoors("water-still", "water", Floor('~'))));
         subjects.Add(Shown(Outdoors("water-spring", "water", Floor('='))));
+        subjects.Add(Shown(Outdoors("water-pool", "water", Floor('&'))));
         for (int design = 0; design < ObjectArt.TreeDesigns; design++)
             subjects.Add(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design * ObjectArt.SwayFrames + 1).Colour)
             {
                 Ours = true, Unscored = ["colours", "orphans"],
             });
         subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
-        // The meadow's lone tree in leaf, measured against reference 09's green trees (tree-green), but for the count of
-        // colours and lone pixels (a JPEG's noise); and the greatfern, held to the rules and shown (review 1, M2).
-        for (int design = 0; design < ObjectArt.TreeDesigns; design++)
-            subjects.Add(new Subject($"tree-leaf-{design + 1}", "terrain", "tree", art.Object(Tiles.LeafTree, design * ObjectArt.SwayFrames + 1).Colour)
-            {
-                Ours = true, Unscored = ["colours", "orphans"],
-            });
+        // The meadow's tree in leaf, held to the rules and shown (it is scored beside the owner's own, above); and the
+        // greatfern, held to the rules and shown (review 1, M2).
+        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
+            subjects.Add(Shown(new Subject($"tree-leaf-{design + 1}", "terrain", "tree", art.Object(Tiles.LeafTree, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
+        // The meadow's other trees and what a felled one leaves: held to the rules and shown, scored beside the owner's.
+        foreach ((string name, ushort kind) in new[] { ("birch", Tiles.Birch), ("golden-birch", Tiles.GoldenBirch), ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+                subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
@@ -242,12 +257,16 @@ public static partial class Subjects
         subjects.Add(Shown(new Subject("moss-sprout", "creatures", "object", art.Object(Tiles.MossSprout).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("moss-clump", "creatures", "object", art.Object(Tiles.MossClump).Colour) { Ours = true }));
         // What grows in natural places (decision 0076): held to the rules and shown, for the owner to judge.
-        foreach (ushort kind in new[] { Tiles.Flowers, Tiles.FlowerStems, Tiles.Reeds, Tiles.PaleLily })
+        foreach (ushort kind in new[] { Tiles.Reeds, Tiles.PaleLily, Tiles.SpikeStems })
             subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
         // What stands in a meadow and at a skywell's water (review 1): each design held to the rules and shown.
-        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf })
+        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn,
+            Tiles.Flowers, Tiles.WhiteFlowers, Tiles.PinkFlowers, Tiles.VioletFlowers, Tiles.MagentaFlowers, Tiles.PeachFlowers, Tiles.BlueSpikes, Tiles.FlowerStems, Tiles.TreeStump, Tiles.LilyPads, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.AmberCaps })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
+        // A fallen log, whole, as it lies over its tiles (decision 0084): each design held to the rules and shown.
+        for (int design = 0; design < ObjectArt.LogDesigns + ObjectArt.ShortLogDesigns; design++)
+            subjects.Add(Shown(new Subject($"log-{design + 1}", "creatures", "object", ObjectArt.WholeLog(design < ObjectArt.LogDesigns ? design : design - ObjectArt.LogDesigns, design >= ObjectArt.LogDesigns)) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });
@@ -265,6 +284,7 @@ public static partial class Subjects
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
         subjects.AddRange(Interface(art));
+        subjects.AddRange(Owner(art, References()));
         return subjects;
     }
 

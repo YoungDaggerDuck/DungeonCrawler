@@ -60,6 +60,10 @@ public static class ArtTests
     {
         // A field of one ground, and the same field with every other tile in a chessboard its open-air kind (decision
         // 0072): the same pixels, grain, patches and details and all. With the salt of each tile's own kind, they differ.
+        // Grass and grass under the sky are unlike in one thing, how much bare earth shows through (decision 0079): a
+        // patch of earth is there or not by the tile its middle lies in. So for grass every pixel that differs is one of
+        // a patch of earth, or of the grass at its very edge, in one field or the other; clover, blotches, grain
+        // and details are the same pixels.
         foreach ((ushort ground, ushort sky) in new[] { (Tiles.Grass, Tiles.SkyGrass), (Tiles.Silt, Tiles.SkySilt) })
         {
             Check.Equal(ground, TerrainLooks.Material(sky), $"{Tiles.Of(sky).Name} is of the material of {Tiles.Of(ground).Name}.");
@@ -78,18 +82,28 @@ public static class ArtTests
             var b = new PixelCanvas(24 * Look.TS, 24 * Look.TS);
             TerrainPainter.PaintGround(one, a, 4, 4, 4, 4, 27, 27);
             TerrainPainter.PaintGround(both, b, 4, 4, 4, 4, 27, 27);
-            int differ = 0;
+            GroundLook look = TerrainLooks.Ground(ground);
+            // Where a patch of either grass would lie, asked of the painter itself: a pixel is not excused for being of
+            // a tone that earth's edge shares with plain grass (review 1, N8).
+            int differ = 0, earth = 0;
             for (int i = 0; i < a.Pixels.Length; i++)
-                if (a.Pixels[i] != b.Pixels[i]) differ++;
-            Check.Equal(0, differ, $"A field of {Tiles.Of(ground).Name} half of it under the sky is painted as one of {Tiles.Of(ground).Name} alone.");
+            {
+                if (a.Pixels[i] == b.Pixels[i]) continue;
+                differ++;
+                int wx = 4 * Look.TS + i % a.Width, wy = 4 * Look.TS + i / a.Width;
+                if (TerrainPainter.EarthOrItsEdgeAt(ground, wx, wy) || TerrainPainter.EarthOrItsEdgeAt(sky, wx, wy)) earth++;
+            }
+            Check.Equal(earth, differ, $"A field of {Tiles.Of(ground).Name} half of it under the sky is painted as one of {Tiles.Of(ground).Name} alone, but for where bare earth shows through one and not the other.");
+            if (look.Bare == 0) Check.Equal(0, differ, $"No earth shows through {Tiles.Of(ground).Name}, so the two fields are the same.");
+            else Check.That(differ > 0 && differ * 12 < a.Pixels.Length, $"Earth shows through one field of {Tiles.Of(ground).Name} where it does not through the other, in a few patches ({differ} pixels of {a.Pixels.Length}).");
         }
     }
 
     [Test]
     public static void NoTwoFlowerTilesSideBySideAreTheSamePicture()
     {
-        // A field of 40 by 40 tiles of flowers: a tile's picture is its design and mirroring by its place, and two side by
-        // side never show the same one (decision 0076). Every design is used, and so is its mirror.
+        // A field of 40 by 40 tiles of flowers: a tile's picture is its design by its place, and two side by side never
+        // show the same one (decision 0076). Every design is used; none is mirrored (decision 0087).
         var used = new HashSet<int>();
         for (int y = -20; y < 20; y++)
             for (int x = -20; x < 20; x++)
@@ -100,7 +114,7 @@ public static class ArtTests
                     $"The flowers at ({x}, {y}) are not the picture of those beside them.");
                 Check.That(ObjectArt.PictureAt(Tiles.FlowerStems, x + 1, y, 0) != ObjectArt.PictureAt(Tiles.FlowerStems, x, y, 0), "Nor their stems.");
             }
-        Check.Equal(ObjectArt.Pictures(Tiles.Flowers), used.Count, "Every design of flowers is used, as it is and mirrored.");
+        Check.Equal(ObjectArt.Pictures(Tiles.Flowers), used.Count, "Every design of flowers is used.");
 
         // Trees are never side by side: each design comes as often as the next over a field (review 1, S5), and a bare
         // tree shows the design the tree in bloom at its place showed.
@@ -121,7 +135,7 @@ public static class ArtTests
         TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 2, 2);
         Picture flower = new ArtLibrary().Object(Tiles.Flowers, ObjectArt.PictureAt(Tiles.Flowers, 1, 1, 0));
         (int sx, int sy) = ObjectArt.FlatSpot(flower);
-        Rgba[][] ramps = [Palette.Leaf, Palette.Bloom, Palette.Bone, Palette.Flame, Palette.Wood];
+        Rgba[][] ramps = TerrainPainter.FlatRamps;
         int stepped = 0;
         for (int v = 0; v < flower.Height; v++)
             for (int u = 0; u < flower.Width; u++)

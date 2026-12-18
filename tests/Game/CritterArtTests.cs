@@ -30,7 +30,8 @@ public static class CritterArtTests
         foreach (CreatureKind creature in Creatures.All.Skip(1))
         {
             int frames = CreatureArt.Frames(creature.Id);
-            Check.Equal(creature.Name == "motewing" ? 2 : 1, frames, $"The {creature.Name} has {frames} frames: the motewing two, for its wings.");
+            int expected = creature.Name switch { "motewing" or "butterfly" or "rabbit" or "white-rabbit" => 2, "fawn" or "fox" or "leaf-creature" => 3, "bluebird" => 4, _ => 1 };
+            Check.Equal(expected, frames, $"The {creature.Name} has {frames} frames: two for wings and for a hop, three for a walk, four for a bird.");
             foreach (Facing facing in Enum.GetValues<Facing>())
                 for (int frame = 0; frame < frames; frame++)
                 {
@@ -50,14 +51,14 @@ public static class CritterArtTests
         }
         // A sheet for the owner: each critter in each facing and frame, on a tile of grass, eight times its size.
         var tiles = new List<PixelCanvas>();
-        foreach (ushort critter in new[] { Creatures.Motewing, Creatures.Mudhop })
+        foreach (ushort critter in Creatures.All.Where(c => c.Critter).Select(c => c.Id))
             foreach (Facing facing in Enum.GetValues<Facing>())
                 for (int frame = 0; frame < CreatureArt.Frames(critter); frame++)
                 {
-                    var tile = new PixelCanvas(12, 12);
+                    var tile = new PixelCanvas(24, 24);
                     tile.Fill(Rgba.Hex("#4f8a3c"));
                     PixelCanvas figure = art.Creature(critter, facing, frame: frame).Colour;
-                    tile.DrawImage(figure, (12 - figure.Width) / 2, 12 - figure.Height - 2);
+                    tile.DrawImage(figure, (24 - figure.Width) / 2, 24 - figure.Height - 2);
                     tiles.Add(Pixels.Enlarged(tile, 8));
                 }
         Repo.SaveShot("places/critters.png", Pixels.Row(8, [.. tiles]));
@@ -67,6 +68,48 @@ public static class CritterArtTests
             PixelCanvas open = art.Creature(Creatures.Motewing, facing).Colour, up = art.Creature(Creatures.Motewing, facing, frame: 1).Colour;
             Check.That(open.Width == up.Width && open.Height == up.Height && Pixels.Hash(open) != Pixels.Hash(up),
                 $"The motewing's two frames are one size and differ: its wings open and beaten up ({facing}).");
+        }
+
+        // The meadow's animals (decision 0083): what walks has two steps that differ from each other and from standing;
+        // a rabbit that moves is stretched and hops no higher than four pixels; a bluebird in flight from the player
+        // shows its wings, up and down, and is over ten pixels up; standing, nothing is lifted but what hovers.
+        foreach (ushort walker in new[] { Creatures.Fawn, Creatures.Fox, Creatures.LeafCreature })
+            foreach (Facing facing in Enum.GetValues<Facing>())
+            {
+                ulong stand = Pixels.Hash(art.Creature(walker, facing).Colour), one = Pixels.Hash(art.Creature(walker, facing, frame: 1).Colour), two = Pixels.Hash(art.Creature(walker, facing, frame: 2).Colour);
+                Check.That(stand != one && one != two && stand != two, $"A {Creatures.Of(walker).Name}'s standing and its two steps differ ({facing}).");
+            }
+        var steps = new HashSet<int>();
+        double highest = 0;
+        for (int t = 0; t < 240; t++)
+        {
+            steps.Add(CreatureArt.FrameAt(Creatures.Fawn, t / 60.0, 3, moving: true));
+            highest = Math.Max(highest, CreatureArt.Lift(Creatures.Rabbit, t / 60.0, 3, moving: true));
+            Check.That(CreatureArt.FrameAt(Creatures.Bluebird, t / 60.0, 3, moving: true, fleeing: true) >= 2, "A bluebird in flight shows its flight frames.");
+        }
+        Check.That(steps.SetEquals([1, 2]), "A fawn walking shows its two steps, turn about.");
+        Check.Equal(0, CreatureArt.FrameAt(Creatures.Fawn, 1.0, 3), "And standing, it stands.");
+        Check.That(highest > 3 && highest <= CreatureArt.RabbitHopHigh, $"A rabbit hops four pixels high at the most ({highest:F1}).");
+        Check.Equal(1, CreatureArt.FrameAt(Creatures.Rabbit, 1.0, 3, moving: true), "And is stretched while it moves.");
+        Check.That(CreatureArt.Lift(Creatures.Bluebird, 1.0, 3, moving: true, fleeing: true) > 10 && CreatureArt.Lift(Creatures.Bluebird, 1.0, 3, moving: false) == 0, "A bluebird in flight is over ten pixels up, and on the ground it stands.");
+        Check.That(CreatureArt.Lift(Creatures.Butterfly, 1.0, 3, moving: false) > 2 && CreatureArt.Lift(Creatures.Fawn, 1.0, 3, moving: true) == 0, "A butterfly hovers; a fawn walks on the ground.");
+
+        // A bird sits on things (decision 0083): a bluebird stopped on a boulder's tile, at three places in the tile, is
+        // drawn with its feet on the stone's top, in front of the stone, with no shadow on the grass; one on bare grass
+        // stands on the ground; a motewing over a boulder hovers as it does anywhere.
+        foreach ((double dx, double dy) in new[] { (0.2, 0.2), (0.5, 0.5), (0.8, 0.9) })
+        {
+            var perch = new Play(new TextMap("^^^^^^^^^^^^", "^@^^^^^^^^^^", "^^^^^^^^^^^^", "^^^^^^^^^^^^"));
+            perch.World.SetTile(TileLayer.Object, 6, 2, Tiles.Boulder);
+            Mob bird = perch.Spawn(Creatures.Bluebird, 6 + dx, 2 + dy), onGrass = perch.Spawn(Creatures.Bluebird, 9.5, 2.5), wing = perch.Spawn(Creatures.Motewing, 6 + dx, 2 + dy);
+            var sitting = new Scene(art);
+            sitting.Build(perch.Session, 1);
+            Mover sat = sitting.Movers.Single(m => m.Order == 3 && m.Id == bird.Id), stood = sitting.Movers.Single(m => m.Order == 3 && m.Id == onGrass.Id), hovering = sitting.Movers.Single(m => m.Order == 3 && m.Id == wing.Id);
+            int top = 3 * TS - ObjectArt.PerchHeight(Tiles.Boulder);
+            Check.That(Math.Abs(sat.Y - sat.H - top) < 1e-9, $"A bluebird on a boulder's tile stands on the stone's top, wherever in the tile it stopped ({sat.Y - sat.H:F1} against {top}).");
+            Check.That(sat.Y > 3 * TS && sat.ShadowWidth == 0, "It is drawn in front of the stone, and casts no shadow on the grass.");
+            Check.That(stood.H == 0 && stood.ShadowWidth > 0, "A bluebird on bare grass stands on the ground.");
+            Check.That(hovering.H > 2 && hovering.H < 8, "A motewing over a boulder hovers as it does anywhere.");
         }
 
         // The scene: two motewings and a mudhop on a meadow, over ten seconds of ticks.

@@ -2,6 +2,7 @@
 // WaterLook.cs). Water ranks lowest of the grounds, so every bank bulges over it with its own darker rim (OpenTile),
 // and the shoreline is the same curve every other meeting of grounds is. Out from that curve:
 //   the bank's cut edge   along a north bank, the bank's rim and shade for two pixels: the bank stands above the water
+//                         (or, for a water with a Cut, four pixels of earth and stones: the meadow's pool, decision 0081)
 //   the wet line          a pixel wide, darker than the body
 //   the shallows          paler, for two or three pixels, as wide as a slow drift says
 //   the body              the look's tones, patches and grain, where its glints lie (its decals, on the body alone)
@@ -49,6 +50,60 @@ public static partial class TerrainPainter
         return nearest;
     }
 
+    // The weights of the five tiles across (or down) round a pixel, by where the pixel lies in its own tile, from four
+    // pixels above it (for the cut under a north bank) to its foot: a smooth bump RoundReach tiles each side, in 256ths,
+    // each row summing to 256. In whole numbers, written out once. Five tiles, not three (art round 24): three left the
+    // steps of the pool's rows as notches in its shore; five round it into the owner's oval. A pixel's weights reach no
+    // tile more than two from its own, as every terrain pixel (Reads).
+    static readonly int[,] RoundWeights = MakeRoundWeights();
+
+    /// <summary>How far the bump that rounds a shore reaches either side of a pixel, in tiles.</summary>
+    const double RoundReach = 2.3;
+
+    /// <summary>How many pixels above its tile a pixel's shore may be asked (the cut of earth under a north bank).</summary>
+    const int RoundAbove = 4;
+
+    static int[,] MakeRoundWeights()
+    {
+        var weights = new int[RoundAbove + TS, 5];
+        var w = new double[5];
+        for (int l = -RoundAbove; l < TS; l++)
+        {
+            double sum = 0;
+            for (int o = -2; o <= 2; o++)
+            {
+                // A quadratic bump over the distance from the pixel's middle to the tile's, in tiles.
+                double t = Math.Abs((l + 0.5 - TS / 2.0) / TS - o) / RoundReach * 1.5;
+                w[o + 2] = t <= 0.5 ? 0.75 - t * t : t <= 1.5 ? 0.5 * (1.5 - t) * (1.5 - t) : 0;
+                sum += w[o + 2];
+            }
+            int given = 0;
+            for (int o = 0; o < 5; o++) given += weights[l + RoundAbove, o] = (int)Math.Round(w[o] / sum * 256);
+            weights[l + RoundAbove, 2] += 256 - given;
+        }
+        return weights;
+    }
+
+    /// <summary>
+    /// For a water whose shore is drawn round: how far inside the water the pixel (lx, ly) of the tile (tx, ty) lies, in
+    /// eighths of a pixel, measured by the water's tiles weighed round it; under 0 for a pixel on the bank. The tile may
+    /// be water or beside it; ly may be up to RoundAbove pixels above the tile, weighed by the tiles round it.
+    /// </summary>
+    static int RoundShore(in Around a, int tx, int ty, int lx, int ly)
+    {
+        int sum = 0;
+        for (int oy = -2; oy <= 2; oy++)
+        {
+            int row = 0;
+            for (int ox = -2; ox <= 2; ox++)
+                if (IsWater(a, tx + ox, ty + oy)) row += RoundWeights[lx + RoundAbove, ox + 2];
+            sum += row * RoundWeights[ly + RoundAbove, oy + 2];
+        }
+        // Half of 65536 is the shore; across a straight bank the sum rises by some 2,170 a pixel, nearly alike all the way
+        // in, so this is about eight eighths of a pixel for each pixel in.
+        return (sum - 32768) / 270;
+    }
+
     /// <summary>
     /// A pixel of water `out` eighths of a pixel out from the curve of its bank (int.MaxValue for none within two tiles),
     /// `below` eighths under the curving edge of a bank of ground north of it (int.MaxValue for none). `body` is set for
@@ -57,8 +112,27 @@ public static partial class TerrainPainter
     static uint WaterColour(GroundLook look, WaterLook water, ushort material, int @out, GroundLook? northBank, int below, int wx, int wy, out bool body)
     {
         body = false;
+        if (northBank != null && water.Cut is { } cut && below < 32)
+        {
+            // A cut of earth: the bank's own edge for a pixel, two pixels of earth in cells of two by two, one in five a
+            // stone lit on its top, then the cut's dark foot at the water.
+            if (below < 8) return Pack(northBank.Edge);
+            if (water.Stones is not { } stones)
+            {
+                // A soft bank of earth (art round 25): its lit top, its face, then its dark foot at the water, the lines
+                // between wandering by a slow drift, with no cells nor stones in it to read as a dashed line.
+                int wander = (Wobble.Slow(wx, wy) >> 6) * 2;
+                return Pack(below < 14 + wander ? cut[2] : below < 26 + wander ? cut[1] : cut[0]);
+            }
+            if (below >= 24) return Pack(cut[0]);
+            int cx = wx >> 1, cy = wy >> 1;
+            if (Hash.Below(cx, cy, 0xBA2, 5) == 0) return Pack(stones[(wy & 1) == 0 ? 1 : 0]);
+            return Pack(cut[1 + (int)(Hash.Bits(cx, cy, 0xBA3) & 1)]);
+        }
         if (northBank != null && below < 18) return Pack(below < 9 ? northBank.Edge : northBank.Shadow);
         if (@out < 8) return Pack(water.Line);
+        // A thin, broken light on the water a pixel in from its line: a short stroke on one stretch in seven.
+        if (@out < 16 && water.LineGlint is { } glint && Hash.Below(wx >> 2, wy >> 2, 0xBA5, 7) == 0) return Pack(glint);
         int shallows = 16 + (Wobble.Slow(wx, wy) >> 5) * 2;   // two to three and a half pixels
         if (@out < 8 + shallows) return Pack(water.Shallow);
         body = true;

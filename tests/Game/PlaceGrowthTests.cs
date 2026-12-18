@@ -96,7 +96,7 @@ public static class PlaceGrowthTests
         play.Step(2);
         Check.That(gathered is >= 1 and <= 3 && play.Player.Bag.CountOf(Items.Blossom) == gathered && s.Drops.All.Count == 0,
             $"One to three blossoms, every one taken up ({play.Player.Bag.CountOf(Items.Blossom)}).");
-        Check.Equal(Strike.Nothing, s.Digging.Strike(4, 1, 500), "A bare tree cannot be felled.");
+        Check.Equal(Strike.TooWeak, s.Digging.Strike(4, 1, Items.Of(Items.None).Harm), "A bare hand does not mark a bare tree: it is felled with a pick, as any tree is (decision 0086).");
 
         // Walking into it every tick, until it blooms: never inside it.
         play.Walk(1, 0);
@@ -146,15 +146,15 @@ public static class PlaceGrowthTests
         Check.Equal(Tiles.BlossomTree, game.For(Tiles.BareTree)?.Becomes ?? Tiles.None, "A bare tree blooms again.");
         Check.Equal(Tiles.Flowers, game.For(Tiles.FlowerStems)?.Becomes ?? Tiles.None, "Stems flower again.");
 
-        // A swing at a lily on its water or at reeds on the bank takes nothing.
+        // A swing at a lily on its water, or at lily pads, takes nothing (reeds are pulled now: decision 0086, TakingTests).
         var pond = new Play(new TextMap(
             "__________",
             "_@____~~~~",
             "__________")).Give(Items.StonePick).Hold(Items.StonePick);
         pond.World.SetTile(TileLayer.Object, 6, 1, Tiles.PaleLily);
-        pond.World.SetTile(TileLayer.Object, 4, 1, Tiles.Reeds);
+        pond.World.SetTile(TileLayer.Object, 7, 1, Tiles.LilyPads);
         pond.Stand(3.5, 1.5);
-        foreach ((int x, ushort kind) in new[] { (6, Tiles.PaleLily), (4, Tiles.Reeds) })
+        foreach ((int x, ushort kind) in new[] { (6, Tiles.PaleLily), (7, Tiles.LilyPads) })
         {
             pond.PointAt(x, 1).Use().Step(3).Use(false).Step(0.5);
             Check.Equal(kind, ObjectAt(pond, x, 1), $"A swing at {Tiles.Of(kind).Title.ToLowerInvariant()} takes nothing.");

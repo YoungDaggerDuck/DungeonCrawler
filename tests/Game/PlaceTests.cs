@@ -412,8 +412,10 @@ public static class PlaceTests
                         for (int x = 0; x < w; x++)
                             if (rows[y][x] == strewn.Letter) put.Add((x, y));
                     fewest[s] = Math.Min(fewest[s], put.Count);
-                    if (strewn.OneIn == 0 && put.Count < strewn.Least) shortLays[s]++;
-                    if (strewn.Most > 0) Check.That(put.Count <= strewn.Most, $"A {kind.Name} strews at most {strewn.Most} '{strewn.Letter}' ({put.Count}, seed {seed}).");
+                    if (strewn.OneIn == 0 && put.Count < strewn.Least * Math.Max(1, strewn.GroupLeast)) shortLays[s]++;
+                    // The most of a letter: every line that strews it, each its most, of things or of groups of its most.
+                    int most = rule.Strewn.Where(l => l.Letter == strewn.Letter).Sum(l => l.Most == 0 ? 100000 : l.Most * Math.Max(1, l.GroupMost));
+                    Check.That(put.Count <= most, $"A {kind.Name} strews at most {most} '{strewn.Letter}' ({put.Count}, seed {seed}).");
                     foreach ((int x, int y) in put)
                     {
                         Check.That(!inside.Contains((x, y)), $"Nothing is strewn on the tile inside a door of a {kind.Name} (seed {seed}).");
@@ -431,7 +433,9 @@ public static class PlaceTests
                 RingStrewn strewn = rule.Strewn[s];
                 Console.WriteLine($"    {kind.Name}: '{strewn.Letter}' at fewest {fewest[s]} in a lay, under its least in {shortLays[s]} of {Lays}");
                 // A count is given Ringed.Tries tiles a thing: in a crowded band one may find none, seldom, and never two.
-                if (strewn.OneIn == 0 && kind != Thicket)
+                // (A line with rules of nature, near this and clear of that, may find fewer: NatureTests holds those.)
+                bool plain = strewn.Near.Length == 0 && strewn.Off.Length == 0 && strewn.GroupMost == 0 && strewn.From == 0 && strewn.To == 0;
+                if (strewn.OneIn == 0 && kind != Thicket && plain)
                     Check.That(shortLays[s] * 100 <= Lays && fewest[s] >= strewn.Least - 1,
                         $"A {kind.Name} strews at least {strewn.Least} '{strewn.Letter}' in all but one lay in a hundred, and never two short ({shortLays[s]} short, fewest {fewest[s]}).");
             }
@@ -660,7 +664,11 @@ public static class PlaceTests
         var dug = new Reach(world, (0, 0, 9, 2), digs: true, (1, 1));
         Check.That(dug.Reached((2, 1)), "The near bank is reached.");
         Check.That(!dug.Reached((7, 1)) && !dug.Reached((8, 1)), "The bank beyond the water is not, even digging: water is never stepped on, a lily or none.");
-        Check.That(!Reach.Breaks(Tiles.PaleLily) && !Reach.Breaks(Tiles.Reeds) && !Reach.Breaks(Tiles.Greatfern) && !Reach.Breaks(Tiles.BareTree), "Lilies, reeds, greatferns and bare trees are not taken.");
+        Check.That(!Reach.Breaks(Tiles.PaleLily) && !Reach.Breaks(Tiles.LilyPads), "A lily and lily pads are not taken (decision 0086): they lie on water no feet reach.");
+        // A tree is felled now (decision 0086), but it leaves a stump that stops feet: the search counts on no way
+        // through one, so every place is proven walked with every tree standing.
+        foreach (ushort tree in new[] { Tiles.Greatfern, Tiles.BareTree, Tiles.LeafTree, Tiles.Birch, Tiles.GoldenBirch, Tiles.Spruce, Tiles.BlossomTree })
+            Check.That(Reach.Breaks(tree) && Reach.LeavesWhatBlocks(tree), $"A {Tiles.Of(tree).Name} is felled and leaves what blocks: the search digs no way through it.");
     }
 
     [Test]
@@ -741,21 +749,40 @@ public static class PlaceTests
     [Test]
     public static void LayingAPlaceVisitsABoundedNumberOfTiles()
     {
-        // Laying a place is bounded by its rectangle: its depth once, and a flood of the guard for each try of a thing that
-        // blocks (decision 0070; the plan's N2): visited at most the rectangle × (3 + 8 × the things that block strewn).
+        // Laying a place is bounded by its rectangle (decisions 0070 and 0080; the plan's §8): its depth, three visits a
+        // tile; for each strewn line a pass for its eligible tiles and two sweeps for each of its two maps of nearness
+        // at most; and a flood of the guard for a try of a thing that blocks, only where the ring round the thing does
+        // not all stand. So: the rectangle × (3 + 6 × the lines + 8 × the things that block + 1). And it is quick: the
+        // median of 500 lays of each place is far under a frame's worth.
         foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
         {
-            int blockers = kind.Ringed!.Strewn.Sum(s => Letters.Lay(s.Letter, null, kind.Legend)!.Value.Object is var o && Tiles.Of(o).Blocks ? (s.OneIn > 0 ? 0 : s.Most) : 0);
+            int blockers = 0;
+            foreach (RingStrewn s in kind.Ringed!.Strewn)
+            {
+                bool blocks = (s.Rows.Length > 0 ? string.Concat(s.Rows) : s.Letter.ToString()).Any(l => Letters.Lay(l, null, kind.Legend)!.Value.Object is var o && Tiles.Of(o).Blocks);
+                if (!blocks) continue;
+                Check.That(s.Most > 0, $"A line of a {kind.Name} that strews what blocks ('{s.Letter}') has a most, so that laying it is bounded.");
+                blockers += s.Most * Math.Max(1, s.GroupMost);
+            }
             long most = 0, floods = 0;
+            var times = new List<double>();
             for (int seed = 0; seed < 500; seed++)
             {
+                long start = System.Diagnostics.Stopwatch.GetTimestamp();
                 string[] rows = Ringed.Lay(kind, new Mulberry32(seed), out int visited, out int flooded);
-                long bound = (long)rows.Length * rows[0].Length * (3 + 8 * blockers);
+                times.Add(System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+                long bound = (long)rows.Length * rows[0].Length * (3 + 6 * kind.Ringed.Strewn.Length + 8 * blockers + 1);
                 Check.That(visited <= bound, $"Laying a {kind.Name} visits at most {bound} tiles ({visited}, seed {seed}).");
                 most = Math.Max(most, visited);
                 floods += flooded;
             }
-            Console.WriteLine($"    laying a {kind.Name}: {most} tiles visited at most, {floods / 500.0:0.0} floods of the guard a lay");
+            // The middle of the 500, not the slowest: the slowest of so many measures the collector's pauses and whatever
+            // else the machine is doing, and failed under load (review 2, S2). The work itself is counted above.
+            times.Sort();
+            double median = times[times.Count / 2];
+            Console.WriteLine($"    laying a {kind.Name}: {most} tiles visited at most, {floods / 500.0:0.0} floods of the guard a lay, {median:0.00} ms the median of 500 ({times[^1]:0.00} the slowest)");
+            Check.That(floods < 20 * 500, $"Laying a {kind.Name} floods the guard under 20 times a lay on the mean ({floods / 500.0:0.0}).");
+            Check.That(median < 5, $"Laying a {kind.Name} takes under 5 ms at the median of 500 ({median:0.00}).");
         }
     }
 

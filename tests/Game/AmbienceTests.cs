@@ -71,7 +71,17 @@ public static class AmbienceTests
         (Soundscape s, Mixer m) = Stood(At("meadow"), Seconds);
         Heard("in a meadow", s, m);
         Check.That(s.Ambient(wind).Started >= 2, "A meadow is heard as wind over its grass.");
-        Check.That(s.Ambient(lap).Count == 0, "A meadow has no water near its middle (its boughs are a lone tree's, if any).");
+        // Two meadows in three have a pool (decision 0081), whose water laps as any water does; one with none has no
+        // water to hear. A field of pool water made by hand is heard too.
+        GameSession meadow = At("meadow");
+        int px = (int)Math.Floor(meadow.Player.Body.X / World.TS), py = (int)Math.Floor(meadow.Player.Body.Y / World.TS), pool = 0;
+        for (int y = py - 40; y <= py + 40; y++)
+            for (int x = px - 40; x <= px + 40; x++)
+                if (meadow.World.GetTile(TileLayer.Ground, x, y) == Tiles.PoolWater) pool++;
+        Console.WriteLine($"    the meadow stood in has {pool} tiles of pool within 40, and {s.Ambient(lap).Count} tiles heard lapping");
+        if (pool == 0) Check.That(s.Ambient(lap).Count == 0, "A meadow with no pool has no water to hear.");
+        (Soundscape ps, _) = Stood(Field("eeeeeeeeeeee", "e^^^^^^^^^^e", "e^@^^&&&&^^e", "e^^^^&&&&^^e", "e^^^^^^^^^^e", "eeeeeeeeeeee"), Seconds);
+        Check.That(ps.Ambient(lap).Count >= 8 && ps.Ambient(lap).Started >= 1, $"Beside a pool its water is heard lapping ({ps.Ambient(lap).Count} tiles, {ps.Ambient(lap).Started} started).");
 
         (s, m) = Stood(At("grove"), Seconds);
         Heard("in a grove", s, m);

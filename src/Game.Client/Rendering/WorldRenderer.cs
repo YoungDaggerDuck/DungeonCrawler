@@ -49,6 +49,12 @@ public sealed class WorldRenderer : IDisposable
     /// <summary>What stands is drawn this many tiles past the view: tall things south of it reach up into it.</summary>
     public const int NorthMargin = 2, SouthMargin = 6;
 
+    /// <summary>
+    /// And this many tiles past it either side: a broad tree's crown reaches two tiles and more from its trunk (decision
+    /// 0078), so a tree whose trunk is off the side of the view still shows its crown in it.
+    /// </summary>
+    public const int SideMargin = 3;
+
     /// <summary>How fast a torch's flame goes through its frames, in frames a second.</summary>
     public const double FlameRate = 9;
 
@@ -92,10 +98,21 @@ public sealed class WorldRenderer : IDisposable
     readonly List<BakedChunk> seen = [];
     readonly List<Mover> ordered = [];
     readonly List<Halo> halos = [];
+    readonly List<Mote> motes = new(MostMotes);
+
+    // A mote of light: where its art pixel is drawn on the screen, and how strongly.
+    struct Mote
+    {
+        public int X, Y;
+        public double Strength;
+    }
     readonly LightField light = new();
     readonly Dictionary<(int X, int Y), LightStamp> stamps = [];
     readonly List<LightStamp> movingStamps = [];
-    PixelCanvas? lightPicture;
+    // The light picture of each size the field has had: a view spans one tile more or less as it moves, so the field's
+    // size changes by a row or a column as it walks, and each size's picture is kept (milestone 17, step 17: walking made
+    // 48 KB a tile crossed). A window resized many times starts the list again.
+    readonly Dictionary<(int Wide, int High), PixelCanvas> lightPictures = [];
     GpuCanvas? lightCanvas;
     int frame;
 
@@ -128,6 +145,15 @@ public sealed class WorldRenderer : IDisposable
 
     /// <summary>Rays of daylight drawn in the last frame (decision 0072): a quad each.</summary>
     public int RaysDrawn { get; private set; }
+
+    /// <summary>Motes of light drawn in the last frame (decision 0085): MostMotes at the most.</summary>
+    public int MotesDrawn => motes.Count;
+
+    /// <summary>Trees' dappled shades drawn in the last frame, each in place of the oval shadow it would have had.</summary>
+    public int ShadesDrawn { get; private set; }
+
+    /// <summary>Whether motes drift in the rays; from Look.Motes, and a test may turn them off.</summary>
+    public bool Motes { get; init; } = Look.Motes;
 
     /// <summary>Rows of walls drawn in the last frame: one piece for each row of a chunk's tiles that holds a wall.</summary>
     public int WallRowsDrawn { get; private set; }
@@ -253,9 +279,9 @@ public sealed class WorldRenderer : IDisposable
         StampsMade = 0;
         int s = view.S;
 
-        // The tiles that can show: the view, a tile either side, and the margins north and south for what stands.
+        // The tiles that can show: the view, and the margins for what stands, either side and north and south.
         double north = view.Top - NorthMargin * TS, south = view.Bottom + SouthMargin * TS;
-        int tx0 = Num.FloorToInt(view.Left / TS) - 1, tx1 = Num.FloorToInt(view.Right / TS) + 1;
+        int tx0 = Num.FloorToInt(view.Left / TS) - SideMargin, tx1 = Num.FloorToInt(view.Right / TS) + SideMargin;
         int ty0 = Num.FloorToInt(north / TS), ty1 = Num.FloorToInt(south / TS);
         int cx0 = Num.FloorDiv(tx0, Chunk.Size), cx1 = Num.FloorDiv(tx1, Chunk.Size);
         int cy0 = Num.FloorDiv(ty0, Chunk.Size), cy1 = Num.FloorDiv(ty1, Chunk.Size);
@@ -266,7 +292,9 @@ public sealed class WorldRenderer : IDisposable
                 if (Baked(cx, cy) is { } chunk) seen.Add(chunk);
 
         halos.Clear();
+        motes.Clear();
         RaysDrawn = 0;
+        ShadesDrawn = 0;
         if (Lit)
         {
             WorkOutLight(view, clock, lights, tx0, ty0, tx1, ty1);
@@ -288,7 +316,18 @@ public sealed class WorldRenderer : IDisposable
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
                 Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
                 if (picture.ShadowWidth <= 0) continue;
-                PixelCanvas shadow = art.Shadow(picture.ShadowWidth);
+                if (picture.Dappled && Look.DappledShade)
+                {
+                    // A tree's dappled shade (decision 0085): to the lower right of its foot, away from the light, one of
+                    // three stirrings by the crown's sway and the tree's place.
+                    int stir = (ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway) + Hash.Below(obj.X, obj.Y, 0x5AF, 3)) % ShadeStirs;
+                    PixelCanvas shade = art.Shade(picture.ShadowWidth, picture.ShadowHigh, stir);
+                    renderer.DrawImage(shade, view.TileX(obj.X) + (TS / 2 - shade.Width / 2 + shade.Width / 8) * s,
+                        view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shade.Height / 2 - 2) * s, shade.Width * s, shade.Height * s);
+                    ShadesDrawn++;
+                    continue;
+                }
+                PixelCanvas shadow = art.Shadow(picture);
                 // Under its foot: the middle of the tile across, and where its picture ends down the screen.
                 renderer.DrawImage(shadow, view.TileX(obj.X) + (TS / 2 - shadow.Width / 2) * s,
                     view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shadow.Height / 2) * s, shadow.Width * s, shadow.Height * s);
@@ -330,15 +369,36 @@ public sealed class WorldRenderer : IDisposable
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
         standing.Clear();
         PetalsDrawn = 0;
+        CrownsThinned = 0;
+        // The player's figure, for the crowns that thin while it stands behind them (decision 0082): its feet and its box.
+        bool figure = false;
+        double figureX = 0, figureY = 0;
+        int figureWide = 0, figureHigh = 0;
+        if (CrownsThin)
+            foreach (Mover mover in movers)
+                if (mover.Order == PlayerOrder) (figure, figureX, figureY, figureWide, figureHigh) = (true, mover.X, mover.Y, mover.Picture.Width, mover.Picture.Height);
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
+                int number = ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway);
+                Picture picture = art.Object(obj.Kind, number);
+                PixelCanvas colour = picture.Colour;
+                if (figure && picture.Thins > 0)
+                {
+                    // Behind the tree's base line, and the figure's box over the crown's: seen through a crown thinned.
+                    double left = obj.X * TS + TS / 2 - picture.OriginX, top = (obj.Y + 1) * TS - picture.OriginY;
+                    if (figureY < (obj.Y + 1) * TS && figureX + figureWide / 2.0 > left && figureX - figureWide / 2.0 < left + picture.Width
+                        && figureY > top && figureY - figureHigh < top + picture.Thins)
+                    {
+                        colour = art.Thinned(obj.Kind, number);
+                        CrownsThinned++;
+                    }
+                }
                 standing.Add(new Standing
                 {
-                    Picture = picture.Colour, Glow = picture.Glow, Sw = picture.Width, Sh = picture.Height,
+                    Picture = colour, Glow = picture.Glow, Sw = picture.Width, Sh = picture.Height,
                     Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS,
                     Light = Lit ? light.FloorAt(obj.X + 0.5, obj.Y + 0.5) : Rgba.White,
                 });
@@ -413,6 +473,16 @@ public sealed class WorldRenderer : IDisposable
                 renderer.Alpha = halo.Strength;
                 renderer.DrawImage(halo.Picture, halo.X - halo.Picture.Width * s / 2, halo.Y - halo.Picture.Height * s / 2, halo.Picture.Width * s, halo.Picture.Height * s);
             }
+            // Motes in the rays (decision 0085): an art pixel each, on the art's own grid.
+            if (motes.Count > 0)
+            {
+                PixelCanvas mote = art.Mote();
+                foreach (Mote m in motes)
+                {
+                    renderer.Alpha = m.Strength;
+                    renderer.DrawImage(mote, m.X, m.Y, s, s);
+                }
+            }
             renderer.Alpha = 1;
             renderer.Blend = BlendMode.SourceOver;
         }
@@ -473,6 +543,8 @@ public sealed class WorldRenderer : IDisposable
                 if (Baked(cx, cy) is not { } chunk) continue;
                 foreach (StandingTile source in chunk.Lights)
                 {
+                    // With amber caps turned off they are plain mushrooms: no light of theirs is laid (review 4, N2).
+                    if (!Look.AmberCaps && source.Kind == Tiles.AmberCaps) continue;
                     LightKind kind = Tiles.Of(source.Kind).Light!;
                     double reach = Math.Min(kind.Reach, FurthestReach);
                     if (source.X + reach < tx0 - LightMargin || source.X - reach > tx1 + LightMargin + 1 || source.Y + reach < ty0 - LightMargin || source.Y - reach > ty1 + LightMargin + 1) continue;
@@ -525,9 +597,11 @@ public sealed class WorldRenderer : IDisposable
         light.Finish();
     }
 
-    // The rays of daylight at the north rims of openings among the tiles that can show (decision 0072): each a soft streak
-    // from the upper left whose foot is the rim tile's middle, so it crosses the ground north of the opening, where light
-    // through a hole in the roof shows. Its length and width are its place's, and its strength breathes slowly by the clock.
+    // The rays of daylight at the north rims of openings among the tiles that can show (decisions 0072 and 0085): each a
+    // soft, broad shaft from the upper left whose foot is the rim tile's middle, so it crosses the ground north of the
+    // opening, where light through a hole in the roof shows. Its length and width are its place's, and its strength
+    // breathes slowly by the clock. Where it lands, a tile into the opening, lies a warm pool of light on the ground;
+    // and in it drift a few motes, each an art pixel, placed by the clock and a hash of the ray's place alone.
     void GatherRays(in View view, double clock, int tx0, int ty0, int tx1, int ty1)
     {
         int s = view.S;
@@ -536,8 +610,8 @@ public sealed class WorldRenderer : IDisposable
             foreach ((int x, int y) in chunk.Rays)
             {
                 if (x < tx0 || x > tx1 || y < ty0 || y > ty1) continue;
-                int length = RayShortest + 2 * Hash.Below(x, y, 0x5A7B, (RayLongest - RayShortest) / 2 + 1), width = RayNarrowest + Hash.Below(x, y, 0x5A7C, 4);
-                PixelCanvas picture = art.Ray(length, width, Daylight.Sun);
+                int length = RayShortest + 2 * Hash.Below(x, y, 0x5A7B, (RayLongest - RayShortest) / 2 + 1), width = RayNarrowest + 2 * Hash.Below(x, y, 0x5A7C, 4);
+                PixelCanvas picture = art.Ray(length, width, RayColour);
                 int footX = view.TileX(x) + TS / 2 * s, footY = view.TileY(y) + TS / 2 * s;
                 double breath = 0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1);
                 halos.Add(new Halo
@@ -547,12 +621,43 @@ public sealed class WorldRenderer : IDisposable
                     Strength = breath * Daylight.Strength,
                 });
                 RaysDrawn++;
+                // The pool it lands in: two to three tiles across, a tile into the opening and a little to the east.
+                int poolWide = (PoolNarrowest + 4 * Hash.Below(x, y, 0x5A7F, 5)) & ~1;
+                halos.Add(new Halo { Picture = art.Pool(poolWide, poolWide * 5 / 8 & ~1, PoolColour), X = footX + 6 * s, Y = footY + (TS + 2) * s, Strength = breath * Daylight.Strength });
+                if (!Motes) continue;
+                for (int i = 0; i < MotesARay && motes.Count < MostMotes; i++)
+                {
+                    // A mote lives a loop of some seconds: it rises and drifts east through it, fades in and out, and is
+                    // hidden for the loop's last third. Where its loop begins is its own, in the ray's lower half.
+                    uint h = Hash.Bits(x * 4 + i, y, 0x5A80);
+                    double loop = 5 + (h & 3), phase = (clock / loop + (h >> 2 & 1023) / 1024.0) % 1;
+                    if (phase > 0.66) continue;
+                    double shown = phase / 0.66, strength = Math.Min(1, Math.Min(shown / 0.2, (1 - shown) / 0.3)) * 0.9;
+                    int mx = (int)(h >> 12 & 31) - 14 + (int)(shown * 7), my = -(int)(h >> 17 & 31) - (int)(shown * 9) + 12;
+                    motes.Add(new Mote { X = footX + mx * s, Y = footY + my * s, Strength = strength * breath });
+                }
             }
         }
     }
 
-    /// <summary>How long a ray of daylight is, in art pixels, at the least and at the most, and how wide at the least (four more at most).</summary>
-    public const int RayShortest = 40, RayLongest = 56, RayNarrowest = 12;
+    /// <summary>How long a ray of daylight is, in art pixels, at the least and at the most, and how wide at the least (six more at most).</summary>
+    public const int RayShortest = 48, RayLongest = 80, RayNarrowest = 14;
+
+    /// <summary>How wide the pool of light a ray lands in is at the least, in art pixels (sixteen more at most), and its colour: the sun's, warmer.</summary>
+    public const int PoolNarrowest = 32;
+    public static readonly Rgba PoolColour = new(255, 198, 96);
+
+    /// <summary>
+    /// A ray's colour: a warm gold, not the sun's white, which read as a grey column (review 4, S2). Added over the deep
+    /// green under the rim, a pale gold reads khaki, so its blue is low: the sum stays warm (art round 24).
+    /// </summary>
+    public static readonly Rgba RayColour = new(255, 180, 70);
+
+    /// <summary>How many motes drift in a ray at the most, and on a screen (decision 0085).</summary>
+    public const int MotesARay = 2, MostMotes = 20;
+
+    /// <summary>How many stirrings a tree's dappled shade has.</summary>
+    public const int ShadeStirs = 3;
 
     /// <summary>The radius of the glow in the air round a flame, in art pixels, and its colour (ObjectArt.Halo's for a flame).</summary>
     public const int HaloRadius = ObjectArt.FlameHaloRadius;
@@ -564,8 +669,11 @@ public sealed class WorldRenderer : IDisposable
     void LayLight(in View view)
     {
         int s = view.S;
-        if (lightPicture == null || lightPicture.Width != light.FineWidth || lightPicture.Height != light.FineHeight)
-            lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
+        if (!lightPictures.TryGetValue((light.FineWidth, light.FineHeight), out PixelCanvas? lightPicture))
+        {
+            if (lightPictures.Count >= 8) lightPictures.Clear();
+            lightPictures[(light.FineWidth, light.FineHeight)] = lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
+        }
         light.PaintPicture(lightPicture);
 
         int artLeft = Num.FloorDiv(view.CamX, s), artTop = Num.FloorDiv(view.CamY, s);
@@ -624,13 +732,25 @@ public sealed class WorldRenderer : IDisposable
     public bool CrownsSway { get; init; } = Look.CrownsSway;
 
     /// <summary>
+    /// Whether a tree's crown thins while the player's figure stands behind it (decision 0082): the game's setting
+    /// (Look.CrownsThin), which a test may turn off. Only the player: a critter behind a crown is hidden still.
+    /// </summary>
+    public bool CrownsThin { get; init; } = Look.CrownsThin;
+
+    /// <summary>How many crowns the last frame drew thinned.</summary>
+    public int CrownsThinned { get; private set; }
+
+    /// <summary>The order of the player's figure among what moves (Mover.Order).</summary>
+    public const int PlayerOrder = 4;
+
+    /// <summary>
     /// With time to spare, paints a strip of one chunk that is about to come into view: just outside it, on
     /// the side the camera is moving towards first. A chunk takes a few calls, and is finished at once if
     /// the view reaches it before then. Never more than one strip a call. Gives back whether anything was painted.
     /// </summary>
     public bool PaintAhead(in View view, double movingX, double movingY)
     {
-        int cx0 = Num.FloorDiv(Num.FloorToInt(view.Left / TS) - 1, Chunk.Size) - 1, cx1 = Num.FloorDiv(Num.FloorToInt(view.Right / TS) + 1, Chunk.Size) + 1;
+        int cx0 = Num.FloorDiv(Num.FloorToInt(view.Left / TS) - SideMargin, Chunk.Size) - 1, cx1 = Num.FloorDiv(Num.FloorToInt(view.Right / TS) + SideMargin, Chunk.Size) + 1;
         int cy0 = Num.FloorDiv(Num.FloorToInt(view.Top / TS) - NorthMargin, Chunk.Size) - 1, cy1 = Num.FloorDiv(Num.FloorToInt(view.Bottom / TS) + SouthMargin, Chunk.Size) + 1;
         double midX = (cx0 + cx1) / 2.0, midY = (cy0 + cy1) / 2.0;
         (int X, int Y)? best = null;

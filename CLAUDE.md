@@ -42,7 +42,16 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
-  clock: designs, trees that sway; and what natural places give back).
+  clock: designs, trees that sway; and what natural places give back); milestone 17 decisions 0077 (the owner's own
+  pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
+  pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
+  drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
+  nature and a generator a line; versions 80 to 99), 0086 (what grows is in the
+  grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck), 0087
+  (a flower's colour is its kind), 0084 (a fallen log lies over three tiles and is taken whole), 0085 (the meadow's
+  light, after the owner's study), 0083 (the meadow's animals: critters that are shy) and 0081 (a pool is
+  a part of a place: `RingedRule.Pool`, `pool-water`, laid before anything is strewn from a generator of its own; a
+  line may be strewn on it, off its shore, or at the water).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
@@ -83,7 +92,11 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
 - The tests run the art lab too and write its report and sheets to `build/artlab/`. They fail if the art breaks
   one of the owner's rules or scores worse against the references than it was pinned at (`docs/art/scores.json`).
   `places.png` and `place-edges.png` show the natural places lit by the game's own light, and the three ways a place
-  under the sky may end beside references 02 and 05 (the owner's question).
+  under the sky may end beside the owner's two pictures' edges, the study and references 02 and 05 (the owner's
+  question). `owner.png` and `meadow.png` set ours beside the owner's own pictures of a meadow, part by part and screen
+  by screen (decision 0077); `beside.png` is every pair at a glance, `light.png` the light beside the study, and
+  `colourings.png` grass and a tree in each of the owner's pictures' colours. `python3 -I tools/mockups/owner_pack.py`
+  sets the owner page's side-by-sides together from them (`docs/shots/meadow/`).
 - To play: W A S D walks, the pointer aims, the left button uses what is held (a pick digs, earth and torches
   are placed, a sword strikes, a bow shoots), 1 to 0 and the wheel choose the slot. Tab (or I) opens the
   inventory: a click lifts a stack and puts it down, the right button takes half or puts one, shift and a
@@ -145,11 +158,13 @@ files that show them. A new pattern is written into it in the same pull request.
 - FNA and StbTrueTypeSharp are submodules at release tags. Never edit them. Never send FNA an issue or a
   change (FNA does not accept AI-written contributions).
 - The simulation project (`Game.Sim`) never references the client or FNA.
-- Everything is original. Every picture is painted in code. No art, text, name or code is taken from any
-  other game. The only asset files are fonts under an open licence, with the licence beside them.
+- Everything is original, apart from following the owner's own pictures. Every picture is painted in code. No art,
+  text, name or code is taken from any other game. The only asset files are fonts under an open licence, with the licence beside them.
 - The pictures in `docs/art/references/` are other people's work, kept at the owner's wish (they state that
   each is from a public source or licensed to them). They are for study and measurement only: nothing is
-  copied or traced from them, and no build or package includes them.
+  copied or traced from them, and no build or package includes them. The two in `owner/` alone are the owner's own
+  art, their drafts of a meadow, and may be followed closely (decision 0077): only a part of those is ever set beside
+  ours and matched (`Subject.Against`), and the lab refuses any other.
 - One first commit on `main` with a README. After that nothing is pushed to `main`: one branch and one pull
   request for each milestone.
 
@@ -226,10 +241,60 @@ files that show them. A new pattern is written into it in the same pull request.
   for the bounce, which carries any light on the floor three steps (a torch's round a corner, from past the view), so a
   tile's light is the same in any view (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` fails at any margin under
   4). The simulation takes sky ground for lit at once (`Census.Lit`).
+- **The day lies in pools** (decision 0085): `Daylight.At` is the sun less a passing cloud (`Drift`) and less a standing
+  shade that does not move (`Dapple`), each over only part of the ground (`CloudFrom`, `DappleFrom`), so an open tile
+  has `Daylight.Least` of the day at the least; a test of the
+  day's light bounds by that, never by full day. The day is four tiles deep (`Deep`). A line of a place may ask for
+  broad ground (`SpawnRule.AtLeast`): the big animals keep to meadows, and a glade has the small ones alone.
+- **A shy critter's flight is its wander, longer than 1** (decision 0083, `Mob.Fleeing`, `Idle.Step`): nothing new is
+  saved or hashed, and it draws no chance. A flight holds its way until its time is up and turns aside at the edge of
+  its ground; a plain wander turns back. `CreatureKind.Restless` must leave the draws as they are. The animals'
+  pictures are in `CreatureArt.Meadow.cs`; a palette is found by `PaletteOf`, a function, since tables kept in two
+  files of one class are made in no set order.
+- **The meadow's light is the light's own passes** (decision 0085): a tree's shadow is its dappled shade
+  (`Picture.Dappled`, `ArtLibrary.Shade`, pass 2); a ray lands in a pool (`ArtLibrary.Pool`) and holds motes, all added
+  in pass 7 from `WorldRenderer.GatherRays`, so `HalosDrawn` is two a ray; the day's shade is green (`Daylight.Shade`).
+  `Look.GreenShade`, `Motes` and `AmberCaps` turn each back. The lab's lit screen draws the same (`Subjects.Lit`).
+- **The pool's shore is not its tiles' edge** (`WaterLook.Round`, decision 0081): `TerrainPainter.RoundShore` says
+  of each pixel of a pool tile and of the tiles beside it which side of the shore it lies on, weighing the water two
+  tiles each way (so the pool is an oval, never its rows' steps), so a bank tile holds some water and a water tile some
+  bank. Feet still go by tiles. Other waters keep the bank's bulge.
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
+- **Grass has fields no other ground has** (decision 0079, `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
+  clover in drifts, blotches of shade and of light, bare earth, and an edge of blades where it lies over lower ground
+  (none between two grounds that both end in blades: fallen petals lie on the grass itself, `TerrainLooks.Texture`).
+  **Nothing in it is a flower or a coloured speck: whatever reads as a plant is an object on a tile of its own, which
+  the player can take away** (decision 0086, the owner's word). Each is off
+  unless a look says otherwise; `MeadowArtTests.OtherGroundsAreAsTheyWere` holds a hash of every other ground. A lattice
+  for a texture must not divide a tile (cells of six, lattices read at thirteen sixteenths), or the lab's `no-repeat`
+  finds a grid. A blade is one length all the way out (`Tooth`, by the pixel's place along the line between two tiles,
+  never by a cell of two by two, which leaves holes). A patch of earth is whole: its middle's tile says whether it is
+  there (`Earth`), so it is never cut along the line between grass and grass under the sky, which differ in `Bare`
+  alone. A test tells a clover leaf from a blade by `TerrainPainter.GrassAt`, not by its tone.
+- **The meadow's trees are painted by one painter, from lumps** (decision 0078, `ObjectArt.Crowns.cs`): `PaintCrown`
+  lays lumps back to front, each a rosette of round-ended leaves with a cap of light of its own on its upper left, its mass
+  leaves laid like scales (a smooth lump reads as a cloud), a lump shading the one behind, the edge
+  of the whole dark only where it faces down or right and a rim of light where it faces up or left. A dark ring all
+  round is an outline: `MeadowArtTests.ACrownIsLitAlongItsTop`. A design is grown from a design number
+  (`BroadLumps`, `BroadDesigns`) out of one of three whole crowns written out (a dome, a wide one, a tiered one), each
+  with proportions of its own; a new one is grown from a whole crown too, or it has a gap in its middle. Nothing
+  there takes an angle: leaves are found by slopes. The meadow's other trees use the same painters: a young tree (four designs, two bushier), a birch and
+  a `golden-birch`, the same shapes in `Palette.Gold`, a kind of its own so that a stand generation turns gold agrees;
+  and the spruce and its young are tiers (`ObjectArt.Spruces.cs`, `PaintSpruce`), the darkest tree, each tier lit along
+  its top. A tree's shade on grass is a deep green (`Picture.ShadowTone`, `ObjectArt.Shade`), not the ink's plum. **A crown thins while the player's figure stands behind it** (decision 0082, `Picture.Thins`,
+  `ArtLibrary.Thinned`, `Look.CrownsThin`): every other pixel of the crown dropped, the trunk whole, for the player
+  alone; a critter behind a crown is hidden still. A broad tree is 76 by 80, so what stands is gathered
+  `WorldRenderer.SideMargin` (3) tiles either side of the view, or crowns pop in at the screen's edge.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
-  and Pillow, and only when `parts.json` or a reference picture changes.
+  and Pillow, and only when `parts.json` or a reference picture changes; run it then (`python3 -I
+  tools/artlab/prepare_references.py`) and commit the parts with `parts/cut.json`, or a test says the parts are not
+  of `parts.json` as it is.
+- **The owner's own pictures are matched; no other reference is** (decision 0077). A thing of ours that follows a part
+  of them is a line of `Subjects.Beside` (`tools/ArtLab/Subjects.Owner.cs`) and leaves the test's list of parts not
+  yet painted, which only shrinks. Grass and the meadow's tree are scored in the group `owner`, shown in `terrain`.
+  Matches see colour, contrast, outline, the lit side and the scale of lumps and of grass, not leaves: where the eye
+  and the score differ the eye is right and the measure is mended (`docs/art/process.md`).
 - **The window runs a `Running`** (`Game.Client/Program`): the title menu, or a world being played, and the
   moves between them. Continue opens a saved world (`App.Open`: the one played last, or a new one, `SavedGame`
   in `Game.Sim/Saves`), made chunk by chunk as the player walks; New world begins one (`SavedGame.Begin`).
@@ -296,7 +361,7 @@ files that show them. A new pattern is written into it in the same pull request.
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
   written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
-  59, decision 0062; m16: 60 to 79, decision 0070), a new number for each push that changes what generation makes.
+  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -339,31 +404,45 @@ files that show them. A new pattern is written into it in the same pull request.
   `Building.CanPlace`: earth and loam), then a `moss-clump` (2 to 3 min), then a glowcap (3 to 5 more), which lights and
   gives 1 to 2 moss. How many a thing gives is drawn by `Luck.Count` alone (`TileKind.DropsUpTo`, creatures' drops too),
   only when there is a range. **Natural places give back** too (decision 0076): flowers picked leave stems that flower
-  again in 5 to 9 minutes, and a blossom tree gathered is a bare tree that blooms again in 8 to 14; a bare tree cannot
-  be felled. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
+  again in 5 to 9 minutes, and a blossom tree gathered is a bare tree that blooms again in 8 to 14. **What grows is
+  in the grass and can be taken away** (decision 0086, the owner's word; `TakingTests`): a tree of any kind, a bare
+  one too, is felled with a pick (`Tiles.TreeHealth`: five strokes of a stone pick; a bare hand rings off), gives wood
+  and leaves a `tree-stump`, which stops feet, lets a shot over, and is dug for its wood and gone; a young tree leaves
+  none; no tree grows back of itself. The undergrowth follows (step 8): tall grass and a fern are cleared by hand and
+  leave their own stubble (`cut-grass`, `cut-fern`, flat), the same plant again in 3 to 6 minutes; mushrooms give
+  `mushroom` and leave `mushroom-spawn`, which fruits in 6 to 10; pebbles (one stone) and a leaf clump are picked up
+  for good; a bush is cut with a pick to a `cut-bush` (it stops feet as a bush does), a bush again in 8 to 14 minutes,
+  and cut twice is gone; a boulder, now low (a shot flies over it), is broken by a stone pick alone for 2 to 4 stone.
+  Reeds and a fanleaf are pulled likewise (`cut-reeds`, `cut-fanleaf`); a pale lily and lily pads are never taken.
+  Stubble or spawn cleared is gone for good. **A fallen log is a row of pieces** (decision 0084: `log-west`,
+  `log-middle`, `log-east`, `log-short-west`, `log-short-east`; `TileKind.Piece` says how far west its log's west end
+  is), painted whole and cut (`ObjectArt.WholeLog`), and the stroke that breaks one piece takes them all
+  (`Digging.TakeTheRest`). What a thing leaves stops feet as it did but may be lower. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
   never traps a body nor opens or closes a way; and where what a strike leaves blocks, its drop bursts at the striker's
   feet (`Digging.Strike`'s `striker`), never inside what stands.
-- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers and their
-  stems, a pale lily) is painted with the ground, inside its
+- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers of each colour and their
+  stems (a colour is a kind, `Tiles.FlowerKinds` and `StemKinds`, decision 0087: a patch of one kind is a patch of one
+  colour, and stems flower again the colour they were), a pale lily, pebbles, mushrooms and their spawn, a leaf clump, the stubble of cut grass, a cut fern, cut reeds and a
+  cut fanleaf, lily pads on the pool, amber caps and their spawn) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands; one that gives light (the lily) is in the
   chunk's `Lights` all the same, its halo where its glow lies in its tile (`ObjectArt.Halo`, decision 0076). It blocks nothing; in a wall's
-  shadow its pixels step down their own ramp as the floor's do. A kind may have several designs and be mirrored
-  (`ObjectArt.Designs`, `Mirrors`): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place, for a kind
+  shadow its pixels step down their own ramp as the floor's do. A kind may have several designs (`ObjectArt.Designs`; none is mirrored now, which would light it from the
+  upper right: `Mirrors` is 1): a tile's picture is `ObjectArt.PictureAt(kind, x, y, frame)`, by its place, for a kind
   strewn side by side (`ObjectArt.SideBySide`: flowers, stems) by a chessboard as the ground's details are, so two side by
   side never match, for any other from all its designs alike; ask it, never work it out again. What stands
   may have frames by the clock too (`WorldRenderer.ObjectFrame`: a flame's, and a tree's crown swaying a pixel either
   way, `ObjectArt.Sways`, decision 0076, held still by `Look.CrownsSway`); trees have designs but are never mirrored,
   which would light them from the upper right (`ObjectArt.Trees.cs`), nor is what else stands in a place (a bush, a
-  boulder, tall grass, a fanleaf: `ObjectArt.Places.cs`); the lab's `no-mirrored-halves` fails a tree or plant built of
+  boulder, tall grass, a fanleaf: `ObjectArt.Places.cs`; a fern and what lies in the grass: `ObjectArt.Undergrowth.cs`); the lab's `no-mirrored-halves` fails a tree or plant built of
   mirrored halves. A blossom tree's petals fall in the standing pass,
   placed by the clock alone (`ObjectArt.PetalAt`), on the base line of where they land. In a text map, `r` is roots, `o` loose stones
   (`O` on slate), `%` a rimstone wall and `;` its ground, `k` a mossrock wall and `j` loam, `b` a basalt wall
-  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water and `=` spring water, `_` silt
+  and `h` ash, `d` deeprock (on rimstone ground), `g` a glowcap on loam, `~` still water, `=` spring water and `&` pool water, `_` silt
   and `-` sky silt, `"` grass, `^` sky grass and `'` sky petalfall. These fixed letters are one table
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 63** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070): the first area with its roots and
+- **Generation is version 87** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
@@ -410,7 +489,7 @@ files that show them. A new pattern is written into it in the same pull request.
   with a clear line, or on ground open to the sky, decision 0072; the carried light does not count), never the client's
   `LightField`. A world made by hand is
   played by the tables `Play` is given (`GameSession.Tables`, `Rules`), else the game's.
-- **A critter** (decision 0074, `CreatureKind.Critter`: the motewing and the mudhop) is on `Side.Critter`, which is
+- **A critter** (decision 0074, `CreatureKind.Critter`: the motewing, the mudhop and the meadow's seven animals, decision 0083) is on `Side.Critter`, which is
   hostile to none and none to it, so nothing strikes it and it strikes nothing; it is only ever `Idle`, never looks,
   and turns back where the ground ahead is none it keeps to (`Creatures.KeepsTo`). One that flies crosses water and
   fences (`Body.Crosses`). It is saved and hashed as any creature, by its kind's name. A creature may have frames and a
@@ -424,7 +503,7 @@ files that show them. A new pattern is written into it in the same pull request.
   conditions hold (felt biome, ground, wall beside, `Census.Lit`, distance from the centre, wait, structure, cap,
   crowd) and whose roll passes brings its creature, `Roaming` (saved and hashed). Caps count every roaming creature of
   the kind in the world; there are two purses (decision 0074), `Most` (10) for every roaming creature but critters and
-  `MostCritters` (12) for critters, and a line's crowd counts only its own sort; a line of a place keeps at most its
+  `MostCritters` (16) for critters, and a line's crowd counts only its own sort; a line of a place keeps at most its
   `PlaceMost` of its kind on its grounds within its `PlaceReach` of the place (the breadth its structure may be laid,
   `StructureRules.Across`, so the whole place counts wherever the try falls), so no place takes the whole purse. A line of a place names its grounds,
   and if a beat's tries brought nothing, one more is aimed at them (`Spawning.Aimed.cs`: a chunk of the band's square
@@ -445,7 +524,13 @@ files that show them. A new pattern is written into it in the same pull request.
   grown over a grid of slots by `GrownRule`, the warren; pieces joined at their doors, `StructurePiece`, the
   barrow; or a natural place grown in rings, `RingedRule`, decision 0070: lobes in a row, bands from the outline in by a
   round depth (a chamfer, two tiles of a band meeting only at a corner joined, a one-tile spur of an inner band given
-  up to the band outside), things strewn, its floor its outermost
+  up to the band outside), things strewn by rules of nature (decision 0080, `RingStrewn`, `Gen/Forms/Strewing.cs`: in
+  stands and patches, near some things and clear of others, so deep in a band, as a stamp laid whole, at the water or
+  off its shore; **the place draws one number, its nature, and each line strews from a generator of its own**, so
+  tuning a line draws nothing from another line's chance or another place's (a later line that reads the place as it
+  stands, by `Near`, `Off` or what is free, still follows what an earlier one put there); nearness is read as the place stands when a line begins, so the
+  order of the lines is the order things grow in; a line that strews what blocks has a `Most`; a group that does not reach its `GroupLeast` is taken
+  back whole; the meadow's and the glade's trees are its first lines by rule, `NatureTests`), its floor its outermost
   band feet stand on, `StructureRules.Across` its true bound, no island inside water), its letters
   and where it stands, by string, resolved once (`StructureRules`, refusing with a sentence). When placed, its form
   gives a rectangle of letters from the structure's own generator, resolved in the biome there into a `Laid`; the
@@ -497,6 +582,9 @@ files that show them. A new pattern is written into it in the same pull request.
   says what it leaves free (`Layout.Free`), and the camera eases the player there, or puts them there at once
   on any frame its easing would leave them under a part of the interface (`Layout.Covers`, `Camera.SnapLead`).
   A new window is named in `Layout.Covers`, or the jump never happens for it. `CoverTests` checks every frame.
+- **Walking makes nothing new either** (`PlaceCostTests.AFrameInAMeadowIsBoundedAndKeepsWhatItPaints`): what the world's
+  drawing makes as the view moves is kept by its size (`WorldRenderer`'s light pictures), and a walk down a meadow seen
+  makes no byte.
 - **A frame of the interface makes nothing new.** Test a flag with `&`, never `Enum.HasFlag` (it boxes until the
   JIT optimises the method); keep what is drawn each frame (`Figures`, `Lettering.Wrap`); a line of text is laid
   out into a struct (`IGlyphSink`); a lambda that captures a parameter is made as its method begins, even on a

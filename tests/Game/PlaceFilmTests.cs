@@ -29,13 +29,17 @@ public static class PlaceFilmTests
 
     // The game's tables with its critter lines alone, and no wait: so that a walk finds a place alive as a player who has
     // played past the first two minutes does, and no creature of the cave comes for the player to disturb the walk.
-    static readonly WorldTables Critters = WorldTables.Game with { Spawns = [.. Spawns.All.Where(r => r.Creature is "motewing" or "mudhop").Select(r => r with { After = 0 })] };
+    static readonly WorldTables Critters = WorldTables.Game with { Spawns = [.. Spawns.All.Where(r => Creatures.Named(r.Creature)!.Critter).Select(r => r with { After = 0 })] };
 
     // The creatures of a kind the window's view shows.
+    // True for one of a meadow's animals: a critter that keeps to the grass under the sky and nothing else.
+    static bool OfTheMeadow(Mob m) => m.Kind.Critter && m.Kind.Keeps.Length == 1 && m.Kind.Keeps[0] == "sky-grass";
+
+    // How many of a creature the window shows; of every critter, for Creatures.None (a meadow's animals, decision 0083).
     static int InView(Hands h, ushort creature)
     {
         View view = h.View;
-        return h.Session.Mobs.All.Count(m => m.Kind.Id == creature && m.Body.X >= view.Left && m.Body.X <= view.Right && m.Body.Y >= view.Top && m.Body.Y <= view.Bottom);
+        return h.Session.Mobs.All.Count(m => (creature == Creatures.None ? OfTheMeadow(m) : m.Kind.Id == creature) && m.Body.X >= view.Left && m.Body.X <= view.Right && m.Body.Y >= view.Top && m.Body.Y <= view.Bottom);
     }
 
     // How bright a light is against full day: its mean against the sun's.
@@ -94,8 +98,9 @@ public static class PlaceFilmTests
         if (firstBright < 0) return ["it never reaches four fifths of full day"];
         if (darkBefore < 0 || firstBright - darkBefore < 5) wrong.Add($"going in, it rises from dark to day over {(darkBefore < 0 ? "no" : firstBright - darkBefore)} tiles, not 5 or more");
         if (darkAfter < 0 || darkAfter - lastBright < 5) wrong.Add($"going out, it falls from day to dark over {(darkAfter < 0 ? "no" : darkAfter - lastBright)} tiles, not 5 or more");
+        // (Crossing, the day lies in pools: under a cloud and in standing shade at once it is Daylight.Least of full.)
         for (int i = firstBright; i <= lastBright; i++)
-            if (light[i] < 0.6)
+            if (light[i] < Daylight.Least - 0.03)
             {
                 wrong.Add($"crossing, it drops to {light[i]:F2} at the {i}th tile");
                 break;
@@ -256,7 +261,7 @@ public static class PlaceFilmTests
             // A frame every third of a second, once the name of what is held has faded (review 2, N3): the walk's first
             // half second is heard and measured, and not filmed.
             if (frame % 20 == 0 && h.Interface.HeldFor <= 0) frames.Add(shots.Save($"{frames.Count:D3}"));
-            mostWings = Math.Max(mostWings, InView(h, Creatures.Motewing));
+            mostWings = Math.Max(mostWings, InView(h, Creatures.None));
             frame++;
         }
         h.AfterFrame = Each;
@@ -274,7 +279,7 @@ public static class PlaceFilmTests
         h.AfterFrame = null;
         Check.That(h.Interface.Notes.Lines.Count == 0, "No note stood over the walk's frames.");
         Check.That(through && Tile() == end, $"The player walked in by the first door, to the middle and out by the second, to ({end.X}, {end.Y}): at ({Tile().X}, {Tile().Y}).");
-        Console.WriteLine($"    critters: crossing, the window showed {mostWings} motewings at most at once; {h.Session.Spawning.Came} came, {h.Session.Spawning.Aimed} tries aimed");
+        Console.WriteLine($"    critters: crossing, the window showed {mostWings} of the meadow's animals at most at once; {h.Session.Spawning.Came} came, {h.Session.Spawning.Aimed} tries aimed");
 
         Console.WriteLine($"    the light at the player's tile, {light.Count} tiles walked, under the sky from the {firstSky}th to the {lastSky}th: {string.Join(" ", light.Select(l => l.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)))}");
         Check.That(firstSky >= 0, "The walk crossed ground under the sky.");
@@ -286,8 +291,10 @@ public static class PlaceFilmTests
         Console.WriteLine($"    the wind: first at {firstWindFrame / 60.0:F1} s (the sky {(skyShownAtFirstWind ? "on" : "off")} the screen), last at {lastWindFrame / 60.0:F1} s of {seconds:F1}; {mix.Counters.MostVoices} voices at the most, {mix.Counters.GaveWay} gave way");
         Check.That(firstWindFrame != null && !skyShownAtFirstWind, "The wind is first heard while the meadow is still off the screen.");
         Check.That(lastWindFrame != null && lastWindFrame < arrived, "No wind is heard in the last seconds of the walk out, stood where it ends.");
-        Check.That(windGains.Count >= 1 && windGains.All(g => g < Soundscape.AmbientLevel) && windGains.Zip(windGains.Skip(1)).All(p => p.Second <= p.First + 1e-9) && windPans.All(p => p > 0),
-            $"Past the last tile under the sky the wind falls behind: fainter than in the meadow, each fainter than the last, from the meadow's side ({string.Join(", ", windGains.Select(g => g.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)))}).");
+        // (A tile or two past the sky as many tiles of it are still within hearing as inside: the first gust there may be
+        // as loud as the meadow's. The last heard is fainter, and none is louder than the one before.)
+        Check.That(windGains.Count >= 1 && windGains[^1] < Soundscape.AmbientLevel && windGains.All(g => g <= Soundscape.AmbientLevel + 1e-9) && windGains.Zip(windGains.Skip(1)).All(p => p.Second <= p.First + 1e-9) && windPans.All(p => p > 0),
+            $"Past the last tile under the sky the wind falls behind: no louder than in the meadow and fainter by the last, each no louder than the one before, from the meadow's side ({string.Join(", ", windGains.Select(g => g.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)))}).");
         Check.Equal(0, mix.Counters.GaveWay, "No voice gave way in the walk.");
 
         Directory.CreateDirectory(Path.Combine(Repo.PathOf("build", "sounds"), "places"));
@@ -298,22 +305,23 @@ public static class PlaceFilmTests
                 faded[faded.Length - (i + 1) * 2 + c] *= (float)Fades.Rise(i / (double)fade);
         Wav.Write(Repo.PathOf("build", "sounds", "places", "walk.wav"), faded, 2);
 
-        // Back into the meadow, to the motewing nearest its middle: a still of it alive (decision 0074).
-        Mob? wing = h.Session.Mobs.All.Where(m => m.Kind.Id == Creatures.Motewing).MinBy(m => Math.Abs(m.Body.X / TS - middle.X) + Math.Abs(m.Body.Y / TS - middle.Y));
-        Check.That(wing != null, $"Motewings came to the meadow ({h.Session.Mobs.All.Count(m => m.Kind.Id == Creatures.Motewing)}).");
+        // Back into the meadow, to the animal of its own nearest its middle (decision 0083): a still of it alive.
+        Mob? wing = h.Session.Mobs.All.Where(OfTheMeadow).MinBy(m => Math.Abs(m.Body.X / TS - middle.X) + Math.Abs(m.Body.Y / TS - middle.Y));
+        Check.That(wing != null, $"Animals came to the meadow ({h.Session.Mobs.All.Count(OfTheMeadow)}).");
         (int wx, int wy) = (Num.FloorToInt(wing!.Body.X / TS), Num.FloorToInt(wing.Body.Y / TS));
         List<(int X, int Y)>? toWing = Hands.WayTo(h.World, Tile(), (x, y) => Math.Abs(x - wx) + Math.Abs(y - wy) <= 3);
-        Check.That(toWing != null && h.Follow(toWing), "The player walked back to a motewing.");
+        Check.That(toWing != null && h.Follow(toWing), "The player walked back to an animal of the meadow.");
         h.For(0.5);
-        int alive = InView(h, Creatures.Motewing);
+        int alive = InView(h, Creatures.None);
         Repo.SaveShot("places/meadow-alive.png", shots.Draw());
-        Console.WriteLine($"    critters: by the nearest motewing the window shows {alive}");
-        Check.That(alive > 0, $"Walked back into the meadow, the window shows motewings ({alive}).");
+        Console.WriteLine($"    critters: by the nearest animal the window shows {alive}");
+        Check.That(alive > 0, $"Walked back into the meadow, the window shows its animals ({alive}).");
 
         // A still at the meadow's north rim, where the rays of the day stand.
         int column = meadow.X + meadow.Width / 2, rim = meadow.Y;
         while (rim < meadow.Y + meadow.Height && !Tiles.IsSky[h.World.GetTile(TileLayer.Ground, column, rim)]) rim++;
-        List<(int X, int Y)>? toRim = Hands.WayTo(h.World, Tile(), (x, y) => (x, y) == (column, rim + 3));
+        // (To the tile three in from the rim or one beside it: a thing may stand on the very tile.)
+        List<(int X, int Y)>? toRim = Hands.WayTo(h.World, Tile(), (x, y) => Math.Abs(x - column) <= 1 && Math.Abs(y - (rim + 3)) <= 1);
         Check.That(toRim != null && h.Follow(toRim), $"The player walked back to the meadow's north rim ({column}, {rim + 3}).");
         h.For(1.5);
         Repo.SaveShot("places/meadow-north-rim.png", shots.Draw());
@@ -421,8 +429,9 @@ public static class PlaceFilmTests
         int px = Num.FloorToInt(session.Player.Body.X / TS), py = Num.FloorToInt(session.Player.Body.Y / TS);
         var trees = new List<(int X, int Y)>();
         var flowers = new List<(int X, int Y)>();
-        for (int y = py - 6; y <= py + 6; y++)
-            for (int x = px - 10; x <= px + 10; x++)
+        // (The grove's door is on its grass and its trees stand on the petals within: as far as the window shows.)
+        for (int y = py - 8; y <= py + 8; y++)
+            for (int x = px - 14; x <= px + 14; x++)
             {
                 ushort thing = session.World.GetTile(TileLayer.Object, x, y);
                 if (thing == Tiles.BlossomTree && trees.Count < 4) trees.Add((x, y));

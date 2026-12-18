@@ -58,29 +58,39 @@ public static partial class Subjects
     {
         StructureKind meadow = Game.Content.Structures.All.First(k => k.Name == "meadow");
         RingedRule ringed = meadow.Ringed!;
+        // Without its fringe of grass a meadow has none of what is strewn there.
+        RingStrewn[] inTheSky = [.. ringed.Strewn.Where(l => l.On != ringed.Bands[0].Letter)];
         WorldTables With(StructureKind changed) => WorldTables.Game with { Structures = [.. Game.Content.Structures.All.Select(k => k.Name == "meadow" ? changed : k)] };
         return
         [
             ("a fringe of grass, the game's: day falls off over three tiles of grass, the rock beyond unlit", WorldTables.Game),
             ("black tops: the sky runs to the rock, the same rule without its first band, three tiles less round",
-                With(meadow with { Ringed = ringed with { Smallest = ringed.Smallest - 3, Largest = ringed.Largest - 3, Bands = [.. ringed.Bands.Skip(1)] } })),
+                With(meadow with { Ringed = ringed with { Smallest = ringed.Smallest - 3, Largest = ringed.Largest - 3, Bands = [.. ringed.Bands.Skip(1)], Strewn = inTheSky } })),
             ("turfed rock: a band of rock with turf on its top round the sky, two tiles less round",
                 With(meadow with
                 {
-                    Legend = [.. meadow.Legend, new StructureLetter { Letter = 'T', Wall = "turfrock-wall" }],
-                    Ringed = ringed with { Smallest = ringed.Smallest - 2, Largest = ringed.Largest - 2, Bands = [new RingBand('T', 1), .. ringed.Bands.Skip(1)] },
+                    Legend = [.. meadow.Legend, new StructureLetter { Letter = '9', Wall = "turfrock-wall" }],
+                    Ringed = ringed with { Smallest = ringed.Smallest - 2, Largest = ringed.Largest - 2, Bands = [new RingBand('9', 1), .. ringed.Bands.Skip(1)], Strewn = inTheSky },
                 })),
         ];
     }
 
     /// <summary>
-    /// A meadow's north edge and its middle, each of the three ways, lit as the game lights them, and the two references
-    /// of places out of doors (02 and 05) beside them, as the art lab's parts hold them.
+    /// The owner's question, how a place under the sky ends (step 16): first the owner's two pictures where they end, a
+    /// screen of the game's size from each (the first runs its grass into the dark, the second has rock close round), and
+    /// the study whole; then a meadow's north edge and its middle, each of the three ways, lit as the game lights them;
+    /// then the owner's edges and the study's as the lab measures them, and the two references of places out of doors (02
+    /// and 05), as the art lab's parts hold them.
     /// </summary>
     public static List<(string Name, PixelCanvas Picture)> PlaceEdges()
     {
         var art = new ArtLibrary();
         var screens = new List<(string, PixelCanvas)>();
+        PixelCanvas Part(string name) => Png.Read(PathOf("docs", "art", "references", "parts", name + ".png"));
+        // Shown, not matched (decision 0077): windows of the owner's whole pictures, already halved to art pixels.
+        screens.Add(("the owner's first picture, its north edge: the grass dims and runs into the dark, the cave beyond", Window(Part("owner-whole-overall"), 100, 0, ScreenWide * TS, ScreenHigh * TS)));
+        screens.Add(("the owner's second picture, its west and south edges: rock close round", Window(Part("owner-whole-colour"), 16, 4, ScreenWide * TS, ScreenHigh * TS)));
+        screens.Add(("the study whole (other people's work, for study only): rock close round, the light in shafts and pools", Part("scene-dark-forest")));
         foreach ((string name, WorldTables tables) in Edges())
         {
             Laid? meadow = null;
@@ -95,9 +105,55 @@ public static partial class Subjects
             screens.Add(($"{name}: its north edge (seed {plan!.Seed})", LitScreen(plan, art, x, meadow.Y + 5, ScreenWide, ScreenHigh)));
             screens.Add(($"the same, its middle", LitScreen(plan, art, x, y, ScreenWide, ScreenHigh)));
         }
+        // The owner's own edges and the study's as the lab measures their light (pool-contrast, shade-hue).
+        foreach ((string part, string what) in new[] { ("owner-edge-a", "the owner's edge as the lab measures it, their first picture"), ("owner-edge-b", "and their second") })
+            screens.Add((what, Part(part)));
+        screens.Add(("the study's edge (other people's work, for study only)", Part("study-edge")));
         foreach (string reference in new[] { "scene-forest-ruins", "scene-lit-meadow" })
-            screens.Add(($"the reference {reference} (other people's work, for study only)", Png.Read(PathOf("docs", "art", "references", "parts", reference + ".png"))));
+            screens.Add(($"the reference {reference} (other people's work, for study only)", Part(reference)));
         return screens;
+    }
+
+    // A window of a picture, its corner at (x, y), clamped inside it.
+    static PixelCanvas Window(PixelCanvas picture, int x, int y, int width, int height)
+    {
+        (width, height) = (Math.Min(width, picture.Width), Math.Min(height, picture.Height));
+        (x, y) = (Math.Clamp(x, 0, picture.Width - width), Math.Clamp(y, 0, picture.Height - height));
+        var window = new PixelCanvas(width, height);
+        for (int j = 0; j < height; j++)
+            for (int i = 0; i < width; i++)
+                window.SetPixel(i, j, picture.GetPixel(x + i, y + j));
+        return window;
+    }
+
+    /// <summary>
+    /// The meadow's light (decision 0085) beside the owner's study of it: the north rim of the first meadow found, where
+    /// the rays stand and land in their pools; a screen a little in from it, where trees cast their dappled shade; its
+    /// middle under the passing day; and the study (another game's picture, kept for its light: for study only).
+    /// </summary>
+    public static List<(string Name, PixelCanvas Picture)> LightScreens()
+    {
+        var art = new ArtLibrary();
+        Laid? meadow = null;
+        Plan? plan = null;
+        for (int seed = 1; meadow == null; seed++)
+        {
+            plan = new Plan(seed);
+            int index = plan.Structures.IndexOf("meadow");
+            meadow = plan.PlacedIn(-320, -320, 319, 319).Where(l => l.Kind == index).MinBy(l => Math.Abs(l.X) + Math.Abs(l.Y));
+        }
+        (int x, int y) = meadow.Middle;
+        return
+        [
+            ($"ours: a meadow's north rim (seed {plan!.Seed}): shafts, the pools they land in, the green shade under the rim", LitScreen(plan, art, x, meadow.Y + 6, ScreenWide, ScreenHigh)),
+            ("ours: in from the rim, the trees' dappled shade", LitScreen(plan, art, x - 6, meadow.Y + 12, ScreenWide, ScreenHigh)),
+            ("ours: its middle, under the passing day", LitScreen(plan, art, x, y, ScreenWide, ScreenHigh)),
+            ("the study (other people's work, for study only)", Png.Read(PathOf("docs", "art", "references", "parts", "scene-dark-forest.png"))),
+            ("the study's lit ground", Png.Read(PathOf("docs", "art", "references", "parts", "study-ground-lit.png"))),
+            ("its edge", Png.Read(PathOf("docs", "art", "references", "parts", "study-edge.png"))),
+            ("a warm halo", Png.Read(PathOf("docs", "art", "references", "parts", "study-halo.png"))),
+            ("its shafts", Png.Read(PathOf("docs", "art", "references", "parts", "study-shafts.png"))),
+        ];
     }
 
     /// <summary>
@@ -140,6 +196,25 @@ public static partial class Subjects
                 Rgba l = light.ShownAt(tx + (px + 0.5) / TS, ty + (py - Look.TopRise + 0.5) / TS);
                 lit.SetPixel(px, py, new Rgba((byte)Rgba.Mul255(c.R, l.R), (byte)Rgba.Mul255(c.G, l.G), (byte)Rgba.Mul255(c.B, l.B), c.A));
             }
+        // The rays of the day and the pools they land in, added as the renderer adds them (decision 0085), at the
+        // strength of their breath's middle. (Motes are single pixels that come and go; a still has none.)
+        var art = new ArtLibrary();
+        lit.Blend = BlendMode.Lighter;
+        for (int ry = ty - 2; ry < ty + high + 6; ry++)
+            for (int rx = tx - 3; rx < tx + wide + 3; rx++)
+            {
+                if (!Tiles.IsSky[world.GetTile(TileLayer.Ground, rx, ry)] || Tiles.IsSky[world.GetTile(TileLayer.Ground, rx, ry - 1)] || !ChunkBaker.HasRay(rx, ry)) continue;
+                int length = WorldRenderer.RayShortest + 2 * Hash.Below(rx, ry, 0x5A7B, (WorldRenderer.RayLongest - WorldRenderer.RayShortest) / 2 + 1), width = WorldRenderer.RayNarrowest + 2 * Hash.Below(rx, ry, 0x5A7C, 4);
+                PixelCanvas ray = art.Ray(length, width, WorldRenderer.RayColour);
+                int footX = (rx - tx) * TS + TS / 2, footY = (ry - ty) * TS + TS / 2;
+                lit.Alpha = 0.75;
+                lit.DrawImage(ray, footX - (ray.Width / 2 - width / 2) - ray.Width / 2, footY - ray.Height / 2 - ray.Height / 2);
+                int poolWide = (WorldRenderer.PoolNarrowest + 4 * Hash.Below(rx, ry, 0x5A7F, 5)) & ~1;
+                PixelCanvas pool = art.Pool(poolWide, poolWide * 5 / 8 & ~1, WorldRenderer.PoolColour);
+                lit.DrawImage(pool, footX + 6 - pool.Width / 2, footY + TS + 2 - pool.Height / 2);
+            }
+        lit.Alpha = 1;
+        lit.Blend = BlendMode.SourceOver;
         return lit;
     }
 }

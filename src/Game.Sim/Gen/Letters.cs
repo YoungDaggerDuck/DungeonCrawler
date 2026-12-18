@@ -67,6 +67,7 @@ public static class Letters
         '"' => (Tiles.Grass, Tiles.None, Tiles.None),
         '^' => (Tiles.SkyGrass, Tiles.None, Tiles.None),
         '\'' => (Tiles.SkyPetalfall, Tiles.None, Tiles.None),
+        '&' => (Tiles.PoolWater, Tiles.None, Tiles.None),
         ' ' => (Tiles.None, Tiles.None, Tiles.None),
         _ => null,
     };

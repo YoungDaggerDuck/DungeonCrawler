@@ -8,7 +8,7 @@ picture is painted in code and every design is our own.
 
 ## What the references are
 
-Twenty-five pictures the owner gave, in three groups (`references/README.md`):
+Twenty-five pictures the owner gave, in three groups (`references/README.md`), and two of the owner's own (below):
 
 - **cohesive**: eight whole screens. The owner names the cave sandbox they come from as the game ours should
   look and play most like.
@@ -70,6 +70,49 @@ flames, glints and floor close to a light.
 **The creature sheets** are painted in 11 to 37 colours, with contrast of 96 to 168 of 255 between their dark
 and light tones. Their edges are 0.42 to 0.76 as bright as their insides. Some have dark outlines: up to 13 per
 cent of their edge is near black. The owner's rule for ours is stricter than that.
+
+## The meadow, from the owner's own pictures
+
+On 17 December 2026 the owner drew the meadow they want (`references/owner/`), and said it may be followed closely
+(decision 0077). The first picture (A) sets the overall look, the second (B) the colouring and the pond. Unlike every
+other reference these are followed, not only studied; where they and an older reference disagree about a meadow, they
+win. `docs/work/m17-meadow-art/plan.md` §1 and §2 hold every measurement; in short:
+
+- **The scale.** Two picture pixels are one art pixel, and 32 picture pixels are a tile: the pictures are "more zoomed
+  out than it will be in gameplay" (the owner). A screen of ours is 70 % of A's width, and B is a screen high.
+- **What is rooted is drawn at that scale**: a broad tree is four tiles across (64 to 72 by 68 to 76), a birch 46 by
+  86, a spruce 46 by 80, a bush 26 by 22, a boulder 26 by 21. **Animals are sized to the delver**, at three quarters
+  of that (the owner's to judge).
+- **Colour follows B**, the owner's word: warm, golden-lit yellow-greens in the light, a deep rich blue-green in
+  the shade, the hue turning with the light as the guide's ramps do. **Vivid, never grey-olive**: B's middle tones
+  laid flat all over read grey, so a body is its middle tones, the light is its brightest (a yellow-lime) and the
+  shade its deepest, with the contrast B has between them (rounds 11 and 12). Shapes, kinds and spread follow A:
+  its clover, its lumped crowns.
+- **No tone is near black**, though the pictures' own outline greens are: each ramp's darkest step is lifted clear
+  (rule 1).
+- **Grass** (decision 0079) is B's warm, rich green (`Palette.Meadow`), mottled with small blotches of shade and of light, with A's clover in drifts: rounded clumps a tone or two lighter, side by side, with
+  darker grass in the gaps between them; a little bare earth showing through in whole patches, as bright as the grass and warmer, never a dark hole, and an edge of
+  blades, lit from the upper left, wherever it meets lower ground.
+- **A crown** (decision 0078) is a few big round lumps of leaf, a cauliflower's, each with a cap of yellow-lime light
+  on its upper left and deep green beneath, laid like shingles with dark pockets between; two fifths of it is shade.
+  Its outline is gently scalloped, never spiked. Its edge is dark only where it faces down or right, and a rim
+  of light where it faces up or left: never a ring. A trunk is stout and warm brown, flares into roots and forks
+  into the crown. A tree's shade on the grass is a deep green, never grey.
+- **The light** (decision 0085) leans into the owner's study of light and foliage: the open ground in full sun, with
+  only faint small patches of shade, so the pools of light are the gaps between trees, under a dappled deep green shade;
+  a deep green shade under an opening's rim, falling into the dark beyond a fringe of grass; gold shafts at a north rim,
+  each into a warm pool with motes in it; warm amber caps at the cool edge. A screen is as dark under its trees as A's,
+  about a quarter of it (art round 25).
+- **Flowers** (decision 0087) are patches of one colour each, of every colour B has (pink, violet, magenta, peach, white,
+  yellow, blue spikes), some one tile in seven of the open grass.
+- **The pool** is B's: an oval of clear teal, taking a little of the grass's green at its bank, never ringed pale nor
+  dark, with no stones in its bank (under a north bank, a soft bank of earth), pads and a pink lily on it and reeds at
+  its edge.
+- **The animals** are the owner's at three quarters of their size beside the delver, each in three facings; the
+  owner's little creature of leaves has a face of bone shaped as a skull, one socket high in it, under twig antlers.
+- The lab sets each thing of ours beside the owner's (`owner.png`, and `beside.png` in a glance), a screen beside
+  theirs (`meadow.png`), the light beside the study (`light.png`), and grass and a tree in each of their pictures'
+  colours (`colourings.png`), so the owner can say which they meant.
 
 ## The rules
 

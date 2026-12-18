@@ -163,9 +163,11 @@ Ground and walls are not pictures of tiles. `TerrainPainter` paints a rectangle 
 each pixel from its place in the world and the tiles up to two away. Texture is noise of the place; the edge
 between two grounds bulges by a shared field with no grit in it (`Wobble`); the higher-ranking ground reaches
 into the lower and never the other way. What a kind looks like is data: a `GroundLook` or a `WallLook` in
-`TerrainLooks`. The two tests of it are that a place comes out the same whatever is painted with it, and that
+`TerrainLooks`; what one ground alone has (grass: clover in drifts, blotches, bare earth in whole patches, an
+edge of blades over lower ground) is fields of its look that are off for every other, painted from the place alone in
+a file of its own (`TerrainPainter.Grass.cs`, decision 0079). The two tests of it are that a place comes out the same whatever is painted with it, and that
 a change reaches no further than `TerrainPainter.Reads`.
-Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, decision 0013.
+Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, `tests/Game/MeadowArtTests.cs`, decisions 0013 and 0079.
 
 ### A wall is a block
 
@@ -209,13 +211,44 @@ is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown
 `structures.png`, a screen round each kind of structure as seed 1's plan places it; `places.png` and `place-edges.png`,
 the natural places lit by the game's own light field, `Subjects.LitScreen`). A thing or surface with no likeness among
 the references' kinds is a kind of its own (`tree`, `grass`, `water`), so its references move no other kind's target.
-Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
+The owner's own pictures of a meadow are a group of their own, and the only ones ours is matched against: a thing of
+ours names the part it follows (`Subject.Against`, a line of `Subjects.Beside`), is painted in its setting, and is
+compared with it by measures of two pictures (`Matches.cs`); any other reference is measured alone, and the lab
+refuses a match against one. What the owner is to look at in a minute is a sheet of its own, shown and never scored
+(`beside.png`, each thing of theirs and ours; `colourings.png`, ours in each of their pictures' colours, turned tone
+for tone by `Subjects.Turned`); the side-by-sides of an owner's page are set together from the sheets and the shots by
+`tools/mockups/owner_pack.py`, which finds every picture by its size and paints nothing.
+Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `Subjects.Owner.cs`, `Subjects.Colourings.cs`, `Matches.cs`, `tests/Game/ArtLabTests.cs`, `tools/mockups/owner_pack.py`, `docs/art/process.md`, decisions 0016 and 0077.
 
 ### A small picture is rows of letters and a palette
 
 `Sprites.Sprite(rows, palette)`: a letter is a pixel and `.` is empty. Colours come from the shared ramps in
 `Palette.cs`, named by ramp and step. A figure is parts laid on a fixed frame, in three facings.
 Shown by: `src/Game.Client/Art/Sprites.cs`, `ObjectArt.cs`, `FigureArt.cs`.
+
+### A big thing that grows is painted by rule, from a design number
+
+A tree is too big and comes in too many designs to write out as rows of letters. Its crown is a list of lumps, grown
+from a design number by a rule (`ObjectArt.BroadLumps`), and one painter lays them (`PaintCrown`): each a rosette of
+leaves lit from the upper left, back to front, a lump shading the one behind, the whole crown's edge dark only away
+from the light. The trunk, its boughs and the grass at its foot are painters of their own (`PaintTrunk`, `PaintBough`,
+`PaintFootGrass`). No angle is taken: leaves are found by slopes, and the rest is sums, products and square roots of
+doubles, which every machine works out alike (and a picture decides nothing in the simulation).
+The painter gives back each pixel's tone, which is what tests measure a crown by. Other things that grow (the
+meadow's other trees, its bushes) use the same painters with numbers of their own; a fern is blades by slopes, as broad
+across their own line as anywhere, and what lies flat in the grass (pebbles, mushrooms, a leaf clump, stubble) is a
+handful of pixels by a hash, in tones of `TerrainPainter.FlatRamps` alone (`ObjectArt.Undergrowth.cs`).
+A thing that lies over several tiles is painted whole into one canvas and cut at the tile lines, a kind a piece, each
+piece anchored on its own tile and its design taken from the place of the thing's west end (`ObjectArt.Logs.cs`,
+`TileKind.Piece`, decision 0084).
+Shown by: `src/Game.Client/Art/ObjectArt.Crowns.cs`, `ObjectArt.Logs.cs`, `tests/Game/MeadowArtTests.cs`, decisions 0078 and 0084.
+
+### A part of a place with a generator of its own
+
+What a ringed place holds beside its bands (the meadow's pool, `RingedRule.Pool`) is laid from a generator made from the
+place's nature and a name (`Parts.Pool`), every number drawn before anything is decided, after the doors and before the
+strewing. So adding such a part moves no lobe, door or line of any place, and a line may be strewn on it or beside it.
+Shown by: `src/Game.Sim/Gen/Forms/Ringed.cs` (`Pool`), `Content/RingPool.cs`, `tests/Game/PoolTests.cs`, decision 0081.
 
 ### Baked, and equal to made fresh
 
@@ -340,7 +373,9 @@ own), the gamepad's focus lists; a line of text is laid out into a struct (`IGly
 flags are tested with `&`, since `Enum.HasFlag` boxes until the JIT optimises a method; a method run each frame
 has no lambda that captures, since it is made as the method begins. The window's reading of the hardware fills
 two kept frames in turn (`InputState.Read`). `InterfaceCostTests` counts all that 240 frames with the bag
-open, or 240 readings, allocate, and fails them on a byte.
+open, or 240 readings, allocate, and fails them on a byte. The world's drawing keeps what changes size as the view moves
+by its size (`WorldRenderer`'s light pictures: the field grows and shrinks by a row as a tile is crossed), and
+`PlaceCostTests.AFrameInAMeadowIsBoundedAndKeepsWhatItPaints` walks a whole meadow and fails on a byte made.
 
 What is kept is an instance's, never a static that changes (guide §2). `LayersTests.NothingStaticChangesAfterStartUp`
 holds it two ways. By reflection over Engine.Core, Engine.Fna, Game.Sim and Game.Client (the compiler's own
@@ -351,7 +386,7 @@ by a method of its own or by `Array`'s, handed on by `ref` or taken as a span; a
 collection that is not an array, a builder) is not handed on at all, so one passed to be read has a type that
 cannot grow (`CreatureArt.MossbackPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
 read: the test cannot follow it in.
-Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/LayersTests.cs`.
+Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/PlaceCostTests.cs`, `tests/Game/LayersTests.cs`.
 
 ### What is worn and what is learnt are the bag's and the player's
 
@@ -393,7 +428,7 @@ they leave, a moss sprout) is painted into the ground's picture,
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
 is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
 its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way. A kind
-strewn in fields has several designs and a mirror (`ObjectArt.Designs`, `Mirrors`): which a tile shows is a function of
+strewn in fields has several designs (`ObjectArt.Designs`; none is mirrored since decision 0087): which a tile shows is a function of
 its place (`ObjectArt.PictureAt`, by the half of the list its square of a chessboard takes, as `DetailOf` chooses a
 detail), so two side by side never match and nothing is stored. What stands asks the same, through
 `WorldRenderer.ObjectFrame`, which adds a frame by the clock and the place: a flame's, or a crown that sways (three
@@ -533,7 +568,7 @@ letters (`Letters`): the fixed letters of a text map, which mean the same everyw
 it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, and a kind's own. When placed, its
 form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings, rooms grown
 over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries, or a natural place grown in
-rings: round lobes in a row, bands by depth from the outline in, things strewn so that what blocks never cuts the walk
+rings: round lobes in a row, bands by depth from the outline in, things strewn by rules of nature (decision 0080: `Content/RingStrewn.cs` the rule, `Gen/Forms/Strewing.cs` the engine, each line from a generator of its own) so that what blocks never cuts the walk
 from its door, `Forms/Ringed.cs`, decision 0070), and the
 letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
 places. Laying is one path for every form. What a structure is built to hold (its biome's native creature at each

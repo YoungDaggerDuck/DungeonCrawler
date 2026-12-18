@@ -299,51 +299,6 @@ public static partial class ObjectArt
         return new Picture(colour, colour.Width / 2, colour.Height + 3, glow) { ShadowWidth = 10 };
     }
 
-    // Three arrangements of flowers, a bloom ".Pp. / PcPq / .pq." on a stem that leans, with a leaf or two.
-    static readonly string[][] FlowerArrangements =
-    [
-        [".Pp.........", "PcPq....Pp..", ".pq....PcPq.", ".G......pq..", ".G...Pp.G...", ".GL.PcPqG...", "LG...pq.GL..", ".g...G..g...", ".g...gL.g...", ".....g......"],
-        ["......Pp....", ".....PcPq...", "..Pp..pq....", ".PcPq.G..Pp.", "..pq..G.PcPq", "..G...G..pq.", "..G..G.L.G..", ".LG..g...G..", "..gL.g...gL.", "..g......g.."],
-        ["...Pp.......", "..PcPq......", "...pq.......", "...G....Pp..", "...G...PcPq.", "...G....pq..", "..LG....G...", "....GL..GL..", "....g..Lg...", "....g...g..."],
-    ];
-
-    /// <summary>How many designs of flowers there are: each arrangement in two of violet, gold and white.</summary>
-    public const int FlowerDesigns = 6;
-
-    /// <summary>
-    /// A cluster of flowers on the grass (decision 0076), one of FlowerDesigns: three arrangements of blooms on short
-    /// leafy stems, each in two colourings of violet (Bloom), gold (Flame) and white (Bone), with gold hearts but the
-    /// gold's own, lit on their upper left, their edge a darker step of their own colour. It lies flat.
-    /// </summary>
-    public static Picture Flowers(int design)
-    {
-        Rgba[] v = Palette.Bloom, l = Palette.Leaf, b = Palette.Bone, f = Palette.Flame, w = Palette.Wood;
-        // The designs in order: an arrangement each two, so the two halves of the list (even, odd) hold all three.
-        int arrangement = design / 2 % 3, colouring = design switch { 0 => 0, 1 => 1, 2 => 2, 3 => 0, 4 => 1, _ => 2 };
-        (Rgba P, Rgba p, Rgba q, Rgba c) = colouring switch
-        {
-            0 => (v[4], v[3], v[2], f[4]),
-            1 => (f[5], f[4], f[3], w[2]),
-            _ => (b[3], b[2], b[1], f[4]),
-        };
-        var pal = new Pal { { 'P', P }, { 'p', p }, { 'q', q }, { 'c', c }, { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
-        PixelCanvas colour = Sprites.Sprite(FlowerArrangements[arrangement], pal);
-        return new Picture(colour, 6, colour.Height + 3);
-    }
-
-    /// <summary>
-    /// What flowers picked leave (decision 0076), one of two designs: the stems and leaves of an arrangement, cut short
-    /// where their blooms were. It lies flat.
-    /// </summary>
-    public static Picture FlowerStems(int design)
-    {
-        Rgba[] l = Palette.Leaf;
-        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
-        string[] rows = [.. FlowerArrangements[design % 2].Select(r => new string([.. r.Select(c => c is 'G' or 'g' or 'L' ? c : '.')]))];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 6, colour.Height + 3);
-    }
-
     /// <summary>Tall reeds on a bank (decision 0071): blades and two seed heads. A figure walks through them.</summary>
     public static Picture Reeds()
     {
@@ -411,7 +366,7 @@ public static partial class ObjectArt
         Picture painted = Design(kind, rest / Mirrors(kind), frame);
         if (!mirrored) return painted;
         return new Picture(Sprites.Mirrored(painted.Colour), painted.Width - 1 - painted.OriginX, painted.OriginY,
-            painted.Glow == null ? null : Sprites.Mirrored(painted.Glow)) { ShadowWidth = painted.ShadowWidth };
+            painted.Glow == null ? null : Sprites.Mirrored(painted.Glow)) { ShadowWidth = painted.ShadowWidth, ShadowHeight = painted.ShadowHeight, ShadowTone = painted.ShadowTone, Thins = painted.Thins };
     }
 
     static Picture Design(ushort kind, int design, int frame) => kind switch
@@ -426,8 +381,10 @@ public static partial class ObjectArt
         Tiles.StoneChips => StoneChips(),
         Tiles.MossSprout => MossSprout(),
         Tiles.MossClump => MossClump(),
-        Tiles.Flowers => Flowers(design),
-        Tiles.FlowerStems => FlowerStems(design),
+        Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => Flowers(kind, design),
+        Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerStems(design),
+        Tiles.BlueSpikes => BlueSpikes(design),
+        Tiles.SpikeStems => SpikeStems(),
         Tiles.BlossomTree => BlossomTree(design, frame),
         Tiles.BareTree => BareTree(design),
         Tiles.Reeds => Reeds(),
@@ -438,6 +395,26 @@ public static partial class ObjectArt
         Tiles.Boulder => Boulder(design),
         Tiles.TallGrass => TallGrass(design),
         Tiles.Fanleaf => Fanleaf(design),
+        Tiles.Birch => Birch(design, frame, false),
+        Tiles.GoldenBirch => Birch(design, frame, true),
+        Tiles.Spruce => Spruce(design, frame),
+        Tiles.YoungTree => YoungTree(design, frame),
+        Tiles.YoungSpruce => YoungSpruce(design, frame),
+        Tiles.TreeStump => TreeStump(design),
+        Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast or Tiles.LogShortWest or Tiles.LogShortEast => LogPiece(kind, design),
+        Tiles.Fern => Fern(design),
+        Tiles.Pebbles => Pebbles(design),
+        Tiles.Mushrooms => Mushrooms(design),
+        Tiles.LeafClump => LeafClump(design),
+        Tiles.CutGrass => CutGrass(),
+        Tiles.CutFern => CutFern(),
+        Tiles.CutBush => CutBush(),
+        Tiles.MushroomSpawn => MushroomSpawn(),
+        Tiles.LilyPads => LilyPads(design),
+        Tiles.AmberCaps => Look.AmberCaps ? AmberCaps(design) : Mushrooms(design),
+        Tiles.AmberSpawn => AmberSpawn(),
+        Tiles.CutReeds => CutReeds(),
+        Tiles.CutFanleaf => CutFanleaf(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 
@@ -456,40 +433,73 @@ public static partial class ObjectArt
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green.
     /// </summary>
-    public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200)) : (FlameHaloRadius, FlameHaloColour);
+    public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+        : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80)) : (FlameHaloRadius, FlameHaloColour);
+
+    /// <summary>
+    /// How high over its tile's south edge the top of a low thing is, in art pixels, where a bird may sit on it (decision
+    /// 0083): a boulder, a stump, a log, a bush. 0 for anything a bird does not sit on.
+    /// </summary>
+    public static int PerchHeight(ushort kind) => kind switch
+    {
+        Tiles.Boulder => 13,
+        Tiles.TreeStump => 11,
+        Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast or Tiles.LogShortWest or Tiles.LogShortEast => 9,
+        Tiles.Bush => 14,
+        _ => 0,
+    };
 
     /// <summary>How many frames an object's picture has: one unless it moves by the clock (a flame, a crown that sways).</summary>
     public static int Frames(ushort kind) => kind switch
     {
         Tiles.Torch => TorchFrames,
-        Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree => SwayFrames,
-        _ => 1,
+        _ => Sways(kind) ? SwayFrames : 1,
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree;
+    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch
+        or Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
     {
-        Tiles.Flowers => FlowerDesigns,
-        Tiles.FlowerStems => 2,
-        Tiles.BlossomTree or Tiles.BareTree or Tiles.LeafTree => TreeDesigns,
+        Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesigns,
+        Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerDesigns,
+        Tiles.BlueSpikes => BlueSpikesDesigns,
+        Tiles.LilyPads => LilyPadsDesigns,
+        Tiles.AmberCaps => AmberCapsDesigns,
+        Tiles.TreeStump => TreeStumpDesigns,
+        Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogDesigns,
+        Tiles.LogShortWest or Tiles.LogShortEast => ShortLogDesigns,
+        Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
+        Tiles.LeafTree => LeafTreeDesigns,
+        Tiles.Birch or Tiles.GoldenBirch => BirchDesigns,
+        Tiles.Spruce => SpruceDesigns,
+        Tiles.YoungTree => YoungTreeDesigns,
+        Tiles.YoungSpruce => YoungSpruceDesigns,
         Tiles.Bush => BushDesigns,
         Tiles.Boulder => BoulderDesigns,
         Tiles.TallGrass => TallGrassDesigns,
         Tiles.Fanleaf => FanleafDesigns,
+        Tiles.Fern => FernDesigns,
+        Tiles.Pebbles => PebblesDesigns,
+        Tiles.Mushrooms => MushroomsDesigns,
+        Tiles.LeafClump => LeafClumpDesigns,
         _ => 1,
     };
 
-    /// <summary>Two if a kind is drawn mirrored on some tiles, one if never.</summary>
-    public static int Mirrors(ushort kind) => kind is Tiles.Flowers or Tiles.FlowerStems ? 2 : 1;
+    /// <summary>
+    /// Two if a kind is drawn mirrored on some tiles, one if never. None is now: everything is lit from the upper left,
+    /// and a kind strewn side by side has designs enough instead (decision 0087).
+    /// </summary>
+    public static int Mirrors(ushort kind) => 1;
 
     /// <summary>How many pictures a kind has: its designs, mirrored or not, each in each of its frames.</summary>
     public static int Pictures(ushort kind) => Designs(kind) * Mirrors(kind) * Frames(kind);
 
     /// <summary>True for a kind strewn side by side in fields (flowers, stems), whose designs follow the chessboard.</summary>
-    public static bool SideBySide(ushort kind) => kind is Tiles.Flowers or Tiles.FlowerStems;
+    public static bool SideBySide(ushort kind) => kind == Tiles.LeafClump || kind == Tiles.LilyPads || (kind != Tiles.BlueSpikes && kind != Tiles.SpikeStems
+        && (Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 || Array.IndexOf(Tiles.StemKinds, kind) >= 0));
 
     /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by
@@ -500,6 +510,8 @@ public static partial class ObjectArt
     public static int PictureAt(ushort kind, int x, int y, int frame)
     {
         int designs = Designs(kind), design = 0, mirror = 0;
+        // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
+        if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
         if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
         else if (designs > 1)
         {

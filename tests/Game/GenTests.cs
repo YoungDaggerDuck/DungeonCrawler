@@ -64,17 +64,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x8FEBCAED8E7BECD6UL), (-1, 0x149E94D033CB596AUL), (1, 0x9FD4C2CD09BDE35BUL), (2, 0xCFC05DEC3CE952CFUL),
-        (3, 0x87BC62DF7A659012UL), (7, 0x897F28B06829161EUL), (42, 0x07AA59ECE278C78BUL), (123, 0x3B17352E0641CF08UL),
-        (2026, 0xDE23BF56E8395839UL), (31337, 0x7F0859A91E9ECF88UL), (65536, 0x95A2A31B0B81D27EUL), (int.MaxValue, 0x277215BAA680CFA2UL),
+        (0, 0xE215D5BB3FE0D247UL), (-1, 0x07475EBBE4CB7305UL), (1, 0xEF9FD963BEA35646UL), (2, 0x59D34A5DE890D024UL),
+        (3, 0x7539022EEFAB0670UL), (7, 0x9A68E6C447078B6AUL), (42, 0xB78842BBF19AEE1CUL), (123, 0x29710224511F2178UL),
+        (2026, 0x244896B93A5428D3UL), (31337, 0x112D36BC19CC3F01UL), (65536, 0xD1DF3A6976A38D62UL), (int.MaxValue, 0xEF2460BB33378B91UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 63;
+    const int PinnedAt = 87;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; decisions 0050, 0062 and 0070), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; decisions 0050, 0062, 0070 and 0080), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -169,6 +169,38 @@ public static class GenTests
         (Tiles.SkyGrass, Tiles.None, Tiles.Bush) => 'c',
         (Tiles.SkyGrass, Tiles.None, Tiles.TallGrass) => 'w',
         (Tiles.SkySilt, Tiles.None, Tiles.Fanleaf) => 'U',
+        // The meadow's trees (decisions 0078 and 0080).
+        (Tiles.SkyGrass, Tiles.None, Tiles.Birch) => 'B',
+        (Tiles.SkyGrass, Tiles.None, Tiles.GoldenBirch) => 'D',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Spruce) => 'N',
+        (Tiles.SkyGrass, Tiles.None, Tiles.YoungSpruce) => 'n',
+        (Tiles.SkyGrass, Tiles.None, Tiles.YoungTree) => 'p',
+        // What lies and grows in the grass (decisions 0084, 0086 and 0087).
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogWest) => '1',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogMiddle) => '2',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogEast) => '3',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogShortEast) => '4',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogShortWest) => '5',
+        (Tiles.SkyGrass, Tiles.None, Tiles.TreeStump) => '$',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Fern) => '*',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Mushrooms) => 'M',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Pebbles) => 's',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LeafClump) => 'K',
+        (Tiles.SkyGrass, Tiles.None, Tiles.BlueSpikes) => 'V',
+        (Tiles.SkyGrass, Tiles.None, Tiles.WhiteFlowers) => '6',
+        (Tiles.SkyGrass, Tiles.None, Tiles.PinkFlowers) => '7',
+        (Tiles.SkyGrass, Tiles.None, Tiles.VioletFlowers) => '8',
+        (Tiles.SkyGrass, Tiles.None, Tiles.MagentaFlowers) => '9',
+        (Tiles.SkyGrass, Tiles.None, Tiles.PeachFlowers) => '0',
+        (Tiles.Grass, Tiles.None, Tiles.Bush) => '{',
+        // The meadow's pool (decision 0081).
+        (Tiles.PoolWater, Tiles.None, Tiles.None) => '&',
+        (Tiles.PoolWater, Tiles.None, Tiles.LilyPads) => '}',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Reeds) => '|',
+        (Tiles.Grass, Tiles.None, Tiles.AmberCaps) => '>',
+        (Tiles.Grass, Tiles.None, Tiles.Fern) => '(',
+        (Tiles.Grass, Tiles.None, Tiles.LeafClump) => ')',
+        (Tiles.Grass, Tiles.None, Tiles.Flowers) => '!',
         _ => '?',
     };
 

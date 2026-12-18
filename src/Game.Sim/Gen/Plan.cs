@@ -51,9 +51,15 @@ public sealed partial class Plan
     /// in the first area, the meadow and the grove in mossdeep, the skywell in cinderways. 62: milestone 16's review (review
     /// 1, S1): a ringed place's depth counted round, not square; a meadow's lone trees, boulders, bushes and tall grass; a
     /// skywell's broader pool, its fanleaves. 63: review 2, N1: a ringed place's one-tile spurs of water or sky given up to
-    /// the band outside.
+    /// the band outside. Milestone 17's range is 80 to 99 (decision 0080). 80: strewing by rules of nature: a ringed
+    /// place draws one number, its nature, and every strewn line draws from a generator of its own, so each place stands
+    /// on another spot with its old shape and doors, and what is strewn in it falls on other tiles. 81: the meadow's and the
+    /// glade's trees by rule: spruces in stands with their young, birches, a golden stand, broad trees spaced, an open middle.
+    /// 82: what grows among them by rule. 83: the meadow's pool. 84: amber caps. 85: twice the trees, the pool a capsule.
+    /// 86: half as many flowers again, the rarer colours first (art round 24). 87: trees and bushes back toward the owner's
+    /// first picture, a quarter of a screen dark under them (art round 25).
     /// </summary>
-    public const int GenVersion = 63;
+    public const int GenVersion = 87;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

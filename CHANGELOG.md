@@ -4,6 +4,97 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 17: the meadow, as the owner drew it (built; in review)
+
+- The owner's own two pictures of a meadow are a reference group of their own, `owner`, and may be followed closely
+  (decision 0077): 48 parts cut from them, with masks drawn by hand for the three broad trees. For these alone the art
+  lab sets a thing of ours beside the owner's, painted in its setting, and matches the two: `palette-away`,
+  `palette-missed`, `tone-spread`, `shape-overlap`, with sizes and the lit side shown. No other reference is ever
+  matched, and the lab refuses one. Two sheets, `owner.png` and `meadow.png`. Grass and the meadow's tree are scored in
+  the new group and shown in `terrain`. Round 8 pins the group with the art as it was: the "before".
+- Strewing by rules of nature (decision 0080, generation version 80): a strewn line may come in stands and patches,
+  only near some things and clear of others, only so deep in its band, as a stamp of several tiles laid whole, at the
+  water or off its shore. A place draws one number for all that is strewn in it and every line strews from a generator
+  of its own, so tuning a line moves no other line and no place; a capped line is spread over the place, not its
+  north; the guard floods only where the ring round a thing does not all stand. Every natural place stands on a new
+  spot with the shape and doors it had.
+- What grows is in the grass (decision 0086, the owner's word): the grass holds no flower nor coloured speck, and
+  every plant and thing in it is to be an object the player can take away, each kind as it is built.
+- A crown thins while you stand behind it (decision 0082): a broad tree, a birch or a spruce is drawn with every
+  other pixel of its crown dropped, so the player is seen through it; critters are hidden still. `Look.CrownsThin`.
+- The meadow's and the glade's trees stand by rule (decision 0080, generation version 81): spruces in small stands
+  with their young beside them, birches alone and in twos and threes, at most one stand turned gold and all of it
+  gold, broad trees spaced, young trees between, and an open middle with one lone tree at most: some twenty trees to
+  a meadow where there were one or two. A glade is a meadow in small.
+- Birches, golden birches, spruces and the young of the broad tree and of the spruce (decision 0078): painted after
+  the owner's, each in several designs, swaying. Not strewn yet.
+- Trees can be felled (decision 0086): any tree of a natural place, a bare blossom tree and the greatfern too, falls
+  to a pick in about five strokes of a stone one, gives wood and leaves a stump; the stump is dug for its wood and is
+  gone. A young tree gives a little and leaves none. No tree grows back of itself yet.
+- Grass as the owner drew it (decision 0079): a rich, saturated green, clover in drifts three to six tiles
+  across (rounded clumps side by side with darker grass between), small blotches of shade and light, a little bare earth in whole patches (more on a place's fringe,
+  next to none under the sky), and an edge of blades, toothed and lit from the upper left, where grass meets loam,
+  earth, silt, water or a pit. It is one grass: the glade's, the grove's and the skywell's change with the meadow's.
+  No other ground moves, and a test holds a hash of them.
+- The broad tree in leaf as the owner drew it (decision 0078): four tiles across (it was 36 by 44, it is 76 by 80), a
+  crown of eleven big round lumps of leaf, each with a cap of yellow-lime light on its upper left and dark pockets
+  between, lit along its top edge and never ringed; a stout trunk that flares into roots and forks into the crown; a
+  deep green shade on the grass under it; six designs grown by rule, swaying as before. New ramps, `Canopy` and `Bark`. What stands is gathered three tiles either side of the view, so a crown does
+  not pop in at the screen's edge.
+- **Undergrowth and stones** (step 8, decisions 0078 and 0086): the bush, the boulder and tall grass painted again after
+  the owner's (a bush of five lumps, two designs in bloom; a warm grey boulder with moss, low now, so a shot flies
+  over it; tall grass in the meadow's tones), and new in the grass: a `fern`, `pebbles`, `mushrooms`, a `leaf-clump`.
+  All can be taken away: grass and fern by hand, leaving stubble that grows back; mushrooms for the new item
+  `mushroom`, leaving spawn that fruits again; pebbles for a stone; a bush with a pick, leaving a `cut-bush` that grows
+  back; a boulder with a stone pick. None is strewn yet (step 11). The spruce is taller with bushy, lit tiers and the
+  birch's crown is separate lumps up a white trunk (review 2); the lab reads the broad light of a screen (`broad-light`)
+  and grass of plain noise scores worse than ours.
+- **Flowers in clumps, a colour a kind** (step 9, decision 0087): a clump is five to seven blooms on leafy stems, all of
+  one colour, and each colour is a kind of its own (yellow, white, pink, violet, magenta, peach) with stems of its own,
+  so a patch is one colour and what is picked flowers again the colour it was; `blue-spikes` stand. Nothing is
+  mirrored any more. Strewn in patches at step 11.
+- **Fallen logs and a second stump** (step 10, decision 0084): a log lies over three tiles, or two, each tile a piece of
+  its own kind; it is painted whole and cut, so the pieces meet; a pick breaks it, and the stroke that breaks one piece
+  takes the whole log, two wood a piece. Three designs and two short ones; the stump has a mossy second design.
+- **The meadow filled by rule** (step 11, generation version 82): logs, a stump, boulders with pebbles, bushes along the
+  rim, ferns and mushrooms by trees and logs, leaf clumps under trees and at the dim edge, and flowers in patches of one
+  colour with open grass between, blue spikes among them. The glade is the same in small; the grove's flowers are
+  patches of pink and white. A screen of meadow draws 112 standing things at most; the rest is baked with the ground.
+- **The meadow's pool** (step 12, decision 0081, generation version 83): two meadows in three, and some glades, have a
+  wide shallow pool of teal water with a cut of earth under its north bank, lily pads on it, reeds and a few stones at
+  its bank. Feet stop at it and a shot crosses it; its water laps. Reeds and the fanleaf are pulled by hand and grow
+  back, so every plant a natural place strews can now be taken, but for the lily and the pads on water.
+- **A round pool and cleaner grass** (art rounds 21 and 22): the pool's shore is drawn round across its tiles, with no
+  pale rim; pads are round and lie in groups; the grass's darks are lifted and its clover catches a lime light.
+- **The meadow's light** (step 13, decision 0085, generation version 84), after the owner's study: the day dims to a
+  deep green under an opening's rim and lies in pools that pass; a tree's shade is dappled with flecks of sun that
+  stir with its crown; the rays at a rim are long shafts, each landing in a warm pool with motes drifting in it; and
+  amber caps glow warm on the dim grass round a meadow. Each is a line in `Look` or `Daylight`. The lab has a new
+  sheet, `light.png`.
+- **The meadow's animals** (steps 14 and 15, decision 0083): a fawn, a fox, rabbits brown and white, bluebirds,
+  butterflies, and the little creature of leaves the owner drew (its name a placeholder). They are critters, harmless
+  and struck by nothing, and all but the butterfly are shy: they take flight when the player comes near, faster than
+  a player walks, along the meadow's edge and never over it. Each has three facings and frames of its own: steps, a
+  hop, a peck, wings. Butterflies take the motewing's place in meadows; the critters' purse is 16.
+- **Review 4 answered and art round 23** (generation version 85): the fox, the fawn, the white rabbit and the creature
+  of leaves keep to broad meadows, so the first area's glade has rabbits, bluebirds and butterflies alone; a bluebird
+  sits on a boulder, a stump, a log or a bush where it stops, and rises and comes down over a quarter of a second; the
+  day lies in pools of standing shade, the margin round an opening a tile wider and deeper; twice the trees and bushes
+  in a meadow; the pool a capsule with no notch; every animal set beside the owner's in the art lab.
+- **The edge sheet** (step 16): `place-edges.png` opens with the owner's two pictures where they end and the study, a
+  screen each, then the three ways ours may end.
+- **Cost gathered** (step 17): a walk through a whole meadow is held to what a frame draws, the light's quads, the
+  pictures kept and the atlas. Walking no longer makes a new light picture each time the view crosses a tile.
+- **Art round 24** (generation version 86): gold shafts into warm pools; most of the open ground in full sun and the
+  shade deeper where it lies, so a meadow is as bright as the owner's; flowers half as many again, pink, violet,
+  magenta and peach as much as white and yellow; the pool an oval with no pale rim; the creature of leaves with a face
+  of bone shaped as a skull, its socket high. The lab draws two sheets for the owner: `beside.png` (each thing, theirs
+  and ours) and `colourings.png` (grass and a tree in each of their pictures' colours).
+- **Art round 25** (generation version 87): lighter and more open, as the owner's first picture: fewer trees and bushes,
+  a screen as dark under its trees as theirs; shade over bare grass faint, the pools of light the trees' own; a
+  brighter, yellower grass of more contrast; the pool with no glints and no stones, a soft bank of earth. The owner's
+  unevenness of light is now asked of a whole lit screen of ours (decision 0085's fourth round).
+
 ### Milestone 16: natural places (built; in review)
 
 - Still water is ground that is an edge (decision 0071): feet stop at it as at a pit, a shot flies over it, nothing is

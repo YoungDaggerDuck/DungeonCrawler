@@ -32,13 +32,14 @@ public static class PlayTests
         foreach (ItemKind item in Items.All)
             if (item.Places.Length > 0) Check.That(Tiles.Named(item.Places) != null, $"The item '{item.Name}' places '{item.Places}', which is a tile.");
         // What an object leaves when taken is an object that stops feet as it did, so that taking it never traps a body
-        // nor opens a way (a blossom tree leaves a bare tree: decision 0076), and its yield is a range from its least
-        // (decisions 0066, 0067).
+        // nor opens a way (a blossom tree leaves a bare tree: decision 0076), and never one that stops a shot where
+        // what was there let it over; it may be lower than what stood (a felled tree leaves its stump: decision 0086).
+        // Its yield is a range from its least (decisions 0066, 0067).
         foreach (TileKind tile in Tiles.All)
         {
             if (tile.Leaves.Length > 0)
                 Check.That(tile.Layer == TileLayer.Object && Tiles.Named(tile.Leaves) is { Layer: TileLayer.Object } left && left.Id != Tiles.None &&
-                    left.Blocks == tile.Blocks && left.Low == tile.Low,
+                    left.Blocks == tile.Blocks && (left.Low || !tile.Low),
                     $"The tile '{tile.Name}' leaves '{tile.Leaves}', an object that stops feet as it did, and is one itself.");
             Check.That(tile.DropsUpTo == 0 || tile.DropsUpTo >= tile.DropCount, $"The tile '{tile.Name}' drops {tile.DropCount} to {tile.DropsUpTo}: its most is at least its least.");
         }

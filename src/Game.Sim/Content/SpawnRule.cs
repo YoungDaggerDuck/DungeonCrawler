@@ -52,6 +52,13 @@ public sealed record SpawnRule
     /// </summary>
     public int PlaceMost { get; init; }
 
+    /// <summary>
+    /// For a line of a place: it passes only where the chunks within its place's breadth count at least so many tiles of
+    /// its grounds (decision 0083): the big animals keep to broad meadows, and the first area's glade, a quarter the
+    /// size, has the small ones alone. 0 for no such bound.
+    /// </summary>
+    public int AtLeast { get; init; }
+
     /// <summary>Inside the rectangle of a structure of this kind only, by name; "" for anywhere.</summary>
     public string Structure { get; init; } = "";
 }
