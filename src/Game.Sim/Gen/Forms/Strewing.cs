@@ -22,7 +22,8 @@
 //   6. The guard. Before a thing that blocks is written, the walk from '@' must still reach every tile feet stand on.
 //      If every tile of the ring round it (the eight round a tile; round a stamp, the ring round the whole stamp) is one
 //      feet stand on, it is kept with no flood: the ring joins whatever the thing parted. Otherwise the tiles feet stand
-//      on are flooded from '@', four ways, with the thing's tiles taken out, and it is given up if any is not reached.
+//      on are flooded from '@', four ways, with the thing's tiles that stop feet taken out (a stamp may mix those with
+//      tiles walked through), and it is given up if any is not reached.
 
 using Engine;
 using Game.Content;
@@ -63,10 +64,15 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
         char ground = bands[on].Letter;
         string[] rows = strewn.Rows.Length > 0 ? strewn.Rows : [strewn.Letter.ToString()];
         int stampWide = rows[0].Length, stampHigh = rows.Length;
-        bool blocks = false;
+        // How many of the thing's tiles stop feet where feet stood: only those are taken out of the walk and counted
+        // (a stamp may mix what blocks with what is walked through: review 2, M1).
+        int blocking = 0;
         if (of(ground).Stands)
             foreach (string row in rows)
-                foreach (char letter in row) blocks |= !of(letter).Stands;
+                foreach (char letter in row)
+                    if (!of(letter).Stands) blocking++;
+        bool blocks = blocking > 0;
+        bool Blocks(int i, int j) => !of(rows[j][i]).Stands;
 
         // 1. Nearness, as the place stands now.
         if (strewn.Near.Length > 0) Nearness(strewn.Near, near);
@@ -128,7 +134,8 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
             }
             // The tiles feet stand on, flooded from '@' four ways with the thing's tiles taken out: every one is reached.
             for (int j = 0; j < stampHigh; j++)
-                for (int i = 0; i < stampWide; i++) seen[at + j * width + i] = stamp;
+                for (int i = 0; i < stampWide; i++)
+                    if (Blocks(i, j)) seen[at + j * width + i] = stamp;
             if (seen[go] == stamp) return false;
             int qh = 0, qt = 0, reached = 1;
             seen[go] = stamp;
@@ -145,7 +152,7 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
                     reached++;
                 }
             }
-            return reached == standable - stampWide * stampHigh;
+            return reached == standable - blocking;
         }
 
         void Write(int at)
@@ -156,7 +163,7 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
                     letters[at + j * width + i] = rows[j][i];
                     put.Add(at + j * width + i);
                 }
-            if (blocks) standable -= stampWide * stampHigh;
+            standable -= blocking;
         }
 
         // 4. A thing and the group it brings.
@@ -181,7 +188,7 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
             // A group that did not reach its least is taken back whole: a stand of two is never one tree alone.
             if (members >= strewn.GroupLeast) return;
             for (int i = put.Count - 1; i >= before; i--) letters[put[i]] = ground;
-            if (blocks) standable += put.Count - before;
+            standable += blocking * ((put.Count - before) / (stampWide * stampHigh));
             put.RemoveRange(before, put.Count - before);
             firsts.RemoveAt(firsts.Count - 1);
         }

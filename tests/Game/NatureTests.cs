@@ -230,6 +230,28 @@ public static class NatureTests
     }
 
     [Test]
+    public static void AStampThatMixesWhatBlocksWithWhatIsWalkedThroughKeepsTheGuardsCount()
+    {
+        // A bush with flowers beside it, laid as one stamp, then boulders one tile in two (review 2, M1: the guard
+        // counted the flowers' tile as taken from the walk, so every boulder after that needed a flood was refused, 63 a
+        // lay where 150 are laid; or one that closed off a pocket of just that many tiles was kept). As many boulders are
+        // laid after the mixed stamp as after a stamp of the bush alone, and the walk reaches every tile.
+        RingStrewn boulders = new() { Letter = 'z', On = 'a', OneIn = 2, Most = 150 };
+        StructureKind alone = Dry(new RingStrewn { Letter = '1', On = 'a', Rows = ["1"], Least = 6, Most = 6, Apart = 3 }, boulders);
+        StructureKind mixed = Dry(new RingStrewn { Letter = '1', On = 'a', Rows = ["1v"], Least = 6, Most = 6, Apart = 3 }, boulders);
+        int afterAlone = 0, afterMixed = 0;
+        foreach ((int _, string[] rows) in LaysOf(alone)) afterAlone += Of(rows, "z").Count;
+        foreach ((int seed, string[] rows) in LaysOf(mixed))
+        {
+            afterMixed += Of(rows, "z").Count;
+            foreach ((int x, int y) in Of(rows, "1")) Check.That(rows[y][x + 1] == 'v', $"The stamp is whole (seed {seed}).");
+            Walked(rows, seed);
+        }
+        Console.WriteLine($"    boulders a lay: {afterAlone / (double)Lays:F1} after a stamp of a bush alone, {afterMixed / (double)Lays:F1} after one of a bush with flowers");
+        Check.That(afterMixed * 100 >= afterAlone * 95, $"As many boulders are laid after a mixed stamp as after one that only blocks ({afterMixed / (double)Lays:F1} against {afterAlone / (double)Lays:F1} a lay).");
+    }
+
+    [Test]
     public static void ByTheWaterAndOffItsShore()
     {
         // Reeds only on silt with water at a side; lilies only on water with water on all eight sides.
