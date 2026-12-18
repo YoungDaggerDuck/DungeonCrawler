@@ -94,6 +94,24 @@ public static class CritterArtTests
         Check.That(CreatureArt.Lift(Creatures.Bluebird, 1.0, 3, moving: true, fleeing: true) > 10 && CreatureArt.Lift(Creatures.Bluebird, 1.0, 3, moving: false) == 0, "A bluebird in flight is over ten pixels up, and on the ground it stands.");
         Check.That(CreatureArt.Lift(Creatures.Butterfly, 1.0, 3, moving: false) > 2 && CreatureArt.Lift(Creatures.Fawn, 1.0, 3, moving: true) == 0, "A butterfly hovers; a fawn walks on the ground.");
 
+        // A bird sits on things (decision 0083): a bluebird stopped on a boulder's tile, at three places in the tile, is
+        // drawn with its feet on the stone's top, in front of the stone, with no shadow on the grass; one on bare grass
+        // stands on the ground; a motewing over a boulder hovers as it does anywhere.
+        foreach ((double dx, double dy) in new[] { (0.2, 0.2), (0.5, 0.5), (0.8, 0.9) })
+        {
+            var perch = new Play(new TextMap("^^^^^^^^^^^^", "^@^^^^^^^^^^", "^^^^^^^^^^^^", "^^^^^^^^^^^^"));
+            perch.World.SetTile(TileLayer.Object, 6, 2, Tiles.Boulder);
+            Mob bird = perch.Spawn(Creatures.Bluebird, 6 + dx, 2 + dy), onGrass = perch.Spawn(Creatures.Bluebird, 9.5, 2.5), wing = perch.Spawn(Creatures.Motewing, 6 + dx, 2 + dy);
+            var sitting = new Scene(art);
+            sitting.Build(perch.Session, 1);
+            Mover sat = sitting.Movers.Single(m => m.Order == 3 && m.Id == bird.Id), stood = sitting.Movers.Single(m => m.Order == 3 && m.Id == onGrass.Id), hovering = sitting.Movers.Single(m => m.Order == 3 && m.Id == wing.Id);
+            int top = 3 * TS - ObjectArt.PerchHeight(Tiles.Boulder);
+            Check.That(Math.Abs(sat.Y - sat.H - top) < 1e-9, $"A bluebird on a boulder's tile stands on the stone's top, wherever in the tile it stopped ({sat.Y - sat.H:F1} against {top}).");
+            Check.That(sat.Y > 3 * TS && sat.ShadowWidth == 0, "It is drawn in front of the stone, and casts no shadow on the grass.");
+            Check.That(stood.H == 0 && stood.ShadowWidth > 0, "A bluebird on bare grass stands on the ground.");
+            Check.That(hovering.H > 2 && hovering.H < 8, "A motewing over a boulder hovers as it does anywhere.");
+        }
+
         // The scene: two motewings and a mudhop on a meadow, over ten seconds of ticks.
         var play = new Play(new TextMap(
             "^^^^^^^^^^^^",

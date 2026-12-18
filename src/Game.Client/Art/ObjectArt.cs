@@ -436,6 +436,19 @@ public static partial class ObjectArt
     public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80)) : (FlameHaloRadius, FlameHaloColour);
 
+    /// <summary>
+    /// How high over its tile's south edge the top of a low thing is, in art pixels, where a bird may sit on it (decision
+    /// 0083): a boulder, a stump, a log, a bush. 0 for anything a bird does not sit on.
+    /// </summary>
+    public static int PerchHeight(ushort kind) => kind switch
+    {
+        Tiles.Boulder => 13,
+        Tiles.TreeStump => 11,
+        Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast or Tiles.LogShortWest or Tiles.LogShortEast => 9,
+        Tiles.Bush => 14,
+        _ => 0,
+    };
+
     /// <summary>How many frames an object's picture has: one unless it moves by the clock (a flame, a crown that sways).</summary>
     public static int Frames(ushort kind) => kind switch
     {

@@ -145,11 +145,8 @@ public static class ArtLabTests
 
     // The parts of the owner's own pictures with nothing of ours beside them yet (milestone 17). It may only shrink: a
     // part leaves it when its thing is painted and named in Subjects.Beside.
-    static readonly string[] NotYetPainted =
-    [
-        "owner-fawn-a", "owner-fawn-b", "owner-fox", "owner-rabbit-brown", "owner-rabbit-white", "owner-bluebird-a", "owner-bluebird-b",
-        "owner-butterfly-a", "owner-butterfly-b",
-    ];
+    static readonly string[] NotYetPainted = [];
+
 
     [Test]
     public static void EveryOwnerPartHasOursBesideIt()
@@ -518,7 +515,7 @@ public static class ArtLabTests
     {
         // The plan's §1, the owner's question: the meadow's north edge and its middle three ways, and the two references.
         List<(string Name, PixelCanvas Picture)> screens = Subjects.PlaceEdges();
-        Check.Equal(3 * 2 + 2, screens.Count, "Three edges, each an edge and a middle, and two references.");
+        Check.Equal(3 * 2 + 3 + 2, screens.Count, "Three edges, each an edge and a middle; the owner's two edges and the study's; and two references.");
         Check.That(screens.Count(s => s.Name.Contains("reference", StringComparison.Ordinal)) == 2, "The references 02 and 05 are beside them.");
 
         // The three are three, not one picture thrice: by the fringe, the rock beside the place is unlit; with black tops
@@ -564,7 +561,8 @@ public static class ArtLabTests
             Console.WriteLine($"    {edges[e].Name.Split(':')[0]}: the floor at the foot of the rock beside the place, {rockLight[e]:F2} of full ({count} faces)");
         }
         Check.That(rockLight[0] < 0.12, $"By the fringe, the rock beside the place stands unlit ({rockLight[0]:F2}).");
-        Check.That(rockLight[1] > 0.25, $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
+        // (The rim's shade is deeper since decision 0085's second round: about a quarter of full day, less the clouds.)
+        Check.That(rockLight[1] > 0.15 && rockLight[1] > 2 * rockLight[0], $"With black tops, the rock beside the place is lit ({rockLight[1]:F2}).");
         WallLook turf = TerrainLooks.Wall(Tiles.TurfrockWall);
         GroundLook grass = TerrainLooks.Ground(Tiles.SkyGrass);
         foreach (Rgba tone in new[] { turf.Mid, turf.Light, turf.Glint })

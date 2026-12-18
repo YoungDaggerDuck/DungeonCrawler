@@ -42,16 +42,25 @@ Decision 0074 stands, with three things more.
   rabbits (two), bluebirds (three), butterflies (three). The critters' purse goes from 12 to 16. **Butterflies take
   the motewing's place in meadows**; motewings keep the groves.
 
+## Changed after review 4
+
+- **The big animals keep to broad meadows** (S3). A line of a place may ask that the chunks within its place's
+  breadth count at least so many tiles of its grounds (`SpawnRule.AtLeast`, read from the census): 500 for the fox,
+  the fawn, the white rabbit and the leaf creature. The first area's glade, some 240 tiles of sky grass, has rabbits,
+  bluebirds and butterflies alone, seven at the most. `Feeling` is unchanged.
+- **A bird sits on things** (the lead): a bluebird standing still on a tile that holds a boulder, a stump, a log or a
+  bush is drawn on that thing's top (`ObjectArt.PerchHeight`), in front of it, with no shadow, wherever in the tile it
+  stopped. Nothing is kept: `Scene` reads the tile under it.
+- **A bluebird rises and comes down** over a quarter of a second at each end of its flight (N4), by how long it has
+  flown and has left (`Mob.WanderLeft`).
+- **The leaf creature is seen more often** (one try in 30, where it was 50) and is drawn again: antlers two pixels
+  wide standing clear, a mask wider than it is high with one eye hole high in it and a shaded foot.
+- Tests: every line played alone brings its animal; all together a meadow holds 11 at the most and a glade 7, with
+  none of the big four; a flight draws no chance; a flight saved a tick in is a flight when the world is opened.
+
 ## Not as planned
 
-- **They come to the first area's glade too.** The plan kept the fawn, the fox and the white rabbit for meadows
-  further out, by a line's `Structure`. A line of a place is aimed by what is felt, and the glade is felt as a
-  meadow; `Structure` is for a built structure's own cells. So a glade may have a fawn. Telling the two apart needs
-  the glade felt as a place of its own, which is a change to `Feeling` for another day.
-- **A bird does not sit on things** (the plan's perch on a boulder, a stump or a log), and a bluebird has no call.
-  Both were cuttable or can follow.
-- **A bluebird is up at once** when it flees, and down at once when its flight ends: its lift does not yet follow how
-  fast its body moves.
+- A bluebird has no call yet.
 
 ## Consequences
 

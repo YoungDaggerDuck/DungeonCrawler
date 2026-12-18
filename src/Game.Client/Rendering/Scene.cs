@@ -83,14 +83,25 @@ public sealed class Scene(ArtLibrary art)
                 _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true, frame: frame),
             };
             bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
+            double feetY = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH;
+            double lift = mob.WindingUp ? 3 : CreatureArt.Lift(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing, mob.Kind.FleeFor - mob.WanderLeft, mob.WanderLeft);
+            int shadow = picture.ShadowWidth;
+            // A bird sits on things (decision 0083): standing still on a tile that holds something low, it is drawn on
+            // that thing's top, wherever in the tile it stopped, and in front of it, with no shadow on the ground.
+            if (!moving && !mob.Fleeing && CreatureArt.Perches(mob.Kind.Id))
+            {
+                int tx = Num.FloorToInt(mob.Body.X / World.TS), ty = Num.FloorToInt(mob.Body.Y / World.TS);
+                int perch = ObjectArt.PerchHeight(session.World.GetTile(TileLayer.Object, tx, ty));
+                if (perch > 0) (feetY, lift, shadow) = ((ty + 1) * World.TS + 1, perch + 1, 0);
+            }
             Movers.Add(new Mover
             {
                 Picture = flash ? art.Flash(picture.Colour) : picture.Colour, Glow = flash ? art.Flash(picture.Colour) : picture.Glow,
                 OriginX = picture.OriginX, OriginY = picture.OriginY,
-                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH,
+                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY,
                 // It rears up as it winds up for a blow: the warning.
-                H = mob.WindingUp ? 3 : CreatureArt.Lift(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing),
-                Order = 3, Id = mob.Id, ShadowWidth = picture.ShadowWidth,
+                H = lift,
+                Order = 3, Id = mob.Id, ShadowWidth = shadow,
             });
         }
 

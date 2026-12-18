@@ -191,17 +191,21 @@ public static partial class CreatureArt
 
     /// <summary>
     /// How high over its shadow a creature is drawn at a time of the clock, in pixels, by its id, whether it moved this
-    /// tick and whether it is in flight from the player: a motewing and a butterfly hover and bob; a mudhop and a
+    /// tick and whether it is in flight from the player (and then for how long it has flown and has left to fly): a motewing and a butterfly hover and bob; a mudhop and a
     /// rabbit that move go in hops; a bluebird in flight is up in the air; anything else stands on the ground.
     /// </summary>
-    public static double Lift(ushort kind, double clock, int id, bool moving, bool fleeing = false) => FigureOf(kind) switch
+    public static double Lift(ushort kind, double clock, int id, bool moving, bool fleeing = false, double flown = 1, double left = 1) => FigureOf(kind) switch
     {
         "motewing" or "butterfly" => HoverHigh + HoverBob * Math.Sin(clock * 2.3 + id * 1.7),
         "mudhop" when moving => HopHigh * Math.Sin(Math.PI * Fraction(clock / HopEvery + id * 0.29)),
         "rabbit" when moving => RabbitHopHigh * Math.Sin(Math.PI * Fraction(clock / RabbitHopEvery + id * 0.29)),
-        "bluebird" when fleeing => BirdFlies,
+        // A bird rises over its flight's first quarter second and comes down over its last (review 4, N4).
+        "bluebird" when fleeing => BirdFlies * Math.Clamp(Math.Min(flown, left) / 0.25, 0, 1),
         _ => 0,
     };
+
+    /// <summary>True for a creature that sits on low things where it stops (decision 0083): the bluebird.</summary>
+    public static bool Perches(ushort kind) => FigureOf(kind) == "bluebird";
 
     static double Fraction(double x) => x - Math.Floor(x);
 

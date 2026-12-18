@@ -32,7 +32,7 @@ public static partial class Subjects
 
     static Rgba MeanDayOf()
     {
-        int share = (int)Math.Round(256 * (1 - Daylight.Drift / 2));
+        int share = (int)Math.Round(256 * (1 - Daylight.Drift / 2) * (1 - Daylight.Dapple / 4));
         return Daylight.Sun.Scaled(share, share, share);
     }
 
@@ -67,6 +67,15 @@ public static partial class Subjects
         ("owner-flowers-blue", Tiles.BlueSpikes, 0),
     ];
 
+    /// <summary>The animal of ours that stands beside each of the owner's (decision 0083), and the way it faces there.</summary>
+    public static readonly (string Part, ushort Creature, Facing Facing)[] BesideCreatures =
+    [
+        ("owner-fawn-a", Creatures.Fawn, Facing.Side), ("owner-fawn-b", Creatures.Fawn, Facing.Side), ("owner-fox", Creatures.Fox, Facing.Side),
+        ("owner-rabbit-brown", Creatures.Rabbit, Facing.Front), ("owner-rabbit-white", Creatures.WhiteRabbit, Facing.Side),
+        ("owner-bluebird-a", Creatures.Bluebird, Facing.Side), ("owner-bluebird-b", Creatures.Bluebird, Facing.Side),
+        ("owner-butterfly-a", Creatures.Butterfly, Facing.Front), ("owner-butterfly-b", Creatures.Butterfly, Facing.Front),
+    ];
+
     // The picture of a design of a kind as it is set beside the owner's: a log whole, as it lies over its tiles, where the
     // kind is a log's west piece; any other thing as the game draws it.
     static Picture ThingOf(ushort kind, int design, ArtLibrary art) => kind is Tiles.LogWest or Tiles.LogShortWest
@@ -77,25 +86,33 @@ public static partial class Subjects
     static int PictureOf(ushort kind, int design) =>
         design % ObjectArt.Designs(kind) * ObjectArt.Mirrors(kind) * ObjectArt.Frames(kind) + (ObjectArt.Sways(kind) ? 1 : 0);
 
-    // Our pool in its meadow, as painted: sky grass with a pool of two lobes in it, pads on its middle and reeds at its
-    // bank; the part so wide and high about the pool's north bank (a part named for the bank), or about its middle.
+    // Our pool as the game makes it (review 4, N6): the pool of the first meadow that has one, in the world as generated,
+    // with what grows by it, unlit; the part so wide and high about the pool's north bank (a part named for the bank),
+    // or about its middle.
     static PixelCanvas PoolPatch(string name, int width, int height, ArtLibrary art)
     {
-        string[] rows = [.. Enumerable.Repeat(new string('^', 28), 20)];
-        string[] pool = ["..&&&&&&&....", ".&&&&&&&&&&&.", "&&&&&&&&&&&&&", ".&&&&&&&&&&&.", "...&&&&&&&..."];
-        for (int y = 0; y < pool.Length; y++)
-            rows[7 + y] = rows[7 + y][..7] + pool[y].Replace('.', '^') + rows[7 + y][20..];
-        World world = Map(rows);
-        foreach ((int x, int y) in new[] { (11, 9), (12, 9), (15, 9), (16, 10), (12, 10) }) world.SetTile(TileLayer.Object, x, y, Tiles.LilyPads);
-        var ground = new PixelCanvas(28 * TS, 20 * TS);
-        TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 27, 19);
-        foreach ((int x, int y) in new[] { (8, 7), (19, 8), (9, 11) })
+        for (int seed = 1; ; seed++)
         {
-            Picture reeds = art.Object(Tiles.Reeds);
-            ground.DrawImage(reeds.Colour, x * TS + TS / 2 - reeds.OriginX, (y + 1) * TS - reeds.OriginY);
+            var plan = new Plan(seed);
+            int index = plan.Structures.IndexOf("meadow");
+            foreach (Laid meadow in plan.PlacedIn(-320, -320, 319, 319).Where(l => l.Kind == index))
+            {
+                int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;
+                for (int y = 0; y < meadow.Height; y++)
+                    for (int x = 0; x < meadow.Width; x++)
+                        if (meadow.Rows[y][x] is 'w' or 'l') (x0, y0, x1, y1) = (Math.Min(x0, x), Math.Min(y0, y), Math.Max(x1, x), Math.Max(y1, y));
+                if (x1 < 0) continue;
+                // The middle of the part, in art pixels of the world; then the tiles round it, a tile to spare each way.
+                int cx = (meadow.X * TS + (x0 + x1 + 1) * TS / 2), cy = name.Contains("bank", StringComparison.Ordinal) ? (meadow.Y + y0) * TS + 6 : meadow.Y * TS + (y0 + y1 + 1) * TS / 2;
+                int tx = Num.FloorDiv(cx - width / 2, TS) - 1, ty = Num.FloorDiv(cy - height / 2, TS) - 1, wide = width / TS + 4, high = height / TS + 4;
+                var world = new World(plan.Seed);
+                for (int chy = Num.FloorDiv(ty - 8, Chunk.Size); chy <= Num.FloorDiv(ty + high + 8, Chunk.Size); chy++)
+                    for (int chx = Num.FloorDiv(tx - 8, Chunk.Size); chx <= Num.FloorDiv(tx + wide + 8, Chunk.Size); chx++)
+                        world.AddChunk(ChunkGen.Make(plan, chx, chy));
+                PixelCanvas picture = Overview.Paint(world, art, tx, ty, wide, high);
+                return Part(picture, cx - width / 2 - tx * TS, cy - height / 2 - ty * TS + Look.TopRise, width, height);
+            }
         }
-        int cx = 13 * TS + TS / 2, cy = name.Contains("bank", StringComparison.Ordinal) ? 7 * TS + 6 : 9 * TS + TS / 2;
-        return Part(ground, cx - width / 2, cy - height / 2, width, height);
     }
 
     // A stretch of our grass under the sky, as painted: so wide and high, from a place of its own by its name.
@@ -154,6 +171,14 @@ public static partial class Subjects
                 subjects.Add(new Subject(name, "owner", "owner-water", pool) { Ours = true, Lit = Under(pool, MeanDay), Against = part.Name });
             }
             if (part.Kind != "owner-thing") continue;
+            int[] stands = part.Marks.TryGetValue("foot", out int[]? marked) ? marked : [part.Picture.Width / 2, part.Picture.Height - 3];
+            if (BesideCreatures.FirstOrDefault(b => b.Part == part.Name) is { Part: not null } animal)
+            {
+                // One of the meadow's animals beside the owner's (review 4, S5), standing, in the facing theirs has.
+                (PixelCanvas among, PixelCanvas outline) = InSetting(name, art.Creature(animal.Creature, animal.Facing), art, part.Picture.Width, part.Picture.Height, stands[0], stands[1]);
+                subjects.Add(new Subject(name, "owner", "owner-thing", among) { Ours = true, Lit = Under(among, MeanDay), Shape = outline, Against = part.Name });
+                continue;
+            }
             (string _, ushort kind, int design) = Beside.FirstOrDefault(b => b.Part == part.Name);
             if (kind == Tiles.None) continue;
             int[] foot = part.Marks.TryGetValue("foot", out int[]? given) ? given : [part.Picture.Width / 2, part.Picture.Height - 3];
@@ -161,6 +186,8 @@ public static partial class Subjects
             subjects.Add(new Subject(name, "owner", "owner-thing", setting) { Ours = true, Lit = Under(setting, MeanDay), Shape = shape, Against = part.Name });
         }
         subjects.Add(new Subject("meadow-screen", "owner", "owner-scene", MeadowScreen(art)) { Ours = true, Exact = false });
+        // A screen of our meadow's north edge, lit: for the light's measures beside the owner's edges (decision 0085).
+        subjects.Add(new Subject("meadow-edge", "owner", "owner-edge", MeadowEdge(art)) { Ours = true, Exact = false });
         return subjects;
     }
 
@@ -203,6 +230,14 @@ public static partial class Subjects
         (Plan plan, Laid meadow) = FirstMeadow();
         (int x, int y) = meadow.Middle;
         PixelCanvas lit = LitScreen(plan, art, x, y, ScreenWide, ScreenHigh);
+        return Part(lit, 0, Look.TopRise + 1, 480, 270);
+    }
+
+    /// <summary>A screen of the first meadow's north edge, lit, the game's size: its rim, its shafts and the dark beyond.</summary>
+    public static PixelCanvas MeadowEdge(ArtLibrary art)
+    {
+        (Plan plan, Laid meadow) = FirstMeadow();
+        PixelCanvas lit = LitScreen(plan, art, meadow.Middle.X, meadow.Y + 6, ScreenWide, ScreenHigh);
         return Part(lit, 0, Look.TopRise + 1, 480, 270);
     }
 }

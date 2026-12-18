@@ -54,7 +54,24 @@ public sealed partial class Spawning
     bool Holds(SpawnLine line, int x, int y)
     {
         if (!Ready(line)) return false;
-        return Fits(line, x, y) && Crowded(x, y, line.Critter) < line.Crowd && (line.PlaceMost == 0 || AtPlace(line, x, y) < line.PlaceMost);
+        return Fits(line, x, y) && Crowded(x, y, line.Critter) < line.Crowd && (line.PlaceMost == 0 || AtPlace(line, x, y) < line.PlaceMost)
+            && (line.Rule.AtLeast == 0 || GroundNear(line, x, y) >= line.Rule.AtLeast);
+    }
+
+    // How many tiles of a line's grounds the census counts in the chunks within the line's PlaceReach of a place: how
+    // broad the place there is, about (SpawnRule.AtLeast).
+    int GroundNear(SpawnLine line, int x, int y)
+    {
+        int count = 0;
+        int cx0 = Num.FloorDiv(x - line.PlaceReach, Chunk.Size), cx1 = Num.FloorDiv(x + line.PlaceReach, Chunk.Size);
+        int cy0 = Num.FloorDiv(y - line.PlaceReach, Chunk.Size), cy1 = Num.FloorDiv(y + line.PlaceReach, Chunk.Size);
+        for (int cy = cy0; cy <= cy1; cy++)
+            for (int cx = cx0; cx <= cx1; cx++)
+            {
+                if (s.Census.Counted(cx, cy) is not { } counts) continue;
+                foreach (ushort ground in line.On) count += counts[ground];
+            }
+        return count;
     }
 
     // Whether what a line asks of a tile holds there: its felt biome, its ground, a wall beside, its light, its

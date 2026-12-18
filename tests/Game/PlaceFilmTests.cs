@@ -98,8 +98,9 @@ public static class PlaceFilmTests
         if (firstBright < 0) return ["it never reaches four fifths of full day"];
         if (darkBefore < 0 || firstBright - darkBefore < 5) wrong.Add($"going in, it rises from dark to day over {(darkBefore < 0 ? "no" : firstBright - darkBefore)} tiles, not 5 or more");
         if (darkAfter < 0 || darkAfter - lastBright < 5) wrong.Add($"going out, it falls from day to dark over {(darkAfter < 0 ? "no" : darkAfter - lastBright)} tiles, not 5 or more");
+        // (Crossing, the day lies in pools: under a cloud and in standing shade at once it is Daylight.Least of full.)
         for (int i = firstBright; i <= lastBright; i++)
-            if (light[i] < 0.6)
+            if (light[i] < Daylight.Least - 0.03)
             {
                 wrong.Add($"crossing, it drops to {light[i]:F2} at the {i}th tile");
                 break;

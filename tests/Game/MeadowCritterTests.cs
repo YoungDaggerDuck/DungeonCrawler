@@ -6,7 +6,9 @@
 using Engine;
 using Engine.Testing;
 using Game.Content;
+using Engine.Platform;
 using Game.Gen;
+using Game.Saves;
 using Game.Sim;
 using Game.Worlds;
 
@@ -165,5 +167,45 @@ public static class MeadowCritterTests
         Console.WriteLine($"    walking: a butterfly {100 * butterfly:F0} % of the time, a fawn {100 * fawn:F0} %, the leaf creature {100 * leafy:F0} %");
         Check.That(butterfly > 0.7, $"A butterfly is moving over seven tenths of the time ({butterfly:F2}).");
         Check.That(fawn < 0.45 && leafy < 0.45, $"A fawn and the leaf creature under 45 in a hundred ({fawn:F2}, {leafy:F2}).");
+    }
+
+    [Test]
+    public static void AFlightDrawsNoChanceAndIsStillAFlightWhenTheWorldIsOpenedAgain()
+    {
+        // The tick a flight begins, with no wander due, draws nothing (review 4, N1).
+        Play play = Meadow();
+        play.Stand(20.5, 15.5);
+        Mob fawn = play.Spawn(Creatures.Fawn, 30.5, 15.5);
+        play.Step(GameSession.Tick);
+        Check.That(!fawn.Fleeing, "A fawn ten tiles from the player is not in flight.");
+        int drew = 0;
+        for (int t = 0; t < 40 && drew == 0; t++)
+        {
+            // Stand the player beside it on a tick its wander has time left: then only the flight can begin.
+            if (fawn.WanderLeft < 0.2) { play.Step(GameSession.Tick); continue; }
+            play.Stand(fawn.Body.X / TS - 1.5, fawn.Body.Y / TS);
+            uint chance = play.Session.Random.State;
+            play.Step(GameSession.Tick);
+            Check.That(fawn.Fleeing, "With the player beside it, it takes flight that tick.");
+            Check.Equal(chance, play.Session.Random.State, "And the flight drew no chance.");
+            drew = 1;
+        }
+        Check.Equal(1, drew, "The flight was begun on a tick with no wander due.");
+
+        // Saved a tick into a flight and opened again, the fawn is in flight still, on the same way (review 4, S4).
+        using var temp = new TempFolder("flight");
+        var storage = new Storage(temp.Folder);
+        OpenedWorld first = SavedGame.Begin(storage, 1, "w");
+        GameSession s = first.Session;
+        s.Spawning.Quiet = true;
+        Mob shy = s.Mobs.Spawn(Creatures.Fawn, s.Player.Body.X + 1.5 * TS, s.Player.Body.Y);
+        s.Step();
+        Check.That(shy.Fleeing, "In a saved world a fawn beside the player takes flight.");
+        (double X, double Y) way = shy.Wandering;
+        Check.That(first.Saving.SaveNow().Done, "The world is saved a tick into the flight.");
+        first.Dispose();
+        using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
+        Mob again = opened.Session.Mobs.All.Single(m => m.Kind.Id == Creatures.Fawn);
+        Check.That(again.Fleeing && again.Wandering == way, $"Opened again, it is in flight still, the way it was going ({again.Wandering} against {way}).");
     }
 }

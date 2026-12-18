@@ -48,7 +48,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
   nature and a generator a line; versions 80 to 99), 0086 (what grows is in the
   grass: every plant is an object the player can take away, and the grass holds no flower nor coloured speck), 0087
-  (a flower's colour is its kind), 0084 (a fallen log lies over three tiles and is taken whole) and 0081 (a pool is
+  (a flower's colour is its kind), 0084 (a fallen log lies over three tiles and is taken whole), 0085 (the meadow's
+  light, after the owner's study), 0083 (the meadow's animals: critters that are shy) and 0081 (a pool is
   a part of a place: `RingedRule.Pool`, `pool-water`, laid before anything is strewn from a generator of its own; a
   line may be strewn on it, off its shore, or at the water).
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
@@ -237,6 +238,10 @@ files that show them. A new pattern is written into it in the same pull request.
   for the bounce, which carries any light on the floor three steps (a torch's round a corner, from past the view), so a
   tile's light is the same in any view (`LightTests.ATilesLightIsTheSameWhicheverViewShowsIt` fails at any margin under
   4). The simulation takes sky ground for lit at once (`Census.Lit`).
+- **The day lies in pools** (decision 0085): `Daylight.At` is the sun less a passing cloud (`Drift`) and less a standing
+  shade that does not move (`Dapple`), so an open tile has `Daylight.Least` of the day at the least; a test of the
+  day's light bounds by that, never by full day. The day is four tiles deep (`Deep`). A line of a place may ask for
+  broad ground (`SpawnRule.AtLeast`): the big animals keep to meadows, and a glade has the small ones alone.
 - **A shy critter's flight is its wander, longer than 1** (decision 0083, `Mob.Fleeing`, `Idle.Step`): nothing new is
   saved or hashed, and it draws no chance. A flight holds its way until its time is up and turns aside at the edge of
   its ground; a plain wander turns back. `CreatureKind.Restless` must leave the draws as they are. The animals'
@@ -432,7 +437,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 84** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087): the first area with its roots and
+- **Generation is version 85** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
@@ -479,7 +484,7 @@ files that show them. A new pattern is written into it in the same pull request.
   with a clear line, or on ground open to the sky, decision 0072; the carried light does not count), never the client's
   `LightField`. A world made by hand is
   played by the tables `Play` is given (`GameSession.Tables`, `Rules`), else the game's.
-- **A critter** (decision 0074, `CreatureKind.Critter`: the motewing and the mudhop) is on `Side.Critter`, which is
+- **A critter** (decision 0074, `CreatureKind.Critter`: the motewing, the mudhop and the meadow's seven animals, decision 0083) is on `Side.Critter`, which is
   hostile to none and none to it, so nothing strikes it and it strikes nothing; it is only ever `Idle`, never looks,
   and turns back where the ground ahead is none it keeps to (`Creatures.KeepsTo`). One that flies crosses water and
   fences (`Body.Crosses`). It is saved and hashed as any creature, by its kind's name. A creature may have frames and a
@@ -493,7 +498,7 @@ files that show them. A new pattern is written into it in the same pull request.
   conditions hold (felt biome, ground, wall beside, `Census.Lit`, distance from the centre, wait, structure, cap,
   crowd) and whose roll passes brings its creature, `Roaming` (saved and hashed). Caps count every roaming creature of
   the kind in the world; there are two purses (decision 0074), `Most` (10) for every roaming creature but critters and
-  `MostCritters` (12) for critters, and a line's crowd counts only its own sort; a line of a place keeps at most its
+  `MostCritters` (16) for critters, and a line's crowd counts only its own sort; a line of a place keeps at most its
   `PlaceMost` of its kind on its grounds within its `PlaceReach` of the place (the breadth its structure may be laid,
   `StructureRules.Across`, so the whole place counts wherever the try falls), so no place takes the whole purse. A line of a place names its grounds,
   and if a beat's tries brought nothing, one more is aimed at them (`Spawning.Aimed.cs`: a chunk of the band's square

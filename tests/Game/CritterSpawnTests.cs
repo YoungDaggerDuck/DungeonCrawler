@@ -335,4 +335,72 @@ public static class CritterSpawnTests
         Beats(again.Session, Ticks - SaveAt);
         Check.Equal(straight.Hash(), again.Session.Hash(), "Saved, opened and played on, it aims, draws and brings as the world played straight through.");
     }
+
+    // A place of sky grass so wide and high, in earth, with three tiles of grass round it; the player north of its middle.
+    static Play Grassy(int wide, int high, WorldTables tables, int luck)
+    {
+        const int Left = 50, Top = 60;
+        var rows = new string[Top + high + 20];
+        for (int y = 0; y < rows.Length; y++)
+            rows[y] = new string([.. Enumerable.Range(0, Left * 2 + wide).Select(x =>
+                x < Left || x >= Left + wide || y < Top || y >= Top + high ? '.' : x >= Left + 3 && x < Left + wide - 3 && y >= Top + 3 && y < Top + high - 3 ? '^' : '"')]);
+        return new Play(new TextMap(rows), luck, tables).Spawning().Stand(Left + wide / 2 + 0.5, Top + high / 2 - 34 + 0.5);
+    }
+
+    [Test]
+    public static void EachOfTheMeadowsLinesBringsItsAnimalAndAGladeHasTheSmallOnesAlone()
+    {
+        // Every line of the meadow's animals (decision 0083), played alone with no wait by a broad meadow: its animal
+        // comes within ten minutes, on sky grass, and never more than its PlaceMost (review 4, S4: a line that cannot
+        // bring its animal fails here). Then all the lines together: a broad meadow never holds more than its lines'
+        // shares; and a place the size of the first area's glade never has a fox, a fawn, a white rabbit or the leaf
+        // creature (review 4, S3).
+        SpawnRule[] lines = [.. Spawns.All.Where(r => r.Biome == "meadow")];
+        Check.Equal(7, lines.Length, "The meadow has seven lines, an animal each.");
+        foreach (SpawnRule line in lines)
+        {
+            ushort id = Creatures.Named(line.Creature)!.Id;
+            Play play = Grassy(48, 30, WorldTables.Game with { Spawns = [line with { After = 0 }] }, 3);
+            int most = 0, came = -1;
+            for (int t = 0; t < 10 * 3600; t++)
+            {
+                play.Session.Step();
+                int now = play.Session.Mobs.All.Count(m => m.Roaming && m.Kind.Id == id);
+                if (now > 0 && came < 0) came = t;
+                most = Math.Max(most, now);
+            }
+            Check.That(came >= 0, $"The line of the {line.Creature} brings one to a broad meadow within ten minutes.");
+            Check.That(most <= line.PlaceMost, $"Never more than {line.PlaceMost} of the {line.Creature} at a meadow ({most}).");
+        }
+        WorldTables all = WorldTables.Game with { Spawns = [.. lines.Select(l => l with { After = 0 })] };
+        int share = lines.Sum(l => l.PlaceMost);
+        string[] big = ["fox", "fawn", "white-rabbit", "leaf-creature"];
+        foreach ((string name, int wide, int high) in new[] { ("meadow", 48, 30), ("glade", 22, 17) })
+        {
+            int most = 0;
+            var kinds = new HashSet<string>();
+            foreach (int luck in new[] { 1, 2, 3 })
+            {
+                Play play = Grassy(wide, high, all, luck);
+                for (int t = 0; t < 10 * 3600; t++)
+                {
+                    play.Session.Step();
+                    if (t % 60 != 0) continue;
+                    most = Math.Max(most, play.Session.Mobs.All.Count(m => m.Roaming));
+                    foreach (Mob mob in play.Session.Mobs.All) kinds.Add(mob.Kind.Name);
+                }
+            }
+            Console.WriteLine($"  critters: a {name} of {wide} by {high}, ten minutes in each of three lucks: {most} animals at most; {string.Join(", ", kinds.Order())}");
+            if (name == "meadow")
+            {
+                Check.That(most <= share && most <= Spawning.MostCritters, $"A meadow holds its lines' shares at the most ({most} of {share}).");
+                Check.That(big.Count(kinds.Contains) >= 3, $"The big animals come to a broad meadow ({string.Join(", ", kinds.Order())}).");
+            }
+            else
+            {
+                Check.That(!big.Any(kinds.Contains), $"No fox, fawn, white rabbit or leaf creature comes to a place the size of a glade ({string.Join(", ", kinds.Order())}).");
+                Check.That(kinds.Count >= 2 && most <= 8, $"A glade has the small ones, eight at the most ({most}; {string.Join(", ", kinds.Order())}).");
+            }
+        }
+    }
 }

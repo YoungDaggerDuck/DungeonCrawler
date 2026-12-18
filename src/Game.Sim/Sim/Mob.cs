@@ -45,6 +45,9 @@ public sealed class Mob : Being
     /// <summary>Which way it wanders, each from −1 to 1 or, for a flight, further; (0, 0) while it stands.</summary>
     public (double X, double Y) Wandering => (Wander.X, Wander.Y);
 
+    /// <summary>How many seconds of its wander, or its flight, are left.</summary>
+    public double WanderLeft => Wander.For;
+
     /// <summary>True while it is in flight from the player (decision 0083): its wander is longer than 1.</summary>
     public bool Fleeing => Wander.X * Wander.X + Wander.Y * Wander.Y > 1.0002;
 
