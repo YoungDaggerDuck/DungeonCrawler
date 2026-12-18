@@ -56,6 +56,12 @@ public sealed record GroundLook
     /// </summary>
     public int Blotches { get; init; }
 
+    /// <summary>
+    /// The lie of the land: broad drifts a tone lighter and hollows a tone darker, some five tiles across, over the
+    /// swaths. So much of the field's low end and of its high end, of 255, is hollow and drift. 0 for none.
+    /// </summary>
+    public int Lie { get; init; }
+
     /// <summary>Clover: leaves of three leaflets that grow in drifts, a few tiles across, with bare grass between. Nothing for none.</summary>
     public CloverLook? Clover { get; init; }
 

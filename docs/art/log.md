@@ -3,6 +3,33 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 16: the lie of the land, and a spruce with lit tops (2026-12-18, pinned)
+
+The lead, on `meadow.png` after the trees stood by rule: the clover read as one even carpet, where the owner's grass
+has broad, soft light and dark, the clover showing more in some places than others; and the spruce's ribs were faint.
+(Round 15 pinned the screen with its trees and changed no art.)
+
+- **The lie of the land** (`GroundLook.Lie`): one lattice some five tiles across gives hollows a tone down and, more
+  rarely, drifts a tone up, under the swaths. A first try eight tiles across put a whole screen in one drift, as
+  bright as the owner's sunniest patch all over (lit brightness 118 against 87 to 103); smaller, with hollows broader
+  than drifts, a screen now shows several of each (104).
+- **Clover in places**: `Thick` 106 to 120, so about half the grass has none and the drifts are clear patches (15 %
+  of all grass is clover, where it was 19 %).
+- **The spruce**: each tier's top three rows lit, its hem three rows dark and the tier under it shaded for three; its
+  body darker with ribs two tones up on the left boughs and one on the right; no tier square on the one under it.
+  (Symmetric tiers broke the lab's rule against mirrored halves, 60 to 67 %; they are 41 to 52 % now.)
+- **The lab**: `texture-off` measures a stretch of ours the size of the owner's part. Over our whole stretch it read
+  the lie of the land as coarse texture (1.72 off A's), which a part a tile and a half high cannot show. Over the same
+  reach ours is 0.05 off A's, where round 13 read 0.61.
+
+| Reading | Round 14 | Round 16 |
+| --- | --- | --- |
+| owner (group) | 0.85 | 0.85 |
+| Grass's texture against A's, over A's own reach | 0.61 off (over ours) | 0.05 off (1.00) |
+| Grass `tone-spread` against B's two | 0.43, 0.06 | 0.16, 0.06 |
+| A screen: brightness of what is lit | 106 | 104 |
+| Painting a chunk of grass, against clay | 1.7 to 3.3 times by the run | 3.4 times (bound 5) |
+
 ## Round 14: birches, spruces and the young (2026-12-18, pinned)
 
 Milestone 17, step 5. The meadow's other trees, each set beside the owner's in `owner.png`.

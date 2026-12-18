@@ -379,6 +379,18 @@ public static partial class TerrainPainter
             if (swath + dither > 255 - look.Swaths / 2 + 8) body++;
             else if (swath - dither < look.Swaths / 2 - 8) body--;
         }
+        if (look.Lie > 0)
+        {
+            // The lie of the land: broad light drifts and darker hollows, some five tiles across, a tone either way
+            // over the swaths, their edges dithered. Read at thirteen sixteenths, as every lattice of a texture is.
+            int lx = wx * 13 >> 4, ly = wy * 13 >> 4;
+            // One lattice (a second, finer one cost a fifth of a chunk's painting and showed little). Hollows are
+            // broader than drifts: grass is mostly its middle tones and its shade, with the light in places.
+            int lie = Noise.Lattice(lx, ly, 6, 0x6C4 + kind);
+            int dither = Hash.Below(wx, wy, 0x6C6, 28);
+            if (lie + dither > 290 - look.Lie) body++;
+            else if (lie - dither < look.Lie + 6) body--;
+        }
         // What grass alone has (TerrainPainter.Grass.cs): blotches and clover. Nothing for any other ground. (Bare
         // earth showing through it is asked first, by whoever has the tiles: Earth.)
         if (look.Clover != null || look.Blotches > 0)

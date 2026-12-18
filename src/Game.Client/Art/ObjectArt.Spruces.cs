@@ -36,7 +36,8 @@ public static partial class ObjectArt
         {
             int top = tip + k * total / tiers - (k == 0 ? 0 : 3), bottom = tip + (k + 1) * total / tiers, high = bottom - top;
             double wide = 5 + k * (half - 5) / (double)Math.Max(1, tiers - 1);
-            int mid = cx + (k < tiers / 2 ? sway : 0);
+            // No tier sits square on the one under it: each is a pixel off to one side or the other, by the design.
+            int mid = cx + (k < tiers / 2 ? sway : 0) + Hash.Below(k, 7, salt + 2, 3) - 1;
             for (int y = top; y <= bottom + 4; y++)
             {
                 double down = Math.Min(1.0, (y - top) / (double)high);
@@ -50,16 +51,18 @@ public static partial class ObjectArt
                     // The hem ends in points, one to a bough of five pixels, the longest at its middle: 2 to 4 long;
                     // and it droops: its outer boughs hang a row or two lower than those by the trunk.
                     int point = round ? (bough == 2 ? 2 : bough is 1 or 3 ? 1 : 0) : (bough == 2 ? 3 + Hash.Below(Num.FloorDiv(dx + 2, 5), k, salt, 2) : bough is 1 or 3 ? 2 : 0);
-                    int droop = round ? 0 : (int)(2.5 * dx * dx / (wide * wide)) - 1;
+                    int droop = round ? 0 : (int)((dx > 0 ? 3.5 : 2.5) * dx * dx / (wide * wide)) - 1;
                     if (y > bottom + point + droop || Math.Abs(dx) + 0.5 > reach) continue;
                     int at = y * width + x;
                     // Boughs run out and down from the trunk: a rib every fourth pixel along that slant is a tone up.
                     // The tier is lit at its top and on its left, and darkens to its hem.
                     bool rib = Num.FloorMod(Math.Abs(dx) - (y - top) / 2, 4) == 0, left = dx < wide / 5;
-                    int side = dx < -wide / 4 ? 1 : dx > wide / 4 ? -1 : 0;
-                    int tone = (down < 0.35 ? 3 : 2) + side + (rib ? 1 : 0);
-                    if (y >= bottom + droop - 1) tone = Math.Min(tone, 1);            // the hem is in its own shade
-                    if (y - top < 2 && k > 0) tone = left ? 5 : 4;                    // its top catches the light
+                    // The light is from the upper left: the left third a tone up, all right of the trunk a tone down, and
+                    // the ribs of the left boughs brighter than those of the right. (So its halves are never mirrors.)
+                    int side = dx < -wide / 3 ? 1 : dx > wide / 8 ? -1 : 0;
+                    int tone = (down < 0.3 ? 3 : down < 0.6 ? 2 : 1) + side + (rib ? (dx < 0 ? 2 : 1) - (down < 0.6 ? 0 : 1) : 0);
+                    if (y >= bottom + droop - 2) tone = Math.Min(tone, 1);            // the hem is in its own shade
+                    if (y - top < 3 && k > 0) tone = y - top < 2 && left ? 5 : 4;     // its top catches the light
                     tier[at] = k;
                     into.SetPixel(x, y, n[Math.Clamp(tone, 1, 5)]);
                 }
@@ -72,7 +75,7 @@ public static partial class ObjectArt
             {
                 int at = y * width + x, mine = tier[at];
                 if (mine < 0) continue;
-                for (int up = 1; up <= 2 && y - up >= 0; up++)
+                for (int up = 1; up <= 3 && y - up >= 0; up++)
                 {
                     int over = tier[at - up * width];
                     if (over == mine) continue;

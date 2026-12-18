@@ -70,7 +70,7 @@ public static class Matches
                 : Measures.TextureScale(ours.Lit, ours.Shape) is { } mine && Measures.TextureScale(theirs.Picture, theirs.Shape) is { } their && their > 0 ? (Math.Abs(mine - their) / their, null) : null),
         new("texture-off", "share", "For a stretch of grass: how far the scale of our texture is from this part's own, as a share of theirs. Scored against the part whose form we follow; noise is far finer.",
             true, 0.25, 1, (ours, theirs) => theirs.Kind != "owner-grass" ? null
-                : Measures.TextureScale(ours.Lit, null) is { } mine && Measures.TextureScale(theirs.Picture, null) is { } their && their > 0 ? (Math.Abs(mine - their) / their, null) : null),
+                : Measures.TextureScale(Middle(ours.Lit, theirs.Picture.Width, theirs.Picture.Height), null) is { } mine && Measures.TextureScale(theirs.Picture, null) is { } their && their > 0 ? (Math.Abs(mine - their) / their, null) : null),
     ];
 
     // A picture's commonest colours: its pixels binned at 4 bits a channel, the fullest bins, each the mean of its pixels.
@@ -109,6 +109,19 @@ public static class Matches
                 n++;
             }
         return n == 0 ? 441 : sum / n;
+    }
+
+    // The middle of a picture, so wide and high at most: a stretch of ours the size of theirs, so that the two are
+    // measured over the same reach (a part a tile and a half high cannot show the lie of the land that ours does).
+    static PixelCanvas Middle(PixelCanvas picture, int width, int height)
+    {
+        width = Math.Min(width, picture.Width);
+        height = Math.Min(height, picture.Height);
+        var cut = new PixelCanvas(width, height);
+        int x0 = (picture.Width - width) / 2, y0 = (picture.Height - height) / 2;
+        for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++) cut.SetPixel(x, y, picture.GetPixel(x0 + x, y0 + y));
+        return cut;
     }
 
     // From a picture's dark tones to its light ones.

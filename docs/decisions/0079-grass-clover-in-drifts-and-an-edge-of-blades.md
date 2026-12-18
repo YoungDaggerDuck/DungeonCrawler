@@ -27,6 +27,9 @@ ground**, so no other ground moves (`MeadowArtTests.OtherGroundsAreAsTheyWere` h
 - **Blotches** (`Blotches`): small dark patches a tone under the body and two in their heart, from two lattices read at
   thirteen sixteenths of the place, so their squares are about ten and five pixels. A lattice of eight would divide a
   tile and show as a grid.
+- **The lie of the land** (`Lie`, round 16): one lattice some five tiles across, hollows a tone down and rarer
+  drifts a tone up, under the swaths, so that a meadow has broad light and dark and is not one even carpet. It costs a
+  lattice a pixel: a chunk of grass takes about three and a half times a chunk of clay, and the bound is five.
 - **Light patches**: as many small patches a tone over the body, from a lattice of their own, so that grass between
   drifts is light and shade and never felt (round 13).
 - **Clover** (`CloverLook`): rounded clumps of three leaflets, six designs from three pixels to seven across, the

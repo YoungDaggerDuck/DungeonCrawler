@@ -106,8 +106,8 @@ public static class TerrainLooks
     {
         Tones = Palette.Meadow[1..5],
         Edge = Rgba.Hex("#336c31"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
-        Grain = 44, Patches = 0, Swaths = 130, SwathShift = 6, Blades = 44, Blotches = 120,
-        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 106, Thickens = 8, Most = 220, Gaps = 130 },
+        Grain = 44, Patches = 0, Swaths = 110, SwathShift = 6, Lie = 108, Blades = 44, Blotches = 120,
+        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 120, Thickens = 8, Most = 220, Gaps = 130 },
         Fringe = true,
         Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],
         Decals = decals, DecalTiles = decalTiles,
