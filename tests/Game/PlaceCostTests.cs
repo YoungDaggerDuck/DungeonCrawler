@@ -1,13 +1,18 @@
 // What a natural place costs to show (milestone 17, plan §8; decision 0051's way: counted where it can be, timed with
 // bounds far above what it takes, and the figures printed). Painting a chunk of meadow is here from review 1 (S4), so
-// that every round of art after it holds the bound; what a screen of meadow draws joins it as the meadow fills.
+// that every round of art after it holds the bound; what a screen of meadow draws joins it as the meadow fills; and,
+// gathered at step 17, what a frame draws walking through a whole meadow, the light's quads, the pictures it keeps and
+// the atlas they go on. Laying a place is timed in PlaceTests.LayingAPlaceVisitsABoundedNumberOfTiles.
 
 using System.Diagnostics;
+using Engine;
 using Engine.Graphics;
 using Engine.Testing;
+using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
 using Game.Gen;
+using Game.Rendering;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -102,5 +107,81 @@ public static class PlaceCostTests
         Console.WriteLine($"    {meadows} meadows: a screen with its margins holds at most {most} things that stand ({atMiddle} at a middle) and {flatMost} that lie flat, baked with the ground");
         Check.That(most <= 220, $"A screen of a meadow, wherever it lies, draws 220 standing things at most ({most}).");
         Check.That(most >= 30, $"And a meadow is not bare ({most}).");
+    }
+
+    [GpuTest]
+    public static void AFrameInAMeadowIsBoundedAndKeepsWhatItPaints(Renderer2D renderer)
+    {
+        // A whole meadow, its chunks made as the game makes them, walked through by a screen of the game's size from its
+        // north rim to its south, then across, at a pixel a frame and the clock running (plan §8, step 17). Each frame
+        // draws at most 220 standing things and at most 60 quads of light (a ray and its pool, two a ray; a halo an amber
+        // cap; twenty motes at the most). The second walk paints nothing new, makes nothing new and never starts the atlas
+        // over; every picture a meadow shows is painted once, under 400 of them in all, each small enough for the atlas.
+        Plan plan = null!;
+        Laid meadow = null!;
+        for (int seed = 1; meadow == null; seed++)
+        {
+            plan = new Plan(seed);
+            int index = plan.Structures.IndexOf("meadow");
+            meadow = plan.PlacedIn(-320, -320, 319, 319).Where(l => l.Kind == index).MinBy(l => Math.Abs(l.X) + Math.Abs(l.Y))!;
+        }
+        var world = new World(plan.Seed);
+        for (int cy = Num.FloorDiv(meadow.Y - 24, Chunk.Size); cy <= Num.FloorDiv(meadow.Y + meadow.Height + 24, Chunk.Size); cy++)
+            for (int cx = Num.FloorDiv(meadow.X - 36, Chunk.Size); cx <= Num.FloorDiv(meadow.X + meadow.Width + 36, Chunk.Size); cx++)
+                world.AddChunk(ChunkGen.Make(plan, cx, cy));
+        var art = new ArtLibrary();
+        using var worldRenderer = new WorldRenderer(world, renderer, art);
+        using var canvas = new GpuCanvas(renderer, 480, 270, depth: true);
+        (int mx, int my) = meadow.Middle;
+        int north = (meadow.Y - 4) * TS, south = (meadow.Y + meadow.Height + 4) * TS - 270, west = (meadow.X - 4) * TS, east = (meadow.X + meadow.Width + 4) * TS - 480;
+        int frames = 0, standing = 0, light = 0, motes = 0, rays = 0, shades = 0;
+        double clock = 0;
+        void Down(bool count) { for (int y = north; y <= south; y += 2) Frame(mx * TS - 240, y, count); }
+        void Across(bool count) { for (int x = west; x <= east; x += 2) Frame(x, my * TS - 135, count); }
+        void Frame(int camX, int camY, bool count)
+        {
+            renderer.Begin(canvas);
+            worldRenderer.Draw(new View(480, 270, 1, camX, camY), clock += 1 / 60.0, []);
+            renderer.End();
+            if (!count) return;
+            frames++;
+            standing = Math.Max(standing, worldRenderer.StandingDrawn);
+            light = Math.Max(light, worldRenderer.HalosDrawn + worldRenderer.MotesDrawn);
+            (motes, rays, shades) = (Math.Max(motes, worldRenderer.MotesDrawn), Math.Max(rays, worldRenderer.RaysDrawn), Math.Max(shades, worldRenderer.ShadesDrawn));
+        }
+        // Once across and down to see it all and count, once down again to have its chunks baked, and once more to measure:
+        // a screen's chunks and the ring round them are kept, so walking down a meadow again bakes nothing.
+        Across(count: true);
+        Down(count: true);
+        Down(count: false);
+        int painted = art.Painted, restarts = renderer.Images.Restarts;
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Down(count: false);
+        long made = GC.GetAllocatedBytesForCurrentThread() - before;
+        Console.WriteLine($"    walking a meadow ({meadow.Width} by {meadow.Height}, seed {plan.Seed}), {frames} frames: at most {standing} standing things a frame, {shades} shades, " +
+            $"{rays} rays, {light} quads of light ({motes} motes); {painted} pictures painted; {made} bytes made; the atlas started over {renderer.Images.Restarts - restarts} times");
+        Check.That(standing <= 220, $"A frame in a meadow draws 220 standing things at most ({standing}).");
+        // (The plan guessed 60, counting a ray to three rim tiles and none of the cave's own lights. Rays stand on one rim
+        // tile in two since decision 0085, up to 20 with the side margins, and the glowcaps of the cave past the rim have
+        // halos of their own.)
+        Check.That(rays <= 20 && motes <= WorldRenderer.MostMotes, $"Rays stand on a rim tile in two, 20 at most, and motes are 20 at most ({rays}, {motes}).");
+        Check.That(light <= 100, $"So a frame draws 100 quads of light at most: rays and their pools, halos and motes ({light}).");
+        Check.That(rays > 0 && motes > 0, $"The walk passes under the rim, where rays fall and motes drift ({rays}, {motes}).");
+        Check.Equal(painted, art.Painted, "Walked again, no picture is painted a second time.");
+        Check.That(painted < 400, $"A meadow's pictures, every kind and frame and the light's, are under 400 ({painted}).");
+        Check.Equal(0L, made, "Walking down a meadow already seen makes nothing new.");
+        Check.Equal(restarts, renderer.Images.Restarts, "And never starts the atlas over.");
+        // Every thing that stands or lies in it, each of its frames, fits the atlas's pages.
+        var kinds = new HashSet<ushort>();
+        for (int y = meadow.Y; y < meadow.Y + meadow.Height; y++)
+            for (int x = meadow.X; x < meadow.X + meadow.Width; x++)
+                if (world.GetTile(TileLayer.Object, x, y) is var kind and not Tiles.None) kinds.Add(kind);
+        (int Wide, int High, string Kind) largest = (0, 0, "");
+        foreach (ushort kind in kinds)
+            for (int f = 0; f < ObjectArt.Pictures(kind); f++)
+                if (art.Object(kind, f) is { } picture && picture.Width * picture.Height > largest.Wide * largest.High)
+                    largest = (picture.Width, picture.Height, Tiles.Of(kind).Name);
+        Console.WriteLine($"    {kinds.Count} kinds stand or lie in it; the largest picture is a {largest.Kind}'s, {largest.Wide} by {largest.High}");
+        Check.That(largest.Wide <= 96 && largest.High <= 96, $"The largest of a meadow's pictures fits a page of the atlas many times over ({largest.Kind}, {largest.Wide} by {largest.High}).");
     }
 }

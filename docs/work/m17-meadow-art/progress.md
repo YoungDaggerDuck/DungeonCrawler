@@ -6,7 +6,7 @@ are after steps 3, 6, 12 and 15, and the end.
 ## Now
 
 A new builder took over on 18 December (the last one stopped on a usage limit) and is finishing the milestone: steps
-16 to 18, `owner.md` and the draft pull request. Step 17, cost gathered, is in hand.
+16 to 18, `owner.md` and the draft pull request. Step 18, the meadow whole, is in hand.
 
 ## Done
 
@@ -125,6 +125,23 @@ A new builder took over on 18 December (the last one stopped on a usage limit) a
   a screen of the game's size (windows of the whole pictures, shown and never matched), then ours three ways, then the
   edges as the lab measures them and references 02 and 05. `TheEdgeSheetShowsThreeEdgesBesideTheReferences` holds the
   order and sizes. How a place ends does not change.
+- **Step 17, cost gathered**: `PlaceCostTests.AFrameInAMeadowIsBoundedAndKeepsWhatItPaints` walks a screen through a
+  whole meadow, down and across, and holds what a frame draws, the light's quads, the pictures kept, the atlas and what
+  a walk makes. It found that walking made 48 KB a tile crossed: the light picture was made again whenever the field
+  grew or shrank by a row as the view moved; `WorldRenderer` now keeps one of each size (seen to fail without it). The
+  plan's 60 quads of light was a guess before rays stood on one rim tile in two and counting none of the cave's glowcaps;
+  the bound is 100, rays 20 and motes 20. Figures, from the full check (two cores, no GPU):
+
+  | What | Figure | Bound |
+  | --- | --- | --- |
+  | Painting a chunk of 16 by 16 (least of 30) | clay 2.5 ms, grass 9.5, sky grass 9.4 (medians 2.9, 11.4, 11.7) | grass under 5 × clay and 40 ms |
+  | Laying a meadow (500 lays) | 1.10 ms the median, 1.67 the slowest; 188,643 tiles visited at most; 10.2 floods of the guard | 20 ms; floods under 20 |
+  | Laying a glade, a grove, a skywell, a pond | 0.30, 0.09, 0.03, 0.01 ms the median | as above |
+  | What stands on a screen with its margins (41 meadows, every window) | 130 at most, 128 at a middle; 158 lying flat, baked | 220 |
+  | A frame walking a meadow (419 frames) | 116 standing things, 41 shades, 20 rays, 78 quads of light (20 motes) | 220; rays 20, motes 20, light 100 |
+  | Pictures a meadow keeps | 124 painted once, none again; the largest a broad tree's, 76 by 80 | under 400; a page is 256 |
+  | Walking down a meadow seen | 0 bytes made; the atlas never started over | 0 |
+  | A chunk made, by biome (median) | hollows 0.13 ms, rimstone 0.18, mossdeep 0.21, cinderways 0.20 | 2 ms |
 
 ## Next
 

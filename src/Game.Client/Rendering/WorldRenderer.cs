@@ -109,7 +109,10 @@ public sealed class WorldRenderer : IDisposable
     readonly LightField light = new();
     readonly Dictionary<(int X, int Y), LightStamp> stamps = [];
     readonly List<LightStamp> movingStamps = [];
-    PixelCanvas? lightPicture;
+    // The light picture of each size the field has had: a view spans one tile more or less as it moves, so the field's
+    // size changes by a row or a column as it walks, and each size's picture is kept (milestone 17, step 17: walking made
+    // 48 KB a tile crossed). A window resized many times starts the list again.
+    readonly Dictionary<(int Wide, int High), PixelCanvas> lightPictures = [];
     GpuCanvas? lightCanvas;
     int frame;
 
@@ -663,8 +666,11 @@ public sealed class WorldRenderer : IDisposable
     void LayLight(in View view)
     {
         int s = view.S;
-        if (lightPicture == null || lightPicture.Width != light.FineWidth || lightPicture.Height != light.FineHeight)
-            lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
+        if (!lightPictures.TryGetValue((light.FineWidth, light.FineHeight), out PixelCanvas? lightPicture))
+        {
+            if (lightPictures.Count >= 8) lightPictures.Clear();
+            lightPictures[(light.FineWidth, light.FineHeight)] = lightPicture = new PixelCanvas(light.FineWidth, light.FineHeight);
+        }
         light.PaintPicture(lightPicture);
 
         int artLeft = Num.FloorDiv(view.CamX, s), artTop = Num.FloorDiv(view.CamY, s);
