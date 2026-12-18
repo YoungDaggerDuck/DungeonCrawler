@@ -20,8 +20,8 @@ blooms, each patch one colour.
 
 | Reading | Round 17 | Round 18 |
 | --- | --- | --- |
-| owner (group) | 0.87 (44 matches) | 0.85 (48 matches) |
-| The owner's parts with ours beside them | 30 | 34 |
+| owner (group) | 0.87 | 0.85 |
+| The owner's parts with ours beside them | 23 | 27 (11 not yet painted) |
 
 ## Round 17: undergrowth and stones, a bushier spruce, a birch of lumps (2026-12-18, pinned)
 
