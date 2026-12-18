@@ -15,7 +15,7 @@ stops work").
 | m14-living | `docs/work/m14-living/` | done: three review rounds, the last with no must or should; `m11-sound` and `m13-structures` merged in (00a8e4f, version 41, 532 tests) | — | `/home/claude/dc-m14-living` | 17 (ready) |
 | m15-growing | `docs/work/m15-growing/` | done: two review rounds, the last with no must or should; its three nits fixed (74b0b04, version 41, 552 tests) | — | `/home/claude/dc-m15-growing` | 18 (ready) |
 | m16-natural-places | `docs/work/m16-natural-places/brief.md`, `plan.md` | done: three review rounds, the last with nothing to fix (182e0b2, version 63, 610 tests) | — | `/home/claude/dc-m16-natural-places` | 19 (ready) |
-| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 3 built (1b89167), art round 11 (ec6c92a); review 1: 1 must, 10 should (the lab's score blind to form; smooth crowns, one shape, stamped clover), 9 nits, folded into the colour round now; the owner's word of 18 Dec 07:17 (all that grows is an object the player can remove; a cute leafy creature) taken in; then steps 4 to 6 | builder | `/home/claude/dc-m17-meadow-art` | — |
+| m17-meadow-art | `docs/work/m17-meadow-art/` | steps 0 to 6 built (cf0d64a, version 81, 648 tests): colour from the owner's second picture, review 1 answered, the lab scores form, strewing by rules of nature, birches, spruces, the young, trees by rule, all that grows removable (0086); review 2 runs in `/home/claude/dc-m17-review`; steps 7 to 12 build | builder, reviewer | `/home/claude/dc-m17-meadow-art` | — |
 
 ## Next
 
