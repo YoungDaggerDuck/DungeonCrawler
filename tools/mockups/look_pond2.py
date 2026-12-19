@@ -115,6 +115,21 @@ def suggestion(base, mask):
         return best
 
     flip = {"n": "s", "s": "n", "w": "e", "e": "w"}
+
+    # The near bank's lip (the bottom of the pond) is closer to the grass round it (21:43, the owner: "Reduce contrast to
+    # regular grass on bottom part of pond specifically"): its tufts halfway to the grass under them.
+    def near_grass(y, x, shore):
+        dy, dx = {"n": (-1, 0), "s": (1, 0), "w": (0, -1), "e": (0, 1)}[shore]
+        k = 1
+        while 0 <= y + dy * k < H and 0 <= x + dx * k < W and mask[y + dy * k, x + dx * k]:
+            k += 1
+        yy, xx = min(H - 1, max(0, y + dy * (k + 2))), min(W - 1, max(0, x + dx * (k + 2)))
+        return img[yy, xx]
+
+    cur = {"shore": "n"}
+
+    def soft(tone, under):
+        return tone * 0.45 + under * 0.55 if cur["shore"] == "s" else tone
     for y in range(H):
         for x in range(W):
             if mask[y, x]:
@@ -136,6 +151,7 @@ def suggestion(base, mask):
                 if sd is None:
                     continue
                 pos, shore = -k, flip[sd]
+            cur["shore"] = shore
             along = x if shore in "ns" else y
             depth, at, w = tuft_depth(along, {"n": 3, "s": 5, "w": 7, "e": 9}[shore])
             p = 1 - abs(at - (w - 1) / 2) / max(1, (w - 1) / 2)
@@ -151,12 +167,12 @@ def suggestion(base, mask):
                     t = TUFT[min(3, light + pos + 1)]
                     if p > 0.6 and h(x, y, 34) < 0.25:
                         t = TUFT[3]
-                    out[y, x] = t
+                    out[y, x] = soft(t, img[y, x])
                 continue
             if pos < hang:
-                out[y, x] = TUFT[3] if pos == hang - 1 else TUFT[2]
+                out[y, x] = soft(TUFT[3] if pos == hang - 1 else TUFT[2], near_grass(y, x, shore))
             elif pos == hang:
-                out[y, x] = UNDER[1] if shore == "n" else UNDER[0]
+                out[y, x] = UNDER[1] if shore == "n" else soft(UNDER[0], img[y, x]) if shore == "s" else UNDER[0]
             elif shore == "n" and pos <= hang + 2:
                 out[y, x] = img[y, x] * (0.45 if pos == hang + 1 else 0.72)
             elif shore != "n" and pos == hang + 1:
