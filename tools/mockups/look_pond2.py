@@ -69,6 +69,14 @@ def tuft_depth(along, seed):
 def suggestion(base, mask):
     img = base.copy()
     H, W, _ = img.shape
+    # the near bank's deep green line is the game's, not the water's: grass, so the lip and the grass reach the water
+    mask = mask.copy()
+    din = le.distance(~mask)
+    for y in range(H):
+        for x in range(W):
+            c = img[y, x]
+            if mask[y, x] and din[y, x] <= 4 and c[1] >= c[0] and c[1] > c[2] and c[0] > 0.4 * c[1]:
+                mask[y, x] = False
     dout = le.distance(mask)
     clean = ~mask & (dout > 3) & np.array([[le.is_grass(img[y, x]) and le.lum(img[y, x]) > 110 for x in range(W)] for y in range(H)])
     # the old dark rim of blades, and the darkening of the bank toward the water over six pixels (21:39, the owner: "remove
@@ -79,7 +87,9 @@ def suggestion(base, mask):
         for x in range(W):
             c = img[y, x]
             # (the grass's own yellow-greens only, darkened or not: never a tree's crown, which is bluer)
-            if not mask[y, x] and dout[y, x] <= 7 and le.is_grass(c) and c[0] > 0.4 * c[1]:
+            # (however dark: the near bank's deep green line and the shade under it go too; 21:46, the owner: "what is this
+            # darker patch???")
+            if not mask[y, x] and dout[y, x] <= 7 and c[1] >= c[0] and c[1] > c[2] and c[0] > 0.4 * c[1]:
                 img[y, x] = le.grass_like(img, clean, y, x)
     out = img.copy()
     # the far bank's face: its grooves at half their contrast (the face is the brown run under the grass on the north)
@@ -175,11 +185,13 @@ def suggestion(base, mask):
                 continue
             if pos < hang:
                 out[y, x] = soft(TUFT[3] if pos == hang - 1 else TUFT[2], near_grass(y, x, shore))
+            elif pos == hang and shore == "s":
+                out[y, x] = img[y, x] * 0.88   # the near bank: no dark underside, a faint shade on the water
             elif pos == hang:
-                out[y, x] = UNDER[1] if shore == "n" else soft(UNDER[0], img[y, x]) if shore == "s" else UNDER[0]
+                out[y, x] = UNDER[1] if shore == "n" else UNDER[0]
             elif shore == "n" and pos <= hang + 2:
                 out[y, x] = img[y, x] * (0.45 if pos == hang + 1 else 0.72)
-            elif shore != "n" and pos == hang + 1:
+            elif shore not in "ns" and pos == hang + 1:
                 out[y, x] = img[y, x] * 0.75
     return out
 
@@ -191,9 +203,14 @@ def main(folder):
     base = big[1::3, 1::3]
     mask = le.pond_mask(base)
     ys, xs = np.nonzero(mask)
-    y0, y1, x0, x1 = max(0, ys.min() - 14), min(base.shape[0], ys.max() + 14), max(0, xs.min() - 18), min(base.shape[1], xs.max() + 18)
-    base, mask = base[y0:y1, x0:x1], mask[y0:y1, x0:x1]
-    new = suggestion(base, mask)
+    # painted with room round it (grass a tile and more away is copied over the old darkening), shown cropped closer
+    y0, y1, x0, x1 = max(0, ys.min() - 40), min(base.shape[0], ys.max() + 40), max(0, xs.min() - 40), min(base.shape[1], xs.max() + 40)
+    new = suggestion(base[y0:y1, x0:x1], mask[y0:y1, x0:x1])
+    cy0, cx0 = (ys.min() - 14) - y0, (xs.min() - 18) - x0
+    cy0, cx0 = max(0, cy0), max(0, cx0)
+    cy1, cx1 = cy0 + (ys.max() - ys.min() + 28), cx0 + (xs.max() - xs.min() + 36)
+    base, mask, new = base[y0:y1, x0:x1][cy0:cy1, cx0:cx1], mask[y0:y1, x0:x1][cy0:cy1, cx0:cx1], new[cy0:cy1, cx0:cx1]
+    y0 = y0 + cy0
     S = 4
     ph, pw = base.shape[0] * S, base.shape[1] * S
     sheet = Image.new("RGB", (pw * 2 + 8, ph), (24, 28, 26))
