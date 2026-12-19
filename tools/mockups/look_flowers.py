@@ -331,7 +331,6 @@ def species():
             cv.put(x, top + 12, ramp[0])  # its mouth, dark inside
         cv.put(bx, top + 12, hramp(55, 0.9, 0.6, 0.97)[3])
         cv.put(bx, top + 13, WHITE)
-        sparkle(cv, bx + 6, top + 3, ramp[4])
 
     make("moonbell", moonbell, hang=True, leaves=((0.0, -1, 6, 25), (0.1, 1, 6, 40)))
 
@@ -348,7 +347,6 @@ def species():
             for k in range(1, n):
                 cv.put(CX + dx * k / n, cy - k, gold[1])
             cv.put(CX + dx, cy + dy, gold[4])
-        sparkle(cv, CX - 8, cy - 9, gold[4])
 
     make("emberlily", emberlily, stem_top=FOOT - 8)
 
@@ -360,7 +358,6 @@ def species():
         heart(b, CX, cy, 2.3, gold)
         b.onto(cv)
         cv.put(CX - 4, cy - 3, WHITE)
-        sparkle(cv, CX + 8, cy - 8, WHITE)
 
     make("starbloom", starbloom, stem_top=FOOT - 12)
 
@@ -381,7 +378,6 @@ def species():
             r = 3.2 - k * 0.16
             cv.put(int(round(CX + math.cos(a) * r)), int(round(cy - 0.5 + math.sin(a) * r * 0.8)), ramp[1])
         cv.put(CX - 2, cy - 3, ramp[4])
-        sparkle(cv, CX + 8, cy - 7, ramp[4])
 
     make("duskrose", duskrose, stem_top=FOOT - 10, leaves=((0.1, -1, 7, 25), (0.35, 1, 6, 20)))
 
@@ -396,7 +392,6 @@ def species():
         b.onto(cv)
         for x, y in ((CX, base - 11), (CX - 1, base - 10), (CX + 1, base - 10)):
             cv.put(x, y, ice[0])
-        sparkle(cv, CX - 8, base - 10, ice[4])
 
     make("frostcup", frostcup, stem_top=FOOT - 8, leaves=((0.0, -1, 8, 58), (0.05, 1, 8, 62)))
 
@@ -409,7 +404,6 @@ def species():
         b.onto(cv)
         for dx, dy in ((-1, -1), (0, -2), (1, 0), (-2, 0)):
             cv.put(CX + dx, cy + dy, hramp(30, 0.9, 0.4, 0.7)[4])
-        sparkle(cv, CX - 8, cy - 8, gold[4])
 
     make("sunburst", sunburst, stem_top=FOOT - 10)
 
@@ -424,7 +418,6 @@ def species():
         b.petal((CX, cy), -30, 7.5, 7.0, teal, kind="round", shade=-0.08, spots=hramp(60, 0.9, 0.7, 0.95)[2])
         b.disc(CX, cy, 1.4, 2.6, hramp(280, 0.6, 0.2, 0.6))
         b.onto(cv)
-        sparkle(cv, CX + 8, cy - 7, teal[4])
 
     make("twinwing", twinwing, stem_top=FOOT - 11)
 
@@ -436,7 +429,6 @@ def species():
         star_petals(b, CX, cy, 8, 8.0, 3.0, crimson, kind="blade", turn=-90, tip=hramp(355, 0.6, 0.45, 0.85))
         heart(b, CX, cy, 1.8, hramp(300, 0.4, 0.12, 0.35))
         b.onto(cv)
-        sparkle(cv, CX + 8, cy - 8, hramp(355, 0.6, 0.6, 0.95)[4])
 
     make("bloodthorn", bloodthorn, stem_top=FOOT - 10, leaves=((0.05, -1, 7, 20), (0.25, 1, 6, 30)))
 
@@ -451,7 +443,6 @@ def species():
             cv.put(CX + 2 + dx, FOOT - 15, LEAF[3 if dx < 1 else 2])  # its cap
         cv.put(CX + 1, FOOT - 11, hramp(50, 0.9, 0.7, 0.97)[4])
         cv.put(CX + 2, FOOT - 4, lamp[1])
-        sparkle(cv, CX - 6, FOOT - 13, lamp[4])
 
     make("lanternflower", lanternflower, hang=True, leaves=((0.0, -1, 6, 25), (0.1, 1, 7, 35)))
 
@@ -467,7 +458,6 @@ def species():
         b.petal((CX, cy + 1), 90, 5.5, 7.4, lip, kind="round", shade=0.02, vein=0.0, spots=hramp(318, 0.7, 0.25, 0.55)[1])
         b.disc(CX, cy, 1.3, 1.8, gold)
         b.onto(cv)
-        sparkle(cv, CX - 8, cy - 7, lip[4])
 
     make("veilorchid", veilorchid, stem_top=FOOT - 11)
 
@@ -483,7 +473,6 @@ def species():
         for x in range(CX - 3, CX + 4):
             if abs(x - CX) < 3:
                 cv.put(x, base - 8, ramp[1])  # its rim, the dark inside behind it
-        sparkle(cv, CX - 8, base - 10, gold[4])
         cv.put(CX - 3, base - 5, WHITE)
 
     make("crownbloom", crownbloom, stem_top=FOOT - 8)
@@ -496,7 +485,6 @@ def species():
         star_petals(b, CX, cy, 5, 7.5, 4.4, violet, kind="lens", turn=-90 + 36, squash=0.7)
         b.petal((CX, cy - 1), 90, 4.5, 2.6, gold, kind="lens", shade=0.05)
         b.onto(cv)
-        sparkle(cv, CX + 8, cy - 7, violet[4])
 
     make("nightshade", nightshade, stem_top=FOOT - 11)
 
@@ -513,7 +501,6 @@ def species():
         for side in (-1, 1):
             for k in range(1, 5):
                 cv.put(CX + side * k, cy + int(k * 0.55), gold[3] if k < 3 else gold[1])
-        sparkle(cv, CX - 8, cy - 8, blue[4])
 
     make("skyiris", skyiris, stem_top=FOOT - 10)
 
@@ -531,7 +518,6 @@ def species():
         for k in range(8):
             a = k * math.pi / 4
             cv.put(int(round(CX + math.cos(a) * 2.6)), int(round(cy + math.sin(a) * 2.1)), hramp(50, 0.6, 0.6, 0.95)[3])
-        sparkle(cv, CX - 8, cy - 7, scarlet[4])
 
     make("cinderpoppy", cinderpoppy, stem_top=FOOT - 9)
 
@@ -548,7 +534,6 @@ def species():
         dew = hramp(185, 0.7, 0.55, 0.97)
         for (dx, dy), c in (((-2, -8), dew[2]), ((-1, -8), dew[3]), ((-2, -7), dew[1]), ((-1, -7), WHITE)):
             cv.put(CX + dx, base + dy, c)
-        sparkle(cv, CX + 6, base - 11, dew[4])
 
     make("dewbud", dewbud, stem_top=FOOT - 8)
 
@@ -564,7 +549,6 @@ def species():
         b.onto(cv)
         for dx in (-3, -1, 1, 3):
             cv.put(CX + dx, cy + 4, LEAF[1])
-        sparkle(cv, CX + 8, cy - 7, threads[4])
 
     make("thistlestar", thistlestar, stem_top=FOOT - 8)
 
@@ -578,7 +562,6 @@ def species():
         b.disc(CX, cy - 0.5, 2.6, 2.4, hramp(200, 0.2, 0.62, 0.98))
         b.onto(cv)
         cv.put(CX - 1, cy - 2, WHITE)
-        sparkle(cv, CX - 8, cy - 8, WHITE)
 
     make("pearlpod", pearlpod, stem_top=FOOT - 9)
 
@@ -592,7 +575,6 @@ def species():
         for a in (-108, -72, -145, -35):
             b.petal((CX, base + 1), a, 6.5, 4.4, aqua, kind="lens", shade=0.05, tip=pink)
         b.onto(cv)
-        sparkle(cv, CX + 8, base - 9, pink[4])
 
     make("auroralotus", auroralotus, stem_top=FOOT - 8, leaves=((0.0, -1, 8, 10), (0.0, 1, 8, 10)))
 
@@ -608,7 +590,6 @@ def species():
         for dx in (-4, 0, 4):  # the notches between its lobes
             cv.put(CX + 1 + dx, base - 13 + (0 if dx else 1), cream[1])
         cv.put(CX - 2, base - 11, WHITE)
-        sparkle(cv, CX - 7, base - 13, cream[4])
 
     make("trumpetvine", trumpetvine, stem_top=FOOT - 7)
 
@@ -624,7 +605,6 @@ def species():
             for r in (6.5, 7.2):
                 cv.put(int(round(CX + math.cos(a) * r)), int(round(cy + math.sin(a) * r * 0.95)), silver[3] if k < 6 else silver[2])
         cv.put(CX - 2, cy - 2, WHITE)
-        sparkle(cv, CX + 8, cy - 8, WHITE)
 
     make("wishpuff", wishpuff, stem_top=FOOT - 8)
     return out
@@ -659,7 +639,7 @@ def glow(img, t, ox, oy, strength=0.55):
 
 
 def sheet(things, folder, name, dark=False, scale=5):
-    cols = 5
+    cols = 4 if len(things) == 8 else 5
     rows = (len(things) + cols - 1) // cols
     TOP, SHOWN = 16, 40
     W, H = cols * f.CW, rows * SHOWN
@@ -681,7 +661,7 @@ def sheet(things, folder, name, dark=False, scale=5):
 
 def zoom(things, folder, name):
     """Each bloom close: its tile and the one above, on grass, at eight times."""
-    cols = 5
+    cols = 4 if len(things) == 8 else 5
     rows = (len(things) + cols - 1) // cols
     cw, ch = 28, 32
     img = f.grassed(cols * cw, rows * ch)
@@ -702,15 +682,24 @@ def zoom(things, folder, name):
         font = ImageFont.load_default()
     for i, t in enumerate(things):
         x, y = (i % cols) * cw * 8 + 8, (i // cols) * ch * 8 + 6
-        label = f"{i + 1} {t.name}"
+        label = f"{getattr(t, 'number', i + 1)} {t.name}"
         draw.text((x + 2, y + 2), label, fill=(10, 30, 14), font=font)
         draw.text((x, y), label, fill=(250, 248, 236), font=font)
     im.save(path)
 
 
+# The owner's choice of the twenty (19 December 2026, 14:45): "of these, i like: 3 6 8 9 10 12 15 18", and "Remove the
+# weird flying particles around them!" (the glints off the blooms are gone from every species).
+CHOSEN = [3, 6, 8, 9, 10, 12, 15, 18]
+
+
 def main(folder):
     os.makedirs(folder, exist_ok=True)
-    things = species()
+    every = species()
+    for i, t in enumerate(every):
+        t.number = i + 1
+    zoom(every, folder, "zoom-all")
+    things = [every[n - 1] for n in CHOSEN]
     zoom(things, folder, "zoom")
     sheet(things, folder, "flowers")
     sheet(things, folder, "flowers-dark", dark=True)
