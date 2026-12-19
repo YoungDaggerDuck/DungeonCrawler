@@ -3,6 +3,7 @@
 // that holds a pool, painted and lit as the game shows it (the art lab's lit screen), whole and its pool close: saved to
 // build/shots/worlds/, with a sheet of the ten ponds and one of the ten meadows. It checks that no two ponds are alike.
 
+using Game.Art.Terrain;
 using Engine;
 using Engine.Graphics;
 using Engine.Testing;
@@ -24,6 +25,7 @@ public static class TenWorldsTests
         var ponds = new List<PixelCanvas>();
         var meadows = new List<PixelCanvas>();
         var shapes = new HashSet<string>();
+        int allDetails = 0;
         for (int seed = 1; ponds.Count < Worlds; seed++)
         {
             var plan = new Plan(seed);
@@ -65,11 +67,28 @@ public static class TenWorldsTests
             Repo.SaveShot($"worlds/seed-{seed:00}-pond.png", Pixels.Enlarged(pond, 3));
             meadows.Add(meadow);
             ponds.Add(pond);
-            Console.WriteLine($"    seed {seed}: the meadow at ({found.X}, {found.Y}), {found.Width} by {found.Height}; its pool {pool.X1 - pool.X0 + 1} by {pool.Y1 - pool.Y0 + 1}");
+            // The grass's rare details (decision 0096): on tiles of grass with grass all round, about the owner's 25 a meadow (10 to 15, then doubled).
+            TileLook grass = TerrainLooks.Ground(Tiles.SkyGrass).Tile!;
+            int details = 0, plainTiles = 0, skyGrass = 0;
+            for (int y = found.Y; y < found.Y + found.Height; y++)
+                for (int x = found.X; x < found.X + found.Width; x++)
+                {
+                    bool plain = true;
+                    if (world.GetTile(TileLayer.Ground, x, y) == Tiles.SkyGrass) skyGrass++;
+                    for (int dy = -1; dy <= 1 && plain; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            if (world.GetTile(TileLayer.Ground, x + dx, y + dy) != Tiles.SkyGrass || world.GetTile(TileLayer.Wall, x + dx, y + dy) != Tiles.None) plain = false;
+                    if (plain) plainTiles++;
+                    if (plain && grass.DetailAt(x, y) >= 0) details++;
+                }
+            allDetails += details;
+            Console.WriteLine($"    seed {seed}: the meadow at ({found.X}, {found.Y}), {found.Width} by {found.Height}; its pool {pool.X1 - pool.X0 + 1} by {pool.Y1 - pool.Y0 + 1}; {details} details in its grass ({plainTiles} tiles of plain grass of {skyGrass})");
         }
         Repo.SaveShot("worlds/ponds.png", Sheet(ponds, 2, 2));
         Repo.SaveShot("worlds/meadows.png", Sheet(meadows, 2, 1));
         Check.Equal(Worlds, shapes.Count, "No two of the ten worlds' ponds have the same shape.");
+        Console.WriteLine($"    {allDetails / (double)Worlds:F1} details in a meadow's grass on the mean");
+        Check.That(allDetails >= Worlds * 15 && allDetails <= Worlds * 40, $"A meadow's grass holds about the owner's 25 details ({allDetails / (double)Worlds:F1} on the mean).");
     }
 
     // Pictures side by side in rows of `across`, each enlarged so many times, a dark gap between.

@@ -131,23 +131,35 @@ public static class MeadowArtTests
 
 
     [Test]
-    public static void TheGrassHoldsNoFlowerAndNoColouredSpeck()
+    public static void TheGrassHoldsNoColourButItsRareDetails()
     {
-        // The owner's rule (18 December, decision 0086): the ground is grass, with blades, clover, light and shade and
-        // bare earth, and whatever flowers is an object in it. So every pixel of a broad field of grass, and of grass
-        // under the sky, is a green (of the grass's ramp or its shades) or one of the earth's tones: nothing else.
-        // (Fallen petals on the grove's ground are litter and a ground of their own; the owner is asked.)
+        // The owner's rule (18 December, decision 0086): the ground is grass, and whatever flowers is an object in it; set
+        // aside for the grass's rare details alone (decision 0096, the owner, 19 December): a trio of small flowers, a
+        // sprout, flat pebbles, painted into about one plain tile in a hundred. So every pixel of a broad field of grass,
+        // and of grass under the sky, is a green, one of the earth's tones, or a pixel of a detail; the details are there,
+        // and rare.
         foreach (char letter in "\"^")
         {
             PixelCanvas field = PaintedAt(-40, 70, [.. Enumerable.Repeat(new string(letter, 48), 48)]);
-            int other = 0;
+            TileLook tile = TerrainLooks.Ground(letter == '^' ? Tiles.SkyGrass : Tiles.Grass).Tile!;
+            var detailColours = new HashSet<uint>(tile.Details.SelectMany(d => d.Colours.Values).Select(c => c.Packed));
+            int other = 0, details = 0, plain = 0;
             foreach (uint pixel in field.Pixels)
             {
                 Rgba c = Rgba.Unpack(pixel);
                 bool green = c.G > c.R && c.G > c.B, earth = Palette.Earth.Contains(c);
-                if (!green && !earth) other++;
+                if (!green && !earth && !detailColours.Contains(pixel)) other++;
             }
-            Check.Equal(0, other, $"Every pixel of a field of {(letter == '^' ? "grass under the sky" : "grass")} is a green or the earth's: no flower and no coloured speck.");
+            // The field's middle tiles (the outermost row meets the world beyond the map), at the place PaintedAt paints.
+            for (int ty = 1; ty < 47; ty++)
+                for (int tx = 1; tx < 47; tx++)
+                {
+                    plain++;
+                    if (tile.DetailAt(tx - 40, ty + 70) >= 0) details++;
+                }
+            string what = letter == '^' ? "grass under the sky" : "grass";
+            Check.Equal(0, other, $"Every pixel of a field of {what} is a green, the earth's, or a pixel of one of its details.");
+            Check.That(details > 0 && details * 10 < plain, $"A field of {what} holds a few details, about one tile in {tile.DetailsOneIn} ({details} in {plain}).");
         }
         foreach (GroundLook look in new[] { TerrainLooks.Ground(Tiles.Grass), TerrainLooks.Ground(Tiles.SkyGrass), TerrainLooks.Ground(Tiles.SkyPetalfall) })
             Check.That(look.Bare <= TerrainLooks.MostBare, "No look has more bare earth than the painter asks after (TerrainLooks.MostBare).");

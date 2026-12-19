@@ -80,7 +80,9 @@ public static class TileGroundTests
         for (int y = TS; y < grass.Height - TS; y++)
             for (int x = TS; x < grass.Width - TS; x++)
             {
-                Check.Equal(tile.At(x, y), grass.Pixels[y * grass.Width + x], $"A pixel of a field of grass is its tile's ({x}, {y}).");
+                // (A tile holding one of the grass's rare details, decision 0096, is the tile with the detail over it.)
+                if (tile.DetailAt(x / TS, y / TS) < 0)
+                    Check.Equal(tile.At(x, y), grass.Pixels[y * grass.Width + x], $"A pixel of a field of grass is its tile's ({x}, {y}).");
                 if (grass.Pixels[y * grass.Width + x] != mixed.Pixels[y * mixed.Width + x]) seam++;
             }
         Check.Equal(0, seam, "Grass under the sky beside grass is the same tile, with no line between.");

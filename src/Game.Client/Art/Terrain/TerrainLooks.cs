@@ -152,12 +152,39 @@ public static class TerrainLooks
         // The owner's grass (decision 0094), rebuilt from their licensed picture (docs/art/licensed/02-grass.jpg) by
         // tools/mockups/look_grass4.py: its light tile in five tones. Its darker grass and the meadow's earth are grounds of
         // their own (decision 0095: DarkGrassTile, EarthTile).
-        TileStyle.Drawn => new TileLook { Style = TileStyle.Drawn, Salt = 0x6A58, Lies = 0, Designs = 4, Ramp = GrassRamp, Rows = GrassRows },
+        TileStyle.Drawn => new TileLook { Style = TileStyle.Drawn, Salt = 0x6A58, Lies = 0, Designs = 4, Ramp = GrassRamp, Rows = GrassRows, Details = GrassDetails, DetailsOneIn = GrassDetailsOneIn },
         _ => new TileLook { Ramp = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5]], Salt = 0x6A55 },
     };
 
     // The owner's light grass and darker grass, as derived from their picture (look_grass4.py --derive prints them again).
     // Read as the tables above are made, so they are properties, not fields made after them.
+    // The grass's rare details (decision 0096, the owner's pick of 19 December 2026 from tools/mockups/look_grass5.py: "No
+    // twigs - rest stay! Closer to 10-15", then "maybe we double amount of those grass details!"): trios of daisies, of buttercups and of both, a sprout of bright leaves round a
+    // pink bud, two or three flat pebbles. One plain tile in GrassDetailsOneIn, so a meadow holds about 25 on the mean
+    // (TenWorldsTests prints it).
+    internal const int GrassDetailsOneIn = 15;
+
+    static Dictionary<char, Rgba> DetailColours => new()
+    {
+        ['w'] = Rgba.Hex("#f6f3e4"), ['W'] = Rgba.Hex("#dcd8c6"), ['g'] = Rgba.Hex("#c9d860"),
+        ['y'] = Rgba.Hex("#f6e46a"), ['Y'] = Rgba.Hex("#dcbf3c"), ['o'] = Rgba.Hex("#e8a83a"),
+        ['L'] = Rgba.Hex("#8ee64e"), ['l'] = Rgba.Hex("#62c23a"), ['d'] = Rgba.Hex("#3f8c2c"),
+        ['p'] = Rgba.Hex("#f4b6c6"), ['P'] = Rgba.Hex("#e0849c"),
+        ['s'] = Rgba.Hex("#d4cebd"), ['m'] = Rgba.Hex("#a8a290"), ['n'] = Rgba.Hex("#7f7a6b"),
+    };
+
+    static TileDetail[] GrassDetails =>
+    [
+        new() { Name = "daisies", Grows = true, Colours = DetailColours, Rows = [".w......", "wgw.....", ".W....w.", ".....wgw", "......W.", "..w.....", ".wgw....", "..W....."] },
+        new() { Name = "daisies", Grows = true, Colours = DetailColours, Rows = [".....w.", ".w..wgw", "wgw..W.", ".W....."] },
+        new() { Name = "buttercups", Grows = true, Colours = DetailColours, Rows = ["..y.....", ".yoy....", "..Y.....", "......y.", ".....yoy", ".y....Y.", "yoy.....", ".Y......"] },
+        new() { Name = "mixed", Grows = true, Colours = DetailColours, Rows = [".w.......", "wgw....w.", ".W....wgw", ".......W.", ".........", "..y......", ".yoy.....", "..Y......"] },
+        new() { Name = "sprout", Grows = true, Colours = DetailColours, Rows = ["..L..", ".LlL.", "Llpld", ".dPd.", "..d.."] },
+        new() { Name = "sprout", Grows = true, Colours = DetailColours, Rows = [".LL.L", "Lllld", ".dpd.", "..d.."] },
+        new() { Name = "pebbles", Colours = DetailColours, Rows = ["ssm..", "mmn..", ".....", "..ssm", "..mmn"] },
+        new() { Name = "pebbles", Colours = DetailColours, Rows = ["ssm...", "mmn.sm", "....mn"] },
+    ];
+
     static Rgba[] GrassRamp => [Rgba.Hex("#88a82c"), Rgba.Hex("#98b937"), Rgba.Hex("#a9c93f"), Rgba.Hex("#bdda49"), Rgba.Hex("#d4f05b")];
     static string[] GrassRows =>
     [

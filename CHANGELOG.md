@@ -6,6 +6,8 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- Rare details painted into the grass (decision 0096): trios of daisies and buttercups, sprouts with a pink bud, flat
+  pebbles, in one tile of plain grass in 15, about 25 a meadow, each meadow its own. Picture only: generation is unchanged.
 - The meadow's darker grass and bare earth (decision 0095, generation version 106): grounds of their own, laid in patches
   shaped as the pond is, a few of each, different in every meadow; the grass laps over them by the same edge as over the
   cave's ground. For now the meadow holds only its trees, logs, stumps, boulders and pebbles, the pond's pads and its two

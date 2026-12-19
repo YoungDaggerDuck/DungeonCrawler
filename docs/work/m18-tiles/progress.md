@@ -79,3 +79,7 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - Decision 0095: darker grass and earth as grounds laid in patches (`RingedRule.Patches`), the grass lapping over them;
   the meadow's undergrowth set aside for now; the two flowers recoloured; generation 106.
 
+- Decision 0096: rare details in the grass. Round 5 of mock-ups (`look_grass5.py`); the owner: "No twigs - rest stay!
+  Closer to 10-15". Built in as `TileLook.Details` on the painter's plain path, one plain tile in 30: 12.6 a meadow on the
+  mean over the ten worlds (7 to 21).
+  Then doubled at the owner's word ("maybe we double amount"): one in 15.

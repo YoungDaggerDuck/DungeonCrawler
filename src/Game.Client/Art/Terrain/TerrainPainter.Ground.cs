@@ -294,6 +294,8 @@ public static partial class TerrainPainter
                     what[ly * whatStride + lx] = ownMaterial;
                 }
             }
+            // A rare detail painted into it (decision 0096): only here, on plain ground all the way across.
+            plain.Tile?.PaintDetail(tx, ty, pixels, stride);
             return;
         }
 
