@@ -275,8 +275,8 @@ def ground(v, seed=12):
                         if 0 <= nx < W and 0 <= ny < H and dark[ny, nx]:
                             img[y, x] = line
                             break
-    # pebbles: one tile in twenty
-    for ty in range(TH):
+    # pebbles: one tile in twenty (not in the game: round 5 sets them aside)
+    for ty in range(TH if v.get("pebbles", True) else 0):
         for tx in range(TW):
             if h(tx, ty, seed, 90) < 0.05:
                 pb = g1.PEBBLES[int(h(tx, ty, seed, 91) * len(g1.PEBBLES))]
