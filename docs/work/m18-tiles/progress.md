@@ -89,3 +89,5 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - Decision 0098: the owner's lip round a pond, after their picture and four rounds of `look_pond2.py`, in the pond painter.
 - Decision 0099: the owner's licensed turkey, its sheet exported as code, a critter of broad meadows.
 - Decision 0100: the owner's licensed water lotus, exported as code, a design of the pads that stands.
+- Decision 0101: birds in the game, the client's ambient life (`Game.Client/Life`), exported from the film rounds by
+  `export_birds.py`; `BirdTests` films a meadow (`build/shots/film/meadow/`), sent to the owner with the turkey and lotus.

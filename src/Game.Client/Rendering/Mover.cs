@@ -27,4 +27,14 @@ public struct Mover
 
     /// <summary>How wide its shadow on the ground is, in art pixels. 0 for none.</summary>
     public int ShadowWidth;
+
+    /// <summary>
+    /// The base line it is drawn by, when that is not its Y (0 for its Y): a bird on a crown just south of its tree's,
+    /// so it is drawn over the tree; one in flight over all (anything south of the view: it is the view's south edge then).
+    /// </summary>
+    public double Depth;
+
+    /// <summary>A shadow cast in its own shape (a bird in flight, decision 0101), and where its top left lies from the mover's place on the ground, in art pixels.</summary>
+    public PixelCanvas? Cast;
+    public int CastX, CastY;
 }

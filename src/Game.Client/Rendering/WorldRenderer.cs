@@ -352,6 +352,8 @@ public sealed class WorldRenderer : IDisposable
         }
         foreach (Mover mover in movers)
         {
+            if (mover.Cast is { } cast)
+                renderer.DrawImage(cast, view.MoverX(mover.X) + mover.CastX * s, view.MoverY(mover.Y) + mover.CastY * s, cast.Width * s, cast.Height * s);
             if (mover.ShadowWidth <= 0) continue;
             PixelCanvas shadow = art.Shadow(mover.ShadowWidth);
             // Centred by a whole number of art pixels, so that the shadow sits on the art-pixel grid at every scale.
@@ -446,7 +448,8 @@ public sealed class WorldRenderer : IDisposable
             standing.Add(new Standing
             {
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Picture.Height,
-                Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s, BaseY = mover.Y,
+                Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
+                BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
                 Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White,
             });
         }

@@ -43,6 +43,7 @@ Game.Client/Art/Terrain  ground and walls, painted from the world             Te
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
 Game.Client/Ui       the interface, drawn from one layout; it acts on input first  Layout.cs, Interface.cs, BagView.cs
 Game.Client/Audio    what is heard: the library, the music, the soundscape       SoundLibrary.cs, Music.cs, Soundscape.cs
+Game.Client/Life     what lives for the eye alone (birds), never saved       Flock.cs, Bird.cs, BirdKind.cs
 Game.Client/Input    what the interface did not take, turned into intents       Controls.cs (reads Ui's Taken)
 Game.Client/Program  the game without its window, the window, the command line  Playing.cs, App.cs, Ticker.cs
 ```
@@ -782,6 +783,11 @@ is a field of its kind, heard the same way: once a wait by its id, kept nowhere 
 Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`, `Ambience.cs`,
 `src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, `CritterArtTests.cs`, decisions
 0042, 0074 and 0075.
+
+What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`) read the tiles round the player, move
+by the game's clock with a random source of their own, and are drawn as movers; nothing of them is saved or hashed, and
+the world plays out the same with them or without them. Shown by: `src/Game.Client/Life/`, `tests/Game/BirdTests.cs`,
+decision 0101.
 
 ### A song is text, checked as it loads, played as it goes
 
