@@ -17,6 +17,7 @@ public static class Creatures
     public const ushort Bluebird = 9;
     public const ushort Butterfly = 10;
     public const ushort LeafCreature = 11;
+    public const ushort Turkey = 12;
 
     public static readonly CreatureKind[] All =
     [
@@ -53,6 +54,10 @@ public static class Creatures
         // stops often. Its name is a placeholder: the owner's to give.
         new() { Id = LeafCreature, Name = "leaf-creature", Title = "Leafling", Family = "critter", Health = 1, Radius = 0.3, Speed = 28, Notices = 0,
             Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 88, Restless = 0.3 },
+        // The owner's licensed turkey (decision 0099, docs/art/licensed/03-turkey.png): it struts about the meadow slowly,
+        // stops to fan its tail and gobble, and hurries off when the player comes close, not far.
+        new() { Id = Turkey, Name = "turkey", Title = "Turkey", Family = "critter", Health = 1, Radius = 0.35, Speed = 24, Notices = 0,
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.2, FleeFor = 1.0, FleeSpeed = 70, Restless = 0.45 },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

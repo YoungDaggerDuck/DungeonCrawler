@@ -25,12 +25,13 @@ public static class Spawns
         new() { Creature = "mossback", Biome = "mossdeep", On = ["loam", "earth-ground"], GroupLeast = 1, GroupMost = 2, OneIn = 60, Cap = 6, Crowd = 3 },
         new() { Creature = "cinderback", Biome = "cinderways", On = ["ash", "stone-ground"], OneIn = 40, Cap = 5, Crowd = 2 },
         // The meadow's animals (decision 0083), the rarest first, since the first line that passes wins. They come
-        // wherever a meadow is felt; the fox, the fawn, the white rabbit and the little creature of leaves only where
+        // wherever a meadow is felt; the fox, the turkey, the fawn, the white rabbit and the little creature of leaves only where
         // the grass under the sky is broad (AtLeast: 500 tiles within the place's breadth), so the first area's glade,
         // some 240 tiles, has rabbits, bluebirds and butterflies alone.
         // Butterflies take the place the motewing had in meadows; motewings keep the groves.
         new() { Creature = "fox", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, AtLeast = 500, OneIn = 60, Cap = 16, Crowd = 2, PlaceMost = 1 },
         new() { Creature = "leaf-creature", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, AtLeast = 500, OneIn = 30, Cap = 16, Crowd = 2, PlaceMost = 1 },
+        new() { Creature = "turkey", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, AtLeast = 500, GroupLeast = 1, GroupMost = 2, OneIn = 30, Cap = 16, Crowd = 2, PlaceMost = 2 },
         new() { Creature = "fawn", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, AtLeast = 500, OneIn = 40, Cap = 16, Crowd = 2, PlaceMost = 1 },
         new() { Creature = "white-rabbit", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, AtLeast = 500, OneIn = 40, Cap = 16, Crowd = 3, PlaceMost = 1 },
         new() { Creature = "rabbit", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 14, Cap = 16, Crowd = 3, PlaceMost = 2 },

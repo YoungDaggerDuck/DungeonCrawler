@@ -87,3 +87,4 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   Decision 0097: their rock read from the drawing and nine more by its grammar (`look_rock.py`), no blue; the same foot under
   stumps and logs, new moss; exported by `export_foliage.py`, no shadow cast. The pond's shore is still to choose.
 - Decision 0098: the owner's lip round a pond, after their picture and four rounds of `look_pond2.py`, in the pond painter.
+- Decision 0099: the owner's licensed turkey, its sheet exported as code, a critter of broad meadows.

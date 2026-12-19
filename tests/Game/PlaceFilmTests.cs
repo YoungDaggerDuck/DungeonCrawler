@@ -309,7 +309,8 @@ public static class PlaceFilmTests
         Mob? wing = h.Session.Mobs.All.Where(OfTheMeadow).MinBy(m => Math.Abs(m.Body.X / TS - middle.X) + Math.Abs(m.Body.Y / TS - middle.Y));
         Check.That(wing != null, $"Animals came to the meadow ({h.Session.Mobs.All.Count(OfTheMeadow)}).");
         (int wx, int wy) = (Num.FloorToInt(wing!.Body.X / TS), Num.FloorToInt(wing.Body.Y / TS));
-        List<(int X, int Y)>? toWing = Hands.WayTo(h.World, Tile(), (x, y) => Math.Abs(x - wx) + Math.Abs(y - wy) <= 3);
+        // (to stand off it by more than any animal's shyness, four tiles, so it does not run from the small window)
+        List<(int X, int Y)>? toWing = Hands.WayTo(h.World, Tile(), (x, y) => Math.Abs(x - wx) <= 6 && Math.Abs(y - wy) <= 2 && Math.Abs(x - wx) + Math.Abs(y - wy) >= 5);
         Check.That(toWing != null && h.Follow(toWing), "The player walked back to an animal of the meadow.");
         h.For(0.5);
         int alive = InView(h, Creatures.None);

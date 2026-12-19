@@ -64,6 +64,7 @@ public static partial class CreatureArt
         "bluebird" => BluebirdPal,
         "butterfly" => ButterflyPal,
         "leaf-creature" => LeafCreaturePal,
+        "turkey" => TurkeyPal,
         _ => null,
     };
 
@@ -164,13 +165,14 @@ public static partial class CreatureArt
     /// <summary>
     /// How many frames a creature's picture has: two for the motewing's wings and a butterfly's, three for what walks on
     /// four legs (standing and two steps), two for a rabbit (sitting, and stretched in a hop), four for a bluebird
-    /// (standing, pecking, and its wings up and down in flight), one for the rest.
+    /// (standing, pecking, and its wings up and down in flight), ten for the turkey (six standing, four walking), one for the rest.
     /// </summary>
     public static int Frames(ushort kind) => FigureOf(kind) switch
     {
         "motewing" or "butterfly" or "rabbit" => 2,
         "fawn" or "fox" or "leaf-creature" => 3,
         "bluebird" => 4,
+        "turkey" => TurkeyFrames,
         _ => 1,
     };
 
@@ -185,6 +187,7 @@ public static partial class CreatureArt
         "butterfly" => (int)Math.Floor(clock * ButterflyBeats * 2 + id * 0.37) & 1,
         "fawn" or "fox" or "leaf-creature" => moving ? 1 + ((int)Math.Floor(clock / StepEvery + id * 0.37) & 1) : 0,
         "rabbit" => moving ? 1 : 0,
+        "turkey" => TurkeyFrameAt(clock, id, moving),
         "bluebird" => fleeing ? 2 + ((int)Math.Floor(clock * BirdBeats * 2 + id * 0.37) & 1) : !moving && Fraction(clock * 0.45 + id * 0.61) < 0.12 ? 1 : 0,
         _ => 0,
     };
@@ -217,6 +220,7 @@ public static partial class CreatureArt
         if (PaletteOf(creature.Name) is not { } pal)
             throw new ArgumentException($"There is no palette for the creature '{creature.Name}'.");
         if (frame < 0 || frame >= Frames(kind)) throw new ArgumentOutOfRangeException(nameof(frame), $"The creature '{creature.Name}' has {Frames(kind)} frames.");
+        if (figure == "turkey") return Turkey(facing, frame);
         if (MeadowRows(figure, facing, frame) is { } meadow) return Small(meadow.Rows, meadow.Rows, meadow.Rows, facing, pal, meadow.Shadow);
         return figure switch
         {

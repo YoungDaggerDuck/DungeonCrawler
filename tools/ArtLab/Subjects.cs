@@ -283,7 +283,8 @@ public static partial class Subjects
                 for (int frame = 0; frame < CreatureArt.Frames(creature.Id); frame++)
                 {
                     string name = $"{creature.Name}-{facing.ToString().ToLowerInvariant()}{(frame > 0 ? $"-{frame + 1}" : "")}";
-                    var subject = new Subject(name, "creatures", "sprite", art.Creature(creature.Id, facing, frame: frame).Colour) { Ours = true };
+                    // The owner's licensed turkey (decision 0099) is drawn with its own dark edge, as its sheet has it.
+                    var subject = new Subject(name, "creatures", "sprite", art.Creature(creature.Id, facing, frame: frame).Colour) { Ours = true, Licensed = creature.Id == Creatures.Turkey };
                     // A critter (decision 0074) is a speck beside the references' figures: held to the rules and shown.
                     subjects.Add(creature.Figure.Length > 0 || creature.Critter ? Shown(subject) : subject);
                 }
