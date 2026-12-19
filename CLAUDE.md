@@ -283,7 +283,8 @@ files that show them. A new pattern is written into it in the same pull request.
   **Grass is the owner's tile** (decision 0094, `TileStyle.Drawn`, `TileLook.Drawn.cs`): rows of tone numbers rebuilt from
   `docs/art/licensed/02-grass.jpg` by `tools/mockups/look_grass4.py`, with darker grass and bare earth in areas decided at
   tiles' corners (`TileLook.AreaAt`), cut straight or at forty-five degrees, fringed two pixels deep; from the pixel's
-  place alone, so it reads nothing of the world.
+  place and the world's seed alone (`Around.Seed`, passed down to `GroundColour` and `TileLook.At`: never a static), so it
+  reads nothing of the world, every world lays them afresh, and their share leans from place to place (`Leans`).
 - **Grass had fields no other ground has** (decision 0079, now drawn only by a ground with no `Tile`; `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
   clover in drifts, blotches of shade and of light, bare earth, and an edge of blades where it lies over lower ground
   (none between two grounds that both end in blades: fallen petals lie on the grass itself, `TerrainLooks.Texture`).
