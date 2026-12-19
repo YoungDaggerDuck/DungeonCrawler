@@ -1,0 +1,9 @@
+# Pictures licensed to the owner
+
+Pictures the owner states are licensed to them for use in this game. Unlike `docs/art/references/` (other people's work,
+for study only), these may be followed pixel for pixel, as the owner's own pictures may. Each is listed with what the owner
+said and when. Nothing here is shipped as a file: what the game uses of them is drawn in code.
+
+| File | What | The owner's word |
+|---|---|---|
+| `01-trees.png` | a birch, a broadleaf and a pine on a checkerboard, seven screen pixels to a pixel (176 by 176 at its own size) | 19 December 2026: "Licensed to me", asking that the broadleaf and the birch be taken "exactly 1:1 for starters" and varied from there. The licence's own terms are to be added here. |

@@ -158,7 +158,8 @@ files that show them. A new pattern is written into it in the same pull request.
 - FNA and StbTrueTypeSharp are submodules at release tags. Never edit them. Never send FNA an issue or a
   change (FNA does not accept AI-written contributions).
 - The simulation project (`Game.Sim`) never references the client or FNA.
-- Everything is original, apart from following the owner's own pictures. Every picture is painted in code. No art,
+- Everything is original, apart from following the owner's own pictures and pictures licensed to them
+  (`docs/art/licensed/`, each with the owner's word). Every picture is painted in code. No art,
   text, name or code is taken from any other game. The only asset files are fonts under an open licence, with the licence beside them.
 - The pictures in `docs/art/references/` are other people's work, kept at the owner's wish (they state that
   each is from a public source or licensed to them). They are for study and measurement only: nothing is
