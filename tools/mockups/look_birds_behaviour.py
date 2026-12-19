@@ -106,21 +106,22 @@ class Sprites:
         self.perch = {p: as_sprite(getattr(c, p)(), c, cx) for p in ("idle", "blink", "tail", "chirp", "flick")}
         pk = lb.Canvas(peck(rows), colours)
         self.perch["peck"] = as_sprite(pk.idle(), pk, cx)
-        self.model = b3.Flat(name, colours)
+        self.model = b3.Low(name, rows, colours)
         self.cache = {}
-        for view in ("front", "back"):  # sitting turned toward the player or away
-            rgb_, on_, (ax_, ay_) = self.model.painted(b3.VIEWS[view], perched=True)
-            self.perch[view] = (np.clip(rgb_, 0, 255).astype(np.uint8), on_, ax_, ay_)
 
     BEAT = {"bluebird": 0.5, "robin": 0.55, "goldfinch": 0.32, "cardinal": 0.55}
 
-    def flying(self, heading, t, landing):
+    def flying(self, heading, t, landing, since, left):
         """The bird in flight, seen one of three ways by where it heads (side, mirrored for west; behind going north; in
         front coming south), `t` seconds into its flight, six frames a beat: its picture (a sprite whose anchor is the
         point under its body's middle), whether to mirror it, and the model's points, for its shadow."""
         dx, dy = math.cos(math.radians(heading)), math.sin(math.radians(heading))
         view = "side" if abs(dx) >= abs(dy) * 0.8 else ("back" if dy < 0 else "front")
-        face = -1 if view == "side" and dx < 0 else 1
+        # it leaves its perch side on, as it sat, and turns side on again to land: so sitting and flying run into each
+        # other, and the front or back is between
+        if since < 0.15 or left < 0.2:
+            view = "side"
+        face = -1 if dx < 0 else 1
         beat = self.BEAT[self.name]
         glide = False
         if landing:
@@ -132,15 +133,13 @@ class Sprites:
             k = int((n % 1.0) * 6)
         key = (view, k, glide)
         if key not in self.cache:
-            if glide:
-                rgb, on, (ax, ay) = self.model.painted(b3.VIEWS[view], 0.0, glide=True)
-            else:
-                rgb, on, (ax, ay) = self.model.flight_view(view, k)
-            self.cache[key] = ((np.clip(rgb, 0, 255).astype(np.uint8), on, ax, ay + 3), self.model.last)
+            ph = 0.0 if glide else b3.BEAT6[k]
+            rgb, on, (ax, ay) = self.model.view(view, ph, glide=glide, bob=1 if 2 <= k <= 4 and not glide else 0)
+            self.cache[key] = ((np.clip(rgb, 0, 255).astype(np.uint8), on, ax, ay), self.model.last)
         sprite, pts = self.cache[key]
         if face < 0:
             pts = pts * np.array([-1, 1, 1])
-        return sprite, pts, face
+        return sprite, pts, (face if view == "side" else 1)
 
 
 def stamp(img, sprite, x, y, face):
@@ -466,11 +465,11 @@ class World:
             return
         b.next_event -= dt
         if b.next_event <= 0:
-            e = self.rnd.choices(["blink", "tail", "chirp", "flick", "turn", "front", "back"], [5, 3, 2, 1, 2, 2, 1])[0]
+            e = self.rnd.choices(["blink", "tail", "chirp", "flick", "turn", "pause"], [5, 3, 2, 1, 2, 3])[0]
             if e == "turn":
                 b.face = -b.face
-            elif e in ("front", "back") and b.state == "perched":
-                b.event, b.event_left = e, self.rnd.uniform(1.0, 2.5)
+            elif e == "pause":  # what the front and back views drew, so the film plays out as the owner saw it
+                pass
             else:
                 b.event, b.event_left = e, {"blink": 0.12, "tail": 0.25, "chirp": 0.35, "flick": 0.3}[e]
             b.next_event = self.rnd.uniform(0.8, 3.0)
@@ -609,9 +608,9 @@ def film(folder, seed=11):
                 fl = b.flight
                 heading = math.degrees(math.atan2(fl["y1"] - fl["y0"], fl["x1"] - fl["x0"]))
                 landing = fl["then"] != "leave" and fl["dur"] - fl["t"] < 0.16
-                sprite, pts, face = b.sp.flying(heading, b.t_fly, landing)
+                sprite, pts, face = b.sp.flying(heading, b.t_fly, landing, fl["t"], fl["dur"] - fl["t"])
                 flying[id(b)] = (sprite, face)
-                z = pts[:, 2] + b.h + 3
+                z = pts[:, 2] + b.h + 4
                 X = np.floor(b.gx + pts[:, 0] + 0.6 * z).astype(int)
                 Y = np.floor(b.gy + pts[:, 1] + 0.32 * z).astype(int)
                 for x, y in set(zip(X.tolist(), Y.tolist())):
@@ -644,7 +643,7 @@ def film(folder, seed=11):
 
 def main(folder):
     os.makedirs(folder, exist_ok=True)
-    log = film(folder, int(sys.argv[2]) if len(sys.argv) > 2 else 119)
+    log = film(folder, int(sys.argv[2]) if len(sys.argv) > 2 else 4)
     print("\n".join(log))
 
 

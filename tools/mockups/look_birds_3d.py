@@ -570,3 +570,175 @@ def views_sheet(folder):
 
 if __name__ == "__main__" and "--views" in sys.argv:
     views_sheet(os.path.join("build", "mockups", "birds"))
+
+
+# ---------------------------------------------------------------------------------- round 3: flight from the sitting bird
+# The owner, 17:28 and 18:51: "We need to compare side with sitting and have as a natural continuation of that! and ensure
+# smooth transitions - also to front view"; "When sitting - birds are always sideways"; "Flying sprite/art is more
+# top-down than sitting art. Have the flying sideways art more like the sitting". So flight is seen from low, as the
+# sitting pictures are (the camera EL above the horizon, not from above), and side on the body in flight IS the sitting
+# picture: the owner's map with its feet tucked and its folded wing lifted off, the model's two wings beating on it, the
+# far one behind and a shade darker, the near one over it. Front and behind are the model, seen from the same height.
+
+EL = math.radians(22)
+TOWARD_LOW = np.array([0.0, math.cos(EL), math.sin(EL)])
+
+
+def low(p):
+    """Seen from low: across as it is, up the screen mostly by height, a little by depth."""
+    return p[:, 0], p[:, 1] * math.sin(EL) - p[:, 2] * math.cos(EL), p @ TOWARD_LOW
+
+
+def open_rows(rows):
+    """The sitting picture in flight: its feet tucked, its folded wing lifted off (each wing pixel the part beside it)."""
+    w = max(len(r) for r in rows)
+    g = [list(r.ljust(w, ".")) for r in rows]
+    for y, r in enumerate(g):
+        for x, c in enumerate(r):
+            if c == "L":
+                r[x] = "."
+    for y in range(len(g)):
+        for x in range(w):
+            if g[y][x] in "WX":
+                fill = None
+                for nx, ny in ((x, y + 1), (x - 1, y), (x, y - 1), (x + 1, y), (x, y + 2)):
+                    if 0 <= ny < len(g) and 0 <= nx < w and g[ny][nx] not in "WXE.":
+                        fill = g[ny][nx]
+                        break
+                g[y][x] = fill or "B"
+    while g and all(c == "." for c in g[-1]):
+        g.pop()
+    return g
+
+
+def darker(colours):
+    out = dict(colours)
+    for k in "WXPV":
+        if k in colours:
+            out[k.lower()] = "#%02x%02x%02x" % tuple(int(v * 0.74) for v in hexc(colours[k]))
+    return out
+
+
+class Low(Flat):
+    def __init__(self, name, rows, colours):
+        super().__init__(name, colours)
+        self.rows = rows
+        self.colours = darker(self.colours)
+
+    def wing_letters(self, ph, glide):
+        """The model's wings alone at a phase: their points about each shoulder, which side, and their letters."""
+        p, n, part = self.points(ph, glide)
+        a, b, c = self.s["body"]
+        keep = [i for i, k in enumerate(part) if k in ("wing", "bar", "flight")]
+        p, n = p[keep], n[keep]
+        part = [part[i] for i in keep]
+        side = np.sign(p[:, 1])
+        rel = p.copy()
+        rel[:, 0] -= 0.6
+        rel[:, 1] -= side * b * 0.75
+        rel[:, 2] -= c * 0.45
+        under = (n @ TOWARD_LOW) < 0
+        letters = []
+        for k, u, sd in zip(part, under, side):
+            L = "V" if u else {"wing": "W", "bar": "X" if self.has_bar else "W", "flight": "P"}[k]
+            letters.append(L if sd > 0 else L.lower())
+        return rel, side, letters, p
+
+    def side_letters(self, ph, glide=False, bob=0):
+        """Flying side on: the sitting picture's body with the wings beating on it."""
+        body = open_rows(self.rows)
+        wing = [(x, y) for y, r in enumerate(self.rows) for x, ch in enumerate(r) if ch in "WX"]
+        top = min(y for _, y in wing)
+        row = sorted(x for x, y in wing if y == top)
+        shx, shy = (row[0] + row[-1]) // 2 + 1, top + 1
+        M = 12
+        h, w = len(body), len(body[0])
+        grid = [["."] * (w + 2 * M) for _ in range(h + 2 * M)]
+        for y in range(h):
+            for x in range(w):
+                grid[y + M][x + M] = body[y][x]
+        rel, side, letters, pts = self.wing_letters(ph, glide)
+        sx, sy, depth = low(rel * 1.25)  # side on a wing is seen at its least: a quarter more reach, so it reads
+        X = np.floor(sx + shx + M + 0.5).astype(int)
+        Y = np.floor(sy + shy + M + 0.5).astype(int)
+        filled = {}
+        for i in np.argsort(depth):
+            x, y = X[i], Y[i]
+            if not (0 <= x < w + 2 * M and 0 <= y < h + 2 * M):
+                continue
+            if side[i] < 0:  # the far wing only where the body is not
+                if body_at(body, x - M, y - M):
+                    continue
+            filled[(x, y)] = letters[i]
+        for (x, y), L in filled.items():
+            grid[y][x] = L
+        # anchor: the middle of the body over where its feet were
+        xs = [x for r in self.rows for x, ch in enumerate(r) if ch != "."]
+        cx = (min(xs) + max(xs)) // 2
+        foot = len(self.rows) - 1
+        self.last = self.points(ph, glide)[0]  # the whole bird casts its shadow, not its wings alone
+        return ["".join(r) for r in grid], (cx + M, foot + M - bob)
+
+    def letters(self, heading, ph=0.0, glide=False, perched=False, bob=0.0):
+        """Front and behind: the model seen from low."""
+        p, nrm, part = self.points(ph, glide)
+        hd = math.radians(heading)
+        rot = np.array([[math.cos(hd), -math.sin(hd), 0], [math.sin(hd), math.cos(hd), 0], [0, 0, 1]])
+        p = p @ rot.T
+        under = (nrm @ rot.T) @ TOWARD_LOW < 0
+        p[:, 2] += bob
+        self.last = p
+        sx, sy, depth = low(p)
+        R = 18
+        grid = [["."] * (2 * R) for _ in range(2 * R)]
+        X = np.floor(sx + R).astype(int)
+        Y = np.floor(sy + R).astype(int)
+        for i in np.argsort(depth):
+            x, y = X[i], Y[i]
+            if 0 <= x < 2 * R and 0 <= y < 2 * R:
+                k = part[i]
+                if under[i] and k in ("wing", "bar", "flight"):
+                    k = "under"
+                grid[y][x] = self.letter[k]
+        a, b, c = self.s["body"]
+        return ["".join(r) for r in grid], (R, R + int(round(c * math.cos(EL))) + 1)
+
+    def view(self, view, ph, glide=False, bob=0):
+        if view == "side":
+            rows, anchor = self.side_letters(ph, glide, bob)
+        else:
+            rows, anchor = self.letters(VIEWS[view], ph, glide, bob=bob)
+        rgb, on = lb.paint(rows, self.colours)
+        return rgb, on, anchor
+
+
+def body_at(body, x, y):
+    return 0 <= y < len(body) and 0 <= x < len(body[0]) and body[y][x] != "."
+
+
+def low_sheet(folder):
+    """Each bird sitting (its picture), then a beat flying side on, away and toward, all seen from the same height."""
+    birds = [Low(n, rows, c) for n, rows, c in lb.BIRDS]
+    cw, ch = 28, 34
+    W, H = (2 + 1 + 18) * cw + 70, len(birds) * ch + 14
+    img = f.grassed(W, H)
+    for i, m in enumerate(birds):
+        y0 = 14 + i * ch
+        foot = y0 + ch // 2 + 4
+        rgb, on = lb.paint(m.rows, m.colours)
+        lb.branch(img, 2 * cw - 4, 3 * cw + 4, foot + 1)
+        lb.stamp(img, rgb, on, 2 * cw + 4, foot - on.shape[0] + 1)
+        for vi, view in enumerate(("side", "back", "front")):
+            for k in range(6):
+                rgb, on, (ax, ay) = m.view(view, BEAT6[k], bob=1 if 2 <= k <= 4 else 0)
+                x = (4 + vi * 6 + k) * cw + vi * 24 + cw // 2 - ax
+                lb.stamp(img, rgb, on, x, foot - ay)
+    path = os.path.join(folder, "birds-low.png")
+    f.save(img, 5, path)
+    label(path, 5, [(6, (14 + i * ch + ch // 2) * 5 - 8, f"{i + 1} {lb.BIRDS[i][0]}") for i in range(len(birds))] +
+          [(2 * cw * 5, 4, "sitting"), (4 * cw * 5 + 10, 4, "flying side on"),
+           ((10 * cw + 24) * 5 + 10, 4, "flying away"), ((16 * cw + 48) * 5 + 10, 4, "flying toward you")])
+
+
+if __name__ == "__main__" and "--low" in sys.argv:
+    low_sheet(os.path.join("build", "mockups", "birds"))
