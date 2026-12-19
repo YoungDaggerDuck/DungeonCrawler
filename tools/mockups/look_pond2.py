@@ -71,10 +71,15 @@ def suggestion(base, mask):
     H, W, _ = img.shape
     dout = le.distance(mask)
     clean = ~mask & (dout > 3) & np.array([[le.is_grass(img[y, x]) and le.lum(img[y, x]) > 110 for x in range(W)] for y in range(H)])
-    # the old dark rim of blades: grass again
+    # the old dark rim of blades, and the darkening of the bank toward the water over six pixels (21:39, the owner: "remove
+    # the pixel row of dark shading between regular grass and this"): grass again, as it is a tile away
+    clean = ~mask & (dout > 7) & np.array([[le.is_grass(img[y, x]) and le.lum(img[y, x]) > 110 and img[y, x][0] > 0.4 * img[y, x][1]
+                                             for x in range(W)] for y in range(H)])
     for y in range(H):
         for x in range(W):
-            if not mask[y, x] and dout[y, x] <= 3 and (le.lum(img[y, x]) < 125 or not clean[y, x]) and le.is_grass(img[y, x]):
+            c = img[y, x]
+            # (the grass's own yellow-greens only, darkened or not: never a tree's crown, which is bluer)
+            if not mask[y, x] and dout[y, x] <= 7 and le.is_grass(c) and c[0] > 0.4 * c[1]:
                 img[y, x] = le.grass_like(img, clean, y, x)
     out = img.copy()
     # the far bank's face: its grooves at half their contrast (the face is the brown run under the grass on the north)
@@ -117,6 +122,15 @@ def suggestion(base, mask):
                 if sd is None:
                     continue
                 pos, shore = k - 1, sd
+                # the far bank's face is hung over from the grass above it alone: a side's tufts stop where it begins
+                # (21:39, the owner circled tufts of a side lying on the face at an inner corner)
+                if face[y, x] and shore != "n":
+                    k = 1
+                    while k <= 6 and y - k >= 0 and mask[y - k, x]:
+                        k += 1
+                    if k > 6 or y - k < 0:
+                        continue
+                    pos, shore = k - 1, "n"
             else:
                 k, sd = side_and_steps(mask, y, x, 4)
                 if sd is None:
