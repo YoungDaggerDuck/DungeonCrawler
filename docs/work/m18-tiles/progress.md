@@ -41,3 +41,9 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   - The lab's owner score fell to 0.71 against the meadow drafts, whose grass the owner has moved away from; pinned as
     round 26. `GrassOfNoiseScoresWorseThanOurs` is gone (plain grass is the owner's choice); the lit meadow's pools are
     held at 1.6 at the least until the step of light.
+- **The pond the owner chose, built with variation (19 December, 08:55 onward)**: after rounds of mock-ups
+  (`tools/mockups/look_pond.py boxy`, `clear`, `dark`, `pads`, `floor`; the owner picked `floor` 1), the look is built
+  into `TerrainPainter.Sunken.cs` and `ObjectArt.LilyPads`, and the pool's shape is a run of blobs (decision 0089,
+  generation 101). Research on how a cave sandbox varies its world is in the decision. `PoolTests` (shape, smoothing,
+  that pools differ), `TileGroundTests.APoolIsAHoleInTheGround` (the look, the wander, that the same pool elsewhere
+  differs); looked at `build/shots/tiles/pool.png` and `build/shots/worlds/ponds.png`, `meadows.png`.

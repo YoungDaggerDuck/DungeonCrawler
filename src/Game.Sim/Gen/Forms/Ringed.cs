@@ -222,47 +222,27 @@ public static class Ringed
     public const int PoolTries = 8;
 
     // 4b. The pool (decision 0081), from its own generator, every number drawn before anything is decided: whether there
-    // is one, its lobes (how many, each one's radius and step), and PoolTries picks of its middle among the tiles of its
-    // band deep enough for it. Its tiles are the lobes' squashed discs, each laid again a tile further down (so a lobe
-    // has an even number of rows and its end is two tiles high: with three rows it ended in a spike of water a tile
-    // wide, and with that given back as a band's spur is, it was a rectangle). A place for it will do if every
-    // tile is bare ground of its band, not reserved for a way in, and deeper in the band than Inset; and it is kept only
-    // if the walk from '@' still reaches every tile feet stand on. It gives back how many tiles it looked at.
+    // is one, its blobs (how many, and for each its half breadth, its half depth, its step along and its turn), and
+    // PoolTries picks of its middle among the tiles of its band deep enough for it. Its shape is the blobs laid along a
+    // path (decision 0089): from where it begins the path goes east by each step, its heading up or down turning by the
+    // blob's turn (never steeper than a tile a step), never straying further than Strays from where it began. Then the
+    // shape is made one that reads as water (Smoothed). A place for it will do if every tile is bare ground of its band,
+    // not reserved for a way in, and deeper in the band than Inset; and it is kept only if the walk from '@' still
+    // reaches every tile feet stand on. It gives back how many tiles it looked at.
     static int Pool(RingPool pool, Mulberry32 random, int width, int height, bool[] inside, int[] band, int[] deepInBand, char[] letters, bool[] reserved, int go, Func<char, Footing> of)
     {
         bool wanted = random.Below(pool.Of) < pool.In;
-        int n = random.Between(pool.LobesLeast, pool.LobesMost);
-        var lobes = new (int X, int Y, int Radius)[pool.LobesMost];
-        int along = 0;
-        for (int i = 0; i < lobes.Length; i++)
-        {
-            int aside = random.Between(-pool.Strays, pool.Strays);
-            lobes[i] = (along, i == 0 ? 0 : aside, random.Between(pool.Smallest, pool.Largest));
-            along += random.Between(pool.StepLeast, pool.StepMost);
-        }
+        int n = random.Between(pool.BlobsLeast, pool.BlobsMost);
+        var blobs = new (int Across, int Down, int Step, int Turn)[pool.BlobsMost];
+        for (int i = 0; i < blobs.Length; i++)
+            blobs[i] = (random.Between(pool.AcrossLeast, pool.AcrossMost), random.Between(pool.DownLeast, pool.DownMost),
+                random.Between(pool.StepLeast, pool.StepMost), random.Between(-1, 1));
         var picks = new uint[PoolTries];
         for (int i = 0; i < PoolTries; i++) picks[i] = random.NextUInt();
         if (!wanted) return 0;
 
-        // Its shape, about its first lobe's middle: the lobes' squashed discs.
-        int reach = 0, most = 0;
-        for (int i = 0; i < n; i++) (reach, most) = (Math.Max(reach, lobes[i].X + lobes[i].Radius), Math.Max(most, lobes[i].Radius));
-        most += pool.Strays;
-        int left = lobes[0].Radius, shapeWide = left + reach + 1, shapeHigh = 2 * most + 1 + pool.Deepened;
-        var shape = new bool[shapeWide * shapeHigh];
-        for (int i = 0; i < n; i++)
-        {
-            (int mx, int my, int r) = lobes[i];
-            int bound = (2 * r + 1) * (2 * r + 1);
-            for (int dy = -r; dy <= r; dy++)
-                for (int dx = -r; dx <= r; dx++)
-                {
-                    int sx = left + mx + dx, sy = most + my + dy;
-                    if (4 * dx * dx + pool.Squash * pool.Squash * dy * dy >= bound || sx < 0 || sx >= shapeWide) continue;
-                    for (int again = 0; again <= pool.Deepened; again++)
-                        if (sy + again >= 0 && sy + again < shapeHigh) shape[(sy + again) * shapeWide + sx] = true;
-                }
-        }
+        bool[] shape = PoolShape(pool, blobs.AsSpan(0, n), out int shapeWide, out int shapeHigh, out int left, out int most);
+        if (shape.Length == 0) return 0;
 
         // Where its middle may be: the tiles of its band deep enough that a pool could lie there at all.
         int on = -1, visited = inside.Length;
@@ -317,6 +297,120 @@ public static class Ringed
             return visited;
         }
         return visited;
+    }
+
+    /// <summary>
+    /// A pool's shape from its blobs (decision 0089): its tiles in a box, the box's breadth and depth, and where in it the
+    /// path began (its first blob's middle), across and down. Nothing if, made one that reads as water, it has fewer tiles
+    /// than the rule's Least.
+    /// </summary>
+    public static bool[] PoolShape(RingPool pool, ReadOnlySpan<(int Across, int Down, int Step, int Turn)> blobs, out int wide, out int high, out int left, out int top)
+    {
+        int reach = 0, down = 0, length = 0;
+        foreach (var blob in blobs) (reach, down) = (Math.Max(reach, blob.Across), Math.Max(down, blob.Down));
+        for (int i = 0; i < blobs.Length - 1; i++) length += blobs[i].Step;
+        // A tile of margin all round, so that the smoothing may look at every tile's four sides.
+        left = reach + 1;
+        top = pool.Strays + down + 1;
+        wide = length + 2 * reach + 3;
+        high = 2 * (pool.Strays + down) + 3;
+        var shape = new bool[wide * high];
+        int x = 0, y = 0, heading = 0;
+        foreach ((int across, int deep, int step, int turn) in blobs)
+        {
+            // A squashed disc: (2dx)² b² + (2dy)² a² < a² b², with a and b its breadth and depth in tiles.
+            long a = 2 * across + 1, b = 2 * deep + 1;
+            for (int dy = -deep; dy <= deep; dy++)
+                for (int dx = -across; dx <= across; dx++)
+                    if (4L * dx * dx * b * b + 4L * dy * dy * a * a < a * a * b * b)
+                        shape[(top + y + dy) * wide + left + x + dx] = true;
+            x += step;
+            heading = Math.Clamp(heading + turn, -1, 1);
+            y = Math.Clamp(y + heading, -pool.Strays, pool.Strays);
+        }
+        int tiles = Smoothed(shape, wide, high);
+        return tiles < pool.Least ? [] : shape;
+    }
+
+    /// <summary>
+    /// Makes a shape one that reads as water, and gives back how many tiles it has: a bay of land with water on three of its
+    /// four sides is filled and a tile of water that makes no square of four with three others is given back to the land,
+    /// in turn, four times; then any land the water closes round is filled; then only the largest piece is kept (the first
+    /// found, of two as large). So every tile of it makes a square of four with three others: no spike, no neck a tile
+    /// wide, no hole. The edge of the box is never water.
+    /// </summary>
+    public static int Smoothed(bool[] shape, int wide, int high)
+    {
+        bool At(int x, int y) => x >= 0 && y >= 0 && x < wide && y < high && shape[y * wide + x];
+        var next = new bool[shape.Length];
+        for (int round = 0; round < 4; round++)
+        {
+            for (int y = 1; y < high - 1; y++)
+                for (int x = 1; x < wide - 1; x++)
+                {
+                    int sides = (At(x - 1, y) ? 1 : 0) + (At(x + 1, y) ? 1 : 0) + (At(x, y - 1) ? 1 : 0) + (At(x, y + 1) ? 1 : 0);
+                    next[y * wide + x] = shape[y * wide + x] || sides >= 3;
+                }
+            Array.Copy(next, shape, shape.Length);
+            for (int y = 1; y < high - 1; y++)
+                for (int x = 1; x < wide - 1; x++)
+                {
+                    bool square = false;
+                    for (int oy = -1; oy <= 0 && !square; oy++)
+                        for (int ox = -1; ox <= 0 && !square; ox++)
+                            square = At(x + ox, y + oy) && At(x + ox + 1, y + oy) && At(x + ox, y + oy + 1) && At(x + ox + 1, y + oy + 1);
+                    next[y * wide + x] = shape[y * wide + x] && square;
+                }
+            Array.Copy(next, shape, shape.Length);
+        }
+
+        // Land the water closes round: what a walk over land from the edge of the box does not reach.
+        var outside = new bool[shape.Length];
+        var queue = new List<int>();
+        for (int at = 0; at < shape.Length; at++)
+        {
+            int x = at % wide, y = at / wide;
+            if ((x == 0 || y == 0 || x == wide - 1 || y == high - 1) && !shape[at]) { outside[at] = true; queue.Add(at); }
+        }
+        for (int head = 0; head < queue.Count; head++)
+        {
+            int here = queue[head], x = here % wide, y = here / wide;
+            foreach ((int nx, int ny) in (ReadOnlySpan<(int, int)>)[(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+            {
+                if (nx < 0 || ny < 0 || nx >= wide || ny >= high) continue;
+                int at = ny * wide + nx;
+                if (outside[at] || shape[at]) continue;
+                outside[at] = true;
+                queue.Add(at);
+            }
+        }
+        for (int at = 0; at < shape.Length; at++) shape[at] = !outside[at];
+
+        // The largest piece alone.
+        var piece = new int[shape.Length];
+        int best = 0, bestSize = 0, pieces = 0;
+        for (int at = 0; at < shape.Length; at++)
+        {
+            if (!shape[at] || piece[at] != 0) continue;
+            int size = 0;
+            queue.Clear();
+            queue.Add(at);
+            piece[at] = ++pieces;
+            for (int head = 0; head < queue.Count; head++)
+            {
+                int here = queue[head], x = here % wide, y = here / wide;
+                size++;
+                foreach ((int nx, int ny) in (ReadOnlySpan<(int, int)>)[(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
+                {
+                    if (!At(nx, ny) || piece[ny * wide + nx] != 0) continue;
+                    piece[ny * wide + nx] = pieces;
+                    queue.Add(ny * wide + nx);
+                }
+            }
+            if (size > bestSize) (best, bestSize) = (pieces, size);
+        }
+        for (int at = 0; at < shape.Length; at++) shape[at] = shape[at] && piece[at] == best;
+        return bestSize;
     }
 
     /// <summary>What a letter of a ringed place is to feet: a wall, ground feet stand on with nothing in the way, or water (ground that is an edge).</summary>

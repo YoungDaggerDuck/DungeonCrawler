@@ -47,23 +47,39 @@ public sealed record WaterLook
 }
 
 /// <summary>
-/// What a water sunk into the ground shows of its banks (decision 0088, after the owner's own pond): along its far (north)
-/// bank a block a tile wide on each tile, a cap of stone with moss on it over a face of earth, a wavy pale line where it
-/// meets the water and the bank's dark reflection under that; a side of stone blocks along its west and east banks; and
-/// the near (south) bank's lip over it.
+/// What a water sunk into the ground shows (decisions 0088 and 0089, TerrainPainter.Sunken.cs, after the owner's choice of
+/// the mock-ups): its far bank a face of cobbles above a pale line, the cobbles going on down under the water; its sides'
+/// cobbles going down likewise; a deep green line at its near bank; its body shallow to deep, its floor seen faintly.
 /// </summary>
 public sealed record SunkenLook
 {
-    /// <summary>The stones of the face: their gap, their shade, their body and the light along their tops.</summary>
-    public required Rgba[] Stone { get; init; }
+    /// <summary>The cobbles, dark to light: the joint between two, the shade below one, two tones of its body, and the light along its top.</summary>
+    public required Rgba[] Cobble { get; init; }
 
-    /// <summary>The earth under the stones, dark to light: three tones.</summary>
-    public required Rgba[] Earth { get; init; }
+    /// <summary>The water at its bank and at its deepest.</summary>
+    public required Rgba Shallow { get; init; }
+    public required Rgba Deep { get; init; }
 
-    /// <summary>The moss along the top of a block's cap, and its lighter tufts.</summary>
-    public required Rgba[] Moss { get; init; }
+    /// <summary>The line where the far bank's face meets the water: its pale and its blue.</summary>
+    public required Rgba[] Line { get; init; }
 
-    /// <summary>The pale line where the face meets the water, and the bank's reflection under it.</summary>
-    public required Rgba Foam { get; init; }
-    public required Rgba Reflection { get; init; }
+    /// <summary>The pale line at the brink of a side.</summary>
+    public required Rgba SideLight { get; init; }
+
+    /// <summary>The near bank's line, a deep green (the owner's word: dark, not pale).</summary>
+    public required Rgba Brink { get; init; }
+
+    /// <summary>A ripple's light and a glint's.</summary>
+    public required Rgba Ripple { get; init; }
+    public required Rgba Glint { get; init; }
+
+    /// <summary>The ground seen on the floor through the water: our own earth.</summary>
+    public required ushort Floor { get; init; }
+
+    /// <summary>A pebble on the floor, dark to light.</summary>
+    public required Rgba[] Pebble { get; init; }
+
+    /// <summary>The bank's three steps darker toward the water, and the pale lip over the far bank's face.</summary>
+    public required Rgba[] Bank { get; init; }
+    public required Rgba BankLight { get; init; }
 }

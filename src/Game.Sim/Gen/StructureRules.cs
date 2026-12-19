@@ -281,9 +281,10 @@ public sealed class StructureRules
                 throw Refused($"{name} has a pool of '{pool.Letter}', which is not water alone: a ground that is an edge, with nothing on it.");
             if (Tiles.IsSky[ground] != Tiles.IsSky[meant[poolBand].Ground])
                 throw Refused($"{name} has a pool of '{pool.Letter}' that is not under the same sky as the band it lies in: the sky of a place is whole.");
-            if (pool.In < 1 || pool.Of < pool.In || pool.LobesLeast < 1 || pool.LobesMost < pool.LobesLeast || pool.Smallest < 2 || pool.Largest < pool.Smallest
-                || pool.StepLeast < 1 || pool.StepMost < pool.StepLeast || pool.StepMost >= 2 * pool.Smallest || pool.Squash < 1 || pool.Inset < 1)
-                throw Refused($"{name} has a pool in so many places of so many, of one lobe or more of radius 2 or more, their steps less than a lobe is wide, squashed by 1 or more, inset by 1 or more.");
+            if (pool.In < 1 || pool.Of < pool.In || pool.BlobsLeast < 1 || pool.BlobsMost < pool.BlobsLeast || pool.AcrossLeast < 2 || pool.AcrossMost < pool.AcrossLeast
+                || pool.DownLeast < 1 || pool.DownMost < pool.DownLeast || pool.StepLeast < 0 || pool.StepMost < pool.StepLeast || pool.StepMost > pool.AcrossLeast
+                || pool.Strays < 0 || pool.Least < 4 || pool.Inset < 1)
+                throw Refused($"{name} has a pool in so many places of so many, of one blob or more, each 2 or more across and 1 or more down, its steps no longer than a blob is across, of 4 tiles or more, inset by 1 or more.");
             poolGround = ground;
             water = true;
         }

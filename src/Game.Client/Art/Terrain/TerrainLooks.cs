@@ -97,10 +97,13 @@ public static class TerrainLooks
                 // Sunk into the ground as a hole, by its tiles (decision 0088): stones over earth along its far bank.
                 Sunken = new SunkenLook
                 {
-                    Stone = [Palette.Fieldstone[0], Palette.Fieldstone[1], Palette.Fieldstone[2], Palette.Fieldstone[3]],
-                    Earth = [Rgba.Hex("#6b4a2c"), Rgba.Hex("#a7743e"), Rgba.Hex("#8e6235")],
-                    Moss = [Palette.Meadow[3], Palette.Meadow[5]],
-                    Foam = Rgba.Hex("#4fa6b8"), Reflection = Rgba.Hex("#1f4f56"),
+                    Cobble = [Rgba.Hex("#2a1a14"), Rgba.Hex("#4a2e20"), Rgba.Hex("#6b442c"), Rgba.Hex("#8a5a36"), Rgba.Hex("#a8744a"), Rgba.Hex("#c69466")],
+                    Shallow = Rgba.Hex("#3a76b8"), Deep = Rgba.Hex("#16305e"),
+                    Line = [Rgba.Hex("#d7eef2"), Rgba.Hex("#7fb7d0")], SideLight = Rgba.Hex("#a8d4e0"),
+                    Brink = Rgba.Hex("#1c3a24"), Ripple = Rgba.Hex("#9ccbe6"), Glint = Rgba.Hex("#e6f6ff"),
+                    Floor = Tiles.EarthGround,
+                    Pebble = [Rgba.Hex("#4a4038"), Rgba.Hex("#6e6253"), Rgba.Hex("#958671"), Rgba.Hex("#b9ab92")],
+                    Bank = [Rgba.Hex("#3e7f2e"), Rgba.Hex("#356c27"), Rgba.Hex("#285a24")], BankLight = Rgba.Hex("#e3d3a0"),
                 },
             },
         },

@@ -111,7 +111,8 @@ public static partial class TerrainPainter
 
     // The ramps the pictures of what lies flat are painted from.
     public static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf, Palette.Bloom, Palette.Blossom, Palette.Bone, Palette.Flame,
-        Palette.Canopy, Palette.Meadow, Palette.Fieldstone, Palette.Mushroom, Palette.Bark, Palette.Buttercup, Palette.Daisy, Palette.Rose, Palette.Spire, Palette.Magenta, Palette.Peach, Palette.Lilac, Palette.Pad];
+        Palette.Canopy, Palette.Meadow, Palette.Fieldstone, Palette.Mushroom, Palette.Bark, Palette.Buttercup, Palette.Daisy, Palette.Rose, Palette.Spire, Palette.Magenta, Palette.Peach, Palette.Lilac, Palette.Pad,
+        Palette.PondPad, Palette.PadBud, Palette.LilyPad, Palette.Lotus, Palette.LotusHeart];
 
     // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
     static Rgba StepDown(Rgba c, int steps)
@@ -128,7 +129,11 @@ public static partial class TerrainPainter
     static void GroundTile(in Around a, int tx, int ty, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
     {
         ushort wall = a.Wall(tx, ty);
-        if (wall == Tiles.None) OpenTile(a, tx, ty, pixels, stride, what, whatStride);
+        if (wall == Tiles.None)
+        {
+            OpenTile(a, tx, ty, pixels, stride, what, whatStride);
+            ShoreBank(a, tx, ty, pixels, stride);
+        }
         else if (wall == Unknown) Fill(pixels, stride, what, whatStride, Pack(Palette.Void), NotGround);
         else UnderWall(a, tx, ty, wall, pixels, stride, what, whatStride);
     }

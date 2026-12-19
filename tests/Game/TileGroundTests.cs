@@ -125,19 +125,35 @@ public static class TileGroundTests
         Repo.SaveShot("tiles/pool.png", Pixels.Enlarged(painted, 4));
         SunkenLook sunk = TerrainLooks.Ground(Tiles.PoolWater).Water!.Sunken!;
         uint Pixel(int x, int y) => painted.Pixels[y * painted.Width + x];
-        // The far bank of the tile (5, 1): a block, its cap of stone over a face of earth, a dark gap at the tile's side.
-        Check.That(sunk.Stone.Any(t => t.Packed == Pixel(5 * TS + 5, TS + 4)), "Along the far bank a block's cap of stone shows.");
-        Check.That(sunk.Earth.Any(e => e.Packed == Pixel(5 * TS + 5, TS + 8)), "Under the cap, a face of earth.");
-        Check.Equal(sunk.Stone[0].Packed, Pixel(5 * TS, TS + 6), "Between two blocks a dark gap.");
-        Check.That(Pixel(5 * TS + 3, TS + 11) == sunk.Foam.Packed || Pixel(5 * TS + 3, TS + 12) == sunk.Foam.Packed, "Under the face a pale wave meets the water.");
-        // The water's middle is its body: no face, no bank, no side.
-        GroundLook pool = TerrainLooks.Ground(Tiles.PoolWater);
-        Check.Equal(pool.Tones[1].Packed, Pixel(6 * TS + 8, 3 * TS + 8), "The water's middle is its body's tone.");
-        // A west bank's side: the tile (2, 3) has grass west of it.
-        Check.That(sunk.Stone.Any(t => t.Packed == Pixel(2 * TS, 3 * TS + 8)), "Along a west bank a side of stone shows.");
-        // The near bank's lip lies over the water's foot: the tile (5, 5) has grass south of it.
-        TileLook grass = TerrainLooks.Ground(Tiles.SkyGrass).Tile!;
-        Check.Equal(grass.At(5 * TS + 8, 6 * TS - 1), Pixel(5 * TS + 8, 6 * TS - 1), "At the near bank the grass's lip lies over the water.");
+        Rgba At(int x, int y) => Rgba.Unpack(Pixel(x, y));
+        var cobbles = sunk.Cobble.Select(c => c.Packed).ToHashSet();
+        // The far bank of the tiles (4..7, 1): a short face of cobbles, then a pale line where it meets the water (decision 0089).
+        for (int x = 4 * TS + 4; x < 8 * TS - 4; x += 3)
+        {
+            Check.That(Enumerable.Range(TS, 9).Any(y => cobbles.Contains(Pixel(x, y))), $"Along the far bank a face of cobbles shows (column {x}).");
+            Check.That(Enumerable.Range(TS + 5, 6).Any(y => Pixel(x, y) == sunk.Line[0].Packed || Pixel(x, y) == sunk.Line[1].Packed), $"Under the face a line meets the water (column {x}).");
+        }
+        // The shore wanders: where the face begins is not one row all along the bank.
+        var tops = new HashSet<int>();
+        for (int x = 4 * TS + 4; x < 8 * TS - 4; x++) tops.Add(Enumerable.Range(TS, TS).First(y => cobbles.Contains(Pixel(x, y))));
+        Check.That(tops.Count >= 3, $"The far bank's edge wanders over a few rows, never a tile's straight edge ({tops.Count} rows).");
+        // The water's middle is blue, its floor seen faintly in it; by a west bank the cobbles under the water make it warmer.
+        Rgba middle = At(6 * TS + 8, 3 * TS + 8);
+        Check.That(middle.B > middle.R + 40 && middle.B > middle.G, $"The water's middle is blue ({middle}).");
+        int Warmth(Rgba c) => c.R - c.B;
+        Check.That(Enumerable.Range(2 * TS + 4, 4).Max(x => Warmth(At(x, 3 * TS + 8))) > Warmth(At(2 * TS + 14, 3 * TS + 8)), "By a west bank the cobbles under the water show.");
+        // The near bank's deep green line: the tile (5, 5) has grass south of it.
+        Check.That(Enumerable.Range(6 * TS - 6, 6).Any(y => Pixel(5 * TS + 8, y) == sunk.Brink.Packed), "At the near bank a deep green line.");
+        // The bank darkens toward the water: above the far bank, a pixel or two from it, a darker step of green.
+        var steps = sunk.Bank.Select(c => c.Packed).ToHashSet();
+        Check.That(Enumerable.Range(4 * TS, 4 * TS).Count(x => Enumerable.Range(TS - 5, 6).Any(y => steps.Contains(Pixel(x, y)))) > TS, "The grass darkens toward the water.");
+        // The same pool elsewhere is drawn otherwise: its shore and its stones follow their place.
+        PixelCanvas elsewhere = Painted([.. rows.Select(r => new string('^', 9) + r)]);
+        int differ = 0;
+        for (int y = 0; y < painted.Height; y++)
+            for (int x = 0; x < painted.Width; x++)
+                if (Pixel(x, y) != elsewhere.Pixels[y * elsewhere.Width + x + 9 * TS]) differ++;
+        Check.That(differ > painted.Width * painted.Height / 10, $"The same pool nine tiles east looks otherwise ({differ} pixels differ).");
     }
 
     [Test]

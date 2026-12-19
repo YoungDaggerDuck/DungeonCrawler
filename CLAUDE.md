@@ -42,7 +42,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
-  clock: designs, trees that sway; and what natural places give back); milestone 18 decision 0088 (back to tiles: a ground is a tile repeated, one thing to a tile, the pond a hole; amends 0013, 0079, 0081 and 0086); milestone 17 decisions 0077 (the owner's own
+  clock: designs, trees that sway; and what natural places give back); milestone 18 decisions 0088 (back to tiles: a ground is a tile repeated, one thing to a tile, the pond a hole; amends 0013, 0079, 0081 and 0086) and 0089 (ponds that differ: a pool a run of blobs, its shore wandering by place, the look and the pads the owner chose; amends 0081 and 0088); milestone 17 decisions 0077 (the owner's own
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
   drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
@@ -259,12 +259,20 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Picture.Dappled`, `ArtLibrary.Shade`, pass 2); a ray lands in a pool (`ArtLibrary.Pool`) and holds motes, all added
   in pass 7 from `WorldRenderer.GatherRays`, so `HalosDrawn` is two a ray; the day's shade is green (`Daylight.Shade`).
   `Look.GreenShade`, `Motes` and `AmberCaps` turn each back. The lab's lit screen draws the same (`Subjects.Lit`).
-- **The pool's shore is not its tiles' edge** (`WaterLook.Round`, decision 0081): `TerrainPainter.RoundShore` says
-  of each pixel of a pool tile and of the tiles beside it which side of the shore it lies on, weighing the water two
-  tiles each way (so the pool is an oval, never its rows' steps), so a bank tile holds some water and a water tile some
-  bank. Feet still go by tiles. Other waters keep the bank's bulge.
+- **A round shore** (`WaterLook.Round`, decision 0081): `TerrainPainter.RoundShore` says of each pixel of a water tile
+  and of the tiles beside it which side of the shore it lies on, weighing the water two tiles each way. No water of the
+  game uses it now: the meadow's pool is sunk (decisions 0088 and 0089, below). Feet still go by tiles.
 - **A terrain pixel may depend on tiles two away and no further** (`TerrainPainter.Reads`). A painter that
   reads further breaks repainting after a change; `TerrainTests` will say so.
+- **A pond is a run of blobs and a wall turned down** (decision 0089). Its tiles: `Ringed.PoolShape` lays squashed discs along
+  a path whose heading wanders, then `Ringed.Smoothed` makes it read as water (every tile in a square of four, no bay a
+  tile wide, no hole, one piece); `PoolTests.NoTwoPoolsAreAlike` holds that pools differ. Its picture
+  (`TerrainPainter.Sunken.cs`, `SunkenLook`): the bank reaches in over the water by `ShoreReach`, a field of the place, so
+  the shore never runs along a tile's edge; a face of cobbles on the far bank going on down under the water, the sides
+  likewise, a deep green line at the near bank, the floor of earth and pebbles seen faintly; the bank round it darkened
+  toward it by `ShoreBank` (called after `OpenTile`). It reads the five by five tiles round a water tile, the ring by its
+  tiles alone, so `TerrainPainter.Reads` holds. Its pads are `ObjectArt.LilyPads`: five groups of small pads and the pink
+  lily. `TenWorldsTests` paints ten worlds' meadows and ponds to `build/shots/worlds/` for the owner.
 - **A ground may be a tile repeated** (decision 0088, `GroundLook.Tile`, `TileLook`): its designs meet along the same
   two-pixel margin, no two alike side by side (`TileLook.DesignAt`), and with a tile the body is the tile alone. Grass is
   one; it still blends where it meets another ground. The lab's `no-repeat` does not ask a tiled ground (`Subject.Tiled`).
@@ -368,7 +376,7 @@ files that show them. A new pattern is written into it in the same pull request.
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
   written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
-  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080; m18: 100 to 119, decision 0088), a new number for each push that changes what generation makes.
+  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080; m18: 100 to 119, decisions 0088 and 0089), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -449,7 +457,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 100** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088): the first area with its roots and
+- **Generation is version 101** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088, 0089): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock

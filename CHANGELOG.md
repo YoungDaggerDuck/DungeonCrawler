@@ -4,6 +4,18 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 18: back to tiles (in progress)
+
+- Ponds that differ (decision 0089, generation version 101): a meadow's or a glade's pool is a run of blobs along a
+  path that wanders, made one that reads as water, so no two are alike; its shore wanders a pixel or three in from its
+  tiles' edges by its place in the world. Its look is the one the owner chose from the mock-ups: a short face of cobbles
+  on the far bank going on down under high, clear water, the sides likewise, a deep green line at the near bank, the
+  floor of earth and pebbles seen faintly, ripples, glints, a sunk rock now and then; the grass darkening toward it.
+  Its lily pads are small bright pads in twos and threes, one budding yellow, and now and then a pink water lily on a
+  broad pad. `TenWorldsTests` paints ten worlds' meadows and ponds to `build/shots/worlds/`.
+- Grass is a tile repeated in eight designs of small four-petal flowers and dashes of light (decision 0088, the owner's
+  choice), lapping over the ground beside it by the autotile's rules; a meadow has a third as much undergrowth.
+
 ### Milestone 17: the meadow, as the owner drew it (built; in review)
 
 - The owner's own two pictures of a meadow are a reference group of their own, `owner`, and may be followed closely

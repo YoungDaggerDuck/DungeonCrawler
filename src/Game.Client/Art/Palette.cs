@@ -60,6 +60,13 @@ public static class Palette
     public static readonly Rgba[] Pool = Ramp("#235a62", "#2a6870", "#33767e", "#3d848a", "#4f9a9a", "#8cc8c0");
     public static readonly Rgba[] Bank = Ramp("#4d4030", "#66563c", "#80704c");
     public static readonly Rgba[] Pad = Ramp("#2c6a3a", "#3f8a3e", "#5aa646", "#86c456");
+    // The pond's plants as the owner chose them (decision 0089): small bright pads, a yellow bud on one, and the larger
+    // pad a pink water lily opens on.
+    public static readonly Rgba[] PondPad = Ramp("#245a26", "#3a8a34", "#55b043", "#86d65e");
+    public static readonly Rgba[] PadBud = Ramp("#e8962c", "#f6d94c", "#fff0a0");
+    public static readonly Rgba[] LilyPad = Ramp("#1e4a26", "#2f6a32", "#45893c", "#64a84a", "#8cc865");
+    public static readonly Rgba[] Lotus = Ramp("#a3416c", "#cf5f8a", "#ef8fb0", "#fbc3d4", "#fff4f7");
+    public static readonly Rgba[] LotusHeart = Ramp("#e9982c", "#ffe36a");
     public static readonly Rgba[] Silt = Ramp("#4b4048", "#6a5e5c", "#8a7c70", "#a69882", "#c2b59a", "#ddd2b6");
     public static readonly Rgba[] Blossom = Ramp("#3c1a33", "#6e2a4c", "#a44768", "#d4738c", "#f0a6b6", "#fcd8de");
     public static readonly Rgba[] Bloom = Ramp("#2c1a48", "#4a2a78", "#7046a8", "#9c72d0", "#c8a8ec");

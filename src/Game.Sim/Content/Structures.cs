@@ -64,8 +64,8 @@ public static class Structures
             {
                 Lobes = 2, Smallest = 9, Largest = 10, Step = 6, Strays = 1, Lies = RingLies.Across,
                 Bands = [new('m', 3), new('a', 0)],
-                // A small pool in some glades, where there is room for it: one lobe, 7 across and 4 down.
-                Pool = new() { Letter = 'w', On = 'a', In = 1, Of = 3, Smallest = 3, Largest = 3, Squash = 5, Inset = 3 },
+                // A small pool in some glades, where there is room for it: two or three blobs (decision 0089).
+                Pool = new() { Letter = 'w', On = 'a', In = 1, Of = 3, BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 2, AcrossMost = 3, DownLeast = 1, DownMost = 1, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 3 },
                 Strewn =
                 [
                     new() { Letter = 'N', On = 'a', Least = 0, Most = 1, From = 1, To = 4, Off = "w", Clear = 2 },
@@ -222,10 +222,9 @@ public static class Structures
             {
                 Lobes = 3, Smallest = 14, Largest = 15, Step = 9, Strays = 1, Lies = RingLies.Across, Doors = 2,
                 Bands = [new('m', 3), new('a', 0)],
-                // Its pond (decision 0081), in two meadows of three: one or two lobes side by side, each four tiles deep
-                // with its corners drawn in, in one row (review 4, S1: a second lobe a tile up or down left two
-                // stepped notches in the shore): a capsule 7 to 12 tiles across and 4 down, well inside the sky.
-                Pool = new() { Letter = 'w', On = 'a', In = 2, Of = 3, LobesLeast = 1, LobesMost = 2, Smallest = 3, Largest = 4, StepLeast = 2, StepMost = 3, Squash = 5, Inset = 5 },
+                // Its pond (decision 0081), in two meadows of three, well inside the sky: a run of three to five blobs
+                // along a path that wanders up and down (decision 0089), so no two ponds are alike.
+                Pool = new() { Letter = 'w', On = 'a', In = 2, Of = 3, BlobsLeast = 3, BlobsMost = 5, AcrossLeast = 2, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 2, Inset = 5 },
                 Strewn =
                 [
                     new() { Letter = 'N', On = 'a', Least = 3, Most = 4, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 3, GroupsApart = 9, From = 1, To = 7, Off = "w", Clear = 2 },

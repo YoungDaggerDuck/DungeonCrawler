@@ -58,9 +58,10 @@ public sealed partial class Plan
     /// 82: what grows among them by rule. 83: the meadow's pool. 84: amber caps. 85: twice the trees, the pool a capsule.
     /// 86: half as many flowers again, the rarer colours first (art round 24). 87: trees and bushes back toward the owner's
     /// first picture, a quarter of a screen dark under them (art round 25). 100: back to tiles (decision 0088; milestone 18 takes 100 to 119), a third as
-    /// much undergrowth and flowers in a meadow, one thing to a tile with grass between.
+    /// much undergrowth and flowers in a meadow, one thing to a tile with grass between. 101: a pool is a run of blobs
+    /// along a wandering path, made one that reads as water, so no two are alike (decision 0089).
     /// </summary>
-    public const int GenVersion = 100;
+    public const int GenVersion = 101;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
