@@ -715,6 +715,66 @@ def footed(rgb_in, on_in, seed=0, greens=None):
     return rgb, on
 
 
+# (21:16, the owner: "Revise mossy stump moss look a tad". The moss was the trees' emerald in blobs; now a ramp of its own
+# in the new grass's yellow-greens, a cushion over the rim of a stump's cut and along a log's top, lit along its top,
+# darker under, with uneven drips down the bark and a speck or two below.)
+MOSS = [hexc(c) for c in ("#3c6428", "#4f7a2c", "#669234", "#82ac3c", "#a2c64c")]
+
+
+def mossed(rgb_in, on_in, seed, cover=0.55, from_x=0.25, drips=3):
+    rng = np.random.default_rng(seed)
+    rgb, on = rgb_in.copy(), on_in.copy()
+    h, w = on.shape
+    tops = {x: int(np.nonzero(on[:, x])[0].min()) for x in range(w) if on[:, x].any()}
+    xs = sorted(tops)
+    x0 = xs[0] + int((xs[-1] - xs[0]) * from_x)
+    x1 = x0 + int((xs[-1] - xs[0]) * cover)
+    moss = np.zeros((h, w), bool)
+    for x in range(x0, x1 + 1):
+        if x not in tops:
+            continue
+        # the cushion: thicker in its middle, its lower edge wavy
+        mid = 1 - abs((x - x0) / max(1, x1 - x0) * 2 - 1)
+        thick = 1 + int(mid * 2.4 + rng.random() * 1.2)
+        for k in range(thick):
+            if on[tops[x] + k, x]:
+                moss[tops[x] + k, x] = True
+        # a pixel of moss raised over the top here and there: a cushion stands proud of the wood
+        if mid > 0.3 and rng.random() < 0.45 and tops[x] - 1 >= 0:
+            moss[tops[x] - 1, x] = True
+    # drips down the bark
+    for _ in range(drips):
+        x = int(rng.integers(x0, x1 + 1))
+        if x not in tops:
+            continue
+        y = tops[x] + 2
+        for k in range(1 + int(rng.integers(1, 4))):
+            if y + k < h and on[y + k, x]:
+                moss[y + k, x] = True
+    # specks below
+    for _ in range(2):
+        x = int(rng.integers(x0, x1 + 1))
+        y = int(rng.integers(h // 2, h - 1))
+        if on[y, x]:
+            moss[y, x] = True
+    for y in range(h):
+        for x in range(w):
+            if not moss[y, x]:
+                continue
+            above = y > 0 and moss[y - 1, x]
+            below = y + 1 < h and moss[y + 1, x]
+            lit_side = (x - x0) / max(1, x1 - x0) < 0.6
+            if not above:
+                c = MOSS[4] if lit_side else MOSS[3]
+            elif below:
+                c = MOSS[3] if lit_side else MOSS[2]
+            else:
+                c = MOSS[1] if lit_side else MOSS[0]
+            rgb[y, x] = c
+            on[y, x] = True
+    return rgb, on
+
+
 def round6(folder):
     import importlib.util
     spec = importlib.util.spec_from_file_location("lf", os.path.join(HERE, "look_foliage.py"))
@@ -728,16 +788,16 @@ def round6(folder):
 
     things = []
     c = lf.TILE_X + 8
-    for name, seed, kw in (("stump", 301, dict(r=5, tall=8)), ("mossy stump", 303, dict(r=5, tall=8, moss=0.5, hollow=True)),
+    for name, seed, kw in (("stump", 301, dict(r=5, tall=8)), ("mossy stump", 303, dict(r=5, tall=8, hollow=True)),
                            ("birch stump", 306, dict(r=4, tall=7, ramp_=lf.BIRCH))):
         t = lf.Thing(name)
         lf.stump(t.obj, c, lf.FOOT, seed=seed, **kw)
-        things.append((name, cut(t)))
-    for name, seed, kw in (("log", 308, dict(stubs=2)), ("mossy log", 309, dict(moss=0.5)), ("birch log", 311, dict(r=3, birch=True, stubs=2))):
+        things.append((name, mossed(*cut(t), seed=seed, cover=0.5, from_x=0.45, drips=3) if "mossy" in name else cut(t)))
+    for name, seed, kw in (("log", 308, dict(stubs=2)), ("mossy log", 309, dict()), ("birch log", 311, dict(r=3, birch=True, stubs=2))):
         t = lf.Thing(name, tiles=2)
         r = kw.pop("r", 4)
         lf.log(t.obj, lf.TILE_X - 15, lf.FOOT - r - 1, 27, r, seed, **kw)
-        things.append((name, cut(t)))
+        things.append((name, mossed(*cut(t), seed=seed, cover=0.62, from_x=0.08, drips=4) if "mossy" in name else cut(t)))
     S = 7
     cw, ch = 40, 26
     cells = []
