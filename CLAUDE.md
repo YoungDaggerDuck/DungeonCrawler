@@ -187,6 +187,9 @@ files that show them. A new pattern is written into it in the same pull request.
   what it is called, and anything that publishes or costs money.
 - **A pull request has**: what was built, how to try it, screenshots (committed under `docs/shots/`), the
   decisions made, and what is unsure. CI must be green and must publish a Windows and a Linux build.
+- **A new look is made with the owner first** (`docs/art/process.md`, "Looks first"): mock-ups alone in
+  `tools/mockups/`, several numbered versions; the owner picks and steers; only then is it built into the game, with
+  variation by rule and by place, and shown in ten random worlds (`TenWorldsTests`).
 - **Art** is made in rounds in the art lab (`docs/art/process.md`): run it, look at the sheets, read what is
   furthest from the references, change the art, run it again; pin and log a round that is better. It goes to
   the owner as the lab's sheets in the pull request, ours beside the references. Work carries on while they look.
