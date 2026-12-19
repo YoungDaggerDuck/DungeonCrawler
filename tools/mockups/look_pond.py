@@ -5,6 +5,7 @@
 #   python3 -I tools/mockups/look_pond.py [out folder]          (default build/mockups/pond)
 #   python3 -I tools/mockups/look_pond.py boxy [out folder]     the pond on its tiles, as our walls are
 #   python3 -I tools/mockups/look_pond.py clear [out folder]    its outline swayed, the water high and see-through
+#   python3 -I tools/mockups/look_pond.py dark [out folder]     the first of those, its near bank dark, plants in it
 #
 # Smooth across tiles, as tile games blend: the pond's outline is not its tiles' steps but a field, the water's tiles
 # blurred and cut at a level wobbled by a slow noise, so it runs round corners and across tile lines; every shade of the
@@ -424,7 +425,7 @@ def main():
     sheet(walls, os.path.join(folder, "walls.png"))
 
 
-if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] in ("boxy", "clear")):
+if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] in ("boxy", "clear", "dark")):
     main()
 
 
@@ -689,7 +690,7 @@ def cobble(x, y, depth):
     return COBBLE[3]
 
 
-def translucent_paint(above, under, water_cols, shafts):
+def translucent_paint(above, under, water_cols, shafts, edge="pale", plants=None):
     water = swayed_water()
     to_ground = chamfer(~water)
     to_water = chamfer(water)
@@ -720,13 +721,24 @@ def translucent_paint(above, under, water_cols, shafts):
                     if side <= 8:
                         t = (side / 8) ** 0.8
                         rock = mix(cobble(y, x, side + 20), shallow, 0.3)
-                        if side == 1:
+                        if side == 1 and (edge == "pale" or edge in ("dark", "shadow") and down[y, x] > 4):
                             rock = hexc("#a8d4e0") if h(x, y // 2, 127) < 0.7 else rock
                         c = mix(rock, c, 0.15 + 0.85 * t)
-                if down[y, x] <= 1:
-                    c = hexc("#c5e3ea")
-                elif down[y, x] <= 3:
-                    c = c * 0.8
+                if edge == "pale":
+                    if down[y, x] <= 1:
+                        c = hexc("#c5e3ea")
+                    elif down[y, x] <= 3:
+                        c = c * 0.8
+                else:
+                    near = down[y, x] <= 1
+                    if edge in ("sides", "overhang"):
+                        near = near or wd <= 1 or ed <= 1
+                    if near:
+                        c = DARK_EDGE[0]
+                    elif down[y, x] <= 3 or (edge != "dark" and edge != "shadow" and min(wd, ed) <= 2):
+                        c = c * (0.62 if edge == "shadow" else 0.8)
+                    elif edge == "shadow" and down[y, x] <= 5:
+                        c = c * 0.8
                 # a ripple: thin wavering lines of light
                 rx = x + int(math.sin(y * 0.7 + x * 0.05) * 2)
                 if h(rx // 7, y // 3, 125) < 0.06 and (y % 3 == 0) and to_ground[y, x] > 4:
@@ -766,9 +778,146 @@ def translucent_paint(above, under, water_cols, shafts):
             for dx in range(-3, 4):
                 if dx * dx / 9 + dy * dy / 6 <= 1 and water[ry + dy, rx + dx]:
                     img[ry + dy, rx + dx] = mix(img[ry + dy, rx + dx], COBBLE[3] if dy < 0 else COBBLE[2], 0.45)
-    for th in things():
-        lv.put(img, *th)
+    if plants is None:
+        for th in things():
+            lv.put(img, *th)
+    else:
+        for th in things()[4:]:
+            lv.put(img, *th)
+        if edge == "overhang":
+            overhang(img, water)
+        for kind, px, py in plants:
+            lv.put(img, PLANTS[kind](px, py), px, py)
     return lv.light(img, 1.0, pools=0.18, ao=0.0, vignette=0.25)
+
+
+# The near bank, the owner's word: not a pale line but something dark, a very dark green.
+DARK_EDGE = ramp("#10241a", "#1b3a24")
+
+
+def overhang(img, water):
+    # Grass over the brink: little runs of blades, dark, lapping a pixel or three onto the water at the near bank and sides.
+    for y in range(1, PH - 1):
+        for x in range(1, PW - 1):
+            if not water[y, x] or water[y - 1, x] and water[y, x - 1] and water[y, x + 1]:
+                continue
+            if h(x // 2, y, 140) < 0.45:
+                continue
+            for k in range(1 + int(h(x, y, 141) * 3)):
+                yy = y + k if not water[y - 1, x] else y
+                xx = x if not water[y - 1, x] else x + (k if not water[y, x - 1] else -k)
+                if 0 <= yy < PH and 0 <= xx < PW and water[yy, xx]:
+                    img[yy, xx] = DARK_EDGE[1] if k == 0 else G[0]
+
+
+PadR = ramp("#1e4a26", "#2f6a32", "#45893c", "#64a84a", "#8cc865")
+
+
+def big_pad(px, py, notch=0):
+    # A lily pad: round, a notch cut to its middle, lit on its top left, a dark rim on its lower right where it meets the water.
+    s = {}
+    r = 4 + (px * 7 + py) % 2
+    for y in range(-r, r + 1):
+        for x in range(-r - 1, r + 2):
+            q = x * x / (r + 0.6) ** 2 + y * y / (r * 0.75 + 0.5) ** 2
+            if q > 1:
+                continue
+            a = math.atan2(y, x) - notch
+            a = (a + math.pi) % (2 * math.pi) - math.pi
+            if abs(a) < 0.32 and q > 0.05:
+                continue
+            if q > 0.7 and x + y > 0:
+                c = PadR[0]
+            elif x + y < -r * 0.6:
+                c = PadR[3] if q < 0.75 else PadR[4]
+            else:
+                c = PadR[2]
+            if (x == 0 or y == 0) and 0.15 < q < 0.7 and abs(math.atan2(y, x) - notch) > 0.5:
+                c = c if c is PadR[0] else PadR[1]
+            s[(x, y)] = c
+    return s
+
+
+def pad_flower(px, py):
+    # A water lily on its pad: white and pink petals round a yellow heart.
+    s = big_pad(px, py, notch=0.9)
+    P = ramp("#f7eef0", "#f2b6c8", "#d887a4", "#f5d35a")
+    for (x, y), c in (((0, -2), 0), ((-2, 0), 0), ((2, 0), 0), ((-1, -1), 1), ((1, -1), 1), ((-1, 1), 2), ((1, 1), 2),
+                      ((0, 1), 2), ((0, -1), 1), ((-1, 0), 1), ((1, 0), 1)):
+        s[(x, y - 1)] = P[c]
+    s[(0, -1)] = P[3]
+    s[(0, -4)] = P[0]
+    return s
+
+
+def duckweed(px, py):
+    # A raft of tiny leaves: pale green specks, a few doubled, scattered round a middle.
+    s = {}
+    D = ramp("#3f7d3a", "#6fae4e", "#a2d46a")
+    for k in range(46):
+        a = h(px + k, py, 150) * 2 * math.pi
+        d = h(px, py + k, 151) ** 0.8 * 5
+        x, y = int(round(math.cos(a) * d * 1.3)), int(round(math.sin(a) * d * 0.8))
+        s[(x, y)] = D[1] if k % 3 else D[2]
+        if k % 4 == 0:
+            s[(x + 1, y)] = D[0]
+    return s
+
+
+def cattails(px, py):
+    # Reeds standing in the shallows: thin stems, two with brown heads, a dark foot in the water.
+    s = {}
+    R = ramp("#2c5a2a", "#4a8a3a", "#7cb850", "#5a3a22", "#8a5a32")
+    for b in range(4):
+        bx = -3 + b * 2 + (1 if h(px, b, 152) < 0.3 else 0)
+        top = 8 + int(h(py, b, 153) * 6)
+        for k in range(top):
+            lean = 1 if (b == 3 and k > top - 4) else -1 if (b == 0 and k > top - 4) else 0
+            s[(bx + lean, -k)] = R[1] if k < top // 2 else R[2]
+        if b in (1, 2):
+            for k in range(3):
+                s[(bx, -top - k)] = R[3] if k else R[4]
+                s[(bx + 1, -top - k)] = R[3]
+    for x in range(-4, 5):
+        s[(x, 1)] = DARK_EDGE[1]
+    return s
+
+
+PLANTS = {"pad": lambda px, py: big_pad(px, py, notch=(px % 5) * 1.2), "lily": pad_flower, "weed": duckweed,
+          "reeds": cattails}
+
+POND_PLANTS = {
+    "a": [("pad", 11 * TS + 2, 4 * TS + 6), ("lily", 13 * TS + 9, 5 * TS + 10), ("pad", 14 * TS + 6, 5 * TS + 3),
+          ("lily", 7 * TS + 12, 5 * TS + 13), ("pad", 8 * TS + 9, 6 * TS + 4)],
+    "b": [("pad", 11 * TS + 2, 4 * TS + 6), ("lily", 13 * TS + 9, 5 * TS + 10), ("weed", 9 * TS + 4, 5 * TS + 6),
+          ("weed", 9 * TS + 9, 3 * TS + 11), ("pad", 8 * TS + 9, 6 * TS + 6)],
+    "c": [("pad", 11 * TS + 2, 4 * TS + 6), ("lily", 13 * TS + 9, 5 * TS + 10), ("pad", 14 * TS + 6, 5 * TS + 3),
+          ("reeds", 7 * TS + 5, 6 * TS + 13), ("reeds", 14 * TS + 9, 5 * TS + 13)],
+    "d": [("pad", 11 * TS + 2, 4 * TS + 6), ("lily", 13 * TS + 9, 5 * TS + 10), ("weed", 9 * TS + 4, 5 * TS + 8),
+          ("lily", 8 * TS + 9, 6 * TS + 4), ("reeds", 14 * TS + 9, 5 * TS + 13), ("weed", 14 * TS + 12, 4 * TS + 2)],
+}
+
+DARK = [
+    ("1-dark-edge-pads-lilies", "dark", "a"),
+    ("2-dark-shadow-duckweed", "shadow", "b"),
+    ("3-dark-all-round-reeds", "sides", "c"),
+    ("4-grass-over-the-brink-all-plants", "overhang", "d"),
+]
+
+
+def dark_main(folder):
+    os.makedirs(folder, exist_ok=True)
+    box = (4 * TS, 1 * TS, 19 * TS, 9 * TS)
+    pictures = []
+    name0, above, under, cols, shafts = TRANSLUCENT[0]
+    for name, edge, plants in DARK:
+        img = translucent_paint(above, under, cols, shafts, edge, POND_PLANTS[plants])
+        im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").crop(box)
+        im = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
+        im.save(os.path.join(folder, "dark-" + name + ".png"))
+        pictures.append(im)
+        print("look_pond: dark", name)
+    sheet(pictures, os.path.join(folder, "dark.png"))
 
 
 TRANSLUCENT = [
@@ -791,6 +940,9 @@ def translucent_main(folder):
         print("look_pond: clear", name)
     sheet(pictures, os.path.join(folder, "clear.png"))
 
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "dark":
+    dark_main(sys.argv[2] if len(sys.argv) > 2 else os.path.join("build", "mockups", "pond"))
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "clear":
     translucent_main(sys.argv[2] if len(sys.argv) > 2 else os.path.join("build", "mockups", "pond"))
