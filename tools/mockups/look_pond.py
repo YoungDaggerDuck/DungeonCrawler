@@ -4,6 +4,7 @@
 #
 #   python3 -I tools/mockups/look_pond.py [out folder]          (default build/mockups/pond)
 #   python3 -I tools/mockups/look_pond.py boxy [out folder]     the pond on its tiles, as our walls are
+#   python3 -I tools/mockups/look_pond.py clear [out folder]    its outline swayed, the water high and see-through
 #
 # Smooth across tiles, as tile games blend: the pond's outline is not its tiles' steps but a field, the water's tiles
 # blurred and cut at a level wobbled by a slow noise, so it runs round corners and across tile lines; every shade of the
@@ -423,7 +424,7 @@ def main():
     sheet(walls, os.path.join(folder, "walls.png"))
 
 
-if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] == "boxy"):
+if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] in ("boxy", "clear")):
     main()
 
 
@@ -634,3 +635,162 @@ def boxy_main(folder):
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "boxy":
     boxy_main(sys.argv[2] if len(sys.argv) > 2 else os.path.join("build", "mockups", "pond"))
+
+
+# ================================================================================================= translucent, natural
+# The owner, 19 December 2026, after two more pictures: not square and unnatural; the pond's outline wavers as our walls'
+# do; the water higher and see-through, so the wall goes on down under it and fades into the deep; better sides; more
+# natural variation. So: the outline is the tiles' with a sway of a pixel or two and bumps along it (rock's way, not a
+# blur); the far bank shows a short face of cobbles above a pale broken water line, then the same cobbles under the water,
+# fading; the sides likewise; the water deep and clear, with ripple lines, glints, a sunk rock or two.
+
+COBBLE = ramp("#2a1a14", "#4a2e20", "#6b442c", "#8a5a36", "#a8744a", "#c69466")
+
+
+def swayed_water():
+    water = np.zeros((PH, PW), dtype=bool)
+    for y in range(PH):
+        for x in range(PW):
+            tx, ty = x // TS, y // TS
+            near_water = lv.tile(tx, ty) == "w"
+            # how far into its own tile from the nearest tile of the other kind, in pixels
+            other = "g" if near_water else "w"
+            d = lv.dist_to(x, y, other, 1)
+            if d > 6:
+                water[y, x] = near_water
+                continue
+            # the sway: a slow wander of up to two pixels, and bumps a pixel high every few pixels, by the place along
+            sway = (noise(x, y, 11, 120) - 0.5) * 4 + (1 if h(x // 3, y // 3, 121) < 0.3 else 0)
+            water[y, x] = (d > sway) if near_water else (d < -sway)
+    return water
+
+
+def cobble(x, y, depth):
+    # Rounded cobbles as a wall's face: each from a seed on a jittered grid, round, a dark joint round it, lit on its top.
+    best = second = 99.0
+    sx = sy = 0.0
+    gx, gy = x // 6, depth // 5
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            cx, cy = gx + ox, gy + oy
+            px = cx * 6 + 1 + h(cx, cy, 122) * 4
+            py = cy * 5 + 1 + h(cx, cy, 123) * 3
+            d = math.hypot((x - px) * 0.9, (depth - py) * 1.1)
+            if d < best:
+                second, best, sx, sy = best, d, px, py
+            elif d < second:
+                second = d
+    if second - best < 0.85:
+        return COBBLE[1]
+    if depth - sy < -1.0:
+        return COBBLE[5] if (x - sx) < 0.5 else COBBLE[4]
+    if depth - sy > 1.2:
+        return COBBLE[2]
+    return COBBLE[3]
+
+
+def translucent_paint(above, under, water_cols, shafts):
+    water = swayed_water()
+    to_ground = chamfer(~water)
+    to_water = chamfer(water)
+    up, down = above_run(water), below_run(water)
+    west, east = side_run(water, 1), side_run(water, -1)
+    shallow, deep = water_cols
+    img = np.zeros((PH, PW, 3))
+    for y in range(PH):
+        for x in range(PW):
+            if water[y, x]:
+                u, wd, ed = up[y, x], west[y, x], east[y, x]
+                body_depth = min(1.0, to_ground[y, x] / 24)
+                c = mix(shallow, deep, body_depth ** 0.8)
+                # under the water the banks go on down, seen through it and fading into the deep
+                if u <= above:
+                    img[y, x] = cobble(x, y, u - 1)
+                    continue
+                if u == above + 1:
+                    # the water line: pale, broken
+                    c = hexc("#d7eef2") if h(x // 2, y, 124) < 0.7 else hexc("#7fb7d0")
+                    img[y, x] = c
+                    continue
+                sub = u - above - 1
+                if sub < under:
+                    t = (sub / under) ** 0.7
+                    c = mix(mix(cobble(x, y, u - 1), shallow, 0.3), c, 0.1 + 0.9 * t)
+                for side in (wd, ed):
+                    if side <= 8:
+                        t = (side / 8) ** 0.8
+                        rock = mix(cobble(y, x, side + 20), shallow, 0.3)
+                        if side == 1:
+                            rock = hexc("#a8d4e0") if h(x, y // 2, 127) < 0.7 else rock
+                        c = mix(rock, c, 0.15 + 0.85 * t)
+                if down[y, x] <= 1:
+                    c = hexc("#c5e3ea")
+                elif down[y, x] <= 3:
+                    c = c * 0.8
+                # a ripple: thin wavering lines of light
+                rx = x + int(math.sin(y * 0.7 + x * 0.05) * 2)
+                if h(rx // 7, y // 3, 125) < 0.06 and (y % 3 == 0) and to_ground[y, x] > 4:
+                    c = mix(c, hexc("#9ccbe6"), 0.6)
+                if h(x, y, 126) < 0.0012:
+                    c = hexc("#e6f6ff")
+                # light falling through in a broad slanting shaft
+                if shafts:
+                    band = (x - y * 0.5) % 90
+                    if band < 26:
+                        c = c * (1 + 0.12 * math.sin(math.pi * band / 26))
+                img[y, x] = c
+            elif lv.tile(x // TS, y // TS) == "d":
+                img[y, x] = lv.dirt_plain(D)(x, y)
+            else:
+                c = grass(x, y)
+                dw = to_water[y, x]
+                if dw <= 1.0 and y + 1 < PH and water[y + 1, x]:
+                    c = mix(c, hexc("#e3d3a0"), 0.5)
+                elif dw < 5:
+                    c = edge_dither_steps(c, dw + 1, x, y)
+                img[y, x] = c
+    for y in range(PH):
+        for x in range(PW):
+            if lv.tile(x // TS, y // TS) == "d":
+                d = lv.dist_to(x, y, "g", 1)
+                reach = 3 + int(h(x, y, 33) * 3)
+                if d < reach - 1:
+                    img[y, x] = grass(x, y)
+                elif d < reach:
+                    img[y, x] = G[0]
+                elif d < reach + 1:
+                    img[y, x] = D[0] * 0.8
+    # a sunk rock or two, dim under the water
+    for (rx, ry) in ((10 * TS + 2, 5 * TS + 4), (13 * TS + 6, 3 * TS + 12)):
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                if dx * dx / 9 + dy * dy / 6 <= 1 and water[ry + dy, rx + dx]:
+                    img[ry + dy, rx + dx] = mix(img[ry + dy, rx + dx], COBBLE[3] if dy < 0 else COBBLE[2], 0.45)
+    for th in things():
+        lv.put(img, *th)
+    return lv.light(img, 1.0, pools=0.18, ao=0.0, vignette=0.25)
+
+
+TRANSLUCENT = [
+    ("1-blue-deep", 5, 16, (hexc("#3a76b8"), hexc("#16305e")), True),
+    ("2-teal-clear", 5, 18, (hexc("#3e9fae"), hexc("#1b5368")), True),
+    ("3-high-water-short-face", 3, 14, (hexc("#3a80b0"), hexc("#183c66")), False),
+]
+
+
+def translucent_main(folder):
+    os.makedirs(folder, exist_ok=True)
+    box = (4 * TS, 1 * TS, 19 * TS, 9 * TS)
+    pictures = []
+    for name, above, under, cols, shafts in TRANSLUCENT:
+        img = translucent_paint(above, under, cols, shafts)
+        im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").crop(box)
+        im = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
+        im.save(os.path.join(folder, "clear-" + name + ".png"))
+        pictures.append(im)
+        print("look_pond: clear", name)
+    sheet(pictures, os.path.join(folder, "clear.png"))
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "clear":
+    translucent_main(sys.argv[2] if len(sys.argv) > 2 else os.path.join("build", "mockups", "pond"))
