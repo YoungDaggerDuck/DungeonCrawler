@@ -106,29 +106,41 @@ class Sprites:
         self.perch = {p: as_sprite(getattr(c, p)(), c, cx) for p in ("idle", "blink", "tail", "chirp", "flick")}
         pk = lb.Canvas(peck(rows), colours)
         self.perch["peck"] = as_sprite(pk.idle(), pk, cx)
-        self.model = b3.Model(name, colours)
+        self.model = b3.Flat(name, colours)
         self.cache = {}
+        for view in ("front", "back"):  # sitting turned toward the player or away
+            rgb_, on_, (ax_, ay_) = self.model.painted(b3.VIEWS[view], perched=True)
+            self.perch[view] = (np.clip(rgb_, 0, 255).astype(np.uint8), on_, ax_, ay_)
 
     BEAT = {"bluebird": 0.5, "robin": 0.55, "goldfinch": 0.32, "cardinal": 0.55}
 
     def flying(self, heading, t, landing):
-        """The model in flight along `heading`, `t` seconds into its flight: its picture (as a sprite whose anchor is the
-        point under its body's middle), and the model's points, for its shadow."""
-        hd = (round(heading / 22.5) * 22.5) % 360
+        """The bird in flight, seen one of three ways by where it heads (side, mirrored for west; behind going north; in
+        front coming south), `t` seconds into its flight, six frames a beat: its picture (a sprite whose anchor is the
+        point under its body's middle), whether to mirror it, and the model's points, for its shadow."""
+        dx, dy = math.cos(math.radians(heading)), math.sin(math.radians(heading))
+        view = "side" if abs(dx) >= abs(dy) * 0.8 else ("back" if dy < 0 else "front")
+        face = -1 if view == "side" and dx < 0 else 1
         beat = self.BEAT[self.name]
         glide = False
         if landing:
-            ph = 0.0  # wings raised as it comes down onto its perch
+            k = 0  # wings raised as it comes down onto its perch
         else:
-            k = t / beat
-            if self.name == "goldfinch" and k % 4.5 > 3:  # bounding: three beats, then wings held a moment
+            n = t / beat
+            if self.name == "goldfinch" and n % 4.5 > 3:  # bounding: three beats, then wings held a moment
                 glide = True
-            ph = int((k % 1.0) * 12) / 12
-        key = (hd, ph, glide)
+            k = int((n % 1.0) * 6)
+        key = (view, k, glide)
         if key not in self.cache:
-            pic, on, (ax, ay) = self.model.draw(hd, ph, glide=glide, bob=1 if 0.25 <= ph < 0.7 else 0)
-            self.cache[key] = ((np.clip(pic, 0, 255).astype(np.uint8), on, ax, ay + 3), self.model.last)
-        return self.cache[key]
+            if glide:
+                rgb, on, (ax, ay) = self.model.painted(b3.VIEWS[view], 0.0, glide=True)
+            else:
+                rgb, on, (ax, ay) = self.model.flight_view(view, k)
+            self.cache[key] = ((np.clip(rgb, 0, 255).astype(np.uint8), on, ax, ay + 3), self.model.last)
+        sprite, pts = self.cache[key]
+        if face < 0:
+            pts = pts * np.array([-1, 1, 1])
+        return sprite, pts, face
 
 
 def stamp(img, sprite, x, y, face):
@@ -454,9 +466,11 @@ class World:
             return
         b.next_event -= dt
         if b.next_event <= 0:
-            e = self.rnd.choices(["blink", "tail", "chirp", "flick", "turn"], [5, 3, 2, 1, 2])[0]
+            e = self.rnd.choices(["blink", "tail", "chirp", "flick", "turn", "front", "back"], [5, 3, 2, 1, 2, 2, 1])[0]
             if e == "turn":
                 b.face = -b.face
+            elif e in ("front", "back") and b.state == "perched":
+                b.event, b.event_left = e, self.rnd.uniform(1.0, 2.5)
             else:
                 b.event, b.event_left = e, {"blink": 0.12, "tail": 0.25, "chirp": 0.35, "flick": 0.3}[e]
             b.next_event = self.rnd.uniform(0.8, 3.0)
@@ -595,8 +609,8 @@ def film(folder, seed=11):
                 fl = b.flight
                 heading = math.degrees(math.atan2(fl["y1"] - fl["y0"], fl["x1"] - fl["x0"]))
                 landing = fl["then"] != "leave" and fl["dur"] - fl["t"] < 0.16
-                sprite, pts = b.sp.flying(heading, b.t_fly, landing)
-                flying[id(b)] = sprite
+                sprite, pts, face = b.sp.flying(heading, b.t_fly, landing)
+                flying[id(b)] = (sprite, face)
                 z = pts[:, 2] + b.h + 3
                 X = np.floor(b.gx + pts[:, 0] + 0.6 * z).astype(int)
                 Y = np.floor(b.gy + pts[:, 1] + 0.32 * z).astype(int)
@@ -613,7 +627,8 @@ def film(folder, seed=11):
         # what flies, over everything
         for b in world.birds:
             if b.state == "flying":
-                stamp(img, flying[id(b)], b.gx, b.gy - b.h, 1)
+                sprite, face = flying[id(b)]
+                stamp(img, sprite, b.gx, b.gy - b.h, face)
         big = Image.fromarray(np.repeat(np.repeat(img, SCALE, 0), SCALE, 1))
         caption = next(c for a, z, c in CAPTIONS if a <= t < z)
         draw = ImageDraw.Draw(big)
@@ -629,7 +644,7 @@ def film(folder, seed=11):
 
 def main(folder):
     os.makedirs(folder, exist_ok=True)
-    log = film(folder, int(sys.argv[2]) if len(sys.argv) > 2 else 46)
+    log = film(folder, int(sys.argv[2]) if len(sys.argv) > 2 else 119)
     print("\n".join(log))
 
 

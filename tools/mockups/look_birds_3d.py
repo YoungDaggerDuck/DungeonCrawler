@@ -388,3 +388,185 @@ def main(folder):
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     main(args[0] if args else os.path.join("build", "mockups", "birds"))
+
+
+# ------------------------------------------------------------------------------------------- round 2: three views, flat
+# The owner, 17:23: "now they look almost "too" real when flying compared to sitting? Can we improve sitting a bit and for
+# flying have like three angles - front, behind, sides? Think that is perfect balance". So the model is no longer lit
+# like a render: each pixel takes the letter of the part it shows, and the letters are painted exactly as the perched
+# pictures are (look_birds.paint: each part its own tone, lit along the top of the outline, a tone down along the bottom).
+# Flight is drawn three ways, side (mirrored for the other side), behind and front, six frames a beat; and a bird sits
+# three ways too, side (the owner's picture), front and back, so it may turn on its perch.
+
+FACE = {"robin": "H", "jay": "F", "chickadee": "F", "kingfisher": "F", "swallow": "F", "goldfinch": "H", "cardinal": "M"}
+VIEWS = {"side": 0, "front": 90, "back": 270}
+BEAT6 = [0.0, 0.14, 0.27, 0.40, 0.62, 0.82]  # up, half down, level, down, folded, rising
+
+
+def letters_of(name, colours):
+    c = dict(colours)
+    first = lambda *ks: next(k for k in ks if k in c)
+    return {
+        "cap": first("C", "H"), "face": FACE.get(name, first("H", "C")), "throat": first("N", "T"), "back": "B",
+        "breast": "T", "belly": "U", "wing": "W", "bar": first("X", "W"), "flight": "P", "under": "V", "tail": "A",
+        "beak": "K", "eye": "E", "crest": first("R", "H", "C"), "legs": "L",
+    }
+
+
+class Flat(Model):
+    def __init__(self, name, colours):
+        super().__init__(name, colours)
+        self.colours = dict(colours)
+        w = hexc(colours["W"])
+        u = hexc(colours.get("U", colours["T"]))
+        self.colours["P"] = "#%02x%02x%02x" % tuple(int(v * 0.72) for v in w)
+        self.colours["V"] = "#%02x%02x%02x" % tuple(int(min(255, 0.55 * a * 1.2 + 0.45 * b)) for a, b in zip(w, u))
+        self.letter = letters_of(name, colours)
+
+    def perched_points(self):
+        """Sitting: the body tipped up, the wings folded along its sides, the tail down, the feet under it."""
+        s = self.s
+        a, b, c = s["body"]
+        pts, nrm, part = [], [], []
+
+        def add(p, k):
+            pts.append(p)
+            part.append(k)
+
+        for i in range(28):
+            th = math.pi * (i + 0.5) / 28
+            for j in range(36):
+                ph2 = 2 * math.pi * j / 36
+                dx, dy, dz = math.cos(th), math.sin(th) * math.cos(ph2), math.sin(th) * math.sin(ph2)
+                fat = 1.0 + 0.12 * dx
+                k = "back" if dz > 0.35 else ("breast" if dx > 0.1 else "belly")
+                if abs(dy) > 0.6 and -0.2 < dz < 0.85 and dx < 0.4:  # the folded wing on its side
+                    k = "bar" if self.has_bar and 0.0 < dx < 0.25 else ("flight" if dx < -0.55 else "wing")
+                add((a * dx, b * 1.8 * dy * fat, c * dz * fat * 1.15), k)
+        r = s["head"] * 1.1
+        hx, hz = a * 0.78, c * 0.7
+        for i in range(18):
+            th = math.pi * (i + 0.5) / 18
+            for j in range(24):
+                ph2 = 2 * math.pi * j / 24
+                dx, dy, dz = math.cos(th), math.sin(th) * math.cos(ph2), math.sin(th) * math.sin(ph2)
+                k = "cap" if dz > 0.3 else ("throat" if dx > 0.55 and dz < -0.1 else "face")
+                if self.letter["face"] == "M" and k == "face" and dx < 0.3:
+                    k = "cap"
+                if abs(dy) > 0.55 and 0.2 < dx < 0.6 and 0.05 < dz < 0.55:
+                    k = "eye"
+                add((hx + r * dx, r * dy, hz + r * dz), k)
+        L = s["beak"]
+        for i in range(10):
+            t = i / 9
+            rr = 0.55 * (1 - t) + 0.1
+            for j in range(10):
+                ang = 2 * math.pi * j / 10
+                add((hx + r * 0.85 + L * t, rr * math.cos(ang), hz - 0.15 + rr * math.sin(ang)), "beak")
+        if s.get("crest"):
+            for i in range(14):
+                t = i / 13
+                for w in np.linspace(-0.45 * (1 - t), 0.45 * (1 - t), 4):
+                    add((hx - 0.6 * t * r, w, hz + r * (0.8 + 1.1 * t)), "crest")
+        tl, tw = s["tail"] * 0.7, s["tailw"]
+        droop = math.radians(-25 + s.get("cock", 0) * 2.2)
+        for i in range(int(tl * 5) + 1):
+            t = i / max(1, tl * 5)
+            half = 0.6 + (tw * 0.7 - 0.6) * t
+            for w in np.linspace(-half, half, max(3, int(half * 6))):
+                d = tl * t
+                add((-a * 0.8 - d * math.cos(droop), w, -c * 0.1 + d * math.sin(droop)), "tail")
+        feet = []
+        for side in (1, -1):  # feet, set straight down once the body is tipped
+            for z in np.linspace(0.6, 4.4, 12):
+                feet.append((0.2, side * 0.7, z))
+        p = np.array(pts)
+        # tipped up: head up, tail down
+        tip = math.radians(28)
+        x, z = p[:, 0].copy(), p[:, 2].copy()
+        p[:, 0], p[:, 2] = x * math.cos(tip) - z * math.sin(tip), x * math.sin(tip) + z * math.cos(tip)
+        low = p[:, 2].min()
+        legs = np.array([(fx, fy, low + 0.4 - fz) for fx, fy, fz in feet])
+        return np.vstack([p, legs]), part + ["legs"] * len(legs)
+
+    def letters(self, heading, ph=0.0, glide=False, perched=False, bob=0.0):
+        """The bird as a map of part letters through the camera, and its anchor (the point under its middle; for a perched
+        bird, its feet)."""
+        if perched:
+            p, part = self.perched_points()
+        else:
+            p, _, part = self.points(ph, glide)
+            p = p.copy()
+        hd = math.radians(heading)
+        rot = np.array([[math.cos(hd), -math.sin(hd), 0], [math.sin(hd), math.cos(hd), 0], [0, 0, 1]])
+        n_under = None
+        if not perched:
+            _, nrm, _ = self.points(ph, glide)
+            n_under = (nrm @ rot.T) @ TOWARD < 0
+        p = p @ rot.T
+        p[:, 2] += bob
+        self.last = p
+        sx, sy, depth = p[:, 0], p[:, 1] - ZK * p[:, 2], p @ TOWARD
+        R = 16
+        grid = [["."] * (2 * R) for _ in range(2 * R)]
+        zb = np.full((2 * R, 2 * R), -1e9)
+        X = np.floor(sx + R).astype(int)
+        Y = np.floor(sy + R).astype(int)
+        for i in np.argsort(depth):
+            x, y = X[i], Y[i]
+            if 0 <= x < 2 * R and 0 <= y < 2 * R and depth[i] >= zb[y, x]:
+                k = part[i]
+                if n_under is not None and n_under[i] and k in ("wing", "bar", "flight"):
+                    k = "under"
+                grid[y][x] = self.letter[k]
+                zb[y, x] = depth[i]
+        rows = ["".join(r) for r in grid]
+        if perched:
+            marked = [y for y, r in enumerate(rows) if "L" in r] or [y for y, r in enumerate(rows) if set(r) != {"."}]
+            foot = max(marked)
+            return rows, (R, foot)
+        return rows, (R, R)
+
+    def painted(self, heading, ph=0.0, glide=False, perched=False, bob=0.0):
+        rows, anchor = self.letters(heading, ph, glide, perched, bob)
+        rgb, on = lb.paint(rows, self.colours)
+        return rgb, on, anchor
+
+    def flight_view(self, view, k):
+        """The k-th of six frames of a beat, seen from the side, behind or in front."""
+        ph = BEAT6[k]
+        return self.painted(VIEWS[view], ph, bob=1 if 2 <= k <= 4 else 0)
+
+
+def views_sheet(folder):
+    """Each bird: sitting three ways (side, its picture; front; back), then a beat of six frames flying each of three
+    ways."""
+    birds = [(n, rows, Flat(n, c)) for n, rows, c in lb.BIRDS]
+    cw, ch = 26, 30
+    cols = 3 + 1 + 18 + 2
+    W, H = cols * cw + 60, len(birds) * ch + 14
+    img = f.grassed(W, H)
+    for i, (name, rows, m) in enumerate(birds):
+        y0 = 14 + i * ch
+        foot = y0 + ch - 9
+        # sitting: the owner's side picture, then the model's front and back, on a branch
+        side_rgb, side_on = lb.paint(rows, m.colours)
+        lb.branch(img, 3 * cw - 6, 6 * cw - 2, foot + 1)
+        lb.stamp(img, side_rgb, side_on, 3 * cw + 2, foot - side_on.shape[0] + 1)
+        for j, view in enumerate(("front", "back")):
+            rgb, on, (ax, ay) = m.painted(VIEWS[view], perched=True)
+            lb.stamp(img, rgb, on, (4 + j) * cw + cw // 2 - ax, foot - ay)
+        for vi, view in enumerate(("side", "back", "front")):
+            for k in range(6):
+                rgb, on, (ax, ay) = m.flight_view(view, k)
+                x = (7 + vi * 6 + k) * cw + vi * 20 + cw // 2 - ax
+                lb.stamp(img, rgb, on, x, y0 + ch // 2 - ay)
+    path = os.path.join(folder, "birds-views.png")
+    f.save(img, 5, path)
+    label(path, 5, [(6, (14 + i * ch + ch // 2) * 5 - 8, f"{i + 1} {lb.BIRDS[i][0]}") for i in range(len(birds))] +
+          [(3 * cw * 5, 4, "sitting: side, front, back"), (7 * cw * 5 + 10, 4, "flying, side"),
+           ((13 * cw + 20) * 5 + 10, 4, "flying away (behind)"), ((19 * cw + 40) * 5 + 10, 4, "flying toward you (front)")])
+
+
+if __name__ == "__main__" and "--views" in sys.argv:
+    views_sheet(os.path.join("build", "mockups", "birds"))
