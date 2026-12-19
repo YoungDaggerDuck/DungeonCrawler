@@ -7,6 +7,7 @@
 #   python3 -I tools/mockups/look_pond.py clear [out folder]    its outline swayed, the water high and see-through
 #   python3 -I tools/mockups/look_pond.py dark [out folder]     the first of those, its near bank dark, plants in it
 #   python3 -I tools/mockups/look_pond.py pads [out folder]     the same, the edge lighter, small pads and a pink lily
+#   python3 -I tools/mockups/look_pond.py floor [out folder]    pads' first, a floor of dirt and pebbles seen faintly
 #
 # Smooth across tiles, as tile games blend: the pond's outline is not its tiles' steps but a field, the water's tiles
 # blurred and cut at a level wobbled by a slow noise, so it runs round corners and across tile lines; every shade of the
@@ -426,7 +427,7 @@ def main():
     sheet(walls, os.path.join(folder, "walls.png"))
 
 
-if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] in ("boxy", "clear", "dark", "pads")):
+if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] in ("boxy", "clear", "dark", "pads", "floor")):
     main()
 
 
@@ -691,6 +692,32 @@ def cobble(x, y, depth):
     return COBBLE[3]
 
 
+PebR = ramp("#4a4038", "#6e6253", "#958671", "#b9ab92")
+
+
+def floor_under(x, y):
+    # The pond's floor: our own dirt, and pebbles on it, each a little oval lit on its top left, a dark seam below.
+    c = lv.dirt_plain(D)(x, y)
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            cx, cy = x // 7 + ox, y // 7 + oy
+            if h(cx, cy, 160) > 0.22:
+                continue
+            px, py = cx * 7 + 1 + h(cx, cy, 161) * 5, cy * 7 + 1 + h(cx, cy, 162) * 5
+            rx, ry = 1.2 + h(cx, cy, 163) * 1.4, 0.9 + h(cx, cy, 164) * 0.9
+            q = ((x - px) / rx) ** 2 + ((y - py) / ry) ** 2
+            if q <= 1:
+                lit = (x - px) + (y - py) < -0.5
+                low = (y - py) > ry * 0.4
+                return PebR[3] if lit else PebR[1] if low else PebR[2]
+            if q <= 2.2 and y > py:
+                c = D[0]
+    return c
+
+
+SEE_FLOOR = 0.0
+
+
 def translucent_paint(above, under, water_cols, shafts, edge="pale", plants=None):
     water = swayed_water()
     to_ground = chamfer(~water)
@@ -705,6 +732,13 @@ def translucent_paint(above, under, water_cols, shafts, edge="pale", plants=None
                 u, wd, ed = up[y, x], west[y, x], east[y, x]
                 body_depth = min(1.0, to_ground[y, x] / 24)
                 c = mix(shallow, deep, body_depth ** 0.8)
+                if SEE_FLOOR:
+                    # the floor seen through: its light and dark carried into the water's own blue, and a little of its
+                    # warmth, so the water stays blue and the dirt and pebbles show in it
+                    fl = floor_under(x, y)
+                    k = SEE_FLOOR * (1 - 0.5 * body_depth)
+                    c = c * (1 + k * 1.6 * (fl.mean() / 118.0 - 1))
+                    c = mix(c, fl * np.array([0.6, 0.8, 1.0]), k * 0.25)
                 # under the water the banks go on down, seen through it and fading into the deep
                 if u <= above:
                     img[y, x] = cobble(x, y, u - 1)
@@ -937,8 +971,52 @@ def pink_lily(px, py):
     return s
 
 
+LILY = [
+    "......W......",
+    "...W..L..L...",
+    "..WL.LML.MD..",
+    ".WLLLMMMDMDD.",
+    "...LMMYYOMD..",
+    "WLLMMYYOODDDX",
+    "...LMMOOODD..",
+    ".LMMDMDDDXDX.",
+    "..MD.DXD.XX..",
+    "...D..X..X...",
+]
+LILY_TONES = {"W": "#fff4f7", "L": "#fbc3d4", "M": "#ef8fb0", "D": "#cf5f8a", "X": "#a3416c", "Y": "#ffe36a",
+              "O": "#e9982c"}
+
+
+def pink_lily_big(px, py):
+    # The pink water lily, larger: a broad pad, then pointed petals drawn by hand, pale at their tips on the upper left and
+    # deep toward the lower right, round a yellow heart.
+    s = {}
+    for y in range(-5, 6):
+        for x in range(-8, 9):
+            q = x * x / 64 + y * y / 26
+            if q > 1:
+                continue
+            if y < 0 and 2 <= x <= 3 + (-y) // 2:
+                continue
+            c = PadR[2]
+            if q > 0.7 and x + 2 * y > 2:
+                c = PadR[0]
+            elif q > 0.55 and x + 2 * y < -6:
+                c = PadR[4]
+            elif q > 0.4 and x + 2 * y < -3:
+                c = PadR[3]
+            elif (x * 3 + y * 7) % 11 == 0 and q > 0.2:
+                c = PadR[1]
+            s[(x, y)] = c
+    for row, line in enumerate(LILY):
+        for col, ch in enumerate(line):
+            if ch != ".":
+                s[(col - 6, row - 7)] = hexc(LILY_TONES[ch])
+    return s
+
+
 PLANTS = {"pad": lambda px, py: big_pad(px, py, notch=(px % 5) * 1.2), "lily": pad_flower, "weed": duckweed,
-          "reeds": cattails, "pads": pad_cluster, "pink": pink_lily}
+          "reeds": cattails, "pads": pad_cluster, "pink": pink_lily, "pink2": pink_lily_big}
 
 _REF = [("pads", 9 * TS + 4, 2 * TS + 12), ("pads", 6 * TS + 7, 4 * TS + 6), ("pads", 9 * TS + 10, 7 * TS + 4),
         ("pads", 14 * TS + 6, 4 * TS + 4), ("pink", 12 * TS + 6, 3 * TS + 14)]
@@ -1012,6 +1090,37 @@ def translucent_main(folder):
         print("look_pond: clear", name)
     sheet(pictures, os.path.join(folder, "clear.png"))
 
+
+FLOORS = [("1-faint-floor", 0.32), ("2-clearer-floor", 0.48)]
+
+
+def floor_main(folder):
+    global SEE_FLOOR
+    os.makedirs(folder, exist_ok=True)
+    box = (4 * TS, 1 * TS, 19 * TS, 9 * TS)
+    plants = [("pink2" if k == "pink" else k, x, y) for k, x, y in _REF]
+    pictures = []
+    name0, above, under, cols, shafts = TRANSLUCENT[0]
+    for name, see in FLOORS:
+        SEE_FLOOR = see
+        img = translucent_paint(above, under, cols, shafts, "dark", plants)
+        im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").crop(box)
+        im = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
+        im.save(os.path.join(folder, "floor-" + name + ".png"))
+        pictures.append(im)
+        print("look_pond: floor", name)
+    sheet(pictures, os.path.join(folder, "floor.png"))
+    # the lily alone, large, to judge its drawing
+    lily = pink_lily_big(0, 0)
+    tile = Image.new("RGB", (24, 22), tuple(int(v) for v in hexc("#1d3f73")))
+    for (x, y), c in lily.items():
+        if 0 <= x + 12 < 24 and 0 <= y + 11 < 22:
+            tile.putpixel((x + 12, y + 11), tuple(int(v) for v in c))
+    tile.resize((24 * 12, 22 * 12), Image.NEAREST).save(os.path.join(folder, "floor-lily-close.png"))
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "floor":
+    floor_main(sys.argv[2] if len(sys.argv) > 2 else os.path.join("build", "mockups", "pond"))
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pads":
     SECOND = True
