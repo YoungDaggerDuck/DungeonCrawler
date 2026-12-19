@@ -308,7 +308,7 @@ files that show them. A new pattern is written into it in the same pull request.
   boulder's design is grey, warm or mossy by a slow field (`BoulderDesignAt`). A short log is two tiles, cut at the line
   between them picture, ground and shadow alike (`ShortLogPiece`, `WholeShortLog`); the meadow lays only short logs.
   **A flower is a single bloom** (decision 0092, `tools/mockups/look_flowers.py`), a species to a kind, exported the same
-  way four ways each: sunburst `flowers`, starbloom `flowers-white` (the meadow's and the glade's two), veilorchid `-pink`,
+  way four ways each: sunburst `flowers`, a small starbloom `flowers-white` (the meadow's and the glade's two), veilorchid `-pink`,
   nightshade `-violet`, bloodthorn `-magenta`, dewbud `-peach`, aurora lotus `blue-spikes`; the lanternflower is kept
   (`ObjectArt.Lanternflower`) for a place of its own. Leaf and stalk tones stay above the lab's near black (38).
 - **The young tree is painted by the old painter, from lumps** (decision 0078, `ObjectArt.Crowns.cs`; it painted the

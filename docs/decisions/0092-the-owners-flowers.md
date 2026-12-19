@@ -20,7 +20,8 @@ elsewhere in game. Try implementing those instead of old flowers".
   that stands off the grass. Set into the turf only where it meets the ground (`settle(ground_only=True)`), its shadow cast
   by the light (decision 0091). Nothing flies round it.
 - **The eight are saved, a species to a kind** (`export_foliage.py` into `ObjectArt.Foliage.g.cs`, each drawn four ways, its
-  leaves and the turf at its foot differing): the sunburst is `flowers`, the starbloom `flowers-white`, the veilorchid
+  leaves and the turf at its foot differing): the sunburst is `flowers`, the starbloom `flowers-white` (drawn small, the owner's "Try meadow with small ones!": its
+  petals about 9 pixels across where the others' are 13), the veilorchid
   `flowers-pink`, the nightshade `flowers-violet`, the bloodthorn `flowers-magenta`, the dewbud `flowers-peach`, the aurora
   lotus the kind once called `blue-spikes`; the lanternflower is kept (`ObjectArt.Lanternflower`, shown by the art lab) for
   a place of its own. "1, 2" is read as the first two of the eight as the owner saw them, the starbloom and the sunburst.

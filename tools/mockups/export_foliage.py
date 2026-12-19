@@ -40,7 +40,8 @@ KINDS = {
     # Rest elsewhere in game"), a species to a kind, each drawn four ways ("v" and its variant): the starbloom and the
     # sunburst are the meadow's; the others' kinds grow elsewhere, and the lanternflower is kept for a place of its own.
     "Flowers": [(0, "sunburst", "v0"), (0, "sunburst", "v1"), (0, "sunburst", "v2"), (0, "sunburst", "v3")],
-    "WhiteFlowers": [(0, "starbloom", "v0"), (0, "starbloom", "v1"), (0, "starbloom", "v2"), (0, "starbloom", "v3")],
+    # The starbloom small (the owner, 15:28: "Try meadow with small ones!").
+    "WhiteFlowers": [(0, "starbloom-small", "v0"), (0, "starbloom-small", "v1"), (0, "starbloom-small", "v2"), (0, "starbloom-small", "v3")],
     "PinkFlowers": [(0, "veilorchid", "v0"), (0, "veilorchid", "v1"), (0, "veilorchid", "v2"), (0, "veilorchid", "v3")],
     "VioletFlowers": [(0, "nightshade", "v0"), (0, "nightshade", "v1"), (0, "nightshade", "v2"), (0, "nightshade", "v3")],
     "MagentaFlowers": [(0, "bloodthorn", "v0"), (0, "bloodthorn", "v1"), (0, "bloodthorn", "v2"), (0, "bloodthorn", "v3")],
