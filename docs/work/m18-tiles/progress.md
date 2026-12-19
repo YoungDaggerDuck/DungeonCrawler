@@ -83,3 +83,6 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   Closer to 10-15". Built in as `TileLook.Details` on the painter's plain path, one plain tile in 30: 12.6 a meadow on the
   mean over the ten worlds (7 to 21).
   Then doubled at the owner's word ("maybe we double amount"): one in 15.
+- Edges: mock-ups of the pond's shore and of the bases (`look_edges.py`); the owner then drew a rock of their own.
+  Decision 0097: their rock read from the drawing and nine more by its grammar (`look_rock.py`), no blue; the same foot under
+  stumps and logs, new moss; exported by `export_foliage.py`, no shadow cast. The pond's shore is still to choose.

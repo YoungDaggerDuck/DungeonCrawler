@@ -28,15 +28,17 @@ def load_module(name):
 f = load_module("look_foliage")
 fl = load_module("look_flowers")
 tg = load_module("look_tallgrass")
+rk = load_module("look_rock")
 CHARS = string.ascii_letters + string.digits + "!#$%&*+-:;<=>?@^_~"
 
 # What each kind of the game is drawn as: (group, mock-up's name, seed shift). A kind's group says which of its
 # designs go together by a slow field (rocks: grey, warm, mossy) or by nothing (0 for all).
 KINDS = {
-    "Boulder": [(0, "stone", 0), (0, "boulder", 0), (2, "mossy-boulder", 0), (1, "flat-slab", 0), (0, "stacked", 0),
-                (1, "warm-stone", 0), (0, "standing-stone", 0), (0, "three-stones", 0), (2, "moss-cap-stone", 0),
-                (0, "stone", 1000), (0, "boulder", 1000), (1, "warm-stone", 1000)],
-    "Pebbles": [(0, "pebbles", 0), (0, "pebbles", 1000), (0, "pebbles", 2000)],
+    # The owner's rocks (decision 0097; 19 December 2026, from their own drawing, look_rock.py: "Amazing! Let's try to
+    # implement these"): one colouring, lavender with no blue, ten models; the smallest three lie as pebbles.
+    "Boulder": [(0, "rock-yours", "r"), (0, "rock-wide slab", "r"), (0, "rock-tall", "r"), (0, "rock-leaning", "r"),
+                (0, "rock-broad", "r"), (0, "rock-big", "r"), (0, "rock-two", "r")],
+    "Pebbles": [(0, "rock-pebble", "r"), (0, "rock-small", "r"), (0, "rock-three", "r")],
     # The flowers are the owner's eight single blooms (look_flowers.py; 19 December 2026, 15:01: "1, 2 can be meadow flowers!
     # Rest elsewhere in game"), a species to a kind, each drawn four ways ("v" and its variant): the starbloom and the
     # sunburst are the meadow's; the others' kinds grow elsewhere, and the lanternflower is kept for a place of its own.
@@ -56,12 +58,15 @@ KINDS = {
     "Pampas": [(0, "pampas", "g0"), (0, "pampas", "g1"), (0, "pampas", "g2"), (0, "pampas", "g3")],
     "Foxtails": [(0, "foxtails", "g0"), (0, "foxtails", "g1"), (0, "foxtails", "g2"), (0, "foxtails", "g3")],
     "Sedge": [(0, "sedge", "g0"), (0, "sedge", "g1"), (0, "sedge", "g2"), (0, "sedge", "g3")],
-    "TreeStump": [(0, "stump", 0), (1, "old-mossy-stump", 0), (0, "broken-stump", 0), (2, "birch-stump", 0), (0, "stump-with-fungus", 0)],
-    "ShortLog": [(0, "fallen-log", 0), (1, "mossy-log", 0), (0, "hollow-log", 0), (2, "birch-log", 0), (0, "log-with-fungus", 0)],
+    # Stumps and logs with the owner's rock's foot, the mossy ones with the moss of look_rock.py (decision 0097).
+    "TreeStump": [(0, "stump", "r"), (1, "old-mossy-stump", "r"), (0, "broken-stump", "r"), (2, "birch-stump", "r"), (0, "stump-with-fungus", "r")],
+    "ShortLog": [(0, "fallen-log", "r"), (1, "mossy-log", "r"), (0, "hollow-log", "r"), (2, "birch-log", "r"), (0, "log-with-fungus", "r")],
 }
 
 
 def made(shift):
+    if shift == "r":  # the owner's rocks, and stumps and logs with their foot
+        return rk.game_things()
     if isinstance(shift, str) and shift[0] == "g":  # a tall grass drawn its n-th way
         tg.VARIANT = int(shift[1:])
         return {t.name: t for t in tg.refined()}
@@ -128,7 +133,7 @@ def main():
         for group, name, shift in designs:
             t = things[shift][name]
             palette, picture, ground, ox, oy = encode(t)
-            label = name if shift in (0, "v0", "g0") else f"{name} (drawn way {shift[1:]})" if isinstance(shift, str) else f"{name} (seeds moved by {shift})"
+            label = name if shift in (0, "v0", "g0", "r") else f"{name} (drawn way {shift[1:]})" if isinstance(shift, str) else f"{name} (seeds moved by {shift})"
             out.append(cs_design(label, palette, picture, ground, ox, oy, group, getattr(t, "cast_reach", None) or 0))
             sheet.append(t)
         out.append("    ];")

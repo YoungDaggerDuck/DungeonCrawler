@@ -636,8 +636,8 @@ def models():
         ("leaning", grown(4, 12, 5, lean=0.95, seed=5)),
         ("broad", grown(5, 14, 5, lean=0.6, seed=6)),
         ("big", grown(5, 17, 7, lean=0.7, seed=7)),
-        ("two", pair(grown(4, 11, 5, lean=0.7, seed=8), grown(4, 8, 3, lean=0.6, seed=9))),
-        ("three", pair(pair(grown(4, 8, 3, lean=0.6, seed=10), grown(4, 10, 4, lean=0.7, seed=11)), grown(4, 7, 2, lean=0.5, seed=12))),
+        ("two", pair(grown(4, 10, 5, lean=0.7, seed=8), grown(4, 7, 3, lean=0.6, seed=9), gap=-2)),
+        ("three", pair(pair(grown(3, 6, 2, lean=0.6, seed=10), grown(4, 8, 3, lean=0.7, seed=11), gap=-2), grown(3, 6, 2, lean=0.5, seed=12), gap=-2)),
     ]
 
 
@@ -816,6 +816,63 @@ def round6(folder):
     for i, im in enumerate(cells):
         out.paste(im, ((i % cols) * (cw * S + 6), (i // cols) * (ch * S + 6)))
     out.save(os.path.join(folder, "foot-stumps-logs.png"))
+
+
+# ---------------------------------------------------------------------------------------- for the game
+def game_things():
+    """What tools/mockups/export_foliage.py writes into the game (decision 0097): the rocks, stumps and logs as the owner
+    chose them on 19 December 2026 (21:20: "Amazing! Let's try to implement these"), each a look_foliage Thing on its
+    canvas, its foot (the skirt's row over its lowest row) on look_foliage's FOOT, in the middle of its tile across; a log
+    over its tile and the one west of it as before. None casts a shadow (the owner's drawing has none): cast_reach -1."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("lf", os.path.join(HERE, "look_foliage.py"))
+    lf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lf)
+    global ROCK3_TONES
+    ROCK3_TONES = dict(ROCK4_TONES, **NO_BLUE)
+    out = {}
+
+    def thing(name, rgb, on, ox, oy, tiles=1):
+        t = lf.Thing(name, tiles)
+        for y in range(on.shape[0]):
+            for x in range(on.shape[1]):
+                if on[y, x]:
+                    t.obj.put(ox + x, oy + y, rgb[y, x])
+        t.cast_reach = -1
+        out[name] = t
+
+    for name, rows in models():
+        rgb, on = rock3(ROCK4_OURS, rows)
+        w = len(rows[0])
+        thing("rock-" + name, rgb, on, lf.TILE_X + 8 - w // 2, lf.FOOT - (len(rows) - 3))
+
+    def cut(t):
+        on = t.obj.on
+        ys, xs = np.nonzero(on)
+        return t.obj.rgb[ys.min():ys.max() + 1, xs.min():xs.max() + 1], on[ys.min():ys.max() + 1, xs.min():xs.max() + 1], xs.min(), ys.min()
+
+    c = lf.TILE_X + 8
+    for i, (name, seed, kw) in enumerate((("stump", 301, dict(r=5, tall=8)), ("old-mossy-stump", 303, dict(r=5, tall=8, hollow=True)),
+                                          ("broken-stump", 304, dict(r=5, tall=9, broken=True)), ("birch-stump", 306, dict(r=4, tall=7, ramp_=lf.BIRCH)),
+                                          ("stump-with-fungus", 307, dict(r=5, tall=9, fungus=True)))):
+        t = lf.Thing(name)
+        lf.stump(t.obj, c, lf.FOOT, seed=seed, **kw)
+        rgb, on, x0, y0 = cut(t)
+        if "mossy" in name:
+            rgb, on = mossed(rgb, on, seed=seed, cover=0.5, from_x=0.45, drips=3)
+        rgb, on = footed(rgb, on, seed=i)
+        thing(name, rgb, on, x0 - 3, y0)
+    for i, (name, seed, kw) in enumerate((("fallen-log", 308, dict(stubs=2)), ("mossy-log", 309, dict()), ("hollow-log", 310, dict(hollow=True)),
+                                          ("birch-log", 311, dict(r=3, birch=True, stubs=2)), ("log-with-fungus", 312, dict(fungus=True, stubs=0)))):
+        t = lf.Thing(name, tiles=2)
+        r = kw.pop("r", 4)
+        lf.log(t.obj, lf.TILE_X - 15, lf.FOOT - r - 1, 27, r, seed, **kw)
+        rgb, on, x0, y0 = cut(t)
+        if "mossy" in name:
+            rgb, on = mossed(rgb, on, seed=seed, cover=0.62, from_x=0.08, drips=4)
+        rgb, on = footed(rgb, on, seed=10 + i)
+        thing(name, rgb, on, x0 - 3, y0, tiles=2)
+    return out
 
 
 def main(drawing, folder):

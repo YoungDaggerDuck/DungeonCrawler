@@ -6,7 +6,8 @@
 //
 // Each stands, set into the turf: blades of the meadow's grass over its foot are part of its picture, the earth round it is
 // its Ground, drawn with the ground, and its shadow is cast by the light from its own pixels (ObjectArt.Cast.cs), never drawn
-// into it. A rock's design is chosen by a slow field over the world as a tree's colouring is (grey, warm or mossy stones
+// into it (but for the owner's rocks, stumps and logs, decision 0097, which cast none: their foot is a skirt of grass in its
+// own shade). A rock's design is chosen by a slow field over the world as a tree's colouring is (grey, warm or mossy stones
 // lie in stretches), its shape by the tile; anything else by the tile. A short log is painted whole and cut at the line
 // between its two tiles, as decision 0084 cuts every log.
 
@@ -20,7 +21,8 @@ public static partial class ObjectArt
 {
     /// <summary>A design of a small thing: its colours by letter, its picture's rows and its ground's rows over one box ('.' for
     /// nothing), the middle of its tile's south edge in that box, the group its design falls in, and how many pixels up from
-    /// its foot cast a shadow (0 for all; tall grass is seen through, and only its foot casts).</summary>
+    /// its foot cast a shadow (0 for all; tall grass is seen through, and only its foot casts; -1 for none: the owner's rocks,
+    /// stumps and logs, decision 0097, whose foot is a skirt of grass in its own shade).</summary>
     sealed record Foliage((char Letter, string Hex)[] Colours, string[] Picture, string[] Ground, int OriginX, int OriginY, int Group, int Reach = 0);
 
     /// <summary>How many designs each of the small things has.</summary>
@@ -88,10 +90,11 @@ public static partial class ObjectArt
     public static Picture TreeStump(int design) => Standing(TreeStumpTable[design % TreeStumpDesigns]);
 
     /// <summary>
-    /// The groups of a boulder's designs (grey, warm, mossy) and the share of the slow field each takes, in 256ths, as a
-    /// tree's colourings are (ObjectArt.Trees.Licensed.cs): stones near each other are mostly of one kind of rock.
+    /// The groups of a boulder's designs and the share of the slow field each takes, in 256ths, as a tree's colourings are
+    /// (ObjectArt.Trees.Licensed.cs): stones near each other are mostly of one kind of rock. The owner's rocks (decision
+    /// 0097) are of one colouring, so one group takes it all; a second colouring is a group and a share here.
     /// </summary>
-    static readonly int[] BoulderUpto = [150, 205, 256];
+    static readonly int[] BoulderUpto = [256];
 
     /// <summary>The design of a boulder at a tile: its group by a field that turns over some eight tiles, its shape by the tile.</summary>
     public static int BoulderDesignAt(int x, int y)
@@ -110,7 +113,7 @@ public static partial class ObjectArt
     static Picture Standing(Foliage f)
     {
         (PixelCanvas colour, PixelCanvas ground) = Painted(f);
-        return new Picture(colour, f.OriginX, f.OriginY) { Ground = ground, Cast = Cast(colour, f.Reach) };
+        return new Picture(colour, f.OriginX, f.OriginY) { Ground = ground, Cast = f.Reach < 0 ? null : Cast(colour, f.Reach) };
     }
 
     static (PixelCanvas Colour, PixelCanvas Ground) Painted(Foliage f)
@@ -144,15 +147,15 @@ public static partial class ObjectArt
     {
         Foliage f = ShortLogTable[design % ShortLogDesigns];
         (PixelCanvas colour, PixelCanvas ground) = Painted(f);
-        PixelCanvas cast = Cast(colour);
+        PixelCanvas? cast = f.Reach < 0 ? null : Cast(colour);
         // The east tile's west edge in the box: its middle less half a tile.
         int cut = f.OriginX - Look.TS / 2;
         bool west = kind == Tiles.LogShortWest;
-        int from = west ? 0 : cut, wide = west ? cut : colour.Width - cut, castWide = west ? cut : cast.Width - cut;
+        int from = west ? 0 : cut, wide = west ? cut : colour.Width - cut;
         return new Picture(Crop(colour, from, wide), west ? f.OriginX - Look.TS : Look.TS / 2, f.OriginY)
         {
             Ground = Crop(ground, from, wide),
-            Cast = Crop(cast, from, castWide),
+            Cast = cast == null ? null : Crop(cast, from, west ? cut : cast.Width - cut),
         };
     }
 

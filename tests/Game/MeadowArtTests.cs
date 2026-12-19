@@ -512,6 +512,7 @@ public static class MeadowArtTests
         // The owner's rocks, flowers and stumps (decision 0091): each stands, set into the turf, no wider than its tile and
         // a pixel or two of grass either side; the earth round its foot is its ground, and its shadow is the one the light
         // casts from its picture, lying to its lower right, never drawn into it. Designs of a kind differ and none is mirrored.
+        // The owner's rocks and the stumps (decision 0097) stand in a skirt of grass a little wider, and cast none.
         ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds, Tiles.TallGrass, Tiles.SeedGrass, Tiles.Pampas, Tiles.Foxtails, Tiles.Sedge];
         foreach (ushort kind in kinds)
         {
@@ -525,8 +526,18 @@ public static class MeadowArtTests
                 Picture picture = ObjectArt.Paint(kind, design);
                 (int wide, int high) = BoxOf(picture.Colour);
                 Console.WriteLine($"    {name} {design + 1}: {wide} by {high}");
-                Check.That(wide <= Look.TS + 4 && high >= 4 && high <= 2 * Look.TS, $"Design {design + 1} of {name} is a tile across, with its grass ({wide} by {high}).");
+                // The owner's rocks, and stumps with their foot (decision 0097), stand in a skirt of grass reaching past the
+                // tile, in its own shade: they cast none.
+                bool owners = kind is Tiles.Boulder or Tiles.Pebbles or Tiles.TreeStump;
+                Check.That(wide <= Look.TS + (owners ? 9 : 4) && high >= 4 && high <= 2 * Look.TS, $"Design {design + 1} of {name} is a tile across, with its grass ({wide} by {high}).");
                 Check.That(picture.Ground != null && picture.Ground.Width == picture.Width && picture.Ground.Height == picture.Height, $"Design {design + 1} of {name} has the ground under it, the size of its picture.");
+                if (owners)
+                {
+                    Check.That(picture.Cast == null && picture.ShadowWidth == 0, $"Design {design + 1} of {name} casts no shadow: its foot is the grass in its shade.");
+                    for (int other = design + 1; other < designs; other++)
+                        Check.That(!picture.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other).Colour.Pixels), $"Designs {design + 1} and {other + 1} of {name} differ.");
+                    continue;
+                }
                 Check.That(picture.Cast != null && picture.ShadowWidth == 0, $"Design {design + 1} of {name} is shadowed by the light's cast alone.");
                 // The shadow lies to the lower right: its middle is right of and below the picture's.
                 (double cx, double cy) = MiddleOf(picture.Cast!);
@@ -583,7 +594,7 @@ public static class MeadowArtTests
             for (int other = design + 1; other < ObjectArt.LogDesigns; other++)
                 Check.That(!whole.Pixels.SequenceEqual(ObjectArt.WholeLog(other).Pixels), $"Logs {design + 1} and {other + 1} differ.");
         }
-        // The owner's short logs (decision 0091) lie over two tiles: west piece and east piece, picture, ground and shadow.
+        // The owner's short logs (decision 0091) lie over two tiles: west piece and east piece, picture and ground.
         ushort[] shorts = [Tiles.LogShortWest, Tiles.LogShortEast];
         foreach (ushort piece in shorts) Check.Equal(ObjectArt.ShortLogDesigns, ObjectArt.Designs(piece), $"A {Tiles.Of(piece).Name} has its log's designs.");
         for (int design = 0; design < ObjectArt.ShortLogDesigns; design++)
@@ -591,7 +602,7 @@ public static class MeadowArtTests
             (PixelCanvas whole, int originX, int originY) = ObjectArt.WholeShortLog(design);
             (int wide, int high) = BoxOf(whole);
             Console.WriteLine($"    short log {design + 1}: {wide} by {high}");
-            Check.That(wide >= 2 * Look.TS - 4 && wide <= 2 * Look.TS + 2 && high >= 8 && high <= Look.TS + 2, $"Short log {design + 1} lies over two tiles ({wide} by {high}).");
+            Check.That(wide >= 2 * Look.TS - 4 && wide <= 2 * Look.TS + 6 && high >= 8 && high <= Look.TS + 2, $"Short log {design + 1} lies over two tiles ({wide} by {high}).");
             PixelCanvas Joined(Func<Picture, PixelCanvas> part, int width, int height)
             {
                 var into = new PixelCanvas(width, height);
@@ -604,8 +615,9 @@ public static class MeadowArtTests
                 return into;
             }
             Check.That(Joined(p => p.Colour, whole.Width, whole.Height).Pixels.SequenceEqual(whole.Pixels), $"The pieces of short log {design + 1}, each drawn on its tile, are the whole log.");
-            PixelCanvas cast = ObjectArt.Cast(whole);
-            Check.That(Joined(p => p.Cast!, cast.Width, cast.Height).Pixels.SequenceEqual(cast.Pixels), $"And their shadows are the whole log's.");
+            // (The owner's logs, decision 0097, cast none: their foot is the grass in its shade.)
+            for (int i = 0; i < shorts.Length; i++)
+                Check.That(ObjectArt.Paint(shorts[i], design).Cast == null, $"A piece of short log {design + 1} casts no shadow.");
         }
         foreach (ushort[] log in new[] { pieces, shorts })
             for (int y = 0; y < 20; y++)

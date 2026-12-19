@@ -6,6 +6,8 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's rocks (decision 0097), from their own drawing: ten lavender models, and the foot of every rock, stump and
+  log a skirt of grass blades with a deep green down its sides, casting no shadow; the mossy stump's and log's moss redone.
 - Rare details painted into the grass (decision 0096): trios of daisies and buttercups, sprouts with a pink bud, flat
   pebbles, in one tile of plain grass in 15, about 25 a meadow, each meadow its own. Picture only: generation is unchanged.
 - The meadow's darker grass and bare earth (decision 0095, generation version 106): grounds of their own, laid in patches
