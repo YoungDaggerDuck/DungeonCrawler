@@ -520,10 +520,169 @@ def animated(folder):
     frames[0].save(os.path.join(folder, "birds-animated.gif"), save_all=True, append_images=frames[1:], duration=100, loop=0)
 
 
+# ------------------------------------------------------------------------------------------------------- round 3: flight
+# The owner, 16:28: "No the bodys can move a little! ... have the birds still in the air doing their animation! And let's
+# make it more fluid please". So each bird hovers where it is, and its wings swing through a whole beat in many steps: a
+# tapering blade from the shoulder, its angle eased round a circle (up, back, down, back), the far wing behind the body
+# a shade darker and the near wing over it. The body rises a pixel on the downstroke. Big birds beat slowly; the small
+# ones beat fast in bursts and glide with their wings shut between (`STYLE`).
+
+import math
+
+STYLE = {  # frames to a beat, beats in a burst, frames of glide after it (0: beats without stopping)
+    "bluebird": (10, 1, 0), "robin": (10, 1, 0), "goldfinch": (6, 3, 8), "cardinal": (10, 1, 0), "jay": (12, 1, 0),
+    "wren": (6, 3, 6), "chickadee": (6, 3, 6), "magpie": (12, 1, 0), "kingfisher": (8, 1, 0), "swallow": (12, 2, 12),
+}
+
+
+def blade(length, root, angle):
+    """A wing as a map of letters, rooted at (0, 0) and reaching `length` along `angle` degrees (90 straight up, 0
+    straight back toward the tail, -90 straight down), `root` pixels wide at the shoulder, tapering to its tip. Returns
+    the points with their letters: the leading edge W, the trailing feathers X."""
+    dx, dy = -math.cos(math.radians(angle)), -math.sin(math.radians(angle))
+    px, py = -dy, dx  # across the blade
+    pts = {}
+    reach = int(length + root + 2)
+    for y in range(-reach, reach + 1):
+        for x in range(-reach, reach + 1):
+            cx, cy = x + 0.5, y + 0.5
+            t = cx * dx + cy * dy
+            if t < -0.3 or t > length:
+                continue
+            u = cx * px + cy * py
+            half = root * 0.5 * (1 - 0.75 * t / length) + 0.35
+            # the trailing side (toward the tail as the wing moves) a little fuller than the leading
+            if -half * 0.8 <= u <= half * 1.25:
+                pts[(x, y)] = "X" if u > half * 0.35 and t > length * 0.35 else "W"
+    return pts
+
+
+class Flyer(Canvas):
+    def __init__(self, name, rows, colours):
+        super().__init__(rows, colours)
+        self.name = name
+        wing = self.cells("WX")
+        xs = [x for x, _ in wing]
+        span = max(5, max(xs) - min(xs) + 1)
+        self.length = span + 1.0
+        self.root = 3.0 if span >= 7 else 2.6
+        top = min(y for _, y in wing)
+        row = sorted(x for x, y in wing if y == top)
+        self.shoulder = (self.ox + (row[0] + row[-1]) // 2 + 1, self.oy + top)
+        self.bar = "X" if self.cells("X") else "W"
+
+    def wing_layer(self, angle, near):
+        pts = blade(self.length, self.root, angle)
+        xs = [x for x, _ in pts]
+        ys = [y for _, y in pts]
+        x0, y0 = min(xs), min(ys)
+        rows = [["."] * (max(xs) - x0 + 1) for _ in range(max(ys) - y0 + 1)]
+        for (x, y), c in pts.items():
+            rows[y - y0][x - x0] = c if self.bar == "X" else "W"
+        rgb, on = paint(["".join(r) for r in rows], self.colours)
+        if not near:
+            rgb = rgb * 0.78
+        sx, sy = self.shoulder
+        if near:
+            sx, sy = sx + 1, sy + 1
+        return rgb, on, sx + x0, sy + y0
+
+    def flying(self, angle, bob):
+        """The bird in the air: legs tucked, its far wing behind, its near wing over it, the whole lifted by `bob`."""
+        base_rgb, base_on = self.tucked()
+        rgb = np.zeros_like(base_rgb)
+        on = np.zeros_like(base_on)
+        far = self.wing_layer(angle + 8, False)
+        nearw = self.wing_layer(angle, True)
+
+        def put(layer, under):
+            lrgb, lon, lx, ly = layer
+            for y in range(lon.shape[0]):
+                for x in range(lon.shape[1]):
+                    X, Y = lx + x, ly + y
+                    if lon[y, x] and 0 <= X < self.W and 0 <= Y < self.H and not (under and base_on[Y, X]):
+                        rgb[Y, X], on[Y, X] = lrgb[y, x], True
+
+        put(far, True)
+        rgb[base_on], on[base_on] = base_rgb[base_on], True
+        put(nearw, False)
+        if bob:
+            rgb, on = np.roll(rgb, -bob, axis=0), np.roll(on, -bob, axis=0)
+        return rgb, on
+
+    def beat(self, k, n):
+        """The k-th of n frames of a beat: the wing's angle eased round (top at 0, bottom halfway), the body up on the
+        downstroke."""
+        ph = k / n
+        angle = 5 + 70 * math.cos(2 * math.pi * ph)  # 75 up, -65 down
+        bob = 1 if 0.2 <= ph < 0.65 else 0
+        return angle, bob
+
+    def frames(self):
+        """A whole loop of this bird's flight, frame by frame."""
+        n, burst, glide = STYLE[self.name]
+        out = [self.flying(*self.beat(k, n)) for _ in range(burst) for k in range(n)]
+        if glide:
+            shut = self.tucked()
+            out += [shut] * glide
+        return out
+
+
+def flight_sheet(folder):
+    """A beat of each bird, frame by frame, at its own pace."""
+    flyers = [Flyer(n, r, c) for n, r, c in BIRDS]
+    most = max(STYLE[f.name][0] for f in flyers)
+    cw = max(f.W for f in flyers) + 8
+    ch = max(f.H for f in flyers) + 8
+    W, H = (most + 1) * cw, len(flyers) * ch + 4
+    img = sky(W, H)
+    for i, fl in enumerate(flyers):
+        n = STYLE[fl.name][0]
+        for k in range(n):
+            rgb, on = fl.flying(*fl.beat(k, n))
+            stamp(img, rgb, on, (k + 1) * cw + 4, 4 + i * ch + 4)
+    path = os.path.join(folder, "birds-flight-frames.png")
+    f.save(img, 5, path)
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.open(path)
+    draw = ImageDraw.Draw(im)
+    try:
+        font = ImageFont.load_default(size=15)
+    except TypeError:
+        font = ImageFont.load_default()
+    for i, fl in enumerate(flyers):
+        draw.text((6, (4 + i * ch + ch // 2) * 5 - 8), f"{i + 1} {fl.name}", fill=(30, 40, 36), font=font)
+    im.save(path)
+
+
+def flight_gif(folder):
+    """All ten hovering where they are, each flapping at its own pace and out of step, twenty frames a second."""
+    from PIL import Image
+    flyers = [Flyer(n, r, c) for n, r, c in BIRDS]
+    loops = [fl.frames() for fl in flyers]
+    cols = 5
+    cw = max(fl.W for fl in flyers) + 8
+    ch = max(fl.H for fl in flyers) + 6
+    W, H = cols * cw, 2 * ch
+    base = sky(W, H)
+    total = 120
+    frames = []
+    for t in range(total):
+        img = base.copy()
+        for i, (fl, loop) in enumerate(zip(flyers, loops)):
+            rgb, on = loop[(t + i * 5) % len(loop)]
+            ox, oy = (i % cols) * cw, (i // cols) * ch
+            stamp(img, rgb, on, ox + (cw - fl.W) // 2, oy + (ch - fl.H) // 2)
+        frames.append(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((W * 5, H * 5), Image.NEAREST))
+    frames[0].save(os.path.join(folder, "birds-flying.gif"), save_all=True, append_images=frames[1:], duration=50, loop=0)
+
+
 def main_animation(folder):
     os.makedirs(folder, exist_ok=True)
     frames_sheet(folder)
     animated(folder)
+    flight_sheet(folder)
+    flight_gif(folder)
 
 
 def main(folder):
