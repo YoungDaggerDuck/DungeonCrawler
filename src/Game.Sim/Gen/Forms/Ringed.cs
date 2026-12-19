@@ -203,6 +203,16 @@ public static class Ringed
             deepInBand[at] = Math.Max(1, depth[at] - over);
         }
         if (rule.Pool is { } pool) visited += Pool(pool, new Mulberry32(Hash.Mix(nature, Parts.Pool)), width, height, inside, band, deepInBand, letters, reserved, go, Of);
+        // 4c. Its patches (decision 0095): each line from a generator of its own, so many shapes as it draws, each laid as
+        // a pool is where it fits.
+        for (int p = 0; p < rule.Patches.Length; p++)
+        {
+            RingPool patch = rule.Patches[p];
+            var many = new Mulberry32(Hash.Mix(Hash.Mix(nature, Parts.Patch), p));
+            int count = many.Between(patch.ManyLeast, patch.ManyMost);
+            for (int k = 0; k < count; k++)
+                visited += Pool(patch, new Mulberry32(Hash.Mix(Hash.Mix(Hash.Mix(nature, Parts.Patch), p), k + 1)), width, height, inside, band, deepInBand, letters, reserved, go, Of);
+        }
         var strewing = new Strewing(kind, width, height, inside, band, deepInBand, letters, reserved, go, Of);
         strewing.Run(nature);
         visited += strewing.Visited;

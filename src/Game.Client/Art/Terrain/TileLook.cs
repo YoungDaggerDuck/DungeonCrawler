@@ -6,7 +6,7 @@
 // The first design wraps: its right edge runs on into its left, its foot into its head, so the same tile laid side by
 // side has no seam. The others are the first with a few tufts and specks moved inside a margin, so every design meets
 // every other along the same edge pixels. Every design is painted once, from salts alone. A drawn tile (the owner's,
-// decision 0094), its darker grass and its bare earth are in TileLook.Drawn.cs.
+// decisions 0094 and 0095) is in TileLook.Drawn.cs.
 
 using Engine;
 using Engine.Graphics;
@@ -25,7 +25,7 @@ public enum TileStyle
     /// <summary>Every pixel one of four tones, woven in short strokes two pixels high, as blades of grass seen from above.</summary>
     Weave,
 
-    /// <summary>The tile as it is given, row by row (decision 0094): the owner's grass, with areas of darker grass and bare earth.</summary>
+    /// <summary>The tile as it is given, row by row (decision 0094): the owner's grass, their darker grass and the meadow's earth.</summary>
     Drawn,
 }
 
@@ -56,9 +56,8 @@ public sealed partial record TileLook
     byte[][]? designs;
 
     /// <summary>The colour of the world pixel (wx, wy), packed, as its tile's design has it.</summary>
-    public uint At(int wx, int wy, int seed = 0)
+    public uint At(int wx, int wy)
     {
-        if (Style == TileStyle.Drawn) return DrawnAt(wx, wy, seed);
         byte[][] all = designs ??= Paint();
         int tone = all[DesignAt(wx >> 4, wy >> 4)][(wy & (TS - 1)) * TS + (wx & (TS - 1))];
         return Ramp[Lie(tone, wx, wy)].Packed;

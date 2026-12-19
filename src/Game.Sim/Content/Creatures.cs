@@ -38,21 +38,21 @@ public static class Creatures
         // than a player walks. A fawn stands long and trots off; a fox wanders more and slips off sooner; a rabbit
         // bolts, and some are white; a bluebird hops and pecks, and flies up; a butterfly flits and is never still.
         new() { Id = Fawn, Name = "fawn", Title = "Fawn", Family = "critter", Health = 1, Radius = 0.35, Speed = 40, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 3, FleeFor = 1.4, FleeSpeed = 92, Restless = 0.35 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 3, FleeFor = 1.4, FleeSpeed = 92, Restless = 0.35 },
         new() { Id = Fox, Name = "fox", Title = "Fox", Plural = "Foxes", Family = "critter", Health = 1, Radius = 0.3, Speed = 48, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 4, FleeFor = 1.6, FleeSpeed = 96, Restless = 0.6 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 4, FleeFor = 1.6, FleeSpeed = 96, Restless = 0.6 },
         new() { Id = Rabbit, Name = "rabbit", Title = "Rabbit", Family = "critter", Health = 1, Radius = 0.25, Speed = 40, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
         new() { Id = WhiteRabbit, Name = "white-rabbit", Title = "White rabbit", Figure = "rabbit", Family = "critter", Health = 1, Radius = 0.25, Speed = 40, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
         new() { Id = Bluebird, Name = "bluebird", Title = "Bluebird", Family = "critter", Health = 1, Radius = 0.2, Speed = 30, Notices = 0,
-            Critter = true, Flies = true, Keeps = ["sky-grass"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 120, Restless = 0.3 },
+            Critter = true, Flies = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 120, Restless = 0.3 },
         new() { Id = Butterfly, Name = "butterfly", Title = "Butterfly", Plural = "Butterflies", Family = "critter", Health = 1, Radius = 0.2, Speed = 44, Notices = 0,
-            Critter = true, Flies = true, Keeps = ["sky-grass"], Restless = 0.85 },
+            Critter = true, Flies = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Restless = 0.85 },
         // The little creature of leaves the owner drew (18 December): a shy thing of the meadow that wanders slowly and
         // stops often. Its name is a placeholder: the owner's to give.
         new() { Id = LeafCreature, Name = "leaf-creature", Title = "Leafling", Family = "critter", Health = 1, Radius = 0.3, Speed = 28, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 88, Restless = 0.3 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 88, Restless = 0.3 },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

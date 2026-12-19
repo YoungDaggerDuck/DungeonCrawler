@@ -97,7 +97,7 @@ public static class Biomes
         new()
         {
             Name = "meadow", Title = "Brightlea", Zone = "", Song = "daylight",
-            Felt = new() { Counts = [("sky-grass", 1)], AtLeast = 12, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass"] },
+            Felt = new() { Counts = [("sky-grass", 1), ("sky-dark-grass", 1), ("sky-earth", 1)], AtLeast = 12, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-dark-grass", "sky-earth"] },
         },
         new()
         {

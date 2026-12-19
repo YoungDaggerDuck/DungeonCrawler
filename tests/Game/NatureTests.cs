@@ -21,6 +21,8 @@ public static class NatureTests
             foreach (string row in strewn.Rows)
                 foreach (char letter in row) back[letter] = strewn.On;
         }
+        // A patch (decision 0095) lies in a band, as a pool does.
+        foreach (RingPool patch in kind.Ringed.Patches) back[patch.Letter] = patch.On;
         // A pool lies in a band, and what is strewn on the pool lies in it too: both go back to that band's letter.
         if (kind.Ringed.Pool is { } pool)
         {
@@ -289,8 +291,9 @@ public static class NatureTests
     {
         // In the tests' own places 'n' is silt; in the game's meadow and glade it is a young spruce, which blocks.
         // What is walked through or lies flat in the game's places (ferns, mushrooms, pebbles, leaf clumps, flowers of
-        // every colour, blue spikes, the tall grasses of decision 0093) stands with the grass.
-        string stands = string.Concat("maGnvIiq@FEMsKHxpURJVA6780".Where(l => !blocks.Contains(l)));
+        // every colour, blue spikes, the tall grasses of decision 0093) stands with the grass, and so do the meadow's
+        // darker grass and bare earth (decision 0095: '*' and 'Z').
+        string stands = string.Concat("maGnvIiq@FEMsKHxpURJVA6780*Z".Where(l => !blocks.Contains(l)));
         int width = rows[0].Length, height = rows.Length, all = 0, reached = 0;
         var seen = new bool[width * height];
         var queue = new Queue<(int X, int Y)>();
@@ -553,8 +556,14 @@ public static class NatureTests
         }
         string Mean(string letters) => (letters.Sum(l => counts.GetValueOrDefault(l)) / (double)Lays).ToString("F1");
         Console.WriteLine($"    a meadow has, on the mean: logs {Mean("1")}, short logs {Mean("5")}, stumps {Mean("T")}, boulders {Mean("z")}, pebbles {Mean("s")}, bushes {Mean("c")} and {Mean("X")} on the fringe, ferns {Mean("F")} and {Mean("E")}, mushrooms {Mean("M")}, tall grass {Mean("i")}, leaf clumps {Mean("K")} and {Mean("H")}");
-        Check.That(counts.GetValueOrDefault('5') > Lays && counts.GetValueOrDefault('z') >= 3 * Lays * 9 / 10 && counts.GetValueOrDefault('F') > 5 * Lays && counts.GetValueOrDefault('M') > 3 * Lays && counts.GetValueOrDefault('s') > Lays,
-            "A meadow has a log, three boulders and more, ferns, mushrooms and pebbles.");
+        Check.That(counts.GetValueOrDefault('5') > Lays && counts.GetValueOrDefault('z') >= 3 * Lays * 9 / 10 && counts.GetValueOrDefault('s') > Lays,
+            "A meadow has a log, three boulders and more, and pebbles.");
+        // For now (decision 0095, the owner's: "Keep rocks and trunks - remove all other foliage for now", the two flowers
+        // kept) no bush, fern, mushroom, tall grass, leaf clump, reed, sedge nor amber cap is strewn in a meadow; and it has
+        // its patches of darker grass and of bare earth, some tiles of each on the mean.
+        Check.That(!"cXFEMiK q67 80A".Where(c => c != ' ').Any(c => counts.GetValueOrDefault(c) > 0), "A meadow strews none of the undergrowth for now.");
+        Console.WriteLine($"    darker grass {Mean("*")} tiles and bare earth {Mean("Z")} on the mean");
+        Check.That(counts.GetValueOrDefault('*') > 20 * Lays && counts.GetValueOrDefault('Z') > 5 * Lays, "A meadow has patches of darker grass and of bare earth.");
     }
 
     [Test]

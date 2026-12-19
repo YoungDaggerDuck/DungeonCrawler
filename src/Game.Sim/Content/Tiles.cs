@@ -116,6 +116,9 @@ public static class Tiles
     public const ushort CutPampas = 84;
     public const ushort CutFoxtails = 85;
     public const ushort CutSedge = 86;
+    // The meadow's darker grass and bare earth, in patches (decision 0095).
+    public const ushort SkyDarkGrass = 87;
+    public const ushort SkyEarth = 88;
 
     /// <summary>
     /// The kinds of flowers, each of one colour (decision 0087): yellow (`flowers`, the first there was), white, pink,
@@ -184,9 +187,9 @@ public static class Tiles
         new() { Id = Silt, Name = "silt", Title = "Silt", Layer = TileLayer.Ground, Family = "earth", Rank = 6 },
         new() { Id = SkySilt, Name = "sky-silt", Title = "Silt", Layer = TileLayer.Ground, Family = "earth", Rank = 6, Sky = true },
         // Grass at the light's edge, the same grass under the sky (decision 0072), and grass strewn with fallen petals.
-        new() { Id = Grass, Name = "grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 7 },
-        new() { Id = SkyGrass, Name = "sky-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 7, Sky = true },
-        new() { Id = SkyPetalfall, Name = "sky-petalfall", Title = "Petalfall", Layer = TileLayer.Ground, Family = "grass", Rank = 8, Sky = true },
+        new() { Id = Grass, Name = "grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8 },
+        new() { Id = SkyGrass, Name = "sky-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8, Sky = true },
+        new() { Id = SkyPetalfall, Name = "sky-petalfall", Title = "Petalfall", Layer = TileLayer.Ground, Family = "grass", Rank = 9, Sky = true },
         // Rock with turf on its top: laid only by the turfed edge of a place, which is the owner's to choose
         // (decision 0070). As soft as mossrock.
         new() { Id = TurfrockWall, Name = "turfrock-wall", Title = "Turfrock", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
@@ -285,6 +288,9 @@ public static class Tiles
         new() { Id = CutPampas, Name = "cut-pampas", Title = "Cut grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = CutFoxtails, Name = "cut-foxtails", Title = "Cut grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = CutSedge, Name = "cut-sedge", Title = "Cut grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        // The meadow's darker grass and bare earth (decision 0095): under the grass, which laps over both.
+        new() { Id = SkyDarkGrass, Name = "sky-dark-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 7, Sky = true },
+        new() { Id = SkyEarth, Name = "sky-earth", Title = "Earth", Layer = TileLayer.Ground, Family = "earth", Rank = 6, Sky = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

@@ -33,7 +33,7 @@ public static class PlaceFilmTests
 
     // The creatures of a kind the window's view shows.
     // True for one of a meadow's animals: a critter that keeps to the grass under the sky and nothing else.
-    static bool OfTheMeadow(Mob m) => m.Kind.Critter && m.Kind.Keeps.Length == 1 && m.Kind.Keeps[0] == "sky-grass";
+    static bool OfTheMeadow(Mob m) => m.Kind.Critter && m.Kind.Keeps.SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]);
 
     // How many of a creature the window shows; of every critter, for Creatures.None (a meadow's animals, decision 0083).
     static int InView(Hands h, ushort creature)

@@ -109,7 +109,7 @@ public static partial class TerrainPainter
     /// `below` eighths under the curving edge of a bank of ground north of it (int.MaxValue for none). `body` is set for
     /// the body and the deep, where glints may lie.
     /// </summary>
-    static uint WaterColour(GroundLook look, WaterLook water, ushort material, int @out, GroundLook? northBank, int below, int wx, int wy, int seed, out bool body)
+    static uint WaterColour(GroundLook look, WaterLook water, ushort material, int @out, GroundLook? northBank, int below, int wx, int wy, out bool body)
     {
         body = false;
         if (northBank != null && water.Cut is { } cut && below < 32)
@@ -137,7 +137,7 @@ public static partial class TerrainPainter
         if (@out < 8 + shallows) return Pack(water.Shallow);
         body = true;
         int deep = water.DeepFrom * 8 + ((Wobble.Drift(wx, wy) - 128) >> 2);
-        return @out >= deep ? DeepColour(look, water, material, wx, wy) : GroundColour(look, material, wx, wy, seed);
+        return @out >= deep ? DeepColour(look, water, material, wx, wy) : GroundColour(look, material, wx, wy);
     }
 
     // The deep: the body's patches and grain a tone down, the deep's own tone below its darkest.

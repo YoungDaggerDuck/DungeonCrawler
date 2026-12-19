@@ -174,6 +174,8 @@ public static class Structures
             [
                 new() { Letter = 'm', Ground = "grass" },
                 new() { Letter = 'a', Ground = "sky-grass" },
+                new() { Letter = '*', Ground = "sky-dark-grass" },
+                new() { Letter = 'Z', Ground = "sky-earth" },
                 new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
                 new() { Letter = 'u', Ground = "sky-grass", Object = "leaf-tree" },
                 new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" },
@@ -225,6 +227,14 @@ public static class Structures
                 // Its pond (decision 0081), in two meadows of three, well inside the sky: a run of three to five blobs
                 // along a path that wanders up and down (decision 0089), so no two ponds are alike.
                 Pool = new() { Letter = 'w', On = 'a', In = 2, Of = 3, BlobsLeast = 3, BlobsMost = 5, AcrossLeast = 2, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 2, Inset = 5 },
+                // Its darker grass and its bare earth (decision 0095, the owner's): a few patches of each, shaped as the pond
+                // is, the grass lapping over both as the meadow's edge laps over the cave's ground; more of one meadow, fewer
+                // of another, as each draws.
+                Patches =
+                [
+                    new() { Letter = '*', On = 'a', ManyLeast = 2, ManyMost = 5, BlobsLeast = 2, BlobsMost = 4, AcrossLeast = 1, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Least = 6, Inset = 1 },
+                    new() { Letter = 'Z', On = 'a', ManyLeast = 1, ManyMost = 3, BlobsLeast = 1, BlobsMost = 3, AcrossLeast = 1, AcrossMost = 2, DownLeast = 1, DownMost = 1, StepLeast = 1, StepMost = 1, Strays = 1, Least = 4, Inset = 2 },
+                ],
                 Strewn =
                 [
                     // Trees (decision 0090, the owner's: "variance but coherence"): broadleaves keep to one side of the place and
@@ -237,28 +247,13 @@ public static class Structures
                     new() { Letter = '5', Rows = ["54"], On = 'a', Least = 1, Most = 3, Apart = 8, From = 2, To = 9, Off = "uyBDNnw", Clear = 2 },
                     new() { Letter = 'T', On = 'a', Least = 0, Most = 2, Apart = 8, From = 2, To = 9, Off = "uyBDNn54w", Clear = 2 },
                     new() { Letter = 'z', On = 'a', Least = 3, Most = 5, Apart = 6, Off = "uyBDNn54Tw", Clear = 2 },
-                    new() { Letter = 'c', On = 'a', OneIn = 8, Most = 12, Apart = 3, From = 1, To = 3, Off = "uyBDNn", Clear = 2 },
-                    new() { Letter = 'X', On = 'm', OneIn = 9, Most = 10, Apart = 2 },
-                    new() { Letter = 'F', On = 'a', OneIn = 10, Most = 6, Apart = 3, Near = "uyBDNn54T", Within = 2 },
-                    new() { Letter = 'E', On = 'm', OneIn = 30, Apart = 3 },
-                    new() { Letter = 'M', On = 'a', OneIn = 14, Most = 4, Near = "uBDN54T", Within = 2 },
+                    // (Decision 0095, the owner's: "Keep rocks and trunks - remove all other foliage for now", the two flowers
+                    // kept. Bushes, ferns, mushrooms, tall grasses, leaf clumps, reeds, sedge and amber caps are not strewn here
+                    // now; their kinds and pictures stay.)
                     new() { Letter = 's', On = 'a', OneIn = 4, Most = 4, Near = "z", Within = 1 },
-                    new() { Letter = 'i', On = 'a', OneIn = 6, Most = 5, Near = "z54T", Within = 1 },
-                    new() { Letter = 'i', On = 'a', OneIn = 70 },
-                    // Its tall grasses (decision 0093, the owner's): the short dense tuft and seed grass in patches across it,
-                    // pampas by its stones, logs and stumps and toward its rim, foxtails in a patch or two, sedge at the water.
-                    new() { Letter = 'i', On = 'a', Least = 3, Most = 5, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
-                    new() { Letter = '0', On = 'a', Least = 2, Most = 4, GroupLeast = 2, GroupMost = 3, GroupsApart = 5 },
-                    new() { Letter = '7', On = 'a', OneIn = 3, Most = 4, Near = "z54T", Within = 1 },
-                    new() { Letter = '7', On = 'a', OneIn = 40, Most = 3, From = 1, To = 3 },
-                    new() { Letter = '8', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 4, From = 2, To = 8 },
-                    new() { Letter = 'K', On = 'a', OneIn = 14, Most = 8, Near = "uyBDNn54T", Within = 3 },
-                    // The pool's own: reeds at its bank, a few stones there, and pads where water is on every side.
-                    new() { Letter = 'q', On = 'a', OneIn = 3, Most = 8, Where = RingWhere.AtWater },
-                    new() { Letter = '6', On = 'a', OneIn = 2, Most = 8, Where = RingWhere.AtWater },
+                    // The pool's own: a few stones at its bank, and pads where water is on every side.
                     new() { Letter = 's', On = 'a', OneIn = 5, Most = 4, Where = RingWhere.AtWater },
                     new() { Letter = 'l', On = 'w', OneIn = 3, Most = 2, GroupLeast = 2, GroupMost = 4, Where = RingWhere.OffShore },
-                    new() { Letter = 'H', On = 'm', Least = 5, Most = 9, GroupLeast = 1, GroupMost = 2 },
                     // Flowers (decision 0091, the owner's: "1, 2 can be meadow flowers! Rest elsewhere in game"): the starbloom
                     // and the sunburst alone, each a single bloom, a line a species (decision 0087) in patches two tiles clear of
                     // the other's, and a stray here and there.
@@ -267,8 +262,6 @@ public static class Structures
                     new() { Letter = 'v', On = 'a', OneIn = 700, Off = "vx", Clear = 2 },
                     new() { Letter = 'x', On = 'a', OneIn = 700, Off = "vx", Clear = 2 },
                     new() { Letter = 'I', On = 'm', OneIn = 60, Apart = 3 },
-                    // A warm light at the cool edge (decision 0085): a few amber caps on the dim grass round the sky.
-                    new() { Letter = 'A', On = 'm', Least = 2, Most = 4, Apart = 8 },
                 ],
             },
         },

@@ -43,7 +43,7 @@ public static class MeadowCritterTests
         foreach (ushort id in Animals)
         {
             CreatureKind kind = Creatures.Of(id);
-            Check.That(kind.Critter && kind.Family == "critter" && kind.Keeps.SequenceEqual(["sky-grass"]), $"A {kind.Name} is a critter that keeps to the grass under the sky.");
+            Check.That(kind.Critter && kind.Family == "critter" && kind.Keeps.SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]), $"A {kind.Name} is a critter that keeps to the meadow's ground under the sky: its grass, darker grass and bare earth (decision 0095).");
             if (kind.Shy > 0) Check.That(kind.FleeSpeed > 72 && kind.FleeSpeed > kind.Speed, $"A {kind.Name} flees faster than a player of no skill walks ({kind.FleeSpeed}).");
         }
         Check.Equal(0.0, Creatures.Of(Creatures.Butterfly).Shy, "A butterfly is not shy.");

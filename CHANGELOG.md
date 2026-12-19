@@ -6,6 +6,10 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The meadow's darker grass and bare earth (decision 0095, generation version 106): grounds of their own, laid in patches
+  shaped as the pond is, a few of each, different in every meadow; the grass laps over them by the same edge as over the
+  cave's ground. For now the meadow holds only its trees, logs, stumps, boulders and pebbles, the pond's pads and its two
+  flowers, the white one lighter and the sunburst's heart brown.
 - The owner's grass (decision 0094): the meadow's grass is the owner's own tile, rebuilt from their licensed picture, bright
   yellow green; darker grass and patches of bare earth lie in whole areas decided at tiles' corners, cut straight or at
   forty-five degrees, their edges fringed with blades. Grass mock-ups in four rounds (`tools/mockups/look_grass*.py`), and

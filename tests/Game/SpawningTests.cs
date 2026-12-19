@@ -649,7 +649,7 @@ public static class SpawningTests
             {
                 // A grove's is the motewing; a meadow's are its animals (decision 0083), critters all, that keep to sky grass.
                 if (felt == grove) Check.Equal(Creatures.Motewing, mob.Kind.Id, $"{where}: under the sky of a grove a motewing comes ({x}, {y}).");
-                else Check.That(mob.Kind.Critter && mob.Kind.Keeps.SequenceEqual(["sky-grass"]), $"{where}: under the sky of a meadow one of its animals comes, not a {name} ({x}, {y}).");
+                else Check.That(mob.Kind.Critter && mob.Kind.Keeps.SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]), $"{where}: under the sky of a meadow one of its animals comes, not a {name} ({x}, {y}).");
                 Check.That(felt == meadow ? ground == Tiles.SkyGrass : ground is Tiles.SkyGrass or Tiles.SkyPetalfall, $"{where}: on sky grass, or a grove's petalfall ({x}, {y}).");
             }
             else if (felt == pond || felt == skywell)

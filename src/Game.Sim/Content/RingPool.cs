@@ -6,6 +6,8 @@
 // another along a path whose heading wanders), so no two pools are alike: each blob a squashed disc of its own breadth
 // and depth, the next a step or so along, the path turning up or down a tile now and then. Then the shape is made one
 // that reads as water: no tile of it without three others making a square with it, no bay of land a tile wide, no hole.
+// The same shape lays a place's patches of another ground (RingedRule.Patches, decision 0095): the meadow's darker grass
+// and its bare earth, so many of each as ManyLeast to ManyMost say.
 
 namespace Game.Content;
 
@@ -45,4 +47,8 @@ public sealed record RingPool
 
     /// <summary>At least so many tiles of its band between it and the band's outer edge, on every side.</summary>
     public int Inset { get; init; } = 5;
+
+    /// <summary>For a patch (RingedRule.Patches): how many are laid, from ManyLeast to ManyMost, each a shape of its own.</summary>
+    public int ManyLeast { get; init; } = 1;
+    public int ManyMost { get; init; } = 1;
 }

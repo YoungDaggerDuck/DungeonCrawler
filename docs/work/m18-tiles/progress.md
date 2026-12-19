@@ -76,4 +76,6 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - Grass: four rounds of mock-ups; round 4 rebuilt the owner's licensed picture's two tiles (`look_grass4.py`). Built in:
   `TileStyle.Drawn`, `TileLook.Drawn.cs`, darker grass and bare earth by tiles' corners; `TileGroundTests` measures their
   shares (about 13 % and 4 %).
+- Decision 0095: darker grass and earth as grounds laid in patches (`RingedRule.Patches`), the grass lapping over them;
+  the meadow's undergrowth set aside for now; the two flowers recoloured; generation 106.
 

@@ -42,7 +42,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
-  clock: designs, trees that sway; and what natural places give back); milestone 18 decisions 0088 (back to tiles: a ground is a tile repeated, one thing to a tile, the pond a hole; amends 0013, 0079, 0081 and 0086) 0089 (ponds that differ: a pool a run of blobs, its shore wandering by place, the look and the pads the owner chose; amends 0081 and 0088), 0090 (the owner's broadleaf and birch from a licensed picture, still, each kind to a side of a place, colourings by a slow field; amends 0076, 0078 and 0080) and 0091 (the owner's rocks, flowers, stumps and logs, set into the turf, their shadows cast by the light; flowers and pebbles stand; logs over two tiles; amends 0078, 0084, 0086 and 0087) 0092 (the owner's flowers, a single bloom each, a species to a kind; the meadow's the starbloom and the sunburst; amends 0087 and 0091) and 0093 (the owner's tall grasses grown out of the meadow's own green, their foot alone casting; sedge at the water; amends 0078 and 0086) and 0094 (the owner's grass as tiles, from a licensed picture, with darker grass and bare earth in whole areas decided at tiles' corners; amends 0088); milestone 17 decisions 0077 (the owner's own
+  clock: designs, trees that sway; and what natural places give back); milestone 18 decisions 0088 (back to tiles: a ground is a tile repeated, one thing to a tile, the pond a hole; amends 0013, 0079, 0081 and 0086) 0089 (ponds that differ: a pool a run of blobs, its shore wandering by place, the look and the pads the owner chose; amends 0081 and 0088), 0090 (the owner's broadleaf and birch from a licensed picture, still, each kind to a side of a place, colourings by a slow field; amends 0076, 0078 and 0080) and 0091 (the owner's rocks, flowers, stumps and logs, set into the turf, their shadows cast by the light; flowers and pebbles stand; logs over two tiles; amends 0078, 0084, 0086 and 0087) 0092 (the owner's flowers, a single bloom each, a species to a kind; the meadow's the starbloom and the sunburst; amends 0087 and 0091) and 0093 (the owner's tall grasses grown out of the meadow's own green, their foot alone casting; sedge at the water; amends 0078 and 0086) and 0094 (the owner's grass as tiles, from a licensed picture; amends 0088) and 0095 (the meadow's darker grass and bare earth are grounds laid as patches, the grass lapping over them; its undergrowth set aside for now; amends 0094); milestone 17 decisions 0077 (the owner's own
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
   drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
@@ -281,10 +281,10 @@ files that show them. A new pattern is written into it in the same pull request.
   two-pixel margin, no two alike side by side (`TileLook.DesignAt`), and with a tile the body is the tile alone. Grass is
   one; it still blends where it meets another ground. The lab's `no-repeat` does not ask a tiled ground (`Subject.Tiled`).
   **Grass is the owner's tile** (decision 0094, `TileStyle.Drawn`, `TileLook.Drawn.cs`): rows of tone numbers rebuilt from
-  `docs/art/licensed/02-grass.jpg` by `tools/mockups/look_grass4.py`, with darker grass and bare earth in areas decided at
-  tiles' corners (`TileLook.AreaAt`), cut straight or at forty-five degrees, fringed two pixels deep; from the pixel's
-  place and the world's seed alone (`Around.Seed`, passed down to `GroundColour` and `TileLook.At`: never a static), so it
-  reads nothing of the world, every world lays them afresh, and their share leans from place to place (`Leans`).
+  `docs/art/licensed/02-grass.jpg` by `tools/mockups/look_grass4.py`. The meadow's darker grass and bare earth are grounds
+  of their own (decision 0095, `sky-dark-grass` rank 7, `sky-earth` rank 6, grass 8), laid by generation as patches
+  (`RingedRule.Patches`, shaped as the pond is), so the grass laps over them by the same edge as over the cave's ground.
+  A ground's `Rank` says only whose edge is drawn over whose.
 - **Grass had fields no other ground has** (decision 0079, now drawn only by a ground with no `Tile`; `TerrainPainter.Grass.cs`, `GroundLook`, `CloverLook`):
   clover in drifts, blotches of shade and of light, bare earth, and an edge of blades where it lies over lower ground
   (none between two grounds that both end in blades: fallen petals lie on the grass itself, `TerrainLooks.Texture`).
@@ -319,7 +319,9 @@ files that show them. A new pattern is written into it in the same pull request.
   **The tall grasses** (decision 0093, `tools/mockups/look_tallgrass.py`, round two): `tall-grass`, `seed-grass`, `pampas`,
   `foxtails`, `sedge`, grown out of the ground's own green; their shadow is cast from their three lowest pixels alone
   (`Foliage.Reach`); each leaves a stubble of its own and grows back as itself. In the meadow's letters `6 7 8 0` are
-  sedge, pampas, foxtails and seed grass (`9` is the art lab's own band); `NatureTests.Walked` lists what feet pass through.
+  sedge, pampas, foxtails and seed grass (`9` is the art lab's own band), `*` and `Z` its darker grass and earth (decision
+  0095); `NatureTests.Walked` lists what feet pass through. **For now the meadow strews only trees, logs, stumps, boulders,
+  pebbles, the pond's pads and its two flowers** (decision 0095); the other kinds stay, not strewn there.
 - **The young tree is painted by the old painter, from lumps** (decision 0078, `ObjectArt.Crowns.cs`; it painted the
   meadow's broad tree and birch before decision 0090): `PaintCrown`
   lays lumps back to front, each a rosette of round-ended leaves with a cap of light of its own on its upper left, its mass
@@ -410,7 +412,7 @@ files that show them. A new pattern is written into it in the same pull request.
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
   written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
-  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080; m18: 100 to 119, decisions 0088 to 0093), a new number for each push that changes what generation makes.
+  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080; m18: 100 to 119, decisions 0088 to 0095), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -491,7 +493,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 105** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0093): the first area with its roots and
+- **Generation is version 106** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0093, 0095): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock

@@ -126,7 +126,9 @@ public static class PoolTests
             Console.WriteLine($"    of {Lays} {name}s, {pools} have a pool ({100.0 * pools / Lays:F0} %), {narrowest} to {widest} across and {shallowest} to {deepest} down; {padded} of them with pads, {reeded} with reeds");
             Check.That(pools * 100 >= Lays * least && pools * 100 <= Lays * most, $"Of {Lays} {name}s, {least} to {most} in a hundred have a pool ({pools}).");
             Check.That(padded * 10 >= pools * (name == "meadow" ? 9 : 6), $"Most pools have pads on them ({padded} of {pools}).");
-            Check.That(reeded * 10 >= pools * 9, $"Nine pools in ten have reeds at their bank ({reeded} of {pools}).");
+            // Where the place strews reeds (the meadow strews none for now, decision 0095), nine pools in ten have them.
+            if (kind.Ringed!.Strewn.Any(s => s.Letter == 'q'))
+                Check.That(reeded * 10 >= pools * 9, $"Nine pools in ten have reeds at their bank ({reeded} of {pools}).");
         }
     }
 

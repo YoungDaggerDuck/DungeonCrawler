@@ -416,10 +416,10 @@ def species():
         b = Bloom()
         cy = FOOT - 13
         star_petals(b, CX, cy, 12, 7.0, 2.8, hramp(44, 0.95, 0.40, 0.9), kind="lens", turn=-75)
-        heart(b, CX, cy, 3.3, hramp(22, 0.75, 0.18, 0.55))
+        # its heart a soft brown, no specks on it (the owner, 19 December 2026, 19:47: "sunflower middle more brown without
+        # red dots")
+        heart(b, CX, cy, 3.3, hramp(30, 0.42, 0.16, 0.46, lean=6))
         b.onto(cv)
-        for dx, dy in ((-1, -1), (0, -2), (1, 0), (-2, 0)):
-            cv.put(CX + dx, cy + dy, hramp(30, 0.9, 0.4, 0.7)[4])
 
     make("sunburst", sunburst, stem_top=FOOT - 10)
 
@@ -641,7 +641,8 @@ def species():
     make("starbloom-small", smaller_star(5.2, 3.6, 1.5, 9, 2), stem_top=FOOT - 8, leaves=((0.05, -1, 6, 26), (0.25, 1, 5, 38)))
     # 23: the small one whitened (the owner, 15:33: "This smaller version is too dark it seems? Can we whiten it up a tad?"):
     # its shadows lighter and less violet, so that at this size, where most of a petal is its edge, it still reads white.
-    make("starbloom-small-white", smaller_star(5.2, 3.6, 1.5, 9, 2, ramp=hramp(222, 0.24, 0.64, 0.985, lean=14)),
+    # And lighter still (19:47: "make the white flower way lighter!"): its shadows nearly white, a cool grey at most.
+    make("starbloom-small-white", smaller_star(5.2, 3.6, 1.5, 9, 2, ramp=hramp(215, 0.14, 0.80, 0.995, lean=6)),
          stem_top=FOOT - 8, leaves=((0.05, -1, 6, 26), (0.25, 1, 5, 38)))
     return out
 
