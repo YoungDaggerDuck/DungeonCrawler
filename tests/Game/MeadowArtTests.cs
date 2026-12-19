@@ -493,7 +493,8 @@ public static class MeadowArtTests
             Check.That(Tiles.Of(kind).Flat, $"{name} lies flat.");
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
             {
-                Picture picture = ObjectArt.Paint(kind, design);
+                // (what is painted with the ground: nothing of the lotus, which stands, decision 0100)
+                Picture picture = ObjectArt.FlatPicture(kind, design);
                 Check.That(picture.Width <= Look.TS && picture.Height <= Look.TS, $"Design {design + 1} of {name} is no bigger than a tile ({picture.Width} by {picture.Height}).");
                 int left = Look.TS / 2 - picture.OriginX, top = Look.TS - picture.OriginY;
                 Check.That(left >= 0 && top >= 0 && left + picture.Width <= Look.TS && top + picture.Height <= Look.TS, $"Design {design + 1} of {name} lies wholly inside its tile (from {left}, {top}).");
@@ -504,6 +505,19 @@ public static class MeadowArtTests
                 }
             }
         }
+    }
+
+    [Test]
+    public static void TheLotusIsTheOwnersAndStands()
+    {
+        // The owner's licensed water lotus (decision 0100): one design of the lily pads, 31 by 27, which stands among the
+        // pads that lie flat; nothing of it is painted with the ground, and it casts no shadow.
+        Picture lotus = ObjectArt.Paint(Tiles.LilyPads, ObjectArt.LotusDesign);
+        Check.Equal(31, lotus.Width, "The lotus is 31 pixels across, as the owner's picture.");
+        Check.Equal(27, lotus.Height, "The lotus is 27 pixels high, as the owner's picture.");
+        Check.That(lotus.Cast == null && lotus.ShadowWidth == 0, "The lotus casts no shadow.");
+        Check.That(ObjectArt.Stands(Tiles.LilyPads, ObjectArt.LotusDesign) && Enumerable.Range(0, ObjectArt.LotusDesign).All(d => !ObjectArt.Stands(Tiles.LilyPads, d)), "The lotus alone of the pads stands.");
+        Check.That(ObjectArt.FlatPicture(Tiles.LilyPads, ObjectArt.LotusDesign).Colour.Pixels.ToArray().All(p => (p >> 24) == 0), "Nothing of the lotus is painted with the ground.");
     }
 
     [Test]

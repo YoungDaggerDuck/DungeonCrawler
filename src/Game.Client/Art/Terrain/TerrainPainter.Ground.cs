@@ -71,7 +71,7 @@ public static partial class TerrainPainter
 
     // The pictures of the objects that lie flat, by kind and number (ObjectArt.PictureAt), painted once: a table like the looks.
     static readonly Picture[]?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat
-        ? Enumerable.Range(0, ObjectArt.Pictures(k.Id)).Select(i => ObjectArt.Paint(k.Id, i)).ToArray() : null)];
+        ? Enumerable.Range(0, ObjectArt.Pictures(k.Id)).Select(i => ObjectArt.FlatPicture(k.Id, i)).ToArray() : null)];
 
     // Every object that lies flat on a tile of the range, laid over that tile's ground where its picture is. Where
     // the ground under a pixel of it lies in a wall's shadow, that pixel is taken down its own ramp as far as the

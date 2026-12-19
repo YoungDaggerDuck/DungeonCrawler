@@ -6,6 +6,7 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's licensed water lotus (decision 0100), pixel for pixel, standing among the pads where the pink lily was.
 - The owner's licensed turkey (decision 0099): it struts about broad meadows, fans its tail and gobbles, and hurries off.
 - The owner's lip of grass round a pond (decision 0098): leafy tufts hanging over the far bank and the sides, a middle way at
   the near bank, no dark line nor darkening; the far bank's cobbles softer.

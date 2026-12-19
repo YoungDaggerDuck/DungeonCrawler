@@ -7,6 +7,7 @@
 
 using Engine;
 using Engine.Graphics;
+using Game.Content;
 
 namespace Game.Art;
 
@@ -220,18 +221,14 @@ public static partial class ObjectArt
     /// <summary>
     /// Lily pads on the meadow's pool, as the owner chose them (decision 0089, after the mock-ups' first): designs 0 to 4
     /// a group of two or three small bright pads, each round with a nick cut in, lit on its upper left and dark along its
-    /// foot, one of them budding yellow; design 5 a broad pad with a pink water lily open on it, its pointed petals pale on
-    /// the upper left and deep to the lower right round a yellow heart. They lie flat on the water and are never taken.
+    /// foot, one of them budding yellow. They lie flat on the water and are never taken. Design 5 is the owner's licensed
+    /// water lotus (decision 0100), which stands (Stands): Lotus.
     /// </summary>
     public static Picture LilyPads(int design)
     {
         design %= LilyPadsDesigns;
+        if (design == LotusDesign) return Lotus();
         var colour = new PixelCanvas(Look.TS, Look.TS);
-        if (design == 5)
-        {
-            WaterLily(colour, 8, 9);
-            return Flat(colour);
-        }
         // Each group: its pads' places, which bears the bud, and whether the pads are turned the other way.
         ((int X, int Y)[] Pads, int Bud, bool Turned) group = design switch
         {
@@ -245,6 +242,30 @@ public static partial class ObjectArt
             SmallPad(colour, group.Pads[i].X, group.Pads[i].Y, i == group.Bud, group.Turned ^ (i % 2 == 1));
         return Flat(colour);
     }
+
+    /// <summary>The design of the lily pads that is the lotus.</summary>
+    public const int LotusDesign = 5;
+
+    /// <summary>
+    /// The owner's water lotus (decision 0100; docs/art/licensed/04-lotus.png, pixel for pixel, written as code by
+    /// tools/mockups/export_lotus.py into ObjectArt.Lotus.g.cs): a pink lotus open over its pads with two buds on stems, 31
+    /// by 27, standing in the middle of its tile with its lowest pads a little past its foot. It casts no shadow.
+    /// </summary>
+    public static Picture Lotus()
+    {
+        PixelCanvas colour = Sprites.Sprite(LotusRows, LotusPal);
+        return new Picture(colour, colour.Width / 2, colour.Height - 3);
+    }
+
+    /// <summary>
+    /// True for a picture of a kind that lies flat which stands all the same (decision 0100): the lotus among the lily
+    /// pads, too big to lie inside its tile. Its tile is in the list of what stands (ChunkBaker), and nothing of it is
+    /// painted with the ground (FlatPicture).
+    /// </summary>
+    public static bool Stands(ushort kind, int picture) => kind == Tiles.LilyPads && picture % LilyPadsDesigns == LotusDesign;
+
+    /// <summary>What of a kind that lies flat is painted with the ground: its picture, or nothing where it stands (Stands).</summary>
+    public static Picture FlatPicture(ushort kind, int picture) => Stands(kind, picture) ? Flat(new PixelCanvas(Look.TS, Look.TS)) : Paint(kind, picture);
 
     // A small round pad, seven across and five down, a nick cut in its top; with a yellow bud on it, if asked.
     static void SmallPad(PixelCanvas canvas, int x0, int y0, bool bud, bool turned)
@@ -262,48 +283,6 @@ public static partial class ObjectArt
         foreach ((int x, int y) in new[] { (0, -2), (-1, -1), (1, -1), (0, 0) }) Put(canvas, x0 + x, y0 + y, b[1]);
         Put(canvas, x0, y0 - 1, b[0]);
         Put(canvas, x0 - 1, y0 - 2, b[2]);
-    }
-
-    // The water lily, drawn pixel by pixel (the owner's pick): petals by letter, over a broad pad with a notch.
-    static readonly string[] Lily =
-    [
-        "......W......",
-        "...W..L..L...",
-        "..WL.LML.MD..",
-        ".WLLLMMMDMDD.",
-        "...LMMYYOMD..",
-        "WLLMMYYOODDDX",
-        "...LMMOOODD..",
-        ".LMMDMDDDXDX.",
-        "..MD.DXD.XX..",
-        "...D..X..X...",
-    ];
-
-    static void WaterLily(PixelCanvas canvas, int cx, int cy)
-    {
-        Rgba[] p = Palette.LilyPad;
-        for (int y = -5; y <= 5; y++)
-            for (int x = -7; x <= 7; x++)
-            {
-                // An oval fifteen across and eleven down, a notch cut from its rim to its middle on the upper right.
-                int q = x * x * 26 + y * y * 49; // under 26 · 49 inside
-                if (q > 1274 || (y < 0 && x >= 2 && x <= 3 + -y / 2)) continue;
-                Rgba c = q * 10 > 1274 * 7 && x + 2 * y > 2 ? p[0]
-                    : q * 20 > 1274 * 11 && x + 2 * y < -6 ? p[4]
-                    : q * 5 > 1274 * 2 && x + 2 * y < -3 ? p[3]
-                    : (x * 3 + y * 7) % 11 == 0 && q * 5 > 1274 ? p[1] : p[2];
-                Put(canvas, cx + x, cy + y, c);
-            }
-        Rgba[] l = Palette.Lotus, h = Palette.LotusHeart;
-        for (int row = 0; row < Lily.Length; row++)
-            for (int col = 0; col < Lily[row].Length; col++)
-            {
-                Rgba? c = Lily[row][col] switch
-                {
-                    'W' => l[4], 'L' => l[3], 'M' => l[2], 'D' => l[1], 'X' => l[0], 'Y' => h[1], 'O' => h[0], _ => null,
-                };
-                if (c is { } tone) Put(canvas, cx + col - 6, cy + row - 7, tone);
-            }
     }
 
     static void Put(PixelCanvas canvas, int x, int y, Rgba c)
