@@ -21,7 +21,8 @@ elsewhere in game. Try implementing those instead of old flowers".
   by the light (decision 0091). Nothing flies round it.
 - **The eight are saved, a species to a kind** (`export_foliage.py` into `ObjectArt.Foliage.g.cs`, each drawn four ways, its
   leaves and the turf at its foot differing): the sunburst is `flowers`, the starbloom `flowers-white` (drawn small, the owner's "Try meadow with small ones!": its
-  petals about 9 pixels across where the others' are 13), the veilorchid
+  petals about 9 pixels across where the others' are 13, and whitened, "whiten it up a tad": lighter, less violet shadows,
+  since at that size most of a petal is its edge), the veilorchid
   `flowers-pink`, the nightshade `flowers-violet`, the bloodthorn `flowers-magenta`, the dewbud `flowers-peach`, the aurora
   lotus the kind once called `blue-spikes`; the lanternflower is kept (`ObjectArt.Lanternflower`, shown by the art lab) for
   a place of its own. "1, 2" is read as the first two of the eight as the owner saw them, the starbloom and the sunburst.

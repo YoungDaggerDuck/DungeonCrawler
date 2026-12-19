@@ -627,11 +627,11 @@ def species():
     # 21, 22: the starbloom smaller, for the owner to set beside it (19 December 2026, 15:25: "For the white flowers, can we
     # try making a smaller variant of them as well? Just so I can compare"): its petals shorter and narrower, its heart
     # smaller, its stalk shorter, its leaves a little smaller.
-    def smaller_star(length, width, heart_r, lift, glint):
+    def smaller_star(length, width, heart_r, lift, glint, ramp=None):
         def draw(cv):
             b = Bloom()
             cy = FOOT - lift
-            star_petals(b, CX, cy, 5, length, width, hramp(228, 0.32, 0.45, 0.97, lean=18), kind="lens")
+            star_petals(b, CX, cy, 5, length, width, ramp or hramp(228, 0.32, 0.45, 0.97, lean=18), kind="lens")
             heart(b, CX, cy, heart_r, gold)
             b.onto(cv)
             cv.put(CX - glint, cy - glint + 1, WHITE)
@@ -639,6 +639,10 @@ def species():
 
     make("starbloom-medium", smaller_star(6.6, 4.3, 1.9, 11, 3), stem_top=FOOT - 10, leaves=((0.05, -1, 7, 26), (0.2, 1, 6, 36)))
     make("starbloom-small", smaller_star(5.2, 3.6, 1.5, 9, 2), stem_top=FOOT - 8, leaves=((0.05, -1, 6, 26), (0.25, 1, 5, 38)))
+    # 23: the small one whitened (the owner, 15:33: "This smaller version is too dark it seems? Can we whiten it up a tad?"):
+    # its shadows lighter and less violet, so that at this size, where most of a petal is its edge, it still reads white.
+    make("starbloom-small-white", smaller_star(5.2, 3.6, 1.5, 9, 2, ramp=hramp(222, 0.24, 0.64, 0.985, lean=14)),
+         stem_top=FOOT - 8, leaves=((0.05, -1, 6, 26), (0.25, 1, 5, 38)))
     return out
 
 
@@ -730,7 +734,7 @@ def sizes(folder):
     """The starbloom at its three sizes: close, each labelled, and a patch of five of each on the meadow at game size, each
     flower of a patch drawn a way of its own as the game's are."""
     global VARIANT
-    names = ["starbloom", "starbloom-medium", "starbloom-small"]
+    names = ["starbloom", "starbloom-small", "starbloom-small-white"]
     ways = []
     for v in range(4):
         VARIANT = v
@@ -738,7 +742,7 @@ def sizes(folder):
         ways.append([made[n] for n in names])
     VARIANT = 0
     for i, t in enumerate(ways[0]):
-        t.number = ["now", "medium", "small"][i]
+        t.number = ["large", "small", "small whiter"][i]
     zoom(ways[0], folder, "starbloom-sizes")
     # a patch of five of each, two tiles apart from the next patch, on grass
     W, H = 3 * 5 * f.TILE, 4 * f.TILE
