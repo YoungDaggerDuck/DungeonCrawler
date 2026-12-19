@@ -129,7 +129,7 @@ def suggestion(base, mask):
     cur = {"shore": "n"}
 
     def soft(tone, under):
-        return tone * 0.45 + under * 0.55 if cur["shore"] == "s" else tone
+        return tone * 0.25 + under * 0.75 if cur["shore"] == "s" else tone
     for y in range(H):
         for x in range(W):
             if mask[y, x]:
@@ -157,11 +157,15 @@ def suggestion(base, mask):
             p = 1 - abs(at - (w - 1) / 2) / max(1, (w - 1) / 2)
             light = 1 + int(round(2 * p))
             hang = int(round(2.2 * p))
+            if shore == "s":
+                # (21:45, the owner: "More like blend better with regular grass color shape, etc. a middle way") the near
+                # bank's lip is the grass's own texture to its edge, a little lighter, its points a pixel (two at most)
+                light, hang = 1 + int(round(p)), int(round(1.4 * p))
             if pos < 0:
                 if p < 0.25:
                     if pos == -1:
-                        out[y, x] = UNDER[0]
-                    elif pos == -3 and h(x, y, 33) < 0.6:
+                        out[y, x] = img[y, x] * 0.9 if shore == "s" else UNDER[0]
+                    elif pos == -3 and h(x, y, 33) < 0.6 and shore != "s":
                         out[y, x] = SPECK
                 elif -pos <= light:
                     t = TUFT[min(3, light + pos + 1)]
