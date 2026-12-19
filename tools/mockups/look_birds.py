@@ -290,162 +290,177 @@ def scene(folder):
 
 
 # ------------------------------------------------------------------------------------------------------------ animation
-# The owner, 16:23: "Now lets work on some animations for each!" Every frame is made from the bird's own map by one rule,
-# so the ten move alike and each keeps its shape: perched (idle, a blink, the tail flicked up), pecking (its front tilted
-# down), hopping (crouched, then off its feet) and flying (its far wing up over the back, level, down under the belly; its
-# feet tucked).
+# Round 2. The owner, 16:26: "The birds bodies wobble too much - their movement we handle as "moving the entire bird" - the
+# animations should be more still and wings flapping etc." So the body is painted once, from the bird's map, and never
+# changes in any frame: every frame is that one picture on one canvas, with only a small part changed over it. The eye
+# shut, the tail flicked a pixel up, the beak opened, the wing flicked, the legs tucked, and in flight the far wing drawn
+# behind the body, up, level or down. Hopping and flying move the whole picture; that is the game's to do.
 
-HEADISH = set("HCRFEKMN")
-
-
-def grid(rows):
+def body_of(rows):
     w = max(len(r) for r in rows)
-    return [list(r.ljust(w, ".")) for r in rows]
+    return [r.ljust(w, ".") for r in rows]
 
 
-def rows_of(g):
-    return ["".join(r) for r in g]
+def margin(rows):
+    """How much room above and below the body its wing needs in flight."""
+    g = body_of(rows)
+    xs = [x for r in g for x, c in enumerate(r) if c in "WX"]
+    return max(4, max(5, max(xs) - min(xs) + 1) - 1) + 1 if xs else 5
 
 
-def pad(g, top=0, bottom=0, left=0, right=0):
-    w = len(g[0]) + left + right
-    out = [["."] * w for _ in range(top)]
-    for r in g:
-        out.append(["."] * left + r + ["."] * right)
-    out += [["."] * w for _ in range(bottom)]
-    return out
+class Canvas:
+    """One bird's frames: its body painted once, at a fixed place on a canvas with room for its wings."""
 
+    def __init__(self, rows, colours):
+        self.rows, self.colours = body_of(rows), colours
+        self.m = margin(rows)
+        rgb, on = paint(self.rows, colours)
+        h, w = on.shape
+        self.ox, self.oy = 3, self.m
+        self.H, self.W = h + 2 * self.m, w + 5
+        self.rgb = np.zeros((self.H, self.W, 3))
+        self.on = np.zeros((self.H, self.W), dtype=bool)
+        self.rgb[self.oy:self.oy + h, self.ox:self.ox + w] = rgb
+        self.on[self.oy:self.oy + h, self.ox:self.ox + w] = on
+        self.foot = self.oy + h - 1  # the row its feet stand on
 
-def blink(rows):
-    g = grid(rows)
-    for r in g:
-        for i, c in enumerate(r):
-            if c == "E":
-                r[i] = "H" if "H" in "".join(rows) else "C"
-    return rows_of(g)
+    def cells(self, letters):
+        return [(x, y) for y, r in enumerate(self.rows) for x, c in enumerate(r) if c in letters]
 
+    def copy(self):
+        return self.rgb.copy(), self.on.copy()
 
-def tail_up(rows):
-    """The tail flicked a pixel up."""
-    g = pad(grid(rows), top=1)
-    h, w = len(g), len(g[0])
-    for y in range(1, h):
-        for x in range(w):
-            if g[y][x] == "A":
-                g[y - 1][x], g[y][x] = "A", "."
-    return rows_of(g)
+    def behind(self, rgb, on, extra):
+        """Paint `extra` (a list of rows of part letters, at canvas offset) only where the body is not: the far wing."""
+        rows, (ex, ey) = extra
+        if not rows:
+            return
+        prgb, pon = paint(rows, self.colours)
+        for y in range(pon.shape[0]):
+            for x in range(pon.shape[1]):
+                cx, cy = ex + x, ey + y
+                if pon[y, x] and 0 <= cx < self.W and 0 <= cy < self.H and not self.on[cy, cx]:
+                    rgb[cy, cx], on[cy, cx] = prgb[y, x], True
 
+    # --- perched: one small part changed
 
-def peck(rows, depth):
-    """Pecking: its head and beak dipped forward and down by `depth`, its body and feet where they were."""
-    g = grid(rows)
-    h, w = len(g), len(g[0])
-    fwd = (depth + 1) // 2
-    out = pad([[c if c not in HEADISH else "." for c in r] for r in g], right=fwd)
-    for y in range(h):
-        for x in range(w):
-            if g[y][x] in HEADISH and y + depth < h - 1:
-                out[y + depth][x + fwd] = g[y][x]
-    # the neck: where the head left a hole above the body, the back's colour
-    for y in range(h - 1):
-        for x in range(w + fwd):
-            if out[y][x] == "." and any(out[y + 1][x] in "BTW" for _ in [0]) and any(g[yy][x] in HEADISH for yy in range(h)):
-                if y > 0 and out[y - 1][x] in HEADISH:
-                    out[y][x] = "B"
-    return rows_of(out)
+    def idle(self):
+        return self.copy()
 
+    def blink(self):
+        rgb, on = self.copy()
+        head = "H" if self.cells("H") else "C"
+        tone = tones(self.colours[head], 0.15)[1]
+        for x, y in self.cells("E"):
+            rgb[self.oy + y, self.ox + x] = tone
+        return rgb, on
 
-def no_legs(rows):
-    return [r for r in rows if set(r) - set(".L")]
+    def tail(self):
+        """The tail flicked a pixel up: its pixels moved, nothing else."""
+        rgb, on = self.copy()
+        cells = self.cells("A")
+        keep = {(x, y): self.rgb[self.oy + y, self.ox + x].copy() for x, y in cells}
+        for x, y in cells:
+            if (x, y + 1) not in keep:  # the tail's lowest pixels go
+                rgb[self.oy + y, self.ox + x], on[self.oy + y, self.ox + x] = 0, False
+        for (x, y), c in keep.items():
+            cx, cy = self.ox + x, self.oy + y - 1
+            if not self.on[cy, cx] or (x, y - 1) in keep:
+                rgb[cy, cx], on[cy, cx] = c, True
+        return rgb, on
 
+    def chirp(self):
+        """The beak opened: a pixel under its tip."""
+        rgb, on = self.copy()
+        k = self.cells("K")
+        if k:
+            x = max(x for x, _ in k)
+            y = max(yy for xx, yy in k if xx == x)
+            cx, cy = self.ox + x, self.oy + y + 1
+            if not self.on[cy, cx]:
+                rgb[cy, cx], on[cy, cx] = tones(self.colours["K"], 0.12)[0], True
+        return rgb, on
 
-def crouch(rows):
-    """Its legs folded: the body down onto its feet."""
-    g = [r for r in rows if not (set(r) <= set(".L"))]
-    feet = [r for r in rows if set(r) <= set(".L") and "L" in r]
-    return g + [feet[0].replace("L", "L")] if feet else g
+    def flick(self):
+        """The wings lifted a little at rest: a row of wing over the back, behind it."""
+        rgb, on = self.copy()
+        wing = self.cells("WX")
+        if wing:
+            top = min(y for _, y in wing)
+            xs = [x for x, y in wing if y == top]
+            row = "".join("W" if x in xs else "." for x in range(min(xs), max(xs) + 1))
+            self.behind(rgb, on, ([row], (self.ox + min(xs) - 1, self.oy + top - 1)))
+        return rgb, on
 
+    # --- in flight: the legs tucked and the far wing out
 
-def wings(rows, pose):
-    """Its far wing in flight, as long as its wing is: 'up', a tapering blade raised over its back and swept back; 'mid',
-    level behind it; 'down', the same blade under its belly. The wing's own pixels on the body are kept, the feet tucked."""
-    body = no_legs(rows)
-    g = grid(body)
-    h, w = len(g), len(g[0])
-    wing_px = [(x, y) for y in range(h) for x in range(w) if g[y][x] in "WX"]
-    if not wing_px:
-        return body
-    xs = sorted(x for x, _ in wing_px)
-    x0, x1 = xs[0], xs[-1]
-    xc = (x0 + x1 + 1) // 2
-    top = min(y for _, y in wing_px)
-    bot = max(y for _, y in wing_px)
-    span = max(4, x1 - x0 + 1)
-    blade = max(3, span - 1)  # how far it reaches from the body
-    bar = "X" if any(g[y][x] == "X" for x, y in wing_px) else "W"
-    if pose == "up":
-        g = pad(g, top=blade)
-        top += blade
+    def tucked(self):
+        rgb, on = self.copy()
+        for x, y in self.cells("L"):
+            rgb[self.oy + y, self.ox + x], on[self.oy + y, self.ox + x] = 0, False
+        return rgb, on
+
+    def flap(self, pose):
+        rgb, on = self.tucked()
+        wing = self.cells("WX")
+        if not wing:
+            return rgb, on
+        xs = [x for x, _ in wing]
+        x0, x1 = min(xs), max(xs)
+        if x1 - x0 + 1 < 5:  # a small bird's wing still reads in flight: five across at the least
+            mid = (x0 + x1) // 2
+            x0, x1 = mid - 2, mid + 2
+        span = x1 - x0 + 1
+        blade = max(4, span - 1)
+        bar = "X" if self.cells("X") else "W"
+        top = min(y for _, y in wing)
+        # the belly under the wing: the lowest body pixel in the wing's columns
+        low = max(y for x, y in self.cells("".join(set("".join(self.rows)) - set(".L"))) if x0 <= x <= x1)
+        rows = []
+        if pose == "level":
+            rows = ["W" * (span + 2), "WW" + "." * span]
+            self.behind(rgb, on, (rows, (self.ox + x0 - 2, self.oy + top - 1)))
+            return rgb, on
         for k in range(1, blade + 1):
-            y = top - k
-            width = max(1, span - k - 1)
-            start = xc - width // 2 - k // 2  # swept back toward the tail as it rises
-            for x in range(max(0, start), min(len(g[0]), start + width)):
-                g[y][x] = bar if (x == start and k % 2 == 0) else "W"
-    elif pose == "down":
-        g = pad(g, bottom=blade - 1)
-        for k in range(1, blade):
-            y = bot + k
-            width = max(1, span - k - 1)
-            start = xc - width // 2 - k // 2
-            for x in range(max(0, start), min(len(g[0]), start + width)):
-                if g[y][x] == ".":
-                    g[y][x] = bar if (x == start and k % 2 == 0) else "W"
-    else:
-        g = pad(g, top=1, left=2)
-        for x in range(x0, x1 + 3):
-            if g[top][x] in ".":
-                g[top][x] = "W"
-            if g[top + 1][x] == "." and x < x0 + 2:
-                g[top + 1][x] = "W"
-    return rows_of(g)
+            width = max(1, span - k)
+            start = (span - width) // 2 - k // 2 + 1
+            line = [".", ] * (span + blade)
+            for i in range(width):
+                line[blade + start + i - 1] = bar if (i == 0 and k % 2 == 0) else "W"
+            rows.append("".join(line))
+        if pose == "up":
+            rows = rows[::-1]
+            self.behind(rgb, on, (rows, (self.ox + x0 - blade + 1, self.oy + top - blade)))
+        else:
+            self.behind(rgb, on, (rows, (self.ox + x0 - blade + 1, self.oy + low + 1)))
+        return rgb, on
+
+    def frame(self, pose):
+        if pose.startswith("wings-"):
+            return self.flap(pose[6:])
+        return getattr(self, pose)()
 
 
-POSES = ["idle", "blink", "tail", "peck-1", "peck-2", "crouch", "hop", "wings-up", "wings-level", "wings-down"]
-
-
-def poses(rows):
-    return {
-        "idle": rows,
-        "blink": blink(rows),
-        "tail": tail_up(rows),
-        "peck-1": peck(rows, 1),
-        "peck-2": peck(rows, 2),
-        "crouch": crouch(rows),
-        "hop": no_legs(rows),
-        "wings-up": wings(rows, "up"),
-        "wings-level": wings(rows, "mid"),
-        "wings-down": wings(rows, "down"),
-    }
+POSES = ["idle", "blink", "tail", "chirp", "flick", "tucked", "wings-up", "wings-level", "wings-down"]
 
 
 def frames_sheet(folder):
-    """Every bird's frames in a row, each standing on a line where its feet are (flying frames lifted)."""
-    cw, ch = 20, 22
-    W, H = (len(POSES) + 1) * cw, len(BIRDS) * ch
+    """Every bird's frames in a row, each on its canvas at the same place: the body never moves from frame to frame."""
+    canvases = [Canvas(rows, colours) for _, rows, colours in BIRDS]
+    cw = max(c.W for c in canvases) + 4
+    ch = max(c.H for c in canvases) + 3
+    W, H = (len(POSES) + 1) * cw, len(BIRDS) * ch + 4
     img = sky(W, H)
-    for i, (name, rows, colours) in enumerate(BIRDS):
-        ps = poses(rows)
+    for i, c in enumerate(canvases):
         for j, pose in enumerate(POSES):
-            rgb, on = paint(ps[pose], colours)
-            ox = (j + 1) * cw + (cw - on.shape[1]) // 2
-            foot = i * ch + 16
-            lift = {"hop": 3, "wings-up": 4, "wings-level": 5, "wings-down": 5}.get(pose, 0)
-            if not lift:
+            rgb, on = c.frame(pose)
+            ox = (j + 1) * cw + (cw - c.W) // 2
+            oy = 4 + i * ch + (ch - c.H) // 2
+            if not pose.startswith("wings") and pose != "tucked":
                 for x in range((j + 1) * cw + 2, (j + 2) * cw - 2):
-                    img[foot + 1, x] = BARK[3]
-                    img[foot + 2, x] = BARK[1]
-            stamp(img, rgb, on, ox, foot - on.shape[0] + 1 - lift)
+                    img[oy + c.foot + 1, x] = BARK[3]
+                    img[oy + c.foot + 2, x] = BARK[1]
+            stamp(img, rgb, on, ox, oy)
     path = os.path.join(folder, "birds-frames.png")
     f.save(img, 6, path)
     from PIL import Image, ImageDraw, ImageFont
@@ -456,48 +471,53 @@ def frames_sheet(folder):
     except TypeError:
         font = ImageFont.load_default()
     for i, (name, _, _) in enumerate(BIRDS):
-        draw.text((6, i * ch * 6 + 40), f"{i + 1} {name}", fill=(30, 40, 36), font=font)
+        draw.text((6, (4 + i * ch + ch // 2) * 6 - 8), f"{i + 1} {name}", fill=(30, 40, 36), font=font)
     for j, pose in enumerate(POSES):
         draw.text(((j + 1) * cw * 6 + 6, 4), pose, fill=(30, 40, 36), font=font)
     im.save(path)
 
 
-# A little routine for each bird, a frame a step, about a tenth of a second each: it sits, blinks, flicks its tail,
-# pecks twice, hops, sits, then takes off, flies a few beats and comes back down.
-ROUTINE = (["idle"] * 6 + ["blink"] + ["idle"] * 3 + ["tail", "tail", "idle"] + ["peck-1", "peck-2", "peck-2", "peck-1", "idle"] * 2
-           + ["crouch", "hop", "hop", "crouch", "idle", "idle"] + ["crouch"]
-           + ["wings-down", "wings-level", "wings-up", "wings-level"] * 4 + ["wings-down", "crouch", "idle", "idle"])
-LIFTS = {"hop": [0, 3, 3, 0], "fly": 6}
+# Each bird's routine, a step a tenth of a second: (frame, how far the whole bird is lifted off the branch in pixels).
+# The game moves the bird; the frames only flap, blink and flick.
+def routine():
+    r = [("idle", 0)] * 8 + [("blink", 0)] + [("idle", 0)] * 5 + [("tail", 0)] * 2 + [("idle", 0)] * 4
+    r += [("chirp", 0), ("idle", 0), ("chirp", 0)] + [("idle", 0)] * 5 + [("flick", 0), ("idle", 0), ("flick", 0)] + [("idle", 0)] * 4
+    r += [("idle", 1), ("idle", 2), ("idle", 2), ("idle", 1)] + [("idle", 0)] * 3  # a hop: the whole bird, nothing else
+    cycle = ["wings-down", "wings-level", "wings-up", "wings-level"]
+    lift = [1, 2, 3, 4, 5, 6, 7, 8, 8, 9, 9, 9, 10, 10, 10, 10]
+    r += [(cycle[k % 4], h) for k, h in enumerate(lift)]
+    r += [("wings-level", h) for h in (10, 9, 8, 7, 6, 5, 4, 3)]  # a glide down, the wing held
+    r += [("wings-down", 2), ("wings-level", 1), ("tucked", 1), ("idle", 0)] + [("idle", 0)] * 4
+    return r
 
 
 def animated(folder):
-    """All ten going through the routine at once, each in its cell, as an animated picture at five times."""
+    """All ten going through the routine, each a little behind the last, as an animated picture at five times."""
     from PIL import Image
-    cols, cw, ch = 5, 30, 30
+    canvases = [Canvas(rows, colours) for _, rows, colours in BIRDS]
+    steps = routine()
+    cols = 5
+    cw = max(c.W for c in canvases) + 10
+    ch = max(c.H for c in canvases) + 14
     W, H = cols * cw, 2 * ch
+    perch = ch - 6
     base = sky(W, H)
     for i in range(len(BIRDS)):
         ox, oy = (i % cols) * cw, (i // cols) * ch
-        branch(base, ox + 4, ox + cw - 4, oy + 22)
-    painted = [{p: paint(r, colours) for p, r in poses(rows).items()} for _, rows, colours in BIRDS]
+        branch(base, ox + 4, ox + cw - 4, oy + perch + 1)
     frames = []
-    for step in range(len(ROUTINE)):
+    cache = [{} for _ in canvases]
+    for step in range(len(steps)):
         img = base.copy()
-        for i in range(len(BIRDS)):
-            offset = (step + i * 3) % len(ROUTINE)  # each bird a little behind the last, so they are not in step
-            p = ROUTINE[offset]
-            rgb, on = painted[i][p]
+        for i, c in enumerate(canvases):
+            pose, lift = steps[(step + i * 7) % len(steps)]
+            if pose not in cache[i]:
+                cache[i][pose] = c.frame(pose)
+            rgb, on = cache[i][pose]
             ox, oy = (i % cols) * cw, (i // cols) * ch
-            lift = 0
-            if p == "hop":
-                lift = 3
-            if p.startswith("wings"):
-                k = offset - ROUTINE.index("wings-down")
-                lift = min(8, 2 + k) if k < 10 else max(2, 8 - (k - 10) * 2)
-            x = ox + (cw - on.shape[1]) // 2
-            stamp(img, rgb, on, x, oy + 22 - on.shape[0] - lift)
+            stamp(img, rgb, on, ox + (cw - c.W) // 2, oy + perch - c.foot - lift)
         frames.append(Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).resize((W * 5, H * 5), Image.NEAREST))
-    frames[0].save(os.path.join(folder, "birds-animated.gif"), save_all=True, append_images=frames[1:], duration=110, loop=0)
+    frames[0].save(os.path.join(folder, "birds-animated.gif"), save_all=True, append_images=frames[1:], duration=100, loop=0)
 
 
 def main_animation(folder):
