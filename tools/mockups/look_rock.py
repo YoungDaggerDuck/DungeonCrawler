@@ -520,9 +520,154 @@ def round4(drawing, folder):
     to_image(g, 4).save(os.path.join(folder, "rock4-meadow.png"))
 
 
+# ---------------------------------------------------------------------------------------- round 5: more of them, no blue
+# The owner (21:13): "Amazing! Make more different models! And remove the blue from the stones?" The sides' blue-grey
+# becomes a mauve-grey and the lit corner a warm pale grey; then more shapes grown by the drawing's own grammar, row by row
+# from the top: a top edge; the top, lit on its left, lavender down its middle, mauve-grey to its right; a band of
+# lavender closed in plum; the ridge of pale pink; a row of plum and dark; the skirt of blades.
+NO_BLUE = {"1": "#c6bac8", "2": "#867a8c"}
+
+
+def grown(top, bottom, height, lean=0.5, seed=0, ridge=True):
+    """A rock `top` pixels across at its top and `bottom` at its widest, its top part `height` rows; `lean` is how much of
+    its widening is to the right (the drawing's is about 0.7). Returns rows of letters, skirt and all."""
+    rng = np.random.default_rng(seed)
+    W = bottom + 4
+    rows = []
+
+    def span(y, n):
+        # rounded shoulders: wide quickly near the top, slowly below (the square root of the way down)
+        w = top + (bottom - top) * (y / max(1, n - 1)) ** 0.5
+        grow = w - top
+        left = int(round(2 + (bottom - top) * (1 - lean) - grow * (1 - lean)))
+        return left, int(round(left + w)) - 1
+
+    n = height + 2
+    for y in range(n):
+        l, r = span(y, n)
+        row = ["."] * W
+        if y == 0:
+            for x in range(l + 1, r):
+                row[x] = "r"
+        else:
+            row[l] = "R" if y >= n - 2 else "r"
+            row[r] = "R" if y >= n - 2 else "r"
+            inside = list(range(l + 1, r))
+            for i, x in enumerate(inside):
+                k = len(inside)
+                if y == n - 1:
+                    # the band closing the top: lavender closed in plum
+                    row[x] = "p" if i == 0 or i == k - 1 else "f" if i == 1 or i == k - 2 else "3"
+                elif (i == 0 and y < n - 2) or (i == 1 and 1 <= y <= 2) or (i == 2 and y == 1 and k > 5):
+                    row[x] = "1"
+                elif bottom >= 11 and y >= 1 and i == int(k * 0.58) + y // 2 and i < k - 2:
+                    # a crease down the larger rocks, from the top toward the ridge on the right: a face turning away
+                    row[x] = "2"
+                elif i >= k - 2 - (1 if y > n // 2 else 0):
+                    row[x] = "2"
+                else:
+                    row[x] = "3"
+            if y >= 3 and y < n - 1 and len(inside) > 5:
+                row[inside[0]] = "p" if y == n - 2 else row[inside[0]]
+        rows.append(row)
+    # the ridge, the plum row
+    l, r = span(n - 1, n)
+    ridge_row = ["."] * W
+    ridge_row[l - 1], ridge_row[l], ridge_row[r] = "r", "R", "R"
+    for i, x in enumerate(range(l + 1, r)):
+        ridge_row[x] = "P" if i < 2 else "k" if x == r - 1 else ("5" if ridge else "3")
+    plum = ["."] * W
+    plum[l - 2], plum[l - 1], plum[l] = "d", "R", "R"
+    plum[r] = "R"
+    inside = list(range(l + 1, r))
+    for i, x in enumerate(inside):
+        plum[x] = "k" if i == 0 else "P" if i == 1 else "p" if i in (2, len(inside) - 2) else "r" if i == len(inside) - 1 else "k"
+    rows += [ridge_row, plum]
+    # the skirt: the body's lowest row with blades over it, then two rows of blades, wider than the rock
+    a = ["."] * W
+    a[l - 2], a[l - 1] = "d", "R"
+    for i, x in enumerate(range(l, r + 1)):
+        a[x] = "L" if i in (1, r - l - 1) or (i == r - l - 2 and rng.random() < 0.5) else "r" if rng.random() < 0.25 else "k"
+    a[min(W - 1, r + 1)] = "d"
+    b = ["."] * W
+    b[l - 2], b[l - 1] = "d", "R"
+    for x in range(l, min(W - 1, r + 2)):
+        b[x] = rng.choice(list("LLlrrdRW"), p=[0.2, 0.15, 0.15, 0.15, 0.1, 0.1, 0.05, 0.1])
+    b[min(W - 1, r + 2)] = "d"
+    c = ["."] * W
+    for x in range(l - 1, min(W, r + 2)):
+        c[x] = rng.choice(list("dlrL."), p=[0.35, 0.2, 0.15, 0.15, 0.15])
+    c[min(W - 1, r + 2)] = "d"
+    rows += [a, b, c]
+    return ["".join(rw) for rw in rows]
+
+
+def pair(a, b, gap=1):
+    """Two rocks side by side, their feet run together, the second lower by a row."""
+    h = max(len(a), len(b) + 1)
+    wa = len(a[0])
+    out = []
+    for y in range(h):
+        ra = list(a[y]) if y < len(a) else ["."] * wa
+        yb = y - (h - len(b))
+        rb = list(b[yb]) if 0 <= yb < len(b) else ["."] * len(b[0])
+        row = ra + ["."] * gap
+        for i, ch in enumerate(rb):
+            x = wa - 3 + gap + i
+            while len(row) <= x:
+                row.append(".")
+            if ch != ".":
+                row[x] = ch
+        out.append("".join(row))
+    w = max(len(r) for r in out)
+    return [r.ljust(w, ".") for r in out]
+
+
+def models():
+    return [
+        ("yours", ROCK4),
+        ("small", grown(4, 9, 3, lean=0.7, seed=1)),
+        ("pebble", grown(4, 7, 2, lean=0.6, seed=2)),
+        ("wide slab", grown(7, 15, 3, lean=0.5, seed=3)),
+        ("tall", grown(4, 10, 7, lean=0.6, seed=4)),
+        ("leaning", grown(4, 12, 5, lean=0.95, seed=5)),
+        ("broad", grown(5, 14, 5, lean=0.6, seed=6)),
+        ("big", grown(5, 17, 7, lean=0.7, seed=7)),
+        ("two", pair(grown(4, 11, 5, lean=0.7, seed=8), grown(4, 8, 3, lean=0.6, seed=9))),
+        ("three", pair(pair(grown(4, 8, 3, lean=0.6, seed=10), grown(4, 10, 4, lean=0.7, seed=11)), grown(4, 7, 2, lean=0.5, seed=12))),
+    ]
+
+
+def round5(folder):
+    global ROCK3_TONES
+    ROCK3_TONES = dict(ROCK4_TONES, **NO_BLUE)
+    ms = models()
+    S = 8
+    cw, ch = 30, 24
+    cells = []
+    for i, (name, rows) in enumerate(ms):
+        g = our_grass(cw, ch, seed=20 + i)
+        w, h = len(rows[0]), len(rows)
+        lay(g, rock3(ROCK4_OURS, rows), (cw - w) // 2, (ch - h) // 2 + 1)
+        im = to_image(g, S)
+        label(im, name, 6, 4)
+        cells.append(im)
+    cols = 5
+    out = Image.new("RGB", (cols * (cw * S + 6) - 6, 2 * (ch * S + 6) - 6), (24, 28, 26))
+    for i, im in enumerate(cells):
+        out.paste(im, ((i % cols) * (cw * S + 6), (i // cols) * (ch * S + 6)))
+    out.save(os.path.join(folder, "rock5-models.png"))
+    # strewn in a stretch of meadow at the game's scale, enlarged four times
+    g = our_grass(160, 80, seed=31)
+    spots = [(8, 8), (44, 4), (84, 10), (122, 6), (20, 36), (62, 32), (100, 40), (136, 34), (34, 60), (86, 62)]
+    for (x, y), (name, rows) in zip(spots, ms):
+        lay(g, rock3(ROCK4_OURS, rows), x, y)
+    to_image(g, 4).save(os.path.join(folder, "rock5-meadow.png"))
+
+
 def main(drawing, folder):
     os.makedirs(folder, exist_ok=True)
-    round4(drawing, folder)
+    round5(folder)
 
 
 if __name__ == "__main__":
