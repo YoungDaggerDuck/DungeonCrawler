@@ -6,6 +6,8 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's lip of grass round a pond (decision 0098): leafy tufts hanging over the far bank and the sides, a middle way at
+  the near bank, no dark line nor darkening; the far bank's cobbles softer.
 - The owner's rocks (decision 0097), from their own drawing: ten lavender models, and the foot of every rock, stump and
   log a skirt of grass blades with a deep green down its sides, casting no shadow; the mossy stump's and log's moss redone.
 - Rare details painted into the grass (decision 0096): trios of daisies and buttercups, sprouts with a pink bud, flat

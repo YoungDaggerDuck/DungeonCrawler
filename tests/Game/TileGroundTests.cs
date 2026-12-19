@@ -129,26 +129,29 @@ public static class TileGroundTests
         uint Pixel(int x, int y) => painted.Pixels[y * painted.Width + x];
         Rgba At(int x, int y) => Rgba.Unpack(Pixel(x, y));
         var cobbles = sunk.Cobble.Select(c => c.Packed).ToHashSet();
+        static bool Earthy(Rgba c) => c.R > c.B + 25 && c.R >= c.G;
         // The far bank of the tiles (4..7, 1): a short face of cobbles, then a pale line where it meets the water (decision 0089).
         for (int x = 4 * TS + 4; x < 8 * TS - 4; x += 3)
         {
-            Check.That(Enumerable.Range(TS, 9).Any(y => cobbles.Contains(Pixel(x, y))), $"Along the far bank a face of cobbles shows (column {x}).");
+            // (a cobble, or one in the shade the lip casts on it, decision 0098)
+            Check.That(Enumerable.Range(TS, 12).Any(y => cobbles.Contains(Pixel(x, y)) || Earthy(At(x, y))), $"Along the far bank a face of cobbles shows (column {x}).");
             Check.That(Enumerable.Range(TS + 5, 6).Any(y => Pixel(x, y) == sunk.Line[0].Packed || Pixel(x, y) == sunk.Line[1].Packed), $"Under the face a line meets the water (column {x}).");
         }
         // The shore wanders: where the face begins is not one row all along the bank.
         var tops = new HashSet<int>();
-        for (int x = 4 * TS + 4; x < 8 * TS - 4; x++) tops.Add(Enumerable.Range(TS, TS).First(y => cobbles.Contains(Pixel(x, y))));
+        for (int x = 4 * TS + 4; x < 8 * TS - 4; x++) tops.Add(Enumerable.Range(TS, TS).First(y => cobbles.Contains(Pixel(x, y)) || Earthy(At(x, y))));
         Check.That(tops.Count >= 3, $"The far bank's edge wanders over a few rows, never a tile's straight edge ({tops.Count} rows).");
         // The water's middle is blue, its floor seen faintly in it; by a west bank the cobbles under the water make it warmer.
         Rgba middle = At(6 * TS + 8, 3 * TS + 8);
         Check.That(middle.B > middle.R + 40 && middle.B > middle.G, $"The water's middle is blue ({middle}).");
         int Warmth(Rgba c) => c.R - c.B;
         Check.That(Enumerable.Range(2 * TS + 4, 4).Max(x => Warmth(At(x, 3 * TS + 8))) > Warmth(At(2 * TS + 14, 3 * TS + 8)), "By a west bank the cobbles under the water show.");
-        // The near bank's deep green line: the tile (5, 5) has grass south of it.
-        Check.That(Enumerable.Range(6 * TS - 6, 6).Any(y => Pixel(5 * TS + 8, y) == sunk.Brink.Packed), "At the near bank a deep green line.");
-        // The bank darkens toward the water: above the far bank, a pixel or two from it, a darker step of green.
-        var steps = sunk.Bank.Select(c => c.Packed).ToHashSet();
-        Check.That(Enumerable.Range(4 * TS, 4 * TS).Count(x => Enumerable.Range(TS - 5, 6).Any(y => steps.Contains(Pixel(x, y)))) > TS, "The grass darkens toward the water.");
+        // The owner's lip (decision 0098): above the far bank the grass lightens into tufts of the lip's tones; at the near
+        // bank no dark line, the grass's own to the water (the tile (5, 5) has grass south of it).
+        var lip = sunk.Lip.Select(c => c.Packed).ToHashSet();
+        Check.That(Enumerable.Range(4 * TS, 4 * TS).Count(x => Enumerable.Range(TS - 5, 9).Any(y => lip.Contains(Pixel(x, y)))) > TS, "Over the far bank the grass ends in tufts of the lip.");
+        Check.That(Enumerable.Range(6 * TS - 6, 8).All(y => { Rgba c = At(5 * TS + 8, y); return !(c.G < 70 && c.G > c.B && c.G > c.R); }), "At the near bank no deep green line.");
+        Check.That(Enumerable.Range(TS, 9).Any(y => Pixel(5 * TS + 8, y) == sunk.Under[1].Packed) || Enumerable.Range(4 * TS, 4 * TS).Any(x => Enumerable.Range(TS, 9).Any(y => Pixel(x, y) == sunk.Under[1].Packed)), "Under a tuft over the far bank, its underside.");
         // The same pool elsewhere is drawn otherwise: its shore and its stones follow their place.
         PixelCanvas elsewhere = Painted([.. rows.Select(r => new string('^', 9) + r)]);
         int differ = 0;

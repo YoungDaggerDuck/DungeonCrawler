@@ -97,13 +97,17 @@ public static class TerrainLooks
                 // Sunk into the ground as a hole, by its tiles (decision 0088): stones over earth along its far bank.
                 Sunken = new SunkenLook
                 {
-                    Cobble = [Rgba.Hex("#2a1a14"), Rgba.Hex("#4a2e20"), Rgba.Hex("#6b442c"), Rgba.Hex("#8a5a36"), Rgba.Hex("#a8744a"), Rgba.Hex("#c69466")],
+                    // The cobbles' tones each halfway to their middle (decision 0098, the owner: "the dirt wall going down into
+                    // pond make a little less contrast to the 'grooves'"; they were #2a1a14 #4a2e20 #6b442c #8a5a36 #a8744a #c69466).
+                    Cobble = [Rgba.Hex("#5a3a25"), Rgba.Hex("#6a442b"), Rgba.Hex("#7a4f31"), Rgba.Hex("#8a5a36"), Rgba.Hex("#996740"), Rgba.Hex("#a8774e")],
                     Shallow = Rgba.Hex("#3a76b8"), Deep = Rgba.Hex("#16305e"),
                     Line = [Rgba.Hex("#d7eef2"), Rgba.Hex("#7fb7d0")], SideLight = Rgba.Hex("#a8d4e0"),
-                    Brink = Rgba.Hex("#1c3a24"), Ripple = Rgba.Hex("#9ccbe6"), Glint = Rgba.Hex("#e6f6ff"),
+                    Ripple = Rgba.Hex("#9ccbe6"), Glint = Rgba.Hex("#e6f6ff"),
                     Floor = Tiles.EarthGround,
                     Pebble = [Rgba.Hex("#4a4038"), Rgba.Hex("#6e6253"), Rgba.Hex("#958671"), Rgba.Hex("#b9ab92")],
-                    Bank = [Rgba.Hex("#3e7f2e"), Rgba.Hex("#356c27"), Rgba.Hex("#285a24")], BankLight = Rgba.Hex("#e3d3a0"),
+                    // The owner's lip of grass (decision 0098, tools/mockups/look_pond2.py, after their picture of 19 December).
+                    Lip = [Rgba.Hex("#9fc23c"), Rgba.Hex("#b2d444"), Rgba.Hex("#c4e650"), Rgba.Hex("#d8f466")],
+                    Under = [Rgba.Hex("#4f7a26"), Rgba.Hex("#36581e")], Speck = Rgba.Hex("#557f26"),
                 },
             },
         },

@@ -49,7 +49,8 @@ public sealed record WaterLook
 /// <summary>
 /// What a water sunk into the ground shows (decisions 0088 and 0089, TerrainPainter.Sunken.cs, after the owner's choice of
 /// the mock-ups): its far bank a face of cobbles above a pale line, the cobbles going on down under the water; its sides'
-/// cobbles going down likewise; a deep green line at its near bank; its body shallow to deep, its floor seen faintly.
+/// cobbles going down likewise; its body shallow to deep, its floor seen faintly; and round it the owner's lip of grass
+/// (decision 0098): leafy tufts hanging over the far bank and the sides, a middle way at the near bank.
 /// </summary>
 public sealed record SunkenLook
 {
@@ -66,9 +67,6 @@ public sealed record SunkenLook
     /// <summary>The pale line at the brink of a side.</summary>
     public required Rgba SideLight { get; init; }
 
-    /// <summary>The near bank's line, a deep green (the owner's word: dark, not pale).</summary>
-    public required Rgba Brink { get; init; }
-
     /// <summary>A ripple's light and a glint's.</summary>
     public required Rgba Ripple { get; init; }
     public required Rgba Glint { get; init; }
@@ -79,7 +77,12 @@ public sealed record SunkenLook
     /// <summary>A pebble on the floor, dark to light.</summary>
     public required Rgba[] Pebble { get; init; }
 
-    /// <summary>The bank's three steps darker toward the water, and the pale lip over the far bank's face.</summary>
-    public required Rgba[] Bank { get; init; }
-    public required Rgba BankLight { get; init; }
+    /// <summary>The grass's lip over the water (decision 0098): its tufts, lightening to their tips (four tones).</summary>
+    public required Rgba[] Lip { get; init; }
+
+    /// <summary>A tuft's underside in its own shade, then the darker under it on the far bank's face (two tones).</summary>
+    public required Rgba[] Under { get; init; }
+
+    /// <summary>A dark speck in the grass behind a gap between two tufts.</summary>
+    public required Rgba Speck { get; init; }
 }

@@ -8,12 +8,17 @@
 //   The far bank   shows a short face of cobbles, lit along their tops, above a pale broken line where it meets the
 //                  water; the cobbles go on down under the water, fading into its deep.
 //   The sides      show their cobbles going down under the water too, fading toward the middle, a pale line at the brink.
-//   The near bank  ends in a deep green line, with a little shade in the water under it.
+//   The near bank  ends in the grass itself, a little lighter toward the water, in small points (decision 0098).
 //   The water      is shallow blue at its edges and deep blue in the middle, its floor of our own earth and pebbles seen
 //                  faintly through it; level ripples, a glint here and there, a broad slanting shaft of light, and now and
 //                  then a rock sunk on the floor.
-// The bank round it darkens toward the water over a few pixels, in dithered steps, with a pale lip over the far bank's face
-// (ShoreBank, from TerrainPainter.Ground.cs). Everything is by its place in the world: no two ponds look alike.
+// Round it the grass ends in the owner's lip (decision 0098, after their picture, tools/mockups/look_pond2.py): tufts along
+// the shore, each lightening toward the water over the grass's last pixels and hanging over the edge by a pixel or two at
+// its point, a dark gap and a speck between two; under a tuft its dark green underside, and on the far bank's face the shade
+// it casts; the far bank's face is hung over from the grass above it alone. At the near bank a middle way: the grass's own
+// texture to the edge, a little lighter, its points a pixel. No darkening of the bank, no line at the near bank. The lip in
+// the bank is Lip (from ShoreBank, after TerrainPainter.Ground.cs paints a bank tile, and for the bank reaching in over a
+// water tile); over the water, WaterLip. Everything is by its place in the world: no two ponds look alike.
 //
 // A pixel depends on tiles two away and no further (TerrainPainter.Reads): the shore's wander is worked out for the tile
 // and the eight round it; the ring of tiles two away is taken by its tiles alone, which only the water's depth and the
@@ -159,7 +164,7 @@ public static partial class TerrainPainter
                     // The bank reaching in over the water: the bank's own ground, darkened at the brink as ShoreBank darkens it.
                     (int ox, int oy) = NearestBank(wet, lx, ly);
                     ushort bank = a.Wall(tx + ox, ty + oy) == Tiles.None ? a.Ground(tx + ox, ty + oy) : Tiles.None;
-                    pixels[at] = ShoreShade(sunk, BankAt(a, tx + ox, ty + oy, wx, wy), 1, water, x, y, wx, wy);
+                    pixels[at] = Lip(sunk, BankAt(a, tx + ox, ty + oy, wx, wy), Grassy(bank), water, x, y, wx, wy);
                     what[ly * whatStride + lx] = bank == Tiles.None ? NotGround : TerrainLooks.Material(bank);
                     continue;
                 }
@@ -205,9 +210,6 @@ public static partial class TerrainPainter
                         colour = Rgba.Lerp(stone, colour, 38 + 218 * Faded(side, SideRows) / 256);
                         body = false;
                     }
-                    // The near bank's deep green line, and a little shade under it.
-                    if (down <= 1) { colour = sunk.Brink; body = false; }
-                    else if (down <= 3) colour = colour.Scaled(205, 205, 205);
 
                     // Level ripples a few pixels long, wavering; a glint; a broad slanting shaft of light.
                     if (toBank[here] > 12 && wy % 3 == 0)
@@ -223,6 +225,7 @@ public static partial class TerrainPainter
                         colour = colour.Scaled(lift, lift, lift);
                     }
                 }
+                if (WaterLip(a, sunk, tx, wx, wy, up, down, west, east, ref colour)) body = false;
                 pixels[at] = colour.Packed;
                 what[ly * whatStride + lx] = body ? material : (ushort)(material | Shaded);
             }
@@ -333,42 +336,118 @@ public static partial class TerrainPainter
         return c[3];
     }
 
-    // A pixel of bank near the water: darker toward it over six pixels in dithered steps, then the darkest a pixel from
-    // the brink; and over the far bank's face (water straight below), a pale lip. `x` and `y` are its place in the five by
-    // five, whose water pixels are known; `least` is the nearest it can be to water, in pixels.
-    static uint ShoreShade(SunkenLook sunk, uint ground, int least, ReadOnlySpan<bool> water, int x, int y, int wx, int wy)
-    {
-        if (y + 1 < Span && water[(y + 1) * Span + x]) return Rgba.Lerp(Rgba.Unpack(ground), sunk.BankLight, 128).Packed;
-        int near = 99;
-        for (int dy = -6; dy <= 6; dy++)
-            for (int dx = -6; dx <= 6; dx++)
-            {
-                int nx = x + dx, ny = y + dy;
-                if (nx < 0 || ny < 0 || nx >= Span || ny >= Span || !water[ny * Span + nx]) continue;
-                near = Math.Min(near, Root[Math.Min(Root.Length - 1, 4 * (dx * dx + dy * dy))] / 8);
-            }
-        int d = Math.Max(least, near) + 1;
-        if (d >= 7) return ground;
-        // Three dithered steps over six pixels, as pixel art darkens: the step is t · 3, its fraction dithered into the next.
-        int t = (6 - (d - 1)) * 256 / 6, step = t * 3;
-        int k = step >> 8, fraction = step & 0xFF;
-        if (Bayer(wx, wy) * 16 + 8 < fraction) k++;
-        return k switch
-        {
-            0 => ground,
-            1 => Rgba.Lerp(Rgba.Unpack(ground), sunk.Bank[0], 154).Packed,
-            2 => sunk.Bank[1].Packed,
-            _ => sunk.Bank[2].Packed,
-        };
-    }
-
-    static readonly int[] BayerFour = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-
-    static int Bayer(int wx, int wy) => BayerFour[(wy & 3) * 4 + (wx & 3)];
+    // The grounds the lip is grass on: a pond's bank of anything else (earth, a wall) ends plainly.
+    static bool Grassy(ushort ground) => ground == Tiles.Grass || ground == Tiles.SkyGrass || ground == Tiles.SkyDarkGrass;
 
     /// <summary>
-    /// A tile of bank beside sunken water (from TerrainPainter.Ground.cs, after it is painted): its pixels near the water
-    /// darkened toward it, and a pale lip over the far bank's face. Nothing if no tile round it is sunken water.
+    /// A tuft of the lip at a place along the shore (`along` runs with it; `salt` is the shore's side): tufts three to six
+    /// pixels wide in cells of six, the rest of a cell a gap. Its strength there in 256ths (256 at a tuft's middle, 0 in a
+    /// gap), how many pixels of the grass lighten into it, and how many of the water it hangs over; at the near bank smaller.
+    /// </summary>
+    static int TuftAt(int along, int salt, bool near, out int light, out int hang)
+    {
+        int cell = FloorDiv(along, 6), at = along - cell * 6;
+        int w = 3 + Hash.Below(cell, salt, 0x5E0, 4), start = Hash.Below(cell, salt, 0x5E1, 7 - w);
+        int p = 0;
+        if (at >= start && at < start + w)
+        {
+            int twice = 2 * (at - start) - (w - 1);
+            p = 256 - 256 * Math.Abs(twice) / Math.Max(1, w - 1);
+        }
+        light = near ? 1 + (p + 128) / 256 : 1 + (2 * p + 128) / 256;
+        hang = near ? (14 * p / 10 + 128) / 256 : (22 * p / 10 + 128) / 256;
+        return p;
+    }
+
+    // The sides of a shore, by which way the water lies from the grass, each its own salt: far (water below the grass),
+    // near (water above), west (the grass west of the water) and east.
+    const int LipFar = 3, LipNear = 5, LipWest = 7, LipEast = 9;
+
+    // How many pixels from (x, y) of the five by five, stepping by (dx, dy), to the first that is water, at most `most`: 99 if none.
+    static int ToWater(ReadOnlySpan<bool> water, int x, int y, int dx, int dy, int most)
+    {
+        for (int k = 1; k <= most; k++)
+        {
+            int nx = x + dx * k, ny = y + dy * k;
+            if (nx < 0 || ny < 0 || nx >= Span || ny >= Span) return 99;
+            if (water[ny * Span + nx]) return k;
+        }
+        return 99;
+    }
+
+    /// <summary>
+    /// A pixel of bank near the water (`x` and `y` its place in the five by five, whose water pixels are known): where it is
+    /// grass within four pixels of the water, the lip's root, its tuft lightening toward the water, or between two tufts a
+    /// dark gap at the edge and a speck behind it; at the near bank a quarter of the way to the lip's tones, the gaps a touch
+    /// darker. Else the ground as it is.
+    /// </summary>
+    static uint Lip(SunkenLook sunk, uint ground, bool grassy, ReadOnlySpan<bool> water, int x, int y, int wx, int wy)
+    {
+        if (!grassy) return ground;
+        int k = 99, side = 0;
+        foreach ((int dx, int dy, int s) in (ReadOnlySpan<(int, int, int)>)[(0, 1, LipFar), (1, 0, LipWest), (-1, 0, LipEast), (0, -1, LipNear)])
+        {
+            int d = ToWater(water, x, y, dx, dy, 4);
+            if (d < k) (k, side) = (d, s);
+        }
+        if (k > 4) return ground;
+        bool near = side == LipNear;
+        int p = TuftAt(side == LipFar || near ? wx : wy, side, near, out int light, out _);
+        Rgba g = Rgba.Unpack(ground);
+        if (p < 64)
+        {
+            if (k == 1) return near ? g.Scaled(230, 230, 230).Packed : sunk.Under[0].Packed;
+            if (k == 3 && !near && Hash.Below(wx, wy, 0x5E2, 10) < 6) return sunk.Speck.Packed;
+            return ground;
+        }
+        if (k > light) return ground;
+        Rgba tone = sunk.Lip[Math.Min(3, light - k + 1)];
+        if (p > 154 && Hash.Below(wx, wy, 0x5E3, 4) == 0) tone = sunk.Lip[3];
+        return (near ? Rgba.Lerp(g, tone, 64) : tone).Packed;
+    }
+
+    /// <summary>
+    /// The lip over a pixel of water (`up`, `down`, `west`, `east` the pixels to the first bank each way, as Run counts):
+    /// from the nearest grass within six pixels, its tufts' points, their underside, and the shade they cast down the far
+    /// bank's face or on the water. The far bank's face is hung over from above alone. True if it changed the colour.
+    /// </summary>
+    static bool WaterLip(in Around a, SunkenLook sunk, int tx, int wx, int wy, int up, int down, int west, int east, ref Rgba colour)
+    {
+        int k = 99, side = 0;
+        if (up <= FaceRows) (k, side) = (up, LipFar);
+        else
+            foreach ((int d, int s) in (ReadOnlySpan<(int, int)>)[(up, LipFar), (west, LipWest), (east, LipEast), (down, LipNear)])
+                if (d < k) (k, side) = (d, s);
+        if (k > 6) return false;
+        // The bank the lip hangs from must be grass: the first pixel of bank that way, and its tile, or (where the bank
+        // reaches in over a water tile) the tile of bank past it.
+        int sx = side == LipWest ? -1 : side == LipEast ? 1 : 0, sy = side == LipFar ? -1 : side == LipNear ? 1 : 0;
+        int bx = wx + sx * k, by = wy + sy * k;
+        int btx = FloorDiv(bx, TS), bty = FloorDiv(by, TS);
+        if (IsSunken(a, btx, bty)) (btx, bty) = (btx + sx, bty + sy);
+        ushort bank = a.Wall(btx, bty) == Tiles.None ? a.Ground(btx, bty) : Tiles.None;
+        if (!Grassy(bank)) return false;
+        bool near = side == LipNear;
+        int p = TuftAt(side == LipFar || near ? wx : wy, side, near, out _, out int hang), at = k - 1;
+        if (at < hang)
+        {
+            Rgba tip = sunk.Lip[at == hang - 1 ? 3 : 2];
+            colour = near ? Rgba.Lerp(Rgba.Unpack(BankAt(a, btx, bty, bx, by)), tip, 64) : tip;
+            return true;
+        }
+        if (at == hang)
+        {
+            colour = side == LipFar ? sunk.Under[1] : near ? colour.Scaled(225, 225, 225) : p > 0 || hang == 0 ? sunk.Under[0] : colour;
+            return true;
+        }
+        if (side == LipFar && at <= hang + 2) { colour = colour.Scaled(at == hang + 1 ? 115 : 184, at == hang + 1 ? 115 : 184, at == hang + 1 ? 115 : 184); return true; }
+        if ((side == LipWest || side == LipEast) && at == hang + 1) { colour = colour.Scaled(192, 192, 192); return true; }
+        return false;
+    }
+
+    /// <summary>
+    /// A tile of bank beside sunken water (from TerrainPainter.Ground.cs, after it is painted): its grass's lip (Lip).
+    /// Nothing if no tile round it is sunken water, or it is no grass.
     /// </summary>
     static void ShoreBank(in Around a, int tx, int ty, Span<uint> pixels, int stride)
     {
@@ -378,6 +457,8 @@ public static partial class TerrainPainter
             for (int ox = -1; ox <= 1 && sunk == null; ox++)
                 if (IsSunken(a, tx + ox, ty + oy)) sunk = TerrainLooks.Ground(a.Ground(tx + ox, ty + oy)).Water!.Sunken;
         if (sunk == null) return;
+        bool grassy = Grassy(a.Ground(tx, ty));
+        if (!grassy) return;
         Span<bool> wet = stackalloc bool[25];
         WetTiles(a, tx, ty, wet);
         bool[] water = WetBuffer.Value!;
@@ -392,7 +473,7 @@ public static partial class TerrainPainter
             for (int lx = 0; lx < TS; lx++)
             {
                 int at = ly * stride + lx;
-                pixels[at] = ShoreShade(sunk, pixels[at], 0, water, 2 * TS + lx, 2 * TS + ly, tx * TS + lx, ty * TS + ly);
+                pixels[at] = Lip(sunk, pixels[at], grassy, water, 2 * TS + lx, 2 * TS + ly, tx * TS + lx, ty * TS + ly);
             }
     }
 
