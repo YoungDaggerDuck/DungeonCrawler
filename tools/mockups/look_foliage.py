@@ -697,9 +697,12 @@ def cast(t):
     lit = np.zeros((CH, CW), dtype=bool)
     on = t.obj.on
     feet = feet_of(on)
+    reach = getattr(t, "cast_reach", None)
     for x, f in feet.items():
         col = np.nonzero(on[:, x])[0]
         for H in range(0, f - int(col.min()) + 1):
+            if reach is not None and H > reach:
+                break
             if not on[f - H, x] and H > 0:
                 continue
             sx, sy = int(round(x + 0.6 * H + 0.5)), int(round(f + 1 + 0.32 * H))

@@ -719,7 +719,7 @@ def zoom(things, folder, name):
     for i, t in enumerate(things):
         x, y = (i % cols) * cw * 8 + 8, (i // cols) * ch * 8 + 6
         number = getattr(t, 'number', i + 1)
-        label = f"{t.name}" if isinstance(number, str) else f"{number} {t.name}"
+        label = f"{number}" if isinstance(number, str) else f"{number} {t.name}"
         draw.text((x + 2, y + 2), label, fill=(10, 30, 14), font=font)
         draw.text((x, y), label, fill=(250, 248, 236), font=font)
     im.save(path)

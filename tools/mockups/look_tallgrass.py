@@ -336,6 +336,117 @@ def patches(things_by_way, folder, name):
     im.save(path)
 
 
+# ------------------------------------------------------------------------------------------------------------ round 2
+# The owner's five (19 December 2026, 15:49: "I like 20 (around ponds/water) and 1 and 2 elsewhere - and where it makes
+# sense 12 and 13 - make them all blend better into the grass though! … even better and cleaner with the grass below!").
+# A blade grows out of the meadow's own grass: its root is the ground's own tones, and its colour comes in only toward its
+# tip; each row a single pixel, stepping at most one aside, so a blade is a clean line; nothing laid at its foot.
+
+G = list(f.GROUND) + [hexc("#a8d866")]  # the meadow's ground, dark to light, and a lit tip
+
+
+def clean_blade(cv, x0, y0, tall, lean, bend, layer, high=None, split=0.6):
+    """A blade a pixel a row from its root up: the ground's greens below `split` of its height, `high` above if given."""
+    x_prev = None
+    for i in range(int(round(tall)) + 1):
+        t = i / max(1, tall)
+        x = int(round(x0 + lean * t + bend * t * t))
+        if x_prev is not None and abs(x - x_prev) > 1:
+            x = x_prev + (1 if x > x_prev else -1)
+        x_prev = x
+        toward = (lean + bend) < -0.5
+        # by layer, from root to tip: the blades behind dip into the tuft's shaded core (the ground's darkest green) half
+        # way up, those between rise from the ground's own green to a lighter one, those in front are lit, and only they
+        # touch the lightest at their very tips; a blade leaning toward the light a step lighter, but for those behind
+        if layer == 0:
+            k = 1 if t < 0.25 else 0 if t < 0.6 else 1
+        elif layer == 1:
+            k = 2 if t < 0.6 else 3
+        else:
+            k = 2 if t < 0.25 else 3 if t < 0.7 else 4
+            if t > 0.92:
+                k = 5
+        if toward and layer > 0 and 0.25 <= t <= 0.92:
+            k += 1
+        ramp = high if (high is not None and t >= split) else G
+        cv.put(x, y0 - i, ramp[max(0, min(len(ramp) - 1, k))])
+    return x_prev, y0 - int(round(tall))
+
+
+def clean_fan(cv, seed, count, tall, spread, droop, high=None, split=0.6, base_w=5, picks=None):
+    blades = []
+    for k in range(count):
+        u = (k / max(1, count - 1)) * 2 - 1 if count > 1 else 0
+        u += (h(seed, k, 1) - 0.5) * 0.3
+        x0 = CX + u * base_w / 2
+        t = tall * (1 - 0.4 * abs(u) ** 1.5) * (0.8 + 0.32 * h(seed, k, 3))
+        lean = u * spread
+        bend = u * droop * t + (h(seed, k, 4) - 0.5)
+        layer = 0 if h(seed, k, 5) < 0.34 else 1 if h(seed, k, 5) < 0.67 else 2
+        blades.append((layer, x0, t, lean, bend, k))
+    for layer, x0, t, lean, bend, k in sorted(blades):
+        mine = high if (picks is None or picks(k)) else None
+        clean_blade(cv, x0, FOOT, t, lean, bend, layer, high=mine, split=split)
+
+
+def refined():
+    out = []
+
+    def make(name, fn):
+        t = Thing(name)
+        fn(t.obj, 300 + len(out) * 17 + VARIANT * 1001)
+        t.body = t.obj.on.copy()
+        t.cast_reach = 3  # grass is seen through: only its lowest pixels cast, a soft shade at its foot
+        out.append(t)
+
+    blue = hramp(172, 0.38, 0.30, 0.84, n=6)
+    rust = hramp(16, 0.62, 0.30, 0.70, n=6)
+    cream = hramp(70, 0.30, 0.45, 0.93, n=6)
+    make("meadow-tuft", lambda cv, s: clean_fan(cv, s, 9, 11, 3.5, 0.12))
+    make("short-dense", lambda cv, s: clean_fan(cv, s, 12, 7, 3.2, 0.06, base_w=7))
+    make("blue-fescue", lambda cv, s: clean_fan(cv, s, 13, 8, 4.0, 0.3, high=blue, split=0.35, base_w=3))
+    make("red-tipped", lambda cv, s: clean_fan(cv, s, 10, 11, 3.5, 0.15, high=rust, split=0.65))
+    make("variegated", lambda cv, s: clean_fan(cv, s, 11, 11, 3.8, 0.2, high=cream, split=0.45, picks=lambda k: k % 3 == 1))
+    return out
+
+
+def round2(folder):
+    """The owner's five before and after, close; and the new ones in patches of three at game size, the variegated by a pond."""
+    global VARIANT
+    VARIANT = 0
+    before = {t.name: t for t in tufts()}
+    names = ["meadow-tuft", "short-dense", "blue-fescue", "red-tipped", "variegated"]
+    numbers = {"meadow-tuft": 1, "short-dense": 2, "blue-fescue": 12, "red-tipped": 13, "variegated": 20}
+    ways = []
+    for v in range(3):
+        VARIANT = v
+        ways.append(refined())
+    VARIANT = 0
+    after = ways[0]
+    row = []
+    for n in names:
+        b = before[n]
+        b.number = f"{numbers[n]} before"
+        row.append(b)
+    for t in after:
+        t.number = f"{numbers[t.name]} new"
+        row.append(t)
+    fl.zoom(row, folder, "grass-round2-close")
+    # patches of three at game size; and the variegated along a pond's edge
+    cols, cw, ch = 5, 3 * f.TILE + 8, 2 * f.TILE + 12
+    img = f.grassed(cols * cw, ch)
+    spots = [(0, 1), (1, 1), (2, 0)]
+    for i in range(5):
+        for j, (tx, ty) in enumerate(sorted(spots, key=lambda p: p[1])):
+            t = ways[j % 3][i]
+            f.lay(img, t, i * cw + 4 + tx * f.TILE - f.TILE_X, 4 + ty * f.TILE - f.TILE_Y + 8, None)
+    f.save(img, 5, os.path.join(folder, "grass-round2-meadow.png"))
+
+
+def plain_name(t):
+    return t.name
+
+
 def main(folder):
     global VARIANT
     os.makedirs(folder, exist_ok=True)
@@ -349,7 +460,8 @@ def main(folder):
         t.number = i + 1
     fl.zoom(things, folder, "grass-close")
     patches(ways, folder, "grass-meadow")
-    print(f"look_tallgrass: {len(things)} tufts")
+    round2(folder)
+    print(f"look_tallgrass: {len(things)} tufts, and the owner's five again")
 
 
 if __name__ == "__main__":
