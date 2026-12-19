@@ -623,6 +623,22 @@ def species():
         cv.put(CX - 2, cy - 2, WHITE)
 
     make("wishpuff", wishpuff, stem_top=FOOT - 8)
+
+    # 21, 22: the starbloom smaller, for the owner to set beside it (19 December 2026, 15:25: "For the white flowers, can we
+    # try making a smaller variant of them as well? Just so I can compare"): its petals shorter and narrower, its heart
+    # smaller, its stalk shorter, its leaves a little smaller.
+    def smaller_star(length, width, heart_r, lift, glint):
+        def draw(cv):
+            b = Bloom()
+            cy = FOOT - lift
+            star_petals(b, CX, cy, 5, length, width, hramp(228, 0.32, 0.45, 0.97, lean=18), kind="lens")
+            heart(b, CX, cy, heart_r, gold)
+            b.onto(cv)
+            cv.put(CX - glint, cy - glint + 1, WHITE)
+        return draw
+
+    make("starbloom-medium", smaller_star(6.6, 4.3, 1.9, 11, 3), stem_top=FOOT - 10, leaves=((0.05, -1, 7, 26), (0.2, 1, 6, 36)))
+    make("starbloom-small", smaller_star(5.2, 3.6, 1.5, 9, 2), stem_top=FOOT - 8, leaves=((0.05, -1, 6, 26), (0.25, 1, 5, 38)))
     return out
 
 
@@ -698,7 +714,8 @@ def zoom(things, folder, name):
         font = ImageFont.load_default()
     for i, t in enumerate(things):
         x, y = (i % cols) * cw * 8 + 8, (i // cols) * ch * 8 + 6
-        label = f"{getattr(t, 'number', i + 1)} {t.name}"
+        number = getattr(t, 'number', i + 1)
+        label = f"{t.name}" if isinstance(number, str) else f"{number} {t.name}"
         draw.text((x + 2, y + 2), label, fill=(10, 30, 14), font=font)
         draw.text((x, y), label, fill=(250, 248, 236), font=font)
     im.save(path)
@@ -707,6 +724,33 @@ def zoom(things, folder, name):
 # The owner's choice of the twenty (19 December 2026, 14:45): "of these, i like: 3 6 8 9 10 12 15 18", and "Remove the
 # weird flying particles around them!" (the glints off the blooms are gone from every species).
 CHOSEN = [3, 6, 8, 9, 10, 12, 15, 18]
+
+
+def sizes(folder):
+    """The starbloom at its three sizes: close, each labelled, and a patch of five of each on the meadow at game size, each
+    flower of a patch drawn a way of its own as the game's are."""
+    global VARIANT
+    names = ["starbloom", "starbloom-medium", "starbloom-small"]
+    ways = []
+    for v in range(4):
+        VARIANT = v
+        made = {t.name: t for t in species()}
+        ways.append([made[n] for n in names])
+    VARIANT = 0
+    for i, t in enumerate(ways[0]):
+        t.number = ["now", "medium", "small"][i]
+    zoom(ways[0], folder, "starbloom-sizes")
+    # a patch of five of each, two tiles apart from the next patch, on grass
+    W, H = 3 * 5 * f.TILE, 4 * f.TILE
+    img = f.grassed(W, H)
+    spots = [(0, 0), (1, 0), (2, 1), (0, 1), (1, 2)]
+    for k in range(3):
+        for j, (tx, ty) in enumerate(sorted(spots, key=lambda p: p[1])):
+            t = ways[(j + k) % 4][k]
+            ox = k * 5 * f.TILE + (tx + 1) * f.TILE - f.TILE_X
+            oy = ty * f.TILE - f.TILE_Y + f.TILE // 2
+            f.lay(img, t, ox, oy, None)
+    f.save(img, 6, os.path.join(folder, "starbloom-patches.png"))
 
 
 def main(folder):
@@ -718,6 +762,7 @@ def main(folder):
     things = [every[n - 1] for n in CHOSEN]
     zoom(things, folder, "zoom")
     sheet(things, folder, "flowers")
+    sizes(folder)
     sheet(things, folder, "flowers-dark", dark=True)
     print(f"look_flowers: {len(things)} species")
 
