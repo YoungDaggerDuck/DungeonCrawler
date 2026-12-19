@@ -467,12 +467,12 @@ def round3(drawing, folder):
 # and lavender down its middle, a ridge of pale light and a band of plum and dark below; a skirt of thin blades, pale
 # and dark, with a dark leg at each side.
 ROCK4 = [
-    ".....rrr.......",
-    "....r132r......",
-    "...r233322r....",
-    "...r133322r....",
-    "..rp2222222r...",
-    "..Rpf33333fpR..",
+    ".....eee.......",
+    "....e132e......",
+    "...e233322e....",
+    "...e133322e....",
+    "..ep2222222e...",
+    "..epf33333fpe..",
     ".rRPP555555kR..",
     "dRRkPpkkkPprR..",
     "dRLkkkrrkkLLd..",
@@ -525,7 +525,10 @@ def round4(drawing, folder):
 # becomes a mauve-grey and the lit corner a warm pale grey; then more shapes grown by the drawing's own grammar, row by row
 # from the top: a top edge; the top, lit on its left, lavender down its middle, mauve-grey to its right; a band of
 # lavender closed in plum; the ridge of pale pink; a row of plum and dark; the skirt of blades.
-NO_BLUE = {"1": "#c6bac8", "2": "#867a8c"}
+NO_BLUE = {"1": "#c6bac8", "2": "#867a8c", "e": "#6f6476"}
+# (21:15, the owner: "The dark green edge around top edges of the rock not needed. This is anything is a slightly darker
+# grey/rock-color." So the edge above the ridge is the rock's own, a step under its side; the deep green is kept from the
+# ridge down, where the grass stands in its shade.)
 
 
 def grown(top, bottom, height, lean=0.5, seed=0, ridge=True):
@@ -548,10 +551,10 @@ def grown(top, bottom, height, lean=0.5, seed=0, ridge=True):
         row = ["."] * W
         if y == 0:
             for x in range(l + 1, r):
-                row[x] = "r"
+                row[x] = "e"
         else:
-            row[l] = "R" if y >= n - 2 else "r"
-            row[r] = "R" if y >= n - 2 else "r"
+            row[l] = "e"
+            row[r] = "e"
             inside = list(range(l + 1, r))
             for i, x in enumerate(inside):
                 k = len(inside)
