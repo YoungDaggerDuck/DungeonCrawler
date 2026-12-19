@@ -290,7 +290,7 @@ public static partial class TerrainPainter
                 for (int lx = 0; lx < TS; lx++)
                 {
                     int px = tx * TS + lx, py = ty * TS + ly;
-                    pixels[ly * stride + lx] = plain.Bare > 0 && Earth(a, plain, ownTexture, px, py) is { } earth ? earth : GroundColour(plain, ownTexture, px, py);
+                    pixels[ly * stride + lx] = plain.Bare > 0 && Earth(a, plain, ownTexture, px, py) is { } earth ? earth : GroundColour(plain, ownTexture, px, py, a.Seed);
                     what[ly * whatStride + lx] = ownMaterial;
                 }
             }
@@ -311,7 +311,7 @@ public static partial class TerrainPainter
                         GroundLook overLook = TerrainLooks.Ground(over);
                         bool rim = (lx > 0 && LappedBy(a, tx, ty, lx - 1, ly) != over) || (lx < TS - 1 && LappedBy(a, tx, ty, lx + 1, ly) != over)
                             || (ly > 0 && LappedBy(a, tx, ty, lx, ly - 1) != over) || (ly < TS - 1 && LappedBy(a, tx, ty, lx, ly + 1) != over);
-                        pixels[at] = rim ? Pack(overLook.Tile!.Ramp[0]) : GroundColour(overLook, TerrainLooks.Texture(over), wx, wy);
+                        pixels[at] = rim ? Pack(overLook.Tile!.Ramp[0]) : GroundColour(overLook, TerrainLooks.Texture(over), wx, wy, a.Seed);
                         what[ly * whatStride + lx] = rim ? (ushort)(TerrainLooks.Material(over) | Shaded) : TerrainLooks.Material(over);
                         continue;
                     }
@@ -344,7 +344,7 @@ public static partial class TerrainPainter
                             }
                         // Further in than the weighing tells apart, the water is as far out as its nearest tile of bank.
                         if (round >= 44 && own == roundWater && Shore(a, tx, ty, lx, ly) is var far) round = far == int.MaxValue ? far : Math.Max(round, far - bulge);
-                        pixels[at] = WaterColour(pool, pool.Water!, TerrainLooks.Material(roundWater), round, north4, below, wx, wy, out bool body);
+                        pixels[at] = WaterColour(pool, pool.Water!, TerrainLooks.Material(roundWater), round, north4, below, wx, wy, a.Seed, out bool body);
                         what[ly * whatStride + lx] = body ? TerrainLooks.Material(roundWater) : (ushort)(TerrainLooks.Material(roundWater) | Shaded);
                         continue;
                     }
@@ -355,7 +355,7 @@ public static partial class TerrainPainter
                         ushort bankTexture = TerrainLooks.Texture(bank);
                         bool tip = over.Fringe && round > -BladeTip - Teeth(wx, wy, tx, ty, 0, 1);
                         pixels[at] = tip ? Pack(over.Edge)
-                            : over.Bare > 0 && Earth(a, over, bankTexture, wx, wy) is { } bare ? bare : GroundColour(over, bankTexture, wx, wy);
+                            : over.Bare > 0 && Earth(a, over, bankTexture, wx, wy) is { } bare ? bare : GroundColour(over, bankTexture, wx, wy, a.Seed);
                         what[ly * whatStride + lx] = tip ? (ushort)(TerrainLooks.Material(bank) | Shaded) : TerrainLooks.Material(bank);
                         continue;
                     }
@@ -413,7 +413,7 @@ public static partial class TerrainPainter
                         int shore = Shore(a, tx, ty, lx, ly);
                         int @out = shore == int.MaxValue ? int.MaxValue : shore - bulge;
                         int below = northBank == null ? int.MaxValue : (2 * ly + 1) * 4 - bulge;
-                        pixels[at] = WaterColour(look, water, material, @out, northBank, below, wx, wy, out bool body);
+                        pixels[at] = WaterColour(look, water, material, @out, northBank, below, wx, wy, a.Seed, out bool body);
                         what[ly * whatStride + lx] = body ? material : (ushort)(material | Shaded);
                         continue;
                     }
@@ -433,7 +433,7 @@ public static partial class TerrainPainter
                 // In the shade of blades that hang over this ground (water has its own line there).
                 if (material == own && bladeShade > dark && water == null) dark = bladeShade;
                 pixels[at] = dark != 0 ? Pack(dark == 1 ? look.Edge : dark == 2 ? look.Shadow : look.DeepShadow)
-                    : look.Bare > 0 && Earth(a, look, texture, wx, wy) is { } earth ? earth : GroundColour(look, texture, wx, wy);
+                    : look.Bare > 0 && Earth(a, look, texture, wx, wy) is { } earth ? earth : GroundColour(look, texture, wx, wy, a.Seed);
                 what[ly * whatStride + lx] = dark != 0 ? (ushort)(material | Shaded) : material;
             }
         }
@@ -477,10 +477,11 @@ public static partial class TerrainPainter
     // Plain ground: a body tone, a tone darker in the patches that drift across it, and a grain of single
     // pixels a tone lighter and a tone darker strewn over both; for grass, long soft swaths a tone either way under the
     // patches, and blades two pixels high, lit at the tip. The kind is the material (TerrainLooks.Material).
-    static uint GroundColour(GroundLook look, ushort kind, int wx, int wy)
+    // `seed` is the world's (Around.Seed), for what a tile lays afresh in every world (decision 0094).
+    static uint GroundColour(GroundLook look, ushort kind, int wx, int wy, int seed)
     {
         // A ground drawn as a tile (decision 0088): the tile's design, and nothing else.
-        if (look.Tile is { } tile) return tile.At(wx, wy);
+        if (look.Tile is { } tile) return tile.At(wx, wy, seed);
         int body = 2;
         if (look.Patches > 0)
         {

@@ -146,6 +146,29 @@ public static class TerrainLooks
         TileStyle.Motifs => new TileLook { Style = TileStyle.Motifs, Ramp = [Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5], Palette.Meadow[6]], Salt = 0x6A56, Specks = 2, Lies = 0 },
         // Dense blades woven in four cool greens, as the owner's second picture of grass on earth.
         TileStyle.Weave => new TileLook { Style = TileStyle.Weave, Ramp = [Rgba.Hex("#2c5a40"), Rgba.Hex("#3a6e4f"), Rgba.Hex("#46805b"), Rgba.Hex("#55956a"), Rgba.Hex("#64a576")], Salt = 0x6A57 },
+        // The owner's grass (decision 0094), rebuilt from their licensed picture (docs/art/licensed/02-grass.jpg) by
+        // tools/mockups/look_grass4.py: its light tile and its dark, five tones each, and the meadow's own earth in patches.
+        TileStyle.Drawn => new TileLook
+        {
+            Style = TileStyle.Drawn, Salt = 0x6A58, Lies = 0, Designs = 4,
+            Ramp = [Rgba.Hex("#88a82c"), Rgba.Hex("#98b937"), Rgba.Hex("#a9c93f"), Rgba.Hex("#bdda49"), Rgba.Hex("#d4f05b")],
+            Rows =
+            [
+                "1122022042020242", "4324042024022203", "2222422224222024", "2201422102243024",
+                "2430224020224122", "2240222042214122", "2142222242432102", "4222242402242023",
+                "3224234230141024", "2013420142111114", "2201201221014322", "2102222422202342",
+                "2432434222202422", "1242242222422420", "0142141102241034", "0120112020130241",
+            ],
+            DarkRamp = [Rgba.Hex("#5f842a"), Rgba.Hex("#6b9132"), Rgba.Hex("#739b30"), Rgba.Hex("#83ad3a"), Rgba.Hex("#92bd46")],
+            DarkRows =
+            [
+                "4024202432243222", "4222102430124301", "2011222211114322", "2201424212012224",
+                "3202242223204322", "2242241012332432", "0124201432332431", "1014014322321430",
+                "3202014322231220", "2401110233131321", "1424201432220100", "1222201223311110",
+                "1420242432321120", "3221024221330140", "3242114212430331", "0124012233221434",
+            ],
+            EarthRamp = Palette.Earth,
+        },
         _ => new TileLook { Ramp = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5]], Salt = 0x6A55 },
     };
 

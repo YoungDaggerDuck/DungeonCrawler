@@ -44,15 +44,23 @@ public static class MeadowLightTests
         World world = Field(Wide, High, (_, _) => '^').ToWorld();
         var ground = new PixelCanvas(Wide * TS, High * TS);
         TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, Wide - 1, High - 1);
+        // Over blocks of eight by eight, as the lab measures (decision 0094): a pool of light is broader than a blade, and
+        // grass woven of bright and dark blades would read as uneven light pixel by pixel.
         double Ratio(bool clouds, double clock)
         {
             var seen = new List<double>();
-            for (int y = 0; y < High * TS; y += 2)
-                for (int x = 0; x < Wide * TS; x += 2)
+            for (int by = 0; by < High * TS; by += 8)
+                for (int bx = 0; bx < Wide * TS; bx += 8)
                 {
-                    Rgba c = ground.GetPixel(x, y);
-                    (float r, float g, float b) = clouds ? Daylight.At(Daylight.Deep, x / TS, y / TS, clock) : (Daylight.Sun.R / 255f, Daylight.Sun.G / 255f, Daylight.Sun.B / 255f);
-                    seen.Add(Brightness(c.R * r, c.G * g, c.B * b));
+                    double sum = 0;
+                    for (int y = by; y < by + 8; y++)
+                        for (int x = bx; x < bx + 8; x++)
+                        {
+                            Rgba c = ground.GetPixel(x, y);
+                            (float r, float g, float b) = clouds ? Daylight.At(Daylight.Deep, x / TS, y / TS, clock) : (Daylight.Sun.R / 255f, Daylight.Sun.G / 255f, Daylight.Sun.B / 255f);
+                            sum += Brightness(c.R * r, c.G * g, c.B * b);
+                        }
+                    seen.Add(sum / 64);
                 }
             seen.Sort();
             return seen[seen.Count * 9 / 10] / seen[seen.Count / 10];

@@ -54,6 +54,80 @@ public static class TileGroundTests
     }
 
     [Test]
+    public static void TheOwnersGrassHasDarkerAreasAndPatchesOfEarth()
+    {
+        // Decision 0094: the owner's grass with areas of darker grass and patches of bare earth, decided at tiles'
+        // corners. Over a broad stretch both are there, in shares that leave the grass the meadow's, every patch of earth
+        // at least a tile across, and no dark corner alone (a diamond, a mark and not an area).
+        TileLook tile = TerrainLooks.Ground(Tiles.Grass).Tile!;
+        if (tile.Style != TileStyle.Drawn) return;
+        int dark = 0, earth = 0, all = 0;
+        for (int wy = 0; wy < 200 * TS; wy += 3)
+            for (int wx = 0; wx < 200 * TS; wx += 3)
+            {
+                int area = tile.AreaAt(wx, wy);
+                if (area == 1) dark++;
+                if (area == 2) earth++;
+                all++;
+            }
+        double darkShare = 100.0 * dark / all, earthShare = 100.0 * earth / all;
+        Console.WriteLine($"    darker grass {darkShare:F1} %, bare earth {earthShare:F1} % of 200 by 200 tiles");
+        Check.That(darkShare is > 8 and < 25, $"Darker grass lies over a share of the grass, not most of it ({darkShare:F1} %).");
+        Check.That(earthShare is > 2 and < 8, $"Bare earth lies in patches here and there ({earthShare:F1} %).");
+        // A tile wholly earth beside every patch: the middle of some tile is earth with its four corners earth.
+        for (int ty = 0; ty < 200; ty++)
+            for (int tx = 0; tx < 200; tx++)
+            {
+                bool any = false;
+                for (int y = 0; y < TS && !any; y += 4)
+                    for (int x = 0; x < TS && !any; x += 4)
+                        any = tile.AreaAt(tx * TS + x, ty * TS + y) == 2;
+                if (!any) continue;
+                bool whole = false;
+                for (int dy = -1; dy <= 1 && !whole; dy++)
+                    for (int dx = -1; dx <= 1 && !whole; dx++)
+                        whole = tile.AreaAt((tx + dx) * TS + 1, (ty + dy) * TS + 1) == 2 && tile.AreaAt((tx + dx) * TS + 14, (ty + dy) * TS + 14) == 2
+                            && tile.AreaAt((tx + dx) * TS + 14, (ty + dy) * TS + 1) == 2 && tile.AreaAt((tx + dx) * TS + 1, (ty + dy) * TS + 14) == 2;
+                Check.That(whole, $"The earth in tile ({tx}, {ty}) belongs to a patch with a whole tile of earth beside it.");
+            }
+    }
+
+    [Test]
+    public static void TheGrasssAreasAreLaidAfreshInEveryWorldAndVaryFromPlaceToPlace()
+    {
+        // Decision 0094, the owner's word: "Randomly generated each time - just different tiles! We just set rules!" No two
+        // worlds lay the darker grass and the earth alike, and within a world their shares rise and fall from place to
+        // place: a stretch of forty tiles may be shaggy with them or nearly clean.
+        TileLook tile = TerrainLooks.Ground(Tiles.Grass).Tile!;
+        if (tile.Style != TileStyle.Drawn) return;
+        int same = 0, all = 0;
+        for (int wy = 0; wy < 100 * TS; wy += 5)
+            for (int wx = 0; wx < 100 * TS; wx += 5)
+            {
+                if (tile.AreaAt(wx, wy, 101) == tile.AreaAt(wx, wy, 202) && tile.AreaAt(wx, wy, 101) != 0) same++;
+                if (tile.AreaAt(wx, wy, 101) != 0) all++;
+            }
+        Check.That(all > 0 && same < all / 2, $"Two worlds lay their areas apart: {same} of {all} samples in an area lie in the same one in another world.");
+        var shares = new List<double>();
+        for (int seed = 1; seed <= 4; seed++)
+            for (int by = 0; by < 4; by++)
+                for (int bx = 0; bx < 4; bx++)
+                {
+                    int some = 0, n = 0;
+                    for (int y = 0; y < 40 * TS; y += 8)
+                        for (int x = 0; x < 40 * TS; x += 8)
+                        {
+                            if (tile.AreaAt(bx * 40 * TS + x, by * 40 * TS + y, seed) != 0) some++;
+                            n++;
+                        }
+                    shares.Add(100.0 * some / n);
+                }
+        shares.Sort();
+        Console.WriteLine($"    stretches of 40 tiles: darker grass and earth from {shares[0]:F0} % to {shares[^1]:F0} %, the middle {shares[shares.Count / 2]:F0} %");
+        Check.That(shares[^1] - shares[0] > 12, $"Some stretches hold much more of the areas than others ({shares[0]:F0} % to {shares[^1]:F0} %).");
+    }
+
+    [Test]
     public static void NoTwoTilesSideBySideHaveTheSameDesign()
     {
         TileLook tile = TerrainLooks.Ground(Tiles.Grass).Tile!;

@@ -68,3 +68,12 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   first numbers had been read off the wrong cells: every cell is framed now), asked that they blend with the grass; round
   two grows them out of the ground's own green. Built in (decision 0093, generation 105): four new kinds and their stubble,
   a shadow cast from the foot alone, sedge at the water. 690 tests pass; looked at `build/shots/worlds/`.
+
+## The owner's grass (decision 0094)
+
+- Birds: looks (ten), animations (four rounds) and behaviour (filmed) as mock-ups; the owner approved them ("This is really
+  really good!") but they are not yet built into the game.
+- Grass: four rounds of mock-ups; round 4 rebuilt the owner's licensed picture's two tiles (`look_grass4.py`). Built in:
+  `TileStyle.Drawn`, `TileLook.Drawn.cs`, darker grass and bare earth by tiles' corners; `TileGroundTests` measures their
+  shares (about 13 % and 4 %).
+

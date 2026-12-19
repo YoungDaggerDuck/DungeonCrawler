@@ -185,7 +185,7 @@ public static partial class TerrainPainter
                     // The water's body, shallow at its edges and deep in the middle, its floor seen through it.
                     int depth256 = Math.Min(256, toBank[here] * 256 / (3 * DeepAt));
                     colour = Rgba.Lerp(sunk.Shallow, sunk.Deep, Eased(depth256));
-                    colour = Floored(colour, FloorAt(floorLook, floorTexture, sunk, wx, wy), floorMiddle, depth256);
+                    colour = Floored(colour, FloorAt(floorLook, floorTexture, sunk, wx, wy, a.Seed), floorMiddle, depth256);
                     if (rock) colour = Rocked(colour, sunk, lx - rockX, ly - rockY);
 
                     // The far bank's cobbles going on down under the water, fading into its deep.
@@ -268,9 +268,9 @@ public static partial class TerrainPainter
 
     // The floor under the water at a place: our own earth, and pebbles on it, each a little oval lit on its upper left with
     // a dark seam under it.
-    static Rgba FloorAt(GroundLook earth, ushort texture, SunkenLook sunk, int wx, int wy)
+    static Rgba FloorAt(GroundLook earth, ushort texture, SunkenLook sunk, int wx, int wy, int seed)
     {
-        Rgba ground = Rgba.Unpack(GroundColour(earth, texture, wx, wy));
+        Rgba ground = Rgba.Unpack(GroundColour(earth, texture, wx, wy, seed));
         int cx0 = FloorDiv(wx, 7), cy0 = FloorDiv(wy, 7);
         for (int oy = -1; oy <= 1; oy++)
             for (int ox = -1; ox <= 1; ox++)
@@ -402,6 +402,6 @@ public static partial class TerrainPainter
         ushort ground = a.Ground(tx, ty);
         if (ground == Tiles.None || a.Wall(tx, ty) != Tiles.None) return Pack(Palette.Void);
         GroundLook look = TerrainLooks.Ground(ground);
-        return GroundColour(look, TerrainLooks.Texture(ground), wx, wy);
+        return GroundColour(look, TerrainLooks.Texture(ground), wx, wy, a.Seed);
     }
 }

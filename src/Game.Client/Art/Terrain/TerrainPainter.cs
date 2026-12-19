@@ -74,7 +74,11 @@ public static partial class TerrainPainter
                     wall[j * width + i] = chunk == null ? Unknown : chunk.Tiles(TileLayer.Wall)[at];
                 }
             }
+            Seed = world.Seed;
         }
+
+        /// <summary>The seed of the world read, for what is laid afresh in every world (decision 0094).</summary>
+        public readonly int Seed;
 
         public static int Cells(int tx0, int ty0, int tx1, int ty1) => (tx1 - tx0 + 1 + Reads * 2) * (ty1 - ty0 + 1 + Reads * 2);
 

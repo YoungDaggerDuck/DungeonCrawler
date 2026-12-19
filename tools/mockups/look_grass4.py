@@ -104,6 +104,25 @@ OUR_LIGHT = ["#4f8a2c", "#5d9a32", "#6eac38", "#84c044", "#a2d656"]
 OUR_DARK = ["#356a26", "#3f772a", "#48822c", "#559034", "#64a03c"]
 
 
+# Earth for the bare patches, the meadow's own (EARTH in look_foliage): a body, clods of light where the grass tile has its
+# brightest marks, specks of shade where it has its darkest, so it is of the same hand.
+EARTH_TONES = ["#4a3628", "#5d4433", "#6e523c", "#7c5e45", "#946f50"]
+
+
+def earth_tile():
+    t = grid(LIGHT)
+    e = np.full((16, 16), 2)
+    e[t == 4] = 3
+    e[t == 0] = 1
+    for y in range(16):
+        for x in range(16):
+            if t[y, x] == 4 and y > 0 and t[y - 1, x] == 4:
+                e[y - 1, x] = 4  # a clod catching the light on its top
+            if t[y, x] == 0 and h(x, y, 5) < 0.4:
+                e[y, x] = 0
+    return e
+
+
 def grid(rows):
     return np.array([[int(c) for c in r] for r in rows])
 
@@ -193,6 +212,41 @@ def ground(v, seed=12):
                     is_dark = dark_at(c, tx, ty, (x + 0.5) / TILE, (y + 0.5) / TILE, v.get("rounded", False))
                     dark[ty * TILE + y, tx * TILE + x] = is_dark
                     img[ty * TILE + y, tx * TILE + x] = dark_tones[dt[y, x]] if is_dark else light_tones[lt[y, x]]
+    # bare earth: areas of their own, rarer, decided at tile corners as the dark grass is; the grass hangs over their edge
+    if v.get("earth"):
+        ev = dict(scale=v["earth"][0], cut=v["earth"][1])
+        ec = dark_corners(ev, seed + 70)
+        et = earth_tile()
+        earth_tones = [hexc(c) for c in EARTH_TONES]
+        bare = np.zeros((H, W), dtype=bool)
+        for ty in range(TH):
+            for tx in range(TW):
+                for y in range(TILE):
+                    for x in range(TILE):
+                        if dark_at(ec, tx, ty, (x + 0.5) / TILE, (y + 0.5) / TILE):
+                            bare[ty * TILE + y, tx * TILE + x] = True
+        for y in range(H):
+            for x in range(W):
+                if not bare[y, x]:
+                    continue
+                img[y, x] = earth_tones[et[y % TILE, x % TILE]]
+                dark[y, x] = False
+        # the grass's bright blades over the edge, and a line of shade on the earth under it
+        for y in range(H):
+            for x in range(W):
+                if not bare[y, x]:
+                    continue
+                near_grass = [(nx, ny) for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1), (x - 2, y), (x + 2, y), (x, y - 2), (x, y + 2))
+                              if 0 <= nx < W and 0 <= ny < H and not bare[ny, nx]]
+                if not near_grass:
+                    continue
+                lt = lights[0][y % TILE, x % TILE]
+                touching = any(abs(nx - x) + abs(ny - y) == 1 for nx, ny in near_grass)
+                if lt >= 3 and h(x, y, seed, 34) < 0.75:
+                    img[y, x] = light_tones[lt]
+                elif touching:
+                    img[y, x] = earth_tones[0]
+        dark &= ~bare
     # the fringe: within two pixels of an edge the light grass's bright blades stand into the dark, and the dark grass's
     # gaps show into the light, so the edge keeps its straight or diagonal way but is made of grass, not ruled
     if v.get("fringe", True):
@@ -247,6 +301,7 @@ VERSIONS = [
     dict(name="ruled-edges", light=LIGHT_TONES, dark=DARK_TONES, scale=5, cut=1.05, fringe=False, line=True),
     dict(name="more-dark", light=LIGHT_TONES, dark=DARK_TONES, scale=6, cut=0.92),
     dict(name="rounded-edges", light=LIGHT_TONES, dark=DARK_TONES, scale=5, cut=1.05, rounded=True),
+    dict(name="standard-with-earth", light=LIGHT_TONES, dark=DARK_TONES, scale=5, cut=1.05, designs=4, earth=(3.5, 1.22)),
 ]
 
 

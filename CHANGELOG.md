@@ -6,6 +6,10 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's grass (decision 0094): the meadow's grass is the owner's own tile, rebuilt from their licensed picture, bright
+  yellow green; darker grass and patches of bare earth lie in whole areas decided at tiles' corners, cut straight or at
+  forty-five degrees, their edges fringed with blades. Grass mock-ups in four rounds (`tools/mockups/look_grass*.py`), and
+  the birds' looks, animations and behaviour as mock-ups (`look_birds*.py`), not yet in the game.
 - The owner's tall grasses (decision 0093, generation version 105): five tufts that grow out of the meadow's own green,
   their foot alone shadowed: the short dense tall grass and seed grass in patches across the meadow, pampas by its stones and
   logs and toward its rim, foxtails in a patch or two, sedge at the water. Each is cleared by hand and grows back as itself.
