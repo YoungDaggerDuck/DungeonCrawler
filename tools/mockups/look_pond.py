@@ -6,6 +6,7 @@
 #   python3 -I tools/mockups/look_pond.py boxy [out folder]     the pond on its tiles, as our walls are
 #   python3 -I tools/mockups/look_pond.py clear [out folder]    its outline swayed, the water high and see-through
 #   python3 -I tools/mockups/look_pond.py dark [out folder]     the first of those, its near bank dark, plants in it
+#   python3 -I tools/mockups/look_pond.py pads [out folder]     the same, the edge lighter, small pads and a pink lily
 #
 # Smooth across tiles, as tile games blend: the pond's outline is not its tiles' steps but a field, the water's tiles
 # blurred and cut at a level wobbled by a slow noise, so it runs round corners and across tile lines; every shade of the
@@ -425,7 +426,7 @@ def main():
     sheet(walls, os.path.join(folder, "walls.png"))
 
 
-if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] in ("boxy", "clear", "dark")):
+if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] in ("boxy", "clear", "dark", "pads")):
     main()
 
 
@@ -792,7 +793,7 @@ def translucent_paint(above, under, water_cols, shafts, edge="pale", plants=None
 
 
 # The near bank, the owner's word: not a pale line but something dark, a very dark green.
-DARK_EDGE = ramp("#10241a", "#1b3a24")
+DARK_EDGE = ramp("#1c3a24", "#25482c")
 
 
 def overhang(img, water):
@@ -883,8 +884,70 @@ def cattails(px, py):
     return s
 
 
+SmallR = ramp("#245a26", "#3a8a34", "#55b043", "#86d65e")
+BudR = ramp("#f6d94c", "#e8962c", "#fff0a0")
+
+
+def small_pad(x0, y0, s, bud=False, flip=False):
+    # A small round pad, after the owner's reference: bright, lit on its top left, dark on its lower right, a nick cut in.
+    for y in range(-2, 3):
+        for x in range(-3, 4):
+            if x * x / 10 + y * y / 5.5 > 1:
+                continue
+            if (x == (-1 if flip else 1)) and y == -2:
+                continue
+            c = SmallR[2]
+            if x + y >= 2 or y == 2:
+                c = SmallR[0] if y == 2 or x == 3 else SmallR[1]
+            elif x + y <= -2:
+                c = SmallR[3]
+            s[(x0 + x, y0 + y)] = c
+    if bud:
+        for (x, y) in ((0, -1), (-1, 0), (1, 0), (0, 1)):
+            s[(x0 + x, y0 + y - 1)] = BudR[0]
+        s[(x0, y0 - 1)] = BudR[1]
+        s[(x0 - 1, y0 - 2)] = BudR[2]
+
+
+def pad_cluster(px, py):
+    # Two or three small pads together, one budding yellow, as they float in the reference.
+    s = {}
+    n = 2 + (px + py) % 2
+    spots = ((0, 0), (5, 3), (-2, 6))
+    for k in range(n):
+        dx, dy = spots[k]
+        small_pad(dx, dy, s, bud=(k == (px // 3) % n), flip=k % 2 == 1)
+    return s
+
+
+def pink_lily(px, py):
+    # The larger one: a broad pad and a pink water lily open on it, petals pale at their tips, deep at their roots.
+    s = big_pad(px, py, notch=0.9)
+    P = ramp("#fde8ef", "#f7b3c9", "#e27fa3", "#c2577f", "#f7d65a", "#e89a33")
+    petals = {(0, -4): 0, (-1, -4): 1, (1, -4): 1, (-3, -2): 0, (-4, -1): 1, (3, -2): 0, (4, -1): 1,
+              (-2, 1): 2, (-3, 1): 1, (2, 1): 2, (3, 1): 1, (0, 2): 2, (-1, 2): 3, (1, 2): 3,
+              (-1, -3): 1, (0, -3): 1, (1, -3): 1, (-2, -2): 1, (-1, -2): 2, (1, -2): 2, (2, -2): 1,
+              (-3, -1): 1, (-2, -1): 2, (2, -1): 2, (3, -1): 2, (-2, 0): 2, (-1, 0): 2, (1, 0): 3, (2, 0): 3,
+              (-1, 1): 3, (0, 1): 3, (1, 1): 3, (0, -2): 1}
+    for (x, y), c in petals.items():
+        s[(x, y - 1)] = P[c]
+    for (x, y) in ((0, -1), (-1, -1), (0, -2)):
+        s[(x, y)] = P[4]
+    s[(0, -1)] = P[5]
+    return s
+
+
 PLANTS = {"pad": lambda px, py: big_pad(px, py, notch=(px % 5) * 1.2), "lily": pad_flower, "weed": duckweed,
-          "reeds": cattails}
+          "reeds": cattails, "pads": pad_cluster, "pink": pink_lily}
+
+_REF = [("pads", 9 * TS + 4, 2 * TS + 12), ("pads", 6 * TS + 7, 4 * TS + 6), ("pads", 9 * TS + 10, 7 * TS + 4),
+        ("pads", 14 * TS + 6, 4 * TS + 4), ("pink", 12 * TS + 6, 3 * TS + 14)]
+POND_PLANTS_2 = {
+    "a": _REF,
+    "b": _REF + [("pink", 8 * TS + 4, 6 * TS + 2)],
+    "c": _REF + [("reeds", 7 * TS + 5, 6 * TS + 13)],
+    "d": _REF + [("pink", 8 * TS + 4, 6 * TS + 2), ("reeds", 14 * TS + 9, 5 * TS + 13)],
+}
 
 POND_PLANTS = {
     "a": [("pad", 11 * TS + 2, 4 * TS + 6), ("lily", 13 * TS + 9, 5 * TS + 10), ("pad", 14 * TS + 6, 5 * TS + 3),
@@ -911,13 +974,22 @@ def dark_main(folder):
     pictures = []
     name0, above, under, cols, shafts = TRANSLUCENT[0]
     for name, edge, plants in DARK:
-        img = translucent_paint(above, under, cols, shafts, edge, POND_PLANTS[plants])
+        img = translucent_paint(above, under, cols, shafts, edge, (POND_PLANTS_2 if SECOND else POND_PLANTS)[plants])
         im = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB").crop(box)
         im = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
-        im.save(os.path.join(folder, "dark-" + name + ".png"))
+        im.save(os.path.join(folder, ("pads-" if SECOND else "dark-") + name + ".png"))
         pictures.append(im)
         print("look_pond: dark", name)
-    sheet(pictures, os.path.join(folder, "dark.png"))
+    sheet(pictures, os.path.join(folder, "pads.png" if SECOND else "dark.png"))
+
+
+SECOND = False
+DARK_2 = [
+    ("1-edge-small-pads-one-pink", "dark", "a"),
+    ("2-edge-shade-two-pink", "shadow", "b"),
+    ("3-edge-all-round-reeds", "sides", "c"),
+    ("4-grass-over-two-pink-reeds", "overhang", "d"),
+]
 
 
 TRANSLUCENT = [
@@ -940,6 +1012,11 @@ def translucent_main(folder):
         print("look_pond: clear", name)
     sheet(pictures, os.path.join(folder, "clear.png"))
 
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "pads":
+    SECOND = True
+    DARK[:] = DARK_2
+    dark_main(sys.argv[2] if len(sys.argv) > 2 else os.path.join("build", "mockups", "pond"))
 
 if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "dark":
     dark_main(sys.argv[2] if len(sys.argv) > 2 else os.path.join("build", "mockups", "pond"))
