@@ -668,9 +668,100 @@ def round5(folder):
     to_image(g, 4).save(os.path.join(folder, "rock5-meadow.png"))
 
 
+# ---------------------------------------------------------------------------------------- round 6: the same foot elsewhere
+def footed(rgb_in, on_in, seed=0, greens=None):
+    """Any picture (a stump, a log) given the rock's foot: the deep green down each side from halfway, the skirt of blades
+    over its lowest row and two rows under it, wider than it, a dark leg at each side."""
+    greens = greens or ROCK4_OURS
+    rng = np.random.default_rng(seed)
+    h, w = on_in.shape
+    W, H = w + 6, h + 3
+    rgb = np.zeros((H, W, 3))
+    on = np.zeros((H, W), bool)
+    rgb[:h, 3:w + 3] = rgb_in
+    on[:h, 3:w + 3] = on_in
+
+    def put(x, y, ch):
+        if 0 <= x < W and 0 <= y < H:
+            rgb[y, x] = hexc(greens[ch])
+            on[y, x] = True
+
+    for y in range(h // 2, h):
+        xs = np.nonzero(on_in[y])[0]
+        if len(xs):
+            put(xs.min() + 2, y, "R")
+            put(xs.max() + 4, y, "R")
+    xs = np.nonzero(on_in[h - 1])[0]
+    l, r = xs.min() + 3, xs.max() + 3
+    # over its lowest row: blades near each end, the rest of it showing
+    put(l - 2, h - 1, "d")
+    put(l + 1, h - 1, "L")
+    put(r - 1, h - 1, "L")
+    for x in range(l + 2, r - 1):
+        if rng.random() < 0.18:
+            put(x, h - 1, "L")
+    put(r + 2, h - 1, "d")
+    # two rows of blades under it
+    put(l - 2, h, "d")
+    put(l - 1, h, "R")
+    for x in range(l, r + 2):
+        put(x, h, rng.choice(list("LLlrrdRW"), p=[0.2, 0.15, 0.15, 0.15, 0.1, 0.1, 0.05, 0.1]))
+    put(r + 2, h, "d")
+    for x in range(l - 1, r + 2):
+        ch = rng.choice(list("dlrL."), p=[0.35, 0.2, 0.15, 0.15, 0.15])
+        if ch != ".":
+            put(x, h + 1, ch)
+    put(r + 2, h + 1, "d")
+    return rgb, on
+
+
+def round6(folder):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("lf", os.path.join(HERE, "look_foliage.py"))
+    lf = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lf)
+
+    def cut(t):
+        on = t.obj.on
+        ys, xs = np.nonzero(on)
+        return t.obj.rgb[ys.min():ys.max() + 1, xs.min():xs.max() + 1], on[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+    things = []
+    c = lf.TILE_X + 8
+    for name, seed, kw in (("stump", 301, dict(r=5, tall=8)), ("mossy stump", 303, dict(r=5, tall=8, moss=0.5, hollow=True)),
+                           ("birch stump", 306, dict(r=4, tall=7, ramp_=lf.BIRCH))):
+        t = lf.Thing(name)
+        lf.stump(t.obj, c, lf.FOOT, seed=seed, **kw)
+        things.append((name, cut(t)))
+    for name, seed, kw in (("log", 308, dict(stubs=2)), ("mossy log", 309, dict(moss=0.5)), ("birch log", 311, dict(r=3, birch=True, stubs=2))):
+        t = lf.Thing(name, tiles=2)
+        r = kw.pop("r", 4)
+        lf.log(t.obj, lf.TILE_X - 15, lf.FOOT - r - 1, 27, r, seed, **kw)
+        things.append((name, cut(t)))
+    S = 7
+    cw, ch = 40, 26
+    cells = []
+    for i, (name, (rgb, on)) in enumerate(things):
+        for j, foot in enumerate((False, True)):
+            g = our_grass(cw, ch, seed=40 + i)
+            pic = footed(rgb, on, seed=i) if foot else (rgb, on)
+            H, W = pic[1].shape
+            lay(g, pic, (cw - W) // 2, (ch - H) // 2 + 2)
+            im = to_image(g, S)
+            label(im, f"{name}{', the rock’s foot' if foot else ', bare'}", 6, 4)
+            cells.append(im)
+    cols = 4
+    rows = (len(cells) + cols - 1) // cols
+    out = Image.new("RGB", (cols * (cw * S + 6) - 6, rows * (ch * S + 6) - 6), (24, 28, 26))
+    for i, im in enumerate(cells):
+        out.paste(im, ((i % cols) * (cw * S + 6), (i // cols) * (ch * S + 6)))
+    out.save(os.path.join(folder, "foot-stumps-logs.png"))
+
+
 def main(drawing, folder):
     os.makedirs(folder, exist_ok=True)
     round5(folder)
+    round6(folder)
 
 
 if __name__ == "__main__":
