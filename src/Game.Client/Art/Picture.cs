@@ -29,6 +29,18 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// </summary>
     public bool Dappled { get; init; }
 
+    /// <summary>
+    /// What lies on the ground under it (decision 0091): earth broken open round its foot, a pebble, a chip. The same size
+    /// and corner as its picture, drawn with the ground under everything that stands, before any shadow.
+    /// </summary>
+    public PixelCanvas? Ground { get; init; }
+
+    /// <summary>
+    /// The shadow the light casts from it (decision 0091, ObjectArt.Cast): its corner is the picture's, and it reaches past
+    /// the picture to the right and down. A thing that has one is shadowed by it alone, not by ShadowWidth's oval.
+    /// </summary>
+    public PixelCanvas? Cast { get; init; }
+
     /// <summary>The tone of its shadow, if it is not the ink's: a tree's shade on grass is a deep green.</summary>
     public Rgba? ShadowTone { get; init; }
 

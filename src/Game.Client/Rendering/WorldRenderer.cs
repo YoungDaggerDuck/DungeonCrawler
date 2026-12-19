@@ -308,13 +308,30 @@ public sealed class WorldRenderer : IDisposable
         foreach (BakedChunk chunk in seen)
             renderer.DrawImage(chunk.Ground, view.TileX(chunk.Cx * Chunk.Size), view.TileY(chunk.Cy * Chunk.Size), BakedChunk.Pixels * s, BakedChunk.Pixels * s);
 
-        // Pass 2, on the ground: the shadow of what stands, at its place on the ground however high it is.
+        // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
+        // shadow of what stands, at its place on the ground however high it is: the one the light casts from its picture
+        // if it has one (ObjectArt.Cast), else an oval.
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
                 Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
+                if (picture.Ground is { } ground)
+                    renderer.DrawImage(ground, view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, view.TileY(obj.Y + 1) - picture.OriginY * s, ground.Width * s, ground.Height * s);
+            }
+        }
+        foreach (BakedChunk chunk in seen)
+        {
+            foreach (StandingTile obj in chunk.Objects)
+            {
+                if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
+                if (picture.Cast is { } cast)
+                {
+                    renderer.DrawImage(cast, view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, view.TileY(obj.Y + 1) - picture.OriginY * s, cast.Width * s, cast.Height * s);
+                    continue;
+                }
                 if (picture.ShadowWidth <= 0) continue;
                 if (picture.Dappled && Look.DappledShade)
                 {

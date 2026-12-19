@@ -52,3 +52,9 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   `look_birch_minor.py`); the owner chose ten broadleaves and nine birches. Built in (decision 0090): exported to
   `ObjectArt.Trees.g.cs`, each kind to a side of a place, colourings by a slow field; the other trees gone from meadows.
   Tests rewritten for the new trees; art round 27 pinned; 691 tests pass. Looked at `build/shots/worlds/`.
+- **Rocks, flowers and trunks (19 December, 10:45 to 14:30)**: mock-ups of ten each (`tools/mockups/look_foliage.py`); the
+  owner asked for natural shadows from the light, grass and earth breaking round them, a tile each and logs over two; round
+  2 chosen ("This is so fucking good!"). Built in (decision 0091, generation 103): exported by `export_foliage.py` to
+  `ObjectArt.Foliage.g.cs` with more versions from moved seeds; `Picture.Ground` and `Picture.Cast` drawn in pass 2;
+  flowers and pebbles stand; the meadow's logs are short. Tests rewritten (`TheSmallThingsAreTheOnesTheOwnerChose`,
+  `ALogsPiecesMeet`); 690 tests pass. Looked at `build/shots/worlds/meadows.png` and close crops.

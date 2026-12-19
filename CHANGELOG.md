@@ -6,6 +6,12 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's rocks, flowers, stumps and logs (decision 0091, generation version 103): twelve boulders (grey, warm and
+  mossy, lying in stretches of one rock), pebbles, flowers of every colour as clumps on stems (buttercups, daisies,
+  campion and clover, violets, poppies, peach stars; bluebells and lupines as blue spikes), five stumps and five logs, from
+  the mock-ups the owner chose. Each is set into the turf, grass over its foot and earth broken round it, a tile across
+  (a log two), and its shadow is cast by the light from its own picture, down and to the right. Flowers and pebbles now
+  stand, still stopping nothing; the meadow's fallen logs lie over two tiles, one to three of them.
 - The owner's trees (decision 0090, generation version 102): the meadow and the glade grow only the broadleaf (ten
   designs) and the birch (nine, and three golden) the owner chose, worked from a picture licensed to them. Broadleaves
   keep to one side of a place and birches to the other, meeting mixed; neighbouring trees share a colouring and differ in

@@ -266,6 +266,15 @@ in a baked chunk is one quad, with the row's south edge as its base line (decisi
 come after the light, each tinted with the light where it stands, and are hidden where a wall is nearer.
 Shown by: `src/Game.Client/Rendering/WorldRenderer.cs`, `BakedChunk.cs`, `ArtTests.WhatStandsHasHardEdges`.
 
+### What stands may bring its ground, and the light casts its shadow
+
+A picture may carry a `Ground`, what lies under it (earth broken round its foot), and a `Cast`, the shadow the light casts
+from its own pixels by one rule (`ObjectArt.Cast`). Both share the picture's corner and are drawn in pass 2 on the ground,
+every ground before every shadow, so nothing of a shadow is ever drawn into a picture. A picture chosen from a mock-up is
+exported as code (rows of letters and a palette, a picture's and a ground's) and never edited by hand.
+Shown by: `src/Game.Client/Art/ObjectArt.Foliage.cs`, `ObjectArt.Cast.cs`, `tools/mockups/export_foliage.py`,
+`MeadowArtTests.TheSmallThingsAreTheOnesTheOwnerChose`.
+
 ### Light is worked out from the tiles each frame
 
 A source's light is a stamp; the frame's light is the stamps added up and bounced, then made into a fine grid of

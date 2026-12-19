@@ -111,7 +111,7 @@ public static class Tiles
 
     /// <summary>
     /// The kinds of flowers, each of one colour (decision 0087): yellow (`flowers`, the first there was), white, pink,
-    /// violet, magenta and peach, which lie flat, and blue spikes, which stand. A patch of one colour is a group of one
+    /// violet, magenta and peach, and blue spikes; all stand and are walked through (decision 0091). A patch of one colour is a group of one
     /// kind, and what is picked comes back from stems of its own kind, the colour it was.
     /// </summary>
     public static readonly ushort[] FlowerKinds = [Flowers, WhiteFlowers, PinkFlowers, VioletFlowers, MagentaFlowers, PeachFlowers, BlueSpikes];
@@ -184,7 +184,7 @@ public static class Tiles
         new() { Id = TurfrockWall, Name = "turfrock-wall", Title = "Turfrock", Layer = TileLayer.Wall, Family = "stone", Under = "loam", Blocks = true, Health = 300, Threshold = 60, Drops = "stone" },
         // A cluster of blooms on the grass, picked at a stroke for one or two blooms; and the stems picking leaves, which
         // flower again in some minutes (Growths.cs) unless they are cleared at a stroke.
-        new() { Id = Flowers, Name = "flowers", Title = "Flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems", Flat = true },
+        new() { Id = Flowers, Name = "flowers", Title = "Flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems" },
         new() { Id = FlowerStems, Name = "flower-stems", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         // A tree in bloom, which stands and stops feet; its blossoms are gathered by striking it, one to three falling at
         // the gatherer's feet. A tree gathered is bare, stops feet all the same, and blooms again in some minutes
@@ -226,7 +226,7 @@ public static class Tiles
         // that a hand takes at a stroke: a fern, walked through, which leaves its stub and grows back; pebbles, a stone
         // for the taking; mushrooms, which leave their spawn and fruit again; a clump of broad leaves, which is litter.
         new() { Id = Fern, Name = "fern", Title = "Fern", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-fern" },
-        new() { Id = Pebbles, Name = "pebbles", Title = "Pebbles", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone", Flat = true },
+        new() { Id = Pebbles, Name = "pebbles", Title = "Pebbles", Layer = TileLayer.Object, Family = "stone", Health = 1, Drops = "stone" },
         new() { Id = Mushrooms, Name = "mushrooms", Title = "Mushrooms", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "mushroom", DropsUpTo = 2, Flat = true, Leaves = "mushroom-spawn" },
         new() { Id = LeafClump, Name = "leaf-clump", Title = "Leaf clump", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         // What they leave: stubble and spawn lie flat and are cleared at a stroke, for good; a cut bush stops feet as the
@@ -236,12 +236,12 @@ public static class Tiles
         new() { Id = CutBush, Name = "cut-bush", Title = "Cut bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 60, Threshold = TreeThreshold },
         new() { Id = MushroomSpawn, Name = "mushroom-spawn", Title = "Mushroom spawn", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         // Flowers of the other colours (decision 0087), each as `flowers` is: picked by hand for a bloom or two, leaving
-        // stems of its own that flower again the same colour. Blue spikes stand, and are walked through.
-        new() { Id = WhiteFlowers, Name = "flowers-white", Title = "White flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-white", Flat = true },
-        new() { Id = PinkFlowers, Name = "flowers-pink", Title = "Pink flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-pink", Flat = true },
-        new() { Id = VioletFlowers, Name = "flowers-violet", Title = "Violet flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-violet", Flat = true },
-        new() { Id = MagentaFlowers, Name = "flowers-magenta", Title = "Magenta flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-magenta", Flat = true },
-        new() { Id = PeachFlowers, Name = "flowers-peach", Title = "Peach flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-peach", Flat = true },
+        // stems of its own that flower again the same colour. Each stands, as blue spikes do, and is walked through (decision 0091).
+        new() { Id = WhiteFlowers, Name = "flowers-white", Title = "White flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-white" },
+        new() { Id = PinkFlowers, Name = "flowers-pink", Title = "Pink flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-pink" },
+        new() { Id = VioletFlowers, Name = "flowers-violet", Title = "Violet flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-violet" },
+        new() { Id = MagentaFlowers, Name = "flowers-magenta", Title = "Magenta flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-magenta" },
+        new() { Id = PeachFlowers, Name = "flowers-peach", Title = "Peach flowers", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "flower-stems-peach" },
         new() { Id = BlueSpikes, Name = "blue-spikes", Title = "Blue spikes", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "bloom", DropsUpTo = 2, Leaves = "spike-stems" },
         new() { Id = WhiteStems, Name = "flower-stems-white", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
         new() { Id = PinkStems, Name = "flower-stems-pink", Title = "Flower stems", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },

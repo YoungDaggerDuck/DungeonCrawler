@@ -12,7 +12,7 @@ namespace Game.Art;
 public static partial class ObjectArt
 {
     /// <summary>How many designs the bush, the boulder, the tall grass and the fanleaf have.</summary>
-    public const int BushDesigns = 5, BoulderDesigns = 4, TallGrassDesigns = 3, FanleafDesigns = 2;
+    public const int BushDesigns = 5, TallGrassDesigns = 3, FanleafDesigns = 2;
 
     /// <summary>
     /// A low bush as the owner drew it (decision 0078), one of BushDesigns: five lumps of leaf by the crown's painter,
@@ -87,43 +87,6 @@ public static partial class ObjectArt
             int x = (int)(cx + rx * 0.25) - k / 2, y = (int)(cy - ry * 0.35) + k;
             if (x >= 0 && y >= 0 && x < into.Width && y < into.Height && Palette.Fieldstone.Contains(into.GetPixel(x, y)) && into.GetPixel(x, y) != st[0]) into.SetPixel(x, y, st[1]);
         }
-    }
-
-    /// <summary>
-    /// A boulder of the meadow (decision 0078), one of BoulderDesigns: two single stones and two clusters of two or
-    /// three, a warm grey lit to near white, mossy towards the light, grass at the foot; one cluster with pink blooms
-    /// in its moss. It stops feet and a shot flies over it. Broken with a stone pick (decision 0086).
-    /// </summary>
-    public static Picture Boulder(int design)
-    {
-        design %= BoulderDesigns;
-        (int w, int h) = design switch { 0 => (27, 22), 1 => (24, 19), _ => (34, 26) };
-        var colour = new PixelCanvas(w, h);
-        int salt = 0xB0D + design * 17;
-        (double X, double Y, double Rx, double Ry)[] stones = design switch
-        {
-            0 => [(13.5, 12, 12.5, 11)],
-            1 => [(12, 10.5, 11, 9.5)],
-            2 => [(22, 11, 9, 8.5), (10, 15, 9.5, 9), (24, 18, 8, 7)],
-            _ => [(11, 11, 9, 8.5), (23, 15, 10, 9.5)],
-        };
-        for (int i = 0; i < stones.Length; i++)
-            PaintStone(colour, stones[i].X, stones[i].Y + (h - 1 - stones.Max(s => s.Y + s.Ry * 0.82)), stones[i].Rx, stones[i].Ry, salt + i * 5, i != 1 || design == 3);
-        if (design == 3)
-        {
-            Rgba[] rose = Palette.Rose;
-            foreach ((int x, int y) in new[] { (6, 6), (11, 4), (19, 9) })
-            {
-                if (colour.GetPixel(x + 1, y + 1).A == 0) continue;
-                colour.SetPixel(x + 1, y, rose[3]);
-                colour.SetPixel(x, y + 1, rose[2]);
-                colour.SetPixel(x + 2, y + 1, rose[2]);
-                colour.SetPixel(x + 1, y + 2, rose[1]);
-                colour.SetPixel(x + 1, y + 1, Palette.Buttercup[2]);
-            }
-        }
-        PaintFootGrass(colour, 1, w - 2, h - 1, salt + 7);
-        return new Picture(colour, w / 2, h + 1) { ShadowWidth = w, ShadowHeight = 8, ShadowTone = Shade };
     }
 
     /// <summary>

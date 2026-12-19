@@ -268,7 +268,8 @@ public static partial class Subjects
                 subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
         // A fallen log, whole, as it lies over its tiles (decision 0084): each design held to the rules and shown.
         for (int design = 0; design < ObjectArt.LogDesigns + ObjectArt.ShortLogDesigns; design++)
-            subjects.Add(Shown(new Subject($"log-{design + 1}", "creatures", "object", ObjectArt.WholeLog(design < ObjectArt.LogDesigns ? design : design - ObjectArt.LogDesigns, design >= ObjectArt.LogDesigns)) { Ours = true }));
+            subjects.Add(Shown(new Subject($"log-{design + 1}", "creatures", "object",
+                design < ObjectArt.LogDesigns ? ObjectArt.WholeLog(design) : ObjectArt.WholeShortLog(design - ObjectArt.LogDesigns).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });

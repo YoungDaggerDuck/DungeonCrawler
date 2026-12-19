@@ -340,7 +340,7 @@ def flower_clump(cv, cx, foot, w, hgt, seed, kinds, count, spikes=0, spike_colou
         placed.append((x, fy))
     for k in range(spikes):
         x = int(cx + (k - (spikes - 1) / 2) * 3 + (h(seed, k, 32) - 0.5) * 2)
-        col = [y for y in range(cv.h) if mask[y, x]] if 0 <= x < cv.w else [foot - hgt]
+        col = ([y for y in range(cv.h) if mask[y, x]] if 0 <= x < cv.w else []) or [foot - hgt // 2]
         spike(cv, x, min(col) + 1, 7 + int(h(seed, k, 33) * 5), spike_colours, seed + k)
 
 
@@ -689,7 +689,11 @@ def cast(t):
 
 # ------------------------------------------------------------------------------------------------------------ the ten
 
+SHIFT = 0  # added to every seed of the ten: export_foliage.py grows more versions of a design by moving it
+
+
 def rock_thing(name, seed, parts, **settling):
+    seed += SHIFT
     t = Thing(name)
     for cx, rx, ry, stone, kw in parts:
         rock(t.obj, cx, FOOT - 0.9 * ry, rx, ry, stone, seed, **kw)
@@ -708,9 +712,9 @@ def rocks():
         rock_thing("flat-slab", 109, [(c, 7.0, 4.5, W, dict(facets=3, cracks=2, height=0.6))], dirt=0.5, pebbles=1),
     ]
     t = Thing("stacked")
-    rock(t.obj, c, FOOT - 0.9 * 4.2, 6.8, 4.2, S, 110, facets=3, cracks=0, height=0.7)
-    rock(t.obj, c - 1, FOOT - 9.5, 4.5, 3.4, S, 111, facets=2, cracks=0)
-    out.append(settle(t, 112, dirt=0.6, pebbles=1))
+    rock(t.obj, c, FOOT - 0.9 * 4.2, 6.8, 4.2, S, 110 + SHIFT, facets=3, cracks=0, height=0.7)
+    rock(t.obj, c - 1, FOOT - 9.5, 4.5, 3.4, S, 111 + SHIFT, facets=2, cracks=0)
+    out.append(settle(t, 112 + SHIFT, dirt=0.6, pebbles=1))
     out += [
         rock_thing("warm-stone", 113, [(c, 5.6, 4.6, W, dict(facets=4, cracks=1))], dirt=0.6, pebbles=2),
         rock_thing("standing-stone", 115, [(c, 4.4, 3.6, S, dict(facets=2, cracks=2, height=3.2))], dirt=0.8, pebbles=2, sides=4),
@@ -722,6 +726,7 @@ def rocks():
 
 
 def flower_thing(name, seed, kinds, count, **kw):
+    seed += SHIFT
     t = Thing(name)
     spikes = kw.pop("spikes", 0)
     flower_clump(t.obj, TILE_X + 8, FOOT, kw.pop("w", 13), kw.pop("hgt", 6), seed, kinds, count, spikes=spikes,
@@ -750,11 +755,13 @@ def trunks():
     out = []
 
     def stand(name, seed, **kw):
+        seed += SHIFT
         t = Thing(name)
         stump(t.obj, c, FOOT, kw.pop("r", 4), kw.pop("tall", 7), seed, **kw)
         out.append(settle(t, seed + 50, dirt=0.75, pebbles=0, chips=2, sides=2, front=0.6))
 
     def lie(name, seed, **kw):
+        seed += SHIFT
         t = Thing(name, tiles=2)
         r = kw.pop("r", 4)
         log(t.obj, TILE_X - 15, FOOT - r - 1, 27, r, seed, **kw)

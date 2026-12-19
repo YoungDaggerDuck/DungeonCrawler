@@ -218,7 +218,7 @@ public static class TakingTests
             string name = Tiles.Of(flowers).Name;
             Check.Equal(Tiles.Of(stems).Name, Tiles.Of(flowers).Leaves, $"{name} leave stems of their own kind.");
             Check.That(!Tiles.Of(flowers).Blocks && !Tiles.Of(stems).Blocks && Tiles.Of(stems).Flat, $"{name} and their stems are walked through, and the stems lie flat.");
-            Check.Equal(flowers != Tiles.BlueSpikes, Tiles.Of(flowers).Flat, "Flowers lie flat, but for blue spikes, which stand.");
+            Check.That(!Tiles.Of(flowers).Flat, "Flowers stand, as blue spikes do (decision 0091).");
             Check.Equal(1, Strokes(flowers, Items.None), $"A bare hand picks {name} at a stroke.");
             Play play = Before(flowers, Items.None).Use();
             Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) == stems, 4), $"{name} picked leave their stems.");
@@ -252,8 +252,9 @@ public static class TakingTests
         Check.That(leaves.Use(false).Step(1).Session.Drops.All.Count == 0, "It gives nothing.");
         foreach (string name in new[] { "pebbles", "leaf-clump" })
             Check.That(Growths.All.All(g => g.Becomes != name), $"No timer brings {name} back.");
-        foreach (ushort flat in new[] { Tiles.Pebbles, Tiles.LeafClump, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn })
+        foreach (ushort flat in new[] { Tiles.LeafClump, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn })
             Check.That(Tiles.Of(flat).Flat && !Tiles.Of(flat).Blocks, $"{Tiles.Of(flat).Name} lies flat and stops nothing.");
+        Check.That(!Tiles.Of(Tiles.Pebbles).Flat && !Tiles.Of(Tiles.Pebbles).Blocks, "Pebbles stand in the turf (decision 0091) and stop nothing.");
     }
 
     [Test]

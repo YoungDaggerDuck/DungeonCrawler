@@ -78,9 +78,13 @@ public static partial class Subjects
 
     // The picture of a design of a kind as it is set beside the owner's: a log whole, as it lies over its tiles, where the
     // kind is a log's west piece; any other thing as the game draws it.
-    static Picture ThingOf(ushort kind, int design, ArtLibrary art) => kind is Tiles.LogWest or Tiles.LogShortWest
-        ? new Picture(ObjectArt.WholeLog(design, kind == Tiles.LogShortWest), (kind == Tiles.LogShortWest ? ObjectArt.ShortLogWidth : ObjectArt.LogWidth) / 2, ObjectArt.LogHeight)
-        : art.Object(kind, PictureOf(kind, design));
+    static Picture ThingOf(ushort kind, int design, ArtLibrary art)
+    {
+        if (kind == Tiles.LogWest) return new Picture(ObjectArt.WholeLog(design), ObjectArt.LogWidth / 2, ObjectArt.LogHeight);
+        if (kind != Tiles.LogShortWest) return art.Object(kind, PictureOf(kind, design));
+        (PixelCanvas whole, int originX, int originY) = ObjectArt.WholeShortLog(design);
+        return new Picture(whole, originX - Look.TS / 2, originY);
+    }
 
     // The number of the picture of a design of a kind, unmirrored, in its middle frame if it has frames of sway.
     static int PictureOf(ushort kind, int design) =>

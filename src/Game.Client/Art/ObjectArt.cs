@@ -401,7 +401,8 @@ public static partial class ObjectArt
         Tiles.YoungTree => YoungTree(design, frame),
         Tiles.YoungSpruce => YoungSpruce(design, frame),
         Tiles.TreeStump => TreeStump(design),
-        Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast or Tiles.LogShortWest or Tiles.LogShortEast => LogPiece(kind, design),
+        Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogPiece(kind, design),
+        Tiles.LogShortWest or Tiles.LogShortEast => ShortLogPiece(kind, design),
         Tiles.Fern => Fern(design),
         Tiles.Pebbles => Pebbles(design),
         Tiles.Mushrooms => Mushrooms(design),
@@ -463,7 +464,7 @@ public static partial class ObjectArt
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
     {
-        Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesigns,
+        Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesignsOf(kind),
         Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerDesigns,
         Tiles.BlueSpikes => BlueSpikesDesigns,
         Tiles.LilyPads => LilyPadsDesigns,
@@ -514,6 +515,7 @@ public static partial class ObjectArt
         // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
         if (kind is Tiles.LeafTree or Tiles.Birch) design = DrawnTreeDesignAt(kind, x, y);
+        else if (kind == Tiles.Boulder) design = BoulderDesignAt(x, y);
         else if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
         else if (designs > 1)
         {

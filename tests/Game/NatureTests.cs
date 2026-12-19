@@ -542,7 +542,7 @@ public static class NatureTests
             foreach ((int x, int y) in Of(rows, "5"))
                 Check.Equal('4', rows[y][x + 1], $"A short log's west piece has its east end beside it (seed {seed}).");
             Check.That(Of(rows, "2").Count == Of(rows, "1").Count && Of(rows, "3").Count == Of(rows, "1").Count && Of(rows, "4").Count == Of(rows, "5").Count, $"No piece of a log lies without its log (seed {seed}).");
-            Check.That(Of(rows, "1").Count is >= 0 and <= 2 && Of(rows, "5").Count <= 1 && Of(rows, "T").Count <= 2, $"Two logs, a short one and two stumps at most (seed {seed}).");
+            Check.That(Of(rows, "1").Count == 0 && Of(rows, "5").Count is >= 1 and <= 3 && Of(rows, "T").Count <= 2, $"One to three logs, each over two tiles (decision 0091), and two stumps at most (seed {seed}).");
             foreach ((int X, int Y) p in Of(rows, "s")) Check.That(Nearest(rows, p, "zwl") == 1, $"Pebbles lie against a boulder or at the pool's bank (seed {seed}, at {p}).");
             foreach ((int X, int Y) f in Of(rows, "F")) Check.That(Nearest(rows, f, by) <= 2, $"A fern grows within 2 of a tree, a log or a stump (seed {seed}, at {f}).");
             foreach ((int X, int Y) m in Of(rows, "M")) Check.That(Nearest(rows, m, "uBDN12354T") <= 2, $"Mushrooms grow within 2 of a grown tree, a log or a stump (seed {seed}, at {m}).");
@@ -553,7 +553,7 @@ public static class NatureTests
         }
         string Mean(string letters) => (letters.Sum(l => counts.GetValueOrDefault(l)) / (double)Lays).ToString("F1");
         Console.WriteLine($"    a meadow has, on the mean: logs {Mean("1")}, short logs {Mean("5")}, stumps {Mean("T")}, boulders {Mean("z")}, pebbles {Mean("s")}, bushes {Mean("c")} and {Mean("X")} on the fringe, ferns {Mean("F")} and {Mean("E")}, mushrooms {Mean("M")}, tall grass {Mean("i")}, leaf clumps {Mean("K")} and {Mean("H")}");
-        Check.That(counts.GetValueOrDefault('1') > Lays && counts.GetValueOrDefault('z') >= 3 * Lays * 9 / 10 && counts.GetValueOrDefault('F') > 5 * Lays && counts.GetValueOrDefault('M') > 3 * Lays && counts.GetValueOrDefault('s') > Lays,
+        Check.That(counts.GetValueOrDefault('5') > Lays && counts.GetValueOrDefault('z') >= 3 * Lays * 9 / 10 && counts.GetValueOrDefault('F') > 5 * Lays && counts.GetValueOrDefault('M') > 3 * Lays && counts.GetValueOrDefault('s') > Lays,
             "A meadow has a log, three boulders and more, ferns, mushrooms and pebbles.");
     }
 

@@ -452,11 +452,11 @@ public static class MeadowArtTests
     [Test]
     public static void UndergrowthIsTheSizeTheOwnerDrewAndFlatThingsKeepToTheirTile()
     {
-        // At two picture pixels to an art pixel: a bush about 24 by 18, a boulder 16 to 26 across, a fern about 20 high,
+        // At two picture pixels to an art pixel: a bush about 24 by 18, a fern about 20 high,
         // tall grass within its tile. What lies flat is painted with the ground and must stay in its own tile.
         (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] standing =
         [
-            (Tiles.Bush, ObjectArt.BushDesigns, 18, 26, 12, 22), (Tiles.Boulder, ObjectArt.BoulderDesigns, 12, 34, 8, 24),
+            (Tiles.Bush, ObjectArt.BushDesigns, 18, 26, 12, 22),
             (Tiles.Fern, ObjectArt.FernDesigns, 14, 24, 14, 26), (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 6, 12, 5, 12),
             (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
         ];
@@ -474,7 +474,7 @@ public static class MeadowArtTests
                     Check.That(!picture.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other * ObjectArt.Frames(kind)).Colour.Pixels), $"Designs {design + 1} and {other + 1} of the {name} differ.");
             }
         }
-        ushort[] flat = [Tiles.Pebbles, Tiles.Mushrooms, Tiles.LeafClump, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn, Tiles.SpikeStems, Tiles.LilyPads, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.AmberCaps, Tiles.AmberSpawn, .. Tiles.FlowerKinds.Where(k => k != Tiles.BlueSpikes), .. Tiles.StemKinds.Where(k => k != Tiles.SpikeStems)];
+        ushort[] flat = [Tiles.Mushrooms, Tiles.LeafClump, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn, Tiles.SpikeStems, Tiles.LilyPads, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.AmberCaps, Tiles.AmberSpawn, .. Tiles.StemKinds.Where(k => k != Tiles.SpikeStems)];
         foreach (ushort kind in flat)
         {
             string name = Tiles.Of(kind).Name;
@@ -495,105 +495,58 @@ public static class MeadowArtTests
     }
 
     [Test]
-    public static void ABoulderIsWarmAndMossy()
+    public static void TheSmallThingsAreTheOnesTheOwnerChose()
     {
-        // The owner's stones are a warm grey-brown, lit from the upper left, with moss lying on them: nothing like the
-        // cave's cold blue stone. Over the designs a tenth to a third of a boulder is moss; one design may be bare.
-        double caveR = 0, caveG = 0, caveB = 0;
-        foreach (Rgba c in Palette.Stone) { caveR += c.R; caveG += c.G; caveB += c.B; }
-        double cave = HueOf(caveR, caveG, caveB);
-        int mossAll = 0, all = 0;
-        for (int design = 0; design < ObjectArt.BoulderDesigns; design++)
-        {
-            PixelCanvas canvas = ObjectArt.Paint(Tiles.Boulder, design).Colour;
-            double r = 0, g = 0, b = 0;
-            int stone = 0, moss = 0, upper = 0, lower = 0, upperCount = 0, lowerCount = 0;
-            for (int y = 0; y < canvas.Height; y++)
-                for (int x = 0; x < canvas.Width; x++)
-                {
-                    Rgba c = canvas.GetPixel(x, y);
-                    if (c.A == 0) continue;
-                    if (Palette.Fieldstone.Contains(c))
-                    {
-                        stone++; r += c.R; g += c.G; b += c.B;
-                        int light = c.R + c.G + c.B;
-                        if (x + y < (canvas.Width + canvas.Height) / 2) { upper += light; upperCount++; } else { lower += light; lowerCount++; }
-                    }
-                    else if (Palette.Canopy.Contains(c) || Palette.Meadow.Contains(c)) moss++;
-                }
-            double hue = HueOf(r, g, b);
-            Console.WriteLine($"    boulder {design + 1}: hue {hue:F0}° (the cave's stone {cave:F0}°), {100.0 * moss / (stone + moss):F0} % moss, its upper left {upper / Math.Max(1, upperCount) / 3} bright and its lower right {lower / Math.Max(1, lowerCount) / 3}");
-            Check.That(hue >= 40 && hue <= 100, $"Boulder {design + 1} is a warm grey (hue {hue:F0}°, 40° to 100°).");
-            Check.That(upper * (long)lowerCount > lower * (long)upperCount, $"Boulder {design + 1} is lighter to its upper left than to its lower right.");
-            mossAll += moss; all += stone + moss;
-        }
-        Check.That(cave > 180, $"The cave's stone is cold ({cave:F0}°).");
-        Check.That(mossAll * 10 >= all && mossAll * 3 <= all, $"A tenth to a third of the boulders is moss ({100.0 * mossAll / all:F0} %).");
-    }
-
-    [Test]
-    public static void AClumpOfFlowersIsSeveralBloomsOfOneColour()
-    {
-        // The owner's flowers are clumps of several blooms together, each clump one colour (review 2, S5 and S6). A
-        // colour is a kind (decision 0087): every design of a kind holds five to seven blooms in that kind's petals and
-        // no other kind's, on green stems, lit from the upper left and never mirrored.
-        foreach (ushort kind in Tiles.FlowerKinds.Where(k => k != Tiles.BlueSpikes))
+        // The owner's rocks, flowers and stumps (decision 0091): each stands, set into the turf, no wider than its tile and
+        // a pixel or two of grass either side; the earth round its foot is its ground, and its shadow is the one the light
+        // casts from its picture, lying to its lower right, never drawn into it. Designs of a kind differ and none is mirrored.
+        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds];
+        foreach (ushort kind in kinds)
         {
             string name = Tiles.Of(kind).Name;
-            (Rgba[] petals, Rgba heart) = ObjectArt.PetalsOf(kind);
-            Check.Equal(ObjectArt.FlowerDesigns, ObjectArt.Designs(kind), $"{name} have their designs.");
+            Check.That(!Tiles.Of(kind).Flat, $"{name} stand.");
             Check.Equal(1, ObjectArt.Mirrors(kind), $"{name} are never mirrored.");
-            for (int design = 0; design < ObjectArt.FlowerDesigns; design++)
+            int designs = ObjectArt.Designs(kind);
+            Check.That(designs >= 3, $"{name} have three designs or more ({designs}).");
+            for (int design = 0; design < designs; design++)
             {
-                PixelCanvas canvas = ObjectArt.Paint(kind, design).Colour;
-                int hearts = 0, petal = 0, upper = 0, lower = 0;
-                for (int y = 0; y < canvas.Height; y++)
-                    for (int x = 0; x < canvas.Width; x++)
-                    {
-                        Rgba c = canvas.GetPixel(x, y);
-                        if (c.A == 0) continue;
-                        bool green = Palette.Canopy.Contains(c);
-                        Check.That(green || c == heart || petals.Contains(c), $"Every pixel of {name} is a stem's green, a petal of its own colour or its heart ({c}).");
-                        if (green) continue;
-                        if (c == heart) { hearts++; continue; }
-                        petal++;
-                        if (c == petals[^1]) upper++;
-                        if (c == petals[0]) lower++;
-                    }
-                // A big bloom has two heart pixels and a small one has one.
-                Check.That(hearts >= 5 && hearts <= 14 && petal >= 30, $"Design {design + 1} of {name} is five to seven blooms ({hearts} heart pixels, {petal} of petal).");
-                Check.That(upper > 0 && lower > 0, $"Its blooms are lit on one side and shaded on the other.");
-                for (int other = design + 1; other < ObjectArt.FlowerDesigns; other++)
-                    Check.That(!canvas.Pixels.SequenceEqual(ObjectArt.Paint(kind, other).Colour.Pixels), $"Designs {design + 1} and {other + 1} of {name} differ.");
-                // The stems are the clump with its blooms cut: no petal is left on them.
-                PixelCanvas stems = ObjectArt.Paint(Tiles.StemKinds[Array.IndexOf(Tiles.FlowerKinds, kind)], design).Colour;
-                for (int at = 0; at < stems.Width * stems.Height; at++)
-                {
-                    Rgba c = stems.GetPixel(at % stems.Width, at / stems.Width);
-                    Check.That(c.A == 0 || Palette.Canopy.Contains(c), $"The stems of {name} are green alone.");
-                }
+                Picture picture = ObjectArt.Paint(kind, design);
+                (int wide, int high) = BoxOf(picture.Colour);
+                Console.WriteLine($"    {name} {design + 1}: {wide} by {high}");
+                Check.That(wide <= Look.TS + 4 && high >= 4 && high <= 2 * Look.TS, $"Design {design + 1} of {name} is a tile across, with its grass ({wide} by {high}).");
+                Check.That(picture.Ground != null && picture.Ground.Width == picture.Width && picture.Ground.Height == picture.Height, $"Design {design + 1} of {name} has the ground under it, the size of its picture.");
+                Check.That(picture.Cast != null && picture.ShadowWidth == 0, $"Design {design + 1} of {name} is shadowed by the light's cast alone.");
+                // The shadow lies to the lower right: its middle is right of and below the picture's.
+                (double cx, double cy) = MiddleOf(picture.Cast!);
+                (double px, double py) = MiddleOf(picture.Colour);
+                Check.That(cx > px && cy > py, $"The shadow of design {design + 1} of {name} falls to its lower right ({cx:F1}, {cy:F1} from {px:F1}, {py:F1}).");
+                for (int other = design + 1; other < designs; other++)
+                    Check.That(!picture.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other).Colour.Pixels), $"Designs {design + 1} and {other + 1} of {name} differ.");
             }
-            // No two kinds share a petal: a patch of one kind is a patch of one colour.
-            foreach (ushort other in Tiles.FlowerKinds.Where(k => k != kind))
-                Check.That(!ObjectArt.PetalsOf(other).Petals.Intersect(petals).Any(), $"{name} share no petal tone with {Tiles.Of(other).Name}.");
         }
-        // Side by side, two clumps of a kind never show the same design.
+        // Side by side, two clumps of a kind never show the same design; boulders near each other are mostly of one rock.
         for (int y = 0; y < 12; y++)
             for (int x = 0; x < 12; x++)
             {
                 int here = ObjectArt.PictureAt(Tiles.PinkFlowers, x, y, 0);
                 Check.That(here != ObjectArt.PictureAt(Tiles.PinkFlowers, x + 1, y, 0) && here != ObjectArt.PictureAt(Tiles.PinkFlowers, x, y + 1, 0), "Two clumps side by side never match.");
             }
-        for (int design = 0; design < ObjectArt.BlueSpikesDesigns; design++)
-        {
-            Picture spikes = ObjectArt.Paint(Tiles.BlueSpikes, design);
-            (int wide, int high) = BoxOf(spikes.Colour);
-            Check.That(wide >= 10 && wide <= 20 && high >= 16 && high <= 24, $"Blue spikes, design {design + 1}, are 10 to 20 across and 16 to 24 high ({wide} by {high}).");
-            int blue = 0;
-            for (int at = 0; at < spikes.Width * spikes.Height; at++)
-                if (Palette.Spire.Contains(spikes.Colour.GetPixel(at % spikes.Width, at / spikes.Width))) blue++;
-            Check.That(blue >= 60, $"And are mostly their spikes ({blue} pixels of blue).");
-        }
+        var seen = new HashSet<int>();
+        for (int y = 0; y < 80; y++)
+            for (int x = 0; x < 80; x++) seen.Add(ObjectArt.BoulderDesignAt(x, y));
+        Check.Equal(ObjectArt.BoulderDesigns, seen.Count, "Every design of boulder lies somewhere.");
+    }
+
+    static (double X, double Y) MiddleOf(PixelCanvas canvas)
+    {
+        double x = 0, y = 0, n = 0;
+        for (int v = 0; v < canvas.Height; v++)
+            for (int u = 0; u < canvas.Width; u++)
+            {
+                if (canvas.GetPixel(u, v).A == 0) continue;
+                (x, y, n) = (x + u, y + v, n + 1);
+            }
+        return (x / Math.Max(1, n), y / Math.Max(1, n));
     }
 
     [Test]
@@ -601,43 +554,57 @@ public static class MeadowArtTests
     {
         // A log is painted whole and cut at the tile lines (decision 0084). Its pieces, drawn each on its own tile as the
         // game draws what stands (the picture's origin on the middle of the tile's foot), are the whole log again, pixel
-        // for pixel; and all the pieces of a log take one design, by the place of its west end.
-        foreach (bool isShort in new[] { false, true })
+        // for pixel, its ground and its shadow too; and all the pieces of a log take one design, by the place of its west end.
+        ushort[] pieces = [Tiles.LogWest, Tiles.LogMiddle, Tiles.LogEast];
+        foreach (ushort piece in pieces) Check.Equal(ObjectArt.LogDesigns, ObjectArt.Designs(piece), $"A {Tiles.Of(piece).Name} has its log's designs.");
+        for (int design = 0; design < ObjectArt.LogDesigns; design++)
         {
-            ushort[] pieces = isShort ? [Tiles.LogShortWest, Tiles.LogShortEast] : [Tiles.LogWest, Tiles.LogMiddle, Tiles.LogEast];
-            int designs = isShort ? ObjectArt.ShortLogDesigns : ObjectArt.LogDesigns;
-            foreach (ushort piece in pieces) Check.Equal(designs, ObjectArt.Designs(piece), $"A {Tiles.Of(piece).Name} has its log's designs.");
-            for (int design = 0; design < designs; design++)
+            PixelCanvas whole = ObjectArt.WholeLog(design);
+            var drawn = new PixelCanvas(whole.Width, whole.Height);
+            for (int i = 0; i < pieces.Length; i++)
             {
-                PixelCanvas whole = ObjectArt.WholeLog(design, isShort);
-                var drawn = new PixelCanvas(whole.Width, whole.Height);
-                for (int i = 0; i < pieces.Length; i++)
-                {
-                    Picture picture = ObjectArt.Paint(pieces[i], design);
-                    Check.Equal(whole.Height, picture.Height, "A piece is as high as its log.");
-                    // The tile's foot middle, in the log's canvas: the log begins LogLead west of its west tile.
-                    drawn.DrawImage(picture.Colour, ObjectArt.LogLead + i * Look.TS + Look.TS / 2 - picture.OriginX, whole.Height - picture.OriginY);
-                }
-                Check.That(drawn.Pixels.SequenceEqual(whole.Pixels), $"The pieces of {(isShort ? "short " : "")}log {design + 1}, each drawn on its tile, are the whole log.");
-                (int wide, int high) = BoxOf(whole);
-                Console.WriteLine($"    {(isShort ? "short " : "")}log {design + 1}: {wide} by {high}");
-                Check.That(wide >= (isShort ? 30 : 46) && wide <= whole.Width && high >= 12 && high <= ObjectArt.LogHeight, $"It is the size the owner drew ({wide} by {high}).");
-                for (int other = design + 1; other < designs; other++)
-                    Check.That(!whole.Pixels.SequenceEqual(ObjectArt.WholeLog(other, isShort).Pixels), $"Logs {design + 1} and {other + 1} differ.");
+                Picture picture = ObjectArt.Paint(pieces[i], design);
+                Check.Equal(whole.Height, picture.Height, "A piece is as high as its log.");
+                drawn.DrawImage(picture.Colour, ObjectArt.LogLead + i * Look.TS + Look.TS / 2 - picture.OriginX, whole.Height - picture.OriginY);
             }
-            // Wherever a log lies, its pieces show one design.
+            Check.That(drawn.Pixels.SequenceEqual(whole.Pixels), $"The pieces of log {design + 1}, each drawn on its tile, are the whole log.");
+            for (int other = design + 1; other < ObjectArt.LogDesigns; other++)
+                Check.That(!whole.Pixels.SequenceEqual(ObjectArt.WholeLog(other).Pixels), $"Logs {design + 1} and {other + 1} differ.");
+        }
+        // The owner's short logs (decision 0091) lie over two tiles: west piece and east piece, picture, ground and shadow.
+        ushort[] shorts = [Tiles.LogShortWest, Tiles.LogShortEast];
+        foreach (ushort piece in shorts) Check.Equal(ObjectArt.ShortLogDesigns, ObjectArt.Designs(piece), $"A {Tiles.Of(piece).Name} has its log's designs.");
+        for (int design = 0; design < ObjectArt.ShortLogDesigns; design++)
+        {
+            (PixelCanvas whole, int originX, int originY) = ObjectArt.WholeShortLog(design);
+            (int wide, int high) = BoxOf(whole);
+            Console.WriteLine($"    short log {design + 1}: {wide} by {high}");
+            Check.That(wide >= 2 * Look.TS - 4 && wide <= 2 * Look.TS + 2 && high >= 8 && high <= Look.TS + 2, $"Short log {design + 1} lies over two tiles ({wide} by {high}).");
+            PixelCanvas Joined(Func<Picture, PixelCanvas> part, int width, int height)
+            {
+                var into = new PixelCanvas(width, height);
+                for (int i = 0; i < shorts.Length; i++)
+                {
+                    Picture picture = ObjectArt.Paint(shorts[i], design);
+                    // The east tile's middle is at originX in the whole log; the west tile's a tile west of it.
+                    into.DrawImage(part(picture), originX - (1 - i) * Look.TS - picture.OriginX, originY - picture.OriginY);
+                }
+                return into;
+            }
+            Check.That(Joined(p => p.Colour, whole.Width, whole.Height).Pixels.SequenceEqual(whole.Pixels), $"The pieces of short log {design + 1}, each drawn on its tile, are the whole log.");
+            PixelCanvas cast = ObjectArt.Cast(whole);
+            Check.That(Joined(p => p.Cast!, cast.Width, cast.Height).Pixels.SequenceEqual(cast.Pixels), $"And their shadows are the whole log's.");
+        }
+        foreach (ushort[] log in new[] { pieces, shorts })
             for (int y = 0; y < 20; y++)
                 for (int x = 0; x < 20; x++)
                 {
-                    int west = ObjectArt.PictureAt(pieces[0], x, y, 0);
-                    for (int i = 1; i < pieces.Length; i++)
-                        Check.Equal(west, ObjectArt.PictureAt(pieces[i], x + i, y, 0), $"The pieces of the log whose west end is at ({x}, {y}) show one design.");
+                    int west = ObjectArt.PictureAt(log[0], x, y, 0);
+                    for (int i = 1; i < log.Length; i++)
+                        Check.Equal(west, ObjectArt.PictureAt(log[i], x + i, y, 0), $"The pieces of the log whose west end is at ({x}, {y}) show one design.");
                 }
-        }
         var used = new HashSet<int>();
-        for (int x = 0; x < 60; x++) used.Add(ObjectArt.PictureAt(Tiles.LogWest, x, 3, 0));
-        Check.Equal(ObjectArt.LogDesigns, used.Count, "Every design of log is used.");
-        Check.Equal(ObjectArt.TreeStumpDesigns, ObjectArt.Designs(Tiles.TreeStump), "A stump has its two designs.");
-        Check.That(!ObjectArt.Paint(Tiles.TreeStump, 0).Colour.Pixels.SequenceEqual(ObjectArt.Paint(Tiles.TreeStump, 1).Colour.Pixels), "Which differ: one is mossy.");
+        for (int x = 0; x < 60; x++) used.Add(ObjectArt.PictureAt(Tiles.LogShortWest, x, 3, 0));
+        Check.Equal(ObjectArt.ShortLogDesigns, used.Count, "Every design of short log is used.");
     }
 }

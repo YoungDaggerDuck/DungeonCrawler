@@ -1,5 +1,5 @@
 // A fallen log and a tree's stump, as the owner drew them (ObjectArt.cs is the hub; decisions 0078, 0084 and 0086). A
-// log lies over three tiles in a row, or two for a short one, and each tile holds a piece of its own kind. The whole
+// log lies over three tiles in a row (a short one over two is the owner's, ObjectArt.Foliage.cs), each tile a piece of its own kind. The whole
 // log is painted into one canvas and cut at the tile lines, each piece anchored on its own tile, so the pieces meet
 // exactly; which design a piece shows is by the place of its log's west end (PictureAt), so all its pieces agree.
 //
@@ -13,25 +13,25 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    /// <summary>How many designs a fallen log has, and a short one, and a stump.</summary>
-    public const int LogDesigns = 3, ShortLogDesigns = 2, TreeStumpDesigns = 2;
+    /// <summary>How many designs a fallen log of three tiles has (a short one and a stump: ObjectArt.Foliage.cs).</summary>
+    public const int LogDesigns = 3;
 
     /// <summary>A whole log's canvas: its width, its height, and how far west of its west tile's edge it begins.</summary>
-    public const int LogWidth = 58, LogHeight = 24, LogLead = 5, ShortLogWidth = 40;
+    public const int LogWidth = 58, LogHeight = 24, LogLead = 5;
 
     /// <summary>
-    /// A whole fallen log, one of LogDesigns (or ShortLogDesigns): a trunk lying west to east, lit along its top and dark
+    /// A whole fallen log of three tiles, one of LogDesigns: a trunk lying west to east, lit along its top and dark
     /// under it, furrowed along its length. The first design is hollow at its west end with mushrooms on it, the second
     /// hollow at its east end with the stub of a bough, the third whole with moss along its top. Cut into its pieces by
     /// LogPiece; painted whole here so that they meet.
     /// </summary>
-    public static PixelCanvas WholeLog(int design, bool isShort)
+    public static PixelCanvas WholeLog(int design)
     {
-        design %= isShort ? ShortLogDesigns : LogDesigns;
-        int width = isShort ? ShortLogWidth : LogWidth, salt = 0x106 + design * 17 + (isShort ? 101 : 0);
+        design %= LogDesigns;
+        int width = LogWidth, salt = 0x106 + design * 17;
         var colour = new PixelCanvas(width, LogHeight);
         Rgba[] b = Palette.Bark, c = Palette.Canopy;
-        int radius = isShort ? 5 : 6, left = 3, right = width - 4;
+        int radius = 6, left = 3, right = width - 4;
         bool hollowWest = design == 0, hollowEast = design == 1;
         // The trunk's middle line sinks a little to the east or the west by the design, a pixel a third of its length.
         int MiddleAt(int x) => LogHeight - 2 - radius - (design == 1 ? (right - x) * 2 / (right - left) : (x - left) * 2 / (right - left));
@@ -77,14 +77,14 @@ public static partial class ObjectArt
         }
         if (design == 0)
         {
-            int at = isShort ? 14 : 20;
+            int at = 20;
             PaintMushroom(colour, at, MiddleAt(at) - radius, 7, 3);
             PaintMushroom(colour, at + 7, MiddleAt(at + 7) - radius, 5, 2);
         }
         if (design == 1)
         {
             // The stub of a bough, broken off: up and to the west from its top.
-            int at = isShort ? 16 : 24, top = MiddleAt(at) - radius;
+            int at = 24, top = MiddleAt(at) - radius;
             for (int k = 0; k < 6; k++)
                 for (int j = 0; j < 3; j++)
                     colour.SetPixel(at - k / 2 + j, top - k, b[k == 5 ? 5 : j == 0 ? 3 : j == 1 ? 2 : 1]);
@@ -106,10 +106,9 @@ public static partial class ObjectArt
     // Where a piece is cut from its log: the first column and the width, and where its tile's middle is in the piece.
     static (int From, int Wide, int OriginX) CutOf(ushort kind) => kind switch
     {
-        Tiles.LogWest or Tiles.LogShortWest => (0, LogLead + Look.TS, LogLead + Look.TS / 2),
+        Tiles.LogWest => (0, LogLead + Look.TS, LogLead + Look.TS / 2),
         Tiles.LogMiddle => (LogLead + Look.TS, Look.TS, Look.TS / 2),
-        Tiles.LogEast => (LogLead + 2 * Look.TS, LogWidth - LogLead - 2 * Look.TS, Look.TS / 2),
-        _ => (LogLead + Look.TS, ShortLogWidth - LogLead - Look.TS, Look.TS / 2),
+        _ => (LogLead + 2 * Look.TS, LogWidth - LogLead - 2 * Look.TS, Look.TS / 2),
     };
 
     /// <summary>
@@ -118,7 +117,7 @@ public static partial class ObjectArt
     /// </summary>
     public static Picture LogPiece(ushort kind, int design)
     {
-        PixelCanvas whole = WholeLog(design, kind is Tiles.LogShortWest or Tiles.LogShortEast);
+        PixelCanvas whole = WholeLog(design);
         (int from, int wide, int originX) = CutOf(kind);
         var colour = new PixelCanvas(wide, LogHeight);
         for (int y = 0; y < LogHeight; y++)
@@ -126,42 +125,4 @@ public static partial class ObjectArt
         return new Picture(colour, originX, LogHeight) { ShadowWidth = Look.TS, ShadowHeight = 6, ShadowTone = Shade };
     }
 
-    /// <summary>
-    /// What is left of a tree felled (decisions 0078 and 0086), one of TreeStumpDesigns: a short drum of bark flaring
-    /// into roots, its cut an oval of pale wood with a ring and a heart; the second has moss over its cut's far side
-    /// and down its bark. It stops feet and lets a shot over.
-    /// </summary>
-    public static Picture TreeStump(int design)
-    {
-        design %= TreeStumpDesigns;
-        const int width = 22, height = 16;
-        var colour = new PixelCanvas(width, height);
-        Rgba[] b = Palette.Bark, c = Palette.Canopy;
-        int cx = width / 2;
-        // The bark: a short drum, flaring into roots.
-        for (int y = 5; y < height; y++)
-        {
-            int half = 7 + (y > height - 4 ? y - (height - 4) : 0) + (y == height - 1 ? 1 : 0);
-            for (int x = cx - half; x < cx + half; x++)
-            {
-                if (x < 0 || x >= width) continue;
-                double u = (x + 0.5 - cx) / half;
-                int t = u < -0.75 ? 2 : u < -0.2 ? 3 : u < 0.4 ? 2 : u < 0.8 ? 1 : 0;
-                if (Hash.Below(x, y / 3, 0x57 + design, 7) == 0 && t > 0) t--;
-                colour.SetPixel(x, y, b[t]);
-                if (design == 1 && u < 0.1 && Hash.Below(x / 2, y / 2, 0x5A, 3) == 0 && y < height - 2) colour.SetPixel(x, y, c[u < -0.4 ? 4 : 3]);
-            }
-        }
-        // The cut: an oval of pale wood with a ring and a heart.
-        for (int y = 0; y < 9; y++)
-            for (int x = 0; x < width; x++)
-            {
-                double nx = (x + 0.5 - cx) / 7.5, ny = (y + 0.5 - 4.5) / 4.2, r = nx * nx + ny * ny;
-                if (r > 1) continue;
-                int t = r > 0.72 ? (nx + ny > 0.2 ? 3 : 4) : r is > 0.3 and < 0.45 ? 4 : r < 0.06 ? 3 : 5;
-                colour.SetPixel(x, y, b[t]);
-                if (design == 1 && r > 0.5 && ny < -0.1 && Hash.Below(x / 2, y, 0x5B, 3) != 0) colour.SetPixel(x, y, c[nx < 0 ? 5 : 4]);
-            }
-        return new Picture(colour, cx, height) { ShadowWidth = 22, ShadowHeight = 7, ShadowTone = Shade };
-    }
 }

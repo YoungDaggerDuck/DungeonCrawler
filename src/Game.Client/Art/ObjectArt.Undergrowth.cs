@@ -13,7 +13,7 @@ namespace Game.Art;
 public static partial class ObjectArt
 {
     /// <summary>How many designs the fern, the leaf clump, the pebbles and the mushrooms have.</summary>
-    public const int FernDesigns = 3, LeafClumpDesigns = 6, PebblesDesigns = 6, MushroomsDesigns = 6;
+    public const int FernDesigns = 3, LeafClumpDesigns = 6, MushroomsDesigns = 6;
 
     /// <summary>
     /// A fern (decision 0078), one of FernDesigns: five or seven fronds from one root, fanned from low on one side over
@@ -100,40 +100,6 @@ public static partial class ObjectArt
                     if (d > 1) continue;
                     int t = nx + ny > 0.7 ? low : ny < -0.45 || nx + ny < -0.8 ? low + 2 : low + 1;
                     colour.SetPixel(x, y, c[t]);
-                }
-        }
-        return Flat(colour);
-    }
-
-    /// <summary>
-    /// Pebbles (decision 0078), one of PebblesDesigns: two to four small stones of the field, each lit from the upper
-    /// left. They lie flat; a hand takes them for a stone (decision 0086).
-    /// </summary>
-    public static Picture Pebbles(int design)
-    {
-        design %= PebblesDesigns;
-        var colour = new PixelCanvas(14, 11);
-        Rgba[] st = Palette.Fieldstone;
-        // Rounded stones three to five pixels across, a group of two or three, each lit on its top and dark at its foot.
-        (int X, int Y, int Wide)[] stones = design switch
-        {
-            0 => [(1, 2, 5), (7, 5, 4)],
-            1 => [(2, 5, 4), (7, 2, 5), (10, 7, 3)],
-            2 => [(1, 4, 4), (6, 6, 5)],
-            3 => [(3, 1, 4), (8, 4, 4), (2, 6, 3)],
-            4 => [(2, 3, 5), (8, 6, 4)],
-            _ => [(1, 6, 4), (6, 2, 4), (10, 5, 3)],
-        };
-        foreach ((int x0, int y0, int w) in stones)
-        {
-            int high = w >= 5 ? 4 : 3;
-            for (int y = 0; y < high; y++)
-                for (int x = 0; x < w; x++)
-                {
-                    bool corner = (x == 0 || x == w - 1) && (y == 0 || y == high - 1);
-                    if (corner) continue;
-                    int t = y == high - 1 ? 1 : x == w - 1 ? 2 : y == 0 ? 5 : x == 0 || y == 1 && x < w / 2 ? 4 : 3;
-                    colour.SetPixel(x0 + x, y0 + y, st[t]);
                 }
         }
         return Flat(colour);

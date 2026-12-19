@@ -42,7 +42,7 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   structures grown in rings; amends 0050's ranges), 0071 (still water is ground that is an edge), 0072 (daylight:
   ground open to the sky; amends 0061 and guide §5.9), 0073 (a place is felt from its tiles; amends 0046 and 0060),
   0074 (critters: harmless creatures of natural places, two purses and a try aimed at a place, their frames and call), 0075 (ambient sound is the client's, and the song of daylight; extends 0042) and 0076 (pictures by place and by the
-  clock: designs, trees that sway; and what natural places give back); milestone 18 decisions 0088 (back to tiles: a ground is a tile repeated, one thing to a tile, the pond a hole; amends 0013, 0079, 0081 and 0086) 0089 (ponds that differ: a pool a run of blobs, its shore wandering by place, the look and the pads the owner chose; amends 0081 and 0088) and 0090 (the owner's broadleaf and birch from a licensed picture, still, each kind to a side of a place, colourings by a slow field; amends 0076, 0078 and 0080); milestone 17 decisions 0077 (the owner's own
+  clock: designs, trees that sway; and what natural places give back); milestone 18 decisions 0088 (back to tiles: a ground is a tile repeated, one thing to a tile, the pond a hole; amends 0013, 0079, 0081 and 0086) 0089 (ponds that differ: a pool a run of blobs, its shore wandering by place, the look and the pads the owner chose; amends 0081 and 0088), 0090 (the owner's broadleaf and birch from a licensed picture, still, each kind to a side of a place, colourings by a slow field; amends 0076, 0078 and 0080) and 0091 (the owner's rocks, flowers, stumps and logs, set into the turf, their shadows cast by the light; flowers and pebbles stand; logs over two tiles; amends 0078, 0084, 0086 and 0087); milestone 17 decisions 0077 (the owner's own
   pictures of a meadow may be followed closely, and only they are matched), 0078 (the meadow at game scale: two picture pixels to an art
   pixel, trees four tiles across grown by rule, ramps of six and seven, the side margin) and 0079 (grass: clover in
   drifts, blotches, bare earth in whole patches, an edge of blades; adds to 0013), 0082 (a crown thins while the player is behind it), 0080 (strewing by rules of nature: stands, near, clear of, depth, stamps, by the water; a place's
@@ -298,6 +298,15 @@ files that show them. A new pattern is written into it in the same pull request.
   shape by the tile. A ringed place is parted in two (`Strewing.Part`) and a strewn line may keep to a side
   (`RingStrewn.Side`, `Mix`): broadleaves one side, birches the other. The lab exempts them from `no-ink-outline` alone
   (`Subject.Licensed`).
+- **The meadow's rocks, flowers, stumps and logs are the owner's** (decision 0091): written as code by
+  `python3 -I tools/mockups/export_foliage.py` into `ObjectArt.Foliage.g.cs` (never edited by hand) from
+  `tools/mockups/look_foliage.py`'s second round and more made from moved seeds; drawn by `ObjectArt.Foliage.cs`. Each
+  stands set into the turf: grass over its foot in its picture, the earth broken round it its `Picture.Ground` (drawn in
+  pass 2 under all that stands, before any shadow), and **its shadow cast by the light from its own pixels**
+  (`ObjectArt.Cast`, `Picture.Cast`: down and to the right, never drawn into the picture; a thing with one has no oval).
+  So flowers of every colour and pebbles stand now (not `Flat`) and stop nothing, and may rise over the tile north. A
+  boulder's design is grey, warm or mossy by a slow field (`BoulderDesignAt`). A short log is two tiles, cut at the line
+  between them picture, ground and shadow alike (`ShortLogPiece`, `WholeShortLog`); the meadow lays only short logs.
 - **The young tree is painted by the old painter, from lumps** (decision 0078, `ObjectArt.Crowns.cs`; it painted the
   meadow's broad tree and birch before decision 0090): `PaintCrown`
   lays lumps back to front, each a rosette of round-ended leaves with a cap of light of its own on its upper left, its mass
@@ -388,7 +397,7 @@ files that show them. A new pattern is written into it in the same pull request.
   `NotSupportedException`, which `Storage.Read` passes through, so no `.bak` is read in its place) and then
   `WorldUnavailableException`: the title says an earlier or a later version made it, and nothing of it is
   written, set aside or begun over. Generation's versions come from ranges (m12: 4 to 19; m13: 20 to 39; m14: 40 to
-  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080; m18: 100 to 119, decisions 0088 to 0090), a new number for each push that changes what generation makes.
+  59, decision 0062; m16: 60 to 79, decision 0070; m17: 80 to 99, decision 0080; m18: 100 to 119, decisions 0088 to 0091), a new number for each push that changes what generation makes.
 - **FNA throws from native code right after it logs a graphics error**, which ends the process on Linux and
   macOS. So `Program` restarts the game with OpenGL from its log hook when no driver starts, before `App` has
   opened the world; after that, only `NoSuitableGraphicsDeviceException` is the driver's doing, and any other
@@ -447,9 +456,9 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Digging.TakeTheRest`). What a thing leaves stops feet as it did but may be lower. `GrowthRules` refuses a line whose tile and result stop feet differently (`Blocks`, `Low`), so a timer
   never traps a body nor opens or closes a way; and where what a strike leaves blocks, its drop bursts at the striker's
   feet (`Digging.Strike`'s `striker`), never inside what stands.
-- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, flowers of each colour and their
-  stems (a colour is a kind, `Tiles.FlowerKinds` and `StemKinds`, decision 0087: a patch of one kind is a patch of one
-  colour, and stems flower again the colour they were), a pale lily, pebbles, mushrooms and their spawn, a leaf clump, the stubble of cut grass, a cut fern, cut reeds and a
+- **An object that lies flat** (`TileKind.Flat`: roots, loose stones, a stump, chips, a moss sprout, the stems that flowers
+  picked leave (a colour is a kind, `Tiles.FlowerKinds` and `StemKinds`, decision 0087: a patch of one kind is a patch of one
+  colour, and stems flower again the colour they were; the flowers themselves stand, decision 0091), a pale lily, mushrooms and their spawn, a leaf clump, the stubble of cut grass, a cut fern, cut reeds and a
   cut fanleaf, lily pads on the pool, amber caps and their spawn) is painted with the ground, inside its
   own tile (`TerrainPainter.FlatObjects`), and is in no list of what stands; one that gives light (the lily) is in the
   chunk's `Lights` all the same, its halo where its glow lies in its tile (`ObjectArt.Halo`, decision 0076). It blocks nothing; in a wall's
@@ -469,7 +478,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 102** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088, 0089, 0090): the first area with its roots and
+- **Generation is version 103** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0091): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
