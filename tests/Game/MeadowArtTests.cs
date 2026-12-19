@@ -510,11 +510,11 @@ public static class MeadowArtTests
     [Test]
     public static void TheLotusIsTheOwnersAndStands()
     {
-        // The owner's licensed water lotus (decision 0100): one design of the lily pads, 31 by 27, which stands among the
+        // The owner's licensed water lotus (decision 0100): one design of the lily pads, its bloom on a little pad 20 by 15, which stands among the
         // pads that lie flat; nothing of it is painted with the ground, and it casts no shadow.
         Picture lotus = ObjectArt.Paint(Tiles.LilyPads, ObjectArt.LotusDesign);
-        Check.Equal(31, lotus.Width, "The lotus is 31 pixels across, as the owner's picture.");
-        Check.Equal(27, lotus.Height, "The lotus is 27 pixels high, as the owner's picture.");
+        Check.Equal(20, lotus.Width, "The lotus is its bloom alone, 20 pixels across: the owner's, a little smaller.");
+        Check.Equal(15, lotus.Height, "The lotus is 15 pixels high, the bloom on a little pad.");
         Check.That(lotus.Cast == null && lotus.ShadowWidth == 0, "The lotus casts no shadow.");
         Check.That(ObjectArt.Stands(Tiles.LilyPads, ObjectArt.LotusDesign) && Enumerable.Range(0, ObjectArt.LotusDesign).All(d => !ObjectArt.Stands(Tiles.LilyPads, d)), "The lotus alone of the pads stands.");
         Check.That(ObjectArt.FlatPicture(Tiles.LilyPads, ObjectArt.LotusDesign).Colour.Pixels.ToArray().All(p => (p >> 24) == 0), "Nothing of the lotus is painted with the ground.");

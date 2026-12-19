@@ -125,6 +125,7 @@ public sealed partial class Flock
     void FlyTo(Bird b, double x, double y, double h, BirdState then, bool fast, Roost? tree, int perch)
     {
         if (b.State == BirdState.Perched && b.Tree != null && b.Tree.Taken[b.Perch] == b) b.Tree.Taken[b.Perch] = null;
+        if (b.State == BirdState.Perched && b.Tree != null) tookOff.Add(new TakeOff(b.Tree, b.X, b.H, fast));
         if (tree != null) tree.Taken[perch] = b;
         double d = Apart(b.X, b.Y, x, y) + Math.Abs(h - b.H) * 0.5;
         double speed = b.Kind.Speed * (fast ? 1.45 : 1.0);

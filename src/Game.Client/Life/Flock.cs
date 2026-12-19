@@ -52,6 +52,11 @@ public sealed partial class Flock
     /// <summary>The birds about now.</summary>
     public IReadOnlyList<Bird> Birds => birds;
 
+    readonly List<TakeOff> tookOff = [];
+
+    /// <summary>The birds that left a perch in the last frame: the leaves shaken from its tree (Leaves).</summary>
+    public IReadOnlyList<TakeOff> TookOff => tookOff;
+
     /// <summary>How many have come, and how many took fright, since the flock began: for tests.</summary>
     public int Came { get; private set; }
     public int Frights { get; private set; }
@@ -64,6 +69,7 @@ public sealed partial class Flock
     {
         double dt = double.IsNaN(now) ? 0 : Math.Clamp(clock - now, 0, 0.25);
         now = clock;
+        tookOff.Clear();
         if (dt > 0) playerSpeed = Math.Sqrt((px - playerX) * (px - playerX) + (py - playerY) * (py - playerY)) / dt;
         (playerX, playerY) = (px, py);
         stillFor = playerSpeed < 1 ? stillFor + dt : 0;

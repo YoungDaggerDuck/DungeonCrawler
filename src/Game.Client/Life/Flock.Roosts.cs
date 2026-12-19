@@ -4,6 +4,7 @@
 // and one gone (felled, or left behind) is let go, its birds taking flight from it.
 
 using Engine;
+using Engine.Graphics;
 using Game.Art;
 using Game.Content;
 using Game.Worlds;
@@ -76,7 +77,19 @@ public sealed partial class Flock
             taken.Add(c);
             perches.Add((left + c, top + tops[c] + 1));
         }
-        return new Roost { TileX = tx, TileY = ty, Foot = (ty + 1) * TS, MiddleX = tx * TS + TS / 2, Perches = [.. perches], Taken = new Bird?[perches.Count] };
+        // Where a leaf may fall from: a green pixel of the crown every third across and down, in its upper three quarters.
+        var leaves = new List<(double, double, Rgba)>();
+        for (int y = 1; y < picture.Height * 3 / 4; y += 3)
+            for (int x = 1; x < w; x += 3)
+            {
+                Rgba c = picture.Colour.GetPixel(x, y);
+                if (c.A == 255 && c.G > c.R + 10 && c.G > c.B) leaves.Add((left + x, (ty + 1) * TS - (top + y), c));
+            }
+        return new Roost
+        {
+            TileX = tx, TileY = ty, Foot = (ty + 1) * TS, MiddleX = tx * TS + TS / 2, Perches = [.. perches],
+            Taken = new Bird?[perches.Count], Leaves = [.. leaves],
+        };
     }
 
     // How many of a tree's perches are free for a bird (its own counted free), and how many birds are in it but it.

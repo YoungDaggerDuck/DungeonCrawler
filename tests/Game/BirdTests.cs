@@ -70,6 +70,36 @@ public static class BirdTests
         }
         Console.WriteLine($"    walked up to three birds' trees: {flock.Frights - frights} took fright; {flock.Came} came in all");
         Check.That(flock.Frights > frights, "Walked up to, some birds took fright.");
+        Check.That(h.Playing.Leaves.Shaken > 0, $"Birds taking fright shook leaves from their trees ({h.Playing.Leaves.Shaken}).");
+    }
+
+    // The leaves (decision 0102): very few fall of themselves, each from a crown, swinging down slowly to lie near its tree's
+    // foot a few seconds; birds leaving a perch shake more loose.
+    [Test]
+    public static void AFewLeavesFallFromTheCrownsAndLieAWhile()
+    {
+        Hands h = InAMeadow(out int seed);
+        Leaves leaves = h.Playing.Leaves;
+        int trees = h.Playing.Birds.Trees.Count, fell = leaves.Fell, shaken = leaves.Shaken;
+        int most = 0, falling = 0;
+        double highest = 0;
+        h.AfterFrame = x =>
+        {
+            most = Math.Max(most, x.Playing.Leaves.All.Count);
+            foreach (Leaf l in x.Playing.Leaves.All)
+                if (!l.Down) { falling++; highest = Math.Max(highest, l.H); }
+        };
+        h.For(60);
+        h.AfterFrame = null;
+        int ofThemselves = leaves.Fell - fell - (leaves.Shaken - shaken);
+        double expected = 60.0 * trees / Leaves.OneEvery;
+        Console.WriteLine($"    seed {seed}: in a minute among {trees} trees {ofThemselves} leaves fell of themselves (about {expected:F0} on the mean), {leaves.Shaken - shaken} shaken by birds; {most} about at once at most, falling from {highest:F0} up");
+        Check.That(ofThemselves > 0 && ofThemselves <= Math.Max(4, 2 * expected), $"A few leaves fell of themselves in a minute, never a shower ({ofThemselves}).");
+        Check.That(most <= Leaves.Most, $"No more than {Leaves.Most} leaves are about at once ({most}).");
+        Check.That(highest > TS && falling > 0, $"A leaf falls from high in a crown ({highest:F0} up).");
+        foreach (Roost tree in h.Playing.Birds.Trees)
+            foreach (var (_, height, tone) in tree.Leaves)
+                Check.That(tone.G > tone.R && height > 0, "A leaf falls from a green pixel of a crown.");
     }
 
     [Test]
@@ -119,10 +149,12 @@ public static class BirdTests
         var art = new ArtLibrary();
         using var shots = new WindowShots(renderer, art, h, folder);
         int frame = 0, saved = 0;
+        var lines = new List<string>();
         h.AfterFrame = x =>
         {
             if (frame++ % 2 != 0) return;
             Png.Write(Path.Combine(folder, $"{saved++:D4}.png"), shots.Draw(pointer: false));
+            lines.Add($"{saved - 1} " + string.Join(" ", x.Playing.Leaves.All.Where(l => !l.Down).Select(l => $"{l.X - x.Player.Body.X:F0},{l.Y - l.H - x.Player.Body.Y:F0}")));
         };
         h.For(4);
         // Up to the birds' trees, one after another.
@@ -144,7 +176,8 @@ public static class BirdTests
             h.Follow(toPond);
         h.For(3);
         h.AfterFrame = null;
-        Console.WriteLine($"    seed {seed}: {saved} frames of the meadow to {folder}; {h.Playing.Birds.Came} birds came, {h.Playing.Birds.Frights} took fright");
+        File.WriteAllLines(Path.Combine(folder, "leaves.txt"), lines);
+        Console.WriteLine($"    seed {seed}: {saved} frames of the meadow to {folder}; {h.Playing.Birds.Came} birds came, {h.Playing.Birds.Frights} took fright, {h.Playing.Leaves.Fell} leaves fell");
         Check.That(saved > 300, $"The film has its frames ({saved}).");
     }
 }

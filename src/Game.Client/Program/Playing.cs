@@ -67,6 +67,9 @@ public sealed class Playing
     /// <summary>The meadow's birds round the player (decision 0101): the client's, moved by the game's clock, saved nowhere.</summary>
     public Flock Birds { get; }
 
+    /// <summary>The leaves falling from the birds' trees (decision 0102).</summary>
+    public Leaves Leaves { get; }
+
     public Playing(GameSession session, ArtLibrary art, int width, int height, Saving? saving = null, Soundscape? sound = null)
     {
         Session = session;
@@ -74,6 +77,7 @@ public sealed class Playing
         Sound = sound;
         Scene = new Scene(art);
         Birds = new Flock(art, unchecked((uint)session.World.Seed));
+        Leaves = new Leaves(unchecked((uint)session.World.Seed));
         Camera.SnapTo(session.Player.Body.X, session.Player.Body.Y);
         View = Camera.Frame(width, height);
         Scene.Build(session, 0);
@@ -209,6 +213,8 @@ public sealed class Playing
         // The birds by the game's clock between its ticks, so they stop while it is paused (decision 0101).
         Birds.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
         Birds.AddTo(Scene.Movers);
+        Leaves.Frame(Session.Clock + Ticker.Between * GameSession.Tick, Birds.Trees, Birds.TookOff);
+        Leaves.AddTo(Scene.Movers);
         Camera.Follow(Scene.PlayerX, Scene.PlayerY, frameSeconds);
         // The player is drawn in the middle of what the open windows leave of the world (Layout.Free), eased there
         // and back; but on any frame the easing would leave them under a part of the interface (a window just

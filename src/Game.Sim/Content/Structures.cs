@@ -89,7 +89,7 @@ public static class Structures
                     new() { Letter = 'K', On = 'a', OneIn = 8, Most = 8, Near = "uBNnYy54", Within = 3 },
                     new() { Letter = 'q', On = 'a', OneIn = 3, Most = 4, Where = RingWhere.AtWater },
                     new() { Letter = '6', On = 'a', OneIn = 2, Most = 5, Where = RingWhere.AtWater },
-                    new() { Letter = 'l', On = 'w', OneIn = 1, Most = 2, Where = RingWhere.OffShore },
+                    new() { Letter = 'l', On = 'w', OneIn = 1, Most = 1, Where = RingWhere.OffShore },
                     new() { Letter = 'H', On = 'm', Least = 4, Most = 8, GroupLeast = 1, GroupMost = 2 },
                     // Its flowers are the meadow's two, the sunburst and the starbloom (decision 0091).
                     new() { Letter = 'v', On = 'a', Least = 2, Most = 3, GroupLeast = 3, GroupMost = 4, GroupsApart = 4 },
@@ -253,7 +253,8 @@ public static class Structures
                     new() { Letter = 's', On = 'a', OneIn = 4, Most = 4, Near = "z", Within = 1 },
                     // The pool's own: a few stones at its bank, and pads where water is on every side.
                     new() { Letter = 's', On = 'a', OneIn = 5, Most = 4, Where = RingWhere.AtWater },
-                    new() { Letter = 'l', On = 'w', OneIn = 3, Most = 2, GroupLeast = 2, GroupMost = 4, Where = RingWhere.OffShore },
+                    // (The owner, 20 December: "less things on the water in the pond!": one group, of two or three.)
+                    new() { Letter = 'l', On = 'w', OneIn = 3, Most = 1, GroupLeast = 2, GroupMost = 3, Where = RingWhere.OffShore },
                     // Flowers (decision 0091, the owner's: "1, 2 can be meadow flowers! Rest elsewhere in game"): the starbloom
                     // and the sunburst alone, each a single bloom, a line a species (decision 0087) in patches two tiles clear of
                     // the other's, and a stray here and there.

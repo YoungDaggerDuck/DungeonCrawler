@@ -784,10 +784,10 @@ Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `S
 `src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, `CritterArtTests.cs`, decisions
 0042, 0074 and 0075.
 
-What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`) read the tiles round the player, move
+What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`) and the leaves they shake (`Leaves`) read the tiles round the player, move
 by the game's clock with a random source of their own, and are drawn as movers; nothing of them is saved or hashed, and
 the world plays out the same with them or without them. Shown by: `src/Game.Client/Life/`, `tests/Game/BirdTests.cs`,
-decision 0101.
+decisions 0101 and 0102.
 
 ### A song is text, checked as it loads, played as it goes
 

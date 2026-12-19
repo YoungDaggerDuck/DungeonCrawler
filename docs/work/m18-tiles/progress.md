@@ -91,3 +91,5 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - Decision 0100: the owner's licensed water lotus, exported as code, a design of the pads that stands.
 - Decision 0101: birds in the game, the client's ambient life (`Game.Client/Life`), exported from the film rounds by
   `export_birds.py`; `BirdTests` films a meadow (`build/shots/film/meadow/`), sent to the owner with the turkey and lotus.
+- Decision 0102: the owner on the film: fewer pads (generation 107), the lotus a bloom on a little pad at 91 %, and leaves
+  falling from the birds' trees, shaken loose by birds leaving a perch; a close-up of the film sent beside it.

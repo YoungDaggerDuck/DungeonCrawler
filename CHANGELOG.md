@@ -6,6 +6,8 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- Leaves falling from the meadow's trees, very few, and a few more shaken loose when birds fly off (decision 0102). Fewer
+  pads on a pool, and the lotus its bloom alone on a little pad, a touch smaller (generation 107).
 - Birds (decision 0101): bluebirds, robins, goldfinches and cardinals, a few to a meadow, sitting on the crowns, flying
   tree to tree and down to the grass, taking fright now and then when walked up to; the owner's art from the film rounds.
 - The owner's licensed water lotus (decision 0100), pixel for pixel, standing among the pads where the pink lily was.
