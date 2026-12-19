@@ -552,11 +552,15 @@ def blade(cv, x, y, tall, lean, seed, over=None, ramp_=None):
             cv.put(px, py, c)
 
 
-def settle(t, seed, dirt=0.6, pebbles=2, front=0.5, sides=3, behind_top=0, chips=0, specks=0):
+def settle(t, seed, dirt=0.6, pebbles=2, front=0.5, sides=3, behind_top=0, chips=0, specks=0, ground_only=False):
     """Sets a thing into the meadow: the ground broken open round its foot, grass up its sides and over its foot."""
     body = t.obj.on.copy()
     t.body = body
     feet = feet_of(body)
+    if ground_only:
+        # only the columns that reach the ground: a flower's bloom overhangs, and its edge is no foot
+        lowest = max(feet.values())
+        feet = {x: y for x, y in feet.items() if y >= lowest - 2}
     t.feet = feet
     xs = sorted(feet)
     x0, x1 = xs[0], xs[-1]

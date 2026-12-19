@@ -305,7 +305,7 @@ def species():
             for at, side, length, rise in leaves:
                 leaf(cv, CX - 3, FOOT - int(at * 10), side, length, rise, 0)
         fn(cv)
-        out.append(f.settle(t, 900 + len(out) * 13, dirt=0.15, pebbles=0, front=0.8, sides=2, specks=1))
+        out.append(f.settle(t, 900 + len(out) * 13, dirt=0.15, pebbles=0, front=0.8, sides=2, specks=1, ground_only=True))
 
     gold = hramp(46, 0.95, 0.42, 0.93)
 
