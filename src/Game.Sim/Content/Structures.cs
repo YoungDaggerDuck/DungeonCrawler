@@ -83,13 +83,9 @@ public static class Structures
                     new() { Letter = 'q', On = 'a', OneIn = 3, Most = 4, Where = RingWhere.AtWater },
                     new() { Letter = 'l', On = 'w', OneIn = 1, Most = 2, Where = RingWhere.OffShore },
                     new() { Letter = 'H', On = 'm', Least = 4, Most = 8, GroupLeast = 1, GroupMost = 2 },
-                    new() { Letter = 'v', On = 'a', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
-                    new() { Letter = 'x', On = 'a', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "v", Clear = 2 },
-                    new() { Letter = 'p', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "vx", Clear = 2 },
-                    new() { Letter = 'U', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "vxp", Clear = 2 },
-                    new() { Letter = 'R', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 3, Off = "vxpU", Clear = 2 },
-                    new() { Letter = 'J', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 3, Off = "vxpUR", Clear = 2 },
-                    new() { Letter = 'V', On = 'a', Least = 1, Most = 2, GroupLeast = 1, GroupMost = 2, GroupsApart = 5, Off = "vxpURJ", Clear = 1 },
+                    // Its flowers are the meadow's two, the sunburst and the starbloom (decision 0091).
+                    new() { Letter = 'v', On = 'a', Least = 2, Most = 3, GroupLeast = 3, GroupMost = 4, GroupsApart = 4 },
+                    new() { Letter = 'x', On = 'a', Least = 2, Most = 3, GroupLeast = 3, GroupMost = 4, GroupsApart = 4, Off = "v", Clear = 2 },
                     new() { Letter = 'A', On = 'm', Least = 1, Most = 1 },
                 ],
             },
@@ -243,19 +239,13 @@ public static class Structures
                     new() { Letter = 's', On = 'a', OneIn = 5, Most = 4, Where = RingWhere.AtWater },
                     new() { Letter = 'l', On = 'w', OneIn = 3, Most = 2, GroupLeast = 2, GroupMost = 4, Where = RingWhere.OffShore },
                     new() { Letter = 'H', On = 'm', Least = 5, Most = 9, GroupLeast = 1, GroupMost = 2 },
-                    // Flowers, a line a colour (decision 0087), half as many again as at first, the rarer colours strewn first
-                    // so that each finds its room, every patch two tiles clear of another colour (art round 24): the owner's
-                    // second picture, whose colouring they prefer, is strewn with them all over, pink and violet as much as
-                    // yellow and white.
-                    new() { Letter = 'p', On = 'a', Least = 3, Most = 4, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
-                    new() { Letter = 'U', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "p", Clear = 2 },
-                    new() { Letter = 'R', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "pU", Clear = 2 },
-                    new() { Letter = 'J', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "pUR", Clear = 2 },
-                    new() { Letter = 'x', On = 'a', Least = 3, Most = 4, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "pURJ", Clear = 2 },
-                    new() { Letter = 'v', On = 'a', Least = 3, Most = 4, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "pURJx", Clear = 2 },
-                    new() { Letter = 'V', On = 'a', Least = 3, Most = 4, GroupLeast = 1, GroupMost = 2, GroupsApart = 5, Off = "vxpURJ", Clear = 1 },
-                    new() { Letter = 'v', On = 'a', OneIn = 160, Off = "vxpURJV", Clear = 2 },
-                    new() { Letter = 'x', On = 'a', OneIn = 160, Off = "vxpURJV", Clear = 2 },
+                    // Flowers (decision 0091, the owner's: "1, 2 can be meadow flowers! Rest elsewhere in game"): the starbloom
+                    // and the sunburst alone, each a single bloom, a line a species (decision 0087) in patches two tiles clear of
+                    // the other's, and a stray here and there.
+                    new() { Letter = 'x', On = 'a', Least = 4, Most = 5, GroupLeast = 3, GroupMost = 5, GroupsApart = 4 },
+                    new() { Letter = 'v', On = 'a', Least = 4, Most = 5, GroupLeast = 3, GroupMost = 5, GroupsApart = 4, Off = "x", Clear = 2 },
+                    new() { Letter = 'v', On = 'a', OneIn = 700, Off = "vx", Clear = 2 },
+                    new() { Letter = 'x', On = 'a', OneIn = 700, Off = "vx", Clear = 2 },
                     new() { Letter = 'I', On = 'm', OneIn = 60, Apart = 3 },
                     // A warm light at the cool edge (decision 0085): a few amber caps on the dim grass round the sky.
                     new() { Letter = 'A', On = 'm', Least = 2, Most = 4, Apart = 8 },

@@ -49,11 +49,18 @@ public static partial class ObjectArt
     /// <summary>Pebbles (decision 0091), one of PebblesDesigns: a few small stones in the turf. Nothing stops at them.</summary>
     public static Picture Pebbles(int design) => Standing(PebblesTable[design % PebblesDesigns]);
 
-    /// <summary>A clump of flowers of a colour (decisions 0087 and 0091): a low mound of leaves, its blooms held up on stems.</summary>
+    /// <summary>A flower of a kind (decisions 0087 and 0091): one of the owner's single blooms, a species to a kind.</summary>
     public static Picture Flowers(ushort kind, int design) => Standing(FlowerTable(kind)[design % FlowerDesignsOf(kind)]);
 
-    /// <summary>Blue spikes (decision 0091): bluebells or lupines. A figure walks through them.</summary>
+    /// <summary>The aurora lotus, drawn for the kind once called blue spikes (decision 0091). A figure walks through it.</summary>
     public static Picture BlueSpikes(int design) => Standing(BlueSpikesTable[design % BlueSpikesDesigns]);
+
+    /// <summary>
+    /// The lanternflower (decision 0091), one of LanternflowerDesigns: an amber lantern hung from an arching stem, one of
+    /// the owner's eight blooms, kept for a place of its own; no kind grows it yet, and the art lab shows it.
+    /// </summary>
+    public static Picture Lanternflower(int design) => Standing(LanternflowerTable[design % LanternflowerDesigns]);
+    public static int LanternflowerDesigns => LanternflowerTable.Length;
 
     /// <summary>What is left of a tree felled (decisions 0086 and 0091), one of TreeStumpDesigns. It stops feet and lets a shot over.</summary>
     public static Picture TreeStump(int design) => Standing(TreeStumpTable[design % TreeStumpDesigns]);

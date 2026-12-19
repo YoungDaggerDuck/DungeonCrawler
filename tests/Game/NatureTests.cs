@@ -560,11 +560,11 @@ public static class NatureTests
     [Test]
     public static void FlowersStandInPatchesOfOneColour()
     {
-        // The owner's flowers are patches of one colour with open grass between (review 2, S5 and S6). A colour is a
-        // letter (decision 0087): no flower stands within 2 of a flower of another colour; nine in ten have one of
-        // their own colour beside them (at random, at this thickness, it would be about half); and they are a twelfth
-        // of the open grass or so, where they were a fifth.
-        const string colours = "vxpURJ";
+        // The owner's flowers are patches of one kind with open grass between (review 2, S5 and S6). A species is a
+        // letter (decision 0087), and a meadow's and a glade's are the starbloom and the sunburst alone (decision 0091):
+        // no flower stands within 2 of the other kind; nine in ten have one of their own kind beside them (at random, at
+        // this thickness, it would be about half); and they are a twelfth of the open grass or so.
+        const string colours = "vx";
         foreach (string name in new[] { "meadow", "glade" })
         {
             int flowers = 0, beside = 0, open = 0, spikes = 0;
@@ -586,15 +586,14 @@ public static class NatureTests
                             if ((dx != 0 || dy != 0) && f.Y + dy >= 0 && f.Y + dy < rows.Length && f.X + dx >= 0 && f.X + dx < rows[0].Length && rows[f.Y + dy][f.X + dx] == colour) own = true;
                     if (own) beside++;
                 }
-                foreach ((int X, int Y) v in Of(rows, "V")) Check.That(Nearest(rows, v, colours, 2) >= 2, $"Blue spikes stand clear of the flowers (seed {seed}).");
+                Check.That(Of(rows, "pURJV").Count == 0, $"A {name} grows no other flowers (seed {seed}).");
             }
             double share = 100.0 * flowers / open, together = 100.0 * beside / flowers;
             Console.WriteLine($"    a {name} has {flowers / (double)Lays:F1} tiles of flowers on the mean, {share:F1} % of its open grass, {together:F0} % of them beside one of their own colour; {string.Join(", ", colours.Select(c => $"{c} {each.GetValueOrDefault(c) / (double)Lays:F1}"))}; blue spikes {spikes / (double)Lays:F1}");
             // (Up to 18 since art round 24: the owner's second picture, whose colouring they prefer, is strewn with flowers.)
             Check.That(share is >= 4 and <= 18, $"Flowers are 4 to 18 in a hundred of a {name}'s open grass ({share:F1}).");
             Check.That(together >= 85, $"Nine flowers in ten of a {name} have one of their own colour beside them ({together:F0} %).");
-            Check.That(colours.All(c => each.GetValueOrDefault(c) > 0), $"Every colour grows in some {name}.");
-            Check.That(each['v'] > each['R'] && each['x'] > each['J'], "Yellow and white are the commonest.");
+            Check.That(colours.All(c => each.GetValueOrDefault(c) > 0), $"Both kinds grow in some {name}.");
         }
     }
 }

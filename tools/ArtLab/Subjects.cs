@@ -266,6 +266,9 @@ public static partial class Subjects
             Tiles.Flowers, Tiles.WhiteFlowers, Tiles.PinkFlowers, Tiles.VioletFlowers, Tiles.MagentaFlowers, Tiles.PeachFlowers, Tiles.BlueSpikes, Tiles.FlowerStems, Tiles.TreeStump, Tiles.LilyPads, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.AmberCaps })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
+        // The lanternflower, which no kind grows yet (decision 0091): held to the rules and shown.
+        for (int design = 0; design < ObjectArt.LanternflowerDesigns; design++)
+            subjects.Add(Shown(new Subject($"lanternflower-{design + 1}", "creatures", "object", ObjectArt.Lanternflower(design).Colour) { Ours = true }));
         // A fallen log, whole, as it lies over its tiles (decision 0084): each design held to the rules and shown.
         for (int design = 0; design < ObjectArt.LogDesigns + ObjectArt.ShortLogDesigns; design++)
             subjects.Add(Shown(new Subject($"log-{design + 1}", "creatures", "object",

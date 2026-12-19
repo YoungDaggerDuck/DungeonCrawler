@@ -1,4 +1,4 @@
-# Writes the meadow's smaller things, as the owner chose them on 19 December 2026 ("This is so fucking good! Implement in
+# Writes the meadow's smaller things and its flowers, as the owner chose them on 19 December 2026 ("This is so fucking good! Implement in
 # game"), into the game as code: src/Game.Client/Art/ObjectArt.Foliage.g.cs (decision 0091). Each design is a mock-up of
 # look_foliage.py's second round, or the same made again from moved seeds (more versions of a design the owner chose, so
 # that a field of them is no row of copies): its colours, its picture's rows and its ground's rows (the earth and
@@ -26,6 +26,7 @@ def load_module(name):
 
 
 f = load_module("look_foliage")
+fl = load_module("look_flowers")
 CHARS = string.ascii_letters + string.digits + "!#$%&*+-:;<=>?@^_~"
 
 # What each kind of the game is drawn as: (group, mock-up's name, seed shift). A kind's group says which of its
@@ -35,19 +36,26 @@ KINDS = {
                 (1, "warm-stone", 0), (0, "standing-stone", 0), (0, "three-stones", 0), (2, "moss-cap-stone", 0),
                 (0, "stone", 1000), (0, "boulder", 1000), (1, "warm-stone", 1000)],
     "Pebbles": [(0, "pebbles", 0), (0, "pebbles", 1000), (0, "pebbles", 2000)],
-    "Flowers": [(0, "buttercups", 0), (0, "buttercups", 1000), (0, "buttercups", 2000), (0, "meadow-mix", 0)],
-    "WhiteFlowers": [(0, "daisies", 0), (0, "daisies", 1000), (0, "daisies", 2000)],
-    "PinkFlowers": [(0, "pink-campion", 0), (0, "clover-blooms", 0), (0, "pink-campion", 1000), (0, "clover-blooms", 1000)],
-    "VioletFlowers": [(0, "violets", 0), (0, "violets", 1000), (0, "violets", 2000)],
-    "MagentaFlowers": [(0, "poppies", 0), (0, "poppies", 1000), (0, "poppies", 2000)],
-    "PeachFlowers": [(0, "peach-stars", 0), (0, "peach-stars", 1000), (0, "peach-stars", 2000)],
-    "BlueSpikes": [(0, "bluebells", 0), (0, "lupines", 0), (0, "bluebells", 1000), (0, "lupines", 1000)],
+    # The flowers are the owner's eight single blooms (look_flowers.py; 19 December 2026, 15:01: "1, 2 can be meadow flowers!
+    # Rest elsewhere in game"), a species to a kind, each drawn four ways ("v" and its variant): the starbloom and the
+    # sunburst are the meadow's; the others' kinds grow elsewhere, and the lanternflower is kept for a place of its own.
+    "Flowers": [(0, "sunburst", "v0"), (0, "sunburst", "v1"), (0, "sunburst", "v2"), (0, "sunburst", "v3")],
+    "WhiteFlowers": [(0, "starbloom", "v0"), (0, "starbloom", "v1"), (0, "starbloom", "v2"), (0, "starbloom", "v3")],
+    "PinkFlowers": [(0, "veilorchid", "v0"), (0, "veilorchid", "v1"), (0, "veilorchid", "v2"), (0, "veilorchid", "v3")],
+    "VioletFlowers": [(0, "nightshade", "v0"), (0, "nightshade", "v1"), (0, "nightshade", "v2"), (0, "nightshade", "v3")],
+    "MagentaFlowers": [(0, "bloodthorn", "v0"), (0, "bloodthorn", "v1"), (0, "bloodthorn", "v2"), (0, "bloodthorn", "v3")],
+    "PeachFlowers": [(0, "dewbud", "v0"), (0, "dewbud", "v1"), (0, "dewbud", "v2"), (0, "dewbud", "v3")],
+    "BlueSpikes": [(0, "auroralotus", "v0"), (0, "auroralotus", "v1"), (0, "auroralotus", "v2"), (0, "auroralotus", "v3")],
+    "Lanternflower": [(0, "lanternflower", "v0"), (0, "lanternflower", "v1"), (0, "lanternflower", "v2"), (0, "lanternflower", "v3")],
     "TreeStump": [(0, "stump", 0), (1, "old-mossy-stump", 0), (0, "broken-stump", 0), (2, "birch-stump", 0), (0, "stump-with-fungus", 0)],
     "ShortLog": [(0, "fallen-log", 0), (1, "mossy-log", 0), (0, "hollow-log", 0), (2, "birch-log", 0), (0, "log-with-fungus", 0)],
 }
 
 
 def made(shift):
+    if isinstance(shift, str):  # a flower species drawn its n-th way
+        fl.VARIANT = int(shift[1:])
+        return {t.name: t for t in fl.species()}
     f.SHIFT = shift
     return {t.name: t for t in f.rocks() + f.flowers() + f.trunks()}
 
@@ -108,7 +116,8 @@ def main():
         for group, name, shift in designs:
             t = things[shift][name]
             palette, picture, ground, ox, oy = encode(t)
-            out.append(cs_design(f"{name}{'' if shift == 0 else f' (seeds moved by {shift})'}", palette, picture, ground, ox, oy, group))
+            label = name if shift in (0, "v0") else f"{name} (drawn way {shift[1:]})" if isinstance(shift, str) else f"{name} (seeds moved by {shift})"
+            out.append(cs_design(label, palette, picture, ground, ox, oy, group))
             sheet.append(t)
         out.append("    ];")
         out.append("")

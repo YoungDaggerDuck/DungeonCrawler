@@ -6,6 +6,9 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's flowers (decision 0092, generation version 104): a flower is one bloom on its stalk, as the owner chose from
+  twenty species. The meadow and the glade grow the starbloom and the sunburst in patches; the grove's pink flowers are
+  veilorchids; the nightshade, bloodthorn, dewbud, aurora lotus and lanternflower are kept for places of their own.
 - The owner's rocks, flowers, stumps and logs (decision 0091, generation version 103): twelve boulders (grey, warm and
   mossy, lying in stretches of one rock), pebbles, flowers of every colour as clumps on stems (buttercups, daisies,
   campion and clover, violets, poppies, peach stars; bluebells and lupines as blue spikes), five stumps and five logs, from

@@ -58,3 +58,7 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   `ObjectArt.Foliage.g.cs` with more versions from moved seeds; `Picture.Ground` and `Picture.Cast` drawn in pass 2;
   flowers and pebbles stand; the meadow's logs are short. Tests rewritten (`TheSmallThingsAreTheOnesTheOwnerChose`,
   `ALogsPiecesMeet`); 690 tests pass. Looked at `build/shots/worlds/meadows.png` and close crops.
+- **Flowers as single blooms (19 December, 14:30 to 15:30)**: twenty species drawn (`tools/mockups/look_flowers.py`); the
+  owner kept eight, then had the glints and the grass on the blooms taken away, and chose the starbloom and the sunburst
+  for the meadow. Built in (decision 0092, generation 104): a species to a kind, four ways each; the meadow's and glade's
+  flower lines cut to the two, in patches of three to five. 690 tests pass; looked at `build/shots/worlds/`.

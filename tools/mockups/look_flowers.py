@@ -62,7 +62,7 @@ def hramp(hue, sat, lo, hi, n=5, lean=28.0, sat_ends=0.75):
 
 # Leaves and stalks a deep, cool green, darker and bluer than the meadow's yellow-green grass so that they stand off
 # it (the owner: "stalk and leaves a little more contrast to the grass"), lit along their upper edges.
-LEAF = [lv.hexc(c) for c in ("#06231c", "#0c3a2c", "#155438", "#25734a", "#5cae6a")]
+LEAF = [lv.hexc(c) for c in ("#113a2b", "#123f30", "#165638", "#25734a", "#5cae6a")]
 
 
 # ------------------------------------------------------------------------------------------------------------ petals
@@ -293,19 +293,35 @@ def round_body(b, cx, cy, rx, ry, ramp, ribs=0, shade=0.0):
                 b.tone[y, x] -= 0.22
 
 
+VARIANT = 0  # export_foliage.py draws each species a few ways: its leaves and the turf at its foot differ
+
+
+def varied(leaves):
+    """The leaves of a species as VARIANT draws them: longer or shorter, steeper or flatter, higher or lower, sides swapped."""
+    if VARIANT == 0:
+        return leaves
+    out = []
+    for i, (at, side, length, rise) in enumerate(leaves):
+        k = VARIANT * 7 + i * 3
+        out.append((max(0.0, at + (h(k, 1, 51) - 0.5) * 0.2), -side if VARIANT % 2 else side,
+                    max(5, length + int(h(k, 2, 52) * 3) - 1), max(5, rise + int((h(k, 3, 53) - 0.5) * 24))))
+    return out
+
+
 def species():
     out = []
 
     def make(name, fn, leaves=((0.05, -1, 8, 26), (0.2, 1, 7, 36)), stem_top=FOOT - 8, bend=0.0, hang=False):
         t = Thing(name)
         cv = t.obj
+        leaves = varied(leaves)
         if not hang:
             stem(cv, CX, FOOT, CX, stem_top, bend=bend, leaves=leaves)
         else:
             for at, side, length, rise in leaves:
                 leaf(cv, CX - 3, FOOT - int(at * 10), side, length, rise, 0)
         fn(cv)
-        out.append(f.settle(t, 900 + len(out) * 13, dirt=0.15, pebbles=0, front=0.8, sides=2, specks=1, ground_only=True))
+        out.append(f.settle(t, 900 + len(out) * 13 + VARIANT * 101, dirt=0.15, pebbles=0, front=0.8, sides=2, specks=1, ground_only=True))
 
     gold = hramp(46, 0.95, 0.42, 0.93)
 
