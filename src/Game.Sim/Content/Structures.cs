@@ -55,9 +55,8 @@ public static class Structures
                 new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
                 new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" },
             ],
-            // A meadow in small (decision 0080; the plan's §3.4): at most one spruce with a young one beside it, at most
-            // one pair of birches well clear of it, one broad tree, a young tree or two, and its one blossom tree, a
-            // foretaste of the grove. Trees first, then what grows among them: at most a short log, a boulder with its
+            // A meadow in small (decision 0080; the plan's §3.4): a broadleaf or two and a birch or a few, each kind to a
+            // side of its own (decision 0090). Trees first, then what grows among them: at most a short log, a boulder with its
             // pebbles, bushes at the rim and on the fringe, ferns and mushrooms by the trees, and flowers in patches of
             // one colour, eight to twelve of them.
             Ringed = new()
@@ -68,12 +67,9 @@ public static class Structures
                 Pool = new() { Letter = 'w', On = 'a', In = 1, Of = 3, BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 2, AcrossMost = 3, DownLeast = 1, DownMost = 1, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 3 },
                 Strewn =
                 [
-                    new() { Letter = 'N', On = 'a', Least = 0, Most = 1, From = 1, To = 4, Off = "w", Clear = 2 },
-                    new() { Letter = 'n', On = 'a', Least = 0, Most = 1, Near = "N", Within = 3, Off = "Nw", Clear = 1 },
-                    new() { Letter = 'B', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 2, Spread = 2, Apart = 2, From = 1, To = 4, Off = "Nnw", Clear = 5 },
-                    new() { Letter = 'u', On = 'a', Least = 1, Most = 1, From = 2, Off = "NnBw", Clear = 3 },
-                    new() { Letter = 'Y', On = 'a', Least = 1, Most = 2, Apart = 3, Off = "uBNnw", Clear = 2 },
-                    new() { Letter = 'y', On = 'a', Least = 1, Most = 1, Off = "uBNnYw", Clear = 2 },
+                    // Its trees (decision 0090): a broadleaf or two on one side, a birch or a few on the other.
+                    new() { Letter = 'u', On = 'a', Least = 1, Most = 2, Apart = 4, From = 1, To = 5, Off = "w", Clear = 2, Side = 1 },
+                    new() { Letter = 'B', On = 'a', Least = 1, Most = 1, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 3, From = 1, To = 5, Off = "uw", Clear = 2, Side = -1 },
                     new() { Letter = '5', Rows = ["54"], On = 'a', Least = 0, Most = 1, From = 2, Off = "uBNnYyw", Clear = 2 },
                     new() { Letter = 'z', On = 'a', Least = 1, Most = 1, Off = "uBNnYy54w", Clear = 2 },
                     new() { Letter = 'c', On = 'a', Least = 3, Most = 4, Apart = 2, From = 1, To = 2, Off = "uBNnYy", Clear = 2 },
@@ -209,10 +205,9 @@ public static class Structures
                 new() { Letter = 'J', Ground = "sky-grass", Object = "flowers-peach" },
                 new() { Letter = 'V', Ground = "sky-grass", Object = "blue-spikes" },
             ],
-            // The owner's meadow, by rules of nature (decision 0080; the plan's §3.4). Trees first and far apart, in the
-            // order they grow in: spruces in small stands, each with its young beside it; birches alone and in twos and
-            // threes; at most one stand turned gold, all of it gold; broad trees spaced; at most one lone tree in the
-            // open middle; young trees between. All but that one stand within eight tiles of the rim of the sky, so the
+            // The owner's meadow, by rules of nature (decision 0080; the plan's §3.4). Trees first (decision 0090): the
+            // broadleaf and the birch the owner chose, each kind to a side of the place, in stands and alone, spaced; at
+            // most one lone tree in the open middle. All but that one stand within seven tiles of the rim of the sky, so the
             // middle stays open: a screen there is grass, flowers and sky. Then what lies and grows by them: a log or two, a
             // stump, boulders with pebbles round them and a tuft at their foot, bushes along the rim and on the fringe,
             // ferns and mushrooms in the shade of trees and logs, leaf clumps under trees and at the dim edge. Flowers
@@ -227,13 +222,12 @@ public static class Structures
                 Pool = new() { Letter = 'w', On = 'a', In = 2, Of = 3, BlobsLeast = 3, BlobsMost = 5, AcrossLeast = 2, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 2, Inset = 5 },
                 Strewn =
                 [
-                    new() { Letter = 'N', On = 'a', Least = 3, Most = 4, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 3, GroupsApart = 9, From = 1, To = 7, Off = "w", Clear = 2 },
-                    new() { Letter = 'n', On = 'a', Least = 2, Most = 4, Near = "N", Within = 3, Off = "Nw", Clear = 1, Apart = 2, To = 8 },
-                    new() { Letter = 'B', On = 'a', Least = 2, Most = 3, GroupLeast = 1, GroupMost = 3, Spread = 2, Apart = 2, GroupsApart = 10, From = 1, To = 6, Off = "Nnw", Clear = 3 },
-                    new() { Letter = 'D', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 3, Spread = 2, Apart = 2, From = 1, To = 6, Off = "NnBw", Clear = 5 },
-                    new() { Letter = 'u', On = 'a', Least = 5, Most = 6, Apart = 6, From = 2, To = 7, Off = "NnBDw", Clear = 3 },
-                    new() { Letter = 'u', On = 'a', Least = 0, Most = 1, From = 9, Off = "uNnBDw", Clear = 5 },
-                    new() { Letter = 'y', On = 'a', Least = 5, Most = 7, Apart = 4, From = 1, To = 7, Off = "uBDNnw", Clear = 2 },
+                    // Trees (decision 0090, the owner's: "variance but coherence"): broadleaves keep to one side of the place and
+                    // birches to the other, meeting mixed along the line between, each in small stands and alone, spaced, within
+                    // seven tiles of the rim of the sky; the open middle is left open but for one lone broadleaf at most.
+                    new() { Letter = 'u', On = 'a', Least = 5, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 4, Apart = 4, GroupsApart = 7, From = 1, To = 7, Off = "w", Clear = 2, Side = 1 },
+                    new() { Letter = 'B', On = 'a', Least = 4, Most = 5, GroupLeast = 2, GroupMost = 3, Spread = 3, Apart = 3, GroupsApart = 7, From = 1, To = 7, Off = "uw", Clear = 2, Side = -1 },
+                    new() { Letter = 'u', On = 'a', Least = 0, Most = 1, From = 9, Off = "uBw", Clear = 5 },
                     new() { Letter = '1', Rows = ["123"], On = 'a', Least = 1, Most = 2, Apart = 10, From = 2, To = 9, Off = "uyBDNnw", Clear = 2 },
                     new() { Letter = '5', Rows = ["54"], On = 'a', Least = 0, Most = 1, From = 2, To = 9, Off = "uyBDNn123w", Clear = 2 },
                     new() { Letter = 'T', On = 'a', Least = 0, Most = 2, Apart = 8, From = 2, To = 9, Off = "uyBDNn12354w", Clear = 2 },

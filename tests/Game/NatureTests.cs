@@ -449,7 +449,7 @@ public static class NatureTests
 
     // ---- The meadow's and the glade's trees, by rule (step 6).
 
-    const string MeadowTrees = "uyBDNn", GladeTrees = "uYBNny";
+    const string MeadowTrees = "uyBDNn", GladeTrees = "uYBNny"; // the kinds that ever grew there: only u and B do now
 
     static IEnumerable<(int Seed, string[] Rows)> LaysOfTheGames(string name)
     {
@@ -460,73 +460,68 @@ public static class NatureTests
     [Test]
     public static void AMeadowsTreesStandAsTheOwnersDo()
     {
-        // Spruces in small stands with their young beside them; birches alone and in twos and threes; a golden stand all
-        // of gold, never one alone; broad trees spaced; the middle open; some twenty to forty trees in all (27 on the
-        // mean). Review point 4 doubled them, to twenty-four to fifty, and a screen was then twice as dark under trees as
-        // the owner's; art round 25 brought them back until the lab's lit meadow is as dark under its trees as the owner's
-        // screens are (canopy-share, 17.5 to 24.6 %), which is the measure: a count only keeps it from drifting.
-        int least = int.MaxValue, most = 0, all = 0, golden = 0, lone = 0;
+        // Decision 0090 (the owner: "rules to ensure variance but coherence so they grow in places that make sense, next to
+        // similar ones, not necessarily in clusters but in similar areas"): only the owner's broadleaf and birch; each kind
+        // to a side of the place, so a tree's nearest tree is mostly of its own kind; in stands and alone, spaced; the middle
+        // open but for one lone tree at most; some ten to twenty-eight trees in all, eighteen on the mean.
+        int least = int.MaxValue, most = 0, all = 0, lone = 0, both = 0, nearSame = 0, nearAll = 0;
         var kinds = new Dictionary<char, int>();
         foreach ((int seed, string[] rows) in LaysOfTheGames("meadow"))
         {
             List<(int X, int Y)> trees = Of(rows, MeadowTrees);
             (least, most, all) = (Math.Min(least, trees.Count), Math.Max(most, trees.Count), all + trees.Count);
             foreach ((int x, int y) in trees) kinds[rows[y][x]] = kinds.GetValueOrDefault(rows[y][x]) + 1;
-            Check.That(trees.Count is >= 20 and <= 40, $"A meadow has 20 to 40 trees ({trees.Count}, seed {seed}).");
-            foreach ((int X, int Y) young in Of(rows, "n"))
-                Check.That(Nearest(rows, young, "N") is >= 2 and <= 3, $"Every young spruce is beside a spruce, within 3 and not against it (seed {seed}, at {young}).");
+            Check.That(Of(rows, "yDNnY").Count == 0, $"A meadow grows the broadleaf and the birch alone (seed {seed}).");
+            Check.That(trees.Count is >= 10 and <= 28, $"A meadow has 10 to 28 trees ({trees.Count}, seed {seed}).");
+            if (Of(rows, "u").Count > 0 && Of(rows, "B").Count > 0) both++;
             for (int i = 0; i < trees.Count; i++)
+            {
                 for (int j = i + 1; j < trees.Count; j++)
                 {
-                    Check.That(Apart(trees[i], trees[j]) >= 2, $"No two trees of any kind stand side by side (seed {seed}, at {trees[i]} and {trees[j]}).");
+                    Check.That(Apart(trees[i], trees[j]) >= 2, $"No two trees stand side by side (seed {seed}, at {trees[i]} and {trees[j]}).");
                     if (rows[trees[i].Y][trees[i].X] == 'u' && rows[trees[j].Y][trees[j].X] == 'u')
-                        Check.That(Apart(trees[i], trees[j]) >= 5, $"No two broad trees are nearer than 5 (seed {seed}, at {trees[i]} and {trees[j]}).");
+                        Check.That(Apart(trees[i], trees[j]) >= 4, $"No two broadleaves are nearer than 4 (seed {seed}, at {trees[i]} and {trees[j]}).");
                 }
-            List<(int X, int Y)> gold = Of(rows, "D");
-            if (gold.Count > 0) golden++;
-            foreach ((int X, int Y) birch in gold)
-            {
-                Check.That(Nearest(rows, birch, "B", 5) > 5, $"Every birch within 5 of a golden birch is golden (seed {seed}, at {birch}).");
-                Check.That(gold.Any(other => other != birch && Apart(other, birch) <= 4), $"No golden birch stands alone (seed {seed}, at {birch}).");
+                // Its nearest tree, if one is within 8: of its own kind or not.
+                (int X, int Y)? nearest = trees.Where(t => t != trees[i]).OrderBy(t => Apart(t, trees[i])).Cast<(int X, int Y)?>().FirstOrDefault();
+                if (nearest is { } n && Apart(n, trees[i]) <= 8)
+                {
+                    nearAll++;
+                    if (rows[n.Y][n.X] == rows[trees[i].Y][trees[i].X]) nearSame++;
+                }
             }
-            // The middle is open: of the trees nine tiles and more from the grass round the sky, there is at most one.
             int middle = trees.Count(t => Nearest(rows, t, "m@GXI", 8) > 8);
             if (middle > 0) lone++;
             Check.That(middle <= 1, $"In the open middle of a meadow there is one tree at most ({middle}, seed {seed}).");
-            Walked(rows, seed, "uyBDNnzc");
+            Walked(rows, seed, "uBzc");
         }
-        Console.WriteLine($"    a meadow has {least} to {most} trees, {all / (double)Lays:F1} on the mean: {string.Join(", ", kinds.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value / (double)Lays:F1}"))}; a golden stand in {golden} of {Lays}, a lone tree in the middle in {lone}");
-        // (The middle is the pool's in two meadows of three, decision 0081, and a lone tree keeps six tiles from it.)
-        Check.That(golden > Lays / 5 && golden < Lays * 4 / 5 && lone > Lays / 10, "Some meadows have a golden stand and some none; some have a lone tree in the middle.");
+        Console.WriteLine($"    a meadow has {least} to {most} trees, {all / (double)Lays:F1} on the mean: {string.Join(", ", kinds.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value / (double)Lays:F1}"))}; both kinds in {both} of {Lays}; a tree's nearest is of its kind {100.0 * nearSame / nearAll:F0} % of the time; a lone tree in the middle in {lone}");
+        Check.That(both * 10 >= Lays * 9, $"Nine meadows in ten have both kinds ({both} of {Lays}).");
+        Check.That(nearSame * 100 >= nearAll * 70, $"A tree's nearest tree is of its own kind seven times in ten and more: they grow in areas of their own ({100.0 * nearSame / nearAll:F0} %).");
+        Check.That(nearSame * 100 <= nearAll * 97, $"But the two kinds meet mixed, not along a hedge ({100.0 * nearSame / nearAll:F0} %).");
+        Check.That(lone > Lays / 10, "Some meadows have a lone tree in the middle.");
     }
 
     [Test]
     public static void AGladesTreesAreAMeadowsInSmall()
     {
-        // At most one spruce, with at most one young one beside it; at most one pair of birches, well clear of the
-        // spruce; one broad tree, a young tree or two, and its one blossom tree.
-        int spruces = 0, birches = 0;
+        // A broadleaf or two on one side, a birch or a stand of up to three on the other (decision 0090).
+        int birches = 0;
         foreach ((int seed, string[] rows) in LaysOfTheGames("glade"))
         {
             List<(int X, int Y)> trees = Of(rows, GladeTrees);
-            int spruce = Of(rows, "N").Count, birch = Of(rows, "B").Count;
-            spruces += spruce;
-            birches += birch > 0 ? 1 : 0;
-            Check.That(spruce <= 1 && Of(rows, "n").Count <= spruce, $"A glade has one spruce at most, and a young one only beside it (seed {seed}).");
-            Check.That(birch is 0 or 2, $"A glade's birches are a pair or none ({birch}, seed {seed}).");
-            Check.That(Of(rows, "u").Count <= 1 && Of(rows, "Y").Count <= 2 && Of(rows, "y").Count <= 1, $"One broad tree, two young ones and one blossom tree at most (seed {seed}).");
-            foreach ((int X, int Y) young in Of(rows, "n"))
-                Check.That(Nearest(rows, young, "N") is >= 2 and <= 3, $"The young spruce is beside the spruce (seed {seed}).");
-            foreach ((int X, int Y) b in Of(rows, "B"))
-                Check.That(Nearest(rows, b, "Nn", 5) > 5, $"The birches stand clear of the spruce by 6 (seed {seed}).");
+            int birch = Of(rows, "B").Count;
+            if (birch > 0) birches++;
+            Check.That(Of(rows, "yNnY").Count == 0, $"A glade grows the broadleaf and the birch alone (seed {seed}).");
+            Check.That(Of(rows, "u").Count <= 2 && birch <= 3, $"Two broadleaves and three birches at most (seed {seed}).");
             for (int i = 0; i < trees.Count; i++)
                 for (int j = i + 1; j < trees.Count; j++)
                     Check.That(Apart(trees[i], trees[j]) >= 2, $"No two trees of a glade stand side by side (seed {seed}).");
-            Check.That(trees.Count is >= 2 and <= 9, $"A glade has two to nine trees ({trees.Count}, seed {seed}).");
-            Walked(rows, seed, "uYBNny");
+            Check.That(trees.Count is >= 1 and <= 5, $"A glade has one to five trees ({trees.Count}, seed {seed}).");
+            Walked(rows, seed, "uB");
         }
-        Console.WriteLine($"    of {Lays} glades, {spruces} have a spruce and {birches} a pair of birches");
-        Check.That(spruces > Lays / 4 && birches > Lays / 4, "Some glades have a spruce and some a pair of birches.");
+        Console.WriteLine($"    of {Lays} glades, {birches} have birches");
+        Check.That(birches > Lays / 2, "Most glades have birches.");
     }
 
     // ---- What lies and grows among the trees, and the flowers in their patches (step 11).

@@ -59,9 +59,10 @@ public sealed partial class Plan
     /// 86: half as many flowers again, the rarer colours first (art round 24). 87: trees and bushes back toward the owner's
     /// first picture, a quarter of a screen dark under them (art round 25). 100: back to tiles (decision 0088; milestone 18 takes 100 to 119), a third as
     /// much undergrowth and flowers in a meadow, one thing to a tile with grass between. 101: a pool is a run of blobs
-    /// along a wandering path, made one that reads as water, so no two are alike (decision 0089).
+    /// along a wandering path, made one that reads as water, so no two are alike (decision 0089). 102: the meadow's and the
+    /// glade's trees only the owner's broadleaf and birch, each kind to a side of the place (decision 0090).
     /// </summary>
-    public const int GenVersion = 101;
+    public const int GenVersion = 102;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

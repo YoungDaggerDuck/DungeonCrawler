@@ -233,10 +233,12 @@ public static partial class Subjects
         subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
         // The meadow's tree in leaf, held to the rules and shown (it is scored beside the owner's own, above); and the
         // greatfern, held to the rules and shown (review 1, M2).
-        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
-            subjects.Add(Shown(new Subject($"tree-leaf-{design + 1}", "terrain", "tree", art.Object(Tiles.LeafTree, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
-        // The meadow's other trees and what a felled one leaves: held to the rules and shown, scored beside the owner's.
-        foreach ((string name, ushort kind) in new[] { ("birch", Tiles.Birch), ("golden-birch", Tiles.GoldenBirch), ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
+        // The meadow's broadleaf and birch are the owner's choice, worked from a picture licensed to them (decision 0090).
+        foreach ((string name, ushort kind) in new[] { ("tree-leaf", Tiles.LeafTree), ("birch", Tiles.Birch), ("golden-birch", Tiles.GoldenBirch) })
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+                subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.Frames(kind)).Colour) { Ours = true, Licensed = true }));
+        // The other trees and what a felled one leaves: held to the rules and shown, scored beside the owner's.
+        foreach ((string name, ushort kind) in new[] { ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));

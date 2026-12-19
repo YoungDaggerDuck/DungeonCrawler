@@ -47,3 +47,8 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   generation 101). Research on how a cave sandbox varies its world is in the decision. `PoolTests` (shape, smoothing,
   that pools differ), `TileGroundTests.APoolIsAHoleInTheGround` (the look, the wander, that the same pool elsewhere
   differs); looked at `build/shots/tiles/pool.png` and `build/shots/worlds/ponds.png`, `meadows.png`.
+- **Trees (19 December, 09:50 to 10:40)**: three rounds of trees drawn by rule (`look_trees.py`, `look_trees2.py`,
+  `look_trees3.py`), then the owner's licensed picture taken 1:1 and varied (`look_trees_licensed.py`, `look_birch.py`,
+  `look_birch_minor.py`); the owner chose ten broadleaves and nine birches. Built in (decision 0090): exported to
+  `ObjectArt.Trees.g.cs`, each kind to a side of a place, colourings by a slow field; the other trees gone from meadows.
+  Tests rewritten for the new trees; art round 27 pinned; 691 tests pass. Looked at `build/shots/worlds/`.

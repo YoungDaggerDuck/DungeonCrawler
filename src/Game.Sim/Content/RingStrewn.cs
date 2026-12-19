@@ -60,4 +60,13 @@ public sealed record RingStrewn
 
     /// <summary>Where by the water it may lie.</summary>
     public RingWhere Where { get; init; }
+
+    /// <summary>
+    /// Which side of the place it grows on (decision 0090): every place is parted by a line through its middle, its
+    /// heading drawn from the place's nature and its course wandering a tile or so, so that kinds that keep to a side
+    /// grow in areas of their own. 1 for one side, -1 for the other, 0 for anywhere. Within Mix tiles of the line either
+    /// side may grow, so the two meet mixed, never along a hedge.
+    /// </summary>
+    public int Side { get; init; }
+    public int Mix { get; init; } = 2;
 }

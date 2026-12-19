@@ -486,24 +486,24 @@ public static class WorldRendererTests
     [GpuTest]
     public static void ATreeAtTheScreensEdgeDoesNotPop(Renderer2D renderer)
     {
-        // A broad tree is four tiles across (decision 0078): its crown reaches two tiles and more from its trunk. One
-        // whose trunk stands two tiles off the left of the view, or the right, still shows its crown in the view: what
-        // stands is gathered WorldRenderer.SideMargin tiles past the view either side. With a margin of one the crown is
-        // not there until the trunk's tile is, and pops in as the player walks.
+        // A broadleaf is three tiles across (decision 0090): its crown reaches a tile and a half from its trunk. One whose
+        // trunk stands a tile off the left of the view, or the right, still shows its crown in the view: what stands is
+        // gathered WorldRenderer.SideMargin tiles past the view either side. With no margin the crown is not there until
+        // the trunk's tile is, and pops in as the player walks.
         var art = new ArtLibrary();
         var rows = new string[12];
         for (int y = 0; y < rows.Length; y++) rows[y] = new string('^', 20);
         World world = new TextMap(rows).ToWorld();
-        world.SetTile(TileLayer.Object, 6, 8, Tiles.LeafTree);
-        world.SetTile(TileLayer.Object, 13, 8, Tiles.LeafTree);
+        world.SetTile(TileLayer.Object, 7, 8, Tiles.LeafTree);
+        world.SetTile(TileLayer.Object, 12, 8, Tiles.LeafTree);
         using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false };
         PixelCanvas whole = Render(renderer, worldRenderer, new View(20 * TS, 12 * TS, 1, 0, 0));
-        // The view between the two trunks: its first tile the second past the first trunk's, its last the second before the other's.
+        // The view between the two trunks: its first tile the one past the first trunk's, its last the one before the other's.
         int left = 8 * TS, wide = 4 * TS;
         PixelCanvas between = Render(renderer, worldRenderer, new View(wide, 12 * TS, 1, left, 0));
         Repo.SaveShot("meadow/tree-at-the-edge.png", Pixels.Enlarged(Pixels.Row(4, whole, between), 2));
-        world.SetTile(TileLayer.Object, 6, 8, Tiles.None);
-        world.SetTile(TileLayer.Object, 13, 8, Tiles.None);
+        world.SetTile(TileLayer.Object, 7, 8, Tiles.None);
+        world.SetTile(TileLayer.Object, 12, 8, Tiles.None);
         PixelCanvas bare = Render(renderer, worldRenderer, new View(wide, 12 * TS, 1, left, 0));
         int crown = 0;
         for (int y = 0; y < between.Height; y++)
@@ -512,7 +512,7 @@ public static class WorldRendererTests
                 Check.That(between.GetPacked(x, y) == whole.GetPacked(left + x, y), $"The view between two trees shows at ({x}, {y}) what the whole view shows there.");
                 if (between.GetPacked(x, y) != bare.GetPacked(x, y)) crown++;
             }
-        Check.That(crown > 300, $"The crowns of trees whose trunks stand two tiles off either side reach into the view ({crown} pixels).");
+        Check.That(crown > 300, $"The crowns of trees whose trunks stand a tile off either side reach into the view ({crown} pixels).");
         Check.That(WorldRenderer.SideMargin * TS >= ObjectArt.BroadWidth / 2, "The side margin is as wide as half the broadest picture that stands.");
     }
 
@@ -535,7 +535,8 @@ public static class WorldRendererTests
         Check.That(apart, "Two trees side by side sway out of step.");
 
         // Every frame of every design: the same trunk under its crown, the crown a pixel across from frame to frame.
-        ushort[] thatSway = [Tiles.BlossomTree, Tiles.LeafTree, Tiles.Greatfern];
+        // (The meadow's broadleaf and birch are drawn as the owner chose them and stand still: decision 0090.)
+        ushort[] thatSway = [Tiles.BlossomTree, Tiles.Greatfern];
         int sheetWide = 4 + thatSway.Sum(k => ObjectArt.Designs(k) * (ObjectArt.Paint(k, 0).Width + 4));
         int rowHigh = thatSway.Max(k => ObjectArt.Paint(k, 0).Height) + 4;
         var sheet = new PixelCanvas(sheetWide, rowHigh * (ObjectArt.SwayFrames + 1) + 4);

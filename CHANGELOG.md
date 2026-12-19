@@ -6,6 +6,10 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's trees (decision 0090, generation version 102): the meadow and the glade grow only the broadleaf (ten
+  designs) and the birch (nine, and three golden) the owner chose, worked from a picture licensed to them. Broadleaves
+  keep to one side of a place and birches to the other, meeting mixed; neighbouring trees share a colouring and differ in
+  shape. Spruces, young trees, golden stands and the glade's blossom tree are gone from them.
 - Ponds that differ (decision 0089, generation version 101): a meadow's or a glade's pool is a run of blobs along a
   path that wanders, made one that reads as water, so no two are alike; its shore wanders a pixel or three in from its
   tiles' edges by its place in the world. Its look is the one the owner chose from the mock-ups: a short face of cobbles

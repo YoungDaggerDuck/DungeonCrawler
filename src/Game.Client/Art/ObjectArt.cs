@@ -390,13 +390,13 @@ public static partial class ObjectArt
         Tiles.Reeds => Reeds(),
         Tiles.PaleLily => PaleLily(),
         Tiles.Greatfern => Greatfern(frame),
-        Tiles.LeafTree => LeafTree(design, frame),
+        Tiles.LeafTree => DrawnLeafTree(design),
         Tiles.Bush => Bush(design),
         Tiles.Boulder => Boulder(design),
         Tiles.TallGrass => TallGrass(design),
         Tiles.Fanleaf => Fanleaf(design),
-        Tiles.Birch => Birch(design, frame, false),
-        Tiles.GoldenBirch => Birch(design, frame, true),
+        Tiles.Birch => DrawnBirch(design, false),
+        Tiles.GoldenBirch => DrawnBirch(design, true),
         Tiles.Spruce => Spruce(design, frame),
         Tiles.YoungTree => YoungTree(design, frame),
         Tiles.YoungSpruce => YoungSpruce(design, frame),
@@ -457,7 +457,7 @@ public static partial class ObjectArt
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch
+    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern
         or Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
@@ -472,8 +472,9 @@ public static partial class ObjectArt
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogDesigns,
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogDesigns,
         Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
-        Tiles.LeafTree => LeafTreeDesigns,
-        Tiles.Birch or Tiles.GoldenBirch => BirchDesigns,
+        Tiles.LeafTree => BroadleafDesigns,
+        Tiles.Birch => DrawnBirchDesigns,
+        Tiles.GoldenBirch => GoldenBirchDesigns,
         Tiles.Spruce => SpruceDesigns,
         Tiles.YoungTree => YoungTreeDesigns,
         Tiles.YoungSpruce => YoungSpruceDesigns,
@@ -512,7 +513,8 @@ public static partial class ObjectArt
         int designs = Designs(kind), design = 0, mirror = 0;
         // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
-        if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
+        if (kind is Tiles.LeafTree or Tiles.Birch) design = DrawnTreeDesignAt(kind, x, y);
+        else if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
         else if (designs > 1)
         {
             int half = (x + y) & 1, choices = (designs + 1 - half) / 2;
