@@ -28,6 +28,10 @@ public static class Growths
         // What grows in the grass comes back (decision 0086): tall grass and a fern from their stubble, a bush from what
         // was cut of it, mushrooms from their spawn. Each stops feet exactly as what it grows into.
         new() { Tile = "cut-grass", Becomes = "tall-grass", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-seed-grass", Becomes = "seed-grass", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-pampas", Becomes = "pampas", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-foxtails", Becomes = "foxtails", After = 3 * 60, Within = 6 * 60 },
+        new() { Tile = "cut-sedge", Becomes = "sedge", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-fern", Becomes = "fern", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-reeds", Becomes = "reeds", After = 3 * 60, Within = 6 * 60 },
         new() { Tile = "cut-fanleaf", Becomes = "fanleaf", After = 3 * 60, Within = 6 * 60 },

@@ -64,3 +64,7 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   flower lines cut to the two, in patches of three to five. 690 tests pass; looked at `build/shots/worlds/`.
 - **Darker trunk edges (19 December, 15:20)**: the owner asked for darker brown edges on stumps and logs, each end of a log
   most; `darken_rim` in the mock-up, exported; 690 tests pass.
+- **Tall grasses (19 December, 15:40 to 16:20)**: twenty tufts drawn (`look_tallgrass.py`); the owner circled five (the
+  first numbers had been read off the wrong cells: every cell is framed now), asked that they blend with the grass; round
+  two grows them out of the ground's own green. Built in (decision 0093, generation 105): four new kinds and their stubble,
+  a shadow cast from the foot alone, sedge at the water. 690 tests pass; looked at `build/shots/worlds/`.

@@ -12,7 +12,7 @@ namespace Game.Art;
 public static partial class ObjectArt
 {
     /// <summary>How many designs the bush, the boulder, the tall grass and the fanleaf have.</summary>
-    public const int BushDesigns = 5, TallGrassDesigns = 3, FanleafDesigns = 2;
+    public const int BushDesigns = 5, FanleafDesigns = 2;
 
     /// <summary>
     /// A low bush as the owner drew it (decision 0078), one of BushDesigns: five lumps of leaf by the crown's painter,
@@ -87,37 +87,6 @@ public static partial class ObjectArt
             int x = (int)(cx + rx * 0.25) - k / 2, y = (int)(cy - ry * 0.35) + k;
             if (x >= 0 && y >= 0 && x < into.Width && y < into.Height && Palette.Fieldstone.Contains(into.GetPixel(x, y)) && into.GetPixel(x, y) != st[0]) into.SetPixel(x, y, st[1]);
         }
-    }
-
-    /// <summary>
-    /// A tuft of tall grass (decision 0078), one of TallGrassDesigns: five to eight blades from one root that lean and
-    /// bend, in the grass's own tones, lit at the tip and on the west. A figure walks through it; a hand pulls it
-    /// (decision 0086).
-    /// </summary>
-    public static Picture TallGrass(int design)
-    {
-        Rgba[] m = Palette.Meadow;
-        const int Width = 12, Height = 12;
-        var colour = new PixelCanvas(Width, Height);
-        design %= TallGrassDesigns;
-        int blades = 5 + design + Hash.Below(design, 0, 0x7A10, 2);
-        for (int i = 0; i < blades; i++)
-        {
-            uint h = Hash.Bits(i, design, 0x7A11);
-            double from = Width / 2.0 + (i - blades / 2.0) * 0.8, lean = ((int)(h % 9) - 4 + (i - blades / 2.0) * 1.1) / 10.0;
-            int high = 6 + (int)(h >> 4) % 6;
-            for (int k = 0; k < high; k++)
-            {
-                double s = k / (double)high;
-                int x = (int)Math.Round(from + lean * high * s * s * 1.2), y = Height - 1 - k;
-                if (x < 0 || x >= Width || y < 0) break;
-                double lit = -(x - Width / 2.0) / Width * 1.2 + s * 0.8 - 0.15;
-                int t = k == high - 1 ? 7 : lit > 0.5 ? 6 : lit > 0.2 ? 5 : lit > -0.1 ? 4 : 3;
-                if (k < 2) t = 2;
-                colour.SetPixel(x, y, m[t]);
-            }
-        }
-        return new Picture(colour, Width / 2, Height + 1) { ShadowWidth = 8, ShadowTone = Shade };
     }
 
     /// <summary>

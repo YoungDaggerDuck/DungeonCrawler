@@ -457,7 +457,7 @@ public static class MeadowArtTests
         (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] standing =
         [
             (Tiles.Bush, ObjectArt.BushDesigns, 18, 26, 12, 22),
-            (Tiles.Fern, ObjectArt.FernDesigns, 14, 24, 14, 26), (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 6, 12, 5, 12),
+            (Tiles.Fern, ObjectArt.FernDesigns, 14, 24, 14, 26),
             (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
         ];
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in standing)
@@ -500,7 +500,7 @@ public static class MeadowArtTests
         // The owner's rocks, flowers and stumps (decision 0091): each stands, set into the turf, no wider than its tile and
         // a pixel or two of grass either side; the earth round its foot is its ground, and its shadow is the one the light
         // casts from its picture, lying to its lower right, never drawn into it. Designs of a kind differ and none is mirrored.
-        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds];
+        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds, Tiles.TallGrass, Tiles.SeedGrass, Tiles.Pampas, Tiles.Foxtails, Tiles.Sedge];
         foreach (ushort kind in kinds)
         {
             string name = Tiles.Of(kind).Name;
@@ -519,7 +519,7 @@ public static class MeadowArtTests
                 // The shadow lies to the lower right: its middle is right of and below the picture's.
                 (double cx, double cy) = MiddleOf(picture.Cast!);
                 (double px, double py) = MiddleOf(picture.Colour);
-                Check.That(cx > px && cy > py, $"The shadow of design {design + 1} of {name} falls to its lower right ({cx:F1}, {cy:F1} from {px:F1}, {py:F1}).");
+                Check.That(cx > px - 0.5 && cy > py, $"The shadow of design {design + 1} of {name} falls to its lower right ({cx:F1}, {cy:F1} from {px:F1}, {py:F1}).");
                 for (int other = design + 1; other < designs; other++)
                     Check.That(!picture.Colour.Pixels.SequenceEqual(ObjectArt.Paint(kind, other).Colour.Pixels), $"Designs {design + 1} and {other + 1} of {name} differ.");
             }

@@ -64,13 +64,13 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xB7E24CFEF292E1C7UL), (-1, 0x48775106976F0E95UL), (1, 0x886EA0832B14C387UL), (2, 0xC43908D3FEE1756CUL),
-        (3, 0x3955871BA3D92D8AUL), (7, 0x105ED853C0A47406UL), (42, 0x66E7F6CBC03F05BCUL), (123, 0xF327705C5BAA3B02UL),
-        (2026, 0x94AA5BAC29B6E97CUL), (31337, 0xB3F9ACF57D105BFBUL), (65536, 0x932F199BC7F1C940UL), (int.MaxValue, 0x5FF0740EFD008661UL),
+        (0, 0x575F3A45E4E3F615UL), (-1, 0x07C2C3A188D4CE38UL), (1, 0xD5A7D78C0981CB59UL), (2, 0xC545A323F586550FUL),
+        (3, 0x77004CEDB1E8B89AUL), (7, 0xC40E963162834CDDUL), (42, 0x3F715124BC7F0155UL), (123, 0x0A53D438DC698E06UL),
+        (2026, 0xCDC185DD6B03A38CUL), (31337, 0xAD2BC5DE356F9081UL), (65536, 0x8FA5DE6B0A43EEBCUL), (int.MaxValue, 0xC3F181EA23C7EBFDUL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 104;
+    const int PinnedAt = 105;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -201,6 +201,11 @@ public static class GenTests
         (Tiles.Grass, Tiles.None, Tiles.Fern) => '(',
         (Tiles.Grass, Tiles.None, Tiles.LeafClump) => ')',
         (Tiles.Grass, Tiles.None, Tiles.Flowers) => '!',
+        // The meadow's tall grasses (decision 0093).
+        (Tiles.SkyGrass, Tiles.None, Tiles.SeedGrass) => 'G',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Pampas) => 'P',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Foxtails) => 'L',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Sedge) => 'S',
         _ => '?',
     };
 

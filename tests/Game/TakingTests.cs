@@ -160,7 +160,9 @@ public static class TakingTests
         // leave their spawn, which fruits in six to ten. All are walked through, cut or whole.
         (ushort Thing, ushort Left, ushort Gives, int After, int Within)[] lines =
         [
-            (Tiles.TallGrass, Tiles.CutGrass, Items.None, 3, 6),
+            (Tiles.TallGrass, Tiles.CutGrass, Items.None, 3, 6), (Tiles.SeedGrass, Tiles.CutSeedGrass, Items.None, 3, 6),
+            (Tiles.Pampas, Tiles.CutPampas, Items.None, 3, 6), (Tiles.Foxtails, Tiles.CutFoxtails, Items.None, 3, 6),
+            (Tiles.Sedge, Tiles.CutSedge, Items.None, 3, 6),
             (Tiles.Fern, Tiles.CutFern, Items.None, 3, 6),
             (Tiles.Mushrooms, Tiles.MushroomSpawn, Items.Mushroom, 6, 10),
             (Tiles.AmberCaps, Tiles.AmberSpawn, Items.Mushroom, 6, 10),

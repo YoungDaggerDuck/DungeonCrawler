@@ -262,7 +262,7 @@ public static partial class Subjects
         foreach (ushort kind in new[] { Tiles.Reeds, Tiles.PaleLily, Tiles.SpikeStems })
             subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
         // What stands in a meadow and at a skywell's water (review 1): each design held to the rules and shown.
-        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn,
+        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.SeedGrass, Tiles.Pampas, Tiles.Foxtails, Tiles.Sedge, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn,
             Tiles.Flowers, Tiles.WhiteFlowers, Tiles.PinkFlowers, Tiles.VioletFlowers, Tiles.MagentaFlowers, Tiles.PeachFlowers, Tiles.BlueSpikes, Tiles.FlowerStems, Tiles.TreeStump, Tiles.LilyPads, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.AmberCaps })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));

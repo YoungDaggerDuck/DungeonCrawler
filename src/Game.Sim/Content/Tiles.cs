@@ -108,6 +108,14 @@ public static class Tiles
     public const ushort CutFanleaf = 76;
     public const ushort AmberCaps = 77;
     public const ushort AmberSpawn = 78;
+    public const ushort SeedGrass = 79;
+    public const ushort Pampas = 80;
+    public const ushort Foxtails = 81;
+    public const ushort Sedge = 82;
+    public const ushort CutSeedGrass = 83;
+    public const ushort CutPampas = 84;
+    public const ushort CutFoxtails = 85;
+    public const ushort CutSedge = 86;
 
     /// <summary>
     /// The kinds of flowers, each of one colour (decision 0087): yellow (`flowers`, the first there was), white, pink,
@@ -267,6 +275,16 @@ public static class Tiles
         // its cool edge. They lie flat and are a light; picked, they leave their own spawn and fruit again.
         new() { Id = AmberCaps, Name = "amber-caps", Title = "Amber caps", Layer = TileLayer.Object, Family = "leaf", Health = 1, Drops = "mushroom", DropsUpTo = 2, Flat = true, Leaves = "amber-spawn", Light = new LightKind(3, new Rgba(255, 170, 80)) },
         new() { Id = AmberSpawn, Name = "amber-spawn", Title = "Amber spawn", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        // The meadow's tall grasses (decision 0093), each as tall grass is: walked through, cleared by hand, leaving a
+        // stubble of its own from which it grows back as it was. Sedge grows at the water.
+        new() { Id = SeedGrass, Name = "seed-grass", Title = "Seed grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-seed-grass" },
+        new() { Id = Pampas, Name = "pampas", Title = "Pampas", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-pampas" },
+        new() { Id = Foxtails, Name = "foxtails", Title = "Foxtails", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-foxtails" },
+        new() { Id = Sedge, Name = "sedge", Title = "Sedge", Layer = TileLayer.Object, Family = "leaf", Health = 1, Leaves = "cut-sedge" },
+        new() { Id = CutSeedGrass, Name = "cut-seed-grass", Title = "Cut grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = CutPampas, Name = "cut-pampas", Title = "Cut grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = CutFoxtails, Name = "cut-foxtails", Title = "Cut grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
+        new() { Id = CutSedge, Name = "cut-sedge", Title = "Cut grass", Layer = TileLayer.Object, Family = "leaf", Health = 1, Flat = true },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

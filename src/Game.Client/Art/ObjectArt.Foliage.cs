@@ -19,8 +19,9 @@ namespace Game.Art;
 public static partial class ObjectArt
 {
     /// <summary>A design of a small thing: its colours by letter, its picture's rows and its ground's rows over one box ('.' for
-    /// nothing), the middle of its tile's south edge in that box, and the group its design falls in.</summary>
-    sealed record Foliage((char Letter, string Hex)[] Colours, string[] Picture, string[] Ground, int OriginX, int OriginY, int Group);
+    /// nothing), the middle of its tile's south edge in that box, the group its design falls in, and how many pixels up from
+    /// its foot cast a shadow (0 for all; tall grass is seen through, and only its foot casts).</summary>
+    sealed record Foliage((char Letter, string Hex)[] Colours, string[] Picture, string[] Ground, int OriginX, int OriginY, int Group, int Reach = 0);
 
     /// <summary>How many designs each of the small things has.</summary>
     public static int BoulderDesigns => BoulderTable.Length;
@@ -62,6 +63,27 @@ public static partial class ObjectArt
     public static Picture Lanternflower(int design) => Standing(LanternflowerTable[design % LanternflowerDesigns]);
     public static int LanternflowerDesigns => LanternflowerTable.Length;
 
+    /// <summary>
+    /// The meadow's tall grasses (decision 0093), each one of its designs: a tuft grown out of the meadow's own green, its
+    /// blades clean lines, its foot alone casting a shadow. Tall grass is the short dense tuft; seed grass carries heads of
+    /// grain, pampas cream plumes, foxtails fuzzy gold tails, and sedge, at the water, teal blades and rusty spikes.
+    /// </summary>
+    public static Picture TallGrass(int design) => Standing(TallGrassTable[design % TallGrassTable.Length]);
+    public static Picture SeedGrass(int design) => Standing(SeedGrassTable[design % SeedGrassTable.Length]);
+    public static Picture Pampas(int design) => Standing(PampasTable[design % PampasTable.Length]);
+    public static Picture Foxtails(int design) => Standing(FoxtailsTable[design % FoxtailsTable.Length]);
+    public static Picture Sedge(int design) => Standing(SedgeTable[design % SedgeTable.Length]);
+
+    /// <summary>How many designs each tall grass has.</summary>
+    public static int GrassDesigns(ushort kind) => kind switch
+    {
+        Tiles.TallGrass => TallGrassTable.Length,
+        Tiles.SeedGrass => SeedGrassTable.Length,
+        Tiles.Pampas => PampasTable.Length,
+        Tiles.Foxtails => FoxtailsTable.Length,
+        _ => SedgeTable.Length,
+    };
+
     /// <summary>What is left of a tree felled (decisions 0086 and 0091), one of TreeStumpDesigns. It stops feet and lets a shot over.</summary>
     public static Picture TreeStump(int design) => Standing(TreeStumpTable[design % TreeStumpDesigns]);
 
@@ -88,7 +110,7 @@ public static partial class ObjectArt
     static Picture Standing(Foliage f)
     {
         (PixelCanvas colour, PixelCanvas ground) = Painted(f);
-        return new Picture(colour, f.OriginX, f.OriginY) { Ground = ground, Cast = Cast(colour) };
+        return new Picture(colour, f.OriginX, f.OriginY) { Ground = ground, Cast = Cast(colour, f.Reach) };
     }
 
     static (PixelCanvas Colour, PixelCanvas Ground) Painted(Foliage f)

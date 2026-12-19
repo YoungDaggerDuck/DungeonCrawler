@@ -289,8 +289,8 @@ public static class NatureTests
     {
         // In the tests' own places 'n' is silt; in the game's meadow and glade it is a young spruce, which blocks.
         // What is walked through or lies flat in the game's places (ferns, mushrooms, pebbles, leaf clumps, flowers of
-        // every colour, blue spikes) stands with the grass.
-        string stands = string.Concat("maGnvIiq@FEMsKHxpURJVA".Where(l => !blocks.Contains(l)));
+        // every colour, blue spikes, the tall grasses of decision 0093) stands with the grass.
+        string stands = string.Concat("maGnvIiq@FEMsKHxpURJVA6780".Where(l => !blocks.Contains(l)));
         int width = rows[0].Length, height = rows.Length, all = 0, reached = 0;
         var seen = new bool[width * height];
         var queue = new Queue<(int X, int Y)>();

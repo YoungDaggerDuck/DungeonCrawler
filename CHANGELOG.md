@@ -6,6 +6,9 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's tall grasses (decision 0093, generation version 105): five tufts that grow out of the meadow's own green,
+  their foot alone shadowed: the short dense tall grass and seed grass in patches across the meadow, pampas by its stones and
+  logs and toward its rim, foxtails in a patch or two, sedge at the water. Each is cleared by hand and grows back as itself.
 - The owner's flowers (decision 0092, generation version 104): a flower is one bloom on its stalk, as the owner chose from
   twenty species. The meadow and the glade grow the starbloom and the sunburst in patches; the grove's pink flowers are
   veilorchids; the nightshade, bloodthorn, dewbud, aurora lotus and lanternflower are kept for places of their own.

@@ -62,9 +62,9 @@ public sealed partial class Plan
     /// along a wandering path, made one that reads as water, so no two are alike (decision 0089). 102: the meadow's and the
     /// glade's trees only the owner's broadleaf and birch, each kind to a side of the place (decision 0090). 103: the meadow's
     /// fallen logs over two tiles, one to three of them (decision 0091). 104: the meadow's and the glade's flowers the owner's
-    /// starbloom and sunburst alone, a single bloom each.
+    /// starbloom and sunburst alone, a single bloom each. 105: their tall grasses, the owner's five (decision 0093).
     /// </summary>
-    public const int GenVersion = 104;
+    public const int GenVersion = 105;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

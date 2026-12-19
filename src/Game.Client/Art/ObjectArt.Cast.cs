@@ -19,9 +19,10 @@ public static partial class ObjectArt
     /// <summary>
     /// The shadow a picture casts, in the trees' shade green with an alpha for each pixel: a canvas whose top-left corner is
     /// the picture's, reaching past its right and lower edges as far as the shadow falls. Each column's foot is its lowest
-    /// pixel; a pixel at height h over it falls to (x + 0.6 h, foot + 1 + 0.32 h).
+    /// pixel; a pixel at height h over it falls to (x + 0.6 h, foot + 1 + 0.32 h). With a reach, only the pixels so high
+    /// over the foot or lower cast: tall grass, which the light passes through.
     /// </summary>
-    public static PixelCanvas Cast(PixelCanvas picture)
+    public static PixelCanvas Cast(PixelCanvas picture, int reach = 0)
     {
         int w = picture.Width, h = picture.Height;
         int tallest = 0;
@@ -46,6 +47,7 @@ public static partial class ObjectArt
             if (feet[x] < 0) continue;
             for (int height = 0; height <= feet[x] - tops[x]; height++)
             {
+                if (reach > 0 && height > reach) break; // a thing seen through casts from its foot alone
                 if (height > 0 && picture.GetPixel(x, feet[x] - height).A == 0) continue;
                 int sx = (int)Math.Round(x + CastAcross * height + 0.5), sy = (int)Math.Round(feet[x] + 1 + CastDown * height);
                 if (sx < 0 || sy < 0 || sx >= cw || sy >= ch) continue;

@@ -54,6 +54,10 @@ public static class Structures
                 new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" },
                 new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
                 new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" },
+                new() { Letter = '6', Ground = "sky-grass", Object = "sedge" },
+                new() { Letter = '7', Ground = "sky-grass", Object = "pampas" },
+                new() { Letter = '8', Ground = "sky-grass", Object = "foxtails" },
+                new() { Letter = '0', Ground = "sky-grass", Object = "seed-grass" },
             ],
             // A meadow in small (decision 0080; the plan's §3.4): a broadleaf or two and a birch or a few, each kind to a
             // side of its own (decision 0090). Trees first, then what grows among them: at most a short log, a boulder with its
@@ -79,8 +83,12 @@ public static class Structures
                     new() { Letter = 'M', On = 'a', OneIn = 9, Most = 4, Near = "uBN54", Within = 2 },
                     new() { Letter = 's', On = 'a', OneIn = 3, Most = 3, Near = "z", Within = 1 },
                     new() { Letter = 'i', On = 'a', OneIn = 4, Most = 3, Near = "z54", Within = 1 },
+                    // Its tall grasses as the meadow's, in small (decision 0093).
+                    new() { Letter = 'i', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4 },
+                    new() { Letter = '0', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4 },
                     new() { Letter = 'K', On = 'a', OneIn = 8, Most = 8, Near = "uBNnYy54", Within = 3 },
                     new() { Letter = 'q', On = 'a', OneIn = 3, Most = 4, Where = RingWhere.AtWater },
+                    new() { Letter = '6', On = 'a', OneIn = 2, Most = 5, Where = RingWhere.AtWater },
                     new() { Letter = 'l', On = 'w', OneIn = 1, Most = 2, Where = RingWhere.OffShore },
                     new() { Letter = 'H', On = 'm', Least = 4, Most = 8, GroupLeast = 1, GroupMost = 2 },
                     // Its flowers are the meadow's two, the sunburst and the starbloom (decision 0091).
@@ -171,6 +179,10 @@ public static class Structures
                 new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" },
                 new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
                 new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" },
+                new() { Letter = '6', Ground = "sky-grass", Object = "sedge" },
+                new() { Letter = '7', Ground = "sky-grass", Object = "pampas" },
+                new() { Letter = '8', Ground = "sky-grass", Object = "foxtails" },
+                new() { Letter = '0', Ground = "sky-grass", Object = "seed-grass" },
                 new() { Letter = 'y', Ground = "sky-grass", Object = "young-tree" },
                 new() { Letter = 'B', Ground = "sky-grass", Object = "birch" },
                 new() { Letter = 'D', Ground = "sky-grass", Object = "golden-birch" },
@@ -233,9 +245,17 @@ public static class Structures
                     new() { Letter = 's', On = 'a', OneIn = 4, Most = 4, Near = "z", Within = 1 },
                     new() { Letter = 'i', On = 'a', OneIn = 6, Most = 5, Near = "z54T", Within = 1 },
                     new() { Letter = 'i', On = 'a', OneIn = 70 },
+                    // Its tall grasses (decision 0093, the owner's): the short dense tuft and seed grass in patches across it,
+                    // pampas by its stones, logs and stumps and toward its rim, foxtails in a patch or two, sedge at the water.
+                    new() { Letter = 'i', On = 'a', Least = 3, Most = 5, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
+                    new() { Letter = '0', On = 'a', Least = 2, Most = 4, GroupLeast = 2, GroupMost = 3, GroupsApart = 5 },
+                    new() { Letter = '7', On = 'a', OneIn = 3, Most = 4, Near = "z54T", Within = 1 },
+                    new() { Letter = '7', On = 'a', OneIn = 40, Most = 3, From = 1, To = 3 },
+                    new() { Letter = '8', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 4, From = 2, To = 8 },
                     new() { Letter = 'K', On = 'a', OneIn = 14, Most = 8, Near = "uyBDNn54T", Within = 3 },
                     // The pool's own: reeds at its bank, a few stones there, and pads where water is on every side.
                     new() { Letter = 'q', On = 'a', OneIn = 3, Most = 8, Where = RingWhere.AtWater },
+                    new() { Letter = '6', On = 'a', OneIn = 2, Most = 8, Where = RingWhere.AtWater },
                     new() { Letter = 's', On = 'a', OneIn = 5, Most = 4, Where = RingWhere.AtWater },
                     new() { Letter = 'l', On = 'w', OneIn = 3, Most = 2, GroupLeast = 2, GroupMost = 4, Where = RingWhere.OffShore },
                     new() { Letter = 'H', On = 'm', Least = 5, Most = 9, GroupLeast = 1, GroupMost = 2 },
