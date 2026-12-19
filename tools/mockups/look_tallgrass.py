@@ -389,7 +389,23 @@ def clean_fan(cv, seed, count, tall, spread, droop, high=None, split=0.6, base_w
         clean_blade(cv, x0, FOOT, t, lean, bend, layer, high=mine, split=split)
 
 
+def stalk(cv, x0, tall, lean, top=None, split=0.55):
+    """A stalk a pixel a row from the foot: the ground's own greens low down, `top` above `split` if given, lit a step."""
+    x_prev = None
+    for i in range(tall + 1):
+        t = i / max(1, tall)
+        x = int(round(x0 + lean * t * t))
+        if x_prev is not None and abs(x - x_prev) > 1:
+            x = x_prev + (1 if x > x_prev else -1)
+        x_prev = x
+        ramp = top if (top is not None and t >= split) else G
+        cv.put(x, FOOT - i, ramp[2 if t < 0.3 else 3])
+    return x_prev, FOOT - tall
+
+
 def refined():
+    """The owner's five (as they circled them, 15:51): short-dense, seed-heads, pampas, foxtails and sedge, each grown out
+    of the meadow's own green, its blades clean lines, its heads kept."""
     out = []
 
     def make(name, fn):
@@ -399,48 +415,97 @@ def refined():
         t.cast_reach = 3  # grass is seen through: only its lowest pixels cast, a soft shade at its foot
         out.append(t)
 
-    blue = hramp(172, 0.38, 0.30, 0.84, n=6)
-    rust = hramp(16, 0.62, 0.30, 0.70, n=6)
-    cream = hramp(70, 0.30, 0.45, 0.93, n=6)
-    make("meadow-tuft", lambda cv, s: clean_fan(cv, s, 9, 11, 3.5, 0.12))
+    straw = hramp(42, 0.55, 0.32, 0.86, n=6)
+    cream = hramp(44, 0.32, 0.52, 0.94, n=6)
+    gold = hramp(68, 0.50, 0.36, 0.84, n=6)
+    tan = hramp(30, 0.45, 0.30, 0.74, n=6)
+    teal = hramp(150, 0.42, 0.26, 0.70, n=6)
+
     make("short-dense", lambda cv, s: clean_fan(cv, s, 12, 7, 3.2, 0.06, base_w=7))
-    make("blue-fescue", lambda cv, s: clean_fan(cv, s, 13, 8, 4.0, 0.3, high=blue, split=0.35, base_w=3))
-    make("red-tipped", lambda cv, s: clean_fan(cv, s, 10, 11, 3.5, 0.15, high=rust, split=0.65))
-    make("variegated", lambda cv, s: clean_fan(cv, s, 11, 11, 3.8, 0.2, high=cream, split=0.45, picks=lambda k: k % 3 == 1))
+
+    def seeded(cv, s):
+        clean_fan(cv, s, 8, 8, 3.0, 0.1)
+        for dx, tall, lean in ((-2, 13, -1), (1, 15, 1), (3, 12, 2)):
+            x, y = stalk(cv, CX + dx, tall, lean)
+            seedhead(cv, x, y, straw, length=4)
+    make("seed-heads", seeded)
+
+    def pampas(cv, s):
+        clean_fan(cv, s, 10, 9, 4.0, 0.3, high=teal, split=0.4)
+        for dx, tall, lean in ((-2, 9, -1), (1, 10, 0), (3, 8, 1)):
+            x, y = stalk(cv, CX + dx, tall, lean)
+            plume(cv, x, y, cream, length=7, lean=lean)
+    make("pampas", pampas)
+
+    def foxtails(cv, s):
+        clean_fan(cv, s, 8, 8, 3.0, 0.1)
+        for dx, tall, lean in ((-3, 9, -1), (0, 10, 0), (3, 8, 1)):
+            x, y = stalk(cv, CX + dx, tall, lean)
+            foxtail(cv, x, y, gold, length=5, lean=lean)
+    make("foxtails", foxtails)
+
+    def sedge(cv, s):
+        clean_fan(cv, s, 9, 11, 3.0, 0.08, high=teal, split=0.35, base_w=6)
+        for dx, tall in ((-1, 11), (2, 10)):
+            x, y = stalk(cv, CX + dx, tall, 0, top=teal, split=0.35)
+            for i in range(3):
+                cv.put(x, y - i, tan[2 + (1 if i == 2 else 0)])
+                cv.put(x + 1, y - i, tan[1])
+    make("sedge", sedge)
     return out
 
 
+def framed(img, cols, cw, ch, scale, path, labels):
+    """Saves a sheet with a dark frame round every cell and each cell's label at its top, inside its frame."""
+    f.save(img, scale, path)
+    from PIL import Image, ImageDraw, ImageFont
+    im = Image.open(path)
+    draw = ImageDraw.Draw(im)
+    try:
+        font = ImageFont.load_default(size=18)
+    except TypeError:
+        font = ImageFont.load_default()
+    for i, label in enumerate(labels):
+        x0, y0 = (i % cols) * cw * scale, (i // cols) * ch * scale
+        draw.rectangle([x0, y0, x0 + cw * scale - 1, y0 + ch * scale - 1], outline=(18, 40, 20), width=3)
+        draw.text((x0 + 8, y0 + 6), label, fill=(10, 30, 14), font=font)
+        draw.text((x0 + 6, y0 + 4), label, fill=(250, 248, 236), font=font)
+    im.save(path)
+
+
 def round2(folder):
-    """The owner's five before and after, close; and the new ones in patches of three at game size, the variegated by a pond."""
+    """The owner's five as they circled them: before and after, close; and the new ones in patches of three at game size,
+    each in a frame of its own."""
     global VARIANT
     VARIANT = 0
     before = {t.name: t for t in tufts()}
-    names = ["meadow-tuft", "short-dense", "blue-fescue", "red-tipped", "variegated"]
-    numbers = {"meadow-tuft": 1, "short-dense": 2, "blue-fescue": 12, "red-tipped": 13, "variegated": 20}
+    names = ["short-dense", "seed-heads", "pampas", "foxtails", "sedge"]
+    numbers = {"short-dense": 2, "seed-heads": 6, "pampas": 7, "foxtails": 8, "sedge": 15}
     ways = []
     for v in range(3):
         VARIANT = v
         ways.append(refined())
     VARIANT = 0
     after = ways[0]
-    row = []
-    for n in names:
-        b = before[n]
-        b.number = f"{numbers[n]} before"
-        row.append(b)
-    for t in after:
-        t.number = f"{numbers[t.name]} new"
-        row.append(t)
-    fl.zoom(row, folder, "grass-round2-close")
-    # patches of three at game size; and the variegated along a pond's edge
-    cols, cw, ch = 5, 3 * f.TILE + 8, 2 * f.TILE + 12
-    img = f.grassed(cols * cw, ch)
+    # close: before in the top row, after below, each in its frame (28 by 34 art pixels a cell)
+    cw, ch = 28, 34
+    img = f.grassed(5 * cw, 2 * ch)
+    for row, things in enumerate(([before[n] for n in names], after)):
+        for i, t in enumerate(things):
+            sub = f.grassed(f.CW, f.CH)
+            f.lay(sub, t, 0, 0, None)
+            img[row * ch:(row + 1) * ch, i * cw:(i + 1) * cw] = sub[14:14 + ch, 10:10 + cw]
+    labels = [f"{numbers[n]} {n} before" for n in names] + [f"{numbers[n]} {n} new" for n in names]
+    framed(img, 5, cw, ch, 8, os.path.join(folder, "grass-round2-close.png"), labels)
+    # patches of three at game size, a cell each
+    cw, ch = 3 * f.TILE + 8, 2 * f.TILE + 20
+    img = f.grassed(5 * cw, ch)
     spots = [(0, 1), (1, 1), (2, 0)]
     for i in range(5):
         for j, (tx, ty) in enumerate(sorted(spots, key=lambda p: p[1])):
             t = ways[j % 3][i]
-            f.lay(img, t, i * cw + 4 + tx * f.TILE - f.TILE_X, 4 + ty * f.TILE - f.TILE_Y + 8, None)
-    f.save(img, 5, os.path.join(folder, "grass-round2-meadow.png"))
+            f.lay(img, t, i * cw + 4 + tx * f.TILE - f.TILE_X, 12 + ty * f.TILE - f.TILE_Y + 8, None)
+    framed(img, 5, cw, ch, 5, os.path.join(folder, "grass-round2-meadow.png"), [f"{numbers[n]} {n}" for n in names])
 
 
 def plain_name(t):
