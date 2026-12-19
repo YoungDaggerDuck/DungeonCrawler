@@ -31,6 +31,10 @@ show 10 random meadows".
   and a clod of earth lies at either end of its foot where it broke the turf: its `Picture.Ground`, drawn with the ground,
   under everything that stands and before any shadow (pass 2). The flowers and pebbles therefore stand (`Flat` no more):
   they still stop nothing, and their stems may rise over the tile north of them.
+- **A trunk's edge is darker brown** (the owner: "make the edges a little darker brown (specially each end of logs) to give a
+  depth perception on the grass"): a stump's or a log's outline is two steps down its own ramp where it faces down or right
+  and one where it faces the light, a log's far end and the last column before its cut two steps all down, the rim of a cut
+  face the bark's second tone; never the darkest, so the lab's rule against ink outlines holds (`look_foliage.darken_rim`).
 - **The light casts their shadows** (`ObjectArt.Cast`, `Picture.Cast`): from the picture's own pixels, each falling from
   its height over its column's foot down and to the right (0.6 across and 0.32 down a pixel of height), deep along the
   foot, lighter beyond, frayed at its edge and rounded at its corners, in the trees' shade green. One rule for every thing;

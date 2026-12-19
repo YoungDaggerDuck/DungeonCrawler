@@ -62,3 +62,5 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   owner kept eight, then had the glints and the grass on the blooms taken away, and chose the starbloom and the sunburst
   for the meadow. Built in (decision 0092, generation 104): a species to a kind, four ways each; the meadow's and glade's
   flower lines cut to the two, in patches of three to five. 690 tests pass; looked at `build/shots/worlds/`.
+- **Darker trunk edges (19 December, 15:20)**: the owner asked for darker brown edges on stumps and logs, each end of a log
+  most; `darken_rim` in the mock-up, exported; 690 tests pass.

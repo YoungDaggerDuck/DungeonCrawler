@@ -363,7 +363,7 @@ def rings(cv, cx, cy, rx, ry, seed, wood=WOOD, hollow=False):
             if d > 1:
                 continue
             if d > 0.82:
-                c = OAK[2] if dy > 0 else OAK[4]  # the bark round the cut
+                c = OAK[1] if dy > 0 or dx > 0.4 else OAK[2]  # the bark round the cut, dark against the grass
             elif hollow and d < 0.62:
                 c = OAK[2] if (dx > 0.2 and dy > 0.1) else OAK[0]
             else:
@@ -380,8 +380,48 @@ def rings(cv, cx, cy, rx, ry, seed, wood=WOOD, hollow=False):
         cv.put(cx + math.cos(a) * k * rx / max(rx, ry), cy + math.sin(a) * k * ry / max(rx, ry), wood[0])
 
 
+def darken_rim(cv, before, ramps, ends=()):
+    """Takes the edge of what was drawn since `before` a tone darker against the grass (the owner, 19 December 2026: "make
+    the edges a little darker brown (specially each end of logs) to give a depth perception on the grass"): two steps down
+    its own ramp where it faces down or right, one where it faces the light, never to the darkest tone; the columns in
+    `ends` two steps all the way down, and the column inside them one."""
+    drawn = cv.on & ~before
+    H, W = drawn.shape
+    out = {}
+    for y in range(H):
+        for x in range(W):
+            if not drawn[y, x]:
+                continue
+            c = cv.rgb[y, x]
+            ramp, i = None, -1
+            for r in ramps:
+                for k, t in enumerate(r):
+                    if (abs(t - c) < 0.5).all():
+                        ramp, i = r, k
+            if ramp is None:
+                continue
+            up = y == 0 or not cv.on[y - 1, x]
+            left = x == 0 or not cv.on[y, x - 1]
+            down = y + 1 >= H or not cv.on[y + 1, x]
+            right = x + 1 >= W or not cv.on[y, x + 1]
+            step = 0
+            if down or right:
+                step = 2
+            elif up or left:
+                step = 1
+            if x in ends:
+                step = 2
+            elif any(abs(x - e) == 1 for e in ends):
+                step = max(step, 1)
+            if step:
+                out[(y, x)] = ramp[max(1, i - step)]
+    for (y, x), c in out.items():
+        cv.rgb[y, x] = c
+
+
 def stump(cv, cx, foot, r, tall, seed, ramp_=OAK, moss=0.0, broken=False, fungus=False, hollow=False):
     """A stump: a short trunk, its bark lit on the left, roots flaring at its foot, its cut top in rings (or broken)."""
+    before = cv.on.copy()
     top = foot - tall
     for y in range(top, foot + 1):
         w = r * 2 + (3 if foot - y < 1 else 2 if foot - y < 3 else 0)
@@ -428,10 +468,12 @@ def stump(cv, cx, foot, r, tall, seed, ramp_=OAK, moss=0.0, broken=False, fungus
             for dx in range(0, 3 - (k % 2)):
                 cv.put(fx + dx, fy, hexc("#e8c48a") if dx == 0 else hexc("#c08a4a"))
             cv.put(fx + 1, fy + 1, hexc("#7a4e26"))
+    darken_rim(cv, before, [ramp_, WOOD])
 
 
 def log(cv, x0, y0, length, r, seed, ramp_=OAK, moss=0.0, hollow=False, stubs=1, fungus=False, birch=False):
     """A fallen log lying across: its bark lit along its top, streaked along its length, its cut end in rings."""
+    before = cv.on.copy()
     br = BIRCH if birch else ramp_
     for x in range(x0, x0 + length):
         for y in range(int(y0 - r), int(y0 + r) + 1):
@@ -500,6 +542,9 @@ def log(cv, x0, y0, length, r, seed, ramp_=OAK, moss=0.0, hollow=False, stubs=1,
                 cv.put(fx + dx, fy + 1, hexc(c))
             for dx in range(-1, 3):
                 cv.put(fx + dx, fy + 2, hexc("#5a3a1e"))
+    # its two ends darkest: the far end's first columns and the cut end's last bark column
+    end = x0 + length
+    darken_rim(cv, before, [br, OAK, WOOD], ends=(x0, x0 + 1, end - 1))
 
 
 
