@@ -3,6 +3,7 @@
 # mock-up only: nothing here is the game's code.
 #
 #   python3 -I tools/mockups/look_pond.py [out folder]          (default build/mockups/pond)
+#   python3 -I tools/mockups/look_pond.py boxy [out folder]     the pond on its tiles, as our walls are
 #
 # Smooth across tiles, as tile games blend: the pond's outline is not its tiles' steps but a field, the water's tiles
 # blurred and cut at a level wobbled by a slow noise, so it runs round corners and across tile lines; every shade of the
@@ -422,5 +423,214 @@ def main():
     sheet(walls, os.path.join(folder, "walls.png"))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and not (len(sys.argv) > 1 and sys.argv[1] == "boxy"):
     main()
+
+
+# ================================================================================================= boxy, as our walls
+# The owner, 19 December 2026: keep the grass; the pond on our tiles, "same style, same boxy-ness" as our walls, "just
+# down", with the same sides; and water clear enough to see its bottom. So the hole is the water's tiles, its outer
+# corners rounded a little as rock's are, and its far bank is a wall's face turned down into it: stones of earth laid
+# as our walls lay theirs, a lit line along the lip, a thin side along its west and east banks, the near bank's lip a
+# dark line. The water shows its floor, clearest at its edges.
+
+OCHRE = ramp("#24121c", "#432620", "#5c3a26", "#74492a", "#8c5e32", "#a87a44", "#c9a064")
+
+
+def boxy_water():
+    water = np.zeros((PH, PW), dtype=bool)
+    for y in range(PH):
+        for x in range(PW):
+            tx, ty = x // TS, y // TS
+            if lv.tile(tx, ty) != "w":
+                continue
+            lx, ly = x % TS, y % TS
+            ok = True
+            # round an outer corner of the hole by three pixels, as rock's outer corners are rounded
+            for (cx, cy, ox, oy) in ((0, 0, -1, -1), (TS - 1, 0, 1, -1), (0, TS - 1, -1, 1), (TS - 1, TS - 1, 1, 1)):
+                if lv.tile(tx + ox, ty) != "w" and lv.tile(tx, ty + oy) != "w":
+                    dx, dy = abs(lx - cx), abs(ly - cy)
+                    if dx < 3 and dy < 3 and (2 - dx) ** 2 + (2 - dy) ** 2 > 4:
+                        ok = False
+            water[y, x] = ok
+    return water
+
+
+def stones_face(depth, x, y, tones, mossy=False, rows=(0, 5, 10, 16)):
+    # A pixel of a face laid in stones as our walls are: courses, each stone a few pixels wide on its own offset, a
+    # dark joint round it, lit along its top, shaded at its foot; the face darker the deeper it goes.
+    course = 0
+    while course + 1 < len(rows) and depth >= rows[course + 1]:
+        course += 1
+    top, bottom = rows[course], (rows[course + 1] if course + 1 < len(rows) else rows[course] + 5)
+    width = 7 + int(h(course, 0, 70) * 3)
+    off = int(h(course, 1, 71) * width)
+    cell = (x + off) // width
+    w0 = cell * width - off
+    # each stone's own width wobbles a pixel
+    left = w0 + (1 if h(cell, course, 72) < 0.3 else 0)
+    if depth == top or x == left:
+        return tones[1]
+    shade = 0 if depth == top + 1 else 2 if depth >= bottom - 1 else 1
+    base = [tones[5], tones[4], tones[3]][shade]
+    if depth > 10:
+        base = [tones[4], tones[3], tones[2]][shade]
+    if mossy and depth == top + 1 and h(x, course, 73) < 0.6:
+        return G[2] if h(x, y, 74) < 0.5 else G[3]
+    if h(x, y, 75) < 0.05:
+        return tones[2]
+    return base
+
+
+def rock_face(depth, x, y, tones, mossy=False):
+    # A face laid in stones as our walls' faces are: irregular stones of a few sides, each from a seed on a jittered
+    # grid, a dark joint where two stones meet, lit along its upper left and shaded to its lower right; deeper, darker.
+    best = second = 99.0
+    sx = sy = 0.0
+    gx, gy = x // 8, depth // 6
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            cx, cy = gx + ox, gy + oy
+            px = cx * 8 + 1 + h(cx, cy, 90) * 6
+            py = cy * 6 + 1 + h(cx, cy, 91) * 4
+            # distance squashed so stones lie wider than tall, as on our walls
+            d = abs(x - px) * 0.8 + abs(depth - py) * 1.15
+            if d < best:
+                second, best, sx, sy = best, d, px, py
+            elif d < second:
+                second = d
+    if second - best < 0.9 or depth == 0:
+        return tones[1]
+    lit = (x - sx) + (depth - sy) < -1.2
+    dark = (x - sx) + (depth - sy) > 1.6
+    k = 5 if lit else 3 if dark else 4
+    if depth > 9:
+        k -= 1
+    if mossy and lit and depth < 6 and h(x, depth, 92) < 0.7:
+        return G[3] if h(x, y, 93) < 0.5 else G[2]
+    if h(x, y, 94) < 0.04:
+        k -= 1
+    return tones[k]
+
+
+def strata_face(depth, x, y, tones):
+    # Packed earth laid in long flat courses, each a few pixels high, its joints dark and broken here and there.
+    rows = [0, 4, 8, 11, 14]
+    for k, r in enumerate(rows):
+        if depth == r and h(x // 5, k, 76) < 0.85:
+            return tones[1]
+    shade = min(len(rows) - 1, sum(1 for r in rows if depth > r))
+    c = [tones[5], tones[4], tones[4], tones[3], tones[3]][shade - 1 if shade > 0 else 0]
+    if h(x, y, 77) < 0.06:
+        c = tones[2]
+    return c
+
+
+def bottom(x, y, kind):
+    # The pond's floor: sand with pebbles, or sand with weed.
+    sand = ramp("#c9b07c", "#b69c6a", "#9c8458")
+    c = sand[0] if noise(x, y, 6, 80) > 0.5 else sand[1]
+    if h(x, y, 81) < 0.04:
+        c = sand[2]
+    px, py = x // 7, y // 7
+    sx, sy = px * 7 + 1 + h(px, py, 82) * 4, py * 7 + 1 + h(px, py, 83) * 4
+    if h(px, py, 84) < 0.4 and (x - sx) ** 2 + (y - sy) ** 2 * 1.4 < 3:
+        c = hexc("#8d8a80") if y < sy else hexc("#6a675f")
+    if kind == "weed" and h(px, py, 85) < 0.25 and abs(x - sx) < 1 and 0 < sy - y < 5:
+        c = hexc("#4f7a3a")
+    return c
+
+
+def boxy_paint(face_kind, face_high, clarity, floor, tones):
+    water = boxy_water()
+    to_ground = chamfer(~water)
+    to_water = chamfer(water)
+    up, down = above_run(water), below_run(water)
+    west, east = side_run(water, 1), side_run(water, -1)
+    tint, deep = hexc("#3aa0aa"), hexc("#1f6272")
+    img = np.zeros((PH, PW, 3))
+    for y in range(PH):
+        for x in range(PW):
+            k = lv.tile(x // TS, y // TS)
+            if water[y, x]:
+                u = up[y, x]
+                if u <= face_high:
+                    d = u - 1
+                    img[y, x] = (strata_face(d, x, y, tones) if face_kind == "strata" else rock_face(d, x, y, tones, mossy=face_kind == "mossy")
+                                 if face_kind in ("rock", "mossy") else stones_face(d, x, y, tones))
+                    continue
+                # the water: its floor seen through it, clearest at its edges and in its shallows
+                depth = min(1.0, to_ground[y, x] / 22)
+                see = clarity * (1 - depth * 0.75)
+                # the floor seen through the water takes its colour: less red, a little more green and blue
+                c = mix(mix(tint, deep, depth), bottom(x, y, floor) * np.array([0.62, 0.92, 0.98]), see * 0.7)
+                # the far bank's shade on the water under it, and its dark joint where wall meets water
+                if u <= face_high + 1:
+                    c = OCHRE[0] * 0.9
+                elif u <= face_high + 4:
+                    c = c * (0.62 + 0.1 * (u - face_high - 2))
+                # light across the surface: a few bright ripples, broken
+                if (x + y // 2) % 9 < 3 and h(x // 9, y, 86) < 0.02 and to_ground[y, x] > 5:
+                    c = hexc("#cfeef0")
+                # the sides, as a wall's: seen edge on, three pixels, its lip lit
+                if west[y, x] <= 3 and u > face_high:
+                    c = tones[1] if west[y, x] == 3 else tones[3] if west[y, x] == 1 else tones[2]
+                elif east[y, x] <= 3 and u > face_high:
+                    c = tones[1] if east[y, x] == 3 else tones[4] if east[y, x] == 1 else tones[3]
+                # the near bank: its lip a dark line on the water, as a wall's foot
+                if down[y, x] == 1:
+                    c = tones[1]
+                elif down[y, x] == 2:
+                    c = c * 0.75
+                img[y, x] = c
+            elif k == "d":
+                img[y, x] = lv.dirt_plain(D)(x, y)
+            else:
+                c = grass(x, y)
+                dw = to_water[y, x]
+                # the lip: a lit line along the brink of a far bank, as the line along a wall's top
+                if dw <= 1.0 and y + 1 < PH and water[y + 1, x]:
+                    c = mix(c, hexc("#d8c08a"), 0.55)
+                elif dw < 5:
+                    c = edge_dither_steps(c, dw + 1, x, y)
+                img[y, x] = c
+    for y in range(PH):
+        for x in range(PW):
+            if lv.tile(x // TS, y // TS) == "d":
+                d = lv.dist_to(x, y, "g", 1)
+                reach = 3 + int(h(x, y, 33) * 3)
+                if d < reach - 1:
+                    img[y, x] = grass(x, y)
+                elif d < reach:
+                    img[y, x] = G[0]
+                elif d < reach + 1:
+                    img[y, x] = D[0] * 0.8
+    for th in things():
+        lv.put(img, *th)
+    return lv.light(img, 1.0, pools=0.18, ao=0.0, vignette=0.25)
+
+
+BOXY = [
+    ("1-earth-stones-clear", "rock", 12, 0.95, "pebbles"),
+    ("2-tall-earth-stones-deep", "rock", 16, 0.7, "pebbles"),
+    ("3-packed-earth-courses", "strata", 13, 0.95, "pebbles"),
+    ("4-mossy-stones-weed", "mossy", 12, 0.9, "weed"),
+]
+
+
+def boxy_main(folder):
+    os.makedirs(folder, exist_ok=True)
+    box = (4 * TS, 1 * TS, 19 * TS, 9 * TS)
+    pictures = []
+    for name, kind, high, clarity, floor in BOXY:
+        img = boxy_paint(kind, high, clarity, floor, OCHRE)
+        im = Image.fromarray(img.astype(np.uint8), "RGB").crop(box)
+        im = im.resize((im.width * 4, im.height * 4), Image.NEAREST)
+        im.save(os.path.join(folder, "boxy-" + name + ".png"))
+        pictures.append(im)
+        print("look_pond: boxy", name)
+    sheet(pictures, os.path.join(folder, "boxy.png"))
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "boxy":
+    boxy_main(sys.argv[2] if len(sys.argv) > 2 else os.path.join("build", "mockups", "pond"))
