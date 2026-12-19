@@ -15,6 +15,11 @@
 #     moment later.
 #   - A bold bird may come down to forage a few tiles from a player who has stood still a while.
 #
+# Round 2 (17:20, the owner: "Try to draw the scene of them sitting and flying away and to the ground etc again"): in flight
+# each bird is now look_birds_3d.py's model, turned the way it flies (to the nearest of sixteen ways), its wings beating
+# at its own pace (small birds in bursts, wings held between), raised as it lands, and its shadow its own shape, cast as
+# the game casts every shadow. Perched and on the grass it is the picture the owner chose.
+#
 #   python3 -I tools/mockups/look_birds_behaviour.py [out folder]   writes birds-behaviour.mp4 (and a few stills)
 
 import importlib.util
@@ -37,6 +42,7 @@ def load_module(name):
 
 
 lb = load_module("look_birds")
+b3 = load_module("look_birds_3d")
 f, lic, hexc = lb.f, lb.lic, lb.hexc
 
 TILE = 16
@@ -100,9 +106,29 @@ class Sprites:
         self.perch = {p: as_sprite(getattr(c, p)(), c, cx) for p in ("idle", "blink", "tail", "chirp", "flick")}
         pk = lb.Canvas(peck(rows), colours)
         self.perch["peck"] = as_sprite(pk.idle(), pk, cx)
-        d = lb.Drawn(name, rows, colours)
-        self.fly = [as_sprite(fr, d, cx) for fr in d.loop()]
-        self.flare = as_sprite(d.drawn("up", "upmid", False), d, cx)
+        self.model = b3.Model(name, colours)
+        self.cache = {}
+
+    BEAT = {"bluebird": 0.5, "robin": 0.55, "goldfinch": 0.32, "cardinal": 0.55}
+
+    def flying(self, heading, t, landing):
+        """The model in flight along `heading`, `t` seconds into its flight: its picture (as a sprite whose anchor is the
+        point under its body's middle), and the model's points, for its shadow."""
+        hd = (round(heading / 22.5) * 22.5) % 360
+        beat = self.BEAT[self.name]
+        glide = False
+        if landing:
+            ph = 0.0  # wings raised as it comes down onto its perch
+        else:
+            k = t / beat
+            if self.name == "goldfinch" and k % 4.5 > 3:  # bounding: three beats, then wings held a moment
+                glide = True
+            ph = int((k % 1.0) * 12) / 12
+        key = (hd, ph, glide)
+        if key not in self.cache:
+            pic, on, (ax, ay) = self.model.draw(hd, ph, glide=glide, bob=1 if 0.25 <= ph < 0.7 else 0)
+            self.cache[key] = ((np.clip(pic, 0, 255).astype(np.uint8), on, ax, ay + 3), self.model.last)
+        return self.cache[key]
 
 
 def stamp(img, sprite, x, y, face):
@@ -218,6 +244,8 @@ class World:
         self.trees = [Tree(k, x, y, pics[k]) for k, x, y in layout]
         self.taken = {}  # (tree, perch) -> bird
         sprites = {n: Sprites(n) for n in KINDS}
+        for n, sp in sprites.items():
+            sp.name = n
         start = [("bluebird", 0, 0), ("robin", 1, 1), ("goldfinch", 2, 0), ("goldfinch", 2, 2), ("cardinal", 3, 1)]
         self.birds = []
         for name, t, p in start:
@@ -473,6 +501,7 @@ class World:
         b.gx = fl["x0"] + (fl["x1"] - fl["x0"]) * e
         b.gy = fl["y0"] + (fl["y1"] - fl["y0"]) * e
         b.h = fl["h0"] + (fl["h1"] - fl["h0"]) * e + fl["apex"] * math.sin(math.pi * u)
+        b.h = min(b.h, b.gy - 10)  # the film's frame is the sky's limit
         if b.name in ("goldfinch",):  # bounding: up on the beats, down on the shut glide
             b.h += 2.5 * math.sin(2 * math.pi * b.t_fly * 1.3) * math.sin(math.pi * u)
         if u >= 1:
@@ -544,7 +573,7 @@ def film(folder, seed=11):
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
                            f"{W * SCALE}x{H * SCALE}", "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
                            "-crf", "20", "-pix_fmt", "yuv420p", path], stdin=subprocess.PIPE)
-    stills = {int(s * FPS) for s in (6, 9, 17, 23)}
+    stills = {int(s * FPS) for s in (6, 9, 17, 23, 24)}
     walked = 0.0
     for n in range(SECONDS * FPS):
         t = n / FPS
@@ -558,10 +587,22 @@ def film(folder, seed=11):
                 stamp(img, b.sp.perch[b.event if b.event in b.sp.perch else "idle"], b.gx, b.gy - b.h, b.face)
         # shadows of what flies and walks
         shade(img, px, py + 1, 5, 2, 0.35)
+        flying = {}
         for b in world.birds:
-            if b.state in ("flying", "ground"):
-                s = max(0.35, 1 - b.h / 90)
-                shade(img, b.gx, b.gy + 1, 3.5 * s, 1.4 * s, 0.3 * s)
+            if b.state == "ground":
+                shade(img, b.gx, b.gy + 1, 3.5, 1.4, 0.3)
+            elif b.state == "flying":
+                fl = b.flight
+                heading = math.degrees(math.atan2(fl["y1"] - fl["y0"], fl["x1"] - fl["x0"]))
+                landing = fl["then"] != "leave" and fl["dur"] - fl["t"] < 0.16
+                sprite, pts = b.sp.flying(heading, b.t_fly, landing)
+                flying[id(b)] = sprite
+                z = pts[:, 2] + b.h + 3
+                X = np.floor(b.gx + pts[:, 0] + 0.6 * z).astype(int)
+                Y = np.floor(b.gy + pts[:, 1] + 0.32 * z).astype(int)
+                for x, y in set(zip(X.tolist(), Y.tolist())):
+                    if 0 <= x < W and 0 <= y < H:
+                        img[y, x] = (img[y, x] * 0.64 + np.array([18, 52, 30]) * 0.36).astype(np.uint8)
         # what is on the ground, back to front
         things = [(py, "player")] + [(b.gy, b) for b in world.birds if b.state == "ground"]
         for _, th in sorted(things, key=lambda p: p[0]):
@@ -572,18 +613,12 @@ def film(folder, seed=11):
         # what flies, over everything
         for b in world.birds:
             if b.state == "flying":
-                fl = b.flight
-                left = fl["dur"] - fl["t"]
-                if fl["then"] != "leave" and left < 0.14:
-                    sprite = b.sp.flare
-                else:
-                    sprite = b.sp.fly[int(b.t_fly * 20) % len(b.sp.fly)]
-                stamp(img, sprite, b.gx, b.gy - b.h, b.face)
+                stamp(img, flying[id(b)], b.gx, b.gy - b.h, 1)
         big = Image.fromarray(np.repeat(np.repeat(img, SCALE, 0), SCALE, 1))
         caption = next(c for a, z, c in CAPTIONS if a <= t < z)
         draw = ImageDraw.Draw(big)
-        draw.rectangle((0, 0, W * SCALE, 40), fill=(24, 36, 30))
-        draw.text((16, 8), caption, fill=(236, 242, 230), font=font)
+        draw.rectangle((0, H * SCALE - 40, W * SCALE, H * SCALE), fill=(24, 36, 30))
+        draw.text((16, H * SCALE - 32), caption, fill=(236, 242, 230), font=font)
         if n in stills:
             big.save(os.path.join(folder, f"birds-behaviour-{n // FPS:02d}s.png"))
         ff.stdin.write(big.tobytes())
