@@ -27,6 +27,15 @@
 #
 #   python3 -I tools/mockups/look_trees_final.py [folder]          (build/mockups/trees-final by default)
 #   python3 -I tools/mockups/look_trees_final.py --board [folder]  the owner's choice
+#   python3 -I tools/mockups/look_trees_final.py --kinds [folder]  each kind with its chosen leaves, and variants
+#
+# Then (09:59, the owner: "what we want is for ALL birch trees to have the leaf texture of this one ... all regular to have
+# leaves like this one ... all jungle like this one ... But then variants within each"): `kinds` keeps for each kind the
+# one crown chosen (the birch: crown 2 on trunk 2; the regular: tree 2; the jungle: tree 1, all with the softer outline)
+# and makes its variants from that crown's own pixels: wider and lower, taller and narrower, smaller, by seams a pixel
+# wide through its flattest leaves doubled or taken out (`carve`), never through its outline (a seam there makes a flat
+# run of it; where a row is outline alone the seam passes outside, shifting that row a pixel); and on the owner's other
+# trunks, but the birch on trunk 2 alone.
 
 import importlib.util
 import os
@@ -305,6 +314,173 @@ def main(folder):
     lay_on_grass(pthings, 4, 66, 86, plabels, os.path.join(folder, "palms-final.png"), seed=71)
 
 
+def seam_energy(rgb, on, used):
+    """How much a pixel would show if its seam were doubled or taken out: how much it differs from its neighbours; the
+    crown's outline and the pixel inside it, far more (a seam through them makes a flat run); outside the crown, less than
+    that (a seam there only shifts its row a pixel, and the outline is jagged); a pixel of a seam already used, more."""
+    H, W = on.shape
+    e = np.full((H, W), 5e3)  # outside: a seam may pass here, shifting that row a pixel
+    for y, x in zip(*np.nonzero(on)):
+        d = 0.0
+        edge = False
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = y + dy, x + dx
+            if 0 <= ny < H and 0 <= nx < W and on[ny, nx]:
+                d += np.abs(rgb[y, x] - rgb[ny, nx]).sum()
+            else:
+                edge = True
+        # an outline pixel (two pixels in from the edge) is never doubled nor taken: a seam would make a flat run of it
+        if edge or any(0 <= y + dy < H and 0 <= x + dx < W and not on[y + dy, x + dx]
+                       for dy in (-2, -1, 0, 1, 2) for dx in (-2, -1, 0, 1, 2) if abs(dy) + abs(dx) == 2):
+            d += 5e4
+        e[y, x] = d
+    return e + used
+
+
+def vertical_seam(e):
+    H, W = e.shape
+    cost = e.copy()
+    back = np.zeros((H, W), int)
+    for y in range(1, H):
+        for x in range(W):
+            lo, hi = max(0, x - 1), min(W, x + 2)
+            k = lo + int(np.argmin(cost[y - 1, lo:hi]))
+            back[y, x] = k
+            cost[y, x] += cost[y - 1, k]
+    x = int(np.argmin(cost[-1]))
+    seam = [x]
+    for y in range(H - 1, 0, -1):
+        x = back[y, x]
+        seam.append(x)
+    return seam[::-1]
+
+
+def carve_wide(rgb, on, n):
+    """`n` columns more (n > 0) or fewer (n < 0): each a seam a pixel wide down the crown where it is flattest, doubled or
+    taken out; so every pixel of the result is one of the crown's own."""
+    used = np.zeros(on.shape)
+    for _ in range(abs(n)):
+        seam = vertical_seam(seam_energy(rgb, on, used))
+        H, W = on.shape
+        if n > 0:
+            r2 = np.zeros((H, W + 1, 3))
+            o2 = np.zeros((H, W + 1), bool)
+            u2 = np.zeros((H, W + 1))
+            for y, x in enumerate(seam):
+                r2[y] = np.concatenate([rgb[y, :x + 1], rgb[y, x:]])
+                o2[y] = np.concatenate([on[y, :x + 1], on[y, x:]])
+                u2[y] = np.concatenate([used[y, :x + 1], used[y, x:]])
+                u2[y, x:x + 2] += 400
+        else:
+            r2 = np.zeros((H, W - 1, 3))
+            o2 = np.zeros((H, W - 1), bool)
+            u2 = np.zeros((H, W - 1))
+            for y, x in enumerate(seam):
+                r2[y] = np.concatenate([rgb[y, :x], rgb[y, x + 1:]])
+                o2[y] = np.concatenate([on[y, :x], on[y, x + 1:]])
+                u2[y] = np.concatenate([used[y, :x], used[y, x + 1:]])
+        rgb, on, used = r2, o2, u2
+    return rgb, on
+
+
+def carve(rgb, on, dw, dh):
+    """The crown `dw` pixels wider and `dh` taller (either may be less than nothing), by seams of its own pixels."""
+    rgb, on = carve_wide(rgb, on, dw)
+    rt, ot = carve_wide(rgb.transpose(1, 0, 2), on.T, dh)
+    return rt.transpose(1, 0, 2), ot.T
+
+
+def split(rgb, on):
+    """A tree as its crown (and what shows inside it) and its trunk with its patch, and where the crown sat."""
+    crown = crown_mask(rgb, on)
+    mid, low = anchor(rgb, on, crown)
+    rows = np.arange(on.shape[0])[:, None]
+    top = on & ((rows < low - 1) | crown)
+    bottom = on & ~crown & (rows >= low - 2)
+    return (rgb, top), (rgb, bottom), (mid, low)
+
+
+def assemble(crown_part, trunk_part, crown_at, trunk_at):
+    """A crown on a trunk: the crown's foot (its middle, its lowest row) on the trunk's meeting point."""
+    (crgb, con), (trgb, ton) = crown_part, trunk_part
+    (cx, cy), (tx, ty) = crown_at, trunk_at
+    dx, dy = tx - cx, ty - cy
+    H = max(ton.shape[0], con.shape[0] + dy) - min(0, dy)
+    W = max(ton.shape[1], con.shape[1] + dx) - min(0, dx)
+    ox, oy = -min(0, dx), -min(0, dy)
+    rgb = np.zeros((H, W, 3))
+    on = np.zeros((H, W), bool)
+    for y, x in zip(*np.nonzero(ton)):
+        rgb[y + oy, x + ox] = trgb[y, x]
+        on[y + oy, x + ox] = True
+    for y, x in zip(*np.nonzero(con)):
+        rgb[y + oy + dy, x + ox + dx] = crgb[y, x]
+        on[y + oy + dy, x + ox + dx] = True
+    ys, xs = np.nonzero(on)
+    sl = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+    return rgb[sl], on[sl]
+
+
+def crown_box(rgb, on):
+    ys, xs = np.nonzero(on)
+    return rgb[ys.min():ys.max() + 1, xs.min():xs.max() + 1], on[ys.min():ys.max() + 1, xs.min():xs.max() + 1], \
+        xs.min(), ys.min()
+
+
+def kinds(folder):
+    """Each kind with the leaves of the one the owner chose (09:59): every birch the leaves of the round-crowned birch
+    (crown 2 on trunk 2), every regular tree those of the dark green tree (tree 2), every jungle tree those of the first
+    tree; and variants within each: the same crown made wider and lower, taller and narrower, or smaller by seams of its
+    own pixels, on the owner's trunks (the birch on trunk 2 alone)."""
+    trees = pieces(grid("07-trees.png", 4.302, 4.316, 0.894, 3.92), 3)
+    greens = [ta.hexc(h) for h in ("#043523", "#0f4a34", "#23674e", "#388d5e", "#44af66", "#6cc47e")]
+    bark_tones = [ta.hexc(h) for h in ("#3e4048", "#8e9098", "#c4c6c0", "#d8dcbf", "#f0f0e6")]
+
+    def birchy(rgb, on):
+        crown = crown_mask(rgb, on)
+        green = np.zeros_like(on)
+        for y, x in zip(*np.nonzero(on)):
+            r, g, b = rgb[y, x]
+            green[y, x] = g > r + 6 and g >= b - 6
+        b2 = recolour(rgb, crown, greens)
+        bark = on & ~green
+        b2 = recolour(b2, bark, bark_tones)
+        rows = [y for y in range(on.shape[0]) if crown[y].any()]
+        trunk_only = bark.copy()
+        trunk_only[:max(rows) + 1] = False
+        b2 = birch_marks(b2, trunk_only, ta.hexc("#2b2b30"))
+        return softened(b2, crown), on
+
+    sources = {
+        "jungle": (softened(trees[0][0], crown_mask(*trees[0])), trees[0][1]),
+        "regular": (softened(trees[1][0], crown_mask(*trees[1])), trees[1][1]),
+        "birch": birchy(*trees[1]),
+    }
+    shapes = [("as chosen", 0, 0), ("wider, lower", 7, -4), ("taller, narrower", -5, 6), ("smaller", -6, -6)]
+    for kind, (rgb, on) in sources.items():
+        crown_part, trunk_part, at = split(rgb, on)
+        trunks = [(trunk_part, at)]
+        if kind != "birch":
+            for k in (0, 1, 2):
+                if (kind == "jungle" and k == 0) or (kind == "regular" and k == 1):
+                    continue
+                r, o = trees[k]
+                r = recolour(r, crown_mask(r, o), tones_in(rgb, crown_mask(rgb, on)))
+                _, tp, tat = split(r, o)
+                trunks.append((tp, tat))
+        things, labels = [], []
+        crgb, con, x0, y0 = crown_box(*crown_part)
+        foot = (at[0] - x0, at[1] - y0)
+        for n, (name, dw, dh) in enumerate(shapes):
+            r2, o2 = carve(crgb, con, dw, dh) if (dw or dh) else (crgb, con)
+            f2 = (int(round(foot[0] * o2.shape[1] / con.shape[1])), foot[1] + (o2.shape[0] - con.shape[0]))
+            tp, tat = trunks[n % len(trunks)]
+            things.append(assemble((r2, o2), tp, f2, tat))
+            labels.append(f"{kind}: {name}")
+        lay_on_grass(things, 4, 72, 88, labels, os.path.join(folder, f"kind-{kind}.png"), seed={"jungle": 101, "regular": 111, "birch": 121}[kind])
+        print(f"look_trees_final: {kind}: {len(things)} variants")
+
+
 def board(folder):
     """The owner's choice (09:54): each kind of tree its own leaves, about three versions of each, all four palms, and
     across the board the leaves' outline a little less sharp."""
@@ -353,6 +529,9 @@ def board(folder):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--kinds":
+        kinds(sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, "build", "mockups", "trees-final"))
+        sys.exit(0)
     if len(sys.argv) > 1 and sys.argv[1] == "--board":
         board(sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, "build", "mockups", "trees-final"))
         sys.exit(0)
