@@ -389,7 +389,7 @@ public static partial class ObjectArt
         Tiles.BareTree => BareTree(design),
         Tiles.Reeds => Reeds(),
         Tiles.PaleLily => PaleLily(),
-        Tiles.Greatfern => Greatfern(frame),
+        Tiles.Greatfern => DrawnPalm(design),
         Tiles.LeafTree => DrawnLeafTree(design),
         Tiles.Bush => Bush(design),
         Tiles.Boulder => Boulder(design),
@@ -462,7 +462,7 @@ public static partial class ObjectArt
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern
+    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree
         or Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
@@ -480,6 +480,7 @@ public static partial class ObjectArt
         Tiles.LeafTree => BroadleafDesigns,
         Tiles.Birch => DrawnBirchDesigns,
         Tiles.GoldenBirch => GoldenBirchDesigns,
+        Tiles.Greatfern => PalmDesigns,
         Tiles.Spruce => SpruceDesigns,
         Tiles.YoungTree => YoungTreeDesigns,
         Tiles.YoungSpruce => YoungSpruceDesigns,

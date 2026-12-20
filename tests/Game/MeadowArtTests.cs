@@ -239,11 +239,12 @@ public static class MeadowArtTests
     [Test]
     public static void TheBroadleafAndTheBirchAreThePicturesTheOwnerChose()
     {
-        // Decision 0090: the broadleaf in ten designs and the birch in nine, worked from the picture licensed to the owner:
-        // about three tiles across and five high, each standing on its trunk's foot, never mirrored, still (they do not
-        // sway), each design its own, and the crown the rows that hold leaves, which thin when the player is behind.
+        // Decision 0103 (amending 0090): the owner's own regular tree, birch (and a golden birch) and four palms, from their
+        // pictures: about three tiles across and four high, each standing on its trunk's foot, its patch of grass its
+        // ground, never mirrored, still (they do not sway), each design its own, and the crown the rows that hold leaves,
+        // which thin when the player is behind.
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in new[]
-            { (Tiles.LeafTree, 10, 40, 58, 66, 86), (Tiles.Birch, 9, 42, 52, 70, 82), (Tiles.GoldenBirch, 3, 42, 52, 70, 82) })
+            { (Tiles.LeafTree, 1, 40, 52, 50, 62), (Tiles.Birch, 1, 40, 52, 52, 64), (Tiles.GoldenBirch, 1, 40, 52, 52, 64), (Tiles.Greatfern, 4, 44, 56, 60, 72) })
         {
             string name = Tiles.Of(kind).Name;
             Check.Equal(designs, ObjectArt.Designs(kind), $"The {name} has {designs} designs.");
@@ -254,7 +255,8 @@ public static class MeadowArtTests
                 (int wide, int high) = BoxOf(tree.Colour);
                 Console.WriteLine($"    {name} {design + 1}: {wide} by {high}, its crown {tree.Thins} rows");
                 Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
-                Check.That(tree.Colour.GetPixel(tree.OriginX, tree.Height - 1).A > 0, $"The {name} stands on its trunk's foot.");
+                Check.That(Enumerable.Range(-2, 5).Any(d => tree.Colour.GetPixel(tree.OriginX + d, tree.OriginY - 3).A > 0), $"The {name} stands on its trunk's foot.");
+                Check.That(tree.Ground is { } under && under.Pixels.ToArray().Count(p => p != 0) > 200, $"The {name} has its patch of grass under it.");
                 Check.That(tree.Thins > high / 2 && tree.Thins < tree.Height - 8, $"Its crown is its upper rows, over a trunk ({tree.Thins} of {tree.Height}).");
                 Check.That(tree.Colour.Pixels.ToArray().All(p => p == 0 || p >> 24 == 255), "Every pixel of it is wholly there or not.");
                 for (int other = design + 1; other < designs; other++)
@@ -264,29 +266,16 @@ public static class MeadowArtTests
     }
 
     [Test]
-    public static void TreesNearEachOtherAreMostlyOfOneColouring()
+    public static void EveryPalmIsFoundAtASkywell()
     {
-        // Decision 0090: a tree's colouring follows a field that turns over some eight tiles, its shape the tile. So of two
-        // trees of a kind a tile or two apart, most share a colouring; and over a wide stretch every colouring is found.
-        foreach ((ushort kind, int[][] groups) in new[]
-            { (Tiles.LeafTree, new[] { new[] { 0, 1, 2, 3, 4, 8 }, [5, 9], [7], [6] }), (Tiles.Birch, new[] { new[] { 0, 1, 4, 6, 8 }, [2, 7], [3], [5] }) })
-        {
-            int GroupOf(int x, int y) => Array.FindIndex(groups, g => g.Contains(ObjectArt.DrawnTreeDesignAt(kind, x, y)));
-            int same = 0, pairs = 0;
-            var seen = new HashSet<int>();
-            var designs = new HashSet<int>();
-            for (int y = 0; y < 200; y += 3)
-                for (int x = 0; x < 200; x += 3)
-                {
-                    seen.Add(GroupOf(x, y));
-                    designs.Add(ObjectArt.DrawnTreeDesignAt(kind, x, y));
-                    pairs++;
-                    if (GroupOf(x, y) == GroupOf(x + 2, y + 1)) same++;
-                }
-            Console.WriteLine($"    {Tiles.Of(kind).Name}: {100.0 * same / pairs:F0} % of pairs two tiles apart share a colouring; {seen.Count} colourings and {designs.Count} designs over 200 tiles");
-            Check.That(same * 100 >= pairs * 70, $"Most trees two tiles apart share a colouring ({100.0 * same / pairs:F0} %).");
-            Check.That(seen.Count == groups.Length && designs.Count == ObjectArt.Designs(kind), "Over a wide stretch every colouring and every design is found.");
-        }
+        // Decision 0103: a palm's design is by a hash of its tile, so over a wide stretch all four are found, none much
+        // more than another.
+        var count = new int[ObjectArt.Designs(Tiles.Greatfern)];
+        for (int y = 0; y < 60; y++)
+            for (int x = 0; x < 60; x++)
+                count[ObjectArt.PictureAt(Tiles.Greatfern, x, y, 0)]++;
+        Console.WriteLine($"    palms over 60 by 60 tiles: {string.Join(", ", count)}");
+        Check.That(count.All(n => n > 3600 / count.Length / 2), "Every palm is found, none under half its share.");
     }
 
     [Test]

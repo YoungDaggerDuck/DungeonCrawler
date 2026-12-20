@@ -2,6 +2,7 @@
 // 2026: "generate 10 random worlds and show me the outcome"). For the first ten seeds from 1 that have one, the meadow nearest the start
 // that holds a pool, painted and lit as the game shows it (the art lab's lit screen), whole and its pool close: saved to
 // build/shots/worlds/, with a sheet of the ten ponds and one of the ten meadows. It checks that no two ponds are alike.
+// And the oasis (the skywell, its palms the owner's own: decision 0103) nearest the start in six worlds.
 
 using Game.Art.Terrain;
 using Engine;
@@ -89,6 +90,37 @@ public static class TenWorldsTests
         Check.Equal(Worlds, shapes.Count, "No two of the ten worlds' ponds have the same shape.");
         Console.WriteLine($"    {allDetails / (double)Worlds:F1} details in a meadow's grass on the mean");
         Check.That(allDetails >= Worlds * 15 && allDetails <= Worlds * 40, $"A meadow's grass holds about the owner's 25 details ({allDetails / (double)Worlds:F1} on the mean).");
+    }
+
+    [Test]
+    public static void SixWorldsHaveOases()
+    {
+        // The owner, 20 December 2026: "show me the meadow and the oasis!". The skywell nearest the start of six worlds,
+        // painted and lit as the game shows it: saved to build/shots/worlds/, and a sheet of the six. Each holds palms.
+        var art = new ArtLibrary();
+        var oases = new List<PixelCanvas>();
+        for (int seed = 1; seed <= 6; seed++)
+        {
+            var plan = new Plan(seed);
+            int index = plan.Structures.IndexOf("skywell");
+            World world = new(seed);
+            Laid? laid = plan.PlacedIn(-640, -640, 639, 639).Where(l => l.Kind == index).OrderBy(l => Math.Abs(l.X) + Math.Abs(l.Y)).FirstOrDefault();
+            Check.That(laid != null, $"World {seed} has a skywell within ten plots of the start.");
+            for (int cy = Num.FloorDiv(laid!.Y - 4, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height + 4, Chunk.Size); cy++)
+                for (int cx = Num.FloorDiv(laid.X - 4, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width + 4, Chunk.Size); cx++)
+                    if (world.GetChunk(cx, cy) == null) world.AddChunk(ChunkGen.Make(plan, cx, cy));
+            int palms = 0;
+            for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                for (int x = laid.X; x < laid.X + laid.Width; x++)
+                    if (world.GetTile(TileLayer.Object, x, y) == Tiles.Greatfern) palms++;
+            (int mx, int my) = laid.Middle;
+            PixelCanvas oasis = ArtLab.Subjects.LitScreen(plan, art, mx, my, laid.Width + 4, laid.Height + 4, world);
+            Repo.SaveShot($"worlds/seed-{seed:00}-oasis.png", Pixels.Enlarged(oasis, 3));
+            oases.Add(oasis);
+            Console.WriteLine($"    seed {seed}: the skywell at ({laid.X}, {laid.Y}), {laid.Width} by {laid.Height}, {palms} palms");
+            Check.That(palms >= 3, $"The skywell of world {seed} holds its palms ({palms}).");
+        }
+        Repo.SaveShot("worlds/oases.png", Sheet(oases, 3, 2));
     }
 
     // Pictures side by side in rows of `across`, each enlarged so many times, a dark gap between.

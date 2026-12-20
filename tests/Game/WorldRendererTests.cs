@@ -535,8 +535,8 @@ public static class WorldRendererTests
         Check.That(apart, "Two trees side by side sway out of step.");
 
         // Every frame of every design: the same trunk under its crown, the crown a pixel across from frame to frame.
-        // (The meadow's broadleaf and birch are drawn as the owner chose them and stand still: decision 0090.)
-        ushort[] thatSway = [Tiles.BlossomTree, Tiles.Greatfern];
+        // (The meadow's broadleaf and birch and the skywell's palms are the owner's own and stand still: decisions 0090, 0103.)
+        ushort[] thatSway = [Tiles.BlossomTree];
         int sheetWide = 4 + thatSway.Sum(k => ObjectArt.Designs(k) * (ObjectArt.Paint(k, 0).Width + 4));
         int rowHigh = thatSway.Max(k => ObjectArt.Paint(k, 0).Height) + 4;
         var sheet = new PixelCanvas(sheetWide, rowHigh * (ObjectArt.SwayFrames + 1) + 4);
@@ -580,9 +580,9 @@ public static class WorldRendererTests
             at += p.Width + 4;
         }
         Repo.SaveShot("places/standing.png", Pixels.Enlarged(row, 4));
-        Picture fern = ObjectArt.Paint(Tiles.Greatfern, 1);
-        Check.That(fern.Height >= 1.5 * art.Figure(FigureLook.Player, Facing.Front).Height && fern.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 2,
-            $"The greatfern stands a figure and a half high and over the reeds ({fern.Width} by {fern.Height}).");
+        Picture palm = ObjectArt.Paint(Tiles.Greatfern, 0);
+        Check.That(palm.Height >= 1.5 * art.Figure(FigureLook.Player, Facing.Front).Height && palm.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 2,
+            $"The palm stands a figure and a half high and over the reeds ({palm.Width} by {palm.Height}).");
 
         // In the renderer, a crown swaying paints no chunk again; held still, the picture never changes.
         World world = Grove();

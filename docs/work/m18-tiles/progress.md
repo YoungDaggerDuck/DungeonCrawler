@@ -99,3 +99,5 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   Variants grown from them by seams, then by tiles (`look_trees_grown.py`), were not chosen; a study moving whole leaf
   bursts (`look_trees_bursts.py`) was stopped when the owner chose to draw the variants themselves (10:32). The three went
   to them as plain pixel art (`export_tree_pixels.py`). Not yet built into the game.
+- Decision 0103: "for now just use htose approves trees": the regular tree and birch in the meadow, the four palms at the
+  skywell (generation 108), each its patch as ground; six oases painted by `TenWorldsTests`.

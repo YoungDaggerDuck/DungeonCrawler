@@ -292,7 +292,7 @@ public static class Structures
             },
         },
         // The oasis: a shaft of day in the dark, a clear spring under the sky, its rim of pale silt grown with fanleaves and
-        // reeds, greatferns round it.
+        // reeds, palms round it (the tile is still called greatfern).
         new()
         {
             Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed,
@@ -315,7 +315,8 @@ public static class Structures
                 Bands = [new('m', 2), new('a', 2), new('n', 1), new('w', 0)],
                 Strewn =
                 [
-                    new() { Letter = 'x', On = 'a', Least = 3, Most = 5, Apart = 3 },
+                    // Palms round the water (decision 0103, the owner's own; "show me ... the oasis!"): more than the greatferns were.
+                    new() { Letter = 'x', On = 'a', Least = 5, Most = 7, Apart = 3 },
                     new() { Letter = 'u', On = 'n', OneIn = 3 },
                     new() { Letter = 'q', On = 'n', OneIn = 4 },
                 ],

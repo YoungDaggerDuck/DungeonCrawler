@@ -1,6 +1,6 @@
 // The trees of natural places (ObjectArt.cs is the hub; decision 0076): the blossom tree, the bare tree it becomes when
-// its blossoms are gathered, and the skywell's greatfern (the meadow's trees, as the owner drew them, are in
-// ObjectArt.Crowns.cs), a scaled trunk under arching fronds lit from the upper left. Each is drawn at true size from a line of action, never from
+// its blossoms are gathered (the meadow's trees and the skywell's palms, the owner's own, are in
+// ObjectArt.Trees.Licensed.cs). Each is drawn at true size from a line of action, never from
 // circles and never as mirrored halves (engine guide §6): a trunk that leans and bends, and a crown of a few uneven
 // masses whose edges are clumps of blossom, lit from the upper left, each mass a sphere of light with its shaded
 // underside, its edge a darker rose and never ink.
@@ -10,7 +10,7 @@
 // blossom tree is 32 to 34 pixels across and 42 high against our figure's 16 by 24.
 //
 // A tree has three designs, chosen by its place (PictureAt), and never mirrored, which would light it from the upper
-// right. A blossom tree and a greatfern have three frames of sway, the crown a pixel to the left, in the middle and a
+// right. A blossom tree has three frames of sway, the crown a pixel to the left, in the middle and a
 // pixel to the right over the same trunk (WorldRenderer.ObjectFrame picks one by the clock); the bare tree stands still.
 
 using Engine;
@@ -175,80 +175,6 @@ public static partial class ObjectArt
                 if (edge) t = shadedEdge && (x - mx) * 0.62 + (y - my) * 0.78 > 0 ? Math.Max(0, edgeTone - 1) : edgeTone;
                 into.SetPixel(x, y, b[t]);
             }
-    }
-
-    /// <summary>The greatfern's picture: so wide and high, its trunk's foot at the middle of the bottom.</summary>
-    public const int FernWidth = 34, FernHeight = 42;
-
-    // A frond of the greatfern: the way it leaves the crown (degrees, 0 east and 90 up), how long it is, and how far it
-    // arches down at its tip, as a share of its length. Unequal, back to front: the long lit fronds reach west.
-    static readonly (int Angle, int Length, double Droop)[] Fronds =
-    [
-        (96, 10, 0.18), (58, 11, 0.3), (132, 12, 0.32), (18, 13, 0.62), (168, 16, 0.58),
-        (-28, 10, 0.85), (205, 13, 0.82), (238, 8, 0.6), (76, 7, 0.1),
-    ];
-
-    /// <summary>
-    /// The skywell's tree (decision 0076; redrawn for review 1, M2), in one of SwayFrames: a scaled trunk that leans and
-    /// bends, and a crown of unequal fronds arching from its top, each a stalk with leaflets either side, lit from the upper
-    /// left and shaded on the right, never as mirrored halves. Taller than a figure and a half. Its fronds sway a pixel
-    /// either way over the same trunk, the tips most. It stands and stops feet.
-    /// </summary>
-    public static Picture Greatfern(int frame)
-    {
-        Rgba[] l = Palette.Leaf, w = Palette.Wood;
-        int sway = frame - 1;
-        var colour = new PixelCanvas(FernWidth, FernHeight);
-        int foot = FernWidth / 2, bottom = FernHeight - 1;
-        (double X, double Y) top = (foot + 3, 15);
-        // The trunk: a slow bend east, three pixels thick, lit on the west, its scales a darker ring every other row.
-        for (int y = bottom; y >= (int)top.Y; y--)
-        {
-            double t = (bottom - y) / (double)(bottom - top.Y);
-            int x = foot + (int)Math.Round((top.X - foot) * t * t);
-            for (int i = -1; i <= 1; i++)
-            {
-                Rgba tone = i < 0 ? w[3] : i == 0 ? w[2] : w[1];
-                if ((y & 1) == 0 && i >= 0) tone = w[1];
-                if ((y & 1) == 0 && i < 0) tone = w[2];
-                colour.SetPixel(x + i, y, tone);
-            }
-        }
-        colour.SetPixel(foot - 2, bottom, w[2]);
-        colour.SetPixel(foot + 2, bottom, w[1]);
-        // The fronds, back to front, over the trunk's top.
-        const double LightX = -0.62, LightY = -0.78;
-        foreach ((int angle, int length, double droop) in Fronds)
-        {
-            double a = angle * Math.PI / 180, dx = Math.Cos(a), dy = -Math.Sin(a);
-            double facing = dx * LightX + dy * LightY;
-            int steps = length * 2;
-            for (int k = 0; k <= steps; k++)
-            {
-                double s = k / (double)steps;
-                double px = top.X + dx * length * s + (s > 0.4 ? sway * (s - 0.4) / 0.6 : 0), py = top.Y + dy * length * s + droop * length * s * s;
-                // The way the stalk runs here, and the side of it that faces up.
-                double tx = dx, ty = dy + 2 * droop * s;
-                double norm = Math.Sqrt(tx * tx + ty * ty);
-                (tx, ty) = (tx / norm, ty / norm);
-                (double nx, double ny) = ty <= 0 ? (ty, -tx) : (-ty, tx);
-                if (ny > 0) (nx, ny) = (-nx, -ny);
-                colour.SetPixel((int)Math.Round(px), (int)Math.Round(py), l[Tone(facing * 0.6 - 0.15)]);
-                if (k % 2 == 1 || s < 0.12) continue;
-                int leaflet = (int)Math.Round(3.4 * (1 - s)) + 1;
-                for (int side = -1; side <= 1; side += 2)
-                    for (int j = 1; j <= leaflet; j++)
-                    {
-                        // A leaflet hangs a little as it leaves the stalk.
-                        double lx = px + side * nx * j, ly = py + side * ny * j + 0.35 * j;
-                        double lit = facing * 0.55 + (side > 0 ? 0.35 : -0.3) - (j == leaflet ? 0.15 : 0);
-                        colour.SetPixel((int)Math.Round(lx), (int)Math.Round(ly), l[Tone(lit)]);
-                    }
-            }
-        }
-        return new Picture(colour, foot, FernHeight + 2) { ShadowWidth = 16 };
-
-        static int Tone(double lit) => lit > 0.5 ? 5 : lit > 0.18 ? 4 : lit > -0.15 ? 3 : lit > -0.45 ? 2 : 1;
     }
 
     /// <summary>How many petals a kind sheds into the air at once (decision 0076): a blossom tree three, else none.</summary>

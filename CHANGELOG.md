@@ -6,6 +6,8 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The owner's own trees (decision 0103): their regular tree and birch in the meadow, their four palms round the skywell's
+  water (five to seven, generation 108), each with its patch of darker grass; `TenWorldsTests` paints six oases.
 - Leaves falling from the meadow's trees, very few, and a few more shaken loose when birds fly off (decision 0102). Fewer
   pads on a pool, and the lotus its bloom alone on a little pad, a touch smaller (generation 107).
 - Birds (decision 0101): bluebirds, robins, goldfinches and cardinals, a few to a meadow, sitting on the crowns, flying

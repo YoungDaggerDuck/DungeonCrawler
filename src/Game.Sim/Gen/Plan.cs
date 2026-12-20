@@ -64,9 +64,9 @@ public sealed partial class Plan
     /// fallen logs over two tiles, one to three of them (decision 0091). 104: the meadow's and the glade's flowers the owner's
     /// starbloom and sunburst alone, a single bloom each. 105: their tall grasses, the owner's five (decision 0093).
     /// 106: darker grass and bare earth in patches (decision 0095). 107: fewer pads on a pool, one group of two or three in a
-    /// meadow and one pad in a pond (the owner's word; decision 0102).
+    /// meadow and one pad in a pond (the owner's word; decision 0102). 108: five to seven palms round a skywell (decision 0103).
     /// </summary>
-    public const int GenVersion = 107;
+    public const int GenVersion = 108;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
