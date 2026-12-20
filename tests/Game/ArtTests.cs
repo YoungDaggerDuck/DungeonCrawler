@@ -64,7 +64,8 @@ public static class ArtTests
         // patch of earth is there or not by the tile its middle lies in. So for grass every pixel that differs is one of
         // a patch of earth, or of the grass at its very edge, in one field or the other; clover, blotches, grain
         // and details are the same pixels.
-        foreach ((ushort ground, ushort sky) in new[] { (Tiles.Grass, Tiles.SkyGrass), (Tiles.Silt, Tiles.SkySilt) })
+        // (Silt under the sky is the skywell's sand now, a material of its own: decision 0104.)
+        foreach ((ushort ground, ushort sky) in new[] { (Tiles.Grass, Tiles.SkyGrass) })
         {
             Check.Equal(ground, TerrainLooks.Material(sky), $"{Tiles.Of(sky).Name} is of the material of {Tiles.Of(ground).Name}.");
             Check.Equal(Tiles.Of(ground).Rank, Tiles.Of(sky).Rank, "They rank alike, so no rim is drawn between them.");

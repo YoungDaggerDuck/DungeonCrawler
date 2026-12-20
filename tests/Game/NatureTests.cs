@@ -51,7 +51,8 @@ public static class NatureTests
             ["pond"] = 0xdaf8c9abba63f291UL,
             ["meadow"] = 0x1078f1c866ce0e9dUL,
             ["grove"] = 0x55259b6a61987d2aUL,
-            ["skywell"] = 0x0d31376ce6906c30UL,
+            // The skywell grown broader for its shore of sand (decision 0104, generation 109).
+            ["skywell"] = 0xd9eb386595f2f3d7UL,
         };
         var now = new Dictionary<string, ulong>();
         foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
@@ -61,7 +62,7 @@ public static class NatureTests
             now[kind.Name] = h;
         }
         foreach ((string name, ulong h) in now)
-            Check.That(was.TryGetValue(name, out ulong pinned) && pinned == h, $"The shapes and doors of 500 lays of a {name} are as they were at version 63 (0x{h:x16}).");
+            Check.That(was.TryGetValue(name, out ulong pinned) && pinned == h, $"The shapes and doors of 500 lays of a {name} are as they were pinned (0x{h:x16}).");
     }
 
     // ---- Places made for these tests: grass round sky grass, one of them with a bank of silt and a spring in its middle.

@@ -185,7 +185,7 @@ public static class Tiles
         new() { Id = SpringWater, Name = "spring-water", Title = "Spring water", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true },
         // A pale wet bank, and the same bank in the sun.
         new() { Id = Silt, Name = "silt", Title = "Silt", Layer = TileLayer.Ground, Family = "earth", Rank = 6 },
-        new() { Id = SkySilt, Name = "sky-silt", Title = "Silt", Layer = TileLayer.Ground, Family = "earth", Rank = 6, Sky = true },
+        new() { Id = SkySilt, Name = "sky-silt", Title = "Sand", Layer = TileLayer.Ground, Family = "earth", Rank = 6, Sky = true },
         // Grass at the light's edge, the same grass under the sky (decision 0072), and grass strewn with fallen petals.
         new() { Id = Grass, Name = "grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8 },
         new() { Id = SkyGrass, Name = "sky-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Rank = 8, Sky = true },

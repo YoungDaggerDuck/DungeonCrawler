@@ -291,8 +291,9 @@ public static class Structures
                 ],
             },
         },
-        // The oasis: a shaft of day in the dark, a clear spring under the sky, its rim of pale silt grown with fanleaves and
-        // reeds, palms round it (the tile is still called greatfern).
+        // The oasis: a shaft of day in the dark, a clear spring under the sky, a wide shore of rippled sand round it
+        // (decision 0104; the ground is still called sky-silt) with fanleaves and reeds at the water, and the owner's palms
+        // on the sand (decision 0103; the tile is still called greatfern).
         new()
         {
             Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed,
@@ -303,22 +304,22 @@ public static class Structures
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = 'n', Ground = "sky-silt" },
                 new() { Letter = 'w', Ground = "spring-water" },
-                new() { Letter = 'x', Ground = "sky-grass", Object = "greatfern" },
+                new() { Letter = 'x', Ground = "sky-silt", Object = "greatfern" },
                 new() { Letter = 'q', Ground = "sky-silt", Object = "reeds" },
                 new() { Letter = 'u', Ground = "sky-silt", Object = "fanleaf" },
             ],
             // A round pool under the opening (review 1, S1: the depth is round, and the lobes are broad enough that the
-            // pool is a pool), a rim of pale silt with fanleaves and reeds at the water, greatferns round it.
+            // pool is a pool), a shore of sand three tiles wide (the owner: "we need more sandy tiles"), the grass beyond.
             Ringed = new()
             {
-                Lobes = 2, Smallest = 8, Largest = 9, Step = 3, Strays = 1,
-                Bands = [new('m', 2), new('a', 2), new('n', 1), new('w', 0)],
+                Lobes = 2, Smallest = 10, Largest = 11, Step = 3, Strays = 1,
+                Bands = [new('m', 2), new('a', 1), new('n', 3), new('w', 0)],
                 Strewn =
                 [
-                    // Palms round the water (decision 0103, the owner's own; "show me ... the oasis!"): more than the greatferns were.
-                    new() { Letter = 'x', On = 'a', Least = 5, Most = 7, Apart = 3 },
-                    new() { Letter = 'u', On = 'n', OneIn = 3 },
-                    new() { Letter = 'q', On = 'n', OneIn = 4 },
+                    // Palms on the sand (decisions 0103, 0104): five to seven, spaced.
+                    new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3 },
+                    new() { Letter = 'u', On = 'n', OneIn = 3, Where = RingWhere.AtWater },
+                    new() { Letter = 'q', On = 'n', OneIn = 4, Where = RingWhere.AtWater },
                 ],
             },
         },

@@ -520,7 +520,7 @@ public static class PlaceTests
         Refused("Strewn on no band", With(well with { Strewn = [new() { Letter = 'x', On = 'z', OneIn = 3 }] }), "no band of it");
         Refused("Strewn with no object", With(well with { Strewn = [new() { Letter = 'a', On = 'a', OneIn = 3 }] }), "not an object on its band's own ground");
         Refused("Strewn on another band's ground", With(well with { Strewn = [new() { Letter = 'q', On = 'a', OneIn = 3 }] }), "not an object on its band's own ground");
-        Refused("A count with its most under its least", With(well with { Strewn = [new() { Letter = 'x', On = 'a', Least = 4, Most = 2 }] }), "from its least to its most");
+        Refused("A count with its most under its least", With(well with { Strewn = [new() { Letter = 'x', On = 'n', Least = 4, Most = 2 }] }), "from its least to its most");
         // The sky of a place is whole: a bank of silt that is not under the sky, inside sky grass, is a moat.
         Refused("A skywell with silt for its bank", skywell with { Legend = [.. skywell.Legend, new() { Letter = 's', Ground = "silt" }, new() { Letter = 'i', Ground = "silt", Object = "reeds" }], Ringed = well with { Bands = [new('m', 2), new('a', 2), new('s', 1), new('w', 0)], Strewn = [] } }, "no moat");
         Check.That(StructureRules.Across(Structures.Named("meadow")!) <= Plots.Size - 2 * Plots.Reach, "A meadow fits a plot's room.");

@@ -221,7 +221,8 @@ public static partial class Subjects
         // group 'owner' (Subjects.Owner.cs).
         subjects.Add(Shown(Outdoors("floor-grass", "grass", Floor('^')) with { Tiled = TerrainLooks.Ground(Tiles.SkyGrass).Tile != null }));
         subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\'')) with { Tiled = TerrainLooks.Ground(Tiles.SkyPetalfall).Tile != null }));
-        subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-'))));
+        // The skywell's sand, a drawn tile (decision 0104).
+        subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-')) with { Tiled = TerrainLooks.Ground(Tiles.SkySilt).Tile != null }));
         subjects.Add(Shown(Outdoors("water-still", "water", Floor('~'))));
         subjects.Add(Shown(Outdoors("water-spring", "water", Floor('='))));
         subjects.Add(Shown(Outdoors("water-pool", "water", Floor('&'))));

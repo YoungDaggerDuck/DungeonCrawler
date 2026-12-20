@@ -4,7 +4,8 @@
 # the oasis!"; the jungle tree "for another biome - dont use that for now"):
 #   - the meadow's broadleaf: the regular tree (export_tree_pixels.trees), one design;
 #   - the meadow's birch: the birch, one design; and a golden birch, the same turned gold (look_trees_licensed's ramp);
-#   - the skywell's palms: the four of 08-palms.png 1:1 with the softer outline (look_trees_final.board).
+#   - the skywell's palms: the four of 08-palms.png 1:1 with the softer outline (look_trees_final.board), standing on
+#     the skywell's sand, so with no patch of grass (decision 0104).
 # Each keeps the owner's patch of darker grass at its foot, written as its ground (drawn with the ground, under all that
 # stands); leaves are lower case, bark (and a palm's flowers and fruit) upper case. Run it again when those change; never
 # edit the file it writes.
@@ -54,7 +55,7 @@ def parts(rgb, on):
     return leaves, on & ~green, patch
 
 
-def encode(rgb, on, like=None):
+def encode(rgb, on, like=None, bare=False):
     """A design as a palette, its rows (leaves lower case, the rest upper case, '.' for nothing) and its ground's rows;
     its parts as those of `like` (a design recoloured is parted as before)."""
     leaves, bark, patch = parts(rgb if like is None else like, on)
@@ -69,10 +70,14 @@ def encode(rgb, on, like=None):
                 continue
             c = tuple(int(round(v)) for v in rgb[y, x])
             table, chars = (tables[0], LEAF_CHARS) if (leaves[y, x] or patch[y, x]) else (tables[1], BARK_CHARS)
+            if patch[y, x] and bare:
+                continue
             if c not in table:
                 if len(table) >= len(chars):
                     raise SystemExit(f"too many colours in a design ({len(table)})")
                 table[c] = chars[len(table)]
+            if patch[y, x] and bare:
+                continue
             (grow if patch[y, x] else row)[-1] = table[c]
         rows.append("".join(row))
         ground.append("".join(grow))
@@ -119,6 +124,9 @@ def main():
         out.append(f"    static readonly DrawnTree[] {title} =")
         out.append("    [")
         for name, r, o, *like in items:
+            if title == "PalmDesignsTable":
+                # a palm stands on the skywell's sand (decision 0104): its patch of grass is left off
+                o = o & ~parts(r, o)[2]
             ys, xs = np.nonzero(o)
             sl = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
             out.append(cs_design(name, *encode(r[sl], o[sl], like[0][sl] if like else None)))

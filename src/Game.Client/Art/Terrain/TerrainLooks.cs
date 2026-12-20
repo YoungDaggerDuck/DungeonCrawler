@@ -77,7 +77,7 @@ public static class TerrainLooks
             Edge = Rgba.Hex("#1b7a85"), Shadow = Rgba.Hex("#17606e"), DeepShadow = Rgba.Hex("#154c5c"),
             Grain = 70, Patches = 190, PatchShift = 5, DecalTiles = 120,
             Decals = WaterDecals(Palette.Spring[4], Palette.Spring[5]),
-            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14 },
+            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14, Round = true },
         },
         [Tiles.PoolWater] = new GroundLook
         {
@@ -129,6 +129,8 @@ public static class TerrainLooks
         // The meadow's darker grass and its bare earth, in patches generation lays (decision 0095).
         [Tiles.SkyDarkGrass] = DarkGrass(),
         [Tiles.SkyEarth] = MeadowEarth(),
+        // The skywell's shore of sand, rippled (decision 0104); the grass laps over it as over the meadow's earth.
+        [Tiles.SkySilt] = OasisSand(),
     };
 
     /// <summary>
@@ -226,6 +228,15 @@ public static class TerrainLooks
         Patches = 0,
     };
 
+    static GroundLook OasisSand() => new()
+    {
+        Tones = [Palette.Sand[0], Palette.Sand[1], Palette.Sand[2], Palette.Sand[3]],
+        // Its shadow is wet sand, where it meets the spring (decision 0104): a step darker, never a cut of earth.
+        Edge = Palette.Sand[0], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
+        Tile = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B) },
+        Patches = 0,
+    };
+
     static GroundLook Grass(Decal[] decals, int decalTiles) => new()
     {
         // Its darkest tone is lifted between two steps of the ramp: a hollow is a deeper green, never a patch of dirt
@@ -241,7 +252,7 @@ public static class TerrainLooks
 
     // The grounds open to the sky that are another's open-air kind, and whose look is that one's (decision 0072).
     // Grass under the sky is grass with less bare earth showing through (GroundLook.Bare), and in nothing else unlike it.
-    static readonly (ushort Sky, ushort Of, int? Bare)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass, null), (Tiles.SkySilt, Tiles.Silt, null)];
+    static readonly (ushort Sky, ushort Of, int? Bare)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass, null)];
 
     static readonly Dictionary<ushort, WallLook> walls = new()
     {

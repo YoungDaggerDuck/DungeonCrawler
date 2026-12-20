@@ -41,7 +41,7 @@ public static class MeadowArtTests
         // Grass gained clover, blotches, flecks, bare earth and an edge of blades, each a field of the ground's look that
         // is off unless a look says otherwise. So every ground that is not grass is painted, pixel for pixel, as it was
         // before the step: a stretch of each alone, and a map where they meet each other, pits and walls. The hash was
-        // taken from the painter as milestone 16 left it.
+        // taken from the painter as milestone 16 left it, and taken again when the spring's shore was rounded (decision 0104).
         ulong h = 14695981039346656037UL;
         foreach (char letter in ".,;jh_-~=")
             h = HashOf(Painted([.. Enumerable.Repeat(new string(letter, 16), 16)]), h);
@@ -58,7 +58,7 @@ public static class MeadowArtTests
             "e.....t..#.,,,.t.......e",
             "eeeeeeeeeeeeeeeeeeeeeeee"), h);
         Console.WriteLine($"    the grounds that are not grass hash to {h:x16}");
-        Check.Equal(0x18ed10198a0b0fb4UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
+        Check.Equal(0x00e43609d5751952UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
     }
 
     // Tones of the grounds grass is told from in these tests.
@@ -256,7 +256,8 @@ public static class MeadowArtTests
                 Console.WriteLine($"    {name} {design + 1}: {wide} by {high}, its crown {tree.Thins} rows");
                 Check.That(wide >= wideLeast && wide <= wideMost && high >= highLeast && high <= highMost, $"Design {design + 1} of the {name} is {wideLeast} to {wideMost} across and {highLeast} to {highMost} high ({wide} by {high}).");
                 Check.That(Enumerable.Range(-2, 5).Any(d => tree.Colour.GetPixel(tree.OriginX + d, tree.OriginY - 3).A > 0), $"The {name} stands on its trunk's foot.");
-                Check.That(tree.Ground is { } under && under.Pixels.ToArray().Count(p => p != 0) > 200, $"The {name} has its patch of grass under it.");
+                if (kind != Tiles.Greatfern)
+                    Check.That(tree.Ground is { } under && under.Pixels.ToArray().Count(p => p != 0) > 200, $"The {name} has its patch of grass under it.");
                 Check.That(tree.Thins > high / 2 && tree.Thins < tree.Height - 8, $"Its crown is its upper rows, over a trunk ({tree.Thins} of {tree.Height}).");
                 Check.That(tree.Colour.Pixels.ToArray().All(p => p == 0 || p >> 24 == 255), "Every pixel of it is wholly there or not.");
                 for (int other = design + 1; other < designs; other++)

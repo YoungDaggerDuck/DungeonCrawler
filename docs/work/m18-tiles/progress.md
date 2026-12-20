@@ -101,3 +101,5 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   to them as plain pixel art (`export_tree_pixels.py`). Not yet built into the game.
 - Decision 0103: "for now just use htose approves trees": the regular tree and birch in the meadow, the four palms at the
   skywell (generation 108), each its patch as ground; six oases painted by `TenWorldsTests`.
+- Sand: six mock-ups (`look_sand.py`); the owner chose the ripples. Decision 0104: the skywell's shore is rippled sand,
+  merged with the grass and a round spring, the palms on it (generation 109).

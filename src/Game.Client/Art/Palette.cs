@@ -98,6 +98,8 @@ public static class Palette
     public static readonly Rgba[] Fieldstone = Ramp("#3c433d", "#5a5d59", "#777871", "#a09f99", "#c7c5b7", "#e6e4e5");
     public static readonly Rgba[] Mushroom = Ramp("#554621", "#81682f", "#a6853e", "#cdab54", "#e7d6af");
     public static readonly Rgba[] Earth = Ramp("#5c4638", "#7a5e4c", "#8f705a", "#a08067", "#b09076");
+    //   Sand       the skywell's warm sand (decision 0104), from its troughs to its lit crests
+    public static readonly Rgba[] Sand = Ramp("#a88454", "#bf9a64", "#d0ad76", "#dfc089", "#ecd4a2");
     // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
     public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
     public static readonly Rgba[] Daisy = Ramp("#dcd3cc", "#f7f3f0", "#ffffff");
