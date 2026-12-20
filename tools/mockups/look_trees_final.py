@@ -19,7 +19,14 @@
 #     birch's cream, near-black marks across it every three rows, a third or a half its width, one side then the other;
 #   - the four palms 1:1 ("Only first row of palm[s] work").
 #
-#   python3 -I tools/mockups/look_trees_final.py [folder]      (build/mockups/trees-final by default)
+# The owner's choice (09:54, `board`): "different leaves for different trees": a jungle tree (the first tree 1:1, its
+# yellow-green), a regular tree (the third shape in the second tree's dark greens) and a birch (the second crown on the
+# second trunk, our birch greens), each in about three versions (the three crowns in its own leaves); all four palms;
+# and "across the entire board, please make the outline of the leaves a little less contrasty": a crown's darkest tone
+# moved half way to its next (`softened`).
+#
+#   python3 -I tools/mockups/look_trees_final.py [folder]          (build/mockups/trees-final by default)
+#   python3 -I tools/mockups/look_trees_final.py --board [folder]  the owner's choice
 
 import importlib.util
 import os
@@ -200,6 +207,21 @@ def composed(crown_tree, trunk_tree):
     return rgb[sl], on[sl], is_crown[sl]
 
 
+def softened(rgb, crown, share=0.5):
+    """Leaves whose outline is less sharp: the crown's darkest tone, which draws its rim and the lines between its
+    puffs, moved `share` of the way to its next tone."""
+    tones = tones_in(rgb, crown)
+    if len(tones) < 2:
+        return rgb
+    d0, d1 = np.array(tones[0], float), np.array(tones[1], float)
+    soft = np.round(d0 * (1 - share) + d1 * share)
+    out = rgb.copy()
+    for y, x in zip(*np.nonzero(crown)):
+        if (rgb[y, x] == d0).all():
+            out[y, x] = soft
+    return out
+
+
 def lay_on_grass(things, cols, cell, Hrow, labels, path, seed=61):
     rock = load_module("look_rock")
     palms1 = load_module("look_palms")
@@ -283,5 +305,55 @@ def main(folder):
     lay_on_grass(pthings, 4, 66, 86, plabels, os.path.join(folder, "palms-final.png"), seed=71)
 
 
+def board(folder):
+    """The owner's choice (09:54): each kind of tree its own leaves, about three versions of each, all four palms, and
+    across the board the leaves' outline a little less sharp."""
+    trees = pieces(grid("07-trees.png", 4.302, 4.316, 0.894, 3.92), 3)
+    palms = pieces(grid("08-palms.png", 4.3, 4.3, 4.2, 1.2), 4)
+    crowns = [crown_mask(rgb, on) for rgb, on in trees]
+    leaf_tones = [tones_in(rgb, m) for (rgb, _), m in zip(trees, crowns)]
+    things, labels = [], []
+    # jungle: the first tree's yellow-green leaves, on each shape (the first 1:1); regular: the second tree's dark greens,
+    # the third shape first
+    for kind, colouring, order in (("jungle", 0, (0, 1, 2)), ("regular", 1, (2, 0, 1))):
+        for n, sh in enumerate(order):
+            rgb, on = trees[sh]
+            if sh != colouring:
+                rgb = recolour(rgb, crowns[sh], leaf_tones[colouring])
+            things.append((softened(rgb, crowns[sh]), on))
+            labels.append(f"{kind} {n + 1}")
+    # birch: our birch greens, each crown on the second tree's trunk, the second crown first
+    greens = [ta.hexc(h) for h in ("#043523", "#0f4a34", "#23674e", "#388d5e", "#44af66", "#6cc47e")]
+    bark_tones = [ta.hexc(h) for h in ("#3e4048", "#8e9098", "#c4c6c0", "#d8dcbf", "#f0f0e6")]
+    for n, sh in enumerate((1, 0, 2)):
+        rgb, on, is_crown = composed(trees[sh], trees[1])
+        green = np.zeros_like(on)
+        for y, x in zip(*np.nonzero(on)):
+            r, g, b = rgb[y, x]
+            green[y, x] = g > r + 6 and g >= b - 6
+        leaves = is_crown & green
+        bark = on & ~green
+        b2 = recolour(rgb, leaves, greens)
+        b2 = recolour(b2, bark, bark_tones)
+        b2 = birch_marks(b2, bark & ~is_crown, ta.hexc("#2b2b30"))
+        things.append((softened(b2, leaves), on))
+        labels.append(f"birch {n + 1}")
+    lay_on_grass(things, 3, 74, 84, labels, os.path.join(folder, "board-trees.png"), seed=81)
+    pthings = [(softened(rgb, crown_mask(rgb, on)), on) for rgb, on in palms]
+    lay_on_grass(pthings, 4, 66, 86, ["round palm", "round, in flower", "feather palm", "feather, in fruit"],
+                 os.path.join(folder, "board-palms.png"), seed=91)
+    # close: the outline before and after, on the jungle tree and a palm
+    before = [trees[0], palms[2]]
+    after = [things[0], pthings[2]]
+    pairs = []
+    for (r1, o1), (r2, o2) in zip(before, after):
+        pairs += [(r1, o1), (r2, o2)]
+    lay_on_grass(pairs, 4, 66, 86, ["jungle, before", "after", "palm, before", "after"],
+                 os.path.join(folder, "board-outline.png"), seed=95)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--board":
+        board(sys.argv[2] if len(sys.argv) > 2 else os.path.join(REPO, "build", "mockups", "trees-final"))
+        sys.exit(0)
     main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "build", "mockups", "trees-final"))
