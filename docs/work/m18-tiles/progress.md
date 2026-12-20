@@ -93,3 +93,9 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   `export_birds.py`; `BirdTests` films a meadow (`build/shots/film/meadow/`), sent to the owner with the turkey and lotus.
 - Decision 0102: the owner on the film: fewer pads (generation 107), the lotus a bloom on a little pad at 91 %, and leaves
   falling from the birds' trees, shaken loose by birds leaving a perch; a close-up of the film sent beside it.
+- Trees and palms for the oasis, after the owner's pictures 05 to 08 (`look_palms*.py`, `look_trees_*.py`): the owner chose
+  four palms (all of `08-palms.png` 1:1) and three trees, each its own leaves with the softer outline: jungle (tree 1 of
+  `07-trees.png`), regular (tree 3's leaves in tree 2's dark greens) and birch (tree 2 in our birch greens, white bark).
+  Variants grown from them by seams, then by tiles (`look_trees_grown.py`), were not chosen; a study moving whole leaf
+  bursts (`look_trees_bursts.py`) was stopped when the owner chose to draw the variants themselves (10:32). The three went
+  to them as plain pixel art (`export_tree_pixels.py`). Not yet built into the game.

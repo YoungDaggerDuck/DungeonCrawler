@@ -31,11 +31,11 @@
 #
 # Then (09:59, the owner: "what we want is for ALL birch trees to have the leaf texture of this one ... all regular to have
 # leaves like this one ... all jungle like this one ... But then variants within each"): `kinds` keeps for each kind the
-# one crown chosen (the birch: crown 2 on trunk 2; the regular: tree 2; the jungle: tree 1, all with the softer outline)
-# and makes its variants from that crown's own pixels: wider and lower, taller and narrower, smaller, by seams a pixel
-# wide through its flattest leaves doubled or taken out (`carve`), never through its outline (a seam there makes a flat
-# run of it; where a row is outline alone the seam passes outside, shifting that row a pixel); and on the owner's other
-# trunks, but the birch on trunk 2 alone.
+# one crown chosen (the birch: crown 2 on trunk 2; the regular: tree 3's smaller leaves in tree 2's dark greens; the
+# jungle: tree 1; all with the softer outline) and makes its variants from that crown's own pixels (`PLANS`): the trunk
+# longer or shorter by rows of its straight middle (`trunk_rows`), the crown smaller by seams a pixel wide through its
+# flattest leaves (`carve`, never through its outline), and whole copies of the crown, shrunk, set behind it a step
+# darker: a second and third tier, a broad spread, a lean; on the owner's three trunks, but the birch on trunk 2 alone.
 
 import importlib.util
 import os
@@ -427,11 +427,98 @@ def crown_box(rgb, on):
         xs.min(), ys.min()
 
 
+def darker(rgb, on, tones, steps=1):
+    """Every tone a step (or more) darker along the crown's own tones: for a part set behind, deeper in the crown."""
+    rank = {t: i for i, t in enumerate(tones)}
+    out = rgb.copy()
+    for y, x in zip(*np.nonzero(on)):
+        i = rank.get(tuple(rgb[y, x]))
+        if i is not None:
+            out[y, x] = np.array(tones[max(0, i - steps)], float)
+    return out
+
+
+def trunk_rows(rgb, on, at, n):
+    """The trunk `n` rows longer (or shorter): rows of its straight middle doubled or taken out, its roots and patch and
+    the place it meets the crown left as they are."""
+    H = on.shape[0]
+    green = np.zeros_like(on)
+    for y, x in zip(*np.nonzero(on)):
+        r, g, b = rgb[y, x]
+        green[y, x] = g > r + 6 and g >= b - 6
+    patch_top = min([y for y in range(H) if green[y].any()] or [H])
+    lo, hi = at[1] + 3, patch_top - 3
+    if hi <= lo:
+        return rgb, on
+    band = (lo + hi) // 2
+    if n >= 0:
+        rows = list(range(band + 1)) + [band] * n + list(range(band + 1, H))
+    else:
+        cut = set(range(band, min(hi, band - n)))
+        rows = [y for y in range(H) if y not in cut]
+    return rgb[rows], on[rows]
+
+
+def layered(layers):
+    """Parts laid in order, each (rgb, on, x, y) at its place on one canvas; gives the canvas cut to what is there."""
+    x0 = min(x for _, _, x, _ in layers)
+    y0 = min(y for _, _, _, y in layers)
+    x1 = max(x + o.shape[1] for _, o, x, _ in layers)
+    y1 = max(y + o.shape[0] for _, o, _, y in layers)
+    rgb = np.zeros((y1 - y0, x1 - x0, 3))
+    on = np.zeros((y1 - y0, x1 - x0), bool)
+    for r, o, x, y in layers:
+        for yy, xx in zip(*np.nonzero(o)):
+            rgb[yy + y - y0, xx + x - x0] = r[yy, xx]
+            on[yy + y - y0, xx + x - x0] = True
+    return rgb, on
+
+
+def tree_variant(crown, trunk, foot, trunk_at, tones, plan):
+    """A tree from the chosen crown's own pixels by a plan: the trunk lengthened or shortened, the crown shrunk by seams,
+    and whole copies of it, shrunk, set behind it a step darker (their middles at offsets in crown widths and heights),
+    each low enough that its foot hides behind the crown in front."""
+    crgb, con = crown
+    if plan.get("shrink"):
+        crgb, con = carve(crgb, con, -plan["shrink"], -plan["shrink"])
+        foot = (int(round(foot[0] * con.shape[1] / crown[1].shape[1])), foot[1] - plan["shrink"])
+    trgb, ton = trunk
+    if plan.get("trunk"):
+        trgb, ton = trunk_rows(trgb, ton, trunk_at, plan["trunk"])
+    H, W = con.shape
+    layers = []
+    # the trunk, its meeting point under the crown's foot
+    layers.append((trgb, ton, foot[0] - trunk_at[0], foot[1] - trunk_at[1]))
+    behind = []
+    for (shrink, fx, fy, steps) in plan.get("behind", []):
+        # a whole crown, its outline complete (a part cut from one would show its cut), shrunk and set behind
+        r2, o2 = carve(crgb, con, -shrink, -shrink) if shrink else (crgb.copy(), con.copy())
+        x = int(round(fx * W + (W - o2.shape[1]) / 2))
+        y = int(round(fy * H + (H - o2.shape[0]) / 2))
+        behind.append((darker(r2, o2, tones, steps), o2, x, y))
+    # parts behind first, the farthest (highest) first; then the crown itself over them all
+    behind.sort(key=lambda l: l[3])
+    layers = behind + layers + [(crgb, con, 0, 0)]
+    return layered(layers)
+
+
+PLANS = [
+    ("as chosen", {}),
+    ("tall, a second tier", {"trunk": 4, "behind": [(10, 0.1, -0.34, 1)]}),
+    ("broad, spreading", {"trunk": -2, "behind": [(8, -0.32, 0.1, 1), (10, 0.32, 0.02, 1)]}),
+    ("lofty, high trunk", {"trunk": 12, "shrink": 4}),
+    ("leaning crown", {"trunk": 2, "behind": [(4, 0.26, -0.28, 1)]}),
+    ("young, small", {"trunk": -4, "shrink": 12}),
+    ("towering, three tiers", {"trunk": 6, "behind": [(8, -0.06, -0.32, 1), (18, 0.08, -0.6, 2)]}),
+]
+
+
 def kinds(folder):
-    """Each kind with the leaves of the one the owner chose (09:59): every birch the leaves of the round-crowned birch
-    (crown 2 on trunk 2), every regular tree those of the dark green tree (tree 2), every jungle tree those of the first
-    tree; and variants within each: the same crown made wider and lower, taller and narrower, or smaller by seams of its
-    own pixels, on the owner's trunks (the birch on trunk 2 alone)."""
+    """Each kind with the leaves of the one the owner chose (09:59, 10:03): every birch the leaves of the round-crowned
+    birch (crown 2 on trunk 2), every regular tree the smaller leaves of the third tree in the second's dark greens, every
+    jungle tree those of the first tree; and variants within each (`PLANS`, 10:02: "Be a bit more creative please. Also
+    different tallness"): its trunk longer or shorter, its crown shrunk, and whole copies of it set behind a step darker
+    for a second or third tier, a broad spread or a lean; on the owner's three trunks (the birch on trunk 2 alone)."""
     trees = pieces(grid("07-trees.png", 4.302, 4.316, 0.894, 3.92), 3)
     greens = [ta.hexc(h) for h in ("#043523", "#0f4a34", "#23674e", "#388d5e", "#44af66", "#6cc47e")]
     bark_tones = [ta.hexc(h) for h in ("#3e4048", "#8e9098", "#c4c6c0", "#d8dcbf", "#f0f0e6")]
@@ -451,33 +538,32 @@ def kinds(folder):
         b2 = birch_marks(b2, trunk_only, ta.hexc("#2b2b30"))
         return softened(b2, crown), on
 
+    regular = recolour(trees[2][0], crown_mask(*trees[2]), tones_in(trees[1][0], crown_mask(*trees[1])))
     sources = {
         "jungle": (softened(trees[0][0], crown_mask(*trees[0])), trees[0][1]),
-        "regular": (softened(trees[1][0], crown_mask(*trees[1])), trees[1][1]),
+        "regular": (softened(regular, crown_mask(regular, trees[2][1])), trees[2][1]),
         "birch": birchy(*trees[1]),
     }
-    shapes = [("as chosen", 0, 0), ("wider, lower", 7, -4), ("taller, narrower", -5, 6), ("smaller", -6, -6)]
     for kind, (rgb, on) in sources.items():
         crown_part, trunk_part, at = split(rgb, on)
+        tones = tones_in(rgb, crown_mask(rgb, on))
         trunks = [(trunk_part, at)]
         if kind != "birch":
             for k in (0, 1, 2):
-                if (kind == "jungle" and k == 0) or (kind == "regular" and k == 1):
+                if (kind == "jungle" and k == 0) or (kind == "regular" and k == 2):
                     continue
                 r, o = trees[k]
-                r = recolour(r, crown_mask(r, o), tones_in(rgb, crown_mask(rgb, on)))
                 _, tp, tat = split(r, o)
                 trunks.append((tp, tat))
-        things, labels = [], []
         crgb, con, x0, y0 = crown_box(*crown_part)
         foot = (at[0] - x0, at[1] - y0)
-        for n, (name, dw, dh) in enumerate(shapes):
-            r2, o2 = carve(crgb, con, dw, dh) if (dw or dh) else (crgb, con)
-            f2 = (int(round(foot[0] * o2.shape[1] / con.shape[1])), foot[1] + (o2.shape[0] - con.shape[0]))
+        things, labels = [], []
+        for n, (name, plan) in enumerate(PLANS):
             tp, tat = trunks[n % len(trunks)]
-            things.append(assemble((r2, o2), tp, f2, tat))
-            labels.append(f"{kind}: {name}")
-        lay_on_grass(things, 4, 72, 88, labels, os.path.join(folder, f"kind-{kind}.png"), seed={"jungle": 101, "regular": 111, "birch": 121}[kind])
+            things.append(tree_variant((crgb, con), tp, foot, tat, tones, plan))
+            labels.append(name)
+        lay_on_grass(things, 4, 84, 118, labels, os.path.join(folder, f"kind-{kind}.png"),
+                     seed={"jungle": 101, "regular": 111, "birch": 121}[kind])
         print(f"look_trees_final: {kind}: {len(things)} variants")
 
 
