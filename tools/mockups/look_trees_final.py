@@ -12,11 +12,12 @@
 # Variations change colours only, never a pixel's place: a leaf tone of one tree, by its rank in lightness among that
 # tree's leaf tones, takes the tone at the same rank of another's (`recolour`). So:
 #   - each of the three trees' shapes in each of the three trees' colourings (nine);
-#   - a birch of each shape: the leaves in the owner's birch greens (docs/art/licensed/06-trees.jpg, the green birch) and the
-#     trunk in a white bark rising to their birch's cream, near-black marks across it every three rows, a third
-#     or a half its width, from one side then the other;
-#   - each palm 1:1, the broad palms in the feather palms' greens and the feather palms in the broad's, and all four in a
-#     drier colouring half way to the game's gold, sun-bleached for the desert.
+#   - birches on the second tree's trunk alone (09:26, the owner: "can we make that trunk 2 only? And some variations of
+#     that?"): each of the three crowns (with the branches that show inside it) set on that trunk and its patch where its
+#     own crown sat (`composed`), the leaves in our birch greens or in the owner's birch greens (06-trees.jpg) made fuller
+#     and a little deeper ("Leaves on birch getting a bit too washed out!"), the trunk in a white bark rising to their
+#     birch's cream, near-black marks across it every three rows, a third or a half its width, one side then the other;
+#   - the four palms 1:1 ("Only first row of palm[s] work").
 #
 #   python3 -I tools/mockups/look_trees_final.py [folder]      (build/mockups/trees-final by default)
 
@@ -158,6 +159,47 @@ def birch_marks(rgb, trunk, dark):
     return out
 
 
+def anchor(rgb, on, crown):
+    """Where a tree's crown sits on its trunk: the middle of its trunk just under the crown, and the crown's lowest row
+    over it."""
+    trunk = on & ~crown
+    H, W = on.shape
+    green_rows = [y for y in range(H) if crown[y].any()]
+    # the trunk's columns at its foot
+    foot = [x for x in range(W) if trunk[H - 8:H - 3, x].any()]
+    mid = int(round(np.mean(foot))) if foot else W // 2
+    low = max(y for y in green_rows if crown[y, max(0, mid - 4):mid + 5].any())
+    return mid, low
+
+
+def composed(crown_tree, trunk_tree):
+    """One tree's crown (and the branches showing inside it) on another's trunk and patch, the crown where the other's
+    sat. Gives the picture, what is there, and which pixels are crown and which are trunk."""
+    (crgb, con), (trgb, ton) = crown_tree, trunk_tree
+    cc, tc = crown_mask(crgb, con), crown_mask(trgb, ton)
+    cx, cy = anchor(crgb, con, cc)
+    tx, ty = anchor(trgb, ton, tc)
+    top = con & ((np.arange(con.shape[0])[:, None] < cy - 1) | cc)
+    bottom = ton & ~tc & (np.arange(ton.shape[0])[:, None] >= ty - 2)
+    dx, dy = tx - cx, ty - cy
+    H = max(ton.shape[0], con.shape[0] + dy) - min(0, dy)
+    W = max(ton.shape[1], con.shape[1] + dx) - min(0, dx)
+    ox, oy = -min(0, dx), -min(0, dy)
+    rgb = np.zeros((H, W, 3))
+    on = np.zeros((H, W), bool)
+    is_crown = np.zeros((H, W), bool)
+    for y, x in zip(*np.nonzero(bottom)):
+        rgb[y + oy, x + ox] = trgb[y, x]
+        on[y + oy, x + ox] = True
+    for y, x in zip(*np.nonzero(top)):
+        rgb[y + oy + dy, x + ox + dx] = crgb[y, x]
+        on[y + oy + dy, x + ox + dx] = True
+        is_crown[y + oy + dy, x + ox + dx] = True
+    ys, xs = np.nonzero(on)
+    sl = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+    return rgb[sl], on[sl], is_crown[sl]
+
+
 def lay_on_grass(things, cols, cell, Hrow, labels, path, seed=61):
     rock = load_module("look_rock")
     palms1 = load_module("look_palms")
@@ -197,22 +239,38 @@ def main(folder):
         for c in range(3):
             things.append((rgb if c == s else recolour(rgb, crowns[s], leaf_tones[c]), on))
             labels.append(f"{s + 1}: {names[c]}" + (" (1:1)" if c == s else ""))
-    # 2. birches: the owner's birch greens and white bark (06-trees.jpg's green birch)
+    # 2. birches: trunk 2 under each crown, in two colourings (08:26: "Leaves on birch getting a bit too washed out! And
+    #    can we make that trunk 2 only? And some variations of that?")
     old = own.snapped(own.pieces(own.grid()))
     brgb, bon = old[4]
-    bleaf = own.leaves_of(brgb, bon)
-    birch_leaves = tones_in(brgb, bleaf)
+    owners_birch = tones_in(brgb, own.leaves_of(brgb, bon))
+    import colorsys
+
+    def fuller(t, sat=1.2, dark=0.92):
+        r, g, b = np.array(t) / 255.0
+        h, l, s_ = colorsys.rgb_to_hls(r, g, b)
+        return np.round(np.array(colorsys.hls_to_rgb(h, l * dark, min(1.0, s_ * sat))) * 255)
+
+    birch_greens = {"ours": [ta.hexc(h) for h in ("#043523", "#0f4a34", "#23674e", "#388d5e", "#44af66", "#6cc47e")],
+                    "yours, fuller": [fuller(t) for t in owners_birch]}
     # a white bark: its rim a blue grey, through greys to the owner's birch cream and a near white
     birch_bark = [ta.hexc(h) for h in ("#3e4048", "#8e9098", "#c4c6c0", "#d8dcbf", "#f0f0e6")]
     dark_mark = ta.hexc("#2b2b30")
-    for s, (rgb, on) in enumerate(trees):
-        tm = trunk_mask(rgb, on, crowns[s])
-        b = recolour(rgb, crowns[s], birch_leaves)
-        b = recolour(b, tm, birch_bark)
-        b = birch_marks(b, tm, dark_mark)
-        things.append((b, on))
-        labels.append(f"{s + 1}: birch")
-    lay_on_grass(things, 3, 70, 82, labels, os.path.join(folder, "trees-final.png"))
+    for gname, greens in birch_greens.items():
+        for s_ in range(3):
+            rgb, on, is_crown = composed(trees[s_], trees[1])
+            green = np.zeros_like(on)
+            for y, x in zip(*np.nonzero(on)):
+                r, g, b = rgb[y, x]
+                green[y, x] = g > r + 6 and g >= b - 6
+            leaves = is_crown & green
+            bark = on & ~green
+            b2 = recolour(rgb, leaves, greens)
+            b2 = recolour(b2, bark, birch_bark)
+            b2 = birch_marks(b2, bark & ~is_crown, dark_mark)
+            things.append((b2, on))
+            labels.append(f"birch {s_ + 1}: {gname}")
+    lay_on_grass(things, 3, 74, 84, labels, os.path.join(folder, "trees-final.png"))
     # 3. palms: 1:1, the greens swapped between the round and the feather palms, and a drier colouring for the desert
     pcrowns = [crown_mask(rgb, on) for rgb, on in palms]
     ptones = [tones_in(rgb, m) for (rgb, _), m in zip(palms, pcrowns)]
@@ -222,16 +280,6 @@ def main(folder):
     for k, (rgb, on) in enumerate(palms):
         pthings.append((rgb, on))
         plabels.append(f"{pnames[k]} (1:1)")
-    for k, (rgb, on) in enumerate(palms):
-        other = ptones[2] if k < 2 else ptones[0]
-        pthings.append((recolour(rgb, pcrowns[k], other), on))
-        plabels.append(f"{pnames[k]}: " + ("feather's" if k < 2 else "round's"))
-    for k, (rgb, on) in enumerate(palms):
-        mine = ptones[k]
-        dry = [np.round(np.array(t) * 0.55 + np.array(gold[int(round(i / max(1, len(mine) - 1) * (len(gold) - 2)))]) * 0.45)
-               for i, t in enumerate(mine)]
-        pthings.append((recolour(rgb, pcrowns[k], dry), on))
-        plabels.append(f"{pnames[k]}: dry")
     lay_on_grass(pthings, 4, 66, 86, plabels, os.path.join(folder, "palms-final.png"), seed=71)
 
 
