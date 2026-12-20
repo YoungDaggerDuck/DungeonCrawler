@@ -28,6 +28,12 @@ public sealed record WaterLook
     public Rgba[]? Cut { get; init; }
     public Rgba[]? Stones { get; init; }
 
+    /// <summary>
+    /// For a water that lies on top of its bank, not sunk under it (decision 0106, the skywell's spring on its sand): a pale
+    /// rim in place of the dark wet line, and no bank's rim nor shade along a north bank. Nothing for a water below its bank.
+    /// </summary>
+    public Rgba? Rim { get; init; }
+
     /// <summary>A short stroke of light on the line at the bank, on one stretch in five; nothing for a plain line.</summary>
     public Rgba? LineGlint { get; init; }
 

@@ -3,7 +3,8 @@
 // and the shoreline is the same curve every other meeting of grounds is. Out from that curve:
 //   the bank's cut edge   along a north bank, the bank's rim and shade for two pixels: the bank stands above the water
 //                         (or, for a water with a Cut, four pixels of earth and stones: the meadow's pool, decision 0081)
-//   the wet line          a pixel wide, darker than the body
+//   the wet line          a pixel wide, darker than the body (or for a water on top of its bank, a pale rim, and no
+//                         cut edge: the skywell's spring, decision 0106)
 //   the shallows          paler, for two or three pixels, as wide as a slow drift says
 //   the body              the look's tones, patches and grain, where its glints lie (its decals, on the body alone)
 //   the deep              further out than DeepFrom pixels, its patches and grain a tone darker, its edge moved by a drift
@@ -129,8 +130,16 @@ public static partial class TerrainPainter
             if (Hash.Below(cx, cy, 0xBA2, 5) == 0) return Pack(stones[(wy & 1) == 0 ? 1 : 0]);
             return Pack(cut[1 + (int)(Hash.Bits(cx, cy, 0xBA3) & 1)]);
         }
-        if (northBank != null && below < 18) return Pack(below < 9 ? northBank.Edge : northBank.Shadow);
-        if (@out < 8) return Pack(water.Line);
+        if (water.Rim is { } rim)
+        {
+            // On top of its bank (decision 0106): no cut under the north bank, a pale rim all round.
+            if (@out < 8) return Pack(rim);
+        }
+        else
+        {
+            if (northBank != null && below < 18) return Pack(below < 9 ? northBank.Edge : northBank.Shadow);
+            if (@out < 8) return Pack(water.Line);
+        }
         // A thin, broken light on the water a pixel in from its line: a short stroke on one stretch in seven.
         if (@out < 16 && water.LineGlint is { } glint && Hash.Below(wx >> 2, wy >> 2, 0xBA5, 7) == 0) return Pack(glint);
         int shallows = 16 + (Wobble.Slow(wx, wy) >> 5) * 2;   // two to three and a half pixels

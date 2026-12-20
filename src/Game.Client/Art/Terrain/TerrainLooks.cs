@@ -77,7 +77,8 @@ public static class TerrainLooks
             Edge = Rgba.Hex("#1b7a85"), Shadow = Rgba.Hex("#17606e"), DeepShadow = Rgba.Hex("#154c5c"),
             Grain = 70, Patches = 190, PatchShift = 5, DecalTiles = 120,
             Decals = WaterDecals(Palette.Spring[4], Palette.Spring[5]),
-            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14 },
+            // On top of the skywell's sand (decision 0106): a pale rim where they meet, no cut under a north bank.
+            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14, Rim = Rgba.Hex("#a6e2d6") },
         },
         [Tiles.PoolWater] = new GroundLook
         {
@@ -231,8 +232,9 @@ public static class TerrainLooks
     static GroundLook OasisSand() => new()
     {
         Tones = [Palette.Sand[0], Palette.Sand[1], Palette.Sand[2], Palette.Sand[3]],
-        // Its shadow is wet sand, where it meets the spring (decision 0104): a step darker, never a cut of earth.
-        Edge = Palette.Sand[0], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
+        // Where it bulges over the spring its rim is its own body's tone, so the water lies on it, never sunk into it
+        // (decision 0106); its shade, should a water below it ask, is wet sand.
+        Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
         Tile = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B) },
         Patches = 0,
     };

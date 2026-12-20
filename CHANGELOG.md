@@ -6,6 +6,7 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The skywell's spring lies on top of its sand: a pale rim all round, no dark line nor cut under its bank (decision 0106).
 - The skywell's spring laid in the sand as the meadow's pond is, flat, its edge by tiles, the pale line where it meets the
   sand, the palms round it (decision 0105, generation 110).
 - The skywell's shore of rippled sand, three tiles wide, the grass lapping over it, the spring's shore round, the palms on
