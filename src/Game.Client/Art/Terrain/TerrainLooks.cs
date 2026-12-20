@@ -77,7 +77,7 @@ public static class TerrainLooks
             Edge = Rgba.Hex("#1b7a85"), Shadow = Rgba.Hex("#17606e"), DeepShadow = Rgba.Hex("#154c5c"),
             Grain = 70, Patches = 190, PatchShift = 5, DecalTiles = 120,
             Decals = WaterDecals(Palette.Spring[4], Palette.Spring[5]),
-            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14, Round = true },
+            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14 },
         },
         [Tiles.PoolWater] = new GroundLook
         {

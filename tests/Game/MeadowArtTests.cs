@@ -41,7 +41,7 @@ public static class MeadowArtTests
         // Grass gained clover, blotches, flecks, bare earth and an edge of blades, each a field of the ground's look that
         // is off unless a look says otherwise. So every ground that is not grass is painted, pixel for pixel, as it was
         // before the step: a stretch of each alone, and a map where they meet each other, pits and walls. The hash was
-        // taken from the painter as milestone 16 left it, and taken again when the spring's shore was rounded (decision 0104).
+        // taken from the painter as milestone 16 left it, and taken again when the skywell's ground became sand (decisions 0104, 0105).
         ulong h = 14695981039346656037UL;
         foreach (char letter in ".,;jh_-~=")
             h = HashOf(Painted([.. Enumerable.Repeat(new string(letter, 16), 16)]), h);
@@ -58,7 +58,7 @@ public static class MeadowArtTests
             "e.....t..#.,,,.t.......e",
             "eeeeeeeeeeeeeeeeeeeeeeee"), h);
         Console.WriteLine($"    the grounds that are not grass hash to {h:x16}");
-        Check.Equal(0x00e43609d5751952UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
+        Check.Equal(0x5a1fcccd7fe562c9UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
     }
 
     // Tones of the grounds grass is told from in these tests.

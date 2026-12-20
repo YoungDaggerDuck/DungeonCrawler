@@ -109,15 +109,19 @@ public static class TenWorldsTests
             for (int cy = Num.FloorDiv(laid!.Y - 4, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height + 4, Chunk.Size); cy++)
                 for (int cx = Num.FloorDiv(laid.X - 4, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width + 4, Chunk.Size); cx++)
                     if (world.GetChunk(cx, cy) == null) world.AddChunk(ChunkGen.Make(plan, cx, cy));
-            int palms = 0;
+            int palms = 0, water = 0;
             for (int y = laid.Y; y < laid.Y + laid.Height; y++)
                 for (int x = laid.X; x < laid.X + laid.Width; x++)
+                {
                     if (world.GetTile(TileLayer.Object, x, y) == Tiles.Greatfern) palms++;
+                    if (world.GetTile(TileLayer.Ground, x, y) == Tiles.SpringWater) water++;
+                }
             (int mx, int my) = laid.Middle;
             PixelCanvas oasis = ArtLab.Subjects.LitScreen(plan, art, mx, my, laid.Width + 4, laid.Height + 4, world);
             Repo.SaveShot($"worlds/seed-{seed:00}-oasis.png", Pixels.Enlarged(oasis, 3));
             oases.Add(oasis);
-            Console.WriteLine($"    seed {seed}: the skywell at ({laid.X}, {laid.Y}), {laid.Width} by {laid.Height}, {palms} palms");
+            Console.WriteLine($"    seed {seed}: the skywell at ({laid.X}, {laid.Y}), {laid.Width} by {laid.Height}, {palms} palms, {water} tiles of its spring");
+            Check.That(water >= 20, $"The skywell of world {seed} holds its spring ({water} tiles).");
             Check.That(palms >= 3, $"The skywell of world {seed} holds its palms ({palms}).");
         }
         Repo.SaveShot("worlds/oases.png", Sheet(oases, 3, 2));

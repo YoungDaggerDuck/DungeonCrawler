@@ -308,16 +308,19 @@ public static class Structures
                 new() { Letter = 'q', Ground = "sky-silt", Object = "reeds" },
                 new() { Letter = 'u', Ground = "sky-silt", Object = "fanleaf" },
             ],
-            // A round pool under the opening (review 1, S1: the depth is round, and the lobes are broad enough that the
-            // pool is a pool), a shore of sand three tiles wide (the owner: "we need more sandy tiles"), the grass beyond.
+            // A spring in the sand under the opening, laid as the meadow's pond is (decision 0104, the owner: "The water should
+            // be more tile based here as well please! See and learn from rest of our game!"): a run of blobs, made one that
+            // reads as water, at least three tiles of sand round it (the owner: "we need more sandy tiles"), the grass beyond.
             Ringed = new()
             {
-                Lobes = 2, Smallest = 10, Largest = 11, Step = 3, Strays = 1,
-                Bands = [new('m', 2), new('a', 1), new('n', 3), new('w', 0)],
+                Lobes = 2, Smallest = 12, Largest = 13, Step = 3, Strays = 1,
+                Bands = [new('m', 2), new('a', 1), new('n', 0)],
+                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 3, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 2, Least = 20 },
                 Strewn =
                 [
-                    // Palms on the sand (decisions 0103, 0104): five to seven, spaced.
-                    new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3 },
+                    // Palms on the sand round the spring (decisions 0103, 0104): five to seven, spaced, within three tiles of the
+                    // water and never at its very edge.
+                    new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3, Near = "w", Within = 3, Off = "w", Clear = 1 },
                     new() { Letter = 'u', On = 'n', OneIn = 3, Where = RingWhere.AtWater },
                     new() { Letter = 'q', On = 'n', OneIn = 4, Where = RingWhere.AtWater },
                 ],

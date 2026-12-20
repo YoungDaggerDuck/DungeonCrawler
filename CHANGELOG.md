@@ -6,6 +6,8 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The skywell's spring laid in the sand as the meadow's pond is, flat, its edge by tiles, the pale line where it meets the
+  sand, the palms round it (decision 0105, generation 110).
 - The skywell's shore of rippled sand, three tiles wide, the grass lapping over it, the spring's shore round, the palms on
   the sand (decision 0104, generation 109).
 - The owner's own trees (decision 0103): their regular tree and birch in the meadow, their four palms round the skywell's

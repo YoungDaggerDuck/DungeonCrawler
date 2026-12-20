@@ -1,6 +1,7 @@
 # 0104: The skywell's shore of rippled sand
 
-- **Status:** accepted (milestone 18); amends 0103 (the palms' patch) and 0076 (the skywell)
+- **Status:** accepted (milestone 18); amends 0103 (the palms' patch) and 0076 (the skywell); its round spring and bands
+  amended by 0105
 - **Date:** 2026-12-20
 
 ## Context

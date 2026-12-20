@@ -103,3 +103,4 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   skywell (generation 108), each its patch as ground; six oases painted by `TenWorldsTests`.
 - Sand: six mock-ups (`look_sand.py`); the owner chose the ripples. Decision 0104: the skywell's shore is rippled sand,
   merged with the grass and a round spring, the palms on it (generation 109).
+- Decision 0105: the spring laid as a pond of blobs in the sand, flat, by tiles, the palms round it (generation 110).
