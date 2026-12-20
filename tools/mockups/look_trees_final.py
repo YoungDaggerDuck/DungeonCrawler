@@ -13,7 +13,7 @@
 # tree's leaf tones, takes the tone at the same rank of another's (`recolour`). So:
 #   - each of the three trees' shapes in each of the three trees' colourings (nine);
 #   - a birch of each shape: the leaves in the owner's birch greens (docs/art/licensed/06-trees.jpg, the green birch) and the
-#     trunk in a white bark rising to their birch's cream, near-black marks across it every four rows, a third
+#     trunk in a white bark rising to their birch's cream, near-black marks across it every three rows, a third
 #     or a half its width, from one side then the other;
 #   - each palm 1:1, the broad palms in the feather palms' greens and the feather palms in the broad's, and all four in a
 #     drier colouring half way to the game's gold, sun-bleached for the desert.
@@ -144,7 +144,7 @@ def birch_marks(rgb, trunk, dark):
     if not rows:
         return out
     top, foot = min(rows), max(rows)
-    for i, y in enumerate(range(top + 2, foot - 4, 4)):
+    for i, y in enumerate(range(top + 1, foot - 3, 3)):
         xs = np.nonzero(trunk[y])[0]
         if len(xs) < 3:
             continue
