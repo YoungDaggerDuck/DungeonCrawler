@@ -8,12 +8,16 @@
 #   - light from the surface netted over the floor (caustics), drifting, only where the floor shows;
 #   - ripples: short lit strokes over a pixel of shade, drifting with the breeze and winking in and out;
 #   - glints: a pixel of white, now and then a small cross, for a moment;
-#   - the rim lapping: a pixel wider and back along the shore, in a slow wave.
+#   - (the rim lapping was taken off at the owner's word, 19:39: the rim is still).
 # Every colour is one of a few: the floor seen through the water is quantised to the water's ramp and the floor's tinted
 # ramp, so the frames stay pixel art.
 #   A clear: the floor shows all over, most near the shore, a third of it still in the middle;
 #   B deeper: the floor shows near the shore and only faintly in the middle;
-#   A2 clear and calm: A without the net of light (the owner, 19:36: "I like A, but remove those huge griddy waves").
+#   A2 clear and calm: A without the net of light (the owner, 19:36: "I like A, but remove those huge griddy waves");
+#   A3: A2 with natural edges (the owner, 19:39 and 19:43: "remove the animation around the very edges", "less square more
+#       natural! Like our actual in game blocks and corners", "Go back to this water and centre.. just the edges needed
+#       fixing"): the same tiles, their corners and steps rounded as the game's blocks are (`natural`), the rim still.
+# Only A3 is made now; A, B and A2 were made by the same code with the tiles' square edges and a lapping rim.
 #
 #   python3 -I tools/mockups/look_water_alive.py [folder]      (build/mockups/water-alive by default)
 
@@ -175,8 +179,8 @@ def frame(base, water, d, fl, thing, pal, t, clear, inner, caustics=True):
                     if water[gy + dy, gx + dx]:
                         img[gy + dy, gx + dx] = hexc("#c8f0e8")
     # the rim, lapping: a pixel wider where a slow wave along the shore is high
-    lap = (d == 2) & (np.sin((xx + yy) / 7.0 - 2 * T) > 0.55)
-    img[(d == 1) | lap] = RIM
+    # (the owner, 19:39: "remove the animation around the very edges": the rim no longer laps; it is still)
+    img[d == 1] = RIM
     out = base.copy()
     m = water & ~inner
     out[m] = img[m]
@@ -210,14 +214,31 @@ def film(name, base, water, palms_layer, things, clear, folder, caustics=True):
     print(f"look_water_alive: {name}.gif, {name}.mp4")
 
 
+def natural(water, reach=0.9, seed=11):
+    """The spring's tiles with the corners the game's blocks have: its tiles weighed by a smooth bump reaching `reach` tiles
+    either side of each pixel (as the game's round shore weighs them, TerrainPainter.RoundShore), the shore where half the
+    weight is water, moved in or out a pixel by a slow wobble, so its sides keep the tiles' runs and only their corners
+    and steps are rounded."""
+    k = np.arange(-2 * TILE, 2 * TILE + 1)
+    t = np.abs(k / TILE) / reach * 1.5
+    w = np.where(t <= 0.5, 0.75 - t * t, np.where(t <= 1.5, 0.5 * (1.5 - t) ** 2, 0.0))
+    w /= w.sum()
+    occ = water.astype(float)
+    occ = ndimage.convolve1d(ndimage.convolve1d(occ, w, axis=0, mode="constant"), w, axis=1, mode="constant")
+    yy, xx = np.mgrid[0:H, 0:W]
+    wobble = 0.06 * (np.sin(xx / 9.0 + np.sin(yy / 13.0) * 2 + seed) + np.sin(yy / 7.0 - xx / 17.0))
+    return occ + wobble > 0.5
+
+
 def main(folder):
     os.makedirs(folder, exist_ok=True)
-    base, water, st, tones = lw.ground()
+    base, tiles, st, tones = lw.ground()
+    water = natural(tiles)
     with_palms = lw.palms(base.copy(), water)
     # the palms over the water: what the palms drew where the water is
     cover = water & (np.abs(with_palms - base).sum(-1) > 0)
     things = floor_things(water)
-    for name, clear, caustics in (("A-clear", 12.0, True), ("B-deeper", 6.0, True), ("A2-clear-calm", 12.0, False)):
+    for name, clear, caustics in (("A3-natural-edges", 12.0, False),):
         film(name, with_palms, water, (with_palms, cover), things, clear, folder, caustics)
 
 
