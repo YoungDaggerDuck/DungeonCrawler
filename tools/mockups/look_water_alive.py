@@ -12,7 +12,8 @@
 # Every colour is one of a few: the floor seen through the water is quantised to the water's ramp and the floor's tinted
 # ramp, so the frames stay pixel art.
 #   A clear: the floor shows all over, most near the shore, a third of it still in the middle;
-#   B deeper: the floor shows near the shore and only faintly in the middle.
+#   B deeper: the floor shows near the shore and only faintly in the middle;
+#   A2 clear and calm: A without the net of light (the owner, 19:36: "I like A, but remove those huge griddy waves").
 #
 #   python3 -I tools/mockups/look_water_alive.py [folder]      (build/mockups/water-alive by default)
 
@@ -119,7 +120,7 @@ def quantise(img, pal):
     return pal[np.argmin(d, 1)].reshape(img.shape)
 
 
-def frame(base, water, d, fl, thing, pal, t, clear, inner):
+def frame(base, water, d, fl, thing, pal, t, clear, inner, caustics=True):
     """One frame of the water at time t (0..1 over the loop)."""
     T = 2 * math.pi * t
     yy, xx = np.mgrid[0:H, 0:W].astype(float)
@@ -139,8 +140,9 @@ def frame(base, water, d, fl, thing, pal, t, clear, inner):
     # caustics: a net of light over the floor where it shows, drifting
     a1 = np.sin(xx / 6.0 + np.sin(yy / 7.0 + T) * 1.3 + T)
     a2 = np.sin(yy / 5.0 + np.sin(xx / 8.0 - T) * 1.3 - T)
-    net = ((np.abs(a1) < 0.11) | (np.abs(a2) < 0.11)) & (show > 0.2) & ~thing
-    img[net] = img[net] * 0.62 + hexc("#d2f6ee") * 0.38
+    if caustics:
+        net = ((np.abs(a1) < 0.11) | (np.abs(a2) < 0.11)) & (show > 0.2) & ~thing
+        img[net] = img[net] * 0.62 + hexc("#d2f6ee") * 0.38
     img = quantise(img, pal)
     # ripples: short lit strokes over a pixel of shade, in rows, drifting right by a tile over the loop, winking
     for row in range(2, H, 8):
@@ -181,14 +183,14 @@ def frame(base, water, d, fl, thing, pal, t, clear, inner):
     return out
 
 
-def film(name, base, water, palms_layer, things, clear, folder):
+def film(name, base, water, palms_layer, things, clear, folder, caustics=True):
     d = ndimage.distance_transform_cdt(water, metric="chessboard").astype(float)
     fl, thing = floor(water, things)
     pal = palette(SHELL_COLOURS.values())
     over, cover = palms_layer
     frames = []
     for i in range(FRAMES):
-        img = frame(base, water, d, fl, thing, pal, i / FRAMES, clear, cover)
+        img = frame(base, water, d, fl, thing, pal, i / FRAMES, clear, cover, caustics)
         img[cover] = over[cover]
         frames.append(img)
     # the films crop to the spring and its palms, three times the size
@@ -215,8 +217,8 @@ def main(folder):
     # the palms over the water: what the palms drew where the water is
     cover = water & (np.abs(with_palms - base).sum(-1) > 0)
     things = floor_things(water)
-    for name, clear in (("A-clear", 12.0), ("B-deeper", 6.0)):
-        film(name, with_palms, water, (with_palms, cover), things, clear, folder)
+    for name, clear, caustics in (("A-clear", 12.0, True), ("B-deeper", 6.0, True), ("A2-clear-calm", 12.0, False)):
+        film(name, with_palms, water, (with_palms, cover), things, clear, folder, caustics)
 
 
 if __name__ == "__main__":
