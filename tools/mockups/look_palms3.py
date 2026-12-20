@@ -6,7 +6,9 @@
 #   - leaves a fifth more saturated (look_trees_angle.saturated, 1.2);
 #   - leaves sharpened: each leaf pixel pushed away from the mean of the leaf pixels round it (an unsharp mask of
 #     `amount`), then the crown's colours brought back to a palette of 20 by median cut, so the bands are crisp again
-#     after the JPEG's blur. Shown "a tad" (0.6) and "a little more" (1.0).
+#     after the JPEG's blur. Shown "a tad" (0.6) and "a little more" (1.0);
+#   - leaves that end at their dark rim (08:36: "they still bleed beyond their 'edges' for the leaves.. clean up"): the
+#     pale pixels the JPEG blurred out past the rim are let go (`cleaned`).
 #
 #   python3 -I tools/mockups/look_palms3.py [folder]      (build/mockups/palms3 by default)
 
@@ -55,6 +57,55 @@ def sharpened(rgb, on, patch, amount, colours=20):
     return out
 
 
+def cleaned(rgb, on, patch, passes=2, dark=72):
+    """Leaves that end at their dark rim: twice over, a pixel of the crown on its edge (beside the ground) that is not dark
+    is let go, for it is the JPEG's blur of rim and ground, not the owner's."""
+    on = on.copy()
+    H, W = on.shape
+    lum = rgb @ np.array([0.3, 0.59, 0.11])
+    crown = leafy(rgb, on, patch)
+    for _ in range(passes):
+        drop = []
+        for y, x in zip(*np.nonzero(on & ~patch)):
+            if lum[y, x] <= dark:
+                continue
+            r, g, b = rgb[y, x]
+            if not (crown[y, x] or g >= r):  # the trunk's browns stay
+                continue
+            if any(not (0 <= y + dy < H and 0 <= x + dx < W) or not on[y + dy, x + dx]
+                   for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                drop.append((y, x))
+        for y, x in drop:
+            on[y, x] = False
+    # and a lone pixel of the crown standing out of its edge, held by one neighbour or none, goes too
+    for y, x in zip(*np.nonzero(on & crown)):
+        n = sum(1 for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= y + dy < H and 0 <= x + dx < W and on[y + dy, x + dx])
+        if n <= 1:
+            on[y, x] = False
+    return on
+
+
+def rimmed(rgb, on, patch, dark=72):
+    """Where the cleaning took the rim too, the leaf's edge takes the rim's own tone: the commonest dark of the crown's edge."""
+    out = rgb.copy()
+    H, W = on.shape
+    lum = rgb @ np.array([0.3, 0.59, 0.11])
+    crown = leafy(rgb, on, patch)
+
+    def edge(y, x):
+        return any(not (0 <= y + dy < H and 0 <= x + dx < W) or not on[y + dy, x + dx]
+                   for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+    darks = [tuple(rgb[y, x]) for y, x in zip(*np.nonzero(on & ~patch)) if lum[y, x] <= dark and edge(y, x)]
+    if not darks:
+        return out
+    rim = np.array(max(set(darks), key=darks.count))
+    for y, x in zip(*np.nonzero(crown)):
+        if lum[y, x] > dark and edge(y, x):
+            out[y, x] = rim
+    return out
+
+
 def made(amount):
     p2 = load_module("look_palms2")
     ta = load_module("look_trees_angle")
@@ -67,6 +118,8 @@ def made(amount):
         rgb = ta.saturated(rgb, on, 1.2, patch)
         if amount:
             rgb = sharpened(rgb, on, patch, amount)
+        on = cleaned(rgb, on, patch)
+        rgb = rimmed(rgb, on, patch)
         out.append((rgb, on, patch))
     return out
 
