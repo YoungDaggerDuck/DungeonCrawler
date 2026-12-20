@@ -35,8 +35,14 @@ public static partial class ObjectArt
         ? Drawn(GoldenBirchDesignsTable[design % GoldenBirchDesigns], 36, 11)
         : Drawn(BirchDesignsTable[design % DrawnBirchDesigns], 36, 11);
 
-    /// <summary>The skywell's palm (decision 0103), one of PalmDesigns: round, round in flower, feather, feather in fruit.</summary>
-    public static Picture DrawnPalm(int design) => Drawn(PalmDesignsTable[design % PalmDesigns], 34, 10);
+    /// <summary>
+    /// The skywell's palm (decision 0103), one of PalmDesigns: round, round in flower, feather, feather in fruit. On its sand
+    /// (decision 0107) its shadow is a soft oval of warm shade under its foot, not the meadow's dappled green.
+    /// </summary>
+    public static Picture DrawnPalm(int design) => Drawn(PalmDesignsTable[design % PalmDesigns], 24, 7) with { Dappled = false, ShadowTone = SandShade };
+
+    /// <summary>The shade a palm leaves on the skywell's sand (decision 0107): a warm brown, never the grass's green.</summary>
+    public static readonly Rgba SandShade = Rgba.Hex("#6b4a2a");
 
     // The picture of a drawn tree: its foot the middle of its trunk's lowest row, its crown the rows that hold leaves, its
     // patch of grass its ground.
