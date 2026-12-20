@@ -66,9 +66,10 @@ public sealed partial class Plan
     /// 106: darker grass and bare earth in patches (decision 0095). 107: fewer pads on a pool, one group of two or three in a
     /// meadow and one pad in a pond (the owner's word; decision 0102). 108: five to seven palms round a skywell (decision 0103). 109: a
     /// skywell's shore of sand three tiles wide, its palms on it, fanleaves and reeds at its water (decision 0104). 110: its spring laid as
-    /// a pond is, a run of blobs in the sand, the palms round it (decision 0105).
+    /// a pond is, a run of blobs in the sand, the palms round it (decision 0105). 111: no
+    /// fanleaves nor reeds at a skywell's water (the owner's word).
     /// </summary>
-    public const int GenVersion = 110;
+    public const int GenVersion = 111;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

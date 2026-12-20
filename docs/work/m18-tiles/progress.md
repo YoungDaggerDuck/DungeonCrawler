@@ -106,3 +106,4 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - Decision 0105: the spring laid as a pond of blobs in the sand, flat, by tiles, the palms round it (generation 110).
 - Decision 0106: the spring on top of its sand, a pale rim, no cut under its bank.
 - Decision 0107: a palm's shade on sand a warm oval, not dappled.
+- The skywell's fanleaves and reeds taken off (the owner: "Remove the shrubs"; generation 111).

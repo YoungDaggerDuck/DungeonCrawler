@@ -504,7 +504,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 110** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0093, 0095): the first area with its roots and
+- **Generation is version 111** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0093, 0095): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock

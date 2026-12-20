@@ -292,7 +292,7 @@ public static class Structures
             },
         },
         // The oasis: a shaft of day in the dark, a clear spring under the sky, a wide shore of rippled sand round it
-        // (decision 0104; the ground is still called sky-silt) with fanleaves and reeds at the water, and the owner's palms
+        // (decision 0104; the ground is still called sky-silt), and the owner's palms
         // on the sand (decision 0103; the tile is still called greatfern).
         new()
         {
@@ -321,8 +321,8 @@ public static class Structures
                     // Palms on the sand round the spring (decisions 0103, 0104): five to seven, spaced, within three tiles of the
                     // water and never at its very edge.
                     new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3, Near = "w", Within = 3, Off = "w", Clear = 1 },
-                    new() { Letter = 'u', On = 'n', OneIn = 3, Where = RingWhere.AtWater },
-                    new() { Letter = 'q', On = 'n', OneIn = 4, Where = RingWhere.AtWater },
+                    // (The owner, 20 December: "Remove the shrubs though": no fanleaves nor reeds at the water now; their
+                    // letters stay in the legend.)
                 ],
             },
         },
