@@ -175,3 +175,9 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - Drawn for the owner to judge, nothing built: three ruins (`look_ruins.py`: a fallen watchtower, a broken hall where bone slimes live, an old
   courtyard with a camp and the torn map), the overgrown temple asleep and awake, and the Moss Mother with her three tricks, her offering and the
   map (`look_temple.py`, `mother.py`; parts in `places.py`, the caves painted by `StageShots` from `tools/mockups/stages/`).
+- 19:56: the owner of the first round: "Love it but we have to really ultrathink, review, stress test, and iterate on the art - also vs reference art ... for
+  sure need to keep the top down and semi 3d ... in mind! Then we need to improve boss look as well as fighting to make it super unique and engaging!!" Second
+  round, drawn and filmed, nothing built. The view was measured in the references and written down (`docs/art/view.md`). Every piece was drawn again in it on
+  whole tiles (`view.py`, `stonework.py`), the three ruins and the temple laid again (`look_ruins.py`, `temple_set.py`, `look_temple.py`), a thousand ruins laid
+  by rule and checked (`ruin_rules.py`, `look_stress.py`). The Moss Mother is no longer a slime: she is bound by three stones and is freed with the pick
+  (`mother.py`, `moss-mother.md`; the film is `film_temple.py`). Waiting for them: her look, the fight, what she gives. Then the ruins are built first.

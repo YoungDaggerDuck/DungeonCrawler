@@ -1,5 +1,5 @@
-# What the ruins and the temple are built of (22 December 2026): broken walls, worn floors, columns, and what is found in them. Every
-# pixel is ours. look_ruins.py and look_temple.py lay them out in caves the game itself painted (tests/Game/StageShots.cs).
+# What the ruins and the temple are built of (22 December 2026): the broken walls, and the small things: ivy, banners, a camp, the torn map. What
+# stands (pillars, arches, wells, statues, floors) is in stonework.py, and the caves they stand in are set by stagecraft.py. Every pixel is ours.
 #
 # A broken wall is a field of heights: each block of it is there or has fallen, so an edge breaks along its joints and never through a stone. It is
 # drawn as the game draws a wall (decision 0021): sixteen of face, its top eight up the screen, and what is lower in proportion.
@@ -146,10 +146,21 @@ class Ruin:
         tx, ty = gx // TILE, gy // TILE
         along = self.across(tx, ty)
         u = gx if along else gy
-        if z == 16:
-            k, i, wide = block_at(u, 2)
-            if i == wide - 1: return t[2]
-            return t[4 - (1 if h(k, 5, self.seed) < 0.3 else 0)]
+        if z == 16:                                               # the castle wall's own coping: a stone every ten pixels along each edge, round a sunk fill
+            far = lambda dx, dy: next((k for k in range(0, 5) if Z(gx + dx * (k + 1), gy + dy * (k + 1)) < 16), 9)
+            dn, dw, de = far(0, -1), far(-1, 0), far(1, 0)
+            faced = self.t.get((tx, ty + 1), 0) < 16
+            ds = 7 - gy % TILE if faced and gy % TILE < 8 else far(0, 1)
+            if faced and gy % TILE >= 8: ds = 9
+            d = min(dn, ds, dw, de)
+            if d == 0 and ds == 0: return t[6]
+            if d < 4:
+                run = (gx if d in (dn, ds) else gy) + (0 if d == dn else 5 if d == ds else 3 if d == dw else 8)
+                if run % 10 == 0: return t[2]
+                return t[4 if d == 3 else 5 - (1 if h(run // 10, d in (dn, ds), 8, self.seed) < 0.35 else 0)]
+            if min(dn, dw) == 4: return t[2]
+            col, down = gx // 8, gy + (gx // 8 % 2) * 4
+            return t[(3 if h(col, down // 8, 7) > 0.3 else 2) - (1 if gx % 8 == 0 or down % 8 == 0 else 0)]
         row = gy // 4
         i, q = (gx + row % 2 * 3) % 6, gy % 4
         a = h((gx + row % 2 * 3) // 6, row, self.seed, 12)
@@ -183,91 +194,7 @@ class Ruin:
             sc.add(s, X, Y, Y + TILE)
 
 
-# ------------------------------------------------------------------------------------------------------------ floors
-
-def slabs(img, tiles, stone, seed=1, keep=0.8, worn=0.25, tone=2, moss=0.0):
-    """Worn flags over the ground: one lies where the tile under its middle is in `tiles` and its lot is under `keep`."""
-    H, W = img.shape[:2]
-    HIGH, WIDE = [10, 12, 10], [[14, 18, 12, 20], [18, 13, 17, 16], [12, 20, 15, 17]]
-    xs = [x for x, _ in tiles]; ys = [y for _, y in tiles]
-    x0, x1, y0, y1 = (min(xs) - 1) * TILE, (max(xs) + 2) * TILE, (min(ys) - 1) * TILE, (max(ys) + 2) * TILE
-
-    def at(x, y):
-        r = y % 32
-        j = 0 if r < 10 else 1 if r < 22 else 2
-        top = y - r + (0, 10, 22)[j]
-        u = x + j * 11 + (y // 32) * 23
-        k, v = u // 64, u % 64
-        for i, w in enumerate(WIDE[j]):
-            if v < w: break
-            v -= w
-        cx, cy = x - v + w // 2, top + HIGH[j] // 2
-        n = (k * 4 + i, y // 32 * 3 + j)
-        share = tiles.get((cx // TILE, cy // TILE), 0) if isinstance(tiles, dict) else 1.0 if (cx // TILE, cy // TILE) in tiles else 0
-        return n, v, y - top, w, HIGH[j], h(*n, seed, 1) < keep * share
-
-    for y in range(max(0, y0), min(H, y1)):
-        for x in range(max(0, x0), min(W, x1)):
-            n, i, r, w, hi, there = at(x, y)
-            if not there:
-                if y > 0 and at(x, y - 1)[5]: img[y, x] = img[y, x] * 0.62
-                elif x > 0 and at(x - 1, y)[5] or y > 1 and at(x, y - 2)[5]: img[y, x] = img[y, x] * 0.80
-                continue
-            lot = h(*n, seed, 2)
-            t = tone + (1 if lot > 0.66 else 0)
-            if i == w - 1 or r == hi - 1: t = 1
-            elif i == 0 or r == 0: t += 1
-            elif i == w - 2 or r == hi - 2: t -= 0
-            chip = h(*n, seed, 5)
-            if chip < 0.3 and ((i < 3 and r < 2 - i // 2) if chip < 0.15 else (i > w - 5 and r > hi - 4 + (w - 2 - i))):
-                img[y, x] = img[y, x] * 0.7
-                continue
-            if h(*n, seed, 3) < worn:
-                a = 3 + h(*n, seed, 4) * (w - 7) + r * (0.7 if lot > 0.4 else -0.5) + (1 if r > hi // 2 else 0)
-                if abs(i - a) < 0.55 and r < hi - 1: t = 1
-                elif abs(i - a - 1) < 0.55 and r < hi - 1: t += 1
-            c = stone[max(0, min(5, t))] * np.array([0.86, 0.86, 0.90])
-            if moss:
-                m = noise(x, y, 9, seed + 20) * 0.7 + noise(x, y, 4, seed + 21) * 0.3
-                if m > 1 - moss: c = MOSS[2 if h(x, y, 8) < 0.75 else 3] if m > 1.04 - moss else MOSS[1]
-            img[y, x] = c
-
-
 # ------------------------------------------------------------------------------------------------------------ what stands
-
-def column(stone=OLD, high=30, broken=False, moss=0.0, seed=0):
-    """A round column on a square foot, eleven across; its origin the middle of its foot. A broken one ends in a ragged round."""
-    s = Sheet(40, 64, 20, 50)
-    for y in range(-6, 1):                                        # its foot: the top of a square block, and its front
-        for x in range(-7, 8):
-            if y < -3: c = stone[5 if y == -6 or x == -7 else 3 if x == 7 else 4]
-            else: c = stone[{-3: 5, -2: 3, -1: 3, 0: 1}[y] - (1 if x > 5 and y < 0 else 0)]
-            s.put(x, y, c)
-    side = [2, 4, 5, 5, 4, 4, 3, 3, 2, 2, 1]
-    top = -high
-    for i, t in enumerate(side):
-        x = i - 5
-        rag = int(h(i // 2, seed, 21) * 6) if broken else 0
-        for y in range(top + rag, -5):
-            v = -y
-            q = t
-            if (v + 3) % 9 == 0: q = max(1, t - 2)                # the joint between two drums
-            elif (v + 3) % 9 == 8: q = min(6, t + 1)
-            if i in (3, 6) and (v + 3) % 9 not in (0, 8): q = max(1, q - 1)       # its flutes
-            s.put(x, y, stone[q])
-        if broken:
-            for k in range(3 if i in (0, 10) else 4): s.put(x, top + rag - k, stone[[4, 5, 5, 6][k] if i < 9 else 3])
-    if not broken:
-        for y in range(top - 5, top + 1):
-            wide = 7 if y < top - 1 else 6
-            for x in range(-wide, wide + 1):
-                c = [6, 5, 5, 4, 3, 1][y - top + 5]
-                if x == wide and y > top - 5: c = max(1, c - 1)
-                s.put(x, y, stone[c])
-    climb(s, moss, seed)
-    s.fill(-6, 7, -6, 1, 0, high)
-    return s
-
 
 def climb(s, moss, seed):
     """Moss on what faces up and on the shaded side of a thing."""
@@ -278,244 +205,8 @@ def climb(s, moss, seed):
         if n > 1 - moss * (1.35 if up else 0.85): s.rgb[Y, X] = MOSS[4 if up and h(X, Y) > 0.4 else 3 if h(X, Y, 2) > 0.7 else 2 if n > 1.05 - moss else 1]
 
 
-def fallen(stone=OLD, long=30, moss=0.0, seed=0):
-    """A drum or three of a column on its side; its origin the middle of where it lies."""
-    s = Sheet(64, 32, 32, 20)
-    side = [4, 5, 6, 5, 5, 4, 4, 3, 3, 2, 1]
-    a = -long // 2
-    for x in range(a, a + long):
-        i = x - a
-        rag = int(h(seed, 3) * 3) + (0 if i < long - 4 else i - long + 4)
-        for r, t in enumerate(side):
-            if i >= long - 3 and h(r // 2, seed, 22) < 0.5: continue
-            q = t
-            if (i + 4) % 10 == 0: q = max(1, t - 2)
-            elif (i + 4) % 10 == 1: q = min(6, t + 1)
-            s.put(x, r - 9, stone[q])
-    for j, row in enumerate([".344.", "34554", "45565", "45565", "45554", "45544", "44544", "34443", ".333.", "..2.."]):
-        for i, ch in enumerate(row):
-            if ch != ".": s.put(a - 2 + i, j - 9, stone[int(ch)])
-    s.put(a, -5, stone[2]); s.put(a + 1, -4, stone[2])
-    climb(s, moss, seed)
-    s.fill(a, a + long, -5, 2, 0, 8)
-    return s
-
-
-def rubble(stone=OLD, n=5, seed=0, moss=0.0):
-    """A few fallen blocks."""
-    s = Sheet(40, 32, 20, 22)
-    spots = sorted([(int((h(k, seed, 1) - 0.5) * 18), int((h(k, seed, 2) - 0.6) * 9), 4 + int(h(k, seed, 3) * 4), 3 + int(h(k, seed, 4) * 2.4)) for k in range(n)], key=lambda q: q[1])
-    for k, (x, y, w, hi) in enumerate(spots):
-        for r in range(hi + 2):
-            for i in range(w):
-                t = 5 if r < 2 else 3
-                if r == 0: t = 6 if i < w - 1 else 5
-                if r == 2: t = 4
-                if i == w - 1 and r > 1: t = 2
-                if r == hi + 1: t = 1
-                s.put(x + i, y - hi - 1 + r, stone[t])
-        s.fill(x, x + w, y - 2, y + 1, 0, hi)
-    climb(s, moss, seed)
-    return s
-
-
-HOOD = ["......5......", ".....566.....", "....55665....", "...5566654...", "...5544454...", "..554111454..", "..541111145..", "..541111143..", "..544111443..", "...5441443..."]
-
-
-def warden(stone=OLD, moss=0.2, seed=2, headless=False):
-    """A hooded watcher with both hands on a sword, cut from one stone, on its block. Its origin is the middle of its foot."""
-    s = Sheet(48, 72, 24, 58)
-    for y in range(-12, 1):
-        for x in range(-10, 11):
-            if y < -8: t = 6 if y == -12 or x == -10 else 3 if x == 10 else 4
-            else:
-                t = {-8: 5, -7: 3, -1: 2, 0: 1}.get(y, 3)
-                if x == -10 and t == 3: t = 4
-                if x == 10: t = max(1, t - 1)
-                if -6 <= y <= -2 and -7 <= x <= 7 and (y in (-6, -2) or x in (-7, 7)): t = 1 if y == -6 or x == -7 else 4
-            s.put(x, y, stone[t])
-    foot = -9
-    wide = [4, 6, 7, 8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 9, 9]                 # the cloak, from the shoulders down
-    fold = {-9: 3, -8: 4, -7: 5, -6: 5, -5: 4, -4: 3, -3: 4, -2: 4, -1: 3, 0: 3, 1: 3, 2: 4, 3: 3, 4: 2, 5: 3, 6: 3, 7: 2, 8: 2, 9: 1}
-    n = len(wide)
-    for k, w in enumerate(wide):
-        y = foot - n + 1 + k
-        for x in range(-w, w + 1):
-            t = fold[x] if k > 5 else (6 if k < 2 and x < 2 else 5 if x < 3 else 4 if x < 6 else 3)
-            if x == -w: t = 5
-            if x == w: t = 2
-            if k == n - 1: t = max(1, t - 1)
-            s.put(x, y, stone[t])
-    top = foot - n + 1
-    for side in (-1, 1):                                                              # his sleeves, down to the hilt
-        for k in range(7):
-            x = side * (7 - k)
-            y = top + 5 + k * 5 // 6
-            for q in range(4): s.put(x, y + q, stone[[5 if side < 0 else 4, 4 if side < 0 else 3, 3, 1][q]])
-    for y in range(top + 13, foot + 1):                                               # the blade
-        s.put(-2, y, stone[1]); s.put(-1, y, stone[6]); s.put(0, y, stone[5]); s.put(1, y, stone[3]); s.put(2, y, stone[1])
-    for x in range(-5, 6): s.put(x, top + 12, stone[6 if x < 3 else 5]); s.put(x, top + 13, stone[2] if abs(x) > 1 else stone[5])
-    for (x, y, t) in [(-2, 9, 5), (-1, 9, 6), (0, 9, 6), (1, 9, 5), (-2, 10, 5), (-1, 10, 5), (0, 10, 5), (1, 10, 4), (-2, 11, 3), (-1, 11, 4), (0, 11, 4), (1, 11, 3), (-1, 7, 6), (0, 7, 5), (-1, 8, 4), (0, 8, 3)]: s.put(x, top + y, stone[t])
-    if headless:
-        for x in range(-3, 4): s.put(x, top - 1 - (1 if h(x, seed, 7) > 0.5 else 0), stone[5]); s.put(x, top - 1, stone[4]); s.put(x, top, stone[5 if x < 2 else 4])
-    else:
-        for j, row in enumerate(HOOD):
-            for i, ch in enumerate(row):
-                if ch != ".": s.put(i - 6, top - 8 + j, stone[int(ch)])
-    climb(s, moss, seed)
-    s.fill(-9, 10, -9, 1, 0, 26)
-    return s
-
-
-def arch(stone=OLD, moss=0.3, seed=6, broken=True):
-    """A gateway three tiles across with room for two abreast under it; its origin the middle of the way, on the ground."""
-    s = Sheet(80, 72, 40, 62)
-    W, H, hole, spring = 24, 40, 14, 18
-    for y in range(-H - 6, 1):
-        for x in range(-W, W + 1):
-            up = -y
-            rx, ry = abs(x + 0.0) / hole, (up - spring) / 14
-            if up < spring and abs(x) <= hole or up >= spring and rx * rx + ry * ry <= 1: continue
-            if broken and up > H - 1 - max(0, (x - 9)) * 0.8 - (h(x // 6, 3, seed) * 4 if x > 5 else 0) + (7 if x < 5 else 0): continue
-            if up > H:                                                                # its top, seen from above
-                s.put(x, y, stone[6 if up == H + 6 or x == -W else 3 if x == W else 4 if (x + 60) % 11 else 2]); continue
-            r = np.sqrt(rx * rx + ry * ry) if up >= spring else 9
-            if r < 1.34:                                                              # the stones of the ring
-                a = np.arctan2(ry, x / hole)
-                k = int(a / np.pi * 9)
-                q = a / np.pi * 9 - k
-                t = 6 if k % 2 else 5
-                if q < 0.13: t = 2
-                elif r > 1.27: t = 1
-                elif r < 1.08: t = 1
-                s.put(x, y, stone[t]); continue
-            c, v = up // 6, up % 6
-            u = x + 60 + (c % 2) * 6
-            t = 4 + (1 if h(u // 12, c, seed) > 0.7 else 0)
-            if u % 12 == 11 or v == 0: t = 1
-            elif v == 5: t += 1
-            if x == -W or x == hole + 1: t = 6 if v else 3
-            if x == W or x == -hole - 1: t = 1
-            if up < 2: t = 1
-            s.put(x, y, stone[t])
-    climb(s, moss, seed)
-    for x0 in (-W, hole + 1): s.fill(x0, x0 + W - hole, -8, 1, 0, 30)
-    s.fill(-hole, hole, -6, 1, 22, 30)
-    return s
-
-
-def well(stone=OLD, moss=0.25, seed=3):
-    """A round well, its water low and dark."""
-    s = Sheet(48, 40, 24, 32)
-    for y in range(-24, 1):
-        for x in range(-13, 14):
-            a = (x / 13.4) ** 2
-            top, inner = a + ((y + 16) / 7.4) ** 2, (x / 9.6) ** 2 + ((y + 16) / 4.9) ** 2
-            foot = -7 + 7.4 * np.sqrt(max(0, 1 - a))
-            if inner <= 1:
-                t = hexc("#0f1a2c") if y > -15 - (x / 9.6) ** 2 * 2 else stone[1 if y < -18 else 0]
-                if y == -13 and -4 < x < 2: t = hexc("#4b9ac0")
-                if y == -14 and 1 < x < 5: t = hexc("#2a5f86")
-                s.put(x, y, t)
-            elif top <= 1:
-                k = int((np.arctan2((y + 16) / 7.4, x / 13.4) + np.pi) / np.pi * 7)
-                q = (np.arctan2((y + 16) / 7.4, x / 13.4) + np.pi) / np.pi * 7 - k
-                s.put(x, y, stone[2 if q < 0.14 else 6 if y < -19 and x < 6 else 5 if (k % 3) else 4])
-            elif y > -16 and y <= foot and x * x < 13.4 ** 2:
-                v = int(foot - y)
-                u = int(np.arcsin(max(-1, min(1, x / 13.4))) * 9 + 40) + (v // 4 % 2) * 3
-                t = 4 if x < -5 else 3 if x < 6 else 2
-                if v % 4 == 3 or u % 6 == 0: t = 1
-                elif v % 4 == 2: t += 1
-                s.put(x, y, stone[t])
-    climb(s, moss, seed)
-    s.fill(-11, 12, -10, -1, 0, 9)
-    return s
-
-
-def chest(open_=False, wood=OAK, metal=BRONZE):
-    """An old chest bound in bronze, sixteen across."""
-    s = Sheet(32, 40, 16, 30)
-    band = (-6, -5, 4, 5)
-    def plank(x, r, base): return base - (1 if (x + (r // 2) * 5) % 9 == 0 else 0)
-    if open_:
-        for r in range(7):                                       # the lid, thrown back
-            for x in range(-7, 8):
-                if r == 0 and abs(x) > 6: continue
-                s.put(x, -19 + r, metal[3 if r else 4] if x in band else wood[1 if 1 < r < 6 and abs(x) < 6 else 3 if r > 1 else 4])
-        for r in range(4):                                       # what lies in it
-            for x in range(-6, 7):
-                n = h(x, r, 61)
-                s.put(x, -12 + r, GOLD[4 if n > 0.86 else 3 if n > 0.5 else 2 if n > 0.2 else 1] if r > 0 or 0.3 < h(x // 2, 5, 61) else wood[0])
-    else:
-        for r in range(6):
-            for x in range(-7, 8):
-                if r == 0 and abs(x) > 6: continue
-                t = [5, 4, 4, 3, 3, 1][r]
-                c = metal[[4, 4, 3, 3, 2, 1][r]] if x in band else wood[max(0, plank(x, r, t))]
-                if x == 7: c = c * 0.8
-                s.put(x, -14 + r, c)
-    for r in range(9):
-        for x in range(-7, 8):
-            t = [4, 3, 3, 2, 3, 3, 3, 2, 1][r]
-            c = metal[[3, 3, 2, 2, 2, 2, 2, 1, 1][r]] if x in band or r == 0 else wood[max(0, plank(x, r, t))]
-            if x == 7: c = c * 0.78
-            if x == -7 and x not in band and 0 < r < 8: c = wood[4]
-            s.put(x, -8 + r, c)
-    for (x, y, t) in [(-1, -9, 4), (0, -9, 4), (1, -9, 3), (-1, -8, 4), (0, -8, 1), (1, -8, 3), (-1, -7, 3), (0, -7, 1), (1, -7, 2), (-1, -6, 2), (0, -6, 2), (1, -6, 1)]:
-        if not open_ or y > -9: s.put(x, y, metal[t + (1 if t == 4 else 0)])
-    s.fill(-7, 8, -6, 1, 0, 11)
-    return s
-
-
-def pot(kind=0, seed=0):
-    """A clay pot of three shapes; it breaks at a blow."""
-    shapes = [([3, 2, 3, 4, 5, 5, 5, 4, 3], 2), ([2, 2, 2, 3, 4, 4, 4, 4, 3, 2], 5), ([3, 3, 4, 5, 5, 4, 4, 3], 3)]
-    half, band = shapes[kind % 3]
-    s = Sheet(24, 24, 12, 18)
-    n = len(half)
-    for r, w in enumerate(half):
-        for x in range(-w, w + 1):
-            a = x / max(1, w)
-            t = 4 if -0.75 < a < -0.15 else 3 if a < 0.35 else 2
-            if r == 0: t = 5 if abs(x) < w else 3
-            if r == 1: t -= 1
-            if r == n - 1 or a > 0.8: t = 1
-            if a <= -0.9 and r > 1: t = 3
-            c = CLAY[t]
-            if r == band: c = PAPER[3 if a < 0.3 else 1] if (x + r) % 3 else CLAY[1]
-            s.put(x, r - n + 1, c)
-    for x in range(-half[0] + 1, half[0]): s.put(x, -n + 1, CLAY[0])
-    for x in range(-half[0], half[0] + 1): s.put(x, -n, CLAY[5 if x < 1 else 4])
-    s.fill(-4, 5, -4, 1, 0, 8)
-    return s
-
-
 FLAMES = [["....y....", "...yY....", "..yYYy.y.", ".oyYWYyo.", ".oYWWYyo.", "royYWYyor", ".royyyor."],
           ["...y.....", "...Yy.y..", ".y.YYyy..", ".oyYWYyo.", ".oyWWYyo.", "royYWYyor", ".royyyor."]]
-
-
-def brazier(fire=FIRE, frame=0, stone=OLD, low=False):
-    """A bowl of iron on a foot of stone; its flame is apart, since it is drawn after the light. Gives both."""
-    s, g = Sheet(32, 40, 16, 30), Sheet(32, 40, 16, 30)
-    m = IRON
-    for j, row in enumerate(["3444444443321", "2333333332211", ".12333322211.", "..112222111.."]):
-        for i, ch in enumerate(row):
-            if ch != ".": s.put(i - 6, j - 12, m[int(ch)])
-    for x in range(-5, 6): s.put(x, -13, m[0] if abs(x) < 5 else m[2])
-    for y in range(-8, 1):
-        w = 2 if y < -3 else 4 if y < -1 else 5
-        for x in range(-w, w + 1):
-            t = 5 if x == -w else 2 if x >= w - 1 else 4 if x < 0 else 3
-            if y in (-3, -1): t = min(6, t + 1)
-            if y == 0: t = 1
-            s.put(x, y, stone[t])
-    if low:
-        for (x, ch) in zip(range(-4, 5), "rooOyOoor"): g.put(x, -14 + (abs(x) > 2), fire[ch])
-        for x in range(-4, 5): g.put(x, -13, fire["r" if (x + frame) % 3 else "o"])
-    else: g.rows(-4, -20, FLAMES[frame % 2], fire)
-    s.fill(-4, 5, -4, 1, 0, 12)
-    return s, g
 
 
 def banner(seed=0, colours=CLOTH, mark=GOLD):
@@ -591,19 +282,6 @@ def camp():
     return bed, pack, ash
 
 
-def plinth(stone=OLD, moss=0.1, seed=4):
-    """A low block to lay a thing on."""
-    s = Sheet(32, 32, 16, 24)
-    for y in range(-14, 1):
-        for x in range(-7, 8):
-            if y < -7: t = 6 if y == -14 or x == -7 else 3 if x == 7 else 5 if y == -8 else 4
-            else: t = {-7: 2, 0: 1, -1: 2}.get(y, 4 if x == -7 else 2 if x == 7 else 3)
-            s.put(x, y, stone[t])
-    climb(s, moss, seed)
-    s.fill(-7, 8, -7, 1, 0, 8)
-    return s
-
-
 def torn_map():
     """The torn map as a thing of the game, fifteen across: a route in ink, a red cross at the torn edge."""
     s = Sheet(24, 24, 12, 16)
@@ -614,126 +292,3 @@ def torn_map():
             if ch == ".": continue
             s.put(i - 5, j - 9, ink.get(ch, PAPER[int(ch)] if ch.isdigit() else PAPER[3]))
     return s
-
-
-# ------------------------------------------------------------------------------------------------------------ the light
-
-def light_field(H, W, lights, solid, ambient):
-    """The light on the floor of a cave: each light (x, y, reach in tiles, colour, strength) falls round what is solid (tiles), and walls take the light beside them."""
-    q = 4
-    h_, w_ = H // q, W // q
-    cy, cx = np.mgrid[0:h_, 0:w_]
-    px, py = cx * q + q / 2, cy * q + q / 2
-    block = np.zeros((H // TILE + 1, W // TILE + 1), dtype=bool)
-    for (x, y) in solid:
-        if 0 <= y < block.shape[0] and 0 <= x < block.shape[1]: block[y, x] = True
-    wall = block[(py // TILE).astype(int), (px // TILE).astype(int)]
-    total = np.zeros((h_, w_, 3))
-    for (lx, ly, reach, colour, strength) in lights:
-        d = np.hypot(px - lx, py - ly) / (reach * TILE)
-        see = np.ones((h_, w_))
-        near = d < 1
-        for k in range(1, 24):
-            t = k / 24
-            sx, sy = ((lx + (px - lx) * t) // TILE).astype(int), ((ly + (py - ly) * t) // TILE).astype(int)
-            sx, sy = np.clip(sx, 0, block.shape[1] - 1), np.clip(sy, 0, block.shape[0] - 1)
-            own = (sx == (px // TILE).astype(int)) & (sy == (py // TILE).astype(int))
-            see[near & block[sy, sx] & ~own] = 0
-        f = np.clip(1 - d, 0, 1)
-        total += (f ** 1.25 * see * strength)[..., None] * np.array(colour)
-    # soften, and let walls take what the floor beside them has
-    def blur(a, n=2):
-        for _ in range(n):
-            p = np.pad(a, ((1, 1), (1, 1), (0, 0)), mode="edge")
-            a = (p[1:-1, 1:-1] * 2 + p[:-2, 1:-1] + p[2:, 1:-1] + p[1:-1, :-2] + p[1:-1, 2:]) / 6
-        return a
-    floor = np.where(wall[..., None], 0, total)
-    spread = floor.copy()
-    for _ in range(5):
-        p = np.pad(spread, ((1, 1), (1, 1), (0, 0)), mode="edge")
-        spread = np.maximum(spread, 0.90 * np.maximum.reduce([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]]))
-    total = blur(np.where(wall[..., None], spread, total), 3)
-    big = np.asarray(Image.fromarray((np.clip(total / 2, 0, 1) * 255).astype(np.uint8)).resize((w_ * q, h_ * q), Image.BILINEAR)).astype(float) / 255 * 2
-    full = np.zeros((H, W, 3))
-    full[:h_ * q, :w_ * q] = big
-    most = full.max(axis=2, keepdims=True)
-    full = full * np.where(most > 0.9, (0.9 + 0.32 * (1 - np.exp(-(most - 0.9) / 0.5))) / np.maximum(most, 1e-6), 1)
-    return np.array(ambient) + full
-
-
-def halo(img, x, y, r, colour, strength=0.5):
-    """A glow in the air round a flame."""
-    H, W = img.shape[:2]
-    yy, xx = np.mgrid[0:H, 0:W]
-    d = np.clip(1 - np.hypot(xx - x, yy - y) / r, 0, 1) ** 2
-    img += d[..., None] * np.array(colour) * 255 * strength
-
-
-WARM, COLD = (1.18, 0.82, 0.50), (0.42, 1.02, 0.92)
-
-
-class Place:
-    """A cave the game painted, with things standing in it, and its lights."""
-
-    def __init__(self, stage):
-        base = np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", stage + ".png")).convert("RGB")).astype(float)[8:]
-        self.map = open(os.path.join(HERE, "stages", stage + ".txt")).read().split()
-        self.sc = Scene(len(self.map[0]), len(self.map))
-        self.sc.img[:] = base[:self.sc.h, :self.sc.w]
-        self.solid = {(x, y) for y, row in enumerate(self.map) for x, c in enumerate(row) if c in "ekb#"}
-        self.lights, self.glows, self.halos = [], [], []
-        self.foot, self.kept, self.floor_glow = {}, [], None        # where each thing is lit from; what shines in the floor itself
-
-    def ruin(self, r):
-        r.add(self.sc)
-        self.solid |= {t for t, z in r.t.items() if z >= 14}
-
-    def put(self, sheet, x, y, line=None, order=1, shadow=True, on=None):
-        """A thing with its foot at (x, y) in tiles. It is lit whole by the floor at its foot, as the game lights what stands (or at `on`)."""
-        X, Y = int(round(x * TILE)), int(round(y * TILE))
-        self.foot[id(sheet)] = (int(on[0] * TILE), int(on[1] * TILE)) if on else (X, (Y if line is None else int(line)) + 3)
-        self.kept.append(sheet)
-        self.sc.add(sheet, X, Y, Y + 1 if line is None else line, order=order, shadow=shadow)
-        return X, Y
-
-    def light(self, x, y, reach, colour, strength=1.0, halo_=None):
-        self.lights.append((x * TILE, y * TILE, reach, colour, strength))
-        if halo_: self.halos.append((x * TILE, y * TILE - halo_, 26, colour))
-
-    def fire(self, x, y, fire=FIRE, colour=WARM, frame=0, stone=OLD, low=False, reach=7.0, strength=1.0):
-        s, g = brazier(fire, frame, stone, low)
-        X, Y = self.put(s, x, y)
-        self.glows.append((g, X, Y, Y + 1))
-        self.light(x, y, reach, colour, strength, 15)
-
-    def torch(self, x, y, reach=7.5):
-        X, Y = self.put(torch(), x, y, shadow=True)
-        self.light(x, y, reach, WARM, 1.0, 12)
-        self.glows.append((torch(), X, Y, Y + 1, -10))
-
-    def draw(self, ambient=(0.13, 0.13, 0.21), dim=1.0):
-        sc = self.sc
-        field = light_field(sc.h, sc.w, self.lights, self.solid, ambient)
-        shade = sc.shadow()
-        img, tone = sc.img.copy(), field.copy()
-        img[shade] *= 0.70
-        if self.floor_glow:
-            g, X, Y = self.floor_glow
-            for yy, xx in zip(*np.nonzero(g.on)): img[yy - g.oy + Y, xx - g.ox + X], tone[yy - g.oy + Y, xx - g.ox + X] = g.rgb[yy, xx], 1
-        for (_, _, _, sheet, x, y) in sorted(sc.things, key=lambda t: t[:3]):
-            at = self.foot.get(id(sheet))
-            own = field[max(0, min(sc.h - 1, at[1])), max(0, min(sc.w - 1, at[0]))] if at else None
-            for Y, X in zip(*np.nonzero(sheet.on)):
-                sx, sy = X - sheet.ox + x, Y - sheet.oy + y
-                if 0 <= sx < sc.w and 0 <= sy < sc.h:
-                    img[sy, sx] = sheet.rgb[Y, X]
-                    tone[sy, sx] = own if own is not None else field[sy, sx]
-        img = img * tone * dim
-        for glow in self.glows:
-            g, X, Y = glow[:3]
-            low = glow[4] if len(glow) > 4 else 99
-            for yy, xx in zip(*np.nonzero(g.on)):
-                sx, sy = xx - g.ox + X, yy - g.oy + Y
-                if yy - g.oy < low and 0 <= sx < img.shape[1] and 0 <= sy < img.shape[0]: img[sy, sx] = g.rgb[yy, xx]
-        for (x, y, r, c) in self.halos: halo(img, x, y, r, c, 0.16)
-        return img

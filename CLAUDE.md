@@ -55,7 +55,8 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   Worlds of another version are refused (0050, which changes 0024's newer worlds).
 - **`docs/art/style.md` is how the game is to look**, from the owner's reference pictures, and
   **`docs/art/process.md` is how its art is made**: in rounds, in the art lab. **`docs/art/walls.md`** is what
-  the references show of walls, picture by picture, and what is drawn in each case.
+  the references show of walls, picture by picture, and what is drawn in each case. **`docs/art/view.md`** is how anything that
+  stands is seen: from high up, its top 0.8 as deep as it is wide, on whole tiles. Read it before drawing one.
 - The game has no name yet. Until the owner names it, the window, the executable and the data folder are
   called `sandbox`. (The repository is called DungeonCrawler; that is not yet the game's name.)
 

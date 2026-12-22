@@ -50,6 +50,21 @@ public static class StageShots
         }
     }
 
+    /// <summary>Things of the game as they are drawn, for a mock-up to stand among its own (`sprites/name.originX.originY.png`, and what glows of them).</summary>
+    [Test]
+    public static void ThingsMockUpsStandAmong()
+    {
+        var art = new ArtLibrary();
+        foreach ((string name, ushort kind, int designs) in new[] { ("glowcap", Tiles.Glowcap, 4), ("torch", Tiles.Torch, 1), ("fern", Tiles.Fern, 3), ("boulder", Tiles.Boulder, 4), ("workbench", Tiles.Workbench, 1) })
+            for (int i = 0; i < designs; i++)
+            {
+                Picture picture = art.Object(kind, ObjectArt.PictureAt(kind, i * 3, i * 7, 0));
+                Repo.SaveShot($"sprites/{name}-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
+                if (picture.Glow is { } glow) Repo.SaveShot($"sprites/{name}-{i}-glow.{picture.OriginX}.{picture.OriginY}.png", glow);
+            }
+        Check.That(File.Exists(Repo.PathOf("build", "shots", "sprites")) || Directory.Exists(Repo.PathOf("build", "shots", "sprites")), "The things are painted.");
+    }
+
     [Test]
     public static void TheRoomsMockUpsAreStagedIn()
     {
