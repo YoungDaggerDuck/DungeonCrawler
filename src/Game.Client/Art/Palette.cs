@@ -108,8 +108,8 @@ public static class Palette
     public static readonly Rgba[] Walnut = Ramp("#22131a", "#3f2524", "#57352c", "#6f4736", "#875b42", "#a07352", "#bd936a");
     public static readonly Rgba[] Beam = Ramp("#2a1620", "#4b2a28", "#734429", "#9a6330", "#c0853f", "#dcaa5c", "#f4d592");
 
-    /// <summary>The same oak along the top of a wall, a quarter darker (decision 0119, the owner's word), its lights still warm.</summary>
-    public static readonly Rgba[] BeamTop = Ramp("#24131c", "#3e2223", "#5e3624", "#7c4c28", "#9c6632", "#b98544", "#e0b870");
+    /// <summary>The same oak along the top of a wall, an eighth darker (decision 0119, the owner's word), its lights still warm.</summary>
+    public static readonly Rgba[] BeamTop = Ramp("#27151e", "#452626", "#693d27", "#8b582c", "#ae7639", "#cb9850", "#eac781");
     public static readonly Rgba[] Castle = Ramp("#1f1d30", "#37384f", "#525a74", "#737e97", "#98a4b6", "#bfc9d1", "#e6ebe6");
     public static readonly Rgba[] Rubblestone = Ramp("#28232c", "#47403f", "#6a6158", "#8f8474", "#b3a78f", "#d2c8ac", "#ece5cc");
         public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");

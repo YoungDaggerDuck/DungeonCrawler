@@ -169,3 +169,4 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   meanwhile; theirs to pick. A top that is another colour (3 and 7: the face's timber too) or hangs over the front (2, 8, 9, 10) is a little more than two functions.
 - 19:32: the owner picks 1: "Big beams pegged - but darken it a bit more". Built: the top a quarter darker (`Palette.BeamTop`), the front as it was. The
   ruins and the temple are next.
+- 19:36: "A little too dark now": an eighth darker than the front instead of a quarter, halfway between the two they had seen.

@@ -36,8 +36,8 @@ class Piece:
         self.lip, self.shaded, self.lane = lip, shaded, lane    # its last row over a face; its first in the shade of a piece over it; which wall it is
 
 
-# The big beams, the owner's pick: "but darken it a bit more". A quarter darker than the front, whose lip keeps its own light.
-BEAM = ramp("#24131c", "#3e2223", "#5e3624", "#7c4c28", "#9c6632", "#b98544", "#e0b870")
+# The big beams, the owner's pick: "but darken it a bit more", then "a little too dark now". An eighth darker than the front, whose lip keeps its own light.
+BEAM = ramp("#27151e", "#452626", "#693d27", "#8b582c", "#ae7639", "#cb9850", "#eac781")
 
 
 def joint(p, every=48, off=24):
