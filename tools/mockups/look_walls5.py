@@ -36,25 +36,21 @@ class Piece:
         self.lip, self.shaded, self.lane = lip, shaded, lane    # its last row over a face; its first in the shade of a piece over it; which wall it is
 
 
-# The big beams, the owner's pick: "but darken it a bit more", then "a little too dark now". An eighth darker than the front, whose lip keeps its own light.
-BEAM = ramp("#27151e", "#452626", "#693d27", "#8b582c", "#ae7639", "#cb9850", "#eac781")
-
-
 def joint(p, every=48, off=24):
     return (p.u + (0 if p.across else p.v // 8 * off)) % every
 
 
 def beams(p):
     if p.lip: return OAK[6]
-    if p.shaded: return BEAM[2]
-    if p.west: return BEAM[5]
-    if p.east: return BEAM[2]
+    if p.shaded: return OAK[2]
+    if p.west: return OAK[5]
+    if p.east: return OAK[2]
     b, j = p.v % 8, joint(p)
-    if b == 7: return BEAM[1 if p.across or p.v < 8 else 2]
-    if j == 0: return BEAM[1]
-    if (b, j) in ((3, 4), (3, 43)): return BEAM[6]
-    if (b, j) in ((4, 5), (4, 44)): return BEAM[1]
-    return BEAM[[5, 4, 3, 3, 3, 3, 2 if p.across else 3][b]]
+    if b == 7: return OAK[1 if p.across or p.v < 8 else 2]
+    if j == 0: return OAK[1]
+    if (b, j) in ((3, 4), (3, 43)): return OAK[6]
+    if (b, j) in ((4, 5), (4, 44)): return OAK[1]
+    return OAK[[5, 4, 3, 3, 3, 3, 2 if p.across else 3][b]]
 
 
 def logs(p):

@@ -170,3 +170,5 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - 19:32: the owner picks 1: "Big beams pegged - but darken it a bit more". Built: the top a quarter darker (`Palette.BeamTop`), the front as it was. The
   ruins and the temple are next.
 - 19:36: "A little too dark now": an eighth darker than the front instead of a quarter, halfway between the two they had seen.
+- 19:40: "Actually back to first! Then proceed with next tasks": the beams are the front's own oak again. The ruins are being drawn
+  (`places.py`, `look_ruins.py`), then the temple.

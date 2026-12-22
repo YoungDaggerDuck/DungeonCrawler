@@ -657,7 +657,7 @@ files that show them. A new pattern is written into it in the same pull request.
   - **A built wall (`TileKind.Built`) is a block like any other but is not rock**: ask `TerrainPainter.RockLook` for the rock
     round a place, never the look of any wall. It has no `Under`, no rubble, and its top is lit whole
     (`LightField.LightBuilt`), never black. A timbered wall's top is whole beams half a tile broad (decision 0119: `BeamAcross`, `BeamDown`): one where it
-    runs across, two where it runs down, no grain, in tones of their own darker than the front (`BuiltLook.Top`). Its top is 8 across and 16 down, the owner's choice after seeing it even. **What is built is as high as the game's own blocks**: a tile high is a face of
+    runs across, two where it runs down, no grain, the front's own oak (darker tones were tried and taken back). Its top is 8 across and 16 down, the owner's choice after seeing it even. **What is built is as high as the game's own blocks**: a tile high is a face of
     16 pixels under 8 of top, a fence 12 to 13; `look_fences2.py`'s `angle.png` sets a new one beside them.
   - **A door is two kinds of tile, shut and open** (decision 0117: `TileKind.Opens`, `Shuts`; `Tiles.IsShut`, `OpenOf`, `ShutOf`, `IsDoor`), and
     `Game.Sim`'s `Doors` turns one into the other before the player moves: which are open is found from the tiles and never saved. What asks

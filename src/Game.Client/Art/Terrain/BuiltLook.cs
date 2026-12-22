@@ -13,9 +13,6 @@ public sealed record BuiltLook
     /// <summary>The beams that lie along its top and stand at its ends; none for a wall of stone alone.</summary>
     public Rgba[]? Timber { get; init; }
 
-    /// <summary>The tones of the beams along its top, darker than those of its front so that its front edge stands out.</summary>
-    public Rgba[]? Top { get; init; }
-
     public required string[] Face { get; init; }
 
     /// <summary>The colour of its face at a place along it, counted in pixels of the world, and a row down from its top.</summary>

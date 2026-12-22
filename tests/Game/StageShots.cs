@@ -5,6 +5,7 @@ using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
 using Game.Content;
+using Game.Gen;
 using Game.Rendering;
 using Game.Worlds;
 
@@ -29,6 +30,24 @@ public static class StageShots
         PixelCanvas picture = Overview.Paint(world, art, 0, 0, 8, 7);
         Repo.SaveShot($"stages/{name}.png", picture);
         Check.That(picture.Width == 8 * World.TS && picture.Height == 7 * World.TS + Look.TopRise, $"The stage '{name}' is painted.");
+    }
+
+    /// <summary>The larger rooms, written as text maps beside the mock-ups that stand in them (tools/mockups/stages/): `look_ruins.py`, `look_temple.py`.</summary>
+    [Test]
+    public static void TheCavesPlacesAreStagedIn()
+    {
+        var art = new ArtLibrary();
+        foreach (string file in Directory.GetFiles(Path.Combine(Repo.Root, "tools", "mockups", "stages"), "*.txt").Order(StringComparer.Ordinal))
+        {
+            // Its edge runs on for a few tiles, so that rock at the edge of the picture is rock beyond it too.
+            string[] rows = File.ReadAllLines(file);
+            const int past = 4;
+            string[] wide = [.. rows.Select(row => new string(row[0], past) + row + new string(row[^1], past))];
+            World world = new TextMap([.. Enumerable.Repeat(wide[0], past), .. wide, .. Enumerable.Repeat(wide[^1], past)]).ToWorld();
+            PixelCanvas picture = Overview.Paint(world, art, past, past, rows[0].Length, rows.Length);
+            Repo.SaveShot($"stages/{Path.GetFileNameWithoutExtension(file)}.png", picture);
+            Check.That(picture.Width == rows[0].Length * World.TS, $"The cave '{file}' is painted.");
+        }
     }
 
     [Test]

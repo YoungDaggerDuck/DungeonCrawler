@@ -19,9 +19,8 @@ The timbered top was planks four pixels wide with broken grain inside a rim of t
   beam across lies over the ends of those that run down, and shades them; where two meet end to end is a joint with a peg either side. Nothing
   else is on them.
 - It was built without waiting for the owner to pick, since they had asked to move on. They then asked for ten to choose from
-  (`tools/mockups/look_walls5.py`) and picked it, the first: "Big beams pegged - but darken it a bit more".
-- **The top is an eighth darker than the front** (`Palette.BeamTop`, `BuiltLook.Top`), but for the lip over the face, which keeps the front's own light:
-  the beams stand off from a wooden floor, and the edge shows how high the wall is. (A quarter was "a little too dark".)
+  (`tools/mockups/look_walls5.py`) and picked it, the first: "Big beams pegged - but darken it a bit more". The top was a quarter darker than the front for a while
+  ("a little too dark now"), then an eighth, then as it had been at first ("Actually back to first!"): **the top is the front's own oak**.
 
 ## Consequences
 

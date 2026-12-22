@@ -409,7 +409,7 @@ public static class TerrainLooks
         }
         foreach (var (kind, look) in walls) wallById[kind] = look;
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
-        wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Top = Palette.BeamTop, Face = BuiltTextures.TimberFace });
+        wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         foreach (var (kind, look) in floors) floorById[kind] = look;
         for (int i = 0; i < textureById.Length; i++) textureById[i] = materialById[i];
         // Grass strewn with fallen petals is the grass itself under them (review 1, S6).
