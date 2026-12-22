@@ -20,9 +20,9 @@ public static partial class ObjectArt
     /// The shadow a picture casts, in the trees' shade green with an alpha for each pixel: a canvas whose top-left corner is
     /// the picture's, reaching past its right and lower edges as far as the shadow falls. Each column's foot is its lowest
     /// pixel; a pixel at height h over it falls to (x + 0.6 h, foot + 1 + 0.32 h). With a reach, only the pixels so high
-    /// over the foot or lower cast: tall grass, which the light passes through.
+    /// over the foot or lower cast: tall grass, which the light passes through. On stone the shade is plum, not green (`tone`).
     /// </summary>
-    public static PixelCanvas Cast(PixelCanvas picture, int reach = 0)
+    public static PixelCanvas Cast(PixelCanvas picture, int reach = 0, Rgba? tone = null)
     {
         int w = picture.Width, h = picture.Height;
         int tallest = 0;
@@ -98,7 +98,7 @@ public static partial class ObjectArt
                         int nx = x + dx, ny = y + dy;
                         if (nx >= 0 && ny >= 0 && nx < cw && ny < ch && deep[ny * cw + nx]) nearFoot = true;
                     }
-                canvas.SetPixel(x, y, ArtLibrary.ShadeGreen.WithAlpha(edge ? CastEdge : nearFoot ? CastDeep : CastLight));
+                canvas.SetPixel(x, y, (tone ?? ArtLibrary.ShadeGreen).WithAlpha(edge ? CastEdge : nearFoot ? CastDeep : CastLight));
             }
         return canvas;
     }

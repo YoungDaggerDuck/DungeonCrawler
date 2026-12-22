@@ -108,7 +108,8 @@ public static class Letters
     static (ushort Ground, ushort Wall, ushort Object) Own(StructureLetter own, BiomeRule? biome, ushort floor)
     {
         ushort wall = own.Wall.Length == 0 ? Tiles.None : Part(own.Wall, biome, floor).Wall;
-        ushort ground = wall != Tiles.None ? Tiles.Named(Tiles.Of(wall).Under)!.Id : Part(own.Ground.Length == 0 ? "G" : own.Ground, biome, floor).Ground;
+        // Rock stands on ground of its own; a wall that is built, on what the letter says (decision 0120).
+        ushort ground = wall != Tiles.None && !Tiles.Of(wall).Built ? Tiles.Named(Tiles.Of(wall).Under)!.Id : Part(own.Ground.Length == 0 ? "G" : own.Ground, biome, floor).Ground;
         ushort obj = own.Object.Length == 0 ? Tiles.None : Part(own.Object, biome, floor).Object;
         return (ground, wall, obj);
     }

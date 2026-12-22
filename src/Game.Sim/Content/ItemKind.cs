@@ -46,4 +46,10 @@ public sealed record ItemKind
 
     /// <summary>Worn, how much it takes off what hits the player (engine guide §8.5: base − 0.75 × armour, never under a quarter).</summary>
     public int Armour { get; init; }
+
+    /// <summary>Worn, how much further the light its wearer carries reaches, in tiles (LightKind.Carried).</summary>
+    public double Light { get; init; }
+
+    /// <summary>For an offering: the object it is laid on, by the tile's name (decision 0122). "" for all else.</summary>
+    public string Offered { get; init; } = "";
 }

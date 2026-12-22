@@ -1,0 +1,62 @@
+// What a frame shows of the temple beside its tiles (decisions 0120 to 0122), as the renderer needs it: how brightly what is in its floor burns, how much of the light is left while the waking stone drinks
+// it, the shade under a hand that is about to fall, the tiles that are about to rise, and what flies about when stone breaks. Scene.Temple.cs fills it each frame from the session; WorldRenderer.Temple.cs draws it.
+// With no stone awake it says of everything that it is as it always is.
+
+using Engine;
+using Engine.Graphics;
+using Game.Content;
+using Game.Sim;
+
+namespace Game.Rendering;
+
+public sealed class TempleView
+{
+    /// <summary>A square of shade on the ground, in art pixels, and how dark it is.</summary>
+    public readonly record struct Shade(double X, double Y, int Wide, int High, double Strength);
+
+    /// <summary>A tile that is about to rise, and how near it is to it, from 0 to 1.</summary>
+    public readonly record struct Warning(int X, int Y, double Near);
+
+    public List<Shade> Shades { get; } = [];
+    public List<Warning> Warned { get; } = [];
+
+    /// <summary>What is in the air: chips, dust, moss, petals.</summary>
+    public Dust Dust { get; } = new();
+
+    /// <summary>How much of the day there is, from 0 to 1, and how much of all light the stone has drunk.</summary>
+    public double Day { get; set; } = 1;
+    public double Dark { get; set; }
+
+    /// <summary>How brightly the light runs in the channels.</summary>
+    public double Runs { get; set; } = 1;
+
+    /// <summary>A flash over everything, from 0 to 1: the mask breaking.</summary>
+    public double Flash { get; set; }
+
+    /// <summary>The stone's own tile, and how brightly each sign of its lock burns; nothing while none is awake or stirring.</summary>
+    public (int X, int Y)? Home { get; set; }
+    public double[] Signs { get; } = new double[Waking.Ring.Length];
+
+    /// <summary>The torch it is drinking, and how much of it is left.</summary>
+    public (int X, int Y, double Left)? Drunk { get; set; }
+
+    /// <summary>True while the light it drinks takes torches with it: before they have gone out.</summary>
+    public bool TakesFire { get; set; }
+
+    /// <summary>How brightly what is in a tile's floor burns: a sign of the lock, or the light in a channel.</summary>
+    public double Floor(int x, int y, bool sign)
+    {
+        if (!sign) return Runs;
+        if (Home is not { } home) return 0;
+        for (int k = 0; k < Signs.Length; k++)
+            if (home.X + Waking.Ring[k].X == x && home.Y + Waking.Ring[k].Y == y) return Signs[k];
+        return 0;
+    }
+
+    /// <summary>How strongly something that gives light does so now: less as the stone drinks it, but for a fire set down in its dark.</summary>
+    public double Source(int x, int y, ushort kind)
+    {
+        if (Drunk is { } drunk && drunk.X == x && drunk.Y == y) return drunk.Left;
+        return Tiles.IsFire[kind] && !TakesFire ? 1 : 1 - Dark;
+    }
+}

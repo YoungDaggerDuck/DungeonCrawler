@@ -76,8 +76,9 @@ public static class SoundTests
             for (int i = 0; i < sound.Takes.Count; i++)
             {
                 Tape t = sound.Takes[i];
-                // A sound a place gives of itself is a swell, and may be a little longer (decision 0075).
-                double longest = Ambience.Names.Contains(sound.Name) ? 3 : 2.5;
+                // A sound a place gives of itself is a swell, and may be a little longer (decision 0075); and what there is one take of, one at a time, is a moment that
+                // comes once (a great stone waking, decision 0122), and may ring out.
+                double longest = Ambience.Names.Contains(sound.Name) ? 3 : sound is { Most: 1, Takes.Count: 1 } ? 4.5 : 2.5;
                 Check.That(t.Length > 100 && t.Seconds <= longest, $"Take {i} of \"{sound.Name}\" is a sound, and a short one ({t.Seconds:F2} s, {longest} at most).");
                 Check.That(t[0] == 0 && t[t.Length - 1] == 0, $"Take {i} of \"{sound.Name}\" starts and ends in silence.");
                 double peak = Levels.ToDb(t.PeakLevel());

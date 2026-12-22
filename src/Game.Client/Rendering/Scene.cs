@@ -3,7 +3,8 @@
 // object of logic, which the session owns, and what is drawn of it is made here, by looking.
 //
 // Everything that moves is drawn between where it was a tick ago and where it is now, by how far the frame is
-// from the last tick to the next (§7). The player's figure is Scene.Player.cs, and the slimes are Scene.Slimes.cs.
+// from the last tick to the next (§7). The player's figure is Scene.Player.cs, the slimes are Scene.Slimes.cs, and the stone that wakes in a
+// temple is Scene.Temple.cs.
 
 using Engine;
 using Engine.Graphics;
@@ -20,6 +21,9 @@ public sealed partial class Scene(ArtLibrary art)
     public List<Mover> Movers { get; } = [];
     public List<MovingLight> Lights { get; } = [];
     public List<Mark> Marks { get; } = [];
+
+    /// <summary>The colour of the light carried by whoever wears a crown of glowcaps.</summary>
+    static readonly Rgba CrownLight = new(184, 236, 212);
 
     /// <summary>Where the player is drawn this frame, on the ground: what the camera follows.</summary>
     public double PlayerX { get; private set; }
@@ -40,7 +44,12 @@ public sealed partial class Scene(ArtLibrary art)
         PlayerY = Num.Lerp(player.PreviousY, player.Body.Y, between);
         // The player always carries a small light, so the dark is never total where they stand. A scene without
         // the player (the title's, Front.cs) has neither the light nor the figure.
-        if (showPlayer) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 });
+        // What is worn may make it broader (ItemKind.Light: a crown of glowcaps), and of its own colour.
+        if (showPlayer)
+        {
+            double worn = player.Bag.Light;
+            Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach + worn, Colour = worn > 0 ? CrownLight : LightKind.Carried.Colour, Strength = 1 });
+        }
         if (player.Alive && showPlayer) AddPlayer(session, between);
 
         foreach (Mob mob in session.Mobs.All)
@@ -87,6 +96,7 @@ public sealed partial class Scene(ArtLibrary art)
         }
 
         AddFires(session);
+        AddTemple(session, between);
 
         foreach (Shot shot in session.Flight.All)
         {

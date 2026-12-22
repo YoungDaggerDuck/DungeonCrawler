@@ -2,6 +2,7 @@
 // what it holds towards where it aims.
 //   A thing that places a tile is put down on the tile aimed at, within reach (Building).
 //   A bow looses a shot towards the aim point (Flight).
+//   An offering is laid on the altar it is made for (Waking.Offer).
 //   A tool or a weapon strikes a blow towards the aim point (Fighting). If the blow hits no creature and the
 //   tool can dig, it strikes the tile aimed at, within reach (Digging).
 // When its health is gone it lies where it fell for a moment, and then wakes where it started.
@@ -313,6 +314,14 @@ public sealed class Player : Being
             }
             return;
         }
+        if (held.Offered.Length > 0)
+        {
+            // An offering is laid on what it is made for (decision 0122): the altar, on any of its tiles.
+            if (Target == null || Tiles.Of(s.World.GetTile(TileLayer.Object, tx, ty)).Name is not { } on || !on.StartsWith(held.Offered, StringComparison.Ordinal) || !s.Waking.Offer(tx, ty)) return;
+            Bag.Take(Slot, 1);
+            Used(PlaceTime, dirX, dirY);
+            return;
+        }
         if (Shots.Named(held.Shoots) is { } shot)
         {
             s.Flight.Loose(shot, this, Body.X, Body.Y, dirX, dirY);
@@ -333,16 +342,27 @@ public sealed class Player : Being
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
+        // The stones that bind the waking stone (decision 0122).
+        if (hit == 0 && s.Waking.Struck(begun, Times(Skill.Digging)) is { } bound)
+        {
+            if (bound is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
+            else TooHard(((begun.DirX + Body.X) / World.TS, (begun.DirY + Body.Y) / World.TS));
+            return;
+        }
         // The blow also strikes the tile aimed at, if it is within reach and no creature was hit, unless what is there
         // began its time during this hold: what the hold left (a stump, chips) waits for a new press.
         if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile || KeptOff(tile.X, tile.Y)) return;
         Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging), (Body.X, Body.Y));
         if (struck is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
-        if (struck != Strike.TooWeak) return;
-        // The tool rings off it and the body is thrown back a little; the player is told why.
+        if (struck == Strike.TooWeak) TooHard((tile.X + 0.5, tile.Y + 0.5));
+    }
+
+    // The tool rings off what is at a place, in tiles, and the body is thrown back a little; the player is told why.
+    void TooHard((double X, double Y) at)
+    {
         string tool = Held.IsEmpty ? "bare hands" : "the " + Items.Of(Held.Item).Title.ToLowerInvariant();
-        s.Note(new Note(NoteKind.TooHard, $"Too hard for {tool}.", Held.Item, X: tile.X, Y: tile.Y));
-        double ax = (tile.X + 0.5) * World.TS - Body.X, ay = (tile.Y + 0.5) * World.TS - Body.Y, far = Math.Max(1, Math.Sqrt(ax * ax + ay * ay));
+        s.Note(new Note(NoteKind.TooHard, $"Too hard for {tool}.", Held.Item, X: Num.FloorToInt(at.X), Y: Num.FloorToInt(at.Y)));
+        double ax = at.X * World.TS - Body.X, ay = at.Y * World.TS - Body.Y, far = Math.Max(1, Math.Sqrt(ax * ax + ay * ay));
         Body.VX -= ax / far * Recoil;
         Body.VY -= ay / far * Recoil;
     }

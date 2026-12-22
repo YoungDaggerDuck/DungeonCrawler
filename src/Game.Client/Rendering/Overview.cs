@@ -43,6 +43,19 @@ public static class Overview
             }
         }
 
+        // Moss over the floor (decision 0121), as it is just now.
+        var moss = new MossCover(world);
+        foreach (BakedChunk chunk in chunks)
+        {
+            moss.Begin(0);
+            foreach ((int x, int y) in chunk.Mossy) moss.Move(x, y);
+            foreach ((int x, int y) in chunk.Mossy)
+            {
+                if (moss.Painted == MossCover.MostAFrame) moss.Begin(0);
+                if (moss.Of(x, y) is { Any: true } patch) picture.DrawImage(patch.Picture, x * TS - originX, y * TS - originY);
+            }
+        }
+
         foreach (BakedChunk chunk in chunks)
         {
             foreach (StandingTile obj in chunk.Objects)

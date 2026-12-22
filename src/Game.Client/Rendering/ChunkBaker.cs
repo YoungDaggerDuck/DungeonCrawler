@@ -30,7 +30,11 @@ public static class ChunkBaker
     /// </summary>
     public static bool Bake(World world, BakedChunk baked, int rows = int.MaxValue)
     {
-        if (!baked.Dirty) return true;
+        if (!baked.Dirty)
+        {
+            if (baked.ListsStale) ListMoss(world, baked);
+            return true;
+        }
         int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
         (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
         int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
@@ -70,14 +74,37 @@ public static class ChunkBaker
                     // A light is listed whether it stands or lies flat (a pale lily, decision 0076); one that lies flat was
                     // painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
                     if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
+                    if (Tiles.Of(obj).Unseen) continue; // another tile's picture (decision 0120)
                     // (but for the picture of a flat kind that stands all the same: the lotus, decision 0100)
                     if (Tiles.Of(obj).Flat && !ObjectArt.Stands(obj, ObjectArt.PictureAt(obj, x, y, 0))) continue;
                     baked.Objects.Add(new StandingTile(x, y, obj, ObjectArt.ShapeAt(world, obj, x, y)));
                 }
             }
         }
+        ListMoss(world, baked);
         baked.MarkClean();
         return true;
+    }
+
+    // Where moss may show, and what in the floor can shine. Moss comes to tiles and leaves them without anything of the ground being painted again.
+    static void ListMoss(World world, BakedChunk baked)
+    {
+        baked.ListsStale = false;
+        baked.Mossy.Clear();
+        baked.Shining.Clear();
+        int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
+        if (world.GetChunk(baked.Cx, baked.Cy) is not { } chunk) return;
+        ushort[] ground = chunk.Tiles(TileLayer.Ground), walls = chunk.Tiles(TileLayer.Wall);
+        // Most chunks have no moss in them nor beside them, and are asked once.
+        bool any = false;
+        for (int y = y0 - 1; y <= y0 + Chunk.Size && !any; y++)
+            for (int x = x0 - 1; x <= x0 + Chunk.Size && !any; x++) any = world.GetTile(TileLayer.Floor, x, y) == Tiles.MossCarpet;
+        for (int at = 0; at < ground.Length; at++)
+        {
+            int x = x0 + at % Chunk.Size, y = y0 + at / Chunk.Size;
+            if (any && MossCover.Shows(world, x, y)) baked.Mossy.Add((x, y));
+            if (walls[at] == Tiles.None && ground[at] is Tiles.TempleSign or Tiles.TempleChannelAcross or Tiles.TempleChannelDown) baked.Shining.Add((x, y, ground[at], chunk.States(TileLayer.Ground)[at]));
+        }
     }
 
     /// <summary>True for one rim tile of an opening in two, by a hash of its place: where a ray falls (decisions 0072 and 0085; it was one in three).</summary>

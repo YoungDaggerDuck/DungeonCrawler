@@ -53,6 +53,18 @@ public sealed partial class Bag
     /// <summary>True if a stack may lie in a slot: anything in a carrying slot, only what is worn there in a gear slot.</summary>
     public static bool Fits(int slot, ItemStack stack) => stack.IsEmpty || !IsGear(slot) || Items.Of(stack.Item).Wear == WearOf(slot);
 
+    /// <summary>How much further the light the wearer carries reaches, in tiles, from what is worn (ItemKind.Light).</summary>
+    public double Light
+    {
+        get
+        {
+            double light = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) light = Math.Max(light, Items.Of(slots[i].Item).Light);
+            return light;
+        }
+    }
+
     /// <summary>The armour of everything worn.</summary>
     public int Armour
     {

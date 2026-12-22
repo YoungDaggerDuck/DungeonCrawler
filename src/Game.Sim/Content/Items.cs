@@ -47,6 +47,9 @@ public static class Items
     public const ushort CherryDoor = 35;
     public const ushort PineDoor = 36;
     public const ushort CastleDoor = 37;
+    public const ushort TempleWall = 38;
+    public const ushort GlowcapCrown = 39;
+    public const ushort StoneMask = 40;
 
     public static readonly ItemKind[] All =
     [
@@ -102,6 +105,11 @@ public static class Items
         new() { Id = CherryDoor, Name = "cherry-door", Title = "Paper door", Places = "cherry-door" },
         new() { Id = PineDoor, Name = "pine-door", Title = "Cabin door", Places = "pine-door" },
         new() { Id = CastleDoor, Name = "castle-door", Title = "Castle door", Places = "castle-door" },
+        // The temple's (milestone 19). Its wall comes away whole. The crown lies in its coffer once the stone is free: glowcaps that go on
+        // glowing, so whoever wears it carries a broader light. The mask is carved to be laid in the altar's dish: it wakes the stone again.
+        new() { Id = TempleWall, Name = "temple-wall", Title = "Temple wall", Places = "temple-wall" },
+        new() { Id = GlowcapCrown, Name = "glowcap-crown", Title = "Glowcap crown", Stack = 1, Wear = Wear.Head, Armour = 3, Light = 3.4 },
+        new() { Id = StoneMask, Name = "stone-mask", Title = "Altar mask", Offered = "temple-altar" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

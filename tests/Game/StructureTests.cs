@@ -223,7 +223,9 @@ public static class StructureTests
                         StructureRule rule = plan.Structures.All[laid.Kind];
                         string name = $"Seed {seed}: the {rule.Kind.Name} at ({laid.X}, {laid.Y}) in the plot ({px}, {py})";
                         if (rule.Kind.Name == "shrine") shrines++;
-                        Check.That(rule.OneInPlotsOf(plot.Biome) > 0 && laid.Biome == plot.Biome, $"{name} stands by plots in the plot's biome.");
+                        bool counted = rule.InWorld.Any(site => site.Biome == plot.Biome);
+                        Check.That((counted || rule.OneInPlotsOf(plot.Biome) > 0) && laid.Biome == plot.Biome, $"{name} stands by plots in the plot's biome.");
+                        if (counted) Check.That(plot.Placed[0] == laid && plan.Landmarks.Everywhere().Contains(laid), $"{name}, which there is a set number of in the world, is laid before any other.");
                         Check.That(plot.Inside(laid.X - Plots.Reach, laid.Y - Plots.Reach) && plot.Inside(laid.X + laid.Width - 1 + Plots.Reach, laid.Y + laid.Height - 1 + Plots.Reach),
                             $"{name} lies inside its plot by {Plots.Reach} tiles.");
                         for (int y = laid.Y; y < laid.Y + laid.Height; y++)

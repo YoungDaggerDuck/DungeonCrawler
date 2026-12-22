@@ -88,7 +88,7 @@ public sealed partial class Spawning
 
     void Beat()
     {
-        if (Quiet || !s.Player.Alive || s.Passing > 0) return;
+        if (Quiet || !s.Player.Alive || s.Passing > 0 || s.Waking.State != null) return; // nothing comes while the stone is awake
         int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS);
         CountRoaming();
         if (roamingAll >= Most && crittersAll >= MostCritters) return;

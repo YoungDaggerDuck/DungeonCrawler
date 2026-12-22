@@ -65,8 +65,8 @@ public static class LuckTests
             Check.Equal(Luck.Stirred(saved, stir), s.Random.State, $"Opened with a stir of {stir}, the chance is the saved state stirred with it.");
             var atOpening = s.World.Chunks.Select(c => (c.Cx, c.Cy)).ToHashSet();
             worlds.Add(s.World.Hash());
-            // Far to the east: every chunk made afterwards is what the plan makes, whatever the luck.
-            s.Player.StandAt(12 * Chunk.Size * World.TS, 8);
+            // Far to the west: every chunk made afterwards is what the plan makes, whatever the luck. (To the east is a temple, whose moss moves as soon as anybody is near: decision 0121.)
+            s.Player.StandAt(-12 * Chunk.Size * World.TS, 8);
             s.Step();
             while (s.Generation.Waiting > 0) s.Step();
             var fresh = new Plan(1);

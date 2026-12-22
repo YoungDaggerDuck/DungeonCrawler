@@ -1,14 +1,14 @@
 // The table of tile kinds, and flat arrays made from it once for the inner loops (engine guide §8.3).
 // An id is a constant here. Tiles are not entities and have no logic.
 //
-// A new kind of tile is a line here, a picture in the client's art (Game.Client/Art), and whatever its system
+// The temple's are in Tiles.Temple.cs. A new kind of tile is a line here, a picture in the client's art (Game.Client/Art), and whatever its system
 // needs. A test checks that every kind has its picture.
 
 using Engine.Graphics;
 
 namespace Game.Content;
 
-public static class Tiles
+public static partial class Tiles
 {
     public const ushort None = 0;
 
@@ -163,7 +163,7 @@ public static class Tiles
         new() { Id = StoneGround, Name = "stone-ground", Title = "Stone", Layer = TileLayer.Ground, Family = "stone", Rank = 2 },
         new() { Id = EarthWall, Name = "earth-wall", Title = "Earth wall", Layer = TileLayer.Wall, Family = "earth", Under = "earth-ground", Blocks = true, Health = 150, Threshold = 1, Drops = "earth" },
         new() { Id = StoneWall, Name = "stone-wall", Title = "Stone wall", Layer = TileLayer.Wall, Family = "stone", Under = "stone-ground", Blocks = true, Health = 445, Threshold = 81, Drops = "stone" },
-        new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch", Light = new LightKind(7.5, new Rgba(255, 214, 160), Flicker: 0.06) },
+        new() { Id = Torch, Name = "torch", Title = "Torch", Layer = TileLayer.Object, Family = "wood", Health = 1, Drops = "torch", Light = new LightKind(7.5, new Rgba(255, 214, 160), Flicker: 0.06), Fire = true },
         // Fences join each other and walls (decision 0110). This is the ranch's, of boards with crosses.
         new() { Id = Fence, Name = "fence", Title = "Ranch fence", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Joins = true, Health = 40, Drops = "fence" },
         // Roots grow out of earth walls onto the floor beside them. A wooden pick cuts them at a stroke; bare
@@ -335,6 +335,7 @@ public static class Tiles
         new() { Id = PineDoorOpen, Name = "pine-door-open", Title = "Cabin door", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "pine-door", Shuts = "pine-door" },
         new() { Id = CastleDoor, Name = "castle-door", Title = "Castle door", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 120, Drops = "castle-door", Opens = "castle-door-open" },
         new() { Id = CastleDoorOpen, Name = "castle-door-open", Title = "Castle door", Layer = TileLayer.Object, Family = "wood", Health = 120, Drops = "castle-door", Shuts = "castle-door" },
+        .. TempleKinds(),
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
@@ -348,6 +349,9 @@ public static class Tiles
     /// <summary>By id: what a shut door is once open, and what an open one is once shut; None for all else.</summary>
     public static readonly IReadOnlyList<ushort> OpenOf = [.. All.Select(k => k.Opens.Length > 0 ? byName[k.Opens].Id : None)];
     public static readonly IReadOnlyList<ushort> ShutOf = [.. All.Select(k => k.Shuts.Length > 0 ? byName[k.Shuts].Id : None)];
+
+    /// <summary>By id: true for what burns with fire, which moss draws back from (TileKind.Fire, decision 0121).</summary>
+    public static readonly bool[] IsFire = [.. All.Select(k => k.Fire)];
 
     /// <summary>By id: true for a door that is shut.</summary>
     public static readonly bool[] IsShut = [.. All.Select(k => k.Opens.Length > 0)];

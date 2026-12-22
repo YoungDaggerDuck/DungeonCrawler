@@ -70,6 +70,9 @@ public static partial class ItemArt
         Items.CastleDoor => ObjectArt.DoorIcon(Tiles.CastleDoor),
         Items.CastleWall => BuiltIcons.Wall(Tiles.CastleWall),
         Items.TimberWall => BuiltIcons.Wall(Tiles.TimberWall),
+        Items.TempleWall => BuiltIcons.Wall(Tiles.TempleWall),
+        Items.GlowcapCrown => GlowcapCrown(),
+        Items.StoneMask => StoneMask(),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }
