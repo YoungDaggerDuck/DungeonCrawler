@@ -110,3 +110,8 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - Living water: mock-ups A, A2 (no net of light), A3 (natural still edges, `look_water_alive.py`), then ten oases
   (`look_oasis10.py`); the owner: "Implement but have grass patches specifically closer to the water ... so may more sand
   around!" Decision 0108, generation 112: built, ten oases of real worlds and the spring's film by `TenWorldsTests`.
+- 22 December, 12:20: the owner asks for better art of what is there (items, fences, the character), then enemies. Fences
+  first. Mock-ups: `kit.py` (the drawing kit: boxes in the game's view, cast shadows), `look_fences.py` (four of wood, four of
+  stone, sixteen pieces each by neighbours, posts spaced along a run), `look_house.py` (four walls, five wooden floors),
+  `look_build_scenes.py` (a farmstead and a keep, by day and torchlight), `look_build_sheets.py` (the templates). The owner
+  to pick; nothing of it is in the game yet.
