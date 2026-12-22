@@ -254,6 +254,8 @@ public sealed class Player : Being
         if (SwallowedBy != 0) (mx, my, length) = (0, 0, 0);
         Walking = length > 0.1;
         if (Walking) Heading = Towards(mx, my, Heading);
+        // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
+        if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
         double speed = Speed * Times(Skill.Walking);
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;

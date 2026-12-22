@@ -72,7 +72,7 @@ public static class ChunkBaker
                     if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
                     // (but for the picture of a flat kind that stands all the same: the lotus, decision 0100)
                     if (Tiles.Of(obj).Flat && !ObjectArt.Stands(obj, ObjectArt.PictureAt(obj, x, y, 0))) continue;
-                    baked.Objects.Add(new StandingTile(x, y, obj, ObjectArt.Joins(obj) ? FenceShape.At(world, obj, x, y).Number : 0));
+                    baked.Objects.Add(new StandingTile(x, y, obj, ObjectArt.ShapeAt(world, obj, x, y)));
                 }
             }
         }

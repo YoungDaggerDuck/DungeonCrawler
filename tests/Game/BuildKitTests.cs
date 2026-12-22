@@ -265,7 +265,7 @@ public static class BuildKitTests
             foreach (RecipeKind recipe in Recipes.All)
                 if (recipe.Needs.All(n => had.Contains(n.Item)) && (recipe.ByHand || had.Contains(recipe.Station)) && had.Add(recipe.Makes)) more = true;
         }
-        foreach (string built in new[] { "fence", "picket-fence", "wattle-fence", "oak-floor", "palm-floor", "cherry-floor", "pine-floor", "castle-wall", "timber-wall" })
+        foreach (string built in new[] { "fence", "picket-fence", "wattle-fence", "oak-floor", "palm-floor", "cherry-floor", "pine-floor", "castle-wall", "timber-wall", "oak-door", "palm-door", "cherry-door", "pine-door", "castle-door" })
         {
             Check.That(had.Contains(built), $"The {built} can be made from what the world gives.");
             Check.That(Items.Named(built) is { } item && Tiles.Named(item.Places) is { } tile && tile.Drops == built, $"Taken up again, the {built} comes back whole.");

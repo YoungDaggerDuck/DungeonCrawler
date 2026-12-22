@@ -152,3 +152,6 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   straight on its crust, the five slimes with their tricks (decision 0114), the simpler items (decision 0115). Films of the window:
   `build/shots/slimes/film/`, `build/shots/figure/film/`. The owner's to judge: the numbers, how one gets out of a puddle slime, where each comes.
   Waiting: the glowcap, geode and mother slimes; gates, doors and windows; metal tools; armour seen on the figure.
+- 17:46: the owner: "This is great! Do doors please. And then let's discuss world structures such as temples, ruins, enchanted
+  forests, etc. as well as mini bosses etc." Built: five doors (decision 0117), drawn in `look_doors.py`. Then the talk about structures
+  and mini bosses: nothing of it is built until they have chosen. Waiting still: gates in fences, windows.

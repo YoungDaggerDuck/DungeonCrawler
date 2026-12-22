@@ -431,9 +431,9 @@ public sealed class WorldRenderer : IDisposable
                 }
                 standing.Add(new Standing
                 {
-                    Picture = colour, Glow = picture.Glow, Sw = picture.Width, Sh = picture.Height,
-                    Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS,
-                    Light = Lit ? light.FloorAt(obj.X + 0.5, obj.Y + 0.5) : Rgba.White,
+                    Picture = colour, Glow = picture.Through && !ShinesThrough(obj.X, obj.Y, picture.LitAcross) ? null : picture.Glow, Sw = picture.Width, Sh = picture.Height,
+                    Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS - picture.Back,
+                    Light = Lit ? light.FloorAt(obj.X + picture.LitAcross, obj.Y + picture.LitAt) : Rgba.White,
                 });
                 // Petals in the air (decision 0076): each stands on the base line of the grass it will land on, so it is
                 // in front of what is north of that and behind what is south, and is lit as the ground there is. A tree
@@ -732,9 +732,25 @@ public sealed class WorldRenderer : IDisposable
         renderer.Blend = BlendMode.SourceOver;
     }
 
-    /// <summary>Which picture a standing tile shows: a fence's its shape, found as its chunk was baked; any other's as below.</summary>
+    // Whether what is behind a door shines through it: the tile to the north lit, and more than the foot of it is; for a half of
+    // a double door, the brighter of both tiles, so that the two halves agree.
+    bool ShinesThrough(int x, int y, double across)
+    {
+        if (!Lit) return false;
+        int other = x + (across > 0.5 ? 1 : across < 0.5 ? -1 : 0);
+        float behind = Math.Max(Sum(x, y - 1), Sum(other, y - 1)), before = Math.Max(Sum(x, y + 1), Sum(other, y + 1));
+        return behind > 0.9f && behind > before * 1.15f;
+    }
+
+    float Sum(int x, int y)
+    {
+        (float r, float g, float b) = light.FloorOf(x, y);
+        return r + g + b;
+    }
+
+    /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, found as its chunk was baked; any other's as below.</summary>
     public static int ObjectFrame(in StandingTile tile, double clock, bool sway = true) =>
-        ObjectArt.Joins(tile.Kind) ? tile.Shape : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
+        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) ? tile.Shape : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the

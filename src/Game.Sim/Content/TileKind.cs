@@ -59,6 +59,13 @@ public sealed record TileKind
     /// </summary>
     public bool Joins { get; init; }
 
+    /// <summary>
+    /// For a door (decision 0117): the kind it is once open, by name, on the one that is shut; and the kind it is once shut, on
+    /// the one that is open. Game.Sim's Doors turns one into the other. A shut door stops light as a wall does.
+    /// </summary>
+    public string Opens { get; init; } = "";
+    public string Shuts { get; init; } = "";
+
     /// <summary>For a wall: true for one that is built and not rock (decision 0111). It has no ground of its own.</summary>
     public bool Built { get; init; }
 

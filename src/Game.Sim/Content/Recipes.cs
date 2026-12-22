@@ -38,6 +38,12 @@ public static class Recipes
         // Torches of what slimes leave (decision 0114), made by hand as the first are.
         new() { Id = 18, Name = "gel-torches", Makes = "torch", Count = 2, Needs = [("wood", 1), ("gel", 1)] },
         new() { Id = 19, Name = "ember-torches", Makes = "torch", Count = 3, Needs = [("wood", 2), ("ember", 1)] },
+        // Doors (decision 0117; the numbers are proposed, the owner's to judge).
+        new() { Id = 20, Name = "oak-door", Makes = "oak-door", Needs = [("wood", 4)], Station = "workbench" },
+        new() { Id = 21, Name = "palm-door", Makes = "palm-door", Needs = [("palm-wood", 4)], Station = "workbench" },
+        new() { Id = 22, Name = "cherry-door", Makes = "cherry-door", Needs = [("cherry-wood", 4)], Station = "workbench" },
+        new() { Id = 23, Name = "pine-door", Makes = "pine-door", Needs = [("pine-wood", 4)], Station = "workbench" },
+        new() { Id = 24, Name = "castle-door", Makes = "castle-door", Needs = [("wood", 4), ("stone", 3)], Station = "workbench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

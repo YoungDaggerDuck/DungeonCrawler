@@ -6,6 +6,9 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- Doors (decision 0117): a farmhouse's, one in louvres, one of paper, a cabin's with a window, and a castle's under an arch, one to each
+  tree's wood and one with stone. A door opens by itself as the player walks up to it, eases them through and shuts behind
+  them; shut, it stops creatures, shots, sight and light. Two side by side are a double door. Lamplight shines through paper and glass.
 - Five slimes (decision 0114), the owner's choice of the eight drawn, all going by hops. The moss slime leaps on the player; the puddle
   slime lies as a puddle and takes in whoever walks by, till they strike their way out; the petal slime comes apart into two; the
   ember slime leaves fire where it lands and blows itself up; the bone slime spits its skull, which comes home, and is blind till it does. They

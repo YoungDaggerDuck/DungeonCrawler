@@ -42,6 +42,11 @@ public static class Items
     public const ushort TimberWall = 30;
     public const ushort Gel = 31;
     public const ushort Ember = 32;
+    public const ushort OakDoor = 33;
+    public const ushort PalmDoor = 34;
+    public const ushort CherryDoor = 35;
+    public const ushort PineDoor = 36;
+    public const ushort CastleDoor = 37;
 
     public static readonly ItemKind[] All =
     [
@@ -91,6 +96,12 @@ public static class Items
         // What slimes leave (decision 0114): gel burns, and an ember burns better, so both make torches.
         new() { Id = Gel, Name = "gel", Title = "Gel", Plural = "Gel" },
         new() { Id = Ember, Name = "ember", Title = "Ember", Plural = "Embers" },
+        // Doors (decision 0117).
+        new() { Id = OakDoor, Name = "oak-door", Title = "Farmhouse door", Places = "oak-door" },
+        new() { Id = PalmDoor, Name = "palm-door", Title = "Louvred door", Places = "palm-door" },
+        new() { Id = CherryDoor, Name = "cherry-door", Title = "Paper door", Places = "cherry-door" },
+        new() { Id = PineDoor, Name = "pine-door", Title = "Cabin door", Places = "pine-door" },
+        new() { Id = CastleDoor, Name = "castle-door", Title = "Castle door", Places = "castle-door" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

@@ -64,6 +64,7 @@ public sealed class GameSession
     public Fires Fires { get; }
     public Digging Digging { get; }
     public Building Building { get; }
+    public Doors Doors { get; }
     public Drops Drops { get; }
     public Orders Orders { get; }
     public Crafting Crafting { get; }
@@ -112,6 +113,7 @@ public sealed class GameSession
         Fires = new Fires(this);
         Digging = new Digging(this);
         Building = new Building(this);
+        Doors = new Doors(this);
         Drops = new Drops(this);
         // After the census, so that it has counted a chunk before a timer changes a tile of it.
         Growth = new Growth(this);
@@ -137,7 +139,9 @@ public sealed class GameSession
         Keeping.Step();      // and what is far from the player is put away
         Orders.Step();       // what the interface asked for, before the player acts on what they hold
         Fighting.Gather();   // what can be hit this tick, and where
-        Player.Step(StillWhilePassing(dt), dt);
+        PlayerInput input = StillWhilePassing(dt);
+        Doors.Step(input);   // what the player walks up to opens before they reach it
+        Player.Step(input, dt);
         Mobs.Step(dt);
         Flight.Step(dt);
         Fires.Step(dt);

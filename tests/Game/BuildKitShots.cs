@@ -77,6 +77,9 @@ public static class BuildKitShots
         Line(w, TileLayer.Object, Tiles.Fence, 10, 12, 10, 15);
         w.SetTile(TileLayer.Object, 13, 12, Tiles.Birch);
         w.SetTile(TileLayer.Object, 28, 12, Tiles.LeafTree);
+        w.SetTile(TileLayer.Object, 20, 8, Tiles.OakDoor);
+        w.SetTile(TileLayer.Wall, 22, 5, Tiles.TimberWall);
+        w.SetTile(TileLayer.Object, 22, 6, Tiles.OakDoor);
         foreach ((int x, int y) in new[] { (19, 9), (21, 9), (18, 4), (24, 4), (9, 11), (3, 9) }) w.SetTile(TileLayer.Object, x, y, Tiles.Torch);
         return w;
     }
@@ -96,6 +99,11 @@ public static class BuildKitShots
         Ring(w, TileLayer.Wall, Tiles.TimberWall, 22, 3, 28, 8);
         Clear(w, TileLayer.Wall, (25, 8));
         w.SetTile(TileLayer.Floor, 25, 8, Tiles.PalmFloor);
+        foreach ((int x, int y, ushort door) in new[] { (15, 6, Tiles.CastleDoor), (16, 6, Tiles.CastleDoor), (5, 8, Tiles.PineDoor), (25, 8, Tiles.CherryDoor), (2, 5, Tiles.PineDoor) })
+        {
+            w.SetTile(TileLayer.Wall, x, y, Tiles.None);
+            w.SetTile(TileLayer.Object, x, y, door);
+        }
         // A bastion three deep: what lies inside a thick wall is paved.
         Line(w, TileLayer.Wall, Tiles.CastleWall, 2, 11, 5, 14);
         Line(w, TileLayer.Wall, Tiles.CastleWall, 6, 12, 13, 12);

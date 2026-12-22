@@ -127,6 +127,17 @@ public static class Tiles
     public const ushort PineFloor = 94;
     public const ushort CastleWall = 95;
     public const ushort TimberWall = 96;
+    // Doors (decision 0117), each a tile while it is shut and another while it is open.
+    public const ushort OakDoor = 97;
+    public const ushort OakDoorOpen = 98;
+    public const ushort PalmDoor = 99;
+    public const ushort PalmDoorOpen = 100;
+    public const ushort CherryDoor = 101;
+    public const ushort CherryDoorOpen = 102;
+    public const ushort PineDoor = 103;
+    public const ushort PineDoorOpen = 104;
+    public const ushort CastleDoor = 105;
+    public const ushort CastleDoorOpen = 106;
 
     /// <summary>
     /// The kinds of flowers, each of one colour (decision 0087): yellow (`flowers`, the first there was), white, pink,
@@ -313,6 +324,17 @@ public static class Tiles
         // slowly, a stone pick in three strokes, and it comes away whole.
         new() { Id = CastleWall, Name = "castle-wall", Title = "Castle wall", Layer = TileLayer.Wall, Family = "stone", Built = true, Blocks = true, Health = 300, Threshold = 20, Drops = "castle-wall" },
         new() { Id = TimberWall, Name = "timber-wall", Title = "Timbered wall", Layer = TileLayer.Wall, Family = "wood", Built = true, Blocks = true, Health = 240, Threshold = 20, Drops = "timber-wall" },
+        // Doors (decision 0117): one to each tree's wood, and one bound in iron. Shut, one stops feet, shots, sight and light.
+        new() { Id = OakDoor, Name = "oak-door", Title = "Farmhouse door", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 60, Drops = "oak-door", Opens = "oak-door-open" },
+        new() { Id = OakDoorOpen, Name = "oak-door-open", Title = "Farmhouse door", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "oak-door", Shuts = "oak-door" },
+        new() { Id = PalmDoor, Name = "palm-door", Title = "Louvred door", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 60, Drops = "palm-door", Opens = "palm-door-open" },
+        new() { Id = PalmDoorOpen, Name = "palm-door-open", Title = "Louvred door", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "palm-door", Shuts = "palm-door" },
+        new() { Id = CherryDoor, Name = "cherry-door", Title = "Paper door", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 60, Drops = "cherry-door", Opens = "cherry-door-open" },
+        new() { Id = CherryDoorOpen, Name = "cherry-door-open", Title = "Paper door", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "cherry-door", Shuts = "cherry-door" },
+        new() { Id = PineDoor, Name = "pine-door", Title = "Cabin door", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 60, Drops = "pine-door", Opens = "pine-door-open" },
+        new() { Id = PineDoorOpen, Name = "pine-door-open", Title = "Cabin door", Layer = TileLayer.Object, Family = "wood", Health = 60, Drops = "pine-door", Shuts = "pine-door" },
+        new() { Id = CastleDoor, Name = "castle-door", Title = "Castle door", Layer = TileLayer.Object, Family = "wood", Blocks = true, Health = 120, Drops = "castle-door", Opens = "castle-door-open" },
+        new() { Id = CastleDoorOpen, Name = "castle-door-open", Title = "Castle door", Layer = TileLayer.Object, Family = "wood", Health = 120, Drops = "castle-door", Shuts = "castle-door" },
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);
@@ -323,7 +345,17 @@ public static class Tiles
     /// <summary>By id: true for ground open to the sky (TileKind.Sky).</summary>
     public static readonly bool[] IsSky = [.. All.Select(k => k.Sky)];
 
+    /// <summary>By id: what a shut door is once open, and what an open one is once shut; None for all else.</summary>
+    public static readonly IReadOnlyList<ushort> OpenOf = [.. All.Select(k => k.Opens.Length > 0 ? byName[k.Opens].Id : None)];
+    public static readonly IReadOnlyList<ushort> ShutOf = [.. All.Select(k => k.Shuts.Length > 0 ? byName[k.Shuts].Id : None)];
+
+    /// <summary>By id: true for a door that is shut.</summary>
+    public static readonly bool[] IsShut = [.. All.Select(k => k.Opens.Length > 0)];
+
     public static int Count => All.Length;
+
+    /// <summary>True for a door, shut or open.</summary>
+    public static bool IsDoor(ushort id) => IsShut[id] || ShutOf[id] != None;
 
     /// <summary>True for ground feet cannot stand on: none (a pit), or an edge such as still water.</summary>
     public static bool NoFooting(ushort ground) => ground == None || IsEdge[ground];

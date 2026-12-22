@@ -34,7 +34,7 @@ public sealed class Building(GameSession s)
 
     // True for an object the player puts down and that does not grow there: a torch, a fence, a workbench. A floor may be laid
     // under one; never under what grows out of the ground.
-    bool PutThere(ushort stands) => placed[stands] && s.GrowthRules.For(stands) == null;
+    bool PutThere(ushort stands) => (placed[stands] || Tiles.IsDoor(stands)) && s.GrowthRules.For(stands) == null;
 
     static readonly bool[] placed = [.. Tiles.All.Select(t => t.Id != Tiles.None && Items.All.Any(i => i.Places == t.Name))];
 

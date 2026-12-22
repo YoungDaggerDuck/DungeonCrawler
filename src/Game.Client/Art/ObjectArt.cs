@@ -18,6 +18,7 @@
 using Engine;
 using Engine.Graphics;
 using Game.Content;
+using Game.Worlds;
 
 namespace Game.Art;
 
@@ -336,6 +337,7 @@ public static partial class ObjectArt
     {
         Tiles.Torch => Torch(frame),
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
+        _ when IsDoor(kind) => DoorPicture(kind, design),
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
@@ -456,6 +458,7 @@ public static partial class ObjectArt
         Tiles.Mushrooms => MushroomsDesigns,
         Tiles.LeafClump => LeafClumpDesigns,
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
+        _ when IsDoor(kind) => DoorShape.Count,
         _ => 1,
     };
 
@@ -473,6 +476,13 @@ public static partial class ObjectArt
         && (Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 || Array.IndexOf(Tiles.StemKinds, kind) >= 0));
 
     /// <summary>
+    /// For a kind whose picture is chosen by what is round it, a fence or a door: the number of that picture, read from the world as
+    /// its chunk is baked. 0 for any other.
+    /// </summary>
+    public static int ShapeAt(World world, ushort kind, int x, int y) =>
+        Joins(kind) ? FenceShape.At(world, kind, x, y).Number : IsDoor(kind) ? DoorShape.At(world, x, y).Number : 0;
+
+    /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by
     /// another bit. A kind strewn side by side takes it from the half of the list that goes with its square of the
     /// chessboard, so two side by side never match; one never side by side (a tree) takes it from all its designs, each
@@ -480,7 +490,7 @@ public static partial class ObjectArt
     /// </summary>
     public static int PictureAt(ushort kind, int x, int y, int frame)
     {
-        if (Joins(kind)) return 0; // a fence's is chosen by its neighbours (FenceShape.At): alone, a post
+        if (Joins(kind) || IsDoor(kind)) return 0; // chosen by its neighbours (ShapeAt): alone, a fence is a post
         int designs = Designs(kind), design = 0, mirror = 0;
         // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
