@@ -4,7 +4,8 @@ The lead's log. The brief is `brief.md`; decisions 0120 to 0122 hold the choices
 
 ## Now
 
-Built, played through by script and filmed in the real window; checked, pushed, and with the owner.
+Built, played through by script and filmed in the real window; pull request 22 (a draft), its checks green on Linux and Windows; the films are with the owner (23 December). Next, unless they say otherwise: the
+ruins to this standard, with the torn map in them that points to a temple.
 
 ## Done
 
