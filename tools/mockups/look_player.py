@@ -283,6 +283,7 @@ def figure(who, facing, step=None, held=None):
     c = who["colours"]
     blow = step if isinstance(step, str) else None
     walk = step if isinstance(step, int) else None
+    if not blow: held = None                                    # a tool is seen only while it is used, never standing or walking
     side = facing == "side"
     x, y, rows = STAND["side" if side else "front"] if walk is None else STEPS["side" if side else "front"][walk]
     if blow: x, y, rows = STEPS["side"][0]
@@ -369,10 +370,10 @@ def looks_sheet(back):
     img = back(7, 9)[:4 * ch, :6 * cw + 6].copy()
     for j, who in enumerate(LOOKS):
         y = j * ch + 31
-        for i, (facing, held, mirror) in enumerate([("front", None, False), ("side", None, False), ("back", None, False), ("front", ("pick", "Iron"), False), ("side", ("sword", "Iron"), False), ("back", ("axe", "Iron"), False)]):
+        for i, (facing, blow, held) in enumerate([("front", None, None), ("side", None, None), ("back", None, None), ("side", "up", ("pick", "Stone")), ("side", "over", ("sword", "Stone")), ("side", "down", ("pick", "Stone"))]):
             x = i * cw + 20 + (4 if i > 2 else 0)
             shaded(img, x, y)
-            stamp(img, figure(who, facing, None, tool(*held) if held else None), x, y)
+            stamp(img, figure(who, facing, blow, tool(*held) if held else None), x, y)
     im = Image.new("RGB", (img.shape[1] * k + 190, img.shape[0] * k), (26, 28, 44))
     im.paste(image(img, k), (190, 0))
     for j, who in enumerate(LOOKS):
@@ -397,7 +398,7 @@ def walk_film(back):
             x = 4 * cw + 16
             blow = ["up", "up", "up", "over", "down", "down", "down", None][f]
             shaded(img, x, y)
-            t = tool(("pick", "sword", "axe", "pick")[j], "Iron")
+            t = tool(("pick", "sword", "axe", "pick")[j], "Stone")
             if blow in ("over", "down") and f < 5: slash(img, x, y, blow)
             stamp(img, figure(who, "side", blow, t), x, y)
         frames.append(image(img, k))

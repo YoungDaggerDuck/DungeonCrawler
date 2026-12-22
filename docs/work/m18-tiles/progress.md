@@ -134,3 +134,9 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   only for how a slime moves: `slimes.py` (one body, seven kinds and a mother), `look_slimes.py` (each one's trick played out
   with the explorer in rooms the game painted, `StageShots`). Sent to the owner to choose from. To build next: the explorer
   (`look_player.py`, look 2) with its walk; the tools and items once the owner says they may go in as drawn.
+- 15:40: the owner likes the moss, puddle, petal, ember and bone slimes, wants them closer to the pack ("take that as a base
+  please"), ours kept too ("dont just forget these"), and "character sahould never idle hold weapon". `look_slimes_pack.py`
+  builds the five from the pack's frames, read from a folder outside the repository (our colours, a sprout and a flower on the
+  head, their tricks from its attacks); nothing of the pack is in the repository, which was still public at 15:41. **Before
+  the pack's frames can be built into the game the owner must make the repository private.** A tool is shown only in a blow
+  (`look_player.py`, `figure`).

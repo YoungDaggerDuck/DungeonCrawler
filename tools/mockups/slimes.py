@@ -62,7 +62,7 @@ def body(w, high, foot="dome"):
     return rows
 
 
-def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=0, foot="dome", bare=False, turn=0.0, scale=None):
+def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=0, foot="dome", bare=False, turn=0.0, ring=False):
     """A slime at one moment; the origin is the ground under its middle. `lift` is how high its foot is off it."""
     s = Sheet(96, 96, 48, 72)
     tone = KINDS[kind]
@@ -84,7 +84,8 @@ def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=
         n = 4 if np.hypot(a + 0.36, b - 0.52) < (0.24 if 6 < high < 18 else 0.13) else 3 if d < 0.62 else 2 if d < 1.18 else 1
         up, down, left, right = (x, v + 1) in on, (x, v - 1) in on, (x - 1, v) in on, (x + 1, v) in on
         edge = not (up and down and left and right)
-        if edge: n = 1 if (not up or not left) and down and right and a < 0.2 else 0
+        if edge and ring: n = 0
+        elif edge: n = 1 if (not up or not left) and down and right and a < 0.2 else 0
         elif a > 0.10 and b < 0.25 and not ((x + 1, v) in on and (x + 2, v) in on and (x + 1, v - 1) in on and (x, v - 2) in on): n = 5
         middle[x, v] = (n, a, b, edge)
 
@@ -181,6 +182,13 @@ def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=
             if high >= 9: rows_at(r, c, ex - 3 + (1 if facing == "side" else 0) - (0 if off else 0), min(top - 1, ev + 5), only=True)
             else: rows_at(["wwwwwwwv", "wkkwwkkv", "wkRwwRkv"], c, ex - 3, min(top - 1, 3), only=True)
         else:
+            if ring and high > 5 and mood != "shut":            # round eyes with a glint
+                for side in (-1, 1):
+                    cx = ex + (1 - gap - 1 if side < 0 else gap + 1)
+                    for (i, j) in [(-1, 0), (0, 0), (1, 0), (0, 1), (0, -1), (-1, 1), (1, 1), (-1, -1), (1, -1)]:
+                        if abs(i) + abs(j) < 2 or high > 8: at(cx + i, ev + j, EYE)
+                    at(cx - 1 if high > 8 else cx, ev + 1, SHINE)
+                return s
             size = 2 if not big else 4
             tall = 3 if not big else 5
             if high <= 6: tall, ev = 2, max(1, ev)
