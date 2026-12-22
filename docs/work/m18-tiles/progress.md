@@ -140,3 +140,8 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   head, their tricks from its attacks); nothing of the pack is in the repository, which was still public at 15:41. **Before
   the pack's frames can be built into the game the owner must make the repository private.** A tool is shown only in a blow
   (`look_player.py`, `figure`).
+- 15:44: having seen both, the owner: "ours were as good! Maybe go back closer to ours - just improve a little!" So the slimes
+  are ours again (`slimes.py`, `look_slimes.py`): an edge all round in their own dark, taller eyes with one glint, a leap from
+  the side drawn as a stroke with a tail, fatter drops, the ember's fierce face, its cracks and spouts. Nothing of the pack
+  is used, so they may be built into the game as they are (the script that read the pack is gone, `a59a603` has it). The
+  five are moss, puddle, petal, ember and bone; glowcap, geode and the mother wait.

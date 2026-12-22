@@ -1,6 +1,7 @@
 # Mock-ups of eight slimes and what each can do (22 December 2026; the owner: "let's focus on a few enemis and what they can do!
 # Try to work on some different slime enemies"). Each is played out in a room the game painted (tests/Game/StageShots.cs), with
-# the explorer the owner chose (look_player.py) and their tools. Writes build/mockups/slimes/: two films of four, and the list.
+# the explorer the owner chose (look_player.py) and their tools. Writes build/mockups/slimes/: the list, the five the
+# owner chose frame by frame and as a film, and the three that wait.
 #
 # A room is 120 by 92 pixels, its floor from 20 down. Everything in it is drawn from the far side to the near, then lit: the
 # dark of the cave, the light the player carries, and whatever a slime gives of itself.
@@ -74,15 +75,18 @@ class Room:
 
 # ---- What flies about ----
 
-def droplets(kind, x, y, p, n=7, far=15, high=9):
-    """Drops thrown out all round, p from 0 to 1."""
+def droplets(kind, x, y, p, n=7, far=17, high=11):
+    """Drops thrown out all round, p from 0 to 1: long as they leave, round as they fall, each with its own light and edge."""
     def f(room):
+        t = KINDS[kind]
         for i in range(n):
             a = i / n * 2 * np.pi + 0.4
-            X, Y = x + np.cos(a) * far * p, y - 2 + np.sin(a) * far * 0.5 * p - np.sin(np.pi * p) * high * (0.7 + 0.3 * (i % 3))
-            t = KINDS[kind]
-            room.dot(X, Y, t[3]); room.dot(X + 1, Y, t[2]); room.dot(X, Y + 1, t[2]); room.dot(X + 1, Y + 1, t[1])
-            if p < 0.6: room.dot(X, Y - 1, t[4])
+            X, Y = x + np.cos(a) * far * p, y - 3 + np.sin(a) * far * 0.5 * p - np.sin(np.pi * p) * high * (0.7 + 0.3 * (i % 3))
+            long = 2 if p < 0.35 else 0
+            for (u, v, c) in [(0, 0, 3), (1, 0, 2), (0, 1, 2), (1, 1, 1), (-1, 0, 0), (-1, 1, 0), (2, 0, 0), (2, 1, 0), (0, -1, 0), (1, -1, 0), (0, 2, 0), (1, 2, 0)]:
+                room.dot(X + u, Y + v, t[c])
+            for q in range(long): room.dot(X - np.cos(a) * (2 + q), Y - np.sin(a) * (2 + q), t[1])
+            if p < 0.7: room.dot(X, Y, t[4])
     return f
 
 
@@ -271,6 +275,15 @@ def ember(t):
         r.slime("ember", x + (t % 2 if k > 0.4 else 0), y + 1, mirror=True, mood="angry", t=t, w=lerp(16, 25, k), high=lerp(13, 21, k), tint=hexc("#ffd890") if t % (3 if k < 0.6 else 2) == 0 else None, amount=0.65)
     else: x = 52
     boom = 34
+    if 26 <= t < boom + 11:                                     # the floor cracks and glows under it
+        grown = min(1, (t - 26) / 7)
+        def cracks(room):
+            for (u1, v1, bend) in [(-22, 4, 3), (-9, 10, -3), (12, 11, 3), (23, 2, -3), (2, -9, 2)]:
+                for q in range(int(26 * grown)):
+                    m = q / 26
+                    X, Y = 52 + u1 * m + bend * np.sin(m * 7), y - 1 + v1 * m + 0.8 * np.sin(m * 11)
+                    room.dot(X, Y, hexc("#f98a26") if (q + t) % 6 < 3 else hexc("#ffd04a")); room.dot(X, Y + 1, hexc("#3a2024"))
+        r.under.append(cracks)
     if t >= boom:
         k = (t - boom) / 9
         if k < 1:
@@ -284,6 +297,15 @@ def ember(t):
                     for u in range(n + (i % 2)):
                         for v in range(n + (i % 2)): room.dot(X + u, Y + v, c)
             r.over.append(burst)
+            def spouts(room, k=k):
+                for i, (u, v, tall) in enumerate([(-20, 3, 15), (-9, 9, 20), (11, 10, 17), (21, 1, 14), (2, -8, 18)]):
+                    h1 = int(tall * np.sin(np.pi * min(1, k * 1.15 + 0.08)))
+                    for q in range(h1):
+                        wide = 2 if q < h1 * 0.6 else 3 if q < h1 - 2 else 2
+                        for e in range(-wide // 2, wide - wide // 2 + 1):
+                            edge = e in (-wide // 2, wide - wide // 2) or q == h1 - 1
+                            room.dot(52 + u + e + (1 if (q + t) % 5 == 0 else 0), y + v - q, FIRE["o" if edge else "W" if (q + i + t) % 4 == 0 else "Y" if e <= 0 else "y"])
+            r.over.append(spouts)
             r.under.append(wave(52, y, 8 + 26 * k, FIRE["Y"], 1.4))
         r.light(52, y - 6, 92 * max(0.35, 1 - k), (1.5, 0.9, 0.42))
     hx = 24 if t < boom else max(12, 24 - (t - boom) * 3)
@@ -402,12 +424,34 @@ LIST = [
 ]
 
 
-def film(four, path):
+def together(t):
+    """The five side by side, breathing and blinking."""
+    r = Room("hollows", (0.62, 0.56, 0.60))
+    for i, (kind, x, y) in enumerate([("moss", 22, 54), ("puddle", 60, 54), ("petal", 98, 54), ("ember", 40, 84), ("bone", 80, 84)]):
+        r.slime(kind, x, y, t=t + i * 2, blink=(t + i * 9) % 26 < 2, **breathe(t + i * 4))
+    r.light(60, 50, 96, (0.56, 0.48, 0.36)); r.light(40, 74, 40, (0.4, 0.22, 0.08))
+    return r.draw()
+
+
+# The five the owner chose, and the three that wait.
+FIVE = [
+    (moss, "Moss slime", "Squats, then leaps right on you."),
+    (puddle, "Puddle slime", "A harmless puddle, until it swallows you."),
+    (petal, "Petal slime", "Cut it in two and both halves come for you."),
+    (ember, "Ember slime", "Leaves fire, cracks the ground and blows up."),
+    (bone, "Bone slime", "Spits its skull. It flies back like a boomerang."),
+    (together, "Your five", "Ours, with crisper edges and better leaps."),
+]
+WAITING = [(shroom, "Glowcap slime", LIST[3][5]), (geode, "Geode slime", LIST[5][5]), (mother, "Mother slime", LIST[7][5])]
+
+
+def film(plays, path):
     k, top, gap = 4, 62, 10
+    rows = (len(plays) + 1) // 2
     frames = []
     for t in range(T):
-        im = Image.new("RGB", (2 * W * k + 3 * gap, 2 * (H * k + top) + 3 * gap), (24, 22, 34))
-        for n, (play, _, _, name, where, does, _, _, _) in enumerate(four):
+        im = Image.new("RGB", (2 * W * k + 3 * gap, rows * (H * k + top) + (rows + 1) * gap), (24, 22, 34))
+        for n, (play, name, does) in enumerate(plays):
             x, y = gap + n % 2 * (W * k + gap), gap + n // 2 * (H * k + top + gap)
             im.paste(image(play(t), k), (x, y + top - 6))
             words(im, x + 2, y, name, 25, "#ffcd75")
@@ -421,6 +465,23 @@ def film(four, path):
     done = [f.quantize(palette=table, dither=0) for f in frames]
     done[0].save(path, save_all=True, append_images=done[1:], duration=85, loop=0)
     return frames
+
+
+def frames_sheet():
+    """The five frame by frame: from the front, the side and the back, through a leap, angry and shut."""
+    how = [dict(), dict(facing="side"), dict(facing="back"), dict(mood="angry"), dict(w=19, high=9), dict(facing="side", pose="launch"), dict(facing="side", pose="apex", lift=5), dict(facing="side", pose="fall", lift=2), dict(facing="side", w=23, high=6), dict(mood="shut")]
+    k, cw, ch = 5, 27, 30
+    im = Image.new("RGB", (124 + len(how) * cw * k // 1, 60 + 5 * (ch * k + 8)), (24, 22, 34))
+    words(im, 16, 14, "Your five slimes, frame by frame", 30)
+    for j, kind in enumerate(("moss", "puddle", "petal", "ember", "bone")):
+        y = 58 + j * (ch * k + 8)
+        im.paste(Image.new("RGB", (len(how) * cw * k, ch * k), (110, 118, 92)), (116, y))
+        words(im, 14, y + ch * k // 2 - 14, kind.capitalize(), 23, "#ffcd75")
+        for n, h1 in enumerate(how):
+            s = slime(kind, t=n, **h1)
+            part = image(s.rgb[72 - 27:75, 48 - 14:48 + 13], k, s.on[72 - 27:75, 48 - 14:48 + 13])
+            im.paste(part, (116 + n * cw * k, y), part)
+    return im
 
 
 def roster():
@@ -449,9 +510,10 @@ def roster():
 if __name__ == "__main__":
     os.makedirs("build/mockups/slimes", exist_ok=True)
     roster().save("build/mockups/slimes/1-the-slimes.png")
-    a = film(LIST[:4], "build/mockups/slimes/2-film.gif")
-    b = film(LIST[4:], "build/mockups/slimes/3-film.gif")
-    for name, frames in (("a", a), ("b", b)):
-        strip = Image.new("RGB", (frames[0].width * 3 // 2, frames[0].height // 2 * 4))
-        for i in range(12): strip.paste(frames[i * 4 + 2].resize((frames[0].width // 2, frames[0].height // 2), 0), (i % 3 * (frames[0].width // 2), i // 3 * (frames[0].height // 2)))
-        strip.save(f"build/mockups/slimes/strip-{name}.png")
+    frames_sheet().save("build/mockups/slimes/2-frame-by-frame.png")
+    shots = film(FIVE, "build/mockups/slimes/3-five.gif")
+    film(WAITING, "build/mockups/slimes/4-waiting.gif")
+    w, h1 = shots[0].width // 2, shots[0].height // 2
+    strip = Image.new("RGB", (w * 4, h1 * 2))
+    for i, t in enumerate((10, 15, 24, 27, 31, 36, 40, 46)): strip.paste(shots[t].resize((w, h1), 0), (i % 4 * w, i // 4 * h1))
+    strip.save("build/mockups/slimes/strip.png")

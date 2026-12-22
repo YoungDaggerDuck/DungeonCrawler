@@ -62,7 +62,32 @@ def body(w, high, foot="dome"):
     return rows
 
 
-def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=0, foot="dome", bare=False, turn=0.0, ring=False):
+# Head, middle and tail of a leap seen from the side, for a body 16 by 13: each across, up and how thick.
+LEAPS = {
+    "launch": [(4.5, 13.0, 5.6), (0.0, 8.0, 5.4), (-4.5, 3.4, 3.2)],
+    "apex": [(5.0, 8.0, 6.2), (-0.5, 10.0, 5.2), (-9.0, 3.4, 1.0)],
+    "fall": [(3.5, 5.6, 5.8), (1.0, 11.5, 4.6), (-5.0, 16.5, 0.9)],
+}
+
+
+def stroke(pose, k):
+    """The pixels of a leap, and where its head is."""
+    path = [(x * k, v * k, q * k) for (x, v, q) in LEAPS[pose]]
+    on = {}
+    n = 40
+    for i in range(n + 1):
+        t = i / n
+        (x0, v0, q0), (x1, v1, q1), (x2, v2, q2) = path
+        a, b, c = (1 - t) ** 2, 2 * t * (1 - t), t * t
+        x, v, q = a * x0 + b * x1 * 1.0 + c * x2, a * v0 + b * v1 + c * v2, a * q0 + b * q1 + c * q2
+        for Y in range(int(v - q) - 1, int(v + q) + 2):
+            for X in range(int(x - q) - 1, int(x + q) + 2):
+                if np.hypot(X + 0.5 - x, Y + 0.5 - v) <= q: on[X, Y] = True
+    low = min(Y for _, Y in on)
+    return {(X, Y - low) for X, Y in on}, (path[0][0], path[0][1] - low, path[0][2])
+
+
+def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=0, foot="dome", bare=False, turn=0.0, ring=True, pose=None, blink=False):
     """A slime at one moment; the origin is the ground under its middle. `lift` is how high its foot is off it."""
     s = Sheet(96, 96, 48, 72)
     tone = KINDS[kind]
@@ -71,12 +96,23 @@ def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=
     rows = body(w, high, foot)
     off = 0.5 if w % 2 == 0 else 0.0
     on = {}
+    head = None
+    if pose and facing == "side":
+        pixels, head = stroke(pose, w / 16)
+        off = 0.5
+        on = {(x, v): (x + 0.5, v) for x, v in pixels}
+        rows = []
     for v, r in enumerate(rows):
         skew = int(round(lean * (v / max(1, high - 1)) ** 1.3))
         for x in range(-w, w + 1):
             if abs(x + off) <= r - 0.02: on[x + skew, v] = (x + off, v)
     if not on: return s
     half = w / 2
+    if head:                                                    # lit about its head
+        xs = [x for x, _ in on]
+        half, high = (max(xs) - min(xs) + 1) / 2, max(v for _, v in on) + 1
+        cx = (max(xs) + min(xs)) / 2 + 0.5
+        on = {(x, v): (u - cx, v) for (x, v), (u, _) in on.items()}
     middle = {}
     for (x, v), (u, _) in on.items():
         a, b = u / half, ((v + 0.5) / high - 0.5) * 2
@@ -147,6 +183,9 @@ def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=
 
     top = high - 1
     tx = int(round(lean))
+    if head:
+        tx = int(round(head[0] - (1.5 if pose != "fall" else -0.5)))
+        top = max(v for x, v in on if x == tx)
     # ---- on its head ----
     if not bare:
         if kind in GROW and not big:
@@ -169,9 +208,11 @@ def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=
     # ---- its face ----
     if facing != "back" and foot != "ball" and mood != "none":
         ev = int(round(high * (0.44 if foot != "drop" else 0.62)))
+        if head: ev = int(round(head[1] + (0.3 if pose != "fall" else -0.6)))
         gap = max(2, int(round(w * 0.17)))
         ex = tx + (int(round(w * 0.17)) if facing == "side" else 0) - (1 if off else 0)
         if facing == "side": gap = max(2, gap - 1)
+        if head: ex, gap = int(round(head[0])) + 1, 1
         if kind == "geode": ev = max(1, int(high * 0.20)) + 1
         if kind == "shroom": ev = int(round(high * 0.36))
         if kind == "bone":
@@ -181,13 +222,45 @@ def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=
             if mood == "shut": c["R"] = c["k"]
             if high >= 9: rows_at(r, c, ex - 3 + (1 if facing == "side" else 0) - (0 if off else 0), min(top - 1, ev + 5), only=True)
             else: rows_at(["wwwwwwwv", "wkkwwkkv", "wkRwwRkv"], c, ex - 3, min(top - 1, 3), only=True)
+        elif kind == "ember" and mood != "shut" and high > 6:
+            # Two slanting eyes of white fire and a jagged mouth, on crust with no crack through it.
+            left, right = ["W...", "WW..", ".WYy"], ["...W", "..WW", "yYW."]
+            turned = facing == "side"
+            x0 = ex - (2 if turned or head else 5)
+            v0 = ev + 1
+            faces = [(x0, left if not (turned or head) else ["W..", "WW.", ".WY"])] + ([(ex + 2, right)] if not (turned or head) else [(ex + 2, [".W", "WW", "Y."])])
+            for (fx, rows_) in faces:
+                for j in range(-1, 4):
+                    for i in range(-1, len(rows_[0]) + 1):
+                        x, v = fx + i, v0 - j + 1
+                        if (x, v) in middle and not middle[x, v][3]: at(x, v, tone[1])
+            for (fx, rows_) in faces: rows_at(rows_, FIRE, fx, v0 + 1, only=True)
+            mouth = "y.yy.y" if mood != "gape" else "yYYYYy"
+            rows_at([mouth] if not (turned or head) else [mouth[:4]], FIRE, ex - 2 if not (turned or head) else ex - 1, v0 - 3, only=True)
         else:
-            if ring and high > 5 and mood != "shut":            # round eyes with a glint
+            if blink and mood == "calm": mood = "shut"
+            if not big and high > 6 and mood != "shut" and kind != "ember" and kind != "geode":
+                # Tall eyes, two across, with one glint; the far one of a face turned aside is a pixel wide.
+                small = w < 15
+                tall = 3 if small or head else 4
+                turned = facing == "side"
                 for side in (-1, 1):
-                    cx = ex + (1 - gap - 1 if side < 0 else gap + 1)
-                    for (i, j) in [(-1, 0), (0, 0), (1, 0), (0, 1), (0, -1), (-1, 1), (1, 1), (-1, -1), (1, -1)]:
-                        if abs(i) + abs(j) < 2 or high > 8: at(cx + i, ev + j, EYE)
-                    at(cx - 1 if high > 8 else cx, ev + 1, SHINE)
+                    x0 = ex + (1 - gap - 1 if side < 0 else gap)
+                    v0 = ev - 1 - (0 if small or head else 1) + (1 if small else 0)
+                    wide = 1 if turned and side > 0 else 2
+                    if turned: x0 = ex - (2 if side < 0 else -2) + (0 if side < 0 else 0)
+                    for j in range(tall):
+                        for i in range(wide):
+                            inner = i if side < 0 else 1 - i
+                            if mood in ("angry", "gape") and j == tall - 1 and (inner == 1 or wide == 1): continue
+                            at(x0 + i, v0 + j, EYE)
+                    if wide == 2: at(x0 + (0 if mood not in ("angry", "gape") or side < 0 else 1), v0 + tall - 1, SHINE)
+                my = ev - 2 - (0 if small or head else 1) + (1 if small else 0)
+                if my > 0:
+                    if mood == "gape":
+                        for j in range(3):
+                            for i in range(-1, 3): at(ex + i, my - j, EYE)
+                    elif not small: at(ex + (1 if turned else 0), my, tone[0]); at(ex + 1, my, tone[0])
                 return s
             size = 2 if not big else 4
             tall = 3 if not big else 5
@@ -228,13 +301,13 @@ def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=
 
 # ---- How it moves ----
 
-def hop(p, w=16, high=13, up=12, far=1.0):
+def hop(p, w=16, high=13, up=12, side=True):
     """Where a hop has got to, p from 0 to 1: width, height, lift, how far along it is, and its foot."""
     if p < 0.12: k = p / 0.12; return dict(w=lerp(w, w + 3, k), high=lerp(high, high - 4, k), lift=0, go=0, foot="dome")
     if p < 0.26: return dict(w=w + 4, high=high - 5, lift=0, go=0, foot="dome")
-    if p < 0.36: k = (p - 0.26) / 0.10; return dict(w=w - 3, high=high + 4, lift=up * 0.45 * k, go=0.18 * k, foot="drop")
-    if p < 0.68: k = (p - 0.36) / 0.32; return dict(w=lerp(w - 2, w, k), high=lerp(high + 3, high, k), lift=up * (0.45 + 0.55 * np.sin(np.pi * (0.18 + 0.72 * k))), go=lerp(0.18, 0.9, k), foot="drop" if k < 0.45 else "dome")
-    if p < 0.74: return dict(w=w - 1, high=high + 1, lift=up * 0.2, go=0.97, foot="dome")
+    if p < 0.36: k = (p - 0.26) / 0.10; return dict(w=w - 3 if not side else w, high=high + 4, lift=up * 0.30 * k, go=0.18 * k, foot="drop", pose="launch")
+    if p < 0.68: k = (p - 0.36) / 0.32; return dict(w=lerp(w - 2, w, k) if not side else w, high=lerp(high + 3, high, k), lift=up * (0.40 + 0.60 * np.sin(np.pi * (0.18 + 0.72 * k))), go=lerp(0.18, 0.9, k), foot="drop" if k < 0.45 else "dome", pose="apex" if k < 0.72 else "fall")
+    if p < 0.74: return dict(w=w - 1 if not side else w, high=high + 1, lift=up * 0.12, go=0.97, foot="dome", pose="fall")
     if p < 0.86: return dict(w=w + 7, high=max(4, high - 7), lift=0, go=1, foot="dome")
     k = (p - 0.86) / 0.14
     return dict(w=lerp(w + 3, w, k), high=lerp(high - 3, high, k), lift=0, go=1, foot="dome")
