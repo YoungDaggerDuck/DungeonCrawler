@@ -4,6 +4,19 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 19: the temple of the waking stone
+
+- A temple in the world (decision 0120, generation 120), as the owner chose it from pictures: three to a world, in mossdeep, under the sky in a glade of its own. A floor of slabs over one, two and four tiles
+  that grows old by breaking and by moss; built walls, some come down; two lamp keepers, an altar, a coffer, pillars, lamps, pots that break and hold things, a basin, light that runs in the floor.
+  `/go temple` goes to the nearest.
+- Moss that draws back from fire and grows again when it is gone (decision 0121), and a way up to the temple that shows it with no word: a torch burning in the moss, a lamp that is failing, and a way
+  choked with moss beside a pot of torches.
+- The waking stone (decision 0122): stay in the ring of signs and it wakes. It is freed, never hurt: its cuffs and its mask are broken with a stone pick, by stepping off the tile its hand falls on, by driving the
+  moss from under it with torches, and by setting a torch down for it in the dark it makes. Free, it sleeps again, and the coffer behind the altar opens (what is in it is proposed). A fight left or lost begins
+  afresh; one saved in the middle plays on. It has a song of its own while it is awake.
+- An altar mask, made at a workbench, binds it again for another fight, a little quicker each time.
+- A crown of glowcaps, worn on the head, lights the dark round its wearer.
+
 ### Milestone 18: back to tiles (in progress)
 
 - The top of a timbered wall is laid of whole beams, pegged where they meet (decision 0119).

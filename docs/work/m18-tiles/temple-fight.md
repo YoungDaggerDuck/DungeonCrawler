@@ -1,6 +1,7 @@
 # The waking stone: the fight in the temple, as rules
 
-*A proposal for the owner, filmed on 22 December 2026 (`tools/mockups/film_sanctuary.py`). Nothing of it is in the game yet.*
+*A proposal for the owner, filmed on 22 December 2026 (`tools/mockups/film_sanctuary.py`), and accepted that evening ("This is fucking amazing! ... Then implement!"). It is in the game since
+milestone 19: `docs/decisions/0122-the-waking-stone.md` says what was built, and `docs/work/m19-temple/` how.*
 
 **What it is.** A block of the temple itself, with grass and a flower grown on it. People woke it once, grew afraid, and bound it: a mask of pale stone on its face
 and a cuff on each hand. **It is never hurt. It is freed**: its "health" is those three stones, and the tool that breaks them is the pick. The corner of the screen

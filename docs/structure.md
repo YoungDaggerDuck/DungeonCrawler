@@ -131,6 +131,12 @@ world (`window.png`) and the newest thing to see (now `meadow.png`, a meadow und
 game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
+### A film is thin in the suite, and whole when it is made to be watched
+
+`Film` plays a session through its `Hands` and saves the window's frames, numbered, in a folder of `build/shots/`: one each quarter of a second in the suite, enough to look at and cheap; one each
+thirtieth under `SANDBOX_FILM=1`, with `sound.wav` beside them, what the game's own soundscape and mixer make of it. `tools/film.sh` joins the two into a file a phone plays.
+Shown by: `tests/Support/Film.cs`, `tests/Game/TempleFilmTests.cs`, `tools/film.sh`.
+
 ### Anything a seed decides goes through three doors
 
 `Mulberry32` for one number after another, `Hash.Hash2` for a number at a place, `Noise` for smooth fields; and
@@ -300,6 +306,12 @@ save, and an empty layer adds nothing to a chunk's hash, so no golden world move
 Shown by: `src/Game.Sim/Worlds/Chunk.cs`, `src/Game.Sim/Sim/Building.cs`, `Digging.cs`,
 `src/Game.Client/Art/Terrain/TerrainPainter.Floors.cs`.
 
+### What moves on the ground is drawn over it, not baked into it
+
+The ground's picture is baked by the chunk. Moss (`MossCover`) goes and comes back in a second, so it has pictures of its own, one a tile, painted again a few a frame when what they show has
+changed and drawn between the ground and the shadows. The tile says where the moss has got to; the picture eases after it.
+Shown by: `src/Game.Client/Rendering/MossCover.cs`, `src/Game.Client/Art/Terrain/MossArt.cs`, `src/Game.Sim/Sim/Overgrowth.cs`, decision 0121.
+
 ### Light is worked out from the tiles each frame
 
 A source's light is a stamp; the frame's light is the stamps added up and bounced, then made into a fine grid of
@@ -322,6 +334,13 @@ Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `Daylight.
 `Step` is one tick, and the order of everything is written out in it, top to bottom. Nothing registers itself.
 Chance comes from the one `Mulberry32` the session is given.
 Shown by: `src/Game.Sim/Sim/GameSession.cs`, `Digging.cs`, `Drops.cs`.
+
+### A fight that takes over a room is a system, with a state only while it runs
+
+`Waking` is no creature: it has hands, tiles it raises, light it drinks. Its whole state is one object that is there while it is awake, saved field by field and hashed; asleep it is tiles. Each of its tricks is a
+partial file. What is seen and heard is told by one event with a kind and a place, which the client answers with dust, shaking and sound. A test plays it with a player who knows only what can be seen
+(`TempleFighter`), over several turns of luck; the same player plays it in the window for the film.
+Shown by: `src/Game.Sim/Sim/Waking/`, `src/Game.Client/Rendering/TempleView.cs`, `tests/Support/TempleFighter.cs`, `tests/Game/WakingTests.cs`, decision 0122.
 
 ### A creature is its states, each a file
 
@@ -614,6 +633,19 @@ placed (`Plan.Placed`) says what generation put there; what is there now is read
 Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Sim/Gen/Letters.cs`, `Laid.cs`,
 `StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Forms/Ringed.cs`, `Plan.Sites.cs`, `Joining.cs`,
 `tests/Game/StructureTests.cs`, `tests/Game/PlaceTests.cs`, decisions 0052, 0053 and 0070.
+
+### A set piece too large for one map is written in several, laid over each other
+
+The temple (`TemplePlan`) is three maps of one size: its ground and walls, what stands on it, and a number a tile for its moss. They are read together
+when it is laid (`Laid`), and `StructureRules` refuses maps that do not match. What one letter cannot say, a letter's `State` does. The maps were written by a script from the mock-up the
+owner chose, so that what was approved is what is built.
+Shown by: `src/Game.Sim/Content/TemplePlan.cs`, `Structures.Temple.cs`, `tests/Game/TempleTests.cs`, decision 0120.
+
+### What there is a set number of is placed first, for the whole world
+
+One plot in so many leaves some worlds without. A site that says `InWorld` has its plots chosen once from the seed (`Landmarks`): every plot of its biome in order of a hash,
+the first with room taking it. It is a cache like the plots', never saved.
+Shown by: `src/Game.Sim/Gen/Landmarks.cs`, `Plot.cs` (`PlaceStructures`), `TempleTests.EveryWorldHasItsTemples`, decision 0120.
 
 ### A key place is a line in a table, fixed when the world is made
 
