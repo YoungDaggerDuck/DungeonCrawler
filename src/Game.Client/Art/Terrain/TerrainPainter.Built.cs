@@ -39,9 +39,8 @@ public static partial class TerrainPainter
             bool filled = (w && sw) || (e && se), over = (e || w || !n) && !(n && s && !(e && w) && !filled);
             for (int y = 0; y < rows; y++)
                 for (int x = 0; x < TS; x++)
-                    cell[y * stride + x] = Pack(timber[(y < Look.TopRise ? over : filled)
-                        ? BeamAcross(x, y, faced, w, e, tx * TS + x)
-                        : BeamDown(x, y, faced, over, ty * TS + y)]);
+                    cell[y * stride + x] = Pack(faced && y == Look.TopRise - 1 ? timber[6] // the lip over its face, in the front's own light
+                        : (look.Top ?? timber)[(y < Look.TopRise ? over : filled) ? BeamAcross(x, y, w, e, tx * TS + x) : BeamDown(x, y, over, ty * TS + y)]);
             return;
         }
         for (int y = 0; y < rows; y++)
@@ -68,10 +67,9 @@ public static partial class TerrainPainter
     const int Beam = TS / 2, BeamLong = 3 * TS;
 
     // A tone of a beam that lies across the screen, over the ends of those that run down it.
-    static int BeamAcross(int x, int y, bool faced, bool w, bool e, int wx)
+    static int BeamAcross(int x, int y, bool w, bool e, int wx)
     {
         int b = y % Beam, joint = Num.FloorMod(wx + y / Beam * (BeamLong / 2), BeamLong);
-        if (faced && y == Look.TopRise - 1) return 6;          // the lip over its face
         if (x == 0 && !w) return 5;
         if (x == TS - 1 && !e) return 2;
         if (joint == 0) return 1;
@@ -80,10 +78,9 @@ public static partial class TerrainPainter
     }
 
     // A tone of one of the two beams that run down it, in the shade of the beam laid over their far ends if there is one.
-    static int BeamDown(int x, int y, bool faced, bool under, int wy)
+    static int BeamDown(int x, int y, bool under, int wy)
     {
         int b = x % Beam, joint = Num.FloorMod(wy + x / Beam * (BeamLong / 2), BeamLong);
-        if (faced && y == Look.TopRise - 1) return 6;
         if (under && y == Beam) return 2;
         if (b == Beam - 1) return x < Beam ? 1 : 2;            // the seam between them, and the wall's east side
         if (joint == 0) return 1;

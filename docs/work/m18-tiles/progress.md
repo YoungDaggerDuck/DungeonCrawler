@@ -167,3 +167,5 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   B). Next: mock-ups of the ruins, and of the overgrown temple with the Moss Mother.
 - 19:27: the owner, before the ruins: "Try some more tops! Give me 10 to choose from" (`look_walls5.py`). Number 1, the big beams, is in the game
   meanwhile; theirs to pick. A top that is another colour (3 and 7: the face's timber too) or hangs over the front (2, 8, 9, 10) is a little more than two functions.
+- 19:32: the owner picks 1: "Big beams pegged - but darken it a bit more". Built: the top a quarter darker (`Palette.BeamTop`), the front as it was. The
+  ruins and the temple are next.
