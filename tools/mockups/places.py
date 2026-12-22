@@ -67,6 +67,13 @@ class Ruin:
         for (tx, ty) in self.t:
             for y in range(TILE):
                 for x in range(TILE): self.z[tx * TILE + x, ty * TILE + y] = self._height(tx, ty, x, y)
+        # No sliver: what stands higher than both its sides for three pixels or fewer comes down to them.
+        for _ in range(3):
+            for (gx, gy), z in list(self.z.items()):
+                for dx, dy in ((1, 0), (0, 1)):
+                    low = [next((k for k in range(1, 5) if self.z.get((gx + q * k * dx, gy + q * k * dy), 0) < z), 9) for q in (-1, 1)]
+                    if low[0] + low[1] <= 5:
+                        self.z[gx, gy] = max(self.z.get((gx + q * low[(q + 1) // 2] * dx, gy + q * low[(q + 1) // 2] * dy), 0) for q in (-1, 1))
 
     def across(self, tx, ty):
         return (tx - 1, ty) in self.t or (tx + 1, ty) in self.t or not ((tx, ty - 1) in self.t or (tx, ty + 1) in self.t)
@@ -87,14 +94,17 @@ class Ruin:
         return out
 
     def _height(self, tx, ty, x, y):
-        a = self._allowed(tx, ty, x, y)
         along = self.across(tx, ty)
         u, v = (tx * TILE + x, y) if along else (ty * TILE + y, x)
         z = 0
         for c, (lo, hi, _, _) in enumerate(COURSES):
-            k, _, _ = block_at(u, c)
+            k, i, w = block_at(u, c)
+            m = u - i + w // 2                                  # the middle of the block, in whichever tile that is
+            at = (m // TILE, ty) if along else (tx, m // TILE)
+            if at not in self.t or self.across(*at) != along: at, m = (tx, ty), max(tx * TILE, min(tx * TILE + 15, m)) if along else max(ty * TILE, min(ty * TILE + 15, m))
+            a = self._allowed(*at, m % TILE if along else 4 if v < 8 else 12, (4 if v < 8 else 12) if along else m % TILE)
             j = (h(k * 2 + (v >= 8), c, self.seed, ty if along else tx + 50) - 0.5) * 7
-            if self.t[tx, ty] >= 16 and a >= 16 or a + j >= hi - 0.5: z = hi
+            if a >= 16 or a + j >= hi - 0.5: z = hi
             else: break
         return z
 
@@ -216,7 +226,7 @@ def slabs(img, tiles, stone, seed=1, keep=0.8, worn=0.25, tone=2, moss=0.0):
                 a = 3 + h(*n, seed, 4) * (w - 7) + r * (0.7 if lot > 0.4 else -0.5) + (1 if r > hi // 2 else 0)
                 if abs(i - a) < 0.55 and r < hi - 1: t = 1
                 elif abs(i - a - 1) < 0.55 and r < hi - 1: t += 1
-            c = stone[max(0, min(5, t))]
+            c = stone[max(0, min(5, t))] * np.array([0.86, 0.86, 0.90])
             if moss:
                 m = noise(x, y, 9, seed + 20) * 0.7 + noise(x, y, 4, seed + 21) * 0.3
                 if m > 1 - moss: c = MOSS[2 if h(x, y, 8) < 0.75 else 3] if m > 1.04 - moss else MOSS[1]
@@ -374,21 +384,23 @@ def arch(stone=OLD, moss=0.3, seed=6, broken=True):
                 a = np.arctan2(ry, x / hole)
                 k = int(a / np.pi * 9)
                 q = a / np.pi * 9 - k
-                t = 5 if k % 2 else 4
-                if q < 0.13: t = 1
-                elif r > 1.28: t = 2
-                elif r < 1.07: t = 2
+                t = 6 if k % 2 else 5
+                if q < 0.13: t = 2
+                elif r > 1.27: t = 1
+                elif r < 1.08: t = 1
                 s.put(x, y, stone[t]); continue
             c, v = up // 6, up % 6
             u = x + 60 + (c % 2) * 6
-            t = 3 + (1 if h(u // 12, c, seed) > 0.7 else 0)
+            t = 4 + (1 if h(u // 12, c, seed) > 0.7 else 0)
             if u % 12 == 11 or v == 0: t = 1
             elif v == 5: t += 1
-            if x == -W or x == hole + 1: t = 5 if v else 2
-            if x == W or x == -hole - 1: t = 2
+            if x == -W or x == hole + 1: t = 6 if v else 3
+            if x == W or x == -hole - 1: t = 1
+            if up < 2: t = 1
             s.put(x, y, stone[t])
     climb(s, moss, seed)
-    for x0 in (-W, hole + 1): s.fill(x0, x0 + W - hole, -8, 1, 0, 28)
+    for x0 in (-W, hole + 1): s.fill(x0, x0 + W - hole, -8, 1, 0, 30)
+    s.fill(-hole, hole, -6, 1, 22, 30)
     return s
 
 
@@ -606,9 +618,8 @@ def torn_map():
 
 # ------------------------------------------------------------------------------------------------------------ the light
 
-def lit(img, lights, solid, ambient=(0.10, 0.11, 0.19), dim=1.0):
-    """The scene in the dark of a cave: each light (x, y, reach in tiles, colour, strength) falls round what is solid (tiles), and walls take the light beside them."""
-    H, W = img.shape[:2]
+def light_field(H, W, lights, solid, ambient):
+    """The light on the floor of a cave: each light (x, y, reach in tiles, colour, strength) falls round what is solid (tiles), and walls take the light beside them."""
     q = 4
     h_, w_ = H // q, W // q
     cy, cx = np.mgrid[0:h_, 0:w_]
@@ -645,7 +656,9 @@ def lit(img, lights, solid, ambient=(0.10, 0.11, 0.19), dim=1.0):
     big = np.asarray(Image.fromarray((np.clip(total / 2, 0, 1) * 255).astype(np.uint8)).resize((w_ * q, h_ * q), Image.BILINEAR)).astype(float) / 255 * 2
     full = np.zeros((H, W, 3))
     full[:h_ * q, :w_ * q] = big
-    return img * (np.array(ambient) + np.minimum(full, 1.25)) * dim
+    most = full.max(axis=2, keepdims=True)
+    full = full * np.where(most > 0.9, (0.9 + 0.32 * (1 - np.exp(-(most - 0.9) / 0.5))) / np.maximum(most, 1e-6), 1)
+    return np.array(ambient) + full
 
 
 def halo(img, x, y, r, colour, strength=0.5):
@@ -669,14 +682,17 @@ class Place:
         self.sc.img[:] = base[:self.sc.h, :self.sc.w]
         self.solid = {(x, y) for y, row in enumerate(self.map) for x, c in enumerate(row) if c in "ekb#"}
         self.lights, self.glows, self.halos = [], [], []
+        self.foot, self.kept, self.floor_glow = {}, [], None        # where each thing is lit from; what shines in the floor itself
 
     def ruin(self, r):
         r.add(self.sc)
         self.solid |= {t for t, z in r.t.items() if z >= 14}
 
-    def put(self, sheet, x, y, line=None, order=1, shadow=True):
-        """A thing with its foot at (x, y) in tiles."""
+    def put(self, sheet, x, y, line=None, order=1, shadow=True, on=None):
+        """A thing with its foot at (x, y) in tiles. It is lit whole by the floor at its foot, as the game lights what stands (or at `on`)."""
         X, Y = int(round(x * TILE)), int(round(y * TILE))
+        self.foot[id(sheet)] = (int(on[0] * TILE), int(on[1] * TILE)) if on else (X, (Y if line is None else int(line)) + 3)
+        self.kept.append(sheet)
         self.sc.add(sheet, X, Y, Y + 1 if line is None else line, order=order, shadow=shadow)
         return X, Y
 
@@ -695,9 +711,24 @@ class Place:
         self.light(x, y, reach, WARM, 1.0, 12)
         self.glows.append((torch(), X, Y, Y + 1, -10))
 
-    def draw(self, ambient=(0.10, 0.11, 0.19), dim=1.0):
-        img = self.sc.draw(lambda c: c * 0.70).copy()
-        img = lit(img, self.lights, self.solid, ambient, dim)
+    def draw(self, ambient=(0.13, 0.13, 0.21), dim=1.0):
+        sc = self.sc
+        field = light_field(sc.h, sc.w, self.lights, self.solid, ambient)
+        shade = sc.shadow()
+        img, tone = sc.img.copy(), field.copy()
+        img[shade] *= 0.70
+        if self.floor_glow:
+            g, X, Y = self.floor_glow
+            for yy, xx in zip(*np.nonzero(g.on)): img[yy - g.oy + Y, xx - g.ox + X], tone[yy - g.oy + Y, xx - g.ox + X] = g.rgb[yy, xx], 1
+        for (_, _, _, sheet, x, y) in sorted(sc.things, key=lambda t: t[:3]):
+            at = self.foot.get(id(sheet))
+            own = field[max(0, min(sc.h - 1, at[1])), max(0, min(sc.w - 1, at[0]))] if at else None
+            for Y, X in zip(*np.nonzero(sheet.on)):
+                sx, sy = X - sheet.ox + x, Y - sheet.oy + y
+                if 0 <= sx < sc.w and 0 <= sy < sc.h:
+                    img[sy, sx] = sheet.rgb[Y, X]
+                    tone[sy, sx] = own if own is not None else field[sy, sx]
+        img = img * tone * dim
         for glow in self.glows:
             g, X, Y = glow[:3]
             low = glow[4] if len(glow) > 4 else 99

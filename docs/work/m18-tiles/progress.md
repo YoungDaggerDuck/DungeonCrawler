@@ -172,3 +172,6 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - 19:36: "A little too dark now": an eighth darker than the front instead of a quarter, halfway between the two they had seen.
 - 19:40: "Actually back to first! Then proceed with next tasks": the beams are the front's own oak again. The ruins are being drawn
   (`places.py`, `look_ruins.py`), then the temple.
+- Drawn for the owner to judge, nothing built: three ruins (`look_ruins.py`: a fallen watchtower, a broken hall where bone slimes live, an old
+  courtyard with a camp and the torn map), the overgrown temple asleep and awake, and the Moss Mother with her three tricks, her offering and the
+  map (`look_temple.py`, `mother.py`; parts in `places.py`, the caves painted by `StageShots` from `tools/mockups/stages/`).

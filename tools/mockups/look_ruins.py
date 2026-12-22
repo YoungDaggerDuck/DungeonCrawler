@@ -20,7 +20,7 @@ from slimes import slime  # noqa: E402
 
 def hero(p, x, y, facing="front"):
     p.put(figure(LOOKS[1], facing, None, None), x, y, order=2)
-    p.light(x, y, 4.2, WARM, 0.62)
+    p.light(x, y, 5.0, WARM, 0.7)
 
 
 def wall(rows, x0, y0):
@@ -40,7 +40,7 @@ def tower():
     x0, y0 = 7, 3
     floor = {(x, y): 1.0 for x in range(x0 + 1, x0 + 7) for y in range(y0 + 1, y0 + 6)}
     floor.update({(x, y): 0.8 for (x, y) in [(9, 9), (10, 9), (11, 9), (13, 3), (14, 4), (10, 10), (11, 10)]})
-    floor.update({(x, y): 0.4 for (x, y) in [(9, 10), (12, 10), (10, 11), (15, 4), (15, 3)]})
+    floor.update({(x, y): 0.4 for (x, y) in [(9, 10), (12, 10), (10, 11)]})
     slabs(p.sc.img, floor, OLD, seed=3, keep=0.90)
     p.ruin(Ruin(wall(rows, x0, y0), seed=5, moss=0.30))
     p.put(banner(1), x0 + 3, y0, line=(y0 + 1) * TILE + 1, shadow=False)
@@ -54,8 +54,8 @@ def tower():
     p.put(rubble(n=3, seed=12), x0 + 3.2, y0 + 7.6)
     p.put(column(broken=True, high=13, seed=4, moss=0.2), x0 + 5.6, y0 + 2.6)
     for k, (x, y) in enumerate([(8.2, 8.6), (13.6, 5.6), (6.3, 6.8), (15.7, 7.2), (9.3, 11.2), (16.6, 5)]): p.put(tuft(k), x, y, shadow=False)
-    p.fire(x0 + 4.1, y0 + 2.0, low=True, reach=5.2, strength=0.75)
-    p.torch(x0 + 1.9, y0 + 7.9, 6.5)
+    p.fire(x0 + 4.1, y0 + 2.0, low=True, reach=6.2, strength=0.95)
+    p.torch(x0 + 1.9, y0 + 7.9, 8.0)
     hero(p, x0 + 3.6, y0 + 5.2, "back")
     return p
 
@@ -73,7 +73,7 @@ def hall():
     x0, y0 = 6, 3
     floor = {(x, y): 1.0 for x in range(x0 + 1, x0 + 13) for y in range(y0 + 1, y0 + 7)}
     floor.update({(x, y): 0.85 for x in range(x0 + 4, x0 + 9) for y in (y0 + 7, y0 + 8)})
-    floor.update({(x, y): 0.5 for (x, y) in [(5, 7), (6, 7), (19, 5), (20, 5), (20, 4), (9, 12), (11, 12), (13, 12)]})
+    floor.update({(x, y): 0.5 for (x, y) in [(5, 7), (6, 7), (9, 12), (11, 12), (13, 12)]})
     slabs(p.sc.img, floor, OLD, seed=7, keep=0.88)
     p.ruin(Ruin(wall(rows, x0, y0), seed=11, moss=0.26))
     top = (y0 + 1) * TILE + 1
@@ -94,7 +94,7 @@ def hall():
     p.fire(x0 + 8.4, y0 + 2.1, reach=6.8, frame=1)
     p.put(slime("bone", mood="calm", facing="side"), x0 + 4.0, y0 + 4.6)
     p.put(slime("bone", mood="angry", w=18, high=11), x0 + 6.4, y0 + 5.6)
-    p.torch(x0 + 3.5, y0 + 8.6, 6.0)
+    p.torch(x0 + 3.5, y0 + 8.6, 7.0)
     hero(p, x0 + 6.6, y0 + 8.1, "back")
     return p
 
@@ -131,8 +131,9 @@ def court():
     for k in range(16):
         x, y = x0 + 1 + h(k, 1, 91) * 8, y0 + 1.4 + h(k, 2, 91) * 7.4
         p.put(tuft(k), x, y, shadow=False)
-    p.torch(x0 + 1.5, y0 + 4.5, 6.5)
-    p.torch(x0 + 8.3, y0 + 6.3, 6.0)
+    p.torch(x0 + 1.5, y0 + 4.6, 7.5)
+    p.torch(x0 + 8.3, y0 + 6.3, 7.5)
+    p.light(x0 + 5, y0 + 9.4, 5.0, WARM, 0.55)
     hero(p, x0 + 4.2, y0 + 3.2, "side")
     return p
 
@@ -142,8 +143,14 @@ PLACES = [("1  The fallen watchtower", tower), ("2  The broken hall", hall), ("3
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "build", "mockups", "ruins")
     os.makedirs(out, exist_ok=True)
-    for i, (name, make) in enumerate(PLACES):
-        im = image(make().draw(), 4)
-        words(im, 18, 12, name, 34)
+    wide, bar = 24 * TILE * 4, 64
+    pics = [(name, image(make().draw(), 4)) for name, make in PLACES]
+    sheet = Image.new("RGB", (wide, sum(im.height + bar for _, im in pics)), "#15121e")
+    y = 0
+    for i, (name, im) in enumerate(pics):
         im.save(os.path.join(out, f"ruin-{i + 1}.png"))
-        print(name, im.size)
+        words(sheet, 20, y + 10, name, 36)
+        sheet.paste(im.crop(((im.width - wide) // 2, 0, (im.width + wide) // 2, im.height)), (0, y + bar))
+        y += im.height + bar
+    sheet.save(os.path.join(out, "three-ruins.png"))
+    print(sheet.size)
