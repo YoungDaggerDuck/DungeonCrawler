@@ -485,7 +485,8 @@ public static class PlaceTests
     public static void ARingedRuleThatWillNotDoIsRefusedWithASentence()
     {
         StructureKind skywell = Structures.Named("skywell")!;
-        RingedRule well = skywell.Ringed!;
+        // The skywell as it was with bands of grass round its sand, whose letters its legend keeps: the cases below are of bands.
+        RingedRule well = skywell.Ringed! with { Bands = [new('m', 2), new('a', 1), new('n', 0)] };
         void Refused(string why, StructureKind kind, string words)
         {
             string? said = null;
@@ -506,7 +507,7 @@ public static class PlaceTests
         Refused("Its largest under its smallest", With(well with { Largest = 6 }), "a lobe at least");
         Refused("A step under 0", With(well with { Step = -1 }), "a lobe at least");
         Refused("Three doors", With(well with { Doors = 3 }), "one door or two");
-        Refused("Lobes that would part", With(well with { Step = 22 }), "may part or pinch");
+        Refused("Lobes that would part", With(well with { Smallest = 12, Largest = 13, Step = 22 }), "may part or pinch");
         Refused("No bands", With(well with { Bands = [] }), "has bands");
         Refused("A band 0 deep that is not the last", With(well with { Bands = [new('m', 0), new('w', 0)] }), "at least a tile deep");
         Refused("A last band with a depth", With(well with { Bands = [new('m', 2), new('w', 3)] }), "at least a tile deep");

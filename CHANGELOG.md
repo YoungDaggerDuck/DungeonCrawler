@@ -6,6 +6,9 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The oasis in the desert (decision 0108, generation 112): the skywell is broad sand to its rock, its spring in the middle;
+  the water is clear, with shells, a starfish and pebbles on its floor, ripples and glints moving on it and a still pale
+  rim, its corners rounded; small patches of grass in the sand near the water. `TenWorldsTests` paints ten oases.
 - No fanleaves nor reeds at the skywell's water (the owner's word; generation 111).
 - A palm's shade on the sand is a soft warm oval under its foot, not the meadow's dappled green (decision 0107).
 - The skywell's spring lies on top of its sand: a pale rim all round, no dark line nor cut under its bank (decision 0106).

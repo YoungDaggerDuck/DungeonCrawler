@@ -34,6 +34,19 @@ public sealed record WaterLook
     /// </summary>
     public Rgba? Rim { get; init; }
 
+    /// <summary>
+    /// For a water whose shore is drawn round: how far either side of a pixel its tiles are weighed, in tiles. 2.3 rounds a
+    /// pool into an oval; 0.9 keeps its tiles and rounds their corners as a block's are (decision 0108). Only the reaches
+    /// TerrainPainter knows (RoundReaches).
+    /// </summary>
+    public double RoundReach { get; init; } = 2.3;
+
+    /// <summary>
+    /// For clear water (decision 0108, the skywell's spring): the floor seen through it, things on the floor, its colour
+    /// deepening with its depth, the rim, and ripples and glints moving on it (Rendering/Ripples.cs). Its shore is round.
+    /// </summary>
+    public ClearLook? Clear { get; init; }
+
     /// <summary>A short stroke of light on the line at the bank, on one stretch in five; nothing for a plain line.</summary>
     public Rgba? LineGlint { get; init; }
 

@@ -57,6 +57,12 @@ public sealed class BakedChunk
     /// </summary>
     public List<(int X, int Y)> Rays { get; } = [];
 
+    /// <summary>
+    /// The chunk's tiles of clear water (decision 0108), each with which of the eight tiles round it are not water
+    /// (TerrainPainter.Edges): where Ripples moves light. In reading order.
+    /// </summary>
+    public List<(int X, int Y, int Edges)> ClearWater { get; } = [];
+
     /// <summary>The last frame the chunk was drawn in: the one unseen the longest is let go first.</summary>
     public int LastSeen { get; set; }
 

@@ -257,16 +257,22 @@ public static class Ringed
         // Where its middle may be: the tiles of its band deep enough that a pool could lie there at all.
         int on = -1, visited = inside.Length;
         var middles = new List<int>();
+        // A pool in the middle (RingPool.Middle) is tried only with its shape's middle on the deepest tiles of its band,
+        // within two of the deepest.
+        int deepest = 0;
+        for (int at = 0; at < inside.Length; at++)
+            if (band[at] >= 0 && letters[at] == pool.On) deepest = Math.Max(deepest, deepInBand[at]);
         for (int at = 0; at < inside.Length; at++)
         {
             if (band[at] < 0 || letters[at] != pool.On) continue;
             on = band[at];
-            if (deepInBand[at] > pool.Inset + 1) middles.Add(at);
+            if (deepInBand[at] > pool.Inset + 1 && (!pool.Middle || deepInBand[at] >= deepest - 2)) middles.Add(at);
         }
         if (middles.Count == 0) return visited;
         foreach (uint pick in picks)
         {
-            int middle = middles[(int)(pick % (uint)middles.Count)], mx = middle % width - left, my = middle / width - most;
+            int middle = middles[(int)(pick % (uint)middles.Count)];
+            int mx = middle % width - (pool.Middle ? shapeWide / 2 : left), my = middle / width - (pool.Middle ? shapeHigh / 2 : most);
             bool fits = true;
             for (int y = 0; y < shapeHigh && fits; y++)
                 for (int x = 0; x < shapeWide && fits; x++)

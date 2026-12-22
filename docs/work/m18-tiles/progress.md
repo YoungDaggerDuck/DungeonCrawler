@@ -107,3 +107,6 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - Decision 0106: the spring on top of its sand, a pale rim, no cut under its bank.
 - Decision 0107: a palm's shade on sand a warm oval, not dappled.
 - The skywell's fanleaves and reeds taken off (the owner: "Remove the shrubs"; generation 111).
+- Living water: mock-ups A, A2 (no net of light), A3 (natural still edges, `look_water_alive.py`), then ten oases
+  (`look_oasis10.py`); the owner: "Implement but have grass patches specifically closer to the water ... so may more sand
+  around!" Decision 0108, generation 112: built, ten oases of real worlds and the spring's film by `TenWorldsTests`.

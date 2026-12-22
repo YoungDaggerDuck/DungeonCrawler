@@ -449,7 +449,8 @@ public static class ArtLabTests
             Measure repeat = Measures.All.First(m => m.Name == "repeat");
             double repeated = repeat.Of(new Subject(name, "terrain", "floor", body))!.Value;
             Console.WriteLine($"    {name}: repeat {repeated:F1} (the bound is {Lab.MostRepeat})");
-            Check.That(repeated < Lab.MostRepeat, $"The body of {name} shows no grid: its repeat {repeated:F1} is under {Lab.MostRepeat}.");
+            // The spring is clear (decision 0108): the sand seen through it is a tile repeated, as it is beside it.
+            if (letter != '=') Check.That(repeated < Lab.MostRepeat, $"The body of {name} shows no grid: its repeat {repeated:F1} is under {Lab.MostRepeat}.");
         }
     }
 

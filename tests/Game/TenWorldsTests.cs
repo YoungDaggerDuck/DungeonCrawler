@@ -2,7 +2,8 @@
 // 2026: "generate 10 random worlds and show me the outcome"). For the first ten seeds from 1 that have one, the meadow nearest the start
 // that holds a pool, painted and lit as the game shows it (the art lab's lit screen), whole and its pool close: saved to
 // build/shots/worlds/, with a sheet of the ten ponds and one of the ten meadows. It checks that no two ponds are alike.
-// And the oasis (the skywell, its palms the owner's own: decision 0103) nearest the start in six worlds.
+// And the oasis (the skywell, its palms the owner's own: decision 0103; its desert sand and clear spring, 0108) nearest the
+// start in ten worlds.
 
 using Game.Art.Terrain;
 using Engine;
@@ -11,6 +12,7 @@ using Engine.Testing;
 using Game.Art;
 using Game.Content;
 using Game.Gen;
+using Game.Rendering;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -93,38 +95,93 @@ public static class TenWorldsTests
     }
 
     [Test]
-    public static void SixWorldsHaveOases()
+    public static void TenWorldsHaveOases()
     {
-        // The owner, 20 December 2026: "show me the meadow and the oasis!". The skywell nearest the start of six worlds,
-        // painted and lit as the game shows it: saved to build/shots/worlds/, and a sheet of the six. Each holds palms.
+        // The owner, 20 December 2026: "show me the meadow and the oasis!", then "oasis spawns in desert biomes - so may more
+        // sand around! Implement and show me". The skywell nearest the start of ten worlds, painted and lit as the game shows
+        // it, the water's ripples and glints as they are a second in: saved to build/shots/worlds/, a sheet of the ten, a
+        // close-up of the first's spring, and its spring moving, frame by frame (worlds/spring-film/). Each holds palms, its
+        // spring in the middle of its sand, and patches of grass, most of them near the water (decision 0108).
         var art = new ArtLibrary();
         var oases = new List<PixelCanvas>();
-        for (int seed = 1; seed <= 6; seed++)
+        for (int seed = 1; seed <= Worlds; seed++)
         {
             var plan = new Plan(seed);
             int index = plan.Structures.IndexOf("skywell");
             World world = new(seed);
             Laid? laid = plan.PlacedIn(-640, -640, 639, 639).Where(l => l.Kind == index).OrderBy(l => Math.Abs(l.X) + Math.Abs(l.Y)).FirstOrDefault();
             Check.That(laid != null, $"World {seed} has a skywell within ten plots of the start.");
-            for (int cy = Num.FloorDiv(laid!.Y - 4, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height + 4, Chunk.Size); cy++)
-                for (int cx = Num.FloorDiv(laid.X - 4, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width + 4, Chunk.Size); cx++)
+            int margin = WorldRenderer.LightMargin + 8;
+            for (int cy = Num.FloorDiv(laid!.Y - margin, Chunk.Size); cy <= Num.FloorDiv(laid.Y + laid.Height + margin, Chunk.Size); cy++)
+                for (int cx = Num.FloorDiv(laid.X - margin, Chunk.Size); cx <= Num.FloorDiv(laid.X + laid.Width + margin, Chunk.Size); cx++)
                     if (world.GetChunk(cx, cy) == null) world.AddChunk(ChunkGen.Make(plan, cx, cy));
-            int palms = 0, water = 0;
+            int palms = 0, water = 0, sand = 0;
+            (int X0, int Y0, int X1, int Y1) spring = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
             for (int y = laid.Y; y < laid.Y + laid.Height; y++)
                 for (int x = laid.X; x < laid.X + laid.Width; x++)
                 {
                     if (world.GetTile(TileLayer.Object, x, y) == Tiles.Greatfern) palms++;
-                    if (world.GetTile(TileLayer.Ground, x, y) == Tiles.SpringWater) water++;
+                    ushort ground = world.GetTile(TileLayer.Ground, x, y);
+                    if (ground == Tiles.SkySilt) sand++;
+                    if (ground != Tiles.SpringWater) continue;
+                    water++;
+                    spring = (Math.Min(spring.X0, x), Math.Min(spring.Y0, y), Math.Max(spring.X1, x), Math.Max(spring.Y1, y));
                 }
-            (int mx, int my) = laid.Middle;
-            PixelCanvas oasis = ArtLab.Subjects.LitScreen(plan, art, mx, my, laid.Width + 4, laid.Height + 4, world);
-            Repo.SaveShot($"worlds/seed-{seed:00}-oasis.png", Pixels.Enlarged(oasis, 3));
+            // The patches of grass in the sand: near the water (within two tiles of it), and further off.
+            TileLook tufts = TerrainLooks.Ground(Tiles.SkySilt).Tile!;
+            int near = 0, off = 0;
+            for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                for (int x = laid.X; x < laid.X + laid.Width; x++)
+                {
+                    if (world.GetTile(TileLayer.Ground, x, y) != Tiles.SkySilt) continue;
+                    bool wet = false;
+                    for (int oy = -2; oy <= 2; oy++)
+                        for (int ox = -2; ox <= 2; ox++)
+                            wet |= world.GetTile(TileLayer.Ground, x + ox, y + oy) == Tiles.SpringWater;
+                    if (tufts.DetailAt(x, y, wet) >= 0) { if (wet) near++; else off++; }
+                }
+            int wide = laid.Width + 4, high = laid.Height + 4, tx = laid.X - 2, ty = laid.Y - 2;
+            PixelCanvas painted = Overview.Paint(world, art, tx, ty, wide, high);
+            PixelCanvas still = Copy(painted);
+            Ripples.PaintOver(world, still, tx, ty, wide, high, 1.0);
+            PixelCanvas oasis = ArtLab.Subjects.Lit(world, still, tx, ty, wide, high);
+            Repo.SaveShot($"worlds/seed-{seed:00}-oasis.png", Pixels.Enlarged(oasis, 2));
             oases.Add(oasis);
-            Console.WriteLine($"    seed {seed}: the skywell at ({laid.X}, {laid.Y}), {laid.Width} by {laid.Height}, {palms} palms, {water} tiles of its spring");
-            Check.That(water >= 20, $"The skywell of world {seed} holds its spring ({water} tiles).");
+            (int mx, int my) = laid.Middle;
+            int fromMiddle = Math.Max(Math.Abs((spring.X0 + spring.X1) / 2 - mx), Math.Abs((spring.Y0 + spring.Y1) / 2 - my));
+            Console.WriteLine($"    seed {seed}: the skywell at ({laid.X}, {laid.Y}), {laid.Width} by {laid.Height}, {sand} tiles of sand, {palms} palms, " +
+                $"{water} tiles of its spring {fromMiddle} from its middle, {near} patches of grass near it and {off} further off");
+            Check.That(water >= 24, $"The skywell of world {seed} holds its spring ({water} tiles).");
             Check.That(palms >= 3, $"The skywell of world {seed} holds its palms ({palms}).");
+            Check.That(sand >= 600, $"The skywell of world {seed} is broad sand ({sand} tiles).");
+            Check.That(fromMiddle <= 8, $"The spring of world {seed} lies near the middle of its sand ({fromMiddle} tiles off).");
+            Check.That(near > off, $"Most of world {seed}'s patches of grass lie near its spring ({near} near, {off} off).");
+
+            if (seed != 1) continue;
+            // A close-up of the spring, and the spring moving: the light on clear water by the clock, a frame a tenth of a
+            // second, round one whole Period.
+            int cx0 = (spring.X0 - 4 - tx) * World.TS, cy0 = (spring.Y0 - 4 - ty) * World.TS;
+            int cw = (spring.X1 - spring.X0 + 9) * World.TS, ch = (spring.Y1 - spring.Y0 + 9) * World.TS + Look.TopRise;
+            Repo.SaveShot("worlds/spring-close.png", Pixels.Enlarged(Crop(oasis, cx0, cy0, cw, ch), 4));
+            int frames = (int)Math.Round(Ripples.Period / 0.11);
+            for (int f = 0; f < frames; f++)
+            {
+                PixelCanvas frame = Copy(painted);
+                Ripples.PaintOver(world, frame, tx, ty, wide, high, f * Ripples.Period / frames);
+                Repo.SaveShot($"worlds/spring-film/{f:000}.png", Pixels.Enlarged(Crop(ArtLab.Subjects.Lit(world, frame, tx, ty, wide, high), cx0, cy0, cw, ch), 3));
+            }
         }
-        Repo.SaveShot("worlds/oases.png", Sheet(oases, 3, 2));
+        Repo.SaveShot("worlds/oases.png", Sheet(oases, 5, 1));
+    }
+
+    static PixelCanvas Copy(PixelCanvas picture) => Crop(picture, 0, 0, picture.Width, picture.Height);
+
+    static PixelCanvas Crop(PixelCanvas picture, int x0, int y0, int w, int h)
+    {
+        var part = new PixelCanvas(w, h);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++) part.SetPixel(x, y, picture.GetPixel(x0 + x, y0 + y));
+        return part;
     }
 
     // Pictures side by side in rows of `across`, each enlarged so many times, a dark gap between.

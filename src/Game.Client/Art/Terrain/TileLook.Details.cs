@@ -16,25 +16,39 @@ public sealed partial record TileLook
     /// <summary>One tile in how many of plain ground holds a detail; 0 for none.</summary>
     public int DetailsOneIn { get; init; }
 
-    /// <summary>Which detail the tile (tx, ty) holds, if it is a tile of plain ground, or -1 for none.</summary>
-    public int DetailAt(int tx, int ty)
+    /// <summary>
+    /// One tile in how many within two tiles of water holds a detail, in place of DetailsOneIn; 0 for no difference. The
+    /// skywell's patches of grass in its sand lie near the spring (decision 0108, the owner: "have grass patches specifically
+    /// closer to the water rather than further away"). Such a ground's details are painted at the water's side too, where
+    /// its tile is not plain, wherever they fall wholly on its own ground (TerrainPainter.Ground.cs).
+    /// </summary>
+    public int DetailsNearWaterOneIn { get; init; }
+
+    /// <summary>Which detail the tile (tx, ty) holds, if it is a tile of plain ground, or -1 for none; `nearWater` if water lies within two tiles.</summary>
+    public int DetailAt(int tx, int ty, bool nearWater = false)
     {
-        if (DetailsOneIn == 0 || Details.Length == 0 || Hash.Below(tx, ty, Salt + 0xDE7, DetailsOneIn) != 0) return -1;
+        int oneIn = nearWater && DetailsNearWaterOneIn > 0 ? DetailsNearWaterOneIn : DetailsOneIn;
+        if (oneIn == 0 || Details.Length == 0 || Hash.Below(tx, ty, Salt + 0xDE7, oneIn) != 0) return -1;
         return Hash.Below(tx, ty, Salt + 0xDE8, Details.Length);
     }
 
     /// <summary>
     /// Paints the tile (tx, ty)'s detail, if it has one, over its pixels as painted (pixels[0] its top left): at a place
     /// in the tile two pixels or more in from its edge, the grass's blade tips (tones 3 and 4) crossing the lowest row of
-    /// what grows at about a third of its pixels.
+    /// what grows at about a third of its pixels. With `what` (the painter's material of each pixel, `whatStride` across),
+    /// only where every pixel under it and one round it is `own`, unshaded: a detail never meets another ground or water.
     /// </summary>
-    public void PaintDetail(int tx, int ty, Span<uint> pixels, int stride)
+    public void PaintDetail(int tx, int ty, Span<uint> pixels, int stride, bool nearWater = false, ReadOnlySpan<ushort> what = default, int whatStride = 0, ushort own = 0)
     {
-        int which = DetailAt(tx, ty);
+        int which = DetailAt(tx, ty, nearWater);
         if (which < 0) return;
         TileDetail detail = Details[which];
         byte[] design = (designs ??= Paint())[DesignAt(tx, ty)];
         int ox = 2 + Hash.Below(tx, ty, Salt + 0xDE9, TS - 3 - detail.Width), oy = 2 + Hash.Below(tx, ty, Salt + 0xDEA, TS - 3 - detail.Height);
+        if (!what.IsEmpty)
+            for (int y = oy - 1; y <= oy + detail.Height; y++)
+                for (int x = ox - 1; x <= ox + detail.Width; x++)
+                    if (what[y * whatStride + x] != own) return;
         for (int j = 0; j < detail.Height; j++)
             for (int i = 0; i < detail.Width; i++)
             {

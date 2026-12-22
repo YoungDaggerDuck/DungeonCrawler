@@ -3,7 +3,7 @@
 //
 //     pass            depth   what
 //  1  ground          Off     baked chunks: the floor, which runs on under the walls
-//  2  on the ground   Off     the shadow of what stands
+//  2  on the ground   Off     light moving on clear water (Ripples, decision 0108), then the shadow of what stands
 //  3  walls           Cut     baked chunks: each row of walls as one piece, tops and faces, on the row's base line
 //  4  light           Off     the light picture, multiplied over passes 1 to 3
 //  5  standing        Cut     objects and movers, each lit by its vertex colour, hidden where a wall is nearer
@@ -307,6 +307,19 @@ public sealed class WorldRenderer : IDisposable
         renderer.Tint = Rgba.White;
         foreach (BakedChunk chunk in seen)
             renderer.DrawImage(chunk.Ground, view.TileX(chunk.Cx * Chunk.Size), view.TileY(chunk.Cy * Chunk.Size), BakedChunk.Pixels * s, BakedChunk.Pixels * s);
+
+        // Light moving on clear water (decision 0108): ripples and glints, on the ground, lit as it is.
+        Span<WaterPixel> lit = stackalloc WaterPixel[Ripples.Most];
+        foreach (BakedChunk chunk in seen)
+        {
+            foreach ((int x, int y, int edges) in chunk.ClearWater)
+            {
+                if (x < tx0 || x > tx1 || y < ty0 || y > ty1 || Ripples.ClearAt(world, x, y) is not { } clear) continue;
+                int n = Ripples.At(clear, x, y, edges, clock, lit);
+                for (int k = 0; k < n; k++)
+                    renderer.FillRect(view.TileX(x) + lit[k].X * s, view.TileY(y) + lit[k].Y * s, s, s, lit[k].Colour);
+            }
+        }
 
         // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
         // shadow of what stands, at its place on the ground however high it is: the one the light casts from its picture

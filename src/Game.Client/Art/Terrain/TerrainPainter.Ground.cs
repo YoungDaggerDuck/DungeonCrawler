@@ -294,10 +294,14 @@ public static partial class TerrainPainter
                     what[ly * whatStride + lx] = ownMaterial;
                 }
             }
-            // A rare detail painted into it (decision 0096): only here, on plain ground all the way across.
-            plain.Tile?.PaintDetail(tx, ty, pixels, stride);
+            // A rare detail painted into it (decision 0096): here, on plain ground all the way across; for a ground whose
+            // details lie near water, more often within two tiles of it (decision 0108).
+            plain.Tile?.PaintDetail(tx, ty, pixels, stride, plain.Tile.DetailsNearWaterOneIn > 0 && WaterWithin2(a, tx, ty));
             return;
         }
+
+        // On the floor of clear water, a thing now and then (decision 0108).
+        FloorThing thing = roundWater != Tiles.None && own == roundWater && water!.Clear is { } clear ? ThingIn(a, tx, ty, clear) : default;
 
         for (int ly = 0; ly < TS; ly++)
         {
@@ -329,8 +333,9 @@ public static partial class TerrainPainter
                 int round = int.MaxValue;
                 if (roundWater != Tiles.None)
                 {
-                    round = RoundShore(a, tx, ty, lx, ly) - bulge;
                     GroundLook pool = TerrainLooks.Ground(roundWater);
+                    double reach = pool.Water!.RoundReach;
+                    round = RoundShore(a, tx, ty, lx, ly, reach) - bulge;
                     if (round > 0 && (walls == 0 || Shadow(lx, ly, walls, wx, wy) == 0))
                     {
                         // Water, in its own tile or in the bank's. A bank lies north of it where the shore is within
@@ -340,13 +345,14 @@ public static partial class TerrainPainter
                         if (round < 40)
                             for (int up = 1; up <= 4 && north4 == null; up++)
                             {
-                                if (RoundShore(a, tx, ty, lx, ly - up) - Wobble.Bulge(wx, wy - up) > 0) continue;
+                                if (RoundShore(a, tx, ty, lx, ly - up, reach) - Wobble.Bulge(wx, wy - up) > 0) continue;
                                 ushort over = own == roundWater ? bank : own;
                                 if (over != Tiles.None) (north4, below) = (TerrainLooks.Ground(over), up * 8 - 4);
                             }
                         // Further in than the weighing tells apart, the water is as far out as its nearest tile of bank.
-                        if (round >= 44 && own == roundWater && Shore(a, tx, ty, lx, ly) is var far) round = far == int.MaxValue ? far : Math.Max(round, far - bulge);
-                        pixels[at] = WaterColour(pool, pool.Water!, TerrainLooks.Material(roundWater), round, north4, below, wx, wy, out bool body);
+                        // (A tight weighing tells apart less far in: Sure, decision 0108.)
+                        if (own == roundWater) round = Outward(round, Shore(a, tx, ty, lx, ly), bulge, reach);
+                        pixels[at] = WaterColour(pool, pool.Water!, TerrainLooks.Material(roundWater), round, north4, below, wx, wy, out bool body, own == roundWater ? thing : default);
                         what[ly * whatStride + lx] = body ? TerrainLooks.Material(roundWater) : (ushort)(TerrainLooks.Material(roundWater) | Shaded);
                         continue;
                     }
@@ -439,6 +445,19 @@ public static partial class TerrainPainter
                 what[ly * whatStride + lx] = dark != 0 ? (ushort)(material | Shaded) : material;
             }
         }
+        // Beside a round water, the details of a ground whose details lie near water (decision 0108): wherever one falls
+        // wholly on this ground.
+        if (water == null && roundWater != Tiles.None && ownLook?.Tile is { DetailsNearWaterOneIn: > 0 } tile)
+            tile.PaintDetail(tx, ty, pixels, stride, true, what, whatStride, TerrainLooks.Material(own));
+    }
+
+    // True if a tile within two of (tx, ty) is water.
+    static bool WaterWithin2(in Around a, int tx, int ty)
+    {
+        for (int oy = -2; oy <= 2; oy++)
+            for (int ox = -2; ox <= 2; ox++)
+                if (IsWater(a, tx + ox, ty + oy)) return true;
+        return false;
     }
 
     /// <summary>

@@ -224,7 +224,8 @@ public static partial class Subjects
         // The skywell's sand, a drawn tile (decision 0104).
         subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-')) with { Tiled = TerrainLooks.Ground(Tiles.SkySilt).Tile != null }));
         subjects.Add(Shown(Outdoors("water-still", "water", Floor('~'))));
-        subjects.Add(Shown(Outdoors("water-spring", "water", Floor('='))));
+        // The spring's floor, a tile repeated, is seen through it (decision 0108).
+        subjects.Add(Shown(Outdoors("water-spring", "water", Floor('=')) with { Tiled = TerrainLooks.Ground(Tiles.SpringWater).Water?.Clear != null }));
         subjects.Add(Shown(Outdoors("water-pool", "water", Floor('&'))));
         for (int design = 0; design < ObjectArt.TreeDesigns; design++)
             subjects.Add(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design * ObjectArt.SwayFrames + 1).Colour)

@@ -310,12 +310,15 @@ public static class Structures
             ],
             // A spring in the sand under the opening, laid as the meadow's pond is (decision 0104, the owner: "The water should
             // be more tile based here as well please! See and learn from rest of our game!"): a run of blobs, made one that
-            // reads as water, at least three tiles of sand round it (the owner: "we need more sandy tiles"), the grass beyond.
+            // reads as water. Sand all the way to the rock (decision 0108, the owner, 20 December 2026: "oasis spawns in desert
+            // biomes - so may more sand around!"): no band of grass, and broader; the grass is in patches near the water, painted
+            // into the sand (TerrainLooks.OasisSand). Its letters 'm' and 'a' stay in the legend.
             Ringed = new()
             {
-                Lobes = 2, Smallest = 12, Largest = 13, Step = 3, Strays = 1,
-                Bands = [new('m', 2), new('a', 1), new('n', 0)],
-                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 3, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 2, Least = 20 },
+                Lobes = 2, Smallest = 16, Largest = 18, Step = 4, Strays = 1,
+                Bands = [new('n', 0)],
+                // The spring in the middle of the sand (Middle), a little broader than it was.
+                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 3, AcrossMost = 4, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 3, Least = 24, Middle = true },
                 Strewn =
                 [
                     // Palms on the sand round the spring (decisions 0103, 0104): five to seven, spaced, within three tiles of the

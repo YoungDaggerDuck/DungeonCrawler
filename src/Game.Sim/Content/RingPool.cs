@@ -48,6 +48,9 @@ public sealed record RingPool
     /// <summary>At least so many tiles of its band between it and the band's outer edge, on every side.</summary>
     public int Inset { get; init; } = 5;
 
+    /// <summary>True for a pool whose middle is among the deepest tiles of its band, within two of the deepest: the skywell's spring in the middle of its sand (decision 0108).</summary>
+    public bool Middle { get; init; }
+
     /// <summary>For a patch (RingedRule.Patches): how many are laid, from ManyLeast to ManyMost, each a shape of its own.</summary>
     public int ManyLeast { get; init; } = 1;
     public int ManyMost { get; init; } = 1;

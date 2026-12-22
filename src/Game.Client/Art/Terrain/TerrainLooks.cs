@@ -75,10 +75,14 @@ public static class TerrainLooks
             // Bright and clear, the sky lying in it: a deeper body with broad pale reaches, and more glints.
             Tones = [Rgba.Hex("#1f8a93"), Rgba.Hex("#2a979d"), Rgba.Hex("#35a3a7"), Rgba.Hex("#41aeb0")],
             Edge = Rgba.Hex("#1b7a85"), Shadow = Rgba.Hex("#17606e"), DeepShadow = Rgba.Hex("#154c5c"),
-            Grain = 70, Patches = 190, PatchShift = 5, DecalTiles = 120,
-            Decals = WaterDecals(Palette.Spring[4], Palette.Spring[5]),
-            // On top of the skywell's sand (decision 0106): a pale rim where they meet, no cut under a north bank.
-            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14, Rim = Rgba.Hex("#a6e2d6") },
+            Grain = 70, Patches = 190, PatchShift = 5,
+            // On top of the skywell's sand (decision 0106): a pale rim where they meet, no cut under a north bank. Clear, its
+            // shore its tiles with their corners rounded as a block's are (decision 0108, the owner's A3).
+            Water = new WaterLook
+            {
+                Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14, Rim = Rgba.Hex("#a6e8ee"),
+                Round = true, RoundReach = 0.9, Clear = SpringClear(),
+            },
         },
         [Tiles.PoolWater] = new GroundLook
         {
@@ -229,15 +233,70 @@ public static class TerrainLooks
         Patches = 0,
     };
 
+    // The spring's clear water (decision 0108), as the owner chose it in tools/mockups/look_water_alive.py (A3): its tones,
+    // and the shells, starfish and pebbles on its floor.
+    static ClearLook SpringClear() => new()
+    {
+        // The mock-up's tones a little bluer, by what the day's warm light (Daylight.Sun) takes: under it they are the mock-up's.
+        Ramp = [Rgba.Hex("#1f93ac"), Rgba.Hex("#27a5bc"), Rgba.Hex("#32b2c7"), Rgba.Hex("#42bfd1"), Rgba.Hex("#58ccdb"), Rgba.Hex("#74d9e6")],
+        Floor = Tiles.SkySilt,
+        Things =
+        [
+            new() { Name = "scallop", Colours = ShellColours, Rows = ["..aaa..", ".abbba.", "abcbcba", "abcbcba", ".bcbcb.", "..ccc.."] },
+            new() { Name = "curled shell", Colours = ShellColours, Rows = ["..dd...", ".daad..", "dabbad.", ".dbcbd.", "..dcc.d", "....dd."] },
+            new() { Name = "starfish", Colours = ShellColours, Rows = ["...e...", "..eee..", "eeefeee", ".eefee.", ".ee.ee.", "e.....e"] },
+            new() { Name = "pebble", Colours = ShellColours, Rows = [".hhh.", "hhggh", "hgggi", ".iii."] },
+            new() { Name = "small pebble", Colours = ShellColours, Rows = ["hh.", "hgi", ".i."] },
+            new() { Name = "small shell", Colours = ShellColours, Rows = [".aa.", "abba", "abca", ".cc."] },
+        ],
+        Ripple = Rgba.Hex("#a6e8ee"), RippleEnd = Rgba.Hex("#6ccfdd"), Glint = Rgba.Hex("#ffffff"), GlintArm = Rgba.Hex("#c8f0e8"),
+    };
+
+    static Dictionary<char, Rgba> ShellColours => new()
+    {
+        ['a'] = Rgba.Hex("#f2d9c4"), ['b'] = Rgba.Hex("#e0a98f"), ['c'] = Rgba.Hex("#b97a68"), ['d'] = Rgba.Hex("#fff1e0"),
+        ['e'] = Rgba.Hex("#e8b84f"), ['f'] = Rgba.Hex("#c4833a"), ['g'] = Rgba.Hex("#9aa0a2"), ['h'] = Rgba.Hex("#c8ccc8"), ['i'] = Rgba.Hex("#6e7476"),
+    };
+
     static GroundLook OasisSand() => new()
     {
         Tones = [Palette.Sand[0], Palette.Sand[1], Palette.Sand[2], Palette.Sand[3]],
         // Where it bulges over the spring its rim is its own body's tone, so the water lies on it, never sunk into it
         // (decision 0106); its shade, should a water below it ask, is wet sand.
         Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
-        Tile = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B) },
+        Tile = new TileLook
+        {
+            Style = TileStyle.Drawn, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B),
+            Details = SandTufts, DetailsOneIn = 200, DetailsNearWaterOneIn = 3,
+        },
         Patches = 0,
     };
+
+    // Small patches of grass in the skywell's sand (decision 0108, the owner's pick from tools/mockups/look_oasis10.py: "like
+    // pebbles in the old grass", "closer to the water rather than further away"): the grass's palest and middle greens over
+    // its darker grass's shade, a pixel of the sand's shade under each, down and to the right. One plain tile in three near
+    // the spring holds one, one in two hundred further off.
+    static TileDetail[] SandTufts =>
+    [
+        Tuft([".a.a.", "aabaa", ".bcb."]),
+        Tuft(["a..a.", "ab.ab", ".c..c"]),
+        Tuft([".a..", "aaba", "abba", ".cc."]),
+        Tuft(["..a.a..", ".aabaa.", "abbcbba", ".cc.cc."]),
+    ];
+
+    static TileDetail Tuft(string[] rows)
+    {
+        int w = rows[0].Length;
+        string foot = rows[^1];
+        var shade = new char[w + 1];
+        for (int x = 0; x <= w; x++) shade[x] = x >= 1 && foot[x - 1] != '.' ? 's' : '.';
+        string[] all = [.. rows.Select(r => r + "."), new string(shade)];
+        return new TileDetail
+        {
+            Name = "tuft", Rows = all,
+            Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d4f05b"), ['b'] = Rgba.Hex("#a9c93f"), ['c'] = Rgba.Hex("#6b9132"), ['s'] = Palette.Sand[1] },
+        };
+    }
 
     static GroundLook Grass(Decal[] decals, int decalTiles) => new()
     {
