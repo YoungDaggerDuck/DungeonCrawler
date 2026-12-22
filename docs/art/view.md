@@ -44,13 +44,26 @@ So depth comes from light on plain shapes, and not from more things:
 12. **What is above shades what is below.** Under every lip, cap, hood and hand there is a line or two of dark on the part beneath it.
 13. **Everything that stands casts the game's own shadow**, down and to the right (`ObjectArt.Cast`, decision 0091): a pixel at height h falls at 0.6 h to the
     east and 0.32 h to the south of its foot, darkest at the foot, green on grass and plum on stone. Things that touch throw one shadow between them.
-14. **A floor is raised to be seen as one.** The temple's lies a block higher than the grass, so it has a front, a pale edge and a stair, and stops being a
-    pattern on the ground.
+14. **The ground is flat.** No stairs, no raised floors, no level above another (the owner, of the simple temple's stair: "Don't use stairs please - don't work with
+    height like that"). A floor is ground like any other, and the grass laps over its edge. Depth is what stands on it and the shadows that throws.
 
 ## What grows round a place is the game's own
 
 Trees, plants, rocks, grass and their shadows are never drawn again for a place. They are what stands everywhere else, on their tiles, and only what is built
-is new. Moss and overgrowth are the game's own grass: whole tiles of it that have come up through a floor, or a cap of it on a top with its blades over the lip.
+is new. The game's grass is not laid indoors as an overgrown floor, though ("instead of reusing grass tiles have some broken tiles/moss etc.", the owner). What time
+does to a built floor is two numbers to a tile (`tools/mockups/overgrowth.py`):
+
+- **How broken**: whole, cracked, in pieces, pieces missing, nearly gone. Under a missing piece is the game's bare earth indoors and its grass out of doors; the slab's
+  thickness shows at the gap's north edge.
+- **How mossy**: first in the joints and corners, then in cushions round them, at last over all. A cushion is a low dome lit on its upper left, so moss is soft where
+  grass is blades, and it hangs in tongues over the edge of a wall or a cap. A carpet of it is calm: its domes sink into it.
+
+Both are read from the place alone, so they can grow and draw back in play: the boss's moss is the same moss.
+
+## A plan is not a square
+
+"And then not just a square!" (the owner). A temple is rooms that meet: a head that steps inward, wings, a way up to the door. One side of it is whole and one has come
+down, so that no two halves are the same. The middle, where a fight is, stays open and clean; what is old and broken lies along the edges.
 
 ## How it is done in a mock-up
 
@@ -59,8 +72,8 @@ pixel asking which way its surface faces and taking a tone of its own stone. Tex
 `stonework.py` has the pieces, `mother.py` the Moss Mother as she was first filmed, who is made of the same solids and so can move.
 
 A place is staged among the game's own things. `tools/mockups/stages/glade.layers` is two maps, the ground and what stands on it, and `StageShots.StagesInLayers`
-has the game paint them apart: ground, trees, flowers, rocks, shadows, daylight. `glade.py` sets the temple down among them and puts everything in order from
-north to south, and `look_glade.py` draws the pictures. Delete `build/shots/stages/<name>` after changing its map, or things that were taken out stay.
+has the game paint them apart: ground, trees, flowers, rocks, shadows, daylight. `glade.py` set the simple temple down among them and puts everything in order from
+north to south. `sanctuary.py` is the temple as it is now, on `sanctuary.layers`, its stonework in `masonry.py`; `look_sanctuary.py` draws the pictures. Delete `build/shots/stages/<name>` after changing its map, or things that were taken out stay.
 
 When a piece goes into the game it is painted in C# as everything is. The mock-up is the picture to match, not code to carry over.
 

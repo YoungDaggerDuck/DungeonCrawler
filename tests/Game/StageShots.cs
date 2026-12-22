@@ -72,14 +72,15 @@ public static class StageShots
     {
         ['T'] = Tiles.LeafTree, ['B'] = Tiles.Birch, ['Y'] = Tiles.YoungTree, ['s'] = Tiles.Flowers, ['w'] = Tiles.WhiteFlowers, ['p'] = Tiles.PinkFlowers, ['v'] = Tiles.VioletFlowers,
         ['m'] = Tiles.MagentaFlowers, ['c'] = Tiles.PeachFlowers, ['b'] = Tiles.BlueSpikes, ['R'] = Tiles.Boulder, ['o'] = Tiles.Pebbles, ['g'] = Tiles.Glowcap, ['L'] = Tiles.LogShortWest,
-        ['l'] = Tiles.LogShortEast, ['u'] = Tiles.TreeStump, ['f'] = Tiles.Fern, ['t'] = Tiles.Torch,
+        ['l'] = Tiles.LogShortEast, ['u'] = Tiles.TreeStump, ['f'] = Tiles.Fern, ['t'] = Tiles.Torch, ['q'] = Tiles.LilyPads,
     };
 
     /// <summary>
     /// Stages in layers (tools/mockups/stages/*.layers): the game's own ground, trees, flowers, rocks and daylight, for a mock-up to be set down among them so
-    /// that nothing round it is anybody's but the game's. The first map is the ground, `x` a built floor and `w` a built wall under the sky; the second, after a
-    /// blank line, what stands. Saved to stages/name/: `ground` (floor tiles as stone, so that the grass laps over them), `plain` (stone alone), `light` and
-    /// `rays` (the day on a grey and on a black picture), and each thing as `thing-n.tileX.tileY.originX.originY`.
+    /// that nothing round it is anybody's but the game's. The first map is the ground, `x` a built floor, `w` a built wall and `v` one that has
+    /// fallen, all under the sky; the second, after a
+    /// blank line, what stands. Saved to stages/name/: `ground` (floor tiles as stone, so that the grass laps over them), `plain` (stone alone), `grass` and `earth`
+    /// (what shows where a slab is gone), `light` and `rays` (the day on a grey and on a black picture), and each thing as `thing-n.tileX.tileY.originX.originY`.
     /// </summary>
     [Test]
     public static void StagesInLayers()
@@ -109,7 +110,7 @@ public static class StageShots
                 return world;
             }
 
-            World lapped = Made(c => c is 'x' ? ',' : c is 'w' or '*' or 'Z' ? '^' : c, built: true);
+            World lapped = Made(c => c is 'x' or 'v' ? ',' : c is 'w' or '*' or 'Z' ? '^' : c, built: true);
             PixelCanvas picture = Overview.Paint(lapped, art, 0, 0, wide, high);
             int n = 0;
             for (int y = 0; y < things.Length; y++)
@@ -131,7 +132,12 @@ public static class StageShots
                 }
             Repo.SaveShot($"stages/{name}/ground.png", picture);
             Repo.SaveShot($"stages/{name}/plain.png", Overview.Paint(Made(_ => ',', built: false), art, 0, 0, wide, high));
-            World day = Made(c => c is 'x' or 'w' or '*' or 'Z' ? '^' : c, built: true);
+            World bare = Made(_ => '^', built: false);
+            Repo.SaveShot($"stages/{name}/grass.png", Overview.Paint(bare, art, 0, 0, wide, high));
+            for (int y = -past; y < high + past; y++)
+                for (int x = -past; x < wide + past; x++) bare.SetTile(TileLayer.Ground, x, y, Tiles.SkyEarth);
+            Repo.SaveShot($"stages/{name}/earth.png", Overview.Paint(bare, art, 0, 0, wide, high));
+            World day = Made(c => c is 'x' or 'v' or 'w' or '*' or 'Z' ? '^' : c, built: true);
             foreach ((string what, Rgba tone) in new[] { ("light", new Rgba(128, 128, 128)), ("rays", new Rgba(0, 0, 0)) })
             {
                 var flat = new PixelCanvas(picture.Width, picture.Height);

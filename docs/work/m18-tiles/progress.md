@@ -180,7 +180,7 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   round, drawn and filmed, nothing built. The view was measured in the references and written down (`docs/art/view.md`). Every piece was drawn again in it on
   whole tiles (`view.py`, `stonework.py`), the three ruins and the temple laid again (`look_ruins.py`, `temple_set.py`, `look_temple.py`), a thousand ruins laid
   by rule and checked (`ruin_rules.py`, `look_stress.py`). The Moss Mother is no longer a slime: she is bound by three stones and is freed with the pick
-  (`mother.py`, `moss-mother.md`; the film is `film_temple.py`). Waiting for them: her look, the fight, what she gives. Then the ruins are built first.
+  (`mother.py`, `temple-fight.md`, then called `moss-mother.md`; the film is `film_temple.py`). Waiting for them: her look, the fight, what she gives. Then the ruins are built first.
 - 20:37: the owner: "I REALLY love how creative the boss fight is! But not quite a fan of the look of the boss unfortunately! Similarly goes for the roots across the
   ground near the temple ... the foliage/shrubs and shrooms around the temple we can improve looks on as well! ... for the statues and face-rocks, we can make this
   more engaging and better as well!" Third round, drawn freely with a painting kit of its own (`brush.py`): plants and roots (`flora.py`), statues (`idols.py`), five
@@ -192,3 +192,13 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   columns and a square of sign tiles, and there are four simple bosses to choose from (`simple_bosses.py`). What was learnt about depth is in `docs/art/view.md`. The third
   round is set aside, not thrown away. Nothing of ruins, temple or boss is in the game. **Waiting for them: which boss, and whether the hall is right.** Then: that boss
   refined and the same fight filmed in the simple hall; the ruins' statues and plants brought to the same standard; then the ruins are built into the game first.
+- 22:08: the owner of the simple temple: "This is great! I think we can add some more complexity though! And instead of reusing grass tiles have some broken tiles/moss
+  etc. And then not just a square! And then the "square" boss looks nice for now!", and at 22:10: "Don't use stairs please - don't work with height like that". Fifth
+  round: a hall with an apse and two wings, flat on the ground (`sanctuary.py`, `masonry.py`, `stages/sanctuary.layers`); slabs that break and moss that grows, a number
+  to a tile each (`overgrowth.py`); the stone boss finished (`waking_stone.py`) and the fight filmed with it (`film_sanctuary.py`, its rules in `temple-fight.md`; what films share is `filmcraft.py`); where roots broke through, the floor's own blocks shoot up.
+  The altar's water runs in the floor to the lock and to a basin in the west wing; the east wing's wall has come down. The rules are in `docs/art/view.md`. Nothing of it is in
+  the game. **Waiting for them: whether the temple and the fight are right, and whether to build.** Then the ruins to the same standard, built into the game first.
+- 22:41: the owner of the temple and the film: "This is fucking amazing! Just improve pots (better 2.5D effect and top down look please). Then implement! Also, have a pathway to
+  the ruins giving hints about torches removing moss (not like in text, but showcasing)." The pots are turned shapes now, worked out slice by slice and looked down into
+  (`masonry.py`, `pot`), four kinds, sent. **To build into the game now**: the temple, the fight, and a path up to it that teaches the torch without a word: a torch
+  with a bare ring round it in deep moss, a failing lamp that the moss draws back from and creeps up to, then a way choked with moss, a dead lamp and a pot of torches beside it.
