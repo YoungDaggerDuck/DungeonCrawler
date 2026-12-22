@@ -181,3 +181,14 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   whole tiles (`view.py`, `stonework.py`), the three ruins and the temple laid again (`look_ruins.py`, `temple_set.py`, `look_temple.py`), a thousand ruins laid
   by rule and checked (`ruin_rules.py`, `look_stress.py`). The Moss Mother is no longer a slime: she is bound by three stones and is freed with the pick
   (`mother.py`, `moss-mother.md`; the film is `film_temple.py`). Waiting for them: her look, the fight, what she gives. Then the ruins are built first.
+- 20:37: the owner: "I REALLY love how creative the boss fight is! But not quite a fan of the look of the boss unfortunately! Similarly goes for the roots across the
+  ground near the temple ... the foliage/shrubs and shrooms around the temple we can improve looks on as well! ... for the statues and face-rocks, we can make this
+  more engaging and better as well!" Third round, drawn freely with a painting kit of its own (`brush.py`): plants and roots (`flora.py`), statues (`idols.py`), five
+  looks for the boss (`bosses.py`), the temple grown over with all of it (`temple_overgrown.py`, `stages/temple-overgrown.txt`).
+- 21:17: the owner of that: "I like it a lot.. But a lot of the foliage and addons deviate too much from our standard tile-structure and trees, etc. I like these two
+  figures but let's start with a simpler layour and a simpler boss design! And really work on getting that 2.5D feel with shading etc.", with a crop of a hooded lamp
+  keeper. Taken to mean the two keepers beside the altar: they stay. Fourth round (`glade.py`, `look_glade.py`): everything round the temple is the game's own, handed
+  over in layers (`StageShots.StagesInLayers`), the walls are the game's built walls in a new stone, the hall is a raised floor with a stair, an altar, two keepers, two
+  columns and a square of sign tiles, and there are four simple bosses to choose from (`simple_bosses.py`). What was learnt about depth is in `docs/art/view.md`. The third
+  round is set aside, not thrown away. Nothing of ruins, temple or boss is in the game. **Waiting for them: which boss, and whether the hall is right.** Then: that boss
+  refined and the same fight filmed in the simple hall; the ruins' statues and plants brought to the same standard; then the ruins are built into the game first.

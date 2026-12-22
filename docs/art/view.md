@@ -33,11 +33,34 @@ The first drawings of our arch, well and statue had tops of 0.2 to 0.35: they we
 9. **Faces are drawn by hand.** Under about twenty pixels a face worked out from a solid is mud. The block it stands on is worked out; the face is not.
 10. **Nothing that matters lies hidden behind a tall thing.** No chest or door within three tiles north of an arch.
 
+## What makes it look deep
+
+The owner of the third round, which was rich and drawn freely: "I like it a lot.. But a lot of the foliage and addons deviate too much from our standard
+tile-structure and trees, etc. ... let's start with a simpler layour and a simpler boss design! And really work on getting that 2.5D feel with shading etc."
+So depth comes from light on plain shapes, and not from more things:
+
+11. **Four planes, four tones.** The top is lightest, the front next, the east side darkest; a front deepens toward its foot. A shape with these reads as solid
+    with no detail on it at all, so they are laid first, and detail only where it says what the thing is.
+12. **What is above shades what is below.** Under every lip, cap, hood and hand there is a line or two of dark on the part beneath it.
+13. **Everything that stands casts the game's own shadow**, down and to the right (`ObjectArt.Cast`, decision 0091): a pixel at height h falls at 0.6 h to the
+    east and 0.32 h to the south of its foot, darkest at the foot, green on grass and plum on stone. Things that touch throw one shadow between them.
+14. **A floor is raised to be seen as one.** The temple's lies a block higher than the grass, so it has a front, a pale edge and a stair, and stops being a
+    pattern on the ground.
+
+## What grows round a place is the game's own
+
+Trees, plants, rocks, grass and their shadows are never drawn again for a place. They are what stands everywhere else, on their tiles, and only what is built
+is new. Moss and overgrowth are the game's own grass: whole tiles of it that have come up through a floor, or a cap of it on a top with its blades over the lip.
+
 ## How it is done in a mock-up
 
 `tools/mockups/view.py` holds a small tool: solids (boxes, drums, turned shapes, tubes for roots) are set down in real lengths and painted by these rules, each
 pixel asking which way its surface faces and taking a tone of its own stone. Texture (courses, joints, bark, drums) lies on the solid, so it turns with it.
-`stonework.py` has the pieces, `mother.py` the Moss Mother, who is made of the same solids and so can move.
+`stonework.py` has the pieces, `mother.py` the Moss Mother as she was first filmed, who is made of the same solids and so can move.
+
+A place is staged among the game's own things. `tools/mockups/stages/glade.layers` is two maps, the ground and what stands on it, and `StageShots.StagesInLayers`
+has the game paint them apart: ground, trees, flowers, rocks, shadows, daylight. `glade.py` sets the temple down among them and puts everything in order from
+north to south, and `look_glade.py` draws the pictures. Delete `build/shots/stages/<name>` after changing its map, or things that were taken out stay.
 
 When a piece goes into the game it is painted in C# as everything is. The mock-up is the picture to match, not code to carry over.
 

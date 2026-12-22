@@ -192,6 +192,9 @@ files that show them. A new pattern is written into it in the same pull request.
 - **A new look is made with the owner first** (`docs/art/process.md`, "Looks first"): mock-ups alone in
   `tools/mockups/`, several numbered versions; the owner picks and steers; only then is it built into the game, with
   variation by rule and by place, and shown in ten random worlds (`TenWorldsTests`).
+  **A place is staged among the game's own things** (`docs/art/view.md`): the game hands over its ground, trees, flowers,
+  shadows and daylight in layers (`StageShots.StagesInLayers`, from `tools/mockups/stages/*.layers`), and only what is
+  built there is drawn (`tools/mockups/glade.py`). Never draw trees or plants again for a place.
 - **Art** is made in rounds in the art lab (`docs/art/process.md`): run it, look at the sheets, read what is
   furthest from the references, change the art, run it again; pin and log a round that is better. It goes to
   the owner as the lab's sheets in the pull request, ours beside the references. Work carries on while they look.

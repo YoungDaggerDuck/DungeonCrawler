@@ -1,6 +1,8 @@
-// Rooms for mock-ups to be staged in, painted by the game itself, unlit, one pixel to an art pixel: build/shots/stages/. Each is
-// eight tiles by seven, two rows of its rock at the top, with what lies there. tools/mockups/look_slimes.py plays on them.
+// Rooms for mock-ups to be staged in, painted by the game itself, unlit, one pixel to an art pixel: build/shots/stages/. The small ones
+// are eight tiles by seven, two rows of their rock at the top, with what lies there (tools/mockups/look_slimes.py plays on them); the places
+// are read from tools/mockups/stages/, as one picture (*.txt) or in layers (*.layers) for a building to be set down among the game's own things.
 
+using Engine;
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
@@ -63,6 +65,81 @@ public static class StageShots
                 if (picture.Glow is { } glow) Repo.SaveShot($"sprites/{name}-{i}-glow.{picture.OriginX}.{picture.OriginY}.png", glow);
             }
         Check.That(File.Exists(Repo.PathOf("build", "shots", "sprites")) || Directory.Exists(Repo.PathOf("build", "shots", "sprites")), "The things are painted.");
+    }
+
+    // What a letter of a layered stage's second map stands for.
+    static readonly Dictionary<char, ushort> Things = new()
+    {
+        ['T'] = Tiles.LeafTree, ['B'] = Tiles.Birch, ['Y'] = Tiles.YoungTree, ['s'] = Tiles.Flowers, ['w'] = Tiles.WhiteFlowers, ['p'] = Tiles.PinkFlowers, ['v'] = Tiles.VioletFlowers,
+        ['m'] = Tiles.MagentaFlowers, ['c'] = Tiles.PeachFlowers, ['b'] = Tiles.BlueSpikes, ['R'] = Tiles.Boulder, ['o'] = Tiles.Pebbles, ['g'] = Tiles.Glowcap, ['L'] = Tiles.LogShortWest,
+        ['l'] = Tiles.LogShortEast, ['u'] = Tiles.TreeStump, ['f'] = Tiles.Fern, ['t'] = Tiles.Torch,
+    };
+
+    /// <summary>
+    /// Stages in layers (tools/mockups/stages/*.layers): the game's own ground, trees, flowers, rocks and daylight, for a mock-up to be set down among them so
+    /// that nothing round it is anybody's but the game's. The first map is the ground, `x` a built floor and `w` a built wall under the sky; the second, after a
+    /// blank line, what stands. Saved to stages/name/: `ground` (floor tiles as stone, so that the grass laps over them), `plain` (stone alone), `light` and
+    /// `rays` (the day on a grey and on a black picture), and each thing as `thing-n.tileX.tileY.originX.originY`.
+    /// </summary>
+    [Test]
+    public static void StagesInLayers()
+    {
+        var art = new ArtLibrary();
+        foreach (string file in Directory.GetFiles(Path.Combine(Repo.Root, "tools", "mockups", "stages"), "*.layers").Order(StringComparer.Ordinal))
+        {
+            string name = Path.GetFileNameWithoutExtension(file);
+            string[] lines = File.ReadAllLines(file);
+            int gap = Array.IndexOf(lines, "");
+            string[] ground = lines[..gap], things = lines[(gap + 1)..];
+            int wide = ground[0].Length, high = ground.Length;
+            const int past = 8;
+            World Made(Func<char, char> letter, bool built)
+            {
+                char At(int x, int y) => letter(ground[Math.Clamp(y - past, 0, high - 1)][Math.Clamp(x - past, 0, wide - 1)]);
+                string[] rows = [.. Enumerable.Range(0, high + 2 * past).Select(y => new string([.. Enumerable.Range(0, wide + 2 * past).Select(x => At(x, y))]))];
+                World world = new TextMap(rows).ToWorld(-past, -past);
+                for (int y = 0; y < high; y++)
+                    for (int x = 0; x < wide; x++)
+                    {
+                        if (ground[y][x] == '*') world.SetTile(TileLayer.Ground, x, y, Tiles.SkyDarkGrass);
+                        if (ground[y][x] == 'Z') world.SetTile(TileLayer.Ground, x, y, Tiles.SkyEarth);
+                        if (ground[y][x] == 'w' && built) world.SetTile(TileLayer.Wall, x, y, Tiles.CastleWall);
+                        if (ground[y][x] == 'x' && built && letter('x') == '^') world.SetTile(TileLayer.Floor, x, y, Tiles.OakFloor);
+                    }
+                return world;
+            }
+
+            World lapped = Made(c => c is 'x' ? ',' : c is 'w' or '*' or 'Z' ? '^' : c, built: true);
+            PixelCanvas picture = Overview.Paint(lapped, art, 0, 0, wide, high);
+            int n = 0;
+            for (int y = 0; y < things.Length; y++)
+                for (int x = 0; x < things[y].Length; x++)
+                {
+                    if (!Things.TryGetValue(things[y][x], out ushort kind)) continue;
+                    Picture p = art.Object(kind, ObjectArt.PictureAt(kind, x, y, 0));
+                    int left = x * World.TS + World.TS / 2 - p.OriginX, top = (y + 1) * World.TS - p.OriginY + Look.TopRise;
+                    if (p.Ground is { } under) picture.DrawImage(under, left, top);
+                    if (p.Cast is { } cast) picture.DrawImage(cast, left, top);
+                    else if (p.Dappled)
+                    {
+                        PixelCanvas shade = art.Shade(p.ShadowWidth, p.ShadowHigh, Hash.Below(x, y, 0x5AF, 3));
+                        picture.DrawImage(shade, x * World.TS + World.TS / 2 - shade.Width / 2 + shade.Width / 8, (y + 1) * World.TS - (p.OriginY - p.Height + shade.Height / 2 - 2) + Look.TopRise);
+                    }
+                    Repo.SaveShot($"stages/{name}/thing-{n}.{x}.{y}.{p.OriginX}.{p.OriginY}.png", p.Colour);
+                    if (p.Glow is { } glow) Repo.SaveShot($"stages/{name}/glow-{n}.{x}.{y}.{p.OriginX}.{p.OriginY}.png", glow);
+                    n++;
+                }
+            Repo.SaveShot($"stages/{name}/ground.png", picture);
+            Repo.SaveShot($"stages/{name}/plain.png", Overview.Paint(Made(_ => ',', built: false), art, 0, 0, wide, high));
+            World day = Made(c => c is 'x' or 'w' or '*' or 'Z' ? '^' : c, built: true);
+            foreach ((string what, Rgba tone) in new[] { ("light", new Rgba(128, 128, 128)), ("rays", new Rgba(0, 0, 0)) })
+            {
+                var flat = new PixelCanvas(picture.Width, picture.Height);
+                flat.Fill(tone);
+                Repo.SaveShot($"stages/{name}/{what}.png", ArtLab.Subjects.Lit(day, flat, 0, 0, wide, high));
+            }
+            Check.That(n > 0, $"The stage '{name}' has things standing in it.");
+        }
     }
 
     [Test]

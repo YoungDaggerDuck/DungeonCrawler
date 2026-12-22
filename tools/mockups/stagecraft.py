@@ -77,8 +77,23 @@ class Set:
         for (line, order, _, sheet, x, y) in own.things: self.kept.append((line, order, len(self.kept), arrays(sheet), x, y, None))
         self.solid |= {t for t, z in r.t.items() if z >= 14}
 
-    def lamp(self, name, x, y, reach, colour, strength=1.0, halo_=0):
-        self.lamps.setdefault(name, []).append([x * TILE, y * TILE, reach, np.array(colour, np.float32) * strength, halo_])
+    def lamp(self, name, x, y, reach, colour, strength=1.0, halo_=0, see=True):
+        """A light of a name, so that all of that name can be turned up and down together. `see`: it stops at walls, as a flame does and the day does not."""
+        self.lamps.setdefault(name, []).append([x * TILE, y * TILE, reach, np.array(colour, np.float32) * strength, halo_, see])
+
+    def decal(self, sheet, x=0, y=0, cast=(1, 2, 3), dark=0.82):
+        """Something that lies on the floor: painted into it, with a little shade down and to the right of it."""
+        ys, xs = np.nonzero(sheet.on)
+        X, Y = xs - sheet.ox + x, ys - sheet.oy + y
+        ok = (X >= 0) & (X < self.W) & (Y >= 0) & (Y < self.H)
+        on = np.zeros((self.H, self.W), bool)
+        on[Y[ok], X[ok]] = True
+        for d in cast:
+            sh = np.zeros_like(on)
+            sh[d:, d:] = on[:-d, :-d]
+            self.sc.img[sh & ~on] *= dark
+        self.sc.img[Y[ok], X[ok]] = sheet.rgb[ys[ok], xs[ok]]
+        self.lying = getattr(self, "lying", np.zeros((self.H, self.W), bool)) | on
 
     def ready(self):
         """Everything that will not change is worked out once."""
@@ -92,7 +107,7 @@ class Set:
         for (x, y) in self.solid:
             if 0 <= y < self.block.shape[0] and 0 <= x < self.block.shape[1]: self.block[y, x] = True
         self.wall = self.block[(self.py // TILE).astype(int), (self.px // TILE).astype(int)]
-        self.fields = {n: [(self.reach(x, y, r), c) for (x, y, r, c, _) in ls] for n, ls in self.lamps.items()}
+        self.fields = {n: sum(self.reach(x, y, r, see)[..., None] * c for (x, y, r, c, _, see) in ls) for n, ls in self.lamps.items()}
         yy, xx = np.mgrid[0:self.H, 0:self.W]
         self.xx, self.yy = xx, yy
         # the moss: how it looks everywhere, and where it comes first
@@ -144,10 +159,9 @@ class Set:
         if paint: paint(img, glow)
         total = np.empty((self.h_, self.w_, 3), np.float32)
         total[:] = np.array(ambient, np.float32)
-        for name, fs in self.fields.items():
+        for name, f in self.fields.items():
             a = levels.get(name, 1.0)
-            if a <= 0: continue
-            for f, c in fs: total += f[..., None] * (c * a)
+            if a > 0: total += f * a
         for (x, y, r, c, a) in lights:
             if a > 0: total += self.reach(x, y, r, see=False)[..., None] * (np.array(c, np.float32) * a)
         light = cv2.resize(cv2.blur(total, (3, 3)), (self.W, self.H), interpolation=cv2.INTER_LINEAR)
@@ -177,7 +191,7 @@ class Set:
         img *= tone
         for name, ls in self.lamps.items():
             a = levels.get(name, 1.0)
-            for (x, y, _, c, up_) in ls:
+            for (x, y, _, c, up_, _) in ls:
                 if up_ and a > 0.05: self.halo(img, x, y - up_, 24, c, 0.17 * a)
         if over: over(img)
         return img
@@ -256,3 +270,30 @@ def bough(pts, thick, seed=0, size=(260, 200), claw=True, moss=0.34):
         s = 1 if (k + seed) % 2 else -1
         m.tube([(q[0], q[1], 3, q[3] * 0.6), (q[0] + s * 8 + d[0] * 6, q[1] + 9, 2, q[3] * 0.4), (q[0] + s * 13 + d[0] * 13, q[1] + 15, 1, 0.7)], bark)
     return m.paint(MOSS)[0]
+
+
+def risen_root(high=26, seed=0, stone=JADE):
+    """The same in the third round's manner (flora.py): the hole, the flag in pieces round it, and an orange root standing up out of it with its ends hooked."""
+    from flora import BARKY, Canvas, bark, moved, sprout
+    c = Canvas(56, 64, 28, 50)
+    c.lay(c.disc(0, -7, 9, 6), 0, ramp("#0c1418", "#16262a"), 0, edge=None)
+    side = 1 if seed % 2 else -1
+    def flag(k):
+        a = k / 7 * 2 * np.pi + seed
+        x, y, r = np.cos(a) * 9.6, -7 + np.sin(a) * 6.6, 3.2 + h(k, seed, 1) * 1.8
+        m = c.shape([(x - r, y - r * 0.5, "c"), (x + r * 0.3, y - r * 0.9, "c"), (x + r, y - r * 0.1, "c"), (x + r * 0.4, y + r * 0.7, "c"), (x - r * 0.7, y + r * 0.6, "c")])
+        c.lay(m, 4.4 + (h(k, seed, 2) - 0.5) * 1.4 - 0.5 * side, stone, 2, 1.4, edge=(1.0, 5.6))
+    for k in range(7):
+        if np.sin(k / 7 * 2 * np.pi + seed) < 0.2: flag(k)
+    if high > 2:
+        q = high / 28.0
+        if high > 12:
+            bark(c, [(side * 1.0, -9, 5.0), (side * 7 * q, -17 * q - 6, 4.0), (side * 12 * q, -21 * q - 8, 2.6), (side * 11 * q, -28 * q - 6, 1.2)], BARKY, seed + 3, 3.2, 2.4, 2, 1.2, (0.5, 2.4), grain=0.6)
+            bark(c, [(-side * 1.4, -8, 4.4), (-side * 7 * q, -12 * q - 5, 3.2), (-side * 11 * q, -19 * q - 5, 2.0), (-side * 9.4 * q, -23 * q - 5, 1.0)], BARKY, seed + 4, 3.2, 2.4, 2, 1.2, (0.5, 2.4), grain=0.6)
+        bark(c, [(0, -5, 9.5), (side * 1.6, -5 - high * 0.34, 7.6), (-side * 2.2, -5 - high * 0.70, 5.0), (side * 1.4, -5 - high * 1.0, 2.6), (side * 5.0, -5 - high * 1.10, 1.0)], BARKY, seed, 3.5, 2.5, 3, 1.4, (0.5, 2.4))
+        if high > 20: sprout(c, -side * 3, -6 - high * 0.66)
+    for k in range(7):
+        if np.sin(k / 7 * 2 * np.pi + seed) >= 0.2: flag(k)
+    s, _ = c.done()
+    s.space = [(-5, 6, -11, -3, 0, int(high))]
+    return s

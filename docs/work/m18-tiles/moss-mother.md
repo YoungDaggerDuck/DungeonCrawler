@@ -21,5 +21,18 @@ and the tool that breaks them is the pick. The corner of the screen shows those 
 (what sticks, what is mined); a body that goes only where a kind of ground is; the ring's signs and the root lines; the lights going out; the mask. Everything
 of it is state that is saved and hashed.
 
-**Theirs to say**: the look; how hard; what she gives (proposed: a crown of glowcaps that lights the dark round whoever wears it, and a chest behind the altar
+**How she looks** is open. The owner "REALLY love[s] how creative the boss fight is", but was "not quite a fan of the look of the boss", and after five richly
+drawn ones (`bosses.py`: toad, salamander, sloth, mole, stag) asked for "a simpler boss design". Four are drawn for the same fight (`simple_bosses.py`), each a
+body, a face and two hands:
+
+| | | In the fight |
+|---|---|---|
+| **1 The great keeper** | The two lamp keepers' great likeness, grown over with grass. | The third stone is the plate shut over its lamp. Free, the lamp burns gold. |
+| **2 The mother slime** | The moss slime, four tiles across, in a stone mask. | Two slime hands; it melts into the moss. |
+| **3 The old mossback** | The meadow's mossback, five tiles across, glowcaps on its back. | Asleep it is a hill. The glowcaps are what shows of it under the moss. |
+| **4 The waking stone** | A block of the temple itself, with grass and a flower on top. | Its hands fall on whole tiles. |
+
+Whichever it is, the ring is twenty-four carved slabs, a sign to a tile, so roots break the floor up tile by tile between two that flash.
+
+**Theirs to say**: which of the four; how hard; what she gives (proposed: a crown of glowcaps that lights the dark round whoever wears it, and a chest behind the altar
 that opens when she is free); whether she fights again as asked for above; her name.
