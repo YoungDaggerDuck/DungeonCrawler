@@ -121,3 +121,9 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   game's height (`look_fences2.py`, `angle.png`), all exported (`export_build.py`) and built: decisions 0109 (floors), 0110
   (fences), 0111 (walls), 0112 (recipes, proposed). A house played up by clicks in the window (`BuildKitShots`). Next: the
   items' art, the character's, then enemies and creatures, mock-ups first; asked of the owner: gates, doors, windows.
+- 13:34: the owner sent their own drawing of tools (`docs/art/licensed/09-tools.png`: five tools, three sizes): "Let's work a lot
+  with that and go that direction more!", and of the items: the blossom branch "looks fucking amazing", the logs too noisy,
+  "Let's simplify some a tad". Mock-ups: `owner_tools.py` (their drawing, read pixel for pixel), `look_tools.py` (theirs in wood,
+  stone, copper, iron and gold; a bow, a hammer and a spear by its rules), `look_items.py` (all else in a few flat tones, a
+  log to a tree with its own sprig, and all of it in the real inventory), `look_player.py` (four looks for the character, a walk
+  of four steps, a blow, the tools in hand). Sent to the owner; nothing of it is in the game yet. Then enemies and creatures.
