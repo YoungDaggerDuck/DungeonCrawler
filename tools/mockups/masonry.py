@@ -406,3 +406,102 @@ def fallen(height, tx, ty, strip, whole_picture, across=True):
                 if q == z - 1 and z < 16: face = np.array(LAV[2])
                 s.put(x, r, face)
     return s
+
+
+# ------------------------------------------------------------------------------------------------------------ for the game alone
+
+def sherds(seed=0, glazed=False):
+    """What a pot leaves on the floor when it breaks: two pieces of its side with straight broken edges, and a few bits, flat, inside one tile."""
+    c = Canvas(18, 18, 9, 15)
+    X, Y = c.x, c.y
+    kinds = (((-5, -2), (-4, 2), (1, 3), (5, 0), (2, -3)), ((-4, -3), (-5, 1), (-1, 3), (4, 2), (3, -2)))
+    west = seed % 2 == 0
+    for k, (x0, y0, size) in enumerate(((-3, -9, 1.0), (3, -4, 0.72)) if west else ((2, -10, 1.0), (-4, -5, 0.72))):
+        flip = -1 if (seed // 2 + k) % 2 else 1
+        piece = c.solid([(x0 + flip * u * size, y0 + v * size) for u, v in kinds[(seed + k) % 2]])
+        band = piece & (np.abs((Y - y0) - 0.35 * flip * (X - x0) + 0.4) < 1.1 * size)                    # a stripe of the pot's glaze, broken off with it
+        c.lay(piece, 3.6, GLAZE if glazed else CLAY, 1, 1.6, edge=(1.2, 5.4))
+        inner = piece & ~shifted(piece, 1, 1) & ~shifted(piece, 0, 1); c.tone[inner] = 5.2
+        c.lay(band & shifted(piece, 1, 0) & shifted(piece, -1, 0), 4.4, CLAY if glazed else GLAZE, 0)
+    for q in range(4):
+        an = (q / 4 + 0.12 + h(seed, q, 2) * 0.12) * 2 * np.pi
+        x, y = int(round(np.cos(an) * 6.2)), int(round(-7 + np.sin(an) * 5.4))
+        for dx, dy, t in ((0, 0, 4.6), (1, 0, 3.4), (0, 1, 1.4), (1, 1, 1.2)) if h(seed, q, 7) > 0.4 else ((0, 0, 4.2), (0, 1, 1.2)):
+            if not c.on[c.oy + y + dy, c.ox + x + dx]: c.dot(x + dx, y + dy, t, GLAZE if glazed and q % 2 else CLAY)
+    c.ramp[(np.abs(X + 0.5) > 8) | (Y > 0) | (Y < -15)] = -1
+    return c.done()[0]
+
+
+def coffer(opened=False):
+    """The chest of the temple, on one tile: a coffer of its stone with a sign on its lid; or with the lid pushed back and dark inside."""
+    c = Canvas(30, 40, 15, 32)
+    if not opened:
+        block(c, -8, 8, 0, 11, 7, mid=3.8)
+        top, lip = block(c, -9, 9, -7, 13, 4, mid=4.8)
+        f = top & (np.abs(c.x + 0.5) < 6.6) & (c.y > -22.5) & (c.y < -12.5)
+        c.tone[f] = 3.8; c.tone[f & ((c.y < -21) | (c.x < -6))] = 2.4; c.tone[f & ((c.y > -14) | (c.x > 4.8))] = 5.8
+        for v in range(-4, 5):
+            for u in range(-4, 5):
+                if sign(1, u, v): c.dot(u - 1, -18 + v, 3.4, GLOW, True)
+        c.lay((np.abs(c.x + 0.5) < 2) & (c.y >= -8) & (c.y < -3), 4.4 - (c.x > 0) * 1.4, COPPER, 1, 1.4, edge=(1, 5.4))
+        return c.done()
+    block(c, -9, 9, -9, 5, 9, mid=4.4)                                        # the lid, pushed back and leaning
+    top, _ = block(c, -8, 8, 0, 11, 7, mid=4.4)
+    hole = top & (np.abs(c.x + 0.5) < 6.4) & (c.y > -16.6) & (c.y < -8.4)
+    c.lay(hole, 0.6, LAV, 0); c.tone[hole & (c.y < -15)] = 1.6
+    return c.done()
+
+
+def thicket(seed=0, grown=1.0):
+    """Moss heaped up in a way until nobody can pass: a mound a tile across, as high as a man's waist, lit on its upper left. `grown` less than one as it draws back."""
+    c = Canvas(34, 44, 17, 36)
+    X, Y = c.x, c.y
+    wide, high = 9.6 * (0.55 + 0.45 * grown), 17.0 * grown
+    n = field(X + 90 + seed * 31, Y + 40, 5.0, seed + 3)
+    r = np.hypot(X / wide, (Y + high * 0.5 + 3.5) / (high * 0.5 + 7.6 * (0.5 + 0.5 * grown))) + (n - 0.5) * 0.30
+    m = (r < 1) & (Y <= 0)
+    U, V = X + 300 + seed * 53, Y + 300 + seed * 17
+    on, tone = cushions(np.where(m, 0.74, 0), U, V, seed + 5, cell=5.6)
+    on |= m & (r < 0.86)
+    up = np.clip((-Y) / max(4, high + 8), 0, 1)
+    tone = np.where(tone > 0, tone, 2.0) + 1.5 * (up - 0.45) - 0.9 * np.clip(X / wide, 0, 1)
+    c.lay(on & (Y <= 1), np.clip(tone, 0.4, 6), MOSS, 0)
+    c.tone[c.on & ~shifted(c.on, 0, -1)] = 0.4
+    if grown > 0.8:                                                          # a few small white flowers high on it, so that it is seen to live
+        for q in range(2 + seed % 2):
+            x, y = int((h(seed, q, 81) - 0.5) * 11), int(-high * (0.5 + 0.45 * h(seed, q, 82)) - 3)
+            if c.on[int(y + c.oy), int(x + c.ox)]:
+                for dx, dy, t in ((0, 0, 5), (1, 0, 7), (-1, 0, 7), (0, -1, 7), (0, 1, 6)): c.dot(x + dx, y + dy, t, LAV)
+    return c.done()[0]
+
+
+def pot_of_torches(seed=1):
+    """A round pot with torches put away in it, heads up, none of them lit: what is in it is seen before it is broken."""
+    body = pot("round", seed)
+    c = Canvas(40, 56, 20, 44)
+    rim = -13 - 1                                                            # its mouth's middle, over its foot
+    WOOD, METAL, FLAX = ramp("#2e1a26", "#54302a", "#80492c", "#aa6a34", "#cf9548", "#ecc474"), ramp("#1c1a2a", "#33324a", "#55587a", "#8288a8", "#b4bcd2"), ramp("#4a2c30", "#7a5146", "#ab8060", "#d6b184", "#f3dcae")
+    heads = ((-3, -1, 5), (3, -1, 6), (0, 1, 3))                             # each stick: how far across and down in the mouth it stands, how high its head is over it
+    sticks = np.zeros(c.on.shape, bool)
+    for (x, y, up) in heads:
+        lean = 0.16 * np.sign(x)
+        for k in range(up + 1):
+            X = int(round(x + lean * k)); Y = rim + y - k
+            for dx, t in ((0, 3.6), (1, 1.6)): c.dot(X + dx, Y, t, WOOD)
+            sticks[c.oy + Y, c.ox + X] = sticks[c.oy + Y, c.ox + X + 1] = True
+        X, Y = int(round(x + lean * up)), rim + y - up
+        for dy, row in enumerate(((None, 3.8, 3.0, 2.2, None), (4.0, 3.4, 2.6, 2.0, 1.0), (4.0, 1.6, 2.8, 1.2, 1.2), (3.4, 3.8, 3.0, 2.2, 1.0), (None, 2.0, 1.6, 1.0, None))):    # its head: flax bound round, in an iron cup
+            for dx, t in enumerate(row):
+                if t is None: continue
+                c.dot(X - 2 + dx, Y - 4 + dy, t, METAL if dy >= 3 else FLAX); sticks[c.oy + Y - 4 + dy, c.ox + X - 2 + dx] = True
+    top = c.done()[0]
+    out = Sheet(40, 56, 20, 44)
+    dy = out.oy - body.oy
+    ys, xs = np.nonzero(body.on); ok = ys + dy >= 0
+    out.rgb[ys[ok] + dy, xs[ok]] = body.rgb[ys[ok], xs[ok]]; out.on[ys[ok] + dy, xs[ok]] = True
+    near = np.zeros(out.on.shape, bool)                                       # the near lip of the pot stands before the sticks
+    yy, xx = np.mgrid[0:56, 0:40]; u, v = xx - 20, (yy - 44 + 13) / DEEP
+    near = (np.hypot(u, v) > 5.9 - 1.5 - 0.2) & (v > 0)
+    m = top.on & ~near
+    out.rgb[m] = top.rgb[m]; out.on |= m
+    return out

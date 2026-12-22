@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 
 from brush import Canvas, field, shifted  # noqa: E402
+from kit import Sheet  # noqa: E402
 from glade import AMBER, FLAME, GLOW, LAV, REPO, Glade, block, sign, turf  # noqa: E402
 from overgrowth import MOSS, cushions  # noqa: E402
 from simple_bosses import DARK, PALE, Pose, ease, eye, mix, onto, trimmed  # noqa: E402,F401
@@ -116,3 +117,37 @@ def stone(p, size=(130, 130), origin=(65, 108)):
     for i, (at, st) in enumerate(((p.left, p.cuffs[0]), (p.right, p.cuffs[1]))):
         if at is not None: fist(c, round(at[0] + (2 if i else -2)), round(at[1]) - round(at[2]) + 2, i, st, warn[i], p.light if p.eyes != "off" else 0.0)
     return trimmed(c, size)
+
+
+# ------------------------------------------------------------------------------------------------------------ for the game alone
+
+def cuff_tag(i, state):
+    """A cuff as the corner of the screen shows it: whole, with its hand's sign in light, cracked, or an empty place."""
+    s = Sheet(16, 16, 0, 0)
+    for y in range(16):
+        for x in range(16):
+            edge = min(x, y, 15 - x, 15 - y)
+            if state == 2:
+                if edge == 0 and (x + y) % 2 == 0: s.put(x, y, LAV[1])
+                continue
+            c = PALE[6] if edge == 0 and (x == 0 or y == 0) else PALE[2] if edge == 0 else PALE[4]
+            if edge > 1 and sign(HANDS[i], x - 7.5, y - 7.5): c = GLOW[2] if state == 0 else PALE[1]
+            if state == 1 and abs(x - y * 0.6 - 4) < 0.8: c = PALE[0]
+            s.put(x, y, c)
+    return s
+
+
+def mask_tag(state):
+    """The mask as the corner of the screen shows it: whole, cracked, half gone, or an empty place."""
+    s = Sheet(30, 18, 0, 0)
+    for y in range(18):
+        for x in range(30):
+            edge = min(x, y, 29 - x, 17 - y)
+            if state == 3 or state == 2 and x > 14 + (y // 3 % 2):
+                if edge == 0 and (x + y) % 2 == 0: s.put(x, y, LAV[1])
+                continue
+            c = PALE[6] if edge == 0 and (x == 0 or y == 0) else PALE[2] if edge == 0 else PALE[5 if x < 16 else 4]
+            if 5 <= y < 12 and (5 <= x < 12 or 18 <= x < 25): c = (AMBER[3] if state else GLOW[3]) if 7 <= y < 11 and (7 <= x < 10 or 20 <= x < 23) else np.array(DARK[1] if len(DARK) > 1 else (24, 19, 32))
+            if state == 1 and abs(x - 16 - np.sin(y * 0.9) * 1.6) < 0.7: c = PALE[0]
+            s.put(x, y, c)
+    return s
