@@ -30,6 +30,9 @@ public sealed record BlowKind
     /// <summary>The speed it throws its target back with, in art pixels a second.</summary>
     public double Push { get; init; } = 100;
 
+    /// <summary>True for a blade: the path it cuts through the air is seen (the client's SlashArt).</summary>
+    public bool Sweeps { get; init; }
+
     /// <summary>The speed the one who strikes is thrown forward with as the blow begins.</summary>
     public double Lunge { get; init; }
 }

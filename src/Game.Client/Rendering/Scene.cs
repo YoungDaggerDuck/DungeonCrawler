@@ -3,7 +3,7 @@
 // object of logic, which the session owns, and what is drawn of it is made here, by looking.
 //
 // Everything that moves is drawn between where it was a tick ago and where it is now, by how far the frame is
-// from the last tick to the next (§7).
+// from the last tick to the next (§7). The player's figure is Scene.Player.cs.
 
 using Engine;
 using Engine.Graphics;
@@ -15,7 +15,7 @@ using Game.Worlds;
 
 namespace Game.Rendering;
 
-public sealed class Scene(ArtLibrary art)
+public sealed partial class Scene(ArtLibrary art)
 {
     public List<Mover> Movers { get; } = [];
     public List<MovingLight> Lights { get; } = [];
@@ -24,15 +24,6 @@ public sealed class Scene(ArtLibrary art)
     /// <summary>Where the player is drawn this frame, on the ground: what the camera follows.</summary>
     public double PlayerX { get; private set; }
     public double PlayerY { get; private set; }
-
-    /// <summary>The player's picture for a heading: its front, its back, its side, or its side mirrored.</summary>
-    public PixelCanvas Figure(Heading heading) => heading switch
-    {
-        Heading.South => art.Figure(FigureLook.Player, Facing.Front),
-        Heading.North => art.Figure(FigureLook.Player, Facing.Back),
-        Heading.East => art.Figure(FigureLook.Player, Facing.Side),
-        _ => art.Figure(FigureLook.Player, Facing.Side, mirrored: true),
-    };
 
     /// <summary>
     /// Makes the frame's movers, lights and marks. `between` is how far the frame is from the last tick to
@@ -50,22 +41,7 @@ public sealed class Scene(ArtLibrary art)
         // The player always carries a small light, so the dark is never total where they stand. A scene without
         // the player (the title's, Front.cs) has neither the light nor the figure.
         if (showPlayer) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 });
-        if (player.Alive && showPlayer)
-        {
-            PixelCanvas figure = Figure(player.Heading);
-            bool flash = player.FlashFor > 0;
-            Movers.Add(new Mover
-            {
-                Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
-                OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
-                // The body is the feet; the picture stands on their south edge. A walker rises a pixel through the
-                // second half of each stride and comes down as the next begins, as its step is heard (Player.Stride);
-                // pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
-                X = PlayerX, Y = PlayerY + player.Body.HalfH,
-                H = player.Striding && player.Stride >= 0.5 ? 1 : 0,
-                Order = WorldRenderer.PlayerOrder, ShadowWidth = 10,
-            });
-        }
+        if (player.Alive && showPlayer) AddPlayer(session, between);
 
         foreach (Mob mob in session.Mobs.All)
         {

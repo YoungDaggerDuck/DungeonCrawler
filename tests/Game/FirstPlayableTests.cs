@@ -92,7 +92,7 @@ public static class FirstPlayableTests
             double walked = (player.Body.X - x0) * dx + (player.Body.Y - y0) * dy;
             Check.Equal(heading, player.Heading, $"Holding {key}, the figure faces {heading}.");
             Check.That(player.Walking && walked > 24, $"And walks that way ({walked:0} pixels in half a second).");
-            Check.That(scene.Movers.Any(m => m.Picture.SamePixels(scene.Figure(heading))), $"It is drawn facing {heading}.");
+            Check.That(scene.Movers.Any(m => Enumerable.Range(0, 4).Any(step => ReferenceEquals(m.Picture, scene.Walking(heading, step)))), $"It is drawn facing {heading}.");
             if (key == Keys.W) Moment("walking");
             h.Up(key).For(0.2);
         }

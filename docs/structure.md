@@ -276,6 +276,13 @@ exported as code (rows of letters and a palette, a picture's and a ground's) and
 Shown by: `src/Game.Client/Art/ObjectArt.Foliage.cs`, `ObjectArt.Cast.cs`, `tools/mockups/export_foliage.py`,
 `MeadowArtTests.TheSmallThingsAreTheOnesTheOwnerChose`.
 
+### What the player is seen doing is read, never told
+
+The figure's picture is chosen each frame from what the session already holds (`Scene.Player.cs`): how far through a stride the
+player is, how long ago the last use was, what is held. The simulation is never asked to say "now the arm is up", and a
+moment of a blow is timed from the blow's own line in the table, so the picture and the harm land together.
+Shown by: `src/Game.Client/Rendering/Scene.Player.cs`, `Art/FigureArt.Walk.cs`, `Art/FigureArt.Blows.cs`, `tests/Game/FigureTests.cs`.
+
 ### What joins has its picture by its neighbours
 
 A fence's picture is chosen by a small number worked out from the tiles round it as its chunk is baked (`FenceShape`, 256 of

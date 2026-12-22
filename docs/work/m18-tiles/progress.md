@@ -145,3 +145,5 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   the side drawn as a stroke with a tail, fatter drops, the ember's fierce face, its cracks and spouts. Nothing of the pack
   is used, so they may be built into the game as they are (the script that read the pack is gone, `a59a603` has it). The
   five are moss, puddle, petal, ember and bone; glowcap, geode and the mother wait.
+- Built: the explorer and the owner's tools (decision 0113), `FigureTests` with a film of the window. Next: the five slimes in the
+  game, each its trick in the simulation; then the simpler items once the owner says they may go in as drawn.

@@ -409,7 +409,7 @@ public sealed class WorldRenderer : IDisposable
         int figureWide = 0, figureHigh = 0;
         if (CrownsThin)
             foreach (Mover mover in movers)
-                if (mover.Order == PlayerOrder) (figure, figureX, figureY, figureWide, figureHigh) = (true, mover.X, mover.Y, mover.Picture.Width, mover.Picture.Height);
+                if (mover.Order == PlayerOrder) (figure, figureX, figureY, figureWide, figureHigh) = (true, mover.X, mover.Y, FigureArt.FrameWidth, FigureArt.FrameHeight);
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)

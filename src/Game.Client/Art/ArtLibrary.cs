@@ -22,6 +22,9 @@ public sealed class ArtLibrary
 {
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(string Look, Facing Facing, bool Mirrored), PixelCanvas> figures = [];
+    readonly Dictionary<(string Look, Facing Facing, int Step, bool Mirrored), PixelCanvas> walks = [];
+    readonly Dictionary<(string Look, Facing Facing, Doing Doing, ushort Item, int Step, bool Mirrored), PixelCanvas> uses = [];
+    readonly Dictionary<(Facing Facing, bool Down, bool Mirrored), PixelCanvas> slashes = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, int Frame), Picture> creatures = [];
     readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
@@ -81,6 +84,42 @@ public sealed class ArtLibrary
         {
             picture = mirrored ? Sprites.Mirrored(Figure(look, facing)) : FigureArt.Standing(look, facing);
             figures[(look.Name, facing, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A figure at a step of its walk (FigureArt.Walk.cs).</summary>
+    public PixelCanvas Walking(FigureLook look, Facing facing, int step, bool mirrored = false)
+    {
+        if (!walks.TryGetValue((look.Name, facing, step, mirrored), out PixelCanvas? picture))
+        {
+            picture = mirrored ? Sprites.Mirrored(Walking(look, facing, step)) : FigureArt.Walking(look, facing, step);
+            walks[(look.Name, facing, step, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A figure using an item (FigureArt.Blows.cs), on a frame of its own: its feet are at FigureArt.BlowFeetX, or as far from the right if it is mirrored.</summary>
+    public PixelCanvas Using(FigureLook look, Facing facing, Doing doing, ushort item, int step = -1, bool mirrored = false)
+    {
+        if (!uses.TryGetValue((look.Name, facing, doing, item, step, mirrored), out PixelCanvas? picture))
+        {
+            picture = mirrored ? Sprites.Mirrored(Using(look, facing, doing, item, step)) : FigureArt.Using(look, facing, doing, item, step);
+            uses[(look.Name, facing, doing, item, step, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>The path a sword has just cut (SlashArt.cs).</summary>
+    public PixelCanvas Slash(Facing facing, bool down, bool mirrored = false)
+    {
+        if (!slashes.TryGetValue((facing, down, mirrored), out PixelCanvas? picture))
+        {
+            picture = mirrored ? Sprites.Mirrored(Slash(facing, down)) : SlashArt.Paint(facing, down);
+            slashes[(facing, down, mirrored)] = picture;
             Painted++;
         }
         return picture;

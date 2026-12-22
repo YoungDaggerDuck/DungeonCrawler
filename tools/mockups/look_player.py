@@ -24,7 +24,7 @@ def tones(letters, *hexes):
 BLUE = tones("01234", "#1b2350", "#25448a", "#2f72b8", "#4aa6d8", "#9ce0f0")
 GOLD = tones("oyY", "#e07a1c", "#fcb12e", "#ffe06a")
 RED = tones("oyY", "#8a2338", "#cc3a42", "#f4705a")
-HAIR = tones("nNM", "#5a2a20", "#96502a", "#cf8440")
+HAIR = tones("nNM", "#50251e", "#874625", "#c47a3a")
 STRAP = tones("bBG", "#532a2c", "#8a4e30", "#ffd95a")
 BOOT = tones("jKJ", "#38202a", "#5a3230", "#84503a")
 

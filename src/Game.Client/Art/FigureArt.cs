@@ -2,43 +2,20 @@
 // of colour keys placed on a fixed frame, 16 wide and 24 tall, with the middle of the feet at (8, 22). A part
 // laid over another darkens the pixels under its edge into a seam. Every look is built in three facings.
 //
-// A figure is about 20 pixels high and 12 wide, half of it head, as the owner's reference figure is
+// A figure is about 21 pixels high and 12 wide, half of it head, as the owner's reference figure is
 // (docs/art/style.md). It has no outline: where it ends, its own colours end, in a shade darker than the
 // body of the part. So its edge is always a dark tone of the colour beside it and never ink.
 //
-// The colours come from a palette for each person (FigureLook), so one set of drawings serves them all.
+// This file is the hub: the parts, and a figure standing still. FigureArt.Walk.cs has its walk, and FigureArt.Blows.cs how it
+// strikes, shoots and reaches, the only times anything is seen in its hand (the owner: "character should never idle hold
+// weapon"). The colours come from a palette for each person (FigureLook), so one set of drawings serves them all.
 // ArtLibrary keeps each figure once made.
 
 using Engine.Graphics;
 
 namespace Game.Art;
 
-/// <summary>Who a figure is: the palette its parts are painted with.</summary>
-public sealed record FigureLook(string Name, Pal Palette)
-{
-    /// <summary>
-    /// The player as they start out: a delver in a blue hood and tunic with a yellow scarf. Blue is the
-    /// colour furthest from the cave's clay, so the figure is never lost against the floor, and the scarf is
-    /// a warm mark that shows which way they face.
-    /// </summary>
-    public static readonly FigureLook Player = new("player", new Pal
-    {
-        // Hood: its edge, its body, its lit side, its glint.
-        { 'h', Art.Palette.Cloth[1] }, { 'H', Art.Palette.Cloth[2] }, { 'L', Art.Palette.Cloth[3] }, { 'W', Art.Palette.Cloth[4] },
-        // Skin: lit, shaded, and in the hood's shadow. Eyes.
-        { 's', Art.Palette.Skin[3] }, { 'S', Art.Palette.Skin[2] }, { 'k', Art.Palette.Skin[1] }, { 'e', Art.Palette.Leather[0] },
-        // Scarf.
-        { 'y', Art.Palette.Flame[3] }, { 'Y', Art.Palette.Flame[4] }, { 'o', Art.Palette.Flame[2] },
-        // Tunic: its body, its lit side, its edge.
-        { 'c', Art.Palette.Cloth[1] }, { 'C', Art.Palette.Cloth[2] }, { 'd', "#1f2a5e" },
-        // Belt, trousers, boots.
-        { 'b', Art.Palette.Leather[2] }, { 'B', Art.Palette.Leather[3] },
-        { 'p', Art.Palette.Leather[2] }, { 'P', Art.Palette.Leather[3] }, { 'q', Art.Palette.Leather[1] },
-        { 'K', Art.Palette.Leather[1] }, { 'j', "#3e2028" },
-    });
-}
-
-public static class FigureArt
+public static partial class FigureArt
 {
     public const int FrameWidth = 16, FrameHeight = 24;
 
@@ -47,130 +24,97 @@ public static class FigureArt
 
     readonly record struct Part(int X, int Y, string[] Rows);
 
-    // ---- Towards the camera ----
+    // ---- Heads ----
 
-    static readonly Part HeadFront = new(2, 2,
+    static readonly Part HeadFront = new(2, 0,
     [
-        "...HHHHHH...",
-        "..HLLLLLHH..",
-        ".HLWWLLLHHh.",
-        ".HLWLLHHHHh.",
-        "HLLHkkkkkHhh",
-        "HLHksssssshh",
-        "HHksessesshh",
-        "hHksessesSh.",
-        "hhhssssssSh.",
-        "..hhsssSSh..",
+        "...nN..nN...",
+        "..NMMNNMNNn.",
+        ".NMMNNMMNNn.",
+        "NMMNNNNMNNNn",
+        "NMbbbbbbbbNn",
+        "bhlLhbhlLhbb",
+        "bhglhbhglhbn",
+        "NNnsNNssNnnn",
+        "nNssesseSnn.",
+        ".nssesseSd..",
+        "..xssssxS...",
+        "...sSSSd....",
     ]);
 
-    static readonly Part BodyFront = new(4, 12,
+    static readonly Part HeadSide = new(2, 0,
     [
-        "oyYYYYyo",
-        "cCCyYCCd",
-        "cCCCCCcd",
-        "bbBYBbbb",
-        "cCCCCccd",
-        ".cccccd.",
+        "..nN.nN.....",
+        ".NMMNMMNNn..",
+        "NMMNNMMNNNn.",
+        "NMNNNNMMNNN.",
+        "NNbbbbbbbbNn",
+        "NbbbbbbhlLhb",
+        "nNNNNbbhglh.",
+        "nNNNnNNNssn.",
+        "nNNNnSssses.",
+        ".nNNndssses.",
+        "..nnndxsssS.",
+        "....ddsSS...",
     ]);
 
-    static readonly Part ArmFrontLeft = new(2, 12, ["HL", "cC", "cC", "cc", "sS"]);
-    static readonly Part ArmFrontRight = new(12, 12, ["Hh", "cd", "cd", "dd", "sS"]);
-
-    static readonly Part LegsFront = new(4, 18,
+    static readonly Part HeadBack = new(2, 0,
     [
-        "pPp..ppq",
-        "pPp..ppq",
-        "KKK..KKj",
-        "KKj..KKj",
+        "...nN..nN...",
+        "..NMMNNMNNn.",
+        ".NMMNNMMNNn.",
+        "NMMNNNNMNNNn",
+        "NMNNNNNNNNNn",
+        "bbbbbbbbbbbb",
+        "bbbbbbbbbbbn",
+        "NNMNNNNMNNnn",
+        "nNNNNnNNNnn.",
+        ".nNNnnNNnn..",
+        "..nnnnnnn...",
+        "...dSSdd....",
     ]);
 
-    // ---- Sideways, facing east ----
+    // ---- Bodies ----
 
-    static readonly Part HeadSide = new(2, 2,
-    [
-        "...HHHHHH...",
-        "..HLLLLLHH..",
-        ".HLWWLLLHHh.",
-        ".HLWLLLHHHh.",
-        "HLLLHHHHkkh.",
-        "HLLHHHHksss.",
-        "HHLHHHkssess",
-        "hHHHHHksessS",
-        "hhHHHHkssssS",
-        ".hhhhhhsSSS.",
-    ]);
+    static readonly Part BodyFront = new(4, 12, ["oyYyyYyo", "BVoyYotb", "BVTyotTb", "BVTTTTtb", "bBBGGBBb", ".BbbbbB."]);
+    static readonly Part BodySide = new(5, 12, ["oyYYyo", "BBVTTu", "BBVTTu", "BBVTtu", "bBBBGb", ".Bbbb."]);
+    static readonly Part BodyBack = new(4, 12, ["oyYYYYyo", "BBoyyoBb", "BBBooBBb", "BBBBBBbb", "bBBBBBbb", ".BbbbbB."]);
 
-    static readonly Part BodySide = new(5, 12,
-    [
-        "oyYYyo",
-        "cCCCcd",
-        "cCCCcd",
-        "bbBbbb",
-        "cCCccd",
-        ".cccd.",
-    ]);
+    // ---- Arms hanging: the lit one, the other, and the near one of a figure seen from its side, from the shoulder down ----
 
-    static readonly Part ArmSide = new(7, 13, ["cC", "cC", "cd", "sS"]);
+    static readonly string[] ArmLit = ["VT", "VT", "Tt", "sS", "sS"];
+    static readonly string[] ArmFar = ["Tt", "Tt", "Tt", "sS", "sS"];
+    static readonly string[] ArmNear = ["TT", "Tt", "sS", "sS"];
 
-    static readonly Part LegsSide = new(6, 18,
-    [
-        "pPpq.",
-        "pPpq.",
-        "KKKj.",
-        "KKKKj",
-    ]);
+    // ---- Legs standing ----
 
-    // ---- Away from the camera ----
+    static readonly Part LegsFront = new(4, 18, ["pPp..Ppq", "pPp..Ppq", "KJK..JKj", "KKj..KKj"]);
+    static readonly Part LegsSide = new(5, 18, [".pPPq.", ".pPPq.", ".KJKj.", ".KJJKj"]);
 
-    static readonly Part HeadBack = new(2, 2,
-    [
-        "...HHHHHH...",
-        "..HLLLLLHH..",
-        ".HLWWLLLHHh.",
-        ".HLWLLLHHHh.",
-        "HLLLLHHHHHhh",
-        "HLLLHHHHHHhh",
-        "HHLHHHHHHhhh",
-        "hHHHHHHHHhh.",
-        "hhHHHHHhhhh.",
-        "..hhhhhhhh..",
-    ]);
+    /// <summary>A figure standing still, in one of its three facings, its hands empty.</summary>
+    public static PixelCanvas Standing(FigureLook look, Facing facing) =>
+        Put(look, facing, facing == Facing.Side ? LegsSide : LegsFront, 0, 0, 0);
 
-    static readonly Part BodyBack = new(4, 12,
-    [
-        "oyYYYYyo",
-        "cCCyoCCd",
-        "cCCyCCcd",
-        "bbbbbbbb",
-        "cCCCCccd",
-        ".cccccd.",
-    ]);
-
-    /// <summary>A figure standing still, in one of its three facings.</summary>
-    public static PixelCanvas Standing(FigureLook look, Facing facing)
+    // A figure put together: its legs, then its body, arms and head. How far down each arm hangs (from the front and the back),
+    // or how far forward the near one swings (from the side), is the walk's.
+    static PixelCanvas Put(FigureLook look, Facing facing, Part legs, int left, int right, int swing)
     {
         var frame = new PixelCanvas(FrameWidth, FrameHeight);
+        Lay(frame, legs, look);
         switch (facing)
         {
-            case Facing.Front:
-                Lay(frame, LegsFront, look);
-                Lay(frame, BodyFront, look);
-                Lay(frame, ArmFrontLeft, look);
-                Lay(frame, ArmFrontRight, look);
-                Lay(frame, HeadFront, look);
-                break;
             case Facing.Side:
-                Lay(frame, LegsSide, look);
                 Lay(frame, BodySide, look);
                 Lay(frame, HeadSide, look);
-                Lay(frame, ArmSide, look, seam: true);
+                // The shoulder stays where it is and the hand goes: the upper half of the arm moves half as far.
+                Lay(frame, new Part(FeetX - 1 + (swing - (swing < 0 ? 1 : 0)) / 2, 13, ArmNear[..2]), look, seam: true);
+                Lay(frame, new Part(FeetX - 1 + swing, 15, ArmNear[2..]), look, seam: true);
                 break;
             default:
-                Lay(frame, LegsFront, look);
-                Lay(frame, BodyBack, look);
-                Lay(frame, ArmFrontLeft, look);
-                Lay(frame, ArmFrontRight, look);
-                Lay(frame, HeadBack, look);
+                Lay(frame, facing == Facing.Front ? BodyFront : BodyBack, look);
+                Lay(frame, new Part(2, 12 + left, ArmLit), look);
+                Lay(frame, new Part(12, 12 + right, ArmFar), look);
+                Lay(frame, facing == Facing.Front ? HeadFront : HeadBack, look);
                 break;
         }
         return frame;
@@ -178,7 +122,7 @@ public static class FigureArt
 
     // Lays a part on the frame. With a seam, the pixels already there just outside the part's left and right
     // edges are darkened, so that an arm reads against the body it hangs in front of.
-    static void Lay(PixelCanvas frame, Part part, FigureLook look, bool seam = false)
+    static void Lay(PixelCanvas frame, Part part, FigureLook look, bool seam = false, int x = 0, int y = 0)
     {
         if (seam)
         {
@@ -187,11 +131,11 @@ public static class FigureArt
                 string row = part.Rows[j];
                 int first = row.IndexOfAny(Letters), last = row.LastIndexOfAny(Letters);
                 if (first < 0) continue;
-                Sprites.Seam(frame, part.X + first - 1, part.Y + j);
-                Sprites.Seam(frame, part.X + last + 1, part.Y + j);
+                Sprites.Seam(frame, x + part.X + first - 1, y + part.Y + j);
+                Sprites.Seam(frame, x + part.X + last + 1, y + part.Y + j);
             }
         }
-        Sprites.Stamp(frame, part.Rows, look.Palette, part.X, part.Y);
+        Sprites.Stamp(frame, part.Rows, look.Palette, x + part.X, y + part.Y);
     }
 
     static readonly char[] Letters = [.. "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"];

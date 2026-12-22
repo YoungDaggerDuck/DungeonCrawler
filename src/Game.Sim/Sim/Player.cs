@@ -182,6 +182,9 @@ public sealed class Player : Being
     /// </summary>
     public bool Striding { get; private set; }
 
+    /// <summary>True while the button of use is held. It is for the picture alone and decides nothing.</summary>
+    public bool Using => heldSince != null;
+
     public override void WasHit(in Hit hit)
     {
         if (Alive) return;

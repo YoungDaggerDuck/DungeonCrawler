@@ -6,6 +6,9 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- The explorer (decision 0113): the player's new look, the owner's choice of four, with a walk of four steps by the stride, and blows,
+  shots and placings that are seen; the tool is in the hand only while it is used. The tools are the owner's own drawing, in
+  wood and stone, in the slot, on the ground and in the hand. A sword's path is seen through the air.
 - To build with, all after mock-ups the owner chose, all made at a workbench (decision 0112, the numbers proposed):
   - Four wooden floors (decision 0109), laid over the ground, which shows again when they are taken up: farmhouse boards from
     the meadow's trees, parquet from palms, herringbone from a blossom tree, cabin boards from pines (which grow nowhere

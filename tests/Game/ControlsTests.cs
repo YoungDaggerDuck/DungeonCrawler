@@ -207,7 +207,7 @@ public static class ControlsTests
 
         scene.Build(play.Session, 0.25);
         Check.Near(before + (now - before) * 0.25, scene.PlayerX, 1e-9, "A quarter of the way to the next tick, the player is drawn a quarter of the way along.");
-        Check.That(ReferenceEquals(scene.Movers[0].Picture, scene.Figure(Heading.East)), "Walking east, the figure is its side.");
+        Check.That(Enumerable.Range(0, 4).Any(step => ReferenceEquals(scene.Movers[0].Picture, scene.Walking(Heading.East, step))), "Walking east, the figure is its side, at a step of its walk.");
         Check.Near(play.Player.Body.Y + play.Player.Body.HalfH, scene.Movers[0].Y, 1e-9, "The figure stands on the south edge of its feet.");
         Check.Equal(1, scene.Lights.Count, "The player carries a light.");
         Check.That(scene.Marks.Any(m => ReferenceEquals(m.Picture, art.TargetMark(global::Game.Art.Look.BlockHigh)) && m.Y == 3 * TS - global::Game.Art.Look.TopRise),
