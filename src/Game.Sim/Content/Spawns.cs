@@ -24,6 +24,16 @@ public static class Spawns
         new() { Creature = "mossback", Biome = "hollows", On = ["earth-ground", "stone-ground"], Beyond = 24, After = 120, OneIn = 120, Cap = 3, Crowd = 2 },
         new() { Creature = "mossback", Biome = "mossdeep", On = ["loam", "earth-ground"], GroupLeast = 1, GroupMost = 2, OneIn = 60, Cap = 6, Crowd = 3 },
         new() { Creature = "cinderback", Biome = "cinderways", On = ["ash", "stone-ground"], OneIn = 40, Cap = 5, Crowd = 2 },
+        // The slimes (decision 0114), each where its look belongs: the moss slime first and commonest, in the first area and
+        // the moss; the puddle rarer, lying in wait in both; embers in the ash; bones in a barrow. The petal slime is of the
+        // meadow (below), and comes by day as its animals do. Starting numbers, the owner's to judge by feel.
+        new() { Creature = "moss-slime", Biome = "hollows", On = ["earth-ground", "stone-ground"], Beyond = 24, After = 120, OneIn = 80, Cap = 4, Crowd = 2 },
+        new() { Creature = "moss-slime", Biome = "mossdeep", On = ["loam", "earth-ground"], GroupLeast = 1, GroupMost = 2, OneIn = 70, Cap = 6, Crowd = 3 },
+        new() { Creature = "puddle-slime", Biome = "hollows", On = ["earth-ground", "stone-ground"], Beyond = 32, After = 240, OneIn = 200, Cap = 2, Crowd = 1 },
+        new() { Creature = "puddle-slime", Biome = "mossdeep", On = ["loam", "earth-ground"], OneIn = 110, Cap = 3, Crowd = 2 },
+        new() { Creature = "bone-slime", Biome = "mossdeep", Structure = "barrow", On = ["stone-ground"], Light = SpawnLight.Any, OneIn = 6, Cap = 3, Crowd = 3 },
+        new() { Creature = "bone-slime", Biome = "hollows", On = ["stone-ground"], Beyond = 60, After = 300, OneIn = 240, Cap = 1, Crowd = 1 },
+        new() { Creature = "ember-slime", Biome = "cinderways", On = ["ash", "stone-ground"], OneIn = 60, Cap = 4, Crowd = 2 },
         // The meadow's animals (decision 0083), the rarest first, since the first line that passes wins. They come
         // wherever a meadow is felt; the fox, the turkey, the fawn, the white rabbit and the little creature of leaves only where
         // the grass under the sky is broad (AtLeast: 500 tiles within the place's breadth), so the first area's glade,
@@ -34,6 +44,7 @@ public static class Spawns
         new() { Creature = "turkey", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, AtLeast = 500, GroupLeast = 1, GroupMost = 2, OneIn = 30, Cap = 16, Crowd = 2, PlaceMost = 2 },
         new() { Creature = "fawn", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, AtLeast = 500, OneIn = 40, Cap = 16, Crowd = 2, PlaceMost = 1 },
         new() { Creature = "white-rabbit", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, AtLeast = 500, OneIn = 40, Cap = 16, Crowd = 3, PlaceMost = 1 },
+        new() { Creature = "petal-slime", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 240, AtLeast = 500, OneIn = 45, Cap = 2, Crowd = 2, PlaceMost = 2 },
         new() { Creature = "rabbit", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 14, Cap = 16, Crowd = 3, PlaceMost = 2 },
         new() { Creature = "bluebird", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 9, Cap = 16, Crowd = 4, PlaceMost = 3 },
         new() { Creature = "butterfly", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 6, Cap = 16, Crowd = 5, PlaceMost = 3 },

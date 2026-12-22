@@ -147,3 +147,8 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   five are moss, puddle, petal, ember and bone; glowcap, geode and the mother wait.
 - Built: the explorer and the owner's tools (decision 0113), `FigureTests` with a film of the window. Next: the five slimes in the
   game, each its trick in the simulation; then the simpler items once the owner says they may go in as drawn.
+- 16:34: the owner: "This is nice! fix eyes on the magma slime though (dont like the squares around it! And then plaese remove
+  "swing" swoosh from items - like terraria! Then implement". Built: tools that turn round the hand (decision 0116), the ember's eyes
+  straight on its crust, the five slimes with their tricks (decision 0114), the simpler items (decision 0115). Films of the window:
+  `build/shots/slimes/film/`, `build/shots/figure/film/`. The owner's to judge: the numbers, how one gets out of a puddle slime, where each comes.
+  Waiting: the glowcap, geode and mother slimes; gates, doors and windows; metal tools; armour seen on the figure.

@@ -35,6 +35,9 @@ public static class Recipes
         new() { Id = 15, Name = "pine-floors", Makes = "pine-floor", Count = 4, Needs = [("pine-wood", 2)], Station = "workbench" },
         new() { Id = 16, Name = "castle-walls", Makes = "castle-wall", Count = 2, Needs = [("stone", 3)], Station = "workbench" },
         new() { Id = 17, Name = "timber-walls", Makes = "timber-wall", Count = 2, Needs = [("stone", 2), ("wood", 1)], Station = "workbench" },
+        // Torches of what slimes leave (decision 0114), made by hand as the first are.
+        new() { Id = 18, Name = "gel-torches", Makes = "torch", Count = 2, Needs = [("wood", 1), ("gel", 1)] },
+        new() { Id = 19, Name = "ember-torches", Makes = "torch", Count = 3, Needs = [("wood", 2), ("ember", 1)] },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

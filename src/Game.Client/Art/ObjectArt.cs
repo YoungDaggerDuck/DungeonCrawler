@@ -219,28 +219,14 @@ public static partial class ObjectArt
         return new Picture(colour, colour.Width / 2, colour.Height + 3) { ShadowWidth = 10 };
     }
 
-    /// <summary>A workbench: a top of planks with a stone on it, an apron and four legs. It stops feet, like a fence.</summary>
+    /// <summary>
+    /// A workbench, seen as a wall is (decision 0115): a top of planks with a stone on it over its front, an apron and two legs.
+    /// It stops feet, like a fence. The item is the same picture (ItemArt).
+    /// </summary>
     public static Picture Workbench()
     {
-        Rgba[] w = Palette.Wood, s = Palette.Stone;
-        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 's', s[1] }, { 't', s[2] }, { 'T', s[3] } };
-        string[] rows =
-        [
-            "...tTt..........",
-            "..tTTTs.........",
-            "hhsTTsshhhhhhhhd",
-            "lllssslllllmlllm",
-            "hhhhhmhhhhhhmhhm",
-            "lllllmllllllmllm",
-            "mmmmmmmmmmmmmmmd",
-            "dmmmmmmmmmmmmmdd",
-            "dmd.........dmd.",
-            "dmd.........dmd.",
-            "dmd.........dmd.",
-            "dd..........dd..",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 8, colour.Height + 2) { ShadowWidth = 14 };
+        PixelCanvas colour = ItemArt.Workbench();
+        return new Picture(colour, 8, colour.Height) { ShadowWidth = 16 };
     }
 
     /// <summary>

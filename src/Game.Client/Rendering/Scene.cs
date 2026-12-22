@@ -3,7 +3,7 @@
 // object of logic, which the session owns, and what is drawn of it is made here, by looking.
 //
 // Everything that moves is drawn between where it was a tick ago and where it is now, by how far the frame is
-// from the last tick to the next (§7). The player's figure is Scene.Player.cs.
+// from the last tick to the next (§7). The player's figure is Scene.Player.cs, and the slimes are Scene.Slimes.cs.
 
 using Engine;
 using Engine.Graphics;
@@ -45,6 +45,11 @@ public sealed partial class Scene(ArtLibrary art)
 
         foreach (Mob mob in session.Mobs.All)
         {
+            if (SlimeArt.Draws(mob.Kind.Id))
+            {
+                AddSlime(mob, session, between);
+                continue;
+            }
             // A dying creature flickers out.
             if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) continue;
             // Its frame and how high it is drawn are the clock's (CreatureArt): a motewing's wings beat as it hovers, a
@@ -81,8 +86,24 @@ public sealed partial class Scene(ArtLibrary art)
             });
         }
 
+        AddFires(session);
+
         foreach (Shot shot in session.Flight.All)
         {
+            // A skull that comes home turns over and over as it goes (decision 0114).
+            if (shot.Kind.Returns)
+            {
+                PixelCanvas skull = art.Skull((int)Math.Floor(session.Clock * 14) & 3);
+                Movers.Add(new Mover
+                {
+                    // It shines, faintly and of itself, so that it is seen coming in the dark.
+                    Picture = skull, Glow = skull, OriginX = skull.Width / 2, OriginY = skull.Height / 2,
+                    X = Num.Lerp(shot.PreviousX, shot.X, between), Y = Num.Lerp(shot.PreviousY, shot.Y, between) + 4,
+                    H = 10, Order = 5, Id = shot.Id, ShadowWidth = 7,
+                });
+                Lights.Add(new MovingLight { X = Num.Lerp(shot.PreviousX, shot.X, between), Y = Num.Lerp(shot.PreviousY, shot.Y, between), Reach = 2.2, Colour = SkullLight, Strength = 0.6 });
+                continue;
+            }
             int octant = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) / (Math.PI / 4));
             PixelCanvas arrow = art.Arrow(octant);
             Movers.Add(new Mover

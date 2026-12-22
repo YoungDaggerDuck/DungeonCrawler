@@ -223,20 +223,21 @@ def slime(kind, w=16, high=13, lift=0, lean=0.0, mood="calm", facing="front", t=
             if high >= 9: rows_at(r, c, ex - 3 + (1 if facing == "side" else 0) - (0 if off else 0), min(top - 1, ev + 5), only=True)
             else: rows_at(["wwwwwwwv", "wkkwwkkv", "wkRwwRkv"], c, ex - 3, min(top - 1, 3), only=True)
         elif kind == "ember" and mood != "shut" and high > 6:
-            # Two slanting eyes of white fire and a jagged mouth, on crust with no crack through it.
-            left, right = ["W...", "WW..", ".WYy"], ["...W", "..WW", "yYW."]
-            turned = facing == "side"
-            x0 = ex - (2 if turned or head else 5)
-            v0 = ev + 1
-            faces = [(x0, left if not (turned or head) else ["W..", "WW.", ".WY"])] + ([(ex + 2, right)] if not (turned or head) else [(ex + 2, [".W", "WW", "Y."])])
+            # Two slanting eyes of white fire, straight on its own crust: only cracks that would touch them go.
+            turned = facing == "side" or head
+            left, right = ["W...", "WWW.", ".WWy"], ["...W", ".WWW", "yWW."]
+            faces = [(ex - 4, left), (ex + 2, right)] if not turned else [(ex - 2, ["W..", "WW.", ".Wy"]), (ex + 2, [".W", "WW"])]
+            v0 = ev + 2
+            hot = [hexc(c) for c in ("#c23c18", "#f47a22", "#ffc43e", "#fff3b0")]
             for (fx, rows_) in faces:
-                for j in range(-1, 4):
+                for j in range(-1, len(rows_) + 1):
                     for i in range(-1, len(rows_[0]) + 1):
-                        x, v = fx + i, v0 - j + 1
-                        if (x, v) in middle and not middle[x, v][3]: at(x, v, tone[1])
-            for (fx, rows_) in faces: rows_at(rows_, FIRE, fx, v0 + 1, only=True)
-            mouth = "y.yy.y" if mood != "gape" else "yYYYYy"
-            rows_at([mouth] if not (turned or head) else [mouth[:4]], FIRE, ex - 2 if not (turned or head) else ex - 1, v0 - 3, only=True)
+                        x, v = fx + i, v0 - j
+                        if (x, v) not in middle or middle[x, v][3]: continue
+                        now = s.get(x, -1 - v - lift)
+                        if now is not None and any(np.abs(now - c).sum() < 6 for c in hot): at(x, v, tone[middle[x, v][0]] if middle[x, v][0] < 5 else tone[2])
+            for (fx, rows_) in faces: rows_at(rows_, FIRE, fx, v0, only=True)
+            if mood == "gape": rows_at(["yYYy", "oYYo"], FIRE, ex - 1, v0 - 4, only=True)
         else:
             if blink and mood == "calm": mood = "shut"
             if not big and high > 6 and mood != "shut" and kind != "ember" and kind != "geode":

@@ -63,6 +63,22 @@ public sealed class Flight(GameSession s)
         return shot;
     }
 
+    /// <summary>True while a shot that comes back to the one who loosed it is out.</summary>
+    public bool IsOut(Being owner)
+    {
+        foreach (Shot shot in all)
+            if (shot.Owner == owner && shot.Kind.Returns) return true;
+        return false;
+    }
+
+    // It turns for home: what it hit going out it may hit again, and it has a whole life to get back in.
+    static void TurnBack(Shot shot)
+    {
+        shot.Bounced = 1;
+        shot.Life = shot.Kind.Life;
+        shot.Struck.Clear();
+    }
+
     /// <summary>One tick: every shot flies its step.</summary>
     public void Step(double dt)
     {
@@ -70,6 +86,21 @@ public sealed class Flight(GameSession s)
         {
             Shot shot = all[i];
             (shot.PreviousX, shot.PreviousY) = (shot.X, shot.Y);
+            if (shot.Kind.Returns)
+            {
+                // Half its life out it turns; and once turned it makes for its owner, wherever they are, and is home when it is there.
+                if (shot.Bounced == 0 && shot.Life <= shot.Kind.Life / 2) TurnBack(shot);
+                if (shot.Bounced > 0)
+                {
+                    double hx = shot.Owner.Body.X - shot.X, hy = shot.Owner.Body.Y - shot.Y, far = Math.Sqrt(hx * hx + hy * hy);
+                    if (!shot.Owner.Alive || far <= shot.Kind.Speed * World.TS * dt + 2)
+                    {
+                        all.RemoveAt(i);
+                        continue;
+                    }
+                    (shot.DirX, shot.DirY) = (hx / far, hy / far);
+                }
+            }
             bool ended = Fly(shot, shot.Kind.Speed * World.TS * dt);
             shot.Life -= dt;
             if (ended || shot.Life <= 0) all.RemoveAt(i);
@@ -126,6 +157,12 @@ public sealed class Flight(GameSession s)
             else
             {
                 s.Sounds.At(shot.Kind.Lands, shot.X, shot.Y, 0.7);
+                if (shot.Kind.Returns && shot.Bounced == 0)
+                {
+                    (shot.X, shot.Y) = (shot.X + nx * 0.01, shot.Y + ny * 0.01);
+                    TurnBack(shot);
+                    return false;
+                }
                 if (shot.BouncesLeft <= 0) return true;
             }
 

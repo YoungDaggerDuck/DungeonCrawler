@@ -291,6 +291,41 @@ CHARM = [
 ]
 
 
+# A coal of an ember slime: its crust broken open, and the fire in it.
+COAL = [
+    "................",
+    "......dddd......",
+    "....ddcccbdd....",
+    "...dccccYbbbd...",
+    "..dccccyWYbbbd..",
+    "..dccbyYWYybbbd.",
+    ".dccbboyYYybbbd.",
+    ".dcbbyYyooyobbad",
+    ".dbbyWYybbbobaad",
+    ".dbboyYyobbbaaad",
+    "..dbbboobbbbaaad",
+    "..dabbbbbbbaaad.",
+    "...daaaaaaaaad..",
+    "....dddaaaddd...",
+    ".......ddd......",
+    "................",
+]
+COALS = dict(zip("dabcoyYW", ramp("#3e252b", "#4d3032", "#66423d", "#8a5e50", "#c23c18", "#f47a22", "#ffc43e", "#fff3b0")))
+
+
+def gel():
+    """A lump of jelly, as a moss slime is without its face."""
+    from slimes import slime
+    s = Sheet(16, 16)
+    of = slime("moss", w=12, high=9, mood="none", bare=True)
+    for y in range(16):
+        for x in range(16):
+            c = of.get(x - 8, y - 14)
+            if c is not None: s.put(x, y, c)
+    for x, y, c in ((10, 9, "#90e08e"), (6, 11, "#90e08e")): s.put(x, y, hexc(c))
+    return s
+
+
 # The workbench as it stands in the world, a tile across: nine rows of its top over its front, as a wall is seen.
 BENCH = [
     ".eeeeeeeeeeeeee.",
@@ -339,7 +374,8 @@ def goods():
     out = [(name, log(*what)) for name, what in WOODS.items()]
     out += [("stone", sprite(ROCK)), ("earth", sprite(CLOD, SOIL)), ("moss", sprite(TUFT)), ("mushroom", sprite(CAP, MUSH)),
             ("bloom", sprite(FLOWER, VIOLET)), ("blossom", sprite(SPRIG, PINK)), ("moss hood", sprite(HOOD)),
-            ("moss tunic", sprite(TUNIC)), ("moss leggings", sprite(LEGGINGS)), ("pebble charm", sprite(CHARM))]
+            ("moss tunic", sprite(TUNIC)), ("moss leggings", sprite(LEGGINGS)), ("pebble charm", sprite(CHARM)),
+            ("gel", gel()), ("ember", sprite(COAL, COALS))]
     return out
 
 

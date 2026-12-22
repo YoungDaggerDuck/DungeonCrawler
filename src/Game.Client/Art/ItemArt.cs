@@ -2,33 +2,18 @@
 // no outline, ending in a darker shade of its own colour (docs/art/style.md). A thing that is also an object
 // in the world (a torch, a fence) is shown by that object's own picture, so the two cannot drift apart. The tools are the
 // owner's own drawings (ToolArt.cs).
+//
+// What is gathered and worn is drawn on a square of sixteen in three or four flat tones laid in large clusters, with one thing
+// to look at (decision 0115; the owner: "you are adding too much detail/pixels that can read as noise"). Those pictures are
+// made in tools/mockups/look_items.py and written into ItemArt.g.cs by export_items.py.
 
 using Engine.Graphics;
 using Game.Content;
 
 namespace Game.Art;
 
-public static class ItemArt
+public static partial class ItemArt
 {
-    /// <summary>Something felted of moss (decision 0034): its body, its light, and its edge a darker green.</summary>
-    // A thing woven of moss, in the moss's own lit greens, lighter along its top so that it reads in a dark well.
-    static PixelCanvas Moss(string[] rows) =>
-        Sprites.Sprite(rows, new Pal { { 'a', Palette.Leaf[2] }, { 'B', Palette.Leaf[3] }, { 'L', Palette.Leaf[4] } });
-
-    /// <summary>A pebble charm: a stone hung on a cord of wood fibre.</summary>
-    static PixelCanvas PebbleCharm() => Sprites.Sprite(
-    [
-        "..wW.Ww..",
-        ".w.....w.",
-        ".w.....w.",
-        "..w...w..",
-        "...wWw...",
-        "...sSs...",
-        "..sSLSs..",
-        "..sSSSs..",
-        "...sss...",
-    ], new Pal { { 'w', Palette.Wood[2] }, { 'W', Palette.Wood[3] }, { 's', Palette.Stone[2] }, { 'S', Palette.Stone[3] }, { 'L', Palette.Stone[4] } });
-
     /// <summary>
     /// An arrow in flight, for one of eight ways: 0 is east, 2 south, 4 west, 6 north, and the odd ones
     /// between. A pale head, a wooden shaft, a feather.
@@ -50,124 +35,30 @@ public static class ItemArt
         return picture;
     }
 
-    /// <summary>A lump of a material, in four tones from its edge to its light.</summary>
-    public static PixelCanvas Lump(Rgba edge, Rgba shade, Rgba body, Rgba light)
-    {
-        var pal = new Pal { { 's', edge }, { 'm', shade }, { 'M', body }, { 'L', light } };
-        return Sprites.Sprite(
-        [
-            "...sMMs...",
-            "..sMLLMs..",
-            ".sMLLLMMs.",
-            "sMMLLMMMms",
-            "sMMMMMMmms",
-            "smMMMMmmms",
-            ".smmmmmms.",
-            "..ssssss..",
-        ], pal);
-    }
-
-    /// <summary>Two split logs, their cut ends towards the light.</summary>
-    public static PixelCanvas Wood() => Logs(Palette.Wood[1], Palette.Wood[2], Palette.Wood[3], Palette.Wood[4], Palette.Wood[5]);
-
-    // Two logs, of any tree's wood: the bark's three tones, then the cut end's ring and its heart.
-    static PixelCanvas Logs(Rgba dark, Rgba bark, Rgba lit, Rgba ring, Rgba heart)
-    {
-        var pal = new Pal { { 'd', dark }, { 'm', bark }, { 'l', lit }, { 'h', ring }, { 'L', heart } };
-        return Sprites.Sprite(
-        [
-            "..dmmmmmmlhl",
-            ".dmlllllmhLh",
-            ".dmmmmmmmlhl",
-            "..dddddddll.",
-            "dmmmmmmmlhl.",
-            "dmlllllmhLh.",
-            "dmmmmmmmlhl.",
-            ".ddddddd.l..",
-        ], pal);
-    }
-
-    /// <summary>A mushroom picked (decision 0086): a tan cap lit from the upper left over a pale stem.</summary>
-    public static PixelCanvas Mushroom()
-    {
-        Rgba[] m = Palette.Mushroom;
-        var pal = new Pal { { 'd', m[0] }, { 'm', m[1] }, { 'M', m[2] }, { 'L', m[3] }, { 's', m[4] }, { 'S', Palette.Bone[3] } };
-        return Sprites.Sprite(
-        [
-            "...MLLm...",
-            ".MLLLMMm..",
-            "MLLMMMMmd.",
-            "MMMMMmmmd.",
-            ".ddddddd..",
-            "...Ssm....",
-            "...Ssm....",
-            "...Sss....",
-            "..SSssm...",
-            "...ssm....",
-        ], pal);
-    }
-
-    /// <summary>A bloom picked (decision 0076): a violet flower head with a gold heart, on a short green stem with a leaf.</summary>
-    public static PixelCanvas Bloom()
-    {
-        Rgba[] v = Palette.Bloom, l = Palette.Leaf, f = Palette.Flame;
-        var pal = new Pal { { 'v', v[1] }, { 'V', v[2] }, { 'p', v[3] }, { 'P', v[4] }, { 'y', f[3] }, { 'Y', f[4] }, { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] } };
-        return Sprites.Sprite(
-        [
-            "...pP.....",
-            ".pPPpVp...",
-            "pPpYyVVv..",
-            ".pVyyVv...",
-            "..VvVv....",
-            "....G.....",
-            "..LgG.....",
-            ".LGgG.....",
-            ".....G....",
-            ".....g....",
-        ], pal);
-    }
-
-    /// <summary>Blossoms gathered (decision 0076): a small heap of pink petals, the lightest on top, the light from the upper left.</summary>
-    public static PixelCanvas Blossom()
-    {
-        Rgba[] b = Palette.Blossom;
-        var pal = new Pal { { 'd', b[1] }, { 'm', b[2] }, { 'r', b[3] }, { 'p', b[4] }, { 'P', b[5] } };
-        return Sprites.Sprite(
-        [
-            "...pP.....",
-            "..pPPr.pP.",
-            ".rpPpr.Ppr",
-            "..rrm.prrm",
-            ".pP.rmmrm.",
-            "pPPpr.mm..",
-            "rpprrm.pP.",
-            ".mrmmd.rm.",
-            "..dd......",
-        ], pal);
-    }
-
     /// <summary>The picture of an item by its kind.</summary>
     public static PixelCanvas Paint(ushort item) => ToolArt.Paint(item) ?? item switch
     {
-        Items.Earth => Lump(Palette.Ochre[2], Palette.Ochre[3], Palette.Ochre[4], Palette.Ochre[5]),
-        Items.Stone => Lump(Rgba.Hex("#3a3552"), Palette.Stone[2], Palette.Stone[3], Palette.Stone[4]),
+        Items.Earth => Earth(),
+        Items.Stone => Stone(),
         Items.Torch => ObjectArt.Torch(0).Colour,
         Items.Fence => ObjectArt.FenceIcon(Tiles.Fence),
         Items.PicketFence => ObjectArt.FenceIcon(Tiles.PicketFence),
         Items.WattleFence => ObjectArt.FenceIcon(Tiles.WattleFence),
-        Items.Moss => Lump(Palette.Leaf[1], Palette.Leaf[2], Palette.Leaf[3], Palette.Leaf[4]),
-        Items.MossHood => Moss(["....aBBBa...", "..aBLLBBBa..", ".aBLBBBBBBa.", ".aBB....BBa.", ".aB......Ba.", ".aB......Ba.", ".aa......aa.", "..a......a.."]),
-        Items.MossTunic => Moss(["..aBa..aBa..", ".aBBBaaBBBa.", "aBBLBBBBBBBa", "aBLB.BBB.BBa", "aa..aBBBa.aa", "....aBLBa...", "....aBBBa...", "....aBBBa...", "....aaaaa..."]),
-        Items.MossLeggings => Moss(["aBBBBBBBBa", "aBLLBBBBBa", "aBLBaaBBBa", "aBLBa.aBBa", "aBBBa.aBBa", "aBBBa.aBBa", "aBBBa.aBBa", "aaaaa.aaaa"]),
+        Items.Moss => Moss(),
+        Items.MossHood => MossHood(),
+        Items.MossTunic => MossTunic(),
+        Items.MossLeggings => MossLeggings(),
         Items.PebbleCharm => PebbleCharm(),
         Items.Wood => Wood(),
-        Items.Workbench => ObjectArt.Workbench().Colour,
+        Items.Workbench => Workbench(),
         Items.Bloom => Bloom(),
         Items.Blossom => Blossom(),
         Items.Mushroom => Mushroom(),
-        Items.PalmWood => Logs(Palette.Bark[1], Palette.Bark[3], Palette.Bark[4], Palette.Honey[5], Palette.Honey[6]),
-        Items.CherryWood => Logs(Palette.Cherry[1], Palette.Cherry[2], Palette.Cherry[4], Palette.Cherry[5], Palette.Cherry[6]),
-        Items.PineWood => Logs(Palette.Walnut[1], Palette.Walnut[2], Palette.Walnut[3], Palette.Walnut[5], Palette.Walnut[6]),
+        Items.PalmWood => PalmWood(),
+        Items.CherryWood => CherryWood(),
+        Items.PineWood => PineWood(),
+        Items.Gel => Gel(),
+        Items.Ember => Ember(),
         Items.OakFloor => BuiltIcons.Floor(Tiles.OakFloor),
         Items.PalmFloor => BuiltIcons.Floor(Tiles.PalmFloor),
         Items.CherryFloor => BuiltIcons.Floor(Tiles.CherryFloor),

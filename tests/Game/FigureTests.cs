@@ -59,9 +59,12 @@ public static class FigureTests
             h.Up(Keys.D).For(0.2);
 
             h.PointAt((h.Player.Body.X / TS) + 1.6, h.Player.Body.Y / TS).Button().Frame().Frame().Frame();
-            Check.That(Figure(h).Picture.Width == FigureArt.BlowWidth, $"The moment a {name} is used it is seen using it.");
+            Check.That(Figure(h).Picture.Width == FigureArt.UseWidth, $"The moment a {name} is used it is seen using it.");
+            bool tool = item is not (Items.None or Items.Torch);
+            Check.Equal(tool, h.Playing.Scene.Movers.Any(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 1), $"And the {name} is {(tool ? "" : "not ")}in its hand.");
             h.Button(false).For(0.7);
             Check.That(Figure(h).Picture.Width == FigureArt.FrameWidth, $"And a moment after the {name} is put away.");
+            Check.That(h.Playing.Scene.Movers.All(m => m.Order != WorldRenderer.PlayerOrder || m.Id == 0), "Nothing is left in its hand.");
         }
     }
 
@@ -90,29 +93,31 @@ public static class FigureTests
     public static void EveryWayItIsSeen()
     {
         var art = new ArtLibrary();
-        var sheet = new PixelCanvas(12 * 56, 4 * 52 + 4 * 30);
+        var sheet = new PixelCanvas(15 * 44, 4 * 60);
         sheet.Fill(Palette.Clay[4]);
         void Show(PixelCanvas picture, int column, int y, int fx, int fy)
         {
             Check.That(picture.Pixels.ToArray().All(p => p >> 24 is 0 or 255), "Every pixel of a figure is wholly there or wholly not.");
-            sheet.DrawImage(picture, column * 56 + 28 - fx, y - fy, picture.Width, picture.Height);
+            sheet.DrawImage(picture, column * 44 + 22 - fx, y - fy, picture.Width, picture.Height);
         }
         (Facing Facing, bool Mirrored)[] ways = [(Facing.Front, false), (Facing.Side, false), (Facing.Back, false), (Facing.Side, true)];
         for (int j = 0; j < 4; j++)
         {
             (Facing facing, bool mirrored) = ways[j];
-            int y = j * 82 + 40;
+            int y = j * 60 + 44;
             Show(art.Figure(FigureLook.Player, facing, mirrored), 0, y, FigureArt.FeetX, FigureArt.FeetY);
             for (int step = 0; step < 4; step++) Show(art.Walking(FigureLook.Player, facing, step, mirrored), 1 + step, y - (step & 1), FigureArt.FeetX, FigureArt.FeetY);
-            int c = 5;
-            foreach (Doing doing in new[] { Doing.Raised, Doing.Over, Doing.Down })
+            void Used(int column, int arm, ushort item, int way)
             {
-                if (doing != Doing.Raised) Show(art.Slash(facing, doing == Doing.Down, mirrored), c, y, SlashArt.FeetX, SlashArt.FeetY);
-                Show(art.Using(FigureLook.Player, facing, doing, Items.StoneSword, mirrored: mirrored), c++, y, FigureArt.BlowFeetX, FigureArt.BlowFeetY);
+                PixelCanvas? tool = art.Tool(item, way, mirrored && item != Items.WoodBow);
+                (int hx, int hy) = FigureArt.Hand(facing, arm);
+                void InHand() { if (tool != null) Show(tool, column, y + hy, ToolArt.Middle - (mirrored ? -hx - 1 : hx), ToolArt.Middle); }
+                if (FigureArt.Beyond(facing, arm)) InHand();
+                Show(art.Using(FigureLook.Player, facing, arm, mirrored: mirrored), column, y, FigureArt.UseFeetX, FigureArt.UseFeetY);
+                if (!FigureArt.Beyond(facing, arm)) InHand();
             }
-            foreach (Doing doing in new[] { Doing.Over, Doing.Down }) Show(art.Using(FigureLook.Player, facing, doing, Items.WoodPick, mirrored: mirrored), c++, y, FigureArt.BlowFeetX, FigureArt.BlowFeetY);
-            Show(art.Using(FigureLook.Player, facing, Doing.Shooting, Items.WoodBow, mirrored: mirrored), c++, y, FigureArt.BlowFeetX, FigureArt.BlowFeetY);
-            Show(art.Using(FigureLook.Player, facing, Doing.Reaching, Items.Torch, mirrored: mirrored), c, y, FigureArt.BlowFeetX, FigureArt.BlowFeetY);
+            for (int arm = 0; arm < FigureArt.Arms; arm++) Used(5 + arm, arm, j == 1 ? Items.StonePick : Items.StoneSword, FigureArt.Way(facing, arm));
+            Used(5 + FigureArt.Arms, FigureArt.HeldOut, Items.WoodBow, facing switch { Facing.Front => 4, Facing.Back => 12, _ => mirrored ? 8 : 0 });
         }
         Repo.SaveShot("figure/sheet.png", Pixels.Enlarged(sheet, 3));
     }

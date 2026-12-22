@@ -10,11 +10,12 @@ public static class SoundNames
     public static IEnumerable<string> All() =>
         TileSounds.ByFamily.Values.SelectMany(s => s.Names)
             .Concat(BodySounds.ByFamily.Values.SelectMany(s => s.Names))
-            .Concat(Blows.All.Select(b => b.Sound))
+            .Concat(Blows.All.SelectMany(b => new[] { b.Sound, b.Warns, b.Lands }))
             .Concat(Shots.All.SelectMany(s => new[] { s.Sound, s.Lands }))
             .Concat(Cues.Names)
             .Concat(Ambience.Names)
             .Concat(Creatures.All.Select(c => c.Call))
+            .Concat(Creatures.All.Select(c => c.Hops?.Lands ?? ""))
             .Where(name => name.Length > 0)
             .Distinct();
 }

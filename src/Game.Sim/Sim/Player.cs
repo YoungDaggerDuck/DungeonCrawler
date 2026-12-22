@@ -132,6 +132,7 @@ public sealed class Player : Being
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor,
+            SwallowedBy = SwallowedBy,
         };
     }
 
@@ -157,7 +158,7 @@ public sealed class Player : Being
         for (int i = 0; i < experience.Length; i++)
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
-        (heldSince, heldFloor) = (state.HeldSince, state.HeldFloor);
+        (heldSince, heldFloor, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.SwallowedBy);
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -182,14 +183,42 @@ public sealed class Player : Being
     /// </summary>
     public bool Striding { get; private set; }
 
-    /// <summary>True while the button of use is held. It is for the picture alone and decides nothing.</summary>
-    public bool Using => heldSince != null;
+    /// <summary>The number of the creature that has the player inside it (decision 0114), or 0.</summary>
+    public int SwallowedBy { get; private set; }
+
+    /// <summary>
+    /// Takes the player into a creature that has come down on them, if its blow's reach finds them: until they are let go they
+    /// go nowhere, and their blows land on what holds them. It gives back whether they were taken.
+    /// </summary>
+    internal bool Swallow(Mob by, BlowKind blow)
+    {
+        double dx = Body.X - by.Body.X, dy = Body.Y - by.Body.Y, reach = blow.Radius * World.TS + HurtRadius;
+        if (!Alive || SwallowedBy != 0 || dx * dx + dy * dy > reach * reach) return false;
+        SwallowedBy = by.Id;
+        by.Grip = Hold.Grip;
+        (Body.VX, Body.VY) = (0, 0);
+        return true;
+    }
+
+    // Let go of by what held them, or it is dead or gone: it is thrown off the way they face, and they a little back.
+    void ComeOut()
+    {
+        foreach (Mob mob in s.Mobs.All)
+        {
+            if (mob.Id != SwallowedBy || !mob.Alive) continue;
+            (double dx, double dy) = Heading switch { Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), Heading.South => (0.0, 1.0), _ => (0.0, -1.0) };
+            (mob.Body.VX, mob.Body.VY) = (dx * 260, dy * 260);
+            (Body.VX, Body.VY) = (-dx * 130, -dy * 130);
+            mob.Rest = Math.Max(mob.Rest, 1.5);
+        }
+        SwallowedBy = 0;
+    }
 
     public override void WasHit(in Hit hit)
     {
         if (Alive) return;
         // Killed: whatever it was doing stops.
-        (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor) = (0, false, false, null, null, null, false);
+        (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor, SwallowedBy) = (0, false, false, null, null, null, false, 0);
         Deaths++;
     }
 
@@ -221,6 +250,8 @@ public sealed class Player : Being
         // Walking is a push towards where the intents point, never more than full speed whichever way.
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
         if (length > 1) (mx, my) = (mx / length, my / length);
+        if (SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
+        if (SwallowedBy != 0) (mx, my, length) = (0, 0, 0);
         Walking = length > 0.1;
         if (Walking) Heading = Towards(mx, my, Heading);
         double speed = Speed * Times(Skill.Walking);
@@ -272,6 +303,7 @@ public sealed class Player : Being
 
         if (held.Places.Length > 0)
         {
+            if (SwallowedBy != 0) return; // nothing is put down from inside a slime
             if (Target != null && Tiles.Named(held.Places) is { } kind && s.Building.Place(kind, tx, ty))
             {
                 Bag.Take(Slot, 1);

@@ -1,10 +1,10 @@
-// A figure using something (decision 0113): striking, shooting and reaching. Only here is anything seen in a hand. A blow is
-// three pictures: the arm raised, the tool on its way, the tool down. A tool points where its picture is turned over to, so
-// it is the owner's own pixels each time (ToolArt.cs).
+// A figure using something (decision 0113): its body, and its arm where a swing has got to. Only while something is used is
+// anything seen in a hand, and what is seen is a picture of its own (ToolArt.Turned), laid over the figure or behind it by the
+// scene (Scene.Player.cs) with its hand where Hand says.
 //
-// The frame is wider and taller than a figure's own, for the tool: its feet are at (BlowFeetX, BlowFeetY). From the side the near arm
-// strikes; from the front the arm on the left of the screen, the tool going across in front of the figure; from the back the
-// other, the tool beyond its head. FigureArt.cs is the hub.
+// A swing goes round the shoulder in so many places (Arms): from the side, from behind the head, over it, and down in front;
+// from the front, from the left of the screen round before the feet; from behind, from the right up over the head. The arm
+// is drawn to the hand from the shoulder, two pixels thick. FigureArt.cs is the hub.
 
 using Engine.Graphics;
 
@@ -12,138 +12,79 @@ namespace Game.Art;
 
 public static partial class FigureArt
 {
-    public const int BlowWidth = 56, BlowHeight = 52, BlowFeetX = 28, BlowFeetY = 36;
+    /// <summary>The places of a swing, 0 its beginning.</summary>
+    public const int Arms = 9;
 
-    // From a part's place on a figure's own frame to its place on this one.
-    const int AcrossBy = BlowFeetX - FeetX, DownBy = BlowFeetY - FeetY;
+    /// <summary>An arm held out the way it faces, as a hand is that puts something down or draws a bow.</summary>
+    public const int HeldOut = Arms;
 
-    /// <summary>A figure doing something, with the tool it does it with, if any, at a step of its walk, or standing (-1).</summary>
-    public static PixelCanvas Using(FigureLook look, Facing facing, Doing doing, ushort item, int step = -1)
+    /// <summary>A figure using something has a frame of its own, wide enough for the arm: its feet are at (UseFeetX, UseFeetY).</summary>
+    public const int UseWidth = 32, UseHeight = 32, UseFeetX = 16, UseFeetY = 28;
+
+    /// <summary>Which way a tool points at a place of a swing (ToolArt.Ways), from the side facing east, the front, or behind.</summary>
+    public static int Way(Facing facing, int arm) => (facing switch
     {
-        var frame = new PixelCanvas(BlowWidth, BlowHeight);
-        PixelCanvas? tool = doing == Doing.Reaching ? null : doing == Doing.Shooting ? ToolArt.BowInUse() : ToolArt.Paint(item);
-        switch (facing)
+        // From up behind the head to down in front: half a turn.
+        Facing.Side => 10 + arm,
+        // From up at the left, round the left and before the feet, to down at the right.
+        Facing.Front => 10 - arm,
+        // From down at the right, up the right and over the head, to up at the left.
+        _ => 2 - arm,
+    } + 2 * ToolArt.Ways) % ToolArt.Ways;
+
+    /// <summary>Where the hand is at a place of a swing, from the feet.</summary>
+    public static (int X, int Y) Hand(Facing facing, int arm)
+    {
+        (double shoulderX, double shoulderY, double wide, double high) = facing switch
         {
-            case Facing.Side: FromTheSide(frame, look, doing, tool, step); break;
-            case Facing.Front: FromTheFront(frame, look, doing, tool, step); break;
-            default: FromBehind(frame, look, doing, tool, step); break;
-        }
+            Facing.Side => (0.0, -10.0, 6.0, 5.5),
+            Facing.Front => (-1.0, -8.5, 6.5, 5.0),
+            _ => (1.0, -10.0, 6.5, 7.5),
+        };
+        double angle = (arm == HeldOut ? facing switch { Facing.Side => 0, Facing.Front => 5, _ => 13 } : Way(facing, arm)) * 2 * Math.PI / ToolArt.Ways;
+        return ((int)Math.Round(shoulderX + Math.Cos(angle) * wide), (int)Math.Round(shoulderY + Math.Sin(angle) * high));
+    }
+
+    /// <summary>True if the tool, and the hand with it, are beyond the figure at a place of a swing.</summary>
+    public static bool Beyond(Facing facing, int arm) => facing switch { Facing.Side => arm <= 2, Facing.Front => arm <= 1, _ => true };
+
+    /// <summary>A figure with its arm at a place of a swing, or held out (HeldOut).</summary>
+    public static PixelCanvas Using(FigureLook look, Facing facing, int arm, int step)
+    {
+        var frame = new PixelCanvas(UseWidth, UseHeight);
+        const int across = UseFeetX - FeetX, down = UseFeetY - FeetY;
+        void At(Part part) => Lay(frame, part, look, x: across, y: down);
+        bool side = facing == Facing.Side, blow = arm != HeldOut;
+        // It steps into a blow standing, and leans with it.
+        int lean = side && blow ? arm <= 2 ? -1 : arm >= 6 ? 1 : 0 : 0;
+        At(side ? step >= 0 ? WalkSide[step] : blow ? WalkSide[0] : LegsSide : step >= 0 ? WalkFront[step] : LegsFront);
+        Part body = side ? BodySide : facing == Facing.Front ? BodyFront : BodyBack, head = side ? HeadSide : facing == Facing.Front ? HeadFront : HeadBack;
+        At(body with { X = body.X + lean });
+        if (facing == Facing.Front) At(new Part(12, 12, ArmFar));
+        if (facing == Facing.Back) At(new Part(2, 12, ArmLit));
+        bool beyond = Beyond(facing, arm);
+        if (beyond) Arm(frame, look, facing, arm);
+        At(head with { X = head.X + lean });
+        if (!beyond) Arm(frame, look, facing, arm);
         return frame;
     }
 
-    static void FromTheSide(PixelCanvas frame, FigureLook look, Doing doing, PixelCanvas? tool, int step)
+    // The arm that strikes, from its shoulder to its hand: a sleeve, then the wrist.
+    static void Arm(PixelCanvas frame, FigureLook look, Facing facing, int arm)
     {
-        // It steps into a blow, and leans with it.
-        int lean = doing switch { Doing.Raised => -1, Doing.Down => 1, _ => 0 };
-        At(frame, step >= 0 ? WalkSide[step] : doing is Doing.Raised or Doing.Over or Doing.Down ? WalkSide[0] : LegsSide, look);
-        At(frame, BodySide with { X = BodySide.X + lean }, look);
-        if (doing == Doing.Raised)
+        (int handX, int handY) = Hand(facing, arm);
+        (int fromX, int fromY) = facing switch { Facing.Side => (0, -9), Facing.Front => (-5, -9), _ => (4, -9) };
+        int steps = Math.Max(Math.Abs(handX - fromX), Math.Abs(handY - fromY));
+        for (int i = 0; i <= steps; i++)
         {
-            Hold(frame, tool, -3, -16, false, false);
-            At(frame, new Part(FeetX - 3, FeetY - 14, ["sS", "Tt", "Tt", "Tt"]), look);
+            double t = steps == 0 ? 1 : (double)i / steps;
+            int x = UseFeetX + (int)Math.Round(fromX + (handX - fromX) * t), y = UseFeetY + (int)Math.Round(fromY + (handY - fromY) * t);
+            bool sleeve = t < 0.7;
+            (char light, char shade) = sleeve ? ('T', 't') : ('s', 'S');
+            frame.SetPixel(x - 1, y - 1, look.Palette[light]);
+            frame.SetPixel(x, y - 1, look.Palette[light]);
+            frame.SetPixel(x - 1, y, look.Palette[shade == 't' ? 'T' : 's']);
+            frame.SetPixel(x, y, look.Palette[shade]);
         }
-        At(frame, HeadSide with { X = HeadSide.X + lean }, look);
-        switch (doing)
-        {
-            case Doing.Over:
-                Hold(frame, tool, 6, -9, true, false);
-                At(frame, new Part(FeetX, FeetY - 9, ["TTTTs", "ttttS"]), look);
-                break;
-            case Doing.Down:
-                Hold(frame, tool, 6, -4, true, true);
-                At(frame, new Part(FeetX, FeetY - 8, ["TT...", "tTTT.", ".ttTs", "...tS"]), look);
-                break;
-            case Doing.Shooting:
-                Bow(frame, tool, 0, 9, -8);
-                At(frame, new Part(FeetX, FeetY - 9, ["TTTTTTss", "ttttttSS"]), look);
-                break;
-            case Doing.Reaching:
-                At(frame, new Part(FeetX, FeetY - 9, ["TTTTs", "ttttS"]), look);
-                break;
-        }
-    }
-
-    static void FromTheFront(PixelCanvas frame, FigureLook look, Doing doing, PixelCanvas? tool, int step)
-    {
-        At(frame, step >= 0 ? WalkFront[step] : LegsFront, look);
-        At(frame, BodyFront, look);
-        At(frame, new Part(12, 12, ArmFar), look);
-        if (doing == Doing.Raised)
-        {
-            Hold(frame, tool, -7, -15, false, false);
-            At(frame, new Part(FeetX - 7, FeetY - 14, ["sS", "sT", "VT", "VT", ".T"]), look);
-        }
-        At(frame, HeadFront, look);
-        switch (doing)
-        {
-            case Doing.Over:
-                Hold(frame, tool, -8, -6, false, true);
-                At(frame, new Part(FeetX - 8, FeetY - 10, ["..VT", ".VTt", "sTt.", "sS.."]), look);
-                break;
-            case Doing.Down:
-                Hold(frame, tool, 0, -3, true, true);
-                At(frame, new Part(FeetX - 6, FeetY - 10, ["VT....", "VTt...", ".VTTt.", "..ttsS", "....sS"]), look);
-                break;
-            case Doing.Shooting:
-                Bow(frame, tool, 1, 0, -2);
-                At(frame, new Part(FeetX - 6, FeetY - 10, ["VT..", "VTt.", ".VTt", "..sS", "..sS"]), look);
-                break;
-            case Doing.Reaching:
-                At(frame, new Part(FeetX - 6, FeetY - 10, ["VT..", "VTt.", ".VTt", "..sS", "..sS"]), look);
-                break;
-        }
-    }
-
-    static void FromBehind(PixelCanvas frame, FigureLook look, Doing doing, PixelCanvas? tool, int step)
-    {
-        // What it does is beyond it: the tool first, and the figure over it.
-        switch (doing)
-        {
-            case Doing.Raised: Hold(frame, tool, 8, -9, true, false); break;
-            case Doing.Over: Hold(frame, tool, 5, -17, true, false); break;
-            case Doing.Down: Hold(frame, tool, -2, -18, false, false); break;
-            case Doing.Shooting: Bow(frame, tool, 3, 0, -24); break;
-        }
-        At(frame, step >= 0 ? WalkFront[step] : LegsFront, look);
-        At(frame, BodyBack, look);
-        At(frame, new Part(2, 12, ArmLit), look);
-        Part arm = doing switch
-        {
-            Doing.Raised => new Part(12, 12, ["Tt..", "tTt.", ".tsS"]),
-            Doing.Over => new Part(12, 5, [".sS", ".sS", ".Tt", ".Tt", ".Tt", "Tt.", "Tt.", "Tt."]),
-            _ => new Part(12, 9, ["Tt", "Tt", "Tt", "Tt", "Tt"]),
-        };
-        At(frame, arm, look);
-        At(frame, HeadBack, look);
-    }
-
-    static void At(PixelCanvas frame, Part part, FigureLook look) => Lay(frame, part, look, x: AcrossBy, y: DownBy);
-
-    // Lays a tool with its grip in a hand that is so far from the feet. As drawn it points up and to the left: turned over
-    // across, to the right; turned over down, downwards.
-    static void Hold(PixelCanvas frame, PixelCanvas? tool, int handX, int handY, bool across, bool down)
-    {
-        if (tool == null) return;
-        for (int y = 0; y < tool.Height; y++)
-            for (int x = 0; x < tool.Width; x++)
-            {
-                if (tool.GetPacked(x, y) == 0) continue;
-                int u = x - ToolArt.HandX, v = y - ToolArt.HandY;
-                frame.SetPixel(BlowFeetX + handX + (across ? -u : u), BlowFeetY + handY + (down ? -v : v), tool.GetPixel(x, y));
-            }
-    }
-
-    // Lays a bow in use, its belly towards the right, turned a quarter as often as is said: once for down, three times for up.
-    static void Bow(PixelCanvas frame, PixelCanvas? bow, int quarters, int handX, int handY)
-    {
-        if (bow == null) return;
-        for (int y = 0; y < bow.Height; y++)
-            for (int x = 0; x < bow.Width; x++)
-            {
-                if (bow.GetPacked(x, y) == 0) continue;
-                (int u, int v) = (x - ToolArt.GripX, y - ToolArt.GripY);
-                for (int q = 0; q < quarters; q++) (u, v) = (-v, u);
-                frame.SetPixel(BlowFeetX + handX + u, BlowFeetY + handY + v, bow.GetPixel(x, y));
-            }
     }
 }

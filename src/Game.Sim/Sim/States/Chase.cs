@@ -26,15 +26,22 @@ public static class Chase
             return MobState.Idle;
         }
 
+        // Blind until what it shot comes home: it stands where it is (decision 0114).
+        if (mob.Blind) return MobState.Chase;
+
         double dx = player.Body.X - mob.Body.X, dy = player.Body.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far < 1e-9) return MobState.Chase;
+        // In the middle of a hop it goes where the hop goes.
+        bool standing = kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;
         mob.Face(dx, dy);
-        if (sees && mob.Rest <= 0 && far <= kind.StrikesWithin * World.TS && Blows.Named(kind.Blow) != null)
+        bool shoots = kind.Shoots.Length > 0;
+        if (sees && standing && mob.Rest <= 0 && far <= (shoots ? kind.ShootsWithin : kind.StrikesWithin) * World.TS && (shoots || Blows.Named(kind.Blow) != null))
         {
             mob.Strike = (dx / far, dy / far, false, false);
             return MobState.Attack;
         }
-        if (far > KeepsOff * World.TS)
+        // One that shoots comes no nearer than half its reach.
+        if (far > (shoots ? kind.ShootsWithin / 2 : KeepsOff) * World.TS)
             (mob.PushX, mob.PushY) = (dx / far * kind.Speed * Body.Drag, dy / far * kind.Speed * Body.Drag);
         return MobState.Chase;
     }

@@ -1,6 +1,7 @@
 # 0113. The explorer: a walk by strides, a hand that holds a tool only while it uses it, and the owner's own tools
 
-Status: accepted (the owner's choice, 22 December 2026). Changes the figure of engine guide §6 and the tools of 0018 and 0037.
+Status: accepted (the owner's choice, 22 December 2026). Changes the figure of engine guide §6 and the tools of 0018 and 0037. **How a blow is
+drawn is changed by 0116**: the tool turns round the hand, and there is no crescent.
 
 ## Context
 

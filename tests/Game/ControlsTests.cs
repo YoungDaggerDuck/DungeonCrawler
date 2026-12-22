@@ -219,8 +219,8 @@ public static class ControlsTests
         Check.That(scene.Marks.Any(m => ReferenceEquals(m.Picture, art.Cracks(1))), "A wall that has been struck shows cracks.");
         play.Session.Drops.Spawn(Items.Earth, 1, 2.5 * TS, 1.5 * TS);
         scene.Build(play.Session, 0);
-        Check.Equal(2, scene.Movers.Count, "A drop on the ground is drawn.");
-        Check.That(ReferenceEquals(scene.Movers[1].Picture, art.Item(Items.Earth)), "As its item's picture.");
+        Check.Equal(1, scene.Movers.Count(m => m.Order == 2), "A drop on the ground is drawn.");
+        Check.That(ReferenceEquals(scene.Movers.Single(m => m.Order == 2).Picture, art.Item(Items.Earth)), "As its item's picture.");
 
         foreach (ItemKind item in Items.All.Skip(1))
             Check.That(art.Item(item.Id).Width is > 0 and <= Layout.SlotSize - 2, $"The item '{item.Name}' has a picture that fits a slot.");

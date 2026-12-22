@@ -55,4 +55,7 @@ public readonly record struct PlayerState
 
     /// <summary>True if that hold, or the last one if there is none, began on a floor laid (decision 0109).</summary>
     public bool HeldFloor { get; init; }
+
+    /// <summary>The number of the creature that has them inside it (decision 0114), or 0.</summary>
+    public int SwallowedBy { get; init; }
 }

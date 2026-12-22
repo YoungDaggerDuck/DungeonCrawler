@@ -217,9 +217,11 @@ public static partial class CreatureArt
     {
         CreatureKind creature = Creatures.Of(kind);
         string figure = FigureOf(kind);
+        if (frame < 0 || frame >= Frames(kind)) throw new ArgumentOutOfRangeException(nameof(frame), $"The creature '{creature.Name}' has {Frames(kind)} frames.");
+        // A slime has poses, not frames, and is painted by SlimeArt (decision 0114); this is one standing.
+        if (SlimeArt.Draws(kind)) return SlimeArt.Paint(kind, facing, SlimePose.Stand, SlimeMood.Calm, 0);
         if (PaletteOf(creature.Name) is not { } pal)
             throw new ArgumentException($"There is no palette for the creature '{creature.Name}'.");
-        if (frame < 0 || frame >= Frames(kind)) throw new ArgumentOutOfRangeException(nameof(frame), $"The creature '{creature.Name}' has {Frames(kind)} frames.");
         if (figure == "turkey") return Turkey(facing, frame);
         if (MeadowRows(figure, facing, frame) is { } meadow) return Small(meadow.Rows, meadow.Rows, meadow.Rows, facing, pal, meadow.Shadow);
         return figure switch

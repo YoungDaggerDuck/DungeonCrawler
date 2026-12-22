@@ -40,6 +40,8 @@ public static class Items
     public const ushort PineFloor = 28;
     public const ushort CastleWall = 29;
     public const ushort TimberWall = 30;
+    public const ushort Gel = 31;
+    public const ushort Ember = 32;
 
     public static readonly ItemKind[] All =
     [
@@ -86,6 +88,9 @@ public static class Items
         new() { Id = PineFloor, Name = "pine-floor", Title = "Cabin boards", Plural = "Cabin boards", Places = "pine-floor" },
         new() { Id = CastleWall, Name = "castle-wall", Title = "Castle wall", Places = "castle-wall" },
         new() { Id = TimberWall, Name = "timber-wall", Title = "Timbered wall", Places = "timber-wall" },
+        // What slimes leave (decision 0114): gel burns, and an ember burns better, so both make torches.
+        new() { Id = Gel, Name = "gel", Title = "Gel", Plural = "Gel" },
+        new() { Id = Ember, Name = "ember", Title = "Ember", Plural = "Embers" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

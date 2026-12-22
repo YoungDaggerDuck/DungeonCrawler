@@ -6,9 +6,16 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- Five slimes (decision 0114), the owner's choice of the eight drawn, all going by hops. The moss slime leaps on the player; the puddle
+  slime lies as a puddle and takes in whoever walks by, till they strike their way out; the petal slime comes apart into two; the
+  ember slime leaves fire where it lands and blows itself up; the bone slime spits its skull, which comes home, and is blind till it does. They
+  leave gel and embers, which make torches. Each comes where its look belongs. The numbers are proposed.
+- Simpler items (decision 0115): what is gathered and worn in a few flat tones, a log to a tree with its own sprig, and the workbench
+  seen as the walls are.
+- Tools turn round the hand as they are swung (decision 0116), with no white swoosh.
 - The explorer (decision 0113): the player's new look, the owner's choice of four, with a walk of four steps by the stride, and blows,
   shots and placings that are seen; the tool is in the hand only while it is used. The tools are the owner's own drawing, in
-  wood and stone, in the slot, on the ground and in the hand. A sword's path is seen through the air.
+  wood and stone, in the slot, on the ground and in the hand.
 - To build with, all after mock-ups the owner chose, all made at a workbench (decision 0112, the numbers proposed):
   - Four wooden floors (decision 0109), laid over the ground, which shows again when they are taken up: farmhouse boards from
     the meadow's trees, parquet from palms, herringbone from a blossom tree, cabin boards from pines (which grow nowhere

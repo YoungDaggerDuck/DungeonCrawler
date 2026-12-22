@@ -29,6 +29,13 @@ public static class Hashing
         h = Mix(h, mob.Strike.X);
         h = Mix(h, mob.Strike.Y);
         h = Mix(h, (ulong)(uint)mob.FarFor);
+        if (mob.Kind.Hops != null)
+        {
+            h = Mix(h, mob.Hop.For);
+            h = Mix(h, mob.Hop.X);
+            h = Mix(h, mob.Hop.Y);
+            h = Mix(h, (ulong)(uint)mob.Grip);
+        }
         return Mix(h, (mob.Strike.Lunged ? 1UL : 0) | (mob.Strike.Landed ? 2UL : 0) | (mob.Roaming ? 4UL : 0));
     }
 
@@ -70,6 +77,7 @@ public static class Hashing
         // No hold is 0, and a hold its tick and one more: a tick is never negative, so the two never meet.
         h = Mix(h, p.HeldSince is { } since ? (ulong)since + 1 : 0);
         if (p.HeldFloor) h = Mix(h, 0xF100);
+        if (p.SwallowedBy != 0) h = Mix(h, 0x5A110UL + (ulong)(uint)p.SwallowedBy);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
         h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);
         h = Mix(h, (ulong)(uint)swing.Harm);

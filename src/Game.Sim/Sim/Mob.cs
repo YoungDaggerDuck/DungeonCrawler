@@ -22,6 +22,9 @@ public enum MobState
 
     /// <summary>It is dead and about to be gone.</summary>
     Dying,
+
+    /// <summary>It has the player inside it (decision 0114).</summary>
+    Hold,
 }
 
 public sealed class Mob : Being
@@ -58,6 +61,27 @@ public sealed class Mob : Being
     internal (double X, double Y, bool Lunged, bool Landed) Strike;
 
     /// <summary>
+    /// For one that goes by hops (Hopping): seconds into its hop, or under 0 while it stands; and the way it goes, the speed it
+    /// makes over the whole of it.
+    /// </summary>
+    internal (double For, double X, double Y) Hop = (-1, 0, 0);
+
+    /// <summary>Seconds into its hop, or under 0 while it stands: what it is drawn by.</summary>
+    public double HopFor => Hop.For;
+
+    /// <summary>Hold's own: how many blows more open it.</summary>
+    internal int Grip;
+
+    /// <summary>
+    /// True while what it shoots is out (decision 0114): it sees nothing, stands, and is hurt twice as much. Worked out from the
+    /// shots each tick.
+    /// </summary>
+    public bool Blind { get; internal set; }
+
+    /// <summary>True for one that is dying of its own blow, and is not merely killed: an ember slime gone off.</summary>
+    public bool Bursting => State == MobState.Dying && Strike.Landed && Blows.Named(Kind.Blow) is { Ends: true };
+
+    /// <summary>
     /// True for a creature the spawn director brought (decision 0062): it roams, and is let go far from the player
     /// (decision 0063). Generation's creatures (guardians) and the console's are not.
     /// </summary>
@@ -67,7 +91,7 @@ public sealed class Mob : Being
     public int FarFor { get; internal set; }
 
     /// <summary>True while it winds up for a blow: the warning. The client shows it rearing.</summary>
-    public bool WindingUp => State == MobState.Attack && Blows.Named(Kind.Blow) is { } blow && StateTime < blow.Windup;
+    public bool WindingUp => State == MobState.Attack && StateTime < (Kind.Shoots.Length > 0 ? Attack.Aims : Blows.Named(Kind.Blow)?.Windup ?? 0);
 
     /// <summary>Puts back the state it was in, how long it had been in it, and how long it had still to rest.</summary>
     internal void Resume(MobState state, double stateTime, double rest) => (State, StateTime, Rest) = (state, stateTime, rest);
@@ -96,5 +120,10 @@ public sealed class Mob : Being
     // A creature that is hit can do nothing for a moment; one that is killed is dying.
     public override BodySounds Voice => BodySounds.Of(Kind.Family);
 
-    public override void WasHit(in Hit hit) => Enter(Alive ? MobState.Stagger : MobState.Dying);
+    // One that holds the player keeps its hold until it has been struck often enough.
+    public override void WasHit(in Hit hit)
+    {
+        if (Alive && State == MobState.Hold && --Grip > 0) return;
+        Enter(Alive ? MobState.Stagger : MobState.Dying);
+    }
 }

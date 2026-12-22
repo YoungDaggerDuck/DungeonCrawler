@@ -15,6 +15,9 @@ public static class Idle
     {
         if (!kind.Critter && Mobs.Sees(mob, s)) return MobState.Chase;
 
+        // One that hides lies where it is and draws nothing (decision 0114).
+        if (kind.Hides) return MobState.Idle;
+
         mob.Wander.For -= dt;
         if (mob.Wander.For <= 0)
         {

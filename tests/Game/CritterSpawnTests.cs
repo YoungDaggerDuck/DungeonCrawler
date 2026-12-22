@@ -356,7 +356,7 @@ public static class CritterSpawnTests
         // shares; and a place the size of the first area's glade never has a fox, a fawn, a white rabbit or the leaf
         // creature (review 4, S3).
         SpawnRule[] lines = [.. Spawns.All.Where(r => r.Biome == "meadow")];
-        Check.Equal(8, lines.Length, "The meadow has eight lines, an animal each.");
+        Check.Equal(9, lines.Length, "The meadow has nine lines: eight animals, and the petal slime (decision 0114).");
         foreach (SpawnRule line in lines)
         {
             ushort id = Creatures.Named(line.Creature)!.Id;
@@ -374,7 +374,7 @@ public static class CritterSpawnTests
         }
         WorldTables all = WorldTables.Game with { Spawns = [.. lines.Select(l => l with { After = 0 })] };
         int share = lines.Sum(l => l.PlaceMost);
-        string[] big = ["fox", "turkey", "fawn", "white-rabbit", "leaf-creature"];
+        string[] big = ["fox", "turkey", "fawn", "white-rabbit", "leaf-creature", "petal-slime"];
         foreach ((string name, int wide, int high) in new[] { ("meadow", 48, 30), ("glade", 22, 17) })
         {
             int most = 0;
