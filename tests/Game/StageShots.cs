@@ -1,0 +1,47 @@
+// Rooms for mock-ups to be staged in, painted by the game itself, unlit, one pixel to an art pixel: build/shots/stages/. Each is
+// eight tiles by seven, two rows of its rock at the top, with what lies there. tools/mockups/look_slimes.py plays on them.
+
+using Engine.Graphics;
+using Engine.Testing;
+using Game.Art;
+using Game.Content;
+using Game.Rendering;
+using Game.Worlds;
+
+namespace Tests.Game;
+
+public static class StageShots
+{
+    static void Stage(ArtLibrary art, string name, ushort wall, ushort ground, params (int X, int Y, ushort Kind)[] things)
+    {
+        var world = new World(5);
+        for (int cy = -1; cy <= 1; cy++)
+            for (int cx = -1; cx <= 1; cx++)
+            {
+                var chunk = new Chunk(cx, cy);
+                Array.Fill(chunk.Tiles(TileLayer.Ground), ground);
+                world.AddChunk(chunk);
+            }
+        if (wall != Tiles.None)
+            for (int y = -6; y <= 1; y++)
+                for (int x = -6; x <= 14; x++) world.SetTile(TileLayer.Wall, x, y, wall);
+        foreach ((int x, int y, ushort kind) in things) world.SetTile(Tiles.Of(kind).Layer, x, y, kind);
+        PixelCanvas picture = Overview.Paint(world, art, 0, 0, 8, 7);
+        Repo.SaveShot($"stages/{name}.png", picture);
+        Check.That(picture.Width == 8 * World.TS && picture.Height == 7 * World.TS + Look.TopRise, $"The stage '{name}' is painted.");
+    }
+
+    [Test]
+    public static void TheRoomsMockUpsAreStagedIn()
+    {
+        var art = new ArtLibrary();
+        Stage(art, "hollows", Tiles.EarthWall, Tiles.EarthGround, (1, 2, Tiles.Roots), (6, 2, Tiles.LooseStones), (7, 2, Tiles.EarthWall));
+        Stage(art, "meadow", Tiles.None, Tiles.SkyGrass, (0, 1, Tiles.LeafTree), (7, 1, Tiles.WhiteFlowers), (6, 0, Tiles.Flowers), (3, 0, Tiles.Boulder), (0, 6, Tiles.WhiteFlowers));
+        Stage(art, "wet", Tiles.StoneWall, Tiles.StoneGround, (0, 2, Tiles.StillWater), (1, 2, Tiles.StillWater), (0, 3, Tiles.StillWater), (1, 3, Tiles.StillWater), (6, 2, Tiles.LooseStones));
+        Stage(art, "mossdeep", Tiles.MossrockWall, Tiles.Loam, (0, 2, Tiles.Glowcap), (6, 2, Tiles.Glowcap), (3, 2, Tiles.Roots));
+        Stage(art, "cinderways", Tiles.BasaltWall, Tiles.Ash, (0, 2, Tiles.LooseStones), (7, 2, Tiles.BasaltWall));
+        Stage(art, "barrow", Tiles.StoneWall, Tiles.StoneGround, (1, 2, Tiles.Torch), (6, 2, Tiles.Torch), (0, 2, Tiles.StoneWall), (7, 2, Tiles.StoneWall));
+        Stage(art, "rimstone", Tiles.RimstoneWall, Tiles.RimstoneGround, (0, 2, Tiles.RimstoneWall), (0, 3, Tiles.RimstoneWall), (0, 4, Tiles.RimstoneWall), (0, 5, Tiles.RimstoneWall), (0, 6, Tiles.RimstoneWall), (6, 2, Tiles.LooseStones));
+        Stage(art, "den", Tiles.TurfrockWall, Tiles.Grass, (0, 2, Tiles.TurfrockWall), (7, 2, Tiles.TurfrockWall), (1, 2, Tiles.Glowcap), (6, 2, Tiles.Glowcap));
+    }
+}

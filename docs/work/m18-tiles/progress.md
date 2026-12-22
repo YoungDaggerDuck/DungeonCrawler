@@ -127,3 +127,10 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   stone, copper, iron and gold; a bow, a hammer and a spear by its rules), `look_items.py` (all else in a few flat tones, a
   log to a tree with its own sprig, and all of it in the real inventory), `look_player.py` (four looks for the character, a walk
   of four steps, a blow, the tools in hand). Sent to the owner; nothing of it is in the game yet. Then enemies and creatures.
+- 14:07: the owner: "I like the explorer character the most!", then "a few enemis and what they can do! Try to work on some
+  different slime enemies based on this (i have license)", with a free pack of three slimes (craftpix.net). Its licence allows
+  games and reworked versions and forbids passing its source files on, and this repository is public: **the pack is not in
+  the repository and must not be**, nor is any frame of it written out as code. Our slimes are our own drawing, the pack read
+  only for how a slime moves: `slimes.py` (one body, seven kinds and a mother), `look_slimes.py` (each one's trick played out
+  with the explorer in rooms the game painted, `StageShots`). Sent to the owner to choose from. To build next: the explorer
+  (`look_player.py`, look 2) with its walk; the tools and items once the owner says they may go in as drawn.
