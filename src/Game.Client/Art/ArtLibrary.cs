@@ -27,7 +27,7 @@ public sealed class ArtLibrary
     readonly Dictionary<(ushort Item, int Way, bool Mirrored), PixelCanvas?> tools = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, int Frame), Picture> creatures = [];
-    readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [], showing = [];
+    readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
     readonly Dictionary<(PixelCanvas Of, Rgba To, double Share), PixelCanvas> tinted = [];
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, SlimePose Pose, SlimeMood Mood, int Tick), Picture> slimes = [];
     readonly Dictionary<(ushort Kind, SlimePose Pose, int Tick), Picture> fronts = [];
@@ -186,20 +186,6 @@ public sealed class ArtLibrary
         if (!tinted.TryGetValue((of, to, share), out PixelCanvas? picture))
         {
             tinted[(of, to, share)] = picture = Sprites.Tinted(of, to, share);
-            Painted++;
-        }
-        return picture;
-    }
-
-    /// <summary>Every other pixel of a picture, as a chessboard: how a thing shows through what is in front of it (decisions 0082 and 0118).</summary>
-    public PixelCanvas Showing(PixelCanvas of)
-    {
-        if (!showing.TryGetValue(of, out PixelCanvas? picture))
-        {
-            picture = new PixelCanvas(of.Width, of.Height);
-            for (int y = 0; y < of.Height; y++)
-                for (int x = (y & 1); x < of.Width; x += 2) picture.SetPixel(x, y, of.GetPixel(x, y));
-            showing[of] = picture;
             Painted++;
         }
         return picture;

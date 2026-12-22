@@ -8,11 +8,7 @@
 //   - A wall with open ground south of it shows a front face, a tile high, on its own tile. The face covers
 //     the near half of the wall's own top, so above a face a band of top TopRise high shows.
 // A block alone is therefore a tile and a half tall on the screen (docs/art/walls.md has the measurements).
-//
-// A wall that is built and not rock stands higher (decision 0118, the owner's word): its top is drawn BuiltRise up, a whole tile,
-// so that all of it is seen over its face and a run across the screen is as thick on top as one down it.
 
-using Game.Content;
 using Game.Worlds;
 
 namespace Game.Art;
@@ -24,19 +20,6 @@ public static class Look
 
     /// <summary>How far up the screen a wall's top is drawn from where the wall stands, and so how much a wall hides of what is north of it.</summary>
     public const int TopRise = 8;
-
-    /// <summary>The same for a wall that is built (decision 0118): as much as its face is high, so that its whole top is seen.</summary>
-    public const int BuiltRise = TS;
-
-    /// <summary>The height of a built block's picture: all of its top over its face.</summary>
-    public const int BuiltHigh = TS + BuiltRise;
-
-    /// <summary>How far up the screen the top of the wall at a place is drawn: 0 where no wall stands.</summary>
-    public static int RiseAt(World world, int x, int y)
-    {
-        ushort wall = world.GetTile(TileLayer.Wall, x, y);
-        return wall == Tiles.None ? 0 : Tiles.IsBuilt[wall] ? BuiltRise : TopRise;
-    }
 
     /// <summary>The height of a block's picture: the band of top that shows above a face, over the face.</summary>
     public const int BlockHigh = TS + TopRise;

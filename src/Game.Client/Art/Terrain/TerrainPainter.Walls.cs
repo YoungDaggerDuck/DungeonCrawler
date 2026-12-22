@@ -34,7 +34,7 @@ public static partial class TerrainPainter
     /// <summary>
     /// Paints the walls among the tiles from (tx0, ty0) to (tx1, ty1) into a picture in which the tile
     /// (originTx, originTy) has its cell at (0, 0). A cell is BlockWidth by BlockHeight; the cell of a tile
-    /// with no wall, or with one that is built (PaintBuilt), is cleared.
+    /// with no wall is cleared.
     /// </summary>
     public static void PaintWalls(World world, PixelCanvas into, int originTx, int originTy, int tx0, int ty0, int tx1, int ty1)
     {
@@ -51,8 +51,13 @@ public static partial class TerrainPainter
                     Span<uint> cell = pixels[(((ty - originTy) * BlockHeight) * into.Width + (tx - originTx) * BlockWidth)..];
                     ushort wall = around.Wall(tx, ty);
                     for (int v = 0; v < BlockHeight; v++) cell.Slice(v * into.Width, BlockWidth).Clear();
-                    if (wall is Tiles.None or Unknown || Tiles.IsBuilt[wall]) continue;
+                    if (wall is Tiles.None or Unknown) continue;
                     bool faced = !around.IsWall(tx, ty + 1);
+                    if (TerrainLooks.Wall(wall).Built is { } built)
+                    {
+                        BuiltWall(around, tx, ty, built, faced, cell, into.Width);
+                        continue;
+                    }
                     Top(around, tx, ty, wall, faced, cell, into.Width);
                     if (faced) Face(around, tx, ty, wall, cell[(Look.TopRise * into.Width)..], into.Width);
                     Tidy(cell, into.Width, faced ? BlockHeight : TS, Opens(around, tx, ty), Pack(TerrainLooks.Wall(wall).Crack));
@@ -97,10 +102,8 @@ public static partial class TerrainPainter
     /// <summary>One wall alone, as a picture of its own: for review sheets and the art lab.</summary>
     public static PixelCanvas BlockAlone(World world, int tx, int ty)
     {
-        bool built = Tiles.IsBuilt[world.GetTile(TileLayer.Wall, tx, ty)];
-        var picture = new PixelCanvas(BlockWidth, built ? Look.BuiltHigh : BlockHeight);
-        if (built) PaintBuilt(world, picture, tx, ty, tx, ty, tx, ty);
-        else PaintWalls(world, picture, tx, ty, tx, ty, tx, ty);
+        var picture = new PixelCanvas(BlockWidth, BlockHeight);
+        PaintWalls(world, picture, tx, ty, tx, ty, tx, ty);
         return picture;
     }
 

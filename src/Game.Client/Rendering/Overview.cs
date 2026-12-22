@@ -89,13 +89,6 @@ public static class Overview
                 standing.Add(((ty + 1) * TS, standing.Count, chunk.Walls, 0, row * TerrainPainter.BlockHeight, BakedChunk.Pixels, TerrainPainter.BlockHeight,
                     chunk.Cx * BakedChunk.Pixels - originX, ty * TS - Look.TopRise - originY));
             }
-            for (int row = 0; row < Chunk.Size && chunk.Built != null; row++)
-            {
-                int ty = chunk.Cy * Chunk.Size + row;
-                if ((chunk.BuiltRows & (1 << row)) == 0 || ty < ty0 || ty > ty1) continue;
-                standing.Add(((ty + 1) * TS, standing.Count, chunk.Built, 0, row * Look.BuiltHigh, BakedChunk.Pixels, Look.BuiltHigh,
-                    chunk.Cx * BakedChunk.Pixels - originX, ty * TS - Look.BuiltRise - originY));
-            }
         }
         foreach (BakedChunk chunk in chunks)
         {

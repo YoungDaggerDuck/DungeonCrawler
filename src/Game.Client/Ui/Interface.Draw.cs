@@ -43,7 +43,7 @@ public sealed partial class Interface
         // The chat's last lines show while it is shut only when no window is open over where they would be.
         if (!Chat.IsOpen && !bagOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
-            MarkTile(painter, view, Look.RiseAt(session.World, place.X, place.Y), place.X, place.Y);
+            MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
         if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
@@ -91,11 +91,11 @@ public sealed partial class Interface
     public const double MarkBlinks = 0.75;
 
     // A tile found, marked by four warm corners where it is drawn in the world, at the world's scale: a wall's
-    // top, up the screen from its square (Look.RiseAt), is where a wall is seen and aimed at.
-    static void MarkTile(IPainter painter, View view, int rise, int tx, int ty)
+    // top, TopRise up the screen from its square, is where a wall is seen and aimed at.
+    static void MarkTile(IPainter painter, View view, bool wall, int tx, int ty)
     {
         int S = view.S;
-        var at = new Rect(view.TileX(tx), view.TileY(ty) - rise * S, World.TS * S, World.TS * S);
+        var at = new Rect(view.TileX(tx), view.TileY(ty) - (wall ? Look.TopRise * S : 0), World.TS * S, World.TS * S);
         PauseView.Corners(painter, at, S);
     }
 
@@ -104,7 +104,7 @@ public sealed partial class Interface
     {
         if (session == null || Marked is not { } place || Paused) return null;
         int S = view.S;
-        int rise = Look.RiseAt(session.World, place.X, place.Y) * S;
+        int rise = session.World.IsWall(place.X, place.Y) ? Look.TopRise * S : 0;
         return new Rect(view.TileX(place.X), view.TileY(place.Y) - rise, World.TS * S, World.TS * S).Inflate(2 * S);
     }
 }

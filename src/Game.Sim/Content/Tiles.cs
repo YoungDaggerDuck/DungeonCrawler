@@ -345,9 +345,6 @@ public static class Tiles
     /// <summary>By id: true for ground open to the sky (TileKind.Sky).</summary>
     public static readonly bool[] IsSky = [.. All.Select(k => k.Sky)];
 
-    /// <summary>By id: true for a wall that is built and not rock (TileKind.Built).</summary>
-    public static readonly bool[] IsBuilt = [.. All.Select(k => k.Built)];
-
     /// <summary>By id: what a shut door is once open, and what an open one is once shut; None for all else.</summary>
     public static readonly IReadOnlyList<ushort> OpenOf = [.. All.Select(k => k.Opens.Length > 0 ? byName[k.Opens].Id : None)];
     public static readonly IReadOnlyList<ushort> ShutOf = [.. All.Select(k => k.Shuts.Length > 0 ? byName[k.Shuts].Id : None)];

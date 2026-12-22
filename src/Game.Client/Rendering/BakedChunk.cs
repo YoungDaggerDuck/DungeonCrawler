@@ -6,7 +6,6 @@
 // that is out of date.
 
 using Engine.Graphics;
-using Game.Art;
 using Game.Art.Terrain;
 using Game.Worlds;
 
@@ -43,18 +42,8 @@ public sealed class BakedChunk
     /// </summary>
     public PixelCanvas Walls { get; } = new(Chunk.Size * TerrainPainter.BlockWidth, Chunk.Size * TerrainPainter.BlockHeight);
 
-    /// <summary>
-    /// The chunk's walls that are built and not rock (decision 0118), a cell for each tile, BlockWidth by Look.BuiltHigh: made when
-    /// first there is one, and kept.
-    /// </summary>
-    public PixelCanvas? Built { get; private set; }
-
-    /// <summary>The picture of its built walls, made if there is none yet.</summary>
-    public PixelCanvas MakeBuilt() => Built ??= new(Chunk.Size * TerrainPainter.BlockWidth, Chunk.Size * Look.BuiltHigh);
-
-    /// <summary>Which of the chunk's rows of tiles hold a wall of rock, and which one that is built: bit y is set for row y.</summary>
+    /// <summary>Which of the chunk's rows of tiles hold a wall: bit y is set for row y.</summary>
     public int WallRows { get; set; }
-    public int BuiltRows { get; set; }
 
     /// <summary>Every object in the chunk, in reading order. Its picture comes from the clock when it is drawn.</summary>
     public List<StandingTile> Objects { get; } = [];

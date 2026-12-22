@@ -33,8 +33,8 @@ static class BuiltIcons
         world.AddChunk(new Chunk(0, 0));
         world.SetTile(TileLayer.Wall, 4, 4, kind);
         PixelCanvas block = TerrainPainter.BlockAlone(world, 4, 4);
-        // Five rows of its sixteen of top, and eleven of its sixteen of face.
-        ReadOnlySpan<int> rows = [0, 1, 3, 14, 15, 16, 17, 18, 20, 21, 23, 24, 26, 28, 30, 31];
+        // Five rows of its eight of top, and eleven of its sixteen of face.
+        ReadOnlySpan<int> rows = [0, 1, 3, 6, 7, 8, 9, 10, 12, 13, 15, 16, 18, 20, 22, 23];
         var icon = new PixelCanvas(TerrainPainter.BlockWidth, rows.Length);
         for (int y = 0; y < rows.Length; y++)
             for (int x = 0; x < icon.Width; x++) icon.SetPixel(x, y, block.GetPixel(x, rows[y]));

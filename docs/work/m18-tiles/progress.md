@@ -162,3 +162,8 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - 19:11: the owner agrees to all three (the ruins and the overgrown temple first; a boss called again by a crafted offering; a torn map in the
   ruins that points to the temple). First: "examine how core keeper handles covering of tiles with walls - can we learn anything?" Read in
   `docs/art/walls.md`, "What stands behind a wall"; three ways drawn (`look_walls3.py`), sent, theirs to pick. Then the mock-ups of both places.
+- 19:22: the owner on the three ways: "I prefer then go back to our thicker and thinner - just our old version! And refine top texture of the
+  wooden one - don't like that too much! Then we move on". 0118 taken back; the timbered top is whole beams (decision 0119, `look_walls4.py`,
+  B). Next: mock-ups of the ruins, and of the overgrown temple with the Moss Mother.
+- 19:27: the owner, before the ruins: "Try some more tops! Give me 10 to choose from" (`look_walls5.py`). Number 1, the big beams, is in the game
+  meanwhile; theirs to pick. A top that is another colour (3 and 7: the face's timber too) or hangs over the front (2, 8, 9, 10) is a little more than two functions.

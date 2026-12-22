@@ -1,6 +1,6 @@
 # 0118. A built wall is as thick on top across the screen as down it
 
-Status: accepted (the owner's word, 22 December 2026). Amends decisions 0021 and 0111 for walls that are built; rock is as it was.
+Status: taken back the same day by decision 0119, on seeing it and two other ways. It had been accepted (the owner's word, 22 December 2026). Amended decisions 0021 and 0111 for walls that are built; rock is as it was.
 
 ## Context
 

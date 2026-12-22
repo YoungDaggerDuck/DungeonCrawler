@@ -69,9 +69,6 @@ public static class DoorFilmTests
         Hang(Tiles.PalmDoor, Tiles.PineFloor, (35, 8));
         foreach ((int x, int y) in new[] { (3, 3), (11, 3), (16, 4), (20, 4), (24, 4), (27, 4), (31, 4), (35, 4), (1, 10), (14, 11), (29, 11) }) Set(TileLayer.Object, x, y, Tiles.Torch);
         Set(TileLayer.Object, 6, 3, Tiles.Workbench);
-        // Right behind the front wall, whose top hides a whole tile: they show through it (decision 0118).
-        Set(TileLayer.Object, 9, 7, Tiles.Torch);
-        Set(TileLayer.Object, 11, 7, Tiles.Workbench);
         for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, ItemStack.Empty);
         h.Player.Bag.Put(0, new ItemStack(Items.StoneSword, 1));
         h.Player.Bag.Put(1, new ItemStack(Items.OakDoor, 6));
@@ -116,11 +113,6 @@ public static class DoorFilmTests
         Roll(2);
         Check.That(slime.Body.Y > (oy + 8) * TS && slime.Alive, "And the slime is outside.");
         To(4.5, 5.5);
-        To(8.2, 5.5);
-        To(8.2, 7.75, false);
-        Roll(0.5);
-        window.Save("behind-the-wall", pointer: false);
-        To(8.2, 5.5, false);
         To(10.5, 5.5);
         Roll(0.5);
         slime.Body.X = (ox + 0.5) * TS;
