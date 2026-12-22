@@ -159,3 +159,6 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   ideally like it to be the same (so thicker top on the horizontal ones". Built (decision 0118): 16 and 16, from `look_walls2.py`, which has
   three ways beside how it was. Still open with them: which structures and mini bosses first (asked 18:4x: the ruins and the overgrown
   temple proposed), whether a boss comes back, whether there are hints.
+- 19:11: the owner agrees to all three (the ruins and the overgrown temple first; a boss called again by a crafted offering; a torn map in the
+  ruins that points to the temple). First: "examine how core keeper handles covering of tiles with walls - can we learn anything?" Read in
+  `docs/art/walls.md`, "What stands behind a wall"; three ways drawn (`look_walls3.py`), sent, theirs to pick. Then the mock-ups of both places.
