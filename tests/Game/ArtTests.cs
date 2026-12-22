@@ -64,7 +64,8 @@ public static class ArtTests
         // patch of earth is there or not by the tile its middle lies in. So for grass every pixel that differs is one of
         // a patch of earth, or of the grass at its very edge, in one field or the other; clover, blotches, grain
         // and details are the same pixels.
-        foreach ((ushort ground, ushort sky) in new[] { (Tiles.Grass, Tiles.SkyGrass), (Tiles.Silt, Tiles.SkySilt) })
+        // (Silt under the sky is the skywell's sand now, a material of its own: decision 0104.)
+        foreach ((ushort ground, ushort sky) in new[] { (Tiles.Grass, Tiles.SkyGrass) })
         {
             Check.Equal(ground, TerrainLooks.Material(sky), $"{Tiles.Of(sky).Name} is of the material of {Tiles.Of(ground).Name}.");
             Check.Equal(Tiles.Of(ground).Rank, Tiles.Of(sky).Rank, "They rank alike, so no rim is drawn between them.");
@@ -128,12 +129,12 @@ public static class ArtTests
             }
         Check.That(trees.All(n => Math.Abs(n - 40_000.0 / trees.Length) < 0.03 * 40_000), $"Each design of tree is a third of a field ({string.Join(", ", trees)}).");
 
-        // A flower at a wall's foot lies in its shadow as the floor does: each pixel stays of its own ramp, a step or two down.
+        // Stems at a wall's foot lie in its shadow as the floor does: each pixel stays of its own ramp, a step or two down.
         World world = new TextMap("eee", "e^e", "^^^").ToWorld();
-        world.SetTile(TileLayer.Object, 1, 1, Tiles.Flowers);
+        world.SetTile(TileLayer.Object, 1, 1, Tiles.FlowerStems);
         var ground = new PixelCanvas(3 * Look.TS, 3 * Look.TS);
         TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 2, 2);
-        Picture flower = new ArtLibrary().Object(Tiles.Flowers, ObjectArt.PictureAt(Tiles.Flowers, 1, 1, 0));
+        Picture flower = new ArtLibrary().Object(Tiles.FlowerStems, ObjectArt.PictureAt(Tiles.FlowerStems, 1, 1, 0));
         (int sx, int sy) = ObjectArt.FlatSpot(flower);
         Rgba[][] ramps = TerrainPainter.FlatRamps;
         int stepped = 0;
@@ -145,10 +146,10 @@ public static class ArtTests
                 Rgba painted = ground.GetPixel(Look.TS + sx + u, Look.TS + sy + v);
                 Rgba[] ramp = ramps.First(r => r.Contains(c));
                 int i = Array.IndexOf(ramp, c), at = Array.IndexOf(ramp, painted);
-                Check.That(at >= 0 && at <= i && i - at <= 2, $"A pixel of the flowers in the wall's shadow is of its own ramp, a step or two down ({c} painted {painted}).");
+                Check.That(at >= 0 && at <= i && i - at <= 2, $"A pixel of the stems in the wall's shadow is of its own ramp, a step or two down ({c} painted {painted}).");
                 if (at < i) stepped++;
             }
-        Check.That(stepped > 0, $"Some of the flowers at the wall's foot are in its shadow ({stepped} pixels).");
+        Check.That(stepped > 0, $"Some of the stems at the wall's foot are in its shadow ({stepped} pixels).");
     }
 
     [Test]

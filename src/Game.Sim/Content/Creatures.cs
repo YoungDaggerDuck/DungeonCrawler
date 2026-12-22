@@ -17,6 +17,13 @@ public static class Creatures
     public const ushort Bluebird = 9;
     public const ushort Butterfly = 10;
     public const ushort LeafCreature = 11;
+    public const ushort Turkey = 12;
+    public const ushort MossSlime = 13;
+    public const ushort PuddleSlime = 14;
+    public const ushort PetalSlime = 15;
+    public const ushort SmallPetalSlime = 16;
+    public const ushort EmberSlime = 17;
+    public const ushort BoneSlime = 18;
 
     public static readonly CreatureKind[] All =
     [
@@ -38,21 +45,43 @@ public static class Creatures
         // than a player walks. A fawn stands long and trots off; a fox wanders more and slips off sooner; a rabbit
         // bolts, and some are white; a bluebird hops and pecks, and flies up; a butterfly flits and is never still.
         new() { Id = Fawn, Name = "fawn", Title = "Fawn", Family = "critter", Health = 1, Radius = 0.35, Speed = 40, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 3, FleeFor = 1.4, FleeSpeed = 92, Restless = 0.35 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 3, FleeFor = 1.4, FleeSpeed = 92, Restless = 0.35 },
         new() { Id = Fox, Name = "fox", Title = "Fox", Plural = "Foxes", Family = "critter", Health = 1, Radius = 0.3, Speed = 48, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 4, FleeFor = 1.6, FleeSpeed = 96, Restless = 0.6 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 4, FleeFor = 1.6, FleeSpeed = 96, Restless = 0.6 },
         new() { Id = Rabbit, Name = "rabbit", Title = "Rabbit", Family = "critter", Health = 1, Radius = 0.25, Speed = 40, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
         new() { Id = WhiteRabbit, Name = "white-rabbit", Title = "White rabbit", Figure = "rabbit", Family = "critter", Health = 1, Radius = 0.25, Speed = 40, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.0, FleeSpeed = 100, Restless = 0.4 },
         new() { Id = Bluebird, Name = "bluebird", Title = "Bluebird", Family = "critter", Health = 1, Radius = 0.2, Speed = 30, Notices = 0,
-            Critter = true, Flies = true, Keeps = ["sky-grass"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 120, Restless = 0.3 },
+            Critter = true, Flies = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 120, Restless = 0.3 },
         new() { Id = Butterfly, Name = "butterfly", Title = "Butterfly", Plural = "Butterflies", Family = "critter", Health = 1, Radius = 0.2, Speed = 44, Notices = 0,
-            Critter = true, Flies = true, Keeps = ["sky-grass"], Restless = 0.85 },
+            Critter = true, Flies = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Restless = 0.85 },
         // The little creature of leaves the owner drew (18 December): a shy thing of the meadow that wanders slowly and
         // stops often. Its name is a placeholder: the owner's to give.
         new() { Id = LeafCreature, Name = "leaf-creature", Title = "Leafling", Family = "critter", Health = 1, Radius = 0.3, Speed = 28, Notices = 0,
-            Critter = true, Keeps = ["sky-grass"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 88, Restless = 0.3 },
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.5, FleeFor = 1.2, FleeSpeed = 88, Restless = 0.3 },
+        // The owner's licensed turkey (decision 0099, docs/art/licensed/03-turkey.png): it struts about the meadow slowly,
+        // stops to fan its tail and gobble, and hurries off when the player comes close, not far.
+        new() { Id = Turkey, Name = "turkey", Title = "Turkey", Family = "critter", Health = 1, Radius = 0.35, Speed = 24, Notices = 0,
+            Critter = true, Keeps = ["sky-grass", "sky-dark-grass", "sky-earth"], Shy = 2.2, FleeFor = 1.0, FleeSpeed = 70, Restless = 0.45 },
+        // The slimes (decision 0114), the owner's five of the eight drawn. They go by hops, and each has a trick of its own. The
+        // moss slime squats and leaps on the player.
+        new() { Id = MossSlime, Name = "moss-slime", Title = "Moss slime", Family = "slime", Health = 28, Radius = 0.42, Speed = 38, Notices = 7,
+            Hops = new(), Blow = "slam", StrikesWithin = 3, RestsFrom = 0.9, RestsTo = 2.2, Drops = "gel", DropsUpTo = 2 },
+        // The puddle slime lies about as a puddle. It takes in whoever comes near, and is struck off from within.
+        new() { Id = PuddleSlime, Name = "puddle-slime", Title = "Puddle slime", Family = "slime", Health = 50, Radius = 0.42, Speed = 34, Notices = 2.3,
+            Hops = new(), Hides = true, Blow = "swallow", StrikesWithin = 2.3, RestsFrom = 1.6, RestsTo = 2.6, Drops = "gel", DropsUpTo = 2 },
+        // The petal slime comes apart into two when it is killed; a blow each is enough for those.
+        new() { Id = PetalSlime, Name = "petal-slime", Title = "Petal slime", Family = "slime", Health = 26, Radius = 0.42, Speed = 42, Notices = 6,
+            Hops = new(), Blow = "slam", StrikesWithin = 2.6, RestsFrom = 1.2, RestsTo = 2.6, Drops = "gel", Splits = "small-petal-slime" },
+        new() { Id = SmallPetalSlime, Name = "small-petal-slime", Title = "Small petal slime", Family = "slime", Health = 8, Radius = 0.32, Speed = 48, Notices = 8,
+            Hops = new() { Squats = 0.14, Air = 0.28, Rests = 0.16 }, Blow = "small-slam", StrikesWithin = 1.9, RestsFrom = 0.8, RestsTo = 1.8, Drops = "bloom" },
+        // The ember slime leaves fire where it lands. Near the player, it swells and blows itself up.
+        new() { Id = EmberSlime, Name = "ember-slime", Title = "Ember slime", Family = "slime", Health = 40, Armour = 2, Radius = 0.42, Speed = 40, Notices = 8,
+            Hops = new(), Burns = true, Blow = "blast", StrikesWithin = 1.4, Drops = "ember", DropsUpTo = 2 },
+        // The bone slime spits its own skull, and is blind until it comes home.
+        new() { Id = BoneSlime, Name = "bone-slime", Title = "Bone slime", Family = "slime", Health = 46, Armour = 2, Radius = 0.42, Speed = 32, Notices = 9,
+            Hops = new(), Shoots = "skull", ShootsWithin = 6, RestsFrom = 1.2, RestsTo = 2.2, Drops = "gel", DropsUpTo = 3 },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

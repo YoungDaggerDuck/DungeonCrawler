@@ -59,6 +59,10 @@ public static class Parts
 
     /// <summary>The generator a ringed place's pool is drawn with, mixed with the place's nature.</summary>
     public static readonly int Pool = Hash.Text("pool");
+    public static readonly int Patch = Hash.Text("patch");
+
+    /// <summary>The generator of the line that parts a ringed place into two sides (decision 0090), mixed with its nature.</summary>
+    public static readonly int Parting = Hash.Text("parting");
 
     /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>
     public static int TurnOf(string zone) => Hash.Text(zone);

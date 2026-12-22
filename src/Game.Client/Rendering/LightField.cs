@@ -18,6 +18,9 @@
 // it, and the tiles round it are as deep as they were. Both distances are exact at every tile of the field because the
 // sky, and the walls, are read Deep tiles past it, and neither reaches further than Deep tiles.
 //
+// A shut door (decision 0117) is floor that light reaches and does not leave: a stamp stops at it, nothing bounces from it, the
+// day outside does not come past it, and no tile beside it takes any of its light.
+//
 // The fine grid has four values to a tile, at its quarter points, and is what everything is lit from:
 //   an open tile's four are its own light blended a quarter of the way towards the open tiles on that side,
 //   so that between tiles light runs smoothly;
@@ -47,7 +50,11 @@ public sealed class LightField
     const float BounceShare = 0.5f;
 
     float[] floor = [], scratch = [], fine = [], shown = [], dayOut = [];
-    bool[] wall = [];
+    bool[] wall = [], shut = [];
+
+    // The walls among them that are built and not rock (decision 0111), and whether there are any.
+    bool[] built = [];
+    bool anyBuilt;
 
     // Ground open to the sky, and walls, over the field and Daylight.Deep tiles further each way; each tile's depth under
     // the opening and each other tile's distance out from it, in thirds of a tile (0 for what is not sky, and for sky),
@@ -80,9 +87,12 @@ public sealed class LightField
             fine = new float[n * 12];
             shown = new float[n * 12];
             wall = new bool[n];
+            shut = new bool[n];
+            built = new bool[n];
         }
         Array.Clear(floor, 0, n * 3);
         Array.Clear(dayOut, 0, n * 3);
+        anyBuilt = false;
         for (int j = 0; j < height; j++)
         {
             Chunk? chunk = null;
@@ -90,7 +100,12 @@ public sealed class LightField
             {
                 int x = x0 + i, y = y0 + j;
                 if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
-                wall[j * width + i] = chunk != null && chunk.Tiles(TileLayer.Wall)[Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1))] != Tiles.None;
+                int index = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
+                ushort stands = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Wall)[index];
+                shut[j * width + i] = chunk != null && Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
+                wall[j * width + i] = stands != Tiles.None;
+                built[j * width + i] = isBuilt[stands];
+                anyBuilt |= isBuilt[stands];
             }
         }
 
@@ -116,7 +131,7 @@ public sealed class LightField
                 int index = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
                 bool open = chunk != null && Tiles.IsSky[chunk.Tiles(TileLayer.Ground)[index]];
                 sky[j * skyWidth + i] = open;
-                skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None;
+                skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None || Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 anySky |= open;
             }
         }
@@ -259,10 +274,10 @@ public sealed class LightField
                     for (int c = 0; c < 3; c++)
                     {
                         float best = 0;
-                        if (i > 0 && !wall[at - 1]) best = Math.Max(best, scratch[(at - 1) * 3 + c]);
-                        if (i < Width - 1 && !wall[at + 1]) best = Math.Max(best, scratch[(at + 1) * 3 + c]);
-                        if (j > 0 && !wall[at - Width]) best = Math.Max(best, scratch[(at - Width) * 3 + c]);
-                        if (j < Height - 1 && !wall[at + Width]) best = Math.Max(best, scratch[(at + Width) * 3 + c]);
+                        if (i > 0 && Gives(at - 1)) best = Math.Max(best, scratch[(at - 1) * 3 + c]);
+                        if (i < Width - 1 && Gives(at + 1)) best = Math.Max(best, scratch[(at + 1) * 3 + c]);
+                        if (j > 0 && Gives(at - Width)) best = Math.Max(best, scratch[(at - Width) * 3 + c]);
+                        if (j < Height - 1 && Gives(at + Width)) best = Math.Max(best, scratch[(at + Width) * 3 + c]);
                         best *= BounceShare;
                         if (best > floor[at * 3 + c]) floor[at * 3 + c] = best;
                     }
@@ -278,8 +293,57 @@ public sealed class LightField
             for (int i = 0; i < Width; i++)
                 for (int q = 0; q < 4; q++)
                     Quarter(i, j, (q & 1) * 2 - 1, (q >> 1) * 2 - 1);
+        if (anyBuilt) LightBuilt();
         Compose();
     }
+
+    // The light on the top of a wall that is built (decision 0111). Rock's top is lit on the side its room is and black
+    // beyond; what is built is seen whole: all of its top takes BuiltShare of the brightest open tile beside it, so that a
+    // house lit from within keeps its corners in the dark, and one with no open tile beside it BuiltDeep of the brightest two
+    // tiles off, so that a thick wall is paved and not a hole. Each side keeps its own light where that is the brighter.
+    void LightBuilt()
+    {
+        for (int j = 0; j < Height; j++)
+        {
+            for (int i = 0; i < Width; i++)
+            {
+                if (!built[j * Width + i]) continue;
+                (float r, float g, float b) = Brightest(i, j, 1);
+                float share = BuiltShare;
+                if (r + g + b <= 0)
+                {
+                    (r, g, b) = Brightest(i, j, 2);
+                    share = BuiltDeep;
+                }
+                for (int q = 0; q < 4; q++)
+                {
+                    int to = ((j * 2 + (q >> 1)) * FineWidth + i * 2 + (q & 1)) * 3;
+                    fine[to] = Math.Max(fine[to], r * share);
+                    fine[to + 1] = Math.Max(fine[to + 1], g * share);
+                    fine[to + 2] = Math.Max(fine[to + 2], b * share);
+                }
+            }
+        }
+    }
+
+    // The light of the brightest open tile within so many tiles of a place.
+    (float R, float G, float B) Brightest(int i, int j, int within)
+    {
+        (float R, float G, float B) best = (0, 0, 0);
+        for (int dj = -within; dj <= within; dj++)
+            for (int di = -within; di <= within; di++)
+            {
+                if (!Open(i + di, j + dj)) continue;
+                int at = ((j + dj) * Width + i + di) * 3;
+                if (floor[at] + floor[at + 1] + floor[at + 2] > best.R + best.G + best.B) best = (floor[at], floor[at + 1], floor[at + 2]);
+            }
+        return best;
+    }
+
+    /// <summary>How much of the light beside it the top of a built wall takes all over, and of the light two tiles off where none is beside it.</summary>
+    public const float BuiltShare = 0.72f, BuiltDeep = 0.6f;
+
+    static readonly bool[] isBuilt = [.. Tiles.All.Select(k => k.Built)];
 
     // The light as the screen shows it (docs/decisions/0021-walls-are-blocks.md). Walls stand over the ground:
     // a wall's top is drawn half a tile up the screen, which is one row of the fine grid, and its face covers
@@ -357,7 +421,10 @@ public sealed class LightField
             for (int k = 0; k < 3; k++) fine[to + k] /= count;
     }
 
-    bool Open(int i, int j) => i >= 0 && j >= 0 && i < Width && j < Height && !wall[j * Width + i];
+    bool Open(int i, int j) => i >= 0 && j >= 0 && i < Width && j < Height && Gives(j * Width + i);
+
+    // Whether a tile's light goes to the tiles beside it: a wall has none, and a shut door keeps its own.
+    bool Gives(int at) => !wall[at] && !shut[at];
 
     bool Inside(int x, int y) => x >= X0 && x < X0 + Width && y >= Y0 && y < Y0 + Height;
 

@@ -72,21 +72,32 @@ public sealed class Mobs(GameSession s)
             Mob mob = all[i];
             if (!s.Keeping.IsActive(mob.Body.X, mob.Body.Y)) continue;
             mob.BeginTick(dt);
+            if (mob.Kind.Shoots.Length > 0) mob.Blind = s.Flight.IsOut(mob);
             MobState next = mob.State switch
             {
                 MobState.Idle => Idle.Step(mob, mob.Kind, s, dt),
                 MobState.Chase => Chase.Step(mob, mob.Kind, s, dt),
                 MobState.Attack => Attack.Step(mob, mob.Kind, s, dt),
                 MobState.Stagger => Stagger.Step(mob, mob.Kind, s, dt),
+                MobState.Hold => Hold.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
             // Something a state did may have changed the state already: a blow can come back as a hit.
             if (next != mob.State && mob.Alive) mob.Enter(next);
             else mob.StateTime += dt;
 
+            if (mob.Kind.Hops is { } hops) Hopping.Step(mob, hops, s, dt);
             mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, dt);
             if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts) all.RemoveAt(i);
         }
+    }
+
+    /// <summary>The creature that has the player inside it, by its number, or nothing if it no longer has.</summary>
+    public Mob? Holding(int id)
+    {
+        foreach (Mob mob in all)
+            if (mob.Id == id) return mob.State == MobState.Hold && mob.Alive ? mob : null;
+        return null;
     }
 
     /// <summary>True if a creature can see the player: alive, within the distance it notices at, with nothing solid between.</summary>

@@ -57,9 +57,20 @@ public sealed partial class Plan
     /// glade's trees by rule: spruces in stands with their young, birches, a golden stand, broad trees spaced, an open middle.
     /// 82: what grows among them by rule. 83: the meadow's pool. 84: amber caps. 85: twice the trees, the pool a capsule.
     /// 86: half as many flowers again, the rarer colours first (art round 24). 87: trees and bushes back toward the owner's
-    /// first picture, a quarter of a screen dark under them (art round 25).
+    /// first picture, a quarter of a screen dark under them (art round 25). 100: back to tiles (decision 0088; milestone 18 takes 100 to 119), a third as
+    /// much undergrowth and flowers in a meadow, one thing to a tile with grass between. 101: a pool is a run of blobs
+    /// along a wandering path, made one that reads as water, so no two are alike (decision 0089). 102: the meadow's and the
+    /// glade's trees only the owner's broadleaf and birch, each kind to a side of the place (decision 0090). 103: the meadow's
+    /// fallen logs over two tiles, one to three of them (decision 0091). 104: the meadow's and the glade's flowers the owner's
+    /// starbloom and sunburst alone, a single bloom each. 105: their tall grasses, the owner's five (decision 0093).
+    /// 106: darker grass and bare earth in patches (decision 0095). 107: fewer pads on a pool, one group of two or three in a
+    /// meadow and one pad in a pond (the owner's word; decision 0102). 108: five to seven palms round a skywell (decision 0103). 109: a
+    /// skywell's shore of sand three tiles wide, its palms on it, fanleaves and reeds at its water (decision 0104). 110: its spring laid as
+    /// a pond is, a run of blobs in the sand, the palms round it (decision 0105). 111: no
+    /// fanleaves nor reeds at a skywell's water (the owner's word). 112: the skywell sand to its rock and broader
+    /// (decision 0108).
     /// </summary>
-    public const int GenVersion = 87;
+    public const int GenVersion = 112;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

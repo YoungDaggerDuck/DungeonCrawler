@@ -36,4 +36,11 @@ public sealed record RingedRule
 
     /// <summary>A pool of water inside one of its bands (decision 0081), or none.</summary>
     public RingPool? Pool { get; init; }
+
+    /// <summary>
+    /// Patches of another ground laid after the pool and before anything is strewn (decision 0095), each in a shape as a
+    /// pool's, so many of each as its ManyLeast to ManyMost, each line from a generator of its own: the meadow's darker
+    /// grass and its bare earth. A patch's ground stands, so it parts no walk.
+    /// </summary>
+    public RingPool[] Patches { get; init; } = [];
 }

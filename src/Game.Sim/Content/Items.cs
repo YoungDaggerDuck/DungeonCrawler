@@ -29,6 +29,24 @@ public static class Items
     public const ushort Bloom = 17;
     public const ushort Blossom = 18;
     public const ushort Mushroom = 19;
+    public const ushort PalmWood = 20;
+    public const ushort CherryWood = 21;
+    public const ushort PineWood = 22;
+    public const ushort PicketFence = 23;
+    public const ushort WattleFence = 24;
+    public const ushort OakFloor = 25;
+    public const ushort PalmFloor = 26;
+    public const ushort CherryFloor = 27;
+    public const ushort PineFloor = 28;
+    public const ushort CastleWall = 29;
+    public const ushort TimberWall = 30;
+    public const ushort Gel = 31;
+    public const ushort Ember = 32;
+    public const ushort OakDoor = 33;
+    public const ushort PalmDoor = 34;
+    public const ushort CherryDoor = 35;
+    public const ushort PineDoor = 36;
+    public const ushort CastleDoor = 37;
 
     public static readonly ItemKind[] All =
     [
@@ -39,7 +57,7 @@ public static class Items
         new() { Id = Earth, Name = "earth", Title = "Earth", Plural = "Earth", Places = "earth-wall" },
         new() { Id = Stone, Name = "stone", Title = "Stone", Plural = "Stone", Places = "stone-wall" },
         new() { Id = Torch, Name = "torch", Title = "Torch", Plural = "Torches", Places = "torch" },
-        new() { Id = Fence, Name = "fence", Title = "Fence", Places = "fence" },
+        new() { Id = Fence, Name = "fence", Title = "Ranch fence", Places = "fence" },
         new() { Id = WoodSword, Name = "wood-sword", Title = "Wooden sword", Stack = 1, Swing = 0.6, Blow = "sword" },
         new() { Id = WoodBow, Name = "wood-bow", Title = "Wooden bow", Stack = 1, Swing = 0.3, Shoots = "arrow" },
         // Planted on earth or loam, it grows into a glowcap (decision 0067).
@@ -62,6 +80,28 @@ public static class Items
         new() { Id = Blossom, Name = "blossom", Title = "Blossom", Plural = "Blossoms" },
         // A meadow's mushroom, picked (decision 0086). No use yet.
         new() { Id = Mushroom, Name = "mushroom", Title = "Mushroom", Plural = "Mushrooms" },
+        // The other woods (decision 0109, the owner: each tree its own floor): palms', the blossom tree's and the spruce's.
+        new() { Id = PalmWood, Name = "palm-wood", Title = "Palm wood", Plural = "Palm wood" },
+        new() { Id = CherryWood, Name = "cherry-wood", Title = "Cherry wood", Plural = "Cherry wood" },
+        new() { Id = PineWood, Name = "pine-wood", Title = "Pine wood", Plural = "Pine wood" },
+        // What a farm and a house are built of (decisions 0109 to 0111).
+        new() { Id = PicketFence, Name = "picket-fence", Title = "Picket fence", Places = "picket-fence" },
+        new() { Id = WattleFence, Name = "wattle-fence", Title = "Wattle fence", Places = "wattle-fence" },
+        new() { Id = OakFloor, Name = "oak-floor", Title = "Farmhouse boards", Plural = "Farmhouse boards", Places = "oak-floor" },
+        new() { Id = PalmFloor, Name = "palm-floor", Title = "Parquet", Plural = "Parquet", Places = "palm-floor" },
+        new() { Id = CherryFloor, Name = "cherry-floor", Title = "Herringbone", Plural = "Herringbone", Places = "cherry-floor" },
+        new() { Id = PineFloor, Name = "pine-floor", Title = "Cabin boards", Plural = "Cabin boards", Places = "pine-floor" },
+        new() { Id = CastleWall, Name = "castle-wall", Title = "Castle wall", Places = "castle-wall" },
+        new() { Id = TimberWall, Name = "timber-wall", Title = "Timbered wall", Places = "timber-wall" },
+        // What slimes leave (decision 0114): gel burns, and an ember burns better, so both make torches.
+        new() { Id = Gel, Name = "gel", Title = "Gel", Plural = "Gel" },
+        new() { Id = Ember, Name = "ember", Title = "Ember", Plural = "Embers" },
+        // Doors (decision 0117).
+        new() { Id = OakDoor, Name = "oak-door", Title = "Farmhouse door", Places = "oak-door" },
+        new() { Id = PalmDoor, Name = "palm-door", Title = "Louvred door", Places = "palm-door" },
+        new() { Id = CherryDoor, Name = "cherry-door", Title = "Paper door", Places = "cherry-door" },
+        new() { Id = PineDoor, Name = "pine-door", Title = "Cabin door", Places = "pine-door" },
+        new() { Id = CastleDoor, Name = "castle-door", Title = "Castle door", Places = "castle-door" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

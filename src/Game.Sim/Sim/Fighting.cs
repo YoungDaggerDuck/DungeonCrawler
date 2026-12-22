@@ -20,6 +20,9 @@ public sealed class Fighting(GameSession s)
 
     const int Bucket = 4 * World.TS;
 
+    /// <summary>How near its middle to the striker's a target is on top of them, and hit whichever way they strike, in tiles.</summary>
+    public const double OnTop = 0.45;
+
     readonly Dictionary<(int, int), List<Being>> buckets = [];
     readonly List<List<Being>> spare = [];
     readonly List<Being> found = [];
@@ -79,7 +82,8 @@ public sealed class Fighting(GameSession s)
         double length = Math.Sqrt(dirX * dirX + dirY * dirY);
         if (length < 1e-9) (dirX, dirY, length) = (0, 1, 1);
         (dirX, dirY) = (dirX / length, dirY / length);
-        double cx = striker.Body.X + dirX * blow.Ahead * World.TS, cy = striker.Body.Y + dirY * blow.Ahead * World.TS, radius = blow.Radius * World.TS;
+        double ahead = blow.Round ? 0 : blow.Ahead * World.TS;
+        double cx = striker.Body.X + dirX * ahead, cy = striker.Body.Y + dirY * ahead, radius = blow.Radius * World.TS;
 
         int hits = 0;
         foreach (Being target in Near(cx - radius, cy - radius, cx + radius, cy + radius).ToArray())
@@ -87,11 +91,21 @@ public sealed class Fighting(GameSession s)
             if (target == striker || !Sides.Hostile(striker.Side, target.Side)) continue;
             double tx = target.Body.X - cx, ty = target.Body.Y - cy, reach = radius + target.HurtRadius;
             if (tx * tx + ty * ty > reach * reach) continue;
-            // In front of the striker: what is behind them is not hit, however wide the reach.
-            if ((target.Body.X - striker.Body.X) * dirX + (target.Body.Y - striker.Body.Y) * dirY <= 0) continue;
+            // In front of the striker: what is behind them is not hit, however wide the reach. A blow that hits all round
+            // asks nothing of that, nor does the player's on what has them inside it, or has come down on top of them (decision 0114).
+            double sx = target.Body.X - striker.Body.X, sy = target.Body.Y - striker.Body.Y, near = OnTop * World.TS;
+            bool about = blow.Round || sx * sx + sy * sy < near * near;
+            if (!about && sx * dirX + sy * dirY <= 0) continue;
             // The player's blows harm more as their melee goes up a level (decision 0035).
             double harm = blow.Harm * (striker is Player player ? player.Times(Skill.Melee) : 1);
-            if (Land(target, new Hit(harm, dirX * blow.Push, dirY * blow.Push, striker))) hits++;
+            // All round is away from the middle of it.
+            (double pushX, double pushY) = (dirX, dirY);
+            if (blow.Round)
+            {
+                double away = Math.Sqrt(tx * tx + ty * ty);
+                if (away > 1e-6) (pushX, pushY) = (tx / away, ty / away);
+            }
+            if (Land(target, new Hit(harm, pushX * blow.Push, pushY * blow.Push, striker))) hits++;
         }
         return hits;
     }
@@ -109,11 +123,12 @@ public sealed class Fighting(GameSession s)
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
 
         double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1);
+        if (target is Mob { Blind: true }) harm *= 2; // struck while its skull is out (decision 0114)
         target.Health = Math.Max(0, target.Health - harm);
         target.Body.VX += hit.PushX;
         target.Body.VY += hit.PushY;
         target.FlashFor = FlashFor;
-        target.SafeFor = target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor;
+        if (!hit.Slight) target.SafeFor = target.Side == Side.Player ? PlayerSafeFor : CreatureSafeFor;
         target.LastHitBy = hit.By;
         target.WasHit(hit);
 

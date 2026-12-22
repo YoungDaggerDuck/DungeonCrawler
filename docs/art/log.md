@@ -3,6 +3,15 @@
 Each round of work on the art: what changed, what the lab said, what was seen. A round is numbered by its pin
 (`scores.json`). Newest first.
 
+## Round 27: the owner's broadleaf and birch (2026-12-19, pinned)
+
+The owner chose the meadow's trees from mock-ups worked from a picture licensed to them (decision 0090,
+`docs/art/licensed/`): a broadleaf in ten designs and a birch in nine, with three golden birches, drawn in code from
+`ObjectArt.Trees.g.cs`. The meadow and the glade grow these alone, each kind to a side of the place. The `owner` group
+falls from 0.74 to 0.68: the meadow's tree is still measured against the owner's old drafts of a meadow, which their
+choice has moved away from; the licensed trees keep every rule of what stands but `no-ink-outline`, whose near black
+their darkest green counts (`Subject.Licensed`).
+
 ## Round 25: lighter and more open, as the owner's first picture (2026-12-18, pinned)
 
 The lead, by eye, with the builders stopped by their weekly limit, against the owner's first picture for the overall

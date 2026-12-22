@@ -105,11 +105,23 @@ public static partial class Measures
     // The lit part's brightness at its 90th centile over its 10th.
     static double? PoolContrast(Subject subject)
     {
+        // Over blocks of eight by eight pixels, not pixels: a pool of light is broader than a blade, and grass woven of
+        // bright and dark blades (decision 0094) would read as uneven light pixel by pixel. A block is lit when its mean is.
         Sight s = Sight.Of(subject.Picture);
+        const int B = 8;
+        int w = subject.Picture.Width, h = subject.Picture.Height;
         var lit = new List<float>();
-        for (int i = 0; i < s.Luminance.Length; i++)
-            if (s.Luminance[i] >= 38) lit.Add(s.Luminance[i]);
-        if (lit.Count < 100) return null;
+        for (int by = 0; by + B <= h; by += B)
+            for (int bx = 0; bx + B <= w; bx += B)
+            {
+                float sum = 0;
+                for (int y = by; y < by + B; y++)
+                    for (int x = bx; x < bx + B; x++)
+                        sum += s.Luminance[y * w + x];
+                float mean = sum / (B * B);
+                if (mean >= 38) lit.Add(mean);
+            }
+        if (lit.Count < 30) return null;
         lit.Sort();
         return lit[lit.Count * 9 / 10] / (double)lit[lit.Count / 10];
     }

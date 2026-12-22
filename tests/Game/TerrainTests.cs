@@ -478,7 +478,7 @@ public static class TerrainTests
     {
         static double Bright(Rgba c) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
         // Every wall over its own ground, the ground under it (TileKind.Under): every wall and seam of every biome.
-        (ushort Wall, ushort Ground)[] pairs = [.. Tiles.All.Where(t => t.Layer == TileLayer.Wall).Select(t => (t.Id, Tiles.Named(t.Under)!.Id))];
+        (ushort Wall, ushort Ground)[] pairs = [.. Tiles.All.Where(t => t.Layer == TileLayer.Wall && !t.Built).Select(t => (t.Id, Tiles.Named(t.Under)!.Id))];
         Check.That(pairs.Length >= 6, $"Every kind of wall is held to it ({pairs.Length}).");
         foreach ((ushort wall, ushort ground) in pairs)
         {

@@ -61,8 +61,10 @@ public sealed class GameSession
     public Fighting Fighting { get; }
     public Mobs Mobs { get; }
     public Flight Flight { get; }
+    public Fires Fires { get; }
     public Digging Digging { get; }
     public Building Building { get; }
+    public Doors Doors { get; }
     public Drops Drops { get; }
     public Orders Orders { get; }
     public Crafting Crafting { get; }
@@ -108,8 +110,10 @@ public sealed class GameSession
         Fighting = new Fighting(this);
         Mobs = new Mobs(this);
         Flight = new Flight(this);
+        Fires = new Fires(this);
         Digging = new Digging(this);
         Building = new Building(this);
+        Doors = new Doors(this);
         Drops = new Drops(this);
         // After the census, so that it has counted a chunk before a timer changes a tile of it.
         Growth = new Growth(this);
@@ -135,9 +139,12 @@ public sealed class GameSession
         Keeping.Step();      // and what is far from the player is put away
         Orders.Step();       // what the interface asked for, before the player acts on what they hold
         Fighting.Gather();   // what can be hit this tick, and where
-        Player.Step(StillWhilePassing(dt), dt);
+        PlayerInput input = StillWhilePassing(dt);
+        Doors.Step(input);   // what the player walks up to opens before they reach it
+        Player.Step(input, dt);
         Mobs.Step(dt);
         Flight.Step(dt);
+        Fires.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
         Growth.Step();       // what is due this tick: what grows and what comes back
@@ -168,7 +175,7 @@ public sealed class GameSession
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is
     /// the same: the world and what is put away, the player and what they carry (a lifted stack too), the
-    /// creatures, the shots and the drops, the struck tiles, the numbers given out, the random source, time
+    /// creatures, the shots, the fires and the drops, the struck tiles, the numbers given out, the random source, time
     /// still to pass, and the clock. Orders and intents are input and are not in it. Tests compare
     /// runs by it: played twice, or played straight through against saved, loaded and played on.
     /// </summary>
@@ -179,6 +186,7 @@ public sealed class GameSession
         h = Hashing.Player(h, Player.Keep(), Player.Wake);
         foreach (Mob mob in Mobs.All) h = Hashing.Mob(h, mob);
         foreach (Shot shot in Flight.All) h = Hashing.Shot(h, shot);
+        h = Fires.Hash(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

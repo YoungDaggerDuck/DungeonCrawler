@@ -485,7 +485,8 @@ public static class PlaceTests
     public static void ARingedRuleThatWillNotDoIsRefusedWithASentence()
     {
         StructureKind skywell = Structures.Named("skywell")!;
-        RingedRule well = skywell.Ringed!;
+        // The skywell as it was with bands of grass round its sand, whose letters its legend keeps: the cases below are of bands.
+        RingedRule well = skywell.Ringed! with { Bands = [new('m', 2), new('a', 1), new('n', 0)] };
         void Refused(string why, StructureKind kind, string words)
         {
             string? said = null;
@@ -506,7 +507,7 @@ public static class PlaceTests
         Refused("Its largest under its smallest", With(well with { Largest = 6 }), "a lobe at least");
         Refused("A step under 0", With(well with { Step = -1 }), "a lobe at least");
         Refused("Three doors", With(well with { Doors = 3 }), "one door or two");
-        Refused("Lobes that would part", With(well with { Step = 14 }), "may part or pinch");
+        Refused("Lobes that would part", With(well with { Smallest = 12, Largest = 13, Step = 22 }), "may part or pinch");
         Refused("No bands", With(well with { Bands = [] }), "has bands");
         Refused("A band 0 deep that is not the last", With(well with { Bands = [new('m', 0), new('w', 0)] }), "at least a tile deep");
         Refused("A last band with a depth", With(well with { Bands = [new('m', 2), new('w', 3)] }), "at least a tile deep");
@@ -520,7 +521,7 @@ public static class PlaceTests
         Refused("Strewn on no band", With(well with { Strewn = [new() { Letter = 'x', On = 'z', OneIn = 3 }] }), "no band of it");
         Refused("Strewn with no object", With(well with { Strewn = [new() { Letter = 'a', On = 'a', OneIn = 3 }] }), "not an object on its band's own ground");
         Refused("Strewn on another band's ground", With(well with { Strewn = [new() { Letter = 'q', On = 'a', OneIn = 3 }] }), "not an object on its band's own ground");
-        Refused("A count with its most under its least", With(well with { Strewn = [new() { Letter = 'x', On = 'a', Least = 4, Most = 2 }] }), "from its least to its most");
+        Refused("A count with its most under its least", With(well with { Strewn = [new() { Letter = 'x', On = 'n', Least = 4, Most = 2 }] }), "from its least to its most");
         // The sky of a place is whole: a bank of silt that is not under the sky, inside sky grass, is a moat.
         Refused("A skywell with silt for its bank", skywell with { Legend = [.. skywell.Legend, new() { Letter = 's', Ground = "silt" }, new() { Letter = 'i', Ground = "silt", Object = "reeds" }], Ringed = well with { Bands = [new('m', 2), new('a', 2), new('s', 1), new('w', 0)], Strewn = [] } }, "no moat");
         Check.That(StructureRules.Across(Structures.Named("meadow")!) <= Plots.Size - 2 * Plots.Reach, "A meadow fits a plot's room.");

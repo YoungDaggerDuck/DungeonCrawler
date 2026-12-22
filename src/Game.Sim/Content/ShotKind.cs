@@ -28,6 +28,12 @@ public sealed record ShotKind
     /// <summary>True if it goes on through a creature it has hit.</summary>
     public bool Pierces { get; init; }
 
+    /// <summary>
+    /// True if it comes back to the one who loosed it (decision 0114): half its life out, or at the first wall, it turns and
+    /// makes for them, and may hit on its way home what it hit on its way out.
+    /// </summary>
+    public bool Returns { get; init; }
+
     /// <summary>How many times it may turn off a wall or a creature before the next meeting ends it.</summary>
     public int Bounces { get; init; }
 }

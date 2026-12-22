@@ -43,6 +43,7 @@ Game.Client/Art/Terrain  ground and walls, painted from the world             Te
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
 Game.Client/Ui       the interface, drawn from one layout; it acts on input first  Layout.cs, Interface.cs, BagView.cs
 Game.Client/Audio    what is heard: the library, the music, the soundscape       SoundLibrary.cs, Music.cs, Soundscape.cs
+Game.Client/Life     what lives for the eye alone (birds), never saved       Flock.cs, Bird.cs, BirdKind.cs
 Game.Client/Input    what the interface did not take, turned into intents       Controls.cs (reads Ui's Taken)
 Game.Client/Program  the game without its window, the window, the command line  Playing.cs, App.cs, Ticker.cs
 ```
@@ -266,6 +267,39 @@ in a baked chunk is one quad, with the row's south edge as its base line (decisi
 come after the light, each tinted with the light where it stands, and are hidden where a wall is nearer.
 Shown by: `src/Game.Client/Rendering/WorldRenderer.cs`, `BakedChunk.cs`, `ArtTests.WhatStandsHasHardEdges`.
 
+### What stands may bring its ground, and the light casts its shadow
+
+A picture may carry a `Ground`, what lies under it (earth broken round its foot), and a `Cast`, the shadow the light casts
+from its own pixels by one rule (`ObjectArt.Cast`). Both share the picture's corner and are drawn in pass 2 on the ground,
+every ground before every shadow, so nothing of a shadow is ever drawn into a picture. A picture chosen from a mock-up is
+exported as code (rows of letters and a palette, a picture's and a ground's) and never edited by hand.
+Shown by: `src/Game.Client/Art/ObjectArt.Foliage.cs`, `ObjectArt.Cast.cs`, `tools/mockups/export_foliage.py`,
+`MeadowArtTests.TheSmallThingsAreTheOnesTheOwnerChose`.
+
+### What the player is seen doing is read, never told
+
+The figure's picture is chosen each frame from what the session already holds (`Scene.Player.cs`): how far through a stride the
+player is, how long ago the last use was, what is held. The simulation is never asked to say "now the arm is up", and a
+moment of a blow is timed from the blow's own line in the table, so the picture and the harm land together.
+Shown by: `src/Game.Client/Rendering/Scene.Player.cs`, `Art/FigureArt.Walk.cs`, `Art/FigureArt.Blows.cs`, `tests/Game/FigureTests.cs`.
+
+### What joins has its picture by its neighbours
+
+A fence's picture is chosen by a small number worked out from the tiles round it as its chunk is baked (`FenceShape`, 256 of
+them), kept with what stands there (`StandingTile.Shape`), and drawn once from parts exported as code. The simulation knows
+only that it joins (`TileKind.Joins`). It reads two tiles out and no further, as every picture of the terrain, so the
+repainting after a change covers it. What a run casts is painted into the ground as one shadow, never by each piece.
+Shown by: `src/Game.Client/Art/FenceShape.cs`, `ObjectArt.Fences.cs`, `Art/Terrain/TerrainPainter.Fences.cs`,
+`tests/Game/BuildKitTests.cs`.
+
+### What is laid over the ground is a layer, not a ground
+
+A floor is a tile of a layer of its own (`TileLayer.Floor`), so whatever reads the ground (the sky, footing, how a place is
+felt) reads it as it was, and taking the floor up needs no memory of what lay there. A layer added is empty in every old
+save, and an empty layer adds nothing to a chunk's hash, so no golden world moves.
+Shown by: `src/Game.Sim/Worlds/Chunk.cs`, `src/Game.Sim/Sim/Building.cs`, `Digging.cs`,
+`src/Game.Client/Art/Terrain/TerrainPainter.Floors.cs`.
+
 ### Light is worked out from the tiles each frame
 
 A source's light is a stamp; the frame's light is the stamps added up and bounced, then made into a fine grid of
@@ -277,7 +311,7 @@ stored except a still source's stamp, which is dropped when a tile changes insid
 a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place. The day is
 no stamp: ground open to the sky takes it by its depth under the opening, read from the tiles each frame
 (`LightField.AddDaylight`, `Daylight.cs`), and falls off round it, both by a chamfer in whole thirds of a tile so that
-it is round; the field begins a margin past what can show (a tile for the blend, three for the bounce), so a tile's light is the same in any view. A distance that
+it is round; the field begins a margin past what can show (two tiles for the top of a built wall, three for the bounce), so a tile's light is the same in any view. A distance that
 must be round in whole numbers is a chamfer of 3 and 4 (the light, and a ringed place's bands, `Gen/Forms/Ringed.cs`). Where the sky opens, rays stand on its north rim: listed by the baker
 as lights are (`BakedChunk.Rays`), drawn as halos are.
 Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `Daylight.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`, `DaylightTests.cs`.
@@ -773,6 +807,11 @@ is a field of its kind, heard the same way: once a wait by its id, kept nowhere 
 Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`, `Ambience.cs`,
 `src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, `CritterArtTests.cs`, decisions
 0042, 0074 and 0075.
+
+What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`) and the leaves they shake (`Leaves`) read the tiles round the player, move
+by the game's clock with a random source of their own, and are drawn as movers; nothing of them is saved or hashed, and
+the world plays out the same with them or without them. Shown by: `src/Game.Client/Life/`, `tests/Game/BirdTests.cs`,
+decisions 0101 and 0102.
 
 ### A song is text, checked as it loads, played as it goes
 

@@ -18,6 +18,7 @@
 using Engine;
 using Engine.Graphics;
 using Game.Content;
+using Game.Worlds;
 
 namespace Game.Art;
 
@@ -61,29 +62,6 @@ public static partial class ObjectArt
         Sprites.Stamp(colour, flame, pal, 0, 0);
         Sprites.Stamp(glow, flame, pal, 0, 0);
         return new Picture(colour, 3, colour.Height + 3, glow) { ShadowWidth = 9 };
-    }
-
-    /// <summary>A length of fence: a post and two rails that run on into the tiles either side. It is low.</summary>
-    public static Picture Fence()
-    {
-        Rgba[] w = Palette.Wood;
-        var pal = new Pal { { 'b', w[1] }, { 'B', w[2] }, { 'l', w[3] }, { 'L', w[4] }, { 'G', w[5] } };
-        string[] rows =
-        [
-            "......bGLb......",
-            "......bLlb......",
-            "LLLLLLbLlbLLLLLL",
-            "llllllbLlbllllll",
-            "BBBBBBbBlbBBBBBB",
-            "......bBlb......",
-            "LLLLLLbLlbLLLLLL",
-            "llllllbLlbllllll",
-            "BBBBBBbBlbBBBBBB",
-            "......bBlb......",
-            "......bBBb......",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 8, colour.Height + 3);
     }
 
     /// <summary>
@@ -242,28 +220,14 @@ public static partial class ObjectArt
         return new Picture(colour, colour.Width / 2, colour.Height + 3) { ShadowWidth = 10 };
     }
 
-    /// <summary>A workbench: a top of planks with a stone on it, an apron and four legs. It stops feet, like a fence.</summary>
+    /// <summary>
+    /// A workbench, seen as a wall is (decision 0115): a top of planks with a stone on it over its front, an apron and two legs.
+    /// It stops feet, like a fence. The item is the same picture (ItemArt).
+    /// </summary>
     public static Picture Workbench()
     {
-        Rgba[] w = Palette.Wood, s = Palette.Stone;
-        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 's', s[1] }, { 't', s[2] }, { 'T', s[3] } };
-        string[] rows =
-        [
-            "...tTt..........",
-            "..tTTTs.........",
-            "hhsTTsshhhhhhhhd",
-            "lllssslllllmlllm",
-            "hhhhhmhhhhhhmhhm",
-            "lllllmllllllmllm",
-            "mmmmmmmmmmmmmmmd",
-            "dmmmmmmmmmmmmmdd",
-            "dmd.........dmd.",
-            "dmd.........dmd.",
-            "dmd.........dmd.",
-            "dd..........dd..",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 8, colour.Height + 2) { ShadowWidth = 14 };
+        PixelCanvas colour = ItemArt.Workbench();
+        return new Picture(colour, 8, colour.Height) { ShadowWidth = 16 };
     }
 
     /// <summary>
@@ -372,7 +336,8 @@ public static partial class ObjectArt
     static Picture Design(ushort kind, int design, int frame) => kind switch
     {
         Tiles.Torch => Torch(frame),
-        Tiles.Fence => Fence(),
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
+        _ when IsDoor(kind) => DoorPicture(kind, design),
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
@@ -389,24 +354,29 @@ public static partial class ObjectArt
         Tiles.BareTree => BareTree(design),
         Tiles.Reeds => Reeds(),
         Tiles.PaleLily => PaleLily(),
-        Tiles.Greatfern => Greatfern(frame),
-        Tiles.LeafTree => LeafTree(design, frame),
+        Tiles.Greatfern => DrawnPalm(design),
+        Tiles.LeafTree => DrawnLeafTree(design),
         Tiles.Bush => Bush(design),
         Tiles.Boulder => Boulder(design),
         Tiles.TallGrass => TallGrass(design),
+        Tiles.SeedGrass => SeedGrass(design),
+        Tiles.Pampas => Pampas(design),
+        Tiles.Foxtails => Foxtails(design),
+        Tiles.Sedge => Sedge(design),
         Tiles.Fanleaf => Fanleaf(design),
-        Tiles.Birch => Birch(design, frame, false),
-        Tiles.GoldenBirch => Birch(design, frame, true),
+        Tiles.Birch => DrawnBirch(design, false),
+        Tiles.GoldenBirch => DrawnBirch(design, true),
         Tiles.Spruce => Spruce(design, frame),
         Tiles.YoungTree => YoungTree(design, frame),
         Tiles.YoungSpruce => YoungSpruce(design, frame),
         Tiles.TreeStump => TreeStump(design),
-        Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast or Tiles.LogShortWest or Tiles.LogShortEast => LogPiece(kind, design),
+        Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogPiece(kind, design),
+        Tiles.LogShortWest or Tiles.LogShortEast => ShortLogPiece(kind, design),
         Tiles.Fern => Fern(design),
         Tiles.Pebbles => Pebbles(design),
         Tiles.Mushrooms => Mushrooms(design),
         Tiles.LeafClump => LeafClump(design),
-        Tiles.CutGrass => CutGrass(),
+        Tiles.CutGrass or Tiles.CutSeedGrass or Tiles.CutPampas or Tiles.CutFoxtails or Tiles.CutSedge => CutGrass(),
         Tiles.CutFern => CutFern(),
         Tiles.CutBush => CutBush(),
         Tiles.MushroomSpawn => MushroomSpawn(),
@@ -457,13 +427,13 @@ public static partial class ObjectArt
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree or Tiles.Greatfern or Tiles.LeafTree or Tiles.Birch or Tiles.GoldenBirch
+    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree
         or Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
     {
-        Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesigns,
+        Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesignsOf(kind),
         Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerDesigns,
         Tiles.BlueSpikes => BlueSpikesDesigns,
         Tiles.LilyPads => LilyPadsDesigns,
@@ -472,19 +442,23 @@ public static partial class ObjectArt
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogDesigns,
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogDesigns,
         Tiles.BlossomTree or Tiles.BareTree => TreeDesigns,
-        Tiles.LeafTree => LeafTreeDesigns,
-        Tiles.Birch or Tiles.GoldenBirch => BirchDesigns,
+        Tiles.LeafTree => BroadleafDesigns,
+        Tiles.Birch => DrawnBirchDesigns,
+        Tiles.GoldenBirch => GoldenBirchDesigns,
+        Tiles.Greatfern => PalmDesigns,
         Tiles.Spruce => SpruceDesigns,
         Tiles.YoungTree => YoungTreeDesigns,
         Tiles.YoungSpruce => YoungSpruceDesigns,
         Tiles.Bush => BushDesigns,
         Tiles.Boulder => BoulderDesigns,
-        Tiles.TallGrass => TallGrassDesigns,
+        Tiles.TallGrass or Tiles.SeedGrass or Tiles.Pampas or Tiles.Foxtails or Tiles.Sedge => GrassDesigns(kind),
         Tiles.Fanleaf => FanleafDesigns,
         Tiles.Fern => FernDesigns,
         Tiles.Pebbles => PebblesDesigns,
         Tiles.Mushrooms => MushroomsDesigns,
         Tiles.LeafClump => LeafClumpDesigns,
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
+        _ when IsDoor(kind) => DoorShape.Count,
         _ => 1,
     };
 
@@ -502,6 +476,13 @@ public static partial class ObjectArt
         && (Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 || Array.IndexOf(Tiles.StemKinds, kind) >= 0));
 
     /// <summary>
+    /// For a kind whose picture is chosen by what is round it, a fence or a door: the number of that picture, read from the world as
+    /// its chunk is baked. 0 for any other.
+    /// </summary>
+    public static int ShapeAt(World world, ushort kind, int x, int y) =>
+        Joins(kind) ? FenceShape.At(world, kind, x, y).Number : IsDoor(kind) ? DoorShape.At(world, x, y).Number : 0;
+
+    /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by
     /// another bit. A kind strewn side by side takes it from the half of the list that goes with its square of the
     /// chessboard, so two side by side never match; one never side by side (a tree) takes it from all its designs, each
@@ -509,10 +490,13 @@ public static partial class ObjectArt
     /// </summary>
     public static int PictureAt(ushort kind, int x, int y, int frame)
     {
+        if (Joins(kind) || IsDoor(kind)) return 0; // chosen by its neighbours (ShapeAt): alone, a fence is a post
         int designs = Designs(kind), design = 0, mirror = 0;
         // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
-        if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
+        if (kind is Tiles.LeafTree or Tiles.Birch) design = DrawnTreeDesignAt(kind, x, y);
+        else if (kind == Tiles.Boulder) design = BoulderDesignAt(x, y);
+        else if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
         else if (designs > 1)
         {
             int half = (x + y) & 1, choices = (designs + 1 - half) / 2;

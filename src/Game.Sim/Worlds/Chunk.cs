@@ -19,7 +19,7 @@ public sealed class Chunk
     public const int Size = 16;
 
     public const int Area = Size * Size;
-    public const int Layers = 4;
+    public const int Layers = 5;
 
     /// <summary>The chunk's place, counted in chunks. Its first tile is (Cx · 16, Cy · 16).</summary>
     public int Cx { get; }
@@ -121,6 +121,8 @@ public sealed class Chunk
         {
             ushort[] layerTiles = tiles[layer];
             byte[] layerStates = states[layer];
+            // A chunk with no floor laid hashes as it did before there were floors (decision 0109).
+            if (layer == (int)TileLayer.Floor && !layerTiles.AsSpan().ContainsAnyExcept((ushort)0) && !layerStates.AsSpan().ContainsAnyExcept((byte)0)) continue;
             for (int i = 0; i < Area; i++) h = Mix(h, ((uint)layerTiles[i] << 8) | layerStates[i]);
         }
         if (timers is not { Count: > 0 }) return h;

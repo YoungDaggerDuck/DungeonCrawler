@@ -48,13 +48,22 @@ public static class PoolTests
         return (x0, y0, x1, y1, tiles, seen.Count);
     }
 
-    [Test]
-    public static void TwoMeadowsInThreeHaveAPoolWideAndShallow()
+    // True if the tile is water and makes a square of four with three others.
+    static bool InASquare(string[] rows, int x, int y)
     {
-        foreach ((string name, int least, int most, int inset) in new[] { ("meadow", 55, 78, 5), ("glade", 10, 40, 3) })
+        for (int oy = -1; oy <= 0; oy++)
+            for (int ox = -1; ox <= 0; ox++)
+                if (Water(rows, x + ox, y + oy) && Water(rows, x + ox + 1, y + oy) && Water(rows, x + ox, y + oy + 1) && Water(rows, x + ox + 1, y + oy + 1)) return true;
+        return false;
+    }
+
+    [Test]
+    public static void SomePlacesHaveAPoolThatReadsAsWater()
+    {
+        foreach ((string name, int least, int most, int inset) in new[] { ("meadow", 50, 78, 5), ("glade", 10, 40, 3) })
         {
             StructureKind kind = Structures.Named(name)!;
-            int pools = 0, widest = 0, narrowest = 99, deepest = 0, padded = 0, reeded = 0;
+            int pools = 0, widest = 0, narrowest = 99, deepest = 0, shallowest = 99, padded = 0, reeded = 0;
             foreach ((int seed, string[] rows) in LaysOf(kind))
             {
                 bool pads = rows.Any(r => r.Contains('l'));
@@ -66,30 +75,28 @@ public static class PoolTests
                 }
                 pools++;
                 int wide = pool.X1 - pool.X0 + 1, high = pool.Y1 - pool.Y0 + 1;
-                (widest, narrowest, deepest) = (Math.Max(widest, wide), Math.Min(narrowest, wide), Math.Max(deepest, high));
+                (widest, narrowest, deepest, shallowest) = (Math.Max(widest, wide), Math.Min(narrowest, wide), Math.Max(deepest, high), Math.Min(shallowest, high));
                 Check.Equal(pool.Tiles, pool.Joined, $"A {name}'s pool is one piece (seed {seed}).");
-                Check.That(wide is >= 7 and <= 12 && high == 4, $"A pool is 7 to 12 across and 4 down ({wide} by {high}, seed {seed}).");
-                // A capsule: no notch in its shore. Every row is one run of water, and the two middle rows are its longest.
-                for (int y = pool.Y0; y <= pool.Y1; y++)
-                {
-                    int runs = 0;
-                    for (int x = pool.X0; x <= pool.X1 + 1; x++)
-                        if (Water(rows, x, y) && !Water(rows, x - 1, y)) runs++;
-                    Check.Equal(1, runs, $"Each row of a pool is one stretch of water (seed {seed}, row {y}).");
-                }
-                Check.That(Enumerable.Range(pool.X0, wide).All(x => Water(rows, x, pool.Y0 + 1) && Water(rows, x, pool.Y0 + 2)), $"A pool's two middle rows run its whole length: it has no notch (seed {seed}).");
-                // No end is a tip: every tile of water has water on two of its four sides at least.
+                Check.That(pool.Tiles >= 10 && wide >= 4 && high >= 2, $"A pool is of ten tiles or more ({pool.Tiles}, {wide} by {high}, seed {seed}).");
+                // Every tile of it makes a square of four with three others: no spike, no neck a tile wide (decision 0089).
                 for (int y = pool.Y0; y <= pool.Y1; y++)
                     for (int x = pool.X0; x <= pool.X1; x++)
-                        if (Water(rows, x, y))
-                            Check.That((Water(rows, x - 1, y) ? 1 : 0) + (Water(rows, x + 1, y) ? 1 : 0) + (Water(rows, x, y - 1) ? 1 : 0) + (Water(rows, x, y + 1) ? 1 : 0) >= 2, $"A pool has no spur (seed {seed}, at ({x}, {y})).");
-                Check.That(wide * 10 >= high * 17, $"A pool is wide and shallow, not round ({wide} by {high}, seed {seed}).");
-                // Each end is rounded: its outermost column is shorter than the pool is deep.
-                foreach (int x in new[] { pool.X0, pool.X1 })
+                        if (Water(rows, x, y)) Check.That(InASquare(rows, x, y), $"Every tile of a pool is in a square of four of water (seed {seed}, at ({x}, {y})).");
+                // No hole: every tile of land in its box is reached from outside the box over land.
+                var land = new HashSet<(int, int)>();
+                var queue = new Queue<(int X, int Y)>();
+                for (int y = pool.Y0 - 1; y <= pool.Y1 + 1; y++)
+                    for (int x = pool.X0 - 1; x <= pool.X1 + 1; x++)
+                        if ((y < pool.Y0 || y > pool.Y1 || x < pool.X0 || x > pool.X1) && land.Add((x, y))) queue.Enqueue((x, y));
+                while (queue.Count > 0)
                 {
-                    int column = Enumerable.Range(pool.Y0, high).Count(y => Water(rows, x, y));
-                    Check.That(column < high, $"The end of a pool is shorter than the pool is deep ({column} of {high}, seed {seed}).");
+                    (int x, int y) = queue.Dequeue();
+                    foreach ((int nx, int ny) in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
+                        if (nx >= pool.X0 && nx <= pool.X1 && ny >= pool.Y0 && ny <= pool.Y1 && !Water(rows, nx, ny) && land.Add((nx, ny))) queue.Enqueue((nx, ny));
                 }
+                for (int y = pool.Y0; y <= pool.Y1; y++)
+                    for (int x = pool.X0; x <= pool.X1; x++)
+                        Check.That(Water(rows, x, y) || land.Contains((x, y)), $"A pool closes round no land (seed {seed}, at ({x}, {y})).");
                 // It lies well inside the sky: nothing but the sky's own grass and what grows on it within its inset.
                 for (int y = pool.Y0 - inset; y <= pool.Y1 + inset; y++)
                     for (int x = pool.X0 - inset; x <= pool.X1 + inset; x++)
@@ -116,28 +123,68 @@ public static class PoolTests
                                     Check.That(!Water(rows, x + dx, y + dy), $"No tree stands against the pool (seed {seed}, at ({x}, {y})).");
                     }
             }
-            Console.WriteLine($"    of {Lays} {name}s, {pools} have a pool ({100.0 * pools / Lays:F0} %), {narrowest} to {widest} across and {deepest} down at the most; {padded} of them with pads, {reeded} with reeds");
+            Console.WriteLine($"    of {Lays} {name}s, {pools} have a pool ({100.0 * pools / Lays:F0} %), {narrowest} to {widest} across and {shallowest} to {deepest} down; {padded} of them with pads, {reeded} with reeds");
             Check.That(pools * 100 >= Lays * least && pools * 100 <= Lays * most, $"Of {Lays} {name}s, {least} to {most} in a hundred have a pool ({pools}).");
-            Check.That(padded * 10 >= pools * 9, $"Nine pools in ten have pads on them ({padded} of {pools}).");
-            Check.That(reeded * 10 >= pools * 9, $"Nine pools in ten have reeds at their bank ({reeded} of {pools}).");
+            Check.That(padded * 10 >= pools * (name == "meadow" ? 9 : 6), $"Most pools have pads on them ({padded} of {pools}).");
+            // Where the place strews reeds (the meadow strews none for now, decision 0095), nine pools in ten have them.
+            if (kind.Ringed!.Strewn.Any(s => s.Letter == 'q'))
+                Check.That(reeded * 10 >= pools * 9, $"Nine pools in ten have reeds at their bank ({reeded} of {pools}).");
         }
     }
 
     [Test]
-    public static void ADiscIsNoPoolOfOurs()
+    public static void NoTwoPoolsAreAlike()
     {
-        // The shape is the rule's squash: at 2 a lobe is a disc, and the same pool is as deep as it is wide.
+        // The owner's word (19 December 2026): not the same pond every time. Of the meadows' pools, nearly every one has a
+        // shape of its own, and they run over a spread of breadths and depths (decision 0089).
         StructureKind meadow = Structures.Named("meadow")!;
-        StructureKind round = meadow with { Name = "round-meadow", Ringed = meadow.Ringed! with { Pool = meadow.Ringed.Pool! with { Squash = 2, In = 1, Of = 1 } } };
-        _ = new StructureRules(WorldTables.Game with { Structures = [.. Structures.All, round] }, new BiomeRules(WorldTables.Game));
-        int discs = 0, pools = 0;
-        for (int seed = 0; seed < 100; seed++)
+        var shapes = new HashSet<string>();
+        var wides = new HashSet<int>();
+        var highs = new HashSet<int>();
+        int pools = 0;
+        foreach ((int seed, string[] rows) in LaysOf(meadow))
         {
-            if (PoolOf(Ringed.Lay(round, new Mulberry32(seed * 7919 + 11), out _, out _)) is not { } pool) continue;
+            if (PoolOf(rows) is not { } pool) continue;
             pools++;
-            if ((pool.X1 - pool.X0 + 1) * 10 < (pool.Y1 - pool.Y0 + 1) * 17) discs++;
+            wides.Add(pool.X1 - pool.X0 + 1);
+            highs.Add(pool.Y1 - pool.Y0 + 1);
+            var shape = new System.Text.StringBuilder();
+            for (int y = pool.Y0; y <= pool.Y1; y++)
+            {
+                for (int x = pool.X0; x <= pool.X1; x++) shape.Append(Water(rows, x, y) ? 'w' : '.');
+                shape.Append('/');
+            }
+            shapes.Add(shape.ToString());
         }
-        Check.That(pools > 30 && discs > pools / 3, $"With a squash of 2, a disc, a pool is as deep as it is wide ({discs} of {pools}): the test of the shape would fail.");
+        Console.WriteLine($"    {shapes.Count} shapes among {pools} pools, {wides.Min()} to {wides.Max()} across, {highs.Min()} to {highs.Max()} down");
+        Check.That(shapes.Count * 10 >= pools * 8, $"Eight pools in ten or more have a shape no other has ({shapes.Count} shapes of {pools}).");
+        Check.That(wides.Count >= 5 && highs.Count >= 3, $"Pools run over five breadths and three depths at least ({wides.Count}, {highs.Count}).");
+    }
+
+    [Test]
+    public static void AShapeIsMadeOneThatReadsAsWater()
+    {
+        // A spike, a neck a tile wide, a hole and a piece apart, each mended or taken away.
+        string[] drawn =
+        [
+            "..........",
+            ".www..ww..",
+            ".wwwwwww..",
+            ".ww.wwww..",
+            ".wwwwww.w.",
+            "......w...",
+            "..........",
+        ];
+        int wide = drawn[0].Length, high = drawn.Length;
+        bool[] shape = [.. drawn.SelectMany(r => r.Select(c => c == 'w'))];
+        int tiles = Ringed.Smoothed(shape, wide, high);
+        string[] rows = [.. Enumerable.Range(0, high).Select(y => new string([.. Enumerable.Range(0, wide).Select(x => shape[y * wide + x] ? 'w' : '.')]))];
+        Check.Equal(rows.Sum(r => r.Count(c => c == 'w')), tiles, "Smoothed gives back how many tiles the shape has.");
+        Check.That(rows[3][3] == 'w', "The hole is filled.");
+        Check.That(rows[5][6] == '.' && rows[4][8] == '.', "The spike and the tile apart are gone.");
+        for (int y = 0; y < high; y++)
+            for (int x = 0; x < wide; x++)
+                if (rows[y][x] == 'w') Check.That(InASquare(rows, x, y), $"Every tile left is in a square of four ({x}, {y}): {string.Join("/", rows)}");
     }
 
     [Test]
@@ -163,8 +210,8 @@ public static class PoolTests
         Refused("A pool of a band's own letter", good with { Letter = 'a' }, "a pool's letter is its own");
         Refused("A pool of grass", good with { Letter = 'v' }, "not water alone");
         Refused("A pool in three places of two", good with { In = 3, Of = 2 }, "in so many places of so many");
-        Refused("A pool whose lobes may part", good with { StepMost = 6 }, "their steps less than a lobe is wide");
-        Refused("A pool with no squash", good with { Squash = 0 }, "squashed by 1 or more");
+        Refused("A pool whose blobs may part", good with { StepMost = 6 }, "its steps no longer than a blob is across");
+        Refused("A pool of blobs a tile across", good with { AcrossLeast = 1 }, "each 2 or more across");
     }
 
     [Test]

@@ -54,6 +54,7 @@ public static class TakingTests
         foreach (ushort tree in Trees)
         {
             string name = Tiles.Of(tree).Name;
+            ushort woodOf = Items.Named(Tiles.Of(tree).Drops)!.Id; // each tree its own wood (decision 0109)
             Check.Equal(-1, Strokes(tree, Items.None), $"A bare hand rings off a {name}.");
             int stone = Strokes(tree, Items.StonePick), wood = Strokes(tree, Items.WoodPick);
             Check.That(stone is >= 4 and <= 6 && wood is >= 14 and <= 20, $"A stone pick fells a {name} in about five strokes and a wooden one in about seventeen ({stone} and {wood}).");
@@ -63,8 +64,8 @@ public static class TakingTests
             Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) != tree, 10), $"Held on a {name}, a stone pick fells it.");
             Check.Equal(Tiles.TreeStump, ObjectAt(play, 4, 1), $"A felled {name} leaves its stump.");
             play.Use(false);
-            Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Wood) > 0 && play.Session.Drops.All.Count == 0, 4), $"The wood a {name} gave fell at the feller's feet and is taken up.");
-            int got = play.Player.Bag.CountOf(Items.Wood);
+            Check.That(play.StepUntil(() => play.Player.Bag.CountOf(woodOf) > 0 && play.Session.Drops.All.Count == 0, 4), $"The wood a {name} gave fell at the feller's feet and is taken up.");
+            int got = play.Player.Bag.CountOf(woodOf);
             TileKind kind = Tiles.Of(tree);
             Check.That(got >= kind.DropCount && got <= kind.DropsUpTo, $"A {name} gives {kind.DropCount} to {kind.DropsUpTo} wood ({got}).");
 
@@ -160,7 +161,9 @@ public static class TakingTests
         // leave their spawn, which fruits in six to ten. All are walked through, cut or whole.
         (ushort Thing, ushort Left, ushort Gives, int After, int Within)[] lines =
         [
-            (Tiles.TallGrass, Tiles.CutGrass, Items.None, 3, 6),
+            (Tiles.TallGrass, Tiles.CutGrass, Items.None, 3, 6), (Tiles.SeedGrass, Tiles.CutSeedGrass, Items.None, 3, 6),
+            (Tiles.Pampas, Tiles.CutPampas, Items.None, 3, 6), (Tiles.Foxtails, Tiles.CutFoxtails, Items.None, 3, 6),
+            (Tiles.Sedge, Tiles.CutSedge, Items.None, 3, 6),
             (Tiles.Fern, Tiles.CutFern, Items.None, 3, 6),
             (Tiles.Mushrooms, Tiles.MushroomSpawn, Items.Mushroom, 6, 10),
             (Tiles.AmberCaps, Tiles.AmberSpawn, Items.Mushroom, 6, 10),
@@ -218,7 +221,7 @@ public static class TakingTests
             string name = Tiles.Of(flowers).Name;
             Check.Equal(Tiles.Of(stems).Name, Tiles.Of(flowers).Leaves, $"{name} leave stems of their own kind.");
             Check.That(!Tiles.Of(flowers).Blocks && !Tiles.Of(stems).Blocks && Tiles.Of(stems).Flat, $"{name} and their stems are walked through, and the stems lie flat.");
-            Check.Equal(flowers != Tiles.BlueSpikes, Tiles.Of(flowers).Flat, "Flowers lie flat, but for blue spikes, which stand.");
+            Check.That(!Tiles.Of(flowers).Flat, "Flowers stand, as blue spikes do (decision 0091).");
             Check.Equal(1, Strokes(flowers, Items.None), $"A bare hand picks {name} at a stroke.");
             Play play = Before(flowers, Items.None).Use();
             Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) == stems, 4), $"{name} picked leave their stems.");
@@ -252,8 +255,9 @@ public static class TakingTests
         Check.That(leaves.Use(false).Step(1).Session.Drops.All.Count == 0, "It gives nothing.");
         foreach (string name in new[] { "pebbles", "leaf-clump" })
             Check.That(Growths.All.All(g => g.Becomes != name), $"No timer brings {name} back.");
-        foreach (ushort flat in new[] { Tiles.Pebbles, Tiles.LeafClump, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn })
+        foreach (ushort flat in new[] { Tiles.LeafClump, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.MushroomSpawn })
             Check.That(Tiles.Of(flat).Flat && !Tiles.Of(flat).Blocks, $"{Tiles.Of(flat).Name} lies flat and stops nothing.");
+        Check.That(!Tiles.Of(Tiles.Pebbles).Flat && !Tiles.Of(Tiles.Pebbles).Blocks, "Pebbles stand in the turf (decision 0091) and stop nothing.");
     }
 
     [Test]

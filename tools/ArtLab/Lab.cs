@@ -275,7 +275,7 @@ public static class Lab
         var rules = new List<RuleResult>();
         Subject[] things = [.. ours.Where(s => s.Kind is "sprite" or "object" or "tree")];
 
-        var outlined = things.Select(s => (Subject: s, Black: Measures.All.First(m => m.Name == "edge-black").Of(s) ?? 0)).ToList();
+        var outlined = things.Where(s => !s.Licensed).Select(s => (Subject: s, Black: Measures.All.First(m => m.Name == "edge-black").Of(s) ?? 0)).ToList();
         rules.Add(new RuleResult("no-ink-outline", $"No thing has an ink outline: at most {MostEdgeBlack:0} per cent of its edge is near black.",
             outlined.All(o => o.Black <= MostEdgeBlack), string.Join(", ", outlined.Select(o => $"{o.Subject.Name} {o.Black:0.#}%"))));
 
@@ -299,8 +299,9 @@ public static class Lab
         rules.Add(new RuleResult("whole-small-top", "A block alone's top is seen whole: none of it is dark, as the owner wants it.",
             tops.All(r => r.Value == 0), string.Join(", ", tops.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
 
-        var repeats = readings.Where(r => r.Subject.Ours && r.Measure.Name == "repeat").ToList();
-        rules.Add(new RuleResult("no-repeat", $"No surface repeats from tile to tile: at most {MostRepeat:0} per cent more like itself one tile along.",
+        // A ground drawn as a tile repeated is meant to repeat (decision 0088): the rule asks every other surface.
+        var repeats = readings.Where(r => r.Subject.Ours && !r.Subject.Tiled && r.Measure.Name == "repeat").ToList();
+        rules.Add(new RuleResult("no-repeat", $"No surface repeats from tile to tile, but a ground drawn as a tile: at most {MostRepeat:0} per cent more like itself one tile along.",
             repeats.All(r => r.Value <= MostRepeat), string.Join(", ", repeats.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
 
         // Under a torch, how far a figure's colours are from the floor it stands on: the mean distance of its

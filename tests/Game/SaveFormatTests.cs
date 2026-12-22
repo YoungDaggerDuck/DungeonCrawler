@@ -67,7 +67,7 @@ public static class SaveFormatTests
         Array.Fill(rock.Tiles(TileLayer.Ground), Tiles.Named("stone-floor")?.Id ?? (ushort)1);
         Array.Fill(rock.Tiles(TileLayer.Wall), Tiles.Named("stone-wall")!.Id);
         byte[] packed = ChunkRecord.Pack(rock, []);
-        Check.That(packed.Length <= 24, $"A chunk of rock packs into a few runs: {packed.Length} bytes for {Chunk.Layers * Chunk.Area} tiles, its timers (none) and what stands in it (nothing) a byte each.");
+        Check.That(packed.Length <= 30, $"A chunk of rock packs into a few runs: {packed.Length} bytes for {Chunk.Layers * Chunk.Area} tiles, its timers (none) and what stands in it (nothing) a byte each.");
         Check.That(Same(rock, ChunkRecord.Unpack(packed, 3, 4, RegionNames.Today, out byte[] none)) && none.Length == 0, "And comes back as it was, with nothing kept with it.");
 
         foreach (int cut in new[] { 0, 1, 5, packed.Length - 1 })

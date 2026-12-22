@@ -10,6 +10,7 @@
 // no window.
 
 using Engine;
+using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
 using Game.Worlds;
@@ -45,6 +46,7 @@ public static class ChunkBaker
         baked.Objects.Clear();
         baked.Lights.Clear();
         baked.Rays.Clear();
+        baked.ClearWater.Clear();
         Chunk? chunk = world.GetChunk(baked.Cx, baked.Cy);
         if (chunk != null)
         {
@@ -59,13 +61,18 @@ public static class ChunkBaker
                     // in this one (Reach), so the list is never stale.
                     if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y))
                         baked.Rays.Add((x, y));
+                    // Clear water, for the light moving on it (Ripples). Its edges read the tiles round it, a change to which
+                    // marks this chunk out of date (Reach).
+                    if (walls[at] == Tiles.None && ground[at] != Tiles.None && TerrainLooks.Ground(ground[at]).Water?.Clear != null)
+                        baked.ClearWater.Add((x, y, TerrainPainter.Edges(world, x, y)));
                     ushort obj = objects[at];
                     if (obj == Tiles.None) continue;
                     // A light is listed whether it stands or lies flat (a pale lily, decision 0076); one that lies flat was
                     // painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
                     if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
-                    if (Tiles.Of(obj).Flat) continue;
-                    baked.Objects.Add(new StandingTile(x, y, obj));
+                    // (but for the picture of a flat kind that stands all the same: the lotus, decision 0100)
+                    if (Tiles.Of(obj).Flat && !ObjectArt.Stands(obj, ObjectArt.PictureAt(obj, x, y, 0))) continue;
+                    baked.Objects.Add(new StandingTile(x, y, obj, ObjectArt.ShapeAt(world, obj, x, y)));
                 }
             }
         }

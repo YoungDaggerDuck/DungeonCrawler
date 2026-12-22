@@ -1,14 +1,18 @@
 # Reference pictures
 
-The twenty-seven pictures here are what the game's art is studied and measured against. The owner supplied
+The thirty-five pictures here are what the game's art is studied and measured against. The owner supplied
 twenty-five on 10 December 2026, nineteen first and then six of walls, and asked for them to be kept in the
-repository; and on 17 December 2026 two of their own.
+repository; on 17 December 2026 two of their own; and on 18 December 2026 five more (28 to 32) for the return to
+tiles (milestone 18, decision 0088): ground as a tile repeated with little variance, one thing to a tile, and a pond
+sunk into the ground as a hole. 28 to 31 are another game's screenshots. On 19 December 2026 the owner said 32, the
+pond, is their own (now `owner/32-pond.jpg`), and gave their own sheet of tile styles (`owner/33-tile-styles.jpg`) and
+two pictures of grass (34, another game's floor close up, and 35, from where is not known).
 
 **All but the group `owner` are other people's work**: screenshots of games, and preview sheets and sprites from art
 packs. The owner states that each is from a public source or that they hold the licence for it. Their rights stay with
 their makers, and nothing this repository says about its own code or art applies to them.
 
-**The two pictures in `owner/` are the owner's own art**: their drafts of how a meadow is to look, the first for its
+**The pictures in `owner/` are the owner's own art** (32 and 33 too, since 19 December 2026): their drafts of how a meadow is to look, the first for its
 overall look and the second for its colouring and its pond. The owner's words: "You can get VERY close to this look,
 as it is my art - almost copy some places but adapt to the game." So these two, and only these two, may be followed
 closely (`"mayBeFollowedClosely": true` in `references.json`; decision 0077). Where they and an older reference
@@ -37,7 +41,7 @@ How they are used:
 | Group | What it is for | Pictures |
 |---|---|---|
 | `cohesive/` | Whole scenes: how terrain, things, figures, light and dark sit together on one screen. | 01 to 08 |
-| `terrain/` | Ground, walls and what grows. The cohesive scenes are also measured for terrain, by named parts. | 09 to 11, and 20 to 25: walls as blocks (`docs/art/walls.md`) |
+| `terrain/` | Ground, walls and what grows. The cohesive scenes are also measured for terrain, by named parts. | 09 to 11; 20 to 25: walls as blocks (`docs/art/walls.md`); 28 to 32: the return to tiles |
 | `creatures/` | Figures and creatures: proportions, shading, facings and movement. | 12 to 19 |
 | `owner/` | The owner's own art: how a meadow is to look. It may be followed closely. | 26 and 27 |
 | (interface) | No folder of its own: the interface's proportions, from the pictures that show one. Only proportions are kept; the interface is our own design (decision 0032). Its parts are cut from 01. | 01, 08, 20, 22 and 23 |

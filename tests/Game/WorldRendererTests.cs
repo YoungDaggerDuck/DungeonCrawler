@@ -167,8 +167,9 @@ public static class WorldRendererTests
         // ground, and the natural places' grounds, waters, turfrock and trees, which sway by the clock, are changed too.
         ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.RimstoneGround, Tiles.Loam, Tiles.Ash,
             Tiles.Grass, Tiles.SkyGrass, Tiles.SkyPetalfall, Tiles.Silt, Tiles.SkySilt, Tiles.StillWater, Tiles.SpringWater];
-        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.DeeprockWall, Tiles.TurfrockWall];
-        ushort[] objects = [Tiles.None, Tiles.None, Tiles.Torch, Tiles.Fence, Tiles.Workbench, Tiles.Roots, Tiles.LooseStones,
+        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.DeeprockWall, Tiles.TurfrockWall, Tiles.CastleWall, Tiles.TimberWall];
+        ushort[] floors = [Tiles.None, Tiles.OakFloor, Tiles.PalmFloor, Tiles.CherryFloor, Tiles.PineFloor];
+        ushort[] objects = [Tiles.None, Tiles.None, Tiles.Torch, Tiles.Fence, Tiles.Fence, Tiles.PicketFence, Tiles.WattleFence, Tiles.OakDoor, Tiles.CastleDoorOpen, Tiles.Workbench, Tiles.Roots, Tiles.LooseStones,
             Tiles.Flowers, Tiles.FlowerStems, Tiles.BlossomTree, Tiles.BareTree, Tiles.Reeds, Tiles.PaleLily, Tiles.Greatfern];
 
         using var kept = new WorldRenderer(world, renderer, art);
@@ -176,13 +177,17 @@ public static class WorldRendererTests
 
         for (int round = 0; round < 6; round++)
         {
+            // A stretch of fences and floors that every round changes at its places: each reads the tiles round it.
+            for (int i = 0; i < 24; i++)
+                world.SetTile(i % 3 == 0 ? TileLayer.Floor : TileLayer.Object, 2 + random.Below(9), 2 + random.Below(6), i % 3 == 0 ? floors[random.Below(floors.Length)] : objects[random.Below(7)]);
             for (int i = 0; i < 40; i++)
             {
                 int x = -16 + random.Below(48), y = -16 + random.Below(48);
-                switch (random.Below(3))
+                switch (random.Below(4))
                 {
                     case 0: world.SetTile(TileLayer.Ground, x, y, grounds[random.Below(grounds.Length)]); break;
                     case 1: world.SetTile(TileLayer.Wall, x, y, walls[random.Below(walls.Length)]); break;
+                    case 2: world.SetTile(TileLayer.Floor, x, y, floors[random.Below(floors.Length)]); break;
                     default: world.SetTile(TileLayer.Object, x, y, objects[random.Below(objects.Length)]); break;
                 }
             }
@@ -486,24 +491,24 @@ public static class WorldRendererTests
     [GpuTest]
     public static void ATreeAtTheScreensEdgeDoesNotPop(Renderer2D renderer)
     {
-        // A broad tree is four tiles across (decision 0078): its crown reaches two tiles and more from its trunk. One
-        // whose trunk stands two tiles off the left of the view, or the right, still shows its crown in the view: what
-        // stands is gathered WorldRenderer.SideMargin tiles past the view either side. With a margin of one the crown is
-        // not there until the trunk's tile is, and pops in as the player walks.
+        // A broadleaf is three tiles across (decision 0090): its crown reaches a tile and a half from its trunk. One whose
+        // trunk stands a tile off the left of the view, or the right, still shows its crown in the view: what stands is
+        // gathered WorldRenderer.SideMargin tiles past the view either side. With no margin the crown is not there until
+        // the trunk's tile is, and pops in as the player walks.
         var art = new ArtLibrary();
         var rows = new string[12];
         for (int y = 0; y < rows.Length; y++) rows[y] = new string('^', 20);
         World world = new TextMap(rows).ToWorld();
-        world.SetTile(TileLayer.Object, 6, 8, Tiles.LeafTree);
-        world.SetTile(TileLayer.Object, 13, 8, Tiles.LeafTree);
+        world.SetTile(TileLayer.Object, 7, 8, Tiles.LeafTree);
+        world.SetTile(TileLayer.Object, 12, 8, Tiles.LeafTree);
         using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false };
         PixelCanvas whole = Render(renderer, worldRenderer, new View(20 * TS, 12 * TS, 1, 0, 0));
-        // The view between the two trunks: its first tile the second past the first trunk's, its last the second before the other's.
+        // The view between the two trunks: its first tile the one past the first trunk's, its last the one before the other's.
         int left = 8 * TS, wide = 4 * TS;
         PixelCanvas between = Render(renderer, worldRenderer, new View(wide, 12 * TS, 1, left, 0));
         Repo.SaveShot("meadow/tree-at-the-edge.png", Pixels.Enlarged(Pixels.Row(4, whole, between), 2));
-        world.SetTile(TileLayer.Object, 6, 8, Tiles.None);
-        world.SetTile(TileLayer.Object, 13, 8, Tiles.None);
+        world.SetTile(TileLayer.Object, 7, 8, Tiles.None);
+        world.SetTile(TileLayer.Object, 12, 8, Tiles.None);
         PixelCanvas bare = Render(renderer, worldRenderer, new View(wide, 12 * TS, 1, left, 0));
         int crown = 0;
         for (int y = 0; y < between.Height; y++)
@@ -512,7 +517,7 @@ public static class WorldRendererTests
                 Check.That(between.GetPacked(x, y) == whole.GetPacked(left + x, y), $"The view between two trees shows at ({x}, {y}) what the whole view shows there.");
                 if (between.GetPacked(x, y) != bare.GetPacked(x, y)) crown++;
             }
-        Check.That(crown > 300, $"The crowns of trees whose trunks stand two tiles off either side reach into the view ({crown} pixels).");
+        Check.That(crown > 300, $"The crowns of trees whose trunks stand a tile off either side reach into the view ({crown} pixels).");
         Check.That(WorldRenderer.SideMargin * TS >= ObjectArt.BroadWidth / 2, "The side margin is as wide as half the broadest picture that stands.");
     }
 
@@ -535,7 +540,8 @@ public static class WorldRendererTests
         Check.That(apart, "Two trees side by side sway out of step.");
 
         // Every frame of every design: the same trunk under its crown, the crown a pixel across from frame to frame.
-        ushort[] thatSway = [Tiles.BlossomTree, Tiles.LeafTree, Tiles.Greatfern];
+        // (The meadow's broadleaf and birch and the skywell's palms are the owner's own and stand still: decisions 0090, 0103.)
+        ushort[] thatSway = [Tiles.BlossomTree];
         int sheetWide = 4 + thatSway.Sum(k => ObjectArt.Designs(k) * (ObjectArt.Paint(k, 0).Width + 4));
         int rowHigh = thatSway.Max(k => ObjectArt.Paint(k, 0).Height) + 4;
         var sheet = new PixelCanvas(sheetWide, rowHigh * (ObjectArt.SwayFrames + 1) + 4);
@@ -579,9 +585,9 @@ public static class WorldRendererTests
             at += p.Width + 4;
         }
         Repo.SaveShot("places/standing.png", Pixels.Enlarged(row, 4));
-        Picture fern = ObjectArt.Paint(Tiles.Greatfern, 1);
-        Check.That(fern.Height >= 1.5 * art.Figure(FigureLook.Player, Facing.Front).Height && fern.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 2,
-            $"The greatfern stands a figure and a half high and over the reeds ({fern.Width} by {fern.Height}).");
+        Picture palm = ObjectArt.Paint(Tiles.Greatfern, 0);
+        Check.That(palm.Height >= 1.5 * art.Figure(FigureLook.Player, Facing.Front).Height && palm.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 2,
+            $"The palm stands a figure and a half high and over the reeds ({palm.Width} by {palm.Height}).");
 
         // In the renderer, a crown swaying paints no chunk again; held still, the picture never changes.
         World world = Grove();

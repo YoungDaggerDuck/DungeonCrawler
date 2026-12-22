@@ -201,8 +201,8 @@ public static class CommandTests
         string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
         Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
-        Check.Equal("/spawn mossback, /spawn motewing", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find mossback, /find motewing, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mossdeep", Completed("/find mo"),
+        Check.Equal("/spawn mossback, /spawn motewing, /spawn moss-slime", Completed("/spawn mo"), "After /spawn, only creatures.");
+        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
         Check.Equal("/go start", Completed("/go st"), "And the start.");
@@ -440,7 +440,7 @@ public static class CommandTests
             rows[y] = new string([.. Enumerable.Range(0, 48).Select(x => (x, y) == (24, 24) ? '@' : (x, y) == (0, 0) ? 'g' : 'j')]);
         var play = new Play(new TextMap(rows));
         uint random = play.Session.Random.State;
-        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Mossback.", play.Command("/felt").Text,
+        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Mossback, Moss slime, Puddle slime, Bone slime.", play.Command("/felt").Text,
             "/felt says the biome felt where the player stands, its score against what it needs, the tiles counted, and what could come.");
         Check.Equal(random, play.Session.Random.State, "It draws no chance.");
         Check.Equal(NoteKind.Refused, play.Command("/felt here").Kind, "/felt takes nothing after it.");

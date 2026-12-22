@@ -75,9 +75,14 @@ public static class TerrainLooks
             // Bright and clear, the sky lying in it: a deeper body with broad pale reaches, and more glints.
             Tones = [Rgba.Hex("#1f8a93"), Rgba.Hex("#2a979d"), Rgba.Hex("#35a3a7"), Rgba.Hex("#41aeb0")],
             Edge = Rgba.Hex("#1b7a85"), Shadow = Rgba.Hex("#17606e"), DeepShadow = Rgba.Hex("#154c5c"),
-            Grain = 70, Patches = 190, PatchShift = 5, DecalTiles = 120,
-            Decals = WaterDecals(Palette.Spring[4], Palette.Spring[5]),
-            Water = new WaterLook { Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14 },
+            Grain = 70, Patches = 190, PatchShift = 5,
+            // On top of the skywell's sand (decision 0106): a pale rim where they meet, no cut under a north bank. Clear, its
+            // shore its tiles with their corners rounded as a block's are (decision 0108, the owner's A3).
+            Water = new WaterLook
+            {
+                Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14, Rim = Rgba.Hex("#a6e8ee"),
+                Round = true, RoundReach = 0.9, Clear = SpringClear(),
+            },
         },
         [Tiles.PoolWater] = new GroundLook
         {
@@ -93,7 +98,22 @@ public static class TerrainLooks
                 // its reflection, then its body, with no strokes of light; under a north bank a soft bank of earth with no
                 // stones in it. Its shore is drawn round (Round), and the grass's blades reach over it.
                 Line = Rgba.Hex("#2d6862"), Shallow = Rgba.Hex("#2f6e6c"), Deep = Palette.Pool[0], DeepFrom = 11,
-                Cut = Palette.Bank, Round = true,
+                Cut = Palette.Bank,
+                // Sunk into the ground as a hole, by its tiles (decision 0088): stones over earth along its far bank.
+                Sunken = new SunkenLook
+                {
+                    // The cobbles' tones each halfway to their middle (decision 0098, the owner: "the dirt wall going down into
+                    // pond make a little less contrast to the 'grooves'"; they were #2a1a14 #4a2e20 #6b442c #8a5a36 #a8744a #c69466).
+                    Cobble = [Rgba.Hex("#5a3a25"), Rgba.Hex("#6a442b"), Rgba.Hex("#7a4f31"), Rgba.Hex("#8a5a36"), Rgba.Hex("#996740"), Rgba.Hex("#a8774e")],
+                    Shallow = Rgba.Hex("#3a76b8"), Deep = Rgba.Hex("#16305e"),
+                    Line = [Rgba.Hex("#d7eef2"), Rgba.Hex("#7fb7d0")], SideLight = Rgba.Hex("#a8d4e0"),
+                    Ripple = Rgba.Hex("#9ccbe6"), Glint = Rgba.Hex("#e6f6ff"),
+                    Floor = Tiles.EarthGround,
+                    Pebble = [Rgba.Hex("#4a4038"), Rgba.Hex("#6e6253"), Rgba.Hex("#958671"), Rgba.Hex("#b9ab92")],
+                    // The owner's lip of grass (decision 0098, tools/mockups/look_pond2.py, after their picture of 19 December).
+                    Lip = [Rgba.Hex("#9fc23c"), Rgba.Hex("#b2d444"), Rgba.Hex("#c4e650"), Rgba.Hex("#d8f466")],
+                    Under = [Rgba.Hex("#4f7a26"), Rgba.Hex("#36581e")], Speck = Rgba.Hex("#557f26"),
+                },
             },
         },
         [Tiles.Silt] = new GroundLook
@@ -108,9 +128,14 @@ public static class TerrainLooks
         // in drifts of clumps from their first, small dark blotches, a little bare earth showing through, and an
         // edge of blades where it meets lower ground. One grass in the world: the glade's, the grove's and the skywell's
         // are this too.
-        [Tiles.Grass] = Grass(GrassBare, GrassDecals(), 130),
+        [Tiles.Grass] = Grass([], 0),
         // Grass strewn with fallen petals: the grass itself, petals for its details.
-        [Tiles.SkyPetalfall] = Grass(SkyGrassBare, PetalDecals(), 700),
+        [Tiles.SkyPetalfall] = Grass(PetalDecals(), 700),
+        // The meadow's darker grass and its bare earth, in patches generation lays (decision 0095).
+        [Tiles.SkyDarkGrass] = DarkGrass(),
+        [Tiles.SkyEarth] = MeadowEarth(),
+        // The skywell's shore of sand, rippled (decision 0104); the grass laps over it as over the meadow's earth.
+        [Tiles.SkySilt] = OasisSand(),
     };
 
     /// <summary>
@@ -122,22 +147,173 @@ public static class TerrainLooks
     /// <summary>The most Bare any look has: the painter asks after no patch whose cell's hash is over it. A test holds that none has more.</summary>
     public const int MostBare = GrassBare > SkyGrassBare ? GrassBare : SkyGrassBare;
 
-    static GroundLook Grass(int bare, Decal[] decals, int decalTiles) => new()
+
+    // The tile of grass in each style: its ramp, dark to light, and its salt.
+    static TileLook GrassTile() => Look.GrassStyle switch
+    {
+        // The owner's bright grass, in the manner of the pale floor they showed: a flat body, soft lighter patches, a few
+        // small crosses of light.
+        // Plain and calm (the owner's word with a picture, 19 December 2026: "Very plane nice grass with some small flowers,
+        // hardly flowers with limited contrast"; the light does the rest): a flat body, a few checkered patches a tone lighter,
+        // small flowers of four pale petals round the body, a little texture of specks of shade; no lie of its own: the day's
+        // pools of light lie over it (Daylight).
+        TileStyle.Motifs => new TileLook { Style = TileStyle.Motifs, Ramp = [Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5], Palette.Meadow[6]], Salt = 0x6A56, Specks = 2, Lies = 0 },
+        // Dense blades woven in four cool greens, as the owner's second picture of grass on earth.
+        TileStyle.Weave => new TileLook { Style = TileStyle.Weave, Ramp = [Rgba.Hex("#2c5a40"), Rgba.Hex("#3a6e4f"), Rgba.Hex("#46805b"), Rgba.Hex("#55956a"), Rgba.Hex("#64a576")], Salt = 0x6A57 },
+        // The owner's grass (decision 0094), rebuilt from their licensed picture (docs/art/licensed/02-grass.jpg) by
+        // tools/mockups/look_grass4.py: its light tile in five tones. Its darker grass and the meadow's earth are grounds of
+        // their own (decision 0095: DarkGrassTile, EarthTile).
+        TileStyle.Drawn => new TileLook { Style = TileStyle.Drawn, Salt = 0x6A58, Lies = 0, Designs = 4, Ramp = GrassRamp, Rows = GrassRows, Details = GrassDetails, DetailsOneIn = GrassDetailsOneIn },
+        _ => new TileLook { Ramp = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4], Palette.Meadow[5]], Salt = 0x6A55 },
+    };
+
+    // The owner's light grass and darker grass, as derived from their picture (look_grass4.py --derive prints them again).
+    // Read as the tables above are made, so they are properties, not fields made after them.
+    // The grass's rare details (decision 0096, the owner's pick of 19 December 2026 from tools/mockups/look_grass5.py: "No
+    // twigs - rest stay! Closer to 10-15", then "maybe we double amount of those grass details!"): trios of daisies, of buttercups and of both, a sprout of bright leaves round a
+    // pink bud, two or three flat pebbles. One plain tile in GrassDetailsOneIn, so a meadow holds about 25 on the mean
+    // (TenWorldsTests prints it).
+    internal const int GrassDetailsOneIn = 15;
+
+    static Dictionary<char, Rgba> DetailColours => new()
+    {
+        ['w'] = Rgba.Hex("#f6f3e4"), ['W'] = Rgba.Hex("#dcd8c6"), ['g'] = Rgba.Hex("#c9d860"),
+        ['y'] = Rgba.Hex("#f6e46a"), ['Y'] = Rgba.Hex("#dcbf3c"), ['o'] = Rgba.Hex("#e8a83a"),
+        ['L'] = Rgba.Hex("#8ee64e"), ['l'] = Rgba.Hex("#62c23a"), ['d'] = Rgba.Hex("#3f8c2c"),
+        ['p'] = Rgba.Hex("#f4b6c6"), ['P'] = Rgba.Hex("#e0849c"),
+        ['s'] = Rgba.Hex("#d4cebd"), ['m'] = Rgba.Hex("#a8a290"), ['n'] = Rgba.Hex("#7f7a6b"),
+    };
+
+    static TileDetail[] GrassDetails =>
+    [
+        new() { Name = "daisies", Grows = true, Colours = DetailColours, Rows = [".w......", "wgw.....", ".W....w.", ".....wgw", "......W.", "..w.....", ".wgw....", "..W....."] },
+        new() { Name = "daisies", Grows = true, Colours = DetailColours, Rows = [".....w.", ".w..wgw", "wgw..W.", ".W....."] },
+        new() { Name = "buttercups", Grows = true, Colours = DetailColours, Rows = ["..y.....", ".yoy....", "..Y.....", "......y.", ".....yoy", ".y....Y.", "yoy.....", ".Y......"] },
+        new() { Name = "mixed", Grows = true, Colours = DetailColours, Rows = [".w.......", "wgw....w.", ".W....wgw", ".......W.", ".........", "..y......", ".yoy.....", "..Y......"] },
+        new() { Name = "sprout", Grows = true, Colours = DetailColours, Rows = ["..L..", ".LlL.", "Llpld", ".dPd.", "..d.."] },
+        new() { Name = "sprout", Grows = true, Colours = DetailColours, Rows = [".LL.L", "Lllld", ".dpd.", "..d.."] },
+        new() { Name = "pebbles", Colours = DetailColours, Rows = ["ssm..", "mmn..", ".....", "..ssm", "..mmn"] },
+        new() { Name = "pebbles", Colours = DetailColours, Rows = ["ssm...", "mmn.sm", "....mn"] },
+    ];
+
+    static Rgba[] GrassRamp => [Rgba.Hex("#88a82c"), Rgba.Hex("#98b937"), Rgba.Hex("#a9c93f"), Rgba.Hex("#bdda49"), Rgba.Hex("#d4f05b")];
+    static string[] GrassRows =>
+    [
+        "1122022042020242", "4324042024022203", "2222422224222024", "2201422102243024",
+        "2430224020224122", "2240222042214122", "2142222242432102", "4222242402242023",
+        "3224234230141024", "2013420142111114", "2201201221014322", "2102222422202342",
+        "2432434222202422", "1242242222422420", "0142141102241034", "0120112020130241",
+    ];
+    static Rgba[] DarkGrassRamp => [Rgba.Hex("#5f842a"), Rgba.Hex("#6b9132"), Rgba.Hex("#739b30"), Rgba.Hex("#83ad3a"), Rgba.Hex("#92bd46")];
+    static string[] DarkGrassRows =>
+    [
+        "4024202432243222", "4222102430124301", "2011222211114322", "2201424212012224",
+        "3202242223204322", "2242241012332432", "0124201432332431", "1014014322321430",
+        "3202014322231220", "2401110233131321", "1424201432220100", "1222201223311110",
+        "1420242432321120", "3221024221330140", "3242114212430331", "0124012233221434",
+    ];
+
+    // The meadow's darker grass (decision 0095): the owner's dark tile, under the light grass, which laps over it.
+    static GroundLook DarkGrass() => new()
+    {
+        Tones = [DarkGrassRamp[0], DarkGrassRamp[1], DarkGrassRamp[2], DarkGrassRamp[3]],
+        Edge = DarkGrassRamp[0], Shadow = Rgba.Hex("#4c6e24"), DeepShadow = Rgba.Hex("#2f4c1e"),
+        Tile = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A59, Lies = 0, Designs = 4, Ramp = DarkGrassRamp, Rows = DarkGrassRows },
+        Patches = 0,
+        Fringe = true,
+    };
+
+    // The meadow's bare earth (decision 0095): the game's earth, its tile made from the grass's own marks; the grass and
+    // the darker grass lap over it, its line of shade under them.
+    static GroundLook MeadowEarth() => new()
+    {
+        Tones = [Palette.Earth[0], Palette.Earth[1], Palette.Earth[2], Palette.Earth[3]],
+        Edge = Palette.Earth[0], Shadow = Rgba.Hex("#4e3a2e"), DeepShadow = Rgba.Hex("#3a2a22"),
+        Tile = new TileLook { Style = TileStyle.Drawn, Salt = 0x6A5A, Lies = 0, Designs = 4, Ramp = Palette.Earth, Rows = TileLook.EarthRows(GrassRows, 0x6A5A) },
+        Patches = 0,
+    };
+
+    // The spring's clear water (decision 0108), as the owner chose it in tools/mockups/look_water_alive.py (A3): its tones,
+    // and the shells, starfish and pebbles on its floor.
+    static ClearLook SpringClear() => new()
+    {
+        // The mock-up's tones a little bluer, by what the day's warm light (Daylight.Sun) takes: under it they are the mock-up's.
+        Ramp = [Rgba.Hex("#1f93ac"), Rgba.Hex("#27a5bc"), Rgba.Hex("#32b2c7"), Rgba.Hex("#42bfd1"), Rgba.Hex("#58ccdb"), Rgba.Hex("#74d9e6")],
+        Floor = Tiles.SkySilt,
+        Things =
+        [
+            new() { Name = "scallop", Colours = ShellColours, Rows = ["..aaa..", ".abbba.", "abcbcba", "abcbcba", ".bcbcb.", "..ccc.."] },
+            new() { Name = "curled shell", Colours = ShellColours, Rows = ["..dd...", ".daad..", "dabbad.", ".dbcbd.", "..dcc.d", "....dd."] },
+            new() { Name = "starfish", Colours = ShellColours, Rows = ["...e...", "..eee..", "eeefeee", ".eefee.", ".ee.ee.", "e.....e"] },
+            new() { Name = "pebble", Colours = ShellColours, Rows = [".hhh.", "hhggh", "hgggi", ".iii."] },
+            new() { Name = "small pebble", Colours = ShellColours, Rows = ["hh.", "hgi", ".i."] },
+            new() { Name = "small shell", Colours = ShellColours, Rows = [".aa.", "abba", "abca", ".cc."] },
+        ],
+        Ripple = Rgba.Hex("#a6e8ee"), RippleEnd = Rgba.Hex("#6ccfdd"), Glint = Rgba.Hex("#ffffff"), GlintArm = Rgba.Hex("#c8f0e8"),
+    };
+
+    static Dictionary<char, Rgba> ShellColours => new()
+    {
+        ['a'] = Rgba.Hex("#f2d9c4"), ['b'] = Rgba.Hex("#e0a98f"), ['c'] = Rgba.Hex("#b97a68"), ['d'] = Rgba.Hex("#fff1e0"),
+        ['e'] = Rgba.Hex("#e8b84f"), ['f'] = Rgba.Hex("#c4833a"), ['g'] = Rgba.Hex("#9aa0a2"), ['h'] = Rgba.Hex("#c8ccc8"), ['i'] = Rgba.Hex("#6e7476"),
+    };
+
+    static GroundLook OasisSand() => new()
+    {
+        Tones = [Palette.Sand[0], Palette.Sand[1], Palette.Sand[2], Palette.Sand[3]],
+        // Where it bulges over the spring its rim is its own body's tone, so the water lies on it, never sunk into it
+        // (decision 0106); its shade, should a water below it ask, is wet sand.
+        Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
+        Tile = new TileLook
+        {
+            Style = TileStyle.Drawn, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B),
+            Details = SandTufts, DetailsOneIn = 200, DetailsNearWaterOneIn = 3,
+        },
+        Patches = 0,
+    };
+
+    // Small patches of grass in the skywell's sand (decision 0108, the owner's pick from tools/mockups/look_oasis10.py: "like
+    // pebbles in the old grass", "closer to the water rather than further away"): the grass's palest and middle greens over
+    // its darker grass's shade, a pixel of the sand's shade under each, down and to the right. One plain tile in three near
+    // the spring holds one, one in two hundred further off.
+    static TileDetail[] SandTufts =>
+    [
+        Tuft([".a.a.", "aabaa", ".bcb."]),
+        Tuft(["a..a.", "ab.ab", ".c..c"]),
+        Tuft([".a..", "aaba", "abba", ".cc."]),
+        Tuft(["..a.a..", ".aabaa.", "abbcbba", ".cc.cc."]),
+    ];
+
+    static TileDetail Tuft(string[] rows)
+    {
+        int w = rows[0].Length;
+        string foot = rows[^1];
+        var shade = new char[w + 1];
+        for (int x = 0; x <= w; x++) shade[x] = x >= 1 && foot[x - 1] != '.' ? 's' : '.';
+        string[] all = [.. rows.Select(r => r + "."), new string(shade)];
+        return new TileDetail
+        {
+            Name = "tuft", Rows = all,
+            Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d4f05b"), ['b'] = Rgba.Hex("#a9c93f"), ['c'] = Rgba.Hex("#6b9132"), ['s'] = Palette.Sand[1] },
+        };
+    }
+
+    static GroundLook Grass(Decal[] decals, int decalTiles) => new()
     {
         // Its darkest tone is lifted between two steps of the ramp: a hollow is a deeper green, never a patch of dirt
         // (the lead, after review point 3), and there are fewer of its small dark blotches.
         Tones = [Palette.Meadow[1], Palette.Meadow[2], Palette.Meadow[3], Palette.Meadow[4]],
         Edge = Rgba.Hex("#34702d"), Shadow = Palette.Meadow[0], DeepShadow = Rgba.Hex("#20482a"),
-        Grain = 44, Patches = 0, Swaths = 110, SwathShift = 6, Lie = 108, Blades = 44, Blotches = 90,
-        Clover = new CloverLook { Ramp = Palette.Meadow, First = 1, Over = 2, Thick = 112, Thickens = 4, Most = 220, Gaps = 130, Lime = true },
+        // A tile of grass repeated (decision 0088): tufts of leaves with a speck of shade at their foot, on the body.
+        Tile = GrassTile(),
+        Patches = 0,
         Fringe = true,
-        Bare = bare, BareTones = Palette.Earth[1..5], BareEdge = Palette.Earth[0],
         Decals = decals, DecalTiles = decalTiles,
     };
 
     // The grounds open to the sky that are another's open-air kind, and whose look is that one's (decision 0072).
     // Grass under the sky is grass with less bare earth showing through (GroundLook.Bare), and in nothing else unlike it.
-    static readonly (ushort Sky, ushort Of, int? Bare)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass, SkyGrassBare), (Tiles.SkySilt, Tiles.Silt, null)];
+    static readonly (ushort Sky, ushort Of, int? Bare)[] SkyOf = [(Tiles.SkyGrass, Tiles.Grass, null)];
 
     static readonly Dictionary<ushort, WallLook> walls = new()
     {
@@ -196,6 +372,27 @@ public static class TerrainLooks
         },
     };
 
+// The walls that are built (decision 0111). Their tones by a rock's names are for the map and for the floor under them.
+    static WallLook BuiltOf(BuiltLook built)
+    {
+        Rgba[] tones = built.Timber ?? built.Stone;
+        return new WallLook
+        {
+            Crack = tones[1], Shade = tones[2], Mid = tones[3], Light = tones[4], Glint = tones[5], RimDark = tones[4], RimLight = tones[5], Rubble = tones[3], Built = built,
+        };
+    }
+
+    // The floors, each its tree's wood (decision 0109, the owner: "Regular trees can be turned into farmhouse boards. Palms into
+    // Parquet. And Cherry blossoms (added later) into Herringbone. Pines (added later) into Cabin Boards").
+    static readonly Dictionary<ushort, FloorLook> floors = new()
+    {
+        [Tiles.OakFloor] = new FloorLook { Wood = Palette.Honey, Boards = BuiltTextures.Farmhouse },
+        [Tiles.PalmFloor] = new FloorLook { Wood = Palette.Honey, Boards = BuiltTextures.Parquet },
+        [Tiles.CherryFloor] = new FloorLook { Wood = Palette.Cherry, Boards = BuiltTextures.Herringbone },
+        [Tiles.PineFloor] = new FloorLook { Wood = Palette.Walnut, Boards = BuiltTextures.Cabin },
+    };
+
+    static readonly FloorLook?[] floorById = new FloorLook?[Tiles.Count];
     static readonly GroundLook?[] groundById = new GroundLook?[Tiles.Count];
     static readonly WallLook?[] wallById = new WallLook?[Tiles.Count];
     static readonly ushort[] materialById = new ushort[Tiles.Count];
@@ -211,6 +408,9 @@ public static class TerrainLooks
             materialById[sky] = of;
         }
         foreach (var (kind, look) in walls) wallById[kind] = look;
+        wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
+        wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
+        foreach (var (kind, look) in floors) floorById[kind] = look;
         for (int i = 0; i < textureById.Length; i++) textureById[i] = materialById[i];
         // Grass strewn with fallen petals is the grass itself under them (review 1, S6).
         textureById[Tiles.SkyPetalfall] = Tiles.Grass;
@@ -235,6 +435,12 @@ public static class TerrainLooks
 
     public static WallLook Wall(ushort kind) => wallById[kind]
         ?? throw new ArgumentException($"The wall '{Tiles.Of(kind).Name}' has no look in TerrainLooks.");
+
+    /// <summary>The look of a floor laid over the ground. It is an error to ask for one that has none.</summary>
+    public static FloorLook Floor(ushort kind) => floorById[kind]
+        ?? throw new ArgumentException($"The floor '{Tiles.Of(kind).Name}' has no look in TerrainLooks.");
+
+    public static bool HasFloor(ushort kind) => kind < floorById.Length && floorById[kind] != null;
 
     public static bool HasGround(ushort kind) => kind < groundById.Length && groundById[kind] != null;
 
@@ -321,26 +527,6 @@ public static class TerrainLooks
             new Decal("pebble", [".S.", "sSd"], pal),
             new Decal("pebbles", ["S...", "sd.S", "...s"], pal),
             new Decal("pale", ["ll.", ".ll"], pal),
-        ];
-    }
-
-    // Tufts of two to four blades with light tips and a sprig, on grass: the clover is the grass's own now (CloverLook),
-    // and its larger leaves are a thing that lies on it (the leaf clump). The list alternates, so either half of it
-    // (DetailOf) holds a short tuft and a tall one.
-    static Decal[] GrassDecals()
-    {
-        Rgba[] m = Palette.Meadow;
-        var pal = new Pal { { 'D', m[0] }, { 'd', m[1] }, { 'm', m[4] }, { 'l', m[5] }, { 'L', m[6] }, { 'T', m[7] } };
-        return
-        [
-            new Decal("tuft", ["L.l", "l.m", "mdm"], pal),
-            new Decal("tuft-tall", ["T...L", "l..Ll", "lL.l.", "mlLm.", "mmlmd", ".ddd."], pal),
-            new Decal("tuft-four", ["L..L", "lL.l", "mlmm", ".dd."], pal),
-            new Decal("blades", [".T.", "Ll.", "md.", "d.."], pal),
-            new Decal("sprig", ["l.L", ".m.", ".d."], pal),
-            new Decal("tuft-tall-lean", ["..L..", ".Tl.L", ".l.l.", "lm.m.", "mmlmd", ".ddd."], pal),
-            new Decal("tuft-two", ["Ll", "md"], pal),
-            new Decal("blades-lean", ["..L", ".l.", "md.", "d.L", "..m"], pal),
         ];
     }
 

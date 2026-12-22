@@ -44,6 +44,29 @@ public sealed record CreatureKind
     public string Blow { get; init; } = "";
     public double StrikesWithin { get; init; } = 1.5;
 
+    /// <summary>
+    /// The shot it looses instead of a blow, by name, and how near its target must be: in tiles. It winds up, looses it and,
+    /// while the shot is out, is blind (decision 0114): the bone slime's skull. "" for none.
+    /// </summary>
+    public string Shoots { get; init; } = "";
+    public double ShootsWithin { get; init; } = 6;
+
+    /// <summary>How it goes if it goes by hops (decision 0114); null for one that walks.</summary>
+    public HopKind? Hops { get; init; }
+
+    /// <summary>True if it leaves the ground burning where it comes down from a hop (decision 0114).</summary>
+    public bool Burns { get; init; }
+
+    /// <summary>
+    /// True if, with nothing to go for, it lies still and is taken for something harmless (decision 0114): the puddle slime.
+    /// What it notices is then only what comes near.
+    /// </summary>
+    public bool Hides { get; init; }
+
+    /// <summary>The creature it comes apart into when it is killed, by name, and how many (decision 0114). "" for none.</summary>
+    public string Splits { get; init; } = "";
+    public int SplitsInto { get; init; } = 2;
+
     /// <summary>The seconds it waits after a blow before the next: somewhere from the first to the second.</summary>
     public double RestsFrom { get; init; } = 1;
     public double RestsTo { get; init; } = 3;

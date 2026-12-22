@@ -11,6 +11,10 @@ public sealed record BlowKind
     /// <summary>The sound it makes as it begins: a swing, a bite (a name in the client's sound library; "" for none).</summary>
     public string Sound { get; init; } = "";
 
+    /// <summary>The sound of the warning, as the winding up begins, and of its landing; "" for none.</summary>
+    public string Warns { get; init; } = "";
+    public string Lands { get; init; } = "";
+
     /// <summary>Seconds of winding up before the blow begins.</summary>
     public double Windup { get; init; }
 
@@ -29,6 +33,27 @@ public sealed record BlowKind
 
     /// <summary>The speed it throws its target back with, in art pixels a second.</summary>
     public double Push { get; init; } = 100;
+
+    /// <summary>
+    /// Seconds in the air for a blow that is a leap (decision 0114): the one who strikes goes, over this time, to where its
+    /// target was as it left the ground, and the blow lands as it does. 0 for a blow struck where it stands.
+    /// </summary>
+    public double Leaps { get; init; }
+
+    /// <summary>
+    /// How far a leap leads one who walks on, as a share of the way they go while it is in the air: 0 comes down where they were,
+    /// 1 where they will be.
+    /// </summary>
+    public double Leads { get; init; }
+
+    /// <summary>True for a blow that hits all round, what is behind the striker too.</summary>
+    public bool Round { get; init; }
+
+    /// <summary>True for a blow that takes the player in and holds them (Game.Sim's Hold), its harm done at each squeeze.</summary>
+    public bool Swallows { get; init; }
+
+    /// <summary>True for a blow the one who strikes does not outlive.</summary>
+    public bool Ends { get; init; }
 
     /// <summary>The speed the one who strikes is thrown forward with as the blow begins.</summary>
     public double Lunge { get; init; }

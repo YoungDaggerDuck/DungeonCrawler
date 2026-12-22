@@ -4,6 +4,25 @@ The art is painted in code. Code has no eye, so the art is made in **rounds**, i
 it where it can go wrong, measures it against the owner's reference pictures, and holds it to what was approved.
 Decision 0016 says why it is built this way.
 
+## Looks first, with the owner (19 December 2026)
+
+The owner, after the pond: "This is FUCKING AMAZING!!!! ... See this is a great collaboration process for us!! Note it
+down!" This is how a new look is made, before any round in the lab:
+
+1. **Mock-ups only.** In `tools/mockups/` (Python, Pillow), a look alone: no code in the game, no tests, nothing round
+   it, until the owner has chosen ("align PURELY on looks"). Several versions at once, different from each other, each
+   named by a number, side by side on one sheet and each alone, shown on our own grass at the game's scale.
+2. **The owner picks and steers**, a version or a mix ("1's colour with 3's height"), and we draw again, a few at a
+   time, until they say it is right. Their own pictures may be followed closely; other people's are matched in style,
+   never copied.
+3. **Built with variation.** Then it goes into the game so that it is never the same twice: shapes from rules and
+   their own generators (a run of blobs, as a cave sandbox lays its splotches), outlines that wander by place,
+   details and designs by place, what grows placed by rules of nature. Tests hold the look and that it varies.
+4. **Ten worlds.** The finished look is shown in ten random worlds as the game paints them (`TenWorldsTests`), so the
+   owner judges whether they differ enough.
+
+The pond went this way (decision 0089); trees and foliage go next.
+
 ## A round
 
 ```

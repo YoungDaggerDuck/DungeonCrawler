@@ -22,9 +22,16 @@ public sealed class ArtLibrary
 {
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
     readonly Dictionary<(string Look, Facing Facing, bool Mirrored), PixelCanvas> figures = [];
+    readonly Dictionary<(string Look, Facing Facing, int Step, bool Mirrored), PixelCanvas> walks = [];
+    readonly Dictionary<(string Look, Facing Facing, int Arm, int Step, bool Mirrored), PixelCanvas> uses = [];
+    readonly Dictionary<(ushort Item, int Way, bool Mirrored), PixelCanvas?> tools = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, int Frame), Picture> creatures = [];
     readonly Dictionary<PixelCanvas, PixelCanvas> flashes = [];
+    readonly Dictionary<(PixelCanvas Of, Rgba To, double Share), PixelCanvas> tinted = [];
+    readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, SlimePose Pose, SlimeMood Mood, int Tick), Picture> slimes = [];
+    readonly Dictionary<(ushort Kind, SlimePose Pose, int Tick), Picture> fronts = [];
+    readonly Dictionary<(string What, ushort Kind, int Number), Picture> strewn = [];
     readonly PixelCanvas?[] arrows = new PixelCanvas?[8];
     readonly Dictionary<string, PixelCanvas> marks = [];
     readonly Dictionary<(int Width, int Height, Rgba Tone), PixelCanvas> shadows = [];
@@ -86,6 +93,42 @@ public sealed class ArtLibrary
         return picture;
     }
 
+    /// <summary>A figure at a step of its walk (FigureArt.Walk.cs).</summary>
+    public PixelCanvas Walking(FigureLook look, Facing facing, int step, bool mirrored = false)
+    {
+        if (!walks.TryGetValue((look.Name, facing, step, mirrored), out PixelCanvas? picture))
+        {
+            picture = mirrored ? Sprites.Mirrored(Walking(look, facing, step)) : FigureArt.Walking(look, facing, step);
+            walks[(look.Name, facing, step, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A figure using something: its body, and its arm at one of the places of a swing or held out (FigureArt.Blows.cs), at a step of its walk or standing (-1).</summary>
+    public PixelCanvas Using(FigureLook look, Facing facing, int arm, int step = -1, bool mirrored = false)
+    {
+        if (!uses.TryGetValue((look.Name, facing, arm, step, mirrored), out PixelCanvas? picture))
+        {
+            picture = mirrored ? Sprites.Mirrored(Using(look, facing, arm, step)) : FigureArt.Using(look, facing, arm, step);
+            uses[(look.Name, facing, arm, step, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A tool in a hand, turned to point one of so many ways round (ToolArt.Turned), or null for what is no tool.</summary>
+    public PixelCanvas? Tool(ushort item, int way, bool mirrored = false)
+    {
+        if (!tools.TryGetValue((item, way, mirrored), out PixelCanvas? picture))
+        {
+            picture = !mirrored ? ToolArt.Turned(item, way) : Tool(item, way) is { } plain ? Sprites.Mirrored(plain) : null;
+            tools[(item, way, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
     /// <summary>An item: in a slot of the hotbar, or lying on the ground.</summary>
     public PixelCanvas Item(ushort item)
     {
@@ -114,17 +157,17 @@ public sealed class ArtLibrary
         if (!creatures.TryGetValue((kind, facing, mirrored, frame), out Picture? picture))
         {
             if (!mirrored) picture = CreatureArt.Paint(kind, facing, frame);
-            else
-            {
-                Picture unmirrored = Creature(kind, facing, frame: frame);
-                picture = new Picture(Sprites.Mirrored(unmirrored.Colour), unmirrored.Width - 1 - unmirrored.OriginX, unmirrored.OriginY,
-                    unmirrored.Glow == null ? null : Sprites.Mirrored(unmirrored.Glow)) { ShadowWidth = unmirrored.ShadowWidth, ShadowHeight = unmirrored.ShadowHeight };
-            }
+            else picture = Mirrored(Creature(kind, facing, frame: frame));
             creatures[(kind, facing, mirrored, frame)] = picture;
             Painted++;
         }
         return picture;
     }
+
+    static Picture Mirrored(Picture of) => new(Sprites.Mirrored(of.Colour), of.Width - 1 - of.OriginX, of.OriginY, of.Glow == null ? null : Sprites.Mirrored(of.Glow))
+    {
+        ShadowWidth = of.ShadowWidth, ShadowHeight = of.ShadowHeight,
+    };
 
     /// <summary>A picture's shape in white: what a thing that has just been hit is drawn as for a moment (engine guide §5.10).</summary>
     public PixelCanvas Flash(PixelCanvas of)
@@ -136,6 +179,67 @@ public sealed class ArtLibrary
         }
         return picture;
     }
+
+    /// <summary>A picture with every pixel of it drawn a share of the way to a colour: someone seen through a slime, a slime about to burst.</summary>
+    public PixelCanvas Tinted(PixelCanvas of, Rgba to, double share)
+    {
+        if (!tinted.TryGetValue((of, to, share), out PixelCanvas? picture))
+        {
+            tinted[(of, to, share)] = picture = Sprites.Tinted(of, to, share);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A slime in a pose (SlimeArt.Paint). A sideways one faces east unless it is mirrored.</summary>
+    public Picture Slime(ushort kind, Facing facing, bool mirrored, SlimePose pose, SlimeMood mood, int tick)
+    {
+        if (!slimes.TryGetValue((kind, facing, mirrored, pose, mood, tick), out Picture? picture))
+        {
+            // Its middle is between two pixels, so the pixel its place is on stays where it is.
+            picture = mirrored && Slime(kind, facing, false, pose, mood, tick) is { } plain ? Mirrored(plain) with { OriginX = plain.Width - plain.OriginX } : SlimeArt.Paint(kind, facing, pose, mood, tick);
+            slimes[(kind, facing, mirrored, pose, mood, tick)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>The front of a slime with someone in it, drawn over them.</summary>
+    public Picture SlimeFront(ushort kind, SlimePose pose, int tick)
+    {
+        if (!fronts.TryGetValue((kind, pose, tick), out Picture? picture))
+        {
+            fronts[(kind, pose, tick)] = picture = SlimeArt.Front(kind, pose, tick);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>The puddle slime lying as a puddle, with eyes if it looks.</summary>
+    public Picture SlimeLying(int tick, bool looks) => strewn.TryGetValue(("lying", 0, tick * 2 + (looks ? 1 : 0)), out Picture? p) ? p : Keep(("lying", 0, tick * 2 + (looks ? 1 : 0)), SlimeArt.Lying(tick, looks));
+
+    /// <summary>A drop thrown off a slime.</summary>
+    public PixelCanvas SlimeDrop(ushort kind, bool large) => (strewn.TryGetValue(("drop", kind, large ? 1 : 0), out Picture? p) ? p : Keep(("drop", kind, large ? 1 : 0), Plain(SlimeArt.Drop(kind, large)))).Colour;
+
+    /// <summary>A ring running out from where a slime lands.</summary>
+    public PixelCanvas SlimeRing(ushort kind, int frame) => (strewn.TryGetValue(("ring", kind, frame), out Picture? p) ? p : Keep(("ring", kind, frame), Plain(SlimeArt.Ring(kind, frame)))).Colour;
+
+    /// <summary>An ember slime's blast.</summary>
+    public Picture SlimeBurst(int frame) => strewn.TryGetValue(("burst", 0, frame), out Picture? p) ? p : Keep(("burst", 0, frame), SlimeArt.Burst(frame));
+
+    /// <summary>A patch of burning ground.</summary>
+    public Picture Fire(int moment, bool low) => strewn.TryGetValue(("fire", 0, moment * 2 + (low ? 1 : 0)), out Picture? p) ? p : Keep(("fire", 0, moment * 2 + (low ? 1 : 0)), SlimeArt.Fire(moment, low));
+
+    /// <summary>The bone slime's skull in the air.</summary>
+    public PixelCanvas Skull(int turn) => (strewn.TryGetValue(("skull", 0, turn), out Picture? p) ? p : Keep(("skull", 0, turn), Plain(SlimeArt.SkullTurned(turn)))).Colour;
+
+    Picture Keep((string What, ushort Kind, int Number) key, Picture picture)
+    {
+        Painted++;
+        return strewn[key] = picture;
+    }
+
+    static Picture Plain(PixelCanvas canvas) => new(canvas, canvas.Width / 2, canvas.Height);
 
     /// <summary>An arrow in flight, for one of eight ways: 0 is east, 2 south, 4 west, 6 north.</summary>
     public PixelCanvas Arrow(int octant)

@@ -47,15 +47,40 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
     /// <summary>How many tiles the searches looked at, and how many times the guard flooded.</summary>
     public int Visited, Floods;
 
+    // The line that parts the place into two sides (decision 0090): how far each tile lies from it, in tiles, on which side.
+    readonly int[] side = new int[width * height];
+
     /// <summary>Strews every line of the place's rule, each from its own generator out of the place's nature.</summary>
     public void Run(int nature)
     {
+        Part(nature);
         standable = 0;
         for (int at = 0; at < inside.Length; at++)
             if (inside[at] && of(letters[at]).Stands) standable++;
         RingStrewn[] lines = kind.Ringed!.Strewn;
         for (int line = 0; line < lines.Length; line++)
             Lay(lines[line], new Mulberry32(Hash.Mix(nature, Parts.Strewn(line, lines[line].Letter))));
+    }
+
+    // The parting line: through the middle of the place's tiles, at one of eight headings drawn from its nature, its course
+    // moved a tile either way by a hash of four by four tiles of the place. A tile's side is its distance from the line
+    // across that heading, in tiles (a diagonal heading's distances counted in steps of the larger of across and down).
+    void Part(int nature)
+    {
+        var parting = new Mulberry32(Hash.Mix(nature, Parts.Parting));
+        int heading = parting.Below(8), salt = (int)parting.NextUInt();
+        (int dx, int dy) = heading switch { 0 => (1, 0), 1 => (1, 1), 2 => (0, 1), 3 => (-1, 1), 4 => (-1, 0), 5 => (-1, -1), 6 => (0, -1), _ => (1, -1) };
+        long sumX = 0, sumY = 0, count = 0;
+        for (int at = 0; at < inside.Length; at++)
+            if (inside[at]) (sumX, sumY, count) = (sumX + at % width, sumY + at / width, count + 1);
+        int mx = count == 0 ? width / 2 : (int)(sumX / count), my = count == 0 ? height / 2 : (int)(sumY / count);
+        for (int at = 0; at < inside.Length; at++)
+        {
+            int x = at % width - mx, y = at / width - my;
+            int across = x * dx + y * dy;
+            if (dx != 0 && dy != 0) across = across >= 0 ? (across + 1) / 2 : -((-across + 1) / 2);
+            side[at] = across + Hash.Below((at % width) >> 2, (at / width) >> 2, salt, 3) - 1;
+        }
     }
 
     void Lay(RingStrewn strewn, Mulberry32 random)
@@ -89,6 +114,7 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
             eligible[at] = band[at] == on && letters[at] == ground && !reserved[at]
                 && (strewn.From <= 0 || deepInBand[at] >= strewn.From) && (strewn.To <= 0 || deepInBand[at] <= strewn.To)
                 && (strewn.Near.Length == 0 || near[at] <= strewn.Within) && (strewn.Off.Length == 0 || off[at] > strewn.Clear)
+                && (strewn.Side == 0 || side[at] * strewn.Side >= -strewn.Mix)
                 && strewn.Where switch { RingWhere.AtWater => Water(at + 1) || Water(at - 1) || Water(at + width) || Water(at - width), RingWhere.OffShore => OffShore(at), _ => true };
             if (eligible[at]) tiles.Add(at);
         }

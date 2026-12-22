@@ -60,7 +60,9 @@ public static partial class TerrainPainter
                     GroundTile(around, tx, ty, pixels[(((ty - originTy) * TS) * into.Width + (tx - originTx) * TS)..], into.Width,
                         what.AsSpan(((ty - ty0) * TS) * wide + (tx - tx0) * TS), wide);
             Details(around, tx0, ty0, tx1, ty1, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, what, wide);
+            Floors(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
+            FenceShadows(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
         }
         finally
         {
@@ -71,7 +73,7 @@ public static partial class TerrainPainter
 
     // The pictures of the objects that lie flat, by kind and number (ObjectArt.PictureAt), painted once: a table like the looks.
     static readonly Picture[]?[] flat = [.. Tiles.All.Select(k => k.Layer == TileLayer.Object && k.Flat
-        ? Enumerable.Range(0, ObjectArt.Pictures(k.Id)).Select(i => ObjectArt.Paint(k.Id, i)).ToArray() : null)];
+        ? Enumerable.Range(0, ObjectArt.Pictures(k.Id)).Select(i => ObjectArt.FlatPicture(k.Id, i)).ToArray() : null)];
 
     // Every object that lies flat on a tile of the range, laid over that tile's ground where its picture is. Where
     // the ground under a pixel of it lies in a wall's shadow, that pixel is taken down its own ramp as far as the
@@ -111,7 +113,8 @@ public static partial class TerrainPainter
 
     // The ramps the pictures of what lies flat are painted from.
     public static readonly Rgba[][] FlatRamps = [Palette.Wood, Palette.Stone, Palette.Leaf, Palette.Bloom, Palette.Blossom, Palette.Bone, Palette.Flame,
-        Palette.Canopy, Palette.Meadow, Palette.Fieldstone, Palette.Mushroom, Palette.Bark, Palette.Buttercup, Palette.Daisy, Palette.Rose, Palette.Spire, Palette.Magenta, Palette.Peach, Palette.Lilac, Palette.Pad];
+        Palette.Canopy, Palette.Meadow, Palette.Fieldstone, Palette.Mushroom, Palette.Bark, Palette.Buttercup, Palette.Daisy, Palette.Rose, Palette.Spire, Palette.Magenta, Palette.Peach, Palette.Lilac, Palette.Pad,
+        Palette.PondPad, Palette.PadBud, Palette.LilyPad, Palette.Lotus, Palette.LotusHeart];
 
     // A tone of a flat object's picture taken so many steps down its own ramp: in a shadow, it stays of its ramp.
     static Rgba StepDown(Rgba c, int steps)
@@ -128,7 +131,11 @@ public static partial class TerrainPainter
     static void GroundTile(in Around a, int tx, int ty, Span<uint> pixels, int stride, Span<ushort> what, int whatStride)
     {
         ushort wall = a.Wall(tx, ty);
-        if (wall == Tiles.None) OpenTile(a, tx, ty, pixels, stride, what, whatStride);
+        if (wall == Tiles.None)
+        {
+            OpenTile(a, tx, ty, pixels, stride, what, whatStride);
+            ShoreBank(a, tx, ty, pixels, stride);
+        }
         else if (wall == Unknown) Fill(pixels, stride, what, whatStride, Pack(Palette.Void), NotGround);
         else UnderWall(a, tx, ty, wall, pixels, stride, what, whatStride);
     }
@@ -225,6 +232,13 @@ public static partial class TerrainPainter
         GroundLook? northBank = water != null && a.Wall(tx, ty - 1) == Tiles.None && north != Tiles.None && TerrainLooks.Ground(north).Water == null
             ? TerrainLooks.Ground(north) : null;
 
+        // Water sunk into the ground as a hole is drawn by its tiles alone (decision 0088, TerrainPainter.Sunken.cs).
+        if (water?.Sunken is { } sunk)
+        {
+            SunkenTile(a, tx, ty, TerrainLooks.Ground(own), sunk, TerrainLooks.Material(own), pixels, stride, what, whatStride);
+            return;
+        }
+
         // A water whose shore is drawn round (decision 0081): this tile's own, or a neighbour's. Then the shore is not
         // the tiles' edge, and neither the bank's bulge into the water nor its edge of blades at the tile's side is drawn:
         // RoundShore says of every pixel, here and in the tiles beside, which side of the shore it lies on.
@@ -250,7 +264,25 @@ public static partial class TerrainPainter
             higherCount = 0;
         }
 
-        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None)
+        // Grounds drawn as a tile lap over this one by the autotile's rules (TerrainPainter.Autotile.cs), not by the bulge;
+        // and a ground drawn as a tile draws no rim of its own where it lies over a lower one: the lap is its edge.
+        bool laps = own != Tiles.None && AnyLaps(a, tx, ty);
+        if (laps)
+        {
+            int kept = 0;
+            for (int k = 0; k < higherCount; k++)
+                if (!Laps(a, tx + higher[k].Ox, ty + higher[k].Oy, rank, TerrainLooks.Texture(own), out _)) higher[kept++] = higher[k];
+            higherCount = kept;
+        }
+        if (ownLook?.Tile != null)
+        {
+            int kept = 0;
+            for (int k = 0; k < lowerCount; k++)
+                if (lower[k].Kind == Tiles.None || !Laps(a, tx, ty, lower[k].Rank, TerrainLooks.Texture(lower[k].Kind), out _)) lower[kept++] = lower[k];
+            lowerCount = kept;
+        }
+
+        if (higherCount == 0 && lowerCount == 0 && walls == 0 && own != Tiles.None && water == null && roundWater == Tiles.None && !laps)
         {
             // Plain ground all the way across: most tiles are this.
             GroundLook plain = TerrainLooks.Ground(own);
@@ -264,21 +296,48 @@ public static partial class TerrainPainter
                     what[ly * whatStride + lx] = ownMaterial;
                 }
             }
+            // A rare detail painted into it (decision 0096): here, on plain ground all the way across; for a ground whose
+            // details lie near water, more often within two tiles of it (decision 0108).
+            plain.Tile?.PaintDetail(tx, ty, pixels, stride, plain.Tile.DetailsNearWaterOneIn > 0 && WaterWithin2(a, tx, ty));
             return;
         }
+
+        // On the floor of clear water, a thing now and then (decision 0108).
+        FloorThing thing = roundWater != Tiles.None && own == roundWater && water!.Clear is { } clear ? ThingIn(a, tx, ty, clear) : default;
 
         for (int ly = 0; ly < TS; ly++)
         {
             for (int lx = 0; lx < TS; lx++)
             {
                 int wx = tx * TS + lx, wy = ty * TS + ly, at = ly * stride + lx;
+                if (laps && (walls == 0 || Shadow(lx, ly, walls, wx, wy) == 0))
+                {
+                    ushort over = LappedBy(a, tx, ty, lx, ly);
+                    if (over != Tiles.None)
+                    {
+                        // The higher ground, its own tile running on; its outermost pixel its darkest tone, an edge.
+                        GroundLook overLook = TerrainLooks.Ground(over);
+                        bool rim = (lx > 0 && LappedBy(a, tx, ty, lx - 1, ly) != over) || (lx < TS - 1 && LappedBy(a, tx, ty, lx + 1, ly) != over)
+                            || (ly > 0 && LappedBy(a, tx, ty, lx, ly - 1) != over) || (ly < TS - 1 && LappedBy(a, tx, ty, lx, ly + 1) != over);
+                        pixels[at] = rim ? Pack(overLook.Tile!.Ramp[0]) : GroundColour(overLook, TerrainLooks.Texture(over), wx, wy);
+                        what[ly * whatStride + lx] = rim ? (ushort)(TerrainLooks.Material(over) | Shaded) : TerrainLooks.Material(over);
+                        continue;
+                    }
+                    if (UnderLap(a, tx, ty, lx, ly, own))
+                    {
+                        pixels[at] = Pack(ownLook!.Shadow);
+                        what[ly * whatStride + lx] = (ushort)(TerrainLooks.Material(own) | Shaded);
+                        continue;
+                    }
+                }
                 int bulge = Wobble.Bulge(wx, wy);
 
                 int round = int.MaxValue;
                 if (roundWater != Tiles.None)
                 {
-                    round = RoundShore(a, tx, ty, lx, ly) - bulge;
                     GroundLook pool = TerrainLooks.Ground(roundWater);
+                    double reach = pool.Water!.RoundReach;
+                    round = RoundShore(a, tx, ty, lx, ly, reach) - bulge;
                     if (round > 0 && (walls == 0 || Shadow(lx, ly, walls, wx, wy) == 0))
                     {
                         // Water, in its own tile or in the bank's. A bank lies north of it where the shore is within
@@ -288,13 +347,14 @@ public static partial class TerrainPainter
                         if (round < 40)
                             for (int up = 1; up <= 4 && north4 == null; up++)
                             {
-                                if (RoundShore(a, tx, ty, lx, ly - up) - Wobble.Bulge(wx, wy - up) > 0) continue;
+                                if (RoundShore(a, tx, ty, lx, ly - up, reach) - Wobble.Bulge(wx, wy - up) > 0) continue;
                                 ushort over = own == roundWater ? bank : own;
                                 if (over != Tiles.None) (north4, below) = (TerrainLooks.Ground(over), up * 8 - 4);
                             }
                         // Further in than the weighing tells apart, the water is as far out as its nearest tile of bank.
-                        if (round >= 44 && own == roundWater && Shore(a, tx, ty, lx, ly) is var far) round = far == int.MaxValue ? far : Math.Max(round, far - bulge);
-                        pixels[at] = WaterColour(pool, pool.Water!, TerrainLooks.Material(roundWater), round, north4, below, wx, wy, out bool body);
+                        // (A tight weighing tells apart less far in: Sure, decision 0108.)
+                        if (own == roundWater) round = Outward(round, Shore(a, tx, ty, lx, ly), bulge, reach);
+                        pixels[at] = WaterColour(pool, pool.Water!, TerrainLooks.Material(roundWater), round, north4, below, wx, wy, out bool body, own == roundWater ? thing : default);
                         what[ly * whatStride + lx] = body ? TerrainLooks.Material(roundWater) : (ushort)(TerrainLooks.Material(roundWater) | Shaded);
                         continue;
                     }
@@ -387,6 +447,19 @@ public static partial class TerrainPainter
                 what[ly * whatStride + lx] = dark != 0 ? (ushort)(material | Shaded) : material;
             }
         }
+        // Beside a round water, the details of a ground whose details lie near water (decision 0108): wherever one falls
+        // wholly on this ground.
+        if (water == null && roundWater != Tiles.None && ownLook?.Tile is { DetailsNearWaterOneIn: > 0 } tile)
+            tile.PaintDetail(tx, ty, pixels, stride, true, what, whatStride, TerrainLooks.Material(own));
+    }
+
+    // True if a tile within two of (tx, ty) is water.
+    static bool WaterWithin2(in Around a, int tx, int ty)
+    {
+        for (int oy = -2; oy <= 2; oy++)
+            for (int ox = -2; ox <= 2; ox++)
+                if (IsWater(a, tx + ox, ty + oy)) return true;
+        return false;
     }
 
     /// <summary>
@@ -429,6 +502,8 @@ public static partial class TerrainPainter
     // patches, and blades two pixels high, lit at the tip. The kind is the material (TerrainLooks.Material).
     static uint GroundColour(GroundLook look, ushort kind, int wx, int wy)
     {
+        // A ground drawn as a tile (decision 0088): the tile's design, and nothing else.
+        if (look.Tile is { } tile) return tile.At(wx, wy);
         int body = 2;
         if (look.Patches > 0)
         {
@@ -510,7 +585,7 @@ public static partial class TerrainPainter
                 if (a.IsFaced(tx, ty - 1))
                 {
                     WallLook wall = TerrainLooks.Wall(a.Wall(tx, ty - 1));
-                    int stones = Hash.Below(tx, ty, 0x7B1, 3);
+                    int stones = wall.Built != null ? 0 : Hash.Below(tx, ty, 0x7B1, 3); // no rubble at the foot of what is built
                     for (int s = 0; s < stones; s++)
                     {
                         int sx = x + Hash.Below(tx, ty, 0x7B2 + s, TS - 2), sy = y + Hash.Below(tx, ty, 0x7C2 + s, 3);

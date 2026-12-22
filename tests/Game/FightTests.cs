@@ -40,7 +40,8 @@ public static class FightTests
                 Check.Equal("", creature.Blow, $"The critter '{creature.Name}' strikes with nothing.");
                 continue;
             }
-            Check.That(Blows.Named(creature.Blow) != null, $"The creature '{creature.Name}' strikes with '{creature.Blow}', which is a blow.");
+            // One that shoots has a shot for a blow (decision 0114).
+            Check.That(Blows.Named(creature.Blow) != null || Shots.Named(creature.Shoots) != null, $"The creature '{creature.Name}' strikes with '{creature.Blow}', which is a blow.");
             if (creature.Drops.Length > 0) Check.That(Items.Named(creature.Drops) != null, $"The creature '{creature.Name}' leaves '{creature.Drops}', which is an item.");
         }
     }

@@ -1,0 +1,91 @@
+# The view: how a thing is seen
+
+*22 December 2026, after the owner on the first drawings of the ruins: "A lot of the art doesn't fully match/play into our semi-3D visual design as well as
+the tile setup. ... statues, arches, etc. can span multiple tiles and have more 'fluid' shapes, but we for sure need to keep the top down and semi 3d (look
+rather than actual 3d) in mind!"*
+
+Everything in the game is seen from high up and a little from the south. Walls have kept to that since decision 0021. These are the same rules for everything
+else that stands: measured from the owner's references and from our own walls, and followed by every piece in `tools/mockups/stonework.py`.
+
+## What was measured
+
+| | how deep its top is drawn, to its width |
+|---|---|
+| Reference 02, the tall carved pillar | 0.84 |
+| Reference 07, the short pillars | 0.73 |
+| Reference 02, the urn's mouth | 0.65 |
+| Reference 08, a platform of many tiles | 1.0, with an edge seen on all four sides |
+| Our own walls (decision 0021) | 16 of face for a tile, the top 8 up the screen |
+
+The first drawings of our arch, well and statue had tops of 0.2 to 0.35: they were seen from the front. That is what was wrong with them.
+
+## The rules
+
+1. **What lies on the ground is true to the ground.** A round thing on the floor is round, a square one square. Never an ellipse.
+2. **Height goes straight up the screen**, a pixel for a pixel. Nothing leans away and nothing narrows with distance.
+3. **What stands shows its top**, about 0.8 as deep as it is wide. A thing three tiles across or more lies true on its tiles.
+4. **Its foot is whole tiles**: one, two by two, three by three, four by one for an arch. It can rise as high as it likes, and its shape can flow, but it stands
+   on tiles and hides what is behind it by its height alone.
+5. **A pale line runs round every top**, and its front begins with a lip. So a top is told from a front at a glance, in any light.
+6. **The light is from the upper left.** Tops are brightest, then west sides; fronts are in the middle; east sides are darkest.
+7. **What is round has a curved foot**; what is hollow shows its far inner side (the shaft of a well, the mouth of a pot, the coals in a bowl).
+8. **A figure is all head.** A statue has the proportions of the game's own people: half of it is its hood, seen from above, the face low in it.
+9. **Faces are drawn by hand.** Under about twenty pixels a face worked out from a solid is mud. The block it stands on is worked out; the face is not.
+10. **Nothing that matters lies hidden behind a tall thing.** No chest or door within three tiles north of an arch.
+
+## What makes it look deep
+
+The owner of the third round, which was rich and drawn freely: "I like it a lot.. But a lot of the foliage and addons deviate too much from our standard
+tile-structure and trees, etc. ... let's start with a simpler layour and a simpler boss design! And really work on getting that 2.5D feel with shading etc."
+So depth comes from light on plain shapes, and not from more things:
+
+11. **Four planes, four tones.** The top is lightest, the front next, the east side darkest; a front deepens toward its foot. A shape with these reads as solid
+    with no detail on it at all, so they are laid first, and detail only where it says what the thing is.
+12. **What is above shades what is below.** Under every lip, cap, hood and hand there is a line or two of dark on the part beneath it.
+13. **Everything that stands casts the game's own shadow**, down and to the right (`ObjectArt.Cast`, decision 0091): a pixel at height h falls at 0.6 h to the
+    east and 0.32 h to the south of its foot, darkest at the foot, green on grass and plum on stone. Things that touch throw one shadow between them.
+14. **The ground is flat.** No stairs, no raised floors, no level above another (the owner, of the simple temple's stair: "Don't use stairs please - don't work with
+    height like that"). A floor is ground like any other, and the grass laps over its edge. Depth is what stands on it and the shadows that throws.
+
+## What grows round a place is the game's own
+
+Trees, plants, rocks, grass and their shadows are never drawn again for a place. They are what stands everywhere else, on their tiles, and only what is built
+is new. The game's grass is not laid indoors as an overgrown floor, though ("instead of reusing grass tiles have some broken tiles/moss etc.", the owner). What time
+does to a built floor is two numbers to a tile (`tools/mockups/overgrowth.py`):
+
+- **How broken**: whole, cracked, in pieces, pieces missing, nearly gone. Under a missing piece is the game's bare earth indoors and its grass out of doors; the slab's
+  thickness shows at the gap's north edge.
+- **How mossy**: first in the joints and corners, then in cushions round them, at last over all. A cushion is a low dome lit on its upper left, so moss is soft where
+  grass is blades, and it hangs in tongues over the edge of a wall or a cap. A carpet of it is calm: its domes sink into it.
+
+Both are read from the place alone, so they can grow and draw back in play: the boss's moss is the same moss.
+
+## A plan is not a square
+
+"And then not just a square!" (the owner). A temple is rooms that meet: a head that steps inward, wings, a way up to the door. One side of it is whole and one has come
+down, so that no two halves are the same. The middle, where a fight is, stays open and clean; what is old and broken lies along the edges.
+
+## How it is done in a mock-up
+
+`tools/mockups/view.py` holds a small tool: solids (boxes, drums, turned shapes, tubes for roots) are set down in real lengths and painted by these rules, each
+pixel asking which way its surface faces and taking a tone of its own stone. Texture (courses, joints, bark, drums) lies on the solid, so it turns with it.
+`stonework.py` has the pieces, `mother.py` the Moss Mother as she was first filmed, who is made of the same solids and so can move.
+
+A place is staged among the game's own things. `tools/mockups/stages/glade.layers` is two maps, the ground and what stands on it, and `StageShots.StagesInLayers`
+has the game paint them apart: ground, trees, flowers, rocks, shadows, daylight. `glade.py` set the simple temple down among them and puts everything in order from
+north to south. `sanctuary.py` is the temple as it is now, on `sanctuary.layers`, its stonework in `masonry.py`; `look_sanctuary.py` draws the pictures. Delete `build/shots/stages/<name>` after changing its map, or things that were taken out stay.
+
+When a piece goes into the game it is painted in C# as everything is. The mock-up is the picture to match, not code to carry over.
+
+## The stress test
+
+`tools/mockups/ruin_rules.py` lays ruins by rule: rooms walled as they were built, then fallen in from one side, course by course; a second way in always; every
+thing on tiles of its own; everything worth reaching reached. `look_stress.py` lays a thousand and checks each, then draws a dozen in four kinds of rock. What it
+found, and what was done:
+
+- floors too dark beside bright ground: the flags are a step lighter than the walls' faces are dark;
+- statues that stood in their own light: a fire's light is in front of its bowl, not in it;
+- the fallen giant's head read as an egg from afar: its hood has a point, folds and pieces gone from its rim;
+- the broken post of an arch had a blank top: it shows the rough heart of the stone, as a broken wall does;
+- one ruin in twenty had a single way in: the weakest two tiles of a wall now fall;
+- a chest hidden behind an arch: rule 10.

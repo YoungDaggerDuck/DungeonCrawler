@@ -33,6 +33,8 @@ public static partial class SoundLibrary
         new("level.up", 1, LevelUp, Most: 1, Ui: true, What: "a level gained: bells rising up a major chord"),
         new("pickup", 3, Pickup, Stray: 0.6, Most: 4, What: "something taken up: two quick bright drops"),
         new("craft", 2, Craft, Stray: 0.3, Most: 2, What: "something made: tap, tap on wood, and a bell"),
+        new("door.opens", 3, DoorOpens, Stray: 0.8, Most: 2, What: "a door opening: a latch, and a short creak going up"),
+        new("door.shuts", 3, DoorShuts, Stray: 0.8, Most: 2, What: "a door shutting: a creak going down, and a wooden thump"),
         new("wake", 1, Wake, Most: 1, What: "waking where the player began: a swell of air and two soft bells"),
     ];
 
@@ -74,6 +76,37 @@ public static partial class SoundLibrary
         Ting(t, 0.225, Levels.NoteHz(91), 0.4, 0.25);
         Burst(t, 0.2, 0.25, 5000, 14000, 0.05, h);
         return t.Peak(-11);
+    }
+
+    // A hinge's creak: a run of small knocks close together, their pitch going from one height to another.
+    static void Creak(Tape t, double at, double length, double fromHz, double toHz, double gain, Mulberry32 h)
+    {
+        double time = 0;
+        while (time < length)
+        {
+            double u = time / length;
+            Knock(t, at + time, fromHz + (toHz - fromHz) * u, 0.006, gain * Math.Sin(Math.PI * (0.15 + 0.8 * u)), (1, 1, 1), (2.4, 0.5, 0.6), (4.1, 0.2, 0.4));
+            time += 0.0085 * h.Between(0.8, 1.25);
+        }
+    }
+
+    static Tape DoorOpens(Mulberry32 h)
+    {
+        var t = new Tape(0.4);
+        Knock(t, 0, 1250 * h.Between(0.95, 1.05), 0.008, 0.8, Wooden);
+        Burst(t, 0, 0.004, 2000, 8000, 0.4, h);
+        Creak(t, 0.03, 0.2, 420 * h.Between(0.9, 1.1), 640, 0.5, h);
+        return t.Peak(-16);
+    }
+
+    static Tape DoorShuts(Mulberry32 h)
+    {
+        var t = new Tape(0.45);
+        Creak(t, 0, 0.12, 600 * h.Between(0.9, 1.1), 430, 0.35, h);
+        Knock(t, 0.13, 145 * h.Between(0.94, 1.06), 0.05, 1, Wooden);
+        Burst(t, 0.13, 0.03, 300, 2600, 0.5, h);
+        Knock(t, 0.17, 1100, 0.007, 0.35, Wooden);
+        return t.Peak(-13);
     }
 
     // A quick bright pair of drops of water: something taken up.

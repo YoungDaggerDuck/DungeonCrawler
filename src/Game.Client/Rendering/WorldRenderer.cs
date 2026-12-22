@@ -3,7 +3,7 @@
 //
 //     pass            depth   what
 //  1  ground          Off     baked chunks: the floor, which runs on under the walls
-//  2  on the ground   Off     the shadow of what stands
+//  2  on the ground   Off     light moving on clear water (Ripples, decision 0108), then the shadow of what stands
 //  3  walls           Cut     baked chunks: each row of walls as one piece, tops and faces, on the row's base line
 //  4  light           Off     the light picture, multiplied over passes 1 to 3
 //  5  standing        Cut     objects and movers, each lit by its vertex colour, hidden where a wall is nearer
@@ -85,9 +85,10 @@ public sealed class WorldRenderer : IDisposable
     /// bounce, which carries the light on any floor three steps (a torch's round a corner, from tiles that may lie past
     /// the view), so that the light of every tile that shows is the same whichever view shows it. The day round an
     /// opening needs none of it: the sky is read Daylight.Deep tiles past the field, and that day is laid after the bounce
-    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4.
+    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4. The fifth is
+    /// for a wall built two deep or more, whose top takes light from two tiles off (LightField.LightBuilt, decision 0111).
     /// </summary>
-    public const int LightMargin = 4;
+    public const int LightMargin = 5;
 
     readonly World world;
     readonly Renderer2D renderer;
@@ -308,19 +309,49 @@ public sealed class WorldRenderer : IDisposable
         foreach (BakedChunk chunk in seen)
             renderer.DrawImage(chunk.Ground, view.TileX(chunk.Cx * Chunk.Size), view.TileY(chunk.Cy * Chunk.Size), BakedChunk.Pixels * s, BakedChunk.Pixels * s);
 
-        // Pass 2, on the ground: the shadow of what stands, at its place on the ground however high it is.
+        // Light moving on clear water (decision 0108): ripples and glints, on the ground, lit as it is.
+        Span<WaterPixel> lit = stackalloc WaterPixel[Ripples.Most];
+        foreach (BakedChunk chunk in seen)
+        {
+            foreach ((int x, int y, int edges) in chunk.ClearWater)
+            {
+                if (x < tx0 || x > tx1 || y < ty0 || y > ty1 || Ripples.ClearAt(world, x, y) is not { } clear) continue;
+                int n = Ripples.At(clear, x, y, edges, clock, lit);
+                for (int k = 0; k < n; k++)
+                    renderer.FillRect(view.TileX(x) + lit[k].X * s, view.TileY(y) + lit[k].Y * s, s, s, lit[k].Colour);
+            }
+        }
+
+        // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
+        // shadow of what stands, at its place on the ground however high it is: the one the light casts from its picture
+        // if it has one (ObjectArt.Cast), else an oval.
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj, clock, CrownsSway));
+                if (picture.Ground is { } ground)
+                    renderer.DrawImage(ground, view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, view.TileY(obj.Y + 1) - picture.OriginY * s, ground.Width * s, ground.Height * s);
+            }
+        }
+        foreach (BakedChunk chunk in seen)
+        {
+            foreach (StandingTile obj in chunk.Objects)
+            {
+                if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj, clock, CrownsSway));
+                if (picture.Cast is { } cast)
+                {
+                    renderer.DrawImage(cast, view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, view.TileY(obj.Y + 1) - picture.OriginY * s, cast.Width * s, cast.Height * s);
+                    continue;
+                }
                 if (picture.ShadowWidth <= 0) continue;
                 if (picture.Dappled && Look.DappledShade)
                 {
                     // A tree's dappled shade (decision 0085): to the lower right of its foot, away from the light, one of
                     // three stirrings by the crown's sway and the tree's place.
-                    int stir = (ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway) + Hash.Below(obj.X, obj.Y, 0x5AF, 3)) % ShadeStirs;
+                    int stir = (ObjectFrame(obj, clock, CrownsSway) + Hash.Below(obj.X, obj.Y, 0x5AF, 3)) % ShadeStirs;
                     PixelCanvas shade = art.Shade(picture.ShadowWidth, picture.ShadowHigh, stir);
                     renderer.DrawImage(shade, view.TileX(obj.X) + (TS / 2 - shade.Width / 2 + shade.Width / 8) * s,
                         view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shade.Height / 2 - 2) * s, shade.Width * s, shade.Height * s);
@@ -335,6 +366,8 @@ public sealed class WorldRenderer : IDisposable
         }
         foreach (Mover mover in movers)
         {
+            if (mover.Cast is { } cast)
+                renderer.DrawImage(cast, view.MoverX(mover.X) + mover.CastX * s, view.MoverY(mover.Y) + mover.CastY * s, cast.Width * s, cast.Height * s);
             if (mover.ShadowWidth <= 0) continue;
             PixelCanvas shadow = art.Shadow(mover.ShadowWidth);
             // Centred by a whole number of art pixels, so that the shadow sits on the art-pixel grid at every scale.
@@ -376,13 +409,13 @@ public sealed class WorldRenderer : IDisposable
         int figureWide = 0, figureHigh = 0;
         if (CrownsThin)
             foreach (Mover mover in movers)
-                if (mover.Order == PlayerOrder) (figure, figureX, figureY, figureWide, figureHigh) = (true, mover.X, mover.Y, mover.Picture.Width, mover.Picture.Height);
+                if (mover.Order == PlayerOrder) (figure, figureX, figureY, figureWide, figureHigh) = (true, mover.X, mover.Y, FigureArt.FrameWidth, FigureArt.FrameHeight);
         foreach (BakedChunk chunk in seen)
         {
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                int number = ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway);
+                int number = ObjectFrame(obj, clock, CrownsSway);
                 Picture picture = art.Object(obj.Kind, number);
                 PixelCanvas colour = picture.Colour;
                 if (figure && picture.Thins > 0)
@@ -398,9 +431,9 @@ public sealed class WorldRenderer : IDisposable
                 }
                 standing.Add(new Standing
                 {
-                    Picture = colour, Glow = picture.Glow, Sw = picture.Width, Sh = picture.Height,
-                    Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS,
-                    Light = Lit ? light.FloorAt(obj.X + 0.5, obj.Y + 0.5) : Rgba.White,
+                    Picture = colour, Glow = picture.Through && !ShinesThrough(obj.X, obj.Y, picture.LitAcross) ? null : picture.Glow, Sw = picture.Width, Sh = picture.Height,
+                    Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS - picture.Back,
+                    Light = Lit ? light.FloorAt(obj.X + picture.LitAcross, obj.Y + picture.LitAt) : Rgba.White,
                 });
                 // Petals in the air (decision 0076): each stands on the base line of the grass it will land on, so it is
                 // in front of what is north of that and behind what is south, and is lit as the ground there is. A tree
@@ -429,7 +462,8 @@ public sealed class WorldRenderer : IDisposable
             standing.Add(new Standing
             {
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Picture.Height,
-                Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s, BaseY = mover.Y,
+                Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
+                BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
                 Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White,
             });
         }
@@ -559,7 +593,7 @@ public sealed class WorldRenderer : IDisposable
                     double strength = 1 + kind.Flicker * (Noise.VNoise(clock * 6.5, Hash.Below(source.X, source.Y, 0x7F1A, 1000), 0x11) * 2 - 1);
                     light.Add(stamp, kind.Colour, strength);
 
-                    Picture picture = art.Object(source.Kind, ObjectFrame(source.Kind, source.X, source.Y, clock, CrownsSway));
+                    Picture picture = art.Object(source.Kind, ObjectFrame(source, clock, CrownsSway));
                     if (picture.GlowCentre is { } centre)
                     {
                         // Where the glow is: on a picture that stands on its foot, or one laid flat in its tile (FlatSpot).
@@ -697,6 +731,26 @@ public sealed class WorldRenderer : IDisposable
         renderer.DrawImage(lightCanvas, artLeft * s - view.CamX, artTop * s - view.CamY, artWide * s, artHigh * s);
         renderer.Blend = BlendMode.SourceOver;
     }
+
+    // Whether what is behind a door shines through it: the tile to the north lit, and more than the foot of it is; for a half of
+    // a double door, the brighter of both tiles, so that the two halves agree.
+    bool ShinesThrough(int x, int y, double across)
+    {
+        if (!Lit) return false;
+        int other = x + (across > 0.5 ? 1 : across < 0.5 ? -1 : 0);
+        float behind = Math.Max(Sum(x, y - 1), Sum(other, y - 1)), before = Math.Max(Sum(x, y + 1), Sum(other, y + 1));
+        return behind > 0.9f && behind > before * 1.15f;
+    }
+
+    float Sum(int x, int y)
+    {
+        (float r, float g, float b) = light.FloorOf(x, y);
+        return r + g + b;
+    }
+
+    /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, found as its chunk was baked; any other's as below.</summary>
+    public static int ObjectFrame(in StandingTile tile, double clock, bool sway = true) =>
+        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) ? tile.Shape : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the

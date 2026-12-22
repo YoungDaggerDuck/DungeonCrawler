@@ -55,6 +55,15 @@ public static class ThingsJson
         w.WriteEndObject();
         w.WriteBoolean("roaming", mob.Roaming);
         w.WriteNumber("farFor", mob.FarFor);
+        if (mob.Kind.Hops != null)
+        {
+            w.WriteStartObject("hop");
+            Number(w, "for", mob.Hop.For);
+            Number(w, "x", mob.Hop.X);
+            Number(w, "y", mob.Hop.Y);
+            w.WriteEndObject();
+            w.WriteNumber("grip", mob.Grip);
+        }
         w.WriteEndObject();
     }
 
@@ -64,7 +73,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor");
+        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "hop", "grip");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -90,6 +99,13 @@ public static class ThingsJson
         mob.Strike = (strike.Number("x", 0), strike.Number("y", 0), strike.Flag("lunged", false), strike.Flag("landed", false));
         mob.Roaming = f.Flag("roaming", false);
         mob.FarFor = Math.Max(0, f.Whole("farFor", 0));
+        if (f.Has("hop"))
+        {
+            JsonFields hop = f.Object("hop");
+            hop.OnlyKnown("for", "x", "y");
+            mob.Hop = (hop.Number("for", -1), hop.Number("x", 0), hop.Number("y", 0));
+        }
+        if (f.Has("grip")) mob.Grip = Math.Max(0, f.Whole("grip", 0));
         return mob;
     }
 
@@ -215,6 +231,8 @@ public static class ThingsJson
             w.WriteEndObject();
         }
         if (p.HeldSince is { } since) w.WriteNumber("heldSince", since);
+        if (p.HeldFloor) w.WriteBoolean("heldFloor", true);
+        if (p.SwallowedBy != 0) w.WriteNumber("swallowedBy", p.SwallowedBy);
         w.WriteEndObject();
     }
 
@@ -224,7 +242,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince");
+        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "swallowedBy");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -310,7 +328,8 @@ public static class ThingsJson
             DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots, Loose = [.. loose],
             Lifted = lifted, LiftedFrom = liftedFrom, Swing = swing,
             Glow = Math.Clamp(f.Number("glow", GlowStore.Most), 0, GlowStore.Most), Experience = experience,
-            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), HeldSince = heldSince,
+            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), HeldSince = heldSince, HeldFloor = f.Has("heldFloor") && f.Flag("heldFloor", false),
+            SwallowedBy = f.Has("swallowedBy") ? Math.Max(0, f.Whole("swallowedBy", 0)) : 0,
         };
         return (state, wake);
     }

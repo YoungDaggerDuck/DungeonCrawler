@@ -29,8 +29,38 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// </summary>
     public bool Dappled { get; init; }
 
+    /// <summary>
+    /// What lies on the ground under it (decision 0091): earth broken open round its foot, a pebble, a chip. The same size
+    /// and corner as its picture, drawn with the ground under everything that stands, before any shadow.
+    /// </summary>
+    public PixelCanvas? Ground { get; init; }
+
+    /// <summary>
+    /// The shadow the light casts from it (decision 0091, ObjectArt.Cast): its corner is the picture's, and it reaches past
+    /// the picture to the right and down. A thing that has one is shadowed by it alone, not by ShadowWidth's oval.
+    /// </summary>
+    public PixelCanvas? Cast { get; init; }
+
     /// <summary>The tone of its shadow, if it is not the ink's: a tree's shade on grass is a deep green.</summary>
     public Rgba? ShadowTone { get; init; }
+
+    /// <summary>How far north of its tile's south edge a thing's base line is, in art pixels: a door swung back against a wall.</summary>
+    public int Back { get; init; }
+
+    /// <summary>
+    /// Where down its tile it takes its light from: its middle, or over 1 for a thing that is seen as a wall's face is and is lit,
+    /// as one is, by the floor at its foot (decision 0117).
+    /// </summary>
+    public double LitAt { get; init; } = 0.5;
+
+    /// <summary>Where across its tile it takes its light from: its middle, or the edge two halves of one thing share, so that both are lit alike.</summary>
+    public double LitAcross { get; init; } = 0.5;
+
+    /// <summary>
+    /// True if its glow is only what light behind it shines through (a door's window, a door's paper): it is drawn while
+    /// the tile to the north is lit and is lighter than the foot of it.
+    /// </summary>
+    public bool Through { get; init; }
 
     /// <summary>The shadow's height as drawn: what is said, or half the width, and three at the least.</summary>
     public int ShadowHigh => ShadowHeight > 0 ? ShadowHeight : Math.Max(3, ShadowWidth / 2);

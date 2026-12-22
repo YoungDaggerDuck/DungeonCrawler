@@ -4,6 +4,87 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 18: back to tiles (in progress)
+
+- The top of a timbered wall is laid of whole beams, pegged where they meet (decision 0119).
+- Doors (decision 0117): a farmhouse's, one in louvres, one of paper, a cabin's with a window, and a castle's under an arch, one to each
+  tree's wood and one with stone. A door opens by itself as the player walks up to it, eases them through and shuts behind
+  them; shut, it stops creatures, shots, sight and light. Two side by side are a double door. Lamplight shines through paper and glass.
+- Five slimes (decision 0114), the owner's choice of the eight drawn, all going by hops. The moss slime leaps on the player; the puddle
+  slime lies as a puddle and takes in whoever walks by, till they strike their way out; the petal slime comes apart into two; the
+  ember slime leaves fire where it lands and blows itself up; the bone slime spits its skull, which comes home, and is blind till it does. They
+  leave gel and embers, which make torches. Each comes where its look belongs. The numbers are proposed.
+- Simpler items (decision 0115): what is gathered and worn in a few flat tones, a log to a tree with its own sprig, and the workbench
+  seen as the walls are.
+- Tools turn round the hand as they are swung (decision 0116), with no white swoosh.
+- The explorer (decision 0113): the player's new look, the owner's choice of four, with a walk of four steps by the stride, and blows,
+  shots and placings that are seen; the tool is in the hand only while it is used. The tools are the owner's own drawing, in
+  wood and stone, in the slot, on the ground and in the hand.
+- To build with, all after mock-ups the owner chose, all made at a workbench (decision 0112, the numbers proposed):
+  - Four wooden floors (decision 0109), laid over the ground, which shows again when they are taken up: farmhouse boards from
+    the meadow's trees, parquet from palms, herringbone from a blossom tree, cabin boards from pines (which grow nowhere
+    yet). Each tree now gives its own wood. A hold of the button takes boards only if it began on boards.
+  - Fences that join each other and any wall (decision 0110): ranch, picket and wattle; a fence alone is a post.
+  - Walls of castle stone and of stone and timber (decision 0111): square, laid by hand, the same height as every wall, their
+    tops lit whole.
+- The oasis in the desert (decision 0108, generation 112): the skywell is broad sand to its rock, its spring in the middle;
+  the water is clear, with shells, a starfish and pebbles on its floor, ripples and glints moving on it and a still pale
+  rim, its corners rounded; small patches of grass in the sand near the water. `TenWorldsTests` paints ten oases.
+- No fanleaves nor reeds at the skywell's water (the owner's word; generation 111).
+- A palm's shade on the sand is a soft warm oval under its foot, not the meadow's dappled green (decision 0107).
+- The skywell's spring lies on top of its sand: a pale rim all round, no dark line nor cut under its bank (decision 0106).
+- The skywell's spring laid in the sand as the meadow's pond is, flat, its edge by tiles, the pale line where it meets the
+  sand, the palms round it (decision 0105, generation 110).
+- The skywell's shore of rippled sand, three tiles wide, the grass lapping over it, the spring's shore round, the palms on
+  the sand (decision 0104, generation 109).
+- The owner's own trees (decision 0103): their regular tree and birch in the meadow, their four palms round the skywell's
+  water (five to seven, generation 108), each with its patch of darker grass; `TenWorldsTests` paints six oases.
+- Leaves falling from the meadow's trees, very few, and a few more shaken loose when birds fly off (decision 0102). Fewer
+  pads on a pool, and the lotus its bloom alone on a little pad, a touch smaller (generation 107).
+- Birds (decision 0101): bluebirds, robins, goldfinches and cardinals, a few to a meadow, sitting on the crowns, flying
+  tree to tree and down to the grass, taking fright now and then when walked up to; the owner's art from the film rounds.
+- The owner's licensed water lotus (decision 0100), pixel for pixel, standing among the pads where the pink lily was.
+- The owner's licensed turkey (decision 0099): it struts about broad meadows, fans its tail and gobbles, and hurries off.
+- The owner's lip of grass round a pond (decision 0098): leafy tufts hanging over the far bank and the sides, a middle way at
+  the near bank, no dark line nor darkening; the far bank's cobbles softer.
+- The owner's rocks (decision 0097), from their own drawing: ten lavender models, and the foot of every rock, stump and
+  log a skirt of grass blades with a deep green down its sides, casting no shadow; the mossy stump's and log's moss redone.
+- Rare details painted into the grass (decision 0096): trios of daisies and buttercups, sprouts with a pink bud, flat
+  pebbles, in one tile of plain grass in 15, about 25 a meadow, each meadow its own. Picture only: generation is unchanged.
+- The meadow's darker grass and bare earth (decision 0095, generation version 106): grounds of their own, laid in patches
+  shaped as the pond is, a few of each, different in every meadow; the grass laps over them by the same edge as over the
+  cave's ground. For now the meadow holds only its trees, logs, stumps, boulders and pebbles, the pond's pads and its two
+  flowers, the white one lighter and the sunburst's heart brown.
+- The owner's grass (decision 0094): the meadow's grass is the owner's own tile, rebuilt from their licensed picture, bright
+  yellow green; darker grass and patches of bare earth lie in whole areas decided at tiles' corners, cut straight or at
+  forty-five degrees, their edges fringed with blades. Grass mock-ups in four rounds (`tools/mockups/look_grass*.py`), and
+  the birds' looks, animations and behaviour as mock-ups (`look_birds*.py`), not yet in the game.
+- The owner's tall grasses (decision 0093, generation version 105): five tufts that grow out of the meadow's own green,
+  their foot alone shadowed: the short dense tall grass and seed grass in patches across the meadow, pampas by its stones and
+  logs and toward its rim, foxtails in a patch or two, sedge at the water. Each is cleared by hand and grows back as itself.
+- The owner's flowers (decision 0092, generation version 104): a flower is one bloom on its stalk, as the owner chose from
+  twenty species. The meadow and the glade grow the starbloom and the sunburst in patches; the grove's pink flowers are
+  veilorchids; the nightshade, bloodthorn, dewbud, aurora lotus and lanternflower are kept for places of their own.
+- The owner's rocks, flowers, stumps and logs (decision 0091, generation version 103): twelve boulders (grey, warm and
+  mossy, lying in stretches of one rock), pebbles, flowers of every colour as clumps on stems (buttercups, daisies,
+  campion and clover, violets, poppies, peach stars; bluebells and lupines as blue spikes), five stumps and five logs, from
+  the mock-ups the owner chose. Each is set into the turf, grass over its foot and earth broken round it, a tile across
+  (a log two), and its shadow is cast by the light from its own picture, down and to the right. Flowers and pebbles now
+  stand, still stopping nothing; the meadow's fallen logs lie over two tiles, one to three of them.
+- The owner's trees (decision 0090, generation version 102): the meadow and the glade grow only the broadleaf (ten
+  designs) and the birch (nine, and three golden) the owner chose, worked from a picture licensed to them. Broadleaves
+  keep to one side of a place and birches to the other, meeting mixed; neighbouring trees share a colouring and differ in
+  shape. Spruces, young trees, golden stands and the glade's blossom tree are gone from them.
+- Ponds that differ (decision 0089, generation version 101): a meadow's or a glade's pool is a run of blobs along a
+  path that wanders, made one that reads as water, so no two are alike; its shore wanders a pixel or three in from its
+  tiles' edges by its place in the world. Its look is the one the owner chose from the mock-ups: a short face of cobbles
+  on the far bank going on down under high, clear water, the sides likewise, a deep green line at the near bank, the
+  floor of earth and pebbles seen faintly, ripples, glints, a sunk rock now and then; the grass darkening toward it.
+  Its lily pads are small bright pads in twos and threes, one budding yellow, and now and then a pink water lily on a
+  broad pad. `TenWorldsTests` paints ten worlds' meadows and ponds to `build/shots/worlds/`.
+- Grass is a tile repeated in eight designs of small four-petal flowers and dashes of light (decision 0088, the owner's
+  choice), lapping over the ground beside it by the autotile's rules; a meadow has a third as much undergrowth.
+
 ### Milestone 17: the meadow, as the owner drew it (built; in review)
 
 - The owner's own two pictures of a meadow are a reference group of their own, `owner`, and may be followed closely

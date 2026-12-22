@@ -54,26 +54,26 @@ public static class Structures
                 new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" },
                 new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
                 new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" },
+                new() { Letter = '6', Ground = "sky-grass", Object = "sedge" },
+                new() { Letter = '7', Ground = "sky-grass", Object = "pampas" },
+                new() { Letter = '8', Ground = "sky-grass", Object = "foxtails" },
+                new() { Letter = '0', Ground = "sky-grass", Object = "seed-grass" },
             ],
-            // A meadow in small (decision 0080; the plan's §3.4): at most one spruce with a young one beside it, at most
-            // one pair of birches well clear of it, one broad tree, a young tree or two, and its one blossom tree, a
-            // foretaste of the grove. Trees first, then what grows among them: at most a short log, a boulder with its
+            // A meadow in small (decision 0080; the plan's §3.4): a broadleaf or two and a birch or a few, each kind to a
+            // side of its own (decision 0090). Trees first, then what grows among them: at most a short log, a boulder with its
             // pebbles, bushes at the rim and on the fringe, ferns and mushrooms by the trees, and flowers in patches of
             // one colour, eight to twelve of them.
             Ringed = new()
             {
                 Lobes = 2, Smallest = 9, Largest = 10, Step = 6, Strays = 1, Lies = RingLies.Across,
                 Bands = [new('m', 3), new('a', 0)],
-                // A small pool in some glades, where there is room for it: one lobe, 7 across and 4 down.
-                Pool = new() { Letter = 'w', On = 'a', In = 1, Of = 3, Smallest = 3, Largest = 3, Squash = 5, Inset = 3 },
+                // A small pool in some glades, where there is room for it: two or three blobs (decision 0089).
+                Pool = new() { Letter = 'w', On = 'a', In = 1, Of = 3, BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 2, AcrossMost = 3, DownLeast = 1, DownMost = 1, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 3 },
                 Strewn =
                 [
-                    new() { Letter = 'N', On = 'a', Least = 0, Most = 1, From = 1, To = 4, Off = "w", Clear = 2 },
-                    new() { Letter = 'n', On = 'a', Least = 0, Most = 1, Near = "N", Within = 3, Off = "Nw", Clear = 1 },
-                    new() { Letter = 'B', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 2, Spread = 2, Apart = 2, From = 1, To = 4, Off = "Nnw", Clear = 5 },
-                    new() { Letter = 'u', On = 'a', Least = 1, Most = 1, From = 2, Off = "NnBw", Clear = 3 },
-                    new() { Letter = 'Y', On = 'a', Least = 1, Most = 2, Apart = 3, Off = "uBNnw", Clear = 2 },
-                    new() { Letter = 'y', On = 'a', Least = 1, Most = 1, Off = "uBNnYw", Clear = 2 },
+                    // Its trees (decision 0090): a broadleaf or two on one side, a birch or a few on the other.
+                    new() { Letter = 'u', On = 'a', Least = 1, Most = 2, Apart = 4, From = 1, To = 5, Off = "w", Clear = 2, Side = 1 },
+                    new() { Letter = 'B', On = 'a', Least = 1, Most = 1, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 3, From = 1, To = 5, Off = "uw", Clear = 2, Side = -1 },
                     new() { Letter = '5', Rows = ["54"], On = 'a', Least = 0, Most = 1, From = 2, Off = "uBNnYyw", Clear = 2 },
                     new() { Letter = 'z', On = 'a', Least = 1, Most = 1, Off = "uBNnYy54w", Clear = 2 },
                     new() { Letter = 'c', On = 'a', Least = 3, Most = 4, Apart = 2, From = 1, To = 2, Off = "uBNnYy", Clear = 2 },
@@ -83,17 +83,17 @@ public static class Structures
                     new() { Letter = 'M', On = 'a', OneIn = 9, Most = 4, Near = "uBN54", Within = 2 },
                     new() { Letter = 's', On = 'a', OneIn = 3, Most = 3, Near = "z", Within = 1 },
                     new() { Letter = 'i', On = 'a', OneIn = 4, Most = 3, Near = "z54", Within = 1 },
+                    // Its tall grasses as the meadow's, in small (decision 0093).
+                    new() { Letter = 'i', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4 },
+                    new() { Letter = '0', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4 },
                     new() { Letter = 'K', On = 'a', OneIn = 8, Most = 8, Near = "uBNnYy54", Within = 3 },
                     new() { Letter = 'q', On = 'a', OneIn = 3, Most = 4, Where = RingWhere.AtWater },
-                    new() { Letter = 'l', On = 'w', OneIn = 1, Most = 2, Where = RingWhere.OffShore },
+                    new() { Letter = '6', On = 'a', OneIn = 2, Most = 5, Where = RingWhere.AtWater },
+                    new() { Letter = 'l', On = 'w', OneIn = 1, Most = 1, Where = RingWhere.OffShore },
                     new() { Letter = 'H', On = 'm', Least = 4, Most = 8, GroupLeast = 1, GroupMost = 2 },
-                    new() { Letter = 'v', On = 'a', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
-                    new() { Letter = 'x', On = 'a', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "v", Clear = 2 },
-                    new() { Letter = 'p', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "vx", Clear = 2 },
-                    new() { Letter = 'U', On = 'a', Least = 1, Most = 2, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "vxp", Clear = 2 },
-                    new() { Letter = 'R', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 3, Off = "vxpU", Clear = 2 },
-                    new() { Letter = 'J', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 3, Off = "vxpUR", Clear = 2 },
-                    new() { Letter = 'V', On = 'a', Least = 1, Most = 2, GroupLeast = 1, GroupMost = 2, GroupsApart = 5, Off = "vxpURJ", Clear = 1 },
+                    // Its flowers are the meadow's two, the sunburst and the starbloom (decision 0091).
+                    new() { Letter = 'v', On = 'a', Least = 2, Most = 3, GroupLeast = 3, GroupMost = 4, GroupsApart = 4 },
+                    new() { Letter = 'x', On = 'a', Least = 2, Most = 3, GroupLeast = 3, GroupMost = 4, GroupsApart = 4, Off = "v", Clear = 2 },
                     new() { Letter = 'A', On = 'm', Least = 1, Most = 1 },
                 ],
             },
@@ -174,11 +174,17 @@ public static class Structures
             [
                 new() { Letter = 'm', Ground = "grass" },
                 new() { Letter = 'a', Ground = "sky-grass" },
+                new() { Letter = '*', Ground = "sky-dark-grass" },
+                new() { Letter = 'Z', Ground = "sky-earth" },
                 new() { Letter = 'v', Ground = "sky-grass", Object = "flowers" },
                 new() { Letter = 'u', Ground = "sky-grass", Object = "leaf-tree" },
                 new() { Letter = 'z', Ground = "sky-grass", Object = "boulder" },
                 new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
                 new() { Letter = 'i', Ground = "sky-grass", Object = "tall-grass" },
+                new() { Letter = '6', Ground = "sky-grass", Object = "sedge" },
+                new() { Letter = '7', Ground = "sky-grass", Object = "pampas" },
+                new() { Letter = '8', Ground = "sky-grass", Object = "foxtails" },
+                new() { Letter = '0', Ground = "sky-grass", Object = "seed-grass" },
                 new() { Letter = 'y', Ground = "sky-grass", Object = "young-tree" },
                 new() { Letter = 'B', Ground = "sky-grass", Object = "birch" },
                 new() { Letter = 'D', Ground = "sky-grass", Object = "golden-birch" },
@@ -188,9 +194,6 @@ public static class Structures
                 new() { Letter = 'w', Ground = "pool-water" },
                 new() { Letter = 'l', Ground = "pool-water", Object = "lily-pads" },
                 new() { Letter = 'q', Ground = "sky-grass", Object = "reeds" },
-                new() { Letter = '1', Ground = "sky-grass", Object = "log-west" },
-                new() { Letter = '2', Ground = "sky-grass", Object = "log-middle" },
-                new() { Letter = '3', Ground = "sky-grass", Object = "log-east" },
                 new() { Letter = '5', Ground = "sky-grass", Object = "log-short-west" },
                 new() { Letter = '4', Ground = "sky-grass", Object = "log-short-east" },
                 new() { Letter = 'T', Ground = "sky-grass", Object = "tree-stump" },
@@ -209,10 +212,9 @@ public static class Structures
                 new() { Letter = 'J', Ground = "sky-grass", Object = "flowers-peach" },
                 new() { Letter = 'V', Ground = "sky-grass", Object = "blue-spikes" },
             ],
-            // The owner's meadow, by rules of nature (decision 0080; the plan's §3.4). Trees first and far apart, in the
-            // order they grow in: spruces in small stands, each with its young beside it; birches alone and in twos and
-            // threes; at most one stand turned gold, all of it gold; broad trees spaced; at most one lone tree in the
-            // open middle; young trees between. All but that one stand within eight tiles of the rim of the sky, so the
+            // The owner's meadow, by rules of nature (decision 0080; the plan's §3.4). Trees first (decision 0090): the
+            // broadleaf and the birch the owner chose, each kind to a side of the place, in stands and alone, spaced; at
+            // most one lone tree in the open middle. All but that one stand within seven tiles of the rim of the sky, so the
             // middle stays open: a screen there is grass, flowers and sky. Then what lies and grows by them: a log or two, a
             // stump, boulders with pebbles round them and a tuft at their foot, bushes along the rim and on the fringe,
             // ferns and mushrooms in the shade of trees and logs, leaf clumps under trees and at the dim edge. Flowers
@@ -222,53 +224,45 @@ public static class Structures
             {
                 Lobes = 3, Smallest = 14, Largest = 15, Step = 9, Strays = 1, Lies = RingLies.Across, Doors = 2,
                 Bands = [new('m', 3), new('a', 0)],
-                // Its pond (decision 0081), in two meadows of three: one or two lobes side by side, each four tiles deep
-                // with its corners drawn in, in one row (review 4, S1: a second lobe a tile up or down left two
-                // stepped notches in the shore): a capsule 7 to 12 tiles across and 4 down, well inside the sky.
-                Pool = new() { Letter = 'w', On = 'a', In = 2, Of = 3, LobesLeast = 1, LobesMost = 2, Smallest = 3, Largest = 4, StepLeast = 2, StepMost = 3, Squash = 5, Inset = 5 },
+                // Its pond (decision 0081), in two meadows of three, well inside the sky: a run of three to five blobs
+                // along a path that wanders up and down (decision 0089), so no two ponds are alike.
+                Pool = new() { Letter = 'w', On = 'a', In = 2, Of = 3, BlobsLeast = 3, BlobsMost = 5, AcrossLeast = 2, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 2, Inset = 5 },
+                // Its darker grass and its bare earth (decision 0095, the owner's): a few patches of each, shaped as the pond
+                // is, the grass lapping over both as the meadow's edge laps over the cave's ground; more of one meadow, fewer
+                // of another, as each draws.
+                Patches =
+                [
+                    new() { Letter = '*', On = 'a', ManyLeast = 2, ManyMost = 5, BlobsLeast = 2, BlobsMost = 4, AcrossLeast = 1, AcrossMost = 3, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Least = 6, Inset = 1 },
+                    new() { Letter = 'Z', On = 'a', ManyLeast = 1, ManyMost = 3, BlobsLeast = 1, BlobsMost = 3, AcrossLeast = 1, AcrossMost = 2, DownLeast = 1, DownMost = 1, StepLeast = 1, StepMost = 1, Strays = 1, Least = 4, Inset = 2 },
+                ],
                 Strewn =
                 [
-                    new() { Letter = 'N', On = 'a', Least = 3, Most = 4, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 3, GroupsApart = 9, From = 1, To = 7, Off = "w", Clear = 2 },
-                    new() { Letter = 'n', On = 'a', Least = 2, Most = 4, Near = "N", Within = 3, Off = "Nw", Clear = 1, Apart = 2, To = 8 },
-                    new() { Letter = 'B', On = 'a', Least = 2, Most = 3, GroupLeast = 1, GroupMost = 3, Spread = 2, Apart = 2, GroupsApart = 10, From = 1, To = 6, Off = "Nnw", Clear = 3 },
-                    new() { Letter = 'D', On = 'a', Least = 0, Most = 1, GroupLeast = 2, GroupMost = 3, Spread = 2, Apart = 2, From = 1, To = 6, Off = "NnBw", Clear = 5 },
-                    new() { Letter = 'u', On = 'a', Least = 5, Most = 6, Apart = 6, From = 2, To = 7, Off = "NnBDw", Clear = 3 },
-                    new() { Letter = 'u', On = 'a', Least = 0, Most = 1, From = 9, Off = "uNnBDw", Clear = 5 },
-                    new() { Letter = 'y', On = 'a', Least = 5, Most = 7, Apart = 4, From = 1, To = 7, Off = "uBDNnw", Clear = 2 },
-                    new() { Letter = '1', Rows = ["123"], On = 'a', Least = 1, Most = 2, Apart = 10, From = 2, To = 9, Off = "uyBDNnw", Clear = 2 },
-                    new() { Letter = '5', Rows = ["54"], On = 'a', Least = 0, Most = 1, From = 2, To = 9, Off = "uyBDNn123w", Clear = 2 },
-                    new() { Letter = 'T', On = 'a', Least = 0, Most = 2, Apart = 8, From = 2, To = 9, Off = "uyBDNn12354w", Clear = 2 },
-                    new() { Letter = 'z', On = 'a', Least = 3, Most = 5, Apart = 6, Off = "uyBDNn12354Tw", Clear = 2 },
-                    new() { Letter = 'c', On = 'a', OneIn = 8, Most = 12, Apart = 3, From = 1, To = 3, Off = "uyBDNn", Clear = 2 },
-                    new() { Letter = 'X', On = 'm', OneIn = 9, Most = 10, Apart = 2 },
-                    new() { Letter = 'F', On = 'a', OneIn = 6, Most = 14, Apart = 2, Near = "uyBDNn12354T", Within = 2 },
-                    new() { Letter = 'E', On = 'm', OneIn = 14, Apart = 2 },
-                    new() { Letter = 'M', On = 'a', OneIn = 9, Most = 12, Near = "uBDN12354T", Within = 2 },
-                    new() { Letter = 's', On = 'a', OneIn = 3, Most = 10, Near = "z", Within = 1 },
-                    new() { Letter = 'i', On = 'a', OneIn = 4, Most = 8, Near = "z12354T", Within = 1 },
-                    new() { Letter = 'i', On = 'a', OneIn = 40 },
-                    new() { Letter = 'K', On = 'a', OneIn = 8, Most = 30, Near = "uyBDNn12354T", Within = 3 },
-                    // The pool's own: reeds at its bank, a few stones there, and pads where water is on every side.
-                    new() { Letter = 'q', On = 'a', OneIn = 3, Most = 8, Where = RingWhere.AtWater },
+                    // Trees (decision 0090, the owner's: "variance but coherence"): broadleaves keep to one side of the place and
+                    // birches to the other, meeting mixed along the line between, each in small stands and alone, spaced, within
+                    // seven tiles of the rim of the sky; the open middle is left open but for one lone broadleaf at most.
+                    new() { Letter = 'u', On = 'a', Least = 5, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 4, Apart = 4, GroupsApart = 7, From = 1, To = 7, Off = "w", Clear = 2, Side = 1 },
+                    new() { Letter = 'B', On = 'a', Least = 4, Most = 5, GroupLeast = 2, GroupMost = 3, Spread = 3, Apart = 3, GroupsApart = 7, From = 1, To = 7, Off = "uw", Clear = 2, Side = -1 },
+                    new() { Letter = 'u', On = 'a', Least = 0, Most = 1, From = 9, Off = "uBw", Clear = 5 },
+                    // Fallen logs lie over two tiles (decision 0091, the owner's: "lying maybe 2").
+                    new() { Letter = '5', Rows = ["54"], On = 'a', Least = 1, Most = 3, Apart = 8, From = 2, To = 9, Off = "uyBDNnw", Clear = 2 },
+                    new() { Letter = 'T', On = 'a', Least = 0, Most = 2, Apart = 8, From = 2, To = 9, Off = "uyBDNn54w", Clear = 2 },
+                    new() { Letter = 'z', On = 'a', Least = 3, Most = 5, Apart = 6, Off = "uyBDNn54Tw", Clear = 2 },
+                    // (Decision 0095, the owner's: "Keep rocks and trunks - remove all other foliage for now", the two flowers
+                    // kept. Bushes, ferns, mushrooms, tall grasses, leaf clumps, reeds, sedge and amber caps are not strewn here
+                    // now; their kinds and pictures stay.)
+                    new() { Letter = 's', On = 'a', OneIn = 4, Most = 4, Near = "z", Within = 1 },
+                    // The pool's own: a few stones at its bank, and pads where water is on every side.
                     new() { Letter = 's', On = 'a', OneIn = 5, Most = 4, Where = RingWhere.AtWater },
-                    new() { Letter = 'l', On = 'w', OneIn = 3, Most = 2, GroupLeast = 2, GroupMost = 4, Where = RingWhere.OffShore },
-                    new() { Letter = 'H', On = 'm', Least = 14, Most = 24, GroupLeast = 1, GroupMost = 2 },
-                    // Flowers, a line a colour (decision 0087), half as many again as at first, the rarer colours strewn first
-                    // so that each finds its room, every patch two tiles clear of another colour (art round 24): the owner's
-                    // second picture, whose colouring they prefer, is strewn with them all over, pink and violet as much as
-                    // yellow and white.
-                    new() { Letter = 'p', On = 'a', Least = 7, Most = 9, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
-                    new() { Letter = 'U', On = 'a', Least = 5, Most = 7, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "p", Clear = 2 },
-                    new() { Letter = 'R', On = 'a', Least = 4, Most = 5, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "pU", Clear = 2 },
-                    new() { Letter = 'J', On = 'a', Least = 4, Most = 5, GroupLeast = 2, GroupMost = 3, GroupsApart = 4, Off = "pUR", Clear = 2 },
-                    new() { Letter = 'x', On = 'a', Least = 8, Most = 10, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "pURJ", Clear = 2 },
-                    new() { Letter = 'v', On = 'a', Least = 8, Most = 10, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "pURJx", Clear = 2 },
-                    new() { Letter = 'V', On = 'a', Least = 7, Most = 10, GroupLeast = 1, GroupMost = 2, GroupsApart = 5, Off = "vxpURJ", Clear = 1 },
-                    new() { Letter = 'v', On = 'a', OneIn = 90, Off = "vxpURJV", Clear = 2 },
-                    new() { Letter = 'x', On = 'a', OneIn = 90, Off = "vxpURJV", Clear = 2 },
-                    new() { Letter = 'I', On = 'm', OneIn = 30, Apart = 2 },
-                    // A warm light at the cool edge (decision 0085): a few amber caps on the dim grass round the sky.
-                    new() { Letter = 'A', On = 'm', Least = 2, Most = 4, Apart = 8 },
+                    // (The owner, 20 December: "less things on the water in the pond!": one group, of two or three.)
+                    new() { Letter = 'l', On = 'w', OneIn = 3, Most = 1, GroupLeast = 2, GroupMost = 3, Where = RingWhere.OffShore },
+                    // Flowers (decision 0091, the owner's: "1, 2 can be meadow flowers! Rest elsewhere in game"): the starbloom
+                    // and the sunburst alone, each a single bloom, a line a species (decision 0087) in patches two tiles clear of
+                    // the other's, and a stray here and there.
+                    new() { Letter = 'x', On = 'a', Least = 4, Most = 5, GroupLeast = 3, GroupMost = 5, GroupsApart = 4 },
+                    new() { Letter = 'v', On = 'a', Least = 4, Most = 5, GroupLeast = 3, GroupMost = 5, GroupsApart = 4, Off = "x", Clear = 2 },
+                    new() { Letter = 'v', On = 'a', OneIn = 700, Off = "vx", Clear = 2 },
+                    new() { Letter = 'x', On = 'a', OneIn = 700, Off = "vx", Clear = 2 },
+                    new() { Letter = 'I', On = 'm', OneIn = 60, Apart = 3 },
                 ],
             },
         },
@@ -297,8 +291,9 @@ public static class Structures
                 ],
             },
         },
-        // The oasis: a shaft of day in the dark, a clear spring under the sky, its rim of pale silt grown with fanleaves and
-        // reeds, greatferns round it.
+        // The oasis: a shaft of day in the dark, a clear spring under the sky, a wide shore of rippled sand round it
+        // (decision 0104; the ground is still called sky-silt), and the owner's palms
+        // on the sand (decision 0103; the tile is still called greatfern).
         new()
         {
             Name = "skywell", Title = "Skywell", Form = StructureForm.Ringed,
@@ -309,21 +304,28 @@ public static class Structures
                 new() { Letter = 'a', Ground = "sky-grass" },
                 new() { Letter = 'n', Ground = "sky-silt" },
                 new() { Letter = 'w', Ground = "spring-water" },
-                new() { Letter = 'x', Ground = "sky-grass", Object = "greatfern" },
+                new() { Letter = 'x', Ground = "sky-silt", Object = "greatfern" },
                 new() { Letter = 'q', Ground = "sky-silt", Object = "reeds" },
                 new() { Letter = 'u', Ground = "sky-silt", Object = "fanleaf" },
             ],
-            // A round pool under the opening (review 1, S1: the depth is round, and the lobes are broad enough that the
-            // pool is a pool), a rim of pale silt with fanleaves and reeds at the water, greatferns round it.
+            // A spring in the sand under the opening, laid as the meadow's pond is (decision 0104, the owner: "The water should
+            // be more tile based here as well please! See and learn from rest of our game!"): a run of blobs, made one that
+            // reads as water. Sand all the way to the rock (decision 0108, the owner, 20 December 2026: "oasis spawns in desert
+            // biomes - so may more sand around!"): no band of grass, and broader; the grass is in patches near the water, painted
+            // into the sand (TerrainLooks.OasisSand). Its letters 'm' and 'a' stay in the legend.
             Ringed = new()
             {
-                Lobes = 2, Smallest = 8, Largest = 9, Step = 3, Strays = 1,
-                Bands = [new('m', 2), new('a', 2), new('n', 1), new('w', 0)],
+                Lobes = 2, Smallest = 16, Largest = 18, Step = 4, Strays = 1,
+                Bands = [new('n', 0)],
+                // The spring in the middle of the sand (Middle), a little broader than it was.
+                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 3, AcrossMost = 4, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 3, Least = 24, Middle = true },
                 Strewn =
                 [
-                    new() { Letter = 'x', On = 'a', Least = 3, Most = 5, Apart = 3 },
-                    new() { Letter = 'u', On = 'n', OneIn = 3 },
-                    new() { Letter = 'q', On = 'n', OneIn = 4 },
+                    // Palms on the sand round the spring (decisions 0103, 0104): five to seven, spaced, within three tiles of the
+                    // water and never at its very edge.
+                    new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3, Near = "w", Within = 3, Off = "w", Clear = 1 },
+                    // (The owner, 20 December: "Remove the shrubs though": no fanleaves nor reeds at the water now; their
+                    // letters stay in the legend.)
                 ],
             },
         },

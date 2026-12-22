@@ -48,7 +48,15 @@ public static class Overview
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj, clock));
+                // What lies under it and the shadow the light casts from it (decision 0091), where it has them.
+                int left = obj.X * TS + TS / 2 - p.OriginX - originX, top = (obj.Y + 1) * TS - p.OriginY - originY;
+                if (p.Ground is { } ground) picture.DrawImage(ground, left, top);
+                if (p.Cast is { } cast)
+                {
+                    picture.DrawImage(cast, left, top);
+                    continue;
+                }
                 if (p.ShadowWidth <= 0) continue;
                 if (p.Dappled)
                 {
@@ -87,7 +95,7 @@ public static class Overview
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj, clock));
                 standing.Add(((obj.Y + 1) * TS, standing.Count, p.Colour, 0, 0, p.Width, p.Height, obj.X * TS + TS / 2 - p.OriginX - originX, (obj.Y + 1) * TS - p.OriginY - originY));
             }
         }

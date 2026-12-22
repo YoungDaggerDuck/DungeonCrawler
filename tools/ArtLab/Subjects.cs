@@ -219,11 +219,13 @@ public static partial class Subjects
         // Since milestone 17 grass and the meadow's tree follow the owner's own pictures (decision 0077): where those
         // and references 02, 05 and 09 differ about a meadow, the owner's win. So both are shown here and scored in the
         // group 'owner' (Subjects.Owner.cs).
-        subjects.Add(Shown(Outdoors("floor-grass", "grass", Floor('^'))));
-        subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\''))));
-        subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-'))));
+        subjects.Add(Shown(Outdoors("floor-grass", "grass", Floor('^')) with { Tiled = TerrainLooks.Ground(Tiles.SkyGrass).Tile != null }));
+        subjects.Add(Shown(Outdoors("floor-petalfall", "grass", Floor('\'')) with { Tiled = TerrainLooks.Ground(Tiles.SkyPetalfall).Tile != null }));
+        // The skywell's sand, a drawn tile (decision 0104).
+        subjects.Add(Shown(Outdoors("floor-silt", "floor", Floor('-')) with { Tiled = TerrainLooks.Ground(Tiles.SkySilt).Tile != null }));
         subjects.Add(Shown(Outdoors("water-still", "water", Floor('~'))));
-        subjects.Add(Shown(Outdoors("water-spring", "water", Floor('='))));
+        // The spring's floor, a tile repeated, is seen through it (decision 0108).
+        subjects.Add(Shown(Outdoors("water-spring", "water", Floor('=')) with { Tiled = TerrainLooks.Ground(Tiles.SpringWater).Water?.Clear != null }));
         subjects.Add(Shown(Outdoors("water-pool", "water", Floor('&'))));
         for (int design = 0; design < ObjectArt.TreeDesigns; design++)
             subjects.Add(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design * ObjectArt.SwayFrames + 1).Colour)
@@ -231,15 +233,14 @@ public static partial class Subjects
                 Ours = true, Unscored = ["colours", "orphans"],
             });
         subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
-        // The meadow's tree in leaf, held to the rules and shown (it is scored beside the owner's own, above); and the
-        // greatfern, held to the rules and shown (review 1, M2).
-        for (int design = 0; design < ObjectArt.LeafTreeDesigns; design++)
-            subjects.Add(Shown(new Subject($"tree-leaf-{design + 1}", "terrain", "tree", art.Object(Tiles.LeafTree, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
-        // The meadow's other trees and what a felled one leaves: held to the rules and shown, scored beside the owner's.
-        foreach ((string name, ushort kind) in new[] { ("birch", Tiles.Birch), ("golden-birch", Tiles.GoldenBirch), ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
+        // The meadow's broadleaf and birch and the skywell's palms are the owner's own trees (decisions 0090 and 0103).
+        foreach ((string name, ushort kind) in new[] { ("tree-leaf", Tiles.LeafTree), ("birch", Tiles.Birch), ("golden-birch", Tiles.GoldenBirch), ("palm", Tiles.Greatfern) })
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+                subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.Frames(kind)).Colour) { Ours = true, Licensed = true }));
+        // The other trees and what a felled one leaves: held to the rules and shown, scored beside the owner's.
+        foreach ((string name, ushort kind) in new[] { ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
-        subjects.Add(Shown(new Subject("greatfern", "terrain", "tree", art.Object(Tiles.Greatfern, 1).Colour) { Ours = true }));
         foreach (Facing facing in Enum.GetValues<Facing>())
             subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
         subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });
@@ -260,13 +261,17 @@ public static partial class Subjects
         foreach (ushort kind in new[] { Tiles.Reeds, Tiles.PaleLily, Tiles.SpikeStems })
             subjects.Add(Shown(new Subject(Tiles.Of(kind).Name, "creatures", "object", art.Object(kind).Colour) { Ours = true }));
         // What stands in a meadow and at a skywell's water (review 1): each design held to the rules and shown.
-        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn,
+        foreach (ushort kind in new[] { Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.SeedGrass, Tiles.Pampas, Tiles.Foxtails, Tiles.Sedge, Tiles.Fanleaf, Tiles.Fern, Tiles.LeafClump, Tiles.Pebbles, Tiles.Mushrooms, Tiles.CutGrass, Tiles.CutFern, Tiles.CutBush, Tiles.MushroomSpawn,
             Tiles.Flowers, Tiles.WhiteFlowers, Tiles.PinkFlowers, Tiles.VioletFlowers, Tiles.MagentaFlowers, Tiles.PeachFlowers, Tiles.BlueSpikes, Tiles.FlowerStems, Tiles.TreeStump, Tiles.LilyPads, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.AmberCaps })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{Tiles.Of(kind).Name}-{design + 1}", "creatures", "object", art.Object(kind, design).Colour) { Ours = true }));
+        // The lanternflower, which no kind grows yet (decision 0091): held to the rules and shown.
+        for (int design = 0; design < ObjectArt.LanternflowerDesigns; design++)
+            subjects.Add(Shown(new Subject($"lanternflower-{design + 1}", "creatures", "object", ObjectArt.Lanternflower(design).Colour) { Ours = true }));
         // A fallen log, whole, as it lies over its tiles (decision 0084): each design held to the rules and shown.
         for (int design = 0; design < ObjectArt.LogDesigns + ObjectArt.ShortLogDesigns; design++)
-            subjects.Add(Shown(new Subject($"log-{design + 1}", "creatures", "object", ObjectArt.WholeLog(design < ObjectArt.LogDesigns ? design : design - ObjectArt.LogDesigns, design >= ObjectArt.LogDesigns)) { Ours = true }));
+            subjects.Add(Shown(new Subject($"log-{design + 1}", "creatures", "object",
+                design < ObjectArt.LogDesigns ? ObjectArt.WholeLog(design) : ObjectArt.WholeShortLog(design - ObjectArt.LogDesigns).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });
@@ -277,7 +282,8 @@ public static partial class Subjects
                 for (int frame = 0; frame < CreatureArt.Frames(creature.Id); frame++)
                 {
                     string name = $"{creature.Name}-{facing.ToString().ToLowerInvariant()}{(frame > 0 ? $"-{frame + 1}" : "")}";
-                    var subject = new Subject(name, "creatures", "sprite", art.Creature(creature.Id, facing, frame: frame).Colour) { Ours = true };
+                    // The owner's licensed turkey (decision 0099) is drawn with its own dark edge, as its sheet has it.
+                    var subject = new Subject(name, "creatures", "sprite", art.Creature(creature.Id, facing, frame: frame).Colour) { Ours = true, Licensed = creature.Id == Creatures.Turkey };
                     // A critter (decision 0074) is a speck beside the references' figures: held to the rules and shown.
                     subjects.Add(creature.Figure.Length > 0 || creature.Critter ? Shown(subject) : subject);
                 }

@@ -22,4 +22,7 @@ public sealed record WallLook
 
     /// <summary>The rubble at a wall's foot, painted onto the ground beside it.</summary>
     public required Rgba Rubble { get; init; }
+
+    /// <summary>For a wall that is built and not rock (decision 0111): how it is painted instead.</summary>
+    public BuiltLook? Built { get; init; }
 }

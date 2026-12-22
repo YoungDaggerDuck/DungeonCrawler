@@ -12,7 +12,7 @@ using Game.Worlds;
 namespace Game.Rendering;
 
 /// <summary>An object in a chunk's list: its tile and its kind.</summary>
-public readonly record struct StandingTile(int X, int Y, ushort Kind);
+public readonly record struct StandingTile(int X, int Y, ushort Kind, int Shape = 0);
 
 public sealed class BakedChunk
 {
@@ -56,6 +56,12 @@ public sealed class BakedChunk
     /// rim (the tile north of it is not), one in three by a hash of its place (ChunkBaker.HasRay). In reading order.
     /// </summary>
     public List<(int X, int Y)> Rays { get; } = [];
+
+    /// <summary>
+    /// The chunk's tiles of clear water (decision 0108), each with which of the eight tiles round it are not water
+    /// (TerrainPainter.Edges): where Ripples moves light. In reading order.
+    /// </summary>
+    public List<(int X, int Y, int Edges)> ClearWater { get; } = [];
 
     /// <summary>The last frame the chunk was drawn in: the one unseen the longest is let go first.</summary>
     public int LastSeen { get; set; }

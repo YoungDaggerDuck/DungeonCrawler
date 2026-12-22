@@ -207,7 +207,7 @@ public static class ControlsTests
 
         scene.Build(play.Session, 0.25);
         Check.Near(before + (now - before) * 0.25, scene.PlayerX, 1e-9, "A quarter of the way to the next tick, the player is drawn a quarter of the way along.");
-        Check.That(ReferenceEquals(scene.Movers[0].Picture, scene.Figure(Heading.East)), "Walking east, the figure is its side.");
+        Check.That(Enumerable.Range(0, 4).Any(step => ReferenceEquals(scene.Movers[0].Picture, scene.Walking(Heading.East, step))), "Walking east, the figure is its side, at a step of its walk.");
         Check.Near(play.Player.Body.Y + play.Player.Body.HalfH, scene.Movers[0].Y, 1e-9, "The figure stands on the south edge of its feet.");
         Check.Equal(1, scene.Lights.Count, "The player carries a light.");
         Check.That(scene.Marks.Any(m => ReferenceEquals(m.Picture, art.TargetMark(global::Game.Art.Look.BlockHigh)) && m.Y == 3 * TS - global::Game.Art.Look.TopRise),
@@ -219,8 +219,8 @@ public static class ControlsTests
         Check.That(scene.Marks.Any(m => ReferenceEquals(m.Picture, art.Cracks(1))), "A wall that has been struck shows cracks.");
         play.Session.Drops.Spawn(Items.Earth, 1, 2.5 * TS, 1.5 * TS);
         scene.Build(play.Session, 0);
-        Check.Equal(2, scene.Movers.Count, "A drop on the ground is drawn.");
-        Check.That(ReferenceEquals(scene.Movers[1].Picture, art.Item(Items.Earth)), "As its item's picture.");
+        Check.Equal(1, scene.Movers.Count(m => m.Order == 2), "A drop on the ground is drawn.");
+        Check.That(ReferenceEquals(scene.Movers.Single(m => m.Order == 2).Picture, art.Item(Items.Earth)), "As its item's picture.");
 
         foreach (ItemKind item in Items.All.Skip(1))
             Check.That(art.Item(item.Id).Width is > 0 and <= Layout.SlotSize - 2, $"The item '{item.Name}' has a picture that fits a slot.");

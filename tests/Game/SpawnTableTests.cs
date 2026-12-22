@@ -29,7 +29,8 @@ public static class SpawnTableTests
         string[] places = ["meadow", "grove", "pond", "skywell"];
         foreach (string place in places)
         {
-            SpawnLine[] of = [.. rules.All.Where(l => l.Biome == biomes.IndexOf(place))];
+            // The petal slime is the one creature of a place that is no critter (decision 0114): it has a purse and a cap as the others have.
+            SpawnLine[] of = [.. rules.All.Where(l => l.Biome == biomes.IndexOf(place) && l.Rule.Creature != "petal-slime")];
             Check.That(of.Length >= 1 && of.All(l => l.OfPlace && l.Critter && l.On.Length > 0), $"The {place} has a line or more, each of a place, bringing a critter on grounds it names.");
             Check.Equal(SpawnLight.Any, of[0].Light, $"The {place}'s critters may come on a lit tile: a place under the sky is lit all over.");
             Check.That(of[0].After >= 120, $"The {place}'s critters keep the two minutes of calm.");

@@ -17,6 +17,24 @@ public static class Die
             int count = Luck.Count(s.Random, 1, Math.Max(1, kind.DropsUpTo));
             for (int i = 0; i < count; i++) s.Drops.Burst(item.Id, 1, mob.Body.X, mob.Body.Y);
         }
+        if (mob.StateTime == 0 && Creatures.Named(kind.Splits) is { } half) Split(mob, half, kind.SplitsInto, s);
         return MobState.Dying;
+    }
+
+    // It comes apart (decision 0114): each part is thrown to a side of the blow that killed it, safe for a moment, so that one
+    // stroke does not take them all, and goes for the player at once. A part roams if the whole did. Nothing is drawn.
+    static void Split(Mob mob, CreatureKind half, int into, GameSession s)
+    {
+        double dx = mob.Body.X - s.Player.Body.X, dy = mob.Body.Y - s.Player.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+        (dx, dy) = far < 1e-6 ? (0, 1) : (dx / far, dy / far);
+        for (int i = 0; i < into; i++)
+        {
+            double side = into == 1 ? 0 : 2.0 * i / (into - 1) - 1;
+            Mob part = s.Mobs.Spawn(half.Id, mob.Body.X, mob.Body.Y, mob.Roaming);
+            (part.Body.VX, part.Body.VY) = (dx * 120 - dy * side * 190, dy * 120 + dx * side * 190);
+            part.SafeFor = 0.35;
+            part.Rest = 0.6;
+            part.Enter(MobState.Chase);
+        }
     }
 }

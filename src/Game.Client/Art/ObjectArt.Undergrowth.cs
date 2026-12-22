@@ -7,13 +7,14 @@
 
 using Engine;
 using Engine.Graphics;
+using Game.Content;
 
 namespace Game.Art;
 
 public static partial class ObjectArt
 {
     /// <summary>How many designs the fern, the leaf clump, the pebbles and the mushrooms have.</summary>
-    public const int FernDesigns = 3, LeafClumpDesigns = 6, PebblesDesigns = 6, MushroomsDesigns = 6;
+    public const int FernDesigns = 3, LeafClumpDesigns = 6, MushroomsDesigns = 6;
 
     /// <summary>
     /// A fern (decision 0078), one of FernDesigns: five or seven fronds from one root, fanned from low on one side over
@@ -100,40 +101,6 @@ public static partial class ObjectArt
                     if (d > 1) continue;
                     int t = nx + ny > 0.7 ? low : ny < -0.45 || nx + ny < -0.8 ? low + 2 : low + 1;
                     colour.SetPixel(x, y, c[t]);
-                }
-        }
-        return Flat(colour);
-    }
-
-    /// <summary>
-    /// Pebbles (decision 0078), one of PebblesDesigns: two to four small stones of the field, each lit from the upper
-    /// left. They lie flat; a hand takes them for a stone (decision 0086).
-    /// </summary>
-    public static Picture Pebbles(int design)
-    {
-        design %= PebblesDesigns;
-        var colour = new PixelCanvas(14, 11);
-        Rgba[] st = Palette.Fieldstone;
-        // Rounded stones three to five pixels across, a group of two or three, each lit on its top and dark at its foot.
-        (int X, int Y, int Wide)[] stones = design switch
-        {
-            0 => [(1, 2, 5), (7, 5, 4)],
-            1 => [(2, 5, 4), (7, 2, 5), (10, 7, 3)],
-            2 => [(1, 4, 4), (6, 6, 5)],
-            3 => [(3, 1, 4), (8, 4, 4), (2, 6, 3)],
-            4 => [(2, 3, 5), (8, 6, 4)],
-            _ => [(1, 6, 4), (6, 2, 4), (10, 5, 3)],
-        };
-        foreach ((int x0, int y0, int w) in stones)
-        {
-            int high = w >= 5 ? 4 : 3;
-            for (int y = 0; y < high; y++)
-                for (int x = 0; x < w; x++)
-                {
-                    bool corner = (x == 0 || x == w - 1) && (y == 0 || y == high - 1);
-                    if (corner) continue;
-                    int t = y == high - 1 ? 1 : x == w - 1 ? 2 : y == 0 ? 5 : x == 0 || y == 1 && x < w / 2 ? 4 : 3;
-                    colour.SetPixel(x0 + x, y0 + y, st[t]);
                 }
         }
         return Flat(colour);
@@ -252,61 +219,75 @@ public static partial class ObjectArt
     public const int LilyPadsDesigns = 6;
 
     /// <summary>
-    /// Lily pads on the meadow's pool (decision 0081), one of LilyPadsDesigns: three or four round pads of several sizes in a
-    /// loose group, the larger with a notch, lit on the upper left with a dark rim to the lower right; three designs carry
-    /// a pink lily and one a peach bud. They lie flat on the water, give no light (the day lights this water), and are never taken.
+    /// Lily pads on the meadow's pool, as the owner chose them (decision 0089, after the mock-ups' first): designs 0 to 4
+    /// a group of two or three small bright pads, each round with a nick cut in, lit on its upper left and dark along its
+    /// foot, one of them budding yellow. They lie flat on the water and are never taken. Design 5 is the owner's licensed
+    /// water lotus (decision 0100), which stands (Stands): Lotus.
     /// </summary>
     public static Picture LilyPads(int design)
     {
         design %= LilyPadsDesigns;
+        if (design == LotusDesign) return Lotus();
         var colour = new PixelCanvas(Look.TS, Look.TS);
-        Rgba[] p = Palette.Pad;
-        // Round pads of several sizes in a loose group, the larger first: each its middle and its radius in half pixels
-        // (a pad is a little wider than it is high, seen from above and to the south).
-        (int X, int Y, int R)[] pads = design switch
+        // Each group: its pads' places, which bears the bud, and whether the pads are turned the other way.
+        ((int X, int Y)[] Pads, int Bud, bool Turned) group = design switch
         {
-            0 => [(5, 5, 7), (11, 10, 5), (12, 3, 3)],
-            1 => [(10, 6, 7), (4, 11, 5), (3, 4, 3), (13, 13, 3)],
-            2 => [(6, 9, 7), (12, 4, 5), (13, 12, 4)],
-            3 => [(9, 5, 6), (5, 11, 6), (13, 11, 3)],
-            4 => [(5, 6, 6), (11, 9, 7), (4, 13, 3), (12, 2, 3)],
-            _ => [(10, 9, 7), (4, 5, 5), (4, 12, 4)],
+            0 => ([(4, 4), (9, 7), (2, 10)], 0, false),
+            1 => ([(5, 6), (10, 10)], 1, true),
+            2 => ([(11, 4), (6, 7), (9, 11)], 2, true),
+            3 => ([(5, 4), (8, 9)], 0, false),
+            _ => ([(4, 9), (9, 5), (11, 11)], 1, false),
         };
-        for (int i = 0; i < pads.Length; i++)
-        {
-            (int cx, int cy, int r2) = pads[i];
-            for (int y = 0; y < Look.TS; y++)
-                for (int x = 0; x < Look.TS; x++)
-                {
-                    // In half pixels from the pad's middle, its height counted five for four.
-                    int dx = 2 * (x - cx), dy = 2 * (y - cy) * 5 / 4, d = dx * dx + dy * dy;
-                    if (d > r2 * r2) continue;
-                    // The notch: a pixel or two cut from the rim towards the middle, to the lower right or the lower left.
-                    int side = i % 2 == 0 ? dx : -dx;
-                    if (r2 >= 5 && dy > 0 && side > 0 && Math.Abs(side - dy) <= 1 && d > r2) continue;
-                    int tone = d * 2 > r2 * r2 && dx + dy > r2 / 2 ? 0 : dx + dy < -r2 / 2 ? 3 : dx + dy < r2 / 3 ? 2 : 1;
-                    colour.SetPixel(x, y, p[tone]);
-                }
-        }
-        if (design is 1 or 2 or 4)
-        {
-            // A pink lily on the first pad: a cup of petals, pale at its top, with a gold heart.
-            (int cx, int cy, _) = pads[0];
-            Rgba[] r = Palette.Rose;
-            colour.SetPixel(cx - 1, cy - 3, r[3]); colour.SetPixel(cx, cy - 3, r[3]); colour.SetPixel(cx + 1, cy - 3, r[2]);
-            colour.SetPixel(cx - 2, cy - 2, r[3]); colour.SetPixel(cx - 1, cy - 2, r[2]); colour.SetPixel(cx, cy - 2, Palette.Buttercup[2]); colour.SetPixel(cx + 1, cy - 2, r[2]); colour.SetPixel(cx + 2, cy - 2, r[1]);
-            colour.SetPixel(cx - 2, cy - 1, r[2]); colour.SetPixel(cx - 1, cy - 1, r[2]); colour.SetPixel(cx, cy - 1, r[1]); colour.SetPixel(cx + 1, cy - 1, r[1]); colour.SetPixel(cx + 2, cy - 1, r[0]);
-            colour.SetPixel(cx - 1, cy, r[1]); colour.SetPixel(cx, cy, r[0]); colour.SetPixel(cx + 1, cy, r[0]);
-        }
-        if (design == 3)
-        {
-            // A peach bud, closed, on the second pad.
-            (int cx, int cy, _) = pads[1];
-            Rgba[] b = Palette.Peach;
-            colour.SetPixel(cx, cy - 3, b[3]); colour.SetPixel(cx - 1, cy - 2, b[3]); colour.SetPixel(cx, cy - 2, b[2]); colour.SetPixel(cx + 1, cy - 2, b[1]);
-            colour.SetPixel(cx - 1, cy - 1, b[2]); colour.SetPixel(cx, cy - 1, b[1]); colour.SetPixel(cx + 1, cy - 1, b[0]);
-        }
+        for (int i = 0; i < group.Pads.Length; i++)
+            SmallPad(colour, group.Pads[i].X, group.Pads[i].Y, i == group.Bud, group.Turned ^ (i % 2 == 1));
         return Flat(colour);
+    }
+
+    /// <summary>The design of the lily pads that is the lotus.</summary>
+    public const int LotusDesign = 5;
+
+    /// <summary>
+    /// The owner's water lotus (decision 0100; docs/art/licensed/04-lotus.png, pixel for pixel, written as code by
+    /// tools/mockups/export_lotus.py into ObjectArt.Lotus.g.cs): a pink lotus open over its pads with two buds on stems, 31
+    /// by 27, standing in the middle of its tile with its lowest pads a little past its foot. It casts no shadow.
+    /// </summary>
+    public static Picture Lotus()
+    {
+        PixelCanvas colour = Sprites.Sprite(LotusRows, LotusPal);
+        return new Picture(colour, colour.Width / 2, colour.Height - 3);
+    }
+
+    /// <summary>
+    /// True for a picture of a kind that lies flat which stands all the same (decision 0100): the lotus among the lily
+    /// pads, too big to lie inside its tile. Its tile is in the list of what stands (ChunkBaker), and nothing of it is
+    /// painted with the ground (FlatPicture).
+    /// </summary>
+    public static bool Stands(ushort kind, int picture) => kind == Tiles.LilyPads && picture % LilyPadsDesigns == LotusDesign;
+
+    /// <summary>What of a kind that lies flat is painted with the ground: its picture, or nothing where it stands (Stands).</summary>
+    public static Picture FlatPicture(ushort kind, int picture) => Stands(kind, picture) ? Flat(new PixelCanvas(Look.TS, Look.TS)) : Paint(kind, picture);
+
+    // A small round pad, seven across and five down, a nick cut in its top; with a yellow bud on it, if asked.
+    static void SmallPad(PixelCanvas canvas, int x0, int y0, bool bud, bool turned)
+    {
+        Rgba[] p = Palette.PondPad;
+        for (int y = -2; y <= 2; y++)
+            for (int x = -3; x <= 3; x++)
+            {
+                if (x * x * 55 + y * y * 100 > 550 || (x == (turned ? -1 : 1) && y == -2)) continue;
+                Rgba c = x + y >= 2 || y == 2 ? (y == 2 || x == 3 ? p[0] : p[1]) : x + y <= -2 ? p[3] : p[2];
+                Put(canvas, x0 + x, y0 + y, c);
+            }
+        if (!bud) return;
+        Rgba[] b = Palette.PadBud;
+        foreach ((int x, int y) in new[] { (0, -2), (-1, -1), (1, -1), (0, 0) }) Put(canvas, x0 + x, y0 + y, b[1]);
+        Put(canvas, x0, y0 - 1, b[0]);
+        Put(canvas, x0 - 1, y0 - 2, b[2]);
+    }
+
+    static void Put(PixelCanvas canvas, int x, int y, Rgba c)
+    {
+        if (x >= 0 && y >= 0 && x < canvas.Width && y < canvas.Height) canvas.SetPixel(x, y, c);
     }
 
     /// <summary>What mushrooms picked leave (decision 0086): their spawn, pale threads and a button or two. It lies flat.</summary>
