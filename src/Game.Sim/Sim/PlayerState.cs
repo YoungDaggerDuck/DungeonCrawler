@@ -52,4 +52,7 @@ public readonly record struct PlayerState
 
     /// <summary>The tick the hold of use began, or nothing while use is let go: a held use strikes nothing whose time began since (decision 0066).</summary>
     public long? HeldSince { get; init; }
+
+    /// <summary>True if that hold, or the last one if there is none, began on a floor laid (decision 0109).</summary>
+    public bool HeldFloor { get; init; }
 }

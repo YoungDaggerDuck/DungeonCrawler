@@ -1,4 +1,5 @@
-// Placing (engine guide §8.3): putting a tile where the player points. A wall or an object goes on ground that
+// Placing (engine guide §8.3): putting a tile where the player points. A floor goes on ground feet stand on that has none,
+// under nothing but what the player puts there (decision 0109). A wall or an object goes on ground that
 // has neither and that feet stand on (not over a pit, nor on still water: decision 0071), where nothing stands in the way; what is planted, only on the grounds its line of the growth table
 // names (decision 0067). Every change goes through the world's one door.
 
@@ -15,7 +16,10 @@ public sealed class Building(GameSession s)
         World world = s.World;
         if (world.ChunkAt(x, y) == null) return false;
         if (Tiles.NoFooting(world.GetTile(TileLayer.Ground, x, y))) return false; // not over a pit, nor on water
-        if (world.GetTile(TileLayer.Wall, x, y) != Tiles.None || world.GetTile(TileLayer.Object, x, y) != Tiles.None) return false;
+        ushort wall = world.GetTile(TileLayer.Wall, x, y), stands = world.GetTile(TileLayer.Object, x, y);
+        if (kind.Layer == TileLayer.Floor)
+            return wall == Tiles.None && world.GetTile(TileLayer.Floor, x, y) == Tiles.None && (stands == Tiles.None || PutThere(stands));
+        if (wall != Tiles.None || stands != Tiles.None) return false;
         // Nothing that blocks may be put where a body stands.
         if (kind.Layer == TileLayer.Wall || kind.Blocks)
         {
@@ -24,9 +28,15 @@ public sealed class Building(GameSession s)
                 if (mob.Body.Covers(x, y)) return false;
         }
         // What is planted goes only on the grounds its line of the growth table names (decision 0067).
-        if (s.GrowthRules.For(kind.Id) is { On.Length: > 0 } line && Array.IndexOf(line.On, world.GetTile(TileLayer.Ground, x, y)) < 0) return false;
+        if (s.GrowthRules.For(kind.Id) is { On.Length: > 0 } line && (Array.IndexOf(line.On, world.GetTile(TileLayer.Ground, x, y)) < 0 || world.GetTile(TileLayer.Floor, x, y) != Tiles.None)) return false;
         return kind.Layer is TileLayer.Wall or TileLayer.Object;
     }
+
+    // True for an object the player puts down and that does not grow there: a torch, a fence, a workbench. A floor may be laid
+    // under one; never under what grows out of the ground.
+    bool PutThere(ushort stands) => placed[stands] && s.GrowthRules.For(stands) == null;
+
+    static readonly bool[] placed = [.. Tiles.All.Select(t => t.Id != Tiles.None && Items.All.Any(i => i.Places == t.Name))];
 
     /// <summary>Puts a tile at a place if it may be put there. It gives back whether it was.</summary>
     public bool Place(TileKind kind, int x, int y)

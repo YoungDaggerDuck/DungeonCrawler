@@ -167,8 +167,9 @@ public static class WorldRendererTests
         // ground, and the natural places' grounds, waters, turfrock and trees, which sway by the clock, are changed too.
         ushort[] grounds = [Tiles.None, Tiles.EarthGround, Tiles.StoneGround, Tiles.RimstoneGround, Tiles.Loam, Tiles.Ash,
             Tiles.Grass, Tiles.SkyGrass, Tiles.SkyPetalfall, Tiles.Silt, Tiles.SkySilt, Tiles.StillWater, Tiles.SpringWater];
-        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.DeeprockWall, Tiles.TurfrockWall];
-        ushort[] objects = [Tiles.None, Tiles.None, Tiles.Torch, Tiles.Fence, Tiles.Workbench, Tiles.Roots, Tiles.LooseStones,
+        ushort[] walls = [Tiles.None, Tiles.None, Tiles.EarthWall, Tiles.StoneWall, Tiles.RimstoneWall, Tiles.MossrockWall, Tiles.BasaltWall, Tiles.DeeprockWall, Tiles.TurfrockWall, Tiles.CastleWall, Tiles.TimberWall];
+        ushort[] floors = [Tiles.None, Tiles.OakFloor, Tiles.PalmFloor, Tiles.CherryFloor, Tiles.PineFloor];
+        ushort[] objects = [Tiles.None, Tiles.None, Tiles.Torch, Tiles.Fence, Tiles.Fence, Tiles.PicketFence, Tiles.WattleFence, Tiles.Workbench, Tiles.Roots, Tiles.LooseStones,
             Tiles.Flowers, Tiles.FlowerStems, Tiles.BlossomTree, Tiles.BareTree, Tiles.Reeds, Tiles.PaleLily, Tiles.Greatfern];
 
         using var kept = new WorldRenderer(world, renderer, art);
@@ -176,13 +177,17 @@ public static class WorldRendererTests
 
         for (int round = 0; round < 6; round++)
         {
+            // A stretch of fences and floors that every round changes at its places: each reads the tiles round it.
+            for (int i = 0; i < 24; i++)
+                world.SetTile(i % 3 == 0 ? TileLayer.Floor : TileLayer.Object, 2 + random.Below(9), 2 + random.Below(6), i % 3 == 0 ? floors[random.Below(floors.Length)] : objects[random.Below(7)]);
             for (int i = 0; i < 40; i++)
             {
                 int x = -16 + random.Below(48), y = -16 + random.Below(48);
-                switch (random.Below(3))
+                switch (random.Below(4))
                 {
                     case 0: world.SetTile(TileLayer.Ground, x, y, grounds[random.Below(grounds.Length)]); break;
                     case 1: world.SetTile(TileLayer.Wall, x, y, walls[random.Below(walls.Length)]); break;
+                    case 2: world.SetTile(TileLayer.Floor, x, y, floors[random.Below(floors.Length)]); break;
                     default: world.SetTile(TileLayer.Object, x, y, objects[random.Below(objects.Length)]); break;
                 }
             }

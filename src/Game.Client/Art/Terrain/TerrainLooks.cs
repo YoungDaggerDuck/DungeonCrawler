@@ -372,6 +372,27 @@ public static class TerrainLooks
         },
     };
 
+// The walls that are built (decision 0111). Their tones by a rock's names are for the map and for the floor under them.
+    static WallLook BuiltOf(BuiltLook built)
+    {
+        Rgba[] tones = built.Timber ?? built.Stone;
+        return new WallLook
+        {
+            Crack = tones[1], Shade = tones[2], Mid = tones[3], Light = tones[4], Glint = tones[5], RimDark = tones[4], RimLight = tones[5], Rubble = tones[3], Built = built,
+        };
+    }
+
+    // The floors, each its tree's wood (decision 0109, the owner: "Regular trees can be turned into farmhouse boards. Palms into
+    // Parquet. And Cherry blossoms (added later) into Herringbone. Pines (added later) into Cabin Boards").
+    static readonly Dictionary<ushort, FloorLook> floors = new()
+    {
+        [Tiles.OakFloor] = new FloorLook { Wood = Palette.Honey, Boards = BuiltTextures.Farmhouse },
+        [Tiles.PalmFloor] = new FloorLook { Wood = Palette.Honey, Boards = BuiltTextures.Parquet },
+        [Tiles.CherryFloor] = new FloorLook { Wood = Palette.Cherry, Boards = BuiltTextures.Herringbone },
+        [Tiles.PineFloor] = new FloorLook { Wood = Palette.Walnut, Boards = BuiltTextures.Cabin },
+    };
+
+    static readonly FloorLook?[] floorById = new FloorLook?[Tiles.Count];
     static readonly GroundLook?[] groundById = new GroundLook?[Tiles.Count];
     static readonly WallLook?[] wallById = new WallLook?[Tiles.Count];
     static readonly ushort[] materialById = new ushort[Tiles.Count];
@@ -387,6 +408,9 @@ public static class TerrainLooks
             materialById[sky] = of;
         }
         foreach (var (kind, look) in walls) wallById[kind] = look;
+        wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
+        wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
+        foreach (var (kind, look) in floors) floorById[kind] = look;
         for (int i = 0; i < textureById.Length; i++) textureById[i] = materialById[i];
         // Grass strewn with fallen petals is the grass itself under them (review 1, S6).
         textureById[Tiles.SkyPetalfall] = Tiles.Grass;
@@ -411,6 +435,12 @@ public static class TerrainLooks
 
     public static WallLook Wall(ushort kind) => wallById[kind]
         ?? throw new ArgumentException($"The wall '{Tiles.Of(kind).Name}' has no look in TerrainLooks.");
+
+    /// <summary>The look of a floor laid over the ground. It is an error to ask for one that has none.</summary>
+    public static FloorLook Floor(ushort kind) => floorById[kind]
+        ?? throw new ArgumentException($"The floor '{Tiles.Of(kind).Name}' has no look in TerrainLooks.");
+
+    public static bool HasFloor(ushort kind) => kind < floorById.Length && floorById[kind] != null;
 
     public static bool HasGround(ushort kind) => kind < groundById.Length && groundById[kind] != null;
 

@@ -276,6 +276,23 @@ exported as code (rows of letters and a palette, a picture's and a ground's) and
 Shown by: `src/Game.Client/Art/ObjectArt.Foliage.cs`, `ObjectArt.Cast.cs`, `tools/mockups/export_foliage.py`,
 `MeadowArtTests.TheSmallThingsAreTheOnesTheOwnerChose`.
 
+### What joins has its picture by its neighbours
+
+A fence's picture is chosen by a small number worked out from the tiles round it as its chunk is baked (`FenceShape`, 256 of
+them), kept with what stands there (`StandingTile.Shape`), and drawn once from parts exported as code. The simulation knows
+only that it joins (`TileKind.Joins`). It reads two tiles out and no further, as every picture of the terrain, so the
+repainting after a change covers it. What a run casts is painted into the ground as one shadow, never by each piece.
+Shown by: `src/Game.Client/Art/FenceShape.cs`, `ObjectArt.Fences.cs`, `Art/Terrain/TerrainPainter.Fences.cs`,
+`tests/Game/BuildKitTests.cs`.
+
+### What is laid over the ground is a layer, not a ground
+
+A floor is a tile of a layer of its own (`TileLayer.Floor`), so whatever reads the ground (the sky, footing, how a place is
+felt) reads it as it was, and taking the floor up needs no memory of what lay there. A layer added is empty in every old
+save, and an empty layer adds nothing to a chunk's hash, so no golden world moves.
+Shown by: `src/Game.Sim/Worlds/Chunk.cs`, `src/Game.Sim/Sim/Building.cs`, `Digging.cs`,
+`src/Game.Client/Art/Terrain/TerrainPainter.Floors.cs`.
+
 ### Light is worked out from the tiles each frame
 
 A source's light is a stamp; the frame's light is the stamps added up and bounced, then made into a fine grid of
@@ -287,7 +304,7 @@ stored except a still source's stamp, which is dropped when a tile changes insid
 a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place. The day is
 no stamp: ground open to the sky takes it by its depth under the opening, read from the tiles each frame
 (`LightField.AddDaylight`, `Daylight.cs`), and falls off round it, both by a chamfer in whole thirds of a tile so that
-it is round; the field begins a margin past what can show (a tile for the blend, three for the bounce), so a tile's light is the same in any view. A distance that
+it is round; the field begins a margin past what can show (two tiles for the top of a built wall, three for the bounce), so a tile's light is the same in any view. A distance that
 must be round in whole numbers is a chamfer of 3 and 4 (the light, and a ringed place's bands, `Gen/Forms/Ringed.cs`). Where the sky opens, rays stand on its north rim: listed by the baker
 as lights are (`BakedChunk.Rays`), drawn as halos are.
 Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `Daylight.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`, `DaylightTests.cs`.

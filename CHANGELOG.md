@@ -6,6 +6,13 @@ What each change added, newest first. Kept up to date with each change.
 
 ### Milestone 18: back to tiles (in progress)
 
+- To build with, all after mock-ups the owner chose, all made at a workbench (decision 0112, the numbers proposed):
+  - Four wooden floors (decision 0109), laid over the ground, which shows again when they are taken up: farmhouse boards from
+    the meadow's trees, parquet from palms, herringbone from a blossom tree, cabin boards from pines (which grow nowhere
+    yet). Each tree now gives its own wood. A hold of the button takes boards only if it began on boards.
+  - Fences that join each other and any wall (decision 0110): ranch, picket and wattle; a fence alone is a post.
+  - Walls of castle stone and of stone and timber (decision 0111): square, laid by hand, the same height as every wall, their
+    tops lit whole.
 - The oasis in the desert (decision 0108, generation 112): the skywell is broad sand to its rock, its spring in the middle;
   the water is clear, with shells, a starfish and pebbles on its floor, ripples and glints moving on it and a still pale
   rim, its corners rounded; small patches of grass in the sand near the water. `TenWorldsTests` paints ten oases.

@@ -101,7 +101,15 @@ public static class Palette
     //   Sand       the skywell's warm sand (decision 0104), from its troughs to its lit crests
     public static readonly Rgba[] Sand = Ramp("#a88454", "#bf9a64", "#d0ad76", "#dfc089", "#ecd4a2");
     // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
-    public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
+// What the player builds with (decisions 0109 to 0111): the woods of the four floors, darkest first, the oak of beams, and
+    // the two stones.
+    public static readonly Rgba[] Honey = Ramp("#3a1f1c", "#6b3f26", "#8f5a2e", "#ad7438", "#c68c46", "#dba65a", "#efc67c");
+    public static readonly Rgba[] Cherry = Ramp("#2e1418", "#5c2a24", "#7f3e2c", "#9f5536", "#b96c42", "#d08a56", "#e6ae78");
+    public static readonly Rgba[] Walnut = Ramp("#22131a", "#3f2524", "#57352c", "#6f4736", "#875b42", "#a07352", "#bd936a");
+    public static readonly Rgba[] Beam = Ramp("#2a1620", "#4b2a28", "#734429", "#9a6330", "#c0853f", "#dcaa5c", "#f4d592");
+    public static readonly Rgba[] Castle = Ramp("#1f1d30", "#37384f", "#525a74", "#737e97", "#98a4b6", "#bfc9d1", "#e6ebe6");
+    public static readonly Rgba[] Rubblestone = Ramp("#28232c", "#47403f", "#6a6158", "#8f8474", "#b3a78f", "#d2c8ac", "#ece5cc");
+        public static readonly Rgba[] Buttercup = Ramp("#9b851b", "#d9b42c", "#fedb43", "#fffe6b");
     public static readonly Rgba[] Daisy = Ramp("#dcd3cc", "#f7f3f0", "#ffffff");
     public static readonly Rgba[] Rose = Ramp("#bb6b7e", "#d489a1", "#fbb3d2", "#ffd1ee");
     public static readonly Rgba[] Spire = Ramp("#344e83", "#4969ac", "#6d8bd6", "#9fbbff", "#c3e7ff");

@@ -60,7 +60,9 @@ public static partial class TerrainPainter
                     GroundTile(around, tx, ty, pixels[(((ty - originTy) * TS) * into.Width + (tx - originTx) * TS)..], into.Width,
                         what.AsSpan(((ty - ty0) * TS) * wide + (tx - tx0) * TS), wide);
             Details(around, tx0, ty0, tx1, ty1, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, what, wide);
+            Floors(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
+            FenceShadows(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
         }
         finally
         {
@@ -583,7 +585,7 @@ public static partial class TerrainPainter
                 if (a.IsFaced(tx, ty - 1))
                 {
                     WallLook wall = TerrainLooks.Wall(a.Wall(tx, ty - 1));
-                    int stones = Hash.Below(tx, ty, 0x7B1, 3);
+                    int stones = wall.Built != null ? 0 : Hash.Below(tx, ty, 0x7B1, 3); // no rubble at the foot of what is built
                     for (int s = 0; s < stones; s++)
                     {
                         int sx = x + Hash.Below(tx, ty, 0x7B2 + s, TS - 2), sy = y + Hash.Below(tx, ty, 0x7C2 + s, 3);

@@ -115,3 +115,9 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
   stone, sixteen pieces each by neighbours, posts spaced along a run), `look_house.py` (four walls, five wooden floors),
   `look_build_scenes.py` (a farmstead and a keep, by day and torchlight), `look_build_sheets.py` (the templates). The owner
   to pick; nothing of it is in the game yet.
+- 12:58: the owner: "I LOVE IT!!!" Floors: boards from the meadow's trees, parquet from palms, herringbone from cherry
+  blossoms, cabin boards from pines (both trees to come). Fences: braided, white, the one with X's, without the see-through
+  line, as low as the game's walls are seen. Walls: castle stone, stone and timber. Then recipes. Fences redrawn at the
+  game's height (`look_fences2.py`, `angle.png`), all exported (`export_build.py`) and built: decisions 0109 (floors), 0110
+  (fences), 0111 (walls), 0112 (recipes, proposed). A house played up by clicks in the window (`BuildKitShots`). Next: the
+  items' art, the character's, then enemies and creatures, mock-ups first; asked of the owner: gates, doors, windows.

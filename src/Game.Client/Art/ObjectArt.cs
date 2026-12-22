@@ -63,29 +63,6 @@ public static partial class ObjectArt
         return new Picture(colour, 3, colour.Height + 3, glow) { ShadowWidth = 9 };
     }
 
-    /// <summary>A length of fence: a post and two rails that run on into the tiles either side. It is low.</summary>
-    public static Picture Fence()
-    {
-        Rgba[] w = Palette.Wood;
-        var pal = new Pal { { 'b', w[1] }, { 'B', w[2] }, { 'l', w[3] }, { 'L', w[4] }, { 'G', w[5] } };
-        string[] rows =
-        [
-            "......bGLb......",
-            "......bLlb......",
-            "LLLLLLbLlbLLLLLL",
-            "llllllbLlbllllll",
-            "BBBBBBbBlbBBBBBB",
-            "......bBlb......",
-            "LLLLLLbLlbLLLLLL",
-            "llllllbLlbllllll",
-            "BBBBBBbBlbBBBBBB",
-            "......bBlb......",
-            "......bBBb......",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 8, colour.Height + 3);
-    }
-
     /// <summary>
     /// Roots growing out of the earth onto the floor: two thick arches of root and a small loop, each lit along its
     /// top from the upper left and dark on its underside, so that they read as roots and not as scratches. They lie
@@ -372,7 +349,7 @@ public static partial class ObjectArt
     static Picture Design(ushort kind, int design, int frame) => kind switch
     {
         Tiles.Torch => Torch(frame),
-        Tiles.Fence => Fence(),
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
@@ -492,6 +469,7 @@ public static partial class ObjectArt
         Tiles.Pebbles => PebblesDesigns,
         Tiles.Mushrooms => MushroomsDesigns,
         Tiles.LeafClump => LeafClumpDesigns,
+        Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
         _ => 1,
     };
 
@@ -516,6 +494,7 @@ public static partial class ObjectArt
     /// </summary>
     public static int PictureAt(ushort kind, int x, int y, int frame)
     {
+        if (Joins(kind)) return 0; // a fence's is chosen by its neighbours (FenceShape.At): alone, a post
         int designs = Designs(kind), design = 0, mirror = 0;
         // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);

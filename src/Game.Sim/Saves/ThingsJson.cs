@@ -215,6 +215,7 @@ public static class ThingsJson
             w.WriteEndObject();
         }
         if (p.HeldSince is { } since) w.WriteNumber("heldSince", since);
+        if (p.HeldFloor) w.WriteBoolean("heldFloor", true);
         w.WriteEndObject();
     }
 
@@ -224,7 +225,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince");
+        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -310,7 +311,7 @@ public static class ThingsJson
             DeadFor = Math.Max(0, f.Number("deadFor", 0)), Deaths = Math.Max(0, f.Whole("deaths", 0)), Slots = slots, Loose = [.. loose],
             Lifted = lifted, LiftedFrom = liftedFrom, Swing = swing,
             Glow = Math.Clamp(f.Number("glow", GlowStore.Most), 0, GlowStore.Most), Experience = experience,
-            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), HeldSince = heldSince,
+            Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), HeldSince = heldSince, HeldFloor = f.Has("heldFloor") && f.Flag("heldFloor", false),
         };
         return (state, wake);
     }

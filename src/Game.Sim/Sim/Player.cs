@@ -47,6 +47,11 @@ public sealed class Player : Being
     // time began since then (Growth.Began), so that holding on through a cut never clears what it left to grow back.
     long? heldSince;
 
+    // True if this hold, or the last one once use is let go (its blow may still be on its way), began on a floor laid
+    // (decision 0109): only such a hold takes floors up, so that breaking a wall or a fence in a house never tears up the
+    // boards it stood on.
+    bool heldFloor;
+
     /// <summary>Everything the player carries; the first row of its slots is the hotbar.</summary>
     public Bag Bag { get; } = new();
 
@@ -126,7 +131,7 @@ public sealed class Player : Being
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
-            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince,
+            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor,
         };
     }
 
@@ -152,7 +157,7 @@ public sealed class Player : Being
         for (int i = 0; i < experience.Length; i++)
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
-        heldSince = state.HeldSince;
+        (heldSince, heldFloor) = (state.HeldSince, state.HeldFloor);
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -181,7 +186,7 @@ public sealed class Player : Being
     {
         if (Alive) return;
         // Killed: whatever it was doing stops.
-        (DeadFor, Walking, Striding, Target, swing, heldSince) = (0, false, false, null, null, null);
+        (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor) = (0, false, false, null, null, null, false);
         Deaths++;
     }
 
@@ -195,7 +200,7 @@ public sealed class Player : Being
         {
             // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
             // with it: a button held through waking begins a new one.
-            heldSince = null;
+            (heldSince, heldFloor) = (null, false);
             Body.Step(s.World, 0, 0, Body.Drag, dt);
             DeadFor += dt;
             if (DeadFor < WakesAfter) return;
@@ -207,6 +212,7 @@ public sealed class Player : Being
 
         if (input.Slot is { } slot && Bag.IsHotbar(slot)) Slot = slot;
         // A hold of use begins on the first tick it is seen, and ends when it is let go: what it kept off, the next may strike.
+        bool holdBegins = input.UseHeld && heldSince == null;
         heldSince = input.UseHeld ? heldSince ?? s.TickNo : null;
 
         // Walking is a push towards where the intents point, never more than full speed whichever way.
@@ -227,7 +233,9 @@ public sealed class Player : Being
             {
                 // A foot comes down as each stride (a tile gone) begins, heard on the ground underfoot.
                 walked -= World.TS;
-                ushort under = s.World.GetTile(TileLayer.Ground, Num.FloorToInt(Body.X / World.TS), Num.FloorToInt(Body.Y / World.TS));
+                int ux = Num.FloorToInt(Body.X / World.TS), uy = Num.FloorToInt(Body.Y / World.TS);
+                ushort under = s.World.GetTile(TileLayer.Floor, ux, uy);
+                if (under == Tiles.None) under = s.World.GetTile(TileLayer.Ground, ux, uy);
                 s.Sounds.At(TileSounds.Of(Tiles.Of(under)).Step, Body.X, Body.Y, 0.5);
                 Train(Skill.Walking, Skills.WalkExperience);
             }
@@ -237,6 +245,7 @@ public sealed class Player : Being
         int tx = Num.FloorToInt(input.AimX / World.TS), ty = Num.FloorToInt(input.AimY / World.TS);
         double ax = (tx + 0.5) * World.TS - Body.X, ay = (ty + 0.5) * World.TS - Body.Y;
         Target = ax * ax + ay * ay <= Reach * Reach ? (tx, ty) : null;
+        if (holdBegins) heldFloor = s.Digging.TargetAt(tx, ty) is { Layer: TileLayer.Floor };
 
         // A wait is over once less than half a tick of it is left, so that 0.35 seconds is 21 ticks and
         // never 22 by the last bit of a sum.
@@ -303,9 +312,11 @@ public sealed class Player : Being
 
     /// <summary>
     /// True if a held use leaves a tile alone (decision 0066): what a strike would land on there began its time during
-    /// this hold, so this hold made it (a stump, chips) or it began to grow meanwhile. A new press strikes it.
+    /// this hold, so this hold made it (a stump, chips) or it began to grow meanwhile. A new press strikes it. A floor is
+    /// left alone by every hold that did not begin on one (decision 0109).
     /// </summary>
     public bool KeptOff(int x, int y) =>
+        (!heldFloor && s.Digging.TargetAt(x, y) is { Layer: TileLayer.Floor }) ||
         heldSince is { } since && s.Digging.TargetAt(x, y) is { } target && s.Growth.Began(target.Layer, x, y) is { } began && began >= since;
 
     void Used(double wait, double towardsX, double towardsY)

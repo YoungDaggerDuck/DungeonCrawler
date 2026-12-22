@@ -54,6 +54,7 @@ public static class TakingTests
         foreach (ushort tree in Trees)
         {
             string name = Tiles.Of(tree).Name;
+            ushort woodOf = Items.Named(Tiles.Of(tree).Drops)!.Id; // each tree its own wood (decision 0109)
             Check.Equal(-1, Strokes(tree, Items.None), $"A bare hand rings off a {name}.");
             int stone = Strokes(tree, Items.StonePick), wood = Strokes(tree, Items.WoodPick);
             Check.That(stone is >= 4 and <= 6 && wood is >= 14 and <= 20, $"A stone pick fells a {name} in about five strokes and a wooden one in about seventeen ({stone} and {wood}).");
@@ -63,8 +64,8 @@ public static class TakingTests
             Check.That(play.StepUntil(() => ObjectAt(play, 4, 1) != tree, 10), $"Held on a {name}, a stone pick fells it.");
             Check.Equal(Tiles.TreeStump, ObjectAt(play, 4, 1), $"A felled {name} leaves its stump.");
             play.Use(false);
-            Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Wood) > 0 && play.Session.Drops.All.Count == 0, 4), $"The wood a {name} gave fell at the feller's feet and is taken up.");
-            int got = play.Player.Bag.CountOf(Items.Wood);
+            Check.That(play.StepUntil(() => play.Player.Bag.CountOf(woodOf) > 0 && play.Session.Drops.All.Count == 0, 4), $"The wood a {name} gave fell at the feller's feet and is taken up.");
+            int got = play.Player.Bag.CountOf(woodOf);
             TileKind kind = Tiles.Of(tree);
             Check.That(got >= kind.DropCount && got <= kind.DropsUpTo, $"A {name} gives {kind.DropCount} to {kind.DropsUpTo} wood ({got}).");
 

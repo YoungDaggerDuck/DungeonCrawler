@@ -61,13 +61,18 @@ public sealed class Digging
         }
     }
 
-    /// <summary>What a strike would land on at a tile: its wall if it has one, else its object. Nothing if neither can be dug.</summary>
+    /// <summary>
+    /// What a strike would land on at a tile: its wall if it has one, else its object, else the floor laid there (decision
+    /// 0109). Nothing if what is there cannot be dug.
+    /// </summary>
     public (TileLayer Layer, TileKind Kind)? TargetAt(int x, int y)
     {
         ushort wall = s.World.GetTile(TileLayer.Wall, x, y);
         if (wall != Tiles.None) return Tiles.Of(wall).Health > 0 ? (TileLayer.Wall, Tiles.Of(wall)) : null;
         ushort obj = s.World.GetTile(TileLayer.Object, x, y);
-        return obj != Tiles.None && Tiles.Of(obj).Health > 0 ? (TileLayer.Object, Tiles.Of(obj)) : null;
+        if (obj != Tiles.None) return Tiles.Of(obj).Health > 0 ? (TileLayer.Object, Tiles.Of(obj)) : null;
+        ushort floor = s.World.GetTile(TileLayer.Floor, x, y);
+        return floor != Tiles.None && Tiles.Of(floor).Health > 0 ? (TileLayer.Floor, Tiles.Of(floor)) : null;
     }
 
     /// <summary>How much of its health the thing at a tile has left, from 0 to 1: 1 if it has not been struck.</summary>
@@ -87,6 +92,8 @@ public sealed class Digging
         if (TargetAt(x, y) is not { } target) return Sim.Strike.Nothing;
         (TileLayer layer, TileKind kind) = target;
         double cx = (x + 0.5) * World.TS, cy = (y + 0.5) * World.TS;
+        // Hands do nothing to a floor, and it does not ring: a house is lived in.
+        if (layer == TileLayer.Floor && harm <= kind.Threshold) return Sim.Strike.Nothing;
         if (harm <= kind.Threshold)
         {
             s.Sounds.At(TileSounds.Of(kind).TooHard, cx, cy);

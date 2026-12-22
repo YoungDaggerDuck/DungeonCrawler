@@ -41,8 +41,8 @@ def face_blocks(x0, x1, y0, rows, stone, seed, period=64):
         while x < x1:
             w = widths[k % len(widths)]
             if x + w > x0:
-                n = h(x % 1024, r, seed, 4)
-                out.append((x, y, w, high, 1 if n > 0.80 else -1 if n < 0.18 else 0, int(h(x, r, seed, 5) * 1e6)))
+                n = h(x % 64, r, seed, 4)          # the pattern comes round every four tiles
+                out.append((x, y, w, high, 1 if n > 0.80 else -1 if n < 0.18 else 0, int(h(x % 64, r, seed, 5) * 1e6)))
             x += w
             k += 1
         y += high
@@ -67,7 +67,7 @@ WALLS = [
 ]
 
 
-def paint_wall(kind, tiles, tx, ty, doors=()):
+def paint_wall(kind, tiles, tx, ty, upright=True):
     """The picture of the wall tile (tx, ty): its origin at the tile's top left."""
     s = Sheet(48, 64, 16, 24)
     st = kind.stone
@@ -177,13 +177,13 @@ def paint_wall(kind, tiles, tx, ty, doors=()):
         for x in range(TILE):
             g = X + x
             for y, tone in ((0, 6), (1, 5), (2, 4), (3, 4), (4, 2), (5, 0)):
-                if y in (2, 3) and h(g // 6, y, 2) < 0.4:
+                if y in (2, 3) and h(g % 64 // 8, y, 2) < 0.4:
                     tone -= 1
-                if g % 48 == 47 and y < 5:
+                if g % 64 == 63 and y < 5:
                     tone = 1
                 s.put(x, y, t[tone])
         # an upright at each end of a run and every third tile
-        if not w or not e or tx % 3 == 0:
+        if upright and (not w or not e or tx % 3 == 0):
             px = 0 if not w else 11 if not e else 5
             for y in range(5, 16):
                 for i, ch in enumerate("25431"):
@@ -290,6 +290,7 @@ def herringbone(gx, gy):
         u, v, long = (k2 * w + gy % w), gx % w, n * w
         ident = (cx, cy - k2, 1)
         flat = False
+    ident = (ident[0] % 12, ident[1] % 12, ident[2])          # it comes round every three tiles
     tint = h(ident[0], ident[1], 5, ident[2])
     t = (4 if flat else 3) + (1 if tint > 0.8 else -1 if tint < 0.15 else 0)
     if v == w - 1 or u == long - 1:

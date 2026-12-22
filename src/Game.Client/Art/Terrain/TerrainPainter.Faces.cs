@@ -45,7 +45,7 @@ public static partial class TerrainPainter
 
                 // A lump is of the kind of wall whose face its middle is on.
                 int home = Num.FloorDiv(middle, TS);
-                WallLook look = home != tx && a.IsFaced(home, ty) ? TerrainLooks.Wall(a.Wall(home, ty)) : ownLook;
+                WallLook look = home != tx && a.IsFaced(home, ty) ? RockLook(a.Wall(home, ty), own) : ownLook;
                 if (gap)
                 {
                     cell[v * stride + i] = Pack(look.Crack);
@@ -74,7 +74,7 @@ public static partial class TerrainPainter
     {
         Rock(a, ty, sx, Hash.Below(ty, 0, 0xFA5E, LumpHeight), Hash.Mix(ty, 0xFACE), out _, out int middle);
         int home = Num.FloorDiv(middle, TS);
-        return home != tx && a.IsFaced(home, ty) ? TerrainLooks.Wall(a.Wall(home, ty)) : TerrainLooks.Wall(own);
+        return home != tx && a.IsFaced(home, ty) ? RockLook(a.Wall(home, ty), own) : TerrainLooks.Wall(own);
     }
 
     // The rock at a place on a face: which tone, from 1 (shade) to 3 (light) before the face's own zones are

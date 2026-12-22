@@ -24,6 +24,17 @@ public static class Recipes
         new() { Id = 7, Name = "moss-tunic", Makes = "moss-tunic", Needs = [("moss", 5), ("wood", 2)], Station = "workbench" },
         new() { Id = 8, Name = "moss-leggings", Makes = "moss-leggings", Needs = [("moss", 4), ("wood", 1)], Station = "workbench" },
         new() { Id = 9, Name = "pebble-charm", Makes = "pebble-charm", Needs = [("stone", 3), ("moss", 1)], Station = "workbench" },
+        // To build with (decision 0112; the numbers are proposed, the owner's to judge). A wood gives two of its floor. A
+        // wattle takes the least of any fence, branches being what every tree has most of; a picket takes a stone for its
+        // whitewash. A wall takes a little more than the stone it is.
+        new() { Id = 10, Name = "wattle-fences", Makes = "wattle-fence", Count = 3, Needs = [("wood", 2)], Station = "workbench" },
+        new() { Id = 11, Name = "picket-fences", Makes = "picket-fence", Count = 3, Needs = [("wood", 3), ("stone", 1)], Station = "workbench" },
+        new() { Id = 12, Name = "oak-floors", Makes = "oak-floor", Count = 4, Needs = [("wood", 2)], Station = "workbench" },
+        new() { Id = 13, Name = "palm-floors", Makes = "palm-floor", Count = 4, Needs = [("palm-wood", 2)], Station = "workbench" },
+        new() { Id = 14, Name = "cherry-floors", Makes = "cherry-floor", Count = 4, Needs = [("cherry-wood", 2)], Station = "workbench" },
+        new() { Id = 15, Name = "pine-floors", Makes = "pine-floor", Count = 4, Needs = [("pine-wood", 2)], Station = "workbench" },
+        new() { Id = 16, Name = "castle-walls", Makes = "castle-wall", Count = 2, Needs = [("stone", 3)], Station = "workbench" },
+        new() { Id = 17, Name = "timber-walls", Makes = "timber-wall", Count = 2, Needs = [("stone", 2), ("wood", 1)], Station = "workbench" },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

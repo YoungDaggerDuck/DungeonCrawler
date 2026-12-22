@@ -85,9 +85,10 @@ public sealed class WorldRenderer : IDisposable
     /// bounce, which carries the light on any floor three steps (a torch's round a corner, from tiles that may lie past
     /// the view), so that the light of every tile that shows is the same whichever view shows it. The day round an
     /// opening needs none of it: the sky is read Daylight.Deep tiles past the field, and that day is laid after the bounce
-    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4.
+    /// (decision 0072, review 2). LightTests.ATilesLightIsTheSameWhicheverViewShowsIt fails at any margin under 4. The fifth is
+    /// for a wall built two deep or more, whose top takes light from two tiles off (LightField.LightBuilt, decision 0111).
     /// </summary>
-    public const int LightMargin = 4;
+    public const int LightMargin = 5;
 
     readonly World world;
     readonly Renderer2D renderer;
@@ -329,7 +330,7 @@ public sealed class WorldRenderer : IDisposable
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj, clock, CrownsSway));
                 if (picture.Ground is { } ground)
                     renderer.DrawImage(ground, view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, view.TileY(obj.Y + 1) - picture.OriginY * s, ground.Width * s, ground.Height * s);
             }
@@ -339,7 +340,7 @@ public sealed class WorldRenderer : IDisposable
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture picture = art.Object(obj.Kind, ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway));
+                Picture picture = art.Object(obj.Kind, ObjectFrame(obj, clock, CrownsSway));
                 if (picture.Cast is { } cast)
                 {
                     renderer.DrawImage(cast, view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, view.TileY(obj.Y + 1) - picture.OriginY * s, cast.Width * s, cast.Height * s);
@@ -350,7 +351,7 @@ public sealed class WorldRenderer : IDisposable
                 {
                     // A tree's dappled shade (decision 0085): to the lower right of its foot, away from the light, one of
                     // three stirrings by the crown's sway and the tree's place.
-                    int stir = (ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway) + Hash.Below(obj.X, obj.Y, 0x5AF, 3)) % ShadeStirs;
+                    int stir = (ObjectFrame(obj, clock, CrownsSway) + Hash.Below(obj.X, obj.Y, 0x5AF, 3)) % ShadeStirs;
                     PixelCanvas shade = art.Shade(picture.ShadowWidth, picture.ShadowHigh, stir);
                     renderer.DrawImage(shade, view.TileX(obj.X) + (TS / 2 - shade.Width / 2 + shade.Width / 8) * s,
                         view.TileY(obj.Y + 1) - (picture.OriginY - picture.Height + shade.Height / 2 - 2) * s, shade.Width * s, shade.Height * s);
@@ -414,7 +415,7 @@ public sealed class WorldRenderer : IDisposable
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                int number = ObjectFrame(obj.Kind, obj.X, obj.Y, clock, CrownsSway);
+                int number = ObjectFrame(obj, clock, CrownsSway);
                 Picture picture = art.Object(obj.Kind, number);
                 PixelCanvas colour = picture.Colour;
                 if (figure && picture.Thins > 0)
@@ -592,7 +593,7 @@ public sealed class WorldRenderer : IDisposable
                     double strength = 1 + kind.Flicker * (Noise.VNoise(clock * 6.5, Hash.Below(source.X, source.Y, 0x7F1A, 1000), 0x11) * 2 - 1);
                     light.Add(stamp, kind.Colour, strength);
 
-                    Picture picture = art.Object(source.Kind, ObjectFrame(source.Kind, source.X, source.Y, clock, CrownsSway));
+                    Picture picture = art.Object(source.Kind, ObjectFrame(source, clock, CrownsSway));
                     if (picture.GlowCentre is { } centre)
                     {
                         // Where the glow is: on a picture that stands on its foot, or one laid flat in its tile (FlatSpot).
@@ -730,6 +731,10 @@ public sealed class WorldRenderer : IDisposable
         renderer.DrawImage(lightCanvas, artLeft * s - view.CamX, artTop * s - view.CamY, artWide * s, artHigh * s);
         renderer.Blend = BlendMode.SourceOver;
     }
+
+    /// <summary>Which picture a standing tile shows: a fence's its shape, found as its chunk was baked; any other's as below.</summary>
+    public static int ObjectFrame(in StandingTile tile, double clock, bool sway = true) =>
+        ObjectArt.Joins(tile.Kind) ? tile.Shape : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the

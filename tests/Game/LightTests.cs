@@ -416,7 +416,7 @@ public static class LightTests
     [GpuTest]
     public static void ATilesLightIsTheSameWhicheverViewShowsIt(Renderer2D renderer)
     {
-        // What holds the light's margin (WorldRenderer.LightMargin, 4; review 2, M1). Two views share a column of tiles. The
+        // What holds the light's margin (WorldRenderer.LightMargin, 5: four for this, one for a thick built wall, decision 0111; review 2, M1). Two views share a column of tiles. The
         // west one can show tiles 0 to 25 (WorldRenderer: Floor(Right / TS) + 1), and what it shows at the east edge of
         // tile 25 blends tile 26. A corridor runs east along row 6 to tile 30, and a torch stands in a nook south of its end:
         // the torch sees tile 29 of the corridor round the nook's corner, and not 28, 27 nor 26. So tile 26 is lit only by

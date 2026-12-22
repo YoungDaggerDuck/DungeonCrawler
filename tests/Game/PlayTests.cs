@@ -44,7 +44,7 @@ public static class PlayTests
             Check.That(tile.DropsUpTo == 0 || tile.DropsUpTo >= tile.DropCount, $"The tile '{tile.Name}' drops {tile.DropCount} to {tile.DropsUpTo}: its most is at least its least.");
         }
         // A wall's own ground, and every name the world's tables give: resolving them refuses any not answered.
-        foreach (TileKind tile in Tiles.All.Where(t => t.Layer == TileLayer.Wall))
+        foreach (TileKind tile in Tiles.All.Where(t => t.Layer == TileLayer.Wall && !t.Built)) // (what is built has no ground of its own, decision 0111)
             Check.That(Tiles.Named(tile.Under) is { Layer: TileLayer.Ground }, $"The wall '{tile.Name}' stands on '{tile.Under}', which is a ground.");
         var rules = new BiomeRules(WorldTables.Game);
         Check.Equal(Biomes.All.Length, rules.Biomes.Count, "Every biome of the table is resolved, every name it gives answered.");

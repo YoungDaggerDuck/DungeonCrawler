@@ -54,6 +54,15 @@ public sealed record TileKind
     public bool Sky { get; init; }
 
     /// <summary>
+    /// For an object: true for a fence, which joins every other fence and any wall on its four sides (decision 0110). Alone
+    /// it is a post. What it looks like joined is the client's (ObjectArt.Fences.cs); the simulation reads nothing of it.
+    /// </summary>
+    public bool Joins { get; init; }
+
+    /// <summary>For a wall: true for one that is built and not rock (decision 0111). It has no ground of its own.</summary>
+    public bool Built { get; init; }
+
+    /// <summary>
     /// For what can be dug or picked up (engine guide §8.3): its health, and the threshold a strike must
     /// beat. A strike takes its harm less the threshold; at or under the threshold it takes nothing.
     /// 0 health means it cannot be dug at all.

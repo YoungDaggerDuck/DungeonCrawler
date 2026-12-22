@@ -79,6 +79,7 @@ public sealed partial class Spawning
     bool Fits(SpawnLine line, int x, int y)
     {
         if (line.On.Length > 0 && Array.IndexOf(line.On, s.World.GetTile(TileLayer.Ground, x, y)) < 0) return false;
+        if (s.World.GetTile(TileLayer.Floor, x, y) != Tiles.None) return false; // nothing comes of itself onto a floor laid (decision 0109)
         if (line.Biome >= 0 && s.Felt.At(x, y) != line.Biome) return false;
         if (line.Beside != Tiles.None && !Beside(line.Beside, x, y)) return false;
         if (line.Light != SpawnLight.Any && s.Census.Lit(x, y) != (line.Light == SpawnLight.Lit)) return false;

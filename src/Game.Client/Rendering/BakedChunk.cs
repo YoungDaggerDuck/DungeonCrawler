@@ -12,7 +12,7 @@ using Game.Worlds;
 namespace Game.Rendering;
 
 /// <summary>An object in a chunk's list: its tile and its kind.</summary>
-public readonly record struct StandingTile(int X, int Y, ushort Kind);
+public readonly record struct StandingTile(int X, int Y, ushort Kind, int Shape = 0);
 
 public sealed class BakedChunk
 {

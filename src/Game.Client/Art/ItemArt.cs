@@ -133,10 +133,12 @@ public static class ItemArt
     }
 
     /// <summary>Two split logs, their cut ends towards the light.</summary>
-    public static PixelCanvas Wood()
+    public static PixelCanvas Wood() => Logs(Palette.Wood[1], Palette.Wood[2], Palette.Wood[3], Palette.Wood[4], Palette.Wood[5]);
+
+    // Two logs, of any tree's wood: the bark's three tones, then the cut end's ring and its heart.
+    static PixelCanvas Logs(Rgba dark, Rgba bark, Rgba lit, Rgba ring, Rgba heart)
     {
-        Rgba[] w = Palette.Wood;
-        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 'L', w[5] } };
+        var pal = new Pal { { 'd', dark }, { 'm', bark }, { 'l', lit }, { 'h', ring }, { 'L', heart } };
         return Sprites.Sprite(
         [
             "..dmmmmmmlhl",
@@ -260,7 +262,9 @@ public static class ItemArt
         Items.Earth => Lump(Palette.Ochre[2], Palette.Ochre[3], Palette.Ochre[4], Palette.Ochre[5]),
         Items.Stone => Lump(Rgba.Hex("#3a3552"), Palette.Stone[2], Palette.Stone[3], Palette.Stone[4]),
         Items.Torch => ObjectArt.Torch(0).Colour,
-        Items.Fence => ObjectArt.Fence().Colour,
+        Items.Fence => ObjectArt.FenceIcon(Tiles.Fence),
+        Items.PicketFence => ObjectArt.FenceIcon(Tiles.PicketFence),
+        Items.WattleFence => ObjectArt.FenceIcon(Tiles.WattleFence),
         Items.WoodSword => WoodSword(),
         Items.WoodBow => WoodBow(),
         Items.Moss => Lump(Palette.Leaf[1], Palette.Leaf[2], Palette.Leaf[3], Palette.Leaf[4]),
@@ -275,6 +279,15 @@ public static class ItemArt
         Items.Bloom => Bloom(),
         Items.Blossom => Blossom(),
         Items.Mushroom => Mushroom(),
+        Items.PalmWood => Logs(Palette.Bark[1], Palette.Bark[3], Palette.Bark[4], Palette.Honey[5], Palette.Honey[6]),
+        Items.CherryWood => Logs(Palette.Cherry[1], Palette.Cherry[2], Palette.Cherry[4], Palette.Cherry[5], Palette.Cherry[6]),
+        Items.PineWood => Logs(Palette.Walnut[1], Palette.Walnut[2], Palette.Walnut[3], Palette.Walnut[5], Palette.Walnut[6]),
+        Items.OakFloor => BuiltIcons.Floor(Tiles.OakFloor),
+        Items.PalmFloor => BuiltIcons.Floor(Tiles.PalmFloor),
+        Items.CherryFloor => BuiltIcons.Floor(Tiles.CherryFloor),
+        Items.PineFloor => BuiltIcons.Floor(Tiles.PineFloor),
+        Items.CastleWall => BuiltIcons.Wall(Tiles.CastleWall),
+        Items.TimberWall => BuiltIcons.Wall(Tiles.TimberWall),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }
