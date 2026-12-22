@@ -155,3 +155,7 @@ Steps 1 and 3 are done (the pond came first: it shows the change most); step 2 n
 - 17:46: the owner: "This is great! Do doors please. And then let's discuss world structures such as temples, ruins, enchanted
   forests, etc. as well as mini bosses etc." Built: five doors (decision 0117), drawn in `look_doors.py`. Then the talk about structures
   and mini bosses: nothing of it is built until they have chosen. Waiting still: gates in fences, windows.
+- 18:52: the owner: "This is GREAT!", and of a house's walls: "the 'vertical' pieces are thicker than the horizontal ones ... I would
+  ideally like it to be the same (so thicker top on the horizontal ones". Built (decision 0118): 16 and 16, from `look_walls2.py`, which has
+  three ways beside how it was. Still open with them: which structures and mini bosses first (asked 18:4x: the ruins and the overgrown
+  temple proposed), whether a boss comes back, whether there are hints.

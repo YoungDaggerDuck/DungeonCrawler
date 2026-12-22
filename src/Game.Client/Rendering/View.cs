@@ -42,7 +42,8 @@ public readonly record struct View(int Width, int Height, int S, int CamX, int C
     /// The tile a pointer is on (engine guide §5.5). A wall's top is drawn TopRise up the screen from where
     /// the wall stands, so the tile half a tile further down the screen is tried first: if a wall stands
     /// there, the pointer is on that wall's top. Otherwise it is on the tile under it: the floor, or a
-    /// wall's face.
+    /// wall's face. A built wall's top is drawn a whole tile up (decision 0118) and hides all of the tile north of it, so of
+    /// that top only the near half is the wall, and the far half still finds the tile behind it.
     /// </summary>
     public (int X, int Y) TileAt(World world, double screenX, double screenY)
     {

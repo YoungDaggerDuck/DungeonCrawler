@@ -67,6 +67,9 @@ public sealed class WorldRenderer : IDisposable
         public int Dx, Dy;
         public double BaseY;
         public Rgba Light;
+
+        /// <summary>True for an object that a built wall stands right in front of.</summary>
+        public bool Behind;
     }
 
     // A halo to draw this frame: its picture, where its middle goes on screen, and how strong it is.
@@ -393,6 +396,20 @@ public sealed class WorldRenderer : IDisposable
                 WallRowsDrawn++;
             }
         }
+        foreach (BakedChunk chunk in seen)
+        {
+            if (chunk.BuiltRows == 0 || chunk.Built is not { } built) continue;
+            int x = view.TileX(chunk.Cx * Chunk.Size);
+            for (int row = 0; row < Chunk.Size; row++)
+            {
+                int ty = chunk.Cy * Chunk.Size + row;
+                if ((chunk.BuiltRows & (1 << row)) == 0 || ty < ty0 || ty > ty1) continue;
+                renderer.Z = (south - (ty + 1) * TS) / span;
+                renderer.DrawImage(built, 0, row * Look.BuiltHigh, BakedChunk.Pixels, Look.BuiltHigh,
+                    x, view.TileY(ty) - Look.BuiltRise * s, BakedChunk.Pixels * s, Look.BuiltHigh * s);
+                WallRowsDrawn++;
+            }
+        }
         renderer.Depth = DepthMode.Off;
         renderer.Z = 0;
 
@@ -434,6 +451,7 @@ public sealed class WorldRenderer : IDisposable
                     Picture = colour, Glow = picture.Through && !ShinesThrough(obj.X, obj.Y, picture.LitAcross) ? null : picture.Glow, Sw = picture.Width, Sh = picture.Height,
                     Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS - picture.Back,
                     Light = Lit ? light.FloorAt(obj.X + picture.LitAcross, obj.Y + picture.LitAt) : Rgba.White,
+                    Behind = Look.RiseAt(world, obj.X, obj.Y + 1) == Look.BuiltRise && !ObjectArt.IsDoor(obj.Kind),
                 });
                 // Petals in the air (decision 0076): each stands on the base line of the grass it will land on, so it is
                 // in front of what is north of that and behind what is south, and is lit as the ground there is. A tree
@@ -454,6 +472,11 @@ public sealed class WorldRenderer : IDisposable
                 }
             }
         }
+        // What stands right behind a built wall is hidden by its top, a whole tile of it: it shows through, every other pixel of it
+        // (decision 0118), as the player does through a crown.
+        for (int i = 0, n = standing.Count; i < n; i++)
+            if (standing[i].Behind) ShowThrough(standing[i]);
+
         ordered.Clear();
         foreach (Mover mover in movers) ordered.Add(mover);
         ordered.Sort(static (a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Id.CompareTo(b.Id));
@@ -466,6 +489,7 @@ public sealed class WorldRenderer : IDisposable
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
                 Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White,
             });
+            if (IsBehindBuilt(mover)) ShowThrough(standing[^1]);
         }
 
         if (Shuffle is { } shuffle)
@@ -731,6 +755,22 @@ public sealed class WorldRenderer : IDisposable
         renderer.DrawImage(lightCanvas, artLeft * s - view.CamX, artTop * s - view.CamY, artWide * s, artHigh * s);
         renderer.Blend = BlendMode.SourceOver;
     }
+
+    // Whether a built wall stands right in front of a mover, for its picture's middle ten pixels: its foot is within the tile
+    // north of the wall.
+    bool IsBehindBuilt(in Mover mover)
+    {
+        int row = (int)Math.Ceiling(mover.Y / TS);
+        return Look.RiseAt(world, Num.FloorToInt((mover.X - 5) / TS), row) == Look.BuiltRise || Look.RiseAt(world, Num.FloorToInt((mover.X + 5) / TS), row) == Look.BuiltRise;
+    }
+
+    // Adds a thing again, every other pixel of it, just in front of the wall it is behind. Where it is seen anyway it is the same
+    // pixels over themselves.
+    void ShowThrough(Standing item) => standing.Add(item with
+    {
+        Picture = art.Showing(item.Picture), Glow = item.Glow is { } glow ? art.Showing(glow) : null,
+        BaseY = (Math.Ceiling(item.BaseY / TS) + 1) * TS + 0.1, Behind = false,
+    });
 
     // Whether what is behind a door shines through it: the tile to the north lit, and more than the foot of it is; for a half of
     // a double door, the brighter of both tiles, so that the two halves agree.

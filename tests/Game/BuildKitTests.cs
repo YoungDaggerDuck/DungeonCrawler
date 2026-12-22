@@ -202,7 +202,7 @@ public static class BuildKitTests
     }
 
     [Test]
-    public static void ABuiltWallIsTheGamesBlockAndItsTopIsNeverBlack()
+    public static void ABuiltWallsTopIsAsThickAcrossTheScreenAsDownItAndNeverBlack()
     {
         foreach (ushort kind in new[] { Tiles.CastleWall, Tiles.TimberWall })
         {
@@ -212,14 +212,46 @@ public static class BuildKitTests
                 for (int x = 3; x < 8; x++) world.SetTile(TileLayer.Wall, x, y, kind);
             world.SetTile(TileLayer.Wall, 11, 4, kind);
             PixelCanvas alone = TerrainPainter.BlockAlone(world, 11, 4), inside = TerrainPainter.BlockAlone(world, 5, 5), foot = TerrainPainter.BlockAlone(world, 5, 7);
-            for (int y = 0; y < TerrainPainter.BlockHeight; y++)
+            Check.Equal(TS * 2, alone.Height, "Its picture is a tile of top over a tile of face (decision 0118).");
+            for (int y = 0; y < alone.Height; y++)
                 for (int x = 0; x < TS; x++)
                 {
-                    Check.That(alone.GetPixel(x, y).A == 255 && foot.GetPixel(x, y).A == 255, $"A {name} alone is a whole block: eight rows of top over sixteen of face.");
+                    Check.That(alone.GetPixel(x, y).A == 255 && foot.GetPixel(x, y).A == 255, $"A {name} alone is a whole block: sixteen rows of top over sixteen of face.");
                     Check.That((inside.GetPixel(x, y).A == 255) == (y < TS), $"A {name} with walls all round shows a tile of its top.");
                     if (y < TS) Check.That(inside.GetPixel(x, y) is { } c && c.R + c.G + c.B > 90, $"And it is paved, never black ({c}).");
                 }
+            // The owner's word: a run across the screen as thick on top as one down it. Its top's far edge and the lip over its face are
+            // sixteen rows apart, as the two edges of a run down the screen are sixteen columns apart, with the same middle between them.
+            World ring = new TextMap([.. Enumerable.Repeat(new string('^', 16), 12)]).ToWorld();
+            for (int i = 2; i <= 9; i++)
+                foreach ((int x, int y) in new[] { (i, 2), (i, 9), (2, i), (9, i) }) ring.SetTile(TileLayer.Wall, x, y, kind);
+            PixelCanvas across = TerrainPainter.BlockAlone(ring, 5, 9), down = TerrainPainter.BlockAlone(ring, 2, 5);
+            int Tone(PixelCanvas of, int x, int y) => of.GetPixel(x, y).R + of.GetPixel(x, y).G + of.GetPixel(x, y).B;
+            double Row(int y) => Enumerable.Range(0, TS).Average(x => Tone(across, x, y));
+            double Column(int x) => Enumerable.Range(0, TS).Average(y => Tone(down, x, y));
+            Check.That(Row(0) > Row(7) && Row(TS - 1) > Row(7), $"Across the screen its top is edged a tile apart ({Row(0):0}, {Row(7):0}, {Row(TS - 1):0}).");
+            // (Its east side is turned from the light.)
+            Check.That(Column(0) > Column(7) && Math.Abs(Column(TS - 1) - Column(7)) > 20, $"And down it ({Column(0):0}, {Column(7):0}, {Column(TS - 1):0}).");
+            // Beside rock, which is half a tile lower, it ends square and shows its face over the rock's top.
+            ring.SetTile(TileLayer.Wall, 5, 10, Tiles.StoneWall);
+            Check.That(TerrainPainter.BlockAlone(ring, 5, 9).GetPixel(5, TS + 3).A == 255, "Over rock it still shows its face.");
         }
+    }
+
+    [Test]
+    public static void WhatStandsRightBehindABuiltWallShowsThrough()
+    {
+        PixelCanvas whole = ItemArt.Paint(Items.Stone), showing = new ArtLibrary().Showing(whole);
+        int there = 0, shown = 0;
+        for (int y = 0; y < whole.Height; y++)
+            for (int x = 0; x < whole.Width; x++)
+            {
+                if (whole.GetPixel(x, y).A != 0) there++;
+                if (showing.GetPixel(x, y).A == 0) continue;
+                shown++;
+                Check.Equal(whole.GetPixel(x, y), showing.GetPixel(x, y), "Each pixel shown is the thing's own.");
+            }
+        Check.That(Math.Abs(shown - there / 2.0) <= there * 0.05, $"Every other pixel of it shows ({shown} of {there}).");
     }
 
     [Test]

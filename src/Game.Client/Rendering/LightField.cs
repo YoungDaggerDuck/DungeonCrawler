@@ -354,6 +354,8 @@ public sealed class LightField
     //              LipShare of the light at the face's foot, if that is the brighter: it is the block's front
     //              edge. Not all of it, or a lit room would glow over the top of a thin wall onto the floor
     //              behind.
+    //   the top of a wall that is built (decision 0118) is drawn a whole tile up, two rows of the fine grid, and covers all of the
+    //              tile north of it, whatever is there: its own values, and along its front edge the light at its foot as above
     //   the floor  its own
     void Compose()
     {
@@ -364,7 +366,12 @@ public sealed class LightField
             {
                 int i = fx >> 1, to = (fy * FineWidth + fx) * 3;
                 int from = to, also = -1;
-                if (Faced(i, j)) from = ((j + 1) * 2 * FineWidth + fx) * 3;
+                if (j + 1 < Height && built[(j + 1) * Width + i])
+                {
+                    from = ((fy + 2) * FineWidth + fx) * 3;
+                    if ((fy & 1) == 1 && Faced(i, j + 1)) also = ((j + 2) * 2 * FineWidth + fx) * 3;
+                }
+                else if (Faced(i, j)) from = ((j + 1) * 2 * FineWidth + fx) * 3;
                 else if (below < Height && wall[below * Width + i])
                 {
                     from = ((fy + 1) * FineWidth + fx) * 3;

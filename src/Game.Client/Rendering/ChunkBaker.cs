@@ -36,13 +36,15 @@ public static class ChunkBaker
         int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
         TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
         TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+        if (baked.Built != null || HoldsBuilt(world.GetChunk(baked.Cx, baked.Cy)))
+            TerrainPainter.PaintBuilt(world, baked.MakeBuilt(), x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
         if (last < dy1)
         {
             baked.MarkPaintedDownTo(last);
             return false;
         }
 
-        baked.WallRows = 0;
+        baked.WallRows = baked.BuiltRows = 0;
         baked.Objects.Clear();
         baked.Lights.Clear();
         baked.Rays.Clear();
@@ -56,7 +58,8 @@ public static class ChunkBaker
                 for (int lx = 0; lx < Chunk.Size; lx++)
                 {
                     int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
-                    if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
+                    if (Tiles.IsBuilt[walls[at]]) baked.BuiltRows |= 1 << ly;
+                    else if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
                     // The tile north of the chunk's first row is in the chunk above, which a change there marks out of date
                     // in this one (Reach), so the list is never stale.
                     if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y))
@@ -78,6 +81,14 @@ public static class ChunkBaker
         }
         baked.MarkClean();
         return true;
+    }
+
+    static bool HoldsBuilt(Chunk? chunk)
+    {
+        if (chunk == null) return false;
+        foreach (ushort wall in chunk.Tiles(TileLayer.Wall))
+            if (Tiles.IsBuilt[wall]) return true;
+        return false;
     }
 
     /// <summary>True for one rim tile of an opening in two, by a hash of its place: where a ray falls (decisions 0072 and 0085; it was one in three).</summary>
