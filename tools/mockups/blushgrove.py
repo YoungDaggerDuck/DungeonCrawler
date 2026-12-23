@@ -17,6 +17,7 @@ import cozy as C  # noqa: E402
 import fox as FX  # noqa: E402
 import garden as G  # noqa: E402
 import greenery as N  # noqa: E402
+import leafy  # noqa: E402
 import lively as V  # noqa: E402
 import look_fences2 as LF  # noqa: E402
 import tearoom as R  # noqa: E402
@@ -206,7 +207,7 @@ class Blushgrove(Place):
     def outdoors(self, img, floor, X, Y):
         """All that stands out of doors and never moves."""
         tx, ty = TABLE; x0, y0 = tx - 64, ty - 50; q = (slice(y0, y0 + 64), slice(x0, x0 + 128)); m = T.mats(X[q], Y[q], x0, y0); u, v = X[q] - x0, Y[q] - y0; e = np.minimum(np.minimum(u, 127 - u), np.minimum(v, 63 - v)); m = np.where((e < 3)[..., None], T.pick(R.INDIGO, 3.0 + 0.8 * (np.mod(u + v, 4) < 2) - 1.0 * (v > 61)), m); sd = (slice(y0 + 2, y0 + 66), slice(x0 + 2, x0 + 131)); img[sd] *= np.array([0.60, 0.62, 0.68]); img[q] = m * 0.97
-        self.stand(G.table(), tx, ty)
+        self.stand(G.table(), tx, ty); self.boulder(img, floor)
         for (x, y, k) in ((tx - 46, ty - 11, 0), (tx + 47, ty - 9, 2), (tx + 2, ty + 14, 1)): self.stand(R.cushion(k), x, y, cushioned=True)
         for k, (x, y) in enumerate(GATES): self.stand(G.gate(k), x, y)
         self.stand(G.shrine(0.0), *SHRINE); self.stand(G.altar(), *ALTAR)
@@ -259,11 +260,7 @@ class Blushgrove(Place):
             if not free[int(np.clip(y, 0, self.H - 1)), int(np.clip(x, 0, self.W - 1))]: continue
             r = self.lay(img, made[k], x, y + 6, free)
             if r: self.stone_[r[0]] |= r[1]; laid.append(r)
-        for (q, m) in laid:                                                                                       # blades of the grass itself lap over each one's near side, so that it lies in the turf
-            for i in np.nonzero(m.any(0))[0]:
-                j = int(np.nonzero(m[:, i])[0].max()); a, b = q[0].start + j, q[1].start + int(i); tall = (0, 0, 1, 2, 2, 3)[int(6 * h(b, a, 88))]
-                if a + 4 < self.H and not self.stone_[a + 1:a + 4, b].any():
-                    for z in range(tall): img[a - z, b] = img[a + 2 + int(h(b, a, 89) > 0.5), b] * (1.0 if z < tall - 1 else 1.10)
+        for (q, m) in laid: self.lap(img, q, m, ~self.stone_)
 
     def ring(self, img, X, Y):
         """The round among the bells, laid of tiles: a band of slate, ten to the round; within it a blossom of rose glaze on cream, gold in its middle; a joint between each two, moss in the outer ones."""
@@ -314,20 +311,56 @@ class Blushgrove(Place):
             deep = np.zeros((self.H, self.W), int); run = wet.copy()
             for k in range(1, high + 1): run = run & shifted(wet, 0, k); deep += run
             face = wet & (deep < high); face = face & cv2.morphologyEx(face.astype(np.uint8), cv2.MORPH_OPEN, np.ones((1, 4), np.uint8)).astype(bool); row = np.where(deep < high * 0.55, 0, 1); cw = 9.0; u = np.mod(X + 4.5 * row + 1.6 * (field(X, Y * 0 + row * 9, 10, 4) - 0.5) * 4, cw); idx = np.floor((X + 4.5 * row) / cw).astype(int); t = 3.0 + 1.1 * (specks(idx, row, 7) - 0.5) - 1.6 * (deep < 1) - 0.8 * (deep == 1) - 0.09 * (u - 4.5) * 2 + 0.7 * ((deep == 2) | (deep == int(high * 0.55) + 1)); t = np.where((u < 1.1) | (deep == int(high * 0.55)), 1.0, t); img[face] = V.pick(BANK, t)[face]; mo = face & (field(X, Y, 6, 12) > 0.64); img[mo] = V.pick(C.MOSS, t - 1.6)[mo]; self.bank |= face; self.foam |= wet & (deep == high) & shifted(face, 0, 1)
-        self.pool = self.pool & ~self.bank; self.bath = self.bath & ~self.bank; self.rim = []
-        for Sx, step, ring, size, seed, gap in ((S, 11.4, -3.0, 6.2, 3, 0.26), (Q, 13.0, -5.0, 8.4, 5, 0.0), (Q, 14.0, -14.5, 5.6, 9, 0.5)):
-            ys, xs = np.nonzero(floor & (np.abs(Sx - ring) < 0.7)); order = np.argsort([h(int(x), int(y), seed) for x, y in zip(xs, ys)])
-            for i in order:
-                x, y = float(xs[i]), float(ys[i])
-                if any(np.hypot(x - a, (y - b) * 1.25) < step for a, b, *_ in put) or float(field(np.float32(x), np.float32(y), 40, 70 + seed)) < gap or BRIDGE[0] - 9 < x < BRIDGE[1] + 9 and seed == 3 or seed == 3 and self.near[int(y), int(x)] < 12: continue
-                put.append((x, y, size * (0.80 + 0.40 * h(int(x), int(y), seed + 1)), int(40 * h(int(x), int(y), seed + 2))))
-        self.rim = sorted(put, key=lambda p: p[1]); made = {}; self.rimmed = np.zeros((self.H, self.W), bool)
-        for (x, y, r, k) in self.rim:
-            q = (int(r * 2), k)
-            if q not in made: made[q] = G.cobble(k, q[0] / 2.0, 0.62 * q[0] / 2.0 + 1.2 * h(k, 4))
-            z = self.lay(img, made[q], x, y + r * 0.55, dark=(0.64, 0.68, 0.72))
-            if z: self.rimmed[z[0]] |= z[1]
+        self.pool = self.pool & ~self.bank; self.bath = self.bath & ~self.bank; self.rimmed = np.zeros((self.H, self.W), bool); self.boulders = []; self.strew(img, floor)
+
+    def strew(self, img, floor):
+        """
+        The stones at the water, as a river leaves them: now and then a great boulder, smaller ones against it, pebbles about their feet, on the grass and a step out into the water; then a stretch with none, where one gets to it. Round the spring they stand shoulder to shoulder. The great ones stand like everything
+        that stands; the rest lie in the ground's own picture.
+        """
+        rng = np.random.default_rng(77); put = []; laid = []
+        def fits(x, y, r, close): return all(np.hypot(x - a, (y - b) * 1.25) > (r + q) * close for a, b, q, *_ in put)
+        def shut(x, y, r): return BRIDGE[0] - 6 - r < x < BRIDGE[1] + 6 + r and BRIDGE[2] - 14 < y < BRIDGE[3] + 14 or self.near[int(y), int(x)] < 9 + r or np.hypot(x - SPOUT[0] - 4, (y - SPOUT[1]) * 1.6) < 26 + r or np.hypot((x - BOAT[0]) / (40 + r), (y - BOAT[1] + 14) / 22) < 1 or any(np.hypot(x - a, (y - b) * 1.4) < 13 + r for a, b in POSTS)
+        def places(D, lo, hi): ys, xs = np.nonzero((D > lo) & (D < hi) & (floor | self.pool | self.bath | self.bank)); k = rng.permutation(len(xs)); return zip(xs[k].astype(float), ys[k].astype(float))
+        group = lambda x, y: float(field(np.float32(x), np.float32(y), 46, 91))
+        for D, lo, hi, small, large, close, gate, where in ((self.S, -6, -2, 8.4, 11.0, 2.1, 0.46, "river"), (self.S, -7, 1, 4.6, 6.8, 0.90, 0.42, "river"), (self.Q, -8, -3, 8.6, 11.6, 1.20, 0.0, "spring"), (self.Q, -9, -2, 5.0, 7.4, 0.86, 0.0, "spring")):
+            for x, y in places(D, lo, hi):
+                if where == "river" and group(x, y) < gate: continue
+                r = small + (large - small) * rng.random()
+                if not (24 < x < self.W - 24 and 30 < y < self.H - 8) or shut(x, y, r) or not fits(x, y, r, close): continue
+                put.append((x, y, r, r * (0.78 + 0.26 * rng.random()), int(rng.integers(0, 400)), D[int(y), int(x)]))
+        for (a, b, q, *_, D_) in list(put):                                                                       # pebbles about the feet of each, two or three close to it, now and then one that rolled further
+            wet = self.S if abs(self.S[int(b), int(a)] - D_) < 1e-3 else self.Q
+            for _ in range(int(rng.integers(1, 5 if q > 7.8 else 4))):
+                for _ in range(8):
+                    r = 1.9 + 1.9 * rng.random() ** 1.4; turn = 6.2832 * rng.random(); far = (q + r) * 1.04 + 7.0 * rng.random() ** 2.4; x, y = a + far * np.cos(turn), b + far * np.sin(turn) * 0.84; i, j = int(x), int(y)
+                    if not (24 < x < self.W - 24 and 30 < y < self.H - 8) or not (floor | self.pool | self.bath | self.bank)[j, i] or not -13 < wet[j, i] < 8 or shut(x, y, r) or not fits(x, y, r, 0.98): continue
+                    put.append((x, y, r, r * (0.78 + 0.26 * rng.random()), int(rng.integers(0, 400)), wet[j, i])); break
+        for (x, y, r, high, k, deep) in sorted(put, key=lambda q: q[1]):
+            q = (round(r * 2) / 2.0, round(high), k % 23, r > 4.6 and k % 9 == 0, deep > 0); s = kept(("stone", *q), lambda: G.stone(q[2], q[0], q[1], q[3], 1.4 if q[4] else 0.0))
+            if r > 7.8: self.boulders.append((x, y + r * 0.5, s)); continue
+            z = self.lay(img, s, x, y + r * 0.5, dark=(0.62, 0.66, 0.72))
+            if z: self.rimmed[z[0]] |= z[1]; laid.append(z)
+        for (q, m) in laid: self.lap(img, q, m, floor & ~self.rimmed & ~self.bank & ~self.bath & ~self.pool)
         self.pool &= ~self.rimmed; self.bath &= ~self.rimmed; self.foam &= ~self.rimmed
+
+    def boulder(self, img, floor):
+        """The great ones, each set into the grass it stands on."""
+        dry = floor & ~self.bath & ~self.pool & ~self.bank
+        for (x, y, s) in self.boulders:
+            o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb; o.cast, o.glow = s.cast, None; a, b = int(round(y)) - s.oy, int(round(x)) - s.ox
+            for i in np.nonzero(o.on.any(0))[0]:
+                j = int(np.nonzero(o.on[:, i])[0].max()); v, w = a + j, b + int(i)
+                if v + 4 < self.H and dry[v + 1:v + 4, w].all():
+                    for z in range((0, 1, 1, 2, 2, 3)[int(6 * h(w, v, 88))]): o.rgb[j - z, i] = img[v + 2 + int(h(w, v, 89) > 0.5), w]
+            self.stand(o, x, y)
+
+    def lap(self, img, q, m, grass):
+        """Blades of the grass itself lap over the near side of what is laid on it, so that it lies in the turf."""
+        for i in np.nonzero(m.any(0))[0]:
+            j = int(np.nonzero(m[:, i])[0].max()); a, b = q[0].start + j, q[1].start + int(i); tall = (0, 0, 1, 2, 2, 3)[int(6 * h(b, a, 88))]
+            if a + 4 < self.H and grass[a + 1:a + 4, b].all():
+                for z in range(tall): img[a - z, b] = img[a + 2 + int(h(b, a, 89) > 0.5), b] * (1.0 if z < tall - 1 else 1.10)
 
     def stage_bridge(self, X, Y):
         """The bridge (garden.bridge) goes into the ground's own picture, since one walks on it: its boards and rails, the petals on it, its shade on the water."""
@@ -344,7 +377,7 @@ class Blushgrove(Place):
                 if len(out) >= 3 + k % 3: break
                 a, r = 6.28 * h(j, 1, k + 7), 26 * (0.2 + 0.8 * h(j, 2, k + 7) ** 0.7) * (len(out) > 0 or j > 9); p, q = x + np.cos(a) * r, y + np.sin(a) * r * 0.62; i, l = int(p), int(q)
                 if not (8 < i < self.W - 8 and 20 < l < self.H - 4) or not floor[l - 3, i] or self.S[l, i] > -7 or self.Q[l, i] > -24 or near[l, i] < 17 or home[l, i] or home[max(0, l - 8), i] or any(abs(p - c) < 14 and abs(q - e) < 7 for c, e in out) or any(np.hypot(p - c, q - e) < 13 for c, e, _ in self.trees) or any(np.hypot(p - c, (q - e) * 1.4) < 17 for c, e in POSTS + POLES) or any(abs(p - a_) < b_ * 8 + 10 and -24 < q - c_ < 14 for a_, c_, b_ in TEA) or np.hypot((p - STALL[0]) / 56, (q - STALL[1] + 8) / 32) < 1 or np.hypot((p - BELLS[0]) / 74, (q - BELLS[1]) / 46) < 1 or any(abs(p - c) < 20 and -10 < q - e < 14 for c, e in ours) or 60 < p < 192 and 340 < q < 466: continue
-                out.append((p, q)); kind, v = kinds[len(out) % len(kinds)]; s = N.of(kind, v); self.low.append((p, q, s)); self.throw(s, p, q)
+                out.append((p, q)); kind, v = kinds[len(out) % len(kinds)]; s = kept(("bush", v), lambda: leafy.bush(v)) if kind == "Bush" else N.of(kind, v); self.low.append((p, q, s)); self.throw(s, p, q)
 
     # ---- what hangs ----
     def string(self, a, b, sag, line, seed):
@@ -394,7 +427,7 @@ class Blushgrove(Place):
             for (s, x, y) in fish:
                 a, b = np.nonzero(s.on); c = s.rgb[s.on]; a, b = a - s.oy + int(round(y)) - v.y0, b - s.ox + int(round(x)) - v.x0; ok = (a >= 0) & (a < v.H) & (b >= 0) & (b < v.W); a, b, c = a[ok], b[ok], c[ok]; b = np.clip(b + np.round(0.8 * gx[a, b]).astype(int), 0, v.W - 1); ok = pool[a, b]; v.img[a[ok], b[ok]] = c[ok] * 0.86 + wash * 0.14
             top_ = pool & (np.abs(g - np.array([255, 246, 244])).sum(2) < 4); v.img[top_] = g[top_]; e = pool & (S < 1.6 + 1.0 * np.sin(t * 0.9 + X / 26.0)); v.img[e] = v.img[e] * 0.55 + np.array([222, 236, 224]) * 0.45; f = self.foam[v.q] & pool; q = f | shifted(f, 0, 1) & pool & (np.sin(t * 1.1 + X * 0.35 + 2 * np.sin(X * 0.11)) > 0.1); v.img[q] = v.img[q] * 0.45 + np.array([226, 240, 230]) * 0.55 * (1 - 0.25 * dusk)
-            sh = (shifted(self.step[v.q], 2, 3) | shifted(self.bank[v.q], 3, 4) | self.sh[v.q]) & pool; v.img[sh] *= WATER_SHADE
+            sh = (shifted(self.step[v.q], 2, 3) | shifted(self.bank[v.q], 3, 4) | shifted(self.rimmed[v.q], 2, 2) | self.sh[v.q]) & pool; v.img[sh] *= WATER_SHADE; st = self.rimmed[v.q]; q = (shifted(st, 0, 1) | shifted(st, 1, 0) | shifted(st, -1, 0)) & pool & (np.sin(t * 1.3 + X * 0.5 + Y * 0.4) > -0.25); v.img[q] = v.img[q] * 0.52 + np.array([224, 238, 230]) * 0.48 * (1 - 0.25 * dusk)
             for k in range(64):                                                                                  # petals that lie on it and go with it: down the brook, slowly over the pond
                 a, b = h(k, 1, 77), h(k, 2, 77)
                 if k < 18: y = 96 + (b * 360 + t * (13 + 6 * a)) % 360; x = float(self.run(y)) + (a - 0.5) * 26 + 2 * np.sin(t + k)
@@ -659,9 +692,9 @@ def home_shape(home, size):
 FRONT = figure(LOOKS[1], "front", None, None)
 
 
-def at_rest(bath=False):
+def at_rest(bath=False, who=1):
     """The explorer with eyes shut; in the bath with bare shoulders and a folded towel for a hat."""
-    s = figure(LOOKS[1], "front", None, None); o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb; skin, dark = np.array(hexc("#f6c391")), np.array(hexc("#2e1a2c")); q = o.on & (np.abs(o.rgb - dark).sum(2) < 3); q[:30] = False; q[31:] = False; o.rgb[q] = skin
+    s = figure(LOOKS[who], "front", None, None); o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb; skin, dark = np.array(hexc("#f6c391")), np.array(hexc("#2e1a2c")); q = o.on & (np.abs(o.rgb - dark).sum(2) < 3); q[:30] = False; q[31:] = False; o.rgb[q] = skin
     if bath:
         o.on[37:] = False; m = o.on.copy(); m[:33] = False; o.rgb[m] = skin; e = m & ~shifted(m, -1, 0); o.rgb[e] = hexc("#d99468"); o.on[34, [26, 37]] = False; o.rgb[36][o.on[36]] = hexc("#e4aa7c"); hair = [hexc("#c47a3a"), hexc("#874625")]
         for y in (26, 27, 28):

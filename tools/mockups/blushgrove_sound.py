@@ -14,7 +14,8 @@ from scipy.signal import butter, fftconvolve, lfilter, sosfilt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blushgrove as BG  # noqa: E402
-from blushgrove_film import BATHE, COME, DOWN, DRINK, END, FLAME, FOXWAY, GIVE, HUNG, INTO, LAST, LIGHTS, LIT_, OFFER, OPEN, OUT, OVER, PICK, PICKS, POLE, RUNG, START, TAKE, THROW, TUNE, UP, WAKE, along, at_  # noqa: E402
+from blushgrove_film import BATHE, COME, DOWN, DRINK, END, FLAME, FOXWAY, GIVE, HAT, HEART, HUNG, INTO, LAST, LATER, LIGHTS, LIT_, OFFER, OPEN, OUT, OVER, PEARL, PICK, PICKS, POLE, ROBE, RUNG, SHOES, START, TAKE, THROW, TUNE, UP, WAKE, WHOLE, along, at_  # noqa: E402
+from gifts import HOLD  # noqa: E402
 
 R, LONG = 44100, END
 rng = np.random.default_rng(8)
@@ -41,12 +42,12 @@ class Mix:
 
 def tune():
     """The grove's tune: five notes, which its bells have too; it goes round, gets a second voice, keeps still for the bells, comes home low by the hearth, and opens out when the old tree wakes."""
-    m = Mix(); beat = LONG / 28 / 4; D, Bm, G, A, Em = (50, 57, 62, 66), (47, 54, 62, 66), (43, 55, 59, 62), (45, 57, 61, 64), (40, 55, 59, 64)
-    bars = (D, Bm, G, A, D, Bm, G, A, G, D, G, None, None, None, D, G, D, G, Em, A, Bm, A, D, Bm, G, A, D, D)
-    song = ("74 . 78 . 83 . 76 .|81 . . . 78 . 76 .|74 . 71 . 69 . 71 .|76 . . . 73 . . .|74 . 78 . 83 . 76 .|81 . 83 81 78 . 74 .|71 . 74 . 76 . 74 71|69 . . . . . . .|71 . 74 76 . 78 . .|81 . 78 76 . 74 . .|71 . . . . . . .|. . . . . . . .|. . . . . . . .|. . . . . . . .|"
-            "62 . 66 . 69 . . .|71 . . 69 66 . 64 .|62 . 66 . 71 . 69 .|67 . 66 . 64 . 62 .|67 . 71 . 74 . 71 .|73 . 76 . . . 69 .|74 . 78 . 81 . 78 .|76 . 78 . 81 . 85 .|74 . 78 . 83 . 86 .|81 . 78 . 83 . 86 .|83 . 81 . 78 . 74 .|76 . 78 . 81 . 85 .|86 . . . 81 . 78 .|74 . . . . . . .").split("|")
+    m = Mix(); beat = LONG / 32 / 4; D, Bm, G, A, Em = (50, 57, 62, 66), (47, 54, 62, 66), (43, 55, 59, 62), (45, 57, 61, 64), (40, 55, 59, 64)
+    bars = (D, Bm, G, A, D, Bm, G, A, Em, A, G, D, G, None, None, None, D, G, D, G, Em, A, Bm, G, A, D, Bm, G, Em, A, D, D)
+    song = ("74 . 78 . 83 . 76 .|81 . . . 78 . 76 .|74 . 71 . 69 . 71 .|76 . . . 73 . . .|74 . 78 . 83 . 76 .|81 . 83 81 78 . 74 .|71 . 74 . 76 . 74 71|69 . . . . . . .|67 . 71 . 74 . 71 .|73 . 76 . 81 . 76 .|71 . 74 76 . 78 . .|81 . 78 76 . 74 . .|71 . . . . . . .|. . . . . . . .|. . . . . . . .|. . . . . . . .|"
+            "62 . 66 . 69 . . .|71 . . 69 66 . 64 .|62 . 66 . 71 . 69 .|67 . 66 . 64 . 62 .|67 . 71 . 74 . 71 .|73 . 76 . . . 69 .|74 . 78 . 81 . 78 .|78 . 76 . 74 . 71 .|76 . 78 . 81 . 85 .|74 . 78 . 83 . 86 .|81 . 78 . 83 . 86 .|83 . 81 . 78 . 74 .|76 . 83 . 88 . 83 .|76 . 78 . 81 . 85 .|86 . . . 81 . 78 .|74 . . . . . . .").split("|")
     for b, (ch, line) in enumerate(zip(bars, song)):
-        T = b * 4 * beat + 0.3; late = b >= 22; low = 14 <= b < 18
+        T = b * 4 * beat + 0.3; late = b >= 25; low = 16 <= b < 20
         if ch:
             m.add(pad(ch[1:], 4 * beat + 1.6), T, 0.075 + 0.035 * late); m.add(pluck(ch[0], 3.4, 0.8), T, 0.20, -0.1); m.add(pluck(ch[0] + 12, 2.4, 0.75), T + 2 * beat, 0.09, -0.1)
             for k, n in enumerate((1, 2, 3, 2)): m.add(pluck(ch[n], 2.0, 0.72, k), T + (k + 0.5) * beat + 0.012 * rng.random(), 0.060, -0.35)
@@ -91,7 +92,7 @@ def heard():
     for k, q in enumerate((0.8, 3.1, 5.6, at_("tea", 1.2), at_("tea", 4.4), at_("house", 1.0), at_("koi", 0.9), at_("koi", 4.8), at_("bath", 0.7), at_("bath", 3.8))): m.add(of("bird.song-%d" % (1 + k % 4) if k % 2 else "bird.far-%d" % (1 + k % 4)), q, 0.32, (-0.6, 0.5, -0.2, 0.7)[k % 4])
     # every press of the key, every click: a small dry tap
     tap = np.sin(2 * np.pi * 1750 * tt[:4000]) * np.exp(-190 * tt[:4000]) + 0.7 * np.sin(2 * np.pi * 620 * tt[:4000]) * np.exp(-90 * tt[:4000])
-    for q in [at_("way", 4.75), at_("house", GIVE), at_("house", DRINK), at_("koi", THROW), at_("bath", BATHE), at_("bells", OPEN), at_("evening", TAKE), at_("lanterns", POLE), at_("lanterns", HUNG), at_("shrine", LIT_), at_("shrine", LAST), at_("wakes", WAKE)] + [at_("tea", q) for q in PICKS] + [at_("bells", q) for q, _ in TUNE] + [at_("lanterns", q) for q, _ in LIGHTS.values()]: m.add(tap * np.minimum(1, tt[:4000] / 0.0006), q, 0.075)
+    for q in [at_("way", 4.75), at_("house", GIVE), at_("house", DRINK), at_("house", HAT), at_("koi", THROW), at_("bath", BATHE), at_("bells", OPEN), at_("evening", TAKE), at_("lanterns", POLE), at_("lanterns", HUNG), at_("shrine", LIT_), at_("shrine", LAST), at_("wakes", WAKE)] + [at_("tea", q) for q in PICKS] + [at_("bells", q) for q, _ in TUNE] + [at_("lanterns", q) for q, _ in LIGHTS.values()]: m.add(tap * np.minimum(1, tt[:4000] / 0.0006), q, 0.075)
     # what comes of it: a thought, leaves, tea, crumbs, a splash
     for n_, q in ((79, 0.10), (83, 0.20)): m.add(bell(n_, 0.9), at_("way", 4.75 + q), 0.030)
     for q in PICKS:
@@ -102,6 +103,16 @@ def heard():
     e = np.arange(int(R * 0.16)) / R
     for k, (q, x, _) in enumerate(BG.PLOPS): m.add(np.sin(2 * np.pi * np.cumsum(900 + 500 * (k % 3) + 2600 * e) / R) * np.exp(-34 * e) * np.minimum(1, e / 0.002), q, 0.045, -0.3 + 0.05 * k)
     puff(at_("bath", BATHE + 0.55), 0.55, 260, 1900, 0.20, 0.0, 0.7); puff(at_("bath", BATHE + 0.62), 1.3, 900, 4200, 0.055, 0.0, 0.5)
+    # a gift: five notes up as it is held up, a rustle and a small chime as it is put on; the koi that brings the pearl; the last piece, and the petals; the old cherry's heart, which beats twice
+    for scene, T_, worn in (("house", HAT, True), ("koi", PEARL, False), ("bells", ROBE, True), ("shrine", SHOES, True), ("wakes", HEART, False)):
+        for k, n_ in enumerate((74, 78, 81, 86, 90)): m.add(bell(n_, 2.6), at_(scene, T_ + 0.42 + 0.085 * k), 0.066, -0.3 + 0.15 * k); m.add(pluck(n_ - 12, 1.8, 0.5, k), at_(scene, T_ + 0.42 + 0.085 * k), 0.075, 0.2 - 0.1 * k)
+        puff(at_(scene, T_ + 0.05), 0.5, 700, 3600, 0.035, 0.0, 1.2); m.add(bell(93, 1.8), at_(scene, T_ + HOLD + 0.12), 0.045)
+        if worn: puff(at_(scene, T_ + HOLD + 0.04), 0.35, 500, 2600, 0.075, 0.0, 1.0)
+    puff(at_("koi", PEARL - 0.42), 0.4, 300, 2200, 0.15, -0.2, 0.7); puff(at_("koi", PEARL + 0.40), 0.6, 260, 1900, 0.19, -0.25, 0.7); m.add(bell(69, 3.2), at_("shrine", WHOLE), 0.06)
+    for k, n_ in enumerate((74, 78, 81, 83, 86, 90, 93, 95, 98)): m.add(bell(n_, 2.4), at_("shrine", WHOLE + 0.07 * k), 0.040, -0.5 + 0.12 * k)
+    for q in (0.06, 0.40): n = int(R * 0.30); u = np.arange(n) / R; m.add(np.sin(2 * np.pi * np.cumsum(46 + 50 * np.exp(-u * 26)) / R) * np.exp(-11 * u) * np.minimum(1, u / 0.004), at_("wakes", HEART + HOLD + q), 0.42)
+    for scene, T_, many, each in (("house", DRINK + 0.35, 3, 0.42), ("bath", BATHE + 0.9, 4, 0.75)):                                # a heart that fills
+        for k in range(many): m.add(bell((81, 83, 86, 90)[k], 1.0), at_(scene, T_ + each * (k + 1)), 0.030)
     # the hearth and the kettle, twice; the cloth in the door; the flame that is taken
     fire = through(house=0.45, evening=0.6); crack = np.zeros(N); at = (rng.random(700) * LONG) * R; crack[at.astype(int)] = rng.random(700) ** 3; m.add((band(crack, 900, 5000) * 9 + band(noise(N), 90, 400) * 0.06 + band(noise(N), 2600, 5200) * 0.012) * fire, 0, 0.5, 0.05)
     for q in (at_("house", 1.4), at_("evening", 4.7)): puff(q, 0.45, 900, 3800, 0.055)
@@ -123,7 +134,7 @@ def heard():
     for k, q in enumerate(np.arange(FOXWAY[0][0] + 0.2, FOXWAY[1][0], 0.36)): m.add(bell((98, 102, 95, 100)[k % 4], 0.8), q, 0.010, -0.4 + 0.08 * k)
     chime(17, at_("shrine", LAST + 0.04), 0.045); m.add(of("lamp.flares-1"), at_("shrine", LAST + 0.02), 0.3)
     for k in range(14): m.add(bell((74, 78, 81, 83, 86, 90, 93, 95, 98)[min(8, k)], 2.6), at_("wakes", WAKE + 0.10 + 0.17 * k), 0.042, (-0.6, 0.6, -0.3, 0.3)[k % 4])
-    purr = band(noise(N), 60, 260) * (0.35 + 0.65 * np.clip(np.sin(2 * np.pi * 24 * t), 0, 1)) * (0.6 + 0.4 * np.sin(2 * np.pi * t / 2.6)) * np.interp(t, [at_("wakes", 7.6), at_("wakes", 8.4), at_("all", 0), at_("all", 3)], [0, 1, 0.6, 0]); m.add(purr, 0, 0.13, -0.05); return m
+    purr = band(noise(N), 60, 260) * (0.35 + 0.65 * np.clip(np.sin(2 * np.pi * 24 * t), 0, 1)) * (0.6 + 0.4 * np.sin(2 * np.pi * t / 2.6)) * np.interp(t, [at_("wakes", 7.6 + LATER), at_("wakes", 8.4 + LATER), at_("all", 0), at_("all", 3)], [0, 1, 0.6, 0]); m.add(purr, 0, 0.13, -0.05); return m
 
 
 def held(y, share=0.52):

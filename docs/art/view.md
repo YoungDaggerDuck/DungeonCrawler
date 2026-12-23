@@ -109,6 +109,21 @@ straight up the screen, the light from the upper left, a few flat tones, no lone
 - **Moss is not a patch of green on a stone.** It lies on the whole back of a boulder, or it is not there. A stone in the grass is set into it by blades of that same grass, lapping over its near side.
 - **A roof is flat pieces**: four sides, each one tone, a pale line where two meet. Leaves (a tea hedge) are laid leaf by leaf, as the bushes' are; noise is never a leaf.
 
+## Bushes and stones one looks down on
+
+*The owner, of the fourth round: "Pebbles near river - better 3D and quality art" and "Bushes - I LOVE THE LEAVES - but better 3D near top". `tools/mockups/leafy.py`; `garden.stone`, `blushgrove.strew`.*
+
+- **The leaves stay, what they lie on is new.** A bush is a shape first (`solid.py`): a broad back in the light, a side that falls into its own shade, a dark narrow foot. The leaves are laid on it from the back to the front, all alike, each keeping its lit upper edge, and then the whole, leaves and what lies between them, is lit as the shape is. Shade put on leaf by leaf made rings and noise.
+- **Along its back stand the tips of leaves**, never a dark rim: the far edge of a top is in the light.
+- **A hedge is bushes side by side**, a tile each, dark where two meet, so one sees which one one picks.
+- **A stone is cut by planes**: a broad top, a front, two sides, one or two slants, no more. The pale ridge runs only where the top turns over into the front, as in the owner's own rock; a pebble has three tones and no ridge.
+- **Stones lie as a river leaves them**: a great one now and then, two or three middling ones against it, pebbles about its feet on the grass and in the water, and then a stretch with none. All of one size in a row reads as beads on a string. The great ones stand and are walked behind; the rest lie in the ground's picture, grass over their near side, a thin broken line of foam round what is in the water.
+- **A thing one comes for is worth an hour**: the chest is a shape with a round lid that truly turns on its hinges, in three materials, with a blossom for its sign, nails, a lining, and light in it.
+
+## What is worn, and what is given
+
+Decision 0136 has the rules for armour. **A gift is held up**: it goes from whoever gives it in an arc to over the explorer's head, both arms go up to it, light turns behind it for two seconds, it is put on, and a card says what it is and what it does, in the interface's own frame (`tools/mockups/gifts.py`).
+
 ## Petals, and whatever else is small and loose
 
 *The owner: "too many cherry blossom leaves fly up when walking around even where they are not. Reduce this animation, make sure we get it right so it doesnt appear above eg arch etc. And scatter more and not as big lumps where they are now."*

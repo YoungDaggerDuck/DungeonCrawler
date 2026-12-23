@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from block import F, Vox, field, h, lumps, mix, ramp, specks, together, wood  # noqa: E402
 from kit import Sheet, hexc  # noqa: E402
 import greenery as N  # noqa: E402
+from leafy import hedge  # noqa: E402
 from solid import egg, limb, seen  # noqa: E402
 from tearoom import BLOOM, BRASS, CEDAR, CREAM, FIRE, HONEY, INDIGO, IRON, LACQUER, LEAF, MUSTARD, ORANGE, PALE, PAPERLIT, ROSE, STONE, STRAW, TEAL, WALNUT, cup, dango, oranges, teapot  # noqa: E402
 
@@ -254,21 +255,46 @@ def plate():
     v = Vox(24, 18, 10); dango(v, 0, -7.4, 0, 2); return v.sheet()
 
 
-def chest(open_=0.0):
-    """A chest of rose lacquer, bound in brass, a blossom for its lock; its lid goes back on its hinges, and what is in it shines."""
-    v = Vox(40, 34, 34, front=4); wd, yb, yf, zt = 13.0, -19.0, -1.0, 10.0
-    tex = lambda X, Y, Z, top: 0.4 * np.sin(X * 0.5) * 0
-    v.add(v.box(-wd, wd, yb, yf, 0, zt, 0.8), ROSE, tone=-0.55, tex=tex)
-    if open_ > 0.05:
-        v.cut(v.box(-wd + 1.8, wd - 1.8, yb + 1.8, yf - 1.8, 3, zt + 1)); v.add(v.box(-wd + 1.8, wd - 1.8, yb + 1.8, yf - 1.8, 3, 7.4), MUSTARD, shine=1, tex=lambda X, Y, Z, top: 2.6 - 0.30 * np.hypot(X * 0.7, Y + 10))
-    for x in (-wd, -1.2, wd - 2.4): v.add((v.box(x, x + 2.4, yb - 0.4, yf + 0.5, 0, zt + 0.2) & ~v.box(-wd + 1.8, wd - 1.8, yb + 1.8, yf - 1.8, 3, zt + 1)) if open_ > 0.05 else v.box(x, x + 2.4, yb - 0.4, yf + 0.5, 0, zt + 0.2), BRASS, tone=0.1)
-    v.add(v.box(-wd - 0.5, wd + 0.5, yb - 0.4, yf + 0.5, 0, 1.6), BRASS, tone=-0.4)
-    a = 1.75 * open_; c, s_ = np.cos(a), np.sin(a); Y, Z = v.Y - yb, v.Z - zt; yy, zz = Y * c + Z * s_, -Y * s_ + Z * c; back = (np.abs(v.X) < wd + 0.4) & (v.Y > yb - 1.4) & (v.Y < yb + 1.8) & (v.Z > 0) & (v.Z < zt + 0.8); L = yf - yb + 0.6; q = (yy - L / 2) / (L / 2); lid = (np.abs(v.X) < wd + 0.4) & (yy > -0.4) & (yy < L) & (zz > 0) & (zz < 3.0 + 4.6 * np.clip(1 - np.abs(q) ** 2.4, 0, 1) ** 0.6); inner = (np.abs(v.X) < wd - 1.4) & (yy > 1.4) & (yy < L - 1.6) & (zz > -0.1) & (zz < 1.6 + 4.4 * np.clip(1 - np.abs(q) ** 2.4, 0, 1) ** 0.6)
-    if open_ > 0.05: v.add(back, ROSE, tone=-0.9)
-    v.add(lid & ~(inner & (open_ > 0.05)), ROSE, tone=-0.2, soft=0.7, edge=0.6)
-    for x in (-wd - 0.4, -1.2, wd - 2.0): v.add(lid & ~(inner & (open_ > 0.05)) & (v.X > x) & (v.X < x + 2.4), BRASS, tone=0.2, soft=0.5, edge=0.5)
-    if open_ < 0.4: v.add(v.box(-2.8, 2.8, yf + 0.2, yf + 1.6, zt - 3.6, zt + 2), BRASS, tone=0.7); v.add(v.box(-0.8, 0.8, yf + 1.0, yf + 2.2, zt - 2.2, zt), WALNUT)
-    return v.sheet()
+PETALS = ("....cc....", "...cbbc...", ".ccnbbncc.", "cbbbmmbbbc", "cbbmMMmbba", ".abnmmnba.", "..bbnnbb..", "..bba.bba.", "..aa...aa.")
+
+
+def chest(open_=0.0, lit=1.0):
+    """
+    The chest the bells give up: red lacquer with a round lid, bound in brass with nails in it, on brass feet; a blossom laid into the lid, a lock below it. Its lid turns back on its hinges, lined with quilted rose; `lit`: how much light there is in it.
+    """
+    wd, yb, yf, zt, tall = 13.0, -14.4, -1.6, 8.4, 7.2; ym, D = (yb + yf) / 2, (yf - yb) / 2; L = 2 * D + 0.9; a = 1.72 * open_; ca, sa = np.cos(a), np.sin(a); opened = open_ > 0.02
+    def slab(q, half, r): d = [np.abs(v) - w + r for v, w in zip(q, half)]; return np.sqrt(sum(np.maximum(v, 0) ** 2 for v in d)) + np.minimum(np.maximum(np.maximum(d[0], d[1]), d[2]), 0) - r
+    def body(x, y, z): k = 1 - 0.055 * (1 - np.clip(z / zt, 0, 1)); return slab((x / k, (y - ym) / k, z - zt / 2 - 0.4), (wd, D, zt / 2 - 0.4), 1.0)
+    def room(x, y, z): return slab((x, y - ym, z - zt / 2 - 3.2), (wd - 1.9, D - 1.9, zt / 2 + 0.6), 0.8)
+    def local(y, z): Y, Z = y - yb + 0.3, z - zt; return Y * ca + Z * sa, -Y * sa + Z * ca                                # a place as the lid has it: from its hinges forward, and up
+    def barrel(x, u, v, g): r, t = L / 2 - g, tall - g; b = np.hypot((u - L / 2) / r, v / t) + 1e-6; m = np.hypot((u - L / 2) / r ** 2, v / t ** 2) + 1e-6; return np.maximum(np.maximum(b * (b - 1) / m * 0.8, -v - (9 if g else 0)), np.abs(x) - wd - 0.5 + g)
+    def parts(x, y, z):
+        u, v = local(y, z); b, l = body(x, y, z), barrel(x, u, v, 0); ax = np.abs(np.abs(x) - wd + 1.9) - 1.45; bb, lb = np.maximum(np.maximum(b - 0.55, -0.2 - z), ax), np.maximum(l - 0.55, ax); rim = np.maximum(l - 0.45, np.abs(v - 0.75) - 0.85); foot = np.sqrt((np.abs(x) - wd + 1.5) ** 2 + (np.abs(y - ym) - D + 1.5) ** 2 + (z - 1.5) ** 2) - 2.2
+        if opened: hb, hl = -room(x, y, z), -barrel(x, u, v, 1.5); b, bb, l, lb, rim = np.maximum(b, hb), np.maximum(bb, hb), np.maximum(l, hl), np.maximum(lb, hl), np.maximum(rim, hl)
+        plate = np.maximum(np.hypot(x, v + 0.2) - 3.0, np.abs(u - L - 0.2) - 0.95); return np.minimum(b, l), np.minimum(np.minimum(np.minimum(bb, lb), rim), np.minimum(foot, plate)), u, v
+    def dress(x, y, z, n):
+        wooden, brass, u, v = parts(x, y, z); k = np.where(brass < wooden + 0.05, 1, 0); t = np.zeros(x.shape); lid = (barrel(x, u, v, 0) < 0.9) & (v > -0.2); w = k == 0; arc = np.arctan2(v / tall, (u - L / 2) / (L / 2))
+        t = np.where(w & lid & (np.mod(arc * 8.0 + 40, 5.0) < 0.75), -0.9, t); front = w & ~lid & (n[:, 1] > 0.5); t = np.where(front & (np.floor(z) == 4), -1.1, np.where(front & (np.floor(z) == 3), 0.5, t)); t = np.where(w & ~lid, t + 0.25, t)
+        t = np.where(w & lid & (np.floor(u - v) == 0) & (x > -9.5) & (x < 4) & (np.floor(x) != 1), t + 1.0, t)                                                  # a gleam along the lacquer
+        t = np.where((k == 1) & (np.abs(np.abs(x) - wd + 1.9) > 1.05), t - 0.35 * np.sign(np.abs(x) - wd + 1.9) * np.sign(x), t); plate = (k == 1) & (np.hypot(x, v + 0.2) < 3.2) & (u > L - 0.6); t = np.where(plate, 0.55, t)
+        hole = plate & ((np.hypot(x, v - 0.2) < 0.95) | ((np.abs(x) < 0.55) & (v < 0.2) & (v > -2.0))); k, t = np.where(hole, 3, k), np.where(hole, -0.8, t); i, q = np.floor(x + 5).astype(int), np.floor(u - v + 0.6).astype(int); ok = lid & (k == 0) & (i >= 0) & (i < 10) & (q >= 0) & (q < len(PETALS)) & (v > 1.2)
+        if ok.any(): ch = np.array([list(r) for r in PETALS])[np.clip(q, 0, len(PETALS) - 1), np.clip(i, 0, 9)]; m = ok & (ch != "."); k = np.where(m, np.where((ch == "m") | (ch == "M"), 4, 2), k); t = np.where(m, np.select([ch == "c", ch == "b", ch == "a", ch == "n", ch == "M"], [1.1, 0.3, -0.8, -1.6, 0.6], -0.3), t)
+        if opened:
+            inn = (room(x, y, z) < 0.45) & (z < zt - 0.3) & (k == 0); k, t = np.where(inn, 5, k), np.where(inn, 1.2 + 0.9 * lit + 0.12 * (zt - z) - 0.10 * np.abs(x) - 2.6 * (1 - lit), t)
+            silk = (barrel(x, u, v, 1.5) < 0.45) & (v > 0.1) & (k == 0) & (n[:, 1] > -0.2) & (np.abs(x) < wd - 0.8); seam = (np.mod(x + u * 0.9 + 60, 5.2) < 0.8) | (np.mod(x - u * 0.9 + 60, 5.2) < 0.8); k, t = np.where(silk, 6, k), np.where(silk, 0.35 - 0.75 * seam + 0.8 * lit * np.clip(1 - u / 12, 0, 1), t)
+        return t, k
+    s = seen(lambda x, y, z: np.minimum(*parts(x, y, z)[:2]), 34, 24, 6, 28, [LACQUER, BRASS, BLOOM, WALNUT, MUSTARD, MUSTARD, ROSE], dress, fine=4, base=0.95, sun=3.5, fill=1.55, close=1.2, shade=0.45)
+    on = s.on; gap = ~on & (np.cumsum(on, 1) > 0) & (np.cumsum(on[:, ::-1], 1)[:, ::-1] > 0) & (np.cumsum(on, 0) > 0) & (np.cumsum(on[::-1], 0)[::-1] > 0); s.rgb[gap] = np.array(LACQUER[1]); s.kind[gap] = 0; s.on |= gap          # where one looks in under the lid as it opens
+    def nail(side, r):
+        c, q = s.ox + (11 if side > 0 else -12), int(np.floor(s.oy + r))
+        if 1 <= q < s.on.shape[0] - 1 and all(s.on[b, c] and s.kind[b, c] == 1 for b in (q, q + 1)): s.rgb[q, c], s.rgb[q + 1, c] = np.array(BRASS[6 if side < 0 else 5]), np.array(BRASS[2 if side < 0 else 1])
+    for side in (-1, 1):
+        nail(side, yf - 4.9)
+        for th in (0.62, 1.12, 1.62, 2.12):
+            u, v = L / 2 + (L / 2 + 0.5) * np.cos(th), (tall + 0.5) * np.sin(th)
+            if np.cos(th + a) + np.sin(th + a) > 0.2: nail(side, yb - 0.3 + u * ca - v * sa - zt - u * sa - v * ca)
+    if opened and lit > 0: g = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); g.on[:] = s.on & (s.kind == 5); g.rgb[:] = s.rgb; s.glow = g
+    return s
 
 
 def crock():
@@ -289,29 +315,18 @@ NEWLEAF = ramp("#5b8a3c", "#7aa648", "#9bc256", "#bcd96c", "#d8ec8c", "#eef8b8",
 
 
 def tea_row(n=5, seed=0, picked=0):
-    """A clipped hedge of tea, `n` tiles long, seen from above: leaves laid over one another as the bushes' are, old ones deep down its side, along its broad back this year's, in pairs, light as butter. Where it is `picked` (tiles from its west end, or, below nothing, from its east) the young ones are gone."""
-    w = n * 16; p = N.Plant(w + 20, 50, 10); a = w / 2 - 1.0; X, Y = p.X, p.Y; high = lambda x: 21.0 + 0.7 * np.sin(x * 0.31 + seed) + 0.5 * np.sin(x * 0.12 + 2 * seed); e = np.clip((np.abs(X) - a + 7) / 7, 0, 1); body = (np.abs(X) < a) & (Y > 0.4 + 2.4 * e ** 2) & (Y < high(X) - 6.5 * e ** 2.0); p.lay(body, np.where(Y < 3.5, 0.8, np.where(Y < 9, 1.5, 2.3)).astype(np.float32))
-    for q, (y, step, li) in enumerate(((19.4, 4.6, 0.15), (16.0, 4.6, 0.25), (12.6, 4.6, 0.20), (9.2, 4.6, -0.15), (5.6, 4.6, -0.75), (2.6, 4.6, -1.25))):
-        for i in range(int(2 * a / step) + 1):
-            x = -a + 1.8 + step * (i + 0.5 * (q % 2)) + 1.3 * (h(i, q, seed + 1) - 0.5); y1 = y + 1.2 * (h(i, q, seed + 2) - 0.5); k = abs(x) - a + 7
-            if abs(x) > a - 1.2 or k > 0 and (y1 < 1.8 + 0.05 * k * k or y1 > high(x) - 1.6 - 0.13 * k * k): continue
-            name = "l" if x < -a + 5 else "r" if x > a - 5 else (("ul", "u", "ur", "f") if q < 1 else ("f", "f", "l", "r"))[int(4 * h(i, q, seed + 3))]; rw = N.SPRIG[name]; light = li + 0.45 * (h(i, q, seed + 4) - 0.5) - 0.014 * x * (40 / a); M, T = np.zeros_like(p.on), np.zeros_like(p.t); a0, b0 = int(round(p.oy - y1 - len(rw) / 2)), int(round(p.ox + x - len(rw[0]) / 2))
-            for b, r in enumerate(rw):
-                for c, ch in enumerate(r):
-                    if ch != ".": M[a0 + b, b0 + c] = True; T[a0 + b, b0 + c] = min(5.0, dict(b=4.6, l=3.75, m=2.9)[ch] + light)
-            p.lay(M, T, 0, 1.7 if q < 4 else 1.2, True)
-    keep = (lambda x: x > -a + picked * 16) if picked >= 0 else (lambda x: x < a + picked * 16)
-    for q, (y0, step) in enumerate(((20.4, 6.4), (16.6, 6.8), (12.6, 7.2))):
-        for i in range(int(2 * (a - 3) / step) + 1):
-            x = -a + 4.5 + step * (i + 0.37 * q) + 2.0 * (h(i, q, seed + 7) - 0.5); y = y0 + 1.8 * (h(i, q, seed + 8) - 0.5)
-            if not keep(x) or abs(x) > a - 4.5 or h(i, q, seed + 9) < 0.10: continue
-            p.stamp([("b..a", "bba.", ".c.."), ("a..b", ".abb", "..c."), ("b.b", "abc", ".c.")][int(3 * h(i, q, seed + 10))], x, y, dict(a=4.3, b=5.3, c=3.0), 1)
+    """Tea, `n` bushes in a row, a tile each (leafy.hedge): old leaves deep down their sides, on their backs this year's, in pairs, light as butter. Where the row is `picked` (tiles from its west end, or, below nothing, from its east) the young ones are gone."""
+    p = hedge(n, seed); a = n * 8; put = []
     for j in range(n):
-        x, y = -a + 9 + (2 * a - 18) * h(j, 1, seed + 20), 7 + 9 * h(j, 2, seed + 20)
-        if h(j, 3, seed + 20) > 0.45: p.stamp([".a.", "aeb", ".b."], x, y, dict(a=5.0, b=3.4, e=3.0), 2, 3)
-    s = p.rim().sheet(N.G["leaf"], TIPS, N.WHITE, N.SUN); H, W = s.on.shape; m = np.zeros((H + 12, W + 18), bool)
-    for z in range(0, 14): y = s.oy - 3 + int(round(0.32 * z)); m[y - 8:y + 3, s.ox - int(a) + int(0.6 * z):s.ox + int(a) + int(0.6 * z)] = True
-    s.cast = m; s.deep = None; s.glow = None; return s
+        q = (-a + 8 + 16 * j + 7 * (h(j, 1, seed + 20) - 0.5), 9.0 + 6 * h(j, 2, seed + 20), -1)
+        if h(j, 3, seed + 20) > 0.45: put.append(q); p.stamp([".a.", "aeb", ".b."], q[0], q[1], dict(a=5.0, b=3.4, e=3.0), 2, 3)
+    for i in range(n):
+        if (i < picked if picked >= 0 else i >= n + picked): continue
+        for k in range(18):
+            u = 13.5 * (h(i, k, seed + 60) - 0.5); x, y = -a + 8 + 16 * i + u, 10.0 + 7.5 * h(i, k, seed + 61) - 0.05 * u * u
+            if sum(q[2] == i for q in put) >= 8 or any(abs(x - q[0]) < 3.4 and abs(y - q[1]) < 3.4 for q in put): continue
+            put.append((x, y, i)); p.stamp([("b.b", "aba", ".c."), ("ba.", ".bc", ".c."), (".ab", "cb.", ".c.")][int(3 * h(i, k, seed + 63))], x, y, dict(a=3.7, b=4.9, c=2.7), 1)
+    s = p.rim().sheet(N.G["leaf"], TIPS, N.WHITE, N.SUN); s.cast = p.cast; s.deep = None; s.glow = None; return s
 
 
 def tray():
@@ -360,16 +375,33 @@ def paver(seed=0, r=8.0, high=2.6):
     v.add(m, c, soft=0.8, flat=True, tone=-0.35 + 0.5 * (h(seed, 3) - 0.5), tex=lambda X_, Y_, Z_, top: 0.9 * (field(X_ + 60 + 7 * seed, Y_ + 60, 8, 50 + seed % 20) - 0.5) - np.where(~top, 0.4, 0)); return v.sheet()
 
 
-def cobble(seed=0, r=8.0, high=4.4):
-    """A boulder worn round by water, for a rim; on some a cushion of moss sits on the back."""
-    ry = r * (0.68 + 0.10 * h(seed, 6)); y0 = -ry; mossy = h(seed, 5) > 0.74
-    def f(x, y, z): w = 1 + 0.10 * (field(x + 40 + 11 * seed, y * 1.1 + z + 40, 7, seed % 30) - 0.5) * 2; return egg((x, y, z), (0, y0, 0), (r * w, ry * w, high * 1.05 * w))
-    def top(x, y, z): return field(x * 1.0 + 30 + 5 * seed, y * 1.2 + 70, 5, 90 + seed % 20) + 0.05 * (z - high * 0.6)
-    def dress(x, y, z, n):
-        k = np.zeros(x.shape, int); t = 0.5 * (h(seed, 3) - 0.5) + 0.8 * (field(x + 60 + 7 * seed, y - z + 60, 4.5, 50 + seed % 20) - 0.5)
-        if mossy: q = n[:, 2] + 0.9 * (field(x * 1.0 + 30 + 5 * seed, (y - z) * 1.0 + 70, 3.2, 90 + seed % 20) - 0.5); m = q > 0.66; k[m] = 1; t = np.where(m, -0.25 + 1.5 * (field(x * 1.0 + 10 + 3 * seed, (y - z) * 1.2 + 30, 1.9, 20 + seed % 20) - 0.5) - np.where(q < 0.74, 0.8, 0), t)
-        return t, k
-    return seen(f, 34, 26, 3, 12, [SLATE[seed % 3], MOSS], dress, fine=4, base=1.25, sun=2.7, fill=1.35, close=0.7)
+# the owner's own rock: dark sides, a plum front, a lavender top; and the same in a warm grey; each with the light on its ridge
+LAVENDER, WARMER = ramp("#3f3a46", "#4d4552", "#624659", "#7b586d", "#9487a4", "#ada1bb", "#cec4d8", "#e9e1ee"), ramp("#443a40", "#54474a", "#6b5150", "#87685f", "#a59084", "#bfab9b", "#dac9b6", "#f1e6d6")
+RIDGE, RIDGE_WARM = ramp("#8f6c84", "#ab8aa0", "#c09fb2", "#d8bfcd", "#efdfe8"), ramp("#97776a", "#b3957f", "#cbb095", "#e0cbb0", "#f3e6cf")
+
+
+def stone(seed=0, r=8.0, high=6.0, moss=False, wet=0.0):
+    """
+    A boulder or a pebble, by the owner's own rock (look_rock.py): a broad top that lies in the light, a pale ridge where it turns over, a plum front, dark sides; cut by planes, no two alike. `moss`: a cushion of it on the back; `wet`: how dark its foot is where it stands in water.
+    """
+    rng = np.random.default_rng(900 + seed); ry = r * (0.70 + 0.12 * rng.random()); y0 = -ry; P = []
+    lean = 0.16 * (rng.random() - 0.5); P.append((np.array([lean - 0.12, 0.16 + 0.12 * rng.random(), 1.0]), 0.70 + 0.08 * rng.random()))                       # the top, nearly level
+    n = 6 + int(rng.random() * 2); a0 = rng.random() * 6.28
+    for k in range(n):
+        a = a0 + 6.2832 * (k + 0.34 * (rng.random() - 0.5)) / n; P.append((np.array([np.cos(a), np.sin(a), 0.10 + 0.16 * rng.random()]), 0.90 + 0.10 * rng.random()))          # its sides
+        b = a + 0.5 * (rng.random() - 0.5); P.append((np.array([0.86 * np.cos(b), 0.86 * np.sin(b), 0.50 + 0.22 * rng.random()]), 0.90 + 0.08 * rng.random()))                   # and where they turn over to the top
+    N_ = np.array([p / np.linalg.norm(p) for p, _ in P]); D_ = np.array([d for _, d in P])
+    def planes(x, y, z): q = np.stack([x / r, (y - y0) / ry, z / high]); return np.tensordot(N_, q, 1) - D_[:, None]
+    def f(x, y, z): d = planes(x, y, z); k = 14.0; m = np.log(np.exp(np.clip(k * d, -40, 40)).sum(0)) / k; return m * min(r, ry, high) * 0.80
+    def dress(x, y, z, nn):
+        d = planes(x, y, z); o = np.sort(d, 0)[::-1]; first = d.argmax(0); second = np.argsort(d, 0)[-2]; edge = (o[0] - o[1]) < 0.55 / min(r, high); kd = np.zeros(x.shape, int); t = 0.55 * (field(x + 60 + 7 * seed, (y - z) + 60, 3.4, 50 + seed % 20) - 0.5) - 0.9 * np.clip(1 - z / 2.2, 0, 1)
+        other = np.where(first == 0, second, first); rid = ((o[0] - o[1]) < 0.80 / min(r, high)) & ((first == 0) | (second == 0)) & (N_[other][:, 1] > 0.05 - 0.35 * (N_[other][:, 0] < 0)); kd[rid] = 1; t = np.where(rid, -1.5 if r < 4 else -1.2, t); t = np.where((first == 0) & ~rid, t + 0.35, t); t = np.where(edge & ~rid & (r > 7), t + 0.30, t)
+        if r > 6.5: c = np.abs(field(x * 0.9 + 11 * seed + 40, (y - z) * 0.9 + 40, 5.5, seed + 3) - 0.5) < 0.022; t = np.where(c & ~rid, t - 1.2, t)
+        if moss: q = nn[:, 2] + 1.0 * (field(x + 30 + 5 * seed, (y - z) + 70, 3.4, 90 + seed % 20) - 0.5); m = q > 0.72; kd[m] = 2; t = np.where(m, -0.4 + 1.5 * (field(x + 10 + 3 * seed, (y - z) * 1.2 + 30, 1.9, 20 + seed % 20) - 0.5) - np.where(q < 0.80, 0.8, 0), t)
+        if wet: t = t - wet * np.clip(1 - z / 2.6, 0, 1)
+        return t, kd
+    A = (LAVENDER, RIDGE) if seed % 3 != 1 else (WARMER, RIDGE_WARM); w = int(2 * r) + 8
+    return seen(f, w + w % 2, int(2 * ry) + 5, 4, int(high * 1.2) + 4, [A[0], A[1], MOSS], dress, fine=4, base=1.35, sun=3.6, fill=1.55, close=0.8, shade=0.45, stride=0.7, steps=90)
 
 
 SLATE = (GRANITE, ramp("#4a4452", "#665e6a", "#857b84", "#a5999e", "#c3b6b6", "#ddd2cc", "#f4ece2"), ramp("#4c4648", "#6a605e", "#8a7d78", "#aa9b92", "#c8b8aa", "#e1d3c2", "#f6ecdc"))
@@ -409,7 +441,7 @@ def bed_of(what="cabbage"):
 
 
 THINGS = {
-    "tea": ["...w..w...", "..w..w....", "...w..w...", "tttttttt..", "taaaaaatt.", "tttttttt.t", "tttttttt.t", ".ttttttt..", "..ttttt..."], "heart": [".rr..rr..", "rRRrrrrr.", "rRrrrrrr.", "rrrrrrrr.", ".rrrrrr..", "..rrrr...", "...rr...."], "leaf": ["......GG", "....gGGG", "..ggGGgG", ".gGGGgGg", ".gGgGGg.", ".ggggg..", "gg......", "g......."],
+    "tea": ["...w..w...", "..w..w....", "...w..w...", "tttttttt..", "taaaaaatt.", "tttttttt.t", "tttttttt.t", ".ttttttt..", "..ttttt..."], "hat": ["....YYYY....", "...YYYYYY...", "...PPPPPP...", "WpYYYYYYYYY.", "pWpYYYYYYYYy", ".yyyyyyyyyy."], "heart": [".rr..rr..", "rRRrrrrr.", "rRrrrrrr.", "rrrrrrrr.", ".rrrrrr..", "..rrrr...", "...rr...."], "leaf": ["......GG", "....gGGG", "..ggGGgG", ".gGGGgGg", ".gGgGGg.", ".ggggg..", "gg......", "g......."],
     "note": ["...nnnnnn", "...nnnnnn", "...n....n", "...n....n", ".nnn..nnn", "nnnn.nnnn", ".nn...nn."], "torch": ["....y....", "...yYy...", "..yYWYy..", "...yYy...", "...obo...", "....b....", "....b....", "....b...."], "dango": ["......bb.", ".pp..b...", "pPPpww...", "pppwWWw..", ".ppwwwgg.", "...wwgGGg", ".....gggg", "......gg."],
 }
 

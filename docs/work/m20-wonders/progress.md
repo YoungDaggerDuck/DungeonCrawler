@@ -106,3 +106,28 @@ Still **a mock-up**. What changed:
 | the old cherry, when all burn | it wakes |
 
 The lights on the pond are set there by the player too, from the crock's side of the bridge (not in the film). Open still, the owner's: what each of these gives; whether Hazel stays; whether it goes into the game now.
+
+**Fifth round, 22:36**: "This is very nice! Last few things! Please fix: 1. Pebbles near river - better 3D and quality art 2. Bushed - I LOVE THE LEAVES - but better 3D near top 3. Chest from bell flowers - better design in general! The place should also be rewarding, so doing some of the quests should provide something useful. Maybe an armor set or something". Then, at 22:54, seeing the new armour beside the old: "New armor way better than old! Fix old in a better style like the new one!"
+
+Still **a mock-up**, but for the old armour's pictures, which are in the game (0136). What changed:
+
+- **Stones**: boulders and pebbles cut by planes, after the owner's own rock, strewn as a river leaves them (`garden.stone`, `blushgrove.strew`).
+- **Bushes**: the same leaves on real round shapes (`leafy.py`): the tea is a bush to a tile, side by side, and the round flowering bushes of the place are drawn so too. The game's own bushes are as they were until the owner says.
+- **The chest**: red lacquer, a round lid that turns back on its hinges, brass bands with nails, a blossom on the lid, a lining of rose, light in it.
+- **What it gives** (`gear.py`, `gifts.py`; proposed, the numbers the owner's to judge):
+
+| What | From whom, for what | What it does |
+| --- | --- | --- |
+| Blossom hat | the old man, for his tea | 3 armour, light 2 tiles further |
+| Blossom robe | the bells' chest | 5 armour, Glow fills twice as fast |
+| Blossom sandals | the fox, when the last lantern burns | 4 armour, a tenth faster on foot |
+| all three worn | | a heart back every ten seconds, petals in one's steps |
+| Koi pearl | the koi, for their crumbs | a trinket: what is dug or falls flies to one from 4 tiles |
+| Heart of the old cherry | the old cherry, once it wakes | one more heart, for good |
+| Flask of tea | the old man, each time after the first | 4 hearts, drunk anywhere |
+| the hot spring | | all hearts, while one sits in it |
+
+For comparison: the moss set is 2, 4 and 3. Nothing in the game gives hearts back yet, so the spring, the tea and the set would be the first.
+- **The film** shows each being given and put on, 111 seconds.
+
+Built in the game it needs, besides what the table of the third round says: worn things on the figure; a set's bonus; hearts that come back, and more than ten of them; a pull on drops; speed and Glow by gear; a drink. Open still, the owner's: whether to build it now; whether Hazel stays.
