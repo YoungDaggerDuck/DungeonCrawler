@@ -376,7 +376,7 @@ public static class TakingTests
     }
 
     static readonly string[] NotYetTaken = [];
-    static readonly string[] NeverTaken = ["pale-lily", "lily-pads"];
+    static readonly string[] NeverTaken = ["pale-lily", "lily-pads", "tent", "tent-side", "campfire"];
 
     [Test]
     public static void EverythingANaturalPlaceStrewsCanBeTakenAway()
@@ -387,11 +387,11 @@ public static class TakingTests
         foreach (StructureKind kind in Structures.All.Where(k => k.Form == StructureForm.Ringed))
             foreach (RingStrewn line in kind.Ringed!.Strewn)
                 foreach (char letter in line.Rows.Length > 0 ? string.Concat(line.Rows) : line.Letter.ToString())
-                    strewn.Add(Tiles.Of(Letters.Lay(letter, null, kind.Legend)!.Value.Object).Name);
+                    if (Letters.Lay(letter, null, kind.Legend) is { Object: not Tiles.None } laid) strewn.Add(Tiles.Of(laid.Object).Name);
         foreach (string name in strewn)
         {
             TileKind tile = Tiles.Named(name)!;
-            if (NeverTaken.Contains(name)) Check.Equal(0, tile.Health, $"A {name} is never taken (decision 0086).");
+            if (NeverTaken.Contains(name)) Check.Equal(0, tile.Health, $"A {name} is never taken (decisions 0086 and 0129).");
             else if (!NotYetTaken.Contains(name)) Check.That(tile.Health > 0, $"A {name}, which a natural place strews, can be taken away (decision 0086), or is on the list of those not yet.");
         }
         foreach (string name in NotYetTaken)

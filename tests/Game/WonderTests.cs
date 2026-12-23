@@ -40,7 +40,7 @@ public static class WonderTests
         {
             var plan = new Plan(seed);
             IReadOnlyList<Laid> all = plan.Landmarks.Everywhere();
-            foreach ((string name, int many) in new[] { ("temple", 3), ("starwell", 2), ("keepers", 2) })
+            foreach ((string name, int many) in new[] { ("temple", 3), ("starwell", 2), ("keepers", 2), ("beach", 2), ("forest", 2) })
                 Check.Equal(many, all.Count(l => l.Kind == plan.Structures.IndexOf(name)), $"World {seed} has {many} of '{name}'.");
         }
     }

@@ -645,6 +645,12 @@ Shown by: `src/Game.Sim/Content/TemplePlan.cs`, `Structures.Temple.cs`, `tests/G
 saved and hashed), its save in `Saves/<Place>Json.cs`, its pictures in `Rendering/<Place>/` with a `Scene.<Place>.cs` that lists what moves and shines each frame, and its sounds in `Audio/SoundLibrary.<Place>.cs`.
 Shown by: `src/Game.Sim/Sim/Keepers/`, `src/Game.Sim/Sim/Starwell/`, `src/Game.Client/Rendering/Keepers/`, `tests/Game/WonderTests.cs`, decisions 0125 and 0126.
 
+**A place that is only there to be found** is a stamp and its pictures, and what moves in it is the client's: the mock-up's script writes its map (`Content/<Place>Plan.cs`) and its drawings (`Art/<Place>Drawings.g.cs`), `Structures.<Place>.cs`
+says what the letters mean, and `Scene.<Place>.cs` adds what lives there. A thing over many tiles is cut into pieces, a state to each (`StructureKind.Marks`). Shown by: the hidden beach and the forest path, decisions 0130 and 0131.
+
+**Water that moves** is a `LivingLook` on a ground's `WaterLook` and nothing more: `Rendering/Water/OpenWater.cs` finds it, and `Surf`, `Flows` and `Banks` make a sea or a brook of it. What stands in water and is walked on (a landing, a stepping
+stone) is a ground of its own that `TerrainPainter.WaterUnder` names the water of. Shown by: `TerrainLooks.cs`, decisions 0128 to 0131, `tests/Game/LivelyPlacesTests.cs`.
+
 ### What there is a set number of is placed first, for the whole world
 
 One plot in so many leaves some worlds without. A site that says `InWorld` has its plots chosen once from the seed (`Landmarks`): every plot of its biome in order of a hash,

@@ -636,7 +636,7 @@ public static class SpawningTests
         GameSession s = NewGame.Start(1, tables: eager);
         Plan plan = s.Generation.Plan!;
         int hollows = plan.Rules.IndexOf("hollows"), mossdeep = plan.Rules.IndexOf("mossdeep"), cinderways = plan.Rules.IndexOf("cinderways");
-        int meadow = plan.Rules.IndexOf("meadow"), grove = plan.Rules.IndexOf("grove"), pond = plan.Rules.IndexOf("pond"), skywell = plan.Rules.IndexOf("skywell");
+        int meadow = plan.Rules.IndexOf("meadow"), grove = plan.Rules.IndexOf("grove"), forest = plan.Rules.IndexOf("forest"), pond = plan.Rules.IndexOf("pond"), skywell = plan.Rules.IndexOf("skywell");
         var seen = new Dictionary<string, int>();
         void Came(Mob mob, string where)
         {
@@ -645,12 +645,12 @@ public static class SpawningTests
             ushort ground = s.World.GetTile(TileLayer.Ground, x, y);
             string name = Creatures.Of(mob.Kind.Id).Name;
             // The critters of places (decision 0074), which may come on a lit tile.
-            if (felt == meadow || felt == grove)
+            if (felt == meadow || felt == grove || felt == forest)
             {
                 // A grove's is the motewing; a meadow's are its animals (decision 0083), critters all, that keep to sky grass.
                 if (felt == grove) Check.Equal(Creatures.Motewing, mob.Kind.Id, $"{where}: under the sky of a grove a motewing comes ({x}, {y}).");
-                else Check.That(mob.Kind.Critter && mob.Kind.Keeps.SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]), $"{where}: under the sky of a meadow one of its animals comes, not a {name} ({x}, {y}).");
-                Check.That(felt == meadow ? ground is Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.SkyEarth : ground is Tiles.SkyGrass or Tiles.SkyPetalfall, $"{where}: on a meadow's own ground, or on a grove's sky grass or petalfall ({x}, {y}), not {Tiles.Of(ground).Name}.");
+                else Check.That(mob.Kind.Critter && mob.Kind.Keeps.SequenceEqual(["sky-grass", "sky-dark-grass", "sky-earth"]), $"{where}: under the sky of a meadow or a wood one of its animals comes, not a {name} ({x}, {y}).");
+                Check.That(felt != grove ? ground is Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.SkyEarth : ground is Tiles.SkyGrass or Tiles.SkyPetalfall, $"{where}: on a meadow's own ground, or on a grove's sky grass or petalfall ({x}, {y}), not {Tiles.Of(ground).Name}.");
             }
             else if (felt == pond || felt == skywell)
             {

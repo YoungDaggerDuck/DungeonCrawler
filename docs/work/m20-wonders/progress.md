@@ -45,3 +45,9 @@ floor lies on.
 ## Not decided
 
 How often each stands and where, what the chest holds; what the spells cost and do in numbers, and how long before each can be cast again; whether the snow and the jungle are biomes of their own or places in one.
+
+## 23 December, afternoon: the second round of the lively places, built
+
+The owner on the second round of mock-ups: "Love it! But some "tiles" are maybe a bit too fluid? ... For the water in the oasis etc. I LOVE the new look ... Add physics so it reflects ... Then for foliage, bushes, shrubs, etc. in general, redraw entirely ... Then show me again, then implement."
+Built since, each filmed in the real window (`WaterFilmTests`): the plants (0127), the water and the sand (0128), the camp and the landing (0129), the hidden beach (0130), the forest path (0131). Generation 141.
+Not in the game: the snow hollow, the warm spring, plants that lean aside, footprints the sea takes, a reward on the beach or in the forest.

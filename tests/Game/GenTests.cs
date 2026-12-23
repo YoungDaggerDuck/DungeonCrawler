@@ -64,9 +64,9 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xB6310153EC6794D4UL), (-1, 0x37C8C1CAFC262AA8UL), (1, 0x9B8F44B7B4408671UL), (2, 0xB072ECAF351C5EC0UL),
-        (3, 0x3CA0971AD0382430UL), (7, 0x1DE452AE9DAF6869UL), (42, 0xEC64ED90127599CEUL), (123, 0xB8258CA9160821A2UL),
-        (2026, 0x9C703C2CDBBDC512UL), (31337, 0x65092A0E71FEB25FUL), (65536, 0x479FAEC023C77006UL), (int.MaxValue, 0xAA239DD7D9EA7501UL),
+        (0, 0xF4A29A53EFB32C31UL), (-1, 0xD2F97CCFF3097D87UL), (1, 0x3E975A849AD707C9UL), (2, 0x72E35C18F3E65C8DUL),
+        (3, 0x73E2FE074EDD0AC9UL), (7, 0xF5558A99B2A5319DUL), (42, 0x92002A5093AF7144UL), (123, 0xDBBECA5966731BC9UL),
+        (2026, 0x50BDA08D4ED2981AUL), (31337, 0x61351B6D1771A379UL), (65536, 0x5A8542AAC875AA8CUL), (int.MaxValue, 0x47A915817645AAE5UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
@@ -220,6 +220,15 @@ public static class GenTests
         (Tiles.SkyGrass, Tiles.None, Tiles.Pampas) => 'P',
         (Tiles.SkyGrass, Tiles.None, Tiles.Foxtails) => 'L',
         (Tiles.SkyGrass, Tiles.None, Tiles.Sedge) => 'S',
+        // The wonders' grounds and what stands on them (milestone 20), once the plain letters had run out: a Greek letter for a ground, and for a thing, on whatever ground, one of the Cyrillic by its number.
+        (Tiles.SkyDarkGrass, Tiles.None, Tiles.None) => 'α',
+        (Tiles.ForestPath, Tiles.None, Tiles.None) => 'β',
+        (Tiles.BrookWater, Tiles.None, Tiles.None) => 'γ',
+        (Tiles.SteppingStone, Tiles.None, Tiles.None) => 'δ',
+        (Tiles.BeachSand, Tiles.None, Tiles.None) => 'ε',
+        (Tiles.SeaWater, Tiles.None, Tiles.None) => 'ζ',
+        (Tiles.Landing, Tiles.None, _) => 'η',
+        (Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.BeachSand or Tiles.SeaWater or Tiles.SkySilt, Tiles.None, not Tiles.None) => (char)('\u0400' + obj),
         _ => '?',
     };
 

@@ -243,7 +243,7 @@ public static class FeltTests
     // The biome of places each natural place is felt as (decision 0073): a glade is a small meadow.
     static readonly Dictionary<string, string> FeltAs = new()
     {
-        ["glade"] = "meadow", ["meadow"] = "meadow", ["grove"] = "grove", ["skywell"] = "skywell", ["pond"] = "pond",
+        ["glade"] = "meadow", ["meadow"] = "meadow", ["grove"] = "grove", ["skywell"] = "skywell", ["pond"] = "pond", ["beach"] = "beach", ["forest"] = "forest",
     };
 
     // What is felt on and round the natural places of a seed within a square of the start: how many tiles of a place

@@ -90,7 +90,7 @@ public sealed partial class OpenWater
         for (int k = 0; k < 2; k++) (rolls[k], talls[k]) = (new float[Wide], new float[Wide]);
     }
 
-    // Where the waves are along the shore at a moment.
+    // Where the waves are along the part of the shore in view at a moment.
     void Swell(double t)
     {
         double dt = double.IsNaN(surfTo) || t - surfTo is < 0 or > 5 ? 5 : t - surfTo;
@@ -98,7 +98,7 @@ public sealed partial class OpenWater
         for (int k = 0; k < 2; k++)
         {
             (double off, double tall, int seed) = k == 0 ? (0.0, 15.0, 0) : (0.52, 8.0, 7);
-            for (int x = 0; x < Wide; x++)
+            for (int x = ax; x < bx; x++)
             {
                 double wx = Left + x, p = t / WaveEvery + off + 0.10 * Math.Sin(wx / 120 + seed) + 0.05 * Math.Sin(wx / 47 + 2 + seed), n = Math.Floor(p), u = p - n;
                 double high = tall * (0.72 + 0.34 * Math.Sin(wx / 58 + n * 2.1 + seed) * Math.Sin(wx / 143 + n));
@@ -109,7 +109,7 @@ public sealed partial class OpenWater
                 rolls[k][x] = (float)(62 * Math.Pow(1 - go, 1.15) + 2 + 6 * Math.Sin(wx / 44 + seed) + 7 * (Field(wx, 40 * seed + 3, 26, 17) - 0.5) + 2.2 * (Field(wx + 6 * t, 3, 6, 18) - 0.5));
             }
         }
-        for (int x = 0; x < Wide; x++) wetTo[x] = Math.Max(stands[x], wetTo[x] - (float)(0.8 * dt));
+        for (int x = ax; x < bx; x++) wetTo[x] = Math.Max(stands[x], wetTo[x] - (float)(0.8 * dt));
     }
 
     static double Smooth(double a, double b, double x)

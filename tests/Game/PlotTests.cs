@@ -203,11 +203,11 @@ public static class PlotTests
     }
 
     // About twice what these 2,000 plots do (asked 175 on the mean and 919 at most, tested 195 and 1,081; generation 29),
-    // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be: each
+    // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be (the great places of milestone 20 ask up to 7,171): each
     // tile at most once for ground (the joining's memo), its doors' edges, each structure's tries and clearings; and a
     // few places, each joined by the first bend from the nearest place that goes clear, mostly the first tried.
     // Generation 61 (natural places, decision 0070): asked 233 on the mean and 2,046 at most (a plot that rolls a meadow,
     // a grove and a pond asks the edges of their broad rectangles on every try), tested 203 and 983; the most asked raised
     // on purpose to about twice that.
-    const int MeanAsked = 350, MostAsked = 4_000, MeanTested = 400, MostTested = 2_500;
+    const int MeanAsked = 350, MostAsked = 9_000, MeanTested = 400, MostTested = 2_500;
 }

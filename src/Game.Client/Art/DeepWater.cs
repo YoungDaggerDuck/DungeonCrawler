@@ -85,11 +85,16 @@ public sealed class DeepWater
         return f * Math.Cos(a) / Math.Sqrt(x);
     }
 
+    // The rows something has touched, and those near enough that its waves are still seen there; and for how many steps more. The rest lies level, and is not worked out: a sea is broad, and mostly nobody is in it.
+    const int Spreads = 56, Lasts = 14 * (int)Rate;
+    int firstRow = int.MaxValue, lastRow = -1, lasts;
+
     /// <summary>Pushes the water down at a place (up, below 0), softly: how deep, and over how many art pixels, its place in art pixels from its corner. What goes down there comes up round it, so there is as much water after as before.</summary>
     public void Press(double x, double y, double how, double wide)
     {
         float i = (float)x / Cell + Round, j = (float)y / Cell + Round, r = Math.Max(1.1f, (float)wide / Cell);
         int a = (int)i, b = (int)j, reach = (int)(3 * r + 1);
+        (firstRow, lastRow, lasts) = (Math.Min(firstRow, Math.Max(Round, b - Spreads)), Math.Max(lastRow, Math.Min(CellsHigh - Round - 1, b + Spreads)), Lasts);
         for (int v = Math.Max(1, b - reach); v <= Math.Min(CellsHigh - 2, b + reach); v++)
             for (int u = Math.Max(1, a - reach); u <= Math.Min(CellsWide - 2, a + reach); u++)
             {
@@ -102,10 +107,19 @@ public sealed class DeepWater
     /// <summary>One step of it.</summary>
     public void Run()
     {
+        if (lasts == 0) return;
+        if (--lasts == 0)
+        {
+            Array.Clear(now);
+            Array.Clear(before);
+            Array.Clear(next);
+            (firstRow, lastRow) = (int.MaxValue, -1);
+            return;
+        }
         const float dt = (float)(1 / Rate);
         int w = CellsWide;
         ReadOnlySpan<float> k = kernel;
-        for (int y = Round; y < CellsHigh - Round; y++)
+        for (int y = firstRow; y <= lastRow; y++)
         {
             Span<float> sum = pulled.AsSpan(y * w + Round, w - 2 * Round);
             sum.Clear();
@@ -122,7 +136,7 @@ public sealed class DeepWater
                 }
         }
         float last = MathF.Pow(Kept, dt), pull = Pull * dt * dt;
-        for (int y = Round; y < CellsHigh - Round; y++)
+        for (int y = firstRow; y <= lastRow; y++)
             for (int i = y * w + Round; i < y * w + w - Round; i++)
             {
                 if (!keeps[i]) continue;

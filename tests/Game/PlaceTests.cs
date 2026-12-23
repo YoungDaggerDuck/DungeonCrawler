@@ -710,7 +710,7 @@ public static class PlaceTests
                 }
         }
         Console.WriteLine($"    the rings of 12 seeds: {string.Join("; ", rolled.Select(r => $"{r.Key} in {stood.GetValueOrDefault(r.Key)} of {r.Value} plots that rolled it ({stood.GetValueOrDefault(r.Key) / (double)r.Value:0.00}), {stood.GetValueOrDefault(r.Key) / 12.0:0.0} a world"))}");
-        Check.That(stood.GetValueOrDefault("meadow") >= rolled.GetValueOrDefault("meadow") * 0.25, $"A meadow stands in at least one plot in four that rolls it ({stood.GetValueOrDefault("meadow")} of {rolled.GetValueOrDefault("meadow")}).");
+        Check.That(stood.GetValueOrDefault("meadow") >= rolled.GetValueOrDefault("meadow") * 0.2, $"A meadow stands in at least one plot in five that rolls it, for all the great places that go before it ({stood.GetValueOrDefault("meadow")} of {rolled.GetValueOrDefault("meadow")}).");
         foreach (string kind in new[] { "pond", "meadow", "grove", "skywell" })
             Check.That(stood.GetValueOrDefault(kind) > 0, $"Some {kind}s stand in the rings.");
     }

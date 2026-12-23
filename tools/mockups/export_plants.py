@@ -28,6 +28,7 @@ KINDS = {
 
 
 def design(label, s):
+    deep = s.rgb @ np.array([0.2126, 0.7152, 0.0722]); lift = np.where(deep < 41, 41 / np.maximum(deep, 8), 1)[..., None]; s.rgb[:] = np.minimum(255, s.rgb * lift + (lift > 1) * np.array([1, 2, 2]))      # no leaf is near black: its edge would be an outline (the art lab)
     on = s.on | s.cast; ys, xs = np.nonzero(on); x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; table = {}; pic, sh = [], []
     for y in range(y0, y1):
         a = b = ""
