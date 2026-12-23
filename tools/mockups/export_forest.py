@@ -79,7 +79,7 @@ def put(c, x, y, n=1, r=1):
     """So many of a thing near a place, on the grass."""
     left = n; spots = sorted(((a, b) for a in range(x - r, x + r + 1) for b in range(y - r, y + r + 1)), key=lambda q: (abs(q[0] - x) + abs(q[1] - y), h(q[0], q[1], 7)))
     for (a, b) in spots:
-        if left and free(a, b): t[b][a] = c; left -= 1
+        if left and free(a, b) and not (c in "AgM" and any(t[b + j][a] in "AgM" for j in (-1, 1))): t[b][a] = c; left -= 1       # (mushrooms, as reeds, never one right behind another: they would read as one)
     if left: print("no room for", left, c, "at", x, y)
 def reeds(x, y):
     """A clump of reeds at the brook, never one behind another."""

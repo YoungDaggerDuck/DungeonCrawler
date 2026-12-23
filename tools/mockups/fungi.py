@@ -44,12 +44,13 @@ def bun(p, x, y, wide, high, pal=2, spots=()):
 
 
 def bonnet(p, x, y, wide, high, pal=2):
-    """A pointed cap like a bell: a pixel or two at its top, widest at its lip, light down its left side, folds running down it and a pale lip."""
-    M, T = np.zeros_like(p.on), np.zeros_like(p.t)
-    for r in range(high):                                                                    # r rows down from its top
-        w = max(1 + wide % 2, int(round(wide * (0.30 + 0.70 * (r / max(high - 1, 1)) ** 0.75)))); w += (w - wide) % 2; a = int(np.floor(p.ox + x - w / 2 + 0.5)); b = p.oy - y - high + r
-        for k in range(w): f = (k + 0.5) / w; M[b, a + k] = True; T[b, a + k] = 5.2 - 2.9 * f + (0.5 if r < 2 else 0) - (0.55 if k % 2 and 1 < r < high - 1 else 0) + (0.7 if r == high - 1 and f < 0.75 else 0)
-    over(p, M, T, pal)
+    """
+    A pointed cap seen from above: a point, its sides falling away from it in a curve, and a lip that bows down in front, as the near edge of a round thing does when one looks down on it. The light lies on its upper left, the folds run
+    down from the point, a pale line follows the front of the lip and a line of dark lies under that.
+    """
+    u, bow = (p.X - x) / (wide / 2), max(1.6, wide * 0.26); lip = p.Y - y + bow * (np.sqrt(np.clip(1 - u * u, 0, 1)) - 0.25); top = p.Y - y - high * (1 - np.abs(u) ** 1.55); M = (np.abs(u) < 1) & (lip > 0) & (top < 0)
+    f = np.clip((p.Y - y + bow * 0.7) / (high + bow * 0.7), 0, 1); t = 3.85 - 1.85 * u * (0.55 + 0.45 * (1 - f)) + 0.75 * f - 0.7 * ((np.abs(np.sin((u / (1.15 - 0.75 * f)) * 5.2)) > 0.86) & (f < 0.72)); t = np.where((np.hypot((u + 0.22) * 1.5, (f - 0.62) * 2.1) < 0.42), t + 0.9, t)
+    t = np.where((lip <= 1.15) & (np.abs(u) < 0.9), 4.9 - 1.3 * np.clip(u, -0.4, 1), t); under = np.zeros_like(M); under[1:] |= M[:-1]; q = under & p.on & ~M; p.t[q] = 1.0; over(p, M, t, pal, 1.1)
 
 
 def brim(p, x, y, wide, high, pal=2, knob=True):
@@ -85,11 +86,11 @@ def toadstool(kind, k=0, pale=STALK):
 
 
 def slender(kind, k=0, pale=STALK):
-    """B: a cluster of slender ones out of one foot, thin stalks that lean apart, each under a small pointed bonnet, of every height."""
+    """B: a cluster of slender ones out of one foot, seen from well above: broad pointed caps on thin stalks that lean apart, every one of another height."""
     p = Plant(40, 44, 10); s = kind != "teal"
-    for (x, lean, y, w, hh) in ([(4.0, 0.3, 8, 6, 5), (-0.5, 0, 12, 7, 6), (-5.0, -0.3, 5, 5, 4), (5.5, 0.2, 1, 4, 3)], [(1.5, 0.2, 11, 7, 6), (-4.0, -0.3, 7, 6, 5), (5.0, 0.2, 4, 5, 4)], [(-2.0, -0.2, 9, 7, 6), (4.0, 0.3, 6, 6, 5), (-6.0, -0.1, 2, 4, 3), (1.0, 0, 1, 4, 3)])[k]:
-        x0 = x * 0.42 if y > 3 else x; stalk(p, x0, 0, y + 1, 2 if w > 5 else 1, (x - x0) / max(y, 1)); bonnet(p, x, y, w, hh)
-    tufts(p, [(-6, 3.4), (2.6, 2.2)] if k == 0 else [(-6, 3), (7, 2.4)] if k == 1 else [(6.4, 3.2)]); return p.rim().sheet(G["leaf" if s else "teal"], pale, CAPS[kind])
+    for (x, y, w, hh) in ([(4.6, 7, 6, 5), (-0.5, 11, 9, 7), (-5.0, 4, 7, 5), (4.5, 1.6, 5, 4)], [(1.5, 10.5, 9, 7), (-4.5, 6, 7, 6), (4.8, 3.4, 7, 5)], [(-2.0, 8.5, 9, 7), (4.4, 5, 7, 6), (-5.5, 1.6, 5, 4), (1.0, 1.6, 5, 4)])[k]:
+        x0 = x * 0.55 if y > 3 else x; stalk(p, x0, 0, y + 1, 2 if w > 5 else 1, (x - x0) / max(y, 1)); bonnet(p, x, y, w, hh)
+    tufts(p, [(-6.4, 3), (6.6, 2.2)] if k == 0 else [(-5.6, 2.4), (1.2, 1.8)] if k == 1 else [(6.4, 3.0)]); return p.rim().sheet(G["leaf" if s else "teal"], pale, CAPS[kind])
 
 
 def parasol(kind, k=0, pale=STALK):

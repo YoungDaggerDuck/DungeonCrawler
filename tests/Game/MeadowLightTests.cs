@@ -203,7 +203,7 @@ public static class MeadowLightTests
         var baked = new BakedChunk(0, 0);
         ChunkBaker.Bake(world, baked);
         Check.That(baked.Lights.Any(l => l.Kind == Tiles.AmberCaps && (l.X, l.Y) == (9, 7)), "Amber caps are listed with the chunk's lights.");
-        Check.That(baked.Objects.All(o => o.Kind != Tiles.AmberCaps), "They lie flat: they stand in no list of what stands.");
+        Check.That(baked.Objects.Count(o => o.Kind == Tiles.AmberCaps) == 1, "They stand (decision 0134), though they are walked over as what lies flat is.");
         TileKind kind = Tiles.Of(Tiles.AmberCaps);
         Check.That(kind.Flat && kind.Light is { Reach: 3 } && kind.Light.Colour.R > kind.Light.Colour.B * 2, "Their light is warm and reaches three tiles.");
 

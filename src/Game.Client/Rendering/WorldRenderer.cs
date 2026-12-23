@@ -625,7 +625,7 @@ public sealed partial class WorldRenderer : IDisposable
                     if (picture.GlowCentre is { } centre)
                     {
                         // Where the glow is: on a picture that stands on its foot, or one laid flat in its tile (FlatSpot).
-                        (int hx, int hy) = Tiles.Of(source.Kind).Flat
+                        (int hx, int hy) = Tiles.Of(source.Kind).Flat && !ObjectArt.IsPlant(source.Kind)
                             ? (view.TileX(source.X) + (ObjectArt.FlatSpot(picture).X + centre.X) * s, view.TileY(source.Y) + (ObjectArt.FlatSpot(picture).Y + centre.Y) * s)
                             : (view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s, view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s);
                         (int radius, Rgba colour) = ObjectArt.Halo(source.Kind);

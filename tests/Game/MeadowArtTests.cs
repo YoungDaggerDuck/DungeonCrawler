@@ -508,7 +508,9 @@ public static class MeadowArtTests
     public static void ALowPlantKeepsToItsOwnTile()
     {
         // The owner, 23 December 2026: "a tad too wide/overlap blocks next to them" (decision 0133). A leaf's tip may pass the tile's edge by two pixels a side; what is large is tall.
-        ushort[] plants = [Tiles.Bush, Tiles.Fern, Tiles.TallGrass, Tiles.DryGrass, Tiles.Fanleaf, Tiles.Reeds, Tiles.Agave, Tiles.DwarfPalm];
+        ushort[] plants = [Tiles.Bush, Tiles.Fern, Tiles.TallGrass, Tiles.DryGrass, Tiles.Fanleaf, Tiles.Reeds, Tiles.Agave, Tiles.DwarfPalm,
+            Tiles.Mushrooms, Tiles.AmberCaps, Tiles.Glowcap, Tiles.LeafClump, Tiles.Pampas, Tiles.Foxtails, Tiles.SeedGrass, Tiles.Sedge, Tiles.PaleLily, Tiles.MossClump, Tiles.MossSprout, Tiles.Roots, Tiles.RootStump, .. Tiles.StemKinds,
+            Tiles.CutGrass, Tiles.CutFern, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.CutBush, Tiles.MushroomSpawn];
         foreach (ushort kind in plants)
         {
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
@@ -548,7 +550,7 @@ public static class MeadowArtTests
         // a pixel or two of grass either side; the earth round its foot is its ground, and its shadow is the one the light
         // casts from its picture, lying to its lower right, never drawn into it. Designs of a kind differ and none is mirrored.
         // The owner's rocks and the stumps (decision 0097) stand in a skirt of grass a little wider, and cast none.
-        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds, Tiles.SeedGrass, Tiles.Pampas, Tiles.Foxtails, Tiles.Sedge];
+        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds];
         foreach (ushort kind in kinds)
         {
             string name = Tiles.Of(kind).Name;

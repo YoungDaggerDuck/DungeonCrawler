@@ -14,7 +14,11 @@ namespace Game.Art;
 public static partial class ObjectArt
 {
     /// <summary>A design of a plant: its colours by letter, its picture's rows and its shade's rows over one box ('.' for nothing), and the middle of its tile's south edge in that box.</summary>
-    sealed record Plant((char Letter, string Hex)[] Colours, string[] Picture, string[] Shade, int OriginX, int OriginY);
+    sealed record Plant((char Letter, string Hex)[] Colours, string[] Picture, string[] Shade, int OriginX, int OriginY)
+    {
+        /// <summary>The letters of the colours that give light: the picture's glow.</summary>
+        public string Shines { get; init; } = "";
+    }
 
     /// <summary>True for a kind of plant drawn here.</summary>
     public static bool IsPlant(ushort kind) => TableOf(kind) != null;
@@ -29,11 +33,34 @@ public static partial class ObjectArt
         Tiles.Reeds => ReedsTable,
         Tiles.Agave => AgaveTable,
         Tiles.DwarfPalm => DwarfPalmTable,
+        Tiles.Mushrooms => MushroomsTable,
+        Tiles.AmberCaps => Look.AmberCaps ? AmberCapsTable : MushroomsTable,
+        Tiles.Glowcap => GlowcapTable,
+        Tiles.LeafClump => LeafClumpTable,
+        Tiles.Pampas => PampasTable,
+        Tiles.Foxtails => FoxtailsTable,
+        Tiles.SeedGrass => SeedGrassTable,
+        Tiles.Sedge => SedgeTable,
+        Tiles.PaleLily => PaleLilyTable,
+        Tiles.MossClump => MossClumpTable,
+        Tiles.MossSprout => MossSproutTable,
+        Tiles.Roots => RootsTable,
+        Tiles.RootStump => RootStumpTable,
+        Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems or Tiles.SpikeStems => StemsTable,
+        Tiles.CutGrass or Tiles.CutSeedGrass or Tiles.CutPampas or Tiles.CutFoxtails => CutGrassTable,
+        Tiles.CutFern => CutFernTable,
+        Tiles.CutReeds or Tiles.CutSedge => CutReedsTable,
+        Tiles.CutFanleaf => CutFanleafTable,
+        Tiles.CutBush => CutBushTable,
+        Tiles.MushroomSpawn or Tiles.AmberSpawn => SpawnTable,
         _ => null,
     };
 
     // What grows in the sand throws a warm shade, as a palm does (decision 0107).
     static bool OnSand(ushort kind) => kind is Tiles.Agave or Tiles.DwarfPalm or Tiles.DryGrass;
+
+    // What grows on the caves' own ground throws the plain shade; what lies on water none.
+    static bool InCaves(ushort kind) => kind is Tiles.Glowcap or Tiles.MossClump or Tiles.MossSprout or Tiles.Roots or Tiles.RootStump;
 
     static Picture PlantPicture(ushort kind, int design)
     {
@@ -42,14 +69,16 @@ public static partial class ObjectArt
         var colours = p.Colours.ToDictionary(c => c.Letter, c => Rgba.Hex(c.Hex));
         int width = p.Picture[0].Length, height = p.Picture.Length;
         (PixelCanvas colour, PixelCanvas shade) = (new PixelCanvas(width, height), new PixelCanvas(width, height));
-        Rgba tone = (OnSand(kind) ? SandShade : ArtLibrary.ShadeGreen).WithAlpha(CastLight);
+        Rgba tone = (OnSand(kind) ? SandShade : InCaves(kind) ? ShadePlum : ArtLibrary.ShadeGreen).WithAlpha(CastLight);
+        PixelCanvas? glow = p.Shines.Length > 0 ? new PixelCanvas(width, height) : null;
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
                 if (p.Picture[y][x] != '.') colour.SetPixel(x, y, colours[p.Picture[y][x]]);
+                if (p.Shines.Contains(p.Picture[y][x])) glow!.SetPixel(x, y, colours[p.Picture[y][x]]);
                 if (p.Shade[y][x] != '.') shade.SetPixel(x, y, p.Shade[y][x] == '@' ? tone.WithAlpha(CastDeep) : tone);
             }
-        return new Picture(colour, p.OriginX, p.OriginY) { Cast = shade };
+        return new Picture(colour, p.OriginX, p.OriginY, glow) { Cast = kind == Tiles.PaleLily ? null : shade };
     }
 
     /// <summary>Where each colour of bush begins in the table, and how many designs it has: plain, in berry, in rose, in may, gold.</summary>
@@ -61,5 +90,12 @@ public static partial class ObjectArt
         int field = Noise.Lattice(x, y, 3, 0xB0B5), wears = (Hash.Bits(x, y, 0xB0B6) & 1) == 0 ? 0 : field < 96 ? 1 : field < 128 ? 2 : field < 160 ? 3 : 4;
         (int from, int many) = BushColours[wears];
         return from + Hash.Below(x, y, 0xD351, many);
+    }
+
+    /// <summary>The design of mushrooms at a tile: brown, or red where a slow field says so, so that a ring of them is of one colour; slender or broad by the tile.</summary>
+    public static int MushroomDesignAt(int x, int y)
+    {
+        int half = MushroomsTable.Length / 2;
+        return (Noise.Lattice(x, y, 3, 0x5EED) < 88 ? half : 0) + Hash.Below(x, y, 0xD351, half);
     }
 }

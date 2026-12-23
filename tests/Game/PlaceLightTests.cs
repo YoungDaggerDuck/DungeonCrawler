@@ -28,7 +28,7 @@ public static class PlaceLightTests
     }
 
     [GpuTest]
-    public static void AFlatLightLightsAndStandsInNoList(Renderer2D renderer)
+    public static void ALilyLightsItsPondAndStandsOnIt(Renderer2D renderer)
     {
         // A pond in the dark: still water in a bank of silt, a pale lily on it, nothing else that gives light.
         var rows = new string[14];
@@ -38,7 +38,7 @@ public static class PlaceLightTests
         var baked = new BakedChunk(0, 0);
         ChunkBaker.Bake(world, baked);
         Check.That(baked.Lights.Any(l => l.Kind == Tiles.PaleLily && (l.X, l.Y) == (6, 6)), "The lily is listed with the chunk's lights.");
-        Check.That(baked.Objects.All(o => o.Kind != Tiles.PaleLily), "It lies flat: it stands in no list of what stands.");
+        Check.That(baked.Objects.Count(o => o.Kind == Tiles.PaleLily) == 1, "It stands on the water (decision 0134).");
 
         var art = new ArtLibrary();
         using var worldRenderer = new WorldRenderer(world, renderer, art);
@@ -51,7 +51,7 @@ public static class PlaceLightTests
         Check.That(far.G < 12, $"The water far from it is dark ({far}).");
         Check.Equal(1, worldRenderer.HalosDrawn, "Its glow is in the air over it: one halo.");
         Picture picture = art.Object(Tiles.PaleLily);
-        (int sx, int sy) = ObjectArt.FlatSpot(picture);
+        (int sx, int sy) = (TS / 2 - picture.OriginX, TS - picture.OriginY);
         (int gx, int gy) = picture.GlowCentre!.Value;
         Rgba overFlower = lit.GetPixel(6 * TS + sx + gx, 6 * TS + sy + gy - 3), overWater = lit.GetPixel(6 * TS + sx + gx, 6 * TS + sy + gy - 3 - 12);
         Check.That(overFlower.G >= overWater.G, $"The halo is brightest over the flower ({overFlower} against {overWater} further off).");

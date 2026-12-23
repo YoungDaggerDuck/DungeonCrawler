@@ -53,10 +53,6 @@ KINDS = {
     "Lanternflower": [(0, "lanternflower", "v0"), (0, "lanternflower", "v1"), (0, "lanternflower", "v2"), (0, "lanternflower", "v3")],
     # The tall grasses the owner chose (19 December 2026, 15:51 and 15:58: the five they circled, grown out of the meadow's
     # own green), each drawn four ways ("g" and its variant): short-dense is the tall grass that was.
-    "SeedGrass": [(0, "seed-heads", "g0"), (0, "seed-heads", "g1"), (0, "seed-heads", "g2"), (0, "seed-heads", "g3")],
-    "Pampas": [(0, "pampas", "g0"), (0, "pampas", "g1"), (0, "pampas", "g2"), (0, "pampas", "g3")],
-    "Foxtails": [(0, "foxtails", "g0"), (0, "foxtails", "g1"), (0, "foxtails", "g2"), (0, "foxtails", "g3")],
-    "Sedge": [(0, "sedge", "g0"), (0, "sedge", "g1"), (0, "sedge", "g2"), (0, "sedge", "g3")],
     # Stumps and logs with the owner's rock's foot, the mossy ones with the moss of look_rock.py (decision 0097).
     "TreeStump": [(0, "stump", "r"), (1, "old-mossy-stump", "r"), (0, "broken-stump", "r"), (2, "birch-stump", "r"), (0, "stump-with-fungus", "r")],
     "ShortLog": [(0, "fallen-log", "r"), (1, "mossy-log", "r"), (0, "hollow-log", "r"), (2, "birch-log", "r"), (0, "log-with-fungus", "r")],

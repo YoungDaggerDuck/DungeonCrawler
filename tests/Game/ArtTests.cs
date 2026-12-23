@@ -129,27 +129,27 @@ public static class ArtTests
             }
         Check.That(trees.All(n => Math.Abs(n - 40_000.0 / trees.Length) < 0.03 * 40_000), $"Each design of tree is a third of a field ({string.Join(", ", trees)}).");
 
-        // Stems at a wall's foot lie in its shadow as the floor does: each pixel stays of its own ramp, a step or two down.
+        // Loose stones at a wall's foot lie in its shadow as the floor does: each pixel stays of its own ramp, a step or two down.
         World world = new TextMap("eee", "e^e", "^^^").ToWorld();
-        world.SetTile(TileLayer.Object, 1, 1, Tiles.FlowerStems);
+        world.SetTile(TileLayer.Object, 1, 1, Tiles.LooseStones);
         var ground = new PixelCanvas(3 * Look.TS, 3 * Look.TS);
         TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 2, 2);
-        Picture flower = new ArtLibrary().Object(Tiles.FlowerStems, ObjectArt.PictureAt(Tiles.FlowerStems, 1, 1, 0));
-        (int sx, int sy) = ObjectArt.FlatSpot(flower);
+        Picture stones = new ArtLibrary().Object(Tiles.LooseStones, ObjectArt.PictureAt(Tiles.LooseStones, 1, 1, 0));
+        (int sx, int sy) = ObjectArt.FlatSpot(stones);
         Rgba[][] ramps = TerrainPainter.FlatRamps;
         int stepped = 0;
-        for (int v = 0; v < flower.Height; v++)
-            for (int u = 0; u < flower.Width; u++)
+        for (int v = 0; v < stones.Height; v++)
+            for (int u = 0; u < stones.Width; u++)
             {
-                Rgba c = flower.Colour.GetPixel(u, v);
+                Rgba c = stones.Colour.GetPixel(u, v);
                 if (c.A == 0) continue;
                 Rgba painted = ground.GetPixel(Look.TS + sx + u, Look.TS + sy + v);
                 Rgba[] ramp = ramps.First(r => r.Contains(c));
                 int i = Array.IndexOf(ramp, c), at = Array.IndexOf(ramp, painted);
-                Check.That(at >= 0 && at <= i && i - at <= 2, $"A pixel of the stems in the wall's shadow is of its own ramp, a step or two down ({c} painted {painted}).");
+                Check.That(at >= 0 && at <= i && i - at <= 2, $"A pixel of the stones in the wall's shadow is of its own ramp, a step or two down ({c} painted {painted}).");
                 if (at < i) stepped++;
             }
-        Check.That(stepped > 0, $"Some of the stems at the wall's foot are in its shadow ({stepped} pixels).");
+        Check.That(stepped > 0, $"Some of the stones at the wall's foot are in its shadow ({stepped} pixels).");
     }
 
     [Test]

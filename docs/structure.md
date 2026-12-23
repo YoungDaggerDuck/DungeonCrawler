@@ -243,8 +243,8 @@ from the light. The trunk, its boughs and the grass at its foot are painters of 
 doubles, which every machine works out alike (and a picture decides nothing in the simulation).
 The painter gives back each pixel's tone, which is what tests measure a crown by. Other things that grow (the
 meadow's other trees, its bushes) use the same painters with numbers of their own; a fern is blades by slopes, as broad
-across their own line as anywhere, and what lies flat in the grass (pebbles, mushrooms, a leaf clump, stubble) is a
-handful of pixels by a hash, in tones of `TerrainPainter.FlatRamps` alone (`ObjectArt.Undergrowth.cs`).
+across their own line as anywhere, and what grows low
+(plants, mushrooms, moss, roots, stubs) is a table of drawn designs (`ObjectArt.Plants.cs`, decisions 0132 to 0134).
 A thing that lies over several tiles is painted whole into one canvas and cut at the tile lines, a kind a piece, each
 piece anchored on its own tile and its design taken from the place of the thing's west end (`ObjectArt.Logs.cs`,
 `TileKind.Piece`, decision 0084).
@@ -476,8 +476,8 @@ Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `sr
 
 ### What lies flat is painted with the ground
 
-An object that lies on the floor and blocks nothing (`TileKind.Flat`: roots, loose stones, the stump and chips
-they leave, a moss sprout) is painted into the ground's picture,
+An object that lies on the floor and blocks nothing (`TileKind.Flat`: loose stones, chips, lily pads, sherds) is painted into the
+ground's picture, unless `ObjectArt.Stands` says its picture stands (mushrooms, roots, moss, stubs: decision 0134),
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
 is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
 its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way. A kind

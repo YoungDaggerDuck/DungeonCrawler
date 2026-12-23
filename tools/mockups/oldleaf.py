@@ -32,13 +32,13 @@ def head(p, x, y, high, wide, lean, pal, feather=True):
 
 def headed(seed, look, kind):
     """A tall grass with heads. A: a full clump, its heads standing close over it. B: a loose one, long stalks that part and hang, a few blades at the foot."""
-    p = Plant(44, 52, 10); j = lambda k, n: h(k, n, seed) - 0.5; body, pal, (hh, w), feather = {"pampas": ("deep", PLUME, (9, 4), True), "foxtails": ("leaf", TAN, (8, 3), True), "seed-grass": ("leaf", RUST, (6, 3), True), "sedge": ("teal", CAT, (6, 2), False)}[kind]; tall = {"pampas": 13, "foxtails": 12, "seed-grass": 13, "sedge": 11}[kind]
+    p = Plant(44, 52, 10); j = lambda k, n: h(k, n, seed) - 0.5; body, pal, (hh, w), feather = {"pampas": ("deep", PLUME, (9, 4), True), "foxtails": ("leaf", TAN, (8, 3), True), "seed-grass": ("leaf", RUST, (6, 3), True), "sedge": ("teal", CAT, (6, 2), False)}[kind]; tall = {"pampas": 13, "foxtails": 12, "seed-grass": 13, "sedge": 11}[kind]; turn = -1 if seed % 2 else 1
     if look == "A":
         for k, (x, y) in enumerate(((-5.0, tall - 4.5), (5.0, tall - 3.0), (0.0, tall + 1.5))): y = int(round(y + 1.6 * j(k, 1))); p.leaf([(x * 0.4, 0), (x * 0.7, y * 0.5), (x, y)], 1, 0.2, 0.2, dark=0.3); head(p, x, y, hh, w, 0.9 * np.sign(x), 1, feather)
         for k, (x, y, hx) in enumerate(((-2.2, 12, -2), (2.4, 11, 2), (-4.6, 9, -2.2), (4.8, 8.4, 2.2), (0.2, 9.5, 0.6), (-3.8, 5, -3.0), (4.0, 4.6, 3.0))): p.leaf([(x * 0.4, 0), (x * 0.6, y * 0.6), (x, y + 0.8 * j(k, 2)), (x + hx, y - 1.2 - 0.25 * abs(x))], 2, 0.1 - 0.4 * (k < 2), 1.2, dark=0.28, thin=0.62)
     else:
-        for k, (x, y, lean) in enumerate(((-4.4, tall - 3, -2.8), (4.2, tall - 0.5, 2.8), (-0.8, tall + 3, 1.6))): y = int(round(y + 1.8 * j(k, 1))); p.leaf([(x * 0.15, 0), (x * 0.35, y * 0.6), (x, y)], 1, 0.6, 0.3, dark=0.2); head(p, x, y, hh, max(2, w - 1), lean, 1, feather)
-        for k, (x, y, hx) in enumerate(((-3.2, 6.6, -3.2), (3.4, 6.0, 3.2), (0.6, 8.0, 1.4), (-2.0, 3.6, -3.4), (2.4, 3.2, 3.2))): p.leaf([(x * 0.3, 0), (x * 0.6, y * 0.7), (x, y + 0.8 * j(k, 2)), (x + hx, y - 1.6)], 2, 0.15, 1.2, dark=0.25, thin=0.55)
+        for k, (x, y, lean) in enumerate((x * turn, y, l * turn) for x, y, l in (((-4.4, tall - 3, -2.8), (4.2, tall - 0.5, 2.8), (-0.8, tall + 3, 1.6)) if seed < 2 else ((-3.6, tall + 0.5, -2.4), (4.6, tall - 4, 2.6), (0.6, tall + 2.4, 1.2)))): y = int(round(y + 1.8 * j(k, 1))); p.leaf([(x * 0.15, 0), (x * 0.35, y * 0.6), (x, y)], 1, 0.6, 0.3, dark=0.2); head(p, x, y, hh, max(2, w - 1), lean, 1, feather)
+        for k, (x, y, hx) in enumerate((x * turn, y, l * turn) for x, y, l in ((-3.2, 6.6, -3.2), (3.4, 6.0, 3.2), (0.6, 8.0, 1.4), (-2.0, 3.6, -3.4), (2.4, 3.2, 3.2))): p.leaf([(x * 0.3, 0), (x * 0.6, y * 0.7), (x, y + 0.8 * j(k, 2)), (x + hx, y - 1.6)], 2, 0.15, 1.2, dark=0.25, thin=0.55)
     return p.rim().sheet(G[body], pal)
 
 
@@ -122,6 +122,64 @@ def stub(kind):
 PALEGREEN = ramp("#7f9a5a", "#93ae66", "#a8c276", "#bcd388", "#d0e29c", "#e2efb4", "#f0f7cc")
 
 
+def stems(seed):
+    """What a flower that is picked leaves: two or three bare stalks with a pale end, in a pair of its leaves. It flowers again."""
+    p = Plant(40, 36, 12); places = (((-2, 1, 5), (2, 2, 6)), ((-3, 2, 5), (0, 0, 4), (3, 1, 6)), ((-1, 1, 6), (3, 0, 4)), ((-3, 0, 4), (1, 2, 6)))[seed % 4]
+    for x, y, top in places:
+        p.leaf([(x, y), (x + 1.4, y + 2.4), (x + 3.4, y + 1.6)], 2, 0.1, 0.8, dark=0.1); p.leaf([(x, y), (x - 1.2, y + 1.8), (x - 3.0, y + 1.0)], 2, 0.6, 0.6, dark=0.1)
+        for r in range(top): a, b = p.oy - y - 1 - r, p.ox + x; p.on[a, b] = True; p.t[a, b] = 5.4 if r == top - 1 else 2.6; p.pal[a, b] = 1 if r == top - 1 else 0
+    return p.sheet(G["deep" if seed % 2 else "leaf"], PALEGREEN)
+
+
+def rootstump(seed=0):
+    """Roots that were cut: the two ends of the arch, sawn short, their pale wood up, a chip or two between."""
+    p = Plant(44, 36, 12)
+    for (x, high, w) in ((-5, 6, 4), (4, 4, 4), (1, 2, 3)):
+        for r in range(high):
+            for c in range(w): a, b = p.oy - 1 - r - (1 if x == 4 else 0), p.ox + x + c; p.on[a, b] = True; p.t[a, b] = (4.2 if c == 0 else 2.2 if c == w - 1 else 3.2) - (0.8 if r == 0 else 0)
+        q = ((p.X - x - w / 2) / (w / 2 + 0.2)) ** 2 + ((p.Y - high - (1 if x == 4 else 0) + 0.2) / 1.5) ** 2 < 1; over(p, q, 5.0 - 0.35 * (p.X - x - w / 2), 0, 2.0)
+        i, j = p.oy - high - (1 if x == 4 else 0), p.ox + x + w // 2; p.t[i, j] = 3.6
+    return p.rim().sheet(BARK)
+
+
+def sprout(seed=0):
+    """Moss just planted: a few small fronds, one with a light at its tip."""
+    p = Plant(40, 36, 12)
+    for P, b in (([(0, 0), (-1.8, 2.6), (-4.4, 3.4)], 0.2), ([(0, 0), (1.8, 2.8), (4.2, 3.8)], -0.1), ([(0, 0), (0.2, 3), (0.4, 5.6)], 0.4)): p.leaf(P, 2, b + 0.4, 0.9, dark=0.15, gap=1.4)
+    p.stamp(["cb", "ba"], 0.5, 6.6, dict(a=2.6, b=4.0, c=5.6), 1); return p.rim().sheet(MOSS, CAPS["teal"])
+
+
+# What goes into the game, by the owner's choice (16:37): mushrooms of B and C both, B of everything else, A of the lily; roots as drawn. (label, function), and what of it gives light: a palette and the least tone.
+def mixed(kind, pale=None):
+    from fungi import PALE, STALK, parasol, slender
+    return [(f"{kind}, {w}", lambda f=f, k=k: f(kind, k, PALE if kind == "teal" else STALK)) for w, f in (("slender", slender), ("broad", parasol)) for k in range(3)]
+
+
+CHOSEN = {
+    "Mushrooms": mixed("brown") + mixed("red"), "AmberCaps": mixed("amber"), "Glowcap": mixed("teal"), "LeafClump": [(f"rosette {k}", lambda k=k: clump(k, "B")) for k in range(4)],
+    "Pampas": [(f"loose {k}", lambda k=k: headed(k, "B", "pampas")) for k in range(4)], "Foxtails": [(f"loose {k}", lambda k=k: headed(k, "B", "foxtails")) for k in range(4)],
+    "SeedGrass": [(f"loose {k}", lambda k=k: headed(k, "B", "seed-grass")) for k in range(4)], "Sedge": [(f"loose {k}", lambda k=k: headed(k, "B", "sedge")) for k in range(4)],
+    "PaleLily": [(f"star {k}", lambda k=k: lily(k, "A")) for k in range(2)], "MossClump": [(f"fronds {k}", lambda k=k: moss(k, "B")) for k in range(2)], "MossSprout": [("sprout", sprout)], "Roots": [(f"arches {k}", lambda k=k: roots(k)) for k in range(2)], "RootStump": [("sawn", rootstump)],
+    "Stems": [(f"stems {k}", lambda k=k: stems(k)) for k in range(4)], "CutGrass": [("cut", lambda: stub("cut-grass"))], "CutFern": [("cut", lambda: stub("cut-fern"))], "CutReeds": [("cut", lambda: stub("cut-reeds"))], "CutFanleaf": [("cut", lambda: stub("cut-fanleaf"))],
+    "CutBush": [("cut", lambda: stub("cut-bush"))], "Spawn": [("spawn", lambda: stub("mushroom-spawn"))],
+}
+SHINES = {"AmberCaps": (CAPS["amber"], 2), "Glowcap": (CAPS["teal"], 2), "PaleLily": (ICE, 2), "MossClump": (CAPS["teal"], 3), "MossSprout": (CAPS["teal"], 3)}
+
+
+def chosen(path, times=6):
+    """What goes into the game, all of it, on its own ground."""
+    from PIL import Image
+    g, m = grounds(); W, y = 300, 0; rows = (("Mushrooms",), ("AmberCaps", "LeafClump"), ("Pampas", "Foxtails", "SeedGrass"), ("Sedge", "Stems", "CutGrass", "CutFern", "CutReeds", "CutFanleaf"), ("CutBush", "Spawn", "Glowcap", "MossClump"), ("MossSprout", "Roots", "RootStump", "PaleLily")); im = g[:34 * 6, :W].copy(); im[34 * 4:] = m[:34 * 2, :W] * 0.85
+    for r, names in enumerate(rows):
+        x = 14
+        for n in names:
+            for _, f in CHOSEN[n]:
+                put(im, f(), x, 34 * r + 27)
+                for e in (x - 8, x + 8): im[34 * r + 30:34 * r + 32, e] *= 0.4
+                x += 24
+    Image.fromarray(np.clip(im, 0, 255).astype(np.uint8)).resize((W * times, im.shape[0] * times), 0).save(path)
+
+
 ROWS = (("leaf-clump", 27, lambda L, k: clump(k, L)), ("pampas", 36, lambda L, k: headed(k, L, "pampas")), ("foxtails", 35, lambda L, k: headed(k, L, "foxtails")), ("seed-grass", 34, lambda L, k: headed(k, L, "seed-grass")), ("sedge", 32, lambda L, k: headed(k, L, "sedge")),
         ("pale-lily", 32, lambda L, k: lily(k, L)), ("moss-clump", 30, lambda L, k: moss(k, L)), ("roots", 28, lambda L, k: roots(k, L)))
 WORDS = {"leaf-clump": "Leaf clump", "pampas": "Pampas", "foxtails": "Foxtail", "seed-grass": "Seed grass", "sedge": "Sedge", "pale-lily": "Pond lily", "moss-clump": "Moss", "roots": "Roots"}
@@ -152,4 +210,4 @@ def board(path, times=5):
     out.save(path)
 
 
-if __name__ == "__main__": board(sys.argv[1])
+if __name__ == "__main__": (chosen if sys.argv[2:] == ["chosen"] else board)(sys.argv[1])
