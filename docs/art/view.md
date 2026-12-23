@@ -96,6 +96,31 @@ what it is made of. What was learnt:
 - **One mask of shadows for a whole place**, laid down once, so that two shadows on one another are no darker than one.
 - **Flat things have a thickness**: a stepping stone is a hand high, with a near side and a little shade; water lies lower than the grass, and on its far side one sees the bank go down.
 
+## What grew, and what lives
+
+*23 December 2026, evening. The owner, of the third round: "A few things seem like they went a little too fast! E.g., the fox, e.g., the trunk of the main tree - make it not many shapes - ONE COHERENT NICE TWISTED TRUNK." `tools/mockups/solid.py`; the trunk in `trunk.py`, the fox in `fox.py`.*
+
+Cubes are right for what was made with a saw. A trunk or a fox has no parts and no edges, and built of parts it looks like parts. So it is one **skin**: a function that says of every place how far it lies from the thing's surface, limbs running into one another. The same rules look at it: the ground true, a height
+straight up the screen, the light from the upper left, a few flat tones, no lone pixels. What was learnt:
+
+- **One idea, carried from the ground to the top.** The old cherry's trunk is five strands wrung round one another once: the roots run out the way it turns, the boughs leave it the way it turns, the bark's lines go with it. Nothing is set on it: no rope, no hollow, no moss.
+- **A small animal is drawn from the side.** Head on, a fox twenty pixels high is a post with ears; from the side it is a fox at once. It walks from side to side on the screen where it can, and its feet cover the ground it moves by.
+- **What is in the foreground is lighter than what it sits on**: the stone fox a tone or two over its block.
+- **Moss is not a patch of green on a stone.** It lies on the whole back of a boulder, or it is not there. A stone in the grass is set into it by blades of that same grass, lapping over its near side.
+- **A roof is flat pieces**: four sides, each one tone, a pale line where two meet. Leaves (a tea hedge) are laid leaf by leaf, as the bushes' are; noise is never a leaf.
+
+## Petals, and whatever else is small and loose
+
+*The owner: "too many cherry blossom leaves fly up when walking around even where they are not. Reduce this animation, make sure we get it right so it doesnt appear above eg arch etc. And scatter more and not as big lumps where they are now."*
+
+- **Each petal is known.** They lie singly and in handfuls of three to six over the whole place, more under a tree, always with grass between, never as a carpet; the list of them is what is drawn, so only what truly lies somewhere is stirred there, and it is gone from where it lay.
+- **Few move**: one in three of those under the feet, six in the air at the most, as high as a knee, down again within a second and a half. One at a time comes off a crown, some more off the old one.
+- **What is in the air stands somewhere.** It is sorted by its place on the ground like all else, and never drawn over anything that was built.
+
+## What one is about to use
+
+Nothing in a place happens of itself. What the player stands before, or points at, has a thin line of light round it and the key over it, which goes down as it is pressed; `E` uses the nearest thing one faces, a click uses the thing under the pointer, and both do the same.
+
 ## The stress test
 
 `tools/mockups/ruin_rules.py` lays ruins by rule: rooms walled as they were built, then fallen in from one side, course by course; a second way in always; every

@@ -9,8 +9,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blossoms as B  # noqa: E402
-from brush import Canvas, field, shifted, specks  # noqa: E402
-from kit import Sheet, h, hexc, ramp  # noqa: E402
+from brush import shifted  # noqa: E402
+from kit import Sheet, hexc, ramp  # noqa: E402
 
 F = np.float32
 MOSS = ramp("#2c4a2c", "#3f6a34", "#5a8c3c", "#7fac44", "#aacb58")
@@ -51,45 +51,38 @@ def crown_of(seed, kind):
     s = B.cherry(seed, kind); m = s.on & (s.pal != 1); ys, xs = np.nonzero(m); q = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1)); return m[q], s.rgb[q].astype(F)
 
 
+RISE = 12                                                                       # how much higher the crown hangs than it did over the first trunk
 BIG = (  # where each crown lies in the great one: across and up from the foot of the trunk, which cherry, its seed; the far ones first
     (-6, 128, "A", 1), (34, 124, "C", 3), (-40, 118, "C", 13), (62, 104, "A", 15), (-68, 98, "A", 9), (14, 108, "A", 5), (-22, 102, "A", 17), (-86, 74, "C", 21), (84, 80, "C", 7), (44, 88, "A", 11), (-50, 80, "A", 19), (4, 82, "C", 23), (66, 66, "A", 25), (-68, 60, "C", 27), (-24, 66, "A", 29), (32, 64, "C", 31), (2, 70, "A", 33))
 
 
 def old_cherry():
     """
-    The oldest cherry there is: nine tiles across, its crown made of the same leaves as every other cherry's, clump over clump, a lighter cap and a deep warm underside; a trunk two tiles thick that has twisted as it grew, boughs one can see in under, roots that
-    take hold of the ground, a rope of straw round it. Gives what stands, and the part of the crown that hangs over somebody under it.
+    The oldest cherry there is: nine tiles across, its crown made of the same leaves as every other cherry's, clump over clump, a lighter cap and a deep warm underside, on one trunk that has turned round itself as it grew (trunk.py). Gives what stands, and the part of the crown that hangs over somebody under it.
     """
-    W, H, ox, oy = 236, 196, 118, 178; s = Sheet(W, H, ox, oy); tr = B.Tree(4, W, H, H - oy)
-    tr.bough([(-1, 16, 22), (2, 24, 21), (-1, 36, 21), (1, 48, 24)]); tr.bough([(-5, 34, 15), (-20, 47, 12), (-40, 57, 9), (-62, 68, 7)]); tr.bough([(6, 33, 15), (22, 45, 12), (44, 53, 9), (66, 64, 7)]); tr.bough([(-2, 40, 13), (-10, 60, 10), (-24, 78, 7)]); tr.bough([(3, 40, 13), (14, 60, 10), (24, 80, 7)]); tr.bough([(-26, 50, 7), (-30, 62, 5), (-46, 72, 4)]); tr.bough([(28, 48, 7), (36, 62, 5), (50, 74, 4)])
-    # its foot: it spreads as it comes down and parts in toes, each round, lit on its left, with a dark cleft beside it
-    X, Y = tr.X, tr.Y; f = np.clip((26 - Y) / 30, 0, 1); hw = 11 + 3 * f + 21 * np.clip((13 - Y) / 17, 0, 1) ** 2.2; u = (X + 0.5) / hw; toes = ((-0.98, -0.62, -1), (-0.62, -0.16, -5), (-0.16, 0.30, -7), (0.30, 0.68, -5), (0.68, 0.99, -1)); 
-    for (a_, b_, low) in toes:
-        k = (u - a_) / (b_ - a_); m = (k >= 0) & (k < 1) & (Y > low - 1 + 5.0 * np.abs(2 * k - 1) ** 2.4) & (Y < 27); tr.on |= m; tr.t[m] = (3.9 - 2.5 * k ** 1.6 - 0.9 * np.clip(u, -0.6, 1) - 1.0 * (k > 0.86) * f - 0.9 * (Y < low + 2) + 0.5 * (k < 0.3) * (k > 0.08))[m]
-    # the bark: furrows that run up it and turn with it, bands across, a hollow, moss on the side away from the light
-    X, Y = tr.X, tr.Y; b = tr.on; twist = field(X + 60 + 4 * np.sin(Y / 9), Y * 0.30 + 40, 3.6, 7); tr.t[b & (twist > 0.66)] += 0.7; tr.t[b & (twist < 0.33)] -= 0.9; tr.t = np.clip(tr.t, 0.4, 5.3); band = b & ((np.round(Y + 2 * np.sin(X / 5)) % 11) < 1.5) & (np.abs(X) < 9) & (Y > 8) & (field(X, Y, 6, 3) > 0.45); tr.t[band] -= 0.9
-    hole = ((X - 1.5) / 3.4) ** 2 + ((Y - 25) / 5.6) ** 2 < 1; ring = ((X - 1.5) / 5.0) ** 2 + ((Y - 25.4) / 7.4) ** 2 < 1; tr.t[ring & ~hole] = np.clip(3.6 - 0.35 * (X - 1.5) + 0.2 * (Y - 25), 1.2, 5)[ring & ~hole]; tr.t[hole] = 0.1
-    s.on[:] = b; s.rgb[:] = np.asarray(B.CHERRY, F)[np.clip(np.round(tr.t), 0, 6).astype(int)]; mo = b & ~hole & ~ring & (field(X, Y * 1.2, 5, 21) + 0.010 * X - 0.006 * Y > 0.80) & (Y < 20) & (X < 6); s.rgb[mo] = np.asarray(MOSS, F)[np.clip(np.round(tr.t * 0.62 + 0.1), 0, 3).astype(int)][mo]
-    # the rope
-    rope = b & (np.abs(Y - 16.5 + 0.018 * X * X) < 2.4) & (np.abs(X) < 15); u = np.round(X + Y).astype(int) % 5; s.rgb[rope] = np.asarray(STRAW, F)[np.clip(np.round(4.3 - 0.13 * X - 1.5 * (u < 1) - 0.9 * (Y < 14.4)), 0, 6).astype(int)][rope]
-    for k, x in enumerate((-7, -1, 5)):                                                                      # tufts of straw and a folded paper between them
-        for j in range(5 if k != 1 else 6):
-            for i in (0, 1) if k != 1 else (0, 1, 2): a, c = int(oy - 13.4 + j - (abs(x) < 3)), int(ox + x + i + (j % 2 if k == 1 else 0)); s.rgb[a, c] = np.asarray(STRAW if k != 1 else CREAM, F)[(4 if i == 0 else 3) - (j > 3)]; s.on[a, c] = True
+    from trunk import trunk
+    W, H, ox, oy = 236, 210, 118, 192; s = Sheet(W, H, ox, oy); t = trunk(); Y = oy - np.mgrid[0:H, 0:W][0] - 0.5; X = np.mgrid[0:H, 0:W][1] - ox + 0.5; a, c = np.nonzero(t.on); v, w = a - t.oy + oy, c - t.ox + ox; ok = (v >= 0) & (v < H); s.on[v[ok], w[ok]] = True; s.rgb[v[ok], w[ok]] = t.rgb[a[ok], c[ok]]; b = s.on.copy(); step = np.zeros((H, W), int); step[v[ok], w[ok]] = np.clip(t.tone[a[ok], c[ok]], 0, 6); s.cast = np.zeros((H + 30, W + 60), bool); q = t.cast; s.cast[oy - t.oy:oy - t.oy + q.shape[0], ox - t.ox:ox - t.ox + q.shape[1]][:s.cast.shape[0] - oy + t.oy] = q[:s.cast.shape[0] - oy + t.oy]
     # the crown, from the far clumps to the near
-    tone = np.zeros((H, W), F); leaf = np.zeros((H, W), bool); col = np.zeros((H, W, 3), F); order = np.zeros((H, W), int)
+    leaf = np.zeros((H, W), bool); col = np.zeros((H, W, 3), F); order = np.zeros((H, W), int)
     for k, (cx, cy, kind, seed) in enumerate(BIG):
-        m, rgb = crown_of(seed, kind); hh, ww = m.shape; a, c = int(oy - cy - hh / 2), int(ox + cx - ww / 2); q = (slice(a, a + hh), slice(c, c + ww)); near = np.zeros((H, W), bool); near[q] = m; dark = np.zeros_like(near)
+        m, rgb = crown_of(seed, kind); hh, ww = m.shape; a, c = int(oy - RISE - cy - hh / 2), int(ox + cx - ww / 2); q = (slice(a, a + hh), slice(c, c + ww)); near = np.zeros((H, W), bool); near[q] = m; dark = np.zeros_like(near)
         for d in range(1, 5): dark |= shifted(near, 0, d) | shifted(near, 1, d) | shifted(near, -1, d)
         dark |= shifted(near, 2, 1) | shifted(near, 3, 2); e = dark & leaf & ~near; col[e] *= np.array([0.90, 0.60, 0.72]); col[q][m] = rgb[m]; leaf |= near; order[near] = k + 1
-    high = np.clip((Y - 44) / 96, 0, 1); f = 0.80 + 0.27 * B.smooth(0.0, 0.75, high) - 0.10 * np.clip((X - 30) / 70, 0, 1); f = np.floor(f * 22 + 0.5) / 22; tint = np.stack([0.5 + 0.5 * f + 0.02, f * (0.93 + 0.07 * high), f * (0.985 + 0.015 * high)], -1); col *= tint
-    under = leaf & ~shifted(leaf, 0, -7) & (Y < 66); col[under] *= np.array([0.80, 0.68, 0.76])
-    s.on |= leaf; s.rgb[leaf] = np.clip(col, 0, 255)[leaf]; s.leafy = leaf; s.trunk = b & ~leaf; return s
+    n, part = cv2.connectedComponents((~leaf).astype(np.uint8), connectivity=4)                                    # no speck of the grass shows through it: a gap that small is deep in the leaves
+    for k in range(1, n):
+        m = part == k
+        if m.sum() < 60: ring = np.logical_or.reduce([shifted(m, a, b) for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0))]) & leaf; col[m] = np.median(col[ring], 0) * np.array([0.70, 0.46, 0.60]); leaf |= m
+    high = np.clip((Y - RISE - 44) / 96, 0, 1); f = 0.80 + 0.27 * B.smooth(0.0, 0.75, high) - 0.10 * np.clip((X - 30) / 70, 0, 1); f = np.floor(f * 22 + 0.5) / 22; tint = np.stack([0.5 + 0.5 * f + 0.02, f * (0.93 + 0.07 * high), f * (0.985 + 0.015 * high)], -1); col *= tint
+    under = leaf & ~shifted(leaf, 0, -7) & (Y < 66 + RISE); col[under] *= np.array([0.80, 0.68, 0.76])
+    for k, d in ((13, 1), (6, 1)):                                                                             # the boughs go up into the crown's own shade
+        m = b & ~leaf & np.logical_or.reduce([shifted(leaf, 0, j) for j in range(1, k + 1)]); step[m] -= d
+    s.rgb[b] = np.asarray(B.CHERRY, F)[np.clip(step, 0, 6)][b]; s.on |= leaf; s.rgb[leaf] = np.clip(col, 0, 255)[leaf]; s.leafy = leaf; s.trunk = b & ~leaf; return s
 
 
 def by_night(s, k):
     """The old cherry when it is dusk by `k`: its crown goes to violet from the top down, and stays warm below, where the lanterns are."""
     if k <= 0: return s
-    o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); yy = np.mgrid[0:s.on.shape[0], 0:s.on.shape[1]][0]; high = np.clip((s.oy - yy - 46) / 70, 0, 1)[..., None] * k; high = np.floor(high * 8 + 0.5) / 8; o.on[:] = s.on; o.rgb[:] = s.rgb * (1 - high + high * np.array([0.94, 0.80, 0.98])); return o
+    o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); yy = np.mgrid[0:s.on.shape[0], 0:s.on.shape[1]][0]; high = np.clip((s.oy - yy - 46 - RISE) / 70, 0, 1)[..., None] * k; high = np.floor(high * 8 + 0.5) / 8; o.on[:] = s.on; o.rgb[:] = s.rgb * (1 - high + high * np.array([0.94, 0.80, 0.98])); return o
 
 
 # ------------------------------------------------------------------------------------------------------------ who lives here
@@ -114,7 +107,7 @@ KOI = {"red": dict(a="#e8542c", b="#ff7e44", c="#fff4e6", d="#c23a24", e="#f0d8c
 
 def koi(which="red", swing=0.0, turn=0.0, long=17):
     """A koi from above: a round head, a body that bends as it swims, fins at its sides, a tail like cloth. `turn` which way it goes, `swing` where its tail is."""
-    p = KOI[which]; R = long // 2 + 6; s = Sheet(R * 2 + 1, R * 2 + 1, R, R); c, n = np.cos(turn), np.sin(turn); T = {}
+    p = KOI[which]; R = long // 2 + 6; s = Sheet(R * 2 + 1, R * 2 + 1, R, R); c, n = np.cos(turn), np.sin(turn)
     def put(u, v, col):
         bend = 0.028 * (0.5 * long - u) ** 2 * np.sin(swing) * 0.16; v = v + bend; x, y = u * c - v * n, (u * n + v * c); a, b = int(np.round(R + y)), int(np.round(R + x))
         if 0 <= a < 2 * R + 1 and 0 <= b < 2 * R + 1: s.on[a, b] = True; s.rgb[a, b] = hexc(p[col])

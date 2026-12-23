@@ -60,7 +60,7 @@ The owner of it, 14:00: "This is so fucking good! But these new foliage things c
 
 The owner, 18:03: "Be creative for blushgrove! Make it so fucking insanely cozy! Go above and beyond for this! Mission critical task!" Drawn, not built: `tools/mockups/blushgrove.py` (the place, on whole tiles, from the stage `blush`), `cozy.py` (its things) and `blushgrove_sound.py` (a tune of our own and what is heard).
 In it: the old cherry, its crown laid from the approved cherries' own; a warm table under it; a tea house; a pond of koi that come to whoever stops, with a red bridge laid flat and a bamboo that tips; a hot spring with capybaras; a hammock, a swing, a cat; petals that lift as one walks; gold by day, then dusk, when the lanterns come on one after another.
-Pictures: `docs/shots/m20/blushgrove-*.png`. Film: `python3 -W ignore tools/mockups/blushgrove.py out film`, then `blushgrove_sound.py`. Waits for the owner's word before any of it goes into the game. Not decided: whether dusk comes by a clock or when one sits down; what resting and bathing give; how many such places stand in a world.
+Pictures: `docs/shots/m20/blushgrove-*.png`. Film: `python3 -W ignore tools/mockups/blushgrove_film.py out film`, then `blushgrove_sound.py film.mp4 out.mp4 23`. Waits for the owner's word before any of it goes into the game. Not decided: whether dusk comes by a clock or when one sits down; what resting and bathing give; how many such places stand in a world.
 
 **Second round, 19:14**: "This is a very good start but we can improve a lot! More dispersed leaves on the ground also further away from trees. Being able to go into the house - maybe an NPC there - see how core keeper does - no roof. ... Also want the area to be like double the size and more content!! Also more mechanics!!" The place twice as large (80 by 56 tiles), petals everywhere, a house open from above, and things to do.
 **Third round, 19:40** (while the second was being drawn): "We are getting there but think more top-down and 3D look for everything! Also, think cozy, lively, warm interiors! Think nice tiles and blocks! ... Do better!! Stress test everything! And drop the frog. More like old man NPC vibe". Everything that stands was built again as a solid (`block.py`; `docs/art/view.md`, "Things built of cubes").
@@ -81,3 +81,28 @@ Nobody is an enemy there, and nothing comes of itself. The frog is gone; Hazel t
 Stress test: each thing by day, at dusk unlit and by lamplight; the walls and floors in four other houses (every way walls can meet); the explorer on each side of what stands; no edge near black; 4 to 11 % of a screen over 200 by day (the farmstead in the game: 11), under 3 % at dusk.
 Found and put right: lanterns that read as stacked balls, and shone white by night; a rug too red; a teapot before the old man's face; shoes hidden by the wall's top; windows of broken bars, that glowed inward by night; cords tied to nothing; crowns over beds and lanterns; petals thrown up like confetti.
 Not decided, the owner's: whether it goes into the game; what the soak, the fox, the chest and the waking give; whether dusk comes by a clock or by lighting the first lantern; one to a world, or more.
+
+**Fourth round, 21:09**: "LOVE how far we have come! A few things seem like they went a little too fast! E.g., the fox, e.g., the trunk of the main tree - make it not many shapes - ONE COHERENT NICE TWISTED TRUNK. I also want the player to have to interact instead of things happening by themselves. Click E to pick up fire, click E to light alter (og click the thing itself?) Then, too many cherry blossom leaves fly up when walking around even where they are not. Reduce this animation, make sure we get it right so it doesnt appear above eg arch etc. And scatter more and not as hbig lumps where they are now".
+
+Still **a mock-up**. What changed:
+
+- **The trunk** is one solid that turns round itself once from its roots to its boughs (`trunk.py`, by the new `solid.py`; `docs/art/view.md`, "What grew, and what lives"). The crown is as it was, a little higher.
+- **The fox** is one body (`fox.py`): two of stone that look at one another over the way, and one of light that sits, walks slowly in eight steps and leaves lights where its feet were.
+- **Gone over again, since they were hasty too**: stone lanterns, stepping stones (set into the grass by its own blades), boulders, tea hedges (leaf by leaf), the bells, the parasol, the hammock, the quilt, the drying trays, the round of tiles, the papers in the gates, the sign, the chest (its lid opens). New: an altar with a bowl for a flame, a crock of crumbs.
+- **Nothing happens of itself.** Whatever one can use has a line of light round it and the key over it; `E` uses the nearest thing one faces, a click the thing itself (both, the answer to the owner's question). Doors go on opening by themselves (0117).
+- **Petals** lie singly and in handfuls everywhere, each one known; a few lift where they lie, and none is seen over a gate, a wall or a lantern.
+
+| Press E (or click) at | What comes of it |
+| --- | --- |
+| the old man | he thinks of what he would like: tea leaves |
+| a tile of tea | its young leaves are picked; they grow back |
+| the old man, with leaves | he brews; then `E` at the cup drinks it |
+| the crock on the bridge | crumbs on the water, and the koi come to them |
+| the hot spring | one steps in; `E` again gets out |
+| each bell | it rings, and stays lit while the tune is right; the last one brings up the chest, which `E` opens |
+| the hearth | a flame to carry |
+| a lantern, a pole's cord, a lantern under the tree | it burns; along a cord the flame runs from one to the next |
+| the altar, with a flame | it burns, and the fox of light comes and shows the last dark lantern |
+| the old cherry, when all burn | it wakes |
+
+The lights on the pond are set there by the player too, from the crock's side of the bridge (not in the film). Open still, the owner's: what each of these gives; whether Hazel stays; whether it goes into the game now.
