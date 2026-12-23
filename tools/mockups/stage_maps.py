@@ -247,5 +247,11 @@ def oasis():
     m.put("o", (26, 6)); m.write("oasis", "-")
 
 
+def blush():
+    """The Blushgrove as the cosiest place of the world (blushgrove.py): mossrock round it, and grass to its rock; the trees, the paths, the pond and all else are laid by the mock-up."""
+    m = Map(56, 40, "k", "^").cave(28, 19.5, 24.5, 16.2, 31, 0.13, 7.0).cave(28, 36, 4.5, 5, 2, 0.15).smooth(3)
+    m.strew("wpwpww", 0.030, 14, on="^", clear=((28, 20, 7),)); m.write("blush", "^")
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush"]: globals()[name]()
