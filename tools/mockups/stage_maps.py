@@ -248,9 +248,9 @@ def oasis():
 
 
 def blush():
-    """The Blushgrove as the cosiest place of the world (blushgrove.py): mossrock round it, and grass to its rock; the trees, the paths, the pond and all else are laid by the mock-up."""
-    m = Map(56, 40, "k", "^").cave(28, 19.5, 24.5, 16.2, 31, 0.13, 7.0).cave(28, 36, 4.5, 5, 2, 0.15).smooth(3)
-    m.strew("wpwpww", 0.030, 14, on="^", clear=((28, 20, 7),)); m.write("blush", "^")
+    """The Blushgrove, twice as large as its first round (blushgrove.py): mossrock round it, and grass to its rock, with a bay to the west where the tea house stands; the trees, the paths, the water, the house and all else are laid by the mock-up."""
+    m = Map(80, 56, "k", "^").cave(40, 27.5, 35.5, 23.4, 31, 0.12, 9.0).cave(40, 52, 5, 6, 2, 0.15).cave(12.5, 20, 9.4, 9.0, 6, 0.10, 7.0).smooth(3)
+    m.strew("wpwpwwv", 0.022, 14, on="^", clear=((40, 27, 7),)); m.write("blush", "^")
 
 
 if __name__ == "__main__":

@@ -77,6 +77,25 @@ north to south. `sanctuary.py` is the temple as it is now, on `sanctuary.layers`
 
 When a piece goes into the game it is painted in C# as everything is. The mock-up is the picture to match, not code to carry over.
 
+## Things built of cubes
+
+*23 December 2026. The owner, of the Blushgrove's second round: "think more top-down and 3D look for everything! Also, think cozy, lively, warm interiors! Think nice tiles and blocks! ... Stress test everything!" `tools/mockups/block.py`; the pieces in `tearoom.py`, `teahouse.py` and `garden.py`; the stress test in `blushgrove_stress.py`.*
+
+Things drawn as pictures had crept back to being seen from the front. Since then a thing is **built**: of little cubes, one to a pixel, as many as it takes (a table is a board on legs, a jar is a turned pot with a lid), and the tool looks at it
+by the rules on this page. It finds the top and the front, what stands in what's light, how closely a corner is hemmed in, the pale line round a top, the shade under whatever hangs over, and the shadow on the ground. What is left to decide is the shape, the colours and
+what it is made of. What was learnt:
+
+- **A pattern has to differ by a whole tone**, or it is lost when tones are rounded; calm things (cloth, a roof, a parasol) have their small steps switched off (`edge`).
+- **Faces are still drawn by hand** and set on the solid (rule 9): the old man's, Hazel's, the capybaras'.
+- **Somebody behind a counter** is seen to the chest when the counter's foot is about 25 pixels south of theirs. Nothing tall stands on the counter before their face.
+- **What stands against the near wall** loses its lowest eight pixels behind the wall's top: put low things (shoes) half a tile further in.
+- **A window looks one way**: into a room it shines by day, out of doors by night. A lattice is one grid over all the panes that stand side by side.
+- **A lamp lights what is below its cap.** The cap itself stays in the evening, or the lamp reads as a white hat.
+- **Indoors in the evening the blue goes**, and the fire is what one sees by; out of doors it stays.
+- **No crown hides what one comes for.** The places that must be seen are a list (`KEEP`), and a tree whose crown would lie over one, or over a way, is not planted.
+- **One mask of shadows for a whole place**, laid down once, so that two shadows on one another are no darker than one.
+- **Flat things have a thickness**: a stepping stone is a hand high, with a near side and a little shade; water lies lower than the grass, and on its far side one sees the bank go down.
+
 ## The stress test
 
 `tools/mockups/ruin_rules.py` lays ruins by rule: rooms walled as they were built, then fallen in from one side, course by course; a second way in always; every

@@ -61,3 +61,23 @@ The owner of it, 14:00: "This is so fucking good! But these new foliage things c
 The owner, 18:03: "Be creative for blushgrove! Make it so fucking insanely cozy! Go above and beyond for this! Mission critical task!" Drawn, not built: `tools/mockups/blushgrove.py` (the place, on whole tiles, from the stage `blush`), `cozy.py` (its things) and `blushgrove_sound.py` (a tune of our own and what is heard).
 In it: the old cherry, its crown laid from the approved cherries' own; a warm table under it; a tea house; a pond of koi that come to whoever stops, with a red bridge laid flat and a bamboo that tips; a hot spring with capybaras; a hammock, a swing, a cat; petals that lift as one walks; gold by day, then dusk, when the lanterns come on one after another.
 Pictures: `docs/shots/m20/blushgrove-*.png`. Film: `python3 -W ignore tools/mockups/blushgrove.py out film`, then `blushgrove_sound.py`. Waits for the owner's word before any of it goes into the game. Not decided: whether dusk comes by a clock or when one sits down; what resting and bathing give; how many such places stand in a world.
+
+**Second round, 19:14**: "This is a very good start but we can improve a lot! More dispersed leaves on the ground also further away from trees. Being able to go into the house - maybe an NPC there - see how core keeper does - no roof. ... Also want the area to be like double the size and more content!! Also more mechanics!!" The place twice as large (80 by 56 tiles), petals everywhere, a house open from above, and things to do.
+**Third round, 19:40** (while the second was being drawn): "We are getting there but think more top-down and 3D look for everything! Also, think cozy, lively, warm interiors! Think nice tiles and blocks! ... Do better!! Stress test everything! And drop the frog. More like old man NPC vibe". Everything that stands was built again as a solid (`block.py`; `docs/art/view.md`, "Things built of cubes").
+
+What it is now, **still a mock-up**: `blushgrove.py` the place; `teahouse.py` the house (walls that are blocks, four floors that are tiles, who lives there), laid from a map of letters; `tearoom.py` what stands in it; `garden.py` what stands out of doors; `blushgrove_film.py` the film, ten scenes and a look back over all of it; `blushgrove_sound.py`; `blushgrove_stress.py` the stress test.
+
+| What | What one does there | Built in the game it would be |
+| --- | --- | --- |
+| The old man's tea house | walk in; he brews what one brings, sits by his fire of an evening; a flame can be taken from the hearth | a place with an NPC, the first |
+| The tea garden, his vegetable beds | pick new leaves; they grow back | the growth table (0065) |
+| The koi pond | stand still at the water and they come | the client's, as birds are (0101) |
+| The hot spring | a soak keeps one warm for a while | an effect with a time |
+| The fox's shrine | leave dumplings; a fox of light shows the way to something hidden | the torn map's kin |
+| The bells | ring the tune, and the mosaic gives up a chest | a system, as the keepers' rooms are (0126) |
+| The lanterns | light every one with a flame; then the old cherry wakes and all gather at the table | a system; what waking gives is not decided |
+
+Nobody is an enemy there, and nothing comes of itself. The frog is gone; Hazel the badger stays as the old man's guest unless the owner says otherwise.
+Stress test: each thing by day, at dusk unlit and by lamplight; the walls and floors in four other houses (every way walls can meet); the explorer on each side of what stands; no edge near black; 4 to 11 % of a screen over 200 by day (the farmstead in the game: 11), under 3 % at dusk.
+Found and put right: lanterns that read as stacked balls, and shone white by night; a rug too red; a teapot before the old man's face; shoes hidden by the wall's top; windows of broken bars, that glowed inward by night; cords tied to nothing; crowns over beds and lanterns; petals thrown up like confetti.
+Not decided, the owner's: whether it goes into the game; what the soak, the fox, the chest and the waking give; whether dusk comes by a clock or by lighting the first lantern; one to a world, or more.

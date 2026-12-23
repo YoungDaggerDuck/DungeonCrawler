@@ -155,8 +155,9 @@ class Place(Glade):
         for k, th in enumerate(things):
             ln, s, X, Y, gl = th[:5]; al = th[6] if len(th) > 6 else 1.0
             X, Y = int(round(X)), int(round(Y))
-            order.append((ln, 10000 + k, s, X, Y, 0, (X, int(ln) - 4), al))
-            if gl is not None and gl.on.any(): order.append((ln + 0.1, 10000 + k, gl, X, Y, th[7] if len(th) > 7 else 1, (X, int(ln) - 4), al))
+            foot = ("wall", 0, False) if getattr(s, "wall", False) else (X, int(ln) - 4)                                # a wall that was built is lit along its length
+            order.append((ln, 10000 + k, s, X, Y, 0, foot, al))
+            if gl is not None and gl.on.any(): order.append((ln + 0.1, 10000 + k, gl, X, Y, th[7] if len(th) > 7 else 1, foot, al))
         for (_, _, s, X, Y, sh, foot, al) in sorted(order, key=lambda i: (i[0], i[1])):
             ys, xs = np.nonzero(s.on)
             V_, U = ys - s.oy + Y - y0, xs - s.ox + X - x0

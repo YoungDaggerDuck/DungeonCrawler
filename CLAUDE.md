@@ -194,7 +194,7 @@ files that show them. A new pattern is written into it in the same pull request.
   variation by rule and by place, and shown in ten random worlds (`TenWorldsTests`).
   **A place is staged among the game's own things** (`docs/art/view.md`): the game hands over its ground, trees, flowers,
   shadows and daylight in layers (`StageShots.StagesInLayers`, from `tools/mockups/stages/*.layers`), and only what is
-  built there is drawn (`tools/mockups/sanctuary.py`). Never draw trees or plants again for a place. **The ground is flat: no
+  built there is drawn (`tools/mockups/sanctuary.py`). **What stands is built of cubes with `tools/mockups/block.py`**, never drawn from the front (`docs/art/view.md`, "Things built of cubes"). Never draw trees or plants again for a place. **The ground is flat: no
   stairs, no raised floors** (the owner, 22 December). A built floor grows old by broken slabs and moss, not by grass tiles.
 - **Art** is made in rounds in the art lab (`docs/art/process.md`): run it, look at the sheets, read what is
   furthest from the references, change the art, run it again; pin and log a round that is better. It goes to
