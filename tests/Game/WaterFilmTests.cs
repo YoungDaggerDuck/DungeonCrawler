@@ -6,6 +6,7 @@ using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
 using Game.Content;
+using Game.Gen;
 using Game.Rendering;
 using Game.Sim;
 using Game.Worlds;
@@ -22,6 +23,55 @@ public static class WaterFilmTests
 
     [GpuTest]
     public static void TheMeadowAndItsPond(Renderer2D renderer) => Round(renderer, "meadow", Tiles.PoolWater, 3);
+
+    [GpuTest]
+    public static void TheHiddenBeach(Renderer2D renderer)
+    {
+        bool toSend = Environment.GetEnvironmentVariable("SANDBOX_FILM") == "1";
+        string folder = Repo.PathOf("build", "shots", "waters", "beach");
+        if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        var art = new ArtLibrary();
+        var h = new Hands(NewGame.Start(1), art);
+        using var window = new WindowShots(renderer, art, h, folder);
+        h.Say("/go beach").For(1.5);
+        for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, ItemStack.Empty);
+        h.RestPointer();
+        Laid beach = h.Session.Generation.Plan!.Landmarks.Everywhere().Where(l => l.Kind == h.Session.Generation.Plan!.Structures.IndexOf("beach")).MinBy(l => Math.Abs(l.X - h.Player.Body.X / TS) + Math.Abs(l.Y - h.Player.Body.Y / TS))!;
+        int saved = 0, step = toSend ? 2 : 4;
+        void Roll(double seconds, bool shown = true)
+        {
+            for (int i = 0; i < (int)Math.Round(seconds * 60 / step); i++)
+            {
+                for (int k = 0; k < step; k++) h.Frame();
+                if (shown) window.Save($"{saved++:0000}", pointer: false);
+            }
+        }
+        void Go(int gx, int gy, bool shown = true)
+        {
+            (gx, gy) = (gx + beach.X, gy + beach.Y);
+            (int X, int Y) to = (from y in Enumerable.Range(gy - 4, 9) from x in Enumerable.Range(gx - 4, 9) where !Body.Blocked(h.World, x, y) orderby Math.Abs(x - gx) + Math.Abs(y - gy) select (x, y)).First();
+            List<(int X, int Y)>? way = Hands.WayTo(h.World, (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS)), (x, y) => (x, y) == to);
+            Check.That(way != null, $"There is a way to ({gx - beach.X}, {gy - beach.Y}) of the beach.");
+            foreach ((int x, int y) in way!)
+                for (int k = 0; k < 60; k++)
+                {
+                    double dx = (x + 0.5) * TS - h.Player.Body.X, dy = (y + 0.5) * TS - h.Player.Body.Y;
+                    if (Math.Abs(dx) + Math.Abs(dy) <= 5) break;
+                    foreach ((Keys key, bool down) in new[] { (Keys.D, dx > 1.5), (Keys.A, dx < -1.5), (Keys.S, dy > 1.5), (Keys.W, dy < -1.5) })
+                        if (down) h.Down(key); else h.Up(key);
+                    Roll(step / 60.0, shown);
+                }
+            foreach (Keys key in new[] { Keys.W, Keys.A, Keys.S, Keys.D }) h.Up(key);
+        }
+        Go(12, 11, shown: false);
+        h.For(1);
+        Check.That(h.Playing.Scene.Waters.Any(w => w.Ready && w.Kind == Tiles.SeaWater), "The sea moves within a second of coming near.");
+        Go(24, 12);
+        Go(27, 6);
+        Roll(2);
+        Go(35, 13);
+        Roll(5);
+    }
 
     static void Round(Renderer2D renderer, string place, ushort kind, int seed)
     {

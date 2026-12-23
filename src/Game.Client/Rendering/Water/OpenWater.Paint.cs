@@ -29,6 +29,7 @@ public sealed partial class OpenWater
         }
         float t = (float)clock;
         Swim(t);
+        if (look.Surf) Swell(clock);
         foreach (ref readonly Mover m in movers) Pass(m);
         surface.Shape(ax, ay, bx, by, t, 0, 0, 0);
         Lay(surface, t);
@@ -66,8 +67,18 @@ public sealed partial class OpenWater
             for (int x = ax + 1; x < bx - 1; x++)
             {
                 int i = y * Wide + x;
-                if (!water[i]) { low[i] = over[i] = 0; continue; }
+                if (!water[i])
+                {
+                    (low[i], over[i]) = (look.Surf ? Land(x, y, i, t) : 0, 0);
+                    continue;
+                }
                 float lean = leans[i], broad = broads[i], out_ = far[i];
+                if (look.Surf)
+                {
+                    // The long waves that come in to the shore, and lie down as they come.
+                    float roller = (Rollers[((Top + y + (int)(t * 9)) & 255) * 256 + ((Left + x + (int)(t * 1.5f)) & 255)] + 0.7f * Rollers[((Top + y + (int)(t * 6.3f) + 97) & 255) * 256 + ((Left + x - (int)(t * 2) + 131) & 255)]) * Math.Clamp(out_ / 60, 0.25f, 1);
+                    (lean, broad) = (lean + 0.016f * roller - 0.013f, broad + 0.022f * roller);
+                }
                 int near = Math.Min(3, (int)(out_ / 3));                                                     // at its very shore what is under it is hardly moved
                 int u = Math.Clamp(x + aside[i] * near / 3, ax, bx - 1), v = Math.Clamp(y + along[i] * near / 3, ay, by - 1), from = v * Wide + u;
                 Vector4 c = water[from] ? under[from] : under[i];
@@ -98,6 +109,11 @@ public sealed partial class OpenWater
                 // Its shore: a soft line, and a bright one broken along it, that breathe very slowly.
                 if (rim is { } edge && out_ < 2.2f + 0.7f * MathF.Sin(t * 0.5f + (Left + x) / 26f)) c = Vector4.Lerp(c, edge, 0.5f);
                 if (rimLight is { } line && out_ < 1.1f && Rough[((Top + y) & 63) * 64 + ((Left + x) & 63)]) c = line;
+                if (look.Surf)
+                {
+                    float whole = 1;
+                    Foamed(ref c, ref whole, x, y, i, t);
+                }
                 c = Vector4.Clamp(c, Vector4.Zero, new Vector4(255));
                 low[i] = (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | 0xFF000000u;
                 over[i] = self > 0 ? (uint)(c.X * self) | ((uint)(c.Y * self) << 8) | ((uint)(c.Z * self) << 16) | ((uint)(255 * self) << 24) : 0;

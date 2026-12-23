@@ -166,6 +166,15 @@ public static class TerrainLooks
         [Tiles.SkyEarth] = MeadowEarth(),
         // The skywell's shore of sand, rippled (decision 0104); the grass laps over it as over the meadow's earth.
         [Tiles.SkySilt] = OasisSand(),
+        // The hidden beach (decision 0130): the same sand, with more of the sea's in it, and the sea, whose waves run up it (Rendering/Water/OpenWater.Surf.cs).
+        [Tiles.BeachSand] = OasisSand() with { Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 } },
+        [Tiles.SeaWater] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#1f5f7f"), Rgba.Hex("#277691"), Rgba.Hex("#338fa0"), Rgba.Hex("#47a9ad")],
+            Edge = Rgba.Hex("#277691"), Shadow = Rgba.Hex("#1a4c6d"), DeepShadow = Rgba.Hex("#173d5b"),
+            Grain = 0, Patches = 0,
+            Water = new WaterLook { Line = Rgba.Hex("#66bfb8"), Shallow = Rgba.Hex("#8fd0bf"), Deep = Rgba.Hex("#1f5f7f"), DeepFrom = 14, Rim = Rgba.Hex("#d6f0e8"), Round = true, RoundReach = 0.9, Clear = SpringClear(), Living = SeaLiving() },
+        },
     };
 
     /// <summary>
@@ -289,6 +298,15 @@ public static class TerrainLooks
         Bottom = Tiles.SkySilt, Rim = Rgba.Hex("#def0d6"), RimLight = Rgba.Hex("#f6fcea"),
         Glint = Rgba.Hex("#a8ded0"), Bright = Rgba.Hex("#f4fff6"), Sky = Rgba.Hex("#c4e2de"), Mirrors = 0.66f,
         Things = SpringClear().Things, Weed = [Rgba.Hex("#1f4a40"), Rgba.Hex("#2c6350"), Rgba.Hex("#3f7f5a"), Rgba.Hex("#5b9a62")], FishOneTo = 12,
+    };
+
+    // The sea of the hidden beach (tools/mockups/cove.py).
+    static LivingLook SeaLiving() => new()
+    {
+        Tints = [Rgba.Hex("#b9dcc0"), Rgba.Hex("#8fd0bf"), Rgba.Hex("#66bfb8"), Rgba.Hex("#47a9ad"), Rgba.Hex("#338fa0"), Rgba.Hex("#277691"), Rgba.Hex("#1f5f7f"), Rgba.Hex("#1a4c6d"), Rgba.Hex("#173d5b")],
+        Bottom = Tiles.BeachSand, Deepest = 118, Show = 0.16f, Surf = true,
+        Glint = Rgba.Hex("#b0e2d6"), Bright = Rgba.Hex("#f6fff6"), Sky = Rgba.Hex("#c8e8e2"), Mirrors = 0.6f,
+        Things = SpringClear().Things, ThingsOneIn = 3, Weed = [Rgba.Hex("#1f4a40"), Rgba.Hex("#2c6350"), Rgba.Hex("#3f7f5a"), Rgba.Hex("#5b9a62")], FishOneTo = 60,
     };
 
     static Dictionary<char, Rgba> ShellColours => new()

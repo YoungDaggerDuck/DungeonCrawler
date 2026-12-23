@@ -3,6 +3,7 @@
 //   OpenWater.cs         which pixels are its water, how deep each is, its bottom, and what stands by it upside down
 //   OpenWater.Paint.cs   a frame of it: its bottom and what lies in it, bent by its waves, and the glints on them
 //   OpenWater.Fish.cs    the fish in it
+//   OpenWater.Surf.cs    a sea: its shore, and the waves that come up it
 //
 // Its surface is a real one (WaterSurface). Its shore is the terrain painter's, by the tiles, so that what is water to the eye is water to the feet. A clear one is painted from its bottom up (LivingLook.Tints); any other keeps the picture the
 // terrain painter gave it, and only moves.
@@ -43,6 +44,9 @@ public sealed partial class OpenWater
     /// <summary>True if anything in it shone when it was last painted.</summary>
     public bool Shines { get; private set; }
 
+    /// <summary>True for a sea, whose waves run up its shore.</summary>
+    public bool HasSurf => look.Surf;
+
     /// <summary>How many tiles of water it has.</summary>
     public int Tiled { get; }
 
@@ -73,7 +77,8 @@ public sealed partial class OpenWater
     {
         (this.world, this.art, Kind, this.look, Tiled) = (world, art, kind, look, tiled);
         shore = TerrainLooks.Ground(kind).Water!;
-        (TileX, TileY, TilesWide, TilesHigh) = (x0 - 1, y0 - 1, x1 - x0 + 3, y1 - y0 + 3);
+        int shoreTiles = look.Surf ? ShoreTiles : 0;
+        (TileX, TileY, TilesWide, TilesHigh) = (x0 - 1, y0 - 1 - shoreTiles, x1 - x0 + 3, y1 - y0 + 3 + shoreTiles);
         (Under, Over) = (new PixelCanvas(Wide, High), new PixelCanvas(Wide, High));
         (water, far, floor, mirror, burns) = (new bool[Wide * High], new float[Wide * High], new Vector4[Wide * High], new uint[Wide * High], new bool[Wide * High]);
     }
@@ -86,7 +91,7 @@ public sealed partial class OpenWater
     }
 
     /// <summary>How far a water may reach, in tiles across and down: one that is larger is drawn as far as that.</summary>
-    public const int Most = 72;
+    public const int Most = 120;
 
     /// <summary>The water a tile is of, or nothing if some of it is not in the world yet.</summary>
     public static OpenWater? Of(World world, ArtLibrary art, int tx, int ty)
@@ -148,6 +153,7 @@ public sealed partial class OpenWater
                     tile.Clear();
                     if (world.GetTile(TileLayer.Ground, TileX + t, ty) == Kind) TerrainPainter.SunkenWater(world, TileX + t, ty, tile);
                 }
+                else if (look.Surf) break;
                 else TerrainPainter.RoundWater(world, TileX + t, ty, shore.RoundReach, tile);
                 for (int k = 0; k < tile.Length; k++)
                 {
@@ -162,7 +168,8 @@ public sealed partial class OpenWater
         }
         if (step == TilesHigh)
         {
-            Fathom();
+            if (look.Surf) Coast();
+            else Fathom();
             return;
         }
         int row = step - TilesHigh - 1;
@@ -180,8 +187,13 @@ public sealed partial class OpenWater
     // How far every pixel lies from the shore: a chamfer, two passes.
     void Fathom()
     {
-        const float across = 1, corner = 1.4f, most = 400;
-        for (int i = 0; i < far.Length; i++) far[i] = water[i] && i % Wide is > 0 && i % Wide < Wide - 1 && i >= Wide && i < far.Length - Wide ? most : 0;
+        for (int i = 0; i < far.Length; i++) far[i] = water[i] && i % Wide is > 0 && i % Wide < Wide - 1 && i >= Wide && i < far.Length - Wide ? 400 : 0;
+        Chamfer(far);
+    }
+
+    void Chamfer(float[] far)
+    {
+        const float across = 1, corner = 1.4f;
         for (int y = 1; y < High - 1; y++)
             for (int x = 1; x < Wide - 1; x++)
             {
@@ -205,7 +217,7 @@ public sealed partial class OpenWater
             for (int x = 0; x < Wide; x++)
             {
                 int i = y * Wide + x;
-                if (!water[i]) continue;
+                if (!water[i] && !Thin(i)) continue;
                 int wx = Left + x, wy = Top + y;
                 uint p = sand.Tile!.At(wx, wy);
                 var bed = new Vector3((p & 255) * 0.95f, ((p >> 8) & 255) * 0.99f, (p >> 16) & 255);
@@ -232,7 +244,7 @@ public sealed partial class OpenWater
             for (int x = 0; x < Wide; x++)
             {
                 int i = y * Wide + x;
-                if (!water[i]) continue;
+                if (!water[i] && !Thin(i)) continue;
                 double wander = 5 * (Field(Left + x, Top + y, 22, 31) - 0.5);
                 float depth = MathF.Pow(Math.Clamp((float)(far[i] - 1 + wander) / look.Deepest, 0, 1), 0.8f);
                 Vector3 tone = Of(tints[Math.Clamp((int)MathF.Round(depth * (tints.Length - 1)), 0, tints.Length - 1)]);
@@ -250,6 +262,9 @@ public sealed partial class OpenWater
     {
         for (int i = 0; i < water.Length; i++) water[i] = water[i] && TerrainPainter.LandingAt(world, Left + i % Wide, Top + i / Wide) == 0;
     }
+
+    // The land a sea runs up over.
+    bool Thin(int i) => look.Surf && coast[i] > -Highest;
 
     static Vector3 Of(Rgba c) => new(c.R, c.G, c.B);
 

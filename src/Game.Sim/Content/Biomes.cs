@@ -141,6 +141,12 @@ public static class Biomes
                 Underfoot = ["old-paving", "old-paving-broken", "house-channel-across", "house-channel-down", "sky-grass", "bloom-heart", "bloom-heart-given", "court-way-dry", "loam", "earth-ground", "stone-ground", "ash"],
             },
         },
+        // The hidden beach (decision 0130): on its sand, and on the grass at the back of it.
+        new()
+        {
+            Name = "beach", Title = "Hidden beach", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("beach-sand", 1), ("sea-water", 1)], AtLeast = 4, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["beach-sand", "sky-grass"] },
+        },
         // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
         new()
         {

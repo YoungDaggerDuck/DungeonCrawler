@@ -314,6 +314,7 @@ public static partial class ObjectArt
         _ when OfTemple(kind) => TemplePicture(kind, design, frame),
         _ when OfHouse(kind) => HousePicture(kind, design),
         _ when OfCamp(kind) => CampPicture(kind, frame),
+        _ when OfBeach(kind) => BeachPicture(kind, design),
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
@@ -433,6 +434,7 @@ public static partial class ObjectArt
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
         _ when OfHouse(kind) => HouseDesigns(kind),
+        _ when OfBeach(kind) => BeachDesigns(kind),
         _ => 1,
     };
 

@@ -41,6 +41,7 @@ public sealed partial class Scene
             }
             water.Surface!.Step(clock);
         }
+        AddShoreLife(session, clock);
         // Something falls in now and then, or comes up from below: a drop to every forty tiles each four seconds or so.
         foreach (OpenWater water in Waters)
             if (water.Ready && waterChance.Below(60 * 4 * 40) < water.Tiled)

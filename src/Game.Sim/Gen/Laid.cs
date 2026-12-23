@@ -123,6 +123,7 @@ public sealed class Laid
                         (over[at], overState[at]) = (Tiles.MossCarpet, Moss.State(most, most));
                     }
                 }
+            foreach ((int mx, int my, int piece) in rule.Kind.Marks) objState[my * Width + mx] = (byte)piece;
             // Fire that burns where it stands has kept the moss back all along (decision 0121).
             for (int j = 0; j < Height; j++)
                 for (int i = 0; i < Width; i++)

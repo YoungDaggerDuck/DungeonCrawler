@@ -30,6 +30,9 @@ public sealed record LivingLook
     public int ThingsOneIn { get; init; } = 3;
     public Rgba[] Weed { get; init; } = [];
 
+    /// <summary>True for a sea: long waves come in over it, run up the land north of it, about a tile, and back (OpenWater.Surf.cs).</summary>
+    public bool Surf { get; init; }
+
     /// <summary>One fish to so many tiles of it. 0 for none.</summary>
     public int FishOneTo { get; init; }
 }

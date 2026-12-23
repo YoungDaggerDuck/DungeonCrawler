@@ -52,6 +52,16 @@ public static partial class Tiles
     public const ushort CampChest = 179;
     public const ushort CampChestOpen = 180;
 
+    // The hidden beach (decision 0130): its sand and its sea, whose waves are the client's; the old whale, its skull and its ribs a piece to a tile, by its state, and the bones of its back flat on the
+    // sand; and the shore's rocks.
+    public const ushort BeachSand = 181;
+    public const ushort SeaWater = 182;
+    public const ushort WhaleSkull = 183;
+    public const ushort WhaleSide = 184;
+    public const ushort WhaleRib = 185;
+    public const ushort WhaleBone = 186;
+    public const ushort ShoreRock = 187;
+
     // A mural: it shines once its room is awake, in the room's own colour (TempleView.Source).
     static TileKind Mural(ushort id, string name, string title, Rgba light) => new()
     {
@@ -91,6 +101,13 @@ public static partial class Tiles
         new() { Id = Campfire, Name = "campfire", Title = "Campfire", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Light = new LightKind(8, new Rgba(255, 190, 120), Flicker: 0.10), Fire = true },
         new() { Id = CampChest, Name = "camp-chest", Title = "Chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 1, Leaves = "camp-chest-open", Holds = [("torch", 6), ("mushroom", 3), ("bloom", 4)] },
         new() { Id = CampChestOpen, Name = "camp-chest-open", Title = "Open chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true },
+        new() { Id = BeachSand, Name = "beach-sand", Title = "Beach sand", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 6 },
+        new() { Id = SeaWater, Name = "sea-water", Title = "Sea", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true, Rank = 3 },
+        new() { Id = WhaleSkull, Name = "whale-skull", Title = "Whale's skull", Layer = TileLayer.Object, Family = "stone", Blocks = true },
+        new() { Id = WhaleSide, Name = "whale-side", Title = "Whale's skull", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
+        new() { Id = WhaleRib, Name = "whale-rib", Title = "Whale's rib", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
+        new() { Id = WhaleBone, Name = "whale-bone", Title = "Whale's back", Layer = TileLayer.Object, Family = "stone", Flat = true },
+        new() { Id = ShoreRock, Name = "shore-rock", Title = "Rock", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
     ];
 
     /// <summary>True for a ground of the keepers' house that is laid of the temple's slabs.</summary>

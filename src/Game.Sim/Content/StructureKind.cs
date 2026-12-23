@@ -39,6 +39,12 @@ public sealed record StructureKind
     /// </summary>
     public string[] Moss { get; init; } = [];
 
+    /// <summary>
+    /// Which picture of its kind the thing on a tile of a stamp is, from its north-west corner (decision 0130): for a thing that stands over many tiles, a piece to a tile. It
+    /// goes before what its letter says. None for most.
+    /// </summary>
+    public (int X, int Y, int Piece)[] Marks { get; init; } = [];
+
     /// <summary>True if a stamp may be laid turned and mirrored, in any of eight ways, as its generator chooses.</summary>
     public bool Turns { get; init; } = true;
 

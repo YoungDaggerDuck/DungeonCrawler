@@ -89,7 +89,7 @@ public static partial class TerrainPainter
             {
                 ushort obj = world.GetTile(TileLayer.Object, tx, ty);
                 if (obj == Tiles.None || flat[obj] is not { } pictures || world.IsWall(tx, ty)) continue;
-                Picture picture = pictures[ObjectArt.PictureAt(obj, tx, ty, 0)];
+                Picture picture = pictures[ObjectArt.ByState(obj) ? ObjectArt.ShapeAt(world, obj, tx, ty) : ObjectArt.PictureAt(obj, tx, ty, 0)];
                 // A tile with no ground under it (the unseen) has no shadow to lie in.
                 ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
                 GroundLook? look = ground == Tiles.None ? null : TerrainLooks.Ground(ground);
