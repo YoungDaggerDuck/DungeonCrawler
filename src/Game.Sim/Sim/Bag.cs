@@ -77,6 +77,38 @@ public sealed partial class Bag
         }
     }
 
+    /// <summary>How much sooner Glow fills, how much faster its wearer walks and from how many tiles off drops come to them, from all that is worn: the most any one piece gives.</summary>
+    public (double Glow, double Walks, double Draws) Gives
+    {
+        get
+        {
+            (double glow, double walks, double draws) = (0, 0, 0);
+            for (int i = FirstGear; i < AllSlots; i++)
+            {
+                if (slots[i].IsEmpty) continue;
+                ItemKind kind = Items.Of(slots[i].Item);
+                (glow, walks, draws) = (Math.Max(glow, kind.GlowSooner), Math.Max(walks, kind.WalksFaster), Math.Max(draws, kind.Draws));
+            }
+            return (glow, walks, draws);
+        }
+    }
+
+    /// <summary>The set that is worn whole (WornSets), or nothing.</summary>
+    public WornSet? WornSet
+    {
+        get
+        {
+            foreach (WornSet set in WornSets.All)
+            {
+                int worn = 0;
+                for (int i = FirstGear; i < AllSlots; i++)
+                    if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Set == set.Name) worn++;
+                if (worn >= set.Pieces) return set;
+            }
+            return null;
+        }
+    }
+
     /// <summary>
     /// Takes in some of an item, as it is picked up: onto stacks of the same kind first, then into the first
     /// empty slots, the hotbar's before the rest. It gives back how many did not fit.

@@ -107,6 +107,7 @@ public sealed class Drops(GameSession s)
     public void Step(double dt)
     {
         Player player = s.Player;
+        double drawn = Math.Max(DrawnWithin, player.Bag.Gives.Draws * World.TS); // a pearl brings them from further off (decision 0138)
         for (int i = all.Count - 1; i >= 0; i--)
         {
             Drop drop = all[i];
@@ -139,7 +140,7 @@ public sealed class Drops(GameSession s)
                         continue;
                     }
                 }
-                else if (far <= DrawnWithin) (pushX, pushY) = (dx / far * Pull, dy / far * Pull);
+                else if (far <= drawn) (pushX, pushY) = (dx / far * Pull, dy / far * Pull);
             }
             drop.Body.Step(s.World, pushX, pushY, Body.Drag, dt);
 

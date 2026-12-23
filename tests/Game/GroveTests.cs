@@ -37,6 +37,28 @@ public static class GroveTests
     }
 
     [Test]
+    public static void EveryWorldHasOneAndItLiesWhole()
+    {
+        int none = 0;
+        var far = new List<double>();
+        for (int seed = 1; seed <= 60; seed++)
+        {
+            var plan = new Plan(seed);
+            int kind = plan.Structures.IndexOf("blushgrove");
+            List<Laid> laid = [.. plan.Landmarks.Everywhere().Where(l => l.Kind == kind)];
+            if (laid.Count != 1)
+            {
+                Console.WriteLine($"  world {seed} has {laid.Count}");
+                none++;
+                continue;
+            }
+            far.Add(Math.Sqrt(Math.Pow(laid[0].Go.X, 2) + Math.Pow(laid[0].Go.Y, 2)));
+        }
+        Console.WriteLine($"  the grove's way in lies {far.Min():0} to {far.Max():0} tiles from the start, {far.Average():0} on the mean; {none} worlds of 60 have none");
+        Check.Equal(0, none, "Every world has one Blushgrove.");
+    }
+
+    [Test]
     public static void ThePlaceIsPaintedWhole()
     {
         (World world, Laid laid) = Alone();

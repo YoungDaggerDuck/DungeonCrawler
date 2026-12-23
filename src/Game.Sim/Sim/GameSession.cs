@@ -67,6 +67,12 @@ public sealed class GameSession
     /// <summary>The keepers' house, while somebody is there (decision 0126).</summary>
     public Keepers Keepers { get; }
 
+    /// <summary>The Blushgrove: the old man, the lanterns and all there is to do there (decision 0137).</summary>
+    public Blushgrove Blushgrove { get; }
+
+    /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
+    public Giving Giving { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -132,6 +138,8 @@ public sealed class GameSession
         Waking = new Waking(this);
         Starwell = new Starwell(this);
         Keepers = new Keepers(this);
+        Blushgrove = new Blushgrove(this);
+        Giving = new Giving(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
         Crafting = new Crafting(this);
@@ -162,6 +170,8 @@ public sealed class GameSession
         Waking.Step(dt);     // the stone in the temple, if it is awake
         Starwell.Step(dt);   // the whale of a Starwell, if somebody is there
         Keepers.Step(dt);    // the rooms of the keepers' house, likewise
+        Blushgrove.Step(input, dt); // and all that is done in the Blushgrove
+        Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
         Digging.Step(dt);
@@ -195,7 +205,7 @@ public sealed class GameSession
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is
     /// the same: the world and what is put away, the player and what they carry (a lifted stack too), the
-    /// creatures, the shots, the fires, the stone that is awake, the whale of a well and the drops, the struck tiles, the numbers given out, the random source, time
+    /// creatures, the shots, the fires, the stone that is awake, the whale of a well, the Blushgrove, what is being given and the drops, the struck tiles, the numbers given out, the random source, time
     /// still to pass, and the clock. Orders and intents are input and are not in it. Tests compare
     /// runs by it: played twice, or played straight through against saved, loaded and played on.
     /// </summary>
@@ -210,6 +220,8 @@ public sealed class GameSession
         h = Waking.Mixed(h);
         h = Starwell.Mixed(h);
         h = Keepers.Mixed(h);
+        h = Blushgrove.Mixed(h);
+        h = Giving.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

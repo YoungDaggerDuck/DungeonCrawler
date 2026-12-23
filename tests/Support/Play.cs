@@ -27,10 +27,12 @@ public sealed class Play
     /// A session in the map's world. The player starts on the tile marked '@', or at the map's first tile. It is
     /// played by the tables given (what is felt, what comes), or the game's.
     /// </summary>
-    public Play(TextMap map, int seed = 1, WorldTables? tables = null)
+    public Play(TextMap map, int seed = 1, WorldTables? tables = null) : this(map.ToWorld(), map.Marks('@').FirstOrDefault(), seed, tables) { }
+
+    /// <summary>A session in a world made some other way, the player on the tile given.</summary>
+    public Play(World world, (int X, int Y) at, int seed = 1, WorldTables? tables = null)
     {
-        (int x, int y) = map.Marks('@').FirstOrDefault();
-        Session = new GameSession(map.ToWorld(), new Mulberry32(seed), (x + 0.5) * World.TS, (y + 0.5) * World.TS, tables: tables);
+        Session = new GameSession(world, new Mulberry32(seed), (at.X + 0.5) * World.TS, (at.Y + 0.5) * World.TS, tables: tables);
         // A world made by hand is quiet: nothing comes of itself unless a test asks for it (Spawning()).
         Session.Spawning.Quiet = true;
         Session.Sounds.Heard += sound => Sounds.Add(sound.Name);

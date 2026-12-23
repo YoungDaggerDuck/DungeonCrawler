@@ -5,6 +5,9 @@ namespace Game.Content;
 
 public static class BlushgrovePlan
 {
+    /// <summary>How many tiles it is across and down.</summary>
+    public const int Wide = 74, High = 52;
+
     internal static readonly string[] Rows =
     [
         "??????????????????????????WWWWWWWWWWWWWWWWWW??????????????????????????????",
@@ -369,12 +372,28 @@ public static class BlushgrovePlan
     /// <summary>Where the bells' chest comes up.</summary>
     public static readonly (int X, int Y) Chest = (55, 41);
 
-    /// <summary>Where one sits in the spring.</summary>
-    public static readonly (int X, int Y) Soak = (60, 12);
-
-    /// <summary>And where one gets out of it.</summary>
-    public static readonly (int X, int Y) Beside = (60, 14);
-
     /// <summary>The old man's way home, from where he waits for whoever comes to his counter, in pixels.</summary>
-    public static readonly (int X, int Y)[] Way = [(658, 656), (652, 658), (642, 660), (628, 660), (612, 652), (602, 638), (592, 618), (586, 596), (586, 576), (590, 554), (593, 534), (592, 520), (576, 520), (552, 526), (539, 523), (525, 517), (509, 510), (492, 502), (477, 494), (461, 485), (443, 475), (426, 465), (408, 456), (393, 449), (377, 443), (361, 436), (345, 431), (330, 425), (316, 420), (297, 413), (280, 408), (265, 403), (252, 398), (234, 390), (224, 382), (221, 368), (224, 354), (231, 346), (240, 338), (249, 329), (256, 316), (258, 301), (257, 282), (255, 266), (248, 249), (238, 236), (225, 227), (214, 221)];
+    public static readonly (int X, int Y)[] Way = [(658, 656), (652, 658), (642, 660), (628, 660), (612, 652), (602, 638), (592, 618), (586, 596), (586, 576), (590, 554), (593, 534), (592, 520), (576, 520), (552, 526), (539, 523), (525, 517), (509, 510), (492, 502), (477, 494), (461, 485), (443, 475), (426, 465), (408, 456), (393, 449), (377, 443), (361, 436), (345, 431), (330, 425), (316, 420), (297, 413), (280, 408), (265, 403), (252, 398), (234, 390), (224, 382), (221, 368), (224, 354), (231, 346), (240, 338), (249, 329), (256, 316), (258, 301), (257, 282), (255, 266), (248, 249), (238, 236), (225, 227), (214, 231), (208, 221)];
+
+    /// <summary>From his counter to his chair by the fire, and from his counter to his cushion under the old cherry.</summary>
+    public static readonly (int X, int Y)[] ToChair = [(208, 221), (211, 242), (198, 264), (178, 279)];
+    public static readonly (int X, int Y)[] ToTable = [(208, 221), (214, 231), (225, 235), (238, 242), (248, 254), (255, 270), (258, 293), (256, 316), (249, 329), (240, 338), (231, 346), (224, 354), (221, 368), (224, 382), (234, 390), (252, 398), (265, 403), (280, 408), (297, 413), (316, 420), (330, 425), (346, 432), (362, 438), (378, 445), (394, 451), (408, 456), (426, 463), (443, 469), (458, 473), (472, 476), (498, 474), (518, 466), (531, 453), (538, 442), (546, 419)];
+
+    /// <summary>Where the cup he fills stands on the counter, in pixels.</summary>
+    public static readonly (int X, int Y) Cup = (224, 233);
+
+    /// <summary>Where the crumbs fall on the pond, in pixels.</summary>
+    public static readonly (int X, int Y) Feeding = (866, 460);
+
+    /// <summary>Where one sits in the hot spring, in pixels.</summary>
+    public static readonly (int X, int Y) InSpring = (960, 206);
+
+    /// <summary>Where one sits at the table under the old cherry, in pixels.</summary>
+    public static readonly (int X, int Y) Cushion = (592, 394);
+
+    /// <summary>Where the fox of light comes out of nothing, in pixels.</summary>
+    public static readonly (int X, int Y) FoxComes = (380, 168);
+
+    /// <summary>Where one stands under the old cherry to reach the paper lanterns that hang from it: to the west of its trunk, and to the east.</summary>
+    public static readonly (int X, int Y)[] Papers = [(538, 372), (652, 372)];
 }

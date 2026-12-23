@@ -153,7 +153,13 @@ public sealed class Plot
         // The box round all it opens, as far as their edges can wander.
         (int x0, int y0, int x1, int y1) box = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
         foreach (Chamber h in hollows.Concat(clearings)) box = Grown(box, h.X, h.Y, h.X, h.Y, h.Radius + Ways.ChamberWanders);
-        foreach (Laid l in placed) box = Grown(box, Math.Max(l.X, X), l.Y, Math.Min(l.X + l.Width - 1, X + last), l.Y + l.Height - 1, Clearing.AroundReach - 1);
+        foreach (Laid l in placed)
+        {
+            (int x0, int y0, int x1, int y1) round = Grown((int.MaxValue, int.MaxValue, int.MinValue, int.MinValue), l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1, Clearing.AroundReach - 1);
+            // Of one that lies over the next plot too, no more than this plot is ever asked for: a tile asks its own.
+            if (plan.Structures.All[l.Kind].Kind.PlotsAcross > 1) (round.x0, round.x1) = (Math.Max(round.x0, X - Plots.Reach), Math.Min(round.x1, X + last + Plots.Reach));
+            box = (Math.Min(box.x0, round.x0), Math.Min(box.y0, round.y0), Math.Max(box.x1, round.x1), Math.Max(box.y1, round.y1));
+        }
         foreach (Passage p in passages)
             box = Grown(box, Math.Min(p.X0, Math.Min(p.BendX, p.X1)), Math.Min(p.Y0, Math.Min(p.BendY, p.Y1)), Math.Max(p.X0, Math.Max(p.BendX, p.X1)), Math.Max(p.Y0, Math.Max(p.BendY, p.Y1)), p.Width / 2.0 + Ways.PassageWanders);
         (boxX0, boxY0, boxX1, boxY1) = box;
