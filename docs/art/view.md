@@ -139,3 +139,4 @@ fire was noise from edge to edge and the first giant caps were shiny balls in th
 - **Four strong tones, the brightest at the tips.**
 - **A round bush is made of a dozen or more small leaves**, each light with dark round it, and its edge is those leaves.
 - **The shade is small**, a patch under the foot.
+- **No dark rim** (the owner's choice): a leaf's edge is a step deeper than the leaf, as our flowers' are; the greens a little deeper than the grass keep it from being lost.

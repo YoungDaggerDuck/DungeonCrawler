@@ -1,6 +1,6 @@
 # 0133: A low plant keeps to its tile
 
-Status: accepted. Date: 23 December 2026. Amends 0132: the shapes and the sizes; its rim, its greens and its shade stay.
+Status: accepted. Date: 23 December 2026. Amends 0132: the shapes and the sizes; its greens and its shade stay, its rim is gone.
 
 ## Context
 
@@ -20,9 +20,9 @@ All eight kinds are drawn again, in seven rounds (`tools/mockups/greenery.py`):
 
 The plants, their shapes and their colours are ours; only the proportions were learnt.
 
-## Open
+## The edge
 
-The owner asked to see them without the dark rim, "closer to e.g., our flowers". `greenery.py` draws both: `PLANT_EDGE=soft` gives each leaf an edge a step deeper than itself (with no edge at all, `none`, a fern is lost in the grass). Which one stays is the owner's to say; the game has the rim until then.
+First each had a dark rim, as in 0132. The owner asked to see them "without harsh outlines? Closer to e.g., our flowers", and chose that (16:12: "version 2 is much better!"): **a plant's edge is a step deeper than the leaf it goes round, never one dark tone** (`Plant.selfcoloured`). With no edge at all a fern is lost in the grass. `PLANT_EDGE=rim` draws the old one.
 
 ## Consequences
 

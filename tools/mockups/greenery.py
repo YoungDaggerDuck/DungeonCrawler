@@ -38,7 +38,7 @@ WHITE = ramp("#7484a0", "#9aa9c0", "#c0cbda", "#dfe6ec", "#f4f6f4", "#ffffff", "
 SUN = ramp("#a05a1c", "#cc8426", "#eeae36", "#fbd052", "#ffe884", "#fff6bc", "#ffffff")
 
 
-EDGE = os.environ.get("PLANT_EDGE", "rim")  # how a plant ends (the owner, 23 December: "show me a version without harsh outlines? Closer to e.g., our flowers"): "rim", its deepest tone all round it; "none", as a flower does, by its own light and shade; "soft", a rim a step deeper than each leaf it goes round
+EDGE = os.environ.get("PLANT_EDGE", "soft")  # how a plant ends (the owner, 23 December: "show me a version without harsh outlines? Closer to e.g., our flowers"): "rim", its deepest tone all round it; "none", as a flower does, by its own light and shade; "soft", a rim a step deeper than each leaf it goes round
 
 
 def smooth(a, b, x): x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
