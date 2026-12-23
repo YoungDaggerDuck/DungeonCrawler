@@ -99,11 +99,11 @@ class Tree:
         """The whole crown: a lighter cap, a deep underside."""
         f = np.clip((self.Y - low) / (high - low), 0, 1); m = self.leafy; self.t[m] += (cap * smooth(0.55, 1.0, f) - deep * (1 - smooth(0.0, 0.42, f)))[m]
 
-    def finish(self, crown, second=None, bark=BARK, petals=26, reach=1.0, fall=None):
+    def finish(self, crown, second=None, bark=BARK, petals=26, reach=1.0, fall=None, edge=1.0):
         """Its edge a step or two deeper than what it goes round (deepest under and to the right); then its shade and the petals round its foot."""
         on, t = self.on, self.t.copy(); H, W = on.shape
         for dy, dx, k in ((1, 0, 2.0), (0, 1, 1.7), (-1, 0, 0.9), (0, -1, 1.0)):
-            o = np.zeros_like(on); a = np.roll(on, (-dy, -dx), (0, 1)); o = on & ~a; self.t[o] = np.minimum(self.t[o], np.maximum(0, t[o] - k))
+            o = np.zeros_like(on); a = np.roll(on, (-dy, -dx), (0, 1)); o = on & ~a; self.t[o] = np.minimum(self.t[o], np.maximum(0, t[o] - k * edge))
         s = Sheet(W, H, self.ox, self.oy); P = np.stack([crown, bark, LEAF, HEART, second if second is not None else crown]).astype(np.float32); s.on[:] = on; s.rgb[:] = P[self.pal, np.clip(np.round(self.t), 0, 6).astype(int)]; cols = np.nonzero(self.leafy.any(0))[0]; r = (cols.max() - cols.min()) / 2 * 0.86 * reach; mid = (cols.max() + cols.min()) / 2 - self.ox
         a = np.arctan2(self.Y * 2.2, self.X - mid); rag = 1 + 0.09 * np.sin(a * 11 + self.seed) + 0.07 * np.sin(a * 19 + 2) + 0.05 * np.sin(a * 5); q = np.hypot((self.X - mid) / r, (self.Y - 1.0) / (r * 0.46)); s.cast = q < rag; s.deep = q < 0.62 * rag; s.petals = []
         for k in range(petals): b, c = 6.283 * h(k, 5, self.seed), np.sqrt(h(k, 6, self.seed)) * 1.25; s.petals.append((mid + np.cos(b) * c * r, np.sin(b) * c * r * 0.5 + 1, (fall if fall is not None else crown)[3 + int(3 * h(k, 7, self.seed))], h(k, 8, self.seed) < 0.4))
@@ -137,18 +137,92 @@ def flowers(p, n, low, high, pal=0):
         if len(got) >= n: break
 
 
-def ours(seed=1):
-    """1: the owner's own tree, in bloom: its shape pixel for pixel, its greens turned to blossom."""
-    import re, glob
-    from PIL import Image
-    f = sorted(glob.glob("/tmp/dump/*_leaf-tree_00_*.png"))[0]; a = np.asarray(Image.open(f).convert("RGBA")).astype(np.float32); ox, oy = (int(v) for v in re.findall(r"_(\d+)_(\d+)_\d\.png", f)[0]); p = Tree(seed); H, W = a.shape[:2]; lum = a[..., :3] @ np.array([0.3, 0.59, 0.11]); green = a[..., 1] > a[..., 0] * 1.05; tones = sorted(set(np.round(lum[(a[..., 3] > 0) & green]).tolist())); T = {}
-    for j in range(H):
-        for i in range(W):
-            if a[j, i, 3] == 0: continue
-            y, x = p.oy - oy + j + 3, p.ox - ox + i; p.on[y, x] = True; p.leafy[y, x] = green[j, i]
-            if green[j, i]: k = tones.index(round(float(lum[j, i]))) / max(1, len(tones) - 1); p.t[y, x] = 0.6 + 4.4 * k + 0.6 * (1 - j / H) - 0.3; p.pal[y, x] = 0
-            else: p.t[y, x] = np.interp(lum[j, i], [30, 50, 70, 90, 115], [0, 1, 2, 3, 4.2]); p.pal[y, x] = 1
-    flowers(p, 9, 20, 56); return p.finish(PINK)
+def broadleaf():
+    """The owner's own tree as the game has it (ObjectArt.Trees.g.cs): how light each of its leaves is (0 to 1; -1 for none), how light its bark, and the middle of its foot."""
+    import re
+    from wonderkit import REPO
+    src = open(os.path.join(REPO, "src", "Game.Client", "Art", "ObjectArt.Trees.g.cs")).read(); src = src[src.index("BroadleafDesignsTable"):]; tones = {k: np.array([int(c[i:i + 2], 16) for i in (0, 2, 4)]) @ np.array([0.3, 0.59, 0.11]) for k, c in re.findall(r"\('(.)', \"#([0-9a-f]{6})\"\)", src[:src.index("[", src.index("Rows") if "Rows" in src[:4000] else 0) + 3000])}
+    rows = []
+    for q in re.findall(r'"([^"]+)"', src):
+        if q.startswith("#"): continue
+        if rows and len(q) != len(rows[0]): break
+        if len(q) > 20: rows.append(q)
+        if len(rows) > 1 and rows[-1].strip(".") == "" and any(r.strip(".") for r in rows[:-1]): break
+    return tones, rows
+
+
+def ours(seed=1, crown=None, bare=False, flowered=9):
+    """
+    1, the owner's choice: the owner's own tree in bloom, its shape pixel for pixel, its greens turned to blossom. Its edge is softer than the green one's ("soften the edge just a little bit"): never its deepest tone, and on the side of the light hardly a step.
+    `bare`: the same tree with its blossoms gathered: its boughs, some twigs, a few buds.
+    """
+    tones, rows = broadleaf(); p = Tree(seed); leafy = lambda c: c != "." and (c.islower() or c.isdigit()); high = max(j for j, r in enumerate(rows) if any(c != "." and not leafy(c) for c in r)); low = [i for i, c in enumerate(rows[high]) if c != "." and not leafy(c)]; foot = (low[0] + low[-1] + 1) // 2; lights = sorted({tones[c] for r in rows for c in r if leafy(c)}); H = len(rows)
+    if bare:
+        for P in ([(-3, 14, 4.4), (-9, 22, 3.4), (-15, 27, 2.6), (-18, 34, 2.0)], [(3, 14, 4.4), (9, 21, 3.4), (15, 25, 2.6), (18, 32, 2.0)], [(0, 14, 5), (-1.6, 24, 3.8), (0.8, 34, 3), (-1, 44, 2)], [(-9, 22, 2.6), (-8, 31, 2.2), (-11, 39, 1.8)], [(8, 21, 2.6), (8, 30, 2.2), (12, 38, 1.8)], [(-15, 27, 1.8), (-21, 29, 1.6)], [(15, 25, 1.8), (21, 28, 1.6)], [(0.6, 33, 1.8), (6, 41, 1.6)]): p.bough(P)
+    for j, r in enumerate(rows):
+        for i, c in enumerate(r):
+            if c == "." or (bare and leafy(c)): continue
+            y, x = p.oy - 1 - (high - j), p.ox - foot + i; p.on[y, x] = True; p.leafy[y, x] = leafy(c)
+            if leafy(c): k = lights.index(tones[c]) / (len(lights) - 1); p.t[y, x] = 0.6 + 4.4 * k + 0.6 * (1 - j / H) - 0.3; p.pal[y, x] = 0
+            else: p.t[y, x] = np.interp(tones[c], [30, 50, 70, 90, 115], [0, 1, 2, 3, 4.2]); p.pal[y, x] = 1
+    if bare:
+        for k, (x, y) in enumerate(((-18, 35), (18, 33), (-1, 45), (-11, 40), (12, 39), (-22, 30), (21, 29), (6, 42), (-8, 32), (9, 31), (-15, 29), (0, 36))): p.dot(x, y, 4.2 + (k % 3) * 0.8, 0); p.dot(x + 1, y + (k % 2), 3.2, 0)
+        p.leafy[:] = p.pal == 0
+    else:
+        on, lit = p.on, p.leafy
+        for dy, dx, least in ((-1, 0, 3.3), (0, -1, 3.0), (0, 1, 1.9), (1, 0, 1.7)): e = lit & ~np.roll(on, (-dy, -dx), (0, 1)); p.t[e] = np.maximum(p.t[e], least)
+        flowers(p, flowered, 20, 56)
+    s = p.finish(PINK if crown is None else crown, petals=30, edge=0.35)
+    return s
+
+
+CHERRY = ramp("#331820", "#54272f", "#743a3c", "#96534a", "#ba7860", "#d9a07e", "#f0c8a4")       # a cherry's bark: redder than the meadow tree's, and banded across
+
+
+FEET = {  # a cherry's foot, tones by number: toes that go into the ground each at its own place, air between them
+    "A": ["....1343210...", "...133432110..", "..13432332110.", ".134321342210.", "1343.01343.121", "24...0244...01", "......13......"],
+    "B": ["...1343433210..", "..13432343210..", ".1343213432110.", "1343.013432.121", "24...02442...01", "......133......"],
+    "C": ["....1343210....", "...1343321100..", "..134323432110.", ".1343.13431.121", "134...0244...01", ".2.....13......"],
+}
+
+
+def cherry(seed=1, trunk="A", crown=None, bare=False, flowered=9):
+    """
+    The owner's tree in bloom, made its own (17:36: "Maybe we make the trunk just a little different from existing tree? And VERY minor changes to leaf structure?"): the crown is theirs with its clumps nudged a pixel or two and its outline a little rounder; the trunk is a cherry's.
+    Trunks: A bends once and forks into two boughs; B forks low, in two stems with air between them; C leans, with a bough low on one side.
+    """
+    tones, rows = broadleaf(); p = Tree(seed); leafy = lambda c: c != "." and (c.islower() or c.isdigit()); high = max(j for j, r in enumerate(rows) if any(c != "." and not leafy(c) for c in r)); low = [i for i, c in enumerate(rows[high]) if c != "." and not leafy(c)]; foot = (low[0] + low[-1] + 1) // 2; lights = sorted({tones[c] for r in rows for c in r if leafy(c)}); H, W = len(rows), len(rows[0])
+    if trunk == "A":
+        p.bough([(-0.4, 4, 6.4), (-1.9, 8, 5.6), (0.4, 13, 5.2), (0.8, 18, 5.4)]); p.bough([(0.0, 12, 4.4), (-5.6, 18, 3.6), (-12, 25, 2.8)]); p.bough([(1.0, 13, 4.4), (6.4, 18, 3.6), (13, 25, 2.8)]); tall = 17
+    elif trunk == "B":
+        p.bough([(-1.2, 3, 5.0), (-4.0, 9, 4.0), (-4.2, 15, 3.6), (-9.5, 22, 2.8)]); p.bough([(1.8, 3, 5.0), (3.8, 9, 4.0), (4.6, 15, 3.6), (11, 23, 2.8)]); tall = 17
+    else:
+        p.bough([(-0.8, 4, 6.2), (-1.0, 8, 5.2), (1.4, 13, 4.8), (2.6, 20, 4.6)]); p.bough([(-0.8, 8.5, 3.6), (-6.4, 13.5, 3.0), (-11, 20, 2.6), (-12, 26, 2.2)]); p.bough([(1.8, 14, 3.8), (8, 19, 3.0), (13, 25, 2.4)]); tall = 17
+    foot_ = FEET[trunk]
+    for j, r in enumerate(foot_):
+        for i, c in enumerate(r):
+            if c != ".": p.dot(i - len(r) // 2 + 0.5, len(foot_) - 1.5 - j, float(c) + 0.2, 1, False)
+    for (x, y, w) in ((-1.6, 6.4, 3), (-0.4, 9.4, 3), (0.2, 12.4, 3), (0.6, 15.4, 2)):                                   # the bands across a cherry's bark
+        for k in range(w):
+            a, b = int(np.floor(p.oy - y)), int(np.floor(p.ox + x + k))
+            if p.on[a, b] and p.t[a, b] > 1.4: p.t[a, b] -= 1.2
+    if bare:
+        for P in ([(-9, 21, 2.8), (-15, 27, 2.2), (-18, 34, 1.8)], [(9, 21, 2.8), (15, 26, 2.2), (18, 32, 1.8)], [(0.6, 15, 4.2), (-1.6, 25, 3.4), (0.8, 34, 2.6), (-1, 44, 1.9)], [(-9, 22, 2.4), (-8, 31, 2.0), (-11, 39, 1.7)], [(9, 20, 2.4), (8, 30, 2.0), (12, 38, 1.7)], [(-15, 27, 1.7), (-21, 29, 1.5)], [(15, 26, 1.7), (21, 28, 1.5)], [(0.6, 33, 1.7), (6, 41, 1.5)]): p.bough(P)
+        for k, (x, y) in enumerate(((-18, 35), (18, 33), (-1, 45), (-11, 40), (12, 39), (-22, 30), (21, 29), (6, 42), (-8, 32), (9, 31), (-15, 29), (0, 36))): p.dot(x, y, 4.2 + (k % 3) * 0.8, 0); p.dot(x + 1, y + (k % 2), 3.2, 0)
+        return p.finish(PINK if crown is None else crown, bark=CHERRY, petals=16, edge=0.35)
+    # the crown: read from the owner's, a pixel or two aside by where it is
+    at = np.full((p.H, p.W), "."); 
+    for y in range(p.H):
+        for x in range(p.W):
+            X, Y = x - p.ox + 0.5, p.oy - y - 0.5; dx = 0.9 * np.exp(-((X + 12) ** 2 + (Y - 40) ** 2) / 70) + 0.8 * np.sin(Y * 0.9) * (X < -14) * (Y > 34) - 1.4 * np.exp(-((X - 13) ** 2 + (Y - 46) ** 2) / 90) + 1.2 * np.exp(-((X - 18) ** 2 + (Y - 30) ** 2) / 70) - 1.2 * np.exp(-((X + 19) ** 2 + (Y - 27) ** 2) / 70); dy = -1.3 * np.exp(-((X - 1) ** 2 + (Y - 50) ** 2) / 60) + 1.2 * np.exp(-((X - 1) ** 2 + (Y - 24) ** 2) / 80) + 0.9 * np.exp(-((X + 16) ** 2 + (Y - 36) ** 2) / 60)
+            i, j = int(np.floor(X + dx)) + foot, high - int(np.floor(Y + dy))
+            if 0 <= i < W and 0 <= j < H and leafy(rows[j][i]) and Y > tall + (0, 1, 0, 2, 1, 0, 1)[x % 7] + 0.012 * X * X: at[y, x] = rows[j][i]
+    for y, x in np.argwhere(at != "."): k = lights.index(tones[at[y, x]]) / (len(lights) - 1); p.on[y, x] = True; p.leafy[y, x] = True; p.pal[y, x] = 0; p.t[y, x] = 0.6 + 4.4 * k + 0.6 * np.clip((p.oy - y) / H, 0, 1) - 0.3
+    for _ in range(2):                                                                                               # no hole and no single pixel left by the nudging
+        n = sum(np.roll(p.leafy, d, (0, 1)).astype(int) for d in ((1, 0), (-1, 0), (0, 1), (0, -1))); hole = ~p.leafy & (n >= 3); p.leafy |= hole; p.on |= hole; p.pal[hole] = 0; p.t[hole] = 2.4; lone = p.leafy & (n == 0); p.leafy &= ~lone; p.on &= ~lone
+    on, lit = p.on, p.leafy
+    for dy, dx, least in ((-1, 0, 3.3), (0, -1, 3.0), (0, 1, 1.9), (1, 0, 1.7)): e = lit & ~np.roll(on, (-dy, -dx), (0, 1)); p.t[e] = np.maximum(p.t[e], least)
+    flowers(p, flowered, 20, 58); return p.finish(PINK if crown is None else crown, bark=CHERRY, petals=30, edge=0.35)
 
 
 PINKSNOW = ramp("#a04a74", "#c8749a", "#e6a0ba", "#f7c6d4", "#fde0e7", "#fff3f5", "#ffffff")
@@ -251,7 +325,7 @@ def scene(path, which, t=4.9, times=4):
     import forest as F
     import greenery as N
     import lively as V
-    made = {k: TREES[k - 1][1]() for k in which}; last = {}
+    made = {k: (TREES[k - 1][1]() if k < 11 else cherry(k, "ABC"[k - 11])) for k in which}; last = {}                  # 11 to 13: the owner's choice on its three trunks
     def other(k, x, y, kind):
         c = [w for w in which if not any(w == q and abs(x - a) < 90 and abs(y - b_) < 60 for (a, b_), q in last.items())] or list(which); w = c[int(len(c) * h(k, 9, 5))]; last[(x, y)] = w; return made[w]
     F.OTHER = other; F.FALL = [tuple(int(v) for v in c) for k in (3, 4, 5) for c in (PINK[k], PALE[k])]
@@ -267,4 +341,15 @@ def scene(path, which, t=4.9, times=4):
     V.group = grouped; p = F.Forest(); V.strew(p.img, ~p.water_, V.LEAVES[0] + V.LEAVES[1] + V.LEAVES[2], 260, 31, 9); p.day = (p.day * 0.34 + np.array([0.74, 0.69, 0.68], np.float32)).astype(np.float32); F.save(p.frame(t), path, times)
 
 
-if __name__ == "__main__": (scene(sys.argv[1], [int(k) for k in sys.argv[3].split(",")], float(sys.argv[4]) if len(sys.argv) > 4 else 4.9) if sys.argv[2:3] == ["scene"] else board(sys.argv[1]))
+def trunks(path, times=6):
+    """The owner's choice as it was, beside three trunks of its own; the first as a sheet of four."""
+    from PIL import Image, ImageDraw, ImageFont
+    from wonderkit import REPO
+    g = np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", "forest", "ground.png")).convert("RGB")).astype(np.float32)[100:184, 100:412].copy()
+    for k, s in enumerate((ours(1), cherry(1, "A"), cherry(1, "B"), cherry(1, "C"))): put(g, s, 39 + 78 * k, 76)
+    out = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).resize((g.shape[1] * times, g.shape[0] * times), 0); d = ImageDraw.Draw(out); t = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
+    for k, name in enumerate(("Before", "A  one bend", "B  two stems", "C  leaning")): d.text((78 * k * times + 14, 10), name, font=t, fill=(255, 255, 255), stroke_width=4, stroke_fill=(30, 40, 24))
+    out.save(path)
+
+
+if __name__ == "__main__": (scene(sys.argv[1], [int(k) for k in sys.argv[3].split(",")], float(sys.argv[4]) if len(sys.argv) > 4 else 4.9) if sys.argv[2:3] == ["scene"] else trunks(sys.argv[1]) if sys.argv[2:3] == ["trunks"] else board(sys.argv[1]))
