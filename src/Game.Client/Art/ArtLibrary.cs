@@ -172,6 +172,47 @@ public sealed class ArtLibrary
         return picture;
     }
 
+    /// <summary>The player in what they wear (FigureLook.Wearing), made once for each way of being dressed.</summary>
+    public FigureLook Dressed(ushort head, ushort body, ushort legs)
+    {
+        if (!dressed.TryGetValue((head, body, legs), out FigureLook? look)) dressed[(head, body, legs)] = look = FigureLook.Wearing(head, body, legs);
+        return look;
+    }
+
+    /// <summary>A figure with a torch held up, standing (-1) or at a step of its walk, and what the flame's light does to it (FigureArt.Gestures.cs).</summary>
+    public Picture Bearing(FigureLook look, Facing facing, int step, bool mirrored)
+    {
+        if (!bearers.TryGetValue((look.Name, facing, step, mirrored), out Picture? picture))
+        {
+            // Its feet are between two pixels, so mirrored the pixel its place is on stays where it is.
+            picture = mirrored ? Mirrored(Bearing(look, facing, step, false)) with { OriginX = FigureArt.UseFeetX } : FigureArt.Bearing(look, facing, step);
+            bearers[(look.Name, facing, step, mirrored)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>The flame of a torch in a hand, at a frame, its tip blown so many pixels aside.</summary>
+    public PixelCanvas CarriedFlame(int frame, int lean) => Pose(("flame", frame * 16 + lean + 8), static (_, n) => FigureArt.Flame(n / 16, n % 16 - 8), FigureLook.Player);
+
+    /// <summary>A figure holding up what it was given; and one sitting on a cushion.</summary>
+    public PixelCanvas Cheering(FigureLook look) => Pose((look.Name + " cheers", 0), static (of, _) => FigureArt.Cheering(of), look);
+    public PixelCanvas Sitting(FigureLook look) => Pose((look.Name + " sits", 0), static (of, _) => FigureArt.Sitting(of), look);
+
+    readonly Dictionary<(ushort, ushort, ushort), FigureLook> dressed = [];
+    readonly Dictionary<(string, Facing, int, bool), Picture> bearers = [];
+    readonly Dictionary<(string, int), PixelCanvas> poses = [];
+
+    PixelCanvas Pose((string, int) key, Func<FigureLook, int, PixelCanvas> paint, FigureLook look)
+    {
+        if (!poses.TryGetValue(key, out PixelCanvas? picture))
+        {
+            poses[key] = picture = paint(look, key.Item2);
+            Painted++;
+        }
+        return picture;
+    }
+
     /// <summary>A tool in a hand, turned to point one of so many ways round (ToolArt.Turned), or null for what is no tool.</summary>
     public PixelCanvas? Tool(ushort item, int way, bool mirrored = false)
     {

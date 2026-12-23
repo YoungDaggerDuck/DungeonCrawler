@@ -73,6 +73,13 @@ public static partial class ItemArt
         Items.TempleWall => BuiltIcons.Wall(Tiles.TempleWall),
         Items.GlowcapCrown => GlowcapCrown(),
         Items.StoneMask => StoneMask(),
+        Items.TeaLeaves => TeaLeaves(),
+        Items.TeaFlask => TeaFlask(),
+        Items.BlossomHat => BlossomHat(),
+        Items.BlossomRobe => BlossomRobe(),
+        Items.BlossomSandals => BlossomSandals(),
+        Items.KoiPearl => KoiPearl(),
+        Items.CherryHeart => CherryHeart(),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
 }

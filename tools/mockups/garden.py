@@ -443,6 +443,7 @@ def bed_of(what="cabbage"):
 THINGS = {
     "tea": ["...w..w...", "..w..w....", "...w..w...", "tttttttt..", "taaaaaatt.", "tttttttt.t", "tttttttt.t", ".ttttttt..", "..ttttt..."], "hat": ["....YYYY....", "...YYYYYY...", "...PPPPPP...", "WpYYYYYYYYY.", "pWpYYYYYYYYy", ".yyyyyyyyyy."], "heart": [".rr..rr..", "rRRrrrrr.", "rRrrrrrr.", "rrrrrrrr.", ".rrrrrr..", "..rrrr...", "...rr...."], "leaf": ["......GG", "....gGGG", "..ggGGgG", ".gGGGgGg", ".gGgGGg.", ".ggggg..", "gg......", "g......."],
     "note": ["...nnnnnn", "...nnnnnn", "...n....n", "...n....n", ".nnn..nnn", "nnnn.nnnn", ".nn...nn."], "torch": ["....y....", "...yYy...", "..yYWYy..", "...yYy...", "...obo...", "....b....", "....b....", "....b...."], "dango": ["......bb.", ".pp..b...", "pPPpww...", "pppwWWw..", ".ppwwwgg.", "...wwgGGg", ".....gggg", "......gg."],
+    "koi": ["......yyy....", "yy..yyYYWWy..", "yyyyYWWYYYYy.", ".yyYWWWYYynY.", "yyyyWWYYYYyy.", "yy..WWWWWWw..", "......ww....."], "bell": ["..gG.....", ".g.gpp...", "..pPPPp..", "..pPPWp..", ".pPPPPWp.", ".pPPPPPp.", "pPPPPPPPp", "pp.pyp.pp", "...yYy..."], "lantern": ["....S....", "...SSs...", ".SSSSsss.", "SSsssssss", "..syYys..", "..sYWYs..", "..sssss..", "...Sss...", "..SSsss.."],
 }
 
 
@@ -485,7 +486,7 @@ def pointer(down=False):
 def bubble(what):
     """What somebody thinks of: a small cloud over their head with one thing in it, no words."""
     s = Sheet(24, 26, 12, 25); yy, xx = np.mgrid[0:26, 0:24]; X, Y = xx - 11.5, yy - 9.5; r = np.abs(X / 10.6) ** 2.7 + np.abs(Y / 9.0) ** 2.7; tail = (Y > 6) & (np.abs(X + 0.5) < 5.4 - (Y - 6) * 0.72) & (Y < 13.6); m = (r < 1) | tail; s.on[:] = m; c = np.asarray(CREAM, F); s.rgb[:] = c[5]; s.rgb[(Y > 4.4) & (r < 1) & ~tail] = c[4]; e = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); s.rgb[e] = hexc("#8a6a78")
-    P = dict(t=TEAL[3], a="#a8c04e", w=CREAM[2], r=LACQUER[3], R=LACQUER[5], g=LEAF[3], G=LEAF[5], n=WALNUT[1], b=WALNUT[3], o=WALNUT[4], y="#f58a24", Y="#ffc848", W="#fffaf0", p=ROSE[3], P=ROSE[5]); rows = THINGS[what]; x0, y0 = 12 - max(map(len, rows)) // 2, 10 - len(rows) // 2
+    P = dict(t=TEAL[3], a="#a8c04e", w=CREAM[2], r=LACQUER[3], R=LACQUER[5], g=LEAF[3], G=LEAF[5], n=WALNUT[1], b=WALNUT[3], o=WALNUT[4], y="#f58a24", Y="#ffc848", W="#fffaf0", p=ROSE[3], P=ROSE[5], s="#7d7c97", S="#b9bccd"); rows = THINGS[what]; x0, y0 = 12 - max(map(len, rows)) // 2, 10 - len(rows) // 2
     for j, q in enumerate(rows):
         for i, ch in enumerate(q):
             if ch != ".": s.rgb[y0 + j, x0 + i] = hexc(P[ch]) if isinstance(P[ch], str) else P[ch]

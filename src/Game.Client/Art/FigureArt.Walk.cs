@@ -14,7 +14,7 @@ public static partial class FigureArt
     /// <summary>The steps of a walk: 0 and 2 a foot down, 1 and 3 the passing after each.</summary>
     public const int Steps = 4;
 
-    static readonly Part[] WalkFront =
+    static readonly FigurePart[] WalkFront =
     [
         new(4, 18, ["pPp..Ppq", "pPp..KJj", "KJK..jjj", "KKj....."]),
         new(4, 18, ["pPp..Ppq", "pPp..Ppq", "pPp..Ppq", "KJK..JKj", "KKj..KKj"]),
@@ -22,7 +22,7 @@ public static partial class FigureArt
         new(4, 18, ["pPp..Ppq", "pPp..Ppq", "pPp..Ppq", "KJK..JKj", "KKj..KKj"]),
     ];
 
-    static readonly Part[] WalkSide =
+    static readonly FigurePart[] WalkSide =
     [
         new(3, 18, ["...pPPq...", "..qpq.PPp.", "jjKq..KJJ.", ".jj...KJJK"]),
         new(5, 18, [".pPPq.", ".pPPq.", ".pPqq.", ".KJKj.", ".KJJKj"]),
@@ -34,7 +34,7 @@ public static partial class FigureArt
     public static PixelCanvas Walking(FigureLook look, Facing facing, int step)
     {
         step &= Steps - 1;
-        Part legs = facing == Facing.Side ? WalkSide[step] : WalkFront[step];
+        FigurePart legs = facing == Facing.Side ? WalkSide[step] : WalkFront[step];
         // An arm goes forward with the other side's foot.
         return Put(look, facing, legs, step == 2 ? 1 : 0, step == 0 ? 1 : 0, step switch { 0 => 2, 2 => -2, _ => 0 });
     }

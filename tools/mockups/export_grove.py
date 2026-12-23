@@ -266,6 +266,19 @@ def several(name, items, note):
 def without(s): o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb; o.cast = o.glow = None; return o
 
 
+PADS = ((826, 508, 7), (838, 518, 5.6), (818, 520, 5), (1118, 530, 7), (1106, 540, 5), (1128, 518, 5.4), (900, 470, 5.6), (1060, 584, 6), (1072, 576, 4.6), (1040, 474, 5.6), (912, 590, 5))      # as blushgrove.py lays them
+
+
+def pad(k, r, flower):
+    """A pad on the water, a notch in it, lighter to the upper left; and on some a lily. As blushgrove.py paints them."""
+    s = Sheet(23, 21, 11, 10); yy, xx = np.mgrid[0:21, 0:23]; X, Y = xx - 11.0, yy - 10.0; u, w = X / r, Y / (r * 0.76); d = np.hypot(u, w); an = np.arctan2(w, u); s.on[:] = (d < 1) & ~((np.abs(np.angle(np.exp(1j * (an - 0.7 - k)))) < 0.32) & (d > 0.15))
+    s.rgb[:] = V.pick(BG.ramp("#2f6b46", "#46884e", "#66a656", "#8cc264", "#b2da7c"), 2.6 - 0.9 * (0.5 * u + w) - 1.0 * (d > 0.86) + 0.8 * (d > 0.72) * (w < -0.2) + 0.5 * (np.abs(np.sin(an * 4)) < 0.16))
+    if flower:
+        class On: img = s.rgb
+        x, y = X - 1, Y + 3; BG.Blushgrove.lily(On, x, y); s.on |= np.hypot(x, y * 1.2) < 3.9 + 0.9 * np.cos(np.arctan2(y * 1.2, x) * 7)
+    s.cast = s.glow = None; return s
+
+
 def drawings(p, S):
     out = [HEAD + "ObjectArt.Grove.cs and Rendering/Grove say what each is.", "", "namespace Game.Art;", "", "static class GroveDrawings", "{"]
     for group in ("Things", "Boulders"):
@@ -295,9 +308,14 @@ def drawings(p, S):
     out += reel("Swing", [p.swing(u) for u in (0.0, -2.5, -1.5, 1.5, 2.5)], "The swing, its ropes going up into the old cherry's crown.") + reel("Hammock", [G.hammock(84, u) for u in (0.0, -1.4, -0.7, 0.7, 1.4)], "The hammock.") + reel("Spout", [G.spout(k / 6.0) for k in range(7)], "The bamboo that fills, tips and knocks.")
     out += [f"    /// <summary>Where the bamboo's mouth is in each of those, from its foot.</summary>", f"    public static readonly (int X, int Y)[] Mouths = [{', '.join('(%d, %d)' % tuple(int(round(v)) for v in G.spout(k / 6.0).mouth) for k in range(7))}];", ""]
     out += reel("FoxWalks", [FX.fox("light", 0.06, "walk", k / 8.0) for k in range(8)], "The fox of light, walking, eight frames.") + reel("FoxSits", [FX.fox("light", 0.35, "sit", wag=w, shut=False) for w in (0.0, -2.0, -1.0, 1.0, 2.0)] + [FX.fox("light", 0.35, "sit", wag=0.0, shut=True)], "The fox of light, sitting: its tail to either side, and its eyes shut.")
-    out += several("Bubbles", [G.bubble(w) for w in ("leaf", "heart", "hat")], "What somebody thinks of: tea leaves, contentment, a hat.") + several("KeyCap", [G.key_cap(d) for d in (False, True)], "The key to press, up and down.") + picture("Crock", without(G.crock()), note="The crock of crumbs on the bridge.") + picture("Cup", without(BF.little("cup")), note="A cup of tea.")
+    out += several("Bubbles", [G.bubble(w) for w in ("leaf", "heart", "hat", "koi", "bell", "torch", "lantern")], "What somebody thinks of, in the order of GroveThought: tea leaves, contentment, a hat, koi, the bells, a flame, a lantern.") + several("KeyCap", [G.key_cap(d) for d in (False, True)], "The key to press, up and down.") + picture("Crock", without(G.crock()), note="The crock of crumbs on the bridge.") + picture("Cup", without(BF.little("cup")), note="A cup of tea.")
     out += several("Banks", [without(s) for (s, _, _, _) in S.fall], "The stones on the rock along the channel the brook comes down, half in the dark, and the one that parts it.")
     out += [f"    /// <summary>Where they stand, from where the water lands, and their base lines.</summary>", f"    public static readonly (int X, int Y, int Line)[] BanksAt = [{', '.join('(%d, %d, %d)' % (round(x), round(y), round(l)) for (_, x, y, l) in S.fall)}];", ""]
+    out += reel("FallWater", [WF.water(k) for k in range(WF.N)], "Where the brook comes down out of the rock: its channel, its edge and its fall, sixteen frames, twelve a second.") + reel("FallFoam", [WF.foam(k) for k in range(WF.N)], "Where it breaks at the foot.") + several("Mist", [s for s, _ in WF.mist(0)], "The mist over that, the broadest first.")
+    pads = [pad(k, r, k in (0, 3, 6, 8)) for k, (_, _, r) in enumerate(PADS)]; out += several("Pads", pads, "Pads on the pond, some with a flower on them.") + ["    /// <summary>Where each lies.</summary>", f"    public static readonly (int X, int Y)[] PadsAt = [{', '.join('(%d, %d)' % (x - X0 * 16, y - Y0 * 16) for x, y, _ in PADS)}];", ""]
+    for name, i, note in (("Windows", 3, "The windows of the house, lit from within: what of its walls shines out of an evening"), ("Sunny", 4, "What of its walls the day falls on within, through those windows")):
+        rows = [(r[i], r[1], r[2]) for r in p.home.rows if r[i] is not None and r[i].on.any()]; out += several(name, [q for q, _, _ in rows], f"{note}.") + ["    /// <summary>Where each is, and its base line.</summary>", f"    public static readonly (int X, int Y)[] {name}At = [{', '.join('(%d, %d)' % (round(m) - X0 * 16, round(f) - Y0 * 16) for _, m, f in rows)}];", ""]
+    out += picture("Bathes", without(BG.BATH), note="The explorer in the hot spring, up to the shoulders, a towel on their head.")
     while out[-1] == "": out.pop()
     open("src/Game.Client/Art/GroveDrawings.g.cs", "w", newline="\n").write("\n".join(out + ["}", ""]))
 
