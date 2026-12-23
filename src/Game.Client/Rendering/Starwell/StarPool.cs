@@ -13,6 +13,7 @@
 using System.Numerics;
 using Engine;
 using Engine.Graphics;
+using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
 using Game.Worlds;
@@ -83,7 +84,7 @@ public sealed partial class StarPool
         if (rowsMade == High / TS)
         {
             LayLights(band);
-            MakeSurface();
+            sheet = new DeepWater(Wide, High, (x, y) => water[y * Cell * Wide + x * Cell] && water[(y * Cell + 1) * Wide + x * Cell + 1]);
             band = null;
             Under.Edit().Clear();
             return;

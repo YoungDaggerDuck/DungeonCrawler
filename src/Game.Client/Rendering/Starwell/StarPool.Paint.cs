@@ -190,7 +190,9 @@ public sealed partial class StarPool
     void Heights()
     {
         const float a0 = -0.0234375f, a1 = 0.8671875f, a2 = 0.2265625f, a3 = -0.0703125f;
-        int w = cellsWide, y0 = ay / Cell - 2, y1 = by / Cell + 2, x0 = ax / Cell - 1, x1 = bx / Cell + 1;
+        const int Round = DeepWater.Round;
+        float[] now = sheet!.Heights;
+        int w = sheet.CellsWide, cellsHigh = sheet.CellsHigh, y0 = ay / Cell - 2, y1 = by / Cell + 2, x0 = ax / Cell - 1, x1 = bx / Cell + 1;
         for (int y = Math.Max(-Round + 2, y0); y <= Math.Min(cellsHigh - Round - 3, y1); y++)
         {
             int row = (y + Round) * w + Round, to = (y + 3) * Wide;

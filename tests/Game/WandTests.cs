@@ -157,7 +157,7 @@ public static class WandTests
                         Rgba c = picture.GetPixel(x, y);
                         if (c.A == 0) continue;
                         shown++;
-                        Check.That(c.A == 255 && Math.Max(c.R, Math.Max(c.G, c.B)) > 25, "Every pixel is wholly there, and none is near black.");
+                        Check.That((c.A == 255 || row.Length == WandArt.Rings) && Math.Max(c.R, Math.Max(c.G, c.B)) > 25, "Every pixel is wholly there but in a puddle, which lies on the ground, and none is near black.");
                         sheet.SetPixel(left + x, top + y, c);
                     }
                 Check.That(shown > 4, "There is something in each picture.");

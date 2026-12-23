@@ -1,4 +1,4 @@
-// What the two wands throw, as a frame shows it (decision 0124; Scene.cs is the hub): a seed and a small whale on their way through the air, the flower that opens where the one falls, and the ring of water and the
+// What the two wands throw, as a frame shows it (decision 0124; Scene.cs is the hub): a seed and a small whale on their way through the air, the flower that opens where the one falls, and the puddle and the
 // drops where the other does. Where each came down is told by Flight as it happens; the pictures after it go by the game's clock. Nothing here decides anything.
 
 using Engine;
@@ -19,8 +19,8 @@ public sealed partial class Scene
         public double At;
     }
 
-    /// <summary>How long a flower stands open after its seed has fallen: as long as it holds what it hit. And how long its opening, its coming apart and a ring of water take.</summary>
-    const double FlowerStands = 1.2, FlowerOpens = 0.22, FlowerGoes = 0.40, RingRuns = 2.4;
+    /// <summary>How long a flower stands open after its seed has fallen: as long as it holds what it hit. And how long its opening, its coming apart and a puddle take.</summary>
+    const double FlowerStands = 1.2, FlowerOpens = 0.22, FlowerGoes = 0.40, RingRuns = 1.8;
 
     readonly Landed[] landed = new Landed[24];
     int nextLanded;
@@ -59,6 +59,7 @@ public sealed partial class Scene
 
     void AddSplashes(GameSession session, double between)
     {
+        Temple.OnGround.Clear();
         double clock = session.Clock + between * GameSession.Tick;
         for (int i = 0; i < landed.Length; i++)
         {
@@ -71,8 +72,9 @@ public sealed partial class Scene
             PixelCanvas picture = flower
                 ? art.Flower(t < FlowerOpens ? (int)(t / FlowerOpens * WandArt.Opening) : t < FlowerStands ? WandArt.Opening - 1 : WandArt.Opening + Math.Min(WandArt.Closing - 1, (int)((t - FlowerStands) / FlowerGoes * WandArt.Closing)))
                 : art.WaterRing(Math.Min(WandArt.Rings - 1, (int)(t / RingRuns * WandArt.Rings)));
-            // It lies on the ground: everything that stands on it, from its far edge on, is before it.
-            Movers.Add(new Mover { Picture = picture, Glow = picture, OriginX = picture.Width / 2, OriginY = picture.Height / 2, X = x, Y = y, Depth = y - picture.Height / 2.0, Order = 1, Id = i });
+            // It lies on the ground: everything that stands on it, from its far edge on, is before it. A puddle is thin, and the ground shows through it.
+            if (!flower) Temple.OnGround.Add(new TempleView.Laid(picture, x, y));
+            else Movers.Add(new Mover { Picture = picture, Glow = picture, OriginX = picture.Width / 2, OriginY = picture.Height / 2, X = x, Y = y, Depth = y - picture.Height / 2.0, Order = 1, Id = i });
             double left = flower ? Math.Min(1, (lasts - t) / FlowerGoes) : 1 - t / lasts;
             Lights.Add(new MovingLight { X = x, Y = y, Reach = flower ? 4.2 : 3.4, Colour = flower ? BloomLight : CalfLight, Strength = 0.85 * left });
         }

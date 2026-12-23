@@ -96,32 +96,63 @@ public static class WandArt
     public static PixelCanvas Twinkle() => Sprites.Sprite(
         ["....b....", "....b....", "....c....", "...bWb...", "bbcWWWcbb", "...bWb...", "....c....", "....b....", "....b...."], new Pal { { 'b', "#4f93b8" }, { 'c', "#a4d8f6" }, { 'W', "#f4ffff" } });
 
-    /// <summary>How many pictures a ring on the ground has.</summary>
-    public const int Rings = 16;
+    /// <summary>How many pictures there are of the water a small whale leaves where it comes down.</summary>
+    public const int Rings = 30;
 
-    static readonly Rgba[] Water = [.. new[] { "#2c5f86", "#4f93b8", "#8fd0e6", "#d4f2fa" }.Select(Rgba.Hex)];
+    static readonly Rgba[] Water = [.. new (string Tone, byte Seen)[] { ("#0c2a58", 168), ("#15508e", 156), ("#2f86c4", 164), ("#6fb8dc", 190), ("#a6dcf0", 235), ("#f4ffff", 255) }.Select(t => Rgba.Hex(t.Tone).WithAlpha(t.Seen))];
 
-    /// <summary>The ring that runs out where the small whale comes down: a thin line that slows as it widens, dims from pale to deep blue, and comes apart in long pieces; and one more, later, inside it.</summary>
-    public static PixelCanvas Ring(int frame)
+    static PixelCanvas[]? puddle;
+
+    /// <summary>
+    /// The water a small whale leaves where it comes down: a puddle that spreads out of the splash, ripples as deep water does (DeepWater), and dries up from its edges. `frame` of Rings, a seventeenth of a second each. All of them are
+    /// painted the first time one is asked for.
+    /// </summary>
+    public static PixelCanvas Ring(int frame) => (puddle ??= Puddle())[frame];
+
+    static PixelCanvas[] Puddle()
     {
-        const int wide = 61, high = 39;
-        double u = (frame + 1.0) / Rings;
-        var picture = new PixelCanvas(wide, high);
-        for (int k = 0; k < 2; k++)
+        const int wide = 64, high = 44;
+        // How far each pixel is from its middle, by its own uneven edge: water to 1.
+        double[] far = new double[wide * high];
+        for (int y = 0; y < high; y++)
+            for (int x = 0; x < wide; x++)
+            {
+                double dx = x + 0.5 - wide / 2, dy = (y + 0.5 - high / 2) / 0.66, a = Math.Atan2(dy, dx);
+                far[y * wide + x] = Math.Sqrt(dx * dx + dy * dy) / (22 + 2.2 * Math.Sin(a * 3 + 0.7) + 1.6 * Math.Sin(a * 5 + 2.1) + 0.8 * Math.Sin(a * 9));
+            }
+        var sheet = new DeepWater(wide, high, (x, y) => far[y * 2 * wide + x * 2] < 1);
+        sheet.Press(wide / 2, high / 2, 1.9, 6);
+        var frames = new PixelCanvas[Rings];
+        int steps = 0;
+        for (int f = 0; f < Rings; f++)
         {
-            double v = (u - 0.22 * k) / (1 - 0.22 * k); // how far on this ring is
-            if (v <= 0) continue;
-            double r0 = 4 + (24 - 7 * k) * (1 - (1 - v) * (1 - v));
+            double u = (f + 0.5) / Rings, reach = u < 0.22 ? 0.35 + 0.65 * Math.Sqrt(u / 0.22) : 1 - 0.86 * Math.Pow((u - 0.22) / 0.78, 2);
+            for (; steps < (f + 1) * 1.8 / Rings * DeepWater.Rate; steps++) sheet.Run();
+            var picture = frames[f] = new PixelCanvas(wide, high);
+            float Cell(int x, int y) => sheet.Heights[(Math.Clamp(y, 0, high / 2 - 1) + DeepWater.Round) * sheet.CellsWide + Math.Clamp(x, 0, wide / 2 - 1) + DeepWater.Round];
+            float Height(int x, int y)
+            {
+                // Between the cells' middles, three parts of its own and one of the next.
+                (int cx, int cy, int sx, int sy) = (x >> 1, y >> 1, (x & 1) == 0 ? -1 : 1, (y & 1) == 0 ? -1 : 1);
+                return 0.5625f * Cell(cx, cy) + 0.1875f * (Cell(cx + sx, cy) + Cell(cx, cy + sy)) + 0.0625f * Cell(cx + sx, cy + sy);
+            }
+            float Lean(int x, int y) => (Height(x, y - 2) - Height(x, y + 2)) * -0.22f + (Height(x - 2, y) - Height(x + 2, y)) * -0.12f;
             for (int y = 0; y < high; y++)
                 for (int x = 0; x < wide; x++)
                 {
-                    double dx = x - wide / 2, dy = (y - high / 2) / 0.62, r = Math.Sqrt(dx * dx + dy * dy), a = Math.Atan2(dy, dx) / (2 * Math.PI);
-                    if (Math.Abs(r - r0) >= 0.75 || Part(a * 3 + 0.17 * Math.Sin(a * 13 + k) + 0.4 * k) > 1.35 - v) continue;
-                    int tone = (v < 0.22 ? 3 : v < 0.5 ? 2 : v < 0.8 ? 1 : 0) - k - (dy > 0 && v > 0.2 ? 1 : 0);
-                    picture.SetPixel(x, y, Water[Math.Max(0, tone)]);
+                    if (far[y * wide + x] >= reach) continue;
+                    bool Wet(int i, int j) => i >= 0 && j >= 0 && i < wide && j < high && far[j * wide + i] < reach;
+                    float lean = Lean(x, y);
+                    bool crest = lean > Lean(x, y + 1) && lean >= Lean(x, y - 1);
+                    int tone = lean < -0.03f ? 0 : lean > 0.03f ? 2 : 1;
+                    if (crest) tone = lean > 0.13f ? 5 : lean > 0.065f ? 4 : lean > 0.028f ? 3 : tone;
+                    // Its far edge is in the shade of the ground, its near one catches the light, here and there.
+                    if (!Wet(x, y - 1)) tone = 0;
+                    else if (!Wet(x, y + 1)) tone = Hash.Below(x >> 1, y, 0xB101, 5) < 2 ? 3 : 2;
+                    picture.SetPixel(x, y, Water[tone]);
                 }
         }
-        return picture;
+        return frames;
     }
 
     /// <summary>How many ways the small whale is drawn, and how many moments of a leap.</summary>

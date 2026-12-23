@@ -88,10 +88,12 @@ public sealed partial class WorldRenderer
         renderer.Z = 0;
     }
 
-    // The square of shade under a hand that hangs over the floor, in pass 2: it says which tile, and closes as the hand falls.
+    // What lies thin on the ground (a puddle, decision 0124); and the square of shade under a hand that hangs over the floor, in pass 2: it says which tile, and closes as the hand falls.
     void DrawShades(in View view)
     {
-        if (Temple is not { Shades.Count: > 0 } temple) return;
+        if (Temple is not { } temple) return;
+        foreach (TempleView.Laid laid in temple.OnGround)
+            renderer.DrawImage(laid.Picture, view.SpeckX(laid.X) - laid.Picture.Width / 2 * view.S, view.SpeckY(laid.Y) - laid.Picture.Height / 2 * view.S, laid.Picture.Width * view.S, laid.Picture.Height * view.S);
         foreach (TempleView.Shade shade in temple.Shades)
             renderer.FillRect(view.SpeckX(shade.X), view.SpeckY(shade.Y), shade.Wide * view.S, shade.High * view.S, Palette.TempleStone[0].WithAlpha((byte)(215 * Math.Clamp(shade.Strength, 0, 1))));
     }
