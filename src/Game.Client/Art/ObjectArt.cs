@@ -315,6 +315,9 @@ public static partial class ObjectArt
         _ when OfHouse(kind) => HousePicture(kind, design),
         _ when OfCamp(kind) => CampPicture(kind, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
+        Tiles.DeepTree => DeepTree(design),
+        Tiles.GoldTree => GoldTree(design),
+        Tiles.Waystone => WaystonePicture(design),
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
@@ -435,6 +438,9 @@ public static partial class ObjectArt
         _ when OfTemple(kind) => TempleDesigns(kind),
         _ when OfHouse(kind) => HouseDesigns(kind),
         _ when OfBeach(kind) => BeachDesigns(kind),
+        Tiles.DeepTree => DeepTrees,
+        Tiles.GoldTree => GoldTrees,
+        Tiles.Waystone => ForestDrawings.Marks.Length,
         _ => 1,
     };
 

@@ -69,7 +69,7 @@ public sealed partial class OpenWater
                 int i = y * Wide + x;
                 if (!water[i])
                 {
-                    (low[i], over[i]) = (look.Surf ? Land(x, y, i, t) : 0, 0);
+                    (low[i], over[i]) = (look.Surf ? Land(x, y, i, t) : banks != null ? banks[i] : 0, 0);
                     continue;
                 }
                 float lean = leans[i], broad = broads[i], out_ = far[i];
@@ -107,13 +107,19 @@ public sealed partial class OpenWater
                 bool crest = lean > 0.045f && ((lean >= leans[i - Wide] && lean > leans[i + Wide]) || (lean >= leans[i - 1] && lean > leans[i + 1] && lean > 0.095f));
                 if (crest && out_ > 2) c = lean > 0.105f ? bright : Vector4.Lerp(c, glint, lean > 0.075f ? 0.75f : lean > 0.058f ? 0.42f : 0.16f);
                 // Its shore: a soft line, and a bright one broken along it, that breathe very slowly.
-                if (rim is { } edge && out_ < 2.2f + 0.7f * MathF.Sin(t * 0.5f + (Left + x) / 26f)) c = Vector4.Lerp(c, edge, 0.5f);
+                if (rim is { } edge && look.Flows > 0)
+                {
+                    // A brook has no foam: a broken line where it runs along its bank.
+                    if (out_ < 1.2f && SkyRough(Left + x, Top + y - (int)(t * 9)) && SkyRough(Left + x + 31, Top + y - (int)(t * 7))) c = Vector4.Lerp(c, edge, 0.6f);
+                }
+                else if (rim is { } line2 && out_ < 2.2f + 0.7f * MathF.Sin(t * 0.5f + (Left + x) / 26f)) c = Vector4.Lerp(c, line2, 0.5f);
                 if (rimLight is { } line && out_ < 1.1f && Rough[((Top + y) & 63) * 64 + ((Left + x) & 63)]) c = line;
                 if (look.Surf)
                 {
                     float whole = 1;
                     Foamed(ref c, ref whole, x, y, i, t);
                 }
+                if (laps != null && laps[i] && SkyRough(Left + x, Top + y - (int)(t * 12))) c = Vector4.Lerp(c, bright, 0.8f);
                 c = Vector4.Clamp(c, Vector4.Zero, new Vector4(255));
                 low[i] = (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | 0xFF000000u;
                 over[i] = self > 0 ? (uint)(c.X * self) | ((uint)(c.Y * self) << 8) | ((uint)(c.Z * self) << 16) | ((uint)(255 * self) << 24) : 0;
@@ -121,6 +127,8 @@ public sealed partial class OpenWater
             }
         Shines = shines;
     }
+
+    static bool SkyRough(int x, int y) => Rough[(y & 63) * 64 + (x & 63)];
 
     static Vector4 Wide4(Rgba c) => new(c.R, c.G, c.B, 0);
 

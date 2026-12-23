@@ -25,20 +25,27 @@ public static class WaterFilmTests
     public static void TheMeadowAndItsPond(Renderer2D renderer) => Round(renderer, "meadow", Tiles.PoolWater, 3);
 
     [GpuTest]
-    public static void TheHiddenBeach(Renderer2D renderer)
+    public static void TheHiddenBeach(Renderer2D renderer) => Walk(renderer, "beach", Tiles.SeaWater, (12, 11, 0), (24, 12, 0), (27, 6, 2), (35, 13, 5));
+
+    [GpuTest]
+    public static void TheForestPath(Renderer2D renderer) => Walk(renderer, "forest", Tiles.BrookWater, (12, 13, 0), (24, 13, 0), (31, 11, 1.5), (34, 10, 0.5), (39, 11, 1), (44, 10, 1));
+
+    // A walk through a place that is one stamp: from the first of some of its tiles to each of the others, and so many seconds at each.
+    static void Walk(Renderer2D renderer, string place, ushort kind, params (int X, int Y, double Seconds)[] legs)
     {
         bool toSend = Environment.GetEnvironmentVariable("SANDBOX_FILM") == "1";
-        string folder = Repo.PathOf("build", "shots", "waters", "beach");
+        string folder = Repo.PathOf("build", "shots", "waters", place);
         if (Directory.Exists(folder)) Directory.Delete(folder, true);
         var art = new ArtLibrary();
         var h = new Hands(NewGame.Start(1), art);
         using var window = new WindowShots(renderer, art, h, folder);
-        h.Say("/go beach").For(1.5);
+        h.Say($"/go {place}").For(1.5);
         for (int i = 0; i < Bag.Hotbar; i++) h.Player.Bag.Put(i, ItemStack.Empty);
         h.RestPointer();
-        Laid beach = h.Session.Generation.Plan!.Landmarks.Everywhere().Where(l => l.Kind == h.Session.Generation.Plan!.Structures.IndexOf("beach")).MinBy(l => Math.Abs(l.X - h.Player.Body.X / TS) + Math.Abs(l.Y - h.Player.Body.Y / TS))!;
+        Plan plan = h.Session.Generation.Plan!;
+        Laid laid = plan.Landmarks.Everywhere().Where(l => l.Kind == plan.Structures.IndexOf(place)).MinBy(l => Math.Abs(l.X - h.Player.Body.X / TS) + Math.Abs(l.Y - h.Player.Body.Y / TS))!;
         int saved = 0, step = toSend ? 2 : 4;
-        void Roll(double seconds, bool shown = true)
+        void Roll(double seconds, bool shown)
         {
             for (int i = 0; i < (int)Math.Round(seconds * 60 / step); i++)
             {
@@ -46,12 +53,13 @@ public static class WaterFilmTests
                 if (shown) window.Save($"{saved++:0000}", pointer: false);
             }
         }
-        void Go(int gx, int gy, bool shown = true)
+        for (int leg = 0; leg < legs.Length; leg++)
         {
-            (gx, gy) = (gx + beach.X, gy + beach.Y);
+            bool shown = leg > 0;
+            (int gx, int gy) = (legs[leg].X + laid.X, legs[leg].Y + laid.Y);
             (int X, int Y) to = (from y in Enumerable.Range(gy - 4, 9) from x in Enumerable.Range(gx - 4, 9) where !Body.Blocked(h.World, x, y) orderby Math.Abs(x - gx) + Math.Abs(y - gy) select (x, y)).First();
             List<(int X, int Y)>? way = Hands.WayTo(h.World, (Num.FloorToInt(h.Player.Body.X / TS), Num.FloorToInt(h.Player.Body.Y / TS)), (x, y) => (x, y) == to);
-            Check.That(way != null, $"There is a way to ({gx - beach.X}, {gy - beach.Y}) of the beach.");
+            Check.That(way != null, $"There is a way to ({legs[leg].X}, {legs[leg].Y}) of the {place}.");
             foreach ((int x, int y) in way!)
                 for (int k = 0; k < 60; k++)
                 {
@@ -62,15 +70,13 @@ public static class WaterFilmTests
                     Roll(step / 60.0, shown);
                 }
             foreach (Keys key in new[] { Keys.W, Keys.A, Keys.S, Keys.D }) h.Up(key);
+            if (leg == 0)
+            {
+                h.For(1);
+                Check.That(h.Playing.Scene.Waters.Any(w => w.Ready && w.Kind == kind), $"The water of the {place} moves within a second of coming near.");
+            }
+            Roll(legs[leg].Seconds, shown);
         }
-        Go(12, 11, shown: false);
-        h.For(1);
-        Check.That(h.Playing.Scene.Waters.Any(w => w.Ready && w.Kind == Tiles.SeaWater), "The sea moves within a second of coming near.");
-        Go(24, 12);
-        Go(27, 6);
-        Roll(2);
-        Go(35, 13);
-        Roll(5);
     }
 
     static void Round(Renderer2D renderer, string place, ushort kind, int seed)

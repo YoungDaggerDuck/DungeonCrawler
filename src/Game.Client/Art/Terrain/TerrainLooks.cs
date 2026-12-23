@@ -168,6 +168,18 @@ public static class TerrainLooks
         [Tiles.SkySilt] = OasisSand(),
         // The hidden beach (decision 0130): the same sand, with more of the sea's in it, and the sea, whose waves run up it (Rendering/Water/OpenWater.Surf.cs).
         [Tiles.BeachSand] = OasisSand() with { Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 } },
+        [Tiles.ForestPath] = TroddenEarth(),
+        [Tiles.BrookWater] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#13354a"), Rgba.Hex("#1a4659"), Rgba.Hex("#245c66"), Rgba.Hex("#35706c")],
+            Edge = Rgba.Hex("#3a2a26"), Shadow = Rgba.Hex("#13354a"), DeepShadow = Rgba.Hex("#0f283d"), Grain = 0, Patches = 0,
+            Water = new WaterLook { Line = Rgba.Hex("#543c30"), Shallow = Rgba.Hex("#35706c"), Deep = Rgba.Hex("#13354a"), DeepFrom = 10, Round = true, RoundReach = 0.9, Living = BrookLiving() },
+        },
+        [Tiles.SteppingStone] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#6c667a"), Rgba.Hex("#8f889a"), Rgba.Hex("#b2abb6"), Rgba.Hex("#d3ccd0")],
+            Edge = Rgba.Hex("#6c667a"), Shadow = Rgba.Hex("#4a4658"), DeepShadow = Rgba.Hex("#3a3648"), Grain = 0, Patches = 0,
+        },
         [Tiles.SeaWater] = new GroundLook
         {
             Tones = [Rgba.Hex("#1f5f7f"), Rgba.Hex("#277691"), Rgba.Hex("#338fa0"), Rgba.Hex("#47a9ad")],
@@ -298,6 +310,46 @@ public static class TerrainLooks
         Bottom = Tiles.SkySilt, Rim = Rgba.Hex("#def0d6"), RimLight = Rgba.Hex("#f6fcea"),
         Glint = Rgba.Hex("#a8ded0"), Bright = Rgba.Hex("#f4fff6"), Sky = Rgba.Hex("#c4e2de"), Mirrors = 0.66f,
         Things = SpringClear().Things, Weed = [Rgba.Hex("#1f4a40"), Rgba.Hex("#2c6350"), Rgba.Hex("#3f7f5a"), Rgba.Hex("#5b9a62")], FishOneTo = 12,
+    };
+
+    // The forest's path and its brook (decision 0131, tools/mockups/forest.py): trodden earth with leaves on it, and dark water in banks of earth, clear at its sides, that runs.
+    static GroundLook TroddenEarth() => new()
+    {
+        Tones = [Palette.Soil[1], Palette.Soil[2], Palette.Soil[3], Palette.Soil[4]],
+        Edge = Palette.Soil[1], Shadow = Rgba.Hex("#45302a"), DeepShadow = Rgba.Hex("#342420"),
+        Tile = new TileLook
+        {
+            Style = TileStyle.Soil, Salt = 0x6A5C, Lies = 0, Designs = 4, Ramp = Palette.Soil, Rows = TileLook.EarthRows(GrassRows, 0x6A5C),
+            Details = PathThings, DetailsOneIn = 2,
+        },
+        Patches = 0,
+    };
+
+    // Leaves, green ones and gold, and small stones.
+    static TileDetail[] PathThings =>
+    [
+        new() { Name = "leaves", Colours = PathColours, Rows = [".gg....", "ghi....", ".hi..j.", "....jkl", ".....l."] },
+        new() { Name = "leaves", Colours = PathColours, Rows = ["...jj..", "gh.klm.", ".i..m..", "......g", ".....hi"] },
+        new() { Name = "leaves", Colours = PathColours, Rows = [".j...", "jkl..", ".lm..", "...gg", "..ghi"] },
+        new() { Name = "leaf", Colours = PathColours, Rows = [".gg.", "ghhi", ".hi."] },
+        new() { Name = "leaf", Colours = PathColours, Rows = [".jj.", "jkkl", ".lm."] },
+        new() { Name = "stones", Colours = PathColours, Rows = [".ab...", "abcd..", ".cd.ab", "....cd"] },
+    ];
+
+    static Dictionary<char, Rgba> PathColours => new()
+    {
+        ['a'] = Rgba.Hex("#dcd2c6"), ['b'] = Rgba.Hex("#aba098"), ['c'] = Rgba.Hex("#857a78"), ['d'] = Rgba.Hex("#4a3630"),
+        ['g'] = Rgba.Hex("#7fae4a"), ['h'] = Rgba.Hex("#527c38"), ['i'] = Rgba.Hex("#33502c"),
+        ['j'] = Rgba.Hex("#f0b648"), ['k'] = Rgba.Hex("#d8842e"), ['l'] = Rgba.Hex("#a8541f"), ['m'] = Rgba.Hex("#5a3222"),
+    };
+
+    static LivingLook BrookLiving() => new()
+    {
+        Tints = [Rgba.Hex("#4f7f6c"), Rgba.Hex("#35706c"), Rgba.Hex("#245c66"), Rgba.Hex("#1a4659"), Rgba.Hex("#13354a"), Rgba.Hex("#0f283d")],
+        Bottom = Tiles.ForestPath, Deepest = 17, Show = 0.30f, Flows = 15,
+        Banks = [Rgba.Hex("#241a1c"), Rgba.Hex("#3a2a26"), Rgba.Hex("#543c30"), Rgba.Hex("#74553e"), Rgba.Hex("#94704e")],
+        Rim = Rgba.Hex("#96c2be"), Glint = Rgba.Hex("#78b0bc"), Bright = Rgba.Hex("#e2f6f6"), Sky = Rgba.Hex("#96c4be"), Mirrors = 0.62f,
+        Things = [new() { Name = "stones", Colours = PathColours, Rows = [".ab...", "abcd..", ".cd.ab", "....cd"] }], ThingsOneIn = 2,
     };
 
     // The sea of the hidden beach (tools/mockups/cove.py).

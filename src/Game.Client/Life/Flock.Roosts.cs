@@ -20,7 +20,7 @@ public sealed partial class Flock
     /// <summary>The trees near the player now.</summary>
     public IReadOnlyList<Roost> Trees => trees;
 
-    static bool Roosting(ushort kind) => kind == Tiles.LeafTree || kind == Tiles.Birch;
+    static bool Roosting(ushort kind) => kind is Tiles.LeafTree or Tiles.Birch or Tiles.DeepTree or Tiles.GoldTree;
 
     void Look(World world)
     {

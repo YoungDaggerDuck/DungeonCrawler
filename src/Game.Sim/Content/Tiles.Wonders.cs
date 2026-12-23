@@ -62,6 +62,14 @@ public static partial class Tiles
     public const ushort WhaleBone = 186;
     public const ushort ShoreRock = 187;
 
+    // The forest path (decision 0131): trodden earth, a brook, and stones to step over it on; trees of the broadleaf's shape, deep green and gold; and the keepers' waystones, which light as somebody comes by.
+    public const ushort ForestPath = 188;
+    public const ushort BrookWater = 189;
+    public const ushort SteppingStone = 190;
+    public const ushort DeepTree = 191;
+    public const ushort GoldTree = 192;
+    public const ushort Waystone = 193;
+
     // A mural: it shines once its room is awake, in the room's own colour (TempleView.Source).
     static TileKind Mural(ushort id, string name, string title, Rgba light) => new()
     {
@@ -108,6 +116,12 @@ public static partial class Tiles
         new() { Id = WhaleRib, Name = "whale-rib", Title = "Whale's rib", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
         new() { Id = WhaleBone, Name = "whale-bone", Title = "Whale's back", Layer = TileLayer.Object, Family = "stone", Flat = true },
         new() { Id = ShoreRock, Name = "shore-rock", Title = "Rock", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 400, Threshold = 60, Drops = "stone", DropCount = 2, DropsUpTo = 4 },
+        new() { Id = ForestPath, Name = "forest-path", Title = "Trodden earth", Layer = TileLayer.Ground, Family = "earth", Sky = true, Rank = 6 },
+        new() { Id = BrookWater, Name = "brook-water", Title = "Brook", Layer = TileLayer.Ground, Family = "water", Edge = true, Sky = true, Rank = 3 },
+        new() { Id = SteppingStone, Name = "stepping-stone", Title = "Stepping stone", Layer = TileLayer.Ground, Family = "stone", Sky = true, Rank = 3 },
+        new() { Id = DeepTree, Name = "deep-tree", Title = "Leaf tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = GoldTree, Name = "gold-tree", Title = "Golden tree", Layer = TileLayer.Object, Family = "bough", Blocks = true, Health = TreeHealth, Threshold = TreeThreshold, Drops = "wood", DropCount = 4, DropsUpTo = 6, Leaves = "tree-stump" },
+        new() { Id = Waystone, Name = "waystone", Title = "Waystone", Layer = TileLayer.Object, Family = "stone", Blocks = true },
     ];
 
     /// <summary>True for a ground of the keepers' house that is laid of the temple's slabs.</summary>

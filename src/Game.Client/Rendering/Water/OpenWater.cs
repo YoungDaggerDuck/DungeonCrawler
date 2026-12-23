@@ -170,6 +170,7 @@ public sealed partial class OpenWater
         {
             if (look.Surf) Coast();
             else Fathom();
+            if (look.Banks.Length > 0) Bank();
             return;
         }
         int row = step - TilesHigh - 1;
@@ -180,9 +181,45 @@ public sealed partial class OpenWater
         }
         Under.Edit().Clear();
         Stand();
-        Surface = new WaterSurface(Left, Top, Wide, High, water);
+        Surface = new WaterSurface(Left, Top, Wide, High, water) { Flows = look.Flows };
         Stock();
     }
+
+    // A brook's banks: earth for a few pixels in from its shore, light along its outer edge and dark at the water, and then the water.
+    void Bank()
+    {
+        banks = new uint[Wide * High];
+        for (int i = 0; i < far.Length; i++)
+        {
+            int x = Left + i % Wide, y = Top + i / Wide;
+            if (!water[i])
+            {
+                banks[i] = Beside(x, y);
+                continue;
+            }
+            float broad = 4.2f + 2.4f * (float)(Field(x, y, 7, 9) - 0.5), most = far[i];
+            far[i] = Math.Max(0, most - broad);
+            if (most >= broad) continue;
+            water[i] = false;
+            double tone = 2.2 + 1.8 * (Field(x, y, 5, 3) - 0.5) + (most < 1.6f ? 1.1 : most > broad - 1.4f ? -1.5 : 0);
+            banks[i] = TerrainPainter.LandingAt(world, x, y) is var stands and not 0 ? stands : look.Banks[Math.Clamp((int)Math.Round(tone), 0, look.Banks.Length - 1)].Packed;
+        }
+    }
+
+    // A corner of a tile of its own that its shore rounds off: what lies beside it there, so that the bank is all there is of an edge.
+    uint Beside(int x, int y)
+    {
+        int tx = Engine.Num.FloorDiv(x, TS), ty = Engine.Num.FloorDiv(y, TS);
+        if (TerrainPainter.WaterUnder(world.GetTile(TileLayer.Ground, tx, ty)) != Kind || world.IsWall(tx, ty)) return 0;
+        foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(x - tx * TS < TS / 2 ? -1 : 1, 0), (0, y - ty * TS < TS / 2 ? -1 : 1)])
+        {
+            ushort ground = world.GetTile(TileLayer.Ground, tx + dx, ty + dy);
+            if (ground != Tiles.None && !world.IsWall(tx + dx, ty + dy) && TerrainPainter.WaterUnder(ground) != Kind && TerrainLooks.Ground(ground).Tile is { } tile) return tile.At(x, y);
+        }
+        return 0;
+    }
+
+    uint[]? banks;
 
     // How far every pixel lies from the shore: a chamfer, two passes.
     void Fathom()
@@ -257,10 +294,18 @@ public sealed partial class OpenWater
             }
     }
 
+    bool[]? laps;
+
     // Where a landing stands in it there is no water, though it is as deep there as round it: its shore is the land's.
     void Stand()
     {
         for (int i = 0; i < water.Length; i++) water[i] = water[i] && TerrainPainter.LandingAt(world, Left + i % Wide, Top + i / Wide) == 0;
+        // Where it runs, it breaks against what stands in it: along a pixel or two round every stone, and longest after it.
+        if (look.Flows <= 0) return;
+        laps = new bool[Wide * High];
+        for (int i = 3 * Wide + 3; i < water.Length - Wide - 3; i++)
+            if (water[i]) laps[i] = InIt(i - 1) || InIt(i + 1) || InIt(i - Wide) || InIt(i - 2 * Wide) || InIt(i + Wide) || InIt(i - 2) || InIt(i + 2);
+        bool InIt(int k) => !water[k] && TerrainPainter.LandingAt(world, Left + k % Wide, Top + k / Wide) != 0;
     }
 
     // The land a sea runs up over.

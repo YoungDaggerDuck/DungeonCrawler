@@ -254,7 +254,7 @@ public static partial class Structures
                     new() { Letter = 'F', On = 'a', OneIn = 5, Most = 10, Apart = 2, Near = "uB54T", Within = 2, Off = "w", Clear = 1 },
                     new() { Letter = 'i', On = 'a', Least = 4, Most = 6, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Off = "uBw", Clear = 1 },
                     new() { Letter = 'M', On = 'a', OneIn = 8, Most = 3, Near = "54T", Within = 1 },
-                    new() { Letter = 'q', On = 'a', OneIn = 4, Most = 5, Where = RingWhere.AtWater },
+                    new() { Letter = 'q', On = 'a', OneIn = 4, Most = 5, Apart = 2, Where = RingWhere.AtWater },
                     new() { Letter = 's', On = 'a', OneIn = 4, Most = 4, Near = "z", Within = 1 },
                     // The pool's own: a few stones at its bank, and pads where water is on every side.
                     new() { Letter = 's', On = 'a', OneIn = 5, Most = 4, Where = RingWhere.AtWater },
@@ -355,7 +355,7 @@ public static partial class Structures
                     // (The owner, 20 December: "Remove the shrubs though"; then, 23 December, "less bare", with the plants drawn again,
                     // decision 0127.) Reeds at the water in a clump or two; dwarf palms in the palms' shade; agaves and dry grass out on
                     // the sand, in groups, with open sand between.
-                    new() { Letter = 'q', On = 'n', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 3, Spread = 2, GroupsApart = 6, Near = "w", Within = 1 },
+                    new() { Letter = 'q', On = 'n', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 3, Spread = 2, Apart = 2, GroupsApart = 6, Near = "w", Within = 1 },
                     new() { Letter = 'D', On = 'n', Least = 3, Most = 5, Apart = 3, Near = "x", Within = 2, Off = "wq", Clear = 1 },
                     new() { Letter = 'A', On = 'n', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 2, GroupsApart = 7, Off = "wxD", Clear = 2 },
                     new() { Letter = 'E', On = 'n', Least = 5, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 5, Off = "w", Clear = 2 },
@@ -391,6 +391,7 @@ public static partial class Structures
         Starwell(),
         Keepers(),
         Beach(),
+        Forest(),
     ];
 
     /// <summary>The key places (decision 0054): two gates out of the first area, at least 120 degrees apart.</summary>

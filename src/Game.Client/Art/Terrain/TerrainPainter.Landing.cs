@@ -16,9 +16,21 @@ public static partial class TerrainPainter
     static readonly Rgba[] Planks = [Rgba.Hex("#3c2622"), Rgba.Hex("#5a3a2c"), Rgba.Hex("#7c5236"), Rgba.Hex("#9a6a42"), Rgba.Hex("#b58250"), Rgba.Hex("#cd9c64"), Rgba.Hex("#e2b880")];
 
     /// <summary>The water a ground stands in, or the ground itself.</summary>
-    public static ushort WaterUnder(ushort ground) => ground == Tiles.Landing ? Tiles.SpringWater : ground;
+    public static ushort WaterUnder(ushort ground) => ground == Tiles.Landing ? Tiles.SpringWater : ground == Tiles.SteppingStone ? Tiles.BrookWater : ground;
 
     static bool IsLanding(World world, int tx, int ty) => world.GetTile(TileLayer.Ground, tx, ty) == Tiles.Landing;
+
+    static bool Stands(World world, int tx, int ty) => world.GetTile(TileLayer.Ground, tx, ty) is Tiles.Landing or Tiles.SteppingStone;
+
+    // A stone to step on (decision 0131): over its own tile of the brook, and a little of the next to the south.
+    static uint StoneAt(World world, int tx, int ty, int x, int y)
+    {
+        if (y < 4 && world.GetTile(TileLayer.Ground, tx, ty - 1) == Tiles.SteppingStone && Stepping(tx, ty - 1).GetPixel(x, y + TS) is { A: > 0 } low) return Pack(low);
+        return world.GetTile(TileLayer.Ground, tx, ty) == Tiles.SteppingStone && Stepping(tx, ty).GetPixel(x, y) is { A: > 0 } c ? Pack(c) : 0;
+    }
+
+    static readonly Lazy<PixelCanvas[]> steps = new(() => [.. ForestDrawings.Steps.Select(d => d.Colour())]);
+    static PixelCanvas Stepping(int tx, int ty) => steps.Value[(tx + 2 * ty) & 3];
 
     /// <summary>What a landing shows at a pixel of the world: its boards, or its near edge; 0 where there is none of it.</summary>
     public static uint LandingAt(World world, int wx, int wy)
@@ -26,6 +38,7 @@ public static partial class TerrainPainter
         int tx = Num.FloorDiv(wx, TS), ty = Num.FloorDiv(wy, TS), x = wx - tx * TS, y = wy - ty * TS;
         if (!IsLanding(world, tx, ty))
         {
+            if (StoneAt(world, tx, ty, x, y) is var stone and not 0) return stone;
             if (y >= LandingThick || !IsLanding(world, tx, ty - 1)) return 0;
             return Pack(Planks[x % 16 < 3 ? 1 : y == 0 ? 2 : 1]);
         }
@@ -51,7 +64,7 @@ public static partial class TerrainPainter
         for (int ty = ty0; ty <= ty1; ty++)
             for (int tx = tx0; tx <= tx1; tx++)
             {
-                if (!IsLanding(world, tx, ty) && (!IsLanding(world, tx, ty - 1) || world.IsWall(tx, ty))) continue;
+                if (!Stands(world, tx, ty) && (!Stands(world, tx, ty - 1) || world.IsWall(tx, ty))) continue;
                 Span<uint> pixels = into.Edit();
                 for (int y = 0; y < TS; y++)
                     for (int x = 0; x < TS; x++)

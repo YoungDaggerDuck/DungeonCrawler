@@ -33,6 +33,10 @@ public sealed record LivingLook
     /// <summary>True for a sea: long waves come in over it, run up the land north of it, about a tile, and back (OpenWater.Surf.cs).</summary>
     public bool Surf { get; init; }
 
+    /// <summary>For a brook: how fast its waves are carried south, in pixels a second; and the earth of its banks, dark to light, a few pixels in from its shore.</summary>
+    public float Flows { get; init; }
+    public Rgba[] Banks { get; init; } = [];
+
     /// <summary>One fish to so many tiles of it. 0 for none.</summary>
     public int FishOneTo { get; init; }
 }

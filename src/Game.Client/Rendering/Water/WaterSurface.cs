@@ -44,6 +44,9 @@ public sealed class WaterSurface
         (Leans, Broads, Aside, Along) = (new float[wide * high], new float[wide * high], new sbyte[wide * high], new sbyte[wide * high]);
     }
 
+    /// <summary>For a brook: how fast its small waves are carried south, in pixels a second.</summary>
+    public float Flows { get; init; }
+
     /// <summary>Goes up each time it has moved, and so is to be painted again.</summary>
     public int Moment { get; private set; }
 
@@ -127,7 +130,7 @@ public sealed class WaterSurface
     void Slopes(int ax, int ay, int bx, int by, float t, float lampX, float lampY, float lamp)
     {
         // Two sheets of the chop, each on its own way.
-        int ox1 = (int)MathF.Floor(t * 5.1f), oy1 = (int)MathF.Floor(t * 2.3f), ox2 = (int)MathF.Floor(-t * 3.7f), oy2 = (int)MathF.Floor(t * 3.1f);
+        int ox1 = (int)MathF.Floor(t * 5.1f), oy1 = (int)MathF.Floor(t * (2.3f - Flows)), ox2 = (int)MathF.Floor(-t * 3.7f), oy2 = (int)MathF.Floor(t * (3.1f - Flows * 0.75f));
         const int mask = DeepWater.Sheet - 1;
         for (int y = ay; y < by; y++)
             for (int x = ax; x < bx; x++)

@@ -147,6 +147,16 @@ public static class Biomes
             Name = "beach", Title = "Hidden beach", Zone = "", Song = "daylight",
             Felt = new() { Counts = [("beach-sand", 1), ("sea-water", 1)], AtLeast = 4, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["beach-sand", "sky-grass"] },
         },
+        // The forest path (decision 0131): its grass is the meadow's, and it is told from one by its own trees, its path and its brook.
+        new()
+        {
+            Name = "forest", Title = "Forest path", Zone = "", Song = "daylight",
+            Felt = new()
+            {
+                Counts = [("forest-path", 1), ("brook-water", 1), ("stepping-stone", 1), ("deep-tree", 4), ("gold-tree", 4), ("waystone", 4)], AtLeast = 4, Rank = 6, Over = FeltOver.Near, Reach = 8,
+                Underfoot = ["forest-path", "stepping-stone", "sky-grass", "sky-dark-grass"],
+            },
+        },
         // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
         new()
         {

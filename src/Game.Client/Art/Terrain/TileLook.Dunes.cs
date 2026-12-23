@@ -23,7 +23,7 @@ public sealed partial record TileLook
     uint Dune(int wx, int wy)
     {
         duneTones ??= [.. Ramp.Select(c => c.Packed), .. Ramp.Select(c => Rosy(c).Packed)];
-        return duneTones[(dunes ??= PaintDunes())[(wy & (DuneSheet - 1)) * DuneSheet + (wx & (DuneSheet - 1))]];
+        return duneTones[(dunes ??= Style == TileStyle.Soil ? PaintSoil() : PaintDunes())[(wy & (DuneSheet - 1)) * DuneSheet + (wx & (DuneSheet - 1))]];
     }
 
     static Rgba Rosy(Rgba c) => new((byte)((c.R * 68 + Rose.R * 32) / 100), (byte)((c.G * 68 + Rose.G * 32) / 100), (byte)((c.B * 68 + Rose.B * 32) / 100));
@@ -61,6 +61,25 @@ public sealed partial record TileLook
                 int tone = fleck < 4 ? most : fleck > 996 ? 1 : Math.Clamp((int)Math.Round(t), 1, most - 1);
                 bool rosy = fleck is >= 4 and <= 996 && wave < -0.2 && there * Smooth(0.45, 0.70, Wrapped(x, y, 6, 0xD08)) > 0.35;
                 sheet[y * DuneSheet + x] = (byte)(rosy ? tone + Ramp.Length : tone);
+            }
+        return sheet;
+    }
+
+    // Trodden earth (tools/mockups/lively.py, `soil`): broad light and dark, lumps of it lit along their upper edge and dark along their lower, and a bright grain here and there.
+    byte[] PaintSoil()
+    {
+        var sheet = new byte[DuneSheet * DuneSheet];
+        int most = Ramp.Length - 1;
+        double Lump(int x, int y) => Wrapped(x, y * 1.375, 2, 0xD11);
+        for (int y = 0; y < DuneSheet; y++)
+            for (int x = 0; x < DuneSheet; x++)
+            {
+                double t = 3.3 + 2.4 * (0.6 * Wrapped(x, y, 5, 0xD12) + 0.4 * Wrapped(x, y * 1.375, 4, 0xD13) - 0.5) + 1.3 * (Wrapped(x, y * 1.375, 3, 0xD14) - 0.5);
+                bool lump = Lump(x, y) > 0.72, under = Lump(x, y + 1) > 0.72;
+                if (lump && !under) t -= 0.9;
+                else if (!lump && under) t += 0.9;
+                int fleck = Hash.Below(x, y, Salt + 0xD17, 1000);
+                sheet[y * DuneSheet + x] = (byte)(fleck < 5 ? most : fleck > 994 ? 1 : Math.Clamp((int)Math.Round(t), 1, most - 1));
             }
         return sheet;
     }
