@@ -19,6 +19,8 @@ BROOK = ramp("#4f7f6c", "#35706c", "#245c66", "#1a4659", "#13354a", "#0f283d")
 BANK = ramp("#241a1c", "#3a2a26", "#543c30", "#74553e", "#94704e")
 FLAT = ramp("#4a4658", "#6c667a", "#8f889a", "#b2abb6", "#d3ccd0", "#eee8e4")
 EACH = 13.0
+OTHER = None        # what stands for the trees, if not the owner's: a function of (k, x, y, kind) that gives a sheet (blossoms.py plants its own)
+FALL = None         # and the colours of what falls from them
 
 
 class Forest(Place):
@@ -70,6 +72,7 @@ class Forest(Place):
         logs = [i for i in self.items]; self.items = [i for i in logs if not self.water_[min(i[4], self.H - 1), i[3]]]
         for k, (x, y, kind) in enumerate(put): V.shade(img, x + 10, y + 5, 40, k, tone=(0.50, 0.60, 0.62), flat=0.58)
         for k, (x, y, kind) in enumerate(put):
+            if OTHER is not None: self.put(OTHER(k, x, y, kind), x / 16, y / 16, shade=False); continue
             rgb, on, patch, ox, oy = kinds[0 if kind == 0 else 1]; q = rgb.copy(); leaf = on & (rgb[..., 1] > rgb[..., 0] * 0.92)
             if kind == 2: l = rgb @ np.array([0.3, 0.6, 0.1]); lo, hi = np.percentile(l[leaf], (4, 97)); q[leaf] = V.pick(GOLD, 0.5 + 4.6 * np.clip((l - lo) / (hi - lo), 0, 1))[leaf]
             else: g = 0.88 + 0.22 * h(k, 2); q[leaf] = (rgb * np.array([g * (0.86 + 0.2 * h(k, 3)), g, g * 1.02]))[leaf]
@@ -142,7 +145,7 @@ class Forest(Place):
             for k, (a, b, wd) in enumerate(((262, 292, 22), (408, 322, 34), (596, 262, 26), (706, 300, 24), (150, 300, 20))): shaft(v, a, b, wd, 230, (78, 74, 40), 0.42 + 0.10 * np.sin(t * 0.5 + k), 0.36, k)
             motes(v, 80, 4, (x0, y0, x0 + w, y0 + high), (222, 255, 140), 5, 8, 0.8, big=0.18)
             for k in range(12):                                                                                # leaves that fall, gold ones under the gold trees
-                u = (t * 0.10 + h(k, 1, 9)) % 1; X, Y = 260 + h(k, 2, 9) * 420 + 16 * np.sin(u * 14 + k), 130 + 200 * u; c = (((236, 176, 62), (206, 128, 46)) if 340 < X < 520 else ((150, 176, 60), (112, 160, 62)))[k % 2]
+                u = (t * 0.10 + h(k, 1, 9)) % 1; X, Y = 260 + h(k, 2, 9) * 420 + 16 * np.sin(u * 14 + k), 130 + 200 * u; c = FALL[k % len(FALL)] if FALL else (((236, 176, 62), (206, 128, 46)) if 340 < X < 520 else ((150, 176, 60), (112, 160, 62)))[k % 2]
                 for dx, dy in (((0, 0), (1, 0), (2, -1)), ((0, 0), (1, 0)), ((0, 0), (0, 1), (1, 1)))[int(u * 30 + k) % 3]:
                     i, j = int(X) + dx - v.x0, int(Y) + dy - v.y0
                     if 0 <= i < v.W and 0 <= j < v.H: v.out[j, i] = np.asarray(c, np.float32)
