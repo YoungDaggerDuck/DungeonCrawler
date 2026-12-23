@@ -228,6 +228,70 @@ def wayfinder(xx, yy, cx, cy, R=70.0, turn=-0.9, awake=None, aim=None, t=0.0, po
     return out, on, glow
 
 
+PETALS = [(k * 30 - 90, "root" if abs((k + 6) % 12 - 6) <= 1 else "seed" if k == 6 else "sun" if k < 6 else "leaf") for k in range(12)]                          # each great petal's bearing, and the room it is of
+
+
+def bloomfloor(xx, yy, cx, cy, R=70.0, awake=None, open_=0.0, t=0.0, power=0.0):
+    """
+    The heart of the house: a flower nine tiles across, laid flat in the floor of its hall. Twelve great petals: four of them the garden's, four the sun's, three the water's, and a pale one
+    toward the door that is nobody's. A room that wakes lights its own, one after another. In the middle eight blades of stone lie shut over a round hole; when every petal is lit they
+    draw aside (`open_`), flat as they lie, and there is light under them. Gives the picture, where it is, and how strongly it shines.
+    """
+    awake = awake or {}
+    X, Y = xx - cx, yy - cy
+    r, a = np.hypot(X, Y), np.arctan2(Y, X)
+    out, on, glow = np.zeros((*xx.shape, 3), np.float32), r < R, np.zeros(xx.shape, np.float32)
+    def put(m, tones, t_, shines=0.0):
+        out[m] = np.asarray(tones, np.float32)[np.clip(np.round(np.broadcast_to(t_, m.shape)[m]), 0, len(tones) - 1).astype(int)]
+        glow[m] = np.broadcast_to(shines, m.shape)[m]
+    up = -(X + Y)
+    whole = float(np.clip(sum(awake.get(k, 0) for k in ("leaf", "sun", "root")) - 2, 0, 1))
+    put(on, LAV, 4.2 - (specks(xx, yy, 13) > 0.97) * 1.0)
+    put(r >= R - 1, LAV, 1.0); put((r >= R - 2.4) & (r < R - 1), LAV, np.where(up > 0, 6.4, 5.0))
+    for e in (R - 6, ): put((r >= e) & (r < e + 1.4), GOLD, np.where(up > 0, 4.6, 3.0))
+    put((r >= R - 7) & (r < R - 6), LAV, 0.8)
+    ground = r < R - 7
+    cell = np.floor(xx / 4).astype(int), np.floor(yy / 4).astype(int); chance = specks(cell[0], cell[1], 31); joint = (xx % 4 == 3) | (yy % 4 == 3)
+    put(ground, NIGHT, 1.3 + (chance - 0.5) * 1.0); put(ground & joint, NIGHT, 0.6)
+    TINTS = {"leaf": JADE, "sun": GOLD, "root": SKY, "seed": PALE}
+    # behind the great petals, between every two, a narrow one of dark glaze with a gold rib
+    for k in range(12):
+        b = np.deg2rad(k * 30 - 75); u, w = X * np.cos(b) + Y * np.sin(b), np.abs(-X * np.sin(b) + Y * np.cos(b))
+        m = ground & (u > 18) & (w < 6.0 * np.sin(np.clip((u - 18) / 43, 0, 1) * np.pi) ** 0.8); put(m, NIGHT, 2.9 + (chance - 0.5) * 0.9 - 0.7 * (w > 4)); put(m & joint, NIGHT, 1.6)
+        put(m & (w < 0.8) & (u < 52), GOLD, 2.6 + 1.6 * whole, 0.6 * whole)
+    order = {}
+    for k, (deg, who) in enumerate(PETALS):
+        n = order.get(who, 0); order[who] = n + 1
+        lit = float(np.clip(awake.get(who, 0) * 4 - n, 0, 1)) if who != "seed" else whole
+        T = TINTS[who]; b = np.deg2rad(deg); u, w = X * np.cos(b) + Y * np.sin(b), -X * np.sin(b) + Y * np.cos(b)
+        half = lambda q: 12.2 * np.sin(np.clip((q - 15) / 46.5, 0, 1) ** 1.15 * np.pi) ** 0.62                      # wide past its middle, and pointed
+        aw = np.abs(w); m = ground & (u > 15) & (u < 61.5) & (aw < half(u))
+        if not m.any(): continue
+        put(ground & ~m & (np.abs(-(X - 1.5) * np.sin(b) + (Y - 2) * np.cos(b)) < half((X - 1.5) * np.cos(b) + (Y - 2) * np.sin(b))) & (u > 17) & (u < 61), NIGHT, 0.2)                             # its shade: it lies over what is behind it
+        q = np.floor(u / 4).astype(int), np.floor((w + 40) / 4).astype(int); c = specks(q[0], q[1] + k * 9, 23)                    # its tesserae lie along it, not along the hall
+        seam = (np.mod(u, 4) < 0.95) | (np.mod(w + 40, 4) < 0.95)
+        side = 0.8 if (-np.sin(b) * -0.6 + np.cos(b) * -0.8) > 0 else -0.8                                   # the half that faces the light is a tone up
+        tone = 2.1 + (c - 0.5) * 1.1 + 0.55 * np.sign(w) * side + 0.9 * np.clip((u - 26) / 34, 0, 1) + 1.5 * lit
+        glows = lit * (0.50 + 0.22 * np.sin(u * 0.16 - t * 2.4 + k))
+        put(m, T, tone, glows); put(m & seam, T, tone - 1.3, glows * 0.6); put(m & (c > 0.955), LAV, 2.4)
+        put(m & (aw < 1.0) & (u < 54), GOLD if who != "sun" else CORAL, 3.0 + 1.4 * lit, 0.7 * lit)
+        put(m & (aw > half(u) - 1.3), GOLD, np.where(w * side > 0, 4.6, 2.8) + 0.8 * lit, 0.35 * lit)
+    # the middle: a ring, and eight blades that shut like a hand
+    put(r < 19.5, LAV, 1.0); put(r < 18.5, LAV, np.where(up > 0, 6.0, 4.4)); put((r < 16.6), GOLD, np.where(up > 0, 2.8, 4.4)); put(r < 15.2, NIGHT, 0.0)
+    hole = r < 15.2
+    if open_ > 0: k = np.floor(np.clip(1.15 - r / 15, 0, 1) * 5); put(hole, PALE, 2.0 + k, 1.0)
+    n = 8; turn = open_ * 1.25                                                       # each blade is a half of the round, moved out along its own edge: what none covers is the hole
+    top = np.full(xx.shape, -1); far = 13.5 * open_
+    for k in range(n):
+        b = k / n * 2 * np.pi + turn; d = X * np.cos(b) + Y * np.sin(b) - far; m = hole & (d > 0) & (X * -np.sin(b) + Y * np.cos(b) > -9 - 9 * open_); top[m] = k
+    for k in range(n):
+        m = top == k; b = k / n * 2 * np.pi + turn; d = X * np.cos(b) + Y * np.sin(b) - far
+        if m.any(): put(m, LAV, 3.6 + 1.4 * np.cos(b + 2.3) + 0.9 * (d < 1.2) - (specks(xx, yy, 60 + k) > 0.95), 0.0)
+    e = hole & (top >= 0) & ((shifted(top, 1, 0) != top) | (shifted(top, 0, 1) != top)); put(e, LAV, 1.6)
+    if open_ < 0.05: put(r < 2.4, PALE, 3.0 + 2.0 * whole, 0.9 * whole)
+    return out, on, glow
+
+
 def sunfloor(xx, yy, cx, cy, R=45.0, lit=0.0):
     """The sun in the floor of its room, that lay under the sand: rays of gold and coral, a tessera to every four pixels, round a grate."""
     X, Y = xx - cx, yy - cy

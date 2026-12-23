@@ -432,8 +432,8 @@ def birch():
     return Glade.sprite(best, int(ox), int(oy))
 
 
-def run_light(v, levels, turn, aim, power):
-    """Light in the floor: from each room to the hall, and in the floor of stars."""
+def run_light(v, levels, open_, power):
+    """Light in the floor: from each room to the hall, and in the petals of the great flower there."""
     p, t = v.p, v.t
     for name, run in RUNS.items():
         a = levels.get(name, 0)
@@ -449,8 +449,7 @@ def run_light(v, levels, turn, aim, power):
             v.img[q] = np.where(head[..., None], tones(TINT[name], tone), v.img[q]); v.glow[q] = np.where(head, 0.9, v.glow[q])
     near = p.round[v.q]
     if near.any():
-        full = {k: float(ease((levels.get(k, 0) - 0.9) / 0.1)) for k in RUNS}
-        w, on, g = U.wayfinder(v.xx, v.yy, HUB[0] - 0.5, HUB[1] - 0.5, turn=turn, awake=full, aim=aim, t=t, power=power)
+        w, on, g = U.bloomfloor(v.xx, v.yy, HUB[0] - 0.5, HUB[1] - 0.5, awake=getattr(v, "petals", levels), open_=open_, t=t, power=power)
         v.img[near] = w[near]; v.glow[near] = np.maximum(v.glow, g)[near]
 
 
@@ -500,11 +499,11 @@ class State:
     """One moment of the house. `sweep` where the mirror sends the daylight; `leaf`, `sun`, `root` how awake each room is; `dug` when the lid was struck out; `level` how high the court stands."""
     def __init__(self, **k):
         self.sweep, self.leaf, self.sun, self.root, self.dug, self.level = 2.6, 0.0, 0.0, 0.0, 1e9, 1.0
-        self.turn, self.aim, self.power, self.bloom, self.opened, self.more, self.over = 1.9, None, 0.0, {}, False, (), None
+        self.hatch, self.petals, self.power, self.bloom, self.opened, self.more, self.over = 0.0, None, 0.0, {}, False, (), None
         self.__dict__.update(k)
 
 
-AWAKE = dict(sweep=-1.12, leaf=1.0, sun=1.0, root=1.0, dug=-99.0, level=0.0, turn=-0.93, aim=5, power=1.0, bloom={k: 1.0 for k in range(len(GROWS))})
+AWAKE = dict(sweep=-1.12, leaf=1.0, sun=1.0, root=1.0, dug=-99.0, level=0.0, hatch=1.0, petals=dict(leaf=1.0, sun=1.0, root=1.0), power=1.0, bloom={k: 1.0 for k in range(len(GROWS))})
 
 
 def shot(p, t=0.0, x0=0, y0=0, w=None, high=None, who=None, st=None, ambient=(0.125, 0.13, 0.205), carried=0.75):
@@ -538,7 +537,8 @@ def shot(p, t=0.0, x0=0, y0=0, w=None, high=None, who=None, st=None, ambient=(0.
         drop = int(round(9 * (1 - st.level)))
         mirror(p, v, [(p.murals["root"][0], p.murals["root"][1], p.murals["root"][2] + drop, 0.9), (p.post[0], int(20.1 * 16), 79 + drop, 0.9), (p.post[0], int(26.9 * 16), 79 + drop, 0.9)])
         ripples(v)
-        run_light(v, runs, st.turn, st.aim, st.power)
+        v.petals = st.petals or runs
+        run_light(v, runs, st.hatch, st.power)
     def air(v):
         shaft(v, GLASS_AT[0], GLASS_AT[1] - 16, 15, 118, (92, 88, 52), 1.0)
         sunbeam(v, st.sweep)
@@ -557,13 +557,14 @@ def shot(p, t=0.0, x0=0, y0=0, w=None, high=None, who=None, st=None, ambient=(0.
 # ------------------------------------------------------------------------------------------------------------ the film
 
 PATH = [(0, (376, 486)), (2.4, (376, 404)), (3.6, (320, 352)), (4.4, (296, 304)), (6.4, (166, 306)), (11.2, (166, 306)), (13.2, (300, 306)), (15.0, (430, 306)), (16.9, (556, 304)), (17.2, (578, 303)), (18.7, (578, 303)), (19.6, (537, 304)), (19.8, (540, 304)),
-        (25.8, (540, 304)), (28.0, (430, 306)), (29.4, (396, 250)), (30.2, (394, 206)), (31.8, (394, 206)), (32.6, (400, 214)), (37.0, (400, 214)), (37.7, (400, 262)), (38.1, (398.5, 268)), (42.0, (398.5, 268)), (43.6, (342, 318)), (43.9, (340.5, 314)), (60, (340.5, 314))]
+        (25.8, (540, 304)), (28.0, (430, 306)), (29.4, (396, 250)), (30.2, (394, 206)), (31.8, (394, 206)), (32.6, (400, 214)), (36.2, (400, 214)), (37.2, (424, 268)), (38.1, (410, 322)), (38.7, (378, 336)), (38.8, (377, 334)), (60, (377, 334))]
 SWING = [(17.3, 1), (17.75, 1), (18.2, 1), (30.4, -1), (30.85, -1), (31.3, -1)]
 DUG, SLUICE = 18.4, 31.5
-LONG = 50.0
-SAID = [(0.5, 3.8, "The keepers' house", "A map of your world lies asleep in its floor."), (5.4, 10.6, "The garden", "Turn the mirror. What the daylight touches, grows."), (16.6, 18.4, "The room of the sun", "Something stops the grate."),
-        (18.9, 24.4, "Let the sand run", "It runs as sand does, until the floor is bare."), (30.2, 36.4, "The water court", "Open the sluice, and the water sinks."), (38.0, 42.6, "Every star is a place", "Step on one, and the needle turns to it."),
-        (43.4, 48.6, "Green, gold and blue", "Groves, temples, and the wonders of the water.")]
+LONG = 48.0
+OPEN, SIGN, TAKEN = 39.6, 41.0, 44.4                                                 # the hatch turns; the sign comes up; it is his
+SAID = [(0.5, 3.8, "The keepers' house", "A stone flower lies asleep in its floor."), (5.4, 10.6, "The garden", "Turn the mirror. What the daylight touches, grows."), (16.6, 18.4, "The room of the sun", "Something stops the grate."),
+        (18.9, 24.4, "Let the sand run", "It runs as sand does, until the floor is bare."), (30.2, 35.6, "The water court", "Open the sluice, and the water sinks."), (38.0, 41.6, "Daylight, sun and water", "What all three wake is a flower."),
+        (42.4, 47.4, "A spell: Bloom", "What the keepers knew is yours.")]
 SWEEP = ((6.7, 2.75), (10.4, -1.12))
 
 
@@ -579,12 +580,37 @@ def moment(t):
         lo, hi = SWEEP[0][0], SWEEP[1][0]
         for _ in range(12): mid = (lo + hi) / 2; lo, hi = (mid, hi) if key(mid, *SWEEP) > a else (lo, mid)
         bloom[k] = key(t, (lo, 0), (lo + 0.8, 1))
-    a1, a2 = -0.93, 2.82
-    power = key(t, (37.9, 0), (38.7, 1))
-    swing = lambda t0, frm, to: to + (frm - to) * np.exp(-(t - t0) * 1.5) * np.cos((t - t0) * 5.0) if t >= t0 else frm
-    turn = swing(38.3, 1.9, a1) if t < 43.9 else swing(43.9, a1, a1 - 2.48)
-    aim = None if t < 38.1 else 5 if t < 42.0 else None if t < 43.9 else 10
-    return State(sweep=sweep, leaf=leaf, sun=sun, root=root, dug=DUG, level=level, turn=turn, aim=aim, power=power, bloom=bloom)
+    petals = dict(leaf=key(t, (11.7, 0), (13.6, 1)), sun=key(t, (26.2, 0), (28.2, 1)), root=key(t, (32.6, 0), (37.4, 0), (39.2, 1)))
+    return State(sweep=sweep, leaf=leaf, sun=sun, root=root, dug=DUG, level=level, hatch=key(t, (OPEN, 0), (OPEN + 1.5, 1)), petals=petals, power=key(t, (OPEN, 0), (OPEN + 1.2, 1)), bloom=bloom)
+
+
+PETAL = (((0, -3), (1, -3), (-1, -2), (0, -2), (1, -2), (2, -2), (-1, -1), (0, -1), (1, -1), (0, 0)), ((-1, -1), (0, -1), (1, -1), (2, -1), (-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0), (0, 1)), ((0, -1), (0, 0), (1, 0), (0, 1)))
+
+
+def gift(v, t):
+    """Light comes up out of the hatch, with petals in three colours going round in it, and in it the sign of the spell; and then it is with whoever stands there."""
+    k = float(ease((t - OPEN - 0.3) / 1.4)) * (1 - 0.75 * float(ease((t - TAKEN) / 1.2))); X, Y = HUB[0], HUB[1] - 2
+    hush = float(ease((t - OPEN) / 1.2)) * (1 - 0.70 * float(ease((t - TAKEN - 0.4) / 1.6))); near = np.clip(1 - np.hypot(v.xx - X, (v.yy - Y) * 1.1) / 15.5, 0, 1) > 0
+    v.out *= np.where(near, 1.0, 1 - 0.58 * hush)[..., None]                                                    # everything else goes dim round it
+    up = Y - v.yy; half = 13 + np.maximum(up, 0) * 0.11
+    col = np.clip(1.08 - ((v.xx - X) / half) ** 2, 0, 1) * np.clip(1 - up / 128, 0, 1) ** 0.8 * (up > -5) * (0.88 + 0.12 * np.sin(v.xx * 0.8 + t * 1.2))
+    v.out += (np.floor(col * 6 + 0.3) / 6)[..., None] * np.array([92, 88, 66]) * k
+    from wonder_starwell import rune
+    e = float(ease((t - SIGN) / 1.2)); g = float(ease((t - TAKEN) / 0.9)); hx, hy = 377, 334 - 16
+    sx, sy = X + (hx - X) * g, Y - 44 * e + (hy - Y + 44) * g + 1.4 * np.sin(t * 2.2) * (1 - g)
+    if e > 0 and g < 1: rune(v, sx, sy, t, "bloom", max(0.02, e * (1 - 0.7 * g)), False)
+    for n in range(54):                                                             # the petals: each a few pixels, turning as it goes round and up
+        c = (U.JADE, U.GOLD, U.SKY)[n % 3]; u = (t * 0.22 + h(n, 1, 71)) % 1; b = np.clip((t - OPEN - 0.4 - h(n, 5, 71)) * 1.5, 0, 1) * (1 - g * 0.6)
+        a = n * 2.4 + t * (1.1 + 0.4 * h(n, 2, 71)); R = (12 + 26 * h(n, 3, 71)) * (0.55 + 0.7 * u); x, y = X + np.cos(a) * R, Y + np.sin(a) * R * 0.45 - 112 * u
+        fade = min(1, u * 6, (1 - u) * 3) * b
+        if fade < 0.25: continue
+        for (dx, dy) in PETAL[int(t * 5 + n) % 3]:
+            i, j = int(round(x)) + dx - v.x0, int(round(y)) + dy - v.y0
+            if 0 <= i < v.W and 0 <= j < v.H and not (np.sin(a) < -0.2 and abs(i + v.x0 - X) < 4 and False): v.out[j, i] = np.asarray(c[5 if dy < 0 else 4], np.float32) * (0.75 + 0.35 * fade)
+    q = t - TAKEN - 0.7
+    if 0 < q < 1.4:                                                                   # it is his: a ring of the three colours goes out over the floor
+        r = np.hypot(v.xx - hx, (v.yy - 334) * 1.55); w = np.clip(1 - np.abs(r - 10 - q * 95) / 5, 0, 1) * (1 - q / 1.4); th = np.floor((np.arctan2(v.yy - 334, v.xx - hx) + np.pi) / (2 * np.pi) * 18 + t).astype(int) % 3
+        cols = np.array([U.JADE[4], U.GOLD[4], U.SKY[4]], np.float32)[th]; v.out += (np.floor(w * 4 + 0.3) / 4)[..., None] * cols * 0.8
 
 
 def film_frame(p, t, w=480, high=270):
@@ -594,7 +620,7 @@ def film_frame(p, t, w=480, high=270):
         c = M.chunk(15, 9, 9, 0.02, 21); st.more = ((11 * 16 + 8, c, 23 * 16 + 8, 11 * 16 + 8, None, True),)
     shake = sum(2.0 * max(0, 1 - (t - a - 0.2) / 0.15) for a, _ in SWING if t >= a + 0.2) + (0.8 if DUG < t < DUG + 3 else 0)
     cx = key(t, (0, 376.0), (3.0, 376.0), (6.4, 230.0), (11.4, 230.0), (16.4, 556.0), (26.2, 556.0), (30.0, 376.0), (60, 376.0))
-    cy = key(t, (0, 392.0), (3.4, 300.0), (6.4, 276.0), (16.0, 282.0), (26.0, 282.0), (30.0, 196.0), (31.6, 150.0), (36.2, 150.0), (38.0, 288.0), (60, 288.0))
+    cy = key(t, (0, 392.0), (3.4, 300.0), (6.4, 276.0), (16.0, 282.0), (26.0, 282.0), (30.0, 196.0), (31.6, 150.0), (35.8, 150.0), (38.0, 280.0), (60, 280.0))
     x0, y0 = int(round(cx - w / 2 + shake * np.sin(t * 90))), int(round(cy - high / 2 + shake * np.cos(t * 70)))
     def over(v):
         for a, side in SWING:
@@ -605,14 +631,7 @@ def film_frame(p, t, w=480, high=270):
                     an, sp = h(k, 1, int(a * 9)) * 6.28, 30 + 60 * h(k, 2, 3)
                     i, j = int(px + side * 15 + np.cos(an) * sp * q) - v.x0, int(py - 12 + np.sin(an) * sp * q * 0.6 - 60 * q + 170 * q * q) - v.y0
                     if 0 <= i < v.W and 0 <= j < v.H: v.out[j, i] = LAV[3 + k % 4]
-        for t0, star in ((38.3, 5), (43.9, 10)):                                       # the needle comes round, and a line of light goes out over the floor the way it points
-            q = t - t0 - 1.1
-            if 0 <= q < 2.4:
-                sx, sy, _, kind = U.STARS[star]
-                a = np.arctan2(sy, sx); X, Y = v.xx - HUB[0], v.yy - HUB[1]
-                s_, d = X * np.cos(a) + Y * np.sin(a), np.abs(-X * np.sin(a) + Y * np.cos(a))
-                m = (s_ > 48) & (s_ < 48 + q * 190) & (d < 1.2); c_ = np.asarray(U.STAR_TONES[kind][5], np.float32)
-                v.out[m] += c_ * 0.75 * (1 - q / 2.4)
+        if t > OPEN: gift(v, t)
     st.over = over
     return shot(p, t, x0, y0, w, high, (x, y, f), st) * fades(t, LONG)
 
@@ -621,5 +640,5 @@ if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     p = house()
-    save(shot(p, 3.0, who=(24.6 * 16, 19.6 * 16, figure(LOOKS[1], "back", None, None))), os.path.join(out, "house.png"), 2)
+    save(shot(p, 3.0, who=(377, 334, figure(LOOKS[1], "back", None, None))), os.path.join(out, "house.png"), 2)
     if len(sys.argv) > 2: film(lambda t: film_frame(p, t), LONG, os.path.join(out, "house.mp4"), said=SAID)

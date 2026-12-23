@@ -106,12 +106,6 @@ def starwell():
     m.write("starwell", ",")
 
 
-def geode():
-    m = Map(42, 32, "%", ";").cave(21, 14, 16, 11, 6, 0.24).cave(21, 26, 4.5, 5, 2, 0.2).smooth(3)
-    m.strew("4", 0.04, 5)
-    m.write("geode", ";")
-
-
 def grove():
     m = Map(48, 36, "k", "j").cave(24, 16, 20, 14, 7, 0.18).cave(24, 31, 4, 5, 2, 0.2).smooth(3)
     disc(m, 24, 16, 17.6, 11.6, "^", 5, 0.12, on="j")
@@ -165,12 +159,59 @@ def ember():
     m.write("ember", "h")
 
 
-def painted():
-    """A long low cave of loam with a wide shelf of bare smooth rock for its floor: what is painted on it is laid by the mock-up."""
-    m = Map(48, 31, "k", "j").cave(24, 14.5, 21, 12, 5, 0.16).cave(13, 26, 4.5, 5, 2, 0.2).smooth(3)
-    m.strew("435", 0.05, 8, clear=((24, 14.5, 9), (13, 14, 7), (35, 14, 7)))
-    m.write("painted", "j")
+def casting():
+    """An ordinary cave of earth, for showing what a spell does in one."""
+    m = Map(44, 30, "e", ".").cave(22, 14.5, 18.5, 11.5, 15, 0.26).smooth(3)
+    m.strew("435", 0.05, 21, clear=((21, 15, 7.5), (16.4, 15.6, 5), (29.6, 13.4, 6)))
+    m.write("casting", ".")
+
+
+def jungle():
+    """A green way between two walls of trees, with a brook beside it. The trees themselves are the owner's jungle tree, which the mock-up stands there."""
+    m = Map(46, 30, "k", "^").cave(23, 15, 21, 12.5, 9, 0.16).smooth(3)
+    way = lambda x: 17.5 - 4.6 * np.sin((x - 5) / 36 * np.pi * 1.6)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.g[y][x] != "^": continue
+            d = abs(y - way(x))
+            if d < 1.25: m.g[y][x] = "Z"
+            elif float(field(np.array(x + 3.0), np.array(y * 1.2 + 8.0), 4.0, 12)) > 0.48: m.g[y][x] = "*"
+            b = y - way(x) - 5.0 - 0.8 * np.sin(x * 0.5)
+            if abs(b) < 1.3 and 7 < x < 39: m.g[y][x] = "&"
+    m.strew("111f12", 0.15, 31, on="*", clear=())
+    m.strew("pbv1o", 0.035, 33, on="^", clear=())
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.t[y][x] != "." and any(m.g[min(m.h - 1, max(0, y + j))][min(m.w - 1, max(0, x + i))] in "Z&" for i in (-1, 0, 1) for j in (0, 1)): m.t[y][x] = "."
+    m.write("jungle", "^")
+
+
+def beach():
+    """Sand under an opening in the roof, and a warm water that comes up to it: rock round all of it, so that nobody sees it from outside."""
+    m = Map(48, 31, "%", "-").cave(24, 14.5, 21.5, 12.5, 11, 0.15).smooth(3)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.g[y][x] == "-" and y > 19.4 + 2.2 * np.sin(x / 6.5 + 0.6) - 0.10 * (x - 24): m.g[y][x] = "="
+    m.put("P", (10, 8), (13, 6), (37, 7), (40, 10), (8, 13))
+    m.write("beach", "-")
+
+
+def snow():
+    """A hollow of stone the snow comes down into, with a pond in it that has frozen."""
+    m = Map(46, 31, "#", ",").cave(23, 15, 20.5, 12.5, 8, 0.18).smooth(3)
+    m.strew("4", 0.006, 5, clear=((23, 15, 8),))
+    m.write("snow", ",")
+
+
+def spring():
+    """A cave of loam and moss with a round basin in the middle, which is laid by the mock-up."""
+    m = Map(44, 29, "k", "j").cave(22, 14, 18.5, 11.5, 13, 0.2).smooth(3)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.g[y][x] == "j" and np.hypot((x - 22) / 1.45, y - 14) > 7.2 and float(field(np.array(x + 11.0), np.array(y + 5.0), 3.6, 17)) > 0.44: m.g[y][x] = '"'
+    m.strew("f13", 0.13, 41, on='"', clear=((22, 14, 7.5),)); m.strew("4g", 0.03, 43, clear=((22, 14, 9),))
+    m.write("spring", "j")
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "geode", "grove", "hollow", "ember", "painted"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring"]: globals()[name]()

@@ -64,13 +64,20 @@ public static class StageShots
                 Repo.SaveShot($"sprites/{name}-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
                 if (picture.Glow is { } glow) Repo.SaveShot($"sprites/{name}-{i}-glow.{picture.OriginX}.{picture.OriginY}.png", glow);
             }
+        foreach (ushort kind in new[] { Creatures.WhiteRabbit, Creatures.Rabbit, Creatures.Fox, Creatures.Fawn, Creatures.Butterfly, Creatures.Bluebird })
+            foreach (Facing facing in Enum.GetValues<Facing>())
+                for (int i = 0; i < CreatureArt.Frames(kind); i++)
+                {
+                    Picture picture = CreatureArt.Paint(kind, facing, i);
+                    Repo.SaveShot($"creatures/{Creatures.Of(kind).Name}-{facing}-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
+                }
         Check.That(File.Exists(Repo.PathOf("build", "shots", "sprites")) || Directory.Exists(Repo.PathOf("build", "shots", "sprites")), "The things are painted.");
     }
 
     // What a letter of a layered stage's second map stands for.
     static readonly Dictionary<char, ushort> Things = new()
     {
-        ['T'] = Tiles.LeafTree, ['B'] = Tiles.Birch, ['Y'] = Tiles.YoungTree, ['s'] = Tiles.Flowers, ['w'] = Tiles.WhiteFlowers, ['p'] = Tiles.PinkFlowers, ['v'] = Tiles.VioletFlowers,
+        ['P'] = Tiles.Greatfern, ['T'] = Tiles.LeafTree, ['B'] = Tiles.Birch, ['Y'] = Tiles.YoungTree, ['s'] = Tiles.Flowers, ['w'] = Tiles.WhiteFlowers, ['p'] = Tiles.PinkFlowers, ['v'] = Tiles.VioletFlowers,
         ['m'] = Tiles.MagentaFlowers, ['c'] = Tiles.PeachFlowers, ['b'] = Tiles.BlueSpikes, ['R'] = Tiles.Boulder, ['o'] = Tiles.Pebbles, ['g'] = Tiles.Glowcap, ['L'] = Tiles.LogShortWest,
         ['l'] = Tiles.LogShortEast, ['u'] = Tiles.TreeStump, ['f'] = Tiles.Fern, ['t'] = Tiles.Torch, ['q'] = Tiles.LilyPads, ['1'] = Tiles.TallGrass, ['2'] = Tiles.Bush, ['3'] = Tiles.LeafClump, ['4'] = Tiles.LooseStones, ['5'] = Tiles.Mushrooms, ['6'] = Tiles.Sedge, ['7'] = Tiles.Greatfern, ['8'] = Tiles.BlossomTree, ['9'] = Tiles.AmberCaps, ['F'] = Tiles.Fanleaf,
     };

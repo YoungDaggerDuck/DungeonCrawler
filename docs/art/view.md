@@ -103,12 +103,16 @@ fire was noise from edge to edge and the first giant caps were shiny balls in th
 - **Large flat shapes of several sizes, no grain**: plates of one size read as paving, one tone cut by a field's contour reads as marble. What drifts goes by whole pixels and keeps its shape.
 - **Put it beside a reference and beside the game before showing it**, each time, and not only the first of a set.
 
-## A large living thing, a ray, and paint on rock
+## Water, and a large living thing
 
-*23 December 2026, the second round of the wonders.*
+*23 December 2026. The owner: "better water physics/ripple effect. See core keeper. And better whale 2.5 (almost 3d) look! Especially when jumping". `tools/mockups/water.py` and `whale.py`.*
 
-- **A long body is laid along the way its nose has been**, its width a curve; fins and tail are stiff and carried by the place they grow from, or they tear where the way bends. What leaves the water is cut at the
-  surface: what is out is drawn over everything, what is still in is drawn with the water, or it folds over itself.
-- **A ray is two things**: a thin line at the height of a hand, and a wider, weaker pool on the floor under it, which takes the floor's own tones. The two together say how high it goes. Pools stop at whatever stands.
-- **Paint goes through the rock's grain, and the grain stays where it is while the picture moves**: that alone makes it paint and not a sprite.
-- **A place keeps its own rule in its picture too**: no painted bird on rock that is said to be bare.
+- **Water is dark, and what moves on it is thin lines.** In the reference nothing on the water is a thick glowing ring: one sees through it, the bank goes on down under it, lights lie in it upside down, and a ripple is a
+  broken line a pixel wide where the slope turns to a light. Ours is a height for every two pixels, a wave that runs, is thrown back by the shore and dies; it is drawn by its slope alone.
+- **What lies under water is seen through that slope**, moved by whole pixels: the stars, the bottom, a body, whoever stands in it upside down.
+- **Still water is still.** A breath of air here and there, a few glints; not dashes all over.
+- **A splash is strands**, each with a way of its own, large drops at the foot and small at the tip, over white water that opens, comes apart in holes and is gone. A wall of water all round reads as a cup, or as ice.
+- **A large body is modelled round, then drawn flat**: a surface in three directions along a spine, every point knowing which way it faces, lit from the upper left into eight tones and no more. When it turns over, its
+  pale belly comes into the light by itself. In a leap it is wrung a little: the head turns more than the tail, and the fins hang.
+- **What leaves the water is cut at the surface**: what is out is drawn over everything, what is in is drawn with the water, paler the deeper.
+- **The shore is round, the tiles are not**: a line where water meets sand is taken from the distance to the tiles' edge, blurred, never from the tiles.
