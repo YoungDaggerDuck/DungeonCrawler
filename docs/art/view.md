@@ -116,3 +116,15 @@ fire was noise from edge to edge and the first giant caps were shiny balls in th
   pale belly comes into the light by itself. In a leap it is wrung a little: the head turns more than the tail, and the fins hang.
 - **What leaves the water is cut at the surface**: what is out is drawn over everything, what is in is drawn with the water, paler the deeper.
 - **The shore is round, the tiles are not**: a line where water meets sand is taken from the distance to the tiles' edge, blurred, never from the tiles.
+
+## A place that is not bare
+
+*23 December 2026. The owner, with two pictures of the reference game: "Make my forest, oasis, etc. AS LIVELY, INTERESTING, and less bare! Not overcrowded, but interesting and engaging!" `tools/mockups/lively.py`, `forest.py`, `cove.py`, `oasis.py`, `fossil.py`.*
+
+- **The ground carries the place, not the things on it.** Sand has the wind's long curves, strong here and gone there; a path is light where feet go and dark at its sides. Then a few small things, by handfuls: shells, stones, driftwood, leaves.
+- **Light lies in pools, with cool dark between**, and a crown throws one flat ragged shade; a palm's has the shape of its fronds.
+- **Plants stand in groups of three to five of two or three kinds**, with empty ground between the groups. Trees come in kinds, light, dark and a few gone gold, each kind to its part.
+- **One thing on every screen to walk over to**: bones to stand between, a camp and a landing, old stones that light.
+- **Something small goes about its own life**: a crab, turtles that make for the water, rabbits, birds that had come to drink.
+- **Bones, and whatever stands high, are round bodies put together point by point and drawn in seven tones** (`fossil.Solid`), and each rib is a thing with a foot of its own, so one walks between them.
+- **Waves are waves**: the sea is the sum of many lengths, each at its own speed; the foam is a lip that runs up, a lace that opens behind it, and wet sand that dries.

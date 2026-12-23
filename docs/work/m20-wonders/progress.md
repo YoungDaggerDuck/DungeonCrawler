@@ -4,6 +4,13 @@ The lead's log. Branch `m20-wonders`, from `m19-temple`. Generation's versions f
 
 ## Now
 
+**In the game** (23 December): the two wands (0124), the Starwell (0125), the keepers' house (0126), two of each to a world, generation 140.
+
+**Drawn for the owner to judge, not in the game**: the forest path, the hidden beach and the oasis, livelier (`forest.py`, `cove.py`, `oasis.py`; `docs/shots/m20/forest-path.png`, `hidden-beach.png`, `oasis.png`), after "Make my forest,
+oasis, etc. AS LIVELY, INTERESTING, and less bare!". On the owner's word they are built in: the ground's patterns, the small things and the pools of light first, for every natural place.
+
+Before that:
+
 Third round, drawn and filmed for the owner to judge (23 December, 10:08); **nothing of it is in the game yet**. Their words: "I like 1 and 2. Keep those! Should give better items - maybe a spell each. The compass
 shouldn't just point to the world. Have something else. Should give something nice. Not a compass maybe. Have better art for the whales, and better water physics/ripple effect. See core keeper. And better
 whale 2.5 (almost 3d) look! Especially when jumping etc. Scrap the other 2 ideas. Then, next up some more chill/simpler ideas! Maybe a nice jungle path, a hidden beach with fossil, snow biomes, etc!"

@@ -213,5 +213,39 @@ def spring():
     m.write("spring", "j")
 
 
+def forest():
+    """Grass under the sky and nothing else, the lighter and the darker: the forest path is laid on them by the pixel (forest.py), not by the tile."""
+    for name, g in (("forest", "^"), ("forest-dark", "*")):
+        m = Map(58, 36, g, g); m.put("L", (17, 21), (43, 13)).put("l", (18, 21), (44, 13)).put("u", (24, 14), (47, 22)); m.write(name, "^")
+
+
+def cove():
+    """The hidden beach, its second round: a bay under an opening in the roof, rock to the north and down both sides; from the sand's end on it is sea, which the mock-up lays (cove.py)."""
+    m = Map(60, 38, "e", "-")
+    for y in range(m.h):
+        for x in range(m.w):
+            n = lambda a, k: float(field(np.array(x + 20.0), np.array(y + 20.0), a, k)) - 0.5
+            top = 6.0 + 2.6 * np.cos((x - 30) / 30 * np.pi) * -1 + 7 * n(7.0, 4); left, right = 4.5 + 3.0 * np.sin(y / 5.0) + 6 * n(6.0, 5), 55.5 + 2.2 * np.sin(y / 4.0 + 2) + 6 * n(6.0, 6)
+            if y > max(3, top) and left < x < right: m.g[y][x] = "-"
+    m.smooth(3)
+    rock = lambda x, y: any(m.g[min(m.h - 1, max(0, y + j))][min(m.w - 1, max(0, x + i))] == "e" for i in range(-3, 4) for j in range(-3, 3))
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.g[y][x] == "-" and y < 17 and rock(x, y) and float(field(np.array(x + 3.0), np.array(y + 9.0), 4.2, 21)) > 0.46: m.g[y][x] = "^"
+    m.put("P", (12, 12), (16, 10), (46, 11), (49, 14), (42, 9))
+    m.strew("16f", 0.16, 9, on="^")
+    m.write("cove", "-")
+
+
+def oasis():
+    """An oasis of the cinderways, livelier (23 December, after the owner's two pictures): sand to its rock, whose edge wanders; its water is laid by the mock-up (oasis.py)."""
+    m = Map(52, 36, "e", "-").cave(26, 18.5, 22, 14, 21, 0.24, 6.0).smooth(3)
+    rock = lambda x, y: any(m.g[min(m.h - 1, max(0, y + j))][min(m.w - 1, max(0, x + i))] == "e" for i in range(-2, 3) for j in range(-2, 3))
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.g[y][x] == "-" and rock(x, y) and float(field(np.array(x + 3.0), np.array(y + 9.0), 4.2, 33)) > 0.52: m.g[y][x] = "^"
+    m.put("o", (26, 6)); m.write("oasis", "-")
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis"]: globals()[name]()

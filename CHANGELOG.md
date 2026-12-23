@@ -4,6 +4,14 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 20: ruins and wonders (in progress)
+
+- Two wands (decision 0124), each one click: the Bloom wand opens a flower where it is aimed, which hurts and holds; the Breach wand looses a small whale that leaps three times and throws aside whoever it comes down on.
+- The Starwell (decision 0125): still water full of stars, a whale that follows ripples, five stars to lead her over, and the Breach wand. Its water moves as deep water does. `/go starwell`.
+- The keepers' house (decision 0126): a ruin of a hall and three rooms, each woken by hand; its stone flower gives the Bloom wand. `/go keepers`.
+- Two of each in every world. Generation 140.
+- Glow comes back faster: 1.25 a second.
+
 ### Milestone 19: the temple of the waking stone
 
 - A temple in the world (decision 0120, generation 120), as the owner chose it from pictures: three to a world, in mossdeep, under the sky in a glade of its own. A floor of slabs over one, two and four tiles

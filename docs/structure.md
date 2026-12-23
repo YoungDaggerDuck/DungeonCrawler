@@ -641,6 +641,10 @@ when it is laid (`Laid`), and `StructureRules` refuses maps that do not match. W
 owner chose, so that what was approved is what is built.
 Shown by: `src/Game.Sim/Content/TemplePlan.cs`, `Structures.Temple.cs`, `tests/Game/TempleTests.cs`, decision 0120.
 
+**A place where something happens** is a stamp, a system of its own and a view of its own: the plan in `Game.Content`, what goes on in `Sim/<Place>/` (what is done for good written in tiles, what is under way in a small state that is
+saved and hashed), its save in `Saves/<Place>Json.cs`, its pictures in `Rendering/<Place>/` with a `Scene.<Place>.cs` that lists what moves and shines each frame, and its sounds in `Audio/SoundLibrary.<Place>.cs`.
+Shown by: `src/Game.Sim/Sim/Keepers/`, `src/Game.Sim/Sim/Starwell/`, `src/Game.Client/Rendering/Keepers/`, `tests/Game/WonderTests.cs`, decisions 0125 and 0126.
+
 ### What there is a set number of is placed first, for the whole world
 
 One plot in so many leaves some worlds without. A site that says `InWorld` has its plots chosen once from the seed (`Landmarks`): every plot of its biome in order of a hash,

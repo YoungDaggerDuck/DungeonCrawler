@@ -15,7 +15,7 @@ The mock-ups of the two spells (0117 and after) grew a whole meadow and a whole 
 - A creature **held** (`Mob.Held`) goes nowhere and does nothing until it is let go. It is saved and hashed.
 - Glow comes back faster: 1.25 a second, not 0.5, so that a wand is a weapon and not a treat.
 - The small whale is the whale of the Starwell in small and stouter (`StarWhale`), painted in sixteen ways and nine moments, once each. What is still under the ground as it comes up is not drawn.
-- The ring where it lands is slow: 2.4 s, slowing as it widens, dimming from pale to deep blue.
+- Where it lands it leaves a puddle for 1.8 s, laid thin and see-through on the ground, whose waves are the game's deep water (decision 0125). A drawn ring was tried first; the owner: "not just circles".
 
 ## Consequences
 
