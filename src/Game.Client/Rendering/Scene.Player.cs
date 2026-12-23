@@ -82,12 +82,19 @@ public sealed partial class Scene
         // The body is the feet; the picture stands on their south edge.
         double y = PlayerY + player.Body.HalfH, h = passing ? 1 : 0;
         if (holder != null) (y, h) = (Num.Lerp(holder.PreviousY, holder.Body.Y, between) + holder.Body.HalfH, 2 + Math.Sin(session.Clock * 5));
+        // On a Starwell's water, a hand deep, their feet are under it and they lie in it upside down (decision 0125).
+        int feetX = arm < 0 ? FigureArt.FeetX : FigureArt.UseFeetX, feetY = arm < 0 ? FigureArt.FeetY : FigureArt.UseFeetY, sunk = 0;
+        if (holder == null && Pool is { Ready: true } pool && pool.Wet(PlayerX, y))
+        {
+            (InPool.Figure, InPool.FeetX, InPool.FeetY, InPool.FigureX, InPool.FigureY) = (figure, feetX, feetY, PlayerX, y);
+            (figure, sunk) = (art.Wading(figure, feetY), 3);
+        }
         Movers.Add(new Mover
         {
             Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
-            OriginX = arm < 0 ? FigureArt.FeetX : FigureArt.UseFeetX, OriginY = arm < 0 ? FigureArt.FeetY : FigureArt.UseFeetY,
+            OriginX = feetX, OriginY = feetY - sunk,
             X = PlayerX, Y = y, H = h,
-            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null ? 0 : 10,
+            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 ? 0 : 10,
         });
         if (arm < 0 || player.Held.IsEmpty) return;
 
@@ -106,7 +113,7 @@ public sealed partial class Scene
         Movers.Add(new Mover
         {
             Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle,
-            X = PlayerX + (mirrored ? -handX - 1 : handX), Y = y, H = h - handY,
+            X = PlayerX + (mirrored ? -handX - 1 : handX), Y = y, H = h - handY - sunk,
             Depth = holder != null ? y + (FigureArt.Beyond(facing, arm) ? 0.3 : 0.5) : FigureArt.Beyond(facing, arm) ? y - 0.5 : y + 0.5, Order = WorldRenderer.PlayerOrder, Id = 1,
         });
     }

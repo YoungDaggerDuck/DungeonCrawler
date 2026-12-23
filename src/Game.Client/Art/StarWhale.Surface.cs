@@ -194,4 +194,36 @@ public sealed partial class StarWhale
                 Put(at - up * (thick * length * 0.9f), edge - up, Pale, lift, glow);
             }
     }
+
+    // The stars in her skin: on her back, thicker toward her tail. How far along her and round her each is, and how bright.
+    (float S, float Sin, float Cos, float Bright)[] specks = [];
+
+    static readonly uint[] SpeckTones = Tones("#62a4e2", "#a4d8f6", "#ecfbff");
+
+    // Laid on her picture once it is made: one is seen where nothing of her is nearer.
+    void PaintStars(ReadOnlySpan<Vector3> spine, float t)
+    {
+        if (specks.Length == 0)
+        {
+            var chance = new Engine.Mulberry32(0x57A5);
+            specks = [.. Enumerable.Range(0, (int)(150 * length / 172)).Select(_ =>
+            {
+                float s = 0.10f + 0.86f * (float)Math.Sqrt(chance.Between(0, 1)), a = (float)chance.Between(0.12, 0.88) * MathF.PI;
+                return (s, MathF.Sin(a), MathF.Cos(a), (float)Math.Pow(chance.Between(0, 1), 2.2));
+            })];
+        }
+        Span<uint> pixels = Picture.Edit();
+        for (int i = 0; i < specks.Length; i++)
+        {
+            (float s, float sin, float cos, float bright) = specks[i];
+            At(spine, s, out Vector3 p, out _, out Vector3 a, out Vector3 b);
+            Vector3 at = p + a * (stout * Of(Wide, s) * cos * length) + b * (stout * Of(Tall, s) * sin * length);
+            int x = (int)MathF.Round(at.X) - Left, y = (int)MathF.Round(at.Y * Flat - at.Z * Up) - Top;
+            if (x < 1 || y < 1 || x >= wide - 1 || y >= high - 1) continue;
+            int here = y * wide + x;
+            if (kinds[here] is Nothing or Eye || Vector3.Dot(a * cos + b * sin, View) < 0.18f || Vector3.Dot(at, View) < near[here] - 2) continue;
+            float k = bright * (0.7f + 0.3f * MathF.Sin(t * 1.6f + i * 2.4f));
+            pixels[here] = SpeckTones[k > 0.55f ? 2 : k > 0.16f ? 1 : 0];
+        }
+    }
 }

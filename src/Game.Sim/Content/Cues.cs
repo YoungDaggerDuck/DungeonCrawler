@@ -38,6 +38,17 @@ public static class Cues
     public const string StoneFree = "stone.free";
     public const string CofferOpens = "coffer.opens";
 
+    // The Starwell (decision 0125).
+    public const string WhaleSings = "whale.sings";
+    public const string WhaleLeaps = "whale.leaps";
+    public const string WhaleFalls = "whale.falls";
+    public const string StarWakes = "star.wakes";
+    public const string StarsGather = "stars.gather";
+    public const string StarsKnit = "stars.knit";
+    public const string GiftComes = "gift.comes";
+    public const string GiftLands = "gift.lands";
+
     public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
-        StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens];
+        StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,
+        WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands];
 }

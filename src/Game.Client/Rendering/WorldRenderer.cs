@@ -3,7 +3,7 @@
 //
 //     pass            depth   what
 //  1  ground          Off     baked chunks: the floor, which runs on under the walls
-//  2  on the ground   Off     light moving on clear water (Ripples, decision 0108), moss (MossCover, decision 0121), then the shadow of what stands
+//  2  on the ground   Off     light moving on clear water (Ripples, decision 0108), a Starwell's water (WorldRenderer.Starwell.cs, decision 0125), moss (MossCover, decision 0121), then the shadow of what stands
 //  3  walls           Cut     baked chunks: each row of walls as one piece, tops and faces, on the row's base line
 //  4  light           Off     the light picture, multiplied over passes 1 to 3; then what shines in the temple's floor (WorldRenderer.Temple.cs)
 //  5  standing        Cut     objects and movers, each lit by its vertex colour, hidden where a wall is nearer
@@ -333,6 +333,7 @@ public sealed partial class WorldRenderer : IDisposable
             }
         }
 
+        DrawPool(view, clock);
         DrawMoss(view, clock, tx0, ty0, tx1, ty1);
 
         // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
@@ -415,6 +416,7 @@ public sealed partial class WorldRenderer : IDisposable
         if (Lit)
         {
             LayLight(view);
+            DrawPoolLight(view);
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
         }
 

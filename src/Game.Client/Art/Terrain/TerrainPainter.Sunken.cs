@@ -27,6 +27,7 @@
 using Engine;
 using Engine.Graphics;
 using Game.Content;
+using Game.Worlds;
 
 namespace Game.Art.Terrain;
 
@@ -69,27 +70,59 @@ public static partial class TerrainPainter
             for (int i = 0; i < 5; i++) wet[j * 5 + i] = IsSunken(a, tx + i - 2, ty + j - 2);
     }
 
+    // The water of a Starwell (decision 0125) has a shore that runs on in one line, whatever steps its tiles make: a pixel is water where the tiles round it, weighed over a tile each way, are more than three parts in four water. A corner of
+    // bank comes to just that, so the line goes from corner to corner, and the bank, never the water, reaches over a tile's edge. The wander of the shore moves it a little.
+    static int Weighed(ReadOnlySpan<bool> wet, int i, int j, int lx, int ly)
+    {
+        int sum = 0;
+        for (int oy = -1; oy <= 1; oy++)
+        {
+            int high = oy < 0 ? TS - ly : oy > 0 ? ly : TS;
+            for (int ox = -1; ox <= 1; ox++)
+                if (wet[(j + oy) * 5 + i + ox]) sum += high * (ox < 0 ? TS - lx : ox > 0 ? lx : TS);
+        }
+        return sum * 256 / (4 * TS * TS);
+    }
+
     // Whether the pixel (lx, ly) of the tile (i, j) of the five by five is water: the tile is, and for a tile of the middle
     // three by three, no tile of bank round it reaches over the pixel.
-    static bool WetPixel(ReadOnlySpan<bool> wet, int tx, int ty, int i, int j, int lx, int ly)
+    static bool WetPixel(ReadOnlySpan<bool> wet, int tx, int ty, int i, int j, int lx, int ly, bool flows = false)
     {
         if (!wet[j * 5 + i]) return false;
         if (i == 0 || j == 0 || i == 4 || j == 4) return true;
         int reach = ShoreReach((tx + i - 2) * TS + lx, (ty + j - 2) * TS + ly);
+        if (flows) return Weighed(wet, i, j, lx, ly) > 192 + reach;
         for (int oy = -1; oy <= 1; oy++)
             for (int ox = -1; ox <= 1; ox++)
                 if ((ox != 0 || oy != 0) && !wet[(j + oy) * 5 + i + ox] && Distance(lx, ly, ox, oy) < reach) return false;
         return true;
     }
 
+    /// <summary>
+    /// Which pixels of a tile are sunken water and lie under it, row by row: not the bank reaching in over it, nor the far bank's face above it (decision 0125: a Starwell's water moves, and is drawn over the ground's own).
+    /// </summary>
+    public static void SunkenWater(World world, int tx, int ty, Span<bool> under)
+    {
+        const int cells = (1 + Reads * 2) * (1 + Reads * 2);
+        Span<ushort> ground = stackalloc ushort[cells], wall = stackalloc ushort[cells];
+        var around = new Around(world, tx, ty, tx, ty, ground, wall);
+        Span<bool> wet = stackalloc bool[25];
+        WetTiles(around, tx, ty, wet);
+        bool[] water = WetBuffer.Value!;
+        WetPixels(wet, tx, ty, water, Tiles.IsStarWater(around.Ground(tx, ty)));
+        for (int ly = 0; ly < TS; ly++)
+            for (int lx = 0; lx < TS; lx++)
+                under[ly * TS + lx] = water[(2 * TS + ly) * Span + 2 * TS + lx] && Run(water, 2 * TS + lx, 2 * TS + ly, 0, -1) > FaceRows;
+    }
+
     // The water pixels of the five by five tiles round (tx, ty).
-    static void WetPixels(ReadOnlySpan<bool> wet, int tx, int ty, Span<bool> water)
+    static void WetPixels(ReadOnlySpan<bool> wet, int tx, int ty, Span<bool> water, bool flows = false)
     {
         for (int j = 0; j < 5; j++)
             for (int i = 0; i < 5; i++)
                 for (int ly = 0; ly < TS; ly++)
                     for (int lx = 0; lx < TS; lx++)
-                        water[(j * TS + ly) * Span + i * TS + lx] = WetPixel(wet, tx, ty, i, j, lx, ly);
+                        water[(j * TS + ly) * Span + i * TS + lx] = WetPixel(wet, tx, ty, i, j, lx, ly, flows);
     }
 
     // From every pixel of the five by five to the nearest pixel that is (or is not) water, in thirds of a pixel: a chamfer,
@@ -145,7 +178,7 @@ public static partial class TerrainPainter
         WetTiles(a, tx, ty, wet);
         bool[] water = WetBuffer.Value!;
         int[] toBank = DistanceBuffer.Value!;
-        WetPixels(wet, tx, ty, water);
+        WetPixels(wet, tx, ty, water, Tiles.IsStarWater(a.Ground(tx, ty)));
         Chamfer(water, false, toBank);
 
         GroundLook floorLook = TerrainLooks.Ground(sunk.Floor);

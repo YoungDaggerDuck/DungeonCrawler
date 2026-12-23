@@ -128,6 +128,12 @@ public static class Biomes
                     "old-paving", "old-paving-broken", "sky-grass"],
             },
         },
+        // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
+        new()
+        {
+            Name = "starwell", Title = "Starwell", Zone = "",
+            Felt = new() { Counts = [("star-water", 1)], AtLeast = 6, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["star-water", "sleeping-star", "woken-star", "star-heart", "star-heart-given", "stone-ground"] },
+        },
     ];
 
     static readonly Dictionary<string, BiomeKind> byName = All.ToDictionary(k => k.Name);

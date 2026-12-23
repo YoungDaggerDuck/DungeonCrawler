@@ -64,8 +64,8 @@ public sealed partial class StarWhale
         MakeSurface();
     }
 
-    /// <summary>How she holds herself: how wide her fins are held (1 for swimming), how far they hang under her, how far her flukes are bent, how much light comes up to her from below, and the moment, for the slow rowing of her fins.</summary>
-    public readonly record struct Pose(double Clock, double Spread = 1, double Hang = 0, double Beat = 0, double Glow = 0);
+    /// <summary>How she holds herself: how wide her fins are held (1 for swimming), how far they hang under her, how far her flukes are bent, how much light comes up to her from below, the moment, for the slow rowing of her fins; and whether the stars in her skin are seen.</summary>
+    public readonly record struct Pose(double Clock, double Spread = 1, double Hang = 0, double Beat = 0, double Glow = 0, bool Stars = false);
 
     /// <summary>Paints her along a spine: Joints places (east, south, up) from her snout back, and how far she is turned over at each.</summary>
     public void Paint(ReadOnlySpan<Vector3> spine, ReadOnlySpan<float> roll, in Pose pose)
@@ -87,6 +87,7 @@ public sealed partial class StarWhale
         PaintFins(spine, glow, t, (float)pose.Spread, (float)pose.Hang);
         PaintFlukes(spine, glow, (float)pose.Beat);
         Finish();
+        if (pose.Stars) PaintStars(spine, t);
     }
 
     // The three ways that belong to each place of the spine: on toward her snout, to her right, and up out of her back, turned over by as much as she is there.

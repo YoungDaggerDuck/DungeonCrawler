@@ -92,6 +92,10 @@ public static class WandArt
     /// <summary>A seed in the air: a spark with four points, in two sizes by turns.</summary>
     public static PixelCanvas Seed(int frame) => Sprites.Sprite(frame % 2 == 0 ? ["..y..", ".yYy.", "yYWYy", ".yYy.", "..y.."] : [".....", "..Y..", ".YWY.", "..Y..", "....."], new Pal { { 'y', "#f29ab8" }, { 'Y', "#ffd98a" }, { 'W', "#fffbe6" } });
 
+    /// <summary>A star of a Starwell, up out of its water (decision 0125): white in its middle, its arms going to blue.</summary>
+    public static PixelCanvas Twinkle() => Sprites.Sprite(
+        ["....b....", "....b....", "....c....", "...bWb...", "bbcWWWcbb", "...bWb...", "....c....", "....b....", "....b...."], new Pal { { 'b', "#4f93b8" }, { 'c', "#a4d8f6" }, { 'W', "#f4ffff" } });
+
     /// <summary>How many pictures a ring on the ground has.</summary>
     public const int Rings = 16;
 

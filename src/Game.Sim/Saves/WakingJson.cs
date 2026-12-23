@@ -113,7 +113,7 @@ static class WakingJson
         return st;
     }
 
-    static T Named<T>(JsonFields f, string name, T fallback) where T : struct, Enum
+    internal static T Named<T>(JsonFields f, string name, T fallback) where T : struct, Enum
     {
         string text = f.Text(name, fallback.ToString());
         if (Enum.TryParse(text, ignoreCase: true, out T value) && Enum.IsDefined(value)) return value;

@@ -4,7 +4,7 @@
 //
 // Everything that moves is drawn between where it was a tick ago and where it is now, by how far the frame is
 // from the last tick to the next (§7). The player's figure is Scene.Player.cs, the slimes are Scene.Slimes.cs, and the stone that wakes in a
-// temple is Scene.Temple.cs.
+// temple is Scene.Temple.cs, what wands throw Scene.Wands.cs, and the whales of a Starwell Scene.Starwell.cs.
 
 using Engine;
 using Engine.Graphics;
@@ -38,6 +38,7 @@ public sealed partial class Scene(ArtLibrary art)
         Movers.Clear();
         Lights.Clear();
         Marks.Clear();
+        InPool.Clear();
 
         Player player = session.Player;
         PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);
@@ -98,6 +99,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddFires(session);
         AddTemple(session, between);
         AddSplashes(session, between);
+        AddStarwell(session, between);
 
         foreach (Shot shot in session.Flight.All)
         {

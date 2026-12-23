@@ -261,6 +261,7 @@ public static class SavedGame
         session.Drops.NextId = saved.NextDrop;
         session.Flight.NextId = saved.NextShot;
         session.Waking.Resume(saved.Waking);
+        session.Starwell.Resume(saved.Starwell);
         // What the player held and no slot could take as it was read (decision 0034) is laid at their feet, once
         // the drops kept are back and the number the next one gets is known, so that no two drops share one.
         foreach (ItemStack stack in saved.Player.Loose ?? []) session.Drops.Spawn(stack.Item, stack.Count, saved.Player.X, saved.Player.Y);

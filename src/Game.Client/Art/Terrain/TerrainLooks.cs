@@ -116,6 +116,28 @@ public static class TerrainLooks
                 },
             },
         },
+        // The Starwell's (decision 0125): sunk as the meadow's pool is, its stones blue and going down into the dark. What moves on it, and what lies in it, is StarPool's.
+        [Tiles.StarWater] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#060b20"), Rgba.Hex("#080e28"), Rgba.Hex("#0a1431"), Rgba.Hex("#0c183a")],
+            Edge = Rgba.Hex("#060b20"), Shadow = Rgba.Hex("#050817"), DeepShadow = Rgba.Hex("#03050f"),
+            Grain = 0, Patches = 0,
+            Water = new WaterLook
+            {
+                Line = Rgba.Hex("#10264f"), Shallow = Rgba.Hex("#1a427a"), Deep = Rgba.Hex("#060b20"), DeepFrom = 11,
+                Sunken = new SunkenLook
+                {
+                    Cobble = [Rgba.Hex("#0b1836"), Rgba.Hex("#10264f"), Rgba.Hex("#163463"), Rgba.Hex("#1f4a80"), Rgba.Hex("#2b6499"), Rgba.Hex("#3f86b8")],
+                    Shallow = Rgba.Hex("#143058"), Deep = Rgba.Hex("#050a1c"),
+                    Line = [Rgba.Hex("#86d4ea"), Rgba.Hex("#3580b4")], SideLight = Rgba.Hex("#3580b4"),
+                    Ripple = Rgba.Hex("#0a1431"), Glint = Rgba.Hex("#0a1431"),
+                    Floor = Tiles.StoneGround,
+                    Pebble = [Rgba.Hex("#0b1836"), Rgba.Hex("#10264f"), Rgba.Hex("#163463"), Rgba.Hex("#1f4a80")],
+                    Lip = [Rgba.Hex("#9fc23c"), Rgba.Hex("#b2d444"), Rgba.Hex("#c4e650"), Rgba.Hex("#d8f466")],
+                    Under = [Rgba.Hex("#4f7a26"), Rgba.Hex("#36581e")], Speck = Rgba.Hex("#557f26"),
+                },
+            },
+        },
         [Tiles.Silt] = new GroundLook
         {
             // A pale wet bank, fine, with ripple marks and a few pebbles.
@@ -407,6 +429,8 @@ public static class TerrainLooks
             groundById[sky] = bare is { } own ? groundById[of]! with { Bare = own } : groundById[of];
             materialById[sky] = of;
         }
+        // What lies on a Starwell's bottom is all under one water.
+        for (ushort kind = Tiles.StarWater; kind <= Tiles.StarHeartGiven; kind++) (groundById[kind], materialById[kind]) = (groundById[Tiles.StarWater], Tiles.StarWater);
         foreach (var (kind, look) in walls) wallById[kind] = look;
         // The temple's floor: every kind of it is of its slabs' own tones, and is painted by TerrainPainter.Slabs.cs.
         for (ushort slab = Tiles.TempleFloor; slab <= Tiles.OldPavingBroken; slab++)
