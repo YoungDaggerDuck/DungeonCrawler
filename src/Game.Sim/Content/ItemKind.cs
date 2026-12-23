@@ -41,6 +41,9 @@ public sealed record ItemKind
     /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
     public string Shoots { get; init; } = "";
 
+    /// <summary>How much Glow one use of it takes (GlowStore, decision 0124). 0 for what takes none.</summary>
+    public double Glow { get; init; }
+
     /// <summary>Where it is worn: the one kind of gear slot it fits. None for what is only carried.</summary>
     public Wear Wear { get; init; }
 

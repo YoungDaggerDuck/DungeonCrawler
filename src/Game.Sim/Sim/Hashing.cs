@@ -29,6 +29,7 @@ public static class Hashing
         h = Mix(h, mob.Strike.X);
         h = Mix(h, mob.Strike.Y);
         h = Mix(h, (ulong)(uint)mob.FarFor);
+        if (mob.Held > 0) h = Mix(h, mob.Held);
         if (mob.Kind.Hops != null)
         {
             h = Mix(h, mob.Hop.For);
@@ -98,6 +99,12 @@ public static class Hashing
         h = Mix(h, shot.Life);
         h = Mix(h, ((ulong)(uint)shot.BouncesLeft << 32) | (uint)shot.Bounced);
         h = Mix(h, (ulong)(uint)shot.Owner.Id);
+        if (shot.Kind.Leaps > 0)
+        {
+            h = Mix(h, (ulong)(uint)shot.Leapt);
+            h = Mix(h, shot.LeapFor);
+            h = Mix(h, shot.LeapLasts);
+        }
         foreach (Being struck in shot.Struck) h = Mix(h, (ulong)(uint)struck.Id);
         return h;
     }

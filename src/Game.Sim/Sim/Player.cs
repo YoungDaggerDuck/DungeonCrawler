@@ -324,6 +324,13 @@ public sealed class Player : Being
         }
         if (Shots.Named(held.Shoots) is { } shot)
         {
+            // A wand takes its Glow (decision 0124); with too little there is a small dry sound, once a press, and nothing else.
+            if (held.Glow > Glow)
+            {
+                if (heldSince == s.TickNo) s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
+                return;
+            }
+            Glow -= held.Glow;
             s.Flight.Loose(shot, this, Body.X, Body.Y, dirX, dirY);
             Used(held.Swing, dirX, dirY);
             return;

@@ -31,8 +31,12 @@ public sealed partial class Scene
     double shaking, shakes, shakeLasts, struckAt = double.NegativeInfinity, freedAt = double.NegativeInfinity, gloom, lastClock, petalsAt, dustAt;
     bool maskStruck;
 
-    /// <summary>Listens to a session's fight, for the dust and the shaking. Once, by whoever plays it.</summary>
-    public void Attach(GameSession session) => session.Waking.Told += (moment, x, y) => Happened(session, moment, x, y);
+    /// <summary>Listens to a session's fight and to what its wands throw, for the dust and the shaking. Once, by whoever plays it.</summary>
+    public void Attach(GameSession session)
+    {
+        session.Waking.Told += (moment, x, y) => Happened(session, moment, x, y);
+        session.Flight.CameDown += splash => CameDown(session, splash);
+    }
 
     void Shaking(double hard, double lasts)
     {

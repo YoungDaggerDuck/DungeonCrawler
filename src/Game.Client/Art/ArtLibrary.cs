@@ -288,6 +288,12 @@ public sealed class ArtLibrary
     /// <summary>The bone slime's skull in the air.</summary>
     public PixelCanvas Skull(int turn) => (strewn.TryGetValue(("skull", 0, turn), out Picture? p) ? p : Keep(("skull", 0, turn), Plain(SlimeArt.SkullTurned(turn)))).Colour;
 
+    /// <summary>What the wands throw, and what it does where it falls (WandArt, decision 0124).</summary>
+    public PixelCanvas Flower(int frame) => (strewn.TryGetValue(("flower", 0, frame), out Picture? p) ? p : Keep(("flower", 0, frame), Plain(WandArt.Flower(frame)))).Colour;
+    public PixelCanvas Seed(int frame) => (strewn.TryGetValue(("seed", 0, frame), out Picture? p) ? p : Keep(("seed", 0, frame), Plain(WandArt.Seed(frame)))).Colour;
+    public PixelCanvas WaterRing(int frame) => (strewn.TryGetValue(("water-ring", 0, frame), out Picture? p) ? p : Keep(("water-ring", 0, frame), Plain(WandArt.Ring(frame)))).Colour;
+    public PixelCanvas Calf(int way, int moment) => (strewn.TryGetValue(("calf", (ushort)way, moment), out Picture? p) ? p : Keep(("calf", (ushort)way, moment), Plain(WandArt.Calf(way, moment)))).Colour;
+
     Picture Keep((string What, ushort Kind, int Number) key, Picture picture)
     {
         Painted++;

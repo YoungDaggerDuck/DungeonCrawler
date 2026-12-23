@@ -86,7 +86,13 @@ public sealed class Mobs(GameSession s)
             if (next != mob.State && mob.Alive) mob.Enter(next);
             else mob.StateTime += dt;
 
-            if (mob.Kind.Hops is { } hops) Hopping.Step(mob, hops, s, dt);
+            if (mob.Held > 0)
+            {
+                // Held fast: whatever its state asks for, it goes nowhere, and a hop it was in is over.
+                mob.Hop = (-1, 0, 0);
+                (mob.PushX, mob.PushY, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
+            }
+            else if (mob.Kind.Hops is { } hops) Hopping.Step(mob, hops, s, dt);
             mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, dt);
             if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts) all.RemoveAt(i);
         }

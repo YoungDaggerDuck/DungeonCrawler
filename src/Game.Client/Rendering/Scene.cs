@@ -97,9 +97,15 @@ public sealed partial class Scene(ArtLibrary art)
 
         AddFires(session);
         AddTemple(session, between);
+        AddSplashes(session, between);
 
         foreach (Shot shot in session.Flight.All)
         {
+            if (shot.Kind.Leaps > 0)
+            {
+                AddLeaping(session, shot, between);
+                continue;
+            }
             // A skull that comes home turns over and over as it goes (decision 0114).
             if (shot.Kind.Returns)
             {

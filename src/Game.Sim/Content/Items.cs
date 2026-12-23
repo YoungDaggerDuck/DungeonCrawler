@@ -50,6 +50,8 @@ public static class Items
     public const ushort TempleWall = 38;
     public const ushort GlowcapCrown = 39;
     public const ushort StoneMask = 40;
+    public const ushort BloomWand = 41;
+    public const ushort BreachWand = 42;
 
     public static readonly ItemKind[] All =
     [
@@ -110,6 +112,9 @@ public static class Items
         new() { Id = TempleWall, Name = "temple-wall", Title = "Temple wall", Places = "temple-wall" },
         new() { Id = GlowcapCrown, Name = "glowcap-crown", Title = "Glowcap crown", Stack = 1, Wear = Wear.Head, Armour = 3, Light = 3.4 },
         new() { Id = StoneMask, Name = "stone-mask", Title = "Altar mask", Offered = "temple-altar" },
+        // The two wands (decision 0124): the keepers' house gives the one, the Starwell the other. A use takes a droplet of Glow, or a little more.
+        new() { Id = BloomWand, Name = "bloom-wand", Title = "Bloom wand", Stack = 1, Swing = 0.42, Shoots = "bloom-seed", Glow = 3 },
+        new() { Id = BreachWand, Name = "breach-wand", Title = "Breach wand", Stack = 1, Swing = 0.60, Shoots = "star-calf", Glow = 5 },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

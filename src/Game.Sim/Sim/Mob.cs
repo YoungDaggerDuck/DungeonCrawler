@@ -72,6 +72,9 @@ public sealed class Mob : Being
     /// <summary>Hold's own: how many blows more open it.</summary>
     internal int Grip;
 
+    /// <summary>Seconds it is held where it stands yet (decision 0124): it cannot walk or hop, though it may still strike what is beside it.</summary>
+    public double Held { get; internal set; }
+
     /// <summary>
     /// True while what it shoots is out (decision 0114): it sees nothing, stands, and is hurt twice as much. Worked out from the
     /// shots each tick.
@@ -114,6 +117,7 @@ public sealed class Mob : Being
         (PreviousX, PreviousY) = (Body.X, Body.Y);
         (PushX, PushY) = (0, 0);
         Rest = Math.Max(0, Rest - dt);
+        Held = Math.Max(0, Held - dt);
         StepHits(dt);
     }
 

@@ -55,6 +55,7 @@ public static class ThingsJson
         w.WriteEndObject();
         w.WriteBoolean("roaming", mob.Roaming);
         w.WriteNumber("farFor", mob.FarFor);
+        if (mob.Held > 0) Number(w, "held", mob.Held);
         if (mob.Kind.Hops != null)
         {
             w.WriteStartObject("hop");
@@ -73,7 +74,7 @@ public static class ThingsJson
     /// </summary>
     public static Mob? ReadMob(JsonFields f, Func<int> nextId)
     {
-        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "hop", "grip");
+        f.OnlyKnown("id", "kind", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "state", "stateTime", "rest", "wander", "unseen", "strike", "roaming", "farFor", "held", "hop", "grip");
         string kindName = f.Text("kind", "");
         if (Creatures.Named(kindName) is not { } kind)
         {
@@ -99,6 +100,7 @@ public static class ThingsJson
         mob.Strike = (strike.Number("x", 0), strike.Number("y", 0), strike.Flag("lunged", false), strike.Flag("landed", false));
         mob.Roaming = f.Flag("roaming", false);
         mob.FarFor = Math.Max(0, f.Whole("farFor", 0));
+        mob.Held = Math.Max(0, f.Number("held", 0));
         if (f.Has("hop"))
         {
             JsonFields hop = f.Object("hop");

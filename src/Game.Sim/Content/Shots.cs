@@ -10,6 +10,10 @@ public static class Shots
         new() { Name = "arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 15, Life = 0.8, Radius = 2, Harm = 9, Push = 90 },
         // The bone slime's own skull (decision 0114): eight tiles out at most, and back.
         new() { Name = "skull", Sound = "skull.spat", Lands = "skull.knocks", Speed = 7.5, Life = 2.2, Radius = 4, Harm = 11, Push = 130, Pierces = true, Returns = true },
+        // What the two wands throw (decision 0124), one thing each. A seed that opens into a flower where it falls, and holds what stands there; and a small whale of stars that goes
+        // off in three leaps, and splashes at the end of each.
+        new() { Name = "bloom-seed", Sound = "wand.bloom", Bursts = "bloom.opens", Speed = 13, Leaps = 1, Leap = 7, Aimed = true, High = 26, Burst = 1.35, Holds = 1.2, Harm = 9, Push = 0, Radius = 3 },
+        new() { Name = "star-calf", Sound = "wand.breach", Bursts = "calf.splashes", Speed = 6.2, Leaps = 3, Leap = 2.6, High = 25, Burst = 1.3, Harm = 11, Push = 170, Radius = 4 },
     ];
 
     static readonly Dictionary<string, ShotKind> byName = All.ToDictionary(k => k.Name);

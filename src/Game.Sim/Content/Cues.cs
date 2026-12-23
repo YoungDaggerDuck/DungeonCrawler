@@ -11,6 +11,9 @@ public static class Cues
     public const string Wake = "wake";
     public const string LevelUp = "level.up";
 
+    /// <summary>A wand with too little Glow for it (decision 0124).</summary>
+    public const string WandDry = "wand.dry";
+
     public const string DoorOpens = "door.opens";
     public const string DoorShuts = "door.shuts";
 
@@ -35,6 +38,6 @@ public static class Cues
     public const string StoneFree = "stone.free";
     public const string CofferOpens = "coffer.opens";
 
-    public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
+    public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens];
 }
