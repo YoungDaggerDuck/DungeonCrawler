@@ -208,8 +208,8 @@ public sealed partial class StarWhale
             var chance = new Engine.Mulberry32(0x57A5);
             specks = [.. Enumerable.Range(0, (int)(150 * length / 172)).Select(_ =>
             {
-                float s = 0.10f + 0.86f * (float)Math.Sqrt(chance.Between(0, 1)), a = (float)chance.Between(0.12, 0.88) * MathF.PI;
-                return (s, MathF.Sin(a), MathF.Cos(a), (float)Math.Pow(chance.Between(0, 1), 2.2));
+                float s = 0.10f + 0.86f * (float)Math.Sqrt(chance.Between(0.0, 1.0)), a = (float)chance.Between(0.12, 0.88) * MathF.PI;
+                return (s, MathF.Sin(a), MathF.Cos(a), (float)Math.Pow(chance.Between(0.0, 1.0), 2.2));
             })];
         }
         Span<uint> pixels = Picture.Edit();

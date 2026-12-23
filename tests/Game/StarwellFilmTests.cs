@@ -117,15 +117,16 @@ public static class StarwellFilmTests
         for (; !pool.Ready; frames++) pool.Make();
         double made = watch.Elapsed.TotalMilliseconds;
         var view = new PoolView();
-        for (int k = 0; k < 40; k++) pool.Ring(0.1 * k, pool.Left + 60 + 8 * k, pool.Top + 100 + 3 * k, 0.4, 60, 5);
+        Func<double, double, Rgba> light = static (_, _) => new Rgba(90, 110, 130);
+        for (int k = 0; k < 40; k++) pool.Drop(0.05 * k, pool.Left + 60 + 8 * k, pool.Top + 100 + 3 * k, 1, 4);
         double mx = pool.Left + pool.Wide / 2.0, my = pool.Top + pool.High / 2.0;
-        for (int k = 0; k < 40; k++) pool.Paint(view, 1 + k / 30.0, mx - 214, my - 120, mx + 214, my + 120);
+        for (int k = 0; k < 40; k++) if (pool.Step(0.66 + k / 30.0)) pool.Paint(view, 1 + k / 30.0, mx - 214, my - 120, mx + 214, my + 120, light);
         long before = GC.GetAllocatedBytesForCurrentThread();
         watch.Restart();
-        for (int k = 0; k < 60; k++) pool.Paint(view, 2 + k / 30.0, mx - 214, my - 120, mx + 214, my + 120);
+        for (int k = 0; k < 60; k++) if (pool.Step(2 + k / 30.0)) pool.Paint(view, 2 + k / 30.0, mx - 214, my - 120, mx + 214, my + 120, light);
         double each = watch.Elapsed.TotalMilliseconds / 60;
         Check.Equal(0L, GC.GetAllocatedBytesForCurrentThread() - before, "A frame of the water makes nothing new.");
-        Console.WriteLine($"    the pool is made in {made:0} ms over {frames} frames, and a frame of it takes {each:0.0} ms with forty rings on it");
+        Console.WriteLine($"    the pool is made in {made:0} ms over {frames} frames, and a frame of it takes {each:0.0} ms moved on and painted");
         Check.That(each < 40, "And it is quick enough to be drawn thirty times a second.");
     }
 }

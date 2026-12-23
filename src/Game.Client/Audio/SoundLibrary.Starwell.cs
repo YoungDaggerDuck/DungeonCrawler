@@ -94,7 +94,7 @@ public static partial class SoundLibrary
     static Tape StarsKnit(Mulberry32 h)
     {
         var t = new Tape(4.5);
-        foreach (double hz in new[] { 164.8, 246.9, 329.6, 493.9, 740.0, 987.8 }) Glass(t, 0.02 * h.Between(0, 1), hz, 1.8, 0.4, h);
+        foreach (double hz in new[] { 164.8, 246.9, 329.6, 493.9, 740.0, 987.8 }) Glass(t, 0.02 * h.Between(0.0, 1.0), hz, 1.8, 0.4, h);
         Call(t, 0.9, 0.9, 420, 640, 0.25, h);
         Call(t, 2.0, 0.8, 640, 470, 0.20, h);
         return t.Peak(-13);
@@ -111,7 +111,7 @@ public static partial class SoundLibrary
     static Tape GiftLands(Mulberry32 h)
     {
         var t = new Tape(3.4);
-        foreach (double hz in new[] { 329.6, 493.9, 659.3, 987.8 }) Glass(t, 0.03 * h.Between(0, 1), hz, 1.6, 0.4, h);
+        foreach (double hz in new[] { 329.6, 493.9, 659.3, 987.8 }) Glass(t, 0.03 * h.Between(0.0, 1.0), hz, 1.6, 0.4, h);
         for (int i = 0; i < 5; i++) Knock(t, 0.01 * i, 380 + 70 * i, 0.03, 0.4 - 0.06 * i, (1, 1, 1));
         return t.Peak(-13);
     }

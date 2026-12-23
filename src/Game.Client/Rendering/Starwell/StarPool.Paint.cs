@@ -1,6 +1,7 @@
 // A frame of a Starwell's water (StarPool.cs is the hub). First what lies under it: its bed and its drift of colour, the roof's lights, the stars asleep on its bottom, the whales, less of them the deeper they are, with her own light in the
-// water round her, and whoever stands on it, upside down. Then the surface, by its slopes alone: what is under a slope is seen moved by whole pixels, what leans from the light is a little darker, and where a slope is at its steepest there
-// is a thin line of light, as pale as the light that falls there. A line is broken wherever the slope is less, so a ring is never whole.
+// water round her, and whoever stands on it, upside down. Then the surface, by its slopes alone: what is under a slope is seen moved by whole pixels, what leans from the light is a little darker, and what leans to it
+// far enough gives a glint, in the colour of the light that falls there. There is always a chop on it, too low to give more than a glint here and there; a wave under it lifts it over, so a wave is seen as a gathering of broken
+// glints that runs over the water, bright by a lamp and all but gone in the dark, as in the reference (docs/art/references/cohesive/03).
 //
 // Only the part in view is painted. Pixels are four numbers: red, green, blue, and how much of itself it shines.
 
@@ -14,7 +15,7 @@ namespace Game.Rendering;
 public sealed partial class StarPool
 {
     Vector4[] under = [];
-    float[] height = [];
+    float[] height = [], rows = [];
     float[] halo = [], halo2 = [];
 
     // How much is seen of what lies so many pixels down.
@@ -24,20 +25,21 @@ public sealed partial class StarPool
     int ax, ay, bx, by;
 
     /// <summary>Paints the part of it inside a rectangle of the world's art pixels, as it is at a moment of the game's clock.</summary>
-    public void Paint(PoolView view, double clock, double left, double top, double right, double bottom)
+    public void Paint(PoolView view, double clock, double left, double top, double right, double bottom, Func<double, double, Rgba> lightAt)
     {
         const int pad = 8;
         (ax, ay) = (Math.Max(2, (int)Math.Floor(left) - Left - pad), Math.Max(2, (int)Math.Floor(top) - Top - pad));
         (bx, by) = (Math.Min(Wide - 2, (int)Math.Ceiling(right) - Left + pad), Math.Min(High - 2, (int)Math.Ceiling(bottom) - Top + pad));
         if (ax >= bx || ay >= by) return;
-        if (under.Length == 0) (under, height) = (new Vector4[Wide * High], new float[Wide * High]);
+        if (under.Length == 0) (under, height, rows) = (new Vector4[Wide * High], new float[Wide * High], new float[Wide * (High / Cell + 8)]);
         for (int y = ay; y < by; y++) Array.Copy(floor, y * Wide + ax, under, y * Wide + ax, bx - ax);
         float t = (float)clock;
         Lights(view, t);
         Asleep(view, t);
         foreach (PoolView.Whale whale in view.Whales) Swimming(whale);
         Mirrored(view);
-        Heights(clock);
+        Heights();
+        Fallen(view, lightAt);
         Surface(view, t);
     }
 
@@ -184,42 +186,129 @@ public sealed partial class StarPool
             }
     }
 
-    void Surface(PoolView view, float t)
+    // The height at every pixel, from the cells' own, with no corner in it (Catmull and Rom's weights: a pixel lies a quarter of a cell from its own cell's middle).
+    void Heights()
     {
-        Span<uint> low = Under.Edit(), over = Over.Edit();
-        float wx = (float)(view.WarmX - Left), wy = (float)(view.WarmY - Top), warm = (float)view.Warm, ux = (float)(view.BlueX - Left), uy = (float)(view.BlueY - Top), blue = (float)view.Blue;
+        const float a0 = -0.0234375f, a1 = 0.8671875f, a2 = 0.2265625f, a3 = -0.0703125f;
+        int w = cellsWide, y0 = ay / Cell - 2, y1 = by / Cell + 2, x0 = ax / Cell - 1, x1 = bx / Cell + 1;
+        for (int y = Math.Max(-Round + 2, y0); y <= Math.Min(cellsHigh - Round - 3, y1); y++)
+        {
+            int row = (y + Round) * w + Round, to = (y + 3) * Wide;
+            for (int x = Math.Max(0, x0); x <= Math.Min(Wide / Cell - 1, x1); x++)
+            {
+                float m = now[row + x - 1], h = now[row + x], p = now[row + x + 1];
+                rows[to + 2 * x] = a0 * now[row + x - 2] + a2 * m + a1 * h + a3 * p;
+                rows[to + 2 * x + 1] = a3 * m + a1 * h + a2 * p + a0 * now[row + x + 2];
+            }
+        }
+        for (int y = ay - 1; y <= by; y++)
+        {
+            int c = y / Cell + 3, side = (y & 1) == 0 ? -1 : 1;
+            for (int x = ax - 1; x <= bx; x++)
+                height[y * Wide + x] = a0 * rows[(c + 2 * side) * Wide + x] + a2 * rows[(c + side) * Wide + x] + a1 * rows[c * Wide + x] + a3 * rows[(c - side) * Wide + x];
+        }
+    }
+
+    // The light that falls on it, a colour to each eight pixels: what the world's light is there, and hers.
+    const int Block = 8;
+    Vector4[] fallen = [];
+
+    void Fallen(PoolView view, Func<double, double, Rgba> lightAt)
+    {
+        int wide = Wide / Block + 2, high = High / Block + 2;
+        if (fallen.Length == 0) fallen = new Vector4[wide * high];
+        for (int y = ay / Block; y <= Math.Min(high - 1, by / Block + 1); y++)
+            for (int x = ax / Block; x <= Math.Min(wide - 1, bx / Block + 1); x++)
+            {
+                double wx = Left + x * Block, wy = Top + y * Block, dx = wx - view.BlueX, dy = (wy - view.BlueY) * 1.2;
+                Rgba c = lightAt(wx / TS, wy / TS);
+                float blue = (float)(view.Blue * Math.Max(0, 1 - Math.Sqrt(dx * dx + dy * dy) / 130));
+                fallen[y * wide + x] = new Vector4(c.R, c.G, c.B, 0) * (1.15f / 255) + new Vector4(0.10f, 0.34f, 0.50f, 0) * blue + new Vector4(0.20f, 0.31f, 0.46f, 0);
+            }
+    }
+
+    // How steep the chop is by itself: enough for a faint stroke here and there. A wave under it lifts it.
+    const float Chop = 0.031f;
+
+    // How far each pixel leans to the light, wave and chop together, and the wave alone; and how far what is under it is moved aside.
+    float[] leans = [], broads = [];
+    sbyte[] aside = [], along = [];
+
+    void Slopes(PoolView view, float t)
+    {
+        if (leans.Length == 0) (leans, broads, aside, along) = (new float[Wide * High], new float[Wide * High], new sbyte[Wide * High], new sbyte[Wide * High]);
+        // Two sheets of the chop, each on its own way.
+        int ox1 = (int)MathF.Floor(t * 5.1f), oy1 = (int)MathF.Floor(t * 2.3f), ox2 = (int)MathF.Floor(-t * 3.7f), oy2 = (int)MathF.Floor(t * 3.1f);
+        float lampX = (float)(view.WarmX - Left), lampY = (float)(view.WarmY - Top), lamp = (float)view.Warm;
+        const int mask = Sheet - 1;
         for (int y = ay; y < by; y++)
             for (int x = ax; x < bx; x++)
             {
                 int i = y * Wide + x;
-                if (!water[i]) { low[i] = over[i] = 0; continue; }
-                float hw = height[i - 1], he = height[i + 1], hn = height[i - Wide], hs = height[i + Wide], gx = (he - hw) * 0.5f, gy = (hs - hn) * 0.5f;
-                Vector4 c = under[i];
-                // What is under a slope is seen from beside it.
-                if (gx * gx + gy * gy > 0.0004f)
+                if (!water[i]) { leans[i] = -1; continue; }
+                float gx = (height[i + 1] - height[i - 1]) * 0.5f, gy = (height[i + Wide] - height[i - Wide]) * 0.5f, steep = MathF.Abs(gx) + MathF.Abs(gy);
+                // The chop rides on the wave: it is carried along by it, and stands steeper on a slope. However steep the wave, it gives no slab of light by itself: past a slope the chop must lean with it.
+                int cx = Left + x + (int)(gx * 40), cy = Top + y + (int)(gy * 40);
+                Vector2 one = chop[((cy + oy1) & mask) * Sheet + ((cx + ox1) & mask)], other = chop[((cy + oy2) & mask) * Sheet + ((ox2 - cx) & mask)];
+                var small = new Vector2(one.X - other.X, one.Y + other.Y); // the second sheet is laid the other way about, so the strokes of the two cross
+                float ride = Chop * (1 + Math.Min(2, steep * 8)), held = 1 / (1 + steep * 5);
+                // How far the slope leans to the light: to the north, where the cave's roof is lightest; and near a lamp to the lamp.
+                float dx = -0.10f, dy = -0.99f;
+                if (lamp > 0)
                 {
-                    int px = Math.Clamp(x + (int)MathF.Round(Math.Clamp(gx * 26, -5, 5)), ax, bx - 1), py = Math.Clamp(y + (int)MathF.Round(Math.Clamp(gy * 26, -4, 4)), ay, by - 1);
-                    if (water[py * Wide + px]) c = under[py * Wide + px];
-                }
-                float lean = -gx * 0.72f - gy;
-                if (lean < -0.016f) c *= new Vector4(0.86f, 0.86f, 0.86f, 1);
-                if (lean < -0.05f) c *= new Vector4(0.86f, 0.86f, 0.86f, 1);
-                if (lean > 0.014f)
-                {
-                    c += Line[0] * (lean > 0.05f ? 1.3f : 0.65f);
-                    // A line: where the slope is at its steepest across it, and nowhere beside.
-                    float above = Lean(i - Wide), below = Lean(i + Wide);
-                    bool top = lean >= below && lean > above;
-                    if (!top && MathF.Abs(gx) > MathF.Abs(gy) * 1.3f) top = lean >= Lean(i + 1) && lean > Lean(i - 1);
-                    if (top && lean > 0.021f)
+                    float ux = lampX - x, uy = (lampY - y) * 1.25f, d = ux * ux + uy * uy;
+                    if (d < 90 * 90)
                     {
-                        int k = lean > 0.105f ? 3 : lean > 0.050f ? 2 : 1;
-                        float dw = MathF.Sqrt((x - wx) * (x - wx) + (y - wy) * (y - wy)) / 96, du = MathF.Sqrt((x - ux) * (x - ux) + (y - uy) * (y - uy)) / 150;
-                        var light = new Vector4(0.50f, 0.64f, 0.78f, 0);
-                        if (dw < 1) light += new Vector4(1.10f, 0.76f, 0.46f, 0) * (warm * 0.8f * (1 - dw));
-                        if (du < 1) light += new Vector4(0.12f, 0.46f, 0.62f, 0) * (blue * (1 - du));
-                        Vector4 line = Line[k] * Vector4.Min(light, new Vector4(1.25f));
-                        c = Vector4.Max(c, line) with { W = MathF.Max(c.W, 0.30f + 0.17f * k) };
+                        float far = MathF.Sqrt(d) + 0.5f, k = Math.Min(1, 2 * (1 - far / 90)) * lamp;
+                        (dx, dy) = (dx + (ux / far - dx) * k, dy + (uy / far - dy) * k);
+                    }
+                }
+                float broad = (gx * dx + gy * dy) * held;
+                broads[i] = broad;
+                leans[i] = broad + (small.X * dx + small.Y * dy) * ride;
+                aside[i] = (sbyte)MathF.Round(Math.Clamp(gx * 34 + small.X * 0.38f, -6, 6));
+                along[i] = (sbyte)MathF.Round(Math.Clamp(gy * 34 + small.Y * 0.30f, -5, 5));
+            }
+    }
+
+    void Surface(PoolView view, float t)
+    {
+        Slopes(view, t);
+        Span<uint> low = Under.Edit(), over = Over.Edit();
+        int wideBlocks = Wide / Block + 2;
+        for (int y = ay + 1; y < by - 1; y++)
+        {
+            float fv = (y & (Block - 1)) / (float)Block;
+            int blockRow = y / Block * wideBlocks;
+            for (int x = ax + 1; x < bx - 1; x++)
+            {
+                int i = y * Wide + x;
+                if (!water[i]) { low[i] = over[i] = 0; continue; }
+                // What is under a slope is seen from beside it: by the wave, and a very little by the chop.
+                Vector4 c = under[i];
+                if ((aside[i] | along[i]) != 0)
+                {
+                    int u = Math.Clamp(x + aside[i], ax, bx - 1), v = Math.Clamp(y + along[i], ay, by - 1);
+                    if (water[v * Wide + u]) c = under[v * Wide + u];
+                }
+                float lean = leans[i], broad = broads[i];
+                // The wave's own light and shade, soft and in steps.
+                if (broad < -0.02f) c *= broad < -0.07f ? new Vector4(0.66f, 0.68f, 0.72f, 1) : new Vector4(0.84f, 0.85f, 0.87f, 1);
+                // The glints: thin strokes along the crest of what leans to the light, each a pixel across, that run into each other and break off.
+                bool crest = lean > 0.045f && ((lean >= leans[i - Wide] && lean > leans[i + Wide]) || (lean >= leans[i - 1] && lean > leans[i + 1] && lean > 0.095f));
+                if (crest || broad > 0.02f)
+                {
+                    int at = blockRow + x / Block;
+                    float fu = (x & (Block - 1)) / (float)Block;
+                    Vector4 light = Vector4.Lerp(Vector4.Lerp(fallen[at], fallen[at + 1], fu), Vector4.Lerp(fallen[at + wideBlocks], fallen[at + wideBlocks + 1], fu), fv);
+                    if (broad > 0.02f) c += light * new Vector4(22, 40, 56, 0) * (broad > 0.10f ? 1.3f : broad > 0.055f ? 0.85f : 0.4f);
+                    if (crest)
+                    {
+                        float glint = lean > 0.185f ? 1 : lean > 0.135f ? 0.70f : lean > 0.095f ? 0.46f : lean > 0.066f ? 0.28f : 0.14f;
+                        Vector4 bright = Vector4.Min(light * new Vector4(232, 244, 255, 0), new Vector4(250, 252, 255, 0));
+                        float shines = MathF.Max(c.W, 0.30f + 0.6f * glint);
+                        c += (bright - c) * glint;
+                        c.W = shines;
                     }
                 }
                 foreach (PoolView.Foam foam in view.Foams) White(foam, x, y, ref c);
@@ -228,9 +317,8 @@ public sealed partial class StarPool
                 float g = c.W;
                 over[i] = (uint)(c.X * g) | ((uint)(c.Y * g) << 8) | ((uint)(c.Z * g) << 16) | ((uint)(255 * g) << 24);
             }
+        }
     }
-
-    float Lean(int i) => -(height[i + 1] - height[i - 1]) * 0.36f - (height[i + Wide] - height[i - Wide]) * 0.5f;
 
     /// <summary>For how long white water lies where something fell in.</summary>
     public const double FoamLasts = 2.6;

@@ -31,6 +31,7 @@ public sealed partial class Scene
     double sheCame, calfCame, sweptTo, nextDrop, poolLook, meetingFrom = double.NaN, strode;
     readonly double[] woke = new double[5];
     SwimWay? herWay, calfWay;
+    double wadedX, wadedY;
     bool sheSwims, calfSwims, leftFoot;
     readonly PoolView.Foam[] foams = new PoolView.Foam[4];
     int nextFoam;
@@ -49,16 +50,16 @@ public sealed partial class Scene
             case WellMoment.StarWakes:
                 int which = session.World.GetState(TileLayer.Ground, Num.FloorToInt(x / World.TS), Num.FloorToInt(y / World.TS));
                 if (which < woke.Length) woke[which] = now;
-                Pool?.Ring(now, x, y, 0.5, 70, 4.6, 3, 1.1, 4.5);
+                Pool?.Drop(now, x, y, 1.1, 6);
                 for (int k = 0; k < 16; k++) Rise(x, y, 14, 1.5);
                 break;
             case WellMoment.Knits:
                 (double kx, double ky) = Knot(session.Starwell.State);
-                Pool?.Ring(now, kx, ky, 0.45, 84, 5, 3, 1.2, 5);
+                Pool?.Drop(now, kx, ky, 1.6, 8);
                 for (int k = 0; k < 26; k++) Rise(kx, ky, 26, 1.8);
                 break;
             case WellMoment.GiftLands:
-                Pool?.Ring(now, x, y, 0.42, 96, 5.4, 3, 1.3, 5);
+                Pool?.Drop(now, x, y, 1.4, 6);
                 for (int k = 0; k < 30; k++) Rise(x, y, 26, 1.6);
                 break;
         }
@@ -173,6 +174,7 @@ public sealed partial class Scene
         while (clock - sweptTo >= dt)
         {
             sweptTo += dt;
+            (double X, double Y) herPlace = (she.Nose.X, she.Nose.Y), calfPlace = (calf.Nose.X, calf.Nose.Y);
             sheCame = Math.Clamp(sheCame + (there ? 0.34 : -0.5) * dt, 0, 1);
             if (st == null || !there)
             {
@@ -196,14 +198,14 @@ public sealed partial class Scene
                 (double x, double y) = herWay!.At(t);
                 double u = (t - Sim.Starwell.Leaps) / (Sim.Starwell.Falls - Sim.Starwell.Leaps);
                 she.Add(x, y, u is > 0 and < 1 ? 118 * 4 * u * (1 - u) : SwimWay.Along(u <= 0 ? HerDepth : HerDepthAfter, t), SwimWay.Along(HerTurn, t));
-                Meet(pool, she, t, dt, Sim.Starwell.Leaps, Sim.Starwell.Falls, 1);
+                Meet(pool, she, herPlace, t, dt, Sim.Starwell.Leaps, Sim.Starwell.Falls, 1);
                 (x, y) = calfWay!.At(t);
                 if (!calfSwims) calf.Come(x, y, -14, -1, -0.2);
                 calfSwims = true;
                 u = (t - CalfLeaps) / (CalfFalls - CalfLeaps);
                 calf.Add(x, y, u is > 0 and < 1 ? 62 * 4 * u * (1 - u) : SwimWay.Along(u <= 0 ? CalfDepth : CalfDepthAfter, t), t < 15 ? SwimWay.Along(CalfTurn, t) : 0);
                 calfCame = t < Sim.Starwell.Knits - 0.5 ? 0 : Math.Min(1, calfCame + dt / 0.9);
-                Meet(pool, calf, t, dt, CalfLeaps, CalfFalls, 0.5);
+                Meet(pool, calf, calfPlace, t, dt, CalfLeaps, CalfFalls, 0.5);
                 continue;
             }
             (herWay, calfWay, meetingFrom) = (null, null, double.NaN);
@@ -213,7 +215,7 @@ public sealed partial class Scene
             double deep = st.Act == WellAct.Rises ? -130 + 100 * Ease(st.For / Sim.Starwell.RisesFor) : -30 + 5 * Math.Sin(sweptTo * 0.5), z = she.Nose.Z + (deep - she.Nose.Z) * 0.03;
             double f = Math.Clamp(behind / GameSession.Tick, 0, 1);
             she.Add(Num.Lerp(st.X, st.PreviousX, f), Num.Lerp(st.Y, st.PreviousY, f), z, 0);
-            if (sheCame > 0.4) Wake(pool, she, 0.30, dt);
+            if (sheCame > 0.4) Wake(pool, she, herPlace);
             if (!st.Given)
             {
                 (calfSwims, calfCame) = (false, 0);
@@ -227,32 +229,27 @@ public sealed partial class Scene
             double wx = cx - calf.Nose.X, wy = cy - calf.Nose.Y, far = Math.Sqrt(wx * wx + wy * wy) + 1e-6, fast = Math.Min(70, 16 + far * 1.1);
             double dx = calf.Going.X + wx / far * 2.6 * dt, dy = calf.Going.Y + wy / far * 2.6 * dt, l = Math.Sqrt(dx * dx + dy * dy) + 1e-6;
             calf.Add(calf.Nose.X + dx / l * fast * dt, calf.Nose.Y + dy / l * fast * dt * 0.85, calf.Nose.Z + (-17 + 4 * Math.Sin(sweptTo * 0.8) - calf.Nose.Z) * 0.03, 0);
-            if (calfCame > 0.4) Wake(pool, calf, 0.2, dt);
+            if (calfCame > 0.4) Wake(pool, calf, calfPlace);
         }
     }
 
-    // One who swims near the top sends a low broad ring out from over her head now and then: the faster she swims, the sooner the next.
-    void Wake(StarPool pool, Swimmer one, double much, double dt)
+    // One who swims near the top pushes water before her and lets it fall in behind: more the nearer she is to it.
+    static void Wake(StarPool pool, Swimmer one, (double X, double Y) was)
     {
-        ref double next = ref one == she ? ref herRing : ref calfRing;
-        next -= dt;
-        if (next > 0 || one.Nose.Z < -48) return;
-        double k = one.Whale.Length / 172;
-        next = 1.7;
-        pool.Ring(sweptTo, one.Nose.X - one.Going.X * 14 * k, one.Nose.Y - one.Going.Y * 12 * k, much, 30 + 40 * k, 3.4, 1, 1, 3.5 + 2 * k);
+        double k = one.Whale.Length / 172, back = 26 * k, near = Math.Clamp((one.Nose.Z + 56) / 30, 0, 1);
+        if (near <= 0) return;
+        pool.Plough(was.X - one.Going.X * back, was.Y - one.Going.Y * back * 0.85, one.Nose.X - one.Going.X * back, one.Nose.Y - one.Going.Y * back * 0.85, 0.040 * near * (0.7 + 0.3 * k), 6 + 8 * k);
     }
 
-    double herRing, calfRing;
-
     // What one does to the water while they meet: her wake, and where she comes out of it and falls in.
-    void Meet(StarPool pool, Swimmer one, double t, double dt, double leaps, double falls, double much)
+    void Meet(StarPool pool, Swimmer one, (double X, double Y) was, double t, double dt, double leaps, double falls, double much)
     {
         bool Now(double when) => t - dt < when && t >= when;
-        if (t < leaps - 0.3 && (one == she || t > Sim.Starwell.Knits)) Wake(pool, one, 0.26 + 0.16 * much, dt);
+        if (t < leaps - 0.3 && (one == she || t > Sim.Starwell.Knits)) Wake(pool, one, was);
         (double x, double y) = (one.Nose.X, one.Nose.Y);
         if (Now(leaps))
         {
-            pool.Ring(sweptTo, x, y, 0.26 + 0.4 * much, 50 + 80 * much, 5, 2, 1.5, 4 + 2 * much);
+            pool.Drop(sweptTo, x, y, 1.0 + 1.5 * much, 7 + 9 * much);
             Throw(x, y, (int)(34 * much) + 10, 20 + 18 * much, 60 + 66 * much, 6 + 10 * much, one.Going, 1.3);
             foams[nextFoam++ & 3] = new PoolView.Foam(sweptTo, x, y, 32 * (0.3 + 0.7 * much));
         }
@@ -261,12 +258,13 @@ public sealed partial class Scene
             Temple.Dust.Add(new Dust.Speck { X = x - one.Going.X * poolChance.Between(10, 110 * (0.5 + much / 2)), Y = y - one.Going.Y * 40 + poolChance.Between(-6, 8), H = Math.Max(4, one.Nose.Z * poolChance.Between(0.4, 0.9)), VX = one.Going.X * 24, VH = -4, Lasts = 1.5, Colour = WaterSpecks[poolChance.Below(3)], Size = 1, Weight = 150, Shines = true });
         if (Now(falls))
         {
-            pool.Ring(sweptTo, x, y, 0.26 + 0.5 * much, 60 + 130 * much, 6.4, 2, 1.7, 4 + 3 * much);
+            pool.Drop(sweptTo, x, y, 1.4 + 2.8 * much, 8 + 13 * much);
+            pool.Drop(sweptTo + 0.55, x, y, -1 - 2 * much, 6 + 8 * much); // it closes over her, and is thrown up
             Throw(x, y, (int)(80 * much) + 14, 46 + 40 * much, 80 + 90 * much, 8 + 14 * much, one.Going, 1.8);
             foams[nextFoam++ & 3] = new PoolView.Foam(sweptTo, x, y, 54 * (0.25 + 0.75 * much));
             // Drops of it come down round about for a while, and each rings.
-            for (int k = 0; k < 4 * much + 1; k++)
-                pool.Ring(sweptTo + poolChance.Between(0.8, 2.6), x + poolChance.Between(-96, 96) * (0.4 + 0.6 * much), y + poolChance.Between(-54, 54) * (0.4 + 0.6 * much), 0.22, 20, 2.2, 1, 1, 3);
+            for (int k = 0; k < 16 * much + 5; k++)
+                pool.Drop(sweptTo + poolChance.Between(0.7, 2.2), x + poolChance.Between(-96, 96) * (0.4 + 0.6 * much), y + poolChance.Between(-54, 54) * (0.4 + 0.6 * much), poolChance.Between(0.25, 0.7), 3);
         }
     }
 
@@ -289,17 +287,23 @@ public sealed partial class Scene
     {
         Player player = session.Player;
         double feet = PlayerY + player.Body.HalfH;
-        if (player.Alive && player.Striding && pool.Wet(PlayerX, feet))
+        if (player.Alive && pool.Wet(PlayerX, feet))
         {
-            // Every other step: at this pace the rings run into each other softly and each is still round.
-            if (player.Stride < strode && (leftFoot = !leftFoot)) pool.Ring(clock, PlayerX, feet, 0.27, 38, 2.8, 1, 1, 3.8);
+            // Legs through water: a wake as they go, and each foot as it comes down.
+            if (Math.Abs(PlayerX - wadedX) + Math.Abs(feet - wadedY) < 12) pool.Plough(wadedX, wadedY, PlayerX, feet, 0.085, 5);
+            if (player.Striding && player.Stride < strode)
+            {
+                leftFoot = !leftFoot;
+                pool.Drop(clock, PlayerX + (leftFoot ? -3 : 3), feet, 0.34, 3.4);
+            }
         }
+        (wadedX, wadedY) = (PlayerX, feet);
         strode = player.Stride;
         if (clock > nextDrop || clock < nextDrop - 10)
         {
             nextDrop = clock + poolChance.Between(1.8, 4.2);
             double x = pool.Left + poolChance.Between(0.12, 0.88) * pool.Wide, y = pool.Top + poolChance.Between(0.15, 0.85) * pool.High;
-            if (pool.Wet(x, y)) pool.Ring(clock, x, y, 0.30, 42, 4.0, 3, 1.0, 3.6);
+            if (pool.Wet(x, y)) pool.Drop(clock, x, y, 0.9, 3.4);
         }
     }
 

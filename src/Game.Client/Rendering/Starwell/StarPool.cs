@@ -1,9 +1,9 @@
 // The water of a Starwell as it is drawn (decision 0125; the look is tools/mockups/wonder_starwell.py and water.py, the owner's choice, and then their word: "much slower ripples - more aesthetic"). It is a sheet of dark water, so still
-// that the lights of the roof lie in it, with a drift of violet and teal across it; and rings run out on it, slowly, from whatever touches it.
+// that the lights of the roof lie in it, with a drift of violet and teal across it; and its surface is a real one: waves run out on it, slowly, from whatever touches it or moves through it, cross each other and are thrown back by the shore.
 //
 //   StarPool.cs           which pixels are its water, what is always seen in it, and where its lights lie
-//   StarPool.Surface.cs   the rings, and its breath
-//   StarPool.Paint.cs     a frame of it: what lies under it, bent by its slopes, and the thin lines of light on them
+//   StarPool.Surface.cs   the waves, and the chop
+//   StarPool.Paint.cs     a frame of it: what lies under it, bent by its slopes, and the glints on them
 //
 // Its shore is the terrain painter's (a sunken water's, TerrainPainter.Sunken.cs), so its outline is as natural as any pond's; what is always seen in it begins with what the painter painted there: the stones of its banks going down.
 // It is drawn over that in two pictures: one with the ground, lit as the ground is, and one after the light, as strong at each pixel as that pixel shines of itself.
@@ -83,6 +83,7 @@ public sealed partial class StarPool
         if (rowsMade == High / TS)
         {
             LayLights(band);
+            MakeSurface();
             band = null;
             Under.Edit().Clear();
             return;
@@ -133,7 +134,7 @@ public sealed partial class StarPool
         }
         var chance = new Mulberry32(Hash.Bits(HomeX, HomeY, 0x57A2));
         var found = new List<(int, int, float, byte)>();
-        double each = all / Math.Max(1, open / 78), due = each * chance.Between(0, 1);
+        double each = all / Math.Max(1, open / 78), due = each * chance.Between(0.0, 1.0);
         for (int i = 0; i < band.Length; i++)
         {
             if (!water[i]) continue;
@@ -142,7 +143,7 @@ public sealed partial class StarPool
             due += each * chance.Between(0.35, 1.65);
             // Moved off its row a little, so that they lie in no lines.
             int sx = i % Wide + chance.Below(23) - 11, sy = i / Wide + chance.Below(23) - 11;
-            double bright = Math.Pow(chance.Between(0, 1), 3.4) * 0.95 + 0.10, tone = chance.Between(0, 1);
+            double bright = Math.Pow(chance.Between(0.0, 1.0), 2.3) * 0.95 + 0.10, tone = chance.Between(0.0, 1.0);
             if (sx < 0 || sy < 0 || sx >= Wide || sy >= High || !water[sy * Wide + sx]) continue;
             found.Add((sx, sy, (float)bright, (byte)(tone < 0.38 ? 0 : tone < 0.68 ? 1 : tone < 0.81 ? 2 : tone < 0.94 ? 3 : 4)));
         }
