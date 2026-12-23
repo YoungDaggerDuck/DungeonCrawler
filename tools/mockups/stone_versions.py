@@ -141,16 +141,37 @@ def body(c, y, w=27, high=HIGH, deep=DEEP, rows=None, seed=0, mid=4.2):
 
 # ------------------------------------------------------------------------------------------------------------ the mask
 
+def left_of_mask(c, y, pieces):
+    """What is left of the mask as its five pieces come off, one after another: whole but cracked, a corner gone, its right half gone, only a shard over one eye, nothing."""
+    x, v = c.x, c.y - y
+    if pieces <= 1: return np.ones((c.H, c.W), bool)
+    if pieces == 2: return ~((x > 8.5 + 1.6 * np.sign(np.sin(v * 1.1))) & (v > -9 + (x - 8) * 0.25)) & ~((x > 15) & (v < -16))
+    if pieces == 3: return x < 0.6 + 1.7 * np.sign(np.sin(v * 0.8 + 0.6))
+    if pieces == 4: return (x < -2.6 + 1.4 * np.sign(np.sin(v * 1.0))) & (v < -6 + 1.5 * np.sign(np.sin(x * 0.9))) & (x + v * 0.4 > -26)
+    return np.zeros((c.H, c.W), bool)
+
+
 def mask(c, p, y, w=20, high=21, brow=0, nose=True, mouth=None, rim_=None, gem=None, tones=PALE, hood=None, cheeks=True):
     """
     The pale stone it wears, `y` its foot: a plate with a brow that stands out over two square holes, a nose, and what else a version gives it. It is lit from the upper left, each
     plane a tone, and its holes are deep: their upper and left edges are in the dark, their lower edge takes the light.
     """
-    m = (np.abs(c.x + 0.5) < w) & (c.y >= y - high) & (c.y < y)
+    left = left_of_mask(c, y, p.mask)
+    e = y - high * 0.56                                                              # the line of its eyes
+    own = (np.abs(c.x + 0.5) < w) & (c.y >= y - high) & (c.y < y)
+    if p.mask >= 2:                                                                  # its own face, dark, behind the mask
+        c.lay(own, 0.7, LAV, 0); c.tone[own & (c.y < y - high + 2)] = 0.0; c.tone[own & (c.y > y - 3)] = 1.3
+        for s in (-1, 1): eye(c, s * 9.5 - 0.5, e, 3.6, "glad" if p.eyes == "soft" else p.eyes, p.light, FLAME if p.eyes == "soft" else AMBER, s) if not left[int(e + c.oy), int(s * 9.5 + c.ox)] else None
+        if p.mask >= 5 and p.eyes in ("soft", "off"):                                    # a small mouth, content
+            if p.eyes == "off":                                                             # asleep and at ease: its eyes shut, and nothing of them shining
+                for X in (-10, 9):
+                    for u, q in ((-3, 0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2, 0)): c.dot(X + u, e + q, 3.4, LAV)
+            for u, q in ((-3, 0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2, 0)): c.dot(u, y - 5.0 + q, 3.4, FLAME if p.eyes == "soft" else LAV, p.eyes == "soft")
+    if p.mask >= 5: return own, e
+    m = own & left
     if hood is not None: m &= hood(c, y)
     corner = (np.abs(c.x + 0.5) + np.abs(c.y - (y - high / 2 - 0.5))) < w + high / 2 - 2.2; m &= corner
     c.lay(m, 4.4 - 1.1 * np.clip(c.x / w, -0.3, 1) - 0.7 * (c.y > y - high * 0.42), tones, 3, 1.8, edge=(0.8, 6.0))
-    e = y - high * 0.56                                                              # the line of its eyes
     for s in (-1, 1):
         x = s * 9.5 - 0.5
         ring_ = (np.abs(c.x - x) < 6.2) & (np.abs(c.y - e) < 5.8) & m
@@ -176,7 +197,10 @@ def mask(c, p, y, w=20, high=21, brow=0, nose=True, mouth=None, rim_=None, gem=N
     if gem is not None and p.eyes != "off" or gem == "dark":
         g = (np.abs(c.x + 0.5) + np.abs(c.y - e + 7.4) * 0.9) < 3.6; c.lay(g, 4.6 - (c.x > -0.5) * 1.4, GLOW, 1, shine=True); c.dot(-1, e - 9, 5, GLOW, True)
     if p.eyes != "off":
-        for s in (-1, 1): eye(c, s * 9.5 - 0.5, e, 2.8, p.eyes, p.light, AMBER if p.eyes == "cross" else GLOW, s)
+        for s in (-1, 1):
+            if left[int(e + c.oy), int(s * 9.5 + c.ox)]: eye(c, s * 9.5 - 0.5, e, 2.8, p.eyes, p.light, AMBER if p.eyes == "cross" else GLOW, s)
+    if p.mask >= 1: crack(c, [(3, y - high), (1, y - high * 0.74), (5, y - high * 0.5), (2, y - high * 0.26), (4, y)], m); crack(c, [(5, y - high * 0.5), (12, y - high * 0.30), (15, y - high * 0.26), (20, y - high * 0.36)], m)
+    if p.mask >= 2: crack(c, [(-20, y - high * 0.34), (-14, y - high * 0.22), (-9, y - high * 0.26), (-6, y)], m); crack(c, [(-6, y - high), (-4, y - high * 0.82), (-7, y - high * 0.72)], m)
     return m, e
 
 
@@ -190,13 +214,23 @@ def fist(c, X, low, i, p, how):
     k = f & (c.y >= low - 7) & (c.y < low - 6); c.tone[k] += 1.3                                 # its knuckles take the light
     c.tone[f & (c.y >= low - 2)] -= 0.7
     fr = t & (np.abs(c.x - X + 0.5) < 7.4) & (c.y > low - 29.5) & (c.y < low - 16.5); sunk(c, fr, 0.6)
-    cut(c, (1, 3)[i], X - 1, low - 23, fr, lit * 0.0)
+    burn = getattr(p, "warn", (0.0, 0.0))[i]
+    cut(c, (1, 3)[i], X - 1, low - 23, fr, burn, AMBER)
     for sx in (-8, 7): c.dot(X + sx, low - 30, 2.4); c.dot(X + sx, low - 17, 2.4)
+    st = p.cuffs[i]
+    if st >= 2:                                                                      # its cuff is gone: a pale mark where it sat
+        q = f & (c.y >= low - 14) & (c.y < low - 8); c.tone[q] += 0.9; c.tone[q & (c.y < low - 13)] = 0.8; c.tone[q & (c.y >= low - 9)] = 1.0
+        if how: how(c, X, low, i, p, t, f, q)
+        return
     band = (np.abs(c.x - X + 0.5) < 11) & (c.y >= low - 15) & (c.y < low - 8)
     c.lay(band, 4.6 - 1.5 * np.clip((c.x - X) / 10, -0.4, 1), PALE, 2, 1.5, edge=(0.8, 5.8))
     g = band & (np.abs(c.y - low + 11.5) < 0.6) & (np.abs(c.x - X + 0.5) < 9)
     c.lay(g, 4.0 * lit if lit > 0.3 else 1.0, GLOW if lit > 0.3 else PALE, 0, shine=lit > 0.3)
     for sx in (-7, 6): q = box(c, X + sx - 1, X + sx + 2, low - 14, low - 9); c.tone[q & band] = 5.4; c.tone[box(c, X + sx + 1, X + sx + 2, low - 14, low - 9) & band] = 2.0; c.ramp[q & band] = c.of(PALE); c.shine[q & band] = False
+    if st == 1:                                                                      # cracked: a corner off it, its light broken
+        gone = band & (c.x - X + (c.y - low + 15) * 0.7 > 9); c.ramp[gone & ~f] = -1; c.ramp[gone & f] = c.of(LAV); c.tone[gone & f] = 1.2; c.shine[gone] = False
+        for a in ([(X - 5, low - 15), (X - 3, low - 12), (X - 5, low - 9)], [(X + 2, low - 15), (X + 4, low - 12), (X + 1, low - 9)]): q = c.line(a, tone=0.2, only=band & ~gone); c.ramp[q] = c.of(PALE); c.shine[q] = False
+        q = band & ~gone & (np.abs(c.x - X - 1) < 1.6) & (np.abs(c.y - low + 11.5) < 0.6); c.ramp[q] = c.of(PALE); c.tone[q] = 1.0; c.shine[q] = False
     if how: how(c, X, low, i, p, t, f, band)
 
 
@@ -244,7 +278,7 @@ def carved(p):
     lintel = box(c, -22, 22, y - 33, y - 25); c.lay(lintel, 4.2 - 0.7 * np.clip(c.x / 20, 0, 1), LAV, 2, 1.5); proud(c, lintel, 0)
     for k, x in enumerate((-15, -8, -1, 6, 13)): cut(c, k, x, y - 29.4, lintel, a * 0.8, big=0.62)       # five signs along the lintel
     m, e = mask(c, p, y - 2, 20, 22, mouth="slit", gem=None)
-    crack(c, [(14, y - 24), (12, y - 20), (15, y - 17)], m); crack(c, [(-19, y - 6), (-15, y - 5), (-13, y - 2)], m)
+    if p.mask < 2: crack(c, [(14, y - 24), (12, y - 20), (15, y - 17)], m); crack(c, [(-19, y - 6), (-15, y - 5), (-13, y - 2)], m)
     crack(c, [(-27, y - 20), (-25, y - 16), (-27, y - 11)], face)
     moss_on(c, 0.62, 5, hanging(c, -31, -16, y - 6, 8, 3, c.on) | hanging(c, 15, 31, y - 5, 7, 8, c.on))
     hands(c, p, y)

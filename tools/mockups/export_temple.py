@@ -16,7 +16,8 @@ from glade import *  # noqa: E402,F403
 from glade import GLOW, Glade, keeper  # noqa: E402
 from film_sanctuary import riser  # noqa: E402
 from overgrowth import slab  # noqa: E402
-from waking_stone import Pose, cuff_tag, fist, mask_tag, moss_shut, stone  # noqa: E402
+from stone_versions import carved, fist  # noqa: E402
+from waking_stone import Pose, cuff_tag, mask_tag, moss_shut  # noqa: E402
 
 LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&()*+,-/:;<=>?@[]^_`{|}~"
 HEAD = "// Written by tools/mockups/export_temple.py from the mock-ups the owner chose (22 December 2026). Never edited by hand: change the\n// mock-ups and run the script again."
@@ -98,20 +99,20 @@ def things():
     out += many("Thickets", [M.thicket(n) for n in range(3)], "Moss heaped in a way.") + many("ThicketsLow", [M.thicket(n, 0.5) for n in range(3)], "The same, drawing back.")
     out += many("Risers", [riser(24, k) for k in range(4)], "A block of the floor at its full height, each with a sign burning on top. Lower, its foot is under the floor.")
     # the waking stone, by its parts
-    faces = [("Asleep", 0, "off"), ("Calm", 0, "calm"), ("Shut", 0, "shut"), ("Cross", 0, "cross"), ("CrackedCross", 1, "cross"), ("CrackedShut", 1, "shut"), ("CrackedOff", 1, "off"), ("HalfCross", 2, "cross"), ("HalfShut", 2, "shut"), ("HalfOff", 2, "off"), ("Free", 3, "soft"), ("FreeShut", 3, "off")]
-    for name, mask, eyes in faces: out += drawing("Stone" + name, *stone(Pose(rise=1, mask=mask, eyes=eyes, left=None, right=None)), note="The waking stone" + {0: "", 1: ", its mask cracked", 2: ", half its mask gone", 3: ", free"}[mask] + f", its eyes {eyes}.")
+    faces = [("Asleep", 0, "off"), ("Calm", 0, "calm"), ("Shut", 0, "shut"), ("Cross", 0, "cross"), ("CrackedCross", 1, "cross"), ("CrackedShut", 1, "shut"), ("ChippedCross", 2, "cross"), ("ChippedShut", 2, "shut"), ("HalfCross", 3, "cross"), ("HalfShut", 3, "shut"), ("ShardCross", 4, "cross"), ("ShardShut", 4, "shut"), ("Free", 5, "soft"), ("FreeShut", 5, "off")]
+    for name, mask, eyes in faces: out += drawing("Stone" + name, *carved(Pose(rise=1, mask=mask, eyes=eyes, left=None, right=None)), note="The waking stone" + ["", ", its mask cracked", ", a corner of its mask gone", ", half its mask gone", ", a shard of its mask left", ", free"][mask] + f", its eyes {eyes}.")
     c = Canvas(110, 60, 55, 40)
-    c.lay((np.abs(c.x + 0.5) < 27) & (c.y <= 0) & (c.y > -8), 3, LAV, 0)
+    c.lay((np.abs(c.x + 0.5) < 30) & (c.y <= 0) & (c.y > -8), 3, LAV, 0)
     k = c.of(LAV); moss_shut(c, 1, 1.0); c.ramp[c.ramp == k] = -1
     out += drawing("StoneMoss", c.done()[0], note="The moss that lies over its foot where it goes into the ground.")
     fists = []
     for i in (0, 1):
         for st in (0, 1, 2):
             for burn in (0.0, 0.62):
-                c = Canvas(30, 46, 15, 38); fist(c, 0, 0, i, st, burn, 1.0); fists.append(c.done())
+                c = Canvas(34, 46, 17, 38); fist(c, 0, 0, i, Pose(cuffs=(st, st), warn=(burn, burn)), None); fists.append(c.done())
     out += many("Hands", fists, "Its hands: the west one, then the east; its cuff whole, cracked and gone; and each as it is, then with its sign burning.")
     out += many("CuffTags", [cuff_tag(i, st) for i in (0, 1) for st in (0, 1, 2)], "Its cuffs as the corner of the screen shows them: the west one whole, cracked and gone, then the east one.")
-    out += many("MaskTags", [mask_tag(st) for st in range(4)], "And its mask: whole, cracked, half gone, gone.")
+    out += many("MaskTags", [mask_tag(st) for st in range(6)], "And its mask, a piece fewer each time: whole, cracked, a corner gone, half gone, a shard, gone.")
     while out[-1] == "": out.pop()
     out += ["}", ""]
     open("src/Game.Client/Art/TempleDrawings.g.cs", "w").write("\n".join(out))

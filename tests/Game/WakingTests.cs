@@ -63,6 +63,34 @@ public static class WakingTests
         Console.WriteLine($"the fight: {long_.Min():0} to {long_.Max():0} s by one who knows how");
     }
 
+    [Test]
+    public static void ACarelessOneIsHurtAndCanStillWin()
+    {
+        // Somebody who does something about a sign only when it has been there for a third of a second, and every third moment strays somewhere else: how hard the fight is (decision 0123).
+        const int turns = 10;
+        double harm = 0, time = 0;
+        int won = 0;
+        for (int seed = 1; seed <= turns; seed++)
+        {
+            GameSession s = Stage(seed: seed);
+            var fighter = new TempleFighter(s, 0.35);
+            var luck = new Mulberry32((uint)seed);
+            (double X, double Y)? stray = null;
+            int ticks = 0;
+            for (; ticks < 60 * 300 && s.World.GetTile(TileLayer.Object, 20, 14) != Tiles.FreedStone && s.Player.Alive; ticks++)
+            {
+                TempleFighter.Wish wish = fighter.Next();
+                if (ticks % 24 == 0) stray = luck.Below(3) == 0 ? (luck.Below(3) - 1, luck.Below(3) - 1) : null;
+                Step(s, stray is { } way ? wish with { X = way.X, Y = way.Y, Use = false } : wish);
+            }
+            if (s.World.GetTile(TileLayer.Object, 20, 14) == Tiles.FreedStone) won++;
+            (harm, time) = (harm + 100 - s.Player.Health, time + ticks / 60.0);
+        }
+        Console.WriteLine($"the fight, by a careless one: won {won} of {turns}, {time / turns:0} s, {harm / turns:0} of 100 hearts' worth lost");
+        Check.That(won >= turns - 2, $"The careless win, most times ({won} of {turns}).");
+        Check.That(harm / turns is > 15 and < 70, $"But not unhurt ({harm / turns:0} of 100).");
+    }
+
     static int Count(GameSession s, ushort tile)
     {
         int many = 0;
@@ -135,7 +163,7 @@ public static class WakingTests
                 s.Step();
             }
             Check.Equal(works, hand.Cuff < Waking.CuffHolds, $"A {Items.Of(tool).Title.ToLowerInvariant()} {(works ? "breaks" : "does nothing to")} a cuff.");
-            Check.Equal(170.0, st.Hands[0] == hand ? st.Hands[1].Cuff : st.Hands[0].Cuff, "The other cuff is whole.");
+            Check.Equal(Waking.CuffHolds, st.Hands[0] == hand ? st.Hands[1].Cuff : st.Hands[0].Cuff, "The other cuff is whole.");
         }
     }
 

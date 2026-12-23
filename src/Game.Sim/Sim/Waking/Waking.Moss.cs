@@ -10,14 +10,14 @@ namespace Game.Sim;
 
 public sealed partial class Waking
 {
-    /// <summary>How fast it slides, in art pixels a second: a little slower than anybody walks.</summary>
-    public const double Slides = 63;
+    /// <summary>How fast it slides, in art pixels a second: a little slower than anybody walks, and the second time hardly slower.</summary>
+    public const double Slides = 63, SlidesHarder = 70;
 
     /// <summary>How near the player it must be to come up under them, and how near they must be to be struck, in art pixels.</summary>
     public const double Finds = 20, BurstReach = 19;
 
     /// <summary>What it does to whoever it comes up under.</summary>
-    public const double BurstHarm = 20, BurstPush = 250;
+    public const double BurstHarm = 25, BurstPush = 250;
 
     /// <summary>The fewest tiles of moss it can go about in: in less it is stranded.</summary>
     public const int Island = 7;
@@ -110,7 +110,7 @@ public sealed partial class Waking
         // It keeps to the middles of tiles, so it never cuts a corner over bare stone.
         bool there = way.Goal == (ux, uy);
         (double X, double Y) to = ((way.Step.X + 0.5) * World.TS, (way.Step.Y + 0.5) * World.TS + 6);
-        double dx = to.X - st.X, dy = to.Y - st.Y, far = Math.Sqrt(dx * dx + dy * dy), most = Slides * Pace(st) * dt;
+        double dx = to.X - st.X, dy = to.Y - st.Y, far = Math.Sqrt(dx * dx + dy * dy), most = (Harder(st) ? SlidesHarder : Slides) * Pace(st) * dt;
         if (far > 0.01) (st.X, st.Y) = far <= most ? to : (st.X + dx / far * most, st.Y + dy / far * most);
         double near = Distance(st.X, st.Y - 6, s.Player.Body.X, s.Player.Body.Y);
         if (st.Rest > 0 || near > (there ? Finds + 6 : Finds)) return;

@@ -9,8 +9,11 @@ using Game.Worlds;
 
 namespace Tests;
 
-public sealed class TempleFighter(GameSession s)
+public sealed class TempleFighter(GameSession s, double notices = 0)
 {
+    // How long a sign has been there to see before it does anything about it, in seconds: nobody is as quick as the rule.
+    readonly double notices = notices;
+
     const int TS = World.TS;
 
     /// <summary>What it wants of this tick: a push either way, a place to aim at, an item to hold and whether to use it.</summary>
@@ -36,10 +39,15 @@ public sealed class TempleFighter(GameSession s)
         if (s.Waking.State is not { } st) return Look(0, -20);
         shun.Clear();
         foreach (Wave wave in st.Waves)
-            if (wave.For < Waking.StandsUntil(s.Waking.LineOf(wave.From, wave.To).Length))
+            if (wave.For >= notices && wave.For < Waking.StandsUntil(s.Waking.LineOf(wave.From, wave.To).Length))
                 foreach ((int dx, int dy) in s.Waking.LineOf(wave.From, wave.To)) shun.Add((st.HomeX + dx, st.HomeY + dy));
         foreach (StoneHand hand in st.Hands)
-            if (hand.Act is HandAct.Aims or HandAct.Falls) shun.Add((hand.TileX, hand.TileY));
+            if (hand.Act == HandAct.Aims && hand.For >= notices || hand.Act == HandAct.Falls)
+            {
+                shun.Add((hand.TileX, hand.TileY));
+                if (Waking.Shakes(hand))
+                    foreach ((int dx, int dy) in Waking.Beside) shun.Add((hand.TileX + dx, hand.TileY + dy));
+            }
         // Off a tile that is about to be struck, before anything else.
         if (Off() is { } away) return away;
         return st.Act switch
@@ -90,7 +98,7 @@ public sealed class TempleFighter(GameSession s)
     {
         StoneHand? hand = null;
         foreach (StoneHand h in st.Hands)
-            if (h.Act is not (HandAct.Rests or HandAct.Returns)) hand = h;
+            if (h.Act is not (HandAct.Rests or HandAct.Returns) && hand is not { Act: HandAct.Sticks, Cuff: > 0, Again: 0 }) hand = h;
         if (hand is { Act: HandAct.Sticks, Cuff: > 0, Again: 0 })
         {
             side = hand.X > st.X ? 1 : -1;
@@ -107,7 +115,7 @@ public sealed class TempleFighter(GameSession s)
     Wish Moss(WakingState st)
     {
         double hx = st.X, hy = st.Y - 6, far = Far(Px, Py, hx, hy);
-        if (st.Act is StoneAct.Heaves or StoneAct.Bursts)
+        if (st.Act == StoneAct.Heaves && st.For >= notices || st.Act == StoneAct.Bursts)
         {
             double dx = Px - hx, dy = Py - hy;
             if (far < 1) (dx, dy) = (side, 0.3);

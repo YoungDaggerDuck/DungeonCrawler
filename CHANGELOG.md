@@ -15,6 +15,8 @@ What each change added, newest first. Kept up to date with each change.
   moss from under it with torches, and by setting a torch down for it in the dark it makes. Free, it sleeps again, and the coffer behind the altar opens (what is in it is proposed). A fight left or lost begins
   afresh; one saved in the middle plays on. It has a song of its own while it is awake.
 - After the owner saw it: no lotus and no young tree in the temple (generation 121), and the game's own grass on top of the stone.
+- The waking stone is carved, the owner's choice of five (decision 0123), and its fight is longer and harder: five pieces of mask, cuffs that break in two halves, and each trick comes a second time with more to it
+  (a loosened hand shakes the tiles beside its own, both hands are in play, two lines of blocks cross).
 - An altar mask, made at a workbench, binds it again for another fight, a little quicker each time.
 - A crown of glowcaps, worn on the head, lights the dark round its wearer.
 

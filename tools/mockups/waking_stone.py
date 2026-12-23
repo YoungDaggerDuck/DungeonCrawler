@@ -171,16 +171,21 @@ def cuff_tag(i, state):
 
 
 def mask_tag(state):
-    """The mask as the corner of the screen shows it: whole, cracked, half gone, or an empty place."""
+    """The mask as the corner of the screen shows it, a piece fewer each time: whole, cracked, a corner gone, half gone, a shard, and an empty place."""
     s = Sheet(30, 18, 0, 0)
+    there = [lambda x, y: True, lambda x, y: True, lambda x, y: not (x > 18 + (y // 3 % 2) and y > 9), lambda x, y: x < 15 + (y // 3 % 2) * 2, lambda x, y: x < 13 - (y // 2 % 2) and y < 12 + (x // 3 % 2), lambda x, y: False][state]
     for y in range(18):
         for x in range(30):
             edge = min(x, y, 29 - x, 17 - y)
-            if state == 3 or state == 2 and x > 14 + (y // 3 % 2):
+            if not there(x, y):
                 if edge == 0 and (x + y) % 2 == 0: s.put(x, y, LAV[1])
                 continue
             c = PALE[6] if edge == 0 and (x == 0 or y == 0) else PALE[2] if edge == 0 else PALE[5 if x < 16 else 4]
-            if 5 <= y < 12 and (5 <= x < 12 or 18 <= x < 25): c = (AMBER[3] if state else GLOW[3]) if 7 <= y < 11 and (7 <= x < 10 or 20 <= x < 23) else np.array(DARK[1] if len(DARK) > 1 else (24, 19, 32))
-            if state == 1 and abs(x - 16 - np.sin(y * 0.9) * 1.6) < 0.7: c = PALE[0]
+            if 3 <= y < 5 and edge > 1: c = PALE[6] if y == 3 else PALE[3]
+            if 13 <= x < 17 and 5 <= y < 12: c = PALE[6] if x == 13 else PALE[3] if x == 16 else PALE[5]
+            if y == 14 and 10 <= x < 20: c = PALE[1]
+            if 5 <= y < 12 and (5 <= x < 12 or 18 <= x < 25): c = (AMBER[3] if state else GLOW[3]) if 7 <= y < 11 and (7 <= x < 10 or 20 <= x < 23) else np.array(DARK[1])
+            if state >= 1 and abs(x - 16 - np.sin(y * 0.9) * 1.6) < 0.7: c = PALE[0]
+            if state >= 2 and abs(y - 13 + (x - 2) * 0.35) < 0.6 and x < 10: c = PALE[0]
             s.put(x, y, c)
     return s

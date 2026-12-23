@@ -23,7 +23,7 @@ public sealed partial class Waking
     public const double WaveEvery = 2.5, WaveSoonest = 1.5;
 
     /// <summary>What a block does to whoever stands where it comes up.</summary>
-    public const double BlockHarm = 17, BlockPush = 170;
+    public const double BlockHarm = 20, BlockPush = 170;
 
     /// <summary>Seconds it takes to drink a fire, and how far from home it goes for one, in tiles.</summary>
     public const double FeedsFor = 3.2, Smells = 11;
@@ -91,14 +91,27 @@ public sealed partial class Waking
             return;
         }
         if (st.Rest > 0) return;
-        if (Through(st) is { } wave)
+        // The second time it is hungrier: two lines at once, crossing where they stand.
+        Wave? before = null;
+        for (int n = Harder(st) ? 2 : 1; n > 0; n--)
         {
+            Wave wave = Through(st);
+            for (int k = 0; k < 4 && before is { } b && Along(b, wave); k++) wave = Through(st);
+            before = wave;
             st.Waves.Add(wave);
             s.Sounds.At(Cues.SignLights, (st.HomeX + Ring[wave.From].X + 0.5) * World.TS, (st.HomeY + Ring[wave.From].Y + 0.5) * World.TS);
             s.Sounds.At(Cues.SignLights, (st.HomeX + Ring[wave.To % Ring.Length].X + 0.5) * World.TS, (st.HomeY + Ring[wave.To % Ring.Length].Y + 0.5) * World.TS);
         }
         st.Turn++;
-        st.Rest = Math.Max(WaveSoonest, WaveEvery - 0.12 * st.Turn) / Pace(st);
+        st.Rest = (Math.Max(WaveSoonest, WaveEvery - 0.12 * st.Turn) + (Harder(st) ? 0.5 : 0)) / Pace(st);
+    }
+
+    // Whether two lines run nearly the same way, so that together they would be one broad one.
+    bool Along(Wave a, Wave b)
+    {
+        (int X, int Y)[] p = LineOf(a.From, a.To), q = LineOf(b.From, b.To);
+        double ax = p[^1].X - p[0].X, ay = p[^1].Y - p[0].Y, bx = q[^1].X - q[0].X, by = q[^1].Y - q[0].Y;
+        return Math.Abs(ax * by - ay * bx) < 0.5 * Math.Sqrt((ax * ax + ay * ay) * (bx * bx + by * by));
     }
 
     // The nearest fire it can come at: one that burns on the temple's floor, near enough to home, with room to stand north of it.
@@ -124,7 +137,7 @@ public sealed partial class Waking
     }
 
     // Two signs with the player's tile on the line between them, or as near it as any: one pair of all there are, by chance.
-    Wave? Through(WakingState st)
+    Wave Through(WakingState st)
     {
         int px = Num.FloorToInt(s.Player.Body.X / World.TS) - st.HomeX, py = Num.FloorToInt(s.Player.Body.Y / World.TS) - st.HomeY;
         int most = 0, seen = 0;

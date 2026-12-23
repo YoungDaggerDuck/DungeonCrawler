@@ -340,7 +340,7 @@ Shown by: `src/Game.Sim/Sim/GameSession.cs`, `Digging.cs`, `Drops.cs`.
 `Waking` is no creature: it has hands, tiles it raises, light it drinks. Its whole state is one object that is there while it is awake, saved field by field and hashed; asleep it is tiles. Each of its tricks is a
 partial file. What is seen and heard is told by one event with a kind and a place, which the client answers with dust, shaking and sound. A test plays it with a player who knows only what can be seen
 (`TempleFighter`), over several turns of luck; the same player plays it in the window for the film.
-Shown by: `src/Game.Sim/Sim/Waking/`, `src/Game.Client/Rendering/TempleView.cs`, `tests/Support/TempleFighter.cs`, `tests/Game/WakingTests.cs`, decision 0122.
+Shown by: `src/Game.Sim/Sim/Waking/`, `src/Game.Client/Rendering/TempleView.cs`, `tests/Support/TempleFighter.cs`, `tests/Game/WakingTests.cs`, decisions 0122 and 0123.
 
 ### A creature is its states, each a file
 

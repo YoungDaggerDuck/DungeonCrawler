@@ -50,6 +50,9 @@ public sealed partial class Scene
                 dust.Burst(x, y + 2, 26, 100, 95, 0.7, SlabDust, 3, 6);
                 Shaking(4, 0.4);
                 break;
+            case StoneMoment.Shakes:
+                dust.Burst(x, y + 3, 12, 70, 85, 0.55, SlabDust, 2, 6);
+                break;
             case StoneMoment.Lands:
                 dust.Puff(x, y - 6, 38, [Palette.TempleStone[1], Palette.TempleStone[3], Palette.TempleStone[5]]);
                 Shaking(3, 0.3);
@@ -159,7 +162,7 @@ public sealed partial class Scene
                 view.Dust.Draw((drunk.X + 0.5) * World.TS, (drunk.Y + 1) * World.TS - 2, 14, x, y, 10, 0.45, Palette.Flame[(int)(dustAt * 40) % 2 == 0 ? 3 : 4]);
         // Dust along its foot as it comes up out of the floor.
         if (st.Act == StoneAct.Rises)
-            for (dustAt = Math.Max(dustAt, clock - 0.1); dustAt < clock; dustAt += 0.02) view.Dust.Burst(x + ((int)(dustAt * 733) % 54) - 27, y, 1, 30, 40, 0.7, SlabDust);
+            for (dustAt = Math.Max(dustAt, clock - 0.1); dustAt < clock; dustAt += 0.02) view.Dust.Burst(x + ((int)(dustAt * 733) % 60) - 30, y, 1, 30, 40, 0.7, SlabDust);
     }
 
     // How brightly each sign of the lock burns: as it stirs, one after another all round; then all of them, quietly; in its dark only the two that say where blocks will rise.
@@ -216,7 +219,9 @@ public sealed partial class Scene
         {
             0 => st.Act == StoneAct.Rises && t < 1.35 ? StoneFace.Asleep : blinks ? StoneFace.Shut : angry ? StoneFace.Cross : StoneFace.Calm,
             1 => blinks ? StoneFace.CrackedShut : StoneFace.CrackedCross,
-            2 => blinks ? StoneFace.HalfShut : StoneFace.HalfCross,
+            2 => blinks ? StoneFace.ChippedShut : StoneFace.ChippedCross,
+            3 => blinks ? StoneFace.HalfShut : StoneFace.HalfCross,
+            4 => blinks ? StoneFace.ShardShut : StoneFace.ShardCross,
             _ => st.Act == StoneAct.Frees && t < 0.9 || st.Act == StoneAct.Settles || blinks ? StoneFace.FreeShut : StoneFace.Free,
         };
         Picture picture = art.Stone(face, (int)Math.Round(down));
@@ -251,6 +256,11 @@ public sealed partial class Scene
                 if (wave.For < Waking.Flashes + 0.06 && (wave.From & 1) == k) up = 16 * Eased((wave.For - 0.2) / 0.5) * (wave.For > Waking.Flashes - 0.06 ? Math.Max(0, (Waking.Flashes - wave.For) / 0.06) : 1);
         bool burns = hand.Act is HandAct.Lifts or HandAct.Hovers or HandAct.Aims or HandAct.Falls;
         int cuff = hand.Cuff <= 0 ? 2 : hand.Cuff < Waking.CuffHolds ? 1 : 0;
+        // Loosened, it shakes the four tiles round its own as well: their edges burn while it aims.
+        if (hand.Act is HandAct.Aims or HandAct.Falls && Waking.Shakes(hand))
+            foreach ((int dx, int dy) in Waking.Beside)
+                if (Tiles.IsTempleFloor(session.World.GetTile(TileLayer.Ground, hand.TileX + dx, hand.TileY + dy)))
+                    Temple.Warned.Add(new TempleView.Warning(hand.TileX + dx, hand.TileY + dy, hand.Act == HandAct.Falls ? 1 : Math.Clamp(hand.For / Waking.AimsLong, 0, 1)));
         Picture picture = art.StoneHand(k, cuff, burns);
         bool struck = !maskStruck && hand.Act == HandAct.Sticks && session.Clock - struckAt < StruckFor;
         Movers.Add(new Mover
@@ -262,7 +272,7 @@ public sealed partial class Scene
         {
             HandAct.Lifts => 0.5 * Eased(hand.For / Waking.LiftsFor),
             HandAct.Hovers => 0.52,
-            HandAct.Aims => 0.55 + 0.2 * Math.Clamp(hand.For / Waking.AimsFor, 0, 1),
+            HandAct.Aims => 0.55 + 0.2 * Math.Clamp(hand.For / (Waking.Shakes(hand) ? Waking.AimsLong : Waking.AimsFor), 0, 1),
             HandAct.Falls => 0.95,
             _ => 0,
         };

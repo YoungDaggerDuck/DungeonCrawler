@@ -1,4 +1,4 @@
-// The waking stone, by its parts (decision 0122; the owner's choice of tools/mockups/waking_stone.py, written out into TempleDrawings.g.cs): the block with its grass, its flower and its face, the moss that lies along
+// The waking stone, by its parts (decision 0122; the owner's choice, the first of tools/mockups/stone_versions.py, written out into TempleDrawings.g.cs): the block with its corner stones, its grass, its beam of signs and its face, the moss that lies along
 // its foot where it goes into the floor, its two hands, and a block of the floor. Which of them shows, and where, is Scene.Temple.cs's to say.
 //
 // It never stands on a slope or a step: what goes down into the floor is drawn without its lowest rows, its foot kept on the floor's line. So the same picture sleeps, rises and slides under moss.
@@ -24,8 +24,12 @@ public static class StoneArt
         StoneFace.Cross => TempleDrawings.StoneCross,
         StoneFace.CrackedCross => TempleDrawings.StoneCrackedCross,
         StoneFace.CrackedShut => TempleDrawings.StoneCrackedShut,
+        StoneFace.ChippedCross => TempleDrawings.StoneChippedCross,
+        StoneFace.ChippedShut => TempleDrawings.StoneChippedShut,
         StoneFace.HalfCross => TempleDrawings.StoneHalfCross,
         StoneFace.HalfShut => TempleDrawings.StoneHalfShut,
+        StoneFace.ShardCross => TempleDrawings.StoneShardCross,
+        StoneFace.ShardShut => TempleDrawings.StoneShardShut,
         StoneFace.Free => TempleDrawings.StoneFree,
         _ => TempleDrawings.StoneFreeShut,
     };

@@ -1,5 +1,5 @@
 // The three stones that bind the waking stone (Waking.cs is the hub; decision 0122), and what breaks them: a pick that is a match for stone, as it is for any stone. A cuff is in reach while its hand is stuck in the
-// floor, the mask while the stone is bent low. A piece of the mask comes off at a time, one a bow, however hard the blow. When the last is off it is free: the light comes back, every torch it
+// floor, the mask while the stone is bent low. A cuff breaks in two halves, a hand at a time; a piece of the mask comes off at a time, one a bow, however hard the blow. When the last is off it is free: the light comes back, every torch it
 // drank burns again, moss and flowers grow about the lock, and the temple's coffer opens.
 
 using Engine;
@@ -28,15 +28,17 @@ public sealed partial class Waking
             StoneHand hand = st.Hands[k];
             if (hand.Act != HandAct.Sticks || hand.Cuff <= 0 || !Within(x, y, hand.X - 9, hand.Y - 26, hand.X + 9, hand.Y)) continue;
             if (Chip(swing.Harm, times, hand.X, hand.Y - 8) is not { } taken) return Sim.Strike.TooWeak;
-            hand.Cuff = Math.Max(0, hand.Cuff - taken);
-            if (hand.Cuff > 0) return Sim.Strike.Hurt;
+            // Half of it at a time: loosened, the hand tears itself out of the floor.
+            double least = hand.Cuff > CuffLoose ? CuffLoose : 0;
+            hand.Cuff = Math.Max(least, hand.Cuff - taken);
+            if (hand.Cuff > least) return Sim.Strike.Hurt;
             Tell(StoneMoment.Breaks, hand.X, hand.Y);
             hand.Again = 0;
             Do(hand, HandAct.Returns);
-            st.Turn = 2; // with the other off too, it bows next
+            if (hand.Cuff <= 0) st.Turn = 2; // with the other off too, it bows next
             return Sim.Strike.Broke;
         }
-        if (!MaskInReach(st) || !Within(x, y, st.X - 17, st.Y - 32, st.X + 17, st.Y + 4)) return null;
+        if (!MaskInReach(st) || !Within(x, y, st.X - 20, st.Y - 34, st.X + 20, st.Y + 4)) return null;
         if (Chip(swing.Harm, times, st.X, st.Y - 14) is not { } much) return Sim.Strike.TooWeak;
         double floor = (Pieces - st.Broken - 1) * PieceHolds;
         st.Mask = Math.Max(floor, st.Mask - much);

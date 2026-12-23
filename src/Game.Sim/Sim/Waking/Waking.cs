@@ -20,9 +20,12 @@ namespace Game.Sim;
 
 public sealed partial class Waking(GameSession session)
 {
-    /// <summary>How much a cuff holds: three strikes of a stone pick. How much a piece of the mask holds: five, more than most will land in one bow. And how many pieces the mask breaks in.</summary>
-    public const double CuffHolds = 170, PieceHolds = 290;
-    public const int Pieces = 3;
+    /// <summary>
+    /// How much a cuff holds: six strikes of a stone pick, three before it is loosened and the hand tears itself free, and three more. How much a piece of the mask holds: five, more than most will land in
+    /// one bow. And how many pieces the mask breaks in: one for its hands, two in the moss, two in its dark, each second time harder than the first (decision 0123).
+    /// </summary>
+    public const double CuffHolds = 340, CuffLoose = 170, PieceHolds = 290;
+    public const int Pieces = 5;
 
     /// <summary>How hard its stones are: a tool as weak as this takes nothing from them. Stone's own.</summary>
     public const int Hardness = 81;
@@ -34,7 +37,7 @@ public sealed partial class Waking(GameSession session)
     public const double Lights = 9, Dims = 16;
 
     /// <summary>How far round its foot it stops the player: to either side, and behind.</summary>
-    public const double HalfWide = 24, Deep = 30;
+    public const double HalfWide = 27, Deep = 32;
 
     readonly GameSession s = session;
 
@@ -78,7 +81,7 @@ public sealed partial class Waking(GameSession session)
             case StoneAct.Dives: Dive(st); break;
             case StoneAct.Slides: Slide(st, dt); break;
             case StoneAct.Heaves: Heave(st); break;
-            case StoneAct.Bursts: if (st.For >= 0.55) Do(st, StoneAct.Slides, 1.1 / Pace(st)); break;
+            case StoneAct.Bursts: if (st.For >= 0.55) Do(st, StoneAct.Slides, (Harder(st) ? 0.6 : 1.1) / Pace(st)); break;
             case StoneAct.Strands: if (st.For >= 0.6) Do(st, StoneAct.Bows); break;
             case StoneAct.Stamps: Stamp(st); break;
             case StoneAct.Drinks: Drink(st); break;
@@ -98,6 +101,9 @@ public sealed partial class Waking(GameSession session)
     /// <summary>How much quicker it is than the first time: a tenth for each time it has been freed, half as quick again at the most.</summary>
     static double Pace(WakingState st) => Math.Min(1.5, 1 + 0.1 * st.Times);
 
+    /// <summary>Whether it is at a trick for the second time, and does it harder: in the moss with two pieces of its mask off, in its dark with four.</summary>
+    static bool Harder(WakingState st) => st.Broken is 2 or 4;
+
     /// <summary>Raised for what is seen and heard of the fight as it happens: where, in art pixels.</summary>
     public event Action<StoneMoment, double, double>? Told;
 
@@ -107,7 +113,7 @@ public sealed partial class Waking(GameSession session)
         s.Sounds.At(moment switch
         {
             StoneMoment.Wakes => Cues.StoneWakes, StoneMoment.Grinds => Cues.StoneGrinds, StoneMoment.Falls or StoneMoment.Lands => Cues.StoneFalls, StoneMoment.Chips => Cues.StoneChips,
-            StoneMoment.Breaks => Cues.StoneBreaks, StoneMoment.Dives => Cues.StoneDives, StoneMoment.Bursts => Cues.StoneBursts, StoneMoment.Drinks => Cues.StoneDrinks, StoneMoment.Rises => Cues.BlockRises,
+            StoneMoment.Breaks => Cues.StoneBreaks, StoneMoment.Dives => Cues.StoneDives, StoneMoment.Bursts => Cues.StoneBursts, StoneMoment.Drinks => Cues.StoneDrinks, StoneMoment.Rises or StoneMoment.Shakes => Cues.BlockRises,
             StoneMoment.Sinks => Cues.BlockSinks, StoneMoment.Frees => Cues.StoneFree, _ => Cues.CofferOpens,
         }, x, y, loudness);
         Told?.Invoke(moment, x, y);
@@ -235,8 +241,19 @@ public sealed partial class Waking(GameSession session)
     // A piece of the mask has come off: what comes next.
     void Reeled(WakingState st)
     {
-        if (st.Broken == 1) Do(st, StoneAct.Dives);
-        else GoTo(st, (st.HomeX + 0.5) * World.TS, (st.HomeY + 1) * World.TS, StoneAct.Drinks);
+        switch (st.Broken)
+        {
+            case 1: Do(st, StoneAct.Dives); break;
+            // Into the moss again, and this time it throws the torches down first.
+            case 2: Do(st, StoneAct.Stamps); break;
+            case 3: GoTo(st, (st.HomeX + 0.5) * World.TS, (st.HomeY + 1) * World.TS, StoneAct.Drinks); break;
+            default:
+                // The fire it was drinking goes out, and it is hungrier than before.
+                if (Drinking(st) is { } torch) s.World.SetTile(TileLayer.Object, torch.X, torch.Y, Tiles.SpentTorch);
+                st.Turn = 0;
+                GoTo(st, (st.HomeX + 0.5) * World.TS, (st.HomeY + 1) * World.TS, StoneAct.Hungers);
+                break;
+        }
     }
 
     /// <summary>How long a hop takes, how high it goes, and how far it carries it at the most.</summary>

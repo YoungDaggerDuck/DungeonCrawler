@@ -1,4 +1,4 @@
-// The waking stone's faces (StoneArt.cs): its mask whole, cracked or half gone, and then its own face; and how it looks out of them.
+// The waking stone's faces (StoneArt.cs): its mask as its five pieces come off, and then its own face; and how it looks out of them.
 
 namespace Game.Art;
 
@@ -16,9 +16,13 @@ public enum StoneFace
     CrackedCross,
     CrackedShut,
 
-    /// <summary>Half the mask gone.</summary>
+    /// <summary>A corner of the mask gone, then half of it, then all but a shard over one eye: each angry, or shut for a blink.</summary>
+    ChippedCross,
+    ChippedShut,
     HalfCross,
     HalfShut,
+    ShardCross,
+    ShardShut,
 
     /// <summary>Free: its own face, glad, or asleep.</summary>
     Free,

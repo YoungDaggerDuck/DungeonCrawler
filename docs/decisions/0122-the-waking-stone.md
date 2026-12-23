@@ -1,6 +1,6 @@
 # 0122. The waking stone: a fight with whole tiles, that is won with a pick and a torch
 
-Status: accepted (the owner's word on the film, 22 December 2026). How hard it is, what it gives, what its offering costs, and its name are proposed, the owner's to judge.
+Status: accepted (the owner's word on the film, 22 December 2026), amended by 0123 (its look, five pieces of mask, how hard it is). What it gives, what its offering costs, and its name are proposed, the owner's to judge.
 
 ## Context
 
@@ -13,7 +13,7 @@ The owner asked for a fight that is "super unique and engaging", chose the squar
 grows, blocks that come up, light that goes out. So it is a system of the session (`Game.Sim`'s `Waking`, four partial files by trick) with one state (`WakingState`), and that state is there only
 while it is awake. Asleep or free it is tiles, and costs nothing.
 
-**It is never hurt, it is freed.** Two cuffs and a mask in three pieces hold it; only a pick that is a match for stone breaks them (the hardness of stone, 81: a stone pick). The corner of the screen
+**It is never hurt, it is freed.** Two cuffs and a mask in pieces (three here, five since 0123) hold it; only a pick that is a match for stone breaks them (the hardness of stone, 81: a stone pick). The corner of the screen
 shows those stones and no bar.
 
 | Trick | What is seen | What answers it |
@@ -22,7 +22,7 @@ shows those stones and no bar.
 | Its moss | it goes down, moss spreads, and it slides wherever moss is deep, and bursts up under the player | a torch: with no moss over it it is stranded, and bows |
 | Its hunger | it drinks every light, the day too; two signs of the lock flash and the blocks between them come up | stand off the line; set a torch down: it comes for the fire, and bows to drink |
 
-A piece of the mask comes off at each bow, however hard the blow, so nobody skips a trick. Whoever knows how is done in 40 seconds, hardly hurt (`TempleFighter`, over ten turns of luck).
+A piece of the mask comes off at each bow, however hard the blow, so nobody skips a trick. Whoever knew how was done in 40 seconds, hardly hurt (`TempleFighter`, over ten turns of luck); 0123 made it longer and harder.
 
 **It can be left.** Dead or 23 tiles away, it sleeps again as it was and every torch it drank burns; the slabs it broke stay broken.
 

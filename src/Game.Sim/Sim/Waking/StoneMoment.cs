@@ -13,6 +13,9 @@ public enum StoneMoment : byte
     /// <summary>A hand has fallen on a tile.</summary>
     Falls,
 
+    /// <summary>A loosened hand has fallen beside a tile, and shaken it.</summary>
+    Shakes,
+
     /// <summary>It has come down from a hop, or stamped.</summary>
     Lands,
 
