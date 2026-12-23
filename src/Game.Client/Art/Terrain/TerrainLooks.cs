@@ -288,11 +288,26 @@ public static class TerrainLooks
         Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
         Tile = new TileLook
         {
-            Style = TileStyle.Drawn, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B),
-            Details = SandTufts, DetailsOneIn = 200, DetailsNearWaterOneIn = 3,
+            Style = TileStyle.Dunes, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B),
+            Details = [.. SandTufts, .. SandTufts, .. SandThings], DetailsByWater = 8, DetailsOneIn = 14, DetailsNearWaterOneIn = 4, DetailsGather = true,
         },
         Patches = 0,
     };
+
+    // What lies in the sand (decision 0128, tools/mockups/lively.py): shells, stones, pieces of driftwood, each with a line of the sand's shade under it, down and to the right. They lie in handfuls (TileLook.DetailsGather).
+    static TileDetail[] SandThings =>
+    [
+        new() { Name = "scallop", Rows = [".abb..", "abcbd.", "bacads", ".cddss", "..sss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#fff6ea"), ['b'] = Rgba.Hex("#f3cdb8"), ['c'] = Rgba.Hex("#d99a86"), ['d'] = Rgba.Hex("#a8685e"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "whelk", Rows = ["..aab..", ".abbcd.", "abcbcds", ".cdddss", "..ssss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#fffdf4"), ['b'] = Rgba.Hex("#e9dccb"), ['c'] = Rgba.Hex("#bda795"), ['d'] = Rgba.Hex("#8a7468"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "small shell", Rows = ["aab..", "bcbd.", ".ddss", "..ss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#fdf0f6"), ['b'] = Rgba.Hex("#dfb7cf"), ['c'] = Rgba.Hex("#b487a8"), ['d'] = Rgba.Hex("#7f5a78"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "stone", Rows = [".ab..", "abbc.", "bccds", ".ssss"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#e4d9d2"), ['b'] = Rgba.Hex("#b7a8a6"), ['c'] = Rgba.Hex("#8b7a80"), ['d'] = Rgba.Hex("#5f505c"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "large stone", Rows = [".aab..", "abbbc.", "bbccds", ".cddss", "..sss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#efe3d2"), ['b'] = Rgba.Hex("#c6b39c"), ['c'] = Rgba.Hex("#95806f"), ['d'] = Rgba.Hex("#66544d"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "pebble", Rows = ["ab.", "cds", ".ss"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#e8dcd0"), ['b'] = Rgba.Hex("#bba99e"), ['c'] = Rgba.Hex("#97857e"), ['d'] = Rgba.Hex("#66565a"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "driftwood, branched", Rows = ["..........ab..", ".......aabbss.", "a...aabbbcss..", "baabbbcccds...", ".bbcccddsss...", "..dddssss.....", "...sss........"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d8c3a4"), ['b'] = Rgba.Hex("#ab8f74"), ['c'] = Rgba.Hex("#7d6553"), ['d'] = Rgba.Hex("#513e38"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "driftwood, bent", Rows = [".a......ab.", ".ba...abbss", "..babbbcds.", "aabbbccdss.", "bccdddsss..", ".dsssss....", "..s........"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d8c3a4"), ['b'] = Rgba.Hex("#ab8f74"), ['c'] = Rgba.Hex("#7d6553"), ['d'] = Rgba.Hex("#513e38"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "driftwood", Rows = ["aaaabbab.", "bbcbbccds", ".ddddddss", "..ssssss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d8c3a4"), ['b'] = Rgba.Hex("#ab8f74"), ['c'] = Rgba.Hex("#7d6553"), ['d'] = Rgba.Hex("#513e38"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "a chip of wood", Rows = ["...aab.", "aabbcds", "bccddss", ".sssss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d8c3a4"), ['b'] = Rgba.Hex("#ab8f74"), ['c'] = Rgba.Hex("#7d6553"), ['d'] = Rgba.Hex("#513e38"), ['s'] = Palette.Sand[0] } },
+    ];
 
     // Small patches of grass in the skywell's sand (decision 0108, the owner's pick from tools/mockups/look_oasis10.py: "like
     // pebbles in the old grass", "closer to the water rather than further away"): the grass's palest and middle greens over

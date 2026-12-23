@@ -70,7 +70,7 @@ public static class GenTests
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 140;
+    const int PinnedAt = 141;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
@@ -169,6 +169,11 @@ public static class GenTests
         (Tiles.SkyGrass, Tiles.None, Tiles.Bush) => 'c',
         (Tiles.SkyGrass, Tiles.None, Tiles.TallGrass) => 'w',
         (Tiles.SkySilt, Tiles.None, Tiles.Fanleaf) => 'U',
+        // What grows low, drawn again (decision 0127).
+        (Tiles.SkySilt, Tiles.None, Tiles.Agave) => '<',
+        (Tiles.SkySilt, Tiles.None, Tiles.DwarfPalm) => '[',
+        (Tiles.SkySilt, Tiles.None, Tiles.DryGrass) => ']',
+        (Tiles.Loam, Tiles.None, Tiles.Fern) => 'm',
         // The Starwell's water, and what sleeps on its bottom, and what lies and grows on its shore (decision 0125).
         (Tiles.StarWater, Tiles.None, Tiles.None) => '@',
         (Tiles.SleepingStar, Tiles.None, Tiles.None) => '+',

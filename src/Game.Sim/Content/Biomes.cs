@@ -57,6 +57,9 @@ public static class Biomes
                 new() { Object = "glowcap", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 8 },
                 new() { Object = "glowcap", Ground = "loam", Where = LooseWhere.AwayFromWalls, OneIn = 90 },
                 new() { Object = "roots", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 25 },
+                // Ferns in the light of the glowcaps, by the rock and now and then away from it (decision 0127).
+                new() { Object = "fern", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 14 },
+                new() { Object = "fern", Ground = "loam", Where = LooseWhere.AwayFromWalls, OneIn = 110 },
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
             Native = "mossback",

@@ -70,7 +70,7 @@ public sealed partial class Plan
     /// fanleaves nor reeds at a skywell's water (the owner's word). 112: the skywell sand to its rock and broader
     /// (decision 0108). 120: three temples in every world, each laid before anything else of its plot (decision 0120; milestone 19 takes 120 to 139). 121: no lotus in the temple's basin, no tree in its fallen wing.
     /// </summary>
-    public const int GenVersion = 140;
+    public const int GenVersion = 141;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;

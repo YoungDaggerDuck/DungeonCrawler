@@ -53,7 +53,6 @@ KINDS = {
     "Lanternflower": [(0, "lanternflower", "v0"), (0, "lanternflower", "v1"), (0, "lanternflower", "v2"), (0, "lanternflower", "v3")],
     # The tall grasses the owner chose (19 December 2026, 15:51 and 15:58: the five they circled, grown out of the meadow's
     # own green), each drawn four ways ("g" and its variant): short-dense is the tall grass that was.
-    "TallGrass": [(0, "short-dense", "g0"), (0, "short-dense", "g1"), (0, "short-dense", "g2"), (0, "short-dense", "g3")],
     "SeedGrass": [(0, "seed-heads", "g0"), (0, "seed-heads", "g1"), (0, "seed-heads", "g2"), (0, "seed-heads", "g3")],
     "Pampas": [(0, "pampas", "g0"), (0, "pampas", "g1"), (0, "pampas", "g2"), (0, "pampas", "g3")],
     "Foxtails": [(0, "foxtails", "g0"), (0, "foxtails", "g1"), (0, "foxtails", "g2"), (0, "foxtails", "g3")],

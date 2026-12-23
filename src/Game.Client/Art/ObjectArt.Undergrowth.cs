@@ -1,5 +1,5 @@
 // The meadow's undergrowth and what lies in its grass, as the owner drew it (ObjectArt.cs is the hub; decisions 0078 and
-// 0086): a fern, which stands and is walked through; and, lying flat with the ground inside their own tile, a clump of
+// 0086): (the fern is in ObjectArt.Plants.cs); lying flat with the ground inside their own tile, a clump of
 // broad leaves, pebbles and mushrooms; and what each plant leaves when a hand or a pick takes it: stubble, a stub, a cut
 // bush, spawn. The grass itself holds none of these: each is a thing on a tile of its own that the player can take away.
 //
@@ -13,65 +13,8 @@ namespace Game.Art;
 
 public static partial class ObjectArt
 {
-    /// <summary>How many designs the fern, the leaf clump, the pebbles and the mushrooms have.</summary>
-    public const int FernDesigns = 3, LeafClumpDesigns = 6, MushroomsDesigns = 6;
-
-    /// <summary>
-    /// A fern (decision 0078), one of FernDesigns: five or seven fronds from one root, fanned from low on one side over
-    /// the top to low on the other, each a whole toothed blade that droops and tapers to its tip, brighter than the grass,
-    /// the side away from the light a tone down. A figure walks through it; a hand pulls it and it grows back (decision 0086).
-    /// </summary>
-    public static Picture Fern(int design)
-    {
-        design %= FernDesigns;
-        const int Width = 24, Height = 26;
-        var colour = new PixelCanvas(Width, Height);
-        Rgba[] c = Palette.Canopy;
-        int fronds = 5 + design % 2 * 2, salt = 0xFE2 + design * 13;
-        (double X, double Y) root = (Width / 2.0, Height - 1);
-        // From the outermost, which lie lowest and behind, to the upright ones in the middle, in front.
-        var order = Enumerable.Range(0, fronds).OrderByDescending(i => Math.Abs(i - (fronds - 1) / 2.0)).ToArray();
-        foreach (int i in order)
-        {
-            uint h = Hash.Bits(i, design, salt);
-            double out_ = (i - (fronds - 1) / 2.0) / ((fronds - 1) / 2.0);   // −1 the leftmost frond, 1 the rightmost
-            // No angle is taken (a square root is the same on every machine, a sine may not be): the frond leans by a
-            // slope, most at the sides.
-            double lean = out_ * 1.35 + ((int)(h % 7) - 3) * 0.05, long_ = Math.Sqrt(1 + lean * lean);
-            double length = 21 - Math.Abs(out_) * 8 + (int)(h >> 4) % 3, droop = 0.10 + Math.Abs(out_) * 0.22;
-            double dx = lean / long_, dy = -1 / long_;
-            // A frond is a blade of leaflets, as broad across its own line as it is anywhere (so one that leans is no
-            // thinner than one that stands): broadest in its lower half, toothed (every third step a pixel narrower),
-            // tapering to its tip. Walked in half steps, so a leaning blade has no holes.
-            int steps = (int)length * 2;
-            for (int k2 = 0; k2 <= steps; k2++)
-            {
-                int k = k2 / 2;
-                double t = k2 / (double)steps, along = k2 / 2.0;
-                double x = root.X + dx * along, y = root.Y + dy * along + droop * length * t * t;
-                bool broad = k % 3 != 2;
-                int most = Math.Abs(out_) < 0.3 ? 3 : 2;
-                int half = t < 0.08 ? 0 : t > 0.92 ? 0 : t > 0.75 ? 1 : broad ? most : most - 1;
-                for (int j2 = -half * 2; j2 <= half * 2; j2++)
-                {
-                    double j = j2 / 2.0;
-                    int px = (int)Math.Round(x - dy * j), py = (int)Math.Round(y + dx * j);
-                    if (px < 0 || py < 0 || px >= Width || py >= Height) continue;
-                    // Brighter than the grass it stands in, or it is lost in it: a whole blade in the canopy's
-                    // lightest tones, its rib and the side away from the light a tone down, the row under each pair
-                    // of leaflets a tone down again (toothed in outline, ribbed in tone), the foot in its own shade.
-                    int tone = j2 < 0 ? 6 : 5;
-                    if (!broad && j2 != 0) tone--;
-                    if (j2 == half * 2 && half > 1) tone = 4;
-                    if (t > 0.92) tone = 6;
-                    if (out_ > 0.3 && tone > 4) tone--;
-                    if (t < 0.18) tone = Math.Min(tone, 2);
-                    colour.SetPixel(px, py, c[tone]);
-                }
-            }
-        }
-        return new Picture(colour, Width / 2, Height) { ShadowWidth = 16, ShadowHeight = 6, ShadowTone = Shade };
-    }
+    /// <summary>How many designs the leaf clump and the mushrooms have.</summary>
+    public const int LeafClumpDesigns = 6, MushroomsDesigns = 6;
 
     // A flat picture: its origin so that it lies in the middle of its tile (FlatSpot).
     static Picture Flat(PixelCanvas colour) => new(colour, colour.Width / 2, colour.Height + (Look.TS - colour.Height) / 2);

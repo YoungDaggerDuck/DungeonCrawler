@@ -138,7 +138,7 @@ public static class TenWorldsTests
                     for (int oy = -2; oy <= 2; oy++)
                         for (int ox = -2; ox <= 2; ox++)
                             wet |= world.GetTile(TileLayer.Ground, x + ox, y + oy) == Tiles.SpringWater;
-                    if (tufts.DetailAt(x, y, wet) >= 0) { if (wet) near++; else off++; }
+                    if (tufts.DetailAt(x, y, wet) is >= 0 and int which && tufts.Details[which].Name == "tuft") { if (wet) near++; else off++; }
                 }
             int wide = laid.Width + 4, high = laid.Height + 4, tx = laid.X - 2, ty = laid.Y - 2;
             PixelCanvas painted = Overview.Paint(world, art, tx, ty, wide, high);

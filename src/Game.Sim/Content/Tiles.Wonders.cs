@@ -38,6 +38,11 @@ public static partial class Tiles
     public const ushort HouseChannelAcross = 170;
     public const ushort HouseChannelDown = 171;
 
+    // What grows in the desert (decision 0127): taken by hand or with a pick, and gone.
+    public const ushort Agave = 172;
+    public const ushort DwarfPalm = 173;
+    public const ushort DryGrass = 174;
+
     // A mural: it shines once its room is awake, in the room's own colour (TempleView.Source).
     static TileKind Mural(ushort id, string name, string title, Rgba light) => new()
     {
@@ -68,6 +73,9 @@ public static partial class Tiles
         new() { Id = HouseCofferOpen, Name = "house-coffer-open", Title = "Open coffer", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
         new() { Id = HouseChannelAcross, Name = "house-channel-across", Title = "Channel", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
         new() { Id = HouseChannelDown, Name = "house-channel-down", Title = "Channel", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        new() { Id = Agave, Name = "agave", Title = "Agave", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 60, Threshold = TreeThreshold },
+        new() { Id = DwarfPalm, Name = "dwarf-palm", Title = "Dwarf palm", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 100, Threshold = TreeThreshold, Drops = "palm-wood" },
+        new() { Id = DryGrass, Name = "dry-grass", Title = "Dry grass", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
     ];
 
     /// <summary>True for a ground of the keepers' house that is laid of the temple's slabs.</summary>

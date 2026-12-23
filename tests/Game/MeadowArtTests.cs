@@ -455,12 +455,18 @@ public static class MeadowArtTests
     [Test]
     public static void UndergrowthIsTheSizeTheOwnerDrewAndFlatThingsKeepToTheirTile()
     {
-        // At two picture pixels to an art pixel: a bush about 24 by 18, a fern about 20 high,
-        // tall grass within its tile. What lies flat is painted with the ground and must stay in its own tile.
+        // At two picture pixels to an art pixel: a cut bush within its tile. What lies flat is painted with the ground and must stay in its own tile.
         (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] standing =
         [
-            (Tiles.Bush, ObjectArt.BushDesigns, 18, 26, 12, 22),
-            (Tiles.Fern, ObjectArt.FernDesigns, 14, 24, 14, 26),
+            // The low plants (decision 0127): their leaves reach over the tiles beside them, a tile either way at the most.
+            (Tiles.Bush, ObjectArt.Designs(Tiles.Bush), 24, 34, 20, 36),
+            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 22, 34, 22, 34),
+            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 18, 30, 20, 32),
+            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 18, 30, 20, 42),
+            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 16, 28, 20, 30),
+            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 26, 36, 28, 40),
+            (Tiles.Agave, ObjectArt.Designs(Tiles.Agave), 20, 30, 20, 46),
+            (Tiles.DwarfPalm, ObjectArt.Designs(Tiles.DwarfPalm), 18, 28, 18, 30),
             (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
         ];
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in standing)
@@ -518,7 +524,7 @@ public static class MeadowArtTests
         // a pixel or two of grass either side; the earth round its foot is its ground, and its shadow is the one the light
         // casts from its picture, lying to its lower right, never drawn into it. Designs of a kind differ and none is mirrored.
         // The owner's rocks and the stumps (decision 0097) stand in a skirt of grass a little wider, and cast none.
-        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds, Tiles.TallGrass, Tiles.SeedGrass, Tiles.Pampas, Tiles.Foxtails, Tiles.Sedge];
+        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds, Tiles.SeedGrass, Tiles.Pampas, Tiles.Foxtails, Tiles.Sedge];
         foreach (ushort kind in kinds)
         {
             string name = Tiles.Of(kind).Name;

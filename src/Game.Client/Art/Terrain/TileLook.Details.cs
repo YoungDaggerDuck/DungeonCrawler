@@ -24,12 +24,20 @@ public sealed partial record TileLook
     /// </summary>
     public int DetailsNearWaterOneIn { get; init; }
 
+    /// <summary>How many of Details, from the first, lie by water and hardly anywhere else: the oasis's tufts of grass.</summary>
+    public int DetailsByWater { get; init; }
+
+    /// <summary>True for a ground whose details lie in handfuls (decision 0128): three times as many where a slow field over the world is high, and next to none between.</summary>
+    public bool DetailsGather { get; init; }
+
     /// <summary>Which detail the tile (tx, ty) holds, if it is a tile of plain ground, or -1 for none; `nearWater` if water lies within two tiles.</summary>
     public int DetailAt(int tx, int ty, bool nearWater = false)
     {
         int oneIn = nearWater && DetailsNearWaterOneIn > 0 ? DetailsNearWaterOneIn : DetailsOneIn;
+        if (DetailsGather) oneIn = Noise.Lattice(tx, ty, 2, Salt + 0xDEC) > 150 ? Math.Max(1, oneIn / 3) : oneIn * 4;
         if (oneIn == 0 || Details.Length == 0 || Hash.Below(tx, ty, Salt + 0xDE7, oneIn) != 0) return -1;
-        return Hash.Below(tx, ty, Salt + 0xDE8, Details.Length);
+        int first = !nearWater && Hash.Below(tx, ty, Salt + 0xDED, 24) != 0 ? DetailsByWater : 0;
+        return first + Hash.Below(tx, ty, Salt + 0xDE8, Details.Length - first);
     }
 
     /// <summary>

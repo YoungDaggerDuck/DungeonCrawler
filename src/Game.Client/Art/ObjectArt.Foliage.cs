@@ -67,10 +67,9 @@ public static partial class ObjectArt
 
     /// <summary>
     /// The meadow's tall grasses (decision 0093), each one of its designs: a tuft grown out of the meadow's own green, its
-    /// blades clean lines, its foot alone casting a shadow. Tall grass is the short dense tuft; seed grass carries heads of
+    /// blades clean lines, its foot alone casting a shadow. (Tall grass is in ObjectArt.Plants.cs.) Seed grass carries heads of
     /// grain, pampas cream plumes, foxtails fuzzy gold tails, and sedge, at the water, teal blades and rusty spikes.
     /// </summary>
-    public static Picture TallGrass(int design) => Standing(TallGrassTable[design % TallGrassTable.Length]);
     public static Picture SeedGrass(int design) => Standing(SeedGrassTable[design % SeedGrassTable.Length]);
     public static Picture Pampas(int design) => Standing(PampasTable[design % PampasTable.Length]);
     public static Picture Foxtails(int design) => Standing(FoxtailsTable[design % FoxtailsTable.Length]);
@@ -79,7 +78,6 @@ public static partial class ObjectArt
     /// <summary>How many designs each tall grass has.</summary>
     public static int GrassDesigns(ushort kind) => kind switch
     {
-        Tiles.TallGrass => TallGrassTable.Length,
         Tiles.SeedGrass => SeedGrassTable.Length,
         Tiles.Pampas => PampasTable.Length,
         Tiles.Foxtails => FoxtailsTable.Length,

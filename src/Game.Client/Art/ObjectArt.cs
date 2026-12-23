@@ -263,35 +263,6 @@ public static partial class ObjectArt
         return new Picture(colour, colour.Width / 2, colour.Height + 3, glow) { ShadowWidth = 10 };
     }
 
-    /// <summary>Tall reeds on a bank (decision 0071): blades and two seed heads. A figure walks through them.</summary>
-    public static Picture Reeds()
-    {
-        Rgba[] l = Palette.Leaf, w = Palette.Wood;
-        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] }, { 'a', l[4] }, { 'h', w[1] }, { 'H', w[2] } };
-        string[] rows =
-        [
-            "...H........",
-            "...h.....H..",
-            "...h.....h..",
-            "...L.....h..",
-            "..aL..a..L..",
-            "..LG..L..G.a",
-            "..LG.aL..G.L",
-            ".aG..LG.aG.L",
-            ".LG..LG.LG.G",
-            ".LG.aG..LGLG",
-            "aG..LG.aG.LG",
-            "LG..LG.LG.G.",
-            "LGaLG..LGLG.",
-            "GgLGg.aGgG..",
-            "GgGg..LGgg..",
-            ".gGg.gGgg...",
-            "..gggggg....",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 6, colour.Height + 1) { ShadowWidth = 10 };
-    }
-
     /// <summary>
     /// A pale lily on still water (decision 0071): a round pad split to its middle, and a flower that gives the pond its
     /// light. The flower is its glow picture. It lies flat.
@@ -338,6 +309,7 @@ public static partial class ObjectArt
         Tiles.Torch => Torch(frame),
         Tiles.SpentTorch => SpentTorch(),
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
+        _ when IsPlant(kind) => PlantPicture(kind, design),
         _ when IsDoor(kind) => DoorPicture(kind, design),
         _ when OfTemple(kind) => TemplePicture(kind, design, frame),
         _ when OfHouse(kind) => HousePicture(kind, design),
@@ -355,18 +327,14 @@ public static partial class ObjectArt
         Tiles.SpikeStems => SpikeStems(),
         Tiles.BlossomTree => BlossomTree(design, frame),
         Tiles.BareTree => BareTree(design),
-        Tiles.Reeds => Reeds(),
         Tiles.PaleLily => PaleLily(),
         Tiles.Greatfern => DrawnPalm(design),
         Tiles.LeafTree => DrawnLeafTree(design),
-        Tiles.Bush => Bush(design),
         Tiles.Boulder => Boulder(design),
-        Tiles.TallGrass => TallGrass(design),
         Tiles.SeedGrass => SeedGrass(design),
         Tiles.Pampas => Pampas(design),
         Tiles.Foxtails => Foxtails(design),
         Tiles.Sedge => Sedge(design),
-        Tiles.Fanleaf => Fanleaf(design),
         Tiles.Birch => DrawnBirch(design, false),
         Tiles.GoldenBirch => DrawnBirch(design, true),
         Tiles.Spruce => Spruce(design, frame),
@@ -375,7 +343,6 @@ public static partial class ObjectArt
         Tiles.TreeStump => TreeStump(design),
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogPiece(kind, design),
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogPiece(kind, design),
-        Tiles.Fern => Fern(design),
         Tiles.Pebbles => Pebbles(design),
         Tiles.Mushrooms => Mushrooms(design),
         Tiles.LeafClump => LeafClump(design),
@@ -419,7 +386,7 @@ public static partial class ObjectArt
         Tiles.Boulder => 13,
         Tiles.TreeStump => 11,
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast or Tiles.LogShortWest or Tiles.LogShortEast => 9,
-        Tiles.Bush => 14,
+        Tiles.Bush => 18,
         _ => 0,
     };
 
@@ -454,15 +421,13 @@ public static partial class ObjectArt
         Tiles.Spruce => SpruceDesigns,
         Tiles.YoungTree => YoungTreeDesigns,
         Tiles.YoungSpruce => YoungSpruceDesigns,
-        Tiles.Bush => BushDesigns,
         Tiles.Boulder => BoulderDesigns,
-        Tiles.TallGrass or Tiles.SeedGrass or Tiles.Pampas or Tiles.Foxtails or Tiles.Sedge => GrassDesigns(kind),
-        Tiles.Fanleaf => FanleafDesigns,
-        Tiles.Fern => FernDesigns,
+        Tiles.SeedGrass or Tiles.Pampas or Tiles.Foxtails or Tiles.Sedge => GrassDesigns(kind),
         Tiles.Pebbles => PebblesDesigns,
         Tiles.Mushrooms => MushroomsDesigns,
         Tiles.LeafClump => LeafClumpDesigns,
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
+        _ when TableOf(kind) is { } plants => plants.Length,
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
         _ when OfHouse(kind) => HouseDesigns(kind),
@@ -505,6 +470,7 @@ public static partial class ObjectArt
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
         if (kind is Tiles.LeafTree or Tiles.Birch) design = DrawnTreeDesignAt(kind, x, y);
         else if (kind == Tiles.Boulder) design = BoulderDesignAt(x, y);
+        else if (kind == Tiles.Bush) design = BushDesignAt(x, y);
         else if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
         else if (designs > 1)
         {
