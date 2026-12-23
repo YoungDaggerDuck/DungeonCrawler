@@ -31,10 +31,11 @@ class Forest(Place):
         own = self.img.copy()                                                                                    # the logs' and stumps' own feet are in it
         W_, x_ = self.W, np.arange(self.W); jag = lambda k, n: (specks(self.xx // 2, 0 * self.yy + 3, k) * n).astype(int)
         way, run = self.way(X), self.run(Y); off = Y - way; wide = 20 + 9 * (field(X, Y * 0.5, 44, 4) - 0.5) * 2 + 5 * (field(X, Y, 13, 5) - 0.5) * 2
-        path = np.abs(off) < wide; path = np.where(off < 0, path[np.clip(self.yy - jag(1, 3), 0, self.H - 1), self.xx], path[np.clip(self.yy + jag(2, 3), 0, self.H - 1), self.xx])
-        half = 17 + 5 * (field(X, Y, 30, 6) - 0.5) * 2 + 3 * (field(X, Y, 11, 7) - 0.5) * 2; across = X - run; self.water_ = np.abs(across) < half; self.S = half - np.abs(across)
+        cx, cy = np.meshgrid(np.arange(self.tw) * 16 + 8.0, np.arange(self.th) * 16 + 8.0); jit = np.array([[h(x, y, 77) for x in range(self.tw)] for y in range(self.th)]) - 0.5; self.trod = V.whole(np.abs(cy - self.way(cx)) < 23 + 9 * jit); self.wet = V.whole(np.abs(cx - self.run(cy)) < 18 + 7 * jit)          # the game's tiles: which are path, and which are water
+        path = V.tiled(self.trod, X, Y, 1, 1.25) > 0; path = np.where(off < 0, path[np.clip(self.yy - jag(1, 3), 0, self.H - 1), self.xx], path[np.clip(self.yy + jag(2, 3), 0, self.H - 1), self.xx])
+        across = X - run; self.S = V.tiled(self.wet, X, Y, 2, 1.15); self.water_ = self.S > 0; half = np.abs(across) + self.S
         # the grass: darker where the wood is thick, lighter by the way, each lapping over the other as blades do
-        thick = field(X, Y * 1.2, 74, 11) * 0.7 + field(X, Y * 1.2, 26, 12) * 0.3 + 0.10 * np.clip((np.abs(off) - 40) / 60, 0, 1); m = thick > 0.50; m = m[np.clip(self.yy - jag(3, 4), 0, self.H - 1), self.xx]
+        thick = field(X, Y * 1.2, 74, 11) * 0.7 + field(X, Y * 1.2, 26, 12) * 0.3 + 0.10 * np.clip((np.abs(off) - 40) / 60, 0, 1); dk = V.whole(thick[8::16, 8::16] > 0.50); self.dark_ = dk; m = V.tiled(dk, X, Y, 6, 1.3) > 0; m = m[np.clip(self.yy - jag(3, 4), 0, self.H - 1), self.xx]
         plain = np.abs(own - own).sum(2) < 1; img[m] = (dark * np.array([0.92, 0.98, 1.0]))[m]; e = shifted(m, 0, -1) & ~m; img[e] = np.minimum(255, img[e] * 1.10); e = shifted(~m, 0, 1) & m; img[e] *= 0.84
         for y0, y1, x0, x1 in ((19, 23, 16, 20), (13, 17, 42, 46), (12, 16, 23, 26), (20, 24, 46, 49)): q = (slice(y0 * 16, y1 * 16), slice(x0 * 16, x1 * 16)); far = np.abs(own[q] - dark[q]).sum(2) < 3; img[q] = np.where((np.abs(own[q].mean(2) - 135) > 200)[..., None], own[q], img[q])
         worn = np.clip(1.15 - np.abs(off + 5 * np.sin(X / 24)) / (wide * 0.95), 0, 1); ground = V.soil(X, Y, worn); img[path] = ground[path]
@@ -50,8 +51,9 @@ class Forest(Place):
         gold = np.hypot((X - 430) / 150, (Y - 250) / 110) < 1; V.strew(img, path & ~near & ~gold, V.LEAVES[0] + V.LEAVES[1], 74, 8, 6); V.strew(img, path & ~near & gold, V.LEAVES[2] + V.LEAVES[3] + V.LEAVES[0], 46, 9, 6); V.strew(img, path & ~near & (np.abs(off) > 9), V.STONE, 20, 10, 9)
         V.strew(img, ~path & ~near & gold, V.LEAVES[2] + V.LEAVES[3], 44, 12, 8)
         # the stepping stones
-        self.stones = []; x0 = int(self.run(np.float32(self.way(566.0)))); y0 = float(self.way(np.float32(x0)))
-        for k, (a, b, r) in enumerate(((-14, 2, 5.6), (0, -2, 6.2), (14, 2, 5.4))): self.stones.append((x0 + a, float(self.way(np.float32(x0 + a))) + b * 0.6, r))
+        self.stones = []; x0 = int(self.run(np.float32(self.way(566.0)))); row = int(float(self.way(np.float32(x0))) // 16); cols = [x for x in range(x0 // 16 - 3, x0 // 16 + 4) if self.wet[row, x]]                     # one to a tile of water
+        for k, x in enumerate(cols): self.stones.append((x * 16 + 8, row * 16 + 8 + (-1, 1, 0)[k % 3], 6.0 - 0.4 * (k % 2)))
+        cross = (cols[0] * 16 - 10, cols[-1] * 16 + 26, row * 16 + 7)
         self.step = np.zeros((self.H, self.W), bool)
         for k, (a, b, r) in enumerate(self.stones):
             u, w = (X - a) / r, (Y - b) / (r * 0.70); rr = np.abs(u) ** 2.5 + np.abs(w) ** 2.5 + 0.35 * (field(X, Y, 5, 40 + k) - 0.5); t_ = rr < 1; f = np.zeros_like(t_)
@@ -73,12 +75,13 @@ class Forest(Place):
             else: g = 0.88 + 0.22 * h(k, 2); q[leaf] = (rgb * np.array([g * (0.86 + 0.2 * h(k, 3)), g, g * 1.02]))[leaf]
             self.put(picture_of(np.clip(q, 0, 255), on, ox, oy), x / 16, y / 16, shade=False)
         # what grows, in groups: ferns and broad leaves in the shade, flowers in the light, mushrooms by the logs, glowcaps where it is darkest
-        self.plants = []; free = lambda a, b: 4 < a < self.W - 4 and 4 < b < self.H - 2 and not path[int(b), int(a)] and abs(a - self.run(b)) > 25
-        way_ = self.way; G = [(200, -38, (("fern", 3), ("fanleaf", 2)), 5), (268, 40, (("tallgrass", 3), ("fern", 3), ("sunburst", 3)), 5), (322, -36, (("fanleaf", 2), ("fern", 3), ("nightshade", 3)), 5), (392, 44, (("fern", 3), ("tallgrass", 3)), 4), (455, -36, (("tallgrass", 3), ("starbloom", 3)), 4),
-              (520, 62, (("fanleaf", 2), ("tallgrass", 3)), 4), (640, -40, (("fern", 3), ("fanleaf", 2), ("veilorchid", 3)), 5), (690, 42, (("tallgrass", 3), ("sunburst", 3), ("fern", 3)), 5), (770, -34, (("fern", 3), ("tallgrass", 3)), 4), (140, 46, (("fanleaf", 2), ("fern", 3)), 4), (588, 78, (("tallgrass", 3), ("fern", 3)), 4), (740, 78, (("tallgrass", 3), ("starbloom", 3), ("fern", 3)), 5), (650, 118, (("fern", 3), ("dewbud", 3)), 4), (330, 84, (("fern", 3), ("fanleaf", 2)), 3)]
+        self.plants = []; free = lambda a, b: 4 < a < self.W - 4 and 4 < b < self.H - 2 and not path[int(b), int(a)] and self.S[int(b), int(a)] < -4
+        way_ = self.way; G = [(200, -40, (("fern", 3), ("broad", 3)), 4), (268, 44, (("tuft", 3), ("fern", 3), ("sunburst", 3)), 4), (322, -38, (("bush", 3), ("fern", 3), ("nightshade", 3)), 4), (392, 48, (("berry", 2), ("fern", 3), ("tuft", 3)), 4), (452, -36, (("goldbush", 2), ("eared", 2), ("starbloom", 3)), 4),
+              (524, 66, (("broad", 3), ("tuft", 3)), 3), (644, -42, (("fern", 3), ("broad", 3), ("veilorchid", 3)), 4), (694, 48, (("may", 2), ("tuft", 3), ("sunburst", 3)), 4), (770, -36, (("rose", 2), ("fern", 3), ("tuft", 3)), 4), (140, 48, (("bush", 3), ("fern", 3)), 3), (592, 92, (("fern", 3), ("tuft", 3)), 3), (744, 84, (("bush", 3), ("berry", 2), ("starbloom", 3)), 4), (650, 122, (("broad", 3), ("dewbud", 3), ("tuft", 3)), 3), (330, 90, (("fern", 3), ("broad", 3)), 3),
+              (598, -78, (("reeds", 3), ("tuft", 3)), 3), (524, -72, (("reeds", 3), ("fern", 3)), 3)]
         for k, (x, o, names, n) in enumerate(G):
-            for (a, b, s, n_) in V.group(self, x, way_(np.float32(x)) + o, names, n, k + 40, 20):
-                if free(a, b): self.plants.append((a, b, s, None)); V.shade(img, a + 4, b + 1, 9, int(a), tone=(0.68, 0.76, 0.74))
+            for (a, b, s, n_) in V.group(self, x, way_(np.float32(x)) + o, names, n, k + 40, 23):
+                if free(a, b): self.plants.append((a, b, s, None)); V.under(img, s, a, b, (0.60, 0.70, 0.70))
         for (x, y, n, name) in ((292, 330, 3, "mushrooms"), (704, 226, 3, "amber"), (238, 214, 3, "glowcap"), (608, 206, 3, "glowcap"), (372, 392, 3, "glowcap"), (742, 372, 2, "glowcap")):
             for (a, b, s, n_) in V.group(self, x, y, ((name, 4 if name != "mushrooms" else 3),), n, int(x), 13):
                 if not free(a, b): continue
@@ -94,7 +97,9 @@ class Forest(Place):
         # the light: pools of day on the way, and green dark under the trees
         k = V.pools(X, Y, 53, 82, 0.0, 1.0); k = np.clip(k * (0.75 + 0.5 * np.clip(1 - np.abs(off) / 90, 0, 1)), 0, 1); k = np.maximum(k, 0.42 * np.clip(1.6 - np.abs(off) / 26, 0, 1))[..., None]; self.day = k * np.array([1.04, 1.02, 0.80]) + (1 - k) * np.array([0.23, 0.36, 0.37]); self.day = self.day.astype(np.float32); self.rays[:] = 0
         self.flow, self.small = V.Sea(20, (0.0, 1.0), 9, 26, 0.5), V.Sea(13, None, 12, 26, 0.4); self.deep = V.Deep(self.water_ & ~self.step, (480, 150, 180, 330)).run(EACH + 1, [(6.05 + 0.31 * k, a + 6, b + 6, 0.7, 3.4) for k, (a, b, r) in enumerate(self.stones)] + [(0.9 * k, 560, 214, 0.35, 3) for k in range(5)])
-        self.path = [(0, (190, float(way_(np.float32(190)))))] + [(0.2 + (x - 190) / 62.0, (x, float(way_(np.float32(x))) + (1 if abs(x - x0) < 22 else 0))) for x in range(202, 760, 12)]
+        self.path = [(0, (190, float(way_(np.float32(190)))))] + [(0.2 + (x - 190) / 62.0, (x, cross[2] if cross[0] < x < cross[1] else float(way_(np.float32(x))) * float(np.clip(min(abs(x - cross[0]), abs(x - cross[1])) / 40, 0, 1)) + cross[2] * (1 - float(np.clip(min(abs(x - cross[0]), abs(x - cross[1])) / 40, 0, 1))))) for x in range(202, 760, 12)]
+        near = lambda x, y: self.water_[max(0, min(self.H - 1, int(y))):min(self.H, int(y) + 80), max(0, int(x) - 36):int(x) + 36].any()
+        self.mirror = V.Mirror((self.H, self.W)).still([(i[2], i[3], i[4]) for i in self.items if near(i[3], i[4])] + [(s, a, b) for (a, b, s, g) in self.plants if near(a, b)])
         self.still()
 
     def paint(self, v):
@@ -102,7 +107,7 @@ class Forest(Place):
         class Run:
             @staticmethod
             def slopes(t_, x0, y0, w, high, drift): a, b = flow.slopes(t_, x0, y0, w, high, (0, t_ * 15)); c, d = small.slopes(t_, x0, y0, w, high, (0, t_ * 11)); e, f = deep.slopes(t_, x0, y0, w, high); return 0.75 * a + 0.55 * c + e, 0.6 * b + 0.55 * d + f
-        depth = np.clip((S - 1) / 15, 0, 1) ** 0.75; gx, gy = V.water(v, m, self.bed[v.q], depth, Run, t, BROOK, ((120, 176, 188), (226, 246, 246)), v.x0, v.y0, 1.10, 1.6, show=0.30)
+        depth = np.clip((S - 1) / 17, 0, 1) ** 0.75; gx, gy = V.water(v, m, self.bed[v.q], depth, Run, t, BROOK, ((120, 176, 188), (226, 246, 246)), v.x0, v.y0, 1.10, 1.6, show=0.30, mirror=self.mirror.with_(v.q, v.x0, v.y0, self.shown), clear=0.70, sky=(150, 196, 190))
         e = m & (S < 1.5) & (field(X * 1.0, Y * 1.0 - 9 * t, 6, 3) > 0.60); v.img[e] = np.array([150, 194, 190])
         sh = shifted(self.step[v.q], 3, 4) & m; v.img[sh] *= 0.62
         for (a, b, r) in self.stones:                                                                            # the water parts round every stone and runs together after it
@@ -111,7 +116,7 @@ class Forest(Place):
         for (a, b, r) in self.feet: q = ((X - a) / r) ** 2 + ((Y - b) / (r * 0.42)) ** 2 < 1; v.img[q] *= np.array([0.55, 0.60, 0.62])
 
     def frame(self, t, w=480, high=270):
-        x, y, f = walker(t, self.path); x0, y0 = int(np.clip(x - w / 2 + 34, 0, self.W - w)), int(np.clip(self.way(np.float32(x + 30)) * 0.6 + 292 * 0.4 - high / 2 - 6, 0, self.H - high)); self.feet = [(x, y - 1, 6.5)]
+        x, y, f = walker(t, self.path); x0, y0 = int(np.clip(x - w / 2 + 34, 0, self.W - w)), int(np.clip(self.way(np.float32(x + 30)) * 0.6 + 292 * 0.4 - high / 2 - 6, 0, self.H - high)); self.feet = [(x, y - 1, 6.5)]; self.shown = [(f, x, y, 2)]
         things = [(y + 1, f, x, y, None, False)]; lamps = [(x, y - 6, 4.8, WARM, 0.32)]
         for k, (a, b, s, g) in enumerate(self.plants):
             near = np.clip(1.3 - np.hypot(a - x, (b - y) * 1.2) / 22, 0, 1); last = np.clip(1 - abs((a - x) + 34) / 30, 0, 1) * (abs(b - y) < 26); q = 5.0 * near * (1 if a > x else -1) + 1.6 * last * np.sin(t * 9 + k) + 0.8 * np.sin(t * 1.0 + a * 0.04)

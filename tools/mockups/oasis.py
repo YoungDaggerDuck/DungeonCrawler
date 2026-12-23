@@ -70,8 +70,7 @@ class Oasis(Place):
         X, Y = self.xx.astype(np.float32), self.yy.astype(np.float32); img = self.img; floor = self.area(self.at_("-^")); rock = ~floor; green = img[..., 1] > img[..., 0] * 1.02
         sandy = floor & ~green & (img.mean(2) > 40) & (img[..., 0] > img[..., 2] * 1.25); self.stone[:] = ~green
         r = np.hypot((X - 418) / 128, (Y - 322) / 56); a = np.arctan2((Y - 322) / 56, (X - 418) / 128); r = r + 0.10 * np.sin(2 * a + 0.8) + 0.075 * np.sin(3 * a + 2.0) + 0.045 * np.sin(5 * a + 1) + 0.05 * (field(X, Y, 15, 8) - 0.5)
-        tiles = np.array([[r[y * 16 + 8, x * 16 + 8] < 1.02 for x in range(self.tw)] for y in range(self.th)]); big = np.repeat(np.repeat(tiles, 16, 0), 16, 1).astype(np.uint8)          # on the game's tiles, its corners rounded as the game rounds them
-        big = (cv2.GaussianBlur(big.astype(np.float32), (0, 0), 6.5) + 0.10 * (field(X, Y, 9, 8) - 0.5) > 0.5).astype(np.uint8); S = cv2.distanceTransform(big, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - big, cv2.DIST_L2, 5) + 0.5 * (big > 0) - 0.5 * (big == 0); S = np.where(big > 0, np.maximum(S, 0.5), np.minimum(S, -0.5)); self.S = S; self.pool = S > 0                                                                 # how far in the water, about in pixels
+        self.tiles = tiles = V.whole(np.array([[r[y * 16 + 8, x * 16 + 8] < 1.02 for x in range(self.tw)] for y in range(self.th)])); S = V.tiled(tiles, X, Y, 3); self.S = S; self.pool = S > 0                                                                 # how far in the water, about in pixels
         fresh = V.sand(X, Y, 30, img); img[sandy] = fresh[sandy]; damp = sandy & (S > -7 - 2 * np.sin(X / 9)); img[damp] *= np.array([0.80, 0.78, 0.80])
         dry = sandy & (S < -14); fire = (322, 246); camp = np.hypot((X - 300) / 74, (Y - 238) / 40) < 1
         trod = sandy & (np.hypot((X - 318) / 46, (Y - 250) / 22) + 1.3 * (field(X, Y, 9, 5) - 0.5) < 1); img[trod] *= np.array([0.93, 0.89, 0.88])
@@ -87,9 +86,9 @@ class Oasis(Place):
             if not floor[y, x]: continue
             V.shade(img, x + 9, y + 5, 27, x, lobes=7); s = palm[(k * 2 + k // 3) % len(palm)]; self.put(flipped(s) if k % 3 == 1 else s, x / 16, y / 16, shade=False)
         self.plants = []
-        for (x, y, names, n, k) in ((522, 268, (("tallgrass", 3), ("fanleaf", 2), ("sunburst", 3)), 5, 1), (292, 330, (("fanleaf", 2), ("tallgrass", 3)), 4, 2), (470, 268, (("tallgrass", 3), ("starbloom", 3)), 3, 3), (548, 372, (("tallgrass", 3), ("fern", 3)), 4, 4), (200, 262, (("fern", 3), ("fanleaf", 2)), 4, 5), (400, 392, (("tallgrass", 3), ("veilorchid", 3)), 3, 6), (620, 246, (("fanleaf", 2), ("tallgrass", 3)), 3, 7), (330, 392, (("fanleaf", 2), ("tallgrass", 3)), 3, 8)):
-            for (a_, b_, s, n_) in V.group(self, x, y, names, n, k):
-                if S[int(b_), int(a_)] < -1 and floor[int(b_), int(a_)]: self.plants.append((a_, b_, s)); V.shade(img, a_ + 4, b_ + 1, 8, int(a_), tone=(0.72, 0.66, 0.70))
+        for (x, y, names, n, k) in ((520, 262, (("reeds", 3), ("fan", 3), ("tuft", 3)), 4, 1), (284, 330, (("fan", 3), ("tuft", 3)), 3, 2), (474, 252, (("tuft", 3), ("reeds", 3)), 3, 3), (556, 372, (("agave", 3), ("dry", 3)), 3, 4), (196, 262, (("bush", 3), ("fan", 3), ("dry", 3)), 3, 5), (420, 396, (("reeds", 3), ("tuft", 3)), 3, 6), (630, 246, (("stalk", 2), ("agave", 3)), 3, 7), (318, 392, (("agave", 3), ("dry", 3)), 3, 8), (222, 392, (("stalk", 1), ("dry", 3)), 3, 9)):
+            for (a_, b_, s, n_) in V.group(self, x, y, names, n, k, 24):
+                if S[int(b_), int(a_)] < -1 and floor[int(b_), int(a_)]: self.plants.append((a_, b_, s)); V.under(img, s, a_, b_)
         for (x, y, k) in ((498, 254, 0), (512, 262, 3), (306, 378, 2), (640, 300, 1), (210, 330, 3)): self.put(bare(sprite("sprites/boulder-%d.*.png" % k)), x / 16, y / 16)
         # the camp
         self.put(tent(), 285 / 16, 238 / 16); self.put(S_.coffer(), 246 / 16, 247 / 16); 
@@ -108,7 +107,12 @@ class Oasis(Place):
         self.leap = (6.4, 462, 318, 494, 322); T, a, b, c, d = self.leap; touch = [(T, a, b, 1.3, 5), (T + 0.1, a, b, -0.8, 4), (T + 0.85, c, d, 2.4, 6), (T + 0.98, c, d, -1.8, 5), (T + 1.15, c, d, 0.9, 5), (9.6, 330, 336, 0.8, 3), (2.2, 470, 350, 0.8, 3), (4.0, 350, 318, 0.7, 3)]
         for k in range(60): touch.append((0.2 * k, 384 + 32 * (k % 2), 316 - 26 * (k % 3), 0.05, 3))
         self.deep = V.Deep(self.pool & ~self.top, (270, 240, 300, 170)).run(EACH + 1, touch); self.air = V.Sea(20, None, 9, 18, 0.45); self.long = V.Sea(46, (1, 0.25), 10, 18, 0.4); self.waves = V.Together((self.air, 0.62), (self.long, 0.42), (self.deep, 1.0))
-        self.path = [(0, (176, 324)), (2.2, (282, 282)), (3.0, (330, 266)), (4.0, (398, 262)), (5.0, (400, 306)), (60, (400, 306))]; self.tracks = tracks(self, self.path, 0, 3.6)
+        self.path = [(0, (176, 318)), (2.2, (282, 282)), (3.0, (330, 266)), (4.0, (398, 262)), (5.1, (400, 321)), (60, (400, 321))]; self.tracks = tracks(self, self.path, 0, 3.6)
+        near = lambda x, y: self.pool[min(self.H - 1, int(y)):min(self.H, int(y) + 60), max(0, int(x) - 30):int(x) + 30].any()
+        still = [(i[2], i[3], i[4]) for i in self.items if near(i[3], i[4]) and i[4] < 340 and not (370 < i[3] < 430 and i[4] == 303)] + [(s, a, b) for (a, b, s) in self.plants if near(a, b)]; self.mirror = V.Mirror((self.H, self.W)).still(still); a = self.mirror.a
+        for x in range(self.W):                                                                            # the landing itself, and its posts
+            ys = np.nonzero(self.deck[:, x])[0]
+            if len(ys): e = ys.max() + 1; k = 15 if x % 32 in (4, 5, 6, 26, 27, 28) else 7; a[e:e + k, x, :3] = np.asarray(PLANK[1 if k == 7 else 2]); a[e:e + k, x, 3] = 1
         self.still()
 
     def swim(self, t, k):
@@ -128,7 +132,7 @@ class Oasis(Place):
                 a, b = int(y) + j - v.y0, int(x) + i - 3 - v.x0
                 if 0 <= a < v.H and 0 <= b < v.W and pool[a, b]: bed[a, b] = s.rgb[j, i] * 1.05
         wander = 5 * (field(X * 1.0, Y * 1.0, 22, 31) - 0.5); depth = np.clip((S - 1 + wander) / 50, 0, 1) ** 0.8
-        gx, gy = V.water(v, pool, bed, depth, self.waves, t, POOL, ((168, 222, 208), (244, 255, 246)), v.x0, v.y0, 1.12, 1.5, show=0.34)
+        gx, gy = V.water(v, pool, bed, depth, self.waves, t, POOL, ((168, 222, 208), (244, 255, 246)), v.x0, v.y0, 1.12, 1.5, show=0.34, mirror=self.mirror.with_(v.q, v.x0, v.y0, self.shown), clear=0.66, sky=(196, 226, 222))
         n = field(X * 1.0 + 3 * t, Y * 1.0, 9, 3); e = pool & (S < 2.2 + 1.4 * np.sin(t * 0.9 + X / 26.0)); v.img[e] = v.img[e] * 0.5 + np.array([222, 240, 214]) * 0.5; e = pool & (S < 0.9) & (n > 0.35); v.img[e] = np.array([246, 252, 234])
         u = self.under[v.q] & pool; v.img[u] *= np.array([0.52, 0.56, 0.66]); d = self.deck[v.q]; v.img[d] = self.wood[v.q][d]; v.glow[d] = 0
         line = shifted(self.face[v.q], 0, 1) & pool & ~d & (field(X * 1.0 + 5 * t, Y * 1.0, 5, 6) > 0.4); v.img[line] = np.array([196, 232, 218])
@@ -139,11 +143,13 @@ class Oasis(Place):
     def frame(self, t, w=480, high=270):
         x, y, f = walker(t, self.path); x0, y0 = int(key(t, (0, 164.0), (9.0, 190.0))), int(key(t, (0, 158.0), (9.0, 164.0))); self.feet = [(x, y - 1, 6.5)]
         if t > 5.6: f = figure(LOOKS[1], "front", None, None)
+        self.shown = [(f, x, y, 9 if self.deck[int(y) - 3, int(x)] else 0)]
+        for a_ in (373, 427): self.shown.append((sprite("sprites/torch-0.*.png"), a_, 303, 10))
         things = [(y + 1, f, x, y, None, False)]
         for k, (a, b, s) in enumerate(self.plants): things.append((b, leaning(s, 1.1 * np.sin(t * 1.1 + a * 0.05) + 0.5 * np.sin(t * 2.3 + b)), a, b, None, False))
         for (a, b, k) in self.fires: s = flame(t, k); things.append((b + 2, s, a, b + 1, s, False))
         T, a, b, c, d = self.leap; u = (t - T) / 0.85
-        if 0 < u < 1: s = FISH[int(t * 10) % 3]; things.append((900, s, a + (c - a) * u, b + (d - b) * u - 60 * u * (1 - u), s, False, 1.0, 0.8))
+        if 0 < u < 1: s = FISH[int(t * 10) % 3]; self.shown.append((s, a + (c - a) * u, b + (d - b) * u, int(60 * u * (1 - u)))); things.append((900, s, a + (c - a) * u, b + (d - b) * u - 60 * u * (1 - u), s, False, 1.0, 0.8))
         for k in range(3): q = t * (0.5 + 0.2 * k) + k * 2; things.append((600, creature("butterfly", "Side", int(t * 9 + k) % 2), (530, 300, 470)[k] + 26 * np.cos(q), (262, 318, 252)[k] + 12 * np.sin(q * 1.7), None, False))
         bt = t - 1.4                                                                                                # two birds that had come to drink
         for k, (a, b) in enumerate(((352, 288), (340, 296))):

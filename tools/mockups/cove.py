@@ -34,12 +34,12 @@ def bare(s):
 class Cove(Place):
     def __init__(self):
         super().__init__("cove")
-        X, Y = self.xx.astype(np.float32), self.yy.astype(np.float32); img = self.img; S = self.shore(X, Y); floor = self.area(self.at_("-^"))
+        X, Y = self.xx.astype(np.float32), self.yy.astype(np.float32); img = self.img; tiles = V.whole(np.array([[float(self.line(np.float32(x * 16 + 8), np.float32(y * 16 + 8))) > 0 for x in range(self.tw)] for y in range(self.th)])); self.tiles = tiles; S = V.tiled(tiles, X, Y, 5); far = np.clip((np.abs(S) - 6) / 34, 0, 1); S = (S * (1 - far) + self.line(X, Y) * far).astype(np.float32); self.S = S; floor = self.area(self.at_("-^"))
         rock = ~floor; green = img[..., 1] > img[..., 0] * 1.02; sandy = floor & ~green & (img.mean(2) > 40) & (img[..., 0] > img[..., 2] * 1.25) & ~cv2.erode(rock.astype(np.uint8), np.ones((3, 3))).astype(bool); self.sandy = sandy; self.stone[:] = ~green
         faces = np.zeros_like(floor)
         fresh = V.sand(X, Y, 0, img); up = shifted(rock, 0, 7) | shifted(rock, 3, 3); fresh[up] *= np.array([0.80, 0.76, 0.80]); img[sandy] = fresh[sandy]
         # what lies about: under the rock driftwood and stones, on the sand shells, along the last tide weed and more shells
-        dry = sandy & (S < -26); tide = np.abs(S + 30 + 7 * np.sin(X / 23) + 4 * np.sin(X / 9.0)) < 2.5; body = np.hypot((X - 500) / 150, (Y - 160) / 46) < 1
+        dry = sandy & (S < -18); tide = np.abs(S + 21 + 7 * np.sin(X / 23) + 4 * np.sin(X / 9.0)) < 2.5; body = np.hypot((X - 500) / 150, (Y - 160) / 46) < 1
         V.strew(img, dry & ~body, V.STONE, 40, 3, near=cv2.dilate(rock.astype(np.uint8), np.ones((70, 70), np.uint8)) > 0); V.strew(img, dry, V.STONE[1:] + V.SHELLS[:3], 24, 5); V.strew(img, dry & ~body, V.DRIFT, 9, 11, 40)
         V.strew(img, sandy, V.WEED + V.WEED + V.SHELLS, 46, 7, 10, near=tide)
         # under the water: weed in dark patches that lean, stones, shells, stars
@@ -59,12 +59,12 @@ class Cove(Place):
         # palms, each with the shade of its fronds; what grows stands in groups, and there is empty sand between them
         for i in palms: V.shade(img, i[3] + 9, i[4] + 5, 27, i[3], lobes=7)
         self.plants = []
-        for (x, y, names, n, k) in ((205, 176, (("fanleaf", 2), ("tallgrass", 3)), 4, 1), (322, 116, (("fern", 3), ("tallgrass", 3), ("dewbud", 3)), 5, 2), (664, 132, (("fanleaf", 2), ("tallgrass", 3), ("sunburst", 3)), 5, 3), (790, 196, (("tallgrass", 3), ("fanleaf", 2)), 4, 4), (575, 118, (("tallgrass", 3), ("fern", 3)), 3, 5), (150, 230, (("tallgrass", 3), ("fanleaf", 2)), 4, 6)):
-            for (a, b, s, n_) in V.group(self, x, y, names, n, k):
-                if sandy[int(b), int(a)] or green[int(b), int(a)]: self.plants.append((a, b, s)); V.shade(img, a + 4, b + 1, 8, int(a), tone=(0.72, 0.66, 0.70))
+        for (x, y, names, n, k) in ((205, 176, (("fan", 3), ("tuft", 3)), 3, 1), (318, 116, (("fern", 3), ("rose", 2), ("tuft", 3)), 4, 2), (672, 132, (("stalk", 2), ("agave", 3), ("dry", 3)), 4, 3), (790, 196, (("tuft", 3), ("fan", 3)), 3, 4), (596, 108, (("bush", 3), ("fern", 3)), 3, 5), (150, 230, (("dry", 3), ("agave", 3)), 3, 6), (420, 100, (("tuft", 3), ("bush", 3)), 3, 7)):
+            for (a, b, s, n_) in V.group(self, x, y, names, n, k, 22):
+                if sandy[int(b), int(a)] or green[int(b), int(a)]: self.plants.append((a, b, s)); V.under(img, s, a, b)
         for (x, y, k) in ((236, 196, 0), (252, 203, 3), (686, 204, 2), (760, 250, 1), (176, 262, 1), (612, 246, 3), (330, 290, 2), (694, 312, 0)):
             s = bare(sprite("sprites/boulder-%d.*.png" % k)); self.put(s, x / 16, y / 16); 
-        self.rocks = [(330, 290), (694, 312)]
+        self.rocks = [(330, 290), (694, 312)]; self.mirror = V.Mirror((self.H, self.W)).still([(i[2], i[3], i[4] - 2) for i in self.items if (i[3], i[4]) in self.rocks])
         # the light: warm pools of day, and shade between them
         self.day = cv2.GaussianBlur(self.day, (0, 0), 5); k = V.pools(X, Y, 12, 96, 0.40, 1.10); near = np.clip(1.25 - np.hypot((X - 500) / 190, (Y - 175) / 95), 0, 0.75); k = np.maximum(k, near + 0.32); self.day = np.repeat(np.clip(self.day.mean(2, keepdims=True) * 1.25, 0.25, 1), 3, 2) * (k[..., None] * np.array([1.05, 1.0, 0.93]) + (1 - k[..., None]) * np.array([0.0, 0.04, 0.12]))
         self.rays[:] = 0
@@ -75,15 +75,17 @@ class Cove(Place):
         self.hatch = [(6.2, 640, 214), (6.9, 655, 218), (7.7, 627, 217)]
         self.still()
 
+    def shore(self, a, b): return float(self.S[int(np.clip(b, 0, self.H - 1)), int(np.clip(a, 0, self.W - 1))])
+
     @staticmethod
-    def shore(X, Y): return Y - (270 + 15 * np.sin(X / 92 + 0.4) + 5 * np.sin(X / 31 + 2) + 26 * np.clip((X - 660) / 160, 0, 1) ** 1.5 - 0.05 * np.maximum(260 - X, 0))
+    def line(X, Y): return Y - (270 + 15 * np.sin(X / 92 + 0.4) + 5 * np.sin(X / 31 + 2) + 26 * np.clip((X - 660) / 160, 0, 1) ** 1.5 - 0.05 * np.maximum(260 - X, 0))
 
     T = 6.6
 
     def reach(self, t, X):
         """How far up the sand the water stands along the shore, and how long since it was at its highest: a wave comes up in two seconds, and runs back in four."""
         out, age = None, None
-        for (off, tall, seed) in ((0.0, 25.0, 0), (0.52, 13.0, 7)):
+        for (off, tall, seed) in ((0.0, 15.0, 0), (0.52, 8.0, 7)):
             p = t / self.T + off + 0.10 * np.sin(X / 120 + seed) + 0.05 * np.sin(X / 47 + 2 + seed); n = np.floor(p); u = p - n
             a = tall * (0.72 + 0.34 * np.sin(X / 58 + n * 2.1 + seed) * np.sin(X / 143 + n)); r = np.where(u < 0.32, np.sin(u / 0.32 * np.pi / 2), 0.5 + 0.5 * np.cos((u - 0.32) / 0.68 * np.pi)) * a - 3
             if out is None: out, age = r, u
@@ -96,7 +98,7 @@ class Cove(Place):
         sand_ = floor & (up > 0); wet = sand_ & (up < most + 2 + 1.5 * np.sin(X / 5.0)); v.img[wet] *= np.array([0.70, 0.70, 0.76]); sheen = wet & (up < R + 12) & (up > R); g = cv2.GaussianBlur((np.clip((age - 0.30) * 5, 0, 1) * np.clip((1.0 - age) * 6, 0, 1)).astype(np.float32)[None], (0, 0), 14)[0][None, :, None] * np.ones((v.H, 1, 1)); v.img[sheen] = (v.img * (1 - 0.14 * g) + np.array([26, 36, 40]) * g)[sheen]
         for (T, a, b, foot, an) in self.tracks:
             if T > t or v.xx[0, 0] - 5 > a or a > v.xx[0, -1] + 5: continue
-            u = -float(self.shore(np.float32(a), np.float32(b)))
+            u = -self.shore(a, b)
             if any(self.reach(z, np.float32(a))[0] > u for z in np.arange(T, t, 0.3)): continue
             m = (((X - a) * np.cos(an) + (Y - b) * np.sin(an)) / 3.0) ** 2 + ((-(X - a) * np.sin(an) + (Y - b) * np.cos(an)) / 1.7) ** 2 < 1; m &= S < 0; v.img[m] *= 0.72; e = shifted(m, 0, 1) & ~m & (S < 0); v.img[e] = np.minimum(255, v.img[e] * 1.10)
         for (a, b, r) in self.feet: m = ((X - a) / r) ** 2 + ((Y - b) / (r * 0.42)) ** 2 < 1; v.img[m] *= np.array([0.60, 0.54, 0.60])
@@ -107,7 +109,7 @@ class Cove(Place):
         class Both:                                                                                              # long waves that come in, and small ones every way between them
             @staticmethod
             def slopes(t_, x0, y0, w, high, drift): a, b = chop.slopes(t_, x0, y0, w, high, drift); near = np.clip((S + 10) / 60, 0.25, 1); return (0.45 * a + 0.55 * gs[0]) * near, (0.45 * b + 0.75 * gs[1]) * near
-        V.water(v, over, bed, depth, Both, t, SEA, ((176, 226, 214), (246, 255, 246)), v.x0, v.y0, 1.05, 1.6, show=0.16)
+        V.water(v, over, bed, depth, Both, t, SEA, ((176, 226, 214), (246, 255, 246)), v.x0, v.y0, 1.05, 1.6, show=0.16, mirror=self.mirror.with_(v.q, v.x0, v.y0, self.shown), sky=(200, 232, 226))
         # foam: a bright lip where it runs up, a lace behind it that opens and is gone, and lines of it that come in from farther out
         roll = Y + (R * 0.7)[None, :]; a, b = field(X * 1.0, roll, 9, 21) - 0.5, field(X * 1.0, roll, 9, 22) - 0.5; lace = self.lace[np.round(roll + 13 * a).astype(int) % 256, np.round(X + 15 * b).astype(int) % 256] + 9 * smooth_(0.50, 0.36, field(X * 1.0, roll * 1.8, 21, 23)); back = R - up; rising = (age < 0.36)
         v.img[over & (back < 9) & (back >= 0)] = (v.img * 0.72 + np.array([188, 226, 212]) * 0.28)[over & (back < 9) & (back >= 0)]
@@ -123,12 +125,12 @@ class Cove(Place):
 
     def frame(self, t, w=480, high=270):
         x, y, f = walker(t, self.path); x0, y0 = int(key(t, (0, 216.0), (9.0, 268.0))), int(key(t, (0, 74.0), (9.0, 70.0)))
-        things = [(y + 1, f, x, y, None, False)]; self.feet = [(x, y - 1, 6.5)] + [(c_, 249, 5) for c_ in (410 + 26 * np.sin(t * 0.55) + 6 * np.sin(t * 1.7),)]
+        things = [(y + 1, f, x, y, None, False)]; self.shown = [(f, x, y, 0)]; self.feet = [(x, y - 1, 6.5)] + [(c_, 249, 5) for c_ in (410 + 26 * np.sin(t * 0.55) + 6 * np.sin(t * 1.7),)]
         for k, (a, b, s) in enumerate(self.plants): things.append((b, leaning(s, 1.1 * np.sin(t * 1.1 + a * 0.05) + 0.5 * np.sin(t * 2.3 + b)), a, b, None, False))
         for k, (T, a, b) in enumerate(self.hatch):
             u = t - T
             if u < 0: continue
-            yy = b + u * 9.0; S = float(self.shore(np.float32(a), np.float32(yy))); r = float(self.reach(t, np.float32(a))[0]); swim = -S < r - 3
+            yy = b + u * 9.0; S = self.shore(a, yy); r = float(self.reach(t, np.float32(a))[0]); swim = -S < r - 3
             if S > 26: continue
             things.append((yy + 1, TURTLE[int(t * (5 if not swim else 3) + k) % 2], a + 1.2 * np.sin(yy / 4), yy + 4, None, False, 0.55 if swim else 1.0))
         c = 410 + 26 * np.sin(t * 0.55) + 6 * np.sin(t * 1.7); go = abs(np.cos(t * 0.55)) > 0.3; things.append((250, CRAB[int(t * 9) % 2 if go else 0], c, 250, None, False))

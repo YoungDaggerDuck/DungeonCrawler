@@ -22,6 +22,7 @@ SAND = ramp("#8a6448", "#a47a55", "#bc9163", "#cda270", "#dab17d", "#e6c28e", "#
 ROSE = np.array([224, 156, 122], np.float32)
 SOIL = ramp("#3a2520", "#51342a", "#694434", "#80543c", "#966747", "#ac7c55", "#c09468")
 F = np.float32
+OURS = ("fern", "tuft", "eared", "dry", "broad", "bush", "berry", "rose", "may", "goldbush", "agave", "stalk", "fan", "reeds")
 
 
 def pick(ramp_, t): return np.asarray(ramp_, F)[np.clip(np.round(t), 0, len(ramp_) - 1).astype(int)]
@@ -114,20 +115,61 @@ def shade(img, x, y, r, seed=0, tone=(0.56, 0.52, 0.60), flat=0.55, lobes=0):
     edge = edge + 0.20 * (specks(xx // 2, yy // 2, seed + 3) - 0.5) + 0.12 * (field(xx * 1.0, yy * 1.0, 4, seed) - 0.5); m = d < edge; img[y0:y1, x0:x1][m] *= np.asarray(tone, F); return m
 
 
+def under(img, s, x, y, tone=(0.62, 0.60, 0.66)):
+    """The shade a plant of ours throws, by the light its leaves are drawn in."""
+    m = getattr(s, "cast", None)
+    if m is None: shade(img, x + 4, y + 1, 8, int(x), tone=tone); return
+    X, Y = int(round(x)) - s.ox, int(round(y)) - s.oy; a, b, c, d = max(0, -X), max(0, -Y), min(m.shape[1], img.shape[1] - X), min(m.shape[0], img.shape[0] - Y); q = img[Y + b:Y + d, X + a:X + c]; m = m[b:d, a:c]; q[m] = q[m] * np.asarray(tone, F)
+
+
 def pools(X, Y, seed, size=84, low=0.34, high=1.06):
     """How light it is: pools of day with soft sides, and dark between."""
     return low + (high - low) * smooth(0.36, 0.66, 0.72 * field(X.astype(F), Y * 1.25, size, seed) + 0.28 * field(X.astype(F), Y * 1.25, size * 0.4, seed + 1))
 
 
+def tiled(tiles, X, Y, seed=0, wob=1.0):
+    """
+    Whose tile a pixel is, and how far in it lies (above 0) or off (below 0), in pixels. The line follows the tiles, always within about three pixels of them, so that the game can say of every tile what it is; only its corners are
+    round, as those of the game's blocks are, and it wanders a little by its place. The owner: "follow tiles a little closer ... WATER TILE, SAND TILE ... Still somewhat fluid and random edges".
+    """
+    big = np.repeat(np.repeat(tiles, 16, 0), 16, 1).astype(F); g = cv2.GaussianBlur(big, (0, 0), 4.6, borderType=cv2.BORDER_REPLICATE) + wob * (0.34 * (field(X, Y, 14, 70 + seed) - 0.5) + 0.16 * (field(X, Y, 5, 71 + seed) - 0.5)); on = (g > 0.5).astype(np.uint8)
+    S = cv2.distanceTransform(on, cv2.DIST_L2, 5) - cv2.distanceTransform(1 - on, cv2.DIST_L2, 5); return np.where(on > 0, S - 0.4, S + 0.4)
+
+
+def whole(tiles, times=2):
+    """A patch of tiles made to read as one: a tile that sticks out alone goes, a bay a tile wide is filled."""
+    t = tiles.copy()
+    for _ in range(times): n = cv2.blur(np.pad(t, 1, mode="edge").astype(F), (3, 3))[1:-1, 1:-1] * 9 - t; t = np.where(n >= 5, True, np.where(n <= 2, False, t))
+    return t
+
+
+class Mirror:
+    """What stands by the water or over it, upside down in it: each thing is seen as far below its foot as it stands above it. `still` for what never moves, `with_` a frame's own things too."""
+    def __init__(self, shape): self.a = np.zeros((*shape, 4), F)
+
+    def lay(self, a, s, x, foot, x0=0, y0=0, lift=0, k=1.0):
+        ys, xs = np.nonzero(s.on); u = xs - s.ox + int(round(x)) - x0; v = int(round(foot)) + (s.oy - ys) + lift - y0; ok = (u >= 0) & (u < a.shape[1]) & (v >= 0) & (v < a.shape[0]); a[v[ok], u[ok], :3] = s.rgb[ys[ok], xs[ok]]; a[v[ok], u[ok], 3] = k
+
+    def still(self, items):
+        for s, x, foot in sorted(items, key=lambda i: -i[2]): self.lay(self.a, s, x, foot)
+        return self
+
+    def with_(self, q, x0, y0, things=()):
+        a = self.a[q].copy()
+        for s, x, foot, lift in things: self.lay(a, s, x, foot, x0, y0, lift)
+        return a
+
+
 def group(place, x, y, names, n, seed, spread=17, line=None):
     """Plants that stand together, of two or three kinds, the tallest in the middle: put down in the place by their feet, in pixels."""
+    import plants
     from wonderkit import sprite
     out = []
     for k in range(n * 5):
         if len(out) >= n: break
         a, r = 6.28 * h(k, 1, seed), spread * (0.15 + 0.85 * h(k, 2, seed) ** 0.7) * (len(out) > 0); X, Y = x + np.cos(a) * r, y + np.sin(a) * r * 0.62
         if any(abs(X - p) < 10 and abs(Y - q) < 5 for p, q, *_ in out): continue
-        name, most = names[0 if len(out) < max(1, n // 3) else int(h(k, 3, seed) * len(names))]; s = sprite("sprites/%s-%d.*.png" % (name, int(h(k, 4, seed) * most))); out.append((X, Y, s, name))
+        name, most = names[0 if len(out) < max(1, n // 3) else int(h(k, 3, seed) * len(names))]; s = plants.of(name, int(h(k, 4, seed) * most)) if name in OURS else sprite("sprites/%s-%d.*.png" % (name, int(h(k, 4, seed) * most))); out.append((X, Y, s, name))
     return out
 
 
@@ -203,7 +245,7 @@ def glints(gx, gy, least=1.15):
     return (top & (lean > least)).astype(np.uint8) + (top & (lean > least * 1.55)), lean
 
 
-def water(v, m, bed, depth, sea, t, tints, line, x0, y0, least=1.15, bend=1.5, drift=(0, 0), show=0.30, calm=1.0):
+def water(v, m, bed, depth, sea, t, tints, line, x0, y0, least=1.15, bend=1.5, drift=(0, 0), show=0.30, calm=1.0, mirror=None, clear=0.62, sky=None):
     """
     Water over a window: `m` where it is, `bed` what lies under it, `depth` 0 at its shore to 1 where it is deepest, `tints` its tones from the shore out, `line` the two tones of what glints. What lies under it is bent by
     whole pixels, and is seen less the deeper it is.
@@ -213,6 +255,11 @@ def water(v, m, bed, depth, sea, t, tints, line, x0, y0, least=1.15, bend=1.5, d
     n = len(tints) - 1; z = np.clip(depth + 0.018 * gy, 0, 1) * n; tone = pick(tints, z); see = np.clip(1.02 - depth * (1 - show) * 1.35, show * 0.5, 0.9) ; see = np.floor(see * 12) / 12
     body = under * see[..., None] * (0.35 + 0.65 * tone / 255 * 1.35) + tone * (1 - see[..., None])
     g, lean = glints(gx, gy, least); body *= np.where(lean < -1.1, 0.90, np.where(lean > 0.75, 1.06, 1.0))[..., None]
+    if sky is not None:                                                                          # the opening overhead lies in it, pale, broken by the waves
+        f = field((xx + x0) + 5.0 * gx, (yy + y0) * 2.1 + 7.0 * gy, 46, 61); g_ = 0.17 * smooth(0.50, 0.68, f) * np.clip(depth * 3, 0, 1); body = body * (1 - g_[..., None]) + np.asarray(sky, F) * g_[..., None]
+    if mirror is not None:                                                                       # what stands by it, upside down: pulled about by the waves, gone where one leans hard, paler the farther it hangs
+        a, b = np.clip(yy + np.round(gy * 2.0).astype(int), 0, H - 1), np.clip(xx + np.round(gx * 1.8 + 0.8 * np.sin((yy + y0) * 0.55 + t * 1.7) * np.clip(depth * 2, 0, 1)).astype(int), 0, W - 1); q = mirror[a, b]; k = q[..., 3] * clear * np.where(np.abs(lean) > 1.7, 0.35, 1.0)
+        c = q[..., :3] * np.array([0.66, 0.84, 0.88]) + np.array([4, 16, 20]); body = body * (1 - k[..., None]) + c * k[..., None]
     v.img[m] = body[m]
     for k in (1, 2): q = m & (g >= k); v.img[q] = v.img[q] * 0.30 + np.asarray(line[k - 1], F) * 0.70 if k == 1 else np.asarray(line[1], F); v.glow[q] = np.maximum(v.glow[q], 0.12 * k)
     return gx, gy
