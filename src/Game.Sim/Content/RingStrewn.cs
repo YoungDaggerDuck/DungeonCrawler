@@ -54,9 +54,17 @@ public sealed record RingStrewn
 
     /// <summary>
     /// A stamp of several letters laid together, such as ["123"] for a log of three tiles: every tile of it must be free,
-    /// and it is laid whole or not at all, its upper left on the tile chosen. Empty for the one Letter.
+    /// and it is laid whole or not at all, its upper left on the tile chosen. Empty for the one Letter. In a stamp the letter
+    /// it lies On is a tile that has to be free and is left as it is, and '?' one that is not asked about (decision 0129).
     /// </summary>
     public string[] Rows { get; init; } = [];
+
+    /// <summary>
+    /// In so many places of so many (decision 0129), by the place's nature; lines with the same two numbers are strewn in the same places,
+    /// so that a camp and its landing come together. 0 for every place.
+    /// </summary>
+    public int In { get; init; }
+    public int Of { get; init; }
 
     /// <summary>Where by the water it may lie.</summary>
     public RingWhere Where { get; init; }

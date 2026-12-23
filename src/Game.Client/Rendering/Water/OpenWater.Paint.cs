@@ -1,0 +1,146 @@
+// A frame of a pool's or a spring's water (OpenWater.cs is the hub): its bottom, the fish over it, and what stands by it or goes by it upside down, all seen through the slopes of its waves, moved by whole pixels; the opening overhead lying in
+// it, pale; and the glints, thin lines where a wave leans to the light. It lies on the ground before the light falls, so the world's light is its light. Only the part in view is painted.
+
+using System.Numerics;
+using Engine.Graphics;
+
+namespace Game.Rendering;
+
+public sealed partial class OpenWater
+{
+    Vector4[] under = [];
+    uint[] shown = [];
+    bool[] shownBurns = [];
+    int ax, ay, bx, by;
+
+    /// <summary>Paints the part of it inside a rectangle of the world's art pixels, as it is at a moment of the clock; `movers` what goes by it, which lies in it too.</summary>
+    public void Paint(double clock, double left, double top, double right, double bottom, ReadOnlySpan<Mover> movers)
+    {
+        const int pad = 8;
+        (ax, ay) = (Math.Max(2, (int)Math.Floor(left) - Left - pad), Math.Max(2, (int)Math.Floor(top) - Top - pad));
+        (bx, by) = (Math.Min(Wide - 2, (int)Math.Ceiling(right) - Left + pad), Math.Min(High - 2, (int)Math.Ceiling(bottom) - Top + pad));
+        if (ax >= bx || ay >= by || Surface is not { } surface) return;
+        if (under.Length == 0) (under, shown, shownBurns) = (new Vector4[Wide * High], new uint[Wide * High], new bool[Wide * High]);
+        for (int y = ay; y < by; y++)
+        {
+            Array.Copy(floor, y * Wide + ax, under, y * Wide + ax, bx - ax);
+            Array.Copy(mirror, y * Wide + ax, shown, y * Wide + ax, bx - ax);
+            Array.Copy(burns, y * Wide + ax, shownBurns, y * Wide + ax, bx - ax);
+        }
+        float t = (float)clock;
+        Swim(t);
+        foreach (ref readonly Mover m in movers) Pass(m);
+        surface.Shape(ax, ay, bx, by, t, 0, 0, 0);
+        Lay(surface, t);
+    }
+
+    // Something that moves, upside down as far below its place as it is above it.
+    void Pass(in Mover m)
+    {
+        double x = m.X - m.OriginX, foot = m.Y - 1 + Raised(m.X, m.Y - 2);
+        if (x + m.Picture.Width < Left + ax || x > Left + bx || foot + m.H + m.Picture.Height < Top + ay || foot > Top + by) return;
+        ReadOnlySpan<uint> pixels = m.Picture.Pixels;
+        int w = m.Picture.Width, from = (int)Math.Floor(x) - Left, line = (int)Math.Round(foot) - Top, up = (int)Math.Round(m.H);
+        for (int y = 0; y < m.Picture.Height; y++)
+        {
+            int to = line + (m.OriginY - 1 - y) + up;
+            if (to < ay || to >= by) continue;
+            for (int k = 0; k < w; k++)
+            {
+                uint p = pixels[y * w + k];
+                int at = from + k;
+                if (p >> 24 < 200 || at < ax || at >= bx) continue;
+                (shown[to * Wide + at], shownBurns[to * Wide + at]) = (p, false);
+            }
+        }
+    }
+
+    void Lay(WaterSurface surface, float t)
+    {
+        (float[] leans, float[] broads, sbyte[] aside, sbyte[] along) = (surface.Leans, surface.Broads, surface.Aside, surface.Along);
+        Span<uint> low = Under.Edit(), over = Over.Edit();
+        Vector4 glint = Wide4(look.Glint), bright = Wide4(look.Bright), sky = Wide4(look.Sky);
+        Vector4? rim = look.Rim is { } a ? Wide4(a) : null, rimLight = look.RimLight is { } b ? Wide4(b) : null;
+        bool shines = false;
+        for (int y = ay + 1; y < by - 1; y++)
+            for (int x = ax + 1; x < bx - 1; x++)
+            {
+                int i = y * Wide + x;
+                if (!water[i]) { low[i] = over[i] = 0; continue; }
+                float lean = leans[i], broad = broads[i], out_ = far[i];
+                int near = Math.Min(3, (int)(out_ / 3));                                                     // at its very shore what is under it is hardly moved
+                int u = Math.Clamp(x + aside[i] * near / 3, ax, bx - 1), v = Math.Clamp(y + along[i] * near / 3, ay, by - 1), from = v * Wide + u;
+                Vector4 c = water[from] ? under[from] : under[i];
+                // The opening overhead: a pale patch or two that lies still while the waves break its edges.
+                int sx = Left + x + aside[i] * 3, sy = (Top + y + along[i] * 2) * 2;
+                float day = SkyAt(sx, sy);
+                if (day > 0) c = Vector4.Lerp(c, sky, day * Math.Min(1, out_ / 14));
+                // What stands by it. Where a wave leans hard it is gone; the farther it hangs, the more it is pulled about.
+                int mu = Math.Clamp(x + aside[i] + (int)MathF.Round(0.8f * MathF.Sin((Top + y) * 0.55f + t * 1.7f)), ax, bx - 1), mv = Math.Clamp(y + along[i], ay, by - 1), at = mv * Wide + mu;
+                uint p = shown[at];
+                float self = 0;
+                if (p != 0 && MathF.Abs(lean) < 0.13f)
+                {
+                    var seen = new Vector4(p & 255, (p >> 8) & 255, (p >> 16) & 255, 0);
+                    if (shownBurns[at])
+                    {
+                        c = Vector4.Lerp(c, seen, 0.85f);
+                        self = 0.75f;
+                    }
+                    else c = Vector4.Lerp(c, seen * new Vector4(0.66f, 0.84f, 0.88f, 0) + new Vector4(4, 16, 20, 0), look.Mirrors * (MathF.Abs(lean) > 0.10f ? 0.5f : 1));
+                }
+                // The wave's own light and shade, soft and in steps.
+                if (broad < -0.02f) c *= broad < -0.07f ? 0.80f : 0.91f;
+                else if (broad > 0.02f) c *= broad > 0.07f ? 1.12f : 1.05f;
+                // The glints: a line a pixel across along the crest of what leans to the light.
+                bool crest = lean > 0.045f && ((lean >= leans[i - Wide] && lean > leans[i + Wide]) || (lean >= leans[i - 1] && lean > leans[i + 1] && lean > 0.095f));
+                if (crest && out_ > 2) c = lean > 0.105f ? bright : Vector4.Lerp(c, glint, lean > 0.075f ? 0.75f : lean > 0.058f ? 0.42f : 0.16f);
+                // Its shore: a soft line, and a bright one broken along it, that breathe very slowly.
+                if (rim is { } edge && out_ < 2.2f + 0.7f * MathF.Sin(t * 0.5f + (Left + x) / 26f)) c = Vector4.Lerp(c, edge, 0.5f);
+                if (rimLight is { } line && out_ < 1.1f && Rough[((Top + y) & 63) * 64 + ((Left + x) & 63)]) c = line;
+                c = Vector4.Clamp(c, Vector4.Zero, new Vector4(255));
+                low[i] = (uint)c.X | ((uint)c.Y << 8) | ((uint)c.Z << 16) | 0xFF000000u;
+                over[i] = self > 0 ? (uint)(c.X * self) | ((uint)(c.Y * self) << 8) | ((uint)(c.Z * self) << 16) | ((uint)(255 * self) << 24) : 0;
+                shines |= self > 0;
+            }
+        Shines = shines;
+    }
+
+    static Vector4 Wide4(Rgba c) => new(c.R, c.G, c.B, 0);
+
+    // The opening overhead as it lies in water, over a sheet of 256 pixels that fits itself: how strong at each pixel, in steps. And where the bright line of a shore is broken, over one of 64.
+    static readonly byte[] SkySheet = MakeSky();
+    static readonly bool[] Rough = MakeRough();
+
+    static float SkyAt(int x, int y) => SkySheet[(y & 255) * 256 + (x & 255)] / 100f;
+
+    static double Fitted(double x, double y, int cells, double cell, int salt)
+    {
+        double u = x / cell, v = y / cell;
+        int i = (int)Math.Floor(u), j = (int)Math.Floor(v);
+        (u, v) = (u - i, v - j);
+        (u, v) = (u * u * (3 - 2 * u), v * v * (3 - 2 * v));
+        double At(int a, int b) => Engine.Hash.Hash2(a % cells, b % cells, salt);
+        double top = At(i, j) + (At(i + 1, j) - At(i, j)) * u, low = At(i, j + 1) + (At(i + 1, j + 1) - At(i, j + 1)) * u;
+        return top + (low - top) * v;
+    }
+
+    static byte[] MakeSky()
+    {
+        var sheet = new byte[256 * 256];
+        for (int y = 0; y < 256; y++)
+            for (int x = 0; x < 256; x++)
+            {
+                double f = 0.75 * Fitted(x, y, 5, 51.2, 0x5C1) + 0.25 * Fitted(x, y, 12, 256 / 12.0, 0x5C2), k = Math.Clamp((f - 0.50) / 0.18, 0, 1);
+                sheet[y * 256 + x] = (byte)(17 * Math.Floor(k * k * (3 - 2 * k) * 3 + 0.3) / 3);
+            }
+        return sheet;
+    }
+
+    static bool[] MakeRough()
+    {
+        var sheet = new bool[64 * 64];
+        for (int i = 0; i < sheet.Length; i++) sheet[i] = Fitted(i % 64, i / 64, 7, 64 / 7.0, 0x5C3) > 0.33;
+        return sheet;
+    }
+}

@@ -309,13 +309,14 @@ public sealed class StructureRules
             ushort onGround = onPool ? poolGround : meant[on].Ground;
             // A stamp is its rows, all of one length, its first letter the line's own; else the one letter.
             string[] rows = strewn.Rows.Length > 0 ? strewn.Rows : [strewn.Letter.ToString()];
-            if (rows.Any(r => r.Length != rows[0].Length || r.Length == 0) || rows[0][0] != strewn.Letter)
-                throw Refused($"{name} strews '{strewn.Letter}' as a stamp whose rows are of one length, the first beginning with its own letter.");
+            if (rows.Any(r => r.Length != rows[0].Length || r.Length == 0) || !rows.Any(r => r.Contains(strewn.Letter)))
+                throw Refused($"{name} strews '{strewn.Letter}' as a stamp whose rows are of one length, its own letter among them.");
             foreach (string row in rows)
                 foreach (char letter in row)
                 {
+                    if (letter == Letters.Keep || (letter == strewn.On && rows.Length > 1)) continue;
                     (ushort ground, ushort wall, ushort obj) = Meant(letter, "a thing strewn");
-                    if (obj == Tiles.None || wall != Tiles.None || ground != onGround)
+                    if (strewn.Where == RingWhere.FromBank ? wall != Tiles.None || Tiles.NoFooting(ground) || !Tiles.NoFooting(onGround) || (obj != Tiles.None && Tiles.Of(obj).Blocks) : obj == Tiles.None || wall != Tiles.None || ground != onGround)
                         throw Refused($"{name} strews '{letter}', which is not an object on its band's own ground.");
                 }
             // A stamp never closes in a tile of its own that feet stand on (review 3, N1): each such tile is joined to the
@@ -323,7 +324,7 @@ public sealed class StructureRules
             if (rows.Length > 2 && rows[0].Length > 2)
             {
                 int wide = rows[0].Length, high = rows.Length;
-                bool Stands(int x, int y) => !Tiles.Of(Meant(rows[y][x], "a thing strewn").Object).Blocks;
+                bool Stands(int x, int y) => rows[y][x] == Letters.Keep || !Tiles.Of(Meant(rows[y][x], "a thing strewn").Object).Blocks;
                 var joined = new bool[wide * high];
                 for (bool more = true; more;)
                 {
@@ -356,7 +357,8 @@ public sealed class StructureRules
                     throw Refused($"{name} strews '{strewn.Letter}' {what} things within 1 to {Forms.Strewing.Far} tiles, not {within}.");
                 foreach (char letter in letters) Meant(letter, $"a thing '{strewn.Letter}' is strewn {what},");
             }
-            if (!Enum.IsDefined(strewn.Where)) throw Refused($"{name} strews '{strewn.Letter}' anywhere, at the water or off shore.");
+            if (strewn.In < 0 || strewn.Of < strewn.In || (strewn.In == 0) != (strewn.Of == 0)) throw Refused($"{name} strews '{strewn.Letter}' in so many places of so many.");
+            if (!Enum.IsDefined(strewn.Where)) throw Refused($"{name} strews '{strewn.Letter}' anywhere, at the water, off shore or from the bank.");
             if (strewn.Where != RingWhere.Anywhere && !water) throw Refused($"{name} strews '{strewn.Letter}' by the water, and has none.");
             if (strewn.Where == RingWhere.OffShore && !Tiles.NoFooting(onGround))
                 throw Refused($"{name} strews '{strewn.Letter}' off shore on '{strewn.On}', which is not water.");

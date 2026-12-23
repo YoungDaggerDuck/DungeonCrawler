@@ -319,6 +319,15 @@ public static partial class Structures
                 new() { Letter = 'A', Ground = "sky-silt", Object = "agave" },
                 new() { Letter = 'D', Ground = "sky-silt", Object = "dwarf-palm" },
                 new() { Letter = 'E', Ground = "sky-silt", Object = "dry-grass" },
+                new() { Letter = 'J', Ground = "landing" },
+                new() { Letter = 'H', Ground = "landing", Object = "torch" },
+                new() { Letter = 'T', Ground = "sky-silt", Object = "tent" },
+                new() { Letter = 'Y', Ground = "sky-silt", Object = "tent-side" },
+                new() { Letter = 'F', Ground = "sky-silt", Object = "campfire" },
+                new() { Letter = 'K', Ground = "sky-silt", Object = "camp-chest" },
+                new() { Letter = 'p', Ground = "sky-silt", Object = "pot-tall" },
+                new() { Letter = 'v', Ground = "sky-silt", Object = "pot-round" },
+                new() { Letter = '8', Ground = "sky-silt", Object = "pot-small" },
             ],
             // A spring in the sand under the opening, laid as the meadow's pond is (decision 0104, the owner: "The water should
             // be more tile based here as well please! See and learn from rest of our game!"): a run of blobs, made one that
@@ -330,12 +339,19 @@ public static partial class Structures
                 Lobes = 2, Smallest = 16, Largest = 18, Step = 4, Strays = 1,
                 Bands = [new('n', 0)],
                 // The spring in the middle of the sand (Middle), a little broader than it was.
-                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 3, AcrossMost = 4, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 3, Least = 24, Middle = true },
+                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 4, AcrossMost = 5, DownLeast = 2, DownMost = 3, StepLeast = 2, StepMost = 3, Strays = 1, Inset = 3, Least = 40, Middle = true },
                 Strewn =
                 [
+                    // In two oases of three somebody has camped (decision 0129, the owner: "AS LIVELY, INTERESTING, and less bare!"): a landing of
+                    // planks out over the water from its north bank, long or short as the water lets it be, two torches on its cross; and by it, on
+                    // the sand, a tent, a fire, a chest and three pots.
+                    new() { Letter = 'J', Rows = ["?JJ?", "?JJ?", "HJJH", "?JJ?"], On = 'w', Least = 1, Most = 1, Where = RingWhere.FromBank, In = 2, Of = 3 },
+                    new() { Letter = 'J', Rows = ["?JJ?", "HJJH", "?JJ?"], On = 'w', Least = 1, Most = 1, Where = RingWhere.FromBank, In = 2, Of = 3, Off = "J", Clear = 7 },
+                    new() { Letter = 'J', Rows = ["?JJ?", "HJJH"], On = 'w', Least = 1, Most = 1, Where = RingWhere.FromBank, In = 2, Of = 3, Off = "J", Clear = 7 },
+                    new() { Letter = 'T', Rows = ["nYYYnpn", "nYTYnv8", "KnnnFnn"], On = 'n', Least = 1, Most = 1, In = 2, Of = 3, Off = "wJ", Clear = 1, Near = "wJ", Within = 7 },
                     // Palms on the sand round the spring (decisions 0103, 0104): five to seven, spaced, within three tiles of the
                     // water and never at its very edge.
-                    new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3, Near = "w", Within = 3, Off = "w", Clear = 1 },
+                    new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3, Near = "w", Within = 3, Off = "wYF", Clear = 1 },
                     // (The owner, 20 December: "Remove the shrubs though"; then, 23 December, "less bare", with the plants drawn again,
                     // decision 0127.) Reeds at the water in a clump or two; dwarf palms in the palms' shade; agaves and dry grass out on
                     // the sand, in groups, with open sand between.

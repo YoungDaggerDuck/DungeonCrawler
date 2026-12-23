@@ -4,7 +4,7 @@
 //
 // Everything that moves is drawn between where it was a tick ago and where it is now, by how far the frame is
 // from the last tick to the next (§7). The player's figure is Scene.Player.cs, the slimes are Scene.Slimes.cs, and the stone that wakes in a
-// temple is Scene.Temple.cs, what wands throw Scene.Wands.cs, the whales of a Starwell Scene.Starwell.cs, and the keepers' house Scene.Keepers.cs.
+// temple is Scene.Temple.cs, what wands throw Scene.Wands.cs, the whales of a Starwell Scene.Starwell.cs, the keepers' house Scene.Keepers.cs, and the pools and springs Scene.Waters.cs.
 
 using Engine;
 using Engine.Graphics;
@@ -104,6 +104,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddHouse(session, between);
         AddSplashes(session, between);
         AddStarwell(session, between);
+        AddWaters(session, between);
 
         foreach (Shot shot in session.Flight.All)
         {

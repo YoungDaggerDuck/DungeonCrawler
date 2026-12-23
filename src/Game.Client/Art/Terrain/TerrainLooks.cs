@@ -81,8 +81,14 @@ public static class TerrainLooks
             Water = new WaterLook
             {
                 Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14, Rim = Rgba.Hex("#a6e8ee"),
-                Round = true, RoundReach = 0.9, Clear = SpringClear(),
+                Round = true, RoundReach = 0.9, Clear = SpringClear(), Living = SpringLiving(),
             },
+        },
+        // A landing (decision 0129): its boards are TerrainPainter.Landing.cs's, over the water it stands in; these are its tones on a map.
+        [Tiles.Landing] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#7c5236"), Rgba.Hex("#9a6a42"), Rgba.Hex("#b58250"), Rgba.Hex("#cd9c64")],
+            Edge = Rgba.Hex("#7c5236"), Shadow = Rgba.Hex("#5a3a2c"), DeepShadow = Rgba.Hex("#3c2622"), Grain = 0, Patches = 0,
         },
         [Tiles.PoolWater] = new GroundLook
         {
@@ -99,6 +105,8 @@ public static class TerrainLooks
                 // stones in it. Its shore is drawn round (Round), and the grass's blades reach over it.
                 Line = Rgba.Hex("#2d6862"), Shallow = Rgba.Hex("#2f6e6c"), Deep = Palette.Pool[0], DeepFrom = 11,
                 Cut = Palette.Bank,
+                // It keeps its own look, and moves, and mirrors what stands by it (decision 0128).
+                Living = new LivingLook { Glint = Rgba.Hex("#8fc4e4"), Bright = Rgba.Hex("#ecf8ff"), Sky = Rgba.Hex("#8fb8d8"), Mirrors = 0.55f, FishOneTo = 14 },
                 // Sunk into the ground as a hole, by its tiles (decision 0088): stones over earth along its far bank.
                 Sunken = new SunkenLook
                 {
@@ -272,6 +280,15 @@ public static class TerrainLooks
             new() { Name = "small shell", Colours = ShellColours, Rows = [".aa.", "abba", "abca", ".cc."] },
         ],
         Ripple = Rgba.Hex("#a6e8ee"), RippleEnd = Rgba.Hex("#6ccfdd"), Glint = Rgba.Hex("#ffffff"), GlintArm = Rgba.Hex("#c8f0e8"),
+    };
+
+    // The oasis's water as it moves (decision 0128, tools/mockups/oasis.py): pale at its shore, teal and then deep, its bottom the oasis's own sand with weed and shells on it.
+    static LivingLook SpringLiving() => new()
+    {
+        Tints = [Rgba.Hex("#bfe0bd"), Rgba.Hex("#93d2bb"), Rgba.Hex("#66bcae"), Rgba.Hex("#45a49f"), Rgba.Hex("#328c91"), Rgba.Hex("#287682"), Rgba.Hex("#205f70")],
+        Bottom = Tiles.SkySilt, Rim = Rgba.Hex("#def0d6"), RimLight = Rgba.Hex("#f6fcea"),
+        Glint = Rgba.Hex("#a8ded0"), Bright = Rgba.Hex("#f4fff6"), Sky = Rgba.Hex("#c4e2de"), Mirrors = 0.66f,
+        Things = SpringClear().Things, Weed = [Rgba.Hex("#1f4a40"), Rgba.Hex("#2c6350"), Rgba.Hex("#3f7f5a"), Rgba.Hex("#5b9a62")], FishOneTo = 12,
     };
 
     static Dictionary<char, Rgba> ShellColours => new()

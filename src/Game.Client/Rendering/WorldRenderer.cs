@@ -326,7 +326,7 @@ public sealed partial class WorldRenderer : IDisposable
         {
             foreach ((int x, int y, int edges) in chunk.ClearWater)
             {
-                if (x < tx0 || x > tx1 || y < ty0 || y > ty1 || Ripples.ClearAt(world, x, y) is not { } clear) continue;
+                if (x < tx0 || x > tx1 || y < ty0 || y > ty1 || Ripples.ClearAt(world, x, y) is not { } clear || Moves(x, y)) continue;
                 int n = Ripples.At(clear, x, y, edges, clock, lit);
                 for (int k = 0; k < n; k++)
                     renderer.FillRect(view.TileX(x) + lit[k].X * s, view.TileY(y) + lit[k].Y * s, s, s, lit[k].Colour);
@@ -334,6 +334,7 @@ public sealed partial class WorldRenderer : IDisposable
         }
 
         DrawPool(view, clock);
+        DrawWaters(view, clock, movers);
         DrawMoss(view, clock, tx0, ty0, tx1, ty1);
 
         // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
@@ -417,6 +418,7 @@ public sealed partial class WorldRenderer : IDisposable
         {
             LayLight(view);
             DrawPoolLight(view);
+            DrawWatersLight(view);
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
         }
 

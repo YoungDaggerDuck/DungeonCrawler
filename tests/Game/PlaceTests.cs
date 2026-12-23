@@ -126,13 +126,13 @@ public static class PlaceTests
         Name = "walled-pool", Title = "Walled pool", Form = StructureForm.Ringed,
         Legend =
         [
-            new() { Letter = 'T', Wall = "turfrock-wall" }, new() { Letter = 'n', Ground = "silt" },
+            new() { Letter = '9', Wall = "turfrock-wall" }, new() { Letter = 'n', Ground = "silt" },
             new() { Letter = 'w', Ground = "still-water" }, new() { Letter = 'l', Ground = "still-water", Object = "pale-lily" },
         ],
         Ringed = new()
         {
             Lobes = 2, Smallest = 5, Largest = 6, Step = 3, Strays = 1, Doors = 2,
-            Bands = [new('T', 1), new('n', 1), new('w', 0)],
+            Bands = [new('9', 1), new('n', 1), new('w', 0)],
             Strewn = [new() { Letter = 'l', On = 'w', OneIn = 4, Most = 3 }],
         },
     };
@@ -414,7 +414,7 @@ public static class PlaceTests
                     fewest[s] = Math.Min(fewest[s], put.Count);
                     if (strewn.OneIn == 0 && put.Count < strewn.Least * Math.Max(1, strewn.GroupLeast)) shortLays[s]++;
                     // The most of a letter: every line that strews it, each its most, of things or of groups of its most.
-                    int most = rule.Strewn.Where(l => l.Letter == strewn.Letter).Sum(l => l.Most == 0 ? 100000 : l.Most * Math.Max(1, l.GroupMost));
+                    int most = rule.Strewn.Where(l => l.Letter == strewn.Letter).Sum(l => (l.Most == 0 ? 100000 : l.Most * Math.Max(1, l.GroupMost)) * Math.Max(1, l.Rows.Sum(r => r.Count(c => c == l.Letter))));
                     Check.That(put.Count <= most, $"A {kind.Name} strews at most {most} '{strewn.Letter}' ({put.Count}, seed {seed}).");
                     foreach ((int x, int y) in put)
                     {
@@ -434,7 +434,7 @@ public static class PlaceTests
                 Console.WriteLine($"    {kind.Name}: '{strewn.Letter}' at fewest {fewest[s]} in a lay, under its least in {shortLays[s]} of {Lays}");
                 // A count is given Ringed.Tries tiles a thing: in a crowded band one may find none, seldom, and never two.
                 // (A line with rules of nature, near this and clear of that, may find fewer: NatureTests holds those.)
-                bool plain = strewn.Near.Length == 0 && strewn.Off.Length == 0 && strewn.GroupMost == 0 && strewn.From == 0 && strewn.To == 0;
+                bool plain = strewn.Of == 0 && strewn.Where != RingWhere.FromBank && strewn.Near.Length == 0 && strewn.Off.Length == 0 && strewn.GroupMost == 0 && strewn.From == 0 && strewn.To == 0;
                 if (strewn.OneIn == 0 && kind != Thicket && plain)
                     Check.That(shortLays[s] * 100 <= Lays && fewest[s] >= strewn.Least - 1,
                         $"A {kind.Name} strews at least {strewn.Least} '{strewn.Letter}' in all but one lay in a hundred, and never two short ({shortLays[s]} short, fewest {fewest[s]}).");
@@ -514,7 +514,7 @@ public static class PlaceTests
         Refused("A band of a letter that means nothing", With(well with { Bands = [new('m', 2), new('z', 0)] }), "means nothing");
         Refused("A band of a letter relative to a biome", With(well with { Bands = [new('m', 2), new('G', 0)] }), "a letter it cannot be");
         Refused("A band that lays an object", With(well with { Bands = [new('m', 2), new('x', 0)] }), "lays an object");
-        Refused("A wall inside a band that is not", skywell with { Legend = [.. skywell.Legend, new() { Letter = 'T', Wall = "turfrock-wall" }], Ringed = well with { Bands = [new('m', 2), new('T', 1), new('w', 0)] } }, "outer shell only");
+        Refused("A wall inside a band that is not", skywell with { Legend = [.. skywell.Legend, new() { Letter = '9', Wall = "turfrock-wall" }], Ringed = well with { Bands = [new('m', 2), new('9', 1), new('w', 0)] } }, "outer shell only");
         Refused("Water inside the walls, where the doors lead", With(well with { Bands = [new('w', 2), new('m', 0)], Strewn = [] }), "feet do not stand on");
         Refused("A floor named", skywell with { Floor = "grass" }, "names no floor");
         Refused("An island inside water", With(well with { Bands = [new('m', 1), new('a', 1), new('w', 1), new('a', 0)], Strewn = [] }), "an island no door reaches");
@@ -760,7 +760,7 @@ public static class PlaceTests
             int blockers = 0;
             foreach (RingStrewn s in kind.Ringed!.Strewn)
             {
-                bool blocks = (s.Rows.Length > 0 ? string.Concat(s.Rows) : s.Letter.ToString()).Any(l => Letters.Lay(l, null, kind.Legend)!.Value.Object is var o && Tiles.Of(o).Blocks);
+                bool blocks = (s.Rows.Length > 0 ? string.Concat(s.Rows).Replace("?", "") : s.Letter.ToString()).Any(l => Letters.Lay(l, null, kind.Legend)!.Value.Object is var o && Tiles.Of(o).Blocks);
                 if (!blocks) continue;
                 Check.That(s.Most > 0, $"A line of a {kind.Name} that strews what blocks ('{s.Letter}') has a most, so that laying it is bounded.");
                 blockers += s.Most * Math.Max(1, s.GroupMost);

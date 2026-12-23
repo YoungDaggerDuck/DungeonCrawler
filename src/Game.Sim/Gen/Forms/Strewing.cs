@@ -58,8 +58,12 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
         for (int at = 0; at < inside.Length; at++)
             if (inside[at] && of(letters[at]).Stands) standable++;
         RingStrewn[] lines = kind.Ringed!.Strewn;
+        int share = new Mulberry32(Hash.Mix(nature, Parts.Shared)).Below(1 << 20);
         for (int line = 0; line < lines.Length; line++)
+        {
+            if (lines[line].Of > 0 && share % lines[line].Of >= lines[line].In) continue;
             Lay(lines[line], new Mulberry32(Hash.Mix(nature, Parts.Strewn(line, lines[line].Letter))));
+        }
     }
 
     // The parting line: through the middle of the place's tiles, at one of eight headings drawn from its nature, its course
@@ -97,9 +101,16 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
         if (of(ground).Stands)
             foreach (string row in rows)
                 foreach (char letter in row)
-                    if (!of(letter).Stands) blocking++;
+                    if (letter != Letters.Keep && !of(letter).Stands) blocking++;
         bool blocks = blocking > 0;
-        bool Blocks(int i, int j) => !of(rows[j][i]).Stands;
+        bool Blocks(int i, int j) => rows[j][i] != Letters.Keep && !of(rows[j][i]).Stands;
+        // And how many of them feet stand on where none stood, over water.
+        int gained = 0;
+        if (!of(ground).Stands)
+            foreach (string row in rows)
+                foreach (char letter in row)
+                    if (letter != Letters.Keep && of(letter).Stands) gained++;
+        bool Part(int at, int first) => at / width - first / width is var j && at % width - first % width is var i && j >= 0 && i >= 0 && j < stampHigh && i < stampWide && rows[j][i] != Letters.Keep;
 
         // 1. Nearness, as the place stands now.
         if (strewn.Near.Length > 0) Nearness(strewn.Near, near);
@@ -120,6 +131,15 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
         }
         Visited += inside.Length;
 
+        // A tile of a landing: the first row has ground feet stand on to its north; the rows after it have water, or the landing, on every side.
+        bool Out(int tile, int first, int row)
+        {
+            if (row == 0) return tile >= width && inside[tile - width] && !reserved[tile - width] && of(letters[tile - width]).Stands;
+            foreach (int beside in (ReadOnlySpan<int>)[tile + 1, tile - 1, tile + width])
+                if (!Part(beside, first) && !Water(beside)) return false;
+            return true;
+        }
+
         // 5. What changes as the line is laid: every tile of the thing bare and eligible, and apart from the line's others.
         bool Free(int at, bool first)
         {
@@ -129,6 +149,8 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
                 for (int i = 0; i < stampWide; i++)
                 {
                     int tile = at + j * width + i;
+                    if (rows[j][i] == Letters.Keep) continue;
+                    if (strewn.Where == RingWhere.FromBank && !Out(tile, at, j)) return false;
                     if (!eligible[tile] || letters[tile] != ground) return false;
                     if (strewn.Apart > 1)
                         foreach (int other in put)
@@ -188,10 +210,11 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
             for (int j = 0; j < stampHigh; j++)
                 for (int i = 0; i < stampWide; i++)
                 {
+                    if (rows[j][i] == Letters.Keep) continue;
                     letters[at + j * width + i] = rows[j][i];
                     put.Add(at + j * width + i);
                 }
-            standable -= blocking;
+            standable += gained - blocking;
         }
 
         // 4. A thing and the group it brings.
@@ -216,7 +239,7 @@ sealed class Strewing(StructureKind kind, int width, int height, bool[] inside, 
             // A group that did not reach its least is taken back whole: a stand of two is never one tree alone.
             if (members >= strewn.GroupLeast) return;
             for (int i = put.Count - 1; i >= before; i--) letters[put[i]] = ground;
-            standable += blocking * ((put.Count - before) / (stampWide * stampHigh));
+            standable += (blocking - gained) * ((put.Count - before) / (stampWide * stampHigh));
             put.RemoveRange(before, put.Count - before);
             firsts.RemoveAt(firsts.Count - 1);
         }

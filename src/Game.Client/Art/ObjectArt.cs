@@ -313,6 +313,7 @@ public static partial class ObjectArt
         _ when IsDoor(kind) => DoorPicture(kind, design),
         _ when OfTemple(kind) => TemplePicture(kind, design, frame),
         _ when OfHouse(kind) => HousePicture(kind, design),
+        _ when OfCamp(kind) => CampPicture(kind, frame),
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
@@ -394,6 +395,7 @@ public static partial class ObjectArt
     public static int Frames(ushort kind) => kind switch
     {
         Tiles.Torch => TorchFrames,
+        Tiles.Campfire => PlaceDrawings.Campfire.Length,
         Tiles.TempleAltar => TempleDrawings.Altar.Length,
         _ => Sways(kind) ? SwayFrames : 1,
     };

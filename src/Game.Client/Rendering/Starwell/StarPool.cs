@@ -84,7 +84,7 @@ public sealed partial class StarPool
         if (rowsMade == High / TS)
         {
             LayLights(band);
-            sheet = new DeepWater(Wide, High, (x, y) => water[y * Cell * Wide + x * Cell] && water[(y * Cell + 1) * Wide + x * Cell + 1]);
+            surface = new WaterSurface(Left, Top, Wide, High, water);
             band = null;
             Under.Edit().Clear();
             return;

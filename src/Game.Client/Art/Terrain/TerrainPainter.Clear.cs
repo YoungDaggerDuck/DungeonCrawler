@@ -32,11 +32,24 @@ public static partial class TerrainPainter
         for (int k = 0; k < 8; k++)
         {
             (int ox, int oy, int bit) = Round8[k];
-            ushort ground = world.GetTile(TileLayer.Ground, tx + ox, ty + oy);
+            ushort ground = WaterUnder(world.GetTile(TileLayer.Ground, tx + ox, ty + oy));
             bool water = world.GetTile(TileLayer.Wall, tx + ox, ty + oy) == Tiles.None && ground != Tiles.None && TerrainLooks.Ground(ground).Water != null;
             if (!water) edges |= bit;
         }
         return edges;
+    }
+
+    /// <summary>
+    /// Which pixels of a tile are water whose shore is drawn round, row by row: of a water's tile, or of one beside it, where a corner of the water reaches over (decision 0128: a water that moves is drawn over the ground's own).
+    /// </summary>
+    public static void RoundWater(World world, int tx, int ty, double reach, Span<bool> under)
+    {
+        const int cells = (1 + Reads * 2) * (1 + Reads * 2);
+        Span<ushort> ground = stackalloc ushort[cells], wall = stackalloc ushort[cells];
+        var around = new Around(world, tx, ty, tx, ty, ground, wall);
+        for (int ly = 0; ly < TS; ly++)
+            for (int lx = 0; lx < TS; lx++)
+                under[ly * TS + lx] = !around.IsWall(tx, ty) && RoundShore(around, tx, ty, lx, ly, reach) - Wobble.Bulge(tx * TS + lx, ty * TS + ly) > 0;
     }
 
     static readonly (int, int, int)[] Round8 =

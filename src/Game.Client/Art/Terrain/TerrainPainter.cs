@@ -74,7 +74,7 @@ public static partial class TerrainPainter
                     int x = x0 + i, y = y0 + j;
                     if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
                     int at = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
-                    ground[j * width + i] = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[at];
+                    ground[j * width + i] = chunk == null ? Tiles.None : WaterUnder(chunk.Tiles(TileLayer.Ground)[at]); // a landing is the water it stands in
                     wall[j * width + i] = chunk == null ? Unknown : chunk.Tiles(TileLayer.Wall)[at];
                 }
             }

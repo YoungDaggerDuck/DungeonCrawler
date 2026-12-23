@@ -19,7 +19,7 @@ public static class NatureTests
         {
             back[strewn.Letter] = strewn.On;
             foreach (string row in strewn.Rows)
-                foreach (char letter in row) back[letter] = strewn.On;
+                foreach (char letter in row.Replace("?", "")) back[letter] = strewn.On;
         }
         // A patch (decision 0095) lies in a band, as a pool does.
         foreach (RingPool patch in kind.Ringed.Patches) back[patch.Letter] = patch.On;
@@ -443,7 +443,7 @@ public static class NatureTests
         Refused("Clear by more than a map counts", Dry(new RingStrewn { Letter = 'i', On = 'a', OneIn = 3, Off = "u", Clear = 9 }), "within 1 to 8 tiles");
         Refused("From deeper than to", Dry(new RingStrewn { Letter = 'i', On = 'a', OneIn = 3, From = 4, To = 2 }), "to one no shallower");
         Refused("A stamp of rows of two lengths", Dry(new RingStrewn { Letter = '1', On = 'a', Rows = ["123", "12"], Least = 1, Most = 1 }), "rows are of one length");
-        Refused("A stamp that does not begin with its letter", Dry(new RingStrewn { Letter = '2', On = 'a', Rows = ["123"], Least = 1, Most = 1 }), "beginning with its own letter");
+        Refused("A stamp without its letter", Dry(new RingStrewn { Letter = 'z', On = 'a', Rows = ["123"], Least = 1, Most = 1 }), "its own letter among them");
         Refused("A stamp with a letter of another band's ground", Dry(new RingStrewn { Letter = '1', On = 'a', Rows = ["1X3"], Least = 1, Most = 1 }), "not an object on its band's own ground");
         Refused("A stamp that closes in a tile feet stand on", Dry(new RingStrewn { Letter = '1', On = 'a', Rows = ["121", "2v3", "131"], Least = 1, Most = 1 }), "closes in a tile of its own");
         Refused("A group whose most is under its least", Dry(new RingStrewn { Letter = 'u', On = 'a', Least = 1, Most = 2, GroupLeast = 3, GroupMost = 2 }), "in groups of 1 or more, its least first");
@@ -559,10 +559,11 @@ public static class NatureTests
         Console.WriteLine($"    a meadow has, on the mean: logs {Mean("1")}, short logs {Mean("5")}, stumps {Mean("T")}, boulders {Mean("z")}, pebbles {Mean("s")}, bushes {Mean("c")} and {Mean("X")} on the fringe, ferns {Mean("F")} and {Mean("E")}, mushrooms {Mean("M")}, tall grass {Mean("i")}, leaf clumps {Mean("K")} and {Mean("H")}");
         Check.That(counts.GetValueOrDefault('5') > Lays && counts.GetValueOrDefault('z') >= 3 * Lays * 9 / 10 && counts.GetValueOrDefault('s') > Lays,
             "A meadow has a log, three boulders and more, and pebbles.");
-        // For now (decision 0095, the owner's: "Keep rocks and trunks - remove all other foliage for now", the two flowers
-        // kept) no bush, fern, mushroom, tall grass, leaf clump, reed, sedge nor amber cap is strewn in a meadow; and it has
-        // its patches of darker grass and of bare earth, some tiles of each on the mean.
-        Check.That(!"cXFEMiK q67 80A".Where(c => c != ' ').Any(c => counts.GetValueOrDefault(c) > 0), "A meadow strews none of the undergrowth for now.");
+        // What grows low is back, drawn again (decision 0127, the owner's: "less bare! Not overcrowded"): bushes, ferns and tall grass, some of each in
+        // every meadow, and mushrooms and reeds in most. The older kinds are not strewn; and it has its patches of darker grass and of bare earth.
+        Check.That("cFi".All(c => counts.GetValueOrDefault(c) > 3 * Lays), "A meadow has bushes, ferns and tall grass, three and more of each on the mean.");
+        Check.That("cFiMq".Sum(c => counts.GetValueOrDefault(c)) < 45 * Lays, "And is not overcrowded.");
+        Check.That(!"XEK6780A".Any(c => counts.GetValueOrDefault(c) > 0), "A meadow strews none of the older undergrowth.");
         Console.WriteLine($"    darker grass {Mean("*")} tiles and bare earth {Mean("Z")} on the mean");
         Check.That(counts.GetValueOrDefault('*') > 20 * Lays && counts.GetValueOrDefault('Z') > 5 * Lays, "A meadow has patches of darker grass and of bare earth.");
     }

@@ -43,6 +43,15 @@ public static partial class Tiles
     public const ushort DwarfPalm = 173;
     public const ushort DryGrass = 174;
 
+    // Somebody camped at an oasis (decision 0129): a landing of planks over the water, feet stand on it as on any ground; a tent, whose other tiles are its
+    // sides; a fire; and a chest, a blow opens it.
+    public const ushort Landing = 175;
+    public const ushort Tent = 176;
+    public const ushort TentSide = 177;
+    public const ushort Campfire = 178;
+    public const ushort CampChest = 179;
+    public const ushort CampChestOpen = 180;
+
     // A mural: it shines once its room is awake, in the room's own colour (TempleView.Source).
     static TileKind Mural(ushort id, string name, string title, Rgba light) => new()
     {
@@ -76,6 +85,12 @@ public static partial class Tiles
         new() { Id = Agave, Name = "agave", Title = "Agave", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 60, Threshold = TreeThreshold },
         new() { Id = DwarfPalm, Name = "dwarf-palm", Title = "Dwarf palm", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 100, Threshold = TreeThreshold, Drops = "palm-wood" },
         new() { Id = DryGrass, Name = "dry-grass", Title = "Dry grass", Layer = TileLayer.Object, Family = "leaf", Health = 1 },
+        new() { Id = Landing, Name = "landing", Title = "Landing", Layer = TileLayer.Ground, Family = "wood", Sky = true, Rank = 5 },
+        new() { Id = Tent, Name = "tent", Title = "Tent", Layer = TileLayer.Object, Family = "leaf", Blocks = true },
+        new() { Id = TentSide, Name = "tent-side", Title = "Tent", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Unseen = true },
+        new() { Id = Campfire, Name = "campfire", Title = "Campfire", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Light = new LightKind(8, new Rgba(255, 190, 120), Flicker: 0.10), Fire = true },
+        new() { Id = CampChest, Name = "camp-chest", Title = "Chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true, Health = 1, Leaves = "camp-chest-open", Holds = [("torch", 6), ("mushroom", 3), ("bloom", 4)] },
+        new() { Id = CampChestOpen, Name = "camp-chest-open", Title = "Open chest", Layer = TileLayer.Object, Family = "wood", Blocks = true, Low = true },
     ];
 
     /// <summary>True for a ground of the keepers' house that is laid of the temple's slabs.</summary>

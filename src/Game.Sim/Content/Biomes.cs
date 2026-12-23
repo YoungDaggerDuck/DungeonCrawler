@@ -110,7 +110,7 @@ public static class Biomes
         new()
         {
             Name = "skywell", Title = "Skywell", Zone = "", Song = "daylight",
-            Felt = new() { Counts = [("sky-silt", 1), ("spring-water", 1)], AtLeast = 4, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-silt"] },
+            Felt = new() { Counts = [("sky-silt", 1), ("spring-water", 1)], AtLeast = 4, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-silt", "landing"] },
         },
         // The pond is under no sky: its song is the cave's.
         new()

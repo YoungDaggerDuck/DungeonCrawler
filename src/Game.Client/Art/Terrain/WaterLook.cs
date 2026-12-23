@@ -47,6 +47,9 @@ public sealed record WaterLook
     /// </summary>
     public ClearLook? Clear { get; init; }
 
+    /// <summary>For a water that moves and mirrors what stands by it (decision 0128): how it shows. Rendering/Water/OpenWater.cs draws it.</summary>
+    public LivingLook? Living { get; init; }
+
     /// <summary>A short stroke of light on the line at the bank, on one stretch in five; nothing for a plain line.</summary>
     public Rgba? LineGlint { get; init; }
 
