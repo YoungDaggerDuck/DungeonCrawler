@@ -165,5 +165,12 @@ def ember():
     m.write("ember", "h")
 
 
+def painted():
+    """A long low cave of loam with a wide shelf of bare smooth rock for its floor: what is painted on it is laid by the mock-up."""
+    m = Map(48, 31, "k", "j").cave(24, 14.5, 21, 12, 5, 0.16).cave(13, 26, 4.5, 5, 2, 0.2).smooth(3)
+    m.strew("435", 0.05, 8, clear=((24, 14.5, 9), (13, 14, 7), (35, 14, 7)))
+    m.write("painted", "j")
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "geode", "grove", "hollow", "ember"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "geode", "grove", "hollow", "ember", "painted"]: globals()[name]()

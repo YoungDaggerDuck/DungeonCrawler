@@ -1,8 +1,14 @@
-# The keepers' house (23 December 2026, milestone 20): the ruins to the standard of the temple. A round hall with the wayfinder in its floor and three rooms, each with a sign of its own,
-# its mural, and what the sign is about still going on in it: a garden under a crack of daylight, a room of the sun that has half come down, a court of water with a coffer on an island.
-# From each room light runs in the floor to the hall, in the room's own colour. When all three run the needle turns and points to a temple.
+# The keepers' house (23 December 2026, milestone 20; second round, after the owner chose it: "improve art even more for those, make super nice and unique mechanics!"). A round hall and
+# three rooms, and in each room one thing that behaves as it does in the world, and wakes when it is let:
 #
-#   python3 -I tools/mockups/stage_maps.py keepers && tools/check.sh --plain StageShots && python3 -I tools/mockups/keepers.py out-folder
+#   the garden   daylight falls through a crack on a mirror. Turned, it sends the daylight round the room, and whatever it touches grows and opens; at last it lies on the mural.
+#   the sun      the room is full of sand that came in where the wall fell. Under it a stone stops a grate: struck out, the sand runs away through it, and a sun lies in the floor.
+#   the water    a court of water with an island. Its sluice struck open, the water runs down the hall's channel and sinks in the court, until there is a way to the island.
+#
+# From each room its own light runs to the hall, and wakes the stars of its colour in the floor. The floor is a map: every star is a place in this world, where it truly lies from here.
+# Whoever steps on one turns the needle to it. (murals.wayfinder)
+#
+#   python3 -I tools/mockups/stage_maps.py keepers && tools/check.sh --plain StageShots && python3 -I tools/mockups/keepers.py out-folder [film]
 
 import os
 import sys
@@ -24,8 +30,10 @@ HUB = (CX * 16 + 8, CY * 16 + 8)
 POOL = {(x, y) for x in range(18, 29) for y in range(5, 10)} - {(18, 5), (28, 5), (18, 9), (28, 9)}
 ISLE = {(x, y) for x in (22, 23, 24) for y in (6, 7, 8)}
 CAUSE = {(23, 9)}
-BEDS = {(x, y) for x in (6, 7, 8) for y in range(16, 21)} | {(x, 21) for x in range(6, 11)} | {(12, 21), (13, 21), (13, 15), (13, 14)}
-RUNS = {"leaf": [(x, CY) for x in range(11, 19)], "sun": [(x, CY) for x in range(35, 27, -1)], "root": [(CX, y) for y in range(10, 14)]}
+BEDS = {(x, y) for x in (6, 7) for y in range(15, 22)} | {(x, y) for x in range(8, 14) for y in (20, 21)} | {(13, 14), (12, 14), (13, 15)}
+GLASS_AT = (9.0 * 16, 18.3 * 16)                                                 # the mirror's foot
+SUN_AT = (37.4 * 16, 18.5 * 16)                                                  # the grate in the middle of the sun's floor
+RUNS = {"leaf": [(x, CY) for x in range(11, 19)], "sun": [(x, CY) for x in range(34, 27, -1)], "root": [(CX, y) for y in range(10, 14)]}
 TINT = {"leaf": U.JADE, "sun": U.GOLD, "root": U.NIGHT}
 GLOWS = {"leaf": (0.50, 1.10, 0.55), "sun": (1.25, 0.86, 0.35), "root": (0.36, 0.70, 1.25)}
 SANDS = U.GOLD
@@ -109,6 +117,8 @@ def lay(p):
     hole = stone & gone
     sunk(p.img, hole, p.earth, FLOOR, stone)
     p.stone |= stone; p.gone = hole
+    w, on, g = U.sunfloor(p.xx, p.yy, SUN_AT[0] - 0.5, SUN_AT[1] - 0.5)
+    p.img[on] = w[on]; p.gone[on] = False; p.sunround = on
     w, on, g = U.wayfinder(p.xx, p.yy, HUB[0] - 0.5, HUB[1] - 0.5)
     p.round = on
     p.img[on] = w[on]
@@ -134,55 +144,142 @@ def beds(p):
     lip = out & p.kerb & (specks(p.xx, p.yy // 3, 5) > 0.72) & shifted(m, 0, -1); p.img[lip] = p.grass[lip]
 
 
+SAND = ramp("#6b4a3a", "#8c6248", "#b58557", "#d5ab6d", "#e9c88b", "#f7e1b0")
+SX, SY, SW, SH = 32 * 16, 14 * 16, 11 * 16, 9 * 16                               # the part of the stage that sand lies on
+RUNS_FOR = 9.0                                                                    # how long it takes to run out, in seconds of the film
+SFPS = 24
+
+
 def drift(p):
-    """Sand that came in where the wall fell: the game's own sand tones, in long low waves, thin over the slabs at its edge."""
-    d = np.minimum(np.hypot(p.xx / 16 - 41.5, (p.yy / 16 - 21.5) * 1.05), np.hypot(p.xx / 16 - 42, p.yy / 16 - 17.5) + 1.2)
-    n = field(p.xx, p.yy, 26, 5) * 2.6 + field(p.xx, p.yy, 9, 6) * 0.9
-    a = 6.7 - d + n - 1.8
-    inn = p.area(p.floor) & ~p.round
-    wave = np.sin((p.xx * 0.35 + p.yy * 0.9 + 9 * field(p.xx, p.yy, 30, 8)) * 0.62)
-    t = 3.0 + 0.9 * wave * (np.abs(wave) > 0.45) + (specks(p.xx, p.yy, 9) > 0.93) * 0.9 - (specks(p.xx, p.yy, 10) > 0.95) * 0.9
-    m = inn & (a > 0) & ~p.area({t_ for t_ in RUNS["sun"] if t_[0] < 34})
-    edge = m & (a < 0.55)
-    m &= ~(edge & (specks(p.xx, p.yy, 11) > 0.45 + a))
-    tone = np.where(m & ~shifted(m, 0, 1), 4.6, np.where(m & ~shifted(m, 0, -1), 1.8, t))
-    SAND = ramp("#6b4a3a", "#93694a", "#bd8d5a", "#dcb374", "#efcf94", "#fbe7ba")
-    p.img[m] = tones(SAND, tone)[m]
-    p.sand = m; p.gone &= ~m
+    """
+    The sand: how deep it lies over every pixel of the sun's room, for every moment of its running out. It is a real heap: a pixel gives to a lower one beside it whatever stands steeper
+    than sand can, and what comes to the grate is gone.
+    """
+    X, Y = p.xx[SY:SY + SH, SX:SX + SW], p.yy[SY:SY + SH, SX:SX + SW]
+    d = np.minimum(np.hypot(X / 16 - 41.5, (Y / 16 - 20.5) * 1.05), np.hypot(X / 16 - 41, Y / 16 - 16.5) + 0.8)
+    n = field(X, Y, 26, 5) * 2.6 + field(X, Y, 9, 6) * 0.9
+    depth = np.clip((8.9 - d + n - 1.8) * 5.0, 0, 15).astype(np.float32)
+    inn = (p.area(p.floor) & ~p.round & ~p.area({(x, y) for x in range(28, 33) for y in range(13, 24)}))[SY:SY + SH, SX:SX + SW]
+    depth *= inn
+    hole = np.hypot(X - SUN_AT[0] + 0.5, Y - SUN_AT[1] + 0.5) < 7.2
+    near = np.hypot(X - SUN_AT[0] + 0.5, Y - SUN_AT[1] + 0.5)
+    p.sandy = inn
+    p.heaps = np.zeros((int(RUNS_FOR * SFPS) + 1, SH, SW), np.float16)
+    p.moves = np.zeros_like(p.heaps)
+    half = lambda a_: cv2.resize(a_.astype(np.float32), (SW // 2, SH // 2), interpolation=cv2.INTER_AREA)
+    H, q, drain = half(depth), (half(inn) > 0.5).astype(np.float32), half(hole) > 0.4                 # worked out a cell to two pixels
+    H *= q
+    grain = 1 + 0.35 * (half(field(X, Y, 14, 77)) - 0.5) * 2                                     # it does not lie equally steep everywhere
+    for f in range(p.heaps.shape[0]):
+        p.heaps[f] = cv2.resize(H, (SW, SH), interpolation=cv2.INTER_LINEAR) * inn
+        before = H.copy()
+        went = -6 + 60 * float(ease(f / (SFPS * 6.2)))                                        # the funnel: its foot goes out over the floor, its side as steep as sand stands
+        H = np.minimum(H, 0.60 * grain * np.clip(half(near) - 6 - went, 0, None)) if f else H
+        lie = 0.62 * float(np.clip(1.15 - f / (SFPS * 6.0), 0.015, 1)) * grain                       # it shakes itself flatter as it goes
+        for _ in range(46):
+            H[drain] = 0
+            out = np.zeros_like(H)
+            for ax, by in ((0, 1), (0, -1), (1, 1), (1, -1)):
+                next_, there = np.roll(H, -by, ax), np.roll(q, -by, ax)
+                give = np.clip(H - next_ - lie, 0, None) * 0.22 * q * there
+                out -= give; out += np.roll(give, by, ax)
+            H = H + out
+        p.moves[f] = cv2.resize(np.abs(H - before), (SW, SH), interpolation=cv2.INTER_LINEAR)
+    p.sand = np.zeros((p.H, p.W), bool); p.sand[SY:SY + SH, SX:SX + SW] = depth > 0.7
+    # the stone that stops the grate, a round lid with a ring in it, its top just out of the sand
+    p.lid = lid()
+
+
+def lid():
+    c = Canvas(26, 26, 13, 18)
+    block_ = c.disc(0, -4, 8.5, 6.6) | (c.disc(0, 0, 8.5, 6.6))| ((np.abs(c.x) < 8.5) & (c.y > -4) & (c.y < 0))
+    c.lay(block_, 1.6, LAV, 0); c.lay(c.disc(0, -5, 8.5, 6.6), 4.6 - 0.10 * (c.x + c.y), LAV, 0, edge=(3.0, 6.4))
+    c.lay(c.disc(0, -5, 4.4, 3.4) & ~c.disc(0, -5.2, 2.8, 1.9), 2.2, U.GOLD, 0, edge=(1.6, 5.0))
+    return c.done()[0]
+
+
+def lay_sand(p, v, t0, t):
+    """Puts the sand down in a frame: lit by how it slopes, its long waves where it lies still, grains running where it runs. `t0` is when the lid was struck out."""
+    f = int(np.clip((t - t0) * SFPS, 0, len(p.heaps) - 1))
+    H = p.heaps[f].astype(np.float32); M_ = p.moves[f].astype(np.float32)
+    ys, xs = slice(SY, SY + SH), slice(SX, SX + SW)
+    X, Y = p.xx[ys, xs], p.yy[ys, xs]
+    m = H > 0.6
+    soft = cv2.GaussianBlur(H, (0, 0), 1.6)
+    gx, gy = cv2.Sobel(soft, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(soft, cv2.CV_32F, 0, 1, ksize=3) / 8
+    L = np.clip((gx * 0.6 + gy * 0.8) * 4.6, -2.2, 2.0)                                 # what rises to the south-east faces the light
+    wave = np.sin((X * 0.35 + Y * 0.9 + 9 * field(X, Y, 30, 8)) * 0.62)
+    calm = np.clip(1 - M_ * 26, 0, 1)
+    T = 2.9 + L + 0.7 * wave * (np.abs(wave) > 0.5) * calm + (specks(X, Y, 9) > 0.95) * 0.8 - (specks(X, Y, 10) > 0.96) * 0.8
+    r, a = np.hypot(X - SUN_AT[0], Y - SUN_AT[1]), np.arctan2(Y - SUN_AT[1], X - SUN_AT[0])
+    run = (M_ > 0.02) & (specks(np.floor(a * 34).astype(int) + 200, np.floor((r + (t - t0) * 70) / 5).astype(int), 7) > 0.80)
+    T = np.where(run, T + 1.2, T)
+    edge = m & ~shifted(m, 0, -1); T = np.where(edge, 1.0, T); T = np.where(m & ~shifted(m, 0, 1), np.maximum(T, 4.0), T)
+    thin = m & (H < 1.5) & (specks(X, Y, 11) > (H - 0.4))
+    m &= ~thin
+    x0, y0 = SX - v.x0, SY - v.y0
+    a0, b0, a1, b1 = max(0, y0), max(0, x0), min(v.H, y0 + SH), min(v.W, x0 + SW)
+    if a1 <= a0 or b1 <= b0: return
+    q = (slice(a0 - y0, a1 - y0), slice(b0 - x0, b1 - x0)); w = (slice(a0, a1), slice(b0, b1))
+    sh = shifted(m, 1, 1)[q] & ~m[q]; v.img[w][sh] *= 0.72
+    v.img[w][m[q]] = tones(SAND, T)[q][m[q]]
 
 
 WATER = ramp("#070d22", "#0c1a3a", "#123059", "#1c4f7e", "#3380a8", "#6fbfd0", "#d6f8f4")
 
 
 def pool(p):
-    """The court's water: a kerb, its far side seen going down, dark, and clear to the slabs on its bottom near the edge."""
-    m = p.area(POOL - ISLE - CAUSE)
+    """The court's basin: how far under its lip each pixel lies, its bottom, and its kerb. The water itself is laid in each frame, as high as it stands (`lay_water`)."""
+    m = p.area(POOL - ISLE)
+    m[p.area(CAUSE)] = True
     p.water = m
     p.stone &= ~m; p.gone &= ~m
-    far = np.zeros_like(m)
-    for d in range(1, 7): far |= shifted(~m, 0, d)
-    far &= m
-    top = m & shifted(~m, 0, 1)
-    d = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5)
-    p.deep = d
-    T = 2.2 - 1.5 * np.clip(d / 26, 0, 1) + (specks(p.xx // 8, p.yy // 6, 71) - 0.5) * 0.5 * (d < 20)
-    joint = ((p.xx % 16 == 15) | (p.yy % 12 == 11)) & (d < 22); T[joint] -= 0.6
-    p.img[m] = tones(WATER, T)[m]
-    p.img[far] = tones(LAV, np.where((p.xx % 11 == 0), 0, np.where(shifted(~m, 0, 3) & far, 2, 1)))[far]
-    edge = far & ~shifted(far, 0, -1); p.img[edge] = WATER[4]
-    west = m & ~far & shifted(~m, 2, 0); p.img[west] = p.img[west] * 0.6
+    p.below = np.zeros(m.shape, np.int32)                                         # how many pixels south of a lip, up to sixteen
+    for k in range(16, 0, -1): p.below[shifted(~m, 0, k) & m] = k
+    p.deep = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5)
+    p.bottom = U.poolfloor(p.xx, p.yy, 23.5 * 16, 7.6 * 16)
     ring = (shifted(m, 1, 0) | shifted(m, -1, 0) | shifted(m, 0, 1) | shifted(m, 0, -1)) & ~m
     ring2 = (shifted(ring, 1, 0) | shifted(ring, -1, 0) | shifted(ring, 0, 1) | shifted(ring, 0, -1)) & ~m & ~ring
     ring3 = (shifted(ring2, 1, 0) | shifted(ring2, -1, 0) | shifted(ring2, 0, 1) | shifted(ring2, 0, -1)) & ~m & ~ring & ~ring2
     fl = p.area(p.floor)
     j = (p.xx + p.yy) % 12 == 0
-    p.img[ring & fl] = tones(LAV, np.where(j, 3, 6.3))[ring & fl]; p.img[ring2 & fl] = tones(LAV, np.where(j, 2.4, 4.8))[ring2 & fl]; p.img[ring3 & fl] = np.array(LAV[1])
-    p.wet_edge = far
+    p.img[ring & fl] = tones(LAV, np.where(j, 3, 6.0))[ring & fl]; p.img[ring2 & fl] = tones(LAV, np.where(j, 2.4, 4.6))[ring2 & fl]; p.img[ring3 & fl] = np.array(LAV[1])
+    # the stones of the way to the island, that lie under the water while it is high
+    c = p.area(CAUSE); p.way = c
+    st = np.full(m.shape, 4.0, np.float32); st[(p.yy % 8 == 7)] = 2.0; st[(p.yy % 8 == 0)] = 5.4
+    p.wayimg = tones(LAV, st)
+
+
+def lay_water(p, v, level, t):
+    """The water of the court: `level` 1 when it is full, 0 when it has sunk to a hand's depth. The lower it stands the more of the basin's side is seen, and the clearer its bottom."""
+    q = v.q; w = p.water[q]
+    if not w.any(): return
+    side = int(round(4 + 9 * (1 - level)))
+    b = p.below[q]
+    face = w & (b > 0) & (b <= side) & ~p.way[q]
+    X, Y = v.xx, v.yy
+    img = p.bottom[q] * np.array([0.62, 0.80, 1.0]) * (1 + 0.55 * (1 - level))
+    wob = np.round(np.sin(Y * 0.5 + t * 1.8) * 0.9).astype(int)
+    yy, xx = np.mgrid[0:v.H, 0:v.W]
+    img = img[yy, np.clip(xx + wob, 0, v.W - 1)]
+    d = p.deep[q]
+    dark = np.asarray(WATER[1]) * np.clip(1 - d / 40, 0.55, 1)[..., None] + np.asarray(WATER[0]) * np.clip(d / 40, 0, 0.45)[..., None]
+    clear = 0.16 + 0.80 * (1 - level) + 0.22 * np.clip(1 - d / 12, 0, 1) * level
+    out = dark * (1 - clear)[..., None] + img * clear[..., None]
+    v.img[w] = out[w]
+    way = p.way[q]
+    if way.any():
+        k = np.clip((0.55 - level) / 0.3, 0, 1)                                    # the way comes up out of it, wet
+        v.img[way] = (out * (1 - k) + p.wayimg[q] * (0.45 + 0.55 * k) * k)[way]
+    v.img[face] = tones(LAV, np.where(b == 1, 0, np.where((X + (b > 6) * 6) % 12 == 0, 0, np.where(b == 6, 1, np.where(b > side - 3, 1, 2)))))[face]
+    line = w & (b == side + 1) & ~way; v.img[line] = np.asarray(WATER[4]); v.glow[line] = 0.25
+    west = w & ~face & shifted(~w, 2, 0) & ~way; v.img[west] = v.img[west] * 0.62
+    v.wet = w & ~face & ~(way & (level < 0.4))
 
 
 def mirror(p, v, things):
     """What stands beyond the water and shines or is lit is seen in it, upside down, broken by the ripples: `things` (sheet, X, Y of its foot, how strongly)."""
-    w = (p.water & ~p.wet_edge)[v.q]
+    w = getattr(v, "wet", p.water[v.q])
     for (s, X, Y, a) in things:
         ys, xs = np.nonzero(s.on)
         up = s.oy - ys                                                          # how high it stands over its foot
@@ -238,53 +335,76 @@ STONES = [(41.0, 21.2, 12, 8, 6, 0.1, 1), (39.6, 21.9, 10, 7, 5, 0.3, 2), (40.6,
 CRUMBS = [(40.0, 20.4, 1), (41.6, 22.0, 2), (38.6, 21.4, 3), (20.0, 23.8, 4), (6.0, 14.2, 5), (27.0, 25.6, 6), (30.4, 18.8, 7), (36.6, 20.6, 8)]
 
 
-def house(lit=(1, 1, 1)):
+# what grows in the garden, and where: (tile, which of the owner's flowers)
+GROWS = [(6.5, 21.6, "sunburst"), (7.5, 20.6, "starbloom"), (6.4, 19.6, "veilorchid"), (8.6, 21.7, "nightshade"), (9.6, 20.8, "starbloom"), (10.6, 21.7, "lotus"), (11.6, 20.8, "sunburst"), (12.6, 21.6, "bloodthorn"), (13.4, 20.7, "starbloom"),
+         (10.2, 21.0, "dewbud"), (13.4, 15.7, "starbloom"), (12.5, 14.9, "nightshade"), (13.5, 14.8, "sunburst"), (7.6, 21.8, "bloodthorn"), (12.1, 22.0, "veilorchid")]
+
+
+def glass(turn):
+    """The mirror: a round of polished bronze on a stone foot. It is seen broader or narrower as it turns (`turn`, the way it sends the light)."""
+    c = Canvas(34, 46, 17, 40)
+    block(c, -7, 7, 0, 10, 4, mid=4.0)
+    c.lay((np.abs(c.x + 0.5) < 2.2) & (c.y < -4) & (c.y > -14), np.where(c.x < 0, 4.6, 2.6), LAV, 0)
+    w = 4.4 + 6.0 * abs(np.sin(turn * 0.5 + 0.9))
+    rim_ = c.disc(0, -22, w + 1.2, 10.6); c.lay(rim_, 1.6, U.GOLD, 0); c.tone[rim_ & (c.x + c.y * 0.6 < -14)] = 4.0
+    face = c.disc(0, -22, w - 0.4, 9.0); u = (c.x * 0.8 + (c.y + 22) * 0.6)
+    c.lay(face, 3.4 - u * 0.16, U.GOLD, 0); m = face & (np.abs(u + 2) < 1.4); c.tone[m] = 6.0; c.shine[m] = True
+    return c.done()
+
+
+def sprouting(s, k):
+    """A flower as far as it has grown, `k` from 0 to 1: its upper part come up out of the ground."""
+    n = int(round(s.oy * k))
+    if n + 1 >= min(s.oy, s.on.shape[0]): return s
+    out = Sheet(s.on.shape[1], n + 1, s.ox, n); out.rgb[:], out.on[:] = s.rgb[:n + 1], s.on[:n + 1]
+    return out
+
+
+def house():
     p = House()
     lay(p); beds(p); drift(p); pool(p)
     walls_up(p)
-    p.mossy = p.stone & p.area(p.floor) & ~p.round & ~p.sand & ~p.bed & ~p.water
+    p.mossy = p.stone & p.area(p.floor) & ~p.round & ~p.sand & ~p.sunround & ~p.bed & ~p.water
     p.grown = smooth(p, grown_at)
     import sanctuary as S
     on, tone = S.moss_floor(p, p.grown)
     S.lay_moss(p.img, on, tone); p.mossed = on
     foot = lambda y: y - 1 / 16
-    p.murals = {}
-    for (name, x, y, seed, gone) in (("leaf", 10.0, 15, 1, 0.07), ("sun", 37.0, 15, 2, 0.13), ("root", 23.5, 5, 3, 0.05)):
+    p.murals, p.glows = {}, {}
+    for (name, x, y, seed, gone) in (("leaf", 10.0, 15, 1, 0.06), ("sun", 37.0, 15, 2, 0.09), ("root", 23.5, 5, 3, 0.05)):
         s, g = U.KINDS[name](seed, gone, 1.0)
-        p.put(s, x, foot(y), glow=g); p.murals[name] = (s, int(x * 16), int(foot(y) * 16))
+        p.put(s, x, foot(y), glow=g); p.murals[name] = (s, int(x * 16), int(foot(y) * 16)); p.glows[len(p.items) - 1] = name
     kg = keeper(1.0)
-    for x in (20.0, 27.0): p.put(kg[0], x, foot(15.0), glow=kg[1]); p.light(x * 16, 14.2 * 16, 4.2, (0.42, 1.02, 0.92), 0.55)
-    co, cg = M.coffer(); p.put(co, 23.5, 8.0, glow=cg); p.light(23.5 * 16, 7.2 * 16, 3.2, (0.42, 1.02, 0.92), 0.45)
-    for (x, y, how) in ((19.5, 22.9, (32, 0, 1, 0.5)), (27.5, 22.9, (32, 1, 2, 0.3)), (21.5, 26.0, (20, 2, 5, 0.6, True)), (25.5, 26.0, (32, 3, 4, 0.4)), (21.5, 30.0, (9, 0, 6, 0.4, True, -0.5)), (25.5, 30.0, (14, 1, 7, 0.3, True)),
-                        (34.5, 21.6, (24, 2, 8, 0.0, True)), (17.7, 10.8, (32, 2, 10, 0.5)), (29.3, 10.8, (32, 3, 11, 0.4))): p.put(M.pillar(*how), x, foot(y))
-    p.put(M.drum(28, 1), 28.2, 26.4); p.put(M.drum(18, 2), 36.0, 21.6)
+    for x in (20.0, 27.0): p.put(kg[0], x, foot(15.0), glow=kg[1]); p.light(x * 16, 14.2 * 16, 4.6, (0.42, 1.02, 0.92), 0.55)
+    co, cg = M.coffer(); p.put(co, 23.5, 8.0, glow=cg); p.light(23.5 * 16, 7.2 * 16, 3.4, (0.42, 1.02, 0.92), 0.45)
+    for (x, y, how) in ((21.5, 26.0, (20, 2, 5, 0.6, True)), (25.5, 26.0, (32, 3, 4, 0.4)), (21.5, 30.0, (9, 0, 6, 0.4, True, -0.5)), (25.5, 30.0, (14, 1, 7, 0.3, True)), (17.7, 10.8, (32, 2, 10, 0.5)), (29.3, 10.8, (32, 3, 11, 0.4))): p.put(M.pillar(*how), x, foot(y))
+    p.put(M.drum(28, 1), 28.2, 26.4)
     pl, pg = M.post(1.0)
-    for (x, y) in ((20.1, 4.95), (26.9, 4.95)): p.put(pl, x, foot(y), glow=pg); p.light(x * 16, y * 16 + 6, 5.4, (0.40, 0.80, 1.15), 0.95)
+    for (x, y) in ((20.1, 4.95), (26.9, 4.95)): p.put(pl, x, foot(y), glow=pg); p.light(x * 16, y * 16 + 6, 5.8, (0.44, 0.84, 1.15), 0.95)
     p.post = (pl, pg)
     p.fires, p.bowls = [], []
-    for (x, y) in ((34.4, 16.6), (39.4, 16.6)):
-        b, g = bowl(LAV, FIRE, 0); p.put(coldbowl(b, g), x, foot(y)); p.bowls.append((b, g, int(x * 16), int(foot(y) * 16))); p.fires.append(len(p.lights)); p.light(x * 16, y * 16 + 2, 6.6, WARM, 0.95, 0.10)
-    for (x, y, k, how) in ((33.7, 15.0, "round", {}), (40.4, 15.1, "tall", dict(tones=U.GOLD)), (39.7, 15.6, "small", {}), (33.6, 20.6, "wide", dict(fill=U.GOLD)), (13.4, 17.0, "small", {}), (11.6, 15.0, "tall", {}) if False else (6.6, 15.2, "tall", dict(moss=0.6)),
-                           (17.6, 4.95, "tall", {}), (29.4, 4.95, "round", dict(moss=0.4)), (28.6, 4.6, "small", {}), (27.4, 21.4, "round", dict(moss=0.3))): p.put(M.pot(k, int(x * 3), **how), x, foot(y))
-    p.put(M.pot_broken("tall", 2), 18.8, 21.6); p.put(M.pot_broken("round", 5), 36.2, 19.9)
+    for (x, y) in ((33.6, 16.0), (40.4, 16.0)):
+        b, g = bowl(LAV, FIRE, 0); p.put(coldbowl(b, g), x, foot(y)); p.bowls.append((b, g, int(x * 16), int(foot(y) * 16))); p.fires.append(len(p.lights)); p.light(x * 16, y * 16 + 2, 7.0, WARM, 0.90, 0.10)
+    for (x, y, k, how) in ((33.6, 21.6, "wide", dict(fill=U.GOLD)), (34.6, 21.9, "round", {}), (13.4, 17.0, "small", {}), (6.6, 15.2, "tall", dict(moss=0.6)), (17.6, 4.95, "tall", {}), (29.4, 4.95, "round", dict(moss=0.4)), (28.6, 4.6, "small", {}),
+                           (18.6, 21.6, "round", dict(moss=0.4)), (28.4, 21.5, "tall", {})): p.put(M.pot(k, int(x * 3), **how), x, foot(y))
+    p.put(M.pot_broken("round", 5), 35.0, 20.6)
     for (x, y, w, d, z, turn, n) in STONES: p.put(M.chunk(w, d, z, turn, n, 0.5 if n in (9, 10, 11) else 0), x, y)
     for (x, y, n) in CRUMBS: p.put(M.chips(n), x, y)
-    # the garden: a birch of the game's own and its flowers
-    p.put(sprite("stages/sanctuary/thing-0.*.png") if False else birch(), 7.5, 19.0)
-    blooms = [sprite("stages/sanctuary/thing-*.%d.%d.*.png" % at) for at in ((8, 24), (24, 27))]
-    for (x, y, k) in ((6.5, 17.4, 0), (8.5, 20.0, 0), (6.6, 20.9, 1), (8.6, 17.0, 0), (9.5, 21.9, 0), (13.5, 15.0, 0), (12.5, 21.9, 0)): p.put(blooms[k], x, y)
+    p.put(birch(), 6.9, 18.4)
     ferns = [sprite("sprites/fern-%d.*.png" % k) for k in range(3)]
-    for k, (x, y) in enumerate(((8.4, 18.5), (6.5, 21.95), (13.5, 21.95))): p.put(ferns[k], x, y)
-    # daylight on the garden
-    p.light(7.9 * 16, 18.8 * 16, 7.2, (1.10, 1.06, 0.74), 1.0)
-    p.light(10.2 * 16, 15.6 * 16, 4.0, (0.7, 1.0, 0.6), 0.55)
-    p.light(37 * 16, 15.4 * 16, 4.4, (1.2, 0.7, 0.4), 0.30)
+    for k, (x, y) in enumerate(((7.6, 17.1), (6.4, 16.4))): p.put(ferns[k], x, y)
+    p.flowers = [(sprite("sprites/%s-%d.*.png" % (kind, k % 3)), int(x * 16), int(y * 16)) for k, (x, y, kind) in enumerate(GROWS)]
+    p.light(GLASS_AT[0], GLASS_AT[1], 6.0, (1.10, 1.04, 0.72), 0.80)                                # the daylight on the mirror, and what it gives the room
+    p.leaflamp = len(p.lights); p.light(10.0 * 16, 15.8 * 16, 5.6, (0.80, 1.10, 0.62), 0.85)
+    p.sunlamp = len(p.lights); p.light(*SUN_AT, 7.5, (1.25, 0.86, 0.36), 0.85)
     p.run_lamps, p.bowl_frames, p.open_ = len(p.lights), [bowl(LAV, FIRE, 0), bowl(LAV, FIRE, 1)], M.coffer(True)
-    for k, name in enumerate(RUNS):
+    for name in RUNS:
         a, b = RUNS[name][1], RUNS[name][-2]
-        for (x, y) in (a, b): p.light(x * 16 + 8, y * 16 + 8, 2.8, GLOWS[name], 0.42 * lit[k])
-    p.light(HUB[0], HUB[1], 6.4, (0.62, 0.86, 1.0), 0.62)
-    p.light(23.5 * 16, 9.0 * 16, 5.0, (0.40, 0.72, 1.15), 0.45)
+        for (x, y) in (a, b): p.light(x * 16 + 8, y * 16 + 8, 3.0, GLOWS[name], 0.42)
+    p.light(HUB[0], HUB[1], 6.8, (0.66, 0.88, 1.0), 0.62)
+    p.light(37 * 16, 17.6 * 16, 8.0, (0.86, 0.72, 0.62), 0.30)                                      # what little comes in where the wall fell
+    p.light(23.5 * 16, 9.0 * 16, 5.4, (0.44, 0.76, 1.15), 0.50)
+    # the floor's own shade under everything that stands on the wayfinder and the sun, so that both can be laid anew in each frame
     return p.still()
 
 
@@ -312,8 +432,8 @@ def birch():
     return Glade.sprite(best, int(ox), int(oy))
 
 
-def run_light(v, levels, needle=0.0, turn=-0.9):
-    """Light in the floor: from each room to the hall, and in the wayfinder."""
+def run_light(v, levels, turn, aim, power):
+    """Light in the floor: from each room to the hall, and in the floor of stars."""
     p, t = v.p, v.t
     for name, run in RUNS.items():
         a = levels.get(name, 0)
@@ -326,20 +446,18 @@ def run_light(v, levels, needle=0.0, turn=-0.9):
             s = {"leaf": v.xx[q] - run[0][0] * 16, "sun": run[0][0] * 16 + 16 - v.xx[q], "root": v.yy[q] - run[0][1] * 16}[name]
             head = s < a * long
             tone = 2.6 + 1.4 * (np.sin((s - t * 26) * 0.40) > 0.5) + 1.0 * (np.sin((s - t * 26) * 0.40 + 0.9) > 0.8) + (specks(v.xx[q], v.yy[q] + int(t * 8), 51) > 0.93)
-            v.img[q] = np.where(head[..., None], tones(TINT[name], tone), v.img[q]); v.glow[q] = np.where(head, 1.0, v.glow[q])
-    w, on, g = U.wayfinder(v.xx, v.yy, HUB[0] - 0.5, HUB[1] - 0.5, turn=turn, lit=needle)
-    if on.any():
-        still = getattr(p, "round")[v.q]
-        shade_ = v.img / np.maximum(p.round_rgb[v.q], 1) if hasattr(p, "round_rgb") else 1
-        m = on & still
-        v.img[m] = (w * shade_)[m] if not np.isscalar(shade_) else w[m]
-        v.glow[m & g] = np.maximum(v.glow[m & g], 0.35 + 0.65 * needle)
+            v.img[q] = np.where(head[..., None], tones(TINT[name], tone), v.img[q]); v.glow[q] = np.where(head, 0.9, v.glow[q])
+    near = p.round[v.q]
+    if near.any():
+        full = {k: float(ease((levels.get(k, 0) - 0.9) / 0.1)) for k in RUNS}
+        w, on, g = U.wayfinder(v.xx, v.yy, HUB[0] - 0.5, HUB[1] - 0.5, turn=turn, awake=full, aim=aim, t=t, power=power)
+        v.img[near] = w[near]; v.glow[near] = np.maximum(v.glow, g)[near]
 
 
 def ripples(v):
     """Slow light on the court's water, and now and then a ring."""
     p, t = v.p, v.t
-    w = (p.water & ~p.wet_edge)[v.q]
+    w = getattr(v, "wet", p.water[v.q])
     if not w.any(): return
     X, Y = v.xx, v.yy
     row = np.floor(Y / 3).astype(int)                                              # short glints, lying across, that come and go: more of them near what shines
@@ -355,104 +473,153 @@ def ripples(v):
     s = w & (specks(X, Y, 83) > 0.9975 + 0.002 * np.sin(t * 2)); v.img[s] = WATER[6]; v.glow[s] = 0.7
 
 
-def shot(p, t=0.0, x0=0, y0=0, w=None, high=None, who=None, levels=None, needle=1.0, ambient=(0.115, 0.12, 0.20), turn=-0.9, carried=0.8, fire=(1, 1), more=(), opened=False, over=None):
-    levels = levels if levels is not None else dict(leaf=1, sun=1, root=1)
-    things, lamps, L = list(more), [], {}
+def sunbeam(v, a, k=1.0, wide=13.0):
+    """The daylight the mirror sends out, along the floor to the first wall in its way (`a` its direction): everything it lies on is lit, in steps, with motes in it. Gives how far it goes."""
+    p = v.p
+    x0, y0 = GLASS_AT[0], GLASS_AT[1] - 4
+    far = 12.0
+    while far < 230:
+        x, y = x0 + np.cos(a) * far, y0 + np.sin(a) * far
+        i, j = int(x // 16), int(y // 16)
+        if (i, j) in p.wall: break
+        far += 3
+    X, Y = v.xx - x0, v.yy - y0
+    s, d = X * np.cos(a) + Y * np.sin(a), np.abs(-X * np.sin(a) + Y * np.cos(a))
+    half = wide * (0.62 + 0.5 * np.clip(s / 140, 0, 1))
+    m = (s > 4) & (s < far + 14)
+    f = np.clip(1.25 - (d / half) ** 2, 0, 1) * m * np.clip((far + 14 - s) / 10, 0, 1) * (0.90 + 0.10 * np.sin(s * 0.16 - v.t * 1.4))
+    f = np.floor(f * 5 + 0.3) / 5 * k
+    v.out += v.img * f[..., None] * np.array([0.80, 0.74, 0.46]) + f[..., None] * np.array([26, 24, 12])
+    for q in range(26):
+        u = (h(q, 1, 3) + v.t * 0.04 * (1 + h(q, 2, 3))) % 1 * far; w = (h(q, 3, 3) - 0.5) * wide * 1.6 + np.sin(v.t + q) * 2
+        add(v, x0 + np.cos(a) * u - np.sin(a) * w, y0 + np.sin(a) * u + np.cos(a) * w - 6, (255, 248, 190), 0.55 * k * max(0, np.sin(v.t * 1.6 + q * 2)))
+    return far
+
+
+class State:
+    """One moment of the house. `sweep` where the mirror sends the daylight; `leaf`, `sun`, `root` how awake each room is; `dug` when the lid was struck out; `level` how high the court stands."""
+    def __init__(self, **k):
+        self.sweep, self.leaf, self.sun, self.root, self.dug, self.level = 2.6, 0.0, 0.0, 0.0, 1e9, 1.0
+        self.turn, self.aim, self.power, self.bloom, self.opened, self.more, self.over = 1.9, None, 0.0, {}, False, (), None
+        self.__dict__.update(k)
+
+
+AWAKE = dict(sweep=-1.12, leaf=1.0, sun=1.0, root=1.0, dug=-99.0, level=0.0, turn=-0.93, aim=5, power=1.0, bloom={k: 1.0 for k in range(len(GROWS))})
+
+
+def shot(p, t=0.0, x0=0, y0=0, w=None, high=None, who=None, st=None, ambient=(0.125, 0.13, 0.205), carried=0.75):
+    st = st or State(**AWAKE)
+    things, lamps, L = list(st.more), [], {}
+    fire = float(ease((st.sun - 0.02) / 0.1))
     for k, (b, g, X, Y) in enumerate(p.bowls):
-        L[p.fires[k]] = fire[k]
-        if fire[k] > 0.05:
-            b2, g2 = p.bowl_frames[int(t * 9 + k) % 2]
-            things.append((Y + 0.1, b2, X, Y, g2, False))
+        L[p.fires[k]] = fire
+        if fire > 0.05: b2, g2 = p.bowl_frames[int(t * 9 + k) % 2]; things.append((Y + 0.1, b2, X, Y, g2, False))
+    m, mg = glass(st.sweep); things.append((GLASS_AT[1], m, GLASS_AT[0], GLASS_AT[1], mg, True))
+    for k, (s, X, Y) in enumerate(p.flowers):
+        b = st.bloom.get(k, 0)
+        if b > 0.06: things.append((Y, sprouting(s, b), X, Y, None, b > 0.4))
+    if t < st.dug: things.append((SUN_AT[1] + 6, p.lid, SUN_AT[0], SUN_AT[1] + 5, None, True))
     if who:
         x, y, f = who
         things.append((y + 1, f, x, y, None, True)); lamps.append((x, y - 6, 5.2, WARM, carried))
+    L[p.leaflamp], L[p.sunlamp] = float(ease(st.leaf / 0.2)), float(ease(st.sun / 0.2))
+    runs = dict(leaf=st.leaf, sun=st.sun, root=st.root)
     for k, name in enumerate(RUNS):
-        for q in (0, 1): L[p.run_lamps + k * 2 + q] = float(np.clip(levels.get(name, 0) * 2 - q, 0, 1))
-    if opened: things.append((8 * 16 + 0.2, p.open_[0], int(23.5 * 16), 8 * 16, p.open_[1], False))
+        for q in (0, 1): L[p.run_lamps + k * 2 + q] = float(np.clip(runs[name] * 2 - q, 0, 1))
+    if st.opened: things.append((8 * 16 + 0.2, p.open_[0], int(23.5 * 16), 8 * 16, p.open_[1], False))
+    shine = {"leaf": float(ease(st.leaf / 0.2)), "sun": float(ease(st.sun / 0.2)), "root": 0.35 + 0.65 * float(ease(st.root / 0.2))}
     def paint(v):
-        mirror(p, v, [(p.murals["root"][0], p.murals["root"][1], p.murals["root"][2], 1.0), (p.post[0], int(20.1 * 16), 79, 1.0), (p.post[0], int(26.9 * 16), 79, 1.0)])
+        sun = p.sunround[v.q]
+        if sun.any():
+            w_, on, g = U.sunfloor(v.xx, v.yy, SUN_AT[0] - 0.5, SUN_AT[1] - 0.5, lit=float(ease(st.sun / 0.2)))
+            v.img[sun] = w_[sun]; v.glow[sun] = g[sun]
+        lay_sand(p, v, st.dug, t)
+        lay_water(p, v, st.level, t)
+        drop = int(round(9 * (1 - st.level)))
+        mirror(p, v, [(p.murals["root"][0], p.murals["root"][1], p.murals["root"][2] + drop, 0.9), (p.post[0], int(20.1 * 16), 79 + drop, 0.9), (p.post[0], int(26.9 * 16), 79 + drop, 0.9)])
         ripples(v)
-        run_light(v, levels, needle, turn)
+        run_light(v, runs, st.turn, st.aim, st.power)
     def air(v):
-        shaft(v, 7.9 * 16, 18.9 * 16, 25, 118, (92, 88, 52), 1.0)
-        motes(v, 34, 5, (90, 190, 170, 320), (255, 244, 170), 5, 5, 0.8)
+        shaft(v, GLASS_AT[0], GLASS_AT[1] - 16, 15, 118, (92, 88, 52), 1.0)
+        sunbeam(v, st.sweep)
+        motes(v, 26, 5, (90, 190, 230, 350), (255, 244, 170), 5, 5, 0.6)
         motes(v, 22, 6, (290, 70, 470, 165), (120, 200, 255), 4, 6, 0.7)
-        motes(v, 26, 7, (530, 200, 660, 290), (255, 170, 80), 14, 4, 0.9 * max(fire))
-        motes(v, 24 if needle > 0.3 else 0, 8, (310, 230, 440, 360), (170, 250, 230), 9, 4, 0.8 * needle)
-        if over: over(v)
-    return p.picture(x0, y0, w, high, t, things, lamps, ambient, paint=paint, air=air, levels=L, bloom=0.34)
+        if st.sun > 0.02:                                                          # out of the grate the light stands up like a breath
+            k = float(ease(st.sun / 0.25)); d = np.hypot((v.xx - SUN_AT[0]) / 9.0, 0); up = SUN_AT[1] - v.yy
+            col = np.clip(1.1 - ((v.xx - SUN_AT[0]) / (7 + np.maximum(up, 0) * 0.10)) ** 2, 0, 1) * np.clip(1 - up / 74, 0, 1) * (up > -4)
+            v.out += (np.floor(col * 5) / 5)[..., None] * np.array([96, 66, 22]) * k
+            motes(v, 34, 7, (SUN_AT[0] - 16, SUN_AT[1] - 84, SUN_AT[0] + 16, SUN_AT[1]), (255, 214, 120), 20, 4, 0.9 * k)
+        motes(v, 24, 8, (310, 230, 440, 360), (170, 250, 230), 9, 4, 0.8 * st.power)
+        if st.over: st.over(v)
+    return p.picture(x0, y0, w, high, t, things, lamps, ambient, paint=paint, air=air, levels=L, bloom=0.30, shines=lambda k, X, Y: 0.0 + shine[p.glows[k]] if k in p.glows else 1.0)
 
 
-# ------------------------------------------------------------------------------------------------------------ the film: the house is woken with a torch and a pick
+# ------------------------------------------------------------------------------------------------------------ the film
 
-PATH = [(0, (376, 486)), (2.6, (376, 398)), (3.7, (322, 352)), (4.4, (296, 304)), (6.0, (208, 306)), (7.8, (208, 306)), (10.6, (440, 308)), (12.2, (552, 286)), (12.7, (552, 286)), (13.7, (628, 288)), (14.6, (628, 288)), (17.6, (440, 312)),
-        (18.6, (394, 252)), (19.4, (394, 204)), (21.3, (394, 204)), (22.2, (392, 262)), (25.4, (392, 262)), (27.2, (376, 196)), (28.6, (376, 142)), (40, (376, 142))]
-SWING = [(19.7, -1), (20.15, -1), (20.6, -1)]
-LONG = 33.0
-SAID = [(0.6, 3.6, "The keepers' house", "Three rooms, three signs. All of it asleep."), (5.0, 8.0, "The leaf", "Moss chokes the channel. Fire drives it back."), (11.4, 14.8, "The sun", "Its bowls want lighting."), (18.6, 21.2, "The root that drinks", "Clear the stone, and the water runs."),
-        (22.4, 25.8, "The needle wakes", "It points to the nearest temple."), (28.8, 32.4, "And the coffer opens", "")]
+PATH = [(0, (376, 486)), (2.4, (376, 404)), (3.6, (320, 352)), (4.4, (296, 304)), (6.4, (166, 306)), (11.2, (166, 306)), (13.2, (300, 306)), (15.0, (430, 306)), (16.9, (556, 304)), (17.2, (578, 303)), (18.7, (578, 303)), (19.6, (537, 304)), (19.8, (540, 304)),
+        (25.8, (540, 304)), (28.0, (430, 306)), (29.4, (396, 250)), (30.2, (394, 206)), (31.8, (394, 206)), (32.6, (400, 214)), (37.0, (400, 214)), (37.7, (400, 262)), (38.1, (398.5, 268)), (42.0, (398.5, 268)), (43.6, (342, 318)), (43.9, (340.5, 314)), (60, (340.5, 314))]
+SWING = [(17.3, 1), (17.75, 1), (18.2, 1), (30.4, -1), (30.85, -1), (31.3, -1)]
+DUG, SLUICE = 18.4, 31.5
+LONG = 50.0
+SAID = [(0.5, 3.8, "The keepers' house", "A map of your world lies asleep in its floor."), (5.4, 10.6, "The garden", "Turn the mirror. What the daylight touches, grows."), (16.6, 18.4, "The room of the sun", "Something stops the grate."),
+        (18.9, 24.4, "Let the sand run", "It runs as sand does, until the floor is bare."), (30.2, 36.4, "The water court", "Open the sluice, and the water sinks."), (38.0, 42.6, "Every star is a place", "Step on one, and the needle turns to it."),
+        (43.4, 48.6, "Green, gold and blue", "Groves, temples, and the wonders of the water.")]
+SWEEP = ((6.7, 2.75), (10.4, -1.12))
 
 
-def torn(k=1.0):
-    """The torn map, as it rises out of the coffer."""
-    c = Canvas(20, 18, 10, 9)
-    P = U.PALE
-    m = c.shape([(-7, -5), (-3, -6.4), (2, -5.4), (7, -6), (6.4, -1), (7.4, 4), (3, 5), (0, 4), (-4, 5.6), (-7.4, 4), (-6.4, 0)])
-    c.lay(m, 4.6 - 0.12 * c.y, P, 0, edge=(2.4, 6))
-    for pts in ([(-5, 2), (-2, -1), (1, 0), (4, -3)],): c.line(pts, 2.0, only=m, tones=U.CORAL)
-    for (x, y) in ((4, -3), (4, -2), (5, -3), (3, -3), (4, -4)): c.dot(x, y, 3.4, U.JADE)
-    return c.done()[0]
+def moment(t):
+    sweep = key(t, *SWEEP)
+    leaf = key(t, (10.3, 0), (11.9, 1)); sun = key(t, (24.6, 0), (26.4, 1)); root = key(t, (31.6, 0), (32.8, 1))
+    level = key(t, (31.7, 1.0), (35.6, 0.0))
+    bloom = {}
+    for k, (x, y, _) in enumerate(GROWS):                                            # each opens as the light has come to it
+        a = np.arctan2(y * 16 - 8 - GLASS_AT[1] + 4, x * 16 - GLASS_AT[0])
+        if a < -1.4: a += 2 * np.pi
+        when = np.interp(-a, [-SWEEP[0][1], -SWEEP[1][1]], [SWEEP[0][0], SWEEP[1][0]])
+        lo, hi = SWEEP[0][0], SWEEP[1][0]
+        for _ in range(12): mid = (lo + hi) / 2; lo, hi = (mid, hi) if key(mid, *SWEEP) > a else (lo, mid)
+        bloom[k] = key(t, (lo, 0), (lo + 0.8, 1))
+    a1, a2 = -0.93, 2.82
+    power = key(t, (37.9, 0), (38.7, 1))
+    swing = lambda t0, frm, to: to + (frm - to) * np.exp(-(t - t0) * 1.5) * np.cos((t - t0) * 5.0) if t >= t0 else frm
+    turn = swing(38.3, 1.9, a1) if t < 43.9 else swing(43.9, a1, a1 - 2.48)
+    aim = None if t < 38.1 else 5 if t < 42.0 else None if t < 43.9 else 10
+    return State(sweep=sweep, leaf=leaf, sun=sun, root=root, dug=DUG, level=level, turn=turn, aim=aim, power=power, bloom=bloom)
 
 
 def film_frame(p, t, w=480, high=270):
     x, y, f = walker(t, PATH, SWING)
-    grown = key(t, (5.6, 1.0), (6.9, 0.0))
-    levels = dict(leaf=key(t, (6.6, 0), (8.2, 1)), sun=key(t, (14.2, 0), (15.6, 1)), root=key(t, (20.9, 0), (21.7, 1)))
-    fire = (key(t, (12.45, 0), (12.6, 1)), key(t, (13.95, 0), (14.1, 1)))
-    needle = key(t, (22.4, 0), (23.6, 1))
-    u = t - 22.2
-    turn = 1.9 if u < 0 else -0.9 + (2.8) * np.exp(-u * 1.5) * np.cos(u * 5.2)
-    things = []
-    if grown > 0.05:
-        for (tx, ty, k) in ((11, 18, 1), (12, 18, 2), (13, 18, 4)):
-            g = min(1, max(0, grown * 1.6 - (13 - tx) * 0.0 - (0.3 if tx == 11 else 0)))
-            if g > 0.1: s = M.thicket(k, g); things.append((ty * 16 + 15, s, tx * 16 + 8, ty * 16 + 15, None, True))
-    if t < 20.8:
-        for k, (dx, dy, how) in enumerate(((0, 13, (13, 9, 8, 0.1, 21)), (-4, 6, (9, 7, 6, 0.6, 22)))): c = M.chunk(*how); things.append((11 * 16 + dy + 3, c, 23 * 16 + 8 + dx, 11 * 16 + dy + 3, None, True))
-    opened = t > 29.0
-    shake = sum(2.0 * max(0, 1 - (t - a - 0.2) / 0.15) for a, _ in SWING if t >= a + 0.2) + (3.0 * np.exp(-(t - 22.2) * 1.5) if t > 22.2 else 0)
-    if opened: things.append((8 * 16 + 40, torn(), 376, int(8 * 16 - 14 - 13 * float(ease((t - 29.2) / 1.0)) - 1.5 * np.sin(t * 2.4)), None, False, 1.0))
-    cx = key(t, (0, 376.0), (3.0, 376.0), (5.6, 262.0), (8.2, 262.0), (11.8, 500.0), (15.0, 520.0), (18.8, 376.0), (40, 376.0))
-    cy = key(t, (0, 392.0), (3.4, 306.0), (15.5, 290.0), (18.8, 226.0), (21.6, 226.0), (22.4, 268.0), (25.2, 268.0), (28.4, 150.0), (40, 150.0))
+    st = moment(t)
+    if t < SLUICE:
+        c = M.chunk(15, 9, 9, 0.02, 21); st.more = ((11 * 16 + 8, c, 23 * 16 + 8, 11 * 16 + 8, None, True),)
+    shake = sum(2.0 * max(0, 1 - (t - a - 0.2) / 0.15) for a, _ in SWING if t >= a + 0.2) + (0.8 if DUG < t < DUG + 3 else 0)
+    cx = key(t, (0, 376.0), (3.0, 376.0), (6.4, 230.0), (11.4, 230.0), (16.4, 556.0), (26.2, 556.0), (30.0, 376.0), (60, 376.0))
+    cy = key(t, (0, 392.0), (3.4, 300.0), (6.4, 276.0), (16.0, 282.0), (26.0, 282.0), (30.0, 196.0), (31.6, 150.0), (36.2, 150.0), (38.0, 288.0), (60, 288.0))
     x0, y0 = int(round(cx - w / 2 + shake * np.sin(t * 90))), int(round(cy - high / 2 + shake * np.cos(t * 70)))
     def over(v):
-        for a, _ in SWING:
+        for a, side in SWING:
             q = t - a - 0.2
             if 0 <= q < 0.5:
-                for k in range(16 if a < 20.5 else 40):
+                px, py = along(a, *PATH)
+                for k in range(16):
                     an, sp = h(k, 1, int(a * 9)) * 6.28, 30 + 60 * h(k, 2, 3)
-                    X, Y = 380 + np.cos(an) * sp * q, 186 + np.sin(an) * sp * q * 0.6 - 60 * q + 170 * q * q
-                    i, j = int(X) - v.x0, int(Y) - v.y0
+                    i, j = int(px + side * 15 + np.cos(an) * sp * q) - v.x0, int(py - 12 + np.sin(an) * sp * q * 0.6 - 60 * q + 170 * q * q) - v.y0
                     if 0 <= i < v.W and 0 <= j < v.H: v.out[j, i] = LAV[3 + k % 4]
-        if opened:
-            q = t - 29.0
-            r = np.hypot(v.xx - 376, (v.yy - 116) * 1.0); a_ = np.arctan2(v.yy - 116, v.xx - 376)
-            rays = np.clip(np.sin(a_ * 9 + t * 0.7) * 0.5 + 0.5, 0, 1) * np.clip(1 - r / 62, 0, 1) ** 1.4 * ease(q / 0.6)
-            v.out += (np.floor(rays * 6) / 6)[..., None] * np.array([70, 110, 100])
-            for k in range(26):
-                an, sp = h(k, 5, 1) * 6.28, 14 + 30 * h(k, 6, 1)
-                z = (q * (0.5 + 0.5 * h(k, 7, 1)) + h(k, 8, 1)) % 1
-                add(v, 376 + np.cos(an) * sp * z, 118 - 34 * z + np.sin(an) * 6, (190, 255, 225), (1 - z) * min(1, q))
-        if 0 < t - 22.9 < 1.4:                                                       # the needle comes to rest: one ring of light goes out over the floor
-            q = t - 22.9; r = np.hypot(v.xx - HUB[0], v.yy - HUB[1])
-            v.out += np.clip(1 - np.abs(r - q * 150) / 5, 0, 1)[..., None] * np.array([90, 170, 150]) * (1 - q / 1.4)
-    im = shot(p, t, x0, y0, w, high, (x, y, f), levels, needle, turn=turn, fire=fire, more=things, opened=opened, over=over)
-    return im * fades(t, LONG)
+        for t0, star in ((38.3, 5), (43.9, 10)):                                       # the needle comes round, and a line of light goes out over the floor the way it points
+            q = t - t0 - 1.1
+            if 0 <= q < 2.4:
+                sx, sy, _, kind = U.STARS[star]
+                a = np.arctan2(sy, sx); X, Y = v.xx - HUB[0], v.yy - HUB[1]
+                s_, d = X * np.cos(a) + Y * np.sin(a), np.abs(-X * np.sin(a) + Y * np.cos(a))
+                m = (s_ > 48) & (s_ < 48 + q * 190) & (d < 1.2); c_ = np.asarray(U.STAR_TONES[kind][5], np.float32)
+                v.out[m] += c_ * 0.75 * (1 - q / 2.4)
+    st.over = over
+    return shot(p, t, x0, y0, w, high, (x, y, f), st) * fades(t, LONG)
 
 
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     p = house()
-    save(shot(p, 3.0, who=(23.5 * 16, 23.8 * 16, figure(LOOKS[1], "back", None, None))), os.path.join(out, "house.png"), 2)
+    save(shot(p, 3.0, who=(24.6 * 16, 19.6 * 16, figure(LOOKS[1], "back", None, None))), os.path.join(out, "house.png"), 2)
     if len(sys.argv) > 2: film(lambda t: film_frame(p, t), LONG, os.path.join(out, "house.mp4"), said=SAID)

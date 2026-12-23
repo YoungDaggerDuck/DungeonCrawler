@@ -26,7 +26,9 @@ def frame(c, seed=0):
     """The stone it is set in: a foot, a frame with a lip all round, a cap. Gives the panel inside."""
     block(c, -W, W, 0, DEEP + 2, 4, mid=3.8, joint=4)
     top, face = block(c, -W + 2, W - 2, -4, DEEP, HIGH - 4, mid=4.9)
-    cap, _ = block(c, -W, W, -HIGH + 2, DEEP, 5, mid=4.4, joint=5)
+    cap, _ = block(c, -W, W, -HIGH + 2, DEEP, 5, mid=4.0, joint=5)
+    run = cap & (np.abs(c.y - (-HIGH + 2 - 5 - DEEP / 2 + 0.5)) < 1.6) & (np.abs(c.x) < W - 3)                  # a groove along it, with a row of squares left standing
+    c.tone[run] = 2.6; c.tone[run & (c.x.astype(int) % 8 < 3)] = 5.2
     c.tone[face & (c.y > -HIGH + 1) & (c.y < -HIGH + 5)] = 1.0
     panel = (np.abs(c.x + 0.5) < W - 7) & (c.y >= -HIGH + 7) & (c.y < -8)
     lip = (np.abs(c.x + 0.5) < W - 5) & (c.y >= -HIGH + 5) & (c.y < -6) & ~panel
@@ -154,62 +156,123 @@ KINDS = dict(leaf=leaf, sun=sun, root=root, hand=hand)
 
 # ------------------------------------------------------------------------------------------------------------ the wayfinder in the floor
 
-def wayfinder(xx, yy, cx, cy, R=70.0, turn=-0.9, lit=0.0, seed=0):
+STARS = [(-31, -22, 2, "leaf"), (-20, -34, 1, "leaf"), (-6, -26, 1, "leaf"), (-14, -13, 1, "leaf"), (-33, -5, 1, "leaf"),
+         (22, -30, 2, "sun"), (36, -17, 1, "sun"), (29, -2, 1, "sun"), (13, -17, 1, "sun"), (8, -40, 1, "sun"),
+         (-36, 12, 2, "root"), (-22, 26, 1, "root"), (-8, 37, 1, "root"), (9, 27, 1, "root"), (25, 32, 2, "root"), (37, 17, 1, "root")]
+LINKS = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 0), (9, 5), (5, 6), (6, 7), (7, 8), (8, 5), (10, 11), (11, 12), (12, 13), (13, 14), (14, 15)]
+STAR_TONES = {"leaf": JADE, "sun": GOLD, "root": SKY}
+
+
+def wayfinder(xx, yy, cx, cy, R=70.0, turn=-0.9, awake=None, aim=None, t=0.0, power=0.0):
     """
-    A round in the floor, nine tiles across: the night sky in blue glaze with stars of gold in it, a band of tesserae in the four rooms' colours, and a needle that turns. It points to
-    a temple (`turn`). Gives the picture, where it is, and where it shines.
+    A round in the floor, nine tiles across: the world as the keepers knew it, in blue glaze. Every star in it is a place, where it truly lies from here: green for groves and glades, gold for
+    temples and what is hidden, pale blue for the water's wonders. A room that is awake wakes its own stars (`awake`, from 0 to 1 each). Whoever steps on a star (`aim`) turns the needle to
+    it. Gives the picture, where it is, and how strongly it shines.
     """
+    awake = awake or {}
     X, Y = xx - cx, yy - cy
     r, a = np.hypot(X, Y), np.arctan2(Y, X)
-    out, on, glow = np.zeros((*xx.shape, 3), np.float32), r < R, np.zeros(xx.shape, bool)
-    def put(m, tones, t, shines=False):
-        out[m] = np.asarray(tones, np.float32)[np.clip(np.round(np.broadcast_to(t, m.shape)[m]), 0, len(tones) - 1).astype(int)]
+    out, on, glow = np.zeros((*xx.shape, 3), np.float32), r < R, np.zeros(xx.shape, np.float32)
+    def put(m, tones, t_, shines=0.0):
+        out[m] = np.asarray(tones, np.float32)[np.clip(np.round(np.broadcast_to(t_, m.shape)[m]), 0, len(tones) - 1).astype(int)]
         glow[m] = shines
-    grain = specks(xx, yy, 13)
-    stone = 4.2 - (grain > 0.97) * 1.0
     up = -(X + Y)
-    put(on, LAV, stone)
+    put(on, LAV, 4.2 - (specks(xx, yy, 13) > 0.97) * 1.0)
     put((r >= R - 1), LAV, 1.0); put((r >= R - 2.4) & (r < R - 1), LAV, np.where(up > 0, 6.4, 5.0))
-    # the band: a tessera to every five pixels of its round, in four quarters, a colour to a room
+    # its band, a tessera to every five pixels of its round, a quarter to each room and one to the door
     band = (r >= R - 15) & (r < R - 6)
     n = 80; k = np.floor((a + np.pi) / (2 * np.pi) * n).astype(int) % n; ring = np.floor((r - (R - 15)) / 3).astype(int)
     q = ((a + np.pi * 0.25) % (2 * np.pi)) // (np.pi / 2)
-    tone = 2.7 + (specks(k, ring, 21) - 0.5) * 1.6 + ((k + ring) % 2) * 0.7
-    for i, tones in enumerate((CORAL, GOLD, JADE, NIGHT)):
-        put(band & (q == i), tones, tone)
+    tone = 2.5 + (specks(k, ring, 21) - 0.5) * 1.6 + ((k + ring) % 2) * 0.7
+    for i, (tones, who) in enumerate(((GOLD, "sun"), (LAV, None), (JADE, "leaf"), (NIGHT, "root"))):
+        w = awake.get(who, 0) if who else 0
+        put(band & (q == i), tones, tone + 1.1 * w, 0.0); glow[band & (q == i)] = 0.42 * w
     f = (a + np.pi) / (2 * np.pi) * n
-    put(band & (((f % 1) < 1 / (r * 2 * np.pi / n))), LAV, 1.2); put(band & (((r - (R - 15)) % 3) < 1) & (r > R - 14), LAV, 1.6)
-    gone = band & (specks(k, ring, 22) > 0.90); put(gone, LAV, 2.2)
+    seam = band & (((f % 1) < 1 / (np.maximum(r, 1) * 2 * np.pi / n)) | ((((r - (R - 15)) % 3) < 1) & (r > R - 14)))
+    put(seam, LAV, 1.4); put(band & (specks(k, ring, 22) > 0.91), LAV, 2.2)
     for e in (R - 16, R - 6): put((r >= e) & (r < e + 1.2), GOLD, np.where(up > 0, 4.6, 3.0))
     put((r >= R - 17) & (r < R - 16), LAV, 0.8)
-    # the sky
+    # the ground of it: dark glaze, with a lighter drift across it as the sky has
     sky = r < R - 17
     cell = np.floor(xx / 4).astype(int), np.floor(yy / 4).astype(int)
-    t = 1.4 + (specks(cell[0], cell[1], 31) - 0.5) * 0.9 + 1.1 * np.exp(-((X - 14) ** 2 + (Y + 20) ** 2) / 900) + 0.9 * np.exp(-((X + 24) ** 2 + (Y - 18) ** 2) / 700)
-    put(sky, NIGHT, t)
-    put(sky & ((xx % 4 == 3) | (yy % 4 == 3)), NIGHT, t - 0.8)
-    stars = [(-34, -20, 2), (-22, -31, 1), (-8, -38, 2), (9, -34, 1), (24, -29, 2), (36, -14, 1), (40, 6, 2), (30, 22, 1), (17, 34, 2), (-2, 39, 1), (-19, 32, 2), (-33, 19, 1), (-42, 1, 2), (-14, -16, 1), (18, -12, 1), (15, 15, 1), (-16, 14, 1)]
-    links = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9), (9, 10), (10, 11), (11, 12), (12, 0), (1, 13), (4, 14), (8, 15), (11, 16)]
-    for (i, j) in links:
-        (x0, y0, _), (x1, y1, _) = stars[i], stars[j]
+    drift = np.exp(-((X * 0.55 + Y * 0.84 + 9 * np.sin(X / 21)) / 15) ** 2)
+    base = 1.2 + (specks(cell[0], cell[1], 31) - 0.5) * 0.9 + 1.5 * drift
+    put(sky, NIGHT, base); put(sky & ((xx % 4 == 3) | (yy % 4 == 3)), NIGHT, base - 0.8)
+    for (i, j) in LINKS:
+        (x0, y0, _, kind), (x1, y1, _, _) = STARS[i], STARS[j]
+        w = awake.get(kind, 0)
         L = np.hypot(x1 - x0, y1 - y0)
-        s = ((X - x0) * (x1 - x0) + (Y - y0) * (y1 - y0)) / (L * L)
+        s_ = ((X - x0) * (x1 - x0) + (Y - y0) * (y1 - y0)) / (L * L)
         d = np.abs((X - x0) * (y1 - y0) - (Y - y0) * (x1 - x0)) / L
-        put(sky & (s > 0) & (s < 1) & (d < 0.55) & ((np.floor(s * L).astype(int) % 4) < 2), SKY, 4.0, lit > 0.5)
-    for (x, y, k) in stars:
-        put(sky & (np.abs(X - x) + np.abs(Y - y) < 1.2 + k * 1.2), GOLD, 4.4, lit > 0.4); put(sky & (np.hypot(X - x, Y - y) < 0.8), GOLD, 6.0, lit > 0.4)
-    # the needle: a long blade of gold, its other half dark, and a boss of the keepers' stone with a hand's eye in it
+        put(sky & (s_ > 0) & (s_ < 1) & (d < 0.55) & ((np.floor(s_ * L).astype(int) % 4) < 2), STAR_TONES[kind], 1.8 + 2.0 * w, 0.6 * w)
+    for i, (x, y, size, kind) in enumerate(STARS):
+        w = awake.get(kind, 0)
+        tw = 0.86 + 0.14 * np.sin(t * 2.2 + i * 1.7)
+        T = STAR_TONES[kind]
+        d = np.abs(X - x) + np.abs(Y - y)
+        put(sky & (d < 1.4 + size * 1.25), T, 2.0 + 2.2 * w, 0.95 * w * tw)
+        put(sky & (np.hypot(X - x, Y - y) < 0.9), T, 3.0 + 3.0 * w, w)
+        if aim == i and power > 0:                                                   # the one somebody stands on: a ring round it
+            rr = np.hypot(X - x, Y - y); put(sky & (np.abs(rr - 7.5 - 0.8 * np.sin(t * 4)) < 0.8), T, 5.4, power)
+    # the needle: a long blade of gold, its other half dark, and a boss of the keepers' stone with an eye in it
     u, v = X * np.cos(turn) + Y * np.sin(turn), -X * np.sin(turn) + Y * np.cos(turn)
-    shade_ = lambda dx, dy: ((np.abs((v - (-dx * np.sin(turn) + dy * np.cos(turn)))) < np.interp(u - (dx * np.cos(turn) + dy * np.sin(turn)), [-26, -12, 0, 10, 47], [2.0, 5.0, 4.0, 6.0, 0.4])) & (u > -26) & (u < 48))
-    put(shade_(2, 2) & sky, NIGHT, 0.2)
-    blade = shade_(0, 0) & sky
-    ny = np.cos(turn)
-    lit_side = v * (1 if -np.sin(turn) * -0.6 + ny * -0.8 > 0 else -1) > 0
-    put(blade & (u > 0), GOLD, np.where(lit_side, 5.0, 3.0), False); put(blade & (u <= 0), LAV, np.where(lit_side, 5.4, 2.6))
-    if lit > 0: put(blade & (u > 47 - 42 * lit) & (np.abs(v) < 1.6), GLOW, 5, True)
-    put(r < 9.4, LAV, 1.0); put(r < 8.4, LAV, np.where(up > 0, 6.0, 4.4)); put(r < 6.2, LAV, 2.0); put(r < 5.2, GLOW, 1.4 + 3.0 * lit, lit > 0.1)
-    put(r < 2.0, GLOW, 2.2 + 2.6 * lit, lit > 0.1)
+    wide = lambda u_: np.interp(u_, [-26, -12, 0, 10, 47], [2.0, 5.0, 4.0, 6.0, 0.4])
+    du, dv = 2 * np.cos(turn) + 2 * np.sin(turn), -2 * np.sin(turn) + 2 * np.cos(turn)
+    put((np.abs(v - dv) < wide(u - du)) & (u - du > -26) & (u - du < 48) & sky, NIGHT, 0.2)
+    blade = (np.abs(v) < wide(u)) & (u > -26) & (u < 48) & sky
+    lit_side = v * (1 if -np.sin(turn) * -0.6 + np.cos(turn) * -0.8 > 0 else -1) > 0
+    put(blade & (u > 0), GOLD, np.where(lit_side, 5.0, 3.0), 0.25 * power); put(blade & (u <= 0), LAV, np.where(lit_side, 5.4, 2.6))
+    if power > 0: put(blade & (u > 47 - 42 * power) & (np.abs(v) < 1.6), GLOW, 5, 0.9)
+    put(r < 9.4, LAV, 1.0); put(r < 8.4, LAV, np.where(up > 0, 6.0, 4.4)); put(r < 6.2, LAV, 2.0); put(r < 5.2, GLOW, 1.4 + 3.0 * power, power)
+    put(r < 2.0, GLOW, 2.2 + 2.6 * power, power)
     return out, on, glow
+
+
+def sunfloor(xx, yy, cx, cy, R=45.0, lit=0.0):
+    """The sun in the floor of its room, that lay under the sand: rays of gold and coral, a tessera to every four pixels, round a grate."""
+    X, Y = xx - cx, yy - cy
+    r, a = np.hypot(X, Y), np.arctan2(Y, X)
+    out, on, glow = np.zeros((*xx.shape, 3), np.float32), r < R, np.zeros(xx.shape, np.float32)
+    def put(m, tones, t_, shines=0.0):
+        out[m] = np.asarray(tones, np.float32)[np.clip(np.round(np.broadcast_to(t_, m.shape)[m]), 0, len(tones) - 1).astype(int)]; glow[m] = shines
+    up = -(X + Y)
+    put(on, LAV, np.where(up > 0, 6.0, 4.6)); put(r >= R - 1, LAV, 1.2)
+    cell = specks(np.floor(xx / 4).astype(int), np.floor(yy / 4).astype(int), 41)
+    joint = (xx % 4 == 3) | (yy % 4 == 3)
+    body = r < R - 4
+    n = 12; f = ((a / (2 * np.pi) * n) % 1); wave = np.abs(f - 0.5) * 2                     # 0 in the middle of a ray, 1 between two
+    long = 40 - 17 * wave ** 0.8
+    t = 2.2 + (cell - 0.5) * 1.3
+    put(body, CORAL, t + 0.5 * lit, 0.25 * lit)
+    ray = body & (r < long); put(ray, GOLD, t + 1.4 + 0.8 * lit, 0.75 * lit)
+    side = ray & (f > 0.5); put(side, GOLD, t + 0.5 + 0.8 * lit, 0.75 * lit)
+    put(body & joint, LAV, 1.4)
+    for e, T, tt in ((R - 5, GOLD, 4.2), (17, CORAL, 3.4), (15, GOLD, 4.8)): put((r >= e) & (r < e + 1.6), T, tt + (up > 0) * 0.6, 0.6 * lit)
+    put(r < 15, GOLD, 3.6 + (cell - 0.5) * 0.8 + lit, 0.8 * lit); put((r < 15) & joint, GOLD, 2.4, 0.4 * lit)
+    put(r < 8.6, LAV, np.where(up > 0, 5.6, 4.0)); put(r < 7, LAV, 0.4)
+    return out, on, glow
+
+
+def poolfloor(xx, yy, cx, cy):
+    """The bottom of the court's water: a round of waves, and two long fish that swim after each other round the island."""
+    X, Y = xx - cx, yy - cy
+    r, a = np.hypot(X, Y * 1.35), np.arctan2(Y * 1.35, X)
+    cell = specks(np.floor(xx / 4).astype(int), np.floor(yy / 4).astype(int), 43)
+    joint = (xx % 4 == 3) | (yy % 4 == 3)
+    w = np.sin((r + 3.0 * np.sin(a * 9)) * 0.42)
+    pick = lambda T, t_: np.asarray(T, np.float32)[np.clip(np.round(t_), 0, 6).astype(int)]
+    out = pick(NIGHT, 2.6 + (cell - 0.5) * 1.2)
+    out = np.where((w > 0.55)[..., None], pick(SKY, 2.8 + (cell - 0.5) * 1.2), out)
+    for k, T in ((0, CORAL), (1, PALE)):
+        d = (a - (0.35 + k * np.pi) + np.pi) % (2 * np.pi) - np.pi                          # along it, from its middle
+        s_ = d * 58
+        body = np.abs(r - 60) < np.interp(s_, [-34, -26, -10, 14, 28, 33], [0, 1.4, 4.0, 7.4, 5.0, 0])
+        tail = (s_ < -28) & (s_ > -42) & (np.abs(r - 60) < (-28 - s_) * 0.62 + 1)
+        fin = (np.abs(s_ - 4) < 5) & (np.abs(np.abs(r - 60) - 9) < 2.4)
+        m = body | tail | fin
+        out = np.where(m[..., None], pick(T, 3.6 + (cell - 0.5) * 1.0 - (r > 62) * 0.8), out)
+        out = np.where((body & (np.abs(s_ - 24) < 1.6) & (np.abs(r - 58) < 1.6))[..., None], pick(NIGHT, np.full(X.shape, 0.6)), out)
+    return np.where(joint[..., None], out * 0.62, out)
 
 
 if __name__ == "__main__":
@@ -219,5 +282,7 @@ if __name__ == "__main__":
         s, g = f(lit=1.0)
         ys, xs = np.nonzero(s.on); im[ys - s.oy + 62 + (k // 2) * 62, xs - s.ox + 52 + (k % 2) * 90] = s.rgb[ys, xs]
     yy, xx = np.mgrid[0:230, 0:330]
-    w, on, _ = wayfinder(xx, yy, 252, 80, lit=0.0); im[on] = w[on]
+    w, on, _ = wayfinder(xx, yy, 252, 76, awake=dict(leaf=1, sun=1, root=1), power=1.0, aim=5); im[on] = w[on]
+    w, on, _ = sunfloor(xx, yy, 60, 190, 38 + 7, 1.0); im[on & (yy > 150)] = w[on & (yy > 150)]
+    w = poolfloor(xx, yy, 180, 190); m = (np.abs(xx - 180) < 66) & (np.abs(yy - 190) < 40) & (yy > 150); im[m] = w[m]
     Image.fromarray(im.astype(np.uint8)).resize((1650, 1150), 0).save(sys.argv[1])

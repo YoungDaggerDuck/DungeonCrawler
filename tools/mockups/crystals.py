@@ -16,6 +16,10 @@ HUES = {
     "blue": ramp("#081433", "#0f2a63", "#18509c", "#2a80cf", "#52b2ee", "#9adcff", "#e6f9ff", "#ffffff"),
     "aqua": ramp("#06222c", "#0c414c", "#13696f", "#239c94", "#4fcfb4", "#9bf2d2", "#e6fff2", "#ffffff"),
     "gold": ramp("#2c1410", "#5c2d16", "#96541a", "#d0862a", "#f6bc48", "#ffe28a", "#fff7d6", "#ffffff"),
+    "clear": ramp("#1a2230", "#33435a", "#566c86", "#7f98b0", "#abc3d4", "#d4e8f0", "#f6ffff", "#ffffff"),
+    "red": ramp("#2a0810", "#5a101c", "#96202c", "#d43c3c", "#f8705c", "#ffa890", "#ffe6da", "#ffffff"),
+    "green": ramp("#08220e", "#0e461c", "#1a7a2c", "#34b040", "#6ee064", "#b2f8a0", "#ecffe4", "#ffffff"),
+    "deep": ramp("#080c38", "#101c6e", "#1c36ac", "#305ce0", "#5c8cfa", "#9cbcff", "#e4eeff", "#ffffff"),
     "jade": ramp("#0a2418", "#134a28", "#24783a", "#48ac4c", "#86d860", "#c6f594", "#f2ffd8", "#ffffff"),
 }
 GLOWS = {"violet": (0.78, 0.46, 1.25), "rose": (1.25, 0.50, 0.78), "blue": (0.34, 0.74, 1.30), "aqua": (0.34, 1.15, 0.98), "gold": (1.28, 0.88, 0.36), "jade": (0.60, 1.20, 0.50)}
@@ -77,6 +81,38 @@ def cluster(kind="violet", seed=0, size=1.0, lit=0.0, n=5, second=None, bed=ROCK
         order.append((X, Y, (6 + 3.4 * h(seed, k, 8)) * size, (8 + 11 * h(seed, k, 9) - 5 * np.sin(a)) * size, np.cos(a) * 0.38, k))
     for (X, Y, w, hi, lean, k) in sorted(order, key=lambda q: q[1]):
         spire(c, X, Y, w, max(3, hi), HUES[second] if second and k % 3 == 2 else HUES[kind], lean, lit, seed * 7 + k)
+    return c.done()
+
+
+def turner(kind, angle, lit=0.0):
+    """
+    A great crystal in a socket of stone, that turns when it is struck: a six-sided pillar seen from above, each side drawn where it stands at that angle. The side the light goes out
+    by is cut smooth and is the palest; a mark on the socket shows its way too.
+    """
+    c = Canvas(56, 78, 28, 62)
+    T = HUES[kind]
+    r = np.hypot(c.x / 17.5, c.y / 10.0)                                          # the socket: a round of stone, with a groove, and a tooth on the side it faces
+    side = np.hypot(c.x / 17.5, (c.y - 4) / 10.0) < 1
+    c.lay(side, 1.6, ROCKY, 0); c.lay(r < 1, 4.0 - 0.05 * c.x - 0.08 * c.y, ROCKY, 0); c.tone[(r > 0.80) & (r < 0.90)] = 1.6; c.tone[(r >= 0.90) & (r < 1) & (c.y < 0)] = 5.4
+    m = np.hypot(c.x - np.cos(angle) * 15.0, (c.y - np.sin(angle) * 8.6) * 1.5) < 2.6; c.lay(m, 5.0 + lit, T, 0); c.shine[m] = lit > 0.1
+    R, K, hi, tip = 10.0, 0.52, 25.0, 15.0
+    a = [angle + np.pi / 3 * (i - 0.5) for i in range(7)]
+    foot = [(np.cos(q) * R, np.sin(q) * R * K - 1) for q in a]
+    top = [(x * 1.06, y * 1.06 - hi) for x, y in foot]
+    peak = (0.0, -1 - hi - tip)
+    order = sorted(range(6), key=lambda i: np.sin(angle + np.pi / 3 * i))
+    for i in order:
+        n = angle + np.pi / 3 * i
+        L = 2.7 - 1.7 * np.cos(n) - 0.2 * np.sin(n) + 0.9 * lit + (1.0 if i == 0 else 0)
+        if np.sin(n) > -0.02:
+            f = c.solid([foot[i], foot[i + 1], top[i + 1], top[i]])
+            up = np.clip(-c.y / hi, 0, 1)
+            c.lay(f, L - 0.8 * (1 - up) * (1 - lit) + 0.9 * lit * np.exp(-((up - 0.45) / 0.3) ** 2), T, 0)
+            c.line([foot[i], top[i]], min(6.4, L + 1.2), only=f)
+        f = c.solid([top[i], top[i + 1], peak])
+        if np.sin(n) > -0.55: c.lay(f, L + 1.2, T, 0); c.line([top[i], top[i + 1]], 5.6 + lit * 0.4, only=f); c.line([top[i], peak], 5.8 + 0.5 * lit, only=f)
+    c.dot(0, round(peak[1]) + 1, 6.6)
+    if lit > 0.05: c.shine[c.y < -4] = c.on[c.y < -4]
     return c.done()
 
 

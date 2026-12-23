@@ -102,3 +102,13 @@ fire was noise from edge to edge and the first giant caps were shiny balls in th
   (bloom) stays under a third of what first looks good.
 - **Large flat shapes of several sizes, no grain**: plates of one size read as paving, one tone cut by a field's contour reads as marble. What drifts goes by whole pixels and keeps its shape.
 - **Put it beside a reference and beside the game before showing it**, each time, and not only the first of a set.
+
+## A large living thing, a ray, and paint on rock
+
+*23 December 2026, the second round of the wonders.*
+
+- **A long body is laid along the way its nose has been**, its width a curve; fins and tail are stiff and carried by the place they grow from, or they tear where the way bends. What leaves the water is cut at the
+  surface: what is out is drawn over everything, what is still in is drawn with the water, or it folds over itself.
+- **A ray is two things**: a thin line at the height of a hand, and a wider, weaker pool on the floor under it, which takes the floor's own tones. The two together say how high it goes. Pools stop at whatever stands.
+- **Paint goes through the rock's grain, and the grain stays where it is while the picture moves**: that alone makes it paint and not a sprite.
+- **A place keeps its own rule in its picture too**: no painted bird on rock that is said to be bare.
