@@ -154,6 +154,7 @@ public sealed partial class OpenWater
                     if (world.GetTile(TileLayer.Ground, TileX + t, ty) == Kind) TerrainPainter.SunkenWater(world, TileX + t, ty, tile);
                 }
                 else if (look.Surf) break;
+                else if (TerrainPainter.IsPatched(Kind)) TerrainPainter.PatchWater(world, Kind, TileX + t, ty, tile);
                 else TerrainPainter.RoundWater(world, TileX + t, ty, shore.RoundReach, tile);
                 for (int k = 0; k < tile.Length; k++)
                 {
@@ -349,8 +350,10 @@ public sealed partial class OpenWater
             for (int tx = TileX - 3; tx < TileX + TilesWide + 3; tx++)
             {
                 ushort kind = world.GetTile(TileLayer.Object, tx, ty);
-                if (kind == Tiles.None || Tiles.Of(kind).Flat || Tiles.Of(kind).Unseen || ObjectArt.ShapeAt(world, kind, tx, ty) != 0) continue;
-                Picture picture = art.Object(kind, ObjectArt.PictureAt(kind, tx, ty, 0));
+                if (kind == Tiles.None || Tiles.Of(kind).Flat || Tiles.Of(kind).Unseen) continue;
+                int shape = ObjectArt.ShapeAt(world, kind, tx, ty);
+                if (shape != 0 && !Tiles.IsGroveObject(kind)) continue;
+                Picture picture = art.Object(kind, shape != 0 ? shape : ObjectArt.PictureAt(kind, tx, ty, 0));
                 int x = tx * TS + TS / 2 - picture.OriginX, foot = (ty + 1) * TS - Foot + Raised((tx + 0.5) * TS, (ty + 0.5) * TS), top = (ty + 1) * TS - picture.OriginY;
                 Turn(picture.Colour, x, foot, top, false);
                 if (picture.Glow is { } glow) Turn(glow, x, foot, top, true);

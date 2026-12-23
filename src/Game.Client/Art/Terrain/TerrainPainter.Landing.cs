@@ -16,7 +16,7 @@ public static partial class TerrainPainter
     static readonly Rgba[] Planks = [Rgba.Hex("#3c2622"), Rgba.Hex("#5a3a2c"), Rgba.Hex("#7c5236"), Rgba.Hex("#9a6a42"), Rgba.Hex("#b58250"), Rgba.Hex("#cd9c64"), Rgba.Hex("#e2b880")];
 
     /// <summary>The water a ground stands in, or the ground itself.</summary>
-    public static ushort WaterUnder(ushort ground) => ground == Tiles.Landing ? Tiles.SpringWater : ground == Tiles.SteppingStone ? Tiles.BrookWater : ground;
+    public static ushort WaterUnder(ushort ground) => ground == Tiles.Landing ? Tiles.SpringWater : ground == Tiles.SteppingStone ? Tiles.BrookWater : ground is Tiles.GroveBridge or Tiles.GroveStep ? Tiles.GroveWater : ground;
 
     static bool IsLanding(World world, int tx, int ty) => world.GetTile(TileLayer.Ground, tx, ty) == Tiles.Landing;
 
@@ -38,6 +38,7 @@ public static partial class TerrainPainter
         int tx = Num.FloorDiv(wx, TS), ty = Num.FloorDiv(wy, TS), x = wx - tx * TS, y = wy - ty * TS;
         if (!IsLanding(world, tx, ty))
         {
+            if (StandsIn(world, wx, wy) is var stands and not 0) return stands;
             if (StoneAt(world, tx, ty, x, y) is var stone and not 0) return stone;
             if (y >= LandingThick || !IsLanding(world, tx, ty - 1)) return 0;
             return Pack(Planks[x % 16 < 3 ? 1 : y == 0 ? 2 : 1]);

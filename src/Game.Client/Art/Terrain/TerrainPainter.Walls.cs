@@ -4,6 +4,7 @@
 //   TerrainPainter.Tops.cs    a wall's top: half a tile of stones from every edge, then the black
 //   TerrainPainter.Faces.cs   a wall's front face: a few large lumps of rock
 //   TerrainPainter.Built.cs   a wall that is built, top and face
+//   TerrainPainter.Patches.cs the walls of the Blushgrove's house, a picture to each
 //
 // A wall's picture is a tile wide and BlockHeight high, and is drawn with its first row Look.TopRise above the
 // wall's own tile (docs/decisions/0021-walls-are-blocks.md):
@@ -53,6 +54,11 @@ public static partial class TerrainPainter
                     for (int v = 0; v < BlockHeight; v++) cell.Slice(v * into.Width, BlockWidth).Clear();
                     if (wall is Tiles.None or Unknown) continue;
                     bool faced = !around.IsWall(tx, ty + 1);
+                    if (wall == Tiles.GroveWall)
+                    {
+                        PatchWall(world, tx, ty, cell, into.Width);
+                        continue;
+                    }
                     if (TerrainLooks.Wall(wall).Built is { } built)
                     {
                         BuiltWall(around, tx, ty, built, faced, cell, into.Width);

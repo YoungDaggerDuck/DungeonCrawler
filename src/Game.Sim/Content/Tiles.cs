@@ -337,6 +337,7 @@ public static partial class Tiles
         new() { Id = CastleDoorOpen, Name = "castle-door-open", Title = "Castle door", Layer = TileLayer.Object, Family = "wood", Health = 120, Drops = "castle-door", Shuts = "castle-door" },
         .. TempleKinds(),
         .. WonderKinds(),
+        .. GroveKinds(),
     ];
 
     static readonly Dictionary<string, TileKind> byName = All.ToDictionary(k => k.Name);

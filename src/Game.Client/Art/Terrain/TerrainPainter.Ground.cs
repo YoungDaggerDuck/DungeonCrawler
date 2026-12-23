@@ -63,6 +63,7 @@ public static partial class TerrainPainter
             Slabs(world, around, what, wide, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, tx0, ty0, tx1, ty1);
             Landings(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             Floors(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
+            Patches(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FenceShadows(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
         }

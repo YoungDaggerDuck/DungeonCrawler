@@ -392,6 +392,7 @@ public static partial class Structures
         Keepers(),
         Beach(),
         Forest(),
+        Blushgrove(),
     ];
 
     /// <summary>The key places (decision 0054): two gates out of the first area, at least 120 degrees apart.</summary>
