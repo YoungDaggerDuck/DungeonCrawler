@@ -11,6 +11,7 @@ What each change added, newest first. Kept up to date with each change.
 - The keepers' house (decision 0126): a ruin of a hall and three rooms, each woken by hand; its stone flower gives the Bloom wand. `/go keepers`.
 - The low plants drawn again, as the owner's trees are painted (decisions 0127, 0132 and 0133), each keeping to its own tile, and strewn again in the meadow, the grove and the oasis.
 - The cherry of the blossom groves, the owner's own tree in bloom, in two shapes, and bare when it is gathered (decision 0135).
+- The moss hood, tunic and leggings, the pebble charm and the glowcap crown drawn again, with more to them (decision 0136).
 - Mushrooms, glowcaps, the headed grasses, leaf clumps, the pale lily, moss, roots, and what is left of a plant that is cut, drawn again in the same way (decision 0134). Some of the meadow's mushrooms are red.
 - Water that moves and mirrors what stands by it (decision 0128), in the oasis, the meadow's pond and everywhere below; fish in it; sand with the wind's curves in it; a palm's shade in the shape of its fronds.
 - A camp at two oases in three (decision 0129): a tent, a fire, a chest, pots, and a landing over the water with two torches.
