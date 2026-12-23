@@ -1,7 +1,7 @@
-// The low plants, as the owner chose them on 23 December 2026 (decision 0127; ObjectArt.cs is the hub): ferns, tall grass and dry grass, broad leaves, bushes, reeds, and for the desert agaves and dwarf palms.
+// The low plants (decision 0132, the owner's asking of 23 December 2026; ObjectArt.cs is the hub): ferns, tall grass and dry grass, broad leaves, bushes, reeds, and for the desert agaves and dwarf palms.
 //
-// Every leaf of them was made as a leaf in three directions, that rises from its root, arches over and hangs, folded along its middle, and lit from the upper left: tools/mockups/plants.py, written into ObjectArt.Plants.g.cs by
-// export_plants.py, with the shade each throws. So one looks down into a fern, its near fronds coming at one. A plant grows a little north of its tile's south edge, and its leaves reach over the tiles beside it.
+// They are painted as the owner's tree and palm are: each stands on one small foot and fans up and out from it, in a few large leaves, light along their upper middle, with a rim of its own deepest tone all round. tools/mockups/greenery.py
+// draws them; export_plants.py writes them into ObjectArt.Plants.g.cs, with the shade under each. A plant grows a little north of its tile's south edge, and its leaves reach over the tiles beside it.
 //
 // Bushes come in colours. Half of them are plain; what the others wear (berries, roses, may, gold) goes by a slow field over the world, so that bushes near each other wear the same.
 
@@ -47,7 +47,7 @@ public static partial class ObjectArt
             for (int x = 0; x < width; x++)
             {
                 if (p.Picture[y][x] != '.') colour.SetPixel(x, y, colours[p.Picture[y][x]]);
-                if (p.Shade[y][x] != '.') shade.SetPixel(x, y, tone);
+                if (p.Shade[y][x] != '.') shade.SetPixel(x, y, p.Shade[y][x] == '@' ? tone.WithAlpha(CastDeep) : tone);
             }
         return new Picture(colour, p.OriginX, p.OriginY) { Cast = shade };
     }

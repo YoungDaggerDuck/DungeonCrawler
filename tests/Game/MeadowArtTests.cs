@@ -458,15 +458,15 @@ public static class MeadowArtTests
         // At two picture pixels to an art pixel: a cut bush within its tile. What lies flat is painted with the ground and must stay in its own tile.
         (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] standing =
         [
-            // The low plants (decision 0127): their leaves reach over the tiles beside them, a tile either way at the most.
-            (Tiles.Bush, ObjectArt.Designs(Tiles.Bush), 24, 34, 20, 36),
-            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 22, 34, 22, 34),
-            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 18, 30, 20, 32),
-            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 18, 30, 20, 42),
-            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 16, 28, 20, 30),
-            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 26, 36, 28, 40),
-            (Tiles.Agave, ObjectArt.Designs(Tiles.Agave), 20, 30, 20, 46),
-            (Tiles.DwarfPalm, ObjectArt.Designs(Tiles.DwarfPalm), 18, 28, 18, 30),
+            // The low plants (decisions 0127 and 0132), with the shade under them: their leaves reach over the tiles beside them, a tile either way at the most.
+            (Tiles.Bush, ObjectArt.Designs(Tiles.Bush), 26, 44, 22, 36),
+            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 24, 44, 20, 40),
+            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 20, 44, 20, 36),
+            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 20, 44, 18, 36),
+            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 26, 44, 20, 34),
+            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 24, 44, 28, 46),
+            (Tiles.Agave, ObjectArt.Designs(Tiles.Agave), 26, 44, 24, 54),
+            (Tiles.DwarfPalm, ObjectArt.Designs(Tiles.DwarfPalm), 28, 44, 24, 40),
             (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
         ];
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in standing)

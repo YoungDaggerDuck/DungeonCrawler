@@ -9,7 +9,7 @@ What each change added, newest first. Kept up to date with each change.
 - Two wands (decision 0124), each one click: the Bloom wand opens a flower where it is aimed, which hurts and holds; the Breach wand looses a small whale that leaps three times and throws aside whoever it comes down on.
 - The Starwell (decision 0125): still water full of stars, a whale that follows ripples, five stars to lead her over, and the Breach wand. Its water moves as deep water does. `/go starwell`.
 - The keepers' house (decision 0126): a ruin of a hall and three rooms, each woken by hand; its stone flower gives the Bloom wand. `/go keepers`.
-- The low plants drawn again, leaf by leaf (decision 0127), and strewn again in the meadow, the grove and the oasis.
+- The low plants drawn again, as the owner's trees are painted (decisions 0127 and 0132), and strewn again in the meadow, the grove and the oasis.
 - Water that moves and mirrors what stands by it (decision 0128), in the oasis, the meadow's pond and everywhere below; fish in it; sand with the wind's curves in it; a palm's shade in the shape of its fronds.
 - A camp at two oases in three (decision 0129): a tent, a fire, a chest, pots, and a landing over the water with two torches.
 - The hidden beach (decision 0130): waves that run up the sand, an old whale whose ribs one walks between, a crab, and small turtles that make for the water. `/go beach`.

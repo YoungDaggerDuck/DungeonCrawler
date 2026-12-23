@@ -586,7 +586,7 @@ public static class WorldRendererTests
         }
         Repo.SaveShot("places/standing.png", Pixels.Enlarged(row, 4));
         Picture palm = ObjectArt.Paint(Tiles.Greatfern, 0);
-        Check.That(palm.Height >= 1.5 * art.Figure(FigureLook.Player, Facing.Front).Height && palm.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 1.5,
+        Check.That(palm.Height >= 1.5 * art.Figure(FigureLook.Player, Facing.Front).Height && palm.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 1.4,
             $"The palm stands a figure and a half high and over the reeds ({palm.Width} by {palm.Height}).");
 
         // In the renderer, a crown swaying paints no chunk again; held still, the picture never changes.
