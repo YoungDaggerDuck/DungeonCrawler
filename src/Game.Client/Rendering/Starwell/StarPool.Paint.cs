@@ -230,7 +230,7 @@ public sealed partial class StarPool
     }
 
     // How steep the chop is by itself: enough for a faint stroke here and there. A wave under it lifts it.
-    const float Chop = 0.031f;
+    const float Choppy = 0.031f;
 
     // How far each pixel leans to the light, wave and chop together, and the wave alone; and how far what is under it is moved aside.
     float[] leans = [], broads = [];
@@ -242,7 +242,7 @@ public sealed partial class StarPool
         // Two sheets of the chop, each on its own way.
         int ox1 = (int)MathF.Floor(t * 5.1f), oy1 = (int)MathF.Floor(t * 2.3f), ox2 = (int)MathF.Floor(-t * 3.7f), oy2 = (int)MathF.Floor(t * 3.1f);
         float lampX = (float)(view.WarmX - Left), lampY = (float)(view.WarmY - Top), lamp = (float)view.Warm;
-        const int mask = Sheet - 1;
+        const int mask = DeepWater.Sheet - 1;
         for (int y = ay; y < by; y++)
             for (int x = ax; x < bx; x++)
             {
@@ -251,9 +251,9 @@ public sealed partial class StarPool
                 float gx = (height[i + 1] - height[i - 1]) * 0.5f, gy = (height[i + Wide] - height[i - Wide]) * 0.5f, steep = MathF.Abs(gx) + MathF.Abs(gy);
                 // The chop rides on the wave: it is carried along by it, and stands steeper on a slope. However steep the wave, it gives no slab of light by itself: past a slope the chop must lean with it.
                 int cx = Left + x + (int)(gx * 40), cy = Top + y + (int)(gy * 40);
-                Vector2 one = chop[((cy + oy1) & mask) * Sheet + ((cx + ox1) & mask)], other = chop[((cy + oy2) & mask) * Sheet + ((ox2 - cx) & mask)];
+                Vector2 one = DeepWater.Chop[((cy + oy1) & mask) * DeepWater.Sheet + ((cx + ox1) & mask)], other = DeepWater.Chop[((cy + oy2) & mask) * DeepWater.Sheet + ((ox2 - cx) & mask)];
                 var small = new Vector2(one.X - other.X, one.Y + other.Y); // the second sheet is laid the other way about, so the strokes of the two cross
-                float ride = Chop * (1 + Math.Min(2, steep * 8)), held = 1 / (1 + steep * 5);
+                float ride = Choppy * (1 + Math.Min(2, steep * 8)), held = 1 / (1 + steep * 5);
                 // How far the slope leans to the light: to the north, where the cave's roof is lightest; and near a lamp to the lamp.
                 float dx = -0.10f, dy = -0.99f;
                 if (lamp > 0)

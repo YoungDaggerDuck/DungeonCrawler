@@ -103,7 +103,7 @@ public static class ChunkBaker
         {
             int x = x0 + at % Chunk.Size, y = y0 + at / Chunk.Size;
             if (any && MossCover.Shows(world, x, y)) baked.Mossy.Add((x, y));
-            if (walls[at] == Tiles.None && ground[at] is Tiles.TempleSign or Tiles.TempleChannelAcross or Tiles.TempleChannelDown) baked.Shining.Add((x, y, ground[at], chunk.States(TileLayer.Ground)[at]));
+            if (walls[at] == Tiles.None && ground[at] is Tiles.TempleSign or Tiles.TempleChannelAcross or Tiles.TempleChannelDown or Tiles.HouseChannelAcross or Tiles.HouseChannelDown) baked.Shining.Add((x, y, ground[at], chunk.States(TileLayer.Ground)[at]));
         }
     }
 

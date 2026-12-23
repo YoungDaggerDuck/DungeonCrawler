@@ -101,13 +101,13 @@ public static class WandArt
 
     static readonly Rgba[] Water = [.. new (string Tone, byte Seen)[] { ("#0c2a58", 168), ("#15508e", 156), ("#2f86c4", 164), ("#6fb8dc", 190), ("#a6dcf0", 235), ("#f4ffff", 255) }.Select(t => Rgba.Hex(t.Tone).WithAlpha(t.Seen))];
 
-    static PixelCanvas[]? puddle;
+    static readonly Lazy<PixelCanvas[]> puddle = new(Puddle);
 
     /// <summary>
     /// The water a small whale leaves where it comes down: a puddle that spreads out of the splash, ripples as deep water does (DeepWater), and dries up from its edges. `frame` of Rings, a seventeenth of a second each. All of them are
     /// painted the first time one is asked for.
     /// </summary>
-    public static PixelCanvas Ring(int frame) => (puddle ??= Puddle())[frame];
+    public static PixelCanvas Ring(int frame) => puddle.Value[frame];
 
     static PixelCanvas[] Puddle()
     {
@@ -158,12 +158,12 @@ public static class WandArt
     /// <summary>How many ways the small whale is drawn, and how many moments of a leap.</summary>
     public const int Ways = 16, Moments = 9;
 
-    static StarWhale? calf;
+    static readonly Lazy<StarWhale> small = new(() => new StarWhale(33, 1.5));
 
     /// <summary>The small whale at a moment of its leap: on its way up, level, and coming down again, for one of sixteen ways (0 is east, then as the clock turns). The pixel it is held by is the middle of the picture.</summary>
     public static PixelCanvas Calf(int way, int moment)
     {
-        calf ??= new StarWhale(33, 1.5);
+        StarWhale calf = small.Value;
         double turn = way * 2 * Math.PI / Ways, at = (moment + 0.5) / Moments;
         // Bent along an arc of its own, its snout ahead of its middle and its tail behind: lower than the one it flies, so that it is a whale and not a stick on its way up and down.
         Span<Vector3> spine = stackalloc Vector3[StarWhale.Joints];

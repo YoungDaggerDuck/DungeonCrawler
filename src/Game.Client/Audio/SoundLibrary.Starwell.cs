@@ -11,7 +11,7 @@ public static partial class SoundLibrary
     static IEnumerable<SoundDef> Starwell() =>
     [
         new("step.water", 4, StepWater, Stray: 1.2, Most: 3, What: "a step in water a hand deep: a soft plip"),
-        new("whale.sings", 2, WhaleSings, Stray: 0.3, Most: 1, What: "the whale far down: two long calls, one sliding up, one down"),
+        new("whale.sings", 1, WhaleSings, Most: 1, What: "the whale far down: two long calls, one sliding up, one down"),
         new("whale.leaps", 1, WhaleLeaps, Most: 1, What: "a whale coming up out of the water: a rush, and drops"),
         new("whale.falls", 1, WhaleFalls, Most: 1, What: "a whale falling back: a deep blow, and water coming down for a long time"),
         new("star.wakes", 3, StarWakes, Stray: 0.2, Most: 3, What: "a star waking: three high bells, slowly"),
@@ -47,9 +47,9 @@ public static partial class SoundLibrary
 
     static Tape WhaleSings(Mulberry32 h)
     {
-        var t = new Tape(5.2);
-        Call(t, 0, 2.1, 118, 236, 0.7, h);
-        Call(t, 2.3, 2.3, 262, 104, 0.6, h);
+        var t = new Tape(4.4);
+        Call(t, 0, 1.8, 118, 236, 0.7, h);
+        Call(t, 1.95, 2.0, 262, 104, 0.6, h);
         return t.Peak(-13);
     }
 
@@ -76,7 +76,7 @@ public static partial class SoundLibrary
 
     static Tape StarWakes(Mulberry32 h)
     {
-        var t = new Tape(2.6);
+        var t = new Tape(2.4);
         Glass(t, 0, 987.8, 0.9, 0.6, h);
         Glass(t, 0.22, 1318.5, 1.0, 0.5, h);
         Glass(t, 0.50, 1975.5, 1.2, 0.35, h);

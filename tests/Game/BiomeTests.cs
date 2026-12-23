@@ -427,7 +427,7 @@ public static class BiomeTests
         // its name as the structure of that name.
         var plan = new Plan(1);
         var places = plan.Rules.Biomes.Select((b, i) => (b, i)).Where(p => p.b.OfPlaces).ToList();
-        Check.Equal(5, places.Count, "The meadow, the grove, the skywell, the pond and the temple are biomes of places.");
+        Check.Equal(7, places.Count, "The meadow, the grove, the skywell, the pond, the temple, the keepers' house and the Starwell are biomes of places.");
         foreach ((BiomeRule biome, int index) in places)
         {
             Check.Equal(-1, biome.Zone, $"{biome.Kind.Name} is in no zone.");

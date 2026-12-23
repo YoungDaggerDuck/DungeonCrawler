@@ -11,6 +11,7 @@
 
 using System.Runtime.InteropServices;
 using System.Numerics;
+using Engine;
 
 namespace Game.Art;
 
@@ -131,5 +132,45 @@ public sealed class DeepWater
                 next[i] = h + (speed + (beside - speed) * Thick * 4) * last - pull * pulled[i];
             }
         (now, before, next) = (next, now, before);
+    }
+
+    // ---- The chop: small waves of no one's making, always there, as a cave's air makes them. Two sheets of the same slopes slide over each other, slowly, so that no part of it is ever the same again. ----
+
+    /// <summary>How many art pixels the sheet of the chop is across: it fits itself on every side.</summary>
+    public const int Sheet = 128;
+
+    /// <summary>How steep the chop is at every pixel of its sheet, east and south, a root mean square of 1.</summary>
+    public static readonly Vector2[] Chop = MakeChop();
+
+    // Slopes of a sheet of waves of six to sixteen art pixels, every one of them fitting the sheet a whole number of times, so that it has no seam.
+    static Vector2[] MakeChop()
+    {
+        var chance = new Mulberry32(0x57AC);
+        var waves = new List<(int X, int Y, double Phase, double High)>();
+        for (int k = 0; k < 48; k++)
+        {
+            // Every way in turn, so that none is favoured, and of every length by chance.
+            double way = (k + chance.Between(0.0, 1.0)) / 48 * 2 * Math.PI, n = chance.Between(7.0, 20.0);
+            (int kx, int ky) = ((int)Math.Round(Math.Cos(way) * n * 0.9), (int)Math.Round(Math.Sin(way) * n * 1.1));
+            waves.Add((kx, ky, chance.Between(0, 2 * Math.PI), 1 / (0.35 * n)));
+        }
+        var slopes = new Vector2[Sheet * Sheet];
+        double most = 0;
+        for (int y = 0; y < Sheet; y++)
+            for (int x = 0; x < Sheet; x++)
+            {
+                double gx = 0, gy = 0;
+                foreach ((int kx, int ky, double phase, double high) in waves)
+                {
+                    double c = high * Math.Cos(2 * Math.PI * (kx * x + ky * y) / Sheet + phase);
+                    (gx, gy) = (gx + kx * c, gy + ky * c);
+                }
+                slopes[y * Sheet + x] = new Vector2((float)gx, (float)gy);
+                most += gx * gx + gy * gy;
+            }
+        // Brought to one steepness: a root mean square of 1.
+        float by = (float)(1 / Math.Sqrt(most / slopes.Length / 2));
+        for (int i = 0; i < slopes.Length; i++) slopes[i] *= by;
+        return slopes;
     }
 }

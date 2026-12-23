@@ -19,7 +19,7 @@ namespace Game.Art.Terrain;
 public static partial class TerrainPainter
 {
     /// <summary>True for a ground that is laid of the temple's slabs.</summary>
-    public static bool IsSlab(ushort ground) => ground is >= Tiles.TempleFloor and <= Tiles.OldPavingBroken;
+    public static bool IsSlab(ushort ground) => ground is >= Tiles.TempleFloor and <= Tiles.OldPavingBroken || Tiles.IsHouseFloor(ground);
 
     static readonly uint[] slabTones = [.. Palette.Slab.Select(Pack)];
     static readonly PixelCanvas basin = SlabDesigns.Basin.Colour();
@@ -61,7 +61,7 @@ public static partial class TerrainPainter
                 (string[]? rows, int ox, int oy) = SlabAt(a, tx, ty, ground, world.GetState(TileLayer.Ground, tx, ty));
                 byte[] shade = slabShade[(a.IsWall(tx, ty - 1) ? 1 : 0) | (a.IsWall(tx - 1, ty) ? 2 : 0) | (a.IsWall(tx - 1, ty - 1) ? 4 : 0) | (a.IsWall(tx + 1, ty) ? 8 : 0)];
                 // What is under a slab: the grass, if any is beside it; the cave's mould under the old paving; else earth.
-                ushort under = ground is Tiles.OldPaving or Tiles.OldPavingBroken ? Tiles.Loam : GrassBeside(a, tx, ty) ? Tiles.SkyGrass : Tiles.SkyEarth;
+                ushort under = ground is Tiles.OldPaving or Tiles.OldPavingBroken || Tiles.IsHouseFloor(ground) ? Tiles.Loam : GrassBeside(a, tx, ty) ? Tiles.SkyGrass : Tiles.SkyEarth;
                 GroundLook underLook = TerrainLooks.Ground(under);
                 ushort texture = TerrainLooks.Texture(under);
                 for (int y = 0; y < TS; y++)
@@ -113,8 +113,8 @@ public static partial class TerrainPainter
             case Tiles.TempleSign: return (SlabDesigns.Signs[state & 3], 0, 0);
             case Tiles.TempleStar: return (SlabDesigns.Star[0], state % 7 * TS, state / 7 % 7 * TS);
             case Tiles.TempleBasin: return (null, state % 3 * TS, state / 3 % 3 * TS);
-            case Tiles.TempleChannelAcross: return (SlabDesigns.Channels[0], 0, 0);
-            case Tiles.TempleChannelDown: return (SlabDesigns.Channels[1], 0, 0);
+            case Tiles.TempleChannelAcross or Tiles.HouseChannelAcross: return (SlabDesigns.Channels[0], 0, 0);
+            case Tiles.TempleChannelDown or Tiles.HouseChannelDown: return (SlabDesigns.Channels[1], 0, 0);
             case Tiles.TempleSillDown: return (SlabDesigns.Sills[0], 0, 0);
             case Tiles.TempleSillAcross: return (SlabDesigns.Sills[1], 0, 0);
             case Tiles.TempleFloorBroken: return (One(SlabDesigns.Broken, 0x51A1), 0, 0);
@@ -140,8 +140,8 @@ public static partial class TerrainPainter
         string[]? rows = ground switch
         {
             Tiles.TempleSign => SlabDesigns.Signs[state & 3],
-            Tiles.TempleChannelAcross => SlabDesigns.Channels[0],
-            Tiles.TempleChannelDown => SlabDesigns.Channels[1],
+            Tiles.TempleChannelAcross or Tiles.HouseChannelAcross => SlabDesigns.Channels[0],
+            Tiles.TempleChannelDown or Tiles.HouseChannelDown => SlabDesigns.Channels[1],
             _ => null,
         };
         if (rows == null) return null;

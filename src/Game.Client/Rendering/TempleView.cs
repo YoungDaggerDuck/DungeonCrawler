@@ -17,10 +17,17 @@ public sealed class TempleView
     /// <summary>A tile that is about to rise, and how near it is to it, from 0 to 1.</summary>
     public readonly record struct Warning(int X, int Y, double Near);
 
-    /// <summary>A thin thing that lies on the ground and lets it show through: its picture, and the ground's pixel its middle lies on.</summary>
-    public readonly record struct Laid(PixelCanvas Picture, double X, double Y);
+    /// <summary>A thin thing that lies on the ground and lets it show through: its picture, and the ground's pixel its middle lies on, and how much of it is there.</summary>
+    public readonly record struct Laid(PixelCanvas Picture, double X, double Y, double Strength = 1);
 
     public List<Laid> OnGround { get; } = [];
+
+    /// <summary>What burns in the floor, laid after the world's light; and light that stands in the air, added to what is there.</summary>
+    public List<Laid> Burning { get; } = [];
+    public List<Laid> InAir { get; } = [];
+
+    /// <summary>The scene of the keepers' house near, which says how brightly its murals and its channels burn (decision 0126); nothing where there is none.</summary>
+    public Scene? Keepers { get; set; }
     public List<Shade> Shades { get; } = [];
     public List<Warning> Warned { get; } = [];
 
@@ -60,6 +67,7 @@ public sealed class TempleView
     /// <summary>How strongly something that gives light does so now: less as the stone drinks it, but for a fire set down in its dark.</summary>
     public double Source(int x, int y, ushort kind)
     {
+        if (kind is Tiles.MuralGarden or Tiles.MuralSun or Tiles.MuralCourt) return Keepers?.MuralBurns(kind) ?? 0;
         if (Drunk is { } drunk && drunk.X == x && drunk.Y == y) return drunk.Left;
         return Tiles.IsFire[kind] && !TakesFire ? 1 : 1 - Dark;
     }

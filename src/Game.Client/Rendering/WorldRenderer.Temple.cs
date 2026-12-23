@@ -39,6 +39,11 @@ public sealed partial class WorldRenderer
     void DrawFloorLight(in View view, double clock, double south, double span, int tx0, int ty0, int tx1, int ty1)
     {
         int s = view.S;
+        if (Temple is { Burning.Count: > 0 } burns)
+        {
+            foreach (TempleView.Laid laid in burns.Burning) DrawLaid(view, laid);
+            renderer.Alpha = 1;
+        }
         renderer.Depth = DepthMode.Read;
         foreach (BakedChunk chunk in seen)
         {
@@ -47,24 +52,26 @@ public sealed partial class WorldRenderer
                 if (x < tx0 || x > tx1 || y < ty0 || y > ty1) continue;
                 bool sign = ground == Tiles.TempleSign;
                 double bright = Temple?.Floor(x, y, sign) ?? (sign ? 0 : 1);
+                Rgba[] ramp = Palette.TempleLight;
+                if (ground is Tiles.HouseChannelAcross or Tiles.HouseChannelDown) (bright, ramp) = Temple?.Keepers?.ChannelBurns(x, y) ?? (0, ramp);
                 if (bright < 0.05) continue;
                 PixelCanvas? light = moss.Of(x, y) is { } patch ? patch.Light : art.SlabLight(ground, state);
                 if (light == null) continue;
                 renderer.Z = (south - (y + 1) * TS) / span;
                 int left = view.TileX(x), top = view.TileY(y);
-                renderer.Tint = Palette.Between(Palette.TempleLight[1], Palette.TempleLight[sign ? 4 : 2], bright);
+                renderer.Tint = Palette.Between(ramp[1], ramp[sign ? 4 : 2], bright);
                 renderer.DrawImage(light, left, top, TS * s, TS * s);
                 renderer.Tint = Rgba.White;
                 if (sign) continue;
                 // It runs on from tile to tile, away from the altar: down a channel that goes down, and east or west in one that goes across, as its state says.
-                bool down = ground == Tiles.TempleChannelDown, west = state != 0;
+                bool down = ground is Tiles.TempleChannelDown or Tiles.HouseChannelDown, west = state != 0;
                 for (int k = 0; k < TS; k++)
                 {
                     if (down ? light.GetPacked(7, k) == 0 : light.GetPacked(k, 7) == 0) continue; // moss lies over it here
                     double along = down ? y * TS + k : west ? -(x * TS + k) : x * TS + k, wave = Math.Sin((along - clock * 22) * 0.42);
                     int tone = wave > 0.55 ? Math.Sin((along - clock * 22) * 0.42 + 0.9) > 0.8 ? 4 : 3 : 2;
                     if (tone == 2) continue;
-                    Rgba run = Palette.Between(Palette.TempleLight[1], Palette.TempleLight[tone], bright);
+                    Rgba run = Palette.Between(ramp[1], ramp[tone], bright);
                     if (down) renderer.FillRect(left + 6 * s, top + k * s, 4 * s, s, run);
                     else renderer.FillRect(left + k * s, top + 6 * s, s, 4 * s, run);
                 }
@@ -92,16 +99,31 @@ public sealed partial class WorldRenderer
     void DrawShades(in View view)
     {
         if (Temple is not { } temple) return;
-        foreach (TempleView.Laid laid in temple.OnGround)
-            renderer.DrawImage(laid.Picture, view.SpeckX(laid.X) - laid.Picture.Width / 2 * view.S, view.SpeckY(laid.Y) - laid.Picture.Height / 2 * view.S, laid.Picture.Width * view.S, laid.Picture.Height * view.S);
+        foreach (TempleView.Laid laid in temple.OnGround) DrawLaid(view, laid);
+        renderer.Alpha = 1;
         foreach (TempleView.Shade shade in temple.Shades)
             renderer.FillRect(view.SpeckX(shade.X), view.SpeckY(shade.Y), shade.Wide * view.S, shade.High * view.S, Palette.TempleStone[0].WithAlpha((byte)(215 * Math.Clamp(shade.Strength, 0, 1))));
+    }
+
+    void DrawLaid(in View view, in TempleView.Laid laid)
+    {
+        int x = view.SpeckX(laid.X) - laid.Picture.Width / 2 * view.S, y = view.SpeckY(laid.Y) - laid.Picture.Height / 2 * view.S, wide = laid.Picture.Width * view.S, high = laid.Picture.Height * view.S;
+        if (x >= view.Width || y >= view.Height || x + wide <= 0 || y + high <= 0) return;
+        renderer.Alpha = laid.Strength;
+        renderer.DrawImage(laid.Picture, x, y, wide, high);
     }
 
     // What is in the air, after the halos: each piece lit as the ground under it is, unless it shines; and a flash over all of it.
     void DrawDust(in View view)
     {
         if (Temple is not { } temple) return;
+        if (temple.InAir.Count > 0)
+        {
+            renderer.Blend = BlendMode.Lighter;
+            foreach (TempleView.Laid laid in temple.InAir) DrawLaid(view, laid);
+            renderer.Alpha = 1;
+            renderer.Blend = BlendMode.SourceOver;
+        }
         if (temple.Dust.Count > 0)
         {
             foreach (Dust.Speck speck in temple.Dust.All)

@@ -64,6 +64,9 @@ public sealed class GameSession
     /// <summary>The whale of a Starwell, while somebody is there (decision 0125).</summary>
     public Starwell Starwell { get; }
 
+    /// <summary>The keepers' house, while somebody is there (decision 0126).</summary>
+    public Keepers Keepers { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -128,6 +131,7 @@ public sealed class GameSession
         Growth = new Growth(this);
         Waking = new Waking(this);
         Starwell = new Starwell(this);
+        Keepers = new Keepers(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
         Crafting = new Crafting(this);
@@ -157,6 +161,7 @@ public sealed class GameSession
         Mobs.Step(dt);
         Waking.Step(dt);     // the stone in the temple, if it is awake
         Starwell.Step(dt);   // the whale of a Starwell, if somebody is there
+        Keepers.Step(dt);    // the rooms of the keepers' house, likewise
         Flight.Step(dt);
         Fires.Step(dt);
         Digging.Step(dt);
@@ -204,6 +209,7 @@ public sealed class GameSession
         h = Fires.Hash(h);
         h = Waking.Mixed(h);
         h = Starwell.Mixed(h);
+        h = Keepers.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

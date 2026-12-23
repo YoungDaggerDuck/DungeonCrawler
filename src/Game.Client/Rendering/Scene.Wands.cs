@@ -59,7 +59,6 @@ public sealed partial class Scene
 
     void AddSplashes(GameSession session, double between)
     {
-        Temple.OnGround.Clear();
         double clock = session.Clock + between * GameSession.Tick;
         for (int i = 0; i < landed.Length; i++)
         {

@@ -340,6 +340,7 @@ public static partial class ObjectArt
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
         _ when IsDoor(kind) => DoorPicture(kind, design),
         _ when OfTemple(kind) => TemplePicture(kind, design, frame),
+        _ when OfHouse(kind) => HousePicture(kind, design),
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
@@ -464,6 +465,7 @@ public static partial class ObjectArt
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
+        _ when OfHouse(kind) => HouseDesigns(kind),
         _ => 1,
     };
 

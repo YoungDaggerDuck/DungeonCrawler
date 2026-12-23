@@ -64,17 +64,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x4A39E390BDCF82F1UL), (-1, 0x42CD620D3E3B1AF5UL), (1, 0xF9B9E0AC0B61D7E7UL), (2, 0x1299E2DB3B9DC567UL),
-        (3, 0x6DF7A59C9F7DB9ACUL), (7, 0x1DE452AE9DAF6869UL), (42, 0x978FCDEA8CDA7E81UL), (123, 0x0049ACEBCB3670F9UL),
-        (2026, 0x9C703C2CDBBDC512UL), (31337, 0x65092A0E71FEB25FUL), (65536, 0x479FAEC023C77006UL), (int.MaxValue, 0xAC33A3B7B2D32826UL),
+        (0, 0xB6310153EC6794D4UL), (-1, 0x37C8C1CAFC262AA8UL), (1, 0x9B8F44B7B4408671UL), (2, 0xB072ECAF351C5EC0UL),
+        (3, 0x3CA0971AD0382430UL), (7, 0x1DE452AE9DAF6869UL), (42, 0xEC64ED90127599CEUL), (123, 0xB8258CA9160821A2UL),
+        (2026, 0x9C703C2CDBBDC512UL), (31337, 0x65092A0E71FEB25FUL), (65536, 0x479FAEC023C77006UL), (int.MaxValue, 0xAA239DD7D9EA7501UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 121;
+    const int PinnedAt = 140;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
@@ -169,6 +169,13 @@ public static class GenTests
         (Tiles.SkyGrass, Tiles.None, Tiles.Bush) => 'c',
         (Tiles.SkyGrass, Tiles.None, Tiles.TallGrass) => 'w',
         (Tiles.SkySilt, Tiles.None, Tiles.Fanleaf) => 'U',
+        // The Starwell's water, and what sleeps on its bottom, and what lies and grows on its shore (decision 0125).
+        (Tiles.StarWater, Tiles.None, Tiles.None) => '@',
+        (Tiles.SleepingStar, Tiles.None, Tiles.None) => '+',
+        (Tiles.StarHeart, Tiles.None, Tiles.None) => 'C',
+        (Tiles.StoneGround, Tiles.None, Tiles.Boulder) => ',',
+        (Tiles.StoneGround, Tiles.None, Tiles.Fern) => '/',
+        (Tiles.StoneGround, Tiles.None, Tiles.Pebbles) => 'a',
         // The skywell's palms stand on its sand (decision 0104).
         (Tiles.SkySilt, Tiles.None, Tiles.Greatfern) => 'W',
         // The meadow's trees (decisions 0078 and 0080).

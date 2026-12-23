@@ -205,13 +205,13 @@ public static class CommandTests
         Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
-        Check.Equal("/go start", Completed("/go st"), "And the start.");
+        Check.Equal("/go starwell, /go start", Completed("/go st"), "And the start, after the places that begin as it does.");
         Check.Equal("", Completed("/go great"), "Not the great wall, which is solid rock.");
         // The biomes are the session's plan's, from its tables (the review of milestone 12, N3).
         Check.Equal("/go earthy", string.Join(", ", Commands.Complete("/go ea", new Plan(1, TestTables.FourSectors))), "A plan of other tables completes its own biomes.");
         Check.Equal("", string.Join(", ", Commands.Complete("/go mo", new Plan(1, TestTables.FourSectors))), "And not the game's it does not have.");
         Check.Equal("/go start", string.Join(", ", Commands.Complete("/go ", null)), "A cave not made from a plan completes only the start.");
-        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find star-water, /find star-heart, /find star-heart-given, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find starwell, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
         Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");

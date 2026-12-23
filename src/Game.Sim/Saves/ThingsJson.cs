@@ -100,7 +100,7 @@ public static class ThingsJson
         mob.Strike = (strike.Number("x", 0), strike.Number("y", 0), strike.Flag("lunged", false), strike.Flag("landed", false));
         mob.Roaming = f.Flag("roaming", false);
         mob.FarFor = Math.Max(0, f.Whole("farFor", 0));
-        mob.Held = Math.Max(0, f.Number("held", 0));
+        mob.Held = f.Has("held") ? Math.Max(0, f.Number("held", 0)) : 0;
         if (f.Has("hop"))
         {
             JsonFields hop = f.Object("hop");

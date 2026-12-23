@@ -301,6 +301,12 @@ public sealed class Player : Being
 
     void Use(in PlayerInput input, int tx, int ty)
     {
+        // What is worked with a hand, whatever is in it (the mirror of the keepers' house, its chest; decision 0126): once a press.
+        if (Target != null && s.Keepers.Worked(tx, ty))
+        {
+            if (heldSince == s.TickNo && s.Keepers.Work(tx, ty)) Used(0.45, input.AimX - Body.X, input.AimY - Body.Y);
+            return;
+        }
         ItemKind held = Held.IsEmpty ? Items.Of(Items.None) : Items.Of(Held.Item);
         double dirX = input.AimX - Body.X, dirY = input.AimY - Body.Y;
 

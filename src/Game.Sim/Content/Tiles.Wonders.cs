@@ -1,5 +1,7 @@
 // The tiles of the wonders (milestone 20): the water of the Starwell (decision 0125), which is a hand deep, so that whoever comes there walks on it and rings run out from every step; the five that sleep on its
-// bottom, and its middle. Tiles.cs is the hub.
+// bottom, and its middle; and what the keepers' house has that no other place has (decision 0126). Tiles.cs is the hub.
+
+using Engine.Graphics;
 
 namespace Game.Content;
 
@@ -15,6 +17,33 @@ public static partial class Tiles
     public const ushort StarHeart = 154;
     public const ushort StarHeartGiven = 155;
 
+    // The keepers' house: the middle of the stone flower in its hall, and the same once it has opened; the court's water, the way across it under the water and out of it; the three murals, each three to five tiles broad; the mirror in the
+    // garden, whose state is how many turns it still has to go; the stones that stop the grate and the sluice; and its chest.
+    public const ushort BloomHeart = 156;
+    public const ushort BloomHeartGiven = 157;
+    public const ushort CourtWater = 158;
+    public const ushort CourtWay = 159;
+    public const ushort CourtWayDry = 160;
+    public const ushort MuralGarden = 161;
+    public const ushort MuralSun = 162;
+    public const ushort MuralCourt = 163;
+    public const ushort MuralSide = 164;
+    public const ushort SunGlass = 165;
+    public const ushort GrateLid = 166;
+    public const ushort SluiceStone = 167;
+    public const ushort HouseCoffer = 168;
+    public const ushort HouseCofferOpen = 169;
+
+    // Where a room's light runs to the hall: as the temple's channels, under a roof.
+    public const ushort HouseChannelAcross = 170;
+    public const ushort HouseChannelDown = 171;
+
+    // A mural: it shines once its room is awake, in the room's own colour (TempleView.Source).
+    static TileKind Mural(ushort id, string name, string title, Rgba light) => new()
+    {
+        Id = id, Name = name, Title = title, Layer = TileLayer.Object, Family = "stone", Blocks = true, Light = new LightKind(5, light),
+    };
+
     static TileKind[] WonderKinds() =>
     [
         new() { Id = StarWater, Name = "star-water", Title = "Star water", Layer = TileLayer.Ground, Family = "shallows" },
@@ -22,7 +51,27 @@ public static partial class Tiles
         new() { Id = WokenStar, Name = "woken-star", Title = "Star water", Layer = TileLayer.Ground, Family = "shallows" },
         new() { Id = StarHeart, Name = "star-heart", Title = "Star water", Layer = TileLayer.Ground, Family = "shallows" },
         new() { Id = StarHeartGiven, Name = "star-heart-given", Title = "Star water", Layer = TileLayer.Ground, Family = "shallows" },
+        new() { Id = BloomHeart, Name = "bloom-heart", Title = "Stone flower", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        new() { Id = BloomHeartGiven, Name = "bloom-heart-given", Title = "Stone flower", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        new() { Id = CourtWater, Name = "court-water", Title = "Water", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 5 },
+        new() { Id = CourtWay, Name = "court-way", Title = "Water", Layer = TileLayer.Ground, Family = "water", Edge = true, Rank = 5 },
+        new() { Id = CourtWayDry, Name = "court-way-dry", Title = "Stepping stones", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        Mural(MuralGarden, "mural-garden", "Mural of a garden", new Rgba(150, 236, 130)),
+        Mural(MuralSun, "mural-sun", "Mural of the sun", new Rgba(255, 206, 110)),
+        Mural(MuralCourt, "mural-court", "Mural of water", new Rgba(110, 190, 255)),
+        new() { Id = MuralSide, Name = "mural-side", Title = "Mural", Layer = TileLayer.Object, Family = "stone", Blocks = true, Unseen = true },
+        // Daylight falls on the mirror through a crack in the roof, whatever way it is turned.
+        new() { Id = SunGlass, Name = "sun-glass", Title = "Mirror", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Light = new LightKind(4.5, new Rgba(255, 244, 200)) },
+        new() { Id = GrateLid, Name = "grate-lid", Title = "Stone lid", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 260, Drops = "stone" },
+        new() { Id = SluiceStone, Name = "sluice-stone", Title = "Sluice stone", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true, Health = 260, Drops = "stone" },
+        new() { Id = HouseCoffer, Name = "house-coffer", Title = "Stone coffer", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
+        new() { Id = HouseCofferOpen, Name = "house-coffer-open", Title = "Open coffer", Layer = TileLayer.Object, Family = "stone", Blocks = true, Low = true },
+        new() { Id = HouseChannelAcross, Name = "house-channel-across", Title = "Channel", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
+        new() { Id = HouseChannelDown, Name = "house-channel-down", Title = "Channel", Layer = TileLayer.Ground, Family = "stone", Rank = 5 },
     ];
+
+    /// <summary>True for a ground of the keepers' house that is laid of the temple's slabs.</summary>
+    public static bool IsHouseFloor(ushort ground) => ground is >= BloomHeart and <= CourtWayDry or HouseChannelAcross or HouseChannelDown;
 
     /// <summary>True for the water of a Starwell, whatever lies on its bottom: walked on, and nothing is built on it.</summary>
     public static bool IsStarWater(ushort ground) => ground is >= StarWater and <= StarHeartGiven;

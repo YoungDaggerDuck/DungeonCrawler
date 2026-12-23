@@ -128,6 +128,16 @@ public static class Biomes
                     "old-paving", "old-paving-broken", "sky-grass"],
             },
         },
+        // The keepers' house (decision 0126): it is paved as the way up to the temple is, and told from it by what only it has, near enough that all of its rooms are.
+        new()
+        {
+            Name = "keepers", Title = "Keepers' house", Zone = "",
+            Felt = new()
+            {
+                Counts = [("bloom-heart", 1), ("bloom-heart-given", 1), ("mural-garden", 1), ("mural-sun", 1), ("mural-court", 1), ("sun-glass", 1), ("court-water", 1)], AtLeast = 1, Rank = 7, Over = FeltOver.Near, Reach = 8,
+                Underfoot = ["old-paving", "old-paving-broken", "house-channel-across", "house-channel-down", "sky-grass", "bloom-heart", "bloom-heart-given", "court-way-dry", "loam", "earth-ground", "stone-ground", "ash"],
+            },
+        },
         // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
         new()
         {

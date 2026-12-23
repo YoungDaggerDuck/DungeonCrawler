@@ -48,7 +48,15 @@ public static class Cues
     public const string GiftComes = "gift.comes";
     public const string GiftLands = "gift.lands";
 
+    // The keepers' house (decision 0126).
+    public const string GlassTurns = "glass.turns";
+    public const string RoomWakes = "room.wakes";
+    public const string SandRuns = "sand.runs";
+    public const string WaterSinks = "water.sinks";
+    public const string FlowerOpens = "flower.opens";
+
     public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,
-        WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands];
+        WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
+        GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens];
 }
