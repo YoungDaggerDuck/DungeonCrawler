@@ -290,7 +290,7 @@ public static partial class ObjectArt
         if (kind is Tiles.LeafTree or Tiles.Birch) design = DrawnTreeDesignAt(kind, x, y);
         else if (kind == Tiles.Boulder) design = BoulderDesignAt(x, y);
         else if (kind == Tiles.Bush) design = BushDesignAt(x, y);
-        else if (kind == Tiles.Mushrooms) design = MushroomDesignAt(x, y);
+        else if (IsFungus(kind)) design = FungusDesignAt(kind, x, y);
         else if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
         else if (designs > 1)
         {

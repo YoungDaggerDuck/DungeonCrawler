@@ -152,7 +152,7 @@ def sprout(seed=0):
 # What goes into the game, by the owner's choice (16:37): mushrooms of B and C both, B of everything else, A of the lily; roots as drawn. (label, function), and what of it gives light: a palette and the least tone.
 def mixed(kind, pale=None):
     from fungi import PALE, STALK, parasol, slender
-    return [(f"{kind}, {w}", lambda f=f, k=k: f(kind, k, PALE if kind == "teal" else STALK)) for w, f in (("slender", slender), ("broad", parasol)) for k in range(3)]
+    return [(f"{kind}, {w}, {'small' if k > 2 else 'large'}", lambda f=f, k=k: f(kind, k, PALE if kind == "teal" else STALK)) for k in (3, 4, 5, 0, 1, 2) for w, f in (("slender", slender), ("broad", parasol))]      # small ones first (the owner, 17:06: "for the most part a little smaller? The some still a bit larger"), slender and broad by turns
 
 
 CHOSEN = {
@@ -169,11 +169,11 @@ SHINES = {"AmberCaps": (CAPS["amber"], 2), "Glowcap": (CAPS["teal"], 2), "PaleLi
 def chosen(path, times=6):
     """What goes into the game, all of it, on its own ground."""
     from PIL import Image
-    g, m = grounds(); W, y = 300, 0; rows = (("Mushrooms",), ("AmberCaps", "LeafClump"), ("Pampas", "Foxtails", "SeedGrass"), ("Sedge", "Stems", "CutGrass", "CutFern", "CutReeds", "CutFanleaf"), ("CutBush", "Spawn", "Glowcap", "MossClump"), ("MossSprout", "Roots", "RootStump", "PaleLily")); im = g[:34 * 6, :W].copy(); im[34 * 4:] = m[:34 * 2, :W] * 0.85
+    g, m = grounds(); W, y = 400, 0; rows = (("Mushrooms",), ("Red",), ("AmberCaps",), ("Pampas", "Foxtails", "SeedGrass"), ("Sedge", "LeafClump", "Stems", "CutGrass", "CutFern", "CutReeds", "CutFanleaf"), ("Glowcap",), ("MossClump", "MossSprout", "Roots", "RootStump", "PaleLily", "CutBush", "Spawn")); im = np.tile(g, (2, 1, 1))[:34 * 7, :W].copy(); im[34 * 5:] = m[:34 * 2, :W] * 0.85
     for r, names in enumerate(rows):
         x = 14
         for n in names:
-            for _, f in CHOSEN[n]:
+            for _, f in (CHOSEN["Mushrooms"][12:] if n == "Red" else CHOSEN[n][:12]):
                 put(im, f(), x, 34 * r + 27)
                 for e in (x - 8, x + 8): im[34 * r + 30:34 * r + 32, e] *= 0.4
                 x += 24

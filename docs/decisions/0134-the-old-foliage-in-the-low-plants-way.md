@@ -10,7 +10,7 @@ Three looks of mushrooms and two of the rest were shown (`tools/mockups/fungi.py
 
 ## Decision
 
-- **Mushrooms are slender or broad, half and half**: pointed caps whose lip bows down in front, and wide flat ones with their gills under them. The meadow's are brown, and red where a slow field says so (`MushroomDesignAt`); amber caps and glowcaps have the same shapes in their own light.
+- **Mushrooms are slender or broad, half and half**: pointed caps whose lip bows down in front, and wide flat ones with their gills under them. **Most are small, a dozen pixels across, and one in five is large** (the owner, on seeing them in the game: "for the most part a little smaller? The some still a bit larger?"); two side by side always differ. The meadow's are brown, and red where a slow field says so (`FungusDesignAt`); amber caps and glowcaps have the same shapes in their own light.
 - Leaf clumps are a low ring of round leaves; pampas, foxtails, seed grass and sedge a loose clump with heads that lean out; the pale lily an open star; moss small fronds with lights at their tips; roots two arches.
 - What is left of a plant that is cut shows as short stalks with pale ends. Flower stems, the root stump and the moss sprout are drawn to match.
 - **They stand.** All of these are designs of `ObjectArt.Plants.cs`, drawn over the ground with a shade of their own. Those whose kind lies flat (`TileKind.Flat`: walked over, blocking nothing) still do as far as the game's rules go; `ObjectArt.Stands` says that their picture stands. So nothing of the simulation changed.

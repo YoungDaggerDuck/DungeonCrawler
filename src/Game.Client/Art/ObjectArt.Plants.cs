@@ -92,10 +92,19 @@ public static partial class ObjectArt
         return from + Hash.Below(x, y, 0xD351, many);
     }
 
-    /// <summary>The design of mushrooms at a tile: brown, or red where a slow field says so, so that a ring of them is of one colour; slender or broad by the tile.</summary>
-    public static int MushroomDesignAt(int x, int y)
+    /// <summary>True for a kind of mushrooms: the meadow's, amber caps, glowcaps.</summary>
+    static bool IsFungus(ushort kind) => kind is Tiles.Mushrooms or Tiles.AmberCaps or Tiles.Glowcap;
+
+    /// <summary>How many designs of each size a colour of mushrooms has; its table holds the small ones, then the large, slender and broad by turns.</summary>
+    const int FungusOfASize = 6;
+
+    /// <summary>
+    /// The design of mushrooms at a tile: small ones for the most part and a large one in five (the owner's word); slender or broad by a chessboard, so that two side by side always differ; and the meadow's red where a slow field says so, so that a
+    /// ring of them is of one colour.
+    /// </summary>
+    public static int FungusDesignAt(ushort kind, int x, int y)
     {
-        int half = MushroomsTable.Length / 2;
-        return (Noise.Lattice(x, y, 3, 0x5EED) < 88 ? half : 0) + Hash.Below(x, y, 0xD351, half);
+        int size = Hash.Below(x, y, 0xD352, 5) == 0 ? FungusOfASize : 0, shape = Hash.Below(x, y, 0xD351, FungusOfASize / 2) * 2 + ((x + y) & 1);
+        return (kind == Tiles.Mushrooms && Noise.Lattice(x, y, 3, 0x5EED) < 88 ? 2 * FungusOfASize : 0) + size + shape;
     }
 }

@@ -88,17 +88,17 @@ def toadstool(kind, k=0, pale=STALK):
 def slender(kind, k=0, pale=STALK):
     """B: a cluster of slender ones out of one foot, seen from well above: broad pointed caps on thin stalks that lean apart, every one of another height."""
     p = Plant(40, 44, 10); s = kind != "teal"
-    for (x, y, w, hh) in ([(4.6, 7, 6, 5), (-0.5, 11, 9, 7), (-5.0, 4, 7, 5), (4.5, 1.6, 5, 4)], [(1.5, 10.5, 9, 7), (-4.5, 6, 7, 6), (4.8, 3.4, 7, 5)], [(-2.0, 8.5, 9, 7), (4.4, 5, 7, 6), (-5.5, 1.6, 5, 4), (1.0, 1.6, 5, 4)])[k]:
+    for (x, y, w, hh) in ([(4.6, 7, 6, 5), (-0.5, 11, 9, 7), (-5.0, 4, 7, 5), (4.5, 1.6, 5, 4)], [(1.5, 10.5, 9, 7), (-4.5, 6, 7, 6), (4.8, 3.4, 7, 5)], [(-2.0, 8.5, 9, 7), (4.4, 5, 7, 6), (-5.5, 1.6, 5, 4), (1.0, 1.6, 5, 4)], [(0.5, 5.5, 6, 5), (-3.0, 2.4, 5, 4)], [(-1.0, 4.4, 6, 5), (2.8, 2.2, 5, 4), (-3.6, 1.0, 3, 3)], [(0.0, 5.0, 7, 5)])[k]:
         x0 = x * 0.55 if y > 3 else x; stalk(p, x0, 0, y + 1, 2 if w > 5 else 1, (x - x0) / max(y, 1)); bonnet(p, x, y, w, hh)
-    tufts(p, [(-6.4, 3), (6.6, 2.2)] if k == 0 else [(-5.6, 2.4), (1.2, 1.8)] if k == 1 else [(6.4, 3.0)]); return p.rim().sheet(G["leaf" if s else "teal"], pale, CAPS[kind])
+    tufts(p, [(-6.4, 3), (6.6, 2.2)] if k == 0 else [(-5.6, 2.4), (1.2, 1.8)] if k == 1 else [(6.4, 3.0)] if k == 2 else [(3.4, 2.0)] if k == 3 else [(4.6, 1.8)] if k == 4 else [(-3.0, 2.0), (3.0, 1.6)]); return p.rim().sheet(G["leaf" if s else "teal"], pale, CAPS[kind])
 
 
 def parasol(kind, k=0, pale=STALK):
     """C: broad flat ones seen well from above, a knob and streaks on each, its gills under the front of it; little ones at its foot."""
     p = Plant(40, 40, 10); s = kind != "teal"
-    for (x, y, w, hh, st) in ([(0.5, 1, 15, 8.6, 5), (-5.5, 0, 5, 3.6, 1)], [(-2.0, 2, 12, 7.0, 7), (4.0, 0, 9, 5.4, 3)], [(1.0, 2, 13, 7.6, 7), (-4.5, 0, 8, 5.0, 3), (5.5, 0, 5, 3.4, 1)])[k]:
+    for (x, y, w, hh, st) in ([(0.5, 1, 15, 8.6, 5), (-5.5, 0, 5, 3.6, 1)], [(-2.0, 2, 12, 7.0, 7), (4.0, 0, 9, 5.4, 3)], [(1.0, 2, 13, 7.6, 7), (-4.5, 0, 8, 5.0, 3), (5.5, 0, 5, 3.4, 1)], [(-0.5, 0, 9, 5.6, 3)], [(-1.5, 1, 8, 5.0, 3), (3.4, 0, 5, 3.4, 1)], [(1.4, 1, 7, 4.6, 3), (-3.2, 0, 6, 4.0, 1)])[k]:
         stalk(p, x, y, y + st + 1, 3 if w > 8 else 2); brim(p, x, y + st + hh * 0.46, w, hh, 2, knob=w > 7)
-    tufts(p, [(4.4, 3)] if k == 0 else [(-6, 3)] if k == 1 else [(-0.5, 2.4)]); return p.rim().sheet(G["leaf" if s else "teal"], pale, CAPS[kind])
+    tufts(p, [(4.4, 3)] if k == 0 else [(-6, 3)] if k == 1 else [(-0.5, 2.4)] if k == 2 else [(3.0, 2.0)] if k == 3 else [(-4.0, 2.0)] if k == 4 else [(4.2, 2.0)]); return p.rim().sheet(G["leaf" if s else "teal"], pale, CAPS[kind])
 
 
 LOOKS = {"A": toadstool, "B": slender, "C": parasol}
