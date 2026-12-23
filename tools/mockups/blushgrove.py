@@ -22,6 +22,8 @@ import lively as V  # noqa: E402
 import look_fences2 as LF  # noqa: E402
 import tearoom as R  # noqa: E402
 import teahouse as T  # noqa: E402
+import torch as TO  # noqa: E402
+import waterfall as WF  # noqa: E402
 
 F = np.float32
 POOL = ramp("#b4e2c6", "#8ed0b8", "#6bbcac", "#52a5a0", "#418e94", "#377a87", "#30697a")
@@ -49,6 +51,7 @@ SPAN = 98.0                                                                     
 POURS = tuple(np.arange(1.6, 98, 5.2))                                                  # when the bamboo tips
 CALLS = ()                                                                              # when the koi come for somebody's crumbs, and where
 SPOUT = (872, 446)
+SOURCE = (823, 107)                                                                       # where the brook falls down out of the rock (waterfall.py)
 BOAT = (866, 580)
 SOAK = (1008, 270)                                                                       # where somebody sits in the spring
 PLOPS = ()                                                                              # crumbs that fall on the pond: (when, x, y)
@@ -123,7 +126,6 @@ class Blushgrove(Place):
         for k, (x, y, _) in enumerate(trees): V.shade(img, x + 9, y + 3, 40, k, tone=(0.66, 0.66, 0.74), flat=0.58)
         V.shade(img, TREE[0] + 26, TREE[1] + 16, 128, 5, tone=(0.70, 0.68, 0.76), flat=0.46); self.stone_ = np.zeros((self.H, self.W), bool); self.slabs(img, free); self.ring(img, X, Y)
         self.shores(img, floor, X, Y)
-        xs = np.nonzero(self.brook_[int(self.top_of) // 16])[0] * 16; m = (X >= xs.min() - 4) & (X < xs.max() + 20) & (Y > self.top_of - 20) & (Y < self.top_of + 3); q = np.abs((X - (xs.min() + xs.max() + 16) / 2) / ((xs.max() - xs.min() + 24) / 2)) ** 2.6 + np.abs((Y - self.top_of - 2) / 21) ** 2.6; t = 3.4 - 2.4 * (q < 0.74) + 0.8 * (field(X, Y, 5, 7) - 0.5) - 0.5 * (np.mod(np.arctan2(Y - self.top_of - 2, X - xs.mean() - 8) * 4, 1) < 0.12); hole = m & (q < 1); img[hole] = V.pick(SLAB, t)[hole] * np.array([0.86, 0.90, 0.90]); inn = m & (q < 0.70); img[inn] = np.array([24, 30, 40]); self.mouth_ = inn
         # within: floors, rugs; what stands there; the walls, that shade it
         home.lay(img, self.room); T.laid(img, home); home.build(); self.sh |= home.shade((self.H, self.W)); self.indoors = built; bits = specks(self.xx // 2, self.yy, 81); m = self.area({(HOME[0] + i, HOME[1] + j) for (i, j) in home.floors if home.plan[j][i] in "Ds"}) & (bits < 0.05); img[m] = PETAL[1 + (bits[m] * 60).astype(int) % 3]
         busy = lambda x, y: near_home[min(self.H - 1, y), x] or near[min(self.H - 1, y - 3), x] < 16 or np.hypot((x - TREE[0]) / 78, (y - TREE[1] - 40) / 62) < 1 or any(np.hypot(x - c, y - e) < 26 for c, e in POSTS) or any(abs(x - a_) < b_ * 8 + 12 and -18 < y - c_ < 34 for a_, c_, b_ in TEA) or np.hypot((x - BELLS[0]) / 74, (y - BELLS[1]) / 48) < 1 or np.hypot((x - STALL[0]) / 60, (y - STALL[1] + 14) / 44) < 1 or abs(x - 478) < 40 and y < 390 or 60 < x < 200 and 340 < y < 460 or np.hypot((x - 270) / 60, (y - 480) / 34) < 1
@@ -208,6 +210,7 @@ class Blushgrove(Place):
         """All that stands out of doors and never moves."""
         tx, ty = TABLE; x0, y0 = tx - 64, ty - 50; q = (slice(y0, y0 + 64), slice(x0, x0 + 128)); m = T.mats(X[q], Y[q], x0, y0); u, v = X[q] - x0, Y[q] - y0; e = np.minimum(np.minimum(u, 127 - u), np.minimum(v, 63 - v)); m = np.where((e < 3)[..., None], T.pick(R.INDIGO, 3.0 + 0.8 * (np.mod(u + v, 4) < 2) - 1.0 * (v > 61)), m); sd = (slice(y0 + 2, y0 + 66), slice(x0 + 2, x0 + 131)); img[sd] *= np.array([0.60, 0.62, 0.68]); img[q] = m * 0.97
         self.stand(G.table(), tx, ty); self.boulder(img, floor)
+        for (s, a, b, line) in WF.stones(G.stone): self.stand(s, SOURCE[0] + a, SOURCE[1] + b, SOURCE[1] + line, shadow=s.cast is not None)
         for (x, y, k) in ((tx - 46, ty - 11, 0), (tx + 47, ty - 9, 2), (tx + 2, ty + 14, 1)): self.stand(R.cushion(k), x, y, cushioned=True)
         for k, (x, y) in enumerate(GATES): self.stand(G.gate(k), x, y)
         self.stand(G.shrine(0.0), *SHRINE); self.stand(G.altar(), *ALTAR)
@@ -320,7 +323,7 @@ class Blushgrove(Place):
         """
         rng = np.random.default_rng(77); put = []; laid = []
         def fits(x, y, r, close): return all(np.hypot(x - a, (y - b) * 1.25) > (r + q) * close for a, b, q, *_ in put)
-        def shut(x, y, r): return BRIDGE[0] - 6 - r < x < BRIDGE[1] + 6 + r and BRIDGE[2] - 14 < y < BRIDGE[3] + 14 or self.near[int(y), int(x)] < 9 + r or np.hypot(x - SPOUT[0] - 4, (y - SPOUT[1]) * 1.6) < 26 + r or np.hypot((x - BOAT[0]) / (40 + r), (y - BOAT[1] + 14) / 22) < 1 or any(np.hypot(x - a, (y - b) * 1.4) < 13 + r for a, b in POSTS)
+        def shut(x, y, r): return BRIDGE[0] - 6 - r < x < BRIDGE[1] + 6 + r and BRIDGE[2] - 14 < y < BRIDGE[3] + 14 or self.near[int(y), int(x)] < 9 + r or np.hypot(x - SPOUT[0] - 4, (y - SPOUT[1]) * 1.6) < 26 + r or np.hypot((x - BOAT[0]) / (40 + r), (y - BOAT[1] + 14) / 22) < 1 or any(np.hypot(x - a, (y - b) * 1.4) < 13 + r for a, b in POSTS) or np.hypot((x - SOURCE[0]) / (34 + r), (y - SOURCE[1] + 4) / (17 + r)) < 1
         def places(D, lo, hi): ys, xs = np.nonzero((D > lo) & (D < hi) & (floor | self.pool | self.bath | self.bank)); k = rng.permutation(len(xs)); return zip(xs[k].astype(float), ys[k].astype(float))
         group = lambda x, y: float(field(np.float32(x), np.float32(y), 46, 91))
         for D, lo, hi, small, large, close, gate, where in ((self.S, -6, -2, 8.4, 11.0, 2.1, 0.46, "river"), (self.S, -7, 1, 4.6, 6.8, 0.90, 0.42, "river"), (self.Q, -8, -3, 8.6, 11.6, 1.20, 0.0, "spring"), (self.Q, -9, -2, 5.0, 7.4, 0.86, 0.0, "spring")):
@@ -346,7 +349,7 @@ class Blushgrove(Place):
 
     def boulder(self, img, floor):
         """The great ones, each set into the grass it stands on."""
-        dry = floor & ~self.bath & ~self.pool & ~self.bank
+        dry = floor & ~self.bath & ~self.pool & ~self.bank & ~self.rimmed
         for (x, y, s) in self.boulders:
             o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb; o.cast, o.glow = s.cast, None; a, b = int(round(y)) - s.oy, int(round(x)) - s.ox
             for i in np.nonzero(o.on.any(0))[0]:
@@ -437,8 +440,6 @@ class Blushgrove(Place):
             for k, (x, y, r) in enumerate(((826, 508, 7), (838, 518, 5.6), (818, 520, 5), (1118, 530, 7), (1106, 540, 5), (1128, 518, 5.4), (900, 470, 5.6), (1060, 584, 6), (1072, 576, 4.6), (1040, 474, 5.6), (912, 590, 5))):
                 x, y = x + 0.8 * np.sin(t * 0.5 + k), y + 0.5 * np.sin(t * 0.7 + k); u, w = (X - x) / r, (Y - y) / (r * 0.76); d = np.hypot(u, w); an = np.arctan2(w, u); m = pool & (d < 1) & ~((np.abs(np.angle(np.exp(1j * (an - 0.7 - k)))) < 0.32) & (d > 0.15)); sh = (shifted(m, 1, 2) | shifted(m, 2, 2)) & pool & ~m; v.img[sh] *= 0.66; v.img[m] = V.pick(ramp("#2f6b46", "#46884e", "#66a656", "#8cc264", "#b2da7c"), 2.6 - 0.9 * (0.5 * u + w) - 1.0 * (d > 0.86) + 0.8 * (d > 0.72) * (w < -0.2) + 0.5 * (np.abs(np.sin(an * 4)) < 0.16))[m]
                 if k in (0, 3, 6, 8): self.lily(v, X - x - 1, Y - y + 3)
-            m = self.mouth_[v.q] & (Y > self.top_of - 9); n = field(X * 1.5, Y * 0.35 - 22 * t, 4, 6); v.img[m] = (np.where(n[..., None] > 0.55, np.array([222, 240, 238]), np.where(n[..., None] > 0.36, np.array([132, 190, 188]), np.array([74, 132, 140]))) * (1 - 0.35 * dusk))[m]
-            fall = pool & (S < 14) & (Y < self.top_of + 20); n = field(X * 1.6, Y * 0.5 - 34 * t, 4, 6); v.img[fall & (n > 0.5)] = np.array([226, 244, 240])
         else: gx = gy = np.zeros(X.shape, F)
         d = self.deck[v.q]; v.img[d] = self.wood[v.q][d]; v.glow[d] = 0; self.spring(v); lit = self.level(("boats", 0))
         for (x, y, k) in self.boats:
@@ -554,7 +555,8 @@ class Blushgrove(Place):
     def frame(self, t, view, who, dusk, w=480, high=270, sits=None, soaks=None, extra=None):
         """`view` the corner of the window, `who` (x, y, picture) of who walks, `dusk` 0 for the gold of the afternoon to 1 for the blue of the evening."""
         self.dusk = dusk; x0, y0 = view; things = []; x, y, f = who; self.feet, self.shown = [], []; lv = lambda *what: int(round(4 * self.level(what))); wk = self.wakes; sees = lambda a, b, c, d: a < x0 + w and c > x0 and b < y0 + high and d > y0
-        if f is not None: self.feet = [(x, y - 1, 6.5)]; self.shown = [(f, x, y, 0)]; things.append((y + 1, f, x, y, None, False))
+        if f is not None: self.feet = [(x, y - 1, 6.5)]; self.shown = [(f, x, y, 0)]; torch = getattr(f, "flame", None); TO.shown(things, y + 1, f, x, y) if torch else things.append((y + 1, f, x, y, None, False))
+        if sees(SOURCE[0] - 40, SOURCE[1] - 60, SOURCE[0] + 40, SOURCE[1] + 34): WF.lay(things, int(t * 12) % WF.N, *SOURCE)
         if sits: things.append((TABLE[1] - 37, sits, TABLE[0], TABLE[1] - 38, None, False))
         nt = int(round(6 * np.clip(dusk - 0.55 * wk, 0, 1))); things.append((TREE[1], self.olds[nt], *TREE, self.bloom_ if wk > 0 else None, False, 1.0, (0.66 + 0.06 * np.sin(t * 1.3)) * wk))
         if sees(HX - 20, HY - 60, HX + 356, HY + 210): self.inside(t, things, dusk)
@@ -595,7 +597,7 @@ class Blushgrove(Place):
             if q["how"] == "E": s = kept(("key", q["down"]), lambda q=q: G.key_cap(q["down"])); things.append((960, s, kx, ky + (0 if q["down"] else int(round(np.sin(t * 3.4)))), s, False, min(1.0, 1.6 * q["a"]), 1.0))
         if self.points: x_, y_, d_ = self.points; s = kept(("pointer", d_), lambda: G.pointer(d_)); things.append((970, s, x_ + d_, y_ + d_, s, False, 1.0, 1.0))
         def air(v): self.air_(v, things)
-        amb = np.array([0.30, 0.27, 0.28]) * (1 - dusk) + np.array([0.33, 0.33, 0.58]) * dusk; day = float(key(dusk, (0, 0.80), (1, 0.10))); levels = {k: self.level(w_) for k, w_ in enumerate(self.wake)}; lamps = [(x, y - 6, 4.6, WARM, 0.16 + 0.16 * dusk + 0.5 * self.who_.get("torch", 0))] if f is not None else []
+        amb = np.array([0.30, 0.27, 0.28]) * (1 - dusk) + np.array([0.33, 0.33, 0.58]) * dusk; day = float(key(dusk, (0, 0.80), (1, 0.10))); levels = {k: self.level(w_) for k, w_ in enumerate(self.wake)}; lamps = [(x, y - 6, 4.6, WARM, 0.16 + 0.16 * dusk + (0.0 if torch else 0.5 * self.who_.get("torch", 0)))] if f is not None else []; lamps += [(x + torch[0], y - 7, 5.2 + 0.12 * np.sin(t * 9.1), WARM, 0.62 + 0.035 * np.sin(t * 13.0) + 0.03 * np.sin(t * 7.3 + 1))] if f is not None and torch else []
         return self.picture(x0, y0, w, high, t, things, lamps, tuple(amb), day=day, levels=levels, paint=self.paint, air=air, bloom=0.30 + 0.14 * dusk)
 
     def beasts(self, t, things, dusk):

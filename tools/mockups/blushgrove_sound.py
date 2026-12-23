@@ -14,7 +14,7 @@ from scipy.signal import butter, fftconvolve, lfilter, sosfilt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import blushgrove as BG  # noqa: E402
-from blushgrove_film import BATHE, COME, DOWN, DRINK, END, FLAME, FOXWAY, GIVE, HAT, HEART, HUNG, INTO, LAST, LATER, LIGHTS, LIT_, OFFER, OPEN, OUT, OVER, PEARL, PICK, PICKS, POLE, ROBE, RUNG, SHOES, START, TAKE, THROW, TUNE, UP, WAKE, WHOLE, along, at_  # noqa: E402
+from blushgrove_film import BATHE, BESIDE, COME, DOWN, DRINK, END, FLAME, FOXWAY, GIVE, HAT, HEART, HUNG, INTO, LAST, LATER, LIGHTS, LIT_, OFFER, OPEN, OUT, OVER, PEARL, PICK, PICKS, POLE, ROBE, RUNG, SHOES, START, TAKE, THROW, TUNE, UP, WAKE, WHOLE, along, at_  # noqa: E402
 from gifts import HOLD  # noqa: E402
 
 R, LONG = 44100, END
@@ -77,13 +77,14 @@ def heard():
         return np.interp(t, [q[0] for q in k], [q[1] for q in k])
     def puff(q, long, a, b, loud, side=0.0, shape=2.0): n = int(R * long); m.add(band(noise(n), a, b) * np.sin(np.pi * np.arange(n) / n) ** shape, q, loud, side)
     # water, near and far; the breath of the place
-    near = through(way=0.12, tea=0.07, house=0.03, koi=1.0, bath=0.75, bells=0.12, evening=0.02, lanterns=0.16, shrine=0.08, wakes=0.20, all=0.55); w = noise(N)
+    near = through(way=0.12, tea=0.07, house=0.03, koi=1.0, source=1.0, bath=0.75, bells=0.12, evening=0.02, lanterns=0.16, shrine=0.08, wakes=0.20, all=0.55); w = noise(N)
+    m.add((band(noise(N), 300, 2600) * (0.75 + 0.25 * slow(0.09, 5)) + 0.45 * band(noise(N), 2600, 6500) * slow(0.05, 6)) * through(koi=0.05, source=1.0, bath=0.06), 0, 0.085, 0.1)        # the fall itself, a broad soft rush
     m.add((band(w, 500, 1400) * slow(0.11, 1) ** 2 + 0.6 * band(w, 1500, 3200) * slow(0.07, 2) ** 3) * near, 0, 0.075, 0.2); m.add(band(noise(N), 180, 620) * (0.3 + slow(2.3, 3)), 0, 0.020); tt = np.arange(int(R * 0.5)) / R
     for q in BG.POURS:
         if q > LONG - 3: break
         k = float(np.interp(q + 1.1, t[::4410], near[::4410])); tok = np.sin(2 * np.pi * 540 * tt) * np.exp(-26 * tt) + 0.6 * np.sin(2 * np.pi * 905 * tt) * np.exp(-40 * tt) + 0.3 * np.sin(2 * np.pi * 1490 * tt) * np.exp(-70 * tt); m.add(tok * np.minimum(1, tt / 0.001), q + 1.11, 0.16 * (0.10 + 0.70 * k), 0.15); puff(q + 0.3, 0.8, 700, 2600, 0.05 * k, 0.15, 1.0)
     # feet: one step to fourteen pixels of the way, on whatever lies there
-    for path, end, kind in ((UP, "tea", lambda x, y: "stone"), (PICK, "house", lambda x, y: "grass"), (INTO, "koi", lambda x, y: "stone" if 400 < y < 446 or y > 470 else "wood" if y <= 432 else "grass"), (OVER, "bath", lambda x, y: "wood" if y < 606 else "grass"), (DOWN, "bells", lambda x, y: "stone"), (RUNG, "evening", lambda x, y: "grass"),
+    for path, end, kind in ((UP, "tea", lambda x, y: "stone"), (PICK, "house", lambda x, y: "grass"), (INTO, "koi", lambda x, y: "stone" if 400 < y < 446 or y > 470 else "wood" if y <= 432 else "grass"), (OVER, "source", lambda x, y: "wood" if y < 606 else "grass"), (BESIDE, "bath", lambda x, y: "grass"), (DOWN, "bells", lambda x, y: "stone"), (RUNG, "evening", lambda x, y: "grass"),
                             (OUT, "lanterns", lambda x, y: "wood" if y < 432 else "stone"), (FLAME, "shrine", lambda x, y: "stone" if y > 510 or x < 420 else "grass"), (OFFER, "wakes", lambda x, y: "stone"), (COME, "all", lambda x, y: "grass")):
         gone, last, n = 0.0, np.array(path[0][1]), 0
         for q in np.arange(path[0][0], min(at_(end, -0.2), path[-2][0]), 0.02):

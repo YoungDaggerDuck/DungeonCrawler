@@ -1,5 +1,5 @@
-# The film of the Blushgrove, fifth round (the owner, 23 December 2026: "I also want the player to have to interact instead of things happening by themselves. Click E to pick up fire, click E to light alter (og click the thing itself?)", and: "The place should also be rewarding, so doing some of the quests should provide something useful"). An afternoon and an evening there; nothing happens but what the player does, with E for
-# the thing they stand before, or a click on the thing itself. What the old man thinks of; his tea, picked tile by tile and brought to him; crumbs for the koi; into the spring; the bells and what they open; a flame from his fire, and with it the lanterns, the altar and, when the fox of light has shown the last one, the old cherry. Each gives something (gifts.py): his tea the hat, the koi a pearl, the bells' chest the robe, the fox the sandals, the old cherry one more heart.
+# The film of the Blushgrove, sixth round (the owner, 23 December 2026: "I also want the player to have to interact instead of things happening by themselves. Click E to pick up fire, click E to light alter (og click the thing itself?)", and: "The place should also be rewarding, so doing some of the quests should provide something useful"). An afternoon and an evening there; nothing happens but what the player does, with E for
+# the thing they stand before, or a click on the thing itself. What the old man thinks of; his tea, picked tile by tile and brought to him; crumbs for the koi; into the spring; the bells and what they open; a flame from his fire, and with it the lanterns, the altar and, when the fox of light has shown the last one, the old cherry. Each gives something (gifts.py): his tea the hat, the koi a pearl, the bells' chest the robe, the fox the sandals, the old cherry one more heart. The sixth round: where the brook begins is a waterfall (waterfall.py), and a flame is carried in a raised hand (torch.py).
 #
 #   python3 -W ignore tools/mockups/blushgrove_film.py out-folder [film | scene name | shots when ... | stills]
 
@@ -11,10 +11,10 @@ from blushgrove import *  # noqa: E402,F403
 import blushgrove as BG  # noqa: E402
 import gifts as Q  # noqa: E402
 
-LONG = (("way", 6.6), ("tea", 6.8), ("house", 14.0), ("koi", 10.0), ("bath", 7.0), ("bells", 11.8), ("evening", 6.4), ("lanterns", 11.0), ("shrine", 14.4), ("wakes", 16.4), ("all", 7.0))
+LONG = (("way", 6.6), ("tea", 6.8), ("house", 14.0), ("koi", 10.0), ("source", 5.6), ("bath", 7.0), ("bells", 11.8), ("evening", 6.4), ("lanterns", 11.0), ("shrine", 14.4), ("wakes", 16.4), ("all", 7.0))
 START = dict(zip((n for n, _ in LONG), np.cumsum([0.0] + [d for _, d in LONG[:-1]]).tolist())); END = float(sum(d for _, d in LONG)); at_ = lambda n, u: START[n] + u
 SAY = {"way": (0.6, 6.0, "Blushgrove", "Press E, or click the thing itself"), "tea": (0.4, 6.2, "The tea garden", "Pick the young leaves. They grow back"), "house": (0.6, 9.4, "The old man's tea house", "Give him leaves, and he brews for you"), "koi": (0.6, 6.0, "The koi pond", "Throw them crumbs, and they come"),
-       "bath": (0.4, 6.4, "The hot spring", "Step in, and your hearts fill up"), "bells": (0.4, 7.8, "The bells", "Click the tune, then open what comes up"), "evening": (0.5, 5.8, "Evening", "Take a flame from his fire"), "lanterns": (0.5, 10.2, "The lanterns", "Every one is yours to light"), "shrine": (0.5, 10.0, "The altar", "Light it, and somebody shows you the last lantern"), "wakes": (0.5, 14.0, "The old cherry", "Wake it, once every lantern burns")}
+       "source": (0.4, 5.0, "The brook", "It comes out of the dark, and falls into the light"), "bath": (0.4, 6.4, "The hot spring", "Step in, and your hearts fill up"), "bells": (0.4, 7.8, "The bells", "Click the tune, then open what comes up"), "evening": (0.5, 5.8, "Evening", "Take a flame from his fire"), "lanterns": (0.5, 10.2, "The lanterns", "Every one is yours to light"), "shrine": (0.5, 10.0, "The altar", "Light it, and somebody shows you the last lantern"), "wakes": (0.5, 14.0, "The old cherry", "Wake it, once every lantern burns")}
 SAID = tuple((at_(n, a), at_(n, b), c, d) for n, (a, b, c, d) in SAY.items())
 SMALL, MID, WIDE = (240, 135), (288, 162), (480, 270)
 
@@ -41,6 +41,7 @@ UP = going([(640, 880), (628, 806), (660, 736), (680, 717)], 0.3)
 PICK = stops(at_("tea", 0.1), ([(274, 566), (268, 594), (256, 611), (246, 612)], 44, PICKS[0] + 0.35 - 1.42), ([(246, 612), (230, 612)], 34, 0.58), ([(230, 612), (214, 612)], 34, 0.58), ([(214, 612), (198, 612)], 34, 9))
 INTO = going([(272, 492), (272, 446), (273, 418), (291, 402), (300, 388), (299, 352), (292, 334), (270, 323)], at_("house", 0.3), 44)
 OVER = going([(950, 650), (960, 620), (960, 526)], at_("koi", 0.2), 50)
+BESIDE = going([(740, 125), (760, 127), (777, 134)], at_("source", 0.1), 30)
 DOWN = going([(1010, 344), (1022, 318), (1014, 302)], at_("bath", 0.2), 34)
 RUNG = going([(888, 690), (900, 724), (914, 748), (936, 750)], at_("bells", 0.2), 52)
 OUT = going([(272, 398), (272, 470)], at_("evening", 3.4), 36)
@@ -67,9 +68,17 @@ def leaping(v):
     return kept(("leap", k), lambda: V.drawn(rows, c))
 
 
-def carrying(f):
-    """Whoever carries a flame: a torch held out at the side of the figure."""
-    t = kept("torch", lambda: sprite("sprites/torch-0.*.png")); return C.onto((f, 0, 0), (t, 8, -4))
+def bearer(t, path, who, still=None):
+    """Whoever carries a flame along a path (torch.py): where they are and how they look; standing, they look the way they came, or `still`. The flame leans back from the way they go."""
+    x, y = along(t, *path); (x1, y1), (x0, y0) = along(t + 0.05, *path), along(t - 0.05, *path); dx, dy = x1 - x, y1 - y; k = int(t * 10) % 8; goes = abs(dx) + abs(dy) > 0.3
+    if goes: step = int(sum(np.hypot(b[1][0] - a[1][0], b[1][1] - a[1][1]) * max(0, min(1, (t - a[0]) / (b[0] - a[0]))) for a, b in zip(path, path[1:]) if t > a[0]) / 7) % 4
+    else:
+        step, ago = None, 0.05
+        while ago < 60 and abs(x0 - x) + abs(y0 - y) < 0.3 and t - ago > path[0][0]: x0, y0 = along(t - ago, *path); ago += 0.1
+        dx, dy = x - x0, y - y0
+    way = "side" if abs(dx) > abs(dy) * 0.8 else "back" if dy <= 0 else "front"
+    if not goes and still: way = still
+    lean = (-2.4 if way == "side" else 0.0) if goes else 0.0; west_ = way == "side" and dx < 0; return x, y, kept(("bears", who, way, step, k, lean, west_), lambda: TO.turned(TO.bearing(who, way, step, k, lean)) if west_ else TO.bearing(who, way, step, k, lean))
 
 
 def sitting(f):
@@ -180,6 +189,8 @@ def shot(p, t):
                 if 0 < v_ < 1: things.append((900, s, x - 5 + (a - x + 5) * v_, y - 14 + (b - y + 14) * v_ - 13 * np.sin(np.pi * v_), None, False))
                 elif 1 <= v_ and u < THROW + 1.7: things.append((b - 40, s, a, b, None, False))
         im = p.frame(t, at(size, 924 if near else 960, 522 if near else 534), (x, y, f), 0.05, *size, extra=extra)
+    if n == "source":
+        size = SMALL; p.walk = BESIDE; who = Q.DRESSED[1]; x, y, f = walker(t, BESIDE, who=who); f = pose("side", who) if t > BESIDE[-2][0] else f; im = p.frame(t, at(size, 816, 106), (x, y, f), 0.05, *size)
     if n == "bath":
         size = MID; p.walk = DOWN; who_ = Q.DRESSED[1]; x, y, f = walker(t, DOWN, who=who_); f = pose("back", who_) if t > DOWN[-2][0] else f; acts(p, u, [(BATHE, "spring", "E")]); v_ = (u - BATHE - 0.08) / 0.55; who = (x, y, f); soaks = None
         if 0 < v_ < 1: x1, y1 = x + (SOAK[0] - x) * v_, y + (SOAK[1] - y) * v_; who = (x1, y1, None); hop = pose("back", who_)
@@ -194,15 +205,15 @@ def shot(p, t):
             if u > q: p.ringing[b_] = float(np.exp(-1.5 * (u - q)))
         p.sparks = [(BELLS[0] + 4 * j, BELLS[1] - 6, T0 + OPEN + 0.15 + 0.16 * j, (255, 224, 140)) for j in (-1, 0, 1)]; p.force = {("post", 13): 1.0, ("post", 14): 1.0}; im = p.frame(t, at(size, BELLS[0], BELLS[1] - 17), (x, y, f), 0.60, *size, extra=lambda things: Q.gift(things, t, u - ROBE, "Blossom robe", (BELLS[0], BELLS[1] - 1), x, y))
     if n == "evening":
-        size = MID; up = u > TAKE + 0.35; p.walk = OUT if up else [(0, (272, 393))]; who = Q.DRESSED[2]; x, y, f = walker(t, OUT, who=who); f = carrying(f if u > 3.2 else pose("back", who)) if up else sitting(pose("back", who)); y = y if up else 393; dark(p); d = np.hypot(x - DOOR[0], (y - DOOR[1] + 2)); acts(p, u, [(TAKE, "hearth", "E")])
+        size = MID; up = u > TAKE + 0.35; p.walk = OUT if up else [(0, (272, 393))]; who = Q.DRESSED[2]; x, y, f = bearer(t, OUT, who, "back") if up else (*along(t, *OUT), sitting(pose("back", who))); y = y if up else 393; dark(p); d = np.hypot(x - DOOR[0], (y - DOOR[1] + 2)); acts(p, u, [(TAKE, "hearth", "E")])
         p.sparks = [(HX + 176, HY + 112, T0 + TAKE + 0.05, (255, 190, 90)), (x + 8, y - 14, T0 + TAKE + 0.38, (255, 200, 110))]; p.who_ = dict(keeper="sit", torch=0.6 * float(up), cloth=float(np.clip(1.7 - d / 18, 0, 1)) if up else 0.0); im = p.frame(t, at(size, 268, key(u, (0, 336.0), (TAKE + 0.6, 340.0), (5.6, 402.0))), (x, y, f), 0.86, *size)
     if n == "lanterns":
-        p.walk = FLAME; x, y, f = walker(t, FLAME, who=Q.DRESSED[2]); dark(p); acts(p, u, sorted([(q, "lantern %d" % j, how) for j, (q, how) in LIGHTS.items()] + [(POLE, "pole 0", "E"), (HUNG, "paper 1", "E")]))
+        p.walk = FLAME; x, y, f = bearer(t, FLAME, Q.DRESSED[2]); dark(p); acts(p, u, sorted([(q, "lantern %d" % j, how) for j, (q, how) in LIGHTS.items()] + [(POLE, "pole 0", "E"), (HUNG, "paper 1", "E")]))
         for j, (q, how) in LIGHTS.items(): p.force[("post", j)] = on(q + 0.04, 0.22)
         p.force[("string", 3)], p.force[("string", 4)], p.from_east = on(POLE + 0.05, 1.1), on(POLE + 0.05, 1.3), (3,); p.force[("hung", 0)] = on(HUNG + 0.05, 0.7); p.sparks = [(*POSTS[j], T0 + q + 0.05, (255, 206, 120)) for j, (q, _) in LIGHTS.items()]; p.sparks = [(a, b - 26, c, d) for a, b, c, d in p.sparks] + [(POLES[0][0], POLES[0][1] - 46, T0 + POLE + 0.05, (255, 206, 120))]
-        p.who_ = dict(torch=1.0, keeper="sit"); f = carrying(f); cx = key(u, (0.4, 300.0), (3.6, 400.0), (8.0, 640.0)); cy = key(u, (0.4, 480.0), (3.6, 510.0), (6.6, 556.0), (8.6, 474.0)); im = p.frame(t, at(size, cx, cy), (x, y, f), float(key(u, (0, 0.86), (5.0, 1.0))))
+        p.who_ = dict(torch=1.0, keeper="sit"); cx = key(u, (0.4, 300.0), (3.6, 400.0), (8.0, 640.0)); cy = key(u, (0.4, 480.0), (3.6, 510.0), (6.6, 556.0), (8.6, 474.0)); im = p.frame(t, at(size, cx, cy), (x, y, f), float(key(u, (0, 0.86), (5.0, 1.0))))
     if n == "shrine":
-        size = MID; p.walk = OFFER; who = Q.dressed(u - SHOES, 2); x, y, f = walker(t, OFFER, who=who); still_ = np.hypot(*(np.subtract(along(t + 0.05, *OFFER), along(t, *OFFER)))) < 0.3; f = pose("back", who) if still_ else f; f = carrying(f) if u < SHOES + 0.4 else kept("cheer 3", lambda: Q.cheer(Q.DRESSED[2])) if u < SHOES + Q.HOLD + 0.12 else pose("front", who); acts(p, u, [(LIT_, "altar", "E"), (LAST, "lantern 17", "E")])
+        size = MID; p.walk = OFFER; who = Q.dressed(u - SHOES, 2); x, y, f = walker(t, OFFER, who=who); still_ = np.hypot(*(np.subtract(along(t + 0.05, *OFFER), along(t, *OFFER)))) < 0.3; f = bearer(t, OFFER, Q.DRESSED[2], "back")[2] if u < SHOES + 0.4 else kept("cheer 3", lambda: Q.cheer(Q.DRESSED[2])) if u < SHOES + Q.HOLD + 0.12 else pose("front", who); acts(p, u, [(LIT_, "altar", "E"), (LAST, "lantern 17", "E")])
         p.force = {("post", j): 1.0 for j in range(len(POSTS))}; p.force.update({("post", 17): on(LAST + 0.04, 0.22), ("altar", 0): on(LIT_ + 0.05, 0.3), ("glass", 0): 1.0, ("lamp", 0): 1.0}); p.sparks = [(ALTAR[0], ALTAR[1] - 22, T0 + LIT_ + 0.05, (255, 206, 120)), (POSTS[17][0], POSTS[17][1] - 26, T0 + LAST + 0.05, (255, 206, 120))]
         (Ta, A_), (Tb, B_) = FOXWAY; fx, fy = along(t, *FOXWAY); goes = Ta < t < Tb; form = float(ease((u - LIT_ - 0.55) / 1.0)); n_ = int(np.hypot(B_[0] - A_[0], B_[1] - A_[1]) / 9); p.prints = [(A_[0] + (B_[0] - A_[0]) * (k + 0.5) / n_ - 3, A_[1] + (B_[1] - A_[1]) * (k + 0.5) / n_ - (0 if k % 2 else 3), Ta + (Tb - Ta) * (k + 0.5) / n_) for k in range(n_)]
         def extra(things):

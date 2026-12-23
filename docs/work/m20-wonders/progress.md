@@ -130,4 +130,11 @@ Still **a mock-up**, but for the old armour's pictures, which are in the game (0
 For comparison: the moss set is 2, 4 and 3. Nothing in the game gives hearts back yet, so the spring, the tea and the set would be the first.
 - **The film** shows each being given and put on, 111 seconds.
 
-Built in the game it needs, besides what the table of the third round says: worn things on the figure; a set's bonus; hearts that come back, and more than ten of them; a pull on drops; speed and Glow by gear; a drink. Open still, the owner's: whether to build it now; whether Hazel stays.
+Built in the game it needs, besides what the table of the third round says: worn things on the figure; a set's bonus; hearts that come back, and more than ten of them; a pull on drops; speed and Glow by gear; a drink. Open still, the owner's: whether Hazel stays.
+
+**Sixth round, 23:47**: "This is so fucking good! My only issue is the look when the player holds the torch that can be improved. And the river source the watercomes from/initial waterfall can look better! Besides that it is perfect!!" With that it is approved whole, and goes into the game.
+
+- **The torch** (`torch.py`): the arm raised, the sleeve hanging from it, the hand closed about the stick; a flame of eight drawn frames, that leans back from the way one goes; its light on whoever carries it, in three soft steps, and round them on the ground.
+- **Where the brook begins** (`waterfall.py`): water comes out of the dark on top of the rock in a channel one looks down into, goes over the edge between great stones, falls the height of the wall in strands, parted by a stone, and breaks white at the foot. A loop of sixteen frames, twelve a second.
+
+Pictures: `docs/shots/m20/blushgrove-torch.png`, `blushgrove-source.png`. Film of the four scenes that changed: `blushgrove_film.py out scene source` (and `evening`, `lanterns`, `shrine`).
