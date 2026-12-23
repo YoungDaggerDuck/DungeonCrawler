@@ -15,10 +15,14 @@ All eight kinds are drawn again, in seven rounds (`tools/mockups/greenery.py`):
 - **What stands of a plant is a tile wide**, its rim included; the tips of its leaves may pass the edge by two pixels a side. Only its shade may go further.
 - **Tall grass is a dark bundle of stalks, half a tile across, that opens**: a blade hooks over at each side at half its height, more above, and the tips part at the top, brightest of all.
 - **A fern's side fronds arch and their leaflets hang**; one frond stands, with leaflets to both sides.
-- **A bush is a ball of small whole leaves**, light on top and dark all round each, laid as a sunflower's seeds are so that they never fall into rows.
+- **A bush is a ball of small whole leaves**, light on top and a step of shade round each, never a dark line (the owner, 15:22: "a little less internal contrast"), laid as a sunflower's seeds are so that they never fall into rows.
 - **A low clump** is a few thick leaves every way out of one foot, with air between their tips.
 
 The plants, their shapes and their colours are ours; only the proportions were learnt.
+
+## Open
+
+The owner asked to see them without the dark rim, "closer to e.g., our flowers". `greenery.py` draws both: `PLANT_EDGE=soft` gives each leaf an edge a step deeper than itself (with no edge at all, `none`, a fern is lost in the grass). Which one stays is the owner's to say; the game has the rim until then.
 
 ## Consequences
 

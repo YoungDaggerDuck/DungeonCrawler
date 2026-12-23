@@ -38,6 +38,9 @@ WHITE = ramp("#7484a0", "#9aa9c0", "#c0cbda", "#dfe6ec", "#f4f6f4", "#ffffff", "
 SUN = ramp("#a05a1c", "#cc8426", "#eeae36", "#fbd052", "#ffe884", "#fff6bc", "#ffffff")
 
 
+EDGE = os.environ.get("PLANT_EDGE", "rim")  # how a plant ends (the owner, 23 December: "show me a version without harsh outlines? Closer to e.g., our flowers"): "rim", its deepest tone all round it; "none", as a flower does, by its own light and shade; "soft", a rim a step deeper than each leaf it goes round
+
+
 def smooth(a, b, x): x = np.clip((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x)
 
 
@@ -93,11 +96,28 @@ class Plant:
 
     def rim(self):
         """Its own deepest tone all round it, in the colour of what it goes round; a tone lighter where it looks up to the light."""
+        if EDGE != "rim": return self.bare() if EDGE == "none" else self.selfcoloured()
         o = grow(self.on) & ~self.on; H, W = o.shape; self.t[o] = 0; self.pal[o] = 0
         for a, b in np.argwhere(o):
             for dy, dx in ((-1, 0), (0, -1), (0, 1), (1, 0)):
                 if 0 <= a + dy < H and 0 <= b + dx < W and self.on[a + dy, b + dx]: self.pal[a, b] = max(self.pal[a, b], self.pal[a + dy, b + dx])
             if a + 1 < H and self.on[a + 1, b] and not (b > 0 and self.on[a, b - 1]): self.t[a, b] = 0.55
+        self.on |= o; return self
+
+    def settle(self):
+        """With no dark round it a plant stands off the grass by its body alone: its greens a little deeper, its darkest gaps less so."""
+        g = self.pal == 0; self.t[g] = np.where(self.t[g] < 2.2, 1.0 + 0.5 * self.t[g], self.t[g] - 0.35)
+
+    def bare(self):
+        """No rim: what of its edge looks down or to the right is a tone deeper, what looks up to the light is as it was."""
+        self.settle(); on = self.on; low = np.zeros_like(on); low[:-1] |= ~on[1:]; low[:, :-1] |= ~on[:, 1:]; up = np.zeros_like(on); up[1:] |= ~on[:-1]; up[:, 1:] |= ~on[:, :-1]; e = on & low & ~up; self.t[e] = np.maximum(1.0, self.t[e] - 1.0); return self
+
+    def selfcoloured(self):
+        """A rim of each leaf's own colour, a step or two deeper than the leaf; none on the side of the light but a step."""
+        self.settle(); o = grow(self.on) & ~self.on; H, W = o.shape; was, t, pal = self.on.copy(), self.t.copy(), self.pal.copy()
+        for a, b in np.argwhere(o):
+            near = [(t[a + dy, b + dx], pal[a + dy, b + dx], 1.0 if (dy, dx) in ((1, 0), (0, 1)) else 2.0) for dy, dx in ((-1, 0), (0, -1), (0, 1), (1, 0)) if 0 <= a + dy < H and 0 <= b + dx < W and was[a + dy, b + dx]]
+            self.t[a, b] = max(1.0, min(3.0, min(v - q for v, _, q in near))); self.pal[a, b] = max(n for _, n, _ in near)
         self.on |= o; return self
 
     def sheet(self, *pals, cast=0.36):
@@ -166,19 +186,19 @@ SPRIG = {  # one leaf of a bush: where it points
 
 def bush(seed=0, pal="leaf", fruit=False, bloom=None, wide=1.0):
     """
-    A bush, a tile across: a ball of small leaves, each a whole little shape with its light on top and dark all round it, laid as the seeds of a sunflower are, so that they never fall into rows; those of its edge point out of it.
+    A bush, a tile across: a ball of small leaves, each a whole little shape with its with its light on top and a step of shade round it, never a dark line (the owner: "a little less internal contrast"), laid as the seeds of a sunflower are, so that they never fall into rows; those of its edge point out of it.
     """
-    p = Plant(44, 44, 8); cx, cy = 0.0, 8.6; ball = ((p.X / (7.0 * wide)) ** 2 + ((p.Y - cy) / 7.2) ** 2 < 1) | ((np.abs(p.X) < 3.6) & (p.Y > 0.4) & (p.Y < 5)); p.lay(ball, np.where(p.Y < 4, 0.5, 1.0).astype(np.float32)); leaves = []
+    p = Plant(44, 44, 8); cx, cy = 0.0, 8.6; ball = ((p.X / (7.0 * wide)) ** 2 + ((p.Y - cy) / 7.2) ** 2 < 1) | ((np.abs(p.X) < 3.8) & (p.Y > 0.4) & (p.Y < 5)); p.lay(ball, np.where(p.Y < 3, 1.0, 1.8).astype(np.float32)); leaves = []
     for k in range(20):
         r = 7.6 * np.sqrt((k + 0.55) / 20); a = k * 2.39996 + 6.28 * h(1, 2, seed); x, y = r * np.cos(a) * wide, r * np.sin(a) * 0.98; leaves.append((x + 0.7 * (h(k, 1, seed) - 0.5), y + cy + 0.7 * (h(k, 2, seed) - 0.5), r))
     for k, (x, y, r) in enumerate(sorted(leaves, key=lambda q: -q[2])):
-        if y < 2.0: continue
+        if y < 1.2: continue
         d = np.degrees(np.arctan2(y - cy, x)) % 360; name = "f" if r < 3.4 else "u" if 65 < d < 115 else "ur" if 25 < d <= 65 else "ul" if 115 <= d < 155 else "l" if 155 <= d < 235 else "r" if d <= 25 or d > 305 else "f"; rows = SPRIG[name]
         light = 0.09 * (y - cy) - 0.07 * x + 0.4 * (h(k, 5, seed) - 0.5) - 0.9 * smooth(5.5, 2.5, y) if y < 5.5 else 0.09 * (y - cy) - 0.07 * x + 0.4 * (h(k, 5, seed) - 0.5); M, T = np.zeros_like(p.on), np.zeros_like(p.t); a0, b0 = int(round(p.oy - y - len(rows) / 2)), int(round(p.ox + x - len(rows[0]) / 2))
         for b, row in enumerate(rows):
             for a, c in enumerate(row):
-                if c != ".": M[a0 + b, b0 + a] = True; T[a0 + b, b0 + a] = min(5.3, dict(b=5.0, l=3.9, m=2.6)[c] + light)
-        p.lay(M, T, 0, 1.0, True)
+                if c != ".": M[a0 + b, b0 + a] = True; T[a0 + b, b0 + a] = min(5.0, dict(b=4.75, l=3.85, m=2.95)[c] + light)
+        p.lay(M & (p.Y > 0.4 + 0.5 * (np.abs(p.X) > 3.8)), T, 0, 1.8, True)
     spots = [(-3.4, 12.6), (2.4, 13.4), (-5.4, 8.2), (5.0, 9.0), (0.0, 9.4), (-2.4, 4.8), (3.0, 4.8)]
     for k, (x, y) in enumerate(spots):
         x, y = x * wide + 1.6 * (h(k, 40, seed) - 0.5), y + 1.6 * (h(k, 41, seed) - 0.5)
