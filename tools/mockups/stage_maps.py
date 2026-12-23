@@ -1,0 +1,169 @@
+# Writes the maps of the places of milestone 20 to stages/*.layers (docs/art/view.md, "How it is done in a mock-up"): the ground, a blank line, what stands, and on what its floor lies.
+# A cave's edge is a field, so it wanders as the game's own do; what is built is laid over it by the tile.
+#
+#   python3 -I tools/mockups/stage_maps.py [name ...]     then   tools/check.sh --plain StageShots
+
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from brush import field  # noqa: E402
+from kit import h  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class Map:
+    def __init__(self, w, high, rock="e", floor="."):
+        self.w, self.h, self.rock, self.floor = w, high, rock, floor
+        self.g = [[rock] * w for _ in range(high)]
+        self.t = [["."] * w for _ in range(high)]
+
+    def cave(self, cx, cy, rx, ry, seed=0, rough=0.55, size=5.0, letter=None):
+        for y in range(1, self.h - 1):
+            for x in range(1, self.w - 1):
+                n = float(field(np.array(x + 40.0 + seed * 17), np.array(y + 40.0 + seed * 7), size, seed)) - 0.5
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + n * 2 * rough: self.g[y][x] = letter or self.floor
+        return self
+
+    def box(self, x0, y0, x1, y1, letter):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1): self.g[y][x] = letter
+        return self
+
+    def room(self, x0, y0, x1, y1):
+        """A floor from (x0, y0) to (x1, y1), and walls round it where there is no floor yet."""
+        for y in range(y0 - 1, y1 + 2):
+            for x in range(x0 - 1, x1 + 2):
+                inside = x0 <= x <= x1 and y0 <= y <= y1
+                if inside: self.g[y][x] = "x"
+                elif self.g[y][x] != "x": self.g[y][x] = "w"
+        return self
+
+    def smooth(self, times=2):
+        """Rock a tile thin, or a bay a tile wide, reads as a slip: a tile goes the way of most round it."""
+        for _ in range(times):
+            old = [r[:] for r in self.g]
+            for y in range(1, self.h - 1):
+                for x in range(1, self.w - 1):
+                    if old[y][x] not in (self.rock, self.floor): continue
+                    n = sum(old[y + j][x + i] == self.rock for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)
+                    self.g[y][x] = self.rock if n >= 5 else self.floor if n <= 3 else old[y][x]
+        return self
+
+    def put(self, letter, *places):
+        for x, y in places: self.t[y][x] = letter
+        return self
+
+    def strew(self, letters, share, seed, on=None, clear=()):
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.g[y][x] in (on or self.floor) and self.t[y][x] == "." and h(x, y, seed) < share and all(np.hypot(x - a, y - b) > r for a, b, r in clear):
+                    self.t[y][x] = letters[int(h(x, y, seed + 1) * len(letters))]
+        return self
+
+    def write(self, name, under):
+        with open(os.path.join(HERE, "stages", name + ".layers"), "w") as f:
+            f.write("\n".join("".join(r) for r in self.g) + "\n\n" + "\n".join("".join(r) for r in self.t) + "\nunder " + under + "\n")
+
+
+def keepers():
+    """The keepers' house: a round hall with the wayfinder in its floor, a garden to the west, a room of the sun to the east that has come down, and to the north the water court."""
+    m = Map(47, 37)
+    m.cave(23, 20, 21.5, 15.5, 3, 0.34)
+    m.cave(23, 31, 9, 5.5, 5, 0.3)
+    m.smooth(3)
+    m.room(18, 14, 28, 22).room(6, 14, 13, 21).room(33, 14, 40, 21).room(17, 4, 29, 10)
+    for (x, y) in ((18, 14), (28, 14), (18, 22), (28, 22)): m.g[y][x] = "w"
+    m.box(14, 17, 17, 19, "x").box(29, 17, 32, 19, "x").box(22, 11, 24, 13, "x")
+    m.box(14, 16, 17, 16, "w").box(14, 20, 17, 20, "w").box(29, 16, 32, 16, "w").box(29, 20, 32, 20, "w").box(21, 11, 21, 13, "w").box(25, 11, 25, 13, "w")
+    m.box(22, 23, 24, 23, "x")                                                          # the door
+    for y in range(24, 33):
+        for x in range(22, 25): m.g[y][x] = "x" if h(x, y, 5) > (y - 24) * 0.085 else "."
+    # what has come down: the sun room's far corner, a stretch of the garden's wall, the hall by the door
+    for (x, y) in ((41, 17), (41, 18), (41, 19), (41, 20), (41, 21), (41, 22), (40, 22), (39, 22), (38, 22), (37, 22), (5, 13), (6, 13), (5, 14), (5, 15), (19, 23), (20, 23)):
+        if m.g[y][x] == "w": m.g[y][x] = "v"
+    # beds of the garden and drifts of sand are laid by the mock-up
+    m.strew("4435", 0.05, 9)
+    m.write("keepers", ".")
+
+
+def disc(m, cx, cy, rx, ry, letter, seed=0, rough=0.0, size=4.0, on=None):
+    for y in range(1, m.h - 1):
+        for x in range(1, m.w - 1):
+            n = (float(field(np.array(x + 90.0 + seed * 13), np.array(y + 30.0 + seed * 5), size, seed + 40)) - 0.5) * 2 * rough
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1 + n and (on is None or m.g[y][x] in on): m.g[y][x] = letter
+    return m
+
+
+def starwell():
+    """A round cavern and a sheet of water in it, wide and shallow, so black and so still that the lights of its roof lie in it."""
+    m = Map(46, 34, "#", ",").cave(23, 16, 19, 13, 2, 0.22).cave(23, 28, 5, 5, 4, 0.2).smooth(3)
+    disc(m, 23, 15.4, 14.6, 9.0, "~", 3, 0.16, on=",")
+    m.strew("4o4", 0.05, 3)
+    m.write("starwell", ",")
+
+
+def geode():
+    m = Map(42, 32, "%", ";").cave(21, 14, 16, 11, 6, 0.24).cave(21, 26, 4.5, 5, 2, 0.2).smooth(3)
+    m.strew("4", 0.04, 5)
+    m.write("geode", ";")
+
+
+def grove():
+    m = Map(48, 36, "k", "j").cave(24, 16, 20, 14, 7, 0.18).cave(24, 31, 4, 5, 2, 0.2).smooth(3)
+    disc(m, 24, 16, 17.6, 11.6, "^", 5, 0.12, on="j")
+    disc(m, 17, 20, 4, 2.6, "*", 6, 0.3, on="^"); disc(m, 33, 12, 4.4, 2.4, "*", 8, 0.3, on="^")
+    disc(m, 24, 14.6, 5.4, 3.2, "&", 9, 0.12, on="^*")
+    for k, a in enumerate(np.linspace(0, 2 * np.pi, 15, endpoint=False)):
+        r = 0.86 + 0.10 * (h(k, 1, 8) - 0.5)
+        x, y = int(round(24 + 15.4 * r * np.cos(a + 0.2))), int(round(16.6 + 10.2 * r * np.sin(a + 0.2)))
+        if m.g[y][x] in "^*" and not (21 < x < 27 and y > 20): m.t[y][x] = "B" if k % 3 != 1 else "T"
+    for (x, y) in ((14, 13), (33, 17), (17, 9), (31, 22)):
+        if m.t[y][x] == "." and m.g[y][x] in "^*": m.t[y][x] = "B"
+    m.strew("wwswo", 0.045, 12, on="^", clear=((24, 14.6, 6.4), (24, 22, 2)))
+    m.write("grove", "^")
+
+
+def hollow():
+    """Loam with the cave's own grass over most of it, in patches as the game lays them, thicker with plants toward its walls."""
+    m = Map(48, 34, "k", "j").cave(24, 16, 20, 12.5, 11, 0.22).cave(24, 28, 4.5, 5, 2, 0.2).smooth(3)
+    for y in range(m.h):
+        for x in range(m.w):
+            n = float(field(np.array(x + 10.0), np.array(y * 1.25 + 20.0), 4.2, 34)) * 0.7 + 0.3 * float(field(np.array(x + 70.0), np.array(y + 5.0), 2.4, 35))
+            if m.g[y][x] == "j" and n + 0.12 * (np.hypot(x - 24, (y - 16) * 1.4) > 9) - 0.10 * (y > 25) > 0.47: m.g[y][x] = '"'
+    for _ in range(3):                                                              # a patch a tile thin is a slip
+        old = [r[:] for r in m.g]
+        for y in range(1, m.h - 1):
+            for x in range(1, m.w - 1):
+                if old[y][x] not in 'j"': continue
+                near = [old[y + j][x + i] for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
+                if near.count(old[y][x]) < 4 and near.count("k") < 4: m.g[y][x] = "j" if old[y][x] == '"' else '"'
+    seen = set()
+    for y in range(m.h):                                                              # and one of a few tiles reads as a mark somebody made
+        for x in range(m.w):
+            if m.g[y][x] != "j" or (x, y) in seen: continue
+            lot, todo = [], [(x, y)]; seen.add((x, y))
+            while todo:
+                a, b = todo.pop(); lot.append((a, b))
+                for c, d in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):
+                    if m.g[d][c] == "j" and (c, d) not in seen: seen.add((c, d)); todo.append((c, d))
+            if len(lot) < 10:
+                for a, b in lot: m.g[b][a] = '"'
+    m.strew("f1f2F3g5", 0.17, 15, on='"', clear=((24, 16, 7.5), (24, 24, 3)))
+    m.strew("345", 0.05, 16, clear=((24, 16, 7.5), (24, 24, 3)))
+    m.write("hollow", "j")
+
+
+def ember():
+    m = Map(46, 32, "b", "h").cave(23, 15, 19.5, 12, 13, 0.2).cave(8, 24, 6, 5, 2, 0.2).smooth(3)
+    disc(m, 24, 14, 15.0, 9.4, "x", 14, 0.16, 6.0, on="h")
+    m.box(27, 10, 33, 12, "h").box(28, 9, 32, 13, "h")
+    m.strew("4", 0.05, 4)
+    m.write("ember", "h")
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or ["keepers", "starwell", "geode", "grove", "hollow", "ember"]: globals()[name]()

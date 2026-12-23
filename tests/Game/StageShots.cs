@@ -57,7 +57,7 @@ public static class StageShots
     public static void ThingsMockUpsStandAmong()
     {
         var art = new ArtLibrary();
-        foreach ((string name, ushort kind, int designs) in new[] { ("glowcap", Tiles.Glowcap, 4), ("torch", Tiles.Torch, 1), ("fern", Tiles.Fern, 3), ("boulder", Tiles.Boulder, 4), ("workbench", Tiles.Workbench, 1) })
+        foreach ((string name, ushort kind, int designs) in new[] { ("glowcap", Tiles.Glowcap, 4), ("torch", Tiles.Torch, 1), ("fern", Tiles.Fern, 3), ("boulder", Tiles.Boulder, 4), ("workbench", Tiles.Workbench, 1), ("amber", Tiles.AmberCaps, 4), ("mushrooms", Tiles.Mushrooms, 3), ("bush", Tiles.Bush, 3), ("tallgrass", Tiles.TallGrass, 3), ("fanleaf", Tiles.Fanleaf, 2), ("bloodthorn", Tiles.MagentaFlowers, 3), ("dewbud", Tiles.PeachFlowers, 3), ("lotus", Tiles.BlueSpikes, 3), ("veilorchid", Tiles.PinkFlowers, 3), ("nightshade", Tiles.VioletFlowers, 3), ("starbloom", Tiles.WhiteFlowers, 3), ("sunburst", Tiles.Flowers, 3) })
             for (int i = 0; i < designs; i++)
             {
                 Picture picture = art.Object(kind, ObjectArt.PictureAt(kind, i * 3, i * 7, 0));
@@ -72,7 +72,7 @@ public static class StageShots
     {
         ['T'] = Tiles.LeafTree, ['B'] = Tiles.Birch, ['Y'] = Tiles.YoungTree, ['s'] = Tiles.Flowers, ['w'] = Tiles.WhiteFlowers, ['p'] = Tiles.PinkFlowers, ['v'] = Tiles.VioletFlowers,
         ['m'] = Tiles.MagentaFlowers, ['c'] = Tiles.PeachFlowers, ['b'] = Tiles.BlueSpikes, ['R'] = Tiles.Boulder, ['o'] = Tiles.Pebbles, ['g'] = Tiles.Glowcap, ['L'] = Tiles.LogShortWest,
-        ['l'] = Tiles.LogShortEast, ['u'] = Tiles.TreeStump, ['f'] = Tiles.Fern, ['t'] = Tiles.Torch, ['q'] = Tiles.LilyPads,
+        ['l'] = Tiles.LogShortEast, ['u'] = Tiles.TreeStump, ['f'] = Tiles.Fern, ['t'] = Tiles.Torch, ['q'] = Tiles.LilyPads, ['1'] = Tiles.TallGrass, ['2'] = Tiles.Bush, ['3'] = Tiles.LeafClump, ['4'] = Tiles.LooseStones, ['5'] = Tiles.Mushrooms, ['6'] = Tiles.Sedge, ['7'] = Tiles.Greatfern, ['8'] = Tiles.BlossomTree, ['9'] = Tiles.AmberCaps, ['F'] = Tiles.Fanleaf,
     };
 
     /// <summary>
@@ -92,6 +92,9 @@ public static class StageShots
             string[] lines = File.ReadAllLines(file);
             int gap = Array.IndexOf(lines, "");
             string[] ground = lines[..gap], things = lines[(gap + 1)..];
+            // A place in a cave says at its end what its floor and its walls lie on: `under j`, for loam. Else it is under the sky, on grass.
+            char bed = '^';
+            if (things.Length > 0 && things.FirstOrDefault(l => l.StartsWith("under ", StringComparison.Ordinal)) is { } said) (bed, things) = (said[6], [.. things.Where(l => l != said)]);
             int wide = ground[0].Length, high = ground.Length;
             const int past = 8;
             World Made(Func<char, char> letter, bool built)
@@ -110,7 +113,7 @@ public static class StageShots
                 return world;
             }
 
-            World lapped = Made(c => c is 'x' or 'v' ? ',' : c is 'w' or '*' or 'Z' ? '^' : c, built: true);
+            World lapped = Made(c => c is 'x' or 'v' ? ',' : c is 'w' or '*' or 'Z' ? bed : c, built: true);
             PixelCanvas picture = Overview.Paint(lapped, art, 0, 0, wide, high);
             int n = 0;
             for (int y = 0; y < things.Length; y++)
@@ -137,7 +140,7 @@ public static class StageShots
             for (int y = -past; y < high + past; y++)
                 for (int x = -past; x < wide + past; x++) bare.SetTile(TileLayer.Ground, x, y, Tiles.SkyEarth);
             Repo.SaveShot($"stages/{name}/earth.png", Overview.Paint(bare, art, 0, 0, wide, high));
-            World day = Made(c => c is 'x' or 'v' or 'w' or '*' or 'Z' ? '^' : c, built: true);
+            World day = Made(c => c is 'x' or 'v' or 'w' or '*' or 'Z' ? bed : c, built: true);
             foreach ((string what, Rgba tone) in new[] { ("light", new Rgba(128, 128, 128)), ("rays", new Rgba(0, 0, 0)) })
             {
                 var flat = new PixelCanvas(picture.Width, picture.Height);

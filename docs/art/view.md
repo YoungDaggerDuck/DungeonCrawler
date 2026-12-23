@@ -89,3 +89,16 @@ found, and what was done:
 - the broken post of an arch had a blank top: it shows the rough heart of the stone, as a broken wall does;
 - one ruin in twenty had a single way in: the weakest two tiles of a wall now fall;
 - a chest hidden behind an arch: rule 10.
+
+## Fire, giant caps, and how bright a place may be
+
+*23 December 2026. The owner, watching the wonders being drawn: "Started out amazing, art slowly becoming worse! Be strict with yourself, iterate, and perfect the artstyle in line with our game".* The first lake of
+fire was noise from edge to edge and the first giant caps were shiny balls in three sweet colours. What put them right, and holds for whatever comes next:
+
+- **Begin from the game's own nearest thing.** Fire is painted as the pond is (a bank with a face, a line where it meets the surface, a flat body, short glints a pixel high), a giant cap as the small mushroom and the
+  glowcap are (few flat tones, light side and dark side parted by a clean line). What the game has already (its grass, ferns, bushes, flowers, slabs) is used and not drawn again.
+- **A thing that glows is itself dark.** The ground round it is what is bright. A cap's light comes from under it and falls on its stalk and the grass; its top has four dark tones and some paler spots.
+- **Hardly anything on a screen is bright**: of our references under 7 % of a screen is over 200 of 255, and what is lit lies in the middle, 36 to 90. Measure it; a place over 10 % is glaring. Haze round lights
+  (bloom) stays under a third of what first looks good.
+- **Large flat shapes of several sizes, no grain**: plates of one size read as paving, one tone cut by a field's contour reads as marble. What drifts goes by whole pixels and keeps its shape.
+- **Put it beside a reference and beside the game before showing it**, each time, and not only the first of a set.
