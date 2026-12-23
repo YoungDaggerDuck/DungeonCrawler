@@ -7,6 +7,13 @@ The lead's log. The brief is `brief.md`; decisions 0120 to 0122 hold the choices
 Built, played through by script and filmed in the real window; pull request 22 (a draft), its checks green on Linux and Windows; the films are with the owner (23 December). Next, unless they say otherwise: the
 ruins to this standard, with the torn map in them that points to a temple.
 
+## With the owner now (23 December, 06:57: "This is amazing!")
+
+- Asked for and done: no lotus in the basin (nor the pads beside it), no young tree in the fallen wing (generation 121), the game's own grass tile on top of the stone.
+- Asked for: five versions of the stone "a little more detailed", with Core Keeper's bosses to learn from. `tools/mockups/stone_versions.py`, set in the hall by `look_stone.py`
+  (`docs/shots/m19/stones-by-day.png`, `stones-in-the-dark.png`): carved, overgrown, crystal, horned, gatehouse. Only how such bosses are built was taken (an outline that breaks the square, one thing that shines, two or
+  three materials, detail in clusters), nothing of how any looks. They pick; then its faces, its hands and its freed self are drawn for the pick and exported.
+
 ## Done
 
 - **Pots** (`tools/mockups/masonry.py`): five shapes seen from high up, a dark mouth with an inner wall and a rim of thickness, one lying on its side; sent to the owner first.

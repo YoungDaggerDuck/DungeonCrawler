@@ -79,13 +79,11 @@ public static partial class Structures
             // ---- the glade's own, all of them the game's ----
             new() { Letter = 'N', Object = "leaf-tree" },
             new() { Letter = 'B', Object = "birch" },
-            new() { Letter = 'Y', Object = "young-tree" },
             new() { Letter = 'X', Object = "flowers" },
             new() { Letter = 'M', Object = "flowers-white" },
             new() { Letter = 'R', Object = "boulder" },
             new() { Letter = 'E', Object = "pebbles" },
             new() { Letter = 'Z', Object = "tree-stump" },
-            new() { Letter = 'Q', Object = "lily-pads" },
             new() { Letter = '{', Object = "log-short-west" },
             new() { Letter = '}', Object = "log-short-east" },
         ],

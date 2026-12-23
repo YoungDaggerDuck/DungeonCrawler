@@ -513,7 +513,7 @@ files that show them. A new pattern is written into it in the same pull request.
   (`Gen/Letters.cs`), which structures are written in too, with upper-case letters relative to the biome they are
   laid in (`W S G P L C`), `+` a door, `@` where `/go` stands the player and `?` the cave; a new fixed letter goes
   there, after a grep shows no test map uses it as a mark.
-- **Generation is version 120** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0093, 0095, 0120): the first area with its roots and
+- **Generation is version 121** (decisions 0037, 0046, 0047, 0049, 0052 to 0054, 0062, 0070, 0080, 0081, 0084, 0085, 0087, 0088 to 0093, 0095, 0120): the first area with its roots and
   loose stones from the rock beside them, a glade under the sky, a pond and two shrines, placed by cost in the order of
   the table (a broad place may find no room; a glade stood in every first area of 200 seeds measured) and joined to its passages, and two gates at
   its edge, sealed with rimstone, whose ways out cut the band into the ring; a band of rimstone to 116 tiles; a ring to 320 of mossdeep (mossrock
@@ -549,7 +549,8 @@ files that show them. A new pattern is written into it in the same pull request.
   first plot is planned, and a plot that has one lays it before anything else; `plan.Landmarks.Everywhere()` lists them. Ground that is
   one picture over several tiles (`TileKind.Across`, `Down`: the star, the basin) has its part as its state; an object with
   `Unseen` is a part of a thing drawn from another tile. Which slab lies where on the temple's floor is the tile's place alone (`TerrainPainter.Slabs.cs`).
-  Its pictures (`TempleDrawings.g.cs`, `SlabDesigns.g.cs`) are written by `tools/mockups/export_temple.py` from the mock-up; change them there. A test
+  Its pictures (`TempleDrawings.g.cs`, `SlabDesigns.g.cs`) are written by `tools/mockups/export_temple.py` from the mock-up; change them there. The grass on the
+  waking stone is the game's own grass tile (`waking_stone.lawn`), never one drawn for it. A test
   that wants the temple alone calls `TempleTests.Alone()`; in the game, `/go temple`.
 - **Moss draws back from fire** (decision 0121): `moss-carpet` is a layer over a floor, as boards are, whose state is how far it has grown and how far it would
   (`Content/Moss.cs`: ask `Moss.Now`, `Moss.Kept`). `Sim/Overgrowth.cs` moves it every 6 ticks round the player. Only `TileKind.Fire` drives it back (a torch, a fire lamp), never light.

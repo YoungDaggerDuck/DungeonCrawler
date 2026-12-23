@@ -11,10 +11,11 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
 
 from brush import Canvas, field, shifted  # noqa: E402
-from kit import Sheet  # noqa: E402
-from glade import AMBER, FLAME, GLOW, LAV, REPO, Glade, block, sign, turf  # noqa: E402
+from kit import Sheet, h, ramp  # noqa: E402
+from glade import AMBER, FLAME, GLOW, LAV, REPO, Glade, block, sign  # noqa: E402
 from overgrowth import MOSS, cushions  # noqa: E402
 from simple_bosses import DARK, PALE, Pose, ease, eye, mix, onto, trimmed  # noqa: E402,F401
 
@@ -25,6 +26,39 @@ def flower():
     """One of the game's own white flowers."""
     found = sorted(glob.glob(os.path.join(REPO, "build", "shots", "stages", "*", "thing-*.5.17.png")))
     return Glade.sprite(found[0], 5, 17) if found else None
+
+
+LAWN = ramp("#123a1c", "#2c6a24", "#5a8c26", "#88a82c", "#98b937", "#a9c93f", "#bdda49", "#d4f05b")         # the owner's grass tile: its five tones, and the dark of its blades
+
+
+@functools.lru_cache(maxsize=1)
+def lawn_tile():
+    """The game's own grass, sixteen by sixteen, as tones of LAWN: the tile most common in a field of it, as the game painted it."""
+    a = np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", "sanctuary", "grass.png")).convert("RGB")).astype(np.int32)[8:]
+    seen = {}
+    for y in range(0, a.shape[0] - 15, 16):
+        for x in range(0, a.shape[1] - 15, 16):
+            q = a[y:y + 16, x:x + 16]; seen.setdefault(q.tobytes(), [0, q])[0] += 1
+    q = max(seen.values(), key=lambda v: v[0])[1]
+    return np.abs(q[:, :, None] - np.array(LAWN)[None, None]).sum(3).argmin(2)
+
+
+def lawn(c, top, seed=0, hang=5):
+    """The game's own grass over the top of a stone, its tile unbroken from edge to edge; and its blades hanging over the front, dark at their ends, with their shade under them."""
+    if not top.any(): return
+    tile, k = lawn_tile(), c.of(LAWN)
+    X, Y = c.x.astype(int), c.y.astype(int)
+    tone = tile[Y % 16, X % 16]
+    c.tone[top], c.ramp[top], c.shine[top] = tone[top], k, False
+    for x in range(c.W):
+        col = np.nonzero(top[:, x])[0]
+        if len(col) == 0: continue
+        low, n = col[-1], 1 + int(h(x // 2, seed, 5) * hang * 0.8) + (x % 2)
+        for d in range(1, n + 3):
+            y = low + d
+            if y >= c.H or c.ramp[y, x] < 0 or c.ramp[y, x] == k: break
+            if d <= n: c.tone[y, x], c.ramp[y, x], c.shine[y, x] = (max(2, tone[y, x] - 1.4) if d < n - 1 else 2 if d < n else 1), k, False
+            else: c.tone[y, x] -= 1.7 if d == n + 1 else 0.9
 
 
 def moss_shut(c, y0, grown, x0=-46, x1=46, seed=5):
@@ -90,10 +124,9 @@ def stone(p, size=(130, 130), origin=(65, 108)):
     bare = ((c.x + 27) + (c.y - y + 66) * 0.9 < 9 + 2.4 * np.sin(c.x * 0.9)) | ((27 - c.x) + (y - 30 - c.y) * 1.1 < 8 + 2.0 * np.sin(c.y * 1.1))
     bare = bare & top
     stood = c.ramp.copy()
-    turf(c, top & ~bare, 3, hang=6)
+    lawn(c, top & ~bare, 3)
     green = (c.ramp != stood) & top
-    c.tone[green & (c.x > 22)] -= 0.9; c.tone[green & (c.y > y - 34)] -= 0.8; c.tone[green & (c.y < y - 64)] += 0.6
-    lip = green & (shifted(bare, 1, 0) | shifted(bare, 0, 1) | shifted(bare, -1, 0) | shifted(bare, 0, -1)); c.tone[lip] = 2.2
+    lip = green & (shifted(bare, 1, 0) | shifted(bare, 0, 1) | shifted(bare, -1, 0) | shifted(bare, 0, -1)); c.tone[lip] = 2
     c.tone[bare & shifted(green, 1, 0)] -= 1.2; c.tone[bare & shifted(green, 0, 1)] -= 1.2
     f = flower()
     if f is not None: onto(c, f, -13, y - 41)
