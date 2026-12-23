@@ -366,7 +366,7 @@ public static class WorldRendererTests
         var art = new ArtLibrary();
         World world = Grove();
         var view = new View(12 * TS, 10 * TS, 1, 0, 0);
-        using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false };
+        using var worldRenderer = new WorldRenderer(world, renderer, art) { Lit = false, CrownsThin = false };
         PixelCanvas alone = Render(renderer, worldRenderer, view);
         world.SetTile(TileLayer.Object, 5, 6, Tiles.None);
         PixelCanvas bare = Render(renderer, worldRenderer, view);
@@ -378,10 +378,13 @@ public static class WorldRendererTests
         Repo.SaveShot("places/tree-behind.png", Pixels.Enlarged(withBehind, 4));
         Repo.SaveShot("places/tree-before.png", Pixels.Enlarged(withBefore, 4));
         int crown = 0, hidden = 0, covered = 0;
+        // (What stands of it: its shade and the petals round its foot lie on the ground, under a figure.)
+        Picture stands = art.Object(Tiles.BlossomTree, ObjectArt.PictureAt(Tiles.BlossomTree, 5, 6, 0));
         for (int y = 0; y < view.Height; y++)
             for (int x = 0; x < view.Width; x++)
             {
-                bool tree = alone.GetPacked(x, y) != bare.GetPacked(x, y);
+                int u = x - (5 * TS + TS / 2 - stands.OriginX), v = y - (7 * TS - stands.OriginY);
+                bool tree = u >= 0 && v >= 0 && u < stands.Width && v < stands.Height && stands.Colour.GetPixel(u, v).A > 0 && alone.GetPacked(x, y) != bare.GetPacked(x, y);
                 if (!tree) continue;
                 crown++;
                 if (withBehind.GetPacked(x, y) == alone.GetPacked(x, y)) hidden++;
@@ -531,17 +534,17 @@ public static class WorldRendererTests
         bool apart = false;
         for (double clock = 0; clock < 8; clock += 0.1)
         {
-            int one = WorldRenderer.ObjectFrame(Tiles.BlossomTree, 5, 6, clock), next = WorldRenderer.ObjectFrame(Tiles.BlossomTree, 6, 6, clock);
+            int one = WorldRenderer.ObjectFrame(Tiles.YoungTree, 5, 6, clock), next = WorldRenderer.ObjectFrame(Tiles.YoungTree, 6, 6, clock);
             frames.Add(one % ObjectArt.SwayFrames);
             apart |= one % ObjectArt.SwayFrames != next % ObjectArt.SwayFrames;
-            Check.Equal(ObjectArt.PictureAt(Tiles.BlossomTree, 5, 6, 1), WorldRenderer.ObjectFrame(Tiles.BlossomTree, 5, 6, clock, sway: false), "A crown held still shows its middle frame.");
+            Check.Equal(ObjectArt.PictureAt(Tiles.YoungTree, 5, 6, 1), WorldRenderer.ObjectFrame(Tiles.YoungTree, 5, 6, clock, sway: false), "A crown held still shows its middle frame.");
         }
         Check.Equal(3, frames.Count, "A crown shows all three of its frames as the clock goes on.");
         Check.That(apart, "Two trees side by side sway out of step.");
 
         // Every frame of every design: the same trunk under its crown, the crown a pixel across from frame to frame.
-        // (The meadow's broadleaf and birch and the skywell's palms are the owner's own and stand still: decisions 0090, 0103.)
-        ushort[] thatSway = [Tiles.BlossomTree];
+        // (The meadow's broadleaf and birch and the skywell's palms are the owner's own and stand still, and so does the cherry: decisions 0090, 0103, 0135.)
+        ushort[] thatSway = [Tiles.YoungTree];
         int sheetWide = 4 + thatSway.Sum(k => ObjectArt.Designs(k) * (ObjectArt.Paint(k, 0).Width + 4));
         int rowHigh = thatSway.Max(k => ObjectArt.Paint(k, 0).Height) + 4;
         var sheet = new PixelCanvas(sheetWide, rowHigh * (ObjectArt.SwayFrames + 1) + 4);
@@ -566,8 +569,7 @@ public static class WorldRendererTests
                 column += middle.Width + 4;
             }
         }
-        for (int d = 0; d < ObjectArt.TreeDesigns; d++)
-            sheet.DrawImage(ObjectArt.Paint(Tiles.BareTree, d).Colour, 4 + d * (ObjectArt.TreeWidth + 4), 4 + ObjectArt.SwayFrames * rowHigh + rowHigh - 4 - ObjectArt.TreeHeight);
+        Check.That(!ObjectArt.Sways(Tiles.BlossomTree) && ObjectArt.Designs(Tiles.BlossomTree) == ObjectArt.Designs(Tiles.BareTree), "A cherry stands still, and has a bare tree of its own for each of its designs.");
         Repo.SaveShot("places/trees.png", Pixels.Enlarged(sheet, 3));
 
         // What stands in a meadow and at a skywell's water, each design, beside a figure and the reeds, on grass.

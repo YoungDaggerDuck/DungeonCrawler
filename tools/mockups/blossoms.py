@@ -107,7 +107,7 @@ class Tree:
         s = Sheet(W, H, self.ox, self.oy); P = np.stack([crown, bark, LEAF, HEART, second if second is not None else crown]).astype(np.float32); s.on[:] = on; s.rgb[:] = P[self.pal, np.clip(np.round(self.t), 0, 6).astype(int)]; cols = np.nonzero(self.leafy.any(0))[0]; r = (cols.max() - cols.min()) / 2 * 0.86 * reach; mid = (cols.max() + cols.min()) / 2 - self.ox
         a = np.arctan2(self.Y * 2.2, self.X - mid); rag = 1 + 0.09 * np.sin(a * 11 + self.seed) + 0.07 * np.sin(a * 19 + 2) + 0.05 * np.sin(a * 5); q = np.hypot((self.X - mid) / r, (self.Y - 1.0) / (r * 0.46)); s.cast = q < rag; s.deep = q < 0.62 * rag; s.petals = []
         for k in range(petals): b, c = 6.283 * h(k, 5, self.seed), np.sqrt(h(k, 6, self.seed)) * 1.25; s.petals.append((mid + np.cos(b) * c * r, np.sin(b) * c * r * 0.5 + 1, (fall if fall is not None else crown)[3 + int(3 * h(k, 7, self.seed))], h(k, 8, self.seed) < 0.4))
-        s.lit = self.leafy & (self.t > 3.4); return s
+        s.lit = self.leafy & (self.t > 3.4); s.pal = self.pal.copy(); return s
 
 
 def put(im, s, x, y, tone=(0.52, 0.66, 0.60)):
@@ -176,7 +176,42 @@ def ours(seed=1, crown=None, bare=False, flowered=9):
     return s
 
 
-CHERRY = ramp("#331820", "#54272f", "#743a3c", "#96534a", "#ba7860", "#d9a07e", "#f0c8a4")       # a cherry's bark: redder than the meadow tree's, and banded across
+CHERRY = ramp("#45232d", "#5a2b33", "#743a3c", "#96534a", "#ba7860", "#d9a07e", "#f0c8a4")       # a cherry's bark: redder than the meadow tree's, and banded across
+
+
+def unrimmed(rows, lights, tones, leafy):
+    """
+    The owner's crown without its dark rim: where its edge looks up or to a side, the darkest leaf takes the tone of the lightest beside it that is no rim. Moved a pixel, the rim lay inside the crown as stray dark pixels (the owner, 17:44: "fix some of those random very dark pixel jitters"). The dark underside stays.
+    """
+    dark = [k for k, v in tones.items() if v == lights[0]]; H, W = len(rows), len(rows[0]); g = [list(r) for r in rows]; get = lambda j, i: g[j][i] if 0 <= j < H and 0 <= i < W else "."; low = max(j for j in range(H) if any(leafy(c) for c in g[j]))
+    for _ in range(3):
+        was = [r[:] for r in g]
+        for j in range(H):
+            for i in range(W):
+                if was[j][i] not in dark or j > low - 19: continue
+                if not any(not leafy(was[j + b][i + a]) if 0 <= j + b < H and 0 <= i + a < W else True for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)): continue
+                by = [was[j + b][i + a] for a in (-1, 0, 1) for b in (-1, 0, 1) if 0 <= j + b < H and 0 <= i + a < W and leafy(was[j + b][i + a]) and was[j + b][i + a] not in dark]
+                if by: g[j][i] = sorted(by, key=lambda c: tones[c])[len(by) // 2]
+    return ["".join(r) for r in g]
+
+
+def mend(p):
+    """
+    Where moving the clumps apart left a bare spot of one tone between them (the owner, 17:50, of the left of C), a few leaves as everywhere else: a step lighter towards the light, a step deeper low down, running out from the crown's middle. And a dark pixel or two alone among
+    lighter ones, up in the crown, takes the tone of those round it.
+    """
+    tone = lambda: np.where(p.leafy, np.clip(np.round(p.t), 0, 6), -1).astype(int); near = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
+    for _ in range(3):
+        g = tone(); dark = p.leafy & (g <= 1) & (p.Y > 24.5) & ((p.X < 4) | (p.Y > 36)); n = sum((np.roll(dark, d, (0, 1))).astype(int) for d in near)
+        for y, x in np.argwhere(dark & (n <= 3)): by = sorted(p.t[y + a, x + b] for a, b in near if p.leafy[y + a, x + b] and g[y + a, x + b] > 1); p.t[y, x] = by[len(by) // 3] if by else p.t[y, x]
+    spot = np.exp(-(((p.X + 17.5) / 4.6) ** 2 + ((p.Y - 35.5) / 5.0) ** 2)); low_ = p.leafy & (p.t < 3.2); p.t[low_] += (1.15 * spot)[low_]                                       # the spot is a small clump of its own: light on its upper left, as every other has
+    laid = []
+    for k in range(60):
+        g = tone(); here = (g == 2) | (g == 3) & (spot > 0.25); flat = p.leafy & here & (p.Y > 26) & (p.X < 4)
+        for d in near: flat &= np.roll(g, d, (0, 1)) == g
+        at = [(y, x) for y, x in np.argwhere(flat) if all(abs(y - a) + abs(x - b) > 2 for a, b in laid)]
+        if not at: break
+        y, x = at[int(h(k, 3, p.seed + 40) * len(at))]; laid.append((y, x)); X, Y = x - p.ox + 0.5, p.oy - y - 0.5; way = np.arctan2(Y - 36 - 5, X - 2); lift = (1.25, 1.0, 2.0, 1.1, -0.9)[len(laid) % 5]; p.leaf(X, Y, way, 3 if k % 3 else 2, g[y, x] + lift, 0)
 
 
 FEET = {  # a cherry's foot, tones by number: toes that go into the ground each at its own place, air between them
@@ -211,15 +246,21 @@ def cherry(seed=1, trunk="A", crown=None, bare=False, flowered=9):
         for k, (x, y) in enumerate(((-18, 35), (18, 33), (-1, 45), (-11, 40), (12, 39), (-22, 30), (21, 29), (6, 42), (-8, 32), (9, 31), (-15, 29), (0, 36))): p.dot(x, y, 4.2 + (k % 3) * 0.8, 0); p.dot(x + 1, y + (k % 2), 3.2, 0)
         return p.finish(PINK if crown is None else crown, bark=CHERRY, petals=16, edge=0.35)
     # the crown: read from the owner's, a pixel or two aside by where it is
-    at = np.full((p.H, p.W), "."); 
+    rows = unrimmed(rows, lights, tones, leafy); at = np.full((p.H, p.W), ".")
     for y in range(p.H):
         for x in range(p.W):
-            X, Y = x - p.ox + 0.5, p.oy - y - 0.5; dx = 0.9 * np.exp(-((X + 12) ** 2 + (Y - 40) ** 2) / 70) + 0.8 * np.sin(Y * 0.9) * (X < -14) * (Y > 34) - 1.4 * np.exp(-((X - 13) ** 2 + (Y - 46) ** 2) / 90) + 1.2 * np.exp(-((X - 18) ** 2 + (Y - 30) ** 2) / 70) - 1.2 * np.exp(-((X + 19) ** 2 + (Y - 27) ** 2) / 70); dy = -1.3 * np.exp(-((X - 1) ** 2 + (Y - 50) ** 2) / 60) + 1.2 * np.exp(-((X - 1) ** 2 + (Y - 24) ** 2) / 80) + 0.9 * np.exp(-((X + 16) ** 2 + (Y - 36) ** 2) / 60)
+            X, Y = x - p.ox + 0.5, p.oy - y - 0.5; near = lambda a, b, r: np.exp(-((X - a) ** 2 + (Y - b) ** 2) / r)
+            if trunk != "C": dx = 0.9 * np.exp(-((X + 12) ** 2 + (Y - 40) ** 2) / 70) + 0.8 * np.sin(Y * 0.9) * (X < -14) * (Y > 34) - 1.4 * np.exp(-((X - 13) ** 2 + (Y - 46) ** 2) / 90) + 1.2 * np.exp(-((X - 18) ** 2 + (Y - 30) ** 2) / 70) - 1.2 * np.exp(-((X + 19) ** 2 + (Y - 27) ** 2) / 70); dy = -1.3 * np.exp(-((X - 1) ** 2 + (Y - 50) ** 2) / 60) + 1.2 * np.exp(-((X - 1) ** 2 + (Y - 24) ** 2) / 80) + 0.9 * np.exp(-((X + 16) ** 2 + (Y - 36) ** 2) / 60)
+            else:                                                                            # C: the clumps go where its boughs do: the top leans over to the right and rises there, the upper left comes down, and the left one hangs low and out on its own bough
+                over_ = smooth(27, 42, Y); dx = -3.4 * over_ + 2.6 * near(-19, 29, 110) - 1.4 * near(20, 38, 90) + 0.8 * np.sin(Y * 0.9) * (X < -12) * (Y > 40); dy = 5.4 * near(-19, 29, 120) + 3.4 * near(-13, 49, 130) - 2.4 * near(12, 54, 150) + 1.6 * near(3, 25, 60) - 1.4 * near(19, 32, 80)
             i, j = int(np.floor(X + dx)) + foot, high - int(np.floor(Y + dy))
-            if 0 <= i < W and 0 <= j < H and leafy(rows[j][i]) and Y > tall + (0, 1, 0, 2, 1, 0, 1)[x % 7] + 0.012 * X * X: at[y, x] = rows[j][i]
+            if 0 <= i < W and 0 <= j < H and leafy(rows[j][i]) and Y > tall + (0, 1, 0, 2, 1, 0, 1)[x % 7] + (0.012 * X * X if trunk != "C" else 0.02 * max(0, X - 3) ** 2 + 0.5 * (X < -3)): at[y, x] = rows[j][i]
     for y, x in np.argwhere(at != "."): k = lights.index(tones[at[y, x]]) / (len(lights) - 1); p.on[y, x] = True; p.leafy[y, x] = True; p.pal[y, x] = 0; p.t[y, x] = 0.6 + 4.4 * k + 0.6 * np.clip((p.oy - y) / H, 0, 1) - 0.3
     for _ in range(2):                                                                                               # no hole and no single pixel left by the nudging
         n = sum(np.roll(p.leafy, d, (0, 1)).astype(int) for d in ((1, 0), (-1, 0), (0, 1), (0, -1))); hole = ~p.leafy & (n >= 3); p.leafy |= hole; p.on |= hole; p.pal[hole] = 0; p.t[hole] = 2.4; lone = p.leafy & (n == 0); p.leafy &= ~lone; p.on &= ~lone
+    if trunk == "C": mend(p)
+    for _ in range(3):                                                                                               # the end of a bough that shows as a dark pixel or two beside the leaves
+        bark = p.on & ~p.leafy; n = sum(np.roll(bark, (a, b), (0, 1)).astype(int) for a in (-1, 0, 1) for b in (-1, 0, 1)) - bark; end = bark & (n <= 2) & (p.Y > 16); p.on &= ~end
     on, lit = p.on, p.leafy
     for dy, dx, least in ((-1, 0, 3.3), (0, -1, 3.0), (0, 1, 1.9), (1, 0, 1.7)): e = lit & ~np.roll(on, (-dy, -dx), (0, 1)); p.t[e] = np.maximum(p.t[e], least)
     flowers(p, flowered, 20, 58); return p.finish(PINK if crown is None else crown, bark=CHERRY, petals=30, edge=0.35)
@@ -341,15 +382,16 @@ def scene(path, which, t=4.9, times=4):
     V.group = grouped; p = F.Forest(); V.strew(p.img, ~p.water_, V.LEAVES[0] + V.LEAVES[1] + V.LEAVES[2], 260, 31, 9); p.day = (p.day * 0.34 + np.array([0.74, 0.69, 0.68], np.float32)).astype(np.float32); F.save(p.frame(t), path, times)
 
 
-def trunks(path, times=6):
-    """The owner's choice as it was, beside three trunks of its own; the first as a sheet of four."""
-    from PIL import Image, ImageDraw, ImageFont
+CHOSEN = ((1, "A"), (3, "C"), (5, "A"), (7, "C"))        # what goes into the game: the two trees, each in flower two ways
+
+
+def trunks(path, times=8):
+    """The owner's two: A, and C with a crown of its own."""
+    from PIL import Image
     from wonderkit import REPO
-    g = np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", "forest", "ground.png")).convert("RGB")).astype(np.float32)[100:184, 100:412].copy()
-    for k, s in enumerate((ours(1), cherry(1, "A"), cherry(1, "B"), cherry(1, "C"))): put(g, s, 39 + 78 * k, 76)
-    out = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).resize((g.shape[1] * times, g.shape[0] * times), 0); d = ImageDraw.Draw(out); t = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 28)
-    for k, name in enumerate(("Before", "A  one bend", "B  two stems", "C  leaning")): d.text((78 * k * times + 14, 10), name, font=t, fill=(255, 255, 255), stroke_width=4, stroke_fill=(30, 40, 24))
-    out.save(path)
+    g = np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", "forest", "ground.png")).convert("RGB")).astype(np.float32)[100:178, 100:260].copy()
+    for k, t in enumerate("AC"): put(g, cherry(CHOSEN[k][0], t), 40 + 80 * k, 70)
+    Image.fromarray(np.clip(g, 0, 255).astype(np.uint8)).resize((g.shape[1] * times, g.shape[0] * times), 0).save(path)
 
 
 if __name__ == "__main__": (scene(sys.argv[1], [int(k) for k in sys.argv[3].split(",")], float(sys.argv[4]) if len(sys.argv) > 4 else 4.9) if sys.argv[2:3] == ["scene"] else trunks(sys.argv[1]) if sys.argv[2:3] == ["trunks"] else board(sys.argv[1]))

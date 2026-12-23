@@ -158,7 +158,7 @@ public static partial class ObjectArt
         Tiles.StoneChips => StoneChips(),
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => Flowers(kind, design),
         Tiles.BlueSpikes => BlueSpikes(design),
-        Tiles.BlossomTree => BlossomTree(design, frame),
+        Tiles.BlossomTree => BlossomTree(design),
         Tiles.BareTree => BareTree(design),
         Tiles.Greatfern => DrawnPalm(design),
         Tiles.LeafTree => DrawnLeafTree(design),
@@ -219,8 +219,7 @@ public static partial class ObjectArt
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree
-        or Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
+    public static bool Sways(ushort kind) => kind is Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch

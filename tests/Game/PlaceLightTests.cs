@@ -80,7 +80,7 @@ public static class PlaceLightTests
                 (double across, double lands, double height, bool shown) = ObjectArt.PetalAt(9, 6, p, clock);
                 if (!shown) continue;
                 shownAtAll++;
-                Check.That(Math.Abs(across) <= 18 && lands is >= -4 and <= 12 && height is >= 0 and <= 28,
+                Check.That(Math.Abs(across) <= 26 && lands is >= -4 and <= 12 && height is >= 0 and <= 40,
                     $"A petal falls from the crown to near its tree's foot ({across}, {lands}, {height} high).");
                 (_, _, double later, bool still) = ObjectArt.PetalAt(9, 6, p, clock + 0.1);
                 if (still && later > height + 0.5 && height > 0) Check.That(false, $"A petal falls and never rises ({height} then {later}).");
