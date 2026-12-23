@@ -1,4 +1,4 @@
-// The low plants (decision 0132, the owner's asking of 23 December 2026; ObjectArt.cs is the hub): ferns, tall grass and dry grass, broad leaves, bushes, reeds, and for the desert agaves and dwarf palms.
+// The low plants (decisions 0132 and 0133, the owner's asking of 23 December 2026; ObjectArt.cs is the hub): ferns, tall grass and dry grass, broad leaves, bushes, reeds, and for the desert agaves and dwarf palms.
 //
 // They are painted as the owner's tree and palm are: each stands on one small foot and fans up and out from it, in a few large leaves, light along their upper middle, with a rim of its own deepest tone all round. tools/mockups/greenery.py
 // draws them; export_plants.py writes them into ObjectArt.Plants.g.cs, with the shade under each. A plant grows a little north of its tile's south edge, and its leaves reach over the tiles beside it.

@@ -458,15 +458,15 @@ public static class MeadowArtTests
         // At two picture pixels to an art pixel: a cut bush within its tile. What lies flat is painted with the ground and must stay in its own tile.
         (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] standing =
         [
-            // The low plants (decisions 0127 and 0132), with the shade under them: their leaves reach over the tiles beside them, a tile either way at the most.
-            (Tiles.Bush, ObjectArt.Designs(Tiles.Bush), 26, 44, 22, 36),
-            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 24, 44, 20, 40),
-            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 20, 44, 20, 36),
-            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 20, 44, 18, 36),
-            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 26, 44, 20, 34),
-            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 24, 44, 28, 46),
-            (Tiles.Agave, ObjectArt.Designs(Tiles.Agave), 26, 44, 24, 54),
-            (Tiles.DwarfPalm, ObjectArt.Designs(Tiles.DwarfPalm), 28, 44, 24, 40),
+            // The low plants (decisions 0132 and 0133), with the shade under them. What stands of each is held to its tile below.
+            (Tiles.Bush, ObjectArt.Designs(Tiles.Bush), 18, 26, 18, 26),
+            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 18, 27, 18, 30),
+            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 16, 26, 15, 28),
+            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 16, 26, 15, 28),
+            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 18, 26, 17, 26),
+            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 18, 26, 28, 40),
+            (Tiles.Agave, ObjectArt.Designs(Tiles.Agave), 17, 26, 19, 40),
+            (Tiles.DwarfPalm, ObjectArt.Designs(Tiles.DwarfPalm), 19, 28, 19, 30),
             (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
         ];
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in standing)
@@ -500,6 +500,30 @@ public static class MeadowArtTests
                     Rgba c = picture.Colour.GetPixel(at % picture.Width, at / picture.Width);
                     Check.That(c.A == 0 || TerrainPainter.FlatRamps.Any(r => r.Contains(c)), $"Every tone of {name} is of a ramp a flat thing steps down in a wall's shadow ({c}).");
                 }
+            }
+        }
+    }
+
+    [Test]
+    public static void ALowPlantKeepsToItsOwnTile()
+    {
+        // The owner, 23 December 2026: "a tad too wide/overlap blocks next to them" (decision 0133). A leaf's tip may pass the tile's edge by two pixels a side; what is large is tall.
+        ushort[] plants = [Tiles.Bush, Tiles.Fern, Tiles.TallGrass, Tiles.DryGrass, Tiles.Fanleaf, Tiles.Reeds, Tiles.Agave, Tiles.DwarfPalm];
+        foreach (ushort kind in plants)
+        {
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+            {
+                Picture picture = ObjectArt.Paint(kind, design * ObjectArt.Frames(kind));
+                int first = picture.Width, last = -1;
+                for (int at = 0; at < picture.Width * picture.Height; at++)
+                {
+                    if (picture.Colour.GetPixel(at % picture.Width, at / picture.Width).A < 255)
+                        continue;
+                    first = Math.Min(first, at % picture.Width);
+                    last = Math.Max(last, at % picture.Width);
+                }
+                int left = picture.OriginX - first - (Look.TS / 2), right = last + 1 - picture.OriginX - (Look.TS / 2);
+                Check.That(left <= 2 && right <= 2, $"Design {design + 1} of the {Tiles.Of(kind).Name} keeps to its tile, but for the tips of its leaves (past it by {left} on the left and {right} on the right).");
             }
         }
     }

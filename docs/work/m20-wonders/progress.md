@@ -53,3 +53,5 @@ Built since, each filmed in the real window (`WaterFilmTests`): the plants (0127
 Not in the game: the snow hollow, the warm spring, plants that lean aside, footprints the sea takes, a reward on the beach or in the forest.
 
 The owner of it, 14:00: "This is so fucking good! But these new foliage things can be improved drastically." All the low plants painted a third time in five rounds, by the owner's tree and palm (`greenery.py`, 0132), and put into the game the same afternoon.
+
+14:29: "Maybe generally a tad too wide/overlap blocks next to them etc.?" The reference game's plants measured at their own pixels, and all eight kinds drawn a fourth time in seven rounds, a tile wide each (0133).

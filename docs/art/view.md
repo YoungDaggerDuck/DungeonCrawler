@@ -128,3 +128,14 @@ fire was noise from edge to edge and the first giant caps were shiny balls in th
 - **Something small goes about its own life**: a crab, turtles that make for the water, rabbits, birds that had come to drink.
 - **Bones, and whatever stands high, are round bodies put together point by point and drawn in seven tones** (`fossil.Solid`), and each rib is a thing with a foot of its own, so one walks between them.
 - **Waves are waves**: the sea is the sum of many lengths, each at its own speed; the foam is a lip that runs up, a lace that opens behind it, and wet sand that dries.
+
+## What grows low
+
+*23 December 2026. Measured at their own pixels in the pictures the owner gave of the reference game (`references/`: 02 and 03 of `cohesive`, 29 and 30 of `terrain`), for proportions alone. `tools/mockups/greenery.py`; decision 0133.*
+
+- **One tile wide, never more.** A low clump is about 14 across and 13 high, a tall plant 15 across and 22 to 26 high.
+- **A narrow dark foot**, half a tile across: the lowest third is dark, and its stalks are told apart by darker gaps.
+- **Leaves go up and out, and bend over at their tips.** Seven to eleven of them, two or three pixels broad, dark between each two; the outline is open at the top.
+- **Four strong tones, the brightest at the tips.**
+- **A round bush is made of a dozen or more small leaves**, each light with dark round it, and its edge is those leaves.
+- **The shade is small**, a patch under the foot.
