@@ -3,9 +3,9 @@
 //
 //     pass            depth   what
 //  1  ground          Off     baked chunks: the floor, which runs on under the walls
-//  2  on the ground   Off     light moving on clear water (Ripples, decision 0108), then the shadow of what stands
+//  2  on the ground   Off     light moving on clear water (Ripples, decision 0108), moss (MossCover, decision 0121), then the shadow of what stands
 //  3  walls           Cut     baked chunks: each row of walls as one piece, tops and faces, on the row's base line
-//  4  light           Off     the light picture, multiplied over passes 1 to 3
+//  4  light           Off     the light picture, multiplied over passes 1 to 3; then what shines in the temple's floor (WorldRenderer.Temple.cs)
 //  5  standing        Cut     objects and movers, each lit by its vertex colour, hidden where a wall is nearer
 //  6  glow            Read    each thing's glow picture, at its owner's depth, unlit
 //  7  halos           Off     a soft disc round each light, and a ray of daylight at an opening's north rim (decision
@@ -42,7 +42,7 @@ using Game.Worlds;
 
 namespace Game.Rendering;
 
-public sealed class WorldRenderer : IDisposable
+public sealed partial class WorldRenderer : IDisposable
 {
     const int TS = World.TS;
 
@@ -67,6 +67,9 @@ public sealed class WorldRenderer : IDisposable
         public int Dx, Dy;
         public double BaseY;
         public Rgba Light;
+
+        // How strongly its glow shows, where it is less than whole (a lamp whose light is being drunk).
+        public double Dims;
     }
 
     // A halo to draw this frame: its picture, where its middle goes on screen, and how strong it is.
@@ -192,6 +195,7 @@ public sealed class WorldRenderer : IDisposable
         this.world = world;
         this.renderer = renderer;
         this.art = art;
+        moss = new MossCover(world);
         world.TileChanged += OnTileChanged;
         world.ChunkAdded += OnChunkCameOrWent;
         world.ChunkRemoved += OnChunkCameOrWent;
@@ -210,6 +214,12 @@ public sealed class WorldRenderer : IDisposable
     // A change makes the tiles within reach of it out of date, in whichever baked chunks they lie.
     void OnTileChanged(TileChange change)
     {
+        if (change.Layer == TileLayer.Floor && change.Before is Tiles.None or Tiles.MossCarpet && change.After is Tiles.None or Tiles.MossCarpet)
+        {
+            MossChanged(change.X, change.Y, change.Before != change.After);
+            return;
+        }
+        moss.Touch(change.X, change.Y);
         int tx0 = change.X - ChunkBaker.Reach, tx1 = change.X + ChunkBaker.Reach;
         int ty0 = change.Y - ChunkBaker.Reach, ty1 = change.Y + ChunkBaker.Reach;
         for (int cy = Num.FloorDiv(ty0, Chunk.Size); cy <= Num.FloorDiv(ty1, Chunk.Size); cy++)
@@ -263,6 +273,7 @@ public sealed class WorldRenderer : IDisposable
             ChunkBaker.Bake(world, chunk);
             ChunksPainted++;
         }
+        else if (chunk.ListsStale) ChunkBaker.Bake(world, chunk);
         chunk.LastSeen = frame;
         return chunk;
     }
@@ -322,6 +333,8 @@ public sealed class WorldRenderer : IDisposable
             }
         }
 
+        DrawMoss(view, clock, tx0, ty0, tx1, ty1);
+
         // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
         // shadow of what stands, at its place on the ground however high it is: the one the light casts from its picture
         // if it has one (ObjectArt.Cast), else an oval.
@@ -374,6 +387,8 @@ public sealed class WorldRenderer : IDisposable
             renderer.DrawImage(shadow, view.MoverX(mover.X) - shadow.Width / 2 * s, view.MoverY(mover.Y) - shadow.Height / 2 * s, shadow.Width * s, shadow.Height * s);
         }
 
+        DrawShades(view);
+
         // Pass 3, walls: each row of a chunk's walls is one piece on the row's base line, its tops drawn
         // TopRise up the screen. They write depth, so that whatever stands north of a wall is hidden behind it.
         double span = south - north;
@@ -397,7 +412,11 @@ public sealed class WorldRenderer : IDisposable
         renderer.Z = 0;
 
         // Pass 4, the light: one picture, made as the screen shows the world, multiplied over all of the above.
-        if (Lit) LayLight(view);
+        if (Lit)
+        {
+            LayLight(view);
+            DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
+        }
 
         // Pass 5, standing: gathered kind by kind (objects, then what moves), drawn in any order.
         standing.Clear();
@@ -434,6 +453,7 @@ public sealed class WorldRenderer : IDisposable
                     Picture = colour, Glow = picture.Through && !ShinesThrough(obj.X, obj.Y, picture.LitAcross) ? null : picture.Glow, Sw = picture.Width, Sh = picture.Height,
                     Dx = view.TileX(obj.X) + (TS / 2 - picture.OriginX) * s, Dy = view.TileY(obj.Y + 1) - picture.OriginY * s, BaseY = (obj.Y + 1) * TS - picture.Back,
                     Light = Lit ? light.FloorAt(obj.X + picture.LitAcross, obj.Y + picture.LitAt) : Rgba.White,
+                    Dims = picture.Glow != null && Tiles.Of(obj.Kind).Light != null ? 1 - SourceOf(obj) : 0,
                 });
                 // Petals in the air (decision 0076): each stands on the base line of the grass it will land on, so it is
                 // in front of what is north of that and behind what is south, and is lit as the ground there is. A tree
@@ -494,10 +514,12 @@ public sealed class WorldRenderer : IDisposable
             renderer.Depth = DepthMode.Read;
             foreach (Standing item in standing)
             {
-                if (item.Glow == null) continue;
+                if (item.Glow == null || item.Dims > 0.98) continue;
                 renderer.Z = (south - item.BaseY) / span;
-                renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+                renderer.Alpha = 1 - item.Dims;
+                renderer.DrawImage(item.Glow, item.Dx, item.Dy, item.Glow.Width * s, item.Glow.Height * s);
             }
+            renderer.Alpha = 1;
 
             // Pass 7, halos: the glow in the air round each light.
             renderer.Depth = DepthMode.Off;
@@ -522,6 +544,7 @@ public sealed class WorldRenderer : IDisposable
         }
         renderer.Depth = DepthMode.Off;
         renderer.Z = 0;
+        DrawDust(view);
 
         // Pass 8, marks: over everything, unlit, each on a whole art pixel.
         foreach (Mark mark in marks)
@@ -590,7 +613,8 @@ public sealed class WorldRenderer : IDisposable
                         StampsMade++;
                     }
                     // A flame's strength wanders a little with the clock, each torch out of step with the next.
-                    double strength = 1 + kind.Flicker * (Noise.VNoise(clock * 6.5, Hash.Below(source.X, source.Y, 0x7F1A, 1000), 0x11) * 2 - 1);
+                    double strength = (1 + kind.Flicker * (Noise.VNoise(clock * 6.5, Hash.Below(source.X, source.Y, 0x7F1A, 1000), 0x11) * 2 - 1)) * SourceOf(source);
+                    if (strength <= 0.01) continue;
                     light.Add(stamp, kind.Colour, strength);
 
                     Picture picture = art.Object(source.Kind, ObjectFrame(source, clock, CrownsSway));
@@ -627,7 +651,7 @@ public sealed class WorldRenderer : IDisposable
         }
 
         // The day, where the ground lies open to the sky (decision 0072): no stamp, nothing kept.
-        light.AddDaylight(clock);
+        light.AddDaylight(clock, Temple?.Day ?? 1);
         light.Finish();
     }
 
@@ -639,6 +663,8 @@ public sealed class WorldRenderer : IDisposable
     void GatherRays(in View view, double clock, int tx0, int ty0, int tx1, int ty1)
     {
         int s = view.S;
+        double day = Temple?.Day ?? 1;
+        if (day < 0.05) return;
         foreach (BakedChunk chunk in seen)
         {
             foreach ((int x, int y) in chunk.Rays)
@@ -647,7 +673,7 @@ public sealed class WorldRenderer : IDisposable
                 int length = RayShortest + 2 * Hash.Below(x, y, 0x5A7B, (RayLongest - RayShortest) / 2 + 1), width = RayNarrowest + 2 * Hash.Below(x, y, 0x5A7C, 4);
                 PixelCanvas picture = art.Ray(length, width, RayColour);
                 int footX = view.TileX(x) + TS / 2 * s, footY = view.TileY(y) + TS / 2 * s;
-                double breath = 0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1);
+                double breath = (0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1)) * day;
                 halos.Add(new Halo
                 {
                     Picture = picture,
@@ -748,9 +774,9 @@ public sealed class WorldRenderer : IDisposable
         return r + g + b;
     }
 
-    /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, found as its chunk was baked; any other's as below.</summary>
+    /// <summary>Which picture a standing tile shows: a fence's or a door's its shape, or one its state chose, found as its chunk was baked; any other's as below.</summary>
     public static int ObjectFrame(in StandingTile tile, double clock, bool sway = true) =>
-        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) ? tile.Shape : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
+        ObjectArt.Joins(tile.Kind) || ObjectArt.IsDoor(tile.Kind) || ObjectArt.ByState(tile.Kind) ? tile.Shape : ObjectFrame(tile.Kind, tile.X, tile.Y, clock, sway);
 
     /// <summary>
     /// Which picture an object shows: its design and mirroring by its place (ObjectArt.PictureAt), and its frame from the

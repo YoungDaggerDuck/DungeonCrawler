@@ -19,6 +19,10 @@ public sealed class Laid
     readonly ushort[] ground, wall, obj;
     readonly bool[] writes;
 
+    // What it lays over its ground, and the states of its layers (Cell): made only for a structure that has any (decisions 0120, 0121).
+    readonly ushort[]? over;
+    readonly byte[]? groundState, objState, overState;
+
     // Its '?' tiles that reach its edge through other '?' tiles: the cave round it comes in there; the rest it walls in.
     readonly bool[] outside;
 
@@ -62,12 +66,20 @@ public sealed class Laid
         writes = new bool[Width * Height];
         var creatures = new List<(int, int)>();
         (int, int)? go = null;
+        // What each of its letters means, looked up once.
+        var means = new (bool Known, (ushort, ushort, ushort)? Layers)[128];
+        (ushort Ground, ushort Wall, ushort Object)? Means(char letter)
+        {
+            ref (bool Known, (ushort, ushort, ushort)? Layers) kept = ref means[letter];
+            if (!kept.Known) kept = (true, Letters.Lay(letter, biome, rule.Kind.Legend, rule.Floor));
+            return kept.Layers;
+        }
         for (int j = 0; j < Height; j++)
             for (int i = 0; i < Width; i++)
             {
                 char letter = letters[j][i];
                 int at = j * Width + i;
-                if (Letters.Lay(letter, biome, rule.Kind.Legend, rule.Floor) is { } layers)
+                if (Means(letter) is { } layers)
                 {
                     (ground[at], wall[at], obj[at]) = layers;
                     writes[at] = true;
@@ -82,6 +94,45 @@ public sealed class Laid
                         break;
                 }
             }
+        if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0))
+        {
+            var states = new byte[128];
+            foreach (StructureLetter own in rule.Kind.Legend) states[own.Letter] = own.State;
+            (over, groundState, objState, overState) = (new ushort[Width * Height], new byte[Width * Height], new byte[Width * Height], new byte[Width * Height]);
+            for (int j = 0; j < Height; j++)
+                for (int i = 0; i < Width; i++)
+                {
+                    int at = j * Width + i;
+                    if (!writes[at]) continue;
+                    if (StateOf(letters[j][i]) is var state and > 0) (obj[at] != Tiles.None ? objState : groundState)[at] = state;
+                    if (rule.Kind.Things.Length > 0 && rule.Kind.Things[j][i] is var thing and not '.' && Means(thing) is { } stands)
+                        (obj[at], objState[at]) = (stands.Object, StateOf(thing));
+                    // Which part of a picture over several tiles this one is: how far it lies from that picture's west and north sides.
+                    TileKind under = Tiles.Of(ground[at]);
+                    if (under.Across > 1 || under.Down > 1)
+                    {
+                        int left = 0, up = 0;
+                        while (left < under.Across - 1 && i - left > 0 && ground[at - left - 1] == ground[at]) left++;
+                        while (up < under.Down - 1 && j - up > 0 && ground[at - (up + 1) * Width] == ground[at]) up++;
+                        groundState[at] = (byte)(up * under.Across + left);
+                    }
+                    if (rule.Kind.Moss.Length > 0 && rule.Kind.Moss[j][i] is var grown and > '0' and <= '9' && wall[at] == Tiles.None)
+                    {
+                        int most = grown - '0';
+                        if (most > 1) most = Math.Clamp(most + Hash.Below(x + i, y + j, salt ^ Parts.Moss, 3) - 1, 1, Moss.Most);
+                        (over[at], overState[at]) = (Tiles.MossCarpet, Moss.State(most, most));
+                    }
+                }
+            // Fire that burns where it stands has kept the moss back all along (decision 0121).
+            for (int j = 0; j < Height; j++)
+                for (int i = 0; i < Width; i++)
+                    if (Tiles.IsFire[obj[j * Width + i]])
+                        for (int v = Math.Max(0, j - Moss.Reach); v <= Math.Min(Height - 1, j + Moss.Reach); v++)
+                            for (int u = Math.Max(0, i - Moss.Reach); u <= Math.Min(Width - 1, i + Moss.Reach); u++)
+                                if (over[v * Width + u] == Tiles.MossCarpet && overState[v * Width + u] is var moss)
+                                    overState[v * Width + u] = Moss.State(Math.Min(Moss.Now(moss), Moss.Kept((u - i) * (u - i) + (v - j) * (v - j))), Moss.Would(moss));
+            byte StateOf(char letter) => states[letter];
+        }
         // A door on the edge is a way in, out across that edge; one inside is only ground. A door lies on the floor
         // inside it, where that is a floor it lays (a gate's way out on its rimstone, its way in on its stone).
         Doors = [.. Door.In(letters).Select(d => d.Moved(x, y))];
@@ -162,6 +213,21 @@ public sealed class Laid
         if (!Covers(x, y)) return null;
         int at = (y - Y) * Width + (x - X);
         return writes[at] ? (ground[at], wall[at], obj[at]) : null;
+    }
+
+    /// <summary>What it lays over the ground at a tile it writes, and the states of its ground, its object and that.</summary>
+    public (ushort Over, byte GroundState, byte ObjectState, byte OverState) DetailAt(int x, int y)
+    {
+        if (over == null || !Covers(x, y)) return default;
+        int at = (y - Y) * Width + (x - X);
+        return (over[at], groundState![at], objState![at], overState![at]);
+    }
+
+    /// <summary>The first tile of the world, in reading order, where it lays an object of a kind; nothing if it lays none.</summary>
+    public (int X, int Y)? Find(ushort kind)
+    {
+        int at = Array.IndexOf(obj, kind);
+        return at < 0 ? null : (X + at % Width, Y + at / Width);
     }
 
     /// <summary>Its middle tile.</summary>

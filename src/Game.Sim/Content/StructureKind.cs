@@ -27,6 +27,18 @@ public sealed record StructureKind
     /// <summary>A stamp's rows, the northmost first, all of one length.</summary>
     public string[] Rows { get; init; } = [];
 
+    /// <summary>
+    /// What stands on a stamp, written apart from its ground for a stamp too large to read in one map (decision 0120): rows as many and as
+    /// long as Rows, each letter one of the table's or the legend's of which only the object is laid, and '.' for nothing. None for most.
+    /// </summary>
+    public string[] Things { get; init; } = [];
+
+    /// <summary>
+    /// How far moss has grown over a stamp's floor (decision 0121): rows as many and as long as Rows, a digit a tile from 0 to
+    /// Overgrowth's most, and '.' for none. Where a digit is over 1 the seed moves it by one either way. None for most.
+    /// </summary>
+    public string[] Moss { get; init; } = [];
+
     /// <summary>True if a stamp may be laid turned and mirrored, in any of eight ways, as its generator chooses.</summary>
     public bool Turns { get; init; } = true;
 

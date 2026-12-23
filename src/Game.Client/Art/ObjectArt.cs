@@ -336,8 +336,10 @@ public static partial class ObjectArt
     static Picture Design(ushort kind, int design, int frame) => kind switch
     {
         Tiles.Torch => Torch(frame),
+        Tiles.SpentTorch => SpentTorch(),
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
         _ when IsDoor(kind) => DoorPicture(kind, design),
+        _ when OfTemple(kind) => TemplePicture(kind, design, frame),
         Tiles.Roots => Roots(),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
@@ -404,6 +406,7 @@ public static partial class ObjectArt
     /// flame's is warm and wide; a pale lily's small and of its own pale blue-green.
     /// </summary>
     public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
+        : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80)) : (FlameHaloRadius, FlameHaloColour);
 
     /// <summary>
@@ -423,6 +426,7 @@ public static partial class ObjectArt
     public static int Frames(ushort kind) => kind switch
     {
         Tiles.Torch => TorchFrames,
+        Tiles.TempleAltar => TempleDrawings.Altar.Length,
         _ => Sways(kind) ? SwayFrames : 1,
     };
 
@@ -459,6 +463,7 @@ public static partial class ObjectArt
         Tiles.LeafClump => LeafClumpDesigns,
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
         _ when IsDoor(kind) => DoorShape.Count,
+        _ when OfTemple(kind) => TempleDesigns(kind),
         _ => 1,
     };
 
@@ -476,11 +481,13 @@ public static partial class ObjectArt
         && (Array.IndexOf(Tiles.FlowerKinds, kind) >= 0 || Array.IndexOf(Tiles.StemKinds, kind) >= 0));
 
     /// <summary>
-    /// For a kind whose picture is chosen by what is round it, a fence or a door: the number of that picture, read from the world as
-    /// its chunk is baked. 0 for any other.
+    /// For a kind whose picture is chosen by what is round it, a fence or a door, or by its tile's state (ByState): the number of that
+    /// picture, read from the world as its chunk is baked. 0 for any other.
     /// </summary>
     public static int ShapeAt(World world, ushort kind, int x, int y) =>
-        Joins(kind) ? FenceShape.At(world, kind, x, y).Number : IsDoor(kind) ? DoorShape.At(world, x, y).Number : 0;
+        Joins(kind) ? FenceShape.At(world, kind, x, y).Number : IsDoor(kind) ? DoorShape.At(world, x, y).Number
+        : kind == Tiles.MossThicket ? ThicketAt(x, y, world.GetState(TileLayer.Object, x, y))
+        : ByState(kind) ? world.GetState(TileLayer.Object, x, y) % Designs(kind) : 0;
 
     /// <summary>
     /// The number of the picture an object at a tile shows in a frame: its design by a hash of its place, mirrored by
@@ -490,7 +497,7 @@ public static partial class ObjectArt
     /// </summary>
     public static int PictureAt(ushort kind, int x, int y, int frame)
     {
-        if (Joins(kind) || IsDoor(kind)) return 0; // chosen by its neighbours (ShapeAt): alone, a fence is a post
+        if (Joins(kind) || IsDoor(kind) || ByState(kind)) return 0; // chosen by its neighbours or its state (ShapeAt): alone, a fence is a post
         int designs = Designs(kind), design = 0, mirror = 0;
         // A piece of a log shows its log's design, by the place of the log's west end, so all its pieces agree.
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);

@@ -21,6 +21,9 @@ public sealed record TileSounds(string Step, string Dig, string Break, string Pl
         ["grass"] = new("step.grass", "", "", "", ""),
         ["water"] = new("", "", "", "", ""),
         ["leaf"] = new("", "", "pick.leaf", "", ""),
+        // A pot, and moss grown over a floor (decisions 0120 and 0121).
+        ["clay"] = new("step.stone", "", "break.pot", "", ""),
+        ["moss"] = new("step.grass", "", "pick.leaf", "", ""),
         ["bough"] = new("", "shake.bough", "shake.bough", "", "shake.bough"),
     };
 

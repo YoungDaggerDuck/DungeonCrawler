@@ -1,8 +1,8 @@
 // The game's music (engine guide §10): its synthesized instruments, its songs as text, and which plays where.
 // Every piece is our own, written for this game, and a placeholder for the owner to judge: the cave's is
 // slow and low in D minor, for being underground; the title's is brighter, in G, for beginning; daylight's, in the
-// cave's relative major at its pulse, for a place under the sky (decision 0075). The songs are in Music.Cave.cs,
-// Music.Title.cs and Music.Daylight.cs. A song is read as the book is made (Engine.Audio's Song), so a slip in
+// cave's relative major at its pulse, for a place under the sky (decision 0075); and the waking stone's, in C minor, for a
+// fight (decision 0122). The songs are in Music.Cave.cs, Music.Title.cs, Music.Daylight.cs and Music.Waking.cs. A song is read as the book is made (Engine.Audio's Song), so a slip in
 // one is caught as the game starts, naming the bar. In a world, the song is the felt biome's (decision 0060): the one
 // its table line names (BiomeKind.Song), or the cave's.
 
@@ -13,8 +13,8 @@ namespace Game.Audio;
 
 public static partial class Music
 {
-    /// <summary>The song of each place.</summary>
-    public const string Title = "title", Cave = "cave", Daylight = "daylight";
+    /// <summary>The song of each place, the song of the waking stone, and silence.</summary>
+    public const string Title = "title", Cave = "cave", Daylight = "daylight", Waking = "waking", None = "";
 
     /// <summary>The instruments every song is played on.</summary>
     public static IReadOnlyList<Instrument> Instruments { get; } =
@@ -50,6 +50,12 @@ public static partial class Music
             Attack = 0.06, Decay = 0.2, Sustain = 0.85, Release = 0.18, VibratoHz = 5, VibratoCents = 12, VibratoAfter = 0.35,
             Breath = 0.06, BreathHz = 2800, Corner = 3600, Level = 0.12,
         },
+        // A drum as large as a table, tuned: a blow that is over at once, its skin sounding on a little under it.
+        new Instrument
+        {
+            Name = "drum", Partials = [(1, 1, 0.3), (1.59, 0.7, 0.13), (2.3, 0.5, 0.08), (3.6, 0.35, 0.04)],
+            Attack = 0.002, Sustain = 1, Release = 0.35, Corner = 1500, Level = 0.155,
+        },
     ];
 
     /// <summary>
@@ -59,7 +65,7 @@ public static partial class Music
     public static string For(BiomeKind? felt) => felt == null || felt.Song.Length == 0 ? Cave : felt.Song;
 
     /// <summary>Every song, by name, as text.</summary>
-    public static IEnumerable<(string Name, string Text)> Songs => [(Title, TitleSong), (Cave, CaveSong), (Daylight, DaylightSong)];
+    public static IEnumerable<(string Name, string Text)> Songs => [(Title, TitleSong), (Cave, CaveSong), (Daylight, DaylightSong), (Waking, WakingSong)];
 
     /// <summary>The book of every song on every instrument: the game makes it once, as it starts.</summary>
     public static SongBook Make() => new(Instruments, Songs);

@@ -1,6 +1,6 @@
 // The heads-up display (Layout.cs is the hub): what is shown while no window is open. The hearts in the
 // top-left corner, and the droplets of Glow under them (decision 0033); the hotbar's ten slots along the foot of the window, centred; a line above the hotbar that
-// names what is held; a column of notes in the top-right corner (what was taken up, and the like); and the
+// names what is held; the stones that bind the waking stone while it is awake; a column of notes in the top-right corner (what was taken up, and the like); and the
 // band at the top between them where the name of a place comes into is shown (PlaceName.cs), with notices under it
 // (that a save could not be read, say).
 
@@ -35,6 +35,12 @@ public sealed partial class Layout
     /// <summary>The hotbar's row, gaps and all: a click on it is the interface's.</summary>
     public Rect Hotbar { get; private set; }
 
+    /// <summary>Where the three stones that bind the waking stone are shown while it is awake (decision 0122): over the hotbar's right end, in the corner. A cuff, the mask and a cuff, side by side.</summary>
+    public Rect Bindings { get; private set; }
+
+    /// <summary>The sides of a cuff and of the mask as they are shown there, in art pixels.</summary>
+    public const int CuffSide = 16, MaskWide = 30, MaskHigh = 18, BindingsWide = 2 * CuffSide + MaskWide + 2 * 4;
+
     /// <summary>Where the name of what is held is shown, just above the hotbar.</summary>
     public Rect HeldLine { get; private set; }
 
@@ -58,6 +64,7 @@ public sealed partial class Layout
         rowTop = gridH - Foot - SlotSize;
         Hotbar = At(rowLeft, rowTop, RowWide, SlotSize);
         HeldLine = At(rowLeft, rowTop - Gap - Line, RowWide, Line);
+        Bindings = At(gridW - Edge - BindingsWide, rowTop - Gap - Line - Gap - MaskHigh, BindingsWide, MaskHigh);
         Notes = At(gridW - Edge - NotesWide, Edge, NotesWide, NoteLine * NotesShown);
         // Between the health bar and the notes, as near the middle of the window as it will go.
         int from = Edge + VitalsWide + 4, to = gridW - Edge - NotesWide - 4, wide = Math.Max(0, Math.Min(NoticeWidest, to - from));

@@ -68,9 +68,9 @@ public sealed partial class Plan
     /// skywell's shore of sand three tiles wide, its palms on it, fanleaves and reeds at its water (decision 0104). 110: its spring laid as
     /// a pond is, a run of blobs in the sand, the palms round it (decision 0105). 111: no
     /// fanleaves nor reeds at a skywell's water (the owner's word). 112: the skywell sand to its rock and broader
-    /// (decision 0108).
+    /// (decision 0108). 120: three temples in every world, each laid before anything else of its plot (decision 0120; milestone 19 takes 120 to 139). 121: no lotus in the temple's basin, no tree in its fallen wing.
     /// </summary>
-    public const int GenVersion = 112;
+    public const int GenVersion = 121;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -116,6 +116,9 @@ public sealed partial class Plan
     /// plan's own, never saved, never deciding anything by what it holds.
     /// </summary>
     public Plots Plots { get; }
+
+    /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
+    public Landmarks Landmarks { get; }
 
     /// <summary>
     /// What generation placed that lies in a rectangle of tiles, from (x0, y0) to (x1, y1) inclusive: the plan's own
@@ -171,6 +174,7 @@ public sealed partial class Plan
         Map = new BiomeMap(Rules, seed);
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
+        Landmarks = new Landmarks(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each

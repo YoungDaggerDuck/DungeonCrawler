@@ -115,6 +115,19 @@ public static class Biomes
             Name = "pond", Title = "Hushpool", Zone = "",
             Felt = new() { Counts = [("still-water", 1)], AtLeast = 6, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["silt"] },
         },
+        // The temple (decision 0120): on its slabs, and on the grass of the glade it stands in, wherever its walls or its floor are near. The
+        // way up to it is the temple's too, but under the rock: it is felt there by its paving.
+        new()
+        {
+            Name = "temple", Title = "Stonewake", Zone = "", Song = "daylight",
+            Felt = new()
+            {
+                Counts = [("temple-wall", 2), ("temple-floor", 1), ("temple-floor-broken", 1), ("temple-floor-ruined", 1), ("temple-star", 1), ("old-paving", 1), ("old-paving-broken", 1)],
+                AtLeast = 6, Rank = 6, Over = FeltOver.Near, Reach = 8,
+                Underfoot = ["temple-floor", "temple-floor-broken", "temple-floor-ruined", "temple-sign", "temple-star", "temple-channel-across", "temple-channel-down", "temple-sill-down", "temple-sill-across",
+                    "old-paving", "old-paving-broken", "sky-grass"],
+            },
+        },
     ];
 
     static readonly Dictionary<string, BiomeKind> byName = All.ToDictionary(k => k.Name);

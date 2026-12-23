@@ -64,6 +64,9 @@ public static class Parts
     /// <summary>The generator of the line that parts a ringed place into two sides (decision 0090), mixed with its nature.</summary>
     public static readonly int Parting = Hash.Text("parting");
 
+    /// <summary>The salt of how far moss has grown from what a stamp says (Laid.cs), mixed with the seed.</summary>
+    public static readonly int Moss = Hash.Text("moss");
+
     /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>
     public static int TurnOf(string zone) => Hash.Text(zone);
 
@@ -73,5 +76,5 @@ public static class Parts
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
-        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1)];
+        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1)];
 }

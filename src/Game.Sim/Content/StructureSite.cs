@@ -1,6 +1,6 @@
 // Where a kind of structure stands, and how often (decision 0053): a line of its Sites, naming a biome by string. In
 // the first area, whose ground the plan lays out, the plan places Count of them; in a zone planned by plots (the
-// ring), a plot whose middle is in the biome has one as a candidate one time in OneIn. Every tile of a structure's
+// ring), a plot whose middle is in the biome has one as a candidate one time in OneIn, or there are InWorld of them in all. Every tile of a structure's
 // edge must be in a biome it names. Data only; Game.Gen's StructureRules reads it.
 
 namespace Game.Content;
@@ -15,4 +15,11 @@ public sealed record StructureSite
 
     /// <summary>In a zone planned by plots: a candidate in one plot in so many whose middle is in the biome. 0: none.</summary>
     public int OneIn { get; init; }
+
+    /// <summary>
+    /// In a zone planned by plots, in place of OneIn: how many there are in the whole world, for one too large to find room in most plots and worth looking for (decision 0120), and how many plots lie from
+    /// one to the next at the least.
+    /// </summary>
+    public int InWorld { get; init; }
+    public int Apart { get; init; } = 2;
 }

@@ -24,6 +24,7 @@ public static partial class TerrainPainter
     {
         BuiltTop(a, tx, ty, look, faced, cell, stride);
         if (faced) BuiltFace(a, tx, ty, look, cell[(Look.TopRise * stride)..], stride);
+        if (look.Mossy) MossArt.OnWall(cell, stride, tx, ty, faced ? Look.TopRise : TS, faced);
     }
 
     // Its top: the whole tile's, or the far half of it over a face.

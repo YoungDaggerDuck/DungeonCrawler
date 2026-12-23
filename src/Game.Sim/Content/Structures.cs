@@ -2,11 +2,11 @@
 // where it stands by string; no code round it changes. A test checks that every name is answered and that every
 // letter means something.
 //
-// Their names, looks and how often they stand are the owner's to judge by feel.
+// Their names, looks and how often they stand are the owner's to judge by feel. The temple is in Structures.Temple.cs.
 
 namespace Game.Content;
 
-public static class Structures
+public static partial class Structures
 {
     public static readonly StructureKind[] All =
     [
@@ -354,6 +354,7 @@ public static class Structures
             // Its lights, its doors and where the player stands are on its stone floor.
             Floor = "stone-ground",
         },
+        Temple(),
     ];
 
     /// <summary>The key places (decision 0054): two gates out of the first area, at least 120 degrees apart.</summary>

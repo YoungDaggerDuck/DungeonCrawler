@@ -45,6 +45,10 @@ public static class ChunkGen
                 Cell cell = cells[at];
                 Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1].Wall, cells[at + 1].Wall, cells[at - Side].Wall, cells[at + Side].Wall);
                 (ground[i], wall[i], obj[i]) = cell.Layers;
+                // What few structures lay with a state of their own, and over their floor (decisions 0120 and 0121).
+                if (cell.GroundState != 0) chunk.States(TileLayer.Ground)[i] = cell.GroundState;
+                if (cell.ObjectState != 0) chunk.States(TileLayer.Object)[i] = cell.ObjectState;
+                if (cell.Over != Tiles.None) (chunk.Tiles(TileLayer.Floor)[i], chunk.States(TileLayer.Floor)[i]) = (cell.Over, cell.OverState);
             }
         }
         return chunk;

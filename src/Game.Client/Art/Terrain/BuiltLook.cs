@@ -15,6 +15,9 @@ public sealed record BuiltLook
 
     public required string[] Face { get; init; }
 
+    /// <summary>True if moss has grown on it, on its top and down its face (decision 0120).</summary>
+    public bool Mossy { get; init; }
+
     /// <summary>The colour of its face at a place along it, counted in pixels of the world, and a row down from its top.</summary>
     public Rgba At(int wx, int v)
     {

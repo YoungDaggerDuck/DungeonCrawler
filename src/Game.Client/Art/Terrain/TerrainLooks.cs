@@ -408,6 +408,10 @@ public static class TerrainLooks
             materialById[sky] = of;
         }
         foreach (var (kind, look) in walls) wallById[kind] = look;
+        // The temple's floor: every kind of it is of its slabs' own tones, and is painted by TerrainPainter.Slabs.cs.
+        for (ushort slab = Tiles.TempleFloor; slab <= Tiles.OldPavingBroken; slab++)
+            groundById[slab] = new GroundLook { Tones = Palette.Slab[2..6], Edge = Palette.Slab[2], Shadow = Palette.Slab[1], DeepShadow = Palette.Slab[0], Grain = 0, Patches = 0 };
+        wallById[Tiles.TempleWall] = BuiltOf(new BuiltLook { Stone = Palette.TempleStone[..7], Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         foreach (var (kind, look) in floors) floorById[kind] = look;

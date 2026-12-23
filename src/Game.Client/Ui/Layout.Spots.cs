@@ -111,6 +111,7 @@ public sealed partial class Layout
         else
         {
             yield return ("held line", HeldLine, null);
+            if ((open & Open.Chat) == 0) yield return ("bindings", Bindings, null);
             for (int i = 0; i < Bag.Hotbar; i++) yield return ($"slot {i}", Slots[i], null);
         }
         if ((open & Open.Crafting) != 0)

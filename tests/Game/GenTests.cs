@@ -64,17 +64,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0x4A39E390BDCF82F1UL), (-1, 0x42CD620D3E3B1AF5UL), (1, 0x88C38896DA9CDF6FUL), (2, 0x1299E2DB3B9DC567UL),
-        (3, 0xF075D57B530BD520UL), (7, 0x64C6E5D709E0CDB7UL), (42, 0x978FCDEA8CDA7E81UL), (123, 0x2999978E74A20FA4UL),
-        (2026, 0x1F2B873C86884813UL), (31337, 0xE07575EB15B05CAFUL), (65536, 0x479FAEC023C77006UL), (int.MaxValue, 0x2811D2C923E2EB1CUL),
+        (0, 0x4A39E390BDCF82F1UL), (-1, 0x42CD620D3E3B1AF5UL), (1, 0xF9B9E0AC0B61D7E7UL), (2, 0x1299E2DB3B9DC567UL),
+        (3, 0x6DF7A59C9F7DB9ACUL), (7, 0x1DE452AE9DAF6869UL), (42, 0x978FCDEA8CDA7E81UL), (123, 0x0049ACEBCB3670F9UL),
+        (2026, 0x9C703C2CDBBDC512UL), (31337, 0x65092A0E71FEB25FUL), (65536, 0x479FAEC023C77006UL), (int.MaxValue, 0xAC33A3B7B2D32826UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 112;
+    const int PinnedAt = 121;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; decisions 0050, 0062, 0070, 0080, 0088 to 0091), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.

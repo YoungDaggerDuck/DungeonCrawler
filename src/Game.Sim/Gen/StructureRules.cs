@@ -35,6 +35,7 @@ public sealed class StructureRules
         {
             if (!names.Add(kind.Name)) throw Refused($"Two structures are named '{kind.Name}'.");
             var sites = new List<(int, int, int)>();
+            var inWorld = new List<(int, int, int)>();
             foreach (StructureSite site in kind.Sites)
             {
                 int biome = biomes.IndexOf(site.Biome);
@@ -42,7 +43,11 @@ public sealed class StructureRules
                 if (biomes.Biomes[biome].OfPlaces) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', a biome of places, which no map has: it is felt where a place is, never where one stands.");
                 if (biomes.Biomes[biome].Open == null) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', which is solid rock.");
                 bool first = biomes.Biomes[biome].Zone == 0;
-                if (first ? site.Count < 1 || site.OneIn != 0 : site.OneIn < 1 || site.Count != 0)
+                bool counted = !first && site.InWorld > 0;
+                if (counted && (site.OneIn != 0 || site.Count != 0 || site.Apart < 1))
+                    throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}' so many times in the world (InWorld), at least a plot apart, and then not one plot in so many, nor so many times in the first area.");
+                if (counted) inWorld.Add((biome, site.InWorld, site.Apart));
+                else if (first ? site.Count < 1 || site.OneIn != 0 || site.InWorld != 0 : site.OneIn < 1 || site.Count != 0)
                     throw Refused(first
                         ? $"The structure '{kind.Name}' stands in '{site.Biome}', of the first area, so many times (Count at least 1), not one plot in so many."
                         : $"The structure '{kind.Name}' stands in '{site.Biome}' one plot in so many (OneIn at least 1), not so many times.");
@@ -63,9 +68,9 @@ public sealed class StructureRules
             if (kind.Form == StructureForm.Ringed) floor = Ringed(kind);
             // One that stands in plots fits inside a plot by Plots.Reach (Plot.cs), however its form lays it.
             int room = Plots.Size - 2 * Plots.Reach;
-            if (sites.Any(s => s.Item3 > 0) && Across(kind) > room)
+            if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
-            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], Floor = floor });
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], Floor = floor });
         }
         All = all;
 
@@ -122,7 +127,7 @@ public sealed class StructureRules
         {
             if (Letters.Known(own.Letter) || !seen.Add(own.Letter))
                 throw Refused($"The structure '{kind.Name}' adds the letter '{own.Letter}', which is a letter already.");
-            if (own.Wall.Length > 0 && own.Ground.Length > 0)
+            if (own.Wall.Length > 0 && own.Ground.Length > 0 && Tiles.Named(own.Wall) is not { Built: true })
                 throw Refused($"The structure '{kind.Name}' gives its letter '{own.Letter}' a wall and a ground: a wall stands on its own.");
             Layer(kind, own.Letter, own.Ground, TileLayer.Ground, "GP");
             Layer(kind, own.Letter, own.Wall, TileLayer.Wall, "WS");
@@ -155,6 +160,13 @@ public sealed class StructureRules
                 if (letter == Letters.Door && !doors.Any(d => d.X == x && d.Y == y))
                     throw Refused($"The stamp '{kind.Name}' has a door at ({x}, {y}), which is not on its edge, or is at a corner.");
             }
+        foreach ((string[] map, string what) in new[] { (kind.Things, "what stands on it"), (kind.Moss, "its moss") })
+            if (map.Length > 0 && (map.Length != height || map.Any(r => r.Length != width))) throw Refused($"The stamp '{kind.Name}' has a map of {what} of another size than its rows.");
+        foreach (char thing in string.Concat(kind.Things).Distinct())
+            if (thing != '.' && !(Letters.Fixed(thing)?.Object is > 0) && !kind.Legend.Any(l => l.Letter == thing && l.Object.Length > 0))
+                throw Refused($"The stamp '{kind.Name}' has '{thing}' standing on it, which is no letter with an object.");
+        if (kind.Moss.Length > 0 && string.Concat(kind.Moss).Any(c => c != '.' && c is < '0' or > '9')) throw Refused($"The stamp '{kind.Name}' says how far its moss has grown in digits.");
+        if ((kind.Things.Length > 0 || kind.Moss.Length > 0) && kind.Turns) throw Refused($"The stamp '{kind.Name}' is written in several maps, and so is not turned.");
         if (stand != 1) throw Refused($"The stamp '{kind.Name}' has one place to stand ('{Letters.Go}'), not {stand}.");
         if (doors.Count == 0) throw Refused($"The stamp '{kind.Name}' has a door on its edge ('{Letters.Door}').");
     }

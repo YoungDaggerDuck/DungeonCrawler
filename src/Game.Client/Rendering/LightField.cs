@@ -141,11 +141,13 @@ public sealed class LightField
     /// Adds the day (decision 0072) on every open tile of the field whose ground is open to the sky, by its depth under
     /// the opening, from Daylight.Shade at the rim to Sun from Deep tiles in, with the clouds' drift; and on the open
     /// ground round it, the rim's day halved for every tile out, to Deep tiles. Depth and distance are in thirds of a tile
-    /// (Straight a step across or down, Corner a step corner to corner), so both are round.
+    /// (Straight a step across or down, Corner a step corner to corner), so both are round. With a share, so much of the day is
+    /// left (decision 0122: the waking stone drinks it).
     /// </summary>
-    public void AddDaylight(double clock)
+    public void AddDaylight(double clock, double left = 1)
     {
-        if (!anySky) return;
+        if (!anySky || left <= 0) return;
+        float k = (float)left;
         const int deep = Daylight.Deep, most = deep * Straight;
         // Depth: the least sum of steps to ground not open to the sky, capped at Deep tiles, by a sweep forwards and one
         // back. A tile past the sky's rectangle is not known and counts for nothing.
@@ -165,15 +167,15 @@ public sealed class LightField
                 if (sky[s])
                 {
                     (r, g, b) = Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock);
-                    floor[at * 3] += r;
-                    floor[at * 3 + 1] += g;
-                    floor[at * 3 + 2] += b;
+                    floor[at * 3] += r * k;
+                    floor[at * 3 + 1] += g * k;
+                    floor[at * 3 + 2] += b * k;
                 }
                 else if (outside[s] <= most)
                 {
                     // Kept apart and laid after the bounce (Finish), so that it is not carried further than Deep tiles.
                     (r, g, b) = Daylight.At(1, X0 + i, Y0 + j, clock);
-                    float share = OutShare[outside[s]];
+                    float share = OutShare[outside[s]] * k;
                     (dayOut[at * 3], dayOut[at * 3 + 1], dayOut[at * 3 + 2]) = (r * share, g * share, b * share);
                 }
             }

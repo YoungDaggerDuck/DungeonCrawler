@@ -1,5 +1,6 @@
 // The sounds of what happens to the player that belong to no thing's table (engine guide §10): taking something
-// up, making something, waking after dying, and a level gained; and of a door, whatever it is made of. Names are the client's sound library's.
+// up, making something, waking after dying, and a level gained; of a door, whatever it is made of; and of the temple: its moss, its lamps, and the stone that
+// wakes in it. Names are the client's sound library's.
 
 namespace Game.Content;
 
@@ -13,5 +14,27 @@ public static class Cues
     public const string DoorOpens = "door.opens";
     public const string DoorShuts = "door.shuts";
 
-    public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, DoorOpens, DoorShuts];
+    // Moss, and a failing lamp (decision 0121).
+    public const string MossBack = "moss.back";
+    public const string MossIn = "moss.in";
+    public const string LampFlares = "lamp.flares";
+    public const string LampDies = "lamp.dies";
+
+    // The waking stone (decision 0122).
+    public const string SignLights = "sign.lights";
+    public const string StoneWakes = "stone.wakes";
+    public const string StoneGrinds = "stone.grinds";
+    public const string StoneFalls = "stone.falls";
+    public const string StoneChips = "stone.chips";
+    public const string StoneBreaks = "stone.breaks";
+    public const string StoneDives = "stone.dives";
+    public const string StoneBursts = "stone.bursts";
+    public const string StoneDrinks = "stone.drinks";
+    public const string BlockRises = "block.rises";
+    public const string BlockSinks = "block.sinks";
+    public const string StoneFree = "stone.free";
+    public const string CofferOpens = "coffer.opens";
+
+    public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
+        StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens];
 }

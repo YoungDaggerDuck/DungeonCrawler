@@ -55,6 +55,12 @@ public sealed class GameSession
     /// <summary>Time written down: what changes with time fired when it is due, near or as its chunk comes back.</summary>
     public Growth Growth { get; }
 
+    /// <summary>Moss that lives: it draws back from fire and creeps in again (decision 0121).</summary>
+    public Overgrowth Overgrowth { get; }
+
+    /// <summary>The stone that wakes in a temple, and the fight with it (decision 0122).</summary>
+    public Waking Waking { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -117,6 +123,8 @@ public sealed class GameSession
         Drops = new Drops(this);
         // After the census, so that it has counted a chunk before a timer changes a tile of it.
         Growth = new Growth(this);
+        Waking = new Waking(this);
+        Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
         Crafting = new Crafting(this);
         Commands = new Commands(this);
@@ -143,11 +151,13 @@ public sealed class GameSession
         Doors.Step(input);   // what the player walks up to opens before they reach it
         Player.Step(input, dt);
         Mobs.Step(dt);
+        Waking.Step(dt);     // the stone in the temple, if it is awake
         Flight.Step(dt);
         Fires.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
         Growth.Step();       // what is due this tick: what grows and what comes back
+        Overgrowth.Step();   // on a beat, moss
         Spawning.Step();     // on a beat, what comes of itself
 
         Input = Input.Seen(); // a press is acted on once
@@ -175,7 +185,7 @@ public sealed class GameSession
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is
     /// the same: the world and what is put away, the player and what they carry (a lifted stack too), the
-    /// creatures, the shots, the fires and the drops, the struck tiles, the numbers given out, the random source, time
+    /// creatures, the shots, the fires, the stone that is awake and the drops, the struck tiles, the numbers given out, the random source, time
     /// still to pass, and the clock. Orders and intents are input and are not in it. Tests compare
     /// runs by it: played twice, or played straight through against saved, loaded and played on.
     /// </summary>
@@ -187,6 +197,7 @@ public sealed class GameSession
         foreach (Mob mob in Mobs.All) h = Hashing.Mob(h, mob);
         foreach (Shot shot in Flight.All) h = Hashing.Shot(h, shot);
         h = Fires.Hash(h);
+        h = Waking.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

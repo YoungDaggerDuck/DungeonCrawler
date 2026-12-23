@@ -80,6 +80,7 @@ public sealed class Playing
         Leaves = new Leaves(unchecked((uint)session.World.Seed));
         Camera.SnapTo(session.Player.Body.X, session.Player.Body.Y);
         View = Camera.Frame(width, height);
+        Scene.Attach(session);
         Scene.Build(session, 0);
         Interface.Attach(session);
         Interface.LayoutFor(width, height);
@@ -137,9 +138,10 @@ public sealed class Playing
 
     /// <summary>
     /// Plays the song of the biome the place's name has settled on (decision 0060), each frame after the interface; a
-    /// song already playing goes on. It makes nothing new (InterfaceCostTests).
+    /// song already playing goes on. While the waking stone is awake it is the fight's, and as it is freed there is none, for its own bells
+    /// (decision 0122). It makes nothing new (InterfaceCostTests).
     /// </summary>
-    public void FollowSong() => Sound?.PlaySong(SongOf(Interface.Place.Biome));
+    public void FollowSong() => Sound?.PlaySong(Session.Waking.State is { Act: not StoneAct.Stirs } fight ? fight.Mask > 0 ? Music.Waking : Music.None : SongOf(Interface.Place.Biome));
 
     // The song of a biome by its place in the tables, or the cave's for none.
     string SongOf(int biome) => Music.For(biome < 0 ? null : Session.Rules.Biomes[biome].Kind);
@@ -216,6 +218,7 @@ public sealed class Playing
         Leaves.Frame(Session.Clock + Ticker.Between * GameSession.Tick, Birds.Trees, Birds.TookOff);
         Leaves.AddTo(Scene.Movers);
         Camera.Follow(Scene.PlayerX, Scene.PlayerY, frameSeconds);
+        (Camera.ShakeX, Camera.ShakeY) = Scene.Shake;
         // The player is drawn in the middle of what the open windows leave of the world (Layout.Free), eased there
         // and back; but on any frame the easing would leave them under a part of the interface (a window just
         // opened over them), they are put there at once, so that no frame shows them covered (decision 0027).
@@ -249,6 +252,7 @@ public sealed class Playing
     public void DrawWorld(WorldRenderer world, double clock)
     {
         world.ShownAround = (Scene.PlayerX, Scene.PlayerY);
+        world.Temple = Scene.Temple;
         // The scene's own lists, read in place: nothing is copied a frame (the renderer only reads them).
         world.Draw(View, clock, CollectionsMarshal.AsSpan(Scene.Movers), CollectionsMarshal.AsSpan(Scene.Lights), CollectionsMarshal.AsSpan(Scene.Marks));
     }

@@ -20,6 +20,9 @@ public sealed record StructureRule
     /// <summary>Where it stands: a biome by its place in the tables, how many in the first area, one plot in how many elsewhere.</summary>
     public required (int Biome, int Count, int OneIn)[] Sites { get; init; }
 
+    /// <summary>Those there are a set number of in the world (StructureSite.InWorld): the biome by its place in the tables, how many, and how many plots apart.</summary>
+    public (int Biome, int Many, int Apart)[] InWorld { get; init; } = [];
+
     /// <summary>
     /// The number its generator in a plot is drawn with, mixed with the seed and the plot (Plot.cs): the hash of
     /// "structures." and its name, so that a structure added later moves none of the others. Worked out once.

@@ -31,6 +31,7 @@
 //   TerrainPainter.Tops.cs     a wall's top
 //   TerrainPainter.Faces.cs    a wall's front face
 //   TerrainPainter.Built.cs    a wall that is built, not rock (decision 0111)
+//   TerrainPainter.Slabs.cs    the temple's floor (decision 0120)
 //   TerrainPainter.Floors.cs   floors laid over the ground (decision 0109)
 //   TerrainPainter.Fences.cs   the shadows of fences (decision 0110)
 

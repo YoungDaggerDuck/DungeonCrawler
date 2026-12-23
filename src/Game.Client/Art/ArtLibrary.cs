@@ -44,6 +44,9 @@ public sealed class ArtLibrary
     readonly Dictionary<InterfacePicture, PixelCanvas> interfacePictures = [];
 
     readonly Dictionary<(ushort Kind, int Frame), PixelCanvas> thinned = [];
+    readonly Dictionary<(ushort Ground, byte State), PixelCanvas?> slabLights = [];
+    readonly Dictionary<(int, int, int), Picture> stones = [];
+    readonly Dictionary<PixelCanvas, PixelCanvas> thinnedOf = [];
 
     /// <summary>How many pictures have been painted so far: tests watch it to see that nothing is painted twice.</summary>
 
@@ -76,6 +79,58 @@ public sealed class ArtLibrary
                 for (int x = 0; x < whole.Width; x++)
                     if (y >= whole.Thins || ((x + y) & 1) == 0) picture.SetPixel(x, y, whole.Colour.GetPixel(x, y));
             thinned[(kind, frame)] = picture;
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>What can shine in a tile of the temple's floor, white, for the renderer to tint (TerrainPainter.SlabLight); nothing for any other ground.</summary>
+    public PixelCanvas? SlabLight(ushort ground, byte state)
+    {
+        if (!slabLights.TryGetValue((ground, state), out PixelCanvas? picture))
+        {
+            slabLights[(ground, state)] = picture = Terrain.TerrainPainter.SlabLight(ground, state);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>The waking stone with one of its faces, so many rows of it down in the floor (StoneArt.cs).</summary>
+    public Picture Stone(StoneFace face, int down) => Kept(stones, (0, (int)face, down), static k => StoneArt.Stone((StoneFace)k.Item2, k.Item3));
+
+    /// <summary>One of its hands, by its cuff and whether its sign burns.</summary>
+    public Picture StoneHand(int hand, int cuff, bool burns) => Kept(stones, (1, hand * 3 + cuff, burns ? 1 : 0), static k => StoneArt.Hand(k.Item2 / 3, k.Item2 % 3, k.Item3 != 0));
+
+    /// <summary>A block of the floor so far up, with one of the four signs on it.</summary>
+    public Picture FloorBlock(int sign, int high) => Kept(stones, (2, sign & 3, high), static k => StoneArt.Block(k.Item2, k.Item3));
+
+    /// <summary>One of the stones that bind it, as the corner of the screen shows them: a cuff (0 the west one, 1 the east) or the mask (2), by how far it is broken.</summary>
+    public Picture Binding(int which, int broken) => Kept(stones, (3, which, broken), static k =>
+    {
+        Drawing drawing = k.Item2 == 2 ? TempleDrawings.MaskTags[k.Item3] : TempleDrawings.CuffTags[k.Item2 * 3 + k.Item3];
+        return new Picture(drawing.Colour(), 0, 0);
+    });
+
+    Picture Kept(Dictionary<(int, int, int), Picture> kept, (int, int, int) key, Func<(int, int, int), Picture> paint)
+    {
+        if (!kept.TryGetValue(key, out Picture? picture))
+        {
+            kept[key] = picture = paint(key);
+            Painted++;
+        }
+        return picture;
+    }
+
+    /// <summary>A picture that stands before the player, thinned as a crown is (decision 0082): every other pixel dropped but for its lowest rows.</summary>
+    public PixelCanvas Thinned(PixelCanvas whole, int keepRows)
+    {
+        if (!thinnedOf.TryGetValue(whole, out PixelCanvas? picture))
+        {
+            picture = whole.Clone();
+            for (int y = 0; y < whole.Height - keepRows; y++)
+                for (int x = 0; x < whole.Width; x++)
+                    if (((x + y) & 1) != 0) picture.SetPixel(x, y, Rgba.Clear);
+            thinnedOf[whole] = picture;
             Painted++;
         }
         return picture;

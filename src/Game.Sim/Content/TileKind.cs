@@ -96,6 +96,22 @@ public sealed record TileKind
     public string Leaves { get; init; } = "";
 
     /// <summary>
+    /// For ground that is one picture over several tiles (the temple's star, decision 0120): how many across and down. Generation
+    /// gives each tile its part as its state, counted along the rows from the north-west. 1 for ground that is a tile's own.
+    /// </summary>
+    public int Across { get; init; } = 1;
+    public int Down { get; init; } = 1;
+
+    /// <summary>For an object: true if it burns with fire, which moss draws back from (decision 0121).</summary>
+    public bool Fire { get; init; }
+
+    /// <summary>
+    /// For an object: true if nothing of it is drawn from its own tile: a part of a thing that stands over several tiles, whose
+    /// picture is one of them's (a lamp keeper, decision 0120), or something drawn by what it is on (moss that has drawn back).
+    /// </summary>
+    public bool Unseen { get; init; }
+
+    /// <summary>
     /// For a piece of a thing that lies over several tiles in a row (a fallen log, decision 0084): how many tiles west
     /// of this piece the thing's west end is. −1, the default, for a thing of one tile. The pieces of one thing are the
     /// run of tiles from its west end whose pieces count 0, 1, 2…; the stroke that breaks one takes them all.

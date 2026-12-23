@@ -63,6 +63,13 @@ public sealed class BakedChunk
     /// </summary>
     public List<(int X, int Y, int Edges)> ClearWater { get; } = [];
 
+    /// <summary>The chunk's tiles whose picture may hold moss (MossCover.Shows, decision 0121), and those with something in their floor that can shine (decision 0120). In reading order.</summary>
+    public List<(int X, int Y)> Mossy { get; } = [];
+    public List<(int X, int Y, ushort Ground, byte State)> Shining { get; } = [];
+
+    /// <summary>True when moss has come to a tile in or beside the chunk, or left one, since its lists were made: they are made again, and nothing is painted.</summary>
+    public bool ListsStale { get; set; }
+
     /// <summary>The last frame the chunk was drawn in: the one unseen the longest is let go first.</summary>
     public int LastSeen { get; set; }
 

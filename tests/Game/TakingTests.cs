@@ -401,12 +401,12 @@ public static class TakingTests
     [Test]
     public static void WhatATakenThingLeavesKeepsAWayAsItWas()
     {
-        // Taking a thing never traps a body and never closes a way: what it leaves stops feet as it did, or is nothing.
+        // Taking a thing never traps a body and never closes a way: what it leaves stops feet as it did, or not at all (a pot's sherds, decision 0120), or is nothing.
         // What a timer brings back stops feet exactly as what it grew from (GrowthRules refuses any other line).
         foreach (TileKind kind in Tiles.All.Where(k => k.Layer == TileLayer.Object && k.Leaves.Length > 0))
         {
             TileKind left = Tiles.Named(kind.Leaves)!;
-            Check.That(left.Blocks == kind.Blocks, $"What a {kind.Name} leaves, a {left.Name}, stops feet as it did.");
+            Check.That(!left.Blocks || kind.Blocks, $"What a {kind.Name} leaves, a {left.Name}, stops feet only if it did.");
         }
         foreach (GrowthRule rule in Growths.All)
         {

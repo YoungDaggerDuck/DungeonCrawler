@@ -22,7 +22,7 @@ public static partial class TerrainPainter
             for (int tx = tx0; tx <= tx1; tx++)
             {
                 ushort floor = world.GetTile(TileLayer.Floor, tx, ty);
-                if (floor == Tiles.None || world.IsWall(tx, ty)) continue;
+                if (floor is Tiles.None or Tiles.MossCarpet || world.IsWall(tx, ty)) continue; // moss moves, and is drawn over the ground (MossCover)
                 FloorLook look = TerrainLooks.Floor(floor);
                 bool north = Ends(world, tx, ty - 1), east = Ends(world, tx + 1, ty), south = Ends(world, tx, ty + 1), west = Ends(world, tx - 1, ty);
                 int walls = (world.IsWall(tx, ty - 1) ? North : 0) | (world.IsWall(tx - 1, ty) ? West : 0) | (world.IsWall(tx + 1, ty) ? East : 0)
