@@ -1,5 +1,13 @@
 // The tavern of the Sleepy Mole, in Amberhollow (decision 0141; the owner, 24 December 2026: "Tavern, Tavernkeeper, guests and regulars. Actual lively NPCs that come and go, stay random time from 1-4 days! Can chat, some want to trade, some can be paid
-// to follow you and help you in battle for a few days!").
+// to follow you and help you in battle for a few days!", and: "alive with NPCs also talking to each other and doing stuff!").
+//
+//   Tavern.Days.cs     the calendar's part in it: who has a bed and for how long, who comes of an evening, who is up and who is out
+//   Tavern.Rounds.cs   what somebody does next, of all there is to do, and for how long
+//   Tavern.Walks.cs    how they get there
+//   Tavern.House.cs    the house at work: Holger at his taps, Berit at her stove, Liv with the tray, Nils and the lamps, Ebbe and his songs
+//
+// People are there only while the player is near enough to see any of them (Near). Nothing goes on while they are away: who would be there by now, and where, is made up as they come back, and nobody can tell. So whatever is to outlast a visit is in the state apart from
+// its people. All of it is worked out in pixels from the hollow's north-west corner.
 
 using Engine;
 using Game.Content;
@@ -12,6 +20,7 @@ public sealed partial class Tavern(GameSession session)
     const int TS = World.TS;
 
     readonly GameSession s = session;
+    readonly TavernMap map = new();
 
     /// <summary>All of it, once somebody has been there; nothing before.</summary>
     public TavernState? State { get; private set; }
@@ -35,6 +44,58 @@ public sealed partial class Tavern(GameSession session)
         double px = s.Player.Body.X - st.X * TS, py = s.Player.Body.Y - st.Y * TS;
         Here = px > -2 * TS && py > -2 * TS && px < (AmberhollowPlan.Wide + 2) * TS && py < (AmberhollowPlan.High + 2) * TS;
         Near = px > -26 * TS && py > -18 * TS && px < (AmberhollowPlan.Wide + 26) * TS && py < (AmberhollowPlan.High + 18) * TS;
+        if (!Near)
+        {
+            st.People.Clear();
+            (st.Plays, st.PlaysFor) = (false, 0);
+            return;
+        }
+        Days(st);
+        Music(st, dt);
+        for (int k = 0; k < st.People.Count; k++) Live(st, st.People[k], dt);
+        for (int k = st.People.Count - 1; k >= 0; k--)
+            if (st.People[k].Going && st.People[k].There) st.People.RemoveAt(k);
+    }
+
+    // Whoever it is, for one tick: they walk, or they are at something, and go on to the next when it has lasted.
+    void Live(TavernState st, Guest g, double dt)
+    {
+        double before = g.For;
+        g.For += dt;
+        if (g.Step != GuestStep.There)
+        {
+            Walk(st, g, dt);
+            return;
+        }
+        Work(st, g, before);
+        Before(st, g, dt);
+        if (g.For >= g.Stays) Next(st, g);
+    }
+
+    // What stands before somebody gets less, and is wanted again when it is gone.
+    static void Before(TavernState st, Guest g, double dt)
+    {
+        if (g.Spot < 0 || !AmberhollowPlan.Spots[g.Spot].Tabled) return;
+        if (g.Before is TavernServed.None or TavernServed.EmptyMug or TavernServed.EmptyPlate) g.Waits += dt;
+        else if ((g.Lasts -= dt) <= 0)
+        {
+            (g.Before, g.Lasts) = g.Before switch
+            {
+                TavernServed.Mug => (TavernServed.HalfMug, st.Chance.Between(24.0, 44.0)),
+                TavernServed.HalfMug or TavernServed.Tea => (TavernServed.EmptyMug, 0),
+                _ => (TavernServed.EmptyPlate, 0),
+            };
+            g.Waits = 0;
+        }
+    }
+
+    /// <summary>Somebody who is there now; nobody if they are not.</summary>
+    public Guest? Find(Folk who)
+    {
+        if (State is { } st)
+            foreach (Guest g in st.People)
+                if (g.Who == who) return g;
+        return null;
     }
 
     // Whether the player has come to it: there is one in a world, found by the maple in its court.
@@ -47,7 +108,9 @@ public sealed partial class Tavern(GameSession session)
                 if (s.Census.Count(cx + i, cy + j, Tiles.TavernMaple) == 0 || s.World.GetChunk(cx + i, cy + j) is not { } chunk) continue;
                 int at = Array.IndexOf(chunk.Tiles(TileLayer.Object), Tiles.TavernMaple), x = chunk.TileX + at % Chunk.Size - AmberhollowPlan.Tree.X, y = chunk.TileY + at / Chunk.Size - AmberhollowPlan.Tree.Y;
                 if (px < x - 26 || py < y - 18 || px >= x + AmberhollowPlan.Wide + 26 || py >= y + AmberhollowPlan.High + 18) continue;
-                State = new TavernState { X = x, Y = y };
+                // One draw of the session's own luck, and from then on the house has its own.
+                uint seed = s.Random.NextUInt();
+                State = new TavernState { X = x, Y = y, Seed = seed, Chance = new Mulberry32(seed ^ 0x51EE9u) };
                 return;
             }
     }
@@ -60,6 +123,16 @@ public sealed partial class Tavern(GameSession session)
     {
         if (State is not { } st) return h;
         h = Hashing.Mix(h, ((ulong)(uint)st.X << 32) | (uint)st.Y);
-        return Hashing.Mix(h, st.Slept);
+        h = Hashing.Mix(h, ((ulong)st.Seed << 32) | st.Chance.State);
+        h = Hashing.Mix(h, ((ulong)(uint)st.Day << 32) | (st.Plays ? 1u : 0));
+        h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, st.Slept), st.PlaysFor), st.StrangerBack);
+        foreach (Stay stay in st.Stays) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)stay.Who << 32) | (uint)stay.Bed), stay.From), stay.Until);
+        foreach (Guest g in st.People)
+        {
+            h = Hashing.Mix(h, ((ulong)(uint)g.Who << 48) | ((ulong)(uint)g.Way << 44) | ((ulong)(uint)g.Step << 40) | ((ulong)(uint)g.Before << 36) | ((ulong)(uint)g.Carries << 32) | (uint)g.Spot);
+            h = Hashing.Mix(h, ((ulong)(uint)(g.GoalY * AmberhollowPlan.Wide + g.GoalX) << 32) | ((uint)g.ToWay << 28) | ((uint)g.Serves << 16) | ((uint)g.Last << 9) | ((uint)g.Before2 << 1) | (g.Going ? 1u : 0));
+            foreach (double v in (ReadOnlySpan<double>)[g.X, g.Y, g.ToX, g.ToY, g.BackX, g.BackY, g.For, g.Stays, g.Walked, g.Lasts, g.Waits, g.Pushes]) h = Hashing.Mix(h, v);
+        }
+        return h;
     }
 }

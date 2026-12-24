@@ -1,0 +1,165 @@
+// What the people of the tavern say to one another, as it is seen (decision 0143; Scene.Tavern.cs is the hub). Two who sit at one table, or stand together, fall to talking now and then: a few words of TavernTalk.Among that fit them, the hour and the place, turn by turn, in
+// bubbles; whoever speaks moves their mouth with the letters, and the other laughs where there is something to laugh at. Never more than a few at once, and never close together, so that each can be read.
+//
+// It changes nothing and is never saved: the client's own chance picks the words.
+
+using Engine;
+using Game.Art;
+using Game.Content;
+using Game.Sim;
+
+namespace Game.Rendering;
+
+public sealed partial class Scene
+{
+    // How many may talk at once; how far from one another; how near the player they must be to be read; how long after a talk somebody is quiet, in seconds.
+    const int MostTalks = 3;
+    const double TalksApart = 84, ReadAcross = 190, ReadDown = 104, QuietFor = 9;
+
+    // Two who talk: what of, which of its lines, for how long; and who begins.
+    sealed class Talking
+    {
+        public Folk A, B;
+        public required TavernExchange What;
+        public int Line;
+        public double Since;
+        public Folk Speaks => Line % 2 == 0 ? A : B;
+        public Folk Hears => Line % 2 == 0 ? B : A;
+    }
+
+    readonly Mulberry32 talkChance = new(0x7A1C);
+    readonly List<Talking> talks = [];
+    readonly double[] quietUntil = new double[Enum.GetValues<Folk>().Length];
+    readonly Queue<TavernExchange> saidLately = new();
+    double talksNext;
+
+    void Talks(GameSession session, TavernState st)
+    {
+        if (tavern.New)
+        {
+            talks.Clear();
+            Array.Clear(quietUntil);
+            talksNext = placeNow + 1.5;
+        }
+        for (int k = talks.Count - 1; k >= 0; k--)
+        {
+            Talking talk = talks[k];
+            Guest? a = session.Tavern.Find(talk.A), b = session.Tavern.Find(talk.B);
+            bool over = a is not { There: true } || b is not { There: true } || Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) > 130;
+            if (!over && placeNow - talk.Since >= TavernTalk.Lasts(talk.What.Says(talk.Line)))
+            {
+                (talk.Line, talk.Since) = (talk.Line + 1, placeNow);
+                over = talk.Line >= talk.What.Lines.Length;
+            }
+            if (!over) continue;
+            quietUntil[(int)talk.A] = quietUntil[(int)talk.B] = placeNow + QuietFor * (0.7 + 0.6 * talkChance.Next());
+            talks.RemoveAt(k);
+        }
+        if (placeNow < talksNext || talks.Count >= MostTalks) return;
+        talksNext = placeNow + 0.4 + 0.5 * talkChance.Next();
+        Begins(session, st);
+    }
+
+    // Any two who could, by lot; and then what they say.
+    void Begins(GameSession session, TavernState st)
+    {
+        Guest? one = null, other = null;
+        int n = 0;
+        for (int i = 0; i < st.People.Count; i++)
+            for (int j = i + 1; j < st.People.Count; j++)
+            {
+                Guest a = st.People[i], b = st.People[j];
+                if (Talks(a, b) && talkChance.Below(++n) == 0) (one, other) = (a, b);
+            }
+        if (one == null || other == null) return;
+        double hour = session.Tavern.Hour;
+        bool outside = AmberhollowPlan.Spots[one.Spot].Kind >= TavernSpotKind.TreeBench;
+        TavernExchange? what = null;
+        double sum = 0;
+        bool turned = false;
+        foreach (TavernExchange e in TavernTalk.Among)
+            for (int k = 0; k < 2; k++)
+            {
+                (Folk a, Folk b) = k == 0 ? (one.Who, other.Who) : (other.Who, one.Who);
+                if (e.A != Folk.None && e.A != a || e.B != Folk.None && e.B != b || hour < e.From || hour >= e.Until || e.Music == 1 && !st.Plays || e.Music == 2 && st.Plays || e.Where == 1 && !outside || e.Where == 2 && outside || saidLately.Contains(e)) continue;
+                double much = e.B != Folk.None ? 12 : e.A != Folk.None ? 4 : 0.7;
+                sum += much;
+                if (talkChance.Next() * sum < much) (what, turned) = (e, k == 1);
+            }
+        if (what == null) return;
+        saidLately.Enqueue(what);
+        if (saidLately.Count > 44) saidLately.Dequeue();
+        talks.Add(new Talking { A = turned ? other.Who : one.Who, B = turned ? one.Who : other.Who, What = what, Since = placeNow });
+    }
+
+    // Whether two could fall to talking now: they are together, awake, near enough to be read, and nobody else is talking close by.
+    bool Talks(Guest a, Guest b)
+    {
+        if (!a.There || !b.There || a.Spot < 0 || b.Spot < 0 || a.Who == Folk.Stranger || b.Who == Folk.Stranger || placeNow < quietUntil[(int)a.Who] || placeNow < quietUntil[(int)b.Who] || a.For < 1.5 || b.For < 1.5) return false;
+        ref readonly TavernSpot at = ref AmberhollowPlan.Spots[a.Spot], bt = ref AmberhollowPlan.Spots[b.Spot];
+        if (at.Kind == TavernSpotKind.Bed || bt.Kind == TavernSpotKind.Bed || at.Kind == TavernSpotKind.Bard || bt.Kind == TavernSpotKind.Bard) return false;
+        double dx = Math.Abs(a.X - b.X), dy = Math.Abs(a.Y - b.Y);
+        if (dx + dy > (at.Group.Length > 0 && at.Group == bt.Group ? 104 : 46)) return false;
+        double mx = (a.X + b.X) / 2, my = (a.Y + b.Y) / 2;
+        if (Math.Abs(mx - placeX) > ReadAcross || Math.Abs(my - placeY) > ReadDown) return false;
+        foreach (Talking talk in talks)
+        {
+            if (talk.A == a.Who || talk.B == a.Who || talk.A == b.Who || talk.B == b.Who) return false;
+            if (folkAt[(int)talk.A] is var (x, y) && Math.Abs(x - mx) < TalksApart * 1.35 && Math.Abs(y - my) < TalksApart * 0.7) return false;
+        }
+        return true;
+    }
+
+    // Where each of them was drawn last, and how high they are.
+    readonly (double X, double Y)[] folkAt = new (double, double)[Enum.GetValues<Folk>().Length];
+
+    // Whether somebody talks or is talked to, and what they are seen doing for it. False: nothing of the kind.
+    bool Speaks(Guest g, FolkPictures own, in TavernSpot spot, ref FolkAct act, ref SpotWay way)
+    {
+        foreach (Talking talk in talks)
+        {
+            if (talk.A != g.Who && talk.B != g.Who) continue;
+            double t = placeNow - talk.Since;
+            string words = talk.What.Says(talk.Line);
+            if (talk.Speaks == g.Who)
+            {
+                int letter = (int)(t / 0.06);
+                bool open = letter < words.Length && words[letter] is 'a' or 'e' or 'i' or 'o' or 'u' or 'y' or 'A' or 'E' or 'I' or 'O' or 'U';
+                bool shows = (words.Length + talk.Line + (int)g.Who) % 3 != 0 && t > 0.25;
+                act = shows ? open ? FolkAct.Tell : FolkAct.Point : open ? FolkAct.Say : FolkAct.Stand;
+            }
+            else
+            {
+                // How they took what was said just now, or what is being said.
+                char mark = talk.Line > 0 && t < 1.1 ? ' ' : talk.What.Mark(talk.Line);
+                double late = t - words.Length * 0.052 * 0.7;
+                act = mark == '~' && late > 0 ? (int)(placeNow * 6) % 2 == 0 ? FolkAct.Laugh : FolkAct.Glad : mark == '*' && late > 0 ? FolkAct.Glad : FolkAct.Stand;
+            }
+            act = act.Seated(spot.Sits);
+            // Whoever stands turns to the other.
+            if (!spot.Sits && folkAt[(int)(talk.A == g.Who ? talk.B : talk.A)] is var (x, y) && x + y > 0) way = Math.Abs(x - g.X) > Math.Abs(y - g.Y) * 0.6 ? x < g.X ? SpotWay.West : SpotWay.East : y < g.Y ? SpotWay.North : SpotWay.South;
+            return true;
+        }
+        return false;
+    }
+
+    // The bubbles, over everything.
+    void AddBubbles()
+    {
+        if (art.Letters is not { } letters) return;
+        foreach (Talking talk in talks)
+        {
+            double t = placeNow - talk.Since, left = TavernTalk.Lasts(talk.What.Says(talk.Line)) - t;
+            (double x, double y) = folkAt[(int)talk.Speaks];
+            // To the side the other is not on, so that it does not hide them.
+            double other = folkAt[(int)talk.Hears].X - x;
+            Bubble(art.Bubble.Of(letters, talk.What.Says(talk.Line), talk.What.Mark(talk.Line) == '!', Math.Abs(other) < 7 ? 0 : other > 0 ? -1 : 1), x, y - Math.Min(art.Folk.Of(talk.Speaks).Top, 40) - 2, t, left);
+        }
+    }
+
+    // One bubble: up in a moment, and gone in another.
+    void Bubble(Picture bubble, double x, double y, double t, double left) => Marks.Add(new Mark
+    {
+        Picture = bubble.Colour, X = Math.Round(placeLeft + x) - bubble.OriginX, Y = Math.Round(placeTop + y + 3 * Math.Pow(Math.Clamp(1 - t / 0.12, 0, 1), 2)) - bubble.OriginY, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1),
+    });
+}

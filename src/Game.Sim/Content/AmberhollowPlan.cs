@@ -395,6 +395,7 @@ public static class AmberhollowPlan
         new(TavernSpotKind.Tap, 380, 125, SpotWay.South, 0, 125, "", 23, 7),
         new(TavernSpotKind.Tap, 432, 125, SpotWay.South, 0, 125, "", 27, 7),
         new(TavernSpotKind.Tap, 458, 125, SpotWay.South, 0, 125, "", 28, 7),
+        new(TavernSpotKind.Fetch, 483, 146, SpotWay.West, 0, 146, "", 30, 8),
         new(TavernSpotKind.Bar, 372, 157, SpotWay.North, 6, 158.5, "bar", 22, 9, 377, 124, 143.4),
         new(TavernSpotKind.Bar, 398, 157, SpotWay.North, 6, 158.5, "bar", 25, 9, 403, 124, 143.4),
         new(TavernSpotKind.Bar, 424, 157, SpotWay.North, 6, 158.5, "bar", 26, 10, 429, 124, 143.4),

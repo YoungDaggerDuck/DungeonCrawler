@@ -60,6 +60,9 @@ public sealed record SavedWorld
 
     /// <summary>The Blushgrove, if somebody has been there (decision 0137), and what was being given to the player (decision 0138).</summary>
     public GroveState? Grove { get; init; }
+
+    /// <summary>The tavern, if somebody has been there (decision 0141).</summary>
+    public TavernState? Tavern { get; init; }
     public IReadOnlyList<Given> Given { get; init; } = [];
 
     /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>

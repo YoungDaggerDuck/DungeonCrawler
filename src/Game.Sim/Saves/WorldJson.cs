@@ -77,6 +77,7 @@ public static class WorldJson
             if (s.Keepers.State is { } house) KeepersJson.Write(w, house);
             // The Blushgrove, once somebody has been there (decision 0137), and what is being given to the player (decision 0138).
             if (s.Blushgrove.State is { } grove) GroveJson.Write(w, grove);
+            if (s.Tavern.State is { } tavern) TavernJson.Write(w, tavern);
             if (s.Giving.All.Count > 0) GroveJson.WriteGiven(w, s.Giving.All);
             // The openings' stirs of fresh luck: not what decides what comes next (the random state is), but what
             // plays a session again.
@@ -113,7 +114,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "waking", "starwell", "keepers", "grove", "given", "stirs");
+        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -160,7 +161,7 @@ public static class WorldJson
             Random = f.Bits("random", 0), NextMob = nextMob, NextDrop = nextDrop, NextShot = Math.Max(1, f.Whole("nextShot", 1)),
             Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Waking = f.Has("waking") ? WakingJson.Read(f.Object("waking")) : null,
             Starwell = f.Has("starwell") ? StarwellJson.Read(f.Object("starwell")) : null, Keepers = f.Has("keepers") ? KeepersJson.Read(f.Object("keepers")) : null,
-            Grove = f.Has("grove") ? GroveJson.Read(f.Object("grove")) : null, Given = f.Has("given") ? GroveJson.ReadGiven(f) : [], Stirs = stirs, Notes = notes,
+            Grove = f.Has("grove") ? GroveJson.Read(f.Object("grove")) : null, Tavern = f.Has("tavern") ? TavernJson.Read(f.Object("tavern")) : null, Given = f.Has("given") ? GroveJson.ReadGiven(f) : [], Stirs = stirs, Notes = notes,
         };
     }
 }

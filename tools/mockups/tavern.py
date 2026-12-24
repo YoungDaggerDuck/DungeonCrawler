@@ -405,7 +405,7 @@ def spots():
     out = []; ox, oy = HX * 16, HY * 16; at = [0, 0]
     def p(kind, x, y, way="front", seat=0.0, line=None, group="", mug=None): out.append((kind, at[0] + x, at[1] + y, way, seat, at[1] + (y if line is None else line), group, None if mug is None else (at[0] + mug[0], at[1] + mug[1], at[1] + mug[2])))
     def inn(name): at[:] = [room(name)[0] + ox, room(name)[1] + oy]
-    inn("hall"); [p("Tap", x, 29) for x in (22, -4, 48, 74)]
+    inn("hall"); [p("Tap", x, 29) for x in (22, -4, 48, 74)]; p("Fetch", 99, 50, "west")
     for x in (-12, 14, 40, 66): p("Bar", x, 61, "back", 6.0, 62.5, "bar", (x + 5, 40 - 12, 47.4))
     for x in (24, 44, 64): p("Bench", x, 87, "front", 6.0, 89.5, "long-a", (x + 5, 100 - 12, 110.4)); p("Bench", x, 124, "back", 6.0, 125.5, "long-a", (x + 5, 107 - 12, 110.4))
     p("Barrel", -39, 102, "east", group="barrel-hall", mug=(-28, 99 - 14, 104.4)); p("Barrel", -9, 102, "west", group="barrel-hall", mug=(-19, 98 - 14, 104.4))

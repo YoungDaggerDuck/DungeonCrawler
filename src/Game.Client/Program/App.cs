@@ -197,6 +197,7 @@ public sealed class App : Microsoft.Xna.Framework.Game
         renderer ??= new Renderer2D(GraphicsDevice);
         font ??= Font.Load(Path.Combine(AppContext.BaseDirectory, "fonts", "Tiny5.ttf"));
         lettering ??= new Lettering(font);
+        art.Letters = font;
 
         GpuCanvas screen = renderer.Screen;
         double seconds = gameTime.ElapsedGameTime.TotalSeconds;

@@ -355,6 +355,15 @@ public sealed class ArtLibrary
     public TavernArt Tavern => tavern ??= new TavernArt();
     TavernArt? tavern;
 
+    /// <summary>The tavern's people (FolkArt.cs).</summary>
+    public FolkArt Folk { get; } = new();
+
+    /// <summary>The game's letters, for whatever is said in the world itself; nothing until the window has read them, and then nobody's words are seen.</summary>
+    public Engine.Text.Font? Letters { get; set; }
+
+    /// <summary>What is said, in bubbles (BubbleArt.cs).</summary>
+    public BubbleArt Bubble { get; } = new();
+
     public PixelCanvas WaterRing(int frame) => (strewn.TryGetValue(("water-ring", 0, frame), out Picture? p) ? p : Keep(("water-ring", 0, frame), Plain(WandArt.Ring(frame)))).Colour;
     public PixelCanvas Calf(int way, int moment) => (strewn.TryGetValue(("calf", (ushort)way, moment), out Picture? p) ? p : Keep(("calf", (ushort)way, moment), Plain(WandArt.Calf(way, moment)))).Colour;
 

@@ -15,7 +15,7 @@ public enum TavernSpotKind
     Listen, Dance, Hearth, Mole, Notices, Slate, Shelf, Cue, Darts, Wash,
 
     // Work.
-    Tap, Cook, Stove, Oven, Dresser, Pantry, Carve, Kettle, Vat, Casks, Malt, Boiler,
+    Tap, Fetch, Cook, Stove, Oven, Dresser, Pantry, Carve, Kettle, Vat, Casks, Malt, Boiler,
 
     // Music, sleep, a bath.
     Piano, Bard, Bed, Tub,
