@@ -68,6 +68,12 @@ public sealed class Doors
             if (input.MoveX == 0 && input.MoveY != 0) Aside = (Off(body.X, body.Y + Math.Sign(input.MoveY) * Ahead, body.HalfW, down: true), 0);
             if (input.MoveY == 0 && input.MoveX != 0) Aside = (0, Off(body.Y, body.X + Math.Sign(input.MoveX) * Ahead, body.HalfH, down: false));
         }
+        // And for whoever walks with the player, who comes after them (decision 0148).
+        if (s.Company.With is { } friend && (Math.Abs(friend.Body.VX) > 4 || Math.Abs(friend.Body.VY) > 4))
+        {
+            if (Math.Abs(friend.Body.VX) > 4) OpenAt(friend.Body with { X = friend.Body.X + Math.Sign(friend.Body.VX) * Ahead });
+            if (Math.Abs(friend.Body.VY) > 4) OpenAt(friend.Body with { Y = friend.Body.Y + Math.Sign(friend.Body.VY) * Ahead });
+        }
         for (int i = open.Count - 1; i >= 0; i--)
         {
             (int x, int y) = open[i];
@@ -122,6 +128,7 @@ public sealed class Doors
     bool Kept(int x, int y)
     {
         Body player = s.Player.Body;
+        if (s.Company.With is { } friend && (friend.Body.Covers(x, y) || Math.Abs(friend.Body.X - (x + 0.5) * World.TS) < 18 && Math.Abs(friend.Body.Y - (y + 0.5) * World.TS) < 18)) return true;
         if (s.Player.Alive)
         {
             double dx = Math.Max(0, Math.Max(x * World.TS - player.X, player.X - (x + 1) * World.TS)), dy = Math.Max(0, Math.Max(y * World.TS - player.Y, player.Y - (y + 1) * World.TS));

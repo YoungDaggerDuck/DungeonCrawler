@@ -101,6 +101,9 @@ public static class Cues
 
     /// <summary>A note taken from the tavern's board, or put back on it (decision 0147).</summary>
     public const string NoteTaken = "note.taken";
+
+    /// <summary>Whoever walks with the player gives them a heart back; and a spell that was only flowers (decision 0148).</summary>
+    public const string FriendHeals = "friend.heals", FlowersPop = "flowers.pop";
     public const string MoleHums = "mole.hums";
 
     /// <summary>A frying pan that meets somebody, and a music box (decision 0146).</summary>
@@ -113,5 +116,5 @@ public static class Cues
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
         GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
-        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, NoteTaken, MoleHums, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
+        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, NoteTaken, FriendHeals, FlowersPop, MoleHums, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

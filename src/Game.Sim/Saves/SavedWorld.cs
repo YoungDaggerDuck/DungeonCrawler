@@ -63,6 +63,11 @@ public sealed record SavedWorld
 
     /// <summary>The tavern, if somebody has been there (decision 0141).</summary>
     public TavernState? Tavern { get; init; }
+
+    /// <summary>Whoever walked with the player, if anybody did (decision 0148).</summary>
+    public Friend? Friend { get; init; }
+
+    /// <summary>What was being given to the player.</summary>
     public IReadOnlyList<Given> Given { get; init; } = [];
 
     /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>

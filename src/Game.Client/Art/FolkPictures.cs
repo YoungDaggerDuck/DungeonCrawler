@@ -60,7 +60,8 @@ public sealed class FolkPictures
         (Asleep, Awake) = (Head(Of(SpotWay.South, FolkAct.Shut)), Head(front));
     }
 
-    static byte[] Unpacked(ReadOnlySpan<byte> letters)
+    /// <summary>What a script has written in letters, as the bytes it was.</summary>
+    internal static byte[] Unpacked(ReadOnlySpan<byte> letters)
     {
         var packed = new byte[Base64.GetMaxDecodedFromUtf8Length(letters.Length)];
         Base64.DecodeFromUtf8(letters, packed, out _, out int length);

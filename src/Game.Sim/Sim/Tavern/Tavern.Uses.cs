@@ -65,6 +65,8 @@ public sealed partial class Tavern
             double reach = sits ? TableReach : at is TavernSpotKind.Tap or TavernSpotKind.Stall ? CounterReach : TalkReach;
             look.Offer(TavernThing.Person, (int)g.Who, ox + g.X, oy + g.Y, 18, 34, reach);
         }
+        // Whoever walks with the player, there as anywhere.
+        if (s.Company.With is { Alive: true, After: 0 } friend && friend.Act is FriendAct.Follows or FriendAct.Waits) look.Offer(TavernThing.Person, (int)friend.Kind.Who, friend.Body.X, friend.Body.Y, 18, 34, TalkReach, 6);
         if (sits)
         {
             ref readonly TavernSpot spot = ref spots[you.Seat];

@@ -200,10 +200,10 @@ public sealed class TalkView
     /// <summary>True for a letter the mouth opens at.</summary>
     public static bool Vowel(char letter) => letter is 'a' or 'e' or 'i' or 'o' or 'u' or 'y' or 'A' or 'E' or 'I' or 'O' or 'U' or 'Y';
 
-    // For how many more nights somebody stays who travels.
+    // For how many more nights somebody stays who travels; of whoever walks with the player the panel under the hearts says it (FriendView.cs).
     static string Stays(Tavern tavern, TavernState st, Folk who)
     {
-        if (Folks.Of(who).Sort != FolkSort.Traveller || Tavern.Bed(st, who) is not { } stay) return "";
+        if (tavern.Walks(who) || Folks.Of(who).Sort != FolkSort.Traveller || Tavern.Bed(st, who) is not { } stay) return "";
         int nights = Math.Clamp((int)Math.Floor(stay.Until / 24) - (tavern.DayNo - 1), 0, nightsLeft.Length - 1);
         return nightsLeft[nights];
     }

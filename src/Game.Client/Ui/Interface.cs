@@ -132,6 +132,7 @@ public sealed partial class Interface
     {
         if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide)) Layout = Made(width, height);
         Layout.PromisesShown = session?.Tavern.State is { } st ? Math.Min(Tavern.Following(st), Layout.PromisesMost) : 0;
+        Layout.FriendShown = session?.Company.With != null;
         return Layout;
     }
 

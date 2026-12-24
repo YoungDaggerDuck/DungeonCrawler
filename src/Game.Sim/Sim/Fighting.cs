@@ -40,6 +40,7 @@ public sealed class Fighting(GameSession s)
         }
         buckets.Clear();
         Put(s.Player);
+        if (s.Company.Fights) Put(s.Company.With!);
         foreach (Mob mob in s.Mobs.All) Put(mob);
 
         void Put(Being being)

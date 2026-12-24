@@ -6,6 +6,7 @@
 //   Tavern.Walks.cs    how they get there
 //   Tavern.Breath.cs   what is heard there of itself
 //   Tavern.Board.cs    what they ask for on the notice board, and what they give for it
+//   Tavern.Hire.cs     who comes along for some days, and talking with them on the way
 //   Tavern.House.cs    the house at work: Holger at his taps, Berit at her stove, Liv with the tray, Nils and the lamps, Ebbe and his songs
 //
 // People are there only while the player is near enough to see any of them (Near). Nothing goes on while they are away: who would be there by now, and where, is made up as they come back, and nobody can tell. So whatever is to outlast a visit is in the state apart from
@@ -52,7 +53,8 @@ public sealed partial class Tavern(GameSession session)
             st.People.Clear();
             (st.Plays, st.PlaysFor, Chosen) = (false, 0, default);
             if (st.You.Seat >= 0) Empty(st.You);
-            if (Talking) Part(st);
+            if (Talking && !Walks(st.You.With)) Part(st);
+            OnTheRoad(st, input, dt);
             return;
         }
         Converse(st, input, dt);
@@ -66,7 +68,16 @@ public sealed partial class Tavern(GameSession session)
         for (int k = 0; k < st.People.Count; k++) Live(st, st.People[k], dt);
         for (int k = st.People.Count - 1; k >= 0; k--)
             if (st.People[k].Going && st.People[k].There) st.People.RemoveAt(k);
-        Chosen = Nearest(st);
+        Chosen = Here ? Nearest(st) : Met(st, input);
+    }
+
+    // Away from it there is only whoever walks with the player to be talked to.
+    void OnTheRoad(TavernState st, in PlayerInput input, double dt)
+    {
+        Converse(st, input, dt);
+        if (st.You.With == Folk.None) choices.Clear();
+        Chosen = Met(st, input);
+        if (input.InteractPressed && Chosen.Thing == TavernThing.Person) Talk(st, (Folk)Chosen.Index);
     }
 
     // Whoever it is, for one tick: they walk, or they are at something, and go on to the next when it has lasted.

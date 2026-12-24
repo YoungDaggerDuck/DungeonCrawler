@@ -43,7 +43,7 @@ public sealed partial class Tavern
         int n = 0;
         foreach (FolkKind kind in Folks.All)
         {
-            if (kind.Sort == FolkSort.Stranger || kind.Sort == FolkSort.Traveller && !(Bed(st, kind.Who) is { } stay && stay.From <= hours && stay.Until > hours + 20)) continue;
+            if (kind.Sort == FolkSort.Stranger || Walks(kind.Who) || kind.Sort == FolkSort.Traveller && !(Bed(st, kind.Who) is { } stay && stay.From <= hours && stay.Until > hours + 20)) continue;
             if (st.Tie(kind.Who) is { Helped: > 0 } tie && DayNo - tie.HelpedOn < RestsFor || Asks(st, kind.Who)) continue;
             if (st.Chance.Below(++n) == 0) who = kind.Who;
         }

@@ -117,6 +117,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddStarwell(session, between);
         AddWaters(session, between);
         AddGrove(session, between);
+        AddFriend(session, between);
         AddTavern(session, between);
         AddWaystones(session);
 
@@ -142,6 +143,7 @@ public sealed partial class Scene(ArtLibrary art)
                 Lights.Add(new MovingLight { X = Num.Lerp(shot.PreviousX, shot.X, between), Y = Num.Lerp(shot.PreviousY, shot.Y, between), Reach = 2.2, Colour = SkullLight, Strength = 0.6 });
                 continue;
             }
+            if (AddStar(session, shot, between)) continue;
             int octant = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) / (Math.PI / 4));
             PixelCanvas arrow = art.Arrow(octant);
             Movers.Add(new Mover

@@ -14,6 +14,10 @@ public static class Blows
         new() { Name = "stone-sword", Sound = "swing.blade", LandsAt = 0.08, Lasts = 0.3, Radius = 0.75, Ahead = 0.7, Harm = 20, Push = 170 },
         // A frying pan: slower than a sword, and whoever it meets goes a long way.
         new() { Name = "pan", Sound = "swing.blade", Lands = "pan.rings", LandsAt = 0.10, Lasts = 0.35, Radius = 0.7, Ahead = 0.65, Harm = 17, Push = 330 },
+        // Those who can be hired at the tavern (decision 0148): Signe's sword, Dagny's pick, and both of Ulf's fists brought down on the ground, felt all round where they land.
+        new() { Name = "guard-sword", Sound = "swing.blade", Radius = 0.8, Ahead = 0.75, Harm = 15, Push = 170 },
+        new() { Name = "miner-pick", Sound = "swing.light", Radius = 0.7, Ahead = 0.7, Harm = 13, Push = 130 },
+        new() { Name = "big-fists", Sound = "swing.light", Lands = "fists.land", Radius = 1.15, Ahead = 0.8, Harm = 19, Push = 330 },
         // The model's example creature: it winds up for 0.35 s, the blow lasts 0.35 s and lands 0.05 s in,
         // its reach is a circle of radius 0.6 tile, 0.3 tile in front, and it lunges.
         new() { Name = "bite", Sound = "bite", Windup = 0.35, LandsAt = 0.05, Lasts = 0.35, Radius = 0.6, Ahead = 0.3, Harm = 12, Push = 150, Lunge = 110 },

@@ -15,6 +15,7 @@
 
 using Engine;
 using Engine.Graphics;
+using Game.Content;
 using Game.Sim;
 
 namespace Game.Art;
@@ -223,6 +224,14 @@ public sealed class ArtLibrary
         return picture ?? Item(item);
     }
     readonly Dictionary<ushort, PixelCanvas?> large = [];
+
+    /// <summary>One of those who can be hired, in a fight (FriendPictures.cs).</summary>
+    public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
+    readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];
+
+    /// <summary>A star out of Villads' staff, in one of four turns.</summary>
+    public PixelCanvas Star(bool large, int turn) => stars[(large ? 4 : 0) + (turn & 3)] ??= StarArt.Of(large, turn & 3);
+    readonly PixelCanvas?[] stars = new PixelCanvas?[8];
 
     /// <summary>The tavern's notice board and what hangs on it (BoardPictures.cs).</summary>
     public BoardPictures Board => board ??= new BoardPictures();

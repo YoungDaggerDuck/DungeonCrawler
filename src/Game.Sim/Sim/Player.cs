@@ -461,7 +461,7 @@ public sealed class Player : Being
         // The blow also strikes the tile aimed at, if it is within reach and no creature was hit, unless what is there
         // began its time during this hold: what the hold left (a stump, chips) waits for a new press.
         if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile || KeptOff(tile.X, tile.Y)) return;
-        Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging), (Body.X, Body.Y));
+        Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging) * s.Company.Digs, (Body.X, Body.Y));
         if (struck is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
         if (struck == Strike.TooWeak) TooHard((tile.X + 0.5, tile.Y + 0.5));
     }

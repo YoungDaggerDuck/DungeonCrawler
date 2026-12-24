@@ -40,6 +40,7 @@ public sealed partial class Interface
 
         VitalsView.Draw(painter, art, layout, player);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
+        if (layout.FriendShown) FriendView.Draw(painter, lettering, art, layout, session, Clock);
         if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Clock);
         double noticeBottom = layout.NoticeBottom(Open);
         PlaceNameView.Draw(painter, lettering, layout, Place, noticeBottom);

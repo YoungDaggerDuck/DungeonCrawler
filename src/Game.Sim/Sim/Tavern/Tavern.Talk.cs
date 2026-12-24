@@ -24,13 +24,14 @@ public sealed partial class Tavern
 
     bool Talk(TavernState st, Folk who)
     {
-        if (TavernTalk.With(who) is not { } words || Find(who) is not { } guest) return false;
+        if (TavernTalk.With(who) is not { } words || Where(st, who) == null) return false;
+        Guest? guest = Find(who);
         TavernVisit you = st.You;
         TavernTie tie = st.TieOf(who);
         (you.With, you.TalksFor, you.Stood) = (who, 0, false);
         // Whoever has come to ask what it is to be goes straight to the slate.
-        bool asks = guest.ForYou && you.Ordered == TavernServed.None && who is Folk.Liv or Folk.Holger;
-        (you.Page, you.Says) = asks ? (TavernPage.Menu, One(st, TavernTalk.Slate)) : (TavernPage.Talk, tie.Met == 0 ? words.Meets : One(st, words.Greets));
+        bool asks = guest is { ForYou: true } && you.Ordered == TavernServed.None && who is Folk.Liv or Folk.Holger;
+        (you.Page, you.Says) = asks ? (TavernPage.Menu, One(st, TavernTalk.Slate)) : (TavernPage.Talk, Walks(who) ? OnTheWayTells(s.Company.With!) : tie.Met == 0 ? words.Meets : One(st, words.Greets));
         (tie.Met, tie.Day) = (tie.Met + 1, DayNo);
         Choose(st);
         return true;
@@ -48,8 +49,7 @@ public sealed partial class Tavern
         // What they were given meanwhile comes to their hand now: the first of it to be held up, the rest beside it.
         if (you.Gift != Items.None)
         {
-            Guest? from = Find(you.With);
-            (double x, double y) = from == null ? (s.Player.Body.X, s.Player.Body.Y - 12) : (st.X * TS + from.X, st.Y * TS + from.Y);
+            (double x, double y) = Where(st, you.With) ?? (s.Player.Body.X, s.Player.Body.Y - 12);
             s.Giving.Give(you.Gift, x, y);
             if (you.Gifts > 1 && s.Player.Bag.Add(you.Gift, you.Gifts - 1) is > 0 and var over) s.Drops.Burst(you.Gift, over, x, y);
             (you.Gift, you.Gifts) = (Items.None, 0);
@@ -65,9 +65,9 @@ public sealed partial class Tavern
         you.TalksFor += dt;
         bool walks = Math.Abs(input.MoveX) + Math.Abs(input.MoveY) > 0.3;
         if (!walks) you.Stood = true;
-        Guest? other = you.With == Folk.None ? null : Find(you.With);
-        bool gone = you.With != Folk.None && (other == null || Math.Abs(other.X + st.X * TS - s.Player.Body.X) + Math.Abs(other.Y + st.Y * TS - s.Player.Body.Y) > Parts);
-        if (gone || !s.Player.Alive || !Here || walks && you.Stood)
+        (double X, double Y)? other = you.With == Folk.None ? null : Where(st, you.With);
+        bool gone = you.With != Folk.None && (other is not var (ox, oy) || Math.Abs(ox - s.Player.Body.X) + Math.Abs(oy - s.Player.Body.Y) > Parts), them = Walks(you.With);
+        if (gone || !s.Player.Alive || !Here && !them || them && (s.Company.With!.After != 0 || !s.Company.With.Alive) || walks && you.Stood)
         {
             Part(st);
             return;
@@ -94,10 +94,18 @@ public sealed partial class Tavern
                 return;
             case TavernPage.Trade:
                 return;
+            case TavernPage.Hire:
+                ForHire(st, Friends.Of(you.With)!, coins);
+                return;
         }
         // What was asked for comes before anything else there is to say.
         int done = Takes(st, you.With);
-        choices.Add(done < 0 ? new(TavernAnswer.Chat, "Tell me something") : new(TavernAnswer.Deliver, st.Notes[done].Wish.Who == you.With ? Done[(int)st.Notes[done].Wish.Kind] : ForWhom[(int)st.Notes[done].Wish.Who], Index: done));
+        choices.Add(done < 0 ? new(TavernAnswer.Chat, Walks(you.With) ? "How is it going?" : "Tell me something") : new(TavernAnswer.Deliver, st.Notes[done].Wish.Who == you.With ? Done[(int)st.Notes[done].Wish.Kind] : ForWhom[(int)st.Notes[done].Wish.Who], Index: done));
+        if (Walks(you.With))
+        {
+            OnTheWay(st, s.Company.With!, coins);
+            return;
+        }
         switch (you.With)
         {
             case Folk.Holger:
@@ -109,6 +117,7 @@ public sealed partial class Tavern
                 choices.Add(new(TavernAnswer.Menu, "Something to eat or drink"));
                 break;
         }
+        if (Friends.Of(you.With) != null) choices.Add(new(TavernAnswer.Hire, "Come along with me"));
         if (Trades(you.With)) choices.Add(new(TavernAnswer.Trade, "What do you have?"));
         choices.Add(new(TavernAnswer.Bye, "Goodbye"));
     }
@@ -129,8 +138,23 @@ public sealed partial class Tavern
                 (you.Page, you.Says) = (TavernPage.Talk, One(st, TavernTalk.With(you.With)!.Greets));
                 break;
             case TavernAnswer.Chat:
-                you.Says = Tells(st, you.With);
+                you.Says = Walks(you.With) ? OnTheWayTells(s.Company.With!) : Tells(st, you.With);
                 break;
+            case TavernAnswer.Hire:
+                (you.Page, you.Says) = (TavernPage.Hire, s.Company.With is { } already ? $"With {Folks.Of(already.Kind.Who).Name} there too? One of us is quite enough." : Friends.Of(you.With)!.Asked);
+                break;
+            case TavernAnswer.Days:
+                Pay(said.Price);
+                Hire(st, Friends.Of(you.With)!, said.Index);
+                break;
+            case TavernAnswer.Wait:
+                s.Company.Wait(s.Company.With!.Act != FriendAct.Waits);
+                Part(st);
+                return true;
+            case TavernAnswer.Part:
+                Part(st);
+                s.Company.Go();
+                return true;
             case TavernAnswer.Deliver:
                 if (Takes(st, you.With) is >= 0 and var done) HandOver(st, st.Notes[done]);
                 break;

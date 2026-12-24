@@ -29,6 +29,14 @@ public sealed partial class Layout
     /// <summary>The row of droplets of Glow, under the hearts.</summary>
     public Rect Droplets { get; private set; }
 
+    /// <summary>In art pixels: how broad and high the panel of whoever walks with the player is (decision 0148), and how broad and high their face in it.</summary>
+    public const int FriendWide = 100, FriendHigh = 26, FriendSide = 24;
+
+    /// <summary>That panel, under the droplets; their face in it; and whether it is shown now, which the interface says each frame.</summary>
+    public Rect Friend { get; private set; }
+    public Rect FriendFace { get; private set; }
+    public bool FriendShown { get; set; }
+
     /// <summary>The place of one heart or droplet in its row, from its row and its number.</summary>
     public Rect Cell(Rect row, int i) => new(row.X + i * (CellWide + CellGap) * Scale, row.Y, CellWide * Scale, CellHigh * Scale);
 
@@ -91,6 +99,8 @@ public sealed partial class Layout
         Bindings = At(gridW - Edge - BindingsWide, rowTop - Gap - Line - Gap - MaskHigh, BindingsWide, MaskHigh);
         int gift = Math.Min(GiftWidest, gridW - 2 * Edge);
         GiftCard = At((gridW - gift) / 2, rowTop - Gap - Line - Gap - GiftHigh, gift, GiftHigh);
+        Friend = At(Edge, Edge + VitalsHigh + 4, FriendWide, FriendHigh);
+        FriendFace = At(Edge + 1, Edge + VitalsHigh + 5, FriendSide, FriendSide);
         notes = At(gridW - Edge - NotesWide, Edge, NotesWide, NoteLine * NotesShown);
         // Between the health bar and the notes, as near the middle of the window as it will go.
         int from = Edge + VitalsWide + 4, to = gridW - Edge - NotesWide - 4, wide = Math.Max(0, Math.Min(NoticeWidest, to - from));

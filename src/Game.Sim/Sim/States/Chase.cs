@@ -18,7 +18,8 @@ public static class Chase
     {
         Player player = s.Player;
         if (!player.Alive) return MobState.Idle;
-        bool sees = Mobs.Sees(mob, s);
+        // The player, or whoever walks with them: whichever is nearer (decision 0148).
+        Body quarry = s.Company.QuarryOf(mob, out bool sees).Body;
         mob.Unseen = sees ? 0 : mob.Unseen + dt;
         if (mob.Unseen >= GivesUpAfter)
         {
@@ -29,7 +30,7 @@ public static class Chase
         // Blind until what it shot comes home: it stands where it is (decision 0114).
         if (mob.Blind) return MobState.Chase;
 
-        double dx = player.Body.X - mob.Body.X, dy = player.Body.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
+        double dx = quarry.X - mob.Body.X, dy = quarry.Y - mob.Body.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far < 1e-9) return MobState.Chase;
         // In the middle of a hop it goes where the hop goes.
         bool standing = kind.Hops == null || mob.Hop.For < kind.Hops.Squats || mob.Hop.For >= kind.Hops.Squats + kind.Hops.Air;

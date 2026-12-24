@@ -132,6 +132,11 @@ public sealed partial class Layout
         yield return ("droplets", Droplets, null);
         yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", Notes, null);
+        if (FriendShown)
+        {
+            yield return ("friend", Friend, null);
+            yield return ("friend's face", FriendFace, "friend");
+        }
         if (PromisesShow(open))
             for (int i = 0; i < PromisesShown; i++) yield return ($"promise {i}", Promises[i], null);
         if ((open & Open.Board) != 0)

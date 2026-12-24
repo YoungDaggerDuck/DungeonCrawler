@@ -109,7 +109,7 @@ public sealed partial class Interface
     Layout Made(int width, int height)
     {
         Layout made = Layout.For(width, height, SizeSetting, Crafting, Wide);
-        (made.RecipeTop, made.PromisesShown) = (Layout.RecipeTop, Layout.PromisesShown);
+        (made.RecipeTop, made.PromisesShown, made.FriendShown) = (Layout.RecipeTop, Layout.PromisesShown, Layout.FriendShown);
         return made;
     }
 }

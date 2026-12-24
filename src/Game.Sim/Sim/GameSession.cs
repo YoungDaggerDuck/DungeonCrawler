@@ -73,6 +73,9 @@ public sealed class GameSession
     /// <summary>The Sleepy Mole: who is there, what they do, and all one can do with them (decision 0141).</summary>
     public Tavern Tavern { get; }
 
+    /// <summary>Whoever walks with the player for some days (decision 0148).</summary>
+    public Company Company { get; }
+
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
 
@@ -143,6 +146,7 @@ public sealed class GameSession
         Keepers = new Keepers(this);
         Blushgrove = new Blushgrove(this);
         Tavern = new Tavern(this);
+        Company = new Company(this);
         Giving = new Giving(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
@@ -171,6 +175,7 @@ public sealed class GameSession
         Doors.Step(input);   // what the player walks up to opens before they reach it
         Player.Step(input, dt);
         Mobs.Step(dt);
+        Company.Step(dt);    // whoever walks with the player, if anybody does
         Waking.Step(dt);     // the stone in the temple, if it is awake
         Starwell.Step(dt);   // the whale of a Starwell, if somebody is there
         Keepers.Step(dt);    // the rooms of the keepers' house, likewise
@@ -210,7 +215,7 @@ public sealed class GameSession
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is
     /// the same: the world and what is put away, the player and what they carry (a lifted stack too), the
-    /// creatures, the shots, the fires, the stone that is awake, the whale of a well, the Blushgrove, the tavern, what is being given and the drops, the struck tiles, the numbers given out, the random source, time
+    /// creatures, the shots, the fires, the stone that is awake, the whale of a well, the Blushgrove, the tavern, whoever walks with the player, what is being given and the drops, the struck tiles, the numbers given out, the random source, time
     /// still to pass, and the clock. Orders and intents are input and are not in it. Tests compare
     /// runs by it: played twice, or played straight through against saved, loaded and played on.
     /// </summary>
@@ -227,6 +232,7 @@ public sealed class GameSession
         h = Keepers.Mixed(h);
         h = Blushgrove.Mixed(h);
         h = Tavern.Mixed(h);
+        h = Company.Mixed(h);
         h = Giving.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());

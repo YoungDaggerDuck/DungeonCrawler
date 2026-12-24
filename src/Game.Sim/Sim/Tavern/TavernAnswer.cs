@@ -16,8 +16,8 @@ public enum TavernAnswer
     /// <summary>What they sell.</summary>
     Trade,
 
-    /// <summary>To come along; for so many days (TavernChoice.Index); and to part.</summary>
-    Hire, Days, Part,
+    /// <summary>To come along; for so many days (TavernChoice.Index); to wait, or come along again; and to part.</summary>
+    Hire, Days, Wait, Part,
 
     /// <summary>What their note on the board asks for is done.</summary>
     Deliver,

@@ -103,7 +103,8 @@ static class TavernJson
             g.OnlyKnown("who", "x", "y", "way", "step", "spot", "goalX", "goalY", "toX", "toY", "toWay", "backX", "backY", "for", "stays", "walked", "before", "lasts", "waits", "carries", "serves", "going", "forYou", "last", "last2", "pushes");
             Folk who = Who(g, "who");
             int spot = g.Whole("spot", -1), goalX = g.Whole("goalX", 0), goalY = g.Whole("goalY", 0);
-            if (who == Folk.None || spot >= AmberhollowPlan.Spots.Length || !TavernMap.Walks(goalX, goalY))
+            // Where they are on their way to is a tile one walks on, or the one before a place of theirs, which may be at the foot of something.
+            if (who == Folk.None || spot >= AmberhollowPlan.Spots.Length || !TavernMap.Walks(goalX, goalY) && !(spot >= 0 && AmberhollowPlan.Spots[spot] is var there && there.FromX == goalX && there.FromY == goalY))
             {
                 g.Notes.Lost($"{g.Where} was nobody, or nowhere, and was left out");
                 continue;

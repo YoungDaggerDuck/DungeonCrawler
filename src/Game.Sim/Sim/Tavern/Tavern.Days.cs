@@ -50,6 +50,8 @@ public sealed partial class Tavern
     {
         FolkKind kind = Folks.Of(who);
         int day = (int)Math.Floor(hours / 24);
+        // Whoever walks with the player is not at home.
+        if (Walks(who)) return false;
         switch (kind.Sort)
         {
             case FolkSort.House: return true;
