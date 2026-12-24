@@ -1,5 +1,5 @@
-// The player's figure (decision 0113): its hands are empty but for the moment of a use, its walk goes by its stride, a foot to
-// a tile, and its pictures are saved to be looked at: build/shots/figure/sheet.png has every way it stands, walks and strikes,
+// The player's figure (decisions 0113 and 0144): its hands are empty but for the moment of a use, its walk goes by its stride, a foot to
+// a tile, whatever it wears goes with whatever it does, and its pictures are saved to be looked at: build/shots/figure/sheet.png has every way it stands, walks and strikes,
 // and film/ a walk and some blows played through the window.
 
 using Engine;
@@ -42,6 +42,16 @@ public static class FigureTests
 
     static Mover Figure(Hands h) => h.Playing.Scene.Movers[0];
 
+    // True while it is seen standing or walking, its hands empty.
+    static bool Empty(Hands h)
+    {
+        PixelCanvas now = Figure(h).Picture;
+        foreach (Heading heading in Enum.GetValues<Heading>())
+            for (FigurePose pose = FigurePose.Stand; pose < FigurePose.Blow; pose++)
+                if (ReferenceEquals(now, h.Playing.Scene.Figure(heading, pose))) return true;
+        return false;
+    }
+
     [Test]
     public static void ItsHandsAreEmptyButForTheMomentOfAUse()
     {
@@ -49,21 +59,21 @@ public static class FigureTests
         {
             (Hands h, _) = Standing(item);
             string name = Items.Of(item).Name;
-            Check.That(Figure(h).Picture.Width == FigureArt.FrameWidth, $"Standing with a {name} chosen, its hands are empty.");
+            Check.That(Empty(h), $"Standing with a {name} chosen, its hands are empty.");
             h.Down(Keys.D);
             for (int i = 0; i < 40; i++)
             {
                 h.Frame();
-                Check.That(Figure(h).Picture.Width == FigureArt.FrameWidth, $"Walking with a {name} chosen, its hands are empty.");
+                Check.That(Empty(h), $"Walking with a {name} chosen, its hands are empty.");
             }
             h.Up(Keys.D).For(0.2);
 
             h.PointAt((h.Player.Body.X / TS) + 1.6, h.Player.Body.Y / TS).Button().Frame().Frame().Frame();
-            Check.That(Figure(h).Picture.Width == FigureArt.UseWidth, $"The moment a {name} is used it is seen using it.");
+            Check.That(!Empty(h), $"The moment a {name} is used it is seen using it.");
             bool tool = item is not (Items.None or Items.Torch);
             Check.Equal(tool, h.Playing.Scene.Movers.Any(m => m.Order == WorldRenderer.PlayerOrder && m.Id == 1), $"And the {name} is {(tool ? "" : "not ")}in its hand.");
             h.Button(false).For(0.7);
-            Check.That(Figure(h).Picture.Width == FigureArt.FrameWidth, $"And a moment after the {name} is put away.");
+            Check.That(Empty(h), $"And a moment after the {name} is put away.");
             Check.That(h.Playing.Scene.Movers.All(m => m.Order != WorldRenderer.PlayerOrder || m.Id == 0), "Nothing is left in its hand.");
         }
     }
@@ -82,43 +92,66 @@ public static class FigureTests
             PixelCanvas now = Figure(h).Picture;
             if (seen.Count == 0 || seen[^1] != now) seen.Add(now);
         }
-        // Down, pass, the other down, pass: two pictures to a tile, four to a round of the walk.
-        List<PixelCanvas> walk = [.. seen.Skip(2).Take(12)];
-        Check.That(walk.Count == 12, $"Over eight tiles the picture changes twice a tile ({seen.Count} times).");
-        for (int i = 4; i < walk.Count; i++) Check.That(ReferenceEquals(walk[i], walk[i - 4]), "The walk comes round every four steps.");
-        Check.That(walk.Take(4).Distinct().Count() == 4, "A foot down is not the other foot down, nor its passing.");
+        // Four pictures to a tile, eight to a round of the walk: a foot comes down at the first, the other at the fifth.
+        List<PixelCanvas> walk = [.. seen.Skip(2).Take(24)];
+        Check.That(walk.Count == 24, $"Over eight tiles the picture changes four times a tile ({seen.Count} times).");
+        for (int i = 8; i < walk.Count; i++) Check.That(ReferenceEquals(walk[i], walk[i - 8]), "The walk comes round every eight steps.");
+        Check.That(walk.Take(8).Distinct().Count() == 8, "No step of it is another.");
+    }
+
+    [Test]
+    public static void ItIsLaidTogetherFromPartsTheNearestSeen()
+    {
+        var parts = new FigureParts();
+        foreach (Heading heading in Enum.GetValues<Heading>())
+            for (FigurePose pose = FigurePose.Stand; pose <= FigurePose.SitDrink; pose++)
+                for (byte head = 0; head < 4; head++)
+                    for (byte body = 0; body < 3; body++)
+                    {
+                        Picture whole = parts.Whole(new FigureLook(head, body, body), heading, pose, pose);
+                        Check.That(whole.Width is > 14 and < 40 && whole.Height is > 28 and < 50, $"In head {head} and body {body}, {pose} to the {heading}, there is a figure ({whole.Width} by {whole.Height}).");
+                        Check.That(whole.OriginY >= whole.Height - 6 && whole.OriginX > 4 && whole.OriginX < whole.Width - 4, "Its feet are at its foot, under its middle.");
+                    }
+        // Drinking, the mug is before the face; from behind nothing of a face is seen; and drawn back over the head, the hand is behind the hair.
+        Check.That(parts.Hand(Heading.East, FigurePose.Blow).Beyond && !parts.Hand(Heading.East, FigurePose.Blow8).Beyond, "A blow begins behind the head and ends before the body.");
+        for (FigurePose blow = FigurePose.Blow; blow <= FigurePose.Blow8; blow++)
+        {
+            Check.That(parts.Hand(Heading.North, blow).Beyond, "Seen from behind, what they strike with is beyond them.");
+            (int ex, int ey, _) = parts.Hand(Heading.East, blow);
+            (int wx, int wy, _) = parts.Hand(Heading.West, blow);
+            Check.That(Math.Abs(ex + wx) <= 2 && Math.Abs(ey - wy) <= 2, $"To the west a blow goes as to the east, turned about ({blow}: {ex}, {ey} and {wx}, {wy}).");
+        }
     }
 
     [Test]
     public static void EveryWayItIsSeen()
     {
         var art = new ArtLibrary();
-        var sheet = new PixelCanvas(15 * 44, 4 * 60);
+        const int cell = 52, high = 60, poses = (int)FigurePose.SitDrink + 1;
+        var sheet = new PixelCanvas(poses * cell, 4 * high);
         sheet.Fill(Palette.Clay[4]);
-        void Show(PixelCanvas picture, int column, int y, int fx, int fy)
+        void Show(PixelCanvas picture, int x, int y)
         {
             Check.That(picture.Pixels.ToArray().All(p => p >> 24 is 0 or 255), "Every pixel of a figure is wholly there or wholly not.");
-            sheet.DrawImage(picture, column * 44 + 22 - fx, y - fy, picture.Width, picture.Height);
+            sheet.DrawImage(picture, x, y, picture.Width, picture.Height);
         }
-        (Facing Facing, bool Mirrored)[] ways = [(Facing.Front, false), (Facing.Side, false), (Facing.Back, false), (Facing.Side, true)];
+        Heading[] ways = [Heading.South, Heading.East, Heading.North, Heading.West];
         for (int j = 0; j < 4; j++)
-        {
-            (Facing facing, bool mirrored) = ways[j];
-            int y = j * 60 + 44;
-            Show(art.Figure(FigureLook.Player, facing, mirrored), 0, y, FigureArt.FeetX, FigureArt.FeetY);
-            for (int step = 0; step < 4; step++) Show(art.Walking(FigureLook.Player, facing, step, mirrored), 1 + step, y - (step & 1), FigureArt.FeetX, FigureArt.FeetY);
-            void Used(int column, int arm, ushort item, int way)
+            for (FigurePose pose = FigurePose.Stand; pose <= FigurePose.SitDrink; pose++)
             {
-                PixelCanvas? tool = art.Tool(item, way, mirrored && item != Items.WoodBow);
-                (int hx, int hy) = FigureArt.Hand(facing, arm);
-                void InHand() { if (tool != null) Show(tool, column, y + hy, ToolArt.Middle - (mirrored ? -hx - 1 : hx), ToolArt.Middle); }
-                if (FigureArt.Beyond(facing, arm)) InHand();
-                Show(art.Using(FigureLook.Player, facing, arm, mirrored: mirrored), column, y, FigureArt.UseFeetX, FigureArt.UseFeetY);
-                if (!FigureArt.Beyond(facing, arm)) InHand();
+                Heading way = ways[j];
+                int x = (int)pose * cell + cell / 2, y = j * high + high - 8;
+                bool blow = pose is >= FigurePose.Blow and <= FigurePose.Blow8;
+                ushort item = blow ? j == 1 ? Items.StonePick : Items.StoneSword : pose == FigurePose.Draw ? Items.WoodBow : pose == FigurePose.Out ? Items.BloomWand : Items.None;
+                (int hx, int hy, bool beyond) = art.Figures.Hand(way, pose);
+                PixelCanvas? tool = item == Items.None ? null : art.Tool(item, blow ? FigureArt.Way(way, pose - FigurePose.Blow) : way switch { Heading.South => 4, Heading.North => 12, Heading.West => 8, _ => 0 }, blow && way == Heading.West);
+                Picture whole = art.Figure(FigureLook.Player, way, pose);
+                if (tool != null && beyond) Show(tool, x + hx - ToolArt.Middle, y + hy - ToolArt.Middle);
+                Show(whole.Colour, x - whole.OriginX, y - whole.OriginY);
+                if (tool == null || beyond) continue;
+                Show(tool, x + hx - ToolArt.Middle, y + hy - ToolArt.Middle);
+                if (art.Fist(FigureLook.Player, way, pose) is { } fist) Show(fist.Colour, x - fist.OriginX, y - fist.OriginY);
             }
-            for (int arm = 0; arm < FigureArt.Arms; arm++) Used(5 + arm, arm, j == 1 ? Items.StonePick : Items.StoneSword, FigureArt.Way(facing, arm));
-            Used(5 + FigureArt.Arms, FigureArt.HeldOut, Items.WoodBow, facing switch { Facing.Front => 4, Facing.Back => 12, _ => mirrored ? 8 : 0 });
-        }
         Repo.SaveShot("figure/sheet.png", Pixels.Enlarged(sheet, 3));
     }
 

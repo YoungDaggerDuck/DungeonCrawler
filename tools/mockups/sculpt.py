@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__)); LIB = os.path.join(os.path.dirname(os.path.dirname(HERE)), "build", "sculpt", "libsculpt.so"); SRC = os.path.join(HERE, "sculpt.c")
 if not os.path.exists(LIB) or os.path.getmtime(LIB) < os.path.getmtime(SRC): os.makedirs(os.path.dirname(LIB), exist_ok=True); subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC", "-o", LIB, SRC, "-lm"], check=True)
-C = ctypes.CDLL(LIB); P = np.ctypeslib.ndpointer(np.float32, flags="C"); C.look.argtypes = [P, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float, ctypes.c_float, ctypes.c_float, P, P]
+C = ctypes.CDLL(LIB); P = np.ctypeslib.ndpointer(np.float32, flags="C"); C.hide.argtypes = [np.ctypeslib.ndpointer(np.int32, flags="C"), ctypes.c_int]; C.look.argtypes = [P, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float, ctypes.c_float, ctypes.c_float, P, P]
 DEEP = 0.64; LIMB, EGG, BENT, DISC, RING, BOX, TURNED = range(7); JOIN, CUT, KEEP = range(3)
 SUN = np.array([-0.52, 0.42, 0.74]); SUN = SUN / np.linalg.norm(SUN)
 
@@ -37,8 +37,9 @@ class Frame:
 
 class Sculpt:
     """Somebody under way: rounds in groups."""
-    def __init__(self): self.rounds, self.what, self.g, self.f, self.k = [], [], 0, Frame(), 1.5
-    def group(self, frame=None, k=1.5): self.g += 1; self.f = frame or self.f; self.k = k; return self
+    def __init__(self): self.rounds, self.what, self.g, self.f, self.k, self.part, self.parts = [], [], 0, Frame(), 1.5, "", {}
+    def group(self, frame=None, k=1.5): self.g += 1; self.f = frame or self.f; self.k = k; self.parts[self.g] = self.part; return self
+    def apart(self, part): """The groups of everything but one part of them (what `part` was as each began)."""; return [g for g, p in self.parts.items() if p != part]
     def at(self, frame): """What follows is told in another frame, still in the same group."""; self.f = frame; return self
     def _add(self, kind, a, of, tone, tex, k, op): r = np.zeros(40, np.float32); r[:4] = kind, self.g, op, (self.k if k is None else k) * self.f.big; r[4:4 + len(a)] = a; self.rounds.append(r); self.what.append((of, tone, tex, self.f)); return self
     def _of(self, c, yaw, pitch, roll): return [*self.f(c), *(self.f.A @ turn(yaw, pitch, roll)).T.ravel()]
@@ -54,13 +55,13 @@ class Sculpt:
 W, H, FOOT = 56, 60, 50
 
 
-def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None, canvas=None):
+def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None, canvas=None, unseen=(), whole=None):
     """
     What the game shows of somebody: {(row from the ground, column from their middle): colour}. Every pixel takes the stuff that fills most of it, in the one of its tones that fits the light there. Light is smoothed within a stuff before it is cut into tones, so that they lie in clean patches; what a stuff
-    is like close to (knitting, locks, folds) is put on after. A stuff called "face…" is lit evenly: a face is never lost in the dark.
+    is like close to (knitting, locks, folds) is put on after. A stuff called "face…" is lit evenly: a face is never lost in the dark. unseen: groups that only shade the others; whole: where the whole of them is seen, if this is a part: it is dark at the edge of that, not at its own.
     """
     W, H, FOOT, MID = canvas or (globals()["W"], globals()["H"], globals()["FOOT"], globals()["W"] // 2)
-    R = np.array(s.rounds, np.float32).reshape(-1); n = len(s.rounds); out = np.zeros(W * H * fine * fine * 11, np.float32); C.look(R, n, W, H, fine, MID, FOOT, DEEP, SUN.astype(np.float32), out); q = out.reshape(H * fine, W * fine, 11); hit = q[..., 0] > 0; who = q[..., 1].astype(int); p = q[..., 2:5].astype(float); N = q[..., 5:8].astype(float); open_, sun, along = q[..., 8], q[..., 9], q[..., 10]
+    R = np.array(s.rounds, np.float32).reshape(-1); n = len(s.rounds); out = np.zeros(W * H * fine * fine * 11, np.float32); C.hide(np.array(list(unseen) or [0], np.int32), len(unseen)); C.look(R, n, W, H, fine, MID, FOOT, DEEP, SUN.astype(np.float32), out); q = out.reshape(H * fine, W * fine, 11); hit = q[..., 0] > 0; who = q[..., 1].astype(int); p = q[..., 2:5].astype(float); N = q[..., 5:8].astype(float); open_, sun, along = q[..., 8], q[..., 9], q[..., 10]
     light = base + sunny * np.maximum(0, N @ SUN) * sun + sky * (0.5 + 0.5 * N[..., 2]) * (0.35 + 0.65 * open_) + 0.6 * np.maximum(0, N[..., 1]) - close * (1 - open_) * np.clip(0.4 + p[..., 2] / 16, 0.4, 1); names = sorted({w[0] for w in s.what}); of = np.full(hit.shape, -1); depth = np.where(hit, p[..., 1] * 1.0 + p[..., 2] * DEEP, -99.0); close_to = np.zeros(hit.shape)
     for i, (stuff, tone, tex, frame) in enumerate(s.what):
         m = hit & (who == i)
@@ -74,7 +75,7 @@ def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95
     total, weight = tone * 3, np.full(tone.shape, 3.0)
     for dy, dx, k in ((1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0), (1, 1, 0.5), (1, -1, 0.5), (-1, 1, 0.5), (-1, -1, 0.5)): ok = k * ((up(best, dy, dx, -1) == best) & (np.abs(up(far, dy, dx, -99) - far) < 1.6)); total += ok * up(tone, dy, dx, 0.0); weight += ok
     tone = total / weight + own
-    for dy, dx, k in ((1, 0, 1.0), (0, 1, 1.0), (0, -1, 0.35)): tone -= edge * k * (on & ~up(on, dy, dx, False))                       # its own dark where it ends, most on the side away from the light
+    for dy, dx, k in ((1, 0, 1.0), (0, 1, 1.0), (0, -1, 0.35)): tone -= edge * k * (on & ~up(on if whole is None else on | whole, dy, dx, False))                       # its own dark where it ends, most on the side away from the light
     for dy, dx in ((1, 0), (0, 1), (0, -1), (-1, 0)): tone -= 0.6 * (on & up(on, dy, dx, False) & (up(far, dy, dx, -99) - far > 2.0))         # what lies behind something is darker beside it
     idx = np.clip(np.round(tone), 0, 6).astype(int)
     for _ in range(2):                                                                                                               # no pixel alone in its tone

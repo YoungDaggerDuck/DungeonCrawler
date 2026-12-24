@@ -26,12 +26,13 @@ public sealed partial class Scene
             if (g.There && g.Spot >= 0) AddAt(st, g, own, in AmberhollowPlan.Spots[g.Spot]);
             else
             {
-                FolkAct act = g.There ? FolkAct.Stand : FolkAct.Walk + (int)(g.Walked / FolkStride * 6) % 6;
+                // The foot in the air goes forward: the steps are drawn the other way round.
+                FolkAct act = g.There ? FolkAct.Stand : FolkAct.Walk + 5 - (int)(g.Walked / FolkStride * 6) % 6;
                 Stands(own, Blinks(g.Who, act), g.Way, g.X, g.Y, g.Y);
             }
         }
         Voices(session, st);
-        AddBubbles();
+        AddBubbles(st);
     }
 
     // Somebody at a place of theirs.

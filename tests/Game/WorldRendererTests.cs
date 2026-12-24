@@ -9,6 +9,7 @@ using Game.Art;
 using Game.Content;
 using Game.Gen;
 using Game.Rendering;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -46,9 +47,10 @@ public static class WorldRendererTests
 
         // The wall is the tile (5, 4): its face is drawn on its own tile, from y = 64 to 80, and the band of
         // its top above that, from y = 56. A stands just north of it, with its feet at y = 63: the top hides
-        // it as far up as the wall's top is drawn. B stands just south of it, feet at y = 86, and covers the face.
-        Mover a = ArtTests.Figure(art, Facing.Front, false, 5.5 * TS, 63, 1);
-        Mover b = ArtTests.Figure(art, Facing.Back, false, 5.5 * TS, 86, 2);
+        // it as far up as the wall's top is drawn. B stands just south of it, feet at y = 86, and covers the face; a little
+        // to the east, since they are two tiles high and one would stand before all of the other.
+        Mover a = ArtTests.Figure(art, Heading.South, 5.5 * TS, 63, 1);
+        Mover b = ArtTests.Figure(art, Heading.North, 5.5 * TS + 9, 86, 2);
 
         World world = Block.ToWorld();
         using var withWall = new WorldRenderer(world, renderer, art) { Lit = false };
@@ -104,11 +106,11 @@ public static class WorldRendererTests
         // No two of these share a base line with each other or with a tile.
         Mover[] movers =
         [
-            ArtTests.Figure(art, Facing.Front, false, 2.5 * TS, 4 * TS - 4.25, 1),
-            ArtTests.Figure(art, Facing.Side, false, 7.5 * TS, 3.5 * TS + 0.5, 2),
-            ArtTests.Figure(art, Facing.Back, false, 8 * TS, 6 * TS + 2.75, 3),
-            ArtTests.Figure(art, Facing.Side, true, 3 * TS, 8 * TS + 4.5, 4),
-            ArtTests.Figure(art, Facing.Front, false, 3.3 * TS, 8 * TS + 7.25, 5), // overlaps the one before, nearer
+            ArtTests.Figure(art, Heading.South, 2.5 * TS, 4 * TS - 4.25, 1),
+            ArtTests.Figure(art, Heading.East, 7.5 * TS, 3.5 * TS + 0.5, 2),
+            ArtTests.Figure(art, Heading.North, 8 * TS, 6 * TS + 2.75, 3),
+            ArtTests.Figure(art, Heading.West, 3 * TS, 8 * TS + 4.5, 4),
+            ArtTests.Figure(art, Heading.South, 3.3 * TS, 8 * TS + 7.25, 5), // overlaps the one before, nearer
         ];
 
         using var worldRenderer = new WorldRenderer(world, renderer, art); // lit: the light must not depend on the order either
@@ -128,10 +130,10 @@ public static class WorldRendererTests
         World world = ArtTests.Room.ToWorld();
         Mover[] movers =
         [
-            ArtTests.Figure(art, Facing.Front, false, 2.5 * TS, 4 * TS - 4, 1),
-            ArtTests.Figure(art, Facing.Side, false, 7.5 * TS, 3.5 * TS, 2),
-            ArtTests.Figure(art, Facing.Back, false, 8 * TS, 6 * TS + 2, 3),
-            ArtTests.Figure(art, Facing.Side, true, 3 * TS, 8 * TS + 4, 4),
+            ArtTests.Figure(art, Heading.South, 2.5 * TS, 4 * TS - 4, 1),
+            ArtTests.Figure(art, Heading.East, 7.5 * TS, 3.5 * TS, 2),
+            ArtTests.Figure(art, Heading.North, 8 * TS, 6 * TS + 2, 3),
+            ArtTests.Figure(art, Heading.West, 3 * TS, 8 * TS + 4, 4),
         ];
         PixelCanvas sorted = Overview.Paint(world, art, 0, 0, ArtTests.Room.Width, ArtTests.Room.Height, 0, movers);
 
@@ -371,9 +373,9 @@ public static class WorldRendererTests
         world.SetTile(TileLayer.Object, 5, 6, Tiles.None);
         PixelCanvas bare = Render(renderer, worldRenderer, view);
         world.SetTile(TileLayer.Object, 5, 6, Tiles.BlossomTree);
-        Mover behind = ArtTests.Figure(art, Facing.Front, false, 5.5 * TS, 4 * TS + 10, 1);
+        Mover behind = ArtTests.Figure(art, Heading.South, 5.5 * TS, 4 * TS + 10, 1);
         PixelCanvas withBehind = Render(renderer, worldRenderer, view, [behind]);
-        Mover before = ArtTests.Figure(art, Facing.Back, false, 5.5 * TS, 7 * TS + 4, 2);
+        Mover before = ArtTests.Figure(art, Heading.North, 5.5 * TS, 7 * TS + 4, 2);
         PixelCanvas withBefore = Render(renderer, worldRenderer, view, [before]);
         Repo.SaveShot("places/tree-behind.png", Pixels.Enlarged(withBehind, 4));
         Repo.SaveShot("places/tree-before.png", Pixels.Enlarged(withBefore, 4));
@@ -409,7 +411,7 @@ public static class WorldRendererTests
         World world = Grove(Tiles.LeafTree);
         var view = new View(12 * TS, 10 * TS, 1, 0, 0);
         using var thins = new WorldRenderer(world, renderer, art);
-        Mover[] behind = [ArtTests.Figure(art, Facing.Front, false, 5.5 * TS, 5 * TS + 6, WorldRenderer.PlayerOrder)];
+        Mover[] behind = [ArtTests.Figure(art, Heading.South, 5.5 * TS, 5 * TS + 6, WorldRenderer.PlayerOrder)];
         using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
         for (int i = 0; i < 240; i++)
         {
@@ -443,7 +445,7 @@ public static class WorldRendererTests
             var view = new View(12 * TS, 10 * TS, 1, 0, 0);
             using var thins = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false };
             using var whole = new WorldRenderer(world, renderer, art) { Lit = false, CrownsSway = false, CrownsThin = false };
-            Mover behind = ArtTests.Figure(art, Facing.Front, false, 5.5 * TS, 5 * TS + 6, 1);
+            Mover behind = ArtTests.Figure(art, Heading.South, 5.5 * TS, 5 * TS + 6, 1);
             PixelCanvas alone = Render(renderer, whole, view), hidden = Render(renderer, whole, view, [behind]), through = Render(renderer, thins, view, [behind]);
             Check.Equal(1, thins.CrownsThinned, $"A {Tiles.Of(tree).Name} with the player behind it is drawn thinned.");
             // Where the figure would lie with no tree: its pixels drawn on bare grass.
@@ -470,9 +472,9 @@ public static class WorldRendererTests
             Render(renderer, thins, view, [critter]);
             Check.Equal(0, thins.CrownsThinned, "A critter behind a crown thins nothing.");
             // Nor the player beside the tree, or in front of it.
-            Render(renderer, thins, view, [ArtTests.Figure(art, Facing.Front, false, 10.5 * TS, 5 * TS + 6, 1)]);
+            Render(renderer, thins, view, [ArtTests.Figure(art, Heading.South, 10.5 * TS, 5 * TS + 6, 1)]);
             Check.Equal(0, thins.CrownsThinned, "The player beside the tree, clear of its crown, thins nothing.");
-            Render(renderer, thins, view, [ArtTests.Figure(art, Facing.Back, false, 5.5 * TS, 7 * TS + 6, 1)]);
+            Render(renderer, thins, view, [ArtTests.Figure(art, Heading.North, 5.5 * TS, 7 * TS + 6, 1)]);
             Check.Equal(0, thins.CrownsThinned, "The player in front of the tree thins nothing.");
         }
         // Every pixel of a thinned picture is wholly there or not, its trunk whole, and it is made once.
@@ -573,7 +575,7 @@ public static class WorldRendererTests
         Repo.SaveShot("places/trees.png", Pixels.Enlarged(sheet, 3));
 
         // What stands in a meadow and at a skywell's water, each design, beside a figure and the reeds, on grass.
-        var standing = new List<PixelCanvas> { art.Figure(FigureLook.Player, Facing.Front), ObjectArt.Paint(Tiles.Reeds, 0).Colour };
+        var standing = new List<PixelCanvas> { art.Figure(FigureLook.Player, Heading.South).Colour, ObjectArt.Paint(Tiles.Reeds, 0).Colour };
         foreach (ushort kind in new[] { Tiles.Greatfern, Tiles.LeafTree, Tiles.Bush, Tiles.Boulder, Tiles.TallGrass, Tiles.Fanleaf })
             for (int d = 0; d < ObjectArt.Designs(kind); d++)
                 standing.Add(ObjectArt.Paint(kind, d * ObjectArt.Frames(kind) + ObjectArt.Frames(kind) / 2).Colour);
@@ -588,7 +590,7 @@ public static class WorldRendererTests
         }
         Repo.SaveShot("places/standing.png", Pixels.Enlarged(row, 4));
         Picture palm = ObjectArt.Paint(Tiles.Greatfern, 0);
-        Check.That(palm.Height >= 1.5 * art.Figure(FigureLook.Player, Facing.Front).Height && palm.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 1.4,
+        Check.That(palm.Height >= 1.5 * art.Figure(FigureLook.Player, Heading.South).Height && palm.Height > ObjectArt.Paint(Tiles.Reeds, 0).Height * 1.4,
             $"The palm stands a figure and a half high and over the reeds ({palm.Width} by {palm.Height}).");
 
         // In the renderer, a crown swaying paints no chunk again; held still, the picture never changes.

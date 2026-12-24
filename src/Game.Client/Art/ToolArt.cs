@@ -4,7 +4,7 @@
 //
 // In a hand a tool is turned round it through a swing (Turned), sixteen ways, as the side-view sandboxes turn theirs (the
 // owner: "like terraria!"). It is turned from a copy four times the size, its corners rounded first, so that its edges stay
-// clean lines. The hand that holds it is part of the picture.
+// clean lines. The hand that holds it is laid over it by the scene (ArtLibrary.Fist).
 
 using Engine.Graphics;
 using Game.Content;
@@ -74,8 +74,6 @@ public static partial class ToolArt
                 if (fx < 0 || fy < 0 || fx >= fine.Width || fy >= fine.Height || fine.GetPacked(fx, fy) == 0) continue;
                 picture.SetPixel(x, y, fine.GetPixel(fx, fy));
             }
-        // The hand, closed round the grip.
-        foreach ((int x, int y, string tone) in new[] { (0, 0, "#f6c391"), (1, 0, "#f6c391"), (0, 1, "#f6c391"), (1, 1, "#d99468") }) picture.SetPixel(Middle + x - 1, Middle + y - 1, Rgba.Hex(tone));
         return picture;
     }
 

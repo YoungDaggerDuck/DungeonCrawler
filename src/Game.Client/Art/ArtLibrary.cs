@@ -1,7 +1,7 @@
 // The one door for the pictures of things. Everything that draws asks here for its pictures, by what the
 // thing is, and never paints for itself. What comes in many combinations is painted when first wanted and
 // kept by a key of the facts it was painted for (engine guide §6); the painting itself is in the file for its
-// subject (ObjectArt, FigureArt).
+// subject (ObjectArt, FigureParts).
 //
 // Terrain is not kept here: ground and walls are painted straight from the world, pixel by pixel, by
 // TerrainPainter (Art/Terrain), into the pictures ChunkBaker keeps for each chunk
@@ -15,15 +15,17 @@
 
 using Engine;
 using Engine.Graphics;
+using Game.Sim;
 
 namespace Game.Art;
 
 public sealed class ArtLibrary
 {
     readonly Dictionary<(ushort Kind, int Frame), Picture> objects = [];
-    readonly Dictionary<(string Look, Facing Facing, bool Mirrored), PixelCanvas> figures = [];
-    readonly Dictionary<(string Look, Facing Facing, int Step, bool Mirrored), PixelCanvas> walks = [];
-    readonly Dictionary<(string Look, Facing Facing, int Arm, int Step, bool Mirrored), PixelCanvas> uses = [];
+    readonly Dictionary<(FigureLook Look, Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture> figures = [];
+    readonly Dictionary<(FigureLook Look, Heading Heading, FigurePose Pose, FigurePose Legs, int Up), Picture?> fists = [];
+    readonly Dictionary<(FigureLook Look, Heading Heading, FigurePose Legs, int Up), Picture> bearers = [];
+    readonly Dictionary<(int Frame, int Lean), PixelCanvas> carried = [];
     readonly Dictionary<(ushort Item, int Way, bool Mirrored), PixelCanvas?> tools = [];
     readonly Dictionary<ushort, PixelCanvas> items = [];
     readonly Dictionary<(ushort Kind, Facing Facing, bool Mirrored, int Frame), Picture> creatures = [];
@@ -136,78 +138,51 @@ public sealed class ArtLibrary
         return picture;
     }
 
-    /// <summary>A figure standing still. A sideways figure faces east unless it is mirrored.</summary>
-    public PixelCanvas Figure(FigureLook look, Facing facing, bool mirrored = false)
+    /// <summary>The player's parts, unpacked when they are first wanted (FigureParts.cs).</summary>
+    public FigureParts Figures => figureParts ??= new FigureParts();
+    FigureParts? figureParts;
+
+    /// <summary>The player as they are dressed, facing a way and doing something; their legs may do another thing (striking as they walk), and a step lifts what is over them so many pixels.</summary>
+    public Picture Figure(FigureLook look, Heading heading, FigurePose pose = FigurePose.Stand, FigurePose? legs = null, int up = 0)
     {
-        if (!figures.TryGetValue((look.Name, facing, mirrored), out PixelCanvas? picture))
+        var key = (look, heading, pose, legs ?? pose, up);
+        if (!figures.TryGetValue(key, out Picture? picture))
         {
-            picture = mirrored ? Sprites.Mirrored(Figure(look, facing)) : FigureArt.Standing(look, facing);
-            figures[(look.Name, facing, mirrored)] = picture;
+            figures[key] = picture = Figures.Whole(look, heading, pose, legs ?? pose, up);
             Painted++;
         }
         return picture;
     }
 
-    /// <summary>A figure at a step of its walk (FigureArt.Walk.cs).</summary>
-    public PixelCanvas Walking(FigureLook look, Facing facing, int step, bool mirrored = false)
+    /// <summary>Their hand that holds something, to be laid over what it holds; nothing if it is not seen.</summary>
+    public Picture? Fist(FigureLook look, Heading heading, FigurePose pose, FigurePose? legs = null, int up = 0)
     {
-        if (!walks.TryGetValue((look.Name, facing, step, mirrored), out PixelCanvas? picture))
+        var key = (look, heading, pose, legs ?? pose, up);
+        if (!fists.TryGetValue(key, out Picture? picture))
         {
-            picture = mirrored ? Sprites.Mirrored(Walking(look, facing, step)) : FigureArt.Walking(look, facing, step);
-            walks[(look.Name, facing, step, mirrored)] = picture;
+            fists[key] = picture = Figures.Fist(look, heading, pose, legs ?? pose, up);
             Painted++;
         }
         return picture;
     }
 
-    /// <summary>A figure using something: its body, and its arm at one of the places of a swing or held out (FigureArt.Blows.cs), at a step of its walk or standing (-1).</summary>
-    public PixelCanvas Using(FigureLook look, Facing facing, int arm, int step = -1, bool mirrored = false)
+    /// <summary>The player with a torch held up, standing or walking, and what the flame's light does to them (FigureArt.Bearing).</summary>
+    public Picture Bearing(FigureLook look, Heading heading, FigurePose legs = FigurePose.Bear, int up = 0)
     {
-        if (!uses.TryGetValue((look.Name, facing, arm, step, mirrored), out PixelCanvas? picture))
+        if (!bearers.TryGetValue((look, heading, legs, up), out Picture? picture))
         {
-            picture = mirrored ? Sprites.Mirrored(Using(look, facing, arm, step)) : FigureArt.Using(look, facing, arm, step);
-            uses[(look.Name, facing, arm, step, mirrored)] = picture;
-            Painted++;
-        }
-        return picture;
-    }
-
-    /// <summary>The player in what they wear (FigureLook.Wearing), made once for each way of being dressed.</summary>
-    public FigureLook Dressed(ushort head, ushort body, ushort legs)
-    {
-        if (!dressed.TryGetValue((head, body, legs), out FigureLook? look)) dressed[(head, body, legs)] = look = FigureLook.Wearing(head, body, legs);
-        return look;
-    }
-
-    /// <summary>A figure with a torch held up, standing (-1) or at a step of its walk, and what the flame's light does to it (FigureArt.Gestures.cs).</summary>
-    public Picture Bearing(FigureLook look, Facing facing, int step, bool mirrored)
-    {
-        if (!bearers.TryGetValue((look.Name, facing, step, mirrored), out Picture? picture))
-        {
-            // Its feet are between two pixels, so mirrored the pixel its place is on stays where it is.
-            picture = mirrored ? Mirrored(Bearing(look, facing, step, false)) with { OriginX = FigureArt.UseFeetX } : FigureArt.Bearing(look, facing, step);
-            bearers[(look.Name, facing, step, mirrored)] = picture;
+            bearers[(look, heading, legs, up)] = picture = FigureArt.Bearing(Figures, look, heading, legs, up);
             Painted++;
         }
         return picture;
     }
 
     /// <summary>The flame of a torch in a hand, at a frame, its tip blown so many pixels aside.</summary>
-    public PixelCanvas CarriedFlame(int frame, int lean) => Pose(("flame", frame * 16 + lean + 8), static (_, n) => FigureArt.Flame(n / 16, n % 16 - 8), FigureLook.Player);
-
-    /// <summary>A figure holding up what it was given; and one sitting on a cushion.</summary>
-    public PixelCanvas Cheering(FigureLook look) => Pose((look.Name + " cheers", 0), static (of, _) => FigureArt.Cheering(of), look);
-    public PixelCanvas Sitting(FigureLook look) => Pose((look.Name + " sits", 0), static (of, _) => FigureArt.Sitting(of), look);
-
-    readonly Dictionary<(ushort, ushort, ushort), FigureLook> dressed = [];
-    readonly Dictionary<(string, Facing, int, bool), Picture> bearers = [];
-    readonly Dictionary<(string, int), PixelCanvas> poses = [];
-
-    PixelCanvas Pose((string, int) key, Func<FigureLook, int, PixelCanvas> paint, FigureLook look)
+    public PixelCanvas CarriedFlame(int frame, int lean)
     {
-        if (!poses.TryGetValue(key, out PixelCanvas? picture))
+        if (!carried.TryGetValue((frame, lean), out PixelCanvas? picture))
         {
-            poses[key] = picture = paint(look, key.Item2);
+            carried[(frame, lean)] = picture = FigureArt.Flame(frame, lean);
             Painted++;
         }
         return picture;

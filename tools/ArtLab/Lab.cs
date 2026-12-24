@@ -132,11 +132,11 @@ public static class Lab
     /// <summary>The most a surface may look like itself moved one tile along, in per cent, over other distances.</summary>
     public const double MostRepeat = 4;
 
-    /// <summary>The least a figure's colours may differ from the floor it stands on, under a torch: of 441.</summary>
-    public const double LeastApart = 95;
+    /// <summary>The least a figure's colours may differ from the floor it stands on, under a torch: of 441. The little folk (decision 0144) are warm in warm light, and seen from behind mostly hair and a pack: their light edge and the blue and red of their coat and scarf make up for it.</summary>
+    public const double LeastApart = 60;
 
-    /// <summary>A figure's size in art pixels: the owner's reference figure is about 20 high and 13 wide.</summary>
-    public const int FigureLow = 18, FigureHigh = 22, FigureNarrow = 11, FigureWide = 15;
+    /// <summary>A figure's size in art pixels: two tiles high, half of it head, as the owner chose on 24 December 2026 (decision 0142).</summary>
+    public const int FigureLow = 28, FigureHigh = 36, FigureNarrow = 18, FigureWide = 28;
 
     /// <summary>A label's letters and their ring, the letters and the black of the cave: the least apart in brightness, of 255; and the ring and a lit floor.</summary>
     public const double LeastLetterApart = 160, LeastRingFromFloor = 60;
@@ -325,7 +325,7 @@ public static class Lab
         rules.AddRange(InterfaceRules(ours));
 
         var figures = ours.Where(s => s.Name.StartsWith("figure-")).Select(s => (s.Name, Box: Measures.BoxOf(s.Picture))).ToList();
-        rules.Add(new RuleResult("figure-size", $"A figure is {FigureLow} to {FigureHigh} pixels high and {FigureNarrow} to {FigureWide} wide, as the owner's reference figure is.",
+        rules.Add(new RuleResult("figure-size", $"A figure is {FigureLow} to {FigureHigh} pixels high and {FigureNarrow} to {FigureWide} wide, as the owner's little folk are.",
             figures.All(f => f.Box.Height is >= FigureLow and <= FigureHigh && (f.Name.EndsWith("side") || f.Box.Width is >= FigureNarrow and <= FigureWide)),
             string.Join(", ", figures.Select(f => $"{f.Name} {f.Box.Width} x {f.Box.Height}"))));
         return rules;

@@ -23,9 +23,9 @@ def tilt(d): return S.turn(0, d, 0)
 class Pose:
     """
     What somebody is doing at this moment; what is left out is as they stand. step: where they are in two steps (0 to 1); hands: where a hand is wanted ({-1: ..., 1: ...}, -1 the one to our left as they face us), a place of the body or a name and how far off it; holds: what is in it; roll: how far they lean to
-    our right; lift: how high off the floor; lean: towards us; look, nod, tip: how the head is turned, bowed and laid over; beat: where they are in a small round of their own (0 to 1): what hangs loose moves with it; own: at their own work.
+    our right; lift: how high off the floor; lean: towards us; look, nod, tip: how the head is turned, bowed and laid over; beat: where they are in a small round of their own (0 to 1): what hangs loose moves with it; own: at their own work; far: how much further than their arm is long a hand may go; stance: how far apart their feet are set, for a blow.
     """
-    def __init__(self, step=None, hands=None, holds=None, roll=0.0, lift=0.0, lean=0.0, look=0.0, nod=0.0, tip=0.0, beat=0.0, own=False, eyes=None, mouth=None, sit=False, low=0.0): self.step, self.hands, self.holds, self.roll, self.lift, self.lean, self.look, self.nod, self.tip, self.beat, self.own, self.eyes, self.mouth, self.sit, self.low = step, hands or {}, holds or {}, roll, lift, lean, look, nod, tip, beat, own, eyes, mouth, sit, low
+    def __init__(self, step=None, hands=None, holds=None, roll=0.0, lift=0.0, lean=0.0, look=0.0, nod=0.0, tip=0.0, beat=0.0, own=False, eyes=None, mouth=None, sit=False, low=0.0, far=1.0, stance=0.0): self.far, self.stance = far, stance; self.step, self.hands, self.holds, self.roll, self.lift, self.lean, self.look, self.nod, self.tip, self.beat, self.own, self.eyes, self.mouth, self.sit, self.low = step, hands or {}, holds or {}, roll, lift, lean, look, nod, tip, beat, own, eyes, mouth, sit, low
 
 
 STAND = Pose()
@@ -52,12 +52,14 @@ class One:
         p = self.pose; d = np.zeros(3)
         if p.step is not None: f = 2 * math.pi * p.step + (0 if k > 0 else math.pi); d = np.array(dict(front=(0, 1, 0), back=(0, -1, 0), side=(1, 0.3, 0), west=(-1, 0.3, 0))[self.way], float) * self.gait[0] * math.cos(f); d[2] = self.gait[1] * max(0.0, math.sin(f))
         elif p.sit: d = turn(self.yaw) @ np.array([0, 3.4, 1.6])
+        elif p.stance: d = np.array(dict(front=(0.5 * k, k, 0), back=(0.5 * k, -k, 0), side=(-k, 0.3 * k, 0), west=(-k, -0.3 * k, 0))[self.way], float) * p.stance
         else: d[2] = p.lift
         return Frame(at=d * self.size, axes=turn(self.yaw), big=self.size)
 
     def target(self, name, k, a):
-        """Where a hand goes to: a place of the body, or a name and how far off that place."""
+        """Where a hand goes to: a place of the body, or a name and how far off that place; or ("seen", (x, y, how near us)): where it is to be seen, from their feet."""
         off = np.zeros(3)
+        if not isinstance(name, str) and name[0] == "seen": x, y, near = name[1]; return self.body.back(np.array([x, near, DEEP * near - y]))
         if not isinstance(name, str) and isinstance(name[0], str): name, off = name[0], np.array(name[1], float)
         if not isinstance(name, str): return np.array(name, float)
         h, b = self.over, self.k; return off + np.array(dict(mouth=(k * 1.4, h[1] + 7.6 * b, h[2] - 4.6 * b), beard=(k * 1.6, h[1] + 9.4 * b, h[2] - 9.0 * b), brow=(k * 5.0, h[1] + 6.4 * b, h[2] + 1.6 * b), chest=(k * 2.6, 8.6, a[2] - 4.6), belly=(k * 3.4, 9.4, a[2] - 7.0), table=(k * 4.8, 10.0, a[2] - 6.0), up=(a[0] + k * 3.4, a[1] + 1.6, a[2] + 11.0), wave=(a[0] + k * 6.8, a[1] + 1.4, a[2] + 7.0), wide=(a[0] + k * 8.4, 5.0, a[2] - 2.0), give=(k * 3.4, 12.0, a[2] - 4.0), hip=(k * 6.0, 1.6, a[2] - 7.4))[name], float)
@@ -65,7 +67,7 @@ class One:
     def _reach(self, k, a, e, w, free):
         a, e, w = (np.array(q[:3], float) for q in (a, e, w)); p = self.pose
         if k in p.hands:
-            t = self.target(p.hands[k], k, a); l1, l2 = np.linalg.norm(e - a), np.linalg.norm(w - e); d = t - a; far = np.linalg.norm(d); most = (l1 + l2) * 1.16
+            t = self.target(p.hands[k], k, a); l1, l2 = np.linalg.norm(e - a), np.linalg.norm(w - e); d = t - a; far = np.linalg.norm(d); most = (l1 + l2) * 1.16 * p.far
             if far > most: t = a + d * most / far; d = t - a; far = most
             if far > (l1 + l2) * 0.985: l1, l2 = l1 * far / (l1 + l2) / 0.985, l2 * far / (l1 + l2) / 0.985
             x = (l1 * l1 - l2 * l2 + far * far) / (2 * far); up = math.sqrt(max(0.0, l1 * l1 - x * x)); u = d / far; out = np.array([k * 0.9, -0.3, -0.55]); out = unit(out - u * (out @ u)); return a, a + u * x + out * up, t
@@ -89,6 +91,7 @@ class One:
 
     def hold(self):
         """What the pose puts into a hand."""
+        self.s.part = "body"
         for k, what in self.pose.holds.items():
             f = Frame(at=self.palms[k], within=self.body, axes=turn(0, 0, 0)); s = self.s
             if what == "mug": s.group(f, 0.4); s.turned((0, 1.4, 0), [(-2.2, 2.0), (2.0, 2.1)], "_mug", tone=0.4).ring((k * 2.4, 1.4, -0.2), 1.3, 0.55, "_mug", tone=0.2, pitch=90); s.egg((0, 1.4, 2.4), (2.4, 2.3, 1.5), "_foam", tone=0.6, k=0)
@@ -107,7 +110,7 @@ class One:
     def at(self, frame, p, colour): self.marks.append(("at", frame(p), None, None, colour, None, None))                                # one pixel at a place, if nothing is before it
 
     def draw(self, dress, **k):
-        self.hold(); im, far = seen(self.s, dict(dress, _mug=WOOD, _foam=WHITE, _gold=BRASS, _steel=BLADE), **k); FOOT, MID = (k["canvas"][2], k["canvas"][3]) if k.get("canvas") else (S.FOOT, S.W // 2)
+        self.hold(); im, far = seen(self.s, {**dict(_mug=WOOD, _foam=WHITE, _gold=BRASS, _steel=BLADE), **dress}, **k); self.far = far; FOOT, MID = (k["canvas"][2], k["canvas"][3]) if k.get("canvas") else (S.FOOT, S.W // 2)
         for kind, x, z, r, iris, lash, light in self.marks:
             if lash is not None and self.pose.eyes: kind = self.pose.eyes if kind not in ("glow", "glower", "coals") else "gone"
             if kind in ("mouth", "smile", "grin") and lash is None and self.pose.mouth: kind = self.pose.mouth

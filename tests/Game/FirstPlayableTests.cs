@@ -83,7 +83,7 @@ public static class FirstPlayableTests
         Mob mossback = session.Mobs.All.Single(m => StartRoom.Covers(TileOf(m.Body).X, TileOf(m.Body).Y));
         Moment("a new game");
 
-        // ---- Walking, by keyboard: three facings, the side one mirrored ----
+        // ---- Walking, by keyboard: four sides, each lit from the same way ----
         h.PointAt(0.5, 2.5);
         foreach ((Keys key, Heading heading, int dx, int dy) in new[] { (Keys.A, Heading.West, -1, 0), (Keys.W, Heading.North, 0, -1), (Keys.D, Heading.East, 1, 0), (Keys.S, Heading.South, 0, 1) })
         {
@@ -92,17 +92,13 @@ public static class FirstPlayableTests
             double walked = (player.Body.X - x0) * dx + (player.Body.Y - y0) * dy;
             Check.Equal(heading, player.Heading, $"Holding {key}, the figure faces {heading}.");
             Check.That(player.Walking && walked > 24, $"And walks that way ({walked:0} pixels in half a second).");
-            Check.That(scene.Movers.Any(m => Enumerable.Range(0, 4).Any(step => ReferenceEquals(m.Picture, scene.Walking(heading, step)))), $"It is drawn facing {heading}.");
+            Check.That(scene.Movers.Any(m => Enumerable.Range(0, FigureArt.Steps).Any(step => ReferenceEquals(m.Picture, scene.Figure(heading, FigurePose.Walk + step)))), $"It is drawn facing {heading}.");
             if (key == Keys.W) Moment("walking");
             h.Up(key).For(0.2);
         }
         PixelCanvas front = scene.Figure(Heading.South), back = scene.Figure(Heading.North), east = scene.Figure(Heading.East), west = scene.Figure(Heading.West);
-        Check.That(!front.SamePixels(back) && !front.SamePixels(east) && !back.SamePixels(east), "The figure has three facings: its front, its back and its side.");
-        bool mirrored = !east.SamePixels(west);
-        for (int y = 0; y < east.Height && mirrored; y++)
-            for (int x = 0; x < east.Width; x++)
-                mirrored &= east.GetPacked(x, y) == west.GetPacked(east.Width - 1 - x, y);
-        Check.That(mirrored, "Facing west, it is its side mirrored.");
+        Check.That(!front.SamePixels(back) && !front.SamePixels(east) && !back.SamePixels(east), "The figure is seen from its front, its back and its side.");
+        Check.That(!east.SamePixels(west) && !west.SamePixels(Sprites.Mirrored(east)), "Facing west it is a picture of its own, not its other side mirrored: the light stays where it is.");
 
         // ---- Walking, by gamepad: the left stick walks, the right stick aims, the trigger uses ----
         h.RestPointer();

@@ -9,6 +9,7 @@ using Game.Art.Terrain;
 using Game.Content;
 using Game.Gen;
 using Game.Rendering;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -48,7 +49,7 @@ public static class ArtTests
         // Every object, in every frame: what stands is cut out, and what lies flat is painted with the ground in whole pixels too.
         foreach (TileKind kind in Tiles.All.Where(k => k.Layer == TileLayer.Object && k.Id != Tiles.None))
             for (int f = 0; f < ObjectArt.Pictures(kind.Id); f++) pictures.Add((kind.Name, art.Object(kind.Id, f).Colour));
-        foreach (Facing facing in Enum.GetValues<Facing>()) pictures.Add(($"figure {facing}", art.Figure(FigureLook.Player, facing)));
+        foreach (Heading heading in Enum.GetValues<Heading>()) pictures.Add(($"figure {heading}", art.Figure(FigureLook.Player, heading).Colour));
 
         foreach (var (name, picture) in pictures)
             foreach (uint pixel in picture.Pixels)
@@ -161,8 +162,9 @@ public static class ArtTests
         Check.That(ReferenceEquals(first, art.Object(Tiles.Torch, 1)), "Asking again gives the same picture.");
         Check.That(ReferenceEquals(first, art.Object(Tiles.Torch, 1 + ObjectArt.TorchFrames)), "A frame past the last is the same frame again.");
         Check.Equal(painted, art.Painted, "Nothing was painted a second time.");
-        art.Figure(FigureLook.Player, Facing.Side, mirrored: true);
-        Check.Equal(painted + 2, art.Painted, "A mirrored figure is its unmirrored one, painted once, and its mirror.");
+        Picture east = art.Figure(FigureLook.Player, Heading.East);
+        Check.That(ReferenceEquals(east, art.Figure(FigureLook.Player, Heading.East)), "Asking again gives the same figure.");
+        Check.Equal(painted + 1, art.Painted, "It was painted once.");
     }
 
     [Test]
@@ -201,18 +203,18 @@ public static class ArtTests
         World world = Room.ToWorld();
         Mover[] movers =
         [
-            Figure(art, Facing.Front, false, 2.5 * 16, 4 * 16 - 4, 1),
-            Figure(art, Facing.Side, false, 7.5 * 16, 3.5 * 16, 2),
-            Figure(art, Facing.Back, false, 8 * 16, 6 * 16 + 2, 3),
-            Figure(art, Facing.Side, true, 3 * 16, 8 * 16 + 4, 4),
+            Figure(art, Heading.South, 2.5 * 16, 4 * 16 - 4, 1),
+            Figure(art, Heading.East, 7.5 * 16, 3.5 * 16, 2),
+            Figure(art, Heading.North, 8 * 16, 6 * 16 + 2, 3),
+            Figure(art, Heading.West, 3 * 16, 8 * 16 + 4, 4),
         ];
         PixelCanvas scene = Overview.Paint(world, art, 0, 0, Room.Width, Room.Height, 0, movers);
         Repo.SaveShot("look/room.png", Pixels.Enlarged(scene, 4));
     }
 
-    public static Mover Figure(ArtLibrary art, Facing facing, bool mirrored, double x, double y, int id) => new()
+    public static Mover Figure(ArtLibrary art, Heading heading, double x, double y, int id)
     {
-        Picture = art.Figure(FigureLook.Player, facing, mirrored), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
-        X = x, Y = y, Order = 4, Id = id, ShadowWidth = 10,
-    };
+        Picture of = art.Figure(FigureLook.Player, heading);
+        return new() { Picture = of.Colour, OriginX = of.OriginX, OriginY = of.OriginY, X = x, Y = y, Order = 4, Id = id, ShadowWidth = of.ShadowWidth };
+    }
 }

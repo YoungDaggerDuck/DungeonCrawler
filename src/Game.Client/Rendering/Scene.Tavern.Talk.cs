@@ -4,6 +4,7 @@
 // It changes nothing and is never saved: the client's own chance picks the words.
 
 using Engine;
+using Engine.Text;
 using Game.Art;
 using Game.Content;
 using Game.Sim;
@@ -23,6 +24,11 @@ public sealed partial class Scene
         public required TavernExchange What;
         public int Line;
         public double Since;
+
+        // Where the bubble of its line is: which line that was worked out for, to which side it leans, how far over their head, all of it, and how much of it is seen.
+        public int Placed = -1, Leans;
+        public double Lift, Shown;
+        public Rect Box;
         public Folk Speaks => Line % 2 == 0 ? A : B;
         public Folk Hears => Line % 2 == 0 ? B : A;
     }
@@ -174,23 +180,48 @@ public sealed partial class Scene
 
     static bool Vowel(char letter) => letter is 'a' or 'e' or 'i' or 'o' or 'u' or 'y' or 'A' or 'E' or 'I' or 'O' or 'U' or 'Y';
 
-    // The bubbles, over everything.
-    void AddBubbles()
+    // The bubbles, over everything. Each is put, as its words begin, where it hides the fewest faces and no other's words, and stays there; whoever walks under one is seen through it.
+    void AddBubbles(TavernState st)
     {
         if (art.Letters is not { } letters) return;
         foreach (Talking talk in talks)
         {
             double t = placeNow - talk.Since, left = TavernTalk.Lasts(talk.What.Says(talk.Line)) - t;
             (double x, double y) = folkAt[(int)talk.Speaks];
-            // To the side the other is not on, so that it does not hide them.
-            double other = folkAt[(int)talk.Hears].X - x;
-            Bubble(art.Bubble.Of(letters, talk.What.Says(talk.Line), talk.What.Mark(talk.Line) == '!', Math.Abs(other) < 7 ? 0 : other > 0 ? -1 : 1), x, y - Math.Min(art.Folk.Of(talk.Speaks).Top, 40) - 2, t, left);
+            y -= Math.Min(art.Folk.Of(talk.Speaks).Top, 40) + 2;
+            string words = talk.What.Says(talk.Line);
+            bool loud = talk.What.Mark(talk.Line) == '!';
+            if (talk.Placed != talk.Line) Place(st, talk, letters, words, loud, x, y);
+            Picture bubble = art.Bubble.Of(letters, words, loud, talk.Leans);
+            double at = Math.Round(x) - bubble.OriginX, up = Math.Round(y - talk.Lift + 3 * Math.Pow(Math.Clamp(1 - t / 0.12, 0, 1), 2)) - bubble.OriginY;
+            bool under = placeX + 9 > at && placeX - 9 < at + bubble.Width && placeY + 4 > up && placeY - 32 < up + bubble.Height;
+            talk.Shown = Math.Clamp(talk.Shown + (under ? -0.07 : 0.07), 0.3, 1);
+            Marks.Add(new Mark { Picture = bubble.Colour, X = placeLeft + at, Y = placeTop + up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * talk.Shown });
         }
     }
 
-    // One bubble: up in a moment, and gone in another.
-    void Bubble(Picture bubble, double x, double y, double t, double left) => Marks.Add(new Mark
+    void Place(TavernState st, Talking talk, Font letters, string words, bool loud, double x, double y)
     {
-        Picture = bubble.Colour, X = Math.Round(placeLeft + x) - bubble.OriginX, Y = Math.Round(placeTop + y + 3 * Math.Pow(Math.Clamp(1 - t / 0.12, 0, 1), 2)) - bubble.OriginY, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1),
-    });
+        // Best to the side the other is not on, so that it does not hide them.
+        double other = folkAt[(int)talk.Hears].X - x, least = double.MaxValue;
+        int best = Math.Abs(other) < 7 ? 0 : other > 0 ? -1 : 1;
+        (talk.Placed, talk.Shown) = (talk.Line, 1);
+        for (int leans = -1; leans <= 1; leans++)
+        {
+            Picture bubble = art.Bubble.Of(letters, words, loud, leans);
+            for (int lift = 0; lift <= 24; lift += 6)
+            {
+                var box = new Rect(x - bubble.OriginX, y - lift - bubble.OriginY, bubble.Width, bubble.Height);
+                double hides = lift * 1.5 + (leans == best ? 0 : leans == 0 ? 6 : 14) + 1.2 * Shared(box, new Rect(placeX - 9, placeY - 32, 18, 26));
+                foreach (Guest g in st.People)
+                    if (g.Who != talk.Speaks && folkAt[(int)g.Who] is var (gx, gy) && gx + gy > 0) hides += Shared(box, new Rect(gx - 8, gy - art.Folk.Of(g.Who).Top, 16, 20));
+                foreach (Talking said in talks)
+                    if (said != talk && said.Placed == said.Line) hides += 6 * Shared(box, said.Box);
+                if (hides >= least) continue;
+                (least, talk.Leans, talk.Lift, talk.Box) = (hides, leans, lift, box);
+            }
+        }
+
+        static double Shared(Rect a, Rect b) => Math.Max(0, Math.Min(a.X + a.W, b.X + b.W) - Math.Max(a.X, b.X)) * Math.Max(0, Math.Min(a.Y + a.H, b.Y + b.H) - Math.Max(a.Y, b.Y));
+    }
 }

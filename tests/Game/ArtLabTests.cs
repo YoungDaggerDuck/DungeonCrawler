@@ -15,6 +15,7 @@ using Game.Client;
 using Game.Content;
 using Game.Gen;
 using Game.Rendering;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -381,11 +382,7 @@ public static class ArtLabTests
     static PixelCanvas Frame(Renderer2D renderer, WorldRenderer worldRenderer, ArtLibrary art, double x, double y)
     {
         var view = new View(480, 270, 1, Num.RoundToInt(x - 240), Num.RoundToInt(y - 135));
-        Mover figure = new()
-        {
-            Picture = art.Figure(FigureLook.Player, Facing.Front), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
-            X = x, Y = y, Order = 4, ShadowWidth = 10,
-        };
+        Mover figure = ArtTests.Figure(art, Heading.South, x, y, 0);
         MovingLight carried = new() { X = x, Y = y, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 };
         using var canvas = new GpuCanvas(renderer, view.Width, view.Height, depth: true);
         renderer.Begin(canvas);

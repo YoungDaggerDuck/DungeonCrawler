@@ -52,7 +52,7 @@ static float far_(const Round *o, V p, float *t)
 }
 
 #define MOST 400
-static struct { float x, y, z, r; } ball[MOST], round_[MOST]; static int first[MOST + 1], groups;                   // the ball each group and each round lies within: what is further off than something already met need not be asked
+static struct { float x, y, z, r; } ball[MOST], round_[MOST]; static int first[MOST + 1], groups, unseen[MOST], hides, looking;                   // the ball each group and each round lies within: what is further off than something already met need not be asked
 
 static void bounds(const Round *R, int n)
 {
@@ -88,7 +88,7 @@ static float all_(const Round *R, int n, V p, int *who, float *along)
     float best = 1e9f; int bw = -1; float ba = 0;
     for (int g = 0; g < groups; g++)
     {
-        if (0.8f * off(p, ball[g].x, ball[g].y, ball[g].z, ball[g].r) > best) continue;
+        if ((looking && unseen[(int)R[first[g]].group]) || 0.8f * off(p, ball[g].x, ball[g].y, ball[g].z, ball[g].r) > best) continue;
         float d = 1e9f, near = 1e9f; int w = first[g]; float at = 0;
         for (int i = first[g]; i < first[g + 1]; i++)
         {
@@ -103,13 +103,16 @@ static float all_(const Round *R, int n, V p, int *who, float *along)
     return best;
 }
 
+// Groups that are not seen, though the light still finds them: what a part of somebody looks like with the rest of them there, but not in the way.
+void hide(const int *g, int n) { for (int i = 0; i < MOST; i++) unseen[i] = 0; for (int i = 0; i < n; i++) unseen[g[i]] = 1; hides = n > 0; }
+
 // w by h pixels, s by s looks to each; the foot of the figure at column ox (its middle) and row oy. out: hit, round, x, y, z, nx, ny, nz, open, sun, along.
 void look(const Round *R, int n, int w, int h, int s, float ox, float oy, float deep, const float *sun, float *out)
 {
     float nrm = 1.0f / sqrtf(1 + deep * deep); V d = {0, -nrm, -deep * nrm}, L = {sun[0], sun[1], sun[2]}; bounds(R, n); float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f, top = 58; for (int g = 0; g < groups; g++) { float r = ball[g].r * 1.1f + 0.5f, m = deep * ball[g].y - ball[g].z, e = r * sqrtf(1 + deep * deep); x0 = fminf(x0, ball[g].x - r); x1 = fmaxf(x1, ball[g].x + r); y0 = fminf(y0, m - e); y1 = fmaxf(y1, m + e); top = fmaxf(top, ball[g].z + ball[g].r + 1); }
     for (int j = 0; j < h * s; j++) for (int i = 0; i < w * s; i++)
     {
-        float *o = out + 11 * (j * w * s + i), X = (i + 0.5f) / s - ox, S = (j + 0.5f) / s - oy, z0 = top; V p = {X, (S + z0) / deep, z0}; o[0] = 0; if (X < x0 || X > x1 || S < y0 || S > y1) continue; float t = 0; int hit = 0;
+        float *o = out + 11 * (j * w * s + i), X = (i + 0.5f) / s - ox, S = (j + 0.5f) / s - oy, z0 = top; looking = hides; V p = {X, (S + z0) / deep, z0}; o[0] = 0; if (X < x0 || X > x1 || S < y0 || S > y1) continue; float t = 0; int hit = 0;
         for (int m = 0; m < 160; m++)
         {
             V q = {p.x, p.y + d.y * t, p.z + d.z * t}; if (q.z < -0.6f) break;
@@ -117,7 +120,7 @@ void look(const Round *R, int n, int w, int h, int s, float ox, float oy, float 
         }
         if (!hit || p.z < -0.3f) continue;
         int who; float along; all_(R, n, p, &who, &along); const float e = 0.12f; V N = {all_(R, n, (V){p.x + e, p.y, p.z}, 0, 0) - all_(R, n, (V){p.x - e, p.y, p.z}, 0, 0), all_(R, n, (V){p.x, p.y + e, p.z}, 0, 0) - all_(R, n, (V){p.x, p.y - e, p.z}, 0, 0), all_(R, n, (V){p.x, p.y, p.z + e}, 0, 0) - all_(R, n, (V){p.x, p.y, p.z - e}, 0, 0)}; float l = len(N) + 1e-9f; N.x /= l; N.y /= l; N.z /= l;
-        float open = 0, wgt = 0; for (int q = 1; q <= 5; q++) { float r = 0.7f * q, k = 1.0f / q; float e2 = all_(R, n, (V){p.x + N.x * r, p.y + N.y * r, p.z + N.z * r}, 0, 0); open += k * clampf(e2 / r, 0, 1); wgt += k; }
+        looking = 0; float open = 0, wgt = 0; for (int q = 1; q <= 5; q++) { float r = 0.7f * q, k = 1.0f / q; float e2 = all_(R, n, (V){p.x + N.x * r, p.y + N.y * r, p.z + N.z * r}, 0, 0); open += k * clampf(e2 / r, 0, 1); wgt += k; }
         float lit = 1; for (float q = 0.6f; q < 22;) { float e2 = all_(R, n, (V){p.x + N.x * 0.25f + L.x * q, p.y + N.y * 0.25f + L.y * q, p.z + N.z * 0.25f + L.z * q}, 0, 0); if (e2 < 0.02f) { lit = 0; break; } lit = fminf(lit, 5.0f * e2 / q); q += fmaxf(e2, 0.25f); }
         o[0] = 1; o[1] = who; o[2] = p.x; o[3] = p.y; o[4] = p.z; o[5] = N.x; o[6] = N.y; o[7] = N.z; o[8] = open / wgt; o[9] = clampf(lit, 0, 1); o[10] = along;
     }

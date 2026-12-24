@@ -5,6 +5,7 @@ using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
 using Game.Content;
+using Game.Sim;
 
 namespace Tests.Game;
 
@@ -23,9 +24,9 @@ public static class WornTests
         foreach (ItemKind kind in Items.All)
         {
             if (kind.Wear is not (Wear.Head or Wear.Body or Wear.Legs)) continue;
-            FigureLook look = plain.Dressed(kind.Wear == Wear.Head ? kind.Id : (ushort)0, kind.Wear == Wear.Body ? kind.Id : (ushort)0, kind.Wear == Wear.Legs ? kind.Id : (ushort)0);
-            foreach (Facing facing in Enum.GetValues<Facing>())
-                Check.That(!plain.Figure(look, facing).Pixels.SequenceEqual(plain.Figure(FigureLook.Player, facing).Pixels), $"{kind.Title} is seen on them from the {facing}.");
+            FigureLook look = FigureLook.Wearing(kind.Wear == Wear.Head ? kind.Id : (ushort)0, kind.Wear == Wear.Body ? kind.Id : (ushort)0, kind.Wear == Wear.Legs ? kind.Id : (ushort)0);
+            foreach (Heading heading in Enum.GetValues<Heading>())
+                Check.That(!plain.Figure(look, heading).Colour.SamePixels(plain.Figure(FigureLook.Player, heading).Colour), $"{kind.Title} is seen on them from the {heading}.");
         }
     }
 
@@ -33,36 +34,36 @@ public static class WornTests
     public static void ASheetOfThemAll()
     {
         var art = new ArtLibrary();
-        const int cell = 34, high = 40;
+        const int cell = 46, high = 54;
         var sheet = new PixelCanvas(cell * 17, high * Ways.Length);
         Span<uint> ground = sheet.Edit();
         for (int i = 0; i < ground.Length; i++) ground[i] = new Rgba(104, 140, 84).Packed;
         for (int j = 0; j < Ways.Length; j++)
         {
-            FigureLook look = art.Dressed(Ways[j].Head, Ways[j].Body, Ways[j].Legs);
+            FigureLook look = FigureLook.Wearing(Ways[j].Head, Ways[j].Body, Ways[j].Legs);
             int column = 0;
-            void Show(PixelCanvas picture, int feetX, int feetY, PixelCanvas? over = null)
+            void Show(Picture picture)
             {
-                int x = column++ * cell + cell / 2 - feetX, y = j * high + high - 5 - feetY;
-                Lay(sheet, picture, x, y);
-                if (over != null) Lay(sheet, over, x, y);
+                int x = column++ * cell + cell / 2 - picture.OriginX, y = j * high + high - 7 - picture.OriginY;
+                Lay(sheet, picture.Colour, x, y);
+                if (picture.Glow != null) Lay(sheet, picture.Glow, x, y);
             }
-            foreach (Facing facing in Enum.GetValues<Facing>()) Show(art.Figure(look, facing), FigureArt.FeetX, FigureArt.FeetY);
-            Show(art.Walking(look, Facing.Front, 0), FigureArt.FeetX, FigureArt.FeetY);
-            Show(art.Walking(look, Facing.Side, 0), FigureArt.FeetX, FigureArt.FeetY);
-            Show(art.Walking(look, Facing.Side, 2, true), FigureArt.FeetX, FigureArt.FeetY);
-            foreach (int arm in (ReadOnlySpan<int>)[1, 5]) Show(art.Using(look, Facing.Side, arm), FigureArt.UseFeetX, FigureArt.UseFeetY);
-            Show(art.Using(look, Facing.Front, 4), FigureArt.UseFeetX, FigureArt.UseFeetY);
-            foreach ((Facing facing, int step, bool west) in (ReadOnlySpan<(Facing, int, bool)>)[(Facing.Front, -1, false), (Facing.Side, -1, false), (Facing.Side, 0, true), (Facing.Back, 2, false)])
+            foreach (Heading heading in Enum.GetValues<Heading>()) Show(art.Figure(look, heading));
+            Show(art.Figure(look, Heading.South, FigurePose.Walk));
+            Show(art.Figure(look, Heading.East, FigurePose.Walk));
+            Show(art.Figure(look, Heading.West, FigurePose.Walk4));
+            foreach (FigurePose pose in (ReadOnlySpan<FigurePose>)[FigurePose.Blow1, FigurePose.Blow6]) Show(art.Figure(look, Heading.East, pose));
+            Show(art.Figure(look, Heading.South, FigurePose.Blow4));
+            foreach ((Heading heading, int step) in (ReadOnlySpan<(Heading, int)>)[(Heading.South, -1), (Heading.East, -1), (Heading.West, 0), (Heading.North, 2)])
             {
-                int at = column * cell + cell / 2;
-                Picture bears = art.Bearing(look, facing, step, west);
-                Show(bears.Colour, bears.OriginX, bears.OriginY, bears.Glow);
-                (int fx, int fy) = FigureArt.FlameAt(look, facing);
-                Lay(sheet, art.CarriedFlame(j, facing == Facing.Side && step >= 0 ? 2 : 0), at + (west ? -fx - 1 : fx) - FigureArt.FlameX, j * high + high - 5 + fy - FigureArt.FlameHeight);
+                int at = column * cell + cell / 2, up = step == 2 ? 1 : 0;
+                Show(art.Bearing(look, heading, step >= 0 ? FigurePose.Walk + step : FigurePose.Bear, up));
+                (int fx, int fy) = FigureArt.FlameAt(art.Figures, look, heading);
+                Lay(sheet, art.CarriedFlame(j, heading == Heading.West ? 2 : 0), at + fx - FigureArt.FlameX, j * high + high - 7 + fy - up - FigureArt.FlameHeight);
             }
-            Show(art.Cheering(look), FigureArt.UseFeetX, FigureArt.UseFeetY);
-            Show(art.Sitting(look), FigureArt.FeetX, FigureArt.FeetY - FigureArt.Folded);
+            Show(art.Figure(look, Heading.South, FigurePose.Cheer));
+            Show(art.Figure(look, Heading.South, FigurePose.Sit));
+            Show(art.Figure(look, Heading.East, FigurePose.SitDrink));
         }
         Repo.SaveShot("worn.png", sheet);
     }
