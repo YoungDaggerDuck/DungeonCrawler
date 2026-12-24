@@ -10,14 +10,14 @@ Five styles were shown and none taken. The owner: "Arms look attached, not as a 
 
 **Sculpted, not drawn side by side.** Everybody is a sculpture of rounds that flow into each other (`tools/mockups/sculpt.py`, `little_folk.py`), looked at from the game's angle and cut to pixels in few tones. So any side, any pose and any size is the same person, and an arm grows out of a shoulder. `export_folk.py` writes the pictures (`FolkDrawings.g.cs`): four sides, thirty things to do, and six pictures of what is only theirs.
 
-**Eyes are told in pixels** (`EYE` in `little_folk.py`), after an evening of trying: 36 kinds of eyes on one face, shown side by side (24 December 2026). What was learnt:
+**Eyes are told in pixels** (`EYE` and `IRIS` in `little_folk.py`), after an evening of trying: 36 kinds of eyes on one face, then eleven colours of the ones the owner liked (24 December 2026: "Love this image - particularly the first two! Let's try to apply across!"). What was learnt:
 
-- A light pixel needs something dark beside or above it. On light skin it is lost, and a face with it looks startled; right under a brow, as Holger's, it shines.
-- A colour as the lowest pixel is read as a tear ("white, black, color. This doesn't seem to work!").
+- A light pixel needs something dark beside or above it. On light skin it is lost, and a face with it looks startled; right under a brow, as Holger's, it shines; beside a dark one it is the white of an eye.
+- A colour as the lowest of three pixels is read as a tear ("white, black, color. This doesn't seem to work!"). Under a dark one and beside a white one it is the colour of an eye.
 - Eyes sit a pixel higher than the middle of the face is, close under the hair; and from a side the far eye sits one pixel higher still, because we look from above.
 - From a side the far eye is the **last pixel of the face** ("His eyes also are at the VERY outer pixel of his face from the side"): what skin there would be beyond it goes. Between the two eyes there are three pixels, or two where the face is narrow.
 
-So a bare face has two dark pixels to an eye (`two`); the darkest faces, on which those are lost, have a cream one on top of the near eye (`glint`); and the big beards keep the white, the dark and the one of their own that the owner calls perfect (`three`). From the front two eyes stand five columns apart. Where they are is set by eye for each person and side (`eyes(fit=…, up=…, tilt=…)`). *Which kind is the owner's to say; until he does, these are the lead's choice.* The faces as they were before that evening are in commit `b20ba8b`.
+There are two kinds of eyes, and which one somebody has says something of them: `wide`, the white beside the colour, is an open look and most people's; `round`, two by two with a shine, is for those with something up their sleeve (Gudrun, Tilde, Signe, Agnete, Frode, Torben, Kaj, Viggo, Theo). **Everybody has a colour of their own**, eleven of them, all exactly as dark as each other, so nobody's stare is harder than another's; and in place of black each has a very, very dark one of the same kind ("not COMPLETELY black"). The big beards keep the white, the dark and the one of their own that the owner calls perfect (`three`). Where eyes are is set by eye for each person and side (`eyes(fit=…, up=…, tilt=…)`). The faces as they were before that evening are in commit `b20ba8b`.
 
 **A face is one stencil** (`One.draw`): it is laid out once, as they stand still, and moves in whole pixels to where the eyes are. So no eye ever comes nearer the other while they walk or talk.
 

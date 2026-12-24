@@ -37,8 +37,14 @@ def swung(p, a, deg): """A place swung about the line through another from side 
 ZOOM = 1.0                                                                                                         # how large they are made: larger for a portrait (little_faces.py)
 
 
-# An eye, told in pixels from where the head has it: (down, outwards, colour); outwards is towards the temple, or, from a side, away from the nose; with no colour it is the person's own (eyes(low=…)). Three: Holger's and the other big beards', which the owner calls perfect. Two: everybody else's
-EYE = dict(three=((-1, 0, "#ffffff"), (0, 0, "#2a1826"), (1, 0, None)), two=((0, 0, "#2a1826"), (1, 0, "#2a1826")), glint=((-1, 0, "#fff1d8"), (0, 0, "#2a1826"), (1, 0, "#2a1826")), none=())
+# The colours of eyes: the colour itself, and a very, very dark one of the same kind in place of black (the owner, 24 December 2026: "same darkness perhaps, but we can try different colors", "not COMPLETELY black"). All are as dark as each other (0.49 and 0.30 in OKLab's lightness), so nobody's stare is harder than another's.
+IRIS = dict(brown=("#8a5530", "#412614"), copper=("#983f29", "#43241c"), amber=("#835300", "#3d290f"), olive=("#5e651c", "#2d3111"), green=("#2a6f3e", "#1a3520"), teal=("#036d6d", "#023535"), blue=("#1c62a0", "#192f46"), indigo=("#5054a7", "#282b47"),
+            violet=("#704899", "#342742"), plum=("#8f3e68", "#412331"), grey=("#5c5e6a", "#2c2d35"))
+# An eye, told in pixels from where the head has it: (down, outwards, colour); outwards is towards the temple, or, from a side, away from the nose. "own" and "deep" are the person's colour and its very dark one, None what eyes(low=…) says. far: how the far one looks from a side, if not like the near one; shine: in which row the pixel further left is white, in both eyes alike, since the light comes from there.
+EYE = dict(three=dict(near=((-1, 0, "#ffffff"), (0, 0, "#2a1826"), (1, 0, None))),                                       # Holger's and the other big beards', which the owner calls perfect
+           wide=dict(near=((-1, 0, "deep"), (0, 0, "own"), (-1, 1, "#fff1d8"), (0, 1, "#ffffff"))),                      # his 22: the white beside the colour; an open look, for most
+           round=dict(near=((-1, 0, "deep"), (-1, 1, "deep"), (0, 0, "own"), (0, 1, "own")), far=((-1, 0, "#ffffff"), (0, 0, "deep")), shine=-1),     # his 25: two by two, with a shine; for those with something up their sleeve
+           none=dict(near=()))
 
 
 class One:
@@ -110,16 +116,16 @@ class One:
         head = head or self.head; y = r[1] * math.sqrt(max(0.02, 1 - (x / r[0]) ** 2 - (z / r[2]) ** 2)); p = head((x, y, z)); out = head.A @ np.array([x / r[0] ** 2, y / r[1] ** 2, z / r[2] ** 2]); out = out / np.linalg.norm(out)
         return None if out[1] + out[2] * DEEP < 0.10 else (*place_(p), out[1])
 
-    def eyes(self, kind="shine", x=2.9, z=0.0, r=(6.8, 6.4, 6.0), iris="#5a3550", lash="#2a1826", light="#ffffff", fit=None, painted=2, low="#5a3550", near=4.5, turned=None, eye=None, up=None, tilt=None):
+    def eyes(self, kind="shine", x=2.9, z=0.0, r=(6.8, 6.4, 6.0), iris="#5a3550", lash="#2a1826", light="#ffffff", fit=None, painted=2, low="#5a3550", near=4.5, turned=None, eye=None, up=None, tilt=None, colour="brown"):
         """
-        Their eyes, told in pixels (EYE), as the owner chose on 24 December 2026 from 36 kinds of them on one face. Their kind and the colour of them are for a portrait (little_faces.py) and are not seen on a figure.
-        eye: which of EYE they have. "two", two dark pixels, is everybody's whose face is bare; "glint", with a light one on top, is for the darkest faces, on which two dark pixels are lost (the far eye has none: it is turned from the light); "three", a white, a dark and one of the person's own (low), is the big beards', and the Stranger's.
+        Their eyes, told in pixels (EYE) in a colour of their own (IRIS), as the owner chose on 24 December 2026 from 36 kinds of them on one face, and then from eleven colours. kind, iris, lash and light are for a portrait (little_faces.py) and are not seen on a figure.
+        eye: which of EYE they have. "wide", the white beside the colour, is an open look and most people's; "round", two by two with a shine, is for those with something up their sleeve; "three", a white, a dark and one of the person's own (low), is the big beards', and the Stranger's. colour: which of IRIS.
         up: how many rows higher than the head has them they sit: 1 for a bare face, 0 where a fringe, a hat or brows hang low. tilt: how many rows higher still the far one sits from a side: looked at from above, what is farther off is higher.
         fit: how many whole pixels they are moved from where the head has them, by the side they are seen from: (down, across for the one to our left, across for the one to our right). It is set by eye for each person so that from a side the far one is the last pixel of their face, two or three pixels from the near one ("His eyes also are at the VERY
         outer pixel of his face from the side"), and it is the same whatever they do, so that no eye ever jumps. turned: from a side no skin is seen beyond the far eye (draw); so it is for all but those whose sculpture was right as it was.
         painted: how their face is shaded (_painted): 2 as it is under hair or a hat, 1 under a bare head, 0 as the sculpture has it, which is best where a beard leaves little of a face. near: how far before the face something must be to hide what is painted on it: farther than their own hat's brim.
         """
-        self.marks.append((kind, x, z, r, iris, lash, light)); self.fit, self.painted, self.low, self.near, self.turned = fit or {}, painted, low, near, painted > 0 if turned is None else turned; self.eye, self.up, self.tilt = eye or ("two" if painted else "three"), up if up is not None else int(painted > 0), tilt if tilt is not None else int(painted > 0)
+        self.marks.append((kind, x, z, r, iris, lash, light)); self.fit, self.painted, self.low, self.near, self.turned = fit or {}, painted, low, near, painted > 0 if turned is None else turned; self.eye, self.up, self.tilt = eye or ("wide" if painted else "three"), up if up is not None else int(painted > 0), tilt if tilt is not None else int(painted > 0); self.own, self.deep = IRIS[colour]
 
     def spot(self, kind, x, z, colour, r=(6.8, 6.4, 6.0)): self.marks.append((kind, x, z, r, colour, None, None))
     def at(self, frame, p, colour): self.marks.append(("at", frame(p), None, None, colour, None, None))                                # one pixel at a place, if nothing is before it
@@ -173,7 +179,7 @@ class One:
         if self.turned and self.way in ("side", "west") and len(laid) > 1 and face:
             # From a side the far eye is the last thing there is of a face, as on Holger's (the owner, 24 December 2026: "His eyes also are at the VERY outer pixel of his face from the side"): what skin there is beyond it goes, in the rows of the eye, and what is behind is seen. More of it than two is a hand.
             s, edge = (1, max(laid.values())) if self.way == "side" else (-1, min(laid.values()))
-            for r in range(row_ - self.up - self.tilt + min(0, min((q[0] for q in EYE[self.eye]), default=0)), row_ + 2):
+            for r in range(row_ - self.up - self.tilt + min(0, min((q[0] for q in EYE[self.eye]["near"]), default=0)), row_ + 2):
                 out = sorted((c for a, c in face if a == r and (c - edge) * s > 0), key=lambda c: -c * s)
                 if len(out) > 2: continue
                 for c in out:
@@ -181,7 +187,7 @@ class One:
                     else: im.pop((r, c))
                     face.discard((r, c))
         before = (lambda p: p[1] + p[2] * DEEP)(self.head((0, eyes[3][1], eyes[2]))) + self.near if eyes else 0.0                      # a hand, a sleeve or a mug held before a face hides what is painted on it; a brow, a fringe or a beard does not
-        told = EYE[self.eye]; edge_ = (max if self.way == "side" else min)(laid.values()) if laid else 0                              # their eyes; and in which column the far one is, from a side
+        told = EYE[self.eye]["near"]; edge_ = (max if self.way == "side" else min)(laid.values()) if laid else 0                              # their eyes; and in which column the far one is, from a side
         rim = 1 if self.turned and self.way == "side" else -1 if self.turned and self.way == "west" else 0                         # the far eye stays, too, where the head ends a pixel sooner in some step
         open_ = lambda r, c: ((r, c) in im or rim != 0 and (r, c - rim) in im) and far[r + FOOT, c + MID] < before
         for kind, x, z, r, iris, lash, light in sorted(self.marks, key=lambda m: m[5] is not None):                          # the eyes last: no brow lies over the white of one
@@ -205,10 +211,12 @@ class One:
                         q = [(row - up + a, col + b) for a in (0, 1) for b in (-1, 0) if (row - up + a, col + b) in face and open_(row - up + a, col + b)]
                         if len(q) > 1: [im.__setitem__(k, hx(iris)) for k in q]; break
                 continue
+            if self.eye in ("wide", "round"): lash = self.deep                                                                # shut or laughing, a line as dark as the eye was
             for m in laid:
                 _, fc, sq = pairs[m][1]; row, col = row_ - self.up - (self.tilt if self.way != "front" and laid[m] == edge_ else 0), laid[m]; put = lambda a, b, c: open_(row + a, col + b) and im.__setitem__((row + a, col + b), hx(c)); aslant = sq < 0.55 and self.way in ("side", "west"); foot = max((q[0] for q in told), default=1)             # where their eyes end: there they close
                 if kind == "shine":
-                    for dy, dx, c in (EYE["two"] if self.eye == "glint" and self.way != "front" and laid[m] == edge_ else told): put(dy, dx * dict(side=-1, west=1).get(self.way, m), c or self.low)          # the glint is in the near one: the far one is turned from the light
+                    own = dict(own=self.own, deep=self.deep); one_ = EYE[self.eye]; out = dict(side=-1, west=1).get(self.way, m); lies = one_.get("far", told) if self.way != "front" and laid[m] == edge_ else told
+                    for dy, dx, c in lies: put(dy, dx * out, "#ffffff" if dy == one_.get("shine") and dx * out == min(q[1] * out for q in lies) else own.get(c, c) or self.low)
                 elif kind == "big":
                     o = 0 if fc - math.floor(fc) > 0.5 else -1
                     if aslant: put(-1, 0, light); put(0, 0, lash); put(1, 0, lash)                                          # the far one, seen aslant, is one broad
@@ -277,7 +285,7 @@ PETROL = ramp("1f2f4c 28496a 356882 4c8a9c 72adb4 a6d0ca def0e2")
 
 def explorers_face(o):
     """The player's eyes and blush, here and in the game's own drawing of them (explorer.py), which puts them together from parts."""
-    o.eyes("big", 2.9, -0.9, iris="#7a4a5e", fit=dict(side=(0, 0, 1), west=(0, -1, 0))); [o.spot("blush", x * 4.7, -3.0, "#f59a82") for x in (-1, 1)]
+    o.eyes("big", 2.9, -0.9, iris="#7a4a5e", fit=dict(side=(0, 0, 1), west=(0, -1, 0)), colour="brown", near=7.0); [o.spot("blush", x * 4.7, -3.0, "#f59a82") for x in (-1, 1)]
 
 
 def explorer(way="front", pose=None, coat=PETROL, scarf=RED, mitts=RED, roll=MOSS):
@@ -318,7 +326,7 @@ def liv(way="front", pose=None):
     for k, q in enumerate(path): s.egg(q, (2.2 - 0.15 * k, 2.1 - 0.15 * k, 1.8), "hair", tone=0.5 - 0.5 * (k % 2))
     s.egg((-4.6, 6.0, -13.8), (1.3, 1.2, 0.9), "red", tone=0.6).egg((-4.4, 6.2, -15.2), (1.4, 1.3, 1.4), "hair", tone=0.2)
     s.group(h_, 0.4); [s.egg((x, y, z), (1.1, 0.9, 1.1), c, tone=0.8) for x, y, z, c in ((6.0, 3.0, 3.4, "rose"), (4.8, 4.0, 5.0, "white"), (6.6, 1.4, 5.2, "rose"))]
-    o.eyes("big", 2.8, -1.0, iris="#5b6a9a", fit=dict(side=(0, 1, 0), west=(0, 0, -1))); [o.spot("blush", x * 4.5, -3.0, "#f58f80") for x in (-1, 1)]; o.spot("mouth", 0.4, -3.9, "#b4564c")
+    o.eyes("big", 2.8, -1.0, iris="#5b6a9a", fit=dict(side=(0, 1, 0), west=(0, 0, -1)), colour="blue"); [o.spot("blush", x * 4.5, -3.0, "#f58f80") for x in (-1, 1)]; o.spot("mouth", 0.4, -3.9, "#b4564c")
     return o, dict(face=SKIN, skin=SKIN, hair=BLOND, rust=RUST, cream=CREAM, white=WHITE, wood=WOOD, honey=MUSTARD, boot=BOOT, rose=ROSE, red=RED)
 
 
@@ -364,7 +372,7 @@ def gudrun(way="front", pose=None):
     s.group(o.grip(-1), 0.2); s.box((0, 9.2, 5.6), (2.8, 0.7, 2.6), "honey", soft=0.4, tone=0.6, tex=lambda p, n, a: np.where(np.mod(p[:, 2] + 40, 2.0) < 1.0, -0.9, 0.2)); s.limb((-4.8, 9.8, 11.4 - knits * 1.6, 0.55), (1.6, 9.4, 7.6 + knits, 0.55), "wood", tone=2.4).limb((4.8, 9.8, 11.4 + knits * 1.6, 0.55), (-1.6, 9.4, 7.6 - knits, 0.55), "wood", tone=2.0)
     skull(s, h_, (6.6, 6.2, 5.8), (1.5, 1.4, 1.2), -1.6, 1.0, 2.6)
     s.group(h_, 0.9); s.egg((0, -1.0, 1.0), (7.3, 6.6, 6.2), "hair", tex=grain(1.2, 0.6)).egg((0, 6.4, -2.0), (5.9, 5.4, 5.2), "hair", op=CUT, k=0.6); s.egg((0, -2.0, 8.4), (3.8, 3.6, 3.2), "hair", tex=rings(3, 0.8, 0.4), tone=0.2); s.limb((-5.6, -2.4, 11.0, 0.5), (4.6, -1.6, 7.4, 0.5), "honey", tone=1.2).egg((-5.8, -2.4, 11.2), (1.0, 1.0, 1.0), "red", tone=1.0)
-    o.eyes("glasses", 2.8, -0.2, iris="#b8762c"); [o.spot("blush", x * 4.8, -3.2, "#f59082") for x in (-1, 1)]; o.spot("smile", 0.4, -4.0, "#a84f4c")
+    o.eyes("glasses", 2.8, -0.2, iris="#b8762c", colour="amber", eye="round"); [o.spot("blush", x * 4.8, -3.2, "#f59082") for x in (-1, 1)]; o.spot("smile", 0.4, -4.0, "#a84f4c")
     return o, dict(face=ROSY, skin=SKIN, hair=WHITE, plum=PLUM, blue=BLUE, rose=ROSE, honey=MUSTARD, wood=WOOD, boot=BOOT, red=RED)
 
 
@@ -413,7 +421,7 @@ def rune(way="front", pose=None):
     skull(s, h_, (6.4, 6.0, 5.8), (1.1, 1.1, 0.9), -1.6, 0, 1.8)
     s.group(h_, 0.7); s.egg((0, -0.6, 0.8), (6.9, 6.3, 6.2), "hair").egg((0, 6.4, -1.8), (5.6, 5.4, 5.0), "hair", op=CUT, k=0.5).bent((-2.8, 4.8, 5.0, 1.6), (-0.4, 6.6, 3.0, 1.5), (3.6, 6.0, 0.4, 0.4), "hair", tone=0.6).bent((-3.2, 4.6, 4.4, 1.4), (-4.6, 5.6, 1.6, 1.2), (-5.0, 4.8, -2.4, 0.4), "hair", tone=0.5)
     s.group(h_, 1.8); s.egg((0, -1.2, 1.0), (8.0, 7.2, 7.6), "cape", tone=0.2).bent((0, -4.0, 6.2, 3.6), (0.8, -8.6, 7.4, 2.4), (2.6, -12.4, 3.4, 0.5), "cape").egg((0, 7.4, -1.4), (6.4, 7.4, 6.8), "cape", op=CUT, k=0.9)
-    o.eyes("shine", 2.7, -0.5, iris="#5a7a4a", up=0, eye="glint"); return o, dict(face=TAN, skin=TAN, hair=COAL, cape=ramp("1c3540 27504f 33705c 4a926a 74b37c a6d096 daeebc"), leather=LEATHER, boot=BOOT, wood=WOOD, white=WHITE, red=RED, brass=BRASS)
+    o.eyes("shine", 2.7, -0.5, iris="#5a7a4a", up=0, colour="green"); return o, dict(face=TAN, skin=TAN, hair=COAL, cape=ramp("1c3540 27504f 33705c 4a926a 74b37c a6d096 daeebc"), leather=LEATHER, boot=BOOT, wood=WOOD, white=WHITE, red=RED, brass=BRASS)
 
 
 RAVENS = ramp("242242 2b2c4c 353c64 44547c 5c7698 86a4ba c4d8dc"); GLOOM = ramp("26203c 2c2648 342c56 40376a 524a82 716aa4 a49ecb")
@@ -505,7 +513,7 @@ def tilde(way="front", pose=None):
     s.group(h_, 0.8); s.egg((0, -0.9, 1.0), (7.3, 6.7, 6.3), "hair", tex=grain(1.1, 0.6)).egg((0, 6.8, -2.4), (6.2, 5.8, 5.6), "hair", op=CUT, k=0.6); [s.bent((x, 5.6, 4.6, 1.4), (x * 1.05, 6.8, 3.0, 1.4), (x * 1.2, 6.6, 1.2, 0.4), "hair", tone=0.5) for x in (-3.6, -1.2, 1.4, 3.8)]
     for x in (-1, 1): s.bent((x * 6.6, -0.6, -0.4, 1.7), (x * 10.6, -0.4, 0.4 + o.wave(0, 0.8), 2.3), (x * 12.6, 0.6, -4.6 + o.wave(0, 2.0), 0.6), "hair", tone=0.3, tex=rings(3, 0.7, 0.3)); s.egg((x * 7.8, -0.6, 0.0), (1.4, 1.6, 1.6), "teal", tone=1.2, k=0.2)
     s.group(h_, 0.7); s.turned((0, -0.6, 0), [(3.4, 8.3), (4.6, 8.0), (9.0, 7.6), (10.6, 6.4)], "iron", tone=0.4, pitch=-8).egg((0, -0.6, 10.2), (6.6, 6.2, 1.6), "iron", tone=0.6, pitch=-8); s.group(h_, 0.4); s.ring((0, -0.8, 3.8), 8.0, 0.8, "iron", tone=1.4, pitch=-8, narrow=0.95); s.limb((-7.0, -1.0, 7.4, 1.1), (-14.0, -3.0, 8.8, 1.0), "boot", tone=1.0)
-    o.eyes("big", 3.0, -1.0, iris="#5f8a54"); [o.spot("blush", x * 4.7, -3.2, "#f5907a") for x in (-1, 1)]; o.spot("grin", 0.4, -4.2, "#a8453f"); [o.spot("dot", x, z, "#e08a62") for x, z in ((-3.4, -2.6), (3.4, -2.6))]
+    o.eyes("big", 3.0, -1.0, iris="#5f8a54", colour="green", near=7.0, eye="round"); [o.spot("blush", x * 4.7, -3.2, "#f5907a") for x in (-1, 1)]; o.spot("grin", 0.4, -4.2, "#a8453f"); [o.spot("dot", x, z, "#e08a62") for x, z in ((-3.4, -2.6), (3.4, -2.6))]
     return o, dict(face=ROSY, honey=MUSTARD, red=RED, teal=TEAL, hair=GINGER, boot=BOOT, iron=IRON, wood=WOOD)
 
 
@@ -526,7 +534,7 @@ def ebbe(way="front", pose=None):
     s.group(h_, 0.4); [s.bent((x * 0.4, 6.6, -3.2, 0.6), (x * 2.2, 6.4, -3.4, 0.7), (x * 4.2, 5.4, -2.0, 0.3), "hair", tone=0.0) for x in (-1, 1)]; s.egg((0, 5.8, -5.6), (0.9, 0.9, 1.3), "hair")
     s.group(h_, 1.4); s.disc((0, -0.8, 4.4), 10.4, 0.9, "rust", hang=0.6, pitch=-14, roll=10, tone=0.2).egg((0, -1.2, 5.6), (6.2, 5.8, 4.2), "rust", tone=0.3); s.group(h_, 0.3); s.ring((0, -1.0, 5.2), 6.2, 0.9, "honey", pitch=-14, roll=10, tone=0.6)
     s.group(h_, 0.5); s.bent((5.2, 1.6, 6.4, 0.9), (9.4 + o.wave(0, 0.5), -1.0, 13.0, 2.0), (15.4 + o.wave(0.1, 1.0), -5.0, 11.4 + o.wave(0, 1.8), 0.5), "white", tone=0.6, tex=rings(9, 0.8, 0.3)); s.egg((5.0, 2.4, 6.0), (1.5, 1.3, 1.5), "brass", tone=0.8)
-    o.eyes("shine", 2.7, -0.2, fit=dict(side=(0, -1, 0), west=(0, 0, 1)), eye="glint"); o.spot("mouth", 0.4, -4.4, "#7e3a34")
+    o.eyes("shine", 2.7, -0.2, fit=dict(side=(0, -1, 0), west=(0, 0, 1)), colour="copper", near=7.0); o.spot("mouth", 0.4, -4.4, "#7e3a34")
     return o, dict(face=BROWN, skin=BROWN, hair=COAL, teal=TEAL, honey=MUSTARD, plum=PLUM, red=RED, cream=CREAM, wood=WOOD, boot=BOOT, rust=RED, white=CREAM, brass=BRASS)
 
 
@@ -546,7 +554,7 @@ def rosa(way="front", pose=None):
         s.egg(q, (2.7, 2.7, 2.7), "hair", tone=0.35 * float(rng.uniform(-1, 1)))
     s.group(h_, 0.4); [s.egg((-7.4 + x, 3.6 + y, 5.2 + z), (1.7, 1.3, 1.7), "rose", tone=c) for x, y, z, c in ((0, 0.6, 0, 0.8), (1.6, 0, 0.8, -0.4), (-1.4, 0, 1.0, 0.0), (0.4, 0, -1.6, -0.8), (0, 0, 2.0, 0.2))]; s.egg((-9.6, 3.0, 3.6), (1.4, 0.8, 0.9), "moss", tone=0.8)
     s.group(h_, 0.2); [s.ring((x * 6.2, 2.6, -4.8), 1.5, 0.45, "gold", tone=1.6, pitch=-90) for x in dict(side=(-1,), west=(1,)).get(way, (-1, 1))]      # from a side only the near one: the far one would stand right beside her eye
-    o.eyes("big", 2.7, -0.9, iris="#8a5a3a", eye="glint"); o.spot("mouth", 0.4, -3.8, "#d2483e"); [o.spot("dot", x * 4.4, -2.8, "#b4604a") for x in (-1, 1)]
+    o.eyes("big", 2.7, -0.9, iris="#8a5a3a", colour="brown"); o.spot("mouth", 0.4, -3.8, "#d2483e"); [o.spot("dot", x * 4.4, -2.8, "#b4604a") for x in (-1, 1)]
     return o, dict(face=BROWN, skin=BROWN, hair=ramp("271a34 3a2744 523756 6d4c68 8c6a7e ae8e98 d8bcbe"), red=RED, rose=ramp("5b1438 8a1c3c bc2a3c e63e3e f85e4c ff8468 ffb494"), gold=BRASS, moss=MOSS)
 
 
@@ -563,7 +571,7 @@ def signe(way="front", pose=None):
     s.group(h_, 0.8); s.egg((0, -0.9, 0.9), (7.0, 6.5, 6.3), "hair", tex=grain(1.1, 0.7)).egg((0, 6.4, -2.0), (5.7, 5.4, 5.2), "hair", op=CUT, k=0.6); [s.bent((x * 0.6, 4.6, 5.4, 1.4), (x * 4.4, 5.4, 3.2, 1.5), (x * 6.6, 2.4, -3.0, 0.9), "hair", tone=0.3) for x in (-1, 1)]
     s.group(n_, 0.5); [s.egg(q, (2.1 - 0.13 * k, 2.0 - 0.13 * k, 1.8), "hair", tone=0.6 - 0.6 * (k % 2)) for k, q in enumerate(((-6.0, -1.8, -2.4), (-7.4, 0.4, -4.8), (-7.2, 2.8, -7.2), (-6.4, 4.2, -9.6)))]; s.egg((-6.0, 4.6, -11.4), (1.2, 1.1, 1.2), "red", tone=1.0)
     s.group(h_, 0.3); s.ring((0, -0.5, 2.6), 6.7, 0.8, "brass", pitch=-10, tone=0.8, narrow=0.94); s.egg((0, 6.2, 3.8), (1.1, 0.8, 1.2), "red", tone=1.2)
-    o.eyes("shine", 2.7, -0.4, iris="#5a3a3a"); [o.spot("dot", x, z, "#3a2c44") for x, z in ((-3.8, 1.6), (-2.6, 1.4), (3.8, 1.6), (2.6, 1.4))]; o.spot("mouth", 0.4, -4.0, "#9a4a3e")
+    o.eyes("shine", 2.7, -0.4, iris="#5a3a3a", colour="copper", eye="round"); [o.spot("dot", x, z, "#3a2c44") for x, z in ((-3.8, 1.6), (-2.6, 1.4), (3.8, 1.6), (2.6, 1.4))]; o.spot("mouth", 0.4, -4.0, "#9a4a3e")
     return o, dict(face=TAN, skin=TAN, hair=ramp("2e1c2c 3f2536 553242 70434e 916062 b48678 dcb8a0"), red=RED, cloak=RED, iron=IRON, blue=BLUE, brass=BRASS, boot=BOOT)
 
 
@@ -584,7 +592,7 @@ def mikkel(way="front", pose=None):
     skull(s, h_, (6.6, 6.2, 5.9), (1.5, 1.4, 1.2), -1.5, 1.0, 2.2)
     s.group(h_, 0.8); s.egg((0, -0.8, 0.6), (7.0, 6.5, 6.1), "hair").egg((0, 6.4, -1.8), (6.0, 5.6, 5.2), "hair", op=CUT, k=0.6); s.group(h_, 1.0); s.egg((0, -0.6, 2.6), (7.6, 7.0, 6.0), "honey", tex=knit).box((0, 0, -4.0), (12, 12, 6.0), "honey", op=CUT, k=0.3, soft=0.4); s.group(h_, 0.5); s.ring((0, -0.4, 2.6), 7.2, 1.3, "honey", tone=0.9, tex=ribbed(1.5, 0.9), pitch=-6); s.egg((0, -0.8, 9.6), (2.3, 2.2, 2.0), "cream", tone=0.8)
     s.group(h_, 0.5); [s.bent((x * 0.5, 7.2, -2.8, 0.9), (x * 2.8, 7.0, -3.0, 1.1), (x * 5.4, 5.6, -1.6, 0.4), "hair", tone=0.5) for x in (-1, 1)]
-    o.eyes("shine", 2.8, 0.0, iris="#4a5a3a"); o.spot("mouth", 0.4, -4.6, "#a84f46")
+    o.eyes("shine", 2.8, 0.0, iris="#4a5a3a", colour="olive"); o.spot("mouth", 0.4, -4.6, "#a84f46")
     return o, dict(face=SKIN, skin=SKIN, hair=CHESTNUT, rust=ramp("2a3a4c 2f5560 3f7470 5f9680 88b896 b6d6b0 e2efcc"), leather=LEATHER, boot=BOOT, brass=BRASS, wood=WOOD, roof=RED, cream=CREAM, honey=MUSTARD, blue=BLUE, lamp=ramp("c06a2a e08a34 f8b048 ffd060 ffe88c fff8c4 ffffee"), copper=ramp("4a1f30 78332f a94f34 d1733d ee9a50 fcc27a ffe6b4"))
 
 
@@ -621,7 +629,7 @@ def agnete(way="front", pose=None):
         if q[1] > 1.6 and abs(q[0]) < 5.6 and q[2] < 3.0: continue
         s.egg(q, (2.5, 2.5, 2.4), "hair", tone=0.4 * (k % 3 - 1))
     s.group(h_, 0.3); s.limb((4.4, 1.6, 9.0, 0.45), (9.0, 1.0, 11.4, 0.45), "wood", tone=1.6).egg((10.4, 0.8, 12.2), (2.0, 0.8, 1.0), "white", tone=0.8, roll=-28)
-    o.eyes("glasses", 2.7, -0.2, iris="#7a4a3a", fit=dict(side=(0, -1, 0), west=(0, 0, 1))); [o.spot("blush", x * 4.6, -3.2, "#e88a66") for x in (-1, 1)]; o.spot("smile", 0.4, -4.2, "#9a4a3e")
+    o.eyes("glasses", 2.7, -0.2, iris="#7a4a3a", fit=dict(side=(0, -1, 0), west=(0, 0, 1)), colour="brown", eye="round"); [o.spot("blush", x * 4.6, -3.2, "#e88a66") for x in (-1, 1)]; o.spot("smile", 0.4, -4.2, "#9a4a3e")
     return o, dict(face=TAN, skin=TAN, hair=ramp("5a5470 78728c 9c96aa bcb8c6 d8d4dc eeebee ffffff"), moss=MOSS, honey=MUSTARD, boot=BOOT, rust=RUST, blue=BLUE, red=RED, teal=TEAL, gold=BRASS, cream=CREAM, wood=WOOD, white=CREAM)
 
 
@@ -655,7 +663,7 @@ def nils(way="front", pose=None):
     skull(s, h_, (6.6, 6.2, 5.9), (0.9, 0.9, 0.7), -1.9, 1.0, 2.6)
     s.group(h_, 0.8); s.egg((0, -0.8, 0.8), (7.2, 6.6, 6.2), "hair").egg((0, 6.6, -2.6), (6.0, 5.8, 5.6), "hair", op=CUT, k=0.6); [s.bent((x, 5.6, 4.0, 1.5), (x * 1.06, 6.9, 2.2, 1.5), (x * 1.25 + 0.6, 6.7, 0.2, 0.4), "hair", tone=0.6) for x in (-4.4, -1.8, 1.0, 3.6)]
     s.group(h_, 1.4); s.disc((0, -1.6, 4.6), 12.6, 0.8, "straw", hang=1.6, pitch=-8, tone=0.3, tex=straw).egg((0, -1.6, 5.8), (6.4, 6.0, 4.6), "straw", tone=0.5, tex=lambda p, n, a: np.where(np.mod(p[:, 2] * 0.8 + 40, 2.0) < 0.9, -0.5, 0.2)); s.group(h_, 0.3); s.ring((0, -1.5, 6.0), 6.5, 0.95, "red", pitch=-8, tone=0.6)
-    o.eyes("big", 2.9, -1.1, iris="#4a7a9a"); [o.spot("blush", x * 4.6, -3.2, "#f59a82") for x in (-1, 1)]; o.spot("smile", 0.4, -4.1, "#b0564c")
+    o.eyes("big", 2.9, -1.1, iris="#4a7a9a", colour="blue", near=7.0); [o.spot("blush", x * 4.6, -3.2, "#f59a82") for x in (-1, 1)]; o.spot("smile", 0.4, -4.1, "#b0564c")
     return o, dict(face=SKIN, skin=SKIN, hair=BLOND, blue=BLUE, cream=CREAM, wood=WOOD, boot=BOOT, brass=BRASS, lamp=ramp("c06a2a e08a34 f8b048 ffd060 ffe88c fff8c4 ffffee"), straw=ramp("7a5232 a87c42 cfa455 ebc870 fae296 fff2be fffbe0"), red=RED)
 
 
@@ -674,7 +682,7 @@ def dagny(way="front", pose=None):
     s.group(h_, 0.8); s.egg((0, -0.9, 0.8), (7.3, 6.7, 6.3), "hair", tex=grain(1.1, 0.7)).egg((0, 6.6, -2.2), (6.1, 5.7, 5.5), "hair", op=CUT, k=0.6); [s.bent((x * 0.5, 4.8, 5.4, 1.5), (x * 4.4, 5.8, 3.2, 1.6), (x * 7.0, 2.6, -2.6, 0.9), "hair", tone=0.4) for x in (-1, 1)]
     for x in (-1, 1): s.group(n_, 0.5); [s.egg((x * q[0], q[1], q[2]), (2.2 - 0.14 * k, 2.1 - 0.14 * k, 1.8), "hair", tone=0.6 - 0.6 * (k % 2)) for k, q in enumerate(((6.4, 0.6, -2.8), (7.0, 3.0, -5.2), (6.4, 5.0, -7.6), (5.6, 5.8, -9.8)))]; s.egg((x * 5.2, 6.0, -11.6), (1.3, 1.2, 1.2), "teal", tone=1.0)
     s.group(h_, 0.9); s.egg((0, -0.6, 2.8), (7.6, 7.0, 6.2), "leather", tone=0.4).box((0, 0, -3.6), (12, 12, 6.6), "leather", op=CUT, k=0.3, soft=0.4); s.group(h_, 0.4); s.ring((0, -0.4, 3.0), 7.4, 0.9, "boot", tone=1.0, pitch=-6); s.limb((0, 6.8, 5.0, 2.1), (0, 8.4, 5.8, 2.3), "brass", tone=0.6).egg((0, 9.2, 6.2), (1.8, 1.4, 1.8), "lamp", tone=1.8)
-    o.eyes("big", 2.9, -1.0, iris="#5a7a4a", fit=dict(side=(0, 1, 0), west=(0, 0, -1))); [o.spot("blush", x * 4.7, -3.1, "#f5907a") for x in (-1, 1)]; o.spot("grin", 0.4, -4.2, "#a8453f")
+    o.eyes("big", 2.9, -1.0, iris="#5a7a4a", fit=dict(side=(0, 1, 0), west=(0, 0, -1)), colour="green"); [o.spot("blush", x * 4.7, -3.1, "#f5907a") for x in (-1, 1)]; o.spot("grin", 0.4, -4.2, "#a8453f")
     return o, dict(face=ROSY, skin=SKIN, hair=ramp("4d1b28 74292a a03e2c c75d34 e38548 f5ae6c fcd6a0"), teal=TEAL, cream=CREAM, leather=LEATHER, pack=ramp("45302e 664438 8a6040 ae8250 cda56a e6c88e f8e6ba"), boot=BOOT, brass=BRASS, honey=MUSTARD, red=RED, blue=BLUE, iron=IRON, wood=WOOD, lamp=ramp("c06a2a e08a34 f8b048 ffd060 ffe88c fff8c4 ffffee"))
 
 
@@ -701,7 +709,7 @@ def berit(way="front", pose=None):
     skull(s, h_, (6.8, 6.4, 6.0), (1.4, 1.3, 1.1), -1.8, 0.9, 2.8); cap_of_hair(s, h_, tex=grain(1.1, 0.6)); [s.bent((x * 0.6, 5.2, 5.0, 1.4), (x * 4.4, 5.8, 3.0, 1.6), (x * 6.8, 3.0, -2.0, 0.8), "hair", tone=0.3) for x in (-1, 1)]
     dots_ = lambda p, n, a: np.where((np.mod(p[:, 0] + 40 + 1.9 * (np.floor((p[:, 2] + 40) / 2.4) % 2), 3.8) < 1.3) & (np.mod(p[:, 2] + 40, 2.4) < 1.3), 3.2, 0)
     s.group(h_, 0.9); s.egg((0, -1.2, 2.2), (7.7, 7.0, 6.4), "red", tex=dots_).box((0, 7.6, -3.0), (12, 6.4, 6.4), "red", op=CUT, k=0.5, soft=1.0); s.group(h_, 0.6); s.egg((0, 3.0, 8.6), (1.6, 1.5, 1.4), "red", tone=0.8); [s.egg((x * 2.6, 2.8, 9.8), (2.3, 1.1, 1.4), "red", tone=0.5, roll=x * -26) for x in (-1, 1)]
-    o.eyes("big", 2.9, -0.9, iris="#5a7a4a", fit=dict(side=(0, 1, 1), west=(0, -1, -1))); [o.spot("blush", x * 4.7, -3.0, "#f58a74") for x in (-1, 1)]; o.spot("smile", 0.4, -4.4, "#a84840")
+    o.eyes("big", 2.9, -0.9, iris="#5a7a4a", fit=dict(side=(0, 1, 1), west=(0, -1, -1)), colour="olive"); [o.spot("blush", x * 4.7, -3.0, "#f58a74") for x in (-1, 1)]; o.spot("smile", 0.4, -4.4, "#a84840")
     return o, dict(face=ROSY, skin=SKIN, hair=GINGER, blue=BLUE, cream=CREAM, rose=ROSE, iron=IRON, stew=ramp("5a2a20 8a4426 b8642c d8883a eca850 f8c878 ffe6b0"), red=RED, moss=MOSS, wood=WOOD, boot=BOOT)
 
 
@@ -718,7 +726,7 @@ def frode(way="front", pose=None):
     tab = lambda p, n, a: np.where(np.mod(a * 11, 1) < 0.34, -1.1, 0.2)
     s.group(b, 1.2); s.bent((-6.6, 2.6, 14.8, 2.6), (0, -4.4, 17.0, 3.2), (6.6, 2.6, 14.8, 2.4), "cat", tex=tab, tone=0.3).egg((-7.6, 5.0, 14.2), (2.9, 2.7, 2.5), "cat", tone=0.5); [s.egg((-7.6 + x * 1.7, 4.4, 16.6), (0.9, 0.7, 1.3), "cat", tone=0.4) for x in (-1, 1)]; s.bent((6.6, 2.6, 14.6, 1.6), (8.6, 4.6, 11.0 + o.wave(0, 0.6), 1.3), (7.0 + o.wave(0.1, 2.2), 6.4, 8.0, 0.8), "cat", tex=tab, tone=0.2); s.egg((-7.6, 7.4, 13.4), (1.3, 0.9, 0.9), "cream", tone=0.8)
     skull(s, h_, (6.6, 6.4, 6.6), (2.2, 2.1, 1.7), -1.6, 1.2); s.group(h_, 0.8); [s.egg((x * 6.2, -0.6, -0.4), (2.0, 2.8, 2.8), "hair").egg((x * 7.6, 0.4, 0.2), (1.6, 1.9, 1.7), "hair", tone=0.3) for x in (-1, 1)]
-    tash(s, h_, (9.0, 4.6, -5.8), 2.2, tone=0.9); brows(s, h_, 2.6, tone=0.9, w=1.1); o.eyes("shut", 2.9, -0.2, lash="#5a3a40", painted=0, turned=True); [o.spot("blush", x * 4.8, -2.4, "#f59082") for x in (-1, 1)]
+    tash(s, h_, (9.0, 4.6, -5.8), 2.2, tone=0.9); brows(s, h_, 2.6, tone=0.9, w=1.1); o.eyes("shut", 2.9, -0.2, lash="#5a3a40", painted=0, turned=True, colour="grey", eye="round", up=0, tilt=1); [o.spot("blush", x * 4.8, -2.4, "#f59082") for x in (-1, 1)]
     o.at(b, (-8.8, 7.6, 14.6), "#3a2a2c"); o.at(b, (-6.4, 7.6, 14.6), "#3a2a2c")
     return o, dict(face=ROSY, skin=SKIN, hair=WHITE, teal=TEAL, leather=LEATHER, boot=BOOT, wood=WOOD, brass=BRASS, cat=ramp("6a3426 99502c c97838 eb9d4c f8bd6c fdd898 fff0cc"), cream=CREAM)
 
@@ -735,7 +743,7 @@ def freja(way="front", pose=None):
     skull(s, h_, (6.3, 6.0, 5.9), (1.2, 1.1, 0.9), -1.7, 0, 1.8)
     s.group(h_, 1.0); s.egg((0, -0.9, 1.2), (7.2, 6.7, 6.6), "cream", tone=0.3).egg((0, 6.8, -2.0), (5.8, 5.6, 5.8), "cream", op=CUT, k=0.6); s.group(n_, 2.0); [s.bent((x * 5.6, -1.4, 1.0, 2.4), (x * 7.0, -1.8, -6.0, 2.5), (x * 6.6, -1.6, -13.0, 1.8), "cream", tone=0.2 - 0.3 * (x > 0)) for x in (-1, 1)]; s.bent((0, -5.4, 2.0, 4.6), (0, -5.0, -6.0, 5.0), (0, -5.0, -14.0, 4.4), "cream", tone=0.1)
     s.group(h_, 0.3); s.ring((0, -0.4, 2.8), 7.0, 0.75, "gold", tone=0.8, pitch=-10, narrow=0.94); s.egg((0, 6.4, 4.0), (1.0, 0.8, 1.3), "glow", tone=1.0)
-    o.eyes("shine", 2.7, -0.4, iris="#6a4a3a", eye="glint"); [o.spot("dot", x * 3.0, 1.9, "#3a2226") for x in (-1, 1)]; o.spot("mouth", 0.4, -4.0, "#a04a44")
+    o.eyes("shine", 2.7, -0.4, iris="#6a4a3a", colour="brown"); [o.spot("dot", x * 3.0, 1.9, "#3a2226") for x in (-1, 1)]; o.spot("mouth", 0.4, -4.0, "#a04a44")
     return o, dict(face=BROWN, skin=BROWN, teal=TEAL, cream=CREAM, gold=BRASS, wood=WOOD, moss=MOSS, glow=ramp("5a7a9a 7ab0c8 a4dce0 c8f6ea e2fff2 f6fffa ffffff"))
 
 
@@ -753,7 +761,7 @@ def pernille(way="front", pose=None):
     skull(s, h_, (6.4, 6.1, 5.8), (1.0, 0.9, 0.8), -1.8, 0, 2.2); cap_of_hair(s, h_); [s.bent((x * 5.6, 0.2, 0.0, 2.0), (x * 6.6, 0.4, -4.4, 2.2), (x * 6.8, 1.8, -8.4, 0.8), "hair", tone=0.2) for x in (-1, 1)]
     straw = lambda p, n, a: np.where(np.mod(np.hypot(p[:, 0], p[:, 1]) * 0.62 + 40, 2.0) < 0.9, -0.6, 0.2)
     s.group(h_, 1.4); s.disc((0, -1.4, 4.2), 10.6, 0.8, "straw", hang=1.4, pitch=-10, roll=-6, tone=0.4, tex=straw).egg((0, -1.4, 5.6), (6.4, 6.0, 4.4), "straw", tone=0.5); s.group(h_, 0.3); s.ring((0, -1.3, 5.6), 6.4, 0.9, "moss", pitch=-10, tone=0.8); [s.egg((x, y, z), (1.6, 1.3, 1.5), c, tone=0.8) for x, y, z, c in ((-4.8, 3.6, 7.0, "rose"), (-2.4, 4.8, 7.6, "white"), (-6.2, 1.6, 6.8, "white"))]
-    o.eyes("big", 2.7, -0.8, iris="#7a5a3a", eye="glint"); [o.spot("blush", x * 4.4, -2.8, "#c86a56") for x in (-1, 1)]; o.spot("smile", 0.4, -3.8, "#8e3c34")
+    o.eyes("big", 2.7, -0.8, iris="#7a5a3a", colour="amber"); [o.spot("blush", x * 4.4, -2.8, "#c86a56") for x in (-1, 1)]; o.spot("smile", 0.4, -3.8, "#8e3c34")
     return o, dict(face=BROWN, skin=BROWN, hair=ramp("2a1a26 3f2730 5a3a3c 7a5248 9a6e58 bc9074 dcb898"), rose=ROSE, cream=CREAM, moss=MOSS, white=WHITE, red=RED, honey=MUSTARD, plum=PLUM, rust=RUST, boot=BOOT, straw=ramp("7a5232 a87c42 cfa455 ebc870 fae296 fff2be fffbe0"))
 
 
@@ -769,7 +777,7 @@ def yrsa(way="front", pose=None):
         sw = o.wave(0.1, 0.9); s.group(b, 0.2); [s.limb((x * 15.4, 0.6, 17.6, 0.35), (x * 15.2 + sw + d, 1.0, 9.6, 0.35), "boot", tone=2.0) for d in (-3.2, 3.2)]; s.group(b, 0.4); s.egg((x * 15.2 + sw, 1.0, 8.6), (4.6, 4.2, 2.8), "wood", tone=0.4).box((x * 15.2 + sw, 1.0, 12.4), (8, 8, 3.2), "wood", op=CUT, k=0.2, soft=0.2); s.group(b, 0.8); s.egg((x * 15.2 + sw, 1.0, 9.2), (4.0, 3.7, 1.4), c, tone=0.4).limb((x * 15.2 + sw, 1.0, 9.4, 2.4), (x * 15.2 + sw, 1.0, 12.4, 0.5), c, tone=0.5)
     skull(s, h_, (6.3, 6.0, 5.8), (1.1, 1.0, 0.9), -1.7, 0, 2.0); cap_of_hair(s, h_, r=(6.9, 6.4, 6.2)); fringe(s, h_, (-3.0, -0.6, 2.0))
     s.group(h_, 1.0); s.egg((0, -1.4, 2.0), (7.6, 7.0, 6.8), "rose", tone=0.2, tex=folds(5, 0.7, 6)).box((0, 7.4, -3.2), (12, 6.2, 6.6), "rose", op=CUT, k=0.6, soft=1.0); s.group(n_, 1.6); s.bent((3.6, -5.0, 0.0, 2.6), (6.6, -4.0, -6.0, 2.6), (7.8 + o.wave(0, 0.8), -2.0, -12.0, 1.2), "rose", tone=0.2); s.group(h_, 0.2); [s.egg((x, 6.0 - 0.10 * x * x, 3.6), (0.75, 0.6, 0.9), "honey", tone=1.6) for x in (-4.4, -2.2, 0, 2.2, 4.4)]
-    o.eyes("big", 2.7, -0.7, iris="#6a4a2a"); o.spot("mouth", 0.4, -3.9, "#a83c3c"); [o.spot("dot", 0.4, 2.0, "#d8483e")]
+    o.eyes("big", 2.7, -0.7, iris="#6a4a2a", colour="copper"); o.spot("mouth", 0.4, -3.9, "#a83c3c"); [o.spot("dot", 0.4, 2.0, "#d8483e")]
     return o, dict(face=TAN, skin=TAN, hair=COAL, plum=PLUM, honey=MUSTARD, teal=TEAL, wood=WOOD, boot=BOOT, rose=ROSE, spice=ramp("5b1b28 8a2a2a b83c2a da5a30 f0803c fba858 ffd08a"), saffron=ramp("7a3a1c a85a20 d8862a f6b03a ffd056 ffe886 fff6c0"))
 
 
@@ -790,7 +798,7 @@ def bo(way="front", pose=None):
         a, e = k * 2.39996, math.asin(1 - 2 * (k + 0.5) / 20); q = (7.0 * math.cos(e) * math.sin(a), 6.2 * math.cos(e) * math.cos(a) - 0.8, 6.2 * math.sin(e) + 1.6)
         if q[1] > 1.8 and q[2] < 2.6: continue
         s.egg(q, (2.3, 2.3, 2.1), "hair", tone=0.45 * (k % 3 - 1))
-    o.eyes("glasses", 2.7, -0.3, iris="#4a3a3c"); [o.spot("blush", x * 4.6, -3.0, "#f59a82") for x in (-1, 1)]; o.spot("mouth", 0.4, -4.2, "#b0564c")
+    o.eyes("glasses", 2.7, -0.3, iris="#4a3a3c", colour="grey"); [o.spot("blush", x * 4.6, -3.0, "#f59a82") for x in (-1, 1)]; o.spot("mouth", 0.4, -4.2, "#b0564c")
     return o, dict(face=SKIN, skin=SKIN, hair=CHESTNUT, honey=MUSTARD, leather=LEATHER, boot=BOOT, paper=ramp("8a6a4c b0905f d2b47e ead2a0 f6e6c0 fdf4dc fffdf2"), sky=ramp("5a6a88 7a90ac 9ab4c8 b8d0da d2e4e6 e8f4f0 fafffa"), blush=ramp("8a5a5c b07a72 d29c8a eabca2 f6d6be fdeada fff8f0"), red=RED, blue=BLUE, moss=MOSS, rust=RUST)
 
 
@@ -806,7 +814,7 @@ def torben(way="front", pose=None):
     skull(s, h_, (6.2, 6.0, 5.8), (1.6, 1.4, 1.2), -1.5, 0.9, 2.4); cap_of_hair(s, h_, r=(6.8, 6.4, 6.0), face=(5.7, 6.0, 5.8), low=-1.4)
     beard(s, n_, ((-4.8, -5.2, 1.7), (-3.0, -6.4, 1.8), (-1.0, -7.0, 1.9), (1.0, -7.0, 1.9), (3.0, -6.4, 1.8), (4.8, -5.2, 1.7)), root=4.0, belly=6.4, tip=0.75, tone=0.5, way=way); tash(s, h_, (6.6, 5.0, -1.6), 1.0, tone=1.0, y=7.2, way=way)
     s.group(h_, 0.8); s.turned((0, -0.6, 0), [(3.0, 5.8), (4.6, 5.8), (9.6, 4.8)], "red", tone=0.4); s.group(h_, 0.3); s.limb((0, -0.6, 9.8, 0.6), (4.4, 0.6, 9.6, 0.5), "gold", tone=1.0).limb((4.4, 0.6, 9.6, 0.5), (5.6 + o.wave(0, 0.8), 1.4, 5.6, 0.9), "gold", tone=1.0)
-    o.eyes("shine", 2.6, -0.2, painted=0, turned=True, fit=dict(side=(0, -1, 0), west=(0, 0, 1))); return o, dict(face=TAN, skin=TAN, hair=COAL, plum=PLUM, fur=ramp("4a2c2c 6e4538 976748 bf8f62 dcb482 f0d2a6 fdebcc"), gold=BRASS, red=RED, boot=BOOT)
+    o.eyes("shine", 2.6, -0.2, painted=0, turned=True, fit=dict(side=(0, -1, 0), west=(0, 0, 1)), colour="amber", eye="round", up=0, tilt=1); return o, dict(face=TAN, skin=TAN, hair=COAL, plum=PLUM, fur=ramp("4a2c2c 6e4538 976748 bf8f62 dcb482 f0d2a6 fdebcc"), gold=BRASS, red=RED, boot=BOOT)
 
 
 def odd(way="front", pose=None):
@@ -837,7 +845,7 @@ def jonas(way="front", pose=None):
         a = math.radians(-120 + 20 * k); s.egg((6.6 * math.sin(a), 2.4 + 6.4 * math.cos(a), 14.6 - 4.6 * max(0, math.cos(a))), (1.75, 1.6, 1.65), "wood", tone=0.8 - 0.6 * (k % 2))
     s.group(b, 0.6); [s.at(o.wrist(x)).egg((x * 1.3, 10.4, 7.6), (1.2, 1.2, 2.0), "skin", tone=0.6) for x in (-1, 1)]
     skull(s, h_, (6.9, 6.6, 6.4), (1.7, 1.6, 1.3), -1.5, 1.4, 2.6); s.group(h_, 0.5); [s.limb((x * 1.8, 6.4, 2.6, 0.45), (x * 4.2, 5.6, 2.7, 0.45), "brow") for x in (-1, 1)]
-    o.eyes("smile", 3.0, 0.0, lash="#2a1620", painted=1, up=0); o.spot("smile", 0.4, -4.4, "#5a2a2c"); return o, dict(face=ramp("3d2029 5d3433 7a4638 9c6248 bc855e d8a87c f0cda4"), skin=ramp("3d2029 5d3433 7a4638 9c6248 bc855e d8a87c f0cda4"), honey=MUSTARD, red=RED, wood=WOOD, brow=ramp("2a1620 2a1620 2e1a22 321c24 3a2228 42282c 4a2e30"))
+    o.eyes("smile", 3.0, 0.0, lash="#2a1620", painted=1, up=0, colour="brown"); o.spot("smile", 0.4, -4.4, "#5a2a2c"); return o, dict(face=ramp("3d2029 5d3433 7a4638 9c6248 bc855e d8a87c f0cda4"), skin=ramp("3d2029 5d3433 7a4638 9c6248 bc855e d8a87c f0cda4"), honey=MUSTARD, red=RED, wood=WOOD, brow=ramp("2a1620 2a1620 2e1a22 321c24 3a2228 42282c 4a2e30"))
 
 
 def ida(way="front", pose=None):
@@ -853,7 +861,7 @@ def ida(way="front", pose=None):
     s.group(h_, 0.25)
     for k in range(9): a = math.radians(-100 + 25 * k); s.egg((7.0 * math.sin(a), 6.0 * math.cos(a) - 0.6, 3.6 + 1.0 * math.cos(a)), (1.45, 1.25, 1.35), ("white", "rose", "moss")[k % 3], tone=0.8)
     s.group(b, 0.2); [s.egg((x, y, z), (1.1, 1.0, 1.1), c, tone=0.9) for x, y, z, c in ((-7.6, 2.8, 12.0, "white"), (7.8, 2.8, 8.6, "rose"), (-7.0, 3.0, 6.0, "honey"), (0, -11.4, 13.0, "white"), (-3.8, -10.8, 8.0, "rose"), (3.6, -10.8, 5.0, "honey"), (3.0, -10.8, 16.0, "rose"))]
-    o.eyes("big", 2.8, -1.0, iris="#5a7a8a", fit=dict(side=(0, 1, 0), west=(0, 0, -1))); [o.spot("blush", x * 4.5, -3.0, "#f58a80") for x in (-1, 1)]; o.spot("smile", 0.4, -4.0, "#b4504c")
+    o.eyes("big", 2.8, -1.0, iris="#5a7a8a", fit=dict(side=(0, 1, 0), west=(0, 0, -1)), colour="teal"); [o.spot("blush", x * 4.5, -3.0, "#f58a80") for x in (-1, 1)]; o.spot("smile", 0.4, -4.0, "#b4504c")
     return o, dict(face=SKIN, skin=SKIN, hair=ramp("3a1c26 5c2e2c 84492f ac6a3c cc8c4e e8b272 fcdca4"), rose=ROSE, white=WHITE, honey=MUSTARD, moss=MOSS)
 
 
@@ -868,7 +876,7 @@ def emil(way="front", pose=None):
     for x, c in ((-1, "leather"), (1, "rust")): f = o.grip(x); s.group(f, 0.3); s.box((x * 10.0, 2.2, 3.0), (3.0, 4.4, 2.9), c, soft=0.7, tone=0.5); [s.box((x * 10.0, 2.2 + y, 3.0), (3.15, 0.45, 3.05), "boot", soft=0.3, tone=0.8) for y in (-2.0, 2.0)]; s.limb((x * 9.6, 0.8, 6.4, 0.4), (x * 9.6, 3.6, 6.4, 0.4), "boot", tone=0.6)
     s.group(b, 0.4); s.box((0, -6.8, 10.0), (6.4, 2.8, 3.4), "moss", soft=0.7, tone=0.4); s.box((0.6, -6.8, 16.8), (5.0, 2.6, 2.8), "leather", soft=0.7, tone=0.8); [s.box((x, -7.0, 12.6), (0.5, 3.4, 6.6), "boot", soft=0.3, tone=0.8) for x in (-3.4, 3.4)]
     skull(s, h_, (6.4, 6.0, 5.8), (1.0, 1.0, 0.8), -1.7, 1.1, 2.2); cap_of_hair(s, h_, low=-1.4); s.group(h_, 0.8); s.bent((-4.6, 4.2, 5.0, 1.9), (0.4, 6.6, 7.2, 2.5), (6.4, 4.6, 7.0, 0.7), "hair", tone=0.6).bent((4.4, 4.2, 4.6, 1.6), (5.8, 4.0, 1.6, 1.4), (6.0, 3.0, -1.4, 0.4), "hair", tone=0.1)
-    o.eyes("big", 2.7, -0.9, iris="#5a7aa0", fit=dict(side=(0, -1, 0), west=(0, 0, 1))); [o.spot("blush", x * 4.5, -3.0, "#f58f80") for x in (-1, 1)]; o.spot("smile", 0.4, -4.0, "#b0564c")
+    o.eyes("big", 2.7, -0.9, iris="#5a7aa0", fit=dict(side=(0, -1, 0), west=(0, 0, 1)), colour="blue"); [o.spot("blush", x * 4.5, -3.0, "#f58f80") for x in (-1, 1)]; o.spot("smile", 0.4, -4.0, "#b0564c")
     return o, dict(face=SKIN, skin=SKIN, hair=BLOND, blue=BLUE, cream=CREAM, red=RED, leather=LEATHER, rust=RUST, moss=MOSS, boot=BOOT)
 
 
@@ -887,7 +895,7 @@ def lone(way="front", pose=None):
     s.group(b, 0.8); s.ring((0, 0.8, 15.0), 4.0, 1.8, "teal", tex=ribbed(1.4, 0.9), tone=0.6).bent((-2.6, 4.0, 14.6, 1.4), (-3.8 + o.wave(0, 0.4), 5.8, 11.8, 1.5), (-4.4 + o.wave(0.1, 1.0), 6.4, 8.6, 1.2), "teal", tex=rings(5, 0.9, 0.42), tone=0.6)
     skull(s, h_, (6.5, 6.1, 5.9), (0.9, 0.9, 0.8), -1.8, 0, 2.3); cap_of_hair(s, h_); [s.bent((x * 6.0, 0.4, 1.0, 1.8), (x * 6.9, 0.6, -2.4, 2.0), (x * 6.0, 2.2, -5.6, 0.9), "hair", tone=0.2) for x in (-1, 1)]; fringe(s, h_, (-3.8, -1.3, 1.2, 3.6), tone=0.3)
     s.group(h_, 1.2); s.egg((1.2, -1.2, 5.6), (9.4, 8.2, 3.0), "red", tone=0.2, roll=12); s.group(h_, 0.4); s.ring((0, -0.4, 4.2), 6.8, 0.8, "red", tone=-0.8, pitch=-6); s.limb((2.0, -1.6, 8.4, 0.6), (2.6, -1.8, 10.0, 0.5), "red", tone=0.6)
-    o.eyes("big", 2.8, -1.0, iris="#4a6a6a", fit=dict(west=(0, 0, 1))); o.spot("dot", -4.4, -2.6, "#4a7ac0"); o.spot("dot", 4.6, -2.4, "#e0903a"); o.spot("mouth", 0.4, -4.1, "#b4504c")
+    o.eyes("big", 2.8, -1.0, iris="#4a6a6a", fit=dict(west=(0, 0, 1)), colour="teal", near=7.0); o.spot("dot", -4.4, -2.6, "#4a7ac0"); o.spot("dot", 4.6, -2.4, "#e0903a"); o.spot("mouth", 0.4, -4.1, "#b4504c")
     return o, dict(face=SKIN, skin=SKIN, hair=COAL, cream=CREAM, canvas=WHITE, blue=BLUE, red=RED, honey=MUSTARD, moss=MOSS, rose=ROSE, teal=TEAL, wood=WOOD, boot=BOOT)
 
 
@@ -902,7 +910,7 @@ def asta(way="front", pose=None):
     s.group(b, 0.3); s.egg((0, 11.2, 13.4 + o.wave(0, 0.7)), (3.4, 3.2, 3.3), "ball", tone=1.4, tex=lambda p, n, a: 0.9 * np.sin(p[:, 0] * 1.5 + p[:, 2] * 1.1 + 6.28 * o.pose.beat)); s.ring((0, 10.8, 9.8), 2.2, 0.8, "gold", tone=0.8)
     skull(s, h_, (6.4, 6.1, 5.8), (1.2, 1.2, 1.0), -1.6, 0, 2.0); cap_of_hair(s, h_); [s.bent((x * 5.6, 0.2, 0.0, 2.2), (x * 7.4, 0.8, -5.0, 2.4), (x * 7.0, 2.6, -10.0, 0.8), "hair", tone=0.3, tex=rings(4, 0.6, 0.3)) for x in (-1, 1)]
     s.group(h_, 1.0); s.egg((0, -1.2, 2.0), (7.6, 6.9, 6.6), "plum", tone=0.0).box((0, 7.4, -3.4), (12, 6.0, 6.8), "plum", op=CUT, k=0.5, soft=1.0); s.group(h_, 0.2); s.ring((0, -0.4, 3.0), 7.1, 0.6, "gold", pitch=-8, tone=0.6); [s.egg((x, 6.6 - 0.11 * x * x, 2.2 + 0.03 * x * x), (0.85, 0.5, 1.0), "gold", tone=1.6) for x in (-5.0, -2.6, 0, 2.6, 5.0)]; [s.ring((x * 6.4, 2.4, -4.6), 1.6, 0.45, "gold", tone=1.6, pitch=-90) for x in (-1, 1)]
-    o.eyes("big", 2.8, -0.9, iris="#7a5aa0", fit=dict(side=(0, -1, 0), west=(0, 0, 1))); o.spot("mouth", 0.4, -3.9, "#b03440"); o.spot("dot", 2.0, -3.0, "#6a3a34")
+    o.eyes("big", 2.8, -0.9, iris="#7a5aa0", fit=dict(side=(0, -1, 0), west=(0, 0, 1)), colour="violet"); o.spot("mouth", 0.4, -3.9, "#b03440"); o.spot("dot", 2.0, -3.0, "#6a3a34")
     return o, dict(face=TAN, skin=TAN, hair=COAL, red=RED, plum=PLUM, gold=BRASS, ball=ramp("3a4a9a 5a78c8 80a8e6 a8d2f6 cdeefc eafcff ffffff"))
 
 
@@ -921,7 +929,7 @@ def kaj(way="front", pose=None):
     s.group(b, 0.3); s.limb((5.6, -6.6, 18.0, 0.9), (9.6, -5.0, 25.0 + 0.4 * w, 0.8), "brass", tone=0.6).limb((9.6, -5.0, 25.0 + 0.4 * w, 0.8), (6.0, 4.4, 29.4 + 0.6 * w, 0.7), "brass", tone=0.8).egg((9.6, -5.0, 25.0 + 0.4 * w), (1.4, 1.4, 1.4), "iron", tone=1.0); s.disc((6.0, 5.0, 28.4 + 0.6 * w), 2.8, 0.7, "copper", hang=1.0, tone=0.8).egg((6.0, 5.4, 26.6 + 0.6 * w), (1.8, 1.7, 1.7), "lamp", tone=2.0)
     skull(s, h_, (6.6, 6.2, 5.9), (1.7, 1.6, 1.3), -1.5, 1.1, 2.0); cap_of_hair(s, h_, low=-1.8)
     s.group(h_, 0.9); s.egg((0, -0.7, 2.4), (7.5, 6.9, 6.0), "leather", tone=0.6).box((0, 0, -4.2), (12, 12, 6.0), "leather", op=CUT, k=0.3, soft=0.4); s.group(h_, 0.5); [s.egg((x * 7.0, -0.2, -0.6), (1.4, 2.4, 3.0), "leather", tone=0.2) for x in (-1, 1)]; s.group(h_, 0.3); [s.egg((x * 2.9, 6.0, 4.4), (2.7, 1.6, 2.4), "brass", tone=0.6, pitch=-20, yaw=x * 16).egg((x * 3.05, 7.1, 4.7), (1.8, 1.1, 1.6), "red" if x < 0 else "glass", tone=0.9, pitch=-20, yaw=x * 16) for x in (-1, 1)]
-    tash(s, h_, (6.6, 5.0, -1.0), 1.3, tone=0.5, y=7.4, z=-3.2); o.eyes("shine", 2.8, -0.4, iris="#4a6a5a", painted=0, turned=True); o.spot("dot", -4.6, -2.4, "#6a4a44"); o.spot("dot", 4.8, -3.0, "#6a4a44")
+    tash(s, h_, (6.6, 5.0, -1.0), 1.3, tone=0.5, y=7.4, z=-3.2); o.eyes("shine", 2.8, -0.4, iris="#4a6a5a", painted=0, turned=True, colour="teal", eye="round", up=0, tilt=1); o.spot("dot", -4.6, -2.4, "#6a4a44"); o.spot("dot", 4.8, -3.0, "#6a4a44")
     return o, dict(face=SKIN, skin=SKIN, hair=CHESTNUT, cream=CREAM, leather=LEATHER, blue=BLUE, boot=BOOT, iron=IRON, wood=WOOD, brass=BRASS, red=RED, glass=GLASS, copper=ramp("4a1f30 78332f a94f34 d1733d ee9a50 fcc27a ffe6b4"), smoke=ramp("6a6478 847e90 a09aaa bab4c0 d2ced6 e6e4e8 f6f6f8"), lamp=ramp("c06a2a e08a34 f8b048 ffd060 ffe88c fff8c4 ffffee"))
 
 
@@ -952,7 +960,7 @@ def edda(way="front", pose=None):
     s.group(b, 0.6); s.ring((0, 0.6, 17.2), 3.8, 1.5, "cream", tex=ribbed(1.8, 1.1), tone=0.8); s.egg((0, 5.0, 15.6), (1.0, 0.8, 1.2), "red", tone=1.0)
     skull(s, h_, (6.4, 6.1, 5.8), (1.0, 1.0, 0.8), -1.7, 0.9, 1.8); cap_of_hair(s, h_, tex=grain(1.2, 0.6)); [s.bent((x * 0.4, 4.8, 5.4, 1.3), (x * 4.6, 5.6, 3.2, 1.5), (x * 6.7, 2.8, -1.8, 0.8), "hair", tone=0.3) for x in (-1, 1)]; s.egg((0, -3.6, 6.6), (4.2, 4.0, 3.8), "hair", tex=rings(3, 0.8, 0.4), tone=0.3)
     s.group(h_, 0.2); [s.limb((1.0 * math.sin(math.radians(a)), -3.4, 7.0, 0.35), (10.4 * math.sin(math.radians(a)), -3.6, 6.4 + 10.0 * math.cos(math.radians(a)), 0.3), "white", tone=0.6).limb((7.0 * math.sin(math.radians(a)), -3.6, 6.4 + 6.8 * math.cos(math.radians(a)), 1.0), (10.0 * math.sin(math.radians(a)), -3.6, 6.4 + 9.6 * math.cos(math.radians(a)), 0.5), c, tone=0.7) for a, c in ((-52, "red"), (-20, "white"), (16, "teal"), (50, "white"))]
-    o.eyes("glasses", 2.7, -0.2, iris="#4a3444"); [o.spot("blush", x * 4.6, -3.1, "#f59a88") for x in (-1, 1)]; o.spot("mouth", 0.4, -4.3, "#b0564c")
+    o.eyes("glasses", 2.7, -0.2, iris="#4a3444", colour="plum"); [o.spot("blush", x * 4.6, -3.1, "#f59a88") for x in (-1, 1)]; o.spot("mouth", 0.4, -4.3, "#b0564c")
     return o, dict(face=SKIN, skin=SKIN, hair=BLOND, navy=ramp("232650 2e3568 3d4c88 556aa6 7690c0 a2b8da d6e2f0"), cream=CREAM, boot=BOOT, paper=ramp("8a6a4c b0905f d2b47e ead2a0 f6e6c0 fdf4dc fffdf2"), white=WHITE, red=RED, teal=TEAL)
 
 
@@ -967,7 +975,7 @@ def osvald(way="front", pose=None):
     f = o.grip(1); s.group(f, 0.4); s.egg((9.6, 0.4, 26.2), (7.8, 6.6, 3.7), "cheese", tone=0.5, roll=-10).box((9.6, 0.4, 26.0), (12, 12, 3.1), "cheese", op=KEEP, k=0.4, soft=0.4, roll=-10); s.group(f, 0.2); [s.egg((x, y, z), (r, 0.9, r * 0.8), "hole", tone=0.0) for x, y, z, r in ((6.8, 6.6, 26.6, 1.2), (10.6, 6.6, 27.0, 0.9), (13.6, 5.2, 25.0, 1.1), (9.0, 6.8, 25.0, 0.7))]
     s.group(f, 0.4); m = o.wave(0, 0.5); s.egg((7.4, 0.0, 31.0), (2.4, 2.3, 1.9), "mouse", tone=0.4).egg((6.2, 1.8, 32.4 + m), (1.6, 1.6, 1.4), "mouse", tone=0.7); [s.egg((6.2 + x * 1.5, 1.2, 33.8 + m), (1.0, 0.6, 1.0), "rose", tone=0.8) for x in (-1, 1)]; o.at(f, (5.6, 3.2, 32.6 + m), "#2a1826"); o.at(f, (7.0, 3.2, 32.6 + m), "#2a1826")
     skull(s, h_, (6.9, 6.5, 6.0), (2.1, 1.9, 1.6), -1.4, 1.1, 3.2); s.group(h_, 0.9); s.egg((0, -0.9, 0.7), (7.4, 6.8, 6.2), "hair", tex=grain(1.1)).egg((0, 3.0, 5.6), (5.6, 7.4, 5.4), "hair", op=CUT, k=0.8).egg((0, 7.0, -4.0), (7.6, 6.8, 7.4), "hair", op=CUT, k=0.8); brows(s, h_, 2.6, tone=0.0); s.group(h_, 0.6); s.bent((-1.4, 1.0, 6.4, 0.7), (0.6, 2.4, 7.6, 0.8), (3.4, 2.6, 6.6, 0.3), "hair", tone=0.2)
-    o.eyes("smile", 3.0, 0.2, painted=1, up=0); [o.spot("blush", x * 4.8, -2.4, "#f4806c") for x in (-1, 1)]; o.spot("grin", 0.4, -4.2, "#a4443c")
+    o.eyes("smile", 3.0, 0.2, painted=1, up=0, colour="olive"); [o.spot("blush", x * 4.8, -2.4, "#f4806c") for x in (-1, 1)]; o.spot("grin", 0.4, -4.2, "#a4443c")
     return o, dict(face=ROSY, skin=SKIN, hair=CHESTNUT, cream=CREAM, red=RED, blue=BLUE, boot=BOOT, cheese=ramp("9a5a24 cc8628 f0b43a ffd458 ffe888 fff6bc ffffe6"), hole=ramp("8a4a20 a85c22 c47428 d88a30 e29a3c e8a648 eeb458"), mouse=STONEHAIR, rose=ROSE)
 
 
@@ -986,7 +994,7 @@ def mo(way="front", pose=None):
     for k in range(4):
         u = 2 * math.pi * (o.pose.beat + k / 4.0); o.bees = getattr(o, "bees", []) + [(12.0 * math.sin(u + k), 6.0 * math.cos(u + k) + 2.0, 26.0 - 5.0 * k + 2.4 * math.sin(2 * u + k))]
     for q in o.bees: s.group(b, 0.2); s.egg(q, (1.25, 0.9, 0.95), "honey", tone=1.4); s.egg((q[0], q[1], q[2] + 1.4), (0.9, 0.5, 0.6), "white", tone=1.0)
-    o.eyes("shine", 2.7, -0.4, iris="#5a3a2a", up=0, eye="glint"); [o.spot("dot", x * 3.0, 1.8, "#2e1a1e") for x in (-1, 1)]; o.spot("smile", 0.4, -4.2, "#7a3630")
+    o.eyes("shine", 2.7, -0.4, iris="#5a3a2a", up=0, colour="brown"); [o.spot("dot", x * 3.0, 1.8, "#2e1a1e") for x in (-1, 1)]; o.spot("smile", 0.4, -4.2, "#7a3630")
     return o, dict(face=ramp("3d2029 5d3433 7a4638 9c6248 bc855e d8a87c f0cda4"), cream=CREAM, honey=MUSTARD, boot=BOOT, iron=IRON, straw=ramp("7a5232 a87c42 cfa455 ebc870 fae296 fff2be fffbe0"), veil=ramp("8a7a78 a89a90 c6bca8 dcd4bc ece6d0 f8f4e4 fffff6"), white=WHITE, smoke=ramp("6a6478 847e90 a09aaa bab4c0 d2ced6 e6e4e8 f6f6f8"))
 
 
@@ -1003,7 +1011,7 @@ def viggo(way="front", pose=None):
     skull(s, h_, (6.4, 6.0, 5.8), (1.2, 1.1, 0.9), -1.7, 1.1, 2.1); cap_of_hair(s, h_, low=-1.8); fringe(s, h_, (-3.6, 3.4), tone=0.2)
     s.group(h_, 0.9); s.egg((0.4, -0.8, 5.4), (8.0, 7.2, 3.4), "blue", tone=0.4, roll=5); s.group(h_, 0.4); s.ring((0, -0.4, 3.4), 6.9, 1.0, "red", tone=0.6, pitch=-6); s.egg((0, 6.0, 3.0), (5.0, 3.4, 0.9), "boot", tone=0.6, pitch=16); s.egg((0, 6.6, 4.8), (1.2, 0.7, 1.3), "gold", tone=1.4)
     w = o.wave(0, 0.5); s.group(h_, 0.8); s.egg((0.8, -1.6, 10.6), (3.4, 3.6, 2.7), "dove", tone=0.4).egg((0.4, 1.2, 13.2 + w), (2.0, 2.0, 1.9), "dove", tone=0.8).limb((1.2, -4.6, 10.8, 1.6), (1.6, -7.8, 11.6, 0.8), "dove", tone=0.0); s.group(h_, 0.2); s.egg((0.4, 3.4, 12.8 + w), (0.6, 1.0, 0.5), "honey", tone=1.0); [o.at(h_, (0.4 + x * 1.3, 2.8, 13.8 + w), "#2a1826") for x in (-1, 1)]
-    o.eyes("big", 2.7, -0.8, iris="#4a7a9a"); [o.spot("blush", x * 4.5, -3.0, "#f58a78") for x in (-1, 1)]; o.spot("open", 0.4, -3.8, "#a8463e")
+    o.eyes("big", 2.7, -0.8, iris="#4a7a9a", colour="blue", eye="round"); [o.spot("blush", x * 4.5, -3.0, "#f58a78") for x in (-1, 1)]; o.spot("open", 0.4, -3.8, "#a8463e")
     return o, dict(face=SKIN, skin=SKIN, hair=BLOND, blue=BLUE, navy=NIGHT, red=RED, gold=BRASS, leather=LEATHER, boot=BOOT, paper=ramp("8a6a4c b0905f d2b47e ead2a0 f6e6c0 fdf4dc fffdf2"), dove=ramp("4a4e6e 6a7090 8e96b2 b0b8cc cdd4e0 e6eaf0 fafcff"), honey=MUSTARD)
 
 
@@ -1019,7 +1027,7 @@ def alma(way="front", pose=None):
     f = o.grip(-1); s.group(f, 0.2); s.limb((-9.6, 9.0, 8.6, 1.7), (-1.0, 9.4, 14.4, 1.7), "gold", tone=0.4).limb((-1.0, 9.4, 14.4, 2.0), (6.0, 8.0, 19.0, 2.1), "wood", tone=0.6).limb((6.0, 8.0, 19.0, 2.3), (11.4, 7.0, 22.6, 2.5), "gold", tone=0.6).egg((12.4, 7.2, 23.4), (1.7, 1.5, 1.9), "glass", tone=1.2, roll=30)
     skull(s, h_, (6.3, 6.0, 5.8), (0.9, 0.9, 0.7), -1.8, 0.9, 1.9); cap_of_hair(s, h_, tex=grain(1.2, 0.5)); [s.bent((x * 0.4, 4.8, 5.4, 1.3), (x * 4.6, 5.4, 3.0, 1.5), (x * 6.8, 2.4, -3.2, 0.9), "hair", tone=0.3) for x in (-1, 1)]; [s.egg((x * 5.0, -1.4, 6.2), (3.2, 3.0, 3.0), "hair", tex=rings(3, 0.8, 0.4), tone=0.4) for x in (-1, 1)]
     s.group(h_, 0.2); [s.limb((1.4, 5.6, 5.4, 0.8), (1.4 + 2.2 * math.sin(math.radians(a)), 5.7, 5.4 + 2.2 * math.cos(math.radians(a)), 0.3), "gold", tone=1.6) for a in range(0, 360, 72)]
-    o.eyes("big", 2.7, -0.9, iris="#6a6ab0", fit=dict(side=(0, 1, 0), west=(0, 0, -1))); [o.spot("blush", x * 4.5, -3.0, "#f09a96") for x in (-1, 1)]; o.spot("mouth", 0.4, -3.9, "#ac4a56")
+    o.eyes("big", 2.7, -0.9, iris="#6a6ab0", fit=dict(side=(0, 1, 0), west=(0, 0, -1)), colour="indigo"); [o.spot("blush", x * 4.5, -3.0, "#f09a96") for x in (-1, 1)]; o.spot("mouth", 0.4, -3.9, "#ac4a56")
     return o, dict(face=SKIN, skin=SKIN, hair=COAL, plum=PLUM, sky=ramp("232652 2c3166 394080 4a549c 6270b8 8896d0 b8c4ea"), gold=BRASS, wood=WOOD, glass=GLASS)
 
 
@@ -1035,7 +1043,7 @@ def theo(way="front", pose=None):
     skull(s, h_, (6.2, 5.9, 5.9), (1.4, 1.5, 1.1), -1.5, 1.0, 0); s.group(h_, 0.8); s.egg((0, -1.2, 1.4), (6.8, 6.0, 6.2), "hair", tex=rings(1, 0.0)).egg((0, 6.4, -1.6), (5.6, 5.4, 5.4), "hair", op=CUT, k=0.6).bent((-4.4, 3.6, 4.6, 1.7), (0, 5.4, 6.6, 2.0), (5.6, 3.6, 5.2, 0.9), "hair", tone=0.8).bent((0, -5.4, 2.0, 2.4), (0, -7.4, -2.0, 1.8), (0.6, -7.8, -6.4, 0.6), "hair")
     tash(s, h_, (6.0, 5.0, -1.4), 0.8, tone=-0.6, y=6.8, z=-3.2); s.group(h_, 0.4); s.egg((0, 6.0, -5.6), (0.9, 0.8, 1.2), "hair", tone=0.4)
     s.group(h_, 0.25); s.limb((-3.4, 7.2, -3.8, 0.35), (4.6, 7.4, -4.4, 0.35), "moss", tone=0.4); [s.egg((5.4 + x, 7.4 + y, -4.2 + z), (1.3, 1.0, 1.2), "rose", tone=c) for x, y, z, c in ((0, 0.4, 0, 0.8), (1.2, 0, 0.8, 0.0), (0.2, 0, 1.4, 0.4))]
-    o.eyes("shine", 2.6, -0.2, r=(6.2, 5.9, 5.9), fit=dict(side=(0, -1, 0), west=(0, 0, 1))); [o.spot("dot", x, 1.8, "#3a2c44") for x in (-3.8, -2.6, 2.6, 3.8)]
+    o.eyes("shine", 2.6, -0.2, r=(6.2, 5.9, 5.9), fit=dict(side=(0, -1, 0), west=(0, 0, 1)), colour="amber", eye="round"); [o.spot("dot", x, 1.8, "#3a2c44") for x in (-3.8, -2.6, 2.6, 3.8)]
     return o, dict(face=TAN, skin=TAN, hair=COAL, white=CREAM, plum=ramp("2a1f38 3a2a4c 503a64 6a5080 8a70a0 ae98c2 d6c8e4"), red=RED, boot=BOOT, moss=MOSS, rose=ramp("5b1438 8a1c3c bc2a3c e63e3e f85e4c ff8468 ffb494"))
 
 
@@ -1066,7 +1074,7 @@ def nanna(way="front", pose=None):
     s.group(b, 0.6); [s.at(o.wrist(x)).egg((x * 3.4, 9.6, 7.2), (1.7, 1.6, 1.5), "skin", tone=0.5) for x in (-1, 1)]
     skull(s, h_, (6.5, 6.1, 5.7), (1.7, 1.5, 1.2), -1.6, 0, 2.6); cap_of_hair(s, h_, r=(6.9, 6.4, 6.0), low=-1.6)
     s.group(h_, 1.0); s.egg((0, -1.2, 1.4), (7.8, 7.0, 7.0), "red", tone=0.1, tex=lambda p, n, a: np.where((np.mod(p[:, 0] + 40 + 2.1 * (np.floor((p[:, 2] + 40) / 2.6) % 2), 4.2) < 1.2) & (np.mod(p[:, 2] + 40, 2.6) < 1.2), 3.0, 0)).box((0, 7.6, -1.6), (5.9, 6.6, 5.6), "red", op=CUT, k=0.8, soft=2.4); s.group(n_, 0.6); [s.egg((x * 2.0, 6.0, -6.8), (2.1, 1.1, 1.3), "red", tone=0.6, roll=x * 24) for x in (-1, 1)]
-    o.eyes("smile", 2.8, -0.2, fit=dict(side=(0, 0, 1), west=(0, -1, 0))); [o.spot("blush", x * 4.6, -2.6, "#f58a7a") for x in (-1, 1)]; o.spot("smile", 0.4, -4.0, "#a84f4c")
+    o.eyes("smile", 2.8, -0.2, fit=dict(side=(0, 0, 1), west=(0, -1, 0)), colour="grey"); [o.spot("blush", x * 4.6, -2.6, "#f58a7a") for x in (-1, 1)]; o.spot("smile", 0.4, -4.0, "#a84f4c")
     return o, dict(face=ROSY, skin=SKIN, hair=WHITE, moss=MOSS, rose=ROSE, blue=BLUE, red=RED, white=WHITE, honey=ramp("8a3a20 b84f22 e0702a f58a30 ffa848 ffc878 ffe6b8"), wood=WOOD)
 
 
@@ -1081,7 +1089,7 @@ def eske(way="front", pose=None):
     s.group(b, 1.4); s.bent((-7.6, 3.6, 15.6, 2.4), (0, -4.6, 18.4, 3.9), (7.6, 3.0, 15.8, 2.6), "lamb", tex=curl, tone=0.4); s.group(b, 0.8); s.egg((-9.4, 5.4, 17.6), (2.7, 3.0, 2.6), "dark", tone=0.8).egg((-9.2, 3.8, 20.0), (2.6, 2.4, 1.7), "lamb", tone=0.9); [s.egg((-9.4 + x * 3.2, 4.4, 18.6), (1.7, 0.8, 0.9), "dark", tone=0.4, roll=x * 26) for x in (-1, 1)]; [s.limb((x, 5.6, 14.8, 1.2), (x * 0.9, 7.4, 11.6, 1.0), "lamb", tone=0.2) for x in (6.6, 8.6)]; o.at(b, (-10.6, 8.0, 18.2), "#2a1826"); o.at(b, (-8.0, 8.0, 18.2), "#2a1826")
     skull(s, h_, (6.3, 6.0, 5.8), (1.5, 1.4, 1.2), -1.5, 1.0, 1.8); cap_of_hair(s, h_, low=-1.8); [s.bent((x * 5.6, 0.4, 0.4, 1.7), (x * 6.6, 0.8, -3.0, 1.9), (x * 5.8, 2.6, -6.0, 0.8), "hair", tone=0.2) for x in (-1, 1)]
     s.group(h_, 1.4); s.disc((0, -1.0, 4.0), 11.0, 0.9, "hat", hang=2.6, pitch=-8, tone=0.2).egg((0, -1.0, 5.4), (6.2, 5.8, 4.6), "hat", tone=0.3).egg((0, 0.4, 10.6), (3.0, 4.4, 1.8), "hat", op=CUT, k=1.0); s.group(h_, 0.3); s.ring((0, -0.9, 5.2), 6.3, 0.8, "boot", pitch=-8, tone=0.8); s.limb((5.4, 2.6, 5.4, 0.5), (8.4, 1.4, 9.4, 0.5), "honey", tone=1.0)
-    o.eyes("shine", 2.7, -0.3, iris="#4a5a3a", fit=dict(side=(0, -1, 0), west=(0, 0, 1)), up=0, eye="glint"); o.spot("mouth", 0.4, -4.0, "#8e4438"); [o.spot("dot", x, z, "#7a4a3a") for x, z in ((-2.4, -4.4), (2.8, -4.4), (-3.4, -3.8), (3.8, -3.8))]
+    o.eyes("shine", 2.7, -0.3, iris="#4a5a3a", fit=dict(side=(0, -1, 0), west=(0, 0, 1)), up=0, colour="olive", near=7.0); o.spot("mouth", 0.4, -4.0, "#8e4438"); [o.spot("dot", x, z, "#7a4a3a") for x, z in ((-2.4, -4.4), (2.8, -4.4), (-3.4, -3.8), (3.8, -3.8))]
     return o, dict(face=TAN, skin=TAN, hair=CHESTNUT, felt=ramp("2e2a30 45403f 5f5a50 7e7764 a09a7e c2bd9e e4e0c6"), hat=ramp("3a2a30 543d3e 72564e 927264 b3947e d2b89e eedcc4"), boot=BOOT, wood=WOOD, lamb=CREAM, dark=ramp("4a2f34 6a4844 8c665a ae8872 c8a68c dec4aa f2e2cc"), honey=MUSTARD)
 
 

@@ -10,7 +10,7 @@ What each change added, newest first. Kept up to date with each change.
   rooms, the family's own room. `/go amberhollow`. Generation 160.
 - Forty-one people who live there or come by (decision 0141): the house, those who live near, travellers who take a bed for one to four days, and a stranger in the corner. They get up, eat, drink, play, bathe, talk with whom they like, dance when Ebbe
   plays, and go to bed; nothing of it is a list they run by.
-- How they look (decision 0142): the little folk, sculpted from rounds, so that everybody is the same person from every side and in every pose.
+- How they look (decision 0142): the little folk, sculpted from rounds, so that everybody is the same person from every side and in every pose, each with eyes in a colour of their own.
 - They talk among themselves, in lines over their heads and a voice without words; the house has a song of its own, and the same tune awake when Ebbe plays it (decision 0143).
 - The explorer is drawn anew in the same way, in every pose there is, and wears what they wear as part of it (decision 0144).
 - One sits down on any seat with E or a click on it, is asked and served, eats and drinks; talks with whoever is there, in a window with their portrait; and sleeps the night away in a rented bed (decision 0145).

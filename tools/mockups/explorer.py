@@ -119,6 +119,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(h_, 0.4); s.bent((0, -1.0, 8.4, 1.1), (0.4 + o.wave(0, 0.3), -1.2, 11.2, 0.9), (0.2 + o.wave(0, 0.6), -1.4, 13.0, 0.8), "sprig", tone=-0.8)
         for x, long, up, wide in ((1, 7.4, 3.6, 2.5), (-1, 5.0, 2.0, 1.9)): c = Frame(at=(0.2 + o.wave(0, 0.6), -1.4, 12.8), axes=turn(0, 0, x * (58 if x > 0 else 66) + o.wave(0.1, 5.0)), within=h_); s.group(c, 0.3); s.egg((0, 0.2, long * 0.56), (wide, 0.95, long * 0.56), "sprig", tone=0.9 if x > 0 else 0.5, tex=lambda p, n, a: np.where(np.abs(p[:, 0]) < 0.45, -0.9, 0))
     explorers_face(o)
+    if head in ("blossom", "hood"): o.up = 0                                                                                             # a hat hangs lower than hair: their eyes sit under it, not in its shade
     return o, DRESS
 
 

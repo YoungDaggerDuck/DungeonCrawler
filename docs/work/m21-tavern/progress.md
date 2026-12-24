@@ -41,7 +41,8 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 - 19:56 to 21:30 the owner on the faces: the far eye on the outermost pixel of the face, two pixels rather than three, "we are just focusing on eyes now!" (the lighter
   faces went back), "Start with just 1 character and many iterations I can choose from!!".
 - 21:34 sent: 36 kinds of eyes on the explorer, seven of them large. 21:50 sent: everybody before and after with the lead's favourite (13, the far eye a pixel up).
-  **His word is awaited**; `EYE` and `eyes()` in `little_folk.py` hold what he chooses, and the exports take five minutes.
+  22:29 he likes 13 (meant 32), 14, 22 and 25; 23:53, of the sheet of colours: "Love this image - particularly the first two! Let's try to apply across!"
+- 25 December, 00:00 sent: 22 and 25 on everybody, each with a colour of their own (decision 0142). In the game since. He guides the last looks in the tavern himself.
 
 ## Left for this milestone
 

@@ -146,13 +146,19 @@ public sealed partial class Scene
         }
     }
 
-    // One of them that has not been called out just now.
+    // One of them, any that has not been called out lately, else the one that was longest ago: so no two ever call the same at once.
     string One(string[] of)
     {
-        int from = talkChance.Below(of.Length);
+        int from = talkChance.Below(of.Length), longest = -1;
+        string best = of[from];
         for (int k = 0; k < of.Length; k++)
-            if (Array.IndexOf(criedLately, of[(from + k) % of.Length]) < 0) return of[(from + k) % of.Length];
-        return of[from];
+        {
+            string line = of[(from + k) % of.Length];
+            int ago = 0;
+            while (ago < criedLately.Length && criedLately[(cried - 1 - ago + 8 * criedLately.Length) % criedLately.Length] != line) ago++;
+            if (ago > longest) (longest, best) = (ago, line);
+        }
+        return best;
     }
 
     // Whether somebody is where a bubble over their head can be read: not so far up that it would be cut off.
@@ -179,7 +185,8 @@ public sealed partial class Scene
 
     void Cries(Folk who, string line)
     {
-        criedLately[cried++ % criedLately.Length] = line;
+        criedLately[cried] = line;
+        cried = (cried + 1) % criedLately.Length;
         talks.Add(new Talking { A = who, B = who, What = new TavernExchange(Folk.None, Folk.None, [line]), Since = placeNow, Cried = true });
     }
 }

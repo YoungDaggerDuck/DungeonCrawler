@@ -30,7 +30,7 @@ public static partial class TavernTalk
     public static readonly string[] Alarm = ["!Under the table!", "!Not again!", "!Mind the good mugs!", "!Run!", "!He got UP!", "!My soup!", "!Every folk for themselves!", "!Behind the bar!", "!Is that a BIRD?"];
 
     /// <summary>The feathers stand in the floor; he sits on it himself; he is ravens; one of them has been struck, and it was not him.</summary>
-    public static readonly string[] Feathers = ["!The feathers fly back! Move!", "!Get away from him!", "!Out of their way!"];
+    public static readonly string[] Feathers = ["!The feathers fly back! Move!", "!Get away from him!", "!Out of their way!", "!Mind your head!", "!Sideways! Sideways!"];
     public static readonly string[] Down = ["!Now!", "!NOW! Hit him!", "!Hit him with a chair!", "!He is down!"];
     public static readonly string[] Birds = ["!Look at the eyes!", "!One of them is him!", "!The one with the eyes!"];
     public static readonly string[] Wrong = ["Not that one.", "That was just a bird.", "Sorry, bird."];
