@@ -49,6 +49,36 @@ EMBLEM = [
 SIGN = dict(z="#ffe9a8", R="#c8463e", w="#fff2dc", M="#5c5268", L="#8a7f94", m="#3e3648", k="#241d2c", P="#f0a0a8", p="#c06c7c")
 
 
+OLDBARK = ramp("#33222a", "#4a3132", "#65443d", "#835c4b", "#a2785e", "#c09876", "#dfbf9a")
+CLUMPS = ((-2, 88, 0, 2), (-27, 76, 1, 4), (26, 77, 0, 1), (2, 72, 1, 3), (-38, 58, 0, 1), (38, 58, 2, 4), (-15, 58, 0, 4), (17, 56, 1, 2), (0, 46, 0, 3))                  # where each of the crowns lies in the great one: across, up, which colour, its seed
+
+
+def court_tree():
+    """The tree of the court, older than the house: a maple as broad as six tiles, its crown laid of the owner's own trees in amber and gold, clump over clump, on one stout trunk; a few boughs go up into its shade."""
+    J = SO.join; W, H, ox, oy = 150, 150, 75, 134; o = Sheet(W, H, ox, oy)
+    def skin(p):
+        x, y, z = p; d = SO.limbs(p, [(0, -11, -2, 9.4), (0.6, -11, 6, 7.4), (0.2, -11.4, 18, 6.6), (-0.6, -12, 30, 7.0)], 3.0)
+        for a, long, r in ((0.5, 15, 3.6), (1.5, 12, 3.4), (2.5, 15, 3.6), (3.5, 13, 3.0), (-0.6, 13, 3.0)): c, s_ = np.cos(a), np.sin(a); d = J(d, SO.limbs(p, [(4 * c, -11 + 3.2 * s_, 6.0, r), (0.6 * long * c, -11 + 0.5 * long * s_, 2.4, r * 0.8), (long * c, -11 + 0.8 * long * s_, 0.0, r * 0.45)], 1.4), 3.4)
+        for q in ([(-1, -12, 26, 5.6), (-12, -12, 36, 4.4), (-28, -13, 46, 3.0)], [(1, -12, 26, 5.6), (13, -12, 35, 4.2), (29, -13, 45, 3.0)], [(0, -13, 30, 5.0), (-3, -14, 46, 3.6), (4, -14, 60, 2.6)]): d = J(d, SO.limbs(p, q, 2.0), 4.0)
+        return d
+    def bark(x, y, z, n): a = np.arctan2(y + 11, x); g = field(a * 7 + 60, z * 0.16 + 40, 1.7, 5); return np.where(g > 0.66, 0.8, 0) - np.where(g < 0.33, 1.1, 0)
+    t = SO.seen(lambda x, y, z: skin((x, y, z)), 84, 40, 14, 66, OLDBARK, bark, base=1.0, close=1.3); a, c = np.nonzero(t.on); o.on[a - t.oy + oy, c - t.ox + ox] = True; o.rgb[a - t.oy + oy, c - t.ox + ox] = t.rgb[a, c]; b = o.on.copy(); leaf = np.zeros((H, W), bool); col = np.zeros((H, W, 3), F); sh = lambda m, dx, dy: np.roll(np.roll(m, dy, 0), dx, 1)
+    for x, up, kind, seed in CLUMPS:
+        q = autumn(kind, seed); green = (q.pal != 1) & q.on if hasattr(q, "pal") else q.on; ys, xs = np.nonzero(green); y0, x0, y1, x1 = ys.min(), xs.min(), ys.max() + 1, xs.max() + 1; m = np.zeros((H, W), bool); hh, ww = y1 - y0, x1 - x0; top, left = int(oy - up - hh / 2), int(ox + x - ww / 2); m[top:top + hh, left:left + ww] = green[y0:y1, x0:x1]; dark = np.zeros_like(m)
+        for d in range(1, 4): dark |= sh(m, 0, d) | sh(m, 1, d) | sh(m, -1, d)
+        e = dark & leaf & ~m; col[e] *= np.array([0.80, 0.66, 0.62]); z = np.zeros((H, W, 3), F); z[top:top + hh, left:left + ww] = q.rgb[y0:y1, x0:x1]; col[m] = z[m]; leaf |= m
+    import cv2
+    n, part = cv2.connectedComponents((~leaf).astype(np.uint8), connectivity=4)
+    for k in range(1, n):
+        m = part == k
+        if m.sum() < 50: ring = np.logical_or.reduce([sh(m, a_, b_) for a_, b_ in ((0, 1), (0, -1), (1, 0), (-1, 0))]) & leaf; col[m] = np.median(col[ring], 0) * np.array([0.66, 0.52, 0.52]); leaf |= m
+    Y_, X = np.mgrid[0:H, 0:W]; high = np.clip((oy - Y_ - 34) / 74.0, 0, 1); f = 0.80 + 0.24 * np.clip(high / 0.8, 0, 1) - 0.12 * np.clip((X - ox - 12) / 46.0, 0, 1); f = np.floor(f * 20 + 0.5) / 20; col *= np.stack([0.4 + 0.6 * f, f * 0.96 + 0.04 * high, f], -1); o.rgb[b & ~leaf & (Y_ < oy - 28)] *= 0.74; o.on |= leaf; o.rgb[leaf] = np.clip(col, 0, 255)[leaf]; o.leafy = leaf
+    o.cast = np.zeros((H, W), bool); o.cast[:] = ((X - ox - 8) / 47.0) ** 2 + ((Y_ - oy - 2) / 13.0) ** 2 + 0.16 * (field(X, Y_, 5, 3) - 0.5) < 1; o.glow = None; return o
+
+
+HUNG = ((-40, 42, 0), (-24, 33, 1), (22, 32, 2), (38, 41, 0), (6, 29, 1))                       # jars that hang under it: across, how far up, which
+
+
 def sign(sway=0.0):
     """The sign of the Sleepy Mole, that hangs from an arm of iron on a post of oak, with a lamp over it."""
     v = Vox(58, 12, 62, front=6); v.add(v.box(-22, -17, -4, 1, 0, 50), OAK, tone=0.0, tex=lambda x, y, z, top: 0.8 * (specks(np.floor(x).astype(int), np.floor(z / 5).astype(int), 4) - 0.5)); v.add(v.box(-23, -16, -5, 2, 0, 4), FIELD, tone=0.0, tex=stones); v.add(v.box(-23, -16, -5, 2, 49, 51.4), OAK, tone=0.7); v.add(v.tube([(-20, -1.5, 45), (18, -1.5, 45)], 1.2), IRON, tone=0.8, soft=0.4); v.add(v.tube([(-19, -1.5, 34), (-10, -1.5, 44.6)], 0.9), IRON, tone=0.5); a = np.linspace(0, 1.5 * np.pi, 12); v.add(v.tube([(20 + 2.2 * np.cos(q), -1.5, 46.4 + 2.2 * np.sin(q)) for q in a], 0.7), IRON, tone=0.9)
@@ -143,7 +173,7 @@ def barrel_table():
 
 def stall(kind="plants"):
     """A cart on two wheels, its awning up, laid out with what its owner sells."""
-    v = Vox(66, 48, 44); a = 25; C = dict(plants=(MOSSY, CREAM), lamps=(MUSTARD, INDIGO), cloth=(ROSE, CREAM), maps=(TEAL, CREAM), gems=(LACQUER, MUSTARD), odd=(INDIGO, LACQUER), herbs=(TEAL, CREAM))[kind]
+    v = Vox(66, 48, 44); a = 25; C = dict(plants=(MOSSY, CREAM), lamps=(MUSTARD, INDIGO), cloth=(ROSE, CREAM), maps=(TEAL, CREAM), gems=(LACQUER, MUSTARD), odd=(INDIGO, LACQUER), herbs=(TEAL, CREAM), none=(FIELD, CREAM))[kind]
     for x in (-a - 1, a + 1): v.add((np.hypot(v.Y + 9, v.Z - 7) < 7.6) & (np.abs(v.X - x) < 1.3) & ~((np.hypot(v.Y + 9, v.Z - 7) < 5.6) & (np.hypot(v.Y + 9, v.Z - 7) > 1.8) & (np.minimum(np.abs(v.Y + 9), np.abs(v.Z - 7)) > 0.9)), OAK, tone=0.3)
     v.add(v.box(-a, a, -20, 0, 6, 14), CEDAR, tone=-0.1, tex=wood("x", 4, 5, long=30)); v.add(v.box(-a - 1, a + 1, -21, 1, 13, 15), OAK, tone=0.6); v.add(v.box(-a + 1.4, a - 1.4, -19, -1.4, 14, 15.4), WALNUT, tone=-0.3)
     for x in (-a - 1, a + 1): v.add(v.box(x - 1.1, x + 1.1, -28, -26, 0, 33), OAK, tone=0.3)
@@ -163,6 +193,7 @@ def stall(kind="plants"):
     elif kind == "gems":
         v.add(v.box(-a + 3, a - 3, -17, -3, 15.4, 16.4), INDIGO, tone=-0.4, soft=0.4)
         for k in range(15): x, y = -a + 6 + 7.8 * (k % 5) + 2 * (k // 5 % 2), -14.6 + 4.6 * (k // 5); c = (TEAL, LACQUER, GLASS, AMBER, ROSE, PEWTER)[int(6 * h(k, 7))]; v.add((np.abs(v.X - x) / 2.1 + np.abs(v.Y - y) / 1.8 + np.abs(v.Z - 17.4) / 2.4 < 1), c, tone=1.2, tex=lambda X, Y, Z, top, x=x: np.where(X < x, 1.0, -0.4))
+    elif kind == "none": v.add(v.box(-a + 4, -a + 16, -15, -5, 15.4, 18.4), CREAM, soft=0.8, tone=-0.4, tex=lambda X, Y, Z, top: np.where(np.mod(Y + 60, 3) < 1, -0.8, 0))
     elif kind == "herbs":
         for k, x in enumerate(put): bottle(v, x, -14.6, 15.4, (GLASS, AMBER, ROSE, TEAL, LACQUER)[k], 7.6, 2.0, CREAM); jar(v, x, -5.4, 15.4, 2.8, 4.8, (CLAY, TEAL, CREAM, LEAF, ROSE)[k], label=True)
     else:
@@ -240,11 +271,12 @@ def trough():
     v = Vox(44, 16, 14); v.add(v.box(-17, 17, -10, 0, 1.6, 8), OAK, tone=0.0, tex=wood("x", 3, 6, long=30)); v.cut(v.box(-15.4, 15.4, -8.4, -1.6, 4, 9)); v.add(v.box(-15.4, 15.4, -8.4, -1.6, 3.6, 5.4), TEAL, tone=0.2, tex=lambda x, y, z, top: 1.6 * (field(x + 30, y * 2 + 30, 5, 3) > 0.62)); [v.add(v.box(x - 1.4, x + 1.4, -10.6, 0.8, 0, 6), OAK, tone=-0.4) for x in (-12, 12)]; return v.sheet()
 
 
-def stable(w=96):
+def stable(w=96, part=None):
     """The stable, open to the yard and from above: a wall of boards behind and at both ends, a rack of hay, straw on the floor, a halter on its nail."""
-    v = Vox(w + 8, 46, 30); a = w / 2; b = wood("y", 6, 4, long=40); v.add(v.box(-a, a, -42, -38.6, 0, 17), CEDAR, tone=-0.2, tex=lambda x, y, z, top: np.where(np.mod(x + 90, 6) < 1, -1.3, 0.5 * (specks(np.floor((x + 90) / 6).astype(int), 0 * np.floor(z).astype(int), 4) - 0.5))); v.add(v.box(-a - 1, a + 1, -43, -37.8, 17, 19.4), OAK, tone=0.6)
-    for x in (-a, a - 3): v.add(v.box(x, x + 3, -40, -2, 0, 12), CEDAR, tone=-0.1, tex=lambda X, Y, Z, top: np.where(np.mod(Z + 60, 5) < 1, -1.2, 0)); v.add(v.box(x - 0.8, x + 3.8, -40, -1, 12, 14), OAK, tone=0.6)
-    for x in (-a + 1.5, a - 1.5): v.add(v.box(x - 2.6, x + 2.6, -4.6, 0.6, 0, 20), OAK, tone=0.3)
+    v = Vox(w + 8, 46, 30); a = w / 2; b = wood("y", 6, 4, long=40); back = part != "front"; front = part != "back"; back and v.add(v.box(-a, a, -42, -38.6, 0, 17), CEDAR, tone=-0.2, tex=lambda x, y, z, top: np.where(np.mod(x + 90, 6) < 1, -1.3, 0.5 * (specks(np.floor((x + 90) / 6).astype(int), 0 * np.floor(z).astype(int), 4) - 0.5))); back and v.add(v.box(-a - 1, a + 1, -43, -37.8, 17, 19.4), OAK, tone=0.6)
+    for x in (-a, a - 3) if front else (): v.add(v.box(x, x + 3, -40, -2, 0, 12), CEDAR, tone=-0.1, tex=lambda X, Y, Z, top: np.where(np.mod(Z + 60, 5) < 1, -1.2, 0)); v.add(v.box(x - 0.8, x + 3.8, -40, -1, 12, 14), OAK, tone=0.6)
+    for x in (-a + 1.5, a - 1.5) if front else (): v.add(v.box(x - 2.6, x + 2.6, -4.6, 0.6, 0, 20), OAK, tone=0.3)
+    if not back: return v.sheet()
     v.add(v.box(-a + 10, -a + 40, -38, -33, 8, 10), OAK, tone=0.2); [v.add(v.tube([(x, -33.4, 6), (x, -36.6, 15)], 0.7), OAK, tone=0.5) for x in np.linspace(-a + 11, -a + 39, 8)]; v.add(v.ball(-a + 25, -35.6, 12.6, 14.6, 2.6, 4.2, 2.6), STRAW, soft=0.8, tone=0.2, tex=lambda x, y, z, top: 1.7 * (specks(np.floor(x).astype(int), np.floor((y - z) / 2).astype(int), 5) - 0.5)); v.add(v.tube([(a - 16, -37.8, 13), (a - 18, -37, 8), (a - 14, -37, 8), (a - 16, -37.8, 13)], 0.7), WALNUT, tone=1.2); return v.sheet()
 
 

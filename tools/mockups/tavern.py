@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from block import EAST, F, SOUTH, Vox, field, h, ramp, specks  # noqa: E402,F401
 from kit import Sheet, hexc  # noqa: E402
 import folk as K  # noqa: E402
+import folk_more  # noqa: E402,F401
 import taproom as P  # noqa: E402
 import tavern_yard as Y  # noqa: E402
 import garden as G  # noqa: E402
@@ -19,7 +20,8 @@ import greenery as N  # noqa: E402
 import teahouse as T  # noqa: E402
 import tearoom as R  # noqa: E402
 from taproom import AMBER, FIELD, OAK, stones  # noqa: E402
-from tearoom import CLAY, CREAM, HONEY, INDIGO, IRON, LACQUER, MUSTARD, PAPERLIT, ROSE, STONE, TEAL, WALNUT  # noqa: E402
+import tavern_rooms as M  # noqa: E402
+from tearoom import CEDAR, CLAY, CREAM, HONEY, INDIGO, IRON, LACQUER, MUSTARD, PAPERLIT, ROSE, STONE, TEAL, WALNUT  # noqa: E402
 
 LIME = ramp("#8d7a72", "#ab968a", "#c8b3a0", "#dfcbb2", "#efdfc6", "#faefd9", "#fffaec")                    # limewash, a little yellow with smoke
 OCHRE = ramp("#7a4c36", "#9c6843", "#bd8752", "#d6a467", "#e8bf83", "#f4d6a4", "#fdeccb")                   # the walls within
@@ -27,25 +29,28 @@ DARKOAK = ramp("#2f1f22", "#442c29", "#5d3d32", "#79523f", "#97694e", "#b48463",
 pick = T.pick
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# `#` wall, `W` a wall with a window; `h` the hall's boards, `f` flagstones, `k` the kitchen's tiles, `s` the snug, `g` a room to sleep in, `c` the passage; `D` a doorway
-PLAN = [
-    "#####WW##################WW###WW#WW##",
-    "#kkkkkkkk#hhhhhhhhhhhhhhhhh#cc#ggggg#",
-    "#kkkkkkkkDhhhhhhhhhffffhhhh#ccDggggg#",
-    "#kkkkkkkk#hhhhhhhhhhhhhhhhhDcc#ggggg#",
-    "#kkkkkkkk#hhhhhhhhhhhhhhhhh#cc#######",
-    "#kkkkkkkkDhhhhhhhhhhhhhhhhh#cc#ggggg#",
-    "#kkkkkkkk#hhhhhhhhhhhhhhhhh#ccDggggg#",
-    "##########hhhhhhhhhhhhhhhhh#cc#ggggg#",
-    "#ssssssss#hhhhhhhhhhhhhhhhh#cc#######",
-    "#ssssssss#hhhhhhhhhhhhhhhhh#cc#ggggg#",
-    "#ssssssssDhhhhhhhhhhhhhhhhhDccDggggg#",
-    "#ssssssss#hhhhhhhhhhhhhhhhh#cc#ggggg#",
-    "#ssssssss#hhhhhhhhhhhhhhhhh#cc#ggggg#",
-    "#ssssssss#hhhhhhhhhhhhhhhhh#cc#ggggg#",
-    "#ssssssss#hhhhhhhhfffhhhhhh#cc#ggggg#",
-    "##WW##WW###WW##WW#DDD#WW##WW#WW##WW##",
-]
+# `#` wall, `W` a wall with a window; `h` the hall's boards, `p` the games room's, `f` flagstones, `k` the kitchen's tiles, `s` the snug, `b` the brewhouse, `t` the bathhouse, `g` a room to sleep in, `c` the passage; `D` a doorway; `.` out of doors.
+ROOMS = dict(kitchen=(1, 1, 13, 7, "k"), snug=(1, 9, 13, 14, "s"), brew=(1, 16, 13, 22, "b"), hall=(15, 1, 31, 14, "h"), games=(33, 1, 41, 7, "p"), bath=(33, 9, 41, 14, "t"), family=(33, 16, 41, 21, "g"), nook=(33, 23, 41, 28, "g"), passage=(43, 1, 45, 28, "c"), good=(47, 1, 55, 6, "g"), twin=(47, 8, 55, 13, "g"), pair=(47, 15, 55, 20, "g"), long=(47, 22, 55, 28, "g"))
+DOORS = [(14, 2), (14, 5), (14, 11), (14, 19), (14, 20), (32, 5), (32, 6), (42, 4), (42, 11), (42, 18), (42, 25), (46, 3), (46, 10), (46, 17), (46, 25), (22, 15), (23, 15), (24, 15), (44, 29)]
+WINDOWS = [(5, 0), (6, 0), (28, 0), (36, 0), (37, 0), (44, 0), (50, 0), (51, 0), (3, 23), (4, 23), (8, 23), (9, 23), (16, 15), (17, 15), (19, 15), (20, 15), (26, 15), (27, 15), (29, 15), (30, 15), (35, 29), (36, 29), (39, 29), (40, 29), (49, 29), (50, 29), (53, 29), (54, 29)]
+
+
+def planned():
+    g = [["."] * 57 for _ in range(30)]
+    for x0, y0, x1, y1, c in ROOMS.values():
+        for y in range(y0 - 1, y1 + 2):
+            for x in range(x0 - 1, x1 + 2):
+                if g[y][x] == ".": g[y][x] = "#"
+    for x0, y0, x1, y1, c in ROOMS.values():
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1): g[y][x] = c
+    for x, y in DOORS: g[y][x] = "D"
+    for x, y in WINDOWS: assert g[y][x] == "#", (x, y); g[y][x] = "W"
+    for x, y in [(24, 2), (25, 2), (26, 2), (27, 2), (22, 14), (23, 14), (24, 14)]: g[y][x] = "f"
+    return ["".join(r) for r in g]
+
+
+PLAN = planned()
 
 
 # ------------------------------------------------------------------------------------------------------------ floors
@@ -69,8 +74,16 @@ def clay_tiles(X, Y):
     i, j = np.floor(X / 8).astype(int), np.floor(Y / 8).astype(int); a, b = np.mod(X, 8), np.mod(Y, 8); pale = (i + j) % 2 == 0; t = 3.6 + 0.8 * (specks(i, j, 5) - 0.5); t = np.where((a >= 7) | (b >= 7), 1.7, np.where((a < 1) | (b < 1), t + 0.7, t)); return np.where((pale & ~((a >= 7) | (b >= 7)))[..., None], pick(LIME, t - 0.9), pick(CLAY, t - 0.5))
 
 
-FLOORS = dict(h=boards, f=flags, k=clay_tiles, s=snug_boards, g=long_boards, c=long_boards, D=flags)
-SAME = ({"g", "c", "D"}, {"h", "D"}, {"s", "D"}, {"k", "D"}, {"f", "D"})
+def wet_tiles(X, Y):
+    """The bathhouse's: small tiles of slate, a pale line of them here and there, wet in places."""
+    i, j = np.floor(X / 8).astype(int), np.floor(Y / 8).astype(int); a, b = np.mod(X, 8), np.mod(Y, 8); t = 3.0 + 0.9 * (specks(i, j, 25) - 0.5) + 0.9 * (field(X, Y * 1.3, 11, 14) > 0.62) * ((a + b) % 7 < 2); pale = (j % 4 == 1) & (i % 2 == 0); t = np.where((a >= 7) | (b >= 7), 1.6, np.where((a < 1) | (b < 1), t + 0.6, t)); c = pick(M.SOAPY, t); q = pale & ~((a >= 7) | (b >= 7)); c[q] = pick(M.SOAPY, t + 1.4)[q]; return c
+
+
+def game_boards(X, Y): return boards(X, Y, OAK, 5, 40, 2.5, 31)
+
+
+FLOORS = dict(h=boards, p=game_boards, f=flags, k=clay_tiles, s=snug_boards, b=flags, t=wet_tiles, g=long_boards, c=long_boards, D=flags)
+FLAT = "hpfksbtgcD"
 
 
 # ------------------------------------------------------------------------------------------------------------ the house
@@ -81,22 +94,24 @@ def beam_top(gx, gy, n, e, s, w, i, j): return T.top_tone(gx, gy, n, e, s, w, i,
 class Tavern(T.House):
     def __init__(self, x=0, y=0, plan=None):
         self.x, self.y, self.plan = x, y, [r for r in (plan or PLAN)]; self.w, self.d = len(self.plan[0]), len(self.plan); assert all(len(r) == self.w for r in self.plan), [len(r) for r in self.plan]
-        g = lambda s: {(i, j) for j, r in enumerate(self.plan) for i, c in enumerate(r) if c in s}; self.walls, self.windows, self.floors, self.doors = g("#W"), g("W"), g("hfksgcD"), g("D")
+        g = lambda s: {(i, j) for j, r in enumerate(self.plan) for i, c in enumerate(r) if c in s}; self.walls, self.windows, self.floors, self.doors = g("#W"), g("W"), g(FLAT), g("D"); self.outer = {(i, j) for (i, j) in self.doors if any(self.at(i + a, j + b) == "." for a, b in ((0, 1), (1, 0), (-1, 0)))}
+
+    def at(self, i, j): return self.plan[j][i] if 0 <= i < self.w and 0 <= j < self.d else "."
 
     def lay(self, img, room=None):
         for (i, j) in sorted(self.floors):
             a, b = (self.x + i) * 16, (self.y + j) * 16; yy, xx = np.mgrid[b:b + 16, a:a + 16]; c = self.plan[j][i]
-            if c == "D": near = {self.plan[j + q][i + p] for p, q in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= j + q < self.d and 0 <= i + p < self.w}; c = "f" if j == self.d - 1 else "h"
+            if c == "D": c = "f" if (i, j) in self.outer else "h"
             q = FLOORS[c](xx, yy); img[b:b + 16, a:a + 16] = q
             for (di, dj, sl, fl) in ((1, 0, (slice(None), slice(13, 16)), 0), (0, 1, (slice(13, 16), slice(None)), 1)):                    # a strip of oak where one floor meets another
                 o = self.plan[j + dj][i + di] if j + dj < self.d and i + di < self.w else "."
-                if o in "hfksgc" and c in "hfksgc" and o != c: u = (yy if fl == 0 else xx)[sl]; k = (xx if fl == 0 else yy)[sl] % 16 - 13; img[b:b + 16, a:a + 16][sl] = pick(OAK, np.array([4.0, 3.2, 1.2])[k] - 1.2 * (u % 32 == 0))
+                if o in FLAT[:-1] and c in FLAT[:-1] and o != c: u = (yy if fl == 0 else xx)[sl]; k = (xx if fl == 0 else yy)[sl] % 16 - 13; img[b:b + 16, a:a + 16][sl] = pick(OAK, np.array([4.0, 3.2, 1.2])[k] - 1.2 * (u % 32 == 0))
             if room is not None: room[b:b + 16, a:a + 16] = True
         return img
 
     def build(self, lit=1.0):
         """The walls, all at once, so that one shades another; then taken apart by rows. Out of doors: a foot of field stones, limewash between posts of oak, a brace here and there, windows of small panes. Within: boards to the height of a chair, ochre over them."""
-        W, D = self.w * 16 + 8, self.d * 16; v = Vox(W, D, 24, front=2); X0 = -W / 2 + 4; has = lambda i, j: (i, j) in self.walls; indoor = lambda i, j: (i, j) in self.floors and not (self.plan[j][i] == "D" and j == self.d - 1)
+        W, D = self.w * 16 + 8, self.d * 16; v = Vox(W, D, 24, front=2); X0 = -W / 2 + 4; has = lambda i, j: (i, j) in self.walls; indoor = lambda i, j: (i, j) in self.floors and (i, j) not in self.outer
         for (i, j) in sorted(self.walls):
             x0, y1 = X0 + i * 16, -D + (j + 1) * 16; n, e, s, w = has(i, j - 1), has(i + 1, j), has(i, j + 1), has(i - 1, j); y0 = y1 - (16 if n else 8); q = v.window(x0 - 1, x0 + 17, y1 - 17, y1 + 2); inside = indoor(i, j + 1); win = (i, j) in self.windows; body = q.box(x0, x0 + 16, y0, y1, 0, 16)
             tt = lambda X, Y_, Z, top, x0=x0, y1=y1, n=n, e=e, s=s, w=w, i=i, j=j: np.where(top, beam_top(i * 16 + np.floor(X - x0), j * 16 + np.floor(Y_ - y1 + 8), n, e, s, w, np.floor(X - x0).astype(int), np.floor(Y_ - y1 + 16 - 8 + (0 if n else 0)).astype(int) % 16 if not s else np.floor(Y_ - y1 + 16).astype(int)), 0); q.add(body, OAK, tone=-0.5)
@@ -123,7 +138,7 @@ class Tavern(T.House):
         """The walls row by row, each with what shines in it, out of doors and within."""
         W = self.w * 16 + 8; s = v.sheet(places=True); ox, oy, D = s.ox, s.oy, self.d * 16; self.rows = []; self.cast = s.cast; base = (self.x * 16 - 4 + W // 2 - ox, (self.y + self.d) * 16 - oy); self.base = base; mid = (self.x + self.w // 2) * 16
         for j in range(self.d):
-            m = s.on & (s.place > -D + j * 16) & (s.place <= -D + (j + 1) * 16 + (1.5 if j == self.d - 1 else 0))
+            m = s.on & (s.place > -D + j * 16 + (1.5 if j else -9)) & (s.place <= -D + (j + 1) * 16 + 1.5)                                   # a wall's foot of stones stands out before it
             if not m.any(): continue
             ys, xs = np.nonzero(m); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; o = Sheet(x1 - x0, y1 - y0, mid - base[0] - x0, -base[1] - y0); o.on[:], o.rgb[:] = m[y0:y1, x0:x1], s.rgb[y0:y1, x0:x1]; g = gi = None
             if s.glow is not None and (s.glow.on & m).any():
@@ -139,70 +154,135 @@ class Tavern(T.House):
 def chair(way, tones, seed, x, y): return [(P.armchair(way, tones, seed, "back"), x, y, y - 6), (P.armchair(way, tones, seed, "arm"), x, y)]
 
 
-def standing():
-    return [(P.back_bar(), 216, 27), (P.bar(), 216, 63), (P.stool(), 172, 78), (P.stool(), 198, 78), (P.stool(), 224, 78), (P.stool(), 250, 78), (P.notice_board(), 296, 22), (P.slate(), 280, 52), (P.night_stand(), 422, 26),
-            (P.bench(), 208, 105), (P.long_table(64, 0), 208, 126), (P.bench(), 208, 141), (P.bench(), 208, 177), (P.long_table(64, 1), 208, 198), (P.bench(), 208, 213),
-            *chair("east", LACQUER, 1, 300, 107), (P.round_table("dice"), 326, 108), *chair("west", INDIGO, 2, 352, 107), (P.round_table("supper"), 316, 164), (P.stool(), 294, 160), (P.stool(), 338, 160), (P.stool(), 316, 143), (P.round_table("cards"), 396, 158), (P.stool(), 374, 154), (P.stool(), 418, 154), (P.stool(), 396, 137),
-            (P.lute_stand(), 414, 206), (P.stool(LACQUER), 392, 212), (R.barrel(), 420, 232), (P.coat_stand(), 278, 232),
-            (R.stove(), 34, 38), (P.hanging(40), 116, 22, 17), (R.kitchen(42), 82, 31), (P.cauldron_table(), 76, 82), (R.barrel(), 26, 108), (R.sack(0), 46, 108), (R.sack(1), 62, 109), (R.basket("orange"), 124, 106), (R.firewood(2), 126, 62),
-            (R.bookcase(32), 36, 138), (R.bookcase(32, 5), 72, 138), (P.dart_board(), 104, 134, 129), *chair("east", P.MOSSY, 1, 44, 187), (P.round_table("board"), 70, 188), *chair("west", LACQUER, 0, 96, 187), (R.desk(), 34, 228), (R.pot_plant(0), 130, 230), (P.candle_stand(), 133, 150),
-            (P.side_bed(INDIGO), 526, 42), (P.night_stand(), 566, 36), (P.side_bed(ROSE), 526, 106), (P.night_stand(), 566, 100), (P.side_bed(TEAL), 526, 170), (P.side_bed(MUSTARD), 526, 204), (P.side_bed(INDIGO), 526, 238), (R.chest(), 474, 26), (R.pot_plant(1), 456, 234)]
+def room(name): x, y, *_ = ROOMS[name]; return x * 16, y * 16
 
 
-def living(t=0.0): return [(P.fireplace(t), 344, 42), (P.mole(t * 0.25), 402, 66)]
+def beds():
+    """Who sleeps where: (which room, its picture with nobody in it, foot), in pixels from the house's corner; `sleeping(k, who)` with somebody."""
+    q = lambda name, make, x, y: (name, make, room(name)[0] + x, room(name)[1] + y); one = lambda c, sd: (lambda who=0: P.bed(c, who, 26, sd))
+    return [q("good", lambda who=0: M.four_poster(INDIGO, who), 104, 55), q("twin", one(TEAL, 5), 84, 46), q("twin", one(MUSTARD, 7), 126, 46), q("pair", lambda who=0: P.bed(ROSE, who, 42, 3), 108, 46), q("nook", one(TEAL, 11), 20, 46), q("nook", one(LACQUER, 12), 98, 46), q("long", one(INDIGO, 9), 24, 45), q("long", one(MUSTARD, 13), 60, 45), q("long", one(ROSE, 14), 96, 45), q("long", one(TEAL, 15), 130, 45),
+            q("family", one(P.MOSSY, 16), 20, 46), q("family", one(ROSE, 17), 58, 46), q("family", one(MUSTARD, 18), 96, 46)]
+
+
+# What only stands in the house: what it is called, its picture, its foot, its line if not its foot, and which ground it stops feet on, in pixels from its foot (from, to across; from, to down). None: one walks over it or behind it.
+def inside():
+    out = []; at = [0, 0]
+    def q(name, s, x, y, rect=None, line=None): out.append((name, s, at[0] + x, at[1] + y, at[1] + (y if line is None else line), rect))
+    def pair(L): out.extend((n, s, at[0] + x, at[1] + y, at[1] + l, r) for n, s, x, y, l, r in L)
+    stool = lambda x, y: q("Stool", P.stool(), x, y, (-6, 6, -9, 0)); stand = lambda x, y: q("Stand", P.night_stand(), x, y, (-7, 7, -10, 0)); seat = lambda x, y, way="back": q("Chair", M.chair(OAK, way), x, y, (-7, 7, -10, 0))
+    # the hall
+    at[:] = room("hall"); q("BackBar", P.back_bar(), 56, 11, (-56, 56, -14, 0)); q("Bar", P.bar(), 56, 47, (-56, 56, -15, 0)); q("Notices", P.notice_board(), 136, 6, (-16, 16, -6, 0)); q("Slate", P.slate(), 120, 36, (-8, 8, -4, 0)); stand(262, 10); [stool(x, 62) for x in (12, 38, 64, 90)]
+    for n in (0, 1): q("Bench", P.bench(), 48, 89 + 64 * n, (-32, 32, -9, 0)); q("LongTable", P.long_table(64, n, False), 48, 110 + 64 * n, (-32, 32, -14, 0)); q("Bench", P.bench(), 48, 125 + 64 * n, (-32, 32, -9, 0))
+    pair(side_chair("east", LACQUER, 1, 140, 91)); q("DiceTable", P.round_table("dice"), 166, 92, (-11, 11, -18, 0)); pair(side_chair("west", INDIGO, 2, 192, 91)); q("RoundTable", P.round_table("supper"), 156, 148, (-11, 11, -18, 0)); stool(134, 144); stool(178, 144); stool(156, 127); q("CardTable", P.round_table("cards"), 236, 134, (-11, 11, -18, 0)); stool(214, 130); stool(258, 130); stool(236, 113)
+    q("Piano", M.piano(), 246, 188, (-21, 21, -20, 0)); q("PianoStool", P.stool(LACQUER), 246, 205, (-6, 6, -9, 0)); q("BardStool", P.stool(LACQUER), 200, 208, (-6, 6, -9, 0)); q("Barrel", R.barrel(), 262, 220, (-8, 8, -10, 0)); q("Coats", P.coat_stand(), 104, 217, (-6, 6, -9, 0)); q("Candles", P.candle_stand(), 162, 220, (-5, 5, -5, 0))
+    # the kitchen
+    at[:] = room("kitchen"); q("KitchenTable", R.kitchen(42), 62, 15, (-21, 21, -14, 0)); q("Pantry", M.pantry(), 182, 11, (-22, 22, -10, 0)); q("Ham", M.ham(), 150, 4, None, -1); q("CookTable", P.cauldron_table(), 62, 67, (-28, 28, -16, 0)); q("Dresser", R.kitchen(42), 150, 70, (-21, 21, -14, 0)); q("Barrel", R.barrel(), 10, 108, (-8, 8, -10, 0)); q("Sack", R.sack(0), 30, 108, (-8, 8, -8, 0)); q("Sack", R.sack(1), 47, 109, (-8, 8, -8, 0)); q("Oranges", R.basket("orange"), 70, 107, (-8, 8, -8, 0)); q("Firewood", R.firewood(2), 118, 108, (-16, 16, -10, 0)); q("Barrel", R.barrel(), 196, 108, (-8, 8, -10, 0))
+    # the snug
+    at[:] = room("snug"); [q("Bookcase", R.bookcase(32, k), x, 11, (-16, 16, -9, 0)) for k, x in ((1, 20), (5, 54), (8, 88))]; q("Painting", M.painting(1), 120, 5, None, 1); q("Candles", P.candle_stand(), 176, 14, (-5, 5, -5, 0)); pair(side_chair("east", P.MOSSY, 1, 34, 71)); q("BoardTable", P.round_table("board"), 60, 72, (-11, 11, -18, 0)); pair(side_chair("west", LACQUER, 0, 86, 71)); q("Desk", R.desk(), 184, 93, (-16, 16, -13, 0)); q("Plant", R.pot_plant(0), 116, 92, (-6, 6, -9, 0)); q("FlowerTable", M.flower_table(0), 10, 92, (-8, 8, -11, 0)); q("ReadingChair", P.armchair("front", TEAL, 2), 146, 64, (-10, 10, -16, 0))
+    # the brewhouse
+    at[:] = room("brew"); q("Vat", M.vat(), 92, 40, (-18, 18, -28, 0)); q("Hops", M.hops(56), 92, 5, None, 0); q("Casks", M.casks(3, 2), 162, 30, (-32, 32, -24, 0)); q("Malt", M.malt(), 28, 106, (-19, 19, -15, 0)); q("Barrel", R.barrel(), 62, 108, (-8, 8, -10, 0)); q("Barrel", R.barrel(), 82, 106, (-8, 8, -10, 0)); q("CasksLow", M.casks(3), 162, 108, (-32, 32, -24, 0))
+    # the games room
+    at[:] = room("games"); q("Darts", P.dart_board(), 24, 6, None, 1); q("Cues", M.cue_rack(), 56, 5, None, 1); q("Trophies", M.trophies(), 104, 5, None, 1); q("Bagatelle", M.bagatelle(), 84, 72, (-32, 32, -28, 0)); q("ArmTable", Y.barrel_table(), 30, 102, (-8, 8, -10, 0)); stool(12, 100); stool(48, 100); q("Bench", P.bench(44), 104, 108, (-22, 22, -9, 0)); q("Plant", R.pot_plant(1), 138, 104, (-6, 6, -9, 0))
+    # the bathhouse
+    at[:] = room("bath"); q("Towels", M.towels(), 66, 8, (-15, 15, -6, 0)); q("Buckets", M.buckets(), 106, 12, (-14, 16, -9, 0)); q("Screen", R.screen(), 8, 0, None) if False else None; q("BathBench", P.bench(40), 122, 92, (-20, 20, -9, 0))
+    # the rooms to sleep in
+    at[:] = room("good"); q("Wardrobe", M.wardrobe(OAK, 0), 18, 14, (-14, 14, -13, 0)); stand(70, 12); stand(138, 12); q("Painting", M.painting(0), 48, 5, None, 1); q("WritingTable", M.writing_table(), 26, 86, (-19, 19, -14, 0)); seat(26, 70, "front"); q("ArmChair", P.armchair("front", BURG, 2), 124, 90, (-10, 10, -16, 0)); q("FlowerTable", M.flower_table(1), 96, 92, (-8, 8, -11, 0))
+    at[:] = room("twin"); q("Wardrobe", M.wardrobe(CEDAR, 1, low=True), 20, 14, (-14, 14, -13, 0)); q("Washstand", M.washstand(), 52, 12, (-12, 12, -10, 0)); stand(105, 12); q("WritingTable", M.writing_table(38, 1), 26, 90, (-19, 19, -14, 0)); seat(26, 74, "front"); q("Trunk", M.trunk(OAK, 1), 126, 92, (-12, 12, -10, 0)); q("Plant", R.pot_plant(0), 66, 92, (-6, 6, -9, 0))
+    at[:] = room("pair"); q("Wardrobe", M.wardrobe(OAK, 2, low=True), 20, 14, (-14, 14, -13, 0)); q("Painting", M.painting(2), 48, 5, None, 1); stand(74, 12); stand(140, 12); q("FlowerTable", M.flower_table(1), 10, 92, (-8, 8, -11, 0)); q("Settle", P.bench(44), 60, 92, (-22, 22, -9, 0)); q("ArmChair", P.armchair("front", P.MOSSY, 0), 126, 92, (-10, 10, -16, 0))
+    at[:] = room("nook"); q("Washstand", M.washstand(), 58, 12, (-12, 12, -10, 0)); q("Wardrobe", M.wardrobe(CEDAR, 2, low=True), 128, 14, (-14, 14, -13, 0)); q("WritingTable", M.writing_table(38, 2), 28, 90, (-19, 19, -14, 0)); seat(28, 74, "front"); q("Trunk", M.trunk(OAK, 3), 124, 92, (-12, 12, -10, 0)); q("Plant", R.pot_plant(1), 84, 92, (-6, 6, -9, 0))
+    at[:] = room("long"); [q("Trunk", M.trunk(OAK if k % 2 else CEDAR, k), x, 110, (-12, 12, -10, 0)) for k, x in enumerate((16, 46))]; q("RoundTable", P.round_table("supper"), 84, 104, (-11, 11, -18, 0)); stool(62, 100); stool(106, 100); q("Painting", M.painting(3), 42, 5, None, 1)
+    at[:] = room("family"); q("Wardrobe", M.wardrobe(OAK, 1, low=True), 128, 14, (-14, 14, -13, 0)); q("Painting", M.painting(4), 39, 5, None, 1); q("RoundTable", P.round_table("supper"), 46, 90, (-11, 11, -18, 0)); seat(26, 86); seat(66, 86); q("Books", R.bookcase(32, 9), 110, 92, (-16, 16, -9, 0))
+    # the passage
+    at[:] = room("passage"); q("Trunk", R.chest(), 12, 12, (-11, 11, -10, 0)); q("Plant", R.pot_plant(1), 40, 208, (-6, 6, -9, 0)); q("FlowerTable", M.flower_table(2), 40, 92, (-8, 8, -11, 0)); q("Candles", P.candle_stand(), 8, 316, (-5, 5, -5, 0)); q("Plant", R.pot_plant(0), 40, 440, (-6, 6, -9, 0)); q("Candles", P.candle_stand(), 8, 206, (-5, 5, -5, 0)); q("Candles", P.candle_stand(), 40, 320, (-5, 5, -5, 0)) if False else None
+    return out
+
+
+BURG = P.BURGUNDY
+
+
+def side_chair(way, tones, seed, x, y): return [("ChairBack", P.armchair(way, tones, seed, "back"), x, y, y - 6, (-9, 9, -15, 0)), ("ChairArm", P.armchair(way, tones, seed, "arm"), x, y, y, None)]
+
+
+def standing(): return [(s, x, y, line) for _, s, x, y, line, _ in inside()] + [(make(), x, y) for _, make, x, y in beds()] + [(P.lute_stand(), room("hall")[0] + 216, room("hall")[1] + 180)]
+
+
+def living(t=0.0):
+    """What burns, boils and breathes."""
+    q = lambda name, s, x, y: (s, room(name)[0] + x, room(name)[1] + y)
+    return [q("hall", P.fireplace(t), 184, 26), q("hall", P.mole(t * 0.25), 242, 50), q("kitchen", R.stove(t), 18, 22), q("kitchen", M.oven(t), 112, 28), q("brew", M.kettle(t), 34, 56), q("bath", M.bath_stove(t), 26, 30), q("bath", M.tub(t), 32, 84), q("bath", M.tub(t + 2.0), 82, 84), q("snug", M.iron_stove(t), 146, 20), q("long", M.iron_stove(t + 1, 24), 134, 102)]
 
 
 WHO = {w["name"]: w for w in K.FOLK}
 
 
 def people(t=0.0):
-    """An evening: who is where, and doing what. (name, x, y, what they do, line)"""
-    f = lambda name, x, y, line=None, **k: (K.figure(WHO[name], t=t, **k), x, y, line if line is not None else y)
-    return [f("Holger", 206, 45, pose="talk", mouth="talk"), f("Knud", 172, 77, 78.5, way="back", seat=6.0, pose="mug", looks="east"), f("Signe", 224, 77, 78.5, way="back", seat=6.0, pose="mug"),
-            f("Liv", 268, 100, way="front", pose="lift", step=0), f("Berit", 60, 60, pose="folded"),
-            f("Pernille", 186, 103, 105.5, seat=6.0, pose="mug", looks="east", mouth="laugh", eyes="glad"), f("Mikkel", 206, 103, 105.5, seat=6.0, pose="cheer", mouth="laugh"), f("Dagny", 228, 103, 105.5, seat=6.0, pose="drink"), f("Ulf", 194, 140, 141.5, way="back", seat=6.0, pose="mug"), f("Bo", 222, 140, 141.5, way="back", seat=6.0, looks="west"),
-            f("Ida", 192, 175, 177.5, seat=6.0, looks="east"), f("Emil", 212, 175, 177.5, seat=6.0, looks="west", pose="talk", mouth="talk"), f("Freja", 224, 212, 213.5, way="back", seat=6.0),
-            f("Gudrun", 303, 103, 103.5, way="east", seat=6.4, pose="point", mouth="laugh", eyes="glad"), f("Frode", 349, 103, 103.5, way="west", seat=6.4, pose="hips"),
-            f("Odd", 374, 153, 154.5, way="east", seat=6.0, pose=dict(hands=((0.6, 1.0, -6.4), (-1.4, 5.6, -2.0)), hold=(None, "cards"))), f("Torben", 418, 153, 154.5, way="west", seat=6.0, pose=dict(hands=((0.6, 1.0, -6.4), (-1.4, 5.6, -2.0)), hold=(None, "cards"))), f("Yrsa", 396, 135, 137.5, seat=6.0, pose=dict(hands=((-2.4, 5.0, -2.4), (-2.4, 5.0, -2.4)), hold=("cards", None))),
-            f("Ebbe", 392, 211, 212.5, seat=6.0, pose="strum", mouth="talk"), f("Lone", 352, 196, pose="clap", mouth="laugh", eyes="glad"), f("Jonas", 336, 216, pose="clap2", looks="east"),
-            f("Agnete", 47, 183, 183.5, way="east", seat=6.4, pose="talk", mouth="talk"), f("Villads", 93, 183, 183.5, way="west", seat=6.4, pose="hips"), f("Stranger", 316, 141, 143.5, seat=6.0)]
+    """An evening: who is where, and doing what."""
+    out = []
+    def f(place, name, x, y, line=None, **k): a, b = room(place); out.append((K.figure(WHO[name], t=t, **k), a + x, b + y, b + (line if line is not None else y)))
+    cards = lambda a: dict(hands=((0.6, 1.0, -6.4), (-1.4, 5.6, -2.0)), hold=(None, "cards"))
+    f("hall", "Holger", 46, 29, pose="talk", mouth="talk"); f("hall", "Knud", 12, 61, 62.5, way="back", seat=6.0, pose="mug", looks="east"); f("hall", "Yrsa", 64, 61, 62.5, way="back", seat=6.0, pose="mug"); f("hall", "Liv", 108, 84, pose="lift", step=0)
+    f("hall", "Bo", 26, 87, 89.5, seat=6.0, pose="mug", looks="east", mouth="laugh"); f("hall", "Jonas", 46, 87, 89.5, seat=6.0, pose="cheer", mouth="laugh", eyes="glad"); f("hall", "Dagny", 68, 87, 89.5, seat=6.0, pose="drink"); f("hall", "Ulf", 34, 124, 125.5, way="back", seat=6.0, pose="mug"); f("hall", "Signe", 62, 124, 125.5, way="back", seat=6.0, looks="west")
+    f("hall", "Ida", 32, 151, 153.5, seat=6.0, looks="east"); f("hall", "Emil", 52, 151, 153.5, seat=6.0, looks="west", pose="talk", mouth="talk"); f("hall", "Freja", 64, 188, 189.5, way="back", seat=6.0)
+    f("hall", "Gudrun", 143, 87, 87.5, way="east", seat=6.4, pose="point", mouth="laugh", eyes="glad"); f("hall", "Frode", 189, 87, 87.5, way="west", seat=6.4, pose="hips"); f("hall", "Stranger", 156, 125, 127.5, seat=6.0)
+    f("hall", "Odd", 214, 129, 130.5, way="east", seat=6.0, pose=cards(0)); f("hall", "Torben", 258, 129, 130.5, way="west", seat=6.0, pose=cards(0)); f("hall", "Asta", 236, 111, 113.5, seat=6.0, pose=dict(hands=((-2.4, 5.0, -2.4), (-2.4, 5.0, -2.4)), hold=("cards", None)))
+    f("hall", "Ebbe", 200, 207, 208.5, seat=6.0, pose="strum", mouth="talk"); f("hall", "Rosa", 144, 186, pose="arms", mouth="laugh", eyes="glad")
+    f("kitchen", "Berit", 44, 45, mouth="smile"); f("snug", "Agnete", 37, 67, 67.5, way="east", seat=6.4, pose="talk", mouth="talk"); f("snug", "Villads", 83, 67, 67.5, way="west", seat=6.4, pose="hips"); f("snug", "Edda", 184, 72, pose="point", eyes="open")
+    f("games", "Hjalmar", 13, 99, 100.5, way="east", seat=6.0, pose="point", mouth="laugh"); f("games", "Magnus", 47, 99, 100.5, way="west", seat=6.0, pose="hips"); f("games", "Viggo", 92, 88, way="back", looks="east"); f("games", "Theo", 128, 66, way="west", pose="folded"); f("brew", "Mo", 122, 60, pose="mug", looks="west")
+    bx, by = room("bath"); out.append((K.bather(WHO["Osvald"], eyes="shut", mouth="smile"), bx + 82, by + 68, by + 85)); f("passage", "Balder", 24, 180, way="back", step=0); f("pair", "Nanna", 44, 60, pose="stand", mouth="smile"); return out
 
 
-RUGS = (("runner", 22, 150, 460, 200), ("carpet", 96, 66, 326, 122), ("braided", 74, 50, 392, 222), ("braided", 104, 58, 70, 206))
-LAMPS = [(344, 40, 11.0, (1.20, 0.72, 0.40), 1.05), (216, 50, 5.6, (1.12, 0.80, 0.50), 0.55), (208, 122, 5.4, (1.12, 0.80, 0.50), 0.52), (208, 194, 5.4, (1.12, 0.80, 0.50), 0.52), (326, 100, 4.0, (1.12, 0.80, 0.50), 0.35), (396, 150, 4.6, (1.12, 0.80, 0.50), 0.45), (316, 158, 4.4, (1.12, 0.80, 0.50), 0.42), (404, 204, 5.4, (1.12, 0.78, 0.48), 0.5), (34, 44, 5.4, (1.18, 0.72, 0.42), 0.8), (84, 70, 5.0, (1.1, 0.8, 0.52), 0.5), (133, 142, 6.4, (1.14, 0.80, 0.50), 0.8), (40, 220, 4.4, (1.12, 0.80, 0.50), 0.45), (462, 60, 4.4, (1.12, 0.80, 0.50), 0.42), (462, 170, 4.4, (1.12, 0.80, 0.50), 0.42), (562, 32, 4.6, (1.12, 0.80, 0.50), 0.55), (562, 96, 4.6, (1.12, 0.80, 0.50), 0.55), (300, 262, 4.6, (1.18, 0.74, 0.42), 0.6)]
+BU, SP, NI, TO = P.BURGUNDY, P.SPRUCE, P.NIGHT, P.TOBACCO
+RUGS = [("hall", lambda: P.wool_rug(108, 62, BU), 166, 107), ("hall", lambda: P.hide(84, 56), 200, 222), ("snug", lambda: P.wool_rug(110, 58, TO, BU, seed=3), 60, 88), ("snug", lambda: P.wool_rug(50, 30, SP, seed=1), 146, 48), ("games", lambda: P.wool_rug(50, 28, NI, seed=2), 30, 111) if False else ("games", lambda: P.wool_rug(96, 48, SP, seed=4), 84, 84), ("bath", lambda: P.wool_rug(44, 24, NI, seed=5), 78, 44),
+        ("good", lambda: P.wool_rug(70, 44, BU, NI, seed=6), 100, 72), ("twin", lambda: P.wool_rug(60, 26, SP, seed=7), 104, 74), ("pair", lambda: P.wool_rug(66, 40, BU, seed=8), 106, 70), ("nook", lambda: P.wool_rug(52, 34, NI, seed=9), 72, 74), ("long", lambda: P.wool_rug(110, 28, TO, SP, seed=10), 74, 78), ("family", lambda: P.wool_rug(56, 34, TO, BU, seed=11), 46, 93),
+        ("passage", lambda: P.wool_rug(24, 120, BU, along="y"), 24, 136), ("passage", lambda: P.wool_rug(24, 120, BU, along="y", seed=2), 24, 270), ("passage", lambda: P.wool_rug(24, 120, BU, along="y", seed=4), 24, 404)]
+WARM, SOFT = (1.20, 0.72, 0.40), (1.12, 0.80, 0.50)
+LIGHTS = [("hall", 184, 24, 11.0, WARM, 1.05), ("hall", 56, 34, 5.6, SOFT, 0.55), ("hall", 48, 106, 5.4, SOFT, 0.52), ("hall", 48, 170, 5.4, SOFT, 0.52), ("hall", 166, 84, 4.0, SOFT, 0.35), ("hall", 236, 134, 4.6, SOFT, 0.45), ("hall", 156, 142, 4.4, SOFT, 0.42), ("hall", 246, 170, 5.0, SOFT, 0.55), ("hall", 162, 212, 6.0, SOFT, 0.75), ("kitchen", 18, 28, 5.4, WARM, 0.8), ("kitchen", 112, 30, 5.6, WARM, 0.75), ("kitchen", 66, 56, 4.4, SOFT, 0.35), ("snug", 176, 6, 6.2, SOFT, 0.7), ("snug", 146, 16, 5.0, WARM, 0.6), ("snug", 60, 60, 4.0, SOFT, 0.45), ("snug", 176, 82, 4.0, SOFT, 0.4),
+          ("brew", 34, 60, 6.6, WARM, 0.85), ("brew", 124, 60, 5.4, SOFT, 0.45), ("games", 84, 40, 5.6, SOFT, 0.6), ("games", 30, 92, 4.6, SOFT, 0.45), ("bath", 26, 36, 5.6, WARM, 0.75), ("bath", 100, 50, 5.4, SOFT, 0.5), ("good", 70, 14, 4.6, SOFT, 0.5), ("good", 138, 14, 4.4, SOFT, 0.45), ("good", 18, 72, 4.6, SOFT, 0.5), ("twin", 105, 14, 5.0, SOFT, 0.55), ("twin", 18, 76, 4.6, SOFT, 0.45), ("pair", 74, 14, 4.6, SOFT, 0.5), ("pair", 140, 14, 4.4, SOFT, 0.45), ("nook", 20, 76, 5.0, SOFT, 0.6), ("nook", 58, 30, 4.4, SOFT, 0.3), ("long", 134, 96, 5.4, WARM, 0.6), ("long", 84, 92, 4.6, SOFT, 0.45), ("family", 46, 78, 5.0, SOFT, 0.55),
+          ("passage", 24, 44, 5.0, SOFT, 0.5), ("passage", 24, 150, 5.0, SOFT, 0.5), ("passage", 24, 260, 5.0, SOFT, 0.5), ("passage", 24, 370, 5.0, SOFT, 0.5), ("hall", 120, 246, 5.0, WARM, 0.6)]
+LAMPS = [(room(n)[0] + x, room(n)[1] + y, r, c, a) for n, x, y, r, c, a in LIGHTS]
 
 
 # ------------------------------------------------------------------------------------------------------------ the hollow it stands in, in tiles
 
-WIDE, HIGH, HX, HY = 62, 42, 12, 4                                                                              # the hollow, and where in it the house stands
-ROAD = [(31, 19.5), (31, 23), (30, 27), (31.4, 31), (33.4, 35), (32.6, 41)]                                      # from the door to the way in
+WIDE, HIGH, HX, HY = 75, 52, 9, 5                                                                              # the hollow, and where in it the house stands
+TREE = (32.6, 29.2)                                                                                              # the old one in the court, with a bench round it
+ROAD = [(33.4, 29.5), (34.6, 33), (34.2, 37), (32.8, 41), (33.4, 46), (34.4, 51)]                                # from the court to the way in
 
 
 def hollow():
-    """The letters of the ground: rock all round, grass, darker grass here and there, the trodden earth of the road and of the square before the door."""
+    """The letters of the ground: rock all round, grass, the trodden earth of the road and of the court before the door."""
     g = [["k"] * WIDE for _ in range(HIGH)]; way = np.concatenate([np.linspace(a, b, 24) for a, b in zip(ROAD, ROAD[1:])])
     for y in range(HIGH):
         for x in range(WIDE):
-            u, v = (x + 0.5 - 30.6) / 29.4, (y + 0.5 - 20.4) / 18.6; a = np.arctan2(v, u); r = (abs(u) ** 2.9 + abs(v) ** 2.9) ** (1 / 2.9) - 0.035 * np.sin(3 * a + 0.8) - 0.03 * np.sin(5 * a + 2.0) - 0.03 * (h(x // 2, y // 2, 4) - 0.5)
-            if r < 1.0: g[y][x] = "*" if field(np.array([[x * 1.0]]), np.array([[y * 1.0]]), 2.6, 5)[0, 0] > 0.80 else "^"
-            if np.min(np.hypot(way[:, 0] - x - 0.5, way[:, 1] - y - 0.5)) < 1.55 and y > HY + 15: g[y][x] = "Z"
-            if HX + 11 <= x <= HX + 27 and HY + 16 <= y <= HY + 18 and not (y == HY + 18 and (x < HX + 14 or x > HX + 24)): g[y][x] = "Z"
-            if HX - 1 <= x <= HX + 37 and HY - 1 <= y <= HY + 16 and g[y][x] == "k": g[y][x] = "^"
+            u, v = (x + 0.5 - 37.4) / 36.0, (y + 0.5 - 25.4) / 23.6; a = np.arctan2(v, u); r = (abs(u) ** 3.6 + abs(v) ** 3.6) ** (1 / 3.6) - 0.022 * np.sin(3 * a + 0.8) - 0.022 * np.sin(5 * a + 2.0) - 0.022 * (h(x // 2, y // 2, 4) - 0.5)
+            if r < 1.0: g[y][x] = "^"
+            if np.min(np.hypot(way[:, 0] - x - 0.5, way[:, 1] - y - 0.5)) < 1.55: g[y][x] = "Z"
+            if HX + 15 <= x <= HX + 31 and HY + 16 <= y <= HY + 25 and not ((x - HX - 23) / 9.4) ** 2 + ((y - HY - 15) / 10.6) ** 2 > 1: g[y][x] = "Z"
+            if HX - 2 <= x <= HX + 58 and HY - 2 <= y <= HY + 24 and g[y][x] == "k": g[y][x] = "^"
     return ["".join(r) for r in g]
 
 
 def write_stage():
     """The hollow, for the game to paint (tests/Game/StageShots.cs, StagesInLayers)."""
-    m = hollow(); t = [["."] * WIDE for _ in range(HIGH)]; t[30][8] = "3"; open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stages", "tavern.layers"), "w").write("\n".join(m) + "\n\n" + "\n".join("".join(r) for r in t) + "\n"); print("\n".join(m))
+    m = hollow(); t = [["."] * WIDE for _ in range(HIGH)]; t[40][6] = "3"; open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "stages", "tavern.layers"), "w").write("\n".join(m) + "\n\n" + "\n".join("".join(r) for r in t) + "\n"); print("\n".join(m))
 
 
-TREES = [(15.4, 3.7, 0, 1), (22.0, 3.4, 2, 2), (29.4, 3.6, 1, 3), (37.0, 3.4, 0, 4), (45.0, 3.8, 2, 1), (8.6, 7.4, 1, 1), (6.0, 11.6, 0, 2), (8.8, 16.2, 2, 3), (4.4, 18.6, 1, 4), (7.0, 22.6, 0, 1), (3.4, 26.4, 2, 2), (5.6, 31.0, 1, 3), (9.6, 34.6, 0, 4), (12.0, 37.4, 2, 1), (21.0, 38.0, 1, 2), (26.6, 38.4, 0, 3),
-         (52.6, 6.6, 1, 2), (55.6, 11.0, 0, 1), (52.4, 14.8, 2, 4), (57.8, 16.8, 1, 3), (59.0, 22.0, 0, 2), (58.4, 29.0, 2, 3), (54.6, 35.0, 1, 1), (48.6, 37.0, 0, 4), (42.8, 38.2, 2, 2), (38.0, 38.6, 1, 4), (24.6, 32.0, 0, 1)]
-BUSHES = [("Bush", 10, 10.6, 9.6), ("Bush", 4, 10.4, 12.2), ("Fern", 3, 7.6, 13.4), ("DryGrass", 0, 5.6, 14.6), ("Bush", 11, 3.6, 21.6), ("Fern", 1, 5.2, 24.0), ("Bush", 5, 6.6, 28.4), ("DryGrass", 2, 4.6, 29.0), ("Bush", 10, 15.0, 37.8), ("Bush", 4, 17.6, 38.4), ("DryGrass", 1, 19.0, 37.0), ("Bush", 11, 24.0, 37.8), ("Fern", 3, 29.4, 37.6), ("Bush", 5, 35.6, 38.0), ("Bush", 10, 40.6, 36.6), ("DryGrass", 0, 45.6, 37.6), ("Bush", 4, 51.4, 36.4),
-          ("Bush", 11, 56.6, 33.0), ("Fern", 1, 59.4, 26.0), ("Bush", 10, 57.0, 19.8), ("DryGrass", 3, 54.0, 17.4), ("Bush", 5, 50.4, 9.6), ("Bush", 11, 53.8, 8.4), ("Fern", 3, 50.6, 12.6), ("DryGrass", 0, 27.4, 25.0), ("Bush", 10, 26.6, 30.6), ("Fern", 1, 35.4, 28.6), ("DryGrass", 2, 43.0, 29.6), ("Bush", 4, 44.4, 21.4)]
-POSTS = [(28.0, 23.2), (27.4, 30.0), (36.0, 34.8), (22.0, 22.2), (43.6, 26.2)]                                    # lamps on posts
-POLES = [(10.6, 23.8), (20.8, 23.6), (21.0, 29.2), (10.2, 29.4)]                                                  # and what the strings of lights hang from
-STRINGS = [((10.6, 23.8), (20.8, 23.6), 12, 0), ((10.2, 29.4), (21.0, 29.2), 13, 1), ((20.8, 23.6), (25.0, 20.6), 6, 2), ((10.6, 23.8), (10.2, 29.4), 7, 1)]
+def _rim():
+    """Trees along the rock, each kind and shape by its place; none where the house or the road is."""
+    out = []; k = 0
+    for q in np.linspace(0, 1, 47)[:-1]:
+        a = 2 * np.pi * q + 0.06; c, s_ = np.cos(a), np.sin(a); e = 3.6; f = (abs(c) ** e + abs(s_) ** e) ** (-1 / e); k += 1; r = 0.905 - 0.05 * h(k, 7); x, y = 37.4 + 36.0 * f * c * r, 26.4 + 23.4 * f * s_ * r
+        if abs(x - 34) < 3.4 and y > 44: continue
+        if HX - 1.4 < x < HX + 58.4 and HY - 0.4 < y < HY + 31: continue
+        out.append((round(x + 1.0 * (h(k, 1) - 0.5), 1), round(y + 1.0 * (h(k, 2) - 0.5), 1), (0, 1, 2, 0, 1, 2, 3)[int(7 * h(k, 3))], 1 + int(4 * h(k, 4))))
+    return out
+
+
+TREES = _rim() + [(6.6, 33.4, 1, 2), (12.4, 45.0, 2, 3), (22.4, 45.6, 0, 4)]
+BUSHES = [("Bush", 10, 4.4, 9.6), ("Fern", 3, 5.4, 18.0), ("DryGrass", 0, 4.6, 24.6), ("Bush", 11, 3.6, 29.2), ("Fern", 1, 5.2, 37.0), ("Bush", 5, 4.8, 43.0), ("DryGrass", 2, 17.4, 46.6), ("Bush", 10, 27.0, 47.4), ("Bush", 4, 30.6, 45.2), ("DryGrass", 1, 37.8, 46.0), ("Fern", 3, 46.6, 48.2), ("Bush", 11, 57.0, 48.4), ("Bush", 5, 64.4, 47.0), ("Bush", 10, 69.6, 44.0), ("DryGrass", 3, 70.4, 36.6), ("Fern", 1, 69.8, 30.0), ("Bush", 11, 69.4, 22.6), ("Bush", 4, 70.0, 14.2), ("DryGrass", 0, 68.8, 8.6), ("DryGrass", 0, 37.8, 35.4), ("Bush", 10, 26.4, 45.0), ("Fern", 1, 37.4, 40.4), ("DryGrass", 2, 45.6, 37.2)]
+POSTS = [(26.6, 23.2), (38.4, 23.2), (31.4, 34.6), (30.4, 41.8), (36.8, 46.8), (24.6, 36.6), (43.4, 38.4), (57.0, 42.2), (36.4, 32.2)]          # lamps on posts
+POLES = [(8.4, 31.4), (21.6, 31.2), (8.2, 41.4), (21.8, 41.2)]                                                    # and what the strings of lights hang from
+STRINGS = [((8.4, 31.4), (21.6, 31.2), 13, 0), ((8.2, 41.4), (21.8, 41.2), 14, 1), ((8.4, 31.4), (8.2, 41.4), 6, 1), ((21.6, 31.2), (21.8, 41.2), 6, 2), ((21.6, 31.2), (26.6, 23.2), 8, 0)]
 
 
 def pole(high=44):
@@ -216,36 +296,57 @@ def string(a, b, sag, seed):
     many = max(2, int(n / 23)); return s, [(int(round(np.interp(k, u, x))), int(round(np.interp(k, u, y))) + 1, (j + seed) % 3) for j, k in enumerate((np.arange(many) + 0.6) / (many + 0.2))]
 
 
-def yard(t=0.0):
-    """What stands before the house, by the foot of each, in pixels from the hollow's upper left corner."""
-    q = lambda s, x, y, *k: (s, int(round(x * 16)), int(round(y * 16)), *k); out = [q(Y.autumn(k, sd), x, y) for x, y, k, sd in TREES] + [q(N.of(k, i), x, y) for k, i, x, y in BUSHES] + [q(Y.lamp_post(), x, y) for x, y in POSTS] + [q(pole(), x, y) for x, y in POLES]
-    bottom = HY + 16
-    for i, bx in enumerate((3, 7, 12, 16, 23, 27, 30, 34)): out.append((Y.planter(26, i), (HX + bx) * 16, bottom * 16 + 5))
-    out += [q(Y.sign(np.sin(t) * 0.4), 36.4, 22.0), q(P.bench(44), 26.0, bottom + 0.9), q(P.bench(44), 41.0, bottom + 0.9), q(Y.pumpkin(0), 28.9, bottom + 0.8), q(Y.pumpkin(2), 33.5, bottom + 0.7), q(Y.pumpkin(1), 45.4, bottom + 0.8), q(Y.barrel_table(), 23.6, 25.2), q(Y.barrel_table(), 24.6, 28.2),
-            q(P.bench(76), 15.6, 25.6), q(Y.trestle(80), 15.6, 26.7), q(P.bench(76), 15.6, 27.7), q(Y.campfire(t), 16.4, 33.8), q(Y.log_seat(30, 1), 16.4, 31.5), q(Y.log_seat(30, 2), 16.4, 35.4), q(Y.stump(0), 13.6, 33.4), q(Y.stump(1), 19.2, 33.6), q(Y.stall("lamps"), 40.4, 25.5), q(Y.well(), 37.4, 31.4),
-            q(Y.stable(96), 50.0, 24.0), q(Y.donkey(t), 49.6, 23.5, 23.4 * 16), q(Y.trough(), 45.6, 24.4), q(Y.hay(), 54.8, 24.6), q(Y.hen("peck", 0), 48.4, 26.2), q(Y.hen("stand", 1, -1), 50.6, 26.8), q(Y.hen("stand", 2), 46.8, 27.8), q(Y.hen("peck", 1, -1), 53.0, 27.0), q(Y.scarecrow(), 51.6, 30.6),
-            q(R.firewood(3), 10.4, 18.8), q(G.block_and_axe(), 9.4, 20.8), q(Y.target(), 43.8, 34.6), q(Y.dummy(), 40.8, 35.4), q(R.barrel(), 44.4, bottom + 1.2), q(R.basket("orange"), 46.6, bottom + 1.0), q(Y.leaf_heap(0), 23.4, 33.4), q(Y.rake(), 25.0, 33.2), q(Y.leaf_heap(1), 6.8, 25.8), q(Y.wheelbarrow(), 47.4, 33.6)]
-    for k, (x, y) in enumerate(((49.0, 31.2), (50.0, 32.6), (53.2, 31.4), (54.6, 32.4), (48.4, 32.0), (52.0, 33.4), (55.6, 30.6), (53.8, 33.8), (50.6, 34.2))): out.append(q(Y.pumpkin(k), x, y))
+PATCH = ((59.4, 41.4), (60.6, 43.0), (63.2, 41.6), (64.8, 43.2), (58.2, 43.4), (62.2, 44.6), (66.0, 41.0), (59.8, 45.4), (64.0, 45.6), (66.4, 44.8))                     # pumpkins
+HENS = (("peck", 0, 1, 48.4, 43.2), ("stand", 1, -1, 51.6, 43.8), ("stand", 2, 1, 46.8, 44.4), ("peck", 1, -1, 54.0, 43.6))
+STALLS, CAMP, DONKEY, SIGN = [(28.4, 35.4), (38.2, 35.4)], (26.0, 41.0), (49.8, 40.0), (37.0, 22.4)
+TABLES = [(15.0, 34.6), (15.0, 39.6)]
+
+
+def outside():
+    """What only stands in the yard, as `inside` tells it, in pixels from the hollow's upper left corner."""
+    q = lambda name, s, x, y, rect=None, line=None: (name, s, int(round(x * 16)), int(round(y * 16)), int(round((y if line is None else line) * 16)), rect); b, w, e = HY + 16, HY + 24, HY + 30; far, near = M.tree_bench()
+    out = [*(("Planter", Y.planter(26, i), int((HX + bx) * 16), by * 16 + 5, by * 16 + 5, (-13, 13, -5, 0)) for i, (bx, by) in enumerate(((4, w), (9, w), (17, b), (20, b), (27, b), (30, b), (36, e), (40, e), (50, e), (54, e)))), *(q("Pole", pole(), x, y, (-3, 3, -6, 0)) for x, y in POLES)]
+    out += [q("TreeBench", far, TREE[0], TREE[1] + 0.6, (-26, 26, -34, 0), TREE[1] - 1.0), q("TreeBench", near, TREE[0], TREE[1] + 0.6), q("DoorBench", P.bench(44), 28.0, b + 0.9, (-22, 22, -9, 0)), q("Pumpkin", Y.pumpkin(0), 30.4, b + 0.8, (-7, 7, -8, 0)), q("Pumpkin", Y.pumpkin(2), 34.7, b + 0.7, (-8, 8, -7, 0)), q("BarrelTable", Y.barrel_table(), 39.4, 26.4, (-8, 8, -10, 0)), q("BarrelTable", Y.barrel_table(), 26.0, 27.4, (-8, 8, -10, 0)), q("PorchChair", M.porch_chair(), 39.0, b + 1.0, (-8, 8, -10, 0)), q("Barrel", R.barrel(), 25.0, 23.0, (-8, 8, -10, 0)), q("Barrel", R.barrel(), 25.1, 22.0, (-8, 8, -10, 0)), q("Malt", M.malt(1), 25.4, 26.0, (-19, 19, -13, 0)) if False else q("Cask", R.barrel(), 24.9, 26.4, (-8, 8, -10, 0))]
+    for x, y in TABLES: out += [q("YardBench", P.bench(76), x, y - 1.2, (-38, 38, -9, 0)), q("Trestle", Y.trestle(80), x, y, (-40, 40, -15, 0)), q("YardBench", P.bench(76), x, y + 1.1, (-38, 38, -9, 0))]
+    cx, cy = CAMP; out += [q("Log", Y.log_seat(30, 1), cx, cy - 2.2, (-15, 15, -9, 0)), q("Log", Y.log_seat(30, 2), cx, cy + 1.9, (-15, 15, -9, 0)), q("Stump", Y.stump(0), cx - 2.9, cy - 0.1, (-6, 6, -9, 0)), q("Stump", Y.stump(1), cx + 2.9, cy - 0.1, (-6, 6, -9, 0))]
+    out += [q("Well", Y.well(), 38.6, 30.4, (-14, 14, -20, 0)), q("StableBack", Y.stable(96, "back"), 50.0, 40.6, (-48, 48, -44, -36), 38.4), q("StableFront", Y.stable(96, "front"), 50.0, 40.6, None), q("Trough", Y.trough(), 45.8, 41.4, (-13, 13, -9, 0)), q("Hay", Y.hay(), 55.0, 41.0, (-12, 12, -13, 0)), q("Scarecrow", Y.scarecrow(), 61.6, 40.6, (-5, 5, -8, 0)), q("Target", Y.target(), 47.4, 46.0, (-8, 8, -9, 0)), q("Dummy", Y.dummy(), 43.8, 45.6, (-7, 7, -9, 0)), q("Barrow", Y.wheelbarrow(), 57.4, 45.4, (-13, 13, -12, 0)), q("Barrel", R.barrel(), 48.0, e + 0.9, (-8, 8, -10, 0)), q("Pumpkin", Y.pumpkin(1), 65.0, e + 0.8, (-6, 6, -7, 0)), q("DoorBench", P.bench(44), 60.6, e + 0.95, (-22, 22, -9, 0)),
+            q("Firewood", R.firewood(3), 6.0, 13.4, (-16, 16, -10, 0)), q("Firewood", R.firewood(3), 6.0, 15.2, (-16, 16, -10, 0)), q("Block", G.block_and_axe(), 5.0, 17.4, (-9, 9, -11, 0)), q("Cabbages", G.bed_of("cabbage"), 5.6, 21.6, (-24, 24, -28, 0)), q("Carrots", G.bed_of("carrot"), 5.4, 25.2, (-24, 24, -28, 0)), q("Barrel", R.barrel(), 7.4, 28.6, (-8, 8, -10, 0)), q("Leaves", Y.leaf_heap(0), 11.0, 46.4), q("Rake", Y.rake(), 13.4, 46.2), q("Leaves", Y.leaf_heap(1), 41.8, 43.2), q("Leaves", Y.leaf_heap(2), 66.0, 37.6),
+            *(q("Pumpkin", Y.pumpkin(k), x, y, (-7, 7, -8, 0) if k % 3 else (-8, 8, -9, 0)) for k, (x, y) in enumerate(PATCH))]
+    return out
+
+
+def cords():
+    """The strings of lights: (the cord, its line, [(x, y, which jar)])."""
+    out = []
     for a, b, sag, sd in STRINGS:
-        top = 41; A, B_ = (a[0] * 16, a[1] * 16 - top), (b[0] * 16, b[1] * 16 - top + (0 if b[1] > 21 else 20)); s, hang = string(A, B_, sag, sd); line = max(a[1], b[1]) * 16 + 1; s.cast = s.glow = None; out.append((s, 0, 0, line)); out += [(Y.glass_light(k), x, y, line + 1) for x, y, k in hang]
+        top = 41; A, B_ = (a[0] * 16, a[1] * 16 - top), (b[0] * 16, b[1] * 16 - top + (0 if b[1] > 21 else 20)); s, hang = string(A, B_, sag, sd); s.cast = s.glow = None; out.append((A, B_, sag, sd, s, int(max(a[1], b[1]) * 16 + 1), hang))
+    return out
+
+
+def yard(t=0.0):
+    """All that is seen before the house, by the foot of each, in pixels from the hollow's upper left corner."""
+    q = lambda s, x, y, *k: (s, int(round(x * 16)), int(round(y * 16)), *k); out = [(s, x, y, line) for _, s, x, y, line, _ in outside()] + [q(Y.autumn(k, sd), x, y) for x, y, k, sd in TREES] + [q(N.of(k, i), x, y) for k, i, x, y in BUSHES] + [q(Y.lamp_post(), x, y) for x, y in POSTS]
+    out += [q(Y.sign(np.sin(t) * 0.4), *SIGN), q(Y.campfire(t), *CAMP), q(Y.stall("lamps"), *STALLS[0]), q(Y.stall("plants"), *STALLS[1]), q(Y.donkey(t), *DONKEY, int((DONKEY[1] - 0.1) * 16)), q(Y.court_tree(), *TREE), *((Y.glass_light(k), int(TREE[0] * 16) + a, int(TREE[1] * 16) - up, int(TREE[1] * 16) + 2) for a, up, k in Y.HUNG), *(q(Y.hen(look, k, way), x, y) for look, k, way, x, y in HENS)]
+    for _, _, _, _, s, line, hang in cords(): out.append((s, 0, 0, line)); out += [(Y.glass_light(k), x, y, line + 1) for x, y, k in hang]
     return out
 
 
 def outdoors(t=0.0):
     """And who is out there of an evening, in tiles."""
     f = lambda name, x, y, line=None, **k: (K.figure(WHO[name], t=t, **k), int(round(x * 16)), int(round(y * 16)), int(round((line if line is not None else y) * 16)))
-    return [f("Nils", 47.6, 24.6, pose="hips", looks="east"), f("Rune", 16.4, 31.4, 31.55, seat=6.0, pose="mug"), f("Mikkel", 40.4, 23.9, pose="wave", mouth="smile"), f("Ida", 38.6, 28.2, way="back"), f("Emil", 40.0, 28.4, way="back", looks="west", mouth="talk")]
+    (ax, ay), (bx, by) = TABLES; return [f("Nils", 47.4, 41.0, pose="hips", looks="east"), f("Rune", CAMP[0] - 0.4, CAMP[1] - 2.25, CAMP[1] - 2.1, seat=6.0, pose="mug"), f("Eske", CAMP[0] + 0.7, CAMP[1] - 2.25, CAMP[1] - 2.1, seat=6.0, looks="west", mouth="talk"), f("Mikkel", STALLS[0][0], STALLS[0][1] - 1.6, pose="wave", mouth="smile"),
+        f("Birger", ax - 1.4, ay - 1.35, ay - 1.18, seat=6.0, pose="cheer", mouth="laugh"), f("Pernille", ax + 0.2, ay - 1.35, ay - 1.18, seat=6.0, eyes="glad", mouth="laugh"), f("Kaj", ax - 0.6, ay + 1.05, ay + 1.15, way="back", seat=6.0, looks="east"), f("Tilde", 21.0, 38.4, way="east", step=0, pose="arms", mouth="laugh"), f("Alma", 29.6, 31.6, way="east", pose="point"), f("Lone", 42.0, 43.6, way="west", pose="point")]
 
 
 LEAVES = [ramp("#8a3a1e", "#c25a26", "#e8842e", "#f6ae52"), ramp("#8f6420", "#c8902c", "#eeb740", "#fbdc7c"), ramp("#6b2524", "#9c3a2a", "#c4532e", "#e07a48"), ramp("#6e4a22", "#9a6c2e", "#c4923e", "#e0b860")]
 SHAPES = (((0, 0, 2), (1, 0, 3), (0, 1, 1), (1, 1, 1)), ((0, 0, 3), (1, 0, 2), (2, 0, 1)), ((1, 0, 3), (0, 1, 2), (1, 1, 2), (2, 1, 1)), ((0, 0, 3), (1, 1, 1)), ((0, 0, 2), (1, 0, 3), (2, 0, 1), (1, 1, 1), (2, 1, 0)), ((0, 0, 2), (1, 0, 3), (2, 0, 2), (0, 1, 1), (1, 1, 2), (2, 1, 1), (1, 2, 0)))
-WAYS = [[(27.0, 22.6), (24.4, 23.6), (21.6, 25.4), (19.6, 28.6), (18.0, 30.8)], [(34.6, 22.6), (37.0, 24.0), (39.6, 26.8), (43.0, 27.4), (46.6, 26.4), (49.6, 25.4)], [(39.6, 27.4), (38.6, 29.4)], [(43.4, 27.8), (45.0, 29.6), (47.2, 30.6)]]
+WAYS = [[(26.0, 28.6), (23.6, 30.4), (21.4, 32.6), (20.6, 36.4)], [(24.4, 30.4), (25.0, 33.6), (25.4, 37.0)], [(36.6, 33.8), (38.4, 37.0), (41.0, 38.0), (44.6, 38.6)], [(53.4, 36.2), (53.6, 38.4), (56.6, 39.6), (58.8, 40.4)], [(44.8, 38.8), (45.2, 40.0)]]
 
 
 def ground_():
     """The game's own ground, its grass turned a little gold; field stones before the door, stones to step on from it, and leaves that have come down."""
     from PIL import Image
-    load = lambda f: np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", "tavern", f + ".png")).convert("RGB")).astype(F)[8:]; g = load("ground"); grass = (g[..., 1] > g[..., 2] * 1.6) & (g[..., 1] > g[..., 0] * 0.92) & (g.mean(2) > 40); g[grass] = np.clip(g[grass] * np.array([1.16, 0.965, 0.84]), 0, 255); rock = np.array([[c == "k" for c in r] for r in hollow()]).repeat(16, 0).repeat(16, 1); square(g); paved(g); fallen(g, rock); return g, load("light"), rock
+    load = lambda f: np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", "tavern", f + ".png")).convert("RGB")).astype(F)[8:]; g = load("ground"); grass = (g[..., 1] > g[..., 2] * 1.6) & (g[..., 1] > g[..., 0] * 0.92) & (g.mean(2) > 40); g[grass] = np.clip(g[grass] * np.array([1.12, 0.90, 0.82]), 0, 255); rock = np.array([[c == "k" for c in r] for r in hollow()]).repeat(16, 0).repeat(16, 1); square(g); paved(g); fallen(g, rock); return g, load("light"), rock
 
 
 def paved(g):
@@ -263,13 +364,13 @@ def paved(g):
 def fallen(g, rock):
     """The leaves: thick under the trees, a few everywhere, each a leaf of three or four pixels with a light and a dark side; swept off the stones."""
     H_, W_ = g.shape[:2]; yy, xx = np.mgrid[0:H_, 0:W_]; near = np.zeros((H_, W_), F)
-    for x, y, k, sd in TREES + [(23.4, 33.2, 1, 0)]: r = np.hypot((xx - x * 16) / 40.0, (yy - y * 16 - 2) / 25.0); near = np.maximum(near, np.clip(1.25 - r, 0, 1))
-    drift = np.clip((field(xx, yy, 34, 7) - 0.46) * 3.2, 0, 1); road = np.zeros((H_, W_), bool); m = hollow(); Z = np.array([[c == "Z" for c in r] for r in m]).repeat(16, 0).repeat(16, 1); p = 0.03 + 0.72 * near ** 1.4 + 0.16 * drift; p[Z] *= 0.35; order = []
+    for x, y, k, sd in TREES + [(TREE[0] - 1.6, TREE[1] - 0.6, 0, 0), (TREE[0] + 2.0, TREE[1] + 0.4, 0, 0), (11.0, 46.2, 1, 0), (41.8, 43.0, 1, 0), (66.0, 37.4, 0, 0)]: r = np.hypot((xx - x * 16) / 40.0, (yy - y * 16 - 2) / 25.0); near = np.maximum(near, np.clip(1.25 - r, 0, 1))
+    within = {(i, j) for j, r in enumerate(PLAN) for i, c in enumerate(r) if c != "."}; drift = np.clip((field(xx, yy, 34, 7) - 0.46) * 3.2, 0, 1); road = np.zeros((H_, W_), bool); m = hollow(); Z = np.array([[c == "Z" for c in r] for r in m]).repeat(16, 0).repeat(16, 1); p = 0.03 + 0.72 * near ** 1.4 + 0.16 * drift; p[Z] *= 0.35; order = []
     for j in range(H_ // 3):
         for i in range(W_ // 3):
             x, y = 3 * i + int(3 * h(i, j, 51)), 3 * j + int(3 * h(i, j, 52))
             if y >= H_ - 3 or x >= W_ - 4 or rock[y, x] or rock[min(H_ - 1, y + 2), x]: continue
-            if HX * 16 - 2 < x < (HX + 37) * 16 + 2 and HY * 16 - 12 < y < (HY + 16) * 16 + 2: continue
+            if (x // 16 - HX, y // 16 - HY) in within or (x // 16 - HX, (y + 12) // 16 - HY) in within: continue
             if h(i, j, 53) < p[y, x]: order.append((y, x, i, j))
     for y, x, i, j in order:
         t = field(np.array([[x * 1.0]]), np.array([[y * 1.0]]), 22, 9)[0, 0] + 0.5 * (h(i, j, 54) - 0.5); c = LEAVES[0 if t < 0.44 else 1 if t < 0.62 else 2 if t < 0.72 else 3]; flip = h(i, j, 56) > 0.5
@@ -280,14 +381,15 @@ def fallen(g, rock):
 
 
 def square(g):
-    """Before the door the earth is laid with field stones, worn, thinning out where the road begins."""
-    y0, y1, x0, x1 = (HY + 16) * 16, (HY + 20) * 16, (HX + 9) * 16, (HX + 29) * 16; yy, xx = np.mgrid[y0:y1, x0:x1]; col = T.cobbles(xx, yy).astype(F); l = (col @ np.array([0.3, 0.59, 0.11]))[..., None]; col = col * 0.45 + l * np.array([1.02, 0.93, 0.84]) * 0.55; sz = 8.0; a, b = np.floor((xx + (np.floor(yy / sz) % 2) * sz / 2) / sz).astype(int), np.floor(yy / sz).astype(int); d = np.hypot((xx - 31.6 * 16) / 128.0, (yy - y0 + 4) / 50.0) + 0.34 * (specks(a, b, 71) - 0.5); m = (d < 1.0) & (l[..., 0] > 74); q = g[y0:y1, x0:x1]; low = np.roll(m, 1, 0) & ~m; q[low] *= 0.72; q[m] = (col * np.array([0.95, 0.93, 0.93]))[m]; g[y0:y1, x0:x1] = q
+    """Before the door the earth is laid with field stones, worn, thinning out where the road begins and towards the wings."""
+    y0, y1, x0, x1 = (HY + 16) * 16, (HY + 27) * 16, (HX + 15) * 16, (HX + 32) * 16; yy, xx = np.mgrid[y0:y1, x0:x1]; col = T.cobbles(xx, yy).astype(F); l = (col @ np.array([0.3, 0.59, 0.11]))[..., None]; col = col * 0.45 + l * np.array([1.02, 0.93, 0.84]) * 0.55; sz = 8.0; a, b = np.floor((xx + (np.floor(yy / sz) % 2) * sz / 2) / sz).astype(int), np.floor(yy / sz).astype(int); d = np.hypot((xx - (HX + 23.5) * 16) / 146.0, (yy - y0 - 20) / 146.0) + 0.24 * (specks(a, b, 71) - 0.5); bed = np.hypot(xx - TREE[0] * 16, (yy - TREE[1] * 16 + 6) / 0.76) < 25; m = (d < 1.0) & (l[..., 0] > 74) & ~bed; q = g[y0:y1, x0:x1]; low = np.roll(m, 1, 0) & ~m; q[low] *= 0.72; q[m] = (col * np.array([0.95, 0.93, 0.93]))[m]; g[y0:y1, x0:x1] = q
 
 
 def whole(dusk=0.0, t=0.4, who=None):
     """All of it in one picture."""
     g, light, rock = ground_(); H = Tavern(HX, HY); off = (HX * 16, HY * 16); things = [q for q in standing() + living(t) + (people(t) if who is None else who)] + [(q[0], q[1] - off[0], q[2] - off[1], *[(k - off[1]) for k in q[3:]]) for q in yard(t) + outdoors(t)]
-    lamps = LAMPS + [(x * 16 - off[0], y * 16 - off[1] + 2, 6.4, (1.16, 0.80, 0.46), 0.86) for x, y in POSTS] + [(16.4 * 16 - off[0], 33.4 * 16 - off[1], 8.0, (1.22, 0.72, 0.38), 1.0), (15.6 * 16 - off[0], 26.6 * 16 - off[1], 6.6, (1.16, 0.80, 0.48), 0.72), (40.4 * 16 - off[0], 25.6 * 16 - off[1], 5.0, (1.16, 0.82, 0.50), 0.8), (50 * 16 - off[0], 23.4 * 16 - off[1], 5.4, (1.12, 0.80, 0.50), 0.5), (31.5 * 16 - off[0], 21.0 * 16 - off[1], 7.4, (1.2, 0.76, 0.42), 0.95)] + [((HX + bx) * 16 - off[0], 20.8 * 16 - off[1], 3.6, (1.18, 0.78, 0.42), 0.55) for bx in (3, 7, 12, 16, 23, 27, 30, 34)]
+    at = lambda x, y, r, c, a: (x * 16 - off[0], y * 16 - off[1], r, c, a); GLOW = (1.14, 0.76, 0.48)
+    lamps = LAMPS + [at(x, y + 0.1, 6.4, GLOW, 0.86) for x, y in POSTS] + [at(CAMP[0], CAMP[1] - 0.4, 7.4, (1.20, 0.70, 0.42), 0.85)] + [at(x, y - 0.2, 6.6, GLOW, 0.72) for x, y in TABLES] + [at(x, y + 0.1, 5.0, GLOW, 0.8) for x, y in STALLS] + [at(50, 40, 5.4, SOFT, 0.5), at(33.0, 21.8, 7.4, (1.2, 0.76, 0.42), 0.95), at(39.4, 26, 3.6, GLOW, 0.4), at(26.0, 27, 3.6, GLOW, 0.4), at(TREE[0], TREE[1] + 0.4, 6.0, GLOW, 0.8)] + [at(HX + bx, by + 0.7, 3.6, GLOW, 0.55) for bx, by in ((4, HY + 24), (9, HY + 24), (17, HY + 16), (20, HY + 16), (27, HY + 16), (30, HY + 16), (36, HY + 30), (40, HY + 30), (50, HY + 30), (54, HY + 30))]
     return scene(H, things, g, lamps, dusk, rim=np.clip(light / 255 * 1.02, 0, 1.0))
 
 
@@ -317,24 +419,20 @@ def scene(H, things, img, lamps=(), dusk=0.0, room=(0.30, 0.25, 0.36), out_=(0.3
             a, b = np.nonzero(u.on); v_, w2 = a - u.oy + int(Y_), b - u.ox + int(X); ok = (v_ >= 0) & (v_ < h_) & (w2 >= 0) & (w2 < w_); a, b, v_, w2 = a[ok], b[ok], v_[ok], w2[ok]; fy = int(np.clip(line - 4, 0, h_ - 1))
             if Y_ == 0: l = np.where(solid[np.clip(v_ + 8, 0, h_ - 1), w2][:, None], wl[np.clip(v_ + 8, 0, h_ - 1), w2], light[np.clip(np.full(len(w2), int(line) + 6), 0, h_ - 1), w2])
             elif u.on.shape[1] > 40: l = light[np.full(len(w2), fy), w2]
-            else: l = light[fy, int(np.clip(X, 0, w_ - 1))]
+            else: l = np.maximum(light[fy, int(np.clip(X, 0, w_ - 1))], 0.94 * light[min(h_ - 1, fy + 14), int(np.clip(X, 0, w_ - 1))])
             out[v_, w2] = u.rgb[a, b] * (np.maximum(l, 0.75 + 0.3 * dusk) if k else l)
     return np.clip(out, 0, 255)
 
 
-def runner(w, d):
-    """A long narrow rug for the passage: red, a pale line down each side, lozenges down its middle."""
-    s = Sheet(w, d, w // 2, d); y, x = np.mgrid[0:d, 0:w]; u = np.abs(x - w / 2 + 0.5); v = np.mod(y + 5, 14) - 7; t = 3.0 + 0.4 * (specks(x // 2, y, 5) - 0.5); c = pick(LACQUER, t); q = u * 1.0 + np.abs(v + 0.5) * 0.9; c = np.where((q < 6.2)[..., None], pick(MUSTARD, t + 0.6), c); c = np.where((q < 4.2)[..., None], pick(TEAL, t), c); c = np.where((q < 1.8)[..., None], pick(CREAM, t + 1), c); c = np.where(((u > w / 2 - 2.6) & (u < w / 2 - 1.2))[..., None], pick(CREAM, t + 0.6), c); c = np.where((u > w / 2 - 1.2)[..., None], pick(LACQUER, t - 1.2), c); fr = (y < 2) | (y > d - 3); c = np.where(fr[..., None], pick(CREAM, t + 0.4), c); s.on[:] = ~(fr & (x % 2 == 1)); s.rgb[:] = c; return s
-
-
 def rugs(img, H):
-    for k, w, d, x, y in RUGS:
-        s = (runner if k == "runner" else getattr(R, k))(w, d); a, b = np.nonzero(s.on); v_, u_ = a - s.oy + H.y * 16 + y, b - s.ox + H.x * 16 + x; sh = (slice(H.y * 16 + y - d + 2, H.y * 16 + y + 2), slice(H.x * 16 + x - w // 2 + 1, H.x * 16 + x + w // 2 + 2)); img[sh] *= 0.84; img[v_, u_] = s.rgb[a, b]
+    """What lies on the floors: each a little thick, so that its near edge throws a line of shade."""
+    for place, make, x, y in RUGS:
+        s = make(); a, b = np.nonzero(s.on); X, Y_ = H.x * 16 + room(place)[0] + x, H.y * 16 + room(place)[1] + y; v_, u_ = a - s.oy + Y_, b - s.ox + X; img[v_ + 1, u_] *= 0.80; img[v_ + 1, u_ + 1] *= 0.92; img[v_, u_] = s.rgb[a, b]
 
 
 if __name__ == "__main__":
     from PIL import Image
     from blushgrove_stress import ground
     if sys.argv[1] == "stage": write_stage(); sys.exit()
-    if len(sys.argv) > 3: Image.fromarray(whole(dict(day=0.0, dusk=0.8, night=1.0)[sys.argv[2]]).astype(np.uint8)).resize((WIDE * 32, HIGH * 32), 0).save(sys.argv[1]); sys.exit()
+    if len(sys.argv) > 3: Image.fromarray(whole(dict(day=0.0, dusk=0.8, night=1.0)[sys.argv[2]]).astype(np.uint8)).resize((WIDE * 16 * (2 if len(sys.argv) < 5 else int(sys.argv[4])), HIGH * 16 * (2 if len(sys.argv) < 5 else int(sys.argv[4]))), 0).save(sys.argv[1]); sys.exit()
     out, when = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "dusk"; H = Tavern(1, 1); W_, H_ = (H.w + 2) * 16, (H.d + 4) * 16; g = np.asarray(ground(W_, H_)).astype(F).copy(); im = scene(H, standing() + living(0.4) + people(0.4), g, LAMPS, dict(day=0.0, dusk=0.85, night=1.0)[when]); Image.fromarray(im.astype(np.uint8)).resize((W_ * 3, H_ * 3), 0).save(out)

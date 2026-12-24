@@ -440,6 +440,11 @@ def figure(who, pose="stand", t=0.0, way="front", step=None, seat=False, looks=N
 FOLK = []
 
 
+def bather(who, t=0.0, looks=None, eyes="open", mouth=None):
+    """Somebody in the tub, up to the chest in hot water: what one sees of them, its foot where the water closes over them."""
+    b = {k: v for k, v in who["body"].items() if k in ("wide", "tall", "belly", "chest")}; bare = {**who, "cloth": who["skin"], "sleeve": who["skin"], "legs": who["skin"], "over": (), "body": b, "arm": dict(w=who["arm"]["w"])}; s = figure(bare, dict(hands=((3.0, 2.6, -2.4), (3.0, 2.6, -2.4))), t, looks=looks, eyes=eyes, mouth=mouth); cut = -int(round(9.4 + b.get("tall", 0) * 0.7)); o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy + cut); o.on[:], o.rgb[:] = s.on, s.rgb; o.on[s.oy + cut:] = False; o.cast = o.glow = None; return o
+
+
 def one(name, **k): k["name"] = name; k.setdefault("over", ()); k.setdefault("beat", 1.7 * len(FOLK)); FOLK.append(k); return k
 
 

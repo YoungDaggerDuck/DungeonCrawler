@@ -175,6 +175,7 @@ def long_table(w=64, seed=0, laid_=True):
             if (i + seed) % 3 == 1: plate(v, x + 1.4, -12.2, 11.6, int(4 * h(i, seed, 7)))
             elif (i + seed) % 3 == 0: mug(v, x - 3.4, -11.8, 11.6, True, -1)
         candle(v, -a + 18 + 10 * (seed % 2), -7.6, 11.6); bread(v, a - 20 - 8 * (seed % 2), -7.6, 11.6)
+    else: candle(v, -4 + 6 * (seed % 2), -7.6, 11.6); bread(v, 8 - 20 * (seed % 2), -7.4, 11.6)
     return v.sheet()
 
 
@@ -188,13 +189,13 @@ def round_table(what="dice"):
     """A small round table on one leg: a game on it, a candle, or two cups."""
     v = Vox(34, 26, 24); v.add(v.turned(0, -11, [(0, 6.0), (1.6, 5.2), (2.6, 1.8), (9, 1.6)]), OAK, soft=0.8, flat=True); v.add(v.cyl(0, -11, 12.4, 9, 11.4), HONEY, soft=0.5, flat=True, tone=0.05, tex=lambda x, y, z, top: np.where(top & (np.mod(y + 60, 4) < 1), -1.0, 0) + np.where(top & (np.hypot(x, (y + 11) / 0.8) > 11.2), 0.6, 0))
     if what == "dice":
-        candle(v, -6.6, -14.4, 11.4); mug(v, 7.4, -13.6, 11.4); mug(v, -7.0, -6.4, 11.4, True, -1); v.add(v.turned(3.4, -5.8, [(11.4, 1.8), (14.6, 2.1)]), RUSSETY, soft=0.6, flat=True)
+        candle(v, -1.0, -17.0, 11.4); v.add(v.turned(3.4, -5.8, [(11.4, 1.8), (14.6, 2.1)]), RUSSETY, soft=0.6, flat=True)
         for x, y in ((-0.8, -9.8), (1.4, -11.6), (-2.2, -12.4)): v.add(v.box(x - 0.9, x + 0.9, y - 0.8, y + 0.8, 11.4, 13.0), CREAM, tone=0.8, tex=lambda X, Y, Z, top, x=x, y=y: np.where(top & (np.hypot(X - x - 0.4, Y - y) < 0.6), -4, 0))
-    elif what == "supper": plate(v, -4.6, -7.4, 11.4, 1); plate(v, 5.2, -14.4, 11.4, 0); mug(v, 6.4, -7.0, 11.4); mug(v, -6.6, -13.8, 11.4, True, -1); candle(v, 0, -10.8, 11.4)
+    elif what == "supper": candle(v, 0, -10.8, 11.4)
     elif what == "cards":
-        candle(v, 0.4, -15.4, 11.4); mug(v, 8.0, -11.4, 11.4)
+        candle(v, 0.4, -15.4, 11.4)
         for k, (x, y) in enumerate(((-5, -8), (-2.6, -10), (0.6, -7.4), (3.4, -10.4), (-6.0, -12.4))): v.add(v.box(x - 1.3, x + 1.3, y - 1.6, y + 1.6, 11.4, 12.0), CREAM, tone=0.8, tex=lambda X, Y, Z, top, x=x, y=y, k=k: np.where(np.hypot(X - x, Y - y) < 0.8, -3.0 if k % 2 else -2.2, 0))
-    elif what == "board": v.add(v.box(-6.4, 6.4, -16, -6, 11.4, 12.8), WALNUT, tone=0.6, tex=lambda x, y, z, top: np.where(top & (np.abs(x) < 5.4) & (np.abs(y + 11) < 4.2), np.where((np.floor((x + 60) / 1.8) + np.floor((y + 60) / 1.4)) % 2 == 0, 2.6, -0.8), 0)); [v.add(v.turned(x, y, [(12.8, 0.9), (15.0, 0.5)]), c, tone=0.6, soft=0.3) for x, y, c in ((-4, -13.6, CREAM), (-1, -12.4, CREAM), (2.6, -14, CREAM), (-2.8, -8.6, LACQUER), (0.8, -9.6, LACQUER), (4, -8.0, LACQUER))]; mug(v, 9.2, -9, 11.4)
+    elif what == "board": v.add(v.box(-6.4, 6.4, -16, -6, 11.4, 12.8), WALNUT, tone=0.6, tex=lambda x, y, z, top: np.where(top & (np.abs(x) < 5.4) & (np.abs(y + 11) < 4.2), np.where((np.floor((x + 60) / 1.8) + np.floor((y + 60) / 1.4)) % 2 == 0, 2.6, -0.8), 0)); [v.add(v.turned(x, y, [(12.8, 0.9), (15.0, 0.5)]), c, tone=0.6, soft=0.3) for x, y, c in ((-4, -13.6, CREAM), (-1, -12.4, CREAM), (2.6, -14, CREAM), (-2.8, -8.6, LACQUER), (0.8, -9.6, LACQUER), (4, -8.0, LACQUER))]; candle(v, 0, -18.4, 11.4)
     return v.sheet()
 
 
@@ -255,6 +256,22 @@ def side_bed(tones=INDIGO, who=False):
         for j in range(4):
             x0, y0 = -a + 15 + 6.4 * i, -24 + 6.4 * j; m = q & (v.X > x0) & ((v.X <= x0 + 6.4) | (i == 5)) & (v.Y > y0) & ((v.Y <= y0 + 6.4) | (j == 3)); v.add(m, T[int(7 * h(i, j, 31 + len(tones)))], soft=1.0, tone=0.1, tex=lambda X, Y, Z, top, x0=x0, y0=y0: np.where((np.mod(X - x0, 6.4) < 0.9) | top & (np.mod(Y - y0, 6.4) < 0.9), -0.9, 0))
     v.add(q & (v.X < -a + 18.4), CREAM, soft=1.0, tone=0.4); return v.sheet()
+
+
+def bed(tones=INDIGO, who=0, wide=26, seed=0):
+    """A bed, its head against the wall to the north: a frame of oak with knobs, a fat pillow, a quilt of squares turned back at the top. `who` when somebody lies in it (two in a broad one, 1 or 2 or 3 for both): the quilt is round over them, and their pillow has a hollow."""
+    a = wide / 2; v = Vox(wide + 10, 48, 24); v.add(v.box(-a, a, -40, 0, 0, 6), OAK, tone=0.0, tex=wood("x", 5, 3)); v.add((np.abs(v.X) < a + 0.6) & (v.Y > -43) & (v.Y < -40) & (v.Z < 15 + 2.0 * np.cos(v.X / a * 1.4)), OAK, tone=0.4, tex=lambda x, y, z, top: np.where(~top & (np.mod(x + 60, 5) < 1), -1.0, 0)); v.add(v.box(-a, a, -1.6, 0.6, 0, 9.4), OAK, tone=0.3)
+    for x in (-a, a): v.add(v.ball(x, -41.4, 16.4, 2.1), OAK, soft=0.8, tone=0.8); v.add(v.ball(x, -0.6, 10.2, 1.7), OAK, soft=0.8, tone=0.7)
+    v.add(v.box(-a + 1, a - 1, -40, -2, 5, 9.4, 2.0), CREAM, soft=1.0, tone=-0.2); at = (0,) if wide < 34 else (-a / 2 + 0.6, a / 2 - 0.6); pw = a - 2.4 if wide < 34 else a / 2 - 1.6
+    for x in at: v.add(v.box(x - pw, x + pw, -39, -28.6, 8.2, 13.0, 2.6), CREAM, soft=1.6, tone=0.6)
+    q = v.box(-a - 0.6, a + 0.6, -24.6, -0.6, 4.6, 11.4, 2.6)
+    for i, x in enumerate(at):
+        if who >> i & 1: q = q | (v.ball(x, -14, 9.6, pw * 0.92, 13.4, 7.0, 2.5) & (v.Y > -24.6) & (v.Y < -0.6))
+    T = (tones, CREAM, tones, ROSE, MUSTARD, tones, TEAL); sq = 6.5; n = int(np.ceil((wide + 1.2) / sq))
+    for i in range(n):
+        for j in range(4):
+            x0, y0 = -a - 0.6 + sq * i, -24.6 + 6.2 * j; m = q & (v.X > x0) & ((v.X <= x0 + sq) | (i == n - 1)) & (v.Y > y0) & ((v.Y <= y0 + 6.2) | (j == 3)); v.add(m, T[int(7 * h(i, j, 31 + seed))], soft=1.0, tone=0.1, tex=lambda X, Y, Z, top, x0=x0, y0=y0: np.where((np.mod(X - x0, sq) < 0.9) | top & (np.mod(Y - y0, 6.2) < 0.9), -0.9, 0))
+    v.add((q & (v.Y < -21.4)) | v.box(-a - 0.8, a + 0.8, -25.4, -21.6, 6, 12.4, 1.8), CREAM, soft=1.0, tone=0.5); s = v.sheet(); s.heads = [(int(round(x)), -36) for x in at]; return s
 
 
 def night_stand(lit=True):
@@ -345,6 +362,48 @@ def mole(t=0.0, w=62):
 
 DOWN = ramp("#5c4c56", "#7a6870", "#9a878a", "#b9a7a4", "#d6c6bd", "#ece0d4", "#fbf3e8")                                                                                       # the pale fur about his mouth
 EYE = np.array([0x24, 0x1f, 0x2b], F)
+
+
+# ------------------------------------------------------------------------------------------------------------ on the floor (24 December, the owner, of a round braided one and a red one with a pattern: they "don't really fit in")
+
+BURGUNDY = ramp("#33191f", "#4a2327", "#62302f", "#7a4038", "#915345", "#ab6d57", "#c78e72")
+SPRUCE = ramp("#1e2c2c", "#2a3d38", "#395245", "#4b6853", "#637f62", "#829878", "#a9b896")
+NIGHT = ramp("#23263a", "#30364e", "#414a63", "#556077", "#6e798c", "#8d96a2", "#b2b7bc")
+TOBACCO = ramp("#3b2822", "#533a2c", "#6d4f38", "#886646", "#a27e57", "#bb996e", "#d5b890")
+DULLGOLD = ramp("#5c4028", "#7c5a32", "#9c773f", "#b99350", "#d0ae68", "#e2c78a", "#f0deb2")
+UNDYED = ramp("#6e5a50", "#8c7665", "#a8927c", "#c1ad94", "#d6c5ab", "#e6dac3", "#f4ecda")
+
+
+def pick_(tones, t): return np.asarray(tones, F)[np.clip(np.round(t), 0, len(tones) - 1).astype(int)].copy()
+
+
+def wool_rug(w, d, field_=BURGUNDY, edge=None, motif=DULLGOLD, seed=0, along="x", fringe=True):
+    """A thick rug of a farm's own wool: deep and quiet, a border with a row of small lozenges between two lines, a sprinkling of stitches in its middle, a fringe at both ends, its near edge in its own shade."""
+    if along == "y": s = wool_rug(d, w, field_, edge, motif, seed, "x", fringe); o = Sheet(w, d, w // 2, d); o.on[:], o.rgb[:] = s.on.T, s.rgb.transpose(1, 0, 2); o.cast = o.glow = None; return o
+    edge = field_ if edge is None else edge; s = Sheet(w, d, w // 2, d); y, x = np.mgrid[0:d, 0:w]; fr = 3 if fringe else 0; ex, ey = np.minimum(x, w - 1 - x) - fr, np.minimum(y, d - 1 - y); e = np.minimum(ex, ey); big = np.round(1.1 * (field(x + 31 * seed, y * 1.3, 15, 3 + seed) - 0.5) - 0.5 * (x / w - 0.5) - 0.5 * (y / d - 0.5)); rib = -0.5 * (y % 4 == 3)
+    t = 2.6 + 0.8 * big + rib; c = pick_(field_, t); band = (e >= 1) & (e < 8); c[band] = pick_(edge, 1.9 + 0.5 * big)[band]; line = (e == 1) | (e == 7); c[line] = pick_(motif, 1.6 + 0.6 * big)[line]
+    along_ = np.where(ey <= ex, x - w // 2, y - d // 2); off = np.abs(np.mod(along_ + 4, 8) - 4); k = off + np.abs(e - 4); corner = np.abs(ex - ey) < 5; c[band & (k <= 1.0) & ~corner] = pick_(motif, 2.6 + 0.6 * big)[band & (k <= 1.0) & ~corner]; c[band & (k == 0) & ~corner] = pick_(motif, 3.8 + 0 * t)[band & (k == 0) & ~corner]; mid = (ex >= 2) & (ey >= 2) & (np.abs(ex - 4) + np.abs(ey - 4) <= 2); c[mid] = pick_(motif, 2.6 + 0 * t)[mid]
+    u, v = np.mod(x - w // 2 + 6 * (np.floor((y - d // 2) / 8) % 2), 12), np.mod(y - d // 2, 8); st = (e > 10) & (((u == 6) & (v == 4)) | ((u == 5) & (v == 4)) ); c[st] = pick_(field_, t + 1.5)[st]
+    low = ey == 0; c[low] = pick_(field_, np.where(y > d / 2, 0.6, 2.0))[low]; s.on[:] = True
+    if fringe:
+        m = ex < 0; long = np.array([2 + (specks(np.full(d, 3), np.arange(d), 4 + seed) > 0.4), 2 + (specks(np.full(d, 5), np.arange(d), 7 + seed) > 0.4)]); reach = np.where(x < w / 2, long[0][y], long[1][y]); s.on[m] = ((y % 2 == 0) & (-ex <= reach))[m]; c[m] = pick_(UNDYED, 2.7 - 0.9 * (-ex - 1) + 0 * t)[m]
+    s.rgb[:] = c; s.cast = s.glow = None; return s
+
+
+def hide(w=84, d=56, seed=0, tones=("#5a3c30", "#77513d", "#93694c", "#ad835f", "#c49d77", "#d9b994", "#edd7b8"), pale=UNDYED):
+    """The hide of a great deer laid on the boards: a dark back, brown sides, pale where the belly was, its legs to the four corners, a dapple of light spots, the fur in tufts at its edge."""
+    s = Sheet(w, d, w // 2, d); yy, xx = np.mgrid[0:d, 0:w]; X, Y = xx - w / 2 + 0.5, yy - d / 2 + 0.5; k = w / 84.0
+    def cap(ax, ay, bx, by, ra, rb): dx, dy = bx - ax, by - ay; u = np.clip(((X - ax) * dx + (Y - ay) * dy) / (dx * dx + dy * dy), 0, 1); return np.hypot(X - ax - dx * u, Y - ay - dy * u) - (ra + (rb - ra) * u)
+    def melt(a, b, r=6.0): q = np.clip(0.5 + 0.5 * (b - a) / r, 0, 1); return b + (a - b) * q - r * q * (1 - q)
+    D = cap(-17 * k, 0, 17 * k, 1 * k, 15.5 * k, 16.5 * k)
+    for a in ((-20, -8, -33, -19, 7, 3.4), (-19, 9, -31, 21, 7, 3.4), (21, -8, 34, -18, 7.4, 3.6), (20, 9, 33, 20, 7.4, 3.6), (-28, 0, -37, 1, 7, 5.0), (29, 1, 38, 2, 4.4, 1.8)): D = melt(D, cap(*[v * k for v in a]))
+    an = np.arctan2(Y * 1.4, X); D = D + 1.5 * (specks(np.floor((an + 4) * 15).astype(int), 0 * xx, 6 + seed) - 0.5) + 0.8 * np.sin(an * 5 + seed); s.on[:] = D < 0; depth = np.clip(-D / (14 * k), 0, 1); L = np.floor((an + 4) * 11).astype(int); fur = 1.1 * (specks(L, np.floor(depth * 6 + 2 * specks(L, 0 * L, 3)).astype(int), 5 + seed) - 0.5); light = -0.018 * X / k - 0.030 * Y / k; ridge = np.exp(-((Y - 0.5 - 1.2 * np.sin(X / 9)) / (4.4 * k)) ** 2) * (np.abs(X) < 31 * k)
+    T = [hexc(v) for v in tones]; c = np.where((depth > 0.20 + 0.10 * fur)[..., None], pick_(T, 3.2 + 0.8 * fur + light * 1.6 - 1.5 * ridge), pick_(pale, 3.4 + 0.8 * fur + light * 1.4 - 1.0 * (D > -1.2)))
+    for n in range(26):
+        x, y = (h(n, seed, 1) - 0.5) * 56 * k, (h(n, seed, 2) - 0.5) * 28 * k
+        if abs(y) < 4.5 * k: continue
+        m = (np.abs(X - x) < 1.2) & (np.abs(Y - y) < 0.8) & (depth > 0.36); c[m] = pick_(T, 5.3 + 0 * fur)[m]
+    s.rgb[:] = c; s.cast = s.glow = None; return s
 
 
 # ------------------------------------------------------------------------------------------------------------ looking at them
