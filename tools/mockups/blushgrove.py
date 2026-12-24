@@ -121,7 +121,7 @@ class Blushgrove(Place):
             line = np.ones((self.H, self.W), np.uint8); cv2.polylines(line, [np.round(w).astype(np.int32)], False, 0, 1); near = np.minimum(near, cv2.distanceTransform(line, cv2.DIST_L2, 5))
         self.near = near; trod = floor & ~wet & (near < 15 + 7 * (field(X, Y, 12, 4) - 0.5)); img[trod] = img[trod] * np.array([0.90, 0.92, 0.90]); free = floor & ~wet & ~built
         # the tea garden's earth, and the round of flat stones in the ring of bells
-        for (x, y, n) in TEA: m = (np.abs(X - x) < n * 8 + 3) & (np.abs(Y - y + 7) < 13) & floor; e = m & (np.abs(X - x) + 4 * (field(X, Y, 7, 3) - 0.5) < n * 8 + 2) & (np.abs(Y - y + 7) + 4 * (field(X, Y, 6, 4) - 0.5) < 11); img[e] = V.soil(X, Y, 0.55 * np.ones_like(X), 9)[e]
+        for (x, y, n) in TEA: e, earth = G.tea_bed(X, Y, x, y, n); e &= floor; img[e] = earth[e]
         # shade under every tree, then the way's stones; the petals come last, below
         for k, (x, y, _) in enumerate(trees): V.shade(img, x + 9, y + 3, 40, k, tone=(0.66, 0.66, 0.74), flat=0.58)
         V.shade(img, TREE[0] + 26, TREE[1] + 16, 128, 5, tone=(0.70, 0.68, 0.76), flat=0.46); self.stone_ = np.zeros((self.H, self.W), bool); self.slabs(img, free); self.ring(img, X, Y)

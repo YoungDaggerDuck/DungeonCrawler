@@ -13,6 +13,7 @@ from block import F, Vox, field, h, lumps, mix, ramp, specks, together, wood  # 
 from kit import Sheet, hexc  # noqa: E402
 import greenery as N  # noqa: E402
 from leafy import hedge  # noqa: E402
+from lively import SOIL, pick  # noqa: E402
 from solid import egg, limb, seen  # noqa: E402
 from tearoom import BLOOM, BRASS, CEDAR, CREAM, FIRE, HONEY, INDIGO, IRON, LACQUER, LEAF, MUSTARD, ORANGE, PALE, PAPERLIT, ROSE, STONE, STRAW, TEAL, WALNUT, cup, dango, oranges, teapot  # noqa: E402
 
@@ -327,6 +328,15 @@ def tea_row(n=5, seed=0, picked=0):
             if sum(q[2] == i for q in put) >= 8 or any(abs(x - q[0]) < 3.4 and abs(y - q[1]) < 3.4 for q in put): continue
             put.append((x, y, i)); p.stamp([("b.b", "aba", ".c."), ("ba.", ".bc", ".c."), (".ab", "cb.", ".c.")][int(3 * h(i, k, seed + 63))], x, y, dict(a=3.7, b=4.9, c=2.7), 1)
     s = p.rim().sheet(N.G["leaf"], TIPS, N.WHITE, N.SUN); s.cast = p.cast; s.deep = None; s.glow = None; return s
+
+
+def tea_bed(X, Y, x, foot, n):
+    """The earth such a row stands in, heaped round before each bush's foot, blades of grass before its edge: where it is, and its colours. What of it is behind them their leaves hide."""
+    u, v = X - x + 0.5, Y - foot + 0.5; lip = 4.9 + 0.9 * np.cos(2 * np.pi * (u + n * 8 - 8) / 16) + 1.5 * (field(X, 0 * Y + 3 * foot, 5, 4) - 0.5); end = n * 8 + 3.6 + 2.0 * (field(0 * X + x, Y, 4, 5) - 0.5)
+    d = np.maximum(np.maximum(v - lip, np.abs(u) - end), np.hypot(np.maximum(v - lip + 4, 0), np.maximum(np.abs(u) - end + 4, 0)) - 4); on = (d < 0) & (v > -13); edge = lambda m: m & ~np.roll(m, -1, 0)
+    g = specks(X.astype(int), 0 * X.astype(int) + 7 * int(foot), 77); on = on & ~(edge(on) & (g < 0.30)); on = on & ~(edge(on) & (g < 0.09))
+    lump, up = field(X, Y * 1.35, 4.0, 17), field(X, (Y + 1) * 1.35, 4.0, 17); t = 4.6 + 1.6 * (field(X, Y * 1.3, 9, 13) - 0.5) + 0.9 * ((lump > 0.64) & (up <= 0.64)) - 0.9 * ((lump <= 0.64) & (up > 0.64)) - 0.7 * (v < 0.6)
+    return on, pick(SOIL, np.where(edge(on), np.minimum(t, 2.4), t))
 
 
 def tray():

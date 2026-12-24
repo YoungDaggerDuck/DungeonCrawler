@@ -28,6 +28,7 @@ from kit import Sheet  # noqa: E402
 
 F = np.float32
 HEAD = "// Written by tools/mockups/export_grove.py from the mock-up the owner approved (23 December 2026). Never edited by hand: change the\n// mock-ups and run the script again. "
+TEA_FOOT = 7                                                                      # ObjectArt.GroveTeaFoot
 X0, Y0, X1, Y1 = 3, 4, 77, 56                                                   # the tiles of the mock-up that are the place, its rim of rock with it
 SIGNS = LETTERS.replace(",", "").replace("%", "").replace("~", "").replace("|", "").replace("{", "").replace("}", "")
 MOST = 255                                                                      # how many pieces one kind of tile can tell apart by its state
@@ -83,8 +84,8 @@ def twice(p, paint):
 def ground(p):
     """All that lies on the grass and at the waters."""
     X, Y = p.xx.astype(F), p.yy.astype(F); out = Laid(p); floor = p.floor; wet = (p.S > 0) | (p.Q > 0); free = floor & ~wet & ~p.built
-    # the tea garden's earth, as it is laid in blushgrove.py
-    for (x, y, n) in BG.TEA: m = (np.abs(X - x) < n * 8 + 3) & (np.abs(Y - y + 7) < 13) & floor; e = m & (np.abs(X - x) + 4 * (BG.field(X, Y, 7, 3) - 0.5) < n * 8 + 2) & (np.abs(Y - y + 7) + 4 * (BG.field(X, Y, 6, 4) - 0.5) < 11); out.put(e, V.soil(X, Y, 0.55 * np.ones_like(X), 9))
+    # the tea garden's earth, about the feet of the rows where the game has them: so many pixels north of their tiles' south edge
+    for (x, y, n) in BG.TEA: e, earth = G.tea_bed(X, Y, x, (int((y - 1) // 16) + 1) * 16 - TEA_FOOT, n); out.put(e & floor, earth)
     def slabs(img): p.stone_ = np.zeros((p.H, p.W), bool); p.slabs(img, free)
     a, own, dark = twice(p, slabs); out.shade(dark); out.put(own, a); a, own, dark = twice(p, lambda img: p.ring(img, X, Y)); out.shade(dark); out.put(own, a)
     def shores(img): p.pool, p.bath = p.S > 0, p.Q > 0; p.shores(img, floor, X, Y)
@@ -263,6 +264,9 @@ def several(name, items, note):
     return out + [f"    public static Drawing[] {name} => [{', '.join(names)}];", ""]
 
 
+def lower(s, foot): o = without(s); o.oy += foot; return o                       # a row of the house's walls is told from the top of the whole picture; here from the foot of its walls
+
+
 def without(s): o = Sheet(s.on.shape[1], s.on.shape[0], s.ox, s.oy); o.on[:], o.rgb[:] = s.on, s.rgb; o.cast = o.glow = None; return o
 
 
@@ -314,7 +318,7 @@ def drawings(p, S):
     out += reel("FallWater", [WF.water(k) for k in range(WF.N)], "Where the brook comes down out of the rock: its channel, its edge and its fall, sixteen frames, twelve a second.") + reel("FallFoam", [WF.foam(k) for k in range(WF.N)], "Where it breaks at the foot.") + several("Mist", [s for s, _ in WF.mist(0)], "The mist over that, the broadest first.")
     pads = [pad(k, r, k in (0, 3, 6, 8)) for k, (_, _, r) in enumerate(PADS)]; out += several("Pads", pads, "Pads on the pond, some with a flower on them.") + ["    /// <summary>Where each lies.</summary>", f"    public static readonly (int X, int Y)[] PadsAt = [{', '.join('(%d, %d)' % (x - X0 * 16, y - Y0 * 16) for x, y, _ in PADS)}];", ""]
     for name, i, note in (("Windows", 3, "The windows of the house, lit from within: what of its walls shines out of an evening"), ("Sunny", 4, "What of its walls the day falls on within, through those windows")):
-        rows = [(r[i], r[1], r[2]) for r in p.home.rows if r[i] is not None and r[i].on.any()]; out += several(name, [q for q, _, _ in rows], f"{note}.") + ["    /// <summary>Where each is, and its base line.</summary>", f"    public static readonly (int X, int Y)[] {name}At = [{', '.join('(%d, %d)' % (round(m) - X0 * 16, round(f) - Y0 * 16) for _, m, f in rows)}];", ""]
+        rows = [(lower(r[i], r[2]), r[1], r[2]) for r in p.home.rows if r[i] is not None and r[i].on.any()]; out += several(name, [q for q, _, _ in rows], f"{note}.") + ["    /// <summary>Where each is, and its base line.</summary>", f"    public static readonly (int X, int Y)[] {name}At = [{', '.join('(%d, %d)' % (round(m) - X0 * 16, round(f) - Y0 * 16) for _, m, f in rows)}];", ""]
     r = BG.rim(p.old, p.old.trunk, True); out += picture("OldRim", r, r, note="The line of light round the old cherry's trunk, when it can be woken.") + picture("Seat", without(R.cushion(0)), note="The cushion at the table under it that is the guest's.")
     leaps = [("......OO.", ".....Oweo", "....OwwoW", "...OOwoW.", "d..OooW..", "dd.ooW...", ".ddoo....", ".dd......"), ("....OOOO....", "..OOwwwOOO..", "ddOwwwwoooeo", ".dooWWWWoow.", "dd..WW..WW.."), (".dd......", ".ddOO....", "dd.OOO...", "d..OwwO..", "...OOwwO.", "....oowwO", ".....ooeo", "......oo.")]; coat = dict(o="#e8622c", O="#ff9a50", w="#fff3e6", W="#d8c2bc", d="#a83c22", e="#2e1a2c")
     out += several("Leaps", [without(V.drawn(q, coat)) for q in leaps], "A koi out of the water: up, over, down.") + several("Leaves", [without(BF.little(q)) for q in ("leaf", "leaf2", "crumb")], "What goes from hand to hand: two leaves of tea, and a crumb.")

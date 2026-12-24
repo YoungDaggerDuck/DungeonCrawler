@@ -153,4 +153,10 @@ Pictures: `docs/shots/m20/blushgrove-torch.png`, `blushgrove-source.png`. Film o
 - *The shade* is one still tone. What had changed it: a picture of three that took turns, a cloud, the explorer's own light going along with them, and the crown thinning over them. A test looks at the same grass for twenty seconds, by day and of an evening.
 - *Petals* go by on the wind all over the place, some thirty in sight in the open and some fifty round the old cherry (there were ten or so), none past a gate or over the house. `GroveFilmTests.PetalsOnTheWind` films them.
 
+**Two things out of place, 24 December, 09:43**: "It's amazing! Two minor things. Dirt looks like it is behind tea plants - not under? What is that small rectangle yes lined?"
+
+- *The rectangle* was the light in a paper window of the tea house. `export_grove.py` told those five pieces from the top of the whole mock-up and the game drew them from the foot of their walls, so they lay as many pixels too far south: two in the grass by day, one there of an evening and two in the rock. The windows themselves stayed dark. Now they shine, by day within and of an evening out.
+- *The tea* stood up to ten pixels south of where the mock-up had it, since a row stands on its tiles, and its earth stayed where it was. The earth is laid about the game's own feet now, and drawn again: heaped before each bush, grass over its edge (`garden.tea_bed`). The plan is the same tile for tile, so generation stays 143.
+- *The whole place* was then laid beside the mock-up, by day and of an evening: nothing else is out of place. That picture is a test's now (`GroveViewTests.AllOfItInOnePicture`), and both faults have tests (`GroveTests`).
+
 Open, the owner's: the numbers; whether Hazel stays; whether the game's other bushes are drawn round like these; whether the shade under the meadow's trees, which stirs with their crowns, is to hold still too. Not yet: how one comes to know there is such a place (petals on the wind, perhaps, the nearer the more).

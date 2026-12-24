@@ -13333,7 +13333,7 @@ static class GroveDrawings
     public static readonly (int X, int Y)[] PadsAt = [(778, 444), (790, 454), (770, 456), (1070, 466), (1058, 476), (1080, 454), (852, 406), (1012, 520), (1024, 512), (992, 410), (864, 526)];
 
     // The windows of the house, lit from within: what of its walls shines out of an evening.
-    public static readonly Drawing Windows0 = new(126, -323,
+    public static readonly Drawing Windows0 = new(126, 13,
     [
         "ccccaccccaccccaccccaccccaccccaccccaccccacccc",
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -13343,7 +13343,7 @@ static class GroveDrawings
         "bcccaccccaccccaccccaccccaccccaccccaccccacccb",
     ], "a8c3f2f bfdd287 cffe7ab", "");
 
-    public static readonly Drawing Windows1 = new(-114, -371,
+    public static readonly Drawing Windows1 = new(-114, 13,
     [
         "ccccaccccaccccaccccaccccaccc",
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -13353,7 +13353,7 @@ static class GroveDrawings
         "bcccaccccaccccaccccaccccaccb",
     ], "a8c3f2f bfdd287 cffe7ab", "");
 
-    public static readonly Drawing Windows2 = new(46, -419,
+    public static readonly Drawing Windows2 = new(46, 13,
     [
         "ccccaccccaccccaccccaccccaccc....................................................................ccccaccccaccccaccccaccccaccc",
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaa....................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -13369,7 +13369,7 @@ static class GroveDrawings
     public static readonly (int X, int Y)[] WindowsAt = [(208, 272), (208, 320), (208, 368)];
 
     // What of its walls the day falls on within, through those windows.
-    public static readonly Drawing Sunny0 = new(-18, -243,
+    public static readonly Drawing Sunny0 = new(-18, 13,
     [
         "ccccaccccaccccaccccaccccaccc",
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -13379,7 +13379,7 @@ static class GroveDrawings
         "bcccaccccaccccaccccaccccaccb",
     ], "a8c3f2f bfdd287 cffe7ab", "");
 
-    public static readonly Drawing Sunny1 = new(-114, -275,
+    public static readonly Drawing Sunny1 = new(-114, 13,
     [
         "ccccaccccaccccaccccaccccaccc",
         "aaaaaaaaaaaaaaaaaaaaaaaaaaaa",

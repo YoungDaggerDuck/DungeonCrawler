@@ -33,8 +33,8 @@ public static partial class ObjectArt
             Tiles.GroveBush => Standing(GroveDrawings.Bushes[design], GroveFoot),
             Tiles.GroveLantern => Standing(GroveDrawings.Lanterns[design], GroveFoot),
             Tiles.GroveLanternLit => Standing(GroveDrawings.Lanterns[groveLanterns + design], GroveFoot),
-            Tiles.GroveTea => Standing(GroveDrawings.Tea[design], 2),
-            Tiles.GroveTeaPicked => Standing(GroveDrawings.Tea[(design + (design < 24 ? 6 : 5)) % groveTea], 2), // each row whole, then without its young leaves: two of six tiles, then two of five
+            Tiles.GroveTea => Standing(GroveDrawings.Tea[design], GroveTeaFoot),
+            Tiles.GroveTeaPicked => Standing(GroveDrawings.Tea[(design + (design < 24 ? 6 : 5)) % groveTea], GroveTeaFoot), // each row whole, then without its young leaves: two of six tiles, then two of five
             Tiles.GrovePole or Tiles.GrovePoleLit => Standing(GroveDrawings.Pole, GroveFoot),
             Tiles.GroveAltar or Tiles.GroveAltarLit => Standing(GroveDrawings.Altar, 0),
             Tiles.GroveBedLamp => Standing(GroveDrawings.BedLamp, 2) with { Cast = null },
@@ -58,4 +58,7 @@ public static partial class ObjectArt
 
     /// <summary>How far north of its tile's south edge a lantern, a pole or a bush of the grove has its foot, in pixels.</summary>
     public const int GroveFoot = 5;
+
+    /// <summary>And a row of tea: the earth it stands in is the ground's (GrovePatches), and lies about this foot (tools/mockups/export_grove.py, TEA_FOOT).</summary>
+    public const int GroveTeaFoot = 7;
 }
