@@ -25,10 +25,10 @@ static class TavernPlaces
     public static readonly (int X, int Y) Mole = (626, 146);
 
     /// <summary>The stove's in the kitchen.</summary>
-    public static readonly (int X, int Y) Stove = (178, 118);
+    public static readonly (int X, int Y) Stove = (177, 118);
 
     /// <summary>The oven's.</summary>
-    public static readonly (int X, int Y) Oven = (272, 124);
+    public static readonly (int X, int Y) Oven = (257, 124);
 
     /// <summary>The kettle's.</summary>
     public static readonly (int X, int Y) Kettle = (194, 392);
@@ -37,7 +37,7 @@ static class TavernPlaces
     public static readonly (int X, int Y) Boiler = (698, 254);
 
     /// <summary>The stove's in the snug.</summary>
-    public static readonly (int X, int Y) SnugStove = (306, 244);
+    public static readonly (int X, int Y) SnugStove = (289, 239);
 
     /// <summary>And in the long room.</summary>
     public static readonly (int X, int Y) LongStove = (1030, 534);

@@ -1036,9 +1036,9 @@ def wings(t=0.0, wide=37, high=31):
 
 
 HALL = [                                                                                                          # who is where in the hall of an evening: (who, from which side, column, row of the feet, the row something hides them from, what they are doing)
-    ("holger", "front", 432, 124, 114, dict(hands={-1: ("chest", (1.0, 0.6, 7.0)), 1: ("chest", (-1.6, 1.6, 8.4))}, holds={-1: "mug", 1: "cloth"})), ("birger", "side", 397, 167, None, {}), ("ulf", "back", 452, 166, None, dict(hands={1: "up"}, holds={1: "mug"})), ("hjalmar", "front", 412, 188, 181, dict(hands={-1: ("table", (0, 0, 5.0))}, holds={-1: "mug"})), ("signe", "front", 434, 188, 181, dict(hands={-1: "mouth"}, holds={-1: "mug"}, eyes="shut")), ("viggo", "front", 455, 188, 181, dict(hands={-1: "wave"}, mouth="open")),
+    ("holger", "front", 408, 124, 114, dict(hands={-1: ("chest", (1.0, 0.6, 7.0)), 1: ("chest", (-1.6, 1.6, 8.4))}, holds={-1: "mug", 1: "cloth"})), ("birger", "side", 345, 199, None, dict(hands={1: "table"})), ("ulf", "back", 452, 166, None, dict(hands={1: "up"}, holds={1: "mug"})), ("hjalmar", "front", 407, 188, 181, dict(hands={-1: ("table", (0, 0, 5.0))}, holds={-1: "mug"})), ("signe", "front", 429, 188, 181, dict(hands={-1: "mouth"}, holds={-1: "mug"}, eyes="shut")), ("viggo", "front", 451, 188, 181, dict(hands={-1: "wave"}, mouth="open")),
     ("liv", "side", 490, 200, None, {}), ("gudrun", "side", 516, 236, None, dict(own=True, beat=0.2)), ("knud", "west", 566, 236, None, {}), ("frode", "side", 524, 183, 174, dict(sit=True)), ("agnete", "west", 575, 184, 174, {}), ("tilde", "side", 545, 262, None, dict(step=0.1, beat=0.1)), ("explorer", "back", 512, 290, None, dict(step=0.3, beat=0.3)), ("ebbe", "front", 570, 299, None, dict(own=True, beat=0.2)), ("rosa", "front", 594, 268, None, dict(roll=5)), ("osvald", "side", 482, 160, None, {}),
-    ("asta", "front", 621, 207, 197, {}), ("odd", "side", 598, 218, None, {}), ("stranger", "front", 340, 279, None, {})]
+    ("asta", "front", 621, 207, 197, {}), ("odd", "side", 598, 218, None, {}), ("magnus", "front", 420, 250, 243, dict(hands={1: "up"}, mouth="open")), ("dagny", "front", 452, 250, 243, dict(hands={-1: "mouth"}, holds={-1: "mug"}, eyes="smile")), ("eske", "side", 397, 276, None, dict(sit=True)), ("kaj", "west", 477, 276, None, dict(sit=True)), ("yrsa", "back", 421, 297, None, dict(sit=True)), ("stranger", "front", 353, 276, None, {})]
 
 
 def peopled(who, shadow=0.55, picture="evening", dim=1.0, made=None):
@@ -1046,11 +1046,8 @@ def peopled(who, shadow=0.55, picture="evening", dim=1.0, made=None):
     from PIL import Image, ImageFilter
     src = Image.open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "build", "shots", "tavern", "whole", picture + ".png")).convert("RGB"); im = np.asarray(src, float).copy(); soft = np.asarray(src.filter(ImageFilter.GaussianBlur(16)), float); level = np.clip(soft.mean(-1) / 66.0, 0.62, 1.06)
     for name, way, x, y, hid, doing in sorted(who, key=lambda q: q[3]):
-        kw = dict(doing); coat = {k: kw.pop(k) for k in ("up", "mug") if k in kw}; o, dress = PEOPLE[name](way, pose=Pose(**kw), **coat); alone = name == "stranger" and not coat; f, over = parted(o, dress) if alone else (o.draw(dress), {}); low = [c for r, c in f if r > -9 and abs(c) < 13]; mid, wide = ((max(low) + min(low)) / 2, max(low) - min(low) + 1) if low else (0, 1); l = level[min(y, 831), x] * dim; warm = np.array((1.02, 0.96, 0.88)); board = lambda r, c: alone and 328 <= c <= 352 and 270 <= r <= 304
-        if alone:
-            l, warm = 0.94, np.array((1.0, 1.0, 1.0))
-            for (r, c), d in wings(wide=25).items():
-                if 320 <= x + c < 368 and not board(y - 5 + r, x + c): im[y - 5 + r, x + c] *= 1 - shadow * d
+        kw = dict(doing); coat = {k: kw.pop(k) for k in ("up", "mug") if k in kw}; o, dress = PEOPLE[name](way, pose=Pose(**kw), **coat); alone = name == "stranger" and not coat; f, over = parted(o, dress) if alone else (o.draw(dress), {}); low = [c for r, c in f if r > -9 and abs(c) < 13]; mid, wide = ((max(low) + min(low)) / 2, max(low) - min(low) + 1) if low else (0, 1); l = level[min(y, 831), x] * dim; warm = np.array((1.02, 0.96, 0.88)); board = lambda r, c: alone and 341 <= c <= 365 and 266 <= r <= 300
+        if alone: l, warm = 0.94, np.array((1.0, 1.0, 1.0))
         if hid is None:
             for r in range(-4, 4):
                 for c in range(-22, 23):
@@ -1061,7 +1058,7 @@ def peopled(who, shadow=0.55, picture="evening", dim=1.0, made=None):
     return im
 
 
-def hall(path, who=HALL, box=(312, 82, 636, 312), k=6):
+def hall(path, who=HALL, box=(322, 78, 662, 314), k=6):
     """The hall by evening, full of people."""
     from PIL import Image
     a, b, c, d = box; Image.fromarray(np.clip(peopled(who)[b:d, a:c], 0, 255).astype(np.uint8)).resize(((c - a) * k, (d - b) * k), 0).save(path)

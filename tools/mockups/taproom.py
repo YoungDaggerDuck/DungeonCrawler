@@ -199,6 +199,18 @@ def round_table(what="dice"):
     return v.sheet()
 
 
+def great_table():
+    """Where whoever belongs there sits: a long oak top with round ends on two stout feet, boards within a rim pegged all round, three candles on a dish of iron, a pie with a piece gone and half a loaf on a checked cloth. One sits straight before it, behind it and at its ends."""
+    v = Vox(70, 34, 30); c, e, r = -13.0, 18.0, 12.4; far = lambda x, y: np.hypot(np.maximum(np.abs(x) - e, 0), (y - c))
+    for x in (-17, 17): v.add(v.turned(x, c, [(0, 5.6), (1.8, 5.0), (3.0, 2.2), (9, 2.0)]), OAK, soft=0.8, flat=True, tone=-0.2)
+    grain = lambda x, y, z, top: np.where(top & (far(x, y) < 9.6) & (np.mod(y + 60.5, 5) < 1), -1.5, 0) + np.where(top & (np.abs(far(x, y) - 9.9) < 0.6), -1.4, 0) + np.where(top & (far(x, y) > 10.5), 0.7, 0) + np.where(top & (far(x, y) < 9.6) & (np.mod(x + 11 * np.floor((y + 60.5) / 5), 23) < 1), -1.2, 0) + np.where(~top, -0.5, 0)
+    v.add(v.cyl(-e, c, r, 8.8, 11.6), HONEY, soft=0.5, flat=True, tex=grain); v.add(v.cyl(e, c, r, 8.8, 11.6), HONEY, soft=0.5, flat=True, tex=grain); v.add(v.box(-e, e, c - r, c + r, 8.8, 11.6), HONEY, soft=0.5, flat=True, tex=grain)
+    v.add(v.turned(0, c - 0.6, [(11.6, 4.8), (12.4, 4.4)]), IRON, soft=0.4, flat=True, tone=0.4); [candle(v, x, c - 0.6 + y, 12.4) for x, y in ((-2.6, -1.2), (2.4, -1.8), (0.2, 1.6))]
+    v.add(v.turned(-14.0, c + 1.6, [(11.6, 5.2), (12.2, 6.6)]), CREAM, soft=0.4, flat=True, tone=0.4); v.add(v.turned(-14.0, c + 1.6, [(12.0, 5.4), (14.2, 5.2), (15.0, 3.4)]), MUSTARD, soft=0.6, tone=0.7, flat=True, tex=lambda x, y, z, top: np.where(top & ((np.mod(x - y + 60, 4) < 1) | (np.mod(x + y + 60, 4) < 1)), 1.2, 0)); v.add(v.turned(-11.4, c + 3.4, [(14.0, 2.3), (15.4, 1.9)]), LACQUER, soft=0.4, flat=True, tone=0.4)
+    v.add(v.box(9.4, 20.4, c - 3.0, c + 5.4, 11.6, 12.2, 0.4), CREAM, soft=0.3, tone=0.2, tex=lambda x, y, z, top: np.where(top & ((np.mod(x + 60, 4) < 1.2) | (np.mod(y + 60, 4) < 1.2)), -1.3, 0)); v.add(v.ball(14.8, c + 1.0, 13.8, 4.4, 2.8, 2.6), HONEY, soft=0.8, tone=1.6, tex=lambda x, y, z, top: np.where(np.mod(x + 60.6, 3) < 1.0, -2.0, 0))
+    return v.sheet()
+
+
 COLD = ramp("#24407c", "#3a66b4", "#5e96dc", "#96c8f4", "#ccecfc", "#f0fcff", "#ffffff")
 
 
