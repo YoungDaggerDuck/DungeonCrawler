@@ -172,7 +172,7 @@ public sealed class LightField
                 float r, g, b;
                 if (sky[s])
                 {
-                    (r, g, b) = grove[s] == 0 ? Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock) : Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, clock, dusk, grove[s] == 2);
+                    (r, g, b) = grove[s] == 0 ? Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock) : Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 2);
                     floor[at * 3] += r * k;
                     floor[at * 3 + 1] += g * k;
                     floor[at * 3 + 2] += b * k;

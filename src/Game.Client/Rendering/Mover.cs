@@ -19,6 +19,9 @@ public struct Mover
     /// <summary>True for a part of something broad (the old cherry's crown): it is lit where each of its corners is, not where its foot is, so that no step shows between two parts.</summary>
     public bool Broad;
 
+    /// <summary>How clearly it is seen through whatever stands before it, from 0 to 1: the player behind something too broad to thin (the old cherry).</summary>
+    public double Seen;
+
     /// <summary>The pixel of the picture that sits on the mover's place: the middle of its feet.</summary>
     public int OriginX, OriginY;
 

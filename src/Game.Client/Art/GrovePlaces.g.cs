@@ -62,4 +62,7 @@ static class GrovePlaces
 
     /// <summary>The middle of the bridge.</summary>
     public static readonly (int X, int Y) Bridge = (912, 457);
+
+    /// <summary>The red gates' feet, the middle of each.</summary>
+    public static readonly (int X, int Y)[] Gates = [(442, 354), (426, 297), (434, 240)];
 }

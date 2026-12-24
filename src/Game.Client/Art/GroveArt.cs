@@ -28,11 +28,11 @@ public sealed class GroveArt
 
     // ---- the old cherry, in pieces a tile large, each lit where it is ----
 
-    /// <summary>How large a piece of it is; and how many rows of its picture, from its foot up, are trunk, which is never seen through.</summary>
-    public const int Piece = 16, TrunkHigh = 62;
+    /// <summary>How large a piece of it is.</summary>
+    public const int Piece = 16;
 
-    /// <summary>A piece: its picture, the same half seen through, what shines of it once it is awake, and where its upper left corner is from the tree's foot.</summary>
-    public readonly record struct Part(PixelCanvas Colour, PixelCanvas Thinned, PixelCanvas? Glow, int X, int Y);
+    /// <summary>A piece: its picture, what shines of it once it is awake, and where its upper left corner is from the tree's foot.</summary>
+    public readonly record struct Part(PixelCanvas Colour, PixelCanvas? Glow, int X, int Y);
 
     public readonly Part[] Old;
     public readonly int OldFoot, OldWide, OldHigh;
@@ -42,9 +42,17 @@ public sealed class GroveArt
     /// <summary>A petal in the air, by its tone and its turn: flat, on its edge, aslant, curled.</summary>
     public readonly PixelCanvas[,] Flakes = new PixelCanvas[5, 4];
 
-    /// <summary>A whole petal, twice as large, as the old cherry sheds them on waking: by its tone (two) and its turn.</summary>
-    public readonly PixelCanvas[,] Blooms = new PixelCanvas[2, 4];
-    static readonly string[][] bloomRows = [[".aa.", "aaab", ".bb."], ["aa.", "aab", ".bb"], [".a", "ab", "b."], ["aab", ".bb"]];
+    /// <summary>A whole petal in the air, by its look and its turn: two tones of a small one, then two of a larger.</summary>
+    public readonly PixelCanvas[,] Blooms = new PixelCanvas[4, 4];
+    static readonly string[][] bloomRows =
+    [
+        [".aa.", "aaab", ".bb."], ["aa.", "aab", ".bb"], [".a", "ab", "b."], ["aab", ".bb"],
+        [".aaa.", "aaaab", ".aabb", "..b.."], ["..aa", ".aab", "aabb", ".bb."], [".a.", "aab", ".ab", ".b."], [".aa.", "aaab", "aabb", ".b.."],
+    ];
+
+    /// <summary>The shade the old cherry throws on the ground, and the young ones, four ways: one soft tone, its edge ragged as leaves are, and still: it never changes (the owner, 24 December 2026).</summary>
+    public readonly PixelCanvas OldShade = Canopy(128, 0.46, new Rgba(20, 12, 20, 80), 5);
+    public readonly PixelCanvas[] YoungShades = [.. Enumerable.Range(0, 4).Select(k => Canopy(40, 0.58, new Rgba(18, 18, 24, 90), k))];
 
     /// <summary>A round of steam with a loose edge, by its size and its look.</summary>
     public static readonly int[] PuffSizes = [3, 5, 7, 9, 12, 15, 19, 23];
@@ -73,15 +81,11 @@ public sealed class GroveArt
         for (int j = 0; j < old.Height; j += Piece)
             for (int i = 0; i < old.Width; i += Piece)
             {
-                PixelCanvas part = Cut(colour, i, j), thin = part.Clone();
+                PixelCanvas part = Cut(colour, i, j);
                 bool any = false;
                 for (int y = 0; y < Piece; y++)
-                    for (int x = 0; x < Piece; x++)
-                    {
-                        any |= part.GetPacked(x, y) != 0;
-                        if (j + y < old.Height - TrunkHigh && ((x + y) & 1) != 0) thin.SetPixel(x, y, Rgba.Clear);
-                    }
-                if (any) parts.Add(new Part(part, thin, shine == null ? null : Cut(shine, i, j), i - old.OriginX, j - old.OriginY));
+                    for (int x = 0; x < Piece; x++) any |= part.GetPacked(x, y) != 0;
+                if (any) parts.Add(new Part(part, shine == null ? null : Cut(shine, i, j), i - old.OriginX, j - old.OriginY));
             }
         Old = [.. parts];
 
@@ -95,15 +99,15 @@ public sealed class GroveArt
                 Flakes[tone, turn] = flake;
             }
 
-        for (int tone = 0; tone < 2; tone++)
+        for (int look = 0; look < 4; look++)
             for (int turn = 0; turn < 4; turn++)
             {
-                string[] rows = bloomRows[turn];
+                string[] rows = bloomRows[look / 2 * 4 + turn];
                 var bloom = new PixelCanvas(rows[0].Length, rows.Length);
                 for (int y = 0; y < rows.Length; y++)
                     for (int x = 0; x < rows[y].Length; x++)
-                        if (rows[y][x] != '.') bloom.SetPixel(x, y, Rendering.PetalCover.Tones[(rows[y][x] == 'a' ? 4 : 2) - tone]);
-                Blooms[tone, turn] = bloom;
+                        if (rows[y][x] != '.') bloom.SetPixel(x, y, Rendering.PetalCover.Tones[(rows[y][x] == 'a' ? 4 : 2) - look % 2]);
+                Blooms[look, turn] = bloom;
             }
 
         for (int size = 0; size < PuffSizes.Length; size++)
@@ -146,6 +150,21 @@ public sealed class GroveArt
             thread.Fill(Rgba.Hex("#7a5038"));
             return thread;
         })];
+    }
+
+    // The shade of a crown, so far across and so flat: a round of one tone whose edge wanders and is ragged as leaves are.
+    static PixelCanvas Canopy(int radius, double flat, Rgba tone, int seed)
+    {
+        int halfWide = (int)(radius * 1.34), halfHigh = (int)(radius * flat * 1.34);
+        var shade = new PixelCanvas(2 * halfWide, 2 * halfHigh);
+        for (int y = 0; y < shade.Height; y++)
+            for (int x = 0; x < shade.Width; x++)
+            {
+                double u = (x + 0.5 - halfWide) / radius, v = (y + 0.5 - halfHigh) / (radius * flat);
+                double edge = 0.72 + 0.44 * Noise.VNoise((x + 50 * seed) / 12.0, y * 1.3 / 12, 5) + 0.20 * (Hash.Hash2(x / 2, y / 2, seed + 3) - 0.5) + 0.12 * (Noise.VNoise(x / 4.0, y / 4.0, seed) - 0.5);
+                if (u * u + v * v < edge * edge) shade.SetPixel(x, y, tone);
+            }
+        return shade;
     }
 
     static PixelCanvas Cut(PixelCanvas of, int left, int top)

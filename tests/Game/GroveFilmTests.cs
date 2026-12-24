@@ -282,6 +282,57 @@ public static class GroveFilmTests
         }
     }
 
+    // The petals on the wind, and the shade of the old cherry, which holds still (the owner, 24 December 2026): a walk round it by day, up through the gates and along the pond, and under it of an evening. build/shots/blushgrove/petals/<scene>/.
+    [GpuTest]
+    public static void PetalsOnTheWind(Renderer2D renderer)
+    {
+        using var film = new Film(renderer, NewGame.Start(1), pointer: false, ["blushgrove", "petals"]) { Step = Film.Watched ? 2 : 60, Bar = 8 * 30 / 66.0 };
+        film.Cut();
+        Hands h = film.Hands;
+        h.Say("/go blushgrove").For(1.5);
+        GameSession session = h.Session;
+        h.PointAtScreen(1180, 90);
+        Check.That(h.WalkTo(h.Player.Body.X / TS, h.Player.Body.Y / TS - 3, 10), "One walks in.");
+        GroveState st = session.Blushgrove.State!;
+        double left = st.X * TS, top = st.Y * TS;
+        void Go(double x, double y) => Check.That(h.WalkTo((left + x) / TS, (top + y) / TS, 20), $"One can walk to {x:0}, {y:0}.");
+        h.For(12);
+
+        Go(470, 456);
+        film.Scene("1-round-the-old-cherry");
+        Go(536, 400);
+        Go(540, 330);
+        Go(600, 318);
+        Go(664, 326);
+        Go(680, 392);
+        h.For(4.5);
+        film.Cut();
+        Go(440, 430);
+        film.Scene("2-the-gates");
+        Go(434, 208);
+        h.For(0.6);
+        film.Cut();
+        Go(640, 548);
+        film.Scene("3-the-pond");
+        Go(744, 560);
+        h.For(2.6);
+        film.Cut();
+
+        World world = session.World;
+        void Set((int X, int Y) at, ushort kind) => world.SetTile(TileLayer.Object, st.X + at.X, st.Y + at.Y, kind, world.GetState(TileLayer.Object, st.X + at.X, st.Y + at.Y));
+        foreach ((int X, int Y) at in BlushgrovePlan.Lanterns) Set(at, Tiles.GroveLanternLit);
+        foreach ((int X, int Y) at in BlushgrovePlan.Poles) Set(at, Tiles.GrovePoleLit);
+        Set(BlushgrovePlan.Altar, Tiles.GroveAltarLit);
+        Set(BlushgrovePlan.Old, Tiles.OldCherryAwake);
+        (st.Evening, st.Dusk, st.DayFor, st.Papers, st.Boats, st.BoatsFor, st.Told, st.WakesFor, st.Gave) = (true, 1, 0, true, true, 30, true, 20, 31);
+        Go(520, 440);
+        h.For(12);
+        film.Scene("4-of-an-evening");
+        Go(592, 460);
+        h.For(5.5);
+        film.Cut();
+    }
+
     // Where one stands among the tea with four tiles of it in reach.
     static (double X, double Y) TeaPlace(World world, Laid laid)
     {

@@ -1,6 +1,6 @@
 # 0137: The Blushgrove
 
-Status: accepted; how much each thing gives is proposed (decision 0138), the owner's to judge. Date: 24 December 2026. Adds to 0052 and 0053 (structures), 0072 (daylight), 0120 (landmarks) and 0128 (water).
+Status: accepted; how much each thing gives is proposed (decision 0138), the owner's to judge. Date: 24 December 2026. Adds to 0052 and 0053 (structures), 0072 (daylight), 0120 (landmarks) and 0128 (water). Amended by 0139 (the shade under its trees, its petals).
 
 ## Context
 

@@ -20,6 +20,7 @@ What each change added, newest first. Kept up to date with each change.
 - The Blushgrove (decision 0137), one to a world: a great clearing under cherries round the oldest of them, an old man's tea house one walks into, a pond of koi with a bridge, a hot spring, rows of tea, a fox's shrine, bells that ring. All
   of it is done by E or a click on the thing itself: bring him leaves, feed the koi, sit in the spring, ring the bells' tune, let the day go by on a cushion, carry a flame from his fire from lantern to lantern through its own evening, follow the fox of light, and wake the old cherry. `/go blushgrove`. It has a
   song of its own.
+- In the Blushgrove the shade under the trees holds still, and more petals go by on the wind (decision 0139).
 - Things that are given (decision 0138): held up in light, with a card that says what they do. The Blossom set of hat, robe and sandals, which gives hearts back when all of it is worn; a koi's pearl that draws what lies about; a flask of tea; and an eleventh heart, for good. The numbers are proposed.
 - What is worn is seen on the explorer, every piece from every side (decision 0138).
 - The small groves of cherries are called Petalwood now. `/go` finds what there is one or two of in the world wherever it is.

@@ -148,4 +148,9 @@ Pictures: `docs/shots/m20/blushgrove-torch.png`, `blushgrove-source.png`. Film o
 - *New since the mock-up*: the old cherry is seen whole as it wakes, light runs up its trunk and out through its boughs, and it sheds its blossom; the old man, his guest and the cat walk round whoever stands in their way; crickets of an evening; rabbits, a fawn, birds and butterflies live there.
 - *Played through* in the real window by keys alone, a film in fifteen scenes (`GroveFilmTests`).
 
-Open, the owner's: the numbers; whether Hazel stays; whether the game's other bushes are drawn round like these. Not yet: how one comes to know there is such a place (petals on the wind, perhaps, the nearer the more).
+**The shade and the petals, 24 December, 08:57** (decision 0139): "This is so good! Only thing is the shadow that changes under large tree - not a big fan! Next thing is I would maybe like a few more blossom petals in the air!"
+
+- *The shade* is one still tone. What had changed it: a picture of three that took turns, a cloud, the explorer's own light going along with them, and the crown thinning over them. A test looks at the same grass for twenty seconds, by day and of an evening.
+- *Petals* go by on the wind all over the place, some thirty in sight in the open and some fifty round the old cherry (there were ten or so), none past a gate or over the house. `GroveFilmTests.PetalsOnTheWind` films them.
+
+Open, the owner's: the numbers; whether Hazel stays; whether the game's other bushes are drawn round like these; whether the shade under the meadow's trees, which stirs with their crowns, is to hold still too. Not yet: how one comes to know there is such a place (petals on the wind, perhaps, the nearer the more).

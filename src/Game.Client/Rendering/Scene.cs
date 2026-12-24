@@ -57,9 +57,10 @@ public sealed partial class Scene(ArtLibrary art)
         // What is worn may make it broader (ItemKind.Light: a crown of glowcaps), and of its own colour.
         if (showPlayer)
         {
-            // In the Blushgrove, which has light enough of its own, it is no more than a glow about them, so that its evening is one (decision 0137).
-            double worn = player.Bag.Light, share = session.Blushgrove.Here ? 0.34 : 1;
-            Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach + worn, Colour = session.Blushgrove.Here ? LampLight : player.Bag[Bag.FirstGear].Item == Items.GlowcapCrown ? CrownLight : worn > 0 ? HatLight : LightKind.Carried.Colour, Strength = share });
+            // Under the Blushgrove's sky it is less, or none (Scene.Grove.cs).
+            double worn = player.Bag.Light, under = UnderGroveSky(session, between), share = 1 - under * (1 - 0.34 * (session.Blushgrove.State?.Dusk ?? 0));
+            Rgba own = player.Bag[Bag.FirstGear].Item == Items.GlowcapCrown ? CrownLight : worn > 0 ? HatLight : LightKind.Carried.Colour;
+            if (share > 0.004) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach + worn, Colour = Rgba.Lerp(own, LampLight, (int)(256 * under)), Strength = share });
         }
         if (player.Alive && showPlayer) AddPlayer(session, between);
 

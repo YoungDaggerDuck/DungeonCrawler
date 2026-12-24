@@ -1,4 +1,4 @@
-// What is in the air of the Blushgrove (Scene.Grove.cs is the hub): petals that somebody stirred or that come down off the old cherry, steam and smoke, the sun that falls through by day, dust in it, sparks over the hearth, fireflies once it is dark, and what goes up round the old cherry when
+// What is in the air of the Blushgrove (Scene.Grove.cs is the hub; its petals are in Scene.Grove.Petals.cs): steam and smoke, the sun that falls through by day, dust in it, sparks over the hearth, fireflies once it is dark, and what goes up round the old cherry when
 // it is awake. All of it comes from the clock and the place, and only what is near is made.
 
 using Engine;
@@ -23,46 +23,7 @@ public sealed partial class Scene
         GroveArt own = GroveOf;
         TempleView view = Temple;
         double t = groveNow, dusk = groveDusk;
-        PetalCover petals = grove.Petals!;
-
-        // Petals under the feet of whoever walks.
-        Player player = session.Player;
-        petals.Land(t);
-        if (player.Alive && !session.Blushgrove.Holds) petals.Walk(t, PlayerX, PlayerY + player.Body.HalfH - 1, player.Body.VX, player.Body.VY);
-        foreach (ref readonly PetalCover.Flight f in petals.Aloft.AsSpan())
-        {
-            if (!f.Flies) continue;
-            (double x, double y, double h, int turn) = PetalCover.At(f, t);
-            Movers.Add(new Mover { Picture = own.Flakes[f.Tone, turn], X = x, Y = y, H = h, Depth = y + 0.5, Order = 1 });
-            view.OnFloor.Add(new TempleView.Point(x, y, Rgba.Black, 0.18, 1));
-        }
-        // And off the crown of the old cherry, one after the other, a little sideways with the wind.
-        (int treeX, int treeY) = GrovePlaces.Tree;
-        if (Math.Abs(groveX - treeX) < 460 && Math.Abs(groveY - treeY) < 420)
-            for (int k = 0; k < 18; k++)
-            {
-                double fromX = treeX + 100 * (Own(k, 1, 9) * 2 - 1), fromY = treeY + 10 + 22 * Own(k, 2, 9), z = 56 + 34 * Own(k, 3, 9), takes = z / (9 + 4 * Own(k, 4, 9)), waits = 3 + 5 * Own(k, 5, 9), u = (t + 40 * Own(k, 6, 9)) % (takes + waits) / takes;
-                if (u >= 1) continue;
-                double x = fromX + (10 + 22 * Own(k, 7, 9)) * u + 4 * Math.Sin(u * 11 + k) * Math.Sqrt(Math.Sin(Math.PI * u)), y = fromY + (3 + 9 * Own(k, 8, 9)) * u;
-                Movers.Add(new Mover { Picture = own.Flakes[1 + k % 4, (int)(u * 26 + k) % 4], X = groveLeft + x, Y = groveTop + y, H = z * (1 - u), Depth = groveTop + y + 0.5, Order = 1, Id = k });
-                if (u > 0.5) view.OnFloor.Add(new TempleView.Point(groveLeft + x, groveTop + y, Rgba.Black, 0.18, 1));
-            }
-        // Those that lie on the brook and go with it, and slowly over the pond.
-        for (int k = 0; k < 40; k++)
-        {
-            double a = Own(k, 1, 77), b = Own(k, 2, 77), x, y;
-            if (k < 14)
-            {
-                y = 48 + (b * 330 + t * (13 + 6 * a)) % 330;
-                x = BrookAt(y) + (a - 0.5) * 22 + 2 * Math.Sin(t + k);
-            }
-            else (x, y) = (742 + (a * 350 + t * (1.2 + 1.2 * Own(k, 3, 77))) % 350, 376 + b * 164 + 2 * Math.Sin(t * 0.4 + k));
-            if (Math.Abs(x - groveX) > 330 || Math.Abs(y - groveY) > 230 || !WetAt(x, y) || !WetAt(x + 1, y + 1)) continue;
-            Rgba c = PetalCover.Tones[1 + k % 4];
-            view.OnFloor.Add(new TempleView.Point(groveLeft + x, groveTop + y, c));
-            view.OnFloor.Add(new TempleView.Point(groveLeft + x + 1, groveTop + y, c));
-            view.OnFloor.Add(new TempleView.Point(groveLeft + x + k % 2, groveTop + y + 1, c));
-        }
+        AddPetals(session);
 
         // Steam off the spring and the pots, smoke out of the pipe of the stove, the mist over the foot of the fall.
         (int sx, int sy) = GrovePlaces.Spring;
@@ -133,7 +94,7 @@ public sealed partial class Scene
             if (v is <= 0 or >= 1) continue;
             double z = 66 + 92 * Own(k, 3, 43), px = x + 106 * (Own(k, 4, 43) * 2 - 1) * (1 - 0.35 * Math.Abs(z - 100) / 60) + 26 * v + 8 * Math.Sin(v * 8 + k), py = y - 30 + 96 * Own(k, 5, 43) + 3 * Math.Sin(v * 6 + 2 * k);
             int turn = (int)(v * 20 + k) % 4;
-            PixelCanvas flake = k % 3 == 0 ? own.Flakes[1 + k % 4, turn] : own.Blooms[k & 1, turn];
+            PixelCanvas flake = k % 3 == 0 ? own.Flakes[1 + k % 4, turn] : own.Blooms[k & 3, turn];
             Movers.Add(new Mover { Picture = flake, Glow = flake, Dims = 0.3, X = groveLeft + px, Y = groveTop + py, H = z * (1 - v), Depth = groveTop + py + 0.5, Order = 1, Id = 400 + k });
         }
     }

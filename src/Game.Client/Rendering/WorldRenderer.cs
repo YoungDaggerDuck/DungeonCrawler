@@ -74,6 +74,9 @@ public sealed partial class WorldRenderer : IDisposable
         // A part of something broad has the light at each of its corners (Mover.Broad); Light is its north-west's.
         public bool Broad;
         public Rgba NorthEast, SouthWest, SouthEast;
+
+        // How clearly it is seen through what stands before it (Mover.Seen).
+        public double Seen;
     }
 
     // A halo to draw this frame: its picture, where its middle goes on screen, and how strong it is.
@@ -493,7 +496,7 @@ public sealed partial class WorldRenderer : IDisposable
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
-                Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White, Dims = mover.Dims,
+                Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White, Dims = mover.Dims, Seen = mover.Seen,
             };
             if (mover.Broad && Lit)
             {
@@ -522,6 +525,16 @@ public sealed partial class WorldRenderer : IDisposable
         }
         (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
+
+        // What is seen through what stands before it: once more over all of it, thinly. Where nothing hides it that changes nothing.
+        renderer.Depth = DepthMode.Off;
+        foreach (Standing item in standing)
+        {
+            if (item.Seen <= 0) continue;
+            (renderer.Tint, renderer.Alpha) = (item.Light, item.Seen);
+            renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+        }
+        (renderer.Tint, renderer.Alpha) = (Rgba.White, 1);
 
         if (Lit)
         {

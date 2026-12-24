@@ -65,13 +65,14 @@ public static class Daylight
     const double Low = 0.42;
 
     /// <summary>The Blushgrove's light at a tile under its open sky, so deep in as At's; and within its house; as far as the dusk has come.</summary>
-    public static (float R, float G, float B) InGrove(double depth, int x, int y, double clock, double dusk, bool room)
+    public static (float R, float G, float B) InGrove(double depth, int x, int y, double dusk, bool room)
     {
         if (room) return Towards(Room, RoomNight, dusk);
-        double pools = Math.Clamp((Engine.Noise.VNoise((x + 0.5) / 6, (y + 0.5) / 6, 0xDA73) - 0.30) / 0.34, 0, 1), cloud = Engine.Noise.VNoise((x + 0.5 + clock * DriftSpeed) / DriftTiles, (y + 0.5) / DriftTiles, 0xDA71);
+        // (No cloud passes over it, as one does over a meadow: its shade holds still.)
+        double pools = Math.Clamp((Engine.Noise.VNoise((x + 0.5) / 6, (y + 0.5) / 6, 0xDA73) - 0.30) / 0.34, 0, 1);
         (float R, float G, float B) day = Towards(GroveShade, GroveSun, pools);
         // A little darker under the rock round it, all the way round.
-        float rim = (float)(0.90 + 0.10 * Math.Clamp((depth - 1) / (Deep - 1), 0, 1)) * (float)(1 - 0.06 * Math.Clamp((cloud - CloudFrom) / 0.5, 0, 1));
+        float rim = (float)(0.90 + 0.10 * Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
         (float R, float G, float B) now = dusk <= 0 ? day : dusk < Low ? Towards(day, GroveLow, dusk / Low) : Towards(GroveLow, GroveNight, (dusk - Low) / (1 - Low));
         return (now.R * rim, now.G * rim, now.B * rim);
     }

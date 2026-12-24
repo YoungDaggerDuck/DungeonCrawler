@@ -481,7 +481,7 @@ Shown by: `src/Game.Sim/Sim/Giving.cs`, `src/Game.Sim/Content/Items.cs`, `WornSe
 
 ### A thing cut into parts is lit at its corners
 
-What is too broad to be lit by one light is cut into parts, each a mover, and a part takes the light at its four corners (`Mover.Broad`, `Renderer2D.Corners`), which it shares with the parts beside it: so no step shows. Only the parts before a figure behind it thin out.
+What is too broad to be lit by one light is cut into parts, each a mover, and a part takes the light at its four corners (`Mover.Broad`, `Renderer2D.Corners`), which it shares with the parts beside it: so no step shows. It is never thinned for a figure behind it: the figure is drawn once more, faint, over all that stands (`Mover.Seen`, decision 0139).
 Shown by: `src/Game.Client/Rendering/Scene.Grove.cs` (`AddOldCherry`), `tests/Engine/RendererTests.cs`, decision 0137.
 
 ### A long story is filmed in scenes

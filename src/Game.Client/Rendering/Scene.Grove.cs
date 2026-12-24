@@ -3,11 +3,13 @@
 //
 //   Scene.Grove.cs        the old cherry, the house, what hangs and floats, the bells, the waterfall
 //   Scene.Grove.Life.cs   the old man, his guest, the cat, the bathers, the fox of light
-//   Scene.Grove.Air.cs    petals, steam, light that falls, fireflies
+//   Scene.Grove.Air.cs    steam, light that falls, fireflies, and what is seen as the old cherry wakes
+//   Scene.Grove.Petals.cs the petals that are not still
 //   Scene.Grove.Use.cs    the key over what can be used, what somebody thinks of, and what is seen as something is done
 //
 // Every place here is in art pixels from the place's north-west corner, as GrovePlaces.g.cs has them.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Game.Art;
@@ -50,6 +52,23 @@ public sealed partial class Scene
     }
 
     static void Towards(ref double now, bool on, double takes, double passed) => now = Math.Clamp(now + (on ? passed : -passed) / takes, 0, 1);
+
+    // How far under the Blushgrove's open sky the player is, from 0 to 1, and when that was. Their own small light is none there by day, where it would be a patch of lighter shade that goes along with them (its shade holds still: the owner, 24 December 2026), and no more than a glow of an evening, so that
+    // its evening is one. It is by how much of the ground about them is under that sky, and takes most of a second to come or go.
+    double underSky, underSkyAt = double.NaN;
+
+    double UnderGroveSky(GameSession session, double between)
+    {
+        double clock = session.Clock + (between - 1) * GameSession.Tick, passed = clock - underSkyAt;
+        int open = 0, tx = Num.FloorToInt(PlayerX / World.TS), ty = Num.FloorToInt(PlayerY / World.TS);
+        for (int j = -2; j <= 2 && session.Blushgrove.Here; j++)
+            for (int i = -2; i <= 2; i++)
+                if (Tiles.IsSky[session.World.GetTile(TileLayer.Ground, tx + i, ty + j)]) open++;
+        double to = Math.Min(1, open / 12.0), most = passed / 0.8;
+        underSky = passed is >= 0 and < 0.5 ? underSky + Math.Clamp(to - underSky, -most, most) : to;
+        underSkyAt = clock;
+        return underSky;
+    }
 
     // Something of the place: its foot at (x, y), the line it stands on, how much of its glow is not seen.
     void Put(PixelCanvas picture, PixelCanvas? glow, int originX, int originY, double x, double y, double line, double dims = 0, int id = 0)
@@ -156,11 +175,14 @@ public sealed partial class Scene
             (int tx, int ty) = young[k];
             double x = (tx + 0.5) * World.TS, y = (ty + 1) * World.TS - 4;
             if (Math.Abs(x - groveX) > 330 || Math.Abs(y - groveY) > 240 || session.World.GetTile(TileLayer.Object, st.X + tx, st.Y + ty) is not (Tiles.BlossomTree or Tiles.BareTree)) continue;
-            Temple.OnGround.Add(new TempleView.Laid(art.Shade(66, 30, ((int)(groveNow * 0.5) + k) % 3), groveLeft + x + 11, groveTop + y + 5, 0.85 - 0.45 * groveDusk));
+            Temple.OnGround.Add(new TempleView.Laid(GroveOf.YoungShades[k % 4], groveLeft + x + 9, groveTop + y + 3, 1 - 0.5 * groveDusk));
         }
     }
 
     // ---- the old cherry ----
+
+    // How clearly the player is seen through it.
+    const double SeenThrough = 0.5;
 
     void AddOldCherry(GroveState st)
     {
@@ -168,20 +190,21 @@ public sealed partial class Scene
         (int x, int y) = GrovePlaces.Tree;
         if (Math.Abs(groveX - x) > 460 || Math.Abs(groveY - y) > 460) return;
         double wake = Smooth(grove.Bloom);
-        // Whoever stands behind it is seen through its crown, there where they are.
-        bool behind = groveY < y - 2 && groveY > y - own.OldFoot && Math.Abs(groveX - x) < own.OldWide / 2 + 8;
+        // Whoever stands behind it is seen through its crown, faintly, there where they are. It stays whole.
+        if (groveY < y - 2 && groveY > y - own.OldFoot && Math.Abs(groveX - x) < own.OldWide / 2 + 8)
+            foreach (ref Mover mover in CollectionsMarshal.AsSpan(Movers))
+                if (mover.Order == WorldRenderer.PlayerOrder) mover.Seen = SeenThrough;
         // Its shade on the grass, broad, to the lower right of it.
-        Temple.OnGround.Add(new TempleView.Laid(art.Shade(208, 92, (int)(groveNow * 0.4) % 3), groveLeft + x + 22, groveTop + y + 4, 0.9 - 0.45 * groveDusk));
+        Temple.OnGround.Add(new TempleView.Laid(own.OldShade, groveLeft + x + 26, groveTop + y + 16, 1 - 0.5 * groveDusk));
         for (int k = 0; k < own.Old.Length; k++)
         {
             GroveArt.Part part = own.Old[k];
             double middle = x + part.X + GroveArt.Piece / 2.0, mid = y + part.Y + GroveArt.Piece / 2.0;
-            bool near = behind && (middle - groveX) * (middle - groveX) + (mid - groveY + 8) * (mid - groveY + 8) < 27 * 27;
             // The light goes up its trunk and out through its boughs, brightest where it has just come to.
             double out_ = Math.Sqrt((middle - x) * (middle - x) + (mid - y + 40) * (mid - y + 40)) / 150, come = grove.Bloom * WakesIn - 0.3 - 1.25 * out_, shine = Smooth(come / 0.5) * (0.66 + 0.06 * Math.Sin(groveNow * 1.3) + 0.34 * (1 - Smooth((come - 0.4) / 0.9)));
             Movers.Add(new Mover
             {
-                Picture = near ? part.Thinned : part.Colour, Glow = shine > 0.02 ? part.Glow : null, Dims = 1 - shine, Broad = true, OriginX = GroveArt.Piece / 2, OriginY = GroveArt.Piece / 2,
+                Picture = part.Colour, Glow = shine > 0.02 ? part.Glow : null, Dims = 1 - shine, Broad = true, OriginX = GroveArt.Piece / 2, OriginY = GroveArt.Piece / 2,
                 X = groveLeft + middle, Y = groveTop + mid, Depth = groveTop + y, Order = 1, Id = k,
             });
         }
