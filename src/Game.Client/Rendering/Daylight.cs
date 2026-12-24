@@ -55,6 +55,29 @@ public static class Daylight
     /// <summary>Where on its noise a cloud's shadow and the standing shade begin: below these the ground is in full sun.</summary>
     public const double CloudFrom = 0.4, DappleFrom = 0.62;
 
+    /// <summary>
+    /// The light of the Blushgrove (decision 0137; tools/mockups/blushgrove.py): an afternoon in warm pools with cool shade between, low sun as the dusk comes, and an evening blue enough for lanterns; and within its
+    /// house, the day that falls in, and next to none of an evening but the hearth's and the lamps'.
+    /// </summary>
+    static readonly (float R, float G, float B) GroveSun = (1.00f, 0.98f, 0.90f), GroveShade = (0.86f, 0.83f, 0.85f), GroveLow = (0.92f, 0.67f, 0.60f), GroveNight = (0.355f, 0.365f, 0.62f), Room = (0.92f, 0.84f, 0.77f), RoomNight = (0.27f, 0.235f, 0.30f);
+
+    /// <summary>How far the dusk has come where the sun is at its lowest, between the day and the night.</summary>
+    const double Low = 0.42;
+
+    /// <summary>The Blushgrove's light at a tile under its open sky, so deep in as At's; and within its house; as far as the dusk has come.</summary>
+    public static (float R, float G, float B) InGrove(double depth, int x, int y, double clock, double dusk, bool room)
+    {
+        if (room) return Towards(Room, RoomNight, dusk);
+        double pools = Math.Clamp((Engine.Noise.VNoise((x + 0.5) / 6, (y + 0.5) / 6, 0xDA73) - 0.30) / 0.34, 0, 1), cloud = Engine.Noise.VNoise((x + 0.5 + clock * DriftSpeed) / DriftTiles, (y + 0.5) / DriftTiles, 0xDA71);
+        (float R, float G, float B) day = Towards(GroveShade, GroveSun, pools);
+        // A little darker under the rock round it, all the way round.
+        float rim = (float)(0.90 + 0.10 * Math.Clamp((depth - 1) / (Deep - 1), 0, 1)) * (float)(1 - 0.06 * Math.Clamp((cloud - CloudFrom) / 0.5, 0, 1));
+        (float R, float G, float B) now = dusk <= 0 ? day : dusk < Low ? Towards(day, GroveLow, dusk / Low) : Towards(GroveLow, GroveNight, (dusk - Low) / (1 - Low));
+        return (now.R * rim, now.G * rim, now.B * rim);
+    }
+
+    static (float R, float G, float B) Towards((float R, float G, float B) a, (float R, float G, float B) b, double t) => ((float)(a.R + (b.R - a.R) * t), (float)(a.G + (b.G - a.G) * t), (float)(a.B + (b.B - a.B) * t));
+
     /// <summary>The least share of the day any open tile has: under a cloud's deepest and in the standing shade at once.</summary>
     public const double Least = (1 - Drift) * (1 - Dapple);
 

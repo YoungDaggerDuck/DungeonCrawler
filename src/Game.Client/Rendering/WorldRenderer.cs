@@ -336,6 +336,7 @@ public sealed partial class WorldRenderer : IDisposable
         DrawPool(view, clock);
         DrawWaters(view, clock, movers);
         DrawMoss(view, clock, tx0, ty0, tx1, ty1);
+        DrawPetals(view, tx0, ty0, tx1, ty1);
 
         // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
         // shadow of what stands, at its place on the ground however high it is: the one the light casts from its picture
@@ -488,7 +489,7 @@ public sealed partial class WorldRenderer : IDisposable
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
-                Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White,
+                Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White, Dims = mover.Dims,
             });
         }
 
@@ -655,7 +656,7 @@ public sealed partial class WorldRenderer : IDisposable
         }
 
         // The day, where the ground lies open to the sky (decision 0072): no stamp, nothing kept.
-        light.AddDaylight(clock, Temple?.Day ?? 1);
+        light.AddDaylight(clock, Temple?.Day ?? 1, Temple?.Dusk ?? 0);
         light.Finish();
     }
 
@@ -678,6 +679,8 @@ public sealed partial class WorldRenderer : IDisposable
                 PixelCanvas picture = art.Ray(length, width, RayColour);
                 int footX = view.TileX(x) + TS / 2 * s, footY = view.TileY(y) + TS / 2 * s;
                 double breath = (0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1)) * day;
+                if (Temple is { Dusk: > 0 } evening && Tiles.IsGroveGround(world.GetTile(TileLayer.Ground, x, y))) breath *= Math.Max(0, 1 - 1.4 * evening.Dusk); // none of an evening (decision 0137)
+                if (breath <= 0.02) continue;
                 halos.Add(new Halo
                 {
                     Picture = picture,

@@ -31,9 +31,21 @@ public sealed partial class Blushgrove
         }
     }
 
+    /// <summary>How often the wind plays it while nobody else does, how long from note to note, and from how far off it is heard, in seconds and tiles.</summary>
+    public const double WindEvery = 17, WindNote = 0.62, WindHeard = 11;
+
     void Bells(GroveState st, double dt)
     {
-        if (st.Tune == 0) return;
+        if (st.Tune == 0)
+        {
+            // The wind, by the clock alone, until the chest has come.
+            double now = s.Clock % WindEvery;
+            int note = (int)(now / WindNote);
+            if (note >= TheTune.Length || now - note * WindNote >= dt || ChestIsUp(st)) return;
+            (double wx, double wy) = Foot(st, BlushgrovePlan.Bells[TheTune[note]]);
+            if (Away(s.Player.Body.X, s.Player.Body.Y, wx, wy) < WindHeard * TS) Tell(GroveMoment.WindRings, wx, wy, TheTune[note]);
+            return;
+        }
         st.TuneFor += dt;
         if (st.Tune < TheTune.Length)
         {

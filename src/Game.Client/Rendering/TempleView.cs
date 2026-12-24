@@ -26,6 +26,21 @@ public sealed class TempleView
     public List<Laid> Burning { get; } = [];
     public List<Laid> InAir { get; } = [];
 
+    /// <summary>What is soft in the air and hides a little of what is behind it: steam, smoke, mist. Each is lit as the ground under it is.</summary>
+    public List<Laid> Soft { get; } = [];
+
+    /// <summary>A single pixel, or a few to a side: on the ground, lit as it is, under all that stands; or in the air, over everything, of its own light, or lit as the ground under it is.</summary>
+    public readonly record struct Point(double X, double Y, Rgba Colour, double Strength = 1, int Size = 1, bool Lit = false);
+    public List<Point> OnFloor { get; } = [];
+    public List<Point> Lights { get; } = [];
+
+    /// <summary>The petals that lie on the grass of the Blushgrove (decision 0137), and how far the evening has come there, from 0 to 1.</summary>
+    public PetalCover? Petals { get; set; }
+    public double Dusk { get; set; }
+
+    /// <summary>How strongly what burns in the Blushgrove does so at this hour: the hearth and the lamp by day burn low.</summary>
+    public Func<ushort, double>? Hour { get; set; }
+
     /// <summary>The scene of the keepers' house near, which says how brightly its murals and its channels burn (decision 0126); nothing where there is none.</summary>
     public Scene? Keepers { get; set; }
     public List<Shade> Shades { get; } = [];
@@ -68,6 +83,7 @@ public sealed class TempleView
     public double Source(int x, int y, ushort kind)
     {
         if (kind is Tiles.MuralGarden or Tiles.MuralSun or Tiles.MuralCourt) return Keepers?.MuralBurns(kind) ?? 0;
+        if (Hour != null && Tiles.IsGroveObject(kind)) return Hour(kind);
         if (Drunk is { } drunk && drunk.X == x && drunk.Y == y) return drunk.Left;
         return Tiles.IsFire[kind] && !TakesFire ? 1 : 1 - Dark;
     }

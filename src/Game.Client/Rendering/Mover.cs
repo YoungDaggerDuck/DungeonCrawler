@@ -13,6 +13,9 @@ public struct Mover
     /// <summary>The picture of its lit pixels, if it has any: drawn after the light, so that the dark never dims it.</summary>
     public PixelCanvas? Glow;
 
+    /// <summary>How much of its glow is not seen, from 0 for all of it: a lantern on its way to burning.</summary>
+    public double Dims;
+
     /// <summary>The pixel of the picture that sits on the mover's place: the middle of its feet.</summary>
     public int OriginX, OriginY;
 

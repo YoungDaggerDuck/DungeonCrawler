@@ -335,17 +335,21 @@ public sealed class ArtLibrary
     /// <summary>One of the five of a Starwell over the water (decision 0125): a point with four long arms.</summary>
     public PixelCanvas Twinkle => (strewn.TryGetValue(("twinkle", 0, 0), out Picture? p) ? p : Keep(("twinkle", 0, 0), Plain(WandArt.Twinkle()))).Colour;
 
-    /// <summary>A figure that stands in water a hand deep: without the three rows under which it does, given the row its feet end at.</summary>
-    public PixelCanvas Wading(PixelCanvas figure, int feetY)
+    /// <summary>A figure that stands in water a hand deep, or so many rows deep: without the rows that are under it, given the row its feet end at.</summary>
+    public PixelCanvas Wading(PixelCanvas figure, int feetY, int deep = 3)
     {
-        if (wading.TryGetValue(figure, out PixelCanvas? cut)) return cut;
+        if (wading.TryGetValue((figure, deep), out PixelCanvas? cut)) return cut;
         cut = figure.Clone();
-        for (int y = feetY - 3; y < cut.Height; y++)
+        for (int y = feetY - deep; y < cut.Height; y++)
             for (int x = 0; x < cut.Width; x++) cut.SetPixel(x, y, Rgba.Clear);
-        return wading[figure] = cut;
+        return wading[(figure, deep)] = cut;
     }
 
-    readonly Dictionary<PixelCanvas, PixelCanvas> wading = [];
+    readonly Dictionary<(PixelCanvas, int), PixelCanvas> wading = [];
+
+    /// <summary>What moves in the Blushgrove, and the light behind a gift (GroveArt.cs): made when it is first asked for.</summary>
+    public GroveArt Grove => grove ??= new GroveArt();
+    GroveArt? grove;
 
     public PixelCanvas WaterRing(int frame) => (strewn.TryGetValue(("water-ring", 0, frame), out Picture? p) ? p : Keep(("water-ring", 0, frame), Plain(WandArt.Ring(frame)))).Colour;
     public PixelCanvas Calf(int way, int moment) => (strewn.TryGetValue(("calf", (ushort)way, moment), out Picture? p) ? p : Keep(("calf", (ushort)way, moment), Plain(WandArt.Calf(way, moment)))).Colour;

@@ -3,6 +3,7 @@
 //   OpenWater.cs         which pixels are its water, how deep each is, its bottom, and what stands by it upside down
 //   OpenWater.Paint.cs   a frame of it: its bottom and what lies in it, bent by its waves, and the glints on them
 //   OpenWater.Fish.cs    the fish in it
+//   OpenWater.Koi.cs     the koi of a pond that has them
 //   OpenWater.Surf.cs    a sea: its shore, and the waves that come up it
 //
 // Its surface is a real one (WaterSurface). Its shore is the terrain painter's, by the tiles, so that what is water to the eye is water to the feet. A clear one is painted from its bottom up (LivingLook.Tints); any other keeps the picture the
@@ -184,6 +185,7 @@ public sealed partial class OpenWater
         Stand();
         Surface = new WaterSurface(Left, Top, Wide, High, water) { Flows = look.Flows };
         Stock();
+        StockKoi();
     }
 
     // A brook's banks: earth for a few pixels in from its shore, light along its outer edge and dark at the water, and then the water.
@@ -250,6 +252,7 @@ public sealed partial class OpenWater
     void LayBottom(int row)
     {
         Rgba[] tints = look.Tints!;
+        if (look.DuskTints != null) evening ??= new Vector4[Wide * High];
         GroundLook sand = TerrainLooks.Ground(look.Bottom);
         for (int y = row * TS; y < (row + 1) * TS; y++)
             for (int x = 0; x < Wide; x++)
@@ -286,16 +289,22 @@ public sealed partial class OpenWater
                 double wander = 5 * (Field(Left + x, Top + y, 22, 31) - 0.5);
                 float depth = MathF.Pow(Math.Clamp((float)(far[i] - 1 + wander) / look.Deepest, 0, 1), 0.8f);
                 Vector3 tone = Of(tints[Math.Clamp((int)MathF.Round(depth * (tints.Length - 1)), 0, tints.Length - 1)]);
-                float see = MathF.Floor(Math.Clamp(1.02f - depth * (1 - look.Show) * 1.35f, look.Show * 0.5f, 0.9f) * 12) / 12;
+                float see = MathF.Floor(Math.Clamp(1.02f - depth * (1 - look.Show) * 1.35f, look.Show * 0.5f, 0.9f) * 12) / 12 * (look.Seen / 0.9f);
                 if (floor[i].W > 0) see = MathF.Max(see, 0.62f);
                 var bed = new Vector3(floor[i].X, floor[i].Y, floor[i].Z);
                 Vector3 seen = bed * see * (new Vector3(0.35f) + tone * (0.65f * 1.35f / 255)) + tone * (1 - see);
                 if (TerrainPainter.LandingShades(world, Left + x, Top + y)) seen *= new Vector3(0.52f, 0.56f, 0.66f);
                 floor[i] = new Vector4(seen, 0);
+                if (evening == null) continue;
+                Vector3 late = Of(look.DuskTints![Math.Clamp((int)MathF.Round(depth * (look.DuskTints.Length - 1)), 0, look.DuskTints.Length - 1)]);
+                evening[i] = new Vector4(bed * see * (new Vector3(0.35f) + late * (0.65f * 1.35f / 255)) + late * (1 - see), 0);
             }
     }
 
     bool[]? laps;
+
+    // Its bottom and the water over it as an evening has them, for a water that has one.
+    Vector4[]? evening;
 
     // Where a landing stands in it there is no water, though it is as deep there as round it: its shore is the land's.
     void Stand()

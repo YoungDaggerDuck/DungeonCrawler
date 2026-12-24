@@ -26,7 +26,7 @@ public static class SpawnTableTests
             Check.That(line.On.Select(t => Tiles.Of(t).Name).SequenceEqual(rule.On), $"Line {i} stands on the grounds it names.");
         }
         Check.That(rules.All.Where(l => !l.OfPlace).Select(l => l.Biome).Distinct().Count() == 3, "The hollows, mossdeep and cinderways each have a line.");
-        string[] places = ["meadow", "grove", "pond", "skywell", "forest"];
+        string[] places = ["meadow", "grove", "pond", "skywell", "forest", "blushgrove"];
         foreach (string place in places)
         {
             // The petal slime is the one creature of a place that is no critter (decision 0114): it has a purse and a cap as the others have.

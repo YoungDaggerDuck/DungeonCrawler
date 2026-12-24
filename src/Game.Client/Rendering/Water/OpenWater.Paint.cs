@@ -23,7 +23,9 @@ public sealed partial class OpenWater
         if (under.Length == 0) (under, shown, shownBurns) = (new Vector4[Wide * High], new uint[Wide * High], new bool[Wide * High]);
         for (int y = ay; y < by; y++)
         {
-            Array.Copy(floor, y * Wide + ax, under, y * Wide + ax, bx - ax);
+            if (evening != null && Dusk > 0)
+                for (int i = y * Wide + ax; i < y * Wide + bx; i++) under[i] = Vector4.Lerp(floor[i], evening[i], (float)Dusk);
+            else Array.Copy(floor, y * Wide + ax, under, y * Wide + ax, bx - ax);
             Array.Copy(mirror, y * Wide + ax, shown, y * Wide + ax, bx - ax);
             Array.Copy(burns, y * Wide + ax, shownBurns, y * Wide + ax, bx - ax);
         }
@@ -38,11 +40,17 @@ public sealed partial class OpenWater
     // Something that moves, upside down as far below its place as it is above it.
     void Pass(in Mover m)
     {
+        Pass(m, m.Picture, false);
+        if (m.Glow is { } glow && m.Dims < 0.5) Pass(m, glow, true);
+    }
+
+    void Pass(in Mover m, PixelCanvas picture, bool glows)
+    {
         double x = m.X - m.OriginX, foot = m.Y - 1 + Raised(m.X, m.Y - 2);
-        if (x + m.Picture.Width < Left + ax || x > Left + bx || foot + m.H + m.Picture.Height < Top + ay || foot > Top + by) return;
-        ReadOnlySpan<uint> pixels = m.Picture.Pixels;
-        int w = m.Picture.Width, from = (int)Math.Floor(x) - Left, line = (int)Math.Round(foot) - Top, up = (int)Math.Round(m.H);
-        for (int y = 0; y < m.Picture.Height; y++)
+        if (x + picture.Width < Left + ax || x > Left + bx || foot + m.H + picture.Height < Top + ay || foot > Top + by) return;
+        ReadOnlySpan<uint> pixels = picture.Pixels;
+        int w = picture.Width, from = (int)Math.Floor(x) - Left, line = (int)Math.Round(foot) - Top, up = (int)Math.Round(m.H);
+        for (int y = 0; y < picture.Height; y++)
         {
             int to = line + (m.OriginY - 1 - y) + up;
             if (to < ay || to >= by) continue;
@@ -51,7 +59,7 @@ public sealed partial class OpenWater
                 uint p = pixels[y * w + k];
                 int at = from + k;
                 if (p >> 24 < 200 || at < ax || at >= bx) continue;
-                (shown[to * Wide + at], shownBurns[to * Wide + at]) = (p, false);
+                (shown[to * Wide + at], shownBurns[to * Wide + at]) = (p, glows);
             }
         }
     }
@@ -62,6 +70,13 @@ public sealed partial class OpenWater
         Span<uint> low = Under.Edit(), over = Over.Edit();
         Vector4 glint = Wide4(look.Glint), bright = Wide4(look.Bright), sky = Wide4(look.Sky);
         Vector4? rim = look.Rim is { } a ? Wide4(a) : null, rimLight = look.RimLight is { } b ? Wide4(b) : null;
+        // Of an evening nothing on it is as bright as by day.
+        if (evening != null && Dusk > 0)
+        {
+            float late = (float)Dusk;
+            (glint, bright, sky) = (Vector4.Lerp(glint, new Vector4(168, 128, 176, 0), late), Vector4.Lerp(bright, new Vector4(214, 184, 208, 0), late), Vector4.Lerp(sky, new Vector4(196, 140, 178, 0), late));
+            if (rimLight is { } whole) rimLight = Vector4.Lerp(whole, new Vector4(206, 166, 190, 0), late);
+        }
         bool shines = false;
         for (int y = ay + 1; y < by - 1; y++)
             for (int x = ax + 1; x < bx - 1; x++)
@@ -72,7 +87,7 @@ public sealed partial class OpenWater
                     (low[i], over[i]) = (look.Surf ? Land(x, y, i, t) : banks != null ? banks[i] : 0, 0);
                     continue;
                 }
-                float lean = leans[i], broad = broads[i], out_ = far[i];
+                float lean = leans[i] * look.Calm, broad = broads[i] * look.Calm, out_ = far[i];
                 if (look.Surf)
                 {
                     // The long waves that come in to the shore, and lie down as they come.
@@ -104,7 +119,7 @@ public sealed partial class OpenWater
                 if (broad < -0.02f) c *= broad < -0.07f ? 0.80f : 0.91f;
                 else if (broad > 0.02f) c *= broad > 0.07f ? 1.12f : 1.05f;
                 // The glints: a line a pixel across along the crest of what leans to the light.
-                bool crest = lean > 0.045f && ((lean >= leans[i - Wide] && lean > leans[i + Wide]) || (lean >= leans[i - 1] && lean > leans[i + 1] && lean > 0.095f));
+                bool crest = lean > 0.045f && ((leans[i] >= leans[i - Wide] && leans[i] > leans[i + Wide]) || (leans[i] >= leans[i - 1] && leans[i] > leans[i + 1] && lean > 0.095f));
                 if (crest && out_ > 2) c = lean > 0.105f ? bright : Vector4.Lerp(c, glint, lean > 0.075f ? 0.75f : lean > 0.058f ? 0.42f : 0.16f);
                 // Its shore: a soft line, and a bright one broken along it, that breathe very slowly.
                 if (rim is { } edge && look.Flows > 0)

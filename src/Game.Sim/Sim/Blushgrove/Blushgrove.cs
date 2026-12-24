@@ -10,7 +10,7 @@
 //   the fox         of light comes once the altar burns, and goes before to whatever lantern is still dark; when none is, it gives sandals (Blushgrove.Fox.cs)
 //   the old cherry  wakes then, and gives a heart for good; from that evening on the lanterns light themselves, and all sit at the table under it
 //
-// What is lit, picked or opened is in the tiles; the rest is GroveState, one to a world. Blushgrove.Uses.cs says what can be used from where one stands. What it looks like is Rendering/Scene.Grove.cs's.
+// What is lit, picked or opened is in the tiles; the rest is GroveState, one to a world. Blushgrove.Uses.cs says what can be used from where one stands. What is heard there of itself is in Blushgrove.Breath.cs. What it looks like is Rendering/Scene.Grove.cs's.
 
 using Engine;
 using Game.Content;
@@ -25,8 +25,8 @@ public sealed partial class Blushgrove(GameSession session)
     /// <summary>What it has given, a bit each in GroveState.Gave.</summary>
     public const int Hat = 1, Pearl = 2, Robe = 4, Sandals = 8, Heart = 16;
 
-    /// <summary>How long after the crumbs a koi leaps, the first time; and until they are eaten.</summary>
-    public const double LeapsAfter = 2.4, CrumbsLast = 7;
+    /// <summary>How long after the crumbs a koi leaps, the first time, and is at its highest, where it lets go of the pearl; and until they are eaten.</summary>
+    public const double LeapsAfter = 2.4, LeapsHighest = 0.42, CrumbsLast = 7;
 
     /// <summary>How long after the lights are set out the one lantern on the island burns.</summary>
     public const double IsleAfter = 4.5;
@@ -62,7 +62,7 @@ public sealed partial class Blushgrove(GameSession session)
         string sound = moment switch
         {
             GroveMoment.Thinks => Cues.GroveThinks, GroveMoment.TakesLeaves or GroveMoment.Picks => Cues.LeavesRustle, GroveMoment.Pours => Cues.TeaPours, GroveMoment.CupReady => Cues.CupSet, GroveMoment.Drinks => Cues.Drinks, GroveMoment.Crumbs => Cues.CrumbsFall,
-            GroveMoment.KoiLeaps => Cues.KoiLeaps, GroveMoment.LightsSet => Cues.LightsSet, GroveMoment.StepsIn or GroveMoment.StepsOut => Cues.StepsInWater, GroveMoment.Mends => Cues.HeartFills, GroveMoment.Rings => Cues.BellFlowers[number], GroveMoment.TuneBreaks => "",
+            GroveMoment.KoiLeaps => Cues.KoiLeaps, GroveMoment.LightsSet => Cues.LightsSet, GroveMoment.StepsIn or GroveMoment.StepsOut => Cues.StepsInWater, GroveMoment.Mends => Cues.HeartFills, GroveMoment.Rings => Cues.BellFlowers[number], GroveMoment.WindRings => Cues.WindBells[number], GroveMoment.TuneBreaks => Cues.TuneBreaks,
             GroveMoment.ChestComes => Cues.ChestComes, GroveMoment.ChestOpens => Cues.CofferOpens, GroveMoment.FlameTaken => Cues.FlameTaken, GroveMoment.FlameOut => Cues.FlameOut, GroveMoment.LanternLit => Cues.LanternChimes[number % Cues.LanternChimes.Length],
             GroveMoment.CordLit or GroveMoment.PapersLit => Cues.CordLights, GroveMoment.AltarLit => Cues.AltarLights, GroveMoment.FoxComes => Cues.FoxComes, GroveMoment.TreeWakes => Cues.OldCherryWakes, GroveMoment.SitsDown or GroveMoment.GetsUp => Cues.Cushion, _ => "",
         };
@@ -122,6 +122,7 @@ public sealed partial class Blushgrove(GameSession session)
         Sitting(st, input, dt);
         Fox(st, dt);
         Tree(st, dt);
+        Breathe(st, dt);
         if (s.Giving.Now != null) return;
         Chosen = Nearest(st);
         if (input.InteractPressed && Chosen.Spot != GroveSpot.None) Use(Chosen);
@@ -134,11 +135,11 @@ public sealed partial class Blushgrove(GameSession session)
         {
             double before = st.CrumbsFor;
             st.CrumbsFor += dt;
-            if (before < LeapsAfter && st.CrumbsFor >= LeapsAfter && (st.Gave & Pearl) == 0)
+            (double x, double y) = Pixel(st, BlushgrovePlan.Feeding);
+            if (before < LeapsAfter && st.CrumbsFor >= LeapsAfter && (st.Gave & Pearl) == 0) Tell(GroveMoment.KoiLeaps, x, y);
+            if (st.CrumbsFor >= LeapsAfter + LeapsHighest && (st.Gave & Pearl) == 0)
             {
                 st.Gave |= Pearl;
-                (double x, double y) = Pixel(st, BlushgrovePlan.Feeding);
-                Tell(GroveMoment.KoiLeaps, x, y);
                 s.Giving.Give(Items.KoiPearl, x, y - 14);
             }
             if (st.CrumbsFor >= CrumbsLast) st.CrumbsFor = -1;

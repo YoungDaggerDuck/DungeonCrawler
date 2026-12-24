@@ -104,14 +104,25 @@ public sealed partial class Interface
     /// </summary>
     public void Attach(GameSession attached)
     {
-        if (session != null) session.Noted -= Noted;
+        if (session != null)
+        {
+            session.Noted -= Noted;
+            session.Giving.Gave -= Gifts.Given;
+            session.Giving.Took -= Gifts.Taken;
+        }
         session = attached;
         session.Noted += Noted;
+        session.Giving.Gave += Gifts.Given;
+        session.Giving.Took += Gifts.Taken;
         Place.Reset();
+        Gifts.Reset();
     }
 
     /// <summary>The name of the biome the player comes into, shown at the top of the window (decision 0060).</summary>
     public PlaceName Place { get; } = new();
+
+    /// <summary>The card of what was just given to the player (decision 0138).</summary>
+    public GiftCards Gifts { get; } = new();
 
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
@@ -147,6 +158,7 @@ public sealed partial class Interface
         {
             markedFor -= seconds;
             markClock += seconds;
+            Gifts.Frame(seconds);
         }
         if (markedFor <= 0) Marked = null;
         HeldFor = HeldFor - seconds < 1e-9 ? 0 : HeldFor - seconds;

@@ -15,6 +15,12 @@ public sealed record LivingLook
     public float Deepest { get; init; } = 50;
     public float Show { get; init; } = 0.34f;
 
+    /// <summary>How much of its bottom is seen at its very shore, at the most: less for a water that is green, or milky.</summary>
+    public float Seen { get; init; } = 0.9f;
+
+    /// <summary>How high its waves go, beside those of a pool in the open: 1 for the same.</summary>
+    public float Calm { get; init; } = 1;
+
     /// <summary>The line along its shore, soft and bright. Nothing for a water with banks.</summary>
     public Rgba? Rim { get; init; }
     public Rgba? RimLight { get; init; }
@@ -39,4 +45,10 @@ public sealed record LivingLook
 
     /// <summary>One fish to so many tiles of it. 0 for none.</summary>
     public int FishOneTo { get; init; }
+
+    /// <summary>One koi to so many tiles of it (OpenWater.Koi.cs, decision 0137). 0 for none.</summary>
+    public int KoiOneTo { get; init; }
+
+    /// <summary>Its tones of an evening, as many as Tints, for a water that has one (the Blushgrove's). Nothing for one that has not.</summary>
+    public Rgba[]? DuskTints { get; init; }
 }

@@ -14,6 +14,9 @@ public enum GroveMoment : byte
 
     /// <summary>A bell rings: the number is which. It is right, and goes on glowing, or the tune is broken.</summary>
     Rings, TuneBreaks, ChestComes, ChestOpens,
+
+    /// <summary>The wind rings one, softly: it plays the tune to whoever stands and listens.</summary>
+    WindRings,
     FlameTaken, FlameOut,
 
     /// <summary>A light is lit: the number is which of the plan's lanterns; which group of cords; and the rest are one of a kind.</summary>

@@ -1,6 +1,6 @@
 // The tiles of the Blushgrove (milestone 20, decision 0137): the place the owner asked to be "so insanely cozy", drawn whole in tools/mockups/blushgrove.py. Its grass, whose state says how many petals lie on it; its brook and pond, its hot
 // spring, the bridge and the stepping stones; what lies on the ground, a picture to a tile, which is a layer over it as a floor is; the old man's house, its walls and its floors; what stands there; and what one can use, each a kind of its own.
-// Whatever one lights is two kinds, dark and alight, so that what was done for good is written in the tiles. What moves is unseen as a tile: the client draws it (Rendering/Grove). Tiles.cs is the hub; Structures.Blushgrove.cs lays them.
+// Whatever one lights is two kinds, dark and alight, so that what was done for good is written in the tiles. What moves is unseen as a tile: the client draws it (Rendering/Scene.Grove.cs). Tiles.cs is the hub; Structures.Blushgrove.cs lays them.
 
 using Engine.Graphics;
 
@@ -48,7 +48,7 @@ public static partial class Tiles
         GroveObject(GroveBoulder, "grove-boulder", "Rock", "stone"),
         new() { Id = GroveBush, Name = "grove-bush", Title = "Bush", Layer = TileLayer.Object, Family = "leaf", Blocks = true, Low = true, Health = 100, Threshold = TreeThreshold, Drops = "wood" },
         GroveObject(GroveLantern, "grove-lantern", "Stone lantern", "stone"),
-        GroveObject(GroveLanternLit, "grove-lantern-lit", "Stone lantern", "stone", light: new LightKind(5.2, new Rgba(255, 206, 132), Flicker: 0.05)),
+        GroveObject(GroveLanternLit, "grove-lantern-lit", "Stone lantern", "stone", light: new LightKind(5.0, new Rgba(255, 180, 102), Flicker: 0.05)),
         GroveObject(GrovePole, "grove-pole", "Paper lanterns", "wood"),
         GroveObject(GrovePoleLit, "grove-pole-lit", "Paper lanterns", "wood"),
         GroveObject(GroveAltar, "grove-altar", "Altar", "stone"),
@@ -67,7 +67,7 @@ public static partial class Tiles
         GroveObject(OldCherryAwake, "old-cherry-awake", "The old cherry", "bough", light: new LightKind(9.5, new Rgba(255, 150, 190))) with { Unseen = true },
     ];
 
-    /// <summary>True for ground of the Blushgrove that lies under its open sky, by day and of an evening (Content/GroveHours.cs).</summary>
+    /// <summary>True for ground of the Blushgrove that lies under its open sky, by day and of an evening (Sim/Blushgrove/Blushgrove.Hours.cs says which it is).</summary>
     public static bool IsGroveGround(ushort ground) => ground is >= GroveGrass and <= GroveRoom;
 
     /// <summary>True for what stands there and has its picture by its state.</summary>

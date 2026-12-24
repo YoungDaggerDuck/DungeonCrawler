@@ -75,7 +75,8 @@ public static class GlowTests
         Check.Equal(10.0, per, "Each heart is a tenth of a new player's most health.");
         Check.Equal(10, VitalsView.HeartsFor(Player.MostHealth), "Which is ten hearts.");
         Check.That(VitalsView.HeartsFor(50) == 5 && VitalsView.PerHeart(50) == 10, "A most of 50 is five hearts of 10.");
-        Check.That(VitalsView.HeartsFor(150) == 10 && VitalsView.PerHeart(150) == 15, "Past ten hearts' worth a heart's share grows: a most of 150 is ten hearts of 15.");
+        Check.That(VitalsView.HeartsFor(110) == 11 && VitalsView.PerHeart(110) == 10, "One more heart given is one more heart shown (decision 0138).");
+        Check.That(VitalsView.HeartsFor(150) == 12 && VitalsView.PerHeart(150) == 12.5, "Past twelve hearts' worth a heart's share grows: a most of 150 is twelve hearts of 12.5.");
         Check.That(Enumerable.Range(0, 10).All(i => VitalsView.Fill(150, 15, i) == 1), "So at 150 of 150 all ten are full: nothing of it goes unshown.");
         Check.That(VitalsView.Fill(75, 15, 4) == 1 && VitalsView.Fill(75, 15, 5) == 0, "And at 75 of 150, five are.");
         double[] hearts = [.. Enumerable.Range(0, Layout.VitalsCount).Select(i => VitalsView.Fill(73, per, i))];
@@ -136,12 +137,12 @@ public static class GlowTests
         Check.That(topEmpty, "A droplet part full fills from the bottom, as a liquid does: its top is empty.");
         Check.That(Full(layout.Cell(layout.Droplets, 9), cloth, false) == 0, "The tenth droplet is painted empty.");
 
-        // Past ten hearts' worth a heart's share grows (decision 0033): with a most of 150, each heart is 15, so 75
-        // is five full hearts and five empty, where hearts of 10 would have shown seven and a half.
+        // Past twelve hearts' worth a heart's share grows (decisions 0033 and 0138): with a most of 150, each heart is 12.5, so
+        // 75 is six full hearts and six empty, where hearts of 10 would have shown seven and a half.
         var hardy = new Player(play.Session, 0, 0) { MaxHealth = 150, Health = 75 };
         canvas = new PixelCanvas(640, 360);
         VitalsView.Draw(canvas, art, layout, hardy);
-        for (int i = 0; i < 5; i++) Check.That(Full(layout.Cell(layout.Hearts, i), flame, true) > 0.6, $"With 75 of 150, heart {i + 1} is painted full.");
-        for (int i = 5; i < 10; i++) Check.That(Full(layout.Cell(layout.Hearts, i), flame, true) == 0, $"With 75 of 150, heart {i + 1} is painted empty.");
+        for (int i = 0; i < 6; i++) Check.That(Full(layout.Cell(layout.Hearts, i), flame, true) > 0.6, $"With 75 of 150, heart {i + 1} is painted full.");
+        for (int i = 6; i < 12; i++) Check.That(Full(layout.Cell(layout.Hearts, i), flame, true) == 0, $"With 75 of 150, heart {i + 1} is painted empty.");
     }
 }

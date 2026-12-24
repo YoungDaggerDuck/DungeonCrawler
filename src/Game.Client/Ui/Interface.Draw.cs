@@ -3,7 +3,7 @@
 // lab. Everything is placed from the layout and drawn by its view, at the interface's scale. No part of it is
 // lit by the world's light.
 //
-// First the hearts and the droplets; the notes; while a waking stone is awake, the three stones that bind it (BindingsView.cs); the name of a place come into, and the notices; the chat's last
+// First the hearts and the droplets; the notes; while a waking stone is awake, the three stones that bind it (BindingsView.cs); what was just given (GiftCardView.cs); the name of a place come into, and the notices; the chat's last
 // lines while it is shut. Then a
 // place /find found, blinking, where its tile is drawn (a wall's top TopRise up the screen): over the lines of
 // the heads-up display, so that none hides it, but under any window; while paused it is not drawn, and its
@@ -46,6 +46,7 @@ public sealed partial class Interface
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
+        if (!bagOpen && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
         if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);
         if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
@@ -71,6 +72,9 @@ public sealed partial class Interface
             if (!PadLast && baseline > layout.Height - 2 * s) baseline = mouse.Y - 4 * s;
             x = Math.Min(x, layout.Width - lettering.Measure(name, s) - 2 * s);
             lettering.Write(painter, name, x, baseline, s, InterfaceArt.Letters);
+            // What it is good for, under its name, where there is something to say (ItemKind.Says).
+            string says = Game.Content.Items.Of(bag[named.Index].Item).Says;
+            if (says.Length > 0) lettering.Write(painter, says, Math.Max(2 * s, Math.Min(x, layout.Width - lettering.Measure(says, s) - 2 * s)), baseline + (baseline + Layout.Line * s > layout.Height - 2 * s ? -Layout.Line * s : Layout.Line * s), s, InterfaceArt.Dim);
         }
         if (bagOpen && PadLast && Focus.Kind == SpotKind.Slot)
         {

@@ -60,6 +60,9 @@ public sealed class LightField
     // the opening and each other tile's distance out from it, in thirds of a tile (0 for what is not sky, and for sky),
     // worked out by AddDaylight; and whether any tile of it is sky.
     bool[] sky = [], skyWall = [];
+
+    // Where that ground is the Blushgrove's (1), or the floor of its house (2): its evening is its own (decision 0137).
+    byte[] grove = [];
     byte[] depth = [], outside = [];
     int skyWidth, skyHeight;
     bool anySky;
@@ -117,6 +120,7 @@ public sealed class LightField
         {
             sky = new bool[m];
             skyWall = new bool[m];
+            grove = new byte[m];
             depth = new byte[m];
             outside = new byte[m];
         }
@@ -129,8 +133,10 @@ public sealed class LightField
                 int x = x0 - deep + i, y = y0 - deep + j;
                 if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
                 int index = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
-                bool open = chunk != null && Tiles.IsSky[chunk.Tiles(TileLayer.Ground)[index]];
+                ushort ground = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[index];
+                bool open = Tiles.IsSky[ground];
                 sky[j * skyWidth + i] = open;
+                grove[j * skyWidth + i] = (byte)(ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : 0);
                 skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None || Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 anySky |= open;
             }
@@ -142,9 +148,9 @@ public sealed class LightField
     /// the opening, from Daylight.Shade at the rim to Sun from Deep tiles in, with the clouds' drift; and on the open
     /// ground round it, the rim's day halved for every tile out, to Deep tiles. Depth and distance are in thirds of a tile
     /// (Straight a step across or down, Corner a step corner to corner), so both are round. With a share, so much of the day is
-    /// left (decision 0122: the waking stone drinks it).
+    /// left (decision 0122: the waking stone drinks it); and as far as the dusk has come, in the Blushgrove it is evening (decision 0137).
     /// </summary>
-    public void AddDaylight(double clock, double left = 1)
+    public void AddDaylight(double clock, double left = 1, double dusk = 0)
     {
         if (!anySky || left <= 0) return;
         float k = (float)left;
@@ -166,7 +172,7 @@ public sealed class LightField
                 float r, g, b;
                 if (sky[s])
                 {
-                    (r, g, b) = Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock);
+                    (r, g, b) = grove[s] == 0 ? Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock) : Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, clock, dusk, grove[s] == 2);
                     floor[at * 3] += r * k;
                     floor[at * 3 + 1] += g * k;
                     floor[at * 3 + 2] += b * k;

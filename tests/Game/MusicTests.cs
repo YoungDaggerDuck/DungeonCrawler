@@ -45,7 +45,7 @@ public static class MusicTests
     public static void EveryPieceLoadsAndLoopsWithoutASeam()
     {
         SongBook book = Book.Value;
-        Check.Equal(4, Music.Songs.Count(), "The book holds the title's song, the cave's, daylight's and the waking stone's.");
+        Check.Equal(5, Music.Songs.Count(), "The book holds the title's song, the cave's, daylight's, the waking stone's and the Blushgrove's.");
         // Daylight's is the cave's relative major at the cave's own pulse: the move between them is a change of light
         // (decision 0075).
         Check.Equal(book.Scores[book.Named(Music.Cave)].Tempo, book.Scores[book.Named(Music.Daylight)].Tempo, "Daylight's song goes at the cave's pulse.");
@@ -53,7 +53,8 @@ public static class MusicTests
         {
             int song = book.Named(name);
             Score score = book.Scores[song];
-            Check.That(score.Seconds is > 30 and < 90, $"The {name}'s song is a piece of some length ({score.Seconds:F1} s before it loops).");
+            // The Blushgrove's goes round twice as seldom as the others: it is a place one stays in (decision 0137).
+            Check.That(score.Seconds > 30 && score.Seconds < (name == Music.Blushgrove ? 125 : 90), $"The {name}'s song is a piece of some length ({score.Seconds:F1} s before it loops).");
             var mixer = new Mixer(new SoundBank([]), book);
             mixer.Post(MixOrder.Song(song));
             float[] s = Render(mixer, score.Seconds + 8);

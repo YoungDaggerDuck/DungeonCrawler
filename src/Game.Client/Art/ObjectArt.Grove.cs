@@ -1,6 +1,6 @@
 // What stands in the Blushgrove (decision 0137, tools/mockups/blushgrove.py): the furniture of the old man's house, what is out of doors, the great stones at the waters, bushes on a real shape, stone lanterns dark and alight, rows of tea. Each was built
 // of cubes in the mock-up and is seen from above, its top and then its front; GroveDrawings.g.cs holds the pictures, written by tools/mockups/export_grove.py, and a tile's state says which it is. Most stand a few pixels off their tile's middle, as
-// they stood there: a picture's foot is told from the tile it is drawn from. What moves there, or changes as one uses it, is drawn by Rendering/Grove. ObjectArt.cs is the hub.
+// they stood there: a picture's foot is told from the tile it is drawn from. What moves there, or changes as one uses it, is drawn by Rendering/Scene.Grove.cs. ObjectArt.cs is the hub.
 
 using Engine.Graphics;
 using Game.Content;
@@ -36,7 +36,8 @@ public static partial class ObjectArt
             Tiles.GroveBush => Standing(GroveDrawings.Bushes[design], GroveFoot),
             Tiles.GroveLantern => Standing(GroveDrawings.Lanterns[design], GroveFoot),
             Tiles.GroveLanternLit => Standing(GroveDrawings.Lanterns[groveLanterns + design], GroveFoot),
-            Tiles.GroveTea or Tiles.GroveTeaPicked => Standing(GroveDrawings.Tea[design], 2),
+            Tiles.GroveTea => Standing(GroveDrawings.Tea[design], 2),
+            Tiles.GroveTeaPicked => Standing(GroveDrawings.Tea[(design + (design < 24 ? 6 : 5)) % groveTea], 2), // each row whole, then without its young leaves: two of six tiles, then two of five
             Tiles.GrovePole or Tiles.GrovePoleLit => Standing(GroveDrawings.Pole, GroveFoot),
             Tiles.GroveAltar or Tiles.GroveAltarLit => Standing(GroveDrawings.Altar, 0),
             Tiles.GroveBedLamp => Standing(GroveDrawings.BedLamp, 2) with { Cast = null },

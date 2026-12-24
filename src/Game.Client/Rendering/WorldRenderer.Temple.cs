@@ -100,6 +100,11 @@ public sealed partial class WorldRenderer
     {
         if (Temple is not { } temple) return;
         foreach (TempleView.Laid laid in temple.OnGround) DrawLaid(view, laid);
+        foreach (TempleView.Point point in temple.OnFloor)
+        {
+            renderer.Alpha = point.Strength;
+            renderer.FillRect(view.SpeckX(point.X), view.SpeckY(point.Y), point.Size * view.S, point.Size * view.S, point.Colour);
+        }
         renderer.Alpha = 1;
         foreach (TempleView.Shade shade in temple.Shades)
             renderer.FillRect(view.SpeckX(shade.X), view.SpeckY(shade.Y), shade.Wide * view.S, shade.High * view.S, Palette.TempleStone[0].WithAlpha((byte)(215 * Math.Clamp(shade.Strength, 0, 1))));
@@ -117,6 +122,7 @@ public sealed partial class WorldRenderer
     void DrawDust(in View view)
     {
         if (Temple is not { } temple) return;
+        DrawSoft(view, temple);
         if (temple.InAir.Count > 0)
         {
             renderer.Blend = BlendMode.Lighter;
@@ -132,6 +138,12 @@ public sealed partial class WorldRenderer
                 Rgba lit = !Lit || speck.Shines ? Rgba.White : light.FloorAt(speck.X / TS, speck.Y / TS), c = speck.Colour;
                 renderer.FillRect(view.SpeckX(speck.X), view.SpeckY(speck.Y - speck.H), speck.Size * view.S, speck.Size * view.S, new Rgba((byte)(c.R * lit.R / 255), (byte)(c.G * lit.G / 255), (byte)(c.B * lit.B / 255)));
             }
+        }
+        foreach (TempleView.Point point in temple.Lights)
+        {
+            Rgba c = point.Colour, l = point.Lit && Lit ? light.FloorAt(point.X / TS, point.Y / TS) : Rgba.White;
+            if (point.Lit) c = new Rgba((byte)(c.R * l.R / 255), (byte)(c.G * l.G / 255), (byte)(c.B * l.B / 255));
+            renderer.FillRect(view.SpeckX(point.X), view.SpeckY(point.Y), point.Size * view.S, point.Size * view.S, c.WithAlpha((byte)(255 * Math.Clamp(point.Strength, 0, 1))));
         }
         if (temple.Flash > 0.01) renderer.FillRect(0, 0, view.Width, view.Height, new Rgba(246, 255, 236).WithAlpha((byte)(230 * Math.Min(1, temple.Flash))));
     }

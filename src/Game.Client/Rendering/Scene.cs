@@ -25,6 +25,9 @@ public sealed partial class Scene(ArtLibrary art)
     /// <summary>The colour of the light carried by whoever wears a crown of glowcaps.</summary>
     static readonly Rgba CrownLight = new(184, 236, 212);
 
+    /// <summary>And by whoever wears a hat with a blossom on it (decision 0138): warm.</summary>
+    static readonly Rgba HatLight = new(255, 226, 188);
+
     /// <summary>Where the player is drawn this frame, on the ground: what the camera follows.</summary>
     public double PlayerX { get; private set; }
     public double PlayerY { get; private set; }
@@ -51,8 +54,9 @@ public sealed partial class Scene(ArtLibrary art)
         // What is worn may make it broader (ItemKind.Light: a crown of glowcaps), and of its own colour.
         if (showPlayer)
         {
-            double worn = player.Bag.Light;
-            Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach + worn, Colour = worn > 0 ? CrownLight : LightKind.Carried.Colour, Strength = 1 });
+            // In the Blushgrove, which has light enough of its own, it is no more than a glow about them, so that its evening is one (decision 0137).
+            double worn = player.Bag.Light, share = session.Blushgrove.Here ? 0.34 : 1;
+            Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach + worn, Colour = session.Blushgrove.Here ? LampLight : player.Bag[Bag.FirstGear].Item == Items.GlowcapCrown ? CrownLight : worn > 0 ? HatLight : LightKind.Carried.Colour, Strength = share });
         }
         if (player.Alive && showPlayer) AddPlayer(session, between);
 
@@ -105,6 +109,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddSplashes(session, between);
         AddStarwell(session, between);
         AddWaters(session, between);
+        AddGrove(session, between);
         AddWaystones(session);
 
         foreach (Shot shot in session.Flight.All)

@@ -75,19 +75,24 @@ public static class Cues
     public const string OldCherryWakes = "old.cherry.wakes";
     public const string Cushion = "cushion";
     public const string BambooKnocks = "bamboo.knocks";
+    public const string FallRushes = "fall.rushes";
+    public const string FireCrackles = "fire.crackles";
+    public const string CricketsSing = "crickets.sing";
     public const string GiftGiven = "gift.given";
     public const string PutOn = "put.on";
     public const string HeartGiven = "heart.given";
     public const string SetWhole = "set.whole";
 
-    /// <summary>The five bellflowers, by their place in the ring; and the chimes the lanterns light with, one after the other going up and down a scale.</summary>
+    /// <summary>The five bellflowers, by their place in the ring, rung, and moved by the wind; and the chimes the lanterns light with, one after the other going up and down a scale.</summary>
     public static readonly string[] BellFlowers = ["bell.flower.0", "bell.flower.1", "bell.flower.2", "bell.flower.3", "bell.flower.4"];
+    public static readonly string[] WindBells = ["wind.bell.0", "wind.bell.1", "wind.bell.2", "wind.bell.3", "wind.bell.4"];
+    public const string TuneBreaks = "tune.breaks";
     public static readonly string[] LanternChimes = ["lantern.chime.0", "lantern.chime.1", "lantern.chime.2", "lantern.chime.3", "lantern.chime.4", "lantern.chime.5"];
 
     public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
-        GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks,
-        GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. LanternChimes];
+        GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
+        TuneBreaks, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

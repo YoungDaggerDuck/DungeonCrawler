@@ -38,6 +38,7 @@ public sealed partial class Scene
         session.Flight.CameDown += splash => CameDown(session, splash);
         AttachPool(session);
         AttachHouse(session);
+        AttachGrove(session);
     }
 
     void Shaking(double hard, double lasts)

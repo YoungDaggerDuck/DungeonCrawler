@@ -122,7 +122,7 @@ public static class BlushgrovePlan
     ];
 
     /// <summary>What is laid tile by tile: a kind, and where, and which of its pictures.</summary>
-    internal static readonly (string Tile, (int X, int Y, int State)[] At)[] Sets =
+    public static readonly (string Tile, (int X, int Y, int State)[] At)[] Sets =
     [
         ("grove-path-1",
         [
@@ -247,6 +247,19 @@ public static class BlushgrovePlan
             (23, 3, 0), (32, 4, 0), (39, 6, 0), (60, 7, 0), (7, 8, 0), (19, 9, 0), (44, 11, 0), (1, 13, 0), (49, 13, 0), (33, 14, 0), (34, 14, 0), (33, 16, 0), (41, 16, 0), (68, 17, 0),
             (55, 19, 0), (63, 19, 0), (53, 20, 0), (19, 23, 0), (9, 24, 0), (25, 26, 0), (43, 28, 0), (69, 28, 0), (3, 31, 0), (24, 31, 0), (68, 31, 0), (49, 33, 0), (49, 34, 0), (61, 34, 0),
             (30, 35, 0), (11, 36, 0), (42, 36, 0), (60, 36, 0), (25, 37, 0), (17, 38, 0), (50, 38, 0), (17, 39, 0), (33, 44, 0), (33, 45, 0), (38, 47, 0),
+        ]),
+        ("flowers-magenta",
+        [
+            (19, 6, 0), (31, 21, 0), (23, 29, 0), (70, 31, 0), (63, 36, 0), (60, 39, 0), (23, 44, 0),
+        ]),
+        ("flowers-violet",
+        [
+            (38, 4, 0), (63, 6, 0), (52, 13, 0), (1, 23, 0), (25, 24, 0), (31, 34, 0), (18, 36, 0),
+        ]),
+        ("flowers-white",
+        [
+            (43, 8, 0), (7, 10, 0), (39, 11, 0), (25, 13, 0), (69, 13, 0), (43, 16, 0), (39, 18, 0), (60, 21, 0), (70, 25, 0), (3, 28, 0), (16, 28, 0), (43, 36, 0), (48, 37, 0), (23, 38, 0),
+            (29, 39, 0), (36, 40, 0), (55, 43, 0), (48, 44, 0), (39, 45, 0), (33, 49, 0),
         ]),
         ("grove-altar",
         [
@@ -393,6 +406,12 @@ public static class BlushgrovePlan
 
     /// <summary>Where the fox of light comes out of nothing, in pixels.</summary>
     public static readonly (int X, int Y) FoxComes = (380, 168);
+
+    /// <summary>The bamboo that knocks, in pixels.</summary>
+    public static readonly (int X, int Y) Bamboo = (824, 382);
+
+    /// <summary>Where the brook falls down out of the rock, in pixels.</summary>
+    public static readonly (int X, int Y) Fall = (775, 43);
 
     /// <summary>Where one stands under the old cherry to reach the paper lanterns that hang from it: to the west of its trunk, and to the east.</summary>
     public static readonly (int X, int Y)[] Papers = [(538, 372), (652, 372)];

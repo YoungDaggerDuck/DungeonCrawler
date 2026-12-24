@@ -175,7 +175,7 @@ public static class TerrainLooks
             Edge = Rgba.Hex("#3a2a26"), Shadow = Rgba.Hex("#13354a"), DeepShadow = Rgba.Hex("#0f283d"), Grain = 0, Patches = 0,
             Water = new WaterLook { Line = Rgba.Hex("#543c30"), Shallow = Rgba.Hex("#35706c"), Deep = Rgba.Hex("#13354a"), DeepFrom = 10, Round = true, RoundReach = 0.9, Living = BrookLiving() },
         },
-        // The Blushgrove's (decision 0137): the meadow's own grass in the shade of so many cherries, a little cooler; its brook and its pond, clear and green over sand; its spring, milky; and what stands in or on them, whose pictures cover all of it (TerrainPainter.Patches.cs).
+        // The Blushgrove's (decision 0137): the meadow's own grass, a little fresher; its brook and its pond, clear and green over sand; its spring, milky; and what stands in or on them, whose pictures cover all of it (TerrainPainter.Patches.cs).
         [Tiles.GroveGrass] = GroveGrass(),
         [Tiles.GroveDarkGrass] = DarkGrass(),
         [Tiles.GroveWater] = new GroundLook
@@ -378,15 +378,16 @@ public static class TerrainLooks
     static GroundLook GroveGrass()
     {
         GroundLook grass = Grass([], 0);
-        static Rgba Cooler(Rgba c) => new((byte)(c.R * 235 >> 8), (byte)(c.G * 231 >> 8), (byte)(c.B * 243 >> 8));
-        return grass with { Tones = [.. grass.Tones.Select(Cooler)], Edge = Cooler(grass.Edge), Shadow = Cooler(grass.Shadow), Tile = grass.Tile! with { Ramp = [.. grass.Tile!.Ramp.Select(Cooler)], DetailsOneIn = 60 } };
+        static Rgba Fresher(Rgba c) => new((byte)Math.Min(255, c.R * 261 >> 8), (byte)Math.Min(255, c.G * 258 >> 8), (byte)Math.Min(255, c.B * 264 >> 8));
+        return grass with { Tones = [.. grass.Tones.Select(Fresher)], Edge = Fresher(grass.Edge), Shadow = Fresher(grass.Shadow), Tile = grass.Tile! with { Ramp = [.. grass.Tile!.Ramp.Select(Fresher)], DetailsOneIn = 60 } };
     }
 
-    // The brook and the pond of the Blushgrove (decision 0137, tools/mockups/blushgrove.py): shallow and green over sand; no fish of their own, for the koi are theirs (Rendering/Grove).
+    // The brook and the pond of the Blushgrove (decision 0137, tools/mockups/blushgrove.py): shallow and green over sand; its fish are koi (OpenWater.Koi.cs).
     static LivingLook KoiLiving() => new()
     {
         Tints = [Rgba.Hex("#b4e2c6"), Rgba.Hex("#8ed0b8"), Rgba.Hex("#6bbcac"), Rgba.Hex("#52a5a0"), Rgba.Hex("#418e94"), Rgba.Hex("#377a87"), Rgba.Hex("#30697a")],
-        Bottom = Tiles.SkySilt, Deepest = 34, Show = 0.56f, RimLight = Rgba.Hex("#f6fcea"),
+        DuskTints = [Rgba.Hex("#f0b0c4"), Rgba.Hex("#d592bc"), Rgba.Hex("#a87cb8"), Rgba.Hex("#7a6cb0"), Rgba.Hex("#5c60a4"), Rgba.Hex("#4a5696"), Rgba.Hex("#404c86")],
+        Bottom = Tiles.SkySilt, Deepest = 34, Show = 0.56f, Seen = 0.46f, Calm = 0.78f, RimLight = Rgba.Hex("#f6fcea"), KoiOneTo = 15,
         Glint = Rgba.Hex("#c4dad4"), Bright = Rgba.Hex("#fff6f4"), Sky = Rgba.Hex("#d6ced6"), Mirrors = 0.56f,
         Things = SpringClear().Things, ThingsOneIn = 5,
     };
@@ -395,7 +396,7 @@ public static class TerrainLooks
     static LivingLook MilkLiving() => new()
     {
         Tints = [Rgba.Hex("#d6f2ea"), Rgba.Hex("#c0e8de"), Rgba.Hex("#aadfd6"), Rgba.Hex("#8dcfca"), Rgba.Hex("#7cc4c2"), Rgba.Hex("#79c1c0")],
-        Bottom = Tiles.StoneGround, Deepest = 22, Show = 0.10f, Rim = Rgba.Hex("#ecf8f0"),
+        Bottom = Tiles.StoneGround, Deepest = 22, Show = 0.10f, Seen = 0.40f, Calm = 0.9f, Rim = Rgba.Hex("#ecf8f0"),
         Glint = Rgba.Hex("#e2f6f0"), Bright = Rgba.Hex("#fffffc"), Sky = Rgba.Hex("#eeeeec"), Mirrors = 0.22f,
     };
 

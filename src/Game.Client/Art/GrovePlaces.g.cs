@@ -1,5 +1,5 @@
 // Written by tools/mockups/export_grove.py from the mock-up the owner approved (23 December 2026). Never edited by hand: change the
-// mock-ups and run the script again. Rendering/Grove uses it.
+// mock-ups and run the script again. Rendering/Scene.Grove.cs uses it.
 
 namespace Game.Art;
 
