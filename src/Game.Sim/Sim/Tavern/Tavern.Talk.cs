@@ -15,6 +15,10 @@ public sealed partial class Tavern
 
     readonly List<TavernChoice> choices = [];
 
+    // How what was asked for is handed over: to whoever asked, by its kind; and to Holger for somebody else.
+    static readonly string[] Done = ["What you asked for", "They will not come back", "I have been there"];
+    static readonly string[] ForWhom = [.. Enum.GetValues<Folk>().Select(static who => "This is for " + Folks.Of(who).Name)];
+
     /// <summary>What the player can say just now, in order; empty while they talk with nobody.</summary>
     public IReadOnlyList<TavernChoice> Choices => choices;
 
@@ -38,7 +42,20 @@ public sealed partial class Tavern
         if (State is { } st) Part(st);
     }
 
-    static void Part(TavernState st) => (st.You.With, st.You.Page, st.You.Says, st.You.TalksFor) = (Folk.None, TavernPage.Talk, "", 0);
+    void Part(TavernState st)
+    {
+        TavernVisit you = st.You;
+        // What they were given meanwhile comes to their hand now: the first of it to be held up, the rest beside it.
+        if (you.Gift != Items.None)
+        {
+            Guest? from = Find(you.With);
+            (double x, double y) = from == null ? (s.Player.Body.X, s.Player.Body.Y - 12) : (st.X * TS + from.X, st.Y * TS + from.Y);
+            s.Giving.Give(you.Gift, x, y);
+            if (you.Gifts > 1 && s.Player.Bag.Add(you.Gift, you.Gifts - 1) is > 0 and var over) s.Drops.Burst(you.Gift, over, x, y);
+            (you.Gift, you.Gifts) = (Items.None, 0);
+        }
+        (you.With, you.Page, you.Says, you.TalksFor) = (Folk.None, TavernPage.Talk, "", 0);
+    }
 
     // One tick of a talk: it ends if either of them has gone, and as soon as the player means to walk, once they have stood still in it.
     void Converse(TavernState st, in PlayerInput input, double dt)
@@ -78,7 +95,9 @@ public sealed partial class Tavern
             case TavernPage.Trade:
                 return;
         }
-        choices.Add(new(TavernAnswer.Chat, "Tell me something"));
+        // What was asked for comes before anything else there is to say.
+        int done = Takes(st, you.With);
+        choices.Add(done < 0 ? new(TavernAnswer.Chat, "Tell me something") : new(TavernAnswer.Deliver, st.Notes[done].Wish.Who == you.With ? Done[(int)st.Notes[done].Wish.Kind] : ForWhom[(int)st.Notes[done].Wish.Who], Index: done));
         switch (you.With)
         {
             case Folk.Holger:
@@ -111,6 +130,9 @@ public sealed partial class Tavern
                 break;
             case TavernAnswer.Chat:
                 you.Says = Tells(st, you.With);
+                break;
+            case TavernAnswer.Deliver:
+                if (Takes(st, you.With) is >= 0 and var done) HandOver(st, st.Notes[done]);
                 break;
             case TavernAnswer.Menu:
                 (you.Page, you.Says) = (TavernPage.Menu, One(st, TavernTalk.Slate));

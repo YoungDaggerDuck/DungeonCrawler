@@ -22,6 +22,7 @@ public static partial class SoundLibrary
         new(Cues.GetsUp, 2, GetsUpFromWood, Stray: 0.8, Most: 1, What: "and gets up again: the bench creaks"),
         new(Cues.Eats, 3, Bites, Stray: 0.8, Most: 1, What: "a spoon against a bowl, and a bite"),
         new(Cues.CoinsPaid, 3, CoinsOnWood, Stray: 0.6, Most: 2, What: "coins put down on wood"),
+        new(Cues.NoteTaken, 3, Paper, Stray: 0.8, Most: 1, What: "a note taken off its pin, and the paper with it"),
         new(Cues.PanRings, 3, PanRing, Stray: 0.5, Most: 2, What: "a frying pan that has met somebody"),
         new(Cues.PlaysBox, 1, MusicBox, Stray: 0, Most: 1, What: "a music box, the whole of its one song"),
         new(Cues.MoleHums, 2, MoleHum, Stray: 0.4, Most: 1, What: "something as big as an ox hums in its sleep"),
@@ -129,6 +130,21 @@ public static partial class SoundLibrary
             Knock(t, at, 260, 0.015, 0.35, Wooden);
         }
         return t.Peak(-19);
+    }
+
+    // A pin that lets go, and a sheet of paper: a few short rustles, each brighter as the sheet bends.
+    static Tape Paper(Mulberry32 h)
+    {
+        var t = new Tape(0.42);
+        Knock(t, 0.004, 900, 0.018, 0.35, Wooden);
+        double at = 0.03;
+        for (int k = 0; k < 5; k++)
+        {
+            double long_ = h.Between(0.03, 0.06), low = h.Between(2200.0, 3200.0);
+            Burst(t, at, long_, low, low + h.Between(2600.0, 4200.0), 0.20 * (1 - 0.12 * k), h);
+            at += long_ * h.Between(0.7, 1.1);
+        }
+        return t.Peak(-20);
     }
 
     static Tape PanRing(Mulberry32 h)

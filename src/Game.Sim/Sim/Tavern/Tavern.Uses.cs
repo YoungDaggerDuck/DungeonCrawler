@@ -122,7 +122,10 @@ public sealed partial class Tavern
             case TavernThing.Person: return Talk(st, (Folk)use.Index);
             case TavernThing.Seat or TavernThing.Dare: return Sit(st, use.Index);
             case TavernThing.Cup: return Takes(st);
-            case TavernThing.Board: return false;
+            case TavernThing.Board:
+                (st.You.With, st.You.Page, st.You.Says, st.You.TalksFor, st.You.Stood) = (Folk.None, TavernPage.Board, "", 0, false);
+                s.Sounds.At(Cues.NoteTaken, use.X, use.Y);
+                return true;
             case TavernThing.Mole: return Pat(st);
             case TavernThing.Bed: return Lie(st);
             default: return false;

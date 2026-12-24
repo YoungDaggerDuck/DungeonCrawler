@@ -30,6 +30,13 @@ public sealed partial class Layout
             // The crafting window, and the gap between it and the bag: the interface's, so a click there throws nothing.
             if (CraftingPanel.Contains(x, y) || CraftingGap.Contains(x, y)) return new Spot(SpotKind.Panel);
         }
+        if ((open & Open.Board) != 0)
+        {
+            if (NoteButton.Contains(x, y)) return new Spot(SpotKind.NoteButton);
+            for (int i = 0; i < NotePapers.Length; i++)
+                if (NotePapers[i].Contains(x, y)) return Spot.Note(i);
+            return BoardPanel.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
+        }
         if ((open & Open.Trade) != 0)
         {
             for (int i = 0; i < WareWells.Length; i++)
@@ -61,12 +68,15 @@ public sealed partial class Layout
 
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesWait(Open open) =>
-        ((open & Open.Trade) != 0 && (Notes.Intersects(CardPanel) || Notes.Intersects(ShelfPanel))) ||
+        ((open & Open.Trade) != 0 && (Notes.Intersects(CardPanel) || Notes.Intersects(ShelfPanel))) || ((open & Open.Board) != 0 && Notes.Intersects(BoardPanel)) ||
         ((open & Open.Chat) != 0 && Notes.Intersects(ChatLog)) || ((open & Open.Bag) != 0 && (Notes.Intersects(PagePanel) || Notes.Intersects(BagPanel)))
         || ((open & Open.Crafting) != 0 && Notes.Intersects(CraftingPanel));
 
+    /// <summary>True while what was promised is shown at the corner: while no window is open that would lie there.</summary>
+    public static bool PromisesShow(Open open) => (open & (Open.Bag | Open.Crafting | Open.Trade | Open.Board)) == 0;
+
     // What the focus can be on, made once for the layout: it is asked for every frame.
-    Spot[]? tradeFocus, talkFocus, pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
+    Spot[]? boardFocus, tradeFocus, talkFocus, pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
 
     // The crafting window's recipes and buttons, after the bag's slots in its focus list.
     IEnumerable<Spot> CraftingFocus() =>
@@ -76,6 +86,7 @@ public sealed partial class Layout
     public IReadOnlyList<Spot> Focusable(Open open)
     {
         if ((open & Open.Paused) != 0) return pauseFocus ??= [.. Enumerable.Range(0, PauseButtons.Length).Select(Spot.PauseButton)];
+        if ((open & Open.Board) != 0) return boardFocus ??= [.. Enumerable.Range(0, NotePapers.Length).Select(Spot.Note), new Spot(SpotKind.NoteButton)];
         if ((open & Open.Trade) != 0) return tradeFocus ??= [.. Enumerable.Range(0, WareWells.Length).Select(Spot.Ware), .. Enumerable.Range(0, TradeButtons.Length).Select(Spot.TradeButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
         if ((open & Open.Talk) != 0) return talkFocus ??= [.. Enumerable.Range(0, TalkChoices.Length).Select(Spot.TalkChoice)];
         if ((open & Open.Crafting) != 0)
@@ -99,6 +110,8 @@ public sealed partial class Layout
         SpotKind.TalkChoice => TalkChoices[spot.Index],
         SpotKind.Ware => WareWells[spot.Index],
         SpotKind.TradeButton => TradeButtons[spot.Index],
+        SpotKind.Note => NotePapers[spot.Index],
+        SpotKind.NoteButton => NoteButton,
         _ => default,
     };
 
@@ -119,7 +132,23 @@ public sealed partial class Layout
         yield return ("droplets", Droplets, null);
         yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", Notes, null);
-        if ((open & Open.Trade) != 0)
+        if (PromisesShow(open))
+            for (int i = 0; i < PromisesShown; i++) yield return ($"promise {i}", Promises[i], null);
+        if ((open & Open.Board) != 0)
+        {
+            yield return ("board panel", BoardPanel, null);
+            yield return ("board", BoardWood, "board panel");
+            for (int i = 0; i < NotePapers.Length; i++) yield return ($"note {i}", NotePapers[i], "board");
+            yield return ("note held up", NoteLarge, "board");
+            yield return ("note face", NoteFace, "note held up");
+            yield return ("note title", NoteTitle, "note held up");
+            yield return ("note words", NoteWords, "note held up");
+            yield return ("note from", NoteFrom, "note held up");
+            yield return ("note pays", NotePays, "note held up");
+            yield return ("note button", NoteButton, "note held up");
+            yield return ("note stands", NoteStands, "note held up");
+        }
+        else if ((open & Open.Trade) != 0)
         {
             yield return ("shelf panel", ShelfPanel, null);
             yield return ("shelf face", ShelfFace, "shelf panel");

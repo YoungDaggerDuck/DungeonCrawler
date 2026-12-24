@@ -39,6 +39,10 @@ public sealed class TavernState
     /// <summary>What those who trade have with them this time, as far as the player has looked at it.</summary>
     public List<TavernShelf> Shelves { get; } = [];
 
+    /// <summary>The notes on the board, and those the player has taken on (decision 0147); and the last morning new ones were pinned up, the first day's being 0.</summary>
+    public List<TavernNote> Notes { get; } = [];
+    public int Pinned { get; set; } = Never;
+
     // What is between the player and each of them, made when they first talk.
     readonly TavernTie?[] ties = new TavernTie?[Enum.GetValues<Folk>().Length];
 

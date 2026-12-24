@@ -40,6 +40,7 @@ public sealed partial class Interface
 
         VitalsView.Draw(painter, art, layout, player);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
+        if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Clock);
         double noticeBottom = layout.NoticeBottom(Open);
         PlaceNameView.Draw(painter, lettering, layout, Place, noticeBottom);
         NoticeView.Draw(painter, lettering, layout, notices, noticeBottom, PlaceNameView.Drawn(layout, Place, noticeBottom) ? layout.PlaceName.Bottom : layout.Notices.Y);
@@ -48,10 +49,11 @@ public sealed partial class Interface
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
+        else if (Reads) BoardView.Draw(painter, lettering, art, layout, session, NoteChosen, PadLast ? Spot.World : Hover, noteLit && !Paused, Clock);
         else if (Trading) TradeView.Draw(painter, lettering, art, layout, talkView, session.Tavern, bag, player.Slot, talkLetters, Clock, Looked, PadLast ? Focus : Hover, Paused ? -1 : LitButton);
         else if (Talks) talkView.Draw(painter, lettering, art, layout, session.Tavern, bag.CountInSlots(Game.Content.Items.Coin), talkLetters, Clock, talkFocus, !Paused);
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
-        if (!bagOpen && !Talks && !Trading && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
+        if (!bagOpen && !Talks && !Trading && !Reads && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
         if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);
         if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);

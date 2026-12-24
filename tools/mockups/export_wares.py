@@ -55,7 +55,7 @@ if __name__ == "__main__":
         im = by(what, 2.6); tones = {}; n = 42; a = np.zeros((n, n), np.uint8)
         for (r, c), t in im.items():
             if 0 <= r < n and 0 <= c < n: a[r, c] = tones.setdefault(tuple(int(v) for v in t), len(tones) + 1)
-        raw = bytes([len(tones)]) + b"".join(bytes(t) for t in tones) + bytes([n, n]) + a.tobytes(); z = zlib.compressobj(9, zlib.DEFLATED, -15); out.append('        Items.%s => Unpacked("%s"u8),' % (name, base64.b64encode(z.compress(raw) + z.flush()).decode()))
+        raw = bytes([len(tones)]) + b"".join(bytes(t) for t in tones) + bytes([n & 255, n >> 8, n & 255, n >> 8]) + a.tobytes(); z = zlib.compressobj(9, zlib.DEFLATED, -15); out.append('        Items.%s => PackedPicture.Of("%s"u8),' % (name, base64.b64encode(z.compress(raw) + z.flush()).decode()))
     out += ["        _ => null,", "    };", ""]
     out[-1] = "}"; open(os.path.join(ROOT, "src/Game.Client/Art/ItemArt.Tavern.g.cs"), "w", newline="\n").write("\n".join(out) + "\n"); print(len(ITEMS), "items")
     if len(sys.argv) > 1:

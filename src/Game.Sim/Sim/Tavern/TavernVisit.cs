@@ -43,4 +43,8 @@ public sealed class TavernVisit
 
     /// <summary>The day they last patted the mole.</summary>
     public int Patted { get; set; }
+
+    /// <summary>What they are to be given when this talk is over, and how many of it; Items.None for nothing.</summary>
+    public ushort Gift { get; set; }
+    public int Gifts { get; set; }
 }

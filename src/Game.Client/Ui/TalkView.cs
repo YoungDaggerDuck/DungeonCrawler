@@ -170,12 +170,12 @@ public sealed class TalkView
         painter.FillRect(at.Right - s, at.Y, s, at.H, stageLight);
     }
 
-    /// <summary>Somebody's portrait on a stage: cut at its foot and its right side, leaning out over its top.</summary>
-    public static void Portrait(IPainter painter, ArtLibrary art, Rect at, Folk who, FaceMood mood, int s)
+    /// <summary>Somebody's portrait on a stage: cut at its foot and its right side, leaning out over its top, though never further than so many art pixels: then more of its foot is cut.</summary>
+    public static void Portrait(IPainter painter, ArtLibrary art, Rect at, Folk who, FaceMood mood, int s, int lean = 99)
     {
         FacePictures face = art.Face(who);
         PixelCanvas picture = face.Of(mood);
-        double x = at.X + Math.Round((at.W / s - FaceDrawings.Wide) / 2 + face.Left) * s, y = at.Bottom - s - (FaceDrawings.High - face.Top) * s;
+        double x = at.X + Math.Round((at.W / s - FaceDrawings.Wide) / 2 + face.Left) * s, y = Math.Max(at.Y - lean * s, at.Bottom - s - (FaceDrawings.High - face.Top) * s);
         // What of it would stand over the stage's sides is left out.
         int from = (int)Math.Max(0, Math.Ceiling((at.X + s - x) / s)), to = (int)Math.Min(picture.Width, Math.Floor((at.Right - s - x) / s)), rows = (int)Math.Min(picture.Height, (at.Bottom - s - y) / s);
         if (to > from) painter.DrawImage(picture, from, 0, to - from, rows, x + from * s, y, (to - from) * s, rows * s);

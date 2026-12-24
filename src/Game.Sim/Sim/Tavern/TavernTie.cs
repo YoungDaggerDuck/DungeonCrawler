@@ -11,6 +11,10 @@ public sealed class TavernTie
     /// <summary>Which of all they have to tell was told, a bit each (FolkWords.Chats).</summary>
     public uint Heard { get; set; }
 
-    /// <summary>How many of their notes the player has seen to.</summary>
+    /// <summary>How many of their notes the player has seen to; and the day of the last.</summary>
     public int Helped { get; set; }
+    public int HelpedOn { get; set; }
+
+    /// <summary>Which of all they may ask for on the board they have asked for, a bit each (TavernWishes.Of); begun again once it is all of them.</summary>
+    public uint Asked { get; set; }
 }

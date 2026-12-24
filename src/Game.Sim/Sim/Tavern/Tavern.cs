@@ -5,6 +5,7 @@
 //   Tavern.Rounds.cs   what somebody does next, of all there is to do, and for how long
 //   Tavern.Walks.cs    how they get there
 //   Tavern.Breath.cs   what is heard there of itself
+//   Tavern.Board.cs    what they ask for on the notice board, and what they give for it
 //   Tavern.House.cs    the house at work: Holger at his taps, Berit at her stove, Liv with the tray, Nils and the lamps, Ebbe and his songs
 //
 // People are there only while the player is near enough to see any of them (Near). Nothing goes on while they are away: who would be there by now, and where, is made up as they come back, and nobody can tell. So whatever is to outlast a visit is in the state apart from
@@ -42,6 +43,7 @@ public sealed partial class Tavern(GameSession session)
     {
         if (State == null && s.TickNo % 10 == 0) Look();
         if (State is not { } st) return;
+        Sees(st);
         double px = s.Player.Body.X - st.X * TS, py = s.Player.Body.Y - st.Y * TS;
         Here = px > -2 * TS && py > -2 * TS && px < (AmberhollowPlan.Wide + 2) * TS && py < (AmberhollowPlan.High + 2) * TS;
         Near = px > -26 * TS && py > -18 * TS && px < (AmberhollowPlan.Wide + 26) * TS && py < (AmberhollowPlan.High + 18) * TS;
@@ -58,6 +60,7 @@ public sealed partial class Tavern(GameSession session)
         if (input.InteractPressed && Chosen.Thing != TavernThing.None) Use(Chosen);
         if (st.You.CheersFor > 0) st.You.CheersFor -= dt;
         Days(st);
+        Pin(st);
         Music(st, dt);
         Breathe(st, dt);
         for (int k = 0; k < st.People.Count; k++) Live(st, st.People[k], dt);
@@ -147,11 +150,17 @@ public sealed partial class Tavern(GameSession session)
         h = Hashing.Mix(h, (ulong)(uint)Hash.Text(you.Says));
         foreach (double v in (ReadOnlySpan<double>)[you.SeatFor, you.OutFor, you.FromX, you.FromY, you.TakesFor, you.Waits, you.AskedFor, you.TalksFor, you.RoomUntil, you.SleepsFor, you.CheersFor]) h = Hashing.Mix(h, v);
         for (int k = 0; k < Folks.All.Length; k++)
-            if (st.Tie(Folks.All[k].Who) is { } tie) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)Folks.All[k].Who << 32) | tie.Heard), ((ulong)(uint)tie.Met << 40) | ((ulong)(uint)tie.Helped << 20) | (uint)tie.Day);
+            if (st.Tie(Folks.All[k].Who) is { } tie) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)Folks.All[k].Who << 32) | tie.Heard), ((ulong)(uint)tie.Met << 40) | ((ulong)(uint)tie.Helped << 20) | (uint)tie.Day ^ ((ulong)tie.Asked << 32) ^ ((ulong)(uint)tie.HelpedOn << 10));
         foreach (TavernShelf shelf in st.Shelves)
         {
             h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)shelf.Who << 32) | shelf.Wants), shelf.Since);
             foreach ((ushort item, int price, int left) in shelf.Wares) h = Hashing.Mix(h, ((ulong)item << 48) | ((ulong)(uint)price << 24) | (uint)left);
+        }
+        h = Hashing.Mix(h, ((ulong)(uint)st.Pinned << 32) | ((ulong)you.Gift << 8) | (uint)you.Gifts);
+        foreach (TavernNote note in st.Notes)
+        {
+            h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)Hash.Text(note.Wish.Name)), ((ulong)(uint)note.Place << 56) | ((ulong)(uint)note.Count << 40) | ((ulong)(uint)note.Coins << 20) | ((ulong)(uint)note.Done << 1) | (note.Taken ? 1u : 0));
+            h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, note.Until), ((ulong)(uint)note.At.X << 32) | (uint)note.At.Y), ((ulong)(uint)note.At.Wide << 32) | (uint)note.At.High);
         }
         foreach (Stay stay in st.Stays) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)stay.Who << 32) | (uint)stay.Bed), stay.From), stay.Until);
         foreach (Guest g in st.People)

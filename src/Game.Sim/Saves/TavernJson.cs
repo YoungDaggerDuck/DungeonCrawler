@@ -26,6 +26,7 @@ static class TavernJson
         ThingsJson.Number(w, "strangerBack", st.StrangerBack);
         TavernVisitJson.Write(w, st);
         TavernVisitJson.Shelves(w, st);
+        TavernNotesJson.Write(w, st);
         w.WriteStartArray("stays");
         foreach (Stay stay in st.Stays)
         {
@@ -75,7 +76,7 @@ static class TavernJson
 
     public static TavernState? Read(JsonFields f)
     {
-        f.OnlyKnown("x", "y", "slept", "seed", "chance", "day", "plays", "playsFor", "strangerBack", "stays", "people", "you", "ties", "shelves");
+        f.OnlyKnown("x", "y", "slept", "seed", "chance", "day", "plays", "playsFor", "strangerBack", "stays", "people", "you", "ties", "shelves", "pinned", "notes");
         if (!f.Has("x") || !f.Has("y"))
         {
             f.Notes.Lost($"{f.Where} did not say where the tavern is, and was left out");
@@ -89,6 +90,7 @@ static class TavernJson
         };
         TavernVisitJson.Ties(f, st);
         TavernVisitJson.Shelves(f, st);
+        TavernNotesJson.Read(f, st);
         foreach (JsonFields g in f.List("stays"))
         {
             g.OnlyKnown("who", "from", "until", "bed");

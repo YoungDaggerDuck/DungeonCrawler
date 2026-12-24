@@ -98,6 +98,9 @@ public static class Cues
     public const string GetsUp = "gets.up";
     public const string Eats = "eats";
     public const string CoinsPaid = "coins.paid";
+
+    /// <summary>A note taken from the tavern's board, or put back on it (decision 0147).</summary>
+    public const string NoteTaken = "note.taken";
     public const string MoleHums = "mole.hums";
 
     /// <summary>A frying pan that meets somebody, and a music box (decision 0146).</summary>
@@ -110,5 +113,5 @@ public static class Cues
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
         GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
-        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, MoleHums, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
+        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, NoteTaken, MoleHums, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

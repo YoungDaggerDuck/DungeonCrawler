@@ -40,9 +40,9 @@ public sealed class Lettering(Font font)
 
     /// <summary>
     /// Writes a line with the left end of its baseline at (x, baseline), in window pixels, ringed in Ink.
-    /// `fade` from 0 to 1 lets a line fade out.
+    /// `fade` from 0 to 1 lets a line fade out; what is written on paper has no ring.
     /// </summary>
-    public void Write(IPainter painter, string text, double x, double baseline, int scale, Rgba colour, double fade = 1)
+    public void Write(IPainter painter, string text, double x, double baseline, int scale, Rgba colour, double fade = 1, bool ringed = true)
     {
         if (text.Length == 0 || fade <= 0) return;
         byte alpha = (byte)Math.Round(255 * Math.Clamp(fade, 0, 1) * colour.A / 255.0);
@@ -53,11 +53,11 @@ public sealed class Lettering(Font font)
         switch (painter)
         {
             case Renderer2D renderer:
-                renderer.StrokeText(font, text, x, baseline, size, ring, scale);
+                if (ringed) renderer.StrokeText(font, text, x, baseline, size, ring, scale);
                 renderer.FillText(font, text, x, baseline, size, letters);
                 break;
             case PixelCanvas canvas:
-                font.Paint(canvas, text, x, baseline, size, ring, scale);
+                if (ringed) font.Paint(canvas, text, x, baseline, size, ring, scale);
                 font.Paint(canvas, text, x, baseline, size, letters);
                 break;
             default:

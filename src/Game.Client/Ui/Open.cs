@@ -23,4 +23,7 @@ public enum Open
 
     /// <summary>The window for trading with them (decision 0146), with the bag's own under it.</summary>
     Trade = 64,
+
+    /// <summary>The tavern's notice board (decision 0147).</summary>
+    Board = 128,
 }

@@ -134,6 +134,7 @@ public sealed class Fighting(GameSession s)
 
         s.Sounds.At(target.Alive ? target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
         Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive));
+        if (!target.Alive && target is Mob fallen && hit.By?.Side == Side.Player) s.Tavern.Fell(fallen.Kind);
         return true;
     }
 }

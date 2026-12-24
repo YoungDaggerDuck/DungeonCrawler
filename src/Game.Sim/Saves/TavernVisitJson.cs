@@ -34,6 +34,11 @@ static class TavernVisitJson
         ThingsJson.Number(w, "sleepsFor", you.SleepsFor);
         ThingsJson.Number(w, "cheersFor", you.CheersFor);
         w.WriteNumber("patted", you.Patted);
+        if (you.Gift != Items.None)
+        {
+            w.WriteString("gift", Items.Of(you.Gift).Name);
+            w.WriteNumber("gifts", you.Gifts);
+        }
         w.WriteEndObject();
         w.WriteStartArray("ties");
         foreach (FolkKind kind in Folks.All)
@@ -45,6 +50,8 @@ static class TavernVisitJson
             w.WriteNumber("day", tie.Day);
             w.WriteNumber("heard", (long)tie.Heard);
             w.WriteNumber("helped", tie.Helped);
+            w.WriteNumber("helpedOn", tie.HelpedOn);
+            w.WriteNumber("asked", (long)tie.Asked);
             w.WriteEndObject();
         }
         w.WriteEndArray();
@@ -54,7 +61,7 @@ static class TavernVisitJson
     {
         if (!f.Has("you")) return new TavernVisit();
         JsonFields g = f.Object("you");
-        g.OnlyKnown("seat", "seatFor", "outFor", "fromX", "fromY", "before", "left", "takesFor", "ordered", "waits", "askedFor", "treated", "with", "page", "says", "talksFor", "stood", "roomUntil", "sleepsFor", "cheersFor", "patted");
+        g.OnlyKnown("seat", "seatFor", "outFor", "fromX", "fromY", "before", "left", "takesFor", "ordered", "waits", "askedFor", "treated", "with", "page", "says", "talksFor", "stood", "roomUntil", "sleepsFor", "cheersFor", "patted", "gift", "gifts");
         int seat = g.Whole("seat", -1);
         Folk with = Folks.Named(g.Text("with", "None"));
         bool sits = seat >= 0 && seat < AmberhollowPlan.Spots.Length && (AmberhollowPlan.Spots[seat].Sits || seat == Tavern.Bedside), talks = with != Folk.None && TavernTalk.With(with) != null;
@@ -65,6 +72,7 @@ static class TavernVisitJson
             Ordered = Served(g, "ordered"), Waits = Math.Max(0, g.Number("waits", 0)), AskedFor = g.Number("askedFor", 0), Treated = g.Whole("treated", 0),
             With = talks ? with : Folk.None, Page = (TavernPage)Math.Clamp(g.Whole("page", 0), 0, (int)TavernPage.Board), Says = g.Text("says", ""), TalksFor = Math.Max(0, g.Number("talksFor", 0)), Stood = g.Has("stood") && g.Flag("stood", false),
             RoomUntil = Math.Max(0, g.Number("roomUntil", 0)), SleepsFor = sits ? g.Number("sleepsFor", -1) : -1, CheersFor = g.Number("cheersFor", 0), Patted = g.Whole("patted", 0),
+            Gift = Items.Named(g.Text("gift", ""))?.Id ?? Items.None, Gifts = Math.Clamp(g.Whole("gifts", 0), 0, 99),
         };
     }
 
@@ -72,7 +80,7 @@ static class TavernVisitJson
     {
         foreach (JsonFields g in f.List("ties"))
         {
-            g.OnlyKnown("who", "met", "day", "heard", "helped");
+            g.OnlyKnown("who", "met", "day", "heard", "helped", "helpedOn", "asked");
             Folk who = Folks.Named(g.Text("who", "None"));
             if (who == Folk.None)
             {
@@ -81,6 +89,7 @@ static class TavernVisitJson
             }
             TavernTie tie = st.TieOf(who);
             (tie.Met, tie.Day, tie.Heard, tie.Helped) = (Math.Max(0, g.Whole("met", 0)), g.Whole("day", 0), unchecked((uint)(long)Math.Clamp(g.Number("heard", 0), 0, uint.MaxValue)), Math.Max(0, g.Whole("helped", 0)));
+            (tie.HelpedOn, tie.Asked) = (g.Whole("helpedOn", 0), unchecked((uint)(long)Math.Clamp(g.Number("asked", 0), 0, uint.MaxValue)));
         }
     }
 

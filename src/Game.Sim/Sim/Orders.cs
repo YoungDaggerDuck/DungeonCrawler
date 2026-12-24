@@ -82,6 +82,9 @@ public sealed class Orders(GameSession s)
             case OrderKind.Sell:
                 s.Tavern.Sell(order.Slot, order.Other);
                 break;
+            case OrderKind.Promise:
+                s.Tavern.Promise(order.Slot);
+                break;
             case OrderKind.LeaveShelf:
                 s.Tavern.LeaveShelf();
                 break;

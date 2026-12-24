@@ -43,6 +43,9 @@ public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -
     public static Order Sell(int slot, int count) => new(OrderKind.Sell, slot, count);
     public static Order LeaveShelf() => new(OrderKind.LeaveShelf);
 
+    /// <summary>A note on the tavern's board taken on, or given up again (decision 0147), by the place it is pinned at.</summary>
+    public static Order Promise(int place) => new(OrderKind.Promise, place);
+
     /// <summary>True for an order that only moves stacks within the bag: what the interface's preview shows.</summary>
     public bool MovesInTheBag => Kind is OrderKind.Click or OrderKind.QuickMove or OrderKind.Swap or OrderKind.PutBack or OrderKind.Throw;
 }

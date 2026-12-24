@@ -2,7 +2,7 @@
 // it opens and shuts windows, turns clicks and the gamepad's buttons over itself into orders, edits the line
 // being typed, and pauses. It gives back what it took (Taken), which the controls then leave alone.
 //
-//   Escape     ends the pause, else shuts the chat, else the bag (what is lifted goes back), else says goodbye, else pauses
+//   Escape     ends the pause, else shuts the chat, else the bag (what is lifted goes back), else says goodbye, or turns from the board, else pauses
 //   B          the same, but never pauses;  Start pauses from anywhere, or ends the pause
 //   Tab, I     open or shut the bag;  Back on the gamepad the same
 //   C          opens or shuts the crafting window, with the bag;  E at a workbench opens it (Interface.Crafting.cs)
@@ -91,7 +91,7 @@ public sealed partial class Interface
             if (Paused) EndPause();
             else if (Chat.IsOpen) ShutChat();
             else if ((Open & Open.Bag) != 0) ShutBag();
-            else if (Talks || Trading) EndTalk();
+            else if (Talks || Trading || Reads) EndTalk();
             else BeginPause();
         }
         else if (input.Pressed(Buttons.B))
@@ -99,7 +99,7 @@ public sealed partial class Interface
             if (Paused) EndPause();
             else if (Chat.IsOpen) ShutChat();
             else if ((Open & Open.Bag) != 0) ShutBag();
-            else if (Talks || Trading) EndTalk();
+            else if (Talks || Trading || Reads) EndTalk();
         }
         PutBackIfShut();
 
@@ -124,13 +124,13 @@ public sealed partial class Interface
         }
 
         // Whoever talks with somebody has no bag open, and looks at nothing else.
-        if (Talks || Trading)
+        if (Talks || Trading || Reads)
         {
             if ((open & Open.Bag) != 0) ShutBag();
             Relayout();
-            return taken | (Trading ? TradeInput(input) : TalkInput(input));
+            return taken | (Trading ? TradeInput(input) : Reads ? BoardInput(input) : TalkInput(input));
         }
-        traded = false;
+        (traded, readBefore) = (false, false);
 
         // The crafting window, and the bag.
         taken |= CraftingKeys(input, player);

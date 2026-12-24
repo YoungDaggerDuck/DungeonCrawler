@@ -23,6 +23,7 @@ public static class TalkIcons
         TalkIcon.Cup => Sprites.Sprite(["...w.....", "....w....", "...w.....", "ccccccc..", "cttttcccc", "cwccccc.c", ".cccccccc", "..cccc..."], new Pal { { 'w', "#e8e0ee" }, { 'c', "#f0e2cc" }, { 't', "#c0703a" } }),
         TalkIcon.Bowl => Sprites.Sprite(["..w...w..", "...w.w...", ".oGooRoo.", "oooRooGoo", "rrrrrrrrr", "rRrrrrrrd", ".rrrrrrd.", "..ddddd.."], new Pal { { 'w', "#e8e0ee" }, { 'o', "#e0964a" }, { 'G', "#6cae4a" }, { 'R', "#f0744a" }, { 'r', "#b84a40" }, { 'd', "#7c2c38" } }),
         TalkIcon.Slice => Sprites.Sprite([".......oo", ".....oooo", "...ooyooo", ".ooyoooyo", "ooooooooo", "ppppppppp", "cPpppPppp", "ccccccccc"], new Pal { { 'o', "#e6a850" }, { 'y', "#ffdc88" }, { 'p', "#8a3c74" }, { 'P', "#b85c98" }, { 'c', "#c07a3c" } }),
+        TalkIcon.Tick => Sprites.Sprite([".......G", "......GG", ".....GG.", "G...GG..", "GG.GG...", ".GGG....", "..G....."], new Pal { { 'G', "#4f8a34" } }),
         TalkIcon.Map => Sprites.Sprite(["pp.qq.pp.", "pppqqqppp", "pgpqqqprp", "ppgqqrppp", "pppgqqrpp", "pppqqqppp", ".pp.qq.pp"], new Pal { { 'p', "#ecd9a6" }, { 'q', "#cdb27a" }, { 'g', "#549a3f" }, { 'r', "#d8483a" } }),
         _ => throw new ArgumentOutOfRangeException(nameof(which)),
     };

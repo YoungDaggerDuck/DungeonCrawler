@@ -224,6 +224,14 @@ public sealed class ArtLibrary
     }
     readonly Dictionary<ushort, PixelCanvas?> large = [];
 
+    /// <summary>The tavern's notice board and what hangs on it (BoardPictures.cs).</summary>
+    public BoardPictures Board => board ??= new BoardPictures();
+    BoardPictures? board;
+
+    /// <summary>A needle that points one of sixteen ways, 0 up and on clockwise (CompassArt.cs).</summary>
+    public PixelCanvas Compass(int way) => compasses[way & 15] ??= CompassArt.Pointing(way & 15);
+    readonly PixelCanvas?[] compasses = new PixelCanvas?[16];
+
     /// <summary>One of the interface's own pictures: a slot's well, the held slot, the gamepad's focus, the pointer.</summary>
     public PixelCanvas Interface(InterfacePicture which)
     {

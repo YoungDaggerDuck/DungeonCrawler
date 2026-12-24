@@ -137,7 +137,8 @@ public static class TradeView
         TalkView.Icon(painter, art, TalkIcon.Coin, at.Right - 16 * s - wide, at.Y + 2 * s, s, can ? 1 : 0.4);
     }
 
-    static void Plain(IPainter painter, Rect at, int s, bool lit)
+    /// <summary>A button with nothing on it.</summary>
+    public static void Plain(IPainter painter, Rect at, int s, bool lit)
     {
         painter.FillRect(at.X, at.Y, at.W, at.H, lit ? InterfaceArt.ButtonHover : InterfaceArt.ButtonFace);
         painter.FillRect(at.X, at.Y, at.W, s, lit ? Palette.Stone[4] : InterfaceArt.PanelLight);

@@ -31,4 +31,7 @@ public enum OrderKind
 
     /// <summary>A ware bought, something of theirs sold (Tavern.Buy, Tavern.Sell), and the trade over.</summary>
     Buy, Sell, LeaveShelf,
+
+    /// <summary>A note on the tavern's board taken on, or given up again (Tavern.Promise).</summary>
+    Promise,
 }

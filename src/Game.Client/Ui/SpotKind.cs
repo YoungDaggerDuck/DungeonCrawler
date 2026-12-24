@@ -34,6 +34,9 @@ public enum SpotKind
     /// <summary>A ware of whoever the player trades with, by its place on their shelf; and a button of the card beside it (Layout.EnoughButton ends it).</summary>
     Ware, TradeButton,
 
+    /// <summary>A note on the tavern's board, by the place it hangs at; and the button on the one held up, that promises it.</summary>
+    Note, NoteButton,
+
     /// <summary>A button of the title menu: Continue, New world, Quit (TitleMenu.Buttons).</summary>
     TitleButton,
 

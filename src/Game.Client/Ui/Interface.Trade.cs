@@ -17,11 +17,14 @@ public sealed partial class Interface
 
     bool traded;
 
+    // What was clicked last: a second click on it buys or sells, a first one on what the card shows of itself does not.
+    Spot clicked = Spot.World;
+
     Taken TradeInput(InputState input)
     {
         TavernShelf shelf = session!.Tavern.Shelf!;
         Bag bag = ShownBag();
-        if (!traded) (traded, Looked, Focus) = (true, Spot.Ware(0), Spot.Ware(0));
+        if (!traded) (traded, Looked, Focus, clicked) = (true, Spot.Ware(0), Spot.Ware(0), Spot.World);
         Hover = Layout.At(input.MouseX, input.MouseY, Open);
         MoveFocus(input);
         if (PadLast && Focus.Kind is SpotKind.Ware or SpotKind.Slot) Looked = Focus;
@@ -33,8 +36,8 @@ public sealed partial class Interface
             if (on.Kind == SpotKind.TradeButton) Presses(on.Index);
             else if (on.Kind is SpotKind.Ware or SpotKind.Slot && TradeView.ItemOf(shelf, bag, on) != Game.Content.Items.None)
             {
-                bool again = Looked == on && !(left && !right && Hover != Looked);
-                Looked = on;
+                bool again = clicked == on || a && Looked == on;
+                (Looked, clicked) = (on, on);
                 if (right || again) Presses(0);
                 else Sound(UiSounds.Click);
             }

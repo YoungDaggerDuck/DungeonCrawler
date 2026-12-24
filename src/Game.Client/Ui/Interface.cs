@@ -40,7 +40,10 @@ public sealed partial class Interface
     Open open;
 
     /// <summary>Which windows are open, and with the bag, whether its page shows the skills.</summary>
-    public Open Open => open | ((open & Open.Bag) != 0 && SkillsPage ? Open.Skills : Open.None) | (Trading ? Open.Trade : Talks ? Open.Talk : Open.None);
+    public Open Open => open | ((open & Open.Bag) != 0 && SkillsPage ? Open.Skills : Open.None) | Wide | (Talks ? Open.Talk : Open.None);
+
+    // Which of the windows that need a layout of their own is open: the one for trading, or the notice board.
+    Open Wide => Trading ? Open.Trade : Reads ? Open.Board : Open.None;
 
     /// <summary>True when the page above the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
     public bool SkillsPage { get; private set; }
@@ -127,7 +130,8 @@ public sealed partial class Interface
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
-        if (!Layout.IsFor(width, height, SizeSetting, Crafting, Trading)) Layout = Made(width, height);
+        if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide)) Layout = Made(width, height);
+        Layout.PromisesShown = session?.Tavern.State is { } st ? Math.Min(Tavern.Following(st), Layout.PromisesMost) : 0;
         return Layout;
     }
 

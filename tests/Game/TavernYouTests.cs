@@ -17,7 +17,7 @@ public static class TavernYouTests
     const int TS = World.TS;
 
     // The hall of an evening, everybody there, and the player in its middle with so many coins.
-    static (Hands H, TavernState St) Evening(Hands h, double hour, int coins)
+    public static (Hands H, TavernState St) Evening(Hands h, double hour, int coins)
     {
         TavernState st = TavernViewTests.Come(h);
         TavernViewTests.Turn(h.Session, hour);
@@ -35,7 +35,7 @@ public static class TavernYouTests
     static Guest Somebody(Hands h, TavernState st, Func<Guest, bool> who) => st.People.First(g => g.There && g.Spot >= 0 && g.Stays - g.For > 20 && who(g));
 
     // A click on somebody, once they can be talked to from there.
-    static void Meet(Hands h, TavernState st, Folk who)
+    public static void Meet(Hands h, TavernState st, Folk who)
     {
         for (int k = 0; k < 60 * 40 && st.You.With != who; k++)
         {
@@ -48,7 +48,7 @@ public static class TavernYouTests
         h.PointAtScreen(640, 200);
     }
 
-    static void Say(Hands h, TavernAnswer answer)
+    public static void Say(Hands h, TavernAnswer answer)
     {
         IReadOnlyList<TavernChoice> choices = h.Session.Tavern.Choices;
         int n = Enumerable.Range(0, choices.Count).First(k => choices[k].Answer == answer);
