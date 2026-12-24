@@ -24,6 +24,16 @@ static class TavernJson
         if (st.Plays) w.WriteBoolean("plays", true);
         ThingsJson.Number(w, "playsFor", st.PlaysFor);
         ThingsJson.Number(w, "strangerBack", st.StrangerBack);
+        // What there has been between him and the player (decision 0149).
+        if (st.Dared > 0)
+        {
+            ThingsJson.Number(w, "strangerStays", st.StrangerStays);
+            w.WriteNumber("dared", st.Dared);
+            if (st.Cloaked) w.WriteBoolean("cloaked", true);
+            w.WriteNumber("hinted", st.Hinted);
+            w.WriteNumber("hintedOf", st.HintedOf);
+        }
+        if (st.Carried) w.WriteBoolean("carried", true);
         TavernVisitJson.Write(w, st);
         TavernVisitJson.Shelves(w, st);
         TavernNotesJson.Write(w, st);
@@ -68,6 +78,7 @@ static class TavernJson
             w.WriteNumber("last", (int)g.Last);
             w.WriteNumber("last2", (int)g.Before2);
             ThingsJson.Number(w, "pushes", g.Pushes);
+            if (g.Hide >= 0) w.WriteNumber("hide", g.Hide);
             w.WriteEndObject();
         }
         w.WriteEndArray();
@@ -76,7 +87,7 @@ static class TavernJson
 
     public static TavernState? Read(JsonFields f)
     {
-        f.OnlyKnown("x", "y", "slept", "seed", "chance", "day", "plays", "playsFor", "strangerBack", "stays", "people", "you", "ties", "shelves", "pinned", "notes");
+        f.OnlyKnown("x", "y", "slept", "seed", "chance", "day", "plays", "playsFor", "strangerBack", "strangerStays", "dared", "cloaked", "hinted", "hintedOf", "carried", "stays", "people", "you", "ties", "shelves", "pinned", "notes");
         if (!f.Has("x") || !f.Has("y"))
         {
             f.Notes.Lost($"{f.Where} did not say where the tavern is, and was left out");
@@ -86,6 +97,8 @@ static class TavernJson
         {
             X = f.Whole("x", 0), Y = f.Whole("y", 0), Slept = Math.Max(0, f.Number("slept", 0)), Seed = Chance(f, "seed"), Chance = new Mulberry32(Chance(f, "chance")), Day = f.Whole("day", TavernState.Never),
             Plays = f.Has("plays") && f.Flag("plays", false), PlaysFor = Math.Max(0, f.Number("playsFor", 0)), StrangerBack = Math.Max(0, f.Number("strangerBack", 0)),
+            StrangerStays = f.Has("strangerStays") ? Math.Max(0, f.Number("strangerStays", 0)) : 0, Dared = f.Has("dared") ? Math.Clamp(f.Whole("dared", 0), 0, 9999) : 0, Cloaked = f.Has("cloaked") && f.Flag("cloaked", false),
+            Hinted = f.Has("hinted") ? Math.Clamp(f.Whole("hinted", 0), 0, 9999) : 0, HintedOf = f.Has("hintedOf") ? Math.Clamp(f.Whole("hintedOf", 0), 0, TavernTalk.Hidden.Length - 1) : 0, Carried = f.Has("carried") && f.Flag("carried", false),
             You = TavernVisitJson.Read(f),
         };
         TavernVisitJson.Ties(f, st);
@@ -100,7 +113,7 @@ static class TavernJson
         }
         foreach (JsonFields g in f.List("people"))
         {
-            g.OnlyKnown("who", "x", "y", "way", "step", "spot", "goalX", "goalY", "toX", "toY", "toWay", "backX", "backY", "for", "stays", "walked", "before", "lasts", "waits", "carries", "serves", "going", "forYou", "last", "last2", "pushes");
+            g.OnlyKnown("who", "x", "y", "way", "step", "spot", "goalX", "goalY", "toX", "toY", "toWay", "backX", "backY", "for", "stays", "walked", "before", "lasts", "waits", "carries", "serves", "going", "forYou", "last", "last2", "pushes", "hide");
             Folk who = Who(g, "who");
             int spot = g.Whole("spot", -1), goalX = g.Whole("goalX", 0), goalY = g.Whole("goalY", 0);
             // Where they are on their way to is a tile one walks on, or the one before a place of theirs, which may be at the foot of something.
@@ -114,7 +127,7 @@ static class TavernJson
                 Who = who, X = Within(g, "x", AmberhollowPlan.Wide), Y = Within(g, "y", AmberhollowPlan.High), Way = Way(g, "way"), Step = (GuestStep)Math.Clamp(g.Whole("step", 0), 0, (int)GuestStep.Settles), Spot = Math.Max(-1, spot), GoalX = goalX, GoalY = goalY,
                 ToX = Within(g, "toX", AmberhollowPlan.Wide), ToY = Within(g, "toY", AmberhollowPlan.High), ToWay = Way(g, "toWay"), BackX = Within(g, "backX", AmberhollowPlan.Wide), BackY = Within(g, "backY", AmberhollowPlan.High), For = Math.Max(0, g.Number("for", 0)),
                 Stays = Math.Max(0, g.Number("stays", 0)), Walked = Math.Max(0, g.Number("walked", 0)), Before = (TavernServed)Math.Clamp(g.Whole("before", 0), 0, (int)TavernServed.Tea), Lasts = g.Number("lasts", 0), Waits = Math.Max(0, g.Number("waits", 0)),
-                Carries = Math.Clamp(g.Whole("carries", 0), 0, Tavern.OnTheTray), Serves = Who(g, "serves"), Going = g.Has("going") && g.Flag("going", false), ForYou = g.Has("forYou") && g.Flag("forYou", false), Last = Kind(g, "last"), Before2 = Kind(g, "last2"), Pushes = g.Number("pushes", 0),
+                Carries = Math.Clamp(g.Whole("carries", 0), 0, Tavern.OnTheTray), Serves = Who(g, "serves"), Going = g.Has("going") && g.Flag("going", false), ForYou = g.Has("forYou") && g.Flag("forYou", false), Last = Kind(g, "last"), Hide = g.Has("hide") ? Math.Clamp(g.Whole("hide", -1), -1, TavernHides.All.Count - 1) : -1, Before2 = Kind(g, "last2"), Pushes = g.Number("pushes", 0),
             });
         }
         return st;

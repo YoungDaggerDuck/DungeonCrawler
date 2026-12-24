@@ -564,7 +564,7 @@ public static class AmberhollowPlan
         new(TavernSpotKind.Lamp, 603.2, 756.8, SpotWay.West, 0, 756.8, "", 37, 47),
         new(TavernSpotKind.Lamp, 408, 593.6, SpotWay.West, 0, 593.6, "", 25, 36),
         new(TavernSpotKind.Lamp, 708.8, 622.4, SpotWay.West, 0, 622.4, "", 44, 38),
-        new(TavernSpotKind.Lamp, 926.4, 683.2, SpotWay.West, 0, 683.2, "", 57, 42),
+        new(TavernSpotKind.Lamp, 928.6, 683.2, SpotWay.West, 0, 683.2, "", 58, 42),
         new(TavernSpotKind.Lamp, 596.8, 523.2, SpotWay.West, 0, 523.2, "", 37, 32),
         new(TavernSpotKind.Road, 550.4, 806.4, SpotWay.North, 0, 806.4, "", 34, 50),
     ];

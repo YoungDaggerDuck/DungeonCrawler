@@ -93,6 +93,17 @@ public sealed partial class Bag
         }
     }
 
+    /// <summary>True while something is worn in which one goes as ravens (ItemKind.Ravens).</summary>
+    public bool Ravens
+    {
+        get
+        {
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Ravens) return true;
+            return false;
+        }
+    }
+
     /// <summary>The set that is worn whole (WornSets), or nothing.</summary>
     public WornSet? WornSet
     {

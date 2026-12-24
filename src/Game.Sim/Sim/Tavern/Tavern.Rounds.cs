@@ -29,7 +29,13 @@ public sealed partial class Tavern
         }
         if (g.Who == Folk.Stranger)
         {
-            GoTo(g, alone, 3600);
+            GoTo(g, HisSeat, 3600);
+            return;
+        }
+        // While there is a fight in the hall nobody begins anything: whoever is elsewhere stays there.
+        if (s.Dare.On && g.Spot >= 0)
+        {
+            (g.For, g.Stays) = (0, 3);
             return;
         }
         double hours = Hours;
@@ -104,7 +110,7 @@ public sealed partial class Tavern
     static void GoTo(Guest g, int tileX, int tileY, double x, double y, SpotWay way, double stays)
     {
         if (g.Before != TavernServed.None) (g.Before, g.Lasts) = (TavernServed.None, 0);
-        (g.GoalX, g.GoalY, g.ToX, g.ToY, g.ToWay, g.Spot) = (tileX, tileY, x, y, way, -1);
+        (g.GoalX, g.GoalY, g.ToX, g.ToY, g.ToWay, g.Spot, g.Hide) = (tileX, tileY, x, y, way, -1, -1);
         (g.Step, g.For, g.Stays, g.Waits) = (GuestStep.Rises, 0, stays, 0);
     }
 }

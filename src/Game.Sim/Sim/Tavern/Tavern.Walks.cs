@@ -19,10 +19,10 @@ public sealed partial class Tavern
         switch (g.Step)
         {
             case GuestStep.Rises:
-                if (Slide(g, g.BackX, g.BackY, dt)) (g.Step, g.Pushes) = (GuestStep.Walks, 0);
+                if (Slide(g, g.BackX, g.BackY, g.Hide >= 0 ? dt * Runs : dt)) (g.Step, g.Pushes) = (GuestStep.Walks, 0);
                 return;
             case GuestStep.Settles:
-                if (!Slide(g, g.ToX, g.ToY, dt)) return;
+                if (!Slide(g, g.ToX, g.ToY, g.Hide >= 0 ? dt * Runs : dt)) return;
                 (g.Step, g.Way, g.For) = (GuestStep.There, g.ToWay, 0);
                 return;
         }
@@ -56,10 +56,11 @@ public sealed partial class Tavern
         double dx = aimX - g.X, dy = aimY - g.Y, length = Math.Sqrt(dx * dx + dy * dy);
         if (length < 0.01) return;
         (dx, dy) = (dx / length, dy / length);
-        double pace = kind.Pace * (g.Going && Hour < 12 ? 1.1 : 1), vx = dx * pace, vy = dy * pace;
+        double pace = kind.Pace * (g.Hide >= 0 ? Runs : g.Going && Hour < 12 ? 1.1 : 1), vx = dx * pace, vy = dy * pace;
 
-        // Whoever is in the way: a step to one's own right, and slower.
-        if (g.Pushes <= 0)
+        // Whoever is in the way: a step to one's own right, and slower. Nobody who runs for their life minds.
+        if (g.Hide >= 0) g.Pushes = 0;
+        else if (g.Pushes <= 0)
         {
             foreach (Guest other in st.People)
                 if (other != g && (other.Step == GuestStep.Walks || other.There && AmberhollowPlan.Spots[Math.Max(0, other.Spot)] is { Sits: false })) Aside(other.X, other.Y);

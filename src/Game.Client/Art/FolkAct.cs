@@ -9,15 +9,6 @@ public enum FolkAct
     Stand, Walk, Walk1, Walk2, Walk3, Walk4, Walk5,
     Shut, Say, Tell, Point, Laugh, Glad, Drink, Hold, Cheer, Wave, Waves,
     Sit, SitShut, SitSay, SitTell, SitPoint, SitLaugh, SitDrink, SitHold, SitCheer,
+    Flee, Flee1, Cower,
     Own, Own1, Own2, Own3, Own4, Own5,
-}
-
-public static class FolkActs
-{
-    /// <summary>The same done sitting down, if they sit.</summary>
-    public static FolkAct Seated(this FolkAct act, bool sits) => !sits ? act : act switch
-    {
-        FolkAct.Stand => FolkAct.Sit, FolkAct.Shut => FolkAct.SitShut, FolkAct.Say => FolkAct.SitSay, FolkAct.Tell => FolkAct.SitTell, FolkAct.Point => FolkAct.SitPoint,
-        FolkAct.Laugh or FolkAct.Glad => FolkAct.SitLaugh, FolkAct.Drink => FolkAct.SitDrink, FolkAct.Hold => FolkAct.SitHold, FolkAct.Cheer => FolkAct.SitCheer, _ => act,
-    };
 }

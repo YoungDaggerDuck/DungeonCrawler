@@ -287,7 +287,13 @@ Shown by: `src/Game.Client/Art/ObjectArt.Foliage.cs`, `ObjectArt.Cast.cs`, `tool
 The figure's picture is chosen each frame from what the session already holds (`Scene.Player.cs`): how far through a stride the
 player is, how long ago the last use was, what is held. The simulation is never asked to say "now the arm is up", and a
 moment of a blow is timed from the blow's own line in the table, so the picture and the harm land together.
-Shown by: `src/Game.Client/Rendering/Scene.Player.cs`, `Art/FigureArt.Walk.cs`, `Art/FigureArt.Blows.cs`, `tests/Game/FigureTests.cs`.
+Shown by: `src/Game.Client/Rendering/Scene.Player.cs`, `Art/FigureArt.cs`, `Art/FigurePose.cs`, `tests/Game/FigureTests.cs`.
+
+### Whoever is seen from every side is one sculpture
+
+A figure is made of rounds that flow into each other, looked at from the game's angle and cut to pixels in few tones, by a script; the game holds only the pictures, packed, in the order of an enum of what can be seen being done.
+So any pose from any side is the same person, and nobody draws a side view. What must be told in pixels is told so and set by eye (eyes). What is worn in any mixture is written as parts, each pixel with how near it lies, and the game lays them together, the nearest seen.
+Shown by: `tools/mockups/sculpt.py`, `little_folk.py`, `explorer.py`, `export_folk.py`, `export_figure.py`, `src/Game.Client/Art/FolkPictures.cs`, `FigureParts.cs`, decisions 0142 and 0144.
 
 ### What joins has its picture by its neighbours
 
@@ -477,7 +483,7 @@ Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `sr
 ### What is given is a moment, and what is worn is numbers and a picture
 
 Whoever gives something says only what and from where (`Giving.Give`); that it is held up, put on, put away or taken in is one path for everything. What an item does while it is worn is numbers on its line, summed by the bag each tick, so nothing asks which hat it is. The figure is put together from parts, and what is worn is a part.
-Shown by: `src/Game.Sim/Sim/Giving.cs`, `src/Game.Sim/Content/Items.cs`, `WornSets.cs`, `src/Game.Client/Art/FigurePart.cs`, `FigureLook.cs`, `src/Game.Client/Ui/GiftCards.cs`, `tests/Game/WornTests.cs`, decision 0138.
+Shown by: `src/Game.Sim/Sim/Giving.cs`, `src/Game.Sim/Content/Items.cs`, `WornSets.cs`, `src/Game.Client/Art/FigureParts.cs`, `FigureLook.cs`, `src/Game.Client/Ui/GiftCards.cs`, `tests/Game/WornTests.cs`, decision 0138.
 
 ### A thing cut into parts is lit at its corners
 
@@ -662,6 +668,10 @@ Shown by: `src/Game.Sim/Sim/Keepers/`, `src/Game.Sim/Sim/Starwell/`, `src/Game.C
 
 **A place with much to do in it** has one list of what can be used: where each thing's foot is, how large it is seen, from how far off it may be used, and only while it can be. The key and the click both ask that list, one for the nearest and one for the thing under the pointer, and the client lights what the key would use. So a new
 thing is written once, and what is lit is what answers. Shown by: `src/Game.Sim/Sim/Blushgrove/Blushgrove.Uses.cs`, `src/Game.Client/Rendering/Scene.Grove.Use.cs`, `tests/Game/GroveStoryTests.cs`, decision 0137.
+
+**A place where people live** is spots and a calendar. A spot is a place where somebody can be, with the tile one comes to it from and the way one looks there; the plan's script writes them. What somebody does next is weighed (`Tavern.Rounds.cs`), never a list they run by. Who is there on which day is worked out from the seed, the person
+and the day, so it can be asked at any time and is never kept; the people themselves are there only while the player is near, and whoever comes back finds them where they would be by then. What the player says is an order; what they say among themselves is the client's.
+Shown by: `src/Game.Sim/Sim/Tavern/`, `src/Game.Sim/Content/Folks.cs`, `src/Game.Client/Rendering/Scene.Tavern.Folk.cs`, `tests/Game/TavernLifeTests.cs`, decisions 0140 to 0145.
 
 **A place where nearly every tile is a picture of its own** is laid by a list, not by letters: letters say its ground, and `StructureKind.Sets` says of each kind of thing where it lies and in which state. One broader than a plot lies over several (`PlotsAcross`), each plot laying its own part. Shown by: `src/Game.Sim/Content/BlushgrovePlan.cs`,
 `Structures.Blushgrove.cs`, decision 0137.

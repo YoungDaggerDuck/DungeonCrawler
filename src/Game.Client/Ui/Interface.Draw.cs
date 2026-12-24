@@ -56,6 +56,7 @@ public sealed partial class Interface
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
         if (!bagOpen && !Talks && !Trading && !Reads && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
         if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);
+        if (!bagOpen && !Chat.IsOpen && session.Dare is { On: true, State: { Act: not DareAct.Leaves } dare }) DareView.Draw(painter, art, layout, dare);
         if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 

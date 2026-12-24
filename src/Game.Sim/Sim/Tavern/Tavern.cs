@@ -7,6 +7,8 @@
 //   Tavern.Breath.cs   what is heard there of itself
 //   Tavern.Board.cs    what they ask for on the notice board, and what they give for it
 //   Tavern.Hire.cs     who comes along for some days, and talking with them on the way
+//   Tavern.Panic.cs    how they run and hide when the Stranger gets up (Sim/Dare)
+//   Tavern.Stranger.cs the Stranger at his table, before and after
 //   Tavern.House.cs    the house at work: Holger at his taps, Berit at her stove, Liv with the tray, Nils and the lamps, Ebbe and his songs
 //
 // People are there only while the player is near enough to see any of them (Near). Nothing goes on while they are away: who would be there by now, and where, is made up as they come back, and nobody can tell. So whatever is to outlast a visit is in the state apart from
@@ -65,7 +67,8 @@ public sealed partial class Tavern(GameSession session)
         Pin(st);
         Music(st, dt);
         Breathe(st, dt);
-        for (int k = 0; k < st.People.Count; k++) Live(st, st.People[k], dt);
+        for (int k = 0; k < st.People.Count; k++)
+            if (!Frightened(st, st.People[k], dt)) Live(st, st.People[k], dt);
         for (int k = st.People.Count - 1; k >= 0; k--)
             if (st.People[k].Going && st.People[k].There) st.People.RemoveAt(k);
         Chosen = Here ? Nearest(st) : Met(st, input);
@@ -154,7 +157,8 @@ public sealed partial class Tavern(GameSession session)
         h = Hashing.Mix(h, ((ulong)(uint)st.X << 32) | (uint)st.Y);
         h = Hashing.Mix(h, ((ulong)st.Seed << 32) | st.Chance.State);
         h = Hashing.Mix(h, ((ulong)(uint)st.Day << 32) | (st.Plays ? 1u : 0));
-        h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, st.Slept), st.PlaysFor), st.StrangerBack);
+        h = Hashing.Mix(Hashing.Mix(Hashing.Mix(Hashing.Mix(h, st.Slept), st.PlaysFor), st.StrangerBack), st.StrangerStays);
+        h = Hashing.Mix(h, ((ulong)(uint)st.Dared << 32) | ((ulong)(uint)st.Hinted << 8) | ((ulong)(uint)st.HintedOf << 2) | (st.Cloaked ? 1u : 0) | (st.Carried ? 2u : 0));
         TavernVisit you = st.You;
         h = Hashing.Mix(h, ((ulong)(uint)you.Seat << 32) | ((ulong)(uint)you.Before << 24) | ((ulong)(uint)you.Left << 20) | ((ulong)(uint)you.Ordered << 12) | ((ulong)(uint)you.Page << 4) | (you.Stood ? 1u : 0));
         h = Hashing.Mix(h, ((ulong)(uint)you.With << 48) | ((ulong)(uint)you.Treated << 24) | (uint)you.Patted);
@@ -168,6 +172,7 @@ public sealed partial class Tavern(GameSession session)
             foreach ((ushort item, int price, int left) in shelf.Wares) h = Hashing.Mix(h, ((ulong)item << 48) | ((ulong)(uint)price << 24) | (uint)left);
         }
         h = Hashing.Mix(h, ((ulong)(uint)st.Pinned << 32) | ((ulong)you.Gift << 8) | (uint)you.Gifts);
+        h = Hashing.Mix(h, (ulong)(uint)st.PinsIn);
         foreach (TavernNote note in st.Notes)
         {
             h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)Hash.Text(note.Wish.Name)), ((ulong)(uint)note.Place << 56) | ((ulong)(uint)note.Count << 40) | ((ulong)(uint)note.Coins << 20) | ((ulong)(uint)note.Done << 1) | (note.Taken ? 1u : 0));
@@ -178,6 +183,7 @@ public sealed partial class Tavern(GameSession session)
         {
             h = Hashing.Mix(h, ((ulong)(uint)g.Who << 48) | ((ulong)(uint)g.Way << 44) | ((ulong)(uint)g.Step << 40) | ((ulong)(uint)g.Before << 36) | ((ulong)(uint)g.Carries << 32) | (uint)g.Spot);
             h = Hashing.Mix(h, ((ulong)(uint)(g.GoalY * AmberhollowPlan.Wide + g.GoalX) << 32) | ((uint)g.ToWay << 28) | ((uint)g.Serves << 16) | ((uint)g.Last << 9) | ((uint)g.Before2 << 1) | (g.Going ? 1u : 0) | (g.ForYou ? 1ul << 63 : 0));
+            if (g.Hide >= 0) h = Hashing.Mix(h, (ulong)(uint)g.Hide);
             foreach (double v in (ReadOnlySpan<double>)[g.X, g.Y, g.ToX, g.ToY, g.BackX, g.BackY, g.For, g.Stays, g.Walked, g.Lasts, g.Waits, g.Pushes]) h = Hashing.Mix(h, v);
         }
         return h;

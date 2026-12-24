@@ -15,6 +15,9 @@ public sealed partial class Tavern
     /// <summary>How far off a place may be that somebody asks about, in tiles; and for how many of them on the way there is a coin more.</summary>
     public const int FarthestAsked = 480, TilesACoin = 18;
 
+    /// <summary>How many ticks after they are due the notes hang: long enough for the plots round the tavern to be planned a few ticks apart (Generation.ForeseeAround), so that no tick has to plan them all to say where a place lies.</summary>
+    public const int PinsAfter = 480;
+
     /// <summary>The notes there are, those the player has taken on among them.</summary>
     public IReadOnlyList<TavernNote> Notes => State?.Notes ?? [];
 
@@ -29,6 +32,9 @@ public sealed partial class Tavern
             if (!st.Notes[k].Taken && hours >= st.Notes[k].Until) st.Notes.RemoveAt(k);
         int day = (int)Math.Floor((hours - PinsAt) / 24);
         if (st.Pinned >= day) return;
+        if (st.PinsIn == 0) st.PinsIn = PinsAfter;
+        s.Generation?.ForeseeAround(Plots.Of(st.X + AmberhollowPlan.Wide / 2), Plots.Of(st.Y + AmberhollowPlan.High / 2), FarthestAsked / Plots.Size);
+        if (--st.PinsIn > 0) return;
         st.Pinned = day;
         int open = 0;
         foreach (TavernNote note in st.Notes) open += note.Taken ? 0 : 1;

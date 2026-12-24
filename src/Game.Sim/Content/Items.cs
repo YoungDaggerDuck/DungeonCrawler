@@ -156,7 +156,7 @@ public static class Items
         new() { Id = WoolBall, Name = "wool-ball", Title = "Ball of wool", Plural = "Balls of wool", Says = "Red, warm, and longer than it looks", Worth = 20 },
         new() { Id = MusicBox, Name = "music-box", Title = "Music box", Plural = "Music boxes", Stack = 1, Swing = 1.2, Plays = "music.box", Says = "It knows one song. It is a good one", Worth = 300 },
         // The Stranger's, for whoever has sat down across from him and got up again (decision 0149).
-        new() { Id = RavenCloak, Name = "raven-cloak", Title = "Cloak of ravens", Plural = "Cloaks of ravens", Stack = 1, Wear = Wear.Trinket, Armour = 2, Says = "Go one way twice, quickly: you are ravens, and then you are there" },
+        new() { Id = RavenCloak, Name = "raven-cloak", Title = "Cloak of ravens", Plural = "Cloaks of ravens", Stack = 1, Wear = Wear.Trinket, Armour = 2, Ravens = true, Says = "Go one way twice, quickly: you are ravens, and then you are there" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

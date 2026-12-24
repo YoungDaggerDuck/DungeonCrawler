@@ -23,6 +23,16 @@ public sealed partial class Company
         return Far2(mob, With!) < Far2(mob, player) * With!.Kind.Draws * With.Kind.Draws ? With : player;
     }
 
+    /// <summary>Whom something at a place, that sees both of them, is after: the player, or whoever walks with them if they are nearer or draw it (decision 0149).</summary>
+    public Being Drawn(double x, double y)
+    {
+        Player player = s.Player;
+        if (!Fights) return player;
+        Friend f = With!;
+        double them = (f.Body.X - x) * (f.Body.X - x) + (f.Body.Y - y) * (f.Body.Y - y), you = (player.Body.X - x) * (player.Body.X - x) + (player.Body.Y - y) * (player.Body.Y - y);
+        return !player.Alive || them < you * f.Kind.Draws * f.Kind.Draws ? f : player;
+    }
+
     bool Seen(Mob mob, Being being)
     {
         double far = mob.Kind.Notices * TS;
@@ -66,18 +76,19 @@ public sealed partial class Company
         FriendKind kind = f.Kind;
         if (kind.Heals > 0) return Heal(f, dt);
         Mob? mob = Choose(f);
-        if (mob == null)
+        Being? foe = mob ?? s.Dare.Foe(f.Body.X, f.Body.Y);
+        if (foe == null)
         {
             f.After = 0;
             return false;
         }
         if (f.After == 0 && f.Calm > 3) Calls(f, kind.Comes);
         if (s.Player.Alive && s.Player.Health < 30) Calls(f, kind.Hurt);
-        f.After = mob.Id;
-        double dx = mob.Body.X - f.Body.X, dy = mob.Body.Y - f.Body.Y, far = Math.Sqrt(dx * dx + dy * dy), touch = far - mob.HurtRadius;
+        f.After = foe.Id;
+        double dx = foe.Body.X - f.Body.X, dy = foe.Body.Y - f.Body.Y, far = Math.Sqrt(dx * dx + dy * dy), touch = far - foe.HurtRadius;
         f.LookTo(dx, dy);
         // What is about to burst is left to do it by itself.
-        if (mob.State == MobState.Attack && Blows.Named(mob.Kind.Blow) is { Ends: true } && far < 3.2 * TS)
+        if (mob is { State: MobState.Attack } && Blows.Named(mob.Kind.Blow) is { Ends: true } && far < 3.2 * TS)
         {
             Back(f, dx, dy, far, dt);
             return true;
@@ -94,12 +105,12 @@ public sealed partial class Company
         {
             // One who shoots keeps out of reach, and else stands.
             if (far < kind.KeepsOff * TS) Back(f, dx, dy, far, dt);
-            else if (!near) Walk(f, mob.Body.X, mob.Body.Y, Pace, dt);
+            else if (!near) Walk(f, foe.Body.X, foe.Body.Y, Pace, dt);
             else Halt(f, dt);
             f.LookTo(dx, dy);
             return true;
         }
-        if (touch > kind.Reach * TS - 6 && Clear(f.Body, mob.Body.X, mob.Body.Y)) Walk(f, mob.Body.X, mob.Body.Y, Pace * 1.1, dt);
+        if (touch > kind.Reach * TS - 6 && Clear(f.Body, foe.Body.X, foe.Body.Y)) Walk(f, foe.Body.X, foe.Body.Y, Pace * 1.1, dt);
         else if (near) Halt(f, dt);
         else return false;
         return true;
@@ -119,7 +130,7 @@ public sealed partial class Company
     bool Heal(Friend f, double dt)
     {
         Player player = s.Player;
-        Mob? threat = Threat(f, 6);
+        Being? threat = (Being?)Threat(f, 6) ?? s.Dare.Foe(f.Body.X, f.Body.Y);
         f.After = threat?.Id ?? 0;
         if (threat != null && f.Calm > 3) Calls(f, f.Kind.Comes);
         double far = Far2(f, player);
@@ -175,7 +186,7 @@ public sealed partial class Company
     // One of the five that sleep in Villads' staff: a star; three small ones; the flower that holds whatever stands in it; a whale; and flowers.
     void Casts(Friend f)
     {
-        Mob? mob = null;
+        Being? mob = s.Dare.Foe(f.Body.X, f.Body.Y);
         foreach (Mob m in s.Mobs.All)
             if (m.Id == f.After && m.Alive) mob = m;
         (double x, double y) = (f.Body.X + f.WayX * 8, f.Body.Y + f.WayY * 6 - 4);

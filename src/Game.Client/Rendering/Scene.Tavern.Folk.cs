@@ -23,22 +23,24 @@ public sealed partial class Scene
             folkAt[(int)g.Who] = (g.X, g.Y);
             if (Math.Abs(g.X - placeX) > 400 || Math.Abs(g.Y - placeY) > 300) continue;
             FolkPictures own = art.Folk.Of(g.Who);
-            if (g.There && g.Spot >= 0) AddAt(st, g, own, in AmberhollowPlan.Spots[g.Spot]);
+            if (g.Hide >= 0) AddHiding(session, st, g, own);
+            else if (g.There && g.Spot >= 0) AddAt(session, st, g, own, in AmberhollowPlan.Spots[g.Spot]);
             else
             {
                 // The foot in the air goes forward: the steps are drawn the other way round.
                 FolkAct act = g.There || st.You.With == g.Who ? FolkAct.Stand : FolkAct.Walk + 5 - (int)(g.Walked / FolkStride * 6) % 6;
                 SpotWay way = g.Way;
                 if (st.You.With == g.Who) Answers(st, g, false, ref act, ref way);
+                else if (session.Dare.State != null) Gapes(session, g, ref act, ref way, false);
                 Stands(own, Blinks(g.Who, act), way, g.X, g.Y, g.Y, who: g.Who);
             }
         }
         Voices(session, st);
-        AddBubbles(st);
+        AddBubbles(session, st);
     }
 
     // Somebody at a place of theirs.
-    void AddAt(TavernState st, Guest g, FolkPictures own, in TavernSpot spot)
+    void AddAt(GameSession session, TavernState st, Guest g, FolkPictures own, in TavernSpot spot)
     {
         double now = placeNow + (int)g.Who * 3.71;
         switch (spot.Kind)
@@ -58,6 +60,7 @@ public sealed partial class Scene
             (dx, dy) = (0, 0);
             Answers(st, g, spot.Sits, ref act, ref way);
         }
+        else if (session.Dare.State != null && Gapes(session, g, ref act, ref way, spot.Sits)) (dx, dy) = (0, 0);
         else if (Speaks(g, own, in spot, ref act, ref way)) (dx, dy) = (0, 0);
         folkAt[(int)g.Who] = (spot.X + dx, spot.Y + dy);
         if (spot.Kind == TavernSpotKind.Alone)

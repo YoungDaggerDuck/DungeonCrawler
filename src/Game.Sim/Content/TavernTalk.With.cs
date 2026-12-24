@@ -177,7 +177,8 @@ public static partial class TavernTalk
         new(Folk.Eske, "Have you seen a sheep? White. Four legs. Judging.",
             ["Thirty-one. Thirty-two. Where is... ah, she is behind me.", "*Listen. Hear that? Nothing at all. Beautiful.", "You look like somebody who has lost something too."],
             ["Counting them puts me to sleep. It is a dangerous line of work.", "Sheep are never lost. They are only somewhere else.", "On the green meadows you find everything if you sit down first. Even sheep.",
-             "~One of them followed me into the bath-house. She liked it better than I did.", "When it thunders under the ground, that is no storm. That is something turning over."]));
+             "~One of them followed me into the bath-house. She liked it better than I did.", "When it thunders under the ground, that is no storm. That is something turning over."]),
+        OfTheStranger);
 
     static FolkWords?[] Told(params FolkWords[] all)
     {

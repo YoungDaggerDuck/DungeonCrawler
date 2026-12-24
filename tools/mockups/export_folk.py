@@ -21,7 +21,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import little_folk as L  # noqa: E402
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt"); WAYS = ("front", "side", "west", "back")
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt"); WAYS = ("front", "side", "west", "back"); L.S.SHELF = os.path.join(SHELF, "seen")      # a sculpture that has been looked at is kept there: after a change to a face alone, everybody takes a minute
 MUG = dict(holds={-1: "mug"})
 
 # What each of them can be seen doing: the order is FolkAct's.
@@ -33,6 +33,7 @@ ACTS = [("Stand", {})] + [("Walk%d" % k, dict(step=k / 6, beat=k / 6)) for k in 
     # and as the Stranger gets up (decision 0149): they run with both arms in the air, and hide behind their hands
     ("Flee", dict(step=0.0, beat=0.0, hands={-1: "up", 1: "up"}, mouth="open")), ("Flee1", dict(step=0.5, beat=0.5, hands={-1: ("up", (-1.0, 0, -2.0)), 1: ("up", (-1.0, 0, 1.0))}, mouth="open")), ("Cower", dict(hands={-1: "brow", 1: "brow"}, eyes="shut", nod=10, lift=-2.4))]
 OWN = 6                                                                                                             # and so many pictures of what is only theirs
+LEFT, GESTURES = {"villads", "nils", "freja", "eske", "osvald", "ida", "pernille"}, {"Tell", "Point", "Wave", "Waves", "SitTell", "SitPoint"}      # those who have something in the hand one points and waves with that would come before their face (a staff, a goose, a chain of daisies): they do it with the other
 NO_FACE = {"Shut", "Say", "Glad", "Laugh", "SitShut", "SitSay", "SitLaugh"}                                         # which from behind are as they are
 
 round_ = lambda k, r=1.6: (r * float(np.sin(2 * np.pi * k / 6)), 0.0, 0.7 * r * float(np.cos(2 * np.pi * k / 6)))
@@ -67,6 +68,7 @@ def wanted(name):
         for act, pose in ACTS:
             if way == "back" and act in NO_FACE: continue
             if name in STILL and act != "Stand": continue
+            if name in LEFT and act in GESTURES: pose = dict(pose, hands={-k: v for k, v in pose["hands"].items()})
             out.append(((way, act), pose))
     # of him who sits behind a table of his own, what is over its board is wanted once more, alone: Sit and those after it are that, of Stand and what is only his
     if name in STILL: out += [(("front", "Sit"), {})] + [(("front", act), ONLY[name][1](k)) for k, act in enumerate(("SitShut", "SitSay", "SitTell", "SitPoint", "SitLaugh", "SitDrink"))]

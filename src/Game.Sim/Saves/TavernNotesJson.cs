@@ -12,6 +12,7 @@ static class TavernNotesJson
     public static void Write(Utf8JsonWriter w, TavernState st)
     {
         w.WriteNumber("pinned", st.Pinned);
+        w.WriteNumber("pinsIn", st.PinsIn);
         w.WriteStartArray("notes");
         foreach (TavernNote note in st.Notes)
         {
@@ -38,6 +39,7 @@ static class TavernNotesJson
     public static void Read(JsonFields f, TavernState st)
     {
         st.Pinned = f.Whole("pinned", TavernState.Never);
+        st.PinsIn = Math.Clamp(f.Whole("pinsIn", 0), 0, Tavern.PinsAfter);
         foreach (JsonFields g in f.List("notes"))
         {
             g.OnlyKnown("wish", "place", "count", "coins", "until", "x", "y", "wide", "high", "taken", "done");

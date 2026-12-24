@@ -58,6 +58,9 @@ public sealed record ItemKind
     public double WalksFaster { get; init; }
     public double Draws { get; init; }
 
+    /// <summary>Worn, whoever goes one way twice, quickly, goes it as ravens (decision 0149; Player.Ravens.cs).</summary>
+    public bool Ravens { get; init; }
+
     /// <summary>The set it is a piece of, by name (WornSets.cs). "" for none.</summary>
     public string Set { get; init; } = "";
 

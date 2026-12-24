@@ -66,6 +66,12 @@ public readonly record struct PlayerState
     /// <summary>For how much longer they walk a third faster (decision 0146).</summary>
     public double Quick { get; init; }
 
+    /// <summary>For how long they have been ravens (nothing while they are not), from where to where, and how long until they can be again (decision 0149).</summary>
+    public double? RavensSince { get; init; }
+    public (double X, double Y) RavensFrom { get; init; }
+    public (double X, double Y) RavensTo { get; init; }
+    public double RavensRest { get; init; }
+
     /// <summary>The number of the creature that has them inside it (decision 0114), or 0.</summary>
     public int SwallowedBy { get; init; }
 }

@@ -11,10 +11,11 @@ namespace Tests.Game;
 
 public static class WornTests
 {
-    static readonly (string Name, ushort Head, ushort Body, ushort Legs)[] Ways =
+    static readonly (string Name, ushort Head, ushort Body, ushort Legs, bool Ravens)[] Ways =
     [
-        ("nothing", 0, 0, 0), ("the hat", Items.BlossomHat, 0, 0), ("hat and robe", Items.BlossomHat, Items.BlossomRobe, 0), ("the Blossom set", Items.BlossomHat, Items.BlossomRobe, Items.BlossomSandals),
-        ("the moss set", Items.MossHood, Items.MossTunic, Items.MossLeggings), ("the crown and a robe", Items.GlowcapCrown, Items.BlossomRobe, Items.MossLeggings), ("a tunic alone", 0, Items.MossTunic, 0),
+        ("nothing", 0, 0, 0, false), ("the hat", Items.BlossomHat, 0, 0, false), ("hat and robe", Items.BlossomHat, Items.BlossomRobe, 0, false), ("the Blossom set", Items.BlossomHat, Items.BlossomRobe, Items.BlossomSandals, false),
+        ("the moss set", Items.MossHood, Items.MossTunic, Items.MossLeggings, false), ("the crown and a robe", Items.GlowcapCrown, Items.BlossomRobe, Items.MossLeggings, false), ("a tunic alone", 0, Items.MossTunic, 0, false),
+        ("the cloak of ravens", 0, 0, 0, true), ("and with the moss set", Items.MossHood, Items.MossTunic, Items.MossLeggings, true), ("and with the Blossom set", Items.BlossomHat, Items.BlossomRobe, Items.BlossomSandals, true),
     ];
 
     [Test]
@@ -23,8 +24,8 @@ public static class WornTests
         var plain = new ArtLibrary();
         foreach (ItemKind kind in Items.All)
         {
-            if (kind.Wear is not (Wear.Head or Wear.Body or Wear.Legs)) continue;
-            FigureLook look = FigureLook.Wearing(kind.Wear == Wear.Head ? kind.Id : (ushort)0, kind.Wear == Wear.Body ? kind.Id : (ushort)0, kind.Wear == Wear.Legs ? kind.Id : (ushort)0);
+            if (kind.Wear is not (Wear.Head or Wear.Body or Wear.Legs) && !kind.Ravens) continue;
+            FigureLook look = kind.Ravens ? FigureLook.Wearing(0, 0, 0, ravens: true) : FigureLook.Wearing(kind.Wear == Wear.Head ? kind.Id : (ushort)0, kind.Wear == Wear.Body ? kind.Id : (ushort)0, kind.Wear == Wear.Legs ? kind.Id : (ushort)0);
             foreach (Heading heading in Enum.GetValues<Heading>())
                 Check.That(!plain.Figure(look, heading).Colour.SamePixels(plain.Figure(FigureLook.Player, heading).Colour), $"{kind.Title} is seen on them from the {heading}.");
         }
@@ -40,7 +41,7 @@ public static class WornTests
         for (int i = 0; i < ground.Length; i++) ground[i] = new Rgba(104, 140, 84).Packed;
         for (int j = 0; j < Ways.Length; j++)
         {
-            FigureLook look = FigureLook.Wearing(Ways[j].Head, Ways[j].Body, Ways[j].Legs);
+            FigureLook look = FigureLook.Wearing(Ways[j].Head, Ways[j].Body, Ways[j].Legs, Ways[j].Ravens);
             int column = 0;
             void Show(Picture picture)
             {

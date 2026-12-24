@@ -447,7 +447,7 @@ public sealed partial class WorldRenderer : IDisposable
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
                 int number = ObjectFrame(obj, clock, CrownsSway);
-                Picture picture = art.Object(obj.Kind, number);
+                Picture picture = Temple is { Cold: > 0 } && Temple.Turned(obj.X, obj.Y, obj.Kind) > 0.5 ? art.Cold(obj.Kind, number) : art.Object(obj.Kind, number);
                 PixelCanvas colour = picture.Colour;
                 if (figure && picture.Thins > 0)
                 {
@@ -644,7 +644,8 @@ public sealed partial class WorldRenderer : IDisposable
                     // A flame's strength wanders a little with the clock, each torch out of step with the next.
                     double strength = (1 + kind.Flicker * (Noise.VNoise(clock * 6.5, Hash.Below(source.X, source.Y, 0x7F1A, 1000), 0x11) * 2 - 1)) * SourceOf(source);
                     if (strength <= 0.01) continue;
-                    light.Add(stamp, kind.Colour, strength);
+                    double turned = Temple?.Turned(source.X, source.Y, source.Kind) ?? 0;
+                    light.Add(stamp, turned > 0 ? Rgba.Lerp(kind.Colour, ColdArt.Light, (int)(256 * turned)) : kind.Colour, strength);
 
                     Picture picture = art.Object(source.Kind, ObjectFrame(source, clock, CrownsSway));
                     if (picture.GlowCentre is { } centre)
@@ -654,6 +655,7 @@ public sealed partial class WorldRenderer : IDisposable
                             ? (view.TileX(source.X) + (ObjectArt.FlatSpot(picture).X + centre.X) * s, view.TileY(source.Y) + (ObjectArt.FlatSpot(picture).Y + centre.Y) * s)
                             : (view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s, view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s);
                         (int radius, Rgba colour) = ObjectArt.Halo(source.Kind);
+                        if (turned > 0.5) colour = ColdArt.Light;
                         halos.Add(new Halo { Picture = art.Halo(radius, colour), X = hx, Y = hy, Strength = 0.85 * strength });
                     }
                 }

@@ -3,10 +3,13 @@
 # time, where the face is. A place is (x, y, z): to our right, towards us as they face us, and up, in pixels of the game from between their feet.
 
 import ctypes
+import hashlib
+import inspect
 import math
 import os
 import subprocess
 import sys
+import types
 
 import numpy as np
 
@@ -55,7 +58,32 @@ class Sculpt:
 W, H, FOOT = 56, 60, 50
 
 
-def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None, canvas=None, unseen=(), whole=None):
+SHELF = None                                                                                                      # a folder: what has been looked at once is kept there, by everything it is made of. The exporters set it, so that a change to what is only painted on a face costs next to nothing
+
+
+def _told(q):
+    """Everything something is, as bytes: a number, an array, a frame, or a weave with all it was made with."""
+    if isinstance(q, np.ndarray): return str(q.shape).encode() + np.ascontiguousarray(q).tobytes()
+    if isinstance(q, Frame): return _told(q.at) + _told(q.A) + _told(float(q.big))
+    if isinstance(q, (list, tuple)): return b"(" + b",".join(_told(v) for v in q) + b")"
+    if isinstance(q, dict): return b"{" + b",".join(_told(k) + b":" + _told(q[k]) for k in sorted(q, key=str)) + b"}"
+    if isinstance(q, types.CodeType): return q.co_code + _told(q.co_consts) + _told(q.co_names)
+    if callable(q) and hasattr(q, "__code__"): return _told(q.__code__) + _told([c.cell_contents for c in q.__closure__ or ()]) + _told(list(q.__defaults__ or ()))
+    return repr(q).encode()
+
+
+def seen(s, dress, *a, places=None, canvas=None, unseen=(), whole=None, **k):
+    """What the game shows of somebody (_seen), kept if there is a place for it."""
+    if not SHELF or places is not None: return _seen(s, dress, *a, places=places, canvas=canvas, unseen=unseen, whole=whole, **k)
+    w, h, foot, mid = canvas or (W, H, FOOT, W // 2); sign = hashlib.sha1(b"|".join((_ME, _told(s.rounds), _told([list(q) for q in s.what]), _told({q: dress[q] for q in {q[0] for q in s.what}}), _told((a, sorted(k.items()))), _told((w, h, foot, mid)), _told(list(unseen)), _told(whole)))).hexdigest(); path = os.path.join(SHELF, sign[:2], sign[2:] + ".npz")
+    if os.path.exists(path):
+        try: z = np.load(path); on, tones, far = z["on"], z["tones"], z["far"]; return {(int(r), int(c)): (int(q[0]), int(q[1]), int(q[2])) for (r, c), q in zip(on, tones)}, far.astype(float)
+        except Exception: pass                                                                                      # half written: made again
+    im, far = _seen(s, dress, *a, canvas=canvas, unseen=unseen, whole=whole, **k); os.makedirs(os.path.dirname(path), exist_ok=True); part = "%s.%d.npz" % (path[:-4], os.getpid())
+    np.savez_compressed(part, on=np.array(list(im) or np.zeros((0, 2)), np.int16), tones=np.array(list(im.values()) or np.zeros((0, 3)), np.uint8), far=far.astype(np.float32)); os.replace(part, path); return im, far.astype(np.float32).astype(float)
+
+
+def _seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None, canvas=None, unseen=(), whole=None):
     """
     What the game shows of somebody: {(row from the ground, column from their middle): colour}. Every pixel takes the stuff that fills most of it, in the one of its tones that fits the light there. Light is smoothed within a stuff before it is cut into tones, so that they lie in clean patches; what a stuff
     is like close to (knitting, locks, folds) is put on after. A stuff called "face…" is lit evenly: a face is never lost in the dark. unseen: groups that only shade the others; whole: where the whole of them is seen, if this is a part: it is dark at the edge of that, not at its own.
@@ -87,6 +115,9 @@ def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95
     if places is not None:
         for k in (1, 2): q = cell(p[..., k]); places.append((q * same).sum(-1) / np.maximum(1, same.sum(-1)))                              # how far towards us, and how high, what is seen there lies
     return {(y - FOOT, x - MID): tuple(int(c) for c in dress[names[best[y, x]]][idx[y, x]]) for y, x in np.argwhere(on)}, far
+
+
+_ME = hashlib.sha1((inspect.getsource(_seen) + open(SRC).read() + repr((DEEP, SUN.tolist()))).encode()).digest()                           # how anything is looked at: with that changed, nothing that is kept is of use
 
 
 def place(p): """Which pixel a place is seen at: (row, column)."""; return int(math.floor(DEEP * p[1] - p[2])), int(math.floor(p[0]))

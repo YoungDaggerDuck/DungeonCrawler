@@ -18,7 +18,7 @@ using Game.Worlds;
 
 namespace Game.Sim;
 
-public sealed class Player : Being
+public sealed partial class Player : Being
 {
     /// <summary>Walking speed, in art pixels a second: four and a half tiles. Set by feel.</summary>
     public const double Speed = 72;
@@ -164,6 +164,7 @@ public sealed class Player : Being
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, Fed = Fed, Quick = Quick,
+            RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
         };
     }
 
@@ -194,6 +195,8 @@ public sealed class Player : Being
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
         (heldSince, heldFloor, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.SwallowedBy);
+        (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
+        Airborne = IsRavens;
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -290,7 +293,9 @@ public sealed class Player : Being
             Body.Step(s.World, 0, 0, Body.Drag, dt);
             DeadFor += dt;
             if (DeadFor < WakesAfter) return;
-            StandAt(startX, startY);
+            // Whoever fell to the Stranger is carried to a bed (decision 0149); anybody else wakes where they began.
+            (double wakesX, double wakesY) = s.Tavern.WakesUpstairs() ?? (startX, startY);
+            StandAt(wakesX, wakesY);
             (Health, DeadFor, SafeFor, Heading) = (MaxHealth, 0, SafeOnWaking, Heading.South);
             s.Sounds.At(Cues.Wake, Body.X, Body.Y);
             return;
@@ -312,6 +317,34 @@ public sealed class Player : Being
         // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, or talks with somebody.
         bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds;
         if (still) (mx, my, length) = (0, 0, 0);
+        // Twice one way, in the Stranger's cloak: ravens (Player.Ravens.cs).
+        if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
+        else (Walking, Striding) = (false, false);
+
+        // What is aimed at, if it is within reach.
+        int tx = Num.FloorToInt(input.AimX / World.TS), ty = Num.FloorToInt(input.AimY / World.TS);
+        double ax = (tx + 0.5) * World.TS - Body.X, ay = (ty + 0.5) * World.TS - Body.Y;
+        Target = ax * ax + ay * ay <= Reach * Reach ? (tx, ty) : null;
+        if (holdBegins) heldFloor = s.Digging.TargetAt(tx, ty) is { Layer: TileLayer.Floor };
+
+        // A wait is over once less than half a tick of it is left, so that 0.35 seconds is 21 ticks and
+        // never 22 by the last bit of a sum.
+        Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
+        SinceUse += dt;
+        if (input.UseHeld && Wait == 0 && s.Giving.Now == null && !IsRavens) Use(input, tx, ty);
+
+        // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
+        if (swing is { } begun)
+        {
+            double left = begun.In - dt;
+            if (left < dt / 2) Land(begun);
+            else swing = begun with { In = left };
+        }
+    }
+
+    // One tick on their feet, the way they mean to go.
+    void Walks(in PlayerInput input, double mx, double my, double length, double faster, double dt)
+    {
         Walking = length > 0.1;
         if (Walking) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
@@ -335,26 +368,6 @@ public sealed class Player : Being
                 s.Sounds.At(TileSounds.Of(Tiles.Of(under)).Step, Body.X, Body.Y, 0.5);
                 Train(Skill.Walking, Skills.WalkExperience);
             }
-        }
-
-        // What is aimed at, if it is within reach.
-        int tx = Num.FloorToInt(input.AimX / World.TS), ty = Num.FloorToInt(input.AimY / World.TS);
-        double ax = (tx + 0.5) * World.TS - Body.X, ay = (ty + 0.5) * World.TS - Body.Y;
-        Target = ax * ax + ay * ay <= Reach * Reach ? (tx, ty) : null;
-        if (holdBegins) heldFloor = s.Digging.TargetAt(tx, ty) is { Layer: TileLayer.Floor };
-
-        // A wait is over once less than half a tick of it is left, so that 0.35 seconds is 21 ticks and
-        // never 22 by the last bit of a sum.
-        Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
-        SinceUse += dt;
-        if (input.UseHeld && Wait == 0 && s.Giving.Now == null) Use(input, tx, ty);
-
-        // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
-        if (swing is { } begun)
-        {
-            double left = begun.In - dt;
-            if (left < dt / 2) Land(begun);
-            else swing = begun with { In = left };
         }
     }
 
@@ -432,6 +445,8 @@ public sealed class Player : Being
                 return;
             }
             Glow -= held.Glow;
+            // What flies over the floor is hit there where it can be, and not where it is seen (decision 0149).
+            if (s.Dare.Aimed(input.AimX, input.AimY) is var (atX, atY)) (dirX, dirY) = (atX - Body.X, atY - Body.Y);
             s.Flight.Loose(shot, this, Body.X, Body.Y, dirX, dirY);
             Used(held.Swing, dirX, dirY);
             return;
@@ -440,6 +455,7 @@ public sealed class Player : Being
         if (blow == null && held.Harm <= 0) return;
         // With nothing to dig within reach and nothing to strike with, there is nothing to do.
         if (blow == null && (Target == null || s.Digging.TargetAt(tx, ty) == null)) return;
+        if (s.Dare.Aimed(input.AimX, input.AimY) is var (himX, himY)) (dirX, dirY) = (himX - Body.X, himY - Body.Y);
         swing = new Swing(blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
         Used(held.Swing, dirX, dirY);

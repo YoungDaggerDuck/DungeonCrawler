@@ -106,6 +106,11 @@ public static class Cues
     public const string FriendHeals = "friend.heals", FlowersPop = "flowers.pop";
     public const string MoleHums = "mole.hums";
 
+    /// <summary>The Stranger's evening (decision 0149): the candles turn blue, and back; a chair scrapes; his wings open, go through the room, beat, and are shaken out; his feathers fly, stand in the floor and are called home; he is ravens, one caws, one is struck to feathers, the one that is him is found; he falls to the floor,
+    /// has had enough, sits again; a mug comes flying; glass breaks; somebody cries out.</summary>
+    public const string CandlesTurn = "candles.turn", CandlesTurnBack = "candles.turn.back", ChairScrapes = "chair.scrapes", WingsOpen = "wings.open", WingsSweep = "wings.sweep", WingsBeat = "wings.beat", WingsShake = "wings.shake", FeathersFly = "feathers.fly", FeatherStands = "feather.stands", FeathersCalled = "feathers.called",
+        RavensBurst = "ravens.burst", RavenCaws = "raven.caws", RavenScatters = "raven.scatters", RavenFound = "raven.found", StrangerDrops = "stranger.drops", StrangerYields = "stranger.yields", StrangerSits = "stranger.sits", MugThrown = "mug.thrown", GlassBreaks = "glass.breaks", TavernScream = "tavern.scream";
+
     /// <summary>A frying pan that meets somebody, and a music box (decision 0146).</summary>
     public const string PanRings = "pan.rings";
     public const string PlaysBox = "music.box";
@@ -116,5 +121,6 @@ public static class Cues
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
         GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
-        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, NoteTaken, FriendHeals, FlowersPop, MoleHums, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
+        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, NoteTaken, FriendHeals, FlowersPop, MoleHums,
+        CandlesTurn, CandlesTurnBack, ChairScrapes, WingsOpen, WingsSweep, WingsBeat, WingsShake, FeathersFly, FeatherStands, FeathersCalled, RavensBurst, RavenCaws, RavenScatters, RavenFound, StrangerDrops, StrangerYields, StrangerSits, MugThrown, GlassBreaks, TavernScream, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

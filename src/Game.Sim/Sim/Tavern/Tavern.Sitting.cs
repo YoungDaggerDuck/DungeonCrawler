@@ -85,7 +85,8 @@ public sealed partial class Tavern
         if (before >= 0 && Math.Floor(before / RestMends) < Math.Floor(now / RestMends)) player.Mend(Player.PerHeart);
         if (you.TakesFor >= 0 && (you.TakesFor += dt) >= TakeLasts) you.TakesFor = -1;
         you.Waits = you.Ordered == TavernServed.None && Nothing(you.Before) && spot.Tabled ? you.Waits + dt : 0;
-        if (!Talking && now > 0.35 && Math.Abs(input.MoveX) + Math.Abs(input.MoveY) > 0.3) Rise(st);
+        // Whom the Stranger has made up his mind about does not get up any more.
+        if (!Talking && !s.Dare.Holds && now > 0.35 && Math.Abs(input.MoveX) + Math.Abs(input.MoveY) > 0.3) Rise(st);
     }
 
     void Rise(TavernState st)

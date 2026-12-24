@@ -42,6 +42,7 @@ public sealed class Fighting(GameSession s)
         Put(s.Player);
         if (s.Company.Fights) Put(s.Company.With!);
         foreach (Mob mob in s.Mobs.All) Put(mob);
+        if (s.Dare.State != null) s.Dare.Stand(Put);
 
         void Put(Being being)
         {
@@ -124,7 +125,7 @@ public sealed class Fighting(GameSession s)
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
 
         double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1);
-        if (target is Mob { Blind: true }) harm *= 2; // struck while its skull is out (decision 0114)
+        harm *= target.Suffers(hit);
         target.Health = Math.Max(0, target.Health - harm);
         target.Body.VX += hit.PushX;
         target.Body.VY += hit.PushY;

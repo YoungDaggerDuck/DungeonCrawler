@@ -1,8 +1,8 @@
 # Writes the player into the game from their sculpture (explorer.py), as the owner approved it on 24 December 2026:
 #
-#   src/Game.Client/Art/FigureDrawings.g.cs     legs, body and head apart, each in everything there is to wear, from four sides in everything they do (FigurePose); packed, and FigureParts.cs unpacks it
+#   src/Game.Client/Art/FigureDrawings.g.cs     legs, body, head and what hangs over the back apart, each in everything there is to wear, from four sides in everything they do (FigurePose); packed, and FigureParts.cs unpacks it
 #
-# A part is looked at with the rest of them there, which shade it but are not seen, and every pixel keeps how near us it lies: the game lays the three together, the nearest seen, so any piece goes with any other and an arm may pass before the face or behind the hair.
+# A part is looked at with the rest of them there, which shade it but are not seen, and every pixel keeps how near us it lies: the game lays them together, the nearest seen, so any piece goes with any other and an arm may pass before the face or behind the hair.
 #
 #   python3 -W ignore tools/mockups/export_figure.py [sheet.png]        (some two minutes; a sheet: put together from parts as the game does it, and how many pixels differ from the whole)
 
@@ -19,13 +19,15 @@ import explorer as E  # noqa: E402
 import little_folk as L  # noqa: E402
 import sculpt as S  # noqa: E402
 
+L.S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")      # a sculpture that has been looked at is kept there (sculpt.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STUFF = [*E.DRESS, "_mug", "_foam"]; RAMPS = {**E.DRESS, "_mug": S.WOOD, "_foam": S.WHITE}; CODED = {n: np.array([[i, t, 0] for t in range(7)], float) for i, n in enumerate(STUFF)}; HANDS = ("mitts", "skin", "gloves")
-PARTS = dict(legs=E.LEGS, body=E.BODIES, head=E.HEADS); LEVEL = 20                                                  # what is told of how near a pixel is: twice it, from so far behind
+PARTS = dict(legs=E.LEGS, body=E.BODIES, head=E.HEADS, back=E.BACKS); LEVEL = 20                                                  # what is told of how near a pixel is: twice it, from so far behind
 LEGS_OF = lambda n: "Stance" if n.startswith("Blow") or n == "Draw" else "Sit" if n.startswith("Sit") else n if n.startswith("Walk") else "Stand"
 
 
-def somebody(way, pose, **worn): o, _ = E.explorer(way, L.Pose(**pose), **worn); o.hold(); o.pose.holds = {}; return o
+def somebody(way, pose, **worn): o, _ = E.explorer(way, L.Pose(**pose), **worn); o.hold(); o.pose.holds = {}; o.real = lambda v: RAMPS[STUFF[int(v[0])]][int(v[1])] if v[2] == 0 and v[0] < len(STUFF) else v; return o      # real: what a pixel told as a stuff and a tone looks like, for what is mixed into it
 
 
 def look(job):
@@ -35,7 +37,7 @@ def look(job):
     out = {}
     for part, kinds in PARTS.items():
         if part == "legs" and name not in ("Stand", "Blow4", "Sit") and not name.startswith("Walk"): continue
-        if part == "body" and name in ("Shut", "SitShut"): continue
+        if part in ("body", "back") and name in ("Shut", "SitShut"): continue
         for which in kinds:
             if which in ("towel", "skin") and not (way == "front" and name == "Shut" and which == "towel" or way == "front" and name == "Stand" and which == "skin"): continue
             p = somebody(way, pose, **{part: which}); im = p.draw(CODED, unseen=p.s.apart(part), whole=whole)
@@ -76,7 +78,7 @@ def pack(seen, names):
     for way in E.WAYS:
         for n in names:
             legs = {"Stance": "Blow4"}.get(LEGS_OF(n), LEGS_OF(n)); body = {"Shut": "Stand", "SitShut": "Sit"}.get(n, n)
-            for part, pose in (("legs", legs), ("body", body), ("head", n)):
+            for part, pose in (("legs", legs), ("body", body), ("head", n), ("back", body)):
                 for kind in PARTS[part]: b += two(which.get((way, pose, part, kind), which.get(("front", pose, part, kind), 65535)))
             x, y, beyond = hands[way, n]; b += bytes([x & 255, y & 255, beyond])
     return bytes(b) + b"".join(a.tobytes() + d.tobytes() for *_, a, d in pictures), len(pictures), len(flats)

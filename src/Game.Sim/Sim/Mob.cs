@@ -81,6 +81,9 @@ public sealed class Mob : Being
     /// </summary>
     public bool Blind { get; internal set; }
 
+    /// <summary>Twice as much while its skull is out (decision 0114).</summary>
+    public override double Suffers(in Hit hit) => Blind ? 2 : 1;
+
     /// <summary>True for one that is dying of its own blow, and is not merely killed: an ember slime gone off.</summary>
     public bool Bursting => State == MobState.Dying && Strike.Landed && Blows.Named(Kind.Blow) is { Ends: true };
 

@@ -23,9 +23,12 @@ public record struct PlayerInput
     /// <summary>Interact went down since the last step. Nothing answers it yet.</summary>
     public bool InteractPressed;
 
+    /// <summary>They have gone one way twice, quickly, since the last step: the way they walk now. Whoever wears the Stranger's cloak goes it as ravens (decision 0149); for anybody else it is nothing.</summary>
+    public bool Dashes;
+
     /// <summary>The hotbar slot to hold, counted from 0, or nothing to keep the one held.</summary>
     public int? Slot;
 
     /// <summary>These intents once a step has seen them: what is held stays, what was pressed is spent.</summary>
-    public readonly PlayerInput Seen() => this with { UsePressed = false, InteractPressed = false, Slot = null };
+    public readonly PlayerInput Seen() => this with { UsePressed = false, InteractPressed = false, Dashes = false, Slot = null };
 }

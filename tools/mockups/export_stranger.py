@@ -18,6 +18,8 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import little_folk as L  # noqa: E402
 
+L.S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")      # a sculpture that has been looked at is kept there (sculpt.py)
+
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt"); WAYS = ("front", "side", "west", "back"); BIG = dict(canvas=(110, 130, 88, 65)); P = L.Pose
 # Each: how he is made, and with what. Up from his table; over the floor, his wings going; drawn back, thrown forward, spent; feathers drawn back and let go; his wings about him; dazed on the floor.
 POSES = (("Rise0", lambda w: L.stranger(w, up=3.0, mug=False)), ("Rise1", lambda w: L.stranger(w, up=8.0, mug=False)), ("Rise2", lambda w: L.risen(w, spread=0.12)), ("Rise3", lambda w: L.risen(w, spread=0.55, flap=0.3, high=1.0)),

@@ -139,9 +139,13 @@ public sealed class Playing
     /// <summary>
     /// Plays the song of the biome the place's name has settled on (decision 0060), each frame after the interface; a
     /// song already playing goes on. While the waking stone is awake it is the fight's, and as it is freed there is none, for its own bells
-    /// (decision 0122). It makes nothing new (InterfaceCostTests).
+    /// (decision 0122); while the Stranger is up it is his (decision 0149). It makes nothing new (InterfaceCostTests).
     /// </summary>
-    public void FollowSong() => Sound?.PlaySong(Session.Waking.State is { Act: not StoneAct.Stirs } fight ? fight.Mask > 0 ? Music.Waking : Music.None : SongOf(Interface.Place.Biome));
+    public void FollowSong() => Sound?.PlaySong(
+        Session.Waking.State is { Act: not StoneAct.Stirs } fight ? fight.Mask > 0 ? Music.Waking : Music.None
+        // The Stranger: not a note while he only looks at whoever sat down, nor when it is over, until he is on his chair again.
+        : Session.Dare.State is { } dare ? dare.Act is DareAct.Stares or DareAct.Yields or DareAct.Leaves ? Music.None : Music.Dare
+        : SongOf(Interface.Place.Biome));
 
     // The song of a biome by its place in the tables, or the cave's for none.
     string SongOf(int biome)

@@ -13,9 +13,9 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    // How many may talk at once; how far from one another; how near the player they must be to be read; how long after a talk somebody is quiet, in seconds.
+    // How many may talk at once; how far from one another; how near the player they must be to be read, less far up than down, since the words are over their heads; how long after a talk somebody is quiet, in seconds.
     const int MostTalks = 3;
-    const double TalksApart = 84, ReadAcross = 190, ReadDown = 104, QuietFor = 9;
+    const double TalksApart = 84, ReadAcross = 180, ReadDown = 104, ReadUp = 72, QuietFor = 9;
 
     // Two who talk: what of, which of its lines, for how long; and who begins.
     sealed class Talking
@@ -23,6 +23,9 @@ public sealed partial class Scene
         public Folk A, B;
         public required TavernExchange What;
         public int Line;
+
+        // Something called out by one alone, as the Stranger gets up: they need not stand still for it.
+        public bool Cried;
         public double Since;
 
         // Where the bubble of its line is: which line that was worked out for, to which side it leans, how far over their head, all of it, and how much of it is seen.
@@ -51,7 +54,7 @@ public sealed partial class Scene
         {
             Talking talk = talks[k];
             Guest? a = session.Tavern.Find(talk.A), b = session.Tavern.Find(talk.B);
-            bool over = a is not { There: true } || b is not { There: true } || Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) > 130;
+            bool over = talk.Cried ? a == null : a is not { There: true } || b is not { There: true } || Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) > 130;
             if (!over && placeNow - talk.Since >= TavernTalk.Lasts(talk.What.Says(talk.Line)))
             {
                 (talk.Line, talk.Since) = (talk.Line + 1, placeNow);
@@ -69,7 +72,8 @@ public sealed partial class Scene
             foreach (Talking talk in talks) said |= talk.A == g.Who;
             if (!said) talks.Add(new Talking { A = g.Who, B = g.Who, What = TavernTalk.AskedAloud[(int)(st.You.SeatFor * 7) % TavernTalk.AskedAloud.Length], Since = placeNow });
         }
-        if (placeNow < talksNext || talks.Count >= MostTalks) return;
+        Whispers(session, st);
+        if (placeNow < talksNext || talks.Count >= MostTalks || session.Dare.State != null) return;
         talksNext = placeNow + 0.4 + 0.5 * talkChance.Next();
         Begins(session, st);
     }
@@ -115,7 +119,7 @@ public sealed partial class Scene
         double dx = Math.Abs(a.X - b.X), dy = Math.Abs(a.Y - b.Y);
         if (dx + dy > (at.Group.Length > 0 && at.Group == bt.Group ? 104 : 46)) return false;
         double mx = (a.X + b.X) / 2, my = (a.Y + b.Y) / 2;
-        if (Math.Abs(mx - placeX) > ReadAcross || Math.Abs(my - placeY) > ReadDown) return false;
+        if (Math.Abs(mx - placeX) > ReadAcross || my - placeY > ReadDown || placeY - my > ReadUp) return false;
         foreach (Talking talk in talks)
         {
             if (talk.A == a.Who || talk.B == a.Who || talk.A == b.Who || talk.B == b.Who) return false;
@@ -208,15 +212,17 @@ public sealed partial class Scene
         (int x0, int y0, int x1, int y1) = AmberhollowPlan.Hall;
         foreach (Guest g in st.People)
             if (g.There && g.Who != Folk.Stranger && g.X >= x0 * 16 && g.X < (x1 + 1) * 16 && g.Y >= y0 * 16 && g.Y < (y1 + 1) * 16) (many, mx, my) = (many + 1, mx + g.X, my + g.Y);
-        if (many >= 4) Said.Add((Cues.TavernMurmur, placeLeft + mx / many + 60 * (talkChance.Next() - 0.5), placeTop + my / many, Math.Min(1, (many - 2) / 12.0), 1));
+        if (many >= 4 && session.Dare.State == null) Said.Add((Cues.TavernMurmur, placeLeft + mx / many + 60 * (talkChance.Next() - 0.5), placeTop + my / many, Math.Min(1, (many - 2) / 12.0), 1));
     }
 
     static bool Vowel(char letter) => letter is 'a' or 'e' or 'i' or 'o' or 'u' or 'y' or 'A' or 'E' or 'I' or 'O' or 'U' or 'Y';
 
-    // The bubbles, over everything. Each is put, as its words begin, where it hides the fewest faces and no other's words, and stays there; whoever walks under one is seen through it.
-    void AddBubbles(TavernState st)
+    // The bubbles, over everything. Each is put, as its words begin, where it hides the fewest faces and no other's words, and stays there; the player is seen through one they walk under, and so is the Stranger while he is up: nothing that matters in a fight is ever hidden by a joke.
+    void AddBubbles(GameSession session, TavernState st)
     {
         if (art.Letters is not { } letters) return;
+        if (session.Dare.State is { } fight) him = new Rect(fight.Him.Body.X - placeLeft - 24, fight.Him.Body.Y - placeTop - 46, 48, 48);
+        else him = default;
         foreach (Talking talk in talks)
         {
             double t = placeNow - talk.Since, left = TavernTalk.Lasts(talk.What.Says(talk.Line)) - t;
@@ -228,6 +234,7 @@ public sealed partial class Scene
             Picture bubble = art.Bubble.Of(letters, words, loud, talk.Leans);
             double at = Math.Round(x) - bubble.OriginX, up = Math.Round(y - talk.Lift + 3 * Math.Pow(Math.Clamp(1 - t / 0.12, 0, 1), 2)) - bubble.OriginY;
             bool under = placeX + 9 > at && placeX - 9 < at + bubble.Width && placeY + 4 > up && placeY - 32 < up + bubble.Height;
+            under |= him.W > 0 && Shared(new Rect(at, up, bubble.Width, bubble.Height), him) > 0;
             talk.Shown = Math.Clamp(talk.Shown + (under ? -0.07 : 0.07), 0.3, 1);
             Marks.Add(new Mark { Picture = bubble.Colour, X = placeLeft + at, Y = placeTop + up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * talk.Shown });
         }
@@ -245,7 +252,7 @@ public sealed partial class Scene
             for (int lift = 0; lift <= 24; lift += 6)
             {
                 var box = new Rect(x - bubble.OriginX, y - lift - bubble.OriginY, bubble.Width, bubble.Height);
-                double hides = lift * 1.5 + (leans == best ? 0 : leans == 0 ? 6 : 14) + 1.2 * Shared(box, new Rect(placeX - 9, placeY - 32, 18, 26));
+                double hides = lift * 1.5 + (leans == best ? 0 : leans == 0 ? 6 : 14) + 1.2 * Shared(box, new Rect(placeX - 9, placeY - 32, 18, 26)) + Shared(box, him);
                 foreach (Guest g in st.People)
                     if (g.Who != talk.Speaks && folkAt[(int)g.Who] is var (gx, gy) && gx + gy > 0) hides += Shared(box, new Rect(gx - 8, gy - art.Folk.Of(g.Who).Top, 16, 20));
                 foreach (Talking said in talks)
@@ -254,7 +261,10 @@ public sealed partial class Scene
                 (least, talk.Leans, talk.Lift, talk.Box) = (hides, leans, lift, box);
             }
         }
-
-        static double Shared(Rect a, Rect b) => Math.Max(0, Math.Min(a.X + a.W, b.X + b.W) - Math.Max(a.X, b.X)) * Math.Max(0, Math.Min(a.Y + a.H, b.Y + b.H) - Math.Max(a.Y, b.Y));
     }
+
+    // Where the Stranger is while he is up, as large as he is with his wings half open.
+    Rect him;
+
+    static double Shared(Rect a, Rect b) => Math.Max(0, Math.Min(a.X + a.W, b.X + b.W) - Math.Max(a.X, b.X)) * Math.Max(0, Math.Min(a.Y + a.H, b.Y + b.H) - Math.Max(a.Y, b.Y));
 }

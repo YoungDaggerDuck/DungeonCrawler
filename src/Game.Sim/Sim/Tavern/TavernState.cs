@@ -43,6 +43,9 @@ public sealed class TavernState
     public List<TavernNote> Notes { get; } = [];
     public int Pinned { get; set; } = Never;
 
+    /// <summary>How many ticks go by yet until the notes of this morning hang (Tavern.PinsAfter): 0 while none are due.</summary>
+    public int PinsIn { get; set; }
+
     // What is between the player and each of them, made when they first talk.
     readonly TavernTie?[] ties = new TavernTie?[Enum.GetValues<Folk>().Length];
 
@@ -52,6 +55,16 @@ public sealed class TavernState
     /// <summary>The same, or nothing if they have never talked.</summary>
     public TavernTie? Tie(Folk who) => ties[(int)who];
 
-    /// <summary>When the Stranger is back at his table, in hours since the first midnight; 0 while he is there.</summary>
+    /// <summary>When the Stranger is back at his table, in hours since the first midnight; 0 while he has never been away. And until when he still sits there after a fight he has lost, and wants no other.</summary>
     public double StrangerBack { get; set; }
+    public double StrangerStays { get; set; }
+
+    /// <summary>How many times he has been beaten (decision 0149); whether he has given his cloak away; after how many of those he has last spoken of a place, and which of them is next.</summary>
+    public int Dared { get; set; }
+    public bool Cloaked { get; set; }
+    public int Hinted { get; set; }
+    public int HintedOf { get; set; }
+
+    /// <summary>True while the player lies where the Stranger has left them: they will wake upstairs.</summary>
+    public bool Carried { get; set; }
 }

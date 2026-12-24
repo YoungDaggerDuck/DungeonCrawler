@@ -14,14 +14,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from little_folk import *  # noqa: E402,F401,F403
 import little_folk as L  # noqa: E402
 
-HEADS, BODIES, LEGS = ("bare", "blossom", "hood", "crown", "towel"), ("coat", "robe", "tunic", "skin"), ("boots", "sandals", "leggings")
+HEADS, BODIES, LEGS, BACKS = ("bare", "blossom", "hood", "crown", "towel"), ("coat", "robe", "tunic", "skin"), ("boots", "sandals", "leggings"), ("ravens",)
 
 LEAF = ramp("1f3f3a 2a5d40 3a8045 58a546 86c850 b8e468 e6f8a4"); STRAW = ramp("7a4c30 a87438 d09c44 eabf5c f8dc82 fff0b0 fffbe0"); PINK = ramp("6e2a52 9e4470 cc6a90 ee94ac fbbcc2 ffdcd8 fff2ec"); PLUMS = ramp("3a1c40 54284e 7c3460 a84872 cc6c8c e698a8 f8c8c8")
 CAPS = ramp("17505c 1f7d80 35aca0 62d6bc 9cf0d4 d2fcec ffffff"); STOCK = ramp("30244a 3e3056 4e3e68 685884 8876a2 aca0c0 d4cce0"); STEM = ramp("5c5870 86839a b2b0c0 d6d4da ece8e4 fbf8f0 ffffff"); EARTH = ramp("38202a 57322f 80492f ae6a38 cf8f4c e8b872 f8dca4")
 
 DRESS = dict(face=SKIN, skin=SKIN, hair=CHESTNUT, coat=PETROL, fur=CREAM, scarf=RED, mitts=RED, legs=LEATHER, boot=BOOT, brass=BRASS, glass=GLASS, pack=WOOD, roll=MOSS,
              straw=STRAW, ribbon=PLUMS, petal=ramp("b0566e dc8096 f4aeb4 fdd2d0 ffeae2 fff8f2 ffffff"), robe=PINK, collar=CREAM, obi=PLUMS, shawl=ramp("9c6a80 c090a0 e2b8bc f6dcd6 fdf0e6 fffaf2 ffffff"), stock=STOCK,
-             leaf=LEAF, sprig=ramp("245238 35783c 58a545 8fce50 c2ea6a e8fa9c fcffd4"), hide=EARTH, wool=MUSTARD, gloves=LEATHER, caps=CAPS, stem=STEM)
+             leaf=LEAF, sprig=ramp("245238 35783c 58a545 8fce50 c2ea6a e8fa9c fcffd4"), hide=EARTH, wool=MUSTARD, gloves=LEATHER, caps=CAPS, stem=STEM, gloom=ramp("33304e 3a345c 433b6c 4e467e 5d5494 7c74ae a49ecb"), feather=ramp("30365a 384066 44547c 54688e 6484a2 8caabe c8dade"), bone=ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"))
 
 
 # What is too small to be sculpted is set by hand, a pixel at a time, as eyes are: a cherry blossom and a smaller one, from their middle.
@@ -33,7 +33,7 @@ def stamp(o, at, rows, near=1.6):
     for j, row in enumerate(rows): [o.marks.append(("at", np.asarray(at) + np.array([i - len(row) // 2, near, near * DEEP - (j - len(rows) // 2)]), None, None, TONES[c], None, None)) for i, c in enumerate(row) if c != "."]
 
 
-def explorer(way="front", pose=None, head="bare", body="coat", legs="boots"):
+def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", back=None):
     """The player from one side, doing something, in what they wear."""
     o = One(way, (0, 1.4, 20.8), pose=pose, size=0.84, big=1.02, nod=-16, gait=(3.7, 2.6, 1.2, 4.0, 30.0)); s, b, h_, n_ = o.s, o.body, o.head, o.neck; sides = (-1, 1)
 
@@ -82,6 +82,16 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots"):
         pack(); scarf("wool")
         for n, (x, z) in enumerate(((-1.4, 12.4), (1.4, 12.4), (0, 11.0))): o.marks.append(("at", o.body((x, 6.5, z)), None, None, "#fdf4de", None, None))
 
+    if back == "ravens":                                                                                                             # the Stranger's cloak: heavy and violet over all that is on their back, his feathers over the shoulders, open before the chest, and on one shoulder a raven's skull
+        s.part = "back"; w = 0.35 * o.wave(0.1, 1.0); front = lambda wide, of: s.egg((0, 12.0, 8.0), (wide, 11.6, 14.0), of, op=CUT, k=0.8)
+        s.group(b, 2.0); s.turned((0, -1.6, 0), [(1.6, 11.8), (5.0, 11.2), (10.0, 9.8), (15.0, 7.4), (17.2, 4.6)], "gloom", tex=folds(7, 1.3, 7), tone=0.4).egg((0, -6.8, 10.0), (8.0, 5.8, 6.6), "gloom", tone=0.4); front(8.4, "gloom")
+        [s.egg((11.6 * math.sin(math.radians(a)), -1.6 + 11.4 * math.cos(math.radians(a)), 0.6), (1.7, 1.7, 1.4 + 1.1 * (k % 3)), "gloom", op=CUT, k=0.4) for k, a in enumerate(range(76, 290, 28))]
+        s.group(b, 1.2); s.turned((0, -0.8, 0), [(11.4, 11.6), (13.0, 11.0), (15.0, 9.0), (16.6, 6.8), (18.2, 4.4)], "feather", tone=-1.2).egg((0, -6.4, 14.6), (7.4, 6.0, 3.4), "feather", tone=-1.2); front(4.4, "feather")
+        for n, (r, z, l, many, back_) in enumerate(((11.6, 11.8, 3.0, 13, 1.6), (10.6, 14.2, 2.6, 11, 1.8), (8.0, 16.6, 2.2, 9, 2.0))):          # three rows of feathers, each over the next like tiles on a roof
+            s.group(b, 0.2)
+            for k in range(many): a = math.radians(30 + 300 * (k + 0.5 * (n % 2)) / (many - 1 + 0.5 * (n % 2))); d = math.cos(a); s.egg((r * math.sin(a), -0.9 + (r - 0.4 + back_ * max(0, -d)) * d, z - 0.4 * l + (w if k % 2 else -w) * (n == 0)), (1.9, 1.1, l), "feather", tone=(1.0 if k % 2 else -0.1) + 0.3 * n, yaw=math.degrees(a), pitch=-20)
+        if way == "side": s.group(b, 0.3)                                                                                              # from there it is behind their chin, and would be read as a beak of their own
+        else: s.group(b, 0.3); s.egg((9.2, 4.6, 15.4), (2.4, 2.0, 1.9), "bone", tone=1.0).limb((10.2, 6.4, 14.4, 1.2), (11.4, 8.6, 12.0, 0.5), "bone", tone=0.6); o.marks.append(("at", b((9.8, 7.4, 15.6)), None, None, "#2a1826", None, None))
     s.part = "head"; skull(s, h_, (6.7, 6.3, 6.0), (1.0, 0.9, 0.8), -1.9, 0.0 if head == "hood" else 1.0, 2.6); s.group(h_, 0.8)
     if head in ("bare", "crown", "towel"):
         s.egg((0, -1.0, 1.2), (7.3, 6.7, 6.3), "hair").egg((0, 6.8, -2.0), (6.5, 6.0, 5.6), "hair", op=CUT, k=0.6)
@@ -108,7 +118,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots"):
         s.group(h_, 0.3); s.ring((0, 5.1, -1.3), 5.8, 1.15, "fur", tone=0.7, pitch=-83, narrow=1.0).box((0, 6.0, -9.4), (9.0, 9.0, 5.0), "fur", op=CUT, k=0.6)
         s.group(h_, 0.4); s.bent((0, -1.0, 8.4, 1.1), (0.4 + o.wave(0, 0.3), -1.2, 11.2, 0.9), (0.2 + o.wave(0, 0.6), -1.4, 13.0, 0.8), "sprig", tone=-0.8)
         for x, long, up, wide in ((1, 7.4, 3.6, 2.5), (-1, 5.0, 2.0, 1.9)): c = Frame(at=(0.2 + o.wave(0, 0.6), -1.4, 12.8), axes=turn(0, 0, x * (58 if x > 0 else 66) + o.wave(0.1, 5.0)), within=h_); s.group(c, 0.3); s.egg((0, 0.2, long * 0.56), (wide, 0.95, long * 0.56), "sprig", tone=0.9 if x > 0 else 0.5, tex=lambda p, n, a: np.where(np.abs(p[:, 0]) < 0.45, -0.9, 0))
-    o.eyes("big", 2.9, -0.9, iris="#7a4a5e"); [o.spot("blush", x * 4.7, -3.0, "#f59a82") for x in sides]
+    explorers_face(o)
     return o, DRESS
 
 

@@ -1,4 +1,4 @@
-// The player's parts, unpacked, and the player laid together from them (decision 0144). Legs, body and head are pictures of their own in everything there is to wear, from four sides in everything they do; each pixel is told with how near us it lies, and of
+// The player's parts, unpacked, and the player laid together from them (decision 0144). Legs, body, head and what hangs over the back are pictures of their own in everything there is to wear, from four sides in everything they do; each pixel is told with how near us it lies, and of
 // two in one place the nearer is seen. So an arm goes up behind the hair and comes down before the coat, whatever is worn, and what lies behind another part right beside it is a tone darker, as it is within a part. tools/mockups/export_figure.py writes them
 // from the sculpture (FigureDrawings.g.cs).
 
@@ -15,7 +15,7 @@ public sealed class FigureParts
     const int Wide = 56, High = 60, FeetX = 28, FeetY = 50;
 
     // What there is of each part, of poses and of sides, as the script writes them.
-    const int Legs = 3, Bodies = 4, Heads = 5, Kinds = Legs + Bodies + Heads, Ways = 4, Tones = 7, None = 0xFFFF;
+    const int Legs = 3, Bodies = 4, Heads = 5, Backs = 1, Kinds = Legs + Bodies + Heads + Backs, Ways = 4, Tones = 7, None = 0xFFFF;
 
     readonly record struct Piece(int Left, int Top, int Wide, int High, int At);
 
@@ -99,7 +99,7 @@ public sealed class FigureParts
 
     int At(Heading heading, FigurePose pose) => heading switch { Heading.South => 0, Heading.East => 1, Heading.West => 2, _ => 3 } * poses + (int)pose;
 
-    // Lays the three parts on the field: what is seen in each place is the nearest, and beside something nearer of another part it is a tone darker.
+    // Lays the parts on the field: what is seen in each place is the nearest, and beside something nearer of another part it is a tone darker.
     void Lay(Span<byte> seen, FigureLook look, Heading heading, FigurePose pose, FigurePose legs, int up)
     {
         Span<byte> near = stackalloc byte[Wide * High], part = stackalloc byte[Wide * High];
@@ -107,6 +107,7 @@ public sealed class FigureParts
         Put(seen, near, part, which[At(heading, legs) * Kinds + look.Legs], 1, 0);
         Put(seen, near, part, which[own + Legs + look.Body], 2, up);
         Put(seen, near, part, which[own + Legs + Bodies + look.Head], 3, up);
+        if (look.Back > 0) Put(seen, near, part, which[own + Legs + Bodies + Heads + look.Back - 1], 4, up);
         for (int y = 1; y < High - 1; y++)
             for (int x = 1; x < Wide - 1; x++)
             {

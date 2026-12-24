@@ -2,7 +2,7 @@
 // each tile walked; it stands with its hands empty; and for the moment of a blow, a shot or a reach it is seen doing it. A tool
 // is a picture of its own, turned round the hand through the swing, laid over the figure or behind it, the hand closed round it. All of it is read
 // from the session: how long ago the last use was (Player.SinceUse) and where the player aims. They are seen in what they wear
-// (decision 0138); they carry a flame held up, hold up what they are given, and sit, in a spring or on a cushion. Nothing here
+// (decision 0138); they carry a flame held up, hold up what they are given, and sit, in a spring or on a cushion; and as ravens they are Scene.Player.Ravens.cs's. Nothing here
 // decides anything. Scene.cs is the hub.
 
 using Engine;
@@ -52,7 +52,7 @@ public sealed partial class Scene
     public PixelCanvas Figure(Heading heading, FigurePose pose = FigurePose.Stand) => art.Figure(FigureLook.Player, heading, pose).Colour;
 
     /// <summary>The player as they are dressed.</summary>
-    public static FigureLook LookOf(Player player) => FigureLook.Wearing(player.Bag[Bag.FirstGear].Item, player.Bag[Bag.FirstGear + 1].Item, player.Bag[Bag.FirstGear + 2].Item);
+    public static FigureLook LookOf(Player player) => FigureLook.Wearing(player.Bag[Bag.FirstGear].Item, player.Bag[Bag.FirstGear + 1].Item, player.Bag[Bag.FirstGear + 2].Item, player.Bag.Ravens);
 
     /// <summary>How far a step of the walk has lifted whoever walks: nothing as a foot comes down, a pixel between.</summary>
     static int LiftOf(int step) => step >= 0 && step % 4 != 0 ? 1 : 0;
@@ -60,6 +60,7 @@ public sealed partial class Scene
     void AddPlayer(GameSession session, double between)
     {
         Player player = session.Player;
+        if (AsRavens(player, between)) return;
         if (player.Stride < lastStride) other = !other;
         lastStride = player.Stride;
 

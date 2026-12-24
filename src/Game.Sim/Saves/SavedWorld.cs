@@ -64,6 +64,9 @@ public sealed record SavedWorld
     /// <summary>The tavern, if somebody has been there (decision 0141).</summary>
     public TavernState? Tavern { get; init; }
 
+    /// <summary>The fight with the Stranger, if there was one (decision 0149).</summary>
+    public DareState? Dare { get; init; }
+
     /// <summary>Whoever walked with the player, if anybody did (decision 0148).</summary>
     public Friend? Friend { get; init; }
 

@@ -153,6 +153,7 @@ public static class TavernBoardTests
             tavern.State!.Notes.Clear();
             for (int day = 0; day < 40; day++)
             {
+                tavern.State!.PinsIn = 1;
                 var watch = Stopwatch.StartNew();
                 h.Session.Step();
                 most = Math.Max(most, watch.Elapsed.TotalMilliseconds);
@@ -173,5 +174,31 @@ public static class TavernBoardTests
         string never = string.Join(", ", TavernWishes.All.ToArray().Where(w => !seen.ContainsKey(w.Name)).Select(static w => w.Name));
         Console.WriteLine($"    {seen.Count} of {TavernWishes.All.Length} wishes were pinned up in 240 days ({(never.Length > 0 ? "never: " + never : "all")}); the longest tick with new notes took {most:F1} ms");
         Check.That(seen.Count >= TavernWishes.All.Length - 6, $"Nearly everything there is to ask for is asked for (never: {never}).");
+    }
+
+    // What a note says of the world is so (decision 0147); to know it, plots are planned round the tavern: a few at a time, and before anybody asks.
+    [Test]
+    public static void TheNotesHangAWhileAfterSomebodyComesAndNoTickPlansMuchOfTheWorldForThem()
+    {
+        for (int seed = 1; seed <= 3; seed++)
+        {
+            GameSession s = NewGame.Start(seed);
+            int kind = s.Generation!.Plan!.Structures.IndexOf("amberhollow");
+            Laid laid = s.Generation.Plan.Landmarks.Everywhere().First(l => l.Kind == kind);
+            (s.Player.Body.X, s.Player.Body.Y) = ((laid.X + 37.5) * TS, (laid.Y + 32.5) * TS);
+            s.Generation.EnsureAround(s.Player.Body.X, s.Player.Body.Y);
+            Plots plots = s.Generation.Plan.Plots;
+            int waited = 0, most = 0, first = plots.Planned;
+            while (s.Tavern.Notes.Count == 0 && waited < 2 * Tavern.PinsAfter)
+            {
+                int before = plots.Planned;
+                s.Step();
+                most = Math.Max(most, plots.Planned - before);
+                waited++;
+            }
+            Console.WriteLine($"    seed {seed}: notes after {waited} ticks, {plots.Planned - first} plots planned, {most} in a tick at most");
+            Check.That(s.Tavern.Notes.Count > 0 && waited is >= Tavern.PinsAfter and <= Tavern.PinsAfter + 10, $"The notes hang {Tavern.PinsAfter} ticks after somebody has come ({waited}).");
+            Check.That(most <= Generation.PlotsPerTick, $"No tick plans more than {Generation.PlotsPerTick} plots ({most}).");
+        }
     }
 }

@@ -25,7 +25,26 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 
 - [x] travellers 5 -> 21 drawn (`folk_more.py`); each with a thing of their own to do with the player, any of them may have something to sell: in the game
 - [x] rugs: the hearth's and the bard's drawn anew (quiet wool, a hide), the others of the same family
-- [ ] the player sits: benches, stools, chairs, logs, with E; whoever sits there talks to them, Liv comes
+- [x] the player sits: benches, stools, chairs, logs, with E; whoever sits there talks to them, Liv comes
 - [x] the house rebuilt larger (57 by 30, `tavern.py`, new furniture in `tavern_rooms.py`): hall, games room, bathhouse, brewhouse, kitchen,
       snug, five guest rooms, the family's own room, a passage; the hollow 75 by 52, a court with a great maple
 - Shown again at 11:37 (evening, rooms, hall, people).
+
+## Built into the game, 24 December
+
+- The people drawn anew as the little folk (14:44, "This is SO FUCKING GOOD!"), the Stranger alone in his corner, the hall wider; then the hollow, its people
+  and their days, talk, songs, sitting, trading, the notice board, a friend for hire (decisions 0140 to 0148).
+- The Stranger's fight (0149): played and measured (`DareTests`), filmed (`DareFilmTests`); his cloak is seen on the explorer.
+
+## The eyes, the evening of 24 December
+
+- 19:56 to 21:30 the owner on the faces: the far eye on the outermost pixel of the face, two pixels rather than three, "we are just focusing on eyes now!" (the lighter
+  faces went back), "Start with just 1 character and many iterations I can choose from!!".
+- 21:34 sent: 36 kinds of eyes on the explorer, seven of them large. 21:50 sent: everybody before and after with the lead's favourite (13, the far eye a pixel up).
+  **His word is awaited**; `EYE` and `eyes()` in `little_folk.py` hold what he chooses, and the exports take five minutes.
+
+## Left for this milestone
+
+- The games room and a few others are dark of an evening; the water barrels are all alike; what lies on the stalls is not by who sells there.
+- The Blushgrove's old man is still in the older, smaller drawing.
+- A friend for hire does not sit down with the player.

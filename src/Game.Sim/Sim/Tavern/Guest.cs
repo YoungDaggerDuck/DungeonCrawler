@@ -57,6 +57,9 @@ public sealed class Guest
     public TavernSpotKind Last { get; set; }
     public TavernSpotKind Before2 { get; set; }
 
+    /// <summary>Which of TavernHides they run to, or hide in (decision 0149); −1 for none, as on any other evening.</summary>
+    public int Hide { get; set; } = -1;
+
     /// <summary>For how long they still take no heed of others in their way: they stood nose to nose too long.</summary>
     public double Pushes { get; set; }
 

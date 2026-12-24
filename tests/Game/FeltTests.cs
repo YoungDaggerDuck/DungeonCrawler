@@ -37,19 +37,25 @@ public static class FeltTests
     {
         // (This alone would still pass if the felt biome always fell back to the map: it asks Strongest too, and the
         // tests of a band and of a place built over are what fail then.)
+        int asked = 0;
         foreach (int seed in Seeds)
         {
             var plan = new Plan(seed);
             for (int b = 0; b < plan.Rules.Biomes.Count; b++)
             {
                 if (plan.Rules.Biomes[b].Open == null) continue;
-                (int x, int y) = plan.Map.MiddleOf(b);
+                // Where a great place lies over the middle, the nearest of its other middles that has none.
+                List<(int X, int Y)> free = [.. plan.Map.MiddlesOf(b).Where(m => plan.Landmarks.Everywhere().All(l => m.X < l.X - 10 || m.X >= l.X + l.Width + 10 || m.Y < l.Y - 10 || m.Y >= l.Y + l.Height + 10))];
+                if (free.Count == 0) continue;
+                asked++;
+                (int x, int y) = free[0];
                 (_, _, Felt felt) = Made(plan, [ChunkOf((x, y))]);
                 string name = plan.Rules.Biomes[b].Kind.Name;
                 Check.Equal(b, felt.Strongest(x, y), $"Seed {seed}: {name} is felt from its tiles at its middle ({x}, {y}).");
                 Check.Equal(b, felt.At(x, y), $"Seed {seed}: and is the biome felt there.");
             }
         }
+        Check.That(asked >= 3 * Seeds.Length - 1, $"Nearly every middle was asked of ({asked}).");
     }
 
     [Test]
@@ -244,6 +250,7 @@ public static class FeltTests
     static readonly Dictionary<string, string> FeltAs = new()
     {
         ["glade"] = "meadow", ["meadow"] = "meadow", ["grove"] = "grove", ["skywell"] = "skywell", ["pond"] = "pond", ["beach"] = "beach", ["forest"] = "forest", ["blushgrove"] = "blushgrove",
+        ["amberhollow"] = "amberhollow",
     };
 
     // What is felt on and round the natural places of a seed within a square of the start: how many tiles of a place

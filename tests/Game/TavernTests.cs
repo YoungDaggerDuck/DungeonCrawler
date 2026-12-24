@@ -6,6 +6,7 @@ using Engine.Testing;
 using Game.Art;
 using Game.Content;
 using Game.Gen;
+using Game.Sim;
 using Game.Rendering;
 using Game.Worlds;
 
@@ -57,6 +58,26 @@ public static class TavernTests
         }
         Console.WriteLine($"  the tavern's way in lies {far.Min():0} to {far.Max():0} tiles from where a gate leads out, {far.Average():0} on the mean; {none} worlds of 60 have none");
         Check.Equal(0, none, "Every world has one tavern.");
+    }
+
+    [Test]
+    public static void EverySpotCanBeWalkedToAndNobodySitsAslant()
+    {
+        ushort[] far = new TavernMap().From(37, 32);
+        TavernSpot[] spots = AmberhollowPlan.Spots;
+        for (int k = 0; k < spots.Length; k++)
+        {
+            TavernSpot spot = spots[k];
+            Check.That(TavernMap.Walks(spot.FromX, spot.FromY) && far[spot.FromY * TavernMap.Wide + spot.FromX] != TavernMap.Never, $"Spot {k} ({spot.Kind}) is come to from a tile one can walk to from the court ({spot.FromX}, {spot.FromY}).");
+            if (!spot.Sits) continue;
+            for (int other = 0; other < k; other++)
+                Check.That(!spots[other].Sits || Math.Abs(spots[other].X - spot.X) >= 8 || Math.Abs(spots[other].Y - spot.Y) >= 6, $"Seats {other} and {k} are two places.");
+            // What is before somebody at a table is straight before them: no further to a side than a mug stands beside a plate. (Seen from above, a mug is drawn as far up as its table is high.)
+            if (!spot.Tabled) continue;
+            bool upright = spot.Way is SpotWay.North or SpotWay.South;
+            double aside = Math.Abs(upright ? spot.MugX - spot.X : spot.MugY + 15.5 - spot.Y);
+            Check.That(aside <= (upright ? 12 : 4), $"Seat {k} ({spot.Kind}, {spot.Way}) is not aslant to its table ({aside:0.0} pixels).");
+        }
     }
 
     [Test]

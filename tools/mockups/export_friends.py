@@ -20,6 +20,8 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import little_folk as L  # noqa: E402
 
+L.S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")      # a sculpture that has been looked at is kept there (sculpt.py)
+
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); SHELF = os.path.join(ROOT, "build", "sculpt"); WAYS = ("front", "side", "west", "back")
 ACTS = ("Blow0", "Blow1", "Blow2", "Blow3", "Ready", "Down", "Down1"); NAMES = ("signe", "rune", "dagny", "ulf", "freja", "villads"); V = lambda *q: np.array(q, float); unit = L.unit
 

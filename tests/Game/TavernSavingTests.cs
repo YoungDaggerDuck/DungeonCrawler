@@ -161,6 +161,40 @@ public static class TavernSavingTests
             S().Company.With!.Until = S().Tavern.Hours + 0.01;
             for (int k = 0; k < 60 * 20 && S().Company.With is { Act: not FriendAct.Leaves }; k++) S().Step();
             SaveAndPlayOn("their time is up", S().Company.With is { Act: FriendAct.Leaves } || S().Tavern.Find(Folk.Signe) != null);
+
+            // Across from the Stranger: as he looks up; his feathers in the air; his ravens; and the player as ravens themselves (decision 0149).
+            At(521, 230);
+            TavernViewTests.Turn(S(), 20.5);
+            St().People.Clear();
+            Steps(5);
+            S().Player.Bag.Put(Bag.FirstGear + 3, new ItemStack(Items.RavenCloak, 1));
+            S().Player.Bag.Put(0, new ItemStack(Items.StoneSword, 1));
+            S().Input.Slot = 0;
+            At((spots[Tavern.DareSeat].FromX + 0.5) * TS, (spots[Tavern.DareSeat].FromY + 0.5) * TS);
+            Steps(0.2);
+            Check.That(S().Tavern.Use(new TavernUse(TavernThing.Dare, Tavern.DareSeat, laid.X * TS + spots[Tavern.DareSeat].X, laid.Y * TS + spots[Tavern.DareSeat].Y, 18, 18)), "One sits down across from him.");
+            Steps(2);
+            SaveAndPlayOn("he looks up", S().Dare.State is { Act: DareAct.Stares });
+            void Fights(Func<bool> until)
+            {
+                // Two fighters would remember different things: one that is made anew at each step remembers nothing.
+                for (int k = 0; k < 60 * 200 && !until() && S().Dare.State != null; k++)
+                {
+                    DareFighter.Wish wish = new DareFighter(S(), 0.1).Next();
+                    (S().Input.MoveX, S().Input.MoveY, S().Input.AimX, S().Input.AimY, S().Input.UseHeld) = (wish.X, wish.Y, wish.AimX, wish.AimY, wish.Use);
+                    S().Player.SafeFor = 1;
+                    S().Step();
+                }
+                (S().Input.MoveX, S().Input.MoveY, S().Input.UseHeld) = (0, 0, false);
+            }
+            Fights(() => S().Dare.State!.Quills.Count > 3);
+            SaveAndPlayOn("his feathers in the air", S().Dare.State is { Quills.Count: > 3 });
+            Fights(() => S().Dare.State is { Act: DareAct.Flocks, For: > 2 });
+            SaveAndPlayOn("he is ravens", S().Dare.State is { Act: DareAct.Flocks, Ravens.Count: > 4 });
+            (S().Input.Dashes, S().Input.MoveX) = (true, 1);
+            S().Step();
+            S().Input.MoveX = 0;
+            SaveAndPlayOn("and so are they", S().Player.IsRavens);
             Console.WriteLine($"    saved and opened again {times} times");
         }
         finally

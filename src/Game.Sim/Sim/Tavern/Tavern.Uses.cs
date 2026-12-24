@@ -14,7 +14,7 @@ public sealed partial class Tavern
     /// <summary>The bed that is the player's when they take one: it is never let to anybody else.</summary>
     public static readonly int Bedside = Beds("bed-4");
 
-    static readonly int notices = First(TavernSpotKind.Notices), dare = First(TavernSpotKind.Dare);
+    static readonly int notices = First(TavernSpotKind.Notices);
 
     /// <summary>What E would use now; nothing while there is nothing.</summary>
     public TavernUse Chosen { get; private set; }
@@ -59,10 +59,10 @@ public sealed partial class Tavern
         bool sits = you.Seat >= 0;
         foreach (Guest g in st.People)
         {
-            if (g.Who == Folk.Stranger || g.Going && g.Y > (AmberhollowPlan.High - 4) * TS || TavernTalk.With(g.Who) == null) continue;
+            if (g.Who == Folk.Stranger && !HeTalks(st) || g.Hide >= 0 || g.Going && g.Y > (AmberhollowPlan.High - 4) * TS || TavernTalk.With(g.Who) == null) continue;
             TavernSpotKind at = g.There && g.Spot >= 0 ? spots[g.Spot].Kind : TavernSpotKind.Road;
             if (at is TavernSpotKind.Bed or TavernSpotKind.Tub) continue;
-            double reach = sits ? TableReach : at is TavernSpotKind.Tap or TavernSpotKind.Stall ? CounterReach : TalkReach;
+            double reach = sits ? TableReach : at is TavernSpotKind.Tap or TavernSpotKind.Stall or TavernSpotKind.Alone ? CounterReach : TalkReach;
             look.Offer(TavernThing.Person, (int)g.Who, ox + g.X, oy + g.Y, 18, 34, reach);
         }
         // Whoever walks with the player, there as anywhere.
@@ -93,7 +93,7 @@ public sealed partial class Tavern
     // The one E would use, from where the player stands and as they look.
     TavernUse Nearest(TavernState st)
     {
-        if (!Here || Talking || !s.Player.Alive || s.Giving.Now != null || st.You.OutFor >= 0 || st.You.SleepsFor >= 0 || st.You.Seat >= 0 && !Settled(st)) return default;
+        if (!Here || Talking || s.Dare.State != null || !s.Player.Alive || s.Giving.Now != null || st.You.OutFor >= 0 || st.You.SleepsFor >= 0 || st.You.Seat >= 0 && !Settled(st)) return default;
         Player player = s.Player;
         var look = new Search { PX = player.Body.X, PY = player.Body.Y, Least = double.MaxValue };
         (look.FaceX, look.FaceY) = player.Heading switch { Heading.North => (0.0, -1.0), Heading.East => (1.0, 0.0), Heading.West => (-1.0, 0.0), _ => (0.0, 1.0) };
@@ -111,7 +111,7 @@ public sealed partial class Tavern
     }
 
     // Whether anything there can be used at all just now.
-    bool Nearby(TavernState st) => Here && !Talking && s.Player.Alive && s.Giving.Now == null && st.You.OutFor < 0 && st.You.SleepsFor < 0 && (st.You.Seat < 0 || Settled(st));
+    bool Nearby(TavernState st) => Here && !Talking && s.Dare.State == null && s.Player.Alive && s.Giving.Now == null && st.You.OutFor < 0 && st.You.SleepsFor < 0 && (st.You.Seat < 0 || Settled(st));
 
     /// <summary>Uses something, as Chosen or Pointed gave it. It says whether anything came of it.</summary>
     public bool Use(in TavernUse use)

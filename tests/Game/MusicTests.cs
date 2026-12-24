@@ -45,7 +45,7 @@ public static class MusicTests
     public static void EveryPieceLoadsAndLoopsWithoutASeam()
     {
         SongBook book = Book.Value;
-        Check.Equal(7, Music.Songs.Count(), "The book holds the title's song, the cave's, daylight's, the waking stone's, the Blushgrove's and the tavern's two.");
+        Check.Equal(8, Music.Songs.Count(), "The book holds the title's song, the cave's, daylight's, the waking stone's, the Blushgrove's, the tavern's two and the Stranger's.");
         // Daylight's is the cave's relative major at the cave's own pulse: the move between them is a change of light
         // (decision 0075).
         Check.Equal(book.Scores[book.Named(Music.Cave)].Tempo, book.Scores[book.Named(Music.Daylight)].Tempo, "Daylight's song goes at the cave's pulse.");

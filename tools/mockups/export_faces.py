@@ -16,6 +16,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import little_faces as A  # noqa: E402
 import little_folk as L  # noqa: E402
 
+L.S.SHELF = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "build", "sculpt", "seen")      # a sculpture that has been looked at is kept there (sculpt.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); WIDE, HIGH, BIG, UP = 88, 104, 2.75, 0.60
 # As FaceMood has them: as they are; speaking; eyes shut; glad; laughing; startled.
 MOODS = [(None, None), (None, "open"), ("shut", None), ("smile", "smile"), ("smile", "open"), ("big", "open")]

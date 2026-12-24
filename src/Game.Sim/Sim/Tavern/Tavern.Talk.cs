@@ -31,7 +31,7 @@ public sealed partial class Tavern
         (you.With, you.TalksFor, you.Stood) = (who, 0, false);
         // Whoever has come to ask what it is to be goes straight to the slate.
         bool asks = guest is { ForYou: true } && you.Ordered == TavernServed.None && who is Folk.Liv or Folk.Holger;
-        (you.Page, you.Says) = asks ? (TavernPage.Menu, One(st, TavernTalk.Slate)) : (TavernPage.Talk, Walks(who) ? OnTheWayTells(s.Company.With!) : tie.Met == 0 ? words.Meets : One(st, words.Greets));
+        (you.Page, you.Says) = asks ? (TavernPage.Menu, One(st, TavernTalk.Slate)) : (TavernPage.Talk, Walks(who) ? OnTheWayTells(s.Company.With!) : who == Folk.Stranger ? HeSays(st) : tie.Met == 0 ? words.Meets : One(st, words.Greets));
         (tie.Met, tie.Day) = (tie.Met + 1, DayNo);
         Choose(st);
         return true;
@@ -138,7 +138,7 @@ public sealed partial class Tavern
                 (you.Page, you.Says) = (TavernPage.Talk, One(st, TavernTalk.With(you.With)!.Greets));
                 break;
             case TavernAnswer.Chat:
-                you.Says = Walks(you.With) ? OnTheWayTells(s.Company.With!) : Tells(st, you.With);
+                you.Says = Walks(you.With) ? OnTheWayTells(s.Company.With!) : you.With == Folk.Stranger ? HeTells(st) : Tells(st, you.With);
                 break;
             case TavernAnswer.Hire:
                 (you.Page, you.Says) = (TavernPage.Hire, s.Company.With is { } already ? $"With {Folks.Of(already.Kind.Who).Name} there too? One of us is quite enough." : Friends.Of(you.With)!.Asked);

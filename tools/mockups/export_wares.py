@@ -30,10 +30,13 @@ def ware(name, big=1.0):
         s.turned((0, 0, 0), [(0.2, 3.6), (3.0, 5.2), (6.6, 4.8), (9.0, 2.8), (10.4, 2.6)], "clay", tone=0.1); s.group(f, 0.3); s.ring((4.6, 0, 6.6), 2.4, 0.8, "clay", pitch=90, tone=0.6); s.group(f, 0.2); s.egg((0, 0, 11.0), (2.0, 1.9, 1.4), "wood", tone=0.9); s.group(f, 0.2); s.egg((-0.6, 4.6, 4.8), (2.0, 0.9, 2.0), "plum", tone=0.6); s.group(f, 0.1); s.egg((0.6, 4.4, 7.0), (1.0, 0.6, 0.6), "leaf", tone=1.0)
     elif name == "pepper":
         s.bent((-1.6, 0, 11.2, 1.7), (2.6, 0.4, 7.4, 2.6), (1.6, 1.0, 1.4, 0.6), "red", tone=0.5); s.group(f, 0.5); s.egg((-1.8, 0, 11.8), (2.2, 2.0, 1.2), "leaf", tone=0.4).bent((-1.8, 0, 12.2, 0.8), (-2.2, 0, 13.6, 0.7), (-3.4, 0, 14.4, 0.6), "leaf", tone=0.7)
-    elif name == "cloak":                                                                                             # of black feathers laid like tiles, a silver clasp at the neck
-        plumes = lambda p, n, a: np.where(np.mod(p[:, 2] * 0.62 + 0.5 * np.abs(np.sin(np.arctan2(p[:, 0], p[:, 1]) * 4.0)), 1) < 0.26, -1.4, 0.35)
-        s.turned((0, 0, 0), [(0.2, 6.6), (2.4, 6.4), (6.4, 5.2), (10.0, 3.8), (12.0, 2.2)], "dark", tone=0.3, tex=plumes); [s.limb((6.0 * math.sin(q), 6.0 * math.cos(q), 1.6, 1.2), (6.9 * math.sin(q), 6.9 * math.cos(q), -0.6, 0.3), "dark", tone=0.3 + 0.7 * (k % 2)) for k, q in enumerate(np.linspace(-1.5, 1.5, 7))]
-        s.group(f, 0.3); s.ring((0, 0.2, 11.6), 2.8, 1.0, "dark", tone=1.3); s.group(f, 0.1); s.egg((0, 3.4, 10.4), (1.2, 0.7, 1.2), "white", tone=0.6)
+    elif name == "cloak":                                                                                             # as it is worn (explorer.py): violet cloth, feathers over the shoulders like tiles on a roof, and a raven's skull on one of them
+        d.update(gloom=S.ramp("35304f 3a335c 433b6c 4e467e 5d5494 7c74ae a49ecb"), dark=S.ramp("33385a 3a4268 445480 546a90 6484a2 8caabe c8dade"), inside=S.ramp("3c2a48 432e50 4c3458 583c62 68486e 7e5a80 9c7492")); front = lambda wide, of: s.egg((0, 7.6, 4.0), (wide, 7.4, 11.0), of, op=S.CUT, k=0.3)
+        s.turned((0, -0.6, 0), [(0.6, 5.2), (6.0, 4.6), (10.0, 2.8)], "inside", tone=-0.4); s.group(f, 0.4); s.turned((0, 0, 0), [(0.4, 7.3), (3.0, 6.9), (6.6, 6.0), (9.8, 4.2), (11.4, 2.6)], "gloom", tone=0.4, tex=lambda p, n, a: 0.8 * np.sin(np.arctan2(p[:, 0], p[:, 1]) * 9.0 + 0.6)); front(3.3, "gloom")
+        for n, (r, z, l, many) in enumerate(((6.7, 7.6, 2.0, 11), (5.4, 9.6, 1.7, 9))):
+            s.group(f, 0.15)
+            for k in range(many): a = math.radians(24 + 312 * (k + 0.5 * (n % 2)) / (many - 1 + 0.5 * (n % 2))); s.egg((r * math.sin(a), r * math.cos(a), z - 0.4 * l), (1.35, 0.9, l), "dark", tone=(1.1 if k % 2 else 0.0) + 0.3 * n, yaw=math.degrees(a), pitch=-20)
+        s.group(f, 0.2); s.ring((0, 0.0, 11.2), 2.3, 0.85, "gloom", tone=0.8); s.group(f, 0.2); s.egg((5.0, 4.4, 10.0), (1.8, 1.5, 1.45), "white", tone=0.8).limb((5.8, 5.8, 9.2, 0.9), (6.6, 7.4, 7.4, 0.35), "white", tone=0.3); s.group(f, 0.1); s.egg((5.4, 5.9, 10.1), (0.6, 0.6, 0.6), "inside", tone=-2.0)
     n = int(round(16 * big)); foot = int(round(14.6 * big)); im, _ = seen(s, d, canvas=(n, n, foot, n // 2)); return {(r + foot, c + n // 2): t for (r, c), t in im.items()}
 
 

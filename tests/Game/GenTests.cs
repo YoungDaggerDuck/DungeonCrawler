@@ -64,17 +64,17 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xF4A29A53EFB32C31UL), (-1, 0xD2F97CCFF3097D87UL), (1, 0x3E975A849AD707C9UL), (2, 0x72E35C18F3E65C8DUL),
-        (3, 0x471EE1D77A8D07E7UL), (7, 0x41DC02E8245691D7UL), (42, 0x92002A5093AF7144UL), (123, 0xDBBECA5966731BC9UL),
-        (2026, 0x34C9EB1B737287A6UL), (31337, 0x61351B6D1771A379UL), (65536, 0x8F32D8BD7948DDE8UL), (int.MaxValue, 0x47A915817645AAE5UL),
+        (0, 0xF4A29A53EFB32C31UL), (-1, 0xDE78907A2173DB75UL), (1, 0x3E975A849AD707C9UL), (2, 0xAED5415D6AF0671DUL),
+        (3, 0x5CB1820C7A2AE0D3UL), (7, 0x8296992540790A57UL), (42, 0x196742BCDFDBF4CBUL), (123, 0xF72907E330FD24DDUL),
+        (2026, 0x5BB000B03A2E006CUL), (31337, 0x86537DE81998E464UL), (65536, 0x463460B4A5326552UL), (int.MaxValue, 0x92D213AE0E29D2E8UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 143;
+    const int PinnedAt = 160;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.

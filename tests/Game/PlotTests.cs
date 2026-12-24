@@ -132,8 +132,8 @@ public static class PlotTests
             var plan = new Plan(seed);
             foreach (string biome in new[] { "mossdeep", "cinderways" })
             {
-                (int mx, int my) = plan.Map.MiddleOf(plan.Rules.IndexOf(biome));
-                Plot plot = plan.Plots.At(Plots.Of(mx), Plots.Of(my));
+                // A place that lies over several plots is walked through from another of them (ReachTests walks whole worlds): here one that has none.
+                Plot plot = plan.Map.MiddlesOf(plan.Rules.IndexOf(biome)).Select(m => plan.Plots.At(Plots.Of(m.X), Plots.Of(m.Y))).First(p => p.Placed.All(l => plan.Structures.All[l.Kind].Kind.PlotsAcross == 1));
                 List<(int X, int Y)> places = [.. plot.Doors, .. plot.Hollows.Select(h => (h.X, h.Y))];
                 Check.That(places.Count >= 3, $"Seed {seed}: the plot at the middle of {biome} has doors and hollows ({places.Count}).");
 

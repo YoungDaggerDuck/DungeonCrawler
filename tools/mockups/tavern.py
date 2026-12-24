@@ -435,7 +435,7 @@ def spots():
     x, y = CAMP; [T_("Fire", x + dx, y + dy, w, 6.0, l, "fire") for dx, dy, w, l in ((-0.46, -2.28, "front", y - 2.17), (0.46, -2.28, "front", y - 2.17), (-0.46, 1.8, "back", y + 1.93), (0.46, 1.8, "back", y + 1.93), (-2.9, -0.2, "east", y - 0.07), (2.9, -0.2, "west", y - 0.07))]
     for k, (x, y) in enumerate(STALLS): T_("Stall", x, y - 1.6, "front", group="stall-%d" % k); [T_("Browse", x + dx, y + 0.9, "back", group="stall-%d" % k) for dx in (-0.8, 0.8)]
     T_("Well", 38.6, 31.5, "back"); T_("Donkey", 52.0, 40.9, "west", group="stable"); T_("Trough", 45.8, 42.5, "back", group="stable"); T_("Grain", 50.0, 44.9, "back", group="stable"); T_("Pumpkins", 61.6, 42.4, "back"); T_("Pumpkins", 63.6, 44.4, "back"); T_("Archery", 42.0, 46.2, "back"); T_("Dummy", 44.5, 46.05, "east"); T_("Easel", 53.4, 45.0, "west"); T_("Rake", 14.2, 46.3, "west"); T_("Rake", 40.0, 45.5, "west"); T_("Chop", 6.2, 17.5, "west"); T_("Garden", 7.7, 20.8, "west"); T_("Garden", 7.6, 24.4, "west"); T_("Straw", 47.6, 39.9, "front", group="stable")
-    for x, y in POSTS: T_("Lamp", x + 0.9, y + 0.5, "west")
+    for x, y in POSTS: T_("Lamp", x + max(0.9, 1.04 - x % 1), y + 0.5, "west")                                                       # beside its post, never on the tile the post stands on
     T_("Road", 34.4, 50.4, "back"); return out
 
 

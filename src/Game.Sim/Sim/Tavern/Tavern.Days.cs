@@ -19,7 +19,7 @@ public sealed partial class Tavern
     // The beds: those of the house, by who sleeps in each, and those that are let, the first of two where two share one.
     static readonly (Folk Who, int Spot)[] houseBeds = [(Folk.Holger, Beds("bed-10")), (Folk.Berit, Beds("bed-11")), (Folk.Liv, Beds("bed-12")), (Folk.Ebbe, Beds("bed-5"))];
     static readonly int[] let = [.. Enumerable.Range(0, AmberhollowPlan.Spots.Length).Where(static k => AmberhollowPlan.Spots[k].Kind == TavernSpotKind.Bed && k != Beds("bed-4") && !houseBeds.Any(b => b.Spot == k) && !(k > 0 && Together(k - 1, k)))];
-    static readonly int road = First(TavernSpotKind.Road), alone = First(TavernSpotKind.Alone), straw = First(TavernSpotKind.Straw);
+    static readonly int road = First(TavernSpotKind.Road), straw = First(TavernSpotKind.Straw);
 
     static int Beds(string group) => Array.FindIndex(AmberhollowPlan.Spots, p => p.Group == group);
     static int First(TavernSpotKind kind) => Array.FindIndex(AmberhollowPlan.Spots, p => p.Kind == kind);
@@ -55,7 +55,7 @@ public sealed partial class Tavern
         switch (kind.Sort)
         {
             case FolkSort.House: return true;
-            case FolkSort.Stranger: return hours >= st.StrangerBack;
+            case FolkSort.Stranger: return hours >= st.StrangerBack || hours < st.StrangerStays;
             case FolkSort.Regular:
                 for (int d = day - 1; d <= day; d++)
                     if (Lot(st, who, d, 3) * 10 < kind.Evenings && hours >= d * 24 + kind.Comes + 1.2 * (Lot(st, who, d, 4) - 0.5) && hours < d * 24 + kind.Leaves + 1.4 * (Lot(st, who, d, 5) - 0.5)) return true;
@@ -147,6 +147,11 @@ public sealed partial class Tavern
         foreach (FolkKind kind in Folks.All)
         {
             bool due = Due(st, kind.Who, hours);
+            if (kind.Who == Folk.Stranger)
+            {
+                ComesOrGoes(st, due, fresh);
+                continue;
+            }
             Guest? there = Find(kind.Who);
             if (due && there == null)
             {

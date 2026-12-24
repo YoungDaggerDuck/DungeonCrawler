@@ -69,6 +69,19 @@ public sealed class TempleView
     /// <summary>True while the light it drinks takes torches with it: before they have gone out.</summary>
     public bool TakesFire { get; set; }
 
+    /// <summary>How far round a place every candle of the tavern burns blue (decision 0149), in art pixels; 0 for not at all.</summary>
+    public double Cold { get; set; }
+    public double ColdX { get; set; }
+    public double ColdY { get; set; }
+
+    /// <summary>How much of a candle's flame has turned, from 0 to 1.</summary>
+    public double Turned(int x, int y, ushort kind)
+    {
+        if (Cold <= 0 || kind is not (Tiles.TavernCandle or Tiles.TavernBright)) return 0;
+        double dx = (x + 0.5) * Game.Worlds.World.TS - ColdX, dy = (y + 0.5) * Game.Worlds.World.TS - ColdY;
+        return Math.Clamp((Cold - Math.Sqrt(dx * dx + dy * dy)) / 22, 0, 1);
+    }
+
     /// <summary>How brightly what is in a tile's floor burns: a sign of the lock, or the light in a channel.</summary>
     public double Floor(int x, int y, bool sign)
     {

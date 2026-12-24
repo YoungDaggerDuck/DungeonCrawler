@@ -225,6 +225,30 @@ public sealed class ArtLibrary
     }
     readonly Dictionary<ushort, PixelCanvas?> large = [];
 
+    /// <summary>The Stranger risen, and his ravens (StrangerPictures.cs); his feathers, in the turn they fly; and small ones that come down.</summary>
+    public StrangerPictures Stranger => stranger ??= new StrangerPictures();
+    StrangerPictures? stranger;
+    public PixelCanvas Quill(int turn) => quills[turn & QuillArt.Turns - 1] ??= QuillArt.Of(turn & QuillArt.Turns - 1);
+    readonly PixelCanvas?[] quills = new PixelCanvas?[QuillArt.Turns];
+    public PixelCanvas SmallQuill(int turn) => smallQuills[turn & 3] ??= QuillArt.Small(turn & 3);
+    readonly PixelCanvas?[] smallQuills = new PixelCanvas?[4];
+
+    /// <summary>A bird's skull, lit or dark: a third of what is left of him (SkullArt.cs).</summary>
+    public PixelCanvas Skull(bool lit) => skulls[lit ? 1 : 0] ??= SkullArt.Of(lit);
+    readonly PixelCanvas?[] skulls = new PixelCanvas?[2];
+
+    /// <summary>A pair of eyes in the dark under a table (EyesArt.cs).</summary>
+    public PixelCanvas Eyes(int looks) => eyes[looks & 3] ??= EyesArt.Of(looks & 3);
+    readonly PixelCanvas?[] eyes = new PixelCanvas?[4];
+
+    /// <summary>Something that stands and has a flame, as it is when the flame burns blue (ColdArt.cs).</summary>
+    public Picture Cold(ushort kind, int frame)
+    {
+        if (!colds.TryGetValue((kind, frame), out Picture? picture)) colds[(kind, frame)] = picture = ColdArt.Of(Object(kind, frame));
+        return picture;
+    }
+    readonly Dictionary<(ushort, int), Picture> colds = [];
+
     /// <summary>One of those who can be hired, in a fight (FriendPictures.cs).</summary>
     public FriendPictures Friend(Folk who) => friends[(int)who] ??= new FriendPictures(who);
     readonly FriendPictures?[] friends = new FriendPictures?[Enum.GetValues<Folk>().Length];

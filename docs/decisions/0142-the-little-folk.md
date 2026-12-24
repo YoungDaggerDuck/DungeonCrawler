@@ -10,7 +10,14 @@ Five styles were shown and none taken. The owner: "Arms look attached, not as a 
 
 **Sculpted, not drawn side by side.** Everybody is a sculpture of rounds that flow into each other (`tools/mockups/sculpt.py`, `little_folk.py`), looked at from the game's angle and cut to pixels in few tones. So any side, any pose and any size is the same person, and an arm grows out of a shoulder. `export_folk.py` writes the pictures (`FolkDrawings.g.cs`): four sides, thirty things to do, and six pictures of what is only theirs.
 
-**One eye for everybody**: a column one pixel wide, a white pixel and two dark ones under it. Only the wizard's third pixel has a colour. From the front two eyes stand five columns apart; from a side three, or four where a beard or hair lies behind the far one. Where they are is set by eye for each person and side (`eyes(fit=…)`).
+**Eyes are told in pixels** (`EYE` in `little_folk.py`), after an evening of trying: 36 kinds of eyes on one face, shown side by side (24 December 2026). What was learnt:
+
+- A light pixel needs something dark beside or above it. On light skin it is lost, and a face with it looks startled; right under a brow, as Holger's, it shines.
+- A colour as the lowest pixel is read as a tear ("white, black, color. This doesn't seem to work!").
+- Eyes sit a pixel higher than the middle of the face is, close under the hair; and from a side the far eye sits one pixel higher still, because we look from above.
+- From a side the far eye is the **last pixel of the face** ("His eyes also are at the VERY outer pixel of his face from the side"): what skin there would be beyond it goes. Between the two eyes there are three pixels, or two where the face is narrow.
+
+So a bare face has two dark pixels to an eye (`two`); the darkest faces, on which those are lost, have a cream one on top of the near eye (`glint`); and the big beards keep the white, the dark and the one of their own that the owner calls perfect (`three`). From the front two eyes stand five columns apart. Where they are is set by eye for each person and side (`eyes(fit=…, up=…, tilt=…)`). *Which kind is the owner's to say; until he does, these are the lead's choice.* The faces as they were before that evening are in commit `b20ba8b`.
 
 **A face is one stencil** (`One.draw`): it is laid out once, as they stand still, and moves in whole pixels to where the eyes are. So no eye ever comes nearer the other while they walk or talk.
 
@@ -26,4 +33,4 @@ Five styles were shown and none taken. The owner: "Arms look attached, not as a 
 
 ## Consequences
 
-`FigureTests` and `TavernFolkTests` hold the size, the tones and that nobody has an outline. A change to one person redraws that person only (`export_folk.py` keeps what is unchanged); a change to how all are looked at redraws everybody, some twenty minutes on two cores.
+`FigureTests` and `TavernFolkTests` hold the size, the tones and that nobody has an outline. A change to one person redraws that person only (`export_folk.py` keeps what is unchanged); a change to how all are looked at redraws everybody, some twenty minutes on two cores. What a sculpture looks like is kept on disk by its shape (`sculpt.py`, `SHELF`: `build/sculpt/seen`), so a change to eyes, colours or shading alone redraws everybody in under a minute.
