@@ -1,4 +1,4 @@
-// The Blushgrove in the real window (decision 0137), to be looked at: each of its places by day, of an evening with every lantern lit, and once the old cherry is awake. build/shots/grove/, a picture each.
+// The Blushgrove in the real window (decision 0137), to be looked at: each of its places by day, of an evening with every lantern lit, and once the old cherry is awake. build/shots/blushgrove/window/, a picture each.
 
 using Engine.Graphics;
 using Engine.Testing;
@@ -25,7 +25,7 @@ public static class GroveViewTests
     {
         var art = new ArtLibrary();
         var h = new Hands(NewGame.Start(1), art);
-        using var window = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "grove", "window"));
+        using var window = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "blushgrove", "window"));
         h.Say("/go blushgrove").For(1.5);
         GameSession session = h.Session;
         session.Spawning.Quiet = true;

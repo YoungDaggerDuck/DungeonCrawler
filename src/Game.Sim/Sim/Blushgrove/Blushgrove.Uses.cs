@@ -50,7 +50,7 @@ public sealed partial class Blushgrove
             (double mx, double my) = ManAt(st);
             look.Offer(GroveSpot.Man, 0, mx, my, 18, 36, st.Man == GroveSeat.Counter ? 48 : 32); // over the counter
         }
-        if (st.Tea == 2) look.Offer(GroveSpot.Cup, 0, ox + BlushgrovePlan.Cup.X, oy + BlushgrovePlan.Cup.Y - 4, 12, 14, 30);
+        if (st.Tea == 2) look.Offer(GroveSpot.Cup, 0, ox + BlushgrovePlan.Cup.X, oy + BlushgrovePlan.Cup.Y - 4, 12, 14, 42); // over the counter too
         for (int k = 0; k < BlushgrovePlan.Bells.Length; k++) At(st, ref look, GroveSpot.Bell, k, BlushgrovePlan.Bells[k], 26, 46, 23);
         if (Object(st, BlushgrovePlan.Chest) == Tiles.GroveChest) At(st, ref look, GroveSpot.Chest, 0, BlushgrovePlan.Chest, 26, 24, 27);
         if (st.Flame || !AllLit(st)) At(st, ref look, GroveSpot.Hearth, 0, BlushgrovePlan.Hearth, 38, 50, 32);
@@ -72,7 +72,7 @@ public sealed partial class Blushgrove
             look.Offer(GroveSpot.Tree, 0, tx, ty, 62, 90, 46);
         }
         if (st.Flame) return;
-        look.Offer(GroveSpot.Cushion, 0, ox + BlushgrovePlan.Cushion.X, oy + BlushgrovePlan.Cushion.Y, 22, 14, 21);
+        look.Offer(GroveSpot.Cushion, 0, ox + BlushgrovePlan.Cushion.X, oy + BlushgrovePlan.Cushion.Y, 22, 14, 25);
         int px = Num.FloorToInt(look.PX / TS), py = Num.FloorToInt(look.PY / TS);
         for (int j = -2; j <= 2; j++)
             for (int i = -2; i <= 2; i++)

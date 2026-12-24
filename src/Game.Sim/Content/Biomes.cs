@@ -104,7 +104,7 @@ public static class Biomes
         },
         new()
         {
-            Name = "grove", Title = "Blushgrove", Zone = "", Song = "daylight",
+            Name = "grove", Title = "Petalwood", Zone = "", Song = "daylight",
             Felt = new() { Counts = [("sky-petalfall", 1)], AtLeast = 3, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-petalfall"] },
         },
         new()
@@ -161,7 +161,7 @@ public static class Biomes
         new()
         {
             Name = "blushgrove", Title = "Blushgrove", Zone = "", Song = "blushgrove",
-            Felt = new() { Counts = [("grove-grass", 1), ("grove-dark-grass", 1), ("grove-room", 1), ("grove-bridge", 1)], AtLeast = 6, Rank = 7, Over = FeltOver.Near, Reach = 8, Underfoot = ["grove-grass", "grove-dark-grass", "grove-room", "grove-bridge", "grove-step"] },
+            Felt = new() { Counts = [("grove-grass", 1), ("grove-dark-grass", 1), ("grove-room", 1), ("grove-bridge", 1)], AtLeast = 6, Rank = 7, Over = FeltOver.Near, Reach = 8, Underfoot = ["grove-grass", "grove-dark-grass", "grove-room", "grove-bridge", "grove-step", "grove-spring"] },
         },
         // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
         new()

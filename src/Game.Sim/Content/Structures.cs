@@ -274,7 +274,7 @@ public static partial class Structures
         // A grove of blossom trees under the sky: grass round it, then sky grass with flowers, then fallen petals under trees.
         new()
         {
-            Name = "grove", Title = "Blushgrove", Form = StructureForm.Ringed,
+            Name = "grove", Title = "Petalwood", Form = StructureForm.Ringed,
             Sites = [new() { Biome = "mossdeep", OneIn = 5 }],
             Legend =
             [

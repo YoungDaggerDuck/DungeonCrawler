@@ -165,7 +165,8 @@ public sealed partial class Scene(ArtLibrary art)
             bool onTop = world.IsWall(x, y) && !TerrainPainter.IsFaced(world, x, y);
             Marks.Add(new Mark { Picture = art.Cracks(left > 0.66 ? 1 : left > 0.33 ? 2 : 3), X = x * World.TS, Y = y * World.TS - (onTop ? Look.TopRise : 0), Strength = 1 });
         }
-        if (showTarget && showPlayer && player.Target is { } target)
+        // (In the Blushgrove only round what can be taken with what is held: nearly nothing there can.)
+        if (showTarget && showPlayer && player.Target is { } target && (!session.Blushgrove.Here || Items.Of(player.Bag[player.Slot].Item).Places.Length > 0 || session.Digging.TargetAt(target.X, target.Y) != null))
         {
             bool wall = world.IsWall(target.X, target.Y);
             int high = !wall ? Look.TS : TerrainPainter.IsFaced(world, target.X, target.Y) ? Look.BlockHigh : Look.TS;

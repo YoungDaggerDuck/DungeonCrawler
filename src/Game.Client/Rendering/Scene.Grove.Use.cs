@@ -23,12 +23,18 @@ public sealed partial class Scene
     GroveUse chosenLast;
     double stepsAt;
 
+    // What was last used, and when: the key stays away from it for a moment, so as not to be in the way of what comes of it.
+    GroveUse usedLast;
+    double usedSince = -99;
+    const double KeyWaits = 2.4;
+
     void AttachGrove(GameSession session)
     {
         session.Blushgrove.Told += (moment, number, x, y) =>
         {
             double now = session.Clock;
             Dust dust = Temple.Dust;
+            if (moment is not (GroveMoment.WindRings or GroveMoment.KoiLeaps or GroveMoment.Pours or GroveMoment.CupReady or GroveMoment.Mends or GroveMoment.ManGoes) && chosenLast.Spot != GroveSpot.None) (usedLast, usedSince) = (chosenLast, now);
             switch (moment)
             {
                 case GroveMoment.Thinks: (thought, thinksSince) = ((GroveThought)number, now); break;
@@ -89,7 +95,8 @@ public sealed partial class Scene
         // What E would use: a line of light round it, that breathes, and the key over it.
         GroveUse use = session.Blushgrove.Chosen;
         if (use.Spot != chosenLast.Spot || use.Index != chosenLast.Index) (chosenLast, chosenSince) = (use, t);
-        if (use.Spot != GroveSpot.None && session.Giving.Now == null)
+        if (use.Spot == usedLast.Spot && use.Index == usedLast.Index && t - usedSince is >= 0 and < KeyWaits) chosenSince = t;
+        else if (use.Spot != GroveSpot.None && session.Giving.Now == null)
         {
             double shown = Math.Clamp((t - chosenSince) / 0.14, 0, 1);
             (double keyX, double keyY) = Shape(session, st, use, shown * (0.72 + 0.22 * Math.Sin(t * 5)));

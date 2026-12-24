@@ -130,6 +130,8 @@ public sealed partial class Blushgrove
             foreach ((int dx, int dy) in Sides)
             {
                 (int nx, int ny) = (x + dx, y + dy);
+                // It never sits behind what it goes to, where nobody would see it.
+                if ((x, y) == goal && dy < 0) continue;
                 if (nx < 0 || ny < 0 || nx >= BlushgrovePlan.Wide || ny >= BlushgrovePlan.High || far[ny * BlushgrovePlan.Wide + nx] >= 0) continue;
                 (int wx, int wy) = (st.X + nx, st.Y + ny);
                 if (s.World.IsWall(wx, wy) || Tiles.NoFooting(s.World.GetTile(TileLayer.Ground, wx, wy)) || Tiles.Of(s.World.GetTile(TileLayer.Object, wx, wy)).Blocks) continue;

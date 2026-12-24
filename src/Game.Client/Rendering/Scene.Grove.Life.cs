@@ -50,6 +50,8 @@ public sealed partial class Scene
         (double mx, double my) = Blushgrove.ManAt(st);
         (mx, my) = (mx - groveLeft, my - groveTop);
         bool walks = Blushgrove.ManWalks(st);
+        if (walks) (mx, my) = Aside(0, mx, my);
+        else goers[0] = new Goer(mx, my, 0, 0, 0);
         (Reel man, double line) = walks || st.Man == GroveSeat.Gate ? (own.ManWalks, my) : st.Man switch { GroveSeat.Chair => (own.ManSits, my + 2), GroveSeat.Table => (own.ManOnMat, my + 7), _ => (st.Tea == 1 ? own.ManPours : own.ManStands, my) };
         // On his way he goes a little up and down, a step at a time.
         double step = walks ? Math.Abs(Math.Sin(st.ManGone * 0.27)) * 1.6 : 0;
@@ -64,11 +66,13 @@ public sealed partial class Scene
         if (lag > 70) hazelGone = Math.Clamp(hazelGone + (party ? 36 : -36) * grovePassed, 0, HazelLong);
         if (lag > 104) catGone = Math.Clamp(catGone + (party ? 42 : -42) * grovePassed, 0, CatLong);
         (double gx, double gy, _) = On(HazelWay, hazelGone);
+        if (hazelGone != hazelWas) (gx, gy) = Aside(1, gx, gy);
         double breath = groveNow % 3.4;
         Put(own.Hazel, breath < 0.17 ? 1 : breath is > 1.2 and < 2.4 ? 2 : 0, gx, gy - (hazelGone != hazelWas ? Math.Round(Math.Abs(Math.Sin(hazelGone * 0.24)) * 1.6) : 0), hazelGone >= HazelLong ? gy + 6 : gy);
         (double kx, double ky, bool west) = On(CatWay, catGone);
         if (catGone != catWas)
         {
+            (kx, ky) = Aside(2, kx, ky);
             Picture cat = own.CatWalks[(int)(groveNow * 6) % 2];
             // Drawn as it goes west.
             bool turned = west == (catGone < catWas);
@@ -86,6 +90,24 @@ public sealed partial class Scene
         }
 
         AddFox(st);
+    }
+
+    // Each of the three on their way: where they were on it last, which way they go, and how far beside it they walk just now.
+    record struct Goer(double X, double Y, double DX, double DY, double Off);
+    readonly Goer[] goers = new Goer[3];
+
+    // Whoever is on their way goes round the player, not through them: a little beside their way while the player stands on it.
+    (double X, double Y) Aside(int who, double x, double y)
+    {
+        ref Goer g = ref goers[who];
+        double dx = x - g.X, dy = y - g.Y, l = Math.Sqrt(dx * dx + dy * dy);
+        if (l > 24) g = new Goer(x, y, 0, 0, 0);
+        else if (l > 1e-6) (g.DX, g.DY) = (g.DX + (dx / l - g.DX) * 0.2, g.DY + (dy / l - g.DY) * 0.2);
+        (g.X, g.Y) = (x, y);
+        double px = PlayerX - groveLeft - x, py = PlayerY - groveTop - y, along = px * g.DX + py * g.DY, across = py * g.DX - px * g.DY;
+        double room = Math.Max(0, 15 - Math.Abs(across)) * Smooth(1 - Math.Abs(along) / 27);
+        g.Off += ((across >= 0 ? -room : room) - g.Off) * Math.Min(1, grovePassed * 9);
+        return (x - g.DY * g.Off, y + g.DX * g.Off);
     }
 
     // The old man as he was drawn: for the line of light round him.
