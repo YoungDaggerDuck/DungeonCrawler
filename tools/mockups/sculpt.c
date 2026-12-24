@@ -106,11 +106,11 @@ static float all_(const Round *R, int n, V p, int *who, float *along)
 // w by h pixels, s by s looks to each; the foot of the figure at column ox (its middle) and row oy. out: hit, round, x, y, z, nx, ny, nz, open, sun, along.
 void look(const Round *R, int n, int w, int h, int s, float ox, float oy, float deep, const float *sun, float *out)
 {
-    float nrm = 1.0f / sqrtf(1 + deep * deep); V d = {0, -nrm, -deep * nrm}, L = {sun[0], sun[1], sun[2]}; bounds(R, n); float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int g = 0; g < groups; g++) { float r = ball[g].r * 1.1f + 0.5f, m = deep * ball[g].y - ball[g].z, e = r * sqrtf(1 + deep * deep); x0 = fminf(x0, ball[g].x - r); x1 = fmaxf(x1, ball[g].x + r); y0 = fminf(y0, m - e); y1 = fmaxf(y1, m + e); }
+    float nrm = 1.0f / sqrtf(1 + deep * deep); V d = {0, -nrm, -deep * nrm}, L = {sun[0], sun[1], sun[2]}; bounds(R, n); float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f, top = 58; for (int g = 0; g < groups; g++) { float r = ball[g].r * 1.1f + 0.5f, m = deep * ball[g].y - ball[g].z, e = r * sqrtf(1 + deep * deep); x0 = fminf(x0, ball[g].x - r); x1 = fmaxf(x1, ball[g].x + r); y0 = fminf(y0, m - e); y1 = fmaxf(y1, m + e); top = fmaxf(top, ball[g].z + ball[g].r + 1); }
     for (int j = 0; j < h * s; j++) for (int i = 0; i < w * s; i++)
     {
-        float *o = out + 11 * (j * w * s + i), X = (i + 0.5f) / s - ox, S = (j + 0.5f) / s - oy, z0 = 58; V p = {X, (S + z0) / deep, z0}; o[0] = 0; if (X < x0 || X > x1 || S < y0 || S > y1) continue; float t = 0; int hit = 0;
-        for (int m = 0; m < 110; m++)
+        float *o = out + 11 * (j * w * s + i), X = (i + 0.5f) / s - ox, S = (j + 0.5f) / s - oy, z0 = top; V p = {X, (S + z0) / deep, z0}; o[0] = 0; if (X < x0 || X > x1 || S < y0 || S > y1) continue; float t = 0; int hit = 0;
+        for (int m = 0; m < 160; m++)
         {
             V q = {p.x, p.y + d.y * t, p.z + d.z * t}; if (q.z < -0.6f) break;
             float e = all_(R, n, q, 0, 0); if (e < 0.02f) { hit = 1; p = q; break; } t += fmaxf(e * 0.85f, 0.02f);

@@ -33,10 +33,13 @@ def unit(v): return v / (np.linalg.norm(v) + 1e-9)
 def swung(p, a, deg): """A place swung about the line through another from side to side, as an arm is."""; c, d = math.cos(math.radians(deg)), math.sin(math.radians(deg)); q = p - a; return a + np.array([q[0], q[1] * c - q[2] * d, q[1] * d + q[2] * c])
 
 
+ZOOM = 1.0                                                                                                         # how large they are made: larger for a portrait (little_faces.py)
+
+
 class One:
     """Somebody from one side: their body's frame, their head's, turned up a little to whoever looks down on them, and the frame of what hangs from it; and what is set by hand on their face. gait: how long their step is, how high the foot, how far they bob and roll with it, and how their arms swing."""
     def __init__(self, way="front", head=(0, 2.0, 18.0), size=1.0, big=1.0, nod=-20.0, roll=0.0, look=0.0, pose=None, gait=(2.6, 2.0, 0.9, 4.0, 24.0)):
-        p = self.pose = pose or STAND; a, b = TURN[way]; b += (look + p.look) * (-1 if way == "back" else 1); self.way, self.s, self.size, self.gait, self.yaw = way, Sculpt(), size, gait, a; back = way == "back"; sway, up = p.roll, p.lift
+        size *= ZOOM; p = self.pose = pose or STAND; a, b = TURN[way]; b += (look + p.look) * (-1 if way == "back" else 1); self.way, self.s, self.size, self.gait, self.yaw = way, Sculpt(), size, gait, a; back = way == "back"; sway, up = p.roll, p.lift
         if p.step is not None: f = 2 * math.pi * p.step; sway += gait[3] * math.sin(f); up += gait[2] * abs(math.sin(f))
         self.body = Frame(at=(0, 0, up * size), axes=turn(0, p.lean, sway) @ turn(a), big=size); at = self.body((head[0], head[1], head[2] - p.low)); self.over = np.array(head, float); self.k = big
         self.head = Frame(at=at, axes=turn(0, 0, sway * 0.35) @ tilt((4.0 if back else nod) + p.nod) @ turn(b, 0, roll + p.tip), big=size * big); self.neck = Frame(at=at, axes=turn(0, 0, sway * 0.35) @ tilt(0 if back else (nod + p.nod) * 0.5) @ turn(b), big=size * big); self.marks, self.moved, self.bends, self.palms, self.arms = [], {-1: np.zeros(3), 1: np.zeros(3)}, {m: (np.zeros(3), np.eye(3)) for m in (-1, 1)}, {}, {}
@@ -102,12 +105,12 @@ class One:
     def at(self, frame, p, colour): self.marks.append(("at", frame(p), None, None, colour, None, None))                                # one pixel at a place, if nothing is before it
 
     def draw(self, dress, **k):
-        self.hold(); im, far = seen(self.s, dict(dress, _mug=BRASS if False else WOOD, _foam=WHITE, _gold=BRASS), **k)
+        self.hold(); im, far = seen(self.s, dict(dress, _mug=WOOD, _foam=WHITE, _gold=BRASS), **k); FOOT, MID = (k["canvas"][2], k["canvas"][3]) if k.get("canvas") else (S.FOOT, S.W // 2)
         for kind, x, z, r, iris, lash, light in self.marks:
             if lash is not None and self.pose.eyes: kind = self.pose.eyes if kind not in ("glow", "glower", "coals") else "gone"
             if kind in ("mouth", "smile", "grin") and lash is None and self.pose.mouth: kind = self.pose.mouth
             if kind == "at":
-                row, col = place(x); k = (row + FOOT, col + W // 2)
+                row, col = place(x); k = (row + FOOT, col + MID)
                 if (row, col) in im and x[1] + x[2] * DEEP > far[k] - 1.6: im[(row, col)] = hx(iris)
                 continue
             if lash is None:
@@ -353,6 +356,49 @@ def stranger(way="front", pose=None, up=0.0, mug=True):
     seen_ = dict(front=(-1, 1), side=(-1,), west=(1,), back=())[way]
     if o.pose.eyes != "shut": [o.at(h_, (x * a, 6.0, z), c) for x in seen_ for a, z, c in ((2.8, 1.3, "#fff0a8"), (1.9, 1.3, "#ffb63e"), (2.8, 0.2, "#e07a2c"))]; o.lit = [h_((x * 2.6, 6.4, 1.0)) for x in seen_]
     return o, dict(cloak=GLOOM, feather=RAVENS, bone=ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"), dark=ramp("1c1630 1e1834 221b3a 262042 2b254a 302a52 36305a"), pale=ramp("4e4a6c 6e6c8c 918fac b2b1c8 cfcfdd e6e6ee fafafc"), horn=ramp("2c2030 432e38 60443f 825f49 a88458 ccab78 ead2a4"))
+
+
+def raven(way="front", flap=0.0, eyes=False, big=1.0, at=0.0):
+    """One of the ravens he comes apart into. flap: its wings, from 1 (up) to -1 (down); eyes: this is the one that is him; at: how far it leans into a turn."""
+    o = One(way, (0, 4.6, 3.6), size=0.62 * big, big=0.62, nod=0, roll=at); s, b, h_, n_ = o.s, o.body, o.head, o.neck; o.body = b
+    s.group(b, 1.4); s.egg((0, 0, 1.0), (3.0, 6.2, 2.8), "feather", tone=0.1).limb((0, 3.0, 2.0, 2.2), (0, 6.6, 3.4, 2.2), "feather", tone=0.3); s.bent((0, -4.0, 0.6, 1.8), (0, -8.0, 0.0, 2.2), (0, -11.6, -0.4, 1.5), "feather", tone=-0.4)
+    s.group(b, 0.3); s.bent((0, 8.2, 3.6, 1.1), (0, 10.6, 3.2, 0.8), (0, 12.2, 2.0, 0.25), "bone")
+    for x in (-1, 1):
+        A = np.array((x * 1.6, 1.4, 2.0)); W_ = np.array((x * 7.4, 3.4, 2.0 + 6.4 * flap)); F_ = np.array((x * 12.4, 1.6, 2.0 + 8.6 * flap - 1.6 * abs(flap))); s.group(b, 0.3)
+        for k in range(9): v = k / 8; p0 = A + (W_ - A) * v / 0.5 if v < 0.5 else W_ + (F_ - W_) * (v - 0.5) / 0.5; l = 6.4 + 2.4 * v; t = math.radians(10 + 62 * max(0, v - 0.35)); d = np.array((x * math.sin(t), -math.cos(t), -0.1 * flap)); p2 = p0 + d * l; s.bent((*p0, 1.5), (*(p0 + d * l * 0.55), 1.3), (*p2, 0.35), "feather", tone=-0.5 + (0.5 if k % 2 else 0.0))
+        s.group(b, 0.8); s.bent((*A, 1.7), (*((A + W_) / 2 + np.array((0, 0.6, 0.4))), 1.4), (*W_, 1.2), "feather", tone=0.8).limb((*W_, 1.2), (*F_, 0.5), "feather", tone=1.0)
+    if eyes: [o.at(b, (x * 1.5, 7.0, 4.6), "#ffc84e") for x in dict(front=(-1, 1), side=(-1,), west=(1,), back=())[way]]; o.lit = [b((x * 1.5, 7.2, 4.6)) for x in dict(front=(-1, 1), side=(-1,), west=(1,), back=())[way]]; o.glows = 0.14
+    return o, dict(feather=RAVENS, bone=ramp("4a4258 6a6078 938a98 b8b0b2 d6d0c4 ebe5d6 f8f4e8"))
+
+
+def risen(way="front", pose=None, spread=1.0, flap=0.0, reach=0.0, high=0.0):
+    """
+    The Stranger once the chair before him has been taken: up from his table and twice as tall. His sleeves are wings; the hood has fallen back from the skull, and he does not quite touch the floor. spread: how far his wings are out (0: about him, as a cloak);
+    flap: how far up they are; reach: how far they are thrown forward; high: how far he is off the floor.
+    """
+    u = high; o = One(way, (0, 5.6, 33.0 + u), pose=pose, size=0.92, big=1.14, nod=-8); s, b, h_, n_ = o.s, o.body, o.head, o.neck; o.glows = 0.16; e = spread
+    # a long cloak that ends in rags, clear of the floor
+    folds = lambda p, n, a: -1.1 * np.clip((24 + u - p[:, 2]) / 20, 0, 1) * (np.sin(np.arctan2(p[:, 0], p[:, 1]) * 8 + 0.18 * p[:, 2]) > 0.25)
+    s.group(b, 3.4); s.turned((0, 0, 0), [(3.0 + u, 9.0), (6.0 + u, 8.6), (12.0 + u, 7.0), (19.0 + u, 6.4), (25.0 + u, 7.8), (30.0 + u, 5.4)], "cloak", tone=-0.2, tex=folds)
+    for k in range(9): a = math.radians(40 * k + 12); l = 2.6 + 2.2 * ((k * 4) % 3) / 2; s.bent((7.6 * math.sin(a), 7.0 * math.cos(a), 6.0 + u, 2.5), (9.0 * math.sin(a), 8.2 * math.cos(a), 3.4 + u, 1.9), (10.6 * math.sin(a + 0.16), 9.4 * math.cos(a + 0.16), 4.0 + u - l, 0.3), "cloak", tone=-0.3 - 0.5 * (k % 2), k=1.2)
+    # the wings: his arms, out of his shoulders in one line; long feathers fan from the wrist, shorter ones hang from the arm, small ones cover the bone
+    for x in (-1, 1):
+        A = np.array((x * 4.2, 0.2, 27.0 + u)); W_ = np.array((x * (9.6 + 7.4 * e), 7.0 * reach + 3.4 * (1 - e), 20.0 + 16.0 * e + 7.0 * flap + u)); F_ = W_ + np.array((x * (-4.2 + 12.6 * e), 3.0 * reach + 4.4 * (1 - e), -5.6 * (1 - e) + 0.6 * e + 2.6 * flap)); down = lambda t: np.array((x * math.sin(t), 0.16 * reach, -math.cos(t)))
+        s.group(b, 0.3); n = 8
+        for k in range(n):                                                                                         # the long ones, from the wrist outward, their ends apart like fingers
+            v = k / (n - 1); t = math.radians(4 + (10 + 72 * v) * e + 26 * flap * v); l = (13.0 + 5.4 * math.sin(math.pi * (0.35 + 0.5 * v))) * (0.82 + 0.18 * e); p0 = W_ + (F_ - W_) * v; d = down(t); p1, p2 = p0 + d * l * 0.55, p0 + d * l + np.array((x * 1.2 * v * e, 0, 1.0 * v * e)); s.bent((*p0, 1.9), (p1[0], p1[1] - 0.4, p1[2], 1.75), (p2[0], p2[1] - 0.6, p2[2], 0.35), "feather", tone=-0.7 + (0.55 if k % 2 else 0.0) + 0.5 * v)
+        for k in range(6):                                                                                         # those along the arm
+            v = (k + 0.4) / 6; t = math.radians(2 + 12 * v * e); l = 9.6 + 2.6 * v; p0 = A + (W_ - A) * v; d = down(t); p1, p2 = p0 + d * l * 0.55, p0 + d * l; s.bent((*p0, 2.0), (p1[0], p1[1] - 0.2, p1[2], 1.9), (p2[0], p2[1] - 0.4, p2[2], 0.6), "feather", tone=-0.6 + (0.5 if k % 2 else 0.0))
+        for k in range(10):                                                                                        # a row over the roots of both
+            v = (k + 0.5) / 10; p0 = A + (W_ - A) * v / 0.62 if v < 0.62 else W_ + (F_ - W_) * (v - 0.62) / 0.38; t = math.radians(4 + (8 if v < 0.62 else 12 + 60 * (v - 0.62) / 0.38) * e); d = down(t); p2 = p0 + d * (6.0 + 1.4 * (k % 2)); s.limb((p0[0], p0[1] + 1.3, p0[2], 1.7), (p2[0], p2[1] + 0.9, p2[2], 0.9), "feather", tone=0.7 + (0.45 if k % 2 else 0.0))
+        s.group(b, 2.6); s.bent((*A, 3.6), (*((A + W_) / 2 + np.array((0, 1.0, 1.4))), 2.6), (*W_, 2.0), "feather", tone=1.3).limb((*W_, 2.0), (*F_, 0.9), "feather", tone=1.6)
+    # a ruff of feathers, the hood behind the skull
+    s.group(b, 0.35); [s.egg((r * math.sin(math.radians(a + q)), 0.4 + (r - 0.6) * math.cos(math.radians(a + q)), z + u), (1.8, 0.9, l), "feather", tone=(0.8 if k % 2 else 0.0) + t_, yaw=a + q, pitch=-24) for r, z, l, q, t_ in ((8.6, 25.0, 3.6, 11, -0.4), (7.6, 28.4, 3.4, 0, 0.3)) for k, a in enumerate(range(-156, 157, 24))]
+    s.group(h_, 1.8); s.egg((0, -2.6, 0.6), (7.2, 6.2, 7.2), "cloak", tone=-0.4).egg((0, 5.0, 0.2), (6.2, 5.6, 6.8), "cloak", op=CUT, k=0.8)
+    s.group(h_, 1.4); s.egg((0, 1.2, 1.4), (5.7, 5.6, 5.5), "bone").bent((0, 5.6, -0.4, 3.1), (0, 10.4, -1.2, 2.2), (0, 14.2, -6.6, 0.4), "bone", tone=0.4); [s.egg((x * 2.9, 6.2, 1.2), (2.1, 2.3, 2.0), "bone", op=CUT, k=0.4) for x in (-1, 1)]; s.group(h_, 0.2); [s.egg((x * 2.9, 4.4, 1.2), (2.1, 1.4, 2.0), "dark") for x in (-1, 1)]
+    s.group(h_, 0.3); [s.bent((x * 1.7, -1.6, 5.2 - 0.6 * abs(x), 1.5), (x * 3.0, -5.6, 7.2 - 0.9 * abs(x), 1.5), (x * 4.6, -11.0, 7.4 - 1.5 * abs(x), 0.4), "feather", tone=0.3 - 0.6 * (k % 2)) for k, x in enumerate((-1.6, 1.6, -0.8, 0.8, 0.0))]
+    seen_ = dict(front=(-1, 1), side=(-1,), west=(1,), back=())[way]; [o.at(h_, (x * a, 6.2, z), c) for x in seen_ for a, z, c in ((3.1, 1.8, "#fff6c0"), (2.2, 1.8, "#ffc84e"), (3.1, 0.8, "#ffb040"), (2.2, 0.8, "#e07a2c"))]; o.lit = [h_((x * 2.8, 6.4, 1.2)) for x in seen_]
+    return o, dict(cloak=GLOOM, feather=RAVENS, bone=ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"), dark=ramp("1c1630 1e1834 221b3a 262042 2b254a 302a52 36305a"), pale=ramp("6e6c8c 918fac b2b1c8 cfcfdd e6e6ee f4f4f8 fafafc"))
 
 
 def tilde(way="front", pose=None):
@@ -992,26 +1038,33 @@ def wings(t=0.0, wide=37, high=31):
 HALL = [                                                                                                          # who is where in the hall of an evening: (who, from which side, column, row of the feet, the row something hides them from, what they are doing)
     ("holger", "front", 432, 124, 114, dict(hands={-1: ("chest", (1.0, 0.6, 7.0)), 1: ("chest", (-1.6, 1.6, 8.4))}, holds={-1: "mug", 1: "cloth"})), ("birger", "side", 397, 167, None, {}), ("ulf", "back", 452, 166, None, dict(hands={1: "up"}, holds={1: "mug"})), ("hjalmar", "front", 412, 188, 181, dict(hands={-1: ("table", (0, 0, 5.0))}, holds={-1: "mug"})), ("signe", "front", 434, 188, 181, dict(hands={-1: "mouth"}, holds={-1: "mug"}, eyes="shut")), ("viggo", "front", 455, 188, 181, dict(hands={-1: "wave"}, mouth="open")),
     ("liv", "side", 490, 200, None, {}), ("gudrun", "side", 516, 236, None, dict(own=True, beat=0.2)), ("knud", "west", 566, 236, None, {}), ("frode", "side", 524, 183, 174, dict(sit=True)), ("agnete", "west", 575, 184, 174, {}), ("tilde", "side", 545, 262, None, dict(step=0.1, beat=0.1)), ("explorer", "back", 512, 290, None, dict(step=0.3, beat=0.3)), ("ebbe", "front", 570, 299, None, dict(own=True, beat=0.2)), ("rosa", "front", 594, 268, None, dict(roll=5)), ("osvald", "side", 482, 160, None, {}),
-    ("asta", "front", 621, 207, 197, {}), ("odd", "side", 598, 218, None, {}), ("stranger", "front", 428, 266, None, {})]
+    ("asta", "front", 621, 207, 197, {}), ("odd", "side", 598, 218, None, {}), ("stranger", "front", 340, 279, None, {})]
 
 
-def hall(path, who=HALL, box=(378, 82, 636, 312), k=7, shadow=0.55):
-    """The hall by evening, the game's own picture of it, with people in it, each in the light of the place; and one at a table of his own."""
+def peopled(who, shadow=0.55, picture="evening", dim=1.0, made=None):
+    """The whole place, the game's own picture of it, with people in it, each in the light of where they are; and one at a table of his own. As numbers. made: pictures of people already drawn, by their line of the list."""
     from PIL import Image, ImageFilter
-    src = Image.open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "build", "shots", "tavern", "whole", "evening.png")).convert("RGB"); still = np.asarray(src, float); im = still.copy(); soft = np.asarray(src.filter(ImageFilter.GaussianBlur(16)), float); level = np.clip(soft.mean(-1) / 66.0, 0.62, 1.06)
+    src = Image.open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "build", "shots", "tavern", "whole", picture + ".png")).convert("RGB"); im = np.asarray(src, float).copy(); soft = np.asarray(src.filter(ImageFilter.GaussianBlur(16)), float); level = np.clip(soft.mean(-1) / 66.0, 0.62, 1.06)
     for name, way, x, y, hid, doing in sorted(who, key=lambda q: q[3]):
-        o, dress = PEOPLE[name](way, pose=Pose(**doing)); f, over = parted(o, dress) if name == "stranger" else (o.draw(dress), {}); low = [c for r, c in f if r > -9 and abs(c) < 13]; mid, wide = (max(low) + min(low)) / 2, max(low) - min(low) + 1; l = level[min(y, 831), x]; warm = np.array((1.02, 0.96, 0.88))
-        if name == "stranger":
-            l, warm = 0.94, np.array((1.0, 1.0, 1.0)); board = lambda r, c: 416 <= c <= 440 and 256 <= r <= 290
-            for (r, c), d in wings().items(): im[y - 5 + r, x + c] *= 1 - shadow * d * (1 if not board(y - 5 + r, x + c) else 0)
+        kw = dict(doing); coat = {k: kw.pop(k) for k in ("up", "mug") if k in kw}; o, dress = PEOPLE[name](way, pose=Pose(**kw), **coat); alone = name == "stranger" and not coat; f, over = parted(o, dress) if alone else (o.draw(dress), {}); low = [c for r, c in f if r > -9 and abs(c) < 13]; mid, wide = ((max(low) + min(low)) / 2, max(low) - min(low) + 1) if low else (0, 1); l = level[min(y, 831), x] * dim; warm = np.array((1.02, 0.96, 0.88)); board = lambda r, c: alone and 328 <= c <= 352 and 270 <= r <= 304
+        if alone:
+            l, warm = 0.94, np.array((1.0, 1.0, 1.0))
+            for (r, c), d in wings(wide=25).items():
+                if 320 <= x + c < 368 and not board(y - 5 + r, x + c): im[y - 5 + r, x + c] *= 1 - shadow * d
         if hid is None:
             for r in range(-4, 4):
                 for c in range(-22, 23):
-                    if ((c - mid - 1.5) / (wide / 2 + 0.8)) ** 2 + ((r + 0.4) / 2.9) ** 2 <= 1 and not (name == "stranger" and board(y + r, x + c)): im[y + r, x + c] *= 0.60
+                    if ((c - mid - 1.5) / (wide / 2 + 0.8)) ** 2 + ((r + 0.4) / 2.9) ** 2 <= 1 and not board(y + r, x + c): im[y + r, x + c] *= 0.60
         for (r, c), t in f.items():
-            if (hid is None or y + r < hid) and not (name == "stranger" and board(y + r, x + c)): im[y + r, x + c] = np.array(t) * l * warm
+            if (hid is None or y + r < hid) and not board(y + r, x + c): im[y + r, x + c] = np.array(t) * l * warm
         for (r, c), t in over.items(): im[y + r, x + c] = np.array(t) * l * warm
-    a, b, c, d = box; out = np.clip(im[b:d, a:c], 0, 255).astype(np.uint8); Image.fromarray(out).resize(((c - a) * k, (d - b) * k), 0).save(path)
+    return im
+
+
+def hall(path, who=HALL, box=(312, 82, 636, 312), k=6):
+    """The hall by evening, full of people."""
+    from PIL import Image
+    a, b, c, d = box; Image.fromarray(np.clip(peopled(who)[b:d, a:c], 0, 255).astype(np.uint8)).resize(((c - a) * k, (d - b) * k), 0).save(path)
 
 
 NAMES = dict(holger="Holger", liv="Liv", ulf="Ulf", gudrun="Gudrun", knud="Knud", villads="Villads", ebbe="Ebbe", rosa="Rosa", tilde="Tilde", rune="Rune", signe="Signe", mikkel="Mikkel", birger="Birger", agnete="Agnete", magnus="Magnus", nils="Nils", dagny="Dagny",

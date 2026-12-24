@@ -341,7 +341,7 @@ static class TavernDrawings
         "....ca..................................................ca....",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f906342 gaa7a43 hc89855 ie2b871 jf8db9b", "");
 
-    public static readonly Drawing LonelyTable12 = new(7, 30,
+    public static readonly Drawing LonelyTable12 = new(-1, 16,
     [
         "eeeeeeeeeeeeeeeeeeeeeb",
         "eddddddddddddddddddddb",
@@ -369,7 +369,7 @@ static class TavernDrawings
         ".ba................ba.",
     ], "a35262e b48302f c5e3e38 d775043 e926852 fa48a86 gad8567 hc5ac9c icca987 jdec9b2 kf0fcff lfbf1dc", "");
 
-    public static readonly Drawing Chair13 = new(3, 23,
+    public static readonly Drawing Chair13 = new(11, 26,
     [
         "fffffffffffffe",
         "ffffffffffffff",
@@ -393,7 +393,42 @@ static class TavernDrawings
         ".ba........ba.",
     ], "a3a2523 b714a35 c906342 dae7f52 eca9c68 fe6c18c", "");
 
-    public static readonly Drawing ChairBack14 = new(6, 40,
+    public static readonly Drawing Cage14 = new(5, 38,
+    [
+        ".....hh.....",
+        "....h..g....",
+        ".....gg.....",
+        "...hhggff...",
+        "..hg.g.f.d..",
+        ".h.g.g.f.fd.",
+        "hh.g.g.f.f.d",
+        "hhgggggffffd",
+        "h..g.g.f...d",
+        "h..g.g.f.hhd",
+        "h..g.g.fh..d",
+        "h..g.gefh..d",
+        "h..g.ebfh..d",
+        "h..gebaf.hhd",
+        "hhggggggfffd",
+        ".hgggffffdd.",
+        "..fffddddd..",
+        ".....gd.....",
+        ".....gd.....",
+        ".....gd.....",
+        ".....gd.....",
+        ".....gd.....",
+        ".....gd.....",
+        ".....gd.....",
+        ".....gd.....",
+        ".....gd.....",
+        "....hgfd....",
+        "...hgffdd...",
+        "..hgfffddd..",
+        ".ggfffddddc.",
+        "..cccccccc..",
+    ], "a232544 b39436c c3a2430 d5c3a34 e5c769a f8a5e34 gb98a3e he2b956", "");
+
+    public static readonly Drawing ChairBack15 = new(6, 40,
     [
         ".jhf...............",
         "jjhfd..............",
@@ -427,7 +462,7 @@ static class TavernDrawings
         ".ddbbbbbbbbbbbbbba.",
     ], "a4a1a2c b6e2131 c8a5325 d9a2f37 eb6752b fc34540 gd99c3b hdf6651 if1c057 jf39070 kfcdd87", "");
 
-    public static readonly Drawing ChairArm15 = new(-11, 2,
+    public static readonly Drawing ChairArm16 = new(-11, 2,
     [
         ".iihhhhhhhhhhhhhe..",
         "jiiiiiiiiiiiihhfiif",
@@ -444,7 +479,7 @@ static class TavernDrawings
         "ba..............ba.",
     ], "a35262e b5e3e38 c6e2131 d775043 e9a2f37 fc34540 gcca987 hdf6651 if39070 jffc49e", "");
 
-    public static readonly Drawing DiceTable16 = new(14, 24,
+    public static readonly Drawing DiceTable17 = new(14, 24,
     [
         "..........yy............",
         "..........yy............",
@@ -478,7 +513,7 @@ static class TavernDrawings
         "...........ca...........",
     ], "a3a2523 b452a24 c54352b d68412c e70332e f714a35 g7f4d22 h8a5c35 i906342 j954936 kaa7a43 lae722a mb86441 nc5ac9c oc89855 pd58453 qd79c38 rdec9b2 se2b871 tecab74 uf0e0c7 vf8db9b wfbd4a4 xfbf1dc yffd86c zfffbf2", "");
 
-    public static readonly Drawing ChairBack17 = new(1, 40,
+    public static readonly Drawing ChairBack18 = new(1, 40,
     [
         "...............fed.",
         "..............ffedb",
@@ -512,7 +547,7 @@ static class TavernDrawings
         ".bbbbbbbbbbbbaaccb.",
     ], "a282c54 b363f6e c48578a d6076a8 e8199c4 faabfdc gd8e4f2", "");
 
-    public static readonly Drawing ChairArm18 = new(18, 18,
+    public static readonly Drawing ChairArm19 = new(18, 18,
     [
         "..iiigggggggggggge.",
         "jjeiiiiiiiiiiiiigge",
@@ -529,7 +564,7 @@ static class TavernDrawings
         ".da..............da",
     ], "a35262e b363f6e c48578a d5e3e38 e6076a8 f775043 g8199c4 h926852 iaabfdc jd8e4f2", "");
 
-    public static readonly Drawing RoundTable19 = new(8, 27,
+    public static readonly Drawing RoundTable20 = new(8, 27,
     [
         "........qqqooqqo........",
         "......ooiiirriiill......",
@@ -558,7 +593,7 @@ static class TavernDrawings
         "...........ca...........",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f7f4d22 g8a5c35 h906342 iaa7a43 jae722a kc5ac9c lc89855 md79c38 ndec9b2 oe2b871 pf0e0c7 qf8db9b rffd86c sfffbf2", "");
 
-    public static readonly Drawing Stool20 = new(8, 16,
+    public static readonly Drawing Stool21 = new(8, 16,
     [
         "...mkkkkk...",
         ".mkkiiiikkk.",
@@ -576,7 +611,7 @@ static class TavernDrawings
         ".ja......ce.",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f8a5c35 g906342 hae7f52 ic89855 jca9c68 ke2b871 le6c18c mf8db9b", "");
 
-    public static readonly Drawing Stool21 = new(12, 16,
+    public static readonly Drawing Stool22 = new(12, 16,
     [
         "...mkkkkk...",
         ".mkkiiiikkk.",
@@ -594,7 +629,7 @@ static class TavernDrawings
         ".ja......ce.",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f8a5c35 g906342 hae7f52 ic89855 jca9c68 ke2b871 le6c18c mf8db9b", "");
 
-    public static readonly Drawing Stool22 = new(2, 17,
+    public static readonly Drawing Stool23 = new(2, 17,
     [
         "...mkkkkk...",
         ".mkkiiiikkk.",
@@ -612,7 +647,7 @@ static class TavernDrawings
         ".ja......ce.",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f8a5c35 g906342 hae7f52 ic89855 jca9c68 ke2b871 le6c18c mf8db9b", "");
 
-    public static readonly Drawing CardTable23 = new(8, 29,
+    public static readonly Drawing CardTable24 = new(8, 29,
     [
         "............s...........",
         "...........ss...........",
@@ -645,7 +680,7 @@ static class TavernDrawings
         "...........ca...........",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f7f4d22 g8a5c35 h906342 iaa7a43 jae722a kc5ac9c lc89855 md79c38 ndec9b2 oe2b871 pf0e0c7 qf8db9b rfbf1dc sffd86c tfffbf2", "");
 
-    public static readonly Drawing Stool24 = new(8, 14,
+    public static readonly Drawing Stool25 = new(8, 14,
     [
         "...mkkkkk...",
         ".mkkiiiikkk.",
@@ -663,7 +698,7 @@ static class TavernDrawings
         ".ja......ce.",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f8a5c35 g906342 hae7f52 ic89855 jca9c68 ke2b871 le6c18c mf8db9b", "");
 
-    public static readonly Drawing Stool25 = new(12, 14,
+    public static readonly Drawing Stool26 = new(12, 14,
     [
         "...mkkkkk...",
         ".mkkiiiikkk.",
@@ -681,7 +716,7 @@ static class TavernDrawings
         ".ja......ce.",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f8a5c35 g906342 hae7f52 ic89855 jca9c68 ke2b871 le6c18c mf8db9b", "");
 
-    public static readonly Drawing Stool26 = new(2, 15,
+    public static readonly Drawing Stool27 = new(2, 15,
     [
         "...mkkkkk...",
         ".mkkiiiikkk.",
@@ -699,7 +734,7 @@ static class TavernDrawings
         ".ja......ce.",
     ], "a3a2523 b452a24 c54352b d68412c e714a35 f8a5c35 g906342 hae7f52 ic89855 jca9c68 ke2b871 le6c18c mf8db9b", "");
 
-    public static readonly Drawing Piano27 = new(8, 40,
+    public static readonly Drawing Piano28 = new(8, 40,
     [
         "....BB................................BB....",
         "....BB....................Ax..........BB....",
@@ -755,7 +790,7 @@ static class TavernDrawings
         ".jjf....................................jjf.",
     ], "a2f333f b35262e c395c3e d3e4351 e452a24 f48302f g4d7449 h52301f i525867 j5e3e38 k68412c l688f57 m775043 n7f4d22 o8a5c35 p926852 qa48a86 raa7a43 sad8567 tae722a uc5ac9c vcca987 wd79c38 xdec9b2 ye2b871 zf0e0c7 Afbf1dc Bffd86c Cfffbf2", "");
 
-    public static readonly Drawing PianoStool28 = new(8, 19,
+    public static readonly Drawing PianoStool29 = new(8, 19,
     [
         "...mlllll...",
         ".mlljjjjlll.",
@@ -773,7 +808,7 @@ static class TavernDrawings
         ".ia......ce.",
     ], "a3a2523 b4a1a2c c54352b d6e2131 e714a35 f906342 g9a2f37 hae7f52 ica9c68 jdf6651 ke6c18c lf39070 mffc49e", "");
 
-    public static readonly Drawing BardStool29 = new(6, 16,
+    public static readonly Drawing BardStool30 = new(6, 16,
     [
         "...mlllll...",
         ".mlljjjjlll.",
@@ -791,7 +826,7 @@ static class TavernDrawings
         ".ia......ce.",
     ], "a3a2523 b4a1a2c c54352b d6e2131 e714a35 f906342 g9a2f37 hae7f52 ica9c68 jdf6651 ke6c18c lf39070 mffc49e", "");
 
-    public static readonly Drawing Barrel30 = new(10, 37,
+    public static readonly Drawing Barrel31 = new(10, 37,
     [
         ".............sr.",
         ".............sr.",
@@ -825,7 +860,37 @@ static class TavernDrawings
         ".....dddddd.....",
     ], "a1b3f45 b275a60 c397b7b d452a24 e549d95 f5f4337 g68412c h7bbeae i815e47 j8a5c35 ka37c5b laa7a43 maadbc8 nc19c73 oc89855 pdbbb8e qe2b871 rf0d8ac sfef2cf", "");
 
-    public static readonly Drawing Coats31 = new(10, 59,
+    public static readonly Drawing Stand32 = new(7, 29,
+    [
+        "....t...........",
+        "...tt...........",
+        "....t.....pjg...",
+        "rrrumnrrrrpjjnrn",
+        "rnnsmlnnnnggelnl",
+        "rnnsmlnnnngcbbll",
+        "rnoqqkhnnnccbbll",
+        "rnookhhnnnacaiil",
+        "rnookkhnnnfffiil",
+        "rnfokffnnnniiiil",
+        "rnnffnniinnnnnnl",
+        "rnnnnnnnnnnnnnnl",
+        "rnnnnnnnnnnnnnnl",
+        "rnnnnnnnnnnnnnnl",
+        "rnnnnnnnnnnnnnnl",
+        "rrrrrrrrrrrrrrrn",
+        "iiiiiiiiiiiiiiid",
+        ".iiffffffffffif.",
+        ".iiiiiiiiiiiiif.",
+        ".illiiiiiiiillf.",
+        ".iiiiiiiiiiiiif.",
+        ".iiiiiiooiiiiif.",
+        ".iiiiiiooiiiiif.",
+        ".iiiiiiiiiiiiif.",
+        ".iiiiiiiiiiiiif.",
+        ".fddddddddddddd.",
+    ], "a1b3f45 b275a60 c397b7b d54352b e549d95 f714a35 g7bbeae h7f4d22 i906342 jaadbc8 kae722a lae7f52 mc5ac9c nca9c68 od79c38 pdaf5e4 qdec9b2 re6c18c sf0e0c7 tffd86c ufffbf2", "");
+
+    public static readonly Drawing Coats33 = new(10, 59,
     [
         "........ID.........",
         "......IIDDDD.......",
@@ -876,7 +941,7 @@ static class TavernDrawings
         ".......lddddd......",
     ], "a1b3f45 b275a60 c282c54 d35262e e363f6e f397b7b g48302f h48578a i4c2228 j54352b k549d95 l5e3e38 m5f3722 n6076a8 o70332e p714a35 q775043 r7bbeae s8199c4 t8a5325 u906342 v926852 w954936 xaabfdc yaadbc8 zad8567 Aae7f52 Bb6752b Cb86441 Dca9c68 Ecca987 Fd58453 Gd99c3b Hdaf5e4 Ie6c18c Jf1c057 Kfcdd87 Lfff3c1", "");
 
-    public static readonly Drawing Candles32 = new(18, 52,
+    public static readonly Drawing Candles34 = new(18, 52,
     [
         "...........oo...........",
         ".......o...oo...o.......",
@@ -925,7 +990,7 @@ static class TavernDrawings
         "..........ccbb..........",
     ], "a2b293a b3b384c c4f4c62 d52301f e67647b f7f4d22 g858298 haaa8b9 iae722a jc5ac9c kd6d5de ld79c38 mdec9b2 nf0e0c7 offd86c pfffbf2", "");
 
-    public static readonly Drawing KitchenTable33 = new(0, 29,
+    public static readonly Drawing KitchenTable35 = new(0, 29,
     [
         "...............................ww...........",
         ".............................oGwwoob........",
@@ -957,7 +1022,7 @@ static class TavernDrawings
         ".jjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeejjje.",
     ], "a1f4636 b2b5e40 c363f6e d3f7c48 e452a24 f48578a g5d9c50 h5f4337 i6076a8 j68412c k7a4739 l7c3420 m815e47 n8199c4 o86bb5c p8a5c35 q985e46 ra37c5b sa48a86 ta84c1e uaa7a43 vaabfdc wb4d876 xb57854 yc19c73 zc5ac9c Ac89855 Bd1976b Cd26a22 Dd79c38 Edbbb8e Fdec9b2 Ge0f0a4 He2b871 Iedc194 Jef8a30 Kf0d8ac Lf0e0c7 Mf1c152 Nf8db9b Ofbf1dc Pfef2cf Qffab4c Rffca7c Sffe8b8 Tfffbf2", "");
 
-    public static readonly Drawing Pantry34 = new(8, 61,
+    public static readonly Drawing Pantry36 = new(8, 61,
     [
         "......UM....................................",
         ".....UMMM...................................",
@@ -1017,7 +1082,7 @@ static class TavernDrawings
         "je........................................je",
     ], "a1f4636 b2b5e40 c3a2523 d3f7c48 e54352b f5d9c50 g5f4337 h6b493f i70304c j714a35 k7c3420 l7f5f3c m815e47 n86bb5c o8a5325 p8d634f q8f5426 r906342 s964460 ta37c5b ua38049 vae7f52 wae8163 xb4d876 yb57430 zb6752b Abb5d76 Bc19c73 Cc39f5a Dca9c68 Ecb9f7c Fd26a22 Gd49646 Hd99c3b Ida7e90 Jdbbd74 Kdec9b2 Le0f0a4 Me3c09c Ne6c18c Oeab765 Peed898 Qef8a30 Refa1ab Sf0e0c7 Tf1c057 Uf7e1c4 Vf8d892 Wfbf1dc", "");
 
-    public static readonly Drawing Ham35 = new(19, 49,
+    public static readonly Drawing Ham37 = new(19, 49,
     [
         "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmi",
         "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm",
@@ -1042,7 +1107,7 @@ static class TavernDrawings
         "....kkhf........kkhf.......ga.....",
     ], "a4c2228 b4f4c62 c5a2034 d67647b e70332e f7e2e42 g954936 ha24454 iaaa8b9 jb86441 kc4636a ld58453 md6d5de ne08f8c oecab74 pf8c6b8 qfbd4a4", "");
 
-    public static readonly Drawing CookTable36 = new(6, 30,
+    public static readonly Drawing CookTable38 = new(6, 30,
     [
         "MMMMMMMMMMMMMHHHHHMMMMMHHHHHHHHHHMMMMMHHJzzqfHMMMMMMMMMH",
         "HAAAAAAttttttttAAAAAAAAAAAAAAAttttttttiJJzzqzftAAAAAAAAt",
@@ -1078,7 +1143,7 @@ static class TavernDrawings
         ".ggge..............................................ggge.",
     ], "a1f4636 b275a60 c2b5e40 d397b7b e3a2523 f3f7c48 g54352b h549d95 i5d9c50 j5e3e38 k5f4337 l68412c m714a35 n7bbeae o7c3420 p815e47 q86bb5c r8a5c35 s906342 ta37c5b ua48a86 va84c1e waa7a43 xaadbc8 yad8567 zb4d876 Ac19c73 Bc5ac9c Cc89855 Dcca987 Ed26a22 Fd99c3b Gdaf5e4 Hdbbb8e Idec9b2 Je0f0a4 Ke2b871 Lef8a30 Mf0d8ac Nf0e0c7 Of1c057 Pf2f4f2 Qf8db9b Rfbf1dc Sfef2cf Tffab4c Uffca7c Vffe8b8 Wfffbf2", "");
 
-    public static readonly Drawing Dresser37 = new(8, 22,
+    public static readonly Drawing Dresser39 = new(8, 22,
     [
         "...............................ww...........",
         ".............................oGwwoob........",
@@ -1110,7 +1175,7 @@ static class TavernDrawings
         ".jjjjeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeejjje.",
     ], "a1f4636 b2b5e40 c363f6e d3f7c48 e452a24 f48578a g5d9c50 h5f4337 i6076a8 j68412c k7a4739 l7c3420 m815e47 n8199c4 o86bb5c p8a5c35 q985e46 ra37c5b sa48a86 ta84c1e uaa7a43 vaabfdc wb4d876 xb57854 yc19c73 zc5ac9c Ac89855 Bd1976b Cd26a22 Dd79c38 Edbbb8e Fdec9b2 Ge0f0a4 He2b871 Iedc194 Jef8a30 Kf0d8ac Lf0e0c7 Mf1c152 Nf8db9b Ofbf1dc Pfef2cf Qffab4c Rffca7c Sffe8b8 Tfffbf2", "");
 
-    public static readonly Drawing Barrel38 = new(6, 37,
+    public static readonly Drawing Barrel40 = new(6, 37,
     [
         ".............sr.",
         ".............sr.",
@@ -1144,7 +1209,7 @@ static class TavernDrawings
         ".....dddddd.....",
     ], "a1b3f45 b275a60 c397b7b d452a24 e549d95 f5f4337 g68412c h7bbeae i815e47 j8a5c35 ka37c5b laa7a43 maadbc8 nc19c73 oc89855 pdbbb8e qe2b871 rf0d8ac sfef2cf", "");
 
-    public static readonly Drawing Sack39 = new(2, 29,
+    public static readonly Drawing Sack41 = new(2, 29,
     [
         ".............k..",
         ".....ljjjjh.kk..",
@@ -1170,7 +1235,7 @@ static class TavernDrawings
         "....bbbbbbbb....",
     ], "a68412c b80686c c8a5c35 da48a86 eaa7a43 fc5ac9c gc89855 hdec9b2 ie2b871 jf0e0c7 kf8db9b lfbf1dc", "");
 
-    public static readonly Drawing Sack40 = new(1, 28,
+    public static readonly Drawing Sack42 = new(1, 28,
     [
         ".............p..",
         ".....qoooom.pp..",
@@ -1196,7 +1261,7 @@ static class TavernDrawings
         "....eeeeeeee....",
     ], "a48302f b5e3e38 c68412c d775043 e80686c f8a5c35 g926852 ha48a86 iaa7a43 jad8567 kc5ac9c lc89855 mdec9b2 ne2b871 of0e0c7 pf8db9b qfbf1dc", "");
 
-    public static readonly Drawing Oranges41 = new(11, 28,
+    public static readonly Drawing Oranges43 = new(11, 28,
     [
         "......mmmkkk......",
         "....mmmkonljkk....",
@@ -1220,7 +1285,7 @@ static class TavernDrawings
         "......bbbbbb......",
     ], "a35262e b5c4230 c5e3e38 d7c3420 e7f5f3c fa38049 ga84c1e hc39f5a id26a22 jdbbd74 keed898 lef8a30 mfdf1c6 nffab4c offca7c pffe8b8", "");
 
-    public static readonly Drawing Firewood42 = new(2, 31,
+    public static readonly Drawing Firewood44 = new(2, 31,
     [
         ".......hf......hf......hf.......",
         ".....jhhfdd..hhhfdd..hhhfdd.....",
@@ -1251,7 +1316,7 @@ static class TavernDrawings
         "..........iiig....iiig..........",
     ], "a35262e b48302f c5e3e38 d775043 e815e47 f926852 ga37c5b had8567 ic19c73 jcca987 kdbbb8e lf0d8ac mfef2cf", "");
 
-    public static readonly Drawing Barrel43 = new(12, 37,
+    public static readonly Drawing Barrel45 = new(12, 37,
     [
         ".............sr.",
         ".............sr.",
@@ -1285,7 +1350,7 @@ static class TavernDrawings
         ".....dddddd.....",
     ], "a1b3f45 b275a60 c397b7b d452a24 e549d95 f5f4337 g68412c h7bbeae i815e47 j8a5c35 ka37c5b laa7a43 maadbc8 nc19c73 oc89855 pdbbb8e qe2b871 rf0d8ac sfef2cf", "");
 
-    public static readonly Drawing Bookcase44 = new(4, 43,
+    public static readonly Drawing Bookcase46 = new(4, 43,
     [
         "........Sw......................",
         ".....Sc.Sw......................",
@@ -1327,7 +1392,7 @@ static class TavernDrawings
         "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyp",
     ], "a1f4636 b275a60 c2b5e40 d363f6e e397b7b f3f7c48 g452a24 h4a1a2c i4a3331 j52301f k549d95 l5c3331 m5d9c50 n5f3722 o6076a8 p68412c q6b493f r6e2131 s7a4739 t7bbeae u7f4d22 v8199c4 w86bb5c x8a5325 y8a5c35 z8d634f A964460 B985e46 C9a2f37 Da48a86 Eaa7a43 Faadbc8 Gb4d876 Hb57854 Ib6752b Jbb5d76 Kc34540 Lc89855 Md1976b Nd99c3b Oda7e90 Pdaf5e4 Qdec9b2 Rdf6651 Se0f0a4 Te2b871 Uefa1ab Vf0e0c7 Wf1c057 Xf39070 Yf8db9b Zfbc7c9", "");
 
-    public static readonly Drawing Bookcase45 = new(2, 43,
+    public static readonly Drawing Bookcase47 = new(2, 43,
     [
         "........Sx......................",
         ".....Sd.Sx......................",
@@ -1369,49 +1434,7 @@ static class TavernDrawings
         "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzq",
     ], "a1f4636 b275a60 c282c54 d2b5e40 e363f6e f397b7b g3e2229 h3f7c48 i452a24 j48578a k4a3331 l52301f m549d95 n5c3331 o5d9c50 p6076a8 q68412c r6b493f s6e2131 t7a4739 u7bbeae v7f4d22 w8199c4 x86bb5c y8a5325 z8a5c35 A8d634f B964460 C985e46 Da48a86 Eaa7a43 Faabfdc Gaadbc8 Hb4d876 Ib57854 Jbb5d76 Kc34540 Lc89855 Md1976b Nd99c3b Oda7e90 Pdaf5e4 Qdec9b2 Rdf6651 Se0f0a4 Te2b871 Uefa1ab Vf0e0c7 Wf1c057 Xf39070 Yf8db9b", "");
 
-    public static readonly Drawing Bookcase46 = new(0, 43,
-    [
-        "........Sv......................",
-        ".....Sd.Sv......................",
-        "...SSFd.Sn.SF...................",
-        "..SSnFdnnnSSd...........El......",
-        "..SSnndnnnvvSv........PPEtlb....",
-        "..SvFngvvnFFvvd.......PPEtlf....",
-        ".SvvnnggFnFSFnd......PPPPtlff...",
-        ".FnnnSngSnFSnnnd.....PPPPPttf...",
-        ".FnnFSnvSnvvngnd.....PPPPPttf...",
-        "XFggFnnvvgvvnggdTTTTTEPEEEttfTTT",
-        "FFdDvgjjvgjnngadLTTTTtEEEtttfLTL",
-        "FgdDvgyqvgyhngaxTTTTTDtEtttlpTTL",
-        "ngpxggyyvgjpvnxxDTTTTLtttfffxDTL",
-        "ngxSgjyyvgjxvnxDDTTTTLDutbkpDDDD",
-        "ndxngpqyvgxxpngxDDTTTLLxppxxDDDD",
-        "XDDppxDDndxxxngDDDDTTLLxxxxDDDDD",
-        "XDDxxDDxndxDDDDDDDDTTTTDDDDDDDDD",
-        "XLLLLLLLggDLLLLLLXXXXXXXXLLLLLLL",
-        "DDDDDDDDngxDDDDDDDDDDDDDDDDDDDDx",
-        "DxCCCdddbgbbtttceeeeechssmwwhpDx",
-        "DxKKKvvvlfttttbiiiiiiepGAANHpxDx",
-        "DDVVVvvdtttbllbiiioooixMGGWWxxDx",
-        "DDVVCvvdtttbllbAAAAAAspMGmWwpxDx",
-        "DDQQCnndlllbllbAAAAAAspAAmNwpxDx",
-        "DDQQCnndlllbllbJJJJJJBpAAmNwxxDx",
-        "DDQQCnndlllbllbJJJJJJJxAAmNwxxDx",
-        "DDDDDDDDDDDDDDDDDDDDDDxDDDDDDDDx",
-        "DDLDDDDDDDDDDDDLLLLLLLLLLLLLLLDx",
-        "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDx",
-        "DDGGmmrrrvvddhpIzzaaaaaaaGAhppDx",
-        "DDGmGGRRRvdvnppYUUnnnnnnnGmpxxDx",
-        "DDAmGmRRrndvdpxYUznnnnnnnAmpxxDx",
-        "DDAmAmRRrndndpxOOzAAAAAAAAmpxxDx",
-        "DDAmAmJJrndndpxOOzsssssssAmpxxDx",
-        "DDAmAmJJrndndxxOOzHHHHHHHAmxxxDx",
-        "DDxxxxxxxxxxxxxxxxxxxxxxxxxxDDDx",
-        "DDDDDDDDDDDDLLLLLDDDDDDDDLLLLLDx",
-        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxp",
-    ], "a1f4636 b275a60 c282c54 d2b5e40 e363f6e f397b7b g3f7c48 h452a24 i48578a j4a3331 k52301f l549d95 m5c3331 n5d9c50 o6076a8 p68412c q6b493f r6e2131 s7a4739 t7bbeae u7f4d22 v86bb5c w8a5325 x8a5c35 y8d634f z964460 A985e46 B9a2f37 Ca48a86 Daa7a43 Eaadbc8 Fb4d876 Gb57854 Hb6752b Ibb5d76 Jc34540 Kc5ac9c Lc89855 Md1976b Nd99c3b Oda7e90 Pdaf5e4 Qdec9b2 Rdf6651 Se0f0a4 Te2b871 Uefa1ab Vf0e0c7 Wf1c057 Xf8db9b Yfbc7c9", "");
-
-    public static readonly Drawing Painting47 = new(9, 25,
+    public static readonly Drawing Painting48 = new(17, 25,
     [
         "kkkkkkkkkkkkkkkkkk",
         "ifffffffffffffffff",
@@ -1425,55 +1448,6 @@ static class TavernDrawings
         "ifbbbbbbbbbbbbbbff",
         "fddddddddddddddddd",
     ], "a4b4757 b5a6d42 c7c8f58 dae722a ec96f80 fd79c38 gf0a0a4 hf1c057 if1c152 jfff0b8 kfff7c8", "");
-
-    public static readonly Drawing Candles48 = new(20, 50,
-    [
-        "...........oo...........",
-        ".......o...oo...o.......",
-        ".......o...oo...o.......",
-        ".......o...pm...o.......",
-        "..oo..po...pn...on..oo..",
-        "..oo..pj...nj...nn..oo..",
-        "..oo..nj..lnjd..nj..oo..",
-        "..pm..njfllmmfflnj..pm..",
-        "..pn.lmmflllliilmmf.pn..",
-        "..nj.illffillfilldd.nj..",
-        ".lnjd.ild..ge..ild.lnjd.",
-        "llmmff.e...ge...e.ilmmff",
-        "llllfd.ge..ge..he.illldd",
-        ".iilf..eg..ge..hc..llid.",
-        "...eg...e..ge..e...hc...",
-        "....gg..e..ge..e..ke....",
-        "....ehgkegkeegkegkhc....",
-        ".....eggcggeeggcggc.....",
-        "...........ge...........",
-        "...........he...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        "...........gc...........",
-        ".........kkgchh.........",
-        "........khhhchhh........",
-        "........khhheehh........",
-        ".......ehhhheeehb.......",
-        ".......cchhheeeaa.......",
-        "........ckkkkkaa........",
-        "........cbbbbbaa........",
-        "..........ccbb..........",
-    ], "a2b293a b3b384c c4f4c62 d52301f e67647b f7f4d22 g858298 haaa8b9 iae722a jc5ac9c kd6d5de ld79c38 mdec9b2 nf0e0c7 offd86c pfffbf2", "");
 
     public static readonly Drawing ChairBack49 = new(0, 28,
     [
@@ -1613,7 +1587,7 @@ static class TavernDrawings
         ".ba..............ba",
     ], "a35262e b5e3e38 c6e2131 d775043 e926852 f9a2f37 gc34540 hdf6651 if39070 jffc49e", "");
 
-    public static readonly Drawing Desk54 = new(1, 32,
+    public static readonly Drawing Desk54 = new(14, 30,
     [
         "....HH............................",
         "....HH..................zppppppp..",
@@ -1645,31 +1619,20 @@ static class TavernDrawings
         "..ic..........................ic..",
     ], "a397b7b b3b384c c3e2229 d4a1a2c e549d95 f5c3331 g67647b h6e2131 i7a4739 j7bbeae k7f4d22 l985e46 m9a2f37 na37c5b oaaa8b9 paadbc8 qae722a rb57854 sb6752b tc19c73 uc5ac9c vd1976b wd6d5de xd79c38 yd99c3b zdaf5e4 Adec9b2 Bedc194 Cf0e0c7 Df39070 Efbf1dc Ffef2cf Gffc49e Hffd86c Ifffbf2", "");
 
-    public static readonly Drawing Chair55 = new(7, 35,
+    public static readonly Drawing Chair55 = new(4, 21,
     [
         "fffffffffffffe",
         "ffffffffffffff",
         "dccccccccccccc",
-        "ccbbbbccbbbbcb",
-        ".c....cb....c.",
-        ".c....cb....c.",
-        ".c....cb....c.",
-        ".c....cb....c.",
-        ".c....cb....c.",
-        ".c....cb....c.",
-        ".c....cb....c.",
-        ".c....cb....c.",
+        "cccccccccccccb",
+        ".ccccccbccccc.",
+        ".cddddcbddddc.",
+        ".cdeeecbdeeec.",
+        ".cdeeecbdeeec.",
+        ".cdeeecbdeeec.",
+        ".cdeeecbdeeec.",
+        ".ceeeecceeeeb.",
         ".cdfffccdfffb.",
-        ".fcceeeccceed.",
-        ".feeccccccccc.",
-        ".feeecccccccc.",
-        ".feeeeeeeeeed.",
-        ".feeeeeeeeeed.",
-        ".feeeeeeeeeed.",
-        ".feeeeeeeeeed.",
-        ".feeeeeeeeeed.",
-        ".feeeeeeeeeed.",
-        ".fffffffffffe.",
         ".dcbbbbbbbbcb.",
         ".cb........cb.",
         ".cb........cb.",
@@ -1680,7 +1643,7 @@ static class TavernDrawings
         ".ba........ba.",
     ], "a3a2523 b714a35 c906342 dae7f52 eca9c68 fe6c18c", "");
 
-    public static readonly Drawing Plant56 = new(13, 34,
+    public static readonly Drawing Plant56 = new(11, 34,
     [
         ".........f........",
         "..f.....fhd.......",
@@ -1748,7 +1711,7 @@ static class TavernDrawings
         ".....lheeee.....",
     ], "a1b3f45 b1f4636 c275a60 d2b5e40 e35262e f397b7b g3f7c48 h48302f i4a1a2c j549d95 k5d9c50 l5e3e38 m5f3722 n6e2131 o775043 p7bbeae q7c3420 r86bb5c s8a5325 t926852 u9a2f37 va84c1e waadbc8 xad8567 yb6752b zc34540 Acca987 Bd26a22 Cd99c3b Ddaf5e4 Edf6651 Fef8a30 Gf1c057 Hf39070 Ifcdd87 Jffab4c Kffc49e Lffca7c Mffe8b8", "");
 
-    public static readonly Drawing ReadingChair58 = new(2, 38,
+    public static readonly Drawing ReadingChair58 = new(2, 40,
     [
         "....ppmmmmmmmmmmmmmi....",
         "...qpppmmmmmmmmmmmmii...",
@@ -5639,7 +5602,7 @@ static class TavernDrawings
     ], "a2a4434 b395c3e c4d7449 d688f57 e7c3420 f8cab69 ga84c1e hb7ca8a id26a22 je3ebbb kef8a30 lffab4c mffca7c", "");
 
     /// <summary>What stands in the house and out of doors, each told from the tile it is drawn from: its picture, how far north of that tile's south edge its base line is, and whether it throws a shadow of its own.</summary>
-    public static GroveThing[] Things => [new(BackBar0, 5, false), new(Bar1, 1, false), new(Notices2, 10, false), new(Slate3, 12, false), new(Stand4, 6, false), new(Stool5, 2, false), new(Stool6, 2, false), new(Stool7, 2, false), new(Stool8, 2, false), new(Bench9, 7, false), new(LongTable10, 2, false), new(Bench11, 3, false), new(LonelyTable12, 4, false), new(Chair13, 2, false), new(ChairBack14, 11, false), new(ChairArm15, -11, false), new(DiceTable16, -12, false), new(ChairBack17, 11, false), new(ChairArm18, 5, false), new(RoundTable19, -4, false), new(Stool20, 0, false), new(Stool21, 0, false), new(Stool22, 1, false), new(CardTable23, -6, false), new(Stool24, -2, false), new(Stool25, -2, false), new(Stool26, -1, false), new(Piano27, -12, false), new(PianoStool28, 3, false), new(BardStool29, 0, false), new(Barrel30, 4, false), new(Coats31, 7, false), new(Candles32, 4, false), new(KitchenTable33, 1, false), new(Pantry34, 5, false), new(Ham35, 31, false), new(CookTable36, -3, false), new(Dresser37, -6, false), new(Barrel38, 4, false), new(Sack39, 4, false), new(Sack40, 3, false), new(Oranges41, 5, false), new(Firewood42, 4, false), new(Barrel43, 4, false), new(Bookcase44, 5, false), new(Bookcase45, 5, false), new(Bookcase46, 5, false), new(Painting47, 15, false), new(Candles48, 2, false), new(ChairBack49, -1, false), new(ChairArm50, 9, false), new(BoardTable51, -8, false), new(ChairBack52, -1, false), new(ChairArm53, 9, false), new(Desk54, 3, false), new(Chair55, 3, false), new(Plant56, 4, false), new(FlowerTable57, 4, false), new(ReadingChair58, 0, false), new(Vat59, -8, false), new(Hops60, 16, false), new(Casks61, -10, false), new(Malt62, -10, false), new(Barrel63, 4, false), new(Barrel64, 6, false), new(CasksLow65, -12, false), new(Darts66, 15, false), new(Cues67, 15, false), new(Trophies68, 15, false), new(Bagatelle69, -8, false), new(ArmTable70, 10, false), new(Stool71, -4, false), new(Stool72, 12, false), new(Bench73, 4, false), new(Plant74, 8, false), new(Towels75, 8, false), new(Buckets76, 4, false), new(BathBench77, 4, false), new(Wardrobe78, 2, false), new(Stand79, 4, false), new(Stand80, 4, false), new(Painting81, 15, false), new(WritingTable82, -6, false), new(Chair83, 10, false), new(ArmChair84, -10, false), new(FlowerTable85, 4, false), new(Wardrobe86, 2, false), new(Washstand87, 4, false), new(Stand88, 4, false), new(WritingTable89, 6, false), new(Chair90, 6, false), new(Trunk91, 4, false), new(Plant92, 4, false), new(Wardrobe93, 2, false), new(Painting94, 15, false), new(Stand95, 4, false), new(FlowerTable96, 4, false), new(Settle97, 4, false), new(ArmChair98, 4, false), new(Washstand99, 4, false), new(Wardrobe100, 2, false), new(WritingTable101, 6, false), new(Chair102, 6, false), new(Trunk103, 4, false), new(Plant104, 4, false), new(Trunk105, 2, false), new(Trunk106, 2, false), new(RoundTable107, -8, false), new(Stool108, -4, false), new(Stool109, -4, false), new(Painting110, 15, false), new(Wardrobe111, 2, false), new(Painting112, 15, false), new(RoundTable113, -2, false), new(Stool114, 2, false), new(Books115, 4, false), new(Trunk116, 4, false), new(Plant117, 0, false), new(FlowerTable118, 4, false), new(Candles119, 4, false), new(Plant120, 8, false), new(Candles121, 2, false), new(Planter122, 11, true), new(Planter123, 11, true), new(Planter124, 11, true), new(Planter125, 11, true), new(Planter126, 11, true), new(Planter127, 11, true), new(Planter128, 11, true), new(Planter129, 11, true), new(Planter130, 11, true), new(Planter131, 11, true), new(Pole132, 10, true), new(Pole133, 13, true), new(Pole134, 10, true), new(Pole135, 13, true), new(TreeBench136, -3, false), new(TreeBench137, 3, false), new(DoorBench138, 2, true), new(Pumpkin139, 3, true), new(Pumpkin140, 5, true), new(BarrelTable141, 10, true), new(BarrelTable142, 10, true), new(PorchChair143, 0, true), new(Barrel144, 0, true), new(Barrel145, -16, true), new(Cask146, 10, true), new(YardBench147, 10, true), new(Trestle148, -10, true), new(YardBench149, 5, true), new(Log150, 3, true), new(Log151, 2, true), new(Stump152, 2, true), new(Stump153, 2, true), new(Well154, -6, true), new(StableBack155, 10, true), new(StableFront156, 6, true), new(Trough157, 10, true), new(Hay158, 0, true), new(Scarecrow159, 6, true), new(Target160, 6, true), new(Dummy161, 0, true), new(Barrow162, -6, true), new(Barrel163, 2, true), new(Pumpkin164, 3, true), new(DoorBench165, 1, true), new(Firewood166, 10, true), new(Firewood167, -3, true), new(Block168, -6, true), new(Cabbages169, -10, true), new(Carrots170, -19, true), new(Barrel171, 6, true), new(Leaves172, 10, true), new(Rake173, 13, true), new(Leaves174, 6, true), new(Leaves175, 6, true), new(Pumpkin176, 10, true), new(Pumpkin177, 0, true), new(Pumpkin178, 6, true), new(Pumpkin179, -3, true), new(Pumpkin180, 10, true), new(Pumpkin181, 0, true), new(Pumpkin182, 10, true), new(Pumpkin183, 6, true)];
+    public static GroveThing[] Things => [new(BackBar0, 5, false), new(Bar1, 1, false), new(Notices2, 10, false), new(Slate3, 12, false), new(Stand4, 6, false), new(Stool5, 2, false), new(Stool6, 2, false), new(Stool7, 2, false), new(Stool8, 2, false), new(Bench9, 7, false), new(LongTable10, 2, false), new(Bench11, 3, false), new(LonelyTable12, -10, false), new(Chair13, 5, false), new(Cage14, 7, false), new(ChairBack15, 11, false), new(ChairArm16, -11, false), new(DiceTable17, -12, false), new(ChairBack18, 11, false), new(ChairArm19, 5, false), new(RoundTable20, -4, false), new(Stool21, 0, false), new(Stool22, 0, false), new(Stool23, 1, false), new(CardTable24, -6, false), new(Stool25, -2, false), new(Stool26, -2, false), new(Stool27, -1, false), new(Piano28, -12, false), new(PianoStool29, 3, false), new(BardStool30, 0, false), new(Barrel31, 4, false), new(Stand32, 2, false), new(Coats33, 7, false), new(Candles34, 4, false), new(KitchenTable35, 1, false), new(Pantry36, 5, false), new(Ham37, 31, false), new(CookTable38, -3, false), new(Dresser39, -6, false), new(Barrel40, 4, false), new(Sack41, 4, false), new(Sack42, 3, false), new(Oranges43, 5, false), new(Firewood44, 4, false), new(Barrel45, 4, false), new(Bookcase46, 5, false), new(Bookcase47, 5, false), new(Painting48, 15, false), new(ChairBack49, -1, false), new(ChairArm50, 9, false), new(BoardTable51, -8, false), new(ChairBack52, -1, false), new(ChairArm53, 9, false), new(Desk54, 1, false), new(Chair55, 0, false), new(Plant56, 4, false), new(FlowerTable57, 4, false), new(ReadingChair58, 2, false), new(Vat59, -8, false), new(Hops60, 16, false), new(Casks61, -10, false), new(Malt62, -10, false), new(Barrel63, 4, false), new(Barrel64, 6, false), new(CasksLow65, -12, false), new(Darts66, 15, false), new(Cues67, 15, false), new(Trophies68, 15, false), new(Bagatelle69, -8, false), new(ArmTable70, 10, false), new(Stool71, -4, false), new(Stool72, 12, false), new(Bench73, 4, false), new(Plant74, 8, false), new(Towels75, 8, false), new(Buckets76, 4, false), new(BathBench77, 4, false), new(Wardrobe78, 2, false), new(Stand79, 4, false), new(Stand80, 4, false), new(Painting81, 15, false), new(WritingTable82, -6, false), new(Chair83, 10, false), new(ArmChair84, -10, false), new(FlowerTable85, 4, false), new(Wardrobe86, 2, false), new(Washstand87, 4, false), new(Stand88, 4, false), new(WritingTable89, 6, false), new(Chair90, 6, false), new(Trunk91, 4, false), new(Plant92, 4, false), new(Wardrobe93, 2, false), new(Painting94, 15, false), new(Stand95, 4, false), new(FlowerTable96, 4, false), new(Settle97, 4, false), new(ArmChair98, 4, false), new(Washstand99, 4, false), new(Wardrobe100, 2, false), new(WritingTable101, 6, false), new(Chair102, 6, false), new(Trunk103, 4, false), new(Plant104, 4, false), new(Trunk105, 2, false), new(Trunk106, 2, false), new(RoundTable107, -8, false), new(Stool108, -4, false), new(Stool109, -4, false), new(Painting110, 15, false), new(Wardrobe111, 2, false), new(Painting112, 15, false), new(RoundTable113, -2, false), new(Stool114, 2, false), new(Books115, 4, false), new(Trunk116, 4, false), new(Plant117, 0, false), new(FlowerTable118, 4, false), new(Candles119, 4, false), new(Plant120, 8, false), new(Candles121, 2, false), new(Planter122, 11, true), new(Planter123, 11, true), new(Planter124, 11, true), new(Planter125, 11, true), new(Planter126, 11, true), new(Planter127, 11, true), new(Planter128, 11, true), new(Planter129, 11, true), new(Planter130, 11, true), new(Planter131, 11, true), new(Pole132, 10, true), new(Pole133, 13, true), new(Pole134, 10, true), new(Pole135, 13, true), new(TreeBench136, -3, false), new(TreeBench137, 3, false), new(DoorBench138, 2, true), new(Pumpkin139, 3, true), new(Pumpkin140, 5, true), new(BarrelTable141, 10, true), new(BarrelTable142, 10, true), new(PorchChair143, 0, true), new(Barrel144, 0, true), new(Barrel145, -16, true), new(Cask146, 10, true), new(YardBench147, 10, true), new(Trestle148, -10, true), new(YardBench149, 5, true), new(Log150, 3, true), new(Log151, 2, true), new(Stump152, 2, true), new(Stump153, 2, true), new(Well154, -6, true), new(StableBack155, 10, true), new(StableFront156, 6, true), new(Trough157, 10, true), new(Hay158, 0, true), new(Scarecrow159, 6, true), new(Target160, 6, true), new(Dummy161, 0, true), new(Barrow162, -6, true), new(Barrel163, 2, true), new(Pumpkin164, 3, true), new(DoorBench165, 1, true), new(Firewood166, 10, true), new(Firewood167, -3, true), new(Block168, -6, true), new(Cabbages169, -10, true), new(Carrots170, -19, true), new(Barrel171, 6, true), new(Leaves172, 10, true), new(Rake173, 13, true), new(Leaves174, 6, true), new(Leaves175, 6, true), new(Pumpkin176, 10, true), new(Pumpkin177, 0, true), new(Pumpkin178, 6, true), new(Pumpkin179, -3, true), new(Pumpkin180, 10, true), new(Pumpkin181, 0, true), new(Pumpkin182, 10, true), new(Pumpkin183, 6, true)];
 
     // The owner's trees in amber, gold and russet, by the tile's state.
     public static readonly Drawing Trees0 = new(25, 56,

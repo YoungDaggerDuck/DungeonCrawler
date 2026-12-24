@@ -54,7 +54,7 @@ public static partial class Tiles
         GroveObject(TavernStall, "tavern-stall", "Stall", "wood") with { Unseen = true },
         GroveObject(TavernLamp, "tavern-lamp", "Lamp", "wood"),
         GroveObject(TavernLampLit, "tavern-lamp-lit", "Lamp", "wood", light: new LightKind(5.6, new Rgba(255, 192, 112), Flicker: 0.04)),
-        GroveObject(TavernCold, "tavern-cold", "A blue candle", "wood", light: new LightKind(3.6, new Rgba(120, 168, 255), Flicker: 0.10)),
+        GroveObject(TavernCold, "tavern-cold", "A blue candle", "wood", light: new LightKind(5.2, new Rgba(92, 94, 255), Flicker: 0.10)),
     ];
 
     /// <summary>True for ground of Amberhollow: under its open sky, or a floor of its house.</summary>

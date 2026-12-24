@@ -54,12 +54,13 @@ class Sculpt:
 W, H, FOOT = 56, 60, 50
 
 
-def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None):
+def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None, canvas=None):
     """
     What the game shows of somebody: {(row from the ground, column from their middle): colour}. Every pixel takes the stuff that fills most of it, in the one of its tones that fits the light there. Light is smoothed within a stuff before it is cut into tones, so that they lie in clean patches; what a stuff
     is like close to (knitting, locks, folds) is put on after. A stuff called "face…" is lit evenly: a face is never lost in the dark.
     """
-    R = np.array(s.rounds, np.float32).reshape(-1); n = len(s.rounds); out = np.zeros(W * H * fine * fine * 11, np.float32); C.look(R, n, W, H, fine, W / 2, FOOT, DEEP, SUN.astype(np.float32), out); q = out.reshape(H * fine, W * fine, 11); hit = q[..., 0] > 0; who = q[..., 1].astype(int); p = q[..., 2:5].astype(float); N = q[..., 5:8].astype(float); open_, sun, along = q[..., 8], q[..., 9], q[..., 10]
+    W, H, FOOT, MID = canvas or (globals()["W"], globals()["H"], globals()["FOOT"], globals()["W"] // 2)
+    R = np.array(s.rounds, np.float32).reshape(-1); n = len(s.rounds); out = np.zeros(W * H * fine * fine * 11, np.float32); C.look(R, n, W, H, fine, MID, FOOT, DEEP, SUN.astype(np.float32), out); q = out.reshape(H * fine, W * fine, 11); hit = q[..., 0] > 0; who = q[..., 1].astype(int); p = q[..., 2:5].astype(float); N = q[..., 5:8].astype(float); open_, sun, along = q[..., 8], q[..., 9], q[..., 10]
     light = base + sunny * np.maximum(0, N @ SUN) * sun + sky * (0.5 + 0.5 * N[..., 2]) * (0.35 + 0.65 * open_) + 0.6 * np.maximum(0, N[..., 1]) - close * (1 - open_) * np.clip(0.4 + p[..., 2] / 16, 0.4, 1); names = sorted({w[0] for w in s.what}); of = np.full(hit.shape, -1); depth = np.where(hit, p[..., 1] * 1.0 + p[..., 2] * DEEP, -99.0); close_to = np.zeros(hit.shape)
     for i, (stuff, tone, tex, frame) in enumerate(s.what):
         m = hit & (who == i)
@@ -84,7 +85,7 @@ def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95
                 if len(near) >= 3 and idx[y, x] not in near: idx[y, x] = max(set(near), key=near.count)
     if places is not None:
         for k in (1, 2): q = cell(p[..., k]); places.append((q * same).sum(-1) / np.maximum(1, same.sum(-1)))                              # how far towards us, and how high, what is seen there lies
-    return {(y - FOOT, x - W // 2): tuple(int(c) for c in dress[names[best[y, x]]][idx[y, x]]) for y, x in np.argwhere(on)}, far
+    return {(y - FOOT, x - MID): tuple(int(c) for c in dress[names[best[y, x]]][idx[y, x]]) for y, x in np.argwhere(on)}, far
 
 
 def place(p): """Which pixel a place is seen at: (row, column)."""; return int(math.floor(DEEP * p[1] - p[2])), int(math.floor(p[0]))

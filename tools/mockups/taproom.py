@@ -210,6 +210,44 @@ def lonely_table():
     return v.sheet()
 
 
+def bird_cage():
+    """Beside his table, on a stand of its own: a cage of brass, its door open, with nothing in it but one black feather."""
+    s = Sheet(20, 40, 10, 38); T = dict(zip("abcdef", ramp("#3a2430", "#5c3a34", "#8a5e34", "#b98a3e", "#e2b956", "#f8e39a"))); T.update(dict(zip("xyz", ramp("#232544", "#39436c", "#5c769a"))))
+    s.rows(-6, -31, [
+        ".....ee.....",
+        "....e..d....",
+        ".....dd.....",
+        "...eeddcc...",
+        "..ed.d.c.b..",
+        ".e.d.d.c.cb.",
+        "ee.d.d.c.c.b",
+        "eedddddccccb",
+        "e..d.d.c...b",
+        "e..d.d.c.eeb",
+        "e..d.d.ce..b",
+        "e..d.dzce..b",
+        "e..d.zyce..b",
+        "e..dzyxc.eeb",
+        "eeddddddcccb",
+        ".edddccccbb.",
+        "..cccbbbbb..",
+        ".....db.....",
+        ".....db.....",
+        ".....db.....",
+        ".....db.....",
+        ".....db.....",
+        ".....db.....",
+        ".....db.....",
+        ".....db.....",
+        ".....db.....",
+        "....edcb....",
+        "...edccbb...",
+        "..edcccbbb..",
+        ".ddcccbbbba.",
+        "..aaaaaaaa..",
+    ], T); return s
+
+
 def armchair(way="front", tones=MOSSY, seed=0, part=None):
     """A deep chair with wings, buttons in its back, its arms worn shiny, a cushion that does not match."""
     v = Vox(34, 28, 30, front=4); fig = lambda x, y, z, top: np.where(top, 0, 0.3) - 1.0 * ((np.hypot(np.mod(x + 60, 5) - 2.5, np.mod(z + 60, 5) - 2.5) < 0.8) & (z > 9))
