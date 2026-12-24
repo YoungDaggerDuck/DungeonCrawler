@@ -39,6 +39,7 @@ class Sculpt:
     """Somebody under way: rounds in groups."""
     def __init__(self): self.rounds, self.what, self.g, self.f, self.k = [], [], 0, Frame(), 1.5
     def group(self, frame=None, k=1.5): self.g += 1; self.f = frame or self.f; self.k = k; return self
+    def at(self, frame): """What follows is told in another frame, still in the same group."""; self.f = frame; return self
     def _add(self, kind, a, of, tone, tex, k, op): r = np.zeros(40, np.float32); r[:4] = kind, self.g, op, (self.k if k is None else k) * self.f.big; r[4:4 + len(a)] = a; self.rounds.append(r); self.what.append((of, tone, tex, self.f)); return self
     def _of(self, c, yaw, pitch, roll): return [*self.f(c), *(self.f.A @ turn(yaw, pitch, roll)).T.ravel()]
     def limb(self, a, b, of, tone=0.0, tex=None, k=None, op=JOIN): return self._add(LIMB, [*self.f(a[:3]), a[3] * self.f.big, *self.f(b[:3]), b[3] * self.f.big], of, tone, tex, k, op)
