@@ -29,6 +29,7 @@ class Pose:
 
 
 STAND = Pose()
+BLADE = ramp("3a4058 565e7a 7c86a0 a2adc0 c6d0dc e4ebf0 ffffff")
 def unit(v): return v / (np.linalg.norm(v) + 1e-9)
 def swung(p, a, deg): """A place swung about the line through another from side to side, as an arm is."""; c, d = math.cos(math.radians(deg)), math.sin(math.radians(deg)); q = p - a; return a + np.array([q[0], q[1] * c - q[2] * d, q[1] * d + q[2] * c])
 
@@ -93,6 +94,7 @@ class One:
             if what == "mug": s.group(f, 0.4); s.turned((0, 1.4, 0), [(-2.2, 2.0), (2.0, 2.1)], "_mug", tone=0.4).ring((k * 2.4, 1.4, -0.2), 1.3, 0.55, "_mug", tone=0.2, pitch=90); s.egg((0, 1.4, 2.4), (2.4, 2.3, 1.5), "_foam", tone=0.6, k=0)
             elif what == "cloth": s.group(f, 0.8); s.egg((0, 1.6, 0.4), (2.6, 1.6, 1.8), "_foam", tone=0.0).limb((0.8, 1.6, -1.0, 1.4), (1.6, 1.6, -4.0, 0.9), "_foam", tone=-0.3)
             elif what == "cup": s.group(f, 0.3); s.turned((0, 1.6, 0), [(-1.2, 1.1), (1.2, 1.9)], "_foam", tone=0.4)
+            elif what == "sword": s.group(f, 0.25); s.limb((0, 1.8, 1.0, 1.0), (k * 1.2, 4.0, 13.0, 0.75), "_steel", tone=0.9); s.limb((-2.3, 1.8, 0.9, 0.8), (2.3, 1.8, 0.9, 0.8), "_gold", tone=0.6).limb((0, 1.6, 0.4, 0.7), (0, 1.2, -2.4, 0.8), "_mug", tone=-0.4)
             elif what == "coin": s.group(f, 0.2); s.disc((0, 1.8, 2.2), 1.7, 0.6, "_gold", pitch=-70, tone=1.4)
 
     def on(self, x, z, r):
@@ -105,7 +107,7 @@ class One:
     def at(self, frame, p, colour): self.marks.append(("at", frame(p), None, None, colour, None, None))                                # one pixel at a place, if nothing is before it
 
     def draw(self, dress, **k):
-        self.hold(); im, far = seen(self.s, dict(dress, _mug=WOOD, _foam=WHITE, _gold=BRASS), **k); FOOT, MID = (k["canvas"][2], k["canvas"][3]) if k.get("canvas") else (S.FOOT, S.W // 2)
+        self.hold(); im, far = seen(self.s, dict(dress, _mug=WOOD, _foam=WHITE, _gold=BRASS, _steel=BLADE), **k); FOOT, MID = (k["canvas"][2], k["canvas"][3]) if k.get("canvas") else (S.FOOT, S.W // 2)
         for kind, x, z, r, iris, lash, light in self.marks:
             if lash is not None and self.pose.eyes: kind = self.pose.eyes if kind not in ("glow", "glower", "coals") else "gone"
             if kind in ("mouth", "smile", "grin") and lash is None and self.pose.mouth: kind = self.pose.mouth
