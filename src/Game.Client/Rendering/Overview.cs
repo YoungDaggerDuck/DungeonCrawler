@@ -56,6 +56,12 @@ public static class Overview
             }
         }
 
+        // The petals of a Blushgrove (decision 0137), as they were laid.
+        var petals = new PetalCover(world);
+        foreach (BakedChunk chunk in chunks)
+            foreach ((int x, int y) in chunk.Petalled)
+                if (petals.Of(x, y) is { } patch) picture.DrawImage(patch.Picture, x * TS - originX, y * TS - originY);
+
         foreach (BakedChunk chunk in chunks)
         {
             foreach (StandingTile obj in chunk.Objects)

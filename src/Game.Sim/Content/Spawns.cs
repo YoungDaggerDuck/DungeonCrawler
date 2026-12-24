@@ -48,6 +48,17 @@ public static class Spawns
         new() { Creature = "rabbit", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 14, Cap = 16, Crowd = 3, PlaceMost = 2 },
         new() { Creature = "bluebird", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 9, Cap = 16, Crowd = 4, PlaceMost = 3 },
         new() { Creature = "butterfly", Biome = "meadow", On = ["sky-grass", "sky-dark-grass", "sky-earth"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 6, Cap = 16, Crowd = 5, PlaceMost = 3 },
+        // The forest path's (decision 0131): a fawn that drinks, rabbits, birds and butterflies.
+        new() { Creature = "fawn", Biome = "forest", On = ["sky-grass", "sky-dark-grass"], Light = SpawnLight.Any, After = 120, OneIn = 14, Cap = 16, Crowd = 2, PlaceMost = 2 },
+        new() { Creature = "rabbit", Biome = "forest", On = ["sky-grass", "sky-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 12, Cap = 16, Crowd = 3, PlaceMost = 3 },
+        new() { Creature = "bluebird", Biome = "forest", On = ["sky-grass", "sky-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 10, Cap = 16, Crowd = 4, PlaceMost = 3 },
+        new() { Creature = "butterfly", Biome = "forest", On = ["sky-grass", "sky-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 6, Cap = 16, Crowd = 5, PlaceMost = 3 },
+        // The Blushgrove's (decision 0137): those that live there and are not afraid. No enemy comes of itself.
+        new() { Creature = "white-rabbit", Biome = "blushgrove", On = ["grove-grass", "grove-dark-grass"], Light = SpawnLight.Any, After = 120, OneIn = 40, Cap = 16, Crowd = 3, PlaceMost = 1 },
+        new() { Creature = "fawn", Biome = "blushgrove", On = ["grove-grass", "grove-dark-grass"], Light = SpawnLight.Any, After = 120, OneIn = 24, Cap = 16, Crowd = 2, PlaceMost = 2 },
+        new() { Creature = "rabbit", Biome = "blushgrove", On = ["grove-grass", "grove-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 10, Cap = 16, Crowd = 3, PlaceMost = 4 },
+        new() { Creature = "bluebird", Biome = "blushgrove", On = ["grove-grass", "grove-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 10, Cap = 16, Crowd = 4, PlaceMost = 3 },
+        new() { Creature = "butterfly", Biome = "blushgrove", On = ["grove-grass", "grove-dark-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 8, Cap = 16, Crowd = 5, PlaceMost = 4 },
         new() { Creature = "motewing", Biome = "grove", On = ["sky-petalfall", "sky-grass"], Light = SpawnLight.Any, After = 120, GroupLeast = 1, GroupMost = 2, OneIn = 6, Cap = 16, Crowd = 5, PlaceMost = 5 },
         new() { Creature = "mudhop", Biome = "pond", On = ["silt"], Light = SpawnLight.Any, After = 120, OneIn = 4, Cap = 16, Crowd = 2, PlaceMost = 3 },
         new() { Creature = "mudhop", Biome = "skywell", On = ["sky-silt", "sky-grass"], Light = SpawnLight.Any, After = 120, OneIn = 4, Cap = 16, Crowd = 2, PlaceMost = 3 },

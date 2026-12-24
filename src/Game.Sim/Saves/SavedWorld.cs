@@ -52,6 +52,16 @@ public sealed record SavedWorld
     /// <summary>The fight with a waking stone, if one was awake (decision 0122).</summary>
     public WakingState? Waking { get; init; }
 
+    /// <summary>The whale of a Starwell, if somebody was there (decision 0125).</summary>
+    public WellState? Starwell { get; init; }
+
+    /// <summary>The keepers' house, if somebody was there (decision 0126).</summary>
+    public HouseState? Keepers { get; init; }
+
+    /// <summary>The Blushgrove, if somebody has been there (decision 0137), and what was being given to the player (decision 0138).</summary>
+    public GroveState? Grove { get; init; }
+    public IReadOnlyList<Given> Given { get; init; } = [];
+
     /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>
     public IReadOnlyList<Stir> Stirs { get; init; } = [];
 

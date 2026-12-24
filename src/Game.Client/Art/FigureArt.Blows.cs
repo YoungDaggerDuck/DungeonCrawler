@@ -52,16 +52,16 @@ public static partial class FigureArt
     public static PixelCanvas Using(FigureLook look, Facing facing, int arm, int step)
     {
         var frame = new PixelCanvas(UseWidth, UseHeight);
-        const int across = UseFeetX - FeetX, down = UseFeetY - FeetY;
-        void At(Part part) => Lay(frame, part, look, x: across, y: down);
+        const int across = UseFeetX - LaidFeetX, down = UseFeetY - LaidFeetY;
+        void At(FigurePart part) => Lay(frame, part, look, x: across, y: down);
         bool side = facing == Facing.Side, blow = arm != HeldOut;
         // It steps into a blow standing, and leans with it.
         int lean = side && blow ? arm <= 2 ? -1 : arm >= 6 ? 1 : 0 : 0;
         At(side ? step >= 0 ? WalkSide[step] : blow ? WalkSide[0] : LegsSide : step >= 0 ? WalkFront[step] : LegsFront);
-        Part body = side ? BodySide : facing == Facing.Front ? BodyFront : BodyBack, head = side ? HeadSide : facing == Facing.Front ? HeadFront : HeadBack;
+        FigurePart body = BodyOf(look, facing), head = HeadOf(look, facing);
         At(body with { X = body.X + lean });
-        if (facing == Facing.Front) At(new Part(12, 12, ArmFar));
-        if (facing == Facing.Back) At(new Part(2, 12, ArmLit));
+        if (facing == Facing.Front) At(new FigurePart(12, 12, Far(look)));
+        if (facing == Facing.Back) At(new FigurePart(2, 12, Lit(look)));
         bool beyond = Beyond(facing, arm);
         if (beyond) Arm(frame, look, facing, arm);
         At(head with { X = head.X + lean });

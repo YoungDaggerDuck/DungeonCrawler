@@ -227,11 +227,9 @@ public static partial class Subjects
         // The spring's floor, a tile repeated, is seen through it (decision 0108).
         subjects.Add(Shown(Outdoors("water-spring", "water", Floor('=')) with { Tiled = TerrainLooks.Ground(Tiles.SpringWater).Water?.Clear != null }));
         subjects.Add(Shown(Outdoors("water-pool", "water", Floor('&'))));
+        // The cherry is the owner's own tree in bloom (decision 0135): held to the rules and shown, not scored against another's.
         for (int design = 0; design < ObjectArt.TreeDesigns; design++)
-            subjects.Add(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design * ObjectArt.SwayFrames + 1).Colour)
-            {
-                Ours = true, Unscored = ["colours", "orphans"],
-            });
+            subjects.Add(Shown(new Subject($"tree-blossom-{design + 1}", "terrain", "tree", art.Object(Tiles.BlossomTree, design).Colour) { Ours = true }));
         subjects.Add(Shown(new Subject("tree-bare", "terrain", "tree", art.Object(Tiles.BareTree).Colour) { Ours = true }));
         // The meadow's broadleaf and birch and the skywell's palms are the owner's own trees (decisions 0090 and 0103).
         foreach ((string name, ushort kind) in new[] { ("tree-leaf", Tiles.LeafTree), ("birch", Tiles.Birch), ("golden-birch", Tiles.GoldenBirch), ("palm", Tiles.Greatfern) })

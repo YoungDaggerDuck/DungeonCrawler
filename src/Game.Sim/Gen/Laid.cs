@@ -94,7 +94,7 @@ public sealed class Laid
                         break;
                 }
             }
-        if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0))
+        if (rule.Kind.Things.Length > 0 || rule.Kind.Moss.Length > 0 || rule.Kind.Sets.Length > 0 || rule.Kind.Legend.Any(l => l.State != 0))
         {
             var states = new byte[128];
             foreach (StructureLetter own in rule.Kind.Legend) states[own.Letter] = own.State;
@@ -123,6 +123,19 @@ public sealed class Laid
                         (over[at], overState[at]) = (Tiles.MossCarpet, Moss.State(most, most));
                     }
                 }
+            foreach ((int mx, int my, int piece) in rule.Kind.Marks) objState[my * Width + mx] = (byte)piece;
+            for (int j = 0; j < rule.Kind.GroundStates.Length; j++)
+                for (int i = 0; i < Width; i++)
+                    if (rule.Kind.GroundStates[j][i] is var said and not '.') groundState[j * Width + i] = (byte)(said <= '9' ? said - '0' : said - 'a' + 10);
+            foreach ((string tile, (int X, int Y, int State)[] places) in rule.Kind.Sets)
+            {
+                TileKind set = Tiles.Named(tile)!;
+                (ushort[] layer, byte[] state) = set.Layer switch
+                {
+                    TileLayer.Ground => (ground, groundState), TileLayer.Wall => (wall, groundState), TileLayer.Floor => (over, overState), _ => (obj, objState),
+                };
+                foreach ((int sx, int sy, int st) in places) (layer[sy * Width + sx], state[sy * Width + sx]) = (set.Id, (byte)st);
+            }
             // Fire that burns where it stands has kept the moss back all along (decision 0121).
             for (int j = 0; j < Height; j++)
                 for (int i = 0; i < Width; i++)

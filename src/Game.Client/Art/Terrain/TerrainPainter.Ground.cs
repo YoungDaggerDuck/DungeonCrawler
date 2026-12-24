@@ -61,7 +61,9 @@ public static partial class TerrainPainter
                         what.AsSpan(((ty - ty0) * TS) * wide + (tx - tx0) * TS), wide);
             Details(around, tx0, ty0, tx1, ty1, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, what, wide);
             Slabs(world, around, what, wide, pixels[(((ty0 - originTy) * TS) * into.Width + (tx0 - originTx) * TS)..], into.Width, tx0, ty0, tx1, ty1);
+            Landings(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             Floors(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
+            Patches(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FlatObjects(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
             FenceShadows(world, into, originTx, originTy, tx0, ty0, tx1, ty1);
         }
@@ -88,7 +90,7 @@ public static partial class TerrainPainter
             {
                 ushort obj = world.GetTile(TileLayer.Object, tx, ty);
                 if (obj == Tiles.None || flat[obj] is not { } pictures || world.IsWall(tx, ty)) continue;
-                Picture picture = pictures[ObjectArt.PictureAt(obj, tx, ty, 0)];
+                Picture picture = pictures[ObjectArt.ByState(obj) ? ObjectArt.ShapeAt(world, obj, tx, ty) : ObjectArt.PictureAt(obj, tx, ty, 0)];
                 // A tile with no ground under it (the unseen) has no shadow to lie in.
                 ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
                 GroundLook? look = ground == Tiles.None ? null : TerrainLooks.Ground(ground);

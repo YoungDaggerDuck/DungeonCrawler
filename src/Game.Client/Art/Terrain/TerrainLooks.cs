@@ -81,8 +81,14 @@ public static class TerrainLooks
             Water = new WaterLook
             {
                 Line = Palette.Spring[1], Shallow = Rgba.Hex("#6cc9c4"), Deep = Rgba.Hex("#1a7884"), DeepFrom = 14, Rim = Rgba.Hex("#a6e8ee"),
-                Round = true, RoundReach = 0.9, Clear = SpringClear(),
+                Round = true, RoundReach = 0.9, Clear = SpringClear(), Living = SpringLiving(),
             },
+        },
+        // A landing (decision 0129): its boards are TerrainPainter.Landing.cs's, over the water it stands in; these are its tones on a map.
+        [Tiles.Landing] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#7c5236"), Rgba.Hex("#9a6a42"), Rgba.Hex("#b58250"), Rgba.Hex("#cd9c64")],
+            Edge = Rgba.Hex("#7c5236"), Shadow = Rgba.Hex("#5a3a2c"), DeepShadow = Rgba.Hex("#3c2622"), Grain = 0, Patches = 0,
         },
         [Tiles.PoolWater] = new GroundLook
         {
@@ -99,6 +105,8 @@ public static class TerrainLooks
                 // stones in it. Its shore is drawn round (Round), and the grass's blades reach over it.
                 Line = Rgba.Hex("#2d6862"), Shallow = Rgba.Hex("#2f6e6c"), Deep = Palette.Pool[0], DeepFrom = 11,
                 Cut = Palette.Bank,
+                // It keeps its own look, and moves, and mirrors what stands by it (decision 0128).
+                Living = new LivingLook { Glint = Rgba.Hex("#8fc4e4"), Bright = Rgba.Hex("#ecf8ff"), Sky = Rgba.Hex("#8fb8d8"), Mirrors = 0.55f, FishOneTo = 14 },
                 // Sunk into the ground as a hole, by its tiles (decision 0088): stones over earth along its far bank.
                 Sunken = new SunkenLook
                 {
@@ -111,6 +119,28 @@ public static class TerrainLooks
                     Floor = Tiles.EarthGround,
                     Pebble = [Rgba.Hex("#4a4038"), Rgba.Hex("#6e6253"), Rgba.Hex("#958671"), Rgba.Hex("#b9ab92")],
                     // The owner's lip of grass (decision 0098, tools/mockups/look_pond2.py, after their picture of 19 December).
+                    Lip = [Rgba.Hex("#9fc23c"), Rgba.Hex("#b2d444"), Rgba.Hex("#c4e650"), Rgba.Hex("#d8f466")],
+                    Under = [Rgba.Hex("#4f7a26"), Rgba.Hex("#36581e")], Speck = Rgba.Hex("#557f26"),
+                },
+            },
+        },
+        // The Starwell's (decision 0125): sunk as the meadow's pool is, its stones blue and going down into the dark. What moves on it, and what lies in it, is StarPool's.
+        [Tiles.StarWater] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#060b20"), Rgba.Hex("#080e28"), Rgba.Hex("#0a1431"), Rgba.Hex("#0c183a")],
+            Edge = Rgba.Hex("#060b20"), Shadow = Rgba.Hex("#050817"), DeepShadow = Rgba.Hex("#03050f"),
+            Grain = 0, Patches = 0,
+            Water = new WaterLook
+            {
+                Line = Rgba.Hex("#10264f"), Shallow = Rgba.Hex("#1a427a"), Deep = Rgba.Hex("#060b20"), DeepFrom = 11,
+                Sunken = new SunkenLook
+                {
+                    Cobble = [Rgba.Hex("#0b1836"), Rgba.Hex("#10264f"), Rgba.Hex("#163463"), Rgba.Hex("#1f4a80"), Rgba.Hex("#2b6499"), Rgba.Hex("#3f86b8")],
+                    Shallow = Rgba.Hex("#143058"), Deep = Rgba.Hex("#050a1c"),
+                    Line = [Rgba.Hex("#86d4ea"), Rgba.Hex("#3580b4")], SideLight = Rgba.Hex("#3580b4"),
+                    Ripple = Rgba.Hex("#0a1431"), Glint = Rgba.Hex("#0a1431"),
+                    Floor = Tiles.StoneGround,
+                    Pebble = [Rgba.Hex("#0b1836"), Rgba.Hex("#10264f"), Rgba.Hex("#163463"), Rgba.Hex("#1f4a80")],
                     Lip = [Rgba.Hex("#9fc23c"), Rgba.Hex("#b2d444"), Rgba.Hex("#c4e650"), Rgba.Hex("#d8f466")],
                     Under = [Rgba.Hex("#4f7a26"), Rgba.Hex("#36581e")], Speck = Rgba.Hex("#557f26"),
                 },
@@ -136,6 +166,45 @@ public static class TerrainLooks
         [Tiles.SkyEarth] = MeadowEarth(),
         // The skywell's shore of sand, rippled (decision 0104); the grass laps over it as over the meadow's earth.
         [Tiles.SkySilt] = OasisSand(),
+        // The hidden beach (decision 0130): the same sand, with more of the sea's in it, and the sea, whose waves run up it (Rendering/Water/OpenWater.Surf.cs).
+        [Tiles.BeachSand] = OasisSand() with { Tile = OasisSand().Tile! with { Details = SandThings, DetailsByWater = 0, DetailsOneIn = 12, DetailsNearWaterOneIn = 5 } },
+        [Tiles.ForestPath] = TroddenEarth(),
+        [Tiles.BrookWater] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#13354a"), Rgba.Hex("#1a4659"), Rgba.Hex("#245c66"), Rgba.Hex("#35706c")],
+            Edge = Rgba.Hex("#3a2a26"), Shadow = Rgba.Hex("#13354a"), DeepShadow = Rgba.Hex("#0f283d"), Grain = 0, Patches = 0,
+            Water = new WaterLook { Line = Rgba.Hex("#543c30"), Shallow = Rgba.Hex("#35706c"), Deep = Rgba.Hex("#13354a"), DeepFrom = 10, Round = true, RoundReach = 0.9, Living = BrookLiving() },
+        },
+        // The Blushgrove's (decision 0137): the meadow's own grass, a little fresher; its brook and its pond, clear and green over sand; its spring, milky; and what stands in or on them, whose pictures cover all of it (TerrainPainter.Patches.cs).
+        [Tiles.GroveGrass] = GroveGrass(),
+        [Tiles.GroveDarkGrass] = DarkGrass(),
+        [Tiles.GroveWater] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#418e94"), Rgba.Hex("#52a5a0"), Rgba.Hex("#6bbcac"), Rgba.Hex("#8ed0b8")],
+            Edge = Rgba.Hex("#418e94"), Shadow = Rgba.Hex("#377a87"), DeepShadow = Rgba.Hex("#30697a"), Grain = 0, Patches = 0,
+            Water = new WaterLook { Line = Rgba.Hex("#8ed0b8"), Shallow = Rgba.Hex("#8ed0b8"), Deep = Rgba.Hex("#418e94"), DeepFrom = 14, Living = KoiLiving() },
+        },
+        [Tiles.GroveSpring] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#6cb4b8"), Rgba.Hex("#79c1c0"), Rgba.Hex("#8dcfca"), Rgba.Hex("#aadfd6")],
+            Edge = Rgba.Hex("#79c1c0"), Shadow = Rgba.Hex("#6cb4b8"), DeepShadow = Rgba.Hex("#5ea6ae"), Grain = 0, Patches = 0,
+            Water = new WaterLook { Line = Rgba.Hex("#c9ece2"), Shallow = Rgba.Hex("#aadfd6"), Deep = Rgba.Hex("#6cb4b8"), DeepFrom = 14, Living = MilkLiving() },
+        },
+        [Tiles.GroveBridge] = GroveFloor("#8a5a3a", "#a87848", "#c49a5e", "#d8b478"),
+        [Tiles.GroveStep] = GroveFloor("#6c667a", "#8f889a", "#b2abb6", "#d3ccd0"),
+        [Tiles.GroveRoom] = GroveFloor("#7a4c3a", "#96624a", "#b27c58", "#c8946a"),
+        [Tiles.SteppingStone] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#6c667a"), Rgba.Hex("#8f889a"), Rgba.Hex("#b2abb6"), Rgba.Hex("#d3ccd0")],
+            Edge = Rgba.Hex("#6c667a"), Shadow = Rgba.Hex("#4a4658"), DeepShadow = Rgba.Hex("#3a3648"), Grain = 0, Patches = 0,
+        },
+        [Tiles.SeaWater] = new GroundLook
+        {
+            Tones = [Rgba.Hex("#1f5f7f"), Rgba.Hex("#277691"), Rgba.Hex("#338fa0"), Rgba.Hex("#47a9ad")],
+            Edge = Rgba.Hex("#277691"), Shadow = Rgba.Hex("#1a4c6d"), DeepShadow = Rgba.Hex("#173d5b"),
+            Grain = 0, Patches = 0,
+            Water = new WaterLook { Line = Rgba.Hex("#66bfb8"), Shallow = Rgba.Hex("#8fd0bf"), Deep = Rgba.Hex("#1f5f7f"), DeepFrom = 14, Rim = Rgba.Hex("#d6f0e8"), Round = true, RoundReach = 0.9, Clear = SpringClear(), Living = SeaLiving() },
+        },
     };
 
     /// <summary>
@@ -252,6 +321,94 @@ public static class TerrainLooks
         Ripple = Rgba.Hex("#a6e8ee"), RippleEnd = Rgba.Hex("#6ccfdd"), Glint = Rgba.Hex("#ffffff"), GlintArm = Rgba.Hex("#c8f0e8"),
     };
 
+    // The oasis's water as it moves (decision 0128, tools/mockups/oasis.py): pale at its shore, teal and then deep, its bottom the oasis's own sand with weed and shells on it.
+    static LivingLook SpringLiving() => new()
+    {
+        Tints = [Rgba.Hex("#bfe0bd"), Rgba.Hex("#93d2bb"), Rgba.Hex("#66bcae"), Rgba.Hex("#45a49f"), Rgba.Hex("#328c91"), Rgba.Hex("#287682"), Rgba.Hex("#205f70")],
+        Bottom = Tiles.SkySilt, Rim = Rgba.Hex("#def0d6"), RimLight = Rgba.Hex("#f6fcea"),
+        Glint = Rgba.Hex("#a8ded0"), Bright = Rgba.Hex("#f4fff6"), Sky = Rgba.Hex("#c4e2de"), Mirrors = 0.66f,
+        Things = SpringClear().Things, Weed = [Rgba.Hex("#1f4a40"), Rgba.Hex("#2c6350"), Rgba.Hex("#3f7f5a"), Rgba.Hex("#5b9a62")], FishOneTo = 12,
+    };
+
+    // The forest's path and its brook (decision 0131, tools/mockups/forest.py): trodden earth with leaves on it, and dark water in banks of earth, clear at its sides, that runs.
+    static GroundLook TroddenEarth() => new()
+    {
+        Tones = [Palette.Soil[1], Palette.Soil[2], Palette.Soil[3], Palette.Soil[4]],
+        Edge = Palette.Soil[1], Shadow = Rgba.Hex("#45302a"), DeepShadow = Rgba.Hex("#342420"),
+        Tile = new TileLook
+        {
+            Style = TileStyle.Soil, Salt = 0x6A5C, Lies = 0, Designs = 4, Ramp = Palette.Soil, Rows = TileLook.EarthRows(GrassRows, 0x6A5C),
+            Details = PathThings, DetailsOneIn = 2,
+        },
+        Patches = 0,
+    };
+
+    // Leaves, green ones and gold, and small stones.
+    static TileDetail[] PathThings =>
+    [
+        new() { Name = "leaves", Colours = PathColours, Rows = [".gg....", "ghi....", ".hi..j.", "....jkl", ".....l."] },
+        new() { Name = "leaves", Colours = PathColours, Rows = ["...jj..", "gh.klm.", ".i..m..", "......g", ".....hi"] },
+        new() { Name = "leaves", Colours = PathColours, Rows = [".j...", "jkl..", ".lm..", "...gg", "..ghi"] },
+        new() { Name = "leaf", Colours = PathColours, Rows = [".gg.", "ghhi", ".hi."] },
+        new() { Name = "leaf", Colours = PathColours, Rows = [".jj.", "jkkl", ".lm."] },
+        new() { Name = "stones", Colours = PathColours, Rows = [".ab...", "abcd..", ".cd.ab", "....cd"] },
+    ];
+
+    static Dictionary<char, Rgba> PathColours => new()
+    {
+        ['a'] = Rgba.Hex("#dcd2c6"), ['b'] = Rgba.Hex("#aba098"), ['c'] = Rgba.Hex("#857a78"), ['d'] = Rgba.Hex("#4a3630"),
+        ['g'] = Rgba.Hex("#7fae4a"), ['h'] = Rgba.Hex("#527c38"), ['i'] = Rgba.Hex("#33502c"),
+        ['j'] = Rgba.Hex("#f0b648"), ['k'] = Rgba.Hex("#d8842e"), ['l'] = Rgba.Hex("#a8541f"), ['m'] = Rgba.Hex("#5a3222"),
+    };
+
+    static LivingLook BrookLiving() => new()
+    {
+        Tints = [Rgba.Hex("#4f7f6c"), Rgba.Hex("#35706c"), Rgba.Hex("#245c66"), Rgba.Hex("#1a4659"), Rgba.Hex("#13354a"), Rgba.Hex("#0f283d")],
+        Bottom = Tiles.ForestPath, Deepest = 17, Show = 0.30f, Flows = 15,
+        Banks = [Rgba.Hex("#241a1c"), Rgba.Hex("#3a2a26"), Rgba.Hex("#543c30"), Rgba.Hex("#74553e"), Rgba.Hex("#94704e")],
+        Rim = Rgba.Hex("#96c2be"), Glint = Rgba.Hex("#78b0bc"), Bright = Rgba.Hex("#e2f6f6"), Sky = Rgba.Hex("#96c4be"), Mirrors = 0.62f,
+        Things = [new() { Name = "stones", Colours = PathColours, Rows = [".ab...", "abcd..", ".cd.ab", "....cd"] }], ThingsOneIn = 2,
+    };
+
+    static GroundLook GroveFloor(string dark, string low, string body, string light) => new()
+    {
+        Tones = [Rgba.Hex(dark), Rgba.Hex(low), Rgba.Hex(body), Rgba.Hex(light)], Edge = Rgba.Hex(low), Shadow = Rgba.Hex(dark), DeepShadow = Rgba.Hex(dark), Grain = 0, Patches = 0,
+    };
+
+    static GroundLook GroveGrass()
+    {
+        GroundLook grass = Grass([], 0);
+        static Rgba Fresher(Rgba c) => new((byte)Math.Min(255, c.R * 261 >> 8), (byte)Math.Min(255, c.G * 258 >> 8), (byte)Math.Min(255, c.B * 264 >> 8));
+        return grass with { Tones = [.. grass.Tones.Select(Fresher)], Edge = Fresher(grass.Edge), Shadow = Fresher(grass.Shadow), Tile = grass.Tile! with { Ramp = [.. grass.Tile!.Ramp.Select(Fresher)], DetailsOneIn = 60 } };
+    }
+
+    // The brook and the pond of the Blushgrove (decision 0137, tools/mockups/blushgrove.py): shallow and green over sand; its fish are koi (OpenWater.Koi.cs).
+    static LivingLook KoiLiving() => new()
+    {
+        Tints = [Rgba.Hex("#b4e2c6"), Rgba.Hex("#8ed0b8"), Rgba.Hex("#6bbcac"), Rgba.Hex("#52a5a0"), Rgba.Hex("#418e94"), Rgba.Hex("#377a87"), Rgba.Hex("#30697a")],
+        DuskTints = [Rgba.Hex("#f0b0c4"), Rgba.Hex("#d592bc"), Rgba.Hex("#a87cb8"), Rgba.Hex("#7a6cb0"), Rgba.Hex("#5c60a4"), Rgba.Hex("#4a5696"), Rgba.Hex("#404c86")],
+        Bottom = Tiles.SkySilt, Deepest = 34, Show = 0.56f, Seen = 0.46f, Calm = 0.78f, RimLight = Rgba.Hex("#f6fcea"), KoiOneTo = 15,
+        Glint = Rgba.Hex("#c4dad4"), Bright = Rgba.Hex("#fff6f4"), Sky = Rgba.Hex("#d6ced6"), Mirrors = 0.56f,
+        Things = SpringClear().Things, ThingsOneIn = 5,
+    };
+
+    // Its hot spring: milky, so little of its bottom is seen, and light where it comes up.
+    static LivingLook MilkLiving() => new()
+    {
+        Tints = [Rgba.Hex("#d6f2ea"), Rgba.Hex("#c0e8de"), Rgba.Hex("#aadfd6"), Rgba.Hex("#8dcfca"), Rgba.Hex("#7cc4c2"), Rgba.Hex("#79c1c0")],
+        Bottom = Tiles.StoneGround, Deepest = 22, Show = 0.10f, Seen = 0.40f, Calm = 0.9f, Rim = Rgba.Hex("#ecf8f0"),
+        Glint = Rgba.Hex("#e2f6f0"), Bright = Rgba.Hex("#fffffc"), Sky = Rgba.Hex("#eeeeec"), Mirrors = 0.22f,
+    };
+
+    // The sea of the hidden beach (tools/mockups/cove.py).
+    static LivingLook SeaLiving() => new()
+    {
+        Tints = [Rgba.Hex("#b9dcc0"), Rgba.Hex("#8fd0bf"), Rgba.Hex("#66bfb8"), Rgba.Hex("#47a9ad"), Rgba.Hex("#338fa0"), Rgba.Hex("#277691"), Rgba.Hex("#1f5f7f"), Rgba.Hex("#1a4c6d"), Rgba.Hex("#173d5b")],
+        Bottom = Tiles.BeachSand, Deepest = 118, Show = 0.16f, Surf = true,
+        Glint = Rgba.Hex("#b0e2d6"), Bright = Rgba.Hex("#f6fff6"), Sky = Rgba.Hex("#c8e8e2"), Mirrors = 0.6f,
+        Things = SpringClear().Things, ThingsOneIn = 3, Weed = [Rgba.Hex("#1f4a40"), Rgba.Hex("#2c6350"), Rgba.Hex("#3f7f5a"), Rgba.Hex("#5b9a62")], FishOneTo = 60,
+    };
+
     static Dictionary<char, Rgba> ShellColours => new()
     {
         ['a'] = Rgba.Hex("#f2d9c4"), ['b'] = Rgba.Hex("#e0a98f"), ['c'] = Rgba.Hex("#b97a68"), ['d'] = Rgba.Hex("#fff1e0"),
@@ -266,11 +423,26 @@ public static class TerrainLooks
         Edge = Palette.Sand[2], Shadow = Rgba.Hex("#ad8a5a"), DeepShadow = Rgba.Hex("#9c7b4f"),
         Tile = new TileLook
         {
-            Style = TileStyle.Drawn, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B),
-            Details = SandTufts, DetailsOneIn = 200, DetailsNearWaterOneIn = 3,
+            Style = TileStyle.Dunes, Salt = 0x6A5B, Lies = 0, Designs = 4, Ramp = Palette.Sand, Rows = TileLook.SandRows(GrassRows, 0x6A5B),
+            Details = [.. SandTufts, .. SandTufts, .. SandThings], DetailsByWater = 8, DetailsOneIn = 14, DetailsNearWaterOneIn = 4, DetailsGather = true,
         },
         Patches = 0,
     };
+
+    // What lies in the sand (decision 0128, tools/mockups/lively.py): shells, stones, pieces of driftwood, each with a line of the sand's shade under it, down and to the right. They lie in handfuls (TileLook.DetailsGather).
+    static TileDetail[] SandThings =>
+    [
+        new() { Name = "scallop", Rows = [".abb..", "abcbd.", "bacads", ".cddss", "..sss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#fff6ea"), ['b'] = Rgba.Hex("#f3cdb8"), ['c'] = Rgba.Hex("#d99a86"), ['d'] = Rgba.Hex("#a8685e"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "whelk", Rows = ["..aab..", ".abbcd.", "abcbcds", ".cdddss", "..ssss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#fffdf4"), ['b'] = Rgba.Hex("#e9dccb"), ['c'] = Rgba.Hex("#bda795"), ['d'] = Rgba.Hex("#8a7468"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "small shell", Rows = ["aab..", "bcbd.", ".ddss", "..ss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#fdf0f6"), ['b'] = Rgba.Hex("#dfb7cf"), ['c'] = Rgba.Hex("#b487a8"), ['d'] = Rgba.Hex("#7f5a78"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "stone", Rows = [".ab..", "abbc.", "bccds", ".ssss"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#e4d9d2"), ['b'] = Rgba.Hex("#b7a8a6"), ['c'] = Rgba.Hex("#8b7a80"), ['d'] = Rgba.Hex("#5f505c"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "large stone", Rows = [".aab..", "abbbc.", "bbccds", ".cddss", "..sss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#efe3d2"), ['b'] = Rgba.Hex("#c6b39c"), ['c'] = Rgba.Hex("#95806f"), ['d'] = Rgba.Hex("#66544d"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "pebble", Rows = ["ab.", "cds", ".ss"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#e8dcd0"), ['b'] = Rgba.Hex("#bba99e"), ['c'] = Rgba.Hex("#97857e"), ['d'] = Rgba.Hex("#66565a"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "driftwood, branched", Rows = ["..........ab..", ".......aabbss.", "a...aabbbcss..", "baabbbcccds...", ".bbcccddsss...", "..dddssss.....", "...sss........"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d8c3a4"), ['b'] = Rgba.Hex("#ab8f74"), ['c'] = Rgba.Hex("#7d6553"), ['d'] = Rgba.Hex("#513e38"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "driftwood, bent", Rows = [".a......ab.", ".ba...abbss", "..babbbcds.", "aabbbccdss.", "bccdddsss..", ".dsssss....", "..s........"], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d8c3a4"), ['b'] = Rgba.Hex("#ab8f74"), ['c'] = Rgba.Hex("#7d6553"), ['d'] = Rgba.Hex("#513e38"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "driftwood", Rows = ["aaaabbab.", "bbcbbccds", ".ddddddss", "..ssssss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d8c3a4"), ['b'] = Rgba.Hex("#ab8f74"), ['c'] = Rgba.Hex("#7d6553"), ['d'] = Rgba.Hex("#513e38"), ['s'] = Palette.Sand[0] } },
+        new() { Name = "a chip of wood", Rows = ["...aab.", "aabbcds", "bccddss", ".sssss."], Colours = new Dictionary<char, Rgba> { ['a'] = Rgba.Hex("#d8c3a4"), ['b'] = Rgba.Hex("#ab8f74"), ['c'] = Rgba.Hex("#7d6553"), ['d'] = Rgba.Hex("#513e38"), ['s'] = Palette.Sand[0] } },
+    ];
 
     // Small patches of grass in the skywell's sand (decision 0108, the owner's pick from tools/mockups/look_oasis10.py: "like
     // pebbles in the old grass", "closer to the water rather than further away"): the grass's palest and middle greens over
@@ -407,13 +579,19 @@ public static class TerrainLooks
             groundById[sky] = bare is { } own ? groundById[of]! with { Bare = own } : groundById[of];
             materialById[sky] = of;
         }
+        // What lies on a Starwell's bottom is all under one water.
+        for (ushort kind = Tiles.StarWater; kind <= Tiles.StarHeartGiven; kind++) (groundById[kind], materialById[kind]) = (groundById[Tiles.StarWater], Tiles.StarWater);
         foreach (var (kind, look) in walls) wallById[kind] = look;
         // The temple's floor: every kind of it is of its slabs' own tones, and is painted by TerrainPainter.Slabs.cs.
         for (ushort slab = Tiles.TempleFloor; slab <= Tiles.OldPavingBroken; slab++)
             groundById[slab] = new GroundLook { Tones = Palette.Slab[2..6], Edge = Palette.Slab[2], Shadow = Palette.Slab[1], DeepShadow = Palette.Slab[0], Grain = 0, Patches = 0 };
+        for (ushort kind = Tiles.BloomHeart; kind < Tiles.Count; kind++)
+            if (Tiles.IsHouseFloor(kind)) groundById[kind] = groundById[Tiles.TempleFloor];
         wallById[Tiles.TempleWall] = BuiltOf(new BuiltLook { Stone = Palette.TempleStone[..7], Face = BuiltTextures.CastleFace, Mossy = true });
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
+        // The Blushgrove's house (decision 0137) is a picture to a wall (TerrainPainter.Patches.cs); it is lit as every wall that is built.
+        wallById[Tiles.GroveWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         foreach (var (kind, look) in floors) floorById[kind] = look;
         for (int i = 0; i < textureById.Length; i++) textureById[i] = materialById[i];
         // Grass strewn with fallen petals is the grass itself under them (review 1, S6).

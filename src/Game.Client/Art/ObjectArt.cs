@@ -65,32 +65,6 @@ public static partial class ObjectArt
     }
 
     /// <summary>
-    /// Roots growing out of the earth onto the floor: two thick arches of root and a small loop, each lit along its
-    /// top from the upper left and dark on its underside, so that they read as roots and not as scratches. They lie
-    /// flat.
-    /// </summary>
-    public static Picture Roots()
-    {
-        Rgba[] w = Palette.Wood;
-        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] }, { 'H', w[5] } };
-        string[] rows =
-        [
-            "......hHh.......",
-            "....hHllmmd.....",
-            "...hlmd..dmd....",
-            "..hlmd....dmd.hh",
-            "..lmd......mdhlm",
-            ".hlmd......dmlmd",
-            ".lmd..hHh..dmmd.",
-            "hlmd.hlmmd..dd..",
-            "lmd..lmd.md.....",
-            "md...md...d.....",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 8, colour.Height + 3);
-    }
-
-    /// <summary>
     /// Three stones lying loose, a large, a middling and a small, in the stone's lighter tones: lit on their tops
     /// from the upper left, dark only along their feet, so that on lit clay they read as stones and not as holes.
     /// They lie flat.
@@ -114,34 +88,6 @@ public static partial class ObjectArt
         ];
         PixelCanvas colour = Sprites.Sprite(rows, pal);
         return new Picture(colour, 6, colour.Height + 3);
-    }
-
-    /// <summary>
-    /// What roots cut leave (decision 0066): the stub they grew from, cut off flat and low. Its cut face, seen from above,
-    /// is the wood's middle tone with a ring a step lighter round a dark heart, in a rim of bark; below it a band of bark,
-    /// lit on its left; and at its foot the roots it fed spread out sideways along the floor, lit on their tops, as the
-    /// roots were. It lies flat.
-    /// </summary>
-    public static Picture RootStump()
-    {
-        Rgba[] w = Palette.Wood;
-        var pal = new Pal { { 'd', w[1] }, { 'm', w[2] }, { 'l', w[3] }, { 'h', w[4] } };
-        string[] rows =
-        [
-            "................",
-            "................",
-            ".....dddddd.....",
-            "...ddmmmmmmdd...",
-            "..dmmllllllmmd..",
-            "..dmlmmddmmlmd..",
-            "..dmmllllllmmd..",
-            "..ldmmmmmmmmdd..",
-            "hhlmdmdmmdmdmlhh",
-            "ddmd........dmdd",
-            "................",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 8, colour.Height + 3);
     }
 
     /// <summary>
@@ -170,57 +116,6 @@ public static partial class ObjectArt
     }
 
     /// <summary>
-    /// Moss just planted (decision 0067): a low tuft in the moss's own greens, lit on its tips from the upper left, as
-    /// the moss carried is. It lies flat.
-    /// </summary>
-    public static Picture MossSprout()
-    {
-        Rgba[] l = Palette.Leaf;
-        var pal = new Pal { { 'g', l[1] }, { 'M', l[2] }, { 'L', l[3] }, { 'a', l[4] }, { 'A', l[5] } };
-        string[] rows =
-        [
-            "..........",
-            "....a.....",
-            "..a.aA.a..",
-            "..LaLaLa..",
-            ".gMLMLMLg.",
-            "..gMMMMg..",
-            "...gggg...",
-            "..........",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 5, colour.Height + 4);
-    }
-
-    /// <summary>
-    /// Moss grown into a clump (decision 0067): a mound of moss with two buds of glowcap rising from it, still closed
-    /// and dark, that will open into caps that shine. It stands, and blocks nothing.
-    /// </summary>
-    public static Picture MossClump()
-    {
-        Rgba[] l = Palette.Leaf, b = Palette.Bone, c = Palette.Glowcap;
-        var pal = new Pal
-        {
-            { 'g', l[1] }, { 'M', l[2] }, { 'L', l[3] }, { 'a', l[4] },
-            { 't', c[0] }, { 'T', c[1] }, { 'p', c[2] }, { 'b', b[1] },
-        };
-        string[] rows =
-        [
-            "....Tp...pT.",
-            "...tTT...TTt",
-            "....b.....b.",
-            "..aLb.aa..bL",
-            ".aLLLaLLaLLa",
-            "aLMLLLMLLMLM",
-            "MLMMLMMMLMMg",
-            "gMMMMMMMMMg.",
-            ".ggggggggg..",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, colour.Width / 2, colour.Height + 3) { ShadowWidth = 10 };
-    }
-
-    /// <summary>
     /// A workbench, seen as a wall is (decision 0115): a top of planks with a stone on it over its front, an apron and two legs.
     /// It stops feet, like a fence. The item is the same picture (ItemArt).
     /// </summary>
@@ -228,95 +123,6 @@ public static partial class ObjectArt
     {
         PixelCanvas colour = ItemArt.Workbench();
         return new Picture(colour, 8, colour.Height) { ShadowWidth = 16 };
-    }
-
-    /// <summary>
-    /// A cluster of glowcaps: three pale-stemmed mushrooms whose caps shine a cold sea-green, with dark gills under
-    /// them. The caps are the glow picture, so they show in the dark of mossdeep, whose light they are.
-    /// </summary>
-    public static Picture Glowcap()
-    {
-        Rgba[] b = Palette.Bone, c = Palette.Glowcap;
-        var pal = new Pal
-        {
-            { 'W', c[4] }, { 'A', c[3] }, { 'a', c[2] }, { 'c', c[0] }, { 'd', c[1] },
-            { 'b', b[1] }, { 'B', b[2] },
-        };
-        string[] rows =
-        [
-            "...aAAa......",
-            "..aAWWAa.....",
-            "..cddddc.aAa.",
-            "....Bb..aAWAa",
-            "....Bb..cdddc",
-            ".aAa.Bb..Bb..",
-            "aAWAaBb..Bb..",
-            "cdddc.Bb.Bb..",
-            "..Bb..Bb.Bb..",
-            "..BbbbBbBb...",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        var glow = new PixelCanvas(colour.Width, colour.Height);
-        for (int y = 0; y < rows.Length; y++)
-            for (int x = 0; x < rows[y].Length; x++)
-                if (rows[y][x] is 'W' or 'A' or 'a') glow.SetPixel(x, y, pal[rows[y][x]]);
-        return new Picture(colour, colour.Width / 2, colour.Height + 3, glow) { ShadowWidth = 10 };
-    }
-
-    /// <summary>Tall reeds on a bank (decision 0071): blades and two seed heads. A figure walks through them.</summary>
-    public static Picture Reeds()
-    {
-        Rgba[] l = Palette.Leaf, w = Palette.Wood;
-        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] }, { 'a', l[4] }, { 'h', w[1] }, { 'H', w[2] } };
-        string[] rows =
-        [
-            "...H........",
-            "...h.....H..",
-            "...h.....h..",
-            "...L.....h..",
-            "..aL..a..L..",
-            "..LG..L..G.a",
-            "..LG.aL..G.L",
-            ".aG..LG.aG.L",
-            ".LG..LG.LG.G",
-            ".LG.aG..LGLG",
-            "aG..LG.aG.LG",
-            "LG..LG.LG.G.",
-            "LGaLG..LGLG.",
-            "GgLGg.aGgG..",
-            "GgGg..LGgg..",
-            ".gGg.gGgg...",
-            "..gggggg....",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        return new Picture(colour, 6, colour.Height + 1) { ShadowWidth = 10 };
-    }
-
-    /// <summary>
-    /// A pale lily on still water (decision 0071): a round pad split to its middle, and a flower that gives the pond its
-    /// light. The flower is its glow picture. It lies flat.
-    /// </summary>
-    public static Picture PaleLily()
-    {
-        Rgba[] l = Palette.Leaf;
-        var pal = new Pal { { 'g', l[1] }, { 'G', l[2] }, { 'L', l[3] }, { 'c', "#62a8a0" }, { 'a', "#a6e0d2" }, { 'A', "#dcf6ee" }, { 'W', "#f4fffa" } };
-        string[] rows =
-        [
-            "....aAa.....",
-            "..aAWWAa....",
-            "..cAWAac.L..",
-            ".gLcaacLLLG.",
-            "gLLLGGLLLGGg",
-            "gLGG.GLLGGGg",
-            ".gGG..GGGGg.",
-            "..gg..gggg..",
-        ];
-        PixelCanvas colour = Sprites.Sprite(rows, pal);
-        var glow = new PixelCanvas(colour.Width, colour.Height);
-        for (int y = 0; y < rows.Length; y++)
-            for (int x = 0; x < rows[y].Length; x++)
-                if (rows[y][x] is 'W' or 'A' or 'a') glow.SetPixel(x, y, pal[rows[y][x]]);
-        return new Picture(colour, 6, colour.Height + 4, glow);
     }
 
     /// <summary>
@@ -338,34 +144,26 @@ public static partial class ObjectArt
         Tiles.Torch => Torch(frame),
         Tiles.SpentTorch => SpentTorch(),
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FencePicture(kind, design),
+        _ when IsPlant(kind) => PlantPicture(kind, design),
         _ when IsDoor(kind) => DoorPicture(kind, design),
         _ when OfTemple(kind) => TemplePicture(kind, design, frame),
-        Tiles.Roots => Roots(),
+        _ when OfHouse(kind) => HousePicture(kind, design),
+        _ when OfCamp(kind) => CampPicture(kind, frame),
+        _ when OfBeach(kind) => BeachPicture(kind, design),
+        _ when OfGrove(kind) => GrovePicture(kind, design),
+        Tiles.DeepTree => DeepTree(design),
+        Tiles.GoldTree => GoldTree(design),
+        Tiles.Waystone => WaystonePicture(design),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
-        Tiles.Glowcap => Glowcap(),
-        Tiles.RootStump => RootStump(),
         Tiles.StoneChips => StoneChips(),
-        Tiles.MossSprout => MossSprout(),
-        Tiles.MossClump => MossClump(),
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => Flowers(kind, design),
-        Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerStems(design),
         Tiles.BlueSpikes => BlueSpikes(design),
-        Tiles.SpikeStems => SpikeStems(),
-        Tiles.BlossomTree => BlossomTree(design, frame),
+        Tiles.BlossomTree => BlossomTree(design),
         Tiles.BareTree => BareTree(design),
-        Tiles.Reeds => Reeds(),
-        Tiles.PaleLily => PaleLily(),
         Tiles.Greatfern => DrawnPalm(design),
         Tiles.LeafTree => DrawnLeafTree(design),
-        Tiles.Bush => Bush(design),
         Tiles.Boulder => Boulder(design),
-        Tiles.TallGrass => TallGrass(design),
-        Tiles.SeedGrass => SeedGrass(design),
-        Tiles.Pampas => Pampas(design),
-        Tiles.Foxtails => Foxtails(design),
-        Tiles.Sedge => Sedge(design),
-        Tiles.Fanleaf => Fanleaf(design),
         Tiles.Birch => DrawnBirch(design, false),
         Tiles.GoldenBirch => DrawnBirch(design, true),
         Tiles.Spruce => Spruce(design, frame),
@@ -374,19 +172,8 @@ public static partial class ObjectArt
         Tiles.TreeStump => TreeStump(design),
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogPiece(kind, design),
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogPiece(kind, design),
-        Tiles.Fern => Fern(design),
         Tiles.Pebbles => Pebbles(design),
-        Tiles.Mushrooms => Mushrooms(design),
-        Tiles.LeafClump => LeafClump(design),
-        Tiles.CutGrass or Tiles.CutSeedGrass or Tiles.CutPampas or Tiles.CutFoxtails or Tiles.CutSedge => CutGrass(),
-        Tiles.CutFern => CutFern(),
-        Tiles.CutBush => CutBush(),
-        Tiles.MushroomSpawn => MushroomSpawn(),
         Tiles.LilyPads => LilyPads(design),
-        Tiles.AmberCaps => Look.AmberCaps ? AmberCaps(design) : Mushrooms(design),
-        Tiles.AmberSpawn => AmberSpawn(),
-        Tiles.CutReeds => CutReeds(),
-        Tiles.CutFanleaf => CutFanleaf(),
         _ => throw new ArgumentException($"There is no picture for the object '{Tiles.Of(kind).Name}'."),
     };
 
@@ -403,10 +190,11 @@ public static partial class ObjectArt
 
     /// <summary>
     /// The glow in the air round an object that gives light (decision 0076): its radius in art pixels and its colour. A
-    /// flame's is warm and wide; a pale lily's small and of its own pale blue-green.
+    /// flame's is warm and wide; a pale lily's small and of its own pale blue-green, a glowcap's faint and teal.
     /// </summary>
     public static (int Radius, Rgba Colour) Halo(ushort kind) => kind == Tiles.PaleLily ? (9, new Rgba(150, 215, 200))
         : kind is Tiles.TempleLamp or Tiles.TempleKeeper or Tiles.TempleAltar ? (13, new Rgba(70, 205, 180))
+        : kind == Tiles.Glowcap ? (14, new Rgba(24, 92, 84)) // little, or its own colours wash out to white
         : kind == Tiles.AmberCaps ? (10, new Rgba(255, 170, 80)) : (FlameHaloRadius, FlameHaloColour);
 
     /// <summary>
@@ -418,7 +206,7 @@ public static partial class ObjectArt
         Tiles.Boulder => 13,
         Tiles.TreeStump => 11,
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast or Tiles.LogShortWest or Tiles.LogShortEast => 9,
-        Tiles.Bush => 14,
+        Tiles.Bush => 18,
         _ => 0,
     };
 
@@ -426,22 +214,20 @@ public static partial class ObjectArt
     public static int Frames(ushort kind) => kind switch
     {
         Tiles.Torch => TorchFrames,
+        Tiles.Campfire => PlaceDrawings.Campfire.Length,
         Tiles.TempleAltar => TempleDrawings.Altar.Length,
         _ => Sways(kind) ? SwayFrames : 1,
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
-    public static bool Sways(ushort kind) => kind is Tiles.BlossomTree
-        or Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
+    public static bool Sways(ushort kind) => kind is Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
     {
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => FlowerDesignsOf(kind),
-        Tiles.FlowerStems or Tiles.WhiteStems or Tiles.PinkStems or Tiles.VioletStems or Tiles.MagentaStems or Tiles.PeachStems => FlowerDesigns,
         Tiles.BlueSpikes => BlueSpikesDesigns,
         Tiles.LilyPads => LilyPadsDesigns,
-        Tiles.AmberCaps => AmberCapsDesigns,
         Tiles.TreeStump => TreeStumpDesigns,
         Tiles.LogWest or Tiles.LogMiddle or Tiles.LogEast => LogDesigns,
         Tiles.LogShortWest or Tiles.LogShortEast => ShortLogDesigns,
@@ -453,17 +239,18 @@ public static partial class ObjectArt
         Tiles.Spruce => SpruceDesigns,
         Tiles.YoungTree => YoungTreeDesigns,
         Tiles.YoungSpruce => YoungSpruceDesigns,
-        Tiles.Bush => BushDesigns,
         Tiles.Boulder => BoulderDesigns,
-        Tiles.TallGrass or Tiles.SeedGrass or Tiles.Pampas or Tiles.Foxtails or Tiles.Sedge => GrassDesigns(kind),
-        Tiles.Fanleaf => FanleafDesigns,
-        Tiles.Fern => FernDesigns,
         Tiles.Pebbles => PebblesDesigns,
-        Tiles.Mushrooms => MushroomsDesigns,
-        Tiles.LeafClump => LeafClumpDesigns,
         Tiles.Fence or Tiles.PicketFence or Tiles.WattleFence => FenceShape.Count, // by its neighbours, never by its place
+        _ when TableOf(kind) is { } plants => plants.Length,
         _ when IsDoor(kind) => DoorShape.Count,
         _ when OfTemple(kind) => TempleDesigns(kind),
+        _ when OfHouse(kind) => HouseDesigns(kind),
+        _ when OfBeach(kind) => BeachDesigns(kind),
+        _ when OfGrove(kind) => GroveDesigns(kind),
+        Tiles.DeepTree => DeepTrees,
+        Tiles.GoldTree => GoldTrees,
+        Tiles.Waystone => ForestDrawings.Marks.Length,
         _ => 1,
     };
 
@@ -503,6 +290,8 @@ public static partial class ObjectArt
         if (Tiles.Of(kind).Piece >= 0) return Hash.Below(x - Tiles.Of(kind).Piece, y, 0xD35B, designs);
         if (kind is Tiles.LeafTree or Tiles.Birch) design = DrawnTreeDesignAt(kind, x, y);
         else if (kind == Tiles.Boulder) design = BoulderDesignAt(x, y);
+        else if (kind == Tiles.Bush) design = BushDesignAt(x, y);
+        else if (IsFungus(kind)) design = FungusDesignAt(kind, x, y);
         else if (designs > 1 && !SideBySide(kind)) design = Hash.Below(x, y, 0xD351, designs);
         else if (designs > 1)
         {

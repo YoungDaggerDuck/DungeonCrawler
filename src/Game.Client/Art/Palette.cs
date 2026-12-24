@@ -98,8 +98,11 @@ public static class Palette
     public static readonly Rgba[] Fieldstone = Ramp("#3c433d", "#5a5d59", "#777871", "#a09f99", "#c7c5b7", "#e6e4e5");
     public static readonly Rgba[] Mushroom = Ramp("#554621", "#81682f", "#a6853e", "#cdab54", "#e7d6af");
     public static readonly Rgba[] Earth = Ramp("#5c4638", "#7a5e4c", "#8f705a", "#a08067", "#b09076");
-    //   Sand       the skywell's warm sand (decision 0104), from its troughs to its lit crests
-    public static readonly Rgba[] Sand = Ramp("#a88454", "#bf9a64", "#d0ad76", "#dfc089", "#ecd4a2");
+    //   Sand       the skywell's warm sand (decisions 0104 and 0128), from its troughs to its lit crests and a grain of light
+    /// <summary>Trodden earth in a forest (decision 0131), dark to light.</summary>
+    public static readonly Rgba[] Soil = [Rgba.Hex("#3a2520"), Rgba.Hex("#51342a"), Rgba.Hex("#694434"), Rgba.Hex("#80543c"), Rgba.Hex("#966747"), Rgba.Hex("#ac7c55"), Rgba.Hex("#c09468")];
+
+    public static readonly Rgba[] Sand = Ramp("#a47a55", "#bc9163", "#cda270", "#dab17d", "#e6c28e", "#f1d5a4", "#fbe9c4");
     // Petals, each from its shade to its light: yellow, white, pink and the blue of the spikes.
     // What the player builds with (decisions 0109 to 0111): the woods of the four floors, darkest first, the oak of beams, and
     // the two stones.

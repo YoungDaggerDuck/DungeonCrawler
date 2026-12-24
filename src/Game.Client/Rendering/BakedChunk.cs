@@ -65,6 +65,9 @@ public sealed class BakedChunk
 
     /// <summary>The chunk's tiles whose picture may hold moss (MossCover.Shows, decision 0121), and those with something in their floor that can shine (decision 0120). In reading order.</summary>
     public List<(int X, int Y)> Mossy { get; } = [];
+
+    /// <summary>The tiles petals lie on (PetalCover, decision 0137).</summary>
+    public List<(int X, int Y)> Petalled { get; } = [];
     public List<(int X, int Y, ushort Ground, byte State)> Shining { get; } = [];
 
     /// <summary>True when moss has come to a tile in or beside the chunk, or left one, since its lists were made: they are made again, and nothing is painted.</summary>

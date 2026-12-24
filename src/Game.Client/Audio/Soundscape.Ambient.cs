@@ -101,6 +101,8 @@ public sealed partial class Soundscape
             AmbientRule rule = Ambience.All[i];
             waits[i] = random.Between(rule.Shortest, rule.Longest);
             if (counts[i] == 0 || lineSound[i] is not { } sound) continue;
+            // Of an evening in the Blushgrove no bird sings, and the grass is still (decision 0137): crickets do, which the simulation says.
+            if (rule.Sky && session.Blushgrove is { Here: true, State.Dusk: > 0.45 }) continue;
             double share = Math.Min(1, counts[i] / (double)rule.Full);
             if (random.Next() >= share) continue;
             if (Placed(nearX[i] - ear.X, nearY[i] - ear.Y) is not { } near) continue;

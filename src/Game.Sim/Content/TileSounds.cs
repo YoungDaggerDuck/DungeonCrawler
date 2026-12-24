@@ -20,6 +20,8 @@ public sealed record TileSounds(string Step, string Dig, string Break, string Pl
         // soft and leafy, picked at a stroke, and boughs, which shake as they are struck whether they give or not.
         ["grass"] = new("step.grass", "", "", "", ""),
         ["water"] = new("", "", "", "", ""),
+        // Water a hand deep, walked on (decision 0125).
+        ["shallows"] = new("step.water", "", "", "", ""),
         ["leaf"] = new("", "", "pick.leaf", "", ""),
         // A pot, and moss grown over a floor (decisions 0120 and 0121).
         ["clay"] = new("step.stone", "", "break.pot", "", ""),

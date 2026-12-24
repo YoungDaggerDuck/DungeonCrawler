@@ -38,5 +38,7 @@ public static class Growths
         new() { Tile = "cut-bush", Becomes = "bush", After = 8 * 60, Within = 14 * 60 },
         new() { Tile = "mushroom-spawn", Becomes = "mushrooms", After = 6 * 60, Within = 10 * 60 },
         new() { Tile = "amber-spawn", Becomes = "amber-caps", After = 6 * 60, Within = 10 * 60 },
+        // Tea puts out new leaves where they were picked (decision 0137).
+        new() { Tile = "grove-tea-picked", Becomes = "grove-tea", After = 3 * 60, Within = 5 * 60 },
     ];
 }

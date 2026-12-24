@@ -1,6 +1,6 @@
 // The structures there are a set number of in a world (StructureSite.InWorld; decision 0120): the temple. A place as large as that finds no room in many plots, and one worth looking for is neither to be missing from a
 // world nor to stand round every corner; so its plots are chosen once for the whole world, from the seed alone: every plot of its biome gets a cost by its place, and the cheapest that have room for it take it, each some plots from the
-// last. A plot that has one lays it before anything else (Plot.PlaceStructures).
+// last. A plot that has one lays it before anything else (Plot.PlaceStructures). One broader than a plot lies over several beside each other (StructureKind.PlotsAcross, decision 0137), each of which lays its own part of it.
 //
 // It is worked out when the first plot is planned and kept, as the plots are: a function of the seed, never saved.
 
@@ -43,11 +43,16 @@ public sealed class Landmarks(Plan plan)
                 {
                     if (taken.Count == many) break;
                     if (taken.Exists(t => Math.Max(Math.Abs(t.Px - px), Math.Abs(t.Py - py)) < apart)) continue;
-                    found.TryGetValue((px, py), out List<Laid>? here);
-                    if (Plot.RoomFor(plan, px, py, rule, biome, here ?? []) is not { } laid) continue;
+                    var beside = new List<Laid>();
+                    for (int k = 0; k < rule.Kind.PlotsAcross; k++)
+                        if (found.TryGetValue((px + k, py), out List<Laid>? there)) beside.AddRange(there);
+                    if (Plot.RoomFor(plan, px, py, rule, biome, beside) is not { } laid) continue;
                     taken.Add((px, py));
-                    if (here == null) found[(px, py)] = here = [];
-                    here.Add(laid);
+                    for (int k = 0; k < rule.Kind.PlotsAcross; k++)
+                    {
+                        if (!found.TryGetValue((px + k, py), out List<Laid>? here)) found[(px + k, py)] = here = [];
+                        here.Add(laid);
+                    }
                     all.Add(laid);
                 }
             }

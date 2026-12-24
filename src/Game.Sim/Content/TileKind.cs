@@ -89,6 +89,9 @@ public sealed record TileKind
     /// </summary>
     public int DropsUpTo { get; init; }
 
+    /// <summary>For a chest: all that lies in it, which the blow that opens it gives, whole (decision 0129).</summary>
+    public (string Item, int Count)[] Holds { get; init; } = [];
+
     /// <summary>
     /// For an object: what it leaves on its tile when it is taken, by name, such as the stump of roots cut (decision
     /// 0066). "" for nothing. What it leaves comes back to what was taken if the growth table says so.

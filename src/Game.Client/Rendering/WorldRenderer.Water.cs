@@ -1,0 +1,53 @@
+// The pools and springs near the player, drawn (decision 0128): each lies on the ground before any shadow falls on it, over what the terrain painter has there, and what shines in it (a flame, upside down) once more after the light. The pictures are
+// OpenWater's; it is painted again when it has moved, or when the view has. Scene.Waters.cs finds them. WorldRenderer.cs is the hub.
+
+using Engine.Graphics;
+
+namespace Game.Rendering;
+
+public sealed partial class WorldRenderer
+{
+    /// <summary>The waters near the player that move. None where nobody says so.</summary>
+    public List<OpenWater>? Waters { get; set; }
+
+    // Where each was last painted for, and when: by its place in the list.
+    readonly (OpenWater? Water, int Moment, double Left, double Top, double Right, double Bottom)[] waterSeen = new (OpenWater?, int, double, double, double, double)[8];
+
+    // True if a tile's water is one of those, and so has its own light on it.
+    bool Moves(int tx, int ty)
+    {
+        if (Waters == null) return false;
+        foreach (OpenWater water in Waters)
+            if (water.Ready && water.Holds(tx, ty)) return true;
+        return false;
+    }
+
+    void DrawWaters(in View view, double clock, ReadOnlySpan<Mover> movers)
+    {
+        if (Waters == null) return;
+        for (int k = 0; k < Math.Min(Waters.Count, waterSeen.Length); k++)
+        {
+            OpenWater water = Waters[k];
+            if (!InSight(water, view)) continue;
+            ref var seen = ref waterSeen[k];
+            // It is painted a little wider than the view (OpenWater.Paint), so a view that has moved less than that shows nothing old.
+            bool moved = Math.Abs(view.Left - seen.Left) > 6 || Math.Abs(view.Top - seen.Top) > 6 || Math.Abs(view.Right - seen.Right) > 6 || Math.Abs(view.Bottom - seen.Bottom) > 6;
+            if (seen.Water != water || seen.Moment != water.Surface!.Moment || moved)
+            {
+                water.Paint(clock, view.Left, view.Top, view.Right, view.Bottom, movers);
+                seen = (water, water.Surface!.Moment, view.Left, view.Top, view.Right, view.Bottom);
+            }
+            renderer.DrawImage(water.Under, view.SpeckX(water.Left), view.SpeckY(water.Top), water.Wide * view.S, water.High * view.S);
+        }
+    }
+
+    void DrawWatersLight(in View view)
+    {
+        if (Waters == null) return;
+        for (int k = 0; k < Math.Min(Waters.Count, waterSeen.Length); k++)
+            if (InSight(Waters[k], view) && Waters[k].Shines) renderer.DrawImage(Waters[k].Over, view.SpeckX(Waters[k].Left), view.SpeckY(Waters[k].Top), Waters[k].Wide * view.S, Waters[k].High * view.S);
+    }
+
+    static bool InSight(OpenWater water, in View view) =>
+        water.Ready && view.Right > water.Left && view.Bottom > water.Top && view.Left < water.Left + water.Wide && view.Top < water.Top + water.High;
+}

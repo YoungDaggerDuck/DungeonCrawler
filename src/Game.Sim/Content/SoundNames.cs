@@ -11,7 +11,7 @@ public static class SoundNames
         TileSounds.ByFamily.Values.SelectMany(s => s.Names)
             .Concat(BodySounds.ByFamily.Values.SelectMany(s => s.Names))
             .Concat(Blows.All.SelectMany(b => new[] { b.Sound, b.Warns, b.Lands }))
-            .Concat(Shots.All.SelectMany(s => new[] { s.Sound, s.Lands }))
+            .Concat(Shots.All.SelectMany(s => new[] { s.Sound, s.Lands, s.Bursts }).Where(name => name.Length > 0))
             .Concat(Cues.Names)
             .Concat(Ambience.Names)
             .Concat(Creatures.All.Select(c => c.Call))

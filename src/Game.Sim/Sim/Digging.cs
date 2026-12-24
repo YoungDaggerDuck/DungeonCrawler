@@ -48,16 +48,14 @@ public sealed class Digging
         return total;
     }
 
-    /// <summary>Every tile that has been struck and has not healed, with how much of its health is left, from 0 to 1: for the client to show.</summary>
-    public IEnumerable<(int X, int Y, double Left)> Hurt
+    /// <summary>Puts every tile that has been struck and has not healed into a list, with how much of its health is left, from 0 to 1: for the client to show, each frame, which keeps the list so that nothing is made.</summary>
+    public void Hurt(List<(int X, int Y, double Left)> into)
     {
-        get
+        into.Clear();
+        foreach (var (place, state) in struck)
         {
-            foreach (var (place, state) in struck)
-            {
-                ushort tile = s.World.GetTile(place.Layer, place.X, place.Y);
-                if (tile != Tiles.None) yield return (place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health);
-            }
+            ushort tile = s.World.GetTile(place.Layer, place.X, place.Y);
+            if (tile != Tiles.None) into.Add((place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health));
         }
     }
 
@@ -117,6 +115,8 @@ public sealed class Digging
         (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
         if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
             s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
+        foreach ((string held, int count) in kind.Holds)
+            if (Items.Named(held) is { } inside) s.Drops.Burst(inside.Id, count, dx, dy);
         if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;
     }

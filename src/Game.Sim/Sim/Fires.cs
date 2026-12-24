@@ -29,7 +29,7 @@ public sealed class Fires(GameSession s)
     public void Light(double x, double y, double lasts = Lasts)
     {
         int tx = Num.FloorToInt(x / World.TS), ty = Num.FloorToInt(y / World.TS);
-        if (s.World.IsWall(tx, ty) || Tiles.NoFooting(s.World.GetTile(TileLayer.Ground, tx, ty))) return;
+        if (s.World.IsWall(tx, ty) || Tiles.NoFooting(s.World.GetTile(TileLayer.Ground, tx, ty)) || Tiles.IsStarWater(s.World.GetTile(TileLayer.Ground, tx, ty))) return;
         // One already burning there burns on from the beginning.
         for (int i = 0; i < all.Count; i++)
         {

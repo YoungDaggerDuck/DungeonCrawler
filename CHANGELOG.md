@@ -4,6 +4,29 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 20: ruins and wonders (in progress)
+
+- Two wands (decision 0124), each one click: the Bloom wand opens a flower where it is aimed, which hurts and holds; the Breach wand looses a small whale that leaps three times and throws aside whoever it comes down on.
+- The Starwell (decision 0125): still water full of stars, a whale that follows ripples, five stars to lead her over, and the Breach wand. Its water moves as deep water does. `/go starwell`.
+- The keepers' house (decision 0126): a ruin of a hall and three rooms, each woken by hand; its stone flower gives the Bloom wand. `/go keepers`.
+- The low plants drawn again, as the owner's trees are painted (decisions 0127, 0132 and 0133), each keeping to its own tile, and strewn again in the meadow, the grove and the oasis.
+- The cherry of the blossom groves, the owner's own tree in bloom, in two shapes, and bare when it is gathered (decision 0135).
+- The moss hood, tunic and leggings, the pebble charm and the glowcap crown drawn again, with more to them (decision 0136).
+- Mushrooms, glowcaps, the headed grasses, leaf clumps, the pale lily, moss, roots, and what is left of a plant that is cut, drawn again in the same way (decision 0134). Some of the meadow's mushrooms are red.
+- Water that moves and mirrors what stands by it (decision 0128), in the oasis, the meadow's pond and everywhere below; fish in it; sand with the wind's curves in it; a palm's shade in the shape of its fronds.
+- A camp at two oases in three (decision 0129): a tent, a fire, a chest, pots, and a landing over the water with two torches.
+- The hidden beach (decision 0130): waves that run up the sand, an old whale whose ribs one walks between, a crab, and small turtles that make for the water. `/go beach`.
+- The forest path (decision 0131): a trodden way through a small wood, a brook on stepping stones, trees in deep green and gold, two waystones that light as one comes by. `/go forest`.
+- The Blushgrove (decision 0137), one to a world: a great clearing under cherries round the oldest of them, an old man's tea house one walks into, a pond of koi with a bridge, a hot spring, rows of tea, a fox's shrine, bells that ring. All
+  of it is done by E or a click on the thing itself: bring him leaves, feed the koi, sit in the spring, ring the bells' tune, let the day go by on a cushion, carry a flame from his fire from lantern to lantern through its own evening, follow the fox of light, and wake the old cherry. `/go blushgrove`. It has a
+  song of its own.
+- In the Blushgrove the shade under the trees holds still, and more petals go by on the wind (decision 0139). The tea stands in its earth, and the light of the paper windows is in the walls of the house: it had been drawn among the tea.
+- Things that are given (decision 0138): held up in light, with a card that says what they do. The Blossom set of hat, robe and sandals, which gives hearts back when all of it is worn; a koi's pearl that draws what lies about; a flask of tea; and an eleventh heart, for good. The numbers are proposed.
+- What is worn is seen on the explorer, every piece from every side (decision 0138).
+- The small groves of cherries are called Petalwood now. `/go` finds what there is one or two of in the world wherever it is.
+- Two in every world of each great place, but one Blushgrove. Generation 143.
+- Glow comes back faster: 1.25 a second.
+
 ### Milestone 19: the temple of the waking stone
 
 - A temple in the world (decision 0120, generation 120), as the owner chose it from pictures: three to a world, in mossdeep, under the sky in a glade of its own. A floor of slabs over one, two and four tiles

@@ -68,7 +68,13 @@ public sealed class StructureRules
             if (kind.Form == StructureForm.Ringed) floor = Ringed(kind);
             // One that stands in plots fits inside a plot by Plots.Reach (Plot.cs), however its form lays it.
             int room = Plots.Size - 2 * Plots.Reach;
-            if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
+            if (kind.PlotsAcross > 1)
+            {
+                // Laid over plots beside each other (decision 0137): a stamp there is a set number of, as broad as they hold and no higher than one.
+                if (kind.Form != StructureForm.Stamp || kind.Turns || inWorld.Count == 0 || inWorld.Count != sites.Count) throw Refused($"The structure '{kind.Name}' lies over {kind.PlotsAcross} plots: it is a stamp that is not turned, and there are so many of it in the world (InWorld).");
+                if (kind.Rows[0].Length > kind.PlotsAcross * Plots.Size - 2 * Plots.Reach || kind.Rows.Length > room) throw Refused($"The structure '{kind.Name}' is broader than {kind.PlotsAcross} plots hold, or higher than one.");
+            }
+            else if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
             all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], Floor = floor });
         }
@@ -167,6 +173,15 @@ public sealed class StructureRules
                 throw Refused($"The stamp '{kind.Name}' has '{thing}' standing on it, which is no letter with an object.");
         if (kind.Moss.Length > 0 && string.Concat(kind.Moss).Any(c => c != '.' && c is < '0' or > '9')) throw Refused($"The stamp '{kind.Name}' says how far its moss has grown in digits.");
         if ((kind.Things.Length > 0 || kind.Moss.Length > 0) && kind.Turns) throw Refused($"The stamp '{kind.Name}' is written in several maps, and so is not turned.");
+        if (kind.GroundStates.Length > 0 && (kind.GroundStates.Length != height || kind.GroundStates.Any(r => r.Length != width || r.Any(c => c != '.' && c is not (>= '0' and <= '9') and not (>= 'a' and <= 'z')))))
+            throw Refused($"The stamp '{kind.Name}' has a map of its ground's states of another size than its rows, or with something in it that is no digit nor letter.");
+        foreach ((string tile, (int X, int Y, int State)[] places) in kind.Sets)
+        {
+            if (Tiles.Named(tile) == null) throw Refused($"The stamp '{kind.Name}' lays '{tile}', which is no tile.");
+            if (kind.Turns) throw Refused($"The stamp '{kind.Name}' is laid tile by tile, and so is not turned.");
+            foreach ((int x, int y, int state) in places)
+                if (x < 0 || y < 0 || x >= width || y >= height || state is < 0 or > 255 || rows[y][x] == Letters.Keep) throw Refused($"The stamp '{kind.Name}' lays '{tile}' at ({x}, {y}), which is none of its tiles, or in no state a tile can have.");
+        }
         if (stand != 1) throw Refused($"The stamp '{kind.Name}' has one place to stand ('{Letters.Go}'), not {stand}.");
         if (doors.Count == 0) throw Refused($"The stamp '{kind.Name}' has a door on its edge ('{Letters.Door}').");
     }
@@ -309,13 +324,14 @@ public sealed class StructureRules
             ushort onGround = onPool ? poolGround : meant[on].Ground;
             // A stamp is its rows, all of one length, its first letter the line's own; else the one letter.
             string[] rows = strewn.Rows.Length > 0 ? strewn.Rows : [strewn.Letter.ToString()];
-            if (rows.Any(r => r.Length != rows[0].Length || r.Length == 0) || rows[0][0] != strewn.Letter)
-                throw Refused($"{name} strews '{strewn.Letter}' as a stamp whose rows are of one length, the first beginning with its own letter.");
+            if (rows.Any(r => r.Length != rows[0].Length || r.Length == 0) || !rows.Any(r => r.Contains(strewn.Letter)))
+                throw Refused($"{name} strews '{strewn.Letter}' as a stamp whose rows are of one length, its own letter among them.");
             foreach (string row in rows)
                 foreach (char letter in row)
                 {
+                    if (letter == Letters.Keep || (letter == strewn.On && rows.Length > 1)) continue;
                     (ushort ground, ushort wall, ushort obj) = Meant(letter, "a thing strewn");
-                    if (obj == Tiles.None || wall != Tiles.None || ground != onGround)
+                    if (strewn.Where == RingWhere.FromBank ? wall != Tiles.None || Tiles.NoFooting(ground) || !Tiles.NoFooting(onGround) || (obj != Tiles.None && Tiles.Of(obj).Blocks) : obj == Tiles.None || wall != Tiles.None || ground != onGround)
                         throw Refused($"{name} strews '{letter}', which is not an object on its band's own ground.");
                 }
             // A stamp never closes in a tile of its own that feet stand on (review 3, N1): each such tile is joined to the
@@ -323,7 +339,7 @@ public sealed class StructureRules
             if (rows.Length > 2 && rows[0].Length > 2)
             {
                 int wide = rows[0].Length, high = rows.Length;
-                bool Stands(int x, int y) => !Tiles.Of(Meant(rows[y][x], "a thing strewn").Object).Blocks;
+                bool Stands(int x, int y) => rows[y][x] == Letters.Keep || !Tiles.Of(Meant(rows[y][x], "a thing strewn").Object).Blocks;
                 var joined = new bool[wide * high];
                 for (bool more = true; more;)
                 {
@@ -356,7 +372,8 @@ public sealed class StructureRules
                     throw Refused($"{name} strews '{strewn.Letter}' {what} things within 1 to {Forms.Strewing.Far} tiles, not {within}.");
                 foreach (char letter in letters) Meant(letter, $"a thing '{strewn.Letter}' is strewn {what},");
             }
-            if (!Enum.IsDefined(strewn.Where)) throw Refused($"{name} strews '{strewn.Letter}' anywhere, at the water or off shore.");
+            if (strewn.In < 0 || strewn.Of < strewn.In || (strewn.In == 0) != (strewn.Of == 0)) throw Refused($"{name} strews '{strewn.Letter}' in so many places of so many.");
+            if (!Enum.IsDefined(strewn.Where)) throw Refused($"{name} strews '{strewn.Letter}' anywhere, at the water, off shore or from the bank.");
             if (strewn.Where != RingWhere.Anywhere && !water) throw Refused($"{name} strews '{strewn.Letter}' by the water, and has none.");
             if (strewn.Where == RingWhere.OffShore && !Tiles.NoFooting(onGround))
                 throw Refused($"{name} strews '{strewn.Letter}' off shore on '{strewn.On}', which is not water.");

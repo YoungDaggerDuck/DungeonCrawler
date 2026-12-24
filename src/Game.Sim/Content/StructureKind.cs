@@ -39,6 +39,26 @@ public sealed record StructureKind
     /// </summary>
     public string[] Moss { get; init; } = [];
 
+    /// <summary>
+    /// Which picture of its kind the thing on a tile of a stamp is, from its north-west corner (decision 0130): for a thing that stands over many tiles, a piece to a tile. It
+    /// goes before what its letter says. None for most.
+    /// </summary>
+    public (int X, int Y, int Piece)[] Marks { get; init; } = [];
+
+    /// <summary>
+    /// What is laid tile by tile over what its letters say (decision 0137), for a place where nearly every tile is a picture of its own: a tile by name, on whichever layer it is of, and where, from the
+    /// north-west corner, and in which state. A wall that is built keeps its state on the ground under it. In the order they are written, a later one over an earlier. None for most.
+    /// </summary>
+    public (string Tile, (int X, int Y, int State)[] At)[] Sets { get; init; } = [];
+
+    /// <summary>The state of its ground, tile by tile (decision 0137): rows as many and as long as Rows, '.' for 0, a digit, and past nine a letter from 'a'. None for most.</summary>
+    public string[] GroundStates { get; init; } = [];
+
+    /// <summary>
+    /// How many plots across it lies (decision 0137): 1 for all but a place broader than a plot holds, which stands InWorld and is laid over so many beside each other.
+    /// </summary>
+    public int PlotsAcross { get; init; } = 1;
+
     /// <summary>True if a stamp may be laid turned and mirrored, in any of eight ways, as its generator chooses.</summary>
     public bool Turns { get; init; } = true;
 

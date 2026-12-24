@@ -37,9 +37,13 @@ public static partial class ObjectArt
 
     /// <summary>
     /// The skywell's palm (decision 0103), one of PalmDesigns: round, round in flower, feather, feather in fruit. On its sand
-    /// (decision 0107) its shadow is a soft oval of warm shade under its foot, not the meadow's dappled green.
+    /// its shadow is warm, not the meadow's dappled green (decision 0107), and has the shape of its fronds (decision 0128, FrondShade).
     /// </summary>
-    public static Picture DrawnPalm(int design) => Drawn(PalmDesignsTable[design % PalmDesigns], 24, 7) with { Dappled = false, ShadowTone = SandShade };
+    public static Picture DrawnPalm(int design)
+    {
+        Picture palm = Drawn(PalmDesignsTable[design % PalmDesigns], 24, 7);
+        return palm with { Dappled = false, ShadowTone = SandShade, Cast = FrondShade(palm.OriginX, palm.OriginY, design % PalmDesigns) };
+    }
 
     /// <summary>The shade a palm leaves on the skywell's sand (decision 0107): a warm brown, never the grass's green.</summary>
     public static readonly Rgba SandShade = Rgba.Hex("#6b4a2a");

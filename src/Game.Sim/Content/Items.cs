@@ -50,6 +50,17 @@ public static class Items
     public const ushort TempleWall = 38;
     public const ushort GlowcapCrown = 39;
     public const ushort StoneMask = 40;
+    public const ushort BloomWand = 41;
+    public const ushort BreachWand = 42;
+
+    // What the Blushgrove gives (decision 0138): new tea leaves, picked there; the old man's flask; the Blossom set; what the koi bring; and the old cherry's heart, taken in as it is given.
+    public const ushort TeaLeaves = 43;
+    public const ushort TeaFlask = 44;
+    public const ushort BlossomHat = 45;
+    public const ushort BlossomRobe = 46;
+    public const ushort BlossomSandals = 47;
+    public const ushort KoiPearl = 48;
+    public const ushort CherryHeart = 49;
 
     public static readonly ItemKind[] All =
     [
@@ -110,6 +121,17 @@ public static class Items
         new() { Id = TempleWall, Name = "temple-wall", Title = "Temple wall", Places = "temple-wall" },
         new() { Id = GlowcapCrown, Name = "glowcap-crown", Title = "Glowcap crown", Stack = 1, Wear = Wear.Head, Armour = 3, Light = 3.4 },
         new() { Id = StoneMask, Name = "stone-mask", Title = "Altar mask", Offered = "temple-altar" },
+        // The two wands (decision 0124): the keepers' house gives the one, the Starwell the other. A use takes a droplet of Glow, or a little more.
+        new() { Id = BloomWand, Name = "bloom-wand", Title = "Bloom wand", Stack = 1, Swing = 0.42, Shoots = "bloom-seed", Glow = 3 },
+        new() { Id = BreachWand, Name = "breach-wand", Title = "Breach wand", Stack = 1, Swing = 0.60, Shoots = "star-calf", Glow = 5 },
+        // The Blushgrove's (decision 0138). The numbers are proposed, the owner's to judge.
+        new() { Id = TeaLeaves, Name = "tea-leaves", Title = "Tea leaves", Plural = "Tea leaves" },
+        new() { Id = TeaFlask, Name = "tea-flask", Title = "Flask of tea", Plural = "Flasks of tea", Stack = 9, Swing = 0.6, Drinks = 40, Says = "Drink it anywhere: four hearts back" },
+        new() { Id = BlossomHat, Name = "blossom-hat", Title = "Blossom hat", Stack = 1, Wear = Wear.Head, Armour = 3, Light = 2, Set = "blossom", Says = "3 armour, and your light reaches 2 tiles further" },
+        new() { Id = BlossomRobe, Name = "blossom-robe", Title = "Blossom robe", Stack = 1, Wear = Wear.Body, Armour = 5, GlowSooner = 1, Set = "blossom", Says = "5 armour, and your Glow fills twice as fast" },
+        new() { Id = BlossomSandals, Name = "blossom-sandals", Title = "Blossom sandals", Plural = "Blossom sandals", Stack = 1, Wear = Wear.Legs, Armour = 4, WalksFaster = 0.1, Set = "blossom", Says = "4 armour, and you walk a tenth faster" },
+        new() { Id = KoiPearl, Name = "koi-pearl", Title = "Koi pearl", Stack = 1, Wear = Wear.Trinket, Draws = 4, Says = "What you dig and drop flies to you from 4 tiles" },
+        new() { Id = CherryHeart, Name = "cherry-heart", Title = "Heart of the old cherry", Stack = 1, Hearts = 1, Says = "One more heart, for good" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

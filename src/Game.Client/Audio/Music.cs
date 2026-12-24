@@ -2,7 +2,7 @@
 // Every piece is our own, written for this game, and a placeholder for the owner to judge: the cave's is
 // slow and low in D minor, for being underground; the title's is brighter, in G, for beginning; daylight's, in the
 // cave's relative major at its pulse, for a place under the sky (decision 0075); and the waking stone's, in C minor, for a
-// fight (decision 0122). The songs are in Music.Cave.cs, Music.Title.cs, Music.Daylight.cs and Music.Waking.cs. A song is read as the book is made (Engine.Audio's Song), so a slip in
+// fight (decision 0122); and the Blushgrove's, in D major (decision 0137). The songs are in Music.Cave.cs, Music.Title.cs, Music.Daylight.cs, Music.Waking.cs and Music.Blushgrove.cs. A song is read as the book is made (Engine.Audio's Song), so a slip in
 // one is caught as the game starts, naming the bar. In a world, the song is the felt biome's (decision 0060): the one
 // its table line names (BiomeKind.Song), or the cave's.
 
@@ -14,7 +14,7 @@ namespace Game.Audio;
 public static partial class Music
 {
     /// <summary>The song of each place, the song of the waking stone, and silence.</summary>
-    public const string Title = "title", Cave = "cave", Daylight = "daylight", Waking = "waking", None = "";
+    public const string Title = "title", Cave = "cave", Daylight = "daylight", Waking = "waking", Blushgrove = "blushgrove", None = "";
 
     /// <summary>The instruments every song is played on.</summary>
     public static IReadOnlyList<Instrument> Instruments { get; } =
@@ -65,7 +65,7 @@ public static partial class Music
     public static string For(BiomeKind? felt) => felt == null || felt.Song.Length == 0 ? Cave : felt.Song;
 
     /// <summary>Every song, by name, as text.</summary>
-    public static IEnumerable<(string Name, string Text)> Songs => [(Title, TitleSong), (Cave, CaveSong), (Daylight, DaylightSong), (Waking, WakingSong)];
+    public static IEnumerable<(string Name, string Text)> Songs => [(Title, TitleSong), (Cave, CaveSong), (Daylight, DaylightSong), (Waking, WakingSong), (Blushgrove, BlushgroveSong)];
 
     /// <summary>The book of every song on every instrument: the game makes it once, as it starts.</summary>
     public static SongBook Make() => new(Instruments, Songs);

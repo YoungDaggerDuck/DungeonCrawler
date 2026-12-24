@@ -33,7 +33,7 @@ public static partial class ToolArt
         Items.WoodPick => Sprites.Sprite(WoodPickRows, WoodTones()),
         Items.StonePick => Sprites.Sprite(StonePickRows, StoneTones()),
         Items.WoodBow => Sprites.Sprite(WoodBowRows, WoodTones()),
-        _ => null,
+        _ => WandArt.Paint(item),
     };
 
     /// <summary>A bow in use, seen from its side: its string to the archer, its belly away to the right.</summary>

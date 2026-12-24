@@ -121,17 +121,22 @@ public static class PlaceNameTests
             Check.That(!fellBack, $"Across the {kind} the name never goes back to the cave's and in again.");
 
             // Along its outline, a tile in from its rectangle's north edge, west to east: it is named once at most, and
-            // let go once at most.
-            int changes = 0, was = -2;
+            // let go once at most, for each stretch of its own ground there: an outline with a bay of the cave's ground in it
+            // is left and come back to by who walks that bay, and nowhere does the name come and go between.
+            int changes = 0, was = -2, stretches = 0;
+            bool on = false;
             var along = new PlaceName();
             for (double ax = laid.X - 4.5; ax < laid.X + laid.Width + 4; ax += walk * GameSession.Tick)
             {
                 Stand(session, ax, laid.Y + 1.5);
                 along.Frame(GameSession.Tick, session);
+                bool here = session.Felt.At((int)Math.Floor(ax), laid.Y + 1) == felt;
+                if (here && !on) stretches++;
+                on = here;
                 if (along.Biome != was && was != -2) changes++;
                 was = along.Biome;
             }
-            Check.That(changes <= 2, $"Walking along the {kind}'s outline its name does not flap ({changes} changes).");
+            Check.That(changes <= 2 * Math.Max(1, stretches), $"Walking along the {kind}'s outline its name does not flap ({changes} changes, {stretches} stretches of its ground).");
         }
     }
 }

@@ -57,6 +57,9 @@ public static class Biomes
                 new() { Object = "glowcap", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 8 },
                 new() { Object = "glowcap", Ground = "loam", Where = LooseWhere.AwayFromWalls, OneIn = 90 },
                 new() { Object = "roots", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 25 },
+                // Ferns in the light of the glowcaps, by the rock and now and then away from it (decision 0127).
+                new() { Object = "fern", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 14 },
+                new() { Object = "fern", Ground = "loam", Where = LooseWhere.AwayFromWalls, OneIn = 110 },
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
             Native = "mossback",
@@ -101,13 +104,13 @@ public static class Biomes
         },
         new()
         {
-            Name = "grove", Title = "Blushgrove", Zone = "", Song = "daylight",
+            Name = "grove", Title = "Petalwood", Zone = "", Song = "daylight",
             Felt = new() { Counts = [("sky-petalfall", 1)], AtLeast = 3, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-petalfall"] },
         },
         new()
         {
             Name = "skywell", Title = "Skywell", Zone = "", Song = "daylight",
-            Felt = new() { Counts = [("sky-silt", 1), ("spring-water", 1)], AtLeast = 4, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-silt"] },
+            Felt = new() { Counts = [("sky-silt", 1), ("spring-water", 1)], AtLeast = 4, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-silt", "landing"] },
         },
         // The pond is under no sky: its song is the cave's.
         new()
@@ -127,6 +130,44 @@ public static class Biomes
                 Underfoot = ["temple-floor", "temple-floor-broken", "temple-floor-ruined", "temple-sign", "temple-star", "temple-channel-across", "temple-channel-down", "temple-sill-down", "temple-sill-across",
                     "old-paving", "old-paving-broken", "sky-grass"],
             },
+        },
+        // The keepers' house (decision 0126): it is paved as the way up to the temple is, and told from it by what only it has, near enough that all of its rooms are.
+        new()
+        {
+            Name = "keepers", Title = "Keepers' house", Zone = "",
+            Felt = new()
+            {
+                Counts = [("bloom-heart", 1), ("bloom-heart-given", 1), ("mural-garden", 1), ("mural-sun", 1), ("mural-court", 1), ("sun-glass", 1), ("court-water", 1)], AtLeast = 1, Rank = 7, Over = FeltOver.Near, Reach = 8,
+                Underfoot = ["old-paving", "old-paving-broken", "house-channel-across", "house-channel-down", "sky-grass", "bloom-heart", "bloom-heart-given", "court-way-dry", "loam", "earth-ground", "stone-ground", "ash"],
+            },
+        },
+        // The hidden beach (decision 0130): on its sand, and on the grass at the back of it.
+        new()
+        {
+            Name = "beach", Title = "Hidden beach", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("beach-sand", 1), ("sea-water", 1)], AtLeast = 4, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["beach-sand", "sky-grass"] },
+        },
+        // The forest path (decision 0131): its grass is the meadow's, and it is told from one by its own trees, its path and its brook.
+        new()
+        {
+            Name = "forest", Title = "Forest path", Zone = "", Song = "daylight",
+            Felt = new()
+            {
+                Counts = [("forest-path", 1), ("brook-water", 1), ("stepping-stone", 1), ("deep-tree", 4), ("gold-tree", 4), ("waystone", 4)], AtLeast = 4, Rank = 6, Over = FeltOver.Near, Reach = 8,
+                Underfoot = ["forest-path", "stepping-stone", "sky-grass", "sky-dark-grass"],
+            },
+        },
+        // The Blushgrove (decision 0137): all of it, from its own ground, which no other place has.
+        new()
+        {
+            Name = "blushgrove", Title = "Blushgrove", Zone = "", Song = "blushgrove",
+            Felt = new() { Counts = [("grove-grass", 1), ("grove-dark-grass", 1), ("grove-room", 1), ("grove-bridge", 1)], AtLeast = 6, Rank = 7, Over = FeltOver.Near, Reach = 8, Underfoot = ["grove-grass", "grove-dark-grass", "grove-room", "grove-bridge", "grove-step", "grove-spring"] },
+        },
+        // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
+        new()
+        {
+            Name = "starwell", Title = "Starwell", Zone = "",
+            Felt = new() { Counts = [("star-water", 1)], AtLeast = 6, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["star-water", "sleeping-star", "woken-star", "star-heart", "star-heart-given", "stone-ground"] },
         },
     ];
 

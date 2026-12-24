@@ -226,7 +226,9 @@ public static class StructureTests
                         bool counted = rule.InWorld.Any(site => site.Biome == plot.Biome);
                         Check.That((counted || rule.OneInPlotsOf(plot.Biome) > 0) && laid.Biome == plot.Biome, $"{name} stands by plots in the plot's biome.");
                         if (counted) Check.That(plot.Placed[0] == laid && plan.Landmarks.Everywhere().Contains(laid), $"{name}, which there is a set number of in the world, is laid before any other.");
-                        Check.That(plot.Inside(laid.X - Plots.Reach, laid.Y - Plots.Reach) && plot.Inside(laid.X + laid.Width - 1 + Plots.Reach, laid.Y + laid.Height - 1 + Plots.Reach),
+                        // One broader than a plot lies over so many beside each other (decision 0137), inside them all together by as much.
+                        int first = laid.X - Plots.Reach, last = laid.X + laid.Width - 1 + Plots.Reach;
+                        Check.That(plot.Inside(plot.X, laid.Y - Plots.Reach) && plot.Inside(plot.X, laid.Y + laid.Height - 1 + Plots.Reach) && Plots.Of(first) <= px && px <= Plots.Of(last) && Plots.Of(last) - Plots.Of(first) < rule.Kind.PlotsAcross,
                             $"{name} lies inside its plot by {Plots.Reach} tiles.");
                         for (int y = laid.Y; y < laid.Y + laid.Height; y++)
                             for (int x = laid.X; x < laid.X + laid.Width; x++)

@@ -27,6 +27,12 @@ public enum TileStyle
 
     /// <summary>The tile as it is given, row by row (decision 0094): the owner's grass, their darker grass and the meadow's earth.</summary>
     Drawn,
+
+    /// <summary>A drawn tile's marks under long curves the wind has laid, over a sheet of thirty-two tiles (decision 0128, TileLook.Dunes.cs): the oasis's sand.</summary>
+    Dunes,
+
+    /// <summary>Trodden earth, light where feet go and rough beside, with stones pressed into it, over such a sheet (decision 0131, TileLook.Dunes.cs): a forest's path, and the bottom of its brook.</summary>
+    Soil,
 }
 
 public sealed partial record TileLook
@@ -58,6 +64,7 @@ public sealed partial record TileLook
     /// <summary>The colour of the world pixel (wx, wy), packed, as its tile's design has it.</summary>
     public uint At(int wx, int wy)
     {
+        if (Style is TileStyle.Dunes or TileStyle.Soil) return Dune(wx, wy);
         byte[][] all = designs ??= Paint();
         int tone = all[DesignAt(wx >> 4, wy >> 4)][(wy & (TS - 1)) * TS + (wx & (TS - 1))];
         return Ramp[Lie(tone, wx, wy)].Packed;
@@ -113,7 +120,7 @@ public sealed partial record TileLook
     {
         TileStyle.Motifs => PaintMotifs(),
         TileStyle.Weave => PaintWeave(),
-        TileStyle.Drawn => PaintDrawn(),
+        TileStyle.Drawn or TileStyle.Dunes or TileStyle.Soil => PaintDrawn(),
         _ => PaintTufts(),
     };
 

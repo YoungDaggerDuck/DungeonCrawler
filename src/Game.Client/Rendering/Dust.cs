@@ -41,7 +41,7 @@ public sealed class Dust
         next = (next + 1) % Most;
     }
 
-    double Between(double a, double b) => a + (b - a) * chance.Between(0, 1);
+    double Between(double a, double b) => a + (b - a) * chance.Between(0.0, 1.0);
 
     /// <summary>Pieces thrown up and out from a place: how many, how fast, how high, for how long, in which tones.</summary>
     public void Burst(double x, double y, int many, double fast, double up, double lasts, Rgba[] tones, int big = 2, double from = 0, bool shines = false)

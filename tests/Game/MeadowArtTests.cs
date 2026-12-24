@@ -42,7 +42,7 @@ public static class MeadowArtTests
         // is off unless a look says otherwise. So every ground that is not grass is painted, pixel for pixel, as it was
         // before the step: a stretch of each alone, and a map where they meet each other, pits and walls. The hash was
         // taken from the painter as milestone 16 left it, and taken again when the skywell's ground became sand and its spring lay on it (decisions 0104 to 0106), and again when
-        // the spring became clear and the sand took its patches of grass (0108).
+        // the spring became clear and the sand took its patches of grass (0108), and again when the wind had been over the sand (0128).
         ulong h = 14695981039346656037UL;
         foreach (char letter in ".,;jh_-~=")
             h = HashOf(Painted([.. Enumerable.Repeat(new string(letter, 16), 16)]), h);
@@ -59,7 +59,7 @@ public static class MeadowArtTests
             "e.....t..#.,,,.t.......e",
             "eeeeeeeeeeeeeeeeeeeeeeee"), h);
         Console.WriteLine($"    the grounds that are not grass hash to {h:x16}");
-        Check.Equal(0x42b5836484d57565UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
+        Check.Equal(0xcfbfd7cf7bec0e28UL, h, "Clay, slate, rimstone, loam, ash, silt and both waters are painted as they were before grass changed.");
     }
 
     // Tones of the grounds grass is told from in these tests.
@@ -455,12 +455,18 @@ public static class MeadowArtTests
     [Test]
     public static void UndergrowthIsTheSizeTheOwnerDrewAndFlatThingsKeepToTheirTile()
     {
-        // At two picture pixels to an art pixel: a bush about 24 by 18, a fern about 20 high,
-        // tall grass within its tile. What lies flat is painted with the ground and must stay in its own tile.
+        // At two picture pixels to an art pixel: a cut bush within its tile. What lies flat is painted with the ground and must stay in its own tile.
         (ushort Kind, int Designs, int WideLeast, int WideMost, int HighLeast, int HighMost)[] standing =
         [
-            (Tiles.Bush, ObjectArt.BushDesigns, 18, 26, 12, 22),
-            (Tiles.Fern, ObjectArt.FernDesigns, 14, 24, 14, 26),
+            // The low plants (decisions 0132 and 0133), with the shade under them. What stands of each is held to its tile below.
+            (Tiles.Bush, ObjectArt.Designs(Tiles.Bush), 18, 26, 18, 26),
+            (Tiles.Fern, ObjectArt.Designs(Tiles.Fern), 18, 27, 18, 30),
+            (Tiles.TallGrass, ObjectArt.Designs(Tiles.TallGrass), 16, 26, 15, 28),
+            (Tiles.DryGrass, ObjectArt.Designs(Tiles.DryGrass), 16, 26, 15, 28),
+            (Tiles.Fanleaf, ObjectArt.Designs(Tiles.Fanleaf), 18, 26, 17, 26),
+            (Tiles.Reeds, ObjectArt.Designs(Tiles.Reeds), 18, 26, 28, 40),
+            (Tiles.Agave, ObjectArt.Designs(Tiles.Agave), 17, 26, 19, 40),
+            (Tiles.DwarfPalm, ObjectArt.Designs(Tiles.DwarfPalm), 19, 28, 19, 30),
             (Tiles.CutBush, ObjectArt.Designs(Tiles.CutBush), 8, 20, 4, 12),
         ];
         foreach ((ushort kind, int designs, int wideLeast, int wideMost, int highLeast, int highMost) in standing)
@@ -499,6 +505,32 @@ public static class MeadowArtTests
     }
 
     [Test]
+    public static void ALowPlantKeepsToItsOwnTile()
+    {
+        // The owner, 23 December 2026: "a tad too wide/overlap blocks next to them" (decision 0133). A leaf's tip may pass the tile's edge by two pixels a side; what is large is tall.
+        ushort[] plants = [Tiles.Bush, Tiles.Fern, Tiles.TallGrass, Tiles.DryGrass, Tiles.Fanleaf, Tiles.Reeds, Tiles.Agave, Tiles.DwarfPalm,
+            Tiles.Mushrooms, Tiles.AmberCaps, Tiles.Glowcap, Tiles.LeafClump, Tiles.Pampas, Tiles.Foxtails, Tiles.SeedGrass, Tiles.Sedge, Tiles.PaleLily, Tiles.MossClump, Tiles.MossSprout, Tiles.Roots, Tiles.RootStump, .. Tiles.StemKinds,
+            Tiles.CutGrass, Tiles.CutFern, Tiles.CutReeds, Tiles.CutFanleaf, Tiles.CutBush, Tiles.MushroomSpawn];
+        foreach (ushort kind in plants)
+        {
+            for (int design = 0; design < ObjectArt.Designs(kind); design++)
+            {
+                Picture picture = ObjectArt.Paint(kind, design * ObjectArt.Frames(kind));
+                int first = picture.Width, last = -1;
+                for (int at = 0; at < picture.Width * picture.Height; at++)
+                {
+                    if (picture.Colour.GetPixel(at % picture.Width, at / picture.Width).A < 255)
+                        continue;
+                    first = Math.Min(first, at % picture.Width);
+                    last = Math.Max(last, at % picture.Width);
+                }
+                int left = picture.OriginX - first - (Look.TS / 2), right = last + 1 - picture.OriginX - (Look.TS / 2);
+                Check.That(left <= 2 && right <= 2, $"Design {design + 1} of the {Tiles.Of(kind).Name} keeps to its tile, but for the tips of its leaves (past it by {left} on the left and {right} on the right).");
+            }
+        }
+    }
+
+    [Test]
     public static void TheLotusIsTheOwnersAndStands()
     {
         // The owner's licensed water lotus (decision 0100): one design of the lily pads, its bloom on a little pad 20 by 15, which stands among the
@@ -518,7 +550,7 @@ public static class MeadowArtTests
         // a pixel or two of grass either side; the earth round its foot is its ground, and its shadow is the one the light
         // casts from its picture, lying to its lower right, never drawn into it. Designs of a kind differ and none is mirrored.
         // The owner's rocks and the stumps (decision 0097) stand in a skirt of grass a little wider, and cast none.
-        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds, Tiles.TallGrass, Tiles.SeedGrass, Tiles.Pampas, Tiles.Foxtails, Tiles.Sedge];
+        ushort[] kinds = [Tiles.Boulder, Tiles.Pebbles, Tiles.TreeStump, .. Tiles.FlowerKinds];
         foreach (ushort kind in kinds)
         {
             string name = Tiles.Of(kind).Name;

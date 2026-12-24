@@ -12,10 +12,10 @@ namespace Game.Ui;
 public sealed partial class Layout
 {
     /// <summary>
-    /// How many hearts and droplets there are in a row, one's cell and the gap between two; the notes column's
+    /// How many hearts and droplets there are in a row, how many hearts there may be with those given for good, which go on to its right (decision 0138), one's cell and the gap between two; the notes column's
     /// width, a note's line, how many notes show, and the notice band's widest: in art pixels.
     /// </summary>
-    public const int VitalsCount = 10, CellWide = 9, CellHigh = 8, CellGap = 1, NotesWide = 84, NoteLine = 12, NotesShown = 5, NoticeWidest = 240;
+    public const int VitalsCount = 10, HeartsMost = 12, CellWide = 9, CellHigh = 8, CellGap = 1, NotesWide = 84, NoteLine = 12, NotesShown = 5, NoticeWidest = 240;
 
     /// <summary>The width of a row of hearts or droplets, and of both rows with the gap between them, in art pixels.</summary>
     public const int VitalsWide = VitalsCount * CellWide + (VitalsCount - 1) * CellGap, VitalsHigh = 2 * CellHigh + Gap;
@@ -44,6 +44,12 @@ public sealed partial class Layout
     /// <summary>Where the name of what is held is shown, just above the hotbar.</summary>
     public Rect HeldLine { get; private set; }
 
+    /// <summary>Where the card of what was just given may be (GiftCardView.cs): over the name of what is held, in the middle, its foot on this place's.</summary>
+    public Rect GiftCard { get; private set; }
+
+    /// <summary>How broad such a card may be, and how high, in art pixels: two lines under its name.</summary>
+    public const int GiftWidest = 230, GiftHigh = 3 * Line + 10;
+
     /// <summary>The notes column, top right: a line for each note, the newest at the top.</summary>
     public Rect Notes { get; private set; }
 
@@ -65,6 +71,8 @@ public sealed partial class Layout
         Hotbar = At(rowLeft, rowTop, RowWide, SlotSize);
         HeldLine = At(rowLeft, rowTop - Gap - Line, RowWide, Line);
         Bindings = At(gridW - Edge - BindingsWide, rowTop - Gap - Line - Gap - MaskHigh, BindingsWide, MaskHigh);
+        int gift = Math.Min(GiftWidest, gridW - 2 * Edge);
+        GiftCard = At((gridW - gift) / 2, rowTop - Gap - Line - Gap - GiftHigh, gift, GiftHigh);
         Notes = At(gridW - Edge - NotesWide, Edge, NotesWide, NoteLine * NotesShown);
         // Between the health bar and the notes, as near the middle of the window as it will go.
         int from = Edge + VitalsWide + 4, to = gridW - Edge - NotesWide - 4, wide = Math.Max(0, Math.Min(NoticeWidest, to - from));

@@ -1,0 +1,54 @@
+// How a water shows that moves as water does (decision 0128, the owner's choice of 23 December 2026, tools/mockups/oasis.py: "For the water in the oasis etc. I LOVE the new look of it", "Add physics so it reflects a tad"): WaterLook.Living
+// holds one, and Rendering/Water/OpenWater.cs draws it over what the terrain painter painted. The terrain painter's own still water shows only in overviews and until the moving one is made.
+
+using Engine.Graphics;
+
+namespace Game.Art.Terrain;
+
+public sealed record LivingLook
+{
+    /// <summary>For a clear water whose bottom is seen: its tones from its shore out, seven of them; and the ground that is its bottom. Nothing for a water that keeps the picture the terrain painter gives it.</summary>
+    public Rgba[]? Tints { get; init; }
+    public ushort Bottom { get; init; }
+
+    /// <summary>How many pixels out from the shore it is at its deepest, and how much of its bottom is still seen there.</summary>
+    public float Deepest { get; init; } = 50;
+    public float Show { get; init; } = 0.34f;
+
+    /// <summary>How much of its bottom is seen at its very shore, at the most: less for a water that is green, or milky.</summary>
+    public float Seen { get; init; } = 0.9f;
+
+    /// <summary>How high its waves go, beside those of a pool in the open: 1 for the same.</summary>
+    public float Calm { get; init; } = 1;
+
+    /// <summary>The line along its shore, soft and bright. Nothing for a water with banks.</summary>
+    public Rgba? Rim { get; init; }
+    public Rgba? RimLight { get; init; }
+
+    /// <summary>What glints on it, from faint to bright; the light of the opening overhead, lying in it; and how clearly what stands by it is seen in it.</summary>
+    public required Rgba Glint { get; init; }
+    public required Rgba Bright { get; init; }
+    public required Rgba Sky { get; init; }
+    public float Mirrors { get; init; } = 0.62f;
+
+    /// <summary>What lies on its bottom, one in so many tiles; and weed in patches there, dark to light.</summary>
+    public TileDetail[] Things { get; init; } = [];
+    public int ThingsOneIn { get; init; } = 3;
+    public Rgba[] Weed { get; init; } = [];
+
+    /// <summary>True for a sea: long waves come in over it, run up the land north of it, about a tile, and back (OpenWater.Surf.cs).</summary>
+    public bool Surf { get; init; }
+
+    /// <summary>For a brook: how fast its waves are carried south, in pixels a second; and the earth of its banks, dark to light, a few pixels in from its shore.</summary>
+    public float Flows { get; init; }
+    public Rgba[] Banks { get; init; } = [];
+
+    /// <summary>One fish to so many tiles of it. 0 for none.</summary>
+    public int FishOneTo { get; init; }
+
+    /// <summary>One koi to so many tiles of it (OpenWater.Koi.cs, decision 0137). 0 for none.</summary>
+    public int KoiOneTo { get; init; }
+
+    /// <summary>Its tones of an evening, as many as Tints, for a water that has one (the Blushgrove's). Nothing for one that has not.</summary>
+    public Rgba[]? DuskTints { get; init; }
+}

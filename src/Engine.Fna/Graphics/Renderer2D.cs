@@ -256,14 +256,15 @@ public sealed partial class Renderer2D : IPainter, IDisposable
             batchClip = clip;
         }
 
-        if (s.Tint != Rgba.White)
+        // One colour to all of it, or one to each corner, which the GPU blends between.
+        Color c = Tinted(colour, s.Tint, s.Alpha), ne = c, sw = c, se = c;
+        if (Corners is { } corners)
         {
-            uint r = Rgba.Mul255(colour & 0xFF, s.Tint.R), g = Rgba.Mul255((colour >> 8) & 0xFF, s.Tint.G);
-            uint b = Rgba.Mul255((colour >> 16) & 0xFF, s.Tint.B);
-            colour = r | (g << 8) | (b << 16) | (colour & 0xFF000000u);
+            c = Tinted(colour, corners.NorthWest, s.Alpha);
+            ne = Tinted(colour, corners.NorthEast, s.Alpha);
+            sw = Tinted(colour, corners.SouthWest, s.Alpha);
+            se = Tinted(colour, corners.SouthEast, s.Alpha);
         }
-        if (s.Alpha != 255) colour = Blending.Scale(colour, s.Alpha);
-        var c = new Color { PackedValue = colour };
 
         Affine m = s.M;
         float z = -(float)s.Z;
@@ -273,10 +274,22 @@ public sealed partial class Renderer2D : IPainter, IDisposable
 
         int v = quads * 4;
         vertices[v] = new VertexPositionColorTexture(new Vector3((float)m.ApplyX(dx, dy), (float)m.ApplyY(dx, dy), z), c, new Vector2(tu0, tv0));
-        vertices[v + 1] = new VertexPositionColorTexture(new Vector3((float)m.ApplyX(x1, dy), (float)m.ApplyY(x1, dy), z), c, new Vector2(tu1, tv0));
-        vertices[v + 2] = new VertexPositionColorTexture(new Vector3((float)m.ApplyX(dx, y1), (float)m.ApplyY(dx, y1), z), c, new Vector2(tu0, tv1));
-        vertices[v + 3] = new VertexPositionColorTexture(new Vector3((float)m.ApplyX(x1, y1), (float)m.ApplyY(x1, y1), z), c, new Vector2(tu1, tv1));
+        vertices[v + 1] = new VertexPositionColorTexture(new Vector3((float)m.ApplyX(x1, dy), (float)m.ApplyY(x1, dy), z), ne, new Vector2(tu1, tv0));
+        vertices[v + 2] = new VertexPositionColorTexture(new Vector3((float)m.ApplyX(dx, y1), (float)m.ApplyY(dx, y1), z), sw, new Vector2(tu0, tv1));
+        vertices[v + 3] = new VertexPositionColorTexture(new Vector3((float)m.ApplyX(x1, y1), (float)m.ApplyY(x1, y1), z), se, new Vector2(tu1, tv1));
         quads++;
+    }
+
+    static Color Tinted(uint colour, Rgba tint, uint alpha)
+    {
+        if (tint != Rgba.White)
+        {
+            uint r = Rgba.Mul255(colour & 0xFF, tint.R), g = Rgba.Mul255((colour >> 8) & 0xFF, tint.G);
+            uint b = Rgba.Mul255((colour >> 16) & 0xFF, tint.B);
+            colour = r | (g << 8) | (b << 16) | (colour & 0xFF000000u);
+        }
+        if (alpha != 255) colour = Blending.Scale(colour, alpha);
+        return new Color { PackedValue = colour };
     }
 
     void SubmitImage(GpuImages images, PixelCanvas image, double sx, double sy, double sw, double sh,

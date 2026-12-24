@@ -61,6 +61,9 @@ public static class Parts
     public static readonly int Pool = Hash.Text("pool");
     public static readonly int Patch = Hash.Text("patch");
 
+    /// <summary>The generator that says which lines of a ringed place, strewn in so many places of so many, are strewn in it (decision 0129), mixed with its nature.</summary>
+    public static readonly int Shared = Hash.Text("shared");
+
     /// <summary>The generator of the line that parts a ringed place into two sides (decision 0090), mixed with its nature.</summary>
     public static readonly int Parting = Hash.Text("parting");
 

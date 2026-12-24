@@ -35,8 +35,9 @@ public sealed class Player : Being
     /// <summary>Seconds the player lies dead before waking, and seconds of safety once awake.</summary>
     public const double WakesAfter = 2.5, SafeOnWaking = 1.5;
 
-    /// <summary>The player's health when whole.</summary>
-    public const double MostHealth = 100;
+    /// <summary>The health of a new player when whole, how much of it a heart is, and how many hearts may be given for good at the most (decision 0138).</summary>
+    public const double MostHealth = 100, PerHeart = 10;
+    public const int MostGiven = 10;
 
     readonly GameSession s;
     readonly double startX, startY;
@@ -79,6 +80,26 @@ public sealed class Player : Being
 
     /// <summary>Its Glow (GlowStore): from 0 to GlowStore.Most, filling back by itself.</summary>
     public double Glow { get; set; } = GlowStore.Most;
+
+    /// <summary>How many hearts have been given for good beside those of a new player.</summary>
+    public int HeartsGiven { get; private set; }
+
+    // How long the set worn has been mending since it last gave health back.
+    double mending;
+
+    /// <summary>Gives hearts for good, and makes the player whole.</summary>
+    public void GiveHearts(int count)
+    {
+        HeartsGiven = Math.Min(MostGiven, HeartsGiven + Math.Max(0, count));
+        MaxHealth = MostHealth + HeartsGiven * PerHeart;
+        if (Alive) Health = MaxHealth;
+    }
+
+    /// <summary>Gives health back, never past the most.</summary>
+    public void Mend(double health)
+    {
+        if (Alive) Health = Math.Min(MaxHealth, Health + Math.Max(0, health));
+    }
 
     // Experience in each skill, by the table's order (Content's Skills), and how far it has walked since the
     // last experience walking gave, in art pixels.
@@ -133,7 +154,7 @@ public sealed class Player : Being
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor,
-            SwallowedBy = SwallowedBy,
+            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending,
         };
     }
 
@@ -148,6 +169,9 @@ public sealed class Player : Being
         Body.VX = state.VX;
         Body.VY = state.VY;
         Resume(state.Heading, state.SafeFor, state.FlashFor);
+        HeartsGiven = Math.Clamp(state.Hearts, 0, MostGiven);
+        MaxHealth = Math.Max(MaxHealth, MostHealth + HeartsGiven * PerHeart);
+        mending = state.Mending;
         Health = Math.Min(state.Health, MaxHealth);
         Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
         (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
@@ -227,8 +251,20 @@ public sealed class Player : Being
     {
         (PreviousX, PreviousY) = (Body.X, Body.Y);
         Armour = Bag.Armour; // what is worn now, the orders of this tick carried out
-        Glow = Math.Min(GlowStore.Most, Glow + GlowStore.RefillPerSecond * dt);
+        (double sooner, double faster, _) = Bag.Gives;
+        Glow = Math.Min(GlowStore.Most, Glow + GlowStore.RefillPerSecond * (1 + sooner) * dt);
         StepHits(dt);
+        // A set worn whole gives health back, a little at a time; what is not needed is not saved up.
+        if (Bag.WornSet is { } set && Alive && Health < MaxHealth)
+        {
+            mending += dt;
+            if (mending >= set.MendsEvery - dt / 2)
+            {
+                mending = 0;
+                Mend(set.Mends);
+            }
+        }
+        else mending = 0;
         if (!Alive)
         {
             // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
@@ -243,7 +279,11 @@ public sealed class Player : Being
             return;
         }
 
-        if (input.Slot is { } slot && Bag.IsHotbar(slot)) Slot = slot;
+        if (input.Slot is { } slot && Bag.IsHotbar(slot))
+        {
+            if (slot != Slot) s.Blushgrove.HandFull(); // something else is taken in hand: a flame carried goes out
+            Slot = slot;
+        }
         // A hold of use begins on the first tick it is seen, and ends when it is let go: what it kept off, the next may strike.
         bool holdBegins = input.UseHeld && heldSince == null;
         heldSince = input.UseHeld ? heldSince ?? s.TickNo : null;
@@ -252,12 +292,14 @@ public sealed class Player : Being
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
         if (length > 1) (mx, my) = (mx / length, my / length);
         if (SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
-        if (SwallowedBy != 0) (mx, my, length) = (0, 0, 0);
+        // Nobody walks who is inside a slime, holds up what they were just given, or sits in a hot spring.
+        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds;
+        if (still) (mx, my, length) = (0, 0, 0);
         Walking = length > 0.1;
         if (Walking) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
-        double speed = Speed * Times(Skill.Walking);
+        double speed = Speed * Times(Skill.Walking) * (1 + faster);
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;
         if (Walking)
@@ -288,7 +330,7 @@ public sealed class Player : Being
         // never 22 by the last bit of a sum.
         Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
         SinceUse += dt;
-        if (input.UseHeld && Wait == 0) Use(input, tx, ty);
+        if (input.UseHeld && Wait == 0 && s.Giving.Now == null) Use(input, tx, ty);
 
         // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
         if (swing is { } begun)
@@ -301,8 +343,33 @@ public sealed class Player : Being
 
     void Use(in PlayerInput input, int tx, int ty)
     {
+        // What is worked with a hand, whatever is in it (the mirror of the keepers' house, its chest; decision 0126): once a press.
+        if (Target != null && s.Keepers.Worked(tx, ty))
+        {
+            if (heldSince == s.TickNo && s.Keepers.Work(tx, ty)) Used(0.45, input.AimX - Body.X, input.AimY - Body.Y);
+            return;
+        }
+        // What one can use in the Blushgrove, clicked on itself (decision 0137): once a press, whatever is held.
+        if (s.Blushgrove.Pointed(input.AimX, input.AimY) is { } what)
+        {
+            if (heldSince == s.TickNo && s.Blushgrove.Use(what)) Used(0.35, what.X - Body.X, what.Y - Body.Y);
+            return;
+        }
+        // Whoever carries a flame has no hand free.
+        if (s.Blushgrove.Flame) return;
         ItemKind held = Held.IsEmpty ? Items.Of(Items.None) : Items.Of(Held.Item);
         double dirX = input.AimX - Body.X, dirY = input.AimY - Body.Y;
+        // Drunk: once a press, and only when something is missing. What gives a heart for good is taken in at once.
+        if (held.Drinks > 0 || held.Hearts > 0)
+        {
+            if (heldSince != s.TickNo || SwallowedBy != 0 || (held.Drinks > 0 && Health >= MaxHealth) || (held.Hearts > 0 && HeartsGiven >= MostGiven)) return;
+            Bag.Take(Slot, 1);
+            Mend(held.Drinks);
+            if (held.Hearts > 0) GiveHearts(held.Hearts);
+            s.Sounds.At(held.Hearts > 0 ? Cues.HeartGiven : Cues.Drinks, Body.X, Body.Y);
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
 
         if (held.Places.Length > 0)
         {
@@ -324,6 +391,13 @@ public sealed class Player : Being
         }
         if (Shots.Named(held.Shoots) is { } shot)
         {
+            // A wand takes its Glow (decision 0124); with too little there is a small dry sound, once a press, and nothing else.
+            if (held.Glow > Glow)
+            {
+                if (heldSince == s.TickNo) s.Sounds.At(Cues.WandDry, Body.X, Body.Y, 0.7);
+                return;
+            }
+            Glow -= held.Glow;
             s.Flight.Loose(shot, this, Body.X, Body.Y, dirX, dirY);
             Used(held.Swing, dirX, dirY);
             return;
@@ -381,6 +455,18 @@ public sealed class Player : Being
         Wait = wait;
         SinceUse = 0;
         if (towardsX != 0 || towardsY != 0) Heading = Towards(towardsX, towardsY, Heading);
+    }
+
+    /// <summary>Turns them to look some way.</summary>
+    public void LookTo(double dx, double dy) => Heading = dx != 0 || dy != 0 ? Towards(dx, dy, Heading) : Heading;
+
+    /// <summary>Leads them to a place, a step of it a tick, whatever is in the way: into a hot spring, to a cushion (decision 0137). They walk while they are led.</summary>
+    internal void Lead(double x, double y)
+    {
+        double dx = x - Body.X, dy = y - Body.Y;
+        Walking = Math.Abs(dx) + Math.Abs(dy) > 1e-6;
+        if (Walking) LookTo(dx, dy);
+        (Body.X, Body.Y, Body.VX, Body.VY) = (x, y, 0, 0);
     }
 
     // The heading nearest a direction. Where it is as much one as another, the heading held is kept if it

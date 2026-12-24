@@ -41,6 +41,9 @@ public sealed record ItemKind
     /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
     public string Shoots { get; init; } = "";
 
+    /// <summary>How much Glow one use of it takes (GlowStore, decision 0124). 0 for what takes none.</summary>
+    public double Glow { get; init; }
+
     /// <summary>Where it is worn: the one kind of gear slot it fits. None for what is only carried.</summary>
     public Wear Wear { get; init; }
 
@@ -49,6 +52,23 @@ public sealed record ItemKind
 
     /// <summary>Worn, how much further the light its wearer carries reaches, in tiles (LightKind.Carried).</summary>
     public double Light { get; init; }
+
+    /// <summary>Worn, how much sooner Glow fills (1: twice as fast), how much faster its wearer walks (0.1: a tenth), and from how many tiles off what lies on the ground comes to them (decision 0138).</summary>
+    public double GlowSooner { get; init; }
+    public double WalksFaster { get; init; }
+    public double Draws { get; init; }
+
+    /// <summary>The set it is a piece of, by name (WornSets.cs). "" for none.</summary>
+    public string Set { get; init; } = "";
+
+    /// <summary>For what is drunk: how much health a use of it gives back. 0 for all else.</summary>
+    public double Drinks { get; init; }
+
+    /// <summary>For what gives hearts for good, taken in as it is given: how many. 0 for all else.</summary>
+    public int Hearts { get; init; }
+
+    /// <summary>What it is good for, in a few words, for whoever is given it. "" where its title says it.</summary>
+    public string Says { get; init; } = "";
 
     /// <summary>For an offering: the object it is laid on, by the tile's name (decision 0122). "" for all else.</summary>
     public string Offered { get; init; } = "";

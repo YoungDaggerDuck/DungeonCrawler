@@ -16,6 +16,7 @@ public sealed class Building(GameSession s)
         World world = s.World;
         if (world.ChunkAt(x, y) == null) return false;
         if (Tiles.NoFooting(world.GetTile(TileLayer.Ground, x, y))) return false; // not over a pit, nor on water
+        if (Tiles.IsStarWater(world.GetTile(TileLayer.Ground, x, y))) return false;
         ushort wall = world.GetTile(TileLayer.Wall, x, y), stands = world.GetTile(TileLayer.Object, x, y);
         if (kind.Layer == TileLayer.Floor)
             return wall == Tiles.None && world.GetTile(TileLayer.Floor, x, y) == Tiles.None && (stands == Tiles.None || PutThere(stands));

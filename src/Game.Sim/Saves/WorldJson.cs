@@ -71,6 +71,13 @@ public static class WorldJson
             w.WriteEndArray();
             // The stone that is awake (decision 0122), while one is.
             if (s.Waking.State is { } waking) WakingJson.Write(w, waking);
+            // The whale of a Starwell, while somebody is there (decision 0125).
+            if (s.Starwell.State is { } well) StarwellJson.Write(w, well);
+            // The keepers' house, while somebody is there (decision 0126).
+            if (s.Keepers.State is { } house) KeepersJson.Write(w, house);
+            // The Blushgrove, once somebody has been there (decision 0137), and what is being given to the player (decision 0138).
+            if (s.Blushgrove.State is { } grove) GroveJson.Write(w, grove);
+            if (s.Giving.All.Count > 0) GroveJson.WriteGiven(w, s.Giving.All);
             // The openings' stirs of fresh luck: not what decides what comes next (the random state is), but what
             // plays a session again.
             w.WriteStartArray("stirs");
@@ -106,7 +113,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "waking", "stirs");
+        f.OnlyKnown("format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -151,7 +158,9 @@ public static class WorldJson
             Begun = f.Text("begun", ""), Clock = Math.Max(0, f.Number("clock", 0)), Tick = Math.Max(0, f.Long("tick", 0)),
             Passing = Math.Clamp(f.Number("passing", 0), 0, Commands.MostPassing),
             Random = f.Bits("random", 0), NextMob = nextMob, NextDrop = nextDrop, NextShot = Math.Max(1, f.Whole("nextShot", 1)),
-            Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Waking = f.Has("waking") ? WakingJson.Read(f.Object("waking")) : null, Stirs = stirs, Notes = notes,
+            Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Waking = f.Has("waking") ? WakingJson.Read(f.Object("waking")) : null,
+            Starwell = f.Has("starwell") ? StarwellJson.Read(f.Object("starwell")) : null, Keepers = f.Has("keepers") ? KeepersJson.Read(f.Object("keepers")) : null,
+            Grove = f.Has("grove") ? GroveJson.Read(f.Object("grove")) : null, Given = f.Has("given") ? GroveJson.ReadGiven(f) : [], Stirs = stirs, Notes = notes,
         };
     }
 }

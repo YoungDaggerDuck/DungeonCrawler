@@ -1,6 +1,6 @@
 // The sounds of what happens to the player that belong to no thing's table (engine guide §10): taking something
 // up, making something, waking after dying, and a level gained; of a door, whatever it is made of; and of the temple: its moss, its lamps, and the stone that
-// wakes in it. Names are the client's sound library's.
+// wakes in it; the Starwell, the keepers' house and the Blushgrove. Names are the client's sound library's.
 
 namespace Game.Content;
 
@@ -10,6 +10,9 @@ public static class Cues
     public const string Craft = "craft";
     public const string Wake = "wake";
     public const string LevelUp = "level.up";
+
+    /// <summary>A wand with too little Glow for it (decision 0124).</summary>
+    public const string WandDry = "wand.dry";
 
     public const string DoorOpens = "door.opens";
     public const string DoorShuts = "door.shuts";
@@ -35,6 +38,61 @@ public static class Cues
     public const string StoneFree = "stone.free";
     public const string CofferOpens = "coffer.opens";
 
-    public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
-        StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens];
+    // The Starwell (decision 0125).
+    public const string WhaleSings = "whale.sings";
+    public const string WhaleLeaps = "whale.leaps";
+    public const string WhaleFalls = "whale.falls";
+    public const string StarWakes = "star.wakes";
+    public const string StarsGather = "stars.gather";
+    public const string StarsKnit = "stars.knit";
+    public const string GiftComes = "gift.comes";
+    public const string GiftLands = "gift.lands";
+
+    // The keepers' house (decision 0126).
+    public const string GlassTurns = "glass.turns";
+    public const string RoomWakes = "room.wakes";
+    public const string SandRuns = "sand.runs";
+    public const string WaterSinks = "water.sinks";
+    public const string FlowerOpens = "flower.opens";
+
+    // The Blushgrove (decision 0137), and what is given to the player (decision 0138).
+    public const string GroveThinks = "grove.thinks";
+    public const string LeavesRustle = "leaves.rustle";
+    public const string TeaPours = "tea.pours";
+    public const string CupSet = "cup.set";
+    public const string Drinks = "drinks";
+    public const string CrumbsFall = "crumbs.fall";
+    public const string KoiLeaps = "koi.leaps";
+    public const string LightsSet = "lights.set";
+    public const string StepsInWater = "steps.in.water";
+    public const string HeartFills = "heart.fills";
+    public const string ChestComes = "chest.comes";
+    public const string FlameTaken = "flame.taken";
+    public const string FlameOut = "flame.out";
+    public const string CordLights = "cord.lights";
+    public const string AltarLights = "altar.lights";
+    public const string FoxComes = "fox.comes";
+    public const string OldCherryWakes = "old.cherry.wakes";
+    public const string Cushion = "cushion";
+    public const string BambooKnocks = "bamboo.knocks";
+    public const string FallRushes = "fall.rushes";
+    public const string FireCrackles = "fire.crackles";
+    public const string CricketsSing = "crickets.sing";
+    public const string GiftGiven = "gift.given";
+    public const string PutOn = "put.on";
+    public const string HeartGiven = "heart.given";
+    public const string SetWhole = "set.whole";
+
+    /// <summary>The five bellflowers, by their place in the ring, rung, and moved by the wind; and the chimes the lanterns light with, one after the other going up and down a scale.</summary>
+    public static readonly string[] BellFlowers = ["bell.flower.0", "bell.flower.1", "bell.flower.2", "bell.flower.3", "bell.flower.4"];
+    public static readonly string[] WindBells = ["wind.bell.0", "wind.bell.1", "wind.bell.2", "wind.bell.3", "wind.bell.4"];
+    public const string TuneBreaks = "tune.breaks";
+    public static readonly string[] LanternChimes = ["lantern.chime.0", "lantern.chime.1", "lantern.chime.2", "lantern.chime.3", "lantern.chime.4", "lantern.chime.5"];
+
+    public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
+        StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,
+        WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
+        GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
+        GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
+        TuneBreaks, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

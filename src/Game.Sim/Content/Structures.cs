@@ -247,9 +247,14 @@ public static partial class Structures
                     new() { Letter = '5', Rows = ["54"], On = 'a', Least = 1, Most = 3, Apart = 8, From = 2, To = 9, Off = "uyBDNnw", Clear = 2 },
                     new() { Letter = 'T', On = 'a', Least = 0, Most = 2, Apart = 8, From = 2, To = 9, Off = "uyBDNn54w", Clear = 2 },
                     new() { Letter = 'z', On = 'a', Least = 3, Most = 5, Apart = 6, Off = "uyBDNn54Tw", Clear = 2 },
-                    // (Decision 0095, the owner's: "Keep rocks and trunks - remove all other foliage for now", the two flowers
-                    // kept. Bushes, ferns, mushrooms, tall grasses, leaf clumps, reeds, sedge and amber caps are not strewn here
-                    // now; their kinds and pictures stay.)
+                    // What grows low is back, drawn again (decision 0127, the owner, 23 December: "lively, interesting, and less bare! Not
+                    // overcrowded"): in groups of two kinds or three, with open grass between. Bushes by ones and twos towards the rim,
+                    // ferns in the shade of trees and logs, tall grass out in the open, reeds at the pond.
+                    new() { Letter = 'c', On = 'a', Least = 4, Most = 6, GroupLeast = 1, GroupMost = 2, Spread = 3, Apart = 2, GroupsApart = 6, From = 1, To = 3, Off = "uB54Tw", Clear = 2 },
+                    new() { Letter = 'F', On = 'a', OneIn = 5, Most = 10, Apart = 2, Near = "uB54T", Within = 2, Off = "w", Clear = 1 },
+                    new() { Letter = 'i', On = 'a', Least = 4, Most = 6, GroupLeast = 2, GroupMost = 4, Spread = 2, GroupsApart = 6, Off = "uBw", Clear = 1 },
+                    new() { Letter = 'M', On = 'a', OneIn = 8, Most = 3, Near = "54T", Within = 1 },
+                    new() { Letter = 'q', On = 'a', OneIn = 4, Most = 5, Apart = 2, Where = RingWhere.AtWater },
                     new() { Letter = 's', On = 'a', OneIn = 4, Most = 4, Near = "z", Within = 1 },
                     // The pool's own: a few stones at its bank, and pads where water is on every side.
                     new() { Letter = 's', On = 'a', OneIn = 5, Most = 4, Where = RingWhere.AtWater },
@@ -269,7 +274,7 @@ public static partial class Structures
         // A grove of blossom trees under the sky: grass round it, then sky grass with flowers, then fallen petals under trees.
         new()
         {
-            Name = "grove", Title = "Blushgrove", Form = StructureForm.Ringed,
+            Name = "grove", Title = "Petalwood", Form = StructureForm.Ringed,
             Sites = [new() { Biome = "mossdeep", OneIn = 5 }],
             Legend =
             [
@@ -279,6 +284,8 @@ public static partial class Structures
                 new() { Letter = 'x', Ground = "sky-grass", Object = "flowers-white" },
                 new() { Letter = 'q', Ground = "sky-grass", Object = "flowers-pink" },
                 new() { Letter = 'y', Ground = "sky-petalfall", Object = "blossom-tree" },
+                new() { Letter = 'F', Ground = "sky-grass", Object = "fern" },
+                new() { Letter = 'c', Ground = "sky-grass", Object = "bush" },
             ],
             Ringed = new()
             {
@@ -288,6 +295,8 @@ public static partial class Structures
                     // Its flowers are pink and white, in patches (decision 0087), as its petals are.
                     new() { Letter = 'q', On = 'a', Least = 5, Most = 7, GroupLeast = 2, GroupMost = 4, GroupsApart = 4 },
                     new() { Letter = 'x', On = 'a', Least = 4, Most = 6, GroupLeast = 2, GroupMost = 4, GroupsApart = 4, Off = "q", Clear = 2 },
+                    new() { Letter = 'F', On = 'a', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 6 },
+                    new() { Letter = 'c', On = 'a', Least = 2, Most = 3, Apart = 6 },
                 ],
             },
         },
@@ -307,6 +316,18 @@ public static partial class Structures
                 new() { Letter = 'x', Ground = "sky-silt", Object = "greatfern" },
                 new() { Letter = 'q', Ground = "sky-silt", Object = "reeds" },
                 new() { Letter = 'u', Ground = "sky-silt", Object = "fanleaf" },
+                new() { Letter = 'A', Ground = "sky-silt", Object = "agave" },
+                new() { Letter = 'D', Ground = "sky-silt", Object = "dwarf-palm" },
+                new() { Letter = 'E', Ground = "sky-silt", Object = "dry-grass" },
+                new() { Letter = 'J', Ground = "landing" },
+                new() { Letter = 'H', Ground = "landing", Object = "torch" },
+                new() { Letter = 'T', Ground = "sky-silt", Object = "tent" },
+                new() { Letter = 'Y', Ground = "sky-silt", Object = "tent-side" },
+                new() { Letter = 'F', Ground = "sky-silt", Object = "campfire" },
+                new() { Letter = 'K', Ground = "sky-silt", Object = "camp-chest" },
+                new() { Letter = 'p', Ground = "sky-silt", Object = "pot-tall" },
+                new() { Letter = 'v', Ground = "sky-silt", Object = "pot-round" },
+                new() { Letter = '8', Ground = "sky-silt", Object = "pot-small" },
             ],
             // A spring in the sand under the opening, laid as the meadow's pond is (decision 0104, the owner: "The water should
             // be more tile based here as well please! See and learn from rest of our game!"): a run of blobs, made one that
@@ -318,14 +339,26 @@ public static partial class Structures
                 Lobes = 2, Smallest = 16, Largest = 18, Step = 4, Strays = 1,
                 Bands = [new('n', 0)],
                 // The spring in the middle of the sand (Middle), a little broader than it was.
-                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 3, AcrossMost = 4, DownLeast = 1, DownMost = 2, StepLeast = 1, StepMost = 2, Strays = 1, Inset = 3, Least = 24, Middle = true },
+                Pool = new() { Letter = 'w', On = 'n', BlobsLeast = 2, BlobsMost = 3, AcrossLeast = 4, AcrossMost = 5, DownLeast = 2, DownMost = 3, StepLeast = 2, StepMost = 3, Strays = 1, Inset = 3, Least = 40, Middle = true },
                 Strewn =
                 [
+                    // In two oases of three somebody has camped (decision 0129, the owner: "AS LIVELY, INTERESTING, and less bare!"): a landing of
+                    // planks out over the water from its north bank, long or short as the water lets it be, two torches on its cross; and by it, on
+                    // the sand, a tent, a fire, a chest and three pots.
+                    new() { Letter = 'J', Rows = ["?JJ?", "?JJ?", "HJJH", "?JJ?"], On = 'w', Least = 1, Most = 1, Where = RingWhere.FromBank, In = 2, Of = 3 },
+                    new() { Letter = 'J', Rows = ["?JJ?", "HJJH", "?JJ?"], On = 'w', Least = 1, Most = 1, Where = RingWhere.FromBank, In = 2, Of = 3, Off = "J", Clear = 7 },
+                    new() { Letter = 'J', Rows = ["?JJ?", "HJJH"], On = 'w', Least = 1, Most = 1, Where = RingWhere.FromBank, In = 2, Of = 3, Off = "J", Clear = 7 },
+                    new() { Letter = 'T', Rows = ["nYYYnpn", "nYTYnv8", "KnnnFnn"], On = 'n', Least = 1, Most = 1, In = 2, Of = 3, Off = "wJ", Clear = 1, Near = "wJ", Within = 7 },
                     // Palms on the sand round the spring (decisions 0103, 0104): five to seven, spaced, within three tiles of the
                     // water and never at its very edge.
-                    new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3, Near = "w", Within = 3, Off = "w", Clear = 1 },
-                    // (The owner, 20 December: "Remove the shrubs though": no fanleaves nor reeds at the water now; their
-                    // letters stay in the legend.)
+                    new() { Letter = 'x', On = 'n', Least = 5, Most = 7, Apart = 3, Near = "w", Within = 3, Off = "wYF", Clear = 1 },
+                    // (The owner, 20 December: "Remove the shrubs though"; then, 23 December, "less bare", with the plants drawn again,
+                    // decision 0127.) Reeds at the water in a clump or two; dwarf palms in the palms' shade; agaves and dry grass out on
+                    // the sand, in groups, with open sand between.
+                    new() { Letter = 'q', On = 'n', Least = 2, Most = 3, GroupLeast = 2, GroupMost = 3, Spread = 2, Apart = 2, GroupsApart = 6, Near = "w", Within = 1 },
+                    new() { Letter = 'D', On = 'n', Least = 3, Most = 5, Apart = 3, Near = "x", Within = 2, Off = "wq", Clear = 1 },
+                    new() { Letter = 'A', On = 'n', Least = 3, Most = 5, GroupLeast = 1, GroupMost = 3, Spread = 3, Apart = 2, GroupsApart = 7, Off = "wxD", Clear = 2 },
+                    new() { Letter = 'E', On = 'n', Least = 5, Most = 7, GroupLeast = 1, GroupMost = 3, Spread = 2, GroupsApart = 5, Off = "w", Clear = 2 },
                 ],
             },
         },
@@ -355,6 +388,11 @@ public static partial class Structures
             Floor = "stone-ground",
         },
         Temple(),
+        Starwell(),
+        Keepers(),
+        Beach(),
+        Forest(),
+        Blushgrove(),
     ];
 
     /// <summary>The key places (decision 0054): two gates out of the first area, at least 120 degrees apart.</summary>

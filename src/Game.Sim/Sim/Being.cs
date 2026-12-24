@@ -34,7 +34,7 @@ public abstract class Being
     public Side Side { get; init; }
 
     public double Health { get; set; }
-    public double MaxHealth { get; init; }
+    public double MaxHealth { get; set; }
     public double Armour { get; set; }
 
     /// <summary>The radius of the circle round its middle that it can be hit in, in art pixels.</summary>

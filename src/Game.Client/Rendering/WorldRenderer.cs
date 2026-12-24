@@ -3,7 +3,7 @@
 //
 //     pass            depth   what
 //  1  ground          Off     baked chunks: the floor, which runs on under the walls
-//  2  on the ground   Off     light moving on clear water (Ripples, decision 0108), moss (MossCover, decision 0121), then the shadow of what stands
+//  2  on the ground   Off     light moving on clear water (Ripples, decision 0108), a Starwell's water (WorldRenderer.Starwell.cs, decision 0125), moss (MossCover, decision 0121), then the shadow of what stands
 //  3  walls           Cut     baked chunks: each row of walls as one piece, tops and faces, on the row's base line
 //  4  light           Off     the light picture, multiplied over passes 1 to 3; then what shines in the temple's floor (WorldRenderer.Temple.cs)
 //  5  standing        Cut     objects and movers, each lit by its vertex colour, hidden where a wall is nearer
@@ -70,6 +70,13 @@ public sealed partial class WorldRenderer : IDisposable
 
         // How strongly its glow shows, where it is less than whole (a lamp whose light is being drunk).
         public double Dims;
+
+        // A part of something broad has the light at each of its corners (Mover.Broad); Light is its north-west's.
+        public bool Broad;
+        public Rgba NorthEast, SouthWest, SouthEast;
+
+        // How clearly it is seen through what stands before it (Mover.Seen).
+        public double Seen;
     }
 
     // A halo to draw this frame: its picture, where its middle goes on screen, and how strong it is.
@@ -326,14 +333,17 @@ public sealed partial class WorldRenderer : IDisposable
         {
             foreach ((int x, int y, int edges) in chunk.ClearWater)
             {
-                if (x < tx0 || x > tx1 || y < ty0 || y > ty1 || Ripples.ClearAt(world, x, y) is not { } clear) continue;
+                if (x < tx0 || x > tx1 || y < ty0 || y > ty1 || Ripples.ClearAt(world, x, y) is not { } clear || Moves(x, y)) continue;
                 int n = Ripples.At(clear, x, y, edges, clock, lit);
                 for (int k = 0; k < n; k++)
                     renderer.FillRect(view.TileX(x) + lit[k].X * s, view.TileY(y) + lit[k].Y * s, s, s, lit[k].Colour);
             }
         }
 
+        DrawPool(view, clock);
+        DrawWaters(view, clock, movers);
         DrawMoss(view, clock, tx0, ty0, tx1, ty1);
+        DrawPetals(view, tx0, ty0, tx1, ty1);
 
         // Pass 2, on the ground: what lies under what stands (decision 0091: earth broken open round its foot), then the
         // shadow of what stands, at its place on the ground however high it is: the one the light casts from its picture
@@ -415,6 +425,8 @@ public sealed partial class WorldRenderer : IDisposable
         if (Lit)
         {
             LayLight(view);
+            DrawPoolLight(view);
+            DrawWatersLight(view);
             DrawFloorLight(view, clock, south, span, tx0, ty0, tx1, ty1);
         }
 
@@ -479,13 +491,19 @@ public sealed partial class WorldRenderer : IDisposable
         ordered.Sort(static (a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Id.CompareTo(b.Id));
         foreach (Mover mover in ordered)
         {
-            standing.Add(new Standing
+            var part = new Standing
             {
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
-                Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White,
-            });
+                Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White, Dims = mover.Dims, Seen = mover.Seen,
+            };
+            if (mover.Broad && Lit)
+            {
+                double x0 = (mover.X - mover.OriginX) / TS, y0 = (mover.Y - mover.OriginY) / TS, x1 = x0 + mover.Picture.Width / (double)TS, y1 = y0 + mover.Picture.Height / (double)TS;
+                (part.Broad, part.Light, part.NorthEast, part.SouthWest, part.SouthEast) = (true, light.FloorAt(x0, y0), light.FloorAt(x1, y0), light.FloorAt(x0, y1), light.FloorAt(x1, y1));
+            }
+            standing.Add(part);
         }
 
         if (Shuffle is { } shuffle)
@@ -502,10 +520,21 @@ public sealed partial class WorldRenderer : IDisposable
         {
             renderer.Z = (south - item.BaseY) / span;
             renderer.Tint = item.Light;
+            renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
             renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
         }
-        renderer.Tint = Rgba.White;
+        (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
+
+        // What is seen through what stands before it: once more over all of it, thinly. Where nothing hides it that changes nothing.
+        renderer.Depth = DepthMode.Off;
+        foreach (Standing item in standing)
+        {
+            if (item.Seen <= 0) continue;
+            (renderer.Tint, renderer.Alpha) = (item.Light, item.Seen);
+            renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
+        }
+        (renderer.Tint, renderer.Alpha) = (Rgba.White, 1);
 
         if (Lit)
         {
@@ -621,7 +650,7 @@ public sealed partial class WorldRenderer : IDisposable
                     if (picture.GlowCentre is { } centre)
                     {
                         // Where the glow is: on a picture that stands on its foot, or one laid flat in its tile (FlatSpot).
-                        (int hx, int hy) = Tiles.Of(source.Kind).Flat
+                        (int hx, int hy) = Tiles.Of(source.Kind).Flat && !ObjectArt.IsPlant(source.Kind)
                             ? (view.TileX(source.X) + (ObjectArt.FlatSpot(picture).X + centre.X) * s, view.TileY(source.Y) + (ObjectArt.FlatSpot(picture).Y + centre.Y) * s)
                             : (view.TileX(source.X) + (TS / 2 - picture.OriginX + centre.X) * s, view.TileY(source.Y + 1) + (centre.Y - picture.OriginY) * s);
                         (int radius, Rgba colour) = ObjectArt.Halo(source.Kind);
@@ -651,7 +680,7 @@ public sealed partial class WorldRenderer : IDisposable
         }
 
         // The day, where the ground lies open to the sky (decision 0072): no stamp, nothing kept.
-        light.AddDaylight(clock, Temple?.Day ?? 1);
+        light.AddDaylight(clock, Temple?.Day ?? 1, Temple?.Dusk ?? 0);
         light.Finish();
     }
 
@@ -674,6 +703,8 @@ public sealed partial class WorldRenderer : IDisposable
                 PixelCanvas picture = art.Ray(length, width, RayColour);
                 int footX = view.TileX(x) + TS / 2 * s, footY = view.TileY(y) + TS / 2 * s;
                 double breath = (0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1)) * day;
+                if (Temple is { Dusk: > 0 } evening && Tiles.IsGroveGround(world.GetTile(TileLayer.Ground, x, y))) breath *= Math.Max(0, 1 - 1.4 * evening.Dusk); // none of an evening (decision 0137)
+                if (breath <= 0.02) continue;
                 halos.Add(new Halo
                 {
                     Picture = picture,
