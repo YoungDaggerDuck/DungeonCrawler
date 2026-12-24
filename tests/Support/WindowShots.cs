@@ -13,10 +13,17 @@ namespace Tests;
 
 public sealed class WindowShots(Renderer2D renderer, ArtLibrary art, Hands hands, string folder) : IDisposable
 {
-    readonly WorldRenderer world = new(hands.World, renderer, art);
+    readonly WorldRenderer world = new(hands.World, renderer, Lettered(art));
     readonly GpuCanvas canvas = new(renderer, hands.Wide, hands.High, depth: true);
 
     public static readonly Lettering Lettering = new(Tests.Engine.TextTests.Tiny);
+
+    // What is said in the world itself is in the game's letters too, as the window gives them to it.
+    static ArtLibrary Lettered(ArtLibrary art)
+    {
+        art.Letters ??= Tests.Engine.TextTests.Tiny;
+        return art;
+    }
 
     /// <summary>The world's renderer the frames are drawn with: a film reads how many light stamps a frame made.</summary>
     public WorldRenderer World => world;

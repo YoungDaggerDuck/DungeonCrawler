@@ -30,6 +30,7 @@ public sealed partial class Scene
                 Stands(own, Blinks(g.Who, act), g.Way, g.X, g.Y, g.Y);
             }
         }
+        Voices(session, st);
         AddBubbles();
     }
 

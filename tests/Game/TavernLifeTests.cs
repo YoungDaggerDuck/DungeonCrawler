@@ -19,6 +19,35 @@ public static class TavernLifeTests
     static (int Day, double Hour) Now(Play play) => (play.Session.Tavern.DayNo, play.Session.Tavern.Hour);
 
     [Test]
+    public static void OfAnEveningTheHallIsFull()
+    {
+        var inside = new List<int>();
+        var served = new List<double>();
+        var where = new Dictionary<TavernSpotKind, int>();
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            Play play = InTheCourt(seed);
+            play.Step(0.5);
+            TavernState st = play.Session.Tavern.State!;
+            for (int day = 0; day < 3; day++)
+            {
+                TavernViewTests.Turn(play.Session, 20 + day * 0.6);
+                st.People.Clear();
+                play.Step(60);
+                (int x0, int y0, int x1, int y1) = AmberhollowPlan.Hall;
+                inside.Add(st.People.Count(g => g.X >= x0 * 16 && g.X < (x1 + 1) * 16 && g.Y >= y0 * 16 && g.Y < (y1 + 1) * 16));
+                Guest[] tabled = [.. st.People.Where(g => g.There && g.Spot >= 0 && AmberhollowPlan.Spots[g.Spot].Tabled && g.Who != Folk.Stranger)];
+                served.Add(tabled.Count(g => g.Before != TavernServed.None) / Math.Max(1.0, tabled.Length));
+                foreach (Guest g in st.People)
+                    if (g.Spot >= 0) where[AmberhollowPlan.Spots[g.Spot].Kind] = where.GetValueOrDefault(AmberhollowPlan.Spots[g.Spot].Kind) + 1;
+            }
+        }
+        Console.WriteLine($"  in the hall between eight and half past nine: {inside.Min()} to {inside.Max()}, {inside.Average():0.0} on the mean; {100 * served.Average():0} of 100 at tables have something before them");
+        Console.WriteLine("  " + string.Join(", ", where.OrderByDescending(q => q.Value).Select(q => $"{q.Key} {q.Value / (double)inside.Count:0.0}")));
+        Check.That(inside.Average() >= 13, $"Of an evening the hall is full ({inside.Average():0.0} on the mean).");
+    }
+
+    [Test]
     public static void PeopleLiveThere()
     {
         Play play = InTheCourt();

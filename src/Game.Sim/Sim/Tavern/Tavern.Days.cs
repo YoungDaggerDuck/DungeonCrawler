@@ -100,7 +100,7 @@ public sealed partial class Tavern
             st.Day++;
             double noon = st.Day * 24 + 12;
             for (int k = 0; k < let.Length; k++)
-                if (Free(st, let[k], noon) && st.Chance.Chance(0.86)) Take(st, let[k], noon, false);
+                if (Free(st, let[k], noon) && st.Chance.Chance(0.96)) Take(st, let[k], noon, false);
         }
         if (s.TickNo % 30 == 0 || st.People.Count == 0) Arrive(st, hours);
     }

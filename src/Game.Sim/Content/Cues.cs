@@ -87,6 +87,11 @@ public static class Cues
     public static readonly string[] BellFlowers = ["bell.flower.0", "bell.flower.1", "bell.flower.2", "bell.flower.3", "bell.flower.4"];
     public static readonly string[] WindBells = ["wind.bell.0", "wind.bell.1", "wind.bell.2", "wind.bell.3", "wind.bell.4"];
     public const string TuneBreaks = "tune.breaks";
+
+    /// <summary>The people of the tavern, as the client has them heard (decision 0143): a syllable, a laugh, a room full of them.</summary>
+    public const string TavernVoice = "tavern.voice";
+    public const string TavernLaugh = "tavern.laugh";
+    public const string TavernMurmur = "tavern.murmur";
     public static readonly string[] LanternChimes = ["lantern.chime.0", "lantern.chime.1", "lantern.chime.2", "lantern.chime.3", "lantern.chime.4", "lantern.chime.5"];
 
     public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
@@ -94,5 +99,5 @@ public static class Cues
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
         GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
-        TuneBreaks, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
+        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

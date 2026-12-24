@@ -71,7 +71,7 @@ public sealed partial class Tavern
         if (what.Most <= 0 || k == g.Spot) return 0;
         double much = what.At(hour) * kind.Liking(spot.Kind);
         // Of an evening most are in the hall, whatever the yard has.
-        if (hour >= 17 && spot.X >= AmberhollowPlan.Hall.X0 * TS && spot.X < (AmberhollowPlan.Hall.X1 + 1) * TS && spot.Y < (AmberhollowPlan.Hall.Y1 + 1) * TS) much *= 2.2;
+        if (hour >= 17 && spot.X >= AmberhollowPlan.Hall.X0 * TS && spot.X < (AmberhollowPlan.Hall.X1 + 1) * TS && spot.Y < (AmberhollowPlan.Hall.Y1 + 1) * TS) much *= 3.2;
         if (much <= 0 || Pastimes.ForMusic(spot.Kind) && !st.Plays || At(k) != null) return 0;
         if (spot.Kind is TavernSpotKind.Rest or TavernSpotKind.Write or TavernSpotKind.Wash && (bed < 0 || Math.Abs(AmberhollowPlan.Spots[bed].X - spot.X) + Math.Abs(AmberhollowPlan.Spots[bed].Y - spot.Y) > OwnRoom)) return 0;
         if (spot.Kind == g.Last) much *= Pastimes.ForMusic(spot.Kind) ? 0.7 : 0.22;

@@ -4,6 +4,7 @@
 //   Tavern.Days.cs     the calendar's part in it: who has a bed and for how long, who comes of an evening, who is up and who is out
 //   Tavern.Rounds.cs   what somebody does next, of all there is to do, and for how long
 //   Tavern.Walks.cs    how they get there
+//   Tavern.Breath.cs   what is heard there of itself
 //   Tavern.House.cs    the house at work: Holger at his taps, Berit at her stove, Liv with the tray, Nils and the lamps, Ebbe and his songs
 //
 // People are there only while the player is near enough to see any of them (Near). Nothing goes on while they are away: who would be there by now, and where, is made up as they come back, and nobody can tell. So whatever is to outlast a visit is in the state apart from
@@ -52,6 +53,7 @@ public sealed partial class Tavern(GameSession session)
         }
         Days(st);
         Music(st, dt);
+        Breathe(st, dt);
         for (int k = 0; k < st.People.Count; k++) Live(st, st.People[k], dt);
         for (int k = st.People.Count - 1; k >= 0; k--)
             if (st.People[k].Going && st.People[k].There) st.People.RemoveAt(k);

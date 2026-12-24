@@ -124,7 +124,7 @@ public sealed partial class Scene
             if (talk.Speaks == g.Who)
             {
                 int letter = (int)(t / 0.06);
-                bool open = letter < words.Length && words[letter] is 'a' or 'e' or 'i' or 'o' or 'u' or 'y' or 'A' or 'E' or 'I' or 'O' or 'U';
+                bool open = letter < words.Length && Vowel(words[letter]);
                 bool shows = (words.Length + talk.Line + (int)g.Who) % 3 != 0 && t > 0.25;
                 act = shows ? open ? FolkAct.Tell : FolkAct.Point : open ? FolkAct.Say : FolkAct.Stand;
             }
@@ -142,6 +142,37 @@ public sealed partial class Scene
         }
         return false;
     }
+
+    /// <summary>What is to be heard of the people this frame, for whoever plays sounds: which sound, from where in the world, how loud, how high a voice.</summary>
+    public readonly List<(string Name, double X, double Y, double Loudness, double Rate)> Said = [];
+
+    double murmursNext;
+
+    // Their voices: a syllable where a word of the line begins a vowel, laughter where it is laughed at; and under it the room, the fuller the louder.
+    void Voices(GameSession session, TavernState st)
+    {
+        foreach (Talking talk in talks)
+        {
+            string words = talk.What.Says(talk.Line);
+            double t = placeNow - talk.Since, was = t - placePassed;
+            int now = (int)(t / 0.06), before = was < 0 ? -1 : (int)(was / 0.06);
+            (double x, double y) = folkAt[(int)talk.Speaks];
+            for (int k = Math.Max(0, before + 1); k <= now && k < words.Length; k++)
+                if (Vowel(words[k]) && (k == 0 || !Vowel(words[k - 1]))) Said.Add((Cues.TavernVoice, placeLeft + x, placeTop + y, 0.5, Folks.Of(talk.Speaks).Voice));
+            double laughs = words.Length * 0.052 * 0.75;
+            if (talk.What.Mark(talk.Line) == '~' && was < laughs && t >= laughs) Said.Add((Cues.TavernLaugh, placeLeft + folkAt[(int)talk.Hears].X, placeTop + folkAt[(int)talk.Hears].Y, 0.55, Folks.Of(talk.Hears).Voice));
+        }
+        if (placeNow < murmursNext && murmursNext < placeNow + 5) return;
+        murmursNext = placeNow + 0.95 + 0.4 * talkChance.Next();
+        int many = 0;
+        double mx = 0, my = 0;
+        (int x0, int y0, int x1, int y1) = AmberhollowPlan.Hall;
+        foreach (Guest g in st.People)
+            if (g.There && g.Who != Folk.Stranger && g.X >= x0 * 16 && g.X < (x1 + 1) * 16 && g.Y >= y0 * 16 && g.Y < (y1 + 1) * 16) (many, mx, my) = (many + 1, mx + g.X, my + g.Y);
+        if (many >= 4) Said.Add((Cues.TavernMurmur, placeLeft + mx / many + 60 * (talkChance.Next() - 0.5), placeTop + my / many, Math.Min(1, (many - 2) / 12.0), 1));
+    }
+
+    static bool Vowel(char letter) => letter is 'a' or 'e' or 'i' or 'o' or 'u' or 'y' or 'A' or 'E' or 'I' or 'O' or 'U' or 'Y';
 
     // The bubbles, over everything.
     void AddBubbles()

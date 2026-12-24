@@ -116,6 +116,7 @@ public sealed partial class Tavern
                 if (Find(g.Serves) is { There: true, Spot: >= 0 } guest && AmberhollowPlan.Spots[guest.Spot].Tabled && Wants(guest))
                 {
                     Fill(st, guest);
+                    s.Sounds.At(Cues.CupSet, st.X * TS + guest.X, st.Y * TS + guest.Y);
                     if (g.Who == Folk.Liv) g.Carries--;
                 }
                 g.Serves = Folk.None;

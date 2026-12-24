@@ -44,6 +44,7 @@ public sealed partial class Scene(ArtLibrary art)
         Movers.Clear();
         Lights.Clear();
         Marks.Clear();
+        Said.Clear();
         InPool.Clear();
         Temple.OnGround.Clear();
         Temple.Burning.Clear();
