@@ -29,7 +29,9 @@ ACTS = [("Stand", {})] + [("Walk%d" % k, dict(step=k / 6, beat=k / 6)) for k in 
     ("Shut", dict(eyes="shut")), ("Say", dict(mouth="open")), ("Tell", dict(mouth="open", hands={1: "give"}, roll=1.0)), ("Point", dict(hands={1: "give"}, roll=1.0)), ("Laugh", dict(mouth="open", eyes="smile", nod=-5, lift=0.6)), ("Glad", dict(eyes="smile")),
     ("Drink", dict(MUG, hands={-1: "mouth"}, eyes="shut", nod=-4)), ("Hold", dict(MUG, hands={-1: "chest"})), ("Cheer", dict(hands={1: "up"}, holds={1: "mug"}, mouth="open", eyes="smile")), ("Wave", dict(hands={1: "wave"}, mouth="smile")), ("Waves", dict(hands={1: ("wave", (1.6, 0, 1.0))}, mouth="smile", tip=5)),
     ("Sit", dict(sit=True)), ("SitShut", dict(sit=True, eyes="shut")), ("SitSay", dict(sit=True, mouth="open")), ("SitTell", dict(sit=True, mouth="open", hands={1: "give"}, roll=1.0)), ("SitPoint", dict(sit=True, hands={1: "give"}, roll=1.0)), ("SitLaugh", dict(sit=True, mouth="open", eyes="smile", nod=-5)),
-    ("SitDrink", dict(MUG, sit=True, hands={-1: "mouth"}, eyes="shut", nod=-4)), ("SitHold", dict(MUG, sit=True, hands={-1: "table"})), ("SitCheer", dict(sit=True, hands={1: "up"}, holds={1: "mug"}, mouth="open", eyes="smile"))]
+    ("SitDrink", dict(MUG, sit=True, hands={-1: "mouth"}, eyes="shut", nod=-4)), ("SitHold", dict(MUG, sit=True, hands={-1: "table"})), ("SitCheer", dict(sit=True, hands={1: "up"}, holds={1: "mug"}, mouth="open", eyes="smile")),
+    # and as the Stranger gets up (decision 0149): they run with both arms in the air, and hide behind their hands
+    ("Flee", dict(step=0.0, beat=0.0, hands={-1: "up", 1: "up"}, mouth="open")), ("Flee1", dict(step=0.5, beat=0.5, hands={-1: ("up", (-1.0, 0, -2.0)), 1: ("up", (-1.0, 0, 1.0))}, mouth="open")), ("Cower", dict(hands={-1: "brow", 1: "brow"}, eyes="shut", nod=10, lift=-2.4))]
 OWN = 6                                                                                                             # and so many pictures of what is only theirs
 NO_FACE = {"Shut", "Say", "Glad", "Laugh", "SitShut", "SitSay", "SitLaugh"}                                         # which from behind are as they are
 
