@@ -9,8 +9,8 @@ namespace Game.Art;
 
 public static partial class FigureArt
 {
-    static readonly Pal Stick = new() { { 'a', "#3a2028" }, { 'b', "#6b4030" }, { 'c', "#96603c" }, { 'd', "#4a3a44" }, { 'e', "#a89a96" }, { 'f', "#7a2f2a" }, { 'g', "#c85a34" } };
-    static readonly Pal Fire = new() { { 'r', "#b5301c" }, { 'o', "#ec5c1e" }, { 'O', "#ff962c" }, { 'y', "#ffcc48" }, { 'Y', "#ffec9c" }, { 'W', "#fffbe2" } };
+    static readonly IReadOnlyDictionary<char, Rgba> Stick = new Pal { { 'a', "#3a2028" }, { 'b', "#6b4030" }, { 'c', "#96603c" }, { 'd', "#4a3a44" }, { 'e', "#a89a96" }, { 'f', "#7a2f2a" }, { 'g', "#c85a34" } };
+    static readonly IReadOnlyDictionary<char, Rgba> Fire = new Pal { { 'r', "#b5301c" }, { 'o', "#ec5c1e" }, { 'O', "#ff962c" }, { 'y', "#ffcc48" }, { 'Y', "#ffec9c" }, { 'W', "#fffbe2" } };
 
     // Eight frames, a tenth of a second each: it stands, leans, parts in two, sinks and shoots up again; the last throws off a spark.
     static readonly string[][] flames =

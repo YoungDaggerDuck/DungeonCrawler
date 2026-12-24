@@ -22,6 +22,9 @@ public sealed partial class Scene(ArtLibrary art)
     public List<MovingLight> Lights { get; } = [];
     public List<Mark> Marks { get; } = [];
 
+    // What has been struck and not healed, this frame (Digging.Hurt).
+    readonly List<(int X, int Y, double Left)> hurt = [];
+
     /// <summary>The colour of the light carried by whoever wears a crown of glowcaps.</summary>
     static readonly Rgba CrownLight = new(184, 236, 212);
 
@@ -60,8 +63,10 @@ public sealed partial class Scene(ArtLibrary art)
         }
         if (player.Alive && showPlayer) AddPlayer(session, between);
 
-        foreach (Mob mob in session.Mobs.All)
+        // By index, here and below: a foreach over a list behind an interface would make an enumerator each frame.
+        for (int m = 0; m < session.Mobs.All.Count; m++)
         {
+            Mob mob = session.Mobs.All[m];
             if (SlimeArt.Draws(mob.Kind.Id))
             {
                 AddSlime(mob, session, between);
@@ -112,8 +117,9 @@ public sealed partial class Scene(ArtLibrary art)
         AddGrove(session, between);
         AddWaystones(session);
 
-        foreach (Shot shot in session.Flight.All)
+        for (int i = 0; i < session.Flight.All.Count; i++)
         {
+            Shot shot = session.Flight.All[i];
             if (shot.Kind.Leaps > 0)
             {
                 AddLeaping(session, shot, between);
@@ -143,8 +149,9 @@ public sealed partial class Scene(ArtLibrary art)
             });
         }
 
-        foreach (Drop drop in session.Drops.All)
+        for (int i = 0; i < session.Drops.All.Count; i++)
         {
+            Drop drop = session.Drops.All[i];
             PixelCanvas picture = art.Item(drop.Item);
             // A drop at rest rises and falls a little, each out of step with the next.
             double bob = drop.H > 0 ? 0 : 1 + Math.Sin(session.Clock * 4 + drop.Id * 1.7);
@@ -160,7 +167,8 @@ public sealed partial class Scene(ArtLibrary art)
         // and its face, if it has one, is on its tile: cracks go on the face, or on the top of a wall that
         // has none, and the mark of what is aimed at goes round all of the wall that shows.
         World world = session.World;
-        foreach ((int x, int y, double left) in session.Digging.Hurt)
+        session.Digging.Hurt(hurt);
+        foreach ((int x, int y, double left) in hurt)
         {
             bool onTop = world.IsWall(x, y) && !TerrainPainter.IsFaced(world, x, y);
             Marks.Add(new Mark { Picture = art.Cracks(left > 0.66 ? 1 : left > 0.33 ? 2 : 3), X = x * World.TS, Y = y * World.TS - (onTop ? Look.TopRise : 0), Strength = 1 });

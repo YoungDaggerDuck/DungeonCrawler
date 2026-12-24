@@ -168,8 +168,9 @@ public sealed partial class Scene
     // The ground on fire: it flickers, each patch out of step with the next, and is low in its last moments.
     void AddFires(GameSession session)
     {
-        foreach (Fire fire in session.Fires.All)
+        for (int i = 0; i < session.Fires.All.Count; i++)
         {
+            Fire fire = session.Fires.All[i];
             double left = fire.Lasts - fire.Age;
             Picture picture = art.Fire((int)Math.Floor(session.Clock * 9 + fire.Id * 0.7) % 3, low: left < 0.7 || fire.Age < 0.08);
             Movers.Add(new Mover { Picture = picture.Colour, Glow = picture.Glow, OriginX = picture.OriginX, OriginY = picture.OriginY, X = fire.X, Y = fire.Y, Order = FireOrder, Id = fire.Id });
