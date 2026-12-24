@@ -6,6 +6,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import heads as H  # noqa: E402
 import people as Q  # noqa: E402
 from block import F  # noqa: E402
 from kit import Sheet, h, hexc, ramp  # noqa: E402
@@ -61,14 +62,17 @@ def scarf(tones, thick=1.7, r=3.9, tail=0):
         if tail: m.body(lambda p: limb(p, (tail * 2.0, 4.6, z - 0.4, 1.6), (tail * 2.8, 6.6, z - 5.4, 1.5)), tones, 0.3)
     return on
 def shawl(tones, lo=6.0, grow=0.9, point=2.2): return lambda m: m.body(lambda p: np.maximum(m.trunk(p, grow), (lo + point * np.minimum(1, np.abs(p[0]) / 5.0) * (p[1] > 0)) * m.tall + m.z - p[2]), tones, 0.25)
+def lamb(m): m.carries = "lamb"                                                   # drawn by hand (heads.py): in the arms while they have nothing else in them
+
+
 def cloak(tones, grow=1.0, half=2.6): return lambda m: m.body(lambda p: np.maximum(m.trunk(p, grow, 0.6), np.where(p[1] > 0, half + 0.30 * np.maximum(0, 9.0 * m.tall + m.z - p[2]) - np.abs(p[0]), -9)), tones, 0.05)
 def pads(tones, r=2.9): return lambda m: [m.body(lambda p, s=s: egg(p, (s * 5.4 * m.wide, 0.4, 9.0 * m.tall + m.z), (r, r + 0.2, r - 0.4)), tones, 0.3) for s in (-1, 1)]
 def plate(tones): return lambda m: m.body(lambda p: np.maximum(m.trunk(p, 0.45, 4.4, 10.0), -p[1] - 1), tones, 0.2)
 def dots(tones, at): return lambda m: [m.body(lambda p, q=q: egg(p, (q[0], q[1], q[2] * m.tall + m.z), (q[3], q[3], q[3])), tones, 0.6) for q in at]
 def pack(tones, roll=None):
     def on(m):
-        z = 6.4 * m.tall + m.z; m.body(lambda p: egg(p, (0, -7.0 * m.wide, z), (4.6, 3.4, 4.4)), tones, 0.0)
-        if roll is not None: m.body(lambda p: limb(p, (-4.6, -6.6 * m.wide, z + 4.6, 1.9), (4.6, -6.6 * m.wide, z + 4.6, 1.9)), roll, 0.2)
+        z = 6.6 * m.tall + m.z; m.body(lambda p: egg(p, (0, -6.0 * m.wide, z), (4.4, 2.7, 3.7)), tones, 0.0); m.body(lambda p: egg(p, (0, -7.4 * m.wide, z - 0.9), (2.6, 1.7, 2.0)), tones, 0.7)
+        if roll is not None: m.body(lambda p: limb(p, (-4.0, -6.4 * m.wide, z + 3.6, 1.7), (4.0, -6.4 * m.wide, z + 3.6, 1.7)), roll, 0.2, lambda r, u, z_, n: np.where(np.abs(np.abs(r) - 2.6) < 0.6, -1.3, 0))
     return on
 
 
@@ -78,16 +82,20 @@ FOLD = ((-1.9, 7.2, 5.2), (1.9, 7.2, 5.2), 2.6); REST = ((-6.7, 2.9, 2.9), (6.7,
 POSES = dict(rest=REST, fold=FOLD, lap=LAP, hips=((-5.4, 4.2, 4.0), (5.4, 4.2, 4.0), 3.2), talk=(REST[0], (6.6, 7.6, 9.0), 0.4), talks=((-6.4, 7.2, 7.8), (6.6, 7.2, 8.4), 0.6), point=(REST[0], (9.0, 7.0, 10.0), 0.2), arms=((-8.8, 2.6, 15.6), (8.8, 2.6, 15.6), 1.0), clap=((-0.9, 8.8, 8.2), (0.9, 8.8, 8.2), 0.8), claps=((-3.8, 8.2, 8.4), (3.8, 8.2, 8.4), 1.0),
              wave=(REST[0], (9.6, 2.8, 13.2), 0.6), waves=(REST[0], (7.8, 2.8, 15.0), 0.8), cheer=(REST[0], (8.6, 3.4, 14.6), 0.8), mug=(REST[0], (3.6, 8.4, 7.2), 0.6), drink=(REST[0], (2.2, 9.0, 9.6), (8.0, 4.4, 6.0)), eat=((-2.6, 7.6, 4.4), (1.6, 9.4, 9.0), (7.6, 4.6, 5.6)), both=((-2.4, 8.6, 6.0), (2.4, 8.6, 6.0), 0.8), strum=((-3.0, 7.8, 4.6), (6.4, 6.0, 7.6), 0.8), strums=((-2.4, 7.8, 2.8), (5.2, 6.4, 6.8), 0.8), lift=(REST[0], (8.4, 2.6, 14.4), 0.8),
              work=((-2.8, 8.2, 5.4), (3.2, 8.6, 5.4), 0.8), works=((-2.8, 8.2, 5.4), (0.2, 9.4, 5.6), 0.8), broom=((-1.6, 7.6, 8.0), (3.2, 7.8, 5.0), 0.8), brooms=((-0.4, 8.2, 8.4), (5.0, 7.8, 4.6), 0.8), pipe=((-2.4, 6.8, 2.6), (3.0, 8.6, 8.4), (7.4, 4.6, 5.0)))
+# from the side a hand is held before the chest or the mouth, never before the eyes: the near one first
+FLANK = dict(talk=(REST[0], (1.5, 8.8, 5.6), 0.4), talks=((-3.4, 8.0, 3.8), (2.0, 9.2, 6.2), 0.6), point=(REST[0], (1.0, 11.0, 6.8), 0.2), arms=((-4.4, 9.4, 10.4), (4.0, 10.6, 11.4), 0.4), wave=(REST[0], (2.2, 11.4, 9.6), 0.2), waves=(REST[0], (2.6, 9.8, 11.8), 0.2), cheer=(REST[0], (2.0, 10.6, 9.8), 0.2), clap=((-0.9, 9.2, 5.6), (0.9, 9.2, 5.8), 0.8), claps=((-2.8, 8.6, 5.0), (2.8, 8.8, 6.6), 1.0),
+             mug=(REST[0], (1.0, 8.4, 3.8), 0.4), drink=(REST[0], (0.6, 9.0, 6.6), 0.4), eat=((-2.6, 7.6, 3.4), (0.6, 9.0, 7.2), 0.4), both=((-2.2, 8.8, 4.2), (2.2, 8.8, 4.2), 0.8), strum=((-3.0, 7.2, 3.6), (3.0, 8.8, 5.4), 0.8), strums=((-2.4, 7.4, 2.2), (2.6, 8.8, 4.8), 0.8), lift=(REST[0], (5.6, 3.4, 13.2), 0.8), work=((-2.6, 8.6, 3.8), (2.6, 9.4, 4.0), 0.8), works=((-2.6, 8.6, 3.8), (0.8, 10.2, 4.6), 0.8), pipe=((-2.4, 6.8, 2.2), (0.8, 8.8, 6.2), 0.4))
 OVER = ("drink", "eat", "pipe")
 CROWN = ("arms", "wave", "waves", "cheer", "lift")
 
 
 def arms(m):
     """Both of them, from the shoulder to the hand; the sleeve all the way, or rolled up over the elbow."""
-    who = m.who; a = who.get("arm", {}); side = m.way not in ("front",); thick = a.get("w", 1.0); cloth, skin = who.get("sleeve", who["cloth"]), a.get("glove", who["skin"]); hands = POSES[m.pose]; out = hands[2]; said = out if isinstance(out, tuple) else None; out = 0.6 if said else out; T, Zz = m.tall, m.z; swing = (0, 0, 0, 0) if m.step is None else (2.6, 0, -2.6, 0)
+    who = m.who; a = who.get("arm", {}); side = m.way not in ("front",); thick = a.get("w", 1.0); cloth, skin = who.get("sleeve", who["cloth"]), a.get("glove", who["skin"]); hands = FLANK.get(m.pose, POSES[m.pose]) if m.flank else POSES[m.pose]; out = hands[2]; said = out if isinstance(out, tuple) else None; out = 0.6 if said else out; T, Zz = m.tall, m.z; swing = (0, 0, 0, 0) if m.step is None else (2.6, 0, -2.6, 0)
     for k, s in enumerate((-1, 1)):
         hr, hu, hz = hands[k]; low = hands[k] in REST
         if m.step is not None and low: hu += swing[m.step % 4] * (1 if s < 0 else -1)
+        if m.flank and hands is FOLD: hz -= 1.8
         if m.seat and hands[k] is REST[k]: hr, hu, hz = s * 3.6, 5.6, 4.2
         wide = m.wide if abs(hr) > 4 else 1.0; sh = np.array([s * 5.0 * m.wide, 0.0, 8.5 * T + Zz]); hd = np.array([hr * wide, hu, hz * T + Zz]); mid_ = (sh + hd) / 2; bend = max(0.0, 9.6 - np.linalg.norm(hd - sh)) * 0.42; el = mid_ + np.array([s * (0.8 + out + 0.35 * bend), -0.2 * bend, -0.45 * bend]); el = np.array([said[0] * m.wide, said[1], said[2] * T + Zz]) if said and s > 0 else el; r1, r2, r3 = 2.2 * thick, 2.5 * thick, 2.35 * thick
         if m.pose in OVER and s > 0 and not side: into = m.over
@@ -132,6 +140,7 @@ def feet(m):
         u, z = 4.4, 0.9
         if m.step is not None: u, z = ((7.6, 0.9), (3.0, 0.9), (-1.0, 1.4), (3.4, 2.4))[(m.step + (0 if s < 0 else 2)) % 4]
         r = s * 2.9 * m.wide
+        if m.way == "back" and not m.seat: u -= 7.4                                                                                                     # heels, under the back of what is worn
         if m.seat:                                                                                                                                    # short legs, that hang; under a robe one lap
             k_ = (s * 3.1 * m.wide, 5.8, m.z + 1.7); low = max(1.3, m.z - 3.4)
             if first > 1: m.body(lambda p, k_=k_, s=s: limb(p, (s * 2.8 * m.wide, 1.0, m.z + 2.2, 3.1), (*k_, 2.8)), legs, 0.25); m.body(lambda p, k_=k_, low=low: limb(p, (*k_, 2.6), (k_[0], 6.6, low + 0.9, 2.1)), legs, -0.1)
@@ -147,7 +156,7 @@ def skull(m): L = m.look; m.head(lambda p: L.skull(p), m.who["skin"], 0.0)
 def nose(r=1.7, u=5.7, z=0.9, tone=-0.35):
     def on(m): m.who["face"].setdefault("nose", r); m.head(lambda p: m.look.egg(p, (0, u, z) if not m.flank else (0, 5.9, -1.5), (r, 1.5, 1.3) if not m.flank else (2.2, 1.0 + 0.45 * r, 1.0 + 0.2 * r)), m.who.get("nose", m.who["skin"]), tone if not m.flank else 0.0)
     return on
-def ears(m): [m.head(lambda p, s=s: m.look.egg(p, (s * 6.3, 0.2, -1.4) if not m.flank else (m.near * 5.6, -0.9, 2.3), (1.5, 1.8, 1.9)), m.who["skin"], -0.25) for s in (-1, 1)]
+def ears(m): [m.head(lambda p, s=s: m.look.egg(p, (s * 6.3, 0.2, -1.4) if m.way == "front" else (s * 6.4, 1.2, -0.4) if not m.flank else (m.near * 5.6, -0.9, 2.3), (1.5, 1.8, 1.9) if m.way != "back" else (1.2, 1.4, 1.8)), m.who["skin"], -0.25) for s in (-1, 1)]
 def locks(k=1.1, deep=0.55, lean=0.0): return lambda r, u, z, n: np.where(np.mod(r * k + lean * z + 0.4 * np.sin(z * 0.9) + 60, 2.6) < 0.8, -deep, 0)
 
 
@@ -164,6 +173,7 @@ def hair(tones, line=lambda r: 1.0 + 0 * r, grow=0.8, side=4.6, low=-3.4, nape=-
         L = m.look
         def d(p):
             r, u, z = L.at(p)
+            if m.way == "back": return np.maximum(L.skull(p, grow), -np.minimum(np.minimum(2.6 - u, z - nape), 3.2 - z if m.who.get("side", {}).get("under") is not None else 9) * 0.8 * L.big)
             if m.flank: e = profile(m, r, z); return np.maximum(L.skull(p, grow), -np.maximum(np.minimum(e - 1.6 - 0.5 * (line(3.0) - 1.2) - 0.10 * u, 2.0), np.minimum(cheek - 2.1 - u, e - nape + 0.6)) * 0.8 * L.big)
             v = z - DEEP * u; keep = np.maximum(np.minimum(v - line(r), 2.0), np.minimum(np.minimum(np.abs(r) - side, z - low), cheek - u)); keep = np.maximum(keep, np.minimum(-u - 0.6, z - nape)); return np.maximum(L.skull(p, grow), -keep * 0.8 * L.big)
         m.head(d, tones, tone, tex or locks())
@@ -175,7 +185,7 @@ def fall(tones, low=-7.5, r=6.0, w=2.4, back=True, u=-0.6, tone=-0.1):
     def on(m):
         b = 2.2 if m.flank else 0.0
         for s in (-1, 1): m.head(lambda p, s=s: m.look.limbs(p, [(s * 5.4, u - b, 1.5, w), (s * r, u + 0.4 - b, -2.0, w), (s * (r - 0.4), u + 1.0 - b * 0.7, low, w - 0.7)]), tones, tone, locks())
-        if back: m.head(lambda p: m.look.limbs(p, [(0, -2.6, 0.0, 5.4), (0, -3.4, low * 0.6, 5.0), (0, -3.0, low, 4.0)]), tones, tone, locks())
+        if back and m.way != "front": m.head(lambda p: m.look.limbs(p, [(0, -2.6, 0.0, 5.4), (0, -3.4, low * 0.6, 5.0), (0, -3.0, low, 4.0)]), tones, tone, locks())
     return on
 
 
@@ -190,7 +200,7 @@ def curls(tones, grow=2.2, n=26, r=2.5, low=-3.6, line=2.2, tone=0.05):
         at = []
         for k in range(n):
             a, b = 2.399963 * k, 1 - 1.55 * (k + 0.5) / n; s = np.sqrt(max(0, 1 - b * b)); q = np.array([s * np.cos(a) * (HR + grow - 1.4), s * np.sin(a) * (HU + grow - 1.4), b * (HZ + grow - 1.0)])
-            if (profile(m, q[0], q[2]) < line + 1.2 and q[1] > -0.4) if m.flank else (q[2] - DEEP * q[1] < line + 0.4 and abs(q[0]) < 5.0 and q[1] > 0): continue
+            if (profile(m, q[0], q[2]) < line + 1.2 and q[1] > -0.4) if m.flank else (q[2] - DEEP * q[1] < line + 1.0 and abs(q[0]) < 6.6 and q[1] > 0): continue
             at.append(q)
         def d(p):
             o = None
@@ -198,7 +208,7 @@ def curls(tones, grow=2.2, n=26, r=2.5, low=-3.6, line=2.2, tone=0.05):
             return o
         m.head(d, tones, tone)
     return on
-def tufts(tones, r=2.0): return lambda m: [m.head(lambda p, s=s: m.look.egg(p, (s * 6.2, -0.6, -0.8), (r, r + 0.8, r + 0.7)), tones, 0.1) for s in (-1, 1)]
+def tufts(tones, r=2.0): return lambda m: m.way == "back" and m.head(lambda p: (lambda q: np.maximum(m.look.skull(p, 0.8), np.maximum(q[2] - 1.2 + 0.05 * q[0] ** 2, q[1] - 1.0) * 0.8))(m.look.at(p)), tones, 0.0, locks()) or [m.head(lambda p, s=s: m.look.egg(p, (s * 6.2, -0.6, -0.8), (r, r + 0.8, r + 0.7)), tones, 0.1) for s in (-1, 1)]
 def pigtails(tones, r=2.6): return lambda m: [m.head(lambda p, s=s: m.look.egg(p, (s * 6.8, -0.6, 1.6) if not m.flank else (m.near * 5.6, -4.4, 2.4), (r, r, r * 0.95)), tones, 0.15, locks(1.0, 0.5, 0.8)) for s in (-1, 1)]
 def tail(tones, low=-7.0): return lambda m: m.head(lambda p: m.look.limbs(p, [(0, -5.6, 1.0, 2.6), (0, -7.2, -2.5, 2.4), (0, -6.8, low, 1.3)]), tones, 0.0, locks())
 
@@ -211,8 +221,8 @@ def beard(tones, low=-8.2, wide=6.3, tip=1.4, lip=True, tone=0.25, tex=None):
     return on
 def stache(tones, wide=4.4, droop=-1.2, w=1.2, tone=0.3): return lambda m: [m.head(lambda p, s=s: m.look.limbs(p, [(s * 0.8, 6.2, -0.4 - 2.9 * m.flank, w), (s * wide * (0.4 if m.flank else 1), 4.9 - 1.6 * m.flank, -0.4 + droop - 2.2 * m.flank, w * 0.6)]), tones, tone) for s in (-1, 1)]
 def goatee(tones, low=-6.6): return lambda m: m.head(lambda p: m.look.limbs(p, [(0, 5.0 - m.flank, -3.0 - 2.0 * m.flank, 2.0), (0, 5.4 - m.flank, low - m.flank, 0.9)]), tones, 0.2)
-def visor(tones, z=5.8, u=5.2, wide=5.0): return lambda m: m.way == "back" or m.head(lambda p: m.look.limbs(p, [(-wide, u - 2.4, z - 0.6, 0.9), (0, u + 0.6, z + 0.5, 1.5), (wide, u - 2.4, z - 0.6, 0.9)], 1.0), tones, 0.1)
-def crest(tones): return lambda m: m.head(lambda p: m.look.limbs(p, [(0, 1.0, 7.4, 1.5), (0, -1.6, 9.4, 2.0), (0, -5.8, 7.6, 2.0), (0, -8.0, 2.8, 1.3)]), tones, 0.4)
+def visor(tones, up=1.7, u=5.4, wide=4.4): return lambda m: m.way != "front" or m.head(lambda p: m.look.limbs(p, [(-wide, u - 2.2, up + 0.3 + DEEP * (u - 2.2), 1.0), (0, u + 0.6, up + DEEP * (u + 0.6), 1.35), (wide, u - 2.2, up + 0.3 + DEEP * (u - 2.2), 1.0)], 1.0), tones, 0.1)
+def crest(tones): return lambda m: m.head(lambda p: m.look.limbs(p, [(0, 1.2, 6.6, 0.8), (0, -0.6, 9.4, 2.3), (0, -4.2, 9.2, 2.6), (0, -7.4, 5.4, 2.0), (0, -8.4, 1.6, 0.8)]), tones, 0.4, lambda r, u, z, n: np.where(np.mod(u + 0.6 * z + 60, 3.0) < 0.9, -0.8, 0))
 
 
 # ---- hats. A brim is tilted back, or one would see nothing of the face
@@ -221,10 +231,11 @@ def brim(tones, r=10.4, z=2.4, tilt=0.52, thick=0.9, u=-0.4, up=lambda a: 0 * a,
     return lambda m: m.head(lambda p: (lambda q: np.maximum(np.sqrt(q[0] ** 2 + ((q[1] - u) / 0.94) ** 2) - r, np.abs(q[2] - z - m.lift - tilt * m.tips * (q[1] - u) - m.roll * q[0] - up(q[0])) - thick) * 0.8)(m.look.at(p)), tones, tone, lambda r_, u_, z_, n: np.where(n[:, 2] < 0.2, -0.6, 0))
 def dome(tones, r=6.0, z=3.0, high=4.4, u=-0.8, p_=2.0, tone=0.0, tex=None): return lambda m: m.head(lambda p: np.maximum(m.look.egg(p, (0, u, z + m.lift), (r, r, high)), (z + m.lift - 0.6 - m.look.at(p)[2]) * 0.8), tones, tone, tex)
 def band(tones, r=6.3, z=3.4, u=-0.8, thick=0.9, tilt=0.52): return lambda m: m.head(lambda p: (lambda q: np.maximum(np.sqrt(q[0] ** 2 + (q[1] - u) ** 2) - r, np.abs(q[2] - z - m.lift - tilt * m.tips * (q[1] - u) - m.roll * q[0]) - thick))(m.look.at(p)), tones, 0.3)
-def fillet(tones, z=1.6, grow=2.1, thick=0.8, tilt=0.62): return lambda m: m.head(lambda p: (lambda q: np.maximum(m.look.skull(p, grow), (np.abs((profile(m, q[0], q[2]) - 0.9 - 0.5 * z - 0.16 * q[1]) if m.flank else (q[2] - z - tilt * q[1])) - thick * (0.85 if m.flank else 1)) * 0.8 * m.look.big))(m.look.at(p)), tones, 0.3)
+def big3(a, b, c): return np.maximum(np.maximum(a, b), c)
+def fillet(tones, z=1.6, grow=2.1, thick=0.8, tilt=0.62): return lambda m: m.head(lambda p: (lambda q: big3(m.look.skull(p, grow - (0.16 * np.maximum(q[1], 0) if m.flank else 0)), (np.abs((profile(m, q[0], q[2]) - 0.9 - 0.5 * z - 0.10 * q[1]) if m.flank else (q[2] - z - tilt * m.tips * q[1] + (0.6 if m.way == "back" else 0))) - thick * (0.85 if m.flank else 1)) * 0.8 * m.look.big, (q[1] - 5.9) if m.flank else -99))(m.look.at(p)), tones, 0.3)
 def wreath(tones, n=9, z=2.0, r=6.4, size=1.35, tilt=0.62):
     def on(m):
-        for k in range(n): a = 2 * np.pi * (k + 0.5) / n; x, u = r * np.sin(a), (r - 0.4) * np.cos(a); up = z + tilt * u + 0.6 if not m.flank else 2.6 + 0.20 * u + m.near * 0.69 * x; m.flank and x * m.near < -0.5 or m.head(lambda p, x=x, u=u, up=up: m.look.egg(p, (x, u, up), (size,) * 3), tones[k % len(tones)], 0.6)
+        for k in range(n): a = 2 * np.pi * (k + 0.5) / n; x, u = r * np.sin(a), (r - 0.4) * np.cos(a); up = z + tilt * m.tips * u + 0.6 if not m.flank else 2.6 + 0.20 * u + m.near * 0.69 * x; m.flank and x * m.near < -0.5 or m.head(lambda p, x=x, u=u, up=up: m.look.egg(p, (x, u, up), (size,) * 3), tones[k % len(tones)], 0.6)
     return on
 def cap(tones, line=1.6, grow=1.3, side=5.4, low=-0.6, tone=0.1, tex=None):
     """A cloth, a cap or a helmet that lies close: over the head down to `line` in front and to `low` at the sides and behind."""
@@ -234,8 +245,8 @@ def cap(tones, line=1.6, grow=1.3, side=5.4, low=-0.6, tone=0.1, tex=None):
             r, u, z = L.at(p)
             if m.flank: e = profile(m, r, z); keep = e - np.where(u > -1.0, 1.2 + 0.32 * (line - 1.4) + 0.12 * u, np.maximum(low - 1.4, 1.0 + 1.0 * (u + 1.0)))
             else: keep = np.where(u > 1.5, z - DEEP * u - line, z - low - 0.35 * (u + 6) * (u < 1.5))
-            return np.maximum(L.skull(p, grow), -keep * 0.7 * L.big)
-        m.head(d, tones, tone, tex)
+            return np.maximum(L.skull(p, grow - (0.16 * np.maximum(u, 0) if m.flank else 0)), -keep * 0.7 * L.big)
+        m.head(d, tones, tone, tex(m) if getattr(tex, "of", False) else tex)
     return on
 def hood(tones, grow=2.0, open_=5.0, top=1.8, low=-6.4, point=0.0, tone=0.0):
     """A hood, open at the face."""
@@ -244,17 +255,23 @@ def hood(tones, grow=2.0, open_=5.0, top=1.8, low=-6.4, point=0.0, tone=0.0):
         def d(p):
             r, u, z = L.at(p); e = join(L.skull(p, grow), L.limbs(p, [(0, -2.0, -2.0, 6.6), (0, -1.0, low, 6.0)]), 2.0)
             if point: e = join(e, L.limbs(p, [(0, -3.0, 4.6, 3.6), (0, -5.4, 6.4 + point, 1.0)]), 2.5)
-            if m.flank: face = np.minimum(np.minimum(top + 0.4 - profile(m, r, z), u - 1.4), profile(m, r, z) + 5.6)
+            if m.flank: face = np.minimum(np.minimum(top + 0.2 - profile(m, r, z), u + 0.6), profile(m, r, z) + 6.4)
             else: v = z - DEEP * u; face = np.minimum(np.minimum(open_ - np.abs(r), top - v), u + 0.2)
             return np.maximum(e, face * 0.8 * L.big)
             face = np.minimum(np.minimum(open_ - np.abs(r), top - v), u + 0.2); return np.maximum(e, face * 0.8 * L.big)
         m.head(d, tones, tone)
     return on
 def knot(tones, u=-6.4, z=-1.6): return lambda m: [m.head(lambda p, s=s: m.look.limbs(p, [(0, u, z, 1.5), (s * 2.8, u - 1.0, z - 3.4, 1.2)]), tones, 0.1) for s in (-1, 1)]
-def cone(tones, high=11.0, bend=(3.4, -3.0), r=5.6, tone=0.0): return lambda m: m.head(lambda p: m.look.limbs(p, [(0, -0.8, 3.0, r), (bend[0] * 0.25, -1.4, 3.0 + high * 0.5, r * 0.52), (bend[0], bend[1], 3.0 + high, 0.9)], 2.0), tones, tone)
+def cone(tones, high=11.0, bend=(3.4, -3.0), r=5.6, tone=0.0): return lambda m: m.head(lambda p: np.maximum(m.look.limbs(p, [(0, -0.8, 3.0 + m.lift, r), (bend[0] * 0.25, -1.4, 3.0 + m.lift + high * 0.5, r * 0.52), (bend[0], bend[1], 3.0 + m.lift + high, 0.9)], 2.0), (2.6 + m.lift - m.look.at(p)[2]) * 0.8 if m.flank else -99), tones, tone)
 def tall(tones, r=5.0, z=3.0, high=7.4, lean=0.30, tone=0.0): return lambda m: m.head(lambda p: (lambda q: np.maximum(np.sqrt(q[0] ** 2 + (q[1] + 0.8 + lean * (q[2] - z)) ** 2) - r - 0.10 * (q[2] - z), np.maximum(z + m.lift - 1 - q[2], q[2] - z - m.lift - high)) * 0.86)(m.look.at(p)), tones, tone)
+def chick(m):
+    """It sits on his head, and is drawn by hand: laid on after the rest (`props`)."""
+    m.props.append(("chick", (0.4, -1.2, 5.2)))
 def feather(tones, s=1, at=(5.2, -0.5, 4.4), to=(7.6, -3.4, 11.0), w=1.3): return lambda m: m.head(lambda p: m.look.limbs(p, [(s * at[0], at[1], at[2], 0.7), (s * (at[0] + to[0]) / 2 + 0.6 * s, (at[1] + to[1]) / 2, (at[2] + to[2]) / 2, w), (s * to[0], to[1], to[2], 0.6)]), tones, 0.4)
-def bead(tones, *at, hid=False): return lambda m: hid and m.way == "back" or [m.head(lambda p, q=q: m.look.egg(p, q[:3], (q[3],) * 3), tones, 0.6) for q in at]
+def bead(tones, *at, hid=False, far=False): return lambda m: hid and m.way == "back" or [m.head(lambda p, q=q: m.look.egg(p, q[:3], (q[3],) * 3), tones, 0.6) for q in at if far or not (m.flank and q[0] * m.near < -1.0)]
+def prop(name, r, u, z): return lambda m: m.props.append((name, (r, u, z)))
+def ribs(m): return lambda r, u, z, n: np.where(np.mod((u if m.flank else r) + 60, 3.0) < 1.0, -1.1, 0)
+ribs.of = True
 
 
 # ------------------------------------------------------------------------------------------------------------ faces, drawn by hand: from the front and from the side, as the old man's is
@@ -264,7 +281,7 @@ def mixed(a, b, k): return a * (1 - k) + b * k
 
 def face(o, m, way, eyes="open", mouth=None):
     """Eyes, brows, mouth and a blush, laid on the head's sheet."""
-    who, L = m.who, m.look; f = who.get("face", {}); s = who["skin"]; dark = hexc("#33202a"); K = getattr(o, "kind", None); bare = m.bare; swart = s[3].mean() < 135; lid = mixed(s[0], dark, 0.25); lips = mixed(s[0], hexc("#8a2c3a"), 0.45); blush = mixed(s[3], hexc("#ee7a68"), 0.42); brow = f.get("brow"); brow = mixed(who.get("hair", BROWN)[2], s[2], 0.35) if brow is None else brow; x0, y0 = o.ox, o.oy + int(round(DEEP * L.u + m.mid - L.z)) + f.get("down", 0); one = L.big < 0.9
+    who, L = m.who, m.look; f = who.get("face", {}); s = who["skin"]; dark = hexc("#33202a"); K = getattr(o, "kind", None); bare = m.bare; swart = s[3].mean() < 135; lid = mixed(s[0], dark, 0.25); lips = mixed(s[0], hexc("#8a2c3a"), 0.45) if not swart else mixed(s[2], hexc("#c05a62"), 0.55); blush = mixed(s[3], hexc("#ee7a68"), 0.42); brow = f.get("brow"); brow = mixed(who.get("hair", BROWN)[2], s[2], 0.35) if brow is None else mixed(brow, s[2], 0.35) if brow is not False else brow; x0, y0 = o.ox, o.oy + int(round(DEEP * L.u + m.mid - L.z)) + f.get("down", 0); one = L.big < 0.9
     def put(x, y, c, free=False):
         a, b = y0 + y, x0 + x
         if 0 <= a < o.on.shape[0] and 0 <= b < o.on.shape[1] and o.on[a, b] and (free or K is None or K[a, b] in bare): o.rgb[a, b] = c
@@ -274,8 +291,8 @@ def face(o, m, way, eyes="open", mouth=None):
         return o
     far = f.get("apart", 0)
     if way == "front":
-        L_, R_ = -3 - far, 2 + far; n_ = f.get("nose", 1.4); red = mixed(s[2], s[3], 0.45)
-        [put(x, y, red) for x, y in (((-1, 3), (0, 3)) if n_ < 1.35 else ((-1, 3), (0, 3), (-1, 4), (0, 4)) if n_ < 1.65 else ((-1, 2), (0, 2), (-2, 3), (-1, 3), (0, 3), (1, 3), (-1, 4), (0, 4)))]
+        L_, R_ = -3 - far, 2 + far; n_ = f.get("nose", 1.4); red, tip = mixed(s[2], s[3], 0.25), mixed(s[2], s[3], 0.65)
+        [put(x, y, red) for x, y in (((-1, 3), (0, 3)) if n_ < 1.35 else ((-1, 3), (0, 3)) if n_ < 1.65 else ((-2, 3), (-1, 3), (0, 3), (1, 3), (-1, 4), (0, 4)))]; [put(x, 2, tip) for x in ((-1, 0) if n_ >= 1.35 else ())]
         if not f.get("noblush"): [put(x, 3, blush) for x in (L_ - 2, L_ - 1, R_ + 1, R_ + 2)]
         if brow is not False:
             up = 0 if eyes != "wide" else -1
@@ -286,15 +303,14 @@ def face(o, m, way, eyes="open", mouth=None):
             elif eyes == "glad": put(x, 1, dark); put(x - 1, 2, dark); put(x + 1, 2, dark)
             else:
                 put(x, 1, dark); put(x, 2, dark)
-                if swart: put(x + d, 2, mixed(s[5], hexc("#fff6ea"), 0.55))
                 if eyes == "wide": put(x + d, 1, hexc("#fffaf0")); put(x + d, 2, hexc("#fffaf0"))
         if f.get("glasses") is not None:
             g = f["glasses"]
             for x in (L_, R_): [put(x + a, b, g, True) for a, b in ((-1, 0), (0, 0), (1, 0), (-2, 1), (2, 1), (-2, 2), (2, 2), (-1, 3), (0, 3), (1, 3))]
             [put(x, 1, g, True) for x in range(L_ + 3, R_ - 2)]
-        y = 6 + f.get("lip", 0); half = f.get("mouth", 1)
+        y = 6 + f.get("lip", 0); half = f.get("mouth", 1); y += (half == 0)
         if mouth is None: [put(x, y, lips, True) for x in range(-half, half)]
-        elif mouth == "smile": [put(x, y, lips, True) for x in range(-half, half)]; put(-half - 1, y - 1, lips, True); put(half, y - 1, lips, True)
+        elif mouth == "smile": half and ([put(x, y, lips, True) for x in range(-half, half)], put(-half - 1, y - 1, lips, True), put(half, y - 1, lips, True))
         elif mouth == "talk": [put(x, y, hexc("#5c1a2a"), True) for x in range(-1, 1)]; [put(x, y + 1, lips, True) for x in range(-1, 1)]
         elif mouth == "oh": [put(x, b, hexc("#5c1a2a"), True) for x in range(-1, 1) for b in (y - 1, y)]
         elif mouth == "laugh": [put(x, y - 1, hexc("#fff4e4"), True) for x in range(-2, 2)]; [put(x, y, hexc("#5c1a2a"), True) for x in range(-2, 2)]; [put(x, y + 1, lips, True) for x in range(-1, 1)]
@@ -320,12 +336,95 @@ def face(o, m, way, eyes="open", mouth=None):
 # ------------------------------------------------------------------------------------------------------------ all of somebody
 
 def made(who, pose="rest", step=None, seat=False, way="front"):
-    m = Made(who, pose, step, seat, way); m.mid = 0.0 if seat else Q.MID; feet(m); m.body(lambda p: m.trunk(p), who["cloth"], who.get("tone", 0.0), who.get("tex")); [q(m) for q in who.get("wear", ())]; arms(m); who.setdefault("face", {}); skull(m); [q(m) for q in who["looks"]]; m.bare = {k for k, q in enumerate(m.p.head) if q[1] is who["skin"]}; return m
+    m = Made(who, pose, step, seat, way); m.mid = 0.0 if seat else Q.MID; feet(m); m.body(lambda p: m.trunk(p), who["cloth"], who.get("tone", 0.0), who.get("tex")); [q(m) for q in who.get("wear", ())]; arms(m); who.setdefault("face", {}); skull(m); m.hats, m.under, m.props = [], [], []
+    for q in who["looks"]:
+        n = len(m.p.head); q(m); kind = getattr(q, "__qualname__", "").split(".")[0]; (m.under if kind in ("curls", "bun", "pigtails") else m.hats if kind not in GROWN else []).extend(m.p.head[n:])
+    m.bare = {k for k, q in enumerate(m.p.head) if q[1] is who["skin"]}; return m
+
+
+GROWN = {"hair", "fall", "plait", "tufts", "tail", "beard", "stache", "goatee", "nose", "ears", "skull"}        # what heads.py draws by hand from the side
+
+
+def aside(m, eyes, mouth):
+    """The head from the side, looking east, drawn by hand (heads.py), with its hat on."""
+    who = m.who; side = who.get("side", {}); L = m.look; o = Sheet(Q.W, Q.BACK + Q.FRONT + Q.HIGH, Q.W // 2, Q.BACK + Q.HIGH); o.cast = o.glow = None; x0, y0 = o.ox, o.oy + int(round(m.mid - L.z)) + 1; s = who["skin"]; f = who["face"]; mine = {}; mix = mixed; swart = s[3].mean() < 135
+    tone = dict(h=s[5], s=s[3], S=s[2], d=s[1], n=mix(s[2], s[3], 0.35), b=mix(s[3], hexc("#ee7a68"), 0.36))
+    def put(x, y, c, kind="skin", over=None):
+        a, b = y0 + y, x0 + x
+        if over is not None and mine.get((x, y)) not in over: return
+        if 0 <= a < o.on.shape[0] and 0 <= b < o.on.shape[1]: o.on[a, b] = True; o.rgb[a, b] = c; mine[(x, y)] = kind
+    def lay(d, kind): [put(x, y, c, kind) for (x, y), c in d.items()]
+    def solid(parts):
+        if parts: q = picture(parts, "east", (), m.mid + 1.0, cast=False, heads=True); a, b = np.nonzero(q.on); o.on[a, b] = True; o.rgb[a, b] = q.rgb[a, b]; [mine.__setitem__((int(v) - x0, int(u) - y0), "hat") for u, v in zip(a, b)]
+    if who.get("glows"):                                                                                                                              # a hood with nobody in it but two lights
+        solid(m.p.head); [put(x, 1, hexc(c), "eye") for x, c in ((3, "#dff6ff"), (4, "#8fd0f4"))] if eyes != "shut" else None; return o
+    size = H.smaller if side.get("small") else (lambda r: r)
+    def plate(only=lambda x, y: True): [put(x, y, tone[c]) for x, y, c in H.cells(size(H.FACE)) if only(x, y)]; [put(x, y, tone[c]) for x, y, c in H.NOSES[side.get("nose", "plain")]]
+    plate((lambda x, y: y > -3 or x > -5) if side.get("under") is not None else (lambda x, y: True))
+    if side.get("ear", True): [put(x, y, tone[c]) for x, y, c in H.EAR]
+    if m.under: solid(m.under)
+    if side.get("open") is not None: plate(lambda x, y: x > side["open"] and y > -4)                                                                               # curls stand back from the face
+    over = side.get("under")
+    if side.get("hair"): lay(H.shaded(size(H.HAIR[side["hair"][0]]), side["hair"][1], over=over), "hair")
+    if side.get("tail") is not None: lay(H.shaded(H.PIGTAIL, side["tail"], 3.4, 1.2, 0.0), "hair")
+    if side.get("veil") is not None: lay(H.shaded(H.VEIL, side["veil"], 2.8, 1.9, 1.0, 3.4, over=over), "hair")
+    if side.get("bun") is not None: lay({(x, y - 4): c for (x, y), c in H.shaded(H.BUN, side["bun"], 2.6, 1.5, 0.0).items()}, "hair")
+    if side.get("plait") is not None: lay(H.shaded(H.PLAIT, side["plait"], 3.2, 0.9, 0.0), "hair")
+    if side.get("beard"): lay(H.shaded(H.BEARDS[side["beard"][0]], side["beard"][1], 3.3, 1.5, 0.8, 3.6, beard=True), "beard")
+    if side.get("lip"): lay(H.shaded(H.BEARDS[side["lip"][0]], side["lip"][1], 4.0 if side["lip"][0] != "fine" else 1.6, 1.2, 0.0, beard=True), "lip")
+    # what the face does
+    dark = hexc("#2c1a24"); lid = mix(s[0], dark, 0.25); lips = mix(s[1], hexc("#a83a48"), 0.5) if not swart else mix(s[2], hexc("#b8505a"), 0.55); inside = hexc("#5c1a2a"); brow = f.get("brow"); brow = mix(who.get("hair", BROWN)[2], s[2], 0.30) if brow is None else mix(brow, s[2], 0.35) if brow is not False else brow; skin = ("skin",)
+    if not f.get("noblush"): [put(x, 3, tone["b"], "skin", skin) for x in (0, 1)]
+    x = 3
+    if brow is not False: [put(x + a, (-1 if f.get("stern") else -2) - (eyes == "wide"), brow, "brow", skin) for a in (-1, 0, 1)]
+    if eyes == "shut": [put(x + a, 1, lid, "eye", skin) for a in (-1, 0)]
+    elif eyes == "glad": put(x, 0, dark, "eye", skin); [put(x + a, 1, dark, "eye", skin) for a in (-1, 1)]
+    else:
+        for b in (0, 1): put(x, b, dark, "eye", skin); (put(x + 1, b, hexc("#fffaf0"), "eye", skin) if eyes == "wide" else None)
+    if f.get("glasses") is not None: [put(x + a, b, f["glasses"], "glasses") for a, b in ((-1, -1), (0, -1), (1, -1), (-2, 0), (-2, 1), (2, 0), (2, 1), (-1, 2), (0, 2), (1, 2), (-3, 0), (-4, 0), (-5, 0))]
+    y = 5; on = ("skin", "beard", "lip"); big = side.get("lip", ("",))[0] == "walrus"
+    if mouth in (None, "smile"):
+        if not big: put(5, y, lips, "mouth", on); put(4, y, lips, "mouth", on); (put(3, y - 1, lips, "mouth", on) if mouth and not side.get("beard") else None)
+    elif mouth == "talk": [put(a, y + big, inside, "mouth", on) for a in (4, 5)]
+    elif mouth == "oh": [put(5, b + big, inside, "mouth", on) for b in (y - 1, y)]; put(4, y + big, inside, "mouth", on)
+    elif mouth == "laugh": [put(a, y - 1 + big, hexc("#fff4e4"), "mouth", on) for a in (3, 4, 5)]; [put(a, y + big, inside, "mouth", on) for a in (3, 4, 5)]; put(4, y + 1 + big, inside, "mouth", on)
+    solid(m.hats); props(o, m, "east")
+    if side.get("peak") is not None: [put(x, y, side["peak"][3 + k], "hat") for x, y, k in H.PEAK]
+    return o
+
+
+def carried(b, m, way):
+    """What somebody has in their arms, laid on their body."""
+    what = getattr(m, "carries", None)
+    if what is None or m.pose not in ("rest", "fold", "lap", "talk"): return b
+    rows = getattr(H, what.upper())[{"front": "front", "back": "back"}.get(way, "side")]; pal = dict(w=hexc("#fff8ec"), W=hexc("#e2d2c0"), v=hexc("#b8a296"), k=hexc("#6e5c62"), e=hexc("#241820")); x, y = (-5, -9) if way == "front" else (1, -10); y += int(round(m.mid - Q.MID - m.z))
+    for j, row in enumerate(rows):
+        for i, c in enumerate(row[::-1] if way == "west" else row):
+            if c != ".": a, q = b.oy + y + j, b.ox + (x + i if way != "west" else -1 - x - len(row) + 1 + i); b.on[a, q] = True; b.rgb[a, q] = pal[c]; b.near[a, q] = 50.0
+    return b
+
+
+def props(o, m, way):
+    """What is small and drawn by hand, on a head: the chick."""
+    for name, (r, u, z) in m.props:
+        rows = getattr(H, name.upper())[{"front": "front", "back": "back"}.get(way, "side")]; pal = dict(Y=hexc("#fff0a0"), y=hexc("#fcd358"), O=hexc("#dc9c38"), e=hexc("#33202a"), k=hexc("#ea6a34"), w=hexc("#fffaf0"), W=hexc("#ead9c4"), v=hexc("#c4ad9c")); L = m.look; x, y = (r, u) if way == "front" else (-r, -u) if way == "back" else (u, 0.0); a, b = o.oy + int(round(m.mid + DEEP * (y * L.big + (L.u if way == "front" else -L.u if way == "back" else 0)) - L.z - z * L.big)), o.ox + int(round(x * L.big))
+        for j, row in enumerate(rows):
+            for i, c in enumerate(row):
+                if c != ".": o.on[a - len(rows) + 1 + j, b - len(row) // 2 + i] = True; o.rgb[a - len(rows) + 1 + j, b - len(row) // 2 + i] = pal[c]
+    return o
+
+
+def turned_over(s): o = Sheet(s.on.shape[1], s.on.shape[0], s.on.shape[1] - 1 - s.ox, s.oy); o.on[:], o.rgb[:] = s.on[:, ::-1], s.rgb[:, ::-1]; o.cast = o.glow = None; return o
 
 
 def parts_of(who, way="front", pose=None, step=None, seat=False, eyes="open", mouth=None, looks=None):
     """The trunk, the head and what is held before the face, a sheet each, their foot at the origin."""
-    m = made(who, pose or who.get("pose", "rest"), step, seat, looks or way); P = m.p; b = picture(P.body, way, P.head, m.mid); hd = face(picture(P.head, looks or way, P.body, m.mid, cast=False, heads=True), m, looks or way, eyes, mouth); hidden(hd, b, way); ov = picture(P.over, way, (), m.mid, cast=False) if P.over else None; return b, hd, ov
+    m = made(who, pose or who.get("pose", "rest"), step, seat, looks or way); P = m.p; b = carried(picture(P.body, way, P.head, m.mid), m, way); turn = looks or way
+    if turn in ("east", "west"):
+        e = made(who, pose or who.get("pose", "rest"), step, seat, "east"); hd = aside(e, eyes, mouth)
+        if turn == "west": q = turned_over(hd); hd = Sheet(b.on.shape[1], b.on.shape[0], b.ox, b.oy); u = b.ox - q.ox; hd.on[:, max(0, u):], hd.rgb[:, max(0, u):] = q.on[:, :hd.on.shape[1] - max(0, u)], q.rgb[:, :hd.on.shape[1] - max(0, u)]
+    else: hd = face(picture(P.head, turn, P.body, m.mid, cast=False, heads=True), m, turn, eyes, mouth); props(hd, m, turn); hidden(hd, b, way)
+    ov = picture(P.over, way, (), m.mid, cast=False) if P.over else None; return b, hd, ov
 
 
 def hidden(hd, b, way):
