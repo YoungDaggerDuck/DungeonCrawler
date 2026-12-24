@@ -251,7 +251,7 @@ public static class GroveFilmTests
         film.Scene("15-party");
         Go(572, 392, "the cushion");
         E(GroveSpot.Cushion, "It is the cushion again.");
-        Look(4);
+        Look(5.5);
         film.Cut();
         Check.Equal(110.0, h.Player.MaxHealth, "They have eleven hearts.");
         Check.That(session.Player.Bag.WornSet != null, "And wear all of the set.");
