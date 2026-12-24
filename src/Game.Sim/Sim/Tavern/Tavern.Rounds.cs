@@ -21,7 +21,7 @@ public sealed partial class Tavern
 
     void Next(TavernState st, Guest g)
     {
-        (g.Before2, g.Last) = (g.Last, g.Spot < 0 ? g.Last : AmberhollowPlan.Spots[g.Spot].Kind);
+        (g.Before2, g.Last, g.ForYou) = (g.Last, g.Spot < 0 ? g.Last : AmberhollowPlan.Spots[g.Spot].Kind, false);
         if (g.Going)
         {
             GoTo(g, road, 0);
@@ -59,20 +59,20 @@ public sealed partial class Tavern
             if (g.Spot < 0) GoTo(g, road, 1);
             return;
         }
-        ref readonly TavernPastime what = ref Pastimes.Of(spots[chosen].Kind);
+        TavernPastime what = Pastimes.Of(spots[chosen].Kind);
         GoTo(g, chosen, st.Chance.Between(what.Least, what.Most));
     }
 
     // How much a place draws somebody just now; 0 for not at all.
     double Draws(TavernState st, Guest g, FolkKind kind, int k, double hour, int bed)
     {
-        ref readonly TavernSpot spot = ref AmberhollowPlan.Spots[k];
-        ref readonly TavernPastime what = ref Pastimes.Of(spot.Kind);
+        TavernSpot spot = AmberhollowPlan.Spots[k];
+        TavernPastime what = Pastimes.Of(spot.Kind);
         if (what.Most <= 0 || k == g.Spot) return 0;
         double much = what.At(hour) * kind.Liking(spot.Kind);
         // Of an evening most are in the hall, whatever the yard has.
         if (hour >= 17 && spot.X >= AmberhollowPlan.Hall.X0 * TS && spot.X < (AmberhollowPlan.Hall.X1 + 1) * TS && spot.Y < (AmberhollowPlan.Hall.Y1 + 1) * TS) much *= 3.2;
-        if (much <= 0 || Pastimes.ForMusic(spot.Kind) && !st.Plays || At(k) != null) return 0;
+        if (much <= 0 || Pastimes.ForMusic(spot.Kind) && !st.Plays || Taken(st, k)) return 0;
         if (spot.Kind is TavernSpotKind.Rest or TavernSpotKind.Write or TavernSpotKind.Wash && (bed < 0 || Math.Abs(AmberhollowPlan.Spots[bed].X - spot.X) + Math.Abs(AmberhollowPlan.Spots[bed].Y - spot.Y) > OwnRoom)) return 0;
         if (spot.Kind == g.Last) much *= Pastimes.ForMusic(spot.Kind) ? 0.7 : 0.22;
         else if (spot.Kind == g.Before2) much *= 0.6;
@@ -95,7 +95,7 @@ public sealed partial class Tavern
     // They set out for a place, and will stay for so long.
     void GoTo(Guest g, int spot, double stays)
     {
-        ref readonly TavernSpot to = ref AmberhollowPlan.Spots[spot];
+        TavernSpot to = AmberhollowPlan.Spots[spot];
         GoTo(g, to.FromX, to.FromY, to.X, to.Y, to.Way, stays);
         g.Spot = spot;
     }

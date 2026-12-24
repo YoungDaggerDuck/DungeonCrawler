@@ -80,6 +80,8 @@ public static class Hashing
         if (p.HeldFloor) h = Mix(h, 0xF100);
         if (p.Hearts != 0) h = Mix(h, 0x4EA27UL + (ulong)(uint)p.Hearts);
         if (p.Mending != 0) h = Mix(h, p.Mending);
+        if (p.Fed != 0) h = Mix(h, -1 - p.Fed);
+        if (p.Quick != 0) h = Mix(h, -9000 - p.Quick);
         if (p.SwallowedBy != 0) h = Mix(h, 0x5A110UL + (ulong)(uint)p.SwallowedBy);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
         h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);

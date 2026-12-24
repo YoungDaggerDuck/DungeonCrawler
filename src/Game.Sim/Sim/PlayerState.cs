@@ -60,6 +60,12 @@ public readonly record struct PlayerState
     public int Hearts { get; init; }
     public double Mending { get; init; }
 
+    /// <summary>For how much longer they are well fed (decision 0145).</summary>
+    public double Fed { get; init; }
+
+    /// <summary>For how much longer they walk a third faster (decision 0146).</summary>
+    public double Quick { get; init; }
+
     /// <summary>The number of the creature that has them inside it (decision 0114), or 0.</summary>
     public int SwallowedBy { get; init; }
 }

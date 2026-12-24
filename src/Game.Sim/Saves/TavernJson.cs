@@ -24,6 +24,8 @@ static class TavernJson
         if (st.Plays) w.WriteBoolean("plays", true);
         ThingsJson.Number(w, "playsFor", st.PlaysFor);
         ThingsJson.Number(w, "strangerBack", st.StrangerBack);
+        TavernVisitJson.Write(w, st);
+        TavernVisitJson.Shelves(w, st);
         w.WriteStartArray("stays");
         foreach (Stay stay in st.Stays)
         {
@@ -61,6 +63,7 @@ static class TavernJson
             w.WriteNumber("carries", g.Carries);
             w.WriteString("serves", g.Serves.ToString());
             if (g.Going) w.WriteBoolean("going", true);
+            if (g.ForYou) w.WriteBoolean("forYou", true);
             w.WriteNumber("last", (int)g.Last);
             w.WriteNumber("last2", (int)g.Before2);
             ThingsJson.Number(w, "pushes", g.Pushes);
@@ -72,7 +75,7 @@ static class TavernJson
 
     public static TavernState? Read(JsonFields f)
     {
-        f.OnlyKnown("x", "y", "slept", "seed", "chance", "day", "plays", "playsFor", "strangerBack", "stays", "people");
+        f.OnlyKnown("x", "y", "slept", "seed", "chance", "day", "plays", "playsFor", "strangerBack", "stays", "people", "you", "ties", "shelves");
         if (!f.Has("x") || !f.Has("y"))
         {
             f.Notes.Lost($"{f.Where} did not say where the tavern is, and was left out");
@@ -82,7 +85,10 @@ static class TavernJson
         {
             X = f.Whole("x", 0), Y = f.Whole("y", 0), Slept = Math.Max(0, f.Number("slept", 0)), Seed = Chance(f, "seed"), Chance = new Mulberry32(Chance(f, "chance")), Day = f.Whole("day", TavernState.Never),
             Plays = f.Has("plays") && f.Flag("plays", false), PlaysFor = Math.Max(0, f.Number("playsFor", 0)), StrangerBack = Math.Max(0, f.Number("strangerBack", 0)),
+            You = TavernVisitJson.Read(f),
         };
+        TavernVisitJson.Ties(f, st);
+        TavernVisitJson.Shelves(f, st);
         foreach (JsonFields g in f.List("stays"))
         {
             g.OnlyKnown("who", "from", "until", "bed");
@@ -92,7 +98,7 @@ static class TavernJson
         }
         foreach (JsonFields g in f.List("people"))
         {
-            g.OnlyKnown("who", "x", "y", "way", "step", "spot", "goalX", "goalY", "toX", "toY", "toWay", "backX", "backY", "for", "stays", "walked", "before", "lasts", "waits", "carries", "serves", "going", "last", "last2", "pushes");
+            g.OnlyKnown("who", "x", "y", "way", "step", "spot", "goalX", "goalY", "toX", "toY", "toWay", "backX", "backY", "for", "stays", "walked", "before", "lasts", "waits", "carries", "serves", "going", "forYou", "last", "last2", "pushes");
             Folk who = Who(g, "who");
             int spot = g.Whole("spot", -1), goalX = g.Whole("goalX", 0), goalY = g.Whole("goalY", 0);
             if (who == Folk.None || spot >= AmberhollowPlan.Spots.Length || !TavernMap.Walks(goalX, goalY))
@@ -105,7 +111,7 @@ static class TavernJson
                 Who = who, X = Within(g, "x", AmberhollowPlan.Wide), Y = Within(g, "y", AmberhollowPlan.High), Way = Way(g, "way"), Step = (GuestStep)Math.Clamp(g.Whole("step", 0), 0, (int)GuestStep.Settles), Spot = Math.Max(-1, spot), GoalX = goalX, GoalY = goalY,
                 ToX = Within(g, "toX", AmberhollowPlan.Wide), ToY = Within(g, "toY", AmberhollowPlan.High), ToWay = Way(g, "toWay"), BackX = Within(g, "backX", AmberhollowPlan.Wide), BackY = Within(g, "backY", AmberhollowPlan.High), For = Math.Max(0, g.Number("for", 0)),
                 Stays = Math.Max(0, g.Number("stays", 0)), Walked = Math.Max(0, g.Number("walked", 0)), Before = (TavernServed)Math.Clamp(g.Whole("before", 0), 0, (int)TavernServed.Tea), Lasts = g.Number("lasts", 0), Waits = Math.Max(0, g.Number("waits", 0)),
-                Carries = Math.Clamp(g.Whole("carries", 0), 0, Tavern.OnTheTray), Serves = Who(g, "serves"), Going = g.Has("going") && g.Flag("going", false), Last = Kind(g, "last"), Before2 = Kind(g, "last2"), Pushes = g.Number("pushes", 0),
+                Carries = Math.Clamp(g.Whole("carries", 0), 0, Tavern.OnTheTray), Serves = Who(g, "serves"), Going = g.Has("going") && g.Flag("going", false), ForYou = g.Has("forYou") && g.Flag("forYou", false), Last = Kind(g, "last"), Before2 = Kind(g, "last2"), Pushes = g.Number("pushes", 0),
             });
         }
         return st;

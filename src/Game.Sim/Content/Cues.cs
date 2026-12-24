@@ -92,6 +92,17 @@ public static class Cues
     public const string TavernVoice = "tavern.voice";
     public const string TavernLaugh = "tavern.laugh";
     public const string TavernMurmur = "tavern.murmur";
+
+    /// <summary>The player at the tavern (decision 0145): they sit down, get up, eat, pay; and the mole hums.</summary>
+    public const string SitsDown = "sits.down";
+    public const string GetsUp = "gets.up";
+    public const string Eats = "eats";
+    public const string CoinsPaid = "coins.paid";
+    public const string MoleHums = "mole.hums";
+
+    /// <summary>A frying pan that meets somebody, and a music box (decision 0146).</summary>
+    public const string PanRings = "pan.rings";
+    public const string PlaysBox = "music.box";
     public static readonly string[] LanternChimes = ["lantern.chime.0", "lantern.chime.1", "lantern.chime.2", "lantern.chime.3", "lantern.chime.4", "lantern.chime.5"];
 
     public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
@@ -99,5 +110,5 @@ public static class Cues
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
         GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
-        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
+        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, MoleHums, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

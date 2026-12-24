@@ -18,7 +18,7 @@ public sealed partial class Tavern
 
     // The beds: those of the house, by who sleeps in each, and those that are let, the first of two where two share one.
     static readonly (Folk Who, int Spot)[] houseBeds = [(Folk.Holger, Beds("bed-10")), (Folk.Berit, Beds("bed-11")), (Folk.Liv, Beds("bed-12")), (Folk.Ebbe, Beds("bed-5"))];
-    static readonly int[] let = [.. Enumerable.Range(0, AmberhollowPlan.Spots.Length).Where(static k => AmberhollowPlan.Spots[k].Kind == TavernSpotKind.Bed && !houseBeds.Any(b => b.Spot == k) && !(k > 0 && Together(k - 1, k)))];
+    static readonly int[] let = [.. Enumerable.Range(0, AmberhollowPlan.Spots.Length).Where(static k => AmberhollowPlan.Spots[k].Kind == TavernSpotKind.Bed && k != Beds("bed-4") && !houseBeds.Any(b => b.Spot == k) && !(k > 0 && Together(k - 1, k)))];
     static readonly int road = First(TavernSpotKind.Road), alone = First(TavernSpotKind.Alone), straw = First(TavernSpotKind.Straw);
 
     static int Beds(string group) => Array.FindIndex(AmberhollowPlan.Spots, p => p.Group == group);
@@ -168,7 +168,7 @@ public sealed partial class Tavern
         (g.X, g.Y, g.Way, g.Step) = (g.ToX, g.ToY, g.ToWay, GuestStep.There);
         g.For = st.Chance.Between(0.0, 0.7) * g.Stays;
         if (g.Spot < 0) return;
-        ref readonly TavernSpot spot = ref AmberhollowPlan.Spots[g.Spot];
+        TavernSpot spot = AmberhollowPlan.Spots[g.Spot];
         (g.BackX, g.BackY) = ((spot.FromX + 0.5) * TS, (spot.FromY + 0.5) * TS);
         if (spot.Tabled && spot.Kind != TavernSpotKind.Alone) Fill(st, g);
     }

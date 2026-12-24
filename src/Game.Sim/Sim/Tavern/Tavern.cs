@@ -48,20 +48,33 @@ public sealed partial class Tavern(GameSession session)
         if (!Near)
         {
             st.People.Clear();
-            (st.Plays, st.PlaysFor) = (false, 0);
+            (st.Plays, st.PlaysFor, Chosen) = (false, 0, default);
+            if (st.You.Seat >= 0) Empty(st.You);
+            if (Talking) Part(st);
             return;
         }
+        Converse(st, input, dt);
+        Sitting(st, input, dt);
+        if (input.InteractPressed && Chosen.Thing != TavernThing.None) Use(Chosen);
+        if (st.You.CheersFor > 0) st.You.CheersFor -= dt;
         Days(st);
         Music(st, dt);
         Breathe(st, dt);
         for (int k = 0; k < st.People.Count; k++) Live(st, st.People[k], dt);
         for (int k = st.People.Count - 1; k >= 0; k--)
             if (st.People[k].Going && st.People[k].There) st.People.RemoveAt(k);
+        Chosen = Nearest(st);
     }
 
     // Whoever it is, for one tick: they walk, or they are at something, and go on to the next when it has lasted.
     void Live(TavernState st, Guest g, double dt)
     {
+        // Whoever talks with the player stops at what they are doing.
+        if (st.You.With == g.Who)
+        {
+            if (g.There) Before(st, g, dt);
+            return;
+        }
         double before = g.For;
         g.For += dt;
         if (g.Step != GuestStep.There)
@@ -128,11 +141,23 @@ public sealed partial class Tavern(GameSession session)
         h = Hashing.Mix(h, ((ulong)st.Seed << 32) | st.Chance.State);
         h = Hashing.Mix(h, ((ulong)(uint)st.Day << 32) | (st.Plays ? 1u : 0));
         h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, st.Slept), st.PlaysFor), st.StrangerBack);
+        TavernVisit you = st.You;
+        h = Hashing.Mix(h, ((ulong)(uint)you.Seat << 32) | ((ulong)(uint)you.Before << 24) | ((ulong)(uint)you.Left << 20) | ((ulong)(uint)you.Ordered << 12) | ((ulong)(uint)you.Page << 4) | (you.Stood ? 1u : 0));
+        h = Hashing.Mix(h, ((ulong)(uint)you.With << 48) | ((ulong)(uint)you.Treated << 24) | (uint)you.Patted);
+        h = Hashing.Mix(h, (ulong)(uint)Hash.Text(you.Says));
+        foreach (double v in (ReadOnlySpan<double>)[you.SeatFor, you.OutFor, you.FromX, you.FromY, you.TakesFor, you.Waits, you.AskedFor, you.TalksFor, you.RoomUntil, you.SleepsFor, you.CheersFor]) h = Hashing.Mix(h, v);
+        for (int k = 0; k < Folks.All.Length; k++)
+            if (st.Tie(Folks.All[k].Who) is { } tie) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)Folks.All[k].Who << 32) | tie.Heard), ((ulong)(uint)tie.Met << 40) | ((ulong)(uint)tie.Helped << 20) | (uint)tie.Day);
+        foreach (TavernShelf shelf in st.Shelves)
+        {
+            h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)shelf.Who << 32) | shelf.Wants), shelf.Since);
+            foreach ((ushort item, int price, int left) in shelf.Wares) h = Hashing.Mix(h, ((ulong)item << 48) | ((ulong)(uint)price << 24) | (uint)left);
+        }
         foreach (Stay stay in st.Stays) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)stay.Who << 32) | (uint)stay.Bed), stay.From), stay.Until);
         foreach (Guest g in st.People)
         {
             h = Hashing.Mix(h, ((ulong)(uint)g.Who << 48) | ((ulong)(uint)g.Way << 44) | ((ulong)(uint)g.Step << 40) | ((ulong)(uint)g.Before << 36) | ((ulong)(uint)g.Carries << 32) | (uint)g.Spot);
-            h = Hashing.Mix(h, ((ulong)(uint)(g.GoalY * AmberhollowPlan.Wide + g.GoalX) << 32) | ((uint)g.ToWay << 28) | ((uint)g.Serves << 16) | ((uint)g.Last << 9) | ((uint)g.Before2 << 1) | (g.Going ? 1u : 0));
+            h = Hashing.Mix(h, ((ulong)(uint)(g.GoalY * AmberhollowPlan.Wide + g.GoalX) << 32) | ((uint)g.ToWay << 28) | ((uint)g.Serves << 16) | ((uint)g.Last << 9) | ((uint)g.Before2 << 1) | (g.Going ? 1u : 0) | (g.ForYou ? 1ul << 63 : 0));
             foreach (double v in (ReadOnlySpan<double>)[g.X, g.Y, g.ToX, g.ToY, g.BackX, g.BackY, g.For, g.Stays, g.Walked, g.Lasts, g.Waits, g.Pushes]) h = Hashing.Mix(h, v);
         }
         return h;

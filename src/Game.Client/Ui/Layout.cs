@@ -6,7 +6,7 @@
 // the fullest set of things shown at once would not fit. Every place is on the interface's own grid of art
 // pixels, counted from the window's top-left corner. The parts are in files by subject: the heads-up display
 // (Layout.Hud.cs), the bag and the page above it (Layout.Bag.cs), the crafting window beside them
-// (Layout.Crafting.cs), the chat (Layout.Chat.cs), the pause menu (Layout.Pause.cs), what is under a point and
+// (Layout.Crafting.cs), the windows for talking (Layout.Talk.cs) and trading (Layout.Trade.cs), the chat (Layout.Chat.cs), the pause menu (Layout.Pause.cs), what is under a point and
 // what the focus moves between (Layout.Spots.cs), and the part of the window left to the world, where the
 // player is drawn (Layout.World.cs). All places are in window pixels.
 
@@ -37,26 +37,31 @@ public sealed partial class Layout
     /// <summary>True for a layout made while the crafting window is open: its scale leaves room for it beside the bag.</summary>
     public bool ForCrafting { get; }
 
+    /// <summary>True for a layout made while the window for trading is open, which is higher than the bag's.</summary>
+    public bool ForTrade { get; }
+
     // The window's size in the interface's art pixels, whole ones only.
     readonly int gridW, gridH;
 
     /// <summary>The layout of a window of this size, for an interface-size setting; one for the crafting window if asked.</summary>
-    public static Layout For(int width, int height, int sizeSetting = 0, bool forCrafting = false) => new(width, height, sizeSetting, forCrafting);
+    public static Layout For(int width, int height, int sizeSetting = 0, bool forCrafting = false, bool forTrade = false) => new(width, height, sizeSetting, forCrafting, forTrade);
 
     /// <summary>True if this layout is the one a window of this size and this setting would have.</summary>
-    public bool IsFor(int width, int height, int sizeSetting, bool forCrafting = false) =>
-        width == Width && height == Height && Math.Clamp(sizeSetting, -MostSize, MostSize) == SizeSetting && forCrafting == ForCrafting;
+    public bool IsFor(int width, int height, int sizeSetting, bool forCrafting = false, bool forTrade = false) =>
+        width == Width && height == Height && Math.Clamp(sizeSetting, -MostSize, MostSize) == SizeSetting && forCrafting == ForCrafting && forTrade == ForTrade;
 
-    Layout(int width, int height, int sizeSetting, bool forCrafting)
+    Layout(int width, int height, int sizeSetting, bool forCrafting, bool forTrade)
     {
         (Width, Height) = (Math.Max(1, width), Math.Max(1, height));
         SizeSetting = Math.Clamp(sizeSetting, -MostSize, MostSize);
-        ForCrafting = forCrafting;
-        Scale = ScaleFor(Width, Height, SizeSetting, forCrafting);
+        (ForCrafting, ForTrade) = (forCrafting, forTrade);
+        Scale = ScaleFor(Width, Height, SizeSetting, forCrafting, forTrade);
         (gridW, gridH) = (Width / Scale, Height / Scale);
         PlaceHud();
         PlaceBag();
         PlaceCrafting();
+        PlaceTalk();
+        PlaceTrade();
         PlaceChat();
         PlacePause();
         PlaceTitle();

@@ -25,4 +25,10 @@ public enum OrderKind
 
     /// <summary>A recipe made, so many times over (Crafting.MakeInto).</summary>
     Craft,
+
+    /// <summary>Something said to whoever the player talks with (Tavern.Say).</summary>
+    Say,
+
+    /// <summary>A ware bought, something of theirs sold (Tavern.Buy, Tavern.Sell), and the trade over.</summary>
+    Buy, Sell, LeaveShelf,
 }

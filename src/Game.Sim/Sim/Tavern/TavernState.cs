@@ -2,6 +2,7 @@
 // It is saved (Saves/TavernJson.cs) and hashed (Tavern.Mixed): a new field goes into both.
 
 using Engine;
+using Game.Content;
 
 namespace Game.Sim;
 
@@ -31,6 +32,21 @@ public sealed class TavernState
     /// <summary>True while Ebbe plays; and how long this song has lasted, or this rest between two.</summary>
     public bool Plays { get; set; }
     public double PlaysFor { get; set; }
+
+    /// <summary>The player's own part in it: where they sit, what they have ordered, whom they talk with.</summary>
+    public TavernVisit You { get; init; } = new();
+
+    /// <summary>What those who trade have with them this time, as far as the player has looked at it.</summary>
+    public List<TavernShelf> Shelves { get; } = [];
+
+    // What is between the player and each of them, made when they first talk.
+    readonly TavernTie?[] ties = new TavernTie?[Enum.GetValues<Folk>().Length];
+
+    /// <summary>What is between the player and somebody; made as it is asked for.</summary>
+    public TavernTie TieOf(Folk who) => ties[(int)who] ??= new TavernTie();
+
+    /// <summary>The same, or nothing if they have never talked.</summary>
+    public TavernTie? Tie(Folk who) => ties[(int)who];
 
     /// <summary>When the Stranger is back at his table, in hours since the first midnight; 0 while he is there.</summary>
     public double StrangerBack { get; set; }

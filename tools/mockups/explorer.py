@@ -1,5 +1,6 @@
 # The player, one of the little folk (little_folk.py says how those are made; the owner, 24 December 2026: "This is SO FUCKING GOOD! Yes, please proceed with the rest!"): a small bundle of a coat, wild hair, a scarf, and all they own on their back. They are made in three parts, legs, body and head, so that whatever is worn on
 # one goes with whatever is worn on the others: export_figure.py writes the parts out and the game puts them together, whatever is nearest seen.
+# With nothing worn they are pixel for pixel the one the owner approved (little_folk.py's `explorer`), and stay so (the owner: "The approved characters were fucking perfect already! Let's not change up on that!"); only their steps are longer, which he likes.
 #
 #   python3 -W ignore tools/mockups/explorer.py out.png [times]        a sheet: everything worn, from every side, and everything they do
 
@@ -18,7 +19,7 @@ HEADS, BODIES, LEGS = ("bare", "blossom", "hood", "crown", "towel"), ("coat", "r
 LEAF = ramp("1f3f3a 2a5d40 3a8045 58a546 86c850 b8e468 e6f8a4"); STRAW = ramp("7a4c30 a87438 d09c44 eabf5c f8dc82 fff0b0 fffbe0"); PINK = ramp("6e2a52 9e4470 cc6a90 ee94ac fbbcc2 ffdcd8 fff2ec"); PLUMS = ramp("3a1c40 54284e 7c3460 a84872 cc6c8c e698a8 f8c8c8")
 CAPS = ramp("17505c 1f7d80 35aca0 62d6bc 9cf0d4 d2fcec ffffff"); STOCK = ramp("30244a 3e3056 4e3e68 685884 8876a2 aca0c0 d4cce0"); STEM = ramp("5c5870 86839a b2b0c0 d6d4da ece8e4 fbf8f0 ffffff"); EARTH = ramp("38202a 57322f 80492f ae6a38 cf8f4c e8b872 f8dca4")
 
-DRESS = dict(face=SKIN, skin=SKIN, hair=CHESTNUT, coat=PETROL, fur=CREAM, scarf=RED, mitts=RED, legs=LEATHER, boot=ramp("3a232e 4a2e32 62403a 805846 a07458 c09876 dfc09c"), brass=BRASS, glass=GLASS, pack=WOOD, roll=MOSS,
+DRESS = dict(face=SKIN, skin=SKIN, hair=CHESTNUT, coat=PETROL, fur=CREAM, scarf=RED, mitts=RED, legs=LEATHER, boot=BOOT, brass=BRASS, glass=GLASS, pack=WOOD, roll=MOSS,
              straw=STRAW, ribbon=PLUMS, petal=ramp("b0566e dc8096 f4aeb4 fdd2d0 ffeae2 fff8f2 ffffff"), robe=PINK, collar=CREAM, obi=PLUMS, shawl=ramp("9c6a80 c090a0 e2b8bc f6dcd6 fdf0e6 fffaf2 ffffff"), stock=STOCK,
              leaf=LEAF, sprig=ramp("245238 35783c 58a545 8fce50 c2ea6a e8fa9c fcffd4"), hide=EARTH, wool=MUSTARD, gloves=LEATHER, caps=CAPS, stem=STEM)
 

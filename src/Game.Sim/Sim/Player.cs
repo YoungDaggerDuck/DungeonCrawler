@@ -87,6 +87,15 @@ public sealed class Player : Being
     // How long the set worn has been mending since it last gave health back.
     double mending;
 
+    /// <summary>For how much longer they are well fed (decision 0145): a heart comes back of itself now and then.</summary>
+    public double Fed { get; private set; }
+
+    /// <summary>For how much longer they walk a third faster (decision 0146).</summary>
+    public double Quick { get; private set; }
+
+    /// <summary>They have eaten well: for so many seconds at least.</summary>
+    public void Feed(double seconds) => Fed = Math.Max(Fed, seconds);
+
     /// <summary>Gives hearts for good, and makes the player whole.</summary>
     public void GiveHearts(int count)
     {
@@ -154,7 +163,7 @@ public sealed class Player : Being
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor,
-            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending,
+            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, Fed = Fed, Quick = Quick,
         };
     }
 
@@ -172,6 +181,7 @@ public sealed class Player : Being
         HeartsGiven = Math.Clamp(state.Hearts, 0, MostGiven);
         MaxHealth = Math.Max(MaxHealth, MostHealth + HeartsGiven * PerHeart);
         mending = state.Mending;
+        (Fed, Quick) = (state.Fed, state.Quick);
         Health = Math.Min(state.Health, MaxHealth);
         Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
         (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
@@ -265,6 +275,13 @@ public sealed class Player : Being
             }
         }
         else mending = 0;
+        if (Quick > 0) Quick = Math.Max(0, Quick - dt);
+        if (Fed > 0 && Alive)
+        {
+            double was = Fed;
+            Fed = Math.Max(0, Fed - dt);
+            if (Math.Floor(was / Tavern.FedMends) != Math.Floor(Fed / Tavern.FedMends)) Mend(PerHeart);
+        }
         if (!Alive)
         {
             // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
@@ -292,14 +309,14 @@ public sealed class Player : Being
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
         if (length > 1) (mx, my) = (mx / length, my / length);
         if (SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
-        // Nobody walks who is inside a slime, holds up what they were just given, or sits in a hot spring.
-        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds;
+        // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, or talks with somebody.
+        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds;
         if (still) (mx, my, length) = (0, 0, 0);
         Walking = length > 0.1;
         if (Walking) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
-        double speed = Speed * Times(Skill.Walking) * (1 + faster);
+        double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0));
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;
         if (Walking)
@@ -355,18 +372,35 @@ public sealed class Player : Being
             if (heldSince == s.TickNo && s.Blushgrove.Use(what)) Used(0.35, what.X - Body.X, what.Y - Body.Y);
             return;
         }
+        // And somebody or something at the tavern, the same (decision 0145). Whoever sits there or talks does nothing else.
+        if (s.Tavern.Pointed(input.AimX, input.AimY) is { } there)
+        {
+            if (heldSince == s.TickNo && s.Tavern.Use(there) && !s.Tavern.Holds) Used(0.35, there.X - Body.X, there.Y - Body.Y);
+            return;
+        }
+        if (s.Tavern.Holds) return;
         // Whoever carries a flame has no hand free.
         if (s.Blushgrove.Flame) return;
         ItemKind held = Held.IsEmpty ? Items.Of(Items.None) : Items.Of(Held.Item);
         double dirX = input.AimX - Body.X, dirY = input.AimY - Body.Y;
         // Drunk: once a press, and only when something is missing. What gives a heart for good is taken in at once.
-        if (held.Drinks > 0 || held.Hearts > 0)
+        if (held.Drinks > 0 || held.Hearts > 0 || held.Hurries > 0)
         {
             if (heldSince != s.TickNo || SwallowedBy != 0 || (held.Drinks > 0 && Health >= MaxHealth) || (held.Hearts > 0 && HeartsGiven >= MostGiven)) return;
             Bag.Take(Slot, 1);
             Mend(held.Drinks);
+            Feed(held.Feeds);
+            Quick = Math.Max(Quick, held.Hurries);
             if (held.Hearts > 0) GiveHearts(held.Hearts);
             s.Sounds.At(held.Hearts > 0 ? Cues.HeartGiven : Cues.Drinks, Body.X, Body.Y);
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
+        // It plays, once a press.
+        if (held.Plays.Length > 0)
+        {
+            if (heldSince != s.TickNo) return;
+            s.Sounds.At(held.Plays, Body.X, Body.Y);
             Used(held.Swing, dirX, dirY);
             return;
         }
@@ -416,6 +450,7 @@ public sealed class Player : Being
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
+        if (hit > 0 && begun.Blow is { Lands.Length: > 0 }) s.Sounds.At(begun.Blow.Lands, Body.X, Body.Y);
         // The stones that bind the waking stone (decision 0122).
         if (hit == 0 && s.Waking.Struck(begun, Times(Skill.Digging)) is { } bound)
         {

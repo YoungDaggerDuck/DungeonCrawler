@@ -102,13 +102,13 @@ public sealed partial class Interface
     // The layout as it now should be: one made for the crafting window while it is open.
     void Relayout()
     {
-        if (!Layout.IsFor(Layout.Width, Layout.Height, SizeSetting, Crafting)) Layout = Made(Layout.Width, Layout.Height);
+        if (!Layout.IsFor(Layout.Width, Layout.Height, SizeSetting, Crafting, Trading)) Layout = Made(Layout.Width, Layout.Height);
     }
 
     // A layout for a window of this size as things are open, its recipes scrolled as the last one's were.
     Layout Made(int width, int height)
     {
-        Layout made = Layout.For(width, height, SizeSetting, Crafting);
+        Layout made = Layout.For(width, height, SizeSetting, Crafting, Trading);
         made.RecipeTop = Layout.RecipeTop;
         return made;
     }

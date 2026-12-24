@@ -26,8 +26,8 @@ public sealed partial class Layout
     public static int FitsCrafting(int width, int height) => Math.Max(1, Math.Min(width / CraftingNeedWide, height / NeedHigh));
 
     /// <summary>The interface's scale for a window and a setting, and for the crafting window open if asked.</summary>
-    public static int ScaleFor(int width, int height, int sizeSetting, bool forCrafting = false) =>
-        Math.Min(forCrafting ? FitsCrafting(width, height) : Fits(width, height), Math.Max(1, Camera.ScaleFor(width, height) + Math.Clamp(sizeSetting, -MostSize, MostSize)));
+    public static int ScaleFor(int width, int height, int sizeSetting, bool forCrafting = false, bool forTrade = false) =>
+        Math.Min(forTrade ? FitsTrade(width, height) : forCrafting ? FitsCrafting(width, height) : Fits(width, height), Math.Max(1, Camera.ScaleFor(width, height) + Math.Clamp(sizeSetting, -MostSize, MostSize)));
 
     /// <summary>
     /// The setting a step larger (way 1) or smaller (way −1) than this one: the nearest that changes the scale
@@ -37,7 +37,7 @@ public sealed partial class Layout
     public int NextSetting(int way)
     {
         for (int next = SizeSetting + way; next >= -MostSize && next <= MostSize; next += way)
-            if (ScaleFor(Width, Height, next, ForCrafting) != Scale) return next;
+            if (ScaleFor(Width, Height, next, ForCrafting, ForTrade) != Scale) return next;
         return SizeSetting;
     }
 

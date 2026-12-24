@@ -47,6 +47,9 @@ public sealed class Guest
     public int Carries { get; set; }
     public Folk Serves { get; set; }
 
+    /// <summary>True for one who serves, while they come to the player: with what was ordered, or to ask.</summary>
+    public bool ForYou { get; set; }
+
     /// <summary>True once they are on their way out, and gone when they come to the road's foot.</summary>
     public bool Going { get; set; }
 

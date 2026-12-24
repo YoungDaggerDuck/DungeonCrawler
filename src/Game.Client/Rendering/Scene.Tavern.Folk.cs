@@ -27,8 +27,10 @@ public sealed partial class Scene
             else
             {
                 // The foot in the air goes forward: the steps are drawn the other way round.
-                FolkAct act = g.There ? FolkAct.Stand : FolkAct.Walk + 5 - (int)(g.Walked / FolkStride * 6) % 6;
-                Stands(own, Blinks(g.Who, act), g.Way, g.X, g.Y, g.Y);
+                FolkAct act = g.There || st.You.With == g.Who ? FolkAct.Stand : FolkAct.Walk + 5 - (int)(g.Walked / FolkStride * 6) % 6;
+                SpotWay way = g.Way;
+                if (st.You.With == g.Who) Answers(st, g, false, ref act, ref way);
+                Stands(own, Blinks(g.Who, act), way, g.X, g.Y, g.Y, who: g.Who);
             }
         }
         Voices(session, st);
@@ -51,7 +53,12 @@ public sealed partial class Scene
                 return;
         }
         FolkAct act = ActOf(st, g, own, in spot, now, out double dx, out double dy, out SpotWay way);
-        if (Speaks(g, own, in spot, ref act, ref way)) (dx, dy) = (0, 0);
+        if (st.You.With == g.Who)
+        {
+            (dx, dy) = (0, 0);
+            Answers(st, g, spot.Sits, ref act, ref way);
+        }
+        else if (Speaks(g, own, in spot, ref act, ref way)) (dx, dy) = (0, 0);
         folkAt[(int)g.Who] = (spot.X + dx, spot.Y + dy);
         if (spot.Kind == TavernSpotKind.Alone)
         {
@@ -62,7 +69,7 @@ public sealed partial class Scene
             return;
         }
         bool lifts = act is FolkAct.Drink or FolkAct.SitDrink or FolkAct.Hold or FolkAct.SitHold or FolkAct.Cheer or FolkAct.SitCheer;
-        Stands(own, Blinks(g.Who, act), way, spot.X + dx, spot.Y + dy + (spot.Sits ? 3 : 0), spot.Line, !spot.Sits && spot.Kind != TavernSpotKind.Dare);
+        Stands(own, Blinks(g.Who, act), way, spot.X + dx, spot.Y + dy + (spot.Sits ? 3 : 0), spot.Line, !spot.Sits && spot.Kind != TavernSpotKind.Dare, g.Who);
         if (g.Before != TavernServed.None && spot.Tabled && !(lifts && g.Before is TavernServed.Mug or TavernServed.HalfMug or TavernServed.Tea))
         {
             Picture before = TavernOf.Tabled[(int)g.Before - 1];
@@ -78,6 +85,10 @@ public sealed partial class Scene
         FolkAct Own(double pace) => FolkAct.Own + (int)(now * pace) % FolkPictures.OwnCount;
         // For so long out of every so long, each of them at a time of their own.
         bool For(double seconds, double of, double from = 0) => (now + from) % of < seconds;
+
+        // The whole house drinks to whoever gave a round: up go the mugs, one a little after the other.
+        if (st.You.CheersFor > 0 && spot.Kind != TavernSpotKind.Alone && st.You.CheersFor < Tavern.CheersLast - (int)g.Who % 5 * 0.12)
+            return (st.You.CheersFor > 1.6 ? (int)(now * 3) % 4 == 3 ? FolkAct.Laugh : FolkAct.Cheer : FolkAct.Glad).Seated(sits);
 
         switch (spot.Kind)
         {
@@ -137,9 +148,10 @@ public sealed partial class Scene
     // Everybody shuts their eyes now and then, for a moment.
     FolkAct Blinks(Folk who, FolkAct act) => act is FolkAct.Stand or FolkAct.Sit && (placeNow + (int)who * 1.37) % (3.1 + (int)who % 7 * 0.4) < 0.13 ? act == FolkAct.Sit ? FolkAct.SitShut : FolkAct.Shut : act;
 
-    void Stands(FolkPictures own, FolkAct act, SpotWay way, double x, double y, double line, bool shade = true)
+    void Stands(FolkPictures own, FolkAct act, SpotWay way, double x, double y, double line, bool shade = true, Folk who = Folk.None)
     {
         FolkPictures.Look look = own.Of(way, act);
+        if (who != Folk.None) folkSeen[(int)who] = (look.Colour, look.OriginX, look.OriginY, x, y, line);
         Movers.Add(new Mover
         {
             Picture = look.Colour, OriginX = look.OriginX, OriginY = look.OriginY, X = placeLeft + x, Y = placeTop + y, Depth = placeTop + line, Order = 1, Id = 200, ShadowWidth = shade ? own.Wide + 1 : 0,

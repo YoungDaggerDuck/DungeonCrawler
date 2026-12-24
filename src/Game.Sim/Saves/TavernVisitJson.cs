@@ -1,0 +1,134 @@
+// The player's own part at the tavern in a save (decision 0145): `you` and `ties` in world.json's `tavern` (TavernJson.cs). What is left out has its default; a place that is none, somebody who is nobody, and a talk with them are left out.
+
+using System.Text.Json;
+using Engine.Platform;
+using Game.Content;
+using Game.Sim;
+
+namespace Game.Saves;
+
+static class TavernVisitJson
+{
+    public static void Write(Utf8JsonWriter w, TavernState st)
+    {
+        TavernVisit you = st.You;
+        w.WriteStartObject("you");
+        w.WriteNumber("seat", you.Seat);
+        ThingsJson.Number(w, "seatFor", you.SeatFor);
+        ThingsJson.Number(w, "outFor", you.OutFor);
+        ThingsJson.Number(w, "fromX", you.FromX);
+        ThingsJson.Number(w, "fromY", you.FromY);
+        w.WriteNumber("before", (int)you.Before);
+        w.WriteNumber("left", you.Left);
+        ThingsJson.Number(w, "takesFor", you.TakesFor);
+        w.WriteNumber("ordered", (int)you.Ordered);
+        ThingsJson.Number(w, "waits", you.Waits);
+        ThingsJson.Number(w, "askedFor", you.AskedFor);
+        w.WriteNumber("treated", you.Treated);
+        w.WriteString("with", you.With.ToString());
+        w.WriteNumber("page", (int)you.Page);
+        w.WriteString("says", you.Says);
+        ThingsJson.Number(w, "talksFor", you.TalksFor);
+        if (you.Stood) w.WriteBoolean("stood", true);
+        ThingsJson.Number(w, "roomUntil", you.RoomUntil);
+        ThingsJson.Number(w, "sleepsFor", you.SleepsFor);
+        ThingsJson.Number(w, "cheersFor", you.CheersFor);
+        w.WriteNumber("patted", you.Patted);
+        w.WriteEndObject();
+        w.WriteStartArray("ties");
+        foreach (FolkKind kind in Folks.All)
+        {
+            if (st.Tie(kind.Who) is not { } tie) continue;
+            w.WriteStartObject();
+            w.WriteString("who", kind.Who.ToString());
+            w.WriteNumber("met", tie.Met);
+            w.WriteNumber("day", tie.Day);
+            w.WriteNumber("heard", (long)tie.Heard);
+            w.WriteNumber("helped", tie.Helped);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    }
+
+    public static TavernVisit Read(JsonFields f)
+    {
+        if (!f.Has("you")) return new TavernVisit();
+        JsonFields g = f.Object("you");
+        g.OnlyKnown("seat", "seatFor", "outFor", "fromX", "fromY", "before", "left", "takesFor", "ordered", "waits", "askedFor", "treated", "with", "page", "says", "talksFor", "stood", "roomUntil", "sleepsFor", "cheersFor", "patted");
+        int seat = g.Whole("seat", -1);
+        Folk with = Folks.Named(g.Text("with", "None"));
+        bool sits = seat >= 0 && seat < AmberhollowPlan.Spots.Length && (AmberhollowPlan.Spots[seat].Sits || seat == Tavern.Bedside), talks = with != Folk.None && TavernTalk.With(with) != null;
+        return new TavernVisit
+        {
+            Seat = sits ? seat : -1, SeatFor = Math.Max(0, g.Number("seatFor", 0)), OutFor = sits ? g.Number("outFor", -1) : -1, FromX = g.Number("fromX", 0), FromY = g.Number("fromY", 0),
+            Before = sits ? Served(g, "before") : TavernServed.None, Left = Math.Clamp(g.Whole("left", 0), 0, TavernDish.Times), TakesFor = g.Number("takesFor", -1),
+            Ordered = Served(g, "ordered"), Waits = Math.Max(0, g.Number("waits", 0)), AskedFor = g.Number("askedFor", 0), Treated = g.Whole("treated", 0),
+            With = talks ? with : Folk.None, Page = (TavernPage)Math.Clamp(g.Whole("page", 0), 0, (int)TavernPage.Board), Says = g.Text("says", ""), TalksFor = Math.Max(0, g.Number("talksFor", 0)), Stood = g.Has("stood") && g.Flag("stood", false),
+            RoomUntil = Math.Max(0, g.Number("roomUntil", 0)), SleepsFor = sits ? g.Number("sleepsFor", -1) : -1, CheersFor = g.Number("cheersFor", 0), Patted = g.Whole("patted", 0),
+        };
+    }
+
+    public static void Ties(JsonFields f, TavernState st)
+    {
+        foreach (JsonFields g in f.List("ties"))
+        {
+            g.OnlyKnown("who", "met", "day", "heard", "helped");
+            Folk who = Folks.Named(g.Text("who", "None"));
+            if (who == Folk.None)
+            {
+                g.Notes.Lost($"{g.Where} was nobody of the tavern, and was left out");
+                continue;
+            }
+            TavernTie tie = st.TieOf(who);
+            (tie.Met, tie.Day, tie.Heard, tie.Helped) = (Math.Max(0, g.Whole("met", 0)), g.Whole("day", 0), unchecked((uint)(long)Math.Clamp(g.Number("heard", 0), 0, uint.MaxValue)), Math.Max(0, g.Whole("helped", 0)));
+        }
+    }
+
+    public static void Shelves(Utf8JsonWriter w, TavernState st)
+    {
+        w.WriteStartArray("shelves");
+        foreach (TavernShelf shelf in st.Shelves)
+        {
+            w.WriteStartObject();
+            w.WriteString("who", shelf.Who.ToString());
+            ThingsJson.Number(w, "since", shelf.Since);
+            w.WriteString("wants", Items.Of(shelf.Wants).Name);
+            w.WriteStartArray("wares");
+            foreach ((ushort item, int price, int left) in shelf.Wares)
+            {
+                w.WriteStartObject();
+                w.WriteString("item", Items.Of(item).Name);
+                w.WriteNumber("price", price);
+                w.WriteNumber("left", left);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    }
+
+    public static void Shelves(JsonFields f, TavernState st)
+    {
+        foreach (JsonFields g in f.List("shelves"))
+        {
+            g.OnlyKnown("who", "since", "wants", "wares");
+            Folk who = Folks.Named(g.Text("who", "None"));
+            if (!Tavern.Trades(who))
+            {
+                g.Notes.Lost($"{g.Where} was the shelf of nobody who trades, and was left out");
+                continue;
+            }
+            var shelf = new TavernShelf { Who = who, Since = g.Number("since", 0), Wants = Items.Named(g.Text("wants", ""))?.Id ?? Items.None };
+            foreach (JsonFields ware in g.List("wares"))
+            {
+                ware.OnlyKnown("item", "price", "left");
+                if (Items.Named(ware.Text("item", "")) is { } item && shelf.Wares.Count < TavernWares.Most) shelf.Wares.Add((item.Id, Math.Max(1, ware.Whole("price", 1)), Math.Max(0, ware.Whole("left", 0))));
+                else ware.Notes.Lost($"{ware.Where} was no item, and was left out");
+            }
+            st.Shelves.Add(shelf);
+        }
+    }
+
+    static TavernServed Served(JsonFields f, string name) => (TavernServed)Math.Clamp(f.Whole(name, 0), 0, (int)TavernServed.Tea);
+}

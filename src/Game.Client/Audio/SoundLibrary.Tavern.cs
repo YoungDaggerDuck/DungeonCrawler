@@ -18,6 +18,13 @@ public static partial class SoundLibrary
         new(Cues.TavernVoice, 8, Syllable, Stray: 0.7, Most: 6, What: "a syllable of somebody's voice, the words not made out"),
         new(Cues.TavernLaugh, 3, Laughs, Stray: 1.2, Most: 2, What: "somebody laughs"),
         new(Cues.TavernMurmur, 4, Murmurs, Stray: 0.3, Most: 3, What: "a room full of people talking"),
+        new(Cues.SitsDown, 3, SitsOnWood, Stray: 0.8, Most: 1, What: "somebody sits down on a wooden bench"),
+        new(Cues.GetsUp, 2, GetsUpFromWood, Stray: 0.8, Most: 1, What: "and gets up again: the bench creaks"),
+        new(Cues.Eats, 3, Bites, Stray: 0.8, Most: 1, What: "a spoon against a bowl, and a bite"),
+        new(Cues.CoinsPaid, 3, CoinsOnWood, Stray: 0.6, Most: 2, What: "coins put down on wood"),
+        new(Cues.PanRings, 3, PanRing, Stray: 0.5, Most: 2, What: "a frying pan that has met somebody"),
+        new(Cues.PlaysBox, 1, MusicBox, Stray: 0, Most: 1, What: "a music box, the whole of its one song"),
+        new(Cues.MoleHums, 2, MoleHum, Stray: 0.4, Most: 1, What: "something as big as an ox hums in its sleep"),
     ];
 
     // A hum through a mouth: a voice's tones, each the weaker the higher, let through where the vowel rings.
@@ -83,5 +90,104 @@ public static partial class SoundLibrary
             }
         }
         return t.Peak(-24);
+    }
+
+    static Tape SitsOnWood(Mulberry32 h)
+    {
+        var t = new Tape(0.6);
+        Knock(t, 0, 118 * h.Between(0.94, 1.06), 0.05, 0.9, Wooden);
+        Swish(t, 0.02, 0.16, 500, 1300, 0.16, h);
+        Groan(t, 0.10, 0.22, 150, 190, 0.18, h);
+        return t.Peak(-20);
+    }
+
+    static Tape GetsUpFromWood(Mulberry32 h)
+    {
+        var t = new Tape(0.6);
+        Groan(t, 0, 0.24, 180, 140, 0.3, h);
+        Swish(t, 0.06, 0.2, 700, 1500, 0.2, h);
+        Knock(t, 0.24, 150, 0.03, 0.4, Wooden);
+        return t.Peak(-21);
+    }
+
+    static Tape Bites(Mulberry32 h)
+    {
+        var t = new Tape(0.8);
+        Knock(t, 0, 1240 * h.Between(0.96, 1.05), 0.05, 0.35, (1, 1, 1), (2.6, 0.35, 0.5));
+        for (int k = 0; k < 3; k++) Burst(t, 0.26 + 0.13 * k, 0.07, 500, 1900, 0.30 - 0.06 * k, h);
+        return t.Peak(-20);
+    }
+
+    static Tape CoinsOnWood(Mulberry32 h)
+    {
+        var t = new Tape(0.9);
+        double at = 0;
+        for (int k = 0; k < 4; k++, at += h.Between(0.05, 0.10))
+        {
+            double hz = h.Between(2300.0, 3300.0);
+            Knock(t, at, hz, 0.09, 0.42, (1, 1, 1), (1.52, 0.6, 0.8), (2.31, 0.35, 0.5));
+            Knock(t, at, 260, 0.015, 0.35, Wooden);
+        }
+        return t.Peak(-19);
+    }
+
+    static Tape PanRing(Mulberry32 h)
+    {
+        var t = new Tape(1.5);
+        double hz = 410 * h.Between(0.95, 1.05);
+        Knock(t, 0, hz, 0.34, 0.7, (1, 1, 1), (2.74, 0.62, 0.7), (5.38, 0.4, 0.45), (8.9, 0.22, 0.25));
+        Knock(t, 0, 130, 0.05, 0.8);
+        return t.Peak(-13);
+    }
+
+    // Three to a bar: combs of steel plucked one after the other, a little uneven, slower towards the end as its spring runs down.
+    static Tape MusicBox(Mulberry32 h)
+    {
+        (int Note, int Long)[] song = [(77, 1), (81, 1), (84, 1), (86, 1), (84, 1), (81, 1), (82, 1), (81, 1), (79, 1), (77, 3), (79, 1), (82, 1), (86, 1), (84, 1), (81, 1), (77, 1), (79, 1), (76, 1), (79, 1), (77, 3)];
+        var t = new Tape(9.5);
+        double at = 0.12, beat = 0.27;
+        for (int k = 0; k < 4; k++) Burst(t, 0.02 * k, 0.012, 2500, 5200, 0.12, h); // the crank
+        foreach ((int note, int length) in song)
+        {
+            double hz = 440 * Math.Pow(2, (note - 69) / 12.0);
+            Knock(t, at, hz, 0.42, 0.5, (1, 1, 1), (2.0, 0.28, 0.6), (5.4, 0.12, 0.2));
+            if (length == 3 || at < 0.2) Knock(t, at, hz / 2, 0.5, 0.24);
+            at += beat * length + h.Between(0.0, 0.012);
+            beat *= 1.012;
+        }
+        return t.Peak(-17);
+    }
+
+    // Two low tones that lean on each other, breath behind them: a hum that rises and settles.
+    static Tape MoleHum(Mulberry32 h)
+    {
+        const double whole = 2.1;
+        var t = new Tape(whole);
+        double hz = 66 * h.Between(0.97, 1.04), phase = 0, other = 0;
+        var warm = Biquad.BandPass(230, 1.2);
+        for (int i = 0; i < Tape.At(whole); i++)
+        {
+            double u = (double)i / Tape.At(whole), f = hz * (1 + 0.16 * Math.Sin(Math.PI * u) + 0.012 * Math.Sin(u * 40));
+            phase += f / Tape.Rate;
+            other += f * 1.5 / Tape.Rate;
+            double tone = Math.Sin(2 * Math.PI * phase) + 0.42 * Math.Sin(4 * Math.PI * phase) + 0.24 * Math.Sin(2 * Math.PI * other), swells = Math.Pow(Math.Sin(Math.PI * Math.Min(1, u * 1.02)), 0.8);
+            t.Add(i, swells * (tone * 0.5 + warm.Next(tone) * 0.4));
+        }
+        Swish(t, 0.1, 1.7, 240, 520, 0.10, h);
+        return t.Peak(-17);
+    }
+
+    // Old wood that gives: a rough low tone that slides.
+    static void Groan(Tape t, double at, double length, double from, double to, double gain, Mulberry32 h)
+    {
+        int n = Tape.At(length);
+        double phase = 0;
+        for (int i = 0; i < n; i++)
+        {
+            double u = (double)i / n;
+            phase += (from + (to - from) * u) * (1 + 0.05 * Math.Sin(u * 60)) / Tape.Rate;
+            double stick = phase - Math.Floor(phase) < 0.16 ? 1 : 0;
+            t.Add(Tape.At(at) + i, gain * stick * Math.Sin(Math.PI * u) * h.Between(0.6, 1.0));
+        }
     }
 }

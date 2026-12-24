@@ -40,7 +40,7 @@ public sealed partial class Interface
     Open open;
 
     /// <summary>Which windows are open, and with the bag, whether its page shows the skills.</summary>
-    public Open Open => open | ((open & Open.Bag) != 0 && SkillsPage ? Open.Skills : Open.None);
+    public Open Open => open | ((open & Open.Bag) != 0 && SkillsPage ? Open.Skills : Open.None) | (Trading ? Open.Trade : Talks ? Open.Talk : Open.None);
 
     /// <summary>True when the page above the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
     public bool SkillsPage { get; private set; }
@@ -127,7 +127,7 @@ public sealed partial class Interface
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
-        if (!Layout.IsFor(width, height, SizeSetting, Crafting)) Layout = Made(width, height);
+        if (!Layout.IsFor(width, height, SizeSetting, Crafting, Trading)) Layout = Made(width, height);
         return Layout;
     }
 
@@ -154,6 +154,7 @@ public sealed partial class Interface
     {
         Clock += seconds;
         Notes.Tick(seconds);
+        TalkAges(seconds);
         if (!Paused)
         {
             markedFor -= seconds;

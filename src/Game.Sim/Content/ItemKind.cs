@@ -67,6 +67,16 @@ public sealed record ItemKind
     /// <summary>For what gives hearts for good, taken in as it is given: how many. 0 for all else.</summary>
     public int Hearts { get; init; }
 
+    /// <summary>For what is eaten: for how many seconds after a heart comes back now and then, and for how many its eater walks a third faster (decision 0146).</summary>
+    public double Feeds { get; init; }
+    public double Hurries { get; init; }
+
+    /// <summary>For what plays when it is used: the sound of it, by name (Cues). "" for all else.</summary>
+    public string Plays { get; init; } = "";
+
+    /// <summary>What whoever trades gives for ten of them, in coins (decision 0146); 0 for what nobody buys.</summary>
+    public int Worth { get; init; }
+
     /// <summary>What it is good for, in a few words, for whoever is given it. "" where its title says it.</summary>
     public string Says { get; init; } = "";
 

@@ -72,6 +72,7 @@ public sealed partial class Scene
         AddYard(session);
         AddMaple();
         AddFolk(session);
+        AddTavernUse(session, st);
         AddTavernAir(session);
         tavern.New = false;
     }

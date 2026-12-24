@@ -7,6 +7,8 @@
 // to look at (decision 0115; the owner: "you are adding too much detail/pixels that can read as noise"). Those pictures are
 // made in tools/mockups/look_items.py and written into ItemArt.g.cs by export_items.py.
 
+using System.Buffers.Text;
+using System.IO.Compression;
 using Engine.Graphics;
 using Game.Content;
 
@@ -75,6 +77,17 @@ public static partial class ItemArt
         Items.StoneMask => StoneMask(),
         Items.TeaLeaves => TeaLeaves(),
         Items.TeaFlask => TeaFlask(),
+        Items.Coin => Coin(),
+        Items.Lantern => Lantern(),
+        Items.FryingPan => FryingPan(),
+        Items.Cheese => Cheese(),
+        Items.RedPepper => RedPepper(),
+        Items.PlumJug => PlumJug(),
+        Items.GlowRing => GlowRing(),
+        Items.OldBoot => OldBoot(),
+        Items.WoolBall => WoolBall(),
+        Items.MusicBox => MusicBox(),
+        Items.RavenCloak => RavenCloak(),
         Items.BlossomHat => BlossomHat(),
         Items.BlossomRobe => BlossomRobe(),
         Items.BlossomSandals => BlossomSandals(),
@@ -82,4 +95,20 @@ public static partial class ItemArt
         Items.CherryHeart => CherryHeart(),
         _ => throw new ArgumentException($"There is no picture for the item '{Items.Of(item).Name}'."),
     };
+
+    // A picture packed by tools/mockups/export_wares.py: how many colours, the colours, its breadth and height, and a colour's number to a pixel, 0 for none.
+    static PixelCanvas Unpacked(ReadOnlySpan<byte> letters)
+    {
+        var packed = new byte[Base64.GetMaxDecodedFromUtf8Length(letters.Length)];
+        Base64.DecodeFromUtf8(letters, packed, out _, out int length);
+        using var from = new DeflateStream(new MemoryStream(packed, 0, length), CompressionMode.Decompress);
+        using var to = new MemoryStream();
+        from.CopyTo(to);
+        byte[] raw = to.ToArray();
+        int count = raw[0], at = 1 + 3 * count, wide = raw[at], high = raw[at + 1];
+        var picture = new PixelCanvas(wide, high);
+        for (int p = 0; p < wide * high; p++)
+            if (raw[at + 2 + p] is > 0 and var tone) picture.SetPixel(p % wide, p / wide, new Rgba(raw[1 + 3 * (tone - 1)], raw[2 + 3 * (tone - 1)], raw[3 + 3 * (tone - 1)]));
+        return picture;
+    }
 }

@@ -44,10 +44,21 @@ def mouth(kind, u, v, c):
 
 def portrait(name, way="front", wide=WIDE, high=HIGH, big=BIG, up=0.46, **pose):
     """Somebody's portrait: a picture as rows of colours, and what of it is filled."""
+    return portraits(name, [(pose.get("eyes"), pose.get("mouth"))], way, wide, high, big, up, **{k: v for k, v in pose.items() if k not in ("eyes", "mouth")})[0]
+
+
+def portraits(name, moods, way="front", wide=WIDE, high=HIGH, big=BIG, up=0.46, **pose):
+    """The same in several moods, (eyes, mouth) each: they are looked at once, and their faces drawn anew."""
     L.ZOOM = big
     try: o, dress = L.PEOPLE[name](way, pose=L.Pose(**pose))
     finally: L.ZOOM = 1.0
-    fr, fc = place_(o.head((0, 2.0, 0))); foot = int(round(high * up - fr)); mid = int(round(wide / 2 - fc)); o.hold(); im, far = seen(o.s, dict(dress, _mug=L.WOOD, _foam=L.WHITE, _gold=L.BRASS), canvas=(wide, high, foot, mid), fine=3)
+    fr, fc = place_(o.head((0, 2.0, 0))); foot = int(round(high * up - fr)); mid = int(round(wide / 2 - fc)); o.hold(); im, far = seen(o.s, dict(dress, _mug=L.WOOD, _foam=L.WHITE, _gold=L.BRASS), canvas=(wide, high, foot, mid), fine=3); bare, out = im, []
+    for o.pose.eyes, o.pose.mouth in moods: im = dict(bare); out.append(_faced(o, im, far, wide, high, foot, mid, big))
+    return out
+
+
+def _faced(o, im, far, wide, high, foot, mid, big):
+    """What is drawn on them by hand, in the mood they are in."""
     def lay(centre, reach, what):
         """Colours the pixels near a place by what they are there; only where there is somebody."""
         r0, c0 = centre

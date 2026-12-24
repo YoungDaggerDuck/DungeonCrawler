@@ -1,0 +1,188 @@
+// Talking at the tavern (Tavern.cs is the hub; decision 0145; the owner: "Can chat, some want to trade, some can be paid to follow you and help you in battle"). E or a click on somebody begins it: they stop at what they are doing and say something, and there are up to
+// five things to answer, which are worked out from who they are and how things stand (Choose). The interface shows both and gives the answer as an order (Order.Say). It is over when one says goodbye, or walks away. What they say is in TavernTalk.With.cs.
+
+using Game.Content;
+
+namespace Game.Sim;
+
+public sealed partial class Tavern
+{
+    /// <summary>What a bed for the night costs, and a round for the whole house, in coins: proposed, the owner's to judge.</summary>
+    public const int BedPrice = 6, RoundPrice = 20;
+
+    /// <summary>For how long the house drinks to whoever gave a round, in seconds; and from how far off, in pixels, a talk is over.</summary>
+    public const double CheersLast = 6, Parts = 96;
+
+    readonly List<TavernChoice> choices = [];
+
+    /// <summary>What the player can say just now, in order; empty while they talk with nobody.</summary>
+    public IReadOnlyList<TavernChoice> Choices => choices;
+
+    bool Talk(TavernState st, Folk who)
+    {
+        if (TavernTalk.With(who) is not { } words || Find(who) is not { } guest) return false;
+        TavernVisit you = st.You;
+        TavernTie tie = st.TieOf(who);
+        (you.With, you.TalksFor, you.Stood) = (who, 0, false);
+        // Whoever has come to ask what it is to be goes straight to the slate.
+        bool asks = guest.ForYou && you.Ordered == TavernServed.None && who is Folk.Liv or Folk.Holger;
+        (you.Page, you.Says) = asks ? (TavernPage.Menu, One(st, TavernTalk.Slate)) : (TavernPage.Talk, tie.Met == 0 ? words.Meets : One(st, words.Greets));
+        (tie.Met, tie.Day) = (tie.Met + 1, DayNo);
+        Choose(st);
+        return true;
+    }
+
+    /// <summary>Ends the talk, or shuts the board.</summary>
+    public void Part()
+    {
+        if (State is { } st) Part(st);
+    }
+
+    static void Part(TavernState st) => (st.You.With, st.You.Page, st.You.Says, st.You.TalksFor) = (Folk.None, TavernPage.Talk, "", 0);
+
+    // One tick of a talk: it ends if either of them has gone, and as soon as the player means to walk, once they have stood still in it.
+    void Converse(TavernState st, in PlayerInput input, double dt)
+    {
+        if (!Talking) return;
+        TavernVisit you = st.You;
+        you.TalksFor += dt;
+        bool walks = Math.Abs(input.MoveX) + Math.Abs(input.MoveY) > 0.3;
+        if (!walks) you.Stood = true;
+        Guest? other = you.With == Folk.None ? null : Find(you.With);
+        bool gone = you.With != Folk.None && (other == null || Math.Abs(other.X + st.X * TS - s.Player.Body.X) + Math.Abs(other.Y + st.Y * TS - s.Player.Body.Y) > Parts);
+        if (gone || !s.Player.Alive || !Here || walks && you.Stood)
+        {
+            Part(st);
+            return;
+        }
+        Choose(st);
+    }
+
+    // Everything that can be said now, on the page that is open.
+    void Choose(TavernState st)
+    {
+        choices.Clear();
+        TavernVisit you = st.You;
+        if (you.With == Folk.None) return;
+        int coins = s.Player.Bag.CountInSlots(Items.Coin);
+        switch (you.Page)
+        {
+            case TavernPage.Menu:
+                foreach (TavernDish dish in TavernDish.All)
+                {
+                    int price = OnTheHouse(st, dish) ? 0 : dish.Price;
+                    choices.Add(new(TavernAnswer.Dish, dish.Title, price, (int)dish.Served, coins >= price));
+                }
+                choices.Add(new(TavernAnswer.Back, "Nothing, thank you"));
+                return;
+            case TavernPage.Trade:
+                return;
+        }
+        choices.Add(new(TavernAnswer.Chat, "Tell me something"));
+        switch (you.With)
+        {
+            case Folk.Holger:
+                choices.Add(new(TavernAnswer.Menu, "Something to eat or drink"));
+                choices.Add(st.You.RoomUntil > Hours ? new(TavernAnswer.Room, "Where is my bed?") : new(TavernAnswer.Room, "A bed for the night", BedPrice, Can: coins >= BedPrice));
+                choices.Add(new(TavernAnswer.Round, "A round for all", RoundPrice, Can: coins >= RoundPrice && you.CheersFor <= 0));
+                break;
+            case Folk.Liv or Folk.Berit:
+                choices.Add(new(TavernAnswer.Menu, "Something to eat or drink"));
+                break;
+        }
+        if (Trades(you.With)) choices.Add(new(TavernAnswer.Trade, "What do you have?"));
+        choices.Add(new(TavernAnswer.Bye, "Goodbye"));
+    }
+
+    /// <summary>The player says one of the things they can say. It says whether that was so.</summary>
+    public bool Say(int choice)
+    {
+        if (State is not { } st || !Talking || choice < 0 || choice >= choices.Count || !choices[choice].Can) return false;
+        TavernChoice said = choices[choice];
+        TavernVisit you = st.You;
+        Bag bag = s.Player.Bag;
+        switch (said.Answer)
+        {
+            case TavernAnswer.Bye:
+                Part(st);
+                return true;
+            case TavernAnswer.Back:
+                (you.Page, you.Says) = (TavernPage.Talk, One(st, TavernTalk.With(you.With)!.Greets));
+                break;
+            case TavernAnswer.Chat:
+                you.Says = Tells(st, you.With);
+                break;
+            case TavernAnswer.Menu:
+                (you.Page, you.Says) = (TavernPage.Menu, One(st, TavernTalk.Slate));
+                break;
+            case TavernAnswer.Trade:
+                (you.Page, you.Says) = (TavernPage.Trade, One(st, TavernWares.Shows));
+                break;
+            case TavernAnswer.Dish:
+                Orders_(st, (TavernServed)said.Index, said.Price);
+                break;
+            case TavernAnswer.Room when said.Price == 0:
+                you.Says = TavernTalk.HasBed;
+                break;
+            case TavernAnswer.Room:
+                Pay(said.Price);
+                you.RoomUntil = (Math.Floor((Hours - 12) / 24) + 1) * 24 + 12;
+                you.Says = TavernTalk.Bed;
+                break;
+            case TavernAnswer.Round:
+                Pay(said.Price);
+                (you.CheersFor, you.Says) = (CheersLast, TavernTalk.ARound);
+                foreach (Guest g in st.People)
+                    if (g.There && g.Spot >= 0 && AmberhollowPlan.Spots[g.Spot].Tabled && g.Who != Folk.Stranger) (g.Before, g.Lasts, g.Waits) = (TavernServed.Mug, st.Chance.Between(30.0, 50.0), 0);
+                Tell(TavernMoment.Cheers, s.Player.Body.X, s.Player.Body.Y);
+                break;
+        }
+        you.TalksFor = 0;
+        Choose(st);
+        return true;
+
+        void Pay(int coins)
+        {
+            if (coins <= 0) return;
+            bag.TakeOut(Items.Coin, coins, s.Player.Slot);
+            s.Sounds.At(Cues.CoinsPaid, s.Player.Body.X, s.Player.Body.Y);
+            Tell(TavernMoment.Pays, s.Player.Body.X, s.Player.Body.Y, coins);
+        }
+
+        void Orders_(TavernState st, TavernServed served, int price)
+        {
+            if (you.Ordered != TavernServed.None) you.Says = TavernTalk.Already;
+            else if (you.Seat >= 0 && !Nothing(you.Before)) you.Says = TavernTalk.Full;
+            else
+            {
+                Pay(price);
+                if (price == 0) you.Treated = DayNo;
+                you.Ordered = served;
+                you.Says = price == 0 ? TavernTalk.OnTheHouse : One(st, you.Seat >= 0 && AmberhollowPlan.Spots[you.Seat].Tabled ? TavernTalk.Ordered : TavernTalk.OrderedStanding);
+                // Whoever stood there to ask is off to fetch it.
+                foreach (Guest g in st.People)
+                    if (g.ForYou) (g.ForYou, g.Stays) = (false, Math.Min(g.Stays, g.For + 0.4));
+            }
+            you.Page = TavernPage.Talk;
+        }
+    }
+
+    // The first mug or cup of each day.
+    bool OnTheHouse(TavernState st, TavernDish dish) => st.You.Treated != DayNo && dish.Served is (TavernServed.Mug or TavernServed.Tea);
+
+    // Something they have not told yet, any of it; and when all is told, it begins again.
+    static string Tells(TavernState st, Folk who)
+    {
+        string[] chats = TavernTalk.With(who)!.Chats;
+        TavernTie tie = st.TieOf(who);
+        uint all = chats.Length == 32 ? uint.MaxValue : (1u << chats.Length) - 1;
+        if ((tie.Heard & all) == all) tie.Heard = 0;
+        int n = 0, chosen = 0;
+        for (int k = 0; k < chats.Length; k++)
+            if ((tie.Heard & 1u << k) == 0 && chats[k] != st.You.Says && st.Chance.Below(++n) == 0) chosen = k;
+        tie.Heard |= 1u << chosen;
+        return chats[chosen];
+    }
+
+    static string One(TavernState st, string[] of) => of[st.Chance.Below(of.Length)];
+}

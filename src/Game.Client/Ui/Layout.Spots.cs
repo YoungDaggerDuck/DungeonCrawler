@@ -30,6 +30,22 @@ public sealed partial class Layout
             // The crafting window, and the gap between it and the bag: the interface's, so a click there throws nothing.
             if (CraftingPanel.Contains(x, y) || CraftingGap.Contains(x, y)) return new Spot(SpotKind.Panel);
         }
+        if ((open & Open.Trade) != 0)
+        {
+            for (int i = 0; i < WareWells.Length; i++)
+                if (WareWells[i].Contains(x, y)) return Spot.Ware(i);
+            for (int i = 0; i < TradeButtons.Length; i++)
+                if (TradeButtons[i].Contains(x, y)) return Spot.TradeButton(i);
+            for (int i = 0; i < Bag.Slots; i++)
+                if (Slots[i].Contains(x, y)) return Spot.Slot(i);
+            return ShelfPanel.Contains(x, y) || BagPanel.Contains(x, y) || CardPanel.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
+        }
+        if ((open & Open.Talk) != 0)
+        {
+            for (int i = 0; i < TalkChoices.Length; i++)
+                if (TalkChoices[i].Contains(x, y)) return Spot.TalkChoice(i);
+            return TalkPanel.Contains(x, y) ? new Spot(SpotKind.Panel) : Spot.World;
+        }
         bool bag = (open & Open.Bag) != 0;
         int slots = !bag ? Bag.Hotbar : (open & Open.Skills) != 0 ? Bag.Slots : Bag.AllSlots;
         for (int i = 0; i < slots; i++)
@@ -45,11 +61,12 @@ public sealed partial class Layout
 
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesWait(Open open) =>
+        ((open & Open.Trade) != 0 && (Notes.Intersects(CardPanel) || Notes.Intersects(ShelfPanel))) ||
         ((open & Open.Chat) != 0 && Notes.Intersects(ChatLog)) || ((open & Open.Bag) != 0 && (Notes.Intersects(PagePanel) || Notes.Intersects(BagPanel)))
         || ((open & Open.Crafting) != 0 && Notes.Intersects(CraftingPanel));
 
     // What the focus can be on, made once for the layout: it is asked for every frame.
-    Spot[]? pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
+    Spot[]? tradeFocus, talkFocus, pauseFocus, bagFocus, gearFocus, craftingBagFocus, craftingGearFocus;
 
     // The crafting window's recipes and buttons, after the bag's slots in its focus list.
     IEnumerable<Spot> CraftingFocus() =>
@@ -59,6 +76,8 @@ public sealed partial class Layout
     public IReadOnlyList<Spot> Focusable(Open open)
     {
         if ((open & Open.Paused) != 0) return pauseFocus ??= [.. Enumerable.Range(0, PauseButtons.Length).Select(Spot.PauseButton)];
+        if ((open & Open.Trade) != 0) return tradeFocus ??= [.. Enumerable.Range(0, WareWells.Length).Select(Spot.Ware), .. Enumerable.Range(0, TradeButtons.Length).Select(Spot.TradeButton), .. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot)];
+        if ((open & Open.Talk) != 0) return talkFocus ??= [.. Enumerable.Range(0, TalkChoices.Length).Select(Spot.TalkChoice)];
         if ((open & Open.Crafting) != 0)
             return (open & Open.Skills) != 0
                 ? craftingBagFocus ??= [.. Enumerable.Range(0, Bag.Slots).Select(Spot.Slot), .. CraftingFocus()]
@@ -77,6 +96,9 @@ public sealed partial class Layout
         SpotKind.Recipe => RecipeWells[spot.Index],
         SpotKind.MakeButton => MakeButtons[spot.Index],
         SpotKind.Tab => Tabs[spot.Index],
+        SpotKind.TalkChoice => TalkChoices[spot.Index],
+        SpotKind.Ware => WareWells[spot.Index],
+        SpotKind.TradeButton => TradeButtons[spot.Index],
         _ => default,
     };
 
@@ -97,7 +119,31 @@ public sealed partial class Layout
         yield return ("droplets", Droplets, null);
         yield return ("place name", PlaceName, null);
         if (!NotesWait(open)) yield return ("notes", Notes, null);
-        if ((open & Open.Bag) != 0)
+        if ((open & Open.Trade) != 0)
+        {
+            yield return ("shelf panel", ShelfPanel, null);
+            yield return ("shelf face", ShelfFace, "shelf panel");
+            yield return ("shelf name", ShelfName, "shelf panel");
+            yield return ("shelf words", ShelfWords, "shelf panel");
+            for (int i = 0; i < WareWells.Length; i++) yield return ($"ware {i}", WareWells[i], "shelf panel");
+            yield return ("bag panel", BagPanel, null);
+            for (int i = 0; i < Bag.Slots; i++) yield return ($"slot {i}", Slots[i], "bag panel");
+            yield return ("card panel", CardPanel, null);
+            yield return ("card stage", CardStage, "card panel");
+            yield return ("card name", CardName, "card panel");
+            yield return ("card words", CardWords, "card panel");
+            for (int i = 0; i < TradeButtons.Length; i++) yield return ($"trade button {i}", TradeButtons[i], "card panel");
+            yield return ("card wants", CardWants, "card panel");
+        }
+        else if ((open & Open.Talk) != 0)
+        {
+            yield return ("talk panel", TalkPanel, null);
+            yield return ("talk face", TalkFace, "talk panel");
+            yield return ("talk name", TalkName, "talk panel");
+            yield return ("talk words", TalkWords, "talk panel");
+            for (int i = 0; i < TalkChoices.Length; i++) yield return ($"talk choice {i}", TalkChoices[i], "talk panel");
+        }
+        else if ((open & Open.Bag) != 0)
         {
             yield return ("bag panel", BagPanel, null);
             for (int i = 0; i < Bag.Slots; i++) yield return ($"slot {i}", Slots[i], "bag panel");

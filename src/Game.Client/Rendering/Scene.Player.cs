@@ -71,9 +71,11 @@ public sealed partial class Scene
         FigureLook look = LookOf(player);
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
         bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
-        if (rests && player.Walking) step = (int)(session.Clock * 11) & 7;
+        bool seated = session.Tavern.State is { You.Seat: >= 0 };
+        if ((rests || seated) && player.Walking) step = (int)(session.Clock * 11) & 7;
         FigurePose legs = step >= 0 ? FigurePose.Walk + step : FigurePose.Stand;
         if (rests && AddResting(session, look, legs)) return;
+        if (seated && AddSeated(session, look, session.Tavern.State!)) return;
         // Holding up what they were given, both arms up; carrying a flame, one.
         if (session.Giving.Now is { For: > Giving.Comes * 0.9 })
         {

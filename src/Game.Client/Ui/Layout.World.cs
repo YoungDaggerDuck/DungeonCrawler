@@ -22,6 +22,8 @@ public sealed partial class Layout
         if (Hearts.Intersects(r) || Droplets.Intersects(r) || PlaceName.Intersects(r) || (!NotesWait(open) && Notes.Intersects(r))) return true;
         if ((open & Open.Chat) != 0 && (ChatLog.Intersects(r) || ChatField.Intersects(r))) return true;
         if ((open & Open.Crafting) != 0 && (CraftingPanel.Intersects(r) || CraftingGap.Intersects(r))) return true;
+        if ((open & Open.Trade) != 0) return ShelfPanel.Intersects(r) || BagPanel.Intersects(r) || CardPanel.Intersects(r);
+        if ((open & Open.Talk) != 0) return TalkPanel.Intersects(r) || TalkLeans.Intersects(r);
         if ((open & Open.Bag) != 0) return BagPanel.Intersects(r) || PagePanel.Intersects(r);
         return HeldLine.Intersects(r) || Hotbar.Intersects(r);
     }
@@ -29,7 +31,9 @@ public sealed partial class Layout
     /// <summary>The part of the window where the world shows with these open: the player is drawn in its middle.</summary>
     public Rect Free(Open open)
     {
-        if ((open & (Open.Bag | Open.Crafting)) == 0) return new Rect(0, 0, Width, Height);
+        // Talking, all that is over the window at the foot, and under the hearts.
+        if ((open & Open.Talk) != 0) return new Rect(0, Droplets.Bottom, Width, Math.Max(0, TalkPanel.Y - Droplets.Bottom));
+        if ((open & (Open.Bag | Open.Crafting | Open.Trade)) == 0) return new Rect(0, 0, Width, Height);
         double top = Droplets.Bottom + Gap * Scale, right = BagPanel.X - Gap * Scale;
         return new Rect(Edge * Scale, top, Math.Max(0, right - Edge * Scale), Math.Max(0, Height - Edge * Scale - top));
     }

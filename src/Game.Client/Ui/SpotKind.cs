@@ -28,6 +28,12 @@ public enum SpotKind
     /// <summary>A button of the crafting window: 0 makes the chosen recipe once, 1 five times.</summary>
     MakeButton,
 
+    /// <summary>One of the things that can be said in the window for talking, by its place among them.</summary>
+    TalkChoice,
+
+    /// <summary>A ware of whoever the player trades with, by its place on their shelf; and a button of the card beside it (Layout.EnoughButton ends it).</summary>
+    Ware, TradeButton,
+
     /// <summary>A button of the title menu: Continue, New world, Quit (TitleMenu.Buttons).</summary>
     TitleButton,
 

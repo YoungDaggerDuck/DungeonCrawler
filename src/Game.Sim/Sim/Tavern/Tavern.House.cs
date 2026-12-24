@@ -30,6 +30,7 @@ public sealed partial class Tavern
         {
             case Folk.Holger:
             {
+                if (SeesToYou(st, g, true)) return true;
                 if (Waiting(st, true) is { } thirsty)
                 {
                     int tap = Nearest(TavernSpotKind.Tap, AmberhollowPlan.Spots[thirsty.Spot].X, AmberhollowPlan.Spots[thirsty.Spot].Y, g);
@@ -47,6 +48,7 @@ public sealed partial class Tavern
                 else (g.For, g.Stays) = (0, 4);
                 return true;
             case Folk.Liv:
+                if (SeesToYou(st, g, false)) return true;
                 if (g.Carries <= 0)
                 {
                     GoTo(g, fetch, 2.4);
@@ -54,7 +56,7 @@ public sealed partial class Tavern
                 }
                 if (Waiting(st, false) is { } customer)
                 {
-                    ref readonly TavernSpot at = ref AmberhollowPlan.Spots[customer.Spot];
+                    TavernSpot at = AmberhollowPlan.Spots[customer.Spot];
                     double x = (at.FromX + 0.5) * TS, y = (at.FromY + 0.5) * TS;
                     GoTo(g, at.FromX, at.FromY, x, y, Math.Abs(at.X - x) > Math.Abs(at.Y - y) ? at.X < x ? SpotWay.West : SpotWay.East : at.Y < y ? SpotWay.North : SpotWay.South, 1.4);
                     g.Serves = customer.Who;
@@ -112,6 +114,9 @@ public sealed partial class Tavern
             case Folk.Liv when g.Spot == fetch && g.Carries <= 0 && Reaches(1.6):
                 g.Carries = OnTheTray;
                 break;
+            case Folk.Liv or Folk.Holger when g.ForYou && Reaches(0.7):
+                Serve(st, g);
+                break;
             case Folk.Liv or Folk.Holger when g.Serves != Folk.None && Reaches(0.7):
                 if (Find(g.Serves) is { There: true, Spot: >= 0 } guest && AmberhollowPlan.Spots[guest.Spot].Tabled && Wants(guest))
                 {
@@ -137,7 +142,7 @@ public sealed partial class Tavern
         foreach (Guest g in st.People)
         {
             if (!g.There || g.Spot < 0 || g.Going || !Wants(g) || g.Waits <= least || g.Stays - g.For < 12) continue;
-            ref readonly TavernSpot spot = ref AmberhollowPlan.Spots[g.Spot];
+            TavernSpot spot = AmberhollowPlan.Spots[g.Spot];
             if (!spot.Tabled || spot.Kind == TavernSpotKind.Bar != bar || spot.Kind == TavernSpotKind.Alone) continue;
             // Nobody is sent for by both.
             bool served = false;
@@ -164,7 +169,7 @@ public sealed partial class Tavern
     {
         int n = 0, chosen = -1;
         for (int k = 0; k < AmberhollowPlan.Spots.Length; k++)
-            if (AmberhollowPlan.Spots[k].Kind == kind && k != g.Spot && At(k) == null && st.Chance.Below(++n) == 0) chosen = k;
+            if (AmberhollowPlan.Spots[k].Kind == kind && k != g.Spot && !Taken(st, k) && st.Chance.Below(++n) == 0) chosen = k;
         return chosen;
     }
 

@@ -21,7 +21,7 @@ public static class Pastimes
         return out_;
     }
 
-    public static ref readonly TavernPastime Of(TavernSpotKind kind) => ref by[(int)kind];
+    public static TavernPastime Of(TavernSpotKind kind) => by[(int)kind];
 
     /// <summary>True for one that is only for two together: nobody arm-wrestles alone.</summary>
     public static bool ForTwo(TavernSpotKind kind) => kind is Arm or Dance;

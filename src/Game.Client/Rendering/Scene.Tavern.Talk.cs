@@ -61,6 +61,14 @@ public sealed partial class Scene
             quietUntil[(int)talk.A] = quietUntil[(int)talk.B] = placeNow + QuietFor * (0.7 + 0.6 * talkChance.Next());
             talks.RemoveAt(k);
         }
+        // Whoever comes to ask the player what it is to be does so aloud.
+        foreach (Guest g in st.People)
+        {
+            if (!g.ForYou || !g.There || st.You.Ordered != TavernServed.None || g.For > 1 || st.You.With != Folk.None) continue;
+            bool said = false;
+            foreach (Talking talk in talks) said |= talk.A == g.Who;
+            if (!said) talks.Add(new Talking { A = g.Who, B = g.Who, What = TavernTalk.AskedAloud[(int)(st.You.SeatFor * 7) % TavernTalk.AskedAloud.Length], Since = placeNow });
+        }
         if (placeNow < talksNext || talks.Count >= MostTalks) return;
         talksNext = placeNow + 0.4 + 0.5 * talkChance.Next();
         Begins(session, st);
@@ -102,7 +110,7 @@ public sealed partial class Scene
     bool Talks(Guest a, Guest b)
     {
         if (!a.There || !b.There || a.Spot < 0 || b.Spot < 0 || a.Who == Folk.Stranger || b.Who == Folk.Stranger || placeNow < quietUntil[(int)a.Who] || placeNow < quietUntil[(int)b.Who] || a.For < 1.5 || b.For < 1.5) return false;
-        ref readonly TavernSpot at = ref AmberhollowPlan.Spots[a.Spot], bt = ref AmberhollowPlan.Spots[b.Spot];
+        TavernSpot at = AmberhollowPlan.Spots[a.Spot], bt = AmberhollowPlan.Spots[b.Spot];
         if (at.Kind == TavernSpotKind.Bed || bt.Kind == TavernSpotKind.Bed || at.Kind == TavernSpotKind.Bard || bt.Kind == TavernSpotKind.Bard) return false;
         double dx = Math.Abs(a.X - b.X), dy = Math.Abs(a.Y - b.Y);
         if (dx + dy > (at.Group.Length > 0 && at.Group == bt.Group ? 104 : 46)) return false;
@@ -118,6 +126,19 @@ public sealed partial class Scene
 
     // Where each of them was drawn last, and how high they are.
     readonly (double X, double Y)[] folkAt = new (double, double)[Enum.GetValues<Folk>().Length];
+
+    // Whoever talks with the player: they turn to them if they stand, and move their mouth as the letters come in the window (Ui/TalkView.cs).
+    void Answers(TavernState st, Guest g, bool sits, ref FolkAct act, ref SpotWay way)
+    {
+        string says = st.You.Says;
+        char mark = says.Length > 0 ? says[0] : ' ';
+        int letter = (int)(st.You.TalksFor / Ui.TalkView.Letter) + (mark is '~' or '*' or '!' ? 1 : 0);
+        bool talks = letter < says.Length, open = talks && Vowel(says[letter]);
+        act = (mark == '~' && !talks && st.You.TalksFor % 0.3 < 0.15 ? FolkAct.Laugh : open ? says.Length % 3 == 0 ? FolkAct.Say : FolkAct.Tell : talks && says.Length % 3 != 0 ? FolkAct.Point : mark is '~' or '*' ? FolkAct.Glad : FolkAct.Stand).Seated(sits);
+        if (sits) return;
+        double dx = placeX - g.X, dy = placeY - g.Y;
+        way = Math.Abs(dx) > Math.Abs(dy) * 0.8 ? dx < 0 ? SpotWay.West : SpotWay.East : dy < 0 ? SpotWay.North : SpotWay.South;
+    }
 
     // Whether somebody talks or is talked to, and what they are seen doing for it. False: nothing of the kind.
     bool Speaks(Guest g, FolkPictures own, in TavernSpot spot, ref FolkAct act, ref SpotWay way)
@@ -157,6 +178,18 @@ public sealed partial class Scene
     // Their voices: a syllable where a word of the line begins a vowel, laughter where it is laughed at; and under it the room, the fuller the louder.
     void Voices(GameSession session, TavernState st)
     {
+        // Whoever talks with the player is heard as the letters come: a syllable to every other vowel, for they come fast.
+        if (st.You is { With: not Folk.None } you)
+        {
+            int to = (int)(you.TalksFor / Ui.TalkView.Letter), from = you.TalksFor < placePassed ? -1 : (int)((you.TalksFor - placePassed) / Ui.TalkView.Letter);
+            (double x, double y) = folkAt[(int)you.With];
+            for (int k = Math.Max(1, from + 1); k <= to && k < you.Says.Length; k++)
+                if (Vowel(you.Says[k]) && !Vowel(you.Says[k - 1]) && k % 5 != 0) Said.Add((Cues.TavernVoice, placeLeft + x, placeTop + y, 0.62, Folks.Of(you.With).Voice));
+        }
+        // And a round is cheered by everybody.
+        if (st.You.CheersFor > Tavern.CheersLast - 1.1 && (int)((st.You.CheersFor + placePassed) * 6) != (int)(st.You.CheersFor * 6))
+            foreach (Guest g in st.People)
+                if (g.There && g.Who != Folk.Stranger && talkChance.Below(3) == 0) Said.Add((talkChance.Below(4) == 0 ? Cues.TavernLaugh : Cues.TavernVoice, placeLeft + g.X, placeTop + g.Y, 0.6, Folks.Of(g.Who).Voice * 1.12));
         foreach (Talking talk in talks)
         {
             string words = talk.What.Says(talk.Line);

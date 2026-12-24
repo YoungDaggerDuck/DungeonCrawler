@@ -211,6 +211,19 @@ public sealed class ArtLibrary
         return picture;
     }
 
+    /// <summary>An item as large as a card shows it: a picture of its own where there is one, else its small one twice as large (`times`).</summary>
+    public PixelCanvas Large(ushort item, out int times)
+    {
+        if (!large.TryGetValue(item, out PixelCanvas? picture))
+        {
+            large[item] = picture = ItemArt.Large(item);
+            Painted++;
+        }
+        times = picture == null ? 2 : 1;
+        return picture ?? Item(item);
+    }
+    readonly Dictionary<ushort, PixelCanvas?> large = [];
+
     /// <summary>One of the interface's own pictures: a slot's well, the held slot, the gamepad's focus, the pointer.</summary>
     public PixelCanvas Interface(InterfacePicture which)
     {
@@ -332,6 +345,43 @@ public sealed class ArtLibrary
 
     /// <summary>The tavern's people (FolkArt.cs).</summary>
     public FolkArt Folk { get; } = new();
+
+    /// <summary>The player asleep: their head on a pillow, its place their chin.</summary>
+    public Picture Asleep
+    {
+        get
+        {
+            if (asleep != null) return asleep;
+            Picture head = Figures.Head(FigureLook.Player, Heading.South, FigurePose.Shut);
+            return asleep = head with { OriginY = head.Height };
+        }
+    }
+    Picture? asleep;
+
+    /// <summary>A ring of light as broad as whoever sits on a stool: a seat that is free, and can be taken.</summary>
+    public Picture SeatRing => seatRing ??= Ringed();
+    Picture? seatRing;
+
+    static Picture Ringed()
+    {
+        const int wide = 17, high = 9;
+        var ring = new PixelCanvas(wide, high);
+        for (int y = 0; y < high; y++)
+            for (int x = 0; x < wide; x++)
+            {
+                double u = (x + 0.5 - wide / 2.0) / (wide / 2.0), v = (y + 0.5 - high / 2.0) / (high / 2.0), d = u * u + v * v, inner = u * u / 0.76 + v * v / 0.56;
+                if (d <= 1 && inner > 1) ring.SetPixel(x, y, new Rgba(255, 246, 214));
+            }
+        return new Picture(ring, wide / 2, high / 2);
+    }
+
+    /// <summary>A small picture of the windows at the tavern (TalkIcons.cs).</summary>
+    public PixelCanvas Talk(TalkIcon which) => talkIcons[(int)which] ??= TalkIcons.Paint(which);
+    readonly PixelCanvas?[] talkIcons = new PixelCanvas[Enum.GetValues<TalkIcon>().Length];
+
+    /// <summary>The portrait of one of them, unpacked when it is first seen (FacePictures.cs).</summary>
+    public FacePictures Face(Game.Content.Folk who) => faces[(int)who] ??= new FacePictures(who);
+    readonly FacePictures?[] faces = new FacePictures[Enum.GetValues<Game.Content.Folk>().Length];
 
     /// <summary>The game's letters, for whatever is said in the world itself; nothing until the window has read them, and then nobody's words are seen.</summary>
     public Engine.Text.Font? Letters { get; set; }
