@@ -32,7 +32,8 @@ public static partial class TerrainPainter
     }
 
     static readonly Patchwork paths = new(GrovePatches.Path, GrovePatches.PathTones), banks = new(GrovePatches.Bank, GrovePatches.BankTones), shores = new(GrovePatches.Shore, GrovePatches.ShoreTones), rooms = new(GrovePatches.Room, GrovePatches.RoomTones),
-        mats = new(GrovePatches.Mats, GrovePatches.MatsTones), bridges = new(GrovePatches.Bridge, GrovePatches.BridgeTones), stones = new(GrovePatches.Step, GrovePatches.StepTones), houseWalls = new(GrovePatches.Walls, GrovePatches.WallsTones);
+        mats = new(GrovePatches.Mats, GrovePatches.MatsTones), bridges = new(GrovePatches.Bridge, GrovePatches.BridgeTones), stones = new(GrovePatches.Step, GrovePatches.StepTones), houseWalls = new(GrovePatches.Walls, GrovePatches.WallsTones),
+        yards = new(TavernPatches.Path, TavernPatches.PathTones), halls = new(TavernPatches.Room, TavernPatches.RoomTones), tavernWalls = new(TavernPatches.Walls, TavernPatches.WallsTones);
 
     // The first kind of path has as many pictures as a state can tell apart; the second goes on from there.
     const int PathsOfAKind = 255;
@@ -51,6 +52,17 @@ public static partial class TerrainPainter
                 Tiles.GroveBank => (banks, laid),
                 Tiles.GroveBoards => (rooms, laid),
                 _ => (mats, laid),
+            };
+        }
+        // The tavern's (decision 0140, TavernPatches.g.cs): the stones of its court, and the floors of its house, which are more than a state tells apart: the ground's says which sheet.
+        if (Tiles.IsTavernLaid(floor))
+        {
+            int laid = world.GetState(TileLayer.Floor, tx, ty);
+            return floor switch
+            {
+                Tiles.TavernPath1 => (yards, laid),
+                Tiles.TavernPath2 => (yards, PathsOfAKind + laid),
+                _ => (halls, PathsOfAKind * world.GetState(TileLayer.Ground, tx, ty) + laid),
             };
         }
         ushort ground = world.GetTile(TileLayer.Ground, tx, ty);
@@ -133,11 +145,12 @@ public static partial class TerrainPainter
         return letter is '.' or ',' or '%' or '~' ? 0 : patch.Work.Colour(letter);
     }
 
-    // One of the house's walls: eight rows of its top over its face, or its top alone.
-    static void PatchWall(World world, int tx, int ty, Span<uint> cell, int stride)
+    // One of a house's walls: eight rows of its top over its face, or its top alone.
+    static void PatchWall(World world, ushort wall, int tx, int ty, Span<uint> cell, int stride)
     {
-        string picture = houseWalls[world.GetState(TileLayer.Ground, tx, ty)];
+        Patchwork house = wall == Tiles.GroveWall ? houseWalls : tavernWalls;
+        string picture = house[world.GetState(TileLayer.Ground, tx, ty) + (wall == Tiles.TavernWall2 ? PathsOfAKind : 0)];
         for (int k = 0; k < picture.Length; k++)
-            if (picture[k] != '.') cell[k / BlockWidth * stride + k % BlockWidth] = houseWalls.Colour(picture[k]);
+            if (picture[k] != '.') cell[k / BlockWidth * stride + k % BlockWidth] = house.Colour(picture[k]);
     }
 }

@@ -136,7 +136,7 @@ public sealed class LightField
                 ushort ground = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[index];
                 bool open = Tiles.IsSky[ground];
                 sky[j * skyWidth + i] = open;
-                grove[j * skyWidth + i] = (byte)(ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : 0);
+                grove[j * skyWidth + i] = (byte)(ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : 0);
                 skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None || Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
                 anySky |= open;
             }
@@ -172,7 +172,12 @@ public sealed class LightField
                 float r, g, b;
                 if (sky[s])
                 {
-                    (r, g, b) = grove[s] == 0 ? Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock) : Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 2);
+                    (r, g, b) = grove[s] switch
+                    {
+                        0 => Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
+                        < 3 => Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 2),
+                        _ => Daylight.InAmber(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 4),
+                    };
                     floor[at * 3] += r * k;
                     floor[at * 3 + 1] += g * k;
                     floor[at * 3 + 2] += b * k;

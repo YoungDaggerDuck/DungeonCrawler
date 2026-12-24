@@ -116,6 +116,7 @@ public sealed partial class Scene(ArtLibrary art)
         AddStarwell(session, between);
         AddWaters(session, between);
         AddGrove(session, between);
+        AddTavern(session, between);
         AddWaystones(session);
 
         for (int i = 0; i < session.Flight.All.Count; i++)

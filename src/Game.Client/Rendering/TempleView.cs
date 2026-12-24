@@ -83,7 +83,7 @@ public sealed class TempleView
     public double Source(int x, int y, ushort kind)
     {
         if (kind is Tiles.MuralGarden or Tiles.MuralSun or Tiles.MuralCourt) return Keepers?.MuralBurns(kind) ?? 0;
-        if (Hour != null && Tiles.IsGroveObject(kind)) return Hour(kind);
+        if (Hour != null && (Tiles.IsGroveObject(kind) || Tiles.IsTavernObject(kind))) return Hour(kind);
         if (Drunk is { } drunk && drunk.X == x && drunk.Y == y) return drunk.Left;
         return Tiles.IsFire[kind] && !TakesFire ? 1 : 1 - Dark;
     }

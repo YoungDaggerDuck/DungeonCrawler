@@ -83,7 +83,7 @@ public sealed partial class Scene
     void AddUse(GameSession session, GroveState st)
     {
         GroveArt own = GroveOf;
-        double t = groveNow;
+        double t = placeNow;
 
         // What E would use: a line of light round it, that breathes, and the key over it.
         GroveUse use = session.Blushgrove.Chosen;
@@ -103,7 +103,7 @@ public sealed partial class Scene
         if (thinks is >= 0 and < 3.4)
         {
             Picture bubble = own.Bubbles[(int)thought];
-            Marks.Add(new Mark { Picture = bubble.Colour, X = Math.Round(groveLeft + manShown.X) - bubble.OriginX, Y = Math.Round(groveTop + manShown.Y - 32 + Math.Sin(t * 2.4)) - bubble.OriginY, Strength = Math.Clamp(Math.Min(thinks / 0.12, (3.4 - thinks) / 0.25), 0, 1) });
+            Marks.Add(new Mark { Picture = bubble.Colour, X = Math.Round(placeLeft + manShown.X) - bubble.OriginX, Y = Math.Round(placeTop + manShown.Y - 32 + Math.Sin(t * 2.4)) - bubble.OriginY, Strength = Math.Clamp(Math.Min(thinks / 0.12, (3.4 - thinks) / 0.25), 0, 1) });
         }
 
         // Leaves that go from hand to hand.
@@ -124,7 +124,7 @@ public sealed partial class Scene
                 double x = BlushgrovePlan.Feeding.X + 26 * (Own(k, 1, 91) - 0.5), y = BlushgrovePlan.Feeding.Y + 18 * (Own(k, 2, 91) - 0.5), takes = 0.42 + 0.25 * Own(k, 3, 91), v = (thrown - 0.05) / takes;
                 if (v is > 0 and < 1)
                 {
-                    double ax = crumbsFrom.X - 4 + (groveLeft + x - crumbsFrom.X + 4) * v, ay = crumbsFrom.Y + (groveTop + y - crumbsFrom.Y) * v - 13 * Math.Sin(Math.PI * v);
+                    double ax = crumbsFrom.X - 4 + (placeLeft + x - crumbsFrom.X + 4) * v, ay = crumbsFrom.Y + (placeTop + y - crumbsFrom.Y) * v - 13 * Math.Sin(Math.PI * v);
                     Temple.Lights.Add(new TempleView.Point(ax, ay, new Rgba(243, 217, 162), 1, 1, true));
                 }
                 else if (v >= 1)
@@ -134,14 +134,14 @@ public sealed partial class Scene
                         crumbsIn |= 1 << k;
                         Ripple(x, y, 0.5, 2.5);
                     }
-                    if (thrown < 1.8 + 3.6 * Own(k, 4, 91)) Temple.OnFloor.Add(new TempleView.Point(groveLeft + x, groveTop + y, new Rgba(243, 217, 162)));
+                    if (thrown < 1.8 + 3.6 * Own(k, 4, 91)) Temple.OnFloor.Add(new TempleView.Point(placeLeft + x, placeTop + y, new Rgba(243, 217, 162)));
                 }
             }
         double leaps = (t - leapsSince) / 0.84;
         if (leaps is >= 0 and < 1)
         {
             Put(own.Leaps[Math.Min(2, (int)(leaps * 3))], BlushgrovePlan.Feeding.X + 12 - 13 * leaps, BlushgrovePlan.Feeding.Y - 19 * Math.Sin(Math.PI * leaps), BlushgrovePlan.Feeding.Y + 30);
-            if (leaps + grovePassed / 0.84 >= 1) Ripple(BlushgrovePlan.Feeding.X - 1, BlushgrovePlan.Feeding.Y, 1.5, 4);
+            if (leaps + placePassed / 0.84 >= 1) Ripple(BlushgrovePlan.Feeding.X - 1, BlushgrovePlan.Feeding.Y, 1.5, 4);
         }
     }
 
@@ -149,7 +149,7 @@ public sealed partial class Scene
     (double X, double Y) Shape(GameSession session, GroveState st, in GroveUse use, double strength)
     {
         GroveArt own = GroveOf;
-        double x = use.X - groveLeft, y = use.Y - groveTop;
+        double x = use.X - placeLeft, y = use.Y - placeTop;
         switch (use.Spot)
         {
             case GroveSpot.Man:
@@ -158,7 +158,7 @@ public sealed partial class Scene
             case GroveSpot.Cup: return Round(own.Cup.Colour, own.Cup.OriginX, own.Cup.OriginY, BlushgrovePlan.Cup.X, BlushgrovePlan.Cup.Y, GrovePlaces.House.Y + 72.4);
             case GroveSpot.Bell:
                 double a = use.Index * 1.2566 - 1.5708, bx = GrovePlaces.Bells.X + 58 * Math.Cos(a) - 4, by = GrovePlaces.Bells.Y + 2 + 33 * Math.Sin(a);
-                bool still = groveNow - grove.Rung[use.Index] > 1.2;
+                bool still = placeNow - grove.Rung[use.Index] > 1.2;
                 (double kx, double ky) = Round(own.Bells[use.Index].Frames[0], own.Bells[use.Index].OriginX, own.Bells[use.Index].OriginY, bx, by, by, still ? 1 : 0);
                 return (kx + 4, ky);
             case GroveSpot.Chest: return Round(own.Chest[0].Colour, own.Chest[0].OriginX, own.Chest[0].OriginY, GrovePlaces.Bells.X, GrovePlaces.Bells.Y + 7, GrovePlaces.Bells.Y + 6);
@@ -167,7 +167,7 @@ public sealed partial class Scene
             case GroveSpot.Tree:
                 (int tx, int ty) = GrovePlaces.Tree;
                 Put(own.Blank, own.OldRim.Glow ?? own.OldRim.Colour, own.OldRim.OriginX, own.OldRim.OriginY, tx, ty, ty + 0.5, 1 - strength);
-                return (groveLeft + tx + 4, groveTop + ty - 46);
+                return (placeLeft + tx + 4, placeTop + ty - 46);
             case GroveSpot.Papers:
                 // The three that hang on that side.
                 double topY = double.MaxValue, midX = 0;
@@ -178,7 +178,7 @@ public sealed partial class Scene
                     (_, double top) = Round(own.Papers[kind].Colour, own.Papers[kind].OriginX, own.Papers[kind].OriginY, hx, hy + long_, GrovePlaces.Tree.Y + 1.2);
                     (topY, midX, many) = (Math.Min(topY, top), midX + hx, many + 1);
                 }
-                return (groveLeft + midX / Math.Max(1, many), topY);
+                return (placeLeft + midX / Math.Max(1, many), topY);
             case GroveSpot.Spring: return (use.X, use.Y - 8);
             default:
                 // A tile's own picture: a lantern, a pole, the altar, a tile of tea, the crock.
@@ -186,7 +186,7 @@ public sealed partial class Scene
                 ushort kind_ = session.World.GetTile(TileLayer.Object, wx, wy);
                 if (kind_ == Tiles.None) return (use.X, use.Y - use.High);
                 Picture of = art.Object(kind_, ObjectArt.ShapeAt(session.World, kind_, wx, wy));
-                return Round(of.Colour, of.OriginX, of.OriginY, (wx + 0.5) * World.TS - groveLeft, (wy + 1) * World.TS - groveTop, (wy + 1) * World.TS - groveTop - of.Back);
+                return Round(of.Colour, of.OriginX, of.OriginY, (wx + 0.5) * World.TS - placeLeft, (wy + 1) * World.TS - placeTop, (wy + 1) * World.TS - placeTop - of.Back);
         }
 
         (double, double) Round(PixelCanvas picture, int originX, int originY, double fx, double fy, double line, double much = 1)
@@ -194,7 +194,7 @@ public sealed partial class Scene
             Put(own.Blank, own.Rim(picture), originX + 1, originY + 1, fx, fy, line + 0.15, 1 - strength * much);
             int top = 0;
             while (top < picture.Height - 1 && Empty(picture, top)) top++;
-            return (groveLeft + fx - originX + picture.Width / 2.0, groveTop + fy - originY + top - 3);
+            return (placeLeft + fx - originX + picture.Width / 2.0, placeTop + fy - originY + top - 3);
         }
 
         static bool Empty(PixelCanvas picture, int row)

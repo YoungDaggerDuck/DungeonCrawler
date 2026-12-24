@@ -44,11 +44,11 @@ public sealed partial class Scene
     void AddLife(GameSession session, GroveState st)
     {
         GroveArt own = GroveOf;
-        int second = (int)groveNow;
+        int second = (int)placeNow;
 
         // The old man.
         (double mx, double my) = Blushgrove.ManAt(st);
-        (mx, my) = (mx - groveLeft, my - groveTop);
+        (mx, my) = (mx - placeLeft, my - placeTop);
         bool walks = Blushgrove.ManWalks(st);
         if (walks) (mx, my) = Aside(0, mx, my);
         else goers[0] = new Goer(mx, my, 0, 0, 0);
@@ -63,30 +63,30 @@ public sealed partial class Scene
         double lag = party && walks ? st.ManGone : 1e9;
         if (grove.New) (hazelGone, catGone) = party && !walks ? (HazelLong, CatLong) : (0, 0);
         double hazelWas = hazelGone, catWas = catGone;
-        if (lag > 70) hazelGone = Math.Clamp(hazelGone + (party ? 36 : -36) * grovePassed, 0, HazelLong);
-        if (lag > 104) catGone = Math.Clamp(catGone + (party ? 42 : -42) * grovePassed, 0, CatLong);
+        if (lag > 70) hazelGone = Math.Clamp(hazelGone + (party ? 36 : -36) * placePassed, 0, HazelLong);
+        if (lag > 104) catGone = Math.Clamp(catGone + (party ? 42 : -42) * placePassed, 0, CatLong);
         (double gx, double gy, _) = On(HazelWay, hazelGone);
         if (hazelGone != hazelWas) (gx, gy) = Aside(1, gx, gy);
-        double breath = groveNow % 3.4;
+        double breath = placeNow % 3.4;
         Put(own.Hazel, breath < 0.17 ? 1 : breath is > 1.2 and < 2.4 ? 2 : 0, gx, gy - (hazelGone != hazelWas ? Math.Round(Math.Abs(Math.Sin(hazelGone * 0.24)) * 1.6) : 0), hazelGone >= HazelLong ? gy + 6 : gy);
         (double kx, double ky, bool west) = On(CatWay, catGone);
         if (catGone != catWas)
         {
             (kx, ky) = Aside(2, kx, ky);
-            Picture cat = own.CatWalks[(int)(groveNow * 6) % 2];
+            Picture cat = own.CatWalks[(int)(placeNow * 6) % 2];
             // Drawn as it goes west.
             bool turned = west == (catGone < catWas);
             Put(turned ? own.Turned(cat.Colour) : cat.Colour, null, turned ? cat.Width - 1 - cat.OriginX : cat.OriginX, cat.OriginY, kx, ky, ky);
         }
-        else Put(own.CatSleeps[(int)(groveNow * 0.8) % 2], kx, ky, ky + 6);
+        else Put(own.CatSleeps[(int)(placeNow * 0.8) % 2], kx, ky, ky + 6);
 
         // The bathers, up to their chins; now and then a ring goes out from one.
         (int sx, int sy) = GrovePlaces.Spring;
         for (int k = 0; k < 5; k++)
         {
             (int dx, int dy, int which) = k switch { 0 => (-48, 6, 0), 1 => (34, 0, 1), 2 => (2, 27, 2), 3 => (62, -26, 0), _ => (24, 26, 3) };
-            Put(own.Capybaras[which], sx + dx, sy + dy + Math.Round(0.8 * Math.Sin(groveNow * 1.1 + k * 1.7)), sy + dy, id: k);
-            if (grovePassed > 0 && Math.Floor(groveNow * 0.33 + k * 0.3) != Math.Floor((groveNow - grovePassed) * 0.33 + k * 0.3)) Ripple(sx + dx + 2, sy + dy + 3, 1.6, which >= 2 ? 7 : 11);
+            Put(own.Capybaras[which], sx + dx, sy + dy + Math.Round(0.8 * Math.Sin(placeNow * 1.1 + k * 1.7)), sy + dy, id: k);
+            if (placePassed > 0 && Math.Floor(placeNow * 0.33 + k * 0.3) != Math.Floor((placeNow - placePassed) * 0.33 + k * 0.3)) Ripple(sx + dx + 2, sy + dy + 3, 1.6, which >= 2 ? 7 : 11);
         }
 
         AddFox(st);
@@ -104,9 +104,9 @@ public sealed partial class Scene
         if (l > 24) g = new Goer(x, y, 0, 0, 0);
         else if (l > 1e-6) (g.DX, g.DY) = (g.DX + (dx / l - g.DX) * 0.2, g.DY + (dy / l - g.DY) * 0.2);
         (g.X, g.Y) = (x, y);
-        double px = PlayerX - groveLeft - x, py = PlayerY - groveTop - y, along = px * g.DX + py * g.DY, across = py * g.DX - px * g.DY;
+        double px = PlayerX - placeLeft - x, py = PlayerY - placeTop - y, along = px * g.DX + py * g.DY, across = py * g.DX - px * g.DY;
         double room = Math.Max(0, 15 - Math.Abs(across)) * Smooth(1 - Math.Abs(along) / 27);
-        g.Off += ((across >= 0 ? -room : room) - g.Off) * Math.Min(1, grovePassed * 9);
+        g.Off += ((across >= 0 ? -room : room) - g.Off) * Math.Min(1, placePassed * 9);
         return (x - g.DY * g.Off, y + g.DX * g.Off);
     }
 
@@ -117,7 +117,7 @@ public sealed partial class Scene
     void Ripple(double x, double y, double how, double broad)
     {
         foreach (OpenWater water in Waters)
-            if (water.Ready && water.Wet(groveLeft + x, groveTop + y)) water.Surface!.Drop(groveNow, groveLeft + x, groveTop + y, how, broad);
+            if (water.Ready && water.Wet(placeLeft + x, placeTop + y)) water.Surface!.Drop(placeNow, placeLeft + x, placeTop + y, how, broad);
     }
 
     void AddFox(GroveState st)
@@ -126,23 +126,23 @@ public sealed partial class Scene
         // Where it set its feet: a light each, going out.
         for (int k = 0; k < prints.Length; k++)
         {
-            double age = groveNow - prints[k].At;
+            double age = placeNow - prints[k].At;
             if (age is < 0 or > 3.4 || prints[k].At == 0) continue;
-            Temple.Burning.Add(new TempleView.Laid(own.Print, groveLeft + prints[k].X, groveTop + prints[k].Y, Math.Clamp(age / 0.15, 0, 1) * Math.Clamp(1 - (age - 0.8) / 2.6, 0, 1)));
+            Temple.Burning.Add(new TempleView.Laid(own.Print, placeLeft + prints[k].X, placeTop + prints[k].Y, Math.Clamp(age / 0.15, 0, 1) * Math.Clamp(1 - (age - 0.8) / 2.6, 0, 1)));
         }
         if (st.Fox == 0) return;
         double form = st.Fox == 1 ? Smooth(st.FoxFor / Blushgrove.FoxForms) : 1, x = st.FoxX, y = st.FoxY + 4;
         if (st.Fox == 1 && form < 0.55)
         {
             // It gathers out of sparks of light.
-            for (int k = 0; k < 2; k++) Sparkle(groveLeft + x, groveTop + y - 6, 16, 16, FoxSparks, 0.7);
+            for (int k = 0; k < 2; k++) Sparkle(placeLeft + x, placeTop + y - 6, 16, 16, FoxSparks, 0.7);
         }
         else
         {
             bool goes = st.Fox == 2 && (st.FoxX != st.FoxToX || st.FoxY != st.FoxToY || st.FoxFor > 0);
             goes &= st.Fox == 2;
             Reel reel = goes ? own.FoxWalks : own.FoxSits;
-            int frame = goes ? (int)(groveNow * 12) % reel.Count : groveNow * 0.31 % 1 > 0.93 ? 5 : Swung(Math.Sin(groveNow * 1.6) * 2, 1);
+            int frame = goes ? (int)(placeNow * 12) % reel.Count : placeNow * 0.31 % 1 > 0.93 ? 5 : Swung(Math.Sin(placeNow * 1.6) * 2, 1);
             // Drawn as it looks east.
             PixelCanvas colour = reel.Frames[frame];
             PixelCanvas? shine = reel.Shine[frame];
@@ -151,7 +151,7 @@ public sealed partial class Scene
             Put(colour, shine ?? colour, origin, reel.OriginY, x, y, y + 1, 0.06);
             if (goes && Math.Abs(x - foxLastX) + Math.Abs(y - foxLastY) > 9)
             {
-                prints[nextPrint] = (x - 3, y - (nextPrint % 2 == 0 ? 0 : 3), groveNow);
+                prints[nextPrint] = (x - 3, y - (nextPrint % 2 == 0 ? 0 : 3), placeNow);
                 nextPrint = (nextPrint + 1) % prints.Length;
                 (foxLastX, foxLastY) = (x, y);
             }

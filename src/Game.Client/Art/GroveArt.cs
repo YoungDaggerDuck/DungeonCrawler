@@ -23,8 +23,8 @@ public sealed class GroveArt
     /// <summary>The shade each pad throws on the water beside it.</summary>
     public readonly PixelCanvas[] PadShades;
 
-    static Picture One(Drawing d) => new(d.Colour(), d.OriginX, d.OriginY, d.Shining());
-    static Picture[] All(Drawing[] all) => [.. all.Select(One)];
+    internal static Picture One(Drawing d) => new(d.Colour(), d.OriginX, d.OriginY, d.Shining());
+    internal static Picture[] All(Drawing[] all) => [.. all.Select(One)];
 
     // ---- the old cherry, in pieces a tile large, each lit where it is ----
 
@@ -153,7 +153,7 @@ public sealed class GroveArt
     }
 
     // The shade of a crown, so far across and so flat: a round of one tone whose edge wanders and is ragged as leaves are.
-    static PixelCanvas Canopy(int radius, double flat, Rgba tone, int seed)
+    internal static PixelCanvas Canopy(int radius, double flat, Rgba tone, int seed)
     {
         int halfWide = (int)(radius * 1.34), halfHigh = (int)(radius * flat * 1.34);
         var shade = new PixelCanvas(2 * halfWide, 2 * halfHigh);
@@ -167,7 +167,7 @@ public sealed class GroveArt
         return shade;
     }
 
-    static PixelCanvas Cut(PixelCanvas of, int left, int top)
+    internal static PixelCanvas Cut(PixelCanvas of, int left, int top)
     {
         var part = new PixelCanvas(Piece, Piece);
         for (int y = 0; y < Piece && top + y < of.Height; y++)
@@ -188,7 +188,7 @@ public sealed class GroveArt
     static bool On(PixelCanvas of, int x, int y) => (uint)x < (uint)of.Width && (uint)y < (uint)of.Height && of.GetPacked(x, y) != 0;
 
     // A cord between two poles, that sags.
-    static (PixelCanvas, int, int) Cord((int X0, int Y0, int X1, int Y1, int Sag, int Line, (int, int, int)[]) c)
+    internal static (PixelCanvas, int, int) Cord((int X0, int Y0, int X1, int Y1, int Sag, int Line, (int, int, int)[]) c)
     {
         int n = (int)Math.Sqrt((c.X1 - c.X0) * (c.X1 - c.X0) + (c.Y1 - c.Y0) * (c.Y1 - c.Y0)), x0 = Math.Min(c.X0, c.X1) - 1, y0 = Math.Min(c.Y0, c.Y1) - 1;
         var cord = new PixelCanvas(Math.Abs(c.X1 - c.X0) + 3, Math.Abs(c.Y1 - c.Y0) + c.Sag + 4);

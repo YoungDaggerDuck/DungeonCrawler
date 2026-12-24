@@ -351,6 +351,10 @@ public sealed class ArtLibrary
     public GroveArt Grove => grove ??= new GroveArt();
     GroveArt? grove;
 
+    /// <summary>What moves in Amberhollow and its tavern (TavernArt.cs): made when it is first asked for.</summary>
+    public TavernArt Tavern => tavern ??= new TavernArt();
+    TavernArt? tavern;
+
     public PixelCanvas WaterRing(int frame) => (strewn.TryGetValue(("water-ring", 0, frame), out Picture? p) ? p : Keep(("water-ring", 0, frame), Plain(WandArt.Ring(frame)))).Colour;
     public PixelCanvas Calf(int way, int moment) => (strewn.TryGetValue(("calf", (ushort)way, moment), out Picture? p) ? p : Keep(("calf", (ushort)way, moment), Plain(WandArt.Calf(way, moment)))).Colour;
 

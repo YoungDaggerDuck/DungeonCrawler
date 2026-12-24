@@ -474,7 +474,7 @@ public sealed partial class WorldRenderer : IDisposable
                 {
                     (double across, double lands, double height, bool shown) = ObjectArt.PetalAt(obj.X, obj.Y, p, clock);
                     if (!shown) continue;
-                    PixelCanvas petal = art.Petal(p);
+                    PixelCanvas petal = art.Petal(ObjectArt.ShedLook(obj.Kind, p));
                     double gx = (obj.X + 0.5) * TS + across, gy = (obj.Y + 1) * TS + lands;
                     standing.Add(new Standing
                     {
@@ -703,7 +703,7 @@ public sealed partial class WorldRenderer : IDisposable
                 PixelCanvas picture = art.Ray(length, width, RayColour);
                 int footX = view.TileX(x) + TS / 2 * s, footY = view.TileY(y) + TS / 2 * s;
                 double breath = (0.75 + 0.25 * (Noise.VNoise(clock * 0.3, Hash.Below(x, y, 0x5A7D, 1000), 0x5A7E) * 2 - 1)) * day;
-                if (Temple is { Dusk: > 0 } evening && Tiles.IsGroveGround(world.GetTile(TileLayer.Ground, x, y))) breath *= Math.Max(0, 1 - 1.4 * evening.Dusk); // none of an evening (decision 0137)
+                if (Temple is { Dusk: > 0 } evening && (Tiles.IsGroveGround(world.GetTile(TileLayer.Ground, x, y)) || Tiles.IsTavernGround(world.GetTile(TileLayer.Ground, x, y)))) breath *= Math.Max(0, 1 - 1.4 * evening.Dusk); // none of an evening (decision 0137)
                 if (breath <= 0.02) continue;
                 halos.Add(new Halo
                 {

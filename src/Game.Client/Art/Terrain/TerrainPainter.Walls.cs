@@ -54,9 +54,9 @@ public static partial class TerrainPainter
                     for (int v = 0; v < BlockHeight; v++) cell.Slice(v * into.Width, BlockWidth).Clear();
                     if (wall is Tiles.None or Unknown) continue;
                     bool faced = !around.IsWall(tx, ty + 1);
-                    if (wall == Tiles.GroveWall)
+                    if (wall == Tiles.GroveWall || Tiles.IsTavernWall(wall))
                     {
-                        PatchWall(world, tx, ty, cell, into.Width);
+                        PatchWall(world, wall, tx, ty, cell, into.Width);
                         continue;
                     }
                     if (TerrainLooks.Wall(wall).Built is { } built)

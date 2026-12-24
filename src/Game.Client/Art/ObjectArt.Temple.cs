@@ -19,7 +19,7 @@ public static partial class ObjectArt
     public const int ThicketDesigns = 3;
 
     /// <summary>True for a kind whose picture is chosen by its tile's state (ShapeAt).</summary>
-    public static bool ByState(ushort kind) => kind is Tiles.TempleStub or Tiles.MossThicket or Tiles.SunGlass or Tiles.WhaleSkull or Tiles.WhaleRib or Tiles.WhaleBone or Tiles.Waystone || OfGrove(kind);
+    public static bool ByState(ushort kind) => kind is Tiles.TempleStub or Tiles.MossThicket or Tiles.SunGlass or Tiles.WhaleSkull or Tiles.WhaleRib or Tiles.WhaleBone or Tiles.Waystone || OfGrove(kind) || OfTavern(kind);
 
     /// <summary>True for a kind of the temple's, whose pictures are here.</summary>
     static bool OfTemple(ushort kind) => kind is >= Tiles.TempleStub and <= Tiles.PotOfTorches && Tiles.Of(kind).Layer == TileLayer.Object;

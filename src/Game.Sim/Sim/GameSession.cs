@@ -70,6 +70,9 @@ public sealed class GameSession
     /// <summary>The Blushgrove: the old man, the lanterns and all there is to do there (decision 0137).</summary>
     public Blushgrove Blushgrove { get; }
 
+    /// <summary>The Sleepy Mole: who is there, what they do, and all one can do with them (decision 0141).</summary>
+    public Tavern Tavern { get; }
+
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
 
@@ -139,6 +142,7 @@ public sealed class GameSession
         Starwell = new Starwell(this);
         Keepers = new Keepers(this);
         Blushgrove = new Blushgrove(this);
+        Tavern = new Tavern(this);
         Giving = new Giving(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
@@ -171,6 +175,7 @@ public sealed class GameSession
         Starwell.Step(dt);   // the whale of a Starwell, if somebody is there
         Keepers.Step(dt);    // the rooms of the keepers' house, likewise
         Blushgrove.Step(input, dt); // and all that is done in the Blushgrove
+        Tavern.Step(input, dt); // and everybody at the Sleepy Mole
         Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
         Fires.Step(dt);
@@ -205,7 +210,7 @@ public sealed class GameSession
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is
     /// the same: the world and what is put away, the player and what they carry (a lifted stack too), the
-    /// creatures, the shots, the fires, the stone that is awake, the whale of a well, the Blushgrove, what is being given and the drops, the struck tiles, the numbers given out, the random source, time
+    /// creatures, the shots, the fires, the stone that is awake, the whale of a well, the Blushgrove, the tavern, what is being given and the drops, the struck tiles, the numbers given out, the random source, time
     /// still to pass, and the clock. Orders and intents are input and are not in it. Tests compare
     /// runs by it: played twice, or played straight through against saved, loaded and played on.
     /// </summary>
@@ -221,6 +226,7 @@ public sealed class GameSession
         h = Starwell.Mixed(h);
         h = Keepers.Mixed(h);
         h = Blushgrove.Mixed(h);
+        h = Tavern.Mixed(h);
         h = Giving.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
