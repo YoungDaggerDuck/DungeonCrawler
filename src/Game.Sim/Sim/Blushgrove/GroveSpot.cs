@@ -48,6 +48,3 @@ public enum GroveSpot : byte
     /// <summary>The cushion at the table under it: one sits down, and the day goes by, or the evening.</summary>
     Cushion,
 }
-
-/// <summary>One of them, as it can be used now: which, where its foot is in the world's art pixels, and how broad and how high it is seen, for a click on the thing itself.</summary>
-public readonly record struct GroveUse(GroveSpot Spot, int Index, double X, double Y, double Wide, double High);

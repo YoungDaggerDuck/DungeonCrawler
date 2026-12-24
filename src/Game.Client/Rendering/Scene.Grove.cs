@@ -87,6 +87,9 @@ public sealed partial class Scene
         _ => 1,
     };
 
+    /// <summary>How far from the player the view goes, in art pixels, so that what is worth looking at is seen: the old cherry, whole, as it wakes.</summary>
+    public (double X, double Y) Looks { get; private set; }
+
     // Lamps and windows light one after the other as it grows dark.
     double Glass(double from) => Math.Clamp((groveDusk - from * 0.86) / 0.10, 0, 1);
 
@@ -101,6 +104,7 @@ public sealed partial class Scene
         view.OnFloor.Clear();
         (view.Petals, view.Dusk, view.Hour) = (null, 0, null);
         if (grove.Of != session.World) grove = new GroveShow { Of = session.World };
+        Looks = (0, 0);
         AddGiven(session, clock);
         if (session.Blushgrove.State is not { } st) return;
         (groveLeft, groveTop) = (st.X * World.TS, st.Y * World.TS);
@@ -163,7 +167,7 @@ public sealed partial class Scene
         GroveArt own = GroveOf;
         (int x, int y) = GrovePlaces.Tree;
         if (Math.Abs(groveX - x) > 460 || Math.Abs(groveY - y) > 460) return;
-        double wake = Smooth(grove.Bloom), shine = (0.66 + 0.06 * Math.Sin(groveNow * 1.3)) * wake;
+        double wake = Smooth(grove.Bloom);
         // Whoever stands behind it is seen through its crown, there where they are.
         bool behind = groveY < y - 2 && groveY > y - own.OldFoot && Math.Abs(groveX - x) < own.OldWide / 2 + 8;
         // Its shade on the grass, broad, to the lower right of it.
@@ -173,7 +177,13 @@ public sealed partial class Scene
             GroveArt.Part part = own.Old[k];
             double middle = x + part.X + GroveArt.Piece / 2.0, mid = y + part.Y + GroveArt.Piece / 2.0;
             bool near = behind && (middle - groveX) * (middle - groveX) + (mid - groveY + 8) * (mid - groveY + 8) < 27 * 27;
-            Put(near ? part.Thinned : part.Colour, part.Glow, GroveArt.Piece / 2, GroveArt.Piece / 2, middle, mid, y, 1 - shine, k);
+            // The light goes up its trunk and out through its boughs, brightest where it has just come to.
+            double out_ = Math.Sqrt((middle - x) * (middle - x) + (mid - y + 40) * (mid - y + 40)) / 150, come = grove.Bloom * WakesIn - 0.3 - 1.25 * out_, shine = Smooth(come / 0.5) * (0.66 + 0.06 * Math.Sin(groveNow * 1.3) + 0.34 * (1 - Smooth((come - 0.4) / 0.9)));
+            Movers.Add(new Mover
+            {
+                Picture = near ? part.Thinned : part.Colour, Glow = shine > 0.02 ? part.Glow : null, Dims = 1 - shine, Broad = true, OriginX = GroveArt.Piece / 2, OriginY = GroveArt.Piece / 2,
+                X = groveLeft + middle, Y = groveTop + mid, Depth = groveTop + y, Order = 1, Id = k,
+            });
         }
         if (wake > 0) Lamp(x, y + 12, 9.5, 0.5 * wake * (0.35 + 0.65 * groveDusk), PinkLight);
 

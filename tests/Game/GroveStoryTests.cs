@@ -382,7 +382,7 @@ public static class GroveStoryTests
         play.Step(1.0 / 60);
         E(play, GroveSpot.Tree, "Now the old cherry answers.");
         Check.Equal(Tiles.OldCherryAwake, play.World.GetTile(TileLayer.Object, BlushgrovePlan.Old.X, BlushgrovePlan.Old.Y), "It is awake.");
-        Check.That(play.StepUntil(() => play.Session.Giving.Now is { Item: Items.CherryHeart }, 4), "It gives a heart.");
+        Check.That(play.StepUntil(() => play.Session.Giving.Now is { Item: Items.CherryHeart }, Blushgrove.HeartAfter + 1), "It gives a heart.");
         Take(play);
         Check.Equal((110.0, 110.0), (play.Player.MaxHealth, play.Player.Health), "One more for good, and all of them full.");
         Check.That(play.StepUntil(() => State(play).Man == GroveSeat.Table && !Blushgrove.ManWalks(State(play)), 60), "The old man comes to the table under it.");

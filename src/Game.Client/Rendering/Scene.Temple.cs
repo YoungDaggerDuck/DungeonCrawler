@@ -39,6 +39,7 @@ public sealed partial class Scene
         AttachPool(session);
         AttachHouse(session);
         AttachGrove(session);
+        AttachGiving(session);
     }
 
     void Shaking(double hard, double lasts)

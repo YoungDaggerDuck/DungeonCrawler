@@ -16,6 +16,9 @@ public struct Mover
     /// <summary>How much of its glow is not seen, from 0 for all of it: a lantern on its way to burning.</summary>
     public double Dims;
 
+    /// <summary>True for a part of something broad (the old cherry's crown): it is lit where each of its corners is, not where its foot is, so that no step shows between two parts.</summary>
+    public bool Broad;
+
     /// <summary>The pixel of the picture that sits on the mover's place: the middle of its feet.</summary>
     public int OriginX, OriginY;
 

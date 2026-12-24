@@ -7,15 +7,6 @@ using Game.Worlds;
 
 namespace Game.Sim;
 
-/// <summary>Something being given: what, from where in the world, in art pixels, and for how long it has been.</summary>
-public sealed class Given
-{
-    public required ushort Item { get; init; }
-    public required double FromX { get; init; }
-    public required double FromY { get; init; }
-    public double For { get; set; }
-}
-
 public sealed class Giving(GameSession session)
 {
     /// <summary>How long it takes to come to the hand, and until it is put on or away, in seconds.</summary>
@@ -60,6 +51,8 @@ public sealed class Giving(GameSession session)
         player.SafeFor = Math.Max(player.SafeFor, 0.2);
         if (now.For < Lasts) return;
         waiting.RemoveAt(0);
+        // They go on looking out at us, as they did while they held it up.
+        player.LookTo(0, 1);
         WornSet? before = player.Bag.WornSet;
         Put(now.Item);
         WornSet? whole = player.Bag.WornSet is { } set && set != before ? set : null;

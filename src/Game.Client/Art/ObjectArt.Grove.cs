@@ -7,9 +7,6 @@ using Game.Content;
 
 namespace Game.Art;
 
-/// <summary>A thing of the Blushgrove: its picture, how far north of its tile's south edge its base line is, and whether it throws a shadow (within the house the floor has the shade of all that stands there in it).</summary>
-public sealed record GroveThing(Drawing Drawing, int Back, bool Casts);
-
 public static partial class ObjectArt
 {
     static readonly int groveThings = GroveDrawings.Things.Length, groveBoulders = GroveDrawings.Boulders.Length, groveBushes = GroveDrawings.Bushes.Length, groveLanterns = GroveDrawings.Lanterns.Length / 2, groveTea = GroveDrawings.Tea.Length;

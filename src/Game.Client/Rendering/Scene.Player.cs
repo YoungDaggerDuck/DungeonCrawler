@@ -80,8 +80,9 @@ public sealed partial class Scene
         (Facing facing, bool mirrored) = FacingOf(player.Heading);
         FigureLook look = LookOf(player);
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
-        if (session.Blushgrove.Holds && player.Walking) (step, passing) = ((int)(session.Clock * 7) & 3, ((int)(session.Clock * 7) & 1) == 1);
-        if (session.Blushgrove.Holds && AddResting(session, look, step, passing)) return;
+        bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
+        if (rests && player.Walking) (step, passing) = ((int)(session.Clock * 7) & 3, ((int)(session.Clock * 7) & 1) == 1);
+        if (rests && AddResting(session, look, step, passing)) return;
         // Holding up what they were given, both arms up; carrying a flame, one.
         if (session.Giving.Now is { For: > Giving.Comes * 0.9 })
         {

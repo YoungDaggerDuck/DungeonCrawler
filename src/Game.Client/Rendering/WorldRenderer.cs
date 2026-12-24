@@ -70,6 +70,10 @@ public sealed partial class WorldRenderer : IDisposable
 
         // How strongly its glow shows, where it is less than whole (a lamp whose light is being drunk).
         public double Dims;
+
+        // A part of something broad has the light at each of its corners (Mover.Broad); Light is its north-west's.
+        public bool Broad;
+        public Rgba NorthEast, SouthWest, SouthEast;
     }
 
     // A halo to draw this frame: its picture, where its middle goes on screen, and how strong it is.
@@ -484,13 +488,19 @@ public sealed partial class WorldRenderer : IDisposable
         ordered.Sort(static (a, b) => a.Order != b.Order ? a.Order.CompareTo(b.Order) : a.Id.CompareTo(b.Id));
         foreach (Mover mover in ordered)
         {
-            standing.Add(new Standing
+            var part = new Standing
             {
                 Picture = mover.Picture, Glow = mover.Glow, Sw = mover.Picture.Width, Sh = mover.Picture.Height,
                 Dx = view.MoverX(mover.X) - mover.OriginX * s, Dy = view.MoverY(mover.Y - mover.H) - mover.OriginY * s,
                 BaseY = mover.Depth != 0 ? Math.Min(mover.Depth, south) : mover.Y,
                 Light = Lit ? light.FloorAt(mover.X / TS, mover.Y / TS) : Rgba.White, Dims = mover.Dims,
-            });
+            };
+            if (mover.Broad && Lit)
+            {
+                double x0 = (mover.X - mover.OriginX) / TS, y0 = (mover.Y - mover.OriginY) / TS, x1 = x0 + mover.Picture.Width / (double)TS, y1 = y0 + mover.Picture.Height / (double)TS;
+                (part.Broad, part.Light, part.NorthEast, part.SouthWest, part.SouthEast) = (true, light.FloorAt(x0, y0), light.FloorAt(x1, y0), light.FloorAt(x0, y1), light.FloorAt(x1, y1));
+            }
+            standing.Add(part);
         }
 
         if (Shuffle is { } shuffle)
@@ -507,9 +517,10 @@ public sealed partial class WorldRenderer : IDisposable
         {
             renderer.Z = (south - item.BaseY) / span;
             renderer.Tint = item.Light;
+            renderer.Corners = item.Broad ? (item.Light, item.NorthEast, item.SouthWest, item.SouthEast) : null;
             renderer.DrawImage(item.Picture, item.Dx, item.Dy, item.Sw * s, item.Sh * s);
         }
-        renderer.Tint = Rgba.White;
+        (renderer.Tint, renderer.Corners) = (Rgba.White, null);
         StandingDrawn = standing.Count;
 
         if (Lit)

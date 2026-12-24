@@ -32,6 +32,6 @@ for scene in "$folder"/*/; do
     n=$((n + 1))
 done
 last=$((n - 1)) ends=$(awk "BEGIN { printf \"%.4f\", $at - 1.6 }")
-graph+="[v$last]fade=t=out:st=$ends:d=1.6[v];[a$last]afade=t=out:st=$ends:d=1.6[a]"
+graph+="[v$last]fade=t=out:st=$ends:d=1.6[v];[a$last]afade=t=out:st=$ends:d=1.6,volume=1.5[a]"
 ffmpeg -loglevel error -y "${inputs[@]}" -filter_complex "$graph" -map "[v]" -map "[a]" "${code[@]}" -c:a aac -b:a 160k "$out"
 echo "$out, $n scenes, $at s"

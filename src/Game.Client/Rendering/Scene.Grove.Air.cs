@@ -99,6 +99,43 @@ public sealed partial class Scene
 
         if (dusk > 0.35) Fireflies(session.World, Smooth((dusk - 0.35) / 0.5));
         if (grove.Bloom > 0) Awakened(Smooth(grove.Bloom));
+        if (st.WakesFor is >= 0 and < 12) Wakes(st);
+    }
+
+    // The old cherry as it wakes: light runs up its trunk; a wind goes out from its foot, and light with it; and then it lets fall of its blossom, a great deal, turning as it comes down.
+    void Wakes(GroveState st)
+    {
+        GroveArt own = GroveOf;
+        (int x, int y) = GrovePlaces.Tree;
+        double w = st.WakesFor;
+        // Whoever woke it looks up at all of it, and then the view comes back to them.
+        double up = Smooth(w / 1.1) * (1 - Smooth((w - 3.2) / 1.0));
+        Looks = (Math.Clamp(x - groveX, -90, 90) * up, Math.Clamp(y - 92 - groveY, -84, 84) * up);
+        double broad = w / 1.7;
+        if (broad < 1) Lamp(x, y + 8, 3 + 20 * broad, 0.95 * (1 - broad), PinkLight);
+        for (int k = 0; k < 70; k++)
+        {
+            double v = (w - 0.017 * k) / 0.8;
+            if (v is <= 0 or >= 1) continue;
+            Spark(groveLeft + x + (26 * (Own(k, 1, 41) - 0.5) + 14 * v) * (1 - 0.5 * v), groveTop + y + 6 - 104 * v, PetalLights[k % 3], Math.Sin(Math.PI * v));
+        }
+        for (int k = 0; k < 64; k++)
+        {
+            double v = (w - 0.25 - 0.3 * Own(k, 1, 42)) / (1.2 + 0.5 * Own(k, 2, 42));
+            if (v is <= 0 or >= 1) continue;
+            double a = 6.2832 * (k + Own(k, 3, 42)) / 64, r = 22 + (120 + 60 * Own(k, 4, 42)) * (1 - (1 - v) * (1 - v)), px = x + r * Math.Cos(a), py = y + 6 + 0.66 * r * Math.Sin(a);
+            PixelCanvas flake = own.Blooms[k % 2, (int)(v * 14 + k) % 4];
+            Movers.Add(new Mover { Picture = flake, Glow = flake, Dims = 0.4, X = groveLeft + px, Y = groveTop + py, H = 2 + 12 * Math.Sin(Math.PI * v) * Own(k, 5, 42), Depth = groveTop + py + 0.5, Order = 1, Id = 300 + k });
+        }
+        for (int k = 0; k < 210; k++)
+        {
+            double from = 0.5 + 6.2 * Math.Pow(Own(k, 1, 43), 1.4), takes = 2.6 + 2.0 * Own(k, 2, 43), v = (w - from) / takes;
+            if (v is <= 0 or >= 1) continue;
+            double z = 66 + 92 * Own(k, 3, 43), px = x + 106 * (Own(k, 4, 43) * 2 - 1) * (1 - 0.35 * Math.Abs(z - 100) / 60) + 26 * v + 8 * Math.Sin(v * 8 + k), py = y - 30 + 96 * Own(k, 5, 43) + 3 * Math.Sin(v * 6 + 2 * k);
+            int turn = (int)(v * 20 + k) % 4;
+            PixelCanvas flake = k % 3 == 0 ? own.Flakes[1 + k % 4, turn] : own.Blooms[k & 1, turn];
+            Movers.Add(new Mover { Picture = flake, Glow = flake, Dims = 0.3, X = groveLeft + px, Y = groveTop + py, H = z * (1 - v), Depth = groveTop + py + 0.5, Order = 1, Id = 400 + k });
+        }
     }
 
     static readonly Rgba SunRay = new(255, 226, 158);

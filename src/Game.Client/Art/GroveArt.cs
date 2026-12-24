@@ -42,6 +42,10 @@ public sealed class GroveArt
     /// <summary>A petal in the air, by its tone and its turn: flat, on its edge, aslant, curled.</summary>
     public readonly PixelCanvas[,] Flakes = new PixelCanvas[5, 4];
 
+    /// <summary>A whole petal, twice as large, as the old cherry sheds them on waking: by its tone (two) and its turn.</summary>
+    public readonly PixelCanvas[,] Blooms = new PixelCanvas[2, 4];
+    static readonly string[][] bloomRows = [[".aa.", "aaab", ".bb."], ["aa.", "aab", ".bb"], [".a", "ab", "b."], ["aab", ".bb"]];
+
     /// <summary>A round of steam with a loose edge, by its size and its look.</summary>
     public static readonly int[] PuffSizes = [3, 5, 7, 9, 12, 15, 19, 23];
     public readonly PixelCanvas[,] Puffs = new PixelCanvas[PuffSizes.Length, 3];
@@ -89,6 +93,17 @@ public sealed class GroveArt
                 Rgba c = Rendering.PetalCover.Tones[tone];
                 foreach ((int x, int y, double light) in turns[turn]) flake.SetPixel(x, y, new Rgba((byte)(c.R * light), (byte)(c.G * light), (byte)(c.B * light)));
                 Flakes[tone, turn] = flake;
+            }
+
+        for (int tone = 0; tone < 2; tone++)
+            for (int turn = 0; turn < 4; turn++)
+            {
+                string[] rows = bloomRows[turn];
+                var bloom = new PixelCanvas(rows[0].Length, rows.Length);
+                for (int y = 0; y < rows.Length; y++)
+                    for (int x = 0; x < rows[y].Length; x++)
+                        if (rows[y][x] != '.') bloom.SetPixel(x, y, Rendering.PetalCover.Tones[(rows[y][x] == 'a' ? 4 : 2) - tone]);
+                Blooms[tone, turn] = bloom;
             }
 
         for (int size = 0; size < PuffSizes.Length; size++)

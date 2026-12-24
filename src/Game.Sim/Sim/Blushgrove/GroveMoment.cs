@@ -23,6 +23,3 @@ public enum GroveMoment : byte
     LanternLit, CordLit, PapersLit, AltarLit,
     FoxComes, FoxGives, TreeWakes, EveningFalls, DayComes, SitsDown, GetsUp,
 }
-
-/// <summary>What the old man thinks of.</summary>
-public enum GroveThought : byte { Leaf, Heart, Hat, Koi, Bell, Flame, Lantern }

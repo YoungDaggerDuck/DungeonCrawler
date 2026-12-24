@@ -474,6 +474,21 @@ it is kept. A test plays the whole loop through the window's frame, from a new g
 clicking.
 Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `src/Game.Client/Ui/Interface.Crafting.cs`, `tests/Game/CraftingTests.cs`, `FirstCraftTests.cs`.
 
+### What is given is a moment, and what is worn is numbers and a picture
+
+Whoever gives something says only what and from where (`Giving.Give`); that it is held up, put on, put away or taken in is one path for everything. What an item does while it is worn is numbers on its line, summed by the bag each tick, so nothing asks which hat it is. The figure is put together from parts, and what is worn is a part.
+Shown by: `src/Game.Sim/Sim/Giving.cs`, `src/Game.Sim/Content/Items.cs`, `WornSets.cs`, `src/Game.Client/Art/FigurePart.cs`, `FigureLook.cs`, `src/Game.Client/Ui/GiftCards.cs`, `tests/Game/WornTests.cs`, decision 0138.
+
+### A thing cut into parts is lit at its corners
+
+What is too broad to be lit by one light is cut into parts, each a mover, and a part takes the light at its four corners (`Mover.Broad`, `Renderer2D.Corners`), which it shares with the parts beside it: so no step shows. Only the parts before a figure behind it thin out.
+Shown by: `src/Game.Client/Rendering/Scene.Grove.cs` (`AddOldCherry`), `tests/Engine/RendererTests.cs`, decision 0137.
+
+### A long story is filmed in scenes
+
+One test plays a whole story in the window with keys alone and checks each step as a player would see it (what the key would use, what is given). `Film.Scene` begins a scene in a folder of its own, `Cut` ends it, and what lies between is played but not kept.
+Shown by: `tests/Support/Film.cs`, `tests/Game/GroveFilmTests.cs`, `tools/film.sh`.
+
 ### What lies flat is painted with the ground
 
 An object that lies on the floor and blocks nothing (`TileKind.Flat`: loose stones, chips, lily pads, sherds) is painted into the
@@ -644,6 +659,12 @@ Shown by: `src/Game.Sim/Content/TemplePlan.cs`, `Structures.Temple.cs`, `tests/G
 **A place where something happens** is a stamp, a system of its own and a view of its own: the plan in `Game.Content`, what goes on in `Sim/<Place>/` (what is done for good written in tiles, what is under way in a small state that is
 saved and hashed), its save in `Saves/<Place>Json.cs`, its pictures in `Rendering/<Place>/` with a `Scene.<Place>.cs` that lists what moves and shines each frame, and its sounds in `Audio/SoundLibrary.<Place>.cs`.
 Shown by: `src/Game.Sim/Sim/Keepers/`, `src/Game.Sim/Sim/Starwell/`, `src/Game.Client/Rendering/Keepers/`, `tests/Game/WonderTests.cs`, decisions 0125 and 0126.
+
+**A place with much to do in it** has one list of what can be used: where each thing's foot is, how large it is seen, from how far off it may be used, and only while it can be. The key and the click both ask that list, one for the nearest and one for the thing under the pointer, and the client lights what the key would use. So a new
+thing is written once, and what is lit is what answers. Shown by: `src/Game.Sim/Sim/Blushgrove/Blushgrove.Uses.cs`, `src/Game.Client/Rendering/Scene.Grove.Use.cs`, `tests/Game/GroveStoryTests.cs`, decision 0137.
+
+**A place where nearly every tile is a picture of its own** is laid by a list, not by letters: letters say its ground, and `StructureKind.Sets` says of each kind of thing where it lies and in which state. One broader than a plot lies over several (`PlotsAcross`), each plot laying its own part. Shown by: `src/Game.Sim/Content/BlushgrovePlan.cs`,
+`Structures.Blushgrove.cs`, decision 0137.
 
 **A place that is only there to be found** is a stamp and its pictures, and what moves in it is the client's: the mock-up's script writes its map (`Content/<Place>Plan.cs`) and its drawings (`Art/<Place>Drawings.g.cs`), `Structures.<Place>.cs`
 says what the letters mean, and `Scene.<Place>.cs` adds what lives there. A thing over many tiles is cut into pieces, a state to each (`StructureKind.Marks`). Shown by: the hidden beach and the forest path, decisions 0130 and 0131.

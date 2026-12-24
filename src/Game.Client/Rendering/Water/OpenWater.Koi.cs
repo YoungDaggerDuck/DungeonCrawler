@@ -65,10 +65,10 @@ public sealed partial class OpenWater
             if (Called is { } crumbs && k < 11)
             {
                 // Round the crumbs, each at a place of its own, and looking in.
-                double a = k * 0.70 + 0.35 * Math.Sin(t * 0.8 + k), r = 13 + 5 * (k % 3);
+                double a = 2 * Math.PI * k / Math.Min(11, carp.Length) + 0.16 * Math.Sin(t * 0.8 + k), r = 17 + 7 * (k % 2);
                 (toX, toY, fast) = (crumbs.X + r * Math.Cos(a), crumbs.Y + 0.66 * r * Math.Sin(a), 46 - 2.2 * k);
                 eats = Math.Abs(toX - c.X) + Math.Abs(toY - c.Y) < 7;
-                if (eats) (toX, toY, fast) = (crumbs.X, crumbs.Y, 2);
+                if (eats) (toX, toY, fast) = (crumbs.X, crumbs.Y, Math.Abs(crumbs.X - c.X) + Math.Abs(crumbs.Y - c.Y) > r - 2 ? 2 : -1);
             }
             double dx = toX - c.X, dy = toY - c.Y, far = Math.Sqrt(dx * dx + dy * dy);
             if (!eats && far < 12 && WellOut() is { } next) (c.ToX, c.ToY) = (next.X, next.Y);

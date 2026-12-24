@@ -17,7 +17,13 @@ What each change added, newest first. Kept up to date with each change.
 - A camp at two oases in three (decision 0129): a tent, a fire, a chest, pots, and a landing over the water with two torches.
 - The hidden beach (decision 0130): waves that run up the sand, an old whale whose ribs one walks between, a crab, and small turtles that make for the water. `/go beach`.
 - The forest path (decision 0131): a trodden way through a small wood, a brook on stepping stones, trees in deep green and gold, two waystones that light as one comes by. `/go forest`.
-- Two in every world of each great place. Generation 141.
+- The Blushgrove (decision 0137), one to a world: a great clearing under cherries round the oldest of them, an old man's tea house one walks into, a pond of koi with a bridge, a hot spring, rows of tea, a fox's shrine, bells that ring. All
+  of it is done by E or a click on the thing itself: bring him leaves, feed the koi, sit in the spring, ring the bells' tune, let the day go by on a cushion, carry a flame from his fire from lantern to lantern through its own evening, follow the fox of light, and wake the old cherry. `/go blushgrove`. It has a
+  song of its own.
+- Things that are given (decision 0138): held up in light, with a card that says what they do. The Blossom set of hat, robe and sandals, which gives hearts back when all of it is worn; a koi's pearl that draws what lies about; a flask of tea; and an eleventh heart, for good. The numbers are proposed.
+- What is worn is seen on the explorer, every piece from every side (decision 0138).
+- The small groves of cherries are called Petalwood now. `/go` finds what there is one or two of in the world wherever it is.
+- Two in every world of each great place, but one Blushgrove. Generation 143.
 - Glow comes back faster: 1.25 a second.
 
 ### Milestone 19: the temple of the waking stone

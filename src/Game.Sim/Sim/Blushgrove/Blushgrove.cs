@@ -34,8 +34,8 @@ public sealed partial class Blushgrove(GameSession session)
     /// <summary>The lantern on the island in the pond, which only the lights on the water come to; and the one whose flame runs on to the cords by the spring.</summary>
     public const int IsleLantern = 15, SpringLantern = 11;
 
-    /// <summary>How long after it was woken the old cherry gives its heart, and all have come to the table.</summary>
-    public const double HeartAfter = 1.4, PartyAfter = 5;
+    /// <summary>How long after it was woken the old cherry gives its heart, while whoever woke it stands and looks up at it; and when all set out for the table.</summary>
+    public const double HeartAfter = 4.2, PartyAfter = 8;
 
     readonly GameSession s = session;
 
@@ -48,8 +48,8 @@ public sealed partial class Blushgrove(GameSession session)
     /// <summary>What E would use from where the player stands: worked out each tick, for the client to show.</summary>
     public GroveUse Chosen { get; private set; }
 
-    /// <summary>True while the player sits there, in the spring or at the table, and goes nowhere.</summary>
-    public bool Holds => State is { Sits: > 0 } && Here;
+    /// <summary>True while the player goes nowhere: they sit there, in the spring or at the table, or look on as the old cherry wakes.</summary>
+    public bool Holds => State is { Sits: > 0 } or { WakesFor: >= 0 and < HeartAfter } && Here;
 
     /// <summary>True while they carry a flame.</summary>
     public bool Flame => State is { Flame: true } && Here;
@@ -123,7 +123,7 @@ public sealed partial class Blushgrove(GameSession session)
         Fox(st, dt);
         Tree(st, dt);
         Breathe(st, dt);
-        if (s.Giving.Now != null) return;
+        if (s.Giving.Now != null || st.WakesFor is >= 0 and < HeartAfter) return;
         Chosen = Nearest(st);
         if (input.InteractPressed && Chosen.Spot != GroveSpot.None) Use(Chosen);
     }

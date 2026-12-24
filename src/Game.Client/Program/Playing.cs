@@ -217,7 +217,7 @@ public sealed class Playing
         Birds.AddTo(Scene.Movers);
         Leaves.Frame(Session.Clock + Ticker.Between * GameSession.Tick, Birds.Trees, Birds.TookOff);
         Leaves.AddTo(Scene.Movers);
-        Camera.Follow(Scene.PlayerX, Scene.PlayerY, frameSeconds);
+        Camera.Follow(Scene.PlayerX + Scene.Looks.X, Scene.PlayerY + Scene.Looks.Y, frameSeconds);
         (Camera.ShakeX, Camera.ShakeY) = Scene.Shake;
         // The player is drawn in the middle of what the open windows leave of the world (Layout.Free), eased there
         // and back; but on any frame the easing would leave them under a part of the interface (a window just

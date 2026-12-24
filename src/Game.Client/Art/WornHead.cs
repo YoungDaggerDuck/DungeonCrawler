@@ -5,9 +5,3 @@ namespace Game.Art;
 
 /// <summary>A head with something on it, from its front, its side and its back.</summary>
 sealed record WornHead(int X, int Y, string[] Front, string[] Side, string[] Back, string Tones);
-
-/// <summary>A body with something on it, from its front, its side and its back, where each lies; its arm from the shoulder down, and the colours of that.</summary>
-sealed record WornBody((int X, int Y)[] At, string[] Front, string[] Side, string[] Back, string[] Arm, string Tones, string Sleeve);
-
-/// <summary>What is on the legs: other colours for them.</summary>
-sealed record WornLegs(string Tones);

@@ -1,5 +1,5 @@
-// What is seen as somebody does something in the Blushgrove (Scene.Grove.cs is the hub): a line of light round what E would use and the key over it; what the old man thinks of, in a bubble over his head; crumbs, tea leaves and a cup that go from hand to hand; a koi that leaps; sparks where
-// something was lit. And, wherever one is, what is given to them (decision 0138): it comes to over their head and hangs there in light while they hold up both arms to it; and petals that whirl up round whoever has just put on the last of a set, and spring up in their steps from then on.
+// What is seen as somebody does something in the Blushgrove (Scene.Grove.cs is the hub): a line of light round what E would use and the key over it; what the old man thinks of, in a bubble over his head; crumbs, tea leaves and a cup that go from hand to hand; a koi that
+// leaps; sparks where something was lit.
 
 using Engine;
 using Engine.Graphics;
@@ -16,12 +16,11 @@ public sealed partial class Scene
 
     // What the old man thinks of and since when; when crumbs were thrown, and which have fallen in; when a koi leapt; when leaves, or a cup, went from one to the other, and from where to where; when a set was made whole; and what E would use, and since when.
     GroveThought thought;
-    double thinksSince = -99, crumbsSince = -99, leapsSince = -99, passesSince = -99, wholeSince = -99, chosenSince, giftAt;
+    double thinksSince = -99, crumbsSince = -99, leapsSince = -99, passesSince = -99, chosenSince;
     int crumbsIn, passes;
     (double X, double Y) passesFrom, passesTo, crumbsFrom;
     bool passesToHand;
     GroveUse chosenLast;
-    double stepsAt;
 
     // What was last used, and when: the key stays away from it for a moment, so as not to be in the way of what comes of it.
     GroveUse usedLast;
@@ -68,17 +67,11 @@ public sealed partial class Scene
                     break;
                 case GroveMoment.FoxGives: for (int k = 0; k < 24; k++) Sparkle(x, y - 6, 12, 12, FoxSparks, 1.1); break;
                 case GroveMoment.TreeWakes:
-                    Shaking(1, 0.8);
-                    for (int k = 0; k < 90; k++) Sparkle(x, y - 6, 74, 10, PetalLights, 2.4);
+                    Shaking(1, 0.9);
+                    for (int k = 0; k < 40; k++) Sparkle(x, y - 6, 60, 10, PetalLights, 2.0);
                     break;
             }
         };
-        session.Giving.Took += (item, set) =>
-        {
-            if (set is { Petals: true }) wholeSince = session.Clock;
-            if (Items.Of(item).Hearts > 0) for (int k = 0; k < 30; k++) Sparkle(PlayerX, PlayerY - 8, 10, 16, HeartReds, 1.2);
-        };
-
         void Lit(double x, double y)
         {
             for (int k = 0; k < 9; k++) Sparkle(x, y, 5, 5, Embers, 0.7);
@@ -96,6 +89,7 @@ public sealed partial class Scene
         GroveUse use = session.Blushgrove.Chosen;
         if (use.Spot != chosenLast.Spot || use.Index != chosenLast.Index) (chosenLast, chosenSince) = (use, t);
         if (use.Spot == usedLast.Spot && use.Index == usedLast.Index && t - usedSince is >= 0 and < KeyWaits) chosenSince = t;
+        else if (st.WakesFor is >= 0 and < Blushgrove.HeartAfter + 6) chosenSince = t;
         else if (use.Spot != GroveSpot.None && session.Giving.Now == null)
         {
             double shown = Math.Clamp((t - chosenSince) / 0.14, 0, 1);
@@ -209,56 +203,5 @@ public sealed partial class Scene
                 if (picture.GetPacked(i, row) != 0) return false;
             return true;
         }
-    }
-
-    // ---- what is given, wherever one is ----
-
-    void AddGiven(GameSession session, double clock)
-    {
-        Player player = session.Player;
-        if (session.Giving.Now is { } given && player.Alive)
-        {
-            GroveArt own = GroveOf;
-            double v = given.For, k = Smooth(v / 0.5), toX = PlayerX, toY = PlayerY + player.Body.HalfH - 29;
-            double x = given.FromX + (toX - given.FromX) * k, y = given.FromY + (toY - given.FromY) * k - 13 * Math.Sin(Math.PI * k), down = Math.Clamp((v - Giving.Lasts + 0.25) / 0.25, 0, 1);
-            y += 14 * down + (v > 0.5 && down <= 0 ? Math.Round(0.9 * Math.Sin(v * 5)) : 0);
-            double light = Math.Clamp((v - 0.35) / 0.2, 0, 1) * (1 - down);
-            if (light > 0)
-            {
-                PixelCanvas behind = own.Radiance[(int)(clock * 10) % GroveArt.Turns];
-                Marks.Add(new Mark { Picture = behind, X = Math.Round(toX) - behind.Width / 2, Y = Math.Round(toY - 8) - behind.Height / 2, Strength = 0.62 * light });
-            }
-            PixelCanvas item = art.Item(given.Item);
-            Marks.Add(new Mark { Picture = item, X = Math.Round(x) - item.Width / 2, Y = Math.Round(y) - item.Height, Strength = Math.Min(1, v / 0.12) * (1 - 0.8 * down) });
-            Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = 3.4, Colour = LampLight, Strength = 0.5 * light });
-            giftAt = clock;
-        }
-
-        // Petals that rise in two strands round whoever has just made a set whole.
-        double whirls = clock - wholeSince;
-        if (whirls is > 0 and < 1.7)
-        {
-            GroveArt own = GroveOf;
-            for (int k = 0; k < 44; k++)
-            {
-                double q = whirls - 0.014 * k;
-                if (q is <= 0 or >= 1) continue;
-                double a = Math.PI * (k % 2) + 2 * Math.PI * (0.050 * k + 1.15 * q), r = 10 + 7 * Math.Sin(Math.PI * q) + 4 * (Own(k, 3, 72) - 0.5), foot = PlayerY + player.Body.HalfH + 5 * Math.Sin(a);
-                PixelCanvas flake = own.Flakes[1 + k % 3, k % 4];
-                Movers.Add(new Mover { Picture = flake, Glow = flake, Dims = 0.35, X = PlayerX + r * Math.Cos(a), Y = foot, H = 34 * q - 5 * (Own(k, 4, 72) - 0.5), Depth = foot + 0.3, Order = 5, Id = 900 + k });
-            }
-        }
-
-        // And petals in the steps of whoever wears it: one or two spring up at each few pixels of the way, and drift off.
-        if (player.Alive && player.Walking && player.Bag.WornSet is { Petals: true } && clock > stepsAt)
-        {
-            stepsAt = clock + 0.085;
-            Temple.Dust.Add(new Dust.Speck
-            {
-                X = PlayerX + poolChance.Between(-4.5, 4.5), Y = PlayerY + player.Body.HalfH - 1, H = 1, VX = poolChance.Between(-6.0, 6.0) - player.Body.VX * 0.10, VY = poolChance.Between(-3.0, 3.0), VH = poolChance.Between(10.0, 19.0), Weight = 13, Lasts = poolChance.Between(1.0, 1.7),
-                Colour = PetalCover.Tones[1 + poolChance.Below(4)], Size = poolChance.Below(3) == 0 ? 2 : 1,
-            });
-        }
-        else if (stepsAt > clock + 1) stepsAt = clock;
     }
 }

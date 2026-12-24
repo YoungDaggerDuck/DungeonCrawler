@@ -138,3 +138,14 @@ Built in the game it needs, besides what the table of the third round says: worn
 - **Where the brook begins** (`waterfall.py`): water comes out of the dark on top of the rock in a channel one looks down into, goes over the edge between great stones, falls the height of the wall in strands, parted by a stone, and breaks white at the foot. A loop of sixteen frames, twelve a second.
 
 Pictures: `docs/shots/m20/blushgrove-torch.png`, `blushgrove-source.png`. Film of the four scenes that changed: `blushgrove_film.py out scene source` (and `evening`, `lanterns`, `shrine`).
+
+**In the game, 24 December** (decisions 0137 and 0138; generation 143): all of the sixth round, thing for thing, and what it needed.
+
+- *The place*: `export_grove.py` writes its map, its ground and its pictures out of the mock-up; laid over two plots, one to a world. 2,000 of its 2,012 open tiles can be walked to from its gate.
+- *What one does*: `Sim/Blushgrove`; E or a click, one list of what can be used behind both.
+- *What it gives*: `Sim/Giving`, held up in light, a card each; a set, a trinket, a drink, an eleventh heart. Worn things are seen on the explorer from every side, the old ones too.
+- *Its evening*, its waters with koi that come for crumbs and lights that float, its petals, its sounds and its song.
+- *New since the mock-up*: the old cherry is seen whole as it wakes, light runs up its trunk and out through its boughs, and it sheds its blossom; the old man, his guest and the cat walk round whoever stands in their way; crickets of an evening; rabbits, a fawn, birds and butterflies live there.
+- *Played through* in the real window by keys alone, a film in fifteen scenes (`GroveFilmTests`).
+
+Open, the owner's: the numbers; whether Hazel stays; whether the game's other bushes are drawn round like these. Not yet: how one comes to know there is such a place (petals on the wind, perhaps, the nearer the more).
