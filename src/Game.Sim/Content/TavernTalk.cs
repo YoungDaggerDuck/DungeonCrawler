@@ -8,6 +8,9 @@ public static partial class TavernTalk
     static TavernExchange Any(params string[] lines) => new(Folk.None, Folk.None, lines);
     static TavernExchange From(Folk a, params string[] lines) => new(a, Folk.None, lines);
 
+    /// <summary>A line without the sign before it of how it is said (TavernExchange).</summary>
+    public static string Plain(string says) => says.Length > 0 && says[0] is '~' or '*' or '!' ? says[1..] : says;
+
     /// <summary>How long a line stays up, in seconds: as long as it takes to read, and a moment.</summary>
     public static double Lasts(string line) => 1.35 + line.Length * 0.052;
 }

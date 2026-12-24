@@ -45,13 +45,14 @@ public sealed partial class Tavern
         return hours < UpAt(st, who, day) && hours >= ToBedAt(st, who, day - 1) || hours >= ToBedAt(st, who, day);
     }
 
-    /// <summary>True while somebody ought to be there: the house always, a neighbour on the evenings that are theirs, a traveller while they have a bed and are not out for the day.</summary>
-    public bool Due(TavernState st, Folk who, double hours)
+    /// <summary>True while somebody ought to be there, unless they walk with the player: the house always, a neighbour on the evenings that are theirs, a traveller while they have a bed and are not out for the day.</summary>
+    public bool Due(TavernState st, Folk who, double hours) => !Walks(who) && Home(st, who, hours);
+
+    // The same, whether or not they walk with the player.
+    bool Home(TavernState st, Folk who, double hours)
     {
         FolkKind kind = Folks.Of(who);
         int day = (int)Math.Floor(hours / 24);
-        // Whoever walks with the player is not at home.
-        if (Walks(who)) return false;
         switch (kind.Sort)
         {
             case FolkSort.House: return true;
@@ -119,11 +120,12 @@ public sealed partial class Tavern
     {
         int n = 0;
         Folk who = Folk.None;
+        bool trades = st.Stays.Exists(static stay => Sells(stay.Who));
         foreach (FolkKind kind in Folks.All)
         {
             if (kind.Sort != FolkSort.Traveller || kind.With != Folk.None && (kind.With < kind.Who || !Double(bed)) || Bed(st, kind.Who) is { } had && hours < had.Until + AwayAtLeast * 24) continue;
-            // Two who travel together take a bed for two whenever there is one.
-            int much = kind.With != Folk.None ? 6 : 1;
+            // Two who travel together take a bed for two whenever there is one; and somebody who trades comes sooner when nobody does.
+            int much = kind.With != Folk.None || !trades && Sells(kind.Who) ? 6 : 1;
             for (int k = 0; k < much; k++)
                 if (st.Chance.Below(++n) == 0) who = kind.Who;
         }
@@ -143,9 +145,14 @@ public sealed partial class Tavern
     void Arrive(TavernState st, double hours)
     {
         bool fresh = st.People.Count == 0;
-        if (fresh) Lamps(st);
+        if (fresh)
+        {
+            Lamps(st);
+            Array.Clear(st.Stalls);
+        }
         foreach (FolkKind kind in Folks.All)
         {
+            if (Walks(kind.Who)) continue;
             bool due = Due(st, kind.Who, hours);
             if (kind.Who == Folk.Stranger)
             {
@@ -167,6 +174,7 @@ public sealed partial class Tavern
                 if (there.There && there.For > 4) there.Stays = Math.Min(there.Stays, there.For + st.Chance.Between(1.0, 8.0));
             }
         }
+        Stalls(st, fresh);
     }
 
     // Somebody is at once where they were on their way to, and has been for a while.

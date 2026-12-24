@@ -236,6 +236,7 @@ public sealed partial class Scene
             bool under = placeX + 9 > at && placeX - 9 < at + bubble.Width && placeY + 4 > up && placeY - 32 < up + bubble.Height;
             under |= him.W > 0 && Shared(new Rect(at, up, bubble.Width, bubble.Height), him) > 0;
             talk.Shown = Math.Clamp(talk.Shown + (under ? -0.07 : 0.07), 0.3, 1);
+            wordsAt.Add(new Rect(at, up, bubble.Width, bubble.Height));
             Marks.Add(new Mark { Picture = bubble.Colour, X = placeLeft + at, Y = placeTop + up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * talk.Shown });
         }
     }
@@ -265,6 +266,16 @@ public sealed partial class Scene
 
     // Where the Stranger is while he is up, as large as he is with his wings half open.
     Rect him;
+
+    // Where something is being read this frame, counted from the hollow's corner: the key over whoever is chosen goes above it, and hides no word.
+    readonly List<Rect> wordsAt = [];
+    double AboveWords(double x, double y, int wide, int high)
+    {
+        for (int again = 0; again < 3; again++)
+            foreach (Rect words in wordsAt)
+                if (Shared(new Rect(x, y - 1, wide, high + 2), words) > 0) y = words.Y - high - 1;
+        return y;
+    }
 
     static double Shared(Rect a, Rect b) => Math.Max(0, Math.Min(a.X + a.W, b.X + b.W) - Math.Max(a.X, b.X)) * Math.Max(0, Math.Min(a.Y + a.H, b.Y + b.H) - Math.Max(a.Y, b.Y));
 }

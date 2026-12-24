@@ -15,6 +15,7 @@ public static class Friends
             Talks = ["I count doors. Down here there are none, and I still count.", "If I say down, you go down. If I say run, I have said it too late.", "You carry too much stone. I have seen your bag."],
             Comes = ["Stay behind me.", "There. Mine.", "Shield first."], Falls = ["Next.", "Was that all?", "Tidy."], Hurt = ["Behind me. NOW.", "Stop bleeding on my road."], Down = ["I am only resting.", "One moment."], Up = ["Right. Where is it?", "That counts as lunch."],
             Way = ["You walk loud.", "I once guarded a turnip.", "Look left more.", "Quiet. I like it. I do not trust it."],
+            Sits = ["Back to the wall. Always.", "Ten minutes. I am counting them."],
             Soon = "One hour left on your coin.", Goes = "Paid and done. You know where I sit.",
         },
         new()
@@ -26,6 +27,7 @@ public static class Friends
             Talks = ["This is me talking.", "The arrows have names. Do not ask.", "My mother talked all day. I am saving up."],
             Comes = ["Hold still.", "Two breaths.", "I see it."], Falls = ["Clean.", "Hm."], Hurt = ["Get back.", "Move."], Down = ["Hm. Ow."], Up = ["It will not do that again."],
             Way = ["Something was here this morning.", "Shh.", "Wind from the left.", "Nice stone."],
+            Sits = ["Hm. A chair.", "Good corner."],
             Soon = "One hour.", Goes = "*That was loud. I liked it.",
         },
         new()
@@ -37,6 +39,7 @@ public static class Friends
             Talks = ["Hit it where it is already cracked. That works on walls, and on Knud.", "With me beside you it goes faster. Stone knows when it is outnumbered.", "I pack for three days and carry for thirty."],
             Comes = ["Ooh, a live one!", "Mind the pick!", "It is in my WAY."], Falls = ["And stay down!", "I did that! Did you see?"], Hurt = ["You are a funny colour. Sit!", "Drink something!"], Down = ["Who put the floor there?"], Up = ["Ha! Still here!"],
             Way = ["Smell that? Deep stone.", "I would dig there. No, THERE.", "Good rock, this. Honest.", "Is that a hole? That is a HOLE!"],
+            Sits = ["Budge up! Lamp coming through!", "*My feet are two shovels. AH."],
             Soon = "One more hour! Quick, find something deep!", Goes = "*That was a good hole. The same again soon?",
         },
         new()
@@ -48,6 +51,7 @@ public static class Friends
             Talks = ["They always come to me first. I think I look friendly.", "If something falls on us I will hold it up. You go on.", "I do not like the hitting. I like it when it is quiet after."],
             Comes = ["Please do not do that.", "Stand behind me, little one.", "No. Bad."], Falls = ["I am sorry.", "It is asleep now.", "She did not see, did she?"], Hurt = ["Get behind my legs!", "You are hurt! Shall I carry you?"], Down = ["I just sit down a little."], Up = ["She pecked me. I am up."],
             Way = ["She likes it here.", "Careful. A snail.", "Shall I carry something?", "It echoes! Hello!"],
+            Sits = ["I sit on the edge. Chairs know me.", "She would like a crumb, if there is one."],
             Soon = "In an hour it is her bedtime.", Goes = "*Thank you for taking us. She will tell the others.",
         },
         new()
@@ -59,6 +63,7 @@ public static class Friends
             Talks = ["I heal whom I can reach. So do not run off.", "Pain is only your body being talkative.", "I learned it from a bee, an aunt, and a great many mistakes."],
             Comes = ["Carefully, please.", "I am right here.", "Breathe."], Falls = ["Show me your arm.", "Well done. Now sit."], Hurt = ["Hold still!", "I have got you."], Down = ["Healers make poor patients."], Up = ["There. That is how it is done."],
             Way = ["Stand up straighter.", "That one is good for coughs.", "You have not eaten.", "We could rest. Nobody would tell."],
+            Sits = ["Good. Resting is half the cure.", "Water first. Then the other thing."],
             Soon = "One more hour. Let us not need it.", Goes = "*All your fingers, and most of your sense. A good day. Now rest.",
         },
         new()
@@ -70,6 +75,7 @@ public static class Friends
             Talks = ["There are five spells in this staff. I never know whose turn it is.", "If flowers come out, that was the polite one.", "I once turned a slime into two slimes. Easily done."],
             Comes = ["Behold!", "Mind the sleeves!", "By beard and staff!"], Falls = ["I MEANT to do that!", "Write that down, somebody!"], Hurt = ["Hide in my beard!", "You look see-through. That is MY trick."], Down = ["I have seen the stars."], Up = ["And he rises! Tell them that he rose!"],
             Way = ["I sense something. It may be lunch.", "This way! No. Also this way.", "My hat is humming.", "Somewhere near here I was young."],
+            Sits = ["*A seat! I was about to conjure one.", "Mind the beard. It needs a chair too."],
             Soon = "One hour! In wizard time that is nothing. In yours it is an hour.", Goes = "*We were magnificent. I shall tell it so. With more dragons.",
         },
     ];

@@ -28,7 +28,7 @@ public sealed partial class Scene
             double now = session.Clock;
             // One thing at a time: only what will not wait is said into something else.
             if (!word.Aloud && now - friendSaid < TavernTalk.Lasts(friendSays) + 0.6 && now >= friendSaid) return;
-            (friendSays, friendSaid, friendPlaced, friendAloud) = (word.Words, now, false, word.Aloud);
+            (friendSays, friendSaid, friendPlaced, friendAloud) = (TavernTalk.Plain(word.Words), now, false, word.Aloud);
         };
         session.Company.Told += (moment, x, y) =>
         {
@@ -61,6 +61,13 @@ public sealed partial class Scene
             return;
         }
         FolkPictures own = art.Folk.Of(f.Kind.Who);
+        // Whoever sits with the player is drawn with the guests of the house (Scene.Tavern.Folk.cs); only what they say and their lamp are still here.
+        if (session.Tavern.Find(f.Kind.Who) != null)
+        {
+            LampOf(f, f.Body.X, f.Body.Y + f.Body.HalfH, clock);
+            if (session.Tavern.State is not { } inn || inn.You.With != f.Kind.Who) Words(session, f, own, clock, passed, f.Body.X, f.Body.Y + f.Body.HalfH);
+            return;
+        }
         FriendPictures fights = art.Friend(f.Kind.Who);
         double x = Num.Lerp(f.PreviousX, f.Body.X, between), y = Num.Lerp(f.PreviousY, f.Body.Y, between) + f.Body.HalfH, up = 0;
         bool moves = Math.Abs(f.Body.X - f.PreviousX) + Math.Abs(f.Body.Y - f.PreviousY) > 0.12, talks = session.Tavern.State is { } st && st.You.With == f.Kind.Who;
@@ -120,12 +127,16 @@ public sealed partial class Scene
             Picture key = art.Grove.KeyCap[0];
             Marks.Add(new Mark { Picture = key.Colour, X = Math.Round(x) - key.OriginX, Y = Math.Round(y - own.Top - 3 + Math.Sin(clock * 3.4)) - key.OriginY, Strength = 1 });
         }
-        if (f.Kind.Light > 0 && f.Alive)
-        {
-            bool miner = f.Kind.Digs != 1;
-            Lights.Add(new MovingLight { X = x, Y = y - 4, Reach = f.Kind.Light, Colour = miner ? LampOnHat : StaffLight, Strength = miner ? 0.9 : 0.62 + 0.06 * Math.Sin(clock * 2.3) });
-        }
+        LampOf(f, x, y, clock);
         if (!talks) Words(session, f, own, clock, passed, x, y - up);
+    }
+
+    // The light some of them bring along: a lamp on a hat, a staff that glows.
+    void LampOf(Friend f, double x, double y, double clock)
+    {
+        if (f.Kind.Light <= 0 || !f.Alive) return;
+        bool miner = f.Kind.Digs != 1;
+        Lights.Add(new MovingLight { X = x, Y = y - 4, Reach = f.Kind.Light, Colour = miner ? LampOnHat : StaffLight, Strength = miner ? 0.9 : 0.62 + 0.06 * Math.Sin(clock * 2.3) });
     }
 
     // Which of the four pictures of a blow it is: most of the time goes before it lands.
@@ -154,6 +165,7 @@ public sealed partial class Scene
         double top = y - Math.Min(own.Top, 40) - 2, at = Math.Round(x) - bubble.OriginX, up = Math.Round(top + 3 * Math.Pow(Math.Clamp(1 - t / 0.12, 0, 1), 2)) - bubble.OriginY;
         bool under = PlayerX + 9 > at && PlayerX - 9 < at + bubble.Width && PlayerY + 4 > up && PlayerY - 32 < up + bubble.Height;
         friendShown = Math.Clamp(friendShown + (under ? -4 : 4) * passed, 0.35, 1);
+        if (session.Tavern.Near) wordsAt.Add(new Rect(at - placeLeft, up - placeTop, bubble.Width, bubble.Height));
         Marks.Add(new Mark { Picture = bubble.Colour, X = at, Y = up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * friendShown });
         Speaks(f, friendSays, t, 0.06, passed, x, y);
     }

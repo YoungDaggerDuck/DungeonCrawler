@@ -789,6 +789,7 @@ files that show them. A new pattern is written into it in the same pull request.
     goes into the state apart from its people**, into `TavernJson` and into `Tavern.Mixed`. Hours are `Calendar`'s; an evening is long and a night short.
   - All one can do there is offered in `Tavern.Uses.cs`, as in the Blushgrove. What is said to the player is a list of answers (`TavernChoice`), and an answer is an order (`Order.Say`). What they say to each other is `TavernTalk`, and the client's own chance.
   - The windows for talking, trading and the board have a layout of their own (`Layout.For(…, forWide: Open.…)`), and are named in `Layout.Covers`.
+  - Whose things lie on a stall is `TavernState.Stalls` (`Tavern.Stalls.cs`; the pictures `tavern_wares.py`, in the order of `TavernArt.WaresOf`). A friend who sits with the player is a `Guest` for that while (`Tavern.Along.cs`, `FriendAct.Sits`): ask `Tavern.Find`, not the friend's body, where they are drawn.
   - The notice board asks for places far off: `Generation.ForeseeAround` plans the world there a plot every other tick before any note is pinned (`TavernState.PinsIn`), or one tick would plan a dozen.
   - **A friend for hire** is `Sim/Company` (decision 0148), one at a time; **the Stranger's fight** is `Sim/Dare` (0149), there only while he is up. `tests/Support/DareFighter.cs` plays it by what can be seen; `SANDBOX_MEASURE=1` measures how hard it is.
   - `TavernTests.Alone()` lays the hollow alone; `TavernFilmTests`, `FriendFilmTests` and `DareFilmTests` film it (`build/shots/tavern/`).

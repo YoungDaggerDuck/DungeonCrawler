@@ -119,6 +119,7 @@ public sealed partial class Scene
             case TavernSpotKind.Lamp:
                 return Own(3.2);
             case TavernSpotKind.Stall:
+                if (g.For < 2.4) return FolkAct.Point;
                 return For(1.6, 12) ? FolkAct.Wave + (int)(now * 4) % 2 : For(1.2, 8, 4) ? FolkAct.Tell : FolkAct.Stand;
             case TavernSpotKind.Mole or TavernSpotKind.Donkey or TavernSpotKind.Trough or TavernSpotKind.Grain or TavernSpotKind.Pumpkins or TavernSpotKind.Garden or TavernSpotKind.Rake or TavernSpotKind.Chop or TavernSpotKind.Well or TavernSpotKind.Archery:
                 return For(0.6, 1.3) ? FolkAct.Point : FolkAct.Stand;

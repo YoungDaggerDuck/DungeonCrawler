@@ -14,10 +14,11 @@ What each change added, newest first. Kept up to date with each change.
 - They talk among themselves, in lines over their heads and a voice without words; the house has a song of its own, and the same tune awake when Ebbe plays it (decision 0143).
 - The explorer is drawn anew in the same way, in every pose there is, and wears what they wear as part of it (decision 0144).
 - One sits down on any seat with E or a click on it, is asked and served, eats and drinks; talks with whoever is there, in a window with their portrait; and sleeps the night away in a rented bed (decision 0145).
+- Those who trade lay out what is theirs on a stall in the yard of a morning: flowers, spices, cheese, coins and scales, kettles and clockwork, or one of everything and an old boot. They have it packed up before dusk.
 - Trade in coins, with a shelf of their own for each who trades, and what they are after just then bought at double (decision 0146).
 - A notice board with what the people there ask for, and promises that are followed in a corner of the screen (decision 0147). Its notes hang a few seconds after they are due: where places lie is worked out a little at a time first, so that no tick
   has to plan much of the world.
-- Six of them can be hired for one to three days, and fight in ways of their own; nobody dies of it (decision 0148).
+- Six of them can be hired for one to three days, and fight in ways of their own; nobody dies of it. At the tavern they sit down when the player does, and drink what the player drinks (decision 0148).
 - The Stranger gets up, if one sits down across from him: a fight in the dark hall, while the house runs and hides; and his cloak, in which one is gone as a burst of ravens (decision 0149).
 
 ### Milestone 20: ruins and wonders (in progress)

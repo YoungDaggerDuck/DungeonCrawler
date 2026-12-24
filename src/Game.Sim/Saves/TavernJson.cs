@@ -37,6 +37,14 @@ static class TavernJson
         TavernVisitJson.Write(w, st);
         TavernVisitJson.Shelves(w, st);
         TavernNotesJson.Write(w, st);
+        w.WriteStartArray("stalls");
+        foreach (Folk keeps in st.Stalls)
+        {
+            w.WriteStartObject();
+            w.WriteString("who", keeps.ToString());
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
         w.WriteStartArray("stays");
         foreach (Stay stay in st.Stays)
         {
@@ -87,7 +95,7 @@ static class TavernJson
 
     public static TavernState? Read(JsonFields f)
     {
-        f.OnlyKnown("x", "y", "slept", "seed", "chance", "day", "plays", "playsFor", "strangerBack", "strangerStays", "dared", "cloaked", "hinted", "hintedOf", "carried", "stays", "people", "you", "ties", "shelves", "pinned", "notes");
+        f.OnlyKnown("x", "y", "slept", "seed", "chance", "day", "plays", "playsFor", "strangerBack", "strangerStays", "dared", "cloaked", "hinted", "hintedOf", "carried", "stalls", "stays", "people", "you", "ties", "shelves", "pinned", "notes");
         if (!f.Has("x") || !f.Has("y"))
         {
             f.Notes.Lost($"{f.Where} did not say where the tavern is, and was left out");
@@ -104,6 +112,13 @@ static class TavernJson
         TavernVisitJson.Ties(f, st);
         TavernVisitJson.Shelves(f, st);
         TavernNotesJson.Read(f, st);
+        // Whose things lie on the stalls: none, in a save from before anybody laid theirs out.
+        if (f.Has("stalls") && f.List("stalls") is { } stalls)
+            for (int k = 0; k < Math.Min(stalls.Count, st.Stalls.Length); k++)
+            {
+                stalls[k].OnlyKnown("who");
+                if (Who(stalls[k], "who") is var keeps && Tavern.Sells(keeps) && Array.IndexOf(st.Stalls, keeps) < 0) st.Stalls[k] = keeps;
+            }
         foreach (JsonFields g in f.List("stays"))
         {
             g.OnlyKnown("who", "from", "until", "bed");

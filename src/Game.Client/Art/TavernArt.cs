@@ -3,6 +3,7 @@
 
 using Engine;
 using Engine.Graphics;
+using Game.Content;
 
 namespace Game.Art;
 
@@ -14,9 +15,15 @@ public sealed class TavernArt
     /// <summary>The beds, each empty, and with somebody in it, or either or both of two.</summary>
     public readonly Reel[] Beds = [.. TavernDrawings.Beds.Select(static b => new Reel(b))];
 
-    /// <summary>The lights in jars, three kinds, then the same lit; the stalls, empty and as each trader lays theirs out; hens; what the windows shine with, and where the day falls on them within; what stands before a guest; the lute.</summary>
+    /// <summary>The lights in jars, three kinds, then the same lit; the two stalls, bare; hens; what the windows shine with, and where the day falls on them within; what stands before a guest; the lute.</summary>
     public readonly Picture[] Jars = GroveArt.All(TavernDrawings.Jars), Stalls = GroveArt.All(TavernDrawings.Stalls), Hens = GroveArt.All(TavernDrawings.Hens), Windows = GroveArt.All(TavernDrawings.Windows), Sunny = GroveArt.All(TavernDrawings.Sunny), Tabled = GroveArt.All(TavernDrawings.Tabled);
     public readonly Picture Lute = GroveArt.One(TavernDrawings.LuteStands);
+
+    /// <summary>What each of those who trade lays out on a stall, in thirds from the west; whose they are, as TavernDrawings.g.cs has them.</summary>
+    public const int Thirds = 3;
+    readonly Picture[] wares = GroveArt.All(TavernDrawings.Wares);
+    static readonly Folk[] whose = [Folk.Pernille, Folk.Mikkel, Folk.Yrsa, Folk.Torben, Folk.Osvald, Folk.Kaj];
+    public Picture WaresOf(Folk who, int third) => wares[Math.Max(0, Array.IndexOf(whose, who)) * Thirds + third];
 
     /// <summary>The old maple, in pieces a tile large, each lit where it is; how far over its foot it reaches, and how broad it is; and the shade it throws.</summary>
     public readonly GroveArt.Part[] Maple;

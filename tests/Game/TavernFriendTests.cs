@@ -68,7 +68,11 @@ public static class TavernFriendTests
         // Out by the door and down the road.
         (int x0, int y0, int x1, int y1) = AmberhollowPlan.Hall;
         h.Player.StandAt((st.X + (x0 + x1) / 2.0 + 0.5) * TS, (st.Y + y1 + 4) * TS);
-        h.For(3);
+        // She was somewhere in the house, and the player is at once outside: she finds the way, or gives up and is simply there.
+        double after = 0;
+        for (; after < 12 && Math.Abs(f.Body.X - h.Player.Body.X) + Math.Abs(f.Body.Y - h.Player.Body.Y) >= 4 * TS; after += 0.1) h.For(0.1);
+        Console.WriteLine($"  she was there after {after:0.0} s");
+        h.For(1);
         window.Save("04-outside");
         Check.That(Math.Abs(f.Body.X - h.Player.Body.X) + Math.Abs(f.Body.Y - h.Player.Body.Y) < 5 * TS, "She is right behind.");
         h.Say("/go meadow");
@@ -104,5 +108,34 @@ public static class TavernFriendTests
         window.Save("09-goodbye");
         for (int k = 0; k < 60 * 20 && h.Session.Company.With != null; k++) h.Frame();
         Check.That(h.Session.Company.With == null, "And she goes home when her time is up.");
+    }
+
+    [GpuTest]
+    public static void SatDownTogether(Renderer2D renderer)
+    {
+        var art = new ArtLibrary();
+        TavernSpot[] spots = AmberhollowPlan.Spots;
+        foreach ((string name, Folk who, string group, double hour) in ((string, Folk, string, double)[])[("at-the-long-table", Folk.Dagny, "long-a", 19.4), ("by-the-fire", Folk.Ulf, "fire", 19.8), ("under-the-lights", Folk.Villads, "yard-0", 18.6)])
+        {
+            (Hands h, TavernState st) = TavernYouTests.Evening(new Hands(NewGame.Start(1), art), hour, 60);
+            using var window = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "tavern", "together"));
+            Tavern tavern = h.Session.Tavern;
+            st.People.RemoveAll(g => g.Who == who);
+            int seat = Array.FindIndex(spots, k => k.Group == group && k.Sits && tavern.At(Array.IndexOf(spots, k)) == null);
+            (double x, double y) = ((st.X + spots[seat].FromX + 0.5) * TS, (st.Y + spots[seat].FromY + 0.5) * TS);
+            h.Player.StandAt(x, y);
+            Friend f = h.Session.Company.Join(Friends.Of(who)!, x + 12, y + 8, tavern.Hours + 40, 3);
+            h.For(0.4);
+            Check.That(tavern.Use(new TavernUse(TavernThing.Seat, seat, st.X * TS + spots[seat].X, st.Y * TS + spots[seat].Y, 16, 14)), "One sits down.");
+            for (int k = 0; k < 60 * 20 && tavern.Find(who) is not { There: true }; k++) h.Frame();
+            Check.That(f.Act == FriendAct.Sits && tavern.Find(who) is { There: true }, $"{who} sits down too.");
+            h.For(1.2);
+            window.Save($"{name}-1");
+            if (!spots[seat].Tabled) continue;
+            st.You.Ordered = TavernServed.Mug;
+            for (int k = 0; k < 60 * 60 && st.You.Before == TavernServed.None; k++) h.Frame();
+            h.For(2);
+            window.Save($"{name}-2");
+        }
     }
 }

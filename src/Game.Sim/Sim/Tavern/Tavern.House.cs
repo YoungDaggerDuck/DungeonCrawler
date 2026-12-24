@@ -1,5 +1,5 @@
 // The house at work (Tavern.cs is the hub): Holger pours for whoever sits at his bar, Berit goes between stove and table, Liv carries what Holger has poured to whoever has waited longest, Nils lights the lamps as it grows dark and puts them out again, Ebbe plays of an
-// evening and rests between two songs, and whoever has something to sell stands at a stall by day.
+// evening and rests between two songs. Who sells at the stalls: Tavern.Stalls.cs.
 
 using Game.Content;
 using Game.Worlds;
@@ -8,8 +8,8 @@ namespace Game.Sim;
 
 public sealed partial class Tavern
 {
-    /// <summary>When the lamps are lit and when they are put out, in hours of the day; from when until when Ebbe plays; from when until when anybody sells.</summary>
-    public const double LampsFrom = 17.0, LampsUntil = 6.4, SongsFrom = 18.3, SongsUntil = 23.4, StallsFrom = 9.8, StallsUntil = 16.6;
+    /// <summary>When the lamps are lit and when they are put out, in hours of the day; from when until when Ebbe plays.</summary>
+    public const double LampsFrom = 17.0, LampsUntil = 6.4, SongsFrom = 18.3, SongsUntil = 23.4;
 
     /// <summary>How many mugs Liv carries at once; how long one waits for her before she sees it.</summary>
     public const int OnTheTray = 4;
@@ -18,9 +18,6 @@ public sealed partial class Tavern
     static readonly int bard = First(TavernSpotKind.Bard), fetch = First(TavernSpotKind.Fetch);
     static readonly TavernSpotKind[] kitchen = [TavernSpotKind.Cook, TavernSpotKind.Stove, TavernSpotKind.Oven, TavernSpotKind.Dresser, TavernSpotKind.Pantry, TavernSpotKind.Carve],
         stable = [TavernSpotKind.Trough, TavernSpotKind.Grain, TavernSpotKind.Rake, TavernSpotKind.Chop, TavernSpotKind.Garden, TavernSpotKind.Donkey, TavernSpotKind.Well];
-
-    /// <summary>True for one of the travellers who has something to sell and stands at a stall with it.</summary>
-    public static bool Sells(Folk who) => who is Folk.Mikkel or Folk.Pernille or Folk.Yrsa or Folk.Torben or Folk.Osvald or Folk.Kaj;
 
     // Whether somebody has work now: then they set out for it.
     bool Works(TavernState st, Guest g)
@@ -95,12 +92,7 @@ public sealed partial class Tavern
                 GoTo(g, bard, st.Chance.Between(150.0, 240.0));
                 return true;
         }
-        if (Sells(g.Who) && hour >= StallsFrom && hour < StallsUntil && g.Last != TavernSpotKind.Stall && Any(st, TavernSpotKind.Stall, g) is >= 0 and var stall)
-        {
-            GoTo(g, stall, st.Chance.Between(110.0, 240.0));
-            return true;
-        }
-        return false;
+        return Sets(st, g);
     }
 
     static readonly int lampsAt = First(TavernSpotKind.Lamp);
@@ -128,6 +120,9 @@ public sealed partial class Tavern
                 break;
             case Folk.Nils when g.Spot >= lampsAt && g.Spot < lampsAt + AmberhollowPlan.Lamps.Length && Reaches(1.0):
                 Lamp(st, g.Spot - lampsAt, Hour >= 12);
+                break;
+            case var who when Sells(who) && g.Spot >= 0 && AmberhollowPlan.Spots[g.Spot].Kind == TavernSpotKind.Stall && Reaches(LaysAfter):
+                AtStall(st, g);
                 break;
         }
     }

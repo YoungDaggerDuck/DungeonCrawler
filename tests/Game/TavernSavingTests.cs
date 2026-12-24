@@ -147,6 +147,23 @@ public static class TavernSavingTests
             Say(TavernAnswer.Days, 3);
             SaveAndPlayOn("hired", S().Company.With is { Kind.Who: Folk.Signe });
             S().Tavern.Part();
+
+            // She sits down with the player: on her way, sat with a mug before her, and getting up again.
+            int side = Array.FindIndex(spots, k => k.Group == "yard-0" && k.Sits && S().Tavern.At(Array.IndexOf(spots, k)) == null);
+            At((spots[side].FromX + 0.5) * TS, (spots[side].FromY + 0.5) * TS);
+            for (int k = 0; k < 60 * 20 && Math.Abs(S().Company.With!.Body.X - S().Player.Body.X) + Math.Abs(S().Company.With!.Body.Y - S().Player.Body.Y) > 40; k++) S().Step();
+            Check.That(S().Tavern.Use(new TavernUse(TavernThing.Seat, side, laid.X * TS + spots[side].X, laid.Y * TS + spots[side].Y, 16, 14)), "The player sits down.");
+            for (int k = 0; k < 600 && S().Company.With!.Act != FriendAct.Sits; k++) S().Step();
+            Steps(0.4);
+            SaveAndPlayOn("a friend on her way to a seat", S().Tavern.Find(Folk.Signe) is { There: false });
+            St().You.Ordered = TavernServed.Mug;
+            for (int k = 0; k < 60 * 60 && S().Tavern.Find(Folk.Signe) is not { There: true, Before: not TavernServed.None }; k++) S().Step();
+            SaveAndPlayOn("a friend with a mug", S().Tavern.Find(Folk.Signe) is { There: true, Before: not TavernServed.None } && S().Company.With!.Act == FriendAct.Sits);
+            S().Input.MoveY = 1;
+            Steps(0.3);
+            S().Input.MoveY = 0;
+            SaveAndPlayOn("a friend getting up", S().Tavern.Find(Folk.Signe) is { Step: GuestStep.Rises } || S().Company.With!.Act == FriendAct.Follows);
+
             At((x0 + x1 + 1) / 2.0 * TS, (y1 + 6) * TS);
             Steps(1);
             for (int k = 0; k < 3; k++) S().Mobs.Spawn(Creatures.MossSlime, S().Player.Body.X + 50, S().Player.Body.Y + 24 * (k - 1));

@@ -41,4 +41,39 @@ public static class TavernFolkTests
             shots.Save(name, pointer: false);
         }
     }
+
+    [GpuTest]
+    public static void WhoeverTradesLaysOutWhatIsTheirs(Renderer2D renderer)
+    {
+        var art = new ArtLibrary { Letters = Tests.Engine.TextTests.Tiny };
+        var h = new Hands(NewGame.Start(1), art);
+        TavernState st = TavernViewTests.Come(h);
+        using var shots = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "tavern", "stalls"));
+        ((int ax, int ay), (int bx, _)) = (AmberhollowPlan.Stalls[0], AmberhollowPlan.Stalls[1]);
+        foreach ((Folk one, Folk two) in ((Folk, Folk)[])[(Folk.Pernille, Folk.Mikkel), (Folk.Yrsa, Folk.Torben), (Folk.Osvald, Folk.Kaj)])
+        {
+            TavernViewTests.Turn(h.Session, 10.2);
+            double hours = h.Session.Tavern.Hours;
+            st.Stays.RemoveAll(static stay => Tavern.Sells(stay.Who));
+            int[] beds = [.. st.Stays.Select(static stay => stay.Bed)];
+            int[] free = [.. Enumerable.Range(0, AmberhollowPlan.Spots.Length).Where(k => AmberhollowPlan.Spots[k].Kind == TavernSpotKind.Bed && !beds.Contains(k))];
+            st.Stays.Add(new Stay(one, hours - 20, hours + 14, free[0]));
+            st.Stays.Add(new Stay(two, hours - 20, hours + 14, free[1]));
+            st.People.Clear();
+            h.Player.StandAt((st.X + (ax + bx + 1) / 2.0) * TS, (st.Y + ay + 3) * TS);
+            h.For(4);
+            Check.That((h.Session.Tavern.Keeps(0), h.Session.Tavern.Keeps(1)) is var keeps && (keeps == (one, two) || keeps == (two, one)), $"Each has a stall ({keeps}).");
+            shots.Save($"{one}-{two}".ToLowerInvariant(), pointer: false);
+        }
+
+        // Kaj packs up, and while he does, a picture for each third.
+        Guest kaj = h.Session.Tavern.Find(Folk.Kaj)!;
+        (kaj.For, kaj.Stays) = (0, Tavern.Packs);
+        for (int k = 0; k < 6; k++)
+        {
+            h.For(0.4);
+            shots.Save($"packs-{k}", pointer: false);
+        }
+        Check.That(h.Session.Tavern.Keeps(0) != Folk.Kaj && h.Session.Tavern.Keeps(1) != Folk.Kaj, "What was his is away.");
+    }
 }

@@ -7,9 +7,11 @@
 //   Tavern.Breath.cs   what is heard there of itself
 //   Tavern.Board.cs    what they ask for on the notice board, and what they give for it
 //   Tavern.Hire.cs     who comes along for some days, and talking with them on the way
+//   Tavern.Along.cs    how they sit down with the player
 //   Tavern.Panic.cs    how they run and hide when the Stranger gets up (Sim/Dare)
 //   Tavern.Stranger.cs the Stranger at his table, before and after
 //   Tavern.House.cs    the house at work: Holger at his taps, Berit at her stove, Liv with the tray, Nils and the lamps, Ebbe and his songs
+//   Tavern.Stalls.cs   who sells at the stalls in the yard, and whose things lie there
 //
 // People are there only while the player is near enough to see any of them (Near). Nothing goes on while they are away: who would be there by now, and where, is made up as they come back, and nobody can tell. So whatever is to outlast a visit is in the state apart from
 // its people. All of it is worked out in pixels from the hollow's north-west corner.
@@ -31,8 +33,8 @@ public sealed partial class Tavern(GameSession session)
     public TavernState? State { get; private set; }
 
     /// <summary>True while the player is in the hollow; and while they are near enough to see any of it.</summary>
-    public bool Here { get; private set; }
-    public bool Near { get; private set; }
+    public bool Here => State is { } st && Within(st, 2, 2);
+    public bool Near => State is { } st && Within(st, 26, 18);
 
     /// <summary>All the hours since midnight of the world's first day; and the hour of this day.</summary>
     public double Hours => Calendar.HoursAt(s.Clock + (State?.Slept ?? 0));
@@ -47,9 +49,6 @@ public sealed partial class Tavern(GameSession session)
         if (State == null && s.TickNo % 10 == 0) Look();
         if (State is not { } st) return;
         Sees(st);
-        double px = s.Player.Body.X - st.X * TS, py = s.Player.Body.Y - st.Y * TS;
-        Here = px > -2 * TS && py > -2 * TS && px < (AmberhollowPlan.Wide + 2) * TS && py < (AmberhollowPlan.High + 2) * TS;
-        Near = px > -26 * TS && py > -18 * TS && px < (AmberhollowPlan.Wide + 26) * TS && py < (AmberhollowPlan.High + 18) * TS;
         if (!Near)
         {
             st.People.Clear();
@@ -61,6 +60,7 @@ public sealed partial class Tavern(GameSession session)
         }
         Converse(st, input, dt);
         Sitting(st, input, dt);
+        Along(st);
         if (input.InteractPressed && Chosen.Thing != TavernThing.None) Use(Chosen);
         if (st.You.CheersFor > 0) st.You.CheersFor -= dt;
         Days(st);
@@ -69,9 +69,17 @@ public sealed partial class Tavern(GameSession session)
         Breathe(st, dt);
         for (int k = 0; k < st.People.Count; k++)
             if (!Frightened(st, st.People[k], dt)) Live(st, st.People[k], dt);
+        // Whoever goes is gone at the foot of the road, and nowhere else.
         for (int k = st.People.Count - 1; k >= 0; k--)
-            if (st.People[k].Going && st.People[k].There) st.People.RemoveAt(k);
+            if (st.People[k] is { Going: true, There: true } gone && gone.Spot == road) st.People.RemoveAt(k);
         Chosen = Here ? Nearest(st) : Met(st, input);
+    }
+
+    // Whether the player is in the hollow, or no further from it than so many tiles, to a side and up or down.
+    bool Within(TavernState st, int wide, int high)
+    {
+        double px = s.Player.Body.X - st.X * TS, py = s.Player.Body.Y - st.Y * TS;
+        return px > -wide * TS && py > -high * TS && px < (AmberhollowPlan.Wide + wide) * TS && py < (AmberhollowPlan.High + high) * TS;
     }
 
     // Away from it there is only whoever walks with the player to be talked to.
@@ -178,6 +186,7 @@ public sealed partial class Tavern(GameSession session)
             h = Hashing.Mix(Hashing.Mix(h, (ulong)(uint)Hash.Text(note.Wish.Name)), ((ulong)(uint)note.Place << 56) | ((ulong)(uint)note.Count << 40) | ((ulong)(uint)note.Coins << 20) | ((ulong)(uint)note.Done << 1) | (note.Taken ? 1u : 0));
             h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, note.Until), ((ulong)(uint)note.At.X << 32) | (uint)note.At.Y), ((ulong)(uint)note.At.Wide << 32) | (uint)note.At.High);
         }
+        foreach (Folk keeps in st.Stalls) h = Hashing.Mix(h, (ulong)(uint)keeps);
         foreach (Stay stay in st.Stays) h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)stay.Who << 32) | (uint)stay.Bed), stay.From), stay.Until);
         foreach (Guest g in st.People)
         {

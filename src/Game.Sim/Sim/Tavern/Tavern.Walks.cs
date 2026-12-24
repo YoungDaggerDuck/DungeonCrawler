@@ -7,8 +7,8 @@ namespace Game.Sim;
 
 public sealed partial class Tavern
 {
-    // How near another may come before one steps aside, how fast one gets up and sits down, in pixels; after how long nose to nose one goes on regardless, and for how long.
-    const double Elbow = 11, SettlePace = 34, Patience = 0.9, Regardless = 1.4;
+    // How near another may come before one steps aside, how fast one gets up and sits down, in pixels; after how long nose to nose one goes on regardless, and for how long; and after how long on the way one steps aside for nobody.
+    const double Elbow = 11, SettlePace = 34, Patience = 0.9, Regardless = 1.4, Weary = 40;
 
     // How many tiles ahead on the way one looks for the farthest that can be walked to straight.
     const int Ahead = 7;
@@ -58,13 +58,13 @@ public sealed partial class Tavern
         (dx, dy) = (dx / length, dy / length);
         double pace = kind.Pace * (g.Hide >= 0 ? Runs : g.Going && Hour < 12 ? 1.1 : 1), vx = dx * pace, vy = dy * pace;
 
-        // Whoever is in the way: a step to one's own right, and slower. Nobody who runs for their life minds.
-        if (g.Hide >= 0) g.Pushes = 0;
+        // Whoever is in the way: a step to one's own right, and slower. Nobody who runs for their life minds, nor does whoever has been on their way for too long. Who sits is in nobody's way: they are come to.
+        if (g.Hide >= 0 || g.For > Weary) g.Pushes = 0;
         else if (g.Pushes <= 0)
         {
             foreach (Guest other in st.People)
                 if (other != g && (other.Step == GuestStep.Walks || other.There && AmberhollowPlan.Spots[Math.Max(0, other.Spot)] is { Sits: false })) Aside(other.X, other.Y);
-            if (s.Player.Alive) Aside(s.Player.Body.X - State!.X * TS, s.Player.Body.Y - State.Y * TS);
+            if (s.Player.Alive && st.You.Seat < 0) Aside(s.Player.Body.X - State!.X * TS, s.Player.Body.Y - State.Y * TS);
         }
         else g.Pushes -= dt;
 

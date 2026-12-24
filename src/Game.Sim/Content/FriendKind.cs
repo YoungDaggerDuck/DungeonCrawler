@@ -59,6 +59,9 @@ public sealed record FriendKind
     public required string[] Up { get; init; }
     public required string[] Way { get; init; }
 
+    /// <summary>What they say as they sit down with the player.</summary>
+    public required string[] Sits { get; init; }
+
     /// <summary>An hour before their time is up; and as they go.</summary>
     public required string Soon { get; init; }
     public required string Goes { get; init; }

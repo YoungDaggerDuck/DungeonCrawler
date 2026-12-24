@@ -44,8 +44,14 @@ table! Bedrooms larger and better! More rooms to the tavern!"
   22:29 he likes 13 (meant 32), 14, 22 and 25; 23:53, of the sheet of colours: "Love this image - particularly the first two! Let's try to apply across!"
 - 25 December, 00:00 sent: 22 and 25 on everybody, each with a colour of their own (decision 0142). In the game since. He guides the last looks in the tavern himself.
 
+## The night to 25 December
+
+- Pull request 24 is open into `m20-wonders`, a draft; its checks are green and both builds come of them.
+- What each trader lays out on a stall, by who sells there, laid out and packed up before one's eyes. A friend sits down with the player.
+- Found by the tests written for it, and mended: whoever left vanished where they stood instead of walking down the road; Liv walked round the player's knees for ever at some
+  seats; a friend parted with at the tavern walked off and came up the road again; a sign of how a line is said was read out in a friend's bubble; the key hid what somebody said.
+
 ## Left for this milestone
 
-- The games room and a few others are dark of an evening; the water barrels are all alike; what lies on the stalls is not by who sells there.
+- The games room and a few others are dark of an evening; the water barrels are all alike.
 - The Blushgrove's old man is still in the older, smaller drawing.
-- A friend for hire does not sit down with the player.

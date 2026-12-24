@@ -22,6 +22,13 @@ public sealed partial class Tavern
     void Next(TavernState st, Guest g)
     {
         (g.Before2, g.Last, g.ForYou) = (g.Last, g.Spot < 0 ? g.Last : AmberhollowPlan.Spots[g.Spot].Kind, false);
+        // Whoever sits there with the player goes when the player does.
+        if (Walks(g.Who))
+        {
+            (g.For, g.Stays) = (0, UntilYouGo);
+            return;
+        }
+        if (!s.Dare.On && PacksUp(st, g)) return;
         if (g.Going)
         {
             GoTo(g, road, 0);
@@ -74,7 +81,7 @@ public sealed partial class Tavern
     {
         TavernSpot spot = AmberhollowPlan.Spots[k];
         TavernPastime what = Pastimes.Of(spot.Kind);
-        if (what.Most <= 0 || k == g.Spot) return 0;
+        if (what.Most <= 0 || k == g.Spot || spot.Kind == TavernSpotKind.Browse && st.Stalls[StallOf(k)] == Folk.None) return 0;
         double much = what.At(hour) * kind.Liking(spot.Kind);
         // Of an evening most are in the hall, whatever the yard has.
         if (hour >= 17 && spot.X >= AmberhollowPlan.Hall.X0 * TS && spot.X < (AmberhollowPlan.Hall.X1 + 1) * TS && spot.Y < (AmberhollowPlan.Hall.Y1 + 1) * TS) much *= 3.2;

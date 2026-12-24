@@ -36,6 +36,9 @@ public sealed class TavernState
     /// <summary>The player's own part in it: where they sit, what they have ordered, whom they talk with.</summary>
     public TavernVisit You { get; init; } = new();
 
+    /// <summary>Whose things lie on each of the stalls in the yard; nobody's while it is bare.</summary>
+    public Folk[] Stalls { get; } = new Folk[Tavern.StallCount];
+
     /// <summary>What those who trade have with them this time, as far as the player has looked at it.</summary>
     public List<TavernShelf> Shelves { get; } = [];
 

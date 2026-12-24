@@ -14,6 +14,8 @@ The owner: "some can be paid to follow you and help you in battle for a few days
 
 **Nobody dies of being the player's friend.** Beaten, they sit down on the ground and get up again.
 
+**At the tavern they sit down with the player** (`Tavern.Along.cs`), on the nearest free seat of the same company or on one near by, and for as long as the player sits they are one of the guests again: served with the player, talked with, drawn as everybody is. They get up as the player does. Nobody sits down with the Stranger. If their time is up meanwhile, they sit on.
+
 They are a being like any other (`Being`): creatures go for whichever of the two is nearer, weighed by how much each draws.
 
 ## Consequences

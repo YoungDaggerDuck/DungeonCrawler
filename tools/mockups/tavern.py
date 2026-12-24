@@ -329,7 +329,7 @@ def cords():
 def yard(t=0.0):
     """All that is seen before the house, by the foot of each, in pixels from the hollow's upper left corner."""
     q = lambda s, x, y, *k: (s, int(round(x * 16)), int(round(y * 16)), *k); out = [(s, x, y, line) for _, s, x, y, line, _ in outside()] + [q(Y.autumn(k, sd), x, y) for x, y, k, sd in TREES] + [q(N.of(k, i), x, y) for k, i, x, y in BUSHES] + [q(Y.lamp_post(), x, y) for x, y in POSTS]
-    out += [q(Y.sign(np.sin(t) * 0.4), *SIGN), q(Y.campfire(t), *CAMP), q(Y.stall("lamps"), *STALLS[0]), q(Y.stall("plants"), *STALLS[1]), q(Y.donkey(t), *DONKEY, int((DONKEY[1] - 0.1) * 16)), q(Y.court_tree(), *TREE), *((Y.glass_light(k), int(TREE[0] * 16) + a, int(TREE[1] * 16) - up, int(TREE[1] * 16) + 2) for a, up, k in Y.HUNG), *(q(Y.hen(look, k, way), x, y) for look, k, way, x, y in HENS)]
+    out += [q(Y.sign(np.sin(t) * 0.4), *SIGN), q(Y.campfire(t), *CAMP), q(Y.stall("yrsa", 0), *STALLS[0]), q(Y.stall("pernille", 1), *STALLS[1]), q(Y.donkey(t), *DONKEY, int((DONKEY[1] - 0.1) * 16)), q(Y.court_tree(), *TREE), *((Y.glass_light(k), int(TREE[0] * 16) + a, int(TREE[1] * 16) - up, int(TREE[1] * 16) + 2) for a, up, k in Y.HUNG), *(q(Y.hen(look, k, way), x, y) for look, k, way, x, y in HENS)]
     for _, _, _, _, s, line, hang in cords(): out.append((s, 0, 0, line)); out += [(Y.glass_light(k), x, y, line + 1) for x, y, k in hang]
     return out
 

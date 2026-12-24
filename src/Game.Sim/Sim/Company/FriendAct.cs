@@ -18,4 +18,7 @@ public enum FriendAct
 
     /// <summary>Their time is up: they wave, and go back the way they came.</summary>
     Leaves,
+
+    /// <summary>They sit with the player at the tavern, a guest as any other there until the player gets up (Tavern.Along.cs).</summary>
+    Sits,
 }

@@ -172,4 +172,94 @@ public static class FriendTests
         one.Session.Company.Join(Friends.Of(Folk.Ulf)!, one.Player.Body.X, one.Player.Body.Y, 99, 3);
         Check.That(before != one.Session.Hash(), "Somebody is.");
     }
+
+    [Test]
+    public static void WhoeverWalksWithThePlayerSitsDownWithThem()
+    {
+        TavernSpot[] spots = AmberhollowPlan.Spots;
+        double longest = 0;
+        int beside = 0, elsewhere = 0, served = 0, tables = 0, most = 0;
+        foreach (string group in (string[])["long-a", "great", "round", "fire", "yard-0", "bar", "door"])
+            foreach (FriendKind kind in Friends.All)
+            {
+                Play play = TavernLifeTests.InTheCourt((int)kind.Who + group.Length);
+                Tavern tavern = play.Session.Tavern;
+                play.Step(0.2);
+                TavernState st = tavern.State!;
+                TavernViewTests.Turn(play.Session, 14);
+                // Whoever it is has a bed there, and is no guest while they walk along.
+                st.Stays.RemoveAll(q => q.Who == kind.Who);
+                st.Stays.Add(new Stay(kind.Who, tavern.Hours - 10, tavern.Hours + 60, st.Stays[0].Bed));
+                st.People.Clear();
+                play.Step(2);
+                int seat = Array.FindIndex(spots, q => q.Group == group && q.Sits && tavern.At(Array.IndexOf(spots, q)) == null);
+                if (seat < 0) continue;
+                play.Stand(spots[seat].FromX + 0.5, spots[seat].FromY + 0.5);
+                st.People.RemoveAll(g => g.Who == kind.Who);
+                Friend f = play.Session.Company.Join(kind, play.Player.Body.X - 14, play.Player.Body.Y + 6, tavern.Hours + 48, 7);
+                play.Step(0.1);
+                string what = $"{kind.Who} at {group}";
+                Check.That(tavern.Use(new TavernUse(TavernThing.Seat, seat, spots[seat].X, spots[seat].Y, 16, 14)), $"The player sits down ({what}).");
+                double takes = 0;
+                for (; takes < 30 && !(tavern.Find(kind.Who) is { There: true }); takes += 0.25) play.Step(0.25);
+                Guest g = tavern.Find(kind.Who)!;
+                Check.That(g is { There: true, Spot: >= 0 } && f.Act == FriendAct.Sits, $"They sit down too ({what}, {f.Act}).");
+                longest = Math.Max(longest, takes);
+                if (spots[g.Spot].Group == group) beside++;
+                else elsewhere++;
+                Check.That(Math.Abs(spots[g.Spot].X - spots[seat].X) + Math.Abs(spots[g.Spot].Y - spots[seat].Y) < 9 * 16, $"Near the player ({what}: {spots[g.Spot].Kind}).");
+                Check.That(!play.Session.Company.Fights && Math.Abs(f.Body.X - g.X) < 1, $"Where they are seen is where they are ({what}).");
+                if (spots[seat].Tabled && spots[g.Spot].Tabled)
+                {
+                    tables++;
+                    st.You.Ordered = TavernServed.Mug;
+                    int waited = 0;
+                    for (; waited < 200 && st.You.Before == TavernServed.None; waited++)
+                    {
+                        play.Step(1);
+                        if (waited % 15 == 14 && waited > 40) Console.WriteLine($"  {what} {waited}: {tavern.Hour:0.0} " + string.Join("; ", st.People.Where(q => q.Who is Folk.Liv or Folk.Holger).Select(q => $"{q.Who} {q.Step} at {q.X / 16:0.0},{q.Y / 16:0.0} spot {(q.Spot < 0 ? "-" : spots[q.Spot].Kind)} for {q.For:0.0}/{q.Stays:0.0} carries {q.Carries} serves {q.Serves} you {q.ForYou} waits {q.Waits:0.0} pushes {q.Pushes:0.0}")));
+                    }
+                    most = Math.Max(most, waited);
+                    Check.That(st.You.Before != TavernServed.None, $"What was ordered comes ({what}).");
+                    if (g.Before != TavernServed.None) served++;
+                }
+                play.Step(20);
+                Check.That(tavern.Find(kind.Who) == g && g.There, $"They stay as long as the player does ({what}).");
+                play.Walk(0, 1);
+                play.Step(0.4);
+                play.Walk(0, 0);
+                Check.That(play.StepUntil(() => f.Act == FriendAct.Follows, 5), $"They get up as the player does ({what}).");
+                Check.That(tavern.Find(kind.Who) == null, $"And are no guest any more ({what}).");
+                play.Stand(37.5, 32.5);
+                Check.That(play.StepUntil(() => Math.Abs(f.Body.X - play.Player.Body.X) + Math.Abs(f.Body.Y - play.Player.Body.Y) < 40, 14), $"And come along ({what}).");
+            }
+        Console.WriteLine($"  they sat down after {longest:0.0} s at the most, {beside} times with the player, {elsewhere} times near by; {served} of {tables} had something before them when the player had; it took {most} s at the most");
+        Check.That(served >= tables * 0.9, "What the player orders is brought for two.");
+    }
+
+    [Test]
+    public static void WhoeverSitsWithThePlayerWhenTheirTimeIsUpSitsOn()
+    {
+        TavernSpot[] spots = AmberhollowPlan.Spots;
+        Play play = TavernLifeTests.InTheCourt(4);
+        Tavern tavern = play.Session.Tavern;
+        play.Step(0.2);
+        TavernState st = tavern.State!;
+        TavernViewTests.Turn(play.Session, 13);
+        st.Stays.RemoveAll(static q => q.Who == Folk.Freja);
+        st.Stays.Add(new Stay(Folk.Freja, tavern.Hours - 10, tavern.Hours + 60, st.Stays[0].Bed));
+        int seat = Array.FindIndex(spots, static q => q.Group == "yard-0");
+        play.Stand(spots[seat].FromX + 0.5, spots[seat].FromY + 0.5);
+        Friend f = play.Session.Company.Join(Friends.Of(Folk.Freja)!, play.Player.Body.X, play.Player.Body.Y, tavern.Hours + 0.6, 7);
+        play.Step(0.1);
+        tavern.Use(new TavernUse(TavernThing.Seat, seat, spots[seat].X, spots[seat].Y, 16, 14));
+        Check.That(play.StepUntil(() => tavern.Find(Folk.Freja) is { There: true }, 20), "She sits down.");
+        Check.That(play.StepUntil(() => play.Session.Company.With == null, 60), "Her time is up.");
+        Check.That(tavern.Find(Folk.Freja) is { There: true }, "She sits on, as a guest.");
+        for (int k = 0; k < 200; k++)
+        {
+            play.Step(1);
+            Check.That(st.People.Count(static g => g.Who == Folk.Freja) <= 1, "There is one of her.");
+        }
+    }
 }

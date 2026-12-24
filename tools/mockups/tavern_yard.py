@@ -171,41 +171,19 @@ def barrel_table():
 
 # ------------------------------------------------------------------------------------------------------------ the stall of whoever is here to trade
 
-def stall(kind="plants"):
-    """A cart on two wheels, its awning up, laid out with what its owner sells."""
-    v = Vox(66, 48, 44); a = 25; C = dict(plants=(MOSSY, CREAM), lamps=(MUSTARD, INDIGO), cloth=(ROSE, CREAM), maps=(TEAL, CREAM), gems=(LACQUER, MUSTARD), odd=(INDIGO, LACQUER), herbs=(TEAL, CREAM), none=(LACQUER, CREAM), empty=(TEAL, CREAM))[kind]
+def stall(whose=None, awning=0):
+    """A cart on two wheels, its awning up; bare but for a folded cloth, or laid out with what one of those who trade has (tavern_wares.py)."""
+    v = Vox(66, 48, 44); a = 25; C = ((LACQUER, CREAM), (TEAL, CREAM))[awning]
     for x in (-a - 1, a + 1): v.add((np.hypot(v.Y + 9, v.Z - 7) < 7.6) & (np.abs(v.X - x) < 1.3) & ~((np.hypot(v.Y + 9, v.Z - 7) < 5.6) & (np.hypot(v.Y + 9, v.Z - 7) > 1.8) & (np.minimum(np.abs(v.Y + 9), np.abs(v.Z - 7)) > 0.9)), OAK, tone=0.3)
     v.add(v.box(-a, a, -20, 0, 6, 14), CEDAR, tone=-0.1, tex=wood("x", 4, 5, long=30)); v.add(v.box(-a - 1, a + 1, -21, 1, 13, 15), OAK, tone=0.6); v.add(v.box(-a + 1.4, a - 1.4, -19, -1.4, 14, 15.4), WALNUT, tone=-0.3)
     for x in (-a - 1, a + 1): v.add(v.box(x - 1.1, x + 1.1, -28, -26, 0, 33), OAK, tone=0.3)
     m = (np.abs(v.X) < a + 4) & (v.Y > -44) & (v.Y < -26) & (np.abs(v.Z - 32.0 + 0.42 * (v.Y + 26)) < 1.2) | (np.abs(v.X) < a + 4) & (v.Y > -27.4) & (v.Y < -26) & (v.Z < 33) & (v.Z > 30.4 - 2.6 * np.abs(np.sin((v.X + 90) * np.pi / 7.0))); v.add(m, C[0], tone=0.45); v.add(m & (np.mod(np.floor((v.X + 90.0) / 7.0), 2) == 0), C[1], tone=0.45)
-    put = np.linspace(-a + 5, a - 5, 5)
-    if kind == "plants":
-        for k, x in enumerate(put):
-            for y in (-14.4, -5.4): c = (CLAY, TEAL, CLAY)[int(3 * h(k, int(-y), 3))]; v.add(v.turned(x, y, [(15.4, 2.2), (19.4, 3.1)]), c, soft=0.7, flat=True); f = (ROSE, MUSTARD, LEAF, ORANGE, INDIGO)[int(5 * h(k, int(-y), 4))]; [v.add(v.ball(x + 1.7 * np.cos(q), y + 1.2 * np.sin(q), 21.4 + 0.8 * (i % 2), 1.7, 1.5, 1.6), LEAF, soft=0.6, tone=0.3) for i, q in enumerate(np.linspace(0, 5, 5))]; v.add(v.ball(x, y, 23.8, 1.9, 1.7, 1.7), f, soft=0.6, tone=0.7)
-    elif kind == "lamps":
-        for k, x in enumerate(put):
-            for y in (-14, -5.4): g = 6 + 3 * h(k, int(-y), 5); v.add(v.box(x - 2.6, x + 2.6, y - 2.2, y + 2.2, 15.4, 16.8), IRON, tone=0.7); v.add(v.box(x - 2.0, x + 2.0, y - 1.6, y + 1.6, 16.8, 16.8 + g), (PAPERLIT, AMBER)[k % 2], shine=1, tex=lambda X, Y, Z, top, x=x, g=g: 1.8 - 0.4 * np.hypot(X - x, (Z - 16.8 - g / 2) * 0.8)); v.add(v.box(x - 2.6, x + 2.6, y - 2.2, y + 2.2, 16.8 + g, 18.2 + g), IRON, tone=1.0)
-    elif kind == "cloth":
-        for k, x in enumerate(np.linspace(-a + 5, a - 5, 7)): c = (ROSE, INDIGO, MUSTARD, TEAL, LACQUER, CREAM, MOSSY)[k]; v.add((np.hypot(v.X - x, v.Z - 18.6) < 3.0) & (v.Y > -18) & (v.Y < -2.4), c, soft=0.8, tone=0.3, tex=lambda X, Y, Z, top, k=k: np.where(np.mod(Y + 60, 4) < 1, 0.9 * (k % 2), 0)); v.add((np.hypot(v.X - x, v.Z - 18.6) < 1.3) & (v.Y > -3) & (v.Y < -1.8), c, tone=-1.6)
-    elif kind == "maps":
-        for k, x in enumerate(np.linspace(-a + 4, a - 22, 6)): v.add((np.hypot(v.X - x, v.Z - 17.2 - 2.4 * (k % 2)) < 1.9) & (v.Y > -18) & (v.Y < -3), CREAM, soft=0.7, tone=0.5, tex=lambda X, Y, Z, top: np.where(np.abs(Y + 10) < 0.8, -2.6, 0))
-        v.add(v.box(a - 19, a - 3, -16, -3, 15.4, 16.6), CREAM, tone=0.7, tex=lambda X, Y, Z, top: np.where(np.abs(field(X + 40, Y * 1.4 + 40, 7, 3) - 0.5) < 0.04, -2.8, np.where(np.hypot(X - a + 8, Y + 8) < 1.0, -3.4, 0))); v.add(v.turned(a - 5, -14, [(16.6, 2.0), (18.6, 2.0)]), BRASS, soft=0.5, flat=True, tone=0.8)
-    elif kind == "gems":
-        v.add(v.box(-a + 3, a - 3, -17, -3, 15.4, 16.4), INDIGO, tone=-0.4, soft=0.4)
-        for k in range(15): x, y = -a + 6 + 7.8 * (k % 5) + 2 * (k // 5 % 2), -14.6 + 4.6 * (k // 5); c = (TEAL, LACQUER, GLASS, AMBER, ROSE, PEWTER)[int(6 * h(k, 7))]; v.add((np.abs(v.X - x) / 2.1 + np.abs(v.Y - y) / 1.8 + np.abs(v.Z - 17.4) / 2.4 < 1), c, tone=1.2, tex=lambda X, Y, Z, top, x=x: np.where(X < x, 1.0, -0.4))
-    elif kind in ("none", "empty"): v.add(v.box(-a + 4, -a + 16, -15, -5, 15.4, 18.4), CREAM, soft=0.8, tone=-0.4, tex=lambda X, Y, Z, top: np.where(np.mod(Y + 60, 3) < 1, -0.8, 0))
-    elif kind == "herbs":
-        for k, x in enumerate(put): bottle(v, x, -14.6, 15.4, (GLASS, AMBER, ROSE, TEAL, LACQUER)[k], 7.6, 2.0, CREAM); jar(v, x, -5.4, 15.4, 2.8, 4.8, (CLAY, TEAL, CREAM, LEAF, ROSE)[k], label=True)
-    else:
-        small_things(v, a)
-    return v.sheet()
-
-
-def small_things(v, a):
-    """One of everything."""
-    v.add(v.ball(-19, -13, 19.6, 3.8, 3.2, 3.8), TEAL, soft=1.0, tone=0.8, tex=lambda x, y, z, top: np.where(np.hypot(x + 20.4, z - 21) < 1.2, 2.4, 0)); v.add(v.cyl(-19, -13, 2.6, 15.4, 16.8), BRASS, flat=True, tone=0.4); v.add(v.ball(-9, -14, 18.2, 3.2, 2.8, 2.8), CREAM, soft=0.9, tone=0.3); [v.add(v.ball(-9 + s * 1.2, -11.4, 18.4, 0.8, 0.6, 0.9), SLATE, tone=-0.8) for s in (-1, 1)]
-    v.add(v.box(0, 7, -17, -11, 15.4, 20.4), WALNUT, tone=0.6); v.add(v.box(0, 7, -17, -10.6, 20.4, 22.0), WALNUT, tone=1.2); v.add(v.box(2.8, 4.4, -11, -10.2, 17.6, 19.6), BRASS, tone=1.0); bottle(v, 13, -14, 15.4, ROSE, 8, 2.4); v.add(v.tube([(19, -14, 15.4), (19, -14, 26)], 0.8), BRASS, tone=0.6); v.add(v.ball(19, -14, 27, 2.0), LACQUER, soft=0.6, tone=0.8)
-    for k, (x, c) in enumerate(((-20, MUSTARD), (-13, LACQUER), (-5, GLASS), (2, INDIGO), (9, BRASS), (17, CLAY))): v.add(v.ball(x, -5.4, 17.6, 2.4 - 0.3 * (k % 2), 1.9, 2.2), c, soft=0.8, tone=0.5)
+    import tavern_wares as W
+    if whose: W.WARES[whose](v, a)
+    else: v.add(v.box(-a + 4, -a + 16, -15, -5, 15.4, 18.4), CREAM, soft=0.8, tone=-0.4, tex=lambda X, Y, Z, top: np.where(np.mod(Y + 60, 3) < 1, -0.8, 0))
+    s = v.sheet()
+    for x, y, rows, c in W.HAND.get(whose, ()): s.rows(int(x - len(rows[0]) / 2 + 0.5), int(y - W.TOP) - len(rows) + 1, rows, {q: hexc(o) for q, o in c.items()})
+    return s
 
 
 # ------------------------------------------------------------------------------------------------------------ the beasts
@@ -316,6 +294,6 @@ def shown(put, W, H, times, path, light=None):
 
 
 if __name__ == "__main__":
-    put = [(autumn(0, 1), 34, 78), (autumn(1, 2), 92, 78), (autumn(2, 3), 150, 78), (autumn(3, 4), 208, 78), (sign(), 268, 74), (lamp_post(), 304, 74), (well(), 340, 74), (campfire(0.4), 30, 124), (log_seat(), 70, 124), (trestle(), 122, 122), (barrel_table(), 180, 122), (stall("plants"), 226, 122), (stall("lamps"), 290, 122), (stall("cloth"), 354, 122),
-           (donkey(0.4), 36, 172), (donkey(1.0, "down"), 100, 172), (hen(), 136, 170), (hen("peck", 1), 152, 172), (hen("stand", 2, -1), 168, 170), (pumpkin(0), 190, 172), (pumpkin(1), 212, 172), (pumpkin(2), 236, 172), (hay(), 266, 172), (trough(), 306, 172), (target(), 344, 172), (dummy(), 372, 172), (stall("maps"), 34, 226), (stall("gems"), 98, 226), (stall("odd"), 162, 226), (stall("herbs"), 226, 226), (scarecrow(), 278, 224), (planter(), 316, 222), (stable(), 352, 226)]
+    put = [(autumn(0, 1), 34, 78), (autumn(1, 2), 92, 78), (autumn(2, 3), 150, 78), (autumn(3, 4), 208, 78), (sign(), 268, 74), (lamp_post(), 304, 74), (well(), 340, 74), (campfire(0.4), 30, 124), (log_seat(), 70, 124), (trestle(), 122, 122), (barrel_table(), 180, 122), (stall("pernille", 1), 226, 122), (stall("mikkel"), 290, 122), (stall("yrsa"), 354, 122),
+           (donkey(0.4), 36, 172), (donkey(1.0, "down"), 100, 172), (hen(), 136, 170), (hen("peck", 1), 152, 172), (hen("stand", 2, -1), 168, 170), (pumpkin(0), 190, 172), (pumpkin(1), 212, 172), (pumpkin(2), 236, 172), (hay(), 266, 172), (trough(), 306, 172), (target(), 344, 172), (dummy(), 372, 172), (stall("torben", 1), 34, 226), (stall("osvald"), 98, 226), (stall("kaj", 1), 162, 226), (stall(), 226, 226), (scarecrow(), 278, 224), (planter(), 316, 222), (stable(), 352, 226)]
     shown(put, 404, 236, 5, sys.argv[1])

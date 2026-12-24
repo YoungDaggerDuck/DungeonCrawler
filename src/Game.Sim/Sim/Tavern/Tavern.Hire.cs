@@ -27,9 +27,10 @@ public sealed partial class Tavern
     void OnTheWay(TavernState st, Friend friend, int coins)
     {
         choices.Add(new(TavernAnswer.Days, "Stay a day more", friend.Kind.Price, 1, coins >= friend.Kind.Price && friend.Until - Hours <= 24 * (Friends.MostDays - 1)));
-        choices.Add(friend.Act == FriendAct.Waits ? new(TavernAnswer.Wait, "Come along again") : new(TavernAnswer.Wait, "Wait here for me"));
+        bool sits = friend.Act == FriendAct.Sits;
+        if (!sits) choices.Add(friend.Act == FriendAct.Waits ? new(TavernAnswer.Wait, "Come along again") : new(TavernAnswer.Wait, "Wait here for me"));
         choices.Add(new(TavernAnswer.Part, "We part here"));
-        choices.Add(new(TavernAnswer.Bye, "On we go"));
+        choices.Add(new(TavernAnswer.Bye, sits ? "Cheers" : "On we go"));
     }
 
     // They come along: from where they are, and with a word about it.
@@ -65,10 +66,20 @@ public sealed partial class Tavern
         return talks[k];
     }
 
+    /// <summary>True where whoever walks with the player has only to stay to be at home: in the hollow, while a bed there is theirs, or at the player's table.</summary>
+    internal bool IsHome(Friend friend) => State is { } st && Within(st, 2, 2) && (Home(st, friend.Kind.Who, Hours) || Find(friend.Kind.Who) != null);
+
     /// <summary>Whoever walked with the player is a guest again, from where they stand: they have come back with them.</summary>
     internal bool TakesBack(Friend friend)
     {
-        if (State is not { } st || !Here || !Due(st, friend.Kind.Who, Hours)) return false;
+        if (State is not { } st) return false;
+        // Whoever sat with the player sits on.
+        if (Find(friend.Kind.Who) is { } sat)
+        {
+            sat.Stays = sat.For + st.Chance.Between(20.0, 60.0);
+            return true;
+        }
+        if (!IsHome(friend)) return false;
         TavernSpot foot = AmberhollowPlan.Spots[road];
         int tx = Engine.Num.FloorToInt(friend.Body.X / TS) - st.X, ty = Engine.Num.FloorToInt(friend.Body.Y / TS) - st.Y;
         var g = new Guest { Who = friend.Kind.Who, X = friend.Body.X - st.X * TS, Y = friend.Body.Y - st.Y * TS, Way = SpotWay.South, GoalX = foot.FromX, GoalY = foot.FromY, BackX = (tx + 0.5) * TS, BackY = (ty + 0.5) * TS };

@@ -18,10 +18,12 @@ The owner: "Actual lively NPCs that come and go, stay random time from 1-4 days!
 
 **The house works**: Holger pours, Berit cooks, Liv carries what was poured to whoever has waited longest, Nils lights the lamps and puts them out, Ebbe plays and rests.
 
+**Those who trade have the stalls in the yard** (`Tavern.Stalls.cs`): of a morning they lay out what is theirs, each something else (`tools/mockups/tavern_wares.py`), stand by it, go off for a while, and have packed it up before dusk. There are two stalls and often more who trade: then whoever has stood by theirs for a while packs up for the next. Whose things lie on a stall is in the state.
+
 **They are there only while the player is near.** Whoever comes back finds everybody where they would be by then. So whatever is to outlast a visit is in the state apart from its people.
 
-**They walk by a map of the plan** (`TavernMap`), look only up, down or to a side, and step aside to their right when they meet.
+**They walk by a map of the plan** (`TavernMap`), look only up, down or to a side, and step aside to their right when they meet; whoever sits is in nobody's way. They come up the road and go down it: nobody is there all at once, or gone, but the Stranger.
 
 ## Consequences
 
-It is all in the simulation: saved (`TavernJson`), hashed (`Tavern.Mixed`), the same at each run. `TavernLifeTests` plays evenings: the hall is full (13 and more), nobody shares a stool, whoever sits is served, nobody is stuck.
+It is all in the simulation: saved (`TavernJson`), hashed (`Tavern.Mixed`), the same at each run. `TavernLifeTests` plays evenings: the hall is full (13 and more), nobody shares a stool, whoever sits is asked and served at every one of the seats, nobody is stuck, and nobody vanishes.

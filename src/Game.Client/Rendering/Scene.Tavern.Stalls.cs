@@ -1,0 +1,44 @@
+// The two stalls in the yard of the tavern (Scene.Tavern.cs is the hub): bare, or with what somebody who trades has laid out there. Whose things lie on them is the session's (Sim/Tavern/Tavern.Stalls.cs); here they are laid there a third at a time from the west,
+// and taken away the other way round, while whoever they belong to stands behind them.
+
+using Game.Art;
+using Game.Content;
+using Game.Sim;
+
+namespace Game.Rendering;
+
+public sealed partial class Scene
+{
+    // What is seen to lie on a stall: whose it is, how many thirds of it, when the next is laid there or taken away; and when the stall was last seen.
+    struct Laid
+    {
+        public Folk Whose;
+        public int Thirds;
+        public double Next, Seen;
+    }
+
+    // How long it takes them to lay out a third.
+    const double LaysFor = 0.36;
+
+    void AddStalls(GameSession session, double glass)
+    {
+        TavernArt own = TavernOf;
+        for (int k = 0; k < TavernPlaces.Stalls.Length; k++)
+        {
+            (int x, int y) = TavernPlaces.Stalls[k];
+            Put(own.Stalls[k], x, y, y, 1 - glass, k);
+            Lamp(x, y - 10, 4.6, 0.5 * glass, JarLight);
+            ref Laid table = ref tavern.Tables[k];
+            Folk now = session.Tavern.Keeps(k);
+            // Whoever only comes by finds it as it is.
+            if (Math.Abs(placeNow - table.Seen) > 0.5) table = new Laid { Whose = now, Thirds = now == Folk.None ? 0 : TavernArt.Thirds };
+            table.Seen = placeNow;
+            if (placeNow >= table.Next)
+            {
+                if (table.Whose != now && table.Thirds > 0) (table.Thirds, table.Next) = (table.Thirds - 1, placeNow + LaysFor);
+                else if (now != Folk.None && (table.Whose != now || table.Thirds < TavernArt.Thirds)) (table.Whose, table.Thirds, table.Next) = (now, table.Thirds + 1, placeNow + LaysFor);
+            }
+            for (int third = 0; third < table.Thirds; third++) Put(own.WaresOf(table.Whose, third), x, y, y + 0.1, 0, k);
+        }
+    }
+}

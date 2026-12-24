@@ -170,6 +170,7 @@ public sealed partial class Tavern
         TavernSpot spot = AmberhollowPlan.Spots[you.Seat];
         s.Sounds.At(Cues.CupSet, st.X * TS + spot.MugX, st.Y * TS + spot.MugY);
         Tell(TavernMoment.Served, st.X * TS + spot.MugX, st.Y * TS + spot.MugY, (int)you.Before);
+        ForTwo(st);
     }
 
     // ---- the bed ----

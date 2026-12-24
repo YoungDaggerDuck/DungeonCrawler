@@ -1,7 +1,8 @@
 // Amberhollow and the tavern of the Sleepy Mole as a frame shows them (decision 0140; Scene.cs is the hub): all there that moves, or shines, or changes by the hour. What only stands there is in its tiles. The hour, who is there and what each of them does come from the
 // session (Game.Sim's Tavern). Nothing here decides anything. Drawn after tools/mockups/tavern.py.
 //
-//   Scene.Tavern.cs        the house, its fires, its beds and its mole; the yard with the maple, the strings of lights, the stalls, the donkey and the hens
+//   Scene.Tavern.cs        the house, its fires, its beds and its mole; the yard with the maple, the strings of lights, the donkey and the hens
+//   Scene.Tavern.Stalls.cs the stalls, and what lies on them
 //   Scene.Tavern.Air.cs    smoke and steam, the day that falls in, leaves in the air
 //   Scene.Tavern.Folk.cs   the people
 //   Scene.Dare.cs          the fight with the Stranger, and what the house does meanwhile (Scene.Dare.House.cs)
@@ -29,6 +30,7 @@ public sealed partial class Scene
         public PetalCover? Leaves;
         public World? Of;
         public readonly Hen[] Hens = [.. TavernPlaces.Hens.Select(static (at, k) => new Hen { X = at.X, Y = at.Y, ToX = at.X, ToY = at.Y, Kind = k % 3 })];
+        public readonly Laid[] Tables = new Laid[TavernPlaces.Stalls.Length];
         public bool New = true;
     }
 
@@ -76,6 +78,7 @@ public sealed partial class Scene
         AddFolk(session);
         AddDare(session, between);
         AddTavernUse(session, st);
+        wordsAt.Clear();
         AddTavernAir(session);
         tavern.New = false;
     }
@@ -155,12 +158,7 @@ public sealed partial class Scene
             }
         }
 
-        for (int k = 0; k < TavernPlaces.Stalls.Length; k++)
-        {
-            (int x, int y) = TavernPlaces.Stalls[k];
-            Put(own.Stalls[k == 0 ? 0 : ^1], x, y, y, 1 - glass, k);
-            Lamp(x, y - 10, 4.6, 0.5 * glass, JarLight);
-        }
+        AddStalls(session, glass);
 
         (int nx, int ny) = TavernPlaces.Donkey;
         bool eats = placeNow % 23 < 13;

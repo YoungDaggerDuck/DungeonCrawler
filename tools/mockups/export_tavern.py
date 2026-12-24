@@ -19,6 +19,7 @@ import greenery as N  # noqa: E402
 import taproom as P  # noqa: E402
 import tavern as V  # noqa: E402
 import tavern_rooms as M  # noqa: E402
+import tavern_wares as W  # noqa: E402
 import tavern_yard as Y  # noqa: E402
 import tearoom as R  # noqa: E402
 from kit import Sheet  # noqa: E402
@@ -173,7 +174,8 @@ def drawings(p, S):
     for k, (n, make, x, y) in enumerate(V.beds()):
         full = (0, 1, 2, 3) if n in ("good", "pair") else (0, 1); out += XG.reel("Bed" + "ABCDEFGHIJKLMNOP"[k], [bare(make(w)) for w in full], f"The bed {k}, in the room called {n}: empty, and with somebody in it.")
     out += [f"    public static Drawing[][] Beds => [{', '.join('Bed' + 'ABCDEFGHIJKLMNOP'[k] for k in range(len(V.beds())))}];", "    /// <summary>Where each has its foot.</summary>", f"    public static readonly (int X, int Y)[] BedsAt = [{', '.join('(%d, %d)' % (OX + x, OY + y) for _, _, x, y in V.beds())}];", ""]
-    out += XG.several("Stalls", [bare(Y.stall(k)) for k in ("none", "plants", "lamps", "cloth", "maps", "gems", "odd", "herbs", "empty")], "A stall: empty, and laid out by each who trades; and the other one empty.")
+    out += XG.several("Stalls", [bare(Y.stall(None, k)) for k in (0, 1)], "The two stalls, bare but for a folded cloth.")
+    out += XG.several("Wares", [q for who in W.WARES for q in laid_out(who)], f"What those who trade lay out on them, each in three parts from the west: {', '.join(who.capitalize() for who in W.WARES)}.")
     out += XG.reel("DonkeyStands", [bare(Y.donkey(k * 0.75)) for k in range(8)], "The donkey, its head up.") + XG.reel("DonkeyEats", [bare(Y.donkey(k * 0.75, "down")) for k in range(8)], "And down at the hay.")
     out += XG.several("Hens", [bare(Y.hen(look, k, w)) for k in range(3) for look in ("stand", "peck") for w in (1, -1)], "Hens, white, brown and speckled: standing to the east and to the west, pecking to the east and to the west.")
     for name, i, note in (("Windows", 3, "The windows of the house, lit from within: what of its walls shines out of an evening"), ("Sunny", 4, "What of its walls the day falls on within, through those windows")):
@@ -181,6 +183,13 @@ def drawings(p, S):
     small = tabled(); out += XG.several("Tabled", [s for s in small], "What a guest has before them: a mug full, half, empty; a plate of stew, of bread and cheese, of pie, an empty one; a cup of tea.")
     while out[-1] == "": out.pop()
     open("src/Game.Client/Art/TavernDrawings.g.cs", "w", newline="\n").write("\n".join(out + ["}", ""]))
+
+
+def laid_out(who):
+    """What of a stall is another when somebody's things lie on it, in three parts, cut where there is least to cut."""
+    full, empty = Y.stall(who), Y.stall(); on = full.on & (~empty.on | (np.abs(full.rgb - empty.rgb).max(2) > 1e-6)); cols = on.sum(0); near = lambda x: min(range(full.ox + x - 4, full.ox + x + 5), key=lambda c: (cols[c - 1:c + 1].sum(), abs(c - full.ox - x))); cuts = (0, near(-9), near(9), on.shape[1]); out = []
+    for a, b in zip(cuts, cuts[1:]): q = Sheet(on.shape[1], on.shape[0], full.ox, full.oy); q.on[:, a:b] = on[:, a:b]; q.rgb[q.on] = full.rgb[q.on]; q.cast = q.glow = None; out.append(q)
+    return out
 
 
 def parted(s, x, y, wide=96):

@@ -76,7 +76,9 @@ public sealed partial class Scene
             double shown = Math.Clamp((t - tavernChosenSince) / 0.14, 0, 1);
             (double keyX, double keyY) = TavernShape(st, use, shown * (0.72 + 0.22 * Math.Sin(t * 5)));
             Picture key = art.Grove.KeyCap[0];
-            Marks.Add(new Mark { Picture = key.Colour, X = Math.Round(keyX) - key.OriginX, Y = Math.Round(keyY + Math.Sin(t * 3.4)) - key.OriginY, Strength = shown });
+            // Over what they or somebody beside them is saying, if anybody is; keyX and keyY are the world's, what is said the hollow's.
+            double kx = Math.Round(keyX) - key.OriginX, ky = placeTop + AboveWords(kx - placeLeft, Math.Round(keyY) - key.OriginY - placeTop, key.Colour.Width, key.Colour.Height);
+            Marks.Add(new Mark { Picture = key.Colour, X = kx, Y = ky + Math.Round(Math.Sin(t * 3.4)), Strength = shown });
         }
         for (int k = 0; k < coinsPass; k++)
         {
@@ -100,7 +102,9 @@ public sealed partial class Scene
             case TavernThing.Cup:
                 TavernSpot at = AmberhollowPlan.Spots[st.You.Seat];
                 Picture before = TavernOf.Tabled[(int)st.You.Before - 1];
-                return Round(before.Colour, before.OriginX, before.OriginY, at.MugX, at.MugY, at.MugLine);
+                (double X, double Y) over = Round(before.Colour, before.OriginX, before.OriginY, at.MugX, at.MugY, at.MugLine);
+                // Over it would be over the face of whoever looks out of the picture: then the key goes under it.
+                return at.Way == SpotWay.South ? (over.X, placeTop + at.MugY + 17) : over;
             case TavernThing.Mole:
                 Reel mole = TavernOf.Mole;
                 return Round(mole.Frames[(int)(placeNow / 3.6 * mole.Count) % mole.Count], mole.OriginX, mole.OriginY, TavernPlaces.Mole.X, TavernPlaces.Mole.Y, TavernPlaces.Mole.Y);

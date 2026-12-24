@@ -62,6 +62,27 @@ public sealed partial class Company(GameSession session)
         f.Trail.Clear();
     }
 
+    /// <summary>They sit down with the player; they have come to their seat; and they are on their feet again, at a place.</summary>
+    internal void SitsDown()
+    {
+        if (With is not { } f) return;
+        (f.Act, f.For, f.Stuck) = (FriendAct.Sits, 0, 0);
+        f.Trail.Clear();
+    }
+
+    internal void Settled()
+    {
+        if (With is { } f) Says(One(f, f.Kind.Sits), false);
+    }
+
+    internal void GetsUp(double x, double y)
+    {
+        if (With is not { } f) return;
+        (f.Act, f.For) = (FriendAct.Follows, 0);
+        if (f.Body.Overlaps(s.World, x, y)) Beside(f);
+        else f.StandAt(x, y);
+    }
+
     /// <summary>How much harder the player's digging goes for having them near.</summary>
     public double Digs => With is { Alive: true } f && f.Kind.Digs != 1 && Far2(f, s.Player) < 5.0 * TS * 5 * TS ? f.Kind.Digs : 1;
 
@@ -94,8 +115,11 @@ public sealed partial class Company(GameSession session)
                 if (f.For >= RisesFor) (f.Act, f.For) = (FriendAct.Follows, 0);
                 break;
             case FriendAct.Leaves:
-                // At the tavern they are simply at home again.
-                if (f.For > 1.5 && s.Tavern.TakesBack(f) || Away(f, dt)) With = null;
+                // At the tavern they are simply at home again, once they have said what they say.
+                if (s.Tavern.IsHome(f) ? f.For > TavernTalk.Lasts(f.Kind.Goes) && s.Tavern.TakesBack(f) : Away(f, dt)) With = null;
+                break;
+            case FriendAct.Sits:
+                if (hours >= f.Until) Go();
                 break;
             case FriendAct.Strikes:
                 Halt(f, dt);
