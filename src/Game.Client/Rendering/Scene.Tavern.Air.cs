@@ -94,7 +94,7 @@ public sealed partial class Scene
                 int one = square * 977 + (int)round;
                 double fromX = (cx + Own(one, 1, 96)) * LeafDrifts, fromY = (cy + Own(one, 2, 96)) * LeafDrifts, high = 34 + 36 * Own(one, 3, 96), fast = 8 + 7 * Own(one, 4, 96), aside = 1 + 2.4 * Own(one, 5, 96), began = Wind(t - since);
                 double u = since / takes, gone = wind - began, x = fromX + fast * gone + 5 * Math.Sin(since * (0.9 + 0.5 * Own(one, 6, 96)) + one % 7), y = fromY + aside * gone, h = high * (1 - u) + 3 * Math.Sin(since * 1.7 + one % 5) * Math.Sin(Math.PI * u);
-                if (Math.Abs(x - placeX) > 240 || Math.Abs(y - placeY) > 200 || Roofed(session.World, t - since, takes, began, fromX, fromY, fast, aside)) continue;
+                if (Math.Abs(x - placeX) > 240 || Math.Abs(y - placeY) > 200 || Roofed(session.World, t - since, takes, began, fromX, fromY, fast, aside, high)) continue;
                 LeafAloft(one, placeLeft + x, placeTop + y, h, since, takes, 1000 + (cy & 63) * 64 + (cx & 63));
             }
     }
@@ -110,15 +110,16 @@ public sealed partial class Scene
         if (h < 24) Temple.OnFloor.Add(new TempleView.Point(x, y, Rgba.Black, 0.18, 1));
     }
 
-    // Whether it would, anywhere on its way, go over a room or over what is not under the sky: then it is not there at all.
-    bool Roofed(World world, double from, double takes, double began, double fromX, double fromY, double fast, double aside)
+    // Whether it would, anywhere on its way, go over a room or over what is not under the sky, or be seen before one, as high as it flies: then it is not there at all.
+    bool Roofed(World world, double from, double takes, double began, double fromX, double fromY, double fast, double aside, double high)
     {
         for (int k = 0; k <= 5; k++)
         {
-            double gone = Wind(from + takes * k / 5.0) - began;
-            ushort ground = world.GetTile(TileLayer.Ground, Num.FloorToInt((placeLeft + fromX + fast * gone) / World.TS), Num.FloorToInt((placeTop + fromY + aside * gone) / World.TS));
-            if (ground is not (Tiles.TavernGrass or Tiles.TavernEarth)) return true;
+            double gone = Wind(from + takes * k / 5.0) - began, x = placeLeft + fromX + fast * gone, y = placeTop + fromY + aside * gone;
+            if (!Open(x, y) || !Open(x, y - high * (1 - k / 5.0))) return true;
         }
         return false;
+
+        bool Open(double x, double y) => world.GetTile(TileLayer.Ground, Num.FloorToInt(x / World.TS), Num.FloorToInt(y / World.TS)) is Tiles.TavernGrass or Tiles.TavernEarth;
     }
 }

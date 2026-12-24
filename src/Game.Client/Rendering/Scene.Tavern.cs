@@ -153,7 +153,7 @@ public sealed partial class Scene
         for (int k = 0; k < TavernPlaces.Stalls.Length; k++)
         {
             (int x, int y) = TavernPlaces.Stalls[k];
-            Put(own.Stalls[0], x, y, y, 1 - glass, k);
+            Put(own.Stalls[k == 0 ? 0 : ^1], x, y, y, 1 - glass, k);
             Lamp(x, y - 10, 4.6, 0.5 * glass, JarLight);
         }
 

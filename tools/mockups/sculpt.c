@@ -51,15 +51,49 @@ static float far_(const Round *o, V p, float *t)
     return 1e9f;
 }
 
+#define MOST 400
+static struct { float x, y, z, r; } ball[MOST], round_[MOST]; static int first[MOST + 1], groups;                   // the ball each group and each round lies within: what is further off than something already met need not be asked
+
+static void bounds(const Round *R, int n)
+{
+    groups = 0;
+    for (int i = 0; i < n; i++)
+    {
+        const float *a = R[i].a; float x = a[0], y = a[1], z = a[2], r = 0;
+        switch ((int)R[i].type)
+        {
+            case LIMB: x = (a[0] + a[4]) / 2; y = (a[1] + a[5]) / 2; z = (a[2] + a[6]) / 2; r = len((V){a[0] - x, a[1] - y, a[2] - z}) + fmaxf(a[3], a[7]); break;
+            case BENT: x = (a[0] + a[4] + a[8]) / 3; y = (a[1] + a[5] + a[9]) / 3; z = (a[2] + a[6] + a[10]) / 3; for (int q = 0; q < 12; q += 4) r = fmaxf(r, len((V){a[q] - x, a[q + 1] - y, a[q + 2] - z})); r += fmaxf(a[3], fmaxf(a[7], a[11])); break;
+            case EGG: r = fmaxf(a[12], fmaxf(a[13], a[14])); break;
+            case DISC: r = a[12] + a[13] + fabsf(a[14]); break;
+            case RING: r = a[12] + a[13]; break;
+            case BOX: r = sqrtf(a[12] * a[12] + a[13] * a[13] + a[14] * a[14]); break;
+            case TURNED: { int m = (int)a[13]; float lo = a[14], hi = a[14 + 2 * m - 2], w = 0, c = (lo + hi) / 2; for (int q = 0; q < m; q++) w = fmaxf(w, a[15 + 2 * q]); x += a[9] * c; y += a[10] * c; z += a[11] * c; r = sqrtf(w * w + (hi - lo) * (hi - lo) / 4); break; }
+        }
+        round_[i].x = x; round_[i].y = y; round_[i].z = z; round_[i].r = r;
+    }
+    for (int i = 0; i < n;)
+    {
+        int b = i; float x = 0, y = 0, z = 0, r = 0, soft = 0; int m = 0; for (; i < n && R[i].group == R[b].group; i++) if (R[i].op == 0) { x += round_[i].x; y += round_[i].y; z += round_[i].z; m++; soft = fmaxf(soft, R[i].k); }
+        if (m) { x /= m; y /= m; z /= m; } for (int q = b; q < i; q++) if (R[q].op == 0) r = fmaxf(r, len((V){round_[q].x - x, round_[q].y - y, round_[q].z - z}) + round_[q].r);
+        ball[groups].x = x; ball[groups].y = y; ball[groups].z = z; ball[groups].r = r + soft * 0.8f + 0.2f; first[groups++] = b;
+    }
+    first[groups] = n;
+}
+
+static inline float off(V p, float x, float y, float z, float r) { return len((V){p.x - x, p.y - y, p.z - z}) - r; }
+
 static float all_(const Round *R, int n, V p, int *who, float *along)
 {
-    float best = 1e9f; int bw = -1; float ba = 0; int i = 0;
-    while (i < n)
+    float best = 1e9f; int bw = -1; float ba = 0;
+    for (int g = 0; g < groups; g++)
     {
-        float g = R[i].group, d = 1e9f, near = 1e9f; int w = i; float at = 0;
-        for (; i < n && R[i].group == g; i++)
+        if (0.8f * off(p, ball[g].x, ball[g].y, ball[g].z, ball[g].r) > best) continue;
+        float d = 1e9f, near = 1e9f; int w = first[g]; float at = 0;
+        for (int i = first[g]; i < first[g + 1]; i++)
         {
-            float t, e = far_(&R[i], p, &t), k = R[i].k; int op = (int)R[i].op;
+            int op = (int)R[i].op; float k = R[i].k; if (op == 0 && d < 9e8f && 0.8f * off(p, round_[i].x, round_[i].y, round_[i].z, round_[i].r) > d + k) continue;
+            float t, e = far_(&R[i], p, &t);
             if (op == 0) { if (e < near) { near = e; w = i; at = t; } if (d > 9e8f) d = e; else if (k > 0) { float h = fmaxf(k - fabsf(d - e), 0) / k; d = fminf(d, e) - h * h * k * 0.25f; } else d = fminf(d, e); }
             else { float c = op == 1 ? -e : e; if (k > 0) { float h = fmaxf(k - fabsf(d - c), 0) / k; d = fmaxf(d, c) + h * h * k * 0.25f; } else d = fmaxf(d, c); }
         }
@@ -72,10 +106,10 @@ static float all_(const Round *R, int n, V p, int *who, float *along)
 // w by h pixels, s by s looks to each; the foot of the figure at column ox (its middle) and row oy. out: hit, round, x, y, z, nx, ny, nz, open, sun, along.
 void look(const Round *R, int n, int w, int h, int s, float ox, float oy, float deep, const float *sun, float *out)
 {
-    float nrm = 1.0f / sqrtf(1 + deep * deep); V d = {0, -nrm, -deep * nrm}, L = {sun[0], sun[1], sun[2]};
+    float nrm = 1.0f / sqrtf(1 + deep * deep); V d = {0, -nrm, -deep * nrm}, L = {sun[0], sun[1], sun[2]}; bounds(R, n); float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f; for (int g = 0; g < groups; g++) { float r = ball[g].r * 1.1f + 0.5f, m = deep * ball[g].y - ball[g].z, e = r * sqrtf(1 + deep * deep); x0 = fminf(x0, ball[g].x - r); x1 = fmaxf(x1, ball[g].x + r); y0 = fminf(y0, m - e); y1 = fmaxf(y1, m + e); }
     for (int j = 0; j < h * s; j++) for (int i = 0; i < w * s; i++)
     {
-        float *o = out + 11 * (j * w * s + i), X = (i + 0.5f) / s - ox, S = (j + 0.5f) / s - oy, z0 = 58; V p = {X, (S + z0) / deep, z0}; o[0] = 0; float t = 0; int hit = 0;
+        float *o = out + 11 * (j * w * s + i), X = (i + 0.5f) / s - ox, S = (j + 0.5f) / s - oy, z0 = 58; V p = {X, (S + z0) / deep, z0}; o[0] = 0; if (X < x0 || X > x1 || S < y0 || S > y1) continue; float t = 0; int hit = 0;
         for (int m = 0; m < 110; m++)
         {
             V q = {p.x, p.y + d.y * t, p.z + d.z * t}; if (q.z < -0.6f) break;

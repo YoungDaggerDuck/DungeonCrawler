@@ -8,6 +8,9 @@ public enum TavernSpotKind
     // In the house: to sit and eat, drink, play.
     Bar, Bench, Table, Dice, Cards, Board, Arm, Seat, Home, Rest, Write, Desk, Reading,
 
+    // The table in the dark end of the hall: his place at it, and the chair before it that nobody takes.
+    Alone, Dare,
+
     // To stand and do something, or look on.
     Listen, Dance, Hearth, Mole, Notices, Slate, Shelf, Cue, Darts, Wash,
 

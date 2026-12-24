@@ -21,6 +21,9 @@ public static partial class Tiles
     // What moves, shines or can be used.
     public const ushort TavernHearth = 245, TavernMole = 246, TavernStove = 247, TavernTub = 248, TavernLute = 249, TavernBed = 250, TavernFire = 251, TavernDonkey = 252, TavernSign = 253, TavernMaple = 254, TavernStall = 255, TavernLamp = 256, TavernLampLit = 257;
 
+    /// <summary>The one table in the dark end of the hall, whose candle burns blue.</summary>
+    public const ushort TavernCold = 258;
+
     static TileKind[] TavernKinds() =>
     [
         new() { Id = TavernGrass, Name = "tavern-grass", Title = "Grass", Layer = TileLayer.Ground, Family = "grass", Sky = true, Rank = 8 },
@@ -51,6 +54,7 @@ public static partial class Tiles
         GroveObject(TavernStall, "tavern-stall", "Stall", "wood") with { Unseen = true },
         GroveObject(TavernLamp, "tavern-lamp", "Lamp", "wood"),
         GroveObject(TavernLampLit, "tavern-lamp-lit", "Lamp", "wood", light: new LightKind(5.6, new Rgba(255, 192, 112), Flicker: 0.04)),
+        GroveObject(TavernCold, "tavern-cold", "A blue candle", "wood", light: new LightKind(3.6, new Rgba(120, 168, 255), Flicker: 0.10)),
     ];
 
     /// <summary>True for ground of Amberhollow: under its open sky, or a floor of its house.</summary>
@@ -59,7 +63,7 @@ public static partial class Tiles
     public static bool IsTavernWall(ushort wall) => wall is TavernWall1 or TavernWall2;
 
     /// <summary>True for what stands there and has its picture by its state.</summary>
-    public static bool IsTavernObject(ushort kind) => kind is >= TavernThing and <= TavernLampLit;
+    public static bool IsTavernObject(ushort kind) => kind is >= TavernThing and <= TavernCold;
 
     /// <summary>True for what is laid over the ground there, a picture to a tile by its state.</summary>
     public static bool IsTavernLaid(ushort floor) => floor is >= TavernPath1 and <= TavernBoards;

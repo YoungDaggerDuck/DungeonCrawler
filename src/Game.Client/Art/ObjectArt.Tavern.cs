@@ -16,7 +16,7 @@ public static partial class ObjectArt
 
     static int TavernDesigns(ushort kind) => kind switch
     {
-        Tiles.TavernThing or Tiles.TavernBit or Tiles.TavernCandle or Tiles.TavernBright => tavernThings.Length,
+        Tiles.TavernThing or Tiles.TavernBit or Tiles.TavernCandle or Tiles.TavernBright or Tiles.TavernCold => tavernThings.Length,
         Tiles.AmberTree => amberTrees.Length,
         Tiles.TavernBush => tavernBushes.Length,
         _ => 1,
@@ -27,7 +27,7 @@ public static partial class ObjectArt
         if (Tiles.Of(kind).Unseen) return new Picture(new PixelCanvas(1, 1), 0, 1);
         return kind switch
         {
-            Tiles.TavernThing or Tiles.TavernBit or Tiles.TavernCandle or Tiles.TavernBright => Of(tavernThings[design]),
+            Tiles.TavernThing or Tiles.TavernBit or Tiles.TavernCandle or Tiles.TavernBright or Tiles.TavernCold => Of(tavernThings[design]),
             Tiles.TavernBush => Standing(tavernBushes[design], GroveFoot),
             Tiles.AmberTree => AmberTree(design),
             Tiles.TavernLamp => Standing(TavernDrawings.Lamps[0], TavernLampFoot),

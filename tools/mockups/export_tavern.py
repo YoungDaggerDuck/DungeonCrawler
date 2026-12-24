@@ -83,7 +83,7 @@ class Stood(XG.Stands):
 def standing(p):
     S = Stood(); S.pictures = {"Things": []}; S.lamps = []
     for (name, s, x, y, line, rect), (dx, dy, cast) in [(q, (OX, OY, False)) for q in V.inside()] + [(q, (0, 0, True)) for q in V.outside()]:
-        kind = "tavern-bright" if name == "Candles" else "tavern-candle" if name in SOFT else "tavern-thing"
+        kind = "tavern-bright" if name == "Candles" else "tavern-cold" if name == "LonelyTable" else "tavern-candle" if name in SOFT else "tavern-thing"
         S.add(kind if rect else "tavern-bit", "Things", name, s, x + dx, y + dy, line + dy, rect, cast=cast and name not in ("TreeBench",))
     room = lambda n, x, y: (V.room(n)[0] + x + OX, V.room(n)[1] + y + OY); far = {}
     far["Hearth"] = S.own("tavern-hearth", *room("hall", 184, 26), (-33, 33, -18, 8)); far["Mole"] = S.own("tavern-mole", *room("hall", 242, 50), (-30, 30, -30, 2))
@@ -173,7 +173,7 @@ def drawings(p, S):
     for k, (n, make, x, y) in enumerate(V.beds()):
         full = (0, 1, 2, 3) if n in ("good", "pair") else (0, 1); out += XG.reel("Bed" + "ABCDEFGHIJKLMNOP"[k], [bare(make(w)) for w in full], f"The bed {k}, in the room called {n}: empty, and with somebody in it.")
     out += [f"    public static Drawing[][] Beds => [{', '.join('Bed' + 'ABCDEFGHIJKLMNOP'[k] for k in range(len(V.beds())))}];", "    /// <summary>Where each has its foot.</summary>", f"    public static readonly (int X, int Y)[] BedsAt = [{', '.join('(%d, %d)' % (OX + x, OY + y) for _, _, x, y in V.beds())}];", ""]
-    out += XG.several("Stalls", [bare(Y.stall(k)) for k in ("none", "plants", "lamps", "cloth", "maps", "gems", "odd", "herbs")], "A stall: empty, and laid out by each who trades.")
+    out += XG.several("Stalls", [bare(Y.stall(k)) for k in ("none", "plants", "lamps", "cloth", "maps", "gems", "odd", "herbs", "empty")], "A stall: empty, and laid out by each who trades; and the other one empty.")
     out += XG.reel("DonkeyStands", [bare(Y.donkey(k * 0.75)) for k in range(8)], "The donkey, its head up.") + XG.reel("DonkeyEats", [bare(Y.donkey(k * 0.75, "down")) for k in range(8)], "And down at the hay.")
     out += XG.several("Hens", [bare(Y.hen(look, k, w)) for k in range(3) for look in ("stand", "peck") for w in (1, -1)], "Hens, white, brown and speckled: standing to the east and to the west, pecking to the east and to the west.")
     for name, i, note in (("Windows", 3, "The windows of the house, lit from within: what of its walls shines out of an evening"), ("Sunny", 4, "What of its walls the day falls on within, through those windows")):

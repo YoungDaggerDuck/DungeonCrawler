@@ -54,7 +54,7 @@ class Sculpt:
 W, H, FOOT = 56, 60, 50
 
 
-def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95):
+def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95, places=None):
     """
     What the game shows of somebody: {(row from the ground, column from their middle): colour}. Every pixel takes the stuff that fills most of it, in the one of its tones that fits the light there. Light is smoothed within a stuff before it is cut into tones, so that they lie in clean patches; what a stuff
     is like close to (knitting, locks, folds) is put on after. A stuff called "face…" is lit evenly: a face is never lost in the dark.
@@ -82,6 +82,8 @@ def seen(s, dress, fine=4, base=0.75, sunny=3.1, sky=1.55, close=1.35, edge=0.95
                 if not on[y, x]: continue
                 near = [(idx[y + a, x + b]) for a, b in ((-1, 0), (1, 0), (0, -1), (0, 1)) if on[y + a, x + b] and best[y + a, x + b] == best[y, x]]
                 if len(near) >= 3 and idx[y, x] not in near: idx[y, x] = max(set(near), key=near.count)
+    if places is not None:
+        for k in (1, 2): q = cell(p[..., k]); places.append((q * same).sum(-1) / np.maximum(1, same.sum(-1)))                              # how far towards us, and how high, what is seen there lies
     return {(y - FOOT, x - W // 2): tuple(int(c) for c in dress[names[best[y, x]]][idx[y, x]]) for y, x in np.argwhere(on)}, far
 
 

@@ -199,6 +199,17 @@ def round_table(what="dice"):
     return v.sheet()
 
 
+COLD = ramp("#24407c", "#3a66b4", "#5e96dc", "#96c8f4", "#ccecfc", "#f0fcff", "#ffffff")
+
+
+def lonely_table():
+    """His, in the dark end of the hall: small, square, older than the house, four scores across it as from claws, and a stub of a candle that burns blue."""
+    v = Vox(34, 26, 28); [v.add(v.box(x - 1.1, x + 1.1, y - 1.1, y + 1.1, 0, 9.6), WALNUT, tone=-0.3) for x in (-9.4, 9.4) for y in (-14.0, -2.6)]
+    v.add(v.box(-11.4, 11.4, -16.4, -0.8, 9.4, 11.4), WALNUT, soft=0.3, tone=-0.1, tex=lambda x, y, z, top: np.where(top & (np.mod(y + 60, 5) < 1), -1.0, 0) + np.where(top & (np.mod(x - 0.5 * y + 60.0, 3.0) < 1) & (np.abs(x + 3.0 - 0.5 * (y + 4)) < 6) & (y > -7.6) & (y < -2.0), 1.8, 0) + np.where(~top, -0.5, 0))
+    v.add(v.turned(8.0, -4.4, [(11.4, 1.7), (12.2, 1.5), (13.6, 1.3)]), CREAM, soft=0.4, tone=0.0, flat=True); v.add(v.ball(6.6, -3.0, 11.6, 1.5, 1.0, 0.5), CREAM, tone=0.2); v.add(v.turned(8.0, -4.4, [(13.8, 1.0), (15.0, 1.4), (17.0, 0.7), (18.2, 0.3)]), COLD, shine=1, tone=1.0, flat=True)
+    return v.sheet()
+
+
 def armchair(way="front", tones=MOSSY, seed=0, part=None):
     """A deep chair with wings, buttons in its back, its arms worn shiny, a cushion that does not match."""
     v = Vox(34, 28, 30, front=4); fig = lambda x, y, z, top: np.where(top, 0, 0.3) - 1.0 * ((np.hypot(np.mod(x + 60, 5) - 2.5, np.mod(z + 60, 5) - 2.5) < 0.8) & (z > 9))

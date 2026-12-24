@@ -173,7 +173,7 @@ def barrel_table():
 
 def stall(kind="plants"):
     """A cart on two wheels, its awning up, laid out with what its owner sells."""
-    v = Vox(66, 48, 44); a = 25; C = dict(plants=(MOSSY, CREAM), lamps=(MUSTARD, INDIGO), cloth=(ROSE, CREAM), maps=(TEAL, CREAM), gems=(LACQUER, MUSTARD), odd=(INDIGO, LACQUER), herbs=(TEAL, CREAM), none=(FIELD, CREAM))[kind]
+    v = Vox(66, 48, 44); a = 25; C = dict(plants=(MOSSY, CREAM), lamps=(MUSTARD, INDIGO), cloth=(ROSE, CREAM), maps=(TEAL, CREAM), gems=(LACQUER, MUSTARD), odd=(INDIGO, LACQUER), herbs=(TEAL, CREAM), none=(LACQUER, CREAM), empty=(TEAL, CREAM))[kind]
     for x in (-a - 1, a + 1): v.add((np.hypot(v.Y + 9, v.Z - 7) < 7.6) & (np.abs(v.X - x) < 1.3) & ~((np.hypot(v.Y + 9, v.Z - 7) < 5.6) & (np.hypot(v.Y + 9, v.Z - 7) > 1.8) & (np.minimum(np.abs(v.Y + 9), np.abs(v.Z - 7)) > 0.9)), OAK, tone=0.3)
     v.add(v.box(-a, a, -20, 0, 6, 14), CEDAR, tone=-0.1, tex=wood("x", 4, 5, long=30)); v.add(v.box(-a - 1, a + 1, -21, 1, 13, 15), OAK, tone=0.6); v.add(v.box(-a + 1.4, a - 1.4, -19, -1.4, 14, 15.4), WALNUT, tone=-0.3)
     for x in (-a - 1, a + 1): v.add(v.box(x - 1.1, x + 1.1, -28, -26, 0, 33), OAK, tone=0.3)
@@ -193,7 +193,7 @@ def stall(kind="plants"):
     elif kind == "gems":
         v.add(v.box(-a + 3, a - 3, -17, -3, 15.4, 16.4), INDIGO, tone=-0.4, soft=0.4)
         for k in range(15): x, y = -a + 6 + 7.8 * (k % 5) + 2 * (k // 5 % 2), -14.6 + 4.6 * (k // 5); c = (TEAL, LACQUER, GLASS, AMBER, ROSE, PEWTER)[int(6 * h(k, 7))]; v.add((np.abs(v.X - x) / 2.1 + np.abs(v.Y - y) / 1.8 + np.abs(v.Z - 17.4) / 2.4 < 1), c, tone=1.2, tex=lambda X, Y, Z, top, x=x: np.where(X < x, 1.0, -0.4))
-    elif kind == "none": v.add(v.box(-a + 4, -a + 16, -15, -5, 15.4, 18.4), CREAM, soft=0.8, tone=-0.4, tex=lambda X, Y, Z, top: np.where(np.mod(Y + 60, 3) < 1, -0.8, 0))
+    elif kind in ("none", "empty"): v.add(v.box(-a + 4, -a + 16, -15, -5, 15.4, 18.4), CREAM, soft=0.8, tone=-0.4, tex=lambda X, Y, Z, top: np.where(np.mod(Y + 60, 3) < 1, -0.8, 0))
     elif kind == "herbs":
         for k, x in enumerate(put): bottle(v, x, -14.6, 15.4, (GLASS, AMBER, ROSE, TEAL, LACQUER)[k], 7.6, 2.0, CREAM); jar(v, x, -5.4, 15.4, 2.8, 4.8, (CLAY, TEAL, CREAM, LEAF, ROSE)[k], label=True)
     else:
