@@ -16,8 +16,10 @@ The owner, at 01:28: "fireplace inside - large mole next to it, fire outside, an
 
 **The court before the door is of river stones** (`cobbles.py`, `river`), the first of the three that were shown and the one in the film; the owner did not say another. `COURT=fans` or `COURT=flags` before `export_tavern.py` lays one of the others.
 
+**The donkey and its stall** (`stable.py`; the owner at 11:03: "make that a little nicer looking and a tad smaller", "better shading/3d effect", and at 11:10 "No roof on donkey shed please. just to keep it a bit simple!"): it is two thirds as long as it was, turned a little towards us so that both its ears are seen, and carved like the rest. It eats, looks up, lays an ear back, shuts its eyes and swings its tail; between eating and looking up it bows its head in three pictures. Its stall is open to the sky: a low wall of boards behind, a rail at each side, trodden earth with straw on it, a rack of hay, bales, a pail of carrots, a jar that is lit of an evening, and a bed of straw for Nils, who sleeps there and had none.
+
 **The cloak of ravens** is the one of decision 0149: heavy and violet, three rows of feathers over the shoulders like tiles on a roof, open before the chest, a raven's skull on one shoulder. A long one of black feathers with a collar that stands was made and shown; "goes a little too high up on the ears! think maybe the before was better". What was wrong with the first was what stuck out of it. **Under a cloak nothing they carry is seen, and no scarf** (his words at 10:29: "we dont show bedroom or backpack when cloak is worn! Same with scarf"): each body is written out once more without pack, bedroll and scarf (`under` in `export_figure.py`), and `FigureParts` lays that one whenever something hangs over the back. The dash is as it was.
 
 ## Consequences
 
-Many of the place's tiles are others than they were: generation 161, and a world begun with 160 is refused as every other generation is. The three courts are one plan with other stones, so a change of mind costs an export and new hashes.
+Many of the place's tiles are others than they were: generation 161, and 162 with the stall; a world begun with an earlier one is refused as every other generation is. The three courts are one plan with other stones, so a change of mind costs an export and new hashes.

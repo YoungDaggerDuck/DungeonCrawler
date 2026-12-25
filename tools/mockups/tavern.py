@@ -22,6 +22,7 @@ import tearoom as R  # noqa: E402
 from taproom import AMBER, FIELD, OAK, stones  # noqa: E402
 import tavern_rooms as M  # noqa: E402
 import tavern_looks as L  # noqa: E402
+import stable as DS  # noqa: E402
 from tearoom import CEDAR, CLAY, CREAM, HONEY, INDIGO, IRON, LACQUER, MUSTARD, PAPERLIT, ROSE, STONE, TEAL, WALNUT  # noqa: E402
 
 LIME = ramp("#8d7a72", "#ab968a", "#c8b3a0", "#dfcbb2", "#efdfc6", "#faefd9", "#fffaec")                    # limewash, a little yellow with smoke
@@ -253,7 +254,7 @@ TREE = (32.6, 29.2)                                                             
 ROAD = [(33.4, 29.5), (34.6, 33), (34.2, 37), (32.8, 41), (33.4, 46), (34.4, 51)]                                # from the court to the way in
 
 
-TRODDEN = {38: (24, 27), 39: (23, 28), 40: (22, 29), 41: (22, 29), 42: (24, 28)}                                  # about the fire the grass is trodden away: row by row, from where to where
+TRODDEN = ((38, 24, 27), (39, 23, 28), (40, 22, 29), (41, 22, 29), (42, 24, 28), (38, 47, 52), (39, 47, 52), (40, 47, 52), (41, 48, 51))      # about the fire and in the donkey's stall the grass is trodden away: row by row, from where to where
 
 
 def hollow():
@@ -266,7 +267,7 @@ def hollow():
             if np.min(np.hypot(way[:, 0] - x - 0.5, way[:, 1] - y - 0.5)) < 1.55: g[y][x] = "Z"
             if HX + 15 <= x <= HX + 31 and HY + 16 <= y <= HY + 25 and not ((x - HX - 23) / 9.4) ** 2 + ((y - HY - 15) / 10.6) ** 2 > 1: g[y][x] = "Z"
             if HX - 2 <= x <= HX + 58 and HY - 2 <= y <= HY + 24 and g[y][x] == "k": g[y][x] = "^"
-            if y in TRODDEN and TRODDEN[y][0] <= x <= TRODDEN[y][1]: g[y][x] = "Z"
+            if any(y == r and a <= x <= b for r, a, b in TRODDEN): g[y][x] = "Z"
     return ["".join(r) for r in g]
 
 
@@ -306,7 +307,7 @@ def string(a, b, sag, seed):
 
 PATCH = ((59.4, 41.4), (60.6, 43.0), (63.2, 41.6), (64.8, 43.2), (58.2, 43.4), (62.2, 44.6), (66.0, 41.0), (59.8, 45.4), (64.0, 45.6), (66.4, 44.8))                     # pumpkins
 HENS = (("peck", 0, 1, 48.4, 43.2), ("stand", 1, -1, 51.6, 43.8), ("stand", 2, 1, 46.8, 44.4), ("peck", 1, -1, 54.0, 43.6))
-STALLS, CAMP, DONKEY, SIGN = [(28.4, 35.4), (38.2, 35.4)], (26.0, 41.0), (49.8, 40.0), (37.0, 22.4)
+STALLS, CAMP, SIGN, SHED = [(28.4, 35.4), (38.2, 35.4)], (26.0, 41.0), (37.0, 22.4), (50.0, 40.625); DONKEY = tuple(SHED[k] + DS.BEAST[k] / 16 for k in (0, 1))
 TABLES = [(15.0, 34.6), (15.0, 39.6)]
 
 
@@ -317,7 +318,7 @@ def outside():
     out += [q("TreeBench", far, TREE[0], TREE[1] + 0.6, (-26, 26, -34, 0), TREE[1] - 1.0), q("TreeBench", near, TREE[0], TREE[1] + 0.6), q("DoorBench", P.bench(44), 28.0, b + 0.9, (-22, 22, -9, 0)), q("Pumpkin", Y.pumpkin(0), 30.4, b + 0.8, (-7, 7, -8, 0)), q("Pumpkin", Y.pumpkin(2), 34.7, b + 0.7, (-8, 8, -7, 0)), q("BarrelTable", Y.barrel_table(), 39.4, 26.4, (-8, 8, -10, 0)), q("BarrelTable", Y.barrel_table(), 26.0, 27.4, (-8, 8, -10, 0)), q("PorchChair", M.porch_chair(), 39.0, b + 1.0, (-8, 8, -10, 0)), q("Barrel", R.barrel(), 25.0, 23.0, (-8, 8, -10, 0)), q("Barrel", R.barrel(), 25.1, 22.0, (-8, 8, -10, 0)), q("Malt", M.malt(1), 25.4, 26.0, (-19, 19, -13, 0)) if False else q("Cask", R.barrel(), 24.9, 26.4, (-8, 8, -10, 0))]
     for x, y in TABLES: out += [q("YardBench", P.bench(76), x, y - 1.2, (-38, 38, -9, 0)), q("Trestle", Y.trestle(80), x, y, (-40, 40, -15, 0)), q("YardBench", P.bench(76), x, y + 1.1, (-38, 38, -9, 0))]
     cx, cy = CAMP; out += [q("Log", L.log_seat(0), cx, cy - 2.2, (-15, 15, -9, 0)), q("Log", L.log_seat(1), cx, cy + 1.9, (-15, 15, -9, 0)), q("Stump", L.stump(0), cx - 2.9, cy - 0.1, (-6, 6, -9, 0)), q("Stump", L.stump(1), cx + 2.9, cy - 0.1, (-6, 6, -9, 0))]
-    out += [q("Well", Y.well(), 38.6, 30.4, (-14, 14, -20, 0)), q("StableBack", Y.stable(96, "back"), 50.0, 40.6, (-48, 48, -44, -36), 38.4), q("StableFront", Y.stable(96, "front"), 50.0, 40.6, None), q("Trough", Y.trough(), 45.8, 41.4, (-13, 13, -9, 0)), q("Hay", Y.hay(), 55.0, 41.0, (-12, 12, -13, 0)), q("Scarecrow", Y.scarecrow(), 61.6, 40.6, (-5, 5, -8, 0)), q("Target", Y.target(), 42.0, 41.6, (-8, 8, -9, 0)), q("Dummy", Y.dummy(), 45.6, 46.0, (-7, 7, -9, 0)), q("Barrow", Y.wheelbarrow(), 57.4, 45.4, (-13, 13, -12, 0)), q("Barrel", R.barrel(), 48.0, e + 0.9, (-8, 8, -10, 0)), q("Pumpkin", Y.pumpkin(1), 65.0, e + 0.8, (-6, 6, -7, 0)), q("DoorBench", P.bench(44), 60.6, e + 0.95, (-22, 22, -9, 0)),
+    out += [q("Well", Y.well(), 38.6, 30.4, (-14, 14, -20, 0)), q("ShedBack", DS.back(), *SHED, (-48, 48, -44, -36), 38.4), q("ShedSide", DS.side(-1), *SHED), q("ShedSide", DS.side(1), *SHED, (44, 49, -30, -14)), q("ShedBed", DS.bed(), *SHED, (-46, -30, -23, -4), SHED[1] - 0.25), q("ShedHay", DS.heap(), *SHED, None, SHED[1] - 0.1), q("ShedPail", DS.pail(), *SHED, (32, 42, -12, -2), SHED[1] - 0.4), q("Trough", DS.trough(), 45.8, 41.4, (-13, 13, -9, 0)), q("Hay", DS.bale(), 55.0, 41.0, (-12, 12, -13, 0)), q("Scarecrow", Y.scarecrow(), 61.6, 40.6, (-5, 5, -8, 0)), q("Target", Y.target(), 42.0, 41.6, (-8, 8, -9, 0)), q("Dummy", Y.dummy(), 45.6, 46.0, (-7, 7, -9, 0)), q("Barrow", Y.wheelbarrow(), 57.4, 45.4, (-13, 13, -12, 0)), q("Barrel", R.barrel(), 48.0, e + 0.9, (-8, 8, -10, 0)), q("Pumpkin", Y.pumpkin(1), 65.0, e + 0.8, (-6, 6, -7, 0)), q("DoorBench", P.bench(44), 60.6, e + 0.95, (-22, 22, -9, 0)),
             q("Firewood", R.firewood(3), 6.0, 13.4, (-16, 16, -10, 0)), q("Firewood", R.firewood(3), 6.0, 15.2, (-16, 16, -10, 0)), q("Block", G.block_and_axe(), 5.0, 17.4, (-9, 9, -11, 0)), q("Cabbages", G.bed_of("cabbage"), 5.6, 21.6, (-24, 24, -28, 0)), q("Carrots", G.bed_of("carrot"), 5.4, 25.2, (-24, 24, -28, 0)), q("Barrel", R.barrel(), 7.4, 28.6, (-8, 8, -10, 0)), q("Leaves", Y.leaf_heap(0), 11.0, 46.4), q("Rake", Y.rake(), 13.4, 46.2), q("Leaves", Y.leaf_heap(1), 38.4, 45.6), q("Leaves", Y.leaf_heap(2), 66.0, 37.6),
             *(q("Pumpkin", Y.pumpkin(k), x, y, (-7, 7, -8, 0) if k % 3 else (-8, 8, -9, 0)) for k, (x, y) in enumerate(PATCH))]
     return out
@@ -334,7 +335,7 @@ def cords():
 def yard(t=0.0):
     """All that is seen before the house, by the foot of each, in pixels from the hollow's upper left corner."""
     q = lambda s, x, y, *k: (s, int(round(x * 16)), int(round(y * 16)), *k); out = [(s, x, y, line) for _, s, x, y, line, _ in outside()] + [q(Y.autumn(k, sd), x, y) for x, y, k, sd in TREES] + [q(N.of(k, i), x, y) for k, i, x, y in BUSHES] + [q(Y.lamp_post(), x, y) for x, y in POSTS]
-    out += [q(Y.sign(np.sin(t) * 0.4), *SIGN), q(L.campfire(t / 3 % 1), *CAMP), q(L.stall(0), *STALLS[0]), q(L.stall(1), *STALLS[1]), q(Y.donkey(t), *DONKEY, int((DONKEY[1] - 0.1) * 16)), q(Y.court_tree(), *TREE), *((Y.glass_light(k), int(TREE[0] * 16) + a, int(TREE[1] * 16) - up, int(TREE[1] * 16) + 2) for a, up, k in Y.HUNG), *(q(Y.hen(look, k, way), x, y) for look, k, way, x, y in HENS)]
+    out += [q(Y.sign(np.sin(t) * 0.4), *SIGN), q(L.campfire(t / 3 % 1), *CAMP), q(L.stall(0), *STALLS[0]), q(L.stall(1), *STALLS[1]), q(DS.donkey(t / 3 % 1), *DONKEY, int((DONKEY[1] - 0.1) * 16)), q(Y.court_tree(), *TREE), *((Y.glass_light(k), int(TREE[0] * 16) + a, int(TREE[1] * 16) - up, int(TREE[1] * 16) + 2) for a, up, k in Y.HUNG), *(q(Y.hen(look, k, way), x, y) for look, k, way, x, y in HENS)]
     for _, _, _, _, s, line, hang in cords(): out.append((s, 0, 0, line)); out += [(Y.glass_light(k), x, y, line + 1) for x, y, k in hang]
     return out
 
@@ -354,7 +355,12 @@ WAYS = [[(26.0, 28.6), (23.6, 30.4), (21.4, 32.6), (20.6, 36.4)], [(24.4, 30.4),
 def ground_():
     """The game's own ground, its grass turned a little gold; field stones before the door, stones to step on from it, and leaves that have come down."""
     from PIL import Image
-    load = lambda f: np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", "tavern", f + ".png")).convert("RGB")).astype(F)[8:]; g = load("ground"); grass = (g[..., 1] > g[..., 2] * 1.6) & (g[..., 1] > g[..., 0] * 0.92) & (g.mean(2) > 40); g[grass] = np.clip(g[grass] * np.array([1.12, 0.90, 0.82]), 0, 255); rock = np.array([[c == "k" for c in r] for r in hollow()]).repeat(16, 0).repeat(16, 1); square(g); paved(g); fallen(g, rock); return g, load("light"), rock
+    load = lambda f: np.asarray(Image.open(os.path.join(REPO, "build", "shots", "stages", "tavern", f + ".png")).convert("RGB")).astype(F)[8:]; g = load("ground"); grass = (g[..., 1] > g[..., 2] * 1.6) & (g[..., 1] > g[..., 0] * 0.92) & (g.mean(2) > 40); g[grass] = np.clip(g[grass] * np.array([1.12, 0.90, 0.82]), 0, 255); rock = np.array([[c == "k" for c in r] for r in hollow()]).repeat(16, 0).repeat(16, 1); square(g); paved(g); strewn(g); fallen(g, rock); return g, load("light"), rock
+
+
+def strewn(g):
+    """In the donkey's stall: straw, and the shade of what stands there."""
+    DS.strewn(g, int(round(SHED[0] * 16)), int(round(SHED[1] * 16)))
 
 
 def paved(g):
@@ -440,7 +446,7 @@ def spots():
     for k, (x, y) in enumerate(TABLES): [(T_("Bench", x + dx, y - 1.34, "front", 6.0, y - 1.17, "yard-%d" % k, ((x + dx) * 16 + 4, y * 16 - 10 - 12, y * 16 + 0.4)), T_("Bench", x + dx, y + 1.03, "back", 6.0, y + 1.13, "yard-%d" % k, ((x + dx) * 16 + 4, y * 16 - 3 - 12, y * 16 + 0.4))) for dx in (-1.7, -0.56, 0.56, 1.7)]
     x, y = CAMP; [T_("Fire", x + dx, y + dy, w, 6.0, l, "fire") for dx, dy, w, l in ((-0.46, -2.28, "front", y - 2.17), (0.46, -2.28, "front", y - 2.17), (-0.46, 1.8, "back", y + 1.93), (0.46, 1.8, "back", y + 1.93), (-2.9, -0.2, "east", y - 0.07), (2.9, -0.2, "west", y - 0.07))]
     for k, (x, y) in enumerate(STALLS): T_("Stall", x, y - 1.6, "front", group="stall-%d" % k); [T_("Browse", x + dx, y + 0.9, "back", group="stall-%d" % k) for dx in (-0.8, 0.8)]
-    T_("Well", 38.6, 31.5, "back"); T_("Donkey", 52.0, 40.9, "west", group="stable"); T_("Trough", 45.8, 42.5, "back", group="stable"); T_("Grain", 50.0, 44.9, "back", group="stable"); T_("Pumpkins", 61.6, 42.4, "back"); T_("Pumpkins", 63.6, 44.4, "back"); T_("Archery", 42.0, 46.2, "back"); T_("Dummy", 44.5, 46.05, "east"); T_("Easel", 53.4, 45.0, "west"); T_("Rake", 14.2, 46.3, "west"); T_("Rake", 40.0, 45.5, "west"); T_("Chop", 6.2, 17.5, "west"); T_("Garden", 7.7, 20.8, "west"); T_("Garden", 7.6, 24.4, "west"); T_("Straw", 47.6, 39.9, "front", group="stable")
+    T_("Well", 38.6, 31.5, "back"); T_("Donkey", 51.2, 40.8, "west", group="stable"); T_("Trough", 45.8, 42.5, "back", group="stable"); T_("Grain", 50.0, 44.9, "back", group="stable"); T_("Pumpkins", 61.6, 42.4, "back"); T_("Pumpkins", 63.6, 44.4, "back"); T_("Archery", 42.0, 46.2, "back"); T_("Dummy", 44.5, 46.05, "east"); T_("Easel", 53.4, 45.0, "west"); T_("Rake", 14.2, 46.3, "west"); T_("Rake", 40.0, 45.5, "west"); T_("Chop", 6.2, 17.5, "west"); T_("Garden", 7.7, 20.8, "west"); T_("Garden", 7.6, 24.4, "west"); T_("Straw", SHED[0] - 34.6 / 16, SHED[1] - 21 / 16, "front", 0.0, SHED[1] - 0.2, group="stable")
     for x, y in POSTS: T_("Lamp", x + max(0.9, 1.04 - x % 1), y + 0.5, "west")                                                       # beside its post, never on the tile the post stands on
     T_("Road", 34.4, 50.4, "back"); return out
 

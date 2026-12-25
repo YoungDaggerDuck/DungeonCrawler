@@ -114,6 +114,13 @@ public static class TavernFilmTests
         h.For(3);
         Go(31.4, 32.6, "the court by day");
         h.For(3);
+        At(12.8, 46.8, 44.2, "07-the-donkey");
+        h.For(2);
+        Go(51.4, 42.4, "the way into the stall");
+        Go(51.4, 40.9, "the donkey");
+        h.For(Film.Watched ? 14 : 2);
+        At(23.4, 51.0, 43.2, "08-the-donkey-at-night");
+        h.For(5);
         film.Cut();
     }
 

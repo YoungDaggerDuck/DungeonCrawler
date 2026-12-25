@@ -55,7 +55,10 @@ static class TavernPlaces
     public static readonly (int X, int Y) Sign = (592, 358);
 
     /// <summary>The donkey.</summary>
-    public static readonly (int X, int Y) Donkey = (797, 640);
+    public static readonly (int X, int Y) Donkey = (792, 641);
+
+    /// <summary>The jar that hangs in its stall.</summary>
+    public static readonly (int X, int Y) ShedLight = (815, 597);
 
     /// <summary>The old maple.</summary>
     public static readonly (int X, int Y) Tree = (522, 467);

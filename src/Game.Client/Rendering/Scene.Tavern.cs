@@ -170,10 +170,7 @@ public sealed partial class Scene
 
         AddStalls(session, glass);
 
-        (int nx, int ny) = TavernPlaces.Donkey;
-        bool eats = placeNow % 23 < 13;
-        Reel donkey = eats ? own.DonkeyEats : own.DonkeyStands;
-        Put(donkey, (int)(placeNow * 3) % donkey.Count, nx, ny, ny - 2);
+        AddDonkey(glass);
         AddHens(session);
     }
 
@@ -182,6 +179,24 @@ public sealed partial class Scene
         Picture jar = TavernOf.Jars[lit < 0.5 ? kind : 3 + kind];
         Hang(jar.Colour, jar.Glow, jar.OriginX, jar.OriginY, x, y, line, lit < 0.5 ? 1 : 1 - (0.5 + 0.5 * lit), id);
         if (lit > 0.02) Glow(x, y + 5, 17, 0.42 * lit, JarLight);
+    }
+
+    // The donkey eats for a while, looks up for a while, and bows its head on the way between the two. Of an evening a jar is lit over its bales.
+    void AddDonkey(double glass)
+    {
+        TavernArt own = TavernOf;
+        (int x, int y) = TavernPlaces.Donkey;
+        const double round = 23, eats = 13, bows = 0.36;
+        double t = placeNow % round, way = Math.Min(t < eats ? t : t - eats, bows) / bows;
+        if (way < 1) Put(own.DonkeyBows, (int)((t < eats ? way : 1 - way) * 2.999), x, y, y);
+        else
+        {
+            Reel donkey = t < eats ? own.DonkeyEats : own.DonkeyStands;
+            Put(donkey, (int)(placeNow * 6) % donkey.Count, x, y, y);
+        }
+        (int lx, int ly) = TavernPlaces.ShedLight;
+        Jar(1, glass, lx + 0.5 * Math.Sin(placeNow * 1.0), ly, ly + 20, 70);
+        Lamp(lx - 4, ly + 30, 5.2, 0.62 * glass, JarLight);
     }
 
     // The hens go a few steps, stop, peck; at night they are in the stable, and not seen.

@@ -23,7 +23,7 @@ What each change added, newest first. Kept up to date with each change.
 - Everything is made, alive and painted long before it can be seen, by one table of rings round the player (decision 0151): nothing comes into view all at once any more.
 - The Stranger gets up, if one sits down across from him: a fight in the dark hall, while the house runs and hides; and his cloak, in which one is gone as a burst of ravens (decision 0149).
 - And when it looks as if it were over, it is not: a second, harder form with four wings and a crown, and seven new tricks, two of them already in his first form (decision 0152). One of them is a whirlwind that takes the mugs off the tables; and all he does, in both forms, does twice the harm it did (decision 0153).
-- The great things of the tavern are carved anew: the hearth, the mole asleep beside it, the fire outside, the stalls and their roofs, the tubs, the kettle and the vat that bubbles in the brewhouse, and river stones before the door (decision 0154). Generation 161.
+- The great things of the tavern are carved anew: the hearth, the mole asleep beside it, the fire outside, the stalls and their roofs, the tubs, the kettle and the vat that bubbles in the brewhouse, the donkey and its stall, and river stones before the door (decision 0154). Generation 162.
 - Whoever wears the cloak of ravens is seen without their pack, bedroll and scarf.
 - What somebody says is always to be read: a bubble at the window's edge is moved in, none lies under the hearts, and two that meet there stand one under the other.
 

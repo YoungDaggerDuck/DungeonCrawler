@@ -16,6 +16,7 @@ import numpy as np  # noqa: E402
 import export_grove as XG  # noqa: E402
 import garden as G  # noqa: E402
 import greenery as N  # noqa: E402
+import stable as DS  # noqa: E402
 import taproom as P  # noqa: E402
 import tavern as V  # noqa: E402
 import tavern_looks as L  # noqa: E402
@@ -51,7 +52,7 @@ class Whole:
 
 def pieces(p):
     """Tile by tile: what lies on the grass and the earth, and the floors."""
-    out = XG.Laid(p); a, own, dark = XG.twice(p, V.square); out.shade(dark); out.put(own, a); a, own, dark = XG.twice(p, V.paved); out.shade(dark); out.put(own, a); path, room = [], []
+    out = XG.Laid(p); a, own, dark = XG.twice(p, V.square); out.shade(dark); out.put(own, a); a, own, dark = XG.twice(p, V.paved); out.shade(dark); out.put(own, a); a, own, dark = XG.twice(p, V.strewn); out.shade(dark); out.put(own, a); path, room = [], []
     for y in range(LAST):
         for x in range(V.WIDE):
             k = p.kind(x, y); mark, rgb = out.tile(x, y); q = (slice(y * TS, y * TS + TS), slice(x * TS, x * TS + TS))
@@ -86,13 +87,13 @@ def standing(p):
     S = Stood(); S.pictures = {"Things": []}; S.lamps = []
     for (name, s, x, y, line, rect), (dx, dy, cast) in [(q, (OX, OY, False)) for q in V.inside()] + [(q, (0, 0, True)) for q in V.outside()]:
         kind = "tavern-bright" if name in ("Candles", "GreatTable") else "tavern-cold" if name == "LonelyTable" else "tavern-candle" if name in SOFT else "tavern-thing"
-        S.add(kind if rect else "tavern-bit", "Things", name, s, x + dx, y + dy, line + dy, rect, cast=cast and name not in ("TreeBench",))
+        S.add(kind if rect else "tavern-bit", "Things", name, s, x + dx, y + dy, line + dy, rect, cast=cast and name != "TreeBench" and not name.startswith("Shed"))
     room = lambda n, x, y: (V.room(n)[0] + x + OX, V.room(n)[1] + y + OY); far = {}
     far["Hearth"] = S.own("tavern-hearth", *room("hall", 184, 26), (-33, 33, -18, 8)); far["Mole"] = S.own("tavern-mole", *room("hall", 242, 50), (-30, 30, -30, 2))
     for k, (n, x, y, rect) in enumerate((("kitchen", 17, 22, (-16, 16, -14, 0)), ("kitchen", 97, 28, (-20, 20, -26, 0)), ("brew", 34, 56, (-22, 22, -27, 0)), ("bath", 26, 30, (-17, 17, -18, 0)), ("snug", 129, 15, (-7, 7, -12, 0)), ("long", 134, 102, (-7, 7, -12, 0)))): far["Stove%d" % k] = S.own("tavern-stove", *room(n, x, y), rect, k)
     for k, x in enumerate((32, 82)): far["Tub%d" % k] = S.own("tavern-tub", *room("bath", x, 84), (-21, 21, -34, 0), k)
     far["Lute"] = S.own("tavern-lute", *room("hall", 216, 180), (-5, 5, -8, 0)); S.beds = [S.own("tavern-bed", OX + x, OY + y, (-22 if n in ("good", "pair") else -13, 22 if n in ("good", "pair") else 13, -46 if n == "good" else -40, 0), k) for k, (n, _, x, y) in enumerate(V.beds())]
-    px = lambda q: (int(round(q[0] * 16)), int(round(q[1] * 16))); far["Fire"] = S.own("tavern-fire", *px(V.CAMP), (-14, 14, -22, -2)); far["Donkey"] = S.own("tavern-donkey", *px(V.DONKEY), (-17, 24, -14, 0)); far["Sign"] = S.own("tavern-sign", *px(V.SIGN), (-23, -16, -6, 0)); far["Tree"] = S.own("tavern-maple", *px(V.TREE), (-9, 9, -12, 0))
+    px = lambda q: (int(round(q[0] * 16)), int(round(q[1] * 16))); far["Fire"] = S.own("tavern-fire", *px(V.CAMP), (-14, 14, -22, -2)); far["Donkey"] = S.own("tavern-donkey", *px(V.DONKEY), (-13, 13, -12, 0)); far["Sign"] = S.own("tavern-sign", *px(V.SIGN), (-23, -16, -6, 0)); far["Tree"] = S.own("tavern-maple", *px(V.TREE), (-9, 9, -12, 0))
     S.stalls = [S.own("tavern-stall", *px(q), (-27, 27, -20, 0), k) for k, q in enumerate(V.STALLS)]; S.lamps = [S.own("tavern-lamp", *px(q), (-4, 4, -7, 0)) for q in V.POSTS]; S.far = far; return S
 
 
@@ -177,7 +178,7 @@ def drawings(p, S):
     out += [f"    public static Drawing[][] Beds => [{', '.join('Bed' + 'ABCDEFGHIJKLMNOP'[k] for k in range(len(V.beds())))}];", "    /// <summary>Where each has its foot.</summary>", f"    public static readonly (int X, int Y)[] BedsAt = [{', '.join('(%d, %d)' % (OX + x, OY + y) for _, _, x, y in V.beds())}];", ""]
     out += XG.several("Stalls", [lit(L.stall(k)) for k in (0, 1)], "The two stalls, bare but for a folded cloth, and the lamps at their corners.")
     out += XG.several("Wares", [q for who in W.WARES for q in laid_out(who)], f"What those who trade lay out on them, each in three parts from the west: {', '.join(who.capitalize() for who in W.WARES)}.")
-    out += XG.reel("DonkeyStands", [bare(Y.donkey(k * 0.75)) for k in range(8)], "The donkey, its head up.") + XG.reel("DonkeyEats", [bare(Y.donkey(k * 0.75, "down")) for k in range(8)], "And down at the hay.")
+    out += XG.reel("DonkeyStands", [bare(DS.donkey(k / 16)) for k in range(16)], "The donkey, its head up: sixteen frames, six a second.") + XG.reel("DonkeyEats", [bare(DS.donkey(k / 16, "down")) for k in range(16)], "And down at the hay, the same.") + XG.reel("DonkeyBows", [bare(DS.bows(k / 4)) for k in (1, 2, 3)], "On the way from the one to the other.")
     out += XG.several("Hens", [bare(Y.hen(look, k, w)) for k in range(3) for look in ("stand", "peck") for w in (1, -1)], "Hens, white, brown and speckled: standing to the east and to the west, pecking to the east and to the west.")
     for name, i, note in (("Windows", 3, "The windows of the house, lit from within: what of its walls shines out of an evening"), ("Sunny", 4, "What of its walls the day falls on within, through those windows")):
         rows = [q for r in p.home.rows if r[i] is not None and r[i].on.any() for q in parted(XG.lower(r[i], r[2]), r[1], r[2])]; out += XG.several(name, [q for q, _, _ in rows], f"{note}.") + ["    /// <summary>Where each is, and its base line.</summary>", f"    public static readonly (int X, int Y)[] {name}At = [{', '.join('(%d, %d)' % (round(m), round(f)) for _, m, f in rows)}];", ""]
@@ -231,7 +232,7 @@ def places():
     for A, B_, sag, sd, s, line, hang in V.cords(): out.append("        (%d, %d, %d, %d, %d, %d, [%s])," % (*map(round, A), *map(round, B_), sag, line, ", ".join("(%d, %d, %d)" % q for q in hang)))
     tx, ty = int(V.TREE[0] * 16), int(V.TREE[1] * 16); out += ["    ];", "", "    /// <summary>The jars that hang in the maple.</summary>", f"    public static readonly (int X, int Y, int Kind)[] Hung = [{', '.join('(%d, %d, %d)' % (tx + a, ty - up, k) for a, up, k in Y.HUNG)}];", ""]
     q = lambda name, x, y, note: [f"    /// <summary>{note}.</summary>", f"    public static readonly (int X, int Y) {name} = ({int(round(x))}, {int(round(y))});", ""]; room = lambda n, x, y: (V.room(n)[0] + x + OX, V.room(n)[1] + y + OY); px = lambda c: (c[0] * 16, c[1] * 16)
-    for name, c, note in (("Hearth", room("hall", 184, 26), "The great hearth's foot"), ("Mole", room("hall", 242, 50), "The mole's"), ("Stove", room("kitchen", 17, 22), "The stove's in the kitchen"), ("Oven", room("kitchen", 97, 28), "The oven's"), ("Kettle", room("brew", 34, 56), "The kettle's"), ("Vat", room("brew", 92, 40), "The open vat's"), ("Boiler", room("bath", 26, 30), "The boiler's"), ("SnugStove", room("snug", 129, 15), "The stove's in the snug"), ("LongStove", room("long", 134, 102), "And in the long room"), ("Lute", room("hall", 216, 180), "The lute's stand"), ("Fire", px(V.CAMP), "The fire in the yard"), ("Sign", px(V.SIGN), "The sign"), ("Donkey", px(V.DONKEY), "The donkey"), ("Tree", px(V.TREE), "The old maple"), ("Door", (OX + 23.5 * 16, OY + 16 * 16), "The house's door"), ("House", (OX, OY), "Its north-west corner")): out += q(name, *c, note)
+    for name, c, note in (("Hearth", room("hall", 184, 26), "The great hearth's foot"), ("Mole", room("hall", 242, 50), "The mole's"), ("Stove", room("kitchen", 17, 22), "The stove's in the kitchen"), ("Oven", room("kitchen", 97, 28), "The oven's"), ("Kettle", room("brew", 34, 56), "The kettle's"), ("Vat", room("brew", 92, 40), "The open vat's"), ("Boiler", room("bath", 26, 30), "The boiler's"), ("SnugStove", room("snug", 129, 15), "The stove's in the snug"), ("LongStove", room("long", 134, 102), "And in the long room"), ("Lute", room("hall", 216, 180), "The lute's stand"), ("Fire", px(V.CAMP), "The fire in the yard"), ("Sign", px(V.SIGN), "The sign"), ("Donkey", px(V.DONKEY), "The donkey"), ("ShedLight", (V.SHED[0] * 16 + 15, V.SHED[1] * 16 - 53), "The jar that hangs in its stall"), ("Tree", px(V.TREE), "The old maple"), ("Door", (OX + 23.5 * 16, OY + 16 * 16), "The house's door"), ("House", (OX, OY), "Its north-west corner")): out += q(name, *c, note)
     out += ["    /// <summary>The two tubs, the stalls, and the lamps on posts.</summary>", "    public static readonly (int X, int Y)[] Tubs = [(%d, %d), (%d, %d)], Stalls = [%s], Lamps = [%s];" % (*room("bath", 32, 84), *room("bath", 82, 84), ", ".join("(%d, %d)" % (round(x * 16), round(y * 16)) for x, y in V.STALLS), ", ".join("(%d, %d)" % (round(x * 16), round(y * 16)) for x, y in V.POSTS)), ""]
     hens = ", ".join("(%d, %d)" % (round(x * 16), round(y * 16)) for _, _, _, x, y in V.HENS); out += ["    /// <summary>Where the hens go about.</summary>", f"    public static readonly (int X, int Y)[] Hens = [{hens}];", "}", ""]; open("src/Game.Client/Art/TavernPlaces.g.cs", "w", newline="\n").write("\n".join(out))
 

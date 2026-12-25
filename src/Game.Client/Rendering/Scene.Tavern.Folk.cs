@@ -45,7 +45,7 @@ public sealed partial class Scene
         double now = placeNow + (int)g.Who * 3.71;
         switch (spot.Kind)
         {
-            case TavernSpotKind.Bed:
+            case TavernSpotKind.Bed or TavernSpotKind.Straw:
                 Put(own.Asleep.Colour, null, own.Asleep.OriginX, own.Asleep.OriginY, spot.X, spot.Y, spot.Line, id: (int)g.Who);
                 return;
             case TavernSpotKind.Tub:

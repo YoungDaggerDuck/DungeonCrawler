@@ -97,3 +97,10 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 - [x] The mole stays
 - [x] Sent at 10:44: a picture and a film of 21 seconds
 - [x] Every test passes (889). Sent at 11:01: the whole place by day with a number on every room, for him to point at what is to change last
+
+## The owner, 25 December 11:03, on the donkey
+
+"This is really Good! Now maybe for the outside donkey. Can we make that a little nicer looking and a tad smaller? Most animals in our game tend to be a tad smaller. So maybe try smaller, better shading/3d effect, and then show me the donkey stall again! And then this area is done! Maybe we add some more fun (and actually rewarding stuff do to! Quest lines with some of the NPCs (e.g., fishing, finding flowers for herbologist, etc. that also rewards exploring) - i already LOVE the bounty board!" 11:10: "No roof on donkey shed please. just to keep it a bit simple! Rest going well". 11:32, on it: "This si great!"
+
+- [x] The donkey and its stall (0154), generation 162; every test passes (889); picture and film sent at 11:22
+- The quest lines are milestone 22 (`docs/work/m22-quests/`)
