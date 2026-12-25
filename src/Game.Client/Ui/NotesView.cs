@@ -37,7 +37,7 @@ public static class NotesView
     public static (string Text, Rgba Colour) Said(NoteLine line) => (line.Said(), line.Kind switch
     {
         NoteKind.Took or NoteKind.Made => InterfaceArt.Letters,
-        NoteKind.LevelUp => InterfaceArt.Gain,
+        NoteKind.LevelUp or NoteKind.Spared => InterfaceArt.Gain,
         _ => InterfaceArt.Warning,
     });
 }

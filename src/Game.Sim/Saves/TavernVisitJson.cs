@@ -34,6 +34,21 @@ static class TavernVisitJson
         ThingsJson.Number(w, "sleepsFor", you.SleepsFor);
         ThingsJson.Number(w, "cheersFor", you.CheersFor);
         w.WriteNumber("patted", you.Patted);
+        if (you.Dice is { } dice)
+        {
+            w.WriteStartObject("dice");
+            w.WriteNumber("stake", dice.Stake);
+            w.WriteNumber("yours", dice.Yours);
+            w.WriteNumber("theirs", dice.Theirs);
+            w.WriteNumber("pot", dice.Pot);
+            w.WriteBoolean("mine", dice.Mine);
+            w.WriteNumber("face", dice.Face);
+            w.WriteNumber("before", (long)dice.Before);
+            w.WriteNumber("step", (int)dice.Step);
+            ThingsJson.Number(w, "for", dice.For);
+            ThingsJson.Number(w, "thinks", dice.Thinks);
+            w.WriteEndObject();
+        }
         if (you.Gift != Items.None)
         {
             w.WriteString("gift", Items.Of(you.Gift).Name);
@@ -52,6 +67,14 @@ static class TavernVisitJson
             w.WriteNumber("helped", tie.Helped);
             w.WriteNumber("helpedOn", tie.HelpedOn);
             w.WriteNumber("asked", (long)tie.Asked);
+            // Whoever has played dice with them (decision 0150).
+            if (tie.Played > 0)
+            {
+                w.WriteNumber("played", tie.Played);
+                w.WriteNumber("beaten", tie.Beaten);
+                w.WriteNumber("lost", tie.Lost);
+                w.WriteNumber("lostOn", tie.LostOn);
+            }
             w.WriteEndObject();
         }
         w.WriteEndArray();
@@ -61,7 +84,7 @@ static class TavernVisitJson
     {
         if (!f.Has("you")) return new TavernVisit();
         JsonFields g = f.Object("you");
-        g.OnlyKnown("seat", "seatFor", "outFor", "fromX", "fromY", "before", "left", "takesFor", "ordered", "waits", "askedFor", "treated", "with", "page", "says", "talksFor", "stood", "roomUntil", "sleepsFor", "cheersFor", "patted", "gift", "gifts");
+        g.OnlyKnown("seat", "seatFor", "outFor", "fromX", "fromY", "before", "left", "takesFor", "ordered", "waits", "askedFor", "treated", "with", "page", "says", "talksFor", "stood", "roomUntil", "sleepsFor", "cheersFor", "patted", "gift", "gifts", "dice");
         int seat = g.Whole("seat", -1);
         Folk with = Folks.Named(g.Text("with", "None"));
         bool sits = seat >= 0 && seat < AmberhollowPlan.Spots.Length && (AmberhollowPlan.Spots[seat].Sits || seat == Tavern.Bedside), talks = with != Folk.None && TavernTalk.With(with) != null;
@@ -70,9 +93,23 @@ static class TavernVisitJson
             Seat = sits ? seat : -1, SeatFor = Math.Max(0, g.Number("seatFor", 0)), OutFor = sits ? g.Number("outFor", -1) : -1, FromX = g.Number("fromX", 0), FromY = g.Number("fromY", 0),
             Before = sits ? Served(g, "before") : TavernServed.None, Left = Math.Clamp(g.Whole("left", 0), 0, TavernDish.Times), TakesFor = g.Number("takesFor", -1),
             Ordered = Served(g, "ordered"), Waits = Math.Max(0, g.Number("waits", 0)), AskedFor = g.Number("askedFor", 0), Treated = g.Whole("treated", 0),
-            With = talks ? with : Folk.None, Page = (TavernPage)Math.Clamp(g.Whole("page", 0), 0, (int)TavernPage.Board), Says = g.Text("says", ""), TalksFor = Math.Max(0, g.Number("talksFor", 0)), Stood = g.Has("stood") && g.Flag("stood", false),
+            With = talks ? with : Folk.None, Page = (TavernPage)Math.Clamp(g.Whole("page", 0), 0, (int)TavernPage.Dice), Says = g.Text("says", ""), TalksFor = Math.Max(0, g.Number("talksFor", 0)), Stood = g.Has("stood") && g.Flag("stood", false),
             RoomUntil = Math.Max(0, g.Number("roomUntil", 0)), SleepsFor = sits ? g.Number("sleepsFor", -1) : -1, CheersFor = g.Number("cheersFor", 0), Patted = g.Whole("patted", 0),
-            Gift = Items.Named(g.Text("gift", ""))?.Id ?? Items.None, Gifts = Math.Clamp(g.Whole("gifts", 0), 0, 99),
+            Gift = Items.Named(g.Text("gift", ""))?.Id ?? Items.None, Gifts = Math.Clamp(g.Whole("gifts", 0), 0, 99), Dice = Dice(g, talks),
+        };
+    }
+
+    // A game of dice under way, while its page is open; a number that cannot be is as near to it as one can be.
+    static DiceGame? Dice(JsonFields g, bool talks)
+    {
+        if (!talks || !g.Has("dice") || g.Whole("page", 0) != (int)TavernPage.Dice) return null;
+        JsonFields d = g.Object("dice");
+        d.OnlyKnown("stake", "yours", "theirs", "pot", "mine", "face", "before", "step", "for", "thinks");
+        return new DiceGame
+        {
+            Stake = Math.Clamp(d.Whole("stake", 0), 0, 999), Yours = Math.Clamp(d.Whole("yours", 0), 0, TavernDice.Wins), Theirs = Math.Clamp(d.Whole("theirs", 0), 0, TavernDice.Wins), Pot = Math.Clamp(d.Whole("pot", 0), 0, TavernDice.Wins - 1),
+            Mine = d.Flag("mine", true), Face = Math.Clamp(d.Whole("face", 0), 0, TavernDice.Most), Before = unchecked((uint)(long)Math.Clamp(d.Number("before", 0), 0, uint.MaxValue)), Step = (DiceStep)Math.Clamp(d.Whole("step", 0), 0, (int)DiceStep.Over),
+            For = Math.Max(0, d.Number("for", 0)), Thinks = Math.Max(0, d.Number("thinks", 0)),
         };
     }
 
@@ -80,7 +117,7 @@ static class TavernVisitJson
     {
         foreach (JsonFields g in f.List("ties"))
         {
-            g.OnlyKnown("who", "met", "day", "heard", "helped", "helpedOn", "asked");
+            g.OnlyKnown("who", "met", "day", "heard", "helped", "helpedOn", "asked", "played", "beaten", "lost", "lostOn");
             Folk who = Folks.Named(g.Text("who", "None"));
             if (who == Folk.None)
             {
@@ -89,6 +126,7 @@ static class TavernVisitJson
             }
             TavernTie tie = st.TieOf(who);
             (tie.Met, tie.Day, tie.Heard, tie.Helped) = (Math.Max(0, g.Whole("met", 0)), g.Whole("day", 0), unchecked((uint)(long)Math.Clamp(g.Number("heard", 0), 0, uint.MaxValue)), Math.Max(0, g.Whole("helped", 0)));
+            if (g.Has("played")) (tie.Played, tie.Beaten, tie.Lost, tie.LostOn) = (Math.Max(0, g.Whole("played", 0)), Math.Max(0, g.Whole("beaten", 0)), Math.Max(0, g.Whole("lost", 0)), g.Whole("lostOn", 0));
             (tie.HelpedOn, tie.Asked) = (g.Whole("helpedOn", 0), unchecked((uint)(long)Math.Clamp(g.Number("asked", 0), 0, uint.MaxValue)));
         }
     }

@@ -120,7 +120,7 @@ public sealed partial class Scene
             folkAt[(int)f.Kind.Who] = (x - house.X * World.TS, y - house.Y * World.TS);
             folkSeen[(int)f.Kind.Who] = (look.Colour, look.OriginX, look.OriginY, x - house.X * World.TS, y - house.Y * World.TS, y - house.Y * World.TS);
         }
-        if (!session.Tavern.Near && session.Tavern.Chosen.Thing == TavernThing.Person)
+        if (!session.Tavern.Here && session.Tavern.Chosen.Thing == TavernThing.Person)
         {
             PixelCanvas rim = art.Grove.Rim(look.Colour);
             Movers.Add(new Mover { Picture = art.Grove.Blank, Glow = rim, OriginX = look.OriginX + 1, OriginY = look.OriginY + 1, X = x, Y = y, Depth = y + 0.15, Order = 3, Id = -1, Dims = 1 - (0.72 + 0.22 * Math.Sin(clock * 5)) });

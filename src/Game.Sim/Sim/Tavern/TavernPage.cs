@@ -18,4 +18,7 @@ public enum TavernPage
 
     /// <summary>The notes on the board.</summary>
     Board,
+
+    /// <summary>A game of dice, or what to play it for (decision 0150).</summary>
+    Dice,
 }

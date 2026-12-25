@@ -54,7 +54,8 @@ public sealed partial class Tavern
             if (you.Gifts > 1 && s.Player.Bag.Add(you.Gift, you.Gifts - 1) is > 0 and var over) s.Drops.Burst(you.Gift, over, x, y);
             (you.Gift, you.Gifts) = (Items.None, 0);
         }
-        (you.With, you.Page, you.Says, you.TalksFor) = (Folk.None, TavernPage.Talk, "", 0);
+        // A game that is left is lost.
+        (you.With, you.Page, you.Says, you.TalksFor, you.Dice) = (Folk.None, TavernPage.Talk, "", 0, null);
     }
 
     // One tick of a talk: it ends if either of them has gone, and as soon as the player means to walk, once they have stood still in it.
@@ -67,11 +68,13 @@ public sealed partial class Tavern
         if (!walks) you.Stood = true;
         (double X, double Y)? other = you.With == Folk.None ? null : Where(st, you.With);
         bool gone = you.With != Folk.None && (other is not var (ox, oy) || Math.Abs(ox - s.Player.Body.X) + Math.Abs(oy - s.Player.Body.Y) > Parts), them = Walks(you.With);
-        if (gone || !s.Player.Alive || !Here && !them || them && (s.Company.With!.After != 0 || !s.Company.With.Alive) || walks && you.Stood)
+        // Nobody gets up from a game by leaning on a key: it is given up in so many words.
+        if (gone || !s.Player.Alive || !Here && !them || them && (s.Company.With!.After != 0 || !s.Company.With.Alive) || walks && you.Stood && you.Dice is null or { Step: DiceStep.Over })
         {
             Part(st);
             return;
         }
+        Playing(st, dt);
         Choose(st);
     }
 
@@ -97,6 +100,9 @@ public sealed partial class Tavern
             case TavernPage.Hire:
                 ForHire(st, Friends.Of(you.With)!, coins);
                 return;
+            case TavernPage.Dice:
+                ForDice(st, coins);
+                return;
         }
         // What was asked for comes before anything else there is to say.
         int done = Takes(st, you.With);
@@ -119,6 +125,7 @@ public sealed partial class Tavern
         }
         if (Friends.Of(you.With) != null) choices.Add(new(TavernAnswer.Hire, "Come along with me"));
         if (Trades(you.With)) choices.Add(new(TavernAnswer.Trade, "What do you have?"));
+        if (Plays(st, you.With)) choices.Add(new(TavernAnswer.Play, "A game of dice"));
         choices.Add(new(TavernAnswer.Bye, "Goodbye"));
     }
 
@@ -135,7 +142,23 @@ public sealed partial class Tavern
                 Part(st);
                 return true;
             case TavernAnswer.Back:
-                (you.Page, you.Says) = (TavernPage.Talk, One(st, TavernTalk.With(you.With)!.Greets));
+                (you.Says, you.Page, you.Dice) = (you.Page == TavernPage.Dice ? TavernDice.Another : One(st, TavernTalk.With(you.With)!.Greets), TavernPage.Talk, null);
+                break;
+            case TavernAnswer.Play:
+                OpenDice(st);
+                break;
+            case TavernAnswer.Stake:
+                Pay(said.Price);
+                Begin(st, said.Index);
+                break;
+            case TavernAnswer.Throw when you.Dice is { } thrown:
+                Throw(st, thrown);
+                Choose(st);
+                return true;
+            case TavernAnswer.Keep when you.Dice is { } kept:
+                s.Sounds.At(Cues.PegsSet, s.Player.Body.X, s.Player.Body.Y);
+                Say(st, DiceMoment.YouKeep);
+                Turns(st, kept, kept.Pot);
                 break;
             case TavernAnswer.Chat:
                 you.Says = Walks(you.With) ? OnTheWayTells(s.Company.With!) : you.With == Folk.Stranger ? HeTells(st) : Tells(st, you.With);

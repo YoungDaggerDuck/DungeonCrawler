@@ -20,7 +20,7 @@ public sealed partial class WorldRenderer
             Strewn of = Strewn.Leaves.LiesOn(world.GetTile(Content.TileLayer.Ground, fx, fy)) ? Strewn.Leaves : Strewn.Petals;
             if (cover?.Strewn != of)
             {
-                cover = Temple?.Petals is { } own && own.Strewn == of ? own : of == Strewn.Leaves ? leaves ??= new PetalCover(world, of) : petals ??= new PetalCover(world, of);
+                cover = of == Strewn.Leaves ? Temple?.Leaves ?? (leaves ??= new PetalCover(world, of)) : Temple?.Petals ?? (petals ??= new PetalCover(world, of));
                 cover.Begin();
             }
             foreach ((int x, int y) in chunk.Petalled)

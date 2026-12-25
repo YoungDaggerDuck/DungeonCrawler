@@ -34,12 +34,15 @@ public sealed class TempleView
     public List<Point> OnFloor { get; } = [];
     public List<Point> Lights { get; } = [];
 
-    /// <summary>The petals that lie on the grass of the Blushgrove (decision 0137), and how far the evening has come there, from 0 to 1.</summary>
+    /// <summary>The petals that lie on the grass of the Blushgrove (decision 0137), and how far the evening has come there, from 0 to 1; and Amberhollow's leaves, and its evening. The two may lie near each other, and each keeps its own.</summary>
     public PetalCover? Petals { get; set; }
+    public PetalCover? Leaves { get; set; }
     public double Dusk { get; set; }
+    public double AmberDusk { get; set; }
 
-    /// <summary>How strongly what burns in the Blushgrove does so at this hour: the hearth and the lamp by day burn low.</summary>
+    /// <summary>How strongly what burns in the Blushgrove, and in Amberhollow, does so at this hour: the hearths and the lamps by day burn low.</summary>
     public Func<ushort, double>? Hour { get; set; }
+    public Func<ushort, double>? AmberHour { get; set; }
 
     /// <summary>The scene of the keepers' house near, which says how brightly its murals and its channels burn (decision 0126); nothing where there is none.</summary>
     public Scene? Keepers { get; set; }
@@ -96,7 +99,8 @@ public sealed class TempleView
     public double Source(int x, int y, ushort kind)
     {
         if (kind is Tiles.MuralGarden or Tiles.MuralSun or Tiles.MuralCourt) return Keepers?.MuralBurns(kind) ?? 0;
-        if (Hour != null && (Tiles.IsGroveObject(kind) || Tiles.IsTavernObject(kind))) return Hour(kind);
+        if (Hour != null && Tiles.IsGroveObject(kind)) return Hour(kind);
+        if (AmberHour != null && Tiles.IsTavernObject(kind)) return AmberHour(kind);
         if (Drunk is { } drunk && drunk.X == x && drunk.Y == y) return drunk.Left;
         return Tiles.IsFire[kind] && !TakesFire ? 1 : 1 - Dark;
     }

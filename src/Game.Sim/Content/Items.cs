@@ -72,6 +72,7 @@ public static class Items
     public const ushort WoolBall = 58;
     public const ushort MusicBox = 59;
     public const ushort RavenCloak = 60;
+    public const ushort MoleDie = 61;
 
     public static readonly ItemKind[] All =
     [
@@ -157,6 +158,8 @@ public static class Items
         new() { Id = MusicBox, Name = "music-box", Title = "Music box", Plural = "Music boxes", Stack = 1, Swing = 1.2, Plays = "music.box", Says = "It knows one song. It is a good one", Worth = 300 },
         // The Stranger's, for whoever has sat down across from him and got up again (decision 0149).
         new() { Id = RavenCloak, Name = "raven-cloak", Title = "Cloak of ravens", Plural = "Cloaks of ravens", Stack = 1, Wear = Wear.Trinket, Armour = 2, Ravens = true, Says = "Go one way twice, quickly: you are ravens, and then you are there" },
+        // Gudrun's own, for whoever has beaten her at it three times (decision 0150).
+        new() { Id = MoleDie, Name = "mole-die", Title = "Gudrun's die", Plural = "Gudrun's dice", Stack = 1, Wear = Wear.Trinket, Spares = 6, Says = "One time in six he eats the blow that would have felled you" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

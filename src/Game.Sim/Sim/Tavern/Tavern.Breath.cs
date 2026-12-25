@@ -9,15 +9,16 @@ namespace Game.Sim;
 
 public sealed partial class Tavern
 {
-    // How often each is heard anew, in seconds; and from how far off, in tiles.
+    // How often each is heard anew, in seconds; from how far off, in tiles; and how far from the hollow there are crickets still.
     const double FiresEvery = 2.6, CricketsEvery = 0.9, Hears = 13;
+    const int CricketsWithin = 8;
 
     void Breathe(TavernState st, double dt)
     {
         double px = s.Player.Body.X - st.X * TS, py = s.Player.Body.Y - st.Y * TS;
         Comes(FiresEvery, 0.4, dt, Cues.FireCrackles, st, (AmberhollowPlan.Hearth.X + 0.5) * TS, AmberhollowPlan.Hearth.Y * TS);
         Comes(FiresEvery, 1.7, dt, Cues.FireCrackles, st, (AmberhollowPlan.Fire.X + 0.5) * TS, AmberhollowPlan.Fire.Y * TS);
-        if (Calendar.Dusk(Hour) < 0.5 || AmberhollowPlan.Rows[Math.Clamp((int)(py / TS), 0, AmberhollowPlan.High - 1)][Math.Clamp((int)(px / TS), 0, AmberhollowPlan.Wide - 1)] == 'x') return;
+        if (!Within(st, CricketsWithin) || Calendar.Dusk(Hour) < 0.5 || AmberhollowPlan.Rows[Math.Clamp((int)(py / TS), 0, AmberhollowPlan.High - 1)][Math.Clamp((int)(px / TS), 0, AmberhollowPlan.Wide - 1)] == 'x') return;
         int turn = (int)(s.Clock / CricketsEvery);
         if (Hash.Below(turn, 0, 0xC41C, 5) == 0) return;
         Comes(CricketsEvery, 0, dt, Cues.CricketsSing, st, px + Hash.Below(turn, 1, 0xC41C, 200) - 100, py + Hash.Below(turn, 2, 0xC41C, 140) - 70);

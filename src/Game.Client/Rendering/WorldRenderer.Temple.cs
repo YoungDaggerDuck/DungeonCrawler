@@ -102,6 +102,7 @@ public sealed partial class WorldRenderer
         foreach (TempleView.Laid laid in temple.OnGround) DrawLaid(view, laid);
         foreach (TempleView.Point point in temple.OnFloor)
         {
+            if (!Shows(view, point)) continue;
             renderer.Alpha = point.Strength;
             renderer.FillRect(view.SpeckX(point.X), view.SpeckY(point.Y), point.Size * view.S, point.Size * view.S, point.Colour);
         }
@@ -109,6 +110,9 @@ public sealed partial class WorldRenderer
         foreach (TempleView.Shade shade in temple.Shades)
             renderer.FillRect(view.SpeckX(shade.X), view.SpeckY(shade.Y), shade.Wide * view.S, shade.High * view.S, Palette.TempleStone[0].WithAlpha((byte)(215 * Math.Clamp(shade.Strength, 0, 1))));
     }
+
+    static bool Shows(in View view, in TempleView.Point point) =>
+        point.X > view.Left - point.Size - 1 && point.Y > view.Top - point.Size - 1 && point.X < view.Right + 1 && point.Y < view.Bottom + 1;
 
     void DrawLaid(in View view, in TempleView.Laid laid)
     {
@@ -141,6 +145,7 @@ public sealed partial class WorldRenderer
         }
         foreach (TempleView.Point point in temple.Lights)
         {
+            if (!Shows(view, point)) continue;
             Rgba c = point.Colour, l = point.Lit && Lit ? light.FloorAt(point.X / TS, point.Y / TS) : Rgba.White;
             if (point.Lit) c = new Rgba((byte)(c.R * l.R / 255), (byte)(c.G * l.G / 255), (byte)(c.B * l.B / 255));
             renderer.FillRect(view.SpeckX(point.X), view.SpeckY(point.Y), point.Size * view.S, point.Size * view.S, c.WithAlpha((byte)(255 * Math.Clamp(point.Strength, 0, 1))));

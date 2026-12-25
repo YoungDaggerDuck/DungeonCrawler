@@ -744,10 +744,22 @@ Doubles come back to the bit.
 Shown by: `src/Engine.Core/Platform/JsonFields.cs`, `src/Game.Sim/Saves/ThingsJson.cs`, `WorldJson.cs`,
 `src/Game.Client/Program/Settings.cs`, `tests/Engine/JsonFieldsTests.cs`, decision 0025.
 
+### How far off anything is there: the rings
+
+Every distance from the player at which the world is made, alive, painted or let go is in one table, `Rings`, each ring
+inside the next, all far past what a window shows. A system that wakes by nearness asks `Rings.Ready` (and `Rings.Leaves`
+to let go), a large place is found from the plan (`PlaceFinder`), a scene leaves a thing out when it is `Far`, and what is
+small and many when it is `OffScreen`; the renderer looks at all within `Rings.Buffer` tiles of the view and draws what
+touches it (`Picture.Reaches`, `WorldRenderer.Touches`). A chunk's lists are made without its pictures (`ChunkBaker.List`),
+and its pictures a strip a frame ahead of need (`PaintAhead`). A new place is added to the list of `InSightTests`, which
+compares the rim of a window, from eight sides, with the same place in the middle of a broad one.
+Shown by: `src/Game.Sim/Sim/Rings.cs`, `PlaceFinder.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `Scene.Grove.cs`
+(`Far`, `OffScreen`), `tests/Game/InSightTests.cs`, `RingsTests.cs`, decision 0151.
+
 ### The world is put away, and brought back as it was left
 
-`Keeping` puts away every chunk more than five chunks from the player, with the creatures and drops in it (but
-those that roam, which are let go), into the session's `IChunkKeeper`, and steps creatures and drops only within four. `Generation` asks it to bring
+`Keeping` puts away every chunk more than six chunks from the player, with the creatures and drops in it (but
+those that roam, which are let go), into the session's `IChunkKeeper`, and steps creatures and drops only within five. `Generation` asks it to bring
 a chunk back before it would make one, and is told what became of it (`Brought`): a chunk kept but not to be
 read just now is never made in its place, but asked for again. The simulation knows only the seam;
 `KeptAside` keeps chunks in memory, `Game.Saves.Regions` in region files.

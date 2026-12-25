@@ -22,6 +22,9 @@ public enum TavernAnswer
     /// <summary>What their note on the board asks for is done.</summary>
     Deliver,
 
+    /// <summary>A game of dice; for so many coins (TavernChoice.Index); and in it, to throw, and to keep what was thrown.</summary>
+    Play, Stake, Throw, Keep,
+
     /// <summary>Back to all one can say; and goodbye.</summary>
     Back, Bye,
 }

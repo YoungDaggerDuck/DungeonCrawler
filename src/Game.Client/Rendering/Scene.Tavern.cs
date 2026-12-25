@@ -51,12 +51,12 @@ public sealed partial class Scene
     Func<ushort, double>? tavernHour;
     double TavernHour(ushort kind) => kind switch
     {
-        Tiles.TavernHearth => (0.42 + 0.58 * placeDusk) * (1 - 0.42 * dareDark),
-        Tiles.TavernStove => (0.45 + 0.55 * placeDusk) * (1 - 0.3 * dareDark),
-        Tiles.TavernFire => 0.40 + 0.60 * placeDusk,
+        Tiles.TavernHearth => (0.42 + 0.58 * Temple.AmberDusk) * (1 - 0.42 * dareDark),
+        Tiles.TavernStove => (0.45 + 0.55 * Temple.AmberDusk) * (1 - 0.3 * dareDark),
+        Tiles.TavernFire => 0.40 + 0.60 * Temple.AmberDusk,
         // They burn blue, and low, while the Stranger is up, whatever the hour (decision 0149).
-        Tiles.TavernCandle => Math.Max(0.55 * Glass(0.30), 0.5 * Math.Min(1, cold / 90)) * (1 - 0.72 * dareDark),
-        Tiles.TavernBright => Math.Max(0.72 * Glass(0.22), 0.6 * Math.Min(1, cold / 90)) * (1 - 0.72 * dareDark),
+        Tiles.TavernCandle => Math.Max(0.55 * Glass(0.30, Temple.AmberDusk), 0.5 * Math.Min(1, cold / 90)) * (1 - 0.72 * dareDark),
+        Tiles.TavernBright => Math.Max(0.72 * Glass(0.22, Temple.AmberDusk), 0.6 * Math.Min(1, cold / 90)) * (1 - 0.72 * dareDark),
         Tiles.TavernLampLit => 0.92,
         _ => 1,
     };
@@ -71,7 +71,7 @@ public sealed partial class Scene
         (placeX, placeY, placeDusk) = (PlayerX - placeLeft, PlayerY - placeTop, Calendar.Dusk(session.Tavern.Hour));
         if (tavern.Of != session.World) tavern = new TavernShow { Of = session.World };
         TempleView view = Temple;
-        (view.Petals, view.Dusk, view.Hour) = (tavern.Leaves ??= new PetalCover(session.World, Strewn.Leaves), placeDusk, tavernHour ??= TavernHour);
+        (view.Leaves, view.AmberDusk, view.AmberHour) = (tavern.Leaves ??= new PetalCover(session.World, Strewn.Leaves), placeDusk, tavernHour ??= TavernHour);
         AddInn(session);
         AddYard(session);
         AddMaple();
@@ -235,7 +235,7 @@ public sealed partial class Scene
     {
         TavernArt own = TavernOf;
         (int x, int y) = TavernPlaces.Tree;
-        if (Math.Abs(placeX - x) > 420 || Math.Abs(placeY - y) > 360) return;
+        if (Far(x, y)) return;
         // Whoever stands behind it is seen through its crown, there where they are.
         if (placeY < y - 2 && placeY > y - own.MapleFoot && Math.Abs(placeX - x) < own.MapleWide / 2 + 6)
             foreach (ref Mover mover in CollectionsMarshal.AsSpan(Movers))

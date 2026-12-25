@@ -148,6 +148,32 @@ public static class TavernSavingTests
             SaveAndPlayOn("hired", S().Company.With is { Kind.Who: Folk.Signe });
             S().Tavern.Part();
 
+            // A game of dice with her, under way: she thinks, the die rolls, the player has thrown.
+            int[] dice = [.. Enumerable.Range(0, spots.Length).Where(k => spots[k].Kind == TavernSpotKind.Dice)];
+            St().People.RemoveAll(g => dice.Contains(g.Spot));
+            At((spots[dice[1]].FromX + 0.5) * TS, (spots[dice[1]].FromY + 0.5) * TS);
+            for (int k = 0; k < 60 * 20 && Math.Abs(S().Company.With!.Body.X - S().Player.Body.X) + Math.Abs(S().Company.With!.Body.Y - S().Player.Body.Y) > 40; k++) S().Step();
+            St().People.RemoveAll(g => dice.Contains(g.Spot));
+            S().Tavern.Use(new TavernUse(TavernThing.Seat, dice[1], laid.X * TS + spots[dice[1]].X, laid.Y * TS + spots[dice[1]].Y, 16, 14));
+            for (int k = 0; k < 60 * 30 && S().Tavern.Find(Folk.Signe) is not { There: true }; k++) S().Step();
+            S().Tavern.Use(new TavernUse(TavernThing.Person, (int)Folk.Signe, laid.X * TS + spots[dice[0]].X, laid.Y * TS + spots[dice[0]].Y, 18, 34));
+            S().Step();
+            Say(TavernAnswer.Play);
+            Say(TavernAnswer.Stake, 0);
+            Say(TavernAnswer.Throw);
+            Steps(0.3);
+            SaveAndPlayOn("a die on its way", S().Tavern.Dice is { Step: DiceStep.Rolls });
+            for (int k = 0; k < 60 * 60 && S().Tavern.Dice is { Mine: true, Step: not DiceStep.Over } mine; k++)
+                if (mine.Step == DiceStep.Waits && mine.Pot > 0) Say(TavernAnswer.Keep);
+                else if (mine.Step == DiceStep.Waits) Say(TavernAnswer.Throw);
+                else S().Step();
+            SaveAndPlayOn("her turn", S().Tavern.Dice is { Mine: false, Step: DiceStep.Thinks });
+            S().Tavern.Part();
+            S().Input.MoveY = 1;
+            Steps(0.5);
+            S().Input.MoveY = 0;
+            Steps(3);
+
             // She sits down with the player: on her way, sat with a mug before her, and getting up again.
             int side = Array.FindIndex(spots, k => k.Group == "yard-0" && k.Sits && S().Tavern.At(Array.IndexOf(spots, k)) == null);
             At((spots[side].FromX + 0.5) * TS, (spots[side].FromY + 0.5) * TS);
@@ -208,9 +234,16 @@ public static class TavernSavingTests
             SaveAndPlayOn("his feathers in the air", S().Dare.State is { Quills.Count: > 3 });
             Fights(() => S().Dare.State is { Act: DareAct.Flocks, For: > 2 });
             SaveAndPlayOn("he is ravens", S().Dare.State is { Act: DareAct.Flocks, Ravens.Count: > 4 });
-            (S().Input.Dashes, S().Input.MoveX) = (true, 1);
-            S().Step();
-            S().Input.MoveX = 0;
+            // Whichever way there is room.
+            foreach ((int x, int y) in ((int, int)[])[(1, 0), (-1, 0), (0, 1), (0, -1)])
+            {
+                if (S().Player.IsRavens) break;
+                if (y != 0 || x < 0) Steps(1.5);
+                S().Player.SafeFor = 1;
+                (S().Input.Dashes, S().Input.MoveX, S().Input.MoveY) = (true, x, y);
+                S().Step();
+                (S().Input.MoveX, S().Input.MoveY) = (0, 0);
+            }
             SaveAndPlayOn("and so are they", S().Player.IsRavens);
             Console.WriteLine($"    saved and opened again {times} times");
         }

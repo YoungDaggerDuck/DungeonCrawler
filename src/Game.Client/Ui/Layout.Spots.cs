@@ -176,6 +176,7 @@ public sealed partial class Layout
             yield return ("talk name", TalkName, "talk panel");
             yield return ("talk words", TalkWords, "talk panel");
             for (int i = 0; i < TalkChoices.Length; i++) yield return ($"talk choice {i}", TalkChoices[i], "talk panel");
+            if (DiceShown) yield return ("dice box", DiceBox, null);
         }
         else if ((open & Open.Bag) != 0)
         {

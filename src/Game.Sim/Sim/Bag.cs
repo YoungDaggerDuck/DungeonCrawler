@@ -93,6 +93,18 @@ public sealed partial class Bag
         }
     }
 
+    /// <summary>One time in how many a last blow leaves whoever wears this a heart (ItemKind.Spares): the least of what is worn; 0 for never.</summary>
+    public int Spares
+    {
+        get
+        {
+            int least = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Spares is > 0 and var spares && (least == 0 || spares < least)) least = spares;
+            return least;
+        }
+    }
+
     /// <summary>True while something is worn in which one goes as ravens (ItemKind.Ravens).</summary>
     public bool Ravens
     {

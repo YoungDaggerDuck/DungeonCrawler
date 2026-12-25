@@ -76,14 +76,14 @@ public static class WorldWalkTests
     }
 
     [Test]
-    public static void GenerationFromTheRingNeverReachesPast418()
+    public static void GenerationFromTheRingNeverReachesPast440()
     {
         // The farthest open ground is the ring's outer edge moved out by the warp; from there chunks are made out to
         // Generation.Around chunks each way, whose farthest tiles are (Around + 1)·16 − 1 along each axis.
         Check.Equal(328.0, WorldTables.Game.Zones[^2].Outer + WorldShape.Warp, "The farthest open ground is 328 tiles out.");
-        Check.Equal(63, (Generation.Around + 1) * Chunk.Size - 1, "Generation reaches 63 tiles each way from the player's tile.");
+        Check.Equal(79, (Generation.Around + 1) * Chunk.Size - 1, "Generation reaches 79 tiles each way from the player's tile (a chunk more since decision 0151).");
         double reach = Reach(WorldTables.Game);
-        Check.That(reach > 410 && reach <= 418, $"So it never makes a chunk past 418 tiles from the centre ({reach:0.0}): outer biomes past 440 would never have been made.");
+        Check.That(reach > 430 && reach <= 440, $"So it never makes a chunk past 440 tiles from the centre ({reach:0.0}): outer biomes past 440 would never have been made.");
         Check.That(WorldTables.Game.Biomes.Where(b => b.Zone == WorldTables.Game.Zones[^1].Name).All(b => b.Open == null), "The great wall never opens, so nothing past the ring is open ground.");
     }
 

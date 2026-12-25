@@ -20,7 +20,7 @@ public sealed partial class Blushgrove
         Comes(BambooEvery, BambooFrom + BambooKnocks, dt, Cues.BambooKnocks, st, BlushgrovePlan.Bamboo);
         Comes(FallEvery, 0, dt, Cues.FallRushes, st, BlushgrovePlan.Fall);
         Comes(FireEvery, 0.7, dt, Cues.FireCrackles, st, (BlushgrovePlan.Hearth.X * TS + TS / 2, BlushgrovePlan.Hearth.Y * TS));
-        if (st.Dusk < 0.5) return;
+        if (!Here || st.Dusk < 0.5) return;
         int turn = (int)(s.Clock / CricketsEvery);
         if (Hash.Below(turn, 0, 0xC41C, 5) == 0) return;
         Comes(CricketsEvery, 0, dt, Cues.CricketsSing, st, ((int)(s.Player.Body.X - st.X * TS) + Hash.Below(turn, 1, 0xC41C, 200) - 100, (int)(s.Player.Body.Y - st.Y * TS) + Hash.Below(turn, 2, 0xC41C, 140) - 70));

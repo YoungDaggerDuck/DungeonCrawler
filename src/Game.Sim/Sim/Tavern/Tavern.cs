@@ -12,8 +12,9 @@
 //   Tavern.Stranger.cs the Stranger at his table, before and after
 //   Tavern.House.cs    the house at work: Holger at his taps, Berit at her stove, Liv with the tray, Nils and the lamps, Ebbe and his songs
 //   Tavern.Stalls.cs   who sells at the stalls in the yard, and whose things lie there
+//   Tavern.Dice.cs     a game of dice with whoever sits at the table for it
 //
-// People are there only while the player is near enough to see any of them (Near). Nothing goes on while they are away: who would be there by now, and where, is made up as they come back, and nobody can tell. So whatever is to outlast a visit is in the state apart from
+// People are there only while the player is near: well before they can see any of them (Near, Rings.Ready). Nothing goes on while they are away: who would be there by now, and where, is made up as they come back, and nobody can tell. So whatever is to outlast a visit is in the state apart from
 // its people. All of it is worked out in pixels from the hollow's north-west corner.
 
 using Engine;
@@ -32,9 +33,9 @@ public sealed partial class Tavern(GameSession session)
     /// <summary>All of it, once somebody has been there; nothing before.</summary>
     public TavernState? State { get; private set; }
 
-    /// <summary>True while the player is in the hollow; and while they are near enough to see any of it.</summary>
-    public bool Here => State is { } st && Within(st, 2, 2);
-    public bool Near => State is { } st && Within(st, 26, 18);
+    /// <summary>True while the player is in the hollow; and while they are so near that all of it is to be alive, long before any of it is seen (Rings.Ready).</summary>
+    public bool Here => State is { } st && Within(st, 2);
+    public bool Near => State is { } st && Within(st, Rings.Ready);
 
     /// <summary>All the hours since midnight of the world's first day; and the hour of this day.</summary>
     public double Hours => Calendar.HoursAt(s.Clock + (State?.Slept ?? 0));
@@ -46,7 +47,12 @@ public sealed partial class Tavern(GameSession session)
     /// <summary>One tick, after everybody has moved.</summary>
     public void Step(in PlayerInput input, double dt)
     {
-        if (State == null && s.TickNo % 10 == 0) Look();
+        if (State == null && PlaceFinder.Near(s, "amberhollow", AmberhollowPlan.Wide, AmberhollowPlan.High, Tiles.TavernMaple, AmberhollowPlan.Tree) is { } found)
+        {
+            // One draw of the session's own luck, and from then on the house has its own.
+            uint seed = s.Random.NextUInt();
+            State = new TavernState { X = found.X, Y = found.Y, Seed = seed, Chance = new Mulberry32(seed ^ 0x51EE9u) };
+        }
         if (State is not { } st) return;
         Sees(st);
         if (!Near)
@@ -61,9 +67,10 @@ public sealed partial class Tavern(GameSession session)
         Converse(st, input, dt);
         Sitting(st, input, dt);
         Along(st);
-        if (input.InteractPressed && Chosen.Thing != TavernThing.None) Use(Chosen);
+        if (Here && input.InteractPressed && Chosen.Thing != TavernThing.None) Use(Chosen);
         if (st.You.CheersFor > 0) st.You.CheersFor -= dt;
         Days(st);
+        if (s.TickNo % 30 == 0) Joins(st);
         Pin(st);
         Music(st, dt);
         Breathe(st, dt);
@@ -72,21 +79,24 @@ public sealed partial class Tavern(GameSession session)
         // Whoever goes is gone at the foot of the road, and nowhere else.
         for (int k = st.People.Count - 1; k >= 0; k--)
             if (st.People[k] is { Going: true, There: true } gone && gone.Spot == road) st.People.RemoveAt(k);
-        Chosen = Here ? Nearest(st) : Met(st, input);
+        if (Here) Chosen = Nearest(st);
+        else Meets(st, input);
     }
 
-    // Whether the player is in the hollow, or no further from it than so many tiles, to a side and up or down.
-    bool Within(TavernState st, int wide, int high)
-    {
-        double px = s.Player.Body.X - st.X * TS, py = s.Player.Body.Y - st.Y * TS;
-        return px > -wide * TS && py > -high * TS && px < (AmberhollowPlan.Wide + wide) * TS && py < (AmberhollowPlan.High + high) * TS;
-    }
+    // Whether the player is in the hollow, or no further from it than so many tiles.
+    bool Within(TavernState st, int tiles) => Rings.Within(s.Player.Body, st.X, st.Y, AmberhollowPlan.Wide, AmberhollowPlan.High, tiles);
 
     // Away from it there is only whoever walks with the player to be talked to.
     void OnTheRoad(TavernState st, in PlayerInput input, double dt)
     {
         Converse(st, input, dt);
         if (st.You.With == Folk.None) choices.Clear();
+        Meets(st, input);
+    }
+
+    // Outside the hollow E is for whoever walks with the player, wherever that is.
+    void Meets(TavernState st, in PlayerInput input)
+    {
         Chosen = Met(st, input);
         if (input.InteractPressed && Chosen.Thing == TavernThing.Person) Talk(st, (Folk)Chosen.Index);
     }
@@ -138,23 +148,6 @@ public sealed partial class Tavern(GameSession session)
         return null;
     }
 
-    // Whether the player has come to it: there is one in a world, found by the maple in its court.
-    void Look()
-    {
-        int px = Num.FloorToInt(s.Player.Body.X / TS), py = Num.FloorToInt(s.Player.Body.Y / TS), cx = Num.FloorDiv(px, Chunk.Size), cy = Num.FloorDiv(py, Chunk.Size);
-        for (int j = -4; j <= 4; j++)
-            for (int i = -4; i <= 4; i++)
-            {
-                if (s.Census.Count(cx + i, cy + j, Tiles.TavernMaple) == 0 || s.World.GetChunk(cx + i, cy + j) is not { } chunk) continue;
-                int at = Array.IndexOf(chunk.Tiles(TileLayer.Object), Tiles.TavernMaple), x = chunk.TileX + at % Chunk.Size - AmberhollowPlan.Tree.X, y = chunk.TileY + at / Chunk.Size - AmberhollowPlan.Tree.Y;
-                if (px < x - 26 || py < y - 18 || px >= x + AmberhollowPlan.Wide + 26 || py >= y + AmberhollowPlan.High + 18) continue;
-                // One draw of the session's own luck, and from then on the house has its own.
-                uint seed = s.Random.NextUInt();
-                State = new TavernState { X = x, Y = y, Seed = seed, Chance = new Mulberry32(seed ^ 0x51EE9u) };
-                return;
-            }
-    }
-
     /// <summary>Puts back what a save says of it.</summary>
     public void Resume(TavernState? state) => State = state;
 
@@ -171,9 +164,14 @@ public sealed partial class Tavern(GameSession session)
         h = Hashing.Mix(h, ((ulong)(uint)you.Seat << 32) | ((ulong)(uint)you.Before << 24) | ((ulong)(uint)you.Left << 20) | ((ulong)(uint)you.Ordered << 12) | ((ulong)(uint)you.Page << 4) | (you.Stood ? 1u : 0));
         h = Hashing.Mix(h, ((ulong)(uint)you.With << 48) | ((ulong)(uint)you.Treated << 24) | (uint)you.Patted);
         h = Hashing.Mix(h, (ulong)(uint)Hash.Text(you.Says));
+        if (you.Dice is { } dice)
+        {
+            h = Hashing.Mix(h, ((ulong)(uint)dice.Stake << 40) | ((ulong)(uint)dice.Yours << 32) | ((ulong)(uint)dice.Theirs << 24) | ((ulong)(uint)dice.Pot << 16) | ((ulong)(uint)dice.Face << 8) | ((ulong)(uint)dice.Step << 4) | (dice.Mine ? 1u : 0));
+            h = Hashing.Mix(Hashing.Mix(Hashing.Mix(h, dice.Before), dice.For), dice.Thinks);
+        }
         foreach (double v in (ReadOnlySpan<double>)[you.SeatFor, you.OutFor, you.FromX, you.FromY, you.TakesFor, you.Waits, you.AskedFor, you.TalksFor, you.RoomUntil, you.SleepsFor, you.CheersFor]) h = Hashing.Mix(h, v);
         for (int k = 0; k < Folks.All.Length; k++)
-            if (st.Tie(Folks.All[k].Who) is { } tie) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)Folks.All[k].Who << 32) | tie.Heard), ((ulong)(uint)tie.Met << 40) | ((ulong)(uint)tie.Helped << 20) | (uint)tie.Day ^ ((ulong)tie.Asked << 32) ^ ((ulong)(uint)tie.HelpedOn << 10));
+            if (st.Tie(Folks.All[k].Who) is { } tie) h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)Folks.All[k].Who << 32) | tie.Heard), ((ulong)(uint)tie.Met << 40) | ((ulong)(uint)tie.Helped << 20) | (uint)tie.Day ^ ((ulong)tie.Asked << 32) ^ ((ulong)(uint)tie.HelpedOn << 10) ^ ((ulong)(uint)tie.Played << 44) ^ ((ulong)(uint)tie.Beaten << 50) ^ ((ulong)(uint)tie.Lost << 58) ^ ((ulong)(uint)tie.LostOn << 24));
         foreach (TavernShelf shelf in st.Shelves)
         {
             h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)shelf.Who << 32) | shelf.Wants), shelf.Since);

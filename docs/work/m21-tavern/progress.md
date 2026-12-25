@@ -52,6 +52,16 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 - Found by the tests written for it, and mended: whoever left vanished where they stood instead of walking down the road; Liv walked round the player's knees for ever at some
   seats; a friend parted with at the tavern walked off and came up the road again; a sign of how a line is said was read out in a friend's bubble; the key hid what somebody said.
 
+- 01:28 the owner of the film: "This is amazing!", and what is next, in his words: things that load after coming into view; "fireplace inside - large mole next to it, fire outside, and roof of stand can all be
+  improved! Think 3d-like, top down, amazing pixel art!"; "Large beer keg in the brewery room maybe some small bubbling or particle animation?"; "Jacuzzis can look a tad better"; "Try better/different cobble
+  stone tiles at entrance!"; of the Stranger "Really good boss fight! Keep all existing - add a second harder phase and more different attacks here! He should be quite a bit more difficult!!". 01:35 and 01:38: at
+  least fifteen tiles out of view in every direction, "likely a good bit more", for enemies and all that is alive too.
+- [x] The rings round the player (decision 0151), and the test that finds whatever comes into view all at once.
+- [x] Dice with whoever is at the table (decision 0150).
+- [ ] The looks: before and after to him first.
+- [ ] The brewery's kettle: bubbles, foam and steam.
+- [ ] The Stranger's second phase.
+
 ## Left for this milestone
 
 - The games room and a few others are dark of an evening; the water barrels are all alike.

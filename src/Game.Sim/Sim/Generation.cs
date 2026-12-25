@@ -16,11 +16,14 @@ namespace Game.Sim;
 
 public sealed class Generation
 {
-    /// <summary>Chunks are made out to this many chunks from the one the player is in: past what can be seen and lit.</summary>
-    public const int Around = 3;
+    /// <summary>
+    /// Chunks are made out to this many chunks from the one the player is in: well past what can be seen (Rings), so that a water as long as thirty-six tiles is there whole before any window shows an end of it, and what is painted
+    /// ahead has its neighbours.
+    /// </summary>
+    public const int Around = 4;
 
-    /// <summary>Chunks this near the player's are made at once, whatever it costs: they may be on the screen now.</summary>
-    public const int AtOnce = 1;
+    /// <summary>Chunks this near the player's are made at once, whatever it costs: they may be on the screen now. Walking, they were made long before; after a jump, no window shows a world that is not there (Rings.Seen).</summary>
+    public const int AtOnce = 2;
 
     /// <summary>How many of the others are made in a tick.</summary>
     public const int PerTick = 2;

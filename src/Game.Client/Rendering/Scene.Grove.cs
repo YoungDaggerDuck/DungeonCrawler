@@ -45,6 +45,13 @@ public sealed partial class Scene
     double placeLeft, placeTop, placeX, placeY, placeDusk, placeNow, placePassed;
     GroveArt GroveOf => art.Grove;
 
+    // Too far from the player for anything of it to reach into any window, now or soon (Rings.Ready). Whatever is nearer is put into the frame, and the renderer leaves out what does not touch the view: so no thing of a place, however
+    // broad, comes into sight all at once (decision 0151).
+    bool Far(double x, double y) => Math.Abs(x - placeX) > Rings.Ready * World.TS || Math.Abs(y - placeY) > Rings.Ready * World.TS;
+
+    // Off this frame's screen by more than so much: for what is small, soft and many (a petal, a puff, a spark), and costs something to work out.
+    bool OffScreen(double x, double y, double by = 0) => Math.Abs(x - placeX) > seenX + by || Math.Abs(y - placeY) > seenY + by;
+
     static double Smooth(double t)
     {
         t = Math.Clamp(t, 0, 1);
@@ -73,14 +80,14 @@ public sealed partial class Scene
     // Something of the place: its foot at (x, y), the line it stands on, how much of its glow is not seen.
     void Put(PixelCanvas picture, PixelCanvas? glow, int originX, int originY, double x, double y, double line, double dims = 0, int id = 0)
     {
-        if (Math.Abs(x - placeX) > 420 || Math.Abs(y - placeY) > 420) return;
+        if (Far(x, y)) return;
         Movers.Add(new Mover { Picture = picture, Glow = dims < 0.98 ? glow : null, Dims = dims, OriginX = originX, OriginY = originY, X = placeLeft + x, Y = placeTop + y, Depth = placeTop + line, Order = 1, Id = id });
     }
 
     // Something that hangs over the line it belongs to: it is lit, and lies in water, as if it stood on that.
     void Hang(PixelCanvas picture, PixelCanvas? glow, int originX, int originY, double x, double y, double line, double dims = 0, int id = 0)
     {
-        if (Math.Abs(x - placeX) > 420 || Math.Abs(y - placeY) > 420) return;
+        if (Far(x, y)) return;
         Movers.Add(new Mover { Picture = picture, Glow = dims < 0.98 ? glow : null, Dims = dims, OriginX = originX, OriginY = originY, X = placeLeft + x, Y = placeTop + line, H = line - y, Depth = placeTop + line, Order = 1, Id = id });
     }
 
@@ -90,7 +97,7 @@ public sealed partial class Scene
 
     void Lamp(double x, double y, double reach, double strength, Rgba colour, int halo = 0, double high = 0)
     {
-        if (strength <= 0.02 || Math.Abs(x - placeX) > 420 || Math.Abs(y - placeY) > 330) return;
+        if (strength <= 0.02 || Far(x, y)) return;
         Lights.Add(new MovingLight { X = placeLeft + x, Y = placeTop + y, Reach = reach, Colour = colour, Strength = strength, HaloRadius = halo, HaloHeight = high });
     }
 
@@ -98,11 +105,11 @@ public sealed partial class Scene
     Func<ushort, double>? hourOf;
     double HourOf(ushort kind) => kind switch
     {
-        Tiles.GroveHearth => 0.34 + 0.66 * placeDusk,
-        Tiles.GroveStove => 0.45 + 0.55 * placeDusk,
-        Tiles.GroveBedLamp => Glass(0.36),
+        Tiles.GroveHearth => 0.34 + 0.66 * Temple.Dusk,
+        Tiles.GroveStove => 0.45 + 0.55 * Temple.Dusk,
+        Tiles.GroveBedLamp => Glass(0.36, Temple.Dusk),
         Tiles.GroveLanternLit => 0.66,
-        Tiles.OldCherryAwake => grove.Bloom * (0.30 + 0.70 * placeDusk),
+        Tiles.OldCherryAwake => grove.Bloom * (0.30 + 0.70 * Temple.Dusk),
         _ => 1,
     };
 
@@ -110,7 +117,8 @@ public sealed partial class Scene
     public (double X, double Y) Looks { get; private set; }
 
     // Lamps and windows light one after the other as it grows dark.
-    double Glass(double from) => Math.Clamp((placeDusk - from * 0.86) / 0.10, 0, 1);
+    double Glass(double from) => Glass(from, placeDusk);
+    static double Glass(double from, double dusk) => Math.Clamp((dusk - from * 0.86) / 0.10, 0, 1);
 
     void AddGrove(GameSession session, double between)
     {
@@ -122,6 +130,7 @@ public sealed partial class Scene
         view.Lights.Clear();
         view.OnFloor.Clear();
         (view.Petals, view.Dusk, view.Hour) = (null, 0, null);
+        (view.Leaves, view.AmberDusk, view.AmberHour) = (null, 0, null);
         if (grove.Of != session.World) grove = new GroveShow { Of = session.World };
         Looks = (0, 0);
         AddGiven(session, clock);
@@ -129,7 +138,7 @@ public sealed partial class Scene
         (placeLeft, placeTop) = (st.X * World.TS, st.Y * World.TS);
         (placeX, placeY, placeDusk) = (PlayerX - placeLeft, PlayerY - placeTop, st.Dusk);
         // Far from all of it there is nothing to see.
-        if (placeX < -480 || placeY < -480 || placeX > BlushgrovePlan.Wide * World.TS + 480 || placeY > BlushgrovePlan.High * World.TS + 480) return;
+        if (!session.Blushgrove.Near) return;
         (view.Petals, view.Dusk, view.Hour) = (grove.Petals ??= new PetalCover(session.World, Strewn.Petals), st.Dusk, hourOf ??= HourOf);
         Kindle(session, st);
         AddTreesShade(session, st);
@@ -174,7 +183,7 @@ public sealed partial class Scene
         {
             (int tx, int ty) = young[k];
             double x = (tx + 0.5) * World.TS, y = (ty + 1) * World.TS - 4;
-            if (Math.Abs(x - placeX) > 330 || Math.Abs(y - placeY) > 240 || session.World.GetTile(TileLayer.Object, st.X + tx, st.Y + ty) is not (Tiles.BlossomTree or Tiles.BareTree)) continue;
+            if (Far(x, y) || session.World.GetTile(TileLayer.Object, st.X + tx, st.Y + ty) is not (Tiles.BlossomTree or Tiles.BareTree)) continue;
             Temple.OnGround.Add(new TempleView.Laid(GroveOf.YoungShades[k % 4], placeLeft + x + 9, placeTop + y + 3, 1 - 0.5 * placeDusk));
         }
     }
@@ -188,7 +197,7 @@ public sealed partial class Scene
     {
         GroveArt own = GroveOf;
         (int x, int y) = GrovePlaces.Tree;
-        if (Math.Abs(placeX - x) > 460 || Math.Abs(placeY - y) > 460) return;
+        if (Far(x, y)) return;
         double wake = Smooth(grove.Bloom);
         // Whoever stands behind it is seen through its crown, faintly, there where they are. It stays whole.
         if (placeY < y - 2 && placeY > y - own.OldFoot && Math.Abs(placeX - x) < own.OldWide / 2 + 8)
@@ -238,7 +247,7 @@ public sealed partial class Scene
     // Light in the air round a place, added to what is there.
     void Glow(double x, double y, int radius, double strength, Rgba colour)
     {
-        if (strength <= 0.02 || Math.Abs(x - placeX) > 400 || Math.Abs(y - placeY) > 400) return;
+        if (strength <= 0.02 || Far(x, y)) return;
         Temple.InAir.Add(new TempleView.Laid(art.Halo(radius, colour), placeLeft + x, placeTop + y, strength));
     }
 
@@ -248,7 +257,6 @@ public sealed partial class Scene
     {
         GroveArt own = GroveOf;
         (int hx, int hy) = GrovePlaces.House;
-        if (placeX < hx - 420 || placeX > hx + 760 || placeY > hy + 640) return;
         double glass = Glass(0.38), lamp = Glass(0.36);
         for (int k = 0; k < own.Windows.Length && glass > 0; k++) Put(own.Blank, own.Windows[k].Colour, own.Windows[k].OriginX, own.Windows[k].OriginY, GroveDrawings.WindowsAt[k].X, GroveDrawings.WindowsAt[k].Y, GroveDrawings.WindowsAt[k].Y + 0.05, 1 - (0.55 + 0.45 * glass), k);
         for (int k = 0; k < own.Sunny.Length && placeDusk < 0.7; k++) Put(own.Blank, own.Sunny[k].Colour, own.Sunny[k].OriginX, own.Sunny[k].OriginY, GroveDrawings.SunnyAt[k].X, GroveDrawings.SunnyAt[k].Y, GroveDrawings.SunnyAt[k].Y + 0.1, placeDusk, k);
@@ -323,7 +331,7 @@ public sealed partial class Scene
         for (int k = 0; k < own.Pads.Length; k++)
         {
             (int px, int py) = GroveDrawings.PadsAt[k];
-            if (Math.Abs(px - placeX) > 400) continue;
+            if (Far(px, py)) continue;
             Picture pad = own.Pads[k];
             double x = placeLeft + px + 0.8 * Math.Sin(placeNow * 0.5 + k) - pad.OriginX, y = placeTop + py + 0.5 * Math.Sin(placeNow * 0.7 + k) - pad.OriginY;
             view.OnGround.Add(new TempleView.Laid(own.PadShades[k], x + own.PadShades[k].Width / 2, y + own.PadShades[k].Height / 2));
@@ -404,7 +412,7 @@ public sealed partial class Scene
     // A thread of water, a pixel wide.
     void Trickle(int x, int from, int to)
     {
-        if (Math.Abs(x - placeX) > 330 || Math.Abs(from - placeY) > 260) return;
+        if (OffScreen(x, from, 40)) return;
         for (int y = from; y < to; y++)
             if ((y * 3 + (int)(placeNow * 60)) % 5 != 0) Temple.Lights.Add(new TempleView.Point(placeLeft + x, placeTop + y, new Rgba(206, 236, 240), 0.65, 1, true));
     }

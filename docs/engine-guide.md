@@ -307,6 +307,7 @@ Upright text sits on whole pixels.
   (The reference never keeps fewer than 96 of its 128-pixel chunks.) **[new]** At `TS = 16` a chunk picture is
   256 × 256, the largest the atlas packs, and a page holds 49. The usual view and its ring need about 20.
 - With time to spare (§7), paint one chunk just outside the view, on the side the camera is moving towards first.
+  (Decision 0151: a strip of one a frame, out to 48 tiles from the view's middle, the soonest wanted first.)
 - **Baking a chunk also makes its lists**: which tiles hold things drawn fresh each frame (by their top-left tile),
   what sways, what shines. The frame draws from those lists instead of searching the tiles.
 - **[new]** Here a chunk's picture is the ground pass. Its walls and objects go in a list, each with its picture, its

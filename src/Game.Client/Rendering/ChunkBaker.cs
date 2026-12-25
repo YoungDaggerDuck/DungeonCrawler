@@ -26,26 +26,34 @@ public static class ChunkBaker
     /// Paints whatever of a baked chunk is out of date, and makes its lists afresh. With `rows`, it paints
     /// that many rows of tiles at most and leaves the rest out of date, so that a chunk not yet wanted can
     /// be painted a strip at a time. It gives back whether the chunk is now wholly up to date; until it is,
-    /// its lists are not made and it is not to be drawn.
+    /// it is not to be drawn.
     /// </summary>
     public static bool Bake(World world, BakedChunk baked, int rows = int.MaxValue)
     {
-        if (!baked.Dirty)
+        if (baked.Dirty)
         {
-            if (baked.ListsStale) ListMoss(world, baked);
-            return true;
+            int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
+            (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
+            int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
+            TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+            TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+            if (last < dy1)
+            {
+                baked.MarkPaintedDownTo(last);
+                return false;
+            }
+            baked.MarkClean();
         }
-        int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
-        (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
-        int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
-        TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
-        TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
-        if (last < dy1)
-        {
-            baked.MarkPaintedDownTo(last);
-            return false;
-        }
+        List(world, baked);
+        return true;
+    }
 
+    /// <summary>Makes a chunk's lists afresh if they are out of date: what stands in it, what gives light, and the rest. No picture is needed for it, and none is painted.</summary>
+    public static void List(World world, BakedChunk baked)
+    {
+        if (!baked.ListsStale) return;
+        baked.ListsStale = false;
+        int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
         baked.WallRows = 0;
         baked.Objects.Clear();
         baked.Lights.Clear();
@@ -82,14 +90,11 @@ public static class ChunkBaker
             }
         }
         ListMoss(world, baked);
-        baked.MarkClean();
-        return true;
     }
 
     // Where moss may show, and what in the floor can shine. Moss comes to tiles and leaves them without anything of the ground being painted again.
     static void ListMoss(World world, BakedChunk baked)
     {
-        baked.ListsStale = false;
         baked.Mossy.Clear();
         baked.Petalled.Clear();
         baked.Shining.Clear();

@@ -11,12 +11,15 @@ public static partial class ObjectArt
 {
     static bool OfBeach(ushort kind) => kind is >= Tiles.WhaleSkull and <= Tiles.ShoreRock;
 
+    // How many of each there are, counted once: the lists of drawings are made as they are read, and this is asked for each thing near the view in every frame.
+    static readonly int skulls = BeachDrawings.Skull.Length, ribs = BeachDrawings.Ribs.Length, bones = BeachDrawings.Bones.Length, shoreRocks = BeachDrawings.Rocks.Length;
+
     static int BeachDesigns(ushort kind) => kind switch
     {
-        Tiles.WhaleSkull => BeachDrawings.Skull.Length,
-        Tiles.WhaleRib => BeachDrawings.Ribs.Length,
-        Tiles.WhaleBone => BeachDrawings.Bones.Length,
-        Tiles.ShoreRock => BeachDrawings.Rocks.Length,
+        Tiles.WhaleSkull => skulls,
+        Tiles.WhaleRib => ribs,
+        Tiles.WhaleBone => bones,
+        Tiles.ShoreRock => shoreRocks,
         _ => 1,
     };
 

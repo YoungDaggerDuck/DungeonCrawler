@@ -230,6 +230,26 @@ public static partial class ItemArt
         ".bibbkjjjokkhhs.",
     ], new Pal { { 'a', "#7c74ae" }, { 'b', "#5d5494" }, { 'c', "#546a90" }, { 'd', "#3a4268" }, { 'e', "#6484a2" }, { 'f', "#445480" }, { 'g', "#33385a" }, { 'h', "#433b6c" }, { 'i', "#4e467e" }, { 'j', "#432e50" }, { 'k', "#3a335c" }, { 'l', "#ffffff" }, { 'm', "#fffaf4" }, { 'n', "#8caabe" }, { 'o', "#3c2a48" }, { 'p', "#4c3458" }, { 'q', "#e4dde2" }, { 'r', "#f4eeec" }, { 's', "#35304f" } });
 
+    internal static PixelCanvas MoleDie() => Sprites.Sprite(
+    [
+        "................",
+        "...aaaaaaaaaa...",
+        "..abbbccccbbba..",
+        ".abbbcddccccbba.",
+        ".abbcddccccccba.",
+        ".abccecccceccba.",
+        ".abcccfggfcccba.",
+        ".abfcffffffcfba.",
+        ".abbfbfccfbfbba.",
+        ".haaaaaaaaaaaah.",
+        ".hiiijjiiijjiik.",
+        ".hiiiiiijjiiiik.",
+        ".hiiijjiiijjiik.",
+        ".hkkkkkkkkkkkkl.",
+        "..klllllllllll..",
+        "................",
+    ], new Pal { { 'a', "#fdf5e2" }, { 'b', "#f3e5ca" }, { 'c', "#54455f" }, { 'd', "#7a6886" }, { 'e', "#1f1626" }, { 'f', "#ee8f9c" }, { 'g', "#ffd8d8" }, { 'h', "#e0ccb0" }, { 'i', "#c4ad98" }, { 'j', "#2c2036" }, { 'k', "#a08a80" }, { 'l', "#7d6a6c" } });
+
     /// <summary>The same as large as a card shows them, or null for what has no such picture.</summary>
     internal static PixelCanvas? Large(ushort item) => item switch
     {
@@ -244,6 +264,7 @@ public static partial class ItemArt
         Items.WoolBall => PackedPicture.Of("ldUtUsNAFAfwbHbz3n7dAIuqrkAgKpAIhsFxCJgeAcEBKlEIBB7DGXoEBo1GMoOAbN4m2e1+EJ5pJ/n1//Yrqf16f9rvLj9et8+3m7uL9dv52efN1ct68/2wvT8+/dk/Xh+drJpV879i7WLJ63S+3fIqZUFPUaOMCdEsoQ52zQLKehlfKVDGuu7wWk9Tm4MBBUCoQaIc0JcsQ5+qfKFknHelpdNt25pRci5EwQH0wJA0CrEV2ualQ2aSCqGvLEQzFEHjQhFB56CKpKIVyNFQ+kiVlUggau7GqnVNmkn2c0qkmiV9UGQqUc00lmCTJRoH6JPdb3MSIhnCRKp5MrGUBZn0TiUG20PTKcqJHsBDKQcaQXRPCcjk5LmnguiwORSJfWSyRzACpC8AvnkiJc40hDI99hjSGcr0fMqQ1iIddXOgk16Frj+MttLblbUU5aUsRro3A92vt/ZUy6msrf87aCr7l6Px6kWsXL8="u8),
         Items.MusicBox => PackedPicture.Of("E//y7s3/X1+e3H108tCFpXO3/Liz5NmOohUFDqcmBX3ID9ls4tAUYPJ7VtH/Uwtu+bj8/zDjz+WYZ2tt9tbqdAVpROlrxRjrWCloaDFoMVAGGIlUxwQEzNRVCVLIyMxChEpmsEpWovzDyMhMnDtBColTyQICRFoOVEmMOxmZQNbjVskGA+wgrwNDiYMTBjiwq2RnBANmFhaCKrnACplZuHk4ODjwqGTn5eXj4+Xl5eLiByrFZyZQHUwlPzdYJTs7JzaVnHxQlUClXPwcQGXsOFSCjYQp5eeHasdqOx9cKdBQNnwq2ZDMZENSKSAgiBHyUIW8cIVQlQJC6CoxAVSlMHEqBQWFqKkSHJ5CgkIiUJXsuAEPSCXcSAZO3ACkUhihkgMn4OERERYmSiWHqDBYJcydHJz4VQoLixJWySMqAgSiDIRViqGmkFGVxKjkwR2b4mhFGA8uIEZ6LQUA"u8),
         Items.RavenCloak => PackedPicture.Of("vdStbxRBFADwezs3b2dmZ3dvv7r9G04QkkJCShUlpIIA4kRDwBBEQwgKSQgCiUCgKwgKwZ+AQEEwaBIQBElQVRh4bz62e+UuVPHUXeZ372tvdvPu05ePHr65vXjx6vDjs9dvF/eev//89fLiybUrj7e3bm1duLl78f72pYPzZ6/vnrnxm+LX0dVz+0c/f+zv3NmZ7x3sPfj+5duHd5/mk/nkvwRAkiTiFDDhmE6nSSIB1iEJAbIkCoirYZoCcmERs4o1kqDr0Euy9BnVBFdACYpOtfaQvVBK/d2slFIl3J12OTmzECbLAPAkRBSCJ5kKF6y1NSRBnciY5yLQaahPUmcZ4lgCyYxcpFM/mtbakszzJUiSFxO27jNaqy1NmudqpYyVXViWUqnjJhExFRH5urQDTstJVKTIkaZpwaUTW7owwsliNqsqFTtF6WBaFNSAtTUHS6FhxlFVTRa7dFICn9qybtuWqNVaDtInBQkupUSjqamubjeY0tyyirLPXW164F4WkgYFkhtkS/pZ5WHf9ypzxZ2UUMggPSUJFUVbs8xdcZbSSQpA6rMNsiHY1uVm7iRBloAmyLLmoVrNJ03T12XTBKlCcZcTnHTzW7oeed/TQF7Sf8VLNzmldJJoSR/pLG94SywV+sm9DCl59zypUogsM559kk1YUpvWpVRlhPylQF5A0/uHJF1K9G1iV4+lAV5A009GMg5UjiUaQ/0M0lcNctxmkNBEqb2EVVIZ5K0GKehnlBKWRwfw0tCuBkkX2xhr/dmSVFYbjsIX538lhfBnI4ks6YawjZKvjWsiLqmuO/eELF+7sXQvDcFn9RAMjV6SyfB6UV15LMtOGeuv8iCTIBOzLPnVsFoK+w+pTyHDmtbK+MoJkLNqvwDTdeUQXWesDw//AA=="u8),
+        Items.MoleDie => PackedPicture.Of("4/789NTfr48enNkQ4hpfldEmL6b2rn/O/xs3jqydYaphv6CrQYtBi2EUDDXAiALwKGRiQlHJTD2VLCBAjEoWVlaoWgIqYQqJUMnCxgLGhFSCTGPnYAcbSlAlOwgQVsnIzs7Iws4CogiqBAcTmMankpHYkEdTyIlbJTMqwKeSExVQRyUXFxdUFYhFb9uJVclJE5UofufGkzm5UcBoqUZLAAA="u8),
         _ => null,
     };
 }

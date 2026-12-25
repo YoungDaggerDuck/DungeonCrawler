@@ -148,9 +148,9 @@ public sealed class LightField
     /// the opening, from Daylight.Shade at the rim to Sun from Deep tiles in, with the clouds' drift; and on the open
     /// ground round it, the rim's day halved for every tile out, to Deep tiles. Depth and distance are in thirds of a tile
     /// (Straight a step across or down, Corner a step corner to corner), so both are round. With a share, so much of the day is
-    /// left (decision 0122: the waking stone drinks it); and as far as the dusk has come, in the Blushgrove it is evening (decision 0137).
+    /// left (decision 0122: the waking stone drinks it); and as far as each one's dusk has come, in the Blushgrove and in Amberhollow it is evening (decision 0137).
     /// </summary>
-    public void AddDaylight(double clock, double left = 1, double dusk = 0)
+    public void AddDaylight(double clock, double left = 1, double dusk = 0, double amberDusk = 0)
     {
         if (!anySky || left <= 0) return;
         float k = (float)left;
@@ -176,7 +176,7 @@ public sealed class LightField
                     {
                         0 => Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
                         < 3 => Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 2),
-                        _ => Daylight.InAmber(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 4),
+                        _ => Daylight.InAmber(depth[s] / (double)Straight, X0 + i, Y0 + j, amberDusk, grove[s] == 4),
                     };
                     floor[at * 3] += r * k;
                     floor[at * 3 + 1] += g * k;

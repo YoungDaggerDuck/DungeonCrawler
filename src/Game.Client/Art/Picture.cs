@@ -65,6 +65,20 @@ public sealed record Picture(PixelCanvas Colour, int OriginX, int OriginY, Pixel
     /// <summary>The shadow's height as drawn: what is said, or half the width, and three at the least.</summary>
     public int ShadowHigh => ShadowHeight > 0 ? ShadowHeight : Math.Max(3, ShadowWidth / 2);
 
+    /// <summary>
+    /// How far anything of it reaches from its place on the ground (the middle of its feet), in art pixels: it, its glow, what lies under it and each of its shadows. Whoever draws it leaves it out only when none of that touches the
+    /// view, so that nothing as broad as a long table comes into sight all at once (decision 0151).
+    /// </summary>
+    public (int Left, int Up, int Right, int Down) Reaches()
+    {
+        int right = Width, down = Height, wide = ShadowWidth;
+        if (Glow != null) (right, down) = (Math.Max(right, Glow.Width), Math.Max(down, Glow.Height));
+        if (Ground != null) (right, down) = (Math.Max(right, Ground.Width), Math.Max(down, Ground.Height));
+        if (Cast != null) (right, down) = (Math.Max(right, Cast.Width), Math.Max(down, Cast.Height));
+        // An oval lies under its foot; a tree's shade a little to the right of it, and as far again down.
+        return (Math.Max(OriginX, wide / 2 + 1), OriginY, Math.Max(right - OriginX, wide * 5 / 8 + 2), Math.Max(down - OriginY, wide > 0 ? Height - OriginY + ShadowHigh + 3 : 0));
+    }
+
     /// <summary>The middle of the lit pixels, within the picture: where a halo is centred. Nothing if it has no glow.</summary>
     public (int X, int Y)? GlowCentre { get; } = MiddleOf(Glow);
 

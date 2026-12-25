@@ -35,6 +35,15 @@ public sealed partial class Scene(ArtLibrary art)
     public double PlayerX { get; private set; }
     public double PlayerY { get; private set; }
 
+    // How far from the player, in art pixels, something can lie and still be on the screen: half of what the window shows, and by how much its middle is off the player.
+    double seenX = Rings.Seen * World.TS, seenY = Rings.Seen * World.TS;
+
+    /// <summary>
+    /// Says how far from the player this frame's window reaches, across and up or down, in art pixels; until somebody says so, as far as any does. Only what is as small as a petal or a puff of steam goes by it (OffScreen): what is
+    /// broader is there well before it can be seen (Far).
+    /// </summary>
+    public void Shows(double across, double down) => (seenX, seenY) = (across, down);
+
     /// <summary>
     /// Makes the frame's movers, lights and marks. `between` is how far the frame is from the last tick to
     /// the next, from 0 to 1; `showTarget` is false when nothing is aiming (no pointer in the window).

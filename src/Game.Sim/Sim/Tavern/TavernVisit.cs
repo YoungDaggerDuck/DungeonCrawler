@@ -34,6 +34,9 @@ public sealed class TavernVisit
     public double TalksFor { get; set; }
     public bool Stood { get; set; }
 
+    /// <summary>The game of dice they play with whoever they talk with; nothing while they play none.</summary>
+    public DiceGame? Dice { get; set; }
+
     /// <summary>Until when the bed is theirs, in hours since the first midnight; and how long they have been asleep in it, −1 while they are not.</summary>
     public double RoomUntil { get; set; }
     public double SleepsFor { get; set; } = -1;

@@ -52,8 +52,8 @@ public sealed partial class Interface
             if (input.Pressed(NumberKeys[n])) says = talkFocus = n;
         bool click = input.Pressed(MouseButton.Left), presses = input.Pressed(Keys.E) || input.Pressed(Keys.Enter) || input.Pressed(Buttons.A);
         if (click && Hover.Kind == SpotKind.TalkChoice && Hover.Index < many) says = Hover.Index;
-        // All of it at once first, for whoever presses before it is all there.
-        else if ((presses || click && Hover.Kind == SpotKind.Panel) && !whole) talkLetters = 1e6;
+        // All of it at once first, for whoever presses before it is all there; at dice nobody waits for the other to have spoken.
+        else if ((presses || click && Hover.Kind == SpotKind.Panel) && !whole && session.Tavern.Dice == null) talkLetters = 1e6;
         else if (presses) says = talkFocus;
         if (says >= 0 && session.Tavern.Choices[says].Can)
         {

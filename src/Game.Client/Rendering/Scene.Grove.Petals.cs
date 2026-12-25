@@ -37,7 +37,7 @@ public sealed partial class Scene
 
         // Off the crown of the old cherry, one after the other, a little sideways with the wind.
         (int treeX, int treeY) = GrovePlaces.Tree;
-        if (Math.Abs(placeX - treeX) < 460 && Math.Abs(placeY - treeY) < 420)
+        if (!OffScreen(treeX, treeY, 160))
             for (int k = 0; k < 34; k++)
             {
                 double fromX = treeX + 104 * (Own(k, 1, 9) * 2 - 1), fromY = treeY + 6 + 34 * Own(k, 2, 9), z = 56 + 34 * Own(k, 3, 9), takes = z / (9 + 4 * Own(k, 4, 9)), waits = 3 + 5 * Own(k, 5, 9), u = (t + 40 * Own(k, 6, 9)) % (takes + waits) / takes;
@@ -58,7 +58,7 @@ public sealed partial class Scene
                 x = BrookAt(y) + (a - 0.5) * 22 + 2 * Math.Sin(t + k);
             }
             else (x, y) = (742 + (a * 350 + t * (1.2 + 1.2 * Own(k, 3, 77))) % 350, 376 + b * 164 + 2 * Math.Sin(t * 0.4 + k));
-            if (Math.Abs(x - placeX) > 330 || Math.Abs(y - placeY) > 230 || !WetAt(x, y) || !WetAt(x + 1, y + 1)) continue;
+            if (OffScreen(x, y) || !WetAt(x, y) || !WetAt(x + 1, y + 1)) continue;
             Rgba c = PetalCover.Tones[1 + k % 4];
             view.OnFloor.Add(new TempleView.Point(placeLeft + x, placeTop + y, c));
             view.OnFloor.Add(new TempleView.Point(placeLeft + x + 1, placeTop + y, c));
@@ -81,8 +81,8 @@ public sealed partial class Scene
     void Adrift(World world)
     {
         double t = placeNow, wind = Wind(t);
-        for (int cy = (int)Math.Floor((placeY - 150) / Drifts); cy <= (int)Math.Floor((placeY + 190) / Drifts); cy++)
-            for (int cx = (int)Math.Floor((placeX - 380) / Drifts); cx <= (int)Math.Floor((placeX + 240) / Drifts); cx++)
+        for (int cy = (int)Math.Floor((placeY - seenY) / Drifts); cy <= (int)Math.Floor((placeY + seenY + 40) / Drifts); cy++)
+            for (int cx = (int)Math.Floor((placeX - seenX - 140) / Drifts); cx <= (int)Math.Floor((placeX + seenX) / Drifts); cx++)
             {
                 int square = cx + 131 * cy;
                 double takes = 7 + 4 * Own(square, 0, 91), every = takes + 0.6 + 4 * Own(square, 1, 91), at = t / every + Own(square, 2, 91), round = Math.Floor(at), since = (at - round) * every;
@@ -91,7 +91,7 @@ public sealed partial class Scene
                 double fromX = (cx + Own(one, 1, 92)) * Drifts, fromY = (cy + Own(one, 2, 92)) * Drifts, high = 36 + 44 * Own(one, 3, 92), fast = 8 + 7 * Own(one, 4, 92), aside = 1 + 2.4 * Own(one, 5, 92), began = Wind(t - since);
                 double u = since / takes, gone = wind - began;
                 double x = fromX + fast * gone + 5 * Math.Sin(since * (0.9 + 0.5 * Own(one, 6, 92)) + one % 7), y = fromY + aside * gone, h = high * (1 - u) + 3 * Math.Sin(since * 1.7 + one % 5) * Math.Sin(Math.PI * u);
-                if (Math.Abs(x - placeX) > 240 || Math.Abs(y - placeY) > 200 || Hindered(world, t - since, takes, began, fromX, fromY, high, fast, aside)) continue;
+                if (OffScreen(x, y - h / 2, h / 2) || Hindered(world, t - since, takes, began, fromX, fromY, high, fast, aside)) continue;
                 Aloft(one, placeLeft + x, placeTop + y, h, since, takes, 1000 + (cy & 63) * 64 + (cx & 63));
             }
     }

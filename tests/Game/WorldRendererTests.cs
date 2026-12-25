@@ -246,21 +246,29 @@ public static class WorldRendererTests
         // Walking a small view across a wide world must not keep every chunk it ever saw.
         for (int step = 0; step < 14 * 4; step++)
             Render(renderer, worldRenderer, new View(320, 180, 1, step * 4 * TS, step * 4 * TS));
-        Check.That(worldRenderer.ChunksKept <= 70, $"Only the chunks near the view are kept, but {worldRenderer.ChunksKept} were.");
+        Check.That(worldRenderer.ChunksKept <= 80, $"Only the chunks near the view are kept, but {worldRenderer.ChunksKept} were.");
 
         var view = new View(320, 180, 1, 100 * TS, 100 * TS);
         Render(renderer, worldRenderer, view);
         Render(renderer, worldRenderer, view);
         Check.Equal(0, worldRenderer.TilesPainted, "A second frame of the same view paints no tile.");
-        int before = worldRenderer.ChunksKept;
+        int before = worldRenderer.ChunksReady;
         Check.That(worldRenderer.PaintAhead(view, 1, 0), "With time to spare, a chunk just outside the view is begun.");
-        Check.Equal(before + 1, worldRenderer.ChunksKept, "Never more than one a call.");
-        Check.Equal(WorldRenderer.AheadRows * Chunk.Size, worldRenderer.TilesPainted, "And of that one, a strip.");
+        Check.Equal(WorldRenderer.AheadRows * Chunk.Size, worldRenderer.TilesPainted, "A strip of one, and never more a call.");
         for (int call = 1; call < Chunk.Size / WorldRenderer.AheadRows; call++) worldRenderer.PaintAhead(view, 1, 0);
-        Check.Equal(before + 1, worldRenderer.ChunksKept, "A chunk that is begun is finished before another is started.");
+        Check.Equal(before + 1, worldRenderer.ChunksReady, "A chunk that is begun is finished before another is started.");
         Check.Equal(Chunk.Area, worldRenderer.TilesPainted, "Four calls paint the whole of it.");
         worldRenderer.PaintAhead(view, 1, 0);
-        Check.Equal(before + 2, worldRenderer.ChunksKept, "The call after that begins the next.");
+        Check.Equal(before + 1, worldRenderer.ChunksReady, "The call after that begins the next.");
+
+        // Left alone, all that lies within Buffer tiles of the view is painted, every way, and a view moved that far shows nothing that has to be painted first (decision 0151).
+        int calls = 0;
+        while (worldRenderer.PaintAhead(view, 0, 0)) calls++;
+        foreach ((int dx, int dy) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1) })
+        {
+            Render(renderer, worldRenderer, new View(320, 180, 1, (100 + dx * (WorldRenderer.Buffer - 1)) * TS, (100 + dy * (WorldRenderer.Buffer - 1)) * TS));
+            Check.Equal(0, worldRenderer.TilesPainted, $"Moved {WorldRenderer.Buffer - 1} tiles by ({dx}, {dy}), the view shows what was painted already ({calls} strips).");
+        }
 
         // A chunk painted a strip at a time is the chunk painted at once.
         var strips = new BakedChunk(3, 2);

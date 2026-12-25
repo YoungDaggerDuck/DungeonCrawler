@@ -143,7 +143,7 @@ public static class WonderTests
                 if (session.World.GetTile(TileLayer.Ground, x, y) == Tiles.SleepingStar) session.World.SetTile(TileLayer.Ground, x, y, Tiles.WokenStar, session.World.GetState(TileLayer.Ground, x, y));
         StandAt(session, (hx, hy + 1), 4);
         Check.That(session.Starwell.State is { Act: WellAct.Meets }, "With all five awake they meet.");
-        StandAt(session, (hx, hy + 27), 0.2);
+        StandAt(session, (hx, hy + (int)Starwell.Leaves + 1), 0.2);
         Check.That(session.Starwell.State == null, "Whoever walks off is not there.");
         Check.Equal(Tiles.StarHeartGiven, session.World.GetTile(TileLayer.Ground, hx, hy), "But it was given all the same.");
         Check.Equal(1, session.Drops.All.Count(d => d.Item == Items.BreachWand), "And lies there: the Breach wand.");

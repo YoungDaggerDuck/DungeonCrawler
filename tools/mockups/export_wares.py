@@ -13,6 +13,7 @@ import zlib
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import games as G  # noqa: E402
 import little_folk as L  # noqa: E402
 import little_talk as T  # noqa: E402
 import sculpt as S  # noqa: E402
@@ -40,7 +41,15 @@ def ware(name, big=1.0):
     n = int(round(16 * big)); foot = int(round(14.6 * big)); im, _ = seen(s, d, canvas=(n, n, foot, n // 2)); return {(r + foot, c + n // 2): t for (r, c), t in im.items()}
 
 
-ITEMS = [("Coin", ware, "coin"), ("Lantern", T.goods, "lantern"), ("FryingPan", T.goods, "pan"), ("Cheese", T.goods, "cheese"), ("RedPepper", ware, "pepper"), ("PlumJug", ware, "jug"), ("GlowRing", T.goods, "ring"), ("OldBoot", T.goods, "boot"), ("WoolBall", T.goods, "wool"), ("MusicBox", T.goods, "music"), ("RavenCloak", ware, "cloak")]
+def mole_die(_, big=1.0):
+    """Gudrun's die, the mole on top: small, drawn by hand; large, the very one that is thrown (games.py)."""
+    if big == 1.0:
+        rows = ["................", "...bbbbbbbbbb...", "..bwwwddddwwwb..", ".bwwwdllddddwwb.", ".bwwdllddddddwb.", ".bwddkddddkddwb.", ".bwdddpnnpdddwb.", ".bwpdppppppdpwb.", ".bwwpwpddpwpwwb.", ".cbbbbbbbbbbbbc.", ".csssiisssiissg.", ".cssssssiissssg.", ".csssiisssiissg.", ".cgggggggggggge.", "..geeeeeeeeeee..", "................"]
+        c = dict(b=G.BONE[5], w=G.BONE[4], c=G.BONE[3], s=G.BONE[2], g=G.BONE[1], e=G.BONE[0], i=G.INK[0], d=G.MOLETONES["d"], l=G.MOLETONES["l"], k=G.MOLETONES["k"], p=G.MOLETONES["p"], n=G.MOLETONES["w"]); return {(r, q): c[ch] for r, row in enumerate(rows) for q, ch in enumerate(row) if ch != "."}
+    s = G.die(1); n = int(round(16 * big)); return {(int(j) - s.oy + n - 7, int(i) - s.ox + n // 2): s.rgb[j, i] for j, i in np.argwhere(s.on)}
+
+
+ITEMS = [("Coin", ware, "coin"), ("Lantern", T.goods, "lantern"), ("FryingPan", T.goods, "pan"), ("Cheese", T.goods, "cheese"), ("RedPepper", ware, "pepper"), ("PlumJug", ware, "jug"), ("GlowRing", T.goods, "ring"), ("OldBoot", T.goods, "boot"), ("WoolBall", T.goods, "wool"), ("MusicBox", T.goods, "music"), ("RavenCloak", ware, "cloak"), ("MoleDie", mole_die, "")]
 
 if __name__ == "__main__":
     out = ["// What is bought, found and given at the tavern (decision 0146), as it lies in a slot of the bag. Written by tools/mockups/export_wares.py. Never edited by hand.", "// ItemArt.cs is the hub.", "", "#nullable enable", "", "using Engine.Graphics;", "using Game.Content;", "", "namespace Game.Art;", "", "public static partial class ItemArt", "{"]; drawn = []

@@ -12,8 +12,9 @@ public sealed partial class Scene
     /// <summary>The waters near the player that move: read by the renderer.</summary>
     public List<OpenWater> Waters { get; } = [];
 
-    // How far off a water is looked for, and past which it is let go, in tiles across and down.
-    const int WatersFrom = 30, WatersTo = 44;
+    // How far off a water is looked for, and past which it is let go, in tiles across and down; and how many there are at once, the nearest.
+    const int WatersFrom = Rings.Ready, WatersTo = Rings.Leaves;
+    public const int WatersMost = 12;
 
     double watersLook;
     readonly Mulberry32 waterChance = new(0x3A7E);
@@ -30,7 +31,7 @@ public sealed partial class Scene
         if (session.Clock >= watersLook || session.Clock < watersLook - 1)
         {
             watersLook = session.Clock + 0.25;
-            FindWaters(session.World);
+            FindWaters(session);
         }
         foreach (OpenWater water in Waters)
         {
@@ -51,23 +52,47 @@ public sealed partial class Scene
             }
     }
 
-    void FindWaters(World world)
+    // Waters that are not all in the world yet, by the tiles found of them, and how many chunks had come when they were looked at: they are tried again only when another has.
+    readonly List<(int X0, int Y0, int X1, int Y1)> notWhole = [];
+    int notWholeAt = -1;
+
+    void FindWaters(GameSession session)
     {
-        int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS);
-        Waters.RemoveAll(w => px < w.TileX - WatersTo || py < w.TileY - WatersTo || px > w.TileX + w.TilesWide + WatersTo || py > w.TileY + w.TilesHigh + WatersTo);
+        World world = session.World;
+        int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS), come = session.Generation.Made + session.Keeping.BroughtBack;
+        for (int k = Waters.Count - 1; k >= 0; k--)
+            if (WaterAway(Waters[k], px, py) > WatersTo) Waters.RemoveAt(k);
         foreach (OpenWater water in Waters) if (water.Ready) water.Look();
-        // Every other tile each way: no water is narrower than two (decision 0089).
-        for (int ty = py - WatersFrom; ty <= py + WatersFrom; ty += 2)
-            for (int tx = px - WatersFrom; tx <= px + WatersFrom; tx += 2)
-            {
-                if (Waters.Count >= 8 || OpenWater.LivingAt(world, tx, ty) == null || Known(tx, ty)) continue;
-                if (OpenWater.Of(world, art, tx, ty) is { } water) Waters.Add(water);
-            }
+        if (come != notWholeAt) notWhole.Clear();
+        notWholeAt = come;
+        // Ring by ring outwards, so that the nearest is made first; every other tile each way: no water is narrower than two (decision 0089).
+        for (int ring = 0; ring <= WatersFrom; ring += 2)
+            for (int ty = py - ring; ty <= py + ring; ty += 2)
+                for (int tx = px - ring; tx <= px + ring; tx += Math.Abs(ty - py) == ring ? 2 : Math.Max(2, 2 * ring))
+                {
+                    if (OpenWater.LivingAt(world, tx, ty) == null || Known(tx, ty)) continue;
+                    if (Waters.Count >= WatersMost)
+                    {
+                        // The farthest makes room for one that is nearer.
+                        int far = 0;
+                        for (int k = 1; k < Waters.Count; k++)
+                            if (WaterAway(Waters[k], px, py) > WaterAway(Waters[far], px, py)) far = k;
+                        if (WaterAway(Waters[far], px, py) <= ring) return;
+                        Waters.RemoveAt(far);
+                    }
+                    if (OpenWater.Of(world, art, tx, ty, out var found) is { } water) Waters.Add(water);
+                    else notWhole.Add(found);
+                }
     }
+
+    // How far a water lies from a tile, across or down.
+    static int WaterAway(OpenWater water, int px, int py) =>
+        Math.Max(Math.Max(water.TileX - px, px - water.TileX - water.TilesWide + 1), Math.Max(water.TileY - py, py - water.TileY - water.TilesHigh + 1));
 
     bool Known(int tx, int ty)
     {
         foreach (OpenWater water in Waters) if (water.Holds(tx, ty)) return true;
+        foreach ((int x0, int y0, int x1, int y1) in notWhole) if (tx >= x0 && ty >= y0 && tx <= x1 && ty <= y1) return true;
         return false;
     }
 }

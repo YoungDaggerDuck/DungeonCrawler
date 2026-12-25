@@ -19,6 +19,8 @@ What each change added, newest first. Kept up to date with each change.
 - A notice board with what the people there ask for, and promises that are followed in a corner of the screen (decision 0147). Its notes hang a few seconds after they are due: where places lie is worked out a little at a time first, so that no tick
   has to plan much of the world.
 - Six of them can be hired for one to three days, and fight in ways of their own; nobody dies of it. At the tavern they sit down when the player does, and drink what the player drinks (decision 0148).
+- A game of dice with whoever sits at the table for it, for nothing or for coins: Hungry Mole, two of whose faces eat what is not kept; and Gudrun's die for whoever beats her three times (decision 0150).
+- Everything is made, alive and painted long before it can be seen, by one table of rings round the player (decision 0151): nothing comes into view all at once any more.
 - The Stranger gets up, if one sits down across from him: a fight in the dark hall, while the house runs and hides; and his cloak, in which one is gone as a burst of ravens (decision 0149).
 
 ### Milestone 20: ruins and wonders (in progress)

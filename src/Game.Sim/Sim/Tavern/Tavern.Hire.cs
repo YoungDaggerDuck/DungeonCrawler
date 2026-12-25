@@ -29,6 +29,7 @@ public sealed partial class Tavern
         choices.Add(new(TavernAnswer.Days, "Stay a day more", friend.Kind.Price, 1, coins >= friend.Kind.Price && friend.Until - Hours <= 24 * (Friends.MostDays - 1)));
         bool sits = friend.Act == FriendAct.Sits;
         if (!sits) choices.Add(friend.Act == FriendAct.Waits ? new(TavernAnswer.Wait, "Come along again") : new(TavernAnswer.Wait, "Wait here for me"));
+        if (sits && Plays(st, friend.Kind.Who)) choices.Add(new(TavernAnswer.Play, "A game of dice"));
         choices.Add(new(TavernAnswer.Part, "We part here"));
         choices.Add(new(TavernAnswer.Bye, sits ? "Cheers" : "On we go"));
     }
@@ -67,7 +68,7 @@ public sealed partial class Tavern
     }
 
     /// <summary>True where whoever walks with the player has only to stay to be at home: in the hollow, while a bed there is theirs, or at the player's table.</summary>
-    internal bool IsHome(Friend friend) => State is { } st && Within(st, 2, 2) && (Home(st, friend.Kind.Who, Hours) || Find(friend.Kind.Who) != null);
+    internal bool IsHome(Friend friend) => State is { } st && Within(st, 2) && (Home(st, friend.Kind.Who, Hours) || Find(friend.Kind.Who) != null);
 
     /// <summary>Whoever walked with the player is a guest again, from where they stand: they have come back with them.</summary>
     internal bool TakesBack(Friend friend)

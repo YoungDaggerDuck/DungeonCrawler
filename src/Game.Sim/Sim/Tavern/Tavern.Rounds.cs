@@ -98,6 +98,8 @@ public sealed partial class Tavern
                     others++;
                     if (Array.IndexOf(kind.Fond, other.Who) >= 0) fond++;
                 }
+            // The player's company counts as anybody's.
+            if (st.You.Seat >= 0 && AmberhollowPlan.Spots[st.You.Seat].Group == spot.Group) others++;
             if (Pastimes.ForTwo(spot.Kind)) much *= others % 2 == 1 ? 3.5 : 0.45;
             much *= 1 + 0.4 * Math.Min(others, 3) + 1.6 * fond;
         }

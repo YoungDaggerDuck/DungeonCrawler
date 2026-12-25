@@ -257,6 +257,10 @@ public sealed class ArtLibrary
     public PixelCanvas Star(bool large, int turn) => stars[(large ? 4 : 0) + (turn & 3)] ??= StarArt.Of(large, turn & 3);
     readonly PixelCanvas?[] stars = new PixelCanvas?[8];
 
+    /// <summary>What is played at the tavern (GamePictures.cs).</summary>
+    public GamePictures Games => games ??= new GamePictures();
+    GamePictures? games;
+
     /// <summary>The tavern's notice board and what hangs on it (BoardPictures.cs).</summary>
     public BoardPictures Board => board ??= new BoardPictures();
     BoardPictures? board;

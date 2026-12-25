@@ -109,8 +109,10 @@ public static class StructureFilmTests
         frames.Add(canvas.Read());
         Check.That(through && Plot.Ground(plan, Tile().X, Tile().Y), $"The player went out through the gate into the ring, to ({Tile().X}, {Tile().Y}).");
 
-        Check.That(mostTiles <= WorldRenderer.AheadRows * Chunk.Size,
-            $"No frame of the walks painted more than the one strip it paints ahead ({WorldRenderer.AheadRows * Chunk.Size} tiles), but one painted {mostTiles}.");
+        // (And the tiles about one that has changed in view: the seal broken.)
+        const int changed = (2 * ChunkBaker.Reach + 1) * (2 * ChunkBaker.Reach + 1);
+        Check.That(mostTiles <= WorldRenderer.AheadRows * Chunk.Size + changed,
+            $"No frame of the walks painted more than the one strip it paints ahead ({WorldRenderer.AheadRows * Chunk.Size} tiles) and what a change makes ({changed}), but one painted {mostTiles}.");
         Check.That(mostStamps <= BiomeFilmTests.MostStamps, $"No frame worked out more than {BiomeFilmTests.MostStamps} light stamps (the most was {mostStamps}).");
 
         // A frame every third of a second in order, on two sheets at half size; and the moments whole.

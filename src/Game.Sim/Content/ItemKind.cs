@@ -61,6 +61,9 @@ public sealed record ItemKind
     /// <summary>Worn, whoever goes one way twice, quickly, goes it as ravens (decision 0149; Player.Ravens.cs).</summary>
     public bool Ravens { get; init; }
 
+    /// <summary>Worn, one time in so many what would fell whoever wears it leaves them a heart (decision 0150; Fighting.Land); 0 for never.</summary>
+    public int Spares { get; init; }
+
     /// <summary>The set it is a piece of, by name (WornSets.cs). "" for none.</summary>
     public string Set { get; init; } = "";
 

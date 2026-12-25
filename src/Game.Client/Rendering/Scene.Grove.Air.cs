@@ -36,18 +36,18 @@ public sealed partial class Scene
         Steam(hx + 40, hy + 6, 16, 9, 4, 5, 0.24, 0.24);
         Steam(hx + 178, hy + 46, 12, 10, 3, 2, 0.30, 0.24);
         (int fx, int fy) = GrovePlaces.Source;
-        if (Math.Abs(fx - placeX) < 330 && Math.Abs(fy - placeY) < 260)
+        if (!Far(fx, fy))
             for (int k = 0; k < own.Mist.Length; k++) view.Soft.Add(new TempleView.Laid(own.Mist[k].Colour, placeLeft + fx - own.Mist[k].OriginX + own.Mist[k].Width / 2 + Math.Round(1.5 * Math.Sin(t * 1.1 + k)), placeTop + fy - own.Mist[k].OriginY + own.Mist[k].Height / 2, 0.14));
 
         // The sun, in broad soft shafts from the upper left; and in his house, what of it falls onto the boards, with dust in it.
         if (dusk < 0.9)
             foreach ((int x, int y, int wide) in Shafts)
             {
-                if (Math.Abs(x - placeX) > 380 || Math.Abs(y - 100 - placeY) > 330) continue;
+                if (Far(x, y)) continue;
                 PixelCanvas ray = art.Ray(220, wide, SunRay);
                 view.InAir.Add(new TempleView.Laid(ray, placeLeft + x - ray.Width / 2 + wide / 2, placeTop + y - ray.Height / 2, (0.62 + 0.14 * Math.Sin(t * 0.23 + x)) * (1 - dusk / 0.9)));
             }
-        if (Math.Abs(hx + 200 - placeX) < 420 && Math.Abs(hy + 60 - placeY) < 330)
+        if (!OffScreen(hx + 200, hy + 60, 120))
         {
             for (int k = 0; k < 22 && dusk < 0.5; k++)
                 view.Lights.Add(new TempleView.Point(placeLeft + hx + 186 + 44 * Own(k, 1, 61) + 5 * Math.Sin(t * 0.4 + k), placeTop + hy + 18 + (52 * Own(k, 2, 61) + 2.2 * t * (0.4 + Own(k, 3, 61))) % 52, new Rgba(255, 236, 190), 0.55 * Math.Max(0, Math.Sin(t * 0.9 + k * 2.1)) * (1 - 2 * dusk)));
@@ -114,7 +114,7 @@ public sealed partial class Scene
     // Puffs that rise off a place, one after the other, grow, and are gone: so many, over so broad a place, so fast, and how thick.
     void Steam(double x, double y, double up, int salt, int many, double wide, double rises, double thick)
     {
-        if (Math.Abs(x - placeX) > 330 + wide || Math.Abs(y - placeY) > 240 + up) return;
+        if (OffScreen(x, y, 40 + Math.Max(wide, up))) return;
         GroveArt own = GroveOf;
         for (int k = 0; k < many; k++)
         {
@@ -129,7 +129,7 @@ public sealed partial class Scene
     void Fireflies(World world, double many)
     {
         const int cell = 96;
-        int x0 = Num.FloorToInt((placeX - 300) / cell), x1 = Num.FloorToInt((placeX + 300) / cell), y0 = Num.FloorToInt((placeY - 200) / cell), y1 = Num.FloorToInt((placeY + 200) / cell);
+        int x0 = Num.FloorToInt((placeX - seenX - 40) / cell), x1 = Num.FloorToInt((placeX + seenX + 40) / cell), y0 = Num.FloorToInt((placeY - seenY - 40) / cell), y1 = Num.FloorToInt((placeY + seenY + 40) / cell);
         for (int j = y0; j <= y1; j++)
             for (int i = x0; i <= x1; i++)
                 for (int n = 0; n < 2; n++)
@@ -159,7 +159,7 @@ public sealed partial class Scene
     void Awakened(double much)
     {
         (int x, int y) = GrovePlaces.Tree;
-        if (Math.Abs(x - placeX) > 480 || Math.Abs(y - placeY) > 460) return;
+        if (Far(x, y)) return;
         much *= 0.45 + 0.55 * placeDusk;
         Glow(x, y - 88, 150, 0.42 * much * (0.85 + 0.15 * Math.Sin(placeNow * 1.3)), PinkLight);
         for (int k = 0; k < 110; k++)

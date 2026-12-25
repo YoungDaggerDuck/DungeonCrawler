@@ -354,8 +354,8 @@ files that show them. A new pattern is written into it in the same pull request.
   and the spruce and its young are tiers (`ObjectArt.Spruces.cs`, `PaintSpruce`), the darkest tree, each tier lit along
   its top. A tree's shade on grass is a deep green (`Picture.ShadowTone`, `ObjectArt.Shade`), not the ink's plum. **A crown thins while the player's figure stands behind it** (decision 0082, `Picture.Thins`,
   `ArtLibrary.Thinned`, `Look.CrownsThin`): every other pixel of the crown dropped, the trunk whole, for the player
-  alone; a critter behind a crown is hidden still. A broad tree is 76 by 80, so what stands is gathered
-  `WorldRenderer.SideMargin` (3) tiles either side of the view, or crowns pop in at the screen's edge.
+  alone; a critter behind a crown is hidden still. What stands is drawn if any of it touches the view, however broad it is
+  (`Picture.Reaches`, decision 0151), so no crown pops in at the screen's edge.
 - **The art lab's reference parts are committed PNGs.** Only `tools/artlab/prepare_references.py` needs Python
   and Pillow, and only when `parts.json` or a reference picture changes; run it then (`python3 -I
   tools/artlab/prepare_references.py`) and commit the parts with `parts/cut.json`, or a test says the parts are not
@@ -400,9 +400,14 @@ files that show them. A new pattern is written into it in the same pull request.
   in it. A chain's next due is counted from the last due, its lot hashed from the last (`Luck.ChainSalt`):
   a firing draws no chance, so near or away is the same tile for tile and timer for timer. A test of growth plays
   tables of its own with growths of seconds; count firings (`Growth.Fired`, `CaughtUp`), never time them.
-- **The world is put away** (decision 0026). Chunks more than `Keeping.Loaded` (5) chunks from the player's
+- **How far off the world is there, alive and painted is in `Rings.cs` alone** (decision 0151): seen 28 tiles from the player at the
+  most, ready 48, made 64, active 80, kept 96. Nothing has a distance of its own: a place's people live within `Rings.Ready` of it, a scene
+  leaves a thing out only if it is `Far`, a speck if it is `OffScreen`, and the renderer draws whatever touches the view (`Picture.Reaches`).
+  `InSightTests` compares the rim of a window with the same place in the middle of a broad one, pixel for pixel; a new place is added there.
+  A large place is found from the plan (`PlaceFinder`), never by a tile of its own, whose chunk may come late.
+- **The world is put away** (decision 0026). Chunks more than `Keeping.Loaded` (6) chunks from the player's
   leave the world, with their creatures and drops, and come back as they were; creatures and drops beyond
-  `Keeping.Active` (4) are not stepped. A roaming creature (one the director brought) is let go instead: with its
+  `Keeping.Active` (5) are not stepped. A roaming creature (one the director brought) is let go instead: with its
   chunk put away, or after `Spawning.LetGoAfter` (1,200) ticks running more than 48 tiles from the player, stepped or
   not (decision 0063); guardians and `/spawn`'s never roam. Count chunks made with `Generation.Made`, not `World.ChunkCount`.
   `Game.Sim` knows only `IChunkKeeper`; `Game.Saves.Regions` is the keeper of a saved world. A chunk kept

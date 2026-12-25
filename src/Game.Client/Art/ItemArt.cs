@@ -86,6 +86,7 @@ public static partial class ItemArt
         Items.WoolBall => WoolBall(),
         Items.MusicBox => MusicBox(),
         Items.RavenCloak => RavenCloak(),
+        Items.MoleDie => MoleDie(),
         Items.BlossomHat => BlossomHat(),
         Items.BlossomRobe => BlossomRobe(),
         Items.BlossomSandals => BlossomSandals(),

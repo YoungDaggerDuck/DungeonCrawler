@@ -24,6 +24,10 @@ public sealed partial class Layout
     /// <summary>The answers, from the top.</summary>
     public Rect[] TalkChoices { get; private set; } = [];
 
+    /// <summary>The box for dice, over the answers (decision 0150); and whether it is there now, which the interface says each frame.</summary>
+    public Rect DiceBox { get; private set; }
+    public bool DiceShown { get; set; }
+
     void PlaceTalk()
     {
         int wide = Math.Min(TalkWide, gridW - 2 * Edge), x = (gridW - wide) / 2, y = gridH - Foot - TalkHigh, choices = Math.Min(TalkChoiceWide, (wide - TalkFaceWide) * 2 / 5);
@@ -35,5 +39,6 @@ public sealed partial class Layout
         TalkWords = At(left, y + TalkPad + Line + 1, right - left - 5, 4 * Line + 8);
         TalkChoices = new Rect[TalkChoicesMost];
         for (int i = 0; i < TalkChoicesMost; i++) TalkChoices[i] = At(right, y + TalkPad + i * (TalkChoiceHigh + 1), choices, TalkChoiceHigh);
+        DiceBox = At(x + wide - Art.GamePictures.Wide, y - 2 - Art.GamePictures.High, Art.GamePictures.Wide, Art.GamePictures.High);
     }
 }

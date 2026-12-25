@@ -52,7 +52,11 @@ public sealed partial class Interface
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
         else if (Reads) BoardView.Draw(painter, lettering, art, layout, session, NoteChosen, PadLast ? Spot.World : Hover, noteLit && !Paused, Clock);
         else if (Trading) TradeView.Draw(painter, lettering, art, layout, talkView, session.Tavern, bag, player.Slot, talkLetters, Clock, Looked, PadLast ? Focus : Hover, Paused ? -1 : LitButton);
-        else if (Talks) talkView.Draw(painter, lettering, art, layout, session.Tavern, bag.CountInSlots(Game.Content.Items.Coin), talkLetters, Clock, talkFocus, !Paused);
+        else if (Talks)
+        {
+            talkView.Draw(painter, lettering, art, layout, session.Tavern, bag.CountInSlots(Game.Content.Items.Coin), talkLetters, Clock, talkFocus, !Paused);
+            if (layout.DiceShown && session.Tavern.Dice is { } dice) DiceView.Draw(painter, lettering, art, layout, session.Tavern.State!.You, dice, Rendering.Scene.LookOf(player), Clock);
+        }
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
         if (!bagOpen && !Talks && !Trading && !Reads && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
         if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);

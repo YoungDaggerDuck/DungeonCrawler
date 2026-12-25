@@ -21,7 +21,7 @@ public sealed partial class Scene
         foreach (Guest g in st.People)
         {
             folkAt[(int)g.Who] = (g.X, g.Y);
-            if (Math.Abs(g.X - placeX) > 400 || Math.Abs(g.Y - placeY) > 300) continue;
+            if (Far(g.X, g.Y)) continue;
             FolkPictures own = art.Folk.Of(g.Who);
             if (g.Hide >= 0) AddHiding(session, st, g, own);
             else if (g.There && g.Spot >= 0) AddAt(session, st, g, own, in AmberhollowPlan.Spots[g.Spot]);

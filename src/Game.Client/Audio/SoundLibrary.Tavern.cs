@@ -25,6 +25,9 @@ public static partial class SoundLibrary
         new(Cues.NoteTaken, 3, Paper, Stray: 0.8, Most: 1, What: "a note taken off its pin, and the paper with it"),
         new(Cues.PanRings, 3, PanRing, Stray: 0.5, Most: 2, What: "a frying pan that has met somebody"),
         new(Cues.PlaysBox, 1, MusicBox, Stray: 0, Most: 1, What: "a music box, the whole of its one song"),
+        new(Cues.DieRolls, 4, DieInABox, Stray: 0.6, Most: 1, What: "a die of bone thrown into a box lined with felt"),
+        new(Cues.PegsSet, 4, Pegs, Stray: 1.0, Most: 2, What: "a peg or two set into their holes"),
+        new(Cues.MoleEats, 3, Munches, Stray: 0.6, Most: 1, What: "somebody small eats something fast, and swallows it"),
         new(Cues.MoleHums, 2, MoleHum, Stray: 0.4, Most: 1, What: "something as big as an ox hums in its sleep"),
     ];
 
@@ -130,6 +133,47 @@ public static partial class SoundLibrary
             Knock(t, at, 260, 0.015, 0.35, Wooden);
         }
         return t.Peak(-19);
+    }
+
+    // Bone on wood, over and over, each time a little nearer to the last and a little less; under it the felt.
+    static Tape DieInABox(Mulberry32 h)
+    {
+        var t = new Tape(1.1);
+        double at = 0.02, gap = h.Between(0.13, 0.16), loud = 0.6;
+        for (int k = 0; k < 9 && at < 0.86; k++)
+        {
+            double hz = h.Between(1250.0, 2100.0);
+            Knock(t, at, hz, 0.016, loud, (1, 1, 1), (1.83, 0.55, 0.7), (2.9, 0.3, 0.5));
+            Knock(t, at, h.Between(180.0, 240.0), 0.03, loud * 0.7, Wooden);
+            Burst(t, at, 0.03, 500, 1500, 0.10 * loud, h);
+            at += gap;
+            gap *= h.Between(0.72, 0.92);
+            loud *= 0.84;
+        }
+        return t.Peak(-19);
+    }
+
+    static Tape Pegs(Mulberry32 h)
+    {
+        var t = new Tape(0.3);
+        double at = 0;
+        for (int k = 0; k < 2; k++, at += h.Between(0.05, 0.08)) Knock(t, at, h.Between(1050.0, 1300.0), 0.014, 0.5 - 0.15 * k, Wooden);
+        return t.Peak(-24);
+    }
+
+    // Three quick bites, a pause in which one can hope, and a swallow that goes down.
+    static Tape Munches(Mulberry32 h)
+    {
+        var t = new Tape(1.1);
+        double at = 0.02;
+        for (int k = 0; k < 4; k++, at += h.Between(0.105, 0.125))
+        {
+            Grains(t, at, 0.07, 16, 900, 3600, 0.34, h);
+            Knock(t, at, h.Between(300.0, 380.0), 0.03, 0.35, Wooden);
+        }
+        Voiced(t, at + 0.10, 0.20, h.Between(210.0, 236.0), -0.55, (330, 760), 0.9);
+        Knock(t, at + 0.30, 130, 0.05, 0.5, Wooden);
+        return t.Peak(-18);
     }
 
     // A pin that lets go, and a sheet of paper: a few short rustles, each brighter as the sheet bends.

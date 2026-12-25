@@ -16,7 +16,6 @@ public sealed partial class Scene
     {
         TempleView view = Temple;
         double t = placeNow, dusk = placeDusk;
-        (int hx, int hy) = TavernPlaces.House;
         AddLeaves(session);
 
         // Steam off the kettles and the pots, and off the tubs; smoke over the great chimney and the baker's.
@@ -29,7 +28,7 @@ public sealed partial class Scene
 
         foreach ((int x, int y, double high) in (ReadOnlySpan<(int, int, double)>)[(TavernPlaces.Hearth.X, TavernPlaces.Hearth.Y - 14, 26), (TavernPlaces.Fire.X, TavernPlaces.Fire.Y - 14, 52)])
         {
-            if (Math.Abs(x - placeX) > 360 || Math.Abs(y - placeY) > 260) continue;
+            if (OffScreen(x, y, 60)) continue;
             for (int k = 0; k < 11; k++)
             {
                 double u = (t * 0.5 * (0.6 + 0.8 * Own(k, 1, 63)) + Own(k, 2, 63)) % 1;
@@ -38,10 +37,10 @@ public sealed partial class Scene
         }
 
         // The day comes in at the windows of the north wall and lies on the floors, with dust in it.
-        if (dusk < 0.6 && placeY < hy + 420)
+        if (dusk < 0.6)
             foreach ((int x, int y) in sills)
             {
-                if (Math.Abs(x + 14 - placeX) > 380) continue;
+                if (Far(x, y)) continue;
                 PixelCanvas ray = art.Ray(64, 22, SunRay);
                 view.InAir.Add(new TempleView.Laid(ray, placeLeft + x + 16, placeTop + y + 24, 0.66 * (1 - dusk / 0.6)));
                 for (int k = 0; k < 7; k++)
@@ -74,7 +73,7 @@ public sealed partial class Scene
 
         // Off the crown of the maple.
         (int treeX, int treeY) = TavernPlaces.Tree;
-        if (Math.Abs(placeX - treeX) < 400 && Math.Abs(placeY - treeY) < 340)
+        if (!OffScreen(treeX, treeY, 120))
             for (int k = 0; k < 13; k++)
             {
                 double fromX = treeX + 54 * (Own(k, 1, 19) * 2 - 1), fromY = treeY + 4 + 26 * Own(k, 2, 19), z = 40 + 30 * Own(k, 3, 19), takes = z / (9 + 5 * Own(k, 4, 19)), waits = 3 + 6 * Own(k, 5, 19), u = (t + 40 * Own(k, 6, 19)) % (takes + waits) / takes;
@@ -85,8 +84,8 @@ public sealed partial class Scene
 
         // And those the wind carries, as the Blushgrove's petals are (Adrift): each square has one.
         double wind = Wind(t);
-        for (int cy = (int)Math.Floor((placeY - 150) / LeafDrifts); cy <= (int)Math.Floor((placeY + 190) / LeafDrifts); cy++)
-            for (int cx = (int)Math.Floor((placeX - 380) / LeafDrifts); cx <= (int)Math.Floor((placeX + 240) / LeafDrifts); cx++)
+        for (int cy = (int)Math.Floor((placeY - seenY) / LeafDrifts); cy <= (int)Math.Floor((placeY + seenY + 40) / LeafDrifts); cy++)
+            for (int cx = (int)Math.Floor((placeX - seenX - 140) / LeafDrifts); cx <= (int)Math.Floor((placeX + seenX) / LeafDrifts); cx++)
             {
                 int square = cx + 131 * cy;
                 double takes = 6 + 4 * Own(square, 0, 95), every = takes + 2 + 5 * Own(square, 1, 95), at = t / every + Own(square, 2, 95), round = Math.Floor(at), since = (at - round) * every;
@@ -94,7 +93,7 @@ public sealed partial class Scene
                 int one = square * 977 + (int)round;
                 double fromX = (cx + Own(one, 1, 96)) * LeafDrifts, fromY = (cy + Own(one, 2, 96)) * LeafDrifts, high = 34 + 36 * Own(one, 3, 96), fast = 8 + 7 * Own(one, 4, 96), aside = 1 + 2.4 * Own(one, 5, 96), began = Wind(t - since);
                 double u = since / takes, gone = wind - began, x = fromX + fast * gone + 5 * Math.Sin(since * (0.9 + 0.5 * Own(one, 6, 96)) + one % 7), y = fromY + aside * gone, h = high * (1 - u) + 3 * Math.Sin(since * 1.7 + one % 5) * Math.Sin(Math.PI * u);
-                if (Math.Abs(x - placeX) > 240 || Math.Abs(y - placeY) > 200 || Roofed(session.World, t - since, takes, began, fromX, fromY, fast, aside, high)) continue;
+                if (OffScreen(x, y - h / 2, h / 2) || Roofed(session.World, t - since, takes, began, fromX, fromY, fast, aside, high)) continue;
                 LeafAloft(one, placeLeft + x, placeTop + y, h, since, takes, 1000 + (cy & 63) * 64 + (cx & 63));
             }
     }
