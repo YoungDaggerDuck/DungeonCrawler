@@ -54,6 +54,9 @@ public sealed partial class Player : Being
     // boards it stood on.
     bool heldFloor;
 
+    // True once the last of what was in the hand when that hold began is used up: the rest of the hold does nothing, or a bare hand would pick up again what was just set down.
+    bool heldSpent;
+
     /// <summary>Everything the player carries; the first row of its slots is the hotbar.</summary>
     public Bag Bag { get; } = new();
 
@@ -173,7 +176,7 @@ public sealed partial class Player : Being
             X = Body.X, Y = Body.Y, VX = Body.VX, VY = Body.VY, Heading = Heading, Health = Health,
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
-            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor,
+            Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor, HeldSpent = heldSpent,
             SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, Fed = Fed, Quick = Quick, Meal = Meal, MealFor = MealFor, Sore = Sore,
             RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
         };
@@ -205,7 +208,7 @@ public sealed partial class Player : Being
         for (int i = 0; i < experience.Length; i++)
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
-        (heldSince, heldFloor, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.SwallowedBy);
+        (heldSince, heldFloor, heldSpent, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.HeldSpent, state.SwallowedBy);
         (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
         Airborne = IsRavens;
     }
@@ -268,7 +271,7 @@ public sealed partial class Player : Being
         Sore = SoreFor;
         if (Alive) return;
         // Killed: whatever it was doing stops.
-        (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor, SwallowedBy) = (0, false, false, null, null, null, false, 0);
+        (DeadFor, Walking, Striding, Target, swing, heldSince, heldFloor, heldSpent, SwallowedBy) = (0, false, false, null, null, null, false, false, 0);
         Deaths++;
         Sore = 0;
         s.Angling.LetGo();
@@ -323,7 +326,7 @@ public sealed partial class Player : Being
         {
             // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
             // with it: a button held through waking begins a new one.
-            (heldSince, heldFloor) = (null, false);
+            (heldSince, heldFloor, heldSpent) = (null, false, false);
             Body.Step(s.World, 0, 0, Body.Drag, dt);
             DeadFor += dt;
             if (DeadFor < WakesAfter) return;
@@ -343,6 +346,7 @@ public sealed partial class Player : Being
         // A hold of use begins on the first tick it is seen, and ends when it is let go: what it kept off, the next may strike.
         bool holdBegins = input.UseHeld && heldSince == null;
         heldSince = input.UseHeld ? heldSince ?? s.TickNo : null;
+        heldSpent &= input.UseHeld;
 
         // Walking is a push towards where the intents point, never more than full speed whichever way.
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
@@ -365,7 +369,12 @@ public sealed partial class Player : Being
         // never 22 by the last bit of a sum.
         Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
         SinceUse += dt;
-        if (input.UseHeld && Wait == 0 && s.Giving.Now == null && !IsRavens) Use(input, tx, ty);
+        if (input.UseHeld && Wait == 0 && !heldSpent && s.Giving.Now == null && !IsRavens)
+        {
+            bool had = !Held.IsEmpty;
+            Use(input, tx, ty);
+            heldSpent = had && Held.IsEmpty;
+        }
 
         // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
         if (swing is { } begun)

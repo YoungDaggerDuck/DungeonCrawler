@@ -789,6 +789,22 @@ file of its own that need not be of the same save, and is begun again if that fi
 worker is shared, not copied: a sheet changed after that is copied first (`Chart.Share`).
 Shown by: `src/Game.Sim/Sim/Chart.cs`, `src/Game.Sim/Saves/ChartFile.cs`, `src/Game.Client/Ui/MapSheet.cs`, decision 0155.
 
+### A line of errands is words; what the world does for it is its own code
+
+`ErrandLines.<Who>.cs` holds a line: what somebody asks, one errand after another, with every word that is said. `Sim/Errands` knows what is under way and when it is done; the talk, the
+sign over the head, the corner of the screen, the map, the book and the save ask it and need nothing for a new line. What an errand wants of the world is named on it (`Lead`: a kind of
+place, a flower that grows there, a thing that lies there and how) or is a rule of its own beside it (`Sim/Herbal`, `Errands.Waits.cs`), which tells it `Did("…")`. Nothing an errand needs is
+part of generation: it is there while the errand is, and found again if it was lost.
+A line is played through whole in a test, by what a player can do: `LinePlay` asks for it, takes it on and hands it in; between that the test does the thing itself.
+Shown by: `src/Game.Sim/Content/ErrandLines.Agnete.cs`, `src/Game.Sim/Sim/Errands/`, `src/Game.Sim/Sim/Wild/Spots.cs`, `tests/Support/LinePlay.cs`, `tests/Game/HerbalTests.cs`, decisions
+0156 and 0158.
+
+### What one learns opens a recipe
+
+A recipe with `RecipeKind.Learnt` is one that somebody teaches: the crafting window shows it from the start with who knows how, and it can be made once that errand is done
+(`Crafting.Known`). Nothing of it is kept apart: what is known is asked of the lines.
+Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `src/Game.Client/Ui/CraftingView.cs`, decision 0158.
+
 ### A world is opened whole, by one copy of the game
 
 `SavedGame.Open` holds the world's `.lock` (`Storage.Hold`), reads `world.json`, and looks over every region

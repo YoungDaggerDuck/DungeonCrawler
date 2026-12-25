@@ -67,8 +67,8 @@ public static class CraftingView
         }
 
         // Where it is made.
-        bool near = crafting.StationNear(recipe.Station);
-        string where = Where(recipe, near);
+        bool known = crafting.Known(recipe), near = known && crafting.StationNear(recipe.Station);
+        string where = known ? Where(recipe, near) : askedOf[recipe.Id];
         Rect line = layout.StationLine;
         double y = line.Y;
         IReadOnlyList<(string Text, double Width)> parts = lettering.Wrap(where, line.W, s);
@@ -107,6 +107,7 @@ public static class CraftingView
 
     // What is said of where each recipe is made, made once: the window is drawn every frame, and makes nothing new.
     static readonly string[] atStation = [.. Recipes.All.Select(r => $"At {Crafting.Article(StationTitle(r))}")];
+    static readonly string[] askedOf = [.. Recipes.All.Select(static r => r.Learnt is { } from ? $"{Folks.Of(ErrandLines.Named(from.Line)!.Who).Name} knows how" : "")];
     static readonly string[] noStation = [.. Recipes.All.Select(r => $"No {StationTitle(r)} near")];
 
     /// <summary>The colour of a count of what is needed when enough of it is carried.</summary>

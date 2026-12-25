@@ -1,4 +1,4 @@
-// What the errands have changed at the tavern (decision 0156; Scene.Tavern.cs is the hub): over the bar the bell of the Captain's ship, which rings once as the sun goes down, and Grandfather in oils, in a frame; on the bar a glass box (Scene.Bowls.cs). What has been done is Game.Sim's Errands to say.
+// What the errands have changed at the tavern (decision 0156; Scene.Tavern.cs is the hub): over the bar the bell of the Captain's ship, which rings once as the sun goes down, and Grandfather in oils, in a frame. What has been done is Game.Sim's Errands to say.
 
 using Engine.Graphics;
 using Game.Art;
@@ -12,10 +12,18 @@ public sealed partial class Scene
     // Where they hang, in pixels from the hollow's corner: the bell's arm at the right end of the shelf, the picture in the middle of it; and the foot of the shelf, which they belong to.
     const int BellX = 477, BellY = 81, PaintingX = 416, PaintingY = 71, ShelfFoot = 108;
 
+    // The table where Agnete and Frode play, and where on it her vase stands (decision 0158).
+    const int VaseX = 550, VaseY = 169;
+
     void AddEarned(GameSession session)
     {
+        if (session.Errands[ErrandLines.GreenBook].Over)
+        {
+            Picture vase = art.Herbal.Vase(Math.Sin(placeNow * 1.8) > 0.2);
+            Put(vase.Colour, null, vase.OriginX, vase.OriginY, VaseX, VaseY, VaseY + 22, id: 82);
+            Lights.Add(new MovingLight { X = placeLeft + VaseX, Y = placeTop + VaseY - 20, Reach = 2.4, Colour = NightLight, Strength = 0.34 });
+        }
         ErrandState birger = session.Errands["birger"];
-        AddGlassBox(session, birger, session.Clock);
         if (birger.Past("bell"))
         {
             // It swings out for some seconds after it was struck.

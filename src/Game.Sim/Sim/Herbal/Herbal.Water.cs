@@ -18,7 +18,7 @@ public sealed partial class Herbal
             (f.X, f.Y, f.HomeX, f.HomeY) = (line.X, line.Y, line.X, line.Y);
             return;
         }
-        double t = s.Clock, toX = f.HomeX + 26 * StableMath.Sin(t * 0.11) + 9 * StableMath.Sin(t * 0.29 + 1), toY = f.HomeY + 13 * StableMath.Sin(t * 0.17 + 2) + 5 * StableMath.Sin(t * 0.37);
+        double t = s.Clock, toX = f.HomeX + 15 * StableMath.Sin(t * 0.11) + 6 * StableMath.Sin(t * 0.29 + 1), toY = f.HomeY + 8 * StableMath.Sin(t * 0.17 + 2) + 4 * StableMath.Sin(t * 0.37);
         double dx = toX - f.X, dy = toY - f.Y, far = Math.Sqrt(dx * dx + dy * dy);
         if (far < 0.5) return;
         double step = Math.Min(far, 4.5 * dt), nx = f.X + dx / far * step, ny = f.Y + dy / far * step;

@@ -727,6 +727,14 @@ files that show them. A new pattern is written into it in the same pull request.
 - **The map is the player's, always** (decision 0155): `Sim/Chart` sees what a window shows from where they stand, a tile kept for
   each tile; it decides nothing, so it is not hashed, and its tiles are in `map.bin`, which may be lost with no harm to the world. A new
   kind of place wants a picture in `Art/MapArt`; grounds, walls and trees get theirs from the game's own tones (`MapInks`).
+- **Lines of errands** (decision 0156): the words are `Content/ErrandLines.<Who>.cs`, what is under way `Sim/Errands` (saved and hashed), what the world does for them beside it. A leaf has four lines of some 25 letters, titles are short:
+  `ErrandTests.AllThatIsSaidFitsItsWindow` says so. A deed is told with `s.Errands.Did("…")`; a line is played through whole in a test with `LinePlay` (`tests/Support`), and filmed in `ErrandFilmTests` (`SANDBOX_FILM=1`, `SANDBOX_SCENES=02,03`).
+  - What lies out there for an errand is a `Lead` (decision 0158): `Thing` and how it `Lies`; the tile is chosen once the world there is made (`Errands.Lies.cs`, `Spots`), and it lies there again if it was lost. What is to be used in the open world is offered in `Sim/Wild`.
+  - A recipe somebody teaches has `RecipeKind.Learnt`. What was only lent (`TakesBack`) is lent again by asking about it.
+- **Fishing** (decisions 0157 and 0159) is `Sim/Angling`, its table `Content/Fishes.cs`: forty kinds in five grades; what a fish may bite in is water, hour and place on its line. **A fish is one skin** (`tools/mockups/oneskin.py`): a body as one field, never parts put
+  together, and none but the pond dragon has a mouth (the owner's words). `export_fish.py` writes them. Fish live in bowls (`Sim/Bowls`); there is no fish tank.
+- **The eight flowers** (decision 0158) are `Sim/Herbal`: where each settles, what it does and how it is won; pictures `greenbook.py` and `herbals.py` through `export_herbals.py`; `Scene.Flowers.cs` shows them.
+- **A press goes on only with what it began with**: once the last of a stack is used up, the rest of that press does nothing (`PlayerState.HeldSpent`), or a thing just set down would be dug up again by the same click.
 - **Walking makes nothing new either** (`PlaceCostTests.AFrameInAMeadowIsBoundedAndKeepsWhatItPaints`): what the world's
   drawing makes as the view moves is kept by its size (`WorldRenderer`'s light pictures), and a walk down a meadow seen
   makes no byte.

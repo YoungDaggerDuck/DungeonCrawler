@@ -130,6 +130,8 @@ public sealed partial class Scene(ArtLibrary art)
         AddFriend(session, between);
         AddTavern(session, between);
         AddWaystones(session);
+        AddWaiting(session, between);
+        AddFlowers(session, between);
         AddBowls(session, session.Clock);
 
         for (int i = 0; i < session.Flight.All.Count; i++)

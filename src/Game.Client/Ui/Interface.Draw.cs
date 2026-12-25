@@ -42,10 +42,10 @@ public sealed partial class Interface
         if (MapOpen)
         {
             map ??= new MapView(art);
-            (book ??= new BookView(art)).Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: true);
+            (book ??= new BookView(art)).Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: true, flowers: Pages((int)BookPage.Flowers));
             if (Page == BookPage.Map) map.Draw(painter, lettering, layout, session, Pledges, MapAt, PadLast ? null : mouse, Rendering.Scene.LookOf(player), Clock);
             else book.Draw(painter, lettering, layout, session, Page, bookChosen, PadLast ? null : mouse, Clock);
-            book.Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: false);
+            book.Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: false, flowers: Pages((int)BookPage.Flowers));
             if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
             DrawPointer();
             return;

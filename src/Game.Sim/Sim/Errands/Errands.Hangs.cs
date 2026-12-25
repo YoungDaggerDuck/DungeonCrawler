@@ -47,7 +47,7 @@ public sealed partial class Errands
     }
 
     /// <summary>A fish is in the hand, so many centimetres long: for all it counts for.</summary>
-    internal void Caught(FishKind fish, int cm)
+    public void Caught(FishKind fish, int cm)
     {
         Did("fish");
         foreach (ErrandState line in lines)

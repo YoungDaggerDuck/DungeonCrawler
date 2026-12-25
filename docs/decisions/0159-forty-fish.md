@@ -20,7 +20,7 @@ The owner, 25 December 2026, 13:18: "Fishing is amazing! Add more fish though - 
 
 **Twenty errands**, something for every one of them (`ErrandLines.Birger.cs`), and never the same thing asked twice running: a fish for a cat, perch for a soup, ten in one night, thirty kinds, somebody who fishes back. Deeds that count in ways of their own (kinds in the book, centimetres, fish in one night) are `Errands.Hangs.cs`'s. For the last he goes ahead and waits at the pond of an evening (`Errands.Waits.cs`).
 
-**A fish that is not eaten lives somewhere**: in a bowl one sets down at home, whose state is the fish in it (`Bowls.cs`), or, after ten kinds, in the glass box on the bar of the tavern, where up to six of what the player has caught swim: the three rarest of them, and the others by the day. The box is the client's alone and decides nothing.
+**A fish that is not eaten lives somewhere**: in a bowl one sets down at home, whose state is the fish in it (`Bowls.cs`). Birger gives the first two, and Mikkel sells more. (A glass box on the bar of the tavern, where what the player had caught would swim, was built and taken out again the same day at the owner's word: "Remove fish tank from tavern! But keep fish bowls!")
 
 ## Consequences
 

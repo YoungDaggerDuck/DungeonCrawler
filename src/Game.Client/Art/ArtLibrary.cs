@@ -217,7 +217,7 @@ public sealed class ArtLibrary
     {
         if (!large.TryGetValue(item, out PixelCanvas? picture))
         {
-            large[item] = picture = FishArt.Item(item, true) ?? ItemArt.Large(item);
+            large[item] = picture = FishArt.Item(item, true) ?? FlowerArt.Item(item, true) ?? ItemArt.Large(item);
             Painted++;
         }
         times = picture == null ? 2 : 1;
@@ -275,6 +275,10 @@ public sealed class ArtLibrary
 
     /// <summary>The fish and the small things of fishing (FishArt.cs, decision 0157).</summary>
     public FishArt Fish => fish ??= new FishArt();
+
+    /// <summary>The flowers of the green book (FlowerArt.cs).</summary>
+    public FlowerArt Herbal => herbal ??= new FlowerArt();
+    FlowerArt? herbal;
     FishArt? fish;
 
     /// <summary>One of the small pictures on the player's map, by its name (MapArt.cs, decision 0155).</summary>

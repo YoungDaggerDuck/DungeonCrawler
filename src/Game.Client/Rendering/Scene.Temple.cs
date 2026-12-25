@@ -41,6 +41,8 @@ public sealed partial class Scene
         AttachHouse(session);
         AttachGrove(session);
         AttachGiving(session);
+        AttachWaiting(session);
+        AttachFlowers(session);
         AttachTavern(session);
         AttachDare(session);
         AttachFriend(session);

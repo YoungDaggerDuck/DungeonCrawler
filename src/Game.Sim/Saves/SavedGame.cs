@@ -272,6 +272,7 @@ public static class SavedGame
         session.Angling.Gain(saved.Angling.Tackle);
         foreach ((FishKind kind, int count, int best) in saved.Angling.Caught) session.Angling.Resume(kind, count, best);
         foreach (SavedErrand e in saved.Errands) session.Errands.Resume(e.Line, e.Step, e.Taken, e.Done, e.Places, e.Shown);
+        session.Herbal.Resume(saved.Flowers);
         session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks);
         // Their map: one that cannot be read is begun again, and nothing else is the worse for it.
         Loaded<List<(int, int, ushort[])>> chart = Storage.Read(Path.Combine(folder, ChartFile.Name), ChartFile.Unpack);
@@ -292,6 +293,7 @@ public static class SavedGame
             for (int i = px - Generation.AtOnce; i <= px + Generation.AtOnce; i++)
                 whole &= world.GetChunk(i, j) != null;
         if (!whole) session.Generation.EnsureAround(saved.Player.X, saved.Player.Y);
+        else session.Generation.PlanAround(saved.Player.X, saved.Player.Y);
 
         foreach (string problem in regions.Problems) Tell(problem, null);
         details.AddRange(regions.Details);

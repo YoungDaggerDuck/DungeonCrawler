@@ -178,43 +178,6 @@ def bowl():
     return whole, light, W, H
 
 
-def tank(bread=False):
-    """The glass box on the bar, 44 by 27, its foot the picture's: with bread in it, as Holger first had it, or with water, stones and green; and what of it lies before the fish: its frame's front, a stem or two and the light on the glass."""
-    W, H = 44, 27; w, g, b, s, l, o = R["water"], R["glass"], R["brass"], R["gravel"], R["leaf"], R["dark"]; whole, front = {}, {}; put = lambda d, r, c, q: d.__setitem__((r, c), tuple(int(v) for v in q))
-    crust = ramp("6a341c 94501e c07830 e0a04c f4c878 fde4a8 fff6d8")
-    for r in range(H):
-        for c in range(W):
-            if r <= 5:                                                                                                                         # open above: its rim, and what is under it
-                rim = r in (0, 5) or c in (0, 1, W - 2, W - 1)
-                if (r in (0,)) and c in (0, W - 1): continue
-                put(whole, r, c, b[5 if r == 0 else 4 if r < 5 and c < 2 else 3 if r < 5 else 5] if rim else (g[2] if bread else w[4 if (c * 3 + r * 5) % 17 < 5 else 3]) if r > 1 else (g[1] if bread else w[2]))
-            elif r >= 24: put(whole, r, c, o[4 if r == 24 else 2 if r == 25 else 1])                                                           # the board it stands on
-            elif c in (0, 1, W - 2, W - 1): put(front, r, c, b[4 if c == 0 else 3 if c == 1 else 2 if c == W - 2 else 1]); put(whole, r, c, b[2])
-            else:
-                k = (r - 6) / 17.0 + 0.10 * math.sin(c * 0.32 + 1.0); put(whole, r, c, g[3 if k < 0.35 else 2] if bread else w[4 if k < 0.10 else 3 if k < 0.42 else 2 if k < 0.80 else 1])
-    if bread:
-        for cx, cy, rx, ry in ((9, 19, 6.5, 4.4), (21, 18.5, 6.8, 5.0), (34, 19, 6.8, 4.4), (15.5, 13.2, 5.6, 3.6), (28, 12.8, 6.0, 3.8)):
-            for r in range(H):
-                for c in range(W):
-                    dx, dy = (c - cx) / rx, (r - cy) / ry; d = dx * dx + dy * dy
-                    if d <= 1 and 6 <= r < 24 and 2 <= c < W - 2: n = 3.0 - 2.0 * dy - 0.9 * dx - 1.2 * (d > 0.72); cut = abs(((c - cx) + 0.6 * (r - cy)) % 4.4 - 2.2) < 0.6 and dy < 0.05 and d < 0.6; put(whole, r, c, crust[int(np.clip(round(n + (1.6 if cut else 0)), 0, 6))])
-    else:
-        for c in range(2, W - 2):
-            high = 21 - int(round(0.8 + 0.9 * math.sin(c * 0.35) + 0.5 * math.sin(c * 0.9 + 2)))
-            for r in range(high, 24): put(whole, r, c, s[4 if r == high and c % 3 else 3 if (r * 7 + c * 5) % 11 < 6 else 2])
-        # A little arch of stone that something can swim through.
-        st = R["stone"]
-        for r, row in enumerate(("  .oooo. ", " oo++oo+ ", "oo+  .oo+", "o+    .o+", "o+     o+", "oo     o+")):
-            for c, q in enumerate(row):
-                if q in "o+.": put(whole, 15 + r, 25 + c, st[{"o": 4, "+": 2, ".": 3}[q]])
-        for root, tall, lean, tones, d in ((6, 13, 0.5, (2, 3, 4), whole), (8, 9, -0.3, (3, 4, 5), whole), (4, 7, 0.2, (3, 4, 4), front), (38, 11, -0.6, (2, 3, 4), whole), (40, 7, -0.2, (3, 4, 5), front)):
-            for h_ in range(tall):
-                r = 21 - h_; c = int(round(root + lean * 2.2 * math.sin(h_ * 0.55))); put(d, r, c, l[tones[min(2, h_ * 3 // tall)]])
-                if h_ % 3 == 1 and h_ < tall - 1: put(d, r, c + (1 if h_ % 2 else -1), l[tones[min(2, 1 + h_ * 2 // tall)]])
-    for r, c in ((8, 6), (9, 5), (10, 4), (8, 8), (9, 7), (10, 6), (11, 5), (12, 4), (9, 36), (8, 37)): put(front, r, c, (240, 251, 255))
-    return whole, front, W, H
-
-
 def sheet(path, what=None, back=(38, 34, 54), times=4, across=6):
     """All of them: large, and small beside it; the fish raw and off a fire."""
     from PIL import Image

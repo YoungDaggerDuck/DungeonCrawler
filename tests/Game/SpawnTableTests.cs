@@ -79,7 +79,9 @@ public static class SpawnTableTests
         catch (InvalidOperationException e) { wide = e.Message; }
         Check.Equal("The spawn table will not do: The creature 'boulder' is wider than a tile, and the director places a creature on one tile.", wide,
             "A creature wider than a tile is refused.");
-        foreach (CreatureKind kind in Creatures.All) SpawnRules.RefuseWiderThanATile(kind);
+        // (But for the queen of the petal slimes, whom nobody places: she comes when she is called.)
+        foreach (CreatureKind kind in Creatures.All)
+            if (kind.Id != Creatures.PetalQueen) SpawnRules.RefuseWiderThanATile(kind);
         string? far = null;
         try { SpawnRules.RefuseLightsPastAChunk([new TileKind { Id = 99, Name = "sun", Title = "Sun", Layer = TileLayer.Object, Light = new LightKind(30, new Rgba(255, 255, 255)) }]); }
         catch (InvalidOperationException e) { far = e.Message; }

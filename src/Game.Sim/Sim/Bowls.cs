@@ -19,6 +19,14 @@ public sealed class Bowls(GameSession session)
     /// <summary>The fish that a bowl's state says is in it; none for an empty one.</summary>
     public static FishKind? In(byte state) => state > 0 && state <= Fishes.All.Length ? Fishes.All[state - 1] : null;
 
+    static readonly ushort Sings = Tiles.Named("pot-echo-lily")!.Id;
+
+    // Which of its voices comes next. It decides nothing, and is not saved.
+    int sung;
+
+    /// <summary>Raised as a lily in a pot sings: which of the four voices, and where it stands.</summary>
+    public event Action<int, double, double>? Sang;
+
     // The fish in the player's hand, if there is one there that has not been over a fire.
     FishKind? Held => s.Player.Held is { IsEmpty: false } held && held.Item >= Items.FirstFish && held.Item < Items.FirstGrilled ? Fishes.All[held.Item - Items.FirstFish] : null;
 
@@ -30,13 +38,22 @@ public sealed class Bowls(GameSession session)
         int px = Num.FloorToInt(s.Player.Body.X / TS), py = Num.FloorToInt(s.Player.Body.Y / TS);
         for (int y = py - 2; y <= py + 2; y++)
             for (int x = px - 2; x <= px + 2; x++)
-                if (s.World.GetTile(TileLayer.Object, x, y) == Tiles.FishBowl && (fish || In(s.World.GetState(TileLayer.Object, x, y)) != null)) look.Offer(WildThing.Bowl, 0, (x + 0.5) * TS, (y + 1) * TS - 2, 16, 20, Reach);
+                if (s.World.GetTile(TileLayer.Object, x, y) == Sings) look.Offer(WildThing.Bowl, 1, (x + 0.5) * TS, (y + 1) * TS - 2, 16, 26, Reach);
+                else if (s.World.GetTile(TileLayer.Object, x, y) == Tiles.FishBowl && (fish || In(s.World.GetState(TileLayer.Object, x, y)) != null)) look.Offer(WildThing.Bowl, 0, (x + 0.5) * TS, (y + 1) * TS - 2, 16, 20, Reach);
     }
 
     /// <summary>The bowl whose foot is at a place is used. It says whether anything came of it.</summary>
     internal bool Use(double footX, double footY)
     {
         int x = Num.FloorToInt(footX / TS), y = Num.FloorToInt(footY / TS);
+        // An echo lily in a pot sings when it is touched: its four voices, one after another (decision 0158).
+        if (s.World.GetTile(TileLayer.Object, x, y) == Sings)
+        {
+            s.Sounds.At(Cues.Lilies[sung], footX, footY, 0.8);
+            Sang?.Invoke(sung, footX, footY);
+            sung = (sung + (sung == 3 ? 2 : 1)) % 4;
+            return true;
+        }
         if (s.World.GetTile(TileLayer.Object, x, y) != Tiles.FishBowl) return false;
         FishKind? inside = In(s.World.GetState(TileLayer.Object, x, y)), held = Held;
         if (held == null && inside == null) return false;

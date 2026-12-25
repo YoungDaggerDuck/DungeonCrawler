@@ -14,4 +14,7 @@ public enum WildThing
 
     /// <summary>A fish bowl, to put a fish in or take one out (Bowls.cs).</summary>
     Bowl,
+
+    /// <summary>What an errand has put somewhere: the line's place among all of them times sixteen, and the lead's in the errand (Errands.Lies.cs).</summary>
+    Found,
 }

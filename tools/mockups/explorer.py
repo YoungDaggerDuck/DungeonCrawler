@@ -14,18 +14,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from little_folk import *  # noqa: E402,F401,F403
 import little_folk as L  # noqa: E402
 
-HEADS, BODIES, LEGS, BACKS = ("bare", "blossom", "hood", "crown", "towel"), ("coat", "robe", "tunic", "skin"), ("boots", "sandals", "leggings"), ("ravens",)
+HEADS, BODIES, LEGS, BACKS = ("bare", "blossom", "hood", "crown", "towel", "fisher", "wreath"), ("coat", "robe", "tunic", "skin"), ("boots", "sandals", "leggings", "waders"), ("ravens",)
 
 LEAF = ramp("1f3f3a 2a5d40 3a8045 58a546 86c850 b8e468 e6f8a4"); STRAW = ramp("7a4c30 a87438 d09c44 eabf5c f8dc82 fff0b0 fffbe0"); PINK = ramp("6e2a52 9e4470 cc6a90 ee94ac fbbcc2 ffdcd8 fff2ec"); PLUMS = ramp("3a1c40 54284e 7c3460 a84872 cc6c8c e698a8 f8c8c8")
 CAPS = ramp("17505c 1f7d80 35aca0 62d6bc 9cf0d4 d2fcec ffffff"); STOCK = ramp("30244a 3e3056 4e3e68 685884 8876a2 aca0c0 d4cce0"); STEM = ramp("5c5870 86839a b2b0c0 d6d4da ece8e4 fbf8f0 ffffff"); EARTH = ramp("38202a 57322f 80492f ae6a38 cf8f4c e8b872 f8dca4")
 
 DRESS = dict(face=SKIN, skin=SKIN, hair=CHESTNUT, coat=PETROL, fur=CREAM, scarf=RED, mitts=RED, legs=LEATHER, boot=BOOT, brass=BRASS, glass=GLASS, pack=WOOD, roll=MOSS,
-             straw=STRAW, ribbon=PLUMS, petal=ramp("b0566e dc8096 f4aeb4 fdd2d0 ffeae2 fff8f2 ffffff"), robe=PINK, collar=CREAM, obi=PLUMS, shawl=ramp("9c6a80 c090a0 e2b8bc f6dcd6 fdf0e6 fffaf2 ffffff"), stock=STOCK,
-             leaf=LEAF, sprig=ramp("245238 35783c 58a545 8fce50 c2ea6a e8fa9c fcffd4"), hide=EARTH, wool=MUSTARD, gloves=LEATHER, caps=CAPS, stem=STEM, gloom=ramp("33304e 3a345c 433b6c 4e467e 5d5494 7c74ae a49ecb"), feather=ramp("30365a 384066 44547c 54688e 6484a2 8caabe c8dade"), bone=ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"))
+             straw=STRAW, ribbon=PLUMS, robe=PINK, shawl=ramp("9c6a80 c090a0 e2b8bc f6dcd6 fdf0e6 fffaf2 ffffff"), stock=STOCK,
+             leaf=LEAF, sprig=ramp("245238 35783c 58a545 8fce50 c2ea6a e8fa9c fcffd4"), hide=EARTH, wool=MUSTARD, gloves=LEATHER, caps=CAPS, stem=STEM, gloom=ramp("33304e 3a345c 433b6c 4e467e 5d5494 7c74ae a49ecb"), feather=ramp("30365a 384066 44547c 54688e 6484a2 8caabe c8dade"), bone=ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"),
+             felt=ramp("3a4030 545c3a 727a48 939a5c b2b67c d2d29e f0eec8"), rubber=ramp("22362e 30503e 446e50 5f8f64 84b07e b0cf9e deecc4"))
 
 
 # What is too small to be sculpted is set by hand, a pixel at a time, as eyes are: a cherry blossom and a smaller one, from their middle.
-TONES = dict(w="#fffaf4", p="#ffd6d8", d="#cf5a7c", y="#ffd45c"); BLOOM = (".ww.w.", "wwpwww", "wwyypw", ".pyyww", "wwwpwp", ".w.wp."); BUD = (".w.", "wyw", ".p.")
+TONES = dict(w="#fffaf4", p="#ffd6d8", d="#cf5a7c", y="#ffd45c", s="#e2ecff", b="#a3b8f4", n="#6a80d8", e="#ff9c38", f="#dc561c", k="#f2689e", t="#fab8d8", v="#c6a6fb", u="#8f68d6", r="#f6646c", q="#b82c48"); BLOOM = (".ww.w.", "wwpwww", "wwyypw", ".pyyww", "wwwpwp", ".w.wp."); BUD = (".w.", "wyw", ".p.")
 
 
 def stamp(o, at, rows, near=1.6):
@@ -43,6 +44,10 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(b, 1.0)
         for k in sides: f = o.foot(k); s.at(f).limb((*f.back(o.body((k * 2.8, -0.2, 7.0))), 2.7), (k * 3.1, 0.2, 2.6, 2.3), "stock", tone=0.5).egg((k * 3.3, 1.5, 2.2), (2.3, 3.0, 1.8), "stock", tone=0.9)
         for k in sides: s.group(o.foot(k), 0.3); s.egg((k * 3.3, 1.8, 0.7), (2.9, 4.1, 0.95), "straw", tone=0.5); s.group(o.foot(k), 0.2); s.bent((k * 3.3 - 2.5, 1.6, 1.0, 0.75), (k * 3.3, 2.9, 3.6, 0.85), (k * 3.3 + 2.5, 1.6, 1.0, 0.75), "ribbon", tone=1.0)
+    elif legs == "waders":                                                                                                           # Birger's: green rubber up under the coat, heavy boots with brown soles
+        s.group(b, 1.0)
+        for k in sides: f = o.foot(k); s.at(f).limb((*f.back(o.body((k * 2.8, -0.2, 7.2))), 3.0), (k * 3.2, 0.2, 3.2, 2.9), "rubber", tone=0.2, tex=rings(7, 0.7, 0.3)).egg((k * 3.4, 1.8, 2.1), (3.2, 4.3, 2.6), "rubber", tone=0.7)
+        for k in sides: s.group(o.foot(k), 0.2); s.egg((k * 3.4, 1.9, 0.2), (3.4, 4.6, 0.9), "boot", tone=0.8)
     else:                                                                                                                            # leaf-green, tucked into boots with wool at the top
         s.group(b, 1.2)
         for k in sides: f = o.foot(k); s.at(f).limb((*f.back(o.body((k * 2.8, -0.2, 7.0))), 2.8), (k * 3.1, 0.2, 3.0, 2.5), "leaf", tone=0.4).egg((k * 3.3, 1.6, 1.8), (3.0, 4.0, 2.4), "hide", tone=0.5)
@@ -62,10 +67,10 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
     elif body == "robe":                                                                                                             # wide sleeves, a collar laid over itself, a broad sash with a knot of gold
         s.group(b, 2.2); s.turned((0, 0, 0), [(3.6, 7.0), (5.4, 6.8), (9.6, 5.5), (14.0, 4.8), (16.2, 3.0)], "robe", tex=folds(5, 0.9, 40), tone=0.3)
         for x in sides: o.sleeve(x, (x * 4.0, -0.4, 14.0, 3.0), (x * 8.0, 0.2, 10.8, 3.4), (x * 7.8, 3.0, 7.6, 3.3), "robe", True, tone=0.3)
-        s.group(b, 0.5); s.ring((0, 0, 4.0), 6.5, 0.9, "ribbon", tone=1.2, narrow=0.9); [s.at(o.wrist(x)).ring((x * 7.7, 3.5, 6.9), 2.7, 0.8, "collar", tone=0.7, pitch=34, roll=x * -8) for x in sides]
+        s.group(b, 0.5); s.ring((0, 0, 4.0), 6.5, 0.9, "ribbon", tone=1.2, narrow=0.9); [s.at(o.wrist(x)).ring((x * 7.7, 3.5, 6.9), 2.7, 0.8, "fur", tone=0.7, pitch=34, roll=x * -8) for x in sides]
         s.group(b, 0.6); [s.at(o.wrist(x)).egg((x * 7.4, 4.7, 5.2), (1.9, 1.9, 1.9), "skin", tone=0.4) for x in sides]
-        s.group(b, 0.3); s.limb((3.6, 3.6, 14.6, 1.0), (-1.6, 5.9, 9.6, 1.1), "collar", tone=0.9).limb((-3.6, 3.6, 14.6, 1.0), (0.6, 5.8, 11.4, 1.0), "collar", tone=0.6)
-        s.group(b, 0.4); s.ring((0, 0.2, 9.4), 5.3, 1.35, "obi", tone=0.3, narrow=0.95); s.group(b, 0.2); s.egg((0.4, 6.4, 9.4), (1.5, 0.9, 1.3), "brass", tone=1.0)
+        s.group(b, 0.3); s.limb((3.6, 3.6, 14.6, 1.0), (-1.6, 5.9, 9.6, 1.1), "fur", tone=0.9).limb((-3.6, 3.6, 14.6, 1.0), (0.6, 5.8, 11.4, 1.0), "fur", tone=0.6)
+        s.group(b, 0.4); s.ring((0, 0.2, 9.4), 5.3, 1.35, "ribbon", tone=0.3, narrow=0.95); s.group(b, 0.2); s.egg((0.4, 6.4, 9.4), (1.5, 0.9, 1.3), "brass", tone=1.0)
         over or (pack(), scarf("shawl"))
     elif body == "skin":                                                                                                             # nothing on, for the hot spring
         s.group(b, 2.0); s.turned((0, 0, 0), [(4.4, 5.0), (10.0, 4.6), (14.0, 4.4), (16.2, 2.6)], "skin", tone=0.2)
@@ -98,7 +103,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.egg((0, -1.0, 1.2), (7.3, 6.7, 6.3), "hair").egg((0, 6.8, -2.0), (6.5, 6.0, 5.6), "hair", op=CUT, k=0.6)
         for a, l, w, up in ((-150, 8.6, 2.2, -1.0), (-120, 9.4, 2.2, 0.0), (-92, 9.8, 2.1, 1.4), (-64, 9.2, 2.0, 2.0), (-38, 8.8, 1.9, 2.4), (-14, 8.6, 1.9, 2.8), (12, 8.8, 1.9, 2.8), (36, 9.0, 1.9, 2.2), (62, 9.6, 2.1, 1.6), (92, 10.0, 2.1, 1.0), (120, 9.6, 2.2, -0.4), (150, 8.8, 2.2, -1.2), (180, 8.6, 2.3, -1.6)):
             c, d = math.sin(math.radians(a)), math.cos(math.radians(a)); s.bent((c * 2.0, -1.4 + d * 2.0, 7.0, 1.9), (c * 6.4, -0.6 + d * 5.6, 5.4, w), (c * l, -0.4 + d * (l - 1.2), up, 0.5), "hair", tone=0.25 if a < 0 else -0.05)
-        if head == "towel": s.group(h_, 0.5); s.box((0.2, 0.4, 9.0), (4.6, 3.4, 1.3), "collar", soft=1.0, tone=0.7, roll=-4).box((0.4, 0.2, 11.0), (4.2, 3.1, 1.1), "collar", soft=0.9, tone=1.0, roll=3); s.group(h_, 0.2); s.box((-2.6, 0.4, 10.0), (0.7, 3.6, 2.4), "scarf", soft=0.4, tone=0.9)
+        if head == "towel": s.group(h_, 0.5); s.box((0.2, 0.4, 9.0), (4.6, 3.4, 1.3), "fur", soft=1.0, tone=0.7, roll=-4).box((0.4, 0.2, 11.0), (4.2, 3.1, 1.1), "fur", soft=0.9, tone=1.0, roll=3); s.group(h_, 0.2); s.box((-2.6, 0.4, 10.0), (0.7, 3.6, 2.4), "scarf", soft=0.4, tone=0.9)
         if head == "bare": s.bent((-1.0, -2.0, 7.4, 1.6), (1.6, -2.4, 10.2, 1.3), (4.6, -1.6, 10.6, 0.4), "hair", tone=0.4)
         if head != "towel": s.group(h_, 0.4); s.ring((0, 0, 2.4), 7.5, 0.95, "boot", tone=0.6, narrow=0.94, pitch=-8); [s.egg((x * 2.9, 6.3, 3.5), (2.8, 1.7, 2.5), "brass", tone=0.4, pitch=-20, yaw=x * 16).egg((x * 3.05, 7.4, 3.9), (1.9, 1.2, 1.7), "glass", tone=0.5, pitch=-20, yaw=x * 16) for x in sides]
     if head == "crown":                                                                                                              # a wreath of moss, and caps that shine out of it
@@ -112,6 +117,24 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(h_, 1.4); s.disc((0, -1.2, 4.4), 12.0, 0.85, "straw", hang=1.8, pitch=-9 if way != "back" else 9, tone=0.4, tex=braid).egg((0, -1.2, 5.8), (6.5, 6.1, 4.8), "straw", tone=0.5, tex=lambda p, n, a: np.where(np.mod(p[:, 2] * 0.8 + 40, 2.0) < 0.9, -0.45, 0.2)); s.group(h_, 0.3); s.ring((0, -1.1, 5.9), 6.6, 1.15, "ribbon", pitch=-9 if way != "back" else 9, tone=-0.1)
         s.group(h_, 0.4); [s.bent((x * 1.0, -7.4, 5.0, 1.0), (x * 1.8, -10.4 - o.wave(0.1, 0.4), 1.8, 1.0), (x * 2.6 + o.wave(0.2, 0.8), -10.0, -3.2, 0.8), "ribbon", tone=0.7) for x in sides]
         stamp(o, h_((-3.6, 5.6, 6.6)), BLOOM); stamp(o, h_((1.4, 6.8, 5.4)), BUD)
+    if head == "fisher":                                                                                                             # hair under a hat of felt that has been inside a pike: a brim that hangs, a dent in the crown, a band of leather, two feathers
+        s.egg((0, -1.0, 0.6), (7.3, 6.7, 5.6), "hair").egg((0, 6.8, -2.6), (6.3, 6.0, 5.0), "hair", op=CUT, k=0.6)
+        for a, l, w, up in ((-150, 8.0, 2.2, -3.0), (-120, 8.8, 2.1, -2.2), (-92, 9.2, 2.0, -1.6), (-60, 8.6, 1.8, -0.4), (-34, 8.3, 1.7, 0.6), (-10, 8.1, 1.7, 1.0), (14, 8.2, 1.7, 0.9), (38, 8.4, 1.7, 0.4), (62, 8.8, 1.9, -0.6), (92, 9.2, 2.0, -1.8), (120, 8.8, 2.1, -2.4), (150, 8.2, 2.2, -3.0), (180, 8.0, 2.3, -3.4)):
+            c, d = math.sin(math.radians(a)), math.cos(math.radians(a)); s.bent((c * 2.0, -1.4 + d * 2.0, 5.0, 1.9), (c * 6.2, -0.6 + d * 5.4, 3.6, w), (c * l, -0.4 + d * (l - 1.2), up, 0.5), "hair", tone=0.25 if a < 0 else -0.05)
+        tip = -8 if way != "back" else 8
+        s.group(h_, 1.4); s.disc((0, -1.0, 4.4), 10.4, 0.95, "felt", hang=2.0, pitch=tip, tone=-0.6); s.group(h_, 0.8); s.turned((0, -1.2, 4.6), [(0.0, 6.7), (3.4, 6.3), (6.4, 5.7), (8.0, 4.6)], "felt", tone=-0.4); s.egg((0.4, 0.4, 13.9), (1.6, 6.0, 2.3), "felt", op=CUT, k=0.7)
+        s.group(h_, 0.3); s.ring((0, -1.1, 6.3), 6.4, 1.05, "boot", pitch=tip, tone=0.4)
+        s.group(h_, 0.3); s.bent((5.9, 2.0, 7.0, 0.6), (7.4, 0.8, 11.0, 1.15), (9.8 + o.wave(0.1, 0.5), -0.8, 14.6, 0.4), "scarf", tone=1.0); s.group(h_, 0.2); s.bent((5.2, 2.8, 7.0, 0.55), (5.9, 2.2, 10.4, 0.9), (6.6 + o.wave(0.2, 0.4), 1.4, 13.0, 0.35), "fur", tone=1.0); s.group(h_, 0.2); s.egg((5.6, 3.4, 6.6), (1.2, 1.0, 1.2), "brass", tone=1.0)
+    if head == "wreath":                                                                                                             # Agnete's: leaves plaited round, and the eight of the green book in it, set by hand
+        s.egg((0, -1.0, 1.2), (7.3, 6.7, 6.3), "hair").egg((0, 6.8, -2.0), (6.5, 6.0, 5.6), "hair", op=CUT, k=0.6)
+        for a, l, w, up in ((-150, 8.6, 2.2, -1.0), (-120, 9.4, 2.2, 0.0), (-92, 9.8, 2.1, 1.4), (-64, 9.2, 2.0, 2.0), (-38, 8.8, 1.9, 2.4), (-14, 8.6, 1.9, 2.8), (12, 8.8, 1.9, 2.8), (36, 9.0, 1.9, 2.2), (62, 9.6, 2.1, 1.6), (92, 10.0, 2.1, 1.0), (120, 9.6, 2.2, -0.4), (150, 8.8, 2.2, -1.2), (180, 8.6, 2.3, -1.6)):
+            c, d = math.sin(math.radians(a)), math.cos(math.radians(a)); s.bent((c * 2.0, -1.4 + d * 2.0, 7.0, 1.9), (c * 6.4, -0.6 + d * 5.6, 5.4, w), (c * l, -0.4 + d * (l - 1.2), up, 0.5), "hair", tone=0.25 if a < 0 else -0.05)
+        s.group(h_, 0.7); s.ring((0, -0.9, 5.2), 7.4, 1.35, "leaf", tone=-0.2, narrow=0.95, pitch=-7, tex=grain(0.9))
+        for n in range(16): a = 2 * math.pi * (n + 0.5) / 16; c, d = math.sin(a), math.cos(a); s.group(h_, 0.2); s.egg((c * 8.3, -0.9 + d * 7.9, 5.6 + (1.0 if n % 2 else -0.8) - d * 0.9), (1.4, 0.8, 1.8), "leaf", tone=0.1 if n % 2 else 0.9, yaw=math.degrees(a), roll=34 if n % 2 else -34)
+        see = dict(front=(0, 1), back=(0, -1), side=(-1, 0.25), west=(1, 0.25))[way]
+        for k, bloom in enumerate(((".ss.", "ssnb", "snbb", ".bb."), (".bb.", "byyn", "byyn", ".nn."), (".ee.", "eyyf", "eyyf", ".ff."), ("kk.k", "kkkd", ".kdd", "..d."), (".ww.", "wyys", "wyys", ".ss."), (".vv.", "vyyu", "vyyu", ".uu."), (".rr.", "rppq", "rppq", ".qq."), (".tt.", "twwt", "twtk", ".tk."))):
+            a = 2 * math.pi * (k + 0.5) / 8; c, d = math.sin(a), math.cos(a)
+            if c * see[0] + d * see[1] > 0.2: stamp(o, h_((c * 8.8, -0.9 + d * 8.4, 5.9 - d * 0.9)), bloom, 1.2)
     if head == "hood":                                                                                                               # a bud drawn over the head, wool round the face, and out of its top two leaves
         s.egg((0, -0.6, 1.0), (6.7, 6.2, 5.4), "hair").egg((0, 6.8, -2.6), (6.2, 6.0, 5.2), "hair", op=CUT, k=0.6)
         for a, l, up in ((-46, 7.4, 0.8), (-18, 7.5, 1.4), (10, 7.6, 1.6), (36, 7.5, 1.0)): c, d = math.sin(math.radians(a)), math.cos(math.radians(a)); s.bent((c * 2.0, -1.0 + d * 2.0, 5.0, 1.6), (c * 5.4, -0.6 + d * 5.0, 3.6, 1.7), (c * l, -0.4 + d * (l - 0.8), up, 0.5), "hair", tone=0.2 if a < 0 else 0.0)
@@ -120,7 +143,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(h_, 0.4); s.bent((0, -1.0, 8.4, 1.1), (0.4 + o.wave(0, 0.3), -1.2, 11.2, 0.9), (0.2 + o.wave(0, 0.6), -1.4, 13.0, 0.8), "sprig", tone=-0.8)
         for x, long, up, wide in ((1, 7.4, 3.6, 2.5), (-1, 5.0, 2.0, 1.9)): c = Frame(at=(0.2 + o.wave(0, 0.6), -1.4, 12.8), axes=turn(0, 0, x * (58 if x > 0 else 66) + o.wave(0.1, 5.0)), within=h_); s.group(c, 0.3); s.egg((0, 0.2, long * 0.56), (wide, 0.95, long * 0.56), "sprig", tone=0.9 if x > 0 else 0.5, tex=lambda p, n, a: np.where(np.abs(p[:, 0]) < 0.45, -0.9, 0))
     explorers_face(o)
-    if head in ("blossom", "hood"): o.up = 0                                                                                             # a hat hangs lower than hair: their eyes sit under it, not in its shade
+    if head in ("blossom", "hood", "fisher"): o.up = 0                                                                                             # a hat hangs lower than hair: their eyes sit under it, not in its shade
     return o, DRESS
 
 

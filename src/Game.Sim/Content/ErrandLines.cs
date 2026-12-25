@@ -1,7 +1,7 @@
 // The lines of errands there are (ErrandLine.cs; decision 0156), each in a file of its own, ErrandLines.Who.cs, with everything that is said in it:
 //
 //   ErrandLines.Birger.cs    fishing
-//   ErrandLines.Agnete.cs    the green book: eight rare flowers (not among them yet: its pictures and sounds are still to come)
+//   ErrandLines.Agnete.cs    the green book: eight rare flowers, and what a book like that takes
 //
 // Each asks for things of its own, near and far, quiet and loud, turn by turn, and gives what is of use.
 
@@ -9,7 +9,7 @@ namespace Game.Content;
 
 public static partial class ErrandLines
 {
-    static readonly ErrandLine[] all = Checked(Birger());
+    static readonly ErrandLine[] all = Checked(Birger(), Agnete());
 
     public static ReadOnlySpan<ErrandLine> All => all;
 
@@ -29,6 +29,7 @@ public static partial class ErrandLines
                 {
                     if (lead.Where != Lead.Rock && Structures.Named(lead.Where) == null) throw new InvalidOperationException($"'{line.Name}/{e.Name}' leads to '{lead.Where}', which is no kind of place.");
                     if (lead.With.Length > 0 && Tiles.Named(lead.With) == null) throw new InvalidOperationException($"'{line.Name}/{e.Name}' leads to a place with '{lead.With}', which is no tile.");
+                    if (lead.Thing.Length > 0 && Items.Named(lead.Thing) == null) throw new InvalidOperationException($"'{line.Name}/{e.Name}' has '{lead.Thing}' lie somewhere, which is no item.");
                 }
                 foreach ((string item, _) in (ReadOnlySpan<(string, int)>)[.. e.Lends, .. e.Gives])
                     if (Items.Named(item) == null) throw new InvalidOperationException($"'{line.Name}/{e.Name}' gives '{item}', which is no item.");

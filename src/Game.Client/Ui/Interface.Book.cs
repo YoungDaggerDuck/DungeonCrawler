@@ -24,8 +24,8 @@ public sealed partial class Interface
         for (int k = 0; k < Layout.BookTabs.Length; k++)
             if (Pages(k) && Layout.BookTabs[k].Contains(x, y)) return (k, -1, false);
         if (Page == BookPage.Errands && Layout.ErrandShows.Contains(x, y)) return (-1, -1, true);
-        Rect[] cells = Page == BookPage.Errands ? Layout.ErrandRows : Layout.FishCells;
-        if (Page is BookPage.Errands or BookPage.Fish)
+        Rect[] cells = Page switch { BookPage.Errands => Layout.ErrandRows, BookPage.Flowers => Layout.FlowerCells, _ => Layout.FishCells };
+        if (Page != BookPage.Map)
             for (int k = 0; k < cells.Length; k++)
                 if (cells[k].Contains(x, y)) return (-1, k, false);
         if (Page == BookPage.Fish)
@@ -34,8 +34,8 @@ public sealed partial class Interface
         return (-1, -1, false);
     }
 
-    /// <summary>True for a page there is.</summary>
-    public static bool Pages(int page) => page is (int)BookPage.Map or (int)BookPage.Errands or (int)BookPage.Fish;
+    /// <summary>True for a page there is: the flowers' are there once Agnete has lent the player her book.</summary>
+    public bool Pages(int page) => page is (int)BookPage.Map or (int)BookPage.Errands or (int)BookPage.Fish || page == (int)BookPage.Flowers && session is { Herbal.Lent: true };
 
     void TurnTo(BookPage page)
     {
@@ -67,7 +67,8 @@ public sealed partial class Interface
 
         if (Page != BookPage.Map)
         {
-            int many = Page == BookPage.Errands ? session!.Errands.Lines.Count : Layout.FishCells.Length + Layout.TackleCells.Length, across = Page == BookPage.Errands ? 1 : Layout.FishColumns, was = bookChosen;
+            int many = Page switch { BookPage.Errands => session!.Errands.Lines.Count, BookPage.Flowers => Layout.FlowerCells.Length, _ => Layout.FishCells.Length + Layout.TackleCells.Length };
+            int across = Page switch { BookPage.Errands => 1, BookPage.Flowers => Layout.FlowerColumns, _ => Layout.FishColumns }, was = bookChosen;
             if (one >= 0 && one < many && (input.MouseMoved || input.Pressed(MouseButton.Left))) bookChosen = one;
             int dx = Step(Keys.Right, Keys.D, Buttons.DPadRight) - Step(Keys.Left, Keys.A, Buttons.DPadLeft), dy = Step(Keys.Down, Keys.S, Buttons.DPadDown) - Step(Keys.Up, Keys.W, Buttons.DPadUp);
             if (dx != 0 || dy != 0) bookChosen = bookChosen < 0 ? 0 : Math.Clamp(bookChosen + dx * (across > 1 ? 1 : 0) + dy * across, 0, many - 1);

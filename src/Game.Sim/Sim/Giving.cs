@@ -21,6 +21,14 @@ public sealed class Giving(GameSession session)
     /// <summary>What is given now and what waits, in turn: what a save holds.</summary>
     public IReadOnlyList<Given> All => waiting;
 
+    /// <summary>True while something of a kind is being given, or waits to be.</summary>
+    public bool Gives(ushort item)
+    {
+        foreach (Given given in waiting)
+            if (given.Item == item) return true;
+        return false;
+    }
+
     /// <summary>Raised as something begins to be given.</summary>
     public event Action<ushort>? Gave;
 

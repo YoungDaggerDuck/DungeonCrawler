@@ -34,6 +34,12 @@ static class ErrandsJson
                     w.WriteNumber("wide", place.At.Wide);
                     w.WriteNumber("high", place.At.High);
                     if (place.Met) w.WriteBoolean("met", true);
+                    if (place.Spot is { } spot)
+                    {
+                        w.WriteNumber("spotX", spot.X);
+                        w.WriteNumber("spotY", spot.Y);
+                        if (place.Dug > 0) w.WriteNumber("dug", place.Dug);
+                    }
                     w.WriteEndObject();
                 }
                 w.WriteEndArray();
@@ -60,8 +66,9 @@ static class ErrandsJson
             if (g.Has("places"))
                 foreach (JsonFields p in g.List("places"))
                 {
-                    p.OnlyKnown("x", "y", "wide", "high", "met");
-                    places.Add(new ErrandPlace((p.Whole("x", 0), p.Whole("y", 0), Math.Max(0, p.Whole("wide", 0)), Math.Max(0, p.Whole("high", 0))), p.Has("met") && p.Flag("met", false)));
+                    p.OnlyKnown("x", "y", "wide", "high", "met", "spotX", "spotY", "dug");
+                    places.Add(new ErrandPlace((p.Whole("x", 0), p.Whole("y", 0), Math.Max(0, p.Whole("wide", 0)), Math.Max(0, p.Whole("high", 0))), p.Has("met") && p.Flag("met", false),
+                        p.Has("spotX") && p.Has("spotY") ? (p.Whole("spotX", 0), p.Whole("spotY", 0)) : null, p.Has("dug") ? Math.Clamp(p.Whole("dug", 0), 0, Errands.Digs) : 0));
                 }
             read.Add(new SavedErrand(name, Math.Max(0, g.Whole("step", 0)), g.Has("taken") && g.Flag("taken", false), g.Has("done") ? g.Whole("done", 0) : 0,
                 places, !g.Has("shown") || g.Flag("shown", true)));

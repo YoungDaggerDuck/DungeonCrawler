@@ -89,7 +89,7 @@ public static class Items
 
     // What the green book has to do with (decision 0158): the flowers, a line each of Flowers.cs, and then the book itself, what Agnete brews, and her wreath.
     public static readonly ushort FirstFlower = (ushort)(BirgersRod + 1);
-    public static readonly ushort GreenBook = (ushort)(FirstFlower + Flowers.All.Length), Salve = (ushort)(GreenBook + 1), Tonic = (ushort)(GreenBook + 2), NightDrops = (ushort)(GreenBook + 3), FlowerWreath = (ushort)(GreenBook + 4);
+    public static readonly ushort GreenBook = (ushort)(FirstFlower + Flowers.All.Length), Salve = (ushort)(GreenBook + 1), Tonic = (ushort)(GreenBook + 2), NightDrops = (ushort)(GreenBook + 3), FlowerWreath = (ushort)(GreenBook + 4), OldLetter = (ushort)(GreenBook + 5), EarHorn = (ushort)(GreenBook + 6), FirstPot = (ushort)(GreenBook + 7);
 
     public static readonly ItemKind[] All =
     [
@@ -198,10 +198,11 @@ public static class Items
         new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
         new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
         new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
+        .. OfTheGreenBook(),
     ];
 
     /// <summary>What belongs to the green book. They go to the end of the table with its line (ErrandLines.Agnete.cs), once they have their pictures.</summary>
-    internal static ItemKind[] OfTheGreenBook() =>
+    static ItemKind[] OfTheGreenBook() =>
     [
         .. Flowers.Pressed(FirstFlower),
         new() { Id = GreenBook, Name = "green-book", Title = "The green book", Stack = 1, Booked = true, Says = "Eight empty pages. It lies with your map now" },
@@ -209,6 +210,9 @@ public static class Items
         new() { Id = Tonic, Name = "tonic", Title = "Tonic", Stack = 20, Drinks = 12, Hurries = 180, Swing = 0.5, Worth = 30, Says = "Three minutes of very quick legs" },
         new() { Id = NightDrops, Name = "night-drops", Title = "Night drops", Plural = "Night drops", Stack = 20, Meal = MealKind.Sight, MealFor = 900, Swing = 0.5, Worth = 40, Says = "For the eyes. A quarter of an hour of seeing far in the dark" },
         new() { Id = FlowerWreath, Name = "flower-wreath", Title = "Wreath of eight", Stack = 1, Wear = Wear.Head, Armour = 4, Mends = 5, Says = "Out of a fight its wearer mends by themselves. 4 armour" },
+        new() { Id = OldLetter, Name = "old-letter", Title = "Old letter", Stack = 1, Says = "Sixty years late. It smells of tea" },
+        new() { Id = EarHorn, Name = "ear-horn", Title = "Ear horn", Stack = 1, Says = "Held to the rock, it says where a heart beats" },
+        .. Flowers.Potted(FirstPot),
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

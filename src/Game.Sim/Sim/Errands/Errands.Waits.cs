@@ -24,10 +24,17 @@ public sealed partial class Errands
     /// <summary>True for somebody who is out waiting for the player just now, and not at the tavern.</summary>
     public bool IsOut(Folk who)
     {
-        if (s.Tavern.Hour is < WaitsFrom and >= WaitsUntil) return false;
         foreach (ErrandState line in lines)
-            if (line is { Taken: true, Now.Waits: true } && line.Taker == who) return true;
+            if (OutFor(line) is { } now && (now.Taker != Folk.None ? now.Taker : line.Line.Who) == who) return true;
         return false;
+    }
+
+    // The errand of a line that has somebody out there just now: one that is under way; or its last, for what is left of the night in which it was done (ErrandState.Done is then the hour of the world at which that was).
+    Errand? OutFor(ErrandState line)
+    {
+        if (s.Tavern.Hour is < WaitsFrom and >= WaitsUntil) return null;
+        if (line is { Taken: true, Now: { Waits: true } now }) return now;
+        return line is { Over: true, Done: > 0 } && line.Line.Errands[^1] is { Waits: true } last && s.Tavern.Hours - line.Done is >= -1 and < 12 ? last : null;
     }
 
     // Three times a second: whether anybody waits, and where.
@@ -35,7 +42,7 @@ public sealed partial class Errands
     {
         foreach (ErrandState line in lines)
         {
-            if (line is not { Taken: true, Now.Waits: true } || line.Places.Length == 0 || !IsOut(line.Taker)) continue;
+            if (line.Places.Length == 0 || OutFor(line) == null) continue;
             (int X, int Y, int Wide, int High) at = line.Places[0].At;
             if (at.Wide == 0 || !Rings.Within(s.Player.Body, at.X, at.Y, at.Wide, at.High, Rings.Ready)) continue;
             if (Waiting is { } now && now.Who == line.Taker) return;
@@ -86,8 +93,11 @@ public sealed partial class Errands
     internal void MetAgain()
     {
         ErrandState birger = this["birger"];
+        ErrandPlace[] there = birger.Places;
         Did(GotAway);
         if (HandOver(birger) is not { } done) return;
+        // He sits on there for the rest of the night.
+        (birger.Places, birger.Done) = (there, Math.Max(1, (int)s.Tavern.Hours));
         Says?.Invoke(Folk.Birger, "*Take my rod. The real one. I will just sit here a little.");
         foreach ((string item, int count) in done.Gives)
             for (int k = 0; k < count; k++) s.Giving.Give(Items.Named(item)!.Id, Waiting?.X ?? s.Player.Body.X, (Waiting?.Y ?? s.Player.Body.Y) - 14);
@@ -98,9 +108,15 @@ public sealed partial class Errands
     internal bool Speak()
     {
         if (Waiting is not { } w) return false;
-        ErrandState? line = Array.Find(lines, l => l is { Taken: true, Now.Waits: true } && l.Taker == w.Who);
-        if (line?.Now is not { } now) return false;
-        Says?.Invoke(w.Who, now.Waited[(int)(s.TickNo / 60 % now.Waited.Length)]);
-        return true;
+        foreach (ErrandState line in lines)
+        {
+            if (OutFor(line) is not { } now || line.Taker != w.Who) continue;
+            string[] words = line.Over ? now.Lingers : now.Waited;
+            if (words.Length == 0) return false;
+            // One thing after another, a different one each time one asks.
+            Says?.Invoke(w.Who, words[(int)(s.TickNo / 45 % words.Length)]);
+            return true;
+        }
+        return false;
     }
 }

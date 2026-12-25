@@ -70,12 +70,16 @@ public sealed class Crafting(GameSession s)
         return best;
     }
 
+    /// <summary>True for a recipe that everybody knows, and for one that somebody has written down for the player (decision 0158).</summary>
+    public bool Known(RecipeKind recipe) => recipe.Learnt is not { } from || s.Errands[from.Line].Past(from.Errand);
+
     /// <summary>
     /// Why a recipe cannot be made once from a bag now, as a sentence for the player, or nothing if it can:
     /// the station is not near, or there is too little of something in the slots.
     /// </summary>
     public string? Refusal(RecipeKind recipe, Bag bag)
     {
+        if (!Known(recipe)) return $"{Folks.Of(ErrandLines.Named(recipe.Learnt!.Value.Line)!.Who).Name} knows how. You do not, yet.";
         if (!StationNear(recipe.Station)) return $"Needs {Article(Tiles.Named(recipe.Station)?.Title ?? recipe.Station)} near.";
         foreach ((string name, int count) in recipe.Needs)
         {
@@ -105,7 +109,7 @@ public sealed class Crafting(GameSession s)
     /// <summary>How many times over a recipe could be made from a bag now, up to `most`.</summary>
     public int CanMake(RecipeKind recipe, Bag bag, int most)
     {
-        if (most <= 0 || !StationNear(recipe.Station)) return 0;
+        if (most <= 0 || !Known(recipe) || !StationNear(recipe.Station)) return 0;
         int times = most;
         foreach ((string name, int count) in recipe.Needs)
             times = Math.Min(times, bag.CountInSlots(Items.Named(name)!.Id) / Math.Max(1, count));

@@ -23,6 +23,9 @@ public sealed record RecipeKind
     /// <summary>The tile that must stand within reach for it to be made, by name (Tiles.cs); "" for one made by hand, anywhere.</summary>
     public string Station { get; init; } = "";
 
+    /// <summary>For a recipe that somebody has to write down first: whose line of errands, and the errand after which they do (ErrandLines). Null for one that everybody knows.</summary>
+    public (string Line, string Errand)? Learnt { get; init; }
+
     /// <summary>True for a recipe made by hand, anywhere.</summary>
     public bool ByHand => Station.Length == 0;
 }

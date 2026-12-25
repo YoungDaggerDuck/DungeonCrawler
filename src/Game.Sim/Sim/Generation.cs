@@ -75,6 +75,20 @@ public sealed class Generation
         for (int j = cy - Around; j <= cy + Around; j++)
             for (int i = cx - Around; i <= cx + Around; i++)
                 if (s.World.GetChunk(i, j) == null) Make(i, j);
+        PlanAround(x, y);
+    }
+
+    /// <summary>
+    /// Plans every plot that touches a chunk near a place, for the start of a game too: a saved world's chunks come back without their plots having been asked for, and whoever asks the plan what lies here (the map
+    /// does, as one walks) is to find it planned, as in a world made just now, and not to plan it in the middle of a tick.
+    /// </summary>
+    public void PlanAround(double x, double y)
+    {
+        if (Plan == null) return;
+        (int cx, int cy) = Keeping.ChunkOf(x, y);
+        ((int px0, int py0, _, _), (_, _, int px1, int py1)) = (Plots.For(cx - Around, cy - Around), Plots.For(cx + Around, cy + Around));
+        for (int py = py0; py <= py1; py++)
+            for (int px = px0; px <= px1; px++) Plan.Plots.At(px, py);
     }
 
     /// <summary>One tick: the world is there round the player before anything else happens in it.</summary>

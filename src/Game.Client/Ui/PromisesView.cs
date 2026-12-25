@@ -49,10 +49,11 @@ public static class PromisesView
                 Compass(painter, art, at, BoardView.Way16(session, pledge.At), s);
                 continue;
             }
-            else if (pledge.Count > 1 || !away)
+            else if (pledge.Count == 1 && !away) lettering.Write(painter, pledge.At.Wide > 0 ? "it is here" : "not yet", x, second, s, goes);
+            else if (pledge.Count > 1)
             {
                 double next = x;
-                foreach (string word in (ReadOnlySpan<string>)[Figures.Of(pledge.Has), "of", Figures.Of(pledge.Count)])
+                foreach (string word in (ReadOnlySpan<string>)[Figures.Of(pledge.Has), "of", Figures.Of(pledge.Count), pledge.What == Errands.Longest ? "cm" : ""])
                 {
                     lettering.Write(painter, word, next, second, s, goes);
                     next += lettering.Measure(word, s) + 3 * s;

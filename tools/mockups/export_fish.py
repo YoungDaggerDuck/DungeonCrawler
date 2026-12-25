@@ -1,6 +1,6 @@
 # Writes the fish and what belongs to fishing into the game (fish_forty.py draws the fish, fishes.py all the rest; decisions 0157 and 0159):
 #
-#   src/Game.Client/Art/FishDrawings.g.cs     each fish small and large, raw and grilled, and small at five tilts, for a leap; Grandfather large at them; each tiny, for a bowl; bowl and glass box; the rods, the tackle and all that Birger has to do with small and large
+#   src/Game.Client/Art/FishDrawings.g.cs     each fish small and large, raw and grilled, and small at five tilts, for a leap; Grandfather large at them; each tiny, for a bowl; the bowl; the rods, the tackle and all that Birger has to do with small and large
 #
 #   python3 -W ignore tools/mockups/export_fish.py
 
@@ -45,6 +45,6 @@ if __name__ == "__main__":
     out += table("Gear", "The old rod, the good one, the bell, the whisker, the campfire, the knot; then the seven of the tackle, the hat, the waders, the coin, the soup, the bowl and Birger's rod.", [packed(F.gear(n), F.SMALL) for n in F.GEAR])
     out += table("GearLarge", "The same large.", [packed(F.gear(n, F.LARGE), F.LARGE) for n in F.GEAR])
     out += table("Hung", "What hangs in the tavern once it is earned: Grandfather in oils; and the ship's bell, swung to the left, still, and to the right.", [packed(*F.painting())] + [packed(*F.hung_bell(q)) for q in (22, 0, -22)])
-    out += table("Tiny", "Each as it swims in a bowl or in the glass box on the bar: eleven pixels each way; and last Grandfather, who swims in neither, as large as a slot of the bag, for the book.", [packed(F.fish(n, 11), 11) for n in fish] + [packed(F.fish("grandfather", F.SMALL), F.SMALL)])
-    out += table("Glass", "What fish swim in, whole and then what of it lies before them: a bowl; the glass box on the bar with water in it; and with bread.", [packed(q, w, h) for whole, front, w, h in (F.bowl(), F.tank(), F.tank(True)) for q in (whole, front)])
+    out += table("Tiny", "Each as it swims in a bowl: eleven pixels each way; and last Grandfather, who swims in none, as large as a slot of the bag, for the book.", [packed(F.fish(n, 11), 11) for n in fish] + [packed(F.fish("grandfather", F.SMALL), F.SMALL)])
+    out += table("Glass", "What a fish swims in, whole and then what of it lies before it: a bowl.", [packed(q, w, h) for whole, front, w, h in (F.bowl(),) for q in (whole, front)])
     out[-1] = "}"; path = os.path.join(ROOT, "src/Game.Client/Art/FishDrawings.g.cs"); open(path, "w", newline="\n").write("\n".join(out) + "\n"); print(os.path.getsize(path), "bytes")

@@ -53,6 +53,10 @@ public sealed class FishArt
     }
     readonly PixelCanvas?[] smalls = new PixelCanvas?[2 * (Fishes.All.Length + 1)];
 
+    /// <summary>A fish as large as the book has it, its head to the east, or mirrored to the west: for one that is seen from near.</summary>
+    public PixelCanvas Whole(FishKind kind, bool west) => west ? wholes[Place(kind)] ??= Sprites.Mirrored(Large(kind)) : Large(kind);
+    readonly PixelCanvas?[] wholes = new PixelCanvas?[Fishes.All.Length + 1];
+
     /// <summary>An item that is a fish, raw or grilled, or belongs to fishing, small or large; null for any other.</summary>
     internal static PixelCanvas? Item(ushort item, bool large)
     {
@@ -156,9 +160,9 @@ public sealed class FishArt
     }
     readonly PixelCanvas?[] tinies = new PixelCanvas?[2 * Fishes.All.Length];
 
-    /// <summary>What they swim in, whole and then what of it lies before them: a bowl, 0 and 1; the glass box on the bar with water in it, 2 and 3; and with bread, 4 and 5.</summary>
+    /// <summary>What they swim in, whole and then what of it lies before them: a bowl, 0 and 1.</summary>
     public PixelCanvas Glass(int which) => glass[which] ??= PackedPicture.Of(FishDrawings.Glass(which));
-    readonly PixelCanvas?[] glass = new PixelCanvas?[6];
+    readonly PixelCanvas?[] glass = new PixelCanvas?[2];
 
     /// <summary>A light that is drawn behind something held up, in another colour: the rays about a rare fish.</summary>
     public PixelCanvas Coloured(PixelCanvas light, Rgba tone)

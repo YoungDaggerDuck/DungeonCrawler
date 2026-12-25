@@ -58,6 +58,9 @@ public readonly record struct PlayerState
     /// <summary>True if that hold, or the last one if there is none, began on a floor laid (decision 0109).</summary>
     public bool HeldFloor { get; init; }
 
+    /// <summary>True if the last of what was in the hand as that hold began is used up: the rest of it does nothing (decision 0159).</summary>
+    public bool HeldSpent { get; init; }
+
     /// <summary>How many hearts they have been given for good beside those they began with, and for how long the set they wear has been mending them (decision 0138).</summary>
     public int Hearts { get; init; }
     public double Mending { get; init; }

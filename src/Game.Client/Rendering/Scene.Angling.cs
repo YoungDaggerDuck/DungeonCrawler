@@ -107,7 +107,7 @@ public sealed partial class Scene
     {
         AngleAct.Swings => FigurePose.Blow + Math.Clamp((int)(SwingAt(st) * FigureArt.Blows), 0, FigureArt.Blows - 1),
         AngleAct.Fights => pulls ? FigurePose.Draw : FigurePose.Out,
-        AngleAct.Lands => st.Fish == Fishes.Grandfather ? st.For < 0.95 ? FigurePose.Draw : FigurePose.Out : FigurePose.Bear,
+        AngleAct.Lands => st.Fish == Fishes.Grandfather ? st.For < 0.95 ? FigurePose.Draw : FigurePose.Out : st.For > Angling.Lands + 0.1 ? FigurePose.Out : FigurePose.Bear,
         _ => FigurePose.Out,
     };
 
@@ -345,6 +345,9 @@ public sealed partial class Scene
                 return;
             case AngleAct.Lands when st.Fish == Fishes.Grandfather:
                 Meets(st, t, clock);
+                return;
+            case AngleAct.Lands when session.Errands.Again(st):
+                MeetsHer(st, t, clock);
                 return;
             case AngleAct.Lands:
             {

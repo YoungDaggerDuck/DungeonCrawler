@@ -100,8 +100,8 @@ public sealed partial class Herbal(GameSession session)
             if (!f.Stands) Settles(f, Asked(f.Kind.Is));
     }
 
-    // Where an errand says that a flower grows, in tiles; nowhere if none asks for it.
-    (int X, int Y, int Wide, int High) Asked(Flower flower)
+    /// <summary>Where an errand under way says that a flower grows, in tiles; nowhere if none asks for it.</summary>
+    public (int X, int Y, int Wide, int High) Asked(Flower flower)
     {
         foreach (ErrandState line in s.Errands.Each)
             if (line is { Taken: true, Now: { } now })
@@ -122,7 +122,8 @@ public sealed partial class Herbal(GameSession session)
                 case Flower.Shybell when f.Open > 0.9: look.Offer(WildThing.Flower, which, f.X, f.Y, 22, 34, PickReach); break;
                 case Flower.Nightlamp: look.Offer(WildThing.Flower, which, f.X, f.Y, 22, 28, PickReach); break;
                 case Flower.Emberwort when f.Act != FlowerAct.Wakes: look.Offer(WildThing.Flower, which, f.X, f.Y, 22, 26, PickReach); break;
-                case Flower.Skypad: look.Offer(WildThing.Flower, which, f.X, f.Y, 26, 24, 5 * TS); break;
+                // (Not to a rod: a click on it with one in hand is a throw.)
+                case Flower.Skypad when s.Player.Held.IsEmpty || Items.Of(s.Player.Held.Item).Rod == 0: look.Offer(WildThing.Flower, which, f.X, f.Y, 26, 24, 5 * TS); break;
                 case Flower.QueensPetal when f.Act == FlowerAct.Ripe && f.For > 0.9: look.Offer(WildThing.Flower, which, f.X, f.Y, 22, 22, PickReach); break;
                 case Flower.CrabThrift when f.Act == FlowerAct.Rests && Before(f): look.Offer(WildThing.Flower, which, f.X, f.Y, 24, 30, PickReach + 3); break;
                 case Flower.EchoLily when f.Act is FlowerAct.Rests or FlowerAct.Listens or FlowerAct.Ripe:

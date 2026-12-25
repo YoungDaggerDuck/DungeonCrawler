@@ -20,7 +20,7 @@ namespace Game.Audio;
 public static partial class SoundLibrary
 {
     /// <summary>Every sound, as recipes.</summary>
-    public static IEnumerable<SoundDef> Defs() => [.. Interface(), .. Ground(), .. Fight(), .. Places(), .. Temple(), .. Wands(), .. Starwell(), .. Keepers(), .. Grove(), .. Tavern(), .. Fishing(), .. Friends(), .. Dares(), .. Kings()];
+    public static IEnumerable<SoundDef> Defs() => [.. Interface(), .. Ground(), .. Fight(), .. Places(), .. Temple(), .. Wands(), .. Starwell(), .. Keepers(), .. Grove(), .. Tavern(), .. Fishing(), .. Flowery(), .. Friends(), .. Dares(), .. Kings()];
 
     /// <summary>Every sound made into its takes: the game does it once, as it starts.</summary>
     public static SoundBank Make() => new(Defs());

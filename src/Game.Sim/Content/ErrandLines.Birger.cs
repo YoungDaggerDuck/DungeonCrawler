@@ -158,19 +158,19 @@ public static partial class ErrandLines
         },
         new("ten-kinds", ErrandKind.Deed, "kinds", 10, "Meet ten kinds")
         {
-            Hail = "Holger has bought a glass box. From Mikkel. He thinks that it is for bread.", Opens = "What is it for?",
+            Hail = "Have you ever kept a fish? Alive, I mean.", Opens = "Where would one?",
             Tells =
             [
-                "It is as long as a bench and it holds water. I have tried. Holger was not pleased about the floor.",
-                "Ten kinds in that book of yours, and I will talk him round. That earns one a box.",
+                "I had a bowl by my bed once. A cloudlet lived in it. We said good night to each other for six years.",
+                "Meet ten kinds. Then you know what sort of company you like, and I have a bowl for it.",
             ],
             Agreed = "*Every one of them counts. The small ones too. They the most.",
             Asks = "How many so far?",
             Reminds = "Ten kinds of fish in the book. Every water has its own, and the night has others than the day.",
             Hands = "Ten kinds",
-            Thanks = ["*Ten! Holger! Take the bread out of the box!", "There. Is that not better than bread? Whatever you catch from now on may come and live here.", "And a small one for you, to take home. One fish to a bowl. They talk too much otherwise."],
-            Picture = "cloudlet", Coins = 20, Gives = [("fish-bowl", 1)],
-            Written = "There is a box of water in the hall, and everybody sits round it.",
+            Thanks = ["*Ten! My father had nine at your age. He said ten.", "Here. Two bowls. Water, a stone, a bit of green, and a friend. More one does not need.", "One fish to a bowl, mind. They talk too much otherwise. If you want more of them, ask Mikkel."],
+            Picture = "cloudlet", Coins = 20, Gives = [("fish-bowl", 2)],
+            Written = "Ten kinds, and a bowl by the bed.",
         },
         new("other-angler", ErrandKind.Deed, "fish:other-angler", 1, "Who fishes back?")
         {
@@ -335,6 +335,7 @@ public static partial class ErrandLines
             Thanks = ["*She was exactly as I remembered."],
             Leads = [new("pond")], Picture = "black-moon", Waits = true, Gives = [("birgers-rod", 1)],
             Waited = ["Sit. The water is good tonight. It is always good. But tonight it knows something.", "I was nineteen. I had more hair, and less patience.", "Throw it out where it is darkest. She never liked company.", "Fifty-one years. One more hour is nothing."],
+            Lingers = ["Did you see her go? Straight down. She never looked back. Good.", "Go on home. I will sit here a little.", "It is a good rod. It never caught her either."],
             Written = "She was exactly as he remembered. We let her go.",
         },
     ]);

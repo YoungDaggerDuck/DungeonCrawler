@@ -7,4 +7,5 @@ namespace Game.Content;
 /// <param name="Title">What the book calls it.</param>
 /// <param name="Hint">What stands on its empty page, in Agnete's hand.</param>
 /// <param name="Says">What stands beside it once it is pressed there.</param>
-public sealed record FlowerKind(Flower Is, string Name, string Title, string Hint, string Says);
+/// <param name="Home">What is said of one in a pot, to set down where one lives.</param>
+public sealed record FlowerKind(Flower Is, string Name, string Title, string Hint, string Says, string Home);

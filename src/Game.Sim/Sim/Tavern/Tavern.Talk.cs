@@ -139,7 +139,7 @@ public sealed partial class Tavern
                 break;
         }
         if (Friends.Of(you.With) != null) choices.Add(new(TavernAnswer.Hire, "Come along with me"));
-        if (Trades(you.With)) choices.Add(new(TavernAnswer.Trade, "What do you have?"));
+        if (Deals(you.With)) choices.Add(new(TavernAnswer.Trade, "What do you have?"));
         if (Plays(st, you.With)) choices.Add(new(TavernAnswer.Play, "A game of dice"));
         choices.Add(new(TavernAnswer.Bye, "Goodbye"));
         // There is room for so many, and what they tell of themselves can wait.

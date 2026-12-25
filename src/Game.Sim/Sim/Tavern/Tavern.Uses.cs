@@ -61,8 +61,9 @@ public sealed partial class Tavern
         {
             if (g.Who == Folk.Stranger && !HeTalks(st) || g.Hide >= 0 || g.Going && g.Y > (AmberhollowPlan.High - 4) * TS || TavernTalk.With(g.Who) == null) continue;
             TavernSpotKind at = g.There && g.Spot >= 0 ? spots[g.Spot].Kind : TavernSpotKind.Road;
-            if (at is TavernSpotKind.Bed or TavernSpotKind.Tub) continue;
-            double reach = sits ? TableReach : at is TavernSpotKind.Tap or TavernSpotKind.Stall or TavernSpotKind.Alone ? CounterReach : TalkReach;
+            // Not who is asleep. Whoever sits in a tub has all the time in the world, and may have something to ask.
+            if (at == TavernSpotKind.Bed) continue;
+            double reach = sits ? TableReach : at is TavernSpotKind.Tap or TavernSpotKind.Stall or TavernSpotKind.Alone or TavernSpotKind.Tub ? CounterReach : TalkReach;
             look.Offer(TavernThing.Person, (int)g.Who, ox + g.X, oy + g.Y, 18, 34, reach);
         }
         // Whoever walks with the player, once the two of them stand still, or the pointer is on them.

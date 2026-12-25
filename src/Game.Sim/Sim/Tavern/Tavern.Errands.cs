@@ -64,6 +64,10 @@ public sealed partial class Tavern
                 break;
             case TavernAnswer.About when line.Now is { } now:
                 you.Says = now.Reminds;
+                // What was only lent, and has been lost, is lent once more.
+                if (now.TakesBack)
+                    foreach ((string item, int count) in now.Lends)
+                        if (!s.Errands.Anywhere(Items.Named(item)!.Id)) you.Gives.Add((Items.Named(item)!.Id, count));
                 break;
             case TavernAnswer.Hand when s.Errands.HandOver(line) is { } done:
                 Gives(done.Gives);

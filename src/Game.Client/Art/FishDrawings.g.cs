@@ -454,7 +454,7 @@ static class FishDrawings
         _ => "4ztz9vbKlXtam2clx1e4OUZ0BWnsrdX5cznm2VqbOSfW+DSVmMRF5C2boK/lIMggykANwAgHTBABZiYIYGRkhiphYWEFUWzs7GxQAQjFwcHJyQ5iMMEFODjBaiAaGBg4YQIwwAkE7OxIQlxcnGDADRNg50QTALKB5nJw8cAFOMB8uAIGXjQ+UISLi5ePgToAAA=="u8,
     };
 
-    /// <summary>Each as it swims in a bowl or in the glass box on the bar: eleven pixels each way; and last Grandfather, who swims in neither, as large as a slot of the bag, for the book.</summary>
+    /// <summary>Each as it swims in a bowl: eleven pixels each way; and last Grandfather, who swims in none, as large as a slot of the bag, for the book.</summary>
     internal static ReadOnlySpan<byte> Tiny(int k) => k switch
     {
         0 => "E31xrO/uvuYj85KeX5lz40TLvC6vC0uy5CQ0bp6cvWFu2qkddXuWJdXkWK1rCiiIMK+Otvr25kpXXkx5YkBrUWhbnB03AzcDHsDIxAxjsrCysgEpdmYGViCLgwPI5OTi5uFhY+NlYODjZxAQZBISFgErFQVCYgAA"u8,
@@ -499,14 +499,10 @@ static class FishDrawings
         _ => "k5uyIy9nWlRFXdq0TcX5E2JXHikpbUk+cGhZy7KoZ88u7bswJSopYNa8pv///8tJaDh42G1Y1V9RnjRlStWvFxt8Sn3MgxwubJuxaWFbUVfC1J6SKQ3ZXXkxGyZVmYQ5CDAIMBALGJlAJDOCz8KKIs/GzsHJCVXAyMLGxMTFwcQE4gMJbg4QYAYCBh4GJiCTFwSY+fiZgfYzCQoJA2V4mZlF+Jl5eBhExRjExSUkhCWZhYSEpKRB5omysrIyscrIyvLyQCwTFZVjgDiHGcURPAw8CA4zMzH+AgA="u8,
     };
 
-    /// <summary>What fish swim in, whole and then what of it lies before them: a bowl; the glass box on the bar with water in it; and with bread.</summary>
+    /// <summary>What a fish swims in, whole and then what of it lies before it: a bowl.</summary>
     internal static ReadOnlySpan<byte> Glass(int k) => k switch
     {
         0 => "4/vx979W3aInX345LTmw5PSDE08+zHv0LOfYtTnXOk6821CwI+fSlppNk+JeXFogxCDEQCxgZGQCA0ZGNAGEEDMzCxQwM8NEIGLMzKysUAE2OAALsbNzIAEmJqAIBwoAibDAAdg+kAgnsgBEDReSAESEkxMhABQBCrBwIwSAIgwgPg+IzQsVAArx8PABES8vHy8T1KssLBABJibsYQMA"u8,
-        1 => "Y37y5dePv/+//f0vxCDEQFvAyMgEBoyMJGhixsKCizDjUU6MkbQAAA=="u8,
-        2 => "ldK/S8NAFAfwNJc0lx9N3p128h8QKc4OnRzEP0FEnB2KiKOoODqKdHAQKeIqSCniojiJc4X+AQ7FSfwDBH13l98pafINuRzvfe5lSNp/P1e/Hzvrd6/T+27vbXLzOX0+6VxPzg+eeu/fD/2LwePw5XD/bOX0drO//TUeDC93x6Pj0dHWXndtY3m1oy1pWqNyNF0nFWMYum42TUwzvc4sCFvSzhTk3PJxccEwGjViWc2KsTDqFUnMMPlaZJOOmSR3OrI0bJm5pGtpOy/K0vmUKoufL2vVJ81ZQkJrY8fJyKzGaYmlxHFyMsFEidDiYKf4Y7kexiWqT1KWFqjntVp4RzS2dCaVo3G1Y+tLnHE+1tREVz4CUZLW94HZaQgMfF9ZdSTAGggLHDgPbBpJBozj7XkcpAXALmdcWHywgNkccByIlYuKvIATkJsgtCxu8eI2dVJZXsqjrWUt1MhijbRr5B8="u8,
-        3 => "4/hzOebZWpu9tTpdQRoFO3LmXOs48W7Dh9//dRikGUYBBDAyEauSmYV0tRxAiAdwIKklRilULQGlqG7gIN69HDQLB+LVshGhkp10tWxEqGVnI8FcmFpWItSywtQSYTArG+nm0iIuBkPeBAA="u8,
-        4 => "zZAvTwNBEMWvR2+7s51ZWg1BIxqCQCCqUQhkBR+A8AkaEvgUCCQCQUhwWBLkJUgMsqJBVxAUpMzsn7tt1Z0g4eXEm3u/3M284XJx8/12evVQfjyO715nz5ejcr74LKez2+Of+f3y6/1lun99snN+sP10MTkbHx7t7o2yrSzrNFaW5xsN1e3medFQf8d2WkipXkMp9e9YrTUABGv6fRlXWK4jokZzrJHfgNHOG0BJpLPAehpcDMYwzN7IPwxQQGuWaYkNxxqQCuFEiNgLQMLyt0KIyHjlbbHOylXoQyTLq1D0cl/K8s/laGKAyArKg7X8WBdoqFje1B9tUKy7ijfnVeoAPQu6OhqcF8szpQFVLIQCEKEugNIgsAh1A5hYmwaBFRhDXFC0ZAuMzXBgYw+uIOIK1rwf0A9Vv1YUSk99Mii12UKDFhq20C8="u8,
-        _ => "Y/1zOebZWpu9tTpdQRoffv/XYZBmGAUQwMhErEpmFtLVsgIhHsCKpJYYpVC1BJSiuoGVePey0iwcRtUONbWDIW8CAA=="u8,
+        _ => "Y37y5dePv/+//f0vxCDEQFvAyMgEBoyMJGhixsKCizDjUU6MkbQAAA=="u8,
     };
 }

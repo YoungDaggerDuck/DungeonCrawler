@@ -49,6 +49,9 @@ public sealed record Errand(string Name, ErrandKind Kind, string What, int Count
     /// <summary>What they say out there to whoever speaks to them.</summary>
     public string[] Waited { get; init; } = [];
 
+    /// <summary>And what they say there for the rest of that night, once it is done: they do not get up and go at once.</summary>
+    public string[] Lingers { get; init; } = [];
+
     public (string Item, int Count)[] Gives { get; init; } = [];
     public int Coins { get; init; }
 

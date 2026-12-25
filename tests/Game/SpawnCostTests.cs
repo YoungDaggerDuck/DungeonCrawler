@@ -74,14 +74,14 @@ public static class SpawnCostTests
         Check.That(first.Saving.SaveNow().Done, "It is saved.");
         first.Dispose();
 
-        // Just after an opening, no plot is planned: the first beats plan what a structure's line asks.
+        // A world opened again has the plots round the player planned as it opens (Generation.PlanAround): no beat after it has to.
         using OpenedWorld again = SavedGame.Open(storage, "cost", 2, Eager);
         GameSession o = again.Session;
         int plannedAtOpening = o.Generation.Plan!.Plots.Planned;
         (beats, slowest, mean) = Measure(o, 600);
         Console.WriteLine($"  spawning: {beats} beats just after an opening ({plannedAtOpening} plots planned at opening, {o.Generation.Plan.Plots.Planned} after); " +
             $"the slowest beat's tick {slowest:0.00} ms, other ticks {mean:0.000} ms on the mean");
-        Check.That(o.Generation.Plan.Plots.Planned > plannedAtOpening, "The beats after an opening planned the plots a structure's line asked of.");
+        Check.That(plannedAtOpening > 0 && o.Generation.Plan.Plots.Planned == plannedAtOpening, "The plots a structure's line asks of are planned as the world opens, and none in a beat.");
 
         // Which structure a tile is in, asked again of a plot planned, makes nothing.
         Plan p = o.Generation.Plan;

@@ -25,9 +25,11 @@ public static class ErrandTests
         TavernState st = tavern.State!;
         Check.That(h.Until(() => tavern.Find(who) is { There: true }, 60), $"{who} is there, and somewhere.");
         Guest g = tavern.Find(who)!;
-        // Before them, wherever there is room to stand.
+        // Before them, wherever there is room to stand; and if the place is so full that there is none, once those next to them have gone.
+        for (int round = 0; round < 2; round++)
         foreach ((double dx, double dy) in ((double, double)[])[(0, 18), (18, 4), (-18, 4), (0, -14), (24, 14), (-24, 14), (0, 30), (30, 0), (-30, 0)])
         {
+            if (round > 0) st.People.RemoveAll(o => o != g && Math.Abs(o.X - g.X) + Math.Abs(o.Y - g.Y) < 52);
             double x = st.X * TS + g.X + dx, y = st.Y * TS + g.Y + dy;
             if (!h.World.IsOpen((int)Math.Floor(x / TS), (int)Math.Floor(y / TS)) || h.World.GetTile(TileLayer.Object, (int)Math.Floor(x / TS), (int)Math.Floor(y / TS)) != Tiles.None) continue;
             h.Player.StandAt(x, y);
@@ -37,7 +39,7 @@ public static class ErrandTests
             h.Frame();
             return g;
         }
-        throw new InvalidOperationException($"There is nowhere to stand by {who}.");
+        throw new InvalidOperationException($"There is nowhere to stand by {who}, at ({g.X / TS:0.0}, {g.Y / TS:0.0}) of the hollow, spot {g.Spot} ({(g.Spot >= 0 ? AmberhollowPlan.Spots[g.Spot].Group + " " + AmberhollowPlan.Spots[g.Spot].Kind : "none")}), giving {h.Session.Giving.Now?.Item}, holds {tavern.Holds}, line {h.Session.Angling.State?.Act}.");
     }
 
     /// <summary>Says the first thing of a kind that can be said.</summary>

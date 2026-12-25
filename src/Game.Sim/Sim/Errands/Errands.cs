@@ -205,6 +205,7 @@ public sealed partial class Errands
         if (s.TickNo % 20 != 0) return;
         Wait();
         Dawns();
+        Lays();
         int px = Num.FloorToInt(s.Player.Body.X / TS), py = Num.FloorToInt(s.Player.Body.Y / TS);
         foreach (ErrandState line in lines)
             if (line is { Taken: true, Done: 0, Now.Kind: ErrandKind.Visit })
@@ -221,8 +222,8 @@ public sealed partial class Errands
     {
         ErrandState line = this[name];
         (line.Step, line.Taken, line.Done, line.Shown) = (Math.Clamp(step, 0, line.Line.Errands.Length), taken && step < line.Line.Errands.Length, Math.Max(0, done), shown);
-        // One to a lead, however many a save says there were.
-        int leads = line is { Taken: true, Now: { } now } ? now.Leads.Length : 0;
+        // One to a lead, however many a save says there were; and where somebody still sits after the last (Errands.Waits.cs).
+        int leads = line is { Taken: true, Now: { } now } ? now.Leads.Length : line is { Over: true, Done: > 0 } ? Math.Min(1, places.Count()) : 0;
         line.Places = [.. places.Take(leads), .. Enumerable.Repeat(default(ErrandPlace), Math.Max(0, leads - places.Count()))];
     }
 
@@ -235,7 +236,10 @@ public sealed partial class Errands
             if (line is { Step: 0, Taken: false }) continue;
             h = Hashing.Mix(h, ((ulong)(uint)k << 48) | ((ulong)(uint)line.Step << 40) | ((ulong)(uint)line.Done << 1) | (line.Taken ? 1u : 0));
             foreach (ErrandPlace place in line.Places)
+            {
                 h = Hashing.Mix(Hashing.Mix(h, ((ulong)(uint)place.At.X << 32) | (uint)place.At.Y), ((ulong)(uint)place.At.Wide << 32) | ((ulong)(uint)place.At.High << 1) | (place.Met ? 1u : 0));
+                if (place.Spot is { } spot) h = Hashing.Mix(h, ((ulong)(uint)spot.X << 32) | (uint)(spot.Y * 8 + place.Dug));
+            }
         }
         return h;
     }

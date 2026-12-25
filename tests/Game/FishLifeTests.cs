@@ -1,10 +1,11 @@
-// What becomes of a fish that is not eaten (decision 0159): it lives in a bowl that one sets down at home, or in the glass box on the bar of the tavern; one that is rare is held up in light of its own colour; and some nobody holds over a fire. Pictures go to build/shots/fishing/life.
+// What becomes of a fish that is not eaten (decision 0159): it lives in a bowl that one sets down at home; one that is rare is held up in light of its own colour; and some nobody holds over a fire. Pictures go to build/shots/fishing/life.
 
 using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
 using Game.Content;
 using Game.Gen;
+using Game.Rendering;
 using Game.Sim;
 using Game.Ui;
 using Game.Worlds;
@@ -25,6 +26,38 @@ public static class FishLifeTests
         "#..@.....#",
         "#........#",
         "##########"));
+
+    [Test]
+    public static void TheLastOneSetDownStaysWhereItIsWhileTheButtonIsHeld()
+    {
+        // (A bare hand digs up a bowl at a blow: a click held a little too long picked it up again.)
+        var play = new Play(new TextMap("########", "#......#", "#.@....#", "#......#", "########"));
+        play.Player.Bag.Put(0, new ItemStack(Items.FishBowl, 1));
+        play.Hold(Items.FishBowl).PointAt(4, 2).Use().Step(1.5);
+        Check.Equal(Tiles.FishBowl, play.World.GetTile(TileLayer.Object, 4, 2), "The bowl stands where it was set down.");
+        Check.That(play.Player.Held.IsEmpty, "And the hand is empty.");
+        play.Use(false).Step(0.1).Use().Step(0.6);
+        Check.Equal(Tiles.None, play.World.GetTile(TileLayer.Object, 4, 2), "Struck anew, a bare hand takes it up again.");
+    }
+
+    [Test]
+    public static void ItIsSeenInItsBowlWhereverThatStands()
+    {
+        // (Once it was seen only near the middle of the world.)
+        var h = new Hands(NewGame.Start(1));
+        h.Say("/go meadow").For(0.5);
+        var scene = new Scene(new ArtLibrary());
+        (int x, int y) = ((int)Math.Floor(h.Player.Body.X / TS) + 2, (int)Math.Floor(h.Player.Body.Y / TS));
+        int Fish()
+        {
+            scene.Build(h.Session, 1);
+            return scene.Movers.Count(static m => m.Id >= 3_200_000 && m.Id < 3_300_000);
+        }
+        h.World.SetTile(TileLayer.Object, x, y, Tiles.FishBowl);
+        int empty = Fish();
+        h.World.SetTile(TileLayer.Object, x, y, Tiles.FishBowl, (byte)(Fishes.IndexOf("cloudlet") + 1));
+        Check.Equal(empty + 1, Fish(), "One more thing is seen there: the fish.");
+    }
 
     [Test]
     public static void AFishLivesInABowl()
@@ -114,42 +147,40 @@ public static class FishLifeTests
     }
 
     [GpuTest]
-    public static void BowlsStandAtHomeAndTheBoxOnTheBar(Renderer2D renderer)
+    public static void BowlsStandAtHome(Renderer2D renderer)
     {
         var art = new ArtLibrary();
         var h = new Hands(NewGame.Start(1), art);
-        using (var window = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "fishing", "life")))
+        using var window = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "fishing", "life"));
+        h.For(0.5);
+        int px = (int)Math.Floor(h.Player.Body.X / TS), py = (int)Math.Floor(h.Player.Body.Y / TS), k = 0;
+        string[] fish = ["sunscale", "pond-dragon", "", "moon-ray", "pinchling", "lantern-jelly", "parrotfin"];
+        for (int i = 0; i < fish.Length; i++)
         {
-            h.For(0.5);
-            int px = (int)Math.Floor(h.Player.Body.X / TS), py = (int)Math.Floor(h.Player.Body.Y / TS), k = 0;
-            string[] fish = ["sunscale", "pond-dragon", "", "moon-ray", "pinchling", "lantern-jelly", "parrotfin"];
-            for (int i = 0; i < fish.Length; i++)
-            {
-                (int bx, int by) = (px - 3 + i, py - 2);
-                if (!h.World.IsOpen(bx, by)) continue;
-                h.World.SetTile(TileLayer.Object, bx, by, Tiles.FishBowl, fish[i].Length > 0 ? (byte)(Fishes.IndexOf(fish[i]) + 1) : (byte)0);
-                k++;
-            }
-            Check.That(k > 3, "There is room for some.");
-            h.PointAtScreen(1180, 90).For(1.5);
-            window.Save("05-bowls");
+            (int bx, int by) = (px - 3 + i, py - 2);
+            if (!h.World.IsOpen(bx, by)) continue;
+            h.World.SetTile(TileLayer.Object, bx, by, Tiles.FishBowl, fish[i].Length > 0 ? (byte)(Fishes.IndexOf(fish[i]) + 1) : (byte)0);
+            k++;
         }
+        Check.That(k > 3, "There is room for some.");
+        h.PointAtScreen(1180, 90).For(1.5);
+        window.Save("05-bowls");
+        // With a fish in the hand and a bowl before them, there is the key over it.
+        h.Player.Bag.Add(Item("mudwink"), 1);
+        h.Hold(Item("mudwink")).For(0.3);
+        h.Player.StandAt((px - 0.5) * TS, (py - 0.6) * TS);
+        h.For(0.3);
+        Check.Equal(WildThing.Bowl, h.Session.Wild.Chosen.Thing, "A bowl is what E would use.");
+        window.Save("06-a-fish-for-a-bowl");
+    }
 
-        (h, TavernState st) = TavernYouTests.Evening(new Hands(NewGame.Start(1), art), 18.2, 4);
-        using var hall = new WindowShots(renderer, art, h, Repo.PathOf("build", "shots", "fishing", "life"));
-        ErrandState birger = h.Session.Errands["birger"];
-        h.Player.StandAt((st.X + 25.5) * TS, (st.Y + 11.2) * TS);
-        h.For(2);
-        hall.Save("06-the-bar-before");
-        birger.Step = Array.FindIndex(birger.Line.Errands, static e => e.Name == "ten-kinds");
-        h.For(0.3);
-        hall.Save("07-a-box-for-bread");
-        foreach (string name in (string[])["mudwink", "reed-perch", "sunscale", "parrotfin", "pinchling", "lantern-jelly", "black-moon", "bumblefish", "pond-dragon", "dusk-eel"]) h.Session.Angling.Resume(Fishes.Named(name)!, 2, 20);
-        birger.Step++;
-        h.For(0.3);
-        hall.Save("08-a-box-of-water");
-        h.For(1.6);
-        hall.Save("09-and-a-little-later");
-        Check.Equal("Berit's fish soup", TavernDish.Of(TavernServed.Stew, h.Session.Tavern.Soup)!.Title, "And there is fish in the soup.");
+    [Test]
+    public static void ThereIsFishInTheSoup()
+    {
+        GameSession session = NewGame.Start(1);
+        ErrandState birger = session.Errands["birger"];
+        Check.Equal("Berit's stew", TavernDish.Of(TavernServed.Stew, session.Tavern.Soup)!.Title, "It is a stew to begin with.");
+        birger.Step = Array.FindIndex(birger.Line.Errands, static e => e.Name == "soup") + 1;
+        Check.Equal("Berit's fish soup", TavernDish.Of(TavernServed.Stew, session.Tavern.Soup)!.Title, "Once there is perch in it, it is a soup.");
     }
 }

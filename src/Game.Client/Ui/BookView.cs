@@ -22,14 +22,14 @@ public sealed partial class BookView(ArtLibrary art)
     readonly Dictionary<int, string> lengths = [];
 
     /// <summary>The tabs: those behind first, before the sheet is drawn over their feet, and then the one that is open.</summary>
-    public void Tabs(IPainter painter, Lettering lettering, Layout layout, BookPage page, (int X, int Y)? pointer, bool before)
+    public void Tabs(IPainter painter, Lettering lettering, Layout layout, BookPage page, (int X, int Y)? pointer, bool before, bool flowers)
     {
         int s = layout.Scale;
         if (before) painter.FillRect(0, 0, layout.Width, layout.Height, veil);
         for (int k = 0; k < layout.BookTabs.Length; k++)
         {
             bool open = k == (int)page;
-            if (!Interface.Pages(k) || open == before) continue;
+            if (k == (int)BookPage.Flowers && !flowers || open == before) continue;
             Rect at = layout.BookTabs[k];
             bool over = pointer is var (mx, my) && at.Contains(mx, my);
             Rgba face = open ? MapInks.Paper : over ? MapInks.PaperDark : MapInks.PaperStain;
@@ -48,6 +48,7 @@ public sealed partial class BookView(ArtLibrary art)
         painter.FillRect(sheet.X + 4 * s, sheet.Y + 5 * s, sheet.W - 5 * s, sheet.H - 4 * s, shade);
         painter.DrawImage(paper, sheet.X, sheet.Y, paper.Width * s, paper.Height * s);
         if (page == BookPage.Errands) Errands(painter, lettering, layout, session, looked, pointer, clock);
+        else if (page == BookPage.Flowers) FlowerPages(painter, lettering, layout, session, looked);
         else Fish(painter, lettering, layout, session, looked);
         string hint = pointer == null ? PadHint : page == BookPage.Errands ? Hint : FishHint;
         if (lettering.Measure(hint, s) < layout.Width - 4 * s) lettering.Write(painter, hint, Snap((layout.Width - lettering.Measure(hint, s)) / 2, s), layout.MapHint.Y + (Layout.Line - 1) * s, s, InterfaceArt.Dim);
@@ -79,7 +80,8 @@ public sealed partial class BookView(ArtLibrary art)
                 continue;
             }
             // How far it has come: a ring to each of its errands, filled when it is done.
-            for (int n = 0; n < line.Line.Errands.Length; n++) Ring(painter, x + 9 * n * s, at.Y + 16 * s, n < line.Step ? 2 : n == line.Step && line.Taken ? 1 : 0, s);
+            int all = line.Line.Errands.Length, across = all > 12 ? 10 : 12;
+            for (int n = 0; n < all; n++) Ring(painter, x + 8 * (n % across) * s, at.Y + (all > 12 ? 15 + 7 * (n / across) : 17) * s, n < line.Step ? 2 : n == line.Step && line.Taken ? 1 : 0, s);
         }
         if (looked >= 0 && looked < lines.Count) Detail(painter, lettering, layout, session, lines[looked], pointer, s);
     }
@@ -99,7 +101,12 @@ public sealed partial class BookView(ArtLibrary art)
         painter.FillRect(at.X, y + 2 * s, lettering.Measure(line.Line.Title, s) + 3 * s, s, MapInks.InkFaint);
         y += 5 * s;
         var inner = new Rect(at.X + 11 * s, at.Y, at.W - 11 * s, at.H);
-        for (int n = 0; n < line.Step; n++)
+        // As much of what is done as there is room for over what is under way: the last of it.
+        double room = at.H - (line.Taken ? 74 : 26) * s;
+        int from = line.Step;
+        while (from > 0 && (room -= (lettering.Wrap(line.Line.Errands[from - 1].Written, inner.W, s).Count * Layout.Line + 2) * s) > (from > 1 ? Layout.Line * s : 0)) from--;
+        if (from > 0) Ink(painter, lettering, "…", inner.X, y += Layout.Line * s, s, MapInks.InkFaint);
+        for (int n = from; n < line.Step; n++)
         {
             TalkView.Icon(painter, art, TalkIcon.Tick, at.X, y + 1 * s, s);
             Wrapped(painter, lettering, line.Line.Errands[n].Written, inner, ref y, s, MapInks.InkLight);

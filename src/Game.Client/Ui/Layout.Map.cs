@@ -30,6 +30,10 @@ public sealed partial class Layout
     public Rect FishDetail { get; private set; }
     public Rect[] TackleCells { get; } = new Rect[7];
 
+    /// <summary>The page of the flowers: a leaf of the green book to each, two rows of four; what is known of the one looked at stands where a fish's does.</summary>
+    public Rect[] FlowerCells { get; } = new Rect[Flowers.All.Length];
+    public const int FlowerColumns = 4;
+
     void PlaceMap()
     {
         MapWide = Math.Clamp(gridW - 2 * MapRound, 40, MapWidest);
@@ -49,6 +53,8 @@ public sealed partial class Layout
         int rows = (FishCells.Length + FishColumns - 1) / FishColumns, wide = Math.Clamp((MapWide - 2 * BookIn - aside - 14) / FishColumns, 16, 48), cell = Math.Clamp((high - foot - 5) / rows, 18, 48);
         for (int k = 0; k < FishCells.Length; k++) FishCells[k] = At(x + BookIn + k % FishColumns * wide, top + k / FishColumns * cell, wide, cell);
         FishDetail = At(x + MapWide - BookIn - aside, top, aside, high);
+        int leafWide = (MapWide - 2 * BookIn - aside - 12) / FlowerColumns, leafHigh = high / 2;
+        for (int k = 0; k < FlowerCells.Length; k++) FlowerCells[k] = At(x + BookIn + k % FlowerColumns * leafWide, top + k / FlowerColumns * leafHigh, leafWide, leafHigh);
         for (int k = 0; k < TackleCells.Length; k++) TackleCells[k] = At(x + BookIn + 50 + k * 22, top + high - foot, 22, foot);
     }
 }
