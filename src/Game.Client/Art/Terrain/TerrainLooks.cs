@@ -193,6 +193,10 @@ public static class TerrainLooks
         [Tiles.GroveBridge] = GroveFloor("#8a5a3a", "#a87848", "#c49a5e", "#d8b478"),
         [Tiles.GroveStep] = GroveFloor("#6c667a", "#8f889a", "#b2abb6", "#d3ccd0"),
         [Tiles.GroveRoom] = GroveFloor("#7a4c3a", "#96624a", "#b27c58", "#c8946a"),
+        // Amberhollow's (decision 0140, tools/mockups/tavern.py): the meadow's own grass as it is in autumn, its earth, and what lies under the floors of the house.
+        [Tiles.TavernGrass] = AmberGrass(),
+        [Tiles.TavernEarth] = AmberEarth(),
+        [Tiles.TavernRoom] = GroveFloor("#3f2a28", "#5a3a30", "#775038", "#926847"),
         [Tiles.SteppingStone] = new GroundLook
         {
             Tones = [Rgba.Hex("#6c667a"), Rgba.Hex("#8f889a"), Rgba.Hex("#b2abb6"), Rgba.Hex("#d3ccd0")],
@@ -381,6 +385,22 @@ public static class TerrainLooks
         static Rgba Fresher(Rgba c) => new((byte)Math.Min(255, c.R * 261 >> 8), (byte)Math.Min(255, c.G * 258 >> 8), (byte)Math.Min(255, c.B * 264 >> 8));
         return grass with { Tones = [.. grass.Tones.Select(Fresher)], Edge = Fresher(grass.Edge), Shadow = Fresher(grass.Shadow), Tile = grass.Tile! with { Ramp = [.. grass.Tile!.Ramp.Select(Fresher)], DetailsOneIn = 60 } };
     }
+
+    // The grass of Amberhollow: the meadow's, warm and a little brown (the mock-up's: 1.12, 0.90, 0.82 of it).
+    static GroundLook AmberGrass()
+    {
+        GroundLook grass = Grass([], 0);
+        return grass with { Tones = [.. grass.Tones.Select(Amber)], Edge = Amber(grass.Edge), Shadow = Amber(grass.Shadow), DeepShadow = Amber(grass.DeepShadow), Tile = grass.Tile! with { Ramp = [.. grass.Tile!.Ramp.Select(Amber)], DetailsOneIn = 60 } };
+    }
+
+    static GroundLook AmberEarth()
+    {
+        GroundLook earth = MeadowEarth();
+        static Rgba Warmer(Rgba c) => new((byte)Math.Min(255, c.R * 263 >> 8), (byte)(c.G * 246 >> 8), (byte)(c.B * 236 >> 8));
+        return earth with { Tones = [.. earth.Tones.Select(Warmer)], Edge = Warmer(earth.Edge), Shadow = Warmer(earth.Shadow), Tile = earth.Tile == null ? null : earth.Tile with { Ramp = [.. earth.Tile.Ramp.Select(Warmer)] } };
+    }
+
+    static Rgba Amber(Rgba c) => new((byte)Math.Min(255, c.R * 287 >> 8), (byte)(c.G * 230 >> 8), (byte)(c.B * 210 >> 8));
 
     // The brook and the pond of the Blushgrove (decision 0137, tools/mockups/blushgrove.py): shallow and green over sand; its fish are koi (OpenWater.Koi.cs).
     static LivingLook KoiLiving() => new()
@@ -591,6 +611,7 @@ public static class TerrainLooks
         wallById[Tiles.CastleWall] = BuiltOf(new BuiltLook { Stone = Palette.Castle, Face = BuiltTextures.CastleFace });
         wallById[Tiles.TimberWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         // The Blushgrove's house (decision 0137) is a picture to a wall (TerrainPainter.Patches.cs); it is lit as every wall that is built.
+        wallById[Tiles.TavernWall1] = wallById[Tiles.TavernWall2] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         wallById[Tiles.GroveWall] = BuiltOf(new BuiltLook { Stone = Palette.Rubblestone, Timber = Palette.Beam, Face = BuiltTextures.TimberFace });
         foreach (var (kind, look) in floors) floorById[kind] = look;
         for (int i = 0; i < textureById.Length; i++) textureById[i] = materialById[i];

@@ -139,12 +139,21 @@ public sealed class Playing
     /// <summary>
     /// Plays the song of the biome the place's name has settled on (decision 0060), each frame after the interface; a
     /// song already playing goes on. While the waking stone is awake it is the fight's, and as it is freed there is none, for its own bells
-    /// (decision 0122). It makes nothing new (InterfaceCostTests).
+    /// (decision 0122); while the Stranger is up it is his (decision 0149). It makes nothing new (InterfaceCostTests).
     /// </summary>
-    public void FollowSong() => Sound?.PlaySong(Session.Waking.State is { Act: not StoneAct.Stirs } fight ? fight.Mask > 0 ? Music.Waking : Music.None : SongOf(Interface.Place.Biome));
+    public void FollowSong() => Sound?.PlaySong(
+        Session.Waking.State is { Act: not StoneAct.Stirs } fight ? fight.Mask > 0 ? Music.Waking : Music.None
+        // The Stranger: not a note while he only looks at whoever sat down, nor when it is over, or seems so, until he is on his chair again; and another once he is what he is.
+        : Session.Dare.State is { } dare ? dare.Act is DareAct.Stares or DareAct.Yields or DareAct.Leaves or DareAct.Falters || dare.Act == DareAct.Crowns && !Dare.IsCrowned(dare) ? Music.None : Dare.IsCrowned(dare) ? Music.King : Music.Dare
+        : SongOf(Interface.Place.Biome));
 
     // The song of a biome by its place in the tables, or the cave's for none.
-    string SongOf(int biome) => Music.For(biome < 0 ? null : Session.Rules.Biomes[biome].Kind);
+    string SongOf(int biome)
+    {
+        string song = Music.For(biome < 0 ? null : Session.Rules.Biomes[biome].Kind);
+        // At the tavern it is Ebbe's while he plays.
+        return song == Music.Tavern && Session.Tavern is { Near: true, State.Plays: true } ? Music.Reel : song;
+    }
 
     /// <summary>What the player is told on pausing a world that is never saved (one of --seed).</summary>
     public const string NotKept = "This world is not kept: it was begun with --seed.";
@@ -210,8 +219,12 @@ public sealed class Playing
     /// </summary>
     public void Compose(int width, int height, double frameSeconds)
     {
+        // How far the window reaches from the player: half of it, and as far as the camera is off them (it lags, looks on at something, or makes room for a window), and a tile and a half for how much that changes in a frame.
+        int scale = Camera.ScaleFor(width, height, Camera.ZoomSteps);
+        Scene.Shows(width / (2.0 * scale) + Math.Abs(Camera.X - Scene.PlayerX) + Math.Abs(Camera.LeadX) / scale + 24, height / (2.0 * scale) + Math.Abs(Camera.Y - Scene.PlayerY) + Math.Abs(Camera.LeadY) / scale + 24);
         // While a window is open, nothing is aimed at in the world, so the target is not marked.
         Scene.Build(Session, Ticker.Between, showTarget: Interface.Open == Open.None);
+        foreach ((string name, double x, double y, double loudness, double rate) in CollectionsMarshal.AsSpan(Scene.Said)) Sound?.At(name, x, y, loudness, rate);
         // The birds by the game's clock between its ticks, so they stop while it is paused (decision 0101).
         Birds.Frame(Session.World, Session.Clock + Ticker.Between * GameSession.Tick, Scene.PlayerX, Scene.PlayerY + Session.Player.Body.HalfH);
         Birds.AddTo(Scene.Movers);
@@ -241,6 +254,8 @@ public sealed class Playing
             Camera.SnapLead(leadX, leadY);
             View = Camera.Frame(width, height);
         }
+        // What is said is moved in from the edges and out from under the hearts, and out from under the panel of whoever walks with the player.
+        Scene.HoldWords(View, layout.Corner);
     }
 
     /// <summary>

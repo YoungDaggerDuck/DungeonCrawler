@@ -2,6 +2,7 @@
 // mouse and a gamepad into the player's intents, which are all the simulation reads (Game.Sim's PlayerInput).
 //
 //   walk        W A S D or the arrow keys; the left stick
+//   dash        the same way twice, quickly (TwoSteps.cs), for whoever wears what lets them (decision 0149)
 //   aim         the pointer; or the right stick, which aims from the player out to their reach
 //   use         the left mouse button; the right trigger
 //   second use  the right mouse button
@@ -32,6 +33,7 @@ public sealed class Controls
 {
     static readonly Keys[] SlotKeys = [Keys.D1, Keys.D2, Keys.D3, Keys.D4, Keys.D5, Keys.D6, Keys.D7, Keys.D8, Keys.D9, Keys.D0];
 
+    readonly TwoSteps twoSteps = new();
     bool stickAims;
     double stickX, stickY = 1;
 
@@ -54,6 +56,7 @@ public sealed class Controls
         (double sx, double sy) = (taken & Taken.Sticks) != 0 ? (0, 0) : input.LeftStick;
         if (x == 0 && y == 0) (x, y) = (sx, sy);
         (intents.MoveX, intents.MoveY) = (x, y);
+        if (twoSteps.Seen(input, keys, sx, sy, session.Clock)) intents.Dashes = true;
 
         // Aiming.
         (double rx, double ry) = (taken & Taken.Sticks) != 0 ? (0, 0) : input.RightStick;

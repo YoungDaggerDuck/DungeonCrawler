@@ -33,7 +33,7 @@ public static class LivelyPlacesTests
 
     static OpenWater Whole(World world, int tx, int ty)
     {
-        OpenWater water = OpenWater.Of(world, Art, tx, ty)!;
+        OpenWater water = OpenWater.Of(world, Art, tx, ty, out _)!;
         Check.That(water != null, "A water whose chunks are all in the world is found from any tile of it.");
         for (int k = 0; k < 400 && !water!.Ready; k++) water.Make();
         Check.That(water!.Ready, "And is whole in a few hundred steps at the most.");

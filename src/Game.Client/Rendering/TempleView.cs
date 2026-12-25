@@ -34,12 +34,15 @@ public sealed class TempleView
     public List<Point> OnFloor { get; } = [];
     public List<Point> Lights { get; } = [];
 
-    /// <summary>The petals that lie on the grass of the Blushgrove (decision 0137), and how far the evening has come there, from 0 to 1.</summary>
+    /// <summary>The petals that lie on the grass of the Blushgrove (decision 0137), and how far the evening has come there, from 0 to 1; and Amberhollow's leaves, and its evening. The two may lie near each other, and each keeps its own.</summary>
     public PetalCover? Petals { get; set; }
+    public PetalCover? Leaves { get; set; }
     public double Dusk { get; set; }
+    public double AmberDusk { get; set; }
 
-    /// <summary>How strongly what burns in the Blushgrove does so at this hour: the hearth and the lamp by day burn low.</summary>
+    /// <summary>How strongly what burns in the Blushgrove, and in Amberhollow, does so at this hour: the hearths and the lamps by day burn low.</summary>
     public Func<ushort, double>? Hour { get; set; }
+    public Func<ushort, double>? AmberHour { get; set; }
 
     /// <summary>The scene of the keepers' house near, which says how brightly its murals and its channels burn (decision 0126); nothing where there is none.</summary>
     public Scene? Keepers { get; set; }
@@ -69,6 +72,22 @@ public sealed class TempleView
     /// <summary>True while the light it drinks takes torches with it: before they have gone out.</summary>
     public bool TakesFire { get; set; }
 
+    /// <summary>How far the evening has gone out of the tavern's rooms, from 0 to 1: somebody in there has put the lights out (decision 0152).</summary>
+    public double Gloom { get; set; }
+
+    /// <summary>How far round a place every candle of the tavern burns blue (decision 0149), in art pixels; 0 for not at all.</summary>
+    public double Cold { get; set; }
+    public double ColdX { get; set; }
+    public double ColdY { get; set; }
+
+    /// <summary>How much of a candle's flame has turned, from 0 to 1.</summary>
+    public double Turned(int x, int y, ushort kind)
+    {
+        if (Cold <= 0 || kind is not (Tiles.TavernCandle or Tiles.TavernBright)) return 0;
+        double dx = (x + 0.5) * Game.Worlds.World.TS - ColdX, dy = (y + 0.5) * Game.Worlds.World.TS - ColdY;
+        return Math.Clamp((Cold - Math.Sqrt(dx * dx + dy * dy)) / 22, 0, 1);
+    }
+
     /// <summary>How brightly what is in a tile's floor burns: a sign of the lock, or the light in a channel.</summary>
     public double Floor(int x, int y, bool sign)
     {
@@ -84,6 +103,7 @@ public sealed class TempleView
     {
         if (kind is Tiles.MuralGarden or Tiles.MuralSun or Tiles.MuralCourt) return Keepers?.MuralBurns(kind) ?? 0;
         if (Hour != null && Tiles.IsGroveObject(kind)) return Hour(kind);
+        if (AmberHour != null && Tiles.IsTavernObject(kind)) return AmberHour(kind);
         if (Drunk is { } drunk && drunk.X == x && drunk.Y == y) return drunk.Left;
         return Tiles.IsFire[kind] && !TakesFire ? 1 : 1 - Dark;
     }

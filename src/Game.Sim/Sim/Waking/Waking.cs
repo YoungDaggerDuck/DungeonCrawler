@@ -31,7 +31,7 @@ public sealed partial class Waking(GameSession session)
     public const int Hardness = 81;
 
     /// <summary>How near its middle one must be to stand in the lock, in tiles, and how far away one has to go for it to sleep again.</summary>
-    public const double Lock = 4.7, Leaves = 23;
+    public const double Lock = 4.7, Leaves = Rings.Seen + 2;
 
     /// <summary>How many signs light in a second while somebody is in the lock, and go out while nobody is.</summary>
     public const double Lights = 9, Dims = 16;

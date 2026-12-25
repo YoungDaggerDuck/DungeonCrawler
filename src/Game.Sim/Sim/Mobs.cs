@@ -106,12 +106,11 @@ public sealed class Mobs(GameSession s)
         return null;
     }
 
-    /// <summary>True if a creature can see the player: alive, within the distance it notices at, with nothing solid between.</summary>
+    /// <summary>True if a creature can see the player, or whoever walks with them (decision 0148): alive, within the distance it notices at, with nothing solid between.</summary>
     public static bool Sees(Mob mob, GameSession s)
     {
-        Player player = s.Player;
-        if (!player.Alive) return false;
-        double dx = player.Body.X - mob.Body.X, dy = player.Body.Y - mob.Body.Y, far = mob.Kind.Notices * World.TS;
-        return dx * dx + dy * dy <= far * far && Collision.Clear(s.World, mob.Body.X, mob.Body.Y, player.Body.X, player.Body.Y);
+        if (!s.Player.Alive) return false;
+        s.Company.QuarryOf(mob, out bool sees);
+        return sees;
     }
 }

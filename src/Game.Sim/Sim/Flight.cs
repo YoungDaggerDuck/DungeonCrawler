@@ -89,6 +89,20 @@ public sealed class Flight(GameSession s)
         return false;
     }
 
+    /// <summary>
+    /// A great wind from a place (decision 0149): what the player's side has in the air within so far of it is turned about and blown away from it, and does not get far.
+    /// </summary>
+    public void BlowBack(double x, double y, double within)
+    {
+        foreach (Shot shot in all)
+        {
+            double dx = shot.X - x, dy = shot.Y - y, far = Math.Sqrt(dx * dx + dy * dy);
+            if (shot.Owner.Side != Side.Player || far > within) continue;
+            if (far > 0.5) (shot.DirX, shot.DirY) = (dx / far, dy / far);
+            shot.Life = Math.Min(shot.Life, 0.25);
+        }
+    }
+
     // It turns for home: what it hit going out it may hit again, and it has a whole life to get back in.
     static void TurnBack(Shot shot)
     {

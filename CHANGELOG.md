@@ -4,6 +4,29 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 21: the tavern of the Sleepy Mole (in progress)
+
+- Amberhollow (decision 0140), one to a world: a hollow of autumn trees round a court, a road up to it, stalls and long tables, and a tavern one looks into from above: a hall, a games room, a bathhouse, a brewhouse, a kitchen, a snug, five guest
+  rooms, the family's own room. `/go amberhollow`.
+- Forty-one people who live there or come by (decision 0141): the house, those who live near, travellers who take a bed for one to four days, and a stranger in the corner. They get up, eat, drink, play, bathe, talk with whom they like, dance when Ebbe
+  plays, and go to bed; nothing of it is a list they run by.
+- How they look (decision 0142): the little folk, sculpted from rounds, so that everybody is the same person from every side and in every pose, each with eyes in a colour of their own.
+- They talk among themselves, in lines over their heads and a voice without words; the house has a song of its own, and the same tune awake when Ebbe plays it (decision 0143).
+- The explorer is drawn anew in the same way, in every pose there is, and wears what they wear as part of it (decision 0144).
+- One sits down on any seat with E or a click on it, is asked and served, eats and drinks; talks with whoever is there, in a window with their portrait; and sleeps the night away in a rented bed (decision 0145).
+- Those who trade lay out what is theirs on a stall in the yard of a morning: flowers, spices, cheese, coins and scales, kettles and clockwork, or one of everything and an old boot. They have it packed up before dusk.
+- Trade in coins, with a shelf of their own for each who trades, and what they are after just then bought at double (decision 0146).
+- A notice board with what the people there ask for, and promises that are followed in a corner of the screen (decision 0147). Its notes hang a few seconds after they are due: where places lie is worked out a little at a time first, so that no tick
+  has to plan much of the world.
+- Six of them can be hired for one to three days, and fight in ways of their own; nobody dies of it. At the tavern they sit down when the player does, and drink what the player drinks (decision 0148).
+- A game of dice with whoever sits at the table for it, for nothing or for coins: Hungry Mole, two of whose faces eat what is not kept; and Gudrun's die for whoever beats her three times (decision 0150).
+- Everything is made, alive and painted long before it can be seen, by one table of rings round the player (decision 0151): nothing comes into view all at once any more.
+- The Stranger gets up, if one sits down across from him: a fight in the dark hall, while the house runs and hides; and his cloak, in which one is gone as a burst of ravens (decision 0149).
+- And when it looks as if it were over, it is not: a second, harder form with four wings and a crown, and seven new tricks, two of them already in his first form (decision 0152). One of them is a whirlwind that takes the mugs off the tables; and all he does, in both forms, does twice the harm it did (decision 0153).
+- The great things of the tavern are carved anew: the hearth, the mole asleep beside it, the fire outside, the stalls and their roofs, the tubs, the kettle and the vat that bubbles in the brewhouse, the donkey and its stall, and river stones before the door (decision 0154). Generation 162.
+- Whoever wears the cloak of ravens is seen without their pack, bedroll and scarf.
+- What somebody says is always to be read: a bubble at the window's edge is moved in, none lies under the hearts, and two that meet there stand one under the other.
+
 ### Milestone 20: ruins and wonders (in progress)
 
 - Two wands (decision 0124), each one click: the Bloom wand opens a flower where it is aimed, which hurts and holds; the Breach wand looses a small whale that leaps three times and throws aside whoever it comes down on.

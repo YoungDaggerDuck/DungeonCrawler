@@ -199,10 +199,10 @@ public static class CommandTests
     {
         var plan = new Plan(1);
         string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
-        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
+        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
         Check.Equal("/spawn mossback, /spawn motewing, /spawn moss-slime", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mossdeep", Completed("/find mo"),
+        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
         Check.Equal("/go starwell, /go start", Completed("/go st"), "And the start, after the places that begin as it does.");
@@ -421,7 +421,7 @@ public static class CommandTests
             }
         Check.Equal("Clay Hollows is where you stand, at (0, 0).", Run(s, "/find clay hollows").Text, "A biome by its title; the one the player is in, where they stand.");
         Check.That(!Run(s, "/find moss").Text.Contains("Mossdeep", StringComparison.Ordinal), "A name that only begins a biome's is not the biome: moss is still the item.");
-        Check.Equal(0, s.Generation.Made - 49, "Finding a biome makes nothing.");
+        Check.Equal((2 * Generation.Around + 1) * (2 * Generation.Around + 1), s.Generation.Made, "Finding a biome makes nothing.");
     }
 
     // How many things a bag holds, in all its slots.

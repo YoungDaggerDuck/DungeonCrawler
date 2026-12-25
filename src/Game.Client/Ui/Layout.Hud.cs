@@ -29,6 +29,17 @@ public sealed partial class Layout
     /// <summary>The row of droplets of Glow, under the hearts.</summary>
     public Rect Droplets { get; private set; }
 
+    /// <summary>In art pixels: how broad and high the panel of whoever walks with the player is (decision 0148), and how broad and high their face in it.</summary>
+    public const int FriendWide = 100, FriendHigh = 26, FriendSide = 24;
+
+    /// <summary>That panel, under the droplets; their face in it; and whether it is shown now, which the interface says each frame.</summary>
+    public Rect Friend { get; private set; }
+    public Rect FriendFace { get; private set; }
+    public bool FriendShown { get; set; }
+
+    /// <summary>The top-left corner of the window, as far as something is shown in it: the hearts, as many as there may be, the droplets, and the panel under them while there is one.</summary>
+    public Rect Corner => new(0, 0, Hearts.X + HeartsMost * (CellWide + CellGap) * Scale, FriendShown ? Friend.Y + Friend.H : Droplets.Y + Droplets.H);
+
     /// <summary>The place of one heart or droplet in its row, from its row and its number.</summary>
     public Rect Cell(Rect row, int i) => new(row.X + i * (CellWide + CellGap) * Scale, row.Y, CellWide * Scale, CellHigh * Scale);
 
@@ -51,13 +62,31 @@ public sealed partial class Layout
     public const int GiftWidest = 230, GiftHigh = 3 * Line + 10;
 
     /// <summary>The notes column, top right: a line for each note, the newest at the top.</summary>
-    public Rect Notes { get; private set; }
+    public Rect Notes
+    {
+        get
+        {
+            // Under what was promised, where that is shown (Layout.Board.cs), and no further down than the line over the hotbar.
+            double down = PromisesShown * (PromiseHigh + 2) * Scale;
+            return down == 0 ? notes : new Rect(notes.X, notes.Y + down, notes.W, Math.Max(0, Math.Min(notes.H, HeldLine.Y - Gap * Scale - notes.Y - down)));
+        }
+    }
+    Rect notes;
 
-    /// <summary>Where notices may be, top centre, clear of the health bar and the notes; how far down they may reach depends on what is open (NoticeBottom).</summary>
-    public Rect Notices { get; private set; }
+    /// <summary>Where notices may be, top centre, clear of the health bar and the notes, and of what was promised; how far down they may reach depends on what is open (NoticeBottom).</summary>
+    public Rect Notices
+    {
+        get
+        {
+            if (PromisesShown == 0) return notices;
+            double from = Hearts.Right + 4 * Scale, to = Math.Min(notices.Right, Promises[0].X - 4 * Scale), wide = Math.Max(0, Math.Min(notices.W, to - from));
+            return new Rect(Math.Clamp(Math.Floor((Width - wide) / 2 / Scale) * Scale, from, Math.Max(from, to - wide)), notices.Y, wide, notices.H);
+        }
+    }
+    Rect notices;
 
     /// <summary>Where the name of the biome the player comes into is shown: the top of the notices' band, two lines high (decision 0060).</summary>
-    public Rect PlaceName { get; private set; }
+    public Rect PlaceName => new(Notices.X, Notices.Y, Notices.W, 2 * Line * Scale);
 
     // The hotbar row's left and top, in art pixels: the bag's columns stand over it.
     int rowLeft, rowTop;
@@ -73,12 +102,13 @@ public sealed partial class Layout
         Bindings = At(gridW - Edge - BindingsWide, rowTop - Gap - Line - Gap - MaskHigh, BindingsWide, MaskHigh);
         int gift = Math.Min(GiftWidest, gridW - 2 * Edge);
         GiftCard = At((gridW - gift) / 2, rowTop - Gap - Line - Gap - GiftHigh, gift, GiftHigh);
-        Notes = At(gridW - Edge - NotesWide, Edge, NotesWide, NoteLine * NotesShown);
+        Friend = At(Edge, Edge + VitalsHigh + 4, FriendWide, FriendHigh);
+        FriendFace = At(Edge + 1, Edge + VitalsHigh + 5, FriendSide, FriendSide);
+        notes = At(gridW - Edge - NotesWide, Edge, NotesWide, NoteLine * NotesShown);
         // Between the health bar and the notes, as near the middle of the window as it will go.
         int from = Edge + VitalsWide + 4, to = gridW - Edge - NotesWide - 4, wide = Math.Max(0, Math.Min(NoticeWidest, to - from));
         int left = Math.Clamp((gridW - wide) / 2, from, Math.Max(from, to - wide));
-        Notices = At(left, Edge, wide, rowTop - Gap - Line - Gap - Edge);
-        PlaceName = At(left, Edge, wide, 2 * Line);
+        notices = At(left, Edge, wide, rowTop - Gap - Line - Gap - Edge);
     }
 
     /// <summary>How far down notices may reach, in window pixels, with these open: above any window in their way.</summary>

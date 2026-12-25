@@ -16,9 +16,12 @@ namespace Game.Sim;
 
 public sealed class Keepers(GameSession session)
 {
-    /// <summary>How far from the middle of its flower somebody is there, how far one goes for it to be left, and how near one is to be in its hall, in tiles.</summary>
-    public const int Near = 24;
-    public const double Leaves = 34, Hall = 5.5;
+    /// <summary>How far from the middle of its flower somebody is there, long before anything of it is seen, how far one goes for it to be left, and how near one is to be in its hall, in tiles.</summary>
+    public const int Near = Rings.Ready;
+    public const double Leaves = Rings.Leaves, Hall = 5.5;
+
+    // Nearer than this to the middle of one, in tiles, no other can be nearer.
+    const int Beside = 20;
 
     /// <summary>Where things are, from the middle of the flower: the mirror, the lid of the grate, the stone in the sluice, the way to the island, the bowls in the room of the sun, and the chest.</summary>
     public static readonly (int X, int Y) Glass = (-14, 0), Lid = (14, 0), Sluice = (0, -7), Way = (0, -9), Coffer = (0, -11);
@@ -65,15 +68,17 @@ public sealed class Keepers(GameSession session)
     {
         if (State is not { } st)
         {
-            if (s.TickNo % 10 == 0) Look();
+            if (s.TickNo % 10 == 0) Look(Near);
             return;
         }
-        double dx = s.Player.Body.X - (st.HomeX + 0.5) * World.TS, dy = s.Player.Body.Y - (st.HomeY + 0.5) * World.TS;
-        if (dx * dx + dy * dy > Leaves * World.TS * Leaves * World.TS)
+        double dx = s.Player.Body.X - (st.HomeX + 0.5) * World.TS, dy = s.Player.Body.Y - (st.HomeY + 0.5) * World.TS, away = Math.Max(Math.Abs(dx), Math.Abs(dy));
+        if (away > Leaves * World.TS)
         {
             State = null;
             return;
         }
+        // Between two houses, the nearer one is awake.
+        if (away > Beside * World.TS && s.TickNo % 10 == 0) Look((int)(away / World.TS) - 1);
 
         if (Object(st, Lid) != Tiles.GrateLid && st.Runs < SandFor)
         {
@@ -115,27 +120,26 @@ public sealed class Keepers(GameSession session)
             if (Object(st, bowl) == Tiles.DeadLamp) s.World.SetTile(TileLayer.Object, st.HomeX + bowl.X, st.HomeY + bowl.Y, Tiles.FireLamp);
     }
 
-    // Whether the player has come near a house. One that is come back to is as it was left: what had run out has run out.
-    void Look()
+    // The nearest house's flower no farther than so many tiles from the player, if there is one. One that is come back to is as it was left: what had run out has run out.
+    void Look(int within)
     {
         int px = Num.FloorToInt(s.Player.Body.X / World.TS), py = Num.FloorToInt(s.Player.Body.Y / World.TS), cx = Num.FloorDiv(px, Chunk.Size), cy = Num.FloorDiv(py, Chunk.Size);
-        for (int j = -2; j <= 2; j++)
-            for (int i = -2; i <= 2; i++)
+        for (int j = -Generation.Around; j <= Generation.Around; j++)
+            for (int i = -Generation.Around; i <= Generation.Around; i++)
                 foreach (ushort heart in (ReadOnlySpan<ushort>)[Tiles.BloomHeart, Tiles.BloomHeartGiven])
                 {
                     if (s.Census.Count(cx + i, cy + j, heart) == 0 || s.World.GetChunk(cx + i, cy + j) is not { } chunk) continue;
-                    int at = Array.IndexOf(chunk.Tiles(TileLayer.Ground), heart), x = chunk.TileX + at % Chunk.Size, y = chunk.TileY + at / Chunk.Size;
-                    if (Math.Max(Math.Abs(px - x), Math.Abs(py - y)) > Near) continue;
+                    int at = Array.IndexOf(chunk.Tiles(TileLayer.Ground), heart), x = chunk.TileX + at % Chunk.Size, y = chunk.TileY + at / Chunk.Size, away = Math.Max(Math.Abs(px - x), Math.Abs(py - y));
+                    if (away > within || State is { } had && (had.HomeX, had.HomeY) == (x, y)) continue;
                     // All of it must be in the world, or a stone not yet there would be taken for one struck out.
-                    if (s.World.ChunkAt(x + Glass.X, y) == null || s.World.ChunkAt(x + Lid.X, y) == null || s.World.ChunkAt(x, y + Coffer.Y) == null || s.World.ChunkAt(x + Bowls[1].X, y + Bowls[1].Y) == null) return;
+                    if (s.World.ChunkAt(x + Glass.X, y) == null || s.World.ChunkAt(x + Lid.X, y) == null || s.World.ChunkAt(x, y + Coffer.Y) == null || s.World.ChunkAt(x + Bowls[1].X, y + Bowls[1].Y) == null) continue;
                     var st = new HouseState { HomeX = x, HomeY = y };
                     if (Object(st, Lid) != Tiles.GrateLid)
                     {
                         st.Runs = SandFor;
                         LightBowls(st);
                     }
-                    State = st;
-                    return;
+                    (State, within) = (st, away);
                 }
     }
 

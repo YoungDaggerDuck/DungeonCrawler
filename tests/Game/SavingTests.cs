@@ -47,8 +47,8 @@ public static class SavingTests
             s.Mobs.Spawn(Creatures.Mudhop, -2.5 * TS, -1.5 * TS);
             s.Player.Bag.Add(Items.Moss, 30);
         }
-        // Eight chunks east: the start room and every creature that came round it (30 to 44 tiles off) are put away.
-        if (tick == GoFar) player.StandAt(8 * Chunk.Size * TS + 8, 3 * TS + 8);
+        // Ten chunks east: the start room and every creature that came round it (30 to 44 tiles off) are put away.
+        if (tick == GoFar) player.StandAt(10 * Chunk.Size * TS + 8, 3 * TS + 8);
         if (tick == ComeBack) player.StandAt(0.5 * TS, 0.5 * TS);
         var choice = new Mulberry32((uint)(tick / 30 * 7919 + 13));
         double moveX = choice.Below(3) - 1, moveY = choice.Below(3) - 1;
@@ -556,7 +556,7 @@ public static class SavingTests
         Check.Equal("sparse", opened.Name, "A save with only some of the fields, of this version, opens.");
         Check.That(opened.Notices.Count == 0, $"With nothing to tell: what it lacked has its defaults. {string.Join(" | ", opened.Notices)}");
         Check.Equal(new ItemStack(Items.Torch, 5), s.Player.Bag[0], "What it had is there.");
-        Check.That(s.World.GetChunk(0, 0) != null && s.World.ChunkCount == 49, $"The world round the player is made before the first tick ({s.World.ChunkCount} chunks).");
+        Check.That(s.World.GetChunk(0, 0) != null && s.World.ChunkCount == (2 * Generation.Around + 1) * (2 * Generation.Around + 1), $"The world round the player is made before the first tick ({s.World.ChunkCount} chunks).");
         s.Step();
         Check.That(opened.Saving.SaveNow().Done && File.ReadAllText(file).Contains("\"nextShot\"", StringComparison.Ordinal), "Saved again, it is written with every field of today.");
     }
@@ -571,13 +571,13 @@ public static class SavingTests
 
         // A creature in a chunk still loaded, but beyond the active area, stands as it was.
         Mob near = s.Mobs.Spawn(Creatures.Mossback, 2.5 * TS, 2.5 * TS);
-        s.Player.StandAt(4.5 * Chunk.Size * TS + 8, 8);
+        s.Player.StandAt((Keeping.Active + 0.5) * Chunk.Size * TS + 8, 8);
         s.Step();
         Mob far = s.Mobs.Spawn(Creatures.Mossback, -0.5 * Chunk.Size * TS, 0.5 * TS);
         double farTime = far.StateTime, nearTime = near.StateTime;
         for (int i = 0; i < 30; i++) s.Step();
         Check.That(s.World.ChunkAt(-8, 8) != null, "The far creature's chunk is still in the world.");
-        Check.Equal(farTime, far.StateTime, "And it, five chunks from the player, has not been stepped.");
-        Check.That(near.StateTime > nearTime, "While one four chunks away has.");
+        Check.Equal(farTime, far.StateTime, "And it, a chunk past those that are stepped, has not been stepped.");
+        Check.That(near.StateTime > nearTime, "While one in the last of them has.");
     }
 }

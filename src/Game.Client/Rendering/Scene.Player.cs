@@ -1,8 +1,8 @@
-// The player in the scene: which picture of the figure shows this moment (decision 0113). It walks by its own stride, a foot to
+// The player in the scene: which picture of the figure shows this moment (decisions 0113 and 0144). It walks by its own stride, a foot to
 // each tile walked; it stands with its hands empty; and for the moment of a blow, a shot or a reach it is seen doing it. A tool
-// is a picture of its own, turned round the hand through the swing and laid over the figure or behind it. All of it is read
+// is a picture of its own, turned round the hand through the swing, laid over the figure or behind it, the hand closed round it. All of it is read
 // from the session: how long ago the last use was (Player.SinceUse) and where the player aims. They are seen in what they wear
-// (decision 0138); they carry a flame held up, hold up what they are given, and sit, in a spring or on a cushion. Nothing here
+// (decision 0138); they carry a flame held up, hold up what they are given, and sit, in a spring or on a cushion; and as ravens they are Scene.Player.Ravens.cs's. Nothing here
 // decides anything. Scene.cs is the hub.
 
 using Engine;
@@ -16,30 +16,30 @@ namespace Game.Rendering;
 
 public sealed partial class Scene
 {
-    /// <summary>Seconds a swing takes at most, a hand is held out, and a bow is seen after its arrow has gone.</summary>
-    const double SwingLasts = 0.4, Reaching = 0.15, Loosing = 0.28;
+    /// <summary>Seconds a swing takes at most, a hand is held out, and a bow is seen after its arrow has gone; and how often, and for how long, their eyes are shut.</summary>
+    const double SwingLasts = 0.4, Reaching = 0.15, Loosing = 0.28, EyesShutEvery = 3.7, EyesShutFor = 0.13;
 
     // Which foot comes down next: the scene counts the strides itself, by seeing each begin.
     bool other;
     double lastStride;
 
     /// <summary>
-    /// Where the player's arm is, so many seconds after they last used what they hold: a place of a swing, held out, or -1 for
-    /// hanging, the hands empty. A swing is quick at first and slows as it comes down, and with the button held the next begins
+    /// What the player is seen doing so many seconds after they last used what they hold: a place of a swing, a hand held out, a bow
+    /// drawn, or nothing, their hands empty. A swing is quick at first and slows as it comes down, and with the button held the next begins
     /// where a tool's own time says.
     /// </summary>
-    public static int ArmOf(Player player, double since)
+    public static FigurePose? UseOf(Player player, double since)
     {
         ItemKind held = player.Held.IsEmpty ? Items.Of(Items.None) : Items.Of(player.Held.Item);
-        if (held.Places.Length > 0) return since < Reaching ? FigureArt.HeldOut : -1;
-        if (held.Shoots.Length > 0) return since < Loosing ? FigureArt.HeldOut : -1;
+        if (held.Places.Length > 0) return since < Reaching ? FigurePose.Out : null;
+        if (held.Shoots.Length > 0) return since >= Loosing ? null : held.Id == Items.WoodBow ? FigurePose.Draw : FigurePose.Out;
         double lasts = Math.Min(SwingLasts, held.Swing);
-        if (since >= lasts) return -1;
+        if (since >= lasts) return null;
         double left = 1 - since / lasts;
-        return Math.Min(FigureArt.Arms - 1, (int)((1 - left * left) * FigureArt.Arms));
+        return FigurePose.Blow + Math.Min(FigureArt.Blows - 1, (int)((1 - left * left) * FigureArt.Blows));
     }
 
-    // A heading's facing, and whether it is the side seen from the west.
+    // A heading's facing, and whether it is the side seen from the west: a creature's picture is mirrored for that; the player has four sides of their own.
     static (Facing Facing, bool Mirrored) FacingOf(Heading heading) => heading switch
     {
         Heading.South => (Facing.Front, false),
@@ -48,108 +48,110 @@ public sealed partial class Scene
         _ => (Facing.Side, true),
     };
 
-    /// <summary>The player's picture standing, for a heading, in what they wear or nothing if not said: its front, its back, its side, or its side mirrored.</summary>
-    public PixelCanvas Figure(Heading heading, FigureLook? look = null)
-    {
-        (Facing facing, bool mirrored) = FacingOf(heading);
-        return art.Figure(look ?? FigureLook.Player, facing, mirrored);
-    }
-
-    /// <summary>The same at a step of its walk.</summary>
-    public PixelCanvas Walking(Heading heading, int step, FigureLook? look = null)
-    {
-        (Facing facing, bool mirrored) = FacingOf(heading);
-        return art.Walking(look ?? FigureLook.Player, facing, step, mirrored);
-    }
+    /// <summary>The player facing a way with nothing worn, standing or doing something.</summary>
+    public PixelCanvas Figure(Heading heading, FigurePose pose = FigurePose.Stand) => art.Figure(FigureLook.Player, heading, pose).Colour;
 
     /// <summary>The player as they are dressed.</summary>
-    public FigureLook LookOf(Player player) => art.Dressed(player.Bag[Bag.FirstGear].Item, player.Bag[Bag.FirstGear + 1].Item, player.Bag[Bag.FirstGear + 2].Item);
+    public static FigureLook LookOf(Player player) => FigureLook.Wearing(player.Bag[Bag.FirstGear].Item, player.Bag[Bag.FirstGear + 1].Item, player.Bag[Bag.FirstGear + 2].Item, player.Bag.Ravens);
+
+    /// <summary>How far a step of the walk has lifted whoever walks: nothing as a foot comes down, a pixel between.</summary>
+    static int LiftOf(int step) => step >= 0 && step % 4 != 0 ? 1 : 0;
 
     void AddPlayer(GameSession session, double between)
     {
         Player player = session.Player;
+        if (AsRavens(player, between)) return;
         if (player.Stride < lastStride) other = !other;
         lastStride = player.Stride;
 
-        // A foot comes down as a stride begins and is heard; through its second half the body passes over it, a pixel up
-        // (Player.Stride). Pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
-        bool passing = player.Striding && player.Stride >= 0.5;
-        int step = player.Striding ? (other ? 2 : 0) + (passing ? 1 : 0) : -1;
+        // A foot comes down as a stride begins and is heard; through the rest of it the other leg passes and the body is lifted
+        // over it (Player.Stride). Pressed into a wall, going nowhere, it stands on the ground (Player.Striding).
+        int step = player.Striding ? (other ? 4 : 0) + Math.Min(3, (int)(player.Stride * 4)) : -1;
         double since = player.SinceUse + between * GameSession.Tick;
-        int arm = ArmOf(player, since);
-        (Facing facing, bool mirrored) = FacingOf(player.Heading);
+        FigurePose? use = UseOf(player, since);
         FigureLook look = LookOf(player);
         // Led into the spring or to a cushion they have no stride of their own: they walk by the clock (Player.Lead).
         bool rests = session.Blushgrove is { Holds: true, State.Sits: > 0 };
-        if (rests && player.Walking) (step, passing) = ((int)(session.Clock * 7) & 3, ((int)(session.Clock * 7) & 1) == 1);
-        if (rests && AddResting(session, look, step, passing)) return;
+        bool seated = session.Tavern.State is { You.Seat: >= 0 };
+        if ((rests || seated) && player.Walking) step = (int)(session.Clock * 11) & 7;
+        FigurePose legs = step >= 0 ? FigurePose.Walk + step : FigurePose.Stand;
+        if (rests && AddResting(session, look, legs)) return;
+        if (seated && AddSeated(session, look, session.Tavern.State!)) return;
         // Holding up what they were given, both arms up; carrying a flame, one.
         if (session.Giving.Now is { For: > Giving.Comes * 0.9 })
         {
-            Movers.Add(new Mover { Picture = art.Cheering(look), OriginX = FigureArt.UseFeetX, OriginY = FigureArt.UseFeetY, X = PlayerX, Y = PlayerY + player.Body.HalfH, Order = WorldRenderer.PlayerOrder, ShadowWidth = 10 });
+            Put(art.Figure(look, Heading.South, FigurePose.Cheer), PlayerX, PlayerY + player.Body.HalfH);
             return;
         }
         if (session.Blushgrove.Flame && player.SwallowedBy == 0)
         {
-            AddBearer(session, look, facing, mirrored, step, passing);
+            AddBearer(session, look, step);
             return;
         }
-        PixelCanvas figure = arm >= 0 ? art.Using(look, facing, arm, step, mirrored)
-            : step >= 0 ? Walking(player.Heading, step, look) : Figure(player.Heading, look);
+        // Striking as they walk, their legs walk and the rest of them strikes; standing, they shut their eyes now and then.
+        FigurePose pose = use ?? (step >= 0 ? legs : session.Clock % EyesShutEvery < EyesShutFor ? FigurePose.Shut : FigurePose.Stand);
+        if (step < 0) legs = pose;
+        int up = use != null ? LiftOf(step) : 0;
+        Picture whole = art.Figure(look, player.Heading, pose, legs, up);
+        PixelCanvas figure = whole.Colour;
         // Inside a slime they are seen through it, off their feet (decision 0114).
         Mob? holder = player.SwallowedBy != 0 ? session.Mobs.Holding(player.SwallowedBy) : null;
         if (holder != null) figure = art.Tinted(figure, SlimeArt.Tone(holder.Kind.Id, 3), 0.32);
         bool flash = player.FlashFor > 0;
         // The body is the feet; the picture stands on their south edge.
-        double y = PlayerY + player.Body.HalfH, h = passing ? 1 : 0;
+        double y = PlayerY + player.Body.HalfH, h = 0;
         if (holder != null) (y, h) = (Num.Lerp(holder.PreviousY, holder.Body.Y, between) + holder.Body.HalfH, 2 + Math.Sin(session.Clock * 5));
         // On a Starwell's water, a hand deep, their feet are under it and they lie in it upside down (decision 0125).
-        int feetX = arm < 0 ? FigureArt.FeetX : FigureArt.UseFeetX, feetY = arm < 0 ? FigureArt.FeetY : FigureArt.UseFeetY, sunk = 0;
+        int sunk = 0;
         if (holder == null && Pool is { Ready: true } pool && pool.Wet(PlayerX, y))
         {
-            (InPool.Figure, InPool.FeetX, InPool.FeetY, InPool.FigureX, InPool.FigureY) = (figure, feetX, feetY, PlayerX, y);
-            (figure, sunk) = (art.Wading(figure, feetY), 3);
+            (InPool.Figure, InPool.FeetX, InPool.FeetY, InPool.FigureX, InPool.FigureY) = (figure, whole.OriginX, whole.OriginY, PlayerX, y);
+            (figure, sunk) = (art.Wading(figure, whole.OriginY), 3);
         }
         Movers.Add(new Mover
         {
             Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
-            OriginX = feetX, OriginY = feetY - sunk,
+            OriginX = whole.OriginX, OriginY = whole.OriginY - sunk,
             X = PlayerX, Y = y, H = h,
-            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 ? 0 : 10,
+            Depth = holder != null ? y + 0.4 : 0, Order = WorldRenderer.PlayerOrder, ShadowWidth = holder != null || sunk > 0 ? 0 : FigureArt.Shadow,
         });
-        if (arm < 0 || player.Held.IsEmpty) return;
+        if (use == null || player.Held.IsEmpty) return;
 
-        // What is in the hand. A bow points where the player aims; a tool where its swing has got to.
+        // What is in the hand. A bow and a wand point where the player aims; a tool where its swing has got to.
         ushort item = player.Held.Item;
-        bool bow = Items.Of(item).Shoots.Length > 0;
-        int way = FigureArt.Way(facing, Math.Min(arm, FigureArt.Arms - 1));
-        if (bow)
-        {
-            double aim = Math.Atan2(session.Input.AimY - player.Body.Y, session.Input.AimX - player.Body.X) / (2 * Math.PI);
-            way = (int)Math.Round((aim + 1) * ToolArt.Ways) % ToolArt.Ways;
-        }
-        if (art.Tool(item, way, mirrored && !bow) is not { } tool) return;
-        if (holder != null) tool = art.Tinted(tool, SlimeArt.Tone(holder.Kind.Id, 3), 0.32);
-        (int handX, int handY) = FigureArt.Hand(facing, arm);
+        bool aimed = Items.Of(item).Shoots.Length > 0;
+        int way = aimed ? (int)Math.Round((Math.Atan2(session.Input.AimY - player.Body.Y, session.Input.AimX - player.Body.X) / (2 * Math.PI) + 1) * ToolArt.Ways) % ToolArt.Ways
+            : FigureArt.Way(player.Heading, Math.Clamp(pose - FigurePose.Blow, 0, FigureArt.Blows - 1));
+        if (art.Tool(item, way, player.Heading == Heading.West && !aimed) is not { } tool) return;
+        (int handX, int handY, bool beyond) = art.Figures.Hand(player.Heading, pose);
+        Rgba slime = holder != null ? SlimeArt.Tone(holder.Kind.Id, 3) : default;
+        if (holder != null) tool = art.Tinted(tool, slime, 0.32);
+        double front = holder != null ? y + 0.4 : y;
         Movers.Add(new Mover
         {
-            Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle,
-            X = PlayerX + (mirrored ? -handX - 1 : handX), Y = y, H = h - handY - sunk,
-            Depth = holder != null ? y + (FigureArt.Beyond(facing, arm) ? 0.3 : 0.5) : FigureArt.Beyond(facing, arm) ? y - 0.5 : y + 0.5, Order = WorldRenderer.PlayerOrder, Id = 1,
+            Picture = tool, OriginX = ToolArt.Middle, OriginY = ToolArt.Middle, X = PlayerX + handX, Y = y, H = h - handY + up - sunk,
+            Depth = beyond ? front - 0.1 : front + 0.1, Order = WorldRenderer.PlayerOrder, Id = 1,
         });
+        // Their fingers, closed round it.
+        if (beyond || art.Fist(look, player.Heading, pose, legs, up) is not { } fist) return;
+        PixelCanvas fingers = holder != null ? art.Tinted(fist.Colour, slime, 0.32) : fist.Colour;
+        Movers.Add(new Mover { Picture = flash ? art.Flash(fingers) : fingers, Glow = flash ? art.Flash(fingers) : null, OriginX = fist.OriginX, OriginY = fist.OriginY - sunk, X = PlayerX, Y = y, H = h, Depth = front + 0.15, Order = WorldRenderer.PlayerOrder, Id = 2 });
+
+        void Put(Picture picture, double x, double at) => Movers.Add(new Mover { Picture = picture.Colour, OriginX = picture.OriginX, OriginY = picture.OriginY, X = x, Y = at, Order = WorldRenderer.PlayerOrder, ShadowWidth = FigureArt.Shadow });
     }
 
     // Somebody with a torch held up: the figure and the stick, what the flame's light does to them, the flame, which leans back from the way they go, and its light on all about them.
-    void AddBearer(GameSession session, FigureLook look, Facing facing, bool mirrored, int step, bool passing)
+    void AddBearer(GameSession session, FigureLook look, int step)
     {
-        double y = PlayerY + session.Player.Body.HalfH, h = passing ? 1 : 0, clock = session.Clock;
-        Picture bears = art.Bearing(look, facing, step, mirrored);
-        Movers.Add(new Mover { Picture = bears.Colour, Glow = bears.Glow, OriginX = FigureArt.UseFeetX, OriginY = FigureArt.UseFeetY, X = PlayerX, Y = y, H = h, Order = WorldRenderer.PlayerOrder, ShadowWidth = 10 });
-        (int flameX, int flameY) = FigureArt.FlameAt(look, facing);
-        if (mirrored) flameX = -flameX - 1;
-        int lean = facing == Facing.Side && step >= 0 ? mirrored ? 2 : -2 : 0;
+        Heading heading = session.Player.Heading;
+        double y = PlayerY + session.Player.Body.HalfH, clock = session.Clock;
+        int up = LiftOf(step);
+        Picture bears = art.Bearing(look, heading, step >= 0 ? FigurePose.Walk + step : FigurePose.Bear, up);
+        Movers.Add(new Mover { Picture = bears.Colour, Glow = bears.Glow, OriginX = bears.OriginX, OriginY = bears.OriginY, X = PlayerX, Y = y, Order = WorldRenderer.PlayerOrder, ShadowWidth = FigureArt.Shadow });
+        (int flameX, int flameY) = FigureArt.FlameAt(art.Figures, look, heading);
+        int lean = step < 0 ? 0 : heading switch { Heading.East => -2, Heading.West => 2, _ => 0 };
         PixelCanvas flame = art.CarriedFlame((int)(clock * FigureArt.FlameRate) % FigureArt.FlameFrames, lean);
-        Movers.Add(new Mover { Picture = flame, Glow = flame, OriginX = FigureArt.FlameX, OriginY = FigureArt.FlameHeight, X = PlayerX + flameX, Y = y, H = h - flameY, Depth = y + 0.4, Order = WorldRenderer.PlayerOrder, Id = 1 });
+        Movers.Add(new Mover { Picture = flame, Glow = flame, OriginX = FigureArt.FlameX, OriginY = FigureArt.FlameHeight, X = PlayerX + flameX, Y = y, H = up - flameY, Depth = y + 0.4, Order = WorldRenderer.PlayerOrder, Id = 1 });
         double flicker = 0.035 * Math.Sin(clock * 13) + 0.03 * Math.Sin(clock * 7.3 + 1);
         Lights.Add(new MovingLight { X = PlayerX + flameX * 0.6, Y = PlayerY, Reach = 5.4 + 0.12 * Math.Sin(clock * 9.1), Colour = TorchLight, Strength = 0.80 + flicker, HaloRadius = 26, HaloHeight = -flameY + 2 });
     }
@@ -157,7 +159,7 @@ public sealed partial class Scene
     static readonly Rgba TorchLight = new(255, 194, 112);
 
     // Sitting: up to the shoulders in the hot spring, a towel on their head; on the cushion at the table; or on the way to either. It says whether that is what is seen.
-    bool AddResting(GameSession session, FigureLook look, int step, bool passing)
+    bool AddResting(GameSession session, FigureLook look, FigurePose legs)
     {
         Player player = session.Player;
         GroveState st = session.Blushgrove.State!;
@@ -168,16 +170,19 @@ public sealed partial class Scene
             if (!wet) return false;
             // Waist deep on the way through it.
             const int deep = 8;
-            Movers.Add(new Mover { Picture = art.Wading(Walking(player.Heading, step, look), FigureArt.FeetY, deep), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY - deep, X = PlayerX, Y = y, H = passing ? 1 : 0, Order = WorldRenderer.PlayerOrder });
+            Picture wades = art.Figure(look, player.Heading, legs);
+            Movers.Add(new Mover { Picture = art.Wading(wades.Colour, wades.OriginY, deep), OriginX = wades.OriginX, OriginY = wades.OriginY - deep, X = PlayerX, Y = y, Order = WorldRenderer.PlayerOrder });
             return true;
         }
         if (st.Sits == 1)
         {
-            Picture bathes = art.Grove.Bathes;
-            Movers.Add(new Mover { Picture = bathes.Colour, OriginX = bathes.OriginX, OriginY = bathes.OriginY, X = PlayerX, Y = y - 2, H = Math.Round(0.8 * Math.Sin(clock * 1.1 + 8.5)), Depth = y, Order = WorldRenderer.PlayerOrder });
+            const int deep = 9;
+            Picture bathes = art.Figure(FigureLook.Bathing, Heading.South, FigurePose.Shut);
+            Movers.Add(new Mover { Picture = art.Wading(bathes.Colour, bathes.OriginY, deep), OriginX = bathes.OriginX, OriginY = bathes.OriginY - deep, X = PlayerX, Y = y - 2, H = Math.Round(0.8 * Math.Sin(clock * 1.1 + 8.5)), Depth = y, Order = WorldRenderer.PlayerOrder });
             return true;
         }
-        Movers.Add(new Mover { Picture = art.Sitting(look), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY - FigureArt.Folded, X = PlayerX, Y = y - 1, Depth = y - 0.5, Order = WorldRenderer.PlayerOrder });
+        Picture sits = art.Figure(look, Heading.South, clock % EyesShutEvery < EyesShutFor ? FigurePose.SitShut : FigurePose.Sit);
+        Movers.Add(new Mover { Picture = art.Wading(sits.Colour, sits.OriginY, FigureArt.Folded), OriginX = sits.OriginX, OriginY = sits.OriginY - FigureArt.Folded, X = PlayerX, Y = y - 1, Depth = y - 0.5, Order = WorldRenderer.PlayerOrder });
         return true;
     }
 }

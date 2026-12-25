@@ -156,13 +156,13 @@ public static class SpawningTests
     [Test]
     public static void CapsAndCrowdsHold()
     {
-        // Ten chunks wide, the player in the third: the eighth chunk is five away, loaded and not stepped.
+        // Ten chunks wide, the player in the third: the ninth chunk is six away, loaded and not stepped.
         SpawnRule earth = OnEarth with { Cap = 6, Crowd = 3 }, stone = OnStone with { Cap = 4, Crowd = 3 };
         Play play = new Play(Cave(160, 96, (40, 48)), tables: Tables(earth, stone)).Spawning();
         GameSession s = play.Session;
         play.Step(GameSession.Tick);
         // Two roaming mossbacks in a chunk that is loaded but not stepped: they count to the cap and to the most.
-        Mob[] frozen = [play.Spawn(Creatures.Mossback, 120.5, 40.5, roaming: true), play.Spawn(Creatures.Mossback, 122.5, 40.5, roaming: true)];
+        Mob[] frozen = [play.Spawn(Creatures.Mossback, 136.5, 40.5, roaming: true), play.Spawn(Creatures.Mossback, 138.5, 40.5, roaming: true)];
         Check.That(frozen.All(m => !s.Keeping.IsActive(m.Body.X, m.Body.Y)), "The two stand where creatures are not stepped.");
         // Guardians, far from where the lines come: they count to no cap (that they count to a crowd is
         // AGuardianCountsToACrowd's to show).
@@ -358,8 +358,8 @@ public static class SpawningTests
         // With every line's cap full, nothing is drawn.
         var full = new Play(Cave(160, 96, (40, 48)), tables: Tables(OnEarth with { Cap = 2 }, OnStone with { Cap = 1 })).Spawning();
         full.Step(GameSession.Tick);
-        Mob[] frozen = [full.Spawn(Creatures.Mossback, 120.5, 40.5, roaming: true), full.Spawn(Creatures.Mossback, 122.5, 40.5, roaming: true),
-            full.Spawn(Creatures.Cinderback, 124.5, 40.5, roaming: true)];
+        Mob[] frozen = [full.Spawn(Creatures.Mossback, 136.5, 40.5, roaming: true), full.Spawn(Creatures.Mossback, 138.5, 40.5, roaming: true),
+            full.Spawn(Creatures.Cinderback, 140.5, 40.5, roaming: true)];
         random = full.Session.Random.State;
         full.Step(10);
         Check.Equal(random, full.Session.Random.State, "With every line's kind at its cap, the beats draw nothing.");
@@ -557,7 +557,7 @@ public static class SpawningTests
     public static void ARoamingCreatureFarAwayIsLetGo()
     {
         // Pockets of one tile each, so that what stands in them cannot wander; the player in the third chunk of ten.
-        (int X, int Y) far = (100, 48), within = (85, 48), outer = (120, 48), dying = (124, 48), guardian = (102, 48), left = (20, 48), keptHere = (22, 48);
+        (int X, int Y) far = (100, 48), within = (85, 48), outer = (136, 48), dying = (140, 48), guardian = (102, 48), left = (20, 48), keptHere = (22, 48);
         (int, int, int, int) Pocket((int X, int Y) p) => (p.X - 1, p.Y - 1, p.X + 1, p.Y + 1);
         var play = new Play(Dark(160, 96, (40, 48), Pocket(far), Pocket(within), Pocket(outer), Pocket(guardian), Pocket(left), Pocket(keptHere), Pocket(dying)));
         GameSession s = play.Session;

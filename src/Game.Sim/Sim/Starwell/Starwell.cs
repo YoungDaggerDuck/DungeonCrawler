@@ -17,9 +17,9 @@ namespace Game.Sim;
 
 public sealed class Starwell(GameSession session)
 {
-    /// <summary>How far from the middle a well's water and its stars lie at most, in tiles; and how far one goes for her to sleep again.</summary>
+    /// <summary>How far from the middle a well's water and its stars lie at most, in tiles; and how far one goes for her to sleep again: until nobody can see any of the water.</summary>
     public const int Reach = 17;
-    public const double Leaves = 26;
+    public const double Leaves = Reach + Rings.Seen + 3;
 
     /// <summary>How long on the water wakes her, how much more a moment standing still counts for, and how long she takes to come up.</summary>
     public const double WakesAfter = 4, StillCounts = 2.5, RisesFor = 3.6;

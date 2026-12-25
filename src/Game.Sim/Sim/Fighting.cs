@@ -40,7 +40,9 @@ public sealed class Fighting(GameSession s)
         }
         buckets.Clear();
         Put(s.Player);
+        if (s.Company.Fights) Put(s.Company.With!);
         foreach (Mob mob in s.Mobs.All) Put(mob);
+        if (s.Dare.State != null) s.Dare.Stand(Put);
 
         void Put(Being being)
         {
@@ -114,7 +116,7 @@ public sealed class Fighting(GameSession s)
     /// What a hit does (engine guide §8.5), for blows, shots and bursts alike. It gives back whether the hit landed.
     ///   1. Refuse if the target cannot be hit: dead, not hostile, in the air, or inside its moment of safety.
     ///   2. Work out the harm: base − 0.75 × armour, never under a quarter of the base, times a random 0.9 to 1.1.
-    ///   3. Take it from health. Push the target back. Flash it. Let it do what it does of its own. Remember who did it.
+    ///   3. Take it from health; a last blow may be spared by what is worn (ItemKind.Spares). Push the target back. Flash it. Let it do what it does of its own. Remember who did it.
     ///   4. Raise one event.
     /// </summary>
     public bool Land(Being target, in Hit hit)
@@ -123,8 +125,15 @@ public sealed class Fighting(GameSession s)
         if (hit.By != null && !Sides.Hostile(hit.By.Side, target.Side)) return false;
 
         double harm = Math.Max(hit.Harm - 0.75 * target.Armour, hit.Harm * 0.25) * s.Random.Between(0.9, 1.1);
-        if (target is Mob { Blind: true }) harm *= 2; // struck while its skull is out (decision 0114)
+        harm *= target.Suffers(hit);
         target.Health = Math.Max(0, target.Health - harm);
+        // Chance is asked only where something is worn that asks for it, so that nobody else's luck turns on it.
+        if (!target.Alive && target is Player { Bag.Spares: > 0 and var spares } spared && s.Random.Below(spares) == 0)
+        {
+            spared.Health = Player.PerHeart;
+            s.Sounds.At(Cues.MoleEats, spared.Body.X, spared.Body.Y);
+            s.Note(new Note(NoteKind.Spared, "The mole ate that one"));
+        }
         target.Body.VX += hit.PushX;
         target.Body.VY += hit.PushY;
         target.FlashFor = FlashFor;
@@ -134,6 +143,7 @@ public sealed class Fighting(GameSession s)
 
         s.Sounds.At(target.Alive ? target.Voice.Hurt : target.Voice.Dies, target.Body.X, target.Body.Y);
         Landed?.Invoke(new HitLanded(target, hit.By, harm, !target.Alive));
+        if (!target.Alive && target is Mob fallen && hit.By?.Side == Side.Player) s.Tavern.Fell(fallen.Kind);
         return true;
     }
 }

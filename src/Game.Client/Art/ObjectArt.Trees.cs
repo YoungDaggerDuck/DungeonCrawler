@@ -50,17 +50,19 @@ public static partial class ObjectArt
     }
 
     /// <summary>How many petals a kind sheds into the air at once (decision 0076): a blossom tree three, else none.</summary>
-    public static int Sheds(ushort kind) => kind == Game.Content.Tiles.BlossomTree ? 3 : 0;
+    public static int Sheds(ushort kind) => kind is Game.Content.Tiles.BlossomTree or Game.Content.Tiles.AmberTree ? 3 : 0;
 
-    /// <summary>How many looks a petal in the air has.</summary>
-    public const int PetalLooks = 2;
+    /// <summary>How many looks a petal in the air has: two of a blossom's, and three of a leaf in autumn; and which one a tree sheds.</summary>
+    public const int PetalLooks = 5;
+    public static int ShedLook(ushort kind, int petal) => kind == Game.Content.Tiles.AmberTree ? 2 + petal % 3 : petal % 2;
 
     /// <summary>A petal in the air: two or three pixels across and two down, in two of the blossom's tones, hard-edged.</summary>
     public static PixelCanvas Petal(int look)
     {
         Rgba[] b = Palette.Blossom;
         var pal = new Pal { { 'P', b[5] }, { 'p', b[4] }, { 'r', b[3] } };
-        return Sprites.Sprite(look % PetalLooks == 0 ? ["Pp", "pr"] : ["Pp.", ".pr"], pal);
+        if (look >= 2) (pal['P'], pal['p'], pal['r']) = (Rendering.Strewn.Leaves.Tones[look - 2][3], Rendering.Strewn.Leaves.Tones[look - 2][2], Rendering.Strewn.Leaves.Tones[look - 2][1]);
+        return Sprites.Sprite(look % 2 == 0 ? ["Pp", "pr"] : ["Pp.", ".pr"], pal);
     }
 
     /// <summary>

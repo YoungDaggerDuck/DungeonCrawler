@@ -56,11 +56,11 @@ public static class Overview
             }
         }
 
-        // The petals of a Blushgrove (decision 0137), as they were laid.
-        var petals = new PetalCover(world);
+        // The petals of a Blushgrove (decision 0137) and the leaves of Amberhollow (decision 0140), as they were laid.
+        PetalCover petals = new(world, Strewn.Petals), leaves = new(world, Strewn.Leaves);
         foreach (BakedChunk chunk in chunks)
             foreach ((int x, int y) in chunk.Petalled)
-                if (petals.Of(x, y) is { } patch) picture.DrawImage(patch.Picture, x * TS - originX, y * TS - originY);
+                if ((petals.Of(x, y) ?? leaves.Of(x, y)) is { } patch) picture.DrawImage(patch.Picture, x * TS - originX, y * TS - originY);
 
         foreach (BakedChunk chunk in chunks)
         {

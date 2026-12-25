@@ -93,7 +93,7 @@ public sealed partial class Scene
         if (st != null && (st.HomeX != pool.HomeX || st.HomeY != pool.HomeY)) st = null;
         double hx = (pool.HomeX + 0.5) * World.TS, hy = (pool.HomeY + 0.5) * World.TS;
         Follow(session, pool, st, clock, hx, hy);
-        Rings(session, pool, clock);
+        Wading(session, pool, clock);
         Stars(session, pool, st, clock);
 
         bool mother = sheCame > 0.01, small = calfCame > 0.01;
@@ -121,23 +121,37 @@ public sealed partial class Scene
         if (st is { Act: WellAct.Meets }) Gift(t, hx, hy);
     }
 
-    // The well whose middle lies in a chunk near the player, if any does.
+    // The nearest well whose middle lies in a chunk about the player: as soon as that is made, so that its water is whole well before any of it is seen (Rings.Ready).
     void FindPool(GameSession session)
     {
-        int cx = Num.FloorDiv(Num.FloorToInt(PlayerX / World.TS), Chunk.Size), cy = Num.FloorDiv(Num.FloorToInt(PlayerY / World.TS), Chunk.Size);
-        for (int j = -2; j <= 2; j++)
-            for (int i = -2; i <= 2; i++)
+        int px = Num.FloorToInt(PlayerX / World.TS), py = Num.FloorToInt(PlayerY / World.TS), cx = Num.FloorDiv(px, Chunk.Size), cy = Num.FloorDiv(py, Chunk.Size), least = int.MaxValue;
+        (int X, int Y) home = default;
+        for (int j = -Keeping.Active; j <= Keeping.Active; j++)
+            for (int i = -Keeping.Active; i <= Keeping.Active; i++)
                 foreach (ushort heart in (ReadOnlySpan<ushort>)[Tiles.StarHeart, Tiles.StarHeartGiven])
                 {
                     if (session.Census.Count(cx + i, cy + j, heart) == 0 || session.World.GetChunk(cx + i, cy + j) is not { } chunk) continue;
-                    int at = Array.IndexOf(chunk.Tiles(TileLayer.Ground), heart), x = chunk.TileX + at % Chunk.Size, y = chunk.TileY + at / Chunk.Size;
-                    if (Pool is { } had && had.HomeX == x && had.HomeY == y) return;
-                    Pool = StarPool.Of(session.World, x, y);
-                    (sheCame, calfCame, sheSwims, calfSwims, meetingFrom) = (0, 0, false, false, double.NaN);
-                    Array.Fill(woke, double.NegativeInfinity);
-                    return;
+                    int at = Array.IndexOf(chunk.Tiles(TileLayer.Ground), heart), x = chunk.TileX + at % Chunk.Size, y = chunk.TileY + at / Chunk.Size, away = Math.Max(Math.Abs(px - x), Math.Abs(py - y));
+                    if (away < least) (home, least) = ((x, y), away);
                 }
-        Pool = null;
+        if (least == int.MaxValue)
+        {
+            Pool = null;
+            return;
+        }
+        // Not until all of it is in the world: it is painted from its tiles, once.
+        if (Pool is { } had && (had.HomeX, had.HomeY) == home || !InTheWorld(session.World, home.X - Sim.Starwell.Reach - 3, home.Y - Sim.Starwell.Reach - 3, home.X + Sim.Starwell.Reach + 3, home.Y + Sim.Starwell.Reach + 3)) return;
+        Pool = StarPool.Of(session.World, home.X, home.Y);
+        (sheCame, calfCame, sheSwims, calfSwims, meetingFrom) = (0, 0, false, false, double.NaN);
+        Array.Fill(woke, double.NegativeInfinity);
+    }
+
+    static bool InTheWorld(World world, int x0, int y0, int x1, int y1)
+    {
+        for (int cy = Num.FloorDiv(y0, Chunk.Size); cy <= Num.FloorDiv(y1, Chunk.Size); cy++)
+            for (int cx = Num.FloorDiv(x0, Chunk.Size); cx <= Num.FloorDiv(x1, Chunk.Size); cx++)
+                if (world.GetChunk(cx, cy) == null) return false;
+        return true;
     }
 
     const double CalfLeaps = 11.6, CalfFalls = 13.8;
@@ -283,7 +297,7 @@ public sealed partial class Scene
     }
 
     // The rings of a frame: one from each step of whoever walks on it, and one now and then from a drop off the roof.
-    void Rings(GameSession session, StarPool pool, double clock)
+    void Wading(GameSession session, StarPool pool, double clock)
     {
         Player player = session.Player;
         double feet = PlayerY + player.Body.HalfH;

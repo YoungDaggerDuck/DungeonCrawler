@@ -31,4 +31,7 @@ public enum NoteKind
 
     /// <summary>A skill went up a level.</summary>
     LevelUp,
+
+    /// <summary>What is worn has taken a blow that would have been the last (ItemKind.Spares).</summary>
+    Spared,
 }

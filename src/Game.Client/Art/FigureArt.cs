@@ -1,151 +1,125 @@
-// Figures (engine guide §6). A figure is put together from parts: head, body, arms and legs. Each part is rows
-// of colour keys placed on a fixed layout, 16 wide and 24 tall, with the middle of the feet at (8, 22), and the picture is
-// Rise rows higher than that, for what is worn on a head. A part laid over another darkens the pixels under its edge into a
-// seam. Every look is built in three facings; what is worn brings parts of its own (FigureLook.Wearing, decision 0138).
+// The player's figure (decision 0144; the owner, 24 December 2026, of the little folk: "This is SO FUCKING GOOD! Yes, please proceed with the rest!"): one of the tavern's little folk, sculpted from rounds and looked at from high up. FigureParts.cs lays them
+// together from their legs, their body and their head, in what they wear (FigureLook) and what they do (FigurePose), and ArtLibrary keeps each picture once made. Here is what is told of them beside that: how much room they take, which way a tool points at
+// a place of a swing, and the torch they carry.
 //
-// A figure is about 21 pixels high and 12 wide, half of it head, as the owner's reference figure is
-// (docs/art/style.md). It has no outline: where it ends, its own colours end, in a shade darker than the
-// body of the part. So its edge is always a dark tone of the colour beside it and never ink.
-//
-// This file is the hub: the parts, and a figure standing still. FigureArt.Walk.cs has its walk, and FigureArt.Blows.cs how it
-// strikes, shoots and reaches, the only times anything is seen in its hand (the owner: "character should never idle hold
-// weapon") but a flame it carries: that, and sitting, and holding up what it was given, are FigureArt.Gestures.cs's. The colours come from a palette for each person (FigureLook), so one set of drawings serves them all.
-// ArtLibrary keeps each figure once made.
+// Their hands are empty but while they use something (the owner: "character should never idle hold weapon"), and a tool is a picture of its own (ToolArt.Turned), laid over the figure or behind it by the scene (Scene.Player.cs), their hand closed round it. A
+// swing goes round the shoulder in so many places (Blows): from the side, from up behind the head, over it, and down in front; from the front, from the left of the screen round before the feet; from behind, from the right up over the head.
 
+using Engine;
 using Engine.Graphics;
+using Game.Sim;
 
 namespace Game.Art;
 
-public static partial class FigureArt
+public static class FigureArt
 {
-    /// <summary>The middle of the feet on the layout the parts are written in, and how many rows more a picture has above it: a hood stands higher than hair.</summary>
-    internal const int LaidFeetX = 8, LaidFeetY = 22;
-    const int Rise = 4;
+    /// <summary>The room a figure takes standing, hood and all, and the middle of its feet in it: what is not to be covered, and what a crown thins before. A picture of it is cut to what is on it and says itself where its feet are.</summary>
+    public const int FrameWidth = 24, FrameHeight = 38, FeetX = 12, FeetY = 35;
 
-    public const int FrameWidth = 16, FrameHeight = 24 + Rise;
+    /// <summary>How broad the shadow at its feet is.</summary>
+    public const int Shadow = 14;
 
-    /// <summary>The pixel of the frame that sits on the figure's place on the ground.</summary>
-    public const int FeetX = LaidFeetX, FeetY = LaidFeetY + Rise;
+    /// <summary>The steps of a walk, and the places of a swing, 0 its beginning.</summary>
+    public const int Steps = 8, Blows = 9;
 
-    // ---- Heads ----
-
-    static readonly FigurePart HeadFront = new(2, 0,
-    [
-        "...nN..nN...",
-        "..NMMNNMNNn.",
-        ".NMMNNMMNNn.",
-        "NMMNNNNMNNNn",
-        "NMbbbbbbbbNn",
-        "bhlLhbhlLhbb",
-        "bhglhbhglhbn",
-        "NNnsNNssNnnn",
-        "nNssesseSnn.",
-        ".nssesseSd..",
-        "..xssssxS...",
-        "...sSSSd....",
-    ]);
-
-    static readonly FigurePart HeadSide = new(2, 0,
-    [
-        "..nN.nN.....",
-        ".NMMNMMNNn..",
-        "NMMNNMMNNNn.",
-        "NMNNNNMMNNN.",
-        "NNbbbbbbbbNn",
-        "NbbbbbbhlLhb",
-        "nNNNNbbhglh.",
-        "nNNNnNNNssn.",
-        "nNNNnSssses.",
-        ".nNNndssses.",
-        "..nnndxsssS.",
-        "....ddsSS...",
-    ]);
-
-    static readonly FigurePart HeadBack = new(2, 0,
-    [
-        "...nN..nN...",
-        "..NMMNNMNNn.",
-        ".NMMNNMMNNn.",
-        "NMMNNNNMNNNn",
-        "NMNNNNNNNNNn",
-        "bbbbbbbbbbbb",
-        "bbbbbbbbbbbn",
-        "NNMNNNNMNNnn",
-        "nNNNNnNNNnn.",
-        ".nNNnnNNnn..",
-        "..nnnnnnn...",
-        "...dSSdd....",
-    ]);
-
-    // ---- Bodies ----
-
-    static readonly FigurePart BodyFront = new(4, 12, ["oyYyyYyo", "BVoyYotb", "BVTyotTb", "BVTTTTtb", "bBBGGBBb", ".BbbbbB."]);
-    static readonly FigurePart BodySide = new(5, 12, ["oyYYyo", "BBVTTu", "BBVTTu", "BBVTtu", "bBBBGb", ".Bbbb."]);
-    static readonly FigurePart BodyBack = new(4, 12, ["oyYYYYyo", "BBoyyoBb", "BBBooBBb", "BBBBBBbb", "bBBBBBbb", ".BbbbbB."]);
-
-    // ---- Arms hanging: the lit one, the other, and the near one of a figure seen from its side, from the shoulder down ----
-
-    static readonly string[] ArmLit = ["VT", "VT", "Tt", "sS", "sS"];
-    static readonly string[] ArmFar = ["Tt", "Tt", "Tt", "sS", "sS"];
-    static readonly string[] ArmNear = ["TT", "Tt", "sS", "sS"];
-
-    // ---- Legs standing ----
-
-    static readonly FigurePart LegsFront = new(4, 18, ["pPp..Ppq", "pPp..Ppq", "KJK..JKj", "KKj..KKj"]);
-    static readonly FigurePart LegsSide = new(5, 18, [".pPPq.", ".pPPq.", ".KJKj.", ".KJJKj"]);
-
-    /// <summary>A figure standing still, in one of its three facings, its hands empty.</summary>
-    public static PixelCanvas Standing(FigureLook look, Facing facing) =>
-        Put(look, facing, facing == Facing.Side ? LegsSide : LegsFront, 0, 0, 0);
-
-    // What a look has of a head, a body and arms.
-    static FigurePart HeadOf(FigureLook look, Facing facing) => look.Heads?[(int)facing] ?? (facing switch { Facing.Side => HeadSide, Facing.Front => HeadFront, _ => HeadBack });
-    static FigurePart BodyOf(FigureLook look, Facing facing) => look.Bodies?[(int)facing] ?? (facing switch { Facing.Side => BodySide, Facing.Front => BodyFront, _ => BodyBack });
-
-    // Its arm hanging: the lit one, the one away from the light, a tone darker, and the near one of a figure seen from its side.
-    static string[] Lit(FigureLook look) => look.Arm ?? ArmLit;
-    static string[] Far(FigureLook look) => look.Arm is { } arm ? [.. arm.Select(r => r == "sS" ? r : $"{(r[0] == 'V' ? 'T' : r[0])}{(r[1] is 'V' or 'T' ? 't' : r[1])}")] : ArmFar;
-    static string[] Near(FigureLook look) => look.Arm is { } arm ? [.. arm.Skip(1).Select(r => r.Replace('V', 'T'))] : ArmNear;
-
-    // A figure put together: its legs, then its body, arms and head. How far down each arm hangs (from the front and the back),
-    // or how far forward the near one swings (from the side), is the walk's.
-    static PixelCanvas Put(FigureLook look, Facing facing, FigurePart legs, int left, int right, int swing)
+    /// <summary>Which way a tool points at a place of a swing (ToolArt.Ways: 0 to the right, then as the clock turns), whoever swings it facing a way. As explorer.py's `pointing`.</summary>
+    public static int Way(Heading heading, int blow) => (heading switch
     {
-        var frame = new PixelCanvas(FrameWidth, FrameHeight);
-        Lay(frame, legs, look, y: Rise);
-        Lay(frame, BodyOf(look, facing), look, y: Rise);
-        if (facing == Facing.Side)
+        Heading.East => 10 + blow,
+        Heading.West => -2 - blow,
+        Heading.South => 10 - blow,
+        _ => 2 - blow,
+    } + 2 * ToolArt.Ways) % ToolArt.Ways;
+
+    // ---- The torch they carry: a stick bound with cloth, held up and away from the face, and its flame, a picture of its own, since it burns while they stand ----
+
+    static readonly IReadOnlyDictionary<char, Rgba> Stick = new Pal { { 'a', "#3a2028" }, { 'b', "#6b4030" }, { 'c', "#96603c" }, { 'd', "#4a3a44" }, { 'e', "#a89a96" }, { 'f', "#7a2f2a" }, { 'g', "#c85a34" } };
+    static readonly IReadOnlyDictionary<char, Rgba> Fire = new Pal { { 'r', "#b5301c" }, { 'o', "#ec5c1e" }, { 'O', "#ff962c" }, { 'y', "#ffcc48" }, { 'Y', "#ffec9c" }, { 'W', "#fffbe2" } };
+
+    // Eight frames, a tenth of a second each: it stands, leans, parts in two, sinks and shoots up again; the last throws off a spark.
+    static readonly string[][] flames =
+    [
+        ["...r...", "...o...", "..ror..", "..oOo..", ".roOor.", ".oOyOo.", "roOyOor", "oOyYyOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
+        ["....r..", "...ro..", "...oor.", "..roOo.", "..oOOor", ".roOyOo", ".oOyyOo", "roOyYOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
+        ["..r..r.", "..o..o.", ".ro.ro.", ".oorOor", ".oOoOo.", "roOyOo.", "oOyyOor", "oOyYyOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
+        [".......", "..r....", "..or...", ".roo...", ".oOor..", ".oOOoor", "roOyOOo", "oOyYyOo", "oOyWyOo", ".oyWyo.", "..oyo.."],
+        [".......", ".......", "...r...", "..ror..", ".rooo.r", ".oOOooo", "roOyyOo", "oOyYyOo", "oOyWyOo", ".oyWyo.", "..oyo.."],
+        ["...r...", "..ro...", "..oor..", "..oOor.", ".roOOo.", ".oOyOo.", "roOyyOr", "oOyYyOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
+        ["....r..", "....o..", "...oor.", "..roOo.", ".roOOor", ".oOyyOo", "roOyYOo", "oOyYYOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
+        ["...o...", ".......", "...r...", "..ror..", "..oOo..", ".roOor.", ".oOyOor", "oOyyyOo", "oOyYyOo", ".oyWyo.", "..oyo.."],
+    ];
+
+    /// <summary>How many frames a carried flame has, and how many a second.</summary>
+    public const int FlameFrames = 8, FlameRate = 10;
+
+    /// <summary>The flame of a torch in a hand: a picture 13 wide whose foot is at (6, 11). It leans so many pixels at its tip, against the way one goes.</summary>
+    public const int FlameWidth = 13, FlameHeight = 11, FlameX = 6;
+
+    public static PixelCanvas Flame(int frame, int lean)
+    {
+        var picture = new PixelCanvas(FlameWidth, FlameHeight);
+        string[] rows = flames[frame % FlameFrames];
+        for (int j = 0; j < rows.Length; j++)
         {
-            Lay(frame, HeadOf(look, facing), look, y: Rise);
-            // The shoulder stays where it is and the hand goes: the upper half of the arm moves half as far.
-            string[] near = Near(look);
-            Lay(frame, new FigurePart(LaidFeetX - 1 + (swing - (swing < 0 ? 1 : 0)) / 2, 13, near[..2]), look, seam: true, y: Rise);
-            Lay(frame, new FigurePart(LaidFeetX - 1 + swing, 15, near[2..]), look, seam: true, y: Rise);
-            return frame;
+            int off = (int)Math.Round(lean * Math.Pow((10 - j) / 10.0, 1.3));
+            Sprites.Stamp(picture, [rows[j]], Fire, FlameX - 3 + off, j);
         }
-        Lay(frame, new FigurePart(2, 12 + left, Lit(look)), look, y: Rise);
-        Lay(frame, new FigurePart(12, 12 + right, Far(look)), look, y: Rise);
-        Lay(frame, HeadOf(look, facing), look, y: Rise);
-        return frame;
+        return picture;
     }
 
-    // Lays a part on the frame. With a seam, the pixels already there just outside the part's left and right
-    // edges are darkened, so that an arm reads against the body it hangs in front of.
-    static void Lay(PixelCanvas frame, FigurePart part, FigureLook look, bool seam = false, int x = 0, int y = 0)
+    /// <summary>Where the foot of the flame is that somebody carries, from their feet, looking a way: over their hand, further off under a broad brim.</summary>
+    public static (int X, int Y) FlameAt(FigureParts parts, FigureLook look, Heading heading)
     {
-        if (seam)
+        (int x, int y, _) = parts.Hand(heading, FigurePose.Bear);
+        return (x + Math.Sign(x) * (look.Brimmed ? 3 : 1), y - 7);
+    }
+
+    /// <summary>The player with a torch held up, their legs as they stand or walk, so many pixels lifted by a step; and, as its glow, what the flame's light does to them.</summary>
+    public static Picture Bearing(FigureParts parts, FigureLook look, Heading heading, FigurePose legs, int up)
+    {
+        const int wide = 56, high = 60, feetX = 28, feetY = 50;
+        Picture whole = parts.Whole(look, heading, FigurePose.Bear, legs, up);
+        (int handX, int handY, bool beyond) = parts.Hand(heading, FigurePose.Bear);
+        (int topX, int topY) = FlameAt(parts, look, heading);
+        (handY, topY) = (handY - up, topY - up);
+        var frame = new PixelCanvas(wide, high);
+        // The stick, from under the hand up to the binding; then the binding, singed at its top; and the hand closed round it.
+        if (!beyond) frame.DrawImage(whole.Colour, feetX - whole.OriginX, feetY - whole.OriginY, whole.Width, whole.Height);
+        int length = handY + 4 - topY;
+        for (int i = 0; i <= length; i++)
         {
-            for (int j = 0; j < part.Rows.Length; j++)
+            double u = Math.Clamp((i - 3) / Math.Max(1, length - 3.0), 0, 1);
+            int x = feetX + (int)Math.Round(handX + (topX - handX) * u, MidpointRounding.ToEven), y = feetY + handY + 4 - i;
+            frame.SetPixel(x, y, Stick['c']);
+            frame.SetPixel(x + 1, y, Stick['b']);
+        }
+        Sprites.Stamp(frame, ["affa", "gffa", "gefa", ".de."], Stick, feetX + topX - 1, feetY + topY - 1);
+        if (beyond) frame.DrawImage(whole.Colour, feetX - whole.OriginX, feetY - whole.OriginY, whole.Width, whole.Height);
+        else if (parts.Fist(look, heading, FigurePose.Bear, legs, up) is { } fist) frame.DrawImage(fist.Colour, feetX - fist.OriginX, feetY - fist.OriginY, fist.Width, fist.Height);
+        return new Picture(frame, feetX, feetY, Warmed(frame, feetX + topX + 0.5, feetY + topY - 5.0)) { ShadowWidth = Shadow };
+    }
+
+    // What of a figure lies in the torch's own light, in three steps, the nearest the strongest: its own colours made warm, and the edges that look to the flame bright.
+    static PixelCanvas Warmed(PixelCanvas figure, double fx, double fy)
+    {
+        var warm = new PixelCanvas(figure.Width, figure.Height);
+        Span<uint> pixels = warm.Edit();
+        for (int y = 0; y < figure.Height; y++)
+            for (int x = 0; x < figure.Width; x++)
             {
-                string row = part.Rows[j];
-                int first = 0, last = row.Length - 1;
-                while (first < row.Length && row[first] == '.') first++;
-                while (last >= 0 && row[last] == '.') last--;
-                if (first > last) continue;
-                Sprites.Seam(frame, x + part.X + first - 1, y + part.Y + j);
-                Sprites.Seam(frame, x + part.X + last + 1, y + part.Y + j);
+                if (figure.GetPacked(x, y) == 0) continue;
+                double dx = fx - (x + 0.5), dy = fy - (y + 0.5), d = Math.Sqrt(dx * dx + dy * dy) + 1e-6, share = d < 11 ? 0.74 : d < 17 ? 0.44 : d < 23 ? 0.20 : 0;
+                if (share == 0) continue;
+                int ux = x + (int)Math.Round(dx / d), uy = y + (int)Math.Round(dy / d);
+                bool edge = ux < 0 || uy < 0 || ux >= figure.Width || uy >= figure.Height || figure.GetPacked(ux, uy) == 0;
+                Rgba c = figure.GetPixel(x, y);
+                (double r, double g, double b) = (c.R * 1.12, c.G * 1.0, c.B * 0.84);
+                if (edge) (r, g, b) = (r * 0.52 + 255 * 0.48, g * 0.52 + 208 * 0.48, b * 0.52 + 138 * 0.48);
+                pixels[y * figure.Width + x] = (uint)(Math.Min(255, r) * share) | (uint)(Math.Min(255, g) * share) << 8 | (uint)(Math.Min(255, b) * share) << 16 | (uint)(255 * share) << 24;
             }
-        }
-        Sprites.Stamp(frame, part.Rows, look.Palette, x + part.X, y + part.Y);
+        return warm;
     }
+
+    /// <summary>How many rows of a figure sitting on a cushion are under it: its picture stands so much lower.</summary>
+    public const int Folded = 3;
 }

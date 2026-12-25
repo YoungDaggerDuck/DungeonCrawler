@@ -151,6 +151,7 @@ public static partial class ObjectArt
         _ when OfCamp(kind) => CampPicture(kind, frame),
         _ when OfBeach(kind) => BeachPicture(kind, design),
         _ when OfGrove(kind) => GrovePicture(kind, design),
+        _ when OfTavern(kind) => TavernPicture(kind, design),
         Tiles.DeepTree => DeepTree(design),
         Tiles.GoldTree => GoldTree(design),
         Tiles.Waystone => WaystonePicture(design),
@@ -214,13 +215,16 @@ public static partial class ObjectArt
     public static int Frames(ushort kind) => kind switch
     {
         Tiles.Torch => TorchFrames,
-        Tiles.Campfire => PlaceDrawings.Campfire.Length,
-        Tiles.TempleAltar => TempleDrawings.Altar.Length,
+        Tiles.Campfire => campfires,
+        Tiles.TempleAltar => altars,
         _ => Sways(kind) ? SwayFrames : 1,
     };
 
     /// <summary>True for a kind whose frames are a crown's sway, which a renderer may hold still (Look.CrownsSway).</summary>
     public static bool Sways(ushort kind) => kind is Tiles.Spruce or Tiles.YoungTree or Tiles.YoungSpruce;
+
+    // Counted once, as the beach's are (ObjectArt.Beach.cs).
+    static readonly int campfires = PlaceDrawings.Campfire.Length, altars = TempleDrawings.Altar.Length, waystones = ForestDrawings.Marks.Length;
 
     /// <summary>How many designs a kind has: one but for those strewn in fields (decision 0076).</summary>
     public static int Designs(ushort kind) => kind switch
@@ -248,9 +252,10 @@ public static partial class ObjectArt
         _ when OfHouse(kind) => HouseDesigns(kind),
         _ when OfBeach(kind) => BeachDesigns(kind),
         _ when OfGrove(kind) => GroveDesigns(kind),
+        _ when OfTavern(kind) => TavernDesigns(kind),
         Tiles.DeepTree => DeepTrees,
         Tiles.GoldTree => GoldTrees,
-        Tiles.Waystone => ForestDrawings.Marks.Length,
+        Tiles.Waystone => waystones,
         _ => 1,
     };
 

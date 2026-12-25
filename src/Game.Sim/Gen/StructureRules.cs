@@ -76,7 +76,7 @@ public sealed class StructureRules
             }
             else if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
-            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], Floor = floor });
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], ByTheGate = kind.Sites.Any(s => s.ByTheGate), Floor = floor });
         }
         All = all;
 

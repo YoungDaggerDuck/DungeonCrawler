@@ -99,6 +99,13 @@ public sealed partial class Soundscape
     /// <summary>A sound of the interface: in the middle, at full strength.</summary>
     public void Ui(string name) => Play(name, 1, 0);
 
+    /// <summary>A sound the client alone knows of, from a place in the world: somebody's voice. rate: how much higher than its tape, 1 as it is.</summary>
+    public void At(string name, double x, double y, double loudness, double rate = 1)
+    {
+        if (session == null || bank.Named(name) is not { } sound || Placed(x - session.Player.Body.X, y - session.Player.Body.Y) is not { } at) return;
+        Play(sound, loudness * at.Gain, at.Pan, rate);
+    }
+
     void Heard(SoundEvent e)
     {
         if (session == null) return;
@@ -141,10 +148,10 @@ public sealed partial class Soundscape
         else Unknown++;
     }
 
-    void Play(Sound sound, double gain, double pan)
+    void Play(Sound sound, double gain, double pan, double higher = 1)
     {
         int take = random.Below(sound.Takes.Count);
-        double rate = sound.Stray > 0 ? Levels.FromSemitones(random.Between(-sound.Stray, sound.Stray)) : 1;
+        double rate = higher * (sound.Stray > 0 ? Levels.FromSemitones(random.Between(-sound.Stray, sound.Stray)) : 1);
         if (mixer == null) return;
         mixer.Post(MixOrder.Play(sound.Id, take, rate, gain * Lift, pan));
         Played++;

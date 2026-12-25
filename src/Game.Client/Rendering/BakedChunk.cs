@@ -70,8 +70,11 @@ public sealed class BakedChunk
     public List<(int X, int Y)> Petalled { get; } = [];
     public List<(int X, int Y, ushort Ground, byte State)> Shining { get; } = [];
 
-    /// <summary>True when moss has come to a tile in or beside the chunk, or left one, since its lists were made: they are made again, and nothing is painted.</summary>
-    public bool ListsStale { get; set; }
+    /// <summary>
+    /// True when a tile in or near the chunk has changed since its lists were made, moss that came or went among them: they are made again, at once and cheaply, whether its pictures are painted again or not. So what stands in a chunk
+    /// can be known long before the chunk is painted (decision 0151).
+    /// </summary>
+    public bool ListsStale { get; set; } = true;
 
     /// <summary>The last frame the chunk was drawn in: the one unseen the longest is let go first.</summary>
     public int LastSeen { get; set; }
@@ -85,7 +88,7 @@ public sealed class BakedChunk
     /// <summary>The tiles to paint again, counted within the chunk.</summary>
     public (int X0, int Y0, int X1, int Y1) DirtyTiles => (dirtyX0, dirtyY0, dirtyX1, dirtyY1);
 
-    public void MarkAllDirty() => (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (0, 0, Chunk.Size - 1, Chunk.Size - 1);
+    public void MarkAllDirty() => (dirtyX0, dirtyY0, dirtyX1, dirtyY1, ListsStale) = (0, 0, Chunk.Size - 1, Chunk.Size - 1, true);
 
     /// <summary>Makes a rectangle of the world's tiles out of date, so far as it falls inside this chunk.</summary>
     public void MarkDirty(int tx0, int ty0, int tx1, int ty1)
@@ -93,6 +96,7 @@ public sealed class BakedChunk
         int x0 = Math.Max(0, tx0 - Cx * Chunk.Size), y0 = Math.Max(0, ty0 - Cy * Chunk.Size);
         int x1 = Math.Min(Chunk.Size - 1, tx1 - Cx * Chunk.Size), y1 = Math.Min(Chunk.Size - 1, ty1 - Cy * Chunk.Size);
         if (x1 < x0 || y1 < y0) return;
+        ListsStale = true;
         if (!Dirty) (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (x0, y0, x1, y1);
         else (dirtyX0, dirtyY0, dirtyX1, dirtyY1) = (Math.Min(dirtyX0, x0), Math.Min(dirtyY0, y0), Math.Max(dirtyX1, x1), Math.Max(dirtyY1, y1));
     }

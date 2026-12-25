@@ -14,4 +14,7 @@ public struct Mark
 
     /// <summary>How strongly it is drawn, from 0 to 1.</summary>
     public double Strength;
+
+    /// <summary>Whether it is what somebody says, to be read: kept inside the window and off the hearts (Scene.HoldWords).</summary>
+    public bool Words;
 }

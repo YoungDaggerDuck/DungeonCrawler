@@ -1,6 +1,6 @@
 # 0026: The world is put away: an active area, and a keeper of chunks
 
-- **Status:** accepted; changed in part by 0063 (a roaming creature, one the spawn director brought, is let go far
+- **Status:** accepted; changed in part by 0151 (how far out: the rings) and 0063 (a roaming creature, one the spawn director brought, is let go far
   away and with its chunk, as this record foresaw)
 - **Date:** 2026-12-11
 

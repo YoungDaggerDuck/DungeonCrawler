@@ -1,9 +1,11 @@
 // Footsteps are tied to how fast the player moves (the owner, 11 December 2026: "footsteps should be tied to
 // move speed - ensure that!"). A step falls at each stride walked (Player.Stride: a tile), at the figure's
 // footfall, so a faster walk steps faster, a slower one slower, and standing still, or walking into a wall,
-// makes none. The figure's bob follows the same stride, so it comes down as the step is heard.
+// makes none. The figure's walk follows the same stride, so a foot comes down as the step is heard.
 
+using Engine.Graphics;
 using Engine.Testing;
+using Game.Art;
 using Game.Content;
 using Game.Gen;
 using Game.Sim;
@@ -86,27 +88,31 @@ public static class StepTests
     [Test]
     public static void TheFigureComesDownAsItsStepIsHeard()
     {
-        // Played through the window's code: the figure's bob (its height, a pixel up in the second half of a
-        // stride) drops back to the ground on each frame a step is heard, and on no other frame.
+        // Played through the window's code: a foot comes down (the walk goes over to its first picture, or to the one half way
+        // round) on each frame a step is heard, and on no other frame.
         var play = new Play(Hall);
-        var h = new Hands(play.Session);
+        var art = new ArtLibrary();
+        var h = new Hands(play.Session, art);
+        PixelCanvas[] steps8 = [.. Enumerable.Range(0, FigureArt.Steps).Select(k => art.Figure(FigureLook.Player, Heading.East, FigurePose.Walk + k).Colour)];
+        int StepSeen() => Array.IndexOf(steps8, h.Playing.Scene.Movers[0].Picture);
         play.Stand(2.5, 2.5);
         h.For(0.2).Down(Keys.D);
         int heardWhenDown = 0, downs = 0, stepsBefore = Count(h);
-        double lastH = h.Playing.Scene.Movers[0].H;
+        int last = StepSeen();
         for (int frame = 0; frame < 240; frame++)
         {
             int steps = Count(h);
             h.Frame();
             bool stepped = Count(h) > steps;
-            double height = h.Playing.Scene.Movers[0].H;
-            bool cameDown = lastH > 0 && height == 0;
+            int seen = StepSeen();
+            Check.That(seen >= 0, $"On frame {frame} they are seen walking.");
+            bool cameDown = seen != last && last is 3 or 7 && seen is 0 or 4;
             if (cameDown) downs++;
             if (stepped && cameDown) heardWhenDown++;
-            Check.That(stepped == cameDown, $"On frame {frame} the figure {(cameDown ? "came down" : "did not come down")} and a step {(stepped ? "was" : "was not")} heard: the two go together.");
-            lastH = height;
+            Check.That(stepped == cameDown, $"On frame {frame} a foot {(cameDown ? "came down" : "did not come down")} and a step {(stepped ? "was" : "was not")} heard: the two go together.");
+            last = seen;
         }
-        Check.That(downs >= 10 && heardWhenDown == downs && Count(h) - stepsBefore == downs, $"Over four seconds of walking the figure came down {downs} times, each with its step.");
+        Check.That(downs >= 10 && heardWhenDown == downs && Count(h) - stepsBefore == downs, $"Over four seconds of walking a foot came down {downs} times, each with its step.");
     }
 
     static int Count(Hands h) => h.Sounds.Count(s => s.StartsWith("step.", StringComparison.Ordinal));

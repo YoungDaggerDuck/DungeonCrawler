@@ -5,6 +5,7 @@ using Engine.Graphics;
 using Engine.Testing;
 using Game.Art;
 using Game.Content;
+using Game.Sim;
 
 namespace Tests.Game;
 
@@ -88,6 +89,7 @@ public static class SlimeArtTests
             Repo.SaveShot($"slimes/{Creatures.Of(kind).Name}.png", Pixels.Enlarged(sheet, scale));
         }
         var about = new PixelCanvas(8 * 100, 5 * 72);
+        var figures = new FigureParts();
         about.Fill(Rgba.Hex("#3a3446"));
         for (int i = 0; i < SlimeArt.BurstFrames; i++) Put(about, SlimeArt.Burst(i), i * 100 + 50, 56);
         for (int i = 0; i < SlimeArt.RingFrames; i++) { PixelCanvas ring = SlimeArt.Ring(Creatures.MossSlime, i); Put(about, new Picture(ring, ring.Width / 2, ring.Height / 2), i * 100 + 50, 72 + 36); }
@@ -98,7 +100,8 @@ public static class SlimeArtTests
         {
             SlimePose pose = i % 2 == 0 ? SlimePose.Holds : SlimePose.HoldsWide;
             Put(about, SlimeArt.Paint(Creatures.PuddleSlime, Facing.Front, pose, SlimeMood.None, i), i * 60 + 40, 270);
-            Put(about, new Picture(Sprites.Tinted(FigureArt.Standing(FigureLook.Player, Facing.Front), SlimeArt.Tone(Creatures.PuddleSlime, 2), 0.4), FigureArt.FeetX, FigureArt.FeetY), i * 60 + 40, 266);
+            Picture held = figures.Whole(FigureLook.Player, Heading.South, FigurePose.Stand, FigurePose.Stand);
+            Put(about, held with { Colour = Sprites.Tinted(held.Colour, SlimeArt.Tone(Creatures.PuddleSlime, 2), 0.4) }, i * 60 + 40, 266);
             Put(about, SlimeArt.Front(Creatures.PuddleSlime, pose, i), i * 60 + 40, 270);
         }
         for (ushort i = 0; i < 12; i++) { PixelCanvas item = ItemArt.Paint(new[] { Items.Wood, Items.PalmWood, Items.CherryWood, Items.PineWood, Items.Stone, Items.Earth, Items.Moss, Items.Mushroom, Items.Bloom, Items.Blossom, Items.Gel, Items.Ember }[i]); Put(about, new Picture(item, 8, 16), i * 24 + 300, 260); }

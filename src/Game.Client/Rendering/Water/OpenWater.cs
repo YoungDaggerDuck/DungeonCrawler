@@ -94,25 +94,33 @@ public sealed partial class OpenWater
     /// <summary>How far a water may reach, in tiles across and down: one that is larger is drawn as far as that.</summary>
     public const int Most = 120;
 
-    /// <summary>The water a tile is of, or nothing if some of it is not in the world yet.</summary>
-    public static OpenWater? Of(World world, ArtLibrary art, int tx, int ty)
+    /// <summary>The water a tile is of, or nothing if some of it is not in the world yet; and the rectangle of the tiles that were found of it.</summary>
+    public static OpenWater? Of(World world, ArtLibrary art, int tx, int ty, out (int X0, int Y0, int X1, int Y1) found)
     {
+        found = (tx, ty, tx, ty);
         if (LivingAt(world, tx, ty) is not { } look) return null;
         ushort kind = TerrainPainter.WaterUnder(world.GetTile(TileLayer.Ground, tx, ty));
         var seen = new HashSet<(int, int)> { (tx, ty) };
         var queue = new Queue<(int X, int Y)>(seen);
         (int x0, int y0, int x1, int y1) = (tx, ty, tx, ty);
+        bool whole = true;
         while (queue.Count > 0)
         {
             (int x, int y) = queue.Dequeue();
             (x0, y0, x1, y1) = (Math.Min(x0, x), Math.Min(y0, y), Math.Max(x1, x), Math.Max(y1, y));
             foreach ((int nx, int ny) in ((int, int)[])[(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)])
             {
-                if (world.ChunkAt(nx, ny) == null) return null;
+                if (world.ChunkAt(nx, ny) == null)
+                {
+                    whole = false;
+                    continue;
+                }
                 if (Math.Abs(nx - tx) > Most / 2 || Math.Abs(ny - ty) > Most / 2 || TerrainPainter.WaterUnder(world.GetTile(TileLayer.Ground, nx, ny)) != kind || LivingAt(world, nx, ny) == null || !seen.Add((nx, ny))) continue;
                 queue.Enqueue((nx, ny));
             }
         }
+        found = (x0, y0, x1, y1);
+        if (!whole) return null;
         for (int y = y0 - 3; y <= y1 + 3; y++)
             for (int x = x0 - 3; x <= x1 + 3; x++)
                 if (world.ChunkAt(x, y) == null) return null;

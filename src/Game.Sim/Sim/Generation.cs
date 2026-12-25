@@ -16,11 +16,14 @@ namespace Game.Sim;
 
 public sealed class Generation
 {
-    /// <summary>Chunks are made out to this many chunks from the one the player is in: past what can be seen and lit.</summary>
-    public const int Around = 3;
+    /// <summary>
+    /// Chunks are made out to this many chunks from the one the player is in: well past what can be seen (Rings), so that a water as long as thirty-six tiles is there whole before any window shows an end of it, and what is painted
+    /// ahead has its neighbours.
+    /// </summary>
+    public const int Around = 4;
 
-    /// <summary>Chunks this near the player's are made at once, whatever it costs: they may be on the screen now.</summary>
-    public const int AtOnce = 1;
+    /// <summary>Chunks this near the player's are made at once, whatever it costs: they may be on the screen now. Walking, they were made long before; after a jump, no window shows a world that is not there (Rings.Seen).</summary>
+    public const int AtOnce = 2;
 
     /// <summary>How many of the others are made in a tick.</summary>
     public const int PerTick = 2;
@@ -31,6 +34,9 @@ public sealed class Generation
     readonly GameSession s;
     readonly Queue<(int X, int Y)> waiting = new();
     readonly Queue<(int Px, int Py)> plotsAhead = new();
+
+    // What else is to be planned while there is nothing nearer to plan: the plots round a place, ring by ring; null when they all are.
+    (int Px, int Py, int Rings)? foreseen;
     (int X, int Y)? lastChunk;
 
     public Plan? Plan { get; }
@@ -124,6 +130,24 @@ public sealed class Generation
             Plan.Plots.At(px, py);
             planned++;
         }
+        if (plotsAhead.Count == 0 && s.TickNo % 2 == 0) Foresee();
+    }
+
+    /// <summary>Asks for the plots round one to be planned, one every other tick and only when no chunk waits for one: for whoever will look for something there soon. It changes how long a tick takes, never what a tick does.</summary>
+    public void ForeseeAround(int px, int py, int rings) => foreseen = Plan == null ? null : (px, py, rings);
+
+    void Foresee()
+    {
+        if (foreseen is not { } round) return;
+        for (int ring = 0; ring <= round.Rings; ring++)
+            for (int j = -ring; j <= ring; j++)
+                for (int i = -ring; i <= ring; i += Math.Abs(j) == ring ? 1 : 2 * ring)
+                {
+                    if (Plan!.Plots.Has(round.Px + i, round.Py + j)) continue;
+                    Plan.Plots.At(round.Px + i, round.Py + j);
+                    return;
+                }
+        foreseen = null;
     }
 
     void Make(int cx, int cy)

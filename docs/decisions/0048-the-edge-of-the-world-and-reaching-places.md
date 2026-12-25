@@ -1,6 +1,6 @@
 # 0048: The edge of the world, and reaching places: no edge in the machinery, an endless great wall; /go and /find read the tiles
 
-- **Status:** accepted; whether the world has an edge yet is the owner's to judge
+- **Status:** accepted; changed in part by 0151 (how far ahead it is made); whether the world has an edge yet is the owner's to judge
 - **Date:** 2026-12-11
 
 ## Context

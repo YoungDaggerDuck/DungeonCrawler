@@ -58,6 +58,12 @@ public sealed record ItemKind
     public double WalksFaster { get; init; }
     public double Draws { get; init; }
 
+    /// <summary>Worn, whoever goes one way twice, quickly, goes it as ravens (decision 0149; Player.Ravens.cs).</summary>
+    public bool Ravens { get; init; }
+
+    /// <summary>Worn, one time in so many what would fell whoever wears it leaves them a heart (decision 0150; Fighting.Land); 0 for never.</summary>
+    public int Spares { get; init; }
+
     /// <summary>The set it is a piece of, by name (WornSets.cs). "" for none.</summary>
     public string Set { get; init; } = "";
 
@@ -66,6 +72,16 @@ public sealed record ItemKind
 
     /// <summary>For what gives hearts for good, taken in as it is given: how many. 0 for all else.</summary>
     public int Hearts { get; init; }
+
+    /// <summary>For what is eaten: for how many seconds after a heart comes back now and then, and for how many its eater walks a third faster (decision 0146).</summary>
+    public double Feeds { get; init; }
+    public double Hurries { get; init; }
+
+    /// <summary>For what plays when it is used: the sound of it, by name (Cues). "" for all else.</summary>
+    public string Plays { get; init; } = "";
+
+    /// <summary>What whoever trades gives for ten of them, in coins (decision 0146); 0 for what nobody buys.</summary>
+    public int Worth { get; init; }
 
     /// <summary>What it is good for, in a few words, for whoever is given it. "" where its title says it.</summary>
     public string Says { get; init; } = "";

@@ -35,8 +35,13 @@ public sealed partial class Interface
         Player player = session.Player;
         bool bagOpen = (Open & Open.Bag) != 0;
 
+        // Asleep at the tavern: the light goes, and comes back of a morning.
+        if (session.Tavern.State is { You.SleepsFor: >= 0 } inn) painter.FillRect(0, 0, layout.Width, layout.Height, Palette.Ink.WithAlpha((byte)(255 * Dark(inn.You.SleepsFor))));
+
         VitalsView.Draw(painter, art, layout, player);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
+        if (layout.FriendShown) FriendView.Draw(painter, lettering, art, layout, session, Clock);
+        if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Clock);
         double noticeBottom = layout.NoticeBottom(Open);
         PlaceNameView.Draw(painter, lettering, layout, Place, noticeBottom);
         NoticeView.Draw(painter, lettering, layout, notices, noticeBottom, PlaceNameView.Drawn(layout, Place, noticeBottom) ? layout.PlaceName.Bottom : layout.Notices.Y);
@@ -45,9 +50,17 @@ public sealed partial class Interface
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
+        else if (Reads) BoardView.Draw(painter, lettering, art, layout, session, NoteChosen, PadLast ? Spot.World : Hover, noteLit && !Paused, Clock);
+        else if (Trading) TradeView.Draw(painter, lettering, art, layout, talkView, session.Tavern, bag, player.Slot, talkLetters, Clock, Looked, PadLast ? Focus : Hover, Paused ? -1 : LitButton);
+        else if (Talks)
+        {
+            talkView.Draw(painter, lettering, art, layout, session.Tavern, bag.CountInSlots(Game.Content.Items.Coin), talkLetters, Clock, talkFocus, !Paused);
+            if (layout.DiceShown && session.Tavern.Dice is { } dice) DiceView.Draw(painter, lettering, art, layout, session.Tavern.State!.You, dice, Rendering.Scene.LookOf(player), Clock);
+        }
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
-        if (!bagOpen && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
+        if (!bagOpen && !Talks && !Trading && !Reads && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
         if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);
+        if (!bagOpen && !Chat.IsOpen && session.Dare is { On: true, State: { Act: not DareAct.Leaves } dare }) DareView.Draw(painter, art, layout, dare);
         if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 
@@ -88,6 +101,8 @@ public sealed partial class Interface
             painter.DrawImage(arrow, mouse.X, mouse.Y, arrow.Width * s, arrow.Height * s);
         }
     }
+
+    static double Dark(double asleep) => Math.Clamp(Math.Min((asleep - 0.5) / (Tavern.FallsAsleep - 0.7), (Tavern.GetsUp - 0.1 - asleep) / 1.0), 0, 1);
 
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesHidden => Layout.NotesWait(Open);

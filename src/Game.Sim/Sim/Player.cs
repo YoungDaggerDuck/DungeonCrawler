@@ -18,7 +18,7 @@ using Game.Worlds;
 
 namespace Game.Sim;
 
-public sealed class Player : Being
+public sealed partial class Player : Being
 {
     /// <summary>Walking speed, in art pixels a second: four and a half tiles. Set by feel.</summary>
     public const double Speed = 72;
@@ -87,6 +87,15 @@ public sealed class Player : Being
     // How long the set worn has been mending since it last gave health back.
     double mending;
 
+    /// <summary>For how much longer they are well fed (decision 0145): a heart comes back of itself now and then.</summary>
+    public double Fed { get; private set; }
+
+    /// <summary>For how much longer they walk a third faster (decision 0146).</summary>
+    public double Quick { get; private set; }
+
+    /// <summary>They have eaten well: for so many seconds at least.</summary>
+    public void Feed(double seconds) => Fed = Math.Max(Fed, seconds);
+
     /// <summary>Gives hearts for good, and makes the player whole.</summary>
     public void GiveHearts(int count)
     {
@@ -154,7 +163,8 @@ public sealed class Player : Being
             SafeFor = SafeFor, FlashFor = FlashFor, Slot = Slot, Wait = Wait, SinceUse = SinceUse,
             DeadFor = DeadFor, Deaths = Deaths, Slots = slots, Lifted = Bag.Lifted, LiftedFrom = Bag.LiftedFrom, Swing = swing,
             Glow = Glow, Experience = [.. experience], Walked = walked, HeldSince = heldSince, HeldFloor = heldFloor,
-            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending,
+            SwallowedBy = SwallowedBy, Hearts = HeartsGiven, Mending = mending, Fed = Fed, Quick = Quick,
+            RavensSince = IsRavens ? RavensSince : null, RavensFrom = RavensFrom, RavensTo = RavensTo, RavensRest = ravensRest,
         };
     }
 
@@ -172,6 +182,7 @@ public sealed class Player : Being
         HeartsGiven = Math.Clamp(state.Hearts, 0, MostGiven);
         MaxHealth = Math.Max(MaxHealth, MostHealth + HeartsGiven * PerHeart);
         mending = state.Mending;
+        (Fed, Quick) = (state.Fed, state.Quick);
         Health = Math.Min(state.Health, MaxHealth);
         Slot = Bag.IsHotbar(state.Slot) ? state.Slot : 0;
         (Wait, SinceUse, DeadFor, Deaths, swing) = (state.Wait, state.SinceUse, state.DeadFor, state.Deaths, state.Swing);
@@ -184,6 +195,8 @@ public sealed class Player : Being
             experience[i] = state.Experience != null && i < state.Experience.Length ? Math.Max(0, state.Experience[i]) : 0;
         walked = Math.Clamp(state.Walked, 0, World.TS);
         (heldSince, heldFloor, SwallowedBy) = (state.HeldSince, state.HeldFloor, state.SwallowedBy);
+        (RavensSince, RavensFrom, RavensTo, ravensRest) = (state.RavensSince ?? -1, state.RavensFrom, state.RavensTo, state.RavensRest);
+        Airborne = IsRavens;
     }
 
     /// <summary>Puts the player somewhere at once, standing still.</summary>
@@ -265,6 +278,13 @@ public sealed class Player : Being
             }
         }
         else mending = 0;
+        if (Quick > 0) Quick = Math.Max(0, Quick - dt);
+        if (Fed > 0 && Alive)
+        {
+            double was = Fed;
+            Fed = Math.Max(0, Fed - dt);
+            if (Math.Floor(was / Tavern.FedMends) != Math.Floor(Fed / Tavern.FedMends)) Mend(PerHeart);
+        }
         if (!Alive)
         {
             // It lies where it fell, still pushed by what killed it, and then wakes where it started. A hold of use ends
@@ -273,7 +293,9 @@ public sealed class Player : Being
             Body.Step(s.World, 0, 0, Body.Drag, dt);
             DeadFor += dt;
             if (DeadFor < WakesAfter) return;
-            StandAt(startX, startY);
+            // Whoever fell to the Stranger is carried to a bed (decision 0149); anybody else wakes where they began.
+            (double wakesX, double wakesY) = s.Tavern.WakesUpstairs() ?? (startX, startY);
+            StandAt(wakesX, wakesY);
             (Health, DeadFor, SafeFor, Heading) = (MaxHealth, 0, SafeOnWaking, Heading.South);
             s.Sounds.At(Cues.Wake, Body.X, Body.Y);
             return;
@@ -292,14 +314,42 @@ public sealed class Player : Being
         double mx = input.MoveX, my = input.MoveY, length = Math.Sqrt(mx * mx + my * my);
         if (length > 1) (mx, my) = (mx / length, my / length);
         if (SwallowedBy != 0 && s.Mobs.Holding(SwallowedBy) == null) ComeOut();
-        // Nobody walks who is inside a slime, holds up what they were just given, or sits in a hot spring.
-        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds;
+        // Nobody walks who is inside a slime, holds up what they were just given, sits in a hot spring or at a table, or talks with somebody.
+        bool still = SwallowedBy != 0 || s.Giving.Now != null || s.Blushgrove.Holds || s.Tavern.Holds;
         if (still) (mx, my, length) = (0, 0, 0);
+        // Twice one way, in the Stranger's cloak: ravens (Player.Ravens.cs).
+        if (still && !IsRavens || !AsRavens(input, mx, my, dt)) Walks(input, mx, my, length, faster, dt);
+        else (Walking, Striding) = (false, false);
+
+        // What is aimed at, if it is within reach.
+        int tx = Num.FloorToInt(input.AimX / World.TS), ty = Num.FloorToInt(input.AimY / World.TS);
+        double ax = (tx + 0.5) * World.TS - Body.X, ay = (ty + 0.5) * World.TS - Body.Y;
+        Target = ax * ax + ay * ay <= Reach * Reach ? (tx, ty) : null;
+        if (holdBegins) heldFloor = s.Digging.TargetAt(tx, ty) is { Layer: TileLayer.Floor };
+
+        // A wait is over once less than half a tick of it is left, so that 0.35 seconds is 21 ticks and
+        // never 22 by the last bit of a sum.
+        Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
+        SinceUse += dt;
+        if (input.UseHeld && Wait == 0 && s.Giving.Now == null && !IsRavens) Use(input, tx, ty);
+
+        // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
+        if (swing is { } begun)
+        {
+            double left = begun.In - dt;
+            if (left < dt / 2) Land(begun);
+            else swing = begun with { In = left };
+        }
+    }
+
+    // One tick on their feet, the way they mean to go.
+    void Walks(in PlayerInput input, double mx, double my, double length, double faster, double dt)
+    {
         Walking = length > 0.1;
         if (Walking) Heading = Towards(mx, my, Heading);
         // Into line with a doorway they walk at (Doors.Aside); it turns them to neither side.
         if (length > 0) (mx, my) = (mx + s.Doors.Aside.X, my + s.Doors.Aside.Y);
-        double speed = Speed * Times(Skill.Walking) * (1 + faster);
+        double speed = Speed * Times(Skill.Walking) * (1 + faster + (Quick > 0 ? 1.0 / 3 : 0));
         Body.Step(s.World, mx * speed * Body.Drag, my * speed * Body.Drag, Body.Drag, dt);
         Striding = false;
         if (Walking)
@@ -319,26 +369,6 @@ public sealed class Player : Being
                 Train(Skill.Walking, Skills.WalkExperience);
             }
         }
-
-        // What is aimed at, if it is within reach.
-        int tx = Num.FloorToInt(input.AimX / World.TS), ty = Num.FloorToInt(input.AimY / World.TS);
-        double ax = (tx + 0.5) * World.TS - Body.X, ay = (ty + 0.5) * World.TS - Body.Y;
-        Target = ax * ax + ay * ay <= Reach * Reach ? (tx, ty) : null;
-        if (holdBegins) heldFloor = s.Digging.TargetAt(tx, ty) is { Layer: TileLayer.Floor };
-
-        // A wait is over once less than half a tick of it is left, so that 0.35 seconds is 21 ticks and
-        // never 22 by the last bit of a sum.
-        Wait = Wait - dt < dt / 2 ? 0 : Wait - dt;
-        SinceUse += dt;
-        if (input.UseHeld && Wait == 0 && s.Giving.Now == null) Use(input, tx, ty);
-
-        // A blow that has begun lands when its time comes: at once for a tool, a moment in for a sword.
-        if (swing is { } begun)
-        {
-            double left = begun.In - dt;
-            if (left < dt / 2) Land(begun);
-            else swing = begun with { In = left };
-        }
     }
 
     void Use(in PlayerInput input, int tx, int ty)
@@ -355,18 +385,35 @@ public sealed class Player : Being
             if (heldSince == s.TickNo && s.Blushgrove.Use(what)) Used(0.35, what.X - Body.X, what.Y - Body.Y);
             return;
         }
+        // And somebody or something at the tavern, the same (decision 0145). Whoever sits there or talks does nothing else.
+        if (s.Tavern.Pointed(input.AimX, input.AimY) is { } there)
+        {
+            if (heldSince == s.TickNo && s.Tavern.Use(there) && !s.Tavern.Holds) Used(0.35, there.X - Body.X, there.Y - Body.Y);
+            return;
+        }
+        if (s.Tavern.Holds) return;
         // Whoever carries a flame has no hand free.
         if (s.Blushgrove.Flame) return;
         ItemKind held = Held.IsEmpty ? Items.Of(Items.None) : Items.Of(Held.Item);
         double dirX = input.AimX - Body.X, dirY = input.AimY - Body.Y;
         // Drunk: once a press, and only when something is missing. What gives a heart for good is taken in at once.
-        if (held.Drinks > 0 || held.Hearts > 0)
+        if (held.Drinks > 0 || held.Hearts > 0 || held.Hurries > 0)
         {
             if (heldSince != s.TickNo || SwallowedBy != 0 || (held.Drinks > 0 && Health >= MaxHealth) || (held.Hearts > 0 && HeartsGiven >= MostGiven)) return;
             Bag.Take(Slot, 1);
             Mend(held.Drinks);
+            Feed(held.Feeds);
+            Quick = Math.Max(Quick, held.Hurries);
             if (held.Hearts > 0) GiveHearts(held.Hearts);
             s.Sounds.At(held.Hearts > 0 ? Cues.HeartGiven : Cues.Drinks, Body.X, Body.Y);
+            Used(held.Swing, dirX, dirY);
+            return;
+        }
+        // It plays, once a press.
+        if (held.Plays.Length > 0)
+        {
+            if (heldSince != s.TickNo) return;
+            s.Sounds.At(held.Plays, Body.X, Body.Y);
             Used(held.Swing, dirX, dirY);
             return;
         }
@@ -398,6 +445,8 @@ public sealed class Player : Being
                 return;
             }
             Glow -= held.Glow;
+            // What flies over the floor is hit there where it can be, and not where it is seen (decision 0149).
+            if (s.Dare.Aimed(input.AimX, input.AimY) is var (atX, atY)) (dirX, dirY) = (atX - Body.X, atY - Body.Y);
             s.Flight.Loose(shot, this, Body.X, Body.Y, dirX, dirY);
             Used(held.Swing, dirX, dirY);
             return;
@@ -406,6 +455,7 @@ public sealed class Player : Being
         if (blow == null && held.Harm <= 0) return;
         // With nothing to dig within reach and nothing to strike with, there is nothing to do.
         if (blow == null && (Target == null || s.Digging.TargetAt(tx, ty) == null)) return;
+        if (s.Dare.Aimed(input.AimX, input.AimY) is var (himX, himY)) (dirX, dirY) = (himX - Body.X, himY - Body.Y);
         swing = new Swing(blow, held.Harm, dirX, dirY, Target, (blow?.LandsAt ?? 0) + GameSession.Tick);
         if (blow != null) s.Sounds.At(blow.Sound, Body.X, Body.Y, 0.8);
         Used(held.Swing, dirX, dirY);
@@ -416,6 +466,7 @@ public sealed class Player : Being
         swing = null;
         int hit = begun.Blow == null ? 0 : s.Fighting.Blow(this, begun.Blow, begun.DirX, begun.DirY);
         if (hit > 0) Train(Skill.Melee, Skills.MeleeExperience * hit);
+        if (hit > 0 && begun.Blow is { Lands.Length: > 0 }) s.Sounds.At(begun.Blow.Lands, Body.X, Body.Y);
         // The stones that bind the waking stone (decision 0122).
         if (hit == 0 && s.Waking.Struck(begun, Times(Skill.Digging)) is { } bound)
         {
@@ -426,7 +477,7 @@ public sealed class Player : Being
         // The blow also strikes the tile aimed at, if it is within reach and no creature was hit, unless what is there
         // began its time during this hold: what the hold left (a stump, chips) waits for a new press.
         if (hit > 0 || begun.Harm <= 0 || begun.Tile is not { } tile || KeptOff(tile.X, tile.Y)) return;
-        Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging), (Body.X, Body.Y));
+        Strike struck = s.Digging.Strike(tile.X, tile.Y, begun.Harm, Times(Skill.Digging) * s.Company.Digs, (Body.X, Body.Y));
         if (struck is Strike.Hurt or Strike.Broke) Train(Skill.Digging, Skills.DigExperience);
         if (struck == Strike.TooWeak) TooHard((tile.X + 0.5, tile.Y + 0.5));
     }

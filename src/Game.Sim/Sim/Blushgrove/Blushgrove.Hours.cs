@@ -19,7 +19,7 @@ public sealed partial class Blushgrove
 
     void Hours(GroveState st, double dt)
     {
-        st.DayFor += dt;
+        if (Here) st.DayFor += dt;
         if (st.DayFor >= DayLasts && (!st.Evening || Awake(st))) Turn(st);
         if (st.Sits == 2 && st.OutFor < 0 && st.SitsFor < RestsFor && st.SitsFor + dt >= RestsFor) Turn(st);
         double takes = st.Sits == 2 ? DuskWhileSitting : DuskTakes;

@@ -1,5 +1,5 @@
 // Which of the interface's windows are open (Interface.cs): the bag, the crafting window beside it, the chat,
-// the pause menu. The layout (Layout.cs) places what is shown for each, and what is under the pointer depends
+// the pause menu, and the window for talking with somebody. The layout (Layout.cs) places what is shown for each, and what is under the pointer depends
 // on what is open. The crafting window is never open without the bag.
 
 namespace Game.Ui;
@@ -17,4 +17,13 @@ public enum Open
 
     /// <summary>The crafting window beside the bag (decision 0039); it is open only with the bag.</summary>
     Crafting = 16,
+
+    /// <summary>The window for talking with somebody of the tavern (decision 0145): open for as long as the session says that they talk.</summary>
+    Talk = 32,
+
+    /// <summary>The window for trading with them (decision 0146), with the bag's own under it.</summary>
+    Trade = 64,
+
+    /// <summary>The tavern's notice board (decision 0147).</summary>
+    Board = 128,
 }

@@ -264,6 +264,9 @@ public static class SavedGame
         session.Starwell.Resume(saved.Starwell);
         session.Keepers.Resume(saved.Keepers);
         session.Blushgrove.Resume(saved.Grove);
+        session.Tavern.Resume(saved.Tavern);
+        session.Dare.Resume(saved.Dare);
+        session.Company.Resume(saved.Friend);
         session.Giving.Resume(saved.Given);
         // What the player held and no slot could take as it was read (decision 0034) is laid at their feet, once
         // the drops kept are back and the number the next one gets is known, so that no two drops share one.

@@ -9,6 +9,11 @@ public sealed record BodySounds(string Hurt, string Dies)
     public static readonly IReadOnlyDictionary<string, BodySounds> ByFamily = new Dictionary<string, BodySounds>
     {
         ["player"] = new("hurt.player", "die.player"),
+        // Whoever walks with the player (decision 0148): hurt, and sat down on the ground.
+        ["friend"] = new("hurt.friend", "friend.sits"),
+        // The Stranger, and the ravens he is (decision 0149). Neither dies: one sits down, the others are feathers.
+        ["stranger"] = new("hurt.stranger", "hurt.stranger"),
+        ["raven"] = new("hurt.raven", "hurt.raven"),
         ["beast"] = new("hurt.beast", "die.beast"),
         ["slime"] = new("hurt.slime", "die.slime"),
         // A critter is never hurt (decision 0074): it has no sound of a body struck.

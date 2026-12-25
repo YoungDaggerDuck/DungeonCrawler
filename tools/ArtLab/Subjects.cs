@@ -11,6 +11,7 @@ using Engine.Graphics;
 using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
+using Game.Sim;
 using Game.Gen;
 using Game.Rendering;
 using Game.Worlds;
@@ -239,8 +240,8 @@ public static partial class Subjects
         foreach ((string name, ushort kind) in new[] { ("spruce", Tiles.Spruce), ("young-tree", Tiles.YoungTree), ("young-spruce", Tiles.YoungSpruce) })
             for (int design = 0; design < ObjectArt.Designs(kind); design++)
                 subjects.Add(Shown(new Subject($"{name}-{design + 1}", "terrain", "tree", art.Object(kind, design * ObjectArt.SwayFrames + 1).Colour) { Ours = true }));
-        foreach (Facing facing in Enum.GetValues<Facing>())
-            subjects.Add(new Subject($"figure-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Figure(FigureLook.Player, facing)) { Ours = true });
+        foreach ((string side, Heading heading) in new[] { ("front", Heading.South), ("side", Heading.East), ("back", Heading.North) })
+            subjects.Add(new Subject($"figure-{side}", "creatures", "sprite", art.Figure(FigureLook.Player, heading).Colour) { Ours = true });
         subjects.Add(new Subject("torch", "creatures", "object", art.Object(Tiles.Torch).Colour) { Ours = true });
         subjects.Add(new Subject("fence", "creatures", "object", art.Object(Tiles.Fence).Colour) { Ours = true });
         // What lies flat is held to the rules of what stands, though it is painted with the ground.

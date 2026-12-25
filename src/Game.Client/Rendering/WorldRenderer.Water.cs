@@ -11,7 +11,7 @@ public sealed partial class WorldRenderer
     public List<OpenWater>? Waters { get; set; }
 
     // Where each was last painted for, and when: by its place in the list.
-    readonly (OpenWater? Water, int Moment, double Left, double Top, double Right, double Bottom)[] waterSeen = new (OpenWater?, int, double, double, double, double)[8];
+    readonly (OpenWater? Water, int Moment, double Left, double Top, double Right, double Bottom)[] waterSeen = new (OpenWater?, int, double, double, double, double)[Scene.WatersMost];
 
     // True if a tile's water is one of those, and so has its own light on it.
     bool Moves(int tx, int ty)

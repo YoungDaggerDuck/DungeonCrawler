@@ -8,6 +8,10 @@ public static class Shots
     [
         // Fifteen tiles a second for 0.8 s: a range of twelve tiles.
         new() { Name = "arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 15, Life = 0.8, Radius = 2, Harm = 9, Push = 90 },
+        // Rune's, truer than the player's; and what comes out of Villads' staff when it is a star, or three small ones (decision 0148).
+        new() { Name = "hunter-arrow", Sound = "loose.bow", Lands = "shot.lands", Speed = 16, Life = 0.8, Radius = 2.5, Harm = 18, Push = 110 },
+        new() { Name = "stray-star", Sound = "star.flies", Lands = "shot.lands", Speed = 9, Life = 1.1, Radius = 4, Harm = 19, Push = 170, Bounces = 1 },
+        new() { Name = "small-star", Sound = "star.flies", Lands = "shot.lands", Speed = 10, Life = 0.9, Radius = 3, Harm = 9, Push = 90 },
         // The bone slime's own skull (decision 0114): eight tiles out at most, and back.
         new() { Name = "skull", Sound = "skull.spat", Lands = "skull.knocks", Speed = 7.5, Life = 2.2, Radius = 4, Harm = 11, Push = 130, Pierces = true, Returns = true },
         // What the two wands throw (decision 0124), one thing each. A seed that opens into a flower where it falls, and holds what stands there; and a small whale of stars that goes

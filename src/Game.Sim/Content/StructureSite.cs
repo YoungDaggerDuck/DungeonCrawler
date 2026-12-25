@@ -22,4 +22,7 @@ public sealed record StructureSite
     /// </summary>
     public int InWorld { get; init; }
     public int Apart { get; init; } = 2;
+
+    /// <summary>Of those there are a set number of in the world: as near as there is room to where a gate's way out ends, and chosen before the others, instead of anywhere (decision 0140): the first house one comes to.</summary>
+    public bool ByTheGate { get; init; }
 }

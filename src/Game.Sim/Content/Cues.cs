@@ -87,6 +87,41 @@ public static class Cues
     public static readonly string[] BellFlowers = ["bell.flower.0", "bell.flower.1", "bell.flower.2", "bell.flower.3", "bell.flower.4"];
     public static readonly string[] WindBells = ["wind.bell.0", "wind.bell.1", "wind.bell.2", "wind.bell.3", "wind.bell.4"];
     public const string TuneBreaks = "tune.breaks";
+
+    /// <summary>The people of the tavern, as the client has them heard (decision 0143): a syllable, a laugh, a room full of them.</summary>
+    public const string TavernVoice = "tavern.voice";
+    public const string TavernLaugh = "tavern.laugh";
+    public const string TavernMurmur = "tavern.murmur";
+
+    /// <summary>The player at the tavern (decision 0145): they sit down, get up, eat, pay; and the mole hums.</summary>
+    public const string SitsDown = "sits.down";
+    public const string GetsUp = "gets.up";
+    public const string Eats = "eats";
+    public const string CoinsPaid = "coins.paid";
+
+    /// <summary>A note taken from the tavern's board, or put back on it (decision 0147).</summary>
+    public const string NoteTaken = "note.taken";
+
+    /// <summary>Whoever walks with the player gives them a heart back; and a spell that was only flowers (decision 0148).</summary>
+    public const string FriendHeals = "friend.heals", FlowersPop = "flowers.pop";
+    public const string MoleHums = "mole.hums";
+
+    /// <summary>The Stranger's evening (decision 0149): the candles turn blue, and back; a chair scrapes; his wings open, go through the room, beat, and are shaken out; his feathers fly, stand in the floor and are called home; he is ravens, one caws, one is struck to feathers, the one that is him is found; he falls to the floor,
+    /// has had enough, sits again; a mug comes flying; glass breaks; somebody cries out.</summary>
+    public const string CandlesTurn = "candles.turn", CandlesTurnBack = "candles.turn.back", ChairScrapes = "chair.scrapes", WingsOpen = "wings.open", WingsSweep = "wings.sweep", WingsBeat = "wings.beat", WingsShake = "wings.shake", FeathersFly = "feathers.fly", FeatherStands = "feather.stands", FeathersCalled = "feathers.called",
+        RavensBurst = "ravens.burst", RavenCaws = "raven.caws", RavenScatters = "raven.scatters", RavenFound = "raven.found", StrangerDrops = "stranger.drops", StrangerYields = "stranger.yields", StrangerSits = "stranger.sits", MugThrown = "mug.thrown", GlassBreaks = "glass.breaks", TavernScream = "tavern.scream";
+
+    /// <summary>And his second form (decision 0152): he goes down; the candles go out; his four wings open; the quill goes up, and across; ink is written, and takes fire; he goes into the floor, it boils, he bursts out of it; his ravens gather abreast, and come; he goes up; feathers are heard above, and are down; he
+    /// falls, and is there; he is three.</summary>
+    public const string StrangerFalters = "stranger.falters", CandlesOut = "candles.out", KingRises = "king.rises", WindRises = "king.winds", KingWhirls = "king.whirls", KingReels = "king.reels", InkWritten = "ink.written", InkBurns = "ink.burns", ShadowSinks = "shadow.sinks", ShadowBoils = "shadow.boils", ShadowBursts = "shadow.bursts",
+        RavensAbreast = "ravens.abreast", RavensRush = "ravens.rush", WingsSoar = "wings.soar", FeathersAbove = "feathers.above", FeathersRain = "feathers.rain", KingFalls = "king.falls", KingCrashes = "king.crashes", HeIsThree = "he.is.three";
+
+    /// <summary>A game of dice (decision 0150): the die in its box, pegs set, and the mole, who has eaten all of it.</summary>
+    public const string DieRolls = "die.rolls", PegsSet = "pegs.set", MoleEats = "mole.eats";
+
+    /// <summary>A frying pan that meets somebody, and a music box (decision 0146).</summary>
+    public const string PanRings = "pan.rings";
+    public const string PlaysBox = "music.box";
     public static readonly string[] LanternChimes = ["lantern.chime.0", "lantern.chime.1", "lantern.chime.2", "lantern.chime.3", "lantern.chime.4", "lantern.chime.5"];
 
     public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
@@ -94,5 +129,7 @@ public static class Cues
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
         GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
-        TuneBreaks, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
+        TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, NoteTaken, FriendHeals, FlowersPop, MoleHums, DieRolls, PegsSet, MoleEats,
+        CandlesTurn, CandlesTurnBack, ChairScrapes, WingsOpen, WingsSweep, WingsBeat, WingsShake, FeathersFly, FeatherStands, FeathersCalled, RavensBurst, RavenCaws, RavenScatters, RavenFound, StrangerDrops, StrangerYields, StrangerSits, MugThrown, GlassBreaks, TavernScream,
+        StrangerFalters, CandlesOut, KingRises, WindRises, KingWhirls, KingReels, InkWritten, InkBurns, ShadowSinks, ShadowBoils, ShadowBursts, RavensAbreast, RavensRush, WingsSoar, FeathersAbove, FeathersRain, KingFalls, KingCrashes, HeIsThree, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

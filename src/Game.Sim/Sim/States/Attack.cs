@@ -48,6 +48,8 @@ public static class Attack
             if (blow.Swallows)
             {
                 if (s.Player.Swallow(mob, blow)) return MobState.Hold;
+                // Whoever walks with the player is too much of a mouthful: they are only knocked.
+                if (s.Company.Fights) s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y);
             }
             else s.Fighting.Blow(mob, blow, mob.Strike.X, mob.Strike.Y);
             if (blow.Ends)
@@ -66,7 +68,7 @@ public static class Attack
     // farther than it strikes and half a tile.
     static void Aim(Mob mob, CreatureKind kind, BlowKind blow, GameSession s)
     {
-        Body to = s.Player.Body;
+        Body to = s.Company.QuarryOf(mob, out _).Body;
         double ahead = blow.Leads * blow.Leaps;
         double dx = (to.X + to.VX * ahead - mob.Body.X) / World.TS, dy = (to.Y + to.VY * ahead - mob.Body.Y) / World.TS;
         double far = Math.Sqrt(dx * dx + dy * dy), most = kind.StrikesWithin + 0.5;
@@ -92,7 +94,8 @@ public static class Attack
         if (!mob.Strike.Lunged)
         {
             mob.Strike.Lunged = true;
-            double dx = s.Player.Body.X - mob.Body.X, dy = s.Player.Body.Y - mob.Body.Y;
+            Body to = s.Company.QuarryOf(mob, out _).Body;
+            double dx = to.X - mob.Body.X, dy = to.Y - mob.Body.Y;
             mob.Face(dx, dy);
             s.Flight.Loose(shot, mob, mob.Body.X, mob.Body.Y, dx, dy);
         }

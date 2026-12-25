@@ -129,7 +129,7 @@ The owner's, which no reference is needed for. The art lab checks each one (`pro
    is stones all over, and a mass keeps its black.
 4. **Nothing repeats from tile to tile.** Terrain is painted from its place in the world; two tiles side by
    side never carry the same small detail.
-5. **A figure is 18 to 22 pixels high and 11 to 15 wide.**
+5. **A figure is 28 to 36 pixels high and 18 to 28 wide**, two tiles high and half of it head (the owner's little folk, 24 December 2026, decisions 0142 and 0144; before that 18 to 22 by 11 to 15).
 6. **A figure stands out from the floor it stands on**, under a torch.
 
 From the engine guide's §6, kept: colours come from the shared ramps in `Palette.cs`, named by ramp and step;

@@ -42,8 +42,9 @@ public sealed partial class Blushgrove(GameSession session)
     /// <summary>All of it, once somebody has been there; nothing before.</summary>
     public GroveState? State { get; private set; }
 
-    /// <summary>True while the player is in it.</summary>
+    /// <summary>True while the player is in it; and while they are so near that all of it is to be alive, long before any of it is seen (Rings.Ready).</summary>
     public bool Here { get; private set; }
+    public bool Near => State is { } st && Rings.Within(s.Player.Body, st.X, st.Y, BlushgrovePlan.Wide, BlushgrovePlan.High, Rings.Ready);
 
     /// <summary>What E would use from where the player stands: worked out each tick, for the client to show.</summary>
     public GroveUse Chosen { get; private set; }
@@ -101,28 +102,27 @@ public sealed partial class Blushgrove(GameSession session)
     /// <summary>One tick, after everybody has moved.</summary>
     public void Step(in PlayerInput input, double dt)
     {
-        if (State == null && s.TickNo % 10 == 0) Look();
+        if (State == null && (Lies(Tiles.OldCherry) ?? Lies(Tiles.OldCherryAwake)) is { } found) State = new GroveState { X = found.X, Y = found.Y };
         Chosen = default;
         if (State is not { } st) return;
-        Player player = s.Player;
-        double px = player.Body.X - st.X * TS, py = player.Body.Y - st.Y * TS;
-        Here = px > -2 * TS && py > -2 * TS && px < (BlushgrovePlan.Wide + 2) * TS && py < (BlushgrovePlan.High + 2) * TS;
-        if (!Here || !player.Alive)
+        Here = s.Player.Alive && Rings.Within(s.Player.Body, st.X, st.Y, BlushgrovePlan.Wide, BlushgrovePlan.High, 2);
+        if (!Here)
         {
             // A flame does not go out into the dark with them, and nobody is left sitting.
             if (st.Flame) PutOut(st);
             (st.Sits, st.OutFor, st.Tune, st.CrumbsFor) = (0, -1, 0, -1);
-            Here &= player.Alive;
-            if (!Here) return;
+            if (!Near) return;
         }
+        // Whoever lives there goes on with it while the player is near, and nobody stops in the middle of a step as they look back at it from its gate; but the day waits for them.
         Hours(st, dt);
         Man(st, dt);
         Bells(st, dt);
         Koi(st, dt);
         Sitting(st, input, dt);
         Fox(st, dt);
-        Tree(st, dt);
+        if (Here) Tree(st, dt);
         Breathe(st, dt);
+        if (!Here) return;
         if (s.Giving.Now != null || st.WakesFor is >= 0 and < HeartAfter) return;
         Chosen = Nearest(st);
         if (input.InteractPressed && Chosen.Spot != GroveSpot.None) Use(Chosen);
@@ -182,20 +182,7 @@ public sealed partial class Blushgrove(GameSession session)
     }
 
     // Whether the player has come to it: there is one in a world, found by its old cherry.
-    void Look()
-    {
-        int px = Num.FloorToInt(s.Player.Body.X / TS), py = Num.FloorToInt(s.Player.Body.Y / TS), cx = Num.FloorDiv(px, Chunk.Size), cy = Num.FloorDiv(py, Chunk.Size);
-        for (int j = -4; j <= 4; j++)
-            for (int i = -4; i <= 4; i++)
-                foreach (ushort old in (ReadOnlySpan<ushort>)[Tiles.OldCherry, Tiles.OldCherryAwake])
-                {
-                    if (s.Census.Count(cx + i, cy + j, old) == 0 || s.World.GetChunk(cx + i, cy + j) is not { } chunk) continue;
-                    int at = Array.IndexOf(chunk.Tiles(TileLayer.Object), old), x = chunk.TileX + at % Chunk.Size - BlushgrovePlan.Old.X, y = chunk.TileY + at / Chunk.Size - BlushgrovePlan.Old.Y;
-                    if (px < x - 2 || py < y - 2 || px >= x + BlushgrovePlan.Wide + 2 || py >= y + BlushgrovePlan.High + 2) continue;
-                    State = new GroveState { X = x, Y = y };
-                    return;
-                }
-    }
+    (int X, int Y)? Lies(ushort mark) => PlaceFinder.Near(s, "blushgrove", BlushgrovePlan.Wide, BlushgrovePlan.High, mark, BlushgrovePlan.Old);
 
     /// <summary>Puts back what a save says of it.</summary>
     public void Resume(GroveState? state) => State = state;

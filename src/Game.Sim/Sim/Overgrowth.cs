@@ -15,8 +15,8 @@ namespace Game.Sim;
 
 public sealed class Overgrowth(GameSession s)
 {
-    /// <summary>How far from the player moss moves, in tiles across or down: a little further than a window ever shows (Spawning.Shown).</summary>
-    public const int Within = Spawning.Shown + 2;
+    /// <summary>How far from the player moss moves, in tiles across or down: well past what any window shows.</summary>
+    public const int Within = Rings.Ready;
 
     /// <summary>Ticks from one look at it to the next. At each, moss near a fire draws back by a level.</summary>
     public const int Beat = 6;

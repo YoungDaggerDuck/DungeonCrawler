@@ -57,7 +57,7 @@ public static class TempleTests
         for (int seed = 1; seed <= 3; seed++)
         {
             var plan = new Plan(seed);
-            Laid laid = plan.Landmarks.Everywhere()[0];
+            Laid laid = plan.Landmarks.Everywhere().First(l => l.Kind == plan.Structures.IndexOf("temple"));
             var chunks = new Dictionary<(int, int), Chunk>();
             int moss = 0, slabs = 0;
             for (int y = laid.Y; y < laid.Y + laid.Height; y++)

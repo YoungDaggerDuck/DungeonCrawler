@@ -7,8 +7,8 @@ namespace Game.Rendering;
 
 public sealed partial class WorldRenderer
 {
-    // Where no scene has petals of its own (a picture, a test) they lie as the plan laid them.
-    PetalCover? petals;
+    // Where no scene has petals of its own (a picture, a test) they lie as the plan laid them; and the leaves of Amberhollow, likewise.
+    PetalCover? petals, leaves;
 
     void DrawPetals(in View view, int tx0, int ty0, int tx1, int ty1)
     {
@@ -16,9 +16,11 @@ public sealed partial class WorldRenderer
         foreach (BakedChunk chunk in seen)
         {
             if (chunk.Petalled.Count == 0) continue;
-            if (cover == null)
+            (int fx, int fy) = chunk.Petalled[0];
+            Strewn of = Strewn.Leaves.LiesOn(world.GetTile(Content.TileLayer.Ground, fx, fy)) ? Strewn.Leaves : Strewn.Petals;
+            if (cover?.Strewn != of)
             {
-                cover = Temple?.Petals ?? (petals ??= new PetalCover(world));
+                cover = of == Strewn.Leaves ? Temple?.Leaves ?? (leaves ??= new PetalCover(world, of)) : Temple?.Petals ?? (petals ??= new PetalCover(world, of));
                 cover.Begin();
             }
             foreach ((int x, int y) in chunk.Petalled)

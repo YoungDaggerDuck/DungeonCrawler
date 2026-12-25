@@ -1,6 +1,8 @@
 // The petals that lie on the grass of the Blushgrove (decision 0137; the owner, 23 December 2026: "scatter more and not as hbig lumps where they are now", and: "too many cherry blossom leaves fly up when walking around even where they are not"). How many lie on a tile is its ground's
 // state, from the plan; where each lies, its shape and its tone are its place's. Of those somebody walks over one in three lifts, never more than six at once: it leaves the ground, drifts a step aside no higher than a knee, and lies where it came down.
 //
+// The leaves of Amberhollow lie and lift the same way (decision 0140): what is strewn is told by a Strewn, whose shapes and tones they have.
+//
 // It is the client's alone and decides nothing: a tile not seen for a while lies again as it lay. WorldRenderer.Grove.cs draws what lies; Scene.Grove.Air.cs what is in the air.
 
 using Engine;
@@ -11,16 +13,19 @@ using Game.Worlds;
 
 namespace Game.Rendering;
 
-public sealed class PetalCover(World world)
+public sealed class PetalCover(World world, Strewn strewn)
 {
     const int TS = World.TS;
+
+    /// <summary>What it is that lies.</summary>
+    public Strewn Strewn => strewn;
 
     /// <summary>The most that lie on one tile, and that are in the air at once.</summary>
     public const int Most = 44, MostAloft = 6;
 
-    /// <summary>The five tones of a petal, from the deepest; and their shapes: each pixel of one, and how light it is.</summary>
+    /// <summary>The five tones of a petal, from the deepest.</summary>
     public static readonly Rgba[] Tones = [Rgba.Hex("#e684a6"), Rgba.Hex("#f3a0b9"), Rgba.Hex("#fab6c8"), Rgba.Hex("#ffcbd6"), Rgba.Hex("#ffe0e4")];
-    static readonly (int X, int Y, double Light)[][] shapes = [[(0, 0, 1), (1, 0, 0.93)], [(0, 0, 1), (1, 0, 0.95), (1, 1, 0.87)], [(0, 0, 1), (1, 0, 0.95), (0, 1, 0.87)], [(0, 0, 1), (0, 1, 0.89)], [(0, 0, 1)]];
+    readonly (int X, int Y, double Light)[][] shapes = strewn.Shapes;
 
     internal struct Petal
     {
@@ -77,7 +82,7 @@ public sealed class PetalCover(World world)
     {
         if (!patches.TryGetValue(Key(x, y), out Patch? patch))
         {
-            int many = world.GetTile(TileLayer.Ground, x, y) is Tiles.GroveGrass or Tiles.GroveDarkGrass ? world.GetState(TileLayer.Ground, x, y) : 0;
+            int many = strewn.LiesOn(world.GetTile(TileLayer.Ground, x, y)) ? world.GetState(TileLayer.Ground, x, y) : 0;
             if (many == 0) return null;
             patches[Key(x, y)] = patch = New(x, y, many);
         }
@@ -96,7 +101,7 @@ public sealed class PetalCover(World world)
             // Some lie in a handful drawn out along the wind; none on another.
             (int px, int py) = k % 5 == 4 && patch.Count > 0 ? (patch.All[patch.Count - 1].X + 3 + (int)(h % 3), patch.All[patch.Count - 1].Y - 1 + (int)(h >> 8) % 3) : ((int)(h % 15), (int)(h >> 8) % 15);
             if ((uint)px > 14 || (uint)py > 14 || Lies(patch, px, py)) continue;
-            int shape = (g % 100) switch { < 32 => 0, < 53 => 1, < 74 => 2, < 85 => 3, _ => 4 }, tone = (g / 100 % 100) switch { < 12 => 0, < 39 => 1, < 69 => 2, < 90 => 3, _ => 4 };
+            (int shape, int tone) = strewn.Which(g, x * TS + px, y * TS + py);
             patch.All[patch.Count++] = new Petal { X = (byte)px, Y = (byte)py, Shape = (byte)shape, Tone = (byte)tone };
         }
         return patch;
@@ -110,7 +115,7 @@ public sealed class PetalCover(World world)
     }
 
     // Each a little less bright than in the air, with a line of shade on its near side.
-    static void Paint(Patch patch)
+    void Paint(Patch patch)
     {
         patch.Stale = false;
         Span<uint> pixels = patch.Picture.Edit();
@@ -119,17 +124,15 @@ public sealed class PetalCover(World world)
         {
             Petal petal = patch.All[k];
             foreach ((int dx, int dy, _) in shapes[petal.Shape])
-                if (petal.Y + dy + 1 < TS && petal.X + dx < TS && pixels[(petal.Y + dy + 1) * TS + petal.X + dx] == 0) pixels[(petal.Y + dy + 1) * TS + petal.X + dx] = 50u << 24;
+                if (petal.Y + dy + 1 < TS && petal.X + dx < TS && pixels[(petal.Y + dy + 1) * TS + petal.X + dx] == 0) pixels[(petal.Y + dy + 1) * TS + petal.X + dx] = (uint)strewn.Shade << 24;
         }
         for (int k = 0; k < patch.Count; k++)
         {
             Petal petal = patch.All[k];
             foreach ((int dx, int dy, double light) in shapes[petal.Shape])
-                if (petal.Y + dy < TS && petal.X + dx < TS) pixels[(petal.Y + dy) * TS + petal.X + dx] = Shaded(Tones[petal.Tone], light * 0.95).Packed;
+                if (petal.Y + dy < TS && petal.X + dx < TS) pixels[(petal.Y + dy) * TS + petal.X + dx] = strewn.Colour(petal.Tone, light).Packed;
         }
     }
-
-    static Rgba Shaded(Rgba c, double by) => new((byte)(c.R * by), (byte)(c.G * by), (byte)(c.B * by));
 
     /// <summary>Somebody walks at a place, so fast: of the petals under their feet a few lift.</summary>
     public void Walk(double clock, double x, double y, double vx, double vy)
@@ -165,7 +168,7 @@ public sealed class PetalCover(World world)
         double aside = 6 + 8 * chance.Next(), along = 7 * chance.Next(), x = left + petal.X, y = top + petal.Y;
         (double toX, double toY) = (x + (-dy * side * aside + dx * along), y + (dx * side * aside + dy * along) * 0.7);
         // It comes down on grass, or stays where it is.
-        if (world.GetTile(TileLayer.Ground, Num.FloorToInt(toX / TS), Num.FloorToInt(toY / TS)) is not (Tiles.GroveGrass or Tiles.GroveDarkGrass) || world.IsWall(Num.FloorToInt(toX / TS), Num.FloorToInt(toY / TS))) return;
+        if (!strewn.LiesOn(world.GetTile(TileLayer.Ground, Num.FloorToInt(toX / TS), Num.FloorToInt(toY / TS))) || world.IsWall(Num.FloorToInt(toX / TS), Num.FloorToInt(toY / TS))) return;
         Aloft[free] = new Flight { FromX = x, FromY = y, ToX = toX, ToY = toY, Since = clock, Lasts = 0.9 + 0.6 * chance.Next(), Up = 4 + 6 * chance.Next(), Turn = 6.28 * chance.Next(), Shape = petal.Shape, Tone = petal.Tone, Flies = true };
         patch.All[which] = patch.All[--patch.Count];
         patch.Stale = true;
@@ -186,7 +189,7 @@ public sealed class PetalCover(World world)
                 patch.Seen = frame;
             }
             if (patch.Count >= Most) continue;
-            patch.All[patch.Count++] = new Petal { X = (byte)Math.Min(14, x - tx * TS), Y = (byte)Math.Min(14, y - ty * TS), Shape = (byte)((f.Shape + 1) % 3), Tone = (byte)f.Tone, Asked = true };
+            patch.All[patch.Count++] = new Petal { X = (byte)Math.Min(14, x - tx * TS), Y = (byte)Math.Min(14, y - ty * TS), Shape = (byte)(strewn == Strewn.Petals ? (f.Shape + 1) % 3 : f.Shape), Tone = (byte)f.Tone, Asked = true };
             patch.Stale = true;
         }
     }

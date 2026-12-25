@@ -7,6 +7,7 @@ using Game.Art;
 using Game.Content;
 using Game.Gen;
 using Game.Rendering;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -275,7 +276,7 @@ public static class LightTests
         World world = Halves.ToWorld();
         using var worldRenderer = new WorldRenderer(world, renderer, art);
         // A figure on a whole art pixel, and a light of its own that moves with it.
-        Mover figure = ArtTests.Figure(art, Facing.Side, false, 10 * TS + 3, 4 * TS + 5, 1);
+        Mover figure = ArtTests.Figure(art, Heading.East, 10 * TS + 3, 4 * TS + 5, 1);
         MovingLight carried = new() { X = figure.X, Y = figure.Y, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 };
 
         int wide = Halves.Width * TS, high = Halves.Height * TS + Look.TopRise;

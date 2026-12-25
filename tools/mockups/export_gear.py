@@ -1,6 +1,5 @@
-# Writes what is worn on the explorer into the game (decision 0138), from gear.py, which the owner approved on 23 December 2026 ("New armor way better than old! Fix old in a better style like the new one!", "This is so fucking good!"):
+# Writes the items the Blushgrove gives into the game (decision 0138) from gear.py, which the owner approved on 23 December 2026 ("New armor way better than old! Fix old in a better style like the new one!"). How they are worn is export_figure.py's (0144).
 #
-#   src/Game.Client/Art/WornDrawings.g.cs     a head to a hat, a body with its arms to a robe, tones to what is on the legs: FigureLook.cs puts them on
 #   src/Game.Client/Art/ItemArt.Grove.g.cs    the items the Blushgrove gives
 #
 # Run from the repository's root: python3 -I tools/mockups/export_gear.py
@@ -28,29 +27,6 @@ def lettered(sides, colours):
     out = [["".join(of(c) for c in r) for r in rows] for rows in sides]; return out, " ".join(l + tone(colours[c]) for c, l in seen.items())
 
 
-def rows(r, deep="        "): return "\n".join([deep + "["] + [f'{deep}    "{q}",' for q in r] + [deep + "]"])
-
-
-def head(name, piece, note):
-    x, y, sides, colours = piece; order = [sides[k] for k in ("front", "side", "back")]; order = [q[2] if isinstance(q, tuple) else q for q in order]; (f, s, b), t = lettered(order, colours)
-    return [f"    /// <summary>{note}</summary>", f"    public static readonly WornHead {name} = new({x}, {y},", rows(f) + ",", rows(s) + ",", rows(b) + ",", f'        "{t}");', ""]
-
-
-def body(name, piece, note):
-    sides, arms, colours = piece; order = [sides[k] for k in ("front", "side", "back")]; r, t = lettered([q[2] for q in order], colours); at = ", ".join(f"({q[0]}, {q[1]})" for q in order); arm = {c: colours[c] for c in "utTVyYsS" if c in colours}
-    return [f"    /// <summary>{note}</summary>", f"    public static readonly WornBody {name} = new([{at}],"] + [rows(q) + "," for q in r] + ["        [" + ", ".join(f'"{a}"' for a in arms) + "],", f'        "{t}", "{" ".join(k + tone(v) for k, v in arm.items())}");', ""]
-
-
-def legs(name, colours, note): return [f"    /// <summary>{note}</summary>", f'    public static readonly WornLegs {name} = new("{" ".join(k + tone(v) for k, v in colours.items())}");', ""]
-
-
-out = [HEAD + "// FigureLook.cs puts a figure together from them.", "", "namespace Game.Art;", "", "static class WornDrawings", "{"]
-out += head("BlossomHat", W.HAT, "The Blossom hat: straw, a ribbon, a blossom.") + head("MossHood", W.HOOD, "The moss hood, and a sprout on it.") + head("GlowcapCrown", W.crown(), "The crown of glowcaps, on the explorer's own hair.")
-out += body("BlossomRobe", W.ROBE, "The Blossom robe: rose silk, fleece, a sash.") + body("MossTunic", W.JERKIN, "The moss tunic.")
-out += legs("BlossomSandals", W.SANDALS, "The Blossom sandals, and the skirt over them.") + legs("MossLeggings", W.BOOTS, "The moss leggings and their boots.")
-out[-1] = "}"
-open("src/Game.Client/Art/WornDrawings.g.cs", "w", newline="\n").write("\n".join(out) + "\n")
-
 # A sprig of young tea, two leaves and a bud, and a smaller one beside it.
 TEA = (["................",
         "..........55....",
@@ -74,7 +50,7 @@ for name, (picture, colours) in ITEMS:
     (r,), t = lettered([picture], colours); out += [f"    internal static PixelCanvas {name}() => Sprites.Sprite(", "    ["] + [f'        "{q}",' for q in r] + ["    ], new Pal { " + ", ".join("{ '%s', \"#%s\" }" % (q[0], q[1:]) for q in t.split(" ")) + " });", ""]
 out[-1] = "}"
 open("src/Game.Client/Art/ItemArt.Grove.g.cs", "w", newline="\n").write("\n".join(out) + "\n")
-print("worn and items written")
+print("items written")
 
 if len(sys.argv) > 1:
     from PIL import Image

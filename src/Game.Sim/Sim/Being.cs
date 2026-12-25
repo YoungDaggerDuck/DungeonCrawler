@@ -53,6 +53,9 @@ public abstract class Being
 
     public bool Alive => Health > 0;
 
+    /// <summary>How many times as much a hit harms it now as it would another: 1, but for one that has let its guard down, or has some way of keeping it up.</summary>
+    public virtual double Suffers(in Hit hit) => 1;
+
     /// <summary>The being that last hit it.</summary>
     public Being? LastHitBy { get; set; }
 

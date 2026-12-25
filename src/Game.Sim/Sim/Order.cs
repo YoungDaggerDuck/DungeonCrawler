@@ -35,6 +35,17 @@ public readonly record struct Order(OrderKind Kind, int Slot = -1, int Other = -
     /// <summary>A recipe made so many times over, as many of them as can be.</summary>
     public static Order Craft(int recipe, int times = 1) => new(OrderKind.Craft, Recipe: recipe, Times: times);
 
+    /// <summary>One of the things that can be said to whoever the player talks with at the tavern (decision 0145), by its place among them; −1 for goodbye, whatever there is to say.</summary>
+    public static Order Say(int choice) => new(OrderKind.Say, choice);
+
+    /// <summary>So many of a ware bought from whoever the player trades with (decision 0146), by its place on the shelf; so many of what is in a slot sold; and the shelf left for all else there is to say.</summary>
+    public static Order Buy(int ware, int count = 1) => new(OrderKind.Buy, ware, count);
+    public static Order Sell(int slot, int count) => new(OrderKind.Sell, slot, count);
+    public static Order LeaveShelf() => new(OrderKind.LeaveShelf);
+
+    /// <summary>A note on the tavern's board taken on, or given up again (decision 0147), by the place it is pinned at.</summary>
+    public static Order Promise(int place) => new(OrderKind.Promise, place);
+
     /// <summary>True for an order that only moves stacks within the bag: what the interface's preview shows.</summary>
     public bool MovesInTheBag => Kind is OrderKind.Click or OrderKind.QuickMove or OrderKind.Swap or OrderKind.PutBack or OrderKind.Throw;
 }

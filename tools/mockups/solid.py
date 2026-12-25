@@ -39,12 +39,12 @@ def egg(p, c, r):
 
 # ------------------------------------------------------------------------------------------------------------ seeing
 
-def seen(f, w, back, front, high, tones, dress=None, fine=3, base=1.30, sun=2.75, fill=1.45, close=1.5, shade=0.40, cast=True, steps=70, least=0.5, stride=0.9):
+def seen(f, w, back, front, high, tones, dress=None, fine=3, base=1.30, sun=2.75, fill=1.45, close=1.5, shade=0.40, cast=True, steps=70, least=0.5, stride=0.9, around=None):
     """
     The picture of `f(x, y, z)`: places as in block.py, x east from the middle, y south (0 its foot), z up; it reaches `back` north, `front` south and `high` up. `tones` its ramp; `dress(x, y, z, n)` gives for each place seen how much lighter or darker it is, and may give another ramp too: (tone, which ramp of `tones`).
-    A sheet with its origin at the foot, `cast` its shadow, `n` and `at` for whoever paints on it.
+    A sheet with its origin at the foot, `cast` its shadow, `n` and `at` for whoever paints on it. `around`, if there is one, is what stands in its light and hems it in, itself included: the head over a body that is drawn without it.
     """
-    rows = back + front + high; oy = back + high; W, H = w * fine, rows * fine; xs = (np.arange(W) + 0.5) / fine - w / 2; rs = (np.arange(H) + 0.5) / fine - oy; R_, X = np.meshgrid(rs, xs, indexing="ij"); X, R_ = X.ravel().astype(F), R_.ravel().astype(F)
+    g = around or f; rows = back + front + high; oy = back + high; W, H = w * fine, rows * fine; xs = (np.arange(W) + 0.5) / fine - w / 2; rs = (np.arange(H) + 0.5) / fine - oy; R_, X = np.meshgrid(rs, xs, indexing="ij"); X, R_ = X.ravel().astype(F), R_.ravel().astype(F)
     top = np.full(X.shape, float(high), F); z = np.minimum(top, front - R_); live = np.nonzero(z > 0)[0]; hit = np.zeros(X.shape, bool)
     for _ in range(steps):
         if not len(live): break
@@ -53,9 +53,9 @@ def seen(f, w, back, front, high, tones, dress=None, fine=3, base=1.30, sun=2.75
     if not len(i): return s
     x, zz = X[i], np.maximum(z[i], 0.02); y = R_[i] + zz; e = 0.35; n = np.stack([f(x + e, y, zz) - f(x - e, y, zz), f(x, y + e, zz) - f(x, y - e, zz), f(x, y, zz + e) - f(x, y, zz - e)], 1); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-6)[:, None]
     dark = np.zeros(len(i), F); px, py, pz = x + n[:, 0] * 0.9, y + n[:, 1] * 0.9, zz + n[:, 2] * 0.9                               # what stands in its light
-    for k in range(1, 15): t = 1.1 * k; d = f(px + SUN[0] * t, py + SUN[1] * t, pz + SUN[2] * t); dark = np.maximum(dark, np.clip(0.9 - d / (0.10 * t + 0.2), 0, 1))
+    for k in range(1, 15): t = 1.1 * k; d = g(px + SUN[0] * t, py + SUN[1] * t, pz + SUN[2] * t); dark = np.maximum(dark, np.clip(0.9 - d / (0.10 * t + 0.2), 0, 1))
     hem = np.zeros(len(i), F)                                                                                                       # how closely it is hemmed in; the ground hems it in too
-    for t, k in ((1.5, 0.34), (3.0, 0.33), (5.5, 0.33)): d = np.minimum(f(x + n[:, 0] * t, y + n[:, 1] * t, zz + n[:, 2] * t), np.maximum(zz + n[:, 2] * t, 0)); hem += k * np.clip(1 - d / t, 0, 1)
+    for t, k in ((1.5, 0.34), (3.0, 0.33), (5.5, 0.33)): d = np.minimum(g(x + n[:, 0] * t, y + n[:, 1] * t, zz + n[:, 2] * t), np.maximum(zz + n[:, 2] * t, 0)); hem += k * np.clip(1 - d / t, 0, 1)
     tone = base + sun * np.maximum(n @ SUN.astype(F), 0) * (1 - (1 - shade) * dark) + fill * np.maximum(n @ FILL.astype(F), 0) - close * hem; which = np.zeros(len(i), int)
     if dress is not None:
         q = dress(x, y, zz, n)

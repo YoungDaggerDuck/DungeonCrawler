@@ -187,7 +187,7 @@ public static class InterfaceCostTests
 
     // What the interface's input and drawing make over the frames counted, all told, with the same input each frame
     // and nothing pressed: the pointer where it is. The first frames make the glyphs and break the lines, and are not counted.
-    static long Made(Renderer2D renderer, ArtLibrary art, Hands h, Action? alsoEachFrame = null)
+    internal static long Made(Renderer2D renderer, ArtLibrary art, Hands h, Action? alsoEachFrame = null)
     {
         var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         using var canvas = new GpuCanvas(renderer, h.Wide, h.High, depth: false);

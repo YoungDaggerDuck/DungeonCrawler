@@ -77,6 +77,23 @@ public static class Daylight
         return (now.R * rim, now.G * rim, now.B * rim);
     }
 
+    /// <summary>
+    /// The light of Amberhollow (decision 0140; tools/mockups/tavern.py): a warm day with a little shade under its trees, a low amber sun, and an evening blue enough for every lamp to count; and within the tavern, the day that falls in through its windows, and next to none of
+    /// an evening but the fires' and the candles'.
+    /// </summary>
+    static readonly (float R, float G, float B) AmberSun = (1.02f, 0.985f, 0.92f), AmberShade = (0.88f, 0.835f, 0.80f), AmberLow = (0.96f, 0.68f, 0.52f), AmberNight = (0.335f, 0.345f, 0.62f), Hall = (0.86f, 0.785f, 0.71f), HallNight = (0.31f, 0.255f, 0.35f);
+
+    /// <summary>Amberhollow's light at a tile under its open sky, so deep in as At's; and within its house; as far as the dusk has come.</summary>
+    public static (float R, float G, float B) InAmber(double depth, int x, int y, double dusk, bool room)
+    {
+        if (room) return Towards(Hall, HallNight, dusk);
+        double pools = Math.Clamp((Engine.Noise.VNoise((x + 0.5) / 7, (y + 0.5) / 7, 0xA3BE) - 0.28) / 0.34, 0, 1);
+        (float R, float G, float B) day = Towards(AmberShade, AmberSun, pools);
+        float rim = (float)(0.90 + 0.10 * Math.Clamp((depth - 1) / (Deep - 1), 0, 1));
+        (float R, float G, float B) now = dusk <= 0 ? day : dusk < Low ? Towards(day, AmberLow, dusk / Low) : Towards(AmberLow, AmberNight, (dusk - Low) / (1 - Low));
+        return (now.R * rim, now.G * rim, now.B * rim);
+    }
+
     static (float R, float G, float B) Towards((float R, float G, float B) a, (float R, float G, float B) b, double t) => ((float)(a.R + (b.R - a.R) * t), (float)(a.G + (b.G - a.G) * t), (float)(a.B + (b.B - a.B) * t));
 
     /// <summary>The least share of the day any open tile has: under a cloud's deepest and in the standing shade at once.</summary>
