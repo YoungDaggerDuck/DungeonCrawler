@@ -100,10 +100,20 @@ public sealed partial class Scene
         Burns(own.Stove, TavernPlaces.Stove, 3);
         Burns(own.Oven, TavernPlaces.Oven, 5);
         Burns(own.Kettle, TavernPlaces.Kettle, 1);
+        Put(own.Brew, (int)(placeNow * 6) % own.Brew.Count, TavernPlaces.Vat.X, TavernPlaces.Vat.Y, TavernPlaces.Vat.Y + 0.1);
+        Glow(TavernPlaces.Vat.X - 10, TavernPlaces.Vat.Y - 48, 16, 0.42, JarLight);
+        Lamp(TavernPlaces.Vat.X - 8, TavernPlaces.Vat.Y - 22, 3.8, 0.55, JarLight);
         Burns(own.Boiler, TavernPlaces.Boiler, 4);
         Burns(own.IronStove, TavernPlaces.SnugStove, 2);
         Burns(own.LowStove, TavernPlaces.LongStove, 6);
-        for (int k = 0; k < TavernPlaces.Tubs.Length; k++) Put(own.Tub, (int)(placeNow * 4 + 3 * k) % own.Tub.Count, TavernPlaces.Tubs[k].X, TavernPlaces.Tubs[k].Y, TavernPlaces.Tubs[k].Y);
+        // A candle on the edge of each tub.
+        for (int k = 0; k < TavernPlaces.Tubs.Length; k++)
+        {
+            (int tx, int ty) = TavernPlaces.Tubs[k];
+            Put(own.Tub, (int)(placeNow * 6 + 5 * k) % own.Tub.Count, tx, ty, ty);
+            Glow(tx + 14, ty - 51, 13, 0.40, JarLight);
+            Lamp(tx + 8, ty - 26, 4.0, 0.58, JarLight);
+        }
         Put(own.Lute, TavernPlaces.Lute.X, TavernPlaces.Lute.Y, TavernPlaces.Lute.Y);
         for (int k = 0; k < own.Beds.Length; k++) Put(own.Beds[k], 0, TavernDrawings.BedsAt[k].X, TavernDrawings.BedsAt[k].Y, TavernDrawings.BedsAt[k].Y);
 

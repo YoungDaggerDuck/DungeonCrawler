@@ -77,6 +77,47 @@ public static class TavernFilmTests
     }
 
     [GpuTest]
+    public static void WhatBurnsAndBubbles(Renderer2D renderer)
+    {
+        using var film = new Film(renderer, NewGame.Start(1), pointer: false, ["tavern", "film-looks"]) { Step = Film.Watched ? 2 : 60 };
+        film.Cut();
+        Hands h = film.Hands;
+        TavernState st = TavernViewTests.Come(h);
+        h.PointAtScreen(1180, 90).For(14);
+        double left = st.X, top = st.Y;
+        void Go(double x, double y, string where) => Check.That(h.WalkTo(left + x, top + y, 30), $"One can walk to {where} (they are at {h.Player.Body.X / TS - left:0.0}, {h.Player.Body.Y / TS - top:0.0}).");
+        void At(double hour, double x, double y, string scene)
+        {
+            film.Cut();
+            TavernViewTests.Turn(h.Session, hour);
+            h.Player.StandAt((left + x) * TS, (top + y) * TS);
+            st.People.Clear();
+            h.For(Film.Watched ? 26 : 6);
+            film.Scene(scene);
+        }
+
+        At(20.1, 33.9, 9.8, "01-the-hearth");
+        h.For(9);
+        At(20.6, 47.3, 16.4, "02-the-tubs");
+        h.For(7);
+        At(20.8, 15.2, 25.0, "03-the-brewhouse");
+        h.For(8);
+        At(18.6, 32.6, 21.6, "04-the-court");
+        h.For(1.5);
+        Go(29.6, 26, "the court");
+        Go(28.6, 32.4, "the tree");
+        Go(33.4, 37.4, "the stalls");
+        h.For(3);
+        At(19.4, 23.8, 42.2, "05-the-fire");
+        h.For(8);
+        At(12.4, 33.4, 37.6, "06-by-day");
+        h.For(3);
+        Go(31.4, 32.6, "the court by day");
+        h.For(3);
+        film.Cut();
+    }
+
+    [GpuTest]
     public static void AMorningAtTheStalls(Renderer2D renderer)
     {
         using var film = new Film(renderer, NewGame.Start(1), pointer: false, ["tavern", "film-stalls"]) { Step = Film.Watched ? 2 : 60 };

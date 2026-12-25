@@ -21,6 +21,7 @@ import teahouse as T  # noqa: E402
 import tearoom as R  # noqa: E402
 from taproom import AMBER, FIELD, OAK, stones  # noqa: E402
 import tavern_rooms as M  # noqa: E402
+import tavern_looks as L  # noqa: E402
 from tearoom import CEDAR, CLAY, CREAM, HONEY, INDIGO, IRON, LACQUER, MUSTARD, PAPERLIT, ROSE, STONE, TEAL, WALNUT  # noqa: E402
 
 LIME = ramp("#8d7a72", "#ab968a", "#c8b3a0", "#dfcbb2", "#efdfc6", "#faefd9", "#fffaec")                    # limewash, a little yellow with smoke
@@ -172,7 +173,7 @@ def inside():
     def pair(L): out.extend((n, s, at[0] + x, at[1] + y, at[1] + l, r) for n, s, x, y, l, r in L)
     stool = lambda x, y: q("Stool", P.stool(), x, y, (-6, 6, -9, 0)); stand = lambda x, y: q("Stand", P.night_stand(), x, y, (-7, 7, -10, 0)); seat = lambda x, y, way="back": q("Chair", M.chair(OAK, way), x, y, (-7, 7, -10, 0))
     # the hall
-    at[:] = room("hall"); q("BackBar", P.back_bar(), 32, 11, (-56, 56, -14, 0)); q("Bar", P.bar(), 32, 47, (-56, 56, -15, 0)); q("Notices", P.notice_board(), 136, 6, (-16, 16, -6, 0)); q("Slate", P.slate(), 120, 36, (-8, 8, -4, 0)); stand(262, 10); [stool(x, 62) for x in (-12, 14, 40, 66)]
+    at[:] = room("hall"); q("BackBar", P.back_bar(), 32, 11, (-56, 56, -14, 0)); q("Bar", P.bar(), 32, 47, (-56, 56, -15, 0)); q("Notices", P.notice_board(), 127, 6, (-16, 16, -6, 0)); q("Slate", P.slate(), 111, 36, (-8, 8, -4, 0)); stand(262, 10); [stool(x, 62) for x in (-12, 14, 40, 66)]
     q("Bench", P.bench(), 44, 89, (-32, 32, -9, 0)); q("LongTable", P.long_table(64, 0, False), 44, 110, (-32, 32, -14, 0)); q("Bench", P.bench(), 44, 125, (-32, 32, -9, 0)); q("BarrelTable", Y.barrel_table(), -24, 104, (-8, 8, -10, 0))
     # in the corner, as far from everybody as the hall goes: a table with nobody at it but him, the chair nobody takes, and an empty cage
     q("LonelyTable", P.lonely_table(), -31, 199, (-11, 11, -16, 0)); seat(-31, 216); q("Cage", P.bird_cage(), -9, 178, (-5, 5, -6, 0))
@@ -183,7 +184,7 @@ def inside():
     # the snug
     at[:] = room("snug"); [q("Bookcase", R.bookcase(32, k), x, 11, (-16, 16, -9, 0)) for k, x in ((1, 20), (5, 54))]; q("Painting", M.painting(1), 150, 5, None, 1); pair(side_chair("east", P.MOSSY, 1, 34, 71)); q("BoardTable", P.round_table("board"), 60, 72, (-11, 11, -18, 0)); pair(side_chair("west", LACQUER, 0, 86, 71)); q("Desk", R.desk(), 91, 15, (-16, 16, -13, 0)); seat(91, 32); q("Plant", R.pot_plant(0), 148, 92, (-6, 6, -9, 0)); q("FlowerTable", M.flower_table(0), 10, 92, (-8, 8, -11, 0)); q("ReadingChair", P.armchair("front", TEAL, 2), 137, 62, (-10, 10, -16, 0))
     # the brewhouse
-    at[:] = room("brew"); q("Vat", M.vat(), 92, 40, (-18, 18, -28, 0)); q("Hops", M.hops(56), 92, 5, None, 0); q("Casks", M.casks(3, 2), 162, 42, (-32, 32, -24, 0)); q("Malt", M.malt(), 28, 106, (-19, 19, -15, 0)); q("Barrel", R.barrel(), 62, 108, (-8, 8, -10, 0)); q("Barrel", R.barrel(), 82, 106, (-8, 8, -10, 0)); q("CasksLow", M.casks(3), 162, 108, (-32, 32, -24, 0))
+    at[:] = room("brew"); q("Vat", L.vat_stone(), 92, 40, (-18, 18, -28, 0)); q("Hops", M.hops(56), 92, 5, None, 0); q("Casks", M.casks(3, 2), 162, 42, (-32, 32, -24, 0)); q("Malt", M.malt(), 28, 106, (-19, 19, -15, 0)); q("Barrel", R.barrel(), 62, 108, (-8, 8, -10, 0)); q("Barrel", R.barrel(), 82, 106, (-8, 8, -10, 0)); q("CasksLow", M.casks(3), 162, 108, (-32, 32, -24, 0))
     # the games room
     at[:] = room("games"); q("Darts", P.dart_board(), 24, 14, None, 1); q("Cues", M.cue_rack(), 56, 15, None, 1); q("Trophies", M.trophies(), 104, 13, None, 1); q("Bagatelle", M.bagatelle(), 84, 72, (-32, 32, -28, 0)); q("ArmTable", Y.barrel_table(), 30, 102, (-8, 8, -10, 0)); stool(12, 100); stool(48, 100); q("Bench", P.bench(44), 104, 108, (-22, 22, -9, 0)); q("Plant", R.pot_plant(1), 138, 104, (-6, 6, -9, 0))
     # the bathhouse
@@ -212,7 +213,7 @@ def standing(): return [(s, x, y, line) for _, s, x, y, line, _ in inside()] + [
 def living(t=0.0):
     """What burns, boils and breathes."""
     q = lambda name, s, x, y: (s, room(name)[0] + x, room(name)[1] + y)
-    return [q("hall", P.fireplace(t), 184, 26), q("hall", P.mole(t * 0.25), 242, 50), q("kitchen", R.stove(t), 17, 22), q("kitchen", M.oven(t), 97, 28), q("brew", M.kettle(t), 34, 56), q("bath", M.bath_stove(t), 26, 30), q("bath", M.tub(t), 32, 84), q("bath", M.tub(t + 2.0), 82, 84), q("snug", M.iron_stove(t), 129, 15), q("long", M.iron_stove(t + 1, 24), 134, 102)]
+    return [q("hall", L.hearth(t / 3 % 1), 184, 26), q("hall", L.mole(t / 12 % 1), 242, 50), q("kitchen", R.stove(t), 17, 22), q("kitchen", M.oven(t), 97, 28), q("brew", L.kettle(t / 3 % 1), 34, 56), q("brew", L.vat(t / 3 % 1), 92, 40), q("bath", M.bath_stove(t), 26, 30), q("bath", L.tub(t / 6 % 1), 32, 84), q("bath", L.tub((t / 6 + 0.4) % 1), 82, 84), q("snug", M.iron_stove(t), 129, 15), q("long", M.iron_stove(t + 1, 24), 134, 102)]
 
 
 WHO = {w["name"]: w for w in K.FOLK}
@@ -252,6 +253,9 @@ TREE = (32.6, 29.2)                                                             
 ROAD = [(33.4, 29.5), (34.6, 33), (34.2, 37), (32.8, 41), (33.4, 46), (34.4, 51)]                                # from the court to the way in
 
 
+TRODDEN = {38: (24, 27), 39: (23, 28), 40: (22, 29), 41: (22, 29), 42: (24, 28)}                                  # about the fire the grass is trodden away: row by row, from where to where
+
+
 def hollow():
     """The letters of the ground: rock all round, grass, the trodden earth of the road and of the court before the door."""
     g = [["k"] * WIDE for _ in range(HIGH)]; way = np.concatenate([np.linspace(a, b, 24) for a, b in zip(ROAD, ROAD[1:])])
@@ -262,6 +266,7 @@ def hollow():
             if np.min(np.hypot(way[:, 0] - x - 0.5, way[:, 1] - y - 0.5)) < 1.55: g[y][x] = "Z"
             if HX + 15 <= x <= HX + 31 and HY + 16 <= y <= HY + 25 and not ((x - HX - 23) / 9.4) ** 2 + ((y - HY - 15) / 10.6) ** 2 > 1: g[y][x] = "Z"
             if HX - 2 <= x <= HX + 58 and HY - 2 <= y <= HY + 24 and g[y][x] == "k": g[y][x] = "^"
+            if y in TRODDEN and TRODDEN[y][0] <= x <= TRODDEN[y][1]: g[y][x] = "Z"
     return ["".join(r) for r in g]
 
 
@@ -311,7 +316,7 @@ def outside():
     out = [*(("Planter", Y.planter(26, i), int((HX + bx) * 16), by * 16 + 5, by * 16 + 5, (-13, 13, -5, 0)) for i, (bx, by) in enumerate(((4, w), (9, w), (17, b), (20, b), (27, b), (30, b), (36, e), (40, e), (50, e), (54, e)))), *(q("Pole", pole(), x, y, (-3, 3, -6, 0)) for x, y in POLES)]
     out += [q("TreeBench", far, TREE[0], TREE[1] + 0.6, (-26, 26, -34, 0), TREE[1] - 1.0), q("TreeBench", near, TREE[0], TREE[1] + 0.6), q("DoorBench", P.bench(44), 28.0, b + 0.9, (-22, 22, -9, 0)), q("Pumpkin", Y.pumpkin(0), 30.4, b + 0.8, (-7, 7, -8, 0)), q("Pumpkin", Y.pumpkin(2), 34.7, b + 0.7, (-8, 8, -7, 0)), q("BarrelTable", Y.barrel_table(), 39.4, 26.4, (-8, 8, -10, 0)), q("BarrelTable", Y.barrel_table(), 26.0, 27.4, (-8, 8, -10, 0)), q("PorchChair", M.porch_chair(), 39.0, b + 1.0, (-8, 8, -10, 0)), q("Barrel", R.barrel(), 25.0, 23.0, (-8, 8, -10, 0)), q("Barrel", R.barrel(), 25.1, 22.0, (-8, 8, -10, 0)), q("Malt", M.malt(1), 25.4, 26.0, (-19, 19, -13, 0)) if False else q("Cask", R.barrel(), 24.9, 26.4, (-8, 8, -10, 0))]
     for x, y in TABLES: out += [q("YardBench", P.bench(76), x, y - 1.2, (-38, 38, -9, 0)), q("Trestle", Y.trestle(80), x, y, (-40, 40, -15, 0)), q("YardBench", P.bench(76), x, y + 1.1, (-38, 38, -9, 0))]
-    cx, cy = CAMP; out += [q("Log", Y.log_seat(30, 1), cx, cy - 2.2, (-15, 15, -9, 0)), q("Log", Y.log_seat(30, 2), cx, cy + 1.9, (-15, 15, -9, 0)), q("Stump", Y.stump(0), cx - 2.9, cy - 0.1, (-6, 6, -9, 0)), q("Stump", Y.stump(1), cx + 2.9, cy - 0.1, (-6, 6, -9, 0))]
+    cx, cy = CAMP; out += [q("Log", L.log_seat(0), cx, cy - 2.2, (-15, 15, -9, 0)), q("Log", L.log_seat(1), cx, cy + 1.9, (-15, 15, -9, 0)), q("Stump", L.stump(0), cx - 2.9, cy - 0.1, (-6, 6, -9, 0)), q("Stump", L.stump(1), cx + 2.9, cy - 0.1, (-6, 6, -9, 0))]
     out += [q("Well", Y.well(), 38.6, 30.4, (-14, 14, -20, 0)), q("StableBack", Y.stable(96, "back"), 50.0, 40.6, (-48, 48, -44, -36), 38.4), q("StableFront", Y.stable(96, "front"), 50.0, 40.6, None), q("Trough", Y.trough(), 45.8, 41.4, (-13, 13, -9, 0)), q("Hay", Y.hay(), 55.0, 41.0, (-12, 12, -13, 0)), q("Scarecrow", Y.scarecrow(), 61.6, 40.6, (-5, 5, -8, 0)), q("Target", Y.target(), 42.0, 41.6, (-8, 8, -9, 0)), q("Dummy", Y.dummy(), 45.6, 46.0, (-7, 7, -9, 0)), q("Barrow", Y.wheelbarrow(), 57.4, 45.4, (-13, 13, -12, 0)), q("Barrel", R.barrel(), 48.0, e + 0.9, (-8, 8, -10, 0)), q("Pumpkin", Y.pumpkin(1), 65.0, e + 0.8, (-6, 6, -7, 0)), q("DoorBench", P.bench(44), 60.6, e + 0.95, (-22, 22, -9, 0)),
             q("Firewood", R.firewood(3), 6.0, 13.4, (-16, 16, -10, 0)), q("Firewood", R.firewood(3), 6.0, 15.2, (-16, 16, -10, 0)), q("Block", G.block_and_axe(), 5.0, 17.4, (-9, 9, -11, 0)), q("Cabbages", G.bed_of("cabbage"), 5.6, 21.6, (-24, 24, -28, 0)), q("Carrots", G.bed_of("carrot"), 5.4, 25.2, (-24, 24, -28, 0)), q("Barrel", R.barrel(), 7.4, 28.6, (-8, 8, -10, 0)), q("Leaves", Y.leaf_heap(0), 11.0, 46.4), q("Rake", Y.rake(), 13.4, 46.2), q("Leaves", Y.leaf_heap(1), 38.4, 45.6), q("Leaves", Y.leaf_heap(2), 66.0, 37.6),
             *(q("Pumpkin", Y.pumpkin(k), x, y, (-7, 7, -8, 0) if k % 3 else (-8, 8, -9, 0)) for k, (x, y) in enumerate(PATCH))]
@@ -329,7 +334,7 @@ def cords():
 def yard(t=0.0):
     """All that is seen before the house, by the foot of each, in pixels from the hollow's upper left corner."""
     q = lambda s, x, y, *k: (s, int(round(x * 16)), int(round(y * 16)), *k); out = [(s, x, y, line) for _, s, x, y, line, _ in outside()] + [q(Y.autumn(k, sd), x, y) for x, y, k, sd in TREES] + [q(N.of(k, i), x, y) for k, i, x, y in BUSHES] + [q(Y.lamp_post(), x, y) for x, y in POSTS]
-    out += [q(Y.sign(np.sin(t) * 0.4), *SIGN), q(Y.campfire(t), *CAMP), q(Y.stall("yrsa", 0), *STALLS[0]), q(Y.stall("pernille", 1), *STALLS[1]), q(Y.donkey(t), *DONKEY, int((DONKEY[1] - 0.1) * 16)), q(Y.court_tree(), *TREE), *((Y.glass_light(k), int(TREE[0] * 16) + a, int(TREE[1] * 16) - up, int(TREE[1] * 16) + 2) for a, up, k in Y.HUNG), *(q(Y.hen(look, k, way), x, y) for look, k, way, x, y in HENS)]
+    out += [q(Y.sign(np.sin(t) * 0.4), *SIGN), q(L.campfire(t / 3 % 1), *CAMP), q(L.stall(0), *STALLS[0]), q(L.stall(1), *STALLS[1]), q(Y.donkey(t), *DONKEY, int((DONKEY[1] - 0.1) * 16)), q(Y.court_tree(), *TREE), *((Y.glass_light(k), int(TREE[0] * 16) + a, int(TREE[1] * 16) - up, int(TREE[1] * 16) + 2) for a, up, k in Y.HUNG), *(q(Y.hen(look, k, way), x, y) for look, k, way, x, y in HENS)]
     for _, _, _, _, s, line, hang in cords(): out.append((s, 0, 0, line)); out += [(Y.glass_light(k), x, y, line + 1) for x, y, k in hang]
     return out
 
@@ -383,9 +388,10 @@ def fallen(g, rock):
         for a, b, k in SHAPES[int(len(SHAPES) * h(i, j, 55))]: g[y + b, x + (2 - a if flip else a)] = np.asarray(c[k]) * 0.93
 
 
-def square(g):
-    """Before the door the earth is laid with field stones, worn, thinning out where the road begins and towards the wings."""
-    y0, y1, x0, x1 = (HY + 16) * 16, (HY + 27) * 16, (HX + 15) * 16, (HX + 32) * 16; yy, xx = np.mgrid[y0:y1, x0:x1]; col = T.cobbles(xx, yy).astype(F); l = (col @ np.array([0.3, 0.59, 0.11]))[..., None]; col = col * 0.45 + l * np.array([1.02, 0.93, 0.84]) * 0.55; sz = 8.0; a, b = np.floor((xx + (np.floor(yy / sz) % 2) * sz / 2) / sz).astype(int), np.floor(yy / sz).astype(int); d = np.hypot((xx - (HX + 23.5) * 16) / 146.0, (yy - y0 - 20) / 146.0) + 0.24 * (specks(a, b, 71) - 0.5); bed = np.hypot(xx - TREE[0] * 16, (yy - TREE[1] * 16 + 6) / 0.76) < 25; m = (d < 1.0) & (l[..., 0] > 74) & ~bed; q = g[y0:y1, x0:x1]; low = np.roll(m, 1, 0) & ~m; q[low] *= 0.72; q[m] = (col * np.array([0.95, 0.93, 0.93]))[m]; g[y0:y1, x0:x1] = q
+def square(g, how=os.environ.get("COURT", "river")):
+    """Before the door the earth is laid with stones, thinning out where the road begins and towards the wings (cobbles.py)."""
+    import cobbles
+    cobbles.lay(g, cobbles.KINDS[how]())
 
 
 def whole(dusk=0.0, t=0.4, who=None):
@@ -415,7 +421,7 @@ def spots():
     for x, y, w in ((150, 206, "east"), (146, 190, "east"), (176, 186, "front"), (196, 180, "front"), (134, 208, "east")): p("Listen", x, y, w, group="music")
     for dx, dy, w, m in ((-15, -28, "front", (-13, -13)), (15, -28, "front", (17, -13)), (-40, -6, "east", (-25, -9)), (40, -6, "west", (25, -9)), (-15, 14, "back", (-13, -4)), (15, 14, "back", (17, -4))): p("Table", 52 + dx, 184 + dy, w, 6.0, 184 + dy + 1.5, "great", (52 + m[0], 184 + m[1] - 11, 184.4))
     for x, y, w in ((121, 172, "east"), (138, 172, "west"), (124, 196, "east"), (141, 196, "west")): p("Dance", x, y, w, group="dance")
-    p("Hearth", 170, 46, "back", group="hearth"); p("Hearth", 198, 46, "back", group="hearth"); p("Mole", 242, 66, "back", group="hearth"); p("Notices", 137, 25, "back"); p("Slate", 120, 54, "back")
+    p("Hearth", 170, 46, "back", group="hearth"); p("Hearth", 198, 46, "back", group="hearth"); p("Mole", 242, 66, "back", group="hearth"); p("Notices", 128, 25, "back"); p("Slate", 111, 54, "back")
     inn("kitchen"); p("Cook", 34, 45, "front"); p("Cook", 64, 45, "front"); p("Stove", 17, 41, "back"); p("Oven", 97, 47, "back"); p("Dresser", 116, 51, "front"); p("Pantry", 138, 30, "back"); p("Carve", 55, 33, "back")
     inn("snug"); p("Board", 37, 67, "east", 6.4, 67.5, "board", (53, 61 - 11, 72.4)); p("Board", 83, 67, "west", 6.4, 67.5, "board", (68, 61 - 11, 72.4)); p("Reading", 137, 59, "front", 6.4, 62.5, "snug"); p("Desk", 91, 31, "back", 6.0, 32.5, "snug"); p("Shelf", 20, 29, "back", group="snug"); p("Shelf", 54, 29, "back", group="snug")
     inn("brew"); p("Kettle", 34, 73, "back"); p("Vat", 92, 57, "back"); p("Casks", 150, 47, "back"); p("Casks", 170, 47, "back"); p("Malt", 48, 98, "west")

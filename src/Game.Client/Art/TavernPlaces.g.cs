@@ -33,6 +33,9 @@ static class TavernPlaces
     /// <summary>The kettle's.</summary>
     public static readonly (int X, int Y) Kettle = (194, 392);
 
+    /// <summary>The open vat's.</summary>
+    public static readonly (int X, int Y) Vat = (252, 376);
+
     /// <summary>The boiler's.</summary>
     public static readonly (int X, int Y) Boiler = (698, 254);
 

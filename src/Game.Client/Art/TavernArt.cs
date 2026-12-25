@@ -10,7 +10,7 @@ namespace Game.Art;
 public sealed class TavernArt
 {
     public readonly Reel Hearth = new(TavernDrawings.Hearth), Fire = new(TavernDrawings.Fire), Mole = new(TavernDrawings.Mole), Stove = new(TavernDrawings.Stove), Oven = new(TavernDrawings.Oven), Kettle = new(TavernDrawings.Kettle), Boiler = new(TavernDrawings.Boiler),
-        IronStove = new(TavernDrawings.IronStove), LowStove = new(TavernDrawings.LowStove), Tub = new(TavernDrawings.Tub), Sign = new(TavernDrawings.Sign), DonkeyStands = new(TavernDrawings.DonkeyStands), DonkeyEats = new(TavernDrawings.DonkeyEats);
+        IronStove = new(TavernDrawings.IronStove), LowStove = new(TavernDrawings.LowStove), Tub = new(TavernDrawings.Tub), Brew = new(TavernDrawings.Brew), Sign = new(TavernDrawings.Sign), DonkeyStands = new(TavernDrawings.DonkeyStands), DonkeyEats = new(TavernDrawings.DonkeyEats);
 
     /// <summary>The beds, each empty, and with somebody in it, or either or both of two.</summary>
     public readonly Reel[] Beds = [.. TavernDrawings.Beds.Select(static b => new Reel(b))];

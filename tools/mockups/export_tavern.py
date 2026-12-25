@@ -18,6 +18,7 @@ import garden as G  # noqa: E402
 import greenery as N  # noqa: E402
 import taproom as P  # noqa: E402
 import tavern as V  # noqa: E402
+import tavern_looks as L  # noqa: E402
 import tavern_rooms as M  # noqa: E402
 import tavern_wares as W  # noqa: E402
 import tavern_yard as Y  # noqa: E402
@@ -168,13 +169,13 @@ def drawings(p, S):
     tree = Y.court_tree(); out += XG.picture("Maple", bare(tree), note="The old maple of the court.")
     out += XG.several("Lamps", [bare(Y.lamp_post(0.0)), Y.lamp_post(1.0)], "A lamp on a post: dark, and lit.") + XG.several("Jars", [bare(Y.glass_light(k, 0.0)) for k in range(3)] + [Y.glass_light(k, 1.0) for k in range(3)], "Lights in jars, three kinds; then the same lit.")
     out += XG.picture("Pole", bare(V.pole()), note="What the strings of lights hang from.") + XG.reel("Sign", [bare(Y.sign(k)) for k in (0.0, -1.6, -0.8, 0.8, 1.6)], "The sign with the sleeping mole, hanging still and swung to either side.")
-    out += XG.reel("Hearth", [P.fireplace(k / 4.0) for k in range(12)], "The great hearth, twelve frames, eight a second.") + XG.reel("Fire", [Y.campfire(k / 4.0) for k in range(12)], "The fire in the yard, the same.") + XG.reel("Mole", [bare(P.mole(k / 12.0)) for k in range(12)], "The mole breathes: twelve frames, three seconds and a half.")
-    for name, make, n, note in (("Stove", R.stove, 8, "The stove in the kitchen"), ("Oven", M.oven, 8, "The bread oven"), ("Kettle", M.kettle, 8, "The brewing kettle"), ("Boiler", M.bath_stove, 8, "The boiler of the bathhouse"), ("IronStove", M.iron_stove, 6, "A round-bellied stove"), ("LowStove", lambda t: M.iron_stove(t, 24), 6, "The one in the long room")): out += XG.reel(name, [make(k / 4.0) for k in range(n)], f"{note}, eight frames a second.")
-    out += XG.reel("Tub", [bare(M.tub(k * np.pi / 4)) for k in range(8)], "A tub of hot water, eight frames, four a second.") + XG.picture("LuteStands", bare(P.lute_stand()), note="The lute on its stand.")
+    out += XG.reel("Hearth", [L.hearth(k / 12.0) for k in range(12)], "The great hearth, twelve frames, eight a second.") + XG.reel("Fire", [L.campfire(k / 12.0) for k in range(12)], "The fire in the yard, the same.") + XG.reel("Mole", [bare(L.mole(k / 12.0)) for k in range(12)], "The mole breathes: twelve frames, three seconds and a half.")
+    for name, make, n, note in (("Stove", R.stove, 8, "The stove in the kitchen"), ("Oven", M.oven, 8, "The bread oven"), ("Kettle", lambda t: L.kettle(t / 3), 12, "The brewing kettle"), ("Boiler", M.bath_stove, 8, "The boiler of the bathhouse"), ("IronStove", M.iron_stove, 6, "A round-bellied stove"), ("LowStove", lambda t: M.iron_stove(t, 24), 6, "The one in the long room")): out += XG.reel(name, [make(k / 4.0) for k in range(n)], f"{note}, eight frames a second.")
+    out += XG.reel("Tub", [lit(L.tub(k / 12.0)) for k in range(12)], "A tub of hot water that bubbles, twelve frames, six a second.") + XG.reel("Brew", brewing(), "What is in the open vat, and works: twelve frames, six a second, each laid over the vat itself.") + XG.picture("LuteStands", bare(P.lute_stand()), note="The lute on its stand.")
     for k, (n, make, x, y) in enumerate(V.beds()):
         full = (0, 1, 2, 3) if n in ("good", "pair") else (0, 1); out += XG.reel("Bed" + "ABCDEFGHIJKLMNOP"[k], [bare(make(w)) for w in full], f"The bed {k}, in the room called {n}: empty, and with somebody in it.")
     out += [f"    public static Drawing[][] Beds => [{', '.join('Bed' + 'ABCDEFGHIJKLMNOP'[k] for k in range(len(V.beds())))}];", "    /// <summary>Where each has its foot.</summary>", f"    public static readonly (int X, int Y)[] BedsAt = [{', '.join('(%d, %d)' % (OX + x, OY + y) for _, _, x, y in V.beds())}];", ""]
-    out += XG.several("Stalls", [bare(Y.stall(None, k)) for k in (0, 1)], "The two stalls, bare but for a folded cloth.")
+    out += XG.several("Stalls", [lit(L.stall(k)) for k in (0, 1)], "The two stalls, bare but for a folded cloth, and the lamps at their corners.")
     out += XG.several("Wares", [q for who in W.WARES for q in laid_out(who)], f"What those who trade lay out on them, each in three parts from the west: {', '.join(who.capitalize() for who in W.WARES)}.")
     out += XG.reel("DonkeyStands", [bare(Y.donkey(k * 0.75)) for k in range(8)], "The donkey, its head up.") + XG.reel("DonkeyEats", [bare(Y.donkey(k * 0.75, "down")) for k in range(8)], "And down at the hay.")
     out += XG.several("Hens", [bare(Y.hen(look, k, w)) for k in range(3) for look in ("stand", "peck") for w in (1, -1)], "Hens, white, brown and speckled: standing to the east and to the west, pecking to the east and to the west.")
@@ -183,6 +184,20 @@ def drawings(p, S):
     small = tabled(); out += XG.several("Tabled", [s for s in small], "What a guest has before them: a mug full, half, empty; a plate of stew, of bread and cheese, of pie, an empty one; a cup of tea.")
     while out[-1] == "": out.pop()
     open("src/Game.Client/Art/TavernDrawings.g.cs", "w", newline="\n").write("\n".join(out + ["}", ""]))
+
+
+def lit(s):
+    """A sheet without its shadow, but with what shines in it."""
+    q = XG.without(s); q.glow = s.glow; return q
+
+
+def brewing(n=12):
+    """What moves in the vat, frame by frame: every pixel that is ever another than in the vat as it stands."""
+    still = L.vat_stone(); frames = [L.vat(k / n) for k in range(n)]; m = np.zeros(still.on.shape, bool)
+    for f in frames: m |= f.on & (~still.on | (np.abs(f.rgb.astype(F) - still.rgb.astype(F)).max(2) > 0))
+    out = []
+    for f in frames: q = Sheet(m.shape[1], m.shape[0], f.ox, f.oy); q.on[:] = m & f.on; q.rgb[q.on] = f.rgb[q.on]; q.cast = q.glow = None; out.append(q)
+    return out
 
 
 def laid_out(who):
@@ -216,7 +231,7 @@ def places():
     for A, B_, sag, sd, s, line, hang in V.cords(): out.append("        (%d, %d, %d, %d, %d, %d, [%s])," % (*map(round, A), *map(round, B_), sag, line, ", ".join("(%d, %d, %d)" % q for q in hang)))
     tx, ty = int(V.TREE[0] * 16), int(V.TREE[1] * 16); out += ["    ];", "", "    /// <summary>The jars that hang in the maple.</summary>", f"    public static readonly (int X, int Y, int Kind)[] Hung = [{', '.join('(%d, %d, %d)' % (tx + a, ty - up, k) for a, up, k in Y.HUNG)}];", ""]
     q = lambda name, x, y, note: [f"    /// <summary>{note}.</summary>", f"    public static readonly (int X, int Y) {name} = ({int(round(x))}, {int(round(y))});", ""]; room = lambda n, x, y: (V.room(n)[0] + x + OX, V.room(n)[1] + y + OY); px = lambda c: (c[0] * 16, c[1] * 16)
-    for name, c, note in (("Hearth", room("hall", 184, 26), "The great hearth's foot"), ("Mole", room("hall", 242, 50), "The mole's"), ("Stove", room("kitchen", 17, 22), "The stove's in the kitchen"), ("Oven", room("kitchen", 97, 28), "The oven's"), ("Kettle", room("brew", 34, 56), "The kettle's"), ("Boiler", room("bath", 26, 30), "The boiler's"), ("SnugStove", room("snug", 129, 15), "The stove's in the snug"), ("LongStove", room("long", 134, 102), "And in the long room"), ("Lute", room("hall", 216, 180), "The lute's stand"), ("Fire", px(V.CAMP), "The fire in the yard"), ("Sign", px(V.SIGN), "The sign"), ("Donkey", px(V.DONKEY), "The donkey"), ("Tree", px(V.TREE), "The old maple"), ("Door", (OX + 23.5 * 16, OY + 16 * 16), "The house's door"), ("House", (OX, OY), "Its north-west corner")): out += q(name, *c, note)
+    for name, c, note in (("Hearth", room("hall", 184, 26), "The great hearth's foot"), ("Mole", room("hall", 242, 50), "The mole's"), ("Stove", room("kitchen", 17, 22), "The stove's in the kitchen"), ("Oven", room("kitchen", 97, 28), "The oven's"), ("Kettle", room("brew", 34, 56), "The kettle's"), ("Vat", room("brew", 92, 40), "The open vat's"), ("Boiler", room("bath", 26, 30), "The boiler's"), ("SnugStove", room("snug", 129, 15), "The stove's in the snug"), ("LongStove", room("long", 134, 102), "And in the long room"), ("Lute", room("hall", 216, 180), "The lute's stand"), ("Fire", px(V.CAMP), "The fire in the yard"), ("Sign", px(V.SIGN), "The sign"), ("Donkey", px(V.DONKEY), "The donkey"), ("Tree", px(V.TREE), "The old maple"), ("Door", (OX + 23.5 * 16, OY + 16 * 16), "The house's door"), ("House", (OX, OY), "Its north-west corner")): out += q(name, *c, note)
     out += ["    /// <summary>The two tubs, the stalls, and the lamps on posts.</summary>", "    public static readonly (int X, int Y)[] Tubs = [(%d, %d), (%d, %d)], Stalls = [%s], Lamps = [%s];" % (*room("bath", 32, 84), *room("bath", 82, 84), ", ".join("(%d, %d)" % (round(x * 16), round(y * 16)) for x, y in V.STALLS), ", ".join("(%d, %d)" % (round(x * 16), round(y * 16)) for x, y in V.POSTS)), ""]
     hens = ", ".join("(%d, %d)" % (round(x * 16), round(y * 16)) for _, _, _, x, y in V.HENS); out += ["    /// <summary>Where the hens go about.</summary>", f"    public static readonly (int X, int Y)[] Hens = [{hens}];", "}", ""]; open("src/Game.Client/Art/TavernPlaces.g.cs", "w", newline="\n").write("\n".join(out))
 
