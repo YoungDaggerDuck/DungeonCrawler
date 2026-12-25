@@ -96,3 +96,4 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 - [x] The old bonfire. Beside it he was shown one whose two flames are grown together ("2"): not in the game unless he says so
 - [x] The mole stays
 - [x] Sent at 10:44: a picture and a film of 21 seconds
+- [x] Every test passes (889). Sent at 11:01: the whole place by day with a number on every room, for him to point at what is to change last

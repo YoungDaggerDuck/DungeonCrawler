@@ -49,17 +49,26 @@ def shine(s, x, y, c):
 
 # ------------------------------------------------------------------------------------------------------------ fire
 
-def blaze(s, x0, y0, t, tongues, clear=None, sparks=3, seed=0):
-    """Fire over a sheet, its root at (x0, y0): tongues (where, how broad, how high, how it sways, turns to a round), that run into one another, with flakes that break off their tips; five tones, the palest where it is hottest."""
+def heat_of(s, x0, y0, t, tongues):
+    """How hot it is over a sheet where fire stands on it, its root at (x0, y0): tongues (where, how broad, how high, how it sways, turns to a round), that run into one another, with flakes that break off their tips."""
     H, W = s.on.shape; yy, xx = np.mgrid[0:H, 0:W]; X, U = xx - s.ox - x0 + 0.5, -(yy - s.oy - y0) + 0.5; heat = np.zeros((H, W))
     for k, (x, r, g, sway, turns) in enumerate(tongues):
         a = TAU * (turns * t + 0.37 * k); top = g * (1 + 0.13 * np.sin(a) + 0.06 * np.sin(2 * a + k)); u = np.clip(U / top, 0, 1.2); mid = x + sway * u ** 1.4 * np.sin(a - 3.4 * u + k) + 0.8 * np.sin(a * 1.0 + k) * u; wide = r * (0.55 + 1.35 * u) * np.clip(1 - u, 0, 1) ** 0.80 * 1.55
         q = 1 - (np.abs(X - mid) / np.maximum(wide, 0.3)) ** 1.35; here = (U > 0) & (u < 1) & (q > 0); heat = np.where(here, 1 - (1 - heat) * (1 - np.clip(q, 0, 1) * (1.0 - 0.72 * u)), heat)
         b = (turns * t + 0.37 * k + 0.45) % 1.0; fx, fu, fr = x + sway * 1.1 * np.sin(a - 4 + k), g * (0.86 + 0.52 * b), 1.7 * (1 - b) + 0.3; d = 1 - np.hypot((X - fx) / fr, (U - fu) / (fr * 1.7)); heat = np.where((d > 0) & (b < 0.8), np.maximum(heat, 0.16 + 0.4 * np.clip(d, 0, 1) * (1 - b)), heat)
-    lv = np.digitize(heat, (0.035, 0.24, 0.47, 0.70, 0.90)); lv[U <= 0] = 0
-    if clear is not None: lv = np.where(clear(xx - s.ox, yy - s.oy), lv, 0)
+    return np.where(U > 0, heat, 0)
+
+
+def burn(s, heat):
+    """Paints how hot it is: five tones, the palest where it is hottest, and all of it gives light."""
+    H, W = s.on.shape; lv = np.digitize(heat, (0.035, 0.24, 0.47, 0.70, 0.90))
     if s.glow is None: s.glow = Sheet(W, H, s.ox, s.oy)
     for n in range(1, 6): m = lv == n; s.rgb[m] = FLAME[n]; s.on |= m; s.glow.on |= m; s.glow.rgb[m] = FLAME[n]
+
+
+def blaze(s, x0, y0, t, tongues, clear=None, sparks=3, seed=0):
+    """Fire over a sheet, its root at (x0, y0), with sparks over it."""
+    H, W = s.on.shape; yy, xx = np.mgrid[0:H, 0:W]; heat = heat_of(s, x0, y0, t, tongues); burn(s, heat if clear is None else np.where(clear(xx - s.ox, yy - s.oy), heat, 0))
     for k in range(sparks):
         u = (t + k / max(1, sparks) + 0.13 * k) % 1.0; g = max(q[2] for q in tongues); px, py = int(round(x0 + (k - (sparks - 1) / 2) * 4.6 + 3.2 * np.sin(TAU * u + k * 2 + seed))), int(round(y0 - g * 0.8 - g * 0.8 * u))
         if clear is None or clear(px, py): shine(s, px, py, FLAME[4 if u < 0.45 else 2])
@@ -251,6 +260,7 @@ def camp_stone():
 
 CAMPFIRE = ((-7.4, 2.8, 12.5, 1.7, 1), (-3.4, 3.8, 19.0, 2.2, 1), (1.4, 4.4, 24.5, 2.6, 1), (6.2, 3.2, 16.5, 2.0, 1), (-0.8, 3.6, 16.0, 1.4, 2), (4.0, 2.8, 12.5, 1.4, 2), (-10.4, 1.7, 7.5, 1.2, 1), (9.8, 2.0, 9.0, 1.3, 1))
 CAMPLICKS = ((-5.6, 1.6, 7.0, 1.0, 1), (-1.6, 1.9, 9.0, 1.2, 2), (3.0, 1.7, 7.5, 1.0, 1), (6.4, 1.3, 5.0, 0.8, 2))
+CAMPONE = ((-5.8, 1.6, 8.0, 1.0, 1), (-2.6, 2.3, 17.0, 1.2, 1), (1.2, 2.7, 20.0, 1.4, 1), (4.4, 1.9, 13.0, 1.1, 2), (7.0, 1.3, 5.5, 0.8, 2)); ONE = os.environ.get("FIRE") == "one"      # FIRE=one: its two flames grown together (shown to the owner on 25 December 2026 as "2")
 
 
 def campfire(t=0.0):
@@ -259,7 +269,11 @@ def campfire(t=0.0):
     s_kept = _kept["camp"]; s = copy_of(s_kept); still = copy_of(s); names = s_kept.names; wood_ = np.isin(s_kept.kind, [names.index(q) for q in ("bark", "coal", "cut") if q in names]); front = (s_kept.y > -14.2) & s_kept.on; blaze(s, 0, -17, t, CAMPFIRE, sparks=4, clear=lambda x, y: np.ones(np.shape(x), bool)); s.rgb[front], s.on[front] = still.rgb[front], still.on[front]; s.glow.on &= ~front
     H, W = s.on.shape; yy, xx = np.mgrid[0:H, 0:W]; X, Y = xx - s.ox, yy - s.oy; heat = field(X + 50.0, Y * 1.4 + 50.0, 1.7, 5) + 0.10 * np.sin(TAU * (t + field(X + 20.0, Y + 20.0, 3.0, 8))); near = np.hypot(X / 13.0, (Y + 15) / 9.0); ash = s_kept.kind == names.index("ash"); coal = s_kept.kind == names.index("coal")
     for lo, c in ((0.46, 1), (0.56, 2), (0.66, 3), (0.76, 4)): m = front & ((ash & (heat - 0.28 * near > lo - 0.10)) | (coal & (heat > lo + 0.12))); s.rgb[m] = FLAME[c]; s.glow.rgb[m] = FLAME[c]; s.glow.on |= m
-    rocks = (s_kept.y > -7.6) & s_kept.on; ahead = copy_of(s); lit = s.glow.on.copy(); blaze(s, 0, -10, t + 0.3, CAMPLICKS, sparks=0); s.rgb[rocks], s.on[rocks] = ahead.rgb[rocks], ahead.on[rocks]; s.glow.on[rocks] = lit[rocks]   # and little ones that lick about the logs before them
+    rocks = (s_kept.y > -7.6) & s_kept.on
+    if ONE:                                                                                                           # the tongues before the logs go up over the place where the logs meet, and are there the same flame as the one behind
+        behind, before = heat_of(s, 0, -17, t, CAMPFIRE), heat_of(s, 0, -10, t + 0.3, CAMPONE); before[rocks] = 0; over = front & (np.abs(X - 0.5) < np.clip((-16 - Y) * 1.3, 0, 7.5)) & (Y > -34)
+        before = np.where((before > 0.035) | over, np.maximum(before, behind * np.clip((-17.0 - Y) / 9.0, 0, 1) * 0.92), 0); burn(s, np.where(before > 0.035, np.maximum(before, np.where(front, 0, behind)), 0)); return s
+    ahead = copy_of(s); lit = s.glow.on.copy(); blaze(s, 0, -10, t + 0.3, CAMPLICKS, sparks=0); s.rgb[rocks], s.on[rocks] = ahead.rgb[rocks], ahead.on[rocks]; s.glow.on[rocks] = lit[rocks]   # and little ones that lick about the logs before them
     return s
 
 
