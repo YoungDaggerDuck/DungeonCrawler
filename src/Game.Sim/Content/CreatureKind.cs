@@ -67,6 +67,9 @@ public sealed record CreatureKind
     public string Splits { get; init; } = "";
     public int SplitsInto { get; init; } = 2;
 
+    /// <summary>The creature it sheds two of as each quarter of its health is gone, by name (decision 0158): the queen of the petal slimes. "" for none.</summary>
+    public string Sheds { get; init; } = "";
+
     /// <summary>The seconds it waits after a blow before the next: somewhere from the first to the second.</summary>
     public double RestsFrom { get; init; } = 1;
     public double RestsTo { get; init; } = 3;

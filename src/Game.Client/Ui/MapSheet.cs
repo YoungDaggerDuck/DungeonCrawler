@@ -234,6 +234,15 @@ public sealed class MapSheet(MapInks inks)
             }
     }
 
+    /// <summary>A sheet with nothing on it, as large as a picture: what the other pages are written on.</summary>
+    public static void Bare(PixelCanvas sheet)
+    {
+        Span<uint> into = sheet.Edit();
+        for (int y = 0; y < sheet.Height; y++)
+            for (int x = 0; x < sheet.Width; x++) into[y * sheet.Width + x] = PaperAt(x + 4000, y).Packed;
+        Tear(into, sheet.Width, sheet.Height);
+    }
+
     // The sheet's own edge: a little torn, and browner the nearer to it, as paper gets that is carried about.
     static void Tear(Span<uint> into, int wide, int high)
     {

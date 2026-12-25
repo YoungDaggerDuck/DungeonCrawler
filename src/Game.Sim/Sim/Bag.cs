@@ -93,6 +93,42 @@ public sealed partial class Bag
         }
     }
 
+    /// <summary>How much more a fishing line holds (ItemKind.HoldsLine): the most any one piece worn gives.</summary>
+    public double HoldsLine
+    {
+        get
+        {
+            double most = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) most = Math.Max(most, Items.Of(slots[i].Item).HoldsLine);
+            return most;
+        }
+    }
+
+    /// <summary>How much oftener a rare fish bites for whoever wears this (ItemKind.FishLuck): all of it together.</summary>
+    public double FishLuck
+    {
+        get
+        {
+            double all = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) all += Items.Of(slots[i].Item).FishLuck;
+            return all;
+        }
+    }
+
+    /// <summary>How much health what is worn gives back now and then out of a fight (ItemKind.Mends): the most any one piece does.</summary>
+    public double Mends
+    {
+        get
+        {
+            double most = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) most = Math.Max(most, Items.Of(slots[i].Item).Mends);
+            return most;
+        }
+    }
+
     /// <summary>One time in how many a last blow leaves whoever wears this a heart (ItemKind.Spares): the least of what is worn; 0 for never.</summary>
     public int Spares
     {

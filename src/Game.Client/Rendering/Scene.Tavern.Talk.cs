@@ -239,6 +239,29 @@ public sealed partial class Scene
             wordsAt.Add(new Rect(at, up, bubble.Width, bubble.Height));
             Marks.Add(new Mark { Picture = bubble.Colour, X = placeLeft + at, Y = placeTop + up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * talk.Shown, Words = true });
         }
+        AddSigns(session, st);
+    }
+
+    // Whoever has something to ask, or waits for what the player has done, has it over their head while they say nothing (decision 0156): it hops a little, each in a time of its own.
+    void AddSigns(GameSession session, TavernState st)
+    {
+        if (session.Dare.State != null) return;
+        foreach (Guest g in st.People)
+        {
+            ErrandMark mark = session.Errands.MarkOf(g.Who);
+            if (mark == ErrandMark.None || st.You.With == g.Who || g.Hide >= 0 || Far(g.X, g.Y)) continue;
+            if (g.There && g.Spot >= 0 && AmberhollowPlan.Spots[g.Spot].Kind is TavernSpotKind.Bed or TavernSpotKind.Straw) continue;
+            bool speaks = false;
+            foreach (Talking talk in talks) speaks |= talk.Speaks == g.Who;
+            if (speaks) continue;
+            Picture sign = art.Bubble.Sign(mark == ErrandMark.Takes);
+            (double x, double y) = folkAt[(int)g.Who];
+            double hop = Math.Pow(Math.Abs(Math.Sin(placeNow * 2.1 + (int)g.Who)), 2) * 3;
+            double left = Math.Round(x) - sign.OriginX, foot = y - Math.Min(art.Folk.Of(g.Who).Top, 40) - 1;
+            // The key over them keeps clear of all the way it hops.
+            wordsAt.Add(new Rect(left, Math.Round(foot) - 3 - sign.OriginY, sign.Width, sign.Height + 3));
+            Marks.Add(new Mark { Picture = sign.Colour, X = placeLeft + left, Y = placeTop + Math.Round(foot - hop) - sign.OriginY, Strength = 1, Words = true });
+        }
     }
 
     void Place(TavernState st, Talking talk, Font letters, string words, bool loud, double x, double y)

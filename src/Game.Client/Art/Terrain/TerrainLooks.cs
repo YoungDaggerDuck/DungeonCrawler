@@ -68,7 +68,12 @@ public static class TerrainLooks
             Edge = Rgba.Hex("#1f4246"), Shadow = Rgba.Hex("#1c3540"), DeepShadow = Rgba.Hex("#1c2a3a"),
             Grain = 60, Patches = 90, PatchShift = 5, DecalTiles = 90,
             Decals = WaterDecals(Palette.Water[4], Palette.Water[5]),
-            Water = new WaterLook { Line = Palette.Water[1], Shallow = Rgba.Hex("#3b6c60"), Deep = Palette.Water[2], DeepFrom = 12 },
+            Water = new WaterLook
+            {
+                Line = Palette.Water[1], Shallow = Rgba.Hex("#3b6c60"), Deep = Palette.Water[2], DeepFrom = 12,
+                // It keeps its own look, and moves, heavy and slow, and mirrors its lilies (decision 0157: a float lies on it).
+                Living = new LivingLook { Glint = Rgba.Hex("#4f8a7c"), Bright = Rgba.Hex("#a9dcc4"), Sky = Rgba.Hex("#2b5754"), Mirrors = 0.5f, Calm = 0.8f, FishOneTo = 26 },
+            },
         },
         [Tiles.SpringWater] = new GroundLook
         {

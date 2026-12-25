@@ -82,6 +82,8 @@ public static class Hashing
         if (p.Mending != 0) h = Mix(h, p.Mending);
         if (p.Fed != 0) h = Mix(h, -1 - p.Fed);
         if (p.Quick != 0) h = Mix(h, -9000 - p.Quick);
+        if (p.Sore != 0) h = Mix(h, p.Sore);
+        if (p.MealFor != 0) h = Mix(Mix(h, 0x3EA1UL + (ulong)(uint)p.Meal), p.MealFor);
         if (p.RavensRest != 0) h = Mix(h, -90000 - p.RavensRest);
         if (p.RavensSince is { } ravens)
             foreach (double v in (ReadOnlySpan<double>)[ravens, p.RavensFrom.X, p.RavensFrom.Y, p.RavensTo.X, p.RavensTo.Y]) h = Mix(h, v);

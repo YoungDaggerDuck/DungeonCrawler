@@ -41,16 +41,21 @@ public sealed partial class Interface
         // Behind the map nothing else of the interface is shown (Interface.Map.cs), but the pause menu over it.
         if (MapOpen)
         {
-            (map ??= new MapView(art)).Draw(painter, lettering, layout, session, MapAt, PadLast ? null : mouse, Rendering.Scene.LookOf(player), Clock);
+            map ??= new MapView(art);
+            (book ??= new BookView(art)).Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: true);
+            if (Page == BookPage.Map) map.Draw(painter, lettering, layout, session, Pledges, MapAt, PadLast ? null : mouse, Rendering.Scene.LookOf(player), Clock);
+            else book.Draw(painter, lettering, layout, session, Page, bookChosen, PadLast ? null : mouse, Clock);
+            book.Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: false);
             if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
             DrawPointer();
             return;
         }
 
         VitalsView.Draw(painter, art, layout, player);
+        MealsView.Draw(painter, lettering, art, layout, player, Clock);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
         if (layout.FriendShown) FriendView.Draw(painter, lettering, art, layout, session, Clock);
-        if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Clock);
+        if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Pledges[..layout.PromisesShown]);
         double noticeBottom = layout.NoticeBottom(Open);
         PlaceNameView.Draw(painter, lettering, layout, Place, noticeBottom);
         NoticeView.Draw(painter, lettering, layout, notices, noticeBottom, PlaceNameView.Drawn(layout, Place, noticeBottom) ? layout.PlaceName.Bottom : layout.Notices.Y);
@@ -108,7 +113,7 @@ public sealed partial class Interface
 
         void DrawPointer()
         {
-            if (!drawPointer || PadLast) return;
+            if (!drawPointer || PointerHidden) return;
             PixelCanvas arrow = art.Interface(InterfacePicture.Pointer);
             painter.DrawImage(arrow, mouse.X, mouse.Y, arrow.Width * s, arrow.Height * s);
         }

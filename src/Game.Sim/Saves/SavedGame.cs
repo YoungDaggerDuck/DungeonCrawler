@@ -268,6 +268,10 @@ public static class SavedGame
         session.Dare.Resume(saved.Dare);
         session.Company.Resume(saved.Friend);
         session.Giving.Resume(saved.Given);
+        session.Angling.Resume(saved.Angling.Line);
+        session.Angling.Gain(saved.Angling.Tackle);
+        foreach ((FishKind kind, int count, int best) in saved.Angling.Caught) session.Angling.Resume(kind, count, best);
+        foreach (SavedErrand e in saved.Errands) session.Errands.Resume(e.Line, e.Step, e.Taken, e.Done, e.Places, e.Shown);
         session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks);
         // Their map: one that cannot be read is begun again, and nothing else is the worse for it.
         Loaded<List<(int, int, ushort[])>> chart = Storage.Read(Path.Combine(folder, ChartFile.Name), ChartFile.Unpack);

@@ -81,6 +81,9 @@ public static class WorldJson
             if (s.Dare.State is { } dare) DareJson.Write(w, dare);
             if (s.Company.With is { } friend) FriendJson.Write(w, friend);
             if (s.Giving.All.Count > 0) GroveJson.WriteGiven(w, s.Giving.All);
+            // What people have asked for, one thing after another (decision 0156).
+            ErrandsJson.Write(w, s.Errands);
+            AnglingJson.Write(w, s.Angling);
             // The places on the player's map and their own marks (decision 0155); the tiles are in map.bin.
             ChartJson.Write(w, s.Chart);
             // The openings' stirs of fresh luck: not what decides what comes next (the random state is), but what
@@ -118,7 +121,7 @@ public static class WorldJson
         int begunWith = f.Required("begunWith");
         if (begunWith != Plan.GenVersion)
             throw new AnotherVersionException(begunWith > Plan.GenVersion, $"the world was begun with generation {begunWith}, and this version of the game makes generation {Plan.GenVersion}");
-        f.OnlyKnown("chart", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
+        f.OnlyKnown("chart", "errands", "angling", "format", "save", "seed", "begunWith", "begun", "clock", "tick", "passing", "random", "nextMob", "nextDrop", "nextShot", "loaded", "player", "mobs", "drops", "tavern", "dare", "friend", "waking", "starwell", "keepers", "grove", "given", "stirs");
         // Which world it is, and which save, it cannot do without: a file that does not say both is taken for
         // unreadable, and the copy kept before it is read, rather than open another world or trust no region.
         int seed = f.Required("seed"), save = f.Required("save");
@@ -165,6 +168,7 @@ public static class WorldJson
             Random = f.Bits("random", 0), NextMob = nextMob, NextDrop = nextDrop, NextShot = Math.Max(1, f.Whole("nextShot", 1)),
             Loaded = loaded, Player = player, Wake = wake, Mobs = mobs, Drops = drops, Waking = f.Has("waking") ? WakingJson.Read(f.Object("waking")) : null,
             Starwell = f.Has("starwell") ? StarwellJson.Read(f.Object("starwell")) : null, Keepers = f.Has("keepers") ? KeepersJson.Read(f.Object("keepers")) : null,
+            Errands = f.Has("errands") ? ErrandsJson.Read(f) : [], Angling = f.Has("angling") ? AnglingJson.Read(f.Object("angling")) : SavedAngling.None,
             Chart = f.Has("chart") ? ChartJson.Read(f.Object("chart")) : ([], []),
             Grove = f.Has("grove") ? GroveJson.Read(f.Object("grove")) : null, Tavern = f.Has("tavern") ? TavernJson.Read(f.Object("tavern")) : null, Dare = f.Has("dare") ? DareJson.Read(f.Object("dare")) : null, Friend = f.Has("friend") ? FriendJson.Read(f.Object("friend")) : null, Given = f.Has("given") ? GroveJson.ReadGiven(f) : [], Stirs = stirs, Notes = notes,
         };

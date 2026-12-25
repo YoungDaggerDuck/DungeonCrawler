@@ -163,7 +163,7 @@ public sealed partial class Tavern
         tie.Beaten++;
         // Whoever has beaten Gudrun so often may have the die itself.
         if (you.With != Folk.Gudrun || tie.Beaten != TavernDice.HerDie) return;
-        (you.Gift, you.Gifts) = (Items.MoleDie, 1);
+        you.Gives.Add((Items.MoleDie, 1));
         you.Says = TavernDice.HersGiven;
     }
 

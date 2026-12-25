@@ -1,0 +1,17 @@
+// What sort of thing stands or lies out in the world for the player to use (Wild.cs; decision 0158).
+
+namespace Game.Sim;
+
+public enum WildThing
+{
+    None,
+
+    /// <summary>A flower of the green book: which, and for the echo lilies which of the four (Herbal).</summary>
+    Flower,
+
+    /// <summary>Somebody who waits for the player out there (Errands.Waits.cs).</summary>
+    Folk,
+
+    /// <summary>A fish bowl, to put a fish in or take one out (Bowls.cs).</summary>
+    Bowl,
+}

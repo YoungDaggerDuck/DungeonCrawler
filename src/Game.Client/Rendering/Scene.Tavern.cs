@@ -73,6 +73,7 @@ public sealed partial class Scene
         TempleView view = Temple;
         (view.Leaves, view.AmberDusk, view.AmberHour) = (tavern.Leaves ??= new PetalCover(session.World, Strewn.Leaves), placeDusk, tavernHour ??= TavernHour);
         AddInn(session);
+        AddEarned(session);
         AddYard(session);
         AddMaple();
         AddFolk(session);

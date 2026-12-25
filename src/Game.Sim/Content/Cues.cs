@@ -122,14 +122,25 @@ public static class Cues
     /// <summary>A frying pan that meets somebody, and a music box (decision 0146).</summary>
     public const string PanRings = "pan.rings";
     public const string PlaysBox = "music.box";
+
+    // Fishing (decision 0157), and what is held over a fire.
+    public const string LineThrown = "line.thrown", FloatFalls = "float.falls", LineIn = "line.in", LineTurns = "line.turns", LineBreaks = "line.breaks";
+    public const string FishNibbles = "fish.nibbles", FishBites = "fish.bites", FishStruck = "fish.struck", FishFights = "fish.fights", FishLeaps = "fish.leaps", FishFalls = "fish.falls", FishDives = "fish.dives", FishGone = "fish.gone", FishOut = "fish.out";
+    public const string Sizzles = "sizzles", BellRung = "ships.bell", RodRings = "rod.rings", RareCaught = "rare.caught";
+
+    // The flowers of the green book (decision 0158).
+    public const string ShybellShuts = "shybell.shuts", ShybellRings = "shybell.rings", NightlampShuts = "nightlamp.shuts", NightlampOpens = "nightlamp.opens", EmberCatches = "ember.catches", EmberComes = "ember.comes", EmberFlowers = "ember.flowers";
+    public const string PetalFalls = "petal.falls", QueenSheds = "queen.sheds", CrabRuns = "crab.runs", CrabDigs = "crab.digs", LiliesChorus = "lilies.chorus", LiliesRight = "lilies.right", LiliesWrong = "lilies.wrong", HeartBeats = "heart.beats", HeartBare = "heart.bare", PagePressed = "page.pressed";
+    public static readonly string[] Lilies = ["lily.0", "lily.1", "lily.2", "lily.3"];
     public static readonly string[] LanternChimes = ["lantern.chime.0", "lantern.chime.1", "lantern.chime.2", "lantern.chime.3", "lantern.chime.4", "lantern.chime.5"];
 
-    public static IEnumerable<string> Names => [Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
+    public static IEnumerable<string> Names => [RodRings, RareCaught,
+        Pickup, Craft, Wake, LevelUp, WandDry, DoorOpens, DoorShuts, MossBack, MossIn, LampFlares, LampDies, SignLights, StoneWakes, StoneGrinds, StoneFalls, StoneChips,
         StoneBreaks, StoneDives, StoneBursts, StoneDrinks, BlockRises, BlockSinks, StoneFree, CofferOpens,
         WhaleSings, WhaleLeaps, WhaleFalls, StarWakes, StarsGather, StarsKnit, GiftComes, GiftLands,
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
         GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
         TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, NoteTaken, FriendHeals, FlowersPop, MoleHums, DieRolls, PegsSet, MoleEats,
         CandlesTurn, CandlesTurnBack, ChairScrapes, WingsOpen, WingsSweep, WingsBeat, WingsShake, FeathersFly, FeatherStands, FeathersCalled, RavensBurst, RavenCaws, RavenScatters, RavenFound, StrangerDrops, StrangerYields, StrangerSits, MugThrown, GlassBreaks, TavernScream,
-        StrangerFalters, CandlesOut, KingRises, WindRises, KingWhirls, KingReels, InkWritten, InkBurns, ShadowSinks, ShadowBoils, ShadowBursts, RavensAbreast, RavensRush, WingsSoar, FeathersAbove, FeathersRain, KingFalls, KingCrashes, HeIsThree, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
+        StrangerFalters, CandlesOut, KingRises, WindRises, KingWhirls, KingReels, InkWritten, InkBurns, ShadowSinks, ShadowBoils, ShadowBursts, RavensAbreast, RavensRush, WingsSoar, FeathersAbove, FeathersRain, KingFalls, KingCrashes, HeIsThree, PanRings, PlaysBox, LineThrown, FloatFalls, LineIn, LineTurns, LineBreaks, FishNibbles, FishBites, FishStruck, FishFights, FishLeaps, FishFalls, FishDives, FishGone, FishOut, Sizzles, BellRung, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

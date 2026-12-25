@@ -32,7 +32,7 @@ public sealed partial class Layout
     public Rect NoteButton { get; private set; }
 
     /// <summary>In art pixels: how broad and high the panel of a promise is, and how many there may be.</summary>
-    public const int PromiseWide = 106, PromiseHigh = 27, PromisesMost = 3;
+    public const int PromiseWide = 106, PromiseHigh = 27, PromisesMost = 4;
 
     /// <summary>The promises, from the top.</summary>
     public Rect[] Promises { get; } = new Rect[PromisesMost];

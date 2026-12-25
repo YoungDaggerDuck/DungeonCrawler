@@ -243,6 +243,9 @@ public sealed class Laid
         return at < 0 ? null : (X + at % Width, Y + at / Width);
     }
 
+    /// <summary>True if it lays a tile of a kind anywhere: a ground, a wall or an object.</summary>
+    public bool Has(ushort kind) => Array.IndexOf(ground, kind) >= 0 || Array.IndexOf(obj, kind) >= 0 || Array.IndexOf(wall, kind) >= 0;
+
     /// <summary>Its middle tile.</summary>
     public (int X, int Y) Middle => (X + Width / 2, Y + Height / 2);
 }

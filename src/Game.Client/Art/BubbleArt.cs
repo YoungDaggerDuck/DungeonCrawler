@@ -14,6 +14,15 @@ public sealed class BubbleArt
 
     readonly Dictionary<(string, int), Picture> kept = [];
 
+    // Over the head of somebody who has something to ask, and of one who waits for what the player has done (decision 0156): of the same paper as what they say.
+    static readonly string[] asks = [".ggggggggg.", "gggggggggge", "gggggRoggge", "ggggRRoogge", "ggggRRoogge", "ggggRRoogge", "gggggRoggge", "ggggggggg.e", "gggggRoggge", "gggggRoggge", "gllllllllle", ".eelggggee.", "...egggge..", "....egge...", ".....ee...."],
+        takes = [".ggggggggg.", "gggggggggge", "ggggggggGte", "gggggggGGte", "ggggggGGtge", "gGtgggGGtge", "gGGtgGGtgge", "ggGGGGtggge", "gggGGtgggge", "ggggtggggge", "gllllllllle", ".eelggggee.", "...egggge..", "....egge...", ".....ee...."];
+    static readonly IReadOnlyDictionary<char, Rgba> paper = new Pal { { 'g', ground }, { 'l', lower }, { 'e', edge }, { 'R', "#e8622a" }, { 'o', "#b23a22" }, { 'G', "#62a43c" }, { 't', "#3c7434" }, { '.', Rgba.Clear } };
+    Picture? asking, taking;
+
+    /// <summary>The sign over somebody with an errand: that they have something to ask, or that they are waiting for what is done. Its place is the tip of its tail.</summary>
+    public Picture Sign(bool done) => done ? taking ??= new Picture(Sprites.Sprite(takes, paper), 5, takes.Length - 1) : asking ??= new Picture(Sprites.Sprite(asks, paper), 5, asks.Length - 1);
+
     /// <summary>The bubble of some words; its place is the tip of its tail. leans: which side of whoever says it most of it is on, -1 to the left and 1 to the right.</summary>
     public Picture Of(Font letters, string words, bool isLoud = false, int leans = 0)
     {

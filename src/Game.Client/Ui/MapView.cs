@@ -16,9 +16,9 @@ public sealed class MapView
     public const int NamedFrom = 3;
 
     const string Hint = "Drag or arrows: move     Wheel: nearer, further     Click: a mark     Space: where you are     M: put it away",
-        PadHint = "Sticks: move     Shoulders: nearer, further     A: a mark     Y: where you are     B: put it away";
+        PadHint = "Sticks: move     Cross: nearer, further     A: a mark     Y: where you are     Shoulders: turn over     B: put it away";
 
-    static readonly Rgba veil = Palette.Ink.WithAlpha(172), shade = Palette.Ink.WithAlpha(90), ribbon = Rgba.Hex("#f6ebcc");
+    static readonly Rgba shade = Palette.Ink.WithAlpha(90), ribbon = Rgba.Hex("#f6ebcc");
 
     readonly MapSheet sheet;
     readonly ArtLibrary art;
@@ -31,12 +31,11 @@ public sealed class MapView
     public MapSheet Sheet => sheet;
 
     /// <summary>`at` is how the map lies (Interface.MapAt); `pointer` where the pointer is, or nothing with the gamepad.</summary>
-    public void Draw(IPainter painter, Lettering lettering, Layout layout, GameSession session, (double X, double Y, int Zoom) at, (int X, int Y)? pointer, FigureLook look, double clock)
+    public void Draw(IPainter painter, Lettering lettering, Layout layout, GameSession session, ReadOnlySpan<Pledge> pledges, (double X, double Y, int Zoom) at, (int X, int Y)? pointer, FigureLook look, double clock)
     {
         int s = layout.Scale, wide = layout.MapWide, high = layout.MapHigh, zoom = at.Zoom;
         int originX = (int)Math.Floor(at.X * zoom) - wide / 2, originY = (int)Math.Floor(at.Y * zoom) - high / 2;
         sheet.Paint(session.Chart, originX, originY, zoom, wide, high);
-        painter.FillRect(0, 0, layout.Width, layout.Height, veil);
         Rect paper = layout.Map;
         painter.FillRect(paper.X + 4 * s, paper.Y + 5 * s, paper.W - 5 * s, paper.H - 4 * s, shade);
         painter.DrawImage(sheet.Picture, paper.X, paper.Y, wide * s, high * s);
@@ -67,12 +66,11 @@ public sealed class MapView
         if (session.Tavern.State is { } st)
         {
             bool home = false;
-            for (int k = 0; k < st.Notes.Count; k++)
+            for (int k = 0; k < pledges.Length; k++)
             {
-                TavernNote note = st.Notes[k];
-                if (!note.Taken) continue;
-                if (session.Tavern.Ready(note)) home = true;
-                else if (note.At.Wide > 0) Pin(art.MapPicture("wish"), note.At.X + note.At.Wide / 2.0, note.At.Y + note.At.High / 2.0, true);
+                ref readonly Pledge pledge = ref pledges[k];
+                if (pledge.Ready) home = true;
+                else if (pledge.At.Wide > 0) Pin(art.MapPicture("wish"), pledge.At.X + pledge.At.Wide / 2.0, pledge.At.Y + pledge.At.High / 2.0, true);
             }
             if (home) Pin(art.MapPicture("wish"), st.X + AmberhollowPlan.Wide / 2.0, st.Y + AmberhollowPlan.High / 2.0, true);
         }

@@ -2,6 +2,8 @@
 // of them. What is worked out afresh each tick from the intents (the tile aimed at, whether they walk) and
 // where they were a tick ago are not in it. Where they wake is the session's to say (GameSession's start).
 
+using Game.Content;
+
 namespace Game.Sim;
 
 public readonly record struct PlayerState
@@ -65,6 +67,13 @@ public readonly record struct PlayerState
 
     /// <summary>For how much longer they walk a third faster (decision 0146).</summary>
     public double Quick { get; init; }
+
+    /// <summary>What the last good meal does for them, and for how much longer (decision 0157).</summary>
+    public MealKind Meal { get; init; }
+    public double MealFor { get; init; }
+
+    /// <summary>How long it is yet until what mends by itself does so after a blow (decision 0158).</summary>
+    public double Sore { get; init; }
 
     /// <summary>For how long they have been ravens (nothing while they are not), from where to where, and how long until they can be again (decision 0149).</summary>
     public double? RavensSince { get; init; }

@@ -157,6 +157,7 @@ public static partial class ObjectArt
         Tiles.Waystone => WaystonePicture(design),
         Tiles.LooseStones => LooseStones(),
         Tiles.Workbench => Workbench(),
+        Tiles.FishBowl => new Picture(PackedPicture.Of(FishDrawings.Glass(0)), 9, 18) { ShadowWidth = 14 },   // what swims in it: Scene.Bowls.cs
         Tiles.StoneChips => StoneChips(),
         Tiles.Flowers or Tiles.WhiteFlowers or Tiles.PinkFlowers or Tiles.VioletFlowers or Tiles.MagentaFlowers or Tiles.PeachFlowers => Flowers(kind, design),
         Tiles.BlueSpikes => BlueSpikes(design),

@@ -61,6 +61,12 @@ public sealed record SavedWorld
     /// <summary>The Blushgrove, if somebody has been there (decision 0137), and what was being given to the player (decision 0138).</summary>
     public GroveState? Grove { get; init; }
 
+    /// <summary>The line in the water, if one is out, and what has been caught (decision 0157).</summary>
+    public SavedAngling Angling { get; init; } = SavedAngling.None;
+
+    /// <summary>The lines of errands that have been begun (decision 0156).</summary>
+    public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
+
     /// <summary>The tavern, if somebody has been there (decision 0141).</summary>
     public TavernState? Tavern { get; init; }
 

@@ -46,6 +46,8 @@ public static class Recipes
         new() { Id = 24, Name = "castle-door", Makes = "castle-door", Needs = [("wood", 4), ("stone", 3)], Station = "workbench" },
         // What is laid on the temple's altar to bind its stone again (decision 0122; the numbers are proposed, the owner's to judge).
         new() { Id = 25, Name = "stone-mask", Makes = "stone-mask", Needs = [("stone", 12), ("moss", 6), ("bloom", 2)], Station = "workbench" },
+        // A fire to sit at, and to hold a fish over (decision 0157), made by hand as a torch is.
+        new() { Id = 26, Name = "campfire", Makes = "campfire", Needs = [("wood", 4), ("stone", 4)] },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

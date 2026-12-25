@@ -239,6 +239,12 @@ public static class ThingsJson
         if (p.Mending != 0) Number(w, "mending", p.Mending);
         if (p.Fed != 0) Number(w, "fed", p.Fed);
         if (p.Quick != 0) Number(w, "quick", p.Quick);
+        if (p.Sore != 0) Number(w, "sore", p.Sore);
+        if (p.MealFor != 0)
+        {
+            w.WriteString("meal", p.Meal.ToString().ToLowerInvariant());
+            Number(w, "mealFor", p.MealFor);
+        }
         if (p.RavensRest != 0) Number(w, "ravensRest", p.RavensRest);
         if (p.RavensSince is { } ravens)
         {
@@ -257,7 +263,7 @@ public static class ThingsJson
     /// </summary>
     public static (PlayerState State, (double X, double Y) Wake) ReadPlayer(JsonFields f, (double X, double Y) wakeByDefault)
     {
-        f.OnlyKnown("x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "swallowedBy", "hearts", "mending", "fed", "quick", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
+        f.OnlyKnown("sore", "x", "y", "vx", "vy", "heading", "health", "safeFor", "flashFor", "slot", "wait", "sinceUse", "deadFor", "deaths", "wakeX", "wakeY", "slots", "lifted", "swing", "glow", "skills", "walked", "heldSince", "heldFloor", "swallowedBy", "hearts", "mending", "fed", "quick", "meal", "mealFor", "ravensRest", "ravensSince", "ravensFromX", "ravensFromY", "ravensToX", "ravensToY");
         (double X, double Y) wake = (f.Number("wakeX", wakeByDefault.X), f.Number("wakeY", wakeByDefault.Y));
         var slots = new ItemStack[Bag.AllSlots];
         Array.Fill(slots, ItemStack.Empty);
@@ -346,6 +352,7 @@ public static class ThingsJson
             Walked = Math.Clamp(f.Number("walked", 0), 0, World.TS), HeldSince = heldSince, HeldFloor = f.Has("heldFloor") && f.Flag("heldFloor", false),
             SwallowedBy = f.Has("swallowedBy") ? Math.Max(0, f.Whole("swallowedBy", 0)) : 0,
             Hearts = f.Has("hearts") ? Math.Clamp(f.Whole("hearts", 0), 0, Player.MostGiven) : 0, Mending = f.Has("mending") ? Math.Max(0, f.Number("mending", 0)) : 0, Fed = f.Has("fed") ? Math.Max(0, f.Number("fed", 0)) : 0, Quick = f.Has("quick") ? Math.Max(0, f.Number("quick", 0)) : 0,
+            Meal = f.Has("meal") ? WakingJson.Named(f, "meal", MealKind.None) : MealKind.None, MealFor = f.Has("mealFor") ? Math.Max(0, f.Number("mealFor", 0)) : 0, Sore = f.Has("sore") ? Math.Clamp(f.Number("sore", 0), 0, Player.SoreFor) : 0,
             RavensRest = f.Has("ravensRest") ? Math.Clamp(f.Number("ravensRest", 0), 0, 10) : 0, RavensSince = f.Has("ravensSince") ? Math.Max(0, f.Number("ravensSince", 0)) : null,
             RavensFrom = (f.Has("ravensFromX") ? f.Number("ravensFromX", wake.X) : 0, f.Has("ravensFromY") ? f.Number("ravensFromY", wake.Y) : 0), RavensTo = (f.Has("ravensToX") ? f.Number("ravensToX", wake.X) : 0, f.Has("ravensToY") ? f.Number("ravensToY", wake.Y) : 0),
         };

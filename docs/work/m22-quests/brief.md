@@ -19,8 +19,8 @@ and the world stands still behind it, as behind the pause menu. Drag, wheel, sti
 
 A line belongs to one person of the tavern. They have something on their mind: a mark over their head says so. One talks
 with them, they tell it, one says yes, and it stands at the window's corner as a note of the board does, with the needle to
-where it leads. Done, they give what they promised, and have the next thing to ask. What has been asked and done is kept on
-a page of the bag, with the fish and the flowers one has found.
+where it leads. Done, they give what they promised, and have the next thing to ask. What has been asked and done is kept in
+the book that lies with the map (J), with the fish and the flowers one has found.
 
 1. **Birger, who fishes.** His old rod. Three fish from a meadow's pond. One that only bites after dark. Sunscales from the
    skywell. In the sea of the hidden beach the bell of the Captain's ship, which one takes to Magnus. And Grandfather, the
@@ -31,8 +31,8 @@ a page of the bag, with the fish and the flowers one has found.
    other light is). Emberwort (where it was hot: hold a flame to it). Crab-thrift (the beach: it rides on a crab). Skypad (the
    skywell: out on the water, for the rod). Queen's petal (a glade: she wears it, and does not give it away). Echo lilies (a
    ruin: they sing, sing it back). Rockheart (deep in the rock: listen, and dig). She brews: salve, tonic, night eyes; at last a wreath.
-3. **Nils: Grete is gone.** The stall is empty. Hoofprints lead off. She stands somewhere and will not move but for a carrot.
-   Home again she keeps things for the player in her saddlebags.
+3. **Nils: Mayor is gone.** (The donkey's name, as Nils has always called him.) The stall is empty. Hoofprints lead off. He
+   stands somewhere and will not move but for a carrot. Home again he keeps things for the player in his saddlebags.
 4. **Bo: letters in bottles.** The first comes out of the water by itself, when one fishes or walks by a shore. Each letter says
    where the next lies, in riddles that can be solved by looking. At the end something is buried.
 5. **Balder, the last old knight.** He swore an oath once to strike down four beasts and ran from the last. First the straw

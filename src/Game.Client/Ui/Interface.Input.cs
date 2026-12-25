@@ -6,6 +6,7 @@
 //   B          the same, but never pauses;  Start pauses from anywhere, or ends the pause
 //   Tab, I     open or shut the bag;  Back on the gamepad the same
 //   M          takes out the map or puts it away (Interface.Map.cs);  the left stick pressed down the same
+//   J          takes out the page behind it, of what people have asked for (Interface.Book.cs)
 //   C          opens or shuts the crafting window, with the bag;  E at a workbench opens it (Interface.Crafting.cs)
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
 //   a tab      shows the gear or the skills above the bag;  the gamepad's left shoulder swaps them (the right
@@ -112,18 +113,20 @@ public sealed partial class Interface
             return Taken.Pointer | Taken.Keyboard | Taken.Numbers | Taken.Wheel | Taken.Pad | Taken.Sticks;
         }
 
-        // The map: M or the left stick pressed down takes it out and puts it away.
-        if ((input.Pressed(Keys.M) && !Chat.IsOpen || input.Pressed(Buttons.LeftStick)) && player.Alive && !Talks && !Trading && !Reads)
+        // The map: M or the left stick pressed down takes it out and puts it away; J the same with the page of what people have asked for.
+        BookPage? page = input.Pressed(Keys.M) && !Chat.IsOpen || input.Pressed(Buttons.LeftStick) ? BookPage.Map : input.Pressed(Keys.J) && !Chat.IsOpen ? BookPage.Errands : null;
+        if (page is { } opens && player.Alive && !Talks && !Trading && !Reads)
         {
-            if (MapOpen) ShutMap();
+            if (MapOpen && Page == opens) ShutMap();
+            else if (MapOpen) TurnTo(opens);
             else
             {
                 if (Chat.IsOpen) ShutChat();
-                OpenMap();
+                OpenBook(opens);
             }
             return taken | Taken.Keyboard | Taken.Pointer | Taken.Pad | Taken.Sticks;
         }
-        if (MapOpen) return taken | MapInput(input, seconds);
+        if (MapOpen) return taken | BookInput(input, seconds);
 
         // The chat: while it is open, every key is the line's, and the gamepad's too.
         if (Chat.IsOpen)

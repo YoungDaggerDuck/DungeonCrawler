@@ -74,6 +74,23 @@ public static class Items
     public const ushort RavenCloak = 60;
     public const ushort MoleDie = 61;
 
+    // What the lines of errands have to do with (decision 0156), and the fish, raw and grilled, a line each of Fishes.cs (decision 0157).
+    public const ushort OldRod = 62;
+    public const ushort GoodRod = 63;
+    public const ushort ShipsBell = 64;
+    public const ushort Whisker = 65;
+    public const ushort Campfire = 66;
+    public const ushort SailorsKnot = 67;
+    public const ushort FirstFish = 68;
+    public static readonly ushort FirstGrilled = (ushort)(FirstFish + Fishes.All.Length);
+
+    // What Birger's twenty errands give (decision 0159): seven things for the line, what he wore, his father's coin, soup, a bowl for one fish, and at last his own rod.
+    public static readonly ushort FirstTackle = (ushort)(FirstGrilled + Fishes.All.Length), FishersHat = (ushort)(FirstTackle + 7), Waders = (ushort)(FirstTackle + 8), LuckyCoin = (ushort)(FirstTackle + 9), FishSoup = (ushort)(FirstTackle + 10), FishBowl = (ushort)(FirstTackle + 11), BirgersRod = (ushort)(FirstTackle + 12);
+
+    // What the green book has to do with (decision 0158): the flowers, a line each of Flowers.cs, and then the book itself, what Agnete brews, and her wreath.
+    public static readonly ushort FirstFlower = (ushort)(BirgersRod + 1);
+    public static readonly ushort GreenBook = (ushort)(FirstFlower + Flowers.All.Length), Salve = (ushort)(GreenBook + 1), Tonic = (ushort)(GreenBook + 2), NightDrops = (ushort)(GreenBook + 3), FlowerWreath = (ushort)(GreenBook + 4);
+
     public static readonly ItemKind[] All =
     [
         // An empty hand: enough to take up a torch, nothing to a wall worth the name, and a weak blow.
@@ -160,6 +177,38 @@ public static class Items
         new() { Id = RavenCloak, Name = "raven-cloak", Title = "Cloak of ravens", Plural = "Cloaks of ravens", Stack = 1, Wear = Wear.Trinket, Armour = 2, Ravens = true, Says = "Go one way twice, quickly: you are ravens, and then you are there" },
         // Gudrun's own, for whoever has beaten her at it three times (decision 0150).
         new() { Id = MoleDie, Name = "mole-die", Title = "Gudrun's die", Plural = "Gudrun's dice", Stack = 1, Wear = Wear.Trinket, Spares = 6, Says = "One time in six he eats the blow that would have felled you" },
+        // Fishing (decision 0157): Birger's old rod, and the one he kept for whoever would meet Grandfather; what lay in the sea; what was left in the hand; and a fire to sit at.
+        new() { Id = OldRod, Name = "old-rod", Title = "Old fishing rod", Stack = 1, Swing = 0.4, Rod = 5.5, Says = "Throw it into any water. Its float is red by day and blue by night" },
+        new() { Id = GoodRod, Name = "good-rod", Title = "Good fishing rod", Stack = 1, Swing = 0.4, Rod = 8, RodHolds = 0.5, RodSooner = 0.35, Says = "Throws further, holds more, and they bite sooner" },
+        new() { Id = ShipsBell, Name = "ships-bell", Title = "Ship's bell", Stack = 1, Says = "Green with salt. There is a name on it, nearly gone" },
+        new() { Id = Whisker, Name = "whisker", Title = "Grandfather's whisker", Stack = 1, Says = "As long as your arm. He let you have it" },
+        new() { Id = Campfire, Name = "campfire", Title = "Campfire", Places = "campfire", Worth = 8, Says = "A fire to sit at, and to hold a fish over" },
+        new() { Id = SailorsKnot, Name = "sailors-knot", Title = "Sailor's knot", Stack = 1, Wear = Wear.Trinket, HoldsLine = 0.3, Armour = 1, Says = "Worn, your line holds a third more. 1 armour" },
+        .. Fishes.Raw(FirstFish), .. Fishes.Grilled((ushort)(FirstFish + Fishes.All.Length)),
+        new() { Id = FirstTackle, Name = "cork-float", Title = "Cork float", Stack = 1, Booked = true, Tackle = Tackle.CorkFloat, Says = "On your line for good: they bite a quarter sooner" },
+        new() { Id = (ushort)(FirstTackle + 1), Name = "sharp-hook", Title = "Sharp hook", Stack = 1, Booked = true, Tackle = Tackle.SharpHook, Says = "On your line for good: more time to strike" },
+        new() { Id = (ushort)(FirstTackle + 2), Name = "lead-sinker", Title = "Lead for the line", Stack = 1, Booked = true, Tackle = Tackle.LeadSinker, Says = "On your line for good: it goes out much further" },
+        new() { Id = (ushort)(FirstTackle + 3), Name = "silver-hook", Title = "Silver hook", Stack = 1, Booked = true, Tackle = Tackle.SilverHook, Says = "On your line for good: rare fish bite oftener" },
+        new() { Id = (ushort)(FirstTackle + 4), Name = "whisker-line", Title = "Whisker line", Stack = 1, Booked = true, Tackle = Tackle.WhiskerLine, Says = "Your line for good: it holds nearly half as much again" },
+        new() { Id = (ushort)(FirstTackle + 5), Name = "landing-net", Title = "Landing net", Stack = 1, Booked = true, Tackle = Tackle.LandingNet, Says = "Yours for good: what is nearly at the bank is had" },
+        new() { Id = (ushort)(FirstTackle + 6), Name = "rod-bell", Title = "Little bell", Stack = 1, Booked = true, Tackle = Tackle.RodBell, Says = "On your rod for good: it rings when something rare comes" },
+        new() { Id = FishersHat, Name = "fishers-hat", Title = "Fisher's hat", Stack = 1, Wear = Wear.Head, Armour = 2, FishLuck = 0.15, Says = "It has been inside a pike. Rare fish bite oftener. 2 armour" },
+        new() { Id = Waders, Name = "waders", Title = "Birger's waders", Plural = "Birger's waders", Stack = 1, Wear = Wear.Legs, Armour = 3, WalksFaster = 0.08, HoldsLine = 0.15, Says = "You walk faster, your line holds more. 3 armour" },
+        new() { Id = LuckyCoin, Name = "lucky-coin", Title = "Coin with a hole", Plural = "Coins with a hole", Stack = 1, Wear = Wear.Trinket, FishLuck = 0.2, Says = "Rare fish can hear it. They bite oftener" },
+        new() { Id = FishSoup, Name = "fish-soup", Title = "Bowl of fish soup", Plural = "Bowls of fish soup", Stack = 9, Swing = 0.6, Drinks = 40, Meal = MealKind.Feast, MealFor = 480, Worth = 60, Says = "Four hearts, and eight minutes of everything at once" },
+        new() { Id = FishBowl, Name = "fish-bowl", Title = "Fish bowl", Places = "fish-bowl", Stack = 9, Worth = 40, Says = "Set it down and put a fish in it. It will live there" },
+        new() { Id = BirgersRod, Name = "birgers-rod", Title = "Birger's rod", Plural = "Birger's rods", Stack = 1, Swing = 0.4, Rod = 9.5, RodHolds = 1, RodSooner = 0.6, FishLuck = 0.2, Says = "The one nobody has ever touched. There is no better" },
+    ];
+
+    /// <summary>What belongs to the green book. They go to the end of the table with its line (ErrandLines.Agnete.cs), once they have their pictures.</summary>
+    internal static ItemKind[] OfTheGreenBook() =>
+    [
+        .. Flowers.Pressed(FirstFlower),
+        new() { Id = GreenBook, Name = "green-book", Title = "The green book", Stack = 1, Booked = true, Says = "Eight empty pages. It lies with your map now" },
+        new() { Id = Salve, Name = "salve", Title = "Agnete's salve", Plural = "Agnete's salves", Stack = 20, Drinks = 45, Swing = 0.5, Worth = 30, Says = "Smells terrible. Mends 45 at once" },
+        new() { Id = Tonic, Name = "tonic", Title = "Tonic", Stack = 20, Drinks = 12, Hurries = 180, Swing = 0.5, Worth = 30, Says = "Three minutes of very quick legs" },
+        new() { Id = NightDrops, Name = "night-drops", Title = "Night drops", Plural = "Night drops", Stack = 20, Meal = MealKind.Sight, MealFor = 900, Swing = 0.5, Worth = 40, Says = "For the eyes. A quarter of an hour of seeing far in the dark" },
+        new() { Id = FlowerWreath, Name = "flower-wreath", Title = "Wreath of eight", Stack = 1, Wear = Wear.Head, Armour = 4, Mends = 5, Says = "Out of a fight its wearer mends by themselves. 4 armour" },
     ];
 
     static readonly Dictionary<string, ItemKind> byName = All.ToDictionary(k => k.Name);

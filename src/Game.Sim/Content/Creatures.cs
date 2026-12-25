@@ -24,6 +24,7 @@ public static class Creatures
     public const ushort SmallPetalSlime = 16;
     public const ushort EmberSlime = 17;
     public const ushort BoneSlime = 18;
+    public const ushort PetalQueen = 19;
 
     public static readonly CreatureKind[] All =
     [
@@ -82,6 +83,9 @@ public static class Creatures
         // The bone slime spits its own skull, and is blind until it comes home.
         new() { Id = BoneSlime, Name = "bone-slime", Title = "Bone slime", Family = "slime", Health = 46, Armour = 2, Radius = 0.42, Speed = 32, Notices = 9,
             Hops = new(), Shoots = "skull", ShootsWithin = 6, RestsFrom = 1.2, RestsTo = 2.2, Drops = "gel", DropsUpTo = 3 },
+        // The queen of the petal slimes (decision 0158): there is one, in a glade, for whoever is after the petal she wears (Herbal.Beasts.cs). She is far larger, leaps far and lands hard, and sheds two of her small ones with each quarter of her that is struck off.
+        new() { Id = PetalQueen, Name = "petal-queen", Title = "Queen of the petal slimes", Plural = "Queens of the petal slimes", Figure = "petal-slime", Family = "slime", Health = 260, Armour = 2, Radius = 0.8, Speed = 58, Notices = 8,
+            Hops = new() { Squats = 0.34, Air = 0.52, Rests = 0.40 }, Blow = "queen-slam", StrikesWithin = 4.2, RestsFrom = 0.9, RestsTo = 1.7, Drops = "gel", DropsUpTo = 6, Sheds = "small-petal-slime" },
     ];
 
     static readonly Dictionary<string, CreatureKind> byName = All.ToDictionary(k => k.Name);

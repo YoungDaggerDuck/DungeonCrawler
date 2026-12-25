@@ -1,6 +1,6 @@
-// The player's map, as the interface works it (Interface.cs is the hub; decision 0155; the owner, 25 December 2026: "I think the map should be something you always have (om M click)"). M, or the gamepad's left stick pressed down, takes it out and puts it away; so do
+// The player's map, as the interface works it (Interface.cs is the hub; the pages behind it are Interface.Book.cs's; decision 0155; the owner, 25 December 2026: "I think the map should be something you always have (om M click)"). M, or the gamepad's left stick pressed down, takes it out and puts it away; so do
 // Escape and B put it away. The world stands still meanwhile. The mouse drags it, the wheel goes nearer and further where the pointer is, the arrows and W A S D move it, Space goes back to the player, a click sets a mark of their own or takes it away; on the gamepad the sticks
-// move it, the shoulders go nearer and further, A marks what is in the middle.
+// move it, the cross goes nearer and further, A marks what is in the middle.
 //
 // A mark is set at once, not by an order: the map decides nothing in the world, and the world stands still.
 
@@ -33,11 +33,12 @@ public sealed partial class Interface
     /// <summary>How the map lies: the tile in its middle, and how many of its pixels a tile has.</summary>
     public (double X, double Y, int Zoom) MapAt => (mapX, mapY, MapSheet.Zooms[mapZoom]);
 
-    void OpenMap()
+    void OpenBook(BookPage page)
     {
         ShutBag();
         (mapPressed, mapDragged) = (false, false);
         Centre();
+        (Page, bookChosen) = (page, -1);
         open |= Open.Map;
         Sound(UiSounds.Paper);
         Relayout();
@@ -64,7 +65,7 @@ public sealed partial class Interface
         if (input.Pressed(Keys.Space) || input.Pressed(Keys.Home) || input.Pressed(Buttons.Y)) Centre();
 
         // Nearer and further: what is under the pointer stays there.
-        int nearer = input.WheelNotches + (input.Repeated(Keys.OemPlus) || input.Repeated(Keys.Add) || input.Pressed(Buttons.RightShoulder) ? 1 : 0) - (input.Repeated(Keys.OemMinus) || input.Repeated(Keys.Subtract) || input.Pressed(Buttons.LeftShoulder) ? 1 : 0);
+        int nearer = input.WheelNotches + (input.Repeated(Keys.OemPlus) || input.Repeated(Keys.Add) || input.Pressed(Buttons.DPadUp) ? 1 : 0) - (input.Repeated(Keys.OemMinus) || input.Repeated(Keys.Subtract) || input.Pressed(Buttons.DPadDown) ? 1 : 0);
         if (nearer != 0)
         {
             (double atX, double atY) = input.WheelNotches != 0 ? MapTile(input.MouseX, input.MouseY) : (mapX, mapY);

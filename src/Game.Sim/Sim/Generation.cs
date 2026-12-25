@@ -123,14 +123,16 @@ public sealed class Generation
     // plans it then. So what is planned ahead changes how long a tick takes, never what a tick does.
     void PlanPlotsAhead()
     {
-        for (int planned = 0; planned < PlotsPerTick && plotsAhead.Count > 0;)
+        int planned = 0;
+        while (planned < PlotsPerTick && plotsAhead.Count > 0)
         {
             (int px, int py) = plotsAhead.Dequeue();
             if (Plan!.Plots.Has(px, py)) continue;
             Plan.Plots.At(px, py);
             planned++;
         }
-        if (plotsAhead.Count == 0 && s.TickNo % 2 == 0) Foresee();
+        // Never beside others in the same tick: those it asked for wait for a tick with nothing else to plan.
+        if (planned == 0 && plotsAhead.Count == 0 && s.TickNo % 2 == 0) Foresee();
     }
 
     /// <summary>Asks for the plots round one to be planned, one every other tick and only when no chunk waits for one: for whoever will look for something there soon. It changes how long a tick takes, never what a tick does.</summary>

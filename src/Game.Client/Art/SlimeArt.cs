@@ -32,7 +32,7 @@ public static partial class SlimeArt
     static Sort SortOf(ushort kind) => kind switch
     {
         Creatures.MossSlime => Sort.Moss,
-        Creatures.PetalSlime or Creatures.SmallPetalSlime => Sort.Petal,
+        Creatures.PetalSlime or Creatures.SmallPetalSlime or Creatures.PetalQueen => Sort.Petal,
         Creatures.PuddleSlime => Sort.Puddle,
         Creatures.EmberSlime => Sort.Ember,
         Creatures.BoneSlime => Sort.Bone,

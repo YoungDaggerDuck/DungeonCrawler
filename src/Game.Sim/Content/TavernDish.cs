@@ -16,9 +16,13 @@ public sealed record TavernDish(TavernServed Served, string Title, int Price, do
         new(TavernServed.Pie, "Plum pie", 4, 50, 360, "5 hearts, and for 6 minutes they come back by themselves"),
     ];
 
-    /// <summary>The line of what is served so; nothing for what is not on the slate.</summary>
-    public static TavernDish? Of(TavernServed served)
+    /// <summary>What stands on the slate in the stew's place from the evening on which Berit has put perch in it (decision 0159; ErrandLines.Birger.cs, "soup").</summary>
+    public static readonly TavernDish Soup = new(TavernServed.Stew, "Berit's fish soup", 5, 90, 900, "9 hearts, and for 15 minutes they come back by themselves");
+
+    /// <summary>The line of what is served so, before or after there is soup; nothing for what is not on the slate.</summary>
+    public static TavernDish? Of(TavernServed served, bool soup)
     {
+        if (soup && served == Soup.Served) return Soup;
         foreach (TavernDish dish in All)
             if (dish.Served == served) return dish;
         return null;

@@ -71,6 +71,13 @@ public sealed class Giving(GameSession session)
             s.Sounds.At(Cues.HeartGiven, player.Body.X, player.Body.Y);
             return;
         }
+        // Into the book, which lies with the map.
+        if (kind.Booked)
+        {
+            s.Angling.Gain(kind.Tackle);
+            s.Sounds.At(Cues.PagePressed, player.Body.X, player.Body.Y);
+            return;
+        }
         s.Sounds.At(Cues.PutOn, player.Body.X, player.Body.Y);
         if (kind.Wear != Wear.None)
             for (int slot = Bag.FirstGear; slot < Bag.AllSlots; slot++)

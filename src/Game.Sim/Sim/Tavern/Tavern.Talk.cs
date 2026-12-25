@@ -15,6 +15,9 @@ public sealed partial class Tavern
 
     readonly List<TavernChoice> choices = [];
 
+    /// <summary>How many things there may be to say at once: what the window has room for.</summary>
+    public const int MostChoices = 5;
+
     // How what was asked for is handed over: to whoever asked, by its kind; and to Holger for somebody else.
     static readonly string[] Done = ["What you asked for", "They will not come back", "I have been there"];
     static readonly string[] ForWhom = [.. Enum.GetValues<Folk>().Select(static who => "This is for " + Folks.Of(who).Name)];
@@ -31,7 +34,7 @@ public sealed partial class Tavern
         (you.With, you.TalksFor, you.Stood) = (who, 0, false);
         // Whoever has come to ask what it is to be goes straight to the slate.
         bool asks = guest is { ForYou: true } && you.Ordered == TavernServed.None && who is Folk.Liv or Folk.Holger;
-        (you.Page, you.Says) = asks ? (TavernPage.Menu, One(st, TavernTalk.Slate)) : (TavernPage.Talk, Walks(who) ? OnTheWayTells(s.Company.With!) : who == Folk.Stranger ? HeSays(st) : tie.Met == 0 ? words.Meets : One(st, words.Greets));
+        (you.Page, you.Says) = asks ? (TavernPage.Menu, One(st, TavernTalk.Slate)) : (TavernPage.Talk, Walks(who) ? OnTheWayTells(s.Company.With!) : who == Folk.Stranger ? HeSays(st) : Hails(who) is { } hail ? hail : tie.Met == 0 ? words.Meets : One(st, words.Greets));
         (tie.Met, tie.Day) = (tie.Met + 1, DayNo);
         Choose(st);
         return true;
@@ -46,13 +49,16 @@ public sealed partial class Tavern
     void Part(TavernState st)
     {
         TavernVisit you = st.You;
-        // What they were given meanwhile comes to their hand now: the first of it to be held up, the rest beside it.
-        if (you.Gift != Items.None)
+        // What they were given meanwhile comes to their hand now, one thing after the other: the first of each to be held up, the rest of it beside it.
+        if (you.Gives.Count > 0)
         {
             (double x, double y) = Where(st, you.With) ?? (s.Player.Body.X, s.Player.Body.Y - 12);
-            s.Giving.Give(you.Gift, x, y);
-            if (you.Gifts > 1 && s.Player.Bag.Add(you.Gift, you.Gifts - 1) is > 0 and var over) s.Drops.Burst(you.Gift, over, x, y);
-            (you.Gift, you.Gifts) = (Items.None, 0);
+            foreach ((ushort item, int count) in you.Gives)
+            {
+                s.Giving.Give(item, x, y);
+                if (count > 1 && s.Player.Bag.Add(item, count - 1) is > 0 and var over) s.Drops.Burst(item, over, x, y);
+            }
+            you.Gives.Clear();
         }
         // A game that is left is lost.
         (you.With, you.Page, you.Says, you.TalksFor, you.Dice) = (Folk.None, TavernPage.Talk, "", 0, null);
@@ -88,8 +94,9 @@ public sealed partial class Tavern
         switch (you.Page)
         {
             case TavernPage.Menu:
-                foreach (TavernDish dish in TavernDish.All)
+                foreach (TavernDish stands in TavernDish.All)
                 {
+                    TavernDish dish = TavernDish.Of(stands.Served, Soup)!;
                     int price = OnTheHouse(st, dish) ? 0 : dish.Price;
                     choices.Add(new(TavernAnswer.Dish, dish.Title, price, (int)dish.Served, coins >= price));
                 }
@@ -103,7 +110,15 @@ public sealed partial class Tavern
             case TavernPage.Dice:
                 ForDice(st, coins);
                 return;
+            case TavernPage.Errand:
+                ForErrand(you);
+                return;
+            case TavernPage.Thanks:
+                choices.Add(new(TavernAnswer.On, "Go on"));
+                return;
         }
+        // What they have on their mind, and what they are waiting for, first of all.
+        AddErrands(you.With);
         // What was asked for comes before anything else there is to say.
         int done = Takes(st, you.With);
         choices.Add(done < 0 ? new(TavernAnswer.Chat, Walks(you.With) ? "How is it going?" : "Tell me something") : new(TavernAnswer.Deliver, st.Notes[done].Wish.Who == you.With ? Done[(int)st.Notes[done].Wish.Kind] : ForWhom[(int)st.Notes[done].Wish.Who], Index: done));
@@ -127,6 +142,8 @@ public sealed partial class Tavern
         if (Trades(you.With)) choices.Add(new(TavernAnswer.Trade, "What do you have?"));
         if (Plays(st, you.With)) choices.Add(new(TavernAnswer.Play, "A game of dice"));
         choices.Add(new(TavernAnswer.Bye, "Goodbye"));
+        // There is room for so many, and what they tell of themselves can wait.
+        if (choices.Count > MostChoices) choices.RemoveAll(static c => c.Answer == TavernAnswer.Chat);
     }
 
     /// <summary>The player says one of the things they can say. It says whether that was so.</summary>
@@ -178,6 +195,9 @@ public sealed partial class Tavern
                 Part(st);
                 s.Company.Go();
                 return true;
+            case TavernAnswer.Errand or TavernAnswer.On or TavernAnswer.Yes or TavernAnswer.Later or TavernAnswer.About or TavernAnswer.Hand:
+                SayOfErrand(st, said);
+                break;
             case TavernAnswer.Deliver:
                 if (Takes(st, you.With) is >= 0 and var done) HandOver(st, st.Notes[done]);
                 break;

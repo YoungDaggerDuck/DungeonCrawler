@@ -33,7 +33,23 @@ public sealed partial class Scene
             if (light > 0)
             {
                 PixelCanvas behind = own.Radiance[(int)(clock * 10) % GroveArt.Turns];
+                if (Fishes.Named(Items.Of(given.Item).Name) is { Grade: >= FishGrade.Rare } rare) behind = art.Fish.Coloured(behind, Rarity[(int)rare.Grade - (int)FishGrade.Rare]);
                 Marks.Add(new Mark { Picture = behind, X = Math.Round(toX) - behind.Width / 2, Y = Math.Round(toY - 8) - behind.Height / 2, Strength = 0.62 * light });
+            }
+            // A rare fish has light of its own about it, in the colour of how rare it is (decision 0159); the rarer, the more.
+            if (light > 0 && Fishes.Named(Items.Of(given.Item).Name) is { Grade: >= FishGrade.Rare } fish)
+            {
+                int much = (int)fish.Grade - (int)FishGrade.Rare;
+                Rgba tone = Rarity[much];
+                Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = 4.5 + 1.8 * much, Colour = tone, Strength = (0.6 + 0.2 * much) * light });
+                PixelCanvas glint = art.Fish.Dot(tone);
+                for (int g = 0; g < 14 + 12 * much; g++)
+                {
+                    // Rings of glints that go out from it, one after another.
+                    double q = v * 0.8 + g * 0.382, a = g * 2.399 + 0.3 * v, r = 9 + (22 + 10 * much) * (q - Math.Floor(q));
+                    Marks.Add(new Mark { Picture = glint, X = Math.Round(toX + r * Math.Cos(a)), Y = Math.Round(toY - 8 + r * 0.8 * Math.Sin(a)), Strength = light * Math.Sin(Math.PI * (q - Math.Floor(q))) });
+                }
+                if (much > 0 && poolChance.Below(4 - much) == 0) Sparkle(toX, toY - 2, 18, 20, [tone], 1.0);
             }
             PixelCanvas item = art.Item(given.Item);
             Marks.Add(new Mark { Picture = item, X = Math.Round(x) - item.Width / 2, Y = Math.Round(y) - item.Height, Strength = Math.Min(1, v / 0.12) * (1 - 0.8 * down) });
