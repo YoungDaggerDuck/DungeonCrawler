@@ -207,5 +207,64 @@ public static class TavernLifeTests
         Check.That(longest < 60, $"Nobody waits a minute for their stew ({longest:0} s, {worst}).");
     }
 
+    [Test]
+    public static void NobodyIsStuckHoweverThePlayerGetsInTheirWay()
+    {
+        int seeds = Environment.GetEnvironmentVariable("SANDBOX_MEASURE") == "1" ? 24 : 4;
+        double longest = 0, still = 0;
+        string worst = "", stillest = "";
+        for (int seed = 1; seed <= seeds; seed++)
+        {
+            Play play = InTheCourt(seed + 40);
+            Tavern tavern = play.Session.Tavern;
+            play.Step(1);
+            TavernState st = tavern.State!;
+            var luck = new global::Engine.Mulberry32((uint)seed * 77);
+            var walks = new Dictionary<Folk, double>();
+            var stands = new Dictionary<Folk, (double X, double Y, double For)>();
+            double next = 0;
+            for (double t = 0; t < 1.5 * 1200; t += 0.5)
+            {
+                if (t >= next && st.You.Seat < 0)
+                {
+                    // Before somebody who is on their way, or anywhere at all; and now and then down on a seat.
+                    next = t + luck.Between(2.0, 9.0);
+                    Guest[] ways = [.. st.People.Where(static g => g.Step == GuestStep.Walks)];
+                    Guest? way = ways.Length > 0 && luck.Chance(0.7) ? ways[luck.Below(ways.Length)] : null;
+                    int seat = luck.Below(AmberhollowPlan.Spots.Length);
+                    TavernSpot spot = AmberhollowPlan.Spots[seat];
+                    if (way != null && TavernMap.WalksAt(way.X + 10, way.Y)) play.Player.StandAt(way.X + 10, way.Y);
+                    else if (spot is { Sits: true, Kind: not (TavernSpotKind.Alone or TavernSpotKind.Dare or TavernSpotKind.Bed or TavernSpotKind.Bard) } && tavern.At(seat) == null)
+                    {
+                        play.Stand(spot.FromX + 0.5, spot.FromY + 0.5).Step(0.1);
+                        tavern.Use(new TavernUse(TavernThing.Seat, seat, spot.X, spot.Y, 16, 14));
+                    }
+                    else
+                    {
+                        int x = luck.Below(AmberhollowPlan.Wide), y = luck.Below(AmberhollowPlan.High);
+                        if (TavernMap.Walks(x, y)) play.Stand(x + 0.5, y + 0.5);
+                    }
+                }
+                else if (st.You.Seat >= 0 && t >= next + 12)
+                {
+                    play.Walk(0, 1).Step(0.3);
+                    play.Walk(0, 0);
+                }
+                play.Step(0.5);
+                foreach (Guest g in st.People)
+                {
+                    walks[g.Who] = g.Step == GuestStep.Walks ? walks.GetValueOrDefault(g.Who) + 0.5 : 0;
+                    if (walks[g.Who] > longest) (longest, worst) = (walks[g.Who], $"{g.Who} on the way to {(g.Spot < 0 ? "no place" : AmberhollowPlan.Spots[g.Spot].Kind.ToString())}, at {g.X / 16:0.0}, {g.Y / 16:0.0}, seed {seed}, {tavern.Hour:0.0}h");
+                    (double sx, double sy, double sf) = stands.GetValueOrDefault(g.Who);
+                    bool same = g.Step == GuestStep.Walks && Math.Abs(g.X - sx) + Math.Abs(g.Y - sy) < 6;
+                    stands[g.Who] = same ? (sx, sy, sf + 0.5) : (g.X, g.Y, 0);
+                    if (same && sf + 0.5 > still) (still, stillest) = (sf + 0.5, $"{g.Who} at {g.X / 16:0.0}, {g.Y / 16:0.0}, seed {seed}, {tavern.Hour:0.0}h");
+                }
+            }
+        }
+        Console.WriteLine($"  the longest way took {longest:0.0} s ({worst}); the longest anybody got nowhere was {still:0.0} s ({stillest})");
+        Check.That(still < 4 && longest < 80, $"Nobody is stuck ({still:0.0} s, {stillest}; {longest:0.0} s, {worst}).");
+    }
+
     static int FirstStall(int k) => Array.FindIndex(AmberhollowPlan.Spots, p => p.Kind == TavernSpotKind.Stall && p.Group == $"stall-{k}");
 }

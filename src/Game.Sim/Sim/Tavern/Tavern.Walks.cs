@@ -7,8 +7,8 @@ namespace Game.Sim;
 
 public sealed partial class Tavern
 {
-    // How near another may come before one steps aside, how fast one gets up and sits down, in pixels; after how long nose to nose one goes on regardless, and for how long; and after how long on the way one steps aside for nobody.
-    const double Elbow = 11, SettlePace = 34, Patience = 0.9, Regardless = 1.4, Weary = 40;
+    // How near another may come before one steps aside, how fast one gets up and sits down, in pixels; after how long without a step nearer to where they are going one goes on regardless, and for how long; and after how long on the way one steps aside for nobody.
+    const double Elbow = 11, SettlePace = 34, Patience = 1.6, Regardless = 1.4, Weary = 40;
 
     // How many tiles ahead on the way one looks for the farthest that can be walked to straight.
     const int Ahead = 7;
@@ -23,7 +23,7 @@ public sealed partial class Tavern
                 return;
             case GuestStep.Settles:
                 if (!Slide(g, g.ToX, g.ToY, g.Hide >= 0 ? dt * Runs : dt)) return;
-                (g.Step, g.Way, g.For) = (GuestStep.There, g.ToWay, 0);
+                (g.Step, g.Way, g.For, g.Waits) = (GuestStep.There, g.ToWay, 0, 0);
                 return;
         }
         ushort[] far = map.From(g.GoalX, g.GoalY);
@@ -79,8 +79,9 @@ public sealed partial class Tavern
         double nx = g.X + vx * dt, ny = g.Y + vy * dt;
         if (!TavernMap.WalksAt(nx, ny)) (nx, ny) = TavernMap.WalksAt(nx, g.Y) ? (nx, g.Y) : TavernMap.WalksAt(g.X, ny) ? (g.X, ny) : (g.X, g.Y);
         double gone = Math.Sqrt((nx - g.X) * (nx - g.X) + (ny - g.Y) * (ny - g.Y));
-        // Hardly a step in a while: past whoever it is.
-        g.Waits = gone < pace * dt * 0.35 ? g.Waits + dt : 0;
+        // No tile nearer in a while, for all they turn this way and that: past whoever it is.
+        int now = far[(int)Math.Floor(ny / TS) * TavernMap.Wide + (int)Math.Floor(nx / TS)];
+        (g.Nearest, g.Waits) = now < g.Nearest ? (now, 0) : (g.Nearest, g.Waits + dt);
         if (g.Waits > Patience) (g.Pushes, g.Waits) = (Regardless, 0);
         g.Walked += gone;
         Turn(g, nx - g.X, ny - g.Y);

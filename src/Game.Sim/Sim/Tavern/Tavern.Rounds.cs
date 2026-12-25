@@ -118,6 +118,6 @@ public sealed partial class Tavern
     {
         if (g.Before != TavernServed.None) (g.Before, g.Lasts) = (TavernServed.None, 0);
         (g.GoalX, g.GoalY, g.ToX, g.ToY, g.ToWay, g.Spot, g.Hide) = (tileX, tileY, x, y, way, -1, -1);
-        (g.Step, g.For, g.Stays, g.Waits) = (GuestStep.Rises, 0, stays, 0);
+        (g.Step, g.For, g.Stays, g.Waits, g.Nearest) = (GuestStep.Rises, 0, stays, 0, TavernMap.Never);
     }
 }

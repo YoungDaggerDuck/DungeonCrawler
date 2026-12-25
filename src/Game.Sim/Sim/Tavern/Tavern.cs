@@ -192,7 +192,7 @@ public sealed partial class Tavern(GameSession session)
         {
             h = Hashing.Mix(h, ((ulong)(uint)g.Who << 48) | ((ulong)(uint)g.Way << 44) | ((ulong)(uint)g.Step << 40) | ((ulong)(uint)g.Before << 36) | ((ulong)(uint)g.Carries << 32) | (uint)g.Spot);
             h = Hashing.Mix(h, ((ulong)(uint)(g.GoalY * AmberhollowPlan.Wide + g.GoalX) << 32) | ((uint)g.ToWay << 28) | ((uint)g.Serves << 16) | ((uint)g.Last << 9) | ((uint)g.Before2 << 1) | (g.Going ? 1u : 0) | (g.ForYou ? 1ul << 63 : 0));
-            if (g.Hide >= 0) h = Hashing.Mix(h, (ulong)(uint)g.Hide);
+            h = Hashing.Mix(h, ((ulong)(uint)g.Nearest << 32) | (uint)(g.Hide + 1));
             foreach (double v in (ReadOnlySpan<double>)[g.X, g.Y, g.ToX, g.ToY, g.BackX, g.BackY, g.For, g.Stays, g.Walked, g.Lasts, g.Waits, g.Pushes]) h = Hashing.Mix(h, v);
         }
         return h;

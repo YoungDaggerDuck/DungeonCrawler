@@ -54,8 +54,9 @@ public sealed partial class Tavern
                 if (Waiting(st, false) is { } customer)
                 {
                     TavernSpot at = AmberhollowPlan.Spots[customer.Spot];
-                    double x = (at.FromX + 0.5) * TS, y = (at.FromY + 0.5) * TS;
-                    GoTo(g, at.FromX, at.FromY, x, y, Math.Abs(at.X - x) > Math.Abs(at.Y - y) ? at.X < x ? SpotWay.West : SpotWay.East : at.Y < y ? SpotWay.North : SpotWay.South, 1.4);
+                    (int tx, int ty) = Before(g, at);
+                    double x = (tx + 0.5) * TS, y = (ty + 0.5) * TS;
+                    GoTo(g, tx, ty, x, y, Math.Abs(at.X - x) > Math.Abs(at.Y - y) ? at.X < x ? SpotWay.West : SpotWay.East : at.Y < y ? SpotWay.North : SpotWay.South, 1.4);
                     g.Serves = customer.Who;
                     return true;
                 }
@@ -94,6 +95,24 @@ public sealed partial class Tavern
         }
         return Sets(st, g);
     }
+
+    // Where one stands to serve somebody: on the tile they came to their seat from; or, if they stand on it themselves, on the nearest beside it.
+    (int X, int Y) Before(Guest g, in TavernSpot at)
+    {
+        if (at.Sits) return (at.FromX, at.FromY);
+        (int X, int Y) best = (at.FromX, at.FromY);
+        double least = double.MaxValue;
+        foreach ((int dx, int dy) in Beside)
+        {
+            int x = at.FromX + dx, y = at.FromY + dy;
+            if (!TavernMap.Walks(x, y)) continue;
+            double much = Math.Abs((x + 0.5) * TS - g.X) + Math.Abs((y + 0.5) * TS - g.Y);
+            if (much < least) (least, best) = (much, (x, y));
+        }
+        return best;
+    }
+
+    static readonly IReadOnlyList<(int X, int Y)> Beside = [(-1, 0), (1, 0), (0, 1), (0, -1)];
 
     static readonly int lampsAt = First(TavernSpotKind.Lamp);
 

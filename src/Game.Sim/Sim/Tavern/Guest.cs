@@ -38,7 +38,7 @@ public sealed class Guest
     /// <summary>How far they have walked, in pixels: their feet go by it.</summary>
     public double Walked { get; set; }
 
-    /// <summary>What stands before them, how much longer it lasts, and how long they have been waiting for something.</summary>
+    /// <summary>What stands before them, how much longer it lasts, and how long they have been waiting for something: on their way, for a step nearer to where they walk.</summary>
     public TavernServed Before { get; set; }
     public double Lasts { get; set; }
     public double Waits { get; set; }
@@ -60,7 +60,8 @@ public sealed class Guest
     /// <summary>Which of TavernHides they run to, or hide in (decision 0149); −1 for none, as on any other evening.</summary>
     public int Hide { get; set; } = -1;
 
-    /// <summary>For how long they still take no heed of others in their way: they stood nose to nose too long.</summary>
+    /// <summary>How near to where they walk they have come, in steps of the map (TavernMap); and for how long they still take no heed of others in their way, having come no nearer in a while.</summary>
+    public int Nearest { get; set; } = TavernMap.Never;
     public double Pushes { get; set; }
 
     /// <summary>True where they sit, stand or lie at a place, and not on their way.</summary>
