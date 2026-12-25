@@ -150,7 +150,7 @@ public sealed class LightField
     /// (Straight a step across or down, Corner a step corner to corner), so both are round. With a share, so much of the day is
     /// left (decision 0122: the waking stone drinks it); and as far as each one's dusk has come, in the Blushgrove and in Amberhollow it is evening (decision 0137).
     /// </summary>
-    public void AddDaylight(double clock, double left = 1, double dusk = 0, double amberDusk = 0)
+    public void AddDaylight(double clock, double left = 1, double dusk = 0, double amberDusk = 0, double gloom = 0)
     {
         if (!anySky || left <= 0) return;
         float k = (float)left;
@@ -178,6 +178,8 @@ public sealed class LightField
                         < 3 => Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 2),
                         _ => Daylight.InAmber(depth[s] / (double)Straight, X0 + i, Y0 + j, amberDusk, grove[s] == 4),
                     };
+                    // The tavern's own rooms, when somebody in there has put the lights out.
+                    if (grove[s] == 4 && gloom > 0) (r, g, b) = (r * (float)(1 - 0.92 * gloom), g * (float)(1 - 0.90 * gloom), b * (float)(1 - 0.72 * gloom));
                     floor[at * 3] += r * k;
                     floor[at * 3 + 1] += g * k;
                     floor[at * 3 + 2] += b * k;

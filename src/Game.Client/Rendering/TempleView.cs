@@ -72,6 +72,9 @@ public sealed class TempleView
     /// <summary>True while the light it drinks takes torches with it: before they have gone out.</summary>
     public bool TakesFire { get; set; }
 
+    /// <summary>How far the evening has gone out of the tavern's rooms, from 0 to 1: somebody in there has put the lights out (decision 0152).</summary>
+    public double Gloom { get; set; }
+
     /// <summary>How far round a place every candle of the tavern burns blue (decision 0149), in art pixels; 0 for not at all.</summary>
     public double Cold { get; set; }
     public double ColdX { get; set; }

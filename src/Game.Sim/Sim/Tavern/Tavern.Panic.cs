@@ -13,6 +13,9 @@ public sealed partial class Tavern
     /// <summary>True for a place in the hall, given in art pixels of the world, or no more than so far out of it.</summary>
     public bool InHall(double x, double y, double margin) => State is { } st && InHall(st, x - st.X * TS, y - st.Y * TS, margin);
 
+    // How far every tile of the hollow is from a place in it, in tenths of a tile along the way one walks (TavernMap.From).
+    internal ushort[] FarFrom(double x, double y) => map.From(Math.Clamp((int)Math.Floor(x / TS), 0, TavernMap.Wide - 1), Math.Clamp((int)Math.Floor(y / TS), 0, TavernMap.High - 1));
+
     static bool InHall(TavernState st, double x, double y, double margin = 0)
     {
         (int x0, int y0, int x1, int y1) = AmberhollowPlan.Hall;

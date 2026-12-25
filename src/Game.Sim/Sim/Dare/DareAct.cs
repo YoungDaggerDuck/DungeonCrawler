@@ -31,6 +31,27 @@ public enum DareAct : byte
     /// <summary>Nobody has found him out: they come together again, and he is as he was.</summary>
     Mends,
 
+    /// <summary>He goes down on the floor, and it looks as if that were all; and then it is dark, and he gets up as what he is (Dare.Crown.cs).</summary>
+    Falters, Crowns,
+
+    /// <summary>The quill goes up over his shoulder; and across all that is before him (Dare.Pen.cs).</summary>
+    Raises, Reaps,
+
+    /// <summary>He sets its nib to the floor; and flies with it, and writes (Dare.Pen.cs).</summary>
+    Dips, Writes,
+
+    /// <summary>He melts into the floor; comes gliding as a pool of shadow; it boils; he is out of it at one stroke (Dare.Shadow.cs).</summary>
+    Sinks, Creeps, Boils, Erupts,
+
+    /// <summary>He calls his ravens, and they come abreast (Dare.Lines.cs).</summary>
+    Calls,
+
+    /// <summary>He goes up under the roof; is there while it rains feathers; and comes down on somebody (Dare.Sky.cs).</summary>
+    Soars, Rains, Plunges,
+
+    /// <summary>There are three of him (Dare.Three.cs).</summary>
+    Splits,
+
     /// <summary>He has had enough, and sits down where he is.</summary>
     Yields,
 

@@ -233,9 +233,13 @@ public sealed class ArtLibrary
     public PixelCanvas SmallQuill(int turn) => smallQuills[turn & 3] ??= QuillArt.Small(turn & 3);
     readonly PixelCanvas?[] smallQuills = new PixelCanvas?[4];
 
+    /// <summary>What his second form leaves in the hall (KingArt.cs).</summary>
+    public KingArt King => king ??= new KingArt();
+    KingArt? king;
+
     /// <summary>A bird's skull, lit or dark: a third of what is left of him (SkullArt.cs).</summary>
-    public PixelCanvas Skull(bool lit) => skulls[lit ? 1 : 0] ??= SkullArt.Of(lit);
-    readonly PixelCanvas?[] skulls = new PixelCanvas?[2];
+    public PixelCanvas Skull(bool lit, bool crowned = false) => skulls[(crowned ? 2 : 0) + (lit ? 1 : 0)] ??= SkullArt.Of(lit, crowned);
+    readonly PixelCanvas?[] skulls = new PixelCanvas?[4];
 
     /// <summary>A pair of eyes in the dark under a table (EyesArt.cs).</summary>
     public PixelCanvas Eyes(int looks) => eyes[looks & 3] ??= EyesArt.Of(looks & 3);

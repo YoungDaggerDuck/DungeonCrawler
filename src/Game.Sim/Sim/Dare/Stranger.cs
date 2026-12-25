@@ -13,13 +13,16 @@ public sealed class Stranger : Being
     public bool Down { get; set; }
     public bool Open { get; set; }
 
+    /// <summary>True in his second form: there are twice as many feathers for a shot to go into.</summary>
+    public bool Crowned { get; set; }
+
     /// <summary>What comes from far off goes into feathers while his wings are about him, and does half of what it would; on the floor he suffers more from anything.</summary>
     public override double Suffers(in Hit hit)
     {
         if (Down) return Dare.OpenSuffers;
         if (Open || hit.By is not { } by) return 1;
         double dx = by.Body.X - Body.X, dy = by.Body.Y - Body.Y;
-        return dx * dx + dy * dy > Dare.FarOff * Dare.FarOff ? Dare.FarSuffers : 1;
+        return dx * dx + dy * dy > Dare.FarOff * Dare.FarOff ? Crowned ? Dare.FarCrowned : Dare.FarSuffers : 1;
     }
 
     public override BodySounds Voice => BodySounds.Of("stranger");
@@ -47,7 +50,8 @@ public sealed class Stranger : Being
         StepHits(dt);
     }
 
-    internal void StandAt(double x, double y)
+    /// <summary>He is somewhere at once.</summary>
+    public void StandAt(double x, double y)
     {
         (Body.X, Body.Y, Body.VX, Body.VY) = (x, y, 0, 0);
         (PreviousX, PreviousY) = (x, y);

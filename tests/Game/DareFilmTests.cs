@@ -19,9 +19,10 @@ public static class DareFilmTests
     static readonly (Keys Key, double X, double Y)[] steps = [(Keys.A, -1, 0), (Keys.D, 1, 0), (Keys.W, 0, -1), (Keys.S, 0, 1)];
 
     // One frame of doing what the fighter wants, with the keys, the pointer and the button.
-    static void Play(Hands h, DareFighter fighter)
+    static void Play(Hands h, DareFighter fighter, bool holds = false)
     {
         DareFighter.Wish wish = fighter.Next();
+        if (holds) wish = wish with { Use = false };
         foreach ((Keys key, double x, double y) in steps)
             if (wish.X * x + wish.Y * y > 0.38) h.Down(key);
             else h.Up(key);
@@ -88,12 +89,21 @@ public static class DareFilmTests
             ("14-one-beat-of-his-wings", static f => f.Act == DareAct.Beats && f.For > 0.14), ("15-he-is-ravens", static f => f.Act == DareAct.Flocks && f.For > 0.35), ("16-one-of-them-is-him", static f => f.Act == DareAct.Flocks && f.For > 2.2), ("17-found", static f => f.Act == DareAct.Falls && f.For > 0.16),
             ("18-on-the-floor", static f => f.Act == DareAct.Dazed && f.For > 0.7), ("19-the-last-part", static f => f.Part == 2 && f.Act == DareAct.Hovers && f.For > 0.5), ("20-a-ring", static f => f.Part == 2 && f.Quills.Count >= 10), ("21-a-mug", static f => f.Mug is { For: > 0.4 and < 0.7 }), ("22-it-stands-there", static f => f.Mug is { For: > 1.4 }),
             ("23-he-yields", static f => f.Act == DareAct.Yields && f.For > 0.8), ("24-home", static f => f.Act == DareAct.Leaves && f.For > 0.5),
+            ("31-ravens-abreast", static f => f.Ravens.Exists(static r => r.Act == RavenAct.Abreast && r.For > 0.6)), ("32-and-they-come", static f => f.Ravens.Exists(static r => r.Act == RavenAct.Rushes && r.For > 0.7)), ("33-into-the-floor", static f => f.Act == DareAct.Creeps && f.For > 0.5),
+            ("34-it-boils", static f => f.Act == DareAct.Boils && f.For > 0.3), ("35-out-of-it", static f => f.Act == DareAct.Erupts && f.For > 0.12), ("40-it-looks-like-the-end", static f => f.Act == DareAct.Falters && f.For > 1.2), ("41-the-candles-go-out", static f => f.Act == DareAct.Crowns && f.For > 1.7),
+            ("42-what-he-is", static f => f.Act == DareAct.Crowns && f.For > Dare.CrownedAt + 0.14), ("43-in-the-air", static f => f.Act == DareAct.Hovers && f.Part == 3 && f.For > 0.3), ("44-the-quill-goes-up", static f => f.Act == DareAct.Raises && f.For > 0.45), ("45-and-round", static f => f.Act == DareAct.Reaps && f.For > 0.09),
+            ("46-its-nib-to-the-floor", static f => Dare.Plans(f)), ("47-he-writes", static f => f.Act == DareAct.Writes && f.For > 0.34), ("48-it-burns", static f => f.Strokes.Exists(static k => k.For > Dare.WritesFor + Dare.InkDries + 0.55)), ("50-he-goes-up", static f => f.Act == DareAct.Soars && f.For > 0.3),
+            ("51-feathers-above", static f => f.Shower >= 0 && f.ShowerFor > 0.55), ("52-nearly-down", static f => f.Shower >= 0 && f.ShowerFor > 0.88), ("53-his-shadow", static f => f.Act == DareAct.Plunges && f.For > 0.75), ("54-out-of-breath", static f => f.Act == DareAct.Dazed && f.Part == 4 && f.For > 0.3),
+            ("55-three-of-him", static f => f.Act == DareAct.Splits && f.For > 0.55), ("56-one-after-the-other", static f => f.Act == DareAct.Splits && f.For > Dare.ThriceWaits + 0.12), ("57-the-last-part", static f => f.Part == 4 && f.Act == DareAct.Hovers && f.For > 0.3),
         };
-        var fighter = new DareFighter(h.Session, 0.3);
+        var fighter = new DareFighter(h.Session, 0.2);
         double begun = h.Session.Clock;
-        while (dare.State is { } now && h.Session.Clock - begun < 260)
+        while (dare.State is { } now && h.Session.Clock - begun < 400)
         {
-            Play(h, fighter);
+            // Not so quickly that he has no time for all he can do.
+            Play(h, fighter, now.Part >= Dare.Crowned && now.Him.Health < now.Him.Line + 60 && wanted.Exists(w => w.Name[0] == (now.Part == Dare.Crowned ? '4' : '5')));
+            // This is for looking at all of it; how hard it is DareTests says.
+            if (h.Player.Health < 40) h.Player.Mend(30);
             for (int k = wanted.Count - 1; k >= 0; k--)
                 if (wanted[k].Is(now))
                 {
@@ -140,6 +150,56 @@ public static class DareFilmTests
     }
 
     [GpuTest]
+    public static void WhatHeIs(Renderer2D renderer)
+    {
+        using var film = new Film(renderer, NewGame.Start(1), pointer: true, ["tavern", "king"]) { Step = Film.Watched ? 2 : 120 };
+        film.Cut();
+        Hands h = film.Hands;
+        TavernState st = Before(h);
+        SitDown(h, st);
+        Dare dare = h.Session.Dare;
+        Check.That(h.Until(() => dare.Scares, 9), "He gets up.");
+        var fighter = new DareFighter(h.Session, 0.16);
+        double begun = h.Session.Clock, cuts = double.MaxValue;
+        // What is new in his first form, a moment of each; and then all of his second, from the last blow of the first on.
+        bool abreast = false, floor = false, rolls = false;
+        var seen = new HashSet<DareAct>();
+        DareAct[] all = [DareAct.Reaps, DareAct.Writes, DareAct.Erupts, DareAct.Calls], last = [DareAct.Splits, DareAct.Writes, DareAct.Reaps, DareAct.Rains];
+        while (dare.State is { } now && h.Session.Clock - begun < 400)
+        {
+            if (now.Part >= Dare.Crowned) seen.Add(now.Act);
+            else seen.Clear();
+            if (now.Part == Dare.Crowned + 1 && now.Storm) seen.Clear();
+            DareAct[] wanted = now.Part > Dare.Crowned ? last : all;
+            bool more = now.Part >= Dare.Crowned ? !Array.TrueForAll(wanted, seen.Contains) : now.Part == Dare.Crowned - 1 && (!floor || cuts < 1e9);
+            Play(h, fighter, more && now.Him.Health < now.Him.Line + 60);
+            // They hold back so that all of it is seen, and are given some health for it.
+            if (h.Player.Health < 30) h.Player.Mend(20);
+            if (h.Session.Clock > cuts) (cuts, _) = (double.MaxValue, Cut());
+            if (!abreast && now.Ravens.Exists(static r => r.Act == RavenAct.Abreast)) (abreast, cuts, _) = (true, h.Session.Clock + 5.5, Roll("01-abreast"));
+            else if (!floor && now is { Act: DareAct.Sinks, Part: < Dare.Crowned } && cuts > 1e9) (floor, cuts, _) = (true, h.Session.Clock + 5, Roll("02-in-the-floor"));
+            else if (!rolls && floor && now.Part == Dare.Crowned - 1 && now.Him.Line == Dare.LeftAfter(now.Part) && now.Him.Health < now.Him.Line + 40 && cuts > 1e9) (rolls, _) = (true, Roll("03-what-he-is"));
+        }
+        LetGo(h);
+        Check.That(st.Dared == 1, $"He is beaten (after {h.Session.Clock - begun:0} s).");
+        Console.WriteLine($"  beaten after {h.Session.Clock - begun:0} s with {h.Player.Health:0} of {h.Player.MaxHealth:0} health");
+        h.PointAtScreen(1180, 90).For(5);
+        film.Cut();
+
+        bool Roll(string name)
+        {
+            Console.WriteLine($"  {name} at {h.Session.Clock - begun:0.0} s, part {dare.State?.Part}, {dare.State?.Act}");
+            film.Scene(name);
+            return true;
+        }
+        bool Cut()
+        {
+            film.Cut();
+            return true;
+        }
+    }
+
+    [GpuTest]
     public static void TheEveningTheStrangerGotUp(Renderer2D renderer)
     {
         using var film = new Film(renderer, NewGame.Start(1), pointer: true, ["tavern", "stranger"]) { Step = Film.Watched ? 2 : 120 };
@@ -152,7 +212,11 @@ public static class DareFilmTests
         film.Scene("02-the-fight");
         var fighter = new DareFighter(h.Session, 0.22);
         double begun = h.Session.Clock;
-        while (h.Session.Dare.State != null && h.Session.Clock - begun < 260) Play(h, fighter);
+        while (h.Session.Dare.State != null && h.Session.Clock - begun < 400)
+        {
+            Play(h, fighter);
+            if (h.Player.Health < 30) h.Player.Mend(20);
+        }
         LetGo(h);
         Check.That(st.Dared == 1, "He is beaten.");
         film.Scene("03-the-house");

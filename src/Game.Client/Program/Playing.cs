@@ -143,8 +143,8 @@ public sealed class Playing
     /// </summary>
     public void FollowSong() => Sound?.PlaySong(
         Session.Waking.State is { Act: not StoneAct.Stirs } fight ? fight.Mask > 0 ? Music.Waking : Music.None
-        // The Stranger: not a note while he only looks at whoever sat down, nor when it is over, until he is on his chair again.
-        : Session.Dare.State is { } dare ? dare.Act is DareAct.Stares or DareAct.Yields or DareAct.Leaves ? Music.None : Music.Dare
+        // The Stranger: not a note while he only looks at whoever sat down, nor when it is over, or seems so, until he is on his chair again; and another once he is what he is.
+        : Session.Dare.State is { } dare ? dare.Act is DareAct.Stares or DareAct.Yields or DareAct.Leaves or DareAct.Falters || dare.Act == DareAct.Crowns && !Dare.IsCrowned(dare) ? Music.None : Dare.IsCrowned(dare) ? Music.King : Music.Dare
         : SongOf(Interface.Place.Biome));
 
     // The song of a biome by its place in the tables, or the cave's for none.
@@ -254,6 +254,8 @@ public sealed class Playing
             Camera.SnapLead(leadX, leadY);
             View = Camera.Frame(width, height);
         }
+        // What is said is moved in from the edges and out from under the hearts, and out from under the panel of whoever walks with the player.
+        Scene.HoldWords(View, layout.Corner);
     }
 
     /// <summary>

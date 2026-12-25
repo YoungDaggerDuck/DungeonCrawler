@@ -37,6 +37,9 @@ public sealed partial class Layout
     public Rect FriendFace { get; private set; }
     public bool FriendShown { get; set; }
 
+    /// <summary>The top-left corner of the window, as far as something is shown in it: the hearts, as many as there may be, the droplets, and the panel under them while there is one.</summary>
+    public Rect Corner => new(0, 0, Hearts.X + HeartsMost * (CellWide + CellGap) * Scale, FriendShown ? Friend.Y + Friend.H : Droplets.Y + Droplets.H);
+
     /// <summary>The place of one heart or droplet in its row, from its row and its number.</summary>
     public Rect Cell(Rect row, int i) => new(row.X + i * (CellWide + CellGap) * Scale, row.Y, CellWide * Scale, CellHigh * Scale);
 

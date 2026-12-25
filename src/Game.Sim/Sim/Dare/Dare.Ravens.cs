@@ -31,7 +31,11 @@ public sealed partial class Dare
     // His wings about him, in the middle of whatever he was at.
     void Fold(DareState st, double dt)
     {
-        if (st.For <= dt + 1e-9) st.Quills.Clear();
+        if (st.For <= dt + 1e-9)
+        {
+            st.Quills.Clear();
+            st.Ravens.Clear();
+        }
         Hang(st, dt);
         st.Him.Face(Heading.South);
         if (st.For < FoldsFor) return;
@@ -178,7 +182,7 @@ public sealed partial class Dare
         st.Ravens.Clear();
         st.Him.StandAt(st.ToX, st.ToY);
         st.Him.Face(Heading.South);
-        (st.Him.Line, st.Him.SafeFor) = ((Parts - 1 - st.Part) * PartHolds, 0);
+        (st.Him.Line, st.Him.SafeFor) = (LeftAfter(st.Part), 0);
     }
 
     // He sits on the floor with his wings anyhow, until he knows again where he is.

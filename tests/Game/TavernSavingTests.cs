@@ -205,7 +205,7 @@ public static class TavernSavingTests
             for (int k = 0; k < 60 * 20 && S().Company.With is { Act: not FriendAct.Leaves }; k++) S().Step();
             SaveAndPlayOn("their time is up", S().Company.With is { Act: FriendAct.Leaves } || S().Tavern.Find(Folk.Signe) != null);
 
-            // Across from the Stranger: as he looks up; his feathers in the air; his ravens; and the player as ravens themselves (decision 0149).
+            // Across from the Stranger: as he looks up; his feathers in the air; his ravens; the player as ravens themselves (decision 0149); and his second form (decision 0152).
             At(521, 230);
             TavernViewTests.Turn(S(), 20.5);
             St().People.Clear();
@@ -245,6 +245,19 @@ public static class TavernSavingTests
                 (S().Input.MoveX, S().Input.MoveY) = (0, 0);
             }
             SaveAndPlayOn("and so are they", S().Player.IsRavens);
+            // And on into his second form (decision 0152): each of what he leaves in the hall while it is there.
+            Fights(() => S().Dare.State!.Ravens.Exists(static r => r.Act == RavenAct.Rushes && r.For > 0.4));
+            SaveAndPlayOn("his ravens come abreast", S().Dare.State!.Ravens.Exists(static r => r.Act == RavenAct.Rushes));
+            Fights(() => S().Dare.State is { Act: DareAct.Creeps, For: > 0.5 });
+            SaveAndPlayOn("he is in the floor", S().Dare.State is { Act: DareAct.Creeps });
+            Fights(() => S().Dare.State is { Act: DareAct.Crowns, For: > 1.4 });
+            SaveAndPlayOn("the candles go out", S().Dare.State is { Act: DareAct.Crowns });
+            Fights(() => S().Dare.State!.Strokes.Exists(static k => k.For > Dare.WritesFor + Dare.InkDries + 0.2));
+            SaveAndPlayOn("what he has written burns", S().Dare.State!.Strokes.Count > 0);
+            Fights(() => S().Dare.State is { Storm: true, Shower: >= 0, ShowerFor: > 0.4 });
+            SaveAndPlayOn("it rains feathers", S().Dare.State is { Storm: true, Shower: >= 0 });
+            Fights(() => S().Dare.State is { Act: DareAct.Splits, For: > Dare.ThriceWaits + 0.1 });
+            SaveAndPlayOn("he is three", S().Dare.State is { Act: DareAct.Splits, Shades.Count: 3 });
             Console.WriteLine($"    saved and opened again {times} times");
         }
         finally

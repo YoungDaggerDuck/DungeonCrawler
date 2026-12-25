@@ -15,4 +15,7 @@ public enum RavenAct : byte
 
     /// <summary>It climbs back to its place among the others.</summary>
     Climbs,
+
+    /// <summary>It hangs at one side of the hall, wing to wing with others; and flies across it with them (Dare.Lines.cs).</summary>
+    Abreast, Rushes,
 }

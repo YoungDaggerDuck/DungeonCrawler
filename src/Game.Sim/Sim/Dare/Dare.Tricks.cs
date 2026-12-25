@@ -4,28 +4,32 @@
 //   throw    he glides back and lets go of a fan of feathers. They stand in the floor, tremble, and fly home to him the shortest way. Until then he does nothing at all, and right under him is where they all meet.
 //   ring     the same, all round, in the last part
 //   beat     whoever stands under him too long is blown away, and their arrows with them; and feathers follow at once
+//
+// The others have files of their own: Dare.Lines.cs, Dare.Shadow.cs, Dare.Pen.cs, Dare.Sky.cs, Dare.Three.cs.
 
 namespace Game.Sim;
 
 public sealed partial class Dare
 {
     // What he may do next.
-    enum Trick : byte { Sweep, Throw, Ring, Beat }
+    enum Trick : byte { Sweep, Throw, Ring, Beat, Line, Shadow, Reap, Write, Rain, Three }
 
     static readonly Trick[][] rows =
     [
         [Trick.Throw, Trick.Sweep, Trick.Sweep, Trick.Throw, Trick.Beat, Trick.Sweep],
-        [Trick.Sweep, Trick.Throw, Trick.Sweep, Trick.Beat, Trick.Sweep, Trick.Throw],
-        [Trick.Ring, Trick.Sweep, Trick.Throw, Trick.Sweep, Trick.Ring, Trick.Beat],
+        [Trick.Sweep, Trick.Throw, Trick.Line, Trick.Sweep, Trick.Beat, Trick.Sweep, Trick.Throw],
+        [Trick.Ring, Trick.Sweep, Trick.Shadow, Trick.Throw, Trick.Line, Trick.Sweep, Trick.Ring, Trick.Beat],
+        [Trick.Reap, Trick.Write, Trick.Shadow, Trick.Reap, Trick.Line, Trick.Ring, Trick.Write, Trick.Sweep],
+        [Trick.Three, Trick.Write, Trick.Reap, Trick.Rain, Trick.Shadow, Trick.Reap, Trick.Line, Trick.Three, Trick.Ring],
     ];
 
     /// <summary>How many sweeps come in one breath, by the part; how long he draws back for the first and for those that follow; when before it he stops looking; how long it takes, how far it carries at the least and at the most; and how long there is nothing in his wings afterwards.</summary>
-    static readonly int[] sweepsIn = [1, 2, 3];
-    static readonly double[] drawsFor = [0.72, 0.62, 0.55], spentFor = [0.85, 0.75, 0.70];
+    static readonly int[] sweepsIn = [1, 2, 3, 3, 3];
+    static readonly double[] drawsFor = [0.72, 0.62, 0.55, 0.55, 0.52], spentFor = [0.85, 0.75, 0.70, 0.75, 0.70];
     public const double DrawsAgain = 0.54, SpentAgain = 0.20, StopsLooking = 0.34, SweepsFor = 0.30, SweepsLeast = 54, SweepsMost = 108, SweepReach = 14.5, SweepHarm = 15, SweepPush = 250;
 
     /// <summary>How many feathers there are in a fan, by the part, and in a ring; how far apart they fly, in turns; how fast, and how far; how long they stand, and tremble at the end of it; how fast they come home; and what one does.</summary>
-    static readonly int[] fan = [5, 7, 7];
+    static readonly int[] fan = [5, 7, 7, 9, 9];
     public const int InRing = 12;
     public const double FanApart = 23.0 / 360, QuillPace = 178, QuillFar = 128, QuillStands = 1.55, QuillTrembles = 0.5, QuillHome = 330, QuillHarm = 10, QuillPush = 90, QuillReach = 4;
 
@@ -37,7 +41,7 @@ public sealed partial class Dare
 
     /// <summary>How far off he keeps while he hovers, how fast he goes about it, and for how long he does, by the part.</summary>
     public const double KeepsOff = 60, HoverPace = 92;
-    static readonly double[] restsFor = [1.15, 0.85, 0.65];
+    static readonly double[] restsFor = [1.15, 0.85, 0.65, 0.70, 0.50];
 
     /// <summary>How much quicker he is for each time he has been beaten, at the most half as quick again.</summary>
     static double Pace(DareState st) => Math.Min(1.5, 1 + 0.08 * st.Times);
@@ -62,7 +66,7 @@ public sealed partial class Dare
     // He moves as he is moving, and never out of the hall: he is over the tables, and nothing there is in his way.
     void Fly(DareState st, double dt)
     {
-        if (s.Tavern.State is not { } tavern || st.Act is DareAct.Stares or DareAct.Rises or DareAct.Sweeps or DareAct.Flocks or DareAct.Falls or DareAct.Leaves) return;
+        if (s.Tavern.State is not { } tavern || st.Act is DareAct.Stares or DareAct.Rises or DareAct.Sweeps or DareAct.Flocks or DareAct.Falls or DareAct.Leaves or DareAct.Writes or DareAct.Splits or DareAct.Rains) return;
         ref Body b = ref st.Him.Body;
         double left = tavern.X * TS, top = tavern.Y * TS;
         (b.X, b.Y) = (Math.Clamp(b.X + b.VX * dt, left + West, left + East), Math.Clamp(b.Y + b.VY * dt, top + North, top + South));
@@ -101,7 +105,8 @@ public sealed partial class Dare
     void Begin(DareState st, Trick trick)
     {
         // Where his wings do not reach (behind the bar, in a doorway) his feathers do.
-        if (trick is Trick.Sweep && !WithinReach(st)) trick = Trick.Throw;
+        // And in his second form he goes up, and what comes down comes down behind the bar as well.
+        if (trick is Trick.Sweep or Trick.Reap or Trick.Write or Trick.Shadow or Trick.Three && !WithinReach(st)) trick = st.Part >= Crowned && st.Turn % 2 == 0 ? Trick.Rain : Trick.Throw;
         st.Near = 0;
         switch (trick)
         {
@@ -111,6 +116,32 @@ public sealed partial class Dare
                 break;
             case Trick.Beat:
                 Do(st, DareAct.Gathers);
+                break;
+            case Trick.Line:
+                st.Again = st.Part < Crowned ? 1 : 2;
+                Do(st, DareAct.Calls);
+                break;
+            case Trick.Shadow:
+                st.Again = st.Part == Parts - 1 ? 2 : 1;
+                Tell(DareMoment.Sinks, st.Him.Body.X, st.Him.Body.Y);
+                Do(st, DareAct.Sinks);
+                break;
+            case Trick.Reap:
+                st.Again = reapsIn[Into(st)];
+                Tell(DareMoment.Raises, st.Him.Body.X, st.Him.Body.Y);
+                Do(st, DareAct.Raises);
+                break;
+            case Trick.Write:
+                st.Again = strokesIn[Into(st)];
+                Do(st, DareAct.Dips);
+                break;
+            case Trick.Rain:
+                (st.Again, st.Storm) = (Showers, false);
+                Tell(DareMoment.Soars, st.Him.Body.X, st.Him.Body.Y);
+                Do(st, DareAct.Soars);
+                break;
+            case Trick.Three:
+                Split(st);
                 break;
             default:
                 // How many are to come tells the one from the other: none in one breath, but all round.
@@ -173,6 +204,13 @@ public sealed partial class Dare
         if (u < 1) return;
         st.Again--;
         (st.Him.Body.VX, st.Him.Body.VY) = (st.WayX * 40, st.WayY * 40);
+        Spends(st, st.Again > 0 ? SpentAgain : spentFor[st.Part]);
+    }
+
+    // There is nothing left in his wings, for so long.
+    static void Spends(DareState st, double lasts)
+    {
+        st.Rest = lasts;
         Do(st, DareAct.Spent);
     }
 
@@ -180,7 +218,7 @@ public sealed partial class Dare
     {
         Hang(st, dt);
         if (st.Again > 0 && !WithinReach(st)) st.Again = 0;
-        if (st.For < (st.Again > 0 ? SpentAgain : spentFor[st.Part]) / Pace(st)) return;
+        if (st.For < st.Rest / Pace(st)) return;
         if (st.Again > 0) Do(st, DareAct.Draws);
         else Rested(st);
     }
@@ -216,8 +254,8 @@ public sealed partial class Dare
     {
         Hang(st, dt);
         if (st.For < LoosesFor) return;
-        // In the last part he does not wait for them.
-        if (st.Part == Parts - 1) Rested(st, 0.7);
+        // From the third part on he does not wait for them.
+        if (st.Part >= 2) Rested(st, 0.7);
         else Do(st, DareAct.Waits);
     }
 
@@ -281,21 +319,9 @@ public sealed partial class Dare
         st.Him.LookTo(quarry.Body.X - st.Him.Body.X, quarry.Body.Y - st.Him.Body.Y);
         if (st.For < GathersFor / Pace(st)) return;
         double x = st.Him.Body.X, y = st.Him.Body.Y;
-        Blow(s.Player);
-        if (s.Company.Fights) Blow(s.Company.With!);
-        s.Flight.BlowBack(x, y, BeatReach);
+        Blast(x, y, BeatReach, BeatPush);
         Tell(DareMoment.Beats, x, y);
         Do(st, DareAct.Beats);
-
-        void Blow(Being being)
-        {
-            double dx = being.Body.X - x, dy = being.Body.Y - y, far = Math.Sqrt(dx * dx + dy * dy);
-            if (far >= BeatReach) return;
-            if (far < 0.5) (dx, dy, far) = (0, 1, 1);
-            double much = BeatPush * (1 - 0.6 * far / BeatReach);
-            being.Body.VX += dx / far * much;
-            being.Body.VY += dy / far * much;
-        }
     }
 
     void Beat(DareState st, double dt)

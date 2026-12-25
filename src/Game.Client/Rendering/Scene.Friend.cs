@@ -166,7 +166,7 @@ public sealed partial class Scene
         bool under = PlayerX + 9 > at && PlayerX - 9 < at + bubble.Width && PlayerY + 4 > up && PlayerY - 32 < up + bubble.Height;
         friendShown = Math.Clamp(friendShown + (under ? -4 : 4) * passed, 0.35, 1);
         if (session.Tavern.Near) wordsAt.Add(new Rect(at - placeLeft, up - placeTop, bubble.Width, bubble.Height));
-        Marks.Add(new Mark { Picture = bubble.Colour, X = at, Y = up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * friendShown });
+        Marks.Add(new Mark { Picture = bubble.Colour, X = at, Y = up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * friendShown, Words = true });
         Speaks(f, friendSays, t, 0.06, passed, x, y);
     }
 

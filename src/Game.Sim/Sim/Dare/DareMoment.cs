@@ -25,6 +25,24 @@ public enum DareMoment : byte
     /// <summary>He lies on the floor; he shakes himself.</summary>
     Drops, Wakes,
 
+    /// <summary>He goes down, and it looks as if that were all; the candles go out; his four wings open.</summary>
+    Falters, Darkens, Crowned,
+
+    /// <summary>The quill goes up; and across. He writes a stroke; and it takes fire.</summary>
+    Raises, Reaps, Writes, Burns,
+
+    /// <summary>He goes into the floor; the pool boils; he bursts out of it.</summary>
+    Sinks, Boils, Erupts,
+
+    /// <summary>His ravens gather abreast; and come.</summary>
+    Abreast, Rushes,
+
+    /// <summary>He goes up; feathers are on their way down; they are down; his shadow is there; he is.</summary>
+    Soars, Showers, Rains, Plunges, Crashes,
+
+    /// <summary>He is three.</summary>
+    Splits,
+
     /// <summary>He has had enough; he sits at his table again, beaten or not.</summary>
     Yields, Won, Lost,
 

@@ -14,18 +14,20 @@ public static class DareView
 
     public static void Draw(IPainter painter, ArtLibrary art, Layout layout, DareState st)
     {
-        const int wide = SkullArt.Wide, high = SkullArt.High;
+        // Three of them; and when it is not over after all, two with a crown on.
+        bool crowned = Dare.IsCrowned(st);
+        int wide = crowned ? SkullArt.CrownedWide : SkullArt.Wide, high = crowned ? SkullArt.CrownedHigh : SkullArt.High, from = crowned ? Dare.Crowned : 0, many = crowned ? Dare.Parts - Dare.Crowned : Dare.Crowned, apart = Apart + (crowned ? 4 : 0);
         int s = layout.Scale;
         Rect at = layout.Bindings;
         double left = Dare.Beaten(st) ? 0 : st.Him.Health;
-        for (int k = 0; k < Dare.Parts; k++)
+        for (int k = 0; k < many; k++)
         {
-            double share = Math.Clamp((left - (Dare.Parts - 1 - k) * Dare.PartHolds) / Dare.PartHolds, 0, 1);
+            double share = Math.Clamp((left - Dare.LeftAfter(from + k)) / Dare.HoldsIn(from + k), 0, 1);
             int dark = (int)Math.Round((1 - share) * high);
             if (share < 1 && dark == 0) dark = 1;
-            double x = at.X + (at.W / s - (Apart * (Dare.Parts - 1) + wide)) / 2 * s + k * Apart * s, y = at.Y;
-            if (dark > 0) painter.DrawImage(art.Skull(false), 0, 0, wide, dark, x, y, wide * s, dark * s);
-            if (dark < high) painter.DrawImage(art.Skull(true), 0, dark, wide, high - dark, x, y + dark * s, wide * s, (high - dark) * s);
+            double x = at.X + (at.W / s - (apart * (many - 1) + wide)) / 2 * s + k * apart * s, y = at.Y - (high - SkullArt.High) * s;
+            if (dark > 0) painter.DrawImage(art.Skull(false, crowned), 0, 0, wide, dark, x, y, wide * s, dark * s);
+            if (dark < high) painter.DrawImage(art.Skull(true, crowned), 0, dark, wide, high - dark, x, y + dark * s, wide * s, (high - dark) * s);
         }
     }
 }

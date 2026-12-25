@@ -51,7 +51,7 @@ public sealed partial class Scene
     Func<ushort, double>? tavernHour;
     double TavernHour(ushort kind) => kind switch
     {
-        Tiles.TavernHearth => (0.42 + 0.58 * Temple.AmberDusk) * (1 - 0.42 * dareDark),
+        Tiles.TavernHearth => (0.42 + 0.58 * Temple.AmberDusk) * (1 - 0.42 * dareDark) * (1 - 0.35 * dareGloom),
         Tiles.TavernStove => (0.45 + 0.55 * Temple.AmberDusk) * (1 - 0.3 * dareDark),
         Tiles.TavernFire => 0.40 + 0.60 * Temple.AmberDusk,
         // They burn blue, and low, while the Stranger is up, whatever the hour (decision 0149).

@@ -741,7 +741,7 @@ public sealed partial class WorldRenderer : IDisposable
         }
 
         // The day, where the ground lies open to the sky (decision 0072): no stamp, nothing kept.
-        light.AddDaylight(clock, Temple?.Day ?? 1, Temple?.Dusk ?? 0, Temple?.AmberDusk ?? 0);
+        light.AddDaylight(clock, Temple?.Day ?? 1, Temple?.Dusk ?? 0, Temple?.AmberDusk ?? 0, Temple?.Gloom ?? 0);
         light.Finish();
     }
 

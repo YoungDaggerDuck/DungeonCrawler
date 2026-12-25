@@ -237,7 +237,7 @@ public sealed partial class Scene
             under |= him.W > 0 && Shared(new Rect(at, up, bubble.Width, bubble.Height), him) > 0;
             talk.Shown = Math.Clamp(talk.Shown + (under ? -0.07 : 0.07), 0.3, 1);
             wordsAt.Add(new Rect(at, up, bubble.Width, bubble.Height));
-            Marks.Add(new Mark { Picture = bubble.Colour, X = placeLeft + at, Y = placeTop + up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * talk.Shown });
+            Marks.Add(new Mark { Picture = bubble.Colour, X = placeLeft + at, Y = placeTop + up, Strength = Math.Clamp(Math.Min(t / 0.08, left / 0.12), 0, 1) * talk.Shown, Words = true });
         }
     }
 

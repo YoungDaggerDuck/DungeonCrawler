@@ -111,6 +111,11 @@ public static class Cues
     public const string CandlesTurn = "candles.turn", CandlesTurnBack = "candles.turn.back", ChairScrapes = "chair.scrapes", WingsOpen = "wings.open", WingsSweep = "wings.sweep", WingsBeat = "wings.beat", WingsShake = "wings.shake", FeathersFly = "feathers.fly", FeatherStands = "feather.stands", FeathersCalled = "feathers.called",
         RavensBurst = "ravens.burst", RavenCaws = "raven.caws", RavenScatters = "raven.scatters", RavenFound = "raven.found", StrangerDrops = "stranger.drops", StrangerYields = "stranger.yields", StrangerSits = "stranger.sits", MugThrown = "mug.thrown", GlassBreaks = "glass.breaks", TavernScream = "tavern.scream";
 
+    /// <summary>And his second form (decision 0152): he goes down; the candles go out; his four wings open; the quill goes up, and across; ink is written, and takes fire; he goes into the floor, it boils, he bursts out of it; his ravens gather abreast, and come; he goes up; feathers are heard above, and are down; he
+    /// falls, and is there; he is three.</summary>
+    public const string StrangerFalters = "stranger.falters", CandlesOut = "candles.out", KingRises = "king.rises", QuillRaised = "quill.raised", QuillReaps = "quill.reaps", InkWritten = "ink.written", InkBurns = "ink.burns", ShadowSinks = "shadow.sinks", ShadowBoils = "shadow.boils", ShadowBursts = "shadow.bursts",
+        RavensAbreast = "ravens.abreast", RavensRush = "ravens.rush", WingsSoar = "wings.soar", FeathersAbove = "feathers.above", FeathersRain = "feathers.rain", KingFalls = "king.falls", KingCrashes = "king.crashes", HeIsThree = "he.is.three";
+
     /// <summary>A game of dice (decision 0150): the die in its box, pegs set, and the mole, who has eaten all of it.</summary>
     public const string DieRolls = "die.rolls", PegsSet = "pegs.set", MoleEats = "mole.eats";
 
@@ -125,5 +130,6 @@ public static class Cues
         GlassTurns, RoomWakes, SandRuns, WaterSinks, FlowerOpens,
         GroveThinks, LeavesRustle, TeaPours, CupSet, Drinks, CrumbsFall, KoiLeaps, LightsSet, StepsInWater, HeartFills, ChestComes, FlameTaken, FlameOut, CordLights, AltarLights, FoxComes, OldCherryWakes, Cushion, BambooKnocks, FallRushes, FireCrackles, CricketsSing,
         TuneBreaks, TavernVoice, TavernLaugh, TavernMurmur, SitsDown, GetsUp, Eats, CoinsPaid, NoteTaken, FriendHeals, FlowersPop, MoleHums, DieRolls, PegsSet, MoleEats,
-        CandlesTurn, CandlesTurnBack, ChairScrapes, WingsOpen, WingsSweep, WingsBeat, WingsShake, FeathersFly, FeatherStands, FeathersCalled, RavensBurst, RavenCaws, RavenScatters, RavenFound, StrangerDrops, StrangerYields, StrangerSits, MugThrown, GlassBreaks, TavernScream, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
+        CandlesTurn, CandlesTurnBack, ChairScrapes, WingsOpen, WingsSweep, WingsBeat, WingsShake, FeathersFly, FeatherStands, FeathersCalled, RavensBurst, RavenCaws, RavenScatters, RavenFound, StrangerDrops, StrangerYields, StrangerSits, MugThrown, GlassBreaks, TavernScream,
+        StrangerFalters, CandlesOut, KingRises, QuillRaised, QuillReaps, InkWritten, InkBurns, ShadowSinks, ShadowBoils, ShadowBursts, RavensAbreast, RavensRush, WingsSoar, FeathersAbove, FeathersRain, KingFalls, KingCrashes, HeIsThree, PanRings, PlaysBox, GiftGiven, PutOn, HeartGiven, SetWhole, .. BellFlowers, .. WindBells, .. LanternChimes];
 }

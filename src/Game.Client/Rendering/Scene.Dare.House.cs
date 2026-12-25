@@ -91,6 +91,7 @@ public sealed partial class Scene
             case DareMoment.Rises:
                 talks.Clear();
                 Cry(session, st, TavernTalk.Alarm, 4);
+                Array.Clear(advised);
                 (whispersNext, movesNext, kitchenNext) = (placeNow + 6, placeNow + 3.5, placeNow + 5 + 4 * talkChance.Next());
                 break;
             case DareMoment.Calls when talkChance.Below(3) == 0: Cry(session, st, TavernTalk.Feathers, 1); break;
@@ -106,12 +107,48 @@ public sealed partial class Scene
                 foreach (Guest g in st.People)
                     if (Math.Abs(placeLeft + g.X - x) < 2 && Math.Abs(placeTop + g.Y - y) < 2) Cries(g.Who, One(TavernTalk.Catch));
                 break;
+            case DareMoment.Falters:
+                talks.Clear();
+                Cry(session, st, TavernTalk.Over, 2);
+                break;
+            case DareMoment.Darkens:
+                talks.Clear();
+                Cry(session, st, TavernTalk.Dark, 1);
+                break;
+            case DareMoment.Crowned:
+                talks.Clear();
+                Cry(session, st, TavernTalk.More, 2);
+                Array.Clear(advised);
+                break;
+            case DareMoment.Abreast: Advise(session, st, 0, TavernTalk.Abreast); break;
+            case DareMoment.Sinks: Advise(session, st, 1, TavernTalk.Sinks); break;
+            case DareMoment.Raises: Advise(session, st, 2, TavernTalk.Raises); break;
+            case DareMoment.Writes: Advise(session, st, 3, TavernTalk.Writes); break;
+            case DareMoment.Soars: Advise(session, st, 4, TavernTalk.Soars); break;
+            case DareMoment.Showers: Advise(session, st, 5, TavernTalk.Showers); break;
+            case DareMoment.Plunges: Advise(session, st, 6, TavernTalk.Falls); break;
+            case DareMoment.Splits: Advise(session, st, 7, TavernTalk.Three); break;
             case DareMoment.Won: talks.Clear(); wonAt = placeNow; break;
             case DareMoment.Lost: Cry(session, st, TavernTalk.Lost, 1); break;
         }
     }
 
     double wonAt = double.NegativeInfinity;
+
+    // How often somebody has said what to do about each of his tricks: twice, and then they must know.
+    readonly int[] advised = new int[8];
+
+    void Advise(GameSession session, TavernState st, int about, string[] lines)
+    {
+        // One thing at a time: who is told three things at once hears none of them. What is not said now is said the next time.
+        int loud = 0;
+        foreach (Talking talk in talks) loud += talk.What.Mark(talk.Line) == '!' ? 1 : 0;
+        if (loud < 2 && advised[about] < 2)
+        {
+            advised[about]++;
+            Cry(session, st, lines, 1);
+        }
+    }
 
     // In between: whispers from under the tables, a word about a game, and at the end of it all of them at once.
     void Whispers(GameSession session, TavernState st)

@@ -20,7 +20,7 @@ public sealed class DareState
     /// <summary>How many times he has come apart in this fight, which says what he does; which of his tricks is next; and how many sweeps are still to come in one breath.</summary>
     public int Part, Turn, Again;
 
-    /// <summary>How long he hovers before the next trick; and for how long somebody has stood right under him.</summary>
+    /// <summary>How long he hovers before the next trick, or is spent after one; and for how long somebody has stood right under him, or he under them.</summary>
     public double Rest, Near;
 
     /// <summary>To which side of them he goes round, 1 or −1.</summary>
@@ -37,6 +37,15 @@ public sealed class DareState
 
     /// <summary>How long until the next raven dives.</summary>
     public double Dives;
+
+    /// <summary>What he has written on the floor and is still to be seen (Dare.Pen.cs); and the three of him, while there are three (Dare.Three.cs).</summary>
+    public List<Stroke> Strokes = [];
+    public List<Shade> Shades = [];
+
+    /// <summary>Which shower of feathers is on its way down (Dare.Falls), or −1, and for how long it has been; and whether it is the storm between the two parts of his second form (Dare.Sky.cs).</summary>
+    public int Shower = -1;
+    public double ShowerFor;
+    public bool Storm;
 
     /// <summary>A mug on its way to the player, or on the floor; and how many have been thrown.</summary>
     public ThrownMug? Mug;

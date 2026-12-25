@@ -10,10 +10,34 @@ public sealed class StrangerPictures
 {
     readonly FolkPictures.Look[] him = Unpacked(StrangerDrawings.Him), ravens = Unpacked(StrangerDrawings.Ravens);
 
+    // His second form (decision 0152): unpacked when it is first seen, which is as he goes down.
+    FolkPictures.Look[]? king;
+
     // The sides in the order they are written: front, east, west, back.
     static int Side(SpotWay way) => way switch { SpotWay.South => 0, SpotWay.East => 1, SpotWay.West => 2, _ => 3 };
 
     public FolkPictures.Look Of(SpotWay way, StrangerPose pose) => him[Side(way) * StrangerDrawings.Poses + (int)pose];
+
+    /// <summary>His second form from a side.</summary>
+    public FolkPictures.Look King(SpotWay way, KingPose pose) => (king ??= Unpacked(KingDrawings.Him))[Side(way) * KingDrawings.Poses + (int)pose];
+
+    /// <summary>One of his pictures as far as it is still over the floor, with so many of its rows gone into it; its foot stays where it was. Cut four rows at a time.</summary>
+    public FolkPictures.Look Sunk(FolkPictures.Look of, int rows)
+    {
+        int cut = Math.Clamp(rows / 4 * 4, 0, of.Colour.Height - 1);
+        if (cut == 0) return of;
+        if (!sunk.TryGetValue((of.Colour, cut), out PixelCanvas? left)) sunk[(of.Colour, cut)] = left = Crop(of.Colour, of.Colour.Height - cut);
+        return new FolkPictures.Look(left, of.OriginX, of.OriginY - cut);
+    }
+    readonly Dictionary<(PixelCanvas, int), PixelCanvas> sunk = [];
+
+    static PixelCanvas Crop(PixelCanvas of, int high)
+    {
+        var left = new PixelCanvas(of.Width, high);
+        for (int y = 0; y < high; y++)
+            for (int x = 0; x < of.Width; x++) left.SetPixel(x, y, of.GetPixel(x, y));
+        return left;
+    }
 
     /// <summary>A raven from a side, in one of the five beats of its wings; and the one with his eyes.</summary>
     public FolkPictures.Look Raven(SpotWay way, int beat, bool eyes = false) => ravens[((eyes ? 4 : 0) + Side(way)) * StrangerDrawings.Flaps + beat % StrangerDrawings.Flaps];
@@ -23,6 +47,10 @@ public sealed class StrangerPictures
     // What burns in him: his eyes, and nothing else of him has their colours.
     static bool Burns(Rgba tone) => tone.A != 0 && tone.R > 215 && tone.R - tone.B > 80;
 
+    // And in his second form the eyes in his feathers, whose three tones nothing else of him has.
+    static readonly IReadOnlyList<Rgba> coldEyes = [Rgba.Hex("#f4fbff"), Rgba.Hex("#9fc8ff"), Rgba.Hex("#4f7cf0")];
+    static bool Glints(Rgba tone) => tone == coldEyes[0] || tone == coldEyes[1] || tone == coldEyes[2];
+
     /// <summary>His eyes alone, in one of his pictures or of his raven's: they are seen in any dark.</summary>
     public PixelCanvas Shine(PixelCanvas of)
     {
@@ -30,9 +58,38 @@ public sealed class StrangerPictures
         shine = new PixelCanvas(of.Width, of.Height);
         for (int y = 0; y < of.Height; y++)
             for (int x = 0; x < of.Width; x++)
-                if (of.GetPixel(x, y) is var tone && Burns(tone)) shine.SetPixel(x, y, tone);
+                if (of.GetPixel(x, y) is var tone && (Burns(tone) || Glints(tone))) shine.SetPixel(x, y, tone);
         return shines[of] = shine;
     }
+
+    // In his second form his skull and his quill are pale in any dark: one sees where he looks, and what he is about.
+    static bool Pale(Rgba tone) => tone.A != 0 && tone.R >= 198 && tone.G - tone.R < 12;
+
+    /// <summary>What is seen of him in the dark in his second form: his eyes, those in his feathers, and as by the moon his skull and his quill.</summary>
+    public PixelCanvas KingShine(PixelCanvas of)
+    {
+        if (shines.TryGetValue(of, out PixelCanvas? shine)) return shine;
+        shine = new PixelCanvas(of.Width, of.Height);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = 0; x < of.Width; x++)
+            {
+                Rgba tone = of.GetPixel(x, y);
+                if (Burns(tone) || Glints(tone)) shine.SetPixel(x, y, tone);
+                else if (Pale(tone)) shine.SetPixel(x, y, new Rgba((byte)(tone.R * 0.80), (byte)(tone.G * 0.82), (byte)(tone.B * 0.88)));
+            }
+        return shines[of] = shine;
+    }
+
+    /// <summary>One of his pictures as if he were hardly there: every other pixel of it.</summary>
+    public PixelCanvas Ghost(PixelCanvas of)
+    {
+        if (ghosts.TryGetValue(of, out PixelCanvas? ghost)) return ghost;
+        ghost = new PixelCanvas(of.Width, of.Height);
+        for (int y = 0; y < of.Height; y++)
+            for (int x = y & 1; x < of.Width; x += 2) ghost.SetPixel(x, y, of.GetPixel(x, y));
+        return ghosts[of] = ghost;
+    }
+    readonly Dictionary<PixelCanvas, PixelCanvas> ghosts = [];
 
     /// <summary>The same with its eyes shut: a feather's tone where they were.</summary>
     public PixelCanvas Blind(PixelCanvas of)

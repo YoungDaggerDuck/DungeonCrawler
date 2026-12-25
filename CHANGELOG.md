@@ -22,6 +22,8 @@ What each change added, newest first. Kept up to date with each change.
 - A game of dice with whoever sits at the table for it, for nothing or for coins: Hungry Mole, two of whose faces eat what is not kept; and Gudrun's die for whoever beats her three times (decision 0150).
 - Everything is made, alive and painted long before it can be seen, by one table of rings round the player (decision 0151): nothing comes into view all at once any more.
 - The Stranger gets up, if one sits down across from him: a fight in the dark hall, while the house runs and hides; and his cloak, in which one is gone as a burst of ravens (decision 0149).
+- And when it looks as if it were over, it is not: a second, harder form with four wings, a crown and a quill as tall as he is, and seven new tricks, two of them already in his first form (decision 0152).
+- What somebody says is always to be read: a bubble at the window's edge is moved in, and none lies under the hearts.
 
 ### Milestone 20: ruins and wonders (in progress)
 

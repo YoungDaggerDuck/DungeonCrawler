@@ -35,6 +35,21 @@ public static partial class TavernTalk
     public static readonly string[] Birds = ["!Look at the eyes!", "!One of them is him!", "!The one with the eyes!"];
     public static readonly string[] Wrong = ["Not that one.", "That was just a bird.", "Sorry, bird."];
 
+    /// <summary>He goes down, and it looks as if that were all; the lights are gone; and there is more of him (decision 0152).</summary>
+    public static readonly string[] Over = ["Is that it?", "!They did it!", "Is he asleep?", "Nobody touch him.", "Somebody poke him with a broom."];
+    public static readonly string[] Dark = ["Who put the lights out?", "I cannot see my own hat.", "That was not me.", "He is not done, is he."];
+    public static readonly string[] More = ["!There is MORE of him!", "!FOUR wings!", "!He has a CROWN!", "!Oh no. Oh no no no.", "!That is a very large pen!"];
+
+    /// <summary>What to do about what he does then, from those who see it better from under a table.</summary>
+    public static readonly string[] Abreast = ["!Between the birds!", "!There is a gap!", "!Find the gap!"];
+    public static readonly string[] Sinks = ["!He is in the floor!", "!Keep moving!", "!Do not stand still!"];
+    public static readonly string[] Raises = ["!Get behind him!", "!Mind the feather!", "!Out of its reach!"];
+    public static readonly string[] Writes = ["!Off the ink!", "!Do not step on it!", "What is he writing?"];
+    public static readonly string[] Soars = ["Where did he go?", "!Look up!", "!He is on the roof!"];
+    public static readonly string[] Showers = ["!Where there are no rings!", "!Stand between them!", "!The rings! The rings!"];
+    public static readonly string[] Falls = ["!Look at the shadow!", "!He is above you!"];
+    public static readonly string[] Three = ["!There are three of him!", "!Watch their eyes!", "One was enough."];
+
     /// <summary>The player was struck; is badly off; gets a mug; and what is said in between, from a corner, and from under a table.</summary>
     public static readonly string[] Ouch = ["Ouch.", "That looked sore.", "Duck!", "I felt that from here."];
     public static readonly string[] Catch = ["!Catch!", "!Drink this!", "!On the house!"];

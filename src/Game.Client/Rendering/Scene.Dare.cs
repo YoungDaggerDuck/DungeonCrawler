@@ -1,6 +1,7 @@
 // The fight with the Stranger as a frame shows it (decision 0149; Scene.cs is the hub): the candles that turn blue from his table outwards, he as he rises and hangs over the tables, his feathers in the air and in the floor, his ravens and the one that has his eyes, the mug that comes flying, and what falls and shakes. How the house takes it is in
-// Scene.Dare.House.cs. All of it comes from the session (Game.Sim's Dare) and from what it tells of as it happens; nothing here decides anything.
+// Scene.Dare.House.cs, and of his second form in Scene.Dare.King.cs. All of it comes from the session (Game.Sim's Dare) and from what it tells of as it happens; nothing here decides anything.
 
+using System.Runtime.InteropServices;
 using Engine;
 using Engine.Graphics;
 using Game.Art;
@@ -30,7 +31,7 @@ public sealed partial class Scene
     readonly Mulberry32 plumeChance = new(0x9A7E);
 
     // How far the cold has come, how dark the house is with it, how high over a table he is held, and when he last struck, beat or was struck.
-    double cold, dareDark, dareOver, dareClock = double.NaN;
+    double cold, dareDark, dareGloom, dareOver, dareClock = double.NaN;
 
     void AttachDare(GameSession session) => session.Dare.Told += (moment, x, y) => DareHappened(session, moment, x, y);
 
@@ -78,6 +79,42 @@ public sealed partial class Scene
                 Shaking(2, 0.4);
                 break;
             case DareMoment.Won or DareMoment.Lost: Plumes(x, y - 18, 8, 40, 40); break;
+            case DareMoment.Falters:
+                Plumes(x, y - 20, 30, 70, 70);
+                dust.Burst(x, y + 2, 16, 70, 40, 0.6, DustTones, 2, 6);
+                Shaking(3, 0.3);
+                break;
+            case DareMoment.Darkens: Shaking(1.6, 2.1); break;
+            case DareMoment.Crowned:
+                Plumes(x, y - 26, 90, 230, 120);
+                dust.Burst(x, y, 50, 210, 60, 0.8, DustTones, 2, 12);
+                for (int k = 0; k < 40; k++) dust.Burst(x, y - 20, 1, 170, 130, 0.9, ColdSparks, 1, 10, shines: true);
+                Shaking(6, 0.8);
+                break;
+            case DareMoment.Reaps: Plumes(x, y - 18, 8, 120, 40); break;
+            case DareMoment.Writes: Plumes(x, y - 14, 8, 70, 40); break;
+            case DareMoment.Burns: Shaking(1.4, 0.2); break;
+            case DareMoment.Sinks: Plumes(x, y - 12, 16, 50, 60); break;
+            case DareMoment.Erupts:
+                Plumes(x, y - 16, 34, 150, 110);
+                dust.Burst(x, y, 30, 150, 80, 0.6, DustTones, 2, 8);
+                for (int k = 0; k < 18; k++) dust.Burst(x, y, 1, 110, 120, 0.6, ColdSparks, 1, 6, shines: true);
+                Shaking(4, 0.35);
+                break;
+            case DareMoment.Soars:
+                Plumes(x, y - 10, 24, 110, 60);
+                dust.Burst(x, y, 26, 140, 20, 0.6, DustTones, 2, 8);
+                break;
+            case DareMoment.Rains:
+                (fellLast, fellAt) = (session.Dare.State!.Shower, session.Clock);
+                Shaking(2, 0.2);
+                break;
+            case DareMoment.Crashes:
+                Plumes(x, y - 10, 40, 170, 90);
+                dust.Burst(x, y, 46, 190, 60, 0.7, DustTones, 2, 12);
+                Shaking(6, 0.5);
+                break;
+            case DareMoment.Splits: Plumes(x, y - 20, 34, 140, 80); break;
             case DareMoment.Lands: dust.Burst(x, y, 6, 30, 44, 0.4, FoamLights, 1, 3); break;
             case DareMoment.Drinks: for (int k = 0; k < 14; k++) Sparkle(x, y - 12, 10, 14, HeartReds, 1.1); break;
         }
@@ -132,8 +169,13 @@ public sealed partial class Scene
         // The cold goes out from his table as he looks up, and back to it when he sits again.
         bool turning = st is { Act: not DareAct.Leaves };
         cold = Math.Clamp(cold + (turning ? st!.Act == DareAct.Stares ? ColdPace : 3 * ColdPace : -ColdBack) * passed, 0, ColdFar);
-        double darkens = st == null || st.Act is DareAct.Stares or DareAct.Leaves or DareAct.Yields ? 0 : st.Part == 2 ? 1 : 0.42;
+        // In the last part of his first form it is darker; then the candles go out, and are lit again only as far as he wants it.
+        double darkens = st == null || st.Act is DareAct.Stares or DareAct.Leaves or DareAct.Yields or DareAct.Falters ? 0 : st.Act == DareAct.Crowns ? st.For < Dare.CrownedAt ? 1.34 : 1 : st.Part >= 2 ? 1 : 0.42;
         dareDark += (darkens - dareDark) * (1 - Math.Exp(-1.8 * passed));
+        // And as he gets up as what he is even the evening that falls in from above goes out of the house: what one sees by then is his light, the hearth and the kitchen.
+        double gloom = st == null ? 0 : st.Act == DareAct.Crowns && st.For < Dare.CrownedAt ? 1 : Dare.IsCrowned(st) && st.Act is not (DareAct.Leaves or DareAct.Yields) ? 0.74 : 0;
+        dareGloom += (gloom - dareGloom) * (1 - Math.Exp(-(gloom > dareGloom ? 1.5 : 1.1) * passed));
+        Temple.Gloom = dareGloom;
         if (session.Tavern.State is { } tavern)
         {
             TavernSpot his = AmberhollowPlan.Spots[Tavern.HisSeat];
@@ -149,8 +191,10 @@ public sealed partial class Scene
                 Lights.Add(new MovingLight { X = x, Y = y - 4, Reach = 2.6 + 1.2 * Math.Min(1, t / Dare.StaresFor), Colour = HisLight, Strength = 0.8 * Math.Min(1, t / 1.2) });
                 if (t > 0.4) Temple.InAir.Add(new TempleView.Laid(art.Halo(9, HisEyes), x, y - 23, 0.35 + 0.65 * Math.Min(1, t / Dare.LetsGoUntil)));
                 break;
-            case DareAct.Flocks or DareAct.Falls or DareAct.Mends:
-                AddRavens(st, between, clock);
+            case DareAct.Flocks or DareAct.Falls or DareAct.Mends: break;
+            case DareAct.Rains: break;
+            case DareAct.Splits:
+                AddShades(st, own, between, t, clock);
                 break;
             case DareAct.Leaves:
                 AddHomeward(session, st, t, clock);
@@ -159,6 +203,11 @@ public sealed partial class Scene
                 AddHim(st, own, x, y, t, clock, passed);
                 break;
         }
+        if (st.Ravens.Count > 0) AddRavens(st, between, clock);
+        AddWritten(session, st, between, clock);
+        AddPool(st, x, y, t, clock);
+        AddShower(st, t, clock);
+        AddFalling(st, x, y, t, clock);
         AddQuills(st, between, clock);
         if (st.Mug is { } mug) AddMug(mug, between, clock);
     }
@@ -179,6 +228,12 @@ public sealed partial class Scene
             case DareAct.Gathers: return t < 0.12 ? StrangerPose.Hover0 : StrangerPose.Sweep0;
             case DareAct.Beats: return t < 0.12 ? StrangerPose.Hover2 : t < 0.26 ? StrangerPose.Sweep2 : hovers;
             case DareAct.Folds: return t < 0.12 ? StrangerPose.Rise3 : StrangerPose.Fold;
+            case DareAct.Calls: return StrangerPose.Sweep0;
+            case DareAct.Sinks or DareAct.Creeps or DareAct.Boils: return StrangerPose.Fold;
+            case DareAct.Erupts: return t < 0.16 ? StrangerPose.Sweep0 : StrangerPose.Throw1;
+            // He is on the floor, and does not move; then he shakes; then he draws himself in.
+            case DareAct.Falters: return StrangerPose.Dazed0;
+            case DareAct.Crowns: return t < 0.7 ? StrangerPose.Dazed0 : t < 1.3 ? (int)(t * 9) % 2 == 0 ? StrangerPose.Dazed0 : StrangerPose.Dazed1 : StrangerPose.Fold;
             case DareAct.Dazed or DareAct.Yields: return (int)(t * 2.4) % 2 == 0 ? StrangerPose.Dazed0 : StrangerPose.Dazed1;
             default: return hovers;
         }
@@ -188,30 +243,48 @@ public sealed partial class Scene
 
     void AddHim(DareState st, StrangerPictures own, double x, double y, double t, double clock, double passed)
     {
-        StrangerPose pose = PoseOf(st, t, clock);
-        SpotWay way = st.Act is DareAct.Dazed or DareAct.Folds or DareAct.Yields or DareAct.Rises ? SpotWay.South : WayOf(st.Him.Heading);
-        FolkPictures.Look look = own.Of(way, pose);
+        bool crowned = Dare.IsCrowned(st);
+        SpotWay way = st.Act is DareAct.Dazed or DareAct.Folds or DareAct.Yields or DareAct.Rises or DareAct.Falters or DareAct.Crowns or DareAct.Sinks or DareAct.Erupts or DareAct.Soars or DareAct.Plunges ? SpotWay.South : WayOf(st.Him.Heading);
+        FolkPictures.Look look = crowned ? own.King(way, KingPoseOf(st, t, clock)) : own.Of(way, PoseOf(st, t, clock));
+        AddGathering(st, x, y, t);
+        AddReaping(st, x, y, t, clock);
+        double gone = GoneInto(st, t), under = UpUnder(st, t);
+        if (gone >= 1 || under > 280) return;
+        if (gone > 0) look = own.Sunk(look, (int)(gone * look.Colour.Height));
         // Over the floor he goes up and down with his wings; over a table he is held higher, and before all of it.
-        bool floor = st.Act is DareAct.Dazed or DareAct.Yields, over = !TavernMap.WalksAt(x - placeLeft, y - placeTop);
+        bool floor = st.Act is DareAct.Dazed or DareAct.Yields or DareAct.Falters || st.Act == DareAct.Crowns && !crowned || gone > 0, over = !TavernMap.WalksAt(x - placeLeft, y - placeTop);
         dareOver += ((over ? 1 : 0) - dareOver) * (1 - Math.Exp(-9 * passed));
         double up = (st.Act == DareAct.Rises && t < Dare.WingsOpenAt || floor ? 0 : 3 + 1.6 * Math.Sin(clock * 7 * Math.PI / 2)) + 11 * dareOver, shakes = st.Act == DareAct.Folds ? Math.Round(1.2 * Math.Sin(t * 70)) : st.Act == DareAct.Draws && t > 0.3 ? Math.Round(0.7 * Math.Sin(t * 60)) : 0;
         if (st.Act == DareAct.Beats && t < 0.2) up += 8 * Math.Sin(Math.PI * t / 0.2);
+        up += under;
+        SeenBehind(x, y, crowned ? 58 : 38, up);
         bool flash = st.Him.FlashFor > 0;
-        PixelCanvas colour = flash ? art.Flash(look.Colour) : look.Colour;
+        // So much of him in white would blind one: in his second form he only pales.
+        PixelCanvas colour = flash ? crowned ? art.Tinted(look.Colour, Rgba.White, 0.55) : art.Flash(look.Colour) : look.Colour;
         Movers.Add(new Mover
         {
-            Picture = colour, Glow = flash ? colour : own.Shine(look.Colour), OriginX = look.OriginX, OriginY = look.OriginY, X = x + shakes, Y = y, H = up, Depth = y + 1 + 26 * dareOver, Order = 3, Id = -2, ShadowWidth = floor ? 22 : 17,
+            Picture = colour, Glow = flash ? colour : crowned ? own.KingShine(look.Colour) : own.Shine(look.Colour), OriginX = look.OriginX, OriginY = look.OriginY, X = x + shakes, Y = y, H = up, Depth = y + 1 + 26 * dareOver, Order = 3, Id = -2, ShadowWidth = crowned ? floor ? 44 : 36 : floor ? 22 : 17,
         });
-        Lights.Add(new MovingLight { X = x, Y = y - 2, Reach = 4.4, Colour = HisLight, Strength = 0.62 + 0.10 * Math.Sin(clock * 3.1) });
+        // A little warmth stays with whoever fights him.
+        if (crowned) Lights.Add(new MovingLight { X = placeLeft + placeX, Y = placeTop + placeY, Reach = 3, Colour = MugGlow, Strength = 0.42 });
+        Lights.Add(new MovingLight { X = x, Y = y - 2, Reach = crowned ? 5.6 : 4.4, Colour = HisLight, Strength = (crowned ? 0.86 : 0.62) + 0.10 * Math.Sin(clock * 3.1) });
         if (st.Act is DareAct.Draws or DareAct.Aims or DareAct.Gathers) Temple.InAir.Add(new TempleView.Laid(art.Halo(16, HisLight), x, y - 26 - up, 0.5 * Math.Min(1, t / 0.4)));
         if (st.Act is DareAct.Sweeps or DareAct.Folds && plumeChance.Below(2) == 0) Plumes(x, y - 20, 1, 40, 30);
-        if (!floor) return;
+        if (st.Act is not (DareAct.Dazed or DareAct.Yields)) return;
         // Whoever sits on the floor has stars about his head.
         for (int k = 0; k < 4; k++)
         {
             double turn = clock * 4.6 + k * Math.Tau / 4;
             Temple.Lights.Add(new TempleView.Point(Math.Round(x + 13 * Math.Cos(turn)), Math.Round(y - look.OriginY + 8 + 4 * Math.Sin(turn)), CoinLights[k % 3], 1, 2, true));
         }
+    }
+
+    // Whoever stands behind him is seen through his feathers.
+    void SeenBehind(double x, double y, double hides, double up)
+    {
+        if (placeTop + placeY >= y - 1 || placeTop + placeY <= y - hides - up || Math.Abs(placeLeft + placeX - x) >= hides) return;
+        foreach (ref Mover mover in CollectionsMarshal.AsSpan(Movers))
+            if (mover.Order == WorldRenderer.PlayerOrder) mover.Seen = 0.72;
     }
 
     void AddRavens(DareState st, double between, double clock)
@@ -221,7 +294,7 @@ public sealed partial class Scene
         foreach (Raven r in st.Ravens)
         {
             double x = Num.Lerp(r.PreviousX, r.Body.X, between), y = Num.Lerp(r.PreviousY, r.Body.Y, between), vx = r.Body.X - r.PreviousX, vy = r.Body.Y - r.PreviousY;
-            if (r.Act == RavenAct.Turns) (vx, vy) = (r.WayX, r.WayY);
+            if (r.Act is RavenAct.Turns or RavenAct.Abreast) (vx, vy) = (r.WayX, r.WayY);
             bool aside = Math.Abs(vx) > 0.8 * Math.Abs(vy);
             SpotWay way = aside ? vx > 0 ? SpotWay.East : SpotWay.West : vy > 0 ? SpotWay.South : SpotWay.North;
             // One that hangs in the air beats twice as fast; one that dives holds its wings back.
@@ -229,8 +302,10 @@ public sealed partial class Scene
             FolkPictures.Look look = own.Raven(way, beat, r.Eyes);
             PixelCanvas picture = r.Eyes && !shown ? own.Blind(look.Colour) : look.Colour;
             double bob = 1.6 * Math.Sin(clock * 5 + r.Number), high = Dare.RavenHigh + 8 + bob;
-            bool warns = r.Act == RavenAct.Turns;
-            Movers.Add(new Mover { Picture = picture, Glow = warns && (int)(clock * 12) % 2 == 0 ? art.Tinted(picture, ColdSparks[1], 0.45) : r.Eyes && shown ? own.Shine(look.Colour) : null, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = y + 8, H = high, Depth = y + 48, Order = 4, Id = -10 - r.Number, ShadowWidth = r.Eyes ? 13 : 10 });
+            bool warns = r.Act is RavenAct.Turns or RavenAct.Abreast, abreast = r.Act is RavenAct.Abreast or RavenAct.Rushes;
+            // A row of them has a cold light about it, so that one sees where it is open.
+            if (abreast && r.Number % 2 == 0) Lights.Add(new MovingLight { X = x, Y = y, Reach = 2.2, Colour = HisLight, Strength = 0.5 });
+            Movers.Add(new Mover { Picture = picture, Glow = abreast ? art.Tinted(picture, ColdSparks[warns && (int)(clock * 12) % 2 == 0 ? 1 : 0], 0.55) : warns && (int)(clock * 12) % 2 == 0 ? art.Tinted(picture, ColdSparks[1], 0.45) : r.Eyes && shown ? own.Shine(look.Colour) : null, OriginX = look.OriginX, OriginY = look.OriginY, X = x, Y = y + 8, H = high, Depth = y + 48, Order = 4, Id = -10 - r.Number, ShadowWidth = r.Eyes ? 13 : 10 });
             if (r.Eyes && shown)
             {
                 Lights.Add(new MovingLight { X = x, Y = y + 4, Reach = 2.4, Colour = HisEyes, Strength = 0.55 });
@@ -238,7 +313,7 @@ public sealed partial class Scene
             }
         }
         // The cold hangs over the middle of them.
-        Lights.Add(new MovingLight { X = placeLeft + 496, Y = placeTop + 226, Reach = 9, Colour = HisLight, Strength = 0.34 });
+        if (st.Act == DareAct.Flocks) Lights.Add(new MovingLight { X = placeLeft + 496, Y = placeTop + 226, Reach = 9, Colour = HisLight, Strength = 0.34 });
     }
 
     // Home to his chair, all of him, in a ribbon.
