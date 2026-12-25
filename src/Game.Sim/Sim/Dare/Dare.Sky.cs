@@ -8,7 +8,7 @@ namespace Game.Sim;
 public sealed partial class Dare
 {
     /// <summary>How long he goes up; how long a shower is seen coming, and how long after it the next one comes; what a feather does; how long his own shadow is there before him, and for how much of that it follows; how far the floor is felt to give, and what that does; how long he is spent then.</summary>
-    public const double SoarsFor = 0.60, ShowerFalls = 1.0, ShowerAgain = 0.35, ShowerHarm = 13, PlungesFor = 1.05, PlungeStops = 0.38, PlungeReach = 30, PlungeHarm = 18, PlungePush = 300, PlungeSpent = 1.0;
+    public const double SoarsFor = 0.60, ShowerFalls = 1.0, ShowerAgain = 0.35, ShowerHarm = 26, PlungesFor = 1.05, PlungeStops = 0.38, PlungeReach = 30, PlungeHarm = 36, PlungePush = 300, PlungeSpent = 1.0;
 
     /// <summary>How many showers there are in one of his tricks; and what comes in the storm, one after the other: a shower, or ravens from the one side and from the other.</summary>
     public const int Showers = 3;

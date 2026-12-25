@@ -56,6 +56,7 @@ static class DareJson
             ThingsJson.Number(w, "wayY", q.WayY);
             ThingsJson.Number(w, "left", q.Left);
             if (q.Landed) w.WriteBoolean("landed", true);
+            if (q.Flung) w.WriteBoolean("flung", true);
             w.WriteEndObject();
         }
         w.WriteEndArray();
@@ -144,9 +145,9 @@ static class DareJson
         }
         foreach (JsonFields g in f.List("quills"))
         {
-            g.OnlyKnown("act", "for", "x", "y", "wayX", "wayY", "left", "landed");
+            g.OnlyKnown("act", "for", "x", "y", "wayX", "wayY", "left", "landed", "flung");
             double qx = g.Number("x", x), qy = g.Number("y", y);
-            st.Quills.Add(new Quill { Act = WakingJson.Named(g, "act", QuillAct.Stands), For = Math.Max(0, g.Number("for", 0)), X = qx, Y = qy, PreviousX = qx, PreviousY = qy, WayX = g.Number("wayX", 0), WayY = g.Number("wayY", 1), Left = Math.Clamp(g.Number("left", 0), 0, 400), Landed = g.Has("landed") && g.Flag("landed", false) });
+            st.Quills.Add(new Quill { Act = WakingJson.Named(g, "act", QuillAct.Stands), For = Math.Max(0, g.Number("for", 0)), X = qx, Y = qy, PreviousX = qx, PreviousY = qy, WayX = g.Number("wayX", 0), WayY = g.Number("wayY", 1), Left = Math.Clamp(g.Number("left", 0), 0, 400), Landed = g.Has("landed") && g.Flag("landed", false), Flung = g.Has("flung") && g.Flag("flung", false) });
         }
         (st.Shower, st.ShowerFor, st.Storm) = (Math.Clamp(f.Whole("shower", -1), -1, 20), Math.Max(0, f.Number("showerFor", 0)), f.Has("storm") && f.Flag("storm", false));
         foreach (JsonFields g in f.List("strokes"))

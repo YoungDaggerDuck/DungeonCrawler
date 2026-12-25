@@ -49,13 +49,15 @@ def shine(s, x, y, c):
 
 # ------------------------------------------------------------------------------------------------------------ fire
 
-def blaze(s, x0, y0, t, tongues, clear=None, sparks=3, seed=0):
-    """Fire over a sheet, its root at (x0, y0): tongues (where, how broad, how high, how it sways, turns to a round), that run into one another, with flakes that break off their tips; five tones, the palest where it is hottest."""
+def blaze(s, x0, y0, t, tongues, clear=None, sparks=3, seed=0, heart=None):
+    """Fire over a sheet, its root at (x0, y0): tongues (where, how broad, how high, how it sways, turns to a round), that run into one another, with flakes that break off their tips; five tones, the palest where it is hottest. heart: how broad and how high it is one body, before it parts into tongues."""
     H, W = s.on.shape; yy, xx = np.mgrid[0:H, 0:W]; X, U = xx - s.ox - x0 + 0.5, -(yy - s.oy - y0) + 0.5; heat = np.zeros((H, W))
     for k, (x, r, g, sway, turns) in enumerate(tongues):
         a = TAU * (turns * t + 0.37 * k); top = g * (1 + 0.13 * np.sin(a) + 0.06 * np.sin(2 * a + k)); u = np.clip(U / top, 0, 1.2); mid = x + sway * u ** 1.4 * np.sin(a - 3.4 * u + k) + 0.8 * np.sin(a * 1.0 + k) * u; wide = r * (0.55 + 1.35 * u) * np.clip(1 - u, 0, 1) ** 0.80 * 1.55
         q = 1 - (np.abs(X - mid) / np.maximum(wide, 0.3)) ** 1.35; here = (U > 0) & (u < 1) & (q > 0); heat = np.where(here, 1 - (1 - heat) * (1 - np.clip(q, 0, 1) * (1.0 - 0.72 * u)), heat)
         b = (turns * t + 0.37 * k + 0.45) % 1.0; fx, fu, fr = x + sway * 1.1 * np.sin(a - 4 + k), g * (0.86 + 0.52 * b), 1.7 * (1 - b) + 0.3; d = 1 - np.hypot((X - fx) / fr, (U - fu) / (fr * 1.7)); heat = np.where((d > 0) & (b < 0.8), np.maximum(heat, 0.16 + 0.4 * np.clip(d, 0, 1) * (1 - b)), heat)
+    if heart:                                                                                                         # its foot is round, as the ring it burns in
+        U = U - 3.4 * (X / heart[0]) ** 2; w, h = heart[0] * (1 + 0.05 * np.sin(TAU * t)), heart[1] * (1 + 0.10 * np.sin(TAU * t + 2.0)); q = 1 - (X / w) ** 2 - ((U - 1.5) / h) ** 2; heat = np.where((U > 0) & (q > 0), 1 - (1 - heat) * (1 - 0.92 * np.sqrt(np.clip(q, 0, 1))), heat)
     lv = np.digitize(heat, (0.035, 0.24, 0.47, 0.70, 0.90)); lv[U <= 0] = 0
     if clear is not None: lv = np.where(clear(xx - s.ox, yy - s.oy), lv, 0)
     if s.glow is None: s.glow = Sheet(W, H, s.ox, s.oy)
@@ -96,7 +98,7 @@ MOUTH = (17.4, 10.6)
 def hearth_stone(t=0.0):
     """All of the great hearth that is not fire: it stands still."""
     c = K.Carve(); r = np.random.default_rng(5); A, Z = MOUTH                                                       # the mouth's half breadth, and where its arch begins
-    for k, (a, b) in enumerate(((-40, -25), (-25, -9), (-9, 7), (7, 23), (23, 40))): c.group(k=0.8).block(a + 0.3, b - 0.3, -3, 9.2 - 0.6 * (k in (0, 4)), -2, 2.8, "slab", soft=1.3, tone=r.uniform(-0.25, 0.25), tex=rough(0.4, 3.0, 20 + k))
+    for k, (a, b) in enumerate(((-40, -25), (-25, -9), (-9, 7), (7, 23), (23, 40))): c.group(k=0.8).block(a + 0.3, b - 0.3, -3, 9.2 - 0.6 * (k in (0, 4)), -2, 2.8, "slab", soft=1.3, tone=r.uniform(-0.25, 0.25) - 1.7 * (k == 0), tex=rough(0.4, 3.0, 20 + k))
     inside = lambda x, z, e=0.0: (np.abs(x) < A + e) & (z < Z) | (np.hypot(x, z - Z) < A + e)
     c.group(k=0.3).block(-36.0, 36.0, -19, -2.4, 0, 35, lambda p, n, along: np.where(inside(p[:, 0], p[:, 2], 0.4), "soot", "mortar"), soft=0.4); c.limb((0, -15.5 + 3, Z, A), (0, 12, Z, A), "soot", op=K.CUT, k=0.2); c.block(-A, A, -15.5, 12, -4, Z, "soot", op=K.CUT, k=0.2, soft=0.3)
     c.limb((-29.8, -13, 7.4, 4.9), (-29.8, 8, 7.4, 4.9), "soot", op=K.CUT, k=0.2); c.block(-34.7, -24.9, -17, 8, 2.8, 7.4, "soot", op=K.CUT, k=0.2, soft=0.3)
@@ -184,9 +186,9 @@ PATCHES = ("teal", "gold", "indigo", "cream", "rust", "leaf", "red")
 def quilt(cx, cz, wide=7.4, deep=5.6):
     """A quilt of patches over something round that lies along the y axis: which patch a place is of, and how it is puffed up between its seams."""
     def uv(p): u = np.arctan2(p[:, 0] - cx, p[:, 2] - cz + 4) * 17.0; return u + 300 + wide / 2, p[:, 1] + 300 - 11.4 + 0.0
-    def of(p, n, along): u, v = uv(p); i, j = np.floor(u / wide).astype(int), np.floor(v / deep).astype(int); return np.array(PATCHES)[(i * 2 + j * 3) % len(PATCHES)]
+    def of(p, n, along): u, v = uv(p); i, j = np.floor(u / wide).astype(int), np.floor(v / deep).astype(int); return np.array(PATCHES)[(i * 2 + j * 3 + 2) % len(PATCHES)]
     def tex(p, n, along):
-        u, v = uv(p); a, b = np.mod(u, wide) / wide, np.mod(v, deep) / deep; i, j = np.floor(u / wide).astype(int), np.floor(v / deep).astype(int); k = (i * 2 + j * 3) % len(PATCHES); seam = np.minimum(np.minimum(a, 1 - a) * wide, np.minimum(b, 1 - b) * deep); puff = 1.1 * (np.sin(np.pi * a) * np.sin(np.pi * b)) - 0.45
+        u, v = uv(p); a, b = np.mod(u, wide) / wide, np.mod(v, deep) / deep; i, j = np.floor(u / wide).astype(int), np.floor(v / deep).astype(int); k = (i * 2 + j * 3 + 2) % len(PATCHES); seam = np.minimum(np.minimum(a, 1 - a) * wide, np.minimum(b, 1 - b) * deep); puff = 1.1 * (np.sin(np.pi * a) * np.sin(np.pi * b)) - 0.45
         dots = (k % 4 == 1) & (np.hypot(np.mod(u, wide) - wide / 2, np.mod(v, deep) - deep / 2) < 1.15); lines = (k % 4 == 2) & (np.abs(np.mod(u, 2.5) - 1.2) < 0.55); return np.where(seam < 0.55, -1.25, puff + 1.0 * dots - 0.75 * lines)
     return of, tex
 
@@ -197,8 +199,11 @@ def mole_shape(b):
     c.group(k=2.0).ring((0, y0, 4.8), 22.4, 5.4, "velvet", narrow=0.70, tex=lambda p, n, along: np.where(np.abs(np.mod(along * 14 / TAU + 0.25, 1.0) - 0.5) < 0.07, -1.1, 0.25 * np.cos(along * 14)), tone=0.1).egg((0, y0, 4.0), (22, 15.5, 5.4), "velvet", tone=-0.4)
     c.group().ring((0, y0, 3.2), 27.2, 0.75, "piping", narrow=0.735, tone=0.4)
     c.group(k=4.0).egg((0, -20.5, 14.4 + q), (17.8 + 0.3 * b, 12.2, 11.4 + q), "fur")
-    of, tex = quilt(0, 14.4 + q); Q = c.group(k=0.8); Q.egg((0, -21.0, 14.6 + q), (19.2 + 0.3 * b, 13.4, 12.6 + q), of, tex=tex, tone=0.15); Q.block(-40, 40, -60, -12.4, 3.4, 60, of, op=K.KEEP, k=0.5, soft=0.2)
-    c.group(k=0.5).ring((0, -12.6, 14.6 + q), 15.4 + 0.3 * b, 1.75, "cream", pitch=90, narrow=0.74, tone=0.25, tex=lambda p, n, along: np.where(np.mod(along * 15, 1.0) < 0.16, -0.7, 0))
+    # his quilt, drawn up to his ears: it lies on him everywhere, over his back, over the back of his head and down both his sides on to the cushion, and its hem is of it (the owner, 25 December 2026: "looks a bit weird that cloth floating around it")
+    of, tex = quilt(0, 14.4 + q); about = lambda p: (p[:, 1] > -13.0) & ((p[:, 0] / 13.4) ** 2 + ((p[:, 2] - 15.4 - 0.5 * q) / 9.8) ** 2 < 1.26); hem = lambda p, n, along: np.where(about(p), "indigo", of(p, n, along)); sewn = lambda p, n, along: np.where(about(p), 0.5 - 0.9 * (np.mod(np.arctan2(p[:, 0], p[:, 2] - 15) * 5.2 + 40, 1.0) < 0.2), tex(p, n, along))
+    Q = c.group(k=3.2); Q.egg((0, -21.0, 14.4 + q), (19.0 + 0.3 * b, 13.2, 12.4 + q), hem, tex=sewn, tone=0.15).egg((0, -4.6, 15.4 + 0.5 * q), (14.5, 10.6, 10.8), hem, tex=sewn, tone=0.15)
+    for x in (-1, 1): Q.egg((x * 15.4, -16.0, 8.6), (6.0, 9.0, 6.2), hem, tex=sewn, tone=0.05)
+    Q.block(-40, 40, -60, -8.0, 3.0, 60, hem, op=K.KEEP, k=2.6, soft=2.4)
     # his head, his chin on the edge of the cushion
     h = K.Frame((0, 0, 0.5 * q)); face = lambda p, n, along: np.where(np.hypot((p[:, 0] + 1.8) / 6.2, (p[:, 1] - p[:, 2] + 4.4) / 6.6) < 1, "muzzle", "fur")
     c.group(h, k=5.0).egg((0, -4.0, 15.6), (13.4, 9.6, 9.8), face, tone=0.1, tex=rough(0.35, 2.0, 5)).limb((-0.8, 3.0, 13.6, 6.0), (-2.4, 9.2, 11.8, 3.3), face)
@@ -221,7 +226,7 @@ def mole(t=0.0):
     at(-4, 0, PINK[1]); at(-2, 0, PINK[1])
     r = 0.6 + 2.5 * max(0.0, np.sin(np.pi * np.clip((t - 0.45) / 0.45, 0, 1))) if 0.45 < t < 0.90 else 0.0           # the bubble: out with the breath, and gone
     if r > 1.0:
-        cx, cy = -5.4 - r * 0.7, 1.6 - q + r * 0.3; H, W = s.on.shape; yy, xx = np.mgrid[0:H, 0:W]; d = np.hypot(xx - s.ox + 0.5 - cx, yy - s.oy + 0.5 - cy); ring_ = np.abs(d - r) < 0.62; s.rgb[ring_] = hexc("#cfe6e6"); s.on |= ring_; s.put(int(np.floor(cx - r * 0.45)), int(np.floor(cy - r * 0.45)), hexc("#ffffff"))
+        cx, cy = -5.4 - r * 0.7, 1.6 - q + r * 0.3; H, W = s.on.shape; yy, xx = np.mgrid[0:H, 0:W]; d = np.hypot(xx - s.ox + 0.5 - cx, yy - s.oy + 0.5 - cy); ring_ = np.abs(d - r) < 0.62; full = d < r; s.rgb[full] = hexc("#8fb2bc"); s.rgb[full & (xx - s.ox + yy - s.oy + 1 > cx + cy + r * 0.5)] = hexc("#aecdd3"); s.rgb[ring_] = hexc("#d8eeee"); s.on |= ring_ | full; s.put(int(np.floor(cx - r * 0.45)), int(np.floor(cy - r * 0.45)), hexc("#ffffff"))
     return s
 
 
@@ -231,7 +236,7 @@ FIELDFIRE = {**STONES, "ash": R("2a2428", "3a3236", "4d4346", "63575a", "7d7070"
 
 
 def camp_stone():
-    """The ring of the fire outside and all in it that is not fire: boulders, each its own, logs that lean together over a bed of embers, a kettle keeping warm on a flat stone."""
+    """The ring of the fire outside and all in it that is not fire: boulders, each its own, logs laid across each other on a bed of embers, a kettle keeping warm on a flat stone."""
     c = K.Carve(3); r = np.random.default_rng(8); y0 = -15.0
     c.group(k=1.0).egg((0, y0, 0.2), (17.0, 11.6, 1.5), "ash", tex=lambda p, n, along: 1.3 * (field(p[:, 0] + 50, p[:, 1] * 1.4 + 50, 2.2, 5) - 0.5) + 0.6 * (specks(np.floor(p[:, 0] + 60).astype(int), np.floor(p[:, 1] + 60).astype(int), 4) > 0.9))
     n = 12
@@ -239,24 +244,24 @@ def camp_stone():
         a = TAU * (k + 0.5 * r.uniform(-0.3, 0.3)) / n + 0.13; g = r.uniform(0.88, 1.18); x, y = 19.6 * np.cos(a), y0 + 13.2 * np.sin(a); of = ("stone", "warm", "blue", "slab")[r.choice(4, p=(0.4, 0.3, 0.15, 0.15))]; o = r.uniform(-0.35, 0.35); w = r.uniform(-30, 30)
         c.group(k=2.2).box((x, y, 2.4 * g), (4.8 * g, 3.2 * g, 2.9 * g), of, soft=2.4, tone=o, yaw=w, tex=rough(0.4, 2.4, int(r.integers(90)))).box((x + r.uniform(-1.6, 1.6), y - 0.3, 4.0 * g), (3.2 * g, 2.2 * g, 2.1 * g), of, soft=1.9, tone=o, yaw=w + 20)
         if k % 3 == 1: c.group(k=0.5).egg((x * 1.02 - 0.8, y - 1.0, 6.0 * g), (2.6, 1.6, 0.9), "leaf", tone=0.2, tex=rough(0.8, 1.2, k))
-    for k in range(6):                                                                                                # logs, leaning together
-        a = TAU * k / 6 + 0.42; q = 12.0 + r.uniform(-1.0, 1.0); foot = (q * np.cos(a), y0 + 0.74 * q * np.sin(a), 2.0); head = (-1.8 * np.cos(a), y0 - 1.6 * np.sin(a), 8.6 + r.uniform(-1.4, 1.2)); d = np.array(head) - np.array(foot); tip = np.array(foot) - 0.09 * d
-        c.group(k=0.4).limb((*foot, 2.35), (*head, 1.75), lambda p, n, along: np.where(along > 0.62, "coal", "bark"), tex=bark).limb((*tip, 2.0), (*foot, 2.05), "cut", tone=0.35)
+    burnt = lambda p, n, along: np.where((along > 0.34) & (along < 0.86), "coal", "bark")                             # logs, laid across each other, charred where they burn, their ends out of it
+    for foot, head in (((-10.0, y0 - 5.4, 2.6), (11.0, y0 - 1.8, 4.6)), ((10.4, y0 - 5.8, 2.4), (-8.6, y0 - 1.0, 5.6)), ((-14.6, y0 + 3.2, 2.4), (9.6, y0 + 2.0, 4.4)), ((14.4, y0 + 5.0, 2.4), (-9.0, y0 + 2.2, 6.8))):
+        foot, head = np.array(foot), np.array(head); tip = foot - 0.07 * (head - foot); c.group(k=0.4).limb((*foot, 2.5), (*head, 2.0), burnt, tex=bark).limb((*tip, 2.1), (*foot, 2.15), "cut", tone=0.35)
     c.group(k=1.0).egg((24.6, -9.2, 0.8), (6.6, 4.8, 2.3), "slab", tone=0.1); c.group(k=0.8).turned((24.6, -9.6, 2.6), [(0, 3.4), (1.4, 4.9), (4.4, 5.1), (6.0, 3.8), (6.8, 3.4)], "iron", deep=0.86, tone=0.3).disc((24.6, -9.6, 9.6), 3.9, 0.6, "iron", narrow=0.86, tone=0.9).egg((24.6, -9.6, 10.9), (1.1, 1.1, 1.1), "brass", tone=0.4); c.group(k=0.6).bent((19.4, -9.0, 5.6, 1.2), (16.6, -8.4, 7.0, 0.95), (15.8, -7.8, 9.4, 0.8), "iron", tone=0.6); c.group(k=0.4).bent((20.4, -9.6, 9.4, 0.6), (24.6, -9.6, 18.0, 0.6), (28.8, -9.6, 9.4, 0.6), "brass", tone=0.2)
     c.fire((0, y0 + 0.4, 9.0), 13); c.fire((0, y0, 18.0), 15); return K.seen(c, FIELDFIRE, 72, 34, 8, 40)
 
 
-CAMPFIRE = ((-7.4, 2.8, 12.5, 1.7, 1), (-3.4, 3.8, 19.0, 2.2, 1), (1.4, 4.4, 24.5, 2.6, 1), (6.2, 3.2, 16.5, 2.0, 1), (-0.8, 3.6, 16.0, 1.4, 2), (4.0, 2.8, 12.5, 1.4, 2), (-10.4, 1.7, 7.5, 1.2, 1), (9.8, 2.0, 9.0, 1.3, 1))
-CAMPLICKS = ((-5.6, 1.6, 7.0, 1.0, 1), (-1.6, 1.9, 9.0, 1.2, 2), (3.0, 1.7, 7.5, 1.0, 1), (6.4, 1.3, 5.0, 0.8, 2))
+CAMPFIRE = ((-0.6, 4.4, 36.0, 3.4, 1), (-6.4, 3.5, 25.0, 2.8, 1), (5.4, 3.7, 29.0, 3.0, 1), (-10.4, 2.1, 14.0, 1.8, 1), (10.2, 2.3, 17.0, 2.0, 1), (0.4, 3.8, 20.0, 1.8, 2), (-4.0, 2.8, 14.0, 1.6, 2), (4.6, 2.9, 15.0, 1.6, 2))
 
 
 def campfire(t=0.0):
-    """A fire in a ring of boulders."""
+    """A fire in a ring of boulders: one fire (the owner, 25 December 2026: "looks like 2 fires"). It has one root, behind the logs that lie across each other, and one body from there to its tips. No flame is before a log: there the bed only glows, dark and red."""
     if "camp" not in _kept: _kept["camp"] = camp_stone()
-    s_kept = _kept["camp"]; s = copy_of(s_kept); still = copy_of(s); names = s_kept.names; wood_ = np.isin(s_kept.kind, [names.index(q) for q in ("bark", "coal", "cut") if q in names]); front = (s_kept.y > -14.2) & s_kept.on; blaze(s, 0, -17, t, CAMPFIRE, sparks=4, clear=lambda x, y: np.ones(np.shape(x), bool)); s.rgb[front], s.on[front] = still.rgb[front], still.on[front]; s.glow.on &= ~front
-    H, W = s.on.shape; yy, xx = np.mgrid[0:H, 0:W]; X, Y = xx - s.ox, yy - s.oy; heat = field(X + 50.0, Y * 1.4 + 50.0, 1.7, 5) + 0.10 * np.sin(TAU * (t + field(X + 20.0, Y + 20.0, 3.0, 8))); near = np.hypot(X / 13.0, (Y + 15) / 9.0); ash = s_kept.kind == names.index("ash"); coal = s_kept.kind == names.index("coal")
-    for lo, c in ((0.46, 1), (0.56, 2), (0.66, 3), (0.76, 4)): m = front & ((ash & (heat - 0.28 * near > lo - 0.10)) | (coal & (heat > lo + 0.12))); s.rgb[m] = FLAME[c]; s.glow.rgb[m] = FLAME[c]; s.glow.on |= m
-    rocks = (s_kept.y > -7.6) & s_kept.on; ahead = copy_of(s); lit = s.glow.on.copy(); blaze(s, 0, -10, t + 0.3, CAMPLICKS, sparks=0); s.rgb[rocks], s.on[rocks] = ahead.rgb[rocks], ahead.on[rocks]; s.glow.on[rocks] = lit[rocks]   # and little ones that lick about the logs before them
+    s_kept = _kept["camp"]; s = copy_of(s_kept); still = copy_of(s); names = s_kept.names; H, W = s.on.shape; yy, xx = np.mgrid[0:H, 0:W]; X, Y = xx - s.ox, yy - s.oy
+    high = s_kept.y - Y; front = s_kept.on & ((s_kept.y > -7.6) | (s_kept.y > -14.0) & (high < 10.0)); blaze(s, 0, -13, t, CAMPFIRE, sparks=4, heart=(12.6, 9.4)); s.rgb[front], s.on[front] = still.rgb[front], still.on[front]; s.glow.on &= ~front
+    # the bed of it glows, and never as bright as the fire
+    heat = field(X + 50.0, Y * 1.4 + 50.0, 1.7, 5) + 0.10 * np.sin(TAU * (t + field(X + 20.0, Y + 20.0, 3.0, 8))); near = np.hypot(X / 13.0, (Y + 13) / 8.0); ash = s_kept.kind == names.index("ash"); coal = s_kept.kind == names.index("coal")
+    for lo, c in ((0.0, hexc("#7e2a22")), (0.09, hexc("#a8381f"))): m = front & (ash & (heat - 0.34 * near > 0.50 + lo) | coal & (heat > 0.72 + lo)); s.rgb[m] = c; s.glow.rgb[m] = c; s.glow.on |= m
     return s
 
 
@@ -268,13 +273,13 @@ SEATS = {**FIELDFIRE, "plaid": R("4c1c26", "71282c", "983833", "bd4e3c", "d96d4c
 
 
 def log_seat(k=0):
-    """A log to sit on: its bark rough, its upper side hewn flat and worn, a knot, moss where nobody sits; one with a blanket over it, one with mushrooms at its foot."""
+    """A log to sit on: its bark rough, its upper side hewn flat and worn, a knot, moss where nobody sits; one with a blanket over it, blue, so that nobody takes it for a piece of the fire before it, one with mushrooms at its foot."""
     c = K.Carve(30 + k); f = K.Frame((0, -5.4, 0), K.turn((-4, 5)[k])); worn = lambda p, n: (n[:, 2] > 0.86) & (p[:, 2] > 7.6); end = lambda n: np.abs(n[:, 0]) > 0.8; what = lambda p, n, along: np.where(worn(p, n) | end(n), "cut", "bark")
     def tex(p, n, along): return np.where(worn(p, n), -1.15 + 2.6 * (field(p[:, 0] / 8 + 40, p[:, 1] * 1.25 + 40, 1.0, 6 + k) - 0.5) - 1.0 * (np.abs(p[:, 1] - 0.4 - 0.5 * np.sin(p[:, 0] * 0.3 + k)) < 0.42) * (np.abs(p[:, 0] - 3 + 6 * k) < 8), np.where(end(n), np.where(np.mod(np.hypot(p[:, 1], p[:, 2] - 4.0), 1.6) < 0.5, -1.2, 0), 0.75 - 1.1 * (field(p[:, 0] * 0.55 + 40, np.arctan2(p[:, 2] - 4, p[:, 1]) * 4.4 + 40, 1.1, 14 + k) > 0.58)))
     g = c.group(f, k=0.7); g.limb((-17, 0, 4.1, 5.1), (17, 0, 4.0, 4.8), what, tone=0.35, tex=tex).egg((-6.4, 4.0, 4.4), (1.9, 1.4, 1.7), "bark", tone=0.5); g.block(-30, 30, -9, 9, 8.25, 16, "cut", op=K.CUT, k=0.9, soft=0.3); g.block(-15.0, 15.0, -12, 12, -4, 12, "cut", op=K.KEEP, k=0.2, soft=0.3)
     for x, y, q in ((-11.5, 4.0, 2.6), (4.6, 4.4, 2.2), (11.8, 4.0, 2.9)): c.group(f, k=0.8).egg((x, y, 1.0), (q, 1.3, 1.2), "leaf", tone=0.4, tex=rough(0.8, 1.2, int(q * 10)))
     if k == 0:
-        down = lambda p: np.where(p[:, 2] > 7.4, p[:, 1], 12.6 - p[:, 2]); plaid = lambda p, n, along: np.where((np.mod(p[:, 0] + 30.6, 5.0) < 1.0) | (np.mod(down(p) + 30.4, 5.0) < 1.0), "cream", np.where((np.mod(p[:, 0] + 33.1, 5.0) < 1.0) & (np.mod(down(p) + 32.9, 5.0) < 1.0), "dusk", "plaid")); c.group(f, k=0.6).block(3.4, 13.0, -3.8, 5.0, 7.2, 9.2, plaid, soft=0.7, tone=-0.5).block(3.4, 13.0, 4.4, 5.9, 1.8, 8.8, plaid, soft=0.6, tone=0.5)
+        down = lambda p: np.where(p[:, 2] > 7.4, p[:, 1], 12.6 - p[:, 2]); plaid = lambda p, n, along: np.where((np.mod(p[:, 0] + 30.6, 5.0) < 1.0) | (np.mod(down(p) + 30.4, 5.0) < 1.0), "cream", np.where((np.mod(p[:, 0] + 33.1, 5.0) < 1.0) & (np.mod(down(p) + 32.9, 5.0) < 1.0), "plaid", "dusk")); c.group(f, k=0.6).block(3.4, 13.0, -3.8, 5.0, 7.2, 9.2, plaid, soft=0.7, tone=-0.5).block(3.4, 13.0, 4.4, 5.9, 1.8, 8.8, plaid, soft=0.6, tone=0.5)
     else:
         for x, z, q in ((-13.6, 2.2, 1.7), (-11.0, 3.2, 2.1), (-9.4, 1.6, 1.2)): c.group(f, k=0.3).limb((x, 5.6, 0, 0.55), (x, 5.6, z, 0.5), "cream", tone=0.3).egg((x, 5.6, z + 0.5), (q, q * 0.9, q * 0.62), "cap", tone=0.5)
     return K.seen(c, SEATS, 46, 14, 6, 14)

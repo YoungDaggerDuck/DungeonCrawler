@@ -1,5 +1,5 @@
 """
-What the Stranger is when he has had enough of being the Stranger: the second form of his fight (the owner, 25 December 2026: "Really good boss fight! Keep all existing - add a second harder phase and more different attacks here! He should be quite a bit more difficult!!"). The same skull, the same cloak and the same two coals of eyes, half as large again; a second pair of wings under the first, and in the feathers of all four other eyes, cold ones, that open; a crown of black horn; and in a long pale hand the quill he writes with, as tall as he is.
+What the Stranger is when he has had enough of being the Stranger: the second form of his fight (the owner, 25 December 2026: "Really good boss fight! Keep all existing - add a second harder phase and more different attacks here! He should be quite a bit more difficult!!"). The same skull, the same cloak and the same two coals of eyes, half as large again; a second pair of wings under the first, and in the feathers of all four other eyes, cold ones, that open; and a crown of black horn. (He had a white quill as tall as himself, too. The owner, the same day: "please remove the big white feather from the boss in last phase". What he writes he writes with the tip of a wing.)
 
 Sculpted as the little folk are (little_folk.py, sculpt.py); export_stranger.py draws him from four sides in every pose of the fight.
 """
@@ -24,26 +24,15 @@ def quick():
 
 BIG = dict(canvas=(176, 196, 128, 98)); P = L.Pose
 COLD = ("#f4fbff", "#9fc8ff", "#4f7cf0"); WARM = ("#fff6c0", "#ffc84e", "#ffb040", "#e07a2c")
-BONE = ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"); DARK = ramp("1c1630 1e1834 221b3a 262042 2b254a 302a52 36305a"); PALE = ramp("6e6c8c 918fac b2b1c8 cfcfdd e6e6ee f4f4f8 fafafc"); HORN = ramp("211c38 2b2548 3a335e 4d4577 675f96 8d86b8 c2bde0")
-VANE = ramp("4a4c78 6a6f9c 9298bc bcc2d8 dce0ea f2f3f4 ffffff"); NIB = ramp("5a3a22 7e5328 a87434 d09a44 ecc062 fadf94 fff6d0")
+BONE = ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"); DARK = ramp("1c1630 1e1834 221b3a 262042 2b254a 302a52 36305a"); HORN = ramp("211c38 2b2548 3a335e 4d4577 675f96 8d86b8 c2bde0")
 SEEN = dict(front=(-1, 1), side=(-1,), west=(1,), back=())
+# Going round he is seen from eight sides, an eighth of a turn apart: round and round as if from above, not turned a little to whoever looks, as in the other poses.
+ROUND = tuple("round%d" % k for k in range(8)); L.TURN.update({w: (45 * k, 45 * k) for k, w in enumerate(ROUND)}); SEEN.update(round0=(-1, 1), round1=(-1, 1), round2=(-1,), round3=(), round4=(), round5=(), round6=(1,), round7=(-1, 1))
 
 
-def quill(o, hand, way, long=33.0, short=15.0):
-    """The quill in his hand: `hand` where he holds it, `way` to where its feather points; its nib is at the other end."""
-    s, b = o.s, o.body; h, d = np.array(hand, float), L.unit(np.array(way, float)); A = o.body.A; side = A.T @ L.unit(np.cross(A @ d, np.array((0.0, -1.0, -0.64)))); tip, end = h - d * short, h + d * long
-    s.group(b, 0.3); s.limb((*(h - d * (short - 4.6)), 0.95), (*end, 0.55), "bone", tone=0.7); s.limb((*tip, 0.25), (*(h - d * (short - 5.4)), 1.35), "nib", tone=0.5)
-    for k in range(13):                                                                                             # the vane: barbs that sweep up to its end from both sides of the shaft, one side broader; split where it is worn
-        v = k / 12; at = h + d * (6.0 + (long - 7.0) * v); broad = 6.6 * math.sin(math.pi * (0.16 + 0.80 * v)) ** 0.8
-        for e, m in ((1, 1.0), (-1, 0.62)):
-            if (k, e) in ((4, 1), (8, -1)): continue
-            q = at + side * e * broad * m + d * (5.2 + 1.4 * m); s.bent((*(at - d * 0.6), 1.05), (*(at + side * e * broad * m * 0.55 + d * 1.8), 1.25), (*q, 0.35), "vane", tone=(0.55 if e > 0 else -0.45) + (0.35 if k % 2 else 0.0))
-    s.group(b, 0.4); [s.egg(tuple(h + side * 0.6 + d * (1.5 * q - 1.5) + np.array((0, 0.9, 0))), (1.7, 1.25, 1.05), "pale", tone=0.5 - 0.25 * q) for q in range(3)]
-
-
-def crowned(way="front", pose=None, spread=1.0, flap=0.0, reach=0.0, high=0.0, pen=None, open_=1.0, under=None):
+def crowned(way="front", pose=None, spread=1.0, flap=0.0, reach=0.0, high=0.0, open_=1.0, under=None, trail=0.0, brush=0.0):
     """
-    spread: how far his wings are out (0: about him); flap: how far up they are; reach: how far they are thrown forward; high: how far he is off the floor; pen: (hand, way) of his quill, or none seen; open_: how many of the eyes in his feathers are open, 0 to 1; under: how far up the lower pair is, if not as the upper.
+    spread: how far his wings are out (0: about him); flap: how far up they are; reach: how far they are thrown forward; high: how far he is off the floor; open_: how many of the eyes in his feathers are open, 0 to 1; under: how far up the lower pair is, if not as the upper; trail: how far his wings hang behind as he goes round, 1 or -1 by the way he turns; brush: how far one upper wing reaches down before him to the floor, as a brush, 0 to 1.
     """
     u = high; o = One(way, (0, 6.0, 38.0 + u), pose=pose, size=1.10, big=1.12, nod=-8); s, b, h_, n_ = o.s, o.body, o.head, o.neck; o.glows = 0.16; e = spread; low = flap * 0.55 - 0.22 if under is None else under
     folds = lambda p, n, a: -1.1 * np.clip((30 + u - p[:, 2]) / 26, 0, 1) * (np.sin(np.arctan2(p[:, 0], p[:, 1]) * 9 + 0.16 * p[:, 2]) > 0.25)
@@ -53,7 +42,9 @@ def crowned(way="front", pose=None, spread=1.0, flap=0.0, reach=0.0, high=0.0, p
     for x in (-1, 1):
         for pair, (rise, wide, lift, long, f) in enumerate(((21.0, 11.6, 4.6, 0.86, low), (32.0, 13.4, 20.0, 1.16, flap))):                    # the lower wings, and the upper before them
             A = np.array((x * 4.4, -1.6 + 1.8 * pair, rise + u)); back_ = -2.2 * (1 - pair)
-            W_ = np.array((x * (9.6 + wide * 0.72 * e), 7.0 * reach + 3.4 * (1 - e) + back_, rise - 7.0 + (7.0 + lift * 0.55) * e + 8.0 * f + u)); F_ = W_ + np.array((x * (-4.2 + (9.0 + 6.4 * pair) * e), 3.0 * reach + 4.4 * (1 - e), -5.6 * (1 - e) + (0.8 * pair - 2.6 * (1 - pair)) * e + 3.4 * f)); down = lambda t: np.array((x * math.sin(t), 0.16 * reach, -math.cos(t)))
+            W_ = np.array((x * (9.6 + wide * 0.72 * e), 7.0 * reach + 3.4 * (1 - e) + back_, rise - 7.0 + (7.0 + lift * 0.55) * e + 8.0 * f + u)); F_ = W_ + np.array((x * (-4.2 + (9.0 + 6.4 * pair) * e), 3.0 * reach + 4.4 * (1 - e), -5.6 * (1 - e) + (0.8 * pair - 2.6 * (1 - pair)) * e + 3.4 * f)); down = lambda t: np.array((x * math.sin(t), 0.16 * reach - 0.30 * x * trail, -math.cos(t)))
+            if trail: W_, F_ = W_ + np.array((0, -3.2 * x * trail, 0)), F_ + np.array((-1.4 * x, -9.0 * x * trail, 0))
+            if brush and pair and x > 0: W_, F_ = W_ + (np.array((13.0, 9.6, 27.5 + u)) - W_) * brush, F_ + (np.array((9.0, 17.0, 19.0 + u)) - F_) * brush; down = lambda t: np.array((0.30 * math.sin(t) - 0.10, 0.26, -math.cos(t * 0.35)))
             s.group(b, 0.3); n = 9 if pair else 7
             for k in range(n):                                                                                     # the long ones, their ends apart like fingers
                 v = k / (n - 1); t = math.radians(6 + (12 + 74 * v) * e + 26 * f * v); l = (14.0 + 6.4 * math.sin(math.pi * (0.35 + 0.5 * v))) * (0.82 + 0.18 * e) * long; p0 = W_ + (F_ - W_) * v; d = down(t); p1, p2 = p0 + d * l * 0.55, p0 + d * l + np.array((x * 1.4 * v * e, 0, 1.2 * v * e)); s.bent((*p0, 2.0), (p1[0], p1[1] - 0.4, p1[2], 1.85), (p2[0], p2[1] - 0.6, p2[2], 0.35), "feather", tone=-0.8 + (0.55 if k % 2 else 0.0) + 0.5 * v - 0.5 * (1 - pair))
@@ -74,9 +65,8 @@ def crowned(way="front", pose=None, spread=1.0, flap=0.0, reach=0.0, high=0.0, p
     s.group(h_, 0.4)                                                                                                 # small feathers down the back of the hood
     for j, (z, r, l) in enumerate(((4.6, 5.2, 2.6), (1.4, 7.0, 2.9), (-2.0, 7.2, 3.1))):
         for k in range(7): a = math.radians(-78 + 26 * k + (13 if j % 2 else 0)); s.egg((r * math.sin(a), -2.4 - (r - 0.4) * math.cos(a) * 0.92, z), (1.9, 0.9, l), "feather", tone=(0.5 if (j + k) % 2 else -0.3), yaw=-math.degrees(a), pitch=16)
-    if pen: quill(o, *pen)
     [o.at(h_, (x * a, 6.2, z), c) for x in SEEN[way] for (a, z), c in zip(((3.1, 1.8), (2.2, 1.8), (3.1, 0.8), (2.2, 0.8)), WARM)]; o.lit = [h_((x * 2.8, 6.4, 1.2)) for x in SEEN[way]]
-    o.eyes_ = places if way != "back" else []; return o, dict(cloak=GLOOM, feather=RAVENS, bone=BONE, dark=DARK, pale=PALE, horn=HORN, vane=VANE, nib=NIB)
+    o.eyes_ = places if way not in ("back", "round3", "round4", "round5") else []; return o, dict(cloak=GLOOM, feather=RAVENS, bone=BONE, dark=DARK, horn=HORN)
 
 
 def drawn(o, dress, open_=1.0):
@@ -96,14 +86,14 @@ def drawn(o, dress, open_=1.0):
     return im
 
 
-HELD = ((13.4, 9.6, 27.0), (0.30, -0.10, 1.0))
 if __name__ == "__main__":
     from PIL import Image
     import time
     quick()
-    t = time.time(); jobs = [(w, dict(flap=f, high=2.0, pen=HELD)) for f in (0.34, -0.2) for w in ("front", "side", "back")]; cw, ch = 150, 130; im = np.zeros((ch * 2, cw * 3, 3), np.uint8); im[:] = (62, 44, 56)
+    spin = dict(spread=1.0, flap=0.16, high=2.0, trail=1.0, pose=P(lean=0)); jobs = [(w, dict(flap=0.2, high=2.0)) for w in ("front", "side", "back", "west")] + [(w, dict(pose=P(lean=16), flap=0.55, reach=-0.45, brush=1.0)) for w in ("front", "side", "back", "west")] + [(w, spin) for w in ROUND]
+    t = time.time(); cw, ch = 150, 120; im = np.zeros((ch * 4, cw * 4, 3), np.uint8); im[:] = (62, 44, 56)
     for n, (w, k) in enumerate(jobs):
         for (y, x), c in drawn(*crowned(w, **k)).items():
-            Y, X = (n // 3) * ch + ch - 24 + y, (n % 3) * cw + cw // 2 + x
+            Y, X = (n // 4) * ch + ch - 20 + y, (n % 4) * cw + cw // 2 + x
             if 0 <= Y < im.shape[0] and 0 <= X < im.shape[1]: im[Y, X] = c
-    out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/probe/king.png"; Image.fromarray(im).resize((im.shape[1] * 4, im.shape[0] * 4), 0).save(out); print(out, round(time.time() - t, 1), "s")
+    out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/probe/king.png"; Image.fromarray(im).resize((im.shape[1] * 3, im.shape[0] * 3), 0).save(out); print(out, round(time.time() - t, 1), "s")

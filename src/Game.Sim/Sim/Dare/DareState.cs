@@ -29,7 +29,7 @@ public sealed class DareState
     /// <summary>The way of what is under way, a length of 1; and from where to where he goes in a sweep.</summary>
     public double WayX, WayY = 1, FromX, FromY, ToX, ToY;
 
-    /// <summary>Whether this sweep has met somebody.</summary>
+    /// <summary>Whether this sweep, this stroke or this whirl has met somebody.</summary>
     public bool Landed;
 
     public List<Raven> Ravens = [];

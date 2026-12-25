@@ -1,4 +1,4 @@
-// What the Stranger's second form leaves in the hall (decision 0152): the pool of shadow he goes into, the cold fire that runs along what he has written, and the mark on the floor under a feather that is on its way down. Painted in code; ArtLibrary.King keeps what has been
+// What the Stranger's second form leaves in the hall (decision 0152): the pool of shadow he goes into, the cold fire that runs along what he has written, the mark on the floor under a feather that is on its way down, and the whirlwind he is, with the wind it draws in over the floor. Painted in code; ArtLibrary.King keeps what has been
 // asked for.
 
 using Engine;
@@ -87,6 +87,104 @@ public sealed class KingArt
                 else if (inner || edge) picture.SetPixel(x, y, cold[1]);
                 else if ((x + 3 * y + 2 * beat) % 8 == 0 && far > 7) picture.SetPixel(x, y, cold[far > radius * 0.6 ? 1 : 0]);
             }
+        return picture;
+    }
+
+    /// <summary>How large the whirlwind's picture is, and where in it the place on the floor is that it goes round; in how many pictures it goes half round; and how far the wind over the floor is painted, and in how many pictures it goes a third round.</summary>
+    public const int WhirlWide = 107, WhirlHigh = 94, WhirlFoot = 82, WhirlFrames = 12, WindReach = 104, WindFrames = 10;
+
+    /// <summary>The whirlwind so far round, clockwise or the other way: the half of it that is behind him, or the half before him. It is rings of wind and of feathers, narrow at the floor and broad above, each on a way of its own; and only the wind in it shines (`light`).</summary>
+    public PixelCanvas Whirl(int frame, bool front, bool back, bool light)
+    {
+        int k = ((frame % WhirlFrames + WhirlFrames) % WhirlFrames * 2 + (front ? 1 : 0)) * 4 + (back ? 2 : 0) + (light ? 1 : 0);
+        return whirls[k] ??= PaintWhirl((frame % WhirlFrames + WhirlFrames) % WhirlFrames, front, back, light);
+    }
+    readonly PixelCanvas?[] whirls = new PixelCanvas?[WhirlFrames * 8], winds = new PixelCanvas?[WindFrames * 2];
+
+    static readonly IReadOnlyList<Rgba> down = [Rgba.Hex("#222c50"), Rgba.Hex("#2f3f66"), Rgba.Hex("#48648c"), Rgba.Hex("#7fa3c4")];
+
+    static PixelCanvas PaintWhirl(int frame, bool front, bool back, bool light)
+    {
+        var picture = new PixelCanvas(WhirlWide, WhirlHigh);
+        double round = (double)frame / WhirlFrames;
+        const int rings = 17;
+        // From behind to before, so that what is nearer lies over it.
+        for (int j = rings - 1; j >= 0; j--)
+        {
+            double u = j / (rings - 1.0), high = 2 + 60 * u, far = 10 + 38 * Math.Pow(u, 0.72) + 2.4 * Math.Sin(j * 2.7), sways = 2.6 * Math.Sin(j * 0.55 + Math.Tau * round) * u;
+            // Every third is of feathers, short and broad; the others are wind, long and thin.
+            bool feathers = j % 3 == 1;
+            int arcs = feathers ? 6 : 2;
+            double length = feathers ? 0.62 : 2.1 + 0.5 * Math.Sin(j * 1.9);
+            for (int arc = 0; arc < arcs; arc++)
+            {
+                double head = Math.Tau * (round / 2 + (double)arc / arcs + 0.381966 * j);
+                int steps = (int)(far * length * 1.6);
+                for (int n = steps; n >= 0; n--)
+                {
+                    double s = (double)n / steps, a = head - s * length, across = Math.Sin(a);
+                    if (across > 0 != front) continue;
+                    int x = (int)Math.Round(sways + far * Math.Cos(a)), y = (int)Math.Round(WhirlFoot - high + 0.40 * far * across);
+                    if (back) x = -x;
+                    x += WhirlWide / 2;
+                    if (feathers)
+                    {
+                        // Broadest behind its middle, its upper edge light.
+                        int broad = (int)Math.Round(3.4 * Math.Sin(Math.PI * Math.Pow(s, 0.75)));
+                        if (light)
+                        {
+                            if (broad > 0 && front) Put(x, y - broad / 2, down[3]);
+                            continue;
+                        }
+                        for (int v = 0; v < broad; v++) Put(x, y - broad / 2 + v, down[v == 0 ? 3 : v == 1 ? 2 : front ? 1 : 0]);
+                    }
+                    else
+                    {
+                        // It fades to nothing behind: by tone, and at last by gaps.
+                        if (s > 0.72 && (n + j) % 3 == 0 || s > 0.88 && n % 2 == 0) continue;
+                        Rgba tone = cold[s < 0.10 ? 4 : s < 0.28 ? 3 : s < 0.55 ? 2 : s < 0.8 ? 1 : 0];
+                        if (!front) tone = cold[s < 0.2 ? 2 : s < 0.6 ? 1 : 0];
+                        Put(x, y, tone);
+                        if (s < 0.45 && front) Put(x, y + 1, cold[s < 0.2 ? 2 : 1]);
+                    }
+                }
+            }
+        }
+        return picture;
+
+        void Put(int x, int y, Rgba tone)
+        {
+            if (x >= 0 && y >= 0 && x < WhirlWide && y < WhirlHigh) picture.SetPixel(x, y, tone);
+        }
+    }
+
+    /// <summary>The wind on the floor about it: three arms that go in and round, the nearer the thicker.</summary>
+    public PixelCanvas Wind(int frame, bool back)
+    {
+        int k = (frame % WindFrames + WindFrames) % WindFrames;
+        return winds[2 * k + (back ? 1 : 0)] ??= PaintWind(k, back);
+    }
+
+    static PixelCanvas PaintWind(int frame, bool back)
+    {
+        const int side = 2 * WindReach + 1;
+        var picture = new PixelCanvas(side, side);
+        for (int arm = 0; arm < 6; arm++)
+        {
+            // Three long ones, and three short ones between them further out.
+            bool large = arm < 3;
+            double from = large ? 31 : 52, to = large ? WindReach - 4 : WindReach - 14, begins = Math.Tau * ((double)frame / WindFrames / 3 + arm / 3.0 + (large ? 0 : 0.155));
+            for (double far = to; far >= from; far -= 0.5)
+            {
+                double v = (far - from) / (to - from), a = begins - 1.9 * v;
+                int x = (int)Math.Round(far * Math.Cos(a)), y = (int)Math.Round(0.88 * far * Math.Sin(a)), n = (int)(far * 2);
+                if (v > 0.55 && n % 3 == 0 || v > 0.8 && n % 2 == 0) continue;
+                if (back) x = -x;
+                Rgba tone = cold[v < 0.18 && large ? 2 : v < 0.6 ? 1 : 0];
+                picture.SetPixel(WindReach + x, WindReach + y, tone);
+                if (v < 0.4 && large) picture.SetPixel(WindReach + x, WindReach + y + 1, cold[v < 0.16 ? 1 : 0]);
+            }
+        }
         return picture;
     }
 

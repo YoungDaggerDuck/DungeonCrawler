@@ -1,6 +1,6 @@
 # 0152: The Stranger is not done
 
-Status: accepted; the look of his second form, its music and how hard it is are for the owner to judge. Date: 25 December 2026. Adds to 0149.
+Status: accepted ("This is amazing!"), amended by 0153: his white quill and what he struck with it are gone, he is a whirlwind instead, and all he does does twice the harm. Date: 25 December 2026. Adds to 0149.
 
 ## Context
 

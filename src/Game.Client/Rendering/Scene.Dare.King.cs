@@ -1,5 +1,5 @@
-// The Stranger's second form as a frame shows it, and what it leaves in the hall (decision 0152; Scene.Dare.cs is the hub): how he goes down and gets up again, his quill as it goes round, what he writes and how it burns, the pool he is in the floor, the marks of the feathers
-// on their way down, his ravens abreast, and the three of him. All of it comes from the session (Game.Sim's Dare); nothing here decides anything.
+// The Stranger's second form as a frame shows it, and what it leaves in the hall (decision 0152; Scene.Dare.cs is the hub): how he goes down and gets up again, what he writes and how it burns, the pool he is in the floor, the marks of the feathers
+// on their way down, his ravens abreast, and the three of him. The whirlwind is in Scene.Dare.Whirl.cs. All of it comes from the session (Game.Sim's Dare); nothing here decides anything.
 
 using Engine;
 using Engine.Graphics;
@@ -25,24 +25,17 @@ public sealed partial class Scene
         switch (st.Act)
         {
             case DareAct.Crowns: return t < Dare.CrownedAt + 0.42 ? KingPose.Burst : hovers;
-            case DareAct.Raises: return Dare.SwingOf(st) is var up && up == 0 ? KingPose.Reap0 : up % 2 == 1 ? KingPose.Reap2 : KingPose.Reap3;
-            case DareAct.Reaps:
-            {
-                int swing = Dare.SwingOf(st);
-                double u = t / Dare.ReapsFor;
-                bool back = swing % 2 == 1;
-                return u < 0.22 ? swing == 0 ? KingPose.Reap0 : back ? KingPose.Reap2 : KingPose.Reap3 : u < 0.62 ? KingPose.Reap1 : back ? KingPose.Reap3 : KingPose.Reap2;
-            }
+            case DareAct.Reels: return t > Dare.ReelsFor - 0.3 ? KingPose.Hover2 : (int)(t * 2.9) % 2 == 0 ? KingPose.Reel0 : KingPose.Reel1;
             case DareAct.Dips: return KingPose.Write0;
             case DareAct.Writes: return KingPose.Write0 + (int)(t * 11) % 2;
-            case DareAct.Sinks or DareAct.Creeps or DareAct.Boils: return KingPose.Fold;
+            case DareAct.Sinks or DareAct.Creeps or DareAct.Boils: return KingPose.Wind0;
             case DareAct.Erupts or DareAct.Calls: return KingPose.Burst;
             case DareAct.Soars: return (int)(t * 9) % 2 == 0 ? KingPose.Sweep0 : KingPose.Hover2;
             case DareAct.Plunges: return KingPose.Burst;
             case DareAct.Draws or DareAct.Gathers: return KingPose.Sweep0;
             case DareAct.Sweeps: return t < Dare.SweepsFor * 0.8 ? KingPose.Sweep1 : KingPose.Sweep2;
             // How he hangs there with nothing left goes by what he has just done.
-            case DareAct.Spent: return t > 0.55 ? KingPose.Hover2 : st.Rest == Dare.ReapSpent ? st.Part == Dare.Crowned ? KingPose.Reap3 : KingPose.Reap2 : st.Rest == Dare.BurstSpent ? KingPose.Throw1 : KingPose.Sweep2;
+            case DareAct.Spent: return t > 0.55 ? KingPose.Hover2 : st.Rest == Dare.BurstSpent ? KingPose.Throw1 : KingPose.Sweep2;
             case DareAct.Aims: return KingPose.Throw0;
             case DareAct.Looses: return KingPose.Throw1;
             case DareAct.Beats: return t < 0.12 ? KingPose.Hover2 : t < 0.26 ? KingPose.Sweep2 : hovers;
@@ -85,35 +78,7 @@ public sealed partial class Scene
         Movers.Add(new Mover { Picture = art.Grove.Blank, Glow = zone, Dims = 0.62 - 0.52 * Math.Clamp(near, 0, 1), OriginX = zone.Width / 2, OriginY = zone.Height / 2, X = x, Y = y, Depth = placeTop + 2.5, Order = 1, Id = id });
     }
 
-    // ---- the quill ----
-
-    // Where the quill will go round, as a thin cold line on the floor once he has stopped turning; and the streak it leaves in the air as it does.
-    void AddReaping(DareState st, double x, double y, double t, double clock)
-    {
-        if (st.Act is not (DareAct.Raises or DareAct.Reaps) || st.Part < Dare.Crowned) return;
-        double way = Math.Atan2(st.WayY, st.WayX), half = Math.Acos(Dare.ReapRound);
-        if (st.Act == DareAct.Raises)
-        {
-            double left = Dare.RaisesFor(st) - t;
-            if (left > Dare.StopsTurning) return;
-            AddZone(x, y, Dare.ReapReach + 3, way, half, 1 - left / Dare.StopsTurning, clock, 952);
-            return;
-        }
-        // The first and the third go from his right to his left, the second back.
-        bool back = Dare.SwingOf(st) % 2 == 1;
-        double u = Math.Clamp(t / Dare.ReapsFor, 0, 1), at = way + (back ? -1 : 1) * half * (1 - 2 * u) * -1;
-        for (int k = 0; k < 34; k++)
-        {
-            double behind = k / 34.0 * 1.5, a = at - (back ? -1 : 1) * behind * -1;
-            if (Math.Abs(a - way) > half) continue;
-            double fades = (1 - k / 34.0) * (1 - 0.4 * u);
-            for (int n = 0; n < 5; n++)
-            {
-                double far = Dare.ReapReach - 3 * n - 2 * (k / 34.0) * n;
-                Temple.Lights.Add(new TempleView.Point(Math.Round(x + far * Math.Cos(a)), Math.Round(y - 13 + 0.86 * far * Math.Sin(a)), n == 0 ? Rgba.White : n < 3 ? ColdSparks[1] : ColdLine, 0.62 * fades * (1 - 0.16 * n), n < 2 ? 2 : 1));
-            }
-        }
-    }
+    // ---- the ink ----
 
     // What he is about to write; what he has written, wet; and how it burns.
     void AddWritten(GameSession session, DareState st, double between, double clock)
@@ -131,7 +96,7 @@ public sealed partial class Scene
         {
             Stroke stroke = st.Strokes[n];
             double t = stroke.For + between * GameSession.Tick, written = Math.Clamp(t / Dare.WritesFor, 0, 1), since = t - Dare.WritesFor - Dare.InkDries;
-            // Broad where the nib was pressed, thin where it was drawn; its middle wet.
+            // Broad where the tip of his wing was pressed, thin where it was drawn; its middle wet.
             const int many = 110;
             for (int k = 0; k <= many * written; k++)
             {

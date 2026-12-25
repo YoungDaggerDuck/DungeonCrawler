@@ -28,8 +28,8 @@ public enum DareMoment : byte
     /// <summary>He goes down, and it looks as if that were all; the candles go out; his four wings open.</summary>
     Falters, Darkens, Crowned,
 
-    /// <summary>The quill goes up; and across. He writes a stroke; and it takes fire.</summary>
-    Raises, Reaps, Writes, Burns,
+    /// <summary>He winds himself up; he whirls, told again and again as long as he does; he is giddy. He writes a stroke; and it takes fire.</summary>
+    Winds, Whirls, Reels, Writes, Burns,
 
     /// <summary>He goes into the floor; the pool boils; he bursts out of it.</summary>
     Sinks, Boils, Erupts,

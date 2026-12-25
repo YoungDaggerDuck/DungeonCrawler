@@ -122,7 +122,8 @@ public sealed partial class Scene
                 break;
             case DareMoment.Abreast: Advise(session, st, 0, TavernTalk.Abreast); break;
             case DareMoment.Sinks: Advise(session, st, 1, TavernTalk.Sinks); break;
-            case DareMoment.Raises: Advise(session, st, 2, TavernTalk.Raises); break;
+            case DareMoment.Winds: Advise(session, st, 2, TavernTalk.Winds); break;
+            case DareMoment.Reels: Advise(session, st, 8, TavernTalk.Reels); break;
             case DareMoment.Writes: Advise(session, st, 3, TavernTalk.Writes); break;
             case DareMoment.Soars: Advise(session, st, 4, TavernTalk.Soars); break;
             case DareMoment.Showers: Advise(session, st, 5, TavernTalk.Showers); break;
@@ -136,7 +137,7 @@ public sealed partial class Scene
     double wonAt = double.NegativeInfinity;
 
     // How often somebody has said what to do about each of his tricks: twice, and then they must know.
-    readonly int[] advised = new int[8];
+    readonly int[] advised = new int[9];
 
     void Advise(GameSession session, TavernState st, int about, string[] lines)
     {

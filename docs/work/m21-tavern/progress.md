@@ -58,8 +58,8 @@ table! Bedrooms larger and better! More rooms to the tavern!"
   least fifteen tiles out of view in every direction, "likely a good bit more", for enemies and all that is alive too.
 - [x] The rings round the player (decision 0151), and the test that finds whatever comes into view all at once.
 - [x] Dice with whoever is at the table (decision 0150).
-- [ ] The looks: before and after to him first.
-- [ ] The brewery's kettle: bubbles, foam and steam.
+- [x] The looks: before and after to him at 03:05; in the game with what he said of them at 09:15 (decision 0154).
+- [x] The brewery's kettle: bubbles, foam and steam (0154).
 - [x] The Stranger's second form (decision 0152): film and six pictures sent at 04:03.
 
 ## Left for this milestone
@@ -70,8 +70,17 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 ## The owner, 25 December 01:28, on the film of the stalls and the fight
 
 - [x] things came into sight late: the rings round the player (0151), pushed
-- [ ] new looks for the hearth, the mole, the fire outside, the stalls' roofs, the tubs, the keg in the brewhouse (it bubbles), the court's stones: carved anew
-      (`carve.py`, `carve.c`, `tavern_looks.py`, `cobbles.py`), set into the place on the local branch `m21-looks`, shown to him with a film at 03:05; **nothing of it is on
-      `m21-tavern` until he has said yes**, and which of the three courts he wants
+- [x] new looks for the hearth, the mole, the fire outside, the stalls' roofs, the tubs, the keg in the brewhouse (it bubbles), the court's stones: carved anew
+      (`carve.py`, `carve.c`, `tavern_looks.py`, `cobbles.py`), shown to him with a film at 03:05
 - [x] the Stranger: "Keep all existing - add a second harder phase and more different attacks here! He should be quite a bit more difficult!!" (0152): built, tested, filmed; its look,
       its song and how hard it is are his to judge
+
+## The owner, 25 December 09:15, on the second form and the looks
+
+"This is amazing! Although please remove the big white feather from the boss in last phase - and it's slash attack - replace this with another. And then increase damage of all attacks in both phases by 100%. Then last thing is improve bonfire a last time (looks like 2 fires) and sleeping mole - looks a bit weird that cloth floating around it! Lastly the look of the cloak you win when equipped! Dash animation is amazing though!"
+
+- [x] No white feather; a whirlwind for the slash; he writes with the tip of a wing (0153)
+- [x] Twice the harm in both forms, measured with and without armour (0153)
+- [x] The bonfire is one fire; the mole's quilt lies on him (0154)
+- [x] The cloak anew, worn and in the bag; the dash is not touched (0154)
+- He said nothing of which court: the river stones of the film are in; the other two are an export away.

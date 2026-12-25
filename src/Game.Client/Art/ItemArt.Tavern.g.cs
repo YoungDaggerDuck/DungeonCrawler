@@ -212,23 +212,23 @@ public static partial class ItemArt
 
     internal static PixelCanvas RavenCloak() => Sprites.Sprite(
     [
-        "................",
-        "......aaab......",
-        "....caaaaaad....",
-        "...efaabbabgf...",
-        "..eebaaaabbhfd..",
-        ".eeebbaabbbheed.",
-        ".eeeibbjjibklmd.",
-        ".ennenoppphmlmq.",
-        "ecnnennpppemmprg",
-        "ccneenejppecdrrg",
-        ".nneneejpjecfrq.",
-        ".nnsneejjneckcq.",
-        ".iekeecjjeechcq.",
-        ".iiieeoppocchhs.",
-        ".bbbbojppoohhhs.",
-        ".bibbkjjjokkhhs.",
-    ], new Pal { { 'a', "#7c74ae" }, { 'b', "#5d5494" }, { 'c', "#546a90" }, { 'd', "#3a4268" }, { 'e', "#6484a2" }, { 'f', "#445480" }, { 'g', "#33385a" }, { 'h', "#433b6c" }, { 'i', "#4e467e" }, { 'j', "#432e50" }, { 'k', "#3a335c" }, { 'l', "#ffffff" }, { 'm', "#fffaf4" }, { 'n', "#8caabe" }, { 'o', "#3c2a48" }, { 'p', "#4c3458" }, { 'q', "#e4dde2" }, { 'r', "#f4eeec" }, { 's', "#35304f" } });
+        ".....aabbac.....",
+        "....bdddddde....",
+        "...dddbbbddee...",
+        "..bdddbbbddbbf..",
+        "..ccddbbbddbbb..",
+        ".ccccdbbbdddbbe.",
+        ".cdccdfghecdbbe.",
+        ".cdccdfijecdbbb.",
+        ".cbccfkhlkdddfe.",
+        ".cbacfkmmmbddf..",
+        ".bbaffknnmbddff.",
+        ".bbbbeknnmbbbff.",
+        ".bbdbemnnmbbbff.",
+        ".bedbemnnnbbbff.",
+        ".bedbfmmnmebbf..",
+        "...ef......ef...",
+    ], new Pal { { 'a', "#86a8dc" }, { 'b', "#353a63" }, { 'c', "#5b74b0" }, { 'd', "#434f82" }, { 'e', "#2c2e50" }, { 'f', "#272745" }, { 'g', "#fcd35c" }, { 'h', "#e6ad3c" }, { 'i', "#8fe6ee" }, { 'j', "#6cc8d0" }, { 'k', "#3c2a48" }, { 'l', "#bd7d2c" }, { 'm', "#432e50" }, { 'n', "#4c3458" } });
 
     internal static PixelCanvas MoleDie() => Sprites.Sprite(
     [
@@ -263,7 +263,7 @@ public static partial class ItemArt
         Items.OldBoot => PackedPicture.Of("zZQxTgQxDEUTe5wNjA9BiVZ0UFFxBERFQU2JEBcA7RGg4QgrcQFqCgq4A6JAHADRIhEnm2FGJDGIht+t9Mbe7/8V/nh/enu5f7g8eL09W57uPT/e3C2vFvs7J4fH1+cXuxubR9tbczM3I1kAxK5DRAJrnanKBrITBZLCj5lOCqqQFjCB6DXSWhTF5RqZBQBrVdJNQFcHjQEYgU3Sh5UQFzvn1hugIfLORczN+r5Jynk8z3pm9ipJYXCUSg7svyYpKRyA2yRJPkKyRmJMKWaqXj4MjDC4H5CyvXftmX7kqO3dUzIkjlQyG7LadsyGAHRSxC44aqG8qh1JP6NYKWiuqMdUhPL6fCgRYnpRqGR+IGVYl98eX/6jAR5h6ZXiSkOn4O/I6vpv2wvZfpEDLSa5dPxof8KHkVzMaXTOFUjlYsUgaSKuhRrKwczDFyH9Zq/kC07SuL/oEw=="u8),
         Items.WoolBall => PackedPicture.Of("ldUtUsNAFAfwbHbz3n7dAIuqrkAgKpAIhsFxCJgeAcEBKlEIBB7DGXoEBo1GMoOAbN4m2e1+EJ5pJ/n1//Yrqf16f9rvLj9et8+3m7uL9dv52efN1ct68/2wvT8+/dk/Xh+drJpV879i7WLJ63S+3fIqZUFPUaOMCdEsoQ52zQLKehlfKVDGuu7wWk9Tm4MBBUCoQaIc0JcsQ5+qfKFknHelpdNt25pRci5EwQH0wJA0CrEV2ualQ2aSCqGvLEQzFEHjQhFB56CKpKIVyNFQ+kiVlUggau7GqnVNmkn2c0qkmiV9UGQqUc00lmCTJRoH6JPdb3MSIhnCRKp5MrGUBZn0TiUG20PTKcqJHsBDKQcaQXRPCcjk5LmnguiwORSJfWSyRzACpC8AvnkiJc40hDI99hjSGcr0fMqQ1iIddXOgk16Frj+MttLblbUU5aUsRro3A92vt/ZUy6msrf87aCr7l6Px6kWsXL8="u8),
         Items.MusicBox => PackedPicture.Of("E//y7s3/X1+e3H108tCFpXO3/Liz5NmOohUFDqcmBX3ID9ls4tAUYPJ7VtH/Uwtu+bj8/zDjz+WYZ2tt9tbqdAVpROlrxRjrWCloaDFoMVAGGIlUxwQEzNRVCVLIyMxChEpmsEpWovzDyMhMnDtBColTyQICRFoOVEmMOxmZQNbjVskGA+wgrwNDiYMTBjiwq2RnBANmFhaCKrnACplZuHk4ODjwqGTn5eXj4+Xl5eLiByrFZyZQHUwlPzdYJTs7JzaVnHxQlUClXPwcQGXsOFSCjYQp5eeHasdqOx9cKdBQNnwq2ZDMZENSKSAgiBHyUIW8cIVQlQJC6CoxAVSlMHEqBQWFqKkSHJ5CgkIiUJXsuAEPSCXcSAZO3ACkUhihkgMn4OERERYmSiWHqDBYJcydHJz4VQoLixJWySMqAgSiDIRViqGmkFGVxKjkwR2b4mhFGA8uIEZ6LQUA"u8),
-        Items.RavenCloak => PackedPicture.Of("vdStbxRBFADwezs3b2dmZ3dvv7r9G04QkkJCShUlpIIA4kRDwBBEQwgKSQgCiUCgKwgKwZ+AQEEwaBIQBElQVRh4bz62e+UuVPHUXeZ372tvdvPu05ePHr65vXjx6vDjs9dvF/eev//89fLiybUrj7e3bm1duLl78f72pYPzZ6/vnrnxm+LX0dVz+0c/f+zv3NmZ7x3sPfj+5duHd5/mk/nkvwRAkiTiFDDhmE6nSSIB1iEJAbIkCoirYZoCcmERs4o1kqDr0Euy9BnVBFdACYpOtfaQvVBK/d2slFIl3J12OTmzECbLAPAkRBSCJ5kKF6y1NSRBnciY5yLQaahPUmcZ4lgCyYxcpFM/mtbakszzJUiSFxO27jNaqy1NmudqpYyVXViWUqnjJhExFRH5urQDTstJVKTIkaZpwaUTW7owwsliNqsqFTtF6WBaFNSAtTUHS6FhxlFVTRa7dFICn9qybtuWqNVaDtInBQkupUSjqamubjeY0tyyirLPXW164F4WkgYFkhtkS/pZ5WHf9ypzxZ2UUMggPSUJFUVbs8xdcZbSSQpA6rMNsiHY1uVm7iRBloAmyLLmoVrNJ03T12XTBKlCcZcTnHTzW7oeed/TQF7Sf8VLNzmldJJoSR/pLG94SywV+sm9DCl59zypUogsM559kk1YUpvWpVRlhPylQF5A0/uHJF1K9G1iV4+lAV5A009GMg5UjiUaQ/0M0lcNctxmkNBEqb2EVVIZ5K0GKehnlBKWRwfw0tCuBkkX2xhr/dmSVFYbjsIX538lhfBnI4ks6YawjZKvjWsiLqmuO/eELF+7sXQvDcFn9RAMjV6SyfB6UV15LMtOGeuv8iCTIBOzLPnVsFoK+w+pTyHDmtbK+MoJkLNqvwDTdeUQXWesDw//AA=="u8),
+        Items.RavenCloak => PackedPicture.Of("jdUhjxQxFADgbd9r38zOctOdP3FkczkFhqy7kCBIuKAuAQUWicUgEBj+BoYEgcUhkCTY0ycRhKAQvNfXdrozs4Sam+t++15f2zc7fLn+9eb99dn55d17z5+8/Hjx6PXp6f0/35/efNh/+vn786uzF1+/vX18+93Nj/3uwcX55cM7V1f7Z7vVbjUZxlgAREBj3Oqfw1qP6L13PI4rETJUygPCknMWM80y4hn0nhNXUv/wqmlJWqdhdAHIVUl9NIVCHeYh0DljgKZSPot1I4BsUyrfARFNoEuZheJYGz8eUmed0ChQJP9XfC2dS9VELUEls88U6pBWQmpcrhZU5rBQhYwfOD0YLgLQJ0pxsXAg0dsckkeSnmgmEXXnMUKilMcTL+BAenQincCmadoUNe4AlptijGTQqli27XrddUWSRPWj1H1RuV5vNrcqKZuXbq+RA0+5iNqTE5GUFgrA38F8z21eP8O+aTabruuV5nPL0gGUkH3btl2UPk+VvXdJxpAUepF9iDvpVWJ9OU36PoVt4LENFCkH4IdR8lr4etuYPGzjCJyerJRA1RXFJGVulKjH5vjWU9W+mL89SlmkbApVraTSJRkqiTJZSa+Sark9KnWukkH3aEnGrizrzJKmkvtBLhfNpPRKkXKwEJumyIElaGOILDRfgyKHYchS8hcJ0uI5gBQ0iNxCOfcqPROf2nJZjqcJJXsl8bjM26kypMXXkl9pOCmIZa+9jvVriZsUIuTnPqRD6qXW2atOb978RS2z9D9zMejs58MvQZkuj38B"u8),
         Items.MoleDie => PackedPicture.Of("4/789NTfr48enNkQ4hpfldEmL6b2rn/O/xs3jqydYaphv6CrQYtBi2EUDDXAiALwKGRiQlHJTD2VLCBAjEoWVlaoWgIqYQqJUMnCxgLGhFSCTGPnYAcbSlAlOwgQVsnIzs7Iws4CogiqBAcTmMankpHYkEdTyIlbJTMqwKeSExVQRyUXFxdUFYhFb9uJVclJE5UofufGkzm5UcBoqUZLAAA="u8),
         _ => null,
     };

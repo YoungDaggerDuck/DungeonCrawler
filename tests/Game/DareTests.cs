@@ -74,7 +74,7 @@ public static class DareTests
     // What of his has met the player.
     static string Blow(DareState st, HitLanded hit) => st.Act switch
     {
-        DareAct.Sweeps or DareAct.Splits or DareAct.Reaps or DareAct.Boils or DareAct.Plunges or DareAct.Rains or DareAct.Flocks => st.Act.ToString(), DareAct.Writes when hit.Harm > 12.5 => "Writes", _ when hit.Harm > 11.2 && st.Strokes.Count > 0 => "ink", _ when hit.Harm > 11.2 => "abreast", _ => "feather",
+        DareAct.Sweeps or DareAct.Splits or DareAct.Boils or DareAct.Plunges or DareAct.Rains or DareAct.Flocks => st.Act.ToString(), DareAct.Whirls when hit.Harm > 30 => "Whirls", DareAct.Writes when hit.Harm > 25 => "Writes", _ when hit.Harm > 22.4 && st.Strokes.Count > 0 => "ink", _ when hit.Harm > 22.4 => "abreast", _ => "feather",
     };
 
     // Plays on for a while with somebody who knows how to keep out of his way.
@@ -176,16 +176,17 @@ public static class DareTests
     [Test]
     public static void BeatenHeSitsAgainAndPaysAndGivesHisCloak()
     {
-        // On the first evening it goes well: a fight is a fight, and WhoeverIsAwakeBeatsHim is where it is measured.
+        // In the set from the Blushgrove, and on the first evening it goes well: a fight is a fight, and WhoeverIsAwakeBeatsHim is where it is measured.
         (Play play, TavernState st, bool won, double took, double lost) = (null!, null!, false, 0, 0);
         for (int seed = 3; seed < 6 && !won; seed++)
         {
             (play, st) = Evening(seed);
+            foreach (ushort item in (ushort[])[Items.BlossomHat, Items.BlossomRobe, Items.BlossomSandals]) PutOn(play, item);
             SitDown(play);
             (won, took, lost, _) = Fight(play, new DareFighter(play.Session, 0.18));
         }
         Check.That(won, $"He can be beaten with a stone sword ({took:0} s, {lost:0} health lost).");
-        Check.That(took is > 45 and < 200, $"It is a fight of some length ({took:0} s).");
+        Check.That(took is > 45 and < 300, $"It is a fight of some length ({took:0} s).");
         Check.That(st.Dared == 1 && play.Session.Tavern.Calm() && Him(st) is { There: true }, "He sits at his table for the rest of the evening.");
         int coins = 0;
         foreach (Drop d in play.Session.Drops.All)
@@ -264,6 +265,17 @@ public static class DareTests
         Check.That(Goes("#..@....................#", 1, 0, glow: Player.RavensGlow - 1).X < 0.6, "And without Glow.");
     }
 
+    // Puts something on, where it is worn.
+    static void PutOn(Play play, ushort item)
+    {
+        for (int k = 0; k < Bag.GearSlots; k++)
+            if (Bag.GearWear[k] == Items.Of(item).Wear && play.Player.Bag[Bag.FirstGear + k].Count == 0)
+            {
+                play.Player.Bag.Put(Bag.FirstGear + k, new ItemStack(item, 1));
+                return;
+            }
+    }
+
     // Puts his cloak on, and says whether it is on.
     static bool Wears(Play play)
     {
@@ -279,11 +291,12 @@ public static class DareTests
     [Test]
     public static void WhoeverIsAwakeBeatsHim()
     {
-        // Watched, six evenings for each; in the suite one for each of two.
+        // Watched, twelve evenings for each, in what they are likely to have on by then; in the suite one for each of two.
         bool watched = Environment.GetEnvironmentVariable("SANDBOX_MEASURE") == "1";
-        foreach ((string who, double notices, bool shoots) in (ReadOnlySpan<(string, double, bool)>)[("quick", 0.18, false), ("awake", 0.30, false), ("slow", 0.50, false), ("with a bow", 0.30, true)])
+        ushort[] blossom = [Items.BlossomHat, Items.BlossomRobe, Items.BlossomSandals], moss = [Items.MossHood, Items.MossTunic, Items.MossLeggings];
+        foreach ((string who, double notices, bool shoots, ushort[] wears) in ((string, double, bool, ushort[])[])[("quick", 0.18, false, []), ("quick, in moss", 0.18, false, moss), ("quick, in blossom", 0.18, false, blossom), ("awake", 0.30, false, []), ("awake, in moss", 0.30, false, moss), ("awake, in blossom", 0.30, false, blossom), ("slow, in blossom", 0.50, false, blossom), ("awake, with a bow", 0.30, true, []), ("awake, in blossom with a bow", 0.30, true, blossom)])
         {
-            if (!watched && who is "quick" or "slow") continue;
+            if (!watched && who is not ("quick, in blossom" or "awake, in blossom with a bow")) continue;
             int won = 0, mugs = 0, many = watched ? 12 : 1;
             by.Clear();
             var took = new List<double>();
@@ -292,8 +305,9 @@ public static class DareTests
             {
                 (Play play, _) = Evening(seed);
                 if (shoots) play.Give(Items.WoodBow).Hold(Items.WoodBow);
+                foreach (ushort item in wears) PutOn(play, item);
                 SitDown(play);
-                (bool w, double t, double l, int m) = Fight(play, new DareFighter(play.Session, notices, shoots));
+                (bool w, double t, double l, int m) = Fight(play, new DareFighter(play.Session, notices, shoots, 46));
                 won += w ? 1 : 0;
                 took.Add(t);
                 lost.Add(l);

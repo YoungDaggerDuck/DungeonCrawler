@@ -31,13 +31,14 @@ def ware(name, big=1.0):
         s.turned((0, 0, 0), [(0.2, 3.6), (3.0, 5.2), (6.6, 4.8), (9.0, 2.8), (10.4, 2.6)], "clay", tone=0.1); s.group(f, 0.3); s.ring((4.6, 0, 6.6), 2.4, 0.8, "clay", pitch=90, tone=0.6); s.group(f, 0.2); s.egg((0, 0, 11.0), (2.0, 1.9, 1.4), "wood", tone=0.9); s.group(f, 0.2); s.egg((-0.6, 4.6, 4.8), (2.0, 0.9, 2.0), "plum", tone=0.6); s.group(f, 0.1); s.egg((0.6, 4.4, 7.0), (1.0, 0.6, 0.6), "leaf", tone=1.0)
     elif name == "pepper":
         s.bent((-1.6, 0, 11.2, 1.7), (2.6, 0.4, 7.4, 2.6), (1.6, 1.0, 1.4, 0.6), "red", tone=0.5); s.group(f, 0.5); s.egg((-1.8, 0, 11.8), (2.2, 2.0, 1.2), "leaf", tone=0.4).bent((-1.8, 0, 12.2, 0.8), (-2.2, 0, 13.6, 0.7), (-3.4, 0, 14.4, 0.6), "leaf", tone=0.7)
-    elif name == "cloak":                                                                                             # as it is worn (explorer.py): violet cloth, feathers over the shoulders like tiles on a roof, and a raven's skull on one of them
-        d.update(gloom=S.ramp("35304f 3a335c 433b6c 4e467e 5d5494 7c74ae a49ecb"), dark=S.ramp("33385a 3a4268 445480 546a90 6484a2 8caabe c8dade"), inside=S.ramp("3c2a48 432e50 4c3458 583c62 68486e 7e5a80 9c7492")); front = lambda wide, of: s.egg((0, 7.6, 4.0), (wide, 7.4, 11.0), of, op=S.CUT, k=0.3)
-        s.turned((0, -0.6, 0), [(0.6, 5.2), (6.0, 4.6), (10.0, 2.8)], "inside", tone=-0.4); s.group(f, 0.4); s.turned((0, 0, 0), [(0.4, 7.3), (3.0, 6.9), (6.6, 6.0), (9.8, 4.2), (11.4, 2.6)], "gloom", tone=0.4, tex=lambda p, n, a: 0.8 * np.sin(np.arctan2(p[:, 0], p[:, 1]) * 9.0 + 0.6)); front(3.3, "gloom")
-        for n, (r, z, l, many) in enumerate(((6.7, 7.6, 2.0, 11), (5.4, 9.6, 1.7, 9))):
-            s.group(f, 0.15)
-            for k in range(many): a = math.radians(24 + 312 * (k + 0.5 * (n % 2)) / (many - 1 + 0.5 * (n % 2))); s.egg((r * math.sin(a), r * math.cos(a), z - 0.4 * l), (1.35, 0.9, l), "dark", tone=(1.1 if k % 2 else 0.0) + 0.3 * n, yaw=math.degrees(a), pitch=-20)
-        s.group(f, 0.2); s.ring((0, 0.0, 11.2), 2.3, 0.85, "gloom", tone=0.8); s.group(f, 0.2); s.egg((5.0, 4.4, 10.0), (1.8, 1.5, 1.45), "white", tone=0.8).limb((5.8, 5.8, 9.2, 0.9), (6.6, 7.4, 7.4, 0.35), "white", tone=0.3); s.group(f, 0.1); s.egg((5.4, 5.9, 10.1), (0.6, 0.6, 0.6), "inside", tone=-2.0)
+    elif name == "cloak":                                                                                             # as it is worn (explorer.py): long, of a raven's own feathers, a mantle of great ones over it, a collar that stands, and a brooch of gold with a cold stone
+        d.update(feather=S.ramp("272745 2c2e50 353a63 434f82 5b74b0 86a8dc c4dcf4"), inside=S.ramp("3c2a48 432e50 4c3458 583c62 68486e 7e5a80 9c7492"), stone=S.ramp("2f7d8a 4aa6b0 6cc8d0 8fe6ee b4f2f6 dcfbfc ffffff")); tip = lambda from_, light: lambda p, n, a: np.where(a > from_, light, np.where(a < 0.3, -0.7, 0.0)); at = lambda a, r, z: (r * math.sin(math.radians(a)), r * math.cos(math.radians(a)), z)
+        f = S.Frame(at=(0, 0, 0.9 * big), big=big * 0.86); s.group(f, 0.8); s.turned((0, -0.6, 0), [(1.0, 5.0), (6.0, 4.4), (10.0, 2.8)], "inside", tone=-0.4); s.group(f, 0.4); s.turned((0, 0, 0), [(2.2, 6.4), (5.6, 6.0), (9.0, 4.9), (11.6, 2.8)], "feather", tone=-1.6).egg((0, 7.6, 4.6), (3.0, 7.4, 11.0), "feather", op=S.CUT, k=0.3); s.group(f, 0.12)
+        for k, a in enumerate((180, 146, -146, 112, -112, 78, -78, 46, -46)): s.bent((*at(a, 5.0, 6.6), 1.5), (*at(a, 6.3, 3.2), 1.6), (*at(a * 1.0, 7.3, -0.4 + 0.9 * (k % 2)), 0.2), "feather", tone=-1.2 + 0.4 * (k % 2), tex=tip(0.74, 2.2))
+        s.group(f, 0.12)
+        for k, a in enumerate((180, 128, -128, 84, -84, 44, -44)): s.bent((*at(a, 2.4, 11.8), 1.2), (*at(a, 5.8, 10.2), 1.7), (*at(a, 7.4, 5.6 + 0.7 * (k % 2)), 0.2), "feather", tone=-0.7, tex=tip(0.62, 2.2))
+        s.group(f, 0.12); [s.bent((*at(a, 1.9, 10.8), 1.0), (*at(a, 3.4, 12.6), 1.0), (*at(a, 5.0, 14.8), 0.2), "feather", tone=-1.0, tex=tip(0.6, 2.2)) for a in (150, -150, 84, -84)]
+        s.group(f, 0.2); s.egg((0, 3.6, 10.0), (1.5, 1.2, 1.5), "brass", tone=0.2); s.group(f, 0.1); s.egg((0.0, 4.7, 11.0), (0.8, 0.6, 0.8), "stone", tone=-0.8)
     n = int(round(16 * big)); foot = int(round(14.6 * big)); im, _ = seen(s, d, canvas=(n, n, foot, n // 2)); return {(r + foot, c + n // 2): t for (r, c), t in im.items()}
 
 

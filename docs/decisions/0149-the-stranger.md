@@ -1,6 +1,6 @@
 # 0149: The Stranger gets up
 
-Status: accepted; the look and the fight are approved ("Really good boss fight!"), its music and his cloak are for the owner to judge. Added to by 0152: a second form, and more tricks. Date: 24 December 2026.
+Status: accepted; the look and the fight are approved ("Really good boss fight!"), its music and his cloak are for the owner to judge. Added to by 0152: a second form, and more tricks. Amended by 0153: every attack does twice the harm; and by 0154: how his cloak is seen on the explorer. Date: 24 December 2026.
 
 ## Context
 

@@ -34,10 +34,10 @@ public enum DareAct : byte
     /// <summary>He goes down on the floor, and it looks as if that were all; and then it is dark, and he gets up as what he is (Dare.Crown.cs).</summary>
     Falters, Crowns,
 
-    /// <summary>The quill goes up over his shoulder; and across all that is before him (Dare.Pen.cs).</summary>
-    Raises, Reaps,
+    /// <summary>He folds his wings about him and turns, faster and faster; he is a whirlwind; and then he is giddy (Dare.Whirl.cs).</summary>
+    Winds, Whirls, Reels,
 
-    /// <summary>He sets its nib to the floor; and flies with it, and writes (Dare.Pen.cs).</summary>
+    /// <summary>One of his wings goes down to the floor; and he flies with it, and writes (Dare.Ink.cs).</summary>
     Dips, Writes,
 
     /// <summary>He melts into the floor; comes gliding as a pool of shadow; it boils; he is out of it at one stroke (Dare.Shadow.cs).</summary>

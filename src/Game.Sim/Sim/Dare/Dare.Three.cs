@@ -8,7 +8,7 @@ namespace Game.Sim;
 public sealed partial class Dare
 {
     /// <summary>How long they stand about somebody before the first goes, how long from one to the next, and when before it goes each stops looking; how far off they stand; what one does.</summary>
-    public const double ThriceWaits = 0.85, ThriceEvery = 0.50, ThriceStops = 0.26, ThriceFor = 0.30, ThriceOff = 74, ThriceHarm = 14, ThriceSpent = 1.0;
+    public const double ThriceWaits = 0.85, ThriceEvery = 0.50, ThriceStops = 0.26, ThriceFor = 0.30, ThriceOff = 74, ThriceHarm = 28, ThriceSpent = 1.0;
 
     void Split(DareState st)
     {

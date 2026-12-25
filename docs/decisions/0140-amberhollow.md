@@ -1,6 +1,6 @@
 # 0140: Amberhollow, the hollow of the Sleepy Mole
 
-Status: accepted. Date: 24 December 2026.
+Status: accepted; amended by 0154 (its great things carved anew, the court). Date: 24 December 2026.
 
 ## Context
 

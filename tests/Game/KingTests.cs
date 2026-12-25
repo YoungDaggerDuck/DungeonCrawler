@@ -54,22 +54,119 @@ public static class KingTests
     }
 
     [Test]
-    public static void TheQuillMissesWhoeverIsBehindHimOrOutOfItsReach()
+    public static void TheWhirlwindThrowsOutWhoeverIsInItAndDrawsInWhoeverIsNear()
     {
-        foreach ((string where, double along, double hurts) in ((string, double, double)[])[("before him", 22, 1), ("behind him", -22, 0), ("out of its reach", 58, 0)])
+        foreach (int part in (ReadOnlySpan<int>)[3, 4])
         {
-            (Play play, DareState now) = About(3, 0);
-            Check.That(play.StepUntil(() => now.Act == DareAct.Raises && Dare.RaisesFor(now) - now.For < Dare.StopsTurning - 0.02, 5), "The quill goes up, and he has stopped turning.");
-            double x = now.Him.Body.X + now.WayX * along, y = now.Him.Body.Y + now.WayY * along;
+            (Play play, DareState now) = About(part, part == 3 ? 0 : 2);
+            Check.That(play.StepUntil(() => now.Act == DareAct.Winds, 5), "He folds his wings about him.");
+            // While he winds himself up it does nothing to anybody; and one can still get at him.
+            (double x, double y) = Roomy(play, now, 20);
             play.Player.StandAt(x, y);
-            double before = play.Player.Health;
-            for (int k = 0; k < 60 && now.Act is DareAct.Raises or DareAct.Reaps && Dare.SwingOf(now) == 0; k++)
+            double before = play.Player.Health, begun = play.Session.Clock;
+            Check.That(play.Session.Dare.Foe(play.Player.Body.X, play.Player.Body.Y) != null, "He can be struck as he does.");
+            Check.That(play.StepUntil(() => now.Act == DareAct.Whirls, 3), "And whirls.");
+            Check.That(play.Session.Clock - begun > 0.6 && play.Player.Health == before, $"There is time to get away ({play.Session.Clock - begun:0.00} s).");
+            Check.That(play.Session.Dare.Foe(play.Player.Body.X, play.Player.Body.Y) == null, "Nothing strikes him in there.");
+            (x, y) = Roomy(play, now, 20);
+            play.Player.StandAt(x, y);
+            play.Step(0.1);
+            Check.That(before - play.Player.Health > 0.5 * Dare.WhirlHarm, $"Whoever stays is struck ({before - play.Player.Health:0}).");
+            play.Step(0.25);
+            Check.That(Far(play, now) > Dare.WhirlReach, $"And thrown out ({Far(play, now):0} pixels).");
+            // Standing still one is drawn in; walking away one gets away.
+            now.Quills.Clear();
+            now.Landed = false;
+            (x, y) = Roomy(play, now, 56);
+            play.Player.StandAt(x, y);
+            double off = Far(play, now);
+            (double hx, double hy) = (now.Him.Body.X, now.Him.Body.Y);
+            for (int k = 0; k < 30; k++)
+            {
+                now.Him.StandAt(hx, hy);
+                play.Step(GameSession.Tick);
+                now.Quills.Clear();
+            }
+            Check.That(Far(play, now) < off - 5, $"The wind draws ({off:0} to {Far(play, now):0} pixels).");
+            (double wx, double wy) = (play.Player.Body.X - now.Him.Body.X, play.Player.Body.Y - now.Him.Body.Y);
+            double least = off = Far(play, now);
+            play.Walk(wx / off, wy / off);
+            for (int k = 0; k < 24 && now.Act == DareAct.Whirls; k++)
             {
                 play.Step(GameSession.Tick);
-                if (now.Act != DareAct.Spent && Dare.SwingOf(now) == 0) play.Player.StandAt(now.Him.Body.X + now.WayX * along, now.Him.Body.Y + now.WayY * along);
+                now.Quills.Clear();
+                least = Math.Min(least, Far(play, now));
             }
-            Check.That(Hurt(play, before) > 0 == hurts > 0, $"Whoever is {where} is {(hurts > 0 ? "struck" : "not struck")} ({Hurt(play, before):0}).");
+            play.Walk(0, 0);
+            Check.That(Far(play, now) > off + 4 && least > off - 3, $"Whoever walks away gets away ({off:0} to {Far(play, now):0} pixels).");
+            Check.That(play.StepUntil(() => now.Act == DareAct.Reels, 5), "It lets go of him.");
+            Check.That(now.Quills.TrueForAll(static q => q.Act != QuillAct.Comes), "No feather of it comes home.");
+            begun = play.Session.Clock;
+            Check.That(play.Session.Dare.Foe(play.Player.Body.X, play.Player.Body.Y) != null, "He can be struck.");
+            Check.That(play.StepUntil(() => now.Act == DareAct.Hovers, 3) && play.Session.Clock - begun > 1.2, $"He is giddy for a good while ({play.Session.Clock - begun:0.0} s).");
         }
+
+        static double Far(Play play, DareState now) => Math.Sqrt((play.Player.Body.X - now.Him.Body.X) * (play.Player.Body.X - now.Him.Body.X) + (play.Player.Body.Y - now.Him.Body.Y) * (play.Player.Body.Y - now.Him.Body.Y));
+
+        // A place so far from him with nothing in the way, towards him and away from him.
+        static (double X, double Y) Roomy(Play play, DareState now, double at)
+        {
+            Body body = play.Player.Body;
+            for (int k = 0; k < 32; k++)
+            {
+                (double wx, double wy) = (Math.Cos(k * Math.PI / 16), Math.Sin(k * Math.PI / 16));
+                bool clear = true;
+                for (double far = Math.Min(at, 34); far <= 92 && clear; far += 4) clear = !body.Overlaps(play.World, now.Him.Body.X + wx * far, now.Him.Body.Y + wy * far) && play.Session.Tavern.InHall(now.Him.Body.X + wx * far, now.Him.Body.Y + wy * far, -4);
+                if (clear) return (now.Him.Body.X + wx * at, now.Him.Body.Y + wy * at);
+            }
+            throw new CheckFailedException("There is no way free from him in the hall.");
+        }
+    }
+
+    [Test]
+    public static void BetweenTheArmsOfTheWhirlwindThereIsRoom()
+    {
+        // From anywhere about him one can keep out of the way of all the feathers it flings: whoever goes a step to the side in time is not struck.
+        (Play play, DareState now) = About(4, 2);
+        Check.That(play.StepUntil(() => now.Act == DareAct.Whirls, 6), "He whirls.");
+        var quills = new List<(double At, double Turn)>();
+        double begun = play.Session.Clock;
+        int many = 0;
+        play.Player.StandAt(now.Him.Body.X + 200, now.Him.Body.Y);
+        while (now.Act == DareAct.Whirls)
+        {
+            play.Step(GameSession.Tick);
+            foreach (Quill q in now.Quills)
+                if (q.For <= 0.001 || q.For < GameSession.Tick * 1.5) quills.Add((play.Session.Clock - begun, Math.Atan2(q.WayY, q.WayX)));
+            many = Math.Max(many, now.Quills.Count);
+        }
+        Check.That(quills.Count > 24 && many < 40, $"There are many of them ({quills.Count}), and never too many at once ({many}).");
+        // Of any three that come after one another two leave a gap that is twice as broad as somebody, at the distance one fights at.
+        foreach ((double at, double turn) in quills)
+        {
+            double nearest = double.MaxValue;
+            foreach ((double other, double way) in quills)
+                if (other != at && Math.Abs(other - at) < 0.30) nearest = Math.Min(nearest, Math.Abs(Math.IEEERemainder(way - turn, Math.Tau)));
+            Check.That(nearest * 60 > 18, $"Two that follow each other are {nearest * 60:0} pixels apart where one stands.");
+        }
+    }
+
+    [Test]
+    public static void ArrowsAreBlownOutOfTheWhirlwind()
+    {
+        (Play play, DareState now) = About(3, 0);
+        play.Give(Items.WoodBow).Hold(Items.WoodBow);
+        Check.That(play.StepUntil(() => now.Act == DareAct.Whirls && now.For > 0.2, 6), "He whirls.");
+        double health = now.Him.Health;
+        for (int k = 0; k < 100 && now.Act == DareAct.Whirls; k++)
+        {
+            now.Quills.Clear();
+            play.Player.StandAt(now.Him.Body.X + 70, now.Him.Body.Y);
+            (play.Session.Input.AimX, play.Session.Input.AimY) = (now.Him.Body.X, now.Him.Body.Y - 20);
+            play.Use(true).Step(GameSession.Tick);
+        }
+        play.Use(false);
+        Check.Equal(health, now.Him.Health, "No arrow comes through to him.");
     }
 
     [Test]

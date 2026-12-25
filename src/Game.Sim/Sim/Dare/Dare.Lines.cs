@@ -5,7 +5,7 @@ namespace Game.Sim;
 public sealed partial class Dare
 {
     /// <summary>How far one raven of a line is from the next; how long they gather, and how fast they come; how much of the line is left open, to either side of its middle; what one does.</summary>
-    public const double LineApart = 12.5, LineGathers = 1.0, LinePace = 116, LineOpen = 22, LineHarm = 13, LinePush = 170, CallsFor = 0.85;
+    public const double LineApart = 12.5, LineGathers = 1.0, LinePace = 116, LineOpen = 22, LineHarm = 26, LinePush = 170, CallsFor = 0.85;
 
     /// <summary>How long after the first the second comes, from the other side, in his second form.</summary>
     public const double LineAgain = 1.5;

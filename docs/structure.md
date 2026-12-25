@@ -675,7 +675,7 @@ Shown by: `src/Game.Sim/Sim/Tavern/`, `src/Game.Sim/Content/Folks.cs`, `src/Game
 
 **A fight in parts** is a being that does one act at a time. What he does now and since when is a small state that is saved and hashed (`DareState`); what he does next is drawn from a row of tricks for each part (`Dare.Tricks.cs`), a file to each new kind of trick; what
 happened in a tick is told as moments (`DareMoment`), and from those the client makes its sounds, its sparks and what the house calls out. Every blow has its sign, as long before as its number says, and what is drawn on the floor and what hurts are worked out from the same numbers. A fighter in the tests plays
-it by what can be seen, so many hundredths of a second late, and that says how hard it is. Shown by: `src/Game.Sim/Sim/Dare/`, `src/Game.Client/Rendering/Scene.Dare.cs`, `tests/Support/DareFighter.cs`, decisions 0149 and 0152.
+it by what can be seen, so many hundredths of a second late, and that says how hard it is. Shown by: `src/Game.Sim/Sim/Dare/`, `src/Game.Client/Rendering/Scene.Dare.cs`, `tests/Support/DareFighter.cs`, decisions 0149, 0152 and 0153.
 
 **Words over somebody's head** are a mark that says so (`Mark.Words`). Once the frame's view is known they are moved into the window and out from under what the interface shows in its corner, never with a jump (`Scene.HoldWords`, `Layout.Corner`). Shown by: `src/Game.Client/Rendering/Scene.Words.cs`,
 `tests/Game/WordsTests.cs`.

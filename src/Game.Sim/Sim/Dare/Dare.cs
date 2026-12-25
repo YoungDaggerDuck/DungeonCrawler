@@ -103,7 +103,7 @@ public sealed partial class Dare(GameSession session)
                 else Do(st, DareAct.Folds);
             }
         }
-        (st.Him.Down, st.Him.Open, st.Him.Crowned) = (st.Act == DareAct.Dazed, st.Act == DareAct.Spent, st.Part >= Crowned);
+        (st.Him.Down, st.Him.Open, st.Him.Crowned) = (st.Act == DareAct.Dazed, st.Act is DareAct.Spent or DareAct.Reels, st.Part >= Crowned);
         switch (st.Act)
         {
             case DareAct.Stares: Stare(st, tavern); break;
@@ -124,8 +124,9 @@ public sealed partial class Dare(GameSession session)
             case DareAct.Mends: Mend(st, dt); break;
             case DareAct.Falters: Lie(st, dt); break;
             case DareAct.Crowns: Crown(st, dt); break;
-            case DareAct.Raises: Raise(st, dt); break;
-            case DareAct.Reaps: Reap(st, dt); break;
+            case DareAct.Winds: WindUp(st, dt); break;
+            case DareAct.Whirls: Whirl(st, dt); break;
+            case DareAct.Reels: Reel(st, dt); break;
             case DareAct.Dips: Dip(st, dt); break;
             case DareAct.Writes: Write(st); break;
             case DareAct.Sinks: Sink(st, dt); break;
@@ -157,7 +158,7 @@ public sealed partial class Dare(GameSession session)
         {
             DareMoment.Looks => Cues.CandlesTurn, DareMoment.Decides => Cues.ChairScrapes, DareMoment.LetsBe => Cues.CandlesTurnBack, DareMoment.Rises => Cues.WingsOpen, DareMoment.Sweeps => Cues.WingsSweep, DareMoment.Looses => Cues.FeathersFly, DareMoment.Stands => Cues.FeatherStands,
             DareMoment.Calls => Cues.FeathersCalled, DareMoment.Beats => Cues.WingsBeat, DareMoment.Bursts => Cues.RavensBurst, DareMoment.Caws => Cues.RavenCaws, DareMoment.Scatters => Cues.RavenScatters, DareMoment.Found => Cues.RavenFound, DareMoment.Drops => Cues.StrangerDrops,
-            DareMoment.Falters => Cues.StrangerFalters, DareMoment.Darkens => Cues.CandlesOut, DareMoment.Crowned => Cues.KingRises, DareMoment.Raises => Cues.QuillRaised, DareMoment.Reaps => Cues.QuillReaps, DareMoment.Writes => Cues.InkWritten, DareMoment.Burns => Cues.InkBurns,
+            DareMoment.Falters => Cues.StrangerFalters, DareMoment.Darkens => Cues.CandlesOut, DareMoment.Crowned => Cues.KingRises, DareMoment.Winds => Cues.WindRises, DareMoment.Whirls => Cues.KingWhirls, DareMoment.Reels => Cues.KingReels, DareMoment.Writes => Cues.InkWritten, DareMoment.Burns => Cues.InkBurns,
             DareMoment.Sinks => Cues.ShadowSinks, DareMoment.Boils => Cues.ShadowBoils, DareMoment.Erupts => Cues.ShadowBursts, DareMoment.Abreast => Cues.RavensAbreast, DareMoment.Rushes => Cues.RavensRush, DareMoment.Soars => Cues.WingsSoar, DareMoment.Showers => Cues.FeathersAbove,
             DareMoment.Rains => Cues.FeathersRain, DareMoment.Plunges => Cues.KingFalls, DareMoment.Crashes => Cues.KingCrashes, DareMoment.Splits => Cues.HeIsThree, DareMoment.Wakes => Cues.WingsShake, DareMoment.Yields => Cues.StrangerYields, DareMoment.Won or DareMoment.Lost => Cues.StrangerSits, DareMoment.Throws => Cues.MugThrown, DareMoment.Lands => Cues.CupSet, DareMoment.Drinks => Cues.Drinks, _ => "",
         };
@@ -277,7 +278,7 @@ public sealed partial class Dare(GameSession session)
 
     /// <summary>True while he himself can be struck.</summary>
     static bool InReach(DareState st) => st.Act is DareAct.Hovers or DareAct.Draws or DareAct.Sweeps or DareAct.Spent or DareAct.Aims or DareAct.Looses or DareAct.Waits or DareAct.Gathers or DareAct.Beats or DareAct.Dazed
-        or DareAct.Raises or DareAct.Reaps or DareAct.Dips or DareAct.Writes or DareAct.Erupts or DareAct.Calls;
+        or DareAct.Winds or DareAct.Reels or DareAct.Dips or DareAct.Writes or DareAct.Erupts or DareAct.Calls;
 
     /// <summary>Everything of the fight that can be struck now: he, or his ravens.</summary>
     internal void Stand(Action<Being> put)
@@ -394,7 +395,7 @@ public sealed partial class Dare(GameSession session)
         }
         foreach (Quill q in st.Quills)
         {
-            h = Hashing.Mix(h, ((ulong)q.Act << 1) | (q.Landed ? 1u : 0));
+            h = Hashing.Mix(h, ((ulong)q.Act << 2) | (q.Flung ? 2u : 0) | (q.Landed ? 1u : 0));
             foreach (double v in (ReadOnlySpan<double>)[q.For, q.X, q.Y, q.WayX, q.WayY, q.Left]) h = Hashing.Mix(h, v);
         }
         h = Hashing.Mix(h, ((ulong)(uint)(st.Shower + 1) << 1) | (st.Storm ? 1u : 0));

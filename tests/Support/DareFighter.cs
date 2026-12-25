@@ -9,7 +9,7 @@ using Game.Worlds;
 
 namespace Tests;
 
-public sealed class DareFighter(GameSession s, double notices = 0.25, bool shoots = false)
+public sealed class DareFighter(GameSession s, double notices = 0.25, bool shoots = false, double keeps = 46)
 {
     /// <summary>What it wants of this tick: a push either way, a place to aim at, and whether to use what it holds.</summary>
     public record struct Wish(double X, double Y, double AimX, double AimY, bool Use);
@@ -46,10 +46,10 @@ public sealed class DareFighter(GameSession s, double notices = 0.25, bool shoot
         Being? foe = st.Act == DareAct.Flocks ? null : st.Him;
         (double tx, double ty) = st.Act == DareAct.Flocks ? eyes is var (ex, ey) ? (ex, ey) : (s.Tavern.State!.X * 16 + 500, s.Tavern.State.Y * 16 + 236) : (st.Him.Body.X, st.Him.Body.Y);
         // While he is in the floor or under the roof there is nothing to go for; one keeps to the middle of the hall, and moves.
-        bool gone = st.Act is DareAct.Sinks or DareAct.Creeps or DareAct.Boils or DareAct.Soars or DareAct.Rains or DareAct.Plunges or DareAct.Splits or DareAct.Falters or DareAct.Crowns;
+        bool gone = st.Act is DareAct.Whirls or DareAct.Sinks or DareAct.Creeps or DareAct.Boils or DareAct.Soars or DareAct.Rains or DareAct.Plunges or DareAct.Splits or DareAct.Falters or DareAct.Crowns;
         if (gone) (tx, ty) = (s.Tavern.State!.X * 16 + 500, s.Tavern.State.Y * 16 + 236);
-        bool open = st.Act is DareAct.Dazed or DareAct.Spent or DareAct.Erupts || st.Act is DareAct.Waits or DareAct.Looses && st.Quills.TrueForAll(static q => q.Act != QuillAct.Comes && q.For < 0.9);
-        double wants = gone ? 24 : shoots ? 74 : st.Act == DareAct.Flocks ? 20 : open ? 22 : 46;
+        bool open = st.Act is DareAct.Dazed or DareAct.Spent or DareAct.Reels or DareAct.Erupts || st.Act is DareAct.Waits or DareAct.Looses && st.Quills.TrueForAll(static q => q.Act != QuillAct.Comes && q.For < 0.9);
+        double wants = gone ? 24 : shoots ? 74 : st.Act == DareAct.Flocks ? 20 : open ? 22 : keeps;
         double gap = Gap(st);
 
         // The best of sixteen ways, and of standing still.
@@ -142,12 +142,8 @@ public sealed class DareFighter(GameSession s, double notices = 0.25, bool shoot
         }
         foreach (Raven r in st.Ravens)
             if (r.Act == RavenAct.Turns && r.For > notices || r.Act == RavenAct.Dives) Near(Off(x, y, r.Body.X, r.Body.Y, r.Body.X + r.WayX * 120, r.Body.Y + r.WayY * 120), 17, 4);
-        // Before him while the quill is up, and as it goes round.
-        if (st.Act == DareAct.Raises && st.For >= notices || st.Act == DareAct.Reaps)
-        {
-            double dx = x - him.X, dy = y - him.Y, far = Math.Max(1, Math.Sqrt(dx * dx + dy * dy)), front = (dx * st.WayX + dy * st.WayY) / far;
-            if (front > Dare.ReapRound - 0.25) Near(far, Dare.ReapReach + 12, 8);
-        }
+        // Away from him while he winds himself up, and as he whirls.
+        if (st.Act == DareAct.Winds && st.For >= notices + 0.25 || st.Act == DareAct.Whirls) Near(Far(x, y, him.X, him.Y), Dare.WhirlReach + 38, 7);
         // Where he will write, and what is written.
         if (st.Act == DareAct.Dips && st.For >= notices && !Dare.Plans(st)) Near(Off(x, y, him.X, him.Y, st.ToX, st.ToY), 24, 5);
         if (Dare.Plans(st))

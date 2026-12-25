@@ -12,4 +12,7 @@ public sealed class Quill
 
     /// <summary>Whether it has met somebody on this way.</summary>
     public bool Landed;
+
+    /// <summary>One that has been flung out of the whirlwind (Dare.Whirl.cs): it does not stand in the floor, and does not come home.</summary>
+    public bool Flung;
 }

@@ -223,6 +223,8 @@ public static class TavernSavingTests
                 // Two fighters would remember different things: one that is made anew at each step remembers nothing.
                 for (int k = 0; k < 60 * 200 && !until() && S().Dare.State != null; k++)
                 {
+                    // This is about what is kept, and not about how hard he is: they are given what health it takes.
+                    if (S().Player.Health < 50) S().Player.Mend(40);
                     DareFighter.Wish wish = new DareFighter(S(), 0.1).Next();
                     (S().Input.MoveX, S().Input.MoveY, S().Input.AimX, S().Input.AimY, S().Input.UseHeld) = (wish.X, wish.Y, wish.AimX, wish.AimY, wish.Use);
                     S().Player.SafeFor = 1;
@@ -252,6 +254,8 @@ public static class TavernSavingTests
             SaveAndPlayOn("he is in the floor", S().Dare.State is { Act: DareAct.Creeps });
             Fights(() => S().Dare.State is { Act: DareAct.Crowns, For: > 1.4 });
             SaveAndPlayOn("the candles go out", S().Dare.State is { Act: DareAct.Crowns });
+            Fights(() => S().Dare.State is { Act: DareAct.Whirls, For: > 1.2 });
+            SaveAndPlayOn("he is a whirlwind", S().Dare.State is { Act: DareAct.Whirls } && S().Dare.State!.Quills.Exists(static q => q.Flung));
             Fights(() => S().Dare.State!.Strokes.Exists(static k => k.For > Dare.WritesFor + Dare.InkDries + 0.2));
             SaveAndPlayOn("what he has written burns", S().Dare.State!.Strokes.Count > 0);
             Fights(() => S().Dare.State is { Storm: true, Shower: >= 0, ShowerFor: > 0.4 });

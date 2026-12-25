@@ -6,7 +6,7 @@ namespace Game.Sim;
 public sealed partial class Dare
 {
     /// <summary>How long he sinks, and glides at the most; how fast; how near it must be, and for how long, to stop; how long it boils; how far it is felt when he bursts out, what that does, and how long he is spent after it.</summary>
-    public const double SinksFor = 0.50, CreepPace = 71, CreepNear = 13, CreepHolds = 0.14, BoilsFor = 0.48, BurstReach = 27, BurstHarm = 17, BurstPush = 280, BurstsFor = 0.30, BurstSpent = 0.85;
+    public const double SinksFor = 0.50, CreepPace = 71, CreepNear = 13, CreepHolds = 0.14, BoilsFor = 0.48, BurstReach = 27, BurstHarm = 34, BurstPush = 280, BurstsFor = 0.30, BurstSpent = 0.85;
     static readonly double[] creepsFor = [2.0, 2.0, 2.2, 2.6, 2.9];
 
     void Sink(DareState st, double dt)

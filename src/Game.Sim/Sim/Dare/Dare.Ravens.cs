@@ -17,7 +17,7 @@ public sealed partial class Dare
 
     /// <summary>How long from one dive to the next, by how many times he has come apart; how long one looks before it dives, how fast it comes and for how long; and what it does.</summary>
     static readonly double[] divesEvery = [1.25, 0.95];
-    public const double TurnsFor = 0.55, DivePace = 265, DivesFor = 0.72, DiveReach = 6, DiveHarm = 9, DivePush = 130;
+    public const double TurnsFor = 0.55, DivePace = 265, DivesFor = 0.72, DiveReach = 6, DiveHarm = 18, DivePush = 130;
 
     /// <summary>How near something must come to strike a raven, and the one with his eyes; and for how long none of them can be struck as they burst out of him.</summary>
     public const double RavenHurt = 10, EyesHurt = 13, SafeAtFirst = 1.3;

@@ -1,7 +1,7 @@
 // The Stranger's second form (Dare.cs is the hub; decision 0152; the owner, 25 December 2026: "Really good boss fight! Keep all existing - add a second harder phase and more different attacks here! He should be quite a bit more difficult!!"). Three parts of him are gone,
-// and he goes down on the floor. The house breathes out. Then the candles go out, one after the other, every feather in the hall comes back to him, and he gets up again: half as large again, four wings, a crown, and in his hand the quill he writes with.
+// and he goes down on the floor. The house breathes out. Then the candles go out, one after the other, every feather in the hall comes back to him, and he gets up again: half as large again, with four wings and a crown.
 //
-// He holds two parts more. What he does in them is in Dare.Pen.cs (he strikes with the quill, and writes), Dare.Shadow.cs (he sinks into the floor), Dare.Lines.cs (his ravens abreast), Dare.Sky.cs (he goes up, and it rains feathers) and Dare.Three.cs (he is three).
+// He holds two parts more. What he does in them is in Dare.Whirl.cs (he is a whirlwind), Dare.Ink.cs (he writes, and it burns), Dare.Shadow.cs (he sinks into the floor), Dare.Lines.cs (his ravens abreast), Dare.Sky.cs (he goes up, and it rains feathers) and Dare.Three.cs (he is three).
 
 using Game.Content;
 

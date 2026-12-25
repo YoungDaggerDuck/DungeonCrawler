@@ -62,10 +62,10 @@ public sealed class StrangerPictures
         return shines[of] = shine;
     }
 
-    // In his second form his skull and his quill are pale in any dark: one sees where he looks, and what he is about.
+    // In his second form his skull is pale in any dark: one sees where he looks.
     static bool Pale(Rgba tone) => tone.A != 0 && tone.R >= 198 && tone.G - tone.R < 12;
 
-    /// <summary>What is seen of him in the dark in his second form: his eyes, those in his feathers, and as by the moon his skull and his quill.</summary>
+    /// <summary>What is seen of him in the dark in his second form: his eyes, those in his feathers, and as by the moon his skull.</summary>
     public PixelCanvas KingShine(PixelCanvas of)
     {
         if (shines.TryGetValue(of, out PixelCanvas? shine)) return shine;
@@ -79,6 +79,19 @@ public sealed class StrangerPictures
             }
         return shines[of] = shine;
     }
+
+    /// <summary>One of his pictures as in a mirror: so he goes round the other way (Scene.Dare.Whirl.cs).</summary>
+    public FolkPictures.Look Mirrored(FolkPictures.Look of)
+    {
+        if (!mirrored.TryGetValue(of.Colour, out PixelCanvas? other))
+        {
+            mirrored[of.Colour] = other = new PixelCanvas(of.Colour.Width, of.Colour.Height);
+            for (int y = 0; y < other.Height; y++)
+                for (int x = 0; x < other.Width; x++) other.SetPixel(other.Width - 1 - x, y, of.Colour.GetPixel(x, y));
+        }
+        return new FolkPictures.Look(other, other.Width - 1 - of.OriginX, of.OriginY);
+    }
+    readonly Dictionary<PixelCanvas, PixelCanvas> mirrored = [];
 
     /// <summary>One of his pictures as if he were hardly there: every other pixel of it.</summary>
     public PixelCanvas Ghost(PixelCanvas of)

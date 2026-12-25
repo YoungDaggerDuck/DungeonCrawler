@@ -1,4 +1,4 @@
-// The sounds of the Stranger's second form (SoundLibrary.cs is the hub; decision 0152): he goes down, the candles go out, he gets up as what he is; his quill, the ink and its fire; the shadow in the floor; his ravens abreast; the sky; and the three of him. They are of the same stuff as
+// The sounds of the Stranger's second form (SoundLibrary.cs is the hub; decision 0152): he goes down, the candles go out, he gets up as what he is; the whirlwind, the ink and its fire; the shadow in the floor; his ravens abreast; the sky; and the three of him. They are of the same stuff as
 // those of his first (SoundLibrary.Dare.cs): wings, feathers, a bell of glass; and under them something large and low.
 
 using Engine;
@@ -15,9 +15,10 @@ public static partial class SoundLibrary
         new(Cues.StrangerFalters, 1, StrangerFalters, Most: 1, What: "he goes down on his knees: cloth, boards, a breath let go, and nothing"),
         new(Cues.CandlesOut, 1, CandlesOut, Most: 1, What: "every candle in the hall going out, one after another, and under it something that gets up"),
         new(Cues.KingRises, 1, KingRises, Most: 1, What: "four wings opening at once, a chord like a church organ out of tune, and all his ravens"),
-        new(Cues.QuillRaised, 2, QuillRaised, Stray: 0.4, Most: 1, What: "a great feather going up through the air, and a nib that rings"),
-        new(Cues.QuillReaps, 3, QuillReaps, Stray: 0.7, Most: 2, What: "the feather going round like a scythe"),
-        new(Cues.InkWritten, 3, InkWritten, Stray: 0.6, Most: 2, What: "a nib as long as an arm scratching a name across a floor of boards"),
+        new(Cues.WindRises, 2, WindRises, Stray: 0.3, Most: 1, What: "four wings folded about somebody who begins to turn, each time round sooner"),
+        new(Cues.KingWhirls, 3, KingWhirls, Stray: 0.4, Most: 2, What: "a whirlwind of feathers with mugs in it"),
+        new(Cues.KingReels, 2, KingReels, Stray: 0.4, Most: 1, What: "it lets go of him: feathers, somebody giddy, and every mug and plate on the floor"),
+        new(Cues.InkWritten, 3, InkWritten, Stray: 0.6, Most: 2, What: "the tip of a wing scratching a name across a floor of boards"),
         new(Cues.InkBurns, 2, InkBurns, Stray: 0.5, Most: 2, What: "ink taking fire from one end to the other: a cold rush, and crackling"),
         new(Cues.ShadowSinks, 2, ShadowSinks, Stray: 0.4, Most: 1, What: "somebody going into the floor as into water"),
         new(Cues.ShadowBoils, 2, ShadowBoils, Stray: 0.5, Most: 1, What: "a pool of shadow that begins to boil"),
@@ -98,29 +99,56 @@ public static partial class SoundLibrary
         return t.Peak(-6);
     }
 
-    static Tape QuillRaised(Mulberry32 h)
+    static Tape WindRises(Mulberry32 h)
     {
-        var t = new Tape(0.9);
-        Swish(t, 0, 0.4, 300, 1700, 0.6, h);
-        Whirr(t, 0.05, 0.4, 700, 1500 * h.Between(0.9, 1.1), 0.5, h);
-        Knock(t, 0.22, 1460 * h.Between(0.96, 1.04), 0.3, 0.32, (1, 1, 1), (2.76, 0.5, 0.6), (5.4, 0.2, 0.4));
-        return t.Peak(-14);
+        var t = new Tape(1.2);
+        // Round, and round again, each time sooner.
+        double at = 0;
+        for (int k = 0; k < 9; k++)
+        {
+            Swish(t, at, 0.17, 240 + 40 * k, 800 + 170 * k, 0.3 + 0.07 * k, h);
+            at += 0.20 * Math.Pow(0.84, k);
+        }
+        Swish(t, 0, 1.1, 170, 1500, 0.5, h);
+        Deep(t, 0, 1.1, 44, 78, 0.35);
+        return t.Peak(-12);
     }
 
-    static Tape QuillReaps(Mulberry32 h)
+    static Tape KingWhirls(Mulberry32 h)
     {
-        var t = new Tape(0.8);
-        Swish(t, 0, 0.1, 400, 2600, 1, h);
-        Swish(t, 0.07, 0.3, 2400, 200, 0.9, h);
-        Whirr(t, 0, 0.26, 1500, 600, 0.6, h);
-        Burst(t, 0.04, 0.12, 100, 800, 0.6, h);
-        return t.Peak(-8);
+        var t = new Tape(1.2);
+        // His wings go by, one pair and the other; and somewhere in it two mugs meet.
+        for (int k = 0; k < 6; k++)
+        {
+            double at = 0.155 * k * h.Between(0.96, 1.04), near = k % 2 == 0 ? 1 : 0.7;
+            Swish(t, at, 0.13, 380, 2200, 0.75 * near, h);
+            Swish(t, at + 0.09, 0.16, 2200, 380, 0.55 * near, h);
+            Whirr(t, at, 0.22, 1200, 2300 * h.Between(0.9, 1.1), 0.25 * near, h);
+        }
+        for (int k = 0; k < 2; k++) Knock(t, h.Between(0.1, 0.9), 1900 * h.Between(0.8, 1.3), 0.05, 0.16, (1, 1, 1), (2.7, 0.5, 0.6), (4.9, 0.25, 0.4));
+        Deep(t, 0, 1.15, 72, 66, 0.35);
+        return t.Peak(-10);
+    }
+
+    static Tape KingReels(Mulberry32 h)
+    {
+        var t = new Tape(1.9);
+        Swish(t, 0, 0.55, 2000, 220, 0.8, h);
+        for (int k = 0; k < 4; k++) Whirr(t, 0.05 * k, 0.4, 2300, 900 * h.Between(0.8, 1.2), 0.25, h);
+        // The hall goes on going round for him; and everything comes down.
+        Slide(t, 0.06, 0.42, 400, 180, 0.34);
+        Slide(t, 0.50, 0.30, 300, 210, 0.24);
+        Slide(t, 0.84, 0.30, 260, 170, 0.18);
+        Knock(t, 0.50, 96, 0.07, 0.6, Wooden);
+        for (int k = 0; k < 12; k++) Knock(t, 0.50 + 0.045 * k * h.Between(0.6, 1.4), 1700 * h.Between(0.6, 1.7), 0.035, 0.30 - 0.02 * k, (1, 1, 1), (2.7, 0.5, 0.6), (4.9, 0.25, 0.4));
+        Burst(t, 0.51, 0.05, 900, 7000, 0.4, h);
+        return t.Peak(-9);
     }
 
     static Tape InkWritten(Mulberry32 h)
     {
         var t = new Tape(0.9);
-        // A nib: it catches and goes, catches and goes, over one board after another.
+        // It catches and goes, catches and goes, over one board after another.
         for (int k = 0; k < 34; k++)
         {
             double u = k / 34.0;

@@ -91,8 +91,8 @@ public static class DareFilmTests
             ("23-he-yields", static f => f.Act == DareAct.Yields && f.For > 0.8), ("24-home", static f => f.Act == DareAct.Leaves && f.For > 0.5),
             ("31-ravens-abreast", static f => f.Ravens.Exists(static r => r.Act == RavenAct.Abreast && r.For > 0.6)), ("32-and-they-come", static f => f.Ravens.Exists(static r => r.Act == RavenAct.Rushes && r.For > 0.7)), ("33-into-the-floor", static f => f.Act == DareAct.Creeps && f.For > 0.5),
             ("34-it-boils", static f => f.Act == DareAct.Boils && f.For > 0.3), ("35-out-of-it", static f => f.Act == DareAct.Erupts && f.For > 0.12), ("40-it-looks-like-the-end", static f => f.Act == DareAct.Falters && f.For > 1.2), ("41-the-candles-go-out", static f => f.Act == DareAct.Crowns && f.For > 1.7),
-            ("42-what-he-is", static f => f.Act == DareAct.Crowns && f.For > Dare.CrownedAt + 0.14), ("43-in-the-air", static f => f.Act == DareAct.Hovers && f.Part == 3 && f.For > 0.3), ("44-the-quill-goes-up", static f => f.Act == DareAct.Raises && f.For > 0.45), ("45-and-round", static f => f.Act == DareAct.Reaps && f.For > 0.09),
-            ("46-its-nib-to-the-floor", static f => Dare.Plans(f)), ("47-he-writes", static f => f.Act == DareAct.Writes && f.For > 0.34), ("48-it-burns", static f => f.Strokes.Exists(static k => k.For > Dare.WritesFor + Dare.InkDries + 0.55)), ("50-he-goes-up", static f => f.Act == DareAct.Soars && f.For > 0.3),
+            ("42-what-he-is", static f => f.Act == DareAct.Crowns && f.For > Dare.CrownedAt + 0.14), ("43-in-the-air", static f => f.Act == DareAct.Hovers && f.Part == 3 && f.For > 0.3), ("44-he-winds-himself-up", static f => f.Act == DareAct.Winds && f.For > 0.55), ("45-a-whirlwind", static f => f.Act == DareAct.Whirls && f.For > 1.3), ("49-giddy", static f => f.Act == DareAct.Reels && f.For > 0.35),
+            ("46-a-wing-to-the-floor", static f => Dare.Plans(f)), ("47-he-writes", static f => f.Act == DareAct.Writes && f.For > 0.34), ("48-it-burns", static f => f.Strokes.Exists(static k => k.For > Dare.WritesFor + Dare.InkDries + 0.55)), ("50-he-goes-up", static f => f.Act == DareAct.Soars && f.For > 0.3),
             ("51-feathers-above", static f => f.Shower >= 0 && f.ShowerFor > 0.55), ("52-nearly-down", static f => f.Shower >= 0 && f.ShowerFor > 0.88), ("53-his-shadow", static f => f.Act == DareAct.Plunges && f.For > 0.75), ("54-out-of-breath", static f => f.Act == DareAct.Dazed && f.Part == 4 && f.For > 0.3),
             ("55-three-of-him", static f => f.Act == DareAct.Splits && f.For > 0.55), ("56-one-after-the-other", static f => f.Act == DareAct.Splits && f.For > Dare.ThriceWaits + 0.12), ("57-the-last-part", static f => f.Part == 4 && f.Act == DareAct.Hovers && f.For > 0.3),
         };
@@ -164,7 +164,7 @@ public static class DareFilmTests
         // What is new in his first form, a moment of each; and then all of his second, from the last blow of the first on.
         bool abreast = false, floor = false, rolls = false;
         var seen = new HashSet<DareAct>();
-        DareAct[] all = [DareAct.Reaps, DareAct.Writes, DareAct.Erupts, DareAct.Calls], last = [DareAct.Splits, DareAct.Writes, DareAct.Reaps, DareAct.Rains];
+        DareAct[] all = [DareAct.Reels, DareAct.Writes, DareAct.Erupts, DareAct.Calls], last = [DareAct.Splits, DareAct.Writes, DareAct.Reels, DareAct.Rains];
         while (dare.State is { } now && h.Session.Clock - begun < 400)
         {
             if (now.Part >= Dare.Crowned) seen.Add(now.Act);
@@ -197,6 +197,56 @@ public static class DareFilmTests
             film.Cut();
             return true;
         }
+    }
+
+    [GpuTest]
+    public static void HisCloakAsItIsWorn(Renderer2D renderer)
+    {
+        using var film = new Film(renderer, NewGame.Start(1), pointer: false, ["tavern", "cloak"]) { Step = Film.Watched ? 2 : 60 };
+        film.Cut();
+        Hands h = film.Hands;
+        TavernState st = TavernViewTests.Come(h);
+        h.PointAtScreen(1180, 90).For(2);
+        for (int k = 0; k < Bag.GearSlots; k++)
+            if (Bag.GearWear[k] == Wear.Trinket)
+            {
+                h.Player.Bag.Put(Bag.FirstGear + k, new ItemStack(Items.RavenCloak, 1));
+                break;
+            }
+        Check.That(h.Player.Bag.Ravens, "They have it on.");
+
+        void At(double hour, double x, double y, string scene)
+        {
+            film.Cut();
+            TavernViewTests.Turn(h.Session, hour);
+            h.Player.StandAt((st.X + x) * TS, (st.Y + y) * TS);
+            st.People.Clear();
+            h.For(Film.Watched ? 20 : 4);
+            film.Scene(scene);
+        }
+
+        // From every side, standing and walking; early in the hall, while it is empty, and by day by the stalls.
+        void Turns(double pace)
+        {
+            foreach ((Keys key, double walks) in ((Keys, double)[])[(Keys.S, 0.55), (Keys.D, 0.8), (Keys.W, 0.55), (Keys.A, 0.8), (Keys.S, 0.3)])
+            {
+                h.Down(key).For(walks * pace);
+                h.Up(key).For(0.75);
+            }
+        }
+        At(6.6, 31.8, 15.6, "01-in-the-hall");
+        Turns(1);
+        At(12.6, 35.6, 38.2, "02-by-the-stalls");
+        Turns(1.3);
+        double glow = h.Player.Glow;
+        foreach (Keys key in (Keys[])[Keys.D, Keys.S, Keys.A, Keys.W])
+        {
+            h.Tap(key).For(0.06).Down(key).For(0.32);
+            h.Up(key).For(0.8);
+        }
+        Check.That(h.Player.Glow < glow, "And they were ravens.");
+        h.For(1);
+        film.Cut();
     }
 
     [GpuTest]
