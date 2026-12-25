@@ -87,3 +87,12 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 - [x] Sent at 10:20: a film from the game (the whirlwind twice, the bonfire, the mole, the cloak with its dash) and before beside now. Asked: is he too hard now (armour decides it), and which court.
 - [x] Seen in that film: two bubbles moved in from the window's top lay over each other. They stand one under the other now.
 - [x] Looked into: the pictures of his whirlwind do not make the atlas start over (two pages of four at the most, all through the fight).
+
+## The owner, 25 December 10:25 and 10:29, on the bonfire, the mole and the cloak
+
+"The new cloak goes a little too high up on the ears! think maybe the before was better (just the green scarf or whatever it is I don't link showing on top of the cloak! As for the bonfire, the old one was better too! As for the mole, this is fine". And of a working picture: "Yeah this is good - we dont show bedroom or backpack when cloak is worn! Same with scarf actually please (red thing I assume?)"
+
+- [x] The old cloak, worn and in the bag; under it neither pack, bedroll nor scarf (0154)
+- [x] The old bonfire. Beside it he was shown one whose two flames are grown together ("2"): not in the game unless he says so
+- [x] The mole stays
+- [x] Sent at 10:44: a picture and a film of 21 seconds

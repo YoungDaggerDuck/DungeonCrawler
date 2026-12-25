@@ -780,6 +780,7 @@ files that show them. A new pattern is written into it in the same pull request.
   tones and exported by `export_items.py` into `ItemArt.g.cs` (decision 0115), the tavern's in `export_wares.py`; what is worn has three materials and one thing to look at (decision 0136).
   - **The figure is a sculpture** (`tools/mockups/explorer.py`, one of the little folk), written out by `export_figure.py` into `FigureDrawings.g.cs` in four parts, legs, body, head and what
     hangs over the back, each in everything there is to wear and in every `FigurePose`, every pixel with how near us it lies. `FigureParts` lays them together, the nearest seen, for a `FigureLook`;
+    each body is there once more as it is under a cloak, with neither pack nor scarf (0154: the owner's words);
     `ArtLibrary.Figure` keeps each picture. A new thing to wear is a name in `HEADS`, `BODIES`, `LEGS` or `BACKS` and its number in `FigureLook.Wearing`. `WornTests` saves every piece from every side
     (`build/shots/worn.png`), `FigureTests` the whole figure (`build/shots/figure/sheet.png`) and a film.
 - **The little folk** (decision 0142: the people of the tavern, `tools/mockups/little_folk.py`, `sculpt.py`; `FolkAct`, `FolkPictures`) are sculpted from rounds and cut to pixels, so any pose from any side is the same person. **The owner has

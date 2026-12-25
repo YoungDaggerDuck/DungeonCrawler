@@ -21,44 +21,16 @@ CAPS = ramp("17505c 1f7d80 35aca0 62d6bc 9cf0d4 d2fcec ffffff"); STOCK = ramp("3
 
 DRESS = dict(face=SKIN, skin=SKIN, hair=CHESTNUT, coat=PETROL, fur=CREAM, scarf=RED, mitts=RED, legs=LEATHER, boot=BOOT, brass=BRASS, glass=GLASS, pack=WOOD, roll=MOSS,
              straw=STRAW, ribbon=PLUMS, petal=ramp("b0566e dc8096 f4aeb4 fdd2d0 ffeae2 fff8f2 ffffff"), robe=PINK, collar=CREAM, obi=PLUMS, shawl=ramp("9c6a80 c090a0 e2b8bc f6dcd6 fdf0e6 fffaf2 ffffff"), stock=STOCK,
-             leaf=LEAF, sprig=ramp("245238 35783c 58a545 8fce50 c2ea6a e8fa9c fcffd4"), hide=EARTH, wool=MUSTARD, gloves=LEATHER, caps=CAPS, stem=STEM, gloom=ramp("2a2544 312b50 3a335f 473f74 5c5290 7e72b4 b2a6da"), feather=ramp("272745 2c2e50 353a63 434f82 5b74b0 86a8dc c4dcf4"), bone=ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"))
+             leaf=LEAF, sprig=ramp("245238 35783c 58a545 8fce50 c2ea6a e8fa9c fcffd4"), hide=EARTH, wool=MUSTARD, gloves=LEATHER, caps=CAPS, stem=STEM, gloom=ramp("33304e 3a345c 433b6c 4e467e 5d5494 7c74ae a49ecb"), feather=ramp("30365a 384066 44547c 54688e 6484a2 8caabe c8dade"), bone=ramp("544a62 7a7086 a39aa8 c6bebf dfd9ca f1ecda fbf7ea"))
 
 
 # What is too small to be sculpted is set by hand, a pixel at a time, as eyes are: a cherry blossom and a smaller one, from their middle.
-TONES = dict(w="#fffaf4", p="#ffd6d8", d="#cf5a7c", y="#ffd45c", g="#f2c04a", o="#b8762c", c="#8fe6ee", e="#f4fbff", i="#7fb0ff"); BROOCH = (".gg", "gcg", "og."); BLOOM = (".ww.w.", "wwpwww", "wwyypw", ".pyyww", "wwwpwp", ".w.wp."); BUD = (".w.", "wyw", ".p.")
+TONES = dict(w="#fffaf4", p="#ffd6d8", d="#cf5a7c", y="#ffd45c"); BLOOM = (".ww.w.", "wwpwww", "wwyypw", ".pyyww", "wwwpwp", ".w.wp."); BUD = (".w.", "wyw", ".p.")
 
 
 def stamp(o, at, rows, near=1.6):
     """Sets a small picture where a place of the world is seen, if nothing is before it."""
     for j, row in enumerate(rows): [o.marks.append(("at", np.asarray(at) + np.array([i - len(row) // 2, near, near * DEEP - (j - len(rows) // 2)]), None, None, TONES[c], None, None)) for i, c in enumerate(row) if c != "."]
-
-
-def ravens(o, way):
-    """
-    The Stranger's cloak: long, of a raven's own feathers, black that is blue where the light falls on it. It hangs from the shoulders over all that is on their back and ends in points at the floor, like a tail; over it, from the neck and round over both shoulders, lies a mantle of great ones; and about the neck stands a collar. Before it is open: what they wear is seen in it. A brooch of gold holds it, with a cold stone.
-    """
-    s, b = o.s, o.body; s.part = "back"; lifts = 2.4 if o.pose.sit else 0.0; blows = 1.0 if o.pose.step is not None else 0.0
-    at = lambda a, r, z, y0=-1.8, deep=1.0: (r * math.sin(math.radians(a)), y0 - deep * r * math.cos(math.radians(a)), z)                       # a: from straight behind them, round to their left hand
-    vane = lambda root, end, light: lambda p, n, a: np.where(a > end, light, np.where(a > end - 0.2, 0.35 * light, np.where(a < root, -0.9, 0.0)))    # each dark at its root, and light along its end
-    # what they are sewn on, over the pack and the roll
-    s.group(b, 1.6); s.turned((0, -1.8, 0), [(3.4 + lifts, 10.9), (8.0 + lifts, 10.2), (12.0, 9.2), (15.0, 7.8), (18.6, 5.2)], "feather", deep=0.98, tone=-2.2).egg((0, -6.4, 12.4), (8.4, 5.6, 7.6), "feather", tone=-2.2).egg((0, -6.4, 16.8), (9.0, 4.0, 3.8), "feather", tone=-2.2).egg((0, 9.4, 8.0), (13.5, 11.0, 16.0), "feather", op=CUT, k=0.4)
-    # the long ones, down to the floor, their ends apart
-    s.group(b, 0.15)
-    for k in sorted(range(7), key=lambda k: -abs(k - 3)):
-        v = (k - 3) / 3; a = 86 * v; sw = o.wave(0.12 * k, 1.6); long = 2.0 * abs(v) + (2.2 if k % 2 else 0.0)
-        p0, p1, p2 = at(a, 9.6, 12.0), at(a, 11.4 + blows, 5.4 + 0.6 * lifts), at(a + 5 * v, 13.2 + 2.0 * blows, -2.4 + long + lifts + 0.6 * blows); s.bent((*p0, 2.6), (p1[0] + 0.5 * sw, p1[1], p1[2], 2.9), (p2[0] + sw, p2[1], p2[2], 0.3), "feather", tone=-1.5 + (0.5 if k % 2 else 0.0), tex=vane(0.42, 0.80, 2.7))
-    # the mantle: behind, and round over the shoulders
-    s.group(b, 0.15)
-    for k in (0, 4, 1, 3, 2):
-        v = (k - 2) / 2; a = 62 * v; sw = o.wave(0.1 * k + 0.3, 0.5); p0, p1, p2 = at(a, 6.4, 19.0), at(a, 11.0, 15.4), at(a + 4 * v, 14.0, 7.6 + 1.2 * abs(v) + (1.4 if k % 2 else 0.0)); s.bent((*p0, 2.4), (*p1, 3.1), (p2[0] + sw, p2[1], p2[2], 0.4), "feather", tone=-1.1 + (0.4 if k % 2 else 0.0), tex=vane(0.25, 0.70, 2.4))
-    s.group(b, 0.8); s.turned((0, -0.4, 0), [(12.6, 10.8), (13.6, 10.4), (15.4, 8.6), (17.6, 5.6)], "feather", deep=0.94, tone=-1.4).egg((0, 12.4, 12.0), (7.0, 11.6, 12.0), "feather", op=CUT, k=0.4)
-    s.group(b, 0.2)
-    for x in (-1, 1):
-        for a in (152, 120, 88): p0, p1, p2 = at(x * a, 9.4, 14.8, -0.4, 0.94), at(x * a, 11.8, 12.8, -0.4, 0.94), at(x * a, 12.4 if a > 140 else 14.4, 9.4, -0.4, 0.94); s.bent((*p0, 2.2), (*p1, 2.5), (*p2, 0.35), "feather", tone=-1.0, tex=lambda p, n, a: np.where(a > 0.70, 1.9, np.where(a > 0.45, 0.6, -0.2)))
-    # the collar
-    s.group(b, 0.2)
-    for k, a in enumerate((-132, -99, -66, -33, 0, 33, 66, 99, 132)): c = abs(a) / 132; p0, p1, p2 = at(a, 5.4, 16.2, 0.4), at(a, 8.6, 18.8, 0.4), at(a, 11.6, 22.8 - 1.4 * c, 0.2); s.bent((*p0, 2.0), (*p1, 2.0), (*p2, 0.3), "feather", tone=-1.3, tex=lambda p, n, a: np.where(a > 0.70, 1.8, 0.0))
-    stamp(o, b((4.4, 8.0, 14.0)), BROOCH)
 
 
 def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", back=None):
@@ -76,7 +48,8 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         for k in sides: f = o.foot(k); s.at(f).limb((*f.back(o.body((k * 2.8, -0.2, 7.0))), 2.8), (k * 3.1, 0.2, 3.0, 2.5), "leaf", tone=0.4).egg((k * 3.3, 1.6, 1.8), (3.0, 4.0, 2.4), "hide", tone=0.5)
         for k in sides: s.group(o.foot(k), 0.3); s.ring((k * 3.1, 0.3, 3.7), 2.5, 0.95, "fur", tone=0.9)
 
-    s.part = "body"; pack = lambda: (s.group(b, 1.0), s.box((0, -6.6, 11.6), (5.4, 3.0, 5.0), "pack", soft=2.0, tone=0.3).limb((-5.8, -6.8, 17.6, 2.4), (5.8, -6.8, 17.6, 2.4), "roll", tone=0.2, tex=rings(6, 1.0, 0.3)), s.group(b, 0.3), s.box((0, -9.4, 10.4), (2.6, 0.9, 2.2), "pack", soft=0.6, tone=1.2),
+    s.part = "body"; over = back == "ravens"                                                                                         # under a cloak neither pack nor scarf is seen (the owner, 25 December 2026)
+    pack = lambda: (s.group(b, 1.0), s.box((0, -6.6, 11.6), (5.4, 3.0, 5.0), "pack", soft=2.0, tone=0.3), s.limb((-5.8, -6.8, 17.6, 2.4), (5.8, -6.8, 17.6, 2.4), "roll", tone=0.2, tex=rings(6, 1.0, 0.3)), s.group(b, 0.3), s.box((0, -9.4, 10.4), (2.6, 0.9, 2.2), "pack", soft=0.6, tone=1.2),
                                      s.egg((0, -10.4, 11.6), (0.8, 0.6, 0.8), "brass", tone=1.0))
     def scarf(of): s.group(b, 1.0); s.ring((0, 0.8, 15.6), 4.7, 2.7, of, tex=ribbed(1.4, 0.9), narrow=0.95).bent((-3.0, 4.4, 15.0, 1.9), (-3.4 + o.wave(0, 0.5), 6.6, 11.4, 1.9), (-3.0 + o.wave(0.15, 1.2), 6.8, 7.4, 1.7), of, tex=rings(6, 0.9, 0.42)).bent((3.4, -4.6, 16.0, 1.9), (8.4, -6.8, 15.6 + o.wave(0.2, 1.2), 2.2), (12.6, -8.0, 17.6 + o.wave(0, 2.4), 1.7), of, tex=rings(6, 0.9, 0.42))
     if body == "coat":
@@ -85,7 +58,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(b, 0.7); s.ring((0, 0, 4.8), 6.7, 1.35, "fur", tone=0.8, narrow=0.9); [s.at(o.wrist(x)).ring((x * 7.8, 3.8, 6.8), 2.0, 1.15, "fur", tone=0.8, pitch=34, roll=x * -8) for x in sides]
         s.group(b, 0.6); [s.at(o.wrist(x)).egg((x * 7.5, 4.9, 5.0), (2.2, 2.1, 2.1), "mitts", tone=0.4) for x in sides]
         s.group(b, 0.4); [s.limb((x * 3.6, 4.4, 14.4, 0.9), (x * 3.4, 5.6, 8.6, 0.9), "boot", tone=1.0) for x in sides]; s.box((0, 5.9, 8.6), (3.2, 0.7, 0.9), "boot", soft=0.3, tone=1.0); s.box((0.2, 6.6, 8.7), (1.2, 0.6, 1.2), "brass", soft=0.3, tone=0.9)
-        pack(); scarf("scarf")
+        over or (pack(), scarf("scarf"))
     elif body == "robe":                                                                                                             # wide sleeves, a collar laid over itself, a broad sash with a knot of gold
         s.group(b, 2.2); s.turned((0, 0, 0), [(3.6, 7.0), (5.4, 6.8), (9.6, 5.5), (14.0, 4.8), (16.2, 3.0)], "robe", tex=folds(5, 0.9, 40), tone=0.3)
         for x in sides: o.sleeve(x, (x * 4.0, -0.4, 14.0, 3.0), (x * 8.0, 0.2, 10.8, 3.4), (x * 7.8, 3.0, 7.6, 3.3), "robe", True, tone=0.3)
@@ -93,7 +66,7 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(b, 0.6); [s.at(o.wrist(x)).egg((x * 7.4, 4.7, 5.2), (1.9, 1.9, 1.9), "skin", tone=0.4) for x in sides]
         s.group(b, 0.3); s.limb((3.6, 3.6, 14.6, 1.0), (-1.6, 5.9, 9.6, 1.1), "collar", tone=0.9).limb((-3.6, 3.6, 14.6, 1.0), (0.6, 5.8, 11.4, 1.0), "collar", tone=0.6)
         s.group(b, 0.4); s.ring((0, 0.2, 9.4), 5.3, 1.35, "obi", tone=0.3, narrow=0.95); s.group(b, 0.2); s.egg((0.4, 6.4, 9.4), (1.5, 0.9, 1.3), "brass", tone=1.0)
-        pack(); scarf("shawl")
+        over or (pack(), scarf("shawl"))
     elif body == "skin":                                                                                                             # nothing on, for the hot spring
         s.group(b, 2.0); s.turned((0, 0, 0), [(4.4, 5.0), (10.0, 4.6), (14.0, 4.4), (16.2, 2.6)], "skin", tone=0.2)
         for x in sides: o.sleeve(x, (x * 3.8, -0.4, 13.8, 2.4), (x * 6.6, 0.4, 10.8, 2.2), (x * 6.4, 2.6, 7.4, 2.0), "skin", True, tone=0.2)
@@ -107,10 +80,19 @@ def explorer(way="front", pose=None, head="bare", body="coat", legs="boots", bac
         s.group(b, 0.7); [s.at(o.wrist(x)).ring((x * 7.8, 3.8, 6.8), 2.0, 1.1, "fur", tone=0.8, pitch=34, roll=x * -8) for x in sides]
         s.group(b, 0.6); [s.at(o.wrist(x)).egg((x * 7.5, 4.9, 5.0), (2.2, 2.1, 2.1), "gloves", tone=0.5) for x in sides]
         for x in sides: s.group(b, 0.3); s.egg((x * 6.0, 0.0, 14.2), (3.2, 3.4, 1.6), "sprig", tone=-0.3, roll=x * 34)
-        pack(); scarf("wool")
+        over or (pack(), scarf("wool"))
         for n, (x, z) in enumerate(((-1.4, 12.4), (1.4, 12.4), (0, 11.0))): o.marks.append(("at", o.body((x, 6.5, z)), None, None, "#fdf4de", None, None))
 
-    if back == "ravens": ravens(o, way)
+    if back == "ravens":                                                                                                             # the Stranger's cloak: heavy and violet over all that is on their back, his feathers over the shoulders, open before the chest, and on one shoulder a raven's skull
+        s.part = "back"; w = 0.35 * o.wave(0.1, 1.0); front = lambda wide, of: s.egg((0, 12.0, 8.0), (wide, 11.6, 14.0), of, op=CUT, k=0.8)
+        s.group(b, 2.0); s.turned((0, -1.6, 0), [(1.6, 11.8), (5.0, 11.2), (10.0, 9.8), (15.0, 7.4), (17.2, 4.6)], "gloom", tex=folds(7, 1.3, 7), tone=0.4).egg((0, -6.8, 10.0), (8.0, 5.8, 6.6), "gloom", tone=0.4); front(8.4, "gloom")
+        [s.egg((11.6 * math.sin(math.radians(a)), -1.6 + 11.4 * math.cos(math.radians(a)), 0.6), (1.7, 1.7, 1.4 + 1.1 * (k % 3)), "gloom", op=CUT, k=0.4) for k, a in enumerate(range(76, 290, 28))]
+        s.group(b, 1.2); s.turned((0, -0.8, 0), [(11.4, 11.6), (13.0, 11.0), (15.0, 9.0), (16.6, 6.8), (18.2, 4.4)], "feather", tone=-1.2).egg((0, -6.4, 14.6), (7.4, 6.0, 3.4), "feather", tone=-1.2); front(4.4, "feather")
+        for n, (r, z, l, many, back_) in enumerate(((11.6, 11.8, 3.0, 13, 1.6), (10.6, 14.2, 2.6, 11, 1.8), (8.0, 16.6, 2.2, 9, 2.0))):          # three rows of feathers, each over the next like tiles on a roof
+            s.group(b, 0.2)
+            for k in range(many): a = math.radians(30 + 300 * (k + 0.5 * (n % 2)) / (many - 1 + 0.5 * (n % 2))); d = math.cos(a); s.egg((r * math.sin(a), -0.9 + (r - 0.4 + back_ * max(0, -d)) * d, z - 0.4 * l + (w if k % 2 else -w) * (n == 0)), (1.9, 1.1, l), "feather", tone=(1.0 if k % 2 else -0.1) + 0.3 * n, yaw=math.degrees(a), pitch=-20)
+        if way == "side": s.group(b, 0.3)                                                                                              # from there it is behind their chin, and would be read as a beak of their own
+        else: s.group(b, 0.3); s.egg((9.2, 4.6, 15.4), (2.4, 2.0, 1.9), "bone", tone=1.0).limb((10.2, 6.4, 14.4, 1.2), (11.4, 8.6, 12.0, 0.5), "bone", tone=0.6); o.marks.append(("at", b((9.8, 7.4, 15.6)), None, None, "#2a1826", None, None))
     s.part = "head"; skull(s, h_, (6.7, 6.3, 6.0), (1.0, 0.9, 0.8), -1.9, 0.0 if head == "hood" else 1.0, 2.6); s.group(h_, 0.8)
     if head in ("bare", "crown", "towel"):
         s.egg((0, -1.0, 1.2), (7.3, 6.7, 6.3), "hair").egg((0, 6.8, -2.0), (6.5, 6.0, 5.6), "hair", op=CUT, k=0.6)

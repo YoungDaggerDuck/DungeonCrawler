@@ -32,6 +32,31 @@ public static class WornTests
     }
 
     [Test]
+    public static void UnderTheCloakNeitherPackNorScarfIsSeen()
+    {
+        // The owner, 25 December 2026: "we dont show bedroom or backpack when cloak is worn! Same with scarf actually". The bedroll is the one green thing on whoever wears a coat, the scarf's end the one red thing seen from behind.
+        var art = new ArtLibrary();
+        static int Many(Picture picture, Func<Rgba, bool> of)
+        {
+            int many = 0;
+            for (int y = 0; y < picture.Colour.Height; y++)
+                for (int x = 0; x < picture.Colour.Width; x++)
+                    if (picture.Colour.GetPixel(x, y) is { A: > 0 } c && of(c)) many++;
+            return many;
+        }
+        static bool Green(Rgba c) => c.G > c.R + 12 && c.G > c.B + 24;
+        static bool Red(Rgba c) => c.R > 170 && c.G < 100 && c.B < 100;
+        FigureLook coat = FigureLook.Wearing(0, 0, 0), cloak = FigureLook.Wearing(0, 0, 0, ravens: true);
+        Check.That(Many(art.Figure(coat, Heading.North), Green) > 8 && Many(art.Figure(coat, Heading.North), Red) > 4, "Without it both are seen from behind.");
+        foreach (Heading heading in Enum.GetValues<Heading>())
+            for (FigurePose pose = FigurePose.Stand; pose < FigurePose.Walk + 8; pose++)
+            {
+                Check.Equal(0, Many(art.Figure(cloak, heading, pose), Green), $"No bedroll from the {heading}, {pose}.");
+                if (heading == Heading.North) Check.That(Many(art.Figure(cloak, heading, pose), Red) < 3, $"No scarf from behind, {pose}: the edge of a mitten at the most.");
+            }
+    }
+
+    [Test]
     public static void ASheetOfThemAll()
     {
         var art = new ArtLibrary();

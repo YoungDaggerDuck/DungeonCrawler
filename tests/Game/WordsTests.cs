@@ -56,6 +56,18 @@ public static class WordsTests
             (double X, double Y)[] both = Both(apart, 6);
             Check.That(both[1].Y >= both[0].Y + Tall, $"Two that are both moved in from the top, {apart:0} apart, can both be read ({both[1].Y - both[0].Y:0.0} down).");
         }
+        // Whoever stands further up has their words over the other's, whoever began.
+        (double X, double Y)[] turned = Both(20, -6);
+        Check.That(turned[0].Y >= turned[1].Y + Tall, "The one further up is the one over the other.");
+        // Two in the middle of the window: as one comes down on the other, that one gives way by as much as they meet, and by no more.
+        for (double high = -Tall - 6; high < -4; high += 1)
+        {
+            scene.Marks.Clear();
+            for (int k = 0; k < 2; k++) scene.Marks.Add(new Mark { Picture = new PixelCanvas(Broad, Tall), X = view.Left + 150, Y = view.Top + 90 + k * high, Strength = 1, Words = true });
+            scene.HoldWords(view, corner);
+            Check.Equal(view.Top + 90 + high, scene.Marks[1].Y, "The upper one stays where it is.");
+            Check.Equal(view.Top + 90 + Math.Max(0, Tall + high + 1), scene.Marks[0].Y, "The lower one gives way by as much as they meet.");
+        }
         // As they meet the later gives way little by little.
         double was = Both(Broad + 4, 6)[1].Y, most = 0;
         for (double apart = Broad + 4; apart > 40; apart -= 1)

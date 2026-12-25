@@ -16,25 +16,39 @@ public sealed partial class Scene
     /// <summary>How far two bubbles must lie over each other from side to side before the later is wholly under the other: it gives way as they meet, and does not jump.</summary>
     public const double WordsMeet = 14;
 
+    // As many bubbles as are kept off each other in one frame; there are seldom more than three.
+    const int WordsMost = 12;
+
     /// <summary>Moves this frame's words into the window: `corner` is what the interface shows in its top-left corner, in window pixels.</summary>
     public void HoldWords(in View view, Rect corner)
     {
         double right = (corner.X + corner.W + view.CamX) / view.S, foot = (corner.Y + corner.H + view.CamY) / view.S + WordsKeep;
         Span<Mark> marks = CollectionsMarshal.AsSpan(Marks);
+        Span<int> order = stackalloc int[WordsMost];
+        Span<double> was = stackalloc double[WordsMost];
+        int many = 0;
         for (int k = 0; k < marks.Length; k++)
         {
             ref Mark mark = ref marks[k];
             if (!mark.Words) continue;
-            double x = Math.Clamp(mark.X, view.Left + WordsKeep, Math.Max(view.Left + WordsKeep, view.Right - WordsKeep - mark.Picture.Width));
+            double stood = mark.Y, x = Math.Clamp(mark.X, view.Left + WordsKeep, Math.Max(view.Left + WordsKeep, view.Right - WordsKeep - mark.Picture.Width));
             // The nearer the hearts, the lower it is kept, so that nothing jumps when it comes under them.
             double near = Math.Clamp((right + WordsGive - x) / WordsGive, 0, 1), top = Num.Lerp(view.Top + WordsKeep, Math.Max(view.Top + WordsKeep, foot), near);
             double y = Math.Clamp(mark.Y, top, Math.Max(top, view.Bottom - WordsKeep - mark.Picture.Height));
             mark.X += Math.Clamp(x - mark.X, -WordsMoved, WordsMoved);
             mark.Y += Math.Clamp(y - mark.Y, -WordsMoved, WordsMoved);
+            if (many == WordsMost) continue;
+            // From the highest down; of two moved in to the same height, whoever stands further up is over the other.
+            int at = many++;
+            for (; at > 0 && (marks[order[at - 1]].Y > mark.Y || marks[order[at - 1]].Y == mark.Y && was[at - 1] > stood); at--) (order[at], was[at]) = (order[at - 1], was[at - 1]);
+            (order[at], was[at]) = (k, stood);
+        }
+        for (int k = 1; k < many; k++)
+        {
+            ref Mark mark = ref marks[order[k]];
             for (int n = 0; n < k; n++)
             {
-                ref readonly Mark other = ref marks[n];
-                if (!other.Words) continue;
+                ref readonly Mark other = ref marks[order[n]];
                 double over = Math.Min(mark.X + mark.Picture.Width, other.X + other.Picture.Width) - Math.Max(mark.X, other.X), under = other.Y + other.Picture.Height + 1 - mark.Y;
                 if (over > 0 && under > 0 && mark.Y + mark.Picture.Height + 1 > other.Y) mark.Y += under * Math.Min(1, over / WordsMeet);
             }

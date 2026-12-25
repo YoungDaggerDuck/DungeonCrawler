@@ -15,7 +15,7 @@ public sealed class FigureParts
     const int Wide = 56, High = 60, FeetX = 28, FeetY = 50;
 
     // What there is of each part, of poses and of sides, as the script writes them.
-    const int Legs = 3, Bodies = 4, Heads = 5, Backs = 1, Kinds = Legs + Bodies + Heads + Backs, Ways = 4, Tones = 7, None = 0xFFFF;
+    const int Legs = 3, Bodies = 4, Heads = 5, Backs = 1, Under = Legs + Bodies + Heads + Backs, Kinds = Under + Bodies, Ways = 4, Tones = 7, None = 0xFFFF;
 
     readonly record struct Piece(int Left, int Top, int Wide, int High, int At);
 
@@ -105,7 +105,8 @@ public sealed class FigureParts
         Span<byte> near = stackalloc byte[Wide * High], part = stackalloc byte[Wide * High];
         int own = At(heading, pose) * Kinds;
         Put(seen, near, part, which[At(heading, legs) * Kinds + look.Legs], 1, 0);
-        Put(seen, near, part, which[own + Legs + look.Body], 2, up);
+        // Under a cloak neither pack nor scarf is seen (the owner, 25 December 2026): each body is there once more without them.
+        Put(seen, near, part, which[own + (look.Back > 0 && which[own + Under + look.Body] != None ? Under : Legs) + look.Body], 2, up);
         Put(seen, near, part, which[own + Legs + Bodies + look.Head], 3, up);
         if (look.Back > 0) Put(seen, near, part, which[own + Legs + Bodies + Heads + look.Back - 1], 4, up);
         for (int y = 1; y < High - 1; y++)
