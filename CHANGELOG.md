@@ -25,7 +25,7 @@ What each change added, newest first. Kept up to date with each change.
 - And when it looks as if it were over, it is not: a second, harder form with four wings and a crown, and seven new tricks, two of them already in his first form (decision 0152). One of them is a whirlwind that takes the mugs off the tables; and all he does, in both forms, does twice the harm it did (decision 0153).
 - The great things of the tavern are carved anew: the hearth, the mole asleep beside it, the fire outside, the stalls and their roofs, the tubs, the kettle and the vat that bubbles in the brewhouse, and river stones before the door (decision 0154). Generation 161.
 - The cloak of ravens is a raven's cloak: long black feathers that shine blue, a mantle, a collar, and a brooch of gold.
-- What somebody says is always to be read: a bubble at the window's edge is moved in, and none lies under the hearts.
+- What somebody says is always to be read: a bubble at the window's edge is moved in, none lies under the hearts, and two that meet there stand one under the other.
 
 ### Milestone 20: ruins and wonders (in progress)
 

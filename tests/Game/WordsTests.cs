@@ -40,6 +40,33 @@ public static class WordsTests
     }
 
     [Test]
+    public static void TwoAtTheEdgeStandOneUnderTheOther()
+    {
+        Scene scene = new Hands(NewGame.Start(1)).Playing.Scene;
+        var view = new View(Wide, High, S, 3000, 2100);
+        (double X, double Y)[] Both(double apart, double high)
+        {
+            scene.Marks.Clear();
+            for (int k = 0; k < 2; k++) scene.Marks.Add(new Mark { Picture = new PixelCanvas(Broad, Tall), X = view.Left + 150 + k * apart, Y = view.Top - 30 + k * high, Strength = 1, Words = true });
+            scene.HoldWords(view, corner);
+            return [(scene.Marks[0].X, scene.Marks[0].Y), (scene.Marks[1].X, scene.Marks[1].Y)];
+        }
+        foreach (double apart in (ReadOnlySpan<double>)[0, 20, 60, 74])
+        {
+            (double X, double Y)[] both = Both(apart, 6);
+            Check.That(both[1].Y >= both[0].Y + Tall, $"Two that are both moved in from the top, {apart:0} apart, can both be read ({both[1].Y - both[0].Y:0.0} down).");
+        }
+        // As they meet the later gives way little by little.
+        double was = Both(Broad + 4, 6)[1].Y, most = 0;
+        for (double apart = Broad + 4; apart > 40; apart -= 1)
+        {
+            double y = Both(apart, 6)[1].Y;
+            (most, was) = (Math.Max(most, Math.Abs(y - was)), y);
+        }
+        Check.That(most < 1.7, $"It does not jump ({most:0.0} pixels at the most).");
+    }
+
+    [Test]
     public static void WordsNeverJump()
     {
         Scene scene = new Hands(NewGame.Start(1)).Playing.Scene;
