@@ -10,5 +10,8 @@ public static class UiSounds
     public const string Open = "ui.open";
     public const string Shut = "ui.shut";
 
-    public static IEnumerable<string> Names => [Click, Open, Shut];
+    /// <summary>A sheet of paper taken out or put away: the map.</summary>
+    public const string Paper = "ui.paper";
+
+    public static IEnumerable<string> Names => [Click, Open, Shut, Paper];
 }

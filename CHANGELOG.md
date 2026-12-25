@@ -4,6 +4,11 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
+### Milestone 22: quest lines (in progress)
+
+- The map, on M, always there (decision 0155): a drawn sheet that fills in as one walks, with every place found by its name, marks of
+  one's own, and the way of what one has promised. The world stands still behind it.
+
 ### Milestone 21: the tavern of the Sleepy Mole (in progress)
 
 - Amberhollow (decision 0140), one to a world: a hollow of autumn trees round a court, a road up to it, stalls and long tables, and a tavern one looks into from above: a hall, a games room, a bathhouse, a brewhouse, a kitchen, a snug, five guest

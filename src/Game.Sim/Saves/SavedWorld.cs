@@ -73,6 +73,9 @@ public sealed record SavedWorld
     /// <summary>What was being given to the player.</summary>
     public IReadOnlyList<Given> Given { get; init; } = [];
 
+    /// <summary>The places on the player's map, and the marks they have set on it (decision 0155).</summary>
+    public (List<ChartPlace> Places, List<(int X, int Y)> Marks) Chart { get; init; } = ([], []);
+
     /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>
     public IReadOnlyList<Stir> Stirs { get; init; } = [];
 

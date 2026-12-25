@@ -269,6 +269,14 @@ public sealed class ArtLibrary
     public BoardPictures Board => board ??= new BoardPictures();
     BoardPictures? board;
 
+    /// <summary>One of the small pictures on the player's map, by its name (MapArt.cs, decision 0155).</summary>
+    public PixelCanvas MapPicture(string name)
+    {
+        if (!mapPictures.TryGetValue(name, out PixelCanvas? picture)) mapPictures[name] = picture = MapArt.Paint(name);
+        return picture;
+    }
+    readonly Dictionary<string, PixelCanvas> mapPictures = [];
+
     /// <summary>A needle that points one of sixteen ways, 0 up and on clockwise (CompassArt.cs).</summary>
     public PixelCanvas Compass(int way) => compasses[way & 15] ??= CompassArt.Pointing(way & 15);
     readonly PixelCanvas?[] compasses = new PixelCanvas?[16];

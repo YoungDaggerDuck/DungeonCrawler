@@ -37,7 +37,7 @@ public sealed class Saving : IDisposable
     int save;
     Task<SaveResult>? running;
     double played;
-    bool waiting, closed;
+    bool waiting, closed, charted;
 
     /// <summary>The world's folder: world.json, and the region files under regions/.</summary>
     public string Folder { get; }
@@ -188,12 +188,15 @@ public sealed class Saving : IDisposable
         }
         waiting = false;
         save++;
+        charted = session.Chart.Unsaved;
+        if (charted) job.Chart = session.Chart.Share();
         return job;
     }
 
     SaveResult Finish(SaveResult result)
     {
         Regions.Saved(result);
+        if (!result.Done && charted) session.Chart.NotSaved();
         Last = result;
         Finished++;
         if (result.Done) Done++;
@@ -257,6 +260,8 @@ public sealed class Saving : IDisposable
                 else Storage.Write(path, bytes);
                 written.Add(new RegionData(region.Rx, region.Ry, job.Save, RegionNames.Today, records));
             }
+            // The player's map decides nothing, so it need not belong to one save (decision 0155).
+            if (job.Chart is { } chart) Storage.Write(Path.Combine(folder, ChartFile.Name), ChartFile.Pack(chart));
             // world.json last: until it is written, the save before this one is the whole save on the disk.
             Storage.Write(Path.Combine(folder, SavedGame.WorldFile), job.World);
             return new SaveResult { Save = job.Save, Done = true, Written = written, Chunks = chunks, Lost = lost, Seconds = watch.Elapsed.TotalSeconds };

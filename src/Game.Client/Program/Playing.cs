@@ -116,7 +116,8 @@ public sealed class Playing
         }
         SaveIfWanted();
         Notices.Tick(frameSeconds);
-        if (Interface.Paused)
+        // Paused, or behind the map, the world stands still.
+        if (Interface.Still)
         {
             Tell();
             return 0;

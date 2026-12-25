@@ -782,6 +782,13 @@ and lets go of what was kept in memory only until then. The worker never touches
 rather than write over a region file it could not read.
 Shown by: `src/Game.Sim/Saves/Saving.cs`, `SaveJob.cs`, `SaveResult.cs`, `Regions.cs`, decision 0024.
 
+### What the player has seen is theirs, not the world's
+
+What is only ever shown, and decides nothing, is kept beside the world and not in it: the map (`Chart`) is not hashed, has a
+file of its own that need not be of the same save, and is begun again if that file cannot be read. What it hands to the save's
+worker is shared, not copied: a sheet changed after that is copied first (`Chart.Share`).
+Shown by: `src/Game.Sim/Sim/Chart.cs`, `src/Game.Sim/Saves/ChartFile.cs`, `src/Game.Client/Ui/MapSheet.cs`, decision 0155.
+
 ### A world is opened whole, by one copy of the game
 
 `SavedGame.Open` holds the world's `.lock` (`Storage.Hold`), reads `world.json`, and looks over every region

@@ -5,6 +5,7 @@
 //   Escape     ends the pause, else shuts the chat, else the bag (what is lifted goes back), else says goodbye, or turns from the board, else pauses
 //   B          the same, but never pauses;  Start pauses from anywhere, or ends the pause
 //   Tab, I     open or shut the bag;  Back on the gamepad the same
+//   M          takes out the map or puts it away (Interface.Map.cs);  the left stick pressed down the same
 //   C          opens or shuts the crafting window, with the bag;  E at a workbench opens it (Interface.Crafting.cs)
 //   Enter      opens the chat, and sends what was typed;  the / key opens it with a / begun
 //   a tab      shows the gear or the skills above the bag;  the gamepad's left shoulder swaps them (the right
@@ -58,7 +59,7 @@ public sealed partial class Interface
         // A window open as the frame began counts as open for it, even if this frame's press shut it: the press
         // that clicked "Go on" is the interface's, and never reaches the world as the pause ends.
         bool wasOpen = Open != Open.None;
-        Taken taken = Act(input, clipboard);
+        Taken taken = Act(input, seconds, clipboard);
 
         // A mouse button or the trigger held while a window is open is the interface's until it is let go, each
         // on its own: the right held through a window keeps the right from the world, not the left.
@@ -72,7 +73,7 @@ public sealed partial class Interface
         return taken;
     }
 
-    Taken Act(InputState input, Func<string>? clipboard)
+    Taken Act(InputState input, double seconds, Func<string>? clipboard)
     {
         Player player = session!.Player;
         Taken taken = Taken.None;
@@ -89,6 +90,7 @@ public sealed partial class Interface
         {
             taken |= Taken.Keyboard;
             if (Paused) EndPause();
+            else if (MapOpen) ShutMap();
             else if (Chat.IsOpen) ShutChat();
             else if ((Open & Open.Bag) != 0) ShutBag();
             else if (Talks || Trading || Reads) EndTalk();
@@ -97,6 +99,7 @@ public sealed partial class Interface
         else if (input.Pressed(Buttons.B))
         {
             if (Paused) EndPause();
+            else if (MapOpen) ShutMap();
             else if (Chat.IsOpen) ShutChat();
             else if ((Open & Open.Bag) != 0) ShutBag();
             else if (Talks || Trading || Reads) EndTalk();
@@ -108,6 +111,19 @@ public sealed partial class Interface
             PauseInput(input);
             return Taken.Pointer | Taken.Keyboard | Taken.Numbers | Taken.Wheel | Taken.Pad | Taken.Sticks;
         }
+
+        // The map: M or the left stick pressed down takes it out and puts it away.
+        if ((input.Pressed(Keys.M) && !Chat.IsOpen || input.Pressed(Buttons.LeftStick)) && player.Alive && !Talks && !Trading && !Reads)
+        {
+            if (MapOpen) ShutMap();
+            else
+            {
+                if (Chat.IsOpen) ShutChat();
+                OpenMap();
+            }
+            return taken | Taken.Keyboard | Taken.Pointer | Taken.Pad | Taken.Sticks;
+        }
+        if (MapOpen) return taken | MapInput(input, seconds);
 
         // The chat: while it is open, every key is the line's, and the gamepad's too.
         if (Chat.IsOpen)
@@ -167,7 +183,7 @@ public sealed partial class Interface
     }
 
     static readonly Buttons[] PadButtons =
-        [Buttons.A, Buttons.B, Buttons.X, Buttons.Y, Buttons.Back, Buttons.Start, Buttons.DPadUp, Buttons.DPadDown, Buttons.DPadLeft, Buttons.DPadRight, Buttons.LeftShoulder, Buttons.RightShoulder];
+        [Buttons.A, Buttons.B, Buttons.X, Buttons.Y, Buttons.Back, Buttons.Start, Buttons.DPadUp, Buttons.DPadDown, Buttons.DPadLeft, Buttons.DPadRight, Buttons.LeftShoulder, Buttons.RightShoulder, Buttons.LeftStick];
 
     Taken PointerInput(InputState input, Bag bag)
     {

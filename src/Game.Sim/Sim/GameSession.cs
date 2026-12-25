@@ -82,6 +82,9 @@ public sealed class GameSession
     /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
     public Giving Giving { get; }
 
+    /// <summary>What the player has seen of the world: their map (decision 0155).</summary>
+    public Chart Chart { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
@@ -152,6 +155,7 @@ public sealed class GameSession
         Dare = new Dare(this);
         Company = new Company(this);
         Giving = new Giving(this);
+        Chart = new Chart(this);
         Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
         Crafting = new Crafting(this);
@@ -176,6 +180,7 @@ public sealed class GameSession
         Orders.Step();       // what the interface asked for, before the player acts on what they hold
         Fighting.Gather();   // what can be hit this tick, and where
         PlayerInput input = StillWhilePassing(dt);
+        Chart.Step();        // what the player sees from where they stand goes on to their map
         Doors.Step(input);   // what the player walks up to opens before they reach it
         Player.Step(input, dt);
         Mobs.Step(dt);

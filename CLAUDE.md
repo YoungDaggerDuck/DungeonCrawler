@@ -104,7 +104,8 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   click moves it between the hotbar and the rest (or puts on what is worn), a number key over a slot swaps it
   with the hotbar, a click outside throws. Above it, the Gear and Skills tabs. C opens the crafting window
   beside the inventory: click a recipe, then Make (the wheel over it scrolls the recipes); E aimed at a
-  workbench opens it there. Roots give wood to a pick, loose stones give stone to bare hands; they leave a stump and
+  workbench opens it there. M takes out the map (a click marks, a drag or the keys that walk move it, the wheel goes
+  nearer, Space goes back to the player). Roots give wood to a pick, loose stones give stone to bare hands; they leave a stump and
   chips, which grow back in some minutes unless cleared with a new press. Moss held is planted on earth or loam, and
   grows into a glowcap in 5 to 8 minutes (`/time pass 8m` to wait). Enter (or /)
   opens the chat; `/help` lists the console's commands (`/go mossdeep` takes you to a biome of the ring,
@@ -115,7 +116,7 @@ tools/artlab.sh --pin "what changed"        # pins a round's scores, once the ar
   world's interface's until it is let go, so it never reaches the world. A gamepad works too: the sticks walk
   and aim, the right trigger uses, Back opens the inventory, the d-pad, A, X, Y and B work it, the left
   shoulder swaps the page, the right shoulder goes to and from the crafting window (with the inventory shut it
-  steps the hotbar), Start pauses.
+  steps the hotbar), the left stick pressed down takes out the map, Start pauses.
 - The game: `build/bin/Game.Client/release/sandbox`. It starts at the title menu: Continue goes on with the
   world played last in the data folder (`%APPDATA%\sandbox`, `~/.local/share/sandbox`, or `--data folder`), or
   the one saved most lately if the settings do not say; New world begins one of a name and a seed. A world is
@@ -718,10 +719,14 @@ files that show them. A new pattern is written into it in the same pull request.
   is worn there (`ItemKind.Wear`); `Bag.SlotOf` looks in the forty only. Worn armour is the player's from the
   next tick (`Player.Step` sets it after the orders). Skills are experience given by `Player.Train`; Glow's name
   and numbers are in `GlowStore` alone (the owner may rename it).
-- **No window but the pause menu covers the player** (decision 0027): a window that cannot keep off the middle
+- **No window but the pause menu and the map covers the player** (decisions 0027 and 0155; the world stands still behind both:
+  ask `Interface.Still`, not `Paused`): a window that cannot keep off the middle
   says what it leaves free (`Layout.Free`), and the camera eases the player there, or puts them there at once
   on any frame its easing would leave them under a part of the interface (`Layout.Covers`, `Camera.SnapLead`).
   A new window is named in `Layout.Covers`, or the jump never happens for it. `CoverTests` checks every frame.
+- **The map is the player's, always** (decision 0155): `Sim/Chart` sees what a window shows from where they stand, a tile kept for
+  each tile; it decides nothing, so it is not hashed, and its tiles are in `map.bin`, which may be lost with no harm to the world. A new
+  kind of place wants a picture in `Art/MapArt`; grounds, walls and trees get theirs from the game's own tones (`MapInks`).
 - **Walking makes nothing new either** (`PlaceCostTests.AFrameInAMeadowIsBoundedAndKeepsWhatItPaints`): what the world's
   drawing makes as the view moves is kept by its size (`WorldRenderer`'s light pictures), and a walk down a meadow seen
   makes no byte.

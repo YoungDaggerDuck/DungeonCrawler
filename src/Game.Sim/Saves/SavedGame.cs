@@ -268,6 +268,11 @@ public static class SavedGame
         session.Dare.Resume(saved.Dare);
         session.Company.Resume(saved.Friend);
         session.Giving.Resume(saved.Given);
+        session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks);
+        // Their map: one that cannot be read is begun again, and nothing else is the worse for it.
+        Loaded<List<(int, int, ushort[])>> chart = Storage.Read(Path.Combine(folder, ChartFile.Name), ChartFile.Unpack);
+        if (chart.Value is { } seen) session.Chart.Restore(seen);
+        if (chart.Problem != null) Tell(chart.Value != null ? "The map could not be read, so the one before it was opened." : "The map could not be read, and is begun again.", chart.Problem);
         // What the player held and no slot could take as it was read (decision 0034) is laid at their feet, once
         // the drops kept are back and the number the next one gets is known, so that no two drops share one.
         foreach (ItemStack stack in saved.Player.Loose ?? []) session.Drops.Spawn(stack.Item, stack.Count, saved.Player.X, saved.Player.Y);
