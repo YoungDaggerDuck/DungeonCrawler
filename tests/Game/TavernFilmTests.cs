@@ -7,6 +7,7 @@ using Engine.Testing;
 using Game.Content;
 using Game.Sim;
 using Game.Worlds;
+using Microsoft.Xna.Framework.Input;
 
 namespace Tests.Game;
 
@@ -72,6 +73,54 @@ public static class TavernFilmTests
         h.For(3);
         Go(30.5, 37.2, "the stalls");
         h.For(6);
+        film.Cut();
+    }
+
+    [GpuTest]
+    public static void AMorningAtTheStalls(Renderer2D renderer)
+    {
+        using var film = new Film(renderer, NewGame.Start(1), pointer: false, ["tavern", "film-stalls"]) { Step = Film.Watched ? 2 : 60 };
+        film.Cut();
+        Hands h = film.Hands;
+        TavernState st = TavernViewTests.Come(h);
+        Tavern tavern = h.Session.Tavern;
+        h.PointAtScreen(1180, 90).For(14);
+        double left = st.X, top = st.Y;
+        void Go(double x, double y, string where) => Check.That(h.WalkTo(left + x, top + y, 30), $"One can walk to {where} (they are at {h.Player.Body.X / TS - left:0.0}, {h.Player.Body.Y / TS - top:0.0}).");
+
+        // Two who trade have had their breakfast; the player comes up the road with Ulf.
+        TavernViewTests.Turn(h.Session, 9.62);
+        double hours = tavern.Hours;
+        st.Stays.RemoveAll(static stay => Tavern.Sells(stay.Who) || stay.Who == Folk.Ulf);
+        int[] beds = [.. st.Stays.Select(static stay => stay.Bed)];
+        int[] free = [.. Enumerable.Range(0, AmberhollowPlan.Spots.Length).Where(k => AmberhollowPlan.Spots[k].Kind == TavernSpotKind.Bed && !beds.Contains(k))];
+        st.Stays.Add(new Stay(Folk.Pernille, hours - 20, hours + 26, free[0]));
+        st.Stays.Add(new Stay(Folk.Kaj, hours - 20, hours + 26, free[1]));
+        st.People.Clear();
+        h.Player.StandAt((left + 32) * TS, (top + 45.6) * TS);
+        h.Session.Company.Join(Friends.Of(Folk.Ulf)!, (left + 33) * TS, (top + 47) * TS, hours + 60, 5);
+        bool Comes(Folk who) => tavern.Find(who) is { } g && g.Step == GuestStep.Walks && g.Spot >= 0 && AmberhollowPlan.Spots[g.Spot].Kind == TavernSpotKind.Stall && g.Y > 25 * TS;
+        for (int k = 0; k < 60 * 60 && !Comes(Folk.Pernille) && !Comes(Folk.Kaj); k++) h.Frame();
+        film.Scene("01-laid-out");
+        Go(33.4, 37.6, "the court");
+        for (int k = 0; k < 60 * 24 && (tavern.Keeps(0) == Folk.None || tavern.Keeps(1) == Folk.None); k++) h.Frame();
+        Check.That(tavern.Keeps(0) != Folk.None && tavern.Keeps(1) != Folk.None, "Both stalls are laid out.");
+        h.For(2.4);
+        Go(28.9, 37.2, "the first stall");
+        h.For(3.4);
+        Go(37.4, 37.2, "the second stall");
+        h.For(3);
+
+        // And down by the fire, with Ulf.
+        Go(27.4, 37.6, "the fire");
+        for (int k = 0; k < 120 && tavern.Chosen.Thing != TavernThing.Seat; k++)
+        {
+            if (k == 30) Go(26.5, 37.6, "the log");
+            h.Frame();
+        }
+        if (tavern.Chosen.Thing == TavernThing.Seat) h.Tap(Keys.E);
+        h.For(11);
+        Check.That(tavern.Find(Folk.Ulf) is { There: true } && st.You.Seat >= 0, "They sit by the fire, the two of them.");
         film.Cut();
     }
 }

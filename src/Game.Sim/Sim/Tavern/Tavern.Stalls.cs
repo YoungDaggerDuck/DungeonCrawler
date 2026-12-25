@@ -47,7 +47,7 @@ public sealed partial class Tavern
     // Whoever has something to sell goes to their stall, or to a bare one.
     bool Sets(TavernState st, Guest g)
     {
-        if (!Sells(g.Who) || g.Last == TavernSpotKind.Stall || Hour is < StallsFrom or >= StallsUntil - 0.7) return false;
+        if (!Sells(g.Who) || g.Last == TavernSpotKind.Stall || Hour is < StallsFrom or >= StallsUntil - 0.7 || Leaves(st, g.Who)) return false;
         int stall = Array.IndexOf(st.Stalls, g.Who);
         for (int k = 0; k < stalls.Length && stall < 0; k++)
             if (st.Stalls[k] == Folk.None && At(stalls[k]) == null) stall = k;
@@ -55,6 +55,9 @@ public sealed partial class Tavern
         ToStall(g, stall, Math.Max(Packs + 12, Math.Min(st.Chance.Between(110.0, 240.0), Calendar.SecondsAt(StallsUntil) - Calendar.SecondsAt(Hour))));
         return true;
     }
+
+    // Nobody lays anything out who goes on that same morning.
+    bool Leaves(TavernState st, Folk who) => Bed(st, who) is { } stay && stay.Until < Hours + 4;
 
     void ToStall(Guest g, int stall, double stays)
     {
@@ -67,7 +70,7 @@ public sealed partial class Tavern
     {
         if (Hour >= StallsUntil - 1.2 || Array.IndexOf(st.Stalls, Folk.None) >= 0) return false;
         foreach (Guest g in st.People)
-            if (Sells(g.Who) && !g.Going && Array.IndexOf(st.Stalls, g.Who) < 0) return true;
+            if (Sells(g.Who) && !g.Going && Array.IndexOf(st.Stalls, g.Who) < 0 && !Leaves(st, g.Who)) return true;
         return false;
     }
 
@@ -98,7 +101,7 @@ public sealed partial class Tavern
         // While a stall is bare, whoever has something to sell does not sit long over their breakfast. If the player has only just come near, they have had it since the morning.
         foreach (Guest g in st.People)
         {
-            if (!Sells(g.Who) || g.Going || Array.IndexOf(st.Stalls, g.Who) >= 0 || Array.IndexOf(st.Stalls, Folk.None) is not (>= 0 and var bare)) continue;
+            if (!Sells(g.Who) || g.Going || Leaves(st, g.Who) || Array.IndexOf(st.Stalls, g.Who) >= 0 || Array.IndexOf(st.Stalls, Folk.None) is not (>= 0 and var bare)) continue;
             if (fresh) st.Stalls[bare] = g.Who;
             else if (g.There && g.For > 4 && Hour < StallsUntil - 1.5 && (g.Spot < 0 || StallOf(g.Spot) < 0)) g.Stays = Math.Min(g.Stays, g.For + st.Chance.Between(1.0, 8.0));
         }

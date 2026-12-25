@@ -8,8 +8,8 @@ namespace Game.Sim;
 
 public sealed partial class Company
 {
-    /// <summary>How fast they walk beside somebody who walks, in art pixels a second, and when they have fallen behind; how near they come, and how far off the player must be again for them to set out, in art pixels.</summary>
-    public const double Pace = Player.Speed * 1.02, Hurries = Player.Speed * 1.5, Stands = 25, SetsOut = 36;
+    /// <summary>How fast they walk beside somebody who walks, in art pixels a second, and when they have fallen behind; how near they come, how far off the player must be again for them to set out, and how far to a side of the player they stand, in art pixels.</summary>
+    public const double Pace = Player.Speed * 1.02, Hurries = Player.Speed * 1.5, Stands = 25, SetsOut = 36, BesideFrom = 17;
 
     /// <summary>How far off, in tiles, and for how long they get nowhere, in seconds, before they give up walking and are simply there.</summary>
     public const double LostBeyond = 22, LostAfter = 2.5;
@@ -45,7 +45,9 @@ public sealed partial class Company
         if (clear && far < (walks ? Stands : SetsOut))
         {
             f.Stuck = 0;
-            Halt(f, dt);
+            // Once the player stands still nobody stays standing before them, where they would hide them: a step or two to a side.
+            if (Hides(f, dx, dy) && Aside(f) is { } side) Walk(f, side.X, side.Y, Pace * 0.7, dt);
+            else Halt(f, dt);
             return;
         }
         double tx = player.X, ty = player.Y;
@@ -56,6 +58,22 @@ public sealed partial class Company
             (tx, ty) = f.Trail[0];
         }
         Walk(f, tx, ty, far > 5 * TS ? Hurries : far > 3 * TS ? Pace * 1.2 : Pace, dt);
+    }
+
+    // Whether they stand right before the player, who stands still: south of them, and hardly to a side.
+    bool Hides(Friend f, double dx, double dy) => dy < -1 && Math.Abs(dx) < BesideFrom && Math.Abs(s.Player.Body.VX) + Math.Abs(s.Player.Body.VY) < 6;
+
+    // A place at the player's side, on whichever side they are already unless that is closed; nothing if both are.
+    (double X, double Y)? Aside(Friend f)
+    {
+        Body player = s.Player.Body;
+        double way = f.Body.X >= player.X ? 1 : -1;
+        for (int k = 0; k < 2; k++, way = -way)
+        {
+            double x = player.X + way * (BesideFrom + 3), y = player.Y + 1;
+            if (!f.Body.Overlaps(s.World, x, y) && Clear(f.Body, x, y)) return (x, y);
+        }
+        return null;
     }
 
     // A step towards a place. It keeps count of the way, and of getting nowhere.

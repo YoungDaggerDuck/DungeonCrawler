@@ -10,7 +10,7 @@ The owner: "some can be paid to follow you and help you in battle for a few days
 
 **Six can be hired**, one at a time, for one to three days, for 5 to 10 coins a day (`Friends.cs`), each with a way of their own: Signe stands before the player with sword and shield; Rune shoots from as far off as he can; Dagny strikes with her pick, digs along and carries light; Ulf brings both fists down and draws everything to himself; Freja strikes nothing and heals; Villads raises his staff and one of five things happens.
 
-**They follow along the very steps the player took** (`Company.Walks.cs`), so there is no way they cannot go. Left behind for good, they are beside the player again a moment later.
+**They follow along the very steps the player took** (`Company.Walks.cs`), so there is no way they cannot go. Left behind for good, they are beside the player again a moment later. While the player stands still they stand to a side, never before them, where they would hide them.
 
 **Nobody dies of being the player's friend.** Beaten, they sit down on the ground and get up again.
 

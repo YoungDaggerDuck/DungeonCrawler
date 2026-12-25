@@ -48,6 +48,7 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 
 - Pull request 24 is open into `m20-wonders`, a draft; its checks are green and both builds come of them.
 - What each trader lays out on a stall, by who sells there, laid out and packed up before one's eyes. A friend sits down with the player.
+- 01:10 sent: a film of a morning at the stalls, and what each of the six sells.
 - Found by the tests written for it, and mended: whoever left vanished where they stood instead of walking down the road; Liv walked round the player's knees for ever at some
   seats; a friend parted with at the tavern walked off and came up the road again; a sign of how a line is said was read out in a friend's bubble; the key hid what somebody said.
 
