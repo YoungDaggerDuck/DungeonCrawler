@@ -84,3 +84,6 @@ table! Bedrooms larger and better! More rooms to the tavern!"
 - [x] The bonfire is one fire; the mole's quilt lies on him (0154)
 - [x] The cloak anew, worn and in the bag; the dash is not touched (0154)
 - He said nothing of which court: the river stones of the film are in; the other two are an export away.
+- [x] Sent at 10:20: a film from the game (the whirlwind twice, the bonfire, the mole, the cloak with its dash) and before beside now. Asked: is he too hard now (armour decides it), and which court.
+- [x] Seen in that film: two bubbles moved in from the window's top lay over each other. They stand one under the other now.
+- [x] Looked into: the pictures of his whirlwind do not make the atlas start over (two pages of four at the most, all through the fight).
