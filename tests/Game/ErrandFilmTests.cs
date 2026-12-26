@@ -16,7 +16,7 @@ public static class ErrandFilmTests
     const int TS = World.TS;
 
     /// <summary>It is an hour at the tavern, and the player stands at a place of the hollow, everybody having been about their day for a while.</summary>
-    static TavernState At(Hands h, double hour, double x, double y, double wait = 8)
+    internal static TavernState At(Hands h, double hour, double x, double y, double wait = 8)
     {
         TavernState st = h.Session.Tavern.State ?? TavernViewTests.Come(h);
         TavernViewTests.Turn(h.Session, hour);
@@ -27,7 +27,7 @@ public static class ErrandFilmTests
     }
 
     /// <summary>Somebody sits or stands at a place of the hollow and stays there.</summary>
-    static void Put(Hands h, Folk who, int spot, double stays = 400)
+    internal static void Put(Hands h, Folk who, int spot, double stays = 400)
     {
         Guest g = h.Session.Tavern.Find(who)!;
         TavernSpot at = AmberhollowPlan.Spots[spot];
@@ -38,7 +38,7 @@ public static class ErrandFilmTests
     }
 
     /// <summary>Says something by its number, once it has been read.</summary>
-    static void Answer(Hands h, TavernAnswer answer, double reads)
+    internal static void Answer(Hands h, TavernAnswer answer, double reads)
     {
         h.For(Film.Watched ? reads : 0.3);
         IReadOnlyList<TavernChoice> choices = h.Session.Tavern.Choices;
@@ -52,10 +52,10 @@ public static class ErrandFilmTests
     }
 
     // The place of the hall Birger likes: a stool at the bar.
-    static int Stool(int n) => Enumerable.Range(0, AmberhollowPlan.Spots.Length).Where(static k => AmberhollowPlan.Spots[k].Kind == TavernSpotKind.Bar).ElementAt(n);
+    internal static int Stool(int n) => Enumerable.Range(0, AmberhollowPlan.Spots.Length).Where(static k => AmberhollowPlan.Spots[k].Kind == TavernSpotKind.Bar).ElementAt(n);
 
     /// <summary>All before one errand of a line is done, and it is the next: under way, if so asked.</summary>
-    static ErrandState On(Hands h, string of, string errand, bool taken)
+    internal static ErrandState On(Hands h, string of, string errand, bool taken)
     {
         ErrandState line = h.Session.Errands[of];
         (line.Step, line.Taken) = (Array.FindIndex(line.Line.Errands, e => e.Name == errand), false);
@@ -64,7 +64,7 @@ public static class ErrandFilmTests
     }
 
     // Somebody sits at the bar, and the player goes up to them and begins to talk.
-    static void WalkUp(Hands h, Folk who, int spot)
+    internal static void WalkUp(Hands h, Folk who, int spot)
     {
         TavernState st = h.Session.Tavern.State!;
         TavernSpot at = AmberhollowPlan.Spots[spot];
@@ -76,7 +76,7 @@ public static class ErrandFilmTests
         h.PointAtScreen(1180, 90);
     }
 
-    static void Worn(Hands h, params ushort[] what)
+    internal static void Worn(Hands h, params ushort[] what)
     {
         foreach (ushort item in what)
             for (int g = 0; g < Bag.GearSlots; g++)

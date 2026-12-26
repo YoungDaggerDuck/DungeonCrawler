@@ -31,6 +31,7 @@ the book that lies with the map (J), with the fish and the flowers one has found
    other light is). Emberwort (where it was hot: hold a flame to it). Crab-thrift (the beach: it rides on a crab). Skypad (the
    skywell: out on the water, for the rod). Queen's petal (a glade: she wears it, and does not give it away). Echo lilies (a
    ruin: they sing, sing it back). Rockheart (deep in the rock: listen, and dig). She brews: salve, tonic, night eyes; at last a wreath.
+(What follows, 3 to 6, was not built: the owner's word, 26 December 2026. See progress.md.)
 3. **Nils: Mayor is gone.** (The donkey's name, as Nils has always called him.) The stall is empty. Hoofprints lead off. He
    stands somewhere and will not move but for a carrot. Home again he keeps things for the player in his saddlebags.
 4. **Bo: letters in bottles.** The first comes out of the water by itself, when one fishes or walks by a shore. Each letter says
