@@ -12,6 +12,11 @@ world, lit by what you place. It is written in C# on .NET 10 and FNA, on a small
   build it as written. **[model]** is behaviour to match. **[new]** is a starting design: it may be improved,
   with a decision record first. If something cannot work as written, do the nearest thing that keeps the
   guide's rules (§2) and record why.
+- **One cohesive world, mostly underground.** The owner's words (17 December 2026): "While the game is
+  'underground' per se, some places like groves, meadows, etc. should almost feel like you got outside! And the
+  above then maybe back 'under ground' feel! It's like a cohesive world containing it all!" So some places are
+  open, bright and green, as if out of doors, and leaving them feels like going under again. Light, sound and
+  music carry the change.
 - The game it should look and play like most is a top-down cave sandbox (the guide's "model"); the owner also
   names side-view and farming sandboxes as inspiration. Inspiration only: nothing is copied from any game.
 - **Where a decision record changes what the guide says, the record is what the code follows.** So far:
@@ -124,6 +129,13 @@ files that show them. A new pattern is written into it in the same pull request.
 
 ## How the work is done
 
+- **By a lead, builders and reviewers** (`docs/work/process.md`): the main session cuts the work into briefs and
+  steps and keeps `docs/work/board.md`; a fresh builder (Opus, effort high) builds a step at a time in a worktree
+  of its own, commits and pushes each green step and keeps `docs/work/<id>/progress.md`; a fresh reviewer (Opus,
+  effort xhigh, never the builder) reviews against the brief, probes and mutates, and writes its findings to a
+  file; fixes and second looks until a round finds no must-fix, three rounds at most. One builder and one
+  reviewer at a time, pipelined. No agent is a fork of the lead. A session that finds work in hand reads the
+  board first.
 - **Decide, and write it down.** Details are ours to decide, with a decision record
   (`docs/decisions/NNNN-title.md`: status, date, context, decision, consequences) for each choice that shapes
   the code. Change a decision with a new one. Ask the owner only about what is theirs: how the game looks,
