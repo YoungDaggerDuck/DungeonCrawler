@@ -253,5 +253,76 @@ def blush():
     m.strew("wpwpwwv", 0.022, 14, on="^", clear=((40, 27, 7),)); m.write("blush", "^")
 
 
+def coast():
+    """The island's edge, where the green country comes down to the sea (the plan's step 1): an open valley with a way worn down it and a bay of sand across its mouth; rock to the west with a cave's mouth on the sand;
+    and to the east rock that stands in the sea, with a cleft through it to a pocket of sand nobody sees from the land. From the sand's end on it is sea, which the mock-up lays (coast.py)."""
+    m = Map(84, 66, "e", "^")
+    n = lambda x, y, a, k: float(field(np.array(x + 20.0), np.array(y + 20.0), a, k)) - 0.5
+    shore = lambda x: 31.0 + 1.8 * np.sin(x / 9.0 + 0.6) + 1.0 * np.sin(x / 3.7 + 2) - 2.6 * np.exp(-((x - 40) / 13.0) ** 2)
+    for y in range(m.h):
+        for x in range(m.w):
+            west = 19.0 + 3.0 * np.sin(y / 6.0) + 9 * n(x, y, 7.0, 4) - max(0, y - 22) * 0.8                     # the western rock, which draws back toward the water
+            east = 63.0 + 2.4 * np.sin(y / 5.0 + 1) + 9 * n(x, y, 7.0, 5) + max(0, 14 - y) * 0.5                  # the eastern rock, which goes on down into the sea
+            north = 2.5 + 7 * n(x, y, 8.0, 6)
+            rock = x < west or (x > east and y < 40 + 5 * n(x, y, 6.0, 8)) or (y < north and abs(x - 44.5) > 2.6)   # a pass through the rock to the north: the way comes down it
+            m.g[y][x] = "e" if rock else "^"
+    m.smooth(3)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.g[y][x] != "^": continue
+            s_ = shore(x); wide = 3.0 + 4.6 * np.exp(-((x - 41) / 12.0) ** 2) + 3 * n(x, y, 5.0, 9)                # the beach: broad across the valley's mouth, a strip under the rock
+            if y > s_ - wide: m.g[y][x] = "-"
+    # the pocket of sand in the eastern rock, and the cleft the sea comes in by; stacks off the rock's corner
+    disc(m, 73.5, 30.5, 5.2, 3.6, "-", 3, 0.25, 3.0, on="e")
+    for y in range(32, 46):
+        for x in range(71, 75):
+            if abs(x - (72.6 + 0.8 * np.sin(y / 2.2))) < 1.4: m.g[y][x] = "-"
+    # darker grass in round drifts, and a way worn down the valley two tiles wide; sand and grass run into each other where they meet
+    for k, (x, y, rx, ry) in enumerate(((27, 9, 5.0, 3.2), (30, 17, 6.5, 3.0), (24, 23, 4.0, 3.0), (53, 9, 5.5, 3.4), (56, 17, 4.6, 4.0), (50, 22, 3.6, 2.4), (35, 5, 3.4, 2.0), (60, 6, 3.0, 2.4))):
+        disc(m, x, y, rx, ry, "*", 20 + k, 0.35, 3.0, on="^")
+    for _ in range(3):                                                              # a drift reads as one: no tile of it sticks out alone
+        old = [r[:] for r in m.g]
+        for y in range(1, m.h - 1):
+            for x in range(1, m.w - 1):
+                if old[y][x] not in "^*": continue
+                near = [old[y + j][x + i] for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
+                if near.count(old[y][x]) < 4 and near.count("e") < 3: m.g[y][x] = "*" if old[y][x] == "^" else "^"
+    way = lambda y: 41.0 + 4.6 * np.sin(y / 8.5 + 0.9) + 1.2 * np.sin(y / 3.4)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.g[y][x] in "^*" and abs(x + 0.5 - way(y)) < 1.25 + 0.35 * np.sin(y / 2.1): m.g[y][x] = "Z"
+    grassy = lambda x, y: 0 <= x < m.w and 0 <= y < m.h and m.g[y][x] in "^*"
+    sandy = lambda x, y: 0 <= x < m.w and 0 <= y < m.h and m.g[y][x] == "-"
+    for k, (x, y, rx, ry) in enumerate(((31, 23.5, 3.2, 1.8), (22, 27.5, 3.0, 1.6), (51, 24.5, 3.4, 2.2), (57, 27.6, 2.6, 1.5), (44, 21.8, 1.8, 1.2), (26, 25.0, 2.2, 1.4), (16.5, 29.2, 2.4, 1.3))):
+        disc(m, x, y, rx, ry, "^", 40 + k, 0.30, 2.6, on="-")
+    for k, (x, y, rx, ry) in enumerate(((36.5, 21.6, 2.4, 1.5), (47.5, 22.4, 2.2, 1.4), (54.5, 25.6, 1.8, 1.2))):
+        disc(m, x, y, rx, ry, "-", 50 + k, 0.30, 2.6, on="^*")
+    for _ in range(3):                                                              # a patch a tile thin is a slip
+        old = [r[:] for r in m.g]
+        for y in range(1, m.h - 1):
+            for x in range(1, m.w - 1):
+                if old[y][x] not in "-^": continue
+                near = [old[y + j][x + i] for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j]
+                if near.count(old[y][x]) < 3 and near.count("e") < 3: m.g[y][x] = "-" if old[y][x] == "^" else "^"
+    # the cave's mouth: a way of loam into the western rock from the sand, lit by what grows in it
+    for (x, y) in [(a, b) for a in range(9, 19) for b in range(24, 28)]:
+        if abs(y - (25.5 + 1.2 * np.sin(x / 3.0))) < 1.6 and m.g[y][x] == "e": m.g[y][x] = "j"
+    for (x, y) in [(a, b) for a in range(5, 12) for b in range(19, 27)]:
+        if np.hypot(x - 8, (y - 23) * 1.2) < 3.4 and m.g[y][x] == "e": m.g[y][x] = "j"
+    m.put("g", (7, 21), (10, 24), (14, 26), (6, 24))
+    # what stands: trees by kinds, each to its side of the valley; palms on the sand; plants in the darker grass; stones lie where they fell
+    for (x, y, t) in ((27, 8, "T"), (30, 12, "T"), (25, 15, "T"), (33, 6, "Y"), (29, 19, "T"), (24, 21, "Y"), (50, 7, "B"), (54, 11, "B"), (49, 14, "B"), (56, 17, "B"), (52, 20, "Y"), (47, 4, "B"), (35, 16, "T"), (58, 22, "T"), (22, 11, "T")):
+        if grassy(x, y): m.t[y][x] = t
+    for (x, y) in ((33, 26), (37, 25), (48, 25), (52, 27), (27, 28), (75, 29)):
+        if m.g[y][x] == "-": m.t[y][x] = "P"
+    m.strew("1f21f6", 0.10, 31, on="*")
+    m.strew("swp1", 0.03, 33, on="^")
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.t[y][x] in "1f26swp" and (abs(x + 0.5 - way(y)) < 2.6 or any(m.t[min(m.h - 1, y + j)][min(m.w - 1, max(0, x + i))] in "TBYP" for i in (-1, 0, 1) for j in (0, 1) if (i, j) != (0, 0))): m.t[y][x] = "."
+    m.put("u", (31, 22)).put("L", (42, 30)).put("l", (43, 30))
+    m.write("coast", "^")
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush"]: globals()[name]()
+    for name in sys.argv[1:] or ["keepers", "starwell", "grove", "hollow", "ember", "casting", "jungle", "beach", "snow", "spring", "forest", "cove", "oasis", "blush", "coast"]: globals()[name]()

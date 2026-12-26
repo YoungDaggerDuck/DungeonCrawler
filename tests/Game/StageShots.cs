@@ -71,6 +71,13 @@ public static class StageShots
                     Picture picture = CreatureArt.Paint(kind, facing, i);
                     Repo.SaveShot($"creatures/{Creatures.Of(kind).Name}-{facing}-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
                 }
+        // The explorer as the game draws them: standing, and the eight steps of the walk, each way (`sprites/explorer-South-0…8`).
+        foreach (global::Game.Sim.Heading heading in Enum.GetValues<global::Game.Sim.Heading>())
+            for (int i = 0; i <= FigureArt.Steps; i++)
+            {
+                Picture picture = art.Figure(FigureLook.Player, heading, i == 0 ? FigurePose.Stand : FigurePose.Walk + (i - 1));
+                Repo.SaveShot($"sprites/explorer-{heading}-{i}.{picture.OriginX}.{picture.OriginY}.png", picture.Colour);
+            }
         Check.That(File.Exists(Repo.PathOf("build", "shots", "sprites")) || Directory.Exists(Repo.PathOf("build", "shots", "sprites")), "The things are painted.");
     }
 
