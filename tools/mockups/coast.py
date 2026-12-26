@@ -53,6 +53,32 @@ LOOKS = {
     3: dict(name="Green northern sea", says="cooler and deeper in tone: kelp, less of the bed seen, a grey day", sea=ramp("#cfe8d6", "#a8d8c0", "#7dc5a8", "#56ae94", "#3d9784", "#2e8074", "#246a65", "#1d5756", "#174648", "#12383b", "#0e2c30", "#0b2226"),
             wide=7.5, shelf=16.0, surf=(18.0, 11.0), roll=96, trains=((0.0, 0), (0.52, 7)), breaks=0.54, swell=0.8, caps=0.4, clear=0.56, cloud=0.58, weed=0.60, bed=(0.90, 0.97, 0.98), crest=1.2, wake=14),
 }
+# The owner, 27 December 2026, of the three: "mix between clear lagoon and rolling surf". So the home water is as clear as the first and as wide, a shade bluer in the deep, and lines of breakers come in over it, fewer and lower than the second's.
+LOOKS[4] = dict(LOOKS[1], name="The home water", says="the lagoon's clear shallows, and lines of surf coming in over them", sea=[(np.asarray(a, F) + np.asarray(b, F)) / 2 for a, b in zip(LOOKS[1]["sea"], LOOKS[2]["sea"])],
+                wide=8.5, shelf=16.5, surf=(19.0, 11.0), roll=118, trains=((0.0, 0), (0.50, 7)), breaks=0.52, swell=0.8, caps=0.5, clear=0.64, cloud=0.62, weed=0.67, crest=1.5, wake=18)
+
+
+def sea_chest():
+    """A chest the sea brought, or somebody hid: old wood bound in iron, a brass lock, its lid round (after the tea room's, tearoom.chest)."""
+    from block import Vox, wood
+    from folk import BRASS, IRON, WALNUT
+    v = Vox(30, 20, 18); v.add(v.box(-10, 10, -11, 0, 0, 6.4), WALNUT, tone=0.1, tex=wood("x", 4, 3)); lid = 7.2 + 4.2 * np.sqrt(np.clip(1 - ((v.Y + 5.5) / 6.2) ** 2, 0, 1))
+    v.add((np.abs(v.X) < 10.5) & (v.Y > -11.5) & (v.Y < 0.5) & (v.Z > 6.4) & (v.Z < lid), WALNUT, soft=1.0, tone=0.5, tex=wood("x", 4, 5))
+    for x in (-8, 6): v.add((v.X > x) & (v.X < x + 2) & (v.Y > -12) & (v.Y < 0.8) & (v.Z < lid + 0.6), IRON, tone=0.9)
+    v.add(v.box(-1.6, 1.6, 0, 1.4, 4.6, 8.2), BRASS, tone=0.8); return v.sheet()
+
+
+def cask():
+    """A cask washed up, on its side in the sand with its head toward us: staves, two hoops, the round of its head."""
+    from block import Vox
+    from folk import HONEY, IRON, WALNUT
+    v = Vox(26, 24, 16); r = np.hypot(v.X, v.Z - 5.6); body = (r < 5.9 + 0.7 * np.sin((v.Y + 15) / 12.5 * np.pi)) & (v.Y > -15) & (v.Y < -2.5) & (v.Z > 0)
+    v.add(body, HONEY, soft=1.0, tone=-0.1, tex=lambda x, y, z, top: np.where(np.mod(np.arctan2(z - 5.6, x) * 4.4 + 20, 1) < 0.22, -1.0, 0))
+    for y in (-13.2, -6.4): v.add((r < 6.5) & (v.Y > y) & (v.Y < y + 1.7) & (v.Z > 0), IRON, tone=0.9)
+    v.add((r < 4.9) & (v.Y >= -2.5) & (v.Y < -1.7) & (v.Z > 0), WALNUT, tone=1.2, tex=lambda x, y, z, top: np.where(np.mod(x + 40, 2.4) < 0.6, -0.9, 0)); return v.sheet()
+
+
+BOTTLE = [V.drawn(r, dict(a="#d8fff0", b="#7fd6b8", c="#3f9a84", d="#f3e6c2", e="#8a5a3a", f="#235a50")) for r in (["..e.....", ".bbbbbc.", "abdddbcf", ".cccccf."],)]
 
 
 def stood_in(s, sunk):
@@ -87,8 +113,11 @@ class Coast(Place):
         # how deep it is, for its tone and for how much of its bed is seen: the shallows hardly at all, then the sand's edge goes down in two steps
         bar = smooth_(0.56, 0.74, field(X * 0.45, Y * 1.5, 34, 51)) * np.clip(S / 60, 0, 1); self.bar = bar; e = D1 + 3.0 * (field(X, Y, 9, 33) - 0.5); self.edge = e
         shal = 0.02 + 0.24 * np.clip(S / (L["wide"] * 16), 0, 1) ** 0.9 - 0.07 * bar
-        deep = 0.56 + 0.18 * np.clip(D1 / 130, 0, 1) + smooth_(-6, 30, D2) * (0.10 + 0.16 * np.clip(D2 / 70, 0, 1))
+        e2 = D2 + 4.0 * (field(X, Y, 11, 34) - 0.5); deep = np.where(e2 < 0, 0.60, np.where(e2 < 6, 0.68, np.where(e2 < 14, 0.76, 0.84)))         # each water one tone, its edge going down in two steps as the sand's does
         self.depth = np.where(e < 0, shal, np.where(e < 5, 0.36, np.where(e < 12, 0.46, deep))).astype(F)
+        # where the world ends the deep goes dark, three tiles of water kinds one after another: each a tile's own, its edge following the tiles as every shore here does
+        rows_out = th - 1 - ty + 1.3 * np.sin(tx / 5.0) + 2.2 * (field(tx * 1.0, ty * 1.0, 6.0, 43) - 0.5); self.dark_t = [V.whole(rows_out < k, 2) for k in (9.5, 6.3, 3.0)]
+        self.end = (sum((V.tiled(t_, X, Y, 60 + i, 1.6) + 3.0 * (field(X, Y, 9, 64 + i) - 0.5) > 0).astype(F) for i, t_ in enumerate(self.dark_t)) / 3.0).astype(F)
         # the way's end: its earth runs out into the sand
         for (x, y) in [q for q in self.at_("Z") if self.at(q[0], q[1] + 1) == "-"]:
             a = (slice((y + 1) * 16, (y + 2) * 16 + 6), slice(x * 16 - 3, x * 16 + 19)); d = (Y[a] - (y + 1) * 16) / 22 + np.abs(X[a] - x * 16 - 8) / 40; keep = (field(X[a], Y[a], 5, 88) * 0.6 + specks(self.xx[a], self.yy[a], 89) * 0.4 > 0.22 + 0.62 * d) & sandy[a]; img[a][keep] = self.earth[a][keep]
@@ -108,6 +137,7 @@ class Coast(Place):
             self.put(st, x / 16, y / 16, shade=False); wet_rocks.append((st, x, y)); solid |= ((X - x) / (r - 0.5)) ** 2 + ((Y - y + r * 0.34) / (r * 0.44)) ** 2 < 1
             al = cast(st); a, b = x - st.ox, y - st.oy; a0, b0, a1, b1 = max(0, a), max(0, b), min(self.W, a + al.shape[1]), min(self.H, b + al.shape[0]); self.shade_a[b0:b1, a0:a1] = np.maximum(self.shade_a[b0:b1, a0:a1], al[b0 - b:b1 - b, a0 - a:a1 - a])
         for k, (seed, r, high, up_) in enumerate(((61, 6.5, 5, 0), (64, 5, 4, 5), (67, 3.6, 3.2, 9), (70, 2.4, 2.4, 12))): self.put(G.stone(seed, r, high), 1150 / 16, (506 - up_) / 16, line=506 + k, shade=(k == 0))   # a cairn: somebody was here
+        self.put(sea_chest(), 1186 / 16, 512 / 16); self.put(cask(), 228 / 16, 538 / 16); V.lay(img, BOTTLE[0], 414, 546)                                    # what there is to find: a chest where only the sea leads, a cask and a bottle it brought
         near = cv2.distanceTransform((~solid).astype(np.uint8), cv2.DIST_L2, 3).astype(F); self.near_wall = near; self.solid = solid; self.wet_rocks = wet_rocks
         self.near_rock = cv2.distanceTransform((~(solid & ~wall)).astype(np.uint8), cv2.DIST_L2, 3).astype(F)
         reef = field(X, Y * 1.2, 26, 61) * 0.6 + field(X, Y * 1.2, 8, 62) * 0.4; stones = ((reef > 0.47 + 0.02 * near) & (near < 20)) | ((reef > 0.64) & (e > 14) & (e < 70))
@@ -133,7 +163,6 @@ class Coast(Place):
         self.day = np.repeat(np.clip(cv2.GaussianBlur(self.day, (0, 0), 5).mean(2, keepdims=True) * 1.25, 0.25, 1), 3, 2) * tint; self.day = np.maximum(self.day, cv2.GaussianBlur((S > 0).astype(F), (0, 0), 6)[..., None] * tint); self.rays[:] = 0
         cave = self.area(self.at_("j")) & ~wall; spill = cv2.GaussianBlur(self.day.mean(2), (0, 0), 15) * 0.85; self.day[cave] = np.maximum(self.day[cave], (spill[..., None] * np.array([1.0, 0.98, 0.9], F))[cave])
         for (x, y) in ((7, 21), (10, 24), (14, 26), (6, 24)): self.light(x * 16 + 8, y * 16 + 10, 5.0, (0.34, 0.86, 0.72), 1.25)
-        self.end = smooth_(self.H - 150, self.H - 10, Y + 14 * np.sin(X / 90.0) + 26 * (field(X, Y, 80, 95) - 0.5)).astype(F)                                 # where the world ends: the deep goes dark
         self.swell, self.chop, self.long = V.Sea(44, (0.10, -1.0), 3, 20, 0.42), V.Sea(17, None, 5, 20, 0.5), V.Sea(84, (0.25, -1.0), 9, 16, 0.40)
         cells = np.random.default_rng(5).random((26 * 26, 2)) * 256; g = np.mgrid[0:256, 0:256].transpose(1, 2, 0).reshape(-1, 1, 2).astype(F); d = np.abs(g - cells[None, :340].astype(F)); d = np.minimum(d, 256 - d); d = np.sort(np.hypot(d[..., 0] * 1.5, d[..., 1]), 1); self.lace = (d[:, 1] - d[:, 0]).reshape(256, 256).astype(F)
         self.still()
@@ -175,7 +204,7 @@ class Coast(Place):
         if mirror is not None:
             i, j = np.clip(yy + np.round(gy * 2.0).astype(int), 0, H - 1), np.clip(xx + np.round(gx * 1.8 + 0.8 * np.sin((yy + v.y0) * 0.55 + t * 1.7) * np.clip(depth * 2, 0, 1)).astype(int), 0, W - 1); c = mirror[i, j]
             k = c[..., 3] * 0.62 * np.where(np.abs(lean) > 1.7, 0.35, 1.0); body = body * (1 - k[..., None]) + (c[..., :3] * np.array([0.66, 0.84, 0.88]) + np.array([4, 16, 20])) * k[..., None]
-        end = self.end[v.q]; body *= (1 - (0.30 if getattr(self, "misty", False) else 0.86) * np.floor(end * 7) / 7)[..., None]; v.img[m] = body[m]
+        end = self.end[v.q]; body *= (1 - (0.30 if getattr(self, "misty", False) else 0.84) * end ** 0.8)[..., None]; v.img[m] = body[m]
         for k in (1, 2): q = m & (g >= k) & (end < 0.30 + 0.5 * specks(xx, yy, 5)); v.img[q] = v.img[q] * 0.30 + np.array([176, 226, 214], F) * 0.70 if k == 1 else np.array([246, 255, 246], F); v.glow[q] = np.maximum(v.glow[q], 0.12 * k)
         if L["caps"]:                                                                                            # whitecaps where the long swell is steepest: a short white line, and a lace of foam behind it
             cap = (long_ > 1.75 - 0.25 * L["caps"]) & (far_ + out_ > 0.6) & (field(X * 1.0 + 11 * t, Y * 2.0, 26, 91) > 0.50) & (end < 0.5); top = cap & ~np.roll(cap, -1, 0)
@@ -238,7 +267,7 @@ class Coast(Place):
         return self.picture(x0, y0, w, high, t, things, [], (0.17, 0.19, 0.25), day=1.0, paint=self.paint, air=air, bloom=0.14)
 
 
-WINDOWS = dict(valley=(424, 250), wading=(380, 470), cove=(864, 372), crags=(800, 596), cave=(24, 258), deep=(300, 626), end=(430, 786))
+WINDOWS = dict(valley=(424, 250), wading=(380, 470), cove=(864, 372), crags=(800, 596), cave=(24, 258), deep=(300, 626), end=(430, 786), brought=(96, 396))
 WHO = [(662, 384, "South", 3), (584, 606, "South", 0)]
 INK, DIM, GOLD = "#f2e8d0", "#a9a08c", "#e8c66a"
 
@@ -283,11 +312,42 @@ def sheets(out, t=3.0):
     stack(ends).save(os.path.join(out, "worlds-end.png"))
 
 
+KINDS = (("rock", "#4a3528"), ("grass", "#86b93a"), ("a way of earth", "#8a6a4a"), ("cave floor", "#3f5a4c"), ("sand", "#e6c58c"), ("shallows: feet go in", "#73d5ca"), ("the shelf: an edge", "#217997"),
+         ("the deep", "#144364"), ("the dark, 1", "#0f3048"), ("the dark, 2", "#0a1f30"), ("the dark, 3: the world ends", "#050d16"))
+
+
+def by_tile(p):
+    """The same stretch as the game would count it: a square a tile, each of one kind."""
+    k = np.zeros((p.th, p.tw), int)
+    for y, row in enumerate(p.map):
+        for x, c in enumerate(row): k[y, x] = 0 if c == "e" else 1 if c in "^*" else 2 if c == "Z" else 3 if c == "j" else 4
+    sea = p.open_t & (k == 4); k[sea] = 5; k[sea & p.shelf_t] = 6; k[sea & p.deep_t] = 7
+    for i, t_ in enumerate(p.dark_t): k[sea & p.deep_t & t_] = 8 + i
+    tones = np.array([hexc(c) for _, c in KINDS], F); a = np.repeat(np.repeat(tones[k], 16, 0), 16, 1); a[::16] *= 0.90; a[:, ::16] *= 0.90; return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def chosen(out, t=3.0):
+    """The second round, after the owner's picks (27 December 2026): the home water, the world's end by the tile, what there is to find; and the stretch as the game would count it."""
+    p = Coast(4); rows = []
+    for name, title, says in (("wading", "The home water: the lagoon and the surf, mixed", "as clear and as wide as the lagoon; lines of breakers come in over it, lower and fewer than the surf's"),
+                              ("cove", "A chest where only the sea leads", "old wood bound in iron, by the cairn in the pocket of sand"),
+                              ("brought", "What the sea brought", "a cask washed up under the rock, and a bottle on the wet sand: things to walk over to"),
+                              ("end", "The dark deep, by the tile", "three kinds of water one after another, each darker: their edges follow the tiles, as every shore here does")):
+        x, y = WINDOWS[name]; rows += [bar(1440, title, says), big(p.frame(t, x, y, 480, 270, WHO), 3)]
+    stack(rows).save(os.path.join(out, "round2.png")); x, y = WINDOWS["wading"]; big(p.frame(t, x, y, 480, 270, WHO), 4).save(os.path.join(out, "home-water.png"))
+    whole = big(p.frame(t, who=WHO), 1); tiles = by_tile(p); key = Image.new("RGB", (1344, 64), "#14131a"); d = ImageDraw.Draw(key); x0, y0 = 16, 8
+    for name, c in KINDS:
+        if x0 + 40 + len(name) * 9 > 1330: x0, y0 = 16, y0 + 28
+        d.rectangle([x0, y0, x0 + 17, y0 + 17], fill=c, outline="#f2e8d0"); words(key, x0 + 25, y0 - 1, name, 16, INK, bold=False); x0 += 46 + int(len(name) * 9)
+    stack([bar(1344, "The coast, and the same stretch as the game counts it", "above, the picture; below, a square a tile: every tile is of one kind, and its edge is drawn soft"), whole, key, tiles]).save(os.path.join(out, "by-the-tile.png"))
+
+
 if __name__ == "__main__":
     from PIL import ImageDraw
     from kit import words
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     if sys.argv[2:] == ["sheets"]: sheets(out); sys.exit()
+    if sys.argv[2:] == ["chosen"]: chosen(out); sys.exit()
     for look in [int(a) for a in sys.argv[2:]] or [1]:
         p = Coast(look); save(p.frame(3.0, who=WHO), os.path.join(out, "coast-%d-whole.png" % look), 1)
         for name, (x, y) in WINDOWS.items(): save(p.frame(3.0, x, y, 480, 270, WHO), os.path.join(out, "coast-%d-%s.png" % (look, name)), 3)
