@@ -1,7 +1,8 @@
 // /find (Commands.cs is the hub): says where the nearest one of something is, in the cave about the player,
 // which is what is not put away (Keeping). A kind of tile, a creature, an item lying on the ground, a chamber of
 // the plan, or the start; or, by its name or title in full, the nearest ground of a biome, as the plan's map has
-// it (decision 0048), which makes nothing. The answer is a note with the tile it found (NoteKind.Found), which the interface
+// it (decision 0048), which makes nothing; or the nearest structure of a kind generation placed, and whether its
+// tiles are still as it laid them (Commands.Structures.cs). The answer is a note with the tile it found (NoteKind.Found), which the interface
 // marks for a while. It changes nothing. Ties go to the lower row, then the column further west, so the answer
 // does not depend on the order chunks happen to be kept in.
 
@@ -47,6 +48,21 @@ public sealed partial class Commands
             string title = map.Rules.Biomes[biome].Kind.Title;
             if (map.Map.NearestOf(biome, px, py, FindsBiomesWithin) is { } at) Found(title, at.X, at.Y, px, py);
             else Reply($"There is no {title} within {FindsBiomesWithin} tiles of you.");
+            return;
+        }
+
+        if (s.Generation.Plan is { } placed && Exactly(name, StructureNames(placed)) is { } structure)
+        {
+            // A structure: the nearest of its kind generation placed, and whether its tiles are still as it laid them.
+            string title = placed.Structures.All[structure].Kind.Title;
+            if (NearestStructure(placed, structure, px, py) is not { } laid)
+            {
+                Reply($"There is no {title.ToLowerInvariant()} within {FindsPlotsWithin * Plots.Size} tiles of you.");
+                return;
+            }
+            int? changed = Changed(laid);
+            Found($"The nearest {title.ToLowerInvariant()}", laid.Go.X, laid.Go.Y, px, py,
+                changed > 0 ? $" It is not as it was made: {changed} of its tiles have been dug or built on." : "");
             return;
         }
 
@@ -100,9 +116,9 @@ public sealed partial class Commands
         return null;
     }
 
-    // "The nearest torch is 6 tiles east and 2 north, at (6, -2)."
-    void Found(string what, int x, int y, int px, int py) =>
-        s.Note(new Note(NoteKind.Found, $"{what} is {Way(x - px, y - py)}, at ({x}, {y}).", X: x, Y: y));
+    // "The nearest torch is 6 tiles east and 2 north, at (6, -2)." and what more there is to say of it.
+    void Found(string what, int x, int y, int px, int py, string more = "") =>
+        s.Note(new Note(NoteKind.Found, $"{what} is {Way(x - px, y - py)}, at ({x}, {y}).{more}", X: x, Y: y));
 
     // A way in tiles, in words: "6 tiles east and 2 north", "1 tile west", "where you stand".
     static string Way(int dx, int dy)

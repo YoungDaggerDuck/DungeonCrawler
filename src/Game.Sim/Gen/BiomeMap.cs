@@ -40,12 +40,16 @@ public sealed class BiomeMap
         warped = rules.Zones.Count > 2 || rules.Zones[1].Biomes.Length > 1;
     }
 
+    /// <summary>How many tiles it has been asked for: a counter for tests of how much work a plot does (PlotTests).</summary>
+    public long Asked { get; private set; }
+
     /// <summary>How far a zone's sectors are turned, in bearing units: where its first sector begins, unwobbled.</summary>
     public int TurnOf(int zone) => turns[zone];
 
     /// <summary>The zone and the biome of a tile.</summary>
     public BiomeAt At(int x, int y)
     {
+        Asked++;
         long far2 = (long)x * x + (long)y * y;
         ZoneRule first = rules.Zones[0];
         if (far2 < (long)first.Outer * first.Outer)

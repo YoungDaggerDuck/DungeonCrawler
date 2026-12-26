@@ -72,6 +72,74 @@ public static class LifeTests
     }
 
     [Test]
+    public static void WhatAStructureHoldsIsPutThereOnce()
+    {
+        foreach (int seed in new[] { 1, 42 })
+        {
+            var plan = new Plan(seed);
+            var again = new Plan(seed);
+            int far = plan.Rules.Zones[^1].Inner + 16, places = 0;
+            foreach (Laid laid in plan.PlacedIn(-far, -far, far, far).Where(l => l.Creatures.Count > 0).Take(6))
+            {
+                ushort native = plan.Rules.Biomes[laid.Biome].Native;
+                string name = $"Seed {seed}: the {plan.Structures.All[laid.Kind].Kind.Name} at ({laid.X}, {laid.Y})";
+                Check.That(native != Creatures.None, $"{name} is laid in a biome with a native creature.");
+                foreach ((int x, int y) in laid.Creatures)
+                {
+                    places++;
+                    Chunk chunk = ChunkGen.Make(plan, Num.FloorDiv(x, Chunk.Size), Num.FloorDiv(y, Chunk.Size));
+                    List<Spawn> here = Life.In(plan, chunk);
+                    Check.Equal(1, here.Count(sp => (sp.X, sp.Y) == (x, y)), $"{name}: one creature is put at its place for one ({x}, {y}).");
+                    Check.That(here.Any(sp => (sp.X, sp.Y) == (x, y) && sp.Creature == native), $"{name}: it is {Creatures.Of(native).Name}, the biome's native creature.");
+                    Check.That(here.SequenceEqual(Life.In(again, ChunkGen.Make(again, chunk.Cx, chunk.Cy))), $"{name}: its chunk made again holds the same.");
+                }
+            }
+            Check.That(places >= 6, $"Seed {seed}: structures of the ring have places for creatures ({places}).");
+        }
+
+        // Where the biome's life rules would put a creature on every open tile, a structure's place for one still holds
+        // one creature, the one it is built to hold: the rules pass over it.
+        WorldTables teeming = WorldTables.Game with
+        {
+            Biomes = [.. WorldTables.Game.Biomes.Select(b => b.Life.Length == 0 ? b : b with { Life = [.. b.Life.Select(l => l with { OneIn = 1 })] })],
+        };
+        var full = new Plan(1, teeming);
+        int fullFar = full.Rules.Zones[^1].Inner + 16, checkedPlaces = 0;
+        foreach (Laid laid in full.PlacedIn(-fullFar, -fullFar, fullFar, fullFar).Where(l => l.Creatures.Count > 0).Take(4))
+            foreach ((int x, int y) in laid.Creatures)
+            {
+                Chunk chunk = ChunkGen.Make(full, Num.FloorDiv(x, Chunk.Size), Num.FloorDiv(y, Chunk.Size));
+                List<Spawn> here = Life.In(full, chunk);
+                Check.That(here.Count > Chunk.Area / 8, $"Every open tile of the chunk ({chunk.Cx}, {chunk.Cy}) has a creature ({here.Count}).");
+                Check.Equal(1, here.Count(sp => (sp.X, sp.Y) == (x, y)), $"Still one creature is put at the place for one ({x}, {y}).");
+                checkedPlaces++;
+            }
+        Check.That(checkedPlaces >= 4, $"Structures with places for creatures were looked at ({checkedPlaces}).");
+
+        // In play: a barrow's guardians are put there when its chunks are made, and not again when they come back.
+        GameSession s = NewGame.Start(1);
+        Plan game = s.Generation.Plan!;
+        Laid barrow = game.PlacedIn(-400, -400, 400, 400).First(l => l.Kind == game.Structures.IndexOf("barrow") && l.Creatures.Count > 0);
+        ushort guardian = game.Rules.Biomes[barrow.Biome].Native;
+        int Guardians() => s.Mobs.All.Count(m => m.Kind.Id == guardian && barrow.Near(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS), 2)) +
+            ((KeptAside)s.Keeping.Keeper).All.Sum(k => k.Mobs.Count(m => m.Kind.Id == guardian && barrow.Near(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS), 2)));
+        void Settle()
+        {
+            s.Step();
+            while (s.Generation.Waiting > 0) s.Step();
+        }
+        s.Player.StandAt((barrow.Go.X + 0.5) * TS, (barrow.Go.Y + 0.5) * TS);
+        Settle();
+        int there = Guardians();
+        Check.That(there >= barrow.Creatures.Count, $"The barrow's guardians are put in it as its chunks are made ({there}, {barrow.Creatures.Count} places).");
+        s.Player.StandAt(8, 8);
+        Settle();
+        s.Player.StandAt((barrow.Go.X + 0.5) * TS, (barrow.Go.Y + 0.5) * TS);
+        Settle();
+        Check.Equal(there, Guardians(), "Coming back puts none there a second time: those there came back with their chunks.");
+    }
+
+    [Test]
     public static void ACreatureOfABiomeIsPutThereOnceAndComesBackWithItsChunk()
     {
         GameSession s = NewGame.Start(1);

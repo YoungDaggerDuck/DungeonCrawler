@@ -124,7 +124,7 @@ Sheets of the art come from the art lab, with ours beside the references.
 the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
 work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
 the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
-world (`window.png`) and the newest thing to see (now `border.png`, a border of the ring's biomes), and the README and any doc that shows the
+world (`window.png`) and the newest thing to see (now `gate.png`, a gate's hall at the first area's edge), and the README and any doc that shows the
 game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
 
@@ -202,8 +202,9 @@ Shown by: `src/Game.Client/Art/FigureArt.cs`, `docs/art/style.md`, decision 0015
 same measures, scores the one against the other, checks the owner's rules, and writes a report and sheets to
 `build/artlab`. A round that is judged good is pinned (`docs/art/scores.json`) and written up
 (`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned. What has no reference
-is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`, and
-`biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`).
+is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`,
+`biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`, and
+`structures.png`, a screen round each kind of structure as seed 1's plan places it).
 Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
 
 ### A small picture is rows of letters and a palette
@@ -458,8 +459,61 @@ Shown by: `src/Game.Sim/Gen/ChunkGen.cs`, `Cell.cs`, `Cave.cs`, `Ways.cs`, `Pits
 ### A set piece is a map written as text, stamped in by each chunk it touches
 
 `StartRoom.Map` is rows of letters; `?` leaves whatever the cave has. The `Lay` pass stamps it last, so it
-overrules the cave, and nothing lies loose in its rectangle. The plan keeps passages from crossing it.
+overrules the cave and every structure, and nothing lies loose in its rectangle. The plan keeps passages from crossing it.
 Shown by: `src/Game.Sim/Gen/StartRoom.cs`, `Lay.cs`.
+
+### A structure is a line in a table, laid into letters when it is placed
+
+A kind of structure (`StructureKind`) names its form, its letters and where it stands, by string; the plan resolves
+the table once (`StructureRules`), refusing what will not do with a sentence. Everything is written in one table of
+letters (`Letters`): the fixed letters of a text map, which mean the same everywhere, letters relative to the biome
+it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, and a kind's own. When placed, its
+form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings, rooms grown
+over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries), and the
+letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
+places. Laying is one path for every form. What a structure is built to hold (its biome's native creature at each
+`C`) is put there with its chunk (`Life.In`); the console finds the nearest of a kind (`Commands.Structures.cs`), and
+the map outlines each one. Where it stands is decided from the seed alone before any chunk asks,
+by cost (the first area's, `Plan.Sites.cs`), and its doors are joined to the ways by `Joining`; the `Lay` pass then
+stamps it into every chunk it touches, so it is the same whichever chunk is made first. A plan's list of what was
+placed (`Plan.Placed`) says what generation put there; what is there now is read from the tiles.
+Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Sim/Gen/Letters.cs`, `Laid.cs`,
+`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
+and 0053.
+
+### A key place is a line in a table, fixed when the world is made
+
+A key place (`KeyPlace`) names a stamp written facing north, the zone at whose edge it stands, how many and how far
+apart. The plan places key places first, at bearings its generator draws (`Plan.Keys.cs`), turns each to face out,
+and gives it a way out (`Key.Way`) through the band beyond: the one kind of way the Ways pass opens in solid rock. The
+plot where that way ends joins it like a door. The gates are the first.
+Shown by: `src/Game.Sim/Content/KeyPlace.cs`, `Structures.cs` (`Keys`), `src/Game.Sim/Gen/Plan.Keys.cs`, `Key.cs`,
+`tests/Game/KeyPlaceTests.cs`, decision 0054.
+
+### Past the first area, the world is planned in plots: a cache that decides nothing
+
+A plot is a square of 64 tiles, planned from the seed and its place alone when first asked for: its doors on its
+edges (each placed by the edge alone, so both neighbours agree), its biome's hollows, and passages joining them,
+nothing reaching more than `Plots.Reach` past its edge. The plan keeps plots in a cache of its own, which is never
+saved, never iterated, and never decides when anything happens: `Generation` plans a few a tick ahead of the chunks
+that will need them, and a chunk made in its turn plans what it still needs. The test of it is that a game which
+forgets its plots every tick is the same game. A new thing a plot plans keeps to its plot and is planned by its
+generator in a fixed order.
+Shown by: `src/Game.Sim/Gen/Plots.cs`, `Plot.cs`, `Ways.cs`, `src/Game.Sim/Sim/Generation.cs`, `tests/Game/PlotTests.cs`,
+decision 0053.
+
+### A passage is laid only where it can be walked; what it cannot reach is left to the pick
+
+What joins places in generation is one function (`Joining.Join`), given the tiles a passage may run through (what the
+Ways pass opens there, off what is laid over it) and the bounds of its bends. It takes the first bend that can be
+walked, and never lays one that something would cut; a place it cannot join is left for the player to dig to, never
+behind what no pick of the time breaks. The clearings before a structure's doors (`Clearing`) are chambers like any
+other in the plan's or the plot's list; the bays round it, a few hollows against its edge, are the structure's own
+(`Laid.Bays`, asked by `Laid.Hugs`, which never opens a pocket it walls in); the same pass opens both. The test of reaching is a search over whole worlds that may dig at a cost (`tests/Support/Reach.cs`,
+the one flood fill the tests share, over worlds and over letters), many worlds made side by side, each from its own
+plan, and checked in order.
+Shown by: `src/Game.Sim/Gen/Joining.cs`, `Clearing.cs`, `Plan.cs` (`PassageOpens`), `Plot.cs`, `tests/Support/Reach.cs`,
+`tests/Game/ReachTests.cs`, decision 0053.
 
 ### A kept file is written whole, and read with the copy before it
 

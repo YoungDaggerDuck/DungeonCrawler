@@ -1,0 +1,56 @@
+// A kind of structure, resolved for generation (StructureRules.cs): its line of the table, its place in it, its sites
+// with their biomes by their places in the tables, and the generator and salts it draws with in a plot, worked out
+// once from its StructureKind.
+
+using Engine;
+using Game.Content;
+
+namespace Game.Gen;
+
+public sealed record StructureRule
+{
+    public StructureKind Kind { get; }
+
+    /// <summary>Its place in the table of structures.</summary>
+    public required int Index { get; init; }
+
+    /// <summary>The ground its floors are of (StructureKind.Floor), or none for the biome's.</summary>
+    public ushort Floor { get; init; }
+
+    /// <summary>Where it stands: a biome by its place in the tables, how many in the first area, one plot in how many elsewhere.</summary>
+    public required (int Biome, int Count, int OneIn)[] Sites { get; init; }
+
+    /// <summary>
+    /// The number its generator in a plot is drawn with, mixed with the seed and the plot (Plot.cs): the hash of
+    /// "structures." and its name, so that a structure added later moves none of the others. Worked out once.
+    /// </summary>
+    public int Generator { get; }
+
+    /// <summary>The salt of its roll in a plot (one plot in so many) and of its cost there, to break ties.</summary>
+    public int Roll { get; }
+    public int Cost { get; }
+
+    public StructureRule(StructureKind kind)
+    {
+        Kind = kind;
+        Generator = Hash.Text($"structures.{kind.Name}");
+        Roll = Hash.Text($"structures.{kind.Name}.plots");
+        Cost = Hash.Text($"structures.{kind.Name}.cost");
+    }
+
+    /// <summary>How many in one plot in so many it stands in a biome, by the biome's place in the tables; 0 if it does not stand there by plots.</summary>
+    public int OneInPlotsOf(int biome)
+    {
+        foreach ((int b, _, int oneIn) in Sites)
+            if (b == biome) return oneIn;
+        return 0;
+    }
+
+    /// <summary>True if it may stand in a biome, by the biome's place in the tables.</summary>
+    public bool StandsIn(int biome)
+    {
+        foreach ((int b, _, _) in Sites)
+            if (b == biome) return true;
+        return false;
+    }
+}
