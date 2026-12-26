@@ -32,9 +32,23 @@ public sealed class Shot
     /// <summary>How many times it has turned.</summary>
     public int Bounced;
 
+    // For one that leaps (decision 0124): how many leaps it has made, how long it has been in this one, and how long this one lasts.
+    public int Leapt;
+    public double LeapFor, LeapLasts;
+
+    /// <summary>How high it is over the ground, in art pixels, so far into its tick: for the picture.</summary>
+    public double HighAt(double more)
+    {
+        double u = LeapLasts <= 0 ? 0 : Math.Clamp((LeapFor + more) / LeapLasts, 0, 1);
+        return Kind.High * 4 * u * (1 - u);
+    }
+
     /// <summary>Everything it has hit already: a shot hits a thing once.</summary>
     public List<Being> Struck { get; } = [];
 }
+
+/// <summary>A place where something leaping came down: what it was, where and which way, and when. For the client to show; nothing in the simulation reads it back.</summary>
+public readonly record struct Splash(ShotKind Kind, double X, double Y, double DirX, double DirY, bool Last);
 
 public sealed class Flight(GameSession s)
 {
@@ -48,19 +62,53 @@ public sealed class Flight(GameSession s)
     /// </summary>
     public int NextId { get; internal set; } = 1;
 
-    /// <summary>Looses a shot from a place towards a direction. It takes its owner's side and never hits its owner.</summary>
+    /// <summary>Raised as something that leaps comes down.</summary>
+    public event Action<Splash>? CameDown;
+
+    /// <summary>Looses a shot from a place towards a direction, whose length is how far off what is aimed at is. It takes its owner's side and never hits its owner.</summary>
     public Shot Loose(ShotKind kind, Being owner, double x, double y, double dirX, double dirY)
     {
-        double length = Math.Sqrt(dirX * dirX + dirY * dirY);
+        double length = Math.Sqrt(dirX * dirX + dirY * dirY), far = length;
         if (length < 1e-9) (dirX, dirY, length) = (0, 1, 1);
         var shot = new Shot
         {
             Id = NextId++, Kind = kind, Owner = owner, X = x, Y = y, PreviousX = x, PreviousY = y,
             DirX = dirX / length, DirY = dirY / length, Life = kind.Life, BouncesLeft = kind.Bounces,
         };
+        if (kind.Leaps > 0) shot.LeapLasts = Math.Max(0.12, (kind.Aimed ? Math.Min(far, kind.Leap * World.TS) : kind.Leap * World.TS) / (kind.Speed * World.TS));
         all.Add(shot);
-        s.Sound("loose-" + kind.Name, x, y);
+        s.Sounds.At(kind.Sound, x, y);
         return shot;
+    }
+
+    /// <summary>True while a shot that comes back to the one who loosed it is out.</summary>
+    public bool IsOut(Being owner)
+    {
+        foreach (Shot shot in all)
+            if (shot.Owner == owner && shot.Kind.Returns) return true;
+        return false;
+    }
+
+    /// <summary>
+    /// A great wind from a place (decision 0149): what the player's side has in the air within so far of it is turned about and blown away from it, and does not get far.
+    /// </summary>
+    public void BlowBack(double x, double y, double within)
+    {
+        foreach (Shot shot in all)
+        {
+            double dx = shot.X - x, dy = shot.Y - y, far = Math.Sqrt(dx * dx + dy * dy);
+            if (shot.Owner.Side != Side.Player || far > within) continue;
+            if (far > 0.5) (shot.DirX, shot.DirY) = (dx / far, dy / far);
+            shot.Life = Math.Min(shot.Life, 0.25);
+        }
+    }
+
+    // It turns for home: what it hit going out it may hit again, and it has a whole life to get back in.
+    static void TurnBack(Shot shot)
+    {
+        shot.Bounced = 1;
+        shot.Life = shot.Kind.Life;
+        shot.Struck.Clear();
     }
 
     /// <summary>One tick: every shot flies its step.</summary>
@@ -70,10 +118,73 @@ public sealed class Flight(GameSession s)
         {
             Shot shot = all[i];
             (shot.PreviousX, shot.PreviousY) = (shot.X, shot.Y);
+            if (shot.Kind.Leaps > 0)
+            {
+                if (Leap(shot, dt)) all.RemoveAt(i);
+                continue;
+            }
+            if (shot.Kind.Returns)
+            {
+                // Half its life out it turns; and once turned it makes for its owner, wherever they are, and is home when it is there.
+                if (shot.Bounced == 0 && shot.Life <= shot.Kind.Life / 2) TurnBack(shot);
+                if (shot.Bounced > 0)
+                {
+                    double hx = shot.Owner.Body.X - shot.X, hy = shot.Owner.Body.Y - shot.Y, far = Math.Sqrt(hx * hx + hy * hy);
+                    if (!shot.Owner.Alive || far <= shot.Kind.Speed * World.TS * dt + 2)
+                    {
+                        all.RemoveAt(i);
+                        continue;
+                    }
+                    (shot.DirX, shot.DirY) = (hx / far, hy / far);
+                }
+            }
             bool ended = Fly(shot, shot.Kind.Speed * World.TS * dt);
             shot.Life -= dt;
             if (ended || shot.Life <= 0) all.RemoveAt(i);
         }
+    }
+
+    // One that leaps (decision 0124) goes on its way through the air, over whatever is low, over pits and water and over creatures; a wall in its way brings it down before it. Where each leap
+    // ends it comes down. It gives back whether that was the last of it.
+    bool Leap(Shot shot, double dt)
+    {
+        double step = shot.Kind.Speed * World.TS * dt, x1 = shot.X + shot.DirX * step, y1 = shot.Y + shot.DirY * step;
+        bool stopped = false;
+        if (Collision.FirstTile(s.World, shot.X, shot.Y, x1, y1, Layers.Terrain) is { } wall)
+        {
+            double back = Math.Max(0, wall.T - 0.02);
+            (x1, y1, stopped) = (shot.X + shot.DirX * step * back, shot.Y + shot.DirY * step * back, true);
+        }
+        (shot.X, shot.Y) = (x1, y1);
+        shot.LeapFor += dt;
+        if (!stopped && shot.LeapFor < shot.LeapLasts - dt / 2) return false;
+        shot.Leapt++;
+        bool last = stopped || shot.Leapt >= shot.Kind.Leaps;
+        ComeDown(shot, last);
+        shot.LeapFor = 0;
+        shot.Struck.Clear();
+        return last;
+    }
+
+    // Everything hostile round the place it comes down is hit once: pushed away from it, and held if it holds.
+    void ComeDown(Shot shot, bool last)
+    {
+        ShotKind kind = shot.Kind;
+        double reach = kind.Burst * World.TS;
+        var player = shot.Owner as Player;
+        double harm = kind.Harm * (player?.Times(Skill.Ranged) ?? 1);
+        foreach (Being target in s.Fighting.Near(shot.X - reach, shot.Y - reach, shot.X + reach, shot.Y + reach).ToArray())
+        {
+            if (target == shot.Owner || !Sides.Hostile(shot.Owner.Side, target.Side)) continue;
+            double dx = target.Body.X - shot.X, dy = target.Body.Y - shot.Y, far = Math.Sqrt(dx * dx + dy * dy);
+            if (far > reach + target.HurtRadius) continue;
+            (double px, double py) = far > 1e-6 ? (dx / far, dy / far) : (shot.DirX, shot.DirY);
+            if (!s.Fighting.Land(target, new Hit(harm, px * kind.Push, py * kind.Push, shot.Owner))) continue;
+            player?.Train(Skill.Ranged, Skills.RangedExperience);
+            if (kind.Holds > 0 && target is Mob mob) mob.Held = Math.Max(mob.Held, kind.Holds);
+        }
+        s.Sounds.At(kind.Bursts, shot.X, shot.Y, 0.9);
+        CameDown?.Invoke(new Splash(kind, shot.X, shot.Y, shot.DirX, shot.DirY, last));
     }
 
     // Flies a shot a distance, meeting what is on the way. It gives back whether the shot ended.
@@ -125,7 +236,13 @@ public sealed class Flight(GameSession s)
             }
             else
             {
-                s.Sound("shot-lands", shot.X, shot.Y);
+                s.Sounds.At(shot.Kind.Lands, shot.X, shot.Y, 0.7);
+                if (shot.Kind.Returns && shot.Bounced == 0)
+                {
+                    (shot.X, shot.Y) = (shot.X + nx * 0.01, shot.Y + ny * 0.01);
+                    TurnBack(shot);
+                    return false;
+                }
                 if (shot.BouncesLeft <= 0) return true;
             }
 

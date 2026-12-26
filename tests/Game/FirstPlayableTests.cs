@@ -83,7 +83,7 @@ public static class FirstPlayableTests
         Mob mossback = session.Mobs.All.Single(m => StartRoom.Covers(TileOf(m.Body).X, TileOf(m.Body).Y));
         Moment("a new game");
 
-        // ---- Walking, by keyboard: three facings, the side one mirrored ----
+        // ---- Walking, by keyboard: four sides, each lit from the same way ----
         h.PointAt(0.5, 2.5);
         foreach ((Keys key, Heading heading, int dx, int dy) in new[] { (Keys.A, Heading.West, -1, 0), (Keys.W, Heading.North, 0, -1), (Keys.D, Heading.East, 1, 0), (Keys.S, Heading.South, 0, 1) })
         {
@@ -92,17 +92,13 @@ public static class FirstPlayableTests
             double walked = (player.Body.X - x0) * dx + (player.Body.Y - y0) * dy;
             Check.Equal(heading, player.Heading, $"Holding {key}, the figure faces {heading}.");
             Check.That(player.Walking && walked > 24, $"And walks that way ({walked:0} pixels in half a second).");
-            Check.That(scene.Movers.Any(m => m.Picture.SamePixels(scene.Figure(heading))), $"It is drawn facing {heading}.");
+            Check.That(scene.Movers.Any(m => Enumerable.Range(0, FigureArt.Steps).Any(step => ReferenceEquals(m.Picture, scene.Figure(heading, FigurePose.Walk + step)))), $"It is drawn facing {heading}.");
             if (key == Keys.W) Moment("walking");
             h.Up(key).For(0.2);
         }
         PixelCanvas front = scene.Figure(Heading.South), back = scene.Figure(Heading.North), east = scene.Figure(Heading.East), west = scene.Figure(Heading.West);
-        Check.That(!front.SamePixels(back) && !front.SamePixels(east) && !back.SamePixels(east), "The figure has three facings: its front, its back and its side.");
-        bool mirrored = !east.SamePixels(west);
-        for (int y = 0; y < east.Height && mirrored; y++)
-            for (int x = 0; x < east.Width; x++)
-                mirrored &= east.GetPacked(x, y) == west.GetPacked(east.Width - 1 - x, y);
-        Check.That(mirrored, "Facing west, it is its side mirrored.");
+        Check.That(!front.SamePixels(back) && !front.SamePixels(east) && !back.SamePixels(east), "The figure is seen from its front, its back and its side.");
+        Check.That(!east.SamePixels(west) && !west.SamePixels(Sprites.Mirrored(east)), "Facing west it is a picture of its own, not its other side mirrored: the light stays where it is.");
 
         // ---- Walking, by gamepad: the left stick walks, the right stick aims, the trigger uses ----
         h.RestPointer();
@@ -141,7 +137,7 @@ public static class FirstPlayableTests
         h.PointAtTile(EarthFar.X, EarthFar.Y);
         Check.That(h.Until(() => !world.IsWall(EarthFar.X, EarthFar.Y), 4), "And the earth behind it.");
         h.Button(false);
-        Check.That(h.Sounds.Contains("dig-earth") && h.Sounds.Contains("break-earth"), "Digging and breaking can be heard.");
+        Check.That(h.Sounds.Contains("dig.earth") && h.Sounds.Contains("break.earth"), "Digging and breaking can be heard.");
         Check.That(h.WalkTo(EarthFar.X + 1.5, EarthFar.Y + 0.5), "The player walks through where the earth was.");
         Check.That(h.Until(() =>
         {
@@ -152,7 +148,7 @@ public static class FirstPlayableTests
         }, 6), "And over what fell.");
         h.LetGo();
         Check.Equal(2, player.Bag.CountOf(Items.Earth), "Each tile of earth that was dug is now carried.");
-        Check.That(h.Sounds.Contains("take"), "Taking it can be heard.");
+        Check.That(h.Sounds.Contains("pickup"), "Taking it can be heard.");
         Moment("through the earth");
 
         // ---- Stone is too hard for a first pick ----
@@ -167,7 +163,7 @@ public static class FirstPlayableTests
         h.Button(false);
         Check.Equal(Tiles.StoneWall, world.GetTile(TileLayer.Wall, Pillar.X, Pillar.Y), "After four strikes of a wooden pick, the stone still stands.");
         Check.Equal(1.0, session.Digging.HealthLeft(Pillar.X, Pillar.Y), "Without a scratch.");
-        Check.That(h.Sounds.Count(s => s == "too-hard-stone") >= 3, "Each strike rings off it.");
+        Check.That(h.Sounds.Count(s => s == "clank") >= 3, "Each strike rings off it.");
         Check.That(thrownBack, "And throws the player back a little.");
         Moment("stone is too hard");
 
@@ -176,7 +172,7 @@ public static class FirstPlayableTests
         h.Hold(Items.Earth).PointAtTile(EarthFar.X, EarthFar.Y).Click();
         Check.Equal(Tiles.EarthWall, world.GetTile(TileLayer.Wall, EarthFar.X, EarthFar.Y), "Earth that was dug is placed again where it stood.");
         Check.Equal(1, player.Bag.CountOf(Items.Earth), "One is left.");
-        Check.That(h.Sounds.Contains("place-earth"), "Placing can be heard.");
+        Check.That(h.Sounds.Contains("place.earth"), "Placing can be heard.");
         Moment("earth placed again");
 
         // ---- A torch, and the floor behind a wall ----
@@ -221,7 +217,7 @@ public static class FirstPlayableTests
         }, 2), "The arrow comes to an end.");
         Check.That(furthest > (FenceEast.X + 1) * TS, $"It flew over both fences (to {furthest / TS:0.0} tiles).");
         Check.That(furthest <= Pillar.X * TS + 1e-6 && furthest > (Pillar.X - 1) * TS, "And stopped at the wall beyond them.");
-        Check.That(h.Sounds.Contains("loose-arrow") && h.Sounds.Contains("shot-lands"), "Loosing and landing can both be heard.");
+        Check.That(h.Sounds.Contains("loose.bow") && h.Sounds.Contains("shot.lands"), "Loosing and landing can both be heard.");
 
         // ---- A creature: noticed through the bars, shot over them, let out, and met ----
         Check.That(TileOf(mossback.Body).X > Gate.X && mossback.Health == mossback.MaxHealth, "The creature of the pen is still in it, unhurt: the fence has kept it there.");
@@ -328,7 +324,7 @@ public static class FirstPlayableTests
 
         Check.That(h.Until(() => !player.Alive, 120), "Standing there, the player is struck until they die.");
         Check.Equal(1, player.Deaths, "That is one death.");
-        Check.That(h.Sounds.Contains("death"), "It can be heard.");
+        Check.That(h.Sounds.Contains("die.player"), "It can be heard.");
         h.For(0.5);
         Moment("dead");
         h.Down(Keys.D).Button().For(1);

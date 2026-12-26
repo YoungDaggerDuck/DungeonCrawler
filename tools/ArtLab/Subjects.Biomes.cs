@@ -31,6 +31,8 @@ public static partial class Subjects
         for (int b = 0; b < rules.Biomes.Count; b++)
         {
             BiomeRule biome = rules.Biomes[b];
+            // A biome of places is on no map: its places are on the places' sheet (decision 0073).
+            if (biome.OfPlaces) continue;
             if (biome.Open != null)
             {
                 (int mx, int my) = plan.Map.MiddleOf(b);

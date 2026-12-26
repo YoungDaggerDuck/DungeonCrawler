@@ -3,7 +3,8 @@
 // owner's own (docs/art/process.md, docs/art/style.md).
 //
 // This file is the hub: targets, scores and rules. Lab.Report.cs writes the report and the sheets;
-// Pinned.cs keeps the scores the art has been held to.
+// Pinned.cs keeps the scores the art has been held to. Matches.cs holds the measures of two pictures, ours beside a
+// part of the owner's own (decision 0077), which Run takes for every subject of ours that names one.
 
 using Engine.Graphics;
 
@@ -42,7 +43,7 @@ public sealed class LabResult
 public static class Lab
 {
     /// <summary>The groups the owner asked the references to be put in, in the order they are reported.</summary>
-    public static readonly string[] Groups = ["terrain", "creatures", "cohesive"];
+    public static readonly string[] Groups = ["terrain", "creatures", "cohesive", "owner"];
 
     public static LabResult Run(IReadOnlyList<Subject> ours, IReadOnlyList<Subject> references)
     {
@@ -51,6 +52,12 @@ public static class Lab
         var readings = new List<Reading>();
         foreach (Subject subject in references)
         {
+            // A kind of the owner's group gives ours its targets, so only a part of the owner's own pictures may be of
+            // one: a study part of such a kind would pull ours towards another's work without a match naming it
+            // (review 1, S8).
+            if (subject.Kind.StartsWith("owner-", StringComparison.Ordinal) && !subject.MayBeFollowedClosely)
+                throw new InvalidOperationException($"The reference part '{subject.Name}' is of the kind '{subject.Kind}', but its picture may not be followed closely: " +
+                    "only a part of the owner's own art may be a target for ours (decision 0077).");
             foreach (Measure measure in Measures.For(subject))
             {
                 if (measure.Of(subject) is not { } value) continue;
@@ -69,6 +76,24 @@ public static class Lab
                 targets.TryGetValue((subject.Kind, measure.Name), out Target? target);
                 bool scored = target != null && !subject.Unscored.Contains(measure.Name) && measure.Sense != Sense.Shown;
                 readings.Add(new Reading(subject, measure, value, target, scored ? Score(value, target!, measure.Sense) : null));
+            }
+        }
+
+        // Ours beside the owner's own: a match for each subject that names a part (decision 0077). Only a part of a
+        // picture that may be followed closely may be named: any other reference is measured and never matched.
+        foreach (Subject subject in ours)
+        {
+            if (subject.Against is not { } against) continue;
+            Subject theirs = references.FirstOrDefault(r => r.Name == against)
+                ?? throw new InvalidOperationException($"Our '{subject.Name}' is set against '{against}', which is no part of the references (parts.json).");
+            if (!theirs.MayBeFollowedClosely)
+                throw new InvalidOperationException($"Our '{subject.Name}' is set against '{against}', a part of a picture that may not be followed closely: " +
+                    "only the owner's own art may be matched; every other reference is measured and never matched (decision 0077).");
+            foreach (Match match in Matches.All)
+            {
+                if (match.Of(subject, theirs) is not { } taken) continue;
+                bool scored = match.Scores && !theirs.ShownOnly.Contains(match.Name) && !subject.Unscored.Contains(match.Name);
+                readings.Add(new Reading(subject, match.As, taken.Value, match.TargetFor(taken.Theirs), scored ? match.Score(taken.Value) : null));
             }
         }
 
@@ -107,11 +132,11 @@ public static class Lab
     /// <summary>The most a surface may look like itself moved one tile along, in per cent, over other distances.</summary>
     public const double MostRepeat = 4;
 
-    /// <summary>The least a figure's colours may differ from the floor it stands on, under a torch: of 441.</summary>
-    public const double LeastApart = 95;
+    /// <summary>The least a figure's colours may differ from the floor it stands on, under a torch: of 441. The little folk (decision 0144) are warm in warm light, and seen from behind mostly hair and a pack: their light edge and the blue and red of their coat and scarf make up for it.</summary>
+    public const double LeastApart = 60;
 
-    /// <summary>A figure's size in art pixels: the owner's reference figure is about 20 high and 13 wide.</summary>
-    public const int FigureLow = 18, FigureHigh = 22, FigureNarrow = 11, FigureWide = 15;
+    /// <summary>A figure's size in art pixels: two tiles high, half of it head, as the owner chose on 24 December 2026 (decision 0142).</summary>
+    public const int FigureLow = 28, FigureHigh = 36, FigureNarrow = 18, FigureWide = 28;
 
     /// <summary>A label's letters and their ring, the letters and the black of the cave: the least apart in brightness, of 255; and the ring and a lit floor.</summary>
     public const double LeastLetterApart = 160, LeastRingFromFloor = 60;
@@ -220,18 +245,51 @@ public static class Lab
         return new Rgba((byte)Math.Round(r / n), (byte)Math.Round(g / n), (byte)Math.Round(b / n));
     }
 
+    /// <summary>The most a tree or plant may match itself across its middle, in per cent of its left half's pixels.</summary>
+    public const double MostMirrored = 60;
+
+    // The plants that stand, besides the trees, held to that rule.
+    static readonly string[] Growing = ["reeds", "bush-", "boulder-", "tall-grass-", "fanleaf-", "glowcap", "fern-", "leaf-clump-", "mushrooms-", "pebbles-", "cut-bush", "blue-spikes-", "flowers-", "log-", "tree-stump-"];
+
+    // How much of a picture's left half is the same colour as the pixel across the middle of what it holds, in per cent.
+    static double Mirrored(PixelCanvas picture)
+    {
+        int x0 = picture.Width, x1 = -1;
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = 0; x < picture.Width; x++)
+                if (picture.GetPixel(x, y).A > 0) (x0, x1) = (Math.Min(x0, x), Math.Max(x1, x));
+        int held = 0, same = 0;
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = x0; x < (x0 + x1 + 1) / 2; x++)
+            {
+                Rgba left = picture.GetPixel(x, y);
+                if (left.A == 0) continue;
+                held++;
+                if (picture.GetPixel(x0 + x1 - x, y) == left) same++;
+            }
+        return held == 0 ? 0 : 100.0 * same / held;
+    }
+
     static List<RuleResult> Rules(IReadOnlyList<Subject> ours, List<Reading> readings)
     {
         var rules = new List<RuleResult>();
-        Subject[] things = [.. ours.Where(s => s.Kind is "sprite" or "object")];
+        Subject[] things = [.. ours.Where(s => s.Kind is "sprite" or "object" or "tree")];
 
-        var outlined = things.Select(s => (Subject: s, Black: Measures.All.First(m => m.Name == "edge-black").Of(s) ?? 0)).ToList();
+        var outlined = things.Where(s => !s.Licensed).Select(s => (Subject: s, Black: Measures.All.First(m => m.Name == "edge-black").Of(s) ?? 0)).ToList();
         rules.Add(new RuleResult("no-ink-outline", $"No thing has an ink outline: at most {MostEdgeBlack:0} per cent of its edge is near black.",
             outlined.All(o => o.Black <= MostEdgeBlack), string.Join(", ", outlined.Select(o => $"{o.Subject.Name} {o.Black:0.#}%"))));
 
         var soft = things.Where(s => s.Picture.Pixels.ToArray().Any(p => p >> 24 is not (0 or 255))).Select(s => s.Name).ToList();
         rules.Add(new RuleResult("hard-edges", "Every pixel of a thing that stands is wholly there or wholly not.", soft.Count == 0,
             soft.Count == 0 ? $"{things.Length} things" : "soft: " + string.Join(", ", soft)));
+
+        // No tree nor plant that stands is built of mirrored halves (guide §6): of the pixels its left half holds, at most
+        // MostMirrored per cent are the same colour as the pixel across its middle (review 1, M2). (What people made, a
+        // fence or a charm, may be even.)
+        var halves = things.Where(s => s.Kind == "tree" || Growing.Any(g => s.Name.StartsWith(g, StringComparison.Ordinal)))
+            .Select(s => (s.Name, Same: Mirrored(s.Picture))).ToList();
+        rules.Add(new RuleResult("no-mirrored-halves", $"Nothing that stands is mirrored halves: at most {MostMirrored:0} per cent of a left half matches its right across the middle.",
+            halves.All(h => h.Same <= MostMirrored), string.Join(", ", halves.Where(h => h.Same > 40).Select(h => $"{h.Name} {h.Same:0}%"))));
 
         var black = things.Where(s => s.Picture.Pixels.ToArray().Any(p => p == 0xFF000000u)).Select(s => s.Name).ToList();
         rules.Add(new RuleResult("no-pure-black", "No thing holds pure black: the darkest tone is a dark colour.", black.Count == 0,
@@ -241,8 +299,9 @@ public static class Lab
         rules.Add(new RuleResult("whole-small-top", "A block alone's top is seen whole: none of it is dark, as the owner wants it.",
             tops.All(r => r.Value == 0), string.Join(", ", tops.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
 
-        var repeats = readings.Where(r => r.Subject.Ours && r.Measure.Name == "repeat").ToList();
-        rules.Add(new RuleResult("no-repeat", $"No surface repeats from tile to tile: at most {MostRepeat:0} per cent more like itself one tile along.",
+        // A ground drawn as a tile repeated is meant to repeat (decision 0088): the rule asks every other surface.
+        var repeats = readings.Where(r => r.Subject.Ours && !r.Subject.Tiled && r.Measure.Name == "repeat").ToList();
+        rules.Add(new RuleResult("no-repeat", $"No surface repeats from tile to tile, but a ground drawn as a tile: at most {MostRepeat:0} per cent more like itself one tile along.",
             repeats.All(r => r.Value <= MostRepeat), string.Join(", ", repeats.Select(r => $"{r.Subject.Name} {r.Value:0.#}%"))));
 
         // Under a torch, how far a figure's colours are from the floor it stands on: the mean distance of its
@@ -266,7 +325,7 @@ public static class Lab
         rules.AddRange(InterfaceRules(ours));
 
         var figures = ours.Where(s => s.Name.StartsWith("figure-")).Select(s => (s.Name, Box: Measures.BoxOf(s.Picture))).ToList();
-        rules.Add(new RuleResult("figure-size", $"A figure is {FigureLow} to {FigureHigh} pixels high and {FigureNarrow} to {FigureWide} wide, as the owner's reference figure is.",
+        rules.Add(new RuleResult("figure-size", $"A figure is {FigureLow} to {FigureHigh} pixels high and {FigureNarrow} to {FigureWide} wide, as the owner's little folk are.",
             figures.All(f => f.Box.Height is >= FigureLow and <= FigureHigh && (f.Name.EndsWith("side") || f.Box.Width is >= FigureNarrow and <= FigureWide)),
             string.Join(", ", figures.Select(f => $"{f.Name} {f.Box.Width} x {f.Box.Height}"))));
         return rules;

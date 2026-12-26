@@ -4,6 +4,7 @@
 //   An open tile takes f only so far as straight lines from the source to it cross no wall. The lines go to
 //   the tile's four corners (a little inside them), and the tile takes the share that are clear, which
 //   softens the edge of a shadow.
+//   A shut door takes light on the side it comes from, and none goes past it (decision 0117).
 //   A wall takes nothing. Its top is dark, and the rim of its top and its front face are lit from the floor
 //   beside them (LightField.cs), so a wall never shows light from a room it does not border.
 //
@@ -27,7 +28,8 @@ public sealed class LightStamp
     /// <summary>The share of the light each tile takes on its floor, row by row. A wall takes none.</summary>
     public float[] Share { get; private set; } = [];
 
-    bool[] walls = [];
+    // The walls in the square, and what stops light: they, and shut doors.
+    bool[] walls = [], stops = [];
 
     /// <summary>Works the stamp out for a source at a place, in tiles (a tile's middle is at .5), with a reach in tiles.</summary>
     public void Make(World world, double sourceX, double sourceY, double reach)
@@ -41,6 +43,7 @@ public sealed class LightStamp
         {
             Share = new float[Size * Size];
             walls = new bool[Size * Size];
+            stops = new bool[Size * Size];
         }
 
         // The walls in the square, read once, so that the lines below never ask the world.
@@ -51,7 +54,9 @@ public sealed class LightStamp
             {
                 int x = X0 + i, y = Y0 + j;
                 if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
-                walls[j * Size + i] = chunk != null && chunk.Tiles(TileLayer.Wall)[Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1))] != Tiles.None;
+                int at = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
+                walls[j * Size + i] = chunk != null && chunk.Tiles(TileLayer.Wall)[at] != Tiles.None;
+                stops[j * Size + i] = walls[j * Size + i] || (chunk != null && Tiles.IsShut[chunk.Tiles(TileLayer.Object)[at]]);
             }
         }
 
@@ -104,7 +109,7 @@ public sealed class LightStamp
             }
             if ((uint)x >= (uint)Size || (uint)y >= (uint)Size) return true;
             if (x == tx && y == ty) return true;
-            if (walls[y * Size + x]) return false;
+            if (stops[y * Size + x]) return false;
         }
         return true;
     }

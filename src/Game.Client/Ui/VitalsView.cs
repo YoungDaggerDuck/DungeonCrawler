@@ -17,14 +17,14 @@ public static class VitalsView
     public const double HealthPerHeart = Player.MostHealth / Layout.VitalsCount;
 
     /// <summary>
-    /// How much health one heart shows for a most health (decision 0033): HealthPerHeart, until the row's ten
-    /// hearts are not enough; past that, a heart's share grows, so the ten always show it all.
+    /// How much health one heart shows for a most health (decisions 0033 and 0138): HealthPerHeart, until the twelve hearts
+    /// there is room for are not enough; past that, a heart's share grows, so the twelve always show it all.
     /// </summary>
-    public static double PerHeart(double mostHealth) => Math.Max(HealthPerHeart, mostHealth / Layout.VitalsCount);
+    public static double PerHeart(double mostHealth) => Math.Max(HealthPerHeart, mostHealth / Layout.HeartsMost);
 
-    /// <summary>How many hearts a most health is shown in: one for each share, up to the row's ten.</summary>
+    /// <summary>How many hearts a most health is shown in: one for each share, up to twelve.</summary>
     public static int HeartsFor(double mostHealth) =>
-        Math.Clamp((int)Math.Ceiling(mostHealth / PerHeart(mostHealth) - 1e-9), 1, Layout.VitalsCount);
+        Math.Clamp((int)Math.Ceiling(mostHealth / PerHeart(mostHealth) - 1e-9), 1, Layout.HeartsMost);
 
     /// <summary>How full a heart or a droplet is, from 0 to 1: the `index`th of a row in which each shows `per`.</summary>
     public static double Fill(double amount, double per, int index) => Math.Clamp((amount - index * per) / per, 0, 1);

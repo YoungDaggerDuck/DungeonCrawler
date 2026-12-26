@@ -69,6 +69,12 @@ public sealed partial class Renderer2D
         set => Target.State.Tint = value;
     }
 
+    /// <summary>
+    /// A tint to each corner of every picture drawn while it is set, in place of Tint, and blended between them: a thing drawn in parts takes its light
+    /// without a step where two parts meet, since both have the same light at the corners they share. Nothing for Tint.
+    /// </summary>
+    public (Rgba NorthWest, Rgba NorthEast, Rgba SouthWest, Rgba SouthEast)? Corners { get; set; }
+
     public void ClipRect(double x, double y, double w, double h)
     {
         ref PainterState s = ref Target.State;

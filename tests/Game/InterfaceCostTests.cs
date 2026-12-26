@@ -1,8 +1,9 @@
 // What a frame of the interface costs (decision 0028): with the bag open, stacks in it, a stack lifted, a name
 // shown under the pointer, notes, a notice and the chat's lines about, or with the crafting window open at a
-// workbench, or on the title, a frame of the interface's input and drawing makes nothing new for the collector,
+// workbench, or the name of a place come into showing and its song followed, or stood on a natural place, whose felt
+// biome is counted from the tiles round it, or on the title, a frame of the interface's input and drawing makes nothing new for the collector,
 // once the lines are broken and the glyphs made; nor does the
-// window's reading of the hardware. What is counted is the whole of what the frames made, so that a few bytes
+// window's reading of the hardware, nor a change of song. What is counted is the whole of what the frames made, so that a few bytes
 // now and then are not lost in a share a frame. A frame of the window should not make garbage that pauses the
 // game now and then.
 
@@ -10,7 +11,9 @@ using Engine;
 using Engine.Graphics;
 using Engine.Input;
 using Engine.Testing;
+using Engine.Audio;
 using Game.Art;
+using Game.Audio;
 using Game.Client;
 using Game.Content;
 using Game.Sim;
@@ -80,12 +83,69 @@ public static class InterfaceCostTests
     }
 
     [GpuTest]
+    public static void AFrameNamingAPlaceMakesNothingNew(Renderer2D renderer)
+    {
+        // The name of the biome come into shows at the top (decision 0060): each frame the felt biome is asked where the
+        // player stands, and the name is drawn.
+        // The song follows it (Playing.FollowSong): here mossdeep is given the title's song, heard through a soundscape over
+        // an offline mixer.
+        var art = new ArtLibrary();
+        WorldTables tables = WorldTables.Game with
+        {
+            Biomes = [.. WorldTables.Game.Biomes.Select(b => b.Name == "mossdeep" ? b with { Song = Music.Title } : b)],
+        };
+        var mixer = new Mixer(new SoundBank([]), Music.Make());
+        var scape = new Soundscape(mixer.Bank, mixer, 1);
+        var h = new Hands(NewGame.Start(1, tables: tables), art, sound: scape);
+        h.Session.Spawning.Quiet = true;
+        h.For(0.3).Say("/go mossdeep").For(1.05);
+        Check.That(h.Interface.Place.Showing && h.Interface.Place.Text == "Mossdeep", "The name of mossdeep shows.");
+        Check.Equal(Music.Title, scape.Song, "Its song plays.");
+        long made = Made(renderer, art, h, h.Playing.FollowSong);
+        Check.Equal(0L, made, $"{Frames} frames asking the felt biome, naming the place and following its song make nothing new, in bytes all told.");
+    }
+
+    [GpuTest]
+    public static void AFrameStoodOnGrassMakesNothingNew(Renderer2D renderer)
+    {
+        // On a natural place each frame asks what is felt from the tiles round the player (decision 0073): a gate on the
+        // ground underfoot, then a square of tiles counted into a kept array. Seed 1's glade is felt as a meadow, and its
+        // song, daylight's, is followed.
+        var art = new ArtLibrary();
+        var mixer = new Mixer(new SoundBank([]), Music.Make());
+        var scape = new Soundscape(mixer.Bank, mixer, 1);
+        var h = new Hands(NewGame.Start(1), art, sound: scape);
+        h.Session.Spawning.Quiet = true;
+        h.For(0.3).Say("/go glade").For(1.05);
+        int x = Num.FloorToInt(h.Player.Body.X / World.TS), y = Num.FloorToInt(h.Player.Body.Y / World.TS);
+        Check.That(Tiles.Of(h.World.GetTile(TileLayer.Ground, x, y)).Family == "grass", "The player stands on grass.");
+        Check.Equal(h.Session.Rules.IndexOf("meadow"), h.Interface.Place.Biome, "The glade is felt as a meadow.");
+        Check.Equal(Music.Daylight, scape.Song, "Daylight's song plays.");
+        long made = Made(renderer, art, h, h.Playing.FollowSong);
+        Check.Equal(0L, made, $"{Frames} frames stood on grass, feeling the place from its tiles and following its song, make nothing new, in bytes all told.");
+    }
+
+    [Test]
+    public static void ChangingTheSongMakesNothingNew()
+    {
+        // In play the song changes at every biome whose song differs: the change itself makes nothing either.
+        var mixer = new Mixer(new SoundBank([]), Music.Make());
+        var scape = new Soundscape(mixer.Bank, mixer, 1);
+        BiomeKind singing = WorldTables.Game.Biomes[0] with { Song = Music.Title }, quiet = WorldTables.Game.Biomes[0] with { Song = "" };
+        for (int i = 0; i < 60; i++) scape.PlaySong(Music.For(i % 2 == 0 ? singing : quiet));
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < Frames; i++) scape.PlaySong(Music.For(i % 2 == 0 ? singing : quiet));
+        long made = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check.Equal(0L, made, $"{Frames} changes of song make nothing new, in bytes all told.");
+    }
+
+    [GpuTest]
     public static void AFrameOfTheTitleMakesNothingNew(Renderer2D renderer)
     {
         using var temp = new TempFolder("title-cost");
         var art = new ArtLibrary();
         const int Wide = 1280, High = 720;
-        var running = new Running(new Options { DataFolder = temp.Folder }, art, Wide, High, () => 7);
+        var running = new Running(new Options { DataFolder = temp.Folder, Exact = true }, art, Wide, High, TestLuck.Never, () => 7);
         var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         using var canvas = new GpuCanvas(renderer, Wide, High, depth: false);
         var input = new InputState();
@@ -127,7 +187,7 @@ public static class InterfaceCostTests
 
     // What the interface's input and drawing make over the frames counted, all told, with the same input each frame
     // and nothing pressed: the pointer where it is. The first frames make the glyphs and break the lines, and are not counted.
-    static long Made(Renderer2D renderer, ArtLibrary art, Hands h, Action? alsoEachFrame = null)
+    internal static long Made(Renderer2D renderer, ArtLibrary art, Hands h, Action? alsoEachFrame = null)
     {
         var lettering = new Lettering(Tests.Engine.TextTests.Tiny);
         using var canvas = new GpuCanvas(renderer, h.Wide, h.High, depth: false);

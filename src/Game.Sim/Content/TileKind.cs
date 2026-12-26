@@ -41,6 +41,35 @@ public sealed record TileKind
     public bool Flat { get; init; }
 
     /// <summary>
+    /// For ground: true if no feet stand on it, as still water (decision 0071). It stops feet and nothing else, as a
+    /// pit does (engine guide §8.5): a shot flies over it, and nothing is built on it.
+    /// </summary>
+    public bool Edge { get; init; }
+
+    /// <summary>
+    /// For ground: true if it lies open to the sky, where the cave's roof has fallen away (decision 0072). It looks,
+    /// ranks and sounds as the ground it is the open-air kind of; the light, the simulation's light and the sound read
+    /// it.
+    /// </summary>
+    public bool Sky { get; init; }
+
+    /// <summary>
+    /// For an object: true for a fence, which joins every other fence and any wall on its four sides (decision 0110). Alone
+    /// it is a post. What it looks like joined is the client's (ObjectArt.Fences.cs); the simulation reads nothing of it.
+    /// </summary>
+    public bool Joins { get; init; }
+
+    /// <summary>
+    /// For a door (decision 0117): the kind it is once open, by name, on the one that is shut; and the kind it is once shut, on
+    /// the one that is open. Game.Sim's Doors turns one into the other. A shut door stops light as a wall does.
+    /// </summary>
+    public string Opens { get; init; } = "";
+    public string Shuts { get; init; } = "";
+
+    /// <summary>For a wall: true for one that is built and not rock (decision 0111). It has no ground of its own.</summary>
+    public bool Built { get; init; }
+
+    /// <summary>
     /// For what can be dug or picked up (engine guide §8.3): its health, and the threshold a strike must
     /// beat. A strike takes its harm less the threshold; at or under the threshold it takes nothing.
     /// 0 health means it cannot be dug at all.
@@ -51,6 +80,44 @@ public sealed record TileKind
     /// <summary>The item it leaves when it is dug out, by name. "" for none.</summary>
     public string Drops { get; init; } = "";
 
-    /// <summary>How many of that item it leaves.</summary>
+    /// <summary>How many of that item it leaves: at least.</summary>
     public int DropCount { get; init; } = 1;
+
+    /// <summary>
+    /// The most of that item it leaves, drawn from the session's chance (Luck.Count, decision 0067): from DropCount to
+    /// this. 0 for exactly DropCount.
+    /// </summary>
+    public int DropsUpTo { get; init; }
+
+    /// <summary>For a chest: all that lies in it, which the blow that opens it gives, whole (decision 0129).</summary>
+    public (string Item, int Count)[] Holds { get; init; } = [];
+
+    /// <summary>
+    /// For an object: what it leaves on its tile when it is taken, by name, such as the stump of roots cut (decision
+    /// 0066). "" for nothing. What it leaves comes back to what was taken if the growth table says so.
+    /// </summary>
+    public string Leaves { get; init; } = "";
+
+    /// <summary>
+    /// For ground that is one picture over several tiles (the temple's star, decision 0120): how many across and down. Generation
+    /// gives each tile its part as its state, counted along the rows from the north-west. 1 for ground that is a tile's own.
+    /// </summary>
+    public int Across { get; init; } = 1;
+    public int Down { get; init; } = 1;
+
+    /// <summary>For an object: true if it burns with fire, which moss draws back from (decision 0121).</summary>
+    public bool Fire { get; init; }
+
+    /// <summary>
+    /// For an object: true if nothing of it is drawn from its own tile: a part of a thing that stands over several tiles, whose
+    /// picture is one of them's (a lamp keeper, decision 0120), or something drawn by what it is on (moss that has drawn back).
+    /// </summary>
+    public bool Unseen { get; init; }
+
+    /// <summary>
+    /// For a piece of a thing that lies over several tiles in a row (a fallen log, decision 0084): how many tiles west
+    /// of this piece the thing's west end is. −1, the default, for a thing of one tile. The pieces of one thing are the
+    /// run of tiles from its west end whose pieces count 0, 1, 2…; the stroke that breaks one takes them all.
+    /// </summary>
+    public int Piece { get; init; } = -1;
 }

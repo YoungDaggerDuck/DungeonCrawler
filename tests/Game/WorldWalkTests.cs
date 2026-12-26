@@ -3,7 +3,9 @@
 // way through the band of rimstone into the ring, on open ground of the ring only by its nearest shrine, barrow and
 // warren, to a tile of cinderways beside the great wall's face; saved as it goes, closed and opened again at the far
 // end, and home the same way. Every chunk is what a fresh plan makes; no tick does more work
-// than its bound; generation never makes a chunk past what its arithmetic says it can reach.
+// than its bound; generation never makes a chunk past what its arithmetic says it can reach. The spawn director runs
+// with the game's own lines (decision 0062): every creature it brings comes in the band round the player, and how
+// many come a minute in each felt biome is printed for the owner, asserting nothing of it.
 
 using Engine;
 using Engine.Platform;
@@ -74,14 +76,14 @@ public static class WorldWalkTests
     }
 
     [Test]
-    public static void GenerationFromTheRingNeverReachesPast418()
+    public static void GenerationFromTheRingNeverReachesPast440()
     {
         // The farthest open ground is the ring's outer edge moved out by the warp; from there chunks are made out to
         // Generation.Around chunks each way, whose farthest tiles are (Around + 1)·16 − 1 along each axis.
         Check.Equal(328.0, WorldTables.Game.Zones[^2].Outer + WorldShape.Warp, "The farthest open ground is 328 tiles out.");
-        Check.Equal(63, (Generation.Around + 1) * Chunk.Size - 1, "Generation reaches 63 tiles each way from the player's tile.");
+        Check.Equal(79, (Generation.Around + 1) * Chunk.Size - 1, "Generation reaches 79 tiles each way from the player's tile (a chunk more since decision 0151).");
         double reach = Reach(WorldTables.Game);
-        Check.That(reach > 410 && reach <= 418, $"So it never makes a chunk past 418 tiles from the centre ({reach:0.0}): outer biomes past 440 would never have been made.");
+        Check.That(reach > 430 && reach <= 440, $"So it never makes a chunk past 440 tiles from the centre ({reach:0.0}): outer biomes past 440 would never have been made.");
         Check.That(WorldTables.Game.Biomes.Where(b => b.Zone == WorldTables.Game.Zones[^1].Name).All(b => b.Open == null), "The great wall never opens, so nothing past the ring is open ground.");
     }
 
@@ -103,6 +105,10 @@ public static class WorldWalkTests
         var ticks = new List<double>();
         var biomes = new HashSet<int>();
         int mostReads = 0, mostLoaded = 0, mostMade = 0, mostPlots = 0, saves = 0, inTurn = 0, plotsPlanned = 0;
+        // Ticks the player spent where each biome is felt, and creatures brought where each is felt.
+        var feltTicks = new Dictionary<int, int>();
+        var cameIn = new Dictionary<int, int>();
+        int came = 0;
         var watch = new System.Diagnostics.Stopwatch();
         int tick = 0;
         void To(double tx, double ty)
@@ -121,11 +127,26 @@ public static class WorldWalkTests
                     if (saving.Begin()) saves++;
                 }
                 int readsBefore = regions.Reads, madeBefore = s.Generation.Made + s.Keeping.BroughtBack, plotsBefore = s.Generation.Plan!.Plots.Planned, turnBefore = s.Generation.PlannedInTurn;
+                int nextMob = s.Mobs.NextId;
                 watch.Restart();
                 s.Player.StandAt(x0 + dx * i / steps, y0 + dy * i / steps);
                 s.Input = default;
                 s.Step();
                 ticks.Add(watch.Elapsed.TotalMilliseconds);
+                (int px, int py) = (Num.FloorToInt(s.Player.Body.X / TS), Num.FloorToInt(s.Player.Body.Y / TS));
+                int here = s.Felt.At(px, py);
+                feltTicks[here] = feltTicks.GetValueOrDefault(here) + 1;
+                for (int m = s.Mobs.All.Count - 1; m >= 0 && s.Mobs.All[m].Id >= nextMob; m--)
+                {
+                    Mob mob = s.Mobs.All[m];
+                    if (!mob.Roaming) continue;
+                    (int mx, int my) = (Num.FloorToInt(mob.Body.X / TS), Num.FloorToInt(mob.Body.Y / TS));
+                    int apart = Math.Max(Math.Abs(mx - px), Math.Abs(my - py));
+                    if (apart < Spawning.Near || apart > Spawning.Far)
+                        Check.That(false, $"A {mob.Kind.Name} came at ({mx}, {my}), {apart} tiles from the player: in the band of {Spawning.Near} to {Spawning.Far}.");
+                    cameIn[here] = cameIn.GetValueOrDefault(here) + 1;
+                    came++;
+                }
                 saving.Poll();
                 mostReads = Math.Max(mostReads, regions.Reads - readsBefore);
                 mostMade = Math.Max(mostMade, s.Generation.Made + s.Keeping.BroughtBack - madeBefore);
@@ -177,6 +198,11 @@ public static class WorldWalkTests
 
         ticks.Sort();
         double mean = ticks.Average(), p99 = ticks[(int)(ticks.Count * 0.99)];
+        // For the owner: how many came a minute while the player stood where each biome is felt.
+        string Name(int b) => b < 0 ? "none" : plan.Rules.Biomes[b].Kind.Name;
+        Console.WriteLine($"  walking every biome, the director on: {came} creatures came; " + string.Join(", ", feltTicks.OrderBy(kv => kv.Key).Select(kv =>
+            $"{Name(kv.Key)} {kv.Value / 3600.0:0.0} min, {cameIn.GetValueOrDefault(kv.Key)} came ({cameIn.GetValueOrDefault(kv.Key) / (kv.Value / 3600.0):0.0} a minute)")));
+        Check.That(came > 0, $"Creatures came of themselves on the walk ({came}).");
         Console.WriteLine($"  walking every biome: {ticks.Count} ticks, mean {mean:0.000} ms, 99% {p99:0.00} ms, most {ticks[^1]:0.00} ms; " +
             $"{mostMade} chunks made or brought back in a tick at most, {mostPlots} plots planned ({plotsPlanned} in all, {inTurn} by a chunk in its turn), {mostReads} region reads, {mostLoaded} loaded; farthest chunk made {farthest:0.0} tiles out");
         // The work is counted, which does not flake; the time has bounds far above what it takes, for a slow machine.

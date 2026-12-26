@@ -13,6 +13,15 @@ public struct Mover
     /// <summary>The picture of its lit pixels, if it has any: drawn after the light, so that the dark never dims it.</summary>
     public PixelCanvas? Glow;
 
+    /// <summary>How much of its glow is not seen, from 0 for all of it: a lantern on its way to burning.</summary>
+    public double Dims;
+
+    /// <summary>True for a part of something broad (the old cherry's crown): it is lit where each of its corners is, not where its foot is, so that no step shows between two parts.</summary>
+    public bool Broad;
+
+    /// <summary>How clearly it is seen through whatever stands before it, from 0 to 1: the player behind something too broad to thin (the old cherry).</summary>
+    public double Seen;
+
     /// <summary>The pixel of the picture that sits on the mover's place: the middle of its feet.</summary>
     public int OriginX, OriginY;
 
@@ -27,4 +36,14 @@ public struct Mover
 
     /// <summary>How wide its shadow on the ground is, in art pixels. 0 for none.</summary>
     public int ShadowWidth;
+
+    /// <summary>
+    /// The base line it is drawn by, when that is not its Y (0 for its Y): a bird on a crown just south of its tree's,
+    /// so it is drawn over the tree; one in flight over all (anything south of the view: it is the view's south edge then).
+    /// </summary>
+    public double Depth;
+
+    /// <summary>A shadow cast in its own shape (a bird in flight, decision 0101), and where its top left lies from the mover's place on the ground, in art pixels.</summary>
+    public PixelCanvas? Cast;
+    public int CastX, CastY;
 }

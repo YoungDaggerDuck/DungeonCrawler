@@ -26,7 +26,7 @@ public static class Overview
         picture.Fill(Palette.Ink);
         int originX = tileX * TS, originY = tileY * TS - Look.TopRise;
 
-        int tx0 = tileX - 1, tx1 = tileX + tilesWide, ty0 = tileY - WorldRenderer.NorthMargin, ty1 = tileY + tilesHigh + WorldRenderer.SouthMargin;
+        int tx0 = tileX - WorldRenderer.SideMargin, tx1 = tileX + tilesWide - 1 + WorldRenderer.SideMargin, ty0 = tileY - WorldRenderer.NorthMargin, ty1 = tileY + tilesHigh + WorldRenderer.SouthMargin;
         int cx0 = Num.FloorDiv(tx0, Chunk.Size), cx1 = Num.FloorDiv(tx1, Chunk.Size);
         int cy0 = Num.FloorDiv(ty0, Chunk.Size), cy1 = Num.FloorDiv(ty1, Chunk.Size);
 
@@ -43,14 +43,48 @@ public static class Overview
             }
         }
 
+        // Moss over the floor (decision 0121), as it is just now.
+        var moss = new MossCover(world);
+        foreach (BakedChunk chunk in chunks)
+        {
+            moss.Begin(0);
+            foreach ((int x, int y) in chunk.Mossy) moss.Move(x, y);
+            foreach ((int x, int y) in chunk.Mossy)
+            {
+                if (moss.Painted == MossCover.MostAFrame) moss.Begin(0);
+                if (moss.Of(x, y) is { Any: true } patch) picture.DrawImage(patch.Picture, x * TS - originX, y * TS - originY);
+            }
+        }
+
+        // The petals of a Blushgrove (decision 0137) and the leaves of Amberhollow (decision 0140), as they were laid.
+        PetalCover petals = new(world, Strewn.Petals), leaves = new(world, Strewn.Leaves);
+        foreach (BakedChunk chunk in chunks)
+            foreach ((int x, int y) in chunk.Petalled)
+                if ((petals.Of(x, y) ?? leaves.Of(x, y)) is { } patch) picture.DrawImage(patch.Picture, x * TS - originX, y * TS - originY);
+
         foreach (BakedChunk chunk in chunks)
         {
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj, clock));
+                // What lies under it and the shadow the light casts from it (decision 0091), where it has them.
+                int left = obj.X * TS + TS / 2 - p.OriginX - originX, top = (obj.Y + 1) * TS - p.OriginY - originY;
+                if (p.Ground is { } ground) picture.DrawImage(ground, left, top);
+                if (p.Cast is { } cast)
+                {
+                    picture.DrawImage(cast, left, top);
+                    continue;
+                }
                 if (p.ShadowWidth <= 0) continue;
-                PixelCanvas shadow = art.Shadow(p.ShadowWidth);
+                if (p.Dappled)
+                {
+                    // A tree's dappled shade, where the renderer lays it (decision 0085).
+                    PixelCanvas shade = art.Shade(p.ShadowWidth, p.ShadowHigh, Hash.Below(obj.X, obj.Y, 0x5AF, 3));
+                    picture.DrawImage(shade, obj.X * TS + TS / 2 - shade.Width / 2 + shade.Width / 8 - originX, (obj.Y + 1) * TS - (p.OriginY - p.Height + shade.Height / 2 - 2) - originY);
+                    continue;
+                }
+                PixelCanvas shadow = art.Shadow(p);
                 picture.DrawImage(shadow, obj.X * TS + TS / 2 - shadow.Width / 2 - originX, (obj.Y + 1) * TS - (p.OriginY - p.Height + shadow.Height / 2) - originY);
             }
         }
@@ -80,7 +114,7 @@ public static class Overview
             foreach (StandingTile obj in chunk.Objects)
             {
                 if (obj.X < tx0 || obj.X > tx1 || obj.Y < ty0 || obj.Y > ty1) continue;
-                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj.Kind, obj.X, obj.Y, clock));
+                Picture p = art.Object(obj.Kind, WorldRenderer.ObjectFrame(obj, clock));
                 standing.Add(((obj.Y + 1) * TS, standing.Count, p.Colour, 0, 0, p.Width, p.Height, obj.X * TS + TS / 2 - p.OriginX - originX, (obj.Y + 1) * TS - p.OriginY - originY));
             }
         }

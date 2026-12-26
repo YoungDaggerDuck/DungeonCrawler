@@ -6,6 +6,13 @@ stops work").
 
 ## Now
 
+Nothing is in work. Milestones 11 to 22 (pull requests 14 to 25, and 13, the way of working) went into `main` on 26 December 2026, by the owner's word: "Accept and merge the other two quest lines and make sure game is up to date!". The next milestone is what the owner names, on a new
+branch from `main`.
+
+Since 18 December the lead does the work itself, without agents, at the owner's asking.
+
+## Before that
+
 | Milestone | Brief | Step | Agent | Worktree | Pull request |
 | --- | --- | --- | --- | --- | --- |
 | work-process | `docs/work/process.md` | written by the lead | lead | `/home/claude/dungeoncrawler` | 13 |

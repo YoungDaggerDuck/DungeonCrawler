@@ -1,8 +1,9 @@
 // How far a player gets over tiles, for tests of what can be reached (decision 0053): a search a step across or down
 // at a time inside a rectangle of tiles, by what a step onto each tile costs: nothing, a tile dug, or never. Over a
 // world, a step onto what does not stop feet is free, and, if the search may dig, one through what a stone pick breaks
-// (a wall or a thing in the way) costs a tile dug; a wall no pick of the time breaks (rimstone, deeprock), a pit and a
-// tile of no chunk the world holds are never stepped onto. Each tile reached is given the fewest tiles dug to reach
+// (a wall or a thing in the way) costs a tile dug; a wall no pick of the time breaks (rimstone, deeprock), a pit, ground
+// no feet stand on (still water, decision 0071), a thing that leaves a thing that blocks (a blossom tree, which leaves a
+// bare tree) and a tile of no chunk the world holds are never stepped onto. Each tile reached is given the fewest tiles dug to reach
 // it. The one flood fill the tests share, over worlds and over a structure's letters alike.
 
 using Game.Content;
@@ -86,13 +87,16 @@ public sealed class Reach
         if (!digs) return Never;
         ushort wall = world.GetTile(TileLayer.Wall, x, y);
         if (wall != Tiles.None) return Breaks(wall) ? Dug : Never;
-        if (world.GetTile(TileLayer.Ground, x, y) == Tiles.None) return Never; // a pit
+        if (Tiles.NoFooting(world.GetTile(TileLayer.Ground, x, y))) return Never; // a pit, or water
         ushort thing = world.GetTile(TileLayer.Object, x, y);
-        return thing != Tiles.None && Breaks(thing) ? Dug : Never;
+        return thing != Tiles.None && Breaks(thing) && !LeavesWhatBlocks(thing) ? Dug : Never;
     }
 
     /// <summary>True if a stone pick, the best a player has before the gates, breaks a wall or a thing (Digging.Strike).</summary>
     public static bool Breaks(ushort tile) => Tiles.Of(tile).Health > 0 && Items.Of(Items.StonePick).Harm > Tiles.Of(tile).Threshold;
+
+    /// <summary>True for a thing that, broken, leaves a thing that blocks in its place (TileKind.Leaves): it opens no way.</summary>
+    public static bool LeavesWhatBlocks(ushort tile) => Tiles.Named(Tiles.Of(tile).Leaves) is { Blocks: true };
 
     bool Inside(int x, int y) => x >= x0 && y >= y0 && x < x0 + wide && y < y0 + high;
 

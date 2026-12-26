@@ -8,8 +8,8 @@ this says where.
 
 | Project | Holds | May use |
 | --- | --- | --- |
-| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, files kept for the player and JSON read field by field, the test runner | .NET, StbTrueTypeSharp's source files |
-| `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, the window GPU tests run in | Engine.Core, FNA |
+| `src/Engine.Core` | What any pixel game needs and nothing of this game: numbers, seeded randomness, colour, the CPU canvas, PNG, fonts, sound made and mixed offline (`Engine.Audio`), files kept for the player and JSON read field by field, the test runner | .NET, StbTrueTypeSharp's source files |
+| `src/Engine.Fna` | The half of the engine that touches the GPU and the hardware: the renderer, canvases on the GPU, the GPU's copies of pictures, text, input, sound out (`AudioOut`), the window GPU tests run in | Engine.Core, FNA |
 | `src/Game.Sim` | Content, Worlds, Gen, Sim, Saves: everything that happens | Engine.Core |
 | `src/Game.Client` | Art, Rendering, Ui, Audio, Input, Program: everything that is seen and heard | all of the above |
 | `tests` | One executable holding every test | all of the above |
@@ -18,7 +18,7 @@ this says where.
 The compiler holds the lines between projects: `Game.Sim` cannot see a window, a texture or a key
 (`tests/Game/LayersTests.cs` checks the project files).
 
-Namespaces follow the folders: `Engine`, `Engine.Graphics`, `Engine.Text`, `Engine.Testing`; `Game.Client` and so on. Both
+Namespaces follow the folders: `Engine`, `Engine.Graphics`, `Engine.Text`, `Engine.Audio`, `Engine.Testing`; `Game.Client` and so on. Both
 engine projects share the `Engine` namespaces, so a caller does not care which half a type is in.
 
 The only asset files are fonts, in `assets/fonts/`, each with its licence beside it as `Name-OFL.txt`
@@ -42,6 +42,8 @@ Game.Client/Art      every picture of a thing, painted in code                Ar
 Game.Client/Art/Terrain  ground and walls, painted from the world             TerrainPainter.cs, TerrainLooks.cs
 Game.Client/Rendering  the world drawn, and its light                         WorldRenderer.cs is the frame
 Game.Client/Ui       the interface, drawn from one layout; it acts on input first  Layout.cs, Interface.cs, BagView.cs
+Game.Client/Audio    what is heard: the library, the music, the soundscape       SoundLibrary.cs, Music.cs, Soundscape.cs
+Game.Client/Life     what lives for the eye alone (birds), never saved       Flock.cs, Bird.cs, BirdKind.cs
 Game.Client/Input    what the interface did not take, turned into intents       Controls.cs (reads Ui's Taken)
 Game.Client/Program  the game without its window, the window, the command line  Playing.cs, App.cs, Ticker.cs
 ```
@@ -50,7 +52,7 @@ Game.Client/Program  the game without its window, the window, the command line  
 
 | Question | Place |
 | --- | --- |
-| What is it? | `Game.Sim/Content`: a line in a table |
+| What is it? | `Game.Sim/Content`: a line in a table (and its sounds: a family in a sound table) |
 | What does it do? | `Game.Sim/Sim`: the system that all of its kind go through |
 | What does it look like? | `Game.Client/Art`, in a file for its subject |
 | How is it shown? | `Game.Client/Rendering` or `Game.Client/Ui` |
@@ -124,9 +126,16 @@ Sheets of the art come from the art lab, with ours beside the references.
 the evidence of its pull request: it shows that milestone as it was reviewed and is not taken again when later
 work changes how the game looks. `docs/shots/now/` is how the game looks now: every pull request that changes
 the look copies into it, from `build/shots/` after `tools/check.sh`, the title (`title.png`), the start of a
-world (`window.png`) and the newest thing to see (now `gate.png`, a gate's hall at the first area's edge), and the README and any doc that shows the
+world (`window.png`) and the newest thing to see (now `meadow.png`, a meadow under the sky with motewings over it,
+`PlaceFilmTests`' `meadow-alive.png`), and the README and any doc that shows the
 game as it is point there and nowhere else.
 Shown by: `TextTests.TheFontReviewSheet`, `tests/Support/Pixels.cs`, `tools/ArtLab/Sheet.cs`.
+
+### A film is thin in the suite, and whole when it is made to be watched
+
+`Film` plays a session through its `Hands` and saves the window's frames, numbered, in a folder of `build/shots/`: one each quarter of a second in the suite, enough to look at and cheap; one each
+thirtieth under `SANDBOX_FILM=1`, with `sound.wav` beside them, what the game's own soundscape and mixer make of it. `tools/film.sh` joins the two into a file a phone plays.
+Shown by: `tests/Support/Film.cs`, `tests/Game/TempleFilmTests.cs`, `tools/film.sh`.
 
 ### Anything a seed decides goes through three doors
 
@@ -161,9 +170,11 @@ Ground and walls are not pictures of tiles. `TerrainPainter` paints a rectangle 
 each pixel from its place in the world and the tiles up to two away. Texture is noise of the place; the edge
 between two grounds bulges by a shared field with no grit in it (`Wobble`); the higher-ranking ground reaches
 into the lower and never the other way. What a kind looks like is data: a `GroundLook` or a `WallLook` in
-`TerrainLooks`. The two tests of it are that a place comes out the same whatever is painted with it, and that
+`TerrainLooks`; what one ground alone has (grass: clover in drifts, blotches, bare earth in whole patches, an
+edge of blades over lower ground) is fields of its look that are off for every other, painted from the place alone in
+a file of its own (`TerrainPainter.Grass.cs`, decision 0079). The two tests of it are that a place comes out the same whatever is painted with it, and that
 a change reaches no further than `TerrainPainter.Reads`.
-Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, decision 0013.
+Shown by: `src/Game.Client/Art/Terrain/`, `tests/Game/TerrainTests.cs`, `tests/Game/MeadowArtTests.cs`, decisions 0013 and 0079.
 
 ### A wall is a block
 
@@ -204,14 +215,47 @@ same measures, scores the one against the other, checks the owner's rules, and w
 (`docs/art/log.md`); the tests fail if a rule breaks or a group scores worse than pinned. What has no reference
 is shown and not scored: a subject with its measures `Unscored` (`Subjects.Shown`), or a sheet of its own (`interface.png`,
 `biomes.png`, screens of real generated cave found by `ChunkGen.OpenNear` and painted by `Overview.Paint`, and
-`structures.png`, a screen round each kind of structure as seed 1's plan places it).
-Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `tests/Game/ArtLabTests.cs`, `docs/art/process.md`, decision 0016.
+`structures.png`, a screen round each kind of structure as seed 1's plan places it; `places.png` and `place-edges.png`,
+the natural places lit by the game's own light field, `Subjects.LitScreen`). A thing or surface with no likeness among
+the references' kinds is a kind of its own (`tree`, `grass`, `water`), so its references move no other kind's target.
+The owner's own pictures of a meadow are a group of their own, and the only ones ours is matched against: a thing of
+ours names the part it follows (`Subject.Against`, a line of `Subjects.Beside`), is painted in its setting, and is
+compared with it by measures of two pictures (`Matches.cs`); any other reference is measured alone, and the lab
+refuses a match against one. What the owner is to look at in a minute is a sheet of its own, shown and never scored
+(`beside.png`, each thing of theirs and ours; `colourings.png`, ours in each of their pictures' colours, turned tone
+for tone by `Subjects.Turned`); the side-by-sides of an owner's page are set together from the sheets and the shots by
+`tools/mockups/owner_pack.py`, which finds every picture by its size and paints nothing.
+Shown by: `tools/ArtLab/`, `tools/ArtLab/Subjects.Biomes.cs`, `Subjects.Places.cs`, `Subjects.Owner.cs`, `Subjects.Colourings.cs`, `Matches.cs`, `tests/Game/ArtLabTests.cs`, `tools/mockups/owner_pack.py`, `docs/art/process.md`, decisions 0016 and 0077.
 
 ### A small picture is rows of letters and a palette
 
 `Sprites.Sprite(rows, palette)`: a letter is a pixel and `.` is empty. Colours come from the shared ramps in
 `Palette.cs`, named by ramp and step. A figure is parts laid on a fixed frame, in three facings.
 Shown by: `src/Game.Client/Art/Sprites.cs`, `ObjectArt.cs`, `FigureArt.cs`.
+
+### A big thing that grows is painted by rule, from a design number
+
+A tree is too big and comes in too many designs to write out as rows of letters. Its crown is a list of lumps, grown
+from a design number by a rule (`ObjectArt.BroadLumps`), and one painter lays them (`PaintCrown`): each a rosette of
+leaves lit from the upper left, back to front, a lump shading the one behind, the whole crown's edge dark only away
+from the light. The trunk, its boughs and the grass at its foot are painters of their own (`PaintTrunk`, `PaintBough`,
+`PaintFootGrass`). No angle is taken: leaves are found by slopes, and the rest is sums, products and square roots of
+doubles, which every machine works out alike (and a picture decides nothing in the simulation).
+The painter gives back each pixel's tone, which is what tests measure a crown by. Other things that grow (the
+meadow's other trees, its bushes) use the same painters with numbers of their own; a fern is blades by slopes, as broad
+across their own line as anywhere, and what grows low
+(plants, mushrooms, moss, roots, stubs) is a table of drawn designs (`ObjectArt.Plants.cs`, decisions 0132 to 0134).
+A thing that lies over several tiles is painted whole into one canvas and cut at the tile lines, a kind a piece, each
+piece anchored on its own tile and its design taken from the place of the thing's west end (`ObjectArt.Logs.cs`,
+`TileKind.Piece`, decision 0084).
+Shown by: `src/Game.Client/Art/ObjectArt.Crowns.cs`, `ObjectArt.Logs.cs`, `tests/Game/MeadowArtTests.cs`, decisions 0078 and 0084.
+
+### A part of a place with a generator of its own
+
+What a ringed place holds beside its bands (the meadow's pool, `RingedRule.Pool`) is laid from a generator made from the
+place's nature and a name (`Parts.Pool`), every number drawn before anything is decided, after the doors and before the
+strewing. So adding such a part moves no lobe, door or line of any place, and a line may be strewn on it or beside it.
+Shown by: `src/Game.Sim/Gen/Forms/Ringed.cs` (`Pool`), `Content/RingPool.cs`, `tests/Game/PoolTests.cs`, decision 0081.
 
 ### Baked, and equal to made fresh
 
@@ -229,6 +273,51 @@ in a baked chunk is one quad, with the row's south edge as its base line (decisi
 come after the light, each tinted with the light where it stands, and are hidden where a wall is nearer.
 Shown by: `src/Game.Client/Rendering/WorldRenderer.cs`, `BakedChunk.cs`, `ArtTests.WhatStandsHasHardEdges`.
 
+### What stands may bring its ground, and the light casts its shadow
+
+A picture may carry a `Ground`, what lies under it (earth broken round its foot), and a `Cast`, the shadow the light casts
+from its own pixels by one rule (`ObjectArt.Cast`). Both share the picture's corner and are drawn in pass 2 on the ground,
+every ground before every shadow, so nothing of a shadow is ever drawn into a picture. A picture chosen from a mock-up is
+exported as code (rows of letters and a palette, a picture's and a ground's) and never edited by hand.
+Shown by: `src/Game.Client/Art/ObjectArt.Foliage.cs`, `ObjectArt.Cast.cs`, `tools/mockups/export_foliage.py`,
+`MeadowArtTests.TheSmallThingsAreTheOnesTheOwnerChose`.
+
+### What the player is seen doing is read, never told
+
+The figure's picture is chosen each frame from what the session already holds (`Scene.Player.cs`): how far through a stride the
+player is, how long ago the last use was, what is held. The simulation is never asked to say "now the arm is up", and a
+moment of a blow is timed from the blow's own line in the table, so the picture and the harm land together.
+Shown by: `src/Game.Client/Rendering/Scene.Player.cs`, `Art/FigureArt.cs`, `Art/FigurePose.cs`, `tests/Game/FigureTests.cs`.
+
+### Whoever is seen from every side is one sculpture
+
+A figure is made of rounds that flow into each other, looked at from the game's angle and cut to pixels in few tones, by a script; the game holds only the pictures, packed, in the order of an enum of what can be seen being done.
+So any pose from any side is the same person, and nobody draws a side view. What must be told in pixels is told so and set by eye (eyes). What is worn in any mixture is written as parts, each pixel with how near it lies, and the game lays them together, the nearest seen.
+Shown by: `tools/mockups/sculpt.py`, `little_folk.py`, `explorer.py`, `export_folk.py`, `export_figure.py`, `src/Game.Client/Art/FolkPictures.cs`, `FigureParts.cs`, decisions 0142 and 0144.
+
+### What joins has its picture by its neighbours
+
+A fence's picture is chosen by a small number worked out from the tiles round it as its chunk is baked (`FenceShape`, 256 of
+them), kept with what stands there (`StandingTile.Shape`), and drawn once from parts exported as code. The simulation knows
+only that it joins (`TileKind.Joins`). It reads two tiles out and no further, as every picture of the terrain, so the
+repainting after a change covers it. What a run casts is painted into the ground as one shadow, never by each piece.
+Shown by: `src/Game.Client/Art/FenceShape.cs`, `ObjectArt.Fences.cs`, `Art/Terrain/TerrainPainter.Fences.cs`,
+`tests/Game/BuildKitTests.cs`.
+
+### What is laid over the ground is a layer, not a ground
+
+A floor is a tile of a layer of its own (`TileLayer.Floor`), so whatever reads the ground (the sky, footing, how a place is
+felt) reads it as it was, and taking the floor up needs no memory of what lay there. A layer added is empty in every old
+save, and an empty layer adds nothing to a chunk's hash, so no golden world moves.
+Shown by: `src/Game.Sim/Worlds/Chunk.cs`, `src/Game.Sim/Sim/Building.cs`, `Digging.cs`,
+`src/Game.Client/Art/Terrain/TerrainPainter.Floors.cs`.
+
+### What moves on the ground is drawn over it, not baked into it
+
+The ground's picture is baked by the chunk. Moss (`MossCover`) goes and comes back in a second, so it has pictures of its own, one a tile, painted again a few a frame when what they show has
+changed and drawn between the ground and the shadows. The tile says where the moss has got to; the picture eases after it.
+Shown by: `src/Game.Client/Rendering/MossCover.cs`, `src/Game.Client/Art/Terrain/MossArt.cs`, `src/Game.Sim/Sim/Overgrowth.cs`, decision 0121.
+
 ### Light is worked out from the tiles each frame
 
 A source's light is a stamp; the frame's light is the stamps added up and bounced, then made into a fine grid of
@@ -237,8 +326,13 @@ of the floor beside it, so none passes through (decision 0014). Ground and walls
 composed as the screen shows the world: where a wall's top or face is drawn, the picture has that wall's
 light and not the light of the floor behind it (`LightField.Compose`, decision 0021). Nothing about light is
 stored except a still source's stamp, which is dropped when a tile changes inside its square. What glows has
-a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place.
-Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`.
+a second picture of its lit pixels. A flame's flicker and its frame come from the clock and its place. The day is
+no stamp: ground open to the sky takes it by its depth under the opening, read from the tiles each frame
+(`LightField.AddDaylight`, `Daylight.cs`), and falls off round it, both by a chamfer in whole thirds of a tile so that
+it is round; the field begins a margin past what can show (two tiles for the top of a built wall, three for the bounce), so a tile's light is the same in any view. A distance that
+must be round in whole numbers is a chamfer of 3 and 4 (the light, and a ringed place's bands, `Gen/Forms/Ringed.cs`). Where the sky opens, rays stand on its north rim: listed by the baker
+as lights are (`BakedChunk.Rays`), drawn as halos are.
+Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `Daylight.cs`, `WorldRenderer.cs` (`WorkOutLight`, `LayLight`), `tests/Game/LightTests.cs`, `DaylightTests.cs`.
 
 ### The session, and the order of a tick
 
@@ -246,6 +340,13 @@ Shown by: `src/Game.Client/Rendering/LightStamp.cs`, `LightField.cs`, `WorldRend
 `Step` is one tick, and the order of everything is written out in it, top to bottom. Nothing registers itself.
 Chance comes from the one `Mulberry32` the session is given.
 Shown by: `src/Game.Sim/Sim/GameSession.cs`, `Digging.cs`, `Drops.cs`.
+
+### A fight that takes over a room is a system, with a state only while it runs
+
+`Waking` is no creature: it has hands, tiles it raises, light it drinks. Its whole state is one object that is there while it is awake, saved field by field and hashed; asleep it is tiles. Each of its tricks is a
+partial file. What is seen and heard is told by one event with a kind and a place, which the client answers with dust, shaking and sound. A test plays it with a player who knows only what can be seen
+(`TempleFighter`), over several turns of luck; the same player plays it in the window for the film.
+Shown by: `src/Game.Sim/Sim/Waking/`, `src/Game.Client/Rendering/TempleView.cs`, `tests/Support/TempleFighter.cs`, `tests/Game/WakingTests.cs`, decisions 0122 and 0123.
 
 ### A creature is its states, each a file
 
@@ -331,7 +432,9 @@ own), the gamepad's focus lists; a line of text is laid out into a struct (`IGly
 flags are tested with `&`, since `Enum.HasFlag` boxes until the JIT optimises a method; a method run each frame
 has no lambda that captures, since it is made as the method begins. The window's reading of the hardware fills
 two kept frames in turn (`InputState.Read`). `InterfaceCostTests` counts all that 240 frames with the bag
-open, or 240 readings, allocate, and fails them on a byte.
+open, or 240 readings, allocate, and fails them on a byte. The world's drawing keeps what changes size as the view moves
+by its size (`WorldRenderer`'s light pictures: the field grows and shrinks by a row as a tile is crossed), and
+`PlaceCostTests.AFrameInAMeadowIsBoundedAndKeepsWhatItPaints` walks a whole meadow and fails on a byte made.
 
 What is kept is an instance's, never a static that changes (guide §2). `LayersTests.NothingStaticChangesAfterStartUp`
 holds it two ways. By reflection over Engine.Core, Engine.Fna, Game.Sim and Game.Client (the compiler's own
@@ -342,7 +445,7 @@ by a method of its own or by `Array`'s, handed on by `ref` or taken as a span; a
 collection that is not an array, a builder) is not handed on at all, so one passed to be read has a type that
 cannot grow (`CreatureArt.MossbackPal` is an `IReadOnlyDictionary`). An array handed to a method is taken to be
 read: the test cannot follow it in.
-Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/LayersTests.cs`.
+Shown by: `src/Game.Client/Ui/Figures.cs`, `LineFit.cs`, `src/Engine.Core/Text/IGlyphSink.cs`, `src/Engine.Fna/Graphics/Renderer2D.Text.cs`, `src/Engine.Fna/Input/InputState.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `tests/Game/InterfaceCostTests.cs`, `tests/Game/PlaceCostTests.cs`, `tests/Game/LayersTests.cs`.
 
 ### What is worn and what is learnt are the bag's and the player's
 
@@ -377,13 +480,36 @@ it is kept. A test plays the whole loop through the window's frame, from a new g
 clicking.
 Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `src/Game.Client/Ui/Interface.Crafting.cs`, `tests/Game/CraftingTests.cs`, `FirstCraftTests.cs`.
 
+### What is given is a moment, and what is worn is numbers and a picture
+
+Whoever gives something says only what and from where (`Giving.Give`); that it is held up, put on, put away or taken in is one path for everything. What an item does while it is worn is numbers on its line, summed by the bag each tick, so nothing asks which hat it is. The figure is put together from parts, and what is worn is a part.
+Shown by: `src/Game.Sim/Sim/Giving.cs`, `src/Game.Sim/Content/Items.cs`, `WornSets.cs`, `src/Game.Client/Art/FigureParts.cs`, `FigureLook.cs`, `src/Game.Client/Ui/GiftCards.cs`, `tests/Game/WornTests.cs`, decision 0138.
+
+### A thing cut into parts is lit at its corners
+
+What is too broad to be lit by one light is cut into parts, each a mover, and a part takes the light at its four corners (`Mover.Broad`, `Renderer2D.Corners`), which it shares with the parts beside it: so no step shows. It is never thinned for a figure behind it: the figure is drawn once more, faint, over all that stands (`Mover.Seen`, decision 0139).
+Shown by: `src/Game.Client/Rendering/Scene.Grove.cs` (`AddOldCherry`), `tests/Engine/RendererTests.cs`, decision 0137.
+
+### A long story is filmed in scenes
+
+One test plays a whole story in the window with keys alone and checks each step as a player would see it (what the key would use, what is given). `Film.Scene` begins a scene in a folder of its own, `Cut` ends it, and what lies between is played but not kept.
+Shown by: `tests/Support/Film.cs`, `tests/Game/GroveFilmTests.cs`, `tools/film.sh`.
+
 ### What lies flat is painted with the ground
 
-An object that lies on the floor and blocks nothing (`TileKind.Flat`) is painted into the ground's picture,
+An object that lies on the floor and blocks nothing (`TileKind.Flat`: loose stones, chips, lily pads, sherds) is painted into the
+ground's picture, unless `ObjectArt.Stands` says its picture stands (mushrooms, roots, moss, stubs: decision 0134),
 inside its own tile, after the ground's details; it is in no list of what stands, so whatever stands on it
 is drawn over it, and a change repaints it with the ground. Where the ground under it lies in a wall's shadow,
-its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way.
-Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`), `src/Game.Client/Rendering/ChunkBaker.cs`.
+its pixels step down their own ramp (`StepDown`), so it is shaded as the floor is, in the floor's own way. A kind
+strewn in fields has several designs (`ObjectArt.Designs`; none is mirrored since decision 0087): which a tile shows is a function of
+its place (`ObjectArt.PictureAt`, by the half of the list its square of a chessboard takes, as `DetailOf` chooses a
+detail), so two side by side never match and nothing is stored. What stands asks the same, through
+`WorldRenderer.ObjectFrame`, which adds a frame by the clock and the place: a flame's, or a crown that sways (three
+frames over the same trunk, `ObjectArt.Sways`), which a renderer may hold still (`WorldRenderer.CrownsSway`, from
+`Look.CrownsSway`). A frame is another picture of the atlas, so nothing is painted again.
+Shown by: `src/Game.Client/Art/Terrain/TerrainPainter.Ground.cs` (`FlatObjects`), `src/Game.Client/Art/ObjectArt.cs` (`FlatSpot`),
+`ObjectArt.Trees.cs`, `src/Game.Client/Rendering/ChunkBaker.cs`, `WorldRenderer.cs` (`ObjectFrame`), decision 0076.
 
 ### The session tells, the interface shows
 
@@ -417,20 +543,65 @@ Shown by: `src/Game.Sim/Content/Items.cs`, `Tiles.cs`, `PlayTests.EveryNameInThe
 
 ### A biome is a line in a table, resolved once
 
-A biome (`BiomeKind`) names its zone, its rock and grounds, its rules of noise, what lies loose and what lives
-there, all by string; the world's shape is a table of zones (`WorldShape`), and the two together are the world's
+A biome (`BiomeKind`) names its zone, its rock and grounds, its rules of noise, what lies loose, its native
+creature and how it is felt, all by string; the world's shape is a table of zones (`WorldShape`), and the two together are the world's
 tables (`WorldTables`). A plan resolves them once (`BiomeRules`): names to ids, rules to fields with their salts,
 and anything not answered refused with a sentence. The passes read only what is resolved. A test makes a world
 from tables of its own by handing them to the plan (`TestTables`). A tile's biome is the first pass: the plan's
 `BiomeMap`, from the seed and the place alone, by zones, a warp and sectors round a whole-number bearing.
 The map is where things *begin*: what generation makes at a place. The biome a place is *felt* to be once the
-world is played, counted from the tiles round it, comes with milestone 14 (m14-living), and is what spawning,
-growth and spread will read; until then a biome's creatures are generation's, and interim (decision 0049).
+world is played, counted from the tiles round it, is what is read at run time (below).
 The map of a world (`Rendering/WorldMap`, a pixel to a tile from the plan alone) and its names
 (`Ui/WorldMapView`) are what `--overview` saves.
 Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `WorldTables.cs`, `src/Game.Sim/Gen/BiomeRules.cs`,
 `BiomeMap.cs`, `Bearing.cs`, `Parts.cs`, `src/Game.Client/Rendering/WorldMap.cs`, `src/Game.Client/Ui/WorldMapView.cs`,
 `tests/Support/TestTables.cs`, `tests/Game/BiomeTests.cs`, `tests/Game/OverviewTests.cs`, decisions 0046 and 0047.
+
+### A place is felt from its counted tiles
+
+The census (`Census`) counts every kind of tile in every chunk in the world, in all its layers, and lists where its
+lights are; it hears every chunk come and go and every tile change through the one door, so what it holds is what a
+count afresh would find, and it is never saved. A biome's felt line (`BiomeKind.Felt`, resolved as a `Feeling`) names
+the tiles that make it, each with a weight, and the score that makes it felt, over the 3 × 3 chunks round a place or
+its own chunk alone. `Felt.At` works the felt biome out whenever it is asked, keeping nothing: the highest rank, then
+the strongest, then the first in the table; the map where none is. Whether a place is lit is a yes or no from the
+same census (`Census.Lit`), never the client's light. Run time reads the felt biome; generation reads only the map.
+A natural place is felt from its own ground: a biome of no zone (a biome of places, which no map holds) has a felt
+line gated by the ground underfoot (`FeltRule.Underfoot`, one read) and counted near (`FeltOver.Near`: the tiles within
+its `Reach`, read from the world into a kept array only once a gate has passed), so its border is its own outline.
+Anything that goes through the biomes by index asks `BiomeRule.OfPlaces` first.
+Shown by: `src/Game.Sim/Sim/Census.cs`, `Census.Lights.cs`, `Felt.cs`, `src/Game.Sim/Content/FeltRule.cs`,
+`Biomes.cs`, `src/Game.Sim/Gen/BiomeRules.cs`, `src/Game.Sim/Sim/Commands.Felt.cs`, `tests/Game/CensusTests.cs`,
+`tests/Game/FeltTests.cs`, decisions 0060, 0061 and 0073.
+
+### Creatures come from rules, by a director that draws from the session's chance, in a band of distance
+
+What comes of itself is a line in a table (`Spawns`, `SpawnRule`), resolved once into `SpawnLine`s and refused with
+a sentence (`SpawnRules`). One system, the director (`Spawning`), beats on a divisor of the tick, tries a few places
+drawn from the session's one random source in a band of tiles round the player, and takes the lines in order: the
+first whose conditions hold and whose roll passes brings its creature, which roams. It keeps nothing of its own, so
+how much it draws is a function of the saved state; a beat that no line could pass draws nothing; and it never reads
+the window, the camera or the zoom. A place in a lit home the player closed gets nothing, and a group's every member
+passes what its first passed. What it brings roams, and is let go far away or with its chunk; what generation put
+stays. A world made by hand is quiet until a test asks. Critters have a purse of their own, and a line's crowd counts
+its own sort; a line of a place names its grounds, and once a beat, if nothing came, one try is aimed at them, found
+in the census of the chunks round the band, never in the plan.
+Shown by: `src/Game.Sim/Content/Spawns.cs`, `SpawnRule.cs`, `src/Game.Sim/Sim/SpawnRules.cs`, `Spawning.cs`,
+`Spawning.Places.cs`, `Spawning.Home.cs`, `Spawning.Group.cs`, `Spawning.LetGo.cs`, `Spawning.Aimed.cs`,
+`tests/Game/SpawningTests.cs`, `CritterSpawnTests.cs`, decisions 0062, 0063 and 0074.
+
+### No window shows as far as the band
+
+The simulation says how far from the player things come (`Spawning.Near`); the client keeps every window inside
+that, never the other way round. The camera's scale has a floor that keeps a window with nothing open within
+`Spawning.Shown` tiles of its middle, and the world renderer paints the dark of what is not seen past `Shown` tiles of
+where the player is drawn, for the windows that push the player aside; the window and the tests draw the world through
+one door that sets it (`Playing.DrawWorld`). What is shown of a felt biome (its name, its song) is the client's too,
+worked out each frame from the session and kept on real time.
+Shown by: `src/Game.Client/Rendering/Camera.cs` (`Floor`), `WorldRenderer.cs` (`ShownAround`, `ShownOn`, `Darken`),
+`src/Game.Client/Program/Playing.cs` (`DrawWorld`, the song),
+`src/Game.Client/Ui/PlaceName.cs`, `PlaceNameView.cs`, `tests/Game/ViewTests.cs`, `ViewFilmTests.cs`,
+`PlaceNameTests.cs`, decisions 0060 and 0062.
 
 ### A world is a plan, and chunks made from it alone
 
@@ -439,7 +610,8 @@ Shown by: `src/Game.Sim/Content/Biomes.cs`, `BiomeKind.cs`, `WorldShape.cs`, `Wo
 to chunk, so chunks come out the same in any order. Each part of the plan has a generator of its own, seeded
 from the seed and the part's number. Nothing in `Game.Gen` takes a sine, a cosine or a power. `Generation`
 (a system of the session) makes chunks as the player comes near, a few to a tick, and puts what lives in a
-chunk there when it is made (`Life.In`); a chunk made before and put away is brought back instead, and nothing
+chunk there when it is made (`Life.In`: only what a place is built to hold, its chambers' creatures and its
+structures' guardians; ordinary creatures come of themselves); a chunk made before and put away is brought back instead, and nothing
 is put in it again.
 Shown by: `src/Game.Sim/Gen/Plan.cs`, `ChunkGen.cs`, `Life.cs`, `src/Game.Sim/Sim/Generation.cs`, `NewGame.cs`, `tests/Game/GenTests.cs`.
 
@@ -469,7 +641,9 @@ the table once (`StructureRules`), refusing what will not do with a sentence. Ev
 letters (`Letters`): the fixed letters of a text map, which mean the same everywhere, letters relative to the biome
 it is laid in (`W S G P L C`), `+` a door, `@` a place to stand, `?` the cave, and a kind's own. When placed, its
 form gives a rectangle of letters from the structure's own generator (a stamp in one of eight turnings, rooms grown
-over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries), and the
+over a grid of slots by a bounded walk, pieces joined at their doors with bounded tries, or a natural place grown in
+rings: round lobes in a row, bands by depth from the outline in, things strewn by rules of nature (decision 0080: `Content/RingStrewn.cs` the rule, `Gen/Forms/Strewing.cs` the engine, each line from a generator of its own) so that what blocks never cuts the walk
+from its door, `Forms/Ringed.cs`, decision 0070), and the
 letters are resolved in the biome there into a `Laid`: its tiles, a mask for `?`, its doors, its `@` and `C`
 places. Laying is one path for every form. What a structure is built to hold (its biome's native creature at each
 `C`) is put there with its chunk (`Life.In`); the console finds the nearest of a kind (`Commands.Structures.cs`), and
@@ -478,8 +652,48 @@ by cost (the first area's, `Plan.Sites.cs`), and its doors are joined to the way
 stamps it into every chunk it touches, so it is the same whichever chunk is made first. A plan's list of what was
 placed (`Plan.Placed`) says what generation put there; what is there now is read from the tiles.
 Shown by: `src/Game.Sim/Content/Structures.cs`, `StructureKind.cs`, `src/Game.Sim/Gen/Letters.cs`, `Laid.cs`,
-`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Plan.Sites.cs`, `Joining.cs`, `tests/Game/StructureTests.cs`, decisions 0052
-and 0053.
+`StructureRules.cs`, `Forms/Stamp.cs`, `Forms/Grown.cs`, `Forms/Joined.cs`, `Forms/Ringed.cs`, `Plan.Sites.cs`, `Joining.cs`,
+`tests/Game/StructureTests.cs`, `tests/Game/PlaceTests.cs`, decisions 0052, 0053 and 0070.
+
+### A set piece too large for one map is written in several, laid over each other
+
+The temple (`TemplePlan`) is three maps of one size: its ground and walls, what stands on it, and a number a tile for its moss. They are read together
+when it is laid (`Laid`), and `StructureRules` refuses maps that do not match. What one letter cannot say, a letter's `State` does. The maps were written by a script from the mock-up the
+owner chose, so that what was approved is what is built.
+Shown by: `src/Game.Sim/Content/TemplePlan.cs`, `Structures.Temple.cs`, `tests/Game/TempleTests.cs`, decision 0120.
+
+**A place where something happens** is a stamp, a system of its own and a view of its own: the plan in `Game.Content`, what goes on in `Sim/<Place>/` (what is done for good written in tiles, what is under way in a small state that is
+saved and hashed), its save in `Saves/<Place>Json.cs`, its pictures in `Rendering/<Place>/` with a `Scene.<Place>.cs` that lists what moves and shines each frame, and its sounds in `Audio/SoundLibrary.<Place>.cs`.
+Shown by: `src/Game.Sim/Sim/Keepers/`, `src/Game.Sim/Sim/Starwell/`, `src/Game.Client/Rendering/Keepers/`, `tests/Game/WonderTests.cs`, decisions 0125 and 0126.
+
+**A place with much to do in it** has one list of what can be used: where each thing's foot is, how large it is seen, from how far off it may be used, and only while it can be. The key and the click both ask that list, one for the nearest and one for the thing under the pointer, and the client lights what the key would use. So a new
+thing is written once, and what is lit is what answers. Shown by: `src/Game.Sim/Sim/Blushgrove/Blushgrove.Uses.cs`, `src/Game.Client/Rendering/Scene.Grove.Use.cs`, `tests/Game/GroveStoryTests.cs`, decision 0137.
+
+**A place where people live** is spots and a calendar. A spot is a place where somebody can be, with the tile one comes to it from and the way one looks there; the plan's script writes them. What somebody does next is weighed (`Tavern.Rounds.cs`), never a list they run by. Who is there on which day is worked out from the seed, the person
+and the day, so it can be asked at any time and is never kept; the people themselves are there only while the player is near, and whoever comes back finds them where they would be by then. What the player says is an order; what they say among themselves is the client's.
+Shown by: `src/Game.Sim/Sim/Tavern/`, `src/Game.Sim/Content/Folks.cs`, `src/Game.Client/Rendering/Scene.Tavern.Folk.cs`, `tests/Game/TavernLifeTests.cs`, decisions 0140 to 0145.
+
+**A fight in parts** is a being that does one act at a time. What he does now and since when is a small state that is saved and hashed (`DareState`); what he does next is drawn from a row of tricks for each part (`Dare.Tricks.cs`), a file to each new kind of trick; what
+happened in a tick is told as moments (`DareMoment`), and from those the client makes its sounds, its sparks and what the house calls out. Every blow has its sign, as long before as its number says, and what is drawn on the floor and what hurts are worked out from the same numbers. A fighter in the tests plays
+it by what can be seen, so many hundredths of a second late, and that says how hard it is. Shown by: `src/Game.Sim/Sim/Dare/`, `src/Game.Client/Rendering/Scene.Dare.cs`, `tests/Support/DareFighter.cs`, decisions 0149, 0152 and 0153.
+
+**Words over somebody's head** are a mark that says so (`Mark.Words`). Once the frame's view is known they are moved into the window and out from under what the interface shows in its corner, never with a jump (`Scene.HoldWords`, `Layout.Corner`). Shown by: `src/Game.Client/Rendering/Scene.Words.cs`,
+`tests/Game/WordsTests.cs`.
+
+**A place where nearly every tile is a picture of its own** is laid by a list, not by letters: letters say its ground, and `StructureKind.Sets` says of each kind of thing where it lies and in which state. One broader than a plot lies over several (`PlotsAcross`), each plot laying its own part. Shown by: `src/Game.Sim/Content/BlushgrovePlan.cs`,
+`Structures.Blushgrove.cs`, decision 0137.
+
+**A place that is only there to be found** is a stamp and its pictures, and what moves in it is the client's: the mock-up's script writes its map (`Content/<Place>Plan.cs`) and its drawings (`Art/<Place>Drawings.g.cs`), `Structures.<Place>.cs`
+says what the letters mean, and `Scene.<Place>.cs` adds what lives there. A thing over many tiles is cut into pieces, a state to each (`StructureKind.Marks`). Shown by: the hidden beach and the forest path, decisions 0130 and 0131.
+
+**Water that moves** is a `LivingLook` on a ground's `WaterLook` and nothing more: `Rendering/Water/OpenWater.cs` finds it, and `Surf`, `Flows` and `Banks` make a sea or a brook of it. What stands in water and is walked on (a landing, a stepping
+stone) is a ground of its own that `TerrainPainter.WaterUnder` names the water of. Shown by: `TerrainLooks.cs`, decisions 0128 to 0131, `tests/Game/LivelyPlacesTests.cs`.
+
+### What there is a set number of is placed first, for the whole world
+
+One plot in so many leaves some worlds without. A site that says `InWorld` has its plots chosen once from the seed (`Landmarks`): every plot of its biome in order of a hash,
+the first with room taking it. It is a cache like the plots', never saved.
+Shown by: `src/Game.Sim/Gen/Landmarks.cs`, `Plot.cs` (`PlaceStructures`), `TempleTests.EveryWorldHasItsTemples`, decision 0120.
 
 ### A key place is a line in a table, fixed when the world is made
 
@@ -537,10 +751,22 @@ Doubles come back to the bit.
 Shown by: `src/Engine.Core/Platform/JsonFields.cs`, `src/Game.Sim/Saves/ThingsJson.cs`, `WorldJson.cs`,
 `src/Game.Client/Program/Settings.cs`, `tests/Engine/JsonFieldsTests.cs`, decision 0025.
 
+### How far off anything is there: the rings
+
+Every distance from the player at which the world is made, alive, painted or let go is in one table, `Rings`, each ring
+inside the next, all far past what a window shows. A system that wakes by nearness asks `Rings.Ready` (and `Rings.Leaves`
+to let go), a large place is found from the plan (`PlaceFinder`), a scene leaves a thing out when it is `Far`, and what is
+small and many when it is `OffScreen`; the renderer looks at all within `Rings.Buffer` tiles of the view and draws what
+touches it (`Picture.Reaches`, `WorldRenderer.Touches`). A chunk's lists are made without its pictures (`ChunkBaker.List`),
+and its pictures a strip a frame ahead of need (`PaintAhead`). A new place is added to the list of `InSightTests`, which
+compares the rim of a window, from eight sides, with the same place in the middle of a broad one.
+Shown by: `src/Game.Sim/Sim/Rings.cs`, `PlaceFinder.cs`, `src/Game.Client/Rendering/WorldRenderer.cs`, `Scene.Grove.cs`
+(`Far`, `OffScreen`), `tests/Game/InSightTests.cs`, `RingsTests.cs`, decision 0151.
+
 ### The world is put away, and brought back as it was left
 
-`Keeping` puts away every chunk more than five chunks from the player, with the creatures and drops in it, into
-the session's `IChunkKeeper`, and steps creatures and drops only within four. `Generation` asks it to bring
+`Keeping` puts away every chunk more than six chunks from the player, with the creatures and drops in it (but
+those that roam, which are let go), into the session's `IChunkKeeper`, and steps creatures and drops only within five. `Generation` asks it to bring
 a chunk back before it would make one, and is told what became of it (`Brought`): a chunk kept but not to be
 read just now is never made in its place, but asked for again. The simulation knows only the seam;
 `KeptAside` keeps chunks in memory, `Game.Saves.Regions` in region files.
@@ -556,13 +782,36 @@ and lets go of what was kept in memory only until then. The worker never touches
 rather than write over a region file it could not read.
 Shown by: `src/Game.Sim/Saves/Saving.cs`, `SaveJob.cs`, `SaveResult.cs`, `Regions.cs`, decision 0024.
 
+### What the player has seen is theirs, not the world's
+
+What is only ever shown, and decides nothing, is kept beside the world and not in it: the map (`Chart`) is not hashed, has a
+file of its own that need not be of the same save, and is begun again if that file cannot be read. What it hands to the save's
+worker is shared, not copied: a sheet changed after that is copied first (`Chart.Share`).
+Shown by: `src/Game.Sim/Sim/Chart.cs`, `src/Game.Sim/Saves/ChartFile.cs`, `src/Game.Client/Ui/MapSheet.cs`, decision 0155.
+
+### A line of errands is words; what the world does for it is its own code
+
+`ErrandLines.<Who>.cs` holds a line: what somebody asks, one errand after another, with every word that is said. `Sim/Errands` knows what is under way and when it is done; the talk, the
+sign over the head, the corner of the screen, the map, the book and the save ask it and need nothing for a new line. What an errand wants of the world is named on it (`Lead`: a kind of
+place, a flower that grows there, a thing that lies there and how) or is a rule of its own beside it (`Sim/Herbal`, `Errands.Waits.cs`), which tells it `Did("…")`. Nothing an errand needs is
+part of generation: it is there while the errand is, and found again if it was lost.
+A line is played through whole in a test, by what a player can do: `LinePlay` asks for it, takes it on and hands it in; between that the test does the thing itself.
+Shown by: `src/Game.Sim/Content/ErrandLines.Agnete.cs`, `src/Game.Sim/Sim/Errands/`, `src/Game.Sim/Sim/Wild/Spots.cs`, `tests/Support/LinePlay.cs`, `tests/Game/HerbalTests.cs`, decisions
+0156 and 0158.
+
+### What one learns opens a recipe
+
+A recipe with `RecipeKind.Learnt` is one that somebody teaches: the crafting window shows it from the start with who knows how, and it can be made once that errand is done
+(`Crafting.Known`). Nothing of it is kept apart: what is known is asked of the lines.
+Shown by: `src/Game.Sim/Content/Recipes.cs`, `src/Game.Sim/Sim/Crafting.cs`, `src/Game.Client/Ui/CraftingView.cs`, decision 0158.
+
 ### A world is opened whole, by one copy of the game
 
 `SavedGame.Open` holds the world's `.lock` (`Storage.Hold`), reads `world.json`, and looks over every region
 file before anything else is read: one from a save later than `world.json`'s did not finish, and is set aside
 with the copy before it put back. A world opens only in the version of the game that began it: a `world.json` of
-another format or begun with another generation, or a region file of a later format, is another version's
-(`AnotherVersionException`), and the world is not opened and not touched (decision 0050). Then the chunks `world.json`
+another format or begun with another generation, or a region file of another format, earlier or later, is another
+version's (`AnotherVersionException`), and the world is not opened and not touched (decisions 0050 and 0065). Then the chunks `world.json`
 lists come back without what their records hold besides, and the rest come back as the player walks, from
 files of that save or before. An `OpenedWorld` is let go of (`Dispose`) before the world is opened again: the
 window does it on closing (`Playing.Close`), a test does it itself. What the file system refuses at opening is
@@ -572,6 +821,36 @@ file that cannot be read during play is tried again every 30 ticks, never by wai
 wrong that review found has a test of its own.
 Shown by: `src/Game.Sim/Saves/SavedGame.cs`, `Regions.cs`, `OpenedWorld.cs`, `WorldUnavailableException.cs`,
 `tests/Game/SaveRecoveryTests.cs`, `tests/Game/SavedWindowTests.cs`, decision 0024.
+
+### Luck is stirred on opening, never in a tick
+
+Fresh luck reaches a session one way: a stir given to `SavedGame` or `NewGame` as a world is opened or begun, mixed
+into the session's random state alone, never the plan's generators, so the world's layout never moves. The window
+gives the stir, from the operating system (`Entropy`) or the command line; the simulation never reads the operating
+system. A stir is kept where a session can be played again from it: a line of `luck.txt` before the first tick, the
+save's `stirs`, the console. With none, an opening is exact, and saved, loaded and played on is played straight
+through. The window's path takes its entropy with no default, so nothing is given the operating system's unasked:
+`App` alone names it, and a test gives `TestLuck.Never`, which fails if drawn, and opens with `--exact`.
+Shown by: `src/Game.Sim/Sim/Luck.cs`, `src/Game.Sim/Saves/SavedGame.cs` (`Record`), `Stir.cs`, `WorldJson.cs`,
+`src/Engine.Core/Platform/Entropy.cs`, `src/Game.Client/Program/App.cs` (`StirFor`), `Options.cs`,
+`tests/Support/TestLuck.cs`, `tests/Game/LuckTests.cs`, decision 0064.
+
+### A time written down, fired when due, near or as it comes back
+
+What changes with time is a line of a table (`Growths`, `GrowthRule`), resolved once into `GrowthLine`s and refused
+with a sentence (`GrowthRules`). A tile of such a kind keeps, in its chunk, the tick it is due and the lot it was
+drawn (`TileTimer`, `Chunk.Timers`): set by `Growth` as the tile comes through the world's one door, dropped by any
+other change to it, and saved, hashed and kept with the chunk wherever it goes. `Growth.Step` fires what is due in
+the chunks in the world; `Keeping.BringBack`, the one way a chunk comes back, fires what came due while it was away
+(`Growth.CatchUp`) before anything acts in it. A chain's next due is counted from the last due, not from now, and a
+firing draws no chance, so a chunk is the same tile for tile and timer for timer near or away. Nothing is stepped
+while away, and nothing spreads: a timer changes its own tile and reads nothing else. A test of it plays tables of
+its own with growths of seconds. What is planted is a line with grounds (`GrowthRule.On`), which `Building` asks; how
+many a thing gives is drawn in one place (`Luck.Count`), only when there is a range.
+Shown by: `src/Game.Sim/Sim/Growth.cs`, `GrowthRules.cs`, `GrowthLine.cs`, `src/Game.Sim/Worlds/TileTimer.cs`,
+`Chunk.cs`, `src/Game.Sim/Content/Growths.cs`, `GrowthRule.cs`, `src/Game.Sim/Sim/Keeping.cs` (`BringBack`),
+`Building.cs`, `Luck.cs`, `tests/Game/GrowthTests.cs`, `GrowthCostTests.cs`, `TimerTests.cs`, `GivenBackTests.cs`,
+`PlantTests.cs`, decisions 0065 to 0067.
 
 ### Saved, loaded and played on is played straight through
 
@@ -614,6 +893,57 @@ Shown by: `tests/Game/GenTests.cs`, `tests/Golden/`.
 
 `new TextMap("#####", "#.@.#", "#####").ToWorld()` is a world, and `Mark('@')` is a place in it.
 Shown by: `src/Game.Sim/Gen/TextMap.cs`, `tests/Game/WorldTests.cs`.
+
+### Sound is made offline, and mixed in blocks that wait for nothing
+
+A sound is a recipe of gestures laid on a `Tape` (`Gestures`), finished clean at a level by `Tape.Peak`, made
+into a few takes from seeds once (`SoundBank`). The `Mixer` mixes blocks of 256 samples: 48 voices, a most per
+sound kept by the oldest giving way in its own voice, a bus for sounds and one for music, a look-ahead
+`Limiter`; every start, stop and change fades. The game posts plain `MixOrder`s through an `OrderQueue` (one
+writer, one reader, a fixed ring) that the mixer drains at the start of each block; a setting (a bus's volume,
+the song wanted) is not queued but read by the mixer at each block, the latest winning. So the same orders
+before the same blocks give the same samples, live (`AudioOut`, SDL3's stream pulling on its thread) or offline
+(tests). Nothing on the mixer's thread is made, waited for or locked; counters are volatile fields. Tests
+measure pitch, loudness and clicks (`Measure`).
+Shown by: `src/Engine.Core/Audio/`, `src/Engine.Fna/Audio/AudioOut.cs`, `tests/Engine/TapeTests.cs`,
+`MixerTests.cs`, `AudioOutTests.cs`, decisions 0040 and 0041.
+
+### The simulation says a sound, a table names it, the library sounds it
+
+The simulation says what happened and where (`Sounds.At`), with a name from a content table, by family
+(`TileSounds`, `BodySounds`, a blow's or a shot's, `Cues`), and draws nothing; the interface raises its own
+(`UiSounds`, `Interface.Cue`). The client's `Soundscape` hears both, from the side and distance of the player,
+with a random source of its own, and posts to the mixer. The library (`SoundLibrary`, a file a subject) says how
+each name sounds. A test reads the names both ways; another plays with and without a listener and compares the
+world's hash. What a place gives of itself, with no one doing anything, is a line of a content table too
+(`Ambience`), but the simulation never says it: the soundscape scans the tiles within hearing on real time and plays
+each line at most once a wait (`Soundscape.Ambient.cs`), so the world is the same heard or not. A creature's call
+is a field of its kind, heard the same way: once a wait by its id, kept nowhere (`Soundscape.Calls.cs`).
+Shown by: `src/Game.Sim/Sim/Sounds.cs`, `src/Game.Sim/Content/TileSounds.cs`, `SoundNames.cs`, `Ambience.cs`,
+`src/Game.Client/Audio/`, `tests/Game/SoundTests.cs`, `tests/Game/AmbienceTests.cs`, `CritterArtTests.cs`, decisions
+0042, 0074 and 0075.
+
+What lives for the eye alone goes the same way: birds (`Game.Client/Life/Flock`) and the leaves they shake (`Leaves`) read the tiles round the player, move
+by the game's clock with a random source of their own, and are drawn as movers; nothing of them is saved or hashed, and
+the world plays out the same with them or without them. Shown by: `src/Game.Client/Life/`, `tests/Game/BirdTests.cs`,
+decisions 0101 and 0102.
+
+### A song is text, checked as it loads, played as it goes
+
+A song is lines of text: settings, chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
+chords (`Song.Parse`), every bar counted and a slip named. A `SongBook` holds the songs and the `Instrument`s
+(numbers, not code), and the mixer plays a song note by note on its music bus, looping it with no seam. Which
+song plays is the soundscape's, by place: the title's on the title, and in a world the felt biome's
+(`BiomeKind.Song`, `Music.For`), settled as the place's name is (`Playing`, decision 0060). A song is a partial file
+of `Music` of its own (`Music.Cave.cs`, `Music.Daylight.cs`), named in `Music.Songs`.
+Shown by: `src/Engine.Core/Audio/Song.cs`, `Mixer.Music.cs`, `src/Game.Client/Audio/Music.cs`,
+`tests/Engine/SongTests.cs`, `tests/Game/MusicTests.cs`, decisions 0044 and 0075.
+
+### Sound is listened to, as pictures are looked at
+
+`SoundRenderTests` writes every take, both songs past their seams and a stretch of play at the default volumes
+to `build/sounds/` as WAV files (`Wav`), with `list.md`: what each is, how long, how loud. CI uploads them.
+Shown by: `tests/Game/SoundRenderTests.cs`, `src/Engine.Core/Audio/Wav.cs`.
 
 ### Everything built goes under `build/`
 

@@ -36,6 +36,9 @@ public sealed class Plot
     /// <summary>How many places inside the plot a structure is given, the first that fits taken.</summary>
     public const int PlaceTries = 4;
 
+    /// <summary>How far from the line between two plots a door keeps of a structure that lies over both, in tiles.</summary>
+    const int DoorsKeep = 12;
+
     /// <summary>How many tiles apart two structures of a plot stand, across or down.</summary>
     public const int StructuresApart = 4;
 
@@ -94,7 +97,7 @@ public sealed class Plot
         if (DoorDown(plan, px, py + 1) is { } south) doors.Add((south, Y + last));
         if (DoorAcross(plan, px, py) is { } west) doors.Add((X, west));
 
-        Biome = BiomeOf(plan);
+        Biome = BiomeOf(plan, X, Y);
         if (Biome >= 0) PlaceStructures(plan, placed);
 
         if (Biome >= 0 && plan.Rules.Biomes[Biome].Hollows is { } rule)
@@ -113,6 +116,7 @@ public sealed class Plot
         var outs = new List<(int X, int Y)>();
         foreach (Laid laid in placed)
         {
+            if (!laid.Doors.All(d => Inside(d.X, d.Y))) continue; // one that lies over two plots is joined by the plot its door is in (decision 0137)
             foreach (Door door in laid.Doors)
             {
                 (int ox, int oy) = door.Out(Plan.DoorStep);
@@ -149,7 +153,13 @@ public sealed class Plot
         // The box round all it opens, as far as their edges can wander.
         (int x0, int y0, int x1, int y1) box = (int.MaxValue, int.MaxValue, int.MinValue, int.MinValue);
         foreach (Chamber h in hollows.Concat(clearings)) box = Grown(box, h.X, h.Y, h.X, h.Y, h.Radius + Ways.ChamberWanders);
-        foreach (Laid l in placed) box = Grown(box, l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1, Clearing.AroundReach - 1);
+        foreach (Laid l in placed)
+        {
+            (int x0, int y0, int x1, int y1) round = Grown((int.MaxValue, int.MaxValue, int.MinValue, int.MinValue), l.X, l.Y, l.X + l.Width - 1, l.Y + l.Height - 1, Clearing.AroundReach - 1);
+            // Of one that lies over the next plot too, no more than this plot is ever asked for: a tile asks its own.
+            if (plan.Structures.All[l.Kind].Kind.PlotsAcross > 1) (round.x0, round.x1) = (Math.Max(round.x0, X - Plots.Reach), Math.Min(round.x1, X + last + Plots.Reach));
+            box = (Math.Min(box.x0, round.x0), Math.Min(box.y0, round.y0), Math.Max(box.x1, round.x1), Math.Max(box.y1, round.y1));
+        }
         foreach (Passage p in passages)
             box = Grown(box, Math.Min(p.X0, Math.Min(p.BendX, p.X1)), Math.Min(p.Y0, Math.Min(p.BendY, p.Y1)), Math.Max(p.X0, Math.Max(p.BendX, p.X1)), Math.Max(p.Y0, Math.Max(p.BendY, p.Y1)), p.Width / 2.0 + Ways.PassageWanders);
         (boxX0, boxY0, boxX1, boxY1) = box;
@@ -225,17 +235,50 @@ public sealed class Plot
     }
 
     // The biome at the plot's middle, or at the first of its quarters' middles that is ground a plot plans; -1 if none is.
-    int BiomeOf(Plan plan)
+    static int BiomeOf(Plan plan, int x, int y)
     {
         int half = Plots.Size / 2, quarter = Plots.Size / 4;
         foreach ((int dx, int dy) in (ReadOnlySpan<(int, int)>)[(half, half), (quarter, quarter), (half + quarter, quarter), (quarter, half + quarter), (half + quarter, half + quarter)])
-            if (Ground(plan, X + dx, Y + dy)) return plan.Map.At(X + dx, Y + dy).Biome;
+            if (Ground(plan, x + dx, y + dy)) return plan.Map.At(x + dx, y + dy).Biome;
         return -1;
     }
 
-    // Places the structures of the plot's biome that its rolls give it, cheapest first, each where it first fits.
+    /// <summary>
+    /// A structure laid where it first fits in the plot at a place, beside what stands there already, if the plot is of a biome; nothing if it is not, or has no room (Landmarks.cs).
+    /// </summary>
+    internal static Laid? RoomFor(Plan plan, int px, int py, StructureRule rule, int biome, List<Laid> beside)
+    {
+        (int x0, int y0) = (px * Plots.Size, py * Plots.Size);
+        if (!MayHold(plan, x0, y0) || BiomeOf(plan, x0, y0) != biome) return null;
+        for (int k = 1; k < rule.Kind.PlotsAcross; k++)
+            if (!MayHold(plan, x0 + k * Plots.Size, y0) || BiomeOf(plan, x0 + k * Plots.Size, y0) != biome) return null;
+        return Placing(plan, rule, px, py, biome, beside);
+    }
+
+    // A structure laid in a plot by its own generator, where it first fits in so many tries.
+    static Laid? Placing(Plan plan, StructureRule rule, int px, int py, int biome, List<Laid> placed)
+    {
+        int room = Plots.Size - 2 * Plots.Reach, broad = rule.Kind.PlotsAcross * Plots.Size - 2 * Plots.Reach;
+        var random = new Mulberry32(Hash.Bits(px, py, Hash.Mix(plan.Seed, rule.Generator)));
+        string[] letters = Laid.LettersOf(rule, random);
+        int width = letters[0].Length, height = letters.Length;
+        // (None is larger than a plot holds: StructureRules refuses one.)
+        for (int t = 0; t < PlaceTries * rule.Kind.PlotsAcross; t++)
+        {
+            int x = px * Plots.Size + Plots.Reach + random.Below(broad - width + 1), y = py * Plots.Size + Plots.Reach + random.Below(room - height + 1);
+            if (!EdgeStands(plan, rule, x, y, x + width - 1, y + height - 1)) continue; // asked first: laying it out costs far more
+            // Its door is well inside one of its plots, so that what is opened before it is that plot's alone.
+            if (rule.Kind.PlotsAcross > 1 && Door.In(letters).Any(d => Num.FloorMod(x + d.X, Plots.Size) is < DoorsKeep or >= Plots.Size - DoorsKeep)) continue;
+            var laid = new Laid(rule, letters, x, y, biome, plan.Rules.Biomes[biome], plan.Seed);
+            if (Fits(plan, rule, laid, placed)) return laid;
+        }
+        return null;
+    }
+
+    // Places what the world has a set number of and gives this plot, and then the structures of the plot's biome that its rolls give it, cheapest first, each where it first fits.
     void PlaceStructures(Plan plan, List<Laid> placed)
     {
+        placed.AddRange(plan.Landmarks.In(Px, Py));
         var candidates = new List<(int Cost, int Order, StructureRule Rule)>();
         foreach (StructureRule rule in plan.Structures.All)
         {
@@ -244,33 +287,25 @@ public sealed class Plot
             candidates.Add((Hash.Below(Px, Py, plan.Seed ^ rule.Cost, 1 << 20), candidates.Count, rule));
         }
         candidates.Sort(static (a, b) => a.Cost != b.Cost ? a.Cost.CompareTo(b.Cost) : a.Order.CompareTo(b.Order));
-        int room = Plots.Size - 2 * Plots.Reach;
         foreach ((_, _, StructureRule rule) in candidates)
-        {
-            var random = new Mulberry32(Hash.Bits(Px, Py, Hash.Mix(plan.Seed, rule.Generator)));
-            string[] letters = Laid.LettersOf(rule, random);
-            int width = letters[0].Length, height = letters.Length;
-            // (None is larger than a plot holds: StructureRules refuses one.)
-            for (int t = 0; t < PlaceTries; t++)
-            {
-                int x = X + Plots.Reach + random.Below(room - width + 1), y = Y + Plots.Reach + random.Below(room - height + 1);
-                var laid = new Laid(rule, letters, x, y, Biome, plan.Rules.Biomes[Biome], plan.Seed);
-                if (!Fits(plan, rule, laid, placed)) continue;
-                placed.Add(laid);
-                break;
-            }
-        }
+            if (Placing(plan, rule, Px, Py, Biome, placed) is { } laid) placed.Add(laid);
     }
 
-    // True if a structure laid in the plot may stand where it is: every tile of its edge in a biome it stands in,
+    // True if every tile of the edge of a rectangle is in a biome a structure stands in.
+    static bool EdgeStands(Plan plan, StructureRule rule, int x0, int y0, int x1, int y1)
+    {
+        for (int i = x0; i <= x1; i++)
+            if (!rule.StandsIn(plan.Map.At(i, y0).Biome) || !rule.StandsIn(plan.Map.At(i, y1).Biome)) return false;
+        for (int j = y0; j <= y1; j++)
+            if (!rule.StandsIn(plan.Map.At(x0, j).Biome) || !rule.StandsIn(plan.Map.At(x1, j).Biome)) return false;
+        return true;
+    }
+
+    // True if a structure laid in the plot, every tile of its edge in a biome it stands in (EdgeStands), may stand where it is:
     // ground a plot plans where the passage to each door ends, and clear of every structure taken.
     static bool Fits(Plan plan, StructureRule rule, Laid laid, List<Laid> placed)
     {
         int x1 = laid.X + laid.Width - 1, y1 = laid.Y + laid.Height - 1;
-        for (int i = laid.X; i <= x1; i++)
-            if (!rule.StandsIn(plan.Map.At(i, laid.Y).Biome) || !rule.StandsIn(plan.Map.At(i, y1).Biome)) return false;
-        for (int j = laid.Y; j <= y1; j++)
-            if (!rule.StandsIn(plan.Map.At(laid.X, j).Biome) || !rule.StandsIn(plan.Map.At(x1, j).Biome)) return false;
         foreach (Door door in laid.Doors)
             if (!Clearing.Fit(door, (x, y) => Ground(plan, x, y))) return false;
         foreach (Laid other in placed)

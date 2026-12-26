@@ -31,17 +31,31 @@ public static class PlayTests
             if (tile.Drops.Length > 0) Check.That(Items.Named(tile.Drops) != null, $"The tile '{tile.Name}' drops '{tile.Drops}', which is an item.");
         foreach (ItemKind item in Items.All)
             if (item.Places.Length > 0) Check.That(Tiles.Named(item.Places) != null, $"The item '{item.Name}' places '{item.Places}', which is a tile.");
+        // What an object leaves when taken is an object that stops feet only if it did, so that taking it never traps a body
+        // (a blossom tree leaves a bare tree: decision 0076; a pot leaves sherds that are walked on: 0120), and never one that stops a shot where
+        // what was there let it over; it may be lower than what stood (a felled tree leaves its stump: decision 0086).
+        // Its yield is a range from its least (decisions 0066, 0067).
+        foreach (TileKind tile in Tiles.All)
+        {
+            if (tile.Leaves.Length > 0)
+                Check.That(tile.Layer == TileLayer.Object && Tiles.Named(tile.Leaves) is { Layer: TileLayer.Object } left && left.Id != Tiles.None &&
+                    (!left.Blocks || (tile.Blocks && (left.Low || !tile.Low))),
+                    $"The tile '{tile.Name}' leaves '{tile.Leaves}', an object that stops feet and shots only if it did, and is one itself.");
+            Check.That(tile.DropsUpTo == 0 || tile.DropsUpTo >= tile.DropCount, $"The tile '{tile.Name}' drops {tile.DropCount} to {tile.DropsUpTo}: its most is at least its least.");
+        }
         // A wall's own ground, and every name the world's tables give: resolving them refuses any not answered.
-        foreach (TileKind tile in Tiles.All.Where(t => t.Layer == TileLayer.Wall))
+        foreach (TileKind tile in Tiles.All.Where(t => t.Layer == TileLayer.Wall && !t.Built)) // (what is built has no ground of its own, decision 0111)
             Check.That(Tiles.Named(tile.Under) is { Layer: TileLayer.Ground }, $"The wall '{tile.Name}' stands on '{tile.Under}', which is a ground.");
         var rules = new BiomeRules(WorldTables.Game);
         Check.Equal(Biomes.All.Length, rules.Biomes.Count, "Every biome of the table is resolved, every name it gives answered.");
         foreach (BiomeKind biome in Biomes.All)
-            Check.That(WorldShape.Zones.Any(z => z.Name == biome.Zone), $"The biome '{biome.Name}' is in the zone '{biome.Zone}', which the world's shape has.");
+            Check.That(biome.Zone.Length == 0 || WorldShape.Zones.Any(z => z.Name == biome.Zone), $"The biome '{biome.Name}' is in the zone '{biome.Zone}', which the world's shape has, or in none: a biome of places.");
         Check.Equal(Structures.All.Length, new StructureRules(WorldTables.Game, rules).All.Count, "Every structure of the table is resolved, every name it gives answered.");
         foreach (StructureKind kind in Structures.All)
             foreach (StructureSite site in kind.Sites)
                 Check.That(Biomes.Named(site.Biome) != null, $"The structure '{kind.Name}' stands in '{site.Biome}', which is a biome.");
+        Check.Equal(Spawns.All.Length, new SpawnRules(WorldTables.Game, rules).All.Count, "Every line of the spawn table is resolved, every name it gives answered.");
+        Check.Equal(Growths.All.Length, new GrowthRules(WorldTables.Game).All.Count, "Every line of the growth table is resolved, every name it gives answered.");
         Check.That(Tiles.Of(Tiles.EarthWall).Health == 150 && Tiles.Of(Tiles.EarthWall).Threshold == 1, "Soft earth has 150 health and a threshold of 1.");
         Check.That(Tiles.Of(Tiles.StoneWall).Health == 445 && Tiles.Of(Tiles.StoneWall).Threshold == 81, "Stone has 445 health and a threshold of 81.");
     }
@@ -51,13 +65,13 @@ public static class PlayTests
     {
         Play play = Digger().Stand(3.5, 2.5).PointAt(4, 2).Use();
         play.Step(GameSession.Tick);
-        Check.Equal(1, play.Sounds.Count(s => s == "dig-earth"), "The first strike lands on the first tick use is held.");
+        Check.Equal(1, play.Sounds.Count(s => s == "dig.earth"), "The first strike lands on the first tick use is held.");
         Check.Near(1 - 49 / 150.0, play.Session.Digging.HealthLeft(4, 2), 1e-9, "A strike of 50 takes 49 from earth: its harm less the threshold.");
         Check.Equal(Heading.East, play.Player.Heading, "The player turns to what they work on.");
 
         Check.That(play.StepUntil(() => !play.World.IsWall(4, 2), 3), "The earth breaks.");
-        Check.Equal(3, play.Sounds.Count(s => s == "dig-earth"), "Three strikes hurt it.");
-        Check.Equal(1, play.Sounds.Count(s => s == "break-earth"), "The fourth breaks it.");
+        Check.Equal(3, play.Sounds.Count(s => s == "dig.earth"), "Three strikes hurt it.");
+        Check.Equal(1, play.Sounds.Count(s => s == "break.earth"), "The fourth breaks it.");
         Check.Near(3 * 0.35, play.Session.Clock, GameSession.Tick * 2, "Four strikes take three swings of 0.35 seconds.");
         Check.Equal(1, play.Session.Drops.All.Count, "It leaves a drop.");
         Check.Equal(Items.Earth, play.Session.Drops.All[0].Item, "The drop is earth.");
@@ -72,8 +86,8 @@ public static class PlayTests
         play.Step(3);
         Check.That(play.World.IsWall(0, 1), "Stone stands after three seconds of a wooden pick.");
         Check.Near(1, play.Session.Digging.HealthLeft(0, 1), 1e-9, "It has lost nothing: 50 is under its threshold of 81.");
-        Check.That(play.Sounds.Count(s => s == "too-hard-stone") >= 8, $"Each strike rings off it ({play.Sounds.Count(s => s == "too-hard-stone")} in three seconds).");
-        Check.That(!play.Sounds.Contains("dig-stone"), "None digs it.");
+        Check.That(play.Sounds.Count(s => s == "clank") >= 8, $"Each strike rings off it ({play.Sounds.Count(s => s == "clank")} in three seconds).");
+        Check.That(!play.Sounds.Contains("dig.stone"), "None digs it.");
 
         play.Walk(0, 0).Use(false).Stand(1.5, 1.5).Step(0.5);
         double before = play.Player.Body.X;
@@ -107,14 +121,14 @@ public static class PlayTests
         play.Walk(1, 0);
         Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Earth) == 1, 3), "Walking to the drop takes it up.");
         Check.Equal(0, play.Session.Drops.All.Count, "The drop is gone from the ground.");
-        Check.That(play.Sounds.Contains("take"), "Taking it up can be heard.");
+        Check.That(play.Sounds.Contains("pickup"), "Taking it up can be heard.");
 
         // Step back and put it where it came from.
         play.Walk(0, 0).Stand(2.5, 2.5).Hold(Items.Earth).PointAt(4, 2).Use().Step(0.1);
         Check.That(play.World.IsWall(4, 2), "The earth is placed again.");
         Check.Equal(Tiles.EarthWall, play.World.GetTile(TileLayer.Wall, 4, 2), "It is an earth wall.");
         Check.Equal(0, play.Player.Bag.CountOf(Items.Earth), "It is no longer carried.");
-        Check.That(play.Sounds.Contains("place-earth"), "Placing it can be heard.");
+        Check.That(play.Sounds.Contains("place.earth"), "Placing it can be heard.");
     }
 
     [Test]

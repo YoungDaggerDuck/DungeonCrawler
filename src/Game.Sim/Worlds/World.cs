@@ -34,7 +34,8 @@ public sealed class World(int seed)
 
     public int ChunkCount => chunks.Count;
 
-    public IEnumerable<Chunk> Chunks => chunks.Values;
+    /// <summary>Every chunk in the world, in no order. A foreach over it makes nothing new: a tick may walk it.</summary>
+    public Dictionary<long, Chunk>.ValueCollection Chunks => chunks.Values;
 
     static long Key(int cx, int cy) => ((long)cx << 32) | (uint)cy;
 
@@ -106,8 +107,8 @@ public sealed class World(int seed)
     /// <summary>True where a wall stands.</summary>
     public bool IsWall(int x, int y) => GetTile(TileLayer.Wall, x, y) != Tiles.None;
 
-    /// <summary>True where there is ground and no wall: somewhere to stand.</summary>
-    public bool IsOpen(int x, int y) => !IsWall(x, y) && GetTile(TileLayer.Ground, x, y) != Tiles.None;
+    /// <summary>True where there is ground feet stand on and no wall: somewhere to stand. Not a pit, nor still water (decision 0071).</summary>
+    public bool IsOpen(int x, int y) => !IsWall(x, y) && !Tiles.NoFooting(GetTile(TileLayer.Ground, x, y));
 
     /// <summary>
     /// A number that is the same for two worlds exactly when all their tiles and states are the same. Tests

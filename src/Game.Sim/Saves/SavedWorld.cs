@@ -49,6 +49,45 @@ public sealed record SavedWorld
     public List<Mob> Mobs { get; init; } = [];
     public List<Drop> Drops { get; init; } = [];
 
+    /// <summary>The fight with a waking stone, if one was awake (decision 0122).</summary>
+    public WakingState? Waking { get; init; }
+
+    /// <summary>The whale of a Starwell, if somebody was there (decision 0125).</summary>
+    public WellState? Starwell { get; init; }
+
+    /// <summary>The keepers' house, if somebody was there (decision 0126).</summary>
+    public HouseState? Keepers { get; init; }
+
+    /// <summary>The Blushgrove, if somebody has been there (decision 0137), and what was being given to the player (decision 0138).</summary>
+    public GroveState? Grove { get; init; }
+
+    /// <summary>The line in the water, if one is out, and what has been caught (decision 0157).</summary>
+    public SavedAngling Angling { get; init; } = SavedAngling.None;
+
+    /// <summary>The flowers of the green book that are out in the world (decision 0158).</summary>
+    public IReadOnlyList<FlowerState> Flowers { get; init; } = [];
+
+    /// <summary>The lines of errands that have been begun (decision 0156).</summary>
+    public IReadOnlyList<SavedErrand> Errands { get; init; } = [];
+
+    /// <summary>The tavern, if somebody has been there (decision 0141).</summary>
+    public TavernState? Tavern { get; init; }
+
+    /// <summary>The fight with the Stranger, if there was one (decision 0149).</summary>
+    public DareState? Dare { get; init; }
+
+    /// <summary>Whoever walked with the player, if anybody did (decision 0148).</summary>
+    public Friend? Friend { get; init; }
+
+    /// <summary>What was being given to the player.</summary>
+    public IReadOnlyList<Given> Given { get; init; } = [];
+
+    /// <summary>The places on the player's map, and the marks they have set on it (decision 0155).</summary>
+    public (List<ChartPlace> Places, List<(int X, int Y)> Marks) Chart { get; init; } = ([], []);
+
+    /// <summary>The stirs of fresh luck of the openings before, the newest last (decision 0064).</summary>
+    public IReadOnlyList<Stir> Stirs { get; init; } = [];
+
     /// <summary>What reading found that was not as it should be.</summary>
     public JsonNotes Notes { get; init; } = new();
 }

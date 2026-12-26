@@ -76,6 +76,24 @@ public sealed class Orders(GameSession s)
             case OrderKind.Craft:
                 s.Crafting.MakeInto(bag, order.Recipe, order.Times, real: true);
                 break;
+            case OrderKind.Buy:
+                s.Tavern.Buy(order.Slot, order.Other);
+                break;
+            case OrderKind.Sell:
+                s.Tavern.Sell(order.Slot, order.Other);
+                break;
+            case OrderKind.Promise:
+                s.Tavern.Promise(order.Slot);
+                break;
+            case OrderKind.LeaveShelf:
+                s.Tavern.LeaveShelf();
+                break;
+            case OrderKind.Say when order.Slot < 0:
+                s.Tavern.Part();
+                break;
+            case OrderKind.Say:
+                s.Tavern.Say(order.Slot);
+                break;
             default:
                 Move(bag, order);
                 break;

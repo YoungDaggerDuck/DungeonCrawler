@@ -1,8 +1,10 @@
 // What can be reached (decision 0053, the owner's rule): every structure and every gate of a world is reached from the
 // start by walking and digging only what a stone pick breaks, never through rimstone or deeprock but at a gate's seal;
 // with the seals whole nothing past the band is; no passage is cut by what it crosses; before every door is its
-// clearing, and every bay round a structure is open. Over many seeds, in whole worlds inside the great wall, made a few
-// at a time side by side (each from a plan of its own) and then checked in order (Reach.cs is the search).
+// clearing, and every bay round a structure is open; and every tile of a natural place that feet stand on is walked to
+// from its door's place to stand, digging nothing (decision 0070). Over many seeds, in whole worlds inside the great
+// wall, made a few at a time side by side (each from a plan of its own) and then checked in order (Reach.cs is the
+// search).
 
 using Engine.Testing;
 using Game.Content;
@@ -23,8 +25,11 @@ public static class ReachTests
     sealed class Seen
     {
         public readonly List<string> Broken = [];
-        public int Structures, OnFoot, MostDug, Doors, Passages, Rounds, Bays;
+        public int Structures, OnFoot, MostDug, Doors, Passages, Rounds, Bays, PlaceTiles;
         public double Around, LeastAround = 1;
+
+        // By kind of structure: how many stood, and how many of them were walked to from the start, the seals broken.
+        public readonly Dictionary<string, (int Stood, int Walked)> ByKind = [];
     }
 
     [Test]
@@ -40,6 +45,8 @@ public static class ReachTests
             $"{seen.Sum(s => s.Doors)} doors with their clearings, {seen.Sum(s => s.Bays)} bays open; open round a structure: {seen.Sum(s => s.Around) / rounds:0.00} on the mean, {least:0.00} at least (0.50 and 0.05 with caves alone); " +
             $"{seen.Sum(s => s.Passages)} passages walked.");
         Check.That(seen.Sum(s => s.Bays) >= structures, $"Structures have their bays ({seen.Sum(s => s.Bays)} open).");
+        var kinds = seen.SelectMany(s => s.ByKind).GroupBy(p => p.Key).Select(g => $"{g.Key} {g.Sum(p => p.Value.Walked)} walked to, {g.Sum(p => p.Value.Stood - p.Value.Walked)} dug to");
+        Console.WriteLine($"    by kind: {string.Join("; ", kinds)}; {seen.Sum(s => s.PlaceTiles)} tiles of natural places walked to from their doors.");
     }
 
     // Makes a seed's whole world and looks it over.
@@ -108,10 +115,24 @@ public static class ReachTests
                 Must(dug.Reached((x, y)), $"{Name(laid)}: its place for a creature ({x}, {y}) is reached.");
             if (dug.Reached(laid.Go)) seen.MostDug = Math.Max(seen.MostDug, dug.DugTo(laid.Go));
             if (walkedIn.Reached(laid.Go)) seen.OnFoot++;
+            string kind = plan.Structures.All[laid.Kind].Kind.Name;
+            (int stood, int walked) = seen.ByKind.GetValueOrDefault(kind);
+            seen.ByKind[kind] = (stood + 1, walked + (walkedIn.Reached(laid.Go) ? 1 : 0));
+
+            // A natural place: every tile of it feet stand on is walked to from its place to stand, digging nothing.
+            if (plan.Structures.All[laid.Kind].Kind.Form != StructureForm.Ringed) continue;
+            var inside = new Reach(world, (laid.X - 1, laid.Y - 1, laid.X + laid.Width, laid.Y + laid.Height), digs: false, laid.Go);
+            for (int y = laid.Y; y < laid.Y + laid.Height; y++)
+                for (int x = laid.X; x < laid.X + laid.Width; x++)
+                {
+                    if (laid.At(x, y) is not { } written || written.Wall != Tiles.None || Tiles.NoFooting(written.Ground) || Tiles.Of(written.Object).Blocks) continue;
+                    seen.PlaceTiles++;
+                    Must(inside.Reached((x, y)), $"{Name(laid)}: its tile ({x}, {y}), which feet stand on, is walked to from its place to stand.");
+                }
         }
 
         // Before every door, but the way out of a gate, its clearing; and open ground round every structure but a gate.
-        bool Open(int x, int y) => world.GetTile(TileLayer.Wall, x, y) == Tiles.None && world.GetTile(TileLayer.Ground, x, y) != Tiles.None;
+        bool Open(int x, int y) => world.GetTile(TileLayer.Wall, x, y) == Tiles.None && !Tiles.NoFooting(world.GetTile(TileLayer.Ground, x, y));
         foreach (Laid laid in plan.Placed.Concat(ring))
         {
             Key? key = plan.Keys.FirstOrDefault(k => k.Laid == laid);

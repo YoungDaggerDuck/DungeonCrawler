@@ -2,7 +2,9 @@
 // once, when a plan is made, after its biomes (BiomeRules.cs), and anything that will not do is refused with a
 // sentence: a name given twice, a biome that is not there or is solid rock, a site counted in the wrong way for its
 // zone, a letter that means nothing, a stamp that is not a rectangle, or one with no door or no place to stand, or a
-// door that is not on its edge. So a structure that will not do fails when the plan is made, never in a chunk.
+// door that is not on its edge; a ringed place (decision 0070) whose lobes might part, whose bands are out of order or
+// lay what a band may not, whose sky has a moat, or whose strewn things are not of their band. So a structure that
+// will not do fails when the plan is made, never in a chunk.
 
 using Game.Content;
 
@@ -33,13 +35,19 @@ public sealed class StructureRules
         {
             if (!names.Add(kind.Name)) throw Refused($"Two structures are named '{kind.Name}'.");
             var sites = new List<(int, int, int)>();
+            var inWorld = new List<(int, int, int)>();
             foreach (StructureSite site in kind.Sites)
             {
                 int biome = biomes.IndexOf(site.Biome);
                 if (biome < 0) throw Refused($"The structure '{kind.Name}' stands in the biome '{site.Biome}', which there is none of.");
+                if (biomes.Biomes[biome].OfPlaces) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', a biome of places, which no map has: it is felt where a place is, never where one stands.");
                 if (biomes.Biomes[biome].Open == null) throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}', which is solid rock.");
                 bool first = biomes.Biomes[biome].Zone == 0;
-                if (first ? site.Count < 1 || site.OneIn != 0 : site.OneIn < 1 || site.Count != 0)
+                bool counted = !first && site.InWorld > 0;
+                if (counted && (site.OneIn != 0 || site.Count != 0 || site.Apart < 1))
+                    throw Refused($"The structure '{kind.Name}' stands in '{site.Biome}' so many times in the world (InWorld), at least a plot apart, and then not one plot in so many, nor so many times in the first area.");
+                if (counted) inWorld.Add((biome, site.InWorld, site.Apart));
+                else if (first ? site.Count < 1 || site.OneIn != 0 || site.InWorld != 0 : site.OneIn < 1 || site.Count != 0)
                     throw Refused(first
                         ? $"The structure '{kind.Name}' stands in '{site.Biome}', of the first area, so many times (Count at least 1), not one plot in so many."
                         : $"The structure '{kind.Name}' stands in '{site.Biome}' one plot in so many (OneIn at least 1), not so many times.");
@@ -56,11 +64,19 @@ public sealed class StructureRules
             if (kind.Form == StructureForm.Stamp) Stamp(kind);
             if (kind.Form == StructureForm.Grown) Grown(kind);
             if (kind.Form == StructureForm.Joined) Joined(kind);
+            // A ringed place's floor is its outermost band feet stand on: its doors and the place to stand lie on it.
+            if (kind.Form == StructureForm.Ringed) floor = Ringed(kind);
             // One that stands in plots fits inside a plot by Plots.Reach (Plot.cs), however its form lays it.
             int room = Plots.Size - 2 * Plots.Reach;
-            if (sites.Any(s => s.Item3 > 0) && Across(kind) > room)
+            if (kind.PlotsAcross > 1)
+            {
+                // Laid over plots beside each other (decision 0137): a stamp there is a set number of, as broad as they hold and no higher than one.
+                if (kind.Form != StructureForm.Stamp || kind.Turns || inWorld.Count == 0 || inWorld.Count != sites.Count) throw Refused($"The structure '{kind.Name}' lies over {kind.PlotsAcross} plots: it is a stamp that is not turned, and there are so many of it in the world (InWorld).");
+                if (kind.Rows[0].Length > kind.PlotsAcross * Plots.Size - 2 * Plots.Reach || kind.Rows.Length > room) throw Refused($"The structure '{kind.Name}' is broader than {kind.PlotsAcross} plots hold, or higher than one.");
+            }
+            else if ((inWorld.Count > 0 || sites.Any(s => s.Item3 > 0)) && Across(kind) > room)
                 throw Refused($"The structure '{kind.Name}' stands in plots, but may be {Across(kind)} tiles across, more than the {room} a plot holds.");
-            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], Floor = floor });
+            all.Add(new StructureRule(kind) { Index = all.Count, Sites = [.. sites], InWorld = [.. inWorld], ByTheGate = kind.Sites.Any(s => s.ByTheGate), Floor = floor });
         }
         All = all;
 
@@ -89,11 +105,15 @@ public sealed class StructureRules
         Keys = keys;
     }
 
-    // The most tiles across or down a kind's form may lay it.
-    static int Across(StructureKind kind) => kind.Form switch
+    /// <summary>
+    /// The most tiles across or down a kind's form may lay it. A ringed place: its lobes' row, as far as they stray, and
+    /// a lobe's breadth either end, with the ring of '?' round it.
+    /// </summary>
+    public static int Across(StructureKind kind) => kind.Form switch
     {
         StructureForm.Grown => kind.Grown!.Slots * kind.Grown.SlotSize,
         StructureForm.Joined => kind.Spread,
+        StructureForm.Ringed => (kind.Ringed!.Lobes - 1) * kind.Ringed.Step + 2 * kind.Ringed.Strays + 2 * kind.Ringed.Largest + 1 + 2,
         _ => Math.Max(kind.Rows.Length, kind.Rows[0].Length),
     };
 
@@ -113,7 +133,7 @@ public sealed class StructureRules
         {
             if (Letters.Known(own.Letter) || !seen.Add(own.Letter))
                 throw Refused($"The structure '{kind.Name}' adds the letter '{own.Letter}', which is a letter already.");
-            if (own.Wall.Length > 0 && own.Ground.Length > 0)
+            if (own.Wall.Length > 0 && own.Ground.Length > 0 && Tiles.Named(own.Wall) is not { Built: true })
                 throw Refused($"The structure '{kind.Name}' gives its letter '{own.Letter}' a wall and a ground: a wall stands on its own.");
             Layer(kind, own.Letter, own.Ground, TileLayer.Ground, "GP");
             Layer(kind, own.Letter, own.Wall, TileLayer.Wall, "WS");
@@ -146,6 +166,22 @@ public sealed class StructureRules
                 if (letter == Letters.Door && !doors.Any(d => d.X == x && d.Y == y))
                     throw Refused($"The stamp '{kind.Name}' has a door at ({x}, {y}), which is not on its edge, or is at a corner.");
             }
+        foreach ((string[] map, string what) in new[] { (kind.Things, "what stands on it"), (kind.Moss, "its moss") })
+            if (map.Length > 0 && (map.Length != height || map.Any(r => r.Length != width))) throw Refused($"The stamp '{kind.Name}' has a map of {what} of another size than its rows.");
+        foreach (char thing in string.Concat(kind.Things).Distinct())
+            if (thing != '.' && !(Letters.Fixed(thing)?.Object is > 0) && !kind.Legend.Any(l => l.Letter == thing && l.Object.Length > 0))
+                throw Refused($"The stamp '{kind.Name}' has '{thing}' standing on it, which is no letter with an object.");
+        if (kind.Moss.Length > 0 && string.Concat(kind.Moss).Any(c => c != '.' && c is < '0' or > '9')) throw Refused($"The stamp '{kind.Name}' says how far its moss has grown in digits.");
+        if ((kind.Things.Length > 0 || kind.Moss.Length > 0) && kind.Turns) throw Refused($"The stamp '{kind.Name}' is written in several maps, and so is not turned.");
+        if (kind.GroundStates.Length > 0 && (kind.GroundStates.Length != height || kind.GroundStates.Any(r => r.Length != width || r.Any(c => c != '.' && c is not (>= '0' and <= '9') and not (>= 'a' and <= 'z')))))
+            throw Refused($"The stamp '{kind.Name}' has a map of its ground's states of another size than its rows, or with something in it that is no digit nor letter.");
+        foreach ((string tile, (int X, int Y, int State)[] places) in kind.Sets)
+        {
+            if (Tiles.Named(tile) == null) throw Refused($"The stamp '{kind.Name}' lays '{tile}', which is no tile.");
+            if (kind.Turns) throw Refused($"The stamp '{kind.Name}' is laid tile by tile, and so is not turned.");
+            foreach ((int x, int y, int state) in places)
+                if (x < 0 || y < 0 || x >= width || y >= height || state is < 0 or > 255 || rows[y][x] == Letters.Keep) throw Refused($"The stamp '{kind.Name}' lays '{tile}' at ({x}, {y}), which is none of its tiles, or in no state a tile can have.");
+        }
         if (stand != 1) throw Refused($"The stamp '{kind.Name}' has one place to stand ('{Letters.Go}'), not {stand}.");
         if (doors.Count == 0) throw Refused($"The stamp '{kind.Name}' has a door on its edge ('{Letters.Door}').");
     }
@@ -191,6 +227,158 @@ public sealed class StructureRules
                 if (!ground) throw Refused($"{name} has ground inside its door at ({x}, {y}).");
             }
         }
+    }
+
+    // A ringed place (decision 0070): its numbers, lobes that never part nor pinch, bands in order (a wall only on the
+    // outside, a ground feet stand on inside the walls, no ground that is not under the sky inside one that is, no ground
+    // feet stand on inside one they do not: an island), and
+    // what is strewn of its band's ground. Each of its letters names its tiles (a place is laid the same in any biome).
+    // It gives back the place's floor: the ground of its outermost band feet stand on.
+    static ushort Ringed(StructureKind kind)
+    {
+        if (kind.Ringed is not { } rule) throw Refused($"The ringed place '{kind.Name}' says how it grows (Ringed).");
+        string name = $"The ringed place '{kind.Name}'";
+        if (rule.Lobes < 1 || rule.Smallest < 2 || rule.Largest < rule.Smallest || rule.Step < 0 || rule.Strays < 0)
+            throw Refused($"{name} has a lobe at least, of a radius from 2 tiles, its smallest first, set apart and strayed by 0 or more.");
+        if (rule.Doors is not (1 or 2)) throw Refused($"{name} has one door or two, not {rule.Doors}.");
+        if (!Enum.IsDefined(rule.Lies)) throw Refused($"{name} lies across, down or either way.");
+        if (kind.Floor.Length > 0) throw Refused($"{name} names no floor: its floor is its outermost band feet stand on.");
+        if (rule.Bands.Length == 0) throw Refused($"{name} has bands.");
+        for (int k = 0; k < rule.Bands.Length; k++)
+        {
+            bool last = k == rule.Bands.Length - 1;
+            if (last ? rule.Bands[k].Deep != 0 : rule.Bands[k].Deep < 1)
+                throw Refused($"{name} has bands at least a tile deep, and a last band of 0 that fills the middle.");
+        }
+        // The neck between two neighbouring lobes is wider than its bands are deep, however they stray.
+        int deep = rule.Bands.Take(rule.Bands.Length - 1).Sum(b => b.Deep);
+        long far2 = (long)(rule.Step + 2 * rule.Strays) * (rule.Step + 2 * rule.Strays) + 4L * rule.Strays * rule.Strays;
+        if (rule.Lobes > 1 && 4L * rule.Smallest * rule.Smallest - far2 < 4L * (deep + 1) * (deep + 1))
+            throw Refused($"{name} has lobes that may part or pinch: their neck must be wider than its bands are deep ({deep}).");
+
+        (ushort Ground, ushort Wall, ushort Object) Meant(char letter, string what)
+        {
+            if (letter is Letters.Keep or Letters.Door or Letters.Go || Letters.IsRelative(letter))
+                throw Refused($"{name} has {what} '{letter}', a letter it cannot be.");
+            try
+            {
+                return Letters.Lay(letter, null, kind.Legend) ?? throw Refused($"{name} has {what} '{letter}', which lays nothing.");
+            }
+            catch (InvalidOperationException)
+            {
+                throw Refused($"{name} has {what} '{letter}', which means nothing: a ringed place's letters name their tiles, the same in any biome.");
+            }
+        }
+
+        bool inside = false, sky = false, water = false;
+        ushort floor = Tiles.None;
+        var meant = new (ushort Ground, ushort Wall, ushort Object)[rule.Bands.Length];
+        for (int k = 0; k < rule.Bands.Length; k++)
+        {
+            meant[k] = Meant(rule.Bands[k].Letter, "a band");
+            (ushort ground, ushort wall, ushort obj) = meant[k];
+            if (obj != Tiles.None) throw Refused($"{name} has a band '{rule.Bands[k].Letter}' that lays an object: what stands on a band is strewn.");
+            if (wall != Tiles.None)
+            {
+                if (inside) throw Refused($"{name} has a band of wall '{rule.Bands[k].Letter}' inside a band that is not: a wall is an outer shell only.");
+                continue;
+            }
+            if (!inside && Tiles.NoFooting(ground)) throw Refused($"{name} has, inside its walls, a band '{rule.Bands[k].Letter}' feet do not stand on: its doors lead onto it.");
+            if (water && !Tiles.NoFooting(ground))
+                throw Refused($"{name} has a band '{rule.Bands[k].Letter}' feet stand on inside one they do not: an island no door reaches.");
+            water |= Tiles.NoFooting(ground);
+            if (!inside) floor = ground;
+            inside = true;
+            if (sky && !Tiles.IsSky[ground]) throw Refused($"{name} has a band '{rule.Bands[k].Letter}' not under the sky inside one that is: the sky of a place is whole, with no moat.");
+            sky |= Tiles.IsSky[ground];
+        }
+        if (!inside) throw Refused($"{name} has a band feet stand on.");
+
+        // Its pool, if it has one (decision 0081): water under the same sky as the band it lies in, which feet stand on.
+        int poolBand = -1;
+        ushort poolGround = Tiles.None;
+        if (rule.Pool is { } pool)
+        {
+            poolBand = Array.FindIndex(rule.Bands, b => b.Letter == pool.On);
+            if (poolBand < 0 || meant[poolBand].Wall != Tiles.None || Tiles.NoFooting(meant[poolBand].Ground))
+                throw Refused($"{name} has a pool on '{pool.On}', which is no band of it that feet stand on.");
+            if (rule.Bands.Any(b => b.Letter == pool.Letter)) throw Refused($"{name} has a pool of '{pool.Letter}', which is a band of it: a pool's letter is its own.");
+            (ushort ground, ushort wall, ushort obj) = Meant(pool.Letter, "a pool of");
+            if (wall != Tiles.None || obj != Tiles.None || ground == Tiles.None || !Tiles.IsEdge[ground])
+                throw Refused($"{name} has a pool of '{pool.Letter}', which is not water alone: a ground that is an edge, with nothing on it.");
+            if (Tiles.IsSky[ground] != Tiles.IsSky[meant[poolBand].Ground])
+                throw Refused($"{name} has a pool of '{pool.Letter}' that is not under the same sky as the band it lies in: the sky of a place is whole.");
+            if (pool.In < 1 || pool.Of < pool.In || pool.BlobsLeast < 1 || pool.BlobsMost < pool.BlobsLeast || pool.AcrossLeast < 2 || pool.AcrossMost < pool.AcrossLeast
+                || pool.DownLeast < 1 || pool.DownMost < pool.DownLeast || pool.StepLeast < 0 || pool.StepMost < pool.StepLeast || pool.StepMost > pool.AcrossLeast
+                || pool.Strays < 0 || pool.Least < 4 || pool.Inset < 1)
+                throw Refused($"{name} has a pool in so many places of so many, of one blob or more, each 2 or more across and 1 or more down, its steps no longer than a blob is across, of 4 tiles or more, inset by 1 or more.");
+            poolGround = ground;
+            water = true;
+        }
+
+        foreach (RingStrewn strewn in rule.Strewn)
+        {
+            bool onPool = rule.Pool is { } lies && lies.Letter == strewn.On;
+            int on = onPool ? poolBand : Array.FindIndex(rule.Bands, b => b.Letter == strewn.On);
+            if (on < 0 || meant[on].Wall != Tiles.None) throw Refused($"{name} strews '{strewn.Letter}' on '{strewn.On}', which is no band of it, or a wall.");
+            ushort onGround = onPool ? poolGround : meant[on].Ground;
+            // A stamp is its rows, all of one length, its first letter the line's own; else the one letter.
+            string[] rows = strewn.Rows.Length > 0 ? strewn.Rows : [strewn.Letter.ToString()];
+            if (rows.Any(r => r.Length != rows[0].Length || r.Length == 0) || !rows.Any(r => r.Contains(strewn.Letter)))
+                throw Refused($"{name} strews '{strewn.Letter}' as a stamp whose rows are of one length, its own letter among them.");
+            foreach (string row in rows)
+                foreach (char letter in row)
+                {
+                    if (letter == Letters.Keep || (letter == strewn.On && rows.Length > 1)) continue;
+                    (ushort ground, ushort wall, ushort obj) = Meant(letter, "a thing strewn");
+                    if (strewn.Where == RingWhere.FromBank ? wall != Tiles.None || Tiles.NoFooting(ground) || !Tiles.NoFooting(onGround) || (obj != Tiles.None && Tiles.Of(obj).Blocks) : obj == Tiles.None || wall != Tiles.None || ground != onGround)
+                        throw Refused($"{name} strews '{letter}', which is not an object on its band's own ground.");
+                }
+            // A stamp never closes in a tile of its own that feet stand on (review 3, N1): each such tile is joined to the
+            // stamp's edge through others, or the guard, which trusts a stamp ringed by ground, would keep it unreached.
+            if (rows.Length > 2 && rows[0].Length > 2)
+            {
+                int wide = rows[0].Length, high = rows.Length;
+                bool Stands(int x, int y) => rows[y][x] == Letters.Keep || !Tiles.Of(Meant(rows[y][x], "a thing strewn").Object).Blocks;
+                var joined = new bool[wide * high];
+                for (bool more = true; more;)
+                {
+                    more = false;
+                    for (int y = 0; y < high; y++)
+                        for (int x = 0; x < wide; x++)
+                        {
+                            if (joined[y * wide + x] || !Stands(x, y)) continue;
+                            bool edge = x == 0 || y == 0 || x == wide - 1 || y == high - 1;
+                            if (!edge && !joined[y * wide + x - 1] && !joined[y * wide + x + 1] && !joined[(y - 1) * wide + x] && !joined[(y + 1) * wide + x]) continue;
+                            joined[y * wide + x] = more = true;
+                        }
+                }
+                for (int y = 1; y < high - 1; y++)
+                    for (int x = 1; x < wide - 1; x++)
+                        if (Stands(x, y) && !joined[y * wide + x])
+                            throw Refused($"{name} strews '{strewn.Letter}' as a stamp that closes in a tile of its own that feet stand on.");
+            }
+            bool count = strewn.OneIn == 0;
+            if (strewn.OneIn < 0 || strewn.Most < 0 || strewn.Apart < 0 || (count && (strewn.Least < 0 || strewn.Most < strewn.Least || strewn.Most < 1)))
+                throw Refused($"{name} strews '{strewn.Letter}' one tile in so many, or a count from its least to its most, kept apart by 0 or more.");
+            // The rules of nature (decision 0080).
+            if (strewn.GroupLeast < 0 || strewn.GroupMost < strewn.GroupLeast || (strewn.GroupMost > 0 && strewn.GroupLeast < 1) || strewn.Spread < 1 || strewn.GroupsApart < 0)
+                throw Refused($"{name} strews '{strewn.Letter}' in groups of 1 or more, its least first, spread by 1 or more, groups apart by 0 or more.");
+            if (strewn.From < 0 || strewn.To < 0 || (strewn.To > 0 && strewn.From > strewn.To))
+                throw Refused($"{name} strews '{strewn.Letter}' from a depth in its band to one no shallower.");
+            foreach ((string letters, int within, string what) in new[] { (strewn.Near, strewn.Within, "near"), (strewn.Off, strewn.Clear, "clear of") })
+            {
+                if (letters.Length > 0 && within is < 1 or > Forms.Strewing.Far)
+                    throw Refused($"{name} strews '{strewn.Letter}' {what} things within 1 to {Forms.Strewing.Far} tiles, not {within}.");
+                foreach (char letter in letters) Meant(letter, $"a thing '{strewn.Letter}' is strewn {what},");
+            }
+            if (strewn.In < 0 || strewn.Of < strewn.In || (strewn.In == 0) != (strewn.Of == 0)) throw Refused($"{name} strews '{strewn.Letter}' in so many places of so many.");
+            if (!Enum.IsDefined(strewn.Where)) throw Refused($"{name} strews '{strewn.Letter}' anywhere, at the water, off shore or from the bank.");
+            if (strewn.Where != RingWhere.Anywhere && !water) throw Refused($"{name} strews '{strewn.Letter}' by the water, and has none.");
+            if (strewn.Where == RingWhere.OffShore && !Tiles.NoFooting(onGround))
+                throw Refused($"{name} strews '{strewn.Letter}' off shore on '{strewn.On}', which is not water.");
+        }
+        return floor;
     }
 
     static InvalidOperationException Refused(string sentence) => new($"The world's tables will not do: {sentence}");

@@ -24,6 +24,34 @@ public static class Recipes
         new() { Id = 7, Name = "moss-tunic", Makes = "moss-tunic", Needs = [("moss", 5), ("wood", 2)], Station = "workbench" },
         new() { Id = 8, Name = "moss-leggings", Makes = "moss-leggings", Needs = [("moss", 4), ("wood", 1)], Station = "workbench" },
         new() { Id = 9, Name = "pebble-charm", Makes = "pebble-charm", Needs = [("stone", 3), ("moss", 1)], Station = "workbench" },
+        // To build with (decision 0112; the numbers are proposed, the owner's to judge). A wood gives two of its floor. A
+        // wattle takes the least of any fence, branches being what every tree has most of; a picket takes a stone for its
+        // whitewash. A wall takes a little more than the stone it is.
+        new() { Id = 10, Name = "wattle-fences", Makes = "wattle-fence", Count = 3, Needs = [("wood", 2)], Station = "workbench" },
+        new() { Id = 11, Name = "picket-fences", Makes = "picket-fence", Count = 3, Needs = [("wood", 3), ("stone", 1)], Station = "workbench" },
+        new() { Id = 12, Name = "oak-floors", Makes = "oak-floor", Count = 4, Needs = [("wood", 2)], Station = "workbench" },
+        new() { Id = 13, Name = "palm-floors", Makes = "palm-floor", Count = 4, Needs = [("palm-wood", 2)], Station = "workbench" },
+        new() { Id = 14, Name = "cherry-floors", Makes = "cherry-floor", Count = 4, Needs = [("cherry-wood", 2)], Station = "workbench" },
+        new() { Id = 15, Name = "pine-floors", Makes = "pine-floor", Count = 4, Needs = [("pine-wood", 2)], Station = "workbench" },
+        new() { Id = 16, Name = "castle-walls", Makes = "castle-wall", Count = 2, Needs = [("stone", 3)], Station = "workbench" },
+        new() { Id = 17, Name = "timber-walls", Makes = "timber-wall", Count = 2, Needs = [("stone", 2), ("wood", 1)], Station = "workbench" },
+        // Torches of what slimes leave (decision 0114), made by hand as the first are.
+        new() { Id = 18, Name = "gel-torches", Makes = "torch", Count = 2, Needs = [("wood", 1), ("gel", 1)] },
+        new() { Id = 19, Name = "ember-torches", Makes = "torch", Count = 3, Needs = [("wood", 2), ("ember", 1)] },
+        // Doors (decision 0117; the numbers are proposed, the owner's to judge).
+        new() { Id = 20, Name = "oak-door", Makes = "oak-door", Needs = [("wood", 4)], Station = "workbench" },
+        new() { Id = 21, Name = "palm-door", Makes = "palm-door", Needs = [("palm-wood", 4)], Station = "workbench" },
+        new() { Id = 22, Name = "cherry-door", Makes = "cherry-door", Needs = [("cherry-wood", 4)], Station = "workbench" },
+        new() { Id = 23, Name = "pine-door", Makes = "pine-door", Needs = [("pine-wood", 4)], Station = "workbench" },
+        new() { Id = 24, Name = "castle-door", Makes = "castle-door", Needs = [("wood", 4), ("stone", 3)], Station = "workbench" },
+        // What is laid on the temple's altar to bind its stone again (decision 0122; the numbers are proposed, the owner's to judge).
+        new() { Id = 25, Name = "stone-mask", Makes = "stone-mask", Needs = [("stone", 12), ("moss", 6), ("bloom", 2)], Station = "workbench" },
+        // A fire to sit at, and to hold a fish over (decision 0157), made by hand as a torch is.
+        new() { Id = 26, Name = "campfire", Makes = "campfire", Needs = [("wood", 4), ("stone", 4)] },
+        // What Agnete brews, once she has written down how (decision 0158).
+        new() { Id = 27, Name = "salve", Makes = "salve", Needs = [("mushroom", 2), ("moss", 2)], Learnt = ("agnete", "sneezing") },
+        new() { Id = 28, Name = "night-drops", Makes = "night-drops", Needs = [("gel", 2), ("bloom", 1)], Learnt = ("agnete", "ink") },
+        new() { Id = 29, Name = "tonic", Makes = "tonic", Needs = [("tea-leaves", 2), ("ember", 1)], Learnt = ("agnete", "late-letter") },
     ];
 
     static readonly Dictionary<string, RecipeKind> byName = All.ToDictionary(r => r.Name);

@@ -1,7 +1,8 @@
 // Draws the notices (Notices.cs) in the band the layout gives them (Layout.Hud.cs): each a few lines of text
 // ringed dark, so it reads over anything (engine guide §9), centred, the newest first. A notice fades out in
 // its last second. Lines are broken between words to fit the band, as evenly as they fit (Lettering.Wrap), and
-// only whole lines that fit above any open window are drawn.
+// only whole lines that fit above any open window are drawn. They begin at the band's top, or under the name of a
+// place while one shows (PlaceNameView.cs).
 
 using Engine.Graphics;
 using Game.Art;
@@ -10,10 +11,10 @@ namespace Game.Ui;
 
 public static class NoticeView
 {
-    public static void Draw(IPainter painter, Lettering lettering, Layout layout, Notices notices, double bottom)
+    public static void Draw(IPainter painter, Lettering lettering, Layout layout, Notices notices, double bottom, double top)
     {
         int s = layout.Scale;
-        double y = layout.Notices.Y;
+        double y = top;
         for (int i = 0; i < notices.Count; i++)
         {
             double fade = notices.Fade(i);

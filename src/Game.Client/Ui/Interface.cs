@@ -32,11 +32,18 @@ public sealed partial class Interface
     /// <summary>The interface-size setting: −2 to 2 steps from the world's scale. The pause menu changes it.</summary>
     public int SizeSetting { get; set; }
 
+    /// <summary>The volumes, from 0 to 10 tenths (PauseMenu.Loudest). The pause menu changes them; the window keeps them.</summary>
+    public int MusicLevel { get; set; } = PauseMenu.DefaultMusic;
+    public int SoundLevel { get; set; } = PauseMenu.DefaultSounds;
+
     // Which windows are open; the page above the bag is kept apart, so that it is remembered while the bag is shut.
     Open open;
 
     /// <summary>Which windows are open, and with the bag, whether its page shows the skills.</summary>
-    public Open Open => open | ((open & Open.Bag) != 0 && SkillsPage ? Open.Skills : Open.None);
+    public Open Open => open | ((open & Open.Bag) != 0 && SkillsPage ? Open.Skills : Open.None) | Wide | (Talks ? Open.Talk : Open.None);
+
+    // Which of the windows that need a layout of their own is open: the one for trading, or the notice board.
+    Open Wide => Trading ? Open.Trade : Reads ? Open.Board : Open.None;
 
     /// <summary>True when the page above the bag shows the skills, not the gear: a click on a tab, or a shoulder of the gamepad, swaps it.</summary>
     public bool SkillsPage { get; private set; }
@@ -54,6 +61,9 @@ public sealed partial class Interface
     /// <summary>True when the gamepad was used last: the focus is shown and the pointer hidden.</summary>
     public bool PadLast { get; private set; }
 
+    /// <summary>True while no pointer is shown: the gamepad was used last, or a line is in the water and the pointer would only lie over the float (decision 0157).</summary>
+    public bool PointerHidden => PadLast || Open == Open.None && session?.Angling.State != null;
+
     /// <summary>Real seconds the interface has run: what fades go by.</summary>
     public double Clock { get; private set; }
 
@@ -67,6 +77,14 @@ public sealed partial class Interface
     /// <summary>True on the frame the game was paused: the window saves then.</summary>
     public bool PauseBegan { get; private set; }
 
+    /// <summary>
+    /// Raised with the name of a sound the interface makes (UiSounds): a click on what it takes, a window opening
+    /// or shutting. The window's soundscape plays it; nothing here knows how.
+    /// </summary>
+    public event Action<string>? Cue;
+
+    void Sound(string name) => Cue?.Invoke(name);
+
     /// <summary>True once "Save and quit" was chosen: the window closes, saving.</summary>
     public bool QuitAsked { get; private set; }
 
@@ -75,6 +93,9 @@ public sealed partial class Interface
 
     /// <summary>True on a frame the interface's size was changed: the window keeps the setting.</summary>
     public bool SizeChanged { get; private set; }
+
+    /// <summary>True on a frame a volume was changed: the window keeps it, and the soundscape follows it.</summary>
+    public bool VolumeChanged { get; private set; }
 
     /// <summary>True while text is typed into the chat: the window turns the system's text input on.</summary>
     public bool Typing => Chat.IsOpen && !Paused;
@@ -89,15 +110,35 @@ public sealed partial class Interface
     /// </summary>
     public void Attach(GameSession attached)
     {
-        if (session != null) session.Noted -= Noted;
+        if (session != null)
+        {
+            session.Noted -= Noted;
+            session.Giving.Gave -= Gifts.Given;
+            session.Angling.Landed -= Gifts.Landed;
+            session.Giving.Took -= Gifts.Taken;
+        }
         session = attached;
         session.Noted += Noted;
+        session.Giving.Gave += Gifts.Given;
+        session.Angling.Landed += Gifts.Landed;
+        session.Giving.Took += Gifts.Taken;
+        Place.Reset();
+        Gifts.Reset();
     }
+
+    /// <summary>The name of the biome the player comes into, shown at the top of the window (decision 0060).</summary>
+    public PlaceName Place { get; } = new();
+
+    /// <summary>The card of what was just given to the player (decision 0138).</summary>
+    public GiftCards Gifts { get; } = new();
 
     /// <summary>The layout for a window of this size: the one kept, unless the size, the setting or the crafting window's being open changed.</summary>
     public Layout LayoutFor(int width, int height)
     {
-        if (!Layout.IsFor(width, height, SizeSetting, Crafting)) Layout = Made(width, height);
+        if (!Layout.IsFor(width, height, SizeSetting, Crafting, Wide)) Layout = Made(width, height);
+        Layout.PromisesShown = GatherPledges();
+        Layout.FriendShown = session?.Company.With != null;
+        Layout.DiceShown = Talks && session!.Tavern.Dice != null;
         return Layout;
     }
 
@@ -124,10 +165,12 @@ public sealed partial class Interface
     {
         Clock += seconds;
         Notes.Tick(seconds);
+        TalkAges(seconds);
         if (!Paused)
         {
             markedFor -= seconds;
             markClock += seconds;
+            Gifts.Frame(seconds);
         }
         if (markedFor <= 0) Marked = null;
         HeldFor = HeldFor - seconds < 1e-9 ? 0 : HeldFor - seconds;

@@ -15,7 +15,7 @@ public static class Hashing
 
     public static ulong Mix(ulong h, double v) => Mix(h, BitConverter.DoubleToUInt64Bits(v));
 
-    /// <summary>A creature's whole state: its body, its health and timers, its state and that state's own record.</summary>
+    /// <summary>A creature's whole state: its body, its health and timers, its state and that state's own record, whether it roams and how long it has been far.</summary>
     public static ulong Mob(ulong h, Mob mob)
     {
         h = Mix(h, ((ulong)(uint)mob.Id << 32) | ((ulong)mob.Kind.Id << 8) | (uint)mob.State);
@@ -28,7 +28,16 @@ public static class Hashing
         h = Mix(h, mob.Unseen);
         h = Mix(h, mob.Strike.X);
         h = Mix(h, mob.Strike.Y);
-        return Mix(h, (mob.Strike.Lunged ? 1UL : 0) | (mob.Strike.Landed ? 2UL : 0));
+        h = Mix(h, (ulong)(uint)mob.FarFor);
+        if (mob.Held > 0) h = Mix(h, mob.Held);
+        if (mob.Kind.Hops != null)
+        {
+            h = Mix(h, mob.Hop.For);
+            h = Mix(h, mob.Hop.X);
+            h = Mix(h, mob.Hop.Y);
+            h = Mix(h, (ulong)(uint)mob.Grip);
+        }
+        return Mix(h, (mob.Strike.Lunged ? 1UL : 0) | (mob.Strike.Landed ? 2UL : 0) | (mob.Roaming ? 4UL : 0));
     }
 
     /// <summary>What every being has: where it is and how fast it goes, which way it faces, its health and what follows a hit.</summary>
@@ -66,6 +75,20 @@ public static class Hashing
         h = Mix(h, p.Glow);
         foreach (int xp in p.Experience) h = Mix(h, (ulong)(uint)xp);
         h = Mix(h, p.Walked);
+        // No hold is 0, and a hold its tick and one more: a tick is never negative, so the two never meet.
+        h = Mix(h, p.HeldSince is { } since ? (ulong)since + 1 : 0);
+        if (p.HeldFloor) h = Mix(h, 0xF100);
+        if (p.HeldSpent) h = Mix(h, 0x59E47);
+        if (p.Hearts != 0) h = Mix(h, 0x4EA27UL + (ulong)(uint)p.Hearts);
+        if (p.Mending != 0) h = Mix(h, p.Mending);
+        if (p.Fed != 0) h = Mix(h, -1 - p.Fed);
+        if (p.Quick != 0) h = Mix(h, -9000 - p.Quick);
+        if (p.Sore != 0) h = Mix(h, p.Sore);
+        if (p.MealFor != 0) h = Mix(Mix(h, 0x3EA1UL + (ulong)(uint)p.Meal), p.MealFor);
+        if (p.RavensRest != 0) h = Mix(h, -90000 - p.RavensRest);
+        if (p.RavensSince is { } ravens)
+            foreach (double v in (ReadOnlySpan<double>)[ravens, p.RavensFrom.X, p.RavensFrom.Y, p.RavensTo.X, p.RavensTo.Y]) h = Mix(h, v);
+        if (p.SwallowedBy != 0) h = Mix(h, 0x5A110UL + (ulong)(uint)p.SwallowedBy);
         if (p.Swing is not { } swing) return Mix(h, 0x5A1UL);
         h = Mix(h, (ulong)Array.IndexOf(Blows.All, swing.Blow) + 1);
         h = Mix(h, (ulong)(uint)swing.Harm);
@@ -86,6 +109,12 @@ public static class Hashing
         h = Mix(h, shot.Life);
         h = Mix(h, ((ulong)(uint)shot.BouncesLeft << 32) | (uint)shot.Bounced);
         h = Mix(h, (ulong)(uint)shot.Owner.Id);
+        if (shot.Kind.Leaps > 0)
+        {
+            h = Mix(h, (ulong)(uint)shot.Leapt);
+            h = Mix(h, shot.LeapFor);
+            h = Mix(h, shot.LeapLasts);
+        }
         foreach (Being struck in shot.Struck) h = Mix(h, (ulong)(uint)struck.Id);
         return h;
     }

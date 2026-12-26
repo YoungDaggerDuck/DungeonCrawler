@@ -1,6 +1,7 @@
 // The questions asked of tiles by whatever moves (engine guide §8.5). A body and a shot ask the same one:
-// which layers is this tile on? A wall, or the outside of the world, is Terrain. A low object is Low. A pit
-// is Edge. And along a straight line: where does it first meet a tile that stops it, and is the line clear?
+// which layers is this tile on? A wall, or the outside of the world, is Terrain. A low object is Low. A pit, or
+// ground no feet stand on such as still water (decision 0071), is Edge. And along a straight line: where does it
+// first meet a tile that stops it, and is the line clear?
 
 using Engine;
 using Game.Content;
@@ -17,7 +18,7 @@ public static class Collision
         if (chunk == null) return Layers.Terrain;
         int at = Chunk.Index(tx & (Chunk.Size - 1), ty & (Chunk.Size - 1));
         if (chunk.Tiles(TileLayer.Wall)[at] != Tiles.None) return Layers.Terrain;
-        Layers layers = chunk.Tiles(TileLayer.Ground)[at] == Tiles.None ? Layers.Edge : Layers.None;
+        Layers layers = Tiles.NoFooting(chunk.Tiles(TileLayer.Ground)[at]) ? Layers.Edge : Layers.None;
         ushort obj = chunk.Tiles(TileLayer.Object)[at];
         if (obj != Tiles.None && Tiles.Of(obj).Blocks) layers |= Tiles.Of(obj).Low ? Layers.Low : Layers.Terrain;
         return layers;

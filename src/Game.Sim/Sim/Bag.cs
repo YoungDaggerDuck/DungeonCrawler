@@ -53,6 +53,18 @@ public sealed partial class Bag
     /// <summary>True if a stack may lie in a slot: anything in a carrying slot, only what is worn there in a gear slot.</summary>
     public static bool Fits(int slot, ItemStack stack) => stack.IsEmpty || !IsGear(slot) || Items.Of(stack.Item).Wear == WearOf(slot);
 
+    /// <summary>How much further the light the wearer carries reaches, in tiles, from what is worn (ItemKind.Light).</summary>
+    public double Light
+    {
+        get
+        {
+            double light = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) light = Math.Max(light, Items.Of(slots[i].Item).Light);
+            return light;
+        }
+    }
+
     /// <summary>The armour of everything worn.</summary>
     public int Armour
     {
@@ -62,6 +74,97 @@ public sealed partial class Bag
             for (int i = FirstGear; i < AllSlots; i++)
                 if (!slots[i].IsEmpty) armour += Items.Of(slots[i].Item).Armour;
             return armour;
+        }
+    }
+
+    /// <summary>How much sooner Glow fills, how much faster its wearer walks and from how many tiles off drops come to them, from all that is worn: the most any one piece gives.</summary>
+    public (double Glow, double Walks, double Draws) Gives
+    {
+        get
+        {
+            (double glow, double walks, double draws) = (0, 0, 0);
+            for (int i = FirstGear; i < AllSlots; i++)
+            {
+                if (slots[i].IsEmpty) continue;
+                ItemKind kind = Items.Of(slots[i].Item);
+                (glow, walks, draws) = (Math.Max(glow, kind.GlowSooner), Math.Max(walks, kind.WalksFaster), Math.Max(draws, kind.Draws));
+            }
+            return (glow, walks, draws);
+        }
+    }
+
+    /// <summary>How much more a fishing line holds (ItemKind.HoldsLine): the most any one piece worn gives.</summary>
+    public double HoldsLine
+    {
+        get
+        {
+            double most = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) most = Math.Max(most, Items.Of(slots[i].Item).HoldsLine);
+            return most;
+        }
+    }
+
+    /// <summary>How much oftener a rare fish bites for whoever wears this (ItemKind.FishLuck): all of it together.</summary>
+    public double FishLuck
+    {
+        get
+        {
+            double all = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) all += Items.Of(slots[i].Item).FishLuck;
+            return all;
+        }
+    }
+
+    /// <summary>How much health what is worn gives back now and then out of a fight (ItemKind.Mends): the most any one piece does.</summary>
+    public double Mends
+    {
+        get
+        {
+            double most = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty) most = Math.Max(most, Items.Of(slots[i].Item).Mends);
+            return most;
+        }
+    }
+
+    /// <summary>One time in how many a last blow leaves whoever wears this a heart (ItemKind.Spares): the least of what is worn; 0 for never.</summary>
+    public int Spares
+    {
+        get
+        {
+            int least = 0;
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Spares is > 0 and var spares && (least == 0 || spares < least)) least = spares;
+            return least;
+        }
+    }
+
+    /// <summary>True while something is worn in which one goes as ravens (ItemKind.Ravens).</summary>
+    public bool Ravens
+    {
+        get
+        {
+            for (int i = FirstGear; i < AllSlots; i++)
+                if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Ravens) return true;
+            return false;
+        }
+    }
+
+    /// <summary>The set that is worn whole (WornSets), or nothing.</summary>
+    public WornSet? WornSet
+    {
+        get
+        {
+            foreach (WornSet set in WornSets.All)
+            {
+                int worn = 0;
+                for (int i = FirstGear; i < AllSlots; i++)
+                    if (!slots[i].IsEmpty && Items.Of(slots[i].Item).Set == set.Name) worn++;
+                if (worn >= set.Pieces) return set;
+            }
+            return null;
         }
     }
 

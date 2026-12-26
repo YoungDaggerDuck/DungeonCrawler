@@ -4,16 +4,381 @@ What each change added, newest first. Kept up to date with each change.
 
 ## Unreleased
 
-### The way of working
+### Milestone 22: quest lines (in progress)
 
-- `docs/work/process.md`: every milestone is made by a lead (the main session), a fresh builder (Opus, effort
-  high) a step at a time in a worktree of its own, and a fresh reviewer (Opus, effort xhigh) that probes and
-  mutates and writes its findings to a file, round after round until no must-fix is left (three at most). One
-  builder and one reviewer at a time, pipelined; no agent a fork of the lead. Briefs, plans, progress logs and
-  reviews are files in `docs/work/<id>/`, and `docs/work/board.md` says what runs, so that work stopped by a
-  usage limit is taken up again from the files.
-- The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
-  and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
+- The map, on M, always there (decision 0155): a drawn sheet that fills in as one walks, with every place found by its name, marks of
+  one's own, and the way of what one has promised. The world stands still behind it.
+- Lines of errands (decision 0156): whoever at the tavern has something to ask has a sign over their head; one asks, they tell it, and when it is done they give what is due and have the next thing to ask. What is under way stands in a corner of the
+  screen, on the map, and in a page of the book (J).
+- Fishing (decision 0157): a rod, a line thrown into any water, a float that dips, a strike in time, and a fight that is won by letting go in time. Fish are roasted over a campfire of one's own.
+- Forty kinds of fish (decision 0159), each by its water, its hour and its place, in five grades of rarity, some so rare that few will ever see one; a page of the book for all of them with their greatest length. A fish bowl keeps one alive at home.
+- Birger's twenty errands, from a first perch to old Grandfather: hooks, floats, lines and rods, a hat and waders to wear, soups, bowls, and nights at the water where he waits himself.
+- Agnete's green book (decision 0158): twelve errands about eight rare flowers, each in another kind of place and each won in another way: by standing still, by putting out every light, with fire, with a rod, in a fight with a queen of slimes, by
+  letting a crab come, by singing a tune back, and by listening to the rock. For each a plant of it in a pot for home, some of which give light; a page of the book; a salve, a tonic, drops for the eyes and a wreath, and how they are made.
+- Things may lie out in the world for an errand, wait to be dug for, or be given to somebody who is not the one who asked. Some recipes are only known once somebody has taught them.
+- The fish tank is gone from the tavern (the owner's word); fish are kept in bowls.
+
+### Milestone 21: the tavern of the Sleepy Mole (in progress)
+
+- Amberhollow (decision 0140), one to a world: a hollow of autumn trees round a court, a road up to it, stalls and long tables, and a tavern one looks into from above: a hall, a games room, a bathhouse, a brewhouse, a kitchen, a snug, five guest
+  rooms, the family's own room. `/go amberhollow`.
+- Forty-one people who live there or come by (decision 0141): the house, those who live near, travellers who take a bed for one to four days, and a stranger in the corner. They get up, eat, drink, play, bathe, talk with whom they like, dance when Ebbe
+  plays, and go to bed; nothing of it is a list they run by.
+- How they look (decision 0142): the little folk, sculpted from rounds, so that everybody is the same person from every side and in every pose, each with eyes in a colour of their own.
+- They talk among themselves, in lines over their heads and a voice without words; the house has a song of its own, and the same tune awake when Ebbe plays it (decision 0143).
+- The explorer is drawn anew in the same way, in every pose there is, and wears what they wear as part of it (decision 0144).
+- One sits down on any seat with E or a click on it, is asked and served, eats and drinks; talks with whoever is there, in a window with their portrait; and sleeps the night away in a rented bed (decision 0145).
+- Those who trade lay out what is theirs on a stall in the yard of a morning: flowers, spices, cheese, coins and scales, kettles and clockwork, or one of everything and an old boot. They have it packed up before dusk.
+- Trade in coins, with a shelf of their own for each who trades, and what they are after just then bought at double (decision 0146).
+- A notice board with what the people there ask for, and promises that are followed in a corner of the screen (decision 0147). Its notes hang a few seconds after they are due: where places lie is worked out a little at a time first, so that no tick
+  has to plan much of the world.
+- Six of them can be hired for one to three days, and fight in ways of their own; nobody dies of it. At the tavern they sit down when the player does, and drink what the player drinks (decision 0148).
+- A game of dice with whoever sits at the table for it, for nothing or for coins: Hungry Mole, two of whose faces eat what is not kept; and Gudrun's die for whoever beats her three times (decision 0150).
+- Everything is made, alive and painted long before it can be seen, by one table of rings round the player (decision 0151): nothing comes into view all at once any more.
+- The Stranger gets up, if one sits down across from him: a fight in the dark hall, while the house runs and hides; and his cloak, in which one is gone as a burst of ravens (decision 0149).
+- And when it looks as if it were over, it is not: a second, harder form with four wings and a crown, and seven new tricks, two of them already in his first form (decision 0152). One of them is a whirlwind that takes the mugs off the tables; and all he does, in both forms, does twice the harm it did (decision 0153).
+- The great things of the tavern are carved anew: the hearth, the mole asleep beside it, the fire outside, the stalls and their roofs, the tubs, the kettle and the vat that bubbles in the brewhouse, the donkey and its stall, and river stones before the door (decision 0154). Generation 162.
+- Whoever wears the cloak of ravens is seen without their pack, bedroll and scarf.
+- What somebody says is always to be read: a bubble at the window's edge is moved in, none lies under the hearts, and two that meet there stand one under the other.
+
+### Milestone 20: ruins and wonders (in progress)
+
+- Two wands (decision 0124), each one click: the Bloom wand opens a flower where it is aimed, which hurts and holds; the Breach wand looses a small whale that leaps three times and throws aside whoever it comes down on.
+- The Starwell (decision 0125): still water full of stars, a whale that follows ripples, five stars to lead her over, and the Breach wand. Its water moves as deep water does. `/go starwell`.
+- The keepers' house (decision 0126): a ruin of a hall and three rooms, each woken by hand; its stone flower gives the Bloom wand. `/go keepers`.
+- The low plants drawn again, as the owner's trees are painted (decisions 0127, 0132 and 0133), each keeping to its own tile, and strewn again in the meadow, the grove and the oasis.
+- The cherry of the blossom groves, the owner's own tree in bloom, in two shapes, and bare when it is gathered (decision 0135).
+- The moss hood, tunic and leggings, the pebble charm and the glowcap crown drawn again, with more to them (decision 0136).
+- Mushrooms, glowcaps, the headed grasses, leaf clumps, the pale lily, moss, roots, and what is left of a plant that is cut, drawn again in the same way (decision 0134). Some of the meadow's mushrooms are red.
+- Water that moves and mirrors what stands by it (decision 0128), in the oasis, the meadow's pond and everywhere below; fish in it; sand with the wind's curves in it; a palm's shade in the shape of its fronds.
+- A camp at two oases in three (decision 0129): a tent, a fire, a chest, pots, and a landing over the water with two torches.
+- The hidden beach (decision 0130): waves that run up the sand, an old whale whose ribs one walks between, a crab, and small turtles that make for the water. `/go beach`.
+- The forest path (decision 0131): a trodden way through a small wood, a brook on stepping stones, trees in deep green and gold, two waystones that light as one comes by. `/go forest`.
+- The Blushgrove (decision 0137), one to a world: a great clearing under cherries round the oldest of them, an old man's tea house one walks into, a pond of koi with a bridge, a hot spring, rows of tea, a fox's shrine, bells that ring. All
+  of it is done by E or a click on the thing itself: bring him leaves, feed the koi, sit in the spring, ring the bells' tune, let the day go by on a cushion, carry a flame from his fire from lantern to lantern through its own evening, follow the fox of light, and wake the old cherry. `/go blushgrove`. It has a
+  song of its own.
+- In the Blushgrove the shade under the trees holds still, and more petals go by on the wind (decision 0139). The tea stands in its earth, and the light of the paper windows is in the walls of the house: it had been drawn among the tea.
+- Things that are given (decision 0138): held up in light, with a card that says what they do. The Blossom set of hat, robe and sandals, which gives hearts back when all of it is worn; a koi's pearl that draws what lies about; a flask of tea; and an eleventh heart, for good. The numbers are proposed.
+- What is worn is seen on the explorer, every piece from every side (decision 0138).
+- The small groves of cherries are called Petalwood now. `/go` finds what there is one or two of in the world wherever it is.
+- Two in every world of each great place, but one Blushgrove. Generation 143.
+- Glow comes back faster: 1.25 a second.
+
+### Milestone 19: the temple of the waking stone
+
+- A temple in the world (decision 0120, generation 120), as the owner chose it from pictures: three to a world, in mossdeep, under the sky in a glade of its own. A floor of slabs over one, two and four tiles
+  that grows old by breaking and by moss; built walls, some come down; two lamp keepers, an altar, a coffer, pillars, lamps, pots that break and hold things, a basin, light that runs in the floor.
+  `/go temple` goes to the nearest.
+- Moss that draws back from fire and grows again when it is gone (decision 0121), and a way up to the temple that shows it with no word: a torch burning in the moss, a lamp that is failing, and a way
+  choked with moss beside a pot of torches.
+- The waking stone (decision 0122): stay in the ring of signs and it wakes. It is freed, never hurt: its cuffs and its mask are broken with a stone pick, by stepping off the tile its hand falls on, by driving the
+  moss from under it with torches, and by setting a torch down for it in the dark it makes. Free, it sleeps again, and the coffer behind the altar opens (what is in it is proposed). A fight left or lost begins
+  afresh; one saved in the middle plays on. It has a song of its own while it is awake.
+- After the owner saw it: no lotus and no young tree in the temple (generation 121), and the game's own grass on top of the stone.
+- The waking stone is carved, the owner's choice of five (decision 0123), and its fight is longer and harder: five pieces of mask, cuffs that break in two halves, and each trick comes a second time with more to it
+  (a loosened hand shakes the tiles beside its own, both hands are in play, two lines of blocks cross).
+- An altar mask, made at a workbench, binds it again for another fight, a little quicker each time.
+- A crown of glowcaps, worn on the head, lights the dark round its wearer.
+
+### Milestone 18: back to tiles (in progress)
+
+- The top of a timbered wall is laid of whole beams, pegged where they meet (decision 0119).
+- Doors (decision 0117): a farmhouse's, one in louvres, one of paper, a cabin's with a window, and a castle's under an arch, one to each
+  tree's wood and one with stone. A door opens by itself as the player walks up to it, eases them through and shuts behind
+  them; shut, it stops creatures, shots, sight and light. Two side by side are a double door. Lamplight shines through paper and glass.
+- Five slimes (decision 0114), the owner's choice of the eight drawn, all going by hops. The moss slime leaps on the player; the puddle
+  slime lies as a puddle and takes in whoever walks by, till they strike their way out; the petal slime comes apart into two; the
+  ember slime leaves fire where it lands and blows itself up; the bone slime spits its skull, which comes home, and is blind till it does. They
+  leave gel and embers, which make torches. Each comes where its look belongs. The numbers are proposed.
+- Simpler items (decision 0115): what is gathered and worn in a few flat tones, a log to a tree with its own sprig, and the workbench
+  seen as the walls are.
+- Tools turn round the hand as they are swung (decision 0116), with no white swoosh.
+- The explorer (decision 0113): the player's new look, the owner's choice of four, with a walk of four steps by the stride, and blows,
+  shots and placings that are seen; the tool is in the hand only while it is used. The tools are the owner's own drawing, in
+  wood and stone, in the slot, on the ground and in the hand.
+- To build with, all after mock-ups the owner chose, all made at a workbench (decision 0112, the numbers proposed):
+  - Four wooden floors (decision 0109), laid over the ground, which shows again when they are taken up: farmhouse boards from
+    the meadow's trees, parquet from palms, herringbone from a blossom tree, cabin boards from pines (which grow nowhere
+    yet). Each tree now gives its own wood. A hold of the button takes boards only if it began on boards.
+  - Fences that join each other and any wall (decision 0110): ranch, picket and wattle; a fence alone is a post.
+  - Walls of castle stone and of stone and timber (decision 0111): square, laid by hand, the same height as every wall, their
+    tops lit whole.
+- The oasis in the desert (decision 0108, generation 112): the skywell is broad sand to its rock, its spring in the middle;
+  the water is clear, with shells, a starfish and pebbles on its floor, ripples and glints moving on it and a still pale
+  rim, its corners rounded; small patches of grass in the sand near the water. `TenWorldsTests` paints ten oases.
+- No fanleaves nor reeds at the skywell's water (the owner's word; generation 111).
+- A palm's shade on the sand is a soft warm oval under its foot, not the meadow's dappled green (decision 0107).
+- The skywell's spring lies on top of its sand: a pale rim all round, no dark line nor cut under its bank (decision 0106).
+- The skywell's spring laid in the sand as the meadow's pond is, flat, its edge by tiles, the pale line where it meets the
+  sand, the palms round it (decision 0105, generation 110).
+- The skywell's shore of rippled sand, three tiles wide, the grass lapping over it, the spring's shore round, the palms on
+  the sand (decision 0104, generation 109).
+- The owner's own trees (decision 0103): their regular tree and birch in the meadow, their four palms round the skywell's
+  water (five to seven, generation 108), each with its patch of darker grass; `TenWorldsTests` paints six oases.
+- Leaves falling from the meadow's trees, very few, and a few more shaken loose when birds fly off (decision 0102). Fewer
+  pads on a pool, and the lotus its bloom alone on a little pad, a touch smaller (generation 107).
+- Birds (decision 0101): bluebirds, robins, goldfinches and cardinals, a few to a meadow, sitting on the crowns, flying
+  tree to tree and down to the grass, taking fright now and then when walked up to; the owner's art from the film rounds.
+- The owner's licensed water lotus (decision 0100), pixel for pixel, standing among the pads where the pink lily was.
+- The owner's licensed turkey (decision 0099): it struts about broad meadows, fans its tail and gobbles, and hurries off.
+- The owner's lip of grass round a pond (decision 0098): leafy tufts hanging over the far bank and the sides, a middle way at
+  the near bank, no dark line nor darkening; the far bank's cobbles softer.
+- The owner's rocks (decision 0097), from their own drawing: ten lavender models, and the foot of every rock, stump and
+  log a skirt of grass blades with a deep green down its sides, casting no shadow; the mossy stump's and log's moss redone.
+- Rare details painted into the grass (decision 0096): trios of daisies and buttercups, sprouts with a pink bud, flat
+  pebbles, in one tile of plain grass in 15, about 25 a meadow, each meadow its own. Picture only: generation is unchanged.
+- The meadow's darker grass and bare earth (decision 0095, generation version 106): grounds of their own, laid in patches
+  shaped as the pond is, a few of each, different in every meadow; the grass laps over them by the same edge as over the
+  cave's ground. For now the meadow holds only its trees, logs, stumps, boulders and pebbles, the pond's pads and its two
+  flowers, the white one lighter and the sunburst's heart brown.
+- The owner's grass (decision 0094): the meadow's grass is the owner's own tile, rebuilt from their licensed picture, bright
+  yellow green; darker grass and patches of bare earth lie in whole areas decided at tiles' corners, cut straight or at
+  forty-five degrees, their edges fringed with blades. Grass mock-ups in four rounds (`tools/mockups/look_grass*.py`), and
+  the birds' looks, animations and behaviour as mock-ups (`look_birds*.py`), not yet in the game.
+- The owner's tall grasses (decision 0093, generation version 105): five tufts that grow out of the meadow's own green,
+  their foot alone shadowed: the short dense tall grass and seed grass in patches across the meadow, pampas by its stones and
+  logs and toward its rim, foxtails in a patch or two, sedge at the water. Each is cleared by hand and grows back as itself.
+- The owner's flowers (decision 0092, generation version 104): a flower is one bloom on its stalk, as the owner chose from
+  twenty species. The meadow and the glade grow the starbloom and the sunburst in patches; the grove's pink flowers are
+  veilorchids; the nightshade, bloodthorn, dewbud, aurora lotus and lanternflower are kept for places of their own.
+- The owner's rocks, flowers, stumps and logs (decision 0091, generation version 103): twelve boulders (grey, warm and
+  mossy, lying in stretches of one rock), pebbles, flowers of every colour as clumps on stems (buttercups, daisies,
+  campion and clover, violets, poppies, peach stars; bluebells and lupines as blue spikes), five stumps and five logs, from
+  the mock-ups the owner chose. Each is set into the turf, grass over its foot and earth broken round it, a tile across
+  (a log two), and its shadow is cast by the light from its own picture, down and to the right. Flowers and pebbles now
+  stand, still stopping nothing; the meadow's fallen logs lie over two tiles, one to three of them.
+- The owner's trees (decision 0090, generation version 102): the meadow and the glade grow only the broadleaf (ten
+  designs) and the birch (nine, and three golden) the owner chose, worked from a picture licensed to them. Broadleaves
+  keep to one side of a place and birches to the other, meeting mixed; neighbouring trees share a colouring and differ in
+  shape. Spruces, young trees, golden stands and the glade's blossom tree are gone from them.
+- Ponds that differ (decision 0089, generation version 101): a meadow's or a glade's pool is a run of blobs along a
+  path that wanders, made one that reads as water, so no two are alike; its shore wanders a pixel or three in from its
+  tiles' edges by its place in the world. Its look is the one the owner chose from the mock-ups: a short face of cobbles
+  on the far bank going on down under high, clear water, the sides likewise, a deep green line at the near bank, the
+  floor of earth and pebbles seen faintly, ripples, glints, a sunk rock now and then; the grass darkening toward it.
+  Its lily pads are small bright pads in twos and threes, one budding yellow, and now and then a pink water lily on a
+  broad pad. `TenWorldsTests` paints ten worlds' meadows and ponds to `build/shots/worlds/`.
+- Grass is a tile repeated in eight designs of small four-petal flowers and dashes of light (decision 0088, the owner's
+  choice), lapping over the ground beside it by the autotile's rules; a meadow has a third as much undergrowth.
+
+### Milestone 17: the meadow, as the owner drew it (built; in review)
+
+- The owner's own two pictures of a meadow are a reference group of their own, `owner`, and may be followed closely
+  (decision 0077): 48 parts cut from them, with masks drawn by hand for the three broad trees. For these alone the art
+  lab sets a thing of ours beside the owner's, painted in its setting, and matches the two: `palette-away`,
+  `palette-missed`, `tone-spread`, `shape-overlap`, with sizes and the lit side shown. No other reference is ever
+  matched, and the lab refuses one. Two sheets, `owner.png` and `meadow.png`. Grass and the meadow's tree are scored in
+  the new group and shown in `terrain`. Round 8 pins the group with the art as it was: the "before".
+- Strewing by rules of nature (decision 0080, generation version 80): a strewn line may come in stands and patches,
+  only near some things and clear of others, only so deep in its band, as a stamp of several tiles laid whole, at the
+  water or off its shore. A place draws one number for all that is strewn in it and every line strews from a generator
+  of its own, so tuning a line moves no other line and no place; a capped line is spread over the place, not its
+  north; the guard floods only where the ring round a thing does not all stand. Every natural place stands on a new
+  spot with the shape and doors it had.
+- What grows is in the grass (decision 0086, the owner's word): the grass holds no flower nor coloured speck, and
+  every plant and thing in it is to be an object the player can take away, each kind as it is built.
+- A crown thins while you stand behind it (decision 0082): a broad tree, a birch or a spruce is drawn with every
+  other pixel of its crown dropped, so the player is seen through it; critters are hidden still. `Look.CrownsThin`.
+- The meadow's and the glade's trees stand by rule (decision 0080, generation version 81): spruces in small stands
+  with their young beside them, birches alone and in twos and threes, at most one stand turned gold and all of it
+  gold, broad trees spaced, young trees between, and an open middle with one lone tree at most: some twenty trees to
+  a meadow where there were one or two. A glade is a meadow in small.
+- Birches, golden birches, spruces and the young of the broad tree and of the spruce (decision 0078): painted after
+  the owner's, each in several designs, swaying. Not strewn yet.
+- Trees can be felled (decision 0086): any tree of a natural place, a bare blossom tree and the greatfern too, falls
+  to a pick in about five strokes of a stone one, gives wood and leaves a stump; the stump is dug for its wood and is
+  gone. A young tree gives a little and leaves none. No tree grows back of itself yet.
+- Grass as the owner drew it (decision 0079): a rich, saturated green, clover in drifts three to six tiles
+  across (rounded clumps side by side with darker grass between), small blotches of shade and light, a little bare earth in whole patches (more on a place's fringe,
+  next to none under the sky), and an edge of blades, toothed and lit from the upper left, where grass meets loam,
+  earth, silt, water or a pit. It is one grass: the glade's, the grove's and the skywell's change with the meadow's.
+  No other ground moves, and a test holds a hash of them.
+- The broad tree in leaf as the owner drew it (decision 0078): four tiles across (it was 36 by 44, it is 76 by 80), a
+  crown of eleven big round lumps of leaf, each with a cap of yellow-lime light on its upper left and dark pockets
+  between, lit along its top edge and never ringed; a stout trunk that flares into roots and forks into the crown; a
+  deep green shade on the grass under it; six designs grown by rule, swaying as before. New ramps, `Canopy` and `Bark`. What stands is gathered three tiles either side of the view, so a crown does
+  not pop in at the screen's edge.
+- **Undergrowth and stones** (step 8, decisions 0078 and 0086): the bush, the boulder and tall grass painted again after
+  the owner's (a bush of five lumps, two designs in bloom; a warm grey boulder with moss, low now, so a shot flies
+  over it; tall grass in the meadow's tones), and new in the grass: a `fern`, `pebbles`, `mushrooms`, a `leaf-clump`.
+  All can be taken away: grass and fern by hand, leaving stubble that grows back; mushrooms for the new item
+  `mushroom`, leaving spawn that fruits again; pebbles for a stone; a bush with a pick, leaving a `cut-bush` that grows
+  back; a boulder with a stone pick. None is strewn yet (step 11). The spruce is taller with bushy, lit tiers and the
+  birch's crown is separate lumps up a white trunk (review 2); the lab reads the broad light of a screen (`broad-light`)
+  and grass of plain noise scores worse than ours.
+- **Flowers in clumps, a colour a kind** (step 9, decision 0087): a clump is five to seven blooms on leafy stems, all of
+  one colour, and each colour is a kind of its own (yellow, white, pink, violet, magenta, peach) with stems of its own,
+  so a patch is one colour and what is picked flowers again the colour it was; `blue-spikes` stand. Nothing is
+  mirrored any more. Strewn in patches at step 11.
+- **Fallen logs and a second stump** (step 10, decision 0084): a log lies over three tiles, or two, each tile a piece of
+  its own kind; it is painted whole and cut, so the pieces meet; a pick breaks it, and the stroke that breaks one piece
+  takes the whole log, two wood a piece. Three designs and two short ones; the stump has a mossy second design.
+- **The meadow filled by rule** (step 11, generation version 82): logs, a stump, boulders with pebbles, bushes along the
+  rim, ferns and mushrooms by trees and logs, leaf clumps under trees and at the dim edge, and flowers in patches of one
+  colour with open grass between, blue spikes among them. The glade is the same in small; the grove's flowers are
+  patches of pink and white. A screen of meadow draws 112 standing things at most; the rest is baked with the ground.
+- **The meadow's pool** (step 12, decision 0081, generation version 83): two meadows in three, and some glades, have a
+  wide shallow pool of teal water with a cut of earth under its north bank, lily pads on it, reeds and a few stones at
+  its bank. Feet stop at it and a shot crosses it; its water laps. Reeds and the fanleaf are pulled by hand and grow
+  back, so every plant a natural place strews can now be taken, but for the lily and the pads on water.
+- **A round pool and cleaner grass** (art rounds 21 and 22): the pool's shore is drawn round across its tiles, with no
+  pale rim; pads are round and lie in groups; the grass's darks are lifted and its clover catches a lime light.
+- **The meadow's light** (step 13, decision 0085, generation version 84), after the owner's study: the day dims to a
+  deep green under an opening's rim and lies in pools that pass; a tree's shade is dappled with flecks of sun that
+  stir with its crown; the rays at a rim are long shafts, each landing in a warm pool with motes drifting in it; and
+  amber caps glow warm on the dim grass round a meadow. Each is a line in `Look` or `Daylight`. The lab has a new
+  sheet, `light.png`.
+- **The meadow's animals** (steps 14 and 15, decision 0083): a fawn, a fox, rabbits brown and white, bluebirds,
+  butterflies, and the little creature of leaves the owner drew (its name a placeholder). They are critters, harmless
+  and struck by nothing, and all but the butterfly are shy: they take flight when the player comes near, faster than
+  a player walks, along the meadow's edge and never over it. Each has three facings and frames of its own: steps, a
+  hop, a peck, wings. Butterflies take the motewing's place in meadows; the critters' purse is 16.
+- **Review 4 answered and art round 23** (generation version 85): the fox, the fawn, the white rabbit and the creature
+  of leaves keep to broad meadows, so the first area's glade has rabbits, bluebirds and butterflies alone; a bluebird
+  sits on a boulder, a stump, a log or a bush where it stops, and rises and comes down over a quarter of a second; the
+  day lies in pools of standing shade, the margin round an opening a tile wider and deeper; twice the trees and bushes
+  in a meadow; the pool a capsule with no notch; every animal set beside the owner's in the art lab.
+- **The edge sheet** (step 16): `place-edges.png` opens with the owner's two pictures where they end and the study, a
+  screen each, then the three ways ours may end.
+- **Cost gathered** (step 17): a walk through a whole meadow is held to what a frame draws, the light's quads, the
+  pictures kept and the atlas. Walking no longer makes a new light picture each time the view crosses a tile.
+- **Art round 24** (generation version 86): gold shafts into warm pools; most of the open ground in full sun and the
+  shade deeper where it lies, so a meadow is as bright as the owner's; flowers half as many again, pink, violet,
+  magenta and peach as much as white and yellow; the pool an oval with no pale rim; the creature of leaves with a face
+  of bone shaped as a skull, its socket high. The lab draws two sheets for the owner: `beside.png` (each thing, theirs
+  and ours) and `colourings.png` (grass and a tree in each of their pictures' colours).
+- **Art round 25** (generation version 87): lighter and more open, as the owner's first picture: fewer trees and bushes,
+  a screen as dark under its trees as theirs; shade over bare grass faint, the pools of light the trees' own; a
+  brighter, yellower grass of more contrast; the pool with no glints and no stones, a soft bank of earth. The owner's
+  unevenness of light is now asked of a whole lit screen of ours (decision 0085's fourth round).
+
+### Milestone 16: natural places (built; in review)
+
+- Still water is ground that is an edge (decision 0071): feet stop at it as at a pit, a shot flies over it, nothing is
+  built on it and `/go` never lands in it. The tiles of natural places are in the table with first looks: still and
+  spring water, silt, grass and their kinds open to the sky (one material each), petalfall, turfrock, flowers and
+  their stems, the blossom tree and the bare tree, reeds, the pale lily and the greatfern; and two items, bloom and
+  blossom. Five ramps: water, spring, silt, blossom and bloom.
+- The ringed form (decision 0070): a natural place is a line of the structure table, grown as round lobes in a row with
+  bands from the outline inwards and things strewn by rule, never so that what blocks cuts the walk from its door. The
+  glade, the pond, the meadow, the grove and the skywell are defined.
+- Generation version 60: a pond in the first area and in one plot of mossdeep in three, a bank of silt with reeds round
+  still water lit by pale lilies; the bays round every structure draw their place, distance and radius apart (milestone
+  13's last review). Worlds begun before are refused; begin a new world.
+- Generation version 61 (62 after review 1, 63 after review 2): a glade in the first area (a pocket of sky about 20 tiles by 15, in every first area of 200 seeds), and in
+  the ring meadows (about 42 by 26 under the sky) and groves of blossom trees in mossdeep, skywells in cinderways. In 12
+  seeds' rings, a world holds about 3 meadows, 4 groves, 9 ponds and 7 skywells.
+- Grass, petalfall, silt and flowers painted: tufts and clover on grass, fallen petals, ripples on silt; a ground and
+  its kind under the sky one material, grain and details running across. Flowers come in six designs, three
+  arrangements in violet, gold and white, mirrored too, so two side by side never match; their stems in two.
+- Daylight (decision 0072): ground open to the sky is lit by the day, a cool blue under the rim of an opening and full,
+  warm day three tiles in, with cloud shadow drifting over it; the day spills a few tiles over the grass round it and
+  falls off into the dark. Creatures of the dark never come on it. The light field reaches four tiles past what shows,
+  one for the blend and three for the bounce, so a torch's light round a corner past the view is the same in any view.
+  Soft rays of day slant down over the ground north of an opening, one rim tile in three, breathing slowly.
+- A place is felt from its tiles (decision 0073): the meadow (and the glade), the grove, the skywell and the pond are
+  biomes of places, on no map, each felt on its own ground from what lies within 8 tiles of where you stand, so a
+  place's name shows as you come into its light and goes as you leave it, and a field of sky grass made by hand is a
+  meadow too. Under the sky the song is daylight's, in the cave's relative major at its pulse (decision 0075).
+- Places are heard (decision 0075): wind over grass under the sky and birds far off, leaves rustling and a bird
+  singing in the boughs, still water lapping, each now and then, seldomer and fainter as fewer of its tiles are near,
+  from the side they are on. Grass has its own step, a bough shakes when struck, and what is leafy is picked with a
+  soft tear. Renders of ten seconds in each place are in `build/sounds/places/`.
+- Water painted by how far it lies from its bank: the bank's cut edge along its north side, a wet line, pale shallows,
+  its body with glints, and a deeper tone further out; still water dark and green, spring water bright with the sky in
+  it. No tile's square shows in it.
+- Trees drawn at their measured size (decision 0076): blossom trees in three designs, a leaning trunk and a crown of
+  uneven masses of blossom lit from the upper left, whose crowns sway a pixel either way by the clock, out of step; the
+  bare tree they leave; the greatfern's fronds sway too.
+- The pale lily lights its pond, its glow over it, small and pale blue-green; petals fall from the blossom trees,
+  swaying as they come down, in front of what is behind and behind what is in front.
+- The art lab measures grass and trees against references 02, 05 and 09, and shows every place lit, and the three ways
+  a place under the sky may end beside the references (`place-edges.png`). Grass has long soft swaths, blades, tall
+  tufts, clover, low leaves and stones; the blossom trees' crowns end in a plum edge. Pinned as round 6.
+- Critters (decision 0074): the motewing, a moth of meadows and groves that flies over water, and the mudhop, a small
+  frog of the banks. Harmless: nothing strikes them and they strike nothing; they wander, keeping to their grounds.
+  They come of themselves to the places they belong to, two minutes into a world: the director keeps a purse for them
+  apart from the cave's creatures, and aims one try a beat at a place near, so a player walking into a meadow finds
+  wings over it about nine times in ten, and a pond a mudhop or two on its bank. A motewing hovers over its shadow,
+  bobbing, its wings beating; a mudhop hops as it goes, and now and then is heard to croak.
+- Review 1 of natural places (generation version 62): a meadow is open land, not a lawn: a lone tree in leaf or two,
+  boulders, low bushes and clumps of tall grass stand on it, far apart. The skywell is an oasis: a round spring under
+  its opening, a rim of pale silt grown with its own fanleaves and reeds, and greatferns round it, redrawn as trees a
+  figure and three quarters high, lit from the upper left. Places are round, in their shape and in their daylight,
+  never squares or diamonds. Motewings are sky blue, so they read as alive over the flowers, and a place keeps at most
+  its share of the critters (six wings at a meadow). Every tree design is a third of a grove.
+- Review 2 of natural places (generation version 63): a place keeps its share of the critters over its whole breadth,
+  so a meadow as broad as the game lays one holds six wings, not the whole purse; a ringed place's one-tile spurs of
+  water or sky are given up to the band outside, so a skywell's pool has no spikes; the light's margin is held by the
+  bounce of a torch's light round a corner, which needs it; the walk film begins once the name of what is held has
+  faded. The leaf trees' colour was muted to the references (round 7).
+- What natural places give back (decision 0076): flowers picked give a bloom or two and leave their stems, which flower
+  again in 5 to 9 minutes; a blossom tree struck gives one to three blossoms at the gatherer's feet and stands bare,
+  blooming again in 8 to 14 minutes. A tree is never felled, and a lily and reeds cannot be taken.
+- The walk into a meadow and out, filmed and heard (`build/shots/places/walk-film.png`, `build/sounds/places/walk.wav`):
+  the light rises over six tiles going in and falls over six going out, the wind is heard before the meadow is seen and
+  falls silent behind; a meadow's screen is day, a pond's the cave's.
+
+### Milestone 15: time written down (built; in review)
+
+- A time written down (decision 0065): what grows or comes back is a line of the growth table, and a tile of such a
+  kind keeps in its chunk the tick it is due and the lot it was drawn. It changes on that tick near the player, and
+  as its chunk comes back when it was away, before anything else acts in it, so it is the same tile for tile either
+  way, saved and opened or not. Nothing spreads.
+- Region files are format 2, their chunks keeping their timers, and `world.json` format 3: worlds of milestone 14 are
+  refused on the title, untouched. Begin a new world.
+- What a place gives back (decision 0066): roots cut leave a root stump, back as roots in 6 to 12 minutes, and loose
+  stones taken leave stone chips, back as stones in 4 to 8; each at a time of its own. Cleared with a stroke, nothing
+  comes back there. Holding the button through a cut leaves the stump alone: a new press clears it.
+- The plant (decision 0067): moss is planted on earth or loam as a sprout, a clump 2 to 3 minutes later, a glowcap 3
+  to 5 minutes after that, which lights and gives one or two moss; taken up before it is grown it gives back its moss.
+  Sixty glowcaps in the first area make it feel like mossdeep. Roots give two or three wood.
+- `docs/shots/m15/`: things growing and coming back with the player standing by, and with the player away in mossdeep
+  and back; the stump, the chips, the sprout and the clump. `docs/shots/m15/garden.png` was the newest thing to see.
+
+### Milestone 14: a living world (built; in review)
+
+- The biome felt at a place (decision 0060): a census counts every tile of every chunk in the world, kept up to date
+  through the world's one door, and each biome's line in the table says which tiles make it felt and how much of
+  them, over the 3 × 3 chunks round a place, or a band's own chunk, ranked first. Where nothing is felt the map says.
+  `/felt` says which biome is felt where you stand, and how strongly.
+- The simulation's light is a yes or no from the tiles (decision 0061): a place is lit within 0.6 of a light's reach
+  with no wall between; the light the player carries does not count.
+- The spawn table (decision 0062): what comes of itself, a line each, naming the creature, the felt biome, its
+  grounds, light, distance from the centre, wait, group, roll, cap and crowd; resolved once and refused with a
+  sentence when it will not do. `/felt` says what could come where you stand.
+- The spawn director (decision 0062): every third of a second it tries a few places drawn at random 30 to 44 tiles
+  from the player, across or down, the same on every window, and the first line whose conditions hold there and whose
+  roll passes brings its group. Nothing comes on a lit tile, in a lit home the player closed (a fence holds), past a
+  cap or into a crowd, or while time passes at once; a beat no line could pass draws nothing, so the first two
+  minutes of a new world are as they were.
+- Generation version 40 (decision 0062): the biomes' interim life rules are retired. Generation puts only what a
+  place is built to hold, its chambers' creatures and its structures' guardians, each biome's native creature now a
+  line of its table. Worlds begun before are refused; begin a new world.
+- Generation version 41: milestone 13's review fixes (its versions 28 and 29) merged into this line, the golden worlds
+  pinned again; the structure films and stills taken again, now with the place's name at the top.
+- No window shows the world as far as creatures come (decision 0062): a window wider or taller than 28 tiles each
+  way allows is drawn a step larger (a 32:9 window at 5 where it was 4), and past 28 tiles from the player the world is
+  dark, which shows only with the bag open on a window wider than about 2:1. 4:3 and 16:9 look as they did.
+- The name of a felt biome shows at the top of the window after a second in it, for three, and fades (decision 0060).
+- Fresh luck on opening (decision 0064): a world opened, or begun, from the window has 32 bits from the operating
+  system stirred into its chance, never its layout; each stir is added to the world's `luck.txt` before the first
+  tick, kept in `world.json`'s `stirs` and said on the console. `--exact` opens a world exactly as it was saved;
+  `--stir n` opens it with a stir again. `--seed` stays exact.
+- Roaming creatures let go (decision 0063): what the director brings is let go after 20 s more than 48 tiles from the
+  player, or with its chunk when that is put away; what generation put is kept.
+- `docs/shots/living/`: a creature arriving from past what the window shows, and the view at every shape.
+- Sound comes into this line (milestone 11 merged), and the song follows the felt biome (decision 0060): a biome's
+  line may name a song, played a second after coming into it, as its name shows; every biome of the game still plays
+  the cave's.
+- From review 1: a guardian counts to a crowd, tested; the director's wall beside, light, a biome only the map says and
+  a group's members clear of bodies are tested; a dying roaming creature is let go too; the window and the tests draw
+  the world through one door that keeps the dark past 28 tiles (`Playing.DrawWorld`); the place's name is among the
+  parts the layout's tests check, at 32:9 and a short wide window too; no test draws the operating system's luck
+  (`TestLuck`); how often creatures come to a player standing still is measured for the owner; the arrival film's
+  frames are captioned.
+- From review 2: decision 0063 says a dying creature is let go too; 0044 says 0060 changed it; following the song and
+  changing it make nothing new, counted (`InterfaceCostTests`).
 
 ### Milestone 13: structures (built; in review)
 
@@ -134,6 +499,51 @@ What each change added, newest first. Kept up to date with each change.
 - At the owner's word (11 December 2026), the biomes' life rules are interim: milestone 14 (m14-living) brings a
   spawn director that takes over ordinary creatures, and the biome felt from the tiles round a place; the biome
   map is where things begin (decisions 0047 and 0049).
+
+### Milestone 11: sound
+
+- Sound made offline in `Engine.Audio` (decision 0040): tapes of 48 kHz on which recipes lay knocks, tings,
+  bursts, swishes and grains, finished clean at a level; a few takes of each sound seeded by its name. A mixer
+  of 48 voices in blocks of 256: a most per sound kept by the oldest voice giving way with a fade, the new
+  sound starting in its place; a music bus and a sounds bus; a look-ahead limiter that turns down in a straight
+  line and keeps everything under its ceiling; fades on every start, stop and change. Orders cross from the
+  game through a ring neither thread waits on. Counters for voices and the limiter's work.
+- Sound out through SDL3's audio stream, pulled on SDL's thread (decision 0041); with no device the game is
+  silent and says why, once. The same orders give the same samples live and offline.
+- The game's sound in three layers (decision 0042): the simulation says what happened and where
+  (`Sounds.At`, drawing nothing); content tables name every sound by family (tiles, bodies, blows, shots,
+  cues); a library of 29 synthesized recipes. The soundscape hears each from its side and fainter with
+  distance, not past 22 tiles, with a random source of its own. Steps, digging, breaking, placing, a tool too
+  weak, swings and bites, a bow and its shot landing, hurts and deaths, taking up, making, waking, a level
+  gained, and the interface's clicks and windows are heard.
+- Songs as text (decision 0044): chords by name, melodies, and an arpeggio, a bass and a pad drawn from the
+  chords, every bar counted; five synthesized instruments (bell, pluck, pad, bass, flute); two pieces of our
+  own, the title's and the cave's, played by place, looping without a seam.
+- Volumes for the music and the sounds in the settings, changed from two new buttons of the pause menu
+  (decision 0043). The pause menu's settings are kept by `Running` now.
+- Renders for the owner: every take, both songs and a stretch of play, in `build/sounds/` with `list.md`;
+  CI uploads them as the artifact `sounds`.
+- Sound names are dotted now (`dig.earth`, `pickup`); `GameSession.Sound` and `Sounded` gave way to
+  `GameSession.Sounds`.
+- Footsteps are tied to speed (the owner's word): a step at each stride walked, a tile, and the figure's bob
+  goes by the same stride, coming down as the step is heard. A faster walk steps faster; standing still, none.
+- From review 1: every note of a song that gives way fades on its own, so changing songs twice within 2 s no
+  longer cuts the first; volumes and the song wanted are settings the mixer reads each block, never lost to a
+  full queue; a fault on SDL's thread stops the sound for good and is told; the mixer begins at the player's
+  volumes, and closing fades the sound; a song with an impossible tempo, beat, bar or gain, or two parts of
+  chords, fails to load; the song book keeps its own copies of the instruments; a world of `--seed` keeps no
+  volume later either; the renders end in silence.
+
+### The way of working
+
+- `docs/work/process.md`: every milestone is made by a lead (the main session), a fresh builder (Opus, effort
+  high) a step at a time in a worktree of its own, and a fresh reviewer (Opus, effort xhigh) that probes and
+  mutates and writes its findings to a file, round after round until no must-fix is left (three at most). One
+  builder and one reviewer at a time, pipelined; no agent a fork of the lead. Briefs, plans, progress logs and
+  reviews are files in `docs/work/<id>/`, and `docs/work/board.md` says what runs, so that work stopped by a
+  usage limit is taken up again from the files.
+- The roadmap marks milestones 1 to 10 done, and names the next two: sound, and world generation with biomes
+  and structures (briefs in `docs/work/m11-sound/` and `docs/work/m12-world/`).
 
 ### Milestone 10: crafting, and the title menu
 

@@ -9,6 +9,10 @@
 //   k  mossrock wall (on loam)           j  loam
 //   b  basalt wall (on ash)              h  ash
 //   d  deeprock wall (on rimstone ground) g  a glowcap on loam
+//   ~  still water                       =  spring water
+//   _  silt                              -  sky silt
+//   "  grass                             ^  sky grass
+//   '  sky petalfall
 //   (a space)  nothing at all: a pit
 //   any other letter or sign is earth ground, and its place is kept as a mark under that letter (the letters a
 //   structure lays relative to its biome among them: a text map is laid in no biome)

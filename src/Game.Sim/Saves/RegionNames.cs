@@ -31,6 +31,11 @@ public sealed class RegionNames
     /// <summary>True if the file was written with today's names in today's order: its records need no change.</summary>
     public bool AsToday { get; }
 
+    // The other way: for each of today's tiles, its id in the file (ushort.MaxValue if the file has no name for it),
+    // and for each of today's layers its place in the file (−1 if none). Only writing under these names reads them.
+    readonly ushort[] idOf;
+    readonly int[] fileLayerOf;
+
     public RegionNames(IReadOnlyList<string> layers, IReadOnlyList<string> tiles)
     {
         (LayerNames, TileNames) = (layers, tiles);
@@ -53,7 +58,26 @@ public sealed class RegionNames
         }
         Unknown = unknown;
         AsToday = todayLayers.SequenceEqual(layers) && todayTiles.SequenceEqual(tiles);
+
+        idOf = new ushort[todayTiles.Length];
+        Array.Fill(idOf, ushort.MaxValue);
+        for (int i = tiles.Count - 1; i >= 0; i--)
+            if (Tiles.Named(tiles[i]) is { } kind) idOf[kind.Id] = (ushort)i;
+        fileLayerOf = new int[todayLayers.Length];
+        Array.Fill(fileLayerOf, -1);
+        for (int i = layers.Count - 1; i >= 0; i--)
+            if (LayerOf[i] >= 0) fileLayerOf[LayerOf[i]] = i;
     }
+
+    /// <summary>A tile of today's by the id these names give it, for writing under them; it throws if they have no name for it.</summary>
+    public ushort IdOf(ushort today) =>
+        today < idOf.Length && idOf[today] != ushort.MaxValue ? idOf[today]
+            : throw new ArgumentException($"The tile '{Tiles.Of(today).Name}' has no name in this table, and cannot be written under it.");
+
+    /// <summary>One of today's layers by its place among these names, for writing under them; it throws if they have no name for it.</summary>
+    public int FileLayerOf(int todayLayer) =>
+        todayLayer >= 0 && todayLayer < fileLayerOf.Length && fileLayerOf[todayLayer] >= 0 ? fileLayerOf[todayLayer]
+            : throw new ArgumentException($"The layer {todayLayer} has no name in this table, and cannot be written under it.");
 
     /// <summary>The names as they are today: every layer, and every kind of tile by its id.</summary>
     public static RegionNames Today { get; } = new(todayLayers, todayTiles);

@@ -3,7 +3,8 @@
 // object of logic, which the session owns, and what is drawn of it is made here, by looking.
 //
 // Everything that moves is drawn between where it was a tick ago and where it is now, by how far the frame is
-// from the last tick to the next (§7).
+// from the last tick to the next (§7). The player's figure is Scene.Player.cs, the slimes are Scene.Slimes.cs, and the stone that wakes in a
+// temple is Scene.Temple.cs, what wands throw Scene.Wands.cs, the whales of a Starwell Scene.Starwell.cs, the keepers' house Scene.Keepers.cs, the pools and springs Scene.Waters.cs, the shore Scene.Beach.cs, and the waystones Scene.Forest.cs. A line in the water is Scene.Angling.cs.
 
 using Engine;
 using Engine.Graphics;
@@ -15,24 +16,33 @@ using Game.Worlds;
 
 namespace Game.Rendering;
 
-public sealed class Scene(ArtLibrary art)
+public sealed partial class Scene(ArtLibrary art)
 {
     public List<Mover> Movers { get; } = [];
     public List<MovingLight> Lights { get; } = [];
     public List<Mark> Marks { get; } = [];
 
+    // What has been struck and not healed, this frame (Digging.Hurt).
+    readonly List<(int X, int Y, double Left)> hurt = [];
+
+    /// <summary>The colour of the light carried by whoever wears a crown of glowcaps.</summary>
+    static readonly Rgba CrownLight = new(184, 236, 212);
+
+    /// <summary>And by whoever wears a hat with a blossom on it (decision 0138): warm.</summary>
+    static readonly Rgba HatLight = new(255, 226, 188);
+
     /// <summary>Where the player is drawn this frame, on the ground: what the camera follows.</summary>
     public double PlayerX { get; private set; }
     public double PlayerY { get; private set; }
 
-    /// <summary>The player's picture for a heading: its front, its back, its side, or its side mirrored.</summary>
-    public PixelCanvas Figure(Heading heading) => heading switch
-    {
-        Heading.South => art.Figure(FigureLook.Player, Facing.Front),
-        Heading.North => art.Figure(FigureLook.Player, Facing.Back),
-        Heading.East => art.Figure(FigureLook.Player, Facing.Side),
-        _ => art.Figure(FigureLook.Player, Facing.Side, mirrored: true),
-    };
+    // How far from the player, in art pixels, something can lie and still be on the screen: half of what the window shows, and by how much its middle is off the player.
+    double seenX = Rings.Seen * World.TS, seenY = Rings.Seen * World.TS;
+
+    /// <summary>
+    /// Says how far from the player this frame's window reaches, across and up or down, in art pixels; until somebody says so, as far as any does. Only what is as small as a petal or a puff of steam goes by it (OffScreen): what is
+    /// broader is there well before it can be seen (Far).
+    /// </summary>
+    public void Shows(double across, double down) => (seenX, seenY) = (across, down);
 
     /// <summary>
     /// Makes the frame's movers, lights and marks. `between` is how far the frame is from the last tick to
@@ -43,53 +53,110 @@ public sealed class Scene(ArtLibrary art)
         Movers.Clear();
         Lights.Clear();
         Marks.Clear();
+        Said.Clear();
+        InPool.Clear();
+        Temple.OnGround.Clear();
+        Temple.Burning.Clear();
+        Temple.InAir.Clear();
 
         Player player = session.Player;
         PlayerX = Num.Lerp(player.PreviousX, player.Body.X, between);
         PlayerY = Num.Lerp(player.PreviousY, player.Body.Y, between);
         // The player always carries a small light, so the dark is never total where they stand. A scene without
         // the player (the title's, Front.cs) has neither the light nor the figure.
-        if (showPlayer) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach, Colour = LightKind.Carried.Colour, Strength = 1 });
-        if (player.Alive && showPlayer)
+        // What is worn may make it broader (ItemKind.Light: a crown of glowcaps), and of its own colour.
+        if (showPlayer)
         {
-            PixelCanvas figure = Figure(player.Heading);
-            bool flash = player.FlashFor > 0;
-            Movers.Add(new Mover
-            {
-                Picture = flash ? art.Flash(figure) : figure, Glow = flash ? art.Flash(figure) : null,
-                OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
-                // The body is the feet; the picture stands on their south edge. A walker bobs a pixel on every other beat.
-                X = PlayerX, Y = PlayerY + player.Body.HalfH,
-                H = player.Walking && (int)(session.Clock * 7) % 2 == 1 ? 1 : 0,
-                Order = 4, ShadowWidth = 10,
-            });
+            // Under the Blushgrove's sky it is less, or none (Scene.Grove.cs).
+            double worn = player.Bag.Light + (player.Ate(MealKind.Sight) ? Meals.Light : 0), under = UnderGroveSky(session, between), share = 1 - under * (1 - 0.34 * (session.Blushgrove.State?.Dusk ?? 0));
+            Rgba own = player.Bag[Bag.FirstGear].Item == Items.GlowcapCrown ? CrownLight : worn > 0 ? HatLight : LightKind.Carried.Colour;
+            if (share > 0.004) Lights.Add(new MovingLight { X = PlayerX, Y = PlayerY, Reach = LightKind.Carried.Reach + worn, Colour = Rgba.Lerp(own, LampLight, (int)(256 * under)), Strength = share });
         }
+        if (player.Alive && showPlayer) AddPlayer(session, between);
 
-        foreach (Mob mob in session.Mobs.All)
+        // By index, here and below: a foreach over a list behind an interface would make an enumerator each frame.
+        for (int m = 0; m < session.Mobs.All.Count; m++)
         {
+            Mob mob = session.Mobs.All[m];
+            if (SlimeArt.Draws(mob.Kind.Id))
+            {
+                AddSlime(mob, session, between);
+                continue;
+            }
             // A dying creature flickers out.
             if (mob.State == MobState.Dying && (int)(mob.StateTime * 30) % 2 == 1) continue;
+            // Its frame and how high it is drawn are the clock's (CreatureArt): a motewing's wings beat as it hovers, a
+            // mudhop hops while it moves.
+            bool moving = mob.Body.X != mob.PreviousX || mob.Body.Y != mob.PreviousY;
+            int frame = CreatureArt.FrameAt(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing);
             Picture picture = mob.Heading switch
             {
-                Heading.South => art.Creature(mob.Kind.Id, Facing.Front),
-                Heading.North => art.Creature(mob.Kind.Id, Facing.Back),
-                Heading.East => art.Creature(mob.Kind.Id, Facing.Side),
-                _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true),
+                Heading.South => art.Creature(mob.Kind.Id, Facing.Front, frame: frame),
+                Heading.North => art.Creature(mob.Kind.Id, Facing.Back, frame: frame),
+                Heading.East => art.Creature(mob.Kind.Id, Facing.Side, frame: frame),
+                _ => art.Creature(mob.Kind.Id, Facing.Side, mirrored: true, frame: frame),
             };
             bool flash = mob.FlashFor > 0 || mob.State == MobState.Dying;
+            double feetY = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH;
+            double lift = mob.WindingUp ? 3 : CreatureArt.Lift(mob.Kind.Id, session.Clock, mob.Id, moving, mob.Fleeing, mob.Kind.FleeFor - mob.WanderLeft, mob.WanderLeft);
+            int shadow = picture.ShadowWidth;
+            // A bird sits on things (decision 0083): standing still on a tile that holds something low, it is drawn on
+            // that thing's top, wherever in the tile it stopped, and in front of it, with no shadow on the ground.
+            if (!moving && !mob.Fleeing && CreatureArt.Perches(mob.Kind.Id))
+            {
+                int tx = Num.FloorToInt(mob.Body.X / World.TS), ty = Num.FloorToInt(mob.Body.Y / World.TS);
+                int perch = ObjectArt.PerchHeight(session.World.GetTile(TileLayer.Object, tx, ty));
+                if (perch > 0) (feetY, lift, shadow) = ((ty + 1) * World.TS + 1, perch + 1, 0);
+            }
             Movers.Add(new Mover
             {
                 Picture = flash ? art.Flash(picture.Colour) : picture.Colour, Glow = flash ? art.Flash(picture.Colour) : picture.Glow,
                 OriginX = picture.OriginX, OriginY = picture.OriginY,
-                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = Num.Lerp(mob.PreviousY, mob.Body.Y, between) + mob.Body.HalfH,
+                X = Num.Lerp(mob.PreviousX, mob.Body.X, between), Y = feetY,
                 // It rears up as it winds up for a blow: the warning.
-                H = mob.WindingUp ? 3 : 0,
-                Order = 3, Id = mob.Id, ShadowWidth = picture.ShadowWidth,
+                H = lift,
+                Order = 3, Id = mob.Id, ShadowWidth = shadow,
             });
         }
 
-        foreach (Shot shot in session.Flight.All)
+        AddFires(session);
+        AddTemple(session, between);
+        AddHouse(session, between);
+        AddSplashes(session, between);
+        AddStarwell(session, between);
+        AddWaters(session, between);
+        AddAngling(session, between);
+        AddGrove(session, between);
+        AddFriend(session, between);
+        AddTavern(session, between);
+        AddWaystones(session);
+        AddWaiting(session, between);
+        AddFlowers(session, between);
+        AddBowls(session, session.Clock);
+
+        for (int i = 0; i < session.Flight.All.Count; i++)
         {
+            Shot shot = session.Flight.All[i];
+            if (shot.Kind.Leaps > 0)
+            {
+                AddLeaping(session, shot, between);
+                continue;
+            }
+            // A skull that comes home turns over and over as it goes (decision 0114).
+            if (shot.Kind.Returns)
+            {
+                PixelCanvas skull = art.Skull((int)Math.Floor(session.Clock * 14) & 3);
+                Movers.Add(new Mover
+                {
+                    // It shines, faintly and of itself, so that it is seen coming in the dark.
+                    Picture = skull, Glow = skull, OriginX = skull.Width / 2, OriginY = skull.Height / 2,
+                    X = Num.Lerp(shot.PreviousX, shot.X, between), Y = Num.Lerp(shot.PreviousY, shot.Y, between) + 4,
+                    H = 10, Order = 5, Id = shot.Id, ShadowWidth = 7,
+                });
+                Lights.Add(new MovingLight { X = Num.Lerp(shot.PreviousX, shot.X, between), Y = Num.Lerp(shot.PreviousY, shot.Y, between), Reach = 2.2, Colour = SkullLight, Strength = 0.6 });
+                continue;
+            }
+            if (AddStar(session, shot, between)) continue;
             int octant = (int)Math.Round(Math.Atan2(shot.DirY, shot.DirX) / (Math.PI / 4));
             PixelCanvas arrow = art.Arrow(octant);
             Movers.Add(new Mover
@@ -100,8 +167,9 @@ public sealed class Scene(ArtLibrary art)
             });
         }
 
-        foreach (Drop drop in session.Drops.All)
+        for (int i = 0; i < session.Drops.All.Count; i++)
         {
+            Drop drop = session.Drops.All[i];
             PixelCanvas picture = art.Item(drop.Item);
             // A drop at rest rises and falls a little, each out of step with the next.
             double bob = drop.H > 0 ? 0 : 1 + Math.Sin(session.Clock * 4 + drop.Id * 1.7);
@@ -117,12 +185,14 @@ public sealed class Scene(ArtLibrary art)
         // and its face, if it has one, is on its tile: cracks go on the face, or on the top of a wall that
         // has none, and the mark of what is aimed at goes round all of the wall that shows.
         World world = session.World;
-        foreach ((int x, int y, double left) in session.Digging.Hurt)
+        session.Digging.Hurt(hurt);
+        foreach ((int x, int y, double left) in hurt)
         {
             bool onTop = world.IsWall(x, y) && !TerrainPainter.IsFaced(world, x, y);
             Marks.Add(new Mark { Picture = art.Cracks(left > 0.66 ? 1 : left > 0.33 ? 2 : 3), X = x * World.TS, Y = y * World.TS - (onTop ? Look.TopRise : 0), Strength = 1 });
         }
-        if (showTarget && showPlayer && player.Target is { } target)
+        // (In the Blushgrove only round what can be taken with what is held: nearly nothing there can.)
+        if (showTarget && showPlayer && player.Target is { } target && (!session.Blushgrove.Here || Items.Of(player.Bag[player.Slot].Item).Places.Length > 0 || session.Digging.TargetAt(target.X, target.Y) != null))
         {
             bool wall = world.IsWall(target.X, target.Y);
             int high = !wall ? Look.TS : TerrainPainter.IsFaced(world, target.X, target.Y) ? Look.BlockHigh : Look.TS;

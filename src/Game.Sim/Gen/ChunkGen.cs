@@ -45,6 +45,10 @@ public static class ChunkGen
                 Cell cell = cells[at];
                 Loose.Apply(plan, chunk.TileX + lx, chunk.TileY + ly, ref cell, cells[at - 1].Wall, cells[at + 1].Wall, cells[at - Side].Wall, cells[at + Side].Wall);
                 (ground[i], wall[i], obj[i]) = cell.Layers;
+                // What few structures lay with a state of their own, and over their floor (decisions 0120 and 0121).
+                if (cell.GroundState != 0) chunk.States(TileLayer.Ground)[i] = cell.GroundState;
+                if (cell.ObjectState != 0) chunk.States(TileLayer.Object)[i] = cell.ObjectState;
+                if (cell.Over != Tiles.None) (chunk.Tiles(TileLayer.Floor)[i], chunk.States(TileLayer.Floor)[i]) = (cell.Over, cell.OverState);
             }
         }
         return chunk;
@@ -60,7 +64,7 @@ public static class ChunkGen
 
     /// <summary>
     /// The nearest tile to a place, within so many tiles across or down, that generation makes open ground of a
-    /// biome with nothing on it that stops feet, and from which at least `room` such tiles of any biome can be
+    /// biome that feet stand on (not a pit, nor still water) with nothing on it that stops feet, and from which at least `room` such tiles of any biome can be
     /// walked to (the tile among them): never a pocket sealed by rock and pits (the review of milestone 12, M2).
     /// Nearest by Engine.Nearest's rule. For finding a biome's ground (the console's /go, the art lab), never for
     /// deciding a tile.
@@ -74,7 +78,7 @@ public static class ChunkGen
         {
             if (open.TryGetValue(at, out bool known)) return known;
             (ushort ground, ushort wall, ushort obj) = Tile(plan, at.X, at.Y);
-            return open[at] = ground != Tiles.None && wall == Tiles.None && !Tiles.Of(obj).Blocks;
+            return open[at] = !Tiles.NoFooting(ground) && wall == Tiles.None && !Tiles.Of(obj).Blocks;
         }
         // Whether `room` open tiles can be walked to from a tile: a flood over open tiles, side by side, that stops
         // once it has that many or meets a tile already known to have them. What it learns is kept for the next.

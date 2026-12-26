@@ -51,6 +51,25 @@ public static class Parts
     /// <summary>The salt of where the bays round a structure lie (Clearing.BaysOf), mixed with the seed.</summary>
     public static readonly int ClearingBays = Hash.Text("clearings.bays");
 
+    /// <summary>
+    /// The generator a line of a ringed place strews with, mixed with the place's own nature (decision 0080,
+    /// Forms/Strewing.cs): by its place in the rule's lines and its letter, so no two lines of a place share one.
+    /// </summary>
+    public static int Strewn(int line, char letter) => (int)Hash.Bits(line, letter, 0x57E3);
+
+    /// <summary>The generator a ringed place's pool is drawn with, mixed with the place's nature.</summary>
+    public static readonly int Pool = Hash.Text("pool");
+    public static readonly int Patch = Hash.Text("patch");
+
+    /// <summary>The generator that says which lines of a ringed place, strewn in so many places of so many, are strewn in it (decision 0129), mixed with its nature.</summary>
+    public static readonly int Shared = Hash.Text("shared");
+
+    /// <summary>The generator of the line that parts a ringed place into two sides (decision 0090), mixed with its nature.</summary>
+    public static readonly int Parting = Hash.Text("parting");
+
+    /// <summary>The salt of how far moss has grown from what a stamp says (Laid.cs), mixed with the seed.</summary>
+    public static readonly int Moss = Hash.Text("moss");
+
     /// <summary>The number a zone's turn of its sectors is drawn with: the hash of its name (BiomeMap).</summary>
     public static int TurnOf(string zone) => Hash.Text(zone);
 
@@ -60,5 +79,5 @@ public static class Parts
 
     /// <summary>Every salt the code draws with itself, by name, with the octaves of noise drawn with it.</summary>
     public static IEnumerable<(string Name, int Salt, int Octaves)> Salts =>
-        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1)];
+        [("chamber cost", ChamberCost, 1), ("wander", Wander, 1), ("warp across", WarpX, 2), ("warp down", WarpY, 2), ("wobble", Wobble, 2), ("site cost", SiteCost, 1), ("plot doors across", PlotDoorsAcross, 1), ("plot doors down", PlotDoorsDown, 1), ("clearings", Clearings, 1), ("clearing bays", ClearingBays, 1), ("moss", Moss, 1)];
 }

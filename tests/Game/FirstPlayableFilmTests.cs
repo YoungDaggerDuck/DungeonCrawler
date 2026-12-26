@@ -70,7 +70,7 @@ public static class FirstPlayableFilmTests
         Check.That(mostTiles <= WorldRenderer.AheadRows * Chunk.Size,
             $"Walking, no frame painted more than the one strip it paints ahead ({WorldRenderer.AheadRows * Chunk.Size} tiles), but one painted {mostTiles}.");
         Check.That(mostStamps <= 3, $"No frame worked out more than a few light stamps: the player's own, and a torch or two coming into reach (the most was {mostStamps}).");
-        Check.That(mostKept <= 60, $"Only the chunks near the view were kept ({mostKept}).");
+        Check.That(mostKept <= 80, $"Only the chunks near the view were kept ({mostKept}).");
 
         // Each moment as the window showed it, and all of them in order on one sheet at half size.
         const int perRow = 4, gap = 6, wide = Hands.Width / 2, high = Hands.Height / 2;

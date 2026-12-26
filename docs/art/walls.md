@@ -53,6 +53,22 @@ The first reading of the references (decision 0012) had the face on its own tile
 that stands. What it missed is that tops are raised, so it drew nothing above a face but a ragged edge, and a
 block alone had no top at all. That is what made a wall look like wallpaper.
 
+## What stands behind a wall
+
+The owner asked (22 December 2026) how the model covers tiles with walls. Read from `cohesive/03-shore-house`, `terrain/24` and `terrain/20`;
+nothing its makers have written about it was found.
+
+1. **A wall hides the near half of the tile behind it and no more**: 8.75 of 16 behind the house's south wall.
+2. **What is small stands in the middle of its tile.** The two torches right behind that wall show their whole stake; set beside those on the
+   pier, they lose a pixel at most and their shadow.
+3. **A figure stops half a tile short of a wall south of it** (`24`: its feet are on the wall's edge, about seven pixels from the wall's tile;
+   `20`: the same in a tunnel a tile high). So a figure is never hidden, and needs no showing through.
+4. **Its built walls are as uneven as ours were**: 16 across where they run down the screen, 8 where they run across. It does not show, since a
+   top is black inside a rim of two or three pixels that is the same on every side: the rim is what is seen, not the width.
+
+Ours stood everything at the near edge of its tile, and let feet go right up to it. `tools/mockups/look_walls3.py` sets three ways beside each
+other for the owner: ours as it is (decision 0118), the model's, and a wall half a tile thick, even both ways, hiding half a tile.
+
 ## How edges run
 
 The second reading. The lab measures the first three of these on every run (`edge-run`, `edge-bumps`,

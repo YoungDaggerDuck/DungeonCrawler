@@ -23,4 +23,41 @@ public static class Look
 
     /// <summary>The height of a block's picture: the band of top that shows above a face, over the face.</summary>
     public const int BlockHigh = TS + TopRise;
+
+    /// <summary>
+    /// Whether the crowns of trees sway by the clock (decision 0076). The owner may rather they stood still: this one
+    /// line. A renderer is made with it (WorldRenderer.CrownsSway).
+    /// </summary>
+    public const bool CrownsSway = true;
+
+    /// <summary>
+    /// Whether a tree's crown thins while the player stands behind it (decision 0082), so that they are seen through
+    /// it. The owner may rather it did not: this one line. A renderer is made with it (WorldRenderer.CrownsThin).
+    /// </summary>
+    public const bool CrownsThin = true;
+
+    /// <summary>
+    /// Whether the day under an opening's rim dims towards a deep green, as the owner's study of light does (decision
+    /// 0085), and not towards milestone 16's sky blue. One line back.
+    /// </summary>
+    public const bool GreenShade = true;
+
+    /// <summary>
+    /// How grass is painted as a tile (decision 0088): the owner chooses between the styles; a sheet of each is made by
+    /// painting with each in turn (`tools/grass-styles.sh`). The owner's own, drawn, since 19 December 2026 (decision 0094:
+    /// "Love it! Make this the standard!").
+    /// </summary>
+    public const Terrain.TileStyle GrassStyle = Terrain.TileStyle.Drawn;
+
+    /// <summary>Whether a tree's shadow is its dappled shade (decision 0085), or the plain oval every other thing has. One line.</summary>
+    public const bool DappledShade = true;
+
+    /// <summary>Whether motes of light drift in the rays of the day (decision 0085). One line.</summary>
+    public const bool Motes = true;
+
+    /// <summary>
+    /// Whether amber caps glow (decision 0085): with this off they are drawn as plain mushrooms with no halo. (The tile
+    /// and its light in the simulation stay, so nothing generated moves.)
+    /// </summary>
+    public const bool AmberCaps = true;
 }

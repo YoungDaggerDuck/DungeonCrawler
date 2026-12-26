@@ -1,6 +1,7 @@
-// What lives where (decision 0049): what is put in a chunk when it is first made is the plan's creatures in it,
-// in the plan's order, then what its biomes' life rules put on its open ground. The same chunk made twice gets
-// the same; one brought back gets none again.
+// What generation puts living in a chunk when it is first made (decision 0062): only what a place is built to hold,
+// the plan's creatures in its chambers, in the plan's order, then the guardians of its structures' places for a
+// creature. Ordinary creatures come of themselves (SpawningTests). The same chunk made twice gets the same; one
+// brought back gets none again.
 
 using Engine;
 using Engine.Testing;
@@ -25,7 +26,7 @@ public static class LifeTests
     }
 
     [Test]
-    public static void WhatLivesInABiomeIsPutThereWhenItsChunkIsFirstMade()
+    public static void GenerationPutsOnlyWhatAPlaceIsBuiltToHold()
     {
         foreach (int seed in new[] { 1, 42 })
         {
@@ -45,30 +46,29 @@ public static class LifeTests
                 }
             Check.Equal(plan.Spawns.Count, planned.Count, $"Seed {seed}: every creature of the plan is put in its chunk, once.");
 
-            // Each ring biome's creatures stand on open ground of that biome, by its rules, the same every time.
+            // Round each ring biome's middle, nothing is put but at a structure's place for a creature.
             foreach (string name in new[] { "mossdeep", "cinderways" })
             {
-                int biome = plan.Rules.IndexOf(name);
-                ushort creature = Creatures.Named(Biomes.Named(name)!.Life[0].Creature)!.Id;
-                int count = 0;
-                foreach ((int cx, int cy) in Round(plan.Map.MiddleOf(biome), 3))
+                int guardians = 0;
+                foreach ((int cx, int cy) in Round(plan.Map.MiddleOf(plan.Rules.IndexOf(name)), 3))
                 {
                     Chunk chunk = ChunkGen.Make(plan, cx, cy);
                     List<Spawn> here = Life.In(plan, chunk);
-                    Check.That(here.SequenceEqual(Life.In(again, ChunkGen.Make(again, cx, cy))), $"Seed {seed}: chunk ({cx}, {cy}) made twice gets the same creatures.");
+                    Check.That(here.SequenceEqual(Life.In(again, ChunkGen.Make(again, cx, cy))), $"Seed {seed}: chunk ({cx}, {cy}) made twice gets the same.");
+                    var places = plan.PlacedIn(chunk.TileX, chunk.TileY, chunk.TileX + Chunk.Size - 1, chunk.TileY + Chunk.Size - 1)
+                        .SelectMany(l => l.Creatures.Select(p => (p.X, p.Y, plan.Rules.Biomes[l.Biome].Native))).ToHashSet();
                     foreach (Spawn spawn in here)
-                    {
-                        int i = Chunk.Index(spawn.X - chunk.TileX, spawn.Y - chunk.TileY);
-                        bool open = chunk.Tiles(TileLayer.Ground)[i] != Tiles.None && chunk.Tiles(TileLayer.Wall)[i] == Tiles.None && chunk.Tiles(TileLayer.Object)[i] == Tiles.None;
-                        Check.That(open, $"Seed {seed}: the {Creatures.Of(spawn.Creature).Name} at ({spawn.X}, {spawn.Y}) stands on open ground.");
-                        BiomeRule at = plan.Rules.Biomes[plan.Map.At(spawn.X, spawn.Y).Biome];
-                        Check.That(at.Life.Any(l => l.Creature == spawn.Creature), $"Seed {seed}: and lives in {at.Kind.Name} by its rules.");
-                        if (spawn.Creature == creature) count++;
-                    }
+                        Check.That(places.Contains((spawn.X, spawn.Y, spawn.Creature)),
+                            $"Seed {seed}: the {Creatures.Of(spawn.Creature).Name} at ({spawn.X}, {spawn.Y}) in {name} is a structure's guardian, the native of its biome.");
+                    guardians += here.Count;
                 }
-                Check.That(count >= 2, $"Seed {seed}: {name} has its {Creatures.Of(creature).Name}s round its middle ({count}).");
+                Console.WriteLine($"  life: seed {seed}: {guardians} guardians round {name}'s middle, and no other creature");
             }
         }
+        Check.Equal("mossback", Biomes.Named("mossdeep")!.Native, "Mossdeep's native creature is the mossback.");
+        Check.Equal("cinderback", Biomes.Named("cinderways")!.Native, "Cinderways' is the cinderback.");
+        Check.Equal("mossback", Biomes.Named("hollows")!.Native, "The hollows' is the mossback, as its chambers hold.");
+        Check.That(Biomes.Named("rimstone")!.Native == "" && Biomes.Named("great-wall")!.Native == "", "The bands have none.");
     }
 
     [Test]
@@ -97,31 +97,33 @@ public static class LifeTests
             Check.That(places >= 6, $"Seed {seed}: structures of the ring have places for creatures ({places}).");
         }
 
-        // Where the biome's life rules would put a creature on every open tile, a structure's place for one still holds
-        // one creature, the one it is built to hold: the rules pass over it.
-        WorldTables teeming = WorldTables.Game with
+        // m13 checked here that a biome's life rules, set to teem, passed over a structure's place for one. Those rules are
+        // retired (decision 0062): in the ring, every creature generation puts in a structure's chunk stands on a place
+        // for one, and nothing else is put there (what comes of itself is the spawn director's).
+        var ringPlan = new Plan(1);
+        int ringFar = ringPlan.Rules.Zones[^1].Inner + 16, chunksLooked = 0;
+        long firstArea = (long)(Plan.Radius + 2 * Chunk.Size) * (Plan.Radius + 2 * Chunk.Size);
+        foreach (Laid laid in ringPlan.PlacedIn(-ringFar, -ringFar, ringFar, ringFar).Where(l => l.Creatures.Count > 0 && (long)l.X * l.X + (long)l.Y * l.Y > firstArea).Take(4))
         {
-            Biomes = [.. WorldTables.Game.Biomes.Select(b => b.Life.Length == 0 ? b : b with { Life = [.. b.Life.Select(l => l with { OneIn = 1 })] })],
-        };
-        var full = new Plan(1, teeming);
-        int fullFar = full.Rules.Zones[^1].Inner + 16, checkedPlaces = 0;
-        foreach (Laid laid in full.PlacedIn(-fullFar, -fullFar, fullFar, fullFar).Where(l => l.Creatures.Count > 0).Take(4))
-            foreach ((int x, int y) in laid.Creatures)
-            {
-                Chunk chunk = ChunkGen.Make(full, Num.FloorDiv(x, Chunk.Size), Num.FloorDiv(y, Chunk.Size));
-                List<Spawn> here = Life.In(full, chunk);
-                Check.That(here.Count > Chunk.Area / 8, $"Every open tile of the chunk ({chunk.Cx}, {chunk.Cy}) has a creature ({here.Count}).");
-                Check.Equal(1, here.Count(sp => (sp.X, sp.Y) == (x, y)), $"Still one creature is put at the place for one ({x}, {y}).");
-                checkedPlaces++;
-            }
-        Check.That(checkedPlaces >= 4, $"Structures with places for creatures were looked at ({checkedPlaces}).");
+            (int px, int py) = laid.Creatures[0];
+            Chunk chunk = ChunkGen.Make(ringPlan, Num.FloorDiv(px, Chunk.Size), Num.FloorDiv(py, Chunk.Size));
+            int x0 = chunk.Cx * Chunk.Size, y0 = chunk.Cy * Chunk.Size;
+            var placesForOne = ringPlan.PlacedIn(x0 - Chunk.Size, y0 - Chunk.Size, x0 + 2 * Chunk.Size, y0 + 2 * Chunk.Size).SelectMany(l => l.Creatures).ToHashSet();
+            List<Spawn> here = Life.In(ringPlan, chunk);
+            Check.That(here.Count > 0 && here.All(sp => placesForOne.Contains((sp.X, sp.Y))),
+                $"Every creature generation puts in the chunk ({chunk.Cx}, {chunk.Cy}) stands on a structure's place for one ({here.Count}).");
+            chunksLooked++;
+        }
+        Check.That(chunksLooked >= 4, $"Chunks of the ring's structures were looked at ({chunksLooked}).");
 
         // In play: a barrow's guardians are put there when its chunks are made, and not again when they come back.
+        // (Quiet, so that no roaming mossback comes near and is counted.)
         GameSession s = NewGame.Start(1);
+        s.Spawning.Quiet = true;
         Plan game = s.Generation.Plan!;
         Laid barrow = game.PlacedIn(-400, -400, 400, 400).First(l => l.Kind == game.Structures.IndexOf("barrow") && l.Creatures.Count > 0);
         ushort guardian = game.Rules.Biomes[barrow.Biome].Native;
-        int Guardians() => s.Mobs.All.Count(m => m.Kind.Id == guardian && barrow.Near(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS), 2)) +
+        int Guardians() => s.Mobs.All.Count(m => m.Kind.Id == guardian && !m.Roaming && barrow.Near(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS), 2)) +
             ((KeptAside)s.Keeping.Keeper).All.Sum(k => k.Mobs.Count(m => m.Kind.Id == guardian && barrow.Near(Num.FloorToInt(m.Body.X / TS), Num.FloorToInt(m.Body.Y / TS), 2)));
         void Settle()
         {
@@ -137,32 +139,5 @@ public static class LifeTests
         s.Player.StandAt((barrow.Go.X + 0.5) * TS, (barrow.Go.Y + 0.5) * TS);
         Settle();
         Check.Equal(there, Guardians(), "Coming back puts none there a second time: those there came back with their chunks.");
-    }
-
-    [Test]
-    public static void ACreatureOfABiomeIsPutThereOnceAndComesBackWithItsChunk()
-    {
-        GameSession s = NewGame.Start(1);
-        var plan = s.Generation.Plan!;
-        (int x, int y) = plan.Map.MiddleOf(plan.Rules.IndexOf("cinderways"));
-        int Cinderbacks() => s.Mobs.All.Count(m => m.Kind.Id == Creatures.Cinderback) +
-            ((KeptAside)s.Keeping.Keeper).All.Sum(k => k.Mobs.Count(m => m.Kind.Id == Creatures.Cinderback));
-        void Settle()
-        {
-            s.Step();
-            while (s.Generation.Waiting > 0) s.Step();
-        }
-
-        s.Player.StandAt((x + 0.5) * TS, (y + 0.5) * TS);
-        Settle();
-        int there = Cinderbacks();
-        Check.That(there > 0, $"Cinderbacks are put in cinderways as its chunks are made ({there}).");
-        s.Player.StandAt(8, 8);
-        Settle();
-        int made = s.Generation.Made;
-        s.Player.StandAt((x + 0.5) * TS, (y + 0.5) * TS);
-        Settle();
-        Check.Equal(made, s.Generation.Made, "Coming back makes nothing again: its chunks are brought back.");
-        Check.Equal(there, Cinderbacks(), "And puts no creature in them a second time: those there came back with them.");
     }
 }

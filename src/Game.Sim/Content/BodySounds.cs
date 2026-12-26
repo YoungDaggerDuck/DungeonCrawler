@@ -1,0 +1,29 @@
+// The sounds of a body, by its family (engine guide §10): being hurt and dying. A creature's family is in its
+// line of Creatures; the player's is "player". A new creature of a family that is here needs no new sound.
+
+namespace Game.Content;
+
+public sealed record BodySounds(string Hurt, string Dies)
+{
+    /// <summary>Every family's sounds, by the family's name (CreatureKind.Family, or "player").</summary>
+    public static readonly IReadOnlyDictionary<string, BodySounds> ByFamily = new Dictionary<string, BodySounds>
+    {
+        ["player"] = new("hurt.player", "die.player"),
+        // Whoever walks with the player (decision 0148): hurt, and sat down on the ground.
+        ["friend"] = new("hurt.friend", "friend.sits"),
+        // The Stranger, and the ravens he is (decision 0149). Neither dies: one sits down, the others are feathers.
+        ["stranger"] = new("hurt.stranger", "hurt.stranger"),
+        ["raven"] = new("hurt.raven", "hurt.raven"),
+        ["beast"] = new("hurt.beast", "die.beast"),
+        ["slime"] = new("hurt.slime", "die.slime"),
+        // A critter is never hurt (decision 0074): it has no sound of a body struck.
+        ["critter"] = new("", ""),
+    };
+
+    /// <summary>The player's.</summary>
+    public static BodySounds Player => ByFamily["player"];
+
+    public static BodySounds Of(string family) => ByFamily.TryGetValue(family, out BodySounds? sounds) ? sounds : ByFamily["beast"];
+
+    public IEnumerable<string> Names => [Hurt, Dies];
+}

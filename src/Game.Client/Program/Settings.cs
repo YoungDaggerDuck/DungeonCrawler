@@ -1,7 +1,8 @@
 // The player's settings (engine guide §8.9: a file of their own, settings.json in the data folder, and every
 // field with a default): the world played last, so that the game goes on with it, whether the screen is kept
-// calm (no shake, no flicker), which --calm also asks for, and the interface's size, which the pause menu
-// changes (steps from the world's own scale, Ui's Layout.ScaleFor).
+// calm (no shake, no flicker), which --calm also asks for, the interface's size, which the pause menu
+// changes (steps from the world's own scale, Ui's Layout.ScaleFor), and the volumes of the music and of the
+// sounds, from 0 to 1 in tenths, which the pause menu changes too (decision 0043).
 //
 // It is written whole beside its old self (Storage.Write). One that cannot be read is set aside and the
 // defaults are used, and the player is told.
@@ -24,6 +25,17 @@ public sealed record Settings
 
     /// <summary>The interface's size, in steps from the world's own scale: −2 to 2.</summary>
     public int InterfaceSize { get; init; }
+
+    /// <summary>The volumes, from 0 to 1, in tenths. The music sits under the sounds unless the player says otherwise.</summary>
+    public double MusicVolume { get; init; } = DefaultMusic;
+    public double SoundVolume { get; init; } = DefaultSounds;
+
+    public const double DefaultMusic = Ui.PauseMenu.DefaultMusic / (double)Ui.PauseMenu.Loudest;
+    public const double DefaultSounds = Ui.PauseMenu.DefaultSounds / (double)Ui.PauseMenu.Loudest;
+
+    /// <summary>A volume as the pause menu's level, 0 to 10 (Ui's PauseMenu.Loudest), and back.</summary>
+    public static int Level(double volume) => (int)Math.Round(Math.Clamp(volume, 0, 1) * Ui.PauseMenu.Loudest);
+    public static double Volume(int level) => Math.Clamp(level, 0, Ui.PauseMenu.Loudest) / (double)Ui.PauseMenu.Loudest;
 
     /// <summary>
     /// The settings kept in a data folder, or the defaults. What was wrong with the file is said in notices for
@@ -79,6 +91,8 @@ public sealed record Settings
         {
             LastWorld = f.Text("lastWorld", ""), Calm = f.Flag("calm", false),
             InterfaceSize = Math.Clamp(f.Whole("interfaceSize", 0), -Ui.Layout.MostSize, Ui.Layout.MostSize),
+            MusicVolume = Volume(Level(f.Number("musicVolume", DefaultMusic))),
+            SoundVolume = Volume(Level(f.Number("soundVolume", DefaultSounds))),
         };
     }
 
@@ -92,6 +106,8 @@ public sealed record Settings
             w.WriteString("lastWorld", LastWorld);
             w.WriteBoolean("calm", Calm);
             w.WriteNumber("interfaceSize", InterfaceSize);
+            w.WriteNumber("musicVolume", MusicVolume);
+            w.WriteNumber("soundVolume", SoundVolume);
             w.WriteEndObject();
         }
         return stream.ToArray();

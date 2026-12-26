@@ -1,10 +1,25 @@
 // The frame's light (engine guide §5.9): one RGB value to an open tile, over the view and a pad of the
-// largest reach. It is worked out afresh each frame from stamps (LightStamp.cs):
+// largest reach. It is worked out afresh each frame from stamps (LightStamp.cs) and the day:
 //
-//   Begin      clear the field for a rectangle of tiles
-//   Add        add a stamp, in its source's colour
-//   Finish     cap each channel at 1, then bounce: flood from lit open tiles into darker open neighbours,
-//              x 0.5 a step, for three steps, so that a shadow is dim and not black. Then make the fine grid.
+//   Begin        clear the field for a rectangle of tiles; note where the walls are, and where the ground is open to
+//                the sky, Daylight.Deep tiles further each way (decision 0072)
+//   Add          add a stamp, in its source's colour
+//   AddDaylight  add the day on every open tile of sky ground: Daylight.Shade under the rim of an opening, Sun from
+//                Deep tiles in, by each tile's depth under the opening, with the clouds' drift; and on the ground round
+//                an opening, the rim's day halved every tile out, for Deep tiles. Both distances are counted in thirds of
+//                a tile, 3 a step across or down and 4 a step corner to corner (a chamfer), so that an opening's light is
+//                round and not a diamond or a square (review 1, S1); the one outside goes round walls, never through
+//                them nor between two that meet at a corner. No stamp: nothing is kept. A wall takes none.
+//   Finish       cap each channel at 1, then bounce: flood from lit open tiles into darker open neighbours,
+//              x 0.5 a step, for three steps, so that a shadow is dim and not black; then lay the day round an
+//              opening where it is brighter (kept apart, so it is not bounced further). Then make the fine grid.
+//
+// Sky is read from the ground alone, so a wall built on sky ground leaves the sky open: the roof is still open above
+// it, and the tiles round it are as deep as they were. Both distances are exact at every tile of the field because the
+// sky, and the walls, are read Deep tiles past it, and neither reaches further than Deep tiles.
+//
+// A shut door (decision 0117) is floor that light reaches and does not leave: a stamp stops at it, nothing bounces from it, the
+// day outside does not come past it, and no tile beside it takes any of its light.
 //
 // The fine grid has four values to a tile, at its quarter points, and is what everything is lit from:
 //   an open tile's four are its own light blended a quarter of the way towards the open tiles on that side,
@@ -34,8 +49,23 @@ public sealed class LightField
     const int Bounces = 3;
     const float BounceShare = 0.5f;
 
-    float[] floor = [], scratch = [], fine = [], shown = [];
-    bool[] wall = [];
+    float[] floor = [], scratch = [], fine = [], shown = [], dayOut = [];
+    bool[] wall = [], shut = [];
+
+    // The walls among them that are built and not rock (decision 0111), and whether there are any.
+    bool[] built = [];
+    bool anyBuilt;
+
+    // Ground open to the sky, and walls, over the field and Daylight.Deep tiles further each way; each tile's depth under
+    // the opening and each other tile's distance out from it, in thirds of a tile (0 for what is not sky, and for sky),
+    // worked out by AddDaylight; and whether any tile of it is sky.
+    bool[] sky = [], skyWall = [];
+
+    // Where that ground is the Blushgrove's (1), or the floor of its house (2): its evening is its own (decision 0137).
+    byte[] grove = [];
+    byte[] depth = [], outside = [];
+    int skyWidth, skyHeight;
+    bool anySky;
 
     /// <summary>The rectangle of tiles the field covers.</summary>
     public int X0 { get; private set; }
@@ -56,11 +86,16 @@ public sealed class LightField
         {
             floor = new float[n * 3];
             scratch = new float[n * 3];
+            dayOut = new float[n * 3];
             fine = new float[n * 12];
             shown = new float[n * 12];
             wall = new bool[n];
+            shut = new bool[n];
+            built = new bool[n];
         }
         Array.Clear(floor, 0, n * 3);
+        Array.Clear(dayOut, 0, n * 3);
+        anyBuilt = false;
         for (int j = 0; j < height; j++)
         {
             Chunk? chunk = null;
@@ -68,10 +103,151 @@ public sealed class LightField
             {
                 int x = x0 + i, y = y0 + j;
                 if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
-                wall[j * width + i] = chunk != null && chunk.Tiles(TileLayer.Wall)[Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1))] != Tiles.None;
+                int index = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
+                ushort stands = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Wall)[index];
+                shut[j * width + i] = chunk != null && Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
+                wall[j * width + i] = stands != Tiles.None;
+                built[j * width + i] = isBuilt[stands];
+                anyBuilt |= isBuilt[stands];
+            }
+        }
+
+        // The sky, read from the ground alone, Deep tiles past the field each way.
+        const int deep = Daylight.Deep;
+        (skyWidth, skyHeight) = (width + 2 * deep, height + 2 * deep);
+        int m = skyWidth * skyHeight;
+        if (sky.Length < m)
+        {
+            sky = new bool[m];
+            skyWall = new bool[m];
+            grove = new byte[m];
+            depth = new byte[m];
+            outside = new byte[m];
+        }
+        anySky = false;
+        for (int j = 0; j < skyHeight; j++)
+        {
+            Chunk? chunk = null;
+            for (int i = 0; i < skyWidth; i++)
+            {
+                int x = x0 - deep + i, y = y0 - deep + j;
+                if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
+                int index = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
+                ushort ground = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[index];
+                bool open = Tiles.IsSky[ground];
+                sky[j * skyWidth + i] = open;
+                grove[j * skyWidth + i] = (byte)(ground == Tiles.GroveRoom ? 2 : Tiles.IsGroveGround(ground) ? 1 : ground == Tiles.TavernRoom ? 4 : Tiles.IsTavernGround(ground) ? 3 : 0);
+                skyWall[j * skyWidth + i] = chunk == null || chunk.Tiles(TileLayer.Wall)[index] != Tiles.None || Tiles.IsShut[chunk.Tiles(TileLayer.Object)[index]];
+                anySky |= open;
             }
         }
     }
+
+    /// <summary>
+    /// Adds the day (decision 0072) on every open tile of the field whose ground is open to the sky, by its depth under
+    /// the opening, from Daylight.Shade at the rim to Sun from Deep tiles in, with the clouds' drift; and on the open
+    /// ground round it, the rim's day halved for every tile out, to Deep tiles. Depth and distance are in thirds of a tile
+    /// (Straight a step across or down, Corner a step corner to corner), so both are round. With a share, so much of the day is
+    /// left (decision 0122: the waking stone drinks it); and as far as each one's dusk has come, in the Blushgrove and in Amberhollow it is evening (decision 0137).
+    /// </summary>
+    public void AddDaylight(double clock, double left = 1, double dusk = 0, double amberDusk = 0, double gloom = 0)
+    {
+        if (!anySky || left <= 0) return;
+        float k = (float)left;
+        const int deep = Daylight.Deep, most = deep * Straight;
+        // Depth: the least sum of steps to ground not open to the sky, capped at Deep tiles, by a sweep forwards and one
+        // back. A tile past the sky's rectangle is not known and counts for nothing.
+        for (int at = 0; at < skyWidth * skyHeight; at++) depth[at] = sky[at] ? (byte)most : (byte)0;
+        Sweep(depth, outward: false);
+        // Out: the least sum of steps to sky ground over ground that is not a wall, never between two walls that meet at
+        // a corner, capped at Deep tiles.
+        for (int at = 0; at < skyWidth * skyHeight; at++) outside[at] = sky[at] ? (byte)0 : (byte)(most + 1);
+        Sweep(outside, outward: true);
+
+        for (int j = 0; j < Height; j++)
+            for (int i = 0; i < Width; i++)
+            {
+                int at = j * Width + i, s = (j + deep) * skyWidth + i + deep;
+                if (wall[at]) continue;
+                float r, g, b;
+                if (sky[s])
+                {
+                    (r, g, b) = grove[s] switch
+                    {
+                        0 => Daylight.At(depth[s] / (double)Straight, X0 + i, Y0 + j, clock),
+                        < 3 => Daylight.InGrove(depth[s] / (double)Straight, X0 + i, Y0 + j, dusk, grove[s] == 2),
+                        _ => Daylight.InAmber(depth[s] / (double)Straight, X0 + i, Y0 + j, amberDusk, grove[s] == 4),
+                    };
+                    // The tavern's own rooms, when somebody in there has put the lights out.
+                    if (grove[s] == 4 && gloom > 0) (r, g, b) = (r * (float)(1 - 0.92 * gloom), g * (float)(1 - 0.90 * gloom), b * (float)(1 - 0.72 * gloom));
+                    floor[at * 3] += r * k;
+                    floor[at * 3 + 1] += g * k;
+                    floor[at * 3 + 2] += b * k;
+                }
+                else if (outside[s] <= most)
+                {
+                    // Kept apart and laid after the bounce (Finish), so that it is not carried further than Deep tiles.
+                    (r, g, b) = Daylight.At(1, X0 + i, Y0 + j, clock);
+                    float share = OutShare[outside[s]] * k;
+                    (dayOut[at * 3], dayOut[at * 3 + 1], dayOut[at * 3 + 2]) = (r * share, g * share, b * share);
+                }
+            }
+    }
+
+    /// <summary>A step across or down, and one corner to corner, in thirds of a tile: a chamfer near enough to round.</summary>
+    public const int Straight = 3, Corner = 4;
+
+    // The share of the rim's day at a distance out, in thirds: halved every tile (Straight) out.
+    static readonly float[] OutShare = [.. Enumerable.Range(0, Daylight.Deep * Straight + 1).Select(d => (float)Math.Pow(0.5, d / (double)Straight))];
+
+    // A chamfer's two sweeps over the sky's rectangle: each tile that takes a value (inward, sky ground; outward, ground
+    // that is neither sky nor a wall) takes the least of its own and a neighbour's plus a step; outward, a corner step
+    // only where the two tiles beside it are not both walls. The values never exceed what they began at.
+    void Sweep(byte[] d, bool outward)
+    {
+        int w = skyWidth;
+        for (int j = 0; j < skyHeight; j++)
+            for (int i = 0; i < w; i++)
+            {
+                int at = j * w + i;
+                if (!Takes(at, outward)) continue;
+                int v = d[at];
+                if (i > 0) v = Math.Min(v, d[at - 1] + Straight);
+                if (j > 0)
+                {
+                    v = Math.Min(v, d[at - w] + Straight);
+                    if (i > 0 && Between(at - 1, at - w, outward)) v = Math.Min(v, d[at - w - 1] + Corner);
+                    if (i < w - 1 && Between(at + 1, at - w, outward)) v = Math.Min(v, d[at - w + 1] + Corner);
+                }
+                d[at] = (byte)v;
+            }
+        for (int j = skyHeight - 1; j >= 0; j--)
+            for (int i = w - 1; i >= 0; i--)
+            {
+                int at = j * w + i;
+                if (!Takes(at, outward)) continue;
+                int v = d[at];
+                if (i < w - 1) v = Math.Min(v, d[at + 1] + Straight);
+                if (j < skyHeight - 1)
+                {
+                    v = Math.Min(v, d[at + w] + Straight);
+                    if (i < w - 1 && Between(at + 1, at + w, outward)) v = Math.Min(v, d[at + w + 1] + Corner);
+                    if (i > 0 && Between(at - 1, at + w, outward)) v = Math.Min(v, d[at + w - 1] + Corner);
+                }
+                d[at] = (byte)v;
+            }
+    }
+
+    bool Takes(int at, bool outward) => outward ? !sky[at] && !skyWall[at] : sky[at];
+
+    // Whether a step corner to corner may pass between two tiles: inward always, outward unless both are walls.
+    bool Between(int a, int b, bool outward) => !outward || !(skyWall[a] && skyWall[b]);
+
+    /// <summary>
+    /// How deep a tile is under the sky, as the last AddDaylight worked it out, in whole tiles rounded up: 0 for ground not
+    /// open to it, 1 under the rim of an opening, up to Daylight.Deep in the open. 0 outside the field.
+    /// </summary>
+    public int SkyDepth(int x, int y) => anySky && Inside(x, y) ? (depth[(y - Y0 + Daylight.Deep) * skyWidth + x - X0 + Daylight.Deep] + Straight - 1) / Straight : 0;
 
     /// <summary>Adds one source's stamp, in its colour times a strength. Walls take none: they are lit from the floor beside them.</summary>
     public void Add(LightStamp stamp, Rgba colour, double strength)
@@ -113,10 +289,10 @@ public sealed class LightField
                     for (int c = 0; c < 3; c++)
                     {
                         float best = 0;
-                        if (i > 0 && !wall[at - 1]) best = Math.Max(best, scratch[(at - 1) * 3 + c]);
-                        if (i < Width - 1 && !wall[at + 1]) best = Math.Max(best, scratch[(at + 1) * 3 + c]);
-                        if (j > 0 && !wall[at - Width]) best = Math.Max(best, scratch[(at - Width) * 3 + c]);
-                        if (j < Height - 1 && !wall[at + Width]) best = Math.Max(best, scratch[(at + Width) * 3 + c]);
+                        if (i > 0 && Gives(at - 1)) best = Math.Max(best, scratch[(at - 1) * 3 + c]);
+                        if (i < Width - 1 && Gives(at + 1)) best = Math.Max(best, scratch[(at + 1) * 3 + c]);
+                        if (j > 0 && Gives(at - Width)) best = Math.Max(best, scratch[(at - Width) * 3 + c]);
+                        if (j < Height - 1 && Gives(at + Width)) best = Math.Max(best, scratch[(at + Width) * 3 + c]);
                         best *= BounceShare;
                         if (best > floor[at * 3 + c]) floor[at * 3 + c] = best;
                     }
@@ -124,12 +300,65 @@ public sealed class LightField
             }
         }
 
+        // The day round an opening, laid after the bounce so that it goes no further than Deep tiles out.
+        for (int i = 0; i < n; i++)
+            if (dayOut[i] > floor[i]) floor[i] = dayOut[i];
+
         for (int j = 0; j < Height; j++)
             for (int i = 0; i < Width; i++)
                 for (int q = 0; q < 4; q++)
                     Quarter(i, j, (q & 1) * 2 - 1, (q >> 1) * 2 - 1);
+        if (anyBuilt) LightBuilt();
         Compose();
     }
+
+    // The light on the top of a wall that is built (decision 0111). Rock's top is lit on the side its room is and black
+    // beyond; what is built is seen whole: all of its top takes BuiltShare of the brightest open tile beside it, so that a
+    // house lit from within keeps its corners in the dark, and one with no open tile beside it BuiltDeep of the brightest two
+    // tiles off, so that a thick wall is paved and not a hole. Each side keeps its own light where that is the brighter.
+    void LightBuilt()
+    {
+        for (int j = 0; j < Height; j++)
+        {
+            for (int i = 0; i < Width; i++)
+            {
+                if (!built[j * Width + i]) continue;
+                (float r, float g, float b) = Brightest(i, j, 1);
+                float share = BuiltShare;
+                if (r + g + b <= 0)
+                {
+                    (r, g, b) = Brightest(i, j, 2);
+                    share = BuiltDeep;
+                }
+                for (int q = 0; q < 4; q++)
+                {
+                    int to = ((j * 2 + (q >> 1)) * FineWidth + i * 2 + (q & 1)) * 3;
+                    fine[to] = Math.Max(fine[to], r * share);
+                    fine[to + 1] = Math.Max(fine[to + 1], g * share);
+                    fine[to + 2] = Math.Max(fine[to + 2], b * share);
+                }
+            }
+        }
+    }
+
+    // The light of the brightest open tile within so many tiles of a place.
+    (float R, float G, float B) Brightest(int i, int j, int within)
+    {
+        (float R, float G, float B) best = (0, 0, 0);
+        for (int dj = -within; dj <= within; dj++)
+            for (int di = -within; di <= within; di++)
+            {
+                if (!Open(i + di, j + dj)) continue;
+                int at = ((j + dj) * Width + i + di) * 3;
+                if (floor[at] + floor[at + 1] + floor[at + 2] > best.R + best.G + best.B) best = (floor[at], floor[at + 1], floor[at + 2]);
+            }
+        return best;
+    }
+
+    /// <summary>How much of the light beside it the top of a built wall takes all over, and of the light two tiles off where none is beside it.</summary>
+    public const float BuiltShare = 0.72f, BuiltDeep = 0.6f;
+
+    static readonly bool[] isBuilt = [.. Tiles.All.Select(k => k.Built)];
 
     // The light as the screen shows it (docs/decisions/0021-walls-are-blocks.md). Walls stand over the ground:
     // a wall's top is drawn half a tile up the screen, which is one row of the fine grid, and its face covers
@@ -207,7 +436,10 @@ public sealed class LightField
             for (int k = 0; k < 3; k++) fine[to + k] /= count;
     }
 
-    bool Open(int i, int j) => i >= 0 && j >= 0 && i < Width && j < Height && !wall[j * Width + i];
+    bool Open(int i, int j) => i >= 0 && j >= 0 && i < Width && j < Height && Gives(j * Width + i);
+
+    // Whether a tile's light goes to the tiles beside it: a wall has none, and a shut door keeps its own.
+    bool Gives(int at) => !wall[at] && !shut[at];
 
     bool Inside(int x, int y) => x >= X0 && x < X0 + Width && y >= Y0 && y < Y0 + Height;
 

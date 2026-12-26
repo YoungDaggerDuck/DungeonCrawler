@@ -3,9 +3,13 @@
 // the session's keeper (IChunkKeeper.cs). When the player comes near again, Generation asks this to bring a
 // chunk back as it was left before it would make one, so nothing is made twice and nothing done is undone.
 //
+// A roaming creature, one the spawn director brought, is let go with its chunk rather than kept (decision 0063).
+// A chunk's timers go with it, and what came due while it was away is done as it comes back (Growth, decision 0065).
+//
 // Distances are counted in chunks, the most of across and down, as Generation counts them. A chunk is made
-// within Generation.Around (3) of the player's, stepped within Active (4) and put away beyond Loaded (5): the
-// gap between coming and going is two chunks, so walking to and fro over one edge puts nothing away.
+// within Generation.Around (4) of the player's, stepped within Active (5) and put away beyond Loaded (6): the
+// gap between coming and going is two chunks, so walking to and fro over one edge puts nothing away. What that is in
+// tiles, and how far past every window it lies, is in Rings.cs.
 
 using Engine;
 using Game.Worlds;
@@ -14,8 +18,8 @@ namespace Game.Sim;
 
 public sealed class Keeping
 {
-    /// <summary>Creatures and drops in chunks this near the player's are stepped (the guide's starting value).</summary>
-    public const int Active = 4;
+    /// <summary>Creatures and drops in chunks this near the player's are stepped (a chunk more than the guide's starting value: decision 0151).</summary>
+    public const int Active = Generation.Around + 1;
 
     /// <summary>Chunks this near the player's stay in the world; those farther are put away.</summary>
     public const int Loaded = Active + 1;
@@ -68,10 +72,13 @@ public sealed class Keeping
         far.Clear();
     }
 
-    // A chunk leaves the world, and what stands in it goes with it.
+    // A chunk leaves the world, and what stands in it goes with it; a roaming creature is let go instead (decision 0063),
+    // so that what is kept is what was made there and what the player left.
     void Away(Chunk chunk)
     {
         List<Mob> mobs = s.Mobs.TakeIn(chunk.Cx, chunk.Cy);
+        int roaming = mobs.RemoveAll(static mob => mob.Roaming);
+        if (roaming > 0) s.Spawning.LetGoWithChunk(roaming);
         List<Drop> drops = s.Drops.TakeIn(chunk.Cx, chunk.Cy);
         s.World.RemoveChunk(chunk.Cx, chunk.Cy);
         Keeper.PutAway(new KeptChunk(chunk, mobs, drops));
@@ -80,7 +87,9 @@ public sealed class Keeping
 
     /// <summary>
     /// Brings the chunk kept for a place back into the world, with what stood in it, if one is kept, and says
-    /// what became of it (Brought). Its tiles are as they were left and raise no event but the chunk's coming.
+    /// what became of it (Brought). Its tiles are as they were left and raise no event but the chunk's coming; then
+    /// what time did to it while it was away is done (Growth.CatchUp), before anything else in the tick acts in it.
+    /// This is the one way a chunk comes back: walking, a jump, waking after dying, and opening.
     /// </summary>
     public Brought BringBack(int cx, int cy)
     {
@@ -89,6 +98,7 @@ public sealed class Keeping
         s.World.AddChunk(kept.Chunk);
         foreach (Mob mob in kept.Mobs) s.Mobs.Resume(mob);
         foreach (Drop drop in kept.Drops) s.Drops.Resume(drop);
+        s.Growth.CatchUp(kept.Chunk);
         BroughtBack++;
         return Brought.Back;
     }

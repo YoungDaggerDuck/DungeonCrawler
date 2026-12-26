@@ -23,6 +23,9 @@ public sealed record CreatureKind
     public string Counted(int count) =>
         $"{count} {(count == 1 ? Title : Plural.Length > 0 ? Plural : Title + "s").ToLowerInvariant()}";
 
+    /// <summary>The family of its body, which its sounds go by (BodySounds): "beast" unless it is said.</summary>
+    public string Family { get; init; } = "beast";
+
     public double Health { get; init; } = 30;
 
     /// <summary>Taken from the harm of what hits it, at three quarters each, never below a quarter of the harm.</summary>
@@ -41,9 +44,62 @@ public sealed record CreatureKind
     public string Blow { get; init; } = "";
     public double StrikesWithin { get; init; } = 1.5;
 
+    /// <summary>
+    /// The shot it looses instead of a blow, by name, and how near its target must be: in tiles. It winds up, looses it and,
+    /// while the shot is out, is blind (decision 0114): the bone slime's skull. "" for none.
+    /// </summary>
+    public string Shoots { get; init; } = "";
+    public double ShootsWithin { get; init; } = 6;
+
+    /// <summary>How it goes if it goes by hops (decision 0114); null for one that walks.</summary>
+    public HopKind? Hops { get; init; }
+
+    /// <summary>True if it leaves the ground burning where it comes down from a hop (decision 0114).</summary>
+    public bool Burns { get; init; }
+
+    /// <summary>
+    /// True if, with nothing to go for, it lies still and is taken for something harmless (decision 0114): the puddle slime.
+    /// What it notices is then only what comes near.
+    /// </summary>
+    public bool Hides { get; init; }
+
+    /// <summary>The creature it comes apart into when it is killed, by name, and how many (decision 0114). "" for none.</summary>
+    public string Splits { get; init; } = "";
+    public int SplitsInto { get; init; } = 2;
+
+    /// <summary>The creature it sheds two of as each quarter of its health is gone, by name (decision 0158): the queen of the petal slimes. "" for none.</summary>
+    public string Sheds { get; init; } = "";
+
     /// <summary>The seconds it waits after a blow before the next: somewhere from the first to the second.</summary>
     public double RestsFrom { get; init; } = 1;
     public double RestsTo { get; init; } = 3;
+
+    /// <summary>
+    /// A critter (decision 0074): harmless. It never notices, chases or strikes, and nothing strikes it: its side is
+    /// hostile to none. It only wanders, keeping to its grounds.
+    /// </summary>
+    public bool Critter { get; init; }
+
+    /// <summary>True if it flies: its body crosses edges and low things (Body.Crosses), still water and fences.</summary>
+    public bool Flies { get; init; }
+
+    /// <summary>The grounds it keeps to, by name: wandering, it turns back where the ground ahead is none of them. None for anywhere.</summary>
+    public string[] Keeps { get; init; } = [];
+
+    /// <summary>
+    /// For a critter that is shy (decision 0083): how near the player may come, in tiles, before it takes flight; 0 for
+    /// one that never does. It then goes straight away from them for FleeFor seconds at FleeSpeed art pixels a second,
+    /// which is over a player's walk.
+    /// </summary>
+    public double Shy { get; init; }
+    public double FleeFor { get; init; } = 1.2;
+    public double FleeSpeed { get; init; } = 96;
+
+    /// <summary>The chance that a wander is a walk and not a stand: 0.5 if not said, as every creature's was.</summary>
+    public double Restless { get; init; } = 0.5;
+
+    /// <summary>The sound it makes of itself now and then, heard by the client's soundscape; "" for none.</summary>
+    public string Call { get; init; } = "";
 
     /// <summary>The item it leaves when it dies, by name, and how many at most. "" for nothing.</summary>
     public string Drops { get; init; } = "";

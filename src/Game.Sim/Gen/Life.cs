@@ -1,14 +1,11 @@
-// What lives in a chunk when it is first made (decisions 0045, 0049 and 0052): first the plan's creatures whose tiles
-// are in it, in the plan's own order; then what the structures in it are built to hold, the native creature of each
-// one's biome at each of its places for a creature ('C'), structure by structure as the plan lists them; then what
-// its biomes' life rules put on the rest of its open ground, tile by tile in reading order, the first rule of a
-// tile's biome whose roll passes winning. A roll is an integer hash of the
-// place with the rule's salt, so the same chunk made twice gets the same creatures. Generation puts them in as
-// it makes the chunk; a chunk brought back is never made, so nothing is put in it twice.
+// What a chunk is built to hold, put in it when it is first made (decisions 0045, 0052 and 0062): first the plan's
+// creatures whose tiles are in it, in the plan's own order (the chambers'); then what the structures in it are built to
+// hold, the native creature of each one's biome at each of its places for a creature ('C'), structure by structure as
+// the plan lists them. These are guardians: they never roam, and stay with their chunk. Generation puts them in as it
+// makes the chunk; a chunk brought back is never made, so nothing is put in it twice.
 //
-// The biomes' life rules are interim (decision 0049): milestone 14's spawn director takes over ordinary creatures,
-// at random by biome and by what is round a place, and this keeps only what a place is built to hold. They are
-// not to be extended before then.
+// Ordinary creatures are no longer generation's: they come of themselves as the game is played, by the spawn table
+// (Game.Sim's Spawning, decision 0062), which closes decision 0049's interim life rules.
 
 using Engine;
 using Game.Content;
@@ -38,19 +35,6 @@ public static class Life
                 int i = Chunk.Index(x - chunk.TileX, y - chunk.TileY);
                 if (ground[i] == 0 || wall[i] != 0 || obj[i] != 0 || !held.Add(i)) continue;
                 here.Add(new Spawn(native, x, y));
-            }
-        }
-
-        for (int i = 0; i < Chunk.Area; i++)
-        {
-            // Open ground with nothing on it, and no creature put there already: where a creature can stand.
-            if (ground[i] == 0 || wall[i] != 0 || obj[i] != 0 || held.Contains(i)) continue;
-            int x = chunk.TileX + i % Chunk.Size, y = chunk.TileY + i / Chunk.Size;
-            foreach (Living rule in plan.Rules.Biomes[plan.Map.At(x, y).Biome].Life)
-            {
-                if (Hash.Below(x, y, plan.Seed ^ rule.Salt, rule.OneIn) != 0) continue;
-                here.Add(new Spawn(rule.Creature, x, y));
-                break;
             }
         }
         return here;

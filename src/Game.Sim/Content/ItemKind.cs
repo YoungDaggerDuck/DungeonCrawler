@@ -41,9 +41,78 @@ public sealed record ItemKind
     /// <summary>The shot it looses, by name (Shots.cs). "" if it looses none.</summary>
     public string Shoots { get; init; } = "";
 
+    /// <summary>How much Glow one use of it takes (GlowStore, decision 0124). 0 for what takes none.</summary>
+    public double Glow { get; init; }
+
     /// <summary>Where it is worn: the one kind of gear slot it fits. None for what is only carried.</summary>
     public Wear Wear { get; init; }
 
     /// <summary>Worn, how much it takes off what hits the player (engine guide §8.5: base − 0.75 × armour, never under a quarter).</summary>
     public int Armour { get; init; }
+
+    /// <summary>Worn, how much further the light its wearer carries reaches, in tiles (LightKind.Carried).</summary>
+    public double Light { get; init; }
+
+    /// <summary>Worn, how much sooner Glow fills (1: twice as fast), how much faster its wearer walks (0.1: a tenth), and from how many tiles off what lies on the ground comes to them (decision 0138).</summary>
+    public double GlowSooner { get; init; }
+    public double WalksFaster { get; init; }
+    public double Draws { get; init; }
+
+    /// <summary>Worn, whoever goes one way twice, quickly, goes it as ravens (decision 0149; Player.Ravens.cs).</summary>
+    public bool Ravens { get; init; }
+
+    /// <summary>Worn, one time in so many what would fell whoever wears it leaves them a heart (decision 0150; Fighting.Land); 0 for never.</summary>
+    public int Spares { get; init; }
+
+    /// <summary>The set it is a piece of, by name (WornSets.cs). "" for none.</summary>
+    public string Set { get; init; } = "";
+
+    /// <summary>For what is drunk: how much health a use of it gives back. 0 for all else.</summary>
+    public double Drinks { get; init; }
+
+    /// <summary>For what gives hearts for good, taken in as it is given: how many. 0 for all else.</summary>
+    public int Hearts { get; init; }
+
+    /// <summary>For what is eaten: for how many seconds after a heart comes back now and then, and for how many its eater walks a third faster (decision 0146).</summary>
+    public double Feeds { get; init; }
+    public double Hurries { get; init; }
+
+    /// <summary>For a good meal: what it does for whoever has eaten it, and for how many seconds (decision 0157).</summary>
+    public MealKind Meal { get; init; }
+    public double MealFor { get; init; }
+
+    /// <summary>For what is to be held over a fire: the item it is then, by name. "" for all else.</summary>
+    public string Grills { get; init; } = "";
+
+    /// <summary>For a fishing rod: how far it throws, in tiles; how much more than a plain line its line holds, as a share; and how much sooner something bites (decision 0157). 0 for all else.</summary>
+    public double Rod { get; init; }
+    public double RodHolds { get; init; }
+    public double RodSooner { get; init; }
+
+    /// <summary>Worn, how much more a fishing line holds, as a share.</summary>
+    public double HoldsLine { get; init; }
+
+    /// <summary>For what plays when it is used: the sound of it, by name (Cues). "" for all else.</summary>
+    public string Plays { get; init; } = "";
+
+    /// <summary>In hand (a rod) or worn: how much oftener a rare fish bites, as a share (Angling.Luck).</summary>
+    public double FishLuck { get; init; }
+
+    /// <summary>For what is tied on to the player's line for good, and goes with the book (decision 0159).</summary>
+    public Tackle Tackle { get; init; }
+
+    /// <summary>For what goes with the player's map as it is given, and never into the bag: the green book, and each flower that is pressed in it (decision 0158).</summary>
+    public bool Booked { get; init; }
+
+    /// <summary>Worn, how much health it gives back now and then once nothing has struck its wearer for a while (Player.SoreFor); 0 for none.</summary>
+    public double Mends { get; init; }
+
+    /// <summary>What whoever trades gives for ten of them, in coins (decision 0146); 0 for what nobody buys.</summary>
+    public int Worth { get; init; }
+
+    /// <summary>What it is good for, in a few words, for whoever is given it. "" where its title says it.</summary>
+    public string Says { get; init; } = "";
+
+    /// <summary>For an offering: the object it is laid on, by the tile's name (decision 0122). "" for all else.</summary>
+    public string Offered { get; init; } = "";
 }

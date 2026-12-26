@@ -22,22 +22,23 @@ public static class FirstLoopTests
         "eeeeeeeeeeee");
 
     [Test]
-    public static void AWoodenPickCutsRootsForTwoWood()
+    public static void AWoodenPickCutsRootsForWood()
     {
         var play = new Play(Cave).Give(Items.WoodPick).Hold(Items.WoodPick);
         Check.That(Tiles.Of(Tiles.Roots).Flat && !Tiles.Of(Tiles.Roots).Blocks, "Roots lie flat and block nothing.");
         play.Stand(2.5, 1.5).PointAt(3, 1).Use().Step(GameSession.Tick);
-        Check.Equal(Tiles.None, play.World.GetTile(TileLayer.Object, 3, 1), "One strike of a wooden pick cuts the roots.");
+        Check.Equal(Tiles.RootStump, play.World.GetTile(TileLayer.Object, 3, 1), "One strike of a wooden pick cuts the roots, and leaves their stump (decision 0066).");
         Drop wood = play.Session.Drops.All.Single();
-        Check.Equal((Items.Wood, 2), (wood.Item, wood.Count), "They leave two wood.");
+        int cut = wood.Count;
+        Check.That(wood.Item == Items.Wood && cut is 2 or 3, $"They leave two or three wood: {cut}.");
         play.Use(held: false);
-        Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Wood) == 2, 3), "Which are taken up.");
+        Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Wood) == cut, 3), "Which are taken up.");
 
         // Bare hands do it too, at twenty strikes.
         var bare = new Play(Cave).HoldNothing().Stand(2.5, 1.5).PointAt(3, 1).Use();
         int strikes = 0;
-        bare.Session.Sounded += sound => { if (sound.Name is "dig-wood" or "break-wood") strikes++; };
-        Check.That(bare.StepUntil(() => bare.World.GetTile(TileLayer.Object, 3, 1) == Tiles.None, 20), "Bare hands cut roots in the end.");
+        bare.Session.Sounds.Heard += sound => { if (sound.Name is "dig.wood" or "break.wood") strikes++; };
+        Check.That(bare.StepUntil(() => bare.World.GetTile(TileLayer.Object, 3, 1) == Tiles.RootStump, 20), "Bare hands cut roots in the end.");
         Check.Equal(20, strikes, "At a strike of 2 against their health of 40.");
     }
 
@@ -47,7 +48,7 @@ public static class FirstLoopTests
         var play = new Play(Cave).HoldNothing();
         Check.That(Tiles.Of(Tiles.LooseStones).Flat && !Tiles.Of(Tiles.LooseStones).Blocks, "Loose stones lie flat and block nothing.");
         play.Stand(7.5, 1.5).PointAt(8, 1).Use().Step(GameSession.Tick);
-        Check.Equal(Tiles.None, play.World.GetTile(TileLayer.Object, 8, 1), "One strike of bare hands takes up loose stones.");
+        Check.Equal(Tiles.StoneChips, play.World.GetTile(TileLayer.Object, 8, 1), "One strike of bare hands takes up loose stones, and leaves chips (decision 0066).");
         Check.Equal((Items.Stone, 1), (play.Session.Drops.All.Single().Item, play.Session.Drops.All.Single().Count), "They leave one stone.");
         play.Use(held: false);
         Check.That(play.StepUntil(() => play.Player.Bag.CountOf(Items.Stone) == 1, 3), "Which is taken up.");
@@ -66,7 +67,7 @@ public static class FirstLoopTests
 
         var play = new Play(Cave).Give(Items.StonePick).Hold(Items.StonePick).Stand(8.5, 1.5).PointAt(9, 2).Use();
         int hurt = 0, broke = 0;
-        play.Session.Sounded += sound => { if (sound.Name == "dig-stone") hurt++; else if (sound.Name == "break-stone") broke++; };
+        play.Session.Sounds.Heard += sound => { if (sound.Name == "dig.stone") hurt++; else if (sound.Name == "break.stone") broke++; };
         Check.That(play.StepUntil(() => !play.World.IsWall(9, 2), 5), "A stone pick breaks stone.");
         Check.Equal((7, 1), (hurt, broke), "In eight strikes: seven that hurt it, and one that breaks it (140 less the threshold of 81, against 445).");
         Check.Equal(Items.Stone, play.Session.Drops.All.Single().Item, "And the stone is left.");
@@ -74,7 +75,7 @@ public static class FirstLoopTests
         // Earth takes two strikes of it.
         var earth = new Play(Cave).Give(Items.StonePick).Hold(Items.StonePick).Stand(1.5, 2.5).PointAt(0, 2).Use();
         int earthStrikes = 0;
-        earth.Session.Sounded += sound => { if (sound.Name is "dig-earth" or "break-earth") earthStrikes++; };
+        earth.Session.Sounds.Heard += sound => { if (sound.Name is "dig.earth" or "break.earth") earthStrikes++; };
         Check.That(earth.StepUntil(() => !earth.World.IsWall(0, 2), 3) && earthStrikes == 2, $"A stone pick breaks earth in two strikes ({earthStrikes}).");
 
         // Rimstone is harder than it can strike.

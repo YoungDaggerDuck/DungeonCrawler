@@ -19,10 +19,14 @@ public sealed class Mobs(GameSession s)
     /// <summary>The number the next creature will have. A save carries it.</summary>
     public int NextId { get; internal set; } = 1;
 
-    /// <summary>Puts a creature of a kind into the world at a place given in art pixels.</summary>
-    public Mob Spawn(ushort kindId, double x, double y)
+    /// <summary>
+    /// Puts a creature of a kind into the world at a place given in art pixels: one that roams (the spawn director's,
+    /// let go far away), or one that stays with its chunk (generation's guardians, the console's).
+    /// </summary>
+    public Mob Spawn(ushort kindId, double x, double y, bool roaming = false)
     {
         Mob mob = Make(NextId++, Creatures.Of(kindId), x, y);
+        mob.Roaming = roaming;
         mob.BeginTick(0);
         all.Add(mob);
         return mob;
@@ -34,11 +38,15 @@ public sealed class Mobs(GameSession s)
         double half = kind.Radius * World.TS - 1;
         return new Mob
         {
-            Id = id, Kind = kind, Side = Side.Wild, Health = kind.Health, MaxHealth = kind.Health, Armour = kind.Armour,
+            Id = id, Kind = kind, Side = kind.Critter ? Side.Critter : Side.Wild, Health = kind.Health, MaxHealth = kind.Health, Armour = kind.Armour,
             HurtRadius = kind.Radius * World.TS,
-            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half },
+            // A creature that flies crosses what stops only feet: still water and pits, fences (decision 0074).
+            Body = new Body { X = x, Y = y, HalfW = half, HalfH = half, Crosses = kind.Flies ? Layers.Edge | Layers.Low : Layers.None },
         };
     }
+
+    /// <summary>Takes a creature out of the world, leaving nothing: no drop, no sound. Gives back whether it was in it.</summary>
+    public bool LetGo(Mob mob) => all.Remove(mob);
 
     /// <summary>Puts a creature that was kept back into the world, last in the order they are stepped in.</summary>
     internal void Resume(Mob mob) => all.Add(mob);
@@ -64,29 +72,45 @@ public sealed class Mobs(GameSession s)
             Mob mob = all[i];
             if (!s.Keeping.IsActive(mob.Body.X, mob.Body.Y)) continue;
             mob.BeginTick(dt);
+            if (mob.Kind.Shoots.Length > 0) mob.Blind = s.Flight.IsOut(mob);
             MobState next = mob.State switch
             {
                 MobState.Idle => Idle.Step(mob, mob.Kind, s, dt),
                 MobState.Chase => Chase.Step(mob, mob.Kind, s, dt),
                 MobState.Attack => Attack.Step(mob, mob.Kind, s, dt),
                 MobState.Stagger => Stagger.Step(mob, mob.Kind, s, dt),
+                MobState.Hold => Hold.Step(mob, mob.Kind, s, dt),
                 _ => Die.Step(mob, mob.Kind, s, dt),
             };
             // Something a state did may have changed the state already: a blow can come back as a hit.
             if (next != mob.State && mob.Alive) mob.Enter(next);
             else mob.StateTime += dt;
 
+            if (mob.Held > 0)
+            {
+                // Held fast: whatever its state asks for, it goes nowhere, and a hop it was in is over.
+                mob.Hop = (-1, 0, 0);
+                (mob.PushX, mob.PushY, mob.Body.VX, mob.Body.VY) = (0, 0, 0, 0);
+            }
+            else if (mob.Kind.Hops is { } hops) Hopping.Step(mob, hops, s, dt);
             mob.Body.Step(s.World, mob.PushX, mob.PushY, Body.Drag, dt);
             if (mob.State == MobState.Dying && mob.StateTime >= Die.Lasts) all.RemoveAt(i);
         }
     }
 
-    /// <summary>True if a creature can see the player: alive, within the distance it notices at, with nothing solid between.</summary>
+    /// <summary>The creature that has the player inside it, by its number, or nothing if it no longer has.</summary>
+    public Mob? Holding(int id)
+    {
+        foreach (Mob mob in all)
+            if (mob.Id == id) return mob.State == MobState.Hold && mob.Alive ? mob : null;
+        return null;
+    }
+
+    /// <summary>True if a creature can see the player, or whoever walks with them (decision 0148): alive, within the distance it notices at, with nothing solid between.</summary>
     public static bool Sees(Mob mob, GameSession s)
     {
-        Player player = s.Player;
-        if (!player.Alive) return false;
-        double dx = player.Body.X - mob.Body.X, dy = player.Body.Y - mob.Body.Y, far = mob.Kind.Notices * World.TS;
-        return dx * dx + dy * dy <= far * far && Collision.Clear(s.World, mob.Body.X, mob.Body.Y, player.Body.X, player.Body.Y);
+        if (!s.Player.Alive) return false;
+        s.Company.QuarryOf(mob, out bool sees);
+        return sees;
     }
 }

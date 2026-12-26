@@ -27,6 +27,18 @@ public static class Pixels
                        $"{Show(expected.GetPacked(firstX, firstY))}, but it was {Show(actual.GetPacked(firstX, firstY))}.");
     }
 
+    /// <summary>True if both pictures have the same size and exactly the same pixels.</summary>
+    public static bool Equal(PixelCanvas a, PixelCanvas b) =>
+        a.Width == b.Width && a.Height == b.Height && a.Pixels.SequenceEqual(b.Pixels);
+
+    /// <summary>A hash of a picture's pixels, to tell pictures apart in a set.</summary>
+    public static ulong Hash(PixelCanvas picture)
+    {
+        ulong h = 14695981039346656037UL;
+        foreach (uint p in picture.Pixels) h = (h ^ p) * 1099511628211UL;
+        return h;
+    }
+
     /// <summary>The largest difference in any channel of any pixel, for pictures that need only be close.</summary>
     public static int LargestDifference(PixelCanvas a, PixelCanvas b)
     {
@@ -47,6 +59,16 @@ public static class Pixels
         big.Blend = BlendMode.Copy;
         big.DrawImage(picture, 0, 0, big.Width, big.Height);
         return big;
+    }
+
+    /// <summary>A picture made smaller by a whole number, a pixel of every so many taken, for a sheet of large windows.</summary>
+    public static PixelCanvas Shrunk(PixelCanvas picture, int times)
+    {
+        var small = new PixelCanvas(picture.Width / times, picture.Height / times);
+        for (int y = 0; y < small.Height; y++)
+            for (int x = 0; x < small.Width; x++)
+                small.SetPixel(x, y, picture.GetPixel(x * times, y * times));
+        return small;
     }
 
     /// <summary>Pictures laid side by side on a dark ground with a gap between, for a sheet to look at.</summary>

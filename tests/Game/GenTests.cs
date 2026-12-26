@@ -64,26 +64,26 @@ public static class GenTests
     // without one means generation changed by accident. CI checks them on Linux and on Windows.
     static readonly (int Seed, ulong Hash)[] Golden =
     [
-        (0, 0xD0A4988DF4051B59UL), (-1, 0xB07D066641D25CB2UL), (1, 0x4C42FC859FEC7DA1UL), (2, 0xA954ABFAD1655D71UL),
-        (3, 0x22E688EC3F9E873AUL), (7, 0x36B26DB2AED81481UL), (42, 0x2B39FF0564FC6432UL), (123, 0x9F6F827A86AB7960UL),
-        (2026, 0x417B19FC68573311UL), (31337, 0x1DABF7701115C6FFUL), (65536, 0xDA2E8D3672E82B8DUL), (int.MaxValue, 0x74E8DD7471E34F95UL),
+        (0, 0xF4A29A53EFB32C31UL), (-1, 0xDE78907A2173DB75UL), (1, 0x3E975A849AD707C9UL), (2, 0x9BC9BB0EA3AE5019UL),
+        (3, 0x6F69A58239BBA56AUL), (7, 0x8296992540790A57UL), (42, 0x196742BCDFDBF4CBUL), (123, 0x2879BE359201CFB0UL),
+        (2026, 0x5BB000B03A2E006CUL), (31337, 0x86537DE81998E464UL), (65536, 0x463460B4A5326552UL), (int.MaxValue, 0x92D213AE0E29D2E8UL),
     ];
 
     /// <summary>The version of generation the golden worlds were pinned at.</summary>
-    const int PinnedAt = 29;
+    const int PinnedAt = 162;
 
     // How to pin them again: said by every test that holds generation to the golden worlds.
     const string HowToPin = "If generation was changed on purpose, raise Plan.GenVersion to the next number of the milestone's range " +
-        "(milestone 12: 4 to 19; milestone 13: from 20; decision 0050), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
+        "(milestone 12: 4 to 19; milestone 13: 20 to 39; milestone 14: 40 to 59; milestone 16: 60 to 79; milestone 17: 80 to 99; milestone 18: 100 to 119; milestone 19: 120 to 139; milestone 20: 140 to 159; milestone 21: 160 to 179; decisions 0050, 0062, 0070, 0080, 0088 to 0091, 0120, 0125, 0140), paste the hashes printed here into GenTests.Golden, and copy build/golden over tests/Golden.";
 
     // Two of them are kept in full (tests/Golden), a letter to a tile, so that a difference can be shown
     // tile by tile and read in a diff.
     static readonly int[] KeptInFull = [1, 42];
 
     /// <summary>
-    /// A seed's golden hash: every layer of its golden area and its border window, and what lives in each of their
-    /// chunks as it is first made (Life.In, decision 0049: generation too, so a change to a life rule moves it; the
-    /// review of milestone 12, S3).
+    /// A seed's golden hash: every layer of its golden area and its border window, and what generation puts living in
+    /// each of their chunks as it is first made (Life.In: the chambers' creatures and the structures' guardians, decision
+    /// 0062; generation too, so a change to what it puts there moves it; the review of milestone 12, S3).
     /// </summary>
     static ulong GoldenHash(int seed)
     {
@@ -149,6 +149,86 @@ public static class GenTests
         (Tiles.Ash, Tiles.None, Tiles.LooseStones) => 'A',
         (Tiles.Ash, Tiles.None, Tiles.Torch) => 'X',
         (Tiles.StoneGround, Tiles.None, Tiles.Glowcap) => 'Y',
+        // Natural places (decision 0070).
+        (Tiles.Silt, Tiles.None, Tiles.None) => '_',
+        (Tiles.Silt, Tiles.None, Tiles.Reeds) => 'i',
+        (Tiles.StillWater, Tiles.None, Tiles.None) => '~',
+        (Tiles.StillWater, Tiles.None, Tiles.PaleLily) => 'l',
+        (Tiles.Grass, Tiles.None, Tiles.None) => '"',
+        (Tiles.SkyGrass, Tiles.None, Tiles.None) => '^',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Flowers) => 'v',
+        (Tiles.SkyGrass, Tiles.None, Tiles.BlossomTree) => 'y',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Greatfern) => 'x',
+        (Tiles.SkyPetalfall, Tiles.None, Tiles.None) => '\'',
+        (Tiles.SkyPetalfall, Tiles.None, Tiles.BlossomTree) => 'Z',
+        (Tiles.SkySilt, Tiles.None, Tiles.None) => '-',
+        (Tiles.SkySilt, Tiles.None, Tiles.Reeds) => 'I',
+        (Tiles.SpringWater, Tiles.None, Tiles.None) => '=',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LeafTree) => 'u',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Boulder) => 'z',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Bush) => 'c',
+        (Tiles.SkyGrass, Tiles.None, Tiles.TallGrass) => 'w',
+        (Tiles.SkySilt, Tiles.None, Tiles.Fanleaf) => 'U',
+        // What grows low, drawn again (decision 0127).
+        (Tiles.SkySilt, Tiles.None, Tiles.Agave) => '<',
+        (Tiles.SkySilt, Tiles.None, Tiles.DwarfPalm) => '[',
+        (Tiles.SkySilt, Tiles.None, Tiles.DryGrass) => ']',
+        (Tiles.Loam, Tiles.None, Tiles.Fern) => 'm',
+        // The Starwell's water, and what sleeps on its bottom, and what lies and grows on its shore (decision 0125).
+        (Tiles.StarWater, Tiles.None, Tiles.None) => '@',
+        (Tiles.SleepingStar, Tiles.None, Tiles.None) => '+',
+        (Tiles.StarHeart, Tiles.None, Tiles.None) => 'C',
+        (Tiles.StoneGround, Tiles.None, Tiles.Boulder) => ',',
+        (Tiles.StoneGround, Tiles.None, Tiles.Fern) => '/',
+        (Tiles.StoneGround, Tiles.None, Tiles.Pebbles) => 'a',
+        // The skywell's palms stand on its sand (decision 0104).
+        (Tiles.SkySilt, Tiles.None, Tiles.Greatfern) => 'W',
+        // The meadow's trees (decisions 0078 and 0080).
+        (Tiles.SkyGrass, Tiles.None, Tiles.Birch) => 'B',
+        (Tiles.SkyGrass, Tiles.None, Tiles.GoldenBirch) => 'D',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Spruce) => 'N',
+        (Tiles.SkyGrass, Tiles.None, Tiles.YoungSpruce) => 'n',
+        (Tiles.SkyGrass, Tiles.None, Tiles.YoungTree) => 'p',
+        // What lies and grows in the grass (decisions 0084, 0086 and 0087).
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogWest) => '1',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogMiddle) => '2',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogEast) => '3',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogShortEast) => '4',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LogShortWest) => '5',
+        (Tiles.SkyGrass, Tiles.None, Tiles.TreeStump) => '$',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Fern) => '*',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Mushrooms) => 'M',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Pebbles) => 's',
+        (Tiles.SkyGrass, Tiles.None, Tiles.LeafClump) => 'K',
+        (Tiles.SkyGrass, Tiles.None, Tiles.BlueSpikes) => 'V',
+        (Tiles.SkyGrass, Tiles.None, Tiles.WhiteFlowers) => '6',
+        (Tiles.SkyGrass, Tiles.None, Tiles.PinkFlowers) => '7',
+        (Tiles.SkyGrass, Tiles.None, Tiles.VioletFlowers) => '8',
+        (Tiles.SkyGrass, Tiles.None, Tiles.MagentaFlowers) => '9',
+        (Tiles.SkyGrass, Tiles.None, Tiles.PeachFlowers) => '0',
+        (Tiles.Grass, Tiles.None, Tiles.Bush) => '{',
+        // The meadow's pool (decision 0081).
+        (Tiles.PoolWater, Tiles.None, Tiles.None) => '&',
+        (Tiles.PoolWater, Tiles.None, Tiles.LilyPads) => '}',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Reeds) => '|',
+        (Tiles.Grass, Tiles.None, Tiles.AmberCaps) => '>',
+        (Tiles.Grass, Tiles.None, Tiles.Fern) => '(',
+        (Tiles.Grass, Tiles.None, Tiles.LeafClump) => ')',
+        (Tiles.Grass, Tiles.None, Tiles.Flowers) => '!',
+        // The meadow's tall grasses (decision 0093).
+        (Tiles.SkyGrass, Tiles.None, Tiles.SeedGrass) => 'G',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Pampas) => 'P',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Foxtails) => 'L',
+        (Tiles.SkyGrass, Tiles.None, Tiles.Sedge) => 'S',
+        // The wonders' grounds and what stands on them (milestone 20), once the plain letters had run out: a Greek letter for a ground, and for a thing, on whatever ground, one of the Cyrillic by its number.
+        (Tiles.SkyDarkGrass, Tiles.None, Tiles.None) => 'α',
+        (Tiles.ForestPath, Tiles.None, Tiles.None) => 'β',
+        (Tiles.BrookWater, Tiles.None, Tiles.None) => 'γ',
+        (Tiles.SteppingStone, Tiles.None, Tiles.None) => 'δ',
+        (Tiles.BeachSand, Tiles.None, Tiles.None) => 'ε',
+        (Tiles.SeaWater, Tiles.None, Tiles.None) => 'ζ',
+        (Tiles.Landing, Tiles.None, _) => 'η',
+        (Tiles.SkyGrass or Tiles.SkyDarkGrass or Tiles.BeachSand or Tiles.SeaWater or Tiles.SkySilt, Tiles.None, not Tiles.None) => (char)('\u0400' + obj),
         _ => '?',
     };
 
@@ -565,7 +645,7 @@ public static class GenTests
     // Content's files of the world's tables, which generation reads.
     static readonly string[] TableFiles =
     [
-        "BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "LifeRule.cs",
+        "BiomeKind.cs", "Biomes.cs", "Zone.cs", "WorldShape.cs", "WorldTables.cs", "NoiseRule.cs", "LooseRule.cs", "LooseWhere.cs", "FeltRule.cs", "FeltOver.cs",
         "StructureKind.cs", "Structures.cs", "StructureForm.cs", "StructureSite.cs", "StructureLetter.cs", "StructurePiece.cs",
         "GrownRule.cs", "HollowRule.cs", "KeyPlace.cs",
     ];
@@ -658,7 +738,12 @@ public static class GenTests
         [
             ("a wall that is no tile", WorldTables.Game with { Biomes = [hollows with { Wall = "cheese-wall" }, .. Biomes.All.Skip(1)] }),
             ("a ground as a wall", WorldTables.Game with { Biomes = [hollows with { Wall = "earth-ground" }, .. Biomes.All.Skip(1)] }),
-            ("a creature that is not", WorldTables.Game with { Biomes = [hollows with { Life = [new() { Creature = "dragon", OneIn = 9 }] }, .. Biomes.All.Skip(1)] }),
+            ("a native creature that is not", WorldTables.Game with { Biomes = [hollows with { Native = "dragon" }, .. Biomes.All.Skip(1)] }),
+            ("a felt tile that is not", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [("cheese", 1)], AtLeast = 9 } }, .. Biomes.All.Skip(1)] }),
+            ("a felt tile weighed at none", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [("earth-wall", 0)], AtLeast = 9 } }, .. Biomes.All.Skip(1)] }),
+            ("a felt tile named twice", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [("loam", 1), ("loam", 2)], AtLeast = 9 } }, .. Biomes.All.Skip(1)] }),
+            ("a felt line of no tiles", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [], AtLeast = 9 } }, .. Biomes.All.Skip(1)] }),
+            ("a felt line felt at nothing", WorldTables.Game with { Biomes = [hollows with { Felt = new() { Counts = [("loam", 1)], AtLeast = 0 } }, .. Biomes.All.Skip(1)] }),
             ("a zone the shape has not", WorldTables.Game with { Biomes = [.. Biomes.All, hollows with { Name = "lost", Zone = "nowhere" }] }),
             ("a zone with no biome", WorldTables.Game with { Zones = [.. WorldShape.Zones.Take(1), new Zone { Name = "empty", Outer = 200 }, .. WorldShape.Zones.Skip(1)] }),
             ("a first area of another size", WorldTables.Game with { Zones = [WorldShape.Zones[0] with { Outer = 80 }, .. WorldShape.Zones.Skip(1)] }),

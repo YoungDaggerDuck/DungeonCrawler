@@ -1,0 +1,144 @@
+# Writes the trees the owner landed on into the game as code: src/Game.Client/Art/ObjectArt.Trees.g.cs (decision 0103,
+# which amends 0090). The pictures are the owner's own art, docs/art/licensed/07-trees.png and 08-palms.png, as chosen on
+# 20 December 2026 ("Fuck it - for now just use htose approves trees! Please with those in mind, show me the meadow and
+# the oasis!"; the jungle tree "for another biome - dont use that for now"):
+#   - the meadow's broadleaf: the regular tree (export_tree_pixels.trees), one design;
+#   - the meadow's birch: the birch, one design; and a golden birch, the same turned gold (look_trees_licensed's ramp);
+#   - the skywell's palms: the four of 08-palms.png 1:1 with the softer outline (look_trees_final.board), standing on
+#     the skywell's sand, so with no patch of grass (decision 0104).
+# Each keeps the owner's patch of darker grass at its foot, written as its ground (drawn with the ground, under all that
+# stands); leaves are lower case, bark (and a palm's flowers and fruit) upper case. Run it again when those change; never
+# edit the file it writes.
+#
+#   python3 -I tools/mockups/export_trees.py
+
+import importlib.util
+import os
+import string
+
+import numpy as np
+from scipy import ndimage
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(HERE))
+
+
+def load_module(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+px = load_module("export_tree_pixels")
+fin = px.fin
+lic = load_module("look_trees_licensed")
+
+LEAF_CHARS = string.ascii_lowercase + "0123456789"
+BARK_CHARS = string.ascii_uppercase + "!#$%&*+-:;<=>?@^_~"
+
+
+def parts(rgb, on):
+    """A tree's leaves, its bark (and all else that stands) and its patch of grass: the patch is the green that lies at
+    the picture's foot, low, apart from the leaves."""
+    H, W = on.shape
+    green = np.zeros_like(on)
+    for y, x in zip(*np.nonzero(on)):
+        green[y, x] = px.is_green(rgb[y, x])
+    lab, n = ndimage.label(green, structure=np.ones((3, 3)))
+    patch = np.zeros_like(on)
+    for k in range(1, n + 1):
+        ys = np.nonzero(lab == k)[0]
+        if ys.max() >= H - 3 and ys.min() > H * 0.45:
+            patch |= lab == k
+    leaves = green & ~patch
+    return leaves, on & ~green, patch
+
+
+def encode(rgb, on, like=None, bare=False):
+    """A design as a palette, its rows (leaves lower case, the rest upper case, '.' for nothing) and its ground's rows;
+    its parts as those of `like` (a design recoloured is parted as before)."""
+    leaves, bark, patch = parts(rgb if like is None else like, on)
+    tables = ({}, {})
+    rows, ground = [], []
+    for y in range(on.shape[0]):
+        row, grow = [], []
+        for x in range(on.shape[1]):
+            row.append(".")
+            grow.append(".")
+            if not on[y, x]:
+                continue
+            c = tuple(int(round(v)) for v in rgb[y, x])
+            table, chars = (tables[0], LEAF_CHARS) if (leaves[y, x] or patch[y, x]) else (tables[1], BARK_CHARS)
+            if patch[y, x] and bare:
+                continue
+            if c not in table:
+                if len(table) >= len(chars):
+                    raise SystemExit(f"too many colours in a design ({len(table)})")
+                table[c] = chars[len(table)]
+            if patch[y, x] and bare:
+                continue
+            (grow if patch[y, x] else row)[-1] = table[c]
+        rows.append("".join(row))
+        ground.append("".join(grow))
+    palette = {**{v: k for k, v in tables[0].items()}, **{v: k for k, v in tables[1].items()}}
+    return palette, rows, ground
+
+
+def cs_design(name, palette, rows, ground):
+    colours = ", ".join(f"('{ch}', \"#{r:02x}{g:02x}{b:02x}\")" for ch, (r, g, b) in sorted(palette.items()))
+    body = ",\n".join(f"            \"{row}\"" for row in rows)
+    under = ",\n".join(f"            \"{row}\"" for row in ground)
+    return f"        // {name}\n        new([{colours}],\n        [\n{body},\n        ],\n        [\n{under},\n        ]),"
+
+
+def designs():
+    chosen = {name: (rgb, on) for name, rgb, on in px.trees()}
+    regular = chosen["regular"]
+    birch = chosen["birch"]
+    leaves, _, _ = parts(*birch)
+    gold = fin.recolour(birch[0], leaves, [fin.ta.hexc(h) for h in lic.RAMPS["gold"]])
+    palms = fin.pieces(fin.grid("08-palms.png", 4.3, 4.3, 4.2, 1.2), 4)
+    names = ("round palm", "round palm, in flower", "feather palm", "feather palm, in fruit")
+    return {
+        "BroadleafDesignsTable": [("regular", *regular)],
+        "BirchDesignsTable": [("birch", *birch)],
+        "GoldenBirchDesignsTable": [("golden birch", gold, birch[1], birch[0])],
+        "PalmDesignsTable": [(n, fin.softened(r, fin.crown_mask(r, o)), o) for n, (r, o) in zip(names, palms)],
+    }
+
+
+def main():
+    out = [
+        "// <auto-generated> by tools/mockups/export_trees.py from the owner's own trees as they chose them (decision 0103).",
+        "// Never edit it by hand: change the mock-ups and run the script again. The trees are the owner's art,",
+        "// docs/art/licensed/07-trees.png and 08-palms.png. ObjectArt.Trees.Licensed.cs draws them.",
+        "",
+        "namespace Game.Art;",
+        "",
+        "public static partial class ObjectArt",
+        "{",
+    ]
+    counts = []
+    for title, items in designs().items():
+        out.append(f"    static readonly DrawnTree[] {title} =")
+        out.append("    [")
+        for name, r, o, *like in items:
+            if title == "PalmDesignsTable":
+                # a palm stands on the skywell's sand (decision 0104): its patch of grass is left off
+                o = o & ~parts(r, o)[2]
+            ys, xs = np.nonzero(o)
+            sl = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
+            out.append(cs_design(name, *encode(r[sl], o[sl], like[0][sl] if like else None)))
+        out.append("    ];")
+        out.append("")
+        counts.append(len(items))
+    out[-1] = "}"
+    path = os.path.join(REPO, "src", "Game.Client", "Art", "ObjectArt.Trees.g.cs")
+    with open(path, "w", newline="\n") as f:
+        f.write("\n".join(out) + "\n")
+    print("export_trees:", path, counts)
+
+
+if __name__ == "__main__":
+    main()

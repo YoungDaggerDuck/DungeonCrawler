@@ -86,8 +86,9 @@ public sealed partial class Commands
         return [.. names.Where(n => n.StartsWith(word, StringComparison.Ordinal) && n != word).Distinct().Select(n => before + n)];
     }
 
-    // The biomes of the tables a plan was made with: none for a cave not made from one.
-    static IEnumerable<BiomeKind> BiomesOf(Plan? plan) => plan?.Rules.Biomes.Select(b => b.Kind) ?? [];
+    // The biomes of the tables a plan was made with that a map has: none for a cave not made from one, and no biome of
+    // places (decision 0073).
+    static IEnumerable<BiomeKind> BiomesOf(Plan? plan) => plan?.Rules.Biomes.Where(b => !b.OfPlaces).Select(b => b.Kind) ?? [];
 
     static IEnumerable<StructureKind> StructuresOf(Plan? plan) => plan?.Structures.All.Select(r => r.Kind) ?? [];
 

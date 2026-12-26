@@ -26,7 +26,8 @@ public sealed partial class Plan
 {
     /// <summary>
     /// Goes up whenever generation is changed on purpose, from the range of the milestone that changes it
-    /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 from 20). The golden worlds are made again with
+    /// (decision 0050: milestone 12 takes 4 to 19, milestone 13 20 to 39, milestone 14 40 to 59, as decision 0062
+    /// amends it; milestone 16 60 to 79, decision 0070). The golden worlds are made again with
     /// it, and a world opens only in the version that began it. 2: rimstone past the first area, roots and loose
     /// stones, and the start room's own (decision 0037). 3: the start room's four roots and five loose stones,
     /// changed after a build of 2 with two roots was published (0037). 4: the band of rimstone, the ring of
@@ -43,8 +44,34 @@ public sealed partial class Plan
     /// ground round structures; gates a tile further out, their bearings further apart, always both; stone floors for
     /// the gate and the barrow (decisions 0052 to 0054). 29: its second look: the open ground round a structure in bays
     /// that touch it in a few places, never in a pocket it walls in; a door on the floor inside it.
+    /// 40: the biomes' life rules retired: generation puts only what a place is built to hold, its chambers' creatures
+    /// and its structures' guardians; ordinary creatures come of themselves (decision 0062). 41: milestone 13's review
+    /// fixes (28 and 29) merged in under 40. 60: natural places (decision 0070): the pond, in the first area and in one
+    /// plot of mossdeep in three; the bays round a structure draw their place, distance and radius apart. 61: the glade
+    /// in the first area, the meadow and the grove in mossdeep, the skywell in cinderways. 62: milestone 16's review (review
+    /// 1, S1): a ringed place's depth counted round, not square; a meadow's lone trees, boulders, bushes and tall grass; a
+    /// skywell's broader pool, its fanleaves. 63: review 2, N1: a ringed place's one-tile spurs of water or sky given up to
+    /// the band outside. Milestone 17's range is 80 to 99 (decision 0080). 80: strewing by rules of nature: a ringed
+    /// place draws one number, its nature, and every strewn line draws from a generator of its own, so each place stands
+    /// on another spot with its old shape and doors, and what is strewn in it falls on other tiles. 81: the meadow's and the
+    /// glade's trees by rule: spruces in stands with their young, birches, a golden stand, broad trees spaced, an open middle.
+    /// 82: what grows among them by rule. 83: the meadow's pool. 84: amber caps. 85: twice the trees, the pool a capsule.
+    /// 86: half as many flowers again, the rarer colours first (art round 24). 87: trees and bushes back toward the owner's
+    /// first picture, a quarter of a screen dark under them (art round 25). 100: back to tiles (decision 0088; milestone 18 takes 100 to 119), a third as
+    /// much undergrowth and flowers in a meadow, one thing to a tile with grass between. 101: a pool is a run of blobs
+    /// along a wandering path, made one that reads as water, so no two are alike (decision 0089). 102: the meadow's and the
+    /// glade's trees only the owner's broadleaf and birch, each kind to a side of the place (decision 0090). 103: the meadow's
+    /// fallen logs over two tiles, one to three of them (decision 0091). 104: the meadow's and the glade's flowers the owner's
+    /// starbloom and sunburst alone, a single bloom each. 105: their tall grasses, the owner's five (decision 0093).
+    /// 106: darker grass and bare earth in patches (decision 0095). 107: fewer pads on a pool, one group of two or three in a
+    /// meadow and one pad in a pond (the owner's word; decision 0102). 108: five to seven palms round a skywell (decision 0103). 109: a
+    /// skywell's shore of sand three tiles wide, its palms on it, fanleaves and reeds at its water (decision 0104). 110: its spring laid as
+    /// a pond is, a run of blobs in the sand, the palms round it (decision 0105). 111: no
+    /// fanleaves nor reeds at a skywell's water (the owner's word). 112: the skywell sand to its rock and broader
+    /// (decision 0108). 120: three temples in every world, each laid before anything else of its plot (decision 0120; milestone 19 takes 120 to 139). 121: no lotus in the temple's basin, no tree in its fallen wing. 160: Amberhollow and its tavern
+    /// (decision 0140; milestone 21 takes 160 to 179). 161: its hearth, its mole, its fire, its stalls, its tubs and its court made anew (decision 0154). 162: its donkey's stall.
     /// </summary>
-    public const int GenVersion = 29;
+    public const int GenVersion = 162;
 
     /// <summary>The first area is a disc of this many tiles round the world's centre. Beyond it is rimstone, which no pick yet made breaks (decision 0037).</summary>
     public const int Radius = WorldShape.Centre;
@@ -91,6 +118,9 @@ public sealed partial class Plan
     /// </summary>
     public Plots Plots { get; }
 
+    /// <summary>The structures there are a set number of in the world (Landmarks.cs, decision 0120).</summary>
+    public Landmarks Landmarks { get; }
+
     /// <summary>
     /// What generation placed that lies in a rectangle of tiles, from (x0, y0) to (x1, y1) inclusive: the plan's own
     /// first, in its order, then each plot's the rectangle touches, plot by plot in reading order. It plans those
@@ -104,8 +134,27 @@ public sealed partial class Plan
         for (int py = Plots.Of(y0); py <= Plots.Of(y1); py++)
             for (int px = Plots.Of(x0); px <= Plots.Of(x1); px++)
                 foreach (Laid laid in Plots.At(px, py).Placed)
-                    if (laid.X <= x1 && laid.X + laid.Width - 1 >= x0 && laid.Y <= y1 && laid.Y + laid.Height - 1 >= y0) found.Add(laid);
+                    if (!found.Contains(laid) && laid.X <= x1 && laid.X + laid.Width - 1 >= x0 && laid.Y <= y1 && laid.Y + laid.Height - 1 >= y0) found.Add(laid);
         return found;
+    }
+
+    /// <summary>
+    /// The kind of the first structure generation placed whose rectangle holds a tile, by its place in the tables, or
+    /// -1: the plan's own first, then those of the tile's plot, as PlacedIn finds them for the tile alone. It plans the
+    /// plot if it is not planned, so it is a function of the seed and the place, and allocates nothing (decision 0062:
+    /// a spawn line that comes only inside a kind of structure asks it).
+    /// </summary>
+    public int StructureAt(int x, int y)
+    {
+        // By index: a foreach over a list behind an interface would make an enumerator.
+        for (int i = 0; i < Placed.Count; i++)
+            if (Holds(Placed[i], x, y)) return Placed[i].Kind;
+        IReadOnlyList<Laid> plot = Plots.At(Plots.Of(x), Plots.Of(y)).Placed;
+        for (int i = 0; i < plot.Count; i++)
+            if (Holds(plot[i], x, y)) return plot[i].Kind;
+        return -1;
+
+        static bool Holds(Laid laid, int x, int y) => laid.X <= x && laid.X + laid.Width - 1 >= x && laid.Y <= y && laid.Y + laid.Height - 1 >= y;
     }
 
     /// <summary>Forgets every plot planned: a seam for tests that planning ahead never changes what happens.</summary>
@@ -126,6 +175,7 @@ public sealed partial class Plan
         Map = new BiomeMap(Rules, seed);
         Structures = new StructureRules(Tables, Rules);
         Plots = new Plots(this);
+        Landmarks = new Landmarks(this);
         var random = new Mulberry32(Hash.Mix(seed, Parts.Chambers));
 
         // Chambers. The candidates are one to a square of a grid, each moved about within its square. Each

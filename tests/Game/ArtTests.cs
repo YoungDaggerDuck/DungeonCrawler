@@ -9,6 +9,7 @@ using Game.Art.Terrain;
 using Game.Content;
 using Game.Gen;
 using Game.Rendering;
+using Game.Sim;
 using Game.Worlds;
 
 namespace Tests.Game;
@@ -45,13 +46,111 @@ public static class ArtTests
         var baked = new BakedChunk(0, 0);
         ChunkBaker.Bake(Room.ToWorld(), baked);
         pictures.Add(("room's walls", baked.Walls));
-        for (int f = 0; f < ObjectArt.TorchFrames; f++) pictures.Add(("torch", art.Object(Tiles.Torch, f).Colour));
-        pictures.Add(("fence", art.Object(Tiles.Fence).Colour));
-        foreach (Facing facing in Enum.GetValues<Facing>()) pictures.Add(($"figure {facing}", art.Figure(FigureLook.Player, facing)));
+        // Every object, in every frame: what stands is cut out, and what lies flat is painted with the ground in whole pixels too.
+        foreach (TileKind kind in Tiles.All.Where(k => k.Layer == TileLayer.Object && k.Id != Tiles.None))
+            for (int f = 0; f < ObjectArt.Pictures(kind.Id); f++) pictures.Add((kind.Name, art.Object(kind.Id, f).Colour));
+        foreach (Heading heading in Enum.GetValues<Heading>()) pictures.Add(($"figure {heading}", art.Figure(FigureLook.Player, heading).Colour));
 
         foreach (var (name, picture) in pictures)
             foreach (uint pixel in picture.Pixels)
                 Check.That(pixel >> 24 is 0 or 255, $"Every pixel of the {name} is wholly there or wholly not, because the cut-out pass keeps a pixel or drops it.");
+    }
+
+    [Test]
+    public static void AGroundAndItsSkyKindAreOneMaterial()
+    {
+        // A field of one ground, and the same field with every other tile in a chessboard its open-air kind (decision
+        // 0072): the same pixels, grain, patches and details and all. With the salt of each tile's own kind, they differ.
+        // Grass and grass under the sky are unlike in one thing, how much bare earth shows through (decision 0079): a
+        // patch of earth is there or not by the tile its middle lies in. So for grass every pixel that differs is one of
+        // a patch of earth, or of the grass at its very edge, in one field or the other; clover, blotches, grain
+        // and details are the same pixels.
+        // (Silt under the sky is the skywell's sand now, a material of its own: decision 0104.)
+        foreach ((ushort ground, ushort sky) in new[] { (Tiles.Grass, Tiles.SkyGrass) })
+        {
+            Check.Equal(ground, TerrainLooks.Material(sky), $"{Tiles.Of(sky).Name} is of the material of {Tiles.Of(ground).Name}.");
+            Check.Equal(Tiles.Of(ground).Rank, Tiles.Of(sky).Rank, "They rank alike, so no rim is drawn between them.");
+            World one = new World(0), both = new World(0);
+            foreach (World world in new[] { one, both })
+                for (int cy = 0; cy < 2; cy++)
+                    for (int cx = 0; cx < 2; cx++) world.AddChunk(new Chunk(cx, cy));
+            for (int y = 0; y < 32; y++)
+                for (int x = 0; x < 32; x++)
+                {
+                    one.SetTile(TileLayer.Ground, x, y, ground);
+                    both.SetTile(TileLayer.Ground, x, y, ((x + y) & 1) == 0 ? ground : sky);
+                }
+            var a = new PixelCanvas(24 * Look.TS, 24 * Look.TS);
+            var b = new PixelCanvas(24 * Look.TS, 24 * Look.TS);
+            TerrainPainter.PaintGround(one, a, 4, 4, 4, 4, 27, 27);
+            TerrainPainter.PaintGround(both, b, 4, 4, 4, 4, 27, 27);
+            GroundLook look = TerrainLooks.Ground(ground);
+            // Where a patch of either grass would lie, asked of the painter itself: a pixel is not excused for being of
+            // a tone that earth's edge shares with plain grass (review 1, N8).
+            int differ = 0, earth = 0;
+            for (int i = 0; i < a.Pixels.Length; i++)
+            {
+                if (a.Pixels[i] == b.Pixels[i]) continue;
+                differ++;
+                int wx = 4 * Look.TS + i % a.Width, wy = 4 * Look.TS + i / a.Width;
+                if (TerrainPainter.EarthOrItsEdgeAt(ground, wx, wy) || TerrainPainter.EarthOrItsEdgeAt(sky, wx, wy)) earth++;
+            }
+            Check.Equal(earth, differ, $"A field of {Tiles.Of(ground).Name} half of it under the sky is painted as one of {Tiles.Of(ground).Name} alone, but for where bare earth shows through one and not the other.");
+            if (look.Bare == 0) Check.Equal(0, differ, $"No earth shows through {Tiles.Of(ground).Name}, so the two fields are the same.");
+            else Check.That(differ > 0 && differ * 12 < a.Pixels.Length, $"Earth shows through one field of {Tiles.Of(ground).Name} where it does not through the other, in a few patches ({differ} pixels of {a.Pixels.Length}).");
+        }
+    }
+
+    [Test]
+    public static void NoTwoFlowerTilesSideBySideAreTheSamePicture()
+    {
+        // A field of 40 by 40 tiles of flowers: a tile's picture is its design by its place, and two side by side never
+        // show the same one (decision 0076). Every design is used; none is mirrored (decision 0087).
+        var used = new HashSet<int>();
+        for (int y = -20; y < 20; y++)
+            for (int x = -20; x < 20; x++)
+            {
+                int here = ObjectArt.PictureAt(Tiles.Flowers, x, y, 0);
+                used.Add(here);
+                Check.That(ObjectArt.PictureAt(Tiles.Flowers, x + 1, y, 0) != here && ObjectArt.PictureAt(Tiles.Flowers, x, y + 1, 0) != here,
+                    $"The flowers at ({x}, {y}) are not the picture of those beside them.");
+                Check.That(ObjectArt.PictureAt(Tiles.FlowerStems, x + 1, y, 0) != ObjectArt.PictureAt(Tiles.FlowerStems, x, y, 0), "Nor their stems.");
+            }
+        Check.Equal(ObjectArt.Pictures(Tiles.Flowers), used.Count, "Every design of flowers is used.");
+
+        // Trees are never side by side: each design comes as often as the next over a field (review 1, S5), and a bare
+        // tree shows the design the tree in bloom at its place showed.
+        var trees = new int[ObjectArt.TreeDesigns];
+        for (int y = -100; y < 100; y++)
+            for (int x = -100; x < 100; x++)
+            {
+                int design = ObjectArt.PictureAt(Tiles.BlossomTree, x, y, 0) / ObjectArt.Frames(Tiles.BlossomTree);
+                trees[design]++;
+                if (x % 17 == 0) Check.Equal(design, ObjectArt.PictureAt(Tiles.BareTree, x, y, 0), $"The bare tree at ({x}, {y}) shows the design of the tree in bloom there.");
+            }
+        Check.That(trees.All(n => Math.Abs(n - 40_000.0 / trees.Length) < 0.03 * 40_000), $"Each design of tree is a third of a field ({string.Join(", ", trees)}).");
+
+        // Loose stones at a wall's foot lie in its shadow as the floor does: each pixel stays of its own ramp, a step or two down.
+        World world = new TextMap("eee", "e^e", "^^^").ToWorld();
+        world.SetTile(TileLayer.Object, 1, 1, Tiles.LooseStones);
+        var ground = new PixelCanvas(3 * Look.TS, 3 * Look.TS);
+        TerrainPainter.PaintGround(world, ground, 0, 0, 0, 0, 2, 2);
+        Picture stones = new ArtLibrary().Object(Tiles.LooseStones, ObjectArt.PictureAt(Tiles.LooseStones, 1, 1, 0));
+        (int sx, int sy) = ObjectArt.FlatSpot(stones);
+        Rgba[][] ramps = TerrainPainter.FlatRamps;
+        int stepped = 0;
+        for (int v = 0; v < stones.Height; v++)
+            for (int u = 0; u < stones.Width; u++)
+            {
+                Rgba c = stones.Colour.GetPixel(u, v);
+                if (c.A == 0) continue;
+                Rgba painted = ground.GetPixel(Look.TS + sx + u, Look.TS + sy + v);
+                Rgba[] ramp = ramps.First(r => r.Contains(c));
+                int i = Array.IndexOf(ramp, c), at = Array.IndexOf(ramp, painted);
+                Check.That(at >= 0 && at <= i && i - at <= 2, $"A pixel of the stones in the wall's shadow is of its own ramp, a step or two down ({c} painted {painted}).");
+                if (at < i) stepped++;
+            }
+        Check.That(stepped > 0, $"Some of the stones at the wall's foot are in its shadow ({stepped} pixels).");
     }
 
     [Test]
@@ -63,8 +162,9 @@ public static class ArtTests
         Check.That(ReferenceEquals(first, art.Object(Tiles.Torch, 1)), "Asking again gives the same picture.");
         Check.That(ReferenceEquals(first, art.Object(Tiles.Torch, 1 + ObjectArt.TorchFrames)), "A frame past the last is the same frame again.");
         Check.Equal(painted, art.Painted, "Nothing was painted a second time.");
-        art.Figure(FigureLook.Player, Facing.Side, mirrored: true);
-        Check.Equal(painted + 2, art.Painted, "A mirrored figure is its unmirrored one, painted once, and its mirror.");
+        Picture east = art.Figure(FigureLook.Player, Heading.East);
+        Check.That(ReferenceEquals(east, art.Figure(FigureLook.Player, Heading.East)), "Asking again gives the same figure.");
+        Check.Equal(painted + 1, art.Painted, "It was painted once.");
     }
 
     [Test]
@@ -103,18 +203,18 @@ public static class ArtTests
         World world = Room.ToWorld();
         Mover[] movers =
         [
-            Figure(art, Facing.Front, false, 2.5 * 16, 4 * 16 - 4, 1),
-            Figure(art, Facing.Side, false, 7.5 * 16, 3.5 * 16, 2),
-            Figure(art, Facing.Back, false, 8 * 16, 6 * 16 + 2, 3),
-            Figure(art, Facing.Side, true, 3 * 16, 8 * 16 + 4, 4),
+            Figure(art, Heading.South, 2.5 * 16, 4 * 16 - 4, 1),
+            Figure(art, Heading.East, 7.5 * 16, 3.5 * 16, 2),
+            Figure(art, Heading.North, 8 * 16, 6 * 16 + 2, 3),
+            Figure(art, Heading.West, 3 * 16, 8 * 16 + 4, 4),
         ];
         PixelCanvas scene = Overview.Paint(world, art, 0, 0, Room.Width, Room.Height, 0, movers);
         Repo.SaveShot("look/room.png", Pixels.Enlarged(scene, 4));
     }
 
-    public static Mover Figure(ArtLibrary art, Facing facing, bool mirrored, double x, double y, int id) => new()
+    public static Mover Figure(ArtLibrary art, Heading heading, double x, double y, int id)
     {
-        Picture = art.Figure(FigureLook.Player, facing, mirrored), OriginX = FigureArt.FeetX, OriginY = FigureArt.FeetY,
-        X = x, Y = y, Order = 4, Id = id, ShadowWidth = 10,
-    };
+        Picture of = art.Figure(FigureLook.Player, heading);
+        return new() { Picture = of.Colour, OriginX = of.OriginX, OriginY = of.OriginY, X = x, Y = y, Order = 4, Id = id, ShadowWidth = of.ShadowWidth };
+    }
 }

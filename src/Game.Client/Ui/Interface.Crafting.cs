@@ -57,6 +57,7 @@ public sealed partial class Interface
 
     void OpenCrafting()
     {
+        Sound(UiSounds.Open);
         open |= Open.Bag | Open.Crafting;
         Relayout();
         Focus = Spot.Recipe(ChosenRecipe);
@@ -73,7 +74,9 @@ public sealed partial class Interface
     // The gamepad's buttons over the crafting window: A chooses a recipe or presses a button.
     void CraftingPad(InputState input)
     {
-        if (input.Pressed(Buttons.A)) CraftingClick(Focus);
+        if (!input.Pressed(Buttons.A)) return;
+        Sound(UiSounds.Click);
+        CraftingClick(Focus);
     }
 
     // The gamepad's shoulders in the open bag: the left one swaps the page above the bag (the gear or the skills);
@@ -99,14 +102,14 @@ public sealed partial class Interface
     // The layout as it now should be: one made for the crafting window while it is open.
     void Relayout()
     {
-        if (!Layout.IsFor(Layout.Width, Layout.Height, SizeSetting, Crafting)) Layout = Made(Layout.Width, Layout.Height);
+        if (!Layout.IsFor(Layout.Width, Layout.Height, SizeSetting, Crafting, Wide)) Layout = Made(Layout.Width, Layout.Height);
     }
 
     // A layout for a window of this size as things are open, its recipes scrolled as the last one's were.
     Layout Made(int width, int height)
     {
-        Layout made = Layout.For(width, height, SizeSetting, Crafting);
-        made.RecipeTop = Layout.RecipeTop;
+        Layout made = Layout.For(width, height, SizeSetting, Crafting, Wide);
+        (made.RecipeTop, made.PromisesShown, made.FriendShown) = (Layout.RecipeTop, Layout.PromisesShown, Layout.FriendShown);
         return made;
     }
 }

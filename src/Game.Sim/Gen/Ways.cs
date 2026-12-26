@@ -42,7 +42,7 @@ public static class Ways
                     for (int px = Plots.Of(x - Plots.Reach); px <= Plots.Of(x + Plots.Reach); px++)
                     {
                         Plot plot = plan.Plots.At(px, py);
-                        if (plot.Hollows.Count == 0 && plot.Passages.Count == 0) continue;
+                        if (plot.Hollows.Count == 0 && plot.Passages.Count == 0 && plot.Placed.Count == 0) continue;
                         if (double.IsNaN(wander)) wander = Wander(plan, x, y);
                         planned |= plot.Opens(plan, x, y, wander, ref patch);
                     }

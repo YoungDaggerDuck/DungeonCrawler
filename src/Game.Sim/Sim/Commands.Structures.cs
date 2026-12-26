@@ -26,8 +26,8 @@ public sealed partial class Commands
     {
         int reach = FindsPlotsWithin * Plots.Size;
         int x0 = (Plots.Of(px) - FindsPlotsWithin) * Plots.Size, y0 = (Plots.Of(py) - FindsPlotsWithin) * Plots.Size;
-        // The plan's own wherever they are, and the plots' near: each once (PlacedIn lists the plan's own it covers too).
-        IEnumerable<Laid> placed = plan.Placed.Union(plan.PlacedIn(x0, y0, x0 + 2 * reach + Plots.Size - 1, y0 + 2 * reach + Plots.Size - 1));
+        // The plan's own and those there are a set number of in the world, wherever they are, and the plots' near: each once (PlacedIn lists those it covers too).
+        IEnumerable<Laid> placed = plan.Placed.Union(plan.Landmarks.Everywhere()).Union(plan.PlacedIn(x0, y0, x0 + 2 * reach + Plots.Size - 1, y0 + 2 * reach + Plots.Size - 1));
         (Laid Laid, long Far)? best = null;
         foreach (Laid laid in placed)
         {

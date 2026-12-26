@@ -25,10 +25,15 @@
 // This file is the hub: reading the tiles round a rectangle once, so that the painting never asks the world,
 // and the distances the edges are measured with.
 //   TerrainPainter.Ground.cs   the ground, pits, the shadows of walls, the rubble at a wall's foot, small details
+//   TerrainPainter.Water.cs    still water, by how far it lies from its bank
 //   TerrainPainter.Walls.cs    a wall's picture: the walls' own hub
 //   TerrainPainter.Shape.cs    the shape of rock: rounded corners, the sway of an outline, rows of stones
 //   TerrainPainter.Tops.cs     a wall's top
 //   TerrainPainter.Faces.cs    a wall's front face
+//   TerrainPainter.Built.cs    a wall that is built, not rock (decision 0111)
+//   TerrainPainter.Slabs.cs    the temple's floor (decision 0120)
+//   TerrainPainter.Floors.cs   floors laid over the ground (decision 0109)
+//   TerrainPainter.Fences.cs   the shadows of fences (decision 0110)
 
 using Engine.Graphics;
 using Game.Content;
@@ -69,7 +74,7 @@ public static partial class TerrainPainter
                     int x = x0 + i, y = y0 + j;
                     if (chunk == null || (x & (Chunk.Size - 1)) == 0) chunk = world.ChunkAt(x, y);
                     int at = Chunk.Index(x & (Chunk.Size - 1), y & (Chunk.Size - 1));
-                    ground[j * width + i] = chunk == null ? Tiles.None : chunk.Tiles(TileLayer.Ground)[at];
+                    ground[j * width + i] = chunk == null ? Tiles.None : WaterUnder(chunk.Tiles(TileLayer.Ground)[at]); // a landing is the water it stands in
                     wall[j * width + i] = chunk == null ? Unknown : chunk.Tiles(TileLayer.Wall)[at];
                 }
             }

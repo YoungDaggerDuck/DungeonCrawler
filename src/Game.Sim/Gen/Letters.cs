@@ -9,6 +9,10 @@
 //     k  mossrock wall (on loam)           j  loam
 //     b  basalt wall (on ash)              h  ash
 //     d  deeprock wall (on rimstone ground) g  a glowcap on loam
+//     ~  still water                       =  spring water            (decision 0071)
+//     _  silt                              -  sky silt
+//     "  grass                             ^  sky grass
+//     '  sky petalfall                                                (decision 0072)
 //     (a space)  nothing at all: a pit
 //   Letters relative to a biome are upper case, and mean something only when a structure is laid in one:
 //     W  its wall (on the wall's own ground)    S  its seam's wall, or its wall if it has no seam
@@ -56,6 +60,14 @@ public static class Letters
         'h' => (Tiles.Ash, Tiles.None, Tiles.None),
         'd' => (Tiles.RimstoneGround, Tiles.DeeprockWall, Tiles.None),
         'g' => (Tiles.Loam, Tiles.None, Tiles.Glowcap),
+        '~' => (Tiles.StillWater, Tiles.None, Tiles.None),
+        '=' => (Tiles.SpringWater, Tiles.None, Tiles.None),
+        '_' => (Tiles.Silt, Tiles.None, Tiles.None),
+        '-' => (Tiles.SkySilt, Tiles.None, Tiles.None),
+        '"' => (Tiles.Grass, Tiles.None, Tiles.None),
+        '^' => (Tiles.SkyGrass, Tiles.None, Tiles.None),
+        '\'' => (Tiles.SkyPetalfall, Tiles.None, Tiles.None),
+        '&' => (Tiles.PoolWater, Tiles.None, Tiles.None),
         ' ' => (Tiles.None, Tiles.None, Tiles.None),
         _ => null,
     };
@@ -96,7 +108,8 @@ public static class Letters
     static (ushort Ground, ushort Wall, ushort Object) Own(StructureLetter own, BiomeRule? biome, ushort floor)
     {
         ushort wall = own.Wall.Length == 0 ? Tiles.None : Part(own.Wall, biome, floor).Wall;
-        ushort ground = wall != Tiles.None ? Tiles.Named(Tiles.Of(wall).Under)!.Id : Part(own.Ground.Length == 0 ? "G" : own.Ground, biome, floor).Ground;
+        // Rock stands on ground of its own; a wall that is built, on what the letter says (decision 0120).
+        ushort ground = wall != Tiles.None && !Tiles.Of(wall).Built ? Tiles.Named(Tiles.Of(wall).Under)!.Id : Part(own.Ground.Length == 0 ? "G" : own.Ground, biome, floor).Ground;
         ushort obj = own.Object.Length == 0 ? Tiles.None : Part(own.Object, biome, floor).Object;
         return (ground, wall, obj);
     }

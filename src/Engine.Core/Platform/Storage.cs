@@ -89,6 +89,19 @@ public sealed class Storage
         if (folder != null) FolderSync.Flush(folder);
     }
 
+    /// <summary>
+    /// Adds a line to the end of a file, making it (and its folder) if need be, and flushes it to the disk: for a log
+    /// that is only ever added to, never a file that is read back as a whole. A file system that refuses throws.
+    /// </summary>
+    public static void Append(string path, string line)
+    {
+        string? folder = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (folder != null) Directory.CreateDirectory(folder);
+        using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
+        stream.Write(System.Text.Encoding.UTF8.GetBytes(line + "\n"));
+        stream.Flush(flushToDisk: true);
+    }
+
     // Makes the file's folder if need be, and writes the bytes to name.tmp, flushed to the disk. Gives back the
     // folder.
     static string? Ready(string path, ReadOnlySpan<byte> bytes)

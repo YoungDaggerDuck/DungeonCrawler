@@ -10,6 +10,14 @@ script does the one job that needs an image library: it reads docs/art/reference
 out, and writes it as a PNG in which one pixel is one art pixel. The parts are committed, so nothing else
 needs Python or Pillow, and the lab measures the references and our own art with the same code.
 
+A part of the owner's own pictures (the group 'owner', decision 0077) may have a mask: its thing's outline, a polygon
+drawn by hand in parts.json in the part's art pixels. It is cut as parts/<name>.mask.png, white inside and empty
+outside, so that the lab can compare our thing's shape with the owner's.
+
+The script also writes parts/cut.json, which records the SHA-256 of the parts.json the parts were cut from. A test
+compares it with the file as it is, so that a part moved in parts.json and not cut again is seen at once, with no
+Python needed by the tests.
+
 Needs Python 3 and Pillow. Run it again only when parts.json or a reference picture changes.
 """
 
@@ -19,7 +27,7 @@ import os
 import sys
 from collections import Counter
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REFERENCES = os.path.join(ROOT, "docs", "art", "references")
@@ -64,6 +72,21 @@ def make(part):
     return reduce_averaged(picture, round(picture.width / scale), round(picture.height / scale))
 
 
+def make_mask(part, size):
+    """The thing's outline as a picture the size of its part: white inside the polygon, empty outside."""
+    mask = Image.new("RGBA", size, (0, 0, 0, 0))
+    ImageDraw.Draw(mask).polygon([tuple(point) for point in part["mask"]], fill=(255, 255, 255, 255))
+    return mask
+
+
+def cut_record():
+    """What parts/cut.json holds: the SHA-256 of parts.json, its line ends taken as plain new lines."""
+    with open(os.path.join(REFERENCES, "parts.json"), "rb") as f:
+        digest = hashlib.sha256(f.read().replace(b"\r", b"")).hexdigest()
+    return json.dumps({"about": "Written by tools/artlab/prepare_references.py: the parts.json these parts were cut from.",
+                       "partsJson": digest}, indent=2) + "\n"
+
+
 def main():
     check = "--check" in sys.argv
     with open(os.path.join(REFERENCES, "parts.json"), encoding="utf-8") as f:
@@ -71,17 +94,28 @@ def main():
     os.makedirs(os.path.join(REFERENCES, "parts"), exist_ok=True)
     stale = 0
     for part in parts:
-        path = os.path.join(REFERENCES, "parts", part["name"] + ".png")
-        picture = make(part)
-        if check:
-            same = os.path.exists(path) and Image.open(path).convert("RGBA").tobytes() == picture.tobytes()
-            if not same:
-                stale += 1
-                print(f"out of date: parts/{part['name']}.png")
-            continue
-        picture.save(path, optimize=True)
-        digest = hashlib.sha256(picture.tobytes()).hexdigest()[:12]
-        print(f"parts/{part['name']}.png  {picture.width} x {picture.height}  {digest}")
+        made = [(part["name"] + ".png", make(part))]
+        if "mask" in part:
+            made.append((part["name"] + ".mask.png", make_mask(part, made[0][1].size)))
+        for name, picture in made:
+            path = os.path.join(REFERENCES, "parts", name)
+            if check:
+                same = os.path.exists(path) and Image.open(path).convert("RGBA").tobytes() == picture.tobytes()
+                if not same:
+                    stale += 1
+                    print(f"out of date: parts/{name}")
+                continue
+            picture.save(path, optimize=True)
+            digest = hashlib.sha256(picture.tobytes()).hexdigest()[:12]
+            print(f"parts/{name}  {picture.width} x {picture.height}  {digest}")
+    record = os.path.join(REFERENCES, "parts", "cut.json")
+    if check:
+        if not os.path.exists(record) or open(record, encoding="utf-8").read() != cut_record():
+            stale += 1
+            print("out of date: parts/cut.json")
+    else:
+        with open(record, "w", encoding="utf-8", newline="\n") as f:
+            f.write(cut_record())
     if check and stale:
         sys.exit(f"{stale} part(s) are out of date. Run tools/artlab/prepare_references.py and commit the result.")
 

@@ -30,6 +30,12 @@ public sealed record Options
     /// <summary>--overview out.png: paints a map of the seed's world, its biomes named, to a picture, with no window.</summary>
     public string? Overview { get; init; }
 
+    /// <summary>--exact: a world is opened, or begun, exactly as it was saved: no fresh luck is stirred in (decision 0064).</summary>
+    public bool Exact { get; init; }
+
+    /// <summary>--stir n: the first world opened, or begun, has its luck stirred with n, to play a session again.</summary>
+    public uint? Stir { get; init; }
+
     public bool Help { get; init; }
 
     public const string Usage = """
@@ -43,6 +49,9 @@ public sealed record Options
           --frames n             how many frames --shot draws (3 if not given)
           --overview out.png     paints a map of the seed's world, its biomes named, with no window
                                  (seed 1 if --seed is not given)
+          --exact                opens a world exactly as it was saved: no fresh luck is stirred in
+          --stir n               stirs the luck of the first world opened with n (0 to 4294967295), as
+                                 luck.txt and the console say it was, to play a session again
           --help                 shows this
         """;
 
@@ -65,6 +74,13 @@ public sealed record Options
                     options = options with { Frames = frames };
                     break;
                 case "--overview": options = options with { Overview = Value() }; break;
+                case "--exact": options = options with { Exact = true }; break;
+                case "--stir":
+                    string stir = Value();
+                    if (!uint.TryParse(stir, NumberStyles.None, CultureInfo.InvariantCulture, out uint n))
+                        throw new OptionsException($"--stir needs a whole number from 0 to 4294967295, and '{stir}' is not one.");
+                    options = options with { Stir = n };
+                    break;
                 case "--help" or "-h" or "-?": options = options with { Help = true }; break;
                 default: throw new OptionsException($"'{flag}' is not an option.");
             }
@@ -75,6 +91,9 @@ public sealed record Options
                 return args[++i];
             }
         }
+        if (options.Exact && options.Stir != null) throw new OptionsException("--exact stirs nothing in, and --stir stirs a number in: give one or the other.");
+        if (options.Seed != null && (options.Exact || options.Stir != null))
+            throw new OptionsException("--seed plays a world never saved, always exactly: --exact and --stir are for a world that is opened.");
         return options;
     }
 

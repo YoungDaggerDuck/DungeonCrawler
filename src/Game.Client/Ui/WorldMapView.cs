@@ -21,6 +21,8 @@ public static class WorldMapView
         painter.DrawImage(map, 0, 0);
         for (int b = 0; b < plan.Rules.Biomes.Count; b++)
         {
+            // A biome of places is on no map: its places are outlined as structures are (decision 0073).
+            if (plan.Rules.Biomes[b].OfPlaces) continue;
             string title = plan.Rules.Biomes[b].Kind.Title;
             double width = lettering.Measure(title, scale), high = Layout.TextSize * scale;
             // A biome without end (the great wall) is everything round the map's corners: its name goes in the

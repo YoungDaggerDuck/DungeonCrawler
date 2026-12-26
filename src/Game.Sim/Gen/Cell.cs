@@ -12,6 +12,13 @@ public struct Cell
     /// <summary>The tile's layers as the passes leave them: what is finally put in the chunk.</summary>
     public ushort Ground, Wall, Object;
 
+    /// <summary>
+    /// What a structure lays over its ground (moss, decision 0121), and the states it lays its ground, its object and that with
+    /// (decision 0120): which part of a picture a tile is, which of a kind's, how far it has grown. All none for the rest of the world.
+    /// </summary>
+    public ushort Over;
+    public byte GroundState, ObjectState, OverState;
+
     /// <summary>The ground the tile has when it is open: its floor, or a patch of another ground (Cave), or a slate chamber's (Ways).</summary>
     public ushort Floor;
 

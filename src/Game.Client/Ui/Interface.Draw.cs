@@ -3,7 +3,8 @@
 // lab. Everything is placed from the layout and drawn by its view, at the interface's scale. No part of it is
 // lit by the world's light.
 //
-// First the hearts and the droplets; the notes; the notices; the chat's last lines while it is shut. Then a
+// First the hearts and the droplets; the notes; while a waking stone is awake, the three stones that bind it (BindingsView.cs); what was just given (GiftCardView.cs); the name of a place come into, and the notices; the chat's last
+// lines while it is shut. Then a
 // place /find found, blinking, where its tile is drawn (a wall's top TopRise up the screen): over the lines of
 // the heads-up display, so that none hides it, but under any window; while paused it is not drawn, and its
 // time does not run. Then the hotbar and the name of what is held, or, open, the bag; the chat open; a stack
@@ -34,15 +35,46 @@ public sealed partial class Interface
         Player player = session.Player;
         bool bagOpen = (Open & Open.Bag) != 0;
 
+        // Asleep at the tavern: the light goes, and comes back of a morning.
+        if (session.Tavern.State is { You.SleepsFor: >= 0 } inn) painter.FillRect(0, 0, layout.Width, layout.Height, Palette.Ink.WithAlpha((byte)(255 * Dark(inn.You.SleepsFor))));
+
+        // Behind the map nothing else of the interface is shown (Interface.Map.cs), but the pause menu over it.
+        if (MapOpen)
+        {
+            map ??= new MapView(art);
+            (book ??= new BookView(art)).Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: true, flowers: Pages((int)BookPage.Flowers));
+            if (Page == BookPage.Map) map.Draw(painter, lettering, layout, session, Pledges, MapAt, PadLast ? null : mouse, Rendering.Scene.LookOf(player), Clock);
+            else book.Draw(painter, lettering, layout, session, Page, bookChosen, PadLast ? null : mouse, Clock);
+            book.Tabs(painter, lettering, layout, Page, PadLast ? null : mouse, before: false, flowers: Pages((int)BookPage.Flowers));
+            if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
+            DrawPointer();
+            return;
+        }
+
         VitalsView.Draw(painter, art, layout, player);
+        MealsView.Draw(painter, lettering, art, layout, player, Clock);
         if (!NotesHidden) NotesView.Draw(painter, lettering, layout, Notes);
-        NoticeView.Draw(painter, lettering, layout, notices, layout.NoticeBottom(Open));
+        if (layout.FriendShown) FriendView.Draw(painter, lettering, art, layout, session, Clock);
+        if (layout.PromisesShown > 0 && Layout.PromisesShow(Open)) PromisesView.Draw(painter, lettering, art, layout, session, Pledges[..layout.PromisesShown]);
+        double noticeBottom = layout.NoticeBottom(Open);
+        PlaceNameView.Draw(painter, lettering, layout, Place, noticeBottom);
+        NoticeView.Draw(painter, lettering, layout, notices, noticeBottom, PlaceNameView.Drawn(layout, Place, noticeBottom) ? layout.PlaceName.Bottom : layout.Notices.Y);
         // The chat's last lines show while it is shut only when no window is open over where they would be.
         if (!Chat.IsOpen && !bagOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
         if (Marked is { } place && !Paused && (markClock % MarkBlinks) < MarkBlinks * 2 / 3)
             MarkTile(painter, view, session.World.IsWall(place.X, place.Y), place.X, place.Y);
         if (bagOpen) BagView.Draw(painter, lettering, art, layout, bag, player, player.Slot, PadLast ? Spot.World : Hover, SkillsPage);
+        else if (Reads) BoardView.Draw(painter, lettering, art, layout, session, NoteChosen, PadLast ? Spot.World : Hover, noteLit && !Paused, Clock);
+        else if (Trading) TradeView.Draw(painter, lettering, art, layout, talkView, session.Tavern, bag, player.Slot, talkLetters, Clock, Looked, PadLast ? Focus : Hover, Paused ? -1 : LitButton);
+        else if (Talks)
+        {
+            talkView.Draw(painter, lettering, art, layout, session.Tavern, bag.CountInSlots(Game.Content.Items.Coin), talkLetters, Clock, talkFocus, !Paused);
+            if (layout.DiceShown && session.Tavern.Dice is { } dice) DiceView.Draw(painter, lettering, art, layout, session.Tavern.State!.You, dice, Rendering.Scene.LookOf(player), Clock);
+        }
         else HotbarView.Draw(painter, lettering, art, layout, bag, player.Slot, Hover, HeldName, Math.Clamp(HeldFor / 0.5, 0, 1));
+        if (!bagOpen && !Talks && !Trading && !Reads && !Chat.IsOpen && !Paused) GiftCardView.Draw(painter, lettering, art, layout, Gifts);
+        if (!bagOpen && !Chat.IsOpen && session.Waking is { Awake: true, State: { } waking }) BindingsView.Draw(painter, art, layout, waking);
+        if (!bagOpen && !Chat.IsOpen && session.Dare is { On: true, State: { Act: not DareAct.Leaves } dare }) DareView.Draw(painter, art, layout, dare);
         if (Crafting) CraftingView.Draw(painter, lettering, art, layout, session.Crafting, bag, ChosenRecipe, PadLast ? Spot.World : Hover, Focus, PadLast);
         if (Chat.IsOpen) ChatView.Draw(painter, lettering, layout, Chat, Clock);
 
@@ -67,19 +99,27 @@ public sealed partial class Interface
             if (!PadLast && baseline > layout.Height - 2 * s) baseline = mouse.Y - 4 * s;
             x = Math.Min(x, layout.Width - lettering.Measure(name, s) - 2 * s);
             lettering.Write(painter, name, x, baseline, s, InterfaceArt.Letters);
+            // What it is good for, under its name, where there is something to say (ItemKind.Says).
+            string says = Game.Content.Items.Of(bag[named.Index].Item).Says;
+            if (says.Length > 0) lettering.Write(painter, says, Math.Max(2 * s, Math.Min(x, layout.Width - lettering.Measure(says, s) - 2 * s)), baseline + (baseline + Layout.Line * s > layout.Height - 2 * s ? -Layout.Line * s : Layout.Line * s), s, InterfaceArt.Dim);
         }
         if (bagOpen && PadLast && Focus.Kind == SpotKind.Slot)
         {
             Rect slot = layout.Slots[Focus.Index];
             painter.DrawImage(art.Interface(InterfacePicture.Focus), slot.X - 2 * s, slot.Y - 2 * s, InterfaceArt.FocusSide * s, InterfaceArt.FocusSide * s);
         }
-        if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast);
-        if (drawPointer && !PadLast)
+        if (Paused) PauseView.Draw(painter, lettering, art, layout, Hover, Focus, PadLast, MusicLevel, SoundLevel);
+        DrawPointer();
+
+        void DrawPointer()
         {
+            if (!drawPointer || PointerHidden) return;
             PixelCanvas arrow = art.Interface(InterfacePicture.Pointer);
             painter.DrawImage(arrow, mouse.X, mouse.Y, arrow.Width * s, arrow.Height * s);
         }
     }
+
+    static double Dark(double asleep) => Math.Clamp(Math.Min((asleep - 0.5) / (Tavern.FallsAsleep - 0.7), (Tavern.GetsUp - 0.1 - asleep) / 1.0), 0, 1);
 
     /// <summary>True while the notes column would lie under an open window: then it waits.</summary>
     public bool NotesHidden => Layout.NotesWait(Open);

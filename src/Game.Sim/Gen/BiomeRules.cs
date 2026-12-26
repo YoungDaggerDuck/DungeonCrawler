@@ -2,11 +2,14 @@
 // when a plan is made, and a name that is not answered is refused with a sentence. Each rule's salt is worked out
 // here: the table's own if it gives one, else the hash of its role name ("mossdeep.open", "hollows.loose.roots"),
 // so that no two rules share one. The passes read only what this holds. A biome's light and its native creature, what
-// a structure's 'L' and 'C' are laid as, are resolved here and nowhere else.
+// a structure's 'L' and 'C' are laid as, are resolved here and nowhere else; so is how it is felt (decision 0060),
+// which the simulation reads.
 //
 // The zones are taken in the order of the table: the first begins at the centre and is the first area, whose
 // chambers and passages the plan lays out, out to Plan.Radius; each other begins where the one before ends, and
-// only the last may go on without end. Every zone has a biome, and every biome a zone.
+// only the last may go on without end. Every zone has a biome, and every biome a zone but a biome of places (decision
+// 0073), of no zone, which is felt and never on the map: it has a felt line gated by the ground underfoot and no rule
+// of generation at all.
 
 using Engine;
 using Game.Content;
@@ -55,8 +58,14 @@ public sealed class BiomeRules
 
         foreach (BiomeKind kind in tables.Biomes)
         {
+            if (kind.Zone.Length == 0)
+            {
+                biomes.Add(OfPlaces(kind));
+                continue;
+            }
             int zone = zones.FindIndex(z => z.Kind.Name == kind.Zone);
             if (zone < 0) throw Refused($"The biome '{kind.Name}' is in the zone '{kind.Zone}', which the world's shape does not have.");
+            if (kind.Wall.Length == 0 || kind.Ground.Length == 0) throw Refused($"The biome '{kind.Name}' of the zone '{kind.Zone}' names its rock and its ground.");
             if (kind.Share < 1) throw Refused($"The biome '{kind.Name}' has a share of at least 1.");
             var roles = new HashSet<string>();
             Field? Resolve(NoiseRule? rule, string role)
@@ -88,14 +97,11 @@ public sealed class BiomeRules
                 salts.Add(($"{kind.Name}.loose.{rule.Object}", salt, 1));
                 loose.Add(new Litter(obj, ground, rule.Where, beside, rule.OneIn, salt));
             }
-            var life = new List<Living>();
-            foreach (LifeRule rule in kind.Life)
+            ushort native = Creatures.None;
+            if (kind.Native.Length > 0)
             {
-                if (Creatures.Named(rule.Creature) is not { } creature) throw Refused($"The biome '{kind.Name}' names the creature '{rule.Creature}', which there is none of.");
-                if (rule.OneIn < 1) throw Refused($"A life rule of the biome '{kind.Name}' lives one in at least 1.");
-                int salt = SaltOf(rule.Salt, kind.Name, $"life.{rule.Creature}", roles);
-                salts.Add(($"{kind.Name}.life.{rule.Creature}", salt, 1));
-                life.Add(new Living(creature.Id, rule.OneIn, salt));
+                if (Creatures.Named(kind.Native) is not { } creature || creature.Id == Creatures.None) throw Refused($"The biome '{kind.Name}' names the native creature '{kind.Native}', which there is none of.");
+                native = creature.Id;
             }
 
             if (kind.Hollows is { } hollows)
@@ -105,6 +111,8 @@ public sealed class BiomeRules
                     throw Refused($"The hollows of the biome '{kind.Name}' are at least none, and from 1 tile across to no more than {Plots.Size / 4}, the smallest first.");
             }
 
+            Feeling? felt = kind.Felt is { } feltRule ? Felt(kind, feltRule) : null;
+
             biomes.Add(new BiomeRule
             {
                 Kind = kind, Zone = zone,
@@ -112,16 +120,60 @@ public sealed class BiomeRules
                 SeamWall = seamWall, SeamGround = seamWall == 0 ? Tiles.None : UnderOf(seamWall, kind.Name), Seam = Resolve(kind.Seam, "seam"),
                 Ground = Tile(kind.Ground, TileLayer.Ground, kind.Name, "ground"), PatchGround = patch, Patch = Resolve(kind.Patch, "patch"),
                 Open = Resolve(kind.Open, "open"), Pits = Resolve(kind.Pits, "pits"),
-                Loose = [.. loose], Life = [.. life], Hollows = kind.Hollows,
+                Loose = [.. loose], Hollows = kind.Hollows,
                 Light = loose.FirstOrDefault(l => Tiles.Of(l.Object).Light != null)?.Object ?? Tiles.Torch,
-                // A biome's native creature is the one its first life rule puts there (interim, decision 0049): the one
-                // place a structure's 'C' is resolved to a creature, which milestone 14 changes here.
-                Native = life.Count > 0 ? life[0].Creature : (ushort)0,
+                // The one place a structure's 'C' is resolved to a creature (decision 0062).
+                Native = native,
+                Felt = felt,
             });
         }
+        // The rules counted near a place read one square for all of them (Game.Sim's Felt): one reach.
+        if (biomes.Select(b => b.Felt).Where(f => f?.Over == FeltOver.Near).Select(f => f!.Reach).Distinct().Count() > 1)
+            throw Refused("Every biome felt near a place is felt within the same reach: one square of tiles is read for all of them.");
         Zones = zones;
         Biomes = biomes;
         Salts = salts;
+    }
+
+    // A biome's felt line resolved: its tiles and weights, its score and rank, and, if it is gated, its grounds underfoot
+    // and how far round a place it counts.
+    static Feeling Felt(BiomeKind kind, FeltRule rule)
+    {
+        var feltTiles = new List<ushort>();
+        var weights = new List<int>();
+        foreach ((string name, int weight) in rule.Counts)
+        {
+            if (Tiles.Named(name) is not { } counted || counted.Id == Tiles.None) throw Refused($"The biome '{kind.Name}' is felt from '{name}', which is no tile.");
+            if (feltTiles.Contains(counted.Id)) throw Refused($"The biome '{kind.Name}' is felt from '{name}' twice.");
+            if (weight < 1) throw Refused($"The biome '{kind.Name}' is felt from '{name}' with a weight of at least 1, not {weight}.");
+            feltTiles.Add(counted.Id);
+            weights.Add(weight);
+        }
+        if (feltTiles.Count == 0) throw Refused($"The biome '{kind.Name}' is felt from at least one tile.");
+        if (rule.AtLeast < 1) throw Refused($"The biome '{kind.Name}' is felt at a score of at least 1, not {rule.AtLeast}.");
+        if ((rule.Over == FeltOver.Near) != (rule.Reach != 0) || rule.Reach is < 0 or > 15)
+            throw Refused($"The biome '{kind.Name}' is felt near a place within a reach of 1 to 15 tiles, and only then names a reach ({rule.Reach}).");
+        bool[]? underfoot = null;
+        if (rule.Underfoot.Length > 0)
+        {
+            underfoot = new bool[Tiles.Count];
+            foreach (string ground in rule.Underfoot)
+                underfoot[Tile(ground, TileLayer.Ground, kind.Name, "ground it is felt on")] = true;
+        }
+        return new Feeling([.. feltTiles], [.. weights], rule.AtLeast, rule.Rank, rule.Over) { Underfoot = underfoot, Reach = rule.Reach };
+    }
+
+    // A biome of places (decision 0073): no zone, so no map has it; felt only, by a line gated by its ground underfoot;
+    // and nothing of generation, which never reads it.
+    static BiomeRule OfPlaces(BiomeKind kind)
+    {
+        string name = $"The biome of places '{kind.Name}'";
+        if (kind.Felt is not { } rule || rule.Underfoot.Length == 0)
+            throw Refused($"{name} has a felt line gated by the ground underfoot: it is felt on a place's own ground and nowhere else.");
+        if (kind.Wall.Length > 0 || kind.Ground.Length > 0 || kind.SeamWall.Length > 0 || kind.Seam != null || kind.PatchGround.Length > 0 || kind.Patch != null ||
+            kind.Open != null || kind.Pits != null || kind.Loose.Length > 0 || kind.Hollows != null || kind.Share != 1 || kind.Native.Length > 0)
+            throw Refused($"{name} has no rule of generation (rock, ground, seam, patch, open, pits, loose, hollows, a share, a native): no map has it.");
+        return new BiomeRule { Kind = kind, Zone = -1, Wall = Tiles.None, WallGround = Tiles.None, Ground = Tiles.None, Felt = Felt(kind, rule) };
     }
 
     /// <summary>The place in the tables of the biome of this name, or -1 if there is none.</summary>

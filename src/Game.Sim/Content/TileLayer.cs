@@ -16,4 +16,10 @@ public enum TileLayer : byte
 
     /// <summary>What fills a pit. Nothing is in this layer yet.</summary>
     Liquid = 3,
+
+    /// <summary>
+    /// What is laid over the ground: a floor of boards (decision 0109). The ground stays under it, so the day still falls on
+    /// it and a place is still felt from it, and taking the floor up shows it again.
+    /// </summary>
+    Floor = 4,
 }

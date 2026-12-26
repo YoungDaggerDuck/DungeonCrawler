@@ -5,7 +5,9 @@
 // The first biome, the clay hollows of the first area, holds version 3's numbers as they were (decision 0037),
 // with the salts version 3 drew with. Past it, a band of rimstone, which no pick yet made breaks (0037); then
 // the ring's two biomes, and the great wall. The names, numbers and looks are the owner's to judge by feel; the
-// rules a biome gives no salt draw with the hash of their role names.
+// rules a biome gives no salt draw with the hash of their role names. Each is felt from the tiles round a place by
+// its felt line (decision 0060): what the player is shown, what comes there and what is heard go by that, and the
+// map's biome is only where nothing is felt.
 
 namespace Game.Content;
 
@@ -28,8 +30,17 @@ public static class Biomes
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4, Salt = 0x570B },
                 new() { Object = "loose-stones", Where = LooseWhere.AwayFromWalls, OneIn = 30, Salt = 0x51A8 },
             ],
+            // Its chambers hold mossbacks, and so would a place for a creature of a structure laid in it.
+            Native = "mossback",
+            // Felt from its earth and stone, a wall with its ground under it counting twice, and its roots.
+            Felt = new() { Counts = [("earth-wall", 1), ("earth-ground", 1), ("stone-wall", 1), ("stone-ground", 1), ("roots", 2)], AtLeast = 900, Rank = 1 },
         },
-        new() { Name = "rimstone", Title = "Rimstone", Zone = "rimstone", Wall = "rimstone-wall", Ground = "rimstone-ground" },
+        // A band, felt from its own chunk where at least half of it is the band's rock, before any biome round it.
+        new()
+        {
+            Name = "rimstone", Title = "Rimstone", Zone = "rimstone", Wall = "rimstone-wall", Ground = "rimstone-ground",
+            Felt = new() { Counts = [("rimstone-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own },
+        },
         // The ring, in four sectors, two of each. Mossdeep: wide caverns of mossrock over loam, with seams of
         // stone and patches of earth.
         new()
@@ -46,10 +57,15 @@ public static class Biomes
                 new() { Object = "glowcap", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 8 },
                 new() { Object = "glowcap", Ground = "loam", Where = LooseWhere.AwayFromWalls, OneIn = 90 },
                 new() { Object = "roots", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 25 },
+                // Ferns in the light of the glowcaps, by the rock and now and then away from it (decision 0127).
+                new() { Object = "fern", Ground = "loam", Where = LooseWhere.Beside, Beside = "mossrock-wall", OneIn = 14 },
+                new() { Object = "fern", Ground = "loam", Where = LooseWhere.AwayFromWalls, OneIn = 110 },
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
-            Life = [new() { Creature = "mossback", OneIn = 500 }],
+            Native = "mossback",
             Hollows = new() { Count = 3, Smallest = 4, Largest = 7 },
+            // Felt from its mossrock and loam, and strongly from glowcaps: sixty grown in the first area make it.
+            Felt = new() { Counts = [("mossrock-wall", 1), ("loam", 1), ("glowcap", 8)], AtLeast = 480, Rank = 2 },
         },
         // Cinderways: narrow winding ways through basalt over ash, with seams of stone, patches of slate, and
         // more pits.
@@ -66,11 +82,99 @@ public static class Biomes
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "basalt-wall", OneIn = 6 },
                 new() { Object = "loose-stones", Where = LooseWhere.Beside, Beside = "stone-wall", OneIn = 4 },
             ],
-            Life = [new() { Creature = "cinderback", OneIn = 350 }],
+            Native = "cinderback",
             Hollows = new() { Count = 2, Smallest = 3, Largest = 5, PatchOneIn = 3 },
+            Felt = new() { Counts = [("basalt-wall", 1), ("ash", 1)], AtLeast = 600, Rank = 2 },
         },
         // The great wall: deeprock without end, which nothing digs. The world's content ends at it, for now.
-        new() { Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground" },
+        new()
+        {
+            Name = "great-wall", Title = "The Great Wall", Zone = "great-wall", Wall = "deeprock-wall", Ground = "rimstone-ground",
+            Felt = new() { Counts = [("deeprock-wall", 2)], AtLeast = 256, Rank = 3, Over = FeltOver.Own },
+        },
+
+        // Biomes of places (decision 0073): of no zone, so on no map; each felt where a natural place's own ground is
+        // underfoot and enough of its own tiles lie within eight (Reach), so that its border is its outline and its name and song
+        // change where the light does. They rank above every biome of the map, the grove and the skywell above the meadow,
+        // whose grass and sky grass their rims share. The meadow is felt in the glade too.
+        new()
+        {
+            Name = "meadow", Title = "Brightlea", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("sky-grass", 1), ("sky-dark-grass", 1), ("sky-earth", 1)], AtLeast = 12, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-dark-grass", "sky-earth"] },
+        },
+        new()
+        {
+            Name = "grove", Title = "Petalwood", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("sky-petalfall", 1)], AtLeast = 3, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-petalfall"] },
+        },
+        new()
+        {
+            Name = "skywell", Title = "Skywell", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("sky-silt", 1), ("spring-water", 1)], AtLeast = 4, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["grass", "sky-grass", "sky-silt", "landing"] },
+        },
+        // The pond is under no sky: its song is the cave's.
+        new()
+        {
+            Name = "pond", Title = "Hushpool", Zone = "",
+            Felt = new() { Counts = [("still-water", 1)], AtLeast = 6, Rank = 4, Over = FeltOver.Near, Reach = 8, Underfoot = ["silt"] },
+        },
+        // The temple (decision 0120): on its slabs, and on the grass of the glade it stands in, wherever its walls or its floor are near. The
+        // way up to it is the temple's too, but under the rock: it is felt there by its paving.
+        new()
+        {
+            Name = "temple", Title = "Stonewake", Zone = "", Song = "daylight",
+            Felt = new()
+            {
+                Counts = [("temple-wall", 2), ("temple-floor", 1), ("temple-floor-broken", 1), ("temple-floor-ruined", 1), ("temple-star", 1), ("old-paving", 1), ("old-paving-broken", 1)],
+                AtLeast = 6, Rank = 6, Over = FeltOver.Near, Reach = 8,
+                Underfoot = ["temple-floor", "temple-floor-broken", "temple-floor-ruined", "temple-sign", "temple-star", "temple-channel-across", "temple-channel-down", "temple-sill-down", "temple-sill-across",
+                    "old-paving", "old-paving-broken", "sky-grass"],
+            },
+        },
+        // The keepers' house (decision 0126): it is paved as the way up to the temple is, and told from it by what only it has, near enough that all of its rooms are.
+        new()
+        {
+            Name = "keepers", Title = "Keepers' house", Zone = "",
+            Felt = new()
+            {
+                Counts = [("bloom-heart", 1), ("bloom-heart-given", 1), ("mural-garden", 1), ("mural-sun", 1), ("mural-court", 1), ("sun-glass", 1), ("court-water", 1)], AtLeast = 1, Rank = 7, Over = FeltOver.Near, Reach = 8,
+                Underfoot = ["old-paving", "old-paving-broken", "house-channel-across", "house-channel-down", "sky-grass", "bloom-heart", "bloom-heart-given", "court-way-dry", "loam", "earth-ground", "stone-ground", "ash"],
+            },
+        },
+        // The hidden beach (decision 0130): on its sand, and on the grass at the back of it.
+        new()
+        {
+            Name = "beach", Title = "Hidden beach", Zone = "", Song = "daylight",
+            Felt = new() { Counts = [("beach-sand", 1), ("sea-water", 1)], AtLeast = 4, Rank = 6, Over = FeltOver.Near, Reach = 8, Underfoot = ["beach-sand", "sky-grass"] },
+        },
+        // The forest path (decision 0131): its grass is the meadow's, and it is told from one by its own trees, its path and its brook.
+        new()
+        {
+            Name = "forest", Title = "Forest path", Zone = "", Song = "daylight",
+            Felt = new()
+            {
+                Counts = [("forest-path", 1), ("brook-water", 1), ("stepping-stone", 1), ("deep-tree", 4), ("gold-tree", 4), ("waystone", 4)], AtLeast = 4, Rank = 6, Over = FeltOver.Near, Reach = 8,
+                Underfoot = ["forest-path", "stepping-stone", "sky-grass", "sky-dark-grass"],
+            },
+        },
+        // The Blushgrove (decision 0137): all of it, from its own ground, which no other place has.
+        new()
+        {
+            Name = "blushgrove", Title = "Blushgrove", Zone = "", Song = "blushgrove",
+            Felt = new() { Counts = [("grove-grass", 1), ("grove-dark-grass", 1), ("grove-room", 1), ("grove-bridge", 1)], AtLeast = 6, Rank = 7, Over = FeltOver.Near, Reach = 8, Underfoot = ["grove-grass", "grove-dark-grass", "grove-room", "grove-bridge", "grove-step", "grove-spring"] },
+        },
+        // Amberhollow, with the Sleepy Mole in it (decision 0140): all of it, from its own ground.
+        new()
+        {
+            Name = "amberhollow", Title = "The Sleepy Mole", Zone = "", Song = "tavern",
+            Felt = new() { Counts = [("tavern-grass", 1), ("tavern-earth", 1), ("tavern-room", 1)], AtLeast = 6, Rank = 7, Over = FeltOver.Near, Reach = 8, Underfoot = ["tavern-grass", "tavern-earth", "tavern-room"] },
+        },
+        // The Starwell (decision 0125): on its water and its shore. Nothing comes there of itself.
+        new()
+        {
+            Name = "starwell", Title = "Starwell", Zone = "",
+            Felt = new() { Counts = [("star-water", 1)], AtLeast = 6, Rank = 5, Over = FeltOver.Near, Reach = 8, Underfoot = ["star-water", "sleeping-star", "woken-star", "star-heart", "star-heart-given", "stone-ground"] },
+        },
     ];
 
     static readonly Dictionary<string, BiomeKind> byName = All.ToDictionary(k => k.Name);

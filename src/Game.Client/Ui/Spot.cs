@@ -16,6 +16,14 @@ public readonly record struct Spot(SpotKind Kind, int Index = -1)
 
     public static Spot MakeButton(int button) => new(SpotKind.MakeButton, button);
 
+    public static Spot TalkChoice(int choice) => new(SpotKind.TalkChoice, choice);
+
+    public static Spot Ware(int ware) => new(SpotKind.Ware, ware);
+
+    public static Spot Note(int place) => new(SpotKind.Note, place);
+
+    public static Spot TradeButton(int button) => new(SpotKind.TradeButton, button);
+
     public static Spot TitleButton(int button) => new(SpotKind.TitleButton, button);
 
     public static Spot TitleField(int field) => new(SpotKind.TitleField, field);

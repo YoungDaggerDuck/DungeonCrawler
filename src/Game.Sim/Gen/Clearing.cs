@@ -34,17 +34,20 @@ public static class Clearing
 
     /// <summary>
     /// The bays round a rectangle of tiles, from (x, y), so wide and high: spread along its edge, each at a place hashed
-    /// with the salt, a tile or two out, of a radius of two or three.
+    /// with the salt, a tile or two out, of a radius of two or three. One number is hashed for the rectangle, then each
+    /// bay's place, distance out and radius from its index and a role of their own, so no two of them read the same bits
+    /// (milestone 13's last review; generation version 60).
     /// </summary>
     public static List<Chamber> BaysOf(int x, int y, int width, int height, int salt)
     {
         int edge = 2 * (width + height), count = Math.Max(1, edge / BayEvery), stretch = edge / count;
+        int own = unchecked((int)Hash.Bits(x, y, salt));
         var bays = new List<Chamber>(count);
         for (int i = 0; i < count; i++)
         {
-            int along = i * stretch + Hash.Below(x + i, y, salt, stretch);
-            int out_ = BayNearest + Hash.Below(x, y + i, salt, BayFarthest - BayNearest + 1);
-            int radius = BaySmallest + Hash.Below(x - i, y - i, salt, BayLargest - BaySmallest + 1);
+            int along = i * stretch + Hash.Below(i, 0, own, stretch);
+            int out_ = BayNearest + Hash.Below(i, 1, own, BayFarthest - BayNearest + 1);
+            int radius = BaySmallest + Hash.Below(i, 2, own, BayLargest - BaySmallest + 1);
             // Along the top edge, then down the east, back along the bottom and up the west.
             (int bx, int by) = along < width ? (x + along, y - out_)
                 : along < width + height ? (x + width - 1 + out_, y + along - width)

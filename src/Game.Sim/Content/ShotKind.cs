@@ -7,6 +7,10 @@ public sealed record ShotKind
 {
     public required string Name { get; init; }
 
+    /// <summary>The sound of loosing it, and of its landing on a wall (names in the client's sound library).</summary>
+    public string Sound { get; init; } = "";
+    public string Lands { get; init; } = "";
+
     /// <summary>Tiles a second.</summary>
     public double Speed { get; init; } = 15;
 
@@ -23,6 +27,35 @@ public sealed record ShotKind
 
     /// <summary>True if it goes on through a creature it has hit.</summary>
     public bool Pierces { get; init; }
+
+    /// <summary>
+    /// True if it comes back to the one who loosed it (decision 0114): half its life out, or at the first wall, it turns and
+    /// makes for them, and may hit on its way home what it hit on its way out.
+    /// </summary>
+    public bool Returns { get; init; }
+
+    // ---- What a wand throws (decision 0124): it goes through the air in leaps, over whatever is low, and does what it does where it comes down. ----
+
+    /// <summary>How many leaps it makes; 0 for a shot that flies straight. In the air it passes over everything but walls.</summary>
+    public int Leaps { get; init; }
+
+    /// <summary>How far one leap goes, in tiles. One that goes where it is aimed (Aimed) goes no further than this.</summary>
+    public double Leap { get; init; }
+
+    /// <summary>True if it comes down where the player points, when that is nearer than a whole leap.</summary>
+    public bool Aimed { get; init; }
+
+    /// <summary>How high the top of a leap is, in art pixels: for the picture alone.</summary>
+    public double High { get; init; }
+
+    /// <summary>How far round the place it comes down everything hostile is hit, in tiles, and pushed away from it.</summary>
+    public double Burst { get; init; }
+
+    /// <summary>Seconds what is hit there is held where it stands.</summary>
+    public double Holds { get; init; }
+
+    /// <summary>The sound of its coming down.</summary>
+    public string Bursts { get; init; } = "";
 
     /// <summary>How many times it may turn off a wall or a creature before the next meeting ends it.</summary>
     public int Bounces { get; init; }

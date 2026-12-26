@@ -22,6 +22,8 @@ public static class CoverTests
     [
         (640, 360), (641, 363), (800, 600), (1024, 768), (1280, 720), (1366, 768), (1440, 900), (1920, 1080),
         (2560, 1080), (2560, 1440), (3440, 1440), (3840, 2160), (1000, 1000), (720, 1280),
+        // Windows whose scale the camera's floor makes a step larger (decision 0062): 32:9, and a short wide one.
+        (3840, 1080), (1920, 620),
     ];
 
     // Where the player's figure is drawn this frame, its whole frame: the feet on their place, as the scene puts them.

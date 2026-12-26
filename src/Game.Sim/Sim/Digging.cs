@@ -1,6 +1,7 @@
 // Digging (engine guide §8.3). A wall, and an object that can be picked up, has health and a threshold. A
 // strike takes its harm less the threshold. At or under the threshold it takes nothing: the tool is too weak.
-// Health comes back after five seconds without a strike.
+// Health comes back after five seconds without a strike. Broken, it leaves what its kind leaves in its place (a
+// stump, chips: decision 0066), and what it drops, as many as luck gives within its kind's range (decision 0067).
 //
 // The health of struck tiles is kept in a small table by place, emptied as they heal. It is never saved.
 
@@ -47,26 +48,29 @@ public sealed class Digging
         return total;
     }
 
-    /// <summary>Every tile that has been struck and has not healed, with how much of its health is left, from 0 to 1: for the client to show.</summary>
-    public IEnumerable<(int X, int Y, double Left)> Hurt
+    /// <summary>Puts every tile that has been struck and has not healed into a list, with how much of its health is left, from 0 to 1: for the client to show, each frame, which keeps the list so that nothing is made.</summary>
+    public void Hurt(List<(int X, int Y, double Left)> into)
     {
-        get
+        into.Clear();
+        foreach (var (place, state) in struck)
         {
-            foreach (var (place, state) in struck)
-            {
-                ushort tile = s.World.GetTile(place.Layer, place.X, place.Y);
-                if (tile != Tiles.None) yield return (place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health);
-            }
+            ushort tile = s.World.GetTile(place.Layer, place.X, place.Y);
+            if (tile != Tiles.None) into.Add((place.X, place.Y, state.Left / (double)Tiles.Of(tile).Health));
         }
     }
 
-    /// <summary>What a strike would land on at a tile: its wall if it has one, else its object. Nothing if neither can be dug.</summary>
+    /// <summary>
+    /// What a strike would land on at a tile: its wall if it has one, else its object, else the floor laid there (decision
+    /// 0109). Nothing if what is there cannot be dug.
+    /// </summary>
     public (TileLayer Layer, TileKind Kind)? TargetAt(int x, int y)
     {
         ushort wall = s.World.GetTile(TileLayer.Wall, x, y);
         if (wall != Tiles.None) return Tiles.Of(wall).Health > 0 ? (TileLayer.Wall, Tiles.Of(wall)) : null;
         ushort obj = s.World.GetTile(TileLayer.Object, x, y);
-        return obj != Tiles.None && Tiles.Of(obj).Health > 0 ? (TileLayer.Object, Tiles.Of(obj)) : null;
+        if (obj != Tiles.None) return Tiles.Of(obj).Health > 0 ? (TileLayer.Object, Tiles.Of(obj)) : null;
+        ushort floor = s.World.GetTile(TileLayer.Floor, x, y);
+        return floor != Tiles.None && Tiles.Of(floor).Health > 0 ? (TileLayer.Floor, Tiles.Of(floor)) : null;
     }
 
     /// <summary>How much of its health the thing at a tile has left, from 0 to 1: 1 if it has not been struck.</summary>
@@ -76,15 +80,21 @@ public sealed class Digging
         return struck.TryGetValue((target.Layer, x, y), out Struck? state) ? state.Left / (double)target.Kind.Health : 1;
     }
 
-    /// <summary>One strike at a tile with some harm. Too weak or not is by the harm alone; what it takes is times as much (the digging skill).</summary>
-    public Strike Strike(int x, int y, int harm, double times = 1)
+    /// <summary>
+    /// One strike at a tile with some harm. Too weak or not is by the harm alone; what it takes is times as much (the
+    /// digging skill). What breaks bursts its drop at the tile's middle, or, where what it leaves blocks (a bare tree),
+    /// at the striker's feet if a striker is given, so that it never lies inside what stands (decision 0076).
+    /// </summary>
+    public Strike Strike(int x, int y, int harm, double times = 1, (double X, double Y)? striker = null)
     {
         if (TargetAt(x, y) is not { } target) return Sim.Strike.Nothing;
         (TileLayer layer, TileKind kind) = target;
         double cx = (x + 0.5) * World.TS, cy = (y + 0.5) * World.TS;
+        // Hands do nothing to a floor, and it does not ring: a house is lived in.
+        if (layer == TileLayer.Floor && harm <= kind.Threshold) return Sim.Strike.Nothing;
         if (harm <= kind.Threshold)
         {
-            s.Sound("too-hard-" + kind.Family, cx, cy);
+            s.Sounds.At(TileSounds.Of(kind).TooHard, cx, cy);
             return Sim.Strike.TooWeak;
         }
 
@@ -93,14 +103,42 @@ public sealed class Digging
         state.Since = 0;
         if (state.Left > 0)
         {
-            s.Sound("dig-" + kind.Family, cx, cy);
+            s.Sounds.At(TileSounds.Of(kind).Dig, cx, cy);
             return Sim.Strike.Hurt;
         }
 
-        s.World.SetTile(layer, x, y, Tiles.None); // the table's entry goes with the tile
-        s.Sound("break-" + kind.Family, cx, cy);
-        if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0) s.Drops.Burst(item.Id, kind.DropCount, cx, cy);
+        // What it leaves takes its place (a stump, chips: decision 0066; stems, a bare tree: 0076); the table's entry goes
+        // with the tile.
+        TileKind? left = Tiles.Named(kind.Leaves);
+        FishKind? swam = kind.Id == Tiles.FishBowl ? Bowls.In(s.World.GetState(layer, x, y)) : null;
+        s.World.SetTile(layer, x, y, left?.Id ?? Tiles.None);
+        s.Sounds.At(TileSounds.Of(kind).Break, cx, cy);
+        (double dx, double dy) = left is { Blocks: true } && striker is { } feet ? feet : (cx, cy);
+        if (Items.Named(kind.Drops) is { } item && kind.DropCount > 0)
+            s.Drops.Burst(item.Id, Luck.Count(s.Random, kind.DropCount, Math.Max(kind.DropCount, kind.DropsUpTo)), dx, dy);
+        foreach ((string held, int count) in kind.Holds)
+            if (Items.Named(held) is { } inside) s.Drops.Burst(inside.Id, count, dx, dy);
+        if (swam != null && Items.Named(swam.Name) is { } fish) s.Drops.Burst(fish.Id, 1, dx, dy);
+        if (kind.Piece >= 0) TakeTheRest(layer, x - kind.Piece, y, x);
         return Sim.Strike.Broke;
+    }
+
+    // The other pieces of a thing that lies over several tiles in a row (a fallen log), one of which has just broken:
+    // from its west end, each tile whose piece counts on from the last goes too, with its drop at its own middle (what
+    // is left blocks nothing), and what it had been struck is forgotten.
+    void TakeTheRest(TileLayer layer, int west, int y, int broken)
+    {
+        for (int i = 0; ; i++)
+        {
+            int x = west + i;
+            if (x == broken) continue;
+            TileKind piece = Tiles.Of(s.World.GetTile(layer, x, y));
+            if (piece.Piece != i) return;
+            s.World.SetTile(layer, x, y, Tiles.None);
+            struck.Remove((layer, x, y));
+            if (Items.Named(piece.Drops) is { } item && piece.DropCount > 0)
+                s.Drops.Burst(item.Id, Luck.Count(s.Random, piece.DropCount, Math.Max(piece.DropCount, piece.DropsUpTo)), (x + 0.5) * World.TS, (y + 0.5) * World.TS);
+        }
     }
 
     /// <summary>One tick: what has gone five seconds without a strike is whole again.</summary>

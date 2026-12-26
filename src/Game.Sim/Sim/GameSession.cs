@@ -9,6 +9,7 @@
 // session is given, so the same world, the same seed and the same intents play out the same every time.
 
 using Engine;
+using Game.Content;
 using Game.Gen;
 using Game.Worlds;
 
@@ -30,18 +31,92 @@ public sealed class GameSession
     /// <summary>How many ticks there have been.</summary>
     public long TickNo { get; private set; }
 
+    /// <summary>The tables of the world: its plan's, or for a world made by hand those given, else the game's.</summary>
+    public WorldTables Tables { get; }
+
+    /// <summary>The world's biomes and zones, resolved once: its plan's, or made from Tables for a world made by hand.</summary>
+    public BiomeRules Rules { get; }
+
+    /// <summary>How many of every tile each chunk holds, and where its lights are: worked out from the tiles, made first.</summary>
+    public Census Census { get; }
+
+    /// <summary>The biome felt at a place, from the census (decision 0060).</summary>
+    public Felt Felt { get; }
+
+    /// <summary>The spawn table of the world's tables, resolved (decision 0062).</summary>
+    public SpawnRules SpawnRules { get; }
+
+    /// <summary>The spawn director: what comes of itself, by the spawn table, in a band round the player.</summary>
+    public Spawning Spawning { get; }
+
+    /// <summary>The growth table of the world's tables, resolved (decision 0065).</summary>
+    public GrowthRules GrowthRules { get; }
+
+    /// <summary>Time written down: what changes with time fired when it is due, near or as its chunk comes back.</summary>
+    public Growth Growth { get; }
+
+    /// <summary>Moss that lives: it draws back from fire and creeps in again (decision 0121).</summary>
+    public Overgrowth Overgrowth { get; }
+
+    /// <summary>The stone that wakes in a temple, and the fight with it (decision 0122).</summary>
+    public Waking Waking { get; }
+
+    /// <summary>The whale of a Starwell, while somebody is there (decision 0125).</summary>
+    public Starwell Starwell { get; }
+
+    /// <summary>The keepers' house, while somebody is there (decision 0126).</summary>
+    public Keepers Keepers { get; }
+
+    /// <summary>The Blushgrove: the old man, the lanterns and all there is to do there (decision 0137).</summary>
+    public Blushgrove Blushgrove { get; }
+
+    /// <summary>The Sleepy Mole: who is there, what they do, and all one can do with them (decision 0141).</summary>
+    public Tavern Tavern { get; }
+
+    /// <summary>The fight with the Stranger of the Sleepy Mole, while there is one (decision 0149).</summary>
+    public Dare Dare { get; }
+
+    /// <summary>Whoever walks with the player for some days (decision 0148).</summary>
+    public Company Company { get; }
+
+    /// <summary>The line in the water, and the fish that have been caught (decision 0157).</summary>
+    public Angling Angling { get; }
+
+    /// <summary>What people have asked the player to do, one thing after another (decision 0156).</summary>
+    public Errands Errands { get; }
+
+    /// <summary>The flowers of the green book, out in the world while they are asked for (decision 0158).</summary>
+    public Herbal Herbal { get; }
+
+    /// <summary>What stands out in the world for the player to use because of an errand (decision 0158).</summary>
+    public Wild Wild { get; }
+
+    /// <summary>Fish bowls that stand about, and what swims in them (decision 0159).</summary>
+    public Bowls Bowls { get; }
+
+    /// <summary>What is being given to the player, and how it is given (decision 0138).</summary>
+    public Giving Giving { get; }
+
+    /// <summary>What the player has seen of the world: their map (decision 0155).</summary>
+    public Chart Chart { get; }
+
     public Generation Generation { get; }
     public Keeping Keeping { get; }
     public Player Player { get; }
     public Fighting Fighting { get; }
     public Mobs Mobs { get; }
     public Flight Flight { get; }
+    public Fires Fires { get; }
     public Digging Digging { get; }
     public Building Building { get; }
+    public Doors Doors { get; }
     public Drops Drops { get; }
     public Orders Orders { get; }
     public Crafting Crafting { get; }
     public Commands Commands { get; }
+
+    /// <summary>What could be heard: the simulation says it here, and the client's Soundscape listens.</summary>
+    public Sounds Sounds { get; }
 
     /// <summary>The player's intents for the next step. The client's controls write them; so do tests.</summary>
     public PlayerInput Input;
@@ -52,9 +127,6 @@ public sealed class GameSession
     /// </summary>
     public double Passing { get; set; }
 
-    /// <summary>Raised for everything that could be heard. Nothing listens yet.</summary>
-    public event Action<SoundEvent>? Sounded;
-
     /// <summary>Raised for what the player should be told: what they took up, a wall too hard, the console's answers.</summary>
     public event Action<Note>? Noted;
 
@@ -63,27 +135,56 @@ public sealed class GameSession
     /// dying. With a plan, the world is made from it as the player comes near; without one, the world is as it
     /// was handed in. What is far from the player is put away into the keeper, and brought back from it; with
     /// none given, it is kept in memory (KeptAside). A new game then makes the world round the player
-    /// (NewGame); a loaded one puts back what was saved (Game.Saves).
+    /// (NewGame); a loaded one puts back what was saved (Game.Saves). The world's tables are its plan's; a world
+    /// made by hand is played by the tables given, or the game's.
     /// </summary>
-    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null, IChunkKeeper? keeper = null)
+    public GameSession(World world, Mulberry32 random, double startX, double startY, Plan? plan = null, IChunkKeeper? keeper = null,
+        WorldTables? tables = null)
     {
         World = world;
         Random = random;
+        if (plan != null && tables != null && tables != plan.Tables) throw new ArgumentException("A world made from a plan is played by its plan's tables.", nameof(tables));
+        Tables = plan?.Tables ?? tables ?? WorldTables.Game;
+        Rules = plan?.Rules ?? new BiomeRules(Tables);
+        // The census first, so that it hears every chunk that comes; it counts those a world made by hand holds.
+        Census = new Census(world);
+        Felt = new Felt(Census, Rules, plan);
+        SpawnRules = new SpawnRules(Tables, Rules);
+        GrowthRules = new GrowthRules(Tables);
         Player = new Player(this, startX, startY);
         Fighting = new Fighting(this);
         Mobs = new Mobs(this);
         Flight = new Flight(this);
+        Fires = new Fires(this);
         Digging = new Digging(this);
         Building = new Building(this);
+        Doors = new Doors(this);
         Drops = new Drops(this);
+        // After the census, so that it has counted a chunk before a timer changes a tile of it.
+        Growth = new Growth(this);
+        Waking = new Waking(this);
+        Starwell = new Starwell(this);
+        Keepers = new Keepers(this);
+        Blushgrove = new Blushgrove(this);
+        Tavern = new Tavern(this);
+        Dare = new Dare(this);
+        Company = new Company(this);
+        Giving = new Giving(this);
+        Angling = new Angling(this);
+        Errands = new Errands(this);
+        Herbal = new Herbal(this);
+        Wild = new Wild(this);
+        Bowls = new Bowls(this);
+        Chart = new Chart(this);
+        Overgrowth = new Overgrowth(this);
         Orders = new Orders(this);
         Crafting = new Crafting(this);
         Commands = new Commands(this);
+        Spawning = new Spawning(this);
+        Sounds = new Sounds(this);
         Keeping = new Keeping(this, keeper ?? new KeptAside());
         Generation = new Generation(this, plan);
     }
-
-    public void Sound(string name, double x, double y) => Sounded?.Invoke(new SoundEvent(name, x, y));
 
     /// <summary>Tells the player something (Noted). Nothing in the simulation hears it.</summary>
     public void Note(in Note note) => Noted?.Invoke(note);
@@ -98,11 +199,30 @@ public sealed class GameSession
         Keeping.Step();      // and what is far from the player is put away
         Orders.Step();       // what the interface asked for, before the player acts on what they hold
         Fighting.Gather();   // what can be hit this tick, and where
-        Player.Step(StillWhilePassing(dt), dt);
+        PlayerInput input = StillWhilePassing(dt);
+        Chart.Step();        // what the player sees from where they stand goes on to their map
+        Doors.Step(input);   // what the player walks up to opens before they reach it
+        Player.Step(input, dt);
         Mobs.Step(dt);
+        Company.Step(dt);    // whoever walks with the player, if anybody does
+        Waking.Step(dt);     // the stone in the temple, if it is awake
+        Starwell.Step(dt);   // the whale of a Starwell, if somebody is there
+        Keepers.Step(dt);    // the rooms of the keepers' house, likewise
+        Blushgrove.Step(input, dt); // and all that is done in the Blushgrove
+        Tavern.Step(input, dt); // and everybody at the Sleepy Mole
+        Dare.Step(dt);       // the Stranger, if somebody has sat down across from him
+        Angling.Step(input, dt); // the line in the water
+        Errands.Step();      // what the player has said they will do for somebody
+        Herbal.Step(dt);     // the flowers they look for, if they do
+        Wild.Step(input);    // and E on whatever stands there for them
+        Giving.Step(dt);     // what somebody gives the player
         Flight.Step(dt);
+        Fires.Step(dt);
         Digging.Step(dt);
         Drops.Step(dt);
+        Growth.Step();       // what is due this tick: what grows and what comes back
+        Overgrowth.Step();   // on a beat, moss
+        Spawning.Step();     // on a beat, what comes of itself
 
         Input = Input.Seen(); // a press is acted on once
     }
@@ -120,12 +240,16 @@ public sealed class GameSession
     /// Puts back the clock and the count of ticks, for a session loaded from a save. The rest of what a save
     /// holds goes back through each system (Game.Saves).
     /// </summary>
-    public void Resume(double clock, long tickNo) => (Clock, TickNo) = (clock, tickNo);
+    public void Resume(double clock, long tickNo)
+    {
+        (Clock, TickNo) = (clock, tickNo);
+        Growth.Resume(tickNo);
+    }
 
     /// <summary>
     /// A number that is the same for two sessions exactly when everything that decides what happens next is
     /// the same: the world and what is put away, the player and what they carry (a lifted stack too), the
-    /// creatures, the shots and the drops, the struck tiles, the numbers given out, the random source, time
+    /// creatures, the shots, the fires, the stone that is awake, the whale of a well, the Blushgrove, the tavern, the fight with the Stranger, whoever walks with the player, what is being given and the drops, the struck tiles, the numbers given out, the random source, time
     /// still to pass, and the clock. Orders and intents are input and are not in it. Tests compare
     /// runs by it: played twice, or played straight through against saved, loaded and played on.
     /// </summary>
@@ -136,6 +260,18 @@ public sealed class GameSession
         h = Hashing.Player(h, Player.Keep(), Player.Wake);
         foreach (Mob mob in Mobs.All) h = Hashing.Mob(h, mob);
         foreach (Shot shot in Flight.All) h = Hashing.Shot(h, shot);
+        h = Fires.Hash(h);
+        h = Waking.Mixed(h);
+        h = Starwell.Mixed(h);
+        h = Keepers.Mixed(h);
+        h = Blushgrove.Mixed(h);
+        h = Tavern.Mixed(h);
+        h = Dare.Mixed(h);
+        h = Company.Mixed(h);
+        h = Giving.Mixed(h);
+        h = Angling.Mixed(h);
+        h = Errands.Mixed(h);
+        h = Herbal.Mixed(h);
         foreach (Drop drop in Drops.All) h = Hashing.Drop(h, drop);
         h = Hashing.Mix(h, Digging.Hash());
         h = Hashing.Mix(h, ((ulong)(uint)Mobs.NextId << 32) | (uint)Drops.NextId);

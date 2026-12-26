@@ -27,6 +27,38 @@ public sealed record StructureKind
     /// <summary>A stamp's rows, the northmost first, all of one length.</summary>
     public string[] Rows { get; init; } = [];
 
+    /// <summary>
+    /// What stands on a stamp, written apart from its ground for a stamp too large to read in one map (decision 0120): rows as many and as
+    /// long as Rows, each letter one of the table's or the legend's of which only the object is laid, and '.' for nothing. None for most.
+    /// </summary>
+    public string[] Things { get; init; } = [];
+
+    /// <summary>
+    /// How far moss has grown over a stamp's floor (decision 0121): rows as many and as long as Rows, a digit a tile from 0 to
+    /// Overgrowth's most, and '.' for none. Where a digit is over 1 the seed moves it by one either way. None for most.
+    /// </summary>
+    public string[] Moss { get; init; } = [];
+
+    /// <summary>
+    /// Which picture of its kind the thing on a tile of a stamp is, from its north-west corner (decision 0130): for a thing that stands over many tiles, a piece to a tile. It
+    /// goes before what its letter says. None for most.
+    /// </summary>
+    public (int X, int Y, int Piece)[] Marks { get; init; } = [];
+
+    /// <summary>
+    /// What is laid tile by tile over what its letters say (decision 0137), for a place where nearly every tile is a picture of its own: a tile by name, on whichever layer it is of, and where, from the
+    /// north-west corner, and in which state. A wall that is built keeps its state on the ground under it. In the order they are written, a later one over an earlier. None for most.
+    /// </summary>
+    public (string Tile, (int X, int Y, int State)[] At)[] Sets { get; init; } = [];
+
+    /// <summary>The state of its ground, tile by tile (decision 0137): rows as many and as long as Rows, '.' for 0, a digit, and past nine a letter from 'a'. None for most.</summary>
+    public string[] GroundStates { get; init; } = [];
+
+    /// <summary>
+    /// How many plots across it lies (decision 0137): 1 for all but a place broader than a plot holds, which stands InWorld and is laid over so many beside each other.
+    /// </summary>
+    public int PlotsAcross { get; init; } = 1;
+
     /// <summary>True if a stamp may be laid turned and mirrored, in any of eight ways, as its generator chooses.</summary>
     public bool Turns { get; init; } = true;
 
@@ -38,6 +70,9 @@ public sealed record StructureKind
 
     /// <summary>How far across or down a joined structure may spread, in tiles.</summary>
     public int Spread { get; init; } = 40;
+
+    /// <summary>How a ringed place grows (decision 0070): its lobes, its bands, what is strewn and its doors.</summary>
+    public RingedRule? Ringed { get; init; }
 
     /// <summary>
     /// The ground its own floors are of, by a ground tile's name: what its G, L, C, '+' and '@' stand on. The biome's

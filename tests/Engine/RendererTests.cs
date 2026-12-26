@@ -361,6 +361,33 @@ public static class RendererTests
     }
 
     [GpuTest]
+    public static void ATintToEachCornerIsBlendedBetweenThem(Renderer2D renderer)
+    {
+        var picture = new PixelCanvas(8, 8);
+        picture.Fill(new Rgba(250, 250, 250));
+        using var canvas = new GpuCanvas(renderer, 17, 8);
+        Rgba dark = new(51, 51, 51), middle = new(153, 153, 153), bright = new(255, 255, 255);
+        renderer.Begin(canvas);
+        // Two parts side by side that share the light at the corners between them.
+        renderer.Corners = (dark, middle, dark, middle);
+        renderer.DrawImage(picture, 0, 0);
+        renderer.Corners = (middle, bright, middle, bright);
+        renderer.DrawImage(picture, 8, 0);
+        renderer.Corners = null;
+        renderer.DrawImage(picture, 16, 0, 1, 1);
+        renderer.End();
+
+        PixelCanvas p = canvas.Read();
+        for (int x = 1; x < 16; x++)
+        {
+            int step = p.GetPixel(x, 4).R - p.GetPixel(x - 1, 4).R;
+            Check.That(step is >= 8 and <= 17, $"It grows brighter by the same from pixel to pixel, across the seam too (at {x}, by {step}).");
+        }
+        Check.That(p.GetPixel(0, 4).R is > 50 and < 66 && p.GetPixel(15, 4).R is > 234 and < 251, "From the one side's tint to the other's.");
+        Check.Equal(new Rgba(250, 250, 250), p.GetPixel(16, 0), "With none set a picture is as it is again.");
+    }
+
+    [GpuTest]
     public static void DrawingIntoAnotherCanvasForAWhileKeepsBothStates(Renderer2D renderer)
     {
         using var main = new GpuCanvas(renderer, 8, 8);

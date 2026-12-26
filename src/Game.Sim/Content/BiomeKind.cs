@@ -1,7 +1,9 @@
 // A kind of biome: one line of the table in Biomes.cs (decision 0046). It is data only, naming other content by
 // string: the zone of the world it is in and its share of it, its rock and grounds, what of it is open, its
-// pits, what lies loose on it, what lives in it, and the hollows its plots plan. Generation reads it (Game.Gen's BiomeRules, the passes);
-// what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band.
+// pits, what lies loose on it, its native creature, the hollows its plots plan, and what makes a place feel like it
+// (decision 0060). Generation reads it (Game.Gen's BiomeRules, the passes); the simulation reads how it is felt
+// (Game.Sim's Felt); what it looks like is its tiles' looks. A biome with no open rule is solid rock: a band. A biome
+// of no zone is a biome of places (decision 0073): never on the map, only felt, where a natural place's own ground is.
 
 namespace Game.Content;
 
@@ -13,21 +15,21 @@ public sealed record BiomeKind
     /// <summary>What the player is shown: the owner names it.</summary>
     public required string Title { get; init; }
 
-    /// <summary>The zone of the world's shape it is in, by name (WorldShape.cs).</summary>
+    /// <summary>The zone of the world's shape it is in, by name (WorldShape.cs); "" for a biome of places, which no map has.</summary>
     public required string Zone { get; init; }
 
     /// <summary>Its share of its zone, against the other biomes there: the sectors go round in table order.</summary>
     public int Share { get; init; } = 1;
 
-    /// <summary>Its rock: a wall, by name, standing on that wall's own ground (TileKind.Under).</summary>
-    public required string Wall { get; init; }
+    /// <summary>Its rock: a wall, by name, standing on that wall's own ground (TileKind.Under). "" only for a biome of places.</summary>
+    public string Wall { get; init; } = "";
 
     /// <summary>A second rock that runs through the first in seams where its rule holds, by name; "" for none.</summary>
     public string SeamWall { get; init; } = "";
     public NoiseRule? Seam { get; init; }
 
-    /// <summary>The ground of its open floor, by name.</summary>
-    public required string Ground { get; init; }
+    /// <summary>The ground of its open floor, by name. "" only for a biome of places.</summary>
+    public string Ground { get; init; } = "";
 
     /// <summary>A second ground in patches where its rule holds, by name; "" for none.</summary>
     public string PatchGround { get; init; } = "";
@@ -42,9 +44,25 @@ public sealed record BiomeKind
     /// <summary>What lies loose on its open ground, the first rule that applies winning.</summary>
     public LooseRule[] Loose { get; init; } = [];
 
-    /// <summary>What lives in it, put there when a chunk is first made.</summary>
-    public LifeRule[] Life { get; init; } = [];
+    /// <summary>
+    /// Its native creature, by name; "" for none: what a structure's places for a creature ('C') hold when it is laid
+    /// in it (decisions 0052 and 0062). Ordinary creatures come of themselves, by the spawn table (Spawns.cs).
+    /// </summary>
+    public string Native { get; init; } = "";
 
     /// <summary>The hollows a plot whose middle is in it has (decision 0053): none in the first area, whose chambers are the plan's.</summary>
     public HollowRule? Hollows { get; init; }
+
+    /// <summary>
+    /// What makes a place feel like it, from the tiles counted round it (decision 0060). None: it is never felt, only
+    /// fallen back to where the map puts it and nothing is felt.
+    /// </summary>
+    public FeltRule? Felt { get; init; }
+
+    /// <summary>
+    /// The song heard where it is felt, by name (the client's Music); "" for the cave's own (decision 0060). The biomes of
+    /// the map say "", and the places under the sky "daylight" (decision 0075); MusicTests checks that each name is a song
+    /// of the book.
+    /// </summary>
+    public string Song { get; init; } = "";
 }

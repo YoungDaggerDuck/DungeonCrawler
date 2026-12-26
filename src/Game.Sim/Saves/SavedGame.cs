@@ -4,12 +4,12 @@
 // other copy of the game opens it meanwhile (WorldInUseException). A new world is saved at once.
 //
 // A world opens only in the version of the game that began it (decision 0050): one whose world.json is of
-// another format, or was begun with another version of generation, or one with a region file of a later
-// format, is another version's. It is not opened at all, and nothing of it is read, written, set aside or
+// another format, or was begun with another version of generation, or one with a region file of another
+// format (decision 0065), is another version's. It is not opened at all, and nothing of it is read, written, set aside or
 // begun over: WorldUnavailableException says, in a sentence, that an earlier or a later version made it.
 //
-// Before anything of a world is read, its region files are looked over (Sweep): one of a later format makes
-// the world a later game's, as above; one from a save later than world.json's did not finish, and is set
+// Before anything of a world is read, its region files are looked over (Sweep): one of another format makes
+// the world another game's, as above; one from a save later than world.json's did not finish, and is set
 // aside, the copy before it put back in its place. So the region files a session finds are of its
 // world.json's save or before, and its own saves are numbered on from there (decision 0024).
 //
@@ -18,9 +18,14 @@
 // told why. Nothing that could not be read is ever written over. A world that cannot be opened now, though
 // nothing says it is lost (another copy of the game holds it, its folder cannot be written, the file system
 // will not let a file of it be read even after a few tries), is not opened at all: WorldUnavailableException.
+//
+// An opening, or a new world, may be given a stir of fresh luck (decision 0064): it is mixed into the session's
+// random state alone, kept in world.json's stirs from the next save, added to luck.txt before the first tick, and said
+// on the console. With none, a world opens exactly as it was saved, as every test's does unless it asks.
 
 using Engine;
 using Engine.Platform;
+using Game.Content;
 using Game.Gen;
 using Game.Sim;
 using Game.Worlds;
@@ -31,6 +36,12 @@ public static class SavedGame
 {
     /// <summary>The folder of worlds, a world's small state file, the folder of its region files, and its lock.</summary>
     public const string WorldsFolder = "worlds", WorldFile = "world.json", RegionsFolder = "regions", LockFile = ".lock";
+
+    /// <summary>
+    /// The log of a world's stirs of fresh luck, a line each, added to before the first tick of every stirred opening
+    /// (decision 0064). No save reads it; it is for playing a session again.
+    /// </summary>
+    public const string LuckFile = "luck.txt";
 
     /// <summary>
     /// How many times, a tenth of a second apart, opening tries what the file system will not let it do: the
@@ -87,9 +98,11 @@ public static class SavedGame
     /// <summary>
     /// A new world of a seed, begun in a folder of its own and saved at once, with what a new player carries.
     /// The name is the folder's; a free one is found if none is given. WorldInUseException if a world of that
-    /// name is open in another copy of the game; WorldUnavailableException if its folder cannot be written.
+    /// name is open in another copy of the game; WorldUnavailableException if its folder cannot be written. It is
+    /// played by the game's tables, or a test's own.
     /// </summary>
-    public static OpenedWorld Begin(Storage storage, int seed, string? name = null, string? notice = null, string? detail = null)
+    public static OpenedWorld Begin(Storage storage, int seed, string? name = null, string? notice = null, string? detail = null,
+        WorldTables? tables = null, uint? stir = null)
     {
         name ??= FreeName(storage);
         string folder = FolderOf(storage, name);
@@ -99,12 +112,14 @@ public static class SavedGame
         try
         {
             var regions = new Regions(Path.Combine(folder, RegionsFolder), latestSave: 0);
-            GameSession session = NewGame.Start(seed, regions);
-            var saving = new Saving(session, regions, folder, latestSave: 0, Plan.GenVersion, Now(), hold);
+            GameSession session = NewGame.Start(seed, regions, tables, stir);
+            Stir[] stirs = stir is { } s ? [new Stir(0, 0, s)] : [];
+            var saving = new Saving(session, regions, folder, latestSave: 0, Plan.GenVersion, Now(), hold, stirs);
             var told = new List<string>();
             var details = new List<string>();
             if (notice != null) told.Add(notice);
             if (detail != null) details.Add($"{notice} ({detail})");
+            if (stirs.Length > 0) Record(folder, stirs[0], details);
             SaveResult first = saving.SaveNow();
             if (!first.Done)
             {
@@ -126,22 +141,23 @@ public static class SavedGame
     /// The world kept under a name, as it was last saved; or, if it cannot be read, a new world of the seed
     /// given, begun in a folder of its own, with the player told why. WorldUnavailableException if it cannot
     /// be opened now though nothing says it is lost (WorldInUseException if another copy of the game has it
-    /// open), or if another version of the game made it: then nothing of it is changed.
+    /// open), or if another version of the game made it: then nothing of it is changed. It is played by the game's
+    /// tables, or a test's own, which must be the tables it was saved with.
     /// </summary>
-    public static OpenedWorld Open(Storage storage, string name, int newSeed)
+    public static OpenedWorld Open(Storage storage, string name, int newSeed, WorldTables? tables = null, uint? stir = null)
     {
-        if (!Exists(storage, name)) return Begin(storage, newSeed, notice: $"There was no world '{name}' to go on with, so a new world was begun.");
+        if (!Exists(storage, name)) return Begin(storage, newSeed, notice: $"There was no world '{name}' to go on with, so a new world was begun.", tables: tables, stir: stir);
         string folder = FolderOf(storage, name);
         FileStream hold = Hold(name, folder, beginning: false);
         OpenedWorld Instead(string notice, string? detail)
         {
             hold.Dispose();
-            return Begin(storage, newSeed, notice: notice, detail: detail);
+            return Begin(storage, newSeed, notice: notice, detail: detail, tables: tables, stir: stir);
         }
 
         try
         {
-            return Opening(name, folder, hold, Instead);
+            return Opening(name, folder, hold, Instead, tables, stir);
         }
         catch
         {
@@ -182,13 +198,13 @@ public static class SavedGame
 
     // The rest of Open, with the world's lock held: let go of by Instead if a new world is begun instead, or
     // handed to the world's Saving. A file that cannot be read just now is no reason to begin another world.
-    static OpenedWorld Opening(string name, string folder, FileStream hold, Func<string, string?, OpenedWorld> Instead)
+    static OpenedWorld Opening(string name, string folder, FileStream hold, Func<string, string?, OpenedWorld> Instead, WorldTables? tables, uint? stir)
     {
         string notNow = $"The world '{name}' could not be read just now. Its files were left as they are.";
         Loaded<SavedWorld> loaded;
         try
         {
-            loaded = Trying(() => Storage.Read(Path.Combine(folder, WorldFile), WorldJson.Read), e => new WorldUnavailableException(name, notNow, e.Message));
+            loaded = Trying(() => Storage.Read(Path.Combine(folder, WorldFile), bytes => WorldJson.Read(bytes, tables)), e => new WorldUnavailableException(name, notNow, e.Message));
         }
         catch (NotSupportedException e)
         {
@@ -211,6 +227,8 @@ public static class SavedGame
         {
             case Swept.Later:
                 throw new WorldUnavailableException(name, AnotherVersion(name, later: true), "a region file is of a later format");
+            case Swept.Earlier:
+                throw new WorldUnavailableException(name, AnotherVersion(name, later: false), $"a region file is of an earlier format (this version reads {RegionFile.Format})");
             case Swept.Unfinished:
                 Tell($"The last save of '{name}' did not finish, so the world is as it was saved before it.", null);
                 break;
@@ -224,7 +242,9 @@ public static class SavedGame
 
         var world = new World(saved.Seed);
         var regions = new Regions(regionsFolder, saved.Save);
-        var session = new GameSession(world, new Mulberry32(saved.Random), saved.Wake.X, saved.Wake.Y, saved.Plan, regions);
+        // Fresh luck, if a stir is given, mixed into the session's chance alone (decision 0064); exact if not.
+        var session = new GameSession(world, new Mulberry32(stir is { } fresh ? Luck.Stirred(saved.Random, fresh) : saved.Random),
+            saved.Wake.X, saved.Wake.Y, saved.Plan, regions);
 
         // The chunks that were in the world come back from their region files as they were, without what their
         // records may hold besides: world.json holds what stands in them. One that cannot be read at all is made
@@ -240,6 +260,24 @@ public static class SavedGame
         session.Mobs.NextId = saved.NextMob;
         session.Drops.NextId = saved.NextDrop;
         session.Flight.NextId = saved.NextShot;
+        session.Waking.Resume(saved.Waking);
+        session.Starwell.Resume(saved.Starwell);
+        session.Keepers.Resume(saved.Keepers);
+        session.Blushgrove.Resume(saved.Grove);
+        session.Tavern.Resume(saved.Tavern);
+        session.Dare.Resume(saved.Dare);
+        session.Company.Resume(saved.Friend);
+        session.Giving.Resume(saved.Given);
+        session.Angling.Resume(saved.Angling.Line);
+        session.Angling.Gain(saved.Angling.Tackle);
+        foreach ((FishKind kind, int count, int best) in saved.Angling.Caught) session.Angling.Resume(kind, count, best);
+        foreach (SavedErrand e in saved.Errands) session.Errands.Resume(e.Line, e.Step, e.Taken, e.Done, e.Places, e.Shown);
+        session.Herbal.Resume(saved.Flowers);
+        session.Chart.Restore(saved.Chart.Places, saved.Chart.Marks);
+        // Their map: one that cannot be read is begun again, and nothing else is the worse for it.
+        Loaded<List<(int, int, ushort[])>> chart = Storage.Read(Path.Combine(folder, ChartFile.Name), ChartFile.Unpack);
+        if (chart.Value is { } seen) session.Chart.Restore(seen);
+        if (chart.Problem != null) Tell(chart.Value != null ? "The map could not be read, so the one before it was opened." : "The map could not be read, and is begun again.", chart.Problem);
         // What the player held and no slot could take as it was read (decision 0034) is laid at their feet, once
         // the drops kept are back and the number the next one gets is known, so that no two drops share one.
         foreach (ItemStack stack in saved.Player.Loose ?? []) session.Drops.Spawn(stack.Item, stack.Count, saved.Player.X, saved.Player.Y);
@@ -255,15 +293,42 @@ public static class SavedGame
             for (int i = px - Generation.AtOnce; i <= px + Generation.AtOnce; i++)
                 whole &= world.GetChunk(i, j) != null;
         if (!whole) session.Generation.EnsureAround(saved.Player.X, saved.Player.Y);
+        else session.Generation.PlanAround(saved.Player.X, saved.Player.Y);
 
         foreach (string problem in regions.Problems) Tell(problem, null);
         details.AddRange(regions.Details);
         regions.Problems.Clear();
         regions.Details.Clear();
         if (lost > 0 && notices.Count == 0) Tell("Part of the world could not be read, and will be made again from the seed.", $"{lost} chunks of '{name}' were not in its region files");
-        var saving = new Saving(session, regions, folder, saved.Save, saved.BegunWith, saved.Begun, hold);
+        var stirs = new List<Stir>(saved.Stirs);
+        if (stir is { } value)
+        {
+            stirs.Add(new Stir(saved.Save, saved.Tick, value));
+            if (stirs.Count > WorldJson.StirsKept) stirs.RemoveRange(0, stirs.Count - WorldJson.StirsKept);
+            Record(folder, stirs[^1], details);
+        }
+        var saving = new Saving(session, regions, folder, saved.Save, saved.BegunWith, saved.Begun, hold, stirs);
         return new OpenedWorld(session, saving, name, notices, details);
     }
+
+    // A stir of fresh luck, kept before the first tick: a line added to the world's luck.txt, and said on the console. A
+    // world opens all the same if the line cannot be written, and the console says the stir instead.
+    static void Record(string folder, Stir stir, List<string> details)
+    {
+        try
+        {
+            Storage.Append(Path.Combine(folder, LuckFile), $"save {stir.Save}, tick {stir.Tick}, stir {stir.Value}, {Now()}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            details.Add($"The stir could not be added to {LuckFile} ({e.Message}).");
+        }
+        details.Add(StirSaid(stir));
+    }
+
+    /// <summary>What the console is told of an opening's stir of fresh luck.</summary>
+    public static string StirSaid(Stir stir) =>
+        $"Luck was stirred with {stir.Value} at tick {stir.Tick} (opening save {stir.Save}); --stir {stir.Value} opens it so again.";
 
     /// <summary>What the player is told of a world that another version of the game made, and that is not opened.</summary>
     public static string AnotherVersion(string name, bool later) => later
@@ -275,12 +340,15 @@ public static class SavedGame
     {
         Whole,
         Unfinished,
+        Earlier,
         Later,
     }
 
     /// <summary>
-    /// Looks over a world's region files before anything of it is read. One of a later format makes the world
-    /// a later game's, and nothing is touched. One from a save later than world.json's did not finish: it is
+    /// Looks over a world's region files before anything of it is read. One of another format makes the world
+    /// another game's, a later one's if any is later, else an earlier one's (decision 0065: a record of format 1 has no
+    /// timers, and would be misread or lost when its region was written again), and nothing is touched. One from a save
+    /// later than world.json's did not finish: it is
     /// set aside, and the copy kept before it is put back in its place if it belongs with world.json; a copy
     /// from such a save is set aside too. Afterwards no region file is of a save later than world.json's, and
     /// the moves are on the disk. A file it cannot look at just now (held) is left to the reading's own check.
@@ -291,8 +359,15 @@ public static class SavedGame
         // Windows matches a pattern's three-letter ending loosely, so the names are checked again.
         string[] files = [.. Directory.GetFiles(regionsFolder, "r.*.bin").Where(f => f.EndsWith(".bin", StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
         string[] copies = [.. Directory.GetFiles(regionsFolder, "r.*.bin" + Storage.Backup).Where(f => f.EndsWith(".bin" + Storage.Backup, StringComparison.Ordinal)).Order(StringComparer.Ordinal)];
+        bool earlier = false;
         foreach (string file in files.Concat(copies))
-            if (RegionFile.Peek(file) is { } head && head.Format > RegionFile.Format) return Swept.Later;
+        {
+            if (RegionFile.Peek(file) is not { } head) continue;
+            if (head.Format > RegionFile.Format) return Swept.Later;
+            // A format no game wrote (0) is a damaged file, which reading sets aside; it says nothing of the version.
+            earlier |= head.Format >= 1 && head.Format < RegionFile.Format;
+        }
+        if (earlier) return Swept.Earlier;
 
         var swept = Swept.Whole;
         foreach (string file in files)
@@ -324,10 +399,10 @@ public static class SavedGame
     /// saved most lately; and if there is none, begins a new world of the seed given. WorldUnavailableException
     /// if that world cannot be opened, or begun, now.
     /// </summary>
-    public static OpenedWorld Continue(Storage storage, string? lastWorld, int newSeed)
+    public static OpenedWorld Continue(Storage storage, string? lastWorld, int newSeed, WorldTables? tables = null, uint? stir = null)
     {
         string? name = !string.IsNullOrEmpty(lastWorld) && IsName(lastWorld) && Exists(storage, lastWorld) ? lastWorld : MostRecent(storage);
-        return name != null ? Open(storage, name, newSeed) : Begin(storage, newSeed);
+        return name != null ? Open(storage, name, newSeed, tables, stir) : Begin(storage, newSeed, tables: tables, stir: stir);
     }
 
     /// <summary>

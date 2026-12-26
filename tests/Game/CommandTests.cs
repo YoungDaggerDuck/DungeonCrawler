@@ -1,7 +1,7 @@
 // Tests of the developer's console (Game.Sim's Commands.cs and its parts): reading a line, finding a kind by
 // its name, its title or its beginning, and answering a near miss; /give, /spawn, /time and /time pass,
-// /find and /help, /go to a biome and back, each carried out at the start of the next tick and answered with a
-// note.
+// /find and /help, /go to a biome and back, /felt, each carried out at the start of the next tick and answered with
+// a note.
 
 using Engine.Testing;
 using Game.Content;
@@ -41,7 +41,7 @@ public static class CommandTests
         Note wooden = play.Command("/give wood-");
         Check.Equal(NoteKind.Refused, wooden.Kind, "A beginning that fits more than one kind is refused.");
         Check.Equal("'wood-' could be wood-pick, wood-sword or wood-bow.", wooden.Text, "And it names each it could be, to choose from.");
-        Check.Equal("'moss-' could be moss-hood, moss-tunic or moss-leggings.", play.Command("/give moss-").Text,
+        Check.Equal("'moss-' could be moss-hood, moss-tunic, moss-leggings or moss-tench.", play.Command("/give moss-").Text,
             "The kinds a beginning fits are named by what can be typed, in the table's order.");
         Check.Equal(carried, Carried(play.Player.Bag), "Nothing was given by a name that fit several.");
         Check.Equal("Gave 1 wood.", play.Command("/give wood").Text, "A name that is a kind's own is that kind, though it begins others too.");
@@ -199,19 +199,19 @@ public static class CommandTests
     {
         var plan = new Plan(1);
         string Completed(string line) => string.Join(", ", Commands.Complete(line, plan));
-        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings", Completed("/give mo"),
+        Check.Equal("/give moss, /give moss-hood, /give moss-tunic, /give moss-leggings, /give mole-die, /give moss-tench, /give moon-ray", Completed("/give mo"),
             "After /give, only items: not the mossback, which is a creature.");
-        Check.Equal("/spawn mossback", Completed("/spawn mo"), "After /spawn, only creatures.");
-        Check.Equal("/find mossrock-wall, /find mossback, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mossdeep", Completed("/find mo"),
+        Check.Equal("/spawn mossback, /spawn motewing, /spawn moss-slime", Completed("/spawn mo"), "After /spawn, only creatures.");
+        Check.Equal("/find mossrock-wall, /find moss-sprout, /find moss-clump, /find moss-carpet, /find moss-thicket, /find moss-thicket-low, /find mossback, /find motewing, /find moss-slime, /find moss, /find moss-hood, /find moss-tunic, /find moss-leggings, /find mole-die, /find moss-tench, /find moon-ray, /find mossdeep", Completed("/find mo"),
             "After /find, tiles, creatures, items and biomes.");
         Check.Equal("/go mossdeep", Completed("/go mo"), "After /go, the biomes that can be stood in.");
-        Check.Equal("/go start", Completed("/go st"), "And the start.");
+        Check.Equal("/go starwell, /go start", Completed("/go st"), "And the start, after the places that begin as it does.");
         Check.Equal("", Completed("/go great"), "Not the great wall, which is solid rock.");
         // The biomes are the session's plan's, from its tables (the review of milestone 12, N3).
         Check.Equal("/go earthy", string.Join(", ", Commands.Complete("/go ea", new Plan(1, TestTables.FourSectors))), "A plan of other tables completes its own biomes.");
         Check.Equal("", string.Join(", ", Commands.Complete("/go mo", new Plan(1, TestTables.FourSectors))), "And not the game's it does not have.");
         Check.Equal("/go start", string.Join(", ", Commands.Complete("/go ", null)), "A cave not made from a plan completes only the start.");
-        Check.Equal("/find stone-ground, /find stone-wall, /find stone, /find stone-pick, /find stone-sword, /find start", Completed("/find st"), "And its own words.");
+        Check.Equal("/find stone-ground, /find stone-wall, /find stone-chips, /find still-water, /find star-water, /find star-heart, /find star-heart-given, /find stepping-stone, /find stone, /find stone-pick, /find stone-sword, /find stone-mask, /find starling, /find starwell, /find start", Completed("/find st"), "And its own words.");
         Check.Equal("/time pass", Completed("/time p"), "After /time, its one word.");
         Check.Equal("/help give", Completed("/help gi"), "After /help, a command's name.");
         Check.Equal("", Completed("/give stone 5") + Completed("/give stone "), "A count is not completed, nor anything after one.");
@@ -421,7 +421,7 @@ public static class CommandTests
             }
         Check.Equal("Clay Hollows is where you stand, at (0, 0).", Run(s, "/find clay hollows").Text, "A biome by its title; the one the player is in, where they stand.");
         Check.That(!Run(s, "/find moss").Text.Contains("Mossdeep", StringComparison.Ordinal), "A name that only begins a biome's is not the biome: moss is still the item.");
-        Check.Equal(0, s.Generation.Made - 49, "Finding a biome makes nothing.");
+        Check.Equal((2 * Generation.Around + 1) * (2 * Generation.Around + 1), s.Generation.Made, "Finding a biome makes nothing.");
     }
 
     // How many things a bag holds, in all its slots.
@@ -430,5 +430,32 @@ public static class CommandTests
         int count = 0;
         for (int i = 0; i < Bag.AllSlots; i++) count += bag[i].Count;
         return count;
+    }
+    [Test]
+    public static void FeltSaysWhatIsFeltHereAndDrawsNoChance()
+    {
+        // Nine chunks of loam with a glowcap in a corner, the player in the middle.
+        var rows = new string[48];
+        for (int y = 0; y < 48; y++)
+            rows[y] = new string([.. Enumerable.Range(0, 48).Select(x => (x, y) == (24, 24) ? '@' : (x, y) == (0, 0) ? 'g' : 'j')]);
+        var play = new Play(new TextMap(rows));
+        uint random = play.Session.Random.State;
+        Check.Equal("Felt here: Mossdeep, 2,311 of 480 (Loam 2,303, Glowcap 1 × 8). Could come: Mossback, Moss slime, Puddle slime, Bone slime.", play.Command("/felt").Text,
+            "/felt says the biome felt where the player stands, its score against what it needs, the tiles counted, and what could come.");
+        Check.Equal(random, play.Session.Random.State, "It draws no chance.");
+        Check.Equal(NoteKind.Refused, play.Command("/felt here").Kind, "/felt takes nothing after it.");
+
+        var bare = new Play(new TextMap(
+            "................",
+            ".......@........"));
+        Check.Equal("Nothing is felt here, and no map says what it is. Nearest: Clay Hollows, 32 of 900 (Earth 32). Nothing would come here.", bare.Command("/felt").Text,
+            "Where nothing is felt it says so, and which biome came nearest.");
+
+        var hands = NewGame.Start(1);
+        hands.Orders.Add(Order.Command("/felt"));
+        string? said = null;
+        hands.Noted += note => said = note.Text;
+        hands.Step();
+        Check.That(said != null && said.StartsWith("Felt here: Clay Hollows, ", StringComparison.Ordinal), $"At the start of a new world, the hollows are felt: {said}");
     }
 }

@@ -1,24 +1,24 @@
-bbbhhhAbbbbbbbbbbbbhhhhhhhhhAhAhAhAhbbbbbbbbbbbbhbbbbAhhhhhhhhhhbbbbbhAhhhhhhbbbbbbbbbbb#######h
-bbbhhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhbbbbbbhhhhhhAbbbbbbbbbbb######h
-bbbbhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbAhhhhhhhhhhhhhhhhhbbbbbbbAhhhhh bbbbbbbbbb######h
-bbbbhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhbbbbbbbbhhhhhh  hbbbbbbb######h
-bbbbAhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbAhhhbbbhhhhhhhhhhhbbbbbbbbbbhhhhhhhhhhbbbbbb#####h
-bbbbhhhbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb::hhbbbbhhhhhhhhhhbbbbbbbbbbbbAhhhhhhhhhbbbbb####h
-bbbbhhh:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbO:::bbbbbhhhhhhhhhhbbbbbbbbbbbbbhhAhhhhhhbbbbbbbbh
-bbbO:::::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:::::bbbbb: hhh hhhbbbbbbbbbbbbbbbbbbbhAhhAbbbbbbh
-bbb:::::::bb##bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbO::::bbbbbb:hhh hhhbbbbbbbbbbbbbbbbbbbbbhhhh hbbbb
-hh::::::::#####bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:::::bbbbbbbhhh hhhbbbbbbbbbbbbbbbbbbbbbbhh   hhhb
-hh::::::::bb##bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb::::bbbbbb#hhhbhhh:bbbbbbbbbbbbbbbbbbbbbbb  hhhhh
-h:::::::::bbb#bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:::bbbbbb##hhhhhhhhbbbbbbbbbbbbbbbbbbbbbbbb  hhhh
-bb:::::::bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:::::::bbbb###hhh#AhhAbbbbbbbbbbbbbbbbbbbbbbbb  hhh 
-bbb::::::bbbbbbbbbbbbbbbbbbbbbbbbbbbbb:::::::::::::hAbb###Ahh#hhhh#bbbbbbbbbbbbbbbbbbbbbbb  hhhh
-bbbb:O:ObbbbbbbbbbbbbbbbbbbbbbbbbbhhhA::::::::::::hhhhb###hhh#Ahhh####bbbbbbbbbbbbbbbbbbbhh  hhh
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhh:::O:bbbb::hbhhhh###Ahhhh   #####bbbbbbbbbbbbbbbbhhhh  hhA
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhhObbbbbbb:hhhbbhhh  hhhh    ######bbbbbbbbbbbbbbhhhh  bbbb
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhhhbbbbbbbbbbhhhhbb hhh hhhh    ######bbbbbbbbbbbbbAhhhbbbbbbb
-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbhhhhbbbbbbbbbbbbbhhhhAhh hhhhhhhh  hhhhh##bbbbbbbbbbbbhhhhbbbbbbbb
-bbbbbbbbbhhhhbbbbbbbbbbbbbbbbbhhAbbbbbbbbbbbbbbhhhhhhhhhhhhhhAhhhhhhhhhhhA  bbbbbbbhhhhbbbbbbbbb
-bbbbbbbbbhhhhhbbbbbbbbbbbbbbbAhhbbbbbbbbbbbbbbhhhhhhhhb#hhhhh##hhhhhhhhhhh  hhAhbhhhhhbbbbbbbbbb
+@@@@@@@+@@@@@@:a::::####bbbbbhhhhhAhbbbbbbbbbbbbhbbbbAhhhhhhhhhhbbbbbhAhhhhhhbbbbbbbbbbb#######h
+@@@@@@@@@@@@@@Y::::#####bbbbbAhhhbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhbbbbbbhhhhhhAbbbbbbbbbbb######h
+@@@@@@@@@@@@@::::::#####bbbbbhhhAbbbbbbbbbbbbbbAhhhhhhhhhhhhhhhhhbbbbbbbAhhhhh bbbbbbbbbb######h
+@@@@@@@@@@@@:Y::::######bbbbbhhhhbbbbbbbbbbbbbbhhhhhhhhhhhhhhhhhhbbbbbbbbhhhhhh  hbbbbbbb######h
+@@@@@@@@@@@:::::::######bbbbbbhhhbbbbbbbbbbbbbAhhhbbbhhhhhhhhhhhbbbbbbbbbbhhhhhhhhhhbbbbbb#####h
+@@@@@@:Y::/::::::#######bbbbbbhhhbbbbbbbbbbbbb::hhbbbbhhhhhhhhhhbbbbbbbbbbbbAhhhhhhhhhbbbbb####h
+:::::::::Y::::::########bbbbbhhhhbbbbbbbbbbbbbO:::bbbbbhhhhhhhhhhbbbbbbbbbbbbbhhAhhhhhhbbbbbbbbh
+::::::::a::::::#########bbbbbhhhhbbbbbbbbbbbbb:::::bbbbb: hhh hhhbbbbbbbbbbbbbbbbbbbhAhhAbbbbbbh
+::::::::::::::##########bbbbbhhhhbbbbbbbbbbbbbO::::bbbbbb:hhh hhhbbbbbbbbbbbbbbbbbbbbbhhhh hbbbb
+::a::Y:#################bbbbbhhhhbbbbbbbbbbbbb:::::bbbbbbbhhh hhhbbbbbbbbbbbbbbbbbbbbbbhh   hhhb
+::::::##################bbbbbhhhhbbbbbbbbbbbbbb::::bbbbbb#hhhbhhh:bbbbbbbbbbbbbbbbbbbbbbb  hhhhh
+::::::##################bbbbbhhhhbbbbbbbbbbbbbb:::bbbbbb##hhhhhhhhbbbbbbbbbbbbbbbbbbbbbbbb  hhhh
+::::Y:##################bbbbbhhhhbbbbbbbbbbb:::::::bbbb###hhh#AhhAbbbbbbbbbbbbbbbbbbbbbbbb  hhh 
+:::::###################bbbbbhhhhbbbbb:::::::::::::hAbb###Ahh#hhhh#bbbbbbbbbbbbbbbbbbbbbbb  hhhh
+#:######################bbbbbhhhhbhhhA::::::::::::hhhhb###hhh#Ahhh####bbbbbbbbbbbbbbbbbbbhh  hhh
+hhhAhhhbbbbbbbbbbbbbbbbAbbbbbhhhhhhhhh:::O:bbbb::hbhhhh###Ahhhh   #####bbbbbbbbbbbbbbbbhhhh  hhA
+hhhhhhhhhhhhhhhhAhhAhhhhhhAhhhhhhhhhhhhObbbbbbb:hhhbbhhh  hhhh    ######bbbbbbbbbbbbbbhhhh  bbbb
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhbbbbbbbbbbhhhhbb hhh hhhh    ######bbbbbbbbbbbbbAhhhbbbbbbb
+hhhhhhhhhhhhhhhhhAhhhhAhhhhhhhhhhhbbbbbbbbbbbbbhhhhAhh hhhhhhhh  hhhhh##bbbbbbbbbbbbhhhhbbbbbbbb
+hhhhbbbbbhhhhbbbbbbbbbbbbbbbbbhhAbbbbbbbbbbbbbbhhhhhhhhhhhhhhAhhhhhhhhhhhA  bbbbbbbhhhhbbbbbbbbb
+AhhbbbbbbhhhhhbbbbbbbbbbbbbbbAhhbbbbbbbbbbbbbbhhhhhhhhb#hhhhh##hhhhhhhhhhh  hhAhbhhhhhbbbbbbbbbb
 bbbbbbbbbhhhhhhbbbbbbbbbbbbbAhhbbbbbbbbbbbbb  hhhhbbbbbb#hhhhAhhhhhhhhhhhhhhhhhhhhhhhbbbbbbbbbbb
 bbbbbbbbbhhhhhhhbbbbbbbbbbbhhhhhAAhhhhhhbh     hhhbbbbbbbbAhhhhhhhhhhhhhhhhhhhhhhhhh:::bbbbbbbbb
 bbbbbbbbbbhhhhhhhhbbbbbbbAhhhhhhhhhhhhhhhh    bAhhbbbbbbbbhhhhhhhhhhhhhhhhAhhhhhhhh:::::bbbbbbbb
@@ -41,56 +41,56 @@ hhh hhhbbbbbbbhhhhhhhA  bbhhAbb#########bbhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
 hhhhhbbbbbbbbbhhhbbhhbbbbbhhhbb#########bbAhhhhhhhhhAhbbbbhhhhhhhhhhhhbbhhhhhhh  hhhhhhhhh:Obbbb
 bbbbbbbbbbbbbbhhhbbbbbbbbbhhhbbb########bbhhhhhh#####bbbbbhhhhhhhhhhhhbbbbbhAhh  hhhhAhhhhh: bbb
 bbbbbbbbbbbbbbhhAbbbbbbbbbhhj##b########bbbAhhhh#####bbbbAhhhhhhhhhhhhhbbbbbbbb   hbbbbhhhhh bbb
-bbbbbbbbbbbbbbhhAbbbbbb###jjQ###########bbb:::hhb##bbbbbbhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbbAhhh  bb
-bbbbbbbbbbbbbbbhhhbb######jjj####Qjj####bbb:::hbbbbbbbbbbAhhhhhhhhhhhhbbbbbbbbbbbbbbbbbbhhhhhbbb
-bbbbbbbbbbbbbb#Qhh########Qjj##QQjjjQ#kkbbb:::AbbbbbbbbbbAhhhhhhhhhhhAbbbb#bbbbbbbbbbbbbAhhhhbbb
-bbbbbbbbbbb####Qjj#########jj#jjjjjjjgkk###:::Abbbbbbbbbbbhhhhhhhhhhhhbbb##bbbbbbbbbbbbbhhhhhbbb
-#####bb########Qjj#########QjjjjjjjjjjjJk##jjjj#bbbbbbbbbbAhhhhhhhhhAbbbb##bbbbbbbbbbbbbhhhhbbbb
-jjjj###########Qjj###kk####jjjjjjjjjjjjjj##jjjj###########bhhhhhhhhhhAhhA##bbbbbbbbbbbbbhhhAbbbb
-jjjjQj#########jjj#kkkkkk##QjjjjjjjjjjjjjjjjjjQ############bhhhhhhhhhhhhhhhhhhAhhhhbbbbbAhAbbbbb
-jjjjjj#########jjjkkkkkkk##jgjjjgjjjjjjjjjjjjjjjjQjj########jjjjjjjhhhhhhhhhhhhhhhhhhhhhhhhhAAhh
-jjjjjj#########jjjjkkkkkk##Qjjjjjjjjjjjjjjjjjjjjjjjjjjjj##########jjhhhAhAhhhhhhhhhhhhhhhhhhhhhh
-jjjjjj#########jjjjjkkkkk#jjjjjjjjjjjjjjjjjjjjjQjjjjjjjgjj##############b###hAhhAAhhhAhh::::::hh
-jjjjQ#########jjjgjjkkkkk#jjjjjjjj##kkkkkkjjjj######jjjjjjjQ##############kk#########bbh:::::::h
-j..jj#####kkkkjjjjjQ#kk####jjjjjj###kkkkkkgjjj########jjjjjjj#############kkk########bAh::Obbbbb
-...j#####kkkkk#jjjjj#######Qjjjjj###kkkkkkjjjQ#########Qjjjjjj############kkkkk#####bbhh:::bbbbb
-....#####k#################jjjjjj###jjgjjjjjjj######QQjjjjjjjjj###########kkkkkkkkbbbbhh:::bbbbb
-....#######:::##:::##:::###jjjjjjjjjjjjjjjjjjQ######jgjjjjjjjjj###########......kkkk. hh::Obbbbb
-o.j###::::::Y::::Y::::::###Qjjjjjjjjjjjjjjjj..#####o.jjjjjjjjjo######.................hh:::bbbbb
-###########:::##:::##:::###jjjjjjjjjjjjjjjj...######..jjjjjjjjo####o...................h::Obbbbb
-######kkkk############:####jjjjjjjjjgjjjjj....######o.jjjjjjjj.o...........................bbbbb
-######kkkkkkkkkjjj####:###jjjjjjjjjjjjjjjjj...k#####o.jjjjjjjjj.............................kkkk
-#####kkkkkkkkkk###Q###:#jQjjjjjjjjjjjjjjjjjj..######..jjjjjjjjjjjj.........................jjjkk
-####kkkkkkkkkkk#:#jj##:#jjjjjjjjjjjjjjjjjjjjjj.......jjjjjjjjjjjjjj......................jjjjjjj
-##kkkkkkkkkkkkk#:#jjj#:#jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj..................jjjjjjjjj
-jQkkkkkkkkkkkkk#:#jjj#:#jjjjjjjjjjjjjjjjjjjjjjQjjjQjjjjjjjjjjjgjjjjjjj......jjjjjjjjjjjjjjjjjjjj
-jjjkkkkkkkkkkkk#:#jjj#:#jjjgjjjjjjjjjjjjjjjjj#######jjjjjjjjjjjjjjjjjjjj..jjjjjjjjjjjjjjjjjjjjjj
-jjjkkkkkkkkkkkk#:#k###:###jjjjjjjjjgjjjjjjjjj########Qjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-jjjkkkkkkkkkkkk#:#k###:###jjjjjjjjjjjjjjjjjjj########Qjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-jjjkkkkkkkkkkkk#:#kk##:##jjjjjjjjjjjjjjjjjjjQ##########QJjjgjjjjjjjjjjgjjjjjjjjjjjjjjjjjjjjjjjjj
-jjjkkkkkkkkkkkk#:#kk##:##jjjjjjjjjjjjjjjjjjjQ##########kkgjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-jjkkkkkkk#####.#:#.###:###Qjjjjjjjjjjjjjjjjjj##########kkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-jgkkkkkkk#:::###:###:::::#jjjjjjjjjjjjkkjjjjj##########kkjjjjjgjjjjjjjjjjjjjjjj###Qjjjjjgjjjjjjj
-kkkkkkkk.#:::##:::##::::Y#jjjjjjj  j##kkJjjjj##########kkjjjjjjjjjjjjjjjjjjjjjj####jgjjjjjjjjjjj
-kkkkkkkk.#::::::Y:::::::::jjjjjj  #####kkjjjj##########kkjjjjjjjjjjjjjjjjjjjjgk####jjjjjjjjjjjjj
-kkkkkkkk.#:::##:::##:Y:::#jjjjjjjjjQ#####Qjjj#########kkkjjjjjjjjjjjjjjjjjjjjjj####jjjjjjjjjjjjj
-kkkkkkkkk#:::###:###:::::#Qjjjjjjjjjjjjj#QjjjkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjQQQjjjjjjjjjjjjjj
-kkkk############:#####:###jjjjjjjjjjjjjjjjjjjkkkkkkkkkkkjjjjjgjjjjjjjjgjjjjjjjgjjjjjjjjjjjjjjjjj
-kkkk#:::#######:::#jQ#:#jjgjjjjjjjjjjjjjjjjjkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjgjjjj
-kkkk#:::::::::::Y:#jj#:#jjjjjjjjjkkgjjjjjjjjjkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjgjgjjjjjjjj
-kkkk#:::#######:::#jj#:#jjjjjjjjjkkkkkkkjjjjjjkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-kkkk##:##k..  ##:##Qj#:#Qjjjjjjjgkkkkkkkkkjjjjjkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
-######:##k....##:##Qj#:#Qjjjjjjjjkkkkkkkkkkjjjjgj..jjjgjjjjjjjjjjgjjjjjjjQ###Qjjjjjjjjjjjjjjjjjj
-:::##:::#######:::####:###jjkjjjjkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjQ#####jjjjjjjjjjjjjjjjjj
-:Y::::::##::::::Y:##:::::#Qjkjjjkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjgjkkk####Qjjjjjjjjjjjjjjjjj
-:::##:::#######:::##:::::#jjjjjjkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkk###jjjjjjjjjjjjjjjjjj
-###########Qjj##:###:::::#jjjjjjkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkkkk##jjjjjjjjjjjjjjjjjj
-kkkk########jj##:#########j jjjjkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjkkkkkkkkkkkkkjjjjjjjjjjjjjjjjj
-kkkk#:::#######:::###### jg jjjjkkkkkkkkkkkgjjjjjjjjjjjjjjjjjQ#kkkkkkkkkkkkkkkkkjjjjjjjjjjjjjjjj
-kkkk#:Y:::::::::Y::::::# jjjjjjgkkkkkkkkkkjjjjjjjjjjjjjjjjjjj##kkkkkkkkkkkkkkkkkkgjjjjjjjjjjjjjj
-kkkk#:::#######:::######jjjjjjjjkkkkkkkkkkjjjjjjjjjjjjjjjjjQ###kkkkkkkkkkkkkkkkkkjjjjjjjjjjjjjjj
-kkkk##################Jjjjjjjjjkkkkkkkkkkjjjjjjjjjjjjjjjjjj####kkkkkkkkkkkkkkkkkkjjjjjjjjjjjjjjj
-kkkkkkk###############kjjjjjjjjkkkkkkkkgjjjjjjjjjjjjjjjjjk#####kkkkkkkkkkkkkkkkkkjjkkkjjjjjjjjjj
-kkkkkkkk#############jgjjjjjjjjjjjjjJjJjjjjjjjjjjjjjjjjjkk#####kkkkkkkkkkkkkkkkkkjjjkkkjjjjjjjjj
-jkkkkkkkk##########jQjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkk#####kkkkkkkkkkkkkkkkkkjjjkkkjjjjjjjjj
-..kkkkkkkk#########jjjjjgjkJjjjjjjjjjjjjjjjjjjjjjjjjjjkkkk####kkkkkkkkkkkkkkkkkkkjjjkkkjjjjjjjjj
+bbbbbbbbbbbbbbhhAbbbbbb###jjQ###########bbb:O:Ahb##bbbbbbhhhhhhhhhhhhhbbbbbbbbbbbbbbbbbbAhhh  bb
+bbbbbbbbbbbbbbbhhhbb######jjj####Qjj####bbbbb:bbbbbbbbbbbAhhhhhhhhhhhhbbbbbbbbbbbbbbbbbbhhhhhbbb
+bbbbbbbbbbbbbb#Qhh########Qjj##QQjjjQ#kkbbbbbbbbbbbbbbbbbAhhhhhhhhhhhAbbbb#bbbbbbbbbbbbbAhhhhbbb
+bbbbbbbbbbb####Qjj#########jj#jjjjjjjgkk###bbbbbbbbbbbbbbbhhhhhhhhhhhhbbb##bbbbbbbbbbbbbhhhhhbbb
+#####bb########Qjj#########QjjjjjjjjjjjJk#######bbbbbbbbbbAhhhhhhhhhAbbbb##bbbbbbbbbbbbbhhhhbbbb
+jjjj###########Qjj###kk####jjjjjjjjjjjjjj#################bhhhhhhhhhbbbbb##bbbbbbbbbbbbbhhhAbbbb
+jjjjQj#########jjj#kkkkkk##Qjjjjjjjjjjjjjjj################bbhhhhhbbbbbbb###bbbbbbbbbbbbAhAbbbbb
+jjjjjj#########jjjkkkkkkk##jgjjjgjjjjjjjjjjjjQQjjQjj########jjjj###bbbbbb####bbbbbbbbbbbhhAbbbbb
+jjjjjj#########jjgkkkkkkk##Qjjjjjjjjjjjjjjjjjjjjjjjjjjjj####Qjjj####bbbbb###########bbbhhhhhhhhh
+jjjjjj##jQ#####jjjkkkkkkk#jjjjjjjjjjjjjjjjQQjjjQjjjjjjjgjj##jjjj########b###hAhhAAhhhAhh::::::hh
+jjjjQ##jjjj####jjgkkkkkkk#jjjjjjjj#jjjjjjk########jjjjjjjjjQjjjjjjj...oo.ojQhhhhhhhhhhhh:::::::h
+j..jj##Qjjjkkk#jjj###kk####jjjjjj#jjjjjjjgjjjjjjjQjjjjjjjjjjjjjj......o..o.jjhhhhh###bAh::Obbbbb
+...j####jjkkkk#jjj#########Qjjjjj#jjjjjjjjjjjjjjjjjjjjjjjjjjjjj.....######kkkkk#####bbhh:::bbbbb
+....#####k#################jjjjjj#jjjjjjjjjjjjgjjjjjjjjjjjjjjjj.......####kkkkkkkkbbbbhh:::bbbbb
+....#######:::##:::##:::###jjjjjjjjjjjmjjjjjjjjjjjjjjgjjjjjjjjj.......####......kkkk. hh::Obbbbb
+o.j###::::::Y::::Y::::::###Qjjjjjjjjjjjjjjjj.......o.jjjjjjjjjo#......................hh:::bbbbb
+###########:::##:::##:::###jjjjjjjjjjmjjjjj........#."jjjjjjjjo##......................h::Obbbbb
+######kkkk############:####jjjjjjjjjgjjjjj...k."""""""mjjjjjjj.o...........................bbbbb
+######kkkkkkkkkjjj####:###jjjjjjjjjjjjjjjjj.."""""""""""""""""""""""".......................kkkk
+#####kkkkkkkkkk###Q###:###jjjjjjjjjjjjjjjjj"""""""""""""""""""""""""""""...................jjjkk
+####kkkkkkkkkkk#:#jj##:##jjjjjjjjjjjjjjjjj"""""""^^^"""""""""""""""""""""................jjjjjjj
+jjkkkkkkkkkkkkk#:#jjj#:#jjjjjjjjjjjjjjjjj""""""^7^^^^^c^^^6^^^^^77^""""""""............jjjjjjjjj
+jjkkkkkkkkkkkkk#:#jjj#:#jjjjjjjjjjjjjjjj"""""^^77'''^77^^666^^^^7^7^^^""""""jjjjjjjjjjjjjjjjjjjj
+jjjkkkkkkkkkkkk#:#jjj#:#jjjgjjjjjjjjjjjj""""^^*'''''''''''Z'''Z''''^^^6"""""jjjjjjjjjjjjjjjjjjjj
+jjjkkkkkkkkkkkk#:#k###:###jjjjjjjjjgjjj""""^**'Z''''''''''''Z''''''''^6^^""""jjjjjjjjjjmjjjjjjjj
+jjjkkkkkkkkkkkk#:#k###:###jjjjjjjjjjjjj""""^^''''Z'''''''''''''''''''''^^"""""jjjjjjjjjjjjjjjjjj
+jjjkkkkkkkkkkkk#:#kk##:##jjjjjjjjjjjjj""""^^''''''''''''''''Z'''''''''Z'^^""""jjjjjjjjjjjjjjjjjj
+jjjkkkkkkkkkkkk#:#kk##:##jjjjmjjjjjjjj""""^^''''''''''''''''''''''''''''^^^"""jjjjjjmjjjjjjjjjjj
+jjkkkkkkk#####.#:#.###:###Qjjjjjjjjjjj"""^^''''''''''''''''''''''''''Z'''^^""""jjjjjjjjjjjjjjjjj
+jgkkkkkkk#:::###:###:::::#jjjjjjjjjjjj"""^^''''''''''''''Z''''Z''''''''''^^""""###Qmjjjmgjjjjjjj
+kkkkkkkk.#:::##:::##::::Y#jjjjjjjj j##"""c^''Z''''''Z'''''''Z''''''''''Z'Z^^"""####jgjjjjjjjjjjj
+kkkkkkkk.#::::::Y:::::::::jjjjjjjQ####""""^^''''''''''''''''''''''''''''''^7"""####jjjjjjjjjjjjj
+kkkkkkkk.#:::##:::##:Y:::#jjjjjjjj#Q##""""^^'''''''''''''''''''''''''''''Z77"""####jjjjjjjjjjjjj
+kkkkkkkkk#:::###:###:::::#Qjjjjjjjjjjj#""""^^'''''''''''Z''''''''''''''''7^""""QQQjjjjjjjjjjjjjj
+kkkk############:#####:###jjjjjjjmjjjQ#""""^^^'''Z'''''''''Z'''''''''''''*^""""jjjjjjjjjjjjjjjjj
+kkkk#:::#######:::#jQ#:#jjgjjjjjjjjjjj##""""^^6''''Z''Z''''''''''Z''''''^^^"""jjjjjjjjjmjjjgjjjj
+kkkk#:::::::::::Y:#jj#:#jjjjjjjjjjjjjk##"""""6^^^'''^^^^^^'''Z''''''''''66""""jjjjjjjgjgjjjjjjjj
+kkkk#:::#######:::#jj#:#jjjjjjjjjjjjkkkkk""""""^^^7^^^^^77^^''''''''''Z66"""""jjjjjjjjjjjjjjjjjj
+kkkk##:##k..  ##:##Qj#:#Qjjjjjjjjjkkkkkkkk"""""""^7^""""""7^^^'''''''^^^^""""jjjjjjjjjjjjjjjjjjj
+######:##k....##:##Qj#:#Qjjjmjjjjjkkkkkkkkk"""""""""""""""""^*^c'''^66^"""""#QjjQjjjjjjjjjjjjjjj
+:::##:::#######:::####:###jjkjjjjjkkkkkkkkkjj""""""""""""""""**^^^^^66""""""#######mjjjjjjjjjjjj
+:Y::::::##::::::Y:##:::::#Qjkjjjjgkkkkkkkkkjjjj"""""""jj""""""""^^^""""""""######kkkjjjjjjjjjjjj
+:::##:::#######:::##:::::#jjjjjjjjkkkkkkkkkjjjjjjjjjjjjjjj"""""""""""""""kk####kkkkkkjjjjjjjjjjj
+###########Qjj##:###:::::#jjjjjjjjkkkkkkkkkjjjjjjjjjjjjjjjj"""""""""""""kkkk##kkkkkkkjjjjjjjjjjj
+kkkk########jj##:#########jjjjjjjjkkkkkkkkkjjjjjjjjjjjjjjjjjjj"""""""kkkkkkkkkkkkkjjkgjjjjjjjjjj
+kkkk#:::#######:::######jjgjjjjjjjkkkkkkkkkgjjjjjjjjjjjjjjjjjj"jjjjkkkkkkkjjjjjmjjjjjkjjjjjjjjjj
+kkkk#:Y:::::::::Y::::::#jjjjjjjjjjjjjjjjkkjjjjjjjjjjjjjjjjjjjjjjjjjjJjjjjjjjjjmjjgjjjkgjjjjjjjjj
+kkkk#:::#######:::######jjjjjjjjjjjjjjjjjgjjjjjjjjjjjjjjjmjjjjjjjjjjjjmjjgjmmmkkkkjjjkjjjjjjjjjj
+kkkk##################Jjjjjjjjjjjjjjjjjjjjjjjjjjjjmjjjjjjjjjjjjjjjjgjjmjkkkkkkkkkkgjkkjjjjjjmjjj
+kkkkkkk###############kjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjQQjjjjjjjkkkkkkkkkkkkkkkjjkkjjjjjjjjjj
+kkkkkkkk#############jgjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkk##jjjgjgjkkkkkkkkkkkkkkkjjkkkjjjjjjjjj
+jkkkkkkkk##########jQjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkk###jjkkkkkkkkkkkkkkkkkkjjjkkkjjjjjjjjj
+..kkkkkkkk#########jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkk####kkkkkkkkkkkkkjjjkkkjjjkkkjjjjjjjjj

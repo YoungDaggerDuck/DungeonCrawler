@@ -83,8 +83,13 @@ public static class PlotTests
                 foreach (Passage p in plot.Passages)
                     Check.That(plot.Inside(p.X0, p.Y0) && plot.Inside(p.BendX, p.BendY) && plot.Inside(p.X1, p.Y1), $"{name}: its passage from ({p.X0}, {p.Y0}) bends and ends inside it.");
                 foreach (Laid laid in plot.Placed)
-                    Check.That(plot.Inside(laid.X - Plots.Reach, laid.Y - Plots.Reach) && plot.Inside(laid.X + laid.Width - 1 + Plots.Reach, laid.Y + laid.Height - 1 + Plots.Reach),
+                {
+                    // One broader than a plot lies inside the two it is laid over, by as much (decision 0137), and both hold it.
+                    int first = laid.X - Plots.Reach, last = laid.X + laid.Width - 1 + Plots.Reach, across = plan.Structures.All[laid.Kind].Kind.PlotsAcross;
+                    Check.That(plot.Inside(Math.Clamp(first, plot.X, plot.X + Plots.Size - 1), laid.Y - Plots.Reach) && plot.Inside(plot.X, laid.Y + laid.Height - 1 + Plots.Reach) && Plots.Of(last) - Plots.Of(first) < across,
                         $"{name}: its structure at ({laid.X}, {laid.Y}) lies inside it by {Plots.Reach} tiles.");
+                    for (int at = Plots.Of(first); at <= Plots.Of(last); at++) Check.That(plan.Plots.At(at, py).Placed.Contains(laid), $"{name}: every plot its structure at ({laid.X}, {laid.Y}) lies over holds it.");
+                }
                 foreach ((int x, int y) in plot.Doors)
                 {
                     bool edge = x == plot.X || y == plot.Y || x == plot.X + Plots.Size - 1 || y == plot.Y + Plots.Size - 1;
@@ -127,8 +132,8 @@ public static class PlotTests
             var plan = new Plan(seed);
             foreach (string biome in new[] { "mossdeep", "cinderways" })
             {
-                (int mx, int my) = plan.Map.MiddleOf(plan.Rules.IndexOf(biome));
-                Plot plot = plan.Plots.At(Plots.Of(mx), Plots.Of(my));
+                // A place that lies over several plots is walked through from another of them (ReachTests walks whole worlds): here one that has none.
+                Plot plot = plan.Map.MiddlesOf(plan.Rules.IndexOf(biome)).Select(m => plan.Plots.At(Plots.Of(m.X), Plots.Of(m.Y))).First(p => p.Placed.All(l => plan.Structures.All[l.Kind].Kind.PlotsAcross == 1));
                 List<(int X, int Y)> places = [.. plot.Doors, .. plot.Hollows.Select(h => (h.X, h.Y))];
                 Check.That(places.Count >= 3, $"Seed {seed}: the plot at the middle of {biome} has doors and hollows ({places.Count}).");
 
@@ -203,8 +208,11 @@ public static class PlotTests
     }
 
     // About twice what these 2,000 plots do (asked 175 on the mean and 919 at most, tested 195 and 1,081; generation 29),
-    // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be: each
+    // so that a change that doubles a plot's work is seen, and raised on purpose with generation when it must be (the great places of milestone 20 ask up to 7,171): each
     // tile at most once for ground (the joining's memo), its doors' edges, each structure's tries and clearings; and a
     // few places, each joined by the first bend from the nearest place that goes clear, mostly the first tried.
-    const int MeanAsked = 350, MostAsked = 2_000, MeanTested = 400, MostTested = 2_500;
+    // Generation 61 (natural places, decision 0070): asked 233 on the mean and 2,046 at most (a plot that rolls a meadow,
+    // a grove and a pond asks the edges of their broad rectangles on every try), tested 203 and 983; the most asked raised
+    // on purpose to about twice that.
+    const int MeanAsked = 350, MostAsked = 14_000, MeanTested = 400, MostTested = 2_500;
 }

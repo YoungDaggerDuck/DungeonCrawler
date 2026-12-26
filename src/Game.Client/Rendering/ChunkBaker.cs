@@ -1,5 +1,5 @@
-// Bakes a chunk: paints its ground and its walls, and lists what stands in it and what gives light
-// (engine guide §5.7). Everything it makes comes from the tiles alone, so it can be thrown away and made again
+// Bakes a chunk: paints its ground and its walls, and lists what stands in it, what gives light, and where a ray of
+// daylight falls at an opening's north rim (decision 0072) (engine guide §5.7). Everything it makes comes from the tiles alone, so it can be thrown away and made again
 // exactly: the world is the only truth.
 //
 // The painting is TerrainPainter's (Game.Client/Art/Terrain). A pixel depends on the tiles up to two tiles
@@ -9,6 +9,8 @@
 // The baking is done on the CPU and knows nothing of the GPU, so the overview (Overview.cs) can use it with
 // no window.
 
+using Engine;
+using Game.Art;
 using Game.Art.Terrain;
 using Game.Content;
 using Game.Worlds;
@@ -24,44 +26,94 @@ public static class ChunkBaker
     /// Paints whatever of a baked chunk is out of date, and makes its lists afresh. With `rows`, it paints
     /// that many rows of tiles at most and leaves the rest out of date, so that a chunk not yet wanted can
     /// be painted a strip at a time. It gives back whether the chunk is now wholly up to date; until it is,
-    /// its lists are not made and it is not to be drawn.
+    /// it is not to be drawn.
     /// </summary>
     public static bool Bake(World world, BakedChunk baked, int rows = int.MaxValue)
     {
-        if (!baked.Dirty) return true;
-        int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
-        (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
-        int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
-        TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
-        TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
-        if (last < dy1)
+        if (baked.Dirty)
         {
-            baked.MarkPaintedDownTo(last);
-            return false;
+            int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
+            (int dx0, int dy0, int dx1, int dy1) = baked.DirtyTiles;
+            int last = (int)Math.Min((long)dy0 + rows - 1, dy1);
+            TerrainPainter.PaintGround(world, baked.Ground, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+            TerrainPainter.PaintWalls(world, baked.Walls, x0, y0, x0 + dx0, y0 + dy0, x0 + dx1, y0 + last);
+            if (last < dy1)
+            {
+                baked.MarkPaintedDownTo(last);
+                return false;
+            }
+            baked.MarkClean();
         }
+        List(world, baked);
+        return true;
+    }
 
+    /// <summary>Makes a chunk's lists afresh if they are out of date: what stands in it, what gives light, and the rest. No picture is needed for it, and none is painted.</summary>
+    public static void List(World world, BakedChunk baked)
+    {
+        if (!baked.ListsStale) return;
+        baked.ListsStale = false;
+        int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
         baked.WallRows = 0;
         baked.Objects.Clear();
         baked.Lights.Clear();
+        baked.Rays.Clear();
+        baked.ClearWater.Clear();
         Chunk? chunk = world.GetChunk(baked.Cx, baked.Cy);
         if (chunk != null)
         {
-            ushort[] walls = chunk.Tiles(TileLayer.Wall), objects = chunk.Tiles(TileLayer.Object);
+            ushort[] walls = chunk.Tiles(TileLayer.Wall), objects = chunk.Tiles(TileLayer.Object), ground = chunk.Tiles(TileLayer.Ground);
             for (int ly = 0; ly < Chunk.Size; ly++)
             {
                 for (int lx = 0; lx < Chunk.Size; lx++)
                 {
                     int x = x0 + lx, y = y0 + ly, at = Chunk.Index(lx, ly);
                     if (walls[at] != Tiles.None) baked.WallRows |= 1 << ly;
+                    // The tile north of the chunk's first row is in the chunk above, which a change there marks out of date
+                    // in this one (Reach), so the list is never stale.
+                    if (Tiles.IsSky[ground[at]] && !Tiles.IsSky[ly > 0 ? ground[at - Chunk.Size] : world.GetTile(TileLayer.Ground, x, y - 1)] && HasRay(x, y))
+                        baked.Rays.Add((x, y));
+                    // Clear water, for the light moving on it (Ripples). Its edges read the tiles round it, a change to which
+                    // marks this chunk out of date (Reach).
+                    if (walls[at] == Tiles.None && ground[at] != Tiles.None && TerrainLooks.Ground(ground[at]).Water?.Clear != null)
+                        baked.ClearWater.Add((x, y, TerrainPainter.Edges(world, x, y)));
                     ushort obj = objects[at];
-                    // One that lies flat was painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
-                    if (obj == Tiles.None || Tiles.Of(obj).Flat) continue;
-                    baked.Objects.Add(new StandingTile(x, y, obj));
+                    if (obj == Tiles.None) continue;
+                    // A light is listed whether it stands or lies flat (a pale lily, decision 0076); one that lies flat was
+                    // painted with the ground (TerrainPainter.Ground.cs), and stands in no list.
                     if (Tiles.Of(obj).Light != null) baked.Lights.Add(new StandingTile(x, y, obj));
+                    if (Tiles.Of(obj).Unseen) continue; // another tile's picture (decision 0120)
+                    // (but for the picture of a flat kind that stands all the same: the lotus, decision 0100)
+                    if (Tiles.Of(obj).Flat && !ObjectArt.Stands(obj, ObjectArt.PictureAt(obj, x, y, 0))) continue;
+                    baked.Objects.Add(new StandingTile(x, y, obj, ObjectArt.ShapeAt(world, obj, x, y)));
                 }
             }
         }
-        baked.MarkClean();
-        return true;
+        ListMoss(world, baked);
     }
+
+    // Where moss may show, and what in the floor can shine. Moss comes to tiles and leaves them without anything of the ground being painted again.
+    static void ListMoss(World world, BakedChunk baked)
+    {
+        baked.Mossy.Clear();
+        baked.Petalled.Clear();
+        baked.Shining.Clear();
+        int x0 = baked.Cx * Chunk.Size, y0 = baked.Cy * Chunk.Size;
+        if (world.GetChunk(baked.Cx, baked.Cy) is not { } chunk) return;
+        ushort[] ground = chunk.Tiles(TileLayer.Ground), walls = chunk.Tiles(TileLayer.Wall);
+        // Most chunks have no moss in them nor beside them, and are asked once.
+        bool any = false;
+        for (int y = y0 - 1; y <= y0 + Chunk.Size && !any; y++)
+            for (int x = x0 - 1; x <= x0 + Chunk.Size && !any; x++) any = world.GetTile(TileLayer.Floor, x, y) == Tiles.MossCarpet;
+        for (int at = 0; at < ground.Length; at++)
+        {
+            int x = x0 + at % Chunk.Size, y = y0 + at / Chunk.Size;
+            if (any && MossCover.Shows(world, x, y)) baked.Mossy.Add((x, y));
+            if (ground[at] is Tiles.GroveGrass or Tiles.GroveDarkGrass or Tiles.TavernGrass or Tiles.TavernEarth && walls[at] == Tiles.None) baked.Petalled.Add((x, y));
+            if (walls[at] == Tiles.None && ground[at] is Tiles.TempleSign or Tiles.TempleChannelAcross or Tiles.TempleChannelDown or Tiles.HouseChannelAcross or Tiles.HouseChannelDown) baked.Shining.Add((x, y, ground[at], chunk.States(TileLayer.Ground)[at]));
+        }
+    }
+
+    /// <summary>True for one rim tile of an opening in two, by a hash of its place: where a ray falls (decisions 0072 and 0085; it was one in three).</summary>
+    public static bool HasRay(int x, int y) => Hash.Below(x, y, 0x5A7A, 2) == 0;
 }

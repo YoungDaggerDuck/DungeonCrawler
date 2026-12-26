@@ -55,6 +55,20 @@ public static class Sprites
         return flipped;
     }
 
+    /// <summary>The picture with every pixel of it drawn a share of the way to a colour; none of it is any less there.</summary>
+    public static PixelCanvas Tinted(PixelCanvas picture, Rgba to, double share)
+    {
+        byte Mix(byte a, byte b) => (byte)Math.Round(a * (1 - share) + b * share);
+        var tinted = new PixelCanvas(picture.Width, picture.Height);
+        for (int y = 0; y < picture.Height; y++)
+            for (int x = 0; x < picture.Width; x++)
+            {
+                Rgba c = picture.GetPixel(x, y);
+                if (c.A != 0) tinted.SetPixel(x, y, new Rgba(Mix(c.R, to.R), Mix(c.G, to.G), Mix(c.B, to.B), c.A));
+            }
+        return tinted;
+    }
+
     /// <summary>A white shape of everything in the picture that is more than half there: what a flash is drawn with.</summary>
     public static PixelCanvas Silhouette(PixelCanvas picture, Rgba colour)
     {

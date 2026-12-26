@@ -26,12 +26,18 @@ public sealed class Saving : IDisposable
 
     readonly GameSession session;
     readonly int begunWith;
+
+    // The stirs of fresh luck of the world's openings, this one's last, written into every world.json (decision 0064).
+    readonly IReadOnlyList<Stir> stirs;
+
+    /// <summary>The stirs of fresh luck this world's saves keep, the newest last.</summary>
+    public IReadOnlyList<Stir> Stirs => stirs;
     readonly string begun;
     FileStream? hold;
     int save;
     Task<SaveResult>? running;
     double played;
-    bool waiting, closed;
+    bool waiting, closed, charted;
 
     /// <summary>The world's folder: world.json, and the region files under regions/.</summary>
     public string Folder { get; }
@@ -69,8 +75,10 @@ public sealed class Saving : IDisposable
     /// The saving of a session whose world's folder is given, last saved as latestSave, holding the world's
     /// lock (none for a test that keeps no lock).
     /// </summary>
-    public Saving(GameSession session, Regions regions, string folder, int latestSave, int begunWith, string begun, FileStream? hold = null)
+    public Saving(GameSession session, Regions regions, string folder, int latestSave, int begunWith, string begun, FileStream? hold = null,
+        IReadOnlyList<Stir>? stirs = null)
     {
+        this.stirs = stirs ?? [];
         this.session = session;
         Regions = regions;
         Folder = folder;
@@ -170,7 +178,7 @@ public sealed class Saving : IDisposable
     SaveJob? Copy(out string? notNow)
     {
         var watch = Stopwatch.StartNew();
-        SaveJob? job = Regions.Snapshot(save + 1, () => WorldJson.Write(session, save + 1, begunWith, begun), out notNow);
+        SaveJob? job = Regions.Snapshot(save + 1, () => WorldJson.Write(session, save + 1, begunWith, begun, stirs), out notNow);
         CopySeconds = watch.Elapsed.TotalSeconds;
         if (job == null)
         {
@@ -180,12 +188,15 @@ public sealed class Saving : IDisposable
         }
         waiting = false;
         save++;
+        charted = session.Chart.Unsaved;
+        if (charted) job.Chart = session.Chart.Share();
         return job;
     }
 
     SaveResult Finish(SaveResult result)
     {
         Regions.Saved(result);
+        if (!result.Done && charted) session.Chart.NotSaved();
         Last = result;
         Finished++;
         if (result.Done) Done++;
@@ -238,7 +249,7 @@ public sealed class Saving : IDisposable
                 foreach (SaveJob.ChunkCopy copy in region.Chunks)
                 {
                     (_, _, int slot) = RegionFile.Place(copy.Cx, copy.Cy);
-                    records[slot] = ChunkRecord.Pack(copy.MadeBy, copy.Tiles, copy.States, copy.Things);
+                    records[slot] = ChunkRecord.Pack(copy.MadeBy, copy.Tiles, copy.States, copy.Timers, copy.Things);
                     chunks.Add((copy.Cx, copy.Cy, copy.Stamp));
                 }
                 // Over a file of a save that did not finish, in place: the copy kept before is the one that
@@ -249,6 +260,8 @@ public sealed class Saving : IDisposable
                 else Storage.Write(path, bytes);
                 written.Add(new RegionData(region.Rx, region.Ry, job.Save, RegionNames.Today, records));
             }
+            // The player's map decides nothing, so it need not belong to one save (decision 0155).
+            if (job.Chart is { } chart) Storage.Write(Path.Combine(folder, ChartFile.Name), ChartFile.Pack(chart));
             // world.json last: until it is written, the save before this one is the whole save on the disk.
             Storage.Write(Path.Combine(folder, SavedGame.WorldFile), job.World);
             return new SaveResult { Save = job.Save, Done = true, Written = written, Chunks = chunks, Lost = lost, Seconds = watch.Elapsed.TotalSeconds };

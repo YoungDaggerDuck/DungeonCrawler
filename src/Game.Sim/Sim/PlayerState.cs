@@ -2,6 +2,8 @@
 // of them. What is worked out afresh each tick from the intents (the tile aimed at, whether they walk) and
 // where they were a tick ago are not in it. Where they wake is the session's to say (GameSession's start).
 
+using Game.Content;
+
 namespace Game.Sim;
 
 public readonly record struct PlayerState
@@ -49,4 +51,39 @@ public readonly record struct PlayerState
     /// <summary>Experience in each skill, by the order of Content's Skills; and art pixels walked since walking last gave some.</summary>
     public int[] Experience { get; init; }
     public double Walked { get; init; }
+
+    /// <summary>The tick the hold of use began, or nothing while use is let go: a held use strikes nothing whose time began since (decision 0066).</summary>
+    public long? HeldSince { get; init; }
+
+    /// <summary>True if that hold, or the last one if there is none, began on a floor laid (decision 0109).</summary>
+    public bool HeldFloor { get; init; }
+
+    /// <summary>True if the last of what was in the hand as that hold began is used up: the rest of it does nothing (decision 0159).</summary>
+    public bool HeldSpent { get; init; }
+
+    /// <summary>How many hearts they have been given for good beside those they began with, and for how long the set they wear has been mending them (decision 0138).</summary>
+    public int Hearts { get; init; }
+    public double Mending { get; init; }
+
+    /// <summary>For how much longer they are well fed (decision 0145).</summary>
+    public double Fed { get; init; }
+
+    /// <summary>For how much longer they walk a third faster (decision 0146).</summary>
+    public double Quick { get; init; }
+
+    /// <summary>What the last good meal does for them, and for how much longer (decision 0157).</summary>
+    public MealKind Meal { get; init; }
+    public double MealFor { get; init; }
+
+    /// <summary>How long it is yet until what mends by itself does so after a blow (decision 0158).</summary>
+    public double Sore { get; init; }
+
+    /// <summary>For how long they have been ravens (nothing while they are not), from where to where, and how long until they can be again (decision 0149).</summary>
+    public double? RavensSince { get; init; }
+    public (double X, double Y) RavensFrom { get; init; }
+    public (double X, double Y) RavensTo { get; init; }
+    public double RavensRest { get; init; }
+
+    /// <summary>The number of the creature that has them inside it (decision 0114), or 0.</summary>
+    public int SwallowedBy { get; init; }
 }
