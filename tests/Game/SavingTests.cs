@@ -2,7 +2,7 @@
 // straight through, by the session's hash, at several moments of a run that digs, places, fights, drops,
 // picks up and goes far away and back. A new world is saved at once; a half-dug wall simply heals; a save
 // torn or one that did not finish opens the save before it; a world that cannot be read is set aside and a
-// new one begun; a save that cannot be written is tried again; a newer game's world is left alone.
+// new one begun; a save that cannot be written is tried again; a later game's world is refused and left alone.
 //
 // Shots in flight and struck tiles are not saved (decision 0024): the moments chosen to save at have none,
 // and the test says so.
@@ -383,7 +383,7 @@ public static class SavingTests
         using (OpenedWorld whole = SavedGame.Open(storage, "w", 2))
             Check.Equal(atSecond, whole.Session.Hash(), "Whole, the last save opens as it was saved.");
 
-        File.WriteAllText(WorldFile(storage, "w"), "{ \"format\": 1, \"se");
+        File.WriteAllText(WorldFile(storage, "w"), "{ \"format\": 2, \"se");
         using OpenedWorld opened = SavedGame.Open(storage, "w", 2);
         Check.Equal("w", opened.Name, "A world whose last save is torn still opens.");
         Check.Equal(atFirst, opened.Session.Hash(), "As it was at the save before: its region files are the copies kept with that save.");
@@ -480,34 +480,42 @@ public static class SavingTests
     }
 
     [Test]
-    public static void AWorldOfANewerGameIsLeftAsItIs()
+    public static void AWorldOfALaterGameIsRefusedAndLeftAsItIs()
     {
         using var temp = new TempFolder("saving");
         var storage = new Storage(temp.Folder);
-        string file = WorldFile(storage, "newer");
+        string file = WorldFile(storage, "later");
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        const string newer = """{ "format": 99, "seed": 4 }""";
-        File.WriteAllText(file, newer);
+        const string later = """{ "format": 99, "seed": 4 }""";
+        File.WriteAllText(file, later);
 
-        using OpenedWorld opened = SavedGame.Open(storage, "newer", 6);
-        Check.Equal("world-1", opened.Name, "A new world is begun beside it.");
-        Check.That(opened.Notices.Count == 1 && opened.Notices[0].Contains("newer version", StringComparison.Ordinal), $"The player is told why: {string.Join(" | ", opened.Notices)}");
-        Check.Equal(newer, File.ReadAllText(file), "The newer world is left exactly as it was.");
-        Check.Equal(0, Directory.GetFiles(SavedGame.FolderOf(storage, "newer"), "*.unreadable-*").Length, "Nothing of it was set aside.");
+        string? said = null;
+        try
+        {
+            SavedGame.Open(storage, "later", 6).Dispose();
+        }
+        catch (WorldUnavailableException e)
+        {
+            said = e.Message;
+        }
+        Check.Equal(SavedGame.AnotherVersion("later", later: true), said, "A world of a later game is not opened, and the player is told why (decision 0050).");
+        Check.Equal(later, File.ReadAllText(file), "The later world is left exactly as it was.");
+        Check.Equal(0, Directory.GetFiles(SavedGame.FolderOf(storage, "later"), "*.unreadable-*").Length, "Nothing of it was set aside.");
+        Check.That(!Directory.Exists(SavedGame.FolderOf(storage, "world-1")), "No new world was begun beside it.");
     }
 
     [Test]
-    public static void AnOlderSaveOpensWithWhatItHas()
+    public static void ASaveWithOnlySomeFieldsOpensWithWhatItHas()
     {
         using var temp = new TempFolder("saving");
         var storage = new Storage(temp.Folder);
-        string file = WorldFile(storage, "old");
+        string file = WorldFile(storage, "sparse");
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        File.WriteAllText(file, """{ "format": 1, "seed": 1, "save": 1, "player": { "slots": [ { "slot": 0, "item": "torch", "count": 5 } ] } }""");
+        File.WriteAllText(file, $$"""{ "format": {{WorldJson.Format}}, "begunWith": {{Plan.GenVersion}}, "seed": 1, "save": 1, "player": { "slots": [ { "slot": 0, "item": "torch", "count": 5 } ] } }""");
 
-        using OpenedWorld opened = SavedGame.Open(storage, "old", 2);
+        using OpenedWorld opened = SavedGame.Open(storage, "sparse", 2);
         GameSession s = opened.Session;
-        Check.Equal("old", opened.Name, "A save of an older game, with only some of today's fields, opens.");
+        Check.Equal("sparse", opened.Name, "A save with only some of the fields, of this version, opens.");
         Check.That(opened.Notices.Count == 0, $"With nothing to tell: what it lacked has its defaults. {string.Join(" | ", opened.Notices)}");
         Check.Equal(new ItemStack(Items.Torch, 5), s.Player.Bag[0], "What it had is there.");
         Check.That(s.World.GetChunk(0, 0) != null && s.World.ChunkCount == 49, $"The world round the player is made before the first tick ({s.World.ChunkCount} chunks).");

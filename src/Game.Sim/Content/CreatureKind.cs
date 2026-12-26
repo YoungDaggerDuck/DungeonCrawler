@@ -10,6 +10,12 @@ public sealed record CreatureKind
     public required string Name { get; init; }
     public required string Title { get; init; }
 
+    /// <summary>
+    /// The creature whose figure it wears, by name; "" for its own. A creature of a biome may wear another's
+    /// shape with tints of its own (its palette is its own name's, in the client's art).
+    /// </summary>
+    public string Figure { get; init; } = "";
+
     /// <summary>What the player is shown of more than one; "" for the title and an s.</summary>
     public string Plural { get; init; } = "";
 

@@ -21,6 +21,11 @@ public sealed partial class Interface
 
     GameSession? session;
 
+    // Completes a line of the chat from the attached session's plan: made once, so a frame makes no delegate.
+    readonly Func<string, IReadOnlyList<string>> complete;
+
+    public Interface() => complete = line => Commands.Complete(line, session?.Generation.Plan);
+
     /// <summary>The layout of the window as it was last asked for.</summary>
     public Layout Layout { get; private set; } = Layout.For(Layout.LeastWidth, Layout.LeastHeight);
 

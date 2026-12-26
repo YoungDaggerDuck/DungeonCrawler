@@ -185,6 +185,16 @@ public static partial class Subjects
             Shown(Surface("floor-rimstone", "floor", Floor(';'))),
             Shown(Surface("face-rimstone", "face", Faces('%'))),
             Shown(Block("block-rimstone", '%')),
+            // The ring's kinds and the great wall's (decisions 0046 and 0047): held to every rule and shown, unscored,
+            // until the owner has judged them.
+            Shown(Surface("floor-loam", "floor", Floor('j'))),
+            Shown(Surface("floor-ash", "floor", Floor('h'))),
+            Shown(Surface("face-mossrock", "face", Faces('k'))),
+            Shown(Surface("face-basalt", "face", Faces('b'))),
+            Shown(Surface("face-deeprock", "face", Faces('d'))),
+            Shown(Block("block-mossrock", 'k')),
+            Shown(Block("block-basalt", 'b')),
+            Shown(Block("block-deeprock", 'd')),
         };
         subjects.AddRange(Rims(art));
         foreach (Facing facing in Enum.GetValues<Facing>())
@@ -194,12 +204,19 @@ public static partial class Subjects
         // What lies flat is held to the rules of what stands, though it is painted with the ground.
         subjects.Add(new Subject("roots", "creatures", "object", art.Object(Tiles.Roots).Colour) { Ours = true });
         subjects.Add(new Subject("loose-stones", "creatures", "object", art.Object(Tiles.LooseStones).Colour) { Ours = true });
+        // The glowcap is new (decision 0049): held to the rules and shown, unscored until the owner has judged it.
+        subjects.Add(Shown(new Subject("glowcap", "creatures", "object", art.Object(Tiles.Glowcap).Colour) { Ours = true }));
         // Items that are not also objects in the world: held to the rules, as every thing is.
         foreach (ItemKind item in Items.All.Where(i => i.Id != Items.None && i.Places is not ("torch" or "fence")))
             subjects.Add(new Subject($"item-{item.Name}", "creatures", "object", art.Item(item.Id)) { Ours = true });
+        // A creature that wears another's figure in tints of its own (the cinderback) is held to the rules and shown:
+        // its shape is scored through the figure it wears.
         foreach (CreatureKind creature in Creatures.All.Where(c => c.Id != Creatures.None))
             foreach (Facing facing in Enum.GetValues<Facing>())
-                subjects.Add(new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true });
+            {
+                var subject = new Subject($"{creature.Name}-{facing.ToString().ToLowerInvariant()}", "creatures", "sprite", art.Creature(creature.Id, facing).Colour) { Ours = true };
+                subjects.Add(creature.Figure.Length > 0 ? Shown(subject) : subject);
+            }
         foreach ((string name, PixelCanvas frame) in frames ?? [])
             subjects.Add(new Subject(name, "cohesive", "scene", frame) { Ours = true, Exact = false });
         subjects.AddRange(Interface(art));
@@ -243,6 +260,24 @@ public static partial class Subjects
         "e........e,,,,,,,,,,,,ee",
         "eeeeeeeeeeeeeeeeeeeeeeee");
 
+    /// <summary>
+    /// Every new kind of wall and ground meeting each other and clay, slate and rimstone (decisions 0046 and 0047):
+    /// mossrock (k) on loam (j), basalt (b) on ash (h), deeprock (d) on rimstone ground (;), and a glowcap (g).
+    /// Where a wall of one biome stands on another biome's ground, the owner sees it here.
+    /// </summary>
+    public static readonly TextMap Borders = new(
+        "kkkkkkkkbbbbbbbbdddddddd",
+        "kjjjjgjkhhhhhhhbd;;;;;;d",
+        "kjjkkjjbbhhhhhbb;;;dd;;d",
+        "kjjjjjjjjhhhhhhh;;;dd;;d",
+        "k...kk...,,bb,,,;;%%;;;d",
+        "k.......j,,,,,,h;;%%;;;d",
+        "keeee...jjjj,,,hhh;;;;;d",
+        "k#e.e##.jjjgjjhhhhh;;;dd",
+        "k.......kkkk..bbbb.....d",
+        "k.,,,,.........;;;;....d",
+        "kkkkkkkkbbbbbbbbdddddddd");
+
     /// <summary>The stress scenes, painted as the overview paints them, with their names.</summary>
     public static List<(string Name, PixelCanvas Picture)> Stress()
     {
@@ -251,6 +286,7 @@ public static partial class Subjects
         {
             ("meetings", Overview.Paint(Meetings.ToWorld(), art, 0, 0, Meetings.Width, Meetings.Height)),
             ("walls", Overview.Paint(Walls.ToWorld(), art, 0, 0, Walls.Width, Walls.Height)),
+            ("borders", Overview.Paint(Borders.ToWorld(), art, 0, 0, Borders.Width, Borders.Height)),
         };
         // A scattering of everything: nothing here is designed, so whatever can go wrong with a neighbour does.
         var random = new Engine.Mulberry32(2026);

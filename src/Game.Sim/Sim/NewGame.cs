@@ -17,7 +17,7 @@ public static class NewGame
         var plan = new Plan(seed);
         // The world's tiles come from the plan's own generators. The session's chance is a generator apart,
         // so that what happens in play never changes what the world is.
-        var session = new GameSession(new World(seed), new Mulberry32(Hash.Mix(seed, 2)),
+        var session = new GameSession(new World(seed), new Mulberry32(Hash.Mix(seed, Parts.Session)),
             (plan.Start.X + 0.5) * World.TS, (plan.Start.Y + 0.5) * World.TS, plan, keeper);
         // The world round the start is there before the first tick, however many chunks that is.
         session.Generation.EnsureAround(session.Player.Body.X, session.Player.Body.Y);

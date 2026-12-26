@@ -24,6 +24,9 @@ public sealed class KeptAside : IChunkKeeper
         return kept.Remove((cx, cy), out KeptChunk? chunk) ? chunk : null;
     }
 
+    /// <summary>Never: what is kept in memory can always be read.</summary>
+    public bool WaitsFor(int cx, int cy) => false;
+
     public ulong Hash()
     {
         ulong total = 0;

@@ -7,7 +7,8 @@ called `sandbox`.
 It is written in C# on .NET 10 and FNA, with a small engine of its own. Every picture is painted in code.
 
 How it looks now: the title (`docs/shots/now/title.png`), the start of a world (`docs/shots/now/window.png`)
-and the crafting window at a workbench (`docs/shots/now/crafting.png`).
+and a border deep in the cave, where mossdeep's glowcaps give way to the dark of cinderways
+(`docs/shots/now/border.png`).
 
 ## To play
 
@@ -30,7 +31,8 @@ and `~/.local/share/sandbox` on Linux (`--data folder` keeps it elsewhere). `--c
   levels up crafting, shown on the Skills tab.
 - Your health is the hearts at the top left; the droplets beneath are your Glow.
 - Enter opens the chat. Commands begin with a /: `/help` lists them (`/give`, `/spawn`, `/time`, `/find`,
-  `/glow`).
+  `/go`, `/glow`). `/go mossdeep` or `/go cinderways` takes you to a biome of the ring past the rimstone,
+  `/go -83 112` to open ground near a place given in tiles, and `/go start` brings you back.
 - Escape pauses, and from there you can make the interface larger or smaller, save and go to the title, or
   save and quit.
 - A gamepad works too: Back opens the inventory, the d-pad and A, X, Y and B work it, the left shoulder swaps

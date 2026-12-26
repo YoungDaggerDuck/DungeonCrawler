@@ -12,9 +12,9 @@
 //   u64                 FNV-1a of every byte before it
 //
 // A file whose save is later than the saves trusted is from a save that did not finish: Read refuses it like
-// a damaged one, and Storage reads the copy kept before it (decision 0024). A file of a later format is a newer
-// game's: Read throws NotSupportedException, and it is left as it is. Peek reads only the header, so that a
-// world being opened can be looked over before anything of it is read (SavedGame).
+// a damaged one, and Storage reads the copy kept before it (decision 0024). A file of a later format is a later
+// game's: Read throws AnotherVersionException, and it is left as it is (decision 0050). Peek reads only the
+// header, so that a world being opened can be looked over before anything of it is read (SavedGame).
 
 using System.Text;
 using Engine;
@@ -98,7 +98,7 @@ public static class RegionFile
         // Its format is known before anything else is checked: a newer game may check its files otherwise.
         if (!bytes.AsSpan(0, Magic.Length).SequenceEqual(Magic)) throw new InvalidDataException("it is not a region file");
         int format = BitConverter.ToUInt16(bytes, Magic.Length);
-        if (format > Format) throw new NotSupportedException($"the region file is of format {format}, which a newer version of the game wrote (this one reads {Format})");
+        if (format > Format) throw new AnotherVersionException(true, $"the region file is of format {format}, which a later version of the game wrote (this one reads {Format})");
         if (format < 1) throw new InvalidDataException($"the region file says it is of format {format}, which no game wrote");
         ulong sum = BitConverter.ToUInt64(bytes, bytes.Length - 8);
         if (sum != Checksum(bytes.AsSpan(0, bytes.Length - 8))) throw new InvalidDataException("the region file is damaged: its checksum does not match");

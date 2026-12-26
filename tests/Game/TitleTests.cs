@@ -5,68 +5,21 @@
 // it and lets go of it, and Continue opens it again as it was left; Quit closes; the keys and the gamepad work
 // it; and its layout fits every window.
 using Engine;
-using Engine.Input;
 using Engine.Platform;
 using Engine.Testing;
 using Game.Client;
 using Game.Saves;
 using Game.Ui;
 using Microsoft.Xna.Framework.Input;
+using Driver = Tests.TitleDriver;
 
 namespace Tests.Game;
 
 public static class TitleTests
 {
-    const int W = 1280, H = 720;
+    const int W = TitleDriver.W, H = TitleDriver.H;
 
-    // Running, driven by frames of plain input, a tick's length each.
-    sealed class Driver(Running running)
-    {
-        readonly InputState input = new();
-        (int X, int Y) mouse = (W / 2, H / 2);
-
-        public Running Running => running;
-
-        /// <summary>What a paste finds on the clipboard.</summary>
-        public string Clipboard { get; set; } = "";
-
-        public Driver Frame(HashSet<Keys>? keys = null, bool left = false, Buttons pad = 0, string typed = "")
-        {
-            input.Feed(new InputFrame { Keys = keys ?? [], MouseX = mouse.X, MouseY = mouse.Y, LeftButton = left, PadConnected = true, PadButtons = pad, Typed = typed }, 1.0 / 60);
-            running.Update(input, 1.0 / 60, W, H, () => Clipboard);
-            return this;
-        }
-
-        /// <summary>The left button pressed over a place and held there for some frames, then let go.</summary>
-        public Driver HoldOn(Rect at, int frames)
-        {
-            mouse = ((int)at.CenterX, (int)at.CenterY);
-            Frame();
-            for (int i = 0; i < frames; i++) Frame(left: true);
-            return Frame();
-        }
-
-        public Driver Click(Rect at)
-        {
-            mouse = ((int)at.CenterX, (int)at.CenterY);
-            return Frame().Frame(left: true).Frame();
-        }
-
-        public Driver Tap(Keys key) => Frame().Frame(keys: [key]).Frame();
-
-        public Driver Press(Buttons button) => Frame().Frame(pad: button).Frame();
-
-        public Driver Type(string text) => Frame(typed: text);
-
-        public Driver For(double seconds)
-        {
-            for (int i = 0; i < (int)Math.Round(seconds * 60); i++) Frame();
-            return this;
-        }
-    }
-
-    static Driver Start(TempFolder temp, int newSeed = 7, bool cont = false, int? seed = null) =>
-        new(new Running(new Options { DataFolder = temp.Folder, Continue = cont, Seed = seed }, new global::Game.Art.ArtLibrary(), W, H, () => newSeed));
+    static Driver Start(TempFolder temp, int newSeed = 7, bool cont = false, int? seed = null) => TitleDriver.Start(temp, newSeed, cont, seed);
 
     [Test]
     public static void TheGameOpensOnTheTitleUnlessASeedOrContinueSaysOtherwise()
